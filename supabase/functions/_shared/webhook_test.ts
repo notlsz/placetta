@@ -51,3 +51,18 @@ Deno.test("a webhook that redirects or is gone is reported, never followed", asy
   const r2 = await postHook("webhook", "https://hooks.zapier.com/hooks/catch/1/2/", "x", undefined, undefined, gone);
   assert(!r2.ok && r2.gone, "a 410 asks for the connection to be redone");
 });
+
+Deno.test("a webhook whose public-looking name points inside a private network is never posted to", async () => {
+  const seen: string[] = [];
+  const posted = () => seen.length;
+  const send = ((u: URL | RequestInfo, _i?: RequestInit) => { seen.push(String(u)); return Promise.resolve(new Response("ok")); }) as typeof fetch;
+  for (const addrs of [["10.0.0.5"], ["169.254.169.254"], ["93.184.216.34", "127.0.0.1"], ["fd00::1"], ["::ffff:192.168.1.9"]]) {
+    const r = await postHook("webhook", "https://hooks.looks-public.com/in", "x", undefined, undefined, send, () => Promise.resolve(addrs));
+    if (r.ok) throw new Error(`posted to a name that points at ${addrs.join(", ")}`);
+  }
+  if (posted() !== 0) throw new Error("the private address was reached");
+  const fine = await postHook("webhook", "https://hooks.looks-public.com/in", "x", undefined, undefined, send, () => Promise.resolve(["93.184.216.34"]));
+  if (!fine.ok || posted() !== 1) throw new Error("a name that points only at public addresses must still get its post");
+  const nowhere = await postHook("webhook", "https://hooks.looks-public.com/in", "x", undefined, undefined, send, () => Promise.resolve([]));
+  if (nowhere.ok || posted() !== 1) throw new Error("a name that points nowhere gets no post");
+});

@@ -701,6 +701,10 @@ function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>[
   const duplicate = ask?.kind === "needs_you" && ask.ref === "duplicate";
   // The agency's site shows a "prove you're human" check: the owner picks who handles it (file function captcha_choice)
   const captcha = (ask?.kind === "needs_you" || ask?.kind === "need_person") && ask.ref === "captcha_choice";
+  // the 30-day answer is offered only where the database has it (a project a step behind its code has no such table)
+  const [month, setMonth] = useState(false);
+  const wsId = cloud?.wsId;
+  useEffect(() => { let live = true; if (captcha && wsId) void api.captchaStanding(wsId).then(v => { if (live) setMonth(v !== "none"); }, () => undefined); return () => { live = false; }; }, [captcha, wsId]);
   const otherWay = captcha && /\(c\)/.test(ask?.en ?? "");
   // the business sends it itself (file function: sentByYou)
   const yours = ask?.kind === "wet_signature" || (ask?.kind === "needs_you" && (ask.ref === "yours" || ask.ref === "owner_packet"));
@@ -738,6 +742,8 @@ function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>[
               <button type="button" className="pill quiet sm" disabled={busy} onClick={() => void cloud?.captchaChoice(f.id, "team")}>{zh ? "由快哉团队完成" : "Placetta's team does it"}</button>
               {otherWay && <button type="button" className="pill quiet sm" disabled={busy} onClick={() => void cloud?.captchaChoice(f.id, "route")}>{zh ? "改用其他方式" : "Send it another way"}</button>}
               <button type="button" className="pill quiet sm" disabled={busy} onClick={() => void cloud?.captchaChoice(f.id, "ask")}>{zh ? "每次都问我" : "Ask me each time"}</button>
+              {/* one answer for every agency's site, for 30 days (captcha_standing): a person on the team, never software */}
+              {month && <button type="button" className="pill quiet sm" disabled={busy} title={zh ? "30 天内，任何机构网站的真人验证都由快哉团队的工作人员完成。可在设置中随时停止。" : "For 30 days a person on Placetta's team does this on every agency's site. Stop it anytime in Settings."} onClick={() => void cloud?.captchaChoice(f.id, "team_month")}>{zh ? "30 天内全部代办" : "Do them all for 30 days"}</button>}
             </>
           : duplicate
           ? <button type="button" className="pill ink sm" disabled={busy} onClick={() => void cloud?.resumeFiling(f.id, true)}>{zh ? "再次提交" : "Send it again"}</button>

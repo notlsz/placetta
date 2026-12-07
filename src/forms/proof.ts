@@ -92,7 +92,7 @@ export const PROOF: Record<string, Proof> = {
   "sf-dph-health-permit": at("https://www.sf.gov/guide-opening-restaurant", "Apply for your Health Permit to Operate Apply within 6-8 weeks of your planned open date."),
   "sf-sign": p("https://sf.gov/step-by-step/get-permit-install-sign-or-awning", "Most exterior business signs and all awnings require a permit."),
   "sf-fire-assembly": p("https://sf-fire.org/permits", "Applications for operational or temporary permits shall be submitted to the Bureau of Fire Prevention."),
-  "irv-license": at("https://www.cityofirvine.gov/sites/default/files/irvine/repository/business-license-application-checklist.pdf", "Ensure your OC Health or ABC permits are ready if you’re in food or beverage service."),
+  "irv-license": at("https://www.cityofirvine.gov/sites/default/files/legacy-documents/business-license-application-checklist-12.01.2026.pdf", "Ensure your OC Health or ABC permits are ready if you’re in food or beverage service."),
   "oc-plan-check": p("https://www.ochealthinfo.com/services-programs/environmental-health/plan-check", "Plan Approval: Congratulations on the approval of your submitted plans, which allows you to initiate construction."),
   "oc-health-permit": p("https://ochealthinfo.com/about-hca/public-health-services/environmental-health-division/food/food-facility-health-permit", "A health permit will be issued upon completion of a final inspection."),
   "sdg-business-tax": at("https://www.sandiego.gov/treasurer/taxesfees/btax", "All businesses operating in the City of San Diego are required to obtain a Business Tax Certificate."),
@@ -215,7 +215,7 @@ export const PROOF: Record<string, Proof> = {
      record, so the plan abstained on them. Each sentence was copied from the fetched page (atlantaga.gov refuses curl,
      so its two were read word for word through WebFetch). */
   "dal-co": p(DAL_CO, "shall not use or change the use of a building, a portion of a building, or land without obtaining a Certificate of Occupancy"),
-  "dal-food-permit": p("https://dallascityhall.com/departments/codecompliance/consumer-health/Pages/food-establishment.aspx", "Food establishment permits are required for restaurants, bars, grocery stores, schools and other retail food establishments."),
+  "dal-food-permit": p("https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx", "Food establishment permits are required for restaurants, bars, grocery stores, schools, and other retail food establishments."),
   "dal-plan-review": at("https://dallascityhall.com/departments/codecompliance/consumer-health/Pages/default.aspx", "If you are building a new food or drink establishment or remodeling an existing facility: Apply on DallasNow"),
   "aus-co": at(AUS_FOOD, "is required to obtain a Certificate of Occupancy after a new or remodeled construction"),
   "aus-food-plan-review": p(AUS_FOOD, "Plan Review — required for new construction and remodels."),

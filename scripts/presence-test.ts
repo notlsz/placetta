@@ -4,12 +4,63 @@
    the infinities, zero, negatives and the absurd, and must come out finite and in range. */
 
 import { aimAt, arcAt, caretAt, clampNum, clipOf, ease, framePath, gapOf, glideMs, inkOn, radiusOf, rgbOf } from "../src/presence";
+import { okSpot, placeSpot } from "../src/shotSpot";
+import { spotOf } from "../worker/filer/src/spot.ts";
 
 let passed = 0, failed = 0;
 const ok = (c: boolean, what: string) => { if (c) passed++; else { failed++; console.error("  FAIL " + what); } };
 const eq = (got: unknown, want: unknown, what: string) => ok(JSON.stringify(got) === JSON.stringify(want), `${what}\n    got  ${JSON.stringify(got)}\n    want ${JSON.stringify(want)}`);
 const fin = (...v: number[]) => v.every(Number.isFinite);
 const WILD = [NaN, Infinity, -Infinity, 0, -1, -1e9, 1e9, 1e-12, 0.5, 1, 2];
+
+/* ------------------------------------------------------------------ her frame on a saved page picture (src/shotSpot.ts, worker/filer/src/spot.ts) */
+{
+  const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
+  // the worker's side: a box in the window, the page scrolled, as fractions of the whole page
+  const s1 = spotOf({ x: 100, y: 50, width: 200, height: 40 }, { sx: 0, sy: 950, w: 1000, h: 4000 });
+  ok(!!s1 && s1[0] === 0.1 && s1[1] === 0.25 && s1[2] === 0.2 && s1[3] === 0.01, "a box is logged as fractions of the whole page, scroll included");
+  for (const [box, doc, what] of [
+    [null, { sx: 0, sy: 0, w: 1000, h: 1000 }, "no box"], [{ x: 1, y: 1, width: 10, height: 10 }, null, "no page"],
+    [{ x: NaN, y: 1, width: 10, height: 10 }, { sx: 0, sy: 0, w: 1000, h: 1000 }, "NaN"], [{ x: 1, y: 1, width: Infinity, height: 10 }, { sx: 0, sy: 0, w: 1000, h: 1000 }, "infinity"],
+    [{ x: 1, y: 1, width: 0, height: 10 }, { sx: 0, sy: 0, w: 1000, h: 1000 }, "no width"], [{ x: 1, y: 1, width: 10, height: 10 }, { sx: 0, sy: 0, w: 0, h: 1000 }, "a page with no width"],
+    [{ x: 1, y: 1, width: 10, height: 10 }, { sx: 0, sy: 0, w: 1000, h: -5 }, "a page with a negative height"], [{ x: 5000, y: 1, width: 10, height: 10 }, { sx: 0, sy: 0, w: 1000, h: 1000 }, "a box off the page"],
+    [{ x: -500, y: -500, width: 10, height: 10 }, { sx: 0, sy: 0, w: 1000, h: 1000 }, "a box above and left of the page"],
+  ] as const) ok(spotOf(box as never, doc as never) === undefined, `no spot for ${what}`);
+  const edge = spotOf({ x: 950, y: 990, width: 200, height: 200 }, { sx: 0, sy: 0, w: 1000, h: 1000 });
+  ok(!!edge && edge[0] + edge[2] <= 1 && edge[1] + edge[3] <= 1 && edge.every(n => n >= 0 && n <= 1), "a box hanging over the page's edge is cut to the page");
+  // the app's side: what comes back from the log is checked before it is drawn
+  ok(okSpot([0.1, 0.2, 0.3, 0.05])?.join() === "0.1,0.2,0.3,0.05", "a logged spot is read back");
+  for (const bad of [null, undefined, "x", [], [0.1, 0.2, 0.3], [0.1, 0.2, 0.3, NaN], [0.1, 0.2, 0, 0.1], [-0.1, 0.2, 0.3, 0.1], [0.9, 0.2, 0.3, 0.1], [0.1, 1.2, 0.3, 0.1], ["0.1", 0.2, 0.3, 0.1], [0.1, 0.2, 0.3, Infinity]])
+    ok(okSpot(bad) === null, `a spot that isn't one is refused: ${JSON.stringify(bad)}`);
+  // a tall page picture in a short box: the picture slides so her spot is in view, and the frame lands on it
+  const fit = { iw: 1280, ih: 6400, cw: 640, ch: 400 };
+  const top = placeSpot([0.1, 0.01, 0.3, 0.01], fit)!;
+  ok(top.posY === 0 && near(top.left, 64) && near(top.top, 32) && near(top.width, 192) && near(top.height, 32), "near the top nothing slides");
+  const mid = placeSpot([0.1, 0.5, 0.3, 0.01], fit)!;
+  ok(mid.posY > 0 && mid.posY < 100 && near(mid.top + mid.height / 2, 160), "in the middle the spot sits two fifths down the box");
+  const end = placeSpot([0.1, 0.985, 0.3, 0.01], fit)!;
+  ok(end.posY === 100 && end.top + end.height <= 400.01 && end.top > 300, "at the foot the picture stops at its own end");
+  // shown whole (the browser pane): no slide, plain fractions
+  const whole = placeSpot([0.25, 0.5, 0.5, 0.1], { iw: 1000, ih: 2000, cw: 500, ch: 1000, contain: true })!;
+  ok(whole.posY === 50 && near(whole.left, 125) && near(whole.top, 500) && near(whole.width, 250) && near(whole.height, 100), "a picture shown whole is framed by plain fractions");
+  // a picture wider than its box loses both edges: a spot in the lost edge gets no frame, one inside does
+  const wide = { iw: 4000, ih: 1000, cw: 400, ch: 400 };
+  ok(placeSpot([0.01, 0.4, 0.02, 0.1], wide) === null, "a spot cropped out of view gets no frame");
+  const inWide = placeSpot([0.48, 0.4, 0.04, 0.1], wide)!;
+  ok(inWide.left >= 0 && inWide.left + inWide.width <= 400.01, "one in view is framed inside the box");
+  for (const f of [null, undefined, { iw: 0, ih: 100, cw: 100, ch: 100 }, { iw: 100, ih: NaN, cw: 100, ch: 100 }, { iw: 100, ih: 100, cw: -1, ch: 100 }, { iw: 100, ih: 100, cw: 100, ch: Infinity }])
+    ok(placeSpot([0.1, 0.1, 0.1, 0.1], f as never) === null, `no frame on a picture with no size: ${JSON.stringify(f)}`);
+  ok(placeSpot(null, fit) === null && placeSpot([0.1, 0.1, 0.1, NaN] as never, fit) === null, "no frame without a spot");
+  // whatever the numbers, a frame is always inside its box and finite
+  let wild = 0;
+  for (let i = 0; i < 4000; i++) {
+    const r = (n: number) => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+    const sp = [r(1), r(2), r(3) * 0.5, r(4) * 0.2] as [number, number, number, number];
+    const p = placeSpot(sp, { iw: 200 + r(5) * 3000, ih: 200 + r(6) * 9000, cw: 100 + r(7) * 1400, ch: 60 + r(8) * 900, contain: r(9) > 0.7 });
+    if (p && !(Number.isFinite(p.posY) && p.posY >= 0 && p.posY <= 100 && p.left >= -0.01 && p.top >= -0.01 && p.width >= 0 && p.height >= 0 && [p.left, p.top, p.width, p.height].every(Number.isFinite))) wild++;
+  }
+  ok(wild === 0, "4,000 random pictures and spots: every frame finite and inside its box");
+}
 
 console.log("1. clamped where computed");
 for (const v of WILD) { const c = clampNum(v, -3, 7); ok(fin(c) && c >= -3 && c <= 7, `clampNum(${v}) stays in [-3, 7] (${c})`); }

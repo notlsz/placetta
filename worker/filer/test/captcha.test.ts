@@ -13,7 +13,7 @@ import type { Model, StepInput, ToolCall } from "../src/model.ts";
 import { Worker } from "../src/run.ts";
 import type { Store } from "../src/store.ts";
 import type { Filing, LogEntry, Skill } from "../src/types.ts";
-import { captchaQuestion, midRunAction, type CaptchaChoice } from "../../../supabase/functions/file/captcha.ts";
+import { captchaQuestion, midRunAction, STANDING_DAYS, STANDING_SAID, TEAM_MONTH, withStanding, type CaptchaChoice } from "../../../supabase/functions/file/captcha.ts";
 import { startPortal, type Portal } from "./portal/server.ts";
 
 const b = (s: string) => ({ en: s, zh: s });
@@ -73,6 +73,25 @@ const go = async (store: Mem, holdMs = 1500) => {
   return { r, p };
 };
 const asked = (s: Mem) => s.f.agent_log.find((e) => e.kind === "need_person" && e.ref === "captcha_choice");
+
+test("the 30-day answer: the team, on a site with no answer of its own, while it is in force, and never software", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z"), day = 86_400_000;
+  const on = { choice: "team", until: new Date(now + 30 * day).toISOString(), ended_at: null };
+  assert.equal(withStanding(null, on, now), "team");
+  assert.equal(withStanding("ask", on, now), "team", "ask each time gives way to it");
+  assert.equal(withStanding("me", on, now), "me", "a site the owner keeps stays theirs");
+  assert.equal(withStanding("route", on, now), "route", "and one sent another way stays so");
+  assert.equal(withStanding(null, { ...on, until: new Date(now - 1).toISOString() }, now), null, "over after its last day");
+  assert.equal(withStanding("ask", { ...on, ended_at: new Date(now).toISOString() }, now), "ask", "over when the owner stops it");
+  assert.equal(withStanding(null, null, now), null);
+  assert.equal(withStanding(null, { choice: "auto", until: on.until, ended_at: null }, now), null, "only ever the team: a person");
+  assert.equal(withStanding(null, { choice: "team", until: 12345, ended_at: null }, now), null, "a malformed row is no answer");
+  assert.equal(TEAM_MONTH, "team_month");
+  assert.equal(STANDING_DAYS, 30);
+  assert.match(STANDING_SAID.en, /a person on Placetta's team/);
+  assert.match(STANDING_SAID.en, /stop this in Settings/);
+  assert.ok(!/[–—]/.test(STANDING_SAID.en + STANDING_SAID.zh), "no em or en dashes");
+});
 
 test("the question: the three answers in EN and ZH, the real other way and how much slower; (c) left out when there's none", () => {
   const q = captchaQuestion("mail", 5, true);

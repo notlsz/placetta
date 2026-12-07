@@ -65,7 +65,7 @@ export type Filing = {
 };
 export type FilingChannel = "email" | "fax" | "mail" | "portal" | "team";
 export type AgentState = "queued" | "running" | "needs_you" | "done" | "failed" | "handoff" | "held";
-export type AgentLogEntry = { at?: string; en: string; zh: string; kind: string; ref?: string; value?: string };   // value: what was entered (sensitive numbers masked)
+export type AgentLogEntry = { at?: string; en: string; zh: string; kind: string; ref?: string; value?: string; spot?: number[] };   // value: what was entered (sensitive numbers masked)
 export type FilingPayload = {
   form?: Bi; fields: { label: Bi; value: string; from?: Bi }[]; checklist: { label: Bi; state: string; doc?: string }[];
   attachments: { name: string; path: string }[]; does: Bi[]; source?: { label: string; url: string };
@@ -922,8 +922,25 @@ export const addConfirmation = (ws: string, filingId: string, confirmation: stri
 export const teachFiling = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "teach" });
 /** The owner's answer about an agency site's "prove you're human" check: me (one tap), team, route (another way) or ask
  *  (each time). Saved as the workspace's default for that site (captcha_preferences). */
-export const captchaChoice = (ws: string, filingId: string, choice: "me" | "team" | "route" | "ask") =>
+export const captchaChoice = (ws: string, filingId: string, choice: "me" | "team" | "route" | "ask" | "team_month") =>
   fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "captcha_choice", choice });
+/** The 30-day arrangement (captcha_standing): Placetta's team does every agency site's human check until `until`.
+ *  Null when it isn't on. Any member may read it; an owner turns it on (30 days from now) or off. */
+export type CaptchaStanding = { until: string } | null;
+/** "none": this database doesn't have the arrangement yet (the app can reach a project a step behind its code), so the
+ *  switch and the button aren't offered rather than offered and failing. */
+export async function captchaStanding(ws: string): Promise<CaptchaStanding | "none"> {
+  const { data, error } = await supabase().from("captcha_standing").select("until, ended_at").eq("workspace_id", ws).maybeSingle();
+  if (error) return "none";
+  if (!data || data.ended_at || Date.parse(data.until) <= Date.now()) return null;
+  return { until: data.until as string };
+}
+export async function setCaptchaStanding(ws: string, on: boolean): Promise<CaptchaStanding> {
+  const { data, error } = await supabase().rpc("captcha_standing_set", { ws, p_on: on });
+  if (error) throw fromPg(error);
+  const r = data as { on: boolean; until?: string };
+  return r.on && r.until ? { until: r.until } : null;
+}
 /** The hand-signed copy of a wet-signature form, already in Documents: Placetta faxes it. */
 export const signedCopy = (ws: string, filingId: string, path: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "signed", path });
 /** "Mail me the page": Placetta prints a form that needs ink and mails it to this address (with a return envelope to

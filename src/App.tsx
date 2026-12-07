@@ -15,7 +15,8 @@ import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
 import { AgentPanel } from "./AgentPanel";
 import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
-import { HOLD_MINUTES, startHold } from "./hold";
+import { HOLD_MINUTES, holdOf, startHold } from "./hold";
+import { saidApprove, voicePick, type Said } from "./voiceApprove";
 import { finishWork, stampFilings } from "./finish";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Sending, type Signed, type Tab, type View } from "./ctx";
@@ -342,6 +343,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const [voiceOn, setVoiceOn] = useState(() => readFlag("placetta-voice-all"));
   useEffect(() => writeFlag("placetta-voice-all", voiceOn), [voiceOn]);
   const tts = useSpeak(cloud ? (text, l) => api.ttsAudio(cloud.wsId, text, l) : undefined);
+  const speakingRef = useRef(tts.speaking);
+  speakingRef.current = tts.speaking;
   const kept = useRef(new Map<string, File>());    // files you uploaded this session, so they download as themselves
   // files on their way to Documents, and the ones that didn't get there: each shows as a card the moment it is picked
   const [sending, setSending] = useState<Sending[]>([]);
@@ -805,6 +808,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const [queued, setQueued] = useState<{ id: string; text: string }[]>([]);
   const ask = useCallback((text: string, voice = false) => {
     const q = text.trim(); if (!q) return;
+    // "Approve", "批准" said aloud: read back, then the same approve() as the button (src/voiceApprove.ts)
+    if (voice) { const v = saidApprove(q); if (v) { voiceRef.current(v, q); return; } }
     // "Connect my Gmail": the connection page with that app found, where connecting is a deliberate tap, not a model's call
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
@@ -836,6 +841,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     }
     run({ text: q }, q, voice);
   }, [run, say, lang, cloud, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const voiceRef = useRef<(v: Said, shown: string) => void>(() => undefined);
   askRef.current = ask;   // an @mention of Odelia in a comment (Team review)
 
   /* A job started while another runs: it works on the server on its own and shows in the chat and in Work as it goes. */
@@ -1290,6 +1296,27 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     if (filed.length) pushTurn(shown, { text: [B(`Approved ${filed.length === 2 ? "both" : `all ${filed.length}`}. I'm filing each one now; every step and what the agency sends back shows below, live.`, `已批准 ${filed.length} 项。我正在逐一提交，每一步和机构的回执都会实时显示在下方。`)], filed });
   }, [held, cloud, say, lang, approve, run, ownerOk, plan, billing, fileOne, pushTurn]);   // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* Approving by voice (src/voiceApprove.ts): "approve" or "批准" said aloud. Odelia reads back what she'll file, its
+     agency and fee, in the chat and aloud; once she has said it, it goes through approve(), the button's own path, one
+     at a time as Home's "approve all" does. What can't share a tap (a payment, a signature, a change, anything flagged)
+     opens its card instead. */
+  voiceRef.current = (v: Said, shown: string) => {
+    if (held()) return;
+    const p = voicePick(wsRef.current, daysFromNow(0), { account: !!cloud, filings: !cloud || plan === "monthly", held: id => !!holdOf(id), open: modal }, v);
+    pushTurn(shown, { text: [p.readback] });
+    tts.speak(p.readback[lang], speakTag(lang));
+    if ("open" in p) { go("overview"); setModal(p.open); return; }
+    if (!("go" in p)) return;
+    const ids = p.go;
+    void (async () => {
+      // the readback first: a run that starts stops what's being read aloud
+      const t0 = Date.now();
+      await new Promise(res => setTimeout(res, 400));
+      while (speakingRef.current && Date.now() - t0 < 20000) await new Promise(res => setTimeout(res, 200));
+      for (const id of ids) if (wsRef.current.approvals.some(a => a.id === id)) await approve(id);
+    })();
+  };
+
   /* ---- Owner controls (src/autonomy.ts, src/commands.ts) ---- */
   // After a plan is approved in this browser: its work starts once the workspace shows the approval.
   useEffect(() => { if (!afterPlan || busy) return; const q = afterPlan; setAfterPlan(null); ask(q); }, [afterPlan, busy, ask]);
@@ -1492,7 +1519,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       markPaid: async id => { if (!ownerOk()) return; try { await api.markPaid(id); await refresh(); say(lang === "zh" ? "已告知团队，他们会继续提交。" : "Thanks. The team will finish the submission."); } catch (e) { fail(e); } },
       resumeFiling: async (id, resubmit, confirmation) => { try { await api.resumeFiling(cloud.wsId, id, !!resubmit, confirmation ?? ""); await refresh(); say(confirmation !== undefined ? (lang === "zh" ? "已记录为已提交，Odelia 会跟进进度。" : "Marked as sent. Odelia tracks it from here.") : lang === "zh" ? "好的，快哉继续办理。" : "Thanks. Placetta carries on."); } catch (e) { fail(e); } },
       addConfirmation: async (id, confirmation) => { try { await api.addConfirmation(cloud.wsId, id, confirmation); await refresh(); say(lang === "zh" ? "确认号已保存。" : "Confirmation number saved."); } catch (e) { fail(e); } },
-      captchaChoice: async (id, choice) => { if (!ownerOk()) return; try { await api.captchaChoice(cloud.wsId, id, choice); await refresh(); say(lang === "zh" ? "好的，Odelia 会为该机构记住您的选择。" : "Got it. Odelia remembers this for this agency."); } catch (e) { fail(e); } },
+      captchaChoice: async (id, choice) => { if (!ownerOk()) return; try { await api.captchaChoice(cloud.wsId, id, choice); await refresh(); say(choice === "team_month" ? (lang === "zh" ? "好的。接下来 30 天，快哉团队为您完成所有真人验证。" : "Done. For 30 days, Placetta's team does every human check for you.") : lang === "zh" ? "好的，Odelia 会为该机构记住您的选择。" : "Got it. Odelia remembers this for this agency."); } catch (e) { fail(e); } },
       teachFiling: async id => { if (!ownerOk()) return; try { await api.teachFiling(cloud.wsId, id); await refresh(); say(lang === "zh" ? "好的。实时浏览器打开后，请像平时一样提交，Odelia 会在旁记下步骤。" : "Got it. When the live browser opens, file it the way you always do. Odelia watches and writes down the steps."); } catch (e) { fail(e); } },
       uploadSigned: async (id, appId, file) => {
         try {

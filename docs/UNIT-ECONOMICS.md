@@ -54,7 +54,35 @@ changes a price or a promise): keep complex licenses at $999 on the chain plan (
 an opening takes); include a set number of new licenses a store a year and price the rest at $299; or leave it, since
 the margin watch and the team-time alert show it as it happens.
 
+## Overhead, logged on every filing (added 2026-12-07)
+
+The founder: "log all filing cost and minutes done thru odelia in the future for us to easily be able to track and
+monitor our overhead across thousands hundreds of filings."
+
+- **Every filing has a ledger row** (`filing_ledger`, migration `20261207090000_overhead_ledger.sql`): its cost by
+  part (team, AI, browser, phone and fax, card fee), the team's minutes, Odelia's own minutes and replayed steps, days
+  from start to submission and to approval, whether a person touched it, whether it was approved on the first try. It
+  is written when the filing starts, moves or is decided, and every hour. When a filing or its workspace is deleted the
+  row stays with the filing id and workspace key cleared: a form, an agency, dates and costs.
+- **Team minutes are measured, not remembered.** The team console times the seconds a person has a filing open and is
+  working (tab on screen, something done in the last two minutes), and a human check counts from its opening to its
+  close, 30 minutes at most. Typed minutes still add. Each stretch is a line in `team_time_log`.
+- **One place to read it**: the team console's Overhead tab (`overhead_report()`), with a CSV. Cost per filing against
+  the three marks ($73 a license today on the conservative count, $13 in six months, $1 at the end), then by month, by
+  form, and the ten dearest filings. The three numbers to watch are there with their samples: approved on the first
+  try (accuracy), days from start to submission (speed), filed with no person and the count of forms filed end to end
+  (competence).
+- **Nothing is measured yet.** The live project has no filings as of 2026-12-07. The first one shows within the hour.
+
 ## Daily status checks (added 2026-10-22)
+
+**A portal check that finds the same page asks no model (added 2026-12-07).** The portal worker's check used to ask the
+model at every step: finding the sign-in boxes, pressing Sign in, opening the list, reading the status, usually 4 calls.
+It now keeps the way it took and a mark of what the status page said, walks that way in code the next time under the
+same guards, and reports "unchanged" when the page says the same thing: 0 calls. A changed page is read from where the
+walk ended (1 call); a way that no longer fits starts over (as before). Measured in `worker/filer/test/status.test.ts`:
+4 calls on the first check, 0 on each check after while nothing moves, 1 on the day the status changes.
+
 
 Every filing with an agency (submitted, in progress, needs info) and anything holding up an opening or with a deadline
 in the next 30 days is checked daily (`supabase/functions/monitor/status_checks.ts`, `src/tracking`). The weekly

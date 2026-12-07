@@ -106,3 +106,18 @@
 @keyframes od-still-ring { 0%, 60% { opacity: .6; transform: scale(.6); } 100% { opacity: 0; transform: scale(.6); } }
 
 @media print { .od-layer { display: none; } }
+
+/* ------------------------------------------------------------------ her frame on a saved page picture */
+/* A real filing's page is a picture, so nothing on it can be framed live. The worker logs where she filled or pressed
+   (worker/filer/src/spot.ts) and the same thin line and nametag are drawn there (src/shotSpot.ts places it). */
+.shot-at { position: absolute; box-sizing: border-box; min-width: 10px; min-height: 10px; border-radius: 5px 5px 5px 0; pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--accent, var(--blue)), 0 0 0 4.5px color-mix(in srgb, var(--accent, var(--blue)) 12%, transparent);
+  animation: shot-at-in .32s cubic-bezier(.2, .8, .2, 1) both; transition: left .28s ease, top .28s ease, width .28s ease, height .28s ease; }
+.shot-at > em { position: absolute; left: -1.5px; top: calc(100% + 1.5px); padding: 0 6px 1px; border-radius: 0 0 6px 6px; background: var(--accent, var(--blue)); color: #fff;
+  font: 600 11px/15px var(--sans, system-ui, sans-serif); font-style: normal; letter-spacing: .01em; white-space: nowrap; }
+/* a press: the box she pressed answers once */
+.shot-at.press { animation: shot-at-in .32s cubic-bezier(.2, .8, .2, 1) both, shot-at-press .5s .3s ease-out both; }
+@keyframes shot-at-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes shot-at-press { 0% { transform: none; } 40% { transform: scale(.97); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .shot-at, .shot-at.press { animation: none; transition: none; } }
+@media print { .shot-at { display: none; } }

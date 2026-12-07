@@ -34,21 +34,24 @@ export function Standing({ onOpen }: { onOpen: (id: string) => void }) {
       <ul className="sd-l">
         {places.map(p => {
           const next = exact(p) ? nextIn(ws, p, today) : null;
+          // a single store's place that needs the owner says so with the one thing it needs, on the line under it:
+          // "Needs you" beside its name as well said it twice (Dec 7)
+          const said = next?.state === "needs" && p.stores.length === 1;
           return (
             <li key={p.key} className={"sd-r lv-" + p.level + (p.level === "city" && p.st ? " in-st" : "")}>
               <button type="button" className="sd-b" onClick={() => go(p)}>
                 <span className="sd-n">{b(p.name)}</span>
                 {/* a bar only when it has parts to show: all in one state it is just a line, and the words already say it */}
                 {STATES.filter(k => p.n[k]).length > 1 && <span className="sd-bar" aria-hidden="true">{STATES.filter(k => p.n[k]).map(k => <i key={k} className={"s-" + k} style={{ flexGrow: p.n[k] }} />)}</span>}
-                <span className="sd-c">{placeLine(p, lang)}</span>
+                {!said && <span className="sd-c">{placeLine(p, lang)}</span>}
               </button>
               {next?.state === "needs" && (
                 <p className="sd-next">
                   <span>{words(next)}</span>
                   {next.approval
                     // an approval is the owner's own tap: it opens where it waits, not a job for Odelia
-                    ? <button type="button" className="lnk sd-hand" onClick={() => goTo("odelia", "updates")}>{zh ? "去批准" : "Review"}</button>
-                    : <button type="button" className="lnk sd-hand" onClick={() => ask(zh ? `请处理这件事：${words(next)}` : `Take care of this: ${words(next)}`)}>{zh ? "交给 Odelia" : "Hand to Odelia"}</button>}
+                    ? <button type="button" className="pill quiet sm sd-hand" onClick={() => goTo("odelia", "updates")}>{zh ? "去批准" : "Review"}</button>
+                    : <button type="button" className="pill quiet sm sd-hand" onClick={() => ask(zh ? `请处理这件事：${words(next)}` : `Take care of this: ${words(next)}`)}>{zh ? "交给 Odelia" : "Hand to Odelia"}</button>}
                 </p>
               )}
             </li>

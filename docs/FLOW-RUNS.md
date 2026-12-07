@@ -86,17 +86,35 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
   address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Answering 404 since
-  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
-  PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
+  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
   The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
   2026-10-31 (src/forms/lines.json `chi-license`: its sources, and the sentence "All business license applications
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- Nine pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
-  address, one or two a run, and take it off the list. Texas's stormwater permit page (tx-msgp, last seen 2026-12-01)
-  is new to it.
+- Seven pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
+  address, one or two a run, and take it off the list. Open the site's home page first. Texas's stormwater permit page
+  (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
+  home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
+  Resources in response to a cyber incident." Re-read it at its own address once the site is back; until then it stays
+  on the list, and the two other places that link the agency's site (src/forms/filingRoutes.json, sectors.ts) wait too.
+- Dallas (2026-12-07): Consumer Health's food establishment page answers the city's "Page not found". Its sentence now
+  stands on Development Services' health inspections page
+  (dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx), with a
+  comma after "schools", read in a browser. The permit's proof, its row's two links and the strict set's Dallas case
+  quote that page. The new page says nothing about fees, mail or the inspection steps, so these still cite the old
+  address: the processing-time line (src/forms/times.json), the pre-opening inspection's booking link, phone and fees
+  (src/inspections/data/DAL.json), the free mailing-address change (src/forms/address-rules/dal-food-permit.json), the
+  filing route's "the page names no email" (supabase/functions/file/destinations.ts, and so docs/FILING_COVERAGE.md;
+  the new page lists two sanitarians' emails), the row's $121 fee, and the research records. The new page's "Long
+  Form" is CCS-FRM-424 Rev 4 (2017), and it adds a Short Form; the row maps Rev 5 (2018) from the legacy address,
+  which still opens. Find where the fees and inspection steps are now (the page's Fees link,
+  .../buildinginspection/pages/fees.aspx, first), and map the Short Form.
+- Irvine (2026-12-07): the business licence checklist PDF answers the city's not-found page; the licensing page now
+  links a copy dated 12.01.2026 (cityofirvine.gov/sites/default/files/legacy-documents/), with the same sentence. The
+  proof, the strict set's Irvine case and the two Irvine gold sets cite it. The filing research (src/forms/lines.json)
+  keeps the address it was read at.
 - `npm run test:accuracy` meets every target and runs in CI since 2026-12-06, after going red on main unseen a second time.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
@@ -164,6 +182,99 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-07: three moved pages: Dallas's food permit and Irvine's checklist found, Texas's environment agency down
+
+Three of the nine pages the re-read found "not found" were looked at. Irvine's business licence checklist is a new PDF
+dated 12.01.2026 on the city's licensing page, with the same sentence; its proof, the strict case and both Irvine gold
+sets cite it, and it is off `KNOWN_MOVED`. Dallas's food establishment permit sentence moved
+to Development Services' health inspections page, with a comma after "schools": the permit's proof, its row's link and
+source, and the strict set's Dallas case quote it there, read in a browser on 2026-12-07 because this session's shell
+can't reach dallascityhall.com, and it is off `KNOWN_MOVED`. The 20 guide pages that list the permit change (its
+link). Texas's stormwater permit page didn't move: TCEQ took its whole site down after a cyber incident, so it waits
+at its own address. What still cites Dallas's old page, and why, is in Open work; docs/LESSONS.md has the rule (open
+the home page before looking for a new address).
+
+### 2026-12-07: an eighth blind set, scored as read: a company's seat, and whose email and ID
+
+An eighth blind set (70 boxes from Angola to the US Virgin Islands, a Brazilian company and its Nigerian director in
+Lisbon) scored 41 of 54 boxes and 49 of 75 right values as read, with 33 approved values let into boxes they don't
+belong in, 22 of them plainly wrong. Now 45, 56 and 11, with 1 plainly wrong: a "siège social" or "место нахождения"
+takes the company's address whole, in the form's language; no company's email or number in a person's "E-mail
+personnel", ID document or a holder of powers' e-mail; no approved date in a filing's own date; no yes or no in a box
+about a document attached; no passport in a TIN; a capital in French. The other 20 sets keep their boxes and gain one
+right value; five fewer approved values go where they don't belong, and one value counted unsure (Haiti's capital in
+"50 000 MXN") now gets in. docs/LESSONS.md has the rules; docs/100X.md the numbers.
+
+### 2026-12-07: the seventh set's misses, who signs and in what order
+
+On the seventh blind set, 32 of 38 boxes and 33 of 39 right values now go in (from 31 and 31), with 6 plainly wrong
+values left (from 7). Wallis and Futuna's "JE SOUSSIGNE (NOM ET PRENOM)" takes the surname first, Mayotte's
+signatory box the name with "directeur général", Svalbard's "Nasjonalitet" no country the director only lives in, and a
+Dubai or Al Ain address reads its street, city and emirate. The other 19 sets are unchanged. docs/LESSONS.md has the
+rules; docs/100X.md the numbers.
+
+### 2026-12-07: a seventh blind set, scored as read, and who signs
+
+A seventh blind set (64 boxes from American Samoa to Libya, a Mexican company and its Indian director in Dubai) scored
+30 of 38 boxes and 30 of 39 right values as read, with 71 approved values let into boxes they don't belong in, 26 of
+them plainly wrong. Now 31, 31 and 35, with 7 plainly wrong: no company's name where a person signs, in a position or
+in a local representative's block; no Mexican RFC in Åland's "FO-nummer" nor passport in Norway's "f.nr./d.nr./org.nr";
+no Latin name in an Arabic one; no company's address where a person lives or where the applicant is named in parts; no
+founding day in "à compter du" or an event's day; no sales in an Arabic capital box. It also found the address parser
+reading "Al" of "Al Barsha 2" as a postcode; a postcode now has its digit in itself. The other 19 sets keep their
+boxes, right values and wrong values, and let in three fewer. docs/LESSONS.md has the rules; docs/100X.md the numbers.
+
+### 2026-12-07: the sixth set's positions, amounts and countries in the form's language, and whose box it is
+
+Of the sixth set's 16 right values missed, 9 now go in: "Gérant", "Directeur général", "المدير العام" and "Gerente
+General" for the approved "General Manager", "25 000 €" and "25 000 euros" in the Congo's "CAPITAL SOCIAL", and the
+two addresses whose country is in French. Of its 10 plainly wrong values in, 6 are now refused: the director's email
+and phone in a company's block, the German company's number in Norfolk Island's "ABN/ACN/NI Company No.", and the
+Berlin seat as Norfolk Island's or Tuvalu's premises or as the director's address abroad in Mauritania. The other 18
+sets keep 602 boxes, 1,100 right values and 31 wrong ones, and refuse six more addresses abroad as local premises.
+docs/LESSONS.md has the rules; docs/100X.md the numbers. Still open: 7 right values (a nationality in French, three
+dates in an order the box doesn't print, a home address without its postcode, a city and country alone, a first year)
+and 4 plainly wrong values the box's words don't settle.
+
+### 2026-12-07: a sixth blind set from 15 more countries, a flat abroad, a signer's boxes, box words in Arabic and Spanish
+
+A separate agent read 65 boxes from official forms of 15 countries and territories no earlier set used (Burkina Faso,
+Bonaire, the Republic of the Congo, the Falklands, Guam, Laos, Lebanon, the Northern Mariana Islands, Mauritania,
+Norfolk Island, Niue, Qatar, Somalia, Tuvalu, Venezuela), read only and blind, for a German company and its South
+Korean director living in São Paulo. Nothing was filed, submitted or signed; about 40 other places were dropped where
+a site refused the reader, kept its form behind a sign-in or a script, or had no form to read. Scored before any
+change: 33 of 46 boxes, 36 of 58 right values, and 109 of 284 approved values let into boxes they don't belong in (81
+with the two role-name fixes before it). After a flat abroad ("apto", "appt", "кв.") is read as
+part of an address, a box's kind is read in Arabic, Spanish, French and Portuguese, a signer's, an agent's and a
+signing date's boxes take none of the company's, the trading name goes in no applicant's or parent's box, and an
+amount goes in no box that counts: 35, 42 and 35. Across the other 18 sets: 602 boxes, 1,100 right values and 31 wrong
+values in, each unchanged, and the values let into boxes they don't belong in from 382 to 372. The set is
+test/fixtures/heldout-world-6.json; docs/LESSONS.md has the rules. Still open: 16 right values missed (a position or a
+nationality in the form's language, an amount written the French way, dates in an order the box doesn't print) and,
+of the 35, 10 that are plainly wrong (the business's address in boxes for local premises, the parent company's phone
+from the director's, the company's number in Norfolk Island's "ABN/ACN").
+
+### 2026-12-07: half a name in no box for a whole one, no company's name for a contact person, a count of one thing
+
+Of the 402 approved values still let into boxes they are wrong for, 20 were plain mistakes: a director's given names or
+family name alone in a box that asks for a whole name ("Owner(s) Name(s):", "Navn:", "Applicant's name"), the company's
+names in Micronesia's "2. Contact Person:", the director's phone in Palau's "Bus. Tel:", and a count of employees or
+seats in a box for directors, phone lines or an area in square feet. Now a box that asks for a name and names no part
+takes no part alone where the rest of the name is approved, a contact person's box takes no company's name, "Bus." is
+the business's, and a count goes only in a box for the same thing. Across all 18 sets: 402 to 382, with 602 boxes and
+1,100 right values kept and no wrong value let in. docs/LESSONS.md has the rules.
+
+### 2026-12-07: a director's name joined for a box that names the person by role
+
+The fifth blind set's "Director Name", "2. Contact Person:", "Applicant's Name" (over "Business Name") and a bare "Name"
+under "Details of applicant" each refused the director's name, approved as given names and a family name: the filer
+joined the parts only for a box that says "full name" or the like. Now a box that names a person by a role only a
+person fills takes the joined name; a role a company may fill too (an applicant) does only beside a box for the
+business's own name, not a trading name's (Palau's "Applicant(s) Name", unsure for the director, stays shut); and a
+box for a shareholder or a secretary takes no director's name. Across all 18 sets: 596 to 602 of 701 boxes and 1,092
+to 1,100 of 1,283 right values; wrong and unsure values let in (122) and values let into boxes they are wrong for (402)
+unchanged. docs/LESSONS.md has the rules.
 
 ### 2026-12-07: a fifth blind set from 15 more countries, and a box that takes only the kind of value it asks for
 

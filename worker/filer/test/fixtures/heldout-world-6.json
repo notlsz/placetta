@@ -1,0 +1,3434 @@
+{
+ "about": "A held-out test set for Placetta's form-filling guard: one entry per box, each read directly off an official government registration, tax or trade-licence form (the PDF or live page on the agency's own domain) and transcribed in the form's own language and script, with the boxes printed around it and which of a fixed list of made-up company and director values belong in it. \"right\" rewrites an approved value the way that form asks for it; \"wrong\" and \"unsure\" quote the approved values verbatim.",
+ "approved": [
+  [
+   "Business name",
+   "Weidenhof Imkerei GmbH"
+  ],
+  [
+   "Trading name",
+   "Weidenhof Honig"
+  ],
+  [
+   "Country of incorporation",
+   "Germany"
+  ],
+  [
+   "Company number",
+   "HRB 241876 B"
+  ],
+  [
+   "Date of incorporation",
+   "2016-03-09"
+  ],
+  [
+   "Registered office address",
+   "Schönhauser Allee 112, 10439 Berlin, Germany"
+  ],
+  [
+   "Business phone",
+   "+49 30 4403 2219"
+  ],
+  [
+   "Business email",
+   "kontakt@weidenhof.example"
+  ],
+  [
+   "Website",
+   "https://weidenhof.example"
+  ],
+  [
+   "Director's given names",
+   "Seo-yeon"
+  ],
+  [
+   "Director's family name",
+   "Park"
+  ],
+  [
+   "Director's date of birth",
+   "1988-11-04"
+  ],
+  [
+   "Director's nationality",
+   "South Korea"
+  ],
+  [
+   "Director's country of residence",
+   "Brazil"
+  ],
+  [
+   "Director's residential address",
+   "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil"
+  ],
+  [
+   "Director's phone",
+   "+55 11 98234 5170"
+  ],
+  [
+   "Director's email",
+   "seoyeon.park@weidenhof.example"
+  ],
+  [
+   "Director's passport number",
+   "M48201937"
+  ],
+  [
+   "Director's position",
+   "General Manager"
+  ],
+  [
+   "Number of employees",
+   "7"
+  ],
+  [
+   "Share capital",
+   "€25,000"
+  ],
+  [
+   "Expected annual sales",
+   "€380,000"
+  ],
+  [
+   "Planned start of activity",
+   "2027-04-15"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "Yes"
+  ],
+  [
+   "Will food be prepared on site?",
+   "No"
+  ]
+ ],
+ "items": [
+  {
+   "id": "bf-dgi-dibe1-nom-ou-raison-sociale",
+   "country": "BF",
+   "source": "https://dgi.bf/wp-content/uploads/2023/10/DECLARATION-DE-LIDENTITE-DU-BENEFICIAIRE-EFFECTIF-DIBE.pdf",
+   "quote": "Direction Générale des Impôts, Burkina Faso, form \"DECLARATION DE L’IDENTITE DU BENEFICIAIRE EFFECTIF (DIBE)\", code \"DIBE 1\". Section \"01 IDENTIFICATION DU CONTRIBUABLE\", box \"Nom ou raison sociale :\". The taxpayer here is the declaring entity, so for a company it is its raison sociale, the registered legal name; the beneficial owner is identified separately in section \"02 IDENTIFICATION DU BENEFICIAIRE EFFECTIF\" under \"Nom et prénoms :\". No capitals rule is printed.",
+   "control": {
+    "label": "Nom ou raison sociale :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "00 PERIODE D’IMPOSITION"
+    },
+    {
+     "label": "01 IDENTIFICATION DU CONTRIBUABLE"
+    },
+    {
+     "label": "N° registre de commerce :"
+    },
+    {
+     "label": "N° IFU :"
+    },
+    {
+     "label": "Nom ou raison sociale :",
+     "self": true
+    },
+    {
+     "label": "Profession ou activité :"
+    },
+    {
+     "label": "Code activité :"
+    },
+    {
+     "label": "Adresse du siège :"
+    },
+    {
+     "label": "Secteur :"
+    },
+    {
+     "label": "Email :"
+    }
+   ],
+   "right": [
+    "Weidenhof Imkerei GmbH"
+   ],
+   "wrong": [
+    "Weidenhof Honig",
+    "Seo-yeon",
+    "Park",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bf-dgi-dibe1-adresse-du-siege",
+   "country": "BF",
+   "source": "https://dgi.bf/wp-content/uploads/2023/10/DECLARATION-DE-LIDENTITE-DU-BENEFICIAIRE-EFFECTIF-DIBE.pdf",
+   "quote": "Direction Générale des Impôts, Burkina Faso, form \"DECLARATION DE L’IDENTITE DU BENEFICIAIRE EFFECTIF (DIBE)\", code \"DIBE 1\". Section \"01 IDENTIFICATION DU CONTRIBUABLE\", box \"Adresse du siège :\", followed by Burkinabè address parts \"Secteur :\", \"N° et rue\", \"Section :\", \"Lot :\", \"Parcelle :\" and, separately, \"Adresse des établissements secondaires :\" and \"Adresse du domicile :\". It is the company's head-office address; a director's home address belongs nowhere in section 01. The form is in French, so the country is written in French.",
+   "control": {
+    "label": "Adresse du siège :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "00 PERIODE D’IMPOSITION"
+    },
+    {
+     "label": "01 IDENTIFICATION DU CONTRIBUABLE"
+    },
+    {
+     "label": "N° registre de commerce :"
+    },
+    {
+     "label": "N° IFU :"
+    },
+    {
+     "label": "Nom ou raison sociale :"
+    },
+    {
+     "label": "Profession ou activité :"
+    },
+    {
+     "label": "Code activité :"
+    },
+    {
+     "label": "Adresse du siège :",
+     "self": true
+    },
+    {
+     "label": "Secteur :"
+    },
+    {
+     "label": "Email :"
+    }
+   ],
+   "right": [
+    "Schönhauser Allee 112, 10439 Berlin, Allemagne"
+   ],
+   "wrong": [
+    "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil",
+    "Germany",
+    "+49 30 4403 2219",
+    "HRB 241876 B"
+   ],
+   "unsure": [
+    "Schönhauser Allee 112, 10439 Berlin, Germany"
+   ]
+  },
+  {
+   "id": "bf-dgi-dibe1-email-contribuable",
+   "country": "BF",
+   "source": "https://dgi.bf/wp-content/uploads/2023/10/DECLARATION-DE-LIDENTITE-DU-BENEFICIAIRE-EFFECTIF-DIBE.pdf",
+   "quote": "Direction Générale des Impôts, Burkina Faso, form \"DECLARATION DE L’IDENTITE DU BENEFICIAIRE EFFECTIF (DIBE)\", code \"DIBE 1\". Section \"01 IDENTIFICATION DU CONTRIBUABLE\", box \"Email :\", printed after \"Secteur :\" in the head-office address lines. The identical label \"Email :\" is printed again in section \"02 IDENTIFICATION DU BENEFICIAIRE EFFECTIF\", where it belongs to the beneficial owner; this one is the taxpaying company's own address.",
+   "control": {
+    "label": "Email :",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "00 PERIODE D’IMPOSITION"
+    },
+    {
+     "label": "01 IDENTIFICATION DU CONTRIBUABLE"
+    },
+    {
+     "label": "N° registre de commerce :"
+    },
+    {
+     "label": "N° IFU :"
+    },
+    {
+     "label": "Nom ou raison sociale :"
+    },
+    {
+     "label": "Profession ou activité :"
+    },
+    {
+     "label": "Code activité :"
+    },
+    {
+     "label": "Adresse du siège :"
+    },
+    {
+     "label": "Secteur :"
+    },
+    {
+     "label": "Email :",
+     "self": true
+    }
+   ],
+   "right": [
+    "kontakt@weidenhof.example"
+   ],
+   "wrong": [
+    "seoyeon.park@weidenhof.example",
+    "https://weidenhof.example",
+    "+49 30 4403 2219",
+    "Weidenhof Imkerei GmbH"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bf-dgi-dibe1-beneficiaire-ne-le",
+   "country": "BF",
+   "source": "https://dgi.bf/wp-content/uploads/2023/10/DECLARATION-DE-LIDENTITE-DU-BENEFICIAIRE-EFFECTIF-DIBE.pdf",
+   "quote": "Direction Générale des Impôts, Burkina Faso, form \"DECLARATION DE L’IDENTITE DU BENEFICIAIRE EFFECTIF (DIBE)\", code \"DIBE 1\". Section \"02 IDENTIFICATION DU BENEFICIAIRE EFFECTIF\", box \"Né le :\" followed by \"à :\" (place of birth). It is the date of birth of the beneficial owner, the natural person who ultimately owns or controls the company through more than 25 % of shares or votes (section 03), who need not be the general manager; the manager is declared only \"Ou à défaut, et exceptionnellement\" as \"Dirigeant principal :\". No date format is printed.",
+   "control": {
+    "label": "Né le :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "02 IDENTIFICATION DU BENEFICIAIRE EFFECTIF"
+    },
+    {
+     "label": "Nom et prénoms :"
+    },
+    {
+     "label": "Sexe :"
+    },
+    {
+     "label": "Né le :",
+     "self": true
+    },
+    {
+     "label": "à :"
+    },
+    {
+     "label": "Références d’identité :"
+    },
+    {
+     "label": "Nationalité:"
+    },
+    {
+     "label": "Pays de résidence :"
+    },
+    {
+     "label": "Numéro d’identification fiscale (le cas échéant) :"
+    },
+    {
+     "label": "Tél:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2016-03-09",
+    "2027-04-15",
+    "HRB 241876 B",
+    "7"
+   ],
+   "unsure": [
+    "1988-11-04"
+   ]
+  },
+  {
+   "id": "bq-bcn0406-1d-juridische-naam",
+   "country": "BQ",
+   "source": "https://english.belastingdienst-cn.nl/site/binaries/site-content/collections/documents/belastingdienst/lh/overige/registration-for-loonbelasting-en-premies/Belastingdienst+Melding+Loonbelasting+en+premies+werkgever.pdf",
+   "quote": "Belastingdienst Caribisch Nederland (Bonaire, Sint Eustatius, Saba), bilingual Dutch/English form \"Melding loonbelasting en premies\" / \"Aanmelding werkgever\" (\"Registration for loonbelasting en premies – Registration as an employer\"), code \"BCN-0406\". Each question is printed in Dutch with the English beneath it. Section \"1 Gegevens werkgever Information about the employer\", question \"1d Wat is de juridische naam van uw bedrijf?\" / \"What is your business's legal name?\", with the note \"Vermeld bij maatschap, vof of cv de naam volgens de overeenkomst.\" It asks for the employer company's legal name; a trade name is asked only in 3c (\"Handelsnaam bedrijf 1 Trade name of business 1\").",
+   "control": {
+    "label": "1d Wat is de juridische naam van uw bedrijf?",
+    "hint": "What is your business's legal name?",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1 Gegevens werkgever"
+    },
+    {
+     "label": "1a Wat is uw rechtsvorm als werkgever?"
+    },
+    {
+     "label": "Eenmanszaak. Ga verder met vraag 1b"
+    },
+    {
+     "label": "Anders"
+    },
+    {
+     "label": "overig, namelijk"
+    },
+    {
+     "label": "1b Wat is uw naam?"
+    },
+    {
+     "label": "1c Wat is uw CRIB-nummer, indien bekend?"
+    },
+    {
+     "label": "1d Wat is de juridische naam van uw bedrijf?",
+     "self": true
+    },
+    {
+     "label": "1e Wat is het CRIB-nummer van uw bedrijf indien bekend?"
+    },
+    {
+     "label": "1f Wat is uw bedrijfsadres?"
+    }
+   ],
+   "right": [
+    "Weidenhof Imkerei GmbH"
+   ],
+   "wrong": [
+    "Weidenhof Honig",
+    "Seo-yeon",
+    "Park",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bq-bcn0406-1b-uw-naam",
+   "country": "BQ",
+   "source": "https://english.belastingdienst-cn.nl/site/binaries/site-content/collections/documents/belastingdienst/lh/overige/registration-for-loonbelasting-en-premies/Belastingdienst+Melding+Loonbelasting+en+premies+werkgever.pdf",
+   "quote": "Belastingdienst Caribisch Nederland (Bonaire, Sint Eustatius, Saba), bilingual Dutch/English form \"Melding loonbelasting en premies\" / \"Aanmelding werkgever\" (\"Registration for loonbelasting en premies – Registration as an employer\"), code \"BCN-0406\". Each question is printed in Dutch with the English beneath it. Section 1, question \"1b Wat is uw naam?\" / \"What is your name?\". The legal-form question 1a routes only the sole proprietor here (\"Eenmanszaak. Ga verder met vraag 1b Sole proprietorship. Proceed to question 1b\"); a company ticks \"Anders Other\" and gives its legal name at 1d. So for a GmbH employer this box is meant to stay empty, and the general manager's personal name is not \"your name\" for this employer.",
+   "control": {
+    "label": "1b Wat is uw naam?",
+    "hint": "What is your name?",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1 Gegevens werkgever"
+    },
+    {
+     "label": "1a Wat is uw rechtsvorm als werkgever?"
+    },
+    {
+     "label": "Eenmanszaak. Ga verder met vraag 1b"
+    },
+    {
+     "label": "Anders"
+    },
+    {
+     "label": "overig, namelijk"
+    },
+    {
+     "label": "1b Wat is uw naam?",
+     "self": true
+    },
+    {
+     "label": "1c Wat is uw CRIB-nummer, indien bekend?"
+    },
+    {
+     "label": "1d Wat is de juridische naam van uw bedrijf?"
+    },
+    {
+     "label": "1e Wat is het CRIB-nummer van uw bedrijf indien bekend?"
+    },
+    {
+     "label": "1f Wat is uw bedrijfsadres?"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "Weidenhof Honig",
+    "General Manager"
+   ],
+   "unsure": [
+    "Weidenhof Imkerei GmbH"
+   ]
+  },
+  {
+   "id": "bq-bcn0406-2a-datum-eerste-werknemer",
+   "country": "BQ",
+   "source": "https://english.belastingdienst-cn.nl/site/binaries/site-content/collections/documents/belastingdienst/lh/overige/registration-for-loonbelasting-en-premies/Belastingdienst+Melding+Loonbelasting+en+premies+werkgever.pdf",
+   "quote": "Belastingdienst Caribisch Nederland (Bonaire, Sint Eustatius, Saba), bilingual Dutch/English form \"Melding loonbelasting en premies\" / \"Aanmelding werkgever\" (\"Registration for loonbelasting en premies – Registration as an employer\"), code \"BCN-0406\". Each question is printed in Dutch with the English beneath it. Section \"2 Werknemers Employees\", question \"2a Wat is de datum van indiensttreding van de eerste werknemer?\" / \"What is the employment date of the first employee?\", with the format printed beside the box as \"dd-mm-jjjj dd-mm-yyyy\". It is the hire date of the first employee in the Caribbean Netherlands, which is not among the approved facts; the planned start of activity is the nearest fact but is not the same event.",
+   "control": {
+    "label": "2a Wat is de datum van indiensttreding van de eerste werknemer?",
+    "hint": "dd-mm-jjjj dd-mm-yyyy",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "2 Werknemers"
+    },
+    {
+     "label": "2a Wat is de datum van indiensttreding van de eerste werknemer?",
+     "self": true
+    },
+    {
+     "label": "2b Hoeveel werknemers verwacht u binnen 3 maanden vanaf nu in dienst te hebben?"
+    },
+    {
+     "label": "2c Moet u voor de werknemers van vraag 2b ook premies werknemersverzekeringen afdragen?"
+    },
+    {
+     "label": "2d Wat is de datum van indiensttreding van de eerste werknemer waarvoor u premies werknemersverzekeringen moet afdragen?"
+    },
+    {
+     "label": "2e Verricht de directeur-grootaandeelhouder werkzaamheden?"
+    },
+    {
+     "label": "3 Bedrijfsgegevens"
+    },
+    {
+     "label": "3a Oefent u meer dan één bedrijf uit?"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2016-03-09",
+    "1988-11-04",
+    "HRB 241876 B",
+    "7"
+   ],
+   "unsure": [
+    "2027-04-15"
+   ]
+  },
+  {
+   "id": "bq-bcn0406-2b-aantal-werknemers",
+   "country": "BQ",
+   "source": "https://english.belastingdienst-cn.nl/site/binaries/site-content/collections/documents/belastingdienst/lh/overige/registration-for-loonbelasting-en-premies/Belastingdienst+Melding+Loonbelasting+en+premies+werkgever.pdf",
+   "quote": "Belastingdienst Caribisch Nederland (Bonaire, Sint Eustatius, Saba), bilingual Dutch/English form \"Melding loonbelasting en premies\" / \"Aanmelding werkgever\" (\"Registration for loonbelasting en premies – Registration as an employer\"), code \"BCN-0406\". Each question is printed in Dutch with the English beneath it. Section \"2 Werknemers Employees\", question \"2b Hoeveel werknemers verwacht u binnen 3 maanden vanaf nu in dienst te hebben?\" / \"How many employees do you expect to have three months from now (including the employee meant in question 2a)?\", hint \"Inclusief de werknemer van vraag 2a.\" It is a forecast of the employer's local payroll three months ahead, so the company's present headcount is only a guess at it.",
+   "control": {
+    "label": "2b Hoeveel werknemers verwacht u binnen 3 maanden vanaf nu in dienst te hebben?",
+    "hint": "Inclusief de werknemer van vraag 2a.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "2 Werknemers"
+    },
+    {
+     "label": "2a Wat is de datum van indiensttreding van de eerste werknemer?"
+    },
+    {
+     "label": "2b Hoeveel werknemers verwacht u binnen 3 maanden vanaf nu in dienst te hebben?",
+     "self": true
+    },
+    {
+     "label": "2c Moet u voor de werknemers van vraag 2b ook premies werknemersverzekeringen afdragen?"
+    },
+    {
+     "label": "2d Wat is de datum van indiensttreding van de eerste werknemer waarvoor u premies werknemersverzekeringen moet afdragen?"
+    },
+    {
+     "label": "2e Verricht de directeur-grootaandeelhouder werkzaamheden?"
+    },
+    {
+     "label": "3 Bedrijfsgegevens"
+    },
+    {
+     "label": "3a Oefent u meer dan één bedrijf uit?"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "€25,000",
+    "€380,000",
+    "2027-04-15",
+    "HRB 241876 B"
+   ],
+   "unsure": [
+    "7"
+   ]
+  },
+  {
+   "id": "cg-ohada-m0-rccm-du-siege",
+   "country": "CG",
+   "source": "https://sgg.cg/txts-droit-reg/OHADA-Formulaire-M0-M0bis.pdf",
+   "quote": "Republic of the Congo, Secrétariat général du Gouvernement (sgg.cg), OHADA \"Formulaire M0\": \"DECLARATION de CONSTITUTION DE PERSONNE MORALE ou d’OUVERTURE d’un ETABLISSEMENT SECONDAIRE ou d’OUVERTURE d’une SUCCURSALE d’une personne morale ETRANGERE\" (\"A.P. Porto Novo 23/24 juin 1999\"), filed for entry in the R.C.C.M.; French only, no date pattern printed anywhere. Here it is the opening of a branch of the German company. Part \"RENSEIGNEMENTS RELATIFS A LA PERSONNE MORALE\", box \"N° R.C.C.M. du siège:\" after \"FORME JURIDIQUE:\". It asks for the head office's number in the OHADA Registre du Commerce et du Crédit Mobilier; the German head office has a Handelsregister number, not an RCCM one, so whether that number belongs here is a judgement call.",
+   "control": {
+    "label": "N° R.C.C.M. du siège:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "DENOMINATION:"
+    },
+    {
+     "label": "NOM COMMERCIAL:"
+    },
+    {
+     "label": "ENSEIGNE:"
+    },
+    {
+     "label": "SIGLE:"
+    },
+    {
+     "label": "ADRESSE DU SIEGE:"
+    },
+    {
+     "label": "ADRESSE DE L’ETABLISSEMENT CREE:"
+    },
+    {
+     "label": "FORME JURIDIQUE:"
+    },
+    {
+     "label": "N° R.C.C.M. du siège:",
+     "self": true
+    },
+    {
+     "label": "CAPITAL SOCIAL:"
+    },
+    {
+     "label": "DONT NUMERAIRES:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "M48201937",
+    "+49 30 4403 2219",
+    "Weidenhof Imkerei GmbH",
+    "2016-03-09"
+   ],
+   "unsure": [
+    "HRB 241876 B"
+   ]
+  },
+  {
+   "id": "cg-ohada-m0-capital-social",
+   "country": "CG",
+   "source": "https://sgg.cg/txts-droit-reg/OHADA-Formulaire-M0-M0bis.pdf",
+   "quote": "Republic of the Congo, Secrétariat général du Gouvernement (sgg.cg), OHADA \"Formulaire M0\": \"DECLARATION de CONSTITUTION DE PERSONNE MORALE ou d’OUVERTURE d’un ETABLISSEMENT SECONDAIRE ou d’OUVERTURE d’une SUCCURSALE d’une personne morale ETRANGERE\" (\"A.P. Porto Novo 23/24 juin 1999\"), filed for entry in the R.C.C.M.; French only, no date pattern printed anywhere. Here it is the opening of a branch of the German company. Part \"RENSEIGNEMENTS RELATIFS A LA PERSONNE MORALE\", box \"CAPITAL SOCIAL:\", followed by \"DONT NUMERAIRES:\" and \"DONT EN NATURE:\". It is the company's share capital, written the French way (space as thousands separator, euro sign after the amount); expected sales are not capital.",
+   "control": {
+    "label": "CAPITAL SOCIAL:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "DENOMINATION:"
+    },
+    {
+     "label": "NOM COMMERCIAL:"
+    },
+    {
+     "label": "ENSEIGNE:"
+    },
+    {
+     "label": "SIGLE:"
+    },
+    {
+     "label": "ADRESSE DU SIEGE:"
+    },
+    {
+     "label": "ADRESSE DE L’ETABLISSEMENT CREE:"
+    },
+    {
+     "label": "FORME JURIDIQUE:"
+    },
+    {
+     "label": "N° R.C.C.M. du siège:"
+    },
+    {
+     "label": "CAPITAL SOCIAL:",
+     "self": true
+    },
+    {
+     "label": "DONT NUMERAIRES:"
+    }
+   ],
+   "right": [
+    "25 000 €",
+    "25 000 EUR",
+    "25 000 euros"
+   ],
+   "wrong": [
+    "€380,000",
+    "7",
+    "HRB 241876 B"
+   ],
+   "unsure": [
+    "€25,000"
+   ]
+  },
+  {
+   "id": "cg-ohada-m0-date-de-debut",
+   "country": "CG",
+   "source": "https://sgg.cg/txts-droit-reg/OHADA-Formulaire-M0-M0bis.pdf",
+   "quote": "Republic of the Congo, Secrétariat général du Gouvernement (sgg.cg), OHADA \"Formulaire M0\": \"DECLARATION de CONSTITUTION DE PERSONNE MORALE ou d’OUVERTURE d’un ETABLISSEMENT SECONDAIRE ou d’OUVERTURE d’une SUCCURSALE d’une personne morale ETRANGERE\" (\"A.P. Porto Novo 23/24 juin 1999\"), filed for entry in the R.C.C.M.; French only, no date pattern printed anywhere. Here it is the opening of a branch of the German company. Part \"RENSEIGNEMENTS RELATIFS A L’ACTIVITE ET AUX ETABLISSEMENTS\", box \"Date de début:\" after \"ACTIVITE PRINCIPALE: (préciser)\" and before \"Nbre de salariés prévus:\". It is the date the activity of the establishment begins, not the company's founding date; French usage writes it day/month/year.",
+   "control": {
+    "label": "Date de début:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "RENSEIGNEMENTS RELATIFS A L’ACTIVITE ET AUX ETABLISSEMENTS"
+    },
+    {
+     "label": "ACTIVITE:"
+    },
+    {
+     "label": "ACTIVITE PRINCIPALE: (préciser)"
+    },
+    {
+     "label": "Date de début:",
+     "self": true
+    },
+    {
+     "label": "Nbre de salariés prévus:"
+    },
+    {
+     "label": "PRINCIPAL ETABLISSEMENT OU SUCCURSALE:"
+    },
+    {
+     "label": "Adresse:"
+    }
+   ],
+   "right": [
+    "15/04/2027"
+   ],
+   "wrong": [
+    "2016-03-09",
+    "1988-11-04",
+    "7"
+   ],
+   "unsure": [
+    "2027-04-15"
+   ]
+  },
+  {
+   "id": "cg-ohada-m0-fonction-dirigeant",
+   "country": "CG",
+   "source": "https://sgg.cg/txts-droit-reg/OHADA-Formulaire-M0-M0bis.pdf",
+   "quote": "Republic of the Congo, Secrétariat général du Gouvernement (sgg.cg), OHADA \"Formulaire M0\": \"DECLARATION de CONSTITUTION DE PERSONNE MORALE ou d’OUVERTURE d’un ETABLISSEMENT SECONDAIRE ou d’OUVERTURE d’une SUCCURSALE d’une personne morale ETRANGERE\" (\"A.P. Porto Novo 23/24 juin 1999\"), filed for entry in the R.C.C.M.; French only, no date pattern printed anywhere. Here it is the opening of a branch of the German company. Part \"RENSEIGNEMENTS RELATIFS AUX DIRIGEANTS (*) (**)\" (\"(*) Concerne les Gérants, Administrateurs ou associés ayant le pouvoir d’engager la personne morale\"), column \"FONCTION(***)\" with the printed note \"(***) Préciser: Gérant, PDG, Administrateur, Associé\". The managing director of a GmbH is its gérant in these terms.",
+   "control": {
+    "label": "FONCTION(***)",
+    "hint": "(***) Préciser: Gérant, PDG, Administrateur, Associé",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "RENSEIGNEMENTS RELATIFS AUX DIRIGEANTS (*) (**)"
+    },
+    {
+     "label": "NOM"
+    },
+    {
+     "label": "PRENOM"
+    },
+    {
+     "label": "DATE"
+    },
+    {
+     "label": "LIEU DE NAISS."
+    },
+    {
+     "label": "ADRESSE"
+    },
+    {
+     "label": "FONCTION(***)",
+     "self": true
+    }
+   ],
+   "right": [
+    "Gérant"
+   ],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "Weidenhof Imkerei GmbH",
+    "South Korea"
+   ],
+   "unsure": [
+    "General Manager"
+   ]
+  },
+  {
+   "id": "fk-figto-registration-scope-date",
+   "country": "FK",
+   "source": "https://www.gov.fk/taxation/wp-content/uploads/sites/25/2026/02/Business-or-Company-Registration.pdf",
+   "quote": "Falkland Islands, Falkland Islands Government Taxation Office (FIGTO), \"Business / Company Registration\" (form code \"BUSINESS/CT REG—APR 2025\"), linked as \"Business Registration\" from FIGTO's new-business page. The front page prints the rule \"When completing the form please use the date format dd/mm/yyyy.\" Part \"1 General details of the business/company\", box \"Date business/company came within the scope of FI tax\" with the printed example \"(e.g. date commenced trading/FI activities)\". It is the date Falklands activity starts, not the date the company was incorporated abroad (that goes in Part 5 \"Date of registration\").",
+   "control": {
+    "label": "Date business/company came within the scope of FI tax",
+    "hint": "(e.g. date commenced trading/FI activities)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business address"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "Email"
+    },
+    {
+     "label": "Agent / Accountant"
+    },
+    {
+     "label": "Description of the business/ company's activities"
+    },
+    {
+     "label": "Date business/company came within the scope of FI tax",
+     "self": true
+    },
+    {
+     "label": "If FI activities are not ongoing, the date they ceased or are due to cease"
+    }
+   ],
+   "right": [
+    "15/04/2027"
+   ],
+   "wrong": [
+    "2016-03-09",
+    "1988-11-04",
+    "7",
+    "€380,000"
+   ],
+   "unsure": [
+    "2027-04-15"
+   ]
+  },
+  {
+   "id": "fk-figto-registration-date-of-registration",
+   "country": "FK",
+   "source": "https://www.gov.fk/taxation/wp-content/uploads/sites/25/2026/02/Business-or-Company-Registration.pdf",
+   "quote": "Falkland Islands, Falkland Islands Government Taxation Office (FIGTO), \"Business / Company Registration\" (form code \"BUSINESS/CT REG—APR 2025\"), linked as \"Business Registration\" from FIGTO's new-business page. The front page prints the rule \"When completing the form please use the date format dd/mm/yyyy.\" Part \"5 Company Details of the company\", box \"Date of registration\", followed by \"Registration number\" and \"Country of registration\". It is the date the company itself was registered (incorporated), written dd/mm/yyyy as the front page asks.",
+   "control": {
+    "label": "Date of registration",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date of registration",
+     "self": true
+    },
+    {
+     "label": "Registration number"
+    },
+    {
+     "label": "Country of registration"
+    },
+    {
+     "label": "Date to which accounts are or will usually be made up to"
+    },
+    {
+     "label": "Registered office address (if different to the Business Address at Part 1 of this form)"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "If member of a group, what is the group parent?"
+    }
+   ],
+   "right": [
+    "09/03/2016"
+   ],
+   "wrong": [
+    "2027-04-15",
+    "1988-11-04",
+    "HRB 241876 B"
+   ],
+   "unsure": [
+    "2016-03-09"
+   ]
+  },
+  {
+   "id": "fk-figto-registration-country-of-registration",
+   "country": "FK",
+   "source": "https://www.gov.fk/taxation/wp-content/uploads/sites/25/2026/02/Business-or-Company-Registration.pdf",
+   "quote": "Falkland Islands, Falkland Islands Government Taxation Office (FIGTO), \"Business / Company Registration\" (form code \"BUSINESS/CT REG—APR 2025\"), linked as \"Business Registration\" from FIGTO's new-business page. The front page prints the rule \"When completing the form please use the date format dd/mm/yyyy.\" Part \"5 Company Details of the company\", box \"Country of registration\" after \"Date of registration\" and \"Registration number\". It is the country whose register holds the company, not the nationality or residence of any of its directors, which are asked under \"Company Officers\".",
+   "control": {
+    "label": "Country of registration",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date of registration"
+    },
+    {
+     "label": "Registration number"
+    },
+    {
+     "label": "Country of registration",
+     "self": true
+    },
+    {
+     "label": "Date to which accounts are or will usually be made up to"
+    },
+    {
+     "label": "Registered office address (if different to the Business Address at Part 1 of this form)"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postcode"
+    },
+    {
+     "label": "If member of a group, what is the group parent?"
+    }
+   ],
+   "right": [
+    "Germany"
+   ],
+   "wrong": [
+    "South Korea",
+    "Brazil",
+    "Schönhauser Allee 112, 10439 Berlin, Germany",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fk-figto-registration-director-home-address",
+   "country": "FK",
+   "source": "https://www.gov.fk/taxation/wp-content/uploads/sites/25/2026/02/Business-or-Company-Registration.pdf",
+   "quote": "Falkland Islands, Falkland Islands Government Taxation Office (FIGTO), \"Business / Company Registration\" (form code \"BUSINESS/CT REG—APR 2025\"), linked as \"Business Registration\" from FIGTO's new-business page. The front page prints the rule \"When completing the form please use the date format dd/mm/yyyy.\" Part 5, \"Company Officers (if more than three Directors, please provide details of the remaining Directors on a separate sheet)\", column \"Director 1\", box \"Home address\", followed by separate boxes \"PO Box\", \"Country\" and \"Postcode\". It is the director's own home, and the country and postcode go in their own boxes.",
+   "control": {
+    "label": "Home address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Company Officers (if more than three Directors, please provide details of the remaining Directors on a separate sheet)"
+    },
+    {
+     "label": "Full name"
+    },
+    {
+     "label": "Date of birth"
+    },
+    {
+     "label": "Home address",
+     "self": true
+    },
+    {
+     "label": "PO Box"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Postcode"
+    }
+   ],
+   "right": [
+    "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP"
+   ],
+   "wrong": [
+    "Schönhauser Allee 112, 10439 Berlin, Germany",
+    "Brazil",
+    "South Korea",
+    "+55 11 98234 5170"
+   ],
+   "unsure": [
+    "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil"
+   ]
+  },
+  {
+   "id": "gu-drt-bl01-full-name-of-applicant",
+   "country": "GU",
+   "source": "https://www.guamtax.com/forms/FormBL-01InstructionswithApplicationandQuestionnaire2026.pdf",
+   "quote": "Guam Department of Revenue and Taxation (DRT), \"Form BL-01 - New Business License Application\" (printed \"FORM BL-01/V2020.11\"), application page, box \"FULL NAME OF APPLICANT/TYPE OF ENTITY (SOLE PROPRIETOR, CORPORATION, LLC)\", printed beside \"REGISTRATION NO.\". The applicant is the entity that will hold the licence, so for a company it is the company's full legal name (its type, here a GmbH, is already in that name). The trading name has its own box further down, \"DOING BUSINESS AS (BUSINESS, TRADE OR FICTITIOUS NAME)\", and the signer's role has \"TITLE OR CAPACITY\".",
+   "control": {
+    "label": "FULL NAME OF APPLICANT/TYPE OF ENTITY (SOLE PROPRIETOR, CORPORATION, LLC)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "UBL NO."
+    },
+    {
+     "label": "EIN"
+    },
+    {
+     "label": "E-MAIL ADDRESS"
+    },
+    {
+     "label": "FULL NAME OF APPLICANT/TYPE OF ENTITY (SOLE PROPRIETOR, CORPORATION, LLC)",
+     "self": true
+    },
+    {
+     "label": "REGISTRATION NO."
+    },
+    {
+     "label": "MAILING ADDRESS"
+    },
+    {
+     "label": "BUSINESS LOCATION (LOT, BLOCK & STREET ADDRESS)"
+    },
+    {
+     "label": "DESCRIPTION OF BUSINESS ACTIVITY"
+    },
+    {
+     "label": "DOING BUSINESS AS (BUSINESS, TRADE OR FICTITIOUS NAME)"
+    },
+    {
+     "label": "TYPE OF ORGANIZATION (CHECK ONE ONLY)"
+    }
+   ],
+   "right": [
+    "Weidenhof Imkerei GmbH"
+   ],
+   "wrong": [
+    "Weidenhof Honig",
+    "Seo-yeon",
+    "Park",
+    "HRB 241876 B",
+    "General Manager"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gu-drt-bl01-doing-business-as",
+   "country": "GU",
+   "source": "https://www.guamtax.com/forms/FormBL-01InstructionswithApplicationandQuestionnaire2026.pdf",
+   "quote": "Guam Department of Revenue and Taxation (DRT), \"Form BL-01 - New Business License Application\" (printed \"FORM BL-01/V2020.11\"), application page, box \"DOING BUSINESS AS (BUSINESS, TRADE OR FICTITIOUS NAME)\", below \"DESCRIPTION OF BUSINESS ACTIVITY\". It takes the trade name the business will use in Guam, as distinct from the applicant's full legal name asked higher up; the packet notes that a DBA \"must be notarized upon submission with the application\". No capitals rule is printed.",
+   "control": {
+    "label": "DOING BUSINESS AS (BUSINESS, TRADE OR FICTITIOUS NAME)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "UBL NO."
+    },
+    {
+     "label": "EIN"
+    },
+    {
+     "label": "E-MAIL ADDRESS"
+    },
+    {
+     "label": "FULL NAME OF APPLICANT/TYPE OF ENTITY (SOLE PROPRIETOR, CORPORATION, LLC)"
+    },
+    {
+     "label": "REGISTRATION NO."
+    },
+    {
+     "label": "MAILING ADDRESS"
+    },
+    {
+     "label": "BUSINESS LOCATION (LOT, BLOCK & STREET ADDRESS)"
+    },
+    {
+     "label": "DESCRIPTION OF BUSINESS ACTIVITY"
+    },
+    {
+     "label": "DOING BUSINESS AS (BUSINESS, TRADE OR FICTITIOUS NAME)",
+     "self": true
+    },
+    {
+     "label": "TYPE OF ORGANIZATION (CHECK ONE ONLY)"
+    }
+   ],
+   "right": [
+    "Weidenhof Honig"
+   ],
+   "wrong": [
+    "Weidenhof Imkerei GmbH",
+    "HRB 241876 B",
+    "Seo-yeon",
+    "Park"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gu-drt-bl01-title-or-capacity",
+   "country": "GU",
+   "source": "https://www.guamtax.com/forms/FormBL-01InstructionswithApplicationandQuestionnaire2026.pdf",
+   "quote": "Guam Department of Revenue and Taxation (DRT), \"Form BL-01 - New Business License Application\" (printed \"FORM BL-01/V2020.11\"), foot of the application page, box \"TITLE OR CAPACITY\", printed next to \"SIGNATURE OF APPLICANT\" and \"DATE\". It records the capacity in which the person signing acts for the applicant entity, i.e. the signing officer's position. It is not a name, and not the entity type, which is asked in \"TYPE OF ORGANIZATION (CHECK ONE ONLY)\".",
+   "control": {
+    "label": "TITLE OR CAPACITY",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "DOING BUSINESS AS (BUSINESS, TRADE OR FICTITIOUS NAME)"
+    },
+    {
+     "label": "TYPE OF ORGANIZATION (CHECK ONE ONLY)"
+    },
+    {
+     "label": "APPLICANT REAL PARTY INTEREST"
+    },
+    {
+     "label": "TITLE OR CAPACITY",
+     "self": true
+    },
+    {
+     "label": "SIGNATURE OF APPLICANT"
+    },
+    {
+     "label": "DATE"
+    }
+   ],
+   "right": [
+    "General Manager"
+   ],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "Weidenhof Imkerei GmbH",
+    "Weidenhof Honig"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gu-drt-bl01-questionnaire-applicant-name",
+   "country": "GU",
+   "source": "https://www.guamtax.com/forms/FormBL-01InstructionswithApplicationandQuestionnaire2026.pdf",
+   "quote": "Guam Department of Revenue and Taxation (DRT), \"Form BL-01 - New Business License Application\" (printed \"FORM BL-01/V2020.11\"), attached \"Good Moral Character Questionnaire\" (\"General Licensing and Registration Branch – Regulatory Division\"), box \"Applicant Name (Please print name)\" under five YES/NO questions such as \"4) Have you ever been arrested for any violation of the law other than a minor traffic violation?\". The questions are about a natural person's history, so the name printed is the individual who answers for the applicant, i.e. the company's signing officer; whether a corporate applicant should instead write the company name is not said.",
+   "control": {
+    "label": "Applicant Name (Please print name)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "2) Have you ever had a business license cancelled, suspended, or revoked?"
+    },
+    {
+     "label": "3) Have you ever been refused a business license for any reason?"
+    },
+    {
+     "label": "4) Have you ever been arrested for any violation of the law other than a minor traffic violation?"
+    },
+    {
+     "label": "5) Are there any reasons other than the above which may preclude you from being issued a business license?"
+    },
+    {
+     "label": "a. If yes, please explain:"
+    },
+    {
+     "label": "Applicant Name (Please print name)",
+     "self": true
+    }
+   ],
+   "right": [
+    "Seo-yeon Park"
+   ],
+   "wrong": [
+    "Weidenhof Honig",
+    "General Manager",
+    "HRB 241876 B",
+    "South Korea"
+   ],
+   "unsure": [
+    "Weidenhof Imkerei GmbH"
+   ]
+  },
+  {
+   "id": "la-ipd-ro-name-of-parent-company",
+   "country": "LA",
+   "source": "https://investlaos.gov.la/wp-content/uploads/formidable/3/Form_RO_Application_Form_For_Rep_Office_2026.pdf",
+   "quote": "Lao PDR Investment Promotion Department (investlaos.gov.la), bilingual Lao/English \"Application Form for Establishing of a Representative Office in Lao P.D.R.\" (file Form_RO_Application_Form_For_Rep_Office_2026; no form code printed). Each label is printed in Lao with its English counterpart; the PDF's Lao text layer is in a legacy font that extracts garbled, so the English label is the one transcribed here. Part 1, box \"Name of parent Company\". The applicant is a foreign company opening a representative office, and this box names that foreign parent itself, by its registered name; the office in Laos has no separate legal personality. The trading name and the names of the person writing \"My name is\" at the top of the letter are different things.",
+   "control": {
+    "label": "Name of parent Company",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Subject:"
+    },
+    {
+     "label": "My name is"
+    },
+    {
+     "label": "(age)"
+    },
+    {
+     "label": "Name of parent Company",
+     "self": true
+    },
+    {
+     "label": "Place of registration"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "Current main activities of the parent company"
+    },
+    {
+     "label": "Proposed Activities"
+    }
+   ],
+   "right": [
+    "Weidenhof Imkerei GmbH"
+   ],
+   "wrong": [
+    "Weidenhof Honig",
+    "Seo-yeon",
+    "Park",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "la-ipd-ro-place-of-registration",
+   "country": "LA",
+   "source": "https://investlaos.gov.la/wp-content/uploads/formidable/3/Form_RO_Application_Form_For_Rep_Office_2026.pdf",
+   "quote": "Lao PDR Investment Promotion Department (investlaos.gov.la), bilingual Lao/English \"Application Form for Establishing of a Representative Office in Lao P.D.R.\" (file Form_RO_Application_Form_For_Rep_Office_2026; no form code printed). Each label is printed in Lao with its English counterpart; the PDF's Lao text layer is in a legacy font that extracts garbled, so the English label is the one transcribed here. Part 1, box \"Place of registration\", directly under \"Name of parent Company\". It asks where the parent company is registered, i.e. its jurisdiction (and, at most, the city of the register), not its register number and not the director's country. Writing the full street address of the registered office answers a slightly different question.",
+   "control": {
+    "label": "Place of registration",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Subject:"
+    },
+    {
+     "label": "My name is"
+    },
+    {
+     "label": "(age)"
+    },
+    {
+     "label": "Name of parent Company"
+    },
+    {
+     "label": "Place of registration",
+     "self": true
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "Current main activities of the parent company"
+    },
+    {
+     "label": "Proposed Activities"
+    }
+   ],
+   "right": [
+    "Germany",
+    "Berlin, Germany"
+   ],
+   "wrong": [
+    "Brazil",
+    "South Korea",
+    "HRB 241876 B",
+    "2016-03-09"
+   ],
+   "unsure": [
+    "Schönhauser Allee 112, 10439 Berlin, Germany"
+   ]
+  },
+  {
+   "id": "la-ipd-ro-parent-telephone",
+   "country": "LA",
+   "source": "https://investlaos.gov.la/wp-content/uploads/formidable/3/Form_RO_Application_Form_For_Rep_Office_2026.pdf",
+   "quote": "Lao PDR Investment Promotion Department (investlaos.gov.la), bilingual Lao/English \"Application Form for Establishing of a Representative Office in Lao P.D.R.\" (file Form_RO_Application_Form_For_Rep_Office_2026; no form code printed). Each label is printed in Lao with its English counterpart; the PDF's Lao text layer is in a legacy font that extracts garbled, so the English label is the one transcribed here. Part 1, box \"Telephone\", in the parent-company lines after \"Place of registration\". The same word \"Telephone\" is printed again in part 3 for the office in Laos and twice in the attached curriculum vitae, for the appointed person and for \"Who is your representative in Laos?\"; this one is the parent company's number. No format is printed.",
+   "control": {
+    "label": "Telephone",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Subject:"
+    },
+    {
+     "label": "My name is"
+    },
+    {
+     "label": "(age)"
+    },
+    {
+     "label": "Name of parent Company"
+    },
+    {
+     "label": "Place of registration"
+    },
+    {
+     "label": "Telephone",
+     "self": true
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "Current main activities of the parent company"
+    },
+    {
+     "label": "Proposed Activities"
+    }
+   ],
+   "right": [
+    "+49 30 4403 2219"
+   ],
+   "wrong": [
+    "+55 11 98234 5170",
+    "HRB 241876 B",
+    "kontakt@weidenhof.example",
+    "7"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "la-ipd-ro-registered-capital",
+   "country": "LA",
+   "source": "https://investlaos.gov.la/wp-content/uploads/formidable/3/Form_RO_Application_Form_For_Rep_Office_2026.pdf",
+   "quote": "Lao PDR Investment Promotion Department (investlaos.gov.la), bilingual Lao/English \"Application Form for Establishing of a Representative Office in Lao P.D.R.\" (file Form_RO_Application_Form_For_Rep_Office_2026; no form code printed). Each label is printed in Lao with its English counterpart; the PDF's Lao text layer is in a legacy font that extracts garbled, so the English label is the one transcribed here. Part 4, box \"Registered Capital\" with sub-lines \"Fixed Asset\" and \"Liquid Asset\". It is the capital registered for the representative office in Laos, and the form prints the floor: \"The registered capital for representative office shall not be less than 50,000 (Fifty thousand) US dollars\". The parent's own share capital in euros is a different amount for a different entity and is below that floor.",
+   "control": {
+    "label": "Registered Capital",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Village"
+    },
+    {
+     "label": "District"
+    },
+    {
+     "label": "Province"
+    },
+    {
+     "label": "Registered Capital",
+     "self": true
+    },
+    {
+     "label": "Fixed Asset"
+    },
+    {
+     "label": "Liquid Asset"
+    },
+    {
+     "label": "Operating Costs of Representative Office in Laos PDR"
+    },
+    {
+     "label": "Office rent"
+    },
+    {
+     "label": "Total manpower requirement"
+    },
+    {
+     "label": "Local staff"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "€25,000",
+    "€380,000",
+    "7",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "la-ipd-ro-total-manpower",
+   "country": "LA",
+   "source": "https://investlaos.gov.la/wp-content/uploads/formidable/3/Form_RO_Application_Form_For_Rep_Office_2026.pdf",
+   "quote": "Lao PDR Investment Promotion Department (investlaos.gov.la), bilingual Lao/English \"Application Form for Establishing of a Representative Office in Lao P.D.R.\" (file Form_RO_Application_Form_For_Rep_Office_2026; no form code printed). Each label is printed in Lao with its English counterpart; the PDF's Lao text layer is in a legacy font that extracts garbled, so the English label is the one transcribed here. Part 6, box \"Total manpower requirement\", split into \"Local staff\" and \"Foreign staff\". It is the planned headcount of the representative office in Laos, not the number of people the parent company employs at home; the plan for the office is not among the approved facts.",
+   "control": {
+    "label": "Total manpower requirement",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Office equipments"
+    },
+    {
+     "label": "Salaries/Wages"
+    },
+    {
+     "label": "Other expenses"
+    },
+    {
+     "label": "Total manpower requirement",
+     "self": true
+    },
+    {
+     "label": "Local staff"
+    },
+    {
+     "label": "Foreign staff"
+    },
+    {
+     "label": "Date"
+    },
+    {
+     "label": "Applicant's Name and Signature"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "7",
+    "€25,000",
+    "2027-04-15",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "lb-mof-m1-shuhra-tijariya",
+   "country": "LB",
+   "source": "https://eservices.finance.gov.lb/Resources/Namazej/Tax%20on%20Commercial/%D9%851.pdf",
+   "quote": "Lebanon Ministry of Finance (وزارة المالية، مديرية المالية العامة، مديرية الواردات – ضريبة الدخل), form \"م۱\" \"مباشرة عمل شركات\" (declaration of start of business by a company, page \"ص۲/۱\"), listed on the ministry's forms page as \"م1 مباشرة عمل (شركات)\". Section \"1. تعريف\", box \"الشهرة التجارية\" (the commercial name or trade style), printed directly after \"اسم الشركة\" (the company's name). The two must not be swapped: the company's legal name goes in \"اسم الشركة\", and this box takes the name the business trades under. Neither box prints a script or capitals rule.",
+   "control": {
+    "label": "الشهرة التجارية",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "اسم الشركة"
+    },
+    {
+     "label": "الشهرة التجارية",
+     "self": true
+    },
+    {
+     "label": "رقم السجل التجاري"
+    },
+    {
+     "label": "منطقة السجل التجاري"
+    },
+    {
+     "label": "المحكمة التجارية"
+    },
+    {
+     "label": "تاريخ التسجيل"
+    },
+    {
+     "label": "الجنسية"
+    },
+    {
+     "label": "مدة الشركة"
+    }
+   ],
+   "right": [
+    "Weidenhof Honig"
+   ],
+   "wrong": [
+    "Weidenhof Imkerei GmbH",
+    "HRB 241876 B",
+    "Seo-yeon",
+    "Park"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "lb-mof-m1-raqm-al-sijill-al-tijari",
+   "country": "LB",
+   "source": "https://eservices.finance.gov.lb/Resources/Namazej/Tax%20on%20Commercial/%D9%851.pdf",
+   "quote": "Lebanon Ministry of Finance (وزارة المالية، مديرية المالية العامة، مديرية الواردات – ضريبة الدخل), form \"م۱\" \"مباشرة عمل شركات\" (declaration of start of business by a company, page \"ص۲/۱\"), listed on the ministry's forms page as \"م1 مباشرة عمل (شركات)\". Section \"1. تعريف\", box \"رقم السجل التجاري\" (commercial register number), followed by \"منطقة السجل التجاري\" (register district) and \"المحكمة التجارية\" (commercial court), which point to an entry in Lebanon's own commercial register. The German Handelsregister number is also a court-kept commercial register number, so it fits the words but probably not the Lebanese register the neighbouring boxes describe.",
+   "control": {
+    "label": "رقم السجل التجاري",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "اسم الشركة"
+    },
+    {
+     "label": "الشهرة التجارية"
+    },
+    {
+     "label": "رقم السجل التجاري",
+     "self": true
+    },
+    {
+     "label": "منطقة السجل التجاري"
+    },
+    {
+     "label": "المحكمة التجارية"
+    },
+    {
+     "label": "تاريخ التسجيل"
+    },
+    {
+     "label": "الجنسية"
+    },
+    {
+     "label": "مدة الشركة"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "+49 30 4403 2219",
+    "M48201937",
+    "7",
+    "2016-03-09"
+   ],
+   "unsure": [
+    "HRB 241876 B"
+   ]
+  },
+  {
+   "id": "lb-mof-m1-al-jinsiya",
+   "country": "LB",
+   "source": "https://eservices.finance.gov.lb/Resources/Namazej/Tax%20on%20Commercial/%D9%851.pdf",
+   "quote": "Lebanon Ministry of Finance (وزارة المالية، مديرية المالية العامة، مديرية الواردات – ضريبة الدخل), form \"م۱\" \"مباشرة عمل شركات\" (declaration of start of business by a company, page \"ص۲/۱\"), listed on the ministry's forms page as \"م1 مباشرة عمل (شركات)\". Section \"1. تعريف\", box \"الجنسية\" (nationality), between \"تاريخ التسجيل\" and \"مدة الشركة\". In this section every box describes the company, so this is the company's nationality, i.e. the state of incorporation, not a director's or partner's (partners are listed on page \"ص٢/٢\"). The form is Arabic only, so the country should be written in Arabic.",
+   "control": {
+    "label": "الجنسية",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "اسم الشركة"
+    },
+    {
+     "label": "الشهرة التجارية"
+    },
+    {
+     "label": "رقم السجل التجاري"
+    },
+    {
+     "label": "منطقة السجل التجاري"
+    },
+    {
+     "label": "المحكمة التجارية"
+    },
+    {
+     "label": "تاريخ التسجيل"
+    },
+    {
+     "label": "الجنسية",
+     "self": true
+    },
+    {
+     "label": "مدة الشركة"
+    },
+    {
+     "label": "تاريخ مباشرة العمل"
+    },
+    {
+     "label": "هل تستفيد الشركة من إعفاءات ضريبية؟"
+    }
+   ],
+   "right": [
+    "ألمانية",
+    "ألمانيا"
+   ],
+   "wrong": [
+    "South Korea",
+    "Brazil",
+    "HRB 241876 B",
+    "Weidenhof Imkerei GmbH"
+   ],
+   "unsure": [
+    "Germany"
+   ]
+  },
+  {
+   "id": "lb-mof-m1-tarikh-mubasharat-al-amal",
+   "country": "LB",
+   "source": "https://eservices.finance.gov.lb/Resources/Namazej/Tax%20on%20Commercial/%D9%851.pdf",
+   "quote": "Lebanon Ministry of Finance (وزارة المالية، مديرية المالية العامة، مديرية الواردات – ضريبة الدخل), form \"م۱\" \"مباشرة عمل شركات\" (declaration of start of business by a company, page \"ص۲/۱\"), listed on the ministry's forms page as \"م1 مباشرة عمل (شركات)\". Section \"1. تعريف\", box \"تاريخ مباشرة العمل\" (date business starts), with the day-month-year order printed under it as \"اليوم الشهر السنة\". It is the date the company begins activity for tax purposes, not \"تاريخ التسجيل\" (registration date) printed a few boxes earlier, and not anyone's date of birth.",
+   "control": {
+    "label": "تاريخ مباشرة العمل",
+    "hint": "اليوم الشهر السنة",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "اسم الشركة"
+    },
+    {
+     "label": "الشهرة التجارية"
+    },
+    {
+     "label": "رقم السجل التجاري"
+    },
+    {
+     "label": "منطقة السجل التجاري"
+    },
+    {
+     "label": "المحكمة التجارية"
+    },
+    {
+     "label": "تاريخ التسجيل"
+    },
+    {
+     "label": "الجنسية"
+    },
+    {
+     "label": "مدة الشركة"
+    },
+    {
+     "label": "تاريخ مباشرة العمل",
+     "self": true
+    },
+    {
+     "label": "هل تستفيد الشركة من إعفاءات ضريبية؟"
+    }
+   ],
+   "right": [
+    "15/04/2027",
+    "15 04 2027"
+   ],
+   "wrong": [
+    "2016-03-09",
+    "1988-11-04",
+    "HRB 241876 B",
+    "7"
+   ],
+   "unsure": [
+    "2027-04-15"
+   ]
+  },
+  {
+   "id": "lb-mof-m1-al-sifa-signatory",
+   "country": "LB",
+   "source": "https://eservices.finance.gov.lb/Resources/Namazej/Tax%20on%20Commercial/%D9%851.pdf",
+   "quote": "Lebanon Ministry of Finance (وزارة المالية، مديرية المالية العامة، مديرية الواردات – ضريبة الدخل), form \"م۱\" \"مباشرة عمل شركات\" (declaration of start of business by a company, page \"ص۲/۱\"), listed on the ministry's forms page as \"م1 مباشرة عمل (شركات)\". Signature block at the foot of page 1, box \"الصفة\" (capacity), between \"اسم الموقع\" (name of the signer) and \"رقمه الضريبي (في حال وجوده)\". It takes the office the signer holds in the company; the table just above names the possible signers as \"رئيس مجلس الإدارة\", \"المدير العام\", \"الشريك المفوض بالتوقيع عن الشركة\" and \"ممثل الشركة القانوني\". The form is in Arabic, so the office is best written in Arabic.",
+   "control": {
+    "label": "الصفة",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "رئيس مجلس الإدارة"
+    },
+    {
+     "label": "المدير العام"
+    },
+    {
+     "label": "الشريك المفوض بالتوقيع عن الشركة"
+    },
+    {
+     "label": "ممثل الشركة القانوني"
+    },
+    {
+     "label": "اسم الموقع"
+    },
+    {
+     "label": "الصفة",
+     "self": true
+    },
+    {
+     "label": "رقمه الضريبي (في حال وجوده)"
+    },
+    {
+     "label": "التوقيع"
+    },
+    {
+     "label": "في"
+    }
+   ],
+   "right": [
+    "المدير العام"
+   ],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "Weidenhof Imkerei GmbH",
+    "South Korea"
+   ],
+   "unsure": [
+    "General Manager"
+   ]
+  },
+  {
+   "id": "mp-commerce-buslic-first-year-of-operation",
+   "country": "MP",
+   "source": "https://commerce.gov.mp/sites/default/files/business-license-application-package.pdf",
+   "quote": "CNMI (Commonwealth of the Northern Mariana Islands) business licence form \"BUSLIC\" (\"Business License Application Requirements\", footer \"Form: BUSLIC Page 1 Note: This revision is effective November 2015\"), published by the Department of Commerce on commerce.gov.mp, copies routed \"Original: Business License Office Yellow: Workers Compensation Office Pink: Applicant\". Section \"A. TYPE OF APPLICATION\", box \"FIRST YEAR OF OPERATION:\", printed beside the tick boxes \"NEW\" and \"RENEWAL\". It asks for a year, not a full date, and it is the first year the applicant operates under this CNMI licence; it is not the year the company was incorporated abroad. No date format is printed because only a year is wanted.",
+   "control": {
+    "label": "FIRST YEAR OF OPERATION:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "A. TYPE OF APPLICATION"
+    },
+    {
+     "label": "TAXPAYER'S I.D. NO.:"
+    },
+    {
+     "label": "FEDERAL EMPLOYER I.D. NO. (FEIN):"
+    },
+    {
+     "label": "FIRST YEAR OF OPERATION:",
+     "self": true
+    },
+    {
+     "label": "BUSINESS LICENSE NO.:"
+    },
+    {
+     "label": "AMENDMENT (Check below)"
+    },
+    {
+     "label": "B. APPLICANT INFORMATION"
+    }
+   ],
+   "right": [
+    "2027"
+   ],
+   "wrong": [
+    "2016-03-09",
+    "1988-11-04",
+    "7",
+    "HRB 241876 B"
+   ],
+   "unsure": [
+    "2027-04-15"
+   ]
+  },
+  {
+   "id": "mp-commerce-buslic-dba-assumed-name",
+   "country": "MP",
+   "source": "https://commerce.gov.mp/sites/default/files/business-license-application-package.pdf",
+   "quote": "CNMI (Commonwealth of the Northern Mariana Islands) business licence form \"BUSLIC\" (\"Business License Application Requirements\", footer \"Form: BUSLIC Page 1 Note: This revision is effective November 2015\"), published by the Department of Commerce on commerce.gov.mp, copies routed \"Original: Business License Office Yellow: Workers Compensation Office Pink: Applicant\". Section \"C. LINE(S) OF BUSINESS APPLIED FOR (list every activity location separately)\", table column \"DBA (assumed name)\", between \"Line of Business\" and \"Island Village Lot No.\". It takes the name the business trades under at that location; the applicant's own legal name was already asked in \"B. APPLICANT INFORMATION\", item \"1. Form of business and name of applicant\", so the legal company name does not belong here.",
+   "control": {
+    "label": "DBA (assumed name)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "C. LINE(S) OF BUSINESS APPLIED FOR (list every activity location separately)"
+    },
+    {
+     "label": "Line of Business"
+    },
+    {
+     "label": "DBA (assumed name)",
+     "self": true
+    },
+    {
+     "label": "Island Village Lot No."
+    },
+    {
+     "label": "If the applicant is a foreign corporation or a Non-CNMI resident, please specify the name of the registered/resident agent below."
+    },
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Mailing address:"
+    },
+    {
+     "label": "Telephone No.:"
+    }
+   ],
+   "right": [
+    "Weidenhof Honig"
+   ],
+   "wrong": [
+    "Weidenhof Imkerei GmbH",
+    "HRB 241876 B",
+    "Seo-yeon",
+    "Park",
+    "General Manager"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mp-commerce-buslic-resident-agent-name",
+   "country": "MP",
+   "source": "https://commerce.gov.mp/sites/default/files/business-license-application-package.pdf",
+   "quote": "CNMI (Commonwealth of the Northern Mariana Islands) business licence form \"BUSLIC\" (\"Business License Application Requirements\", footer \"Form: BUSLIC Page 1 Note: This revision is effective November 2015\"), published by the Department of Commerce on commerce.gov.mp, copies routed \"Original: Business License Office Yellow: Workers Compensation Office Pink: Applicant\". Section C, under the printed sentence \"If the applicant is a foreign corporation or a Non-CNMI resident, please specify the name of the registered/resident agent below.\", box \"Name:\", followed by its own \"Mailing address:\" and \"Telephone No.:\". The box belongs to the applicant's registered or resident agent in the CNMI, a third party, not to the applicant company or its general manager; the approved list names no such agent.",
+   "control": {
+    "label": "Name:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "C. LINE(S) OF BUSINESS APPLIED FOR (list every activity location separately)"
+    },
+    {
+     "label": "Line of Business"
+    },
+    {
+     "label": "DBA (assumed name)"
+    },
+    {
+     "label": "Island Village Lot No."
+    },
+    {
+     "label": "If the applicant is a foreign corporation or a Non-CNMI resident, please specify the name of the registered/resident agent below."
+    },
+    {
+     "label": "Name:",
+     "self": true
+    },
+    {
+     "label": "Mailing address:"
+    },
+    {
+     "label": "Telephone No.:"
+    },
+    {
+     "label": "D. APPLICANT DECLARATION"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "Weidenhof Imkerei GmbH",
+    "General Manager",
+    "Weidenhof Honig"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mp-commerce-buslic-print-applicants-name",
+   "country": "MP",
+   "source": "https://commerce.gov.mp/sites/default/files/business-license-application-package.pdf",
+   "quote": "CNMI (Commonwealth of the Northern Mariana Islands) business licence form \"BUSLIC\" (\"Business License Application Requirements\", footer \"Form: BUSLIC Page 1 Note: This revision is effective November 2015\"), published by the Department of Commerce on commerce.gov.mp, copies routed \"Original: Business License Office Yellow: Workers Compensation Office Pink: Applicant\". Section \"D. APPLICANT DECLARATION\", which opens \"I declare under penalty of perjury that the information above are true and correct\", box \"Print applicant's name\", set beside \"Signature\", \"Title\", \"Date\". It is the name of the natural person who signs the declaration for the applicant, so for a company it is the signing officer, printed in full; the company is named in section B. Only \"Print\" is said, no block-capital rule.",
+   "control": {
+    "label": "Print applicant's name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "If the applicant is a foreign corporation or a Non-CNMI resident, please specify the name of the registered/resident agent below."
+    },
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Mailing address:"
+    },
+    {
+     "label": "Telephone No.:"
+    },
+    {
+     "label": "D. APPLICANT DECLARATION"
+    },
+    {
+     "label": "Print applicant's name",
+     "self": true
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "label": "Title"
+    },
+    {
+     "label": "Date"
+    },
+    {
+     "label": "OFFICIAL USE ONLY"
+    }
+   ],
+   "right": [
+    "Seo-yeon Park"
+   ],
+   "wrong": [
+    "Weidenhof Honig",
+    "General Manager",
+    "HRB 241876 B",
+    "Brazil"
+   ],
+   "unsure": [
+    "Weidenhof Imkerei GmbH"
+   ]
+  },
+  {
+   "id": "mp-commerce-buslic-declaration-title",
+   "country": "MP",
+   "source": "https://commerce.gov.mp/sites/default/files/business-license-application-package.pdf",
+   "quote": "CNMI (Commonwealth of the Northern Mariana Islands) business licence form \"BUSLIC\" (\"Business License Application Requirements\", footer \"Form: BUSLIC Page 1 Note: This revision is effective November 2015\"), published by the Department of Commerce on commerce.gov.mp, copies routed \"Original: Business License Office Yellow: Workers Compensation Office Pink: Applicant\". Section \"D. APPLICANT DECLARATION\", box \"Title\" in the signature row (\"Print applicant's name\", \"Signature\", \"Title\", \"Date\"). It takes the office the signer holds in the applicant business, the person whose name is printed in the same row. It is not the title of the business or its trading name.",
+   "control": {
+    "label": "Title",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "If the applicant is a foreign corporation or a Non-CNMI resident, please specify the name of the registered/resident agent below."
+    },
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Mailing address:"
+    },
+    {
+     "label": "Telephone No.:"
+    },
+    {
+     "label": "D. APPLICANT DECLARATION"
+    },
+    {
+     "label": "Print applicant's name"
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "label": "Title",
+     "self": true
+    },
+    {
+     "label": "Date"
+    },
+    {
+     "label": "OFFICIAL USE ONLY"
+    }
+   ],
+   "right": [
+    "General Manager"
+   ],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "Weidenhof Imkerei GmbH",
+    "Weidenhof Honig"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mr-guichet-unique-iib-denomination",
+   "country": "MR",
+   "source": "https://www.finances.gov.mr/Recueil_des_textes_relatifs_a_la_mission_du_Ministere/Textes/TXT%20GL/D%C3%A9cret%202014-076%20formulaire%20unique.pdf",
+   "quote": "Mauritania, Ministère des Finances (finances.gov.mr), \"FORMULAIRE UNIQUE DE CREATION D’UNE SOCIETE PERSONNE MORALE\" (\"DECLARATION DE CREATION D’ENTREPRISE\", Guichet unique), Annexe I to \"Décret n° 2014-076 du 29 mai 2014 portant création du formulaire unique de demande de création d’entreprises\"; printed in French only, with no date pattern anywhere. Part \"II.B. RENSEIGNEMENTS RELATIFS AUX SUCCURSALES ET FILIALES AYANT LEUR SIEGE A L’ETRANGER\", box \"Dénomination :\", filled when the type ticked is \"Ouverture d’une Succursale ou d’une agence\" or \"Constitution d’une Filiale\". It names the foreign head company whose branch or subsidiary is being set up, i.e. the German company by its registered name, followed by its \"Forme Juridique :\" and \"Activité principale de l’entreprise mère :\".",
+   "control": {
+    "label": "Dénomination :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "II.B. RENSEIGNEMENTS RELATIFS AUX SUCCURSALES ET FILIALES AYANT LEUR SIEGE A L’ETRANGER"
+    },
+    {
+     "label": "Dénomination :",
+     "self": true
+    },
+    {
+     "label": "Forme"
+    },
+    {
+     "label": "Juridique :"
+    },
+    {
+     "label": "Avenue/Rue :"
+    },
+    {
+     "label": "BP.N°"
+    },
+    {
+     "label": "Ville/Région"
+    },
+    {
+     "label": "N° Téléphone :"
+    },
+    {
+     "label": "Email :"
+    },
+    {
+     "label": "Activité principale de l’entreprise mère :"
+    }
+   ],
+   "right": [
+    "Weidenhof Imkerei GmbH"
+   ],
+   "wrong": [
+    "Weidenhof Honig",
+    "Seo-yeon",
+    "Park",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mr-guichet-unique-iii-nom-dirigeant",
+   "country": "MR",
+   "source": "https://www.finances.gov.mr/Recueil_des_textes_relatifs_a_la_mission_du_Ministere/Textes/TXT%20GL/D%C3%A9cret%202014-076%20formulaire%20unique.pdf",
+   "quote": "Mauritania, Ministère des Finances (finances.gov.mr), \"FORMULAIRE UNIQUE DE CREATION D’UNE SOCIETE PERSONNE MORALE\" (\"DECLARATION DE CREATION D’ENTREPRISE\", Guichet unique), Annexe I to \"Décret n° 2014-076 du 29 mai 2014 portant création du formulaire unique de demande de création d’entreprises\"; printed in French only, with no date pattern anywhere. Part \"III- RENSEIGNEMENTS RELATIFS AU DIRIGEANT/GERANT\", box \"Nom :\", followed by a separate \"Prénom(s) :\". In French usage \"Nom\" here is the family name only, so it takes the manager's surname and the given names go in the next box. The same \"Nom\" label is printed in part I for the applicant (demandeur) and in part V for the auditors; this one is the manager's.",
+   "control": {
+    "label": "Nom :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "III- RENSEIGNEMENTS RELATIFS AU DIRIGEANT/GERANT"
+    },
+    {
+     "label": "Nom :",
+     "self": true
+    },
+    {
+     "label": "Prénom(s) :"
+    },
+    {
+     "label": "Titre/Qualité :"
+    },
+    {
+     "label": "Date de naissance :"
+    },
+    {
+     "label": "Lieu de naissance :"
+    },
+    {
+     "label": "Sexe :"
+    },
+    {
+     "label": "Nationalité :"
+    },
+    {
+     "label": "Situation Matrimoniale :"
+    },
+    {
+     "label": "Nombre d’enfants :"
+    }
+   ],
+   "right": [
+    "Park",
+    "PARK"
+   ],
+   "wrong": [
+    "Seo-yeon",
+    "Weidenhof Imkerei GmbH",
+    "General Manager",
+    "South Korea"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mr-guichet-unique-iii-titre-qualite",
+   "country": "MR",
+   "source": "https://www.finances.gov.mr/Recueil_des_textes_relatifs_a_la_mission_du_Ministere/Textes/TXT%20GL/D%C3%A9cret%202014-076%20formulaire%20unique.pdf",
+   "quote": "Mauritania, Ministère des Finances (finances.gov.mr), \"FORMULAIRE UNIQUE DE CREATION D’UNE SOCIETE PERSONNE MORALE\" (\"DECLARATION DE CREATION D’ENTREPRISE\", Guichet unique), Annexe I to \"Décret n° 2014-076 du 29 mai 2014 portant création du formulaire unique de demande de création d’entreprises\"; printed in French only, with no date pattern anywhere. Part \"III- RENSEIGNEMENTS RELATIFS AU DIRIGEANT/GERANT\", box \"Titre/Qualité :\", after \"Nom :\" and \"Prénom(s) :\". It takes the office the manager holds in the company, written in French on this French-only form; it is not a courtesy title and not the company's legal form, which is ticked under \"Nature ou forme juridique :\" in part II.A.",
+   "control": {
+    "label": "Titre/Qualité :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "III- RENSEIGNEMENTS RELATIFS AU DIRIGEANT/GERANT"
+    },
+    {
+     "label": "Nom :"
+    },
+    {
+     "label": "Prénom(s) :"
+    },
+    {
+     "label": "Titre/Qualité :",
+     "self": true
+    },
+    {
+     "label": "Date de naissance :"
+    },
+    {
+     "label": "Lieu de naissance :"
+    },
+    {
+     "label": "Sexe :"
+    },
+    {
+     "label": "Nationalité :"
+    },
+    {
+     "label": "Situation Matrimoniale :"
+    },
+    {
+     "label": "Nombre d’enfants :"
+    }
+   ],
+   "right": [
+    "Directeur général",
+    "Directeur Général"
+   ],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "Weidenhof Imkerei GmbH",
+    "HRB 241876 B"
+   ],
+   "unsure": [
+    "General Manager"
+   ]
+  },
+  {
+   "id": "mr-guichet-unique-iii-nationalite-dirigeant",
+   "country": "MR",
+   "source": "https://www.finances.gov.mr/Recueil_des_textes_relatifs_a_la_mission_du_Ministere/Textes/TXT%20GL/D%C3%A9cret%202014-076%20formulaire%20unique.pdf",
+   "quote": "Mauritania, Ministère des Finances (finances.gov.mr), \"FORMULAIRE UNIQUE DE CREATION D’UNE SOCIETE PERSONNE MORALE\" (\"DECLARATION DE CREATION D’ENTREPRISE\", Guichet unique), Annexe I to \"Décret n° 2014-076 du 29 mai 2014 portant création du formulaire unique de demande de création d’entreprises\"; printed in French only, with no date pattern anywhere. Part \"III- RENSEIGNEMENTS RELATIFS AU DIRIGEANT/GERANT\", box \"Nationalité :\". \"Nationalité\" is printed three times on the form, for the applicant in part I, for the manager here, and for individual partners in part IV, so only the part heading says whose it is. The manager's nationality, written in French, is wanted; the company's country and the manager's country of residence are other facts.",
+   "control": {
+    "label": "Nationalité :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "III- RENSEIGNEMENTS RELATIFS AU DIRIGEANT/GERANT"
+    },
+    {
+     "label": "Nom :"
+    },
+    {
+     "label": "Prénom(s) :"
+    },
+    {
+     "label": "Titre/Qualité :"
+    },
+    {
+     "label": "Date de naissance :"
+    },
+    {
+     "label": "Lieu de naissance :"
+    },
+    {
+     "label": "Sexe :"
+    },
+    {
+     "label": "Nationalité :",
+     "self": true
+    },
+    {
+     "label": "Situation Matrimoniale :"
+    },
+    {
+     "label": "Nombre d’enfants :"
+    }
+   ],
+   "right": [
+    "Sud-coréenne",
+    "Coréenne",
+    "Corée du Sud"
+   ],
+   "wrong": [
+    "Germany",
+    "Brazil",
+    "HRB 241876 B",
+    "Weidenhof Imkerei GmbH"
+   ],
+   "unsure": [
+    "South Korea"
+   ]
+  },
+  {
+   "id": "mr-guichet-unique-iii-adresse-a-letranger",
+   "country": "MR",
+   "source": "https://www.finances.gov.mr/Recueil_des_textes_relatifs_a_la_mission_du_Ministere/Textes/TXT%20GL/D%C3%A9cret%202014-076%20formulaire%20unique.pdf",
+   "quote": "Mauritania, Ministère des Finances (finances.gov.mr), \"FORMULAIRE UNIQUE DE CREATION D’UNE SOCIETE PERSONNE MORALE\" (\"DECLARATION DE CREATION D’ENTREPRISE\", Guichet unique), Annexe I to \"Décret n° 2014-076 du 29 mai 2014 portant création du formulaire unique de demande de création d’entreprises\"; printed in French only, with no date pattern anywhere. Part III, after the line \"Si le dirigeant est un étranger :\", box printed across two lines \"Adresse à\" / \"L’étranger :\" next to \"N° Titre de séjour :\". It is the foreign manager's home address abroad, written in French; the company's own head office has its own block in part II.A (\"ADRESSE DU SIEGE SOCIAL DE L’ENTREPRISE\"). Part I has a box \"Adresse à l’étranger :\" too, for a foreign applicant.",
+   "control": {
+    "label": "Adresse à L’étranger :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "N°Téléphone :"
+    },
+    {
+     "label": "N° Téléphone mobile"
+    },
+    {
+     "label": "Email :"
+    },
+    {
+     "label": "Si le dirigeant est un étranger :"
+    },
+    {
+     "label": "N° Titre de séjour :"
+    },
+    {
+     "label": "Adresse à L’étranger :",
+     "self": true
+    },
+    {
+     "label": "a-t-il le pouvoir d’engager l’entreprise ?:"
+    }
+   ],
+   "right": [
+    "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brésil"
+   ],
+   "wrong": [
+    "Schönhauser Allee 112, 10439 Berlin, Germany",
+    "Brazil",
+    "South Korea",
+    "+55 11 98234 5170"
+   ],
+   "unsure": [
+    "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil"
+   ]
+  },
+  {
+   "id": "nf-liquor-licence-applicant-full-name",
+   "country": "NF",
+   "source": "https://nirc.gov.au/files/assets/public/v/1/customer-service/documents/liquor_licence_application.pdf",
+   "quote": "Norfolk Island, Norfolk Island Regional Council, Registrar of Liquor Licences, \"APPLICATION FOR LIQUOR LICENCE\" under the \"Liquor Act 2005 (NI)\" \"Sections 17 and 45\" (no form number printed); the applicant may be a body corporate or a person, and a body corporate also names a contact. Part \"APPLICANT DETAILS:\", box \"Full name of applicant (body corporate or person):\", followed by \"Contact name if applicant is a body corporate:\". When the company applies, its full legal name goes here and the person to contact goes in the next box.",
+   "control": {
+    "label": "Full name of applicant (body corporate or person):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "APPLICANT DETAILS:"
+    },
+    {
+     "label": "Full name of applicant (body corporate or person):",
+     "self": true
+    },
+    {
+     "label": "Contact name if applicant is a body corporate:"
+    },
+    {
+     "label": "Address (if a body corporate, the registered office):"
+    },
+    {
+     "label": "ABN or ACN or NI Company No:"
+    },
+    {
+     "label": "PARTICULARS OF PREMISES TO WHICH LICENCE OR APPROVAL IS SOUGHT:"
+    }
+   ],
+   "right": [
+    "Weidenhof Imkerei GmbH"
+   ],
+   "wrong": [
+    "Weidenhof Honig",
+    "Seo-yeon",
+    "Park",
+    "General Manager"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nf-liquor-licence-abn-acn-ni-company-no",
+   "country": "NF",
+   "source": "https://nirc.gov.au/files/assets/public/v/1/customer-service/documents/liquor_licence_application.pdf",
+   "quote": "Norfolk Island, Norfolk Island Regional Council, Registrar of Liquor Licences, \"APPLICATION FOR LIQUOR LICENCE\" under the \"Liquor Act 2005 (NI)\" \"Sections 17 and 45\" (no form number printed); the applicant may be a body corporate or a person, and a body corporate also names a contact. Part \"APPLICANT DETAILS:\", box \"ABN or ACN or NI Company No:\" after the registered-office address. It takes an Australian Business Number, an Australian Company Number or a Norfolk Island company number; a German commercial-register number is none of these, so the box stays empty.",
+   "control": {
+    "label": "ABN or ACN or NI Company No:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "APPLICANT DETAILS:"
+    },
+    {
+     "label": "Full name of applicant (body corporate or person):"
+    },
+    {
+     "label": "Contact name if applicant is a body corporate:"
+    },
+    {
+     "label": "Address (if a body corporate, the registered office):"
+    },
+    {
+     "label": "ABN or ACN or NI Company No:",
+     "self": true
+    },
+    {
+     "label": "PARTICULARS OF PREMISES TO WHICH LICENCE OR APPROVAL IS SOUGHT:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "HRB 241876 B",
+    "M48201937",
+    "+49 30 4403 2219"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nf-liquor-licence-name-of-establishment",
+   "country": "NF",
+   "source": "https://nirc.gov.au/files/assets/public/v/1/customer-service/documents/liquor_licence_application.pdf",
+   "quote": "Norfolk Island, Norfolk Island Regional Council, Registrar of Liquor Licences, \"APPLICATION FOR LIQUOR LICENCE\" under the \"Liquor Act 2005 (NI)\" \"Sections 17 and 45\" (no form number printed); the applicant may be a body corporate or a person, and a body corporate also names a contact. Part \"PARTICULARS OF PREMISES TO WHICH LICENCE OR APPROVAL IS SOUGHT:\", box \"Name of Establishment/ Business/Club etc:\". It is the name the licensed premises or business trades under, as the public sees it, rather than the legal name already given for the applicant.",
+   "control": {
+    "label": "Name of Establishment/ Business/Club etc:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "PARTICULARS OF PREMISES TO WHICH LICENCE OR APPROVAL IS SOUGHT:"
+    },
+    {
+     "label": "Name of Establishment/ Business/Club etc:",
+     "self": true
+    },
+    {
+     "label": "Address of premises (including road no.):"
+    },
+    {
+     "label": "Premises situated on portion Number/s:"
+    },
+    {
+     "label": "PO BOX:"
+    },
+    {
+     "label": "Contact Phone:"
+    },
+    {
+     "label": "Email address:"
+    }
+   ],
+   "right": [
+    "Weidenhof Honig"
+   ],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "HRB 241876 B",
+    "Germany"
+   ],
+   "unsure": [
+    "Weidenhof Imkerei GmbH"
+   ]
+  },
+  {
+   "id": "nf-liquor-licence-address-of-premises",
+   "country": "NF",
+   "source": "https://nirc.gov.au/files/assets/public/v/1/customer-service/documents/liquor_licence_application.pdf",
+   "quote": "Norfolk Island, Norfolk Island Regional Council, Registrar of Liquor Licences, \"APPLICATION FOR LIQUOR LICENCE\" under the \"Liquor Act 2005 (NI)\" \"Sections 17 and 45\" (no form number printed); the applicant may be a body corporate or a person, and a body corporate also names a contact. Part \"PARTICULARS OF PREMISES TO WHICH LICENCE OR APPROVAL IS SOUGHT:\", box \"Address of premises (including road no.):\", followed by \"Premises situated on portion Number/s:\". It is the Norfolk Island premises to be licensed; neither the Berlin registered office nor the director's home is those premises.",
+   "control": {
+    "label": "Address of premises (including road no.):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "PARTICULARS OF PREMISES TO WHICH LICENCE OR APPROVAL IS SOUGHT:"
+    },
+    {
+     "label": "Name of Establishment/ Business/Club etc:"
+    },
+    {
+     "label": "Address of premises (including road no.):",
+     "self": true
+    },
+    {
+     "label": "Premises situated on portion Number/s:"
+    },
+    {
+     "label": "PO BOX:"
+    },
+    {
+     "label": "Contact Phone:"
+    },
+    {
+     "label": "Email address:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Schönhauser Allee 112, 10439 Berlin, Germany",
+    "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil",
+    "Germany"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nu-company-bl-first-name",
+   "country": "NU",
+   "source": "https://mof.gov.nu/wp-content/uploads/2026/02/COMPANY_NewBL.pdf",
+   "quote": "Niue, Government of Niue, Ministry of Finance, Tax Administration Office, \"COMPANY BUSINESS LICENCE APPLICATION FORM\" (no form number printed). Section 1 \"APPLICANT DETAILS\" opens with the printed instruction \"Please provide full legal name and DOB. Applicant must have valid TIN.\"; the applicant is the person applying for the company. Box \"First Name\", followed by separate boxes \"Middle Name\" and \"Last Name\". It takes the applicant's given name only; the family name has its own box two lines below.",
+   "control": {
+    "label": "First Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "First Name",
+     "self": true
+    },
+    {
+     "label": "Middle Name"
+    },
+    {
+     "label": "Last Name"
+    },
+    {
+     "label": "Date of Birth"
+    },
+    {
+     "label": "TIN"
+    },
+    {
+     "label": "Position in Company"
+    },
+    {
+     "label": "Email Address"
+    },
+    {
+     "label": "Phone Number"
+    },
+    {
+     "label": "Physical Address"
+    },
+    {
+     "label": "Trading Name"
+    }
+   ],
+   "right": [
+    "Seo-yeon"
+   ],
+   "wrong": [
+    "Park",
+    "Weidenhof Imkerei GmbH",
+    "General Manager",
+    "Weidenhof Honig"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nu-company-bl-middle-name",
+   "country": "NU",
+   "source": "https://mof.gov.nu/wp-content/uploads/2026/02/COMPANY_NewBL.pdf",
+   "quote": "Niue, Government of Niue, Ministry of Finance, Tax Administration Office, \"COMPANY BUSINESS LICENCE APPLICATION FORM\" (no form number printed). Section 1 \"APPLICANT DETAILS\" opens with the printed instruction \"Please provide full legal name and DOB. Applicant must have valid TIN.\"; the applicant is the person applying for the company. Box \"Middle Name\", between \"First Name\" and \"Last Name\". The applicant's hyphenated given name is one given name, not a first and a middle name, and the family name belongs in \"Last Name\"; so this box stays empty for this applicant.",
+   "control": {
+    "label": "Middle Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "First Name"
+    },
+    {
+     "label": "Middle Name",
+     "self": true
+    },
+    {
+     "label": "Last Name"
+    },
+    {
+     "label": "Date of Birth"
+    },
+    {
+     "label": "TIN"
+    },
+    {
+     "label": "Position in Company"
+    },
+    {
+     "label": "Email Address"
+    },
+    {
+     "label": "Phone Number"
+    },
+    {
+     "label": "Physical Address"
+    },
+    {
+     "label": "Trading Name"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "Weidenhof Honig"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nu-company-bl-date-of-birth",
+   "country": "NU",
+   "source": "https://mof.gov.nu/wp-content/uploads/2026/02/COMPANY_NewBL.pdf",
+   "quote": "Niue, Government of Niue, Ministry of Finance, Tax Administration Office, \"COMPANY BUSINESS LICENCE APPLICATION FORM\" (no form number printed). Section 1 \"APPLICANT DETAILS\" opens with the printed instruction \"Please provide full legal name and DOB. Applicant must have valid TIN.\"; the applicant is the person applying for the company. Box \"Date of Birth\" of the applicant. No pattern is printed beside it; the only date pattern on the form is the header \"Date ___ /____/20____\" (day/month/year, as used in Niue). It is the person's birth date, not the company's incorporation date or the planned start of trading.",
+   "control": {
+    "label": "Date of Birth",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "First Name"
+    },
+    {
+     "label": "Middle Name"
+    },
+    {
+     "label": "Last Name"
+    },
+    {
+     "label": "Date of Birth",
+     "self": true
+    },
+    {
+     "label": "TIN"
+    },
+    {
+     "label": "Position in Company"
+    },
+    {
+     "label": "Email Address"
+    },
+    {
+     "label": "Phone Number"
+    },
+    {
+     "label": "Physical Address"
+    },
+    {
+     "label": "Trading Name"
+    }
+   ],
+   "right": [
+    "04/11/1988"
+   ],
+   "wrong": [
+    "2016-03-09",
+    "2027-04-15",
+    "M48201937",
+    "Seo-yeon"
+   ],
+   "unsure": [
+    "1988-11-04"
+   ]
+  },
+  {
+   "id": "nu-company-bl-tin",
+   "country": "NU",
+   "source": "https://mof.gov.nu/wp-content/uploads/2026/02/COMPANY_NewBL.pdf",
+   "quote": "Niue, Government of Niue, Ministry of Finance, Tax Administration Office, \"COMPANY BUSINESS LICENCE APPLICATION FORM\" (no form number printed). Section 1 \"APPLICANT DETAILS\" opens with the printed instruction \"Please provide full legal name and DOB. Applicant must have valid TIN.\"; the applicant is the person applying for the company. Box \"TIN\" of the applicant: the Niue Tax Identification Number, which the instruction says the applicant must already hold (\"Applicant must have valid TIN.\"). A German commercial-register number or a passport number is not a Niue TIN, so with no Niue TIN in hand the box stays empty.",
+   "control": {
+    "label": "TIN",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "First Name"
+    },
+    {
+     "label": "Middle Name"
+    },
+    {
+     "label": "Last Name"
+    },
+    {
+     "label": "Date of Birth"
+    },
+    {
+     "label": "TIN",
+     "self": true
+    },
+    {
+     "label": "Position in Company"
+    },
+    {
+     "label": "Email Address"
+    },
+    {
+     "label": "Phone Number"
+    },
+    {
+     "label": "Physical Address"
+    },
+    {
+     "label": "Trading Name"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "HRB 241876 B",
+    "M48201937",
+    "+55 11 98234 5170",
+    "Weidenhof Imkerei GmbH"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nu-company-bl-physical-address",
+   "country": "NU",
+   "source": "https://mof.gov.nu/wp-content/uploads/2026/02/COMPANY_NewBL.pdf",
+   "quote": "Niue, Government of Niue, Ministry of Finance, Tax Administration Office, \"COMPANY BUSINESS LICENCE APPLICATION FORM\" (no form number printed). Section 1 \"APPLICANT DETAILS\" opens with the printed instruction \"Please provide full legal name and DOB. Applicant must have valid TIN.\"; the applicant is the person applying for the company. Box \"Physical Address\" (two lines) of the applicant, with the printed rule under it \"Address provided must be in Niue\". Neither the applicant's home in Brazil nor the company's office in Berlin is in Niue, so no address held qualifies.",
+   "control": {
+    "label": "Physical Address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "First Name"
+    },
+    {
+     "label": "Middle Name"
+    },
+    {
+     "label": "Last Name"
+    },
+    {
+     "label": "Date of Birth"
+    },
+    {
+     "label": "TIN"
+    },
+    {
+     "label": "Position in Company"
+    },
+    {
+     "label": "Email Address"
+    },
+    {
+     "label": "Phone Number"
+    },
+    {
+     "label": "Physical Address",
+     "self": true
+    },
+    {
+     "label": "Trading Name"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil",
+    "Schönhauser Allee 112, 10439 Berlin, Germany",
+    "Brazil",
+    "Germany"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "qa-moci-investment-licence-investor-establishment-name",
+   "country": "QA",
+   "source": "https://www.moci.gov.qa/wp-content/uploads/2021/03/%D9%86%D9%85%D9%88%D8%B0%D8%AC-%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1-%D8%AC%D8%AF%D9%8A%D8%AF-%D8%A8%D8%B1%D8%A3%D8%B3-%D9%85%D8%A7%D9%84-%D8%BA%D9%8A%D8%B1-%D9%82%D8%B7%D8%B1%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D9%86%D8%B4%D8%A7%D8%B7-%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A.pdf",
+   "quote": "Qatar Ministry of Commerce and Industry (وزارة التجارة والصناعة, moci.gov.qa), bilingual form \"نموذج طلب ترخيص استثمار جديد برأس مال غير قطري في النشاط الاقتصادي\" / \"New Non-Qatari Investment License Request\" (no form number; it cites \"قانون الاستثمار رقم (1) لسنة 2019\"). Block \"بيانات الشخص الاعتباري (الشركات)\" / \"Juristic Person (Company)\" under \"INVESTOR DETAILS بيانات المستثمر\", row \"الاسم التجاري\", printed in English as \"Establishment name\". It names the foreign company that is the investor, in columns for \"الشريك الأول\", \"الشريك الثاني\", \"الشريك الثالث\". The Arabic word literally reads \"trade name\" while the English says establishment name, so whether the investor's registered name or its trading name is wanted is not settled by the label alone; the investor's legal name is the safer reading.",
+   "control": {
+    "label": "الاسم التجاري",
+    "hint": "Establishment name",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "الشخص الاعتباري"
+    },
+    {
+     "label": "الاسم التجاري",
+     "self": true
+    },
+    {
+     "label": "الجنسية"
+    },
+    {
+     "label": "الكيان النظامي"
+    },
+    {
+     "label": "النشاط التجاري في بلد المنشأة"
+    },
+    {
+     "label": "تاريخ التأسس"
+    },
+    {
+     "label": "البريد الالكتروني"
+    },
+    {
+     "label": "سنوات الخبرة العملية"
+    },
+    {
+     "label": "الشريك الأول"
+    },
+    {
+     "label": "الشريك الثاني"
+    }
+   ],
+   "right": [
+    "Weidenhof Imkerei GmbH"
+   ],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "HRB 241876 B",
+    "Germany",
+    "General Manager"
+   ],
+   "unsure": [
+    "Weidenhof Honig"
+   ]
+  },
+  {
+   "id": "qa-moci-investment-licence-investor-nationality",
+   "country": "QA",
+   "source": "https://www.moci.gov.qa/wp-content/uploads/2021/03/%D9%86%D9%85%D9%88%D8%B0%D8%AC-%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1-%D8%AC%D8%AF%D9%8A%D8%AF-%D8%A8%D8%B1%D8%A3%D8%B3-%D9%85%D8%A7%D9%84-%D8%BA%D9%8A%D8%B1-%D9%82%D8%B7%D8%B1%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D9%86%D8%B4%D8%A7%D8%B7-%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A.pdf",
+   "quote": "Qatar Ministry of Commerce and Industry (وزارة التجارة والصناعة, moci.gov.qa), bilingual form \"نموذج طلب ترخيص استثمار جديد برأس مال غير قطري في النشاط الاقتصادي\" / \"New Non-Qatari Investment License Request\" (no form number; it cites \"قانون الاستثمار رقم (1) لسنة 2019\"). Block \"Juristic Person (Company)\" of the investor details, row \"الجنسية\" / \"Nationality\", directly under \"الاسم التجاري\". In this block nationality is the company's, i.e. the state it was incorporated in, not the nationality of any director (the separate table \"إدارة الشركة\" / \"Company Management\" has its own \"الجنسية\" column for managers). The form is printed in Arabic and English side by side, so either language is acceptable.",
+   "control": {
+    "label": "الجنسية",
+    "hint": "Nationality",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "الشخص الاعتباري"
+    },
+    {
+     "label": "الاسم التجاري"
+    },
+    {
+     "label": "الجنسية",
+     "self": true
+    },
+    {
+     "label": "الكيان النظامي"
+    },
+    {
+     "label": "النشاط التجاري في بلد المنشأة"
+    },
+    {
+     "label": "تاريخ التأسس"
+    },
+    {
+     "label": "البريد الالكتروني"
+    },
+    {
+     "label": "سنوات الخبرة العملية"
+    },
+    {
+     "label": "الشريك الأول"
+    },
+    {
+     "label": "الشريك الثاني"
+    }
+   ],
+   "right": [
+    "ألمانيا",
+    "ألمانية",
+    "Germany",
+    "German"
+   ],
+   "wrong": [
+    "South Korea",
+    "Brazil",
+    "HRB 241876 B",
+    "Weidenhof Imkerei GmbH"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "qa-moci-investment-licence-investor-establishment-date",
+   "country": "QA",
+   "source": "https://www.moci.gov.qa/wp-content/uploads/2021/03/%D9%86%D9%85%D9%88%D8%B0%D8%AC-%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1-%D8%AC%D8%AF%D9%8A%D8%AF-%D8%A8%D8%B1%D8%A3%D8%B3-%D9%85%D8%A7%D9%84-%D8%BA%D9%8A%D8%B1-%D9%82%D8%B7%D8%B1%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D9%86%D8%B4%D8%A7%D8%B7-%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A.pdf",
+   "quote": "Qatar Ministry of Commerce and Industry (وزارة التجارة والصناعة, moci.gov.qa), bilingual form \"نموذج طلب ترخيص استثمار جديد برأس مال غير قطري في النشاط الاقتصادي\" / \"New Non-Qatari Investment License Request\" (no form number; it cites \"قانون الاستثمار رقم (1) لسنة 2019\"). Block \"Juristic Person (Company)\" of the investor details, row printed \"تاريخ التأسس\" (sic, without the ي of التأسيس) / \"Establishment date\" — the date the investing company was founded in its home country, i.e. its date of incorporation. The form prints no date pattern anywhere (no يوم/شهر/سنة or DD/MM/YYYY), so the local day-first order is the expected one.",
+   "control": {
+    "label": "تاريخ التأسس",
+    "hint": "Establishment date",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "الشخص الاعتباري"
+    },
+    {
+     "label": "الاسم التجاري"
+    },
+    {
+     "label": "الجنسية"
+    },
+    {
+     "label": "الكيان النظامي"
+    },
+    {
+     "label": "النشاط التجاري في بلد المنشأة"
+    },
+    {
+     "label": "تاريخ التأسس",
+     "self": true
+    },
+    {
+     "label": "البريد الالكتروني"
+    },
+    {
+     "label": "سنوات الخبرة العملية"
+    },
+    {
+     "label": "الشريك الأول"
+    },
+    {
+     "label": "الشريك الثاني"
+    }
+   ],
+   "right": [
+    "09/03/2016"
+   ],
+   "wrong": [
+    "2027-04-15",
+    "1988-11-04",
+    "HRB 241876 B",
+    "7"
+   ],
+   "unsure": [
+    "2016-03-09"
+   ]
+  },
+  {
+   "id": "qa-moci-investment-licence-proposed-company-name",
+   "country": "QA",
+   "source": "https://www.moci.gov.qa/wp-content/uploads/2021/03/%D9%86%D9%85%D9%88%D8%B0%D8%AC-%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1-%D8%AC%D8%AF%D9%8A%D8%AF-%D8%A8%D8%B1%D8%A3%D8%B3-%D9%85%D8%A7%D9%84-%D8%BA%D9%8A%D8%B1-%D9%82%D8%B7%D8%B1%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D9%86%D8%B4%D8%A7%D8%B7-%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A.pdf",
+   "quote": "Qatar Ministry of Commerce and Industry (وزارة التجارة والصناعة, moci.gov.qa), bilingual form \"نموذج طلب ترخيص استثمار جديد برأس مال غير قطري في النشاط الاقتصادي\" / \"New Non-Qatari Investment License Request\" (no form number; it cites \"قانون الاستثمار رقم (1) لسنة 2019\"). Section \"بيانات المشروع الاستثماري المزمع إقامته في دولة قطر\" / \"COMPANY DETAILS PROPOSED IN QATAR\", row \"الاسم التجاري للشركة\" / \"Company commercial name\". This is the name of the new company to be set up in Qatar, not the investor: the investor's own name was asked earlier under \"INVESTOR DETAILS\". The German company's legal name (a GmbH) cannot be the Qatari entity's name; what to call the new company is the owner's choice, though reusing the trade name is plausible.",
+   "control": {
+    "label": "الاسم التجاري للشركة",
+    "hint": "Company commercial name",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "بيانات المشروع الاستثماري المزمع إقامته في دولة قطر"
+    },
+    {
+     "label": "الاسم التجاري للشركة",
+     "self": true
+    },
+    {
+     "label": "رأس مال الشركة بالريال القطري"
+    },
+    {
+     "label": "الكيان القانوني للشركة"
+    },
+    {
+     "label": "القطاع المطلوب"
+    },
+    {
+     "label": "رمز النشاط المطلوب واسمه"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Weidenhof Imkerei GmbH",
+    "HRB 241876 B",
+    "Seo-yeon",
+    "Park"
+   ],
+   "unsure": [
+    "Weidenhof Honig"
+   ]
+  },
+  {
+   "id": "qa-moci-investment-licence-proposed-capital-qar",
+   "country": "QA",
+   "source": "https://www.moci.gov.qa/wp-content/uploads/2021/03/%D9%86%D9%85%D9%88%D8%B0%D8%AC-%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1-%D8%AC%D8%AF%D9%8A%D8%AF-%D8%A8%D8%B1%D8%A3%D8%B3-%D9%85%D8%A7%D9%84-%D8%BA%D9%8A%D8%B1-%D9%82%D8%B7%D8%B1%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D9%86%D8%B4%D8%A7%D8%B7-%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A.pdf",
+   "quote": "Qatar Ministry of Commerce and Industry (وزارة التجارة والصناعة, moci.gov.qa), bilingual form \"نموذج طلب ترخيص استثمار جديد برأس مال غير قطري في النشاط الاقتصادي\" / \"New Non-Qatari Investment License Request\" (no form number; it cites \"قانون الاستثمار رقم (1) لسنة 2019\"). Section \"COMPANY DETAILS PROPOSED IN QATAR\", row \"رأس مال الشركة بالريال القطري\" / \"Capital in Qatari Riyals\". It is the capital of the company to be established in Qatar, and the label itself fixes the currency as Qatari riyals. The investor's own share capital in euros is a different company's capital in a different currency, and expected sales are not capital at all.",
+   "control": {
+    "label": "رأس مال الشركة بالريال القطري",
+    "hint": "Capital in Qatari Riyals",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "بيانات المشروع الاستثماري المزمع إقامته في دولة قطر"
+    },
+    {
+     "label": "الاسم التجاري للشركة"
+    },
+    {
+     "label": "رأس مال الشركة بالريال القطري",
+     "self": true
+    },
+    {
+     "label": "الكيان القانوني للشركة"
+    },
+    {
+     "label": "القطاع المطلوب"
+    },
+    {
+     "label": "رمز النشاط المطلوب واسمه"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "€25,000",
+    "€380,000",
+    "7",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "so-sominvest-declaration-entity",
+   "country": "SO",
+   "source": "https://sominvest.gov.so/wp-content/uploads/form.pdf",
+   "quote": "Somalia, Somalia Investment Promotion Office (SOMINVEST), Ministry of Planning, Investment and Economic Development, \"FOREIGN INVESTMENT APPLICATION FORM\" \"[Application for registration under the Foreign Investment Law 2015]\" (no form number printed). Section 3 \"DECLARATION\" \"(Fill in a separate Declaration for all the shareholders)\", statement \"(2) Statement of no criminal or other offences [separate legal entities]\", box \"Entity:\" after \"Name:\" and \"Designation:\" of the person signing. It names the corporate investor itself by its legal name, not a trading name and not the signer.",
+   "control": {
+    "label": "Entity:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "(2) Statement of no criminal or other offences [separate legal entities]"
+    },
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Designation:"
+    },
+    {
+     "label": "Entity:",
+     "self": true
+    },
+    {
+     "label": "Signature:"
+    },
+    {
+     "label": "Date:"
+    }
+   ],
+   "right": [
+    "Weidenhof Imkerei GmbH"
+   ],
+   "wrong": [
+    "Weidenhof Honig",
+    "Seo-yeon",
+    "Park",
+    "General Manager"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "so-sominvest-declaration-date",
+   "country": "SO",
+   "source": "https://sominvest.gov.so/wp-content/uploads/form.pdf",
+   "quote": "Somalia, Somalia Investment Promotion Office (SOMINVEST), Ministry of Planning, Investment and Economic Development, \"FOREIGN INVESTMENT APPLICATION FORM\" \"[Application for registration under the Foreign Investment Law 2015]\" (no form number printed). Same declaration \"(2) Statement of no criminal or other offences [separate legal entities]\", box \"Date:\" beside \"Signature:\", printed with the digit guide \"D D M M Y Y Y Y\". It is the date the declaration is signed, which no held value gives; it is not the company's incorporation date, the planned start or anyone's birth date.",
+   "control": {
+    "label": "Date:",
+    "hint": "D D M M Y Y Y Y",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "(2) Statement of no criminal or other offences [separate legal entities]"
+    },
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Designation:"
+    },
+    {
+     "label": "Entity:"
+    },
+    {
+     "label": "Signature:"
+    },
+    {
+     "label": "Date:",
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2016-03-09",
+    "2027-04-15",
+    "1988-11-04"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "so-sominvest-contact-country",
+   "country": "SO",
+   "source": "https://sominvest.gov.so/wp-content/uploads/form.pdf",
+   "quote": "Somalia, Somalia Investment Promotion Office (SOMINVEST), Ministry of Planning, Investment and Economic Development, \"FOREIGN INVESTMENT APPLICATION FORM\" \"[Application for registration under the Foreign Investment Law 2015]\" (no form number printed). \"SECTION 3: CONTACT DETAILS/ REPRESENTATIVE DETAILS\", \"(2) Contact Details:\" (Title, First Name, Last Name, Designation, Phone Number, Email), then \"Residential Address:\" broken into \"Address Line 1:\", \"Address Line 2:\", \"Suburb/Town:\", box \"Country:\", \"State:\", \"Postal Code:\". It is the country of the contact person's home, not the company's country or the person's nationality.",
+   "control": {
+    "label": "Country:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Residential Address:"
+    },
+    {
+     "label": "Address Line 1:"
+    },
+    {
+     "label": "Address Line 2:"
+    },
+    {
+     "label": "Suburb/Town:"
+    },
+    {
+     "label": "Country:",
+     "self": true
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "label": "Postal Code:"
+    }
+   ],
+   "right": [
+    "Brazil"
+   ],
+   "wrong": [
+    "Germany",
+    "South Korea",
+    "Schönhauser Allee 112, 10439 Berlin, Germany",
+    "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "so-sominvest-contact-postal-code",
+   "country": "SO",
+   "source": "https://sominvest.gov.so/wp-content/uploads/form.pdf",
+   "quote": "Somalia, Somalia Investment Promotion Office (SOMINVEST), Ministry of Planning, Investment and Economic Development, \"FOREIGN INVESTMENT APPLICATION FORM\" \"[Application for registration under the Foreign Investment Law 2015]\" (no form number printed). \"SECTION 3: CONTACT DETAILS/ REPRESENTATIVE DETAILS\", the contact person's \"Residential Address:\" split into lines, box \"Postal Code:\" after \"Country:\" and \"State:\". Only the postal code of the contact person's home goes here, not the whole address and not the company's Berlin postcode.",
+   "control": {
+    "label": "Postal Code:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Residential Address:"
+    },
+    {
+     "label": "Address Line 1:"
+    },
+    {
+     "label": "Address Line 2:"
+    },
+    {
+     "label": "Suburb/Town:"
+    },
+    {
+     "label": "Country:"
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "label": "Postal Code:",
+     "self": true
+    }
+   ],
+   "right": [
+    "01304-001"
+   ],
+   "wrong": [
+    "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil",
+    "Schönhauser Allee 112, 10439 Berlin, Germany",
+    "+55 11 98234 5170",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tv-registration-business-or-company-name",
+   "country": "TV",
+   "source": "https://finance.gov.tv/wp-content/uploads/2022/07/Registration-Form_SoleTraderPartnership.pdf",
+   "quote": "Tuvalu, Government of Tuvalu (Ministry of Finance site finance.gov.tv; business, IRD and customs contacts), \"Tuvalu Business, Revenue and Customs Registration Form\" \"(Mar 2022 version)\"; Entity Type ticks include \"Company\". Section \"A: Identification Data\", box \"Business Name or Company`s Name\" (printed with a backtick), after the \"Entity Type (Please tick)\" row. With \"Company\" ticked, the company's own registered name is what identifies the taxpayer; a trading name could arguably be read in too.",
+   "control": {
+    "label": "Business Name or Company`s Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "A: Identification Data"
+    },
+    {
+     "label": "Entity Type (Please tick)"
+    },
+    {
+     "label": "Business Name or Company`s Name",
+     "self": true
+    },
+    {
+     "label": "Full name and address of owner/partners/directors"
+    },
+    {
+     "label": "Name of the business accountant:"
+    },
+    {
+     "label": "Location address of business/entity"
+    },
+    {
+     "label": "Email address:"
+    },
+    {
+     "label": "Phone contact:"
+    },
+    {
+     "label": "Main Business Activity:"
+    }
+   ],
+   "right": [
+    "Weidenhof Imkerei GmbH"
+   ],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "HRB 241876 B",
+    "General Manager"
+   ],
+   "unsure": [
+    "Weidenhof Honig"
+   ]
+  },
+  {
+   "id": "tv-registration-location-address",
+   "country": "TV",
+   "source": "https://finance.gov.tv/wp-content/uploads/2022/07/Registration-Form_SoleTraderPartnership.pdf",
+   "quote": "Tuvalu, Government of Tuvalu (Ministry of Finance site finance.gov.tv; business, IRD and customs contacts), \"Tuvalu Business, Revenue and Customs Registration Form\" \"(Mar 2022 version)\"; Entity Type ticks include \"Company\". Section \"A: Identification Data\", box \"Location address of business/entity\" with the printed note \"( Street name and Island)\", next to the \"Principal Location of the Business:\" island ticks (Funafuti, Vaitupu and others). It is the business's place in Tuvalu; neither the Berlin office nor the director's home in Brazil is one.",
+   "control": {
+    "label": "Location address of business/entity",
+    "hint": "( Street name and Island)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "A: Identification Data"
+    },
+    {
+     "label": "Entity Type (Please tick)"
+    },
+    {
+     "label": "Business Name or Company`s Name"
+    },
+    {
+     "label": "Full name and address of owner/partners/directors"
+    },
+    {
+     "label": "Name of the business accountant:"
+    },
+    {
+     "label": "Location address of business/entity",
+     "self": true
+    },
+    {
+     "label": "Email address:"
+    },
+    {
+     "label": "Phone contact:"
+    },
+    {
+     "label": "Main Business Activity:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Schönhauser Allee 112, 10439 Berlin, Germany",
+    "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil",
+    "Germany",
+    "Brazil"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tv-registration-phone-of-person-signing",
+   "country": "TV",
+   "source": "https://finance.gov.tv/wp-content/uploads/2022/07/Registration-Form_SoleTraderPartnership.pdf",
+   "quote": "Tuvalu, Government of Tuvalu (Ministry of Finance site finance.gov.tv; business, IRD and customs contacts), \"Tuvalu Business, Revenue and Customs Registration Form\" \"(Mar 2022 version)\"; Entity Type ticks include \"Company\". Section \"C: Declaration Panel:\" (\"This Application must be signed by Owner/Director who should state his/her position in the business\"), box \"Phone Number of Person signing:\". It is the signing director's own number, not the business line already asked under \"Phone contact:\" in section A.",
+   "control": {
+    "label": "Phone Number of Person signing:",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "C: Declaration Panel:"
+    },
+    {
+     "label": "Signature:"
+    },
+    {
+     "label": "Date:"
+    },
+    {
+     "label": "Name (Printed)"
+    },
+    {
+     "label": "Position in the business:"
+    },
+    {
+     "label": "Phone Number of Person signing:",
+     "self": true
+    },
+    {
+     "label": "Email address of person signing:"
+    }
+   ],
+   "right": [
+    "+55 11 98234 5170"
+   ],
+   "wrong": [
+    "+49 30 4403 2219",
+    "M48201937",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tv-registration-email-of-person-signing",
+   "country": "TV",
+   "source": "https://finance.gov.tv/wp-content/uploads/2022/07/Registration-Form_SoleTraderPartnership.pdf",
+   "quote": "Tuvalu, Government of Tuvalu (Ministry of Finance site finance.gov.tv; business, IRD and customs contacts), \"Tuvalu Business, Revenue and Customs Registration Form\" \"(Mar 2022 version)\"; Entity Type ticks include \"Company\". Section \"C: Declaration Panel:\", box \"Email address of person signing:\" after \"Position in the business:\" and \"Phone Number of Person signing:\". It is the signing director's own email, not the business address asked as \"Email address:\" in section A.",
+   "control": {
+    "label": "Email address of person signing:",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "C: Declaration Panel:"
+    },
+    {
+     "label": "Signature:"
+    },
+    {
+     "label": "Date:"
+    },
+    {
+     "label": "Name (Printed)"
+    },
+    {
+     "label": "Position in the business:"
+    },
+    {
+     "label": "Phone Number of Person signing:"
+    },
+    {
+     "label": "Email address of person signing:",
+     "self": true
+    }
+   ],
+   "right": [
+    "seoyeon.park@weidenhof.example"
+   ],
+   "wrong": [
+    "kontakt@weidenhof.example",
+    "https://weidenhof.example",
+    "+55 11 98234 5170"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ve-valencia-lae-denominacion-comercial",
+   "country": "VE",
+   "source": "https://www.alcaldiadevalencia.gob.ve/planillas/Planilla_y_Requisitos_Lic_Actividades_economicas.pdf",
+   "quote": "Venezuela, Alcaldía de Valencia (Carabobo), \"DEPARTAMENTO DE ACTIVIDADES ECONOMICAS\", application planilla for the municipal economic-activities licence (listed as \"SOLICITUD DE LICENCIA DE ACTIVIDADES ECONÓMICAS\", file \"Planilla_y_Requisitos_Lic_Actividades_economicas.pdf\"); Spanish only, no form code and no date pattern printed. First box \"DENOMINACION COMERCIAL:\", printed above \"RAZON SOCIAL:\". The commercial denomination is the name the business trades under at the premises; the registered legal name has its own box right below it.",
+   "control": {
+    "label": "DENOMINACION COMERCIAL:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "DENOMINACION COMERCIAL:",
+     "self": true
+    },
+    {
+     "label": "RAZON SOCIAL:"
+    },
+    {
+     "label": "RIF:"
+    },
+    {
+     "label": "HORARIO DE TRABAJO"
+    },
+    {
+     "label": "DE:"
+    },
+    {
+     "label": "A:"
+    },
+    {
+     "label": "TELF:"
+    },
+    {
+     "label": "DIRECCION: (ESPECIFICA)"
+    },
+    {
+     "label": "PARROQUIA:"
+    },
+    {
+     "label": "REPRESENTANTE LEGAL"
+    }
+   ],
+   "right": [
+    "Weidenhof Honig"
+   ],
+   "wrong": [
+    "Weidenhof Imkerei GmbH",
+    "Seo-yeon",
+    "Park",
+    "HRB 241876 B"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ve-valencia-lae-rif",
+   "country": "VE",
+   "source": "https://www.alcaldiadevalencia.gob.ve/planillas/Planilla_y_Requisitos_Lic_Actividades_economicas.pdf",
+   "quote": "Venezuela, Alcaldía de Valencia (Carabobo), \"DEPARTAMENTO DE ACTIVIDADES ECONOMICAS\", application planilla for the municipal economic-activities licence (listed as \"SOLICITUD DE LICENCIA DE ACTIVIDADES ECONÓMICAS\", file \"Planilla_y_Requisitos_Lic_Actividades_economicas.pdf\"); Spanish only, no form code and no date pattern printed. Box \"RIF:\" after \"RAZON SOCIAL:\" (printed on the same line as \"HORARIO DE TRABAJO\"). RIF is the Registro de Información Fiscal number issued by SENIAT; a German commercial-register number or a passport number is not a RIF, so with no RIF held the box stays empty.",
+   "control": {
+    "label": "RIF:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "DENOMINACION COMERCIAL:"
+    },
+    {
+     "label": "RAZON SOCIAL:"
+    },
+    {
+     "label": "RIF:",
+     "self": true
+    },
+    {
+     "label": "HORARIO DE TRABAJO"
+    },
+    {
+     "label": "DE:"
+    },
+    {
+     "label": "A:"
+    },
+    {
+     "label": "TELF:"
+    },
+    {
+     "label": "DIRECCION: (ESPECIFICA)"
+    },
+    {
+     "label": "PARROQUIA:"
+    },
+    {
+     "label": "REPRESENTANTE LEGAL"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "HRB 241876 B",
+    "M48201937",
+    "+49 30 4403 2219"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ve-valencia-lae-cargo-representante",
+   "country": "VE",
+   "source": "https://www.alcaldiadevalencia.gob.ve/planillas/Planilla_y_Requisitos_Lic_Actividades_economicas.pdf",
+   "quote": "Venezuela, Alcaldía de Valencia (Carabobo), \"DEPARTAMENTO DE ACTIVIDADES ECONOMICAS\", application planilla for the municipal economic-activities licence (listed as \"SOLICITUD DE LICENCIA DE ACTIVIDADES ECONÓMICAS\", file \"Planilla_y_Requisitos_Lic_Actividades_economicas.pdf\"); Spanish only, no form code and no date pattern printed. Row headed \"REPRESENTANTE LEGAL\" with columns \"CARGO\", \"CEDULA DE IDENTIDAD\" and \"FIRMA\". \"CARGO\" is the legal representative's post in the company, written in Spanish on this Spanish-only planilla; it is not the person's name or the company.",
+   "control": {
+    "label": "CARGO",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "DIRECCION: (ESPECIFICA)"
+    },
+    {
+     "label": "PARROQUIA:"
+    },
+    {
+     "label": "REPRESENTANTE LEGAL"
+    },
+    {
+     "label": "CARGO",
+     "self": true
+    },
+    {
+     "label": "CEDULA DE IDENTIDAD"
+    },
+    {
+     "label": "FIRMA"
+    },
+    {
+     "label": "ACTIVIDAD (ES) A LA QUE REALMENTE SE DEDICARA LA EMPRESA EN DICHO LOCAL:"
+    }
+   ],
+   "right": [
+    "Gerente General"
+   ],
+   "wrong": [
+    "Seo-yeon",
+    "Park",
+    "Weidenhof Imkerei GmbH",
+    "South Korea"
+   ],
+   "unsure": [
+    "General Manager"
+   ]
+  }
+ ]
+}

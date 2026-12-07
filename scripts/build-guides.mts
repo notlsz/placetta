@@ -147,6 +147,17 @@ const US_STATES: Record<string, Bi> = Object.fromEntries(Object.entries({
   SC: "South Carolina/南卡罗来纳州", SD: "South Dakota/南达科他州", TN: "Tennessee/田纳西州", TX: "Texas/德州", UT: "Utah/犹他州", VT: "Vermont/佛蒙特州",
   VA: "Virginia/弗吉尼亚州", WA: "Washington State/华盛顿州", WV: "West Virginia/西弗吉尼亚州", WI: "Wisconsin/威斯康星州", WY: "Wyoming/怀俄明州",
 }).map(([k, v]) => { const [en, zh] = v.split("/"); return [k, B(en, zh)]; }));
+/* Two cities one Chinese name: Auckland and Oakland are both 奥克兰, so their Chinese pages carried the same titles (a
+   search engine reads two pages with one title as one page). A name another place also has says where it is: the state
+   for a US city, the country for any other. English names are already different. */
+{
+  const seen = new Map<string, number>();
+  for (const p of PLACES) seen.set(p.name.zh, (seen.get(p.name.zh) ?? 0) + 1);
+  for (const p of PLACES) if ((seen.get(p.name.zh) ?? 0) > 1) {
+    const at = p.country === "US" && p.state && US_STATES[p.state] ? US_STATES[p.state].zh : COUNTRIES.find(c => c.code === p.country)?.zh;
+    if (at) p.name = B(p.name.en, `${p.name.zh}（${at}）`);
+  }
+}
 
 /* The day each form's official page was last read and its requirement found on it (scripts/eval/proof-log.json, written
    by npm run proof:read, plus the proofs carried inline). A page's "Sources checked" date is the latest of its forms'. */
@@ -307,7 +318,12 @@ const answerPath = (s: string, l: L) => `${base(l)}/answers/${s}.html`;
 const cityPath = (p: Place, l: L) => `${base(l)}/${p.slug}/`;
 const where = (f: OfficialForm, l: L) => {
   if (f.where === "US") return l === "zh" ? "美国联邦" : "US federal";
-  const city = CITIES.find(c => c.code === f.where), country = COUNTRIES.find(c => c.code === f.where);
+  // Seven US states share their code with a country (CA Canada, CO Colombia, IL Israel, MA Morocco, DE Germany, AR
+  // Argentina, ID Indonesia). Until Dec 7 the country won, so every California filing on 632 English pages (and their
+  // Chinese twins) read "Canada, national", Colorado's "Colombia, national", Illinois's "Israel, national". A filing in
+  // US dollars whose code is a US state is the state's; the country's own filings are in its own currency.
+  const usState = !!US_STATES[f.where] && (f.currency ?? "USD") === "USD";
+  const city = CITIES.find(c => c.code === f.where), country = usState ? undefined : COUNTRIES.find(c => c.code === f.where);
   if (city) return l === "zh" ? city.zh : city.en;
   if (country) return l === "zh" ? `${country.zh}全国` : `${country.en}, national`;
   const us: Record<string, Bi> = { NY: B("New York State", "纽约州"), NYC: B("New York City", "纽约市"), CA: B("California", "加州"), LA: B("City of Los Angeles", "洛杉矶市"), LAC: B("Los Angeles County", "洛杉矶县"), TX: B("Texas", "德州"), HOU: B("Houston", "休斯顿") };
@@ -546,6 +562,38 @@ ${g.facts.map(k => `<div class="kfact"><h3>${esc(t(k.title, l))}</h3><p>${esc(t(
 /** "Sources checked": the latest day any of the guide's sources was read, its facts' pages included. */
 const guideChecked = (g: Guide, l: L) => { const d = [checkedOf(g.forms), ...g.facts.map(k => k.seen)].sort().pop(); return d ? [`${l === "zh" ? "来源核对于" : "Sources checked"} ${seenDay(d, l)}`] : []; };
 
+const formTitles: Partial<Record<L, Map<string, number>>> = {};
+/* A business in a state (added Dec 7): "licenses and permits to open a coffee shop in California" is how people and
+   answer engines ask, and until now the guides answered only by city. The page lists the federal and state filings every
+   one of the state's city guides for that business shares, in order, then what each city adds, linking to its guide.
+   Built only from filings already in the city guides: nothing is stated for a place no guide covers, and a state with
+   fewer than two state filings of its own for the business gets no page. Two businesses whose filings match state-wide
+   and city by city share one indexed page (the others point to it), as the city guides do. */
+type StateGuide = { code: string; biz: Biz; shared: OfficialForm[]; facts: Fact[]; cities: { g: Guide; local: OfficialForm[] }[] };
+const stateGuides: StateGuide[] = [];
+for (const code of STATE_HUBS) for (const biz of BUSINESSES) {
+  const gs = guides.filter(g => stateOf(g.place) === code && g.biz === biz && !g.place.partial);
+  // the District of Columbia is its one city: its city guide is already the page for the whole of it
+  if (!gs.length || code === "DC") continue;
+  const shared = gs[0].forms.filter(f => (f.level === "federal" || f.level === "state") && gs.every(g => g.forms.some(x => x.id === f.id)));
+  if (shared.filter(f => f.level === "state").length < 2) continue;
+  // what an official page says differs for this kind of business, where every city guide in the state carries it
+  const facts = gs[0].facts.filter(k => gs.every(g => g.facts.some(y => y.id === k.id)));
+  stateGuides.push({ code, biz, shared, facts, cities: gs.map(g => ({ g, local: g.forms.filter(f => !shared.some(x => x.id === f.id)) })) });
+}
+const stateGuidePath = (x: { code: string; biz: Biz }, l: L) => `${base(l)}/states/${slug(US_STATES[x.code].en)}/${x.biz.slug}.html`;
+const stateGuideOf = (g: Guide) => stateGuides.find(x => x.code === stateOf(g.place) && x.biz === g.biz);
+const dupState = new Map<StateGuide, StateGuide>(), alsoState = new Map<StateGuide, StateGuide[]>();
+{
+  // the same filings state-wide and city by city, and the same official facts: one page is indexed, the business that
+  // comes first in PRIMARY (a restaurant before a coffee shop), and it names the others
+  const first = new Map<string, StateGuide>();
+  for (const x of [...stateGuides].sort((a, b) => PRIMARY.indexOf(a.biz.slug) - PRIMARY.indexOf(b.biz.slug))) {
+    const k = `${x.code}|${x.shared.map(f => f.id).join(",")}|${x.facts.map(f => f.id).join(",")}|${x.cities.map(c => `${c.g.place.slug}:${c.local.map(f => f.id).join(",")}`).join(";")}`;
+    const was = first.get(k);
+    if (was) { dupState.set(x, was); alsoState.set(was, [...(alsoState.get(was) ?? []), x]); } else first.set(k, x);
+  }
+}
 const bizHubsEn: { b: Biz }[] = [];
 for (const l of ["en", "zh"] as L[]) {
   const o: L = l === "en" ? "zh" : "en";
@@ -571,7 +619,7 @@ ${faqHtml(l, qa)}
 ${embed(title, g.forms, ORIGIN + guidePath(g, l), l)}
 ${tps.length ? `<section class="more"><h2>${l === "zh" ? `${city}专题` : `More on opening in ${city}`}</h2><ul class="links">${tps.map(x => `<li><a href="${topicPath(x.place, x.topic, l)}">${esc(x.topic.title(city, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${qs.length ? `<section class="more"><h2>${l === "zh" ? "相关问答" : "Questions people ask"}</h2><ul class="qlist">${qs.map(a => `<li><a href="${answerPath(a.slug, l)}">${esc(a.q[l])}</a></li>`).join("")}</ul></section>` : ""}
-<section class="more"><h2>${l === "zh" ? `${city}的其他业务` : `Other businesses in ${city}`}</h2><ul class="links">${siblings.map(x => `<li><a href="${guidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}<li><a href="${bizPath(g.biz, l)}">${l === "zh" ? `其他城市的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} in other cities`}</a></li></ul></section>
+<section class="more"><h2>${l === "zh" ? `${city}的其他业务` : `Other businesses in ${city}`}</h2><ul class="links">${siblings.map(x => `<li><a href="${guidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}${stateGuideOf(g) ? `<li><a href="${stateGuidePath(stateGuideOf(g)!, l)}">${l === "zh" ? `${esc(US_STATES[stateOf(g.place)].zh)}全州的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} across ${esc(US_STATES[stateOf(g.place)].en)}`}</a></li>` : ""}<li><a href="${bizPath(g.biz, l)}">${l === "zh" ? `其他城市的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} in other cities`}</a></li></ul></section>
 ${sourcing(l)}
 </div>${rail(g.forms, l)}</div>`;
     const howto = { "@context": "https://schema.org", "@type": "HowTo", name: title, description: desc, inLanguage: inLang(l), dateModified: TODAY, publisher: PUB,
@@ -625,15 +673,26 @@ ${sourcing(l)}
   }
 
   /* a page per official form */
-  for (const f of FORMS) {
+  // "Food establishment approval: how to file the food establishment approval" says it twice: when the form's own name
+  // is the filing's name, the title names it once, with where it applies
+  const formPlainTitle = (f: OfficialForm, l: L) => {
     const name = t(f.title, l);
-    // "Food establishment approval: how to file the food establishment approval" says it twice: when the form's own name
-    // is the filing's name, the title names it once, with where it applies
-    const same = (() => { const w = (x: string) => new Set(x.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff ]/g, " ").split(/\s+/).filter(y => y.length > 2));
-      const a = w(f.form), b = w(name); if (!a.size || !b.size) return f.form === name; let n = 0; for (const x of a) if (b.has(x)) n++; return n / Math.min(a.size, b.size) >= 0.6; })();
-    const title = same
+    const w = (x: string) => new Set(x.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff ]/g, " ").split(/\s+/).filter(y => y.length > 2));
+    const a = w(f.form), b = w(name);
+    let same = f.form === name;
+    if (a.size && b.size) { let n = 0; for (const x of a) if (b.has(x)) n++; same = n / Math.min(a.size, b.size) >= 0.6; }
+    return same
       ? (l === "zh" ? `${name}办理指南（${where(f, l)}）` : `How to file the ${lower1(name)} (${where(f, l)})`)
       : (l === "zh" ? `${f.form}：${name}办理指南` : `${f.form}: how to file the ${lower1(name)}`.length > 100 ? `${f.form}: how to file it` : `${f.form}: how to file the ${lower1(name)}`);
+  };
+  formTitles[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formPlainTitle(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
+  for (const f of FORMS) {
+    const name = t(f.title, l);
+    const plain = formPlainTitle(f, l);
+    // Nine states call it "Application for Certificate of Authority (foreign limited liability company)" and fifteen
+    // "Workers' compensation policy": the same title on different pages tells a search engine they are one page (102
+    // pages in 35 groups, Dec 7). A title another form's page would also carry says where it applies.
+    const title = (formTitles[l]!.get(plain) ?? 0) > 1 && !plain.includes(where(f, l)) ? (l === "zh" ? `${plain}（${where(f, l)}）` : `${plain} (${where(f, l)})`) : plain;
     const desc = l === "zh" ? `${t(f.agency, l)}的${name}：谁需要办、如何办理、费用、所需时间${f.fields.length ? "和表格逐行说明" : ""}。` : `${name} from ${t(f.agency, l)}: who files it, how, the fee and how long it takes${f.fields.length ? ", with each line of the form" : ""}.`;
     const users = usedBy.get(f.id) ?? [];
     const qs = ANSWERS.filter(a => a.forms.includes(f.id));
@@ -759,6 +818,7 @@ ${sourcing(l)}
     const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, ...checkedBit(sf, l)])}
 <div class="cols wrap"><div class="main">
 ${glance(sf, l, "", false)}
+${stateGuides.some(x => x.code === code) ? `<section class="more"><h2>${l === "zh" ? `${st}：按业务` : `By business in ${st}`}</h2><ul class="links">${stateGuides.filter(x => x.code === code).map(x => `<li><a href="${stateGuidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}</ul></section>` : ""}
 <section class="more"><h2>${l === "zh" ? `${st}的城市指南` : `City guides in ${st}`}</h2><ul class="links">${ps.map(p => `<li><a href="${cityPath(p, l)}">${esc(p.name[l])}</a></li>`).join("")}</ul></section>
 ${sourcing(l)}
 </div></div>`;
@@ -767,6 +827,45 @@ ${sourcing(l)}
     write(statePath(code, l), page({ l, path: statePath(code, l), alt: statePath(code, o), title, desc: dek.slice(0, 300), body, ld: [ldc], kind: "topic",
       crumbs: [[UI.guides[l], base(l) + "/"], [st, statePath(code, l)]] }));
     urls.push({ path: statePath(code, l), alt: statePath(code, o), type: "hub" });
+  }
+
+  /* a business in a state: the filings every city there shares, then what each city adds */
+  for (const x of stateGuides) {
+    const st = US_STATES[x.code][l], biz = x.biz.name[l], n = x.shared.length, nc = x.cities.length, path = stateGuidePath(x, l), dup = dupState.get(x);
+    const one = nc === 1 ? x.cities[0].g.place.name[l] : "";
+    const title = l === "zh" ? `在${st}开${biz}需要哪些执照和许可` : `Licenses and permits to open ${an(biz)} ${biz} in ${st}`;
+    const answer = l === "zh"
+      ? `在${st}开${biz}，无论开在哪座城市，都要办理 ${n} 项联邦和州级申请，之后还有所在县、市各自的申请。以下按办理顺序列出这 ${n} 项的机构、办理方式和费用，${one ? `并列出${one}另需办理的申请` : `并列出 ${nc} 座城市各自另需办理的申请`}。`
+      : `${an(biz) === "an" ? "An" : "A"} ${biz} in ${st} files ${n} federal and state filings wherever it opens, then its county's and city's own. Here are those ${n} in the order they are filed, with the agency, how each is filed and the fee, and what ${one || `each of ${plural(nc, "city", "cities")}`} adds.`;
+    const desc = l === "zh" ? `在${st}开${biz}要办理的 ${n} 项联邦和州级执照、许可和登记，按顺序列出机构、办理方式、费用和官方链接，${one ? `并列出${one}另需办理的申请` : `并列出 ${nc} 座城市另需办理的申请`}。`
+      : `The ${n} federal and state licenses, permits and registrations ${an(biz)} ${biz} files in ${st}, in order, with the agency, how each is filed, the fee and the official link, and what ${one ? `${one} adds` : `${plural(nc, "city", "cities")} add`}.`;
+    const dupLine = dup ? (l === "zh" ? `与<a href="${stateGuidePath(dup, l)}">${esc(dup.biz.name.zh)}</a>的申请完全相同。` : `The same filings as <a href="${stateGuidePath(dup, l)}">${esc(dup.biz.plural.en.toLowerCase())}</a>.`) : "";
+    const also = alsoState.get(x) ?? [];
+    const alsoLine = also.length ? (l === "zh" ? `在${st}，${also.map(y => y.biz.name.zh).join("、")}办理的申请与此完全相同。` : `In ${st}, ${listEn(also.map(y => y.biz.plural.en.toLowerCase()))} file exactly the same filings.`) : "";
+    const factsHtml = x.facts.length ? `<section class="kinds" id="differs" data-facts="${x.facts.map(k => k.id).join(",")}"><h2>${esc(l === "zh" ? `在${st}开${biz}有何不同` : `What's different for ${an(biz)} ${biz} in ${st}`)}</h2><p>${l === "zh" ? "以下每一项都出自机构官网原文。" : "Each of these is in the agency's own words."}</p>
+${x.facts.map(k => `<div class="kfact"><h3>${esc(t(k.title, l))}</h3><p>${esc(t(k.text, l))}</p><blockquote lang="en">“${esc(k.proof.quote)}”</blockquote><p class="src">${esc(t(k.agency, l))}<a href="${esc(k.proof.read)}" rel="noopener">${l === "zh" ? `官方原文，读取于 ${seenDay(k.seen, l)}` : `The official page, read ${seenDay(k.seen, l)}`}</a></p></div>`).join("\n")}
+</section>
+` : "";
+    const th = (h: string) => `<th scope="col">${h}</th>`;
+    const rows = x.cities.map(c => `<tr><th scope="row"><a href="${guidePath(c.g, l)}">${esc(c.g.place.name[l])}</a></th><td>${c.local.length ? c.local.map(f => esc(t(f.title, l))).join(l === "zh" ? "、" : ", ") : (l === "zh" ? "没有另需办理的申请" : "Nothing further")}</td><td>${c.g.forms.length}</td></tr>`).join("\n");
+    const others = stateGuides.filter(y => y.code === x.code && y !== x);
+    const body = `${hero(title, answer, [...bitsFor(l, n), ...checkedBit(x.shared, l)])}
+<div class="cols wrap"><div class="main">
+${glance(x.shared, l, [esc(t(x.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
+${factsHtml}${steps(x.shared, l)}
+<section class="glance" id="cities"><h2>${l === "zh" ? (one ? `${one}另需办理的申请` : `${st}各城市另需办理的申请`) : one ? `What ${one} adds` : `What each city in ${st} adds`}</h2><p>${l === "zh" ? "县和市的申请因地址而异。每座城市的完整清单见其指南。" : "County and city filings depend on the address. Each city's guide has its full list in order."}</p>
+<div class="tscroll"><table class="lines gl"><thead><tr>${th(l === "zh" ? "城市" : "City")}${th(l === "zh" ? "县、市另需办理" : "County and city filings")}${th(l === "zh" ? "申请总数" : "Filings in all")}</tr></thead><tbody>
+${rows}
+</tbody></table></div></section>
+<section class="more"><h2>${l === "zh" ? `${st}的其他业务` : `Other businesses in ${st}`}</h2><ul class="links">${others.map(y => `<li><a href="${stateGuidePath(y, l)}">${esc(y.biz.plural[l])}</a></li>`).join("")}<li><a href="${statePath(x.code, l)}">${l === "zh" ? `${esc(st)}的州级申请一览` : `Every state filing in ${esc(st)}`}</a></li><li><a href="${bizPath(x.biz, l)}">${l === "zh" ? `其他地区的${esc(x.biz.name.zh)}` : `${esc(x.biz.plural.en)} in other places`}</a></li></ul></section>
+${sourcing(l)}
+</div>${rail(x.shared, l)}</div>`;
+    const howto = { "@context": "https://schema.org", "@type": "HowTo", name: title, description: desc, inLanguage: inLang(l), dateModified: TODAY, publisher: PUB,
+      step: x.shared.map((f, i) => ({ "@type": "HowToStep", position: i + 1, name: t(f.title, l), text: t(f.how, l), url: ORIGIN + path + `#s${i + 1}` })) };
+    write(path, page({ l, path, alt: stateGuidePath(x, o), title, desc, body, kind: "guide", ctx: { biz: x.biz }, noindex: !!dup,
+      ld: [articleLd({ l, path, title, desc: answer, forms: x.shared, about: { "@type": "State", name: st, addressCountry: "US" } }), howto],
+      crumbs: [[UI.guides[l], base(l) + "/"], [st, statePath(x.code, l)], [x.biz.plural[l], path]] }));
+    urls.push({ path, alt: stateGuidePath(x, o), type: "guide" });
   }
 
   /* the hub */
@@ -816,12 +915,14 @@ const data = {
   answers: ANSWERS.map(a => ({ question: a.q.en, url: ORIGIN + answerPath(a.slug, "en") })),
   // the counts every page quotes (llms.txt, the About page), so no number is written by hand anywhere
   coverage: { cities: placesUsed.length, cities_with_their_local_steps: placesUsed.filter(p => !p.partial).length, countries: new Set(placesUsed.map(p => p.country)).size, us_cities: placesUsed.filter(p => p.country === "US").length,
-    business_kinds: BUSINESSES.length, business_guides: guides.length, topic_pages: topicPages.length, official_forms: FORMS.length, answers: ANSWERS.length,
+    business_kinds: BUSINESSES.length, business_guides: guides.length, state_business_guides: stateGuides.length, topic_pages: topicPages.length, official_forms: FORMS.length, answers: ANSWERS.length,
     indexed_pages: urls.filter(u => !NOINDEX.has(u.path)).length, languages: ["en", "zh-CN"] },
   hubs: {
     business: bizHubsEn.map(x => ({ name: x.b.plural.en, url: ORIGIN + bizPath(x.b, "en") })),
     permits: TOPICS.filter(tp => topicPages.filter(x => x.topic === tp).length >= 3).map(tp => ({ name: tp.title("each city", "en"), url: ORIGIN + permitPath(tp, "en") })),
     states: STATE_HUBS.map(c => ({ name: US_STATES[c].en, url: ORIGIN + statePath(c, "en") })),
+    // a business in a state, the indexed ones: the federal and state filings every city there shares, then each city's
+    state_business: stateGuides.filter(x => !dupState.has(x)).map(x => ({ state: US_STATES[x.code].en, business: x.biz.name.en, url: ORIGIN + stateGuidePath(x, "en") })),
   },
 };
 writeFileSync("site/guides/data.json", JSON.stringify(data));

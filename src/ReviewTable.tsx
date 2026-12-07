@@ -132,6 +132,8 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
   const [mine, setMine] = useState(false);
   const [sort, setSort] = useState<ReviewSort>("risk");
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  // the phone's cards fold what is approved into one line until it's opened (the cards unfolded per store)
+  const [unfolded, setUnfolded] = useState<Set<string>>(() => new Set());
   const [density, setDensity] = useState<Density>(readDensity);
   const phone = useNarrow(641);
   const [showFilters, setShowFilters] = useState(false);
@@ -302,6 +304,13 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
           .map(c => ({ c, cell: r.cells[c.key] }))
           .sort((a, z) => RANK[a.cell.status] - RANK[z.cell.status] || (a.cell.next?.date ?? "9999").localeCompare(z.cell.next?.date ?? "9999"));
         const renew = f.columns.find(c => c.key === RENEWALS.key) && r.cells[RENEWALS.key].status !== "none" ? r.cells[RENEWALS.key] : null;
+        /* What is approved folds into one line under what isn't, as Vanta folds the tests that pass (Dec 7): a card
+           listed every license, and four in five were "Approved". It stays open when the filter asks for approved
+           ones, when one of them is picked, or when there is only one (its line is no shorter than the fold's). */
+        const done = list.filter(x => x.cell.status === "approved");
+        const fold = status !== "approved" && done.length > 1 && !unfolded.has(r.store.key)
+          && !done.some(x => picked.has(keyOf({ row: r.store.key, col: x.c.key })));
+        const shown = fold ? list.filter(x => x.cell.status !== "approved") : list;
         return (
           <section key={r.store.key} className={"rv-card w-" + r.worst} aria-label={b(r.store.name)}>
             <header className="rv-card-h">
@@ -316,7 +325,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
               {rowSummary(r)}
             </header>
             <ul className="rv-items">
-              {list.map(({ c, cell }) => {
+              {shown.map(({ c, cell }) => {
                 const k = keyOf({ row: r.store.key, col: c.key }), Icon = STATUS_ICON[cell.status as Exclude<CellStatus, "none">];
                 const dim = !f.match(r, c.key), when = dateLine(cell, lang), step = cell.items.length === 1 && cell.status !== "approved" ? cell.items[0].step : undefined;
                 return (
@@ -330,6 +339,13 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
                   </li>
                 );
               })}
+              {fold && (
+                <li className="rv-fold">
+                  <button type="button" className="rv-fold-b" aria-expanded="false" onClick={() => setUnfolded(u => new Set(u).add(r.store.key))}>
+                    <I.check /><span>{zh ? (shown.length ? `另有 ${done.length} 项已批准` : `${done.length} 项已批准`) : shown.length ? `${done.length} more approved` : `${done.length} approved`}</span><I.chev />
+                  </button>
+                </li>
+              )}
             </ul>
             <footer className="rv-card-f">
               {renew?.next ? <><I.deadlines /><span>{zh ? "下一项续期：" : "Next renewal: "}{countdown(renew.next, lang)}</span></> : <span>{zh ? "暂无续期日期" : "No renewal dates yet"}</span>}

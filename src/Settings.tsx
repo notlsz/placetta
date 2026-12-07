@@ -42,6 +42,12 @@ import dingtalkLogo from "./assets/integrations/dingtalk.svg";
 import teamsLogo from "./assets/integrations/teams.svg";
 import wechatLogo from "./assets/integrations/wechat.svg";
 import telegramLogo from "./assets/integrations/telegram.svg";
+// Shopify, Xero, Gusto and Google (for Google Business Profile): the brands' own marks, from gilbarbara/logos (CC0),
+// in place of the letter tiles they had (Dec 7). Clover has none there and keeps its letter.
+import shopifyLogo from "./assets/integrations/shopify.svg";
+import xeroLogo from "./assets/integrations/xero.svg";
+import gustoLogo from "./assets/integrations/gusto.svg";
+import googleLogo from "./assets/integrations/google.svg";
 import { McpCustom, McpSheets, MCP_LOGOS, MCP_MONO, useMcp, type McpServer } from "./McpSettings";
 import { catalogEntry, MCP_CATALOG } from "../supabase/functions/_shared/mcp_catalog";
 import { AgentMemoryGroup } from "./AgentMemory";
@@ -182,12 +188,12 @@ const DIRECTORY: { group: Bi; apps: App[] }[] = [
     { id: "square", name: "Square", logo: squareLogo, why: SALES_WHY, ways: [nat("square"), viaMcp("square")] },
     { id: "toast", name: "Toast", logo: toastLogo, wide: true, why: SALES_WHY, ways: [nat("toast")] },
     { id: "clover", name: "Clover", letter: "C", why: STORE_WHY, ways: [nat("clover")] },
-    { id: "shopify", name: "Shopify", letter: "S", why: STORE_WHY, ways: [nat("shopify")] },
+    { id: "shopify", name: "Shopify", logo: shopifyLogo, why: STORE_WHY, ways: [nat("shopify")] },
     { id: "quickbooks", name: "QuickBooks", logo: qbLogo, why: B("Gross receipts for business tax and renewals", "营业总额，用于营业税和续期"), ways: [nat("quickbooks")] },
-    { id: "xero", name: "Xero", letter: "X", why: B("Legal name, address and tax number for the forms", "公司法定名称、地址和税号，用于填写表格"), ways: [nat("xero")] },
+    { id: "xero", name: "Xero", logo: xeroLogo, why: B("Legal name, address and tax number for the forms", "公司法定名称、地址和税号，用于填写表格"), ways: [nat("xero")] },
     { id: "stripe", name: "Stripe", logo: MCP_LOGOS.stripe, why: mcpWhy("stripe"), ways: [viaMcp("stripe")] },
-    { id: "gusto", name: "Gusto", letter: "G", why: mcpWhy("gusto"), ways: [viaMcp("gusto")] },
-    { id: "gbp", name: "Google Business Profile", zh: "Google 商家资料", letter: "G", why: STORE_WHY, ways: [nat("gbp")] },
+    { id: "gusto", name: "Gusto", logo: gustoLogo, wide: true, why: mcpWhy("gusto"), ways: [viaMcp("gusto")] },
+    { id: "gbp", name: "Google Business Profile", zh: "Google 商家资料", logo: googleLogo, why: STORE_WHY, ways: [nat("gbp")] },
   ] },
   { group: B("Email and calendar", "邮件与日历"), apps: [
     { id: "gmail", name: "Gmail", logo: gmailLogo, why: MAIL_WHY, ways: [nat("gmail"), viaMcp("gmail")] },
@@ -1276,6 +1282,32 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
 /* ---------------------------------- memory ---------------------------------- */
 
 const ago = (iso: string, zh: boolean) => fmtAgo(iso, zh ? "zh" : "en");
+/** Human checks on agency sites (captcha_standing, the founder Dec 7: "a choice/button that allows odelia to conduct all
+ *  captcha on behalf of the user for one month"). One switch: for 30 days a person on Placetta's team does every agency
+ *  site's "prove you're human" check and Odelia carries on. A person each time, never software; it ends by itself. */
+function useHumanChecksRow(): Row | null {
+  const { cloud, lang, say } = useApp();
+  const zh = lang === "zh";
+  const ws = cloud?.wsId;
+  const [st, setSt] = useState<api.CaptchaStanding | "none" | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { let live = true; if (ws) void api.captchaStanding(ws).then(v => { if (live) setSt(v); }, () => { if (live) setSt("none"); }); return () => { live = false; }; }, [ws]);
+  if (!cloud || !ws || st === "none") return null;
+  const flip = (on: boolean) => {
+    setBusy(true);
+    void api.setCaptchaStanding(ws, on).then(v => { setSt(v); say(on ? (zh ? "好的。接下来 30 天，快哉团队为您完成所有真人验证。" : "Done. For 30 days, Placetta's team does every human check for you.") : zh ? "已停止。之后出现真人验证时会先问您。" : "Stopped. You'll be asked when a human check comes up."); },
+      e => say((e as api.ApiError).message || (zh ? "未能保存" : "Couldn't save that"))).finally(() => setBusy(false));
+  };
+  return {
+    label: B("Human checks on agency sites", "机构网站的真人验证"),
+    sub: st ? (zh ? `快哉团队的工作人员为您完成，至 ${fmtDay(st.until, lang)}。之后恢复为先问您。` : `A person on Placetta's team does them for you until ${fmtDay(st.until, lang)}. Then you're asked again.`)
+      : zh ? "开启后 30 天内，任何机构网站要求“证明您是真人”时，由快哉团队的工作人员完成，Odelia 随后继续办理。" : "Turn on, and for 30 days a person on Placetta's team does every \"prove you're human\" check, then Odelia carries on.",
+    right: cloud.owner
+      ? <Toggle on={!!st} set={flip} label={zh ? "30 天内由快哉团队完成所有真人验证" : "Placetta's team does every human check for 30 days"} disabled={busy || st === undefined} />
+      : <em className="lock">{st ? (zh ? "已开启" : "On") : zh ? "仅所有者可开启" : "Owners only"}</em>,
+  };
+}
+
 function Toggle({ on, set, label, disabled }: { on: boolean; set: (v: boolean) => void; label: string; disabled?: boolean }) {
   return <label className="switch" onClick={e => e.stopPropagation()}><input type="checkbox" checked={on} disabled={disabled} onChange={e => set(e.target.checked)} aria-label={label} /><i /></label>;
 }
@@ -1861,7 +1893,10 @@ export function Settings() {
   const [remember, setRemember] = useState(false);
   const [theme, setTheme] = useTheme();
   const [accent, setAccent] = useState(readAccent);
-  const [hex, setHex] = useState(readAccent);
+  // what is being typed in the hex box; null shows the color in force
+  const [hexDraft, setHexDraft] = useState<string | null>(null);
+  const own = !!accent && !ACCENTS.some(c => c.toLowerCase() === accent.toLowerCase());
+  const humanChecks = useHumanChecksRow();
   useEffect(() => { if (accent) applyAccent(accent); }, [theme, accent]);
   const [pinSt, setPinSt] = useState<api.PinStatus | null>(null);
   const [del, setDel] = useState(false);
@@ -1991,7 +2026,7 @@ export function Settings() {
           {show("brules") && <BusinessRulesGroup />}
           {show("phone") && <PhoneGroup />}
           <Group id="approvals" hidden={!show("approvals")} title={B("Approvals", "批准")} note={B("Placetta prepares on its own. It never buys, pays or sends without your approval, and never files without it unless you signed Autopilot (above), which you can turn off in one tap.", "快哉会自行准备材料，但未经您批准绝不购买、付款或发送；除非您签署了“自动驾驶”授权（见上方，可一键关闭），否则也绝不提交。")}
-            rows={[B("Every filing with a government agency, unless your Autopilot authorization covers it", "向政府机构提交的每一项申请（您的自动驾驶授权涵盖的除外）"), B("Every payment", "每一笔付款"), B("Every message sent for you, unless an Always allow rule you set covers it", "代您发送的每一条消息（您设置的“始终允许”规则除外）")].map(l => ({ label: l, right: <em className="lock">{t("alwaysOn")}</em> }))} />
+            rows={[...[B("Every filing with a government agency, unless your Autopilot authorization covers it", "向政府机构提交的每一项申请（您的自动驾驶授权涵盖的除外）"), B("Every payment", "每一笔付款"), B("Every message sent for you, unless an Always allow rule you set covers it", "代您发送的每一条消息（您设置的“始终允许”规则除外）")].map(l => ({ label: l, right: <em className="lock">{t("alwaysOn")}</em> }) as Row), ...(humanChecks ? [humanChecks] : [])]} />
           {show("spending") && <SpendingGroup />}
           {show("bank") && <BankGroup />}
           {show("memory") && <MemoryGroup />}
@@ -2011,10 +2046,13 @@ export function Settings() {
               <summary><h3>{lang === "zh" ? "主题色" : "Accent color"}</h3><span className="sw-name">{accentName(accent, lang)}</span><span className="sw-now" style={{ background: accent || ACCENTS[0] }} aria-hidden="true" /><I.chev /></summary>
               <p className="sg-note">{lang === "zh" ? "Odelia 的颜色：她的光效、进度，以及她工作时的圆点。其余一律用墨色。选一个，或输入您自己的颜色。" : "Odelia's color: her glow, her progress and the dot while she works. Everything else stays in ink. Pick one or enter your own."}</p>
               <div className="swatches" role="radiogroup" aria-label={lang === "zh" ? "主题色" : "Accent color"}>
-                {ACCENTS.map((c, i) => <button key={c} type="button" role="radio" aria-checked={(accent || ACCENTS[0]).toLowerCase() === c.toLowerCase()} className="sw" style={{ background: c }} aria-label={accentName(i === 0 ? "" : c, lang) + (i === 0 ? (lang === "zh" ? "（默认）" : " (default)") : "")} title={accentName(i === 0 ? "" : c, lang)} onClick={() => setAccent(applyAccent(i === 0 ? "" : c))} />).map((btn, i) => <span key={ACCENTS[i]} className="sw-item">{btn}<small>{accentName(i === 0 ? "" : ACCENTS[i], lang)}</small></span>)}
-                <span className="sw-item"><label className="sw-own"><input type="color" value={accent || ACCENTS[0]} onChange={e => setAccent(applyAccent(e.target.value))} aria-label={lang === "zh" ? "自选颜色" : "Choose a color"} /></label><small>{lang === "zh" ? "自选" : "Your own"}</small></span>
-                <input className="sw-hex" value={hex} onChange={e => { const v = e.target.value.trim(); setHex(v); if (/^#?[0-9a-f]{6}$/i.test(v)) setAccent(applyAccent(v.startsWith("#") ? v : "#" + v)); }} placeholder="#4D73A3" aria-label="Hex" maxLength={7} spellCheck={false} />
-                {accent && <Btn onClick={() => { setAccent(applyAccent("")); setHex(""); }}>{lang === "zh" ? "恢复默认" : "Reset"}</Btn>}
+                {ACCENTS.map((c, i) => <button key={c} type="button" role="radio" aria-checked={(accent || ACCENTS[0]).toLowerCase() === c.toLowerCase()} className="sw" style={{ background: c }} aria-label={accentName(i === 0 ? "" : c, lang) + (i === 0 ? (lang === "zh" ? "（默认）" : " (default)") : "")} title={accentName(i === 0 ? "" : c, lang)} onClick={() => { setHexDraft(null); setAccent(applyAccent(i === 0 ? "" : c)); }} />).map((btn, i) => <span key={ACCENTS[i]} className="sw-item">{btn}<small>{accentName(i === 0 ? "" : ACCENTS[i], lang)}</small></span>)}
+                <span className="sw-item"><label className={"sw-own" + (own ? " on" : "")} style={own ? { background: accent } : undefined}><input type="color" value={accent || ACCENTS[0]} onChange={e => { setHexDraft(null); setAccent(applyAccent(e.target.value)); }} aria-label={lang === "zh" ? "自选颜色" : "Choose a color"} /></label><small>{lang === "zh" ? "自选" : "Your own"}</small></span>
+              </div>
+              {/* the color in force, always written out: type over it for your own, and the swatches and the picker write here too */}
+              <div className="sw-row">
+                <input className="sw-hex" value={hexDraft ?? (accent || ACCENTS[0]).toUpperCase()} onChange={e => { const v = e.target.value.trim(); setHexDraft(v); if (/^#?[0-9a-f]{6}$/i.test(v)) setAccent(applyAccent(v.startsWith("#") ? v : "#" + v)); }} onBlur={() => setHexDraft(null)} aria-label={lang === "zh" ? "十六进制颜色值" : "Hex color"} maxLength={7} spellCheck={false} autoCapitalize="characters" autoComplete="off" />
+                {accent && <Btn onClick={() => { setHexDraft(null); setAccent(applyAccent("")); }}>{lang === "zh" ? "恢复默认" : "Reset"}</Btn>}
               </div>
               {/* the one line of wit on the page, and a true one (Paul Smith): butterfly pea tea turns violet with lemon */}
               <p className="sg-note sw-quip">{lang === "zh" ? "每种颜色都是一种茶。蝶豆花茶加一点柠檬，会从蓝变紫。" : "Each one is a tea. Butterfly pea turns from blue to violet with a squeeze of lemon."}</p>

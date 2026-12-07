@@ -12,6 +12,8 @@ import { AskReply } from "./AskReply";
 import { HumanCheckActions } from "./HumanCheck";
 import { OpsMore, OpsTabs, useOpsTab } from "./OpsMore";
 import { REJECTION_REASONS, rejectionReasonOf } from "../pricing";
+import * as ops from "./opsApi";
+import { REPORT_MS, WorkClock } from "../overhead";
 
 /* The Placetta team's filing queue. Each request is exactly what the customer approved: the form, the fields,
    the attachments and the agency site. The team checks it against the agency's current requirements, submits it,
@@ -41,7 +43,34 @@ const KIND: Record<string, Bi> = {
   playbook_review: B("Check the steps Odelia learned on a new agency site (Quality tab)", "核对 Odelia 在新机构网站上学会的步骤（质量页）"),
   billing: B("Billing needs a look", "账单需要处理"),
   human_check: B("Solve a human check (a CAPTCHA) in the live browser", "在实时浏览器中完成真人验证（验证码）"),
+  security: B("The nightly database security check found something", "夜间数据库安全检查发现问题"),
 };
+
+/** The team's minutes on a filing, measured (the founder, Dec 7: "log all filing cost and minutes"). While a person has
+ *  the filing open, the tab is on screen and they did something in the last two minutes, the seconds count; once a
+ *  minute, and when the filing is closed or the tab hidden, they are reported (team_time_add) and land in the filing's
+ *  team minutes and the overhead ledger. Typed minutes still add on top. A report that fails is dropped: a minute lost
+ *  is better than a filing page that breaks. */
+function useTeamTimer(filingId: string, on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    const clock = new WorkClock(Date.now());
+    const act = () => clock.active(Date.now());
+    const evs = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    evs.forEach(e => window.addEventListener(e, act, { passive: true }));
+    const send = () => { const s = clock.take(); if (s > 0) void ops.teamTimeAdd(filingId, s).catch(() => undefined); };
+    const tick = window.setInterval(() => clock.tick(Date.now(), document.visibilityState === "visible"), 1000);
+    const report = window.setInterval(send, REPORT_MS);
+    const hide = () => { if (document.visibilityState === "hidden") send(); };
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.clearInterval(tick); window.clearInterval(report);
+      evs.forEach(e => window.removeEventListener(e, act));
+      document.removeEventListener("visibilitychange", hide);
+      send();
+    };
+  }, [filingId, on]);
+}
 
 /** What Odelia's models cost this month against what the plans pay, with the ten workspaces that cost the most. */
 function AiMarginCard() {
@@ -117,6 +146,8 @@ function FillKit({ f }: { f: api.QueueRow }) {
 }
 
 function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: () => void }) {
+  // the team's time on an open filing is measured while it is being worked (not once it is decided)
+  useTeamTimer(f.id, !["accepted", "rejected", "canceled"].includes(f.status));
   const { b, lang, say } = useApp();
   const [logins, setLogins] = useState<api.AgencyLogin[]>([]);
   const [shown, setShown] = useState<Record<string, string>>({});
@@ -226,7 +257,7 @@ function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: ()
 
         <form className="q-form" onSubmit={e => { e.preventDefault(); const n = Math.round(Number(minutes)); if (!(n >= 1 && n <= 1440)) { say(lang === "zh" ? "请输入 1 到 1440 分钟" : "Enter 1 to 1440 minutes"); return; }
           void api.addTeamMinutes(f.id, n).then(r => { setMinutes(""); say(lang === "zh" ? `共 ${r.minutes} 分钟，预算 ${r.budget} 分钟${r.over ? "，已超出" : ""}` : `${r.minutes} minutes in all, budget ${r.budget}${r.over ? ", over it" : ""}`); }, er => say((er as api.ApiError).message)); }}>
-          <b>{lang === "zh" ? "团队用时" : "Team time on this filing"}</b>
+          <b>{lang === "zh" ? "团队用时（打开时自动计时，此处可补记）" : "Team time (timed while this is open; add what wasn't)"}</b>
           <input value={minutes} onChange={e => setMinutes(e.target.value)} inputMode="numeric" placeholder={lang === "zh" ? "分钟" : "Minutes"} aria-label={lang === "zh" ? "分钟" : "Minutes"} className="sm" />
           <Pill sm>{lang === "zh" ? "记录" : "Add"}</Pill>
         </form>

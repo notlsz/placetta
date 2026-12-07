@@ -107,13 +107,28 @@ const CODE_WORD = String.raw`(?:verification|security|authentication|access|log[
 // "is" in each language the code words are in: "est" (French), "es" (Spanish), "ist" or "lautet" (German), "è"
 // (Italian), "é" (Portuguese), "to" (Polish), "son" (Spanish plural), "sind" (German plural), "sont" (French plural),
 // "는", "은" or "가" (Korean); the longer word first, so "ist" isn't read as "is" and a stray "t"
-const BETWEEN = String.raw`[^\S\n]*(?:(?:ist|is|was|est|es|lautet|lauten|sind|sont|son|to|è|é|:|：|=|-|为|為|是|は|이|는|은|가)[^\S\n]*){0,2}(?:["'“「]?)`;
-// the code itself: 4 to 10 digits (maybe split by one space or hyphen, "482 913", "4829-13"), or 5 to 10 letters and
-// digits with at least one digit, or Google's "G-482913"
-const CODE = String.raw`(?:[A-Z]-)?(?:\d{3,5}[ -]\d{3,5}|\d{4,10}|(?=[A-Z0-9]*\d)[A-Z0-9]{5,10})`;
-const CODE_AFTER = new RegExp(String.raw`(${CODE_WORD})(${BETWEEN})(${CODE})\b`, "gi");
+const BETWEEN = String.raw`[^\S\n]*(?:(?:ist|is|was|est|es|lautet|lauten|sind|sont|son|to|è|é|:|：|=|-|为|為|是|は|이|는|은|가)[^\S\n]*){0,2}(?:["'“”「『\[(*_<{\x60]{0,3})`;
+// the code itself: 4 to 10 digits, however they are spaced out ("482 913", "4829-13", "4 8 2 9 1 3", "482.913",
+// "482·913": one separator at most between two digits), or 5 to 10 letters and digits with at least one digit, or
+// Google's "G-482913", or the digits said as words ("four eight two nine one three", "四八二九一三")
+const SEP = String.raw`[    .·•‧∙-]`;
+const DIGIT_WORDS = "zero|oh|one|two|three|four|five|six|seven|eight|nine";
+const SPELLED = String.raw`(?:${DIGIT_WORDS})(?:[\s,-]+(?:${DIGIT_WORDS})){3,9}|[零〇一二三四五六七八九]{4,10}`;
+const CODE = String.raw`(?:[A-Z]-)?(?:\d(?:${SEP}?\d){3,9}|(?=[A-Z0-9]*\d)[A-Z0-9]{5,10}|${SPELLED})`;
+// what a mail wraps a code in: quotes, brackets, bold or code marks, at most three
+const WRAP = String.raw`["'“”「『\[(*_<{\x60]{0,3}`;
+const UNWRAP = String.raw`["'“”」』\])*_>}\x60]{0,3}`;
+const CODE_AFTER = new RegExp(String.raw`(${CODE_WORD})(${BETWEEN})(${CODE})(?![A-Za-z0-9])`, "gi");
+// the code on a line of its own under the words that name it: "One-time passcode:\n\n482913"
+const CODE_BELOW = new RegExp(String.raw`(${CODE_WORD})([^\n]{0,40}\n{1,3}[ \t]*${WRAP})(${CODE})(?=${UNWRAP}[ \t]*(?:\n|$))`, "gi");
+// the words, then what the code is for, then the code after a colon: "Enter this code to confirm your email address:
+// 482913". Only the sign-in sense of "code" ("enter this code", "use the code"), never a bare "code": an agency's
+// "NAICS code: 722513", "building code: 1003.2" and "ZIP code: 95112" are not secrets.
+const CODE_FAR = new RegExp(String.raw`((?:${CODE_WORD}|\b(?:enter|use|type|input|provide|submit)\s+(?:this|the|the\s+following|your)\s+code\b)[^\n.!?:：]{0,70}[:：][ \t]*${WRAP})(${CODE})(?![A-Za-z0-9])`, "gi");
+// the code inside the instruction: "Use 482913 to finish signing in", "Enter 482913 when asked to verify"
+const CODE_VERB = new RegExp(String.raw`(\b(?:use|enter|type|input|submit|provide)\s+(?:the\s+code\s+|code\s+|this\s+code\s+)?${WRAP})(${CODE})(?=${UNWRAP}[.,]?\s+(?:to|on|in|into|when|at|as|for)\b[^\n]{0,60}(?:sign|log|verif|confirm|authenticat|access|complet|finish|continu|secur|identity))`, "gi");
 // "482913 is your verification code", "482913 是您的验证码", "482913 es tu código"
-const CODE_BEFORE = new RegExp(String.raw`\b(${CODE})(\s*(?:is\s+your|is\s+the|est\s+votre|es\s+tu|es\s+su|ist\s+ihr|é\s+o\s+seu|是您的|為您的|为您的|是你的|が|은|는)[^\n]{0,24}?(?:${CODE_WORD}|code))`, "gi");
+const CODE_BEFORE = new RegExp(String.raw`(?<![A-Za-z0-9])(${CODE})(${UNWRAP}\s*(?:is\s+your|is\s+the|est\s+votre|es\s+tu|es\s+su|ist\s+ihr|é\s+o\s+seu|是您的|為您的|为您的|是你的|が|은|는)[^\n]{0,24}?(?:${CODE_WORD}|code))`, "gi");
 // a line of backup or recovery codes: "Backup codes: 1234 5678, 9012 3456"
 const RECOVERY_LIST = /\b(backup|recovery)\s+codes?\s*[:：]?\s*((?:[A-Z0-9]{4,10}[\s,;-]*){2,})/gi;
 
@@ -121,7 +136,9 @@ const RECOVERY_LIST = /\b(backup|recovery)\s+codes?\s*[:：]?\s*((?:[A-Z0-9]{4,1
 const NOT_SECRET = /\b(zip|postal|promo|discount|coupon|area|country|tracking|confirmation|order|reference|case|permit|licen[cs]e|account|invoice|booking|reservation|member|customer)\b|邮编|订单|确认号|案件|许可/i;
 /** Is this match really a code, or a ZIP, a phone, a year, an amount? */
 function codeLike(s: string): boolean {
-  const t = s.replace(/[ -]/g, "");
+  if (new RegExp(`^(?:${SPELLED})$`, "i").test(s.trim())) return true;   // the digits said as words
+  const t = s.replace(/[ \u00A0\u2009\u202F.\u00B7\u2022\u2027\u2219-]/g, "");
+  if (/^\d+\.\d{1,2}$/.test(s.trim()) && !/^\d{3}\.\d{3}$/.test(s.trim())) return false;   // an amount or a section ("250.00", "1003.2"), not "482.913"
   if (/^(19|20)\d{2}$/.test(t)) return false;           // a year
   if (/^\d{5}$/.test(t) && /\b(zip|postal)\b/i.test(s)) return false;
   return /\d/.test(t) && t.length >= 4;
@@ -129,7 +146,13 @@ function codeLike(s: string): boolean {
 
 /* ---------------------------------------------------------------- links */
 
-const URL_RE = /\bhttps?:\/\/[^\s<>"'`)\]}]+/gi;
+// a link, also written the way people defang one ("hxxps://", "https[:]//"): a model can put it back together
+const URL_RE = /\bh(?:tt|xx)ps?(?::|\[:\])\/\/[^\s<>"'`)\]}]+/gi;
+const refang = (u: string) => u.replace(/^h(?:tt|xx)p(s?)(?::|\[:\])\/\//i, "http$1://");
+// a path that names the act itself: any link that goes past the word (a token in the path, a query) is the secret
+const ACT_PATH = /(^|[\/._-])(magic|magic-?link|one-?time(-?login)?|passwordless|reset|recover|recovery|forgot|verify|verification|verify-?email|confirm|confirmation|activate|activation|invite|accept|unlock)([\/._-]|$)/i;
+// what the words beside a link say it is: said right before it on its line, or in a bracket right after
+const LINK_LEAD = /\b((re)?set|recover|change|create|choose)\s+(your\s+|a\s+new\s+|the\s+)?password|\bforgot\s+(your\s+)?password|\b(finish|complete|continue)\s+(signing|logging)\s+in|\b(sign|log)\s+in\s+(with|using|by)\s+(this|the)\s+link|\bmagic\s+link|\b(verify|confirm|validate|activate)\s+(your\s+)?(account|e-?mail(\s+address)?|identity|sign[- ]?in|log[- ]?in|device)|\bone[- ]time\s+(link|log[- ]?in)|(重置|重設|找回)(密码|密碼)|(登录|登入)(链接|連結)|(验证|驗證|确认|確認|激活|啟用)(您的|你的)?(邮箱|郵箱|账户|帳戶|账号|帳號)/i;
 // what a sign-in, reset or verification link's path says it is
 const AUTH_PATH = /(reset|recover|forgot|password|passwd|pwd|magic|login|log-in|signin|sign-in|sign_in|auth|authorize|verify|verification|confirm|activate|activation|validate|otp|onetime|one-time|passwordless|emaillink|email-link|loginlink|token|session|sso|invite|accept)/i;
 // a query key that carries a bearer secret on its own, whatever the path
@@ -147,19 +170,29 @@ const AUTH_HOSTS = /(^|\.)(accounts\.google\.com|login\.microsoftonline\.com|log
 /** What a link is, when it carries a sign-in or reset secret: "reset", "signin", or null for an ordinary link. */
 export function authLink(url: string): "reset" | "signin" | null {
   let u: URL;
-  try { u = new URL(url.replace(/[.,;:!?)\]]+$/, "")); } catch { return null; }
-  const path = decodeURIComponent(u.pathname);
+  try { u = new URL(refang(url).replace(/[.,;:!?)\]]+$/, "")); } catch { return null; }
+  let path = u.pathname;
+  try { path = decodeURIComponent(u.pathname); } catch { /* a stray percent sign: read it as written */ }
   // Firebase and others say it in a value: ?mode=resetPassword, ?type=recovery
   const reset = /(reset|recover|forgot|passwd|password)/i.test(path)
     || [...u.searchParams.entries()].some(([k, v]) => /reset|password/i.test(k) || (/^(mode|type|action|purpose|flow)$/i.test(k) && /reset|recover|password/i.test(v)));
   const params = [...u.searchParams.entries()];
   const strong = params.some(([k, v]) => STRONG_KEYS.test(k) && v.length >= 6);
-  const weak = params.some(([k, v]) => (WEAK_KEYS.test(k) && v.length >= 6 && /\d/.test(v)) || tokenish(v));
-  const segment = path.split("/").some((s) => s.length >= 24 && /^[A-Za-z0-9_.~=-]+$/.test(s) && /\d/.test(s) && /[A-Za-z]/.test(s));
+  const authPath = AUTH_PATH.test(path);
+  // on a sign-in path a short value is already the secret ("?t=eyJhbGciOi"): the digit a longer one needed elsewhere
+  // is what kept "?page=2" and "?id=2291" ordinary, and those aren't on sign-in paths
+  const weak = params.some(([k, v]) => (WEAK_KEYS.test(k) && v.length >= 6 && (authPath || /\d/.test(v))) || tokenish(v));
+  const opaque = (s: string, n: number) => s.length >= n && /^[A-Za-z0-9_.~=-]+$/.test(s) && /\d/.test(s) && /[A-Za-z]/.test(s);
+  const parts = path.split("/").filter(Boolean);
+  const segment = parts.some((s) => opaque(s, authPath ? 12 : 24));
+  // past the word that names the act: "/verify-email/9f8e7d6c5b4a", "/one-time-login/77/1700000000/hash", "/magic?t=..."
+  const at = parts.findIndex((s) => ACT_PATH.test("/" + s + "/"));
+  const pastAct = at >= 0 && (parts.slice(at + 1).some((s) => s.length >= 6) || params.some(([, v]) => v.length >= 4));
   const fragment = u.hash.length > 1 && (tokenish(u.hash.slice(1)) || /(access_token|id_token|token)=/i.test(u.hash));
   const authHost = AUTH_HOSTS.test(u.hostname);
   if (strong || fragment) return reset ? "reset" : "signin";
-  if ((AUTH_PATH.test(path) || authHost) && (weak || segment)) return reset ? "reset" : "signin";
+  if ((authPath || authHost) && (weak || segment)) return reset ? "reset" : "signin";
+  if (pastAct) return reset ? "reset" : "signin";
   if (authHost && (u.search.length > 1 || segment)) return "signin";
   return null;
 }
@@ -167,11 +200,46 @@ export function authLink(url: string): "reset" | "signin" | null {
 /* ---------------------------------------------------------------- the filter */
 
 /** Codes and sign-in links out of one piece of text; what was hidden is added to `hidden`. */
+/** A digit of any script as 0 to 9: fullwidth "４", Arabic-Indic "٤", Devanagari "४". Every script's digits sit
+ *  ten in a row from its zero, so the digit's place in its row is its value. */
+function asciiDigit(c: string): string {
+  const cp = c.codePointAt(0)!;
+  if (cp < 128) return c;
+  for (let v = 0; v <= 9; v++) {
+    const zero = cp - v;
+    if (!/\p{Nd}/u.test(String.fromCodePoint(zero - 1)) || v === 9) {
+      return /\p{Nd}/u.test(String.fromCodePoint(zero)) ? String(v) : c;
+    }
+  }
+  return c;
+}
+/** The text as its secrets are looked for: characters nobody sees taken out (a zero-width space between two digits
+ *  kept "482913" from matching), fullwidth letters and any script's digits as plain ones. A published bug-bounty
+ *  report on another agent's mail filter was exactly this: "certain types of formatting could bypass these filters". */
+export function plainForSecrets(text: string): string {
+  return String(text ?? "")
+    .replace(/&(?:#8203|#x200b|#8204|#x200c|#8205|#x200d|#8288|#x2060|#65279|#xfeff|#173|#xad|zwnj|zwj|shy);/gi, "")
+    .replace(/[​-‍⁠﻿­᠎͏؜⁡-⁤]/g, "")
+    .replace(/[Ａ-Ｚａ-ｚ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/\p{Nd}/gu, asciiDigit);
+}
+
+/** Codes and sign-in links out of one piece of text; what was hidden is added to `hidden`. */
 export function maskMailSecrets(text: string, hidden: MailSecretKind[] = []): string {
-  let t = String(text ?? "");
+  let t = plainForSecrets(text);
   t = t.replace(RECOVERY_LIST, (_m, kind: string) => { hidden.push("recovery codes"); return `${kind} codes: ${CODE_MARK}`; });
-  t = t.replace(URL_RE, (u) => {
-    const k = authLink(u);
+  t = t.replace(URL_RE, (u, at: number) => {
+    // what the words beside it say: on its own line before it (or the line above, when the link starts its line), or
+    // in the bracket after it ("https://x.example/r/abc (reset your password)")
+    const lineStart = t.lastIndexOf("\n", at - 1) + 1;
+    let lead = t.slice(Math.max(lineStart, at - 120), at);
+    if (!lead.trim()) lead = t.slice(Math.max(0, t.lastIndexOf("\n", lineStart - 2) + 1), lineStart);
+    const after = /^[ \t]*[(\[（【][^)\]）】\n]{0,50}/.exec(t.slice(at + u.length, at + u.length + 60))?.[0] ?? "";
+    lead = lead.split(/(?<=[.!?。！？])\s+/).pop() ?? "";   // only the sentence the link sits in
+    let carries = false;
+    try { const x = new URL(refang(u).replace(/[.,;:!?)\]]+$/, "")); carries = x.search.length > 1 || x.hash.length > 1 || x.pathname.split("/").some((s) => s.length >= 8); } catch { /* not a link */ }
+    const said = carries && (LINK_LEAD.test(lead) || LINK_LEAD.test(after)) ? (/password|密码|密碼/i.test(LINK_LEAD.exec(lead)?.[0] ?? LINK_LEAD.exec(after)?.[0] ?? "") ? "reset" : "signin") : null;
+    const k = authLink(u) ?? said;
     if (!k) return u;
     hidden.push(k === "reset" ? "reset link" : "sign-in link");
     const tail = /[.,;:!?)\]]+$/.exec(u)?.[0] ?? "";
@@ -181,6 +249,21 @@ export function maskMailSecrets(text: string, hidden: MailSecretKind[] = []): st
     if (!codeLike(code)) return m;
     hidden.push("code");
     return `${word}${between}${CODE_MARK}`;
+  });
+  t = t.replace(CODE_BELOW, (m, word: string, between: string, code: string) => {
+    if (!codeLike(code) || NOT_SECRET.test(word + between)) return m;
+    hidden.push("code");
+    return `${word}${between}${CODE_MARK}`;
+  });
+  t = t.replace(CODE_FAR, (m, lead: string, code: string) => {
+    if (!codeLike(code) || NOT_SECRET.test(lead)) return m;
+    hidden.push("code");
+    return `${lead}${CODE_MARK}`;
+  });
+  t = t.replace(CODE_VERB, (m, lead: string, code: string) => {
+    if (!codeLike(code) || NOT_SECRET.test(lead)) return m;
+    hidden.push("code");
+    return `${lead}${CODE_MARK}`;
   });
   t = t.replace(CODE_BEFORE, (m, code: string, rest: string) => {
     if (!codeLike(code) || NOT_SECRET.test(rest)) return m;
