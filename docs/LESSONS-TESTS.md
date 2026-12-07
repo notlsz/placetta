@@ -342,4 +342,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | 2026-12-07: California's filings read "Canada, national" on 632 guide pages | Suite | `npm run test:seo` "a US state's filings are never labelled as the country that shares its code" (the seven states whose code is also a country's, on every state page, and Los Angeles and Chicago by name) |
 | 2026-12-07: a hundred form pages shared a title with another state's | Suite | `npm run test:seo` "no two indexed guide pages in a language share a title" (every kind of page under `/guides/`: city, state, form, topic, answer, hub) |
 | 2026-12-07: every deploy told the search engines that every page had changed | Suite | `npm run test:seo` "IndexNow sends only what changed since the last deploy" (the workflow passes the last live deploy, the script diffs the sitemaps against it); the count is in each IndexNow run's log |
-
+| 2026-12-07: a log line in docs/AUTONOMY.md was stamped four hours in the future | None | A rule for writing the log; the autonomy run reads the top line against its commit time (`git log -- docs/AUTONOMY.md`) before its quick exit |
