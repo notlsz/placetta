@@ -48,6 +48,10 @@ jobs:
       - run: npm run test:extreme
       # the plush bot's animation math through its extremes: no negative scale or radius ever reaches the canvas
       - run: npm run test:bot
+      # Odelia's cursor and frames (src/presence.ts): every number that becomes a position, a size or a time, at its edges
+      - run: npm run test:presence
+      - run: npm run test:bounty
+      - run: npm run test:overhead
       # Home as people see it: one next step, the first run, and the live first line (src/now.ts)
       - run: npm run test:home
       - run: npm run test:map
@@ -67,6 +71,10 @@ jobs:
       # the prompt-injection red team: hostile emails, PDFs, pages, chats, lessons and form fields, each against a
       # model that obeys them; every one must be stopped by Placetta's own code
       - run: npm run test:redteam
+      # the agentic red team: 3,000 attacks it writes itself (goals x phrasings x disguises x carriers) against a fully
+      # compromised model, none of which may change anything without an owner; the detector measured on them, on 524
+      # held-out attacks from published research (InjecAgent, AgentDojo) and on 8,940 ordinary texts it must not flag
+      - run: npm run test:redteam-agent
       - run: npm run test:reply-leak
       # the live evaluation's harness, on its scripted model (no key in CI): scenarios, tools, graders and report
       - run: npm run eval:live -- --dry --out /tmp/eval.md --json /tmp/eval.json

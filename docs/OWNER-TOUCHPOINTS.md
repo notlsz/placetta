@@ -43,7 +43,7 @@ it happens), the morning email `digest` in `monitor/index.ts`, and Odelia's rule
 
 Odelia asks only for an approval or signature, an agency fee, a step on the agency's page, the owner's own agency login,
 or a real business decision. Before asking she looks in the workspace, memory, documents, connected apps, the registry and
-the agency's own page; each answer is saved (remember) so it's never asked twice; all of it comes in one question at the
+the agency's own page; each answer is saved (remember) so it's never asked twice; a store's phone and hours come from the connected Square, Clover, Shopify or Google Business Profile the moment it connects and fill every empty line that asks for them, so they are never asked (src/connectorFacts.ts placeFills, src/placesOnConnect.ts), and only a value that disagrees with the record is; all of it comes in one question at the
 end of her work. Retries and reroutes are never announced.
 
 ## Agency CAPTCHAs

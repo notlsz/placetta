@@ -293,17 +293,16 @@ export const ACCENTS = ["#4D73A3", "#2F7D6D", "#7A5AB8", "#C25B7A", "#C7772B", "
 const hexOk = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
 const mix = (hex: string, to: number, t: number) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(x => Math.round(x + (to - x) * t)); return "#" + c.map(x => x.toString(16).padStart(2, "0")).join(""); };
 export const readAccent = () => { try { const v = localStorage.getItem(ACCENT_KEY) ?? ""; return hexOk(v) ? v : ""; } catch { return ""; } };
-/** Your own color for buttons, links, highlights and the agent's glow; "" puts back Placetta blue. */
+/** Your own color for Odelia: her glow, her progress, the dot while she works and the focus ring; "" puts back
+ *  Placetta blue. Until Dec 7 it colored every link, icon and badge too, and the app read as blue text on paper; now
+ *  those are ink, the way Claude's and ChatGPT's apps spend their one color on the assistant alone (src/design.css). */
 export function applyAccent(hex: string) {
   const r = document.documentElement.style;
-  if (!hexOk(hex)) { for (const k of ["--blue", "--blue-ink", "--blue-deep", "--sky", "--sky-wash", "--hover-sky"]) r.removeProperty(k); try { localStorage.removeItem(ACCENT_KEY); } catch { /* storage blocked */ } return ""; }
+  if (!hexOk(hex)) { for (const k of ["--blue", "--accent", "--accent-soft"]) r.removeProperty(k); try { localStorage.removeItem(ACCENT_KEY); } catch { /* storage blocked */ } return ""; }
   const dark = document.documentElement.dataset.theme === "dark";
   r.setProperty("--blue", dark ? mix(hex, 255, .25) : mix(hex, 255, .2));
-  r.setProperty("--blue-ink", dark ? mix(hex, 255, .4) : hex);
-  r.setProperty("--blue-deep", dark ? mix(hex, 255, .55) : mix(hex, 0, .2));
-  r.setProperty("--sky", dark ? mix(hex, 14, .72) : mix(hex, 255, .82));
-  r.setProperty("--sky-wash", dark ? mix(hex, 14, .84) : mix(hex, 255, .92));
-  r.setProperty("--hover-sky", dark ? mix(hex, 14, .62) : mix(hex, 255, .74));
+  r.setProperty("--accent", dark ? mix(hex, 255, .4) : hex);
+  r.setProperty("--accent-soft", dark ? mix(hex, 14, .78) : mix(hex, 255, .86));
   try { localStorage.setItem(ACCENT_KEY, hex); } catch { /* storage blocked */ }
   return hex;
 }

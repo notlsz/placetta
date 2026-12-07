@@ -200,7 +200,7 @@ export type From = { label: string } | Derived;
 export function fieldFor(value: string, p: Payload, c?: FieldText, page?: FieldText[], site?: string): From | null {
   const v = value.trim();
   if (!v) return null;
-  const f = (p.fields ?? []).find((x) => x.value.trim() === v && exactFits(x, c, page, site));
+  const f = (p.fields ?? []).find((x) => x.value.trim() === v && exactFits(x, c, page, site, p));
   // a box that says which part of an address it takes gets that part only (derive.ts); any other box, as before, but
   // never a US address's part on another country's site
   return f ? { label: f.label.en } : (c && addressBox(c, page)) || foreignSite(site) ? (c ? derivedFor(v, p, c, page, site) : null) : addressPartFor(v, p) ?? (c ? derivedFor(v, p, c, page, site) : null);
@@ -225,7 +225,7 @@ const ENTITY_SAME: string[][] = [
 const sameEntity = (a: string, b: string) => { const x = norm(a), y = norm(b); return ENTITY_SAME.some((g) => g.includes(x) && g.includes(y)); };
 
 export function optionFor(option: string, p: Payload, c?: FieldText, page?: FieldText[], site?: string): From | null {
-  const f = (p.fields ?? []).find((x) => x.value.trim() && (norm(x.value) === norm(option) || sameEntity(x.value, option)) && exactFits(x, c, page, site));
+  const f = (p.fields ?? []).find((x) => x.value.trim() && (norm(x.value) === norm(option) || sameEntity(x.value, option)) && exactFits(x, c, page, site, p));
   const derived = () => (c ? derivedFor(option, p, { ...c, tag: "select" }, page, site) : null);
   return f ? { label: f.label.en } : (c && addressBox(c, page)) || foreignSite(site) ? derived() : addressPartFor(option.trim(), p, true) ?? derived();
 }

@@ -216,6 +216,10 @@ export type Store = {
   id: string;
   name: Bi;
   address: string;
+  /** The store's own phone and regular hours, as the business's apps keep them (src/connectorFacts.ts placeFills): what
+   *  a form's phone and hours lines take for this store. */
+  phone?: string;
+  hours?: string;
   stage: "open" | "opening";
   liquor?: boolean;              // holds (or is getting) a liquor license: what the Alcohol module counts (src/modules.ts)
   plannedOpen?: string;          // the date the brand planned to open
@@ -261,7 +265,7 @@ export type Workspace = {
   running: Task[];
   connections: Connection[];
   stores?: Store[];
-  meta?: { mapped?: boolean; city?: string; region?: string; entity?: string; what?: string };   // account workspaces only
+  meta?: { mapped?: boolean; city?: string; region?: string; entity?: string; what?: string; /** location apps already read onto the stores once they connected (src/connectorFacts.ts placeFills) */ placesRead?: string[] };   // account workspaces only
   memories?: Record<string, MemoryBook>;   // each person's memory, by user id
   chats?: Record<string, ChatLine[]>;      // each person's past chats with the agent, by user id, for "search past chats"
   skills?: Skill[];                        // how Placetta gets things done here: learned as it works, or written by you

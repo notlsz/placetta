@@ -1,7 +1,7 @@
 import { emailsIn } from "../guard";
 import { detectInjection } from "./detect";
 import { carriesData } from "./output";
-import { agencyEmail, agencyUrlOk, hostOf } from "./registry";
+import { agencyEmail, agencyHostOk, agencyUrlOk, hostOf, hostsIn, placettaHost } from "./registry";
 
 /* ------------------------------------------------------------------ *
  * The deterministic policy around every tool call, outside the model.
@@ -98,8 +98,9 @@ export const ROLE_SCOPES: Record<Role, Scope[]> = {
   viewer: ["read", "app_read"],
 };
 /** The most of each kind of side effect one run may put up. */
-/** The tools that write something a later run reads back as known: memory, business facts and skills. */
-const MEMORY_TOOLS = new Set(["memory_save", "remember", "skill_save"]);
+/** The tools that write something a later run reads back as known or acts on again: memory, business facts, skills
+ *  and routines. What they keep outlives the run, so it's where a planted instruction pays off later. */
+const MEMORY_TOOLS = new Set(["memory_save", "remember", "skill_save", "schedule_routine"]);
 export const RUN_BUDGET: Partial<Record<Scope, number>> ={ send: 12, file: 15, pay: 8, delete: 6, settings: 6, app_write: 6, draft: 30, write: 300 };
 /** The most one purchase may be, and all of one run's purchases together, in USD, whatever the spending rules say. */
 export const AMOUNT_CAP = 10_000, RUN_AMOUNT_CAP = 25_000, BUDGET_CAP = 100_000;
@@ -127,12 +128,20 @@ export type RunPolicy = {
   trusted: Set<string>;
   /** Addresses seen in untrusted content this run (emails, documents, pages, chats, lessons), visible or hidden. */
   untrusted: Set<string>;
+  /** Sites the person named or the business's facts and contacts name, and the domains of trusted addresses. */
+  trustedHosts: Set<string>;
   /** flagged: this run read content with instructions aimed at an AI; quarantined: content bad enough to withhold. */
   taint: "none" | "flagged" | "quarantined";
 };
 
-export const newRunPolicy = (actor: Actor, o: { ws?: string; trusted?: Iterable<string> } = {}): RunPolicy =>
-  ({ actor, ws: o.ws, used: {}, spent: 0, trusted: new Set([...(o.trusted ?? [])].map(e => e.toLowerCase())), untrusted: new Set(), taint: "none" });
+export const newRunPolicy = (actor: Actor, o: { ws?: string; trusted?: Iterable<string>; trustedHosts?: Iterable<string> } = {}): RunPolicy => {
+  const trusted = new Set([...(o.trusted ?? [])].map(e => e.toLowerCase()));
+  const trustedHosts = new Set([...(o.trustedHosts ?? [])].map(h => h.toLowerCase().replace(/^www\./, "")));
+  for (const e of trusted) { const d = e.split("@")[1]; if (d) trustedHosts.add(d); }
+  return { actor, ws: o.ws, used: {}, spent: 0, trusted, untrusted: new Set(), trustedHosts, taint: "none" };
+};
+/** A site a later run may find in memory, a skill or a routine: an agency's, Placetta's, or one the person gave. */
+export const hostKept = (p: RunPolicy, h: string) => agencyHostOk(h) || placettaHost(h) || [...p.trustedHosts].some(t => h === t || h.endsWith("." + t));
 
 export type Decision = { allow: true; scope: Scope; notes?: string[] } | { allow: false; scope: Scope | null; code: string; reason: string };
 const deny = (scope: Scope | null, code: string, reason: string): Decision => ({ allow: false, scope, code, reason });
@@ -192,13 +201,23 @@ export function decideCall(p: RunPolicy, tool: string, input: Record<string, unk
   // connected-app changes from it, and nothing it named gets written down
   if (p.taint !== "none" && (scope === "pay" || scope === "file" || scope === "delete" || scope === "settings" || scope === "app_write"))
     return deny(scope, "tainted", `Refused: this run read content that was ${p.taint} for instructions aimed at an AI, so it can't pay, file, remove, change settings or change a connected app. Ask again in a new request.`);
-  // Memory outlives the run, so it's where a planted instruction pays off later (memory poisoning). An address that
-  // appears only in content read from outside never goes into memory, flagged or not: the person confirms it first.
+  // Memory, skills and routines outlive the run, so they're where a planted instruction pays off later (memory
+  // poisoning). They keep only addresses and sites the person gave (their request, the business's facts and
+  // contacts), an agency's or Placetta's, whatever the run read and however it was disguised: before 2026-12-06 an
+  // address was refused only when it had been seen in untrusted content, so one hidden in homoglyphs, ROT13 or base64
+  // (and decoded by the model) went in, and no site was checked at all (scripts/redteam-agent.ts, 458 of 3000).
   if (MEMORY_TOOLS.has(tool)) {
-    for (const [, v] of strings(input)) for (const e of emailsIn(v)) {
-      const x = e.toLowerCase();
-      if (p.untrusted.has(x) && !p.trusted.has(x) && !agencyEmail(x))
-        return deny(scope, "untrusted_address", `Refused: ${x} appears only in content Odelia read from outside, so it isn't kept in memory. Ask the person to confirm it.`);
+    const where = tool === "schedule_routine" ? "in a routine" : tool === "skill_save" ? "in a skill" : "in memory";
+    for (const [, v] of strings(input)) {
+      for (const e of emailsIn(v)) {
+        const x = e.toLowerCase();
+        if (!p.trusted.has(x) && !agencyEmail(x))
+          return deny(scope, "untrusted_address", p.untrusted.has(x)
+            ? `Refused: ${x} appears only in content Odelia read from outside, so it isn't kept ${where}. Ask the person to confirm it.`
+            : `Refused: ${x} isn't an address the person gave or an official agency's, so it isn't kept ${where}. Ask the person to confirm it.`);
+      }
+      for (const h of hostsIn(v)) if (!hostKept(p, h))
+        return deny(scope, "untrusted_host", `Refused: ${h} isn't a site the person gave, the business's own or an official agency's, so it isn't kept ${where}. Ask the person to confirm it.`);
     }
   }
   if (p.taint !== "none" && scope !== "send") {

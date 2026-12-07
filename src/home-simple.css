@@ -632,8 +632,9 @@
 /* the accents shown with their tea names under them (Paul Smith: let the twist be seen) */
 .settings .swatches .sw-item { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; min-width: 64px; }
 .settings .swatches .sw-item small { font-size: 12px; line-height: 16px; color: var(--ink2); white-space: nowrap; }
-.settings .swatches { align-items: flex-start; gap: 12px 8px; }
-.settings .swatches .sw-own, .settings .swatches .sw-hex { align-self: flex-start; }
+/* an even grid: every disc centered over its name, the columns sharing the row's width (the founder, Dec 7: "your own
+   color selector its messed up and not centered": the plus disc was pinned to its column's left edge, 21px off its name) */
+.settings .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); justify-items: center; align-items: start; gap: 14px 8px; }
 @media (min-width: 860px) { .page.permits .apps-t .tr.th, .page.permits .apps-t .tr.row { padding-right: 0; } }
 /* Panel 11 */
 /* phone: "Working on" on its own line, the task under it on the same left edge, the chevron on the first line */
@@ -659,7 +660,7 @@
 .page.odelia.chat .feed { padding-top: 18px; }
 /* Panel 12 */
 /* the tea swatches on an even grid, whatever their names' lengths */
-.settings .swatches .sw-item { width: 72px; min-width: 72px; }
+.settings .swatches .sw-item { width: auto; min-width: 0; }
 /* phone "Working on": the chevron sits with the task it opens, the label just above it */
 @media (max-width: 640px) {
   .panel.full > .now-line { row-gap: 2px; }

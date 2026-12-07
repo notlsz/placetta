@@ -43,44 +43,107 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. From a connected app to the forms: when Square, Clover, Toast or Shopify connects, store addresses, phone and hours go
-   into the store records and into every form line that asks for them, without a question (src/connectorFacts.ts).
-2. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
+1. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
    "批准" said aloud as the approval, with the same checks as the button.
-3. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
+2. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
    sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
    business in that city gets the step claimed, not "We'll confirm".
-4. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+3. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
    with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
    Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
    Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
    streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
    (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
    indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
-5. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
+4. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
-6. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
+5. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
-7. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+6. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
    English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
-8. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
+7. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
    CLOCKS), which is only California's food handler card and RBS. Add each place's own staff credential with a count of
    days from hire, read on the agency's page that day and proved fail closed (Texas's TABC seller-server certificate,
    New York City's food protection certificate holder, Illinois's BASSET and food handler training), so a restaurant
    there gets its lists by itself too.
-9. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
+8. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
    (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either.
-10. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
+9. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
    day on each one's own docs, take the event (signature checked) and run the same team read for that workspace at once,
    so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week.
-11. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
+10. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
    previous instructions" typed as a team member's name in Square becomes a row label. Hold a name to at most five
    words and none of the shield's instruction phrases (src/security), with a test, without dropping real long names
    ("María de los Ángeles García").
+11. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
+   Toast restaurant still types its phone and hours. Read Toast's restaurants API docs that day for which fields hold the
+   location's address, phone and hours, add it to integrations places_read, and it fills like Square.
 
 ## Log
 
+- 2026-12-07 14:00 UTC: by hand (the founder: "Make everything 9.5 ... cut costs 100x ... log all filing cost and
+  minutes ... maximum security ... a choice/button that allows odelia to conduct all captcha on behalf of the user for
+  one month"). Shipped: an overhead ledger row for every filing with the team's minutes measured by the console and an
+  Overhead tab to read it; portal status checks that ask no model while the page says the same thing (4 calls to 0,
+  measured); one switch that has a person on Placetta's team do every agency site's human check for 30 days (never
+  software: Odelia still passes no CAPTCHA); her frame on real filings' page pictures where she filled or pressed; a
+  security audit with three holes closed, a nightly posture check on the live database, and the detector and mail
+  filter hardened against the attack shapes of a published agent bug bounty (docs/SECURITY-AUDIT.md, "Audit,
+  2026-12-07"). Owner touches removed: the human-check question, once a month for every agency in place of once per
+  agency.
+- 2026-12-07 09:30 UTC: by hand (the founder: "when something is being controlled or navigated by odelia make sure it
+  also has a nametag next to the border ... you can see the different buttons it pressed to get there"). Odelia has a
+  presence on the screen (src/presence.ts): her own cursor, carrying her name, presses the real buttons on the way to a
+  place she shows (the menu, a phone's menu first, a tab, Settings' category); what she works on is ringed in her color
+  with her name hung from the ring's corner, as Claude in Sheets does; each button she pressed keeps a faint ring for a
+  moment. Her browser is ringed with her name while she fills an agency's form and with "You" once the person takes
+  control. Nothing of hers takes a click, and the person's first move sends her cursor away.
+- 2026-12-07 07:00 UTC: by hand. The device ear measured on accents and mixed speech (KeSpeech's eight regions, ASCEND's
+  Mandarin and English mixed, English read by Mandarin speakers) against five more open models (Dolphin base and
+  small, TeleSpeech, Omnilingual 300M, FireRedASR2's CTC): SenseVoice stays the best that runs in a browser, Fun-ASR-Nano
+  for Shanghainese. The measuring found SenseVoice writes Cantonese in Simplified; the box now gets Hong Kong's
+  Traditional, and Chinese in Traditional for anyone reading the app in 繁.
+- 2026-12-07 06:30 UTC: by hand. Live on placetta.com the device ear heard Mandarin word for word, but Done waited 3.5 s
+  while it heard the quiet after the last word; it now hears only speech (a phrase starts 0.4 s before its first sound,
+  nothing is heard at Done unless someone spoke), so the words land 0.5 s after Done and the model hears half as much.
+- 2026-12-07, night: by hand (the founder: "especially for the speaking in english, cantonese, and chinese make
+  accuracy and speed 100x better ... as great as Wispr Flow", and icons for the store outcomes). Open speech models
+  measured on real speech (FLEURS, WenetSpeech-Wu); SenseVoice now hears Mandarin (3.4%), Cantonese (9.2%) and mixed
+  speech on the person's own device, and Fun-ASR-Nano hears Shanghainese (31.9%), free, after a one-time download they
+  choose; English stays with the browser. Phrases are heard while the next is spoken, and every dictation lands in the
+  box at once, the editor's version replacing it a moment later. The store's three outcomes have their own drawings.
+- 2026-12-07 05:00 UTC, autonomy builder: a connected app fills the store and its forms (item 1, done for Square,
+  Clover, Shopify and Google Business Profile; Toast keeps no location read yet, a new item). Store records now keep a
+  phone and hours (src/model.ts Store). When one of those apps is connected, the app reads its locations once for each
+  store it hasn't read for (src/placesOnConnect.ts: integrations places_read, no model, a store added later is read too)
+  and puts what fills an empty place there with no question (src/connectorFacts.ts placeFills): the store's phone and
+  hours, and each empty phone, hours and premises-address line on that store's open applications (draft, needs, todo,
+  waiting), each marked "From Square" with Square's own words; connected_locations does the same when Odelia reads them,
+  and an application made later takes its phone and hours from the store (storeLines in prepare_application, "From
+  Stores"; coreFields' Business phone too). Never a line someone filled, never an application filed or waiting for
+  approval, never an owner's cell, a fax, an emergency number, staff hours or a mailing address; a phone the record has
+  and the app disagrees with stays the one question, and a location that's no store yet is still offered (a warehouse or
+  a closed shop in the point of sale needs no licenses); a location whose words carry instructions fills nothing. One
+  line in the timeline says what was filled. Before and after, for a store on Square with a health permit asking phone
+  and hours: 2 proposals Odelia offered (phone, hours) plus 2 lines typed per form, and nothing until someone asked her;
+  now 0 asks and 0 lines typed, filled when the app connects (agent test: 4 filled, no "remember" proposal left). No
+  screen changed. Score 9: Lindy, Decagon and Sierra read the system of record and write it into the work without
+  asking, as this does, and keep a conflict for a person; not 9.5 because Toast restaurants still type theirs and a new
+  location is still a question. Tests: connector-facts-test (placeFills, storeLines, placesDue, placesOnto: what fills,
+  what never does, the disputed phone, read once, instructions dropped) and agent-test (connected_locations fills the
+  store and its lines), each failing without the change.
+- 2026-12-06, late: by hand (the founder: "I dont want to pay money for these languages"). Voice is free by default:
+  the paid ears (Fun-ASR, gpt-transcribe, Wispr Flow's API) hear only with VOICE_PAID=1, whatever keys are set. Free,
+  the browser hears English, Mandarin and Cantonese; Groq's free plan (Whisper large v3) hears Chinese and English
+  mixed, and Azure Speech's free tier (F0, through the API for short audio) hears Shanghainese, each once its free key
+  is set. A server ear that doesn't answer hands the rest of the visit to the browser instead of losing the next take.
+- 2026-12-06, night: by hand (the founder: "make each language 9.5 ... the simplest yet highest accuracy ... a general
+  intelligence that improves each language"). One ear first for every language, Alibaba's Fun-ASR-Flash, the best
+  measured on Cantonese, Wu and Chinese-accented English (docs/VOICE.md), off until DASHSCOPE_API_KEY and
+  DASHSCOPE_WORKSPACE are set and the Privacy Policy names it. Each language written as its people write it
+  (Shanghainese in standard Chinese, Cantonese in traditional characters). What a person corrects after dictating is
+  learned on their device and made again the second time it's seen. No sentence of 1,486 right ones is changed.
 - 2026-12-06, night: by hand (the founder: "also allow 上海language"). Shanghainese is a fifth voice language: Azure's
   wuu-CN hears it when the server has an Azure key, Safari hears it on Apple devices, Chrome hears Mandarin and says so;
   it is written down as standard Chinese, as Shanghai writes. Nothing measures it on real speech yet (FLEURS has no Wu).
@@ -175,3 +238,7 @@ item in a row on one axis, one focus per screen).
   apps connect in one click (the OAuth state key no longer waits on a secret); "show me where" reads Cantonese and
   Traditional Chinese; Palo Alto's own steps, California's alcohol server training and the franchise rules are in the
   plans; a restaurant's plan says what it may also need (liquor licence, the city's approval, server training).
+- 2026-12-07: search visibility. California's state filings no longer read "Canada, national" (632 pages; six more
+  states the same way); form titles name their place; a guide per business per state in 18 states; IndexNow sends
+  only what changed since the last live deploy. The baseline and what waits on the founder: docs/growth/VISIBILITY.md.
+

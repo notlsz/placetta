@@ -1,6 +1,7 @@
 import type { Span } from "../trace";
 import type { Bi } from "../model";
 import type { OutcomeMetrics, OutcomeRow } from "../outcomes";
+import type { OverheadReport, OverheadRow } from "../overhead";
 import { supabase, type ApiError } from "./api";
 
 /* ------------------------------------------------------------------ *
@@ -120,3 +121,10 @@ export const governanceReports = () => rpc<GovernanceReport[]>("governance_repor
  *  filing for the export. Placetta team only. */
 export const outcomeMetrics = () => rpc<OutcomeMetrics>("outcome_metrics");
 export const outcomeExport = () => rpc<OutcomeRow[]>("outcome_export");
+/** Overhead across every filing (migration 20261207090000_overhead_ledger): the cost of a filing by month and by form
+ *  against the targets, the three numbers to watch, and one row per filing for a spreadsheet. Placetta team only. */
+export const overheadReport = (months = 12) => rpc<OverheadReport>("overhead_report", { p_months: months });
+export const overheadExport = () => rpc<OverheadRow[]>("overhead_export");
+/** The team console's timer: seconds a person worked on a filing since its last report (src/overhead.ts WorkClock). */
+export const teamTimeAdd = (filing: string, seconds: number, kind: "filing" | "review" | "takeover" | "call" | "other" = "filing") =>
+  rpc<{ minutes: number; measured_seconds: number; over?: boolean; budget?: number }>("team_time_add", { p_filing: filing, p_seconds: seconds, p_kind: kind });

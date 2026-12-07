@@ -1,0 +1,123 @@
+/* Odelia's presence (src/presence.ts): her cursor, her frame with her name hung from its corner, the buttons she pressed,
+   the ripple of a press. One color, hers (--accent, the customer's choice), one line weight, one radius family, one
+   weight of type. Nothing here takes a click. */
+
+/* a point at the window's top-left corner that everything of hers is placed from (no box of its own: nothing to pad
+   for the home indicator, nothing to cover) */
+.od-layer {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; overflow: visible; z-index: 2147483000; pointer-events: none;
+  --od: #4D73A3; --od-rgb: 77, 115, 163; --od-on: #fff; --od-you: #0E1116; --od-you-on: #fff;
+}
+.od-layer * { pointer-events: none; }
+
+/* ---------------------------------------------------------------- the frame: a line that draws itself around the thing */
+.od-frame { position: absolute; left: 0; top: 0; will-change: transform; }
+.od-line { position: absolute; left: 0; top: 0; overflow: visible; }
+.od-line path {
+  fill: none; stroke: var(--od); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round;
+  stroke-dasharray: 1 1; stroke-dashoffset: 0;
+  /* from under her name, up, round and back: a pen around the thing */
+  animation: od-draw .64s cubic-bezier(.65, 0, .35, 1) both;
+}
+@keyframes od-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* her name, hung from the corner: the frame's left edge runs straight down into it */
+.od-tag {
+  position: absolute; left: -.75px; top: calc(100% - .75px);
+  padding: 3px 8px 4px; border-radius: 0 0 6px 6px;
+  background: var(--od); color: var(--od-on);
+  font: 600 11.5px/14px var(--sans, system-ui, sans-serif); letter-spacing: .012em; white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  animation: od-tag-in .34s .3s cubic-bezier(.2, .8, .2, 1) both;
+}
+/* where her name meets the line, a small curve filled in, the way a tab is sewn onto a bag's edge */
+.od-tag::after {
+  content: ""; position: absolute; left: 100%; top: 0; width: 6px; height: 6px;
+  background: radial-gradient(circle at 100% 100%, transparent 5.4px, var(--od) 6px);
+}
+@keyframes od-tag-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+
+/* the light around what she's working on, breathing slowly, like light on water */
+.od-glow::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: 0 0 0 3px rgba(var(--od-rgb), .11), 0 0 26px 2px rgba(var(--od-rgb), .2);
+  animation: od-breathe 3.2s ease-in-out .6s infinite both;
+}
+@keyframes od-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* a button she pressed: a fainter, closer ring with no name, fading out */
+.od-print .od-line path { stroke-width: 1.25; animation: od-draw .3s ease-out both; }
+.od-print { animation: od-print 2.2s cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes od-print { 0% { opacity: .75; } 55% { opacity: .5; } 100% { opacity: 0; } }
+
+/* the person's own frame, when the page is theirs: ink, and their name */
+.od-you .od-line path { stroke: var(--od-you); }
+.od-you .od-tag { background: var(--od-you); color: var(--od-you-on); }
+.od-you .od-tag::after { background: radial-gradient(circle at 100% 100%, transparent 5.4px, var(--od-you) 6px); }
+
+.od-frame.od-out { opacity: 0; transition: opacity .42s ease; }
+
+/* ---------------------------------------------------------------- her cursor */
+.od-cur { position: absolute; left: 0; top: 0; width: 24px; height: 24px; opacity: 0; will-change: transform, opacity; transition: opacity .3s ease; }
+.od-cur.od-on { opacity: 1; }
+.od-cur.od-gone { opacity: 0; transition: opacity .55s ease; }
+.od-arrow {
+  display: block; overflow: visible; transform-origin: 3px 3px;
+  filter: drop-shadow(0 2px 3px rgba(10, 18, 36, .2)) drop-shadow(0 .5px .5px rgba(10, 18, 36, .3));
+  transition: transform .22s cubic-bezier(.3, 1.5, .5, 1);
+}
+/* a paper rim, so it reads on any page, light or dark */
+.od-rim { fill: #fff; stroke: #fff; stroke-width: 3.4; stroke-linejoin: round; }
+.od-body { fill: var(--od); stroke: var(--od); stroke-width: 1.3; stroke-linejoin: round; }
+/* folded along its spine, like paper: the upper half catches the light */
+.od-fold { fill: #fff; opacity: .2; }
+/* a press: the pointer dips at its tip and springs back */
+.od-cur.od-down .od-arrow { transform: scale(.82); transition: transform .07s ease-in; }
+/* her name rides with her, until it hangs from a frame of hers */
+.od-cur-tag {
+  position: absolute; left: 17px; top: 20px; padding: 3px 8px 4px; border-radius: 6px;
+  background: var(--od); color: var(--od-on);
+  font: 600 11.5px/14px var(--sans, system-ui, sans-serif); letter-spacing: .012em; white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  box-shadow: 0 2px 6px rgba(10, 18, 36, .14);
+  transition: opacity .24s ease, transform .24s ease;
+}
+.od-cur.od-docked .od-cur-tag { opacity: 0; transform: translate(-4px, -4px) scale(.92); }
+.od-cur.od-anon .od-cur-tag { display: none; }
+
+/* ---------------------------------------------------------------- a press, spreading like a touch on water: two rings */
+.od-ripple { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.od-ripple::before, .od-ripple::after {
+  content: ""; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1.5px solid rgba(var(--od-rgb), .9); opacity: 0;
+  animation: od-ripple .72s cubic-bezier(.2, .7, .2, 1) both;
+}
+.od-ripple::after { animation-delay: .12s; border-width: 1px; }
+@keyframes od-ripple { from { opacity: .75; transform: scale(.12); } to { opacity: 0; transform: scale(1); } }
+
+/* ---------------------------------------------------------------- stillness: everything appears, nothing travels */
+@media (prefers-reduced-motion: reduce) {
+  .od-line path, .od-tag, .od-glow::before, .od-cur-tag { animation: none !important; transition: none !important; }
+  .od-arrow { transition: none; }
+  .od-ripple::before { animation: od-still-ring .6s linear both; }
+  .od-ripple::after { display: none; }
+}
+.od-still .od-line path, .od-still .od-tag, .od-still.od-glow::before { animation: none !important; }
+@keyframes od-still-ring { 0%, 60% { opacity: .6; transform: scale(.6); } 100% { opacity: 0; transform: scale(.6); } }
+
+@media print { .od-layer { display: none; } }
+
+/* ------------------------------------------------------------------ her frame on a saved page picture */
+/* A real filing's page is a picture, so nothing on it can be framed live. The worker logs where she filled or pressed
+   (worker/filer/src/spot.ts) and the same thin line and nametag are drawn there (src/shotSpot.ts places it). */
+.shot-at { position: absolute; box-sizing: border-box; min-width: 10px; min-height: 10px; border-radius: 5px 5px 5px 0; pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--accent, var(--blue)), 0 0 0 4.5px color-mix(in srgb, var(--accent, var(--blue)) 12%, transparent);
+  animation: shot-at-in .32s cubic-bezier(.2, .8, .2, 1) both; transition: left .28s ease, top .28s ease, width .28s ease, height .28s ease; }
+.shot-at > em { position: absolute; left: -1.5px; top: calc(100% + 1.5px); padding: 0 6px 1px; border-radius: 0 0 6px 6px; background: var(--accent, var(--blue)); color: #fff;
+  font: 600 11px/15px var(--sans, system-ui, sans-serif); font-style: normal; letter-spacing: .01em; white-space: nowrap; }
+/* a press: the box she pressed answers once */
+.shot-at.press { animation: shot-at-in .32s cubic-bezier(.2, .8, .2, 1) both, shot-at-press .5s .3s ease-out both; }
+@keyframes shot-at-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes shot-at-press { 0% { transform: none; } 40% { transform: scale(.97); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .shot-at, .shot-at.press { animation: none; transition: none; } }
+@media print { .shot-at { display: none; } }

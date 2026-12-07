@@ -52,3 +52,4 @@ supabase/functions/partner-api/plan.js
 __pycache__/
 # npm run test:abroad screenshots
 abroad-out/
+.ear-cache/

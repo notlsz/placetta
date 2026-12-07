@@ -38,3 +38,10 @@ Deno.test("nothing else is touched: the word itself in either script, other word
   assertEquals(snap("我们平时在法拉盛开会").fixed, [], "ordinary words beside a name stay");
   assertEquals(snap("陈先生说品质很好").fixed, [], "the name's characters apart in a sentence aren't the name");
 });
+
+Deno.test("Cantonese in traditional characters, but the business's own words as it writes them (bug hunt, Dec 7)", async () => {
+  const { outsideWords } = await import("./dialect.ts");
+  const { traditional } = await import("./soundalike.ts");
+  assertEquals(outsideWords("龙门酒家听日要续牌", ["龙门酒家"], traditional), "龙门酒家聽日要續牌", "the shop's name as it writes it");
+  assertEquals(outsideWords("听日要续牌", ["龙门酒家"], traditional), traditional("听日要续牌"), "with none of its words heard, as before");
+});

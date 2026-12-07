@@ -15,7 +15,6 @@ import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
 import { AgentPanel } from "./AgentPanel";
 import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
-import { AgentBot } from "./Bot";
 import { HOLD_MINUTES, startHold } from "./hold";
 import { finishWork, stampFilings } from "./finish";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
@@ -91,6 +90,8 @@ import { CollabCtx, useCollab } from "./Comments";
 import { TrustSync } from "./TrustShare";
 import { copyText } from "./clipboard";
 import { lastReply } from "./speech";
+import { placesDue, placesOnto } from "./placesOnConnect";
+import type { PlaceRecord } from "./connectorFacts";
 
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
 const readKey = () => { try { return { key: localStorage.getItem(KEY) ?? "", model: localStorage.getItem(KEY_MODEL) ?? "" }; } catch { return { key: "", model: "" }; } };
@@ -381,6 +382,27 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       if (fresh.length) { fresh.forEach(a => synced.current.add(a.id)); api.logAudit(cloud.wsId, cloud.me.id, fresh).catch(() => fresh.forEach(a => synced.current.delete(a.id))); }
     }, 900);
   }, [cloud, ws, say, lang]);
+
+  // a location app connected (Square, Clover, Shopify, Google Business Profile): each store's phone and hours, and the
+  // empty lines that ask for them, from it once, with nobody asking (src/placesOnConnect.ts); never while a run is saving
+  const placesReading = useRef("");
+  const placesKey = (ws.stores ?? []).map(s => s.id).join(",") + "|" + (ws.meta?.placesRead ?? []).length;
+  useEffect(() => {
+    if (!cloud || cloud.role === "viewer" || api.PREVIEW) return;
+    const due = placesDue(ws, integrations.filter(i => i.status === "connected").map(i => i.kind));
+    const key = due.join(",") + "|" + placesKey;
+    if (!due.length || placesReading.current === key) return;
+    placesReading.current = key;
+    void (async () => {
+      const got: PlaceRecord[] = [], read: string[] = [];
+      for (const source of due) {
+        try { const r = await api.integration<{ places: PlaceRecord[] }>(cloud.wsId, "places_read", { source }); got.push(...(r.places ?? [])); read.push(source); } catch { /* not this time: read again on the next load */ }
+      }
+      if (!read.length || serverRun.current) return;
+      setWs(w => placesOnto(w, got, read, nowIso()).ws);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cloud, integrations, placesKey]);
 
   const refresh = useCallback(async (all = false) => {
     if (!cloud) return;
@@ -1470,7 +1492,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       markPaid: async id => { if (!ownerOk()) return; try { await api.markPaid(id); await refresh(); say(lang === "zh" ? "已告知团队，他们会继续提交。" : "Thanks. The team will finish the submission."); } catch (e) { fail(e); } },
       resumeFiling: async (id, resubmit, confirmation) => { try { await api.resumeFiling(cloud.wsId, id, !!resubmit, confirmation ?? ""); await refresh(); say(confirmation !== undefined ? (lang === "zh" ? "已记录为已提交，Odelia 会跟进进度。" : "Marked as sent. Odelia tracks it from here.") : lang === "zh" ? "好的，快哉继续办理。" : "Thanks. Placetta carries on."); } catch (e) { fail(e); } },
       addConfirmation: async (id, confirmation) => { try { await api.addConfirmation(cloud.wsId, id, confirmation); await refresh(); say(lang === "zh" ? "确认号已保存。" : "Confirmation number saved."); } catch (e) { fail(e); } },
-      captchaChoice: async (id, choice) => { if (!ownerOk()) return; try { await api.captchaChoice(cloud.wsId, id, choice); await refresh(); say(lang === "zh" ? "好的，Odelia 会为该机构记住您的选择。" : "Got it. Odelia remembers this for this agency."); } catch (e) { fail(e); } },
+      captchaChoice: async (id, choice) => { if (!ownerOk()) return; try { await api.captchaChoice(cloud.wsId, id, choice); await refresh(); say(choice === "team_month" ? (lang === "zh" ? "好的。接下来 30 天，快哉团队为您完成所有真人验证。" : "Done. For 30 days, Placetta's team does every human check for you.") : lang === "zh" ? "好的，Odelia 会为该机构记住您的选择。" : "Got it. Odelia remembers this for this agency."); } catch (e) { fail(e); } },
       teachFiling: async id => { if (!ownerOk()) return; try { await api.teachFiling(cloud.wsId, id); await refresh(); say(lang === "zh" ? "好的。实时浏览器打开后，请像平时一样提交，Odelia 会在旁记下步骤。" : "Got it. When the live browser opens, file it the way you always do. Odelia watches and writes down the steps."); } catch (e) { fail(e); } },
       uploadSigned: async (id, appId, file) => {
         try {
@@ -1696,7 +1718,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         <ul className="nav">
           {nav.map(n => (
             <li key={n.v}><a {...navLink(n.v)} aria-current={current(n.v) ? "page" : undefined} title={slim ? t(n.k) : undefined}>
-              {n.v === "odelia" ? <span className="nav-bot" aria-hidden="true"><AgentBot size={22} busy={busy} task={busy ? step?.state : undefined} interactive={false} /></span> : <n.Icon />}
+              {n.v === "odelia" ? <span className="nav-odelia" aria-hidden="true"><I.odelia />{busy && <i className="nav-live" />}</span> : <n.Icon />}
               <span>{t(n.k)}</span>{badge[n.v] && !current(n.v) ? <em>{badge[n.v]}</em> : null}
             </a></li>
           ))}
@@ -1773,7 +1795,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
             <nav className="tabbar" aria-label={t("nav_more")}>
               {nav.map(n => (
                 <a key={n.v} {...navLink(n.v)} aria-current={current(n.v) ? "page" : undefined}>
-                  {n.v === "odelia" ? <span className="nav-bot" aria-hidden="true"><AgentBot size={24} busy={busy} task={busy ? step?.state : undefined} interactive={false} /></span> : <n.Icon />}
+                  {n.v === "odelia" ? <span className="nav-odelia" aria-hidden="true"><I.odelia />{busy && <i className="nav-live" />}</span> : <n.Icon />}
                   {/* the count sits level with the label, in the label's grey, as on the desktop list (panel 3) */}
                   <span>{t(n.k)}{badge[n.v] && !current(n.v) ? <em>{badge[n.v]}</em> : null}</span>
                 </a>

@@ -6,7 +6,8 @@
 //             for closed (thinking) and happy (done) eyes
 //   outfits   glasses, beret, beanie, cap, hair bow, headphones and bow tie in navy with a soft highlight and a
 //             contact shadow, drawn in the face's coordinates, so they scale with the head and turn with it; hats
-//             sit centred over the face, pulled down over the crown
+//             sit centred over the face, pulled down over the crown. In the holidays (src/season.ts) a Christmas hat:
+//             "santa" in maroon for Odelia, "santa-green" for a store's Odelia, a fur cuff and a pom-pom on its tip
 //   thinking  eyes closed in a content curve (data-pc includes "shut"); done: closed in a happy arc ("done")
 //   gaze      the eyes rest toward the work beside the cloud (data-pc-look="x,y"), and the head turns to it
 //             (canvas.__pcAnim.__pcAim, set by the app)
@@ -32,7 +33,7 @@ import { BOT_MATH } from "./bot-avatars-math.mjs";
 
 const FILE = "node_modules/bot-avatars/dist/index.es.js";
 const ORIG = FILE + ".placetta-orig";
-const MARK = "/* placetta-patched v5 */";
+const MARK = "/* placetta-patched v6 */";
 const OLD_MARK = "/* placetta-blush */";   // kept in the output so older copies of this script see it and skip
 const OLD_BLUSH = `  ${OLD_MARK}
   if (o.face === "mouth" && globalThis.__botBlush) {
@@ -209,6 +210,30 @@ function __pcWear(t, n, s, eyes, phase) {
     for (const sx of [-1, 1]) { t.beginPath(); t.moveTo(sx * 4.2, -1.2); t.lineTo(sx * 10, -3.6); t.moveTo(sx * 4.2, 1.2); t.lineTo(sx * 10, 3.8); t.stroke(); }
     t.fillStyle = sheen(-10, -8, -4, 0, 0.32); t.fillRect(-15, -9, 30, 9); t.restore();
     t.fillStyle = __pcInk(t, -3.4, -3.8, 3.4, 3.8); t.fill(new Path2D("M-1.4 -3.8H1.4Q3.4 -3.8 3.4 -1.8V1.8Q3.4 3.8 1.4 3.8H-1.4Q-3.4 3.8 -3.4 1.8V-1.8Q-3.4 -3.8 -1.4 -3.8Z"));
+  });
+
+  // the Christmas hat (the holidays): a soft cone pulled down over the crown, its tip flopped over to the right with a
+  // pom-pom hanging beside the fur cuff; maroon for Odelia, green for a store's Odelia. The vector cloud draws the same.
+  const santa = has("santa") ? ["#97344A", "#6B1A2B", "#46101C"] : has("santa-green") ? ["#347253", "#1F4A33", "#11301F"] : null;
+  if (santa) at(0, -33, 5, () => {
+    t.rotate(0.122); t.scale(1.1, 1.1);
+    if (shadow) { soft(1, 12, 26, 5.6, 0.28); return; }
+    const cone = new Path2D("M-19.5 6C-21 -9 -13 -27 3 -30C17 -32.5 30 -26 36.5 -14C39.6 -8 41.2 -1 41.4 6.5C37.8 .6 33 -4.6 26 -6.4C22.6 -7.2 21 -3 20.5 6Z");
+    const g = t.createRadialGradient(-6, -24, 1, 2, -12, 36);
+    g.addColorStop(0, santa[0]); g.addColorStop(0.5, santa[1]); g.addColorStop(1, santa[2]);
+    t.fillStyle = g; t.fill(cone);
+    // the fold where the tip turns over, in its own shadow
+    t.fillStyle = "rgba(12,2,8,0.3)"; t.fill(new Path2D("M41.4 6.5C37.8 .6 33 -4.6 26 -6.4C27.2 -10.6 33.6 -10.2 37.4 -5C39.6 -2 40.9 1.8 41.4 6.5Z"));
+    t.save(); t.clip(cone); t.fillStyle = sheen(-15, -28, -3, -10, 0.22); t.fillRect(-30, -36, 76, 44); t.restore();
+    // the fur: soft cream, a touch deeper underneath
+    const fur = (p, y0, y1) => {
+      const fg = t.createLinearGradient(0, y0, 0, y1);
+      fg.addColorStop(0, "#FFFDF8"); fg.addColorStop(0.55, "#F4EDE1"); fg.addColorStop(1, "#DCCDB4");
+      t.fillStyle = fg; t.fill(p); t.strokeStyle = "rgba(120,96,60,0.3)"; t.lineWidth = 0.8; t.stroke(p);
+    };
+    fur(new Path2D("M-22.5 1.8Q0 5.2 22.5 1.8Q26.6 1.8 26.6 7.2Q26.6 12.6 22.5 12.8Q0 16.4 -22.5 12.8Q-26.6 12.6 -26.6 7.2Q-26.6 1.8 -22.5 1.8Z"), 1.8, 16.4);
+    const pom = new Path2D(); pom.arc(41.6, 10.2, 6.6, 0, Math.PI * 2);
+    fur(pom, 3.6, 16.8);
   });
 
   // headphones: a slim band over the head and a cup at each side

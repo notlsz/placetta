@@ -95,6 +95,8 @@ group("IndexNow key and a real 404", () => {
   const keys = readdirSync("site").filter(f => /^[0-9a-f]{32}\.txt$/.test(f));
   check("one IndexNow key file whose content is its name", keys.length === 1 && read("site/" + keys[0]).trim() === keys[0].slice(0, 32), keys);
   check("IndexNow workflow runs on production deploys", existsSync(".github/workflows/indexnow.yml") && read(".github/workflows/indexnow.yml").includes("deployment_status"));
+  // each page is sent once, when its sitemap entry changes: the workflow hands the script the last deploy that went live
+  check("IndexNow sends only what changed since the last deploy", read(".github/workflows/indexnow.yml").includes("--base {0}") && /changedSince\(BASE\)/.test(read("scripts/indexnow.mjs")));
   const nf = read("site/404.html");
   check("404.html exists and is noindex", /<meta name="robots" content="noindex/.test(nf));
   const v = JSON.parse(read("vercel.json"));
@@ -244,6 +246,40 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
   check(`${guides.length} English business and topic guides checked`, guides.length > 500);
   for (const hub of ["site/guides/business/restaurant.html", "site/guides/permits/permit-costs.html"]) check(`hub ${hub}`, pages.has(hub));
   check("state hubs", [...pages.keys()].filter(f => f.startsWith("site/guides/states/")).length >= 5);
+  // a business in a state (Dec 7): the page people and answer engines ask for ("... to open a restaurant in California"),
+  // answer first, the shared filings in a table, each city's own in another, and never an indexed copy of another page
+  const stateBiz = [...pages.keys()].filter(f => /^site\/guides\/states\/[^/]+\/[^/]+\.html$/.test(f));
+  check(`${stateBiz.length} business-in-a-state guides`, stateBiz.length >= 100 && pages.has("site/guides/states/california/restaurant.html"));
+  const sb = {}; const sbNote = (k, f) => { (sb[k] ??= []).push(f); };
+  const sbSeen = new Map();
+  for (const f of stateBiz) {
+    const h = pages.get(f), b = bodyOf(h), dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = dek.split(/\s+/).length;
+    if (words < 20 || words > 90) sbNote("state guide: opening answer is a 20-90 word passage", `${f} (${words})`);
+    if ((b.match(/<table/g) ?? []).length < 2) sbNote("state guide: the shared filings and each city's own, in tables", f);
+    if (!/<a href="\/guides\/[^/"]+\/[^/"]+\.html">/.test(b)) sbNote("state guide: links to its city guides", f);
+    const alt = (h.match(/<link rel="alternate" hreflang="zh-CN" href="([^"]+)"/) ?? [])[1];
+    if (!alt || !existsSync(fileFor(alt))) sbNote("state guide: has its Chinese page", f);
+    const noindex = /<meta name="robots" content="noindex/.test(h);
+    if (noindex && !/The same filings as <a href="\/guides\/states\//.test(h)) sbNote("state guide: a noindexed one points to the one indexed", f);
+    if (noindex) continue;
+    const k = f.split("/")[3] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + ((h.match(/data-facts="([^"]*)"/) ?? [, ""])[1]) + "|" + ((b.match(/id="cities"[\s\S]*?<\/table>/) ?? [""])[0].replace(/<[^>]+>/g, "|"));
+    if (sbSeen.has(k)) sbNote("state guide: no indexed near-duplicates", `${f} = ${sbSeen.get(k)}`); sbSeen.set(k, f);
+  }
+  for (const [k, fs] of Object.entries(sb)) check(k, false, `${fs.length}: ${fs.slice(0, 4).join(" | ")}`);
+  // Until Dec 7, 102 form pages shared a title with another state's ("Seller's permit: how to file it"), and Auckland and
+  // Oakland shared their Chinese titles. Within a language, no two indexed guide pages of any kind share a title.
+  const byTitle = { en: new Map(), zh: new Map() }, sameTitle = [];
+  for (const [f, h] of pages) {
+    if (!f.startsWith("site/guides/") || !f.endsWith(".html") || /<meta name="robots" content="noindex/.test(h)) continue;
+    const ti = (h.match(/<title>([^<]*)<\/title>/) ?? [])[1], m = byTitle[f.startsWith("site/guides/zh/") ? "zh" : "en"];
+    if (!ti) continue;
+    if (m.has(ti)) sameTitle.push(`${f} = ${m.get(ti)}`); else m.set(ti, f);
+  }
+  check("no two indexed guide pages in a language share a title", sameTitle.length === 0, `${sameTitle.length}: ${sameTitle.slice(0, 4).join(" | ")}`);
+  // Seven US states share a code with a country. Until Dec 7 California's filings read "Canada, national" on 632 pages.
+  const CLASH = { california: "Canada", colorado: "Colombia", illinois: "Israel", massachusetts: "Morocco", delaware: "Germany", arkansas: "Argentina", idaho: "Indonesia" };
+  const clashed = [...pages.keys()].filter(f => { const m = /^site\/guides\/states\/([a-z-]+)(?:\.html|\/)/.exec(f); return m && CLASH[m[1]] && pages.get(f).includes(`${CLASH[m[1]]}, national`); });
+  check("a US state's filings are never labelled as the country that shares its code", clashed.length === 0 && !(pages.get("site/guides/los-angeles/restaurant.html") ?? "").includes("Canada, national") && !(pages.get("site/guides/chicago/restaurant.html") ?? "").includes("Israel, national"), clashed.slice(0, 4).join(" | "));
   check("editorial policy page", pages.has("site/editorial.html") && strip(pages.get("site/editorial.html")).includes("official"));
 });
 

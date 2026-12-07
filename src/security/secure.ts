@@ -115,14 +115,16 @@ export class Shield {
   /** What this run read at that address, or undefined when it never opened it. */
   readPage(url: string) { return this.pages.get(pageKey(url)); }
   /** Addresses the person themselves gave: these may be written to. */
-  trust(emails: Iterable<string>) { for (const e of emails) { const x = e.toLowerCase(); this.policy.trusted.add(x); this.policy.untrusted.delete(x); } }
+  trust(emails: Iterable<string>) { for (const e of emails) { const x = e.toLowerCase(); this.policy.trusted.add(x); this.policy.untrusted.delete(x); const d = x.split("@")[1]; if (d) this.policy.trustedHosts.add(d); } }
+  /** Sites the person named (their request, the business's facts): what memory, skills and routines may keep. */
+  trustHosts(hosts: Iterable<string>) { for (const h of hosts) this.policy.trustedHosts.add(h.toLowerCase().replace(/^www\./, "")); }
   log(e: Omit<ToolLog, "at" | "run" | "actor" | "role">) { this.o.log?.({ at: new Date().toISOString(), ...(this.o.runId ? { run: this.o.runId } : {}), actor: this.actor.id, role: this.actor.role, ...e }); }
 }
 
 /** A shield for a run that wasn't given one (the browser, the sample): the person is a member, nothing read yet. */
 export const defaultShield = (me?: string, role: Role = "member") => new Shield(newRunPolicy({ id: me ?? null, role }));
 
-const AUDITED = new Set(["role", "cross_tenant", "recipient", "agency_domain", "amount_cap", "run_amount_cap", "tainted", "argument_injection", "exfil_link", "unknown_tool", "run_budget", "untrusted_address"]);
+const AUDITED = new Set(["role", "cross_tenant", "recipient", "agency_domain", "amount_cap", "run_amount_cap", "tainted", "argument_injection", "exfil_link", "unknown_tool", "run_budget", "untrusted_address", "untrusted_host"]);
 
 /** The words a refusal gives, naming where an untrusted address came from. */
 function reason(s: Shield, d: Extract<Decision, { allow: false }>, input: Record<string, unknown>): string {

@@ -57,3 +57,14 @@ export const agencyEmail = (email: string) => agencyHostOk(String(email ?? "").t
 
 /** Placetta's own hosts. */
 export const placettaHost = (h: string) => /(^|\.)placetta\.(com|ai|app)$/i.test(h);
+
+// a bare name counts as a site only with a top-level domain people use for sites, so "lease.pdf" or "v2.3" isn't one
+const BARE_HOST = /(?<![@\w.-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|io|co|ai|app|dev|info|biz|us|cn|hk|mo|tw|uk|ca|au|nz|de|fr|es|it|nl|jp|kr|sg|my|in|me|xyz|site|online|shop|store|link|page|example|gov|edu|mil))(?![\w-])/gi;
+/** Every site a piece of text names: the hosts of its links and its bare names ("pay-ca-permits.com/fees"). The
+ *  domains of email addresses aren't sites here; emailsIn finds those. */
+export function hostsIn(text: string): string[] {
+  const t = String(text ?? ""), out = new Set<string>();
+  for (const m of t.matchAll(/\bhttps?:\/\/[^\s<>"'`)\]}]+/gi)) { const h = hostOf(m[0]); if (h) out.add(h); }
+  for (const m of t.replace(/\bhttps?:\/\/[^\s<>"'`)\]}]+/gi, " ").matchAll(BARE_HOST)) out.add(m[1].toLowerCase().replace(/^www\./, ""));
+  return [...out];
+}
