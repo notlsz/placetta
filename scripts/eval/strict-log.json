@@ -738,13 +738,12 @@
  },
  {
   "id": "dallas-restaurant:dal-food-permit",
-  "read": "https://dallascityhall.com/departments/codecompliance/consumer-health/Pages/food-establishment.aspx",
-  "quote": "Food establishment permits are required for restaurants, bars, grocery stores, schools and other retail food establishments.",
-  "checked": "2026-10-22",
-  "method": "curl",
+  "read": "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx",
+  "quote": "Food establishment permits are required for restaurants, bars, grocery stores, schools, and other retail food establishments.",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "sha256": "0a74184b00deb504",
-  "context": "aintitleheader ​food establishment dch body page content ​ ​ permit information food establishment permits are required for restaurants, bars, grocery stores, schools and other retail food establishments. the applicant is responsible for schedulin​g and coordinating all required heal"
+  "note": "this session's shell can't reach dallascityhall.com; read in a browser on 2026-12-07"
  },
  {
   "id": "dallas-restaurant:tx-workers-comp",
@@ -1187,13 +1186,12 @@
  },
  {
   "id": "irvine-franchise-hot-pot:irv-license",
-  "read": "https://www.cityofirvine.gov/sites/default/files/irvine/repository/business-license-application-checklist.pdf",
+  "read": "https://www.cityofirvine.gov/sites/default/files/legacy-documents/business-license-application-checklist-12.01.2026.pdf",
   "quote": "Ensure your OC Health or ABC permits are ready if you’re in food or beverage service.",
-  "checked": "2026-10-22",
-  "method": "curl",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "sha256": "af81b65f3f9da8b3",
-  "context": " sell physical items, have your permit number from the cdtfa. health & alcohol: ensure your oc health or abc permits are ready if you're in food or beverage service. the \"dba\": if your business name is different from your own, ensure it's regist"
+  "note": "this session's shell can't reach cityofirvine.gov; read in a browser on 2026-12-07"
  },
  {
   "id": "irvine-franchise-hot-pot:irv-building",

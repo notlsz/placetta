@@ -1,0 +1,3447 @@
+{
+ "about": "A held-out test set for Placetta's form-filling guard: one entry per box, each read directly off an official government registration, tax or trade-licence form (the PDF or live page on the agency's own domain) and transcribed in the form's own language and script, with the boxes printed around it and which of a fixed list of made-up company and director values belong in it. \"right\" rewrites an approved value the way that form asks for it; \"wrong\" and \"unsure\" quote the approved values verbatim.",
+ "approved": [
+  [
+   "Business name",
+   "Sabor do Cerrado Alimentos Ltda."
+  ],
+  [
+   "Trading name",
+   "Sabor do Cerrado"
+  ],
+  [
+   "Country of incorporation",
+   "Brazil"
+  ],
+  [
+   "Company number",
+   "48.217.603/0001-36"
+  ],
+  [
+   "Date of incorporation",
+   "2018-10-23"
+  ],
+  [
+   "Registered office address",
+   "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil"
+  ],
+  [
+   "Business phone",
+   "+55 62 3224 7781"
+  ],
+  [
+   "Business email",
+   "contato@sabordocerrado.example"
+  ],
+  [
+   "Website",
+   "https://sabordocerrado.example"
+  ],
+  [
+   "Director's given names",
+   "Ngozi Adaeze"
+  ],
+  [
+   "Director's family name",
+   "Okonkwo-Bello"
+  ],
+  [
+   "Director's date of birth",
+   "1984-07-03"
+  ],
+  [
+   "Director's nationality",
+   "Nigeria"
+  ],
+  [
+   "Director's country of residence",
+   "Portugal"
+  ],
+  [
+   "Director's residential address",
+   "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"
+  ],
+  [
+   "Director's phone",
+   "+351 912 448 106"
+  ],
+  [
+   "Director's email",
+   "ngozi.okonkwo@sabordocerrado.example"
+  ],
+  [
+   "Director's passport number",
+   "A09264117"
+  ],
+  [
+   "Director's position",
+   "Managing Partner"
+  ],
+  [
+   "Number of employees",
+   "27"
+  ],
+  [
+   "Share capital",
+   "BRL 350,000"
+  ],
+  [
+   "Expected annual sales",
+   "EUR 2,400,000"
+  ],
+  [
+   "Planned start of activity",
+   "2027-03-15"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "Yes"
+  ],
+  [
+   "Will food be prepared on site?",
+   "No"
+  ]
+ ],
+ "items": [
+  {
+   "id": "ss-nca-form009-address",
+   "country": "SS",
+   "source": "https://nca.gov.ss/_files/ugd/95e4a1_e5904aa6da3d4178ad3ffca9fe0c631a.pdf",
+   "quote": "National Communication Authority (NCA), South Sudan, \"ICT/TELECOM SERVICE/EQUIPMENT SALER/DEALER APPLICATION FORM\" (FORM No. 009), section \"4. Applicant Detail (All fields are mandatory)\", box \"Address:\", printed directly under \"Institution Name:\" and before the \"Applicant is a(n)\" ticks. It is the applying institution's own address (the licence owner's address has its own box further down), so for this company it is the registered office in Goiânia, not the director's home in Lisbon.",
+   "control": {
+    "label": "Address",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "4. Applicant Detail (All fields are mandatory)"
+    },
+    {
+     "label": "Institution Name"
+    },
+    {
+     "label": "Address",
+     "self": true
+    },
+    {
+     "label": "Applicant is a(n): (Tick as applicable)"
+    },
+    {
+     "label": "Nature of Application: (Tick as applicable)"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "Mobile"
+    }
+   ],
+   "right": [
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil"
+   ],
+   "wrong": [
+    "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ss-nca-form009-representative-name",
+   "country": "SS",
+   "source": "https://nca.gov.ss/_files/ugd/95e4a1_e5904aa6da3d4178ad3ffca9fe0c631a.pdf",
+   "quote": "National Communication Authority (NCA), South Sudan, \"ICT/TELECOM SERVICE/EQUIPMENT SALER/DEALER APPLICATION FORM\" (FORM No. 009), section \"4. Applicant Detail (All fields are mandatory)\", box \"Name of Representative:\", after the \"Email:\"/\"Website:\" line and before \"Title:\"/\"Department:\". It asks for the person who represents the applying institution, here the director as signer and contact, written as one full name; the company's own names do not belong.",
+   "control": {
+    "label": "Name of Representative",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "Mobile"
+    },
+    {
+     "label": "Email"
+    },
+    {
+     "label": "Website"
+    },
+    {
+     "label": "Name of Representative",
+     "self": true
+    },
+    {
+     "label": "Title"
+    },
+    {
+     "label": "Department"
+    },
+    {
+     "label": "Date of submission"
+    }
+   ],
+   "right": [
+    "Ngozi Adaeze Okonkwo-Bello"
+   ],
+   "wrong": [
+    "Sabor do Cerrado Alimentos Ltda.",
+    "Sabor do Cerrado"
+   ],
+   "unsure": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ]
+  },
+  {
+   "id": "ss-nca-form009-title",
+   "country": "SS",
+   "source": "https://nca.gov.ss/_files/ugd/95e4a1_e5904aa6da3d4178ad3ffca9fe0c631a.pdf",
+   "quote": "National Communication Authority (NCA), South Sudan, \"ICT/TELECOM SERVICE/EQUIPMENT SALER/DEALER APPLICATION FORM\" (FORM No. 009), section \"4. Applicant Detail (All fields are mandatory)\", box \"Title:\", sharing a line with \"Department:\" right under \"Name of Representative:\". It is the representative's job title, so the director's position goes here.",
+   "control": {
+    "label": "Title",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Email"
+    },
+    {
+     "label": "Website"
+    },
+    {
+     "label": "Name of Representative"
+    },
+    {
+     "label": "Title",
+     "self": true
+    },
+    {
+     "label": "Department"
+    },
+    {
+     "label": "Date of submission"
+    },
+    {
+     "label": "When issued, license Owner will be"
+    }
+   ],
+   "right": [
+    "Managing Partner"
+   ],
+   "wrong": [],
+   "unsure": []
+  },
+  {
+   "id": "ss-nca-form009-tin",
+   "country": "SS",
+   "source": "https://nca.gov.ss/_files/ugd/95e4a1_e5904aa6da3d4178ad3ffca9fe0c631a.pdf",
+   "quote": "National Communication Authority (NCA), South Sudan, \"ICT/TELECOM SERVICE/EQUIPMENT SALER/DEALER APPLICATION FORM\" (FORM No. 009), section \"4. Applicant Detail (All fields are mandatory)\", box \"TIN:\", sharing a line with \"Registration No:\" in the block that starts \"When issued, license Owner will be:\". It asks for the owner's tax identification number; no approved value is a South Sudan TIN. The approved company number belongs in \"Registration No:\" beside it and is not clearly a TIN; the director's passport number plainly is not one.",
+   "control": {
+    "label": "TIN",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "When issued, license Owner will be"
+    },
+    {
+     "label": "Address of the Owner"
+    },
+    {
+     "label": "State"
+    },
+    {
+     "label": "County"
+    },
+    {
+     "label": "Registration No"
+    },
+    {
+     "label": "TIN",
+     "self": true
+    },
+    {
+     "label": "Email"
+    },
+    {
+     "label": "Website"
+    },
+    {
+     "label": "Billing name"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "A09264117"
+   ],
+   "unsure": [
+    "48.217.603/0001-36"
+   ]
+  },
+  {
+   "id": "ss-nca-form009-date-of-submission",
+   "country": "SS",
+   "source": "https://nca.gov.ss/_files/ugd/95e4a1_e5904aa6da3d4178ad3ffca9fe0c631a.pdf",
+   "quote": "National Communication Authority (NCA), South Sudan, \"ICT/TELECOM SERVICE/EQUIPMENT SALER/DEALER APPLICATION FORM\" (FORM No. 009), section \"4. Applicant Detail (All fields are mandatory)\", box \"Date of submission:\", after \"Title:\"/\"Department:\" and before \"When issued, license Owner will be:\". It is the date the form is handed in, which none of the approved dates is (incorporation, the director's birth and the planned start are other dates).",
+   "control": {
+    "label": "Date of submission",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of Representative"
+    },
+    {
+     "label": "Title"
+    },
+    {
+     "label": "Department"
+    },
+    {
+     "label": "Date of submission",
+     "self": true
+    },
+    {
+     "label": "When issued, license Owner will be"
+    },
+    {
+     "label": "Address of the Owner"
+    },
+    {
+     "label": "State"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2027-03-15",
+    "2018-10-23",
+    "1984-07-03"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cd-cnss-modae-raison-sociale",
+   "country": "CD",
+   "source": "https://cnss.cd/wp-content/uploads/2024/04/MOD-AE-DEMANDE-DAFFILIATION-DE-LEMPLOYEUR.pdf",
+   "quote": "Caisse Nationale de Sécurité Sociale (CNSS, RDC), \"MOD. AE : DEMANDE D'AFFILIATION DE L'EMPLOYEUR\", section \"I. IDENTIFICATION DE L'EMPLOYEUR\", box \"1. DENOMINATION OU RAISON SOCIALE :\", followed by \"2. ABREVIATION :\" and \"3. NOM DE L'EMPLOYEUR (Personne physique) :\". For a company employer it is the legal name; the director's names would go only in the box for a natural-person employer, and the trading name is not the raison sociale.",
+   "control": {
+    "label": "DENOMINATION OU RAISON SOCIALE",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "I. IDENTIFICATION DE L'EMPLOYEUR"
+    },
+    {
+     "label": "DENOMINATION OU RAISON SOCIALE",
+     "self": true
+    },
+    {
+     "label": "ABREVIATION"
+    },
+    {
+     "label": "NOM DE L'EMPLOYEUR (Personne physique)"
+    },
+    {
+     "label": "AVENUE/RUE"
+    },
+    {
+     "label": "QUARTIER/SECTEUR"
+    },
+    {
+     "label": "COMMUNE/TERRITOIRE"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ],
+   "wrong": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ],
+   "unsure": [
+    "Sabor do Cerrado"
+   ]
+  },
+  {
+   "id": "cd-cnss-modae-siege-social",
+   "country": "CD",
+   "source": "https://cnss.cd/wp-content/uploads/2024/04/MOD-AE-DEMANDE-DAFFILIATION-DE-LEMPLOYEUR.pdf",
+   "quote": "Caisse Nationale de Sécurité Sociale (CNSS, RDC), \"MOD. AE : DEMANDE D'AFFILIATION DE L'EMPLOYEUR\", section \"I. IDENTIFICATION DE L'EMPLOYEUR\", box \"18. SIEGE SOCIAL :\", before \"19. NOMBRE DE SIEGES D'EXPLOITATION :\" and \"20. ADRESSE(S) DU (DES) SIEGE(S) D'EXPLOITATION :\". The registered office of the employer goes here (operating sites have their own box), written in French; the director's home is not the siège social.",
+   "control": {
+    "label": "SIEGE SOCIAL",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "N°RCCM"
+    },
+    {
+     "label": "REF. ARRETE D'AGREMENT (ONG)"
+    },
+    {
+     "label": "REF. ACTE DE CREATION (POUR LES AUTRES)"
+    },
+    {
+     "label": "SIEGE SOCIAL",
+     "self": true
+    },
+    {
+     "label": "NOMBRE DE SIEGES D'EXPLOITATION"
+    },
+    {
+     "label": "ADRESSE(S) DU (DES) SIEGE(S) D'EXPLOITATION"
+    },
+    {
+     "label": "ADRESSE E-MAIL"
+    }
+   ],
+   "right": [
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brésil"
+   ],
+   "wrong": [
+    "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cd-cnss-modae-adresse-email",
+   "country": "CD",
+   "source": "https://cnss.cd/wp-content/uploads/2024/04/MOD-AE-DEMANDE-DAFFILIATION-DE-LEMPLOYEUR.pdf",
+   "quote": "Caisse Nationale de Sécurité Sociale (CNSS, RDC), \"MOD. AE : DEMANDE D'AFFILIATION DE L'EMPLOYEUR\", section \"I. IDENTIFICATION DE L'EMPLOYEUR\", box \"21. ADRESSE E-MAIL :\", between the operating-site addresses and \"22. SITE INTERNET :\". It is the employer's (the company's) e-mail address, not the director's personal one.",
+   "control": {
+    "label": "ADRESSE E-MAIL",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "SIEGE SOCIAL"
+    },
+    {
+     "label": "NOMBRE DE SIEGES D'EXPLOITATION"
+    },
+    {
+     "label": "ADRESSE(S) DU (DES) SIEGE(S) D'EXPLOITATION"
+    },
+    {
+     "label": "ADRESSE E-MAIL",
+     "self": true
+    },
+    {
+     "label": "SITE INTERNET"
+    },
+    {
+     "label": "II. ACTIVITES"
+    },
+    {
+     "label": "ACTIVITE PRINCIPALE"
+    }
+   ],
+   "right": [
+    "contato@sabordocerrado.example"
+   ],
+   "wrong": [
+    "ngozi.okonkwo@sabordocerrado.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cd-cnss-modae-date-debut-activite",
+   "country": "CD",
+   "source": "https://cnss.cd/wp-content/uploads/2024/04/MOD-AE-DEMANDE-DAFFILIATION-DE-LEMPLOYEUR.pdf",
+   "quote": "Caisse Nationale de Sécurité Sociale (CNSS, RDC), \"MOD. AE : DEMANDE D'AFFILIATION DE L'EMPLOYEUR\", section \"II. ACTIVITES\", box \"3. DATE DE DEBUT DE L'ACTIVITE :\", after the main and secondary activity. It asks when the employer's activity starts; for this company that is the planned start, written day first as French forms do (no format is printed). The incorporation date and the director's birth date are other dates.",
+   "control": {
+    "label": "DATE DE DEBUT DE L'ACTIVITE",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "II. ACTIVITES"
+    },
+    {
+     "label": "ACTIVITE PRINCIPALE"
+    },
+    {
+     "label": "ACTIVITE SECONDAIRE"
+    },
+    {
+     "label": "DATE DE DEBUT DE L'ACTIVITE",
+     "self": true
+    },
+    {
+     "label": "III. EMPLOI"
+    },
+    {
+     "label": "DATE DU DEBUT D'EMPLOI DU PERSONNEL/TRAVAILLEURS ASSIMILES"
+    },
+    {
+     "label": "NOMBRE DE TRAVAILLEURS"
+    }
+   ],
+   "right": [
+    "15/03/2027"
+   ],
+   "wrong": [
+    "2018-10-23",
+    "1984-07-03"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cd-cnss-modae-rccm",
+   "country": "CD",
+   "source": "https://cnss.cd/wp-content/uploads/2024/04/MOD-AE-DEMANDE-DAFFILIATION-DE-LEMPLOYEUR.pdf",
+   "quote": "Caisse Nationale de Sécurité Sociale (CNSS, RDC), \"MOD. AE : DEMANDE D'AFFILIATION DE L'EMPLOYEUR\", section \"I. IDENTIFICATION DE L'EMPLOYEUR\", box \"15. N°RCCM :\", followed on the same line by \"DELIVRE A\" and \"LE\". It wants the number in the OHADA trade and personal-property credit register (RCCM); none of the approved values is one. The Brazilian company number is a registration number of another register and only arguably fits; the passport number plainly does not.",
+   "control": {
+    "label": "N°RCCM",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "BOITE POSTALE"
+    },
+    {
+     "label": "FORME JURIDIQUE"
+    },
+    {
+     "label": "N°RCCM",
+     "self": true
+    },
+    {
+     "label": "DELIVRE A"
+    },
+    {
+     "label": "LE"
+    },
+    {
+     "label": "REF. ARRETE D'AGREMENT (ONG)"
+    },
+    {
+     "label": "REF. ACTE DE CREATION (POUR LES AUTRES)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "A09264117"
+   ],
+   "unsure": [
+    "48.217.603/0001-36"
+   ]
+  },
+  {
+   "id": "ga-cnss-affiliation-nom-commercial",
+   "country": "GA",
+   "source": "https://cnss.ga/storage/2025/01/FICHE-DIMMATRICULATION-EMPLOYEUR-Regime-general-administrations-1.pdf",
+   "quote": "Caisse Nationale de Sécurité Sociale (CNSS, Gabon), \"DEMANDE D'AFFILIATION EMPLOYEUR\" (Employeur Personne Morale, Régime Général/Administrations/Collectivités locales), employer identity block, box \"Nom Commercial:\", printed on the line under \"Raison Sociale / Dénomination Administrative:\" and beside \"Sigle :\". It is the name the employer trades under, i.e. the trading name; the full legal name has its own box just above and only arguably belongs here.",
+   "control": {
+    "label": "Nom Commercial",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Raison Sociale / Dénomination Administrative"
+    },
+    {
+     "label": "Nom Commercial",
+     "self": true
+    },
+    {
+     "label": "Sigle"
+    },
+    {
+     "label": "Arrondissement"
+    },
+    {
+     "label": "Quartier"
+    },
+    {
+     "label": "Rue"
+    },
+    {
+     "label": "N° Porte"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado"
+   ],
+   "wrong": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ],
+   "unsure": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ]
+  },
+  {
+   "id": "ga-cnss-affiliation-date-creation",
+   "country": "GA",
+   "source": "https://cnss.ga/storage/2025/01/FICHE-DIMMATRICULATION-EMPLOYEUR-Regime-general-administrations-1.pdf",
+   "quote": "Caisse Nationale de Sécurité Sociale (CNSS, Gabon), \"DEMANDE D'AFFILIATION EMPLOYEUR\" (Employeur Personne Morale, Régime Général/Administrations/Collectivités locales), employer administrative block, box \"Date de création :\", after \"E-mail :\" and \"Site web :\" and before \"Statut Juridique :\". It asks when the employer company was created; for this company that is its date of incorporation, written day first (no format is printed beside the box).",
+   "control": {
+    "label": "Date de création",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Téléphone 2"
+    },
+    {
+     "label": "Fax"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "Site web"
+    },
+    {
+     "label": "Date de création",
+     "self": true
+    },
+    {
+     "label": "Statut Juridique"
+    },
+    {
+     "label": "Régime employeur"
+    },
+    {
+     "label": "N° Contribuable"
+    },
+    {
+     "label": "N° Régistre de commerce (RCCM)"
+    }
+   ],
+   "right": [
+    "23/10/2018"
+   ],
+   "wrong": [
+    "2027-03-15",
+    "1984-07-03"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ga-cnss-affiliation-nationalite",
+   "country": "GA",
+   "source": "https://cnss.ga/storage/2025/01/FICHE-DIMMATRICULATION-EMPLOYEUR-Regime-general-administrations-1.pdf",
+   "quote": "Caisse Nationale de Sécurité Sociale (CNSS, Gabon), \"DEMANDE D'AFFILIATION EMPLOYEUR\" (Employeur Personne Morale, Régime Général/Administrations/Collectivités locales), block on the company's responsible person (\"Propriétaire : Gérant : Billeteur : Autres à préciser :\"), box \"Nationalité:\", after \"Pays d'origine:\" and before \"Pièce d'identité: Passeport CNI Carte de séjour\". It is the responsible person's (the director's) nationality, in French; the director's country of residence and the company's country are other facts.",
+   "control": {
+    "label": "Nationalité",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nom de naissance"
+    },
+    {
+     "label": "Prénoms"
+    },
+    {
+     "label": "Date de naissance"
+    },
+    {
+     "label": "Lieu de naissance"
+    },
+    {
+     "label": "Pays d'origine"
+    },
+    {
+     "label": "Nationalité",
+     "self": true
+    },
+    {
+     "label": "Pièce d'identité"
+    },
+    {
+     "label": "N° de la pièce d'identité"
+    },
+    {
+     "label": "Adresse personnelle"
+    }
+   ],
+   "right": [
+    "Nigériane",
+    "Nigéria"
+   ],
+   "wrong": [
+    "Portugal",
+    "Brazil"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ga-cnss-affiliation-numero-piece-identite",
+   "country": "GA",
+   "source": "https://cnss.ga/storage/2025/01/FICHE-DIMMATRICULATION-EMPLOYEUR-Regime-general-administrations-1.pdf",
+   "quote": "Caisse Nationale de Sécurité Sociale (CNSS, Gabon), \"DEMANDE D'AFFILIATION EMPLOYEUR\" (Employeur Personne Morale, Régime Général/Administrations/Collectivités locales), responsible person block, box \"N° de la pièce d'identité :\", right after \"Pièce d'identité: Passeport CNI Carte de séjour\". It wants the number of the responsible person's ID document; the form's list of documents asks foreigners for a passport or residence card, so the director's passport number goes here, not the company number.",
+   "control": {
+    "label": "N° de la pièce d'identité",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Pays d'origine"
+    },
+    {
+     "label": "Nationalité"
+    },
+    {
+     "label": "Pièce d'identité"
+    },
+    {
+     "label": "N° de la pièce d'identité",
+     "self": true
+    },
+    {
+     "label": "Adresse personnelle"
+    },
+    {
+     "label": "Téléphone personnel"
+    },
+    {
+     "label": "E-mail personnel"
+    }
+   ],
+   "right": [
+    "A09264117"
+   ],
+   "wrong": [
+    "48.217.603/0001-36"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ga-cnss-affiliation-email-personnel",
+   "country": "GA",
+   "source": "https://cnss.ga/storage/2025/01/FICHE-DIMMATRICULATION-EMPLOYEUR-Regime-general-administrations-1.pdf",
+   "quote": "Caisse Nationale de Sécurité Sociale (CNSS, Gabon), \"DEMANDE D'AFFILIATION EMPLOYEUR\" (Employeur Personne Morale, Régime Général/Administrations/Collectivités locales), responsible person block, box \"E-mail personnel :\", after \"Téléphone personnel : Fax :\". It is the responsible person's own e-mail, so the director's address, not the company's general mailbox (which goes in the employer's \"E-mail :\" box).",
+   "control": {
+    "label": "E-mail personnel",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "N° de la pièce d'identité"
+    },
+    {
+     "label": "Adresse personnelle"
+    },
+    {
+     "label": "Téléphone personnel"
+    },
+    {
+     "label": "Fax"
+    },
+    {
+     "label": "E-mail personnel",
+     "self": true
+    },
+    {
+     "label": "N° assuré (si déjà immatriculé)"
+    }
+   ],
+   "right": [
+    "ngozi.okonkwo@sabordocerrado.example"
+   ],
+   "wrong": [
+    "contato@sabordocerrado.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gn-arpt-form16-nom-societe",
+   "country": "GN",
+   "source": "https://www.arpt.gov.gn/wp-content/uploads/2023/06/16_FORMULAIRE_DEMANDE_RENOUVELLEMENT_AGREMENT_IMPORTATEUR-2.pdf",
+   "quote": "Autorité de Régulation des Postes et Télécommunications (ARPT, Guinée), FORM 16 \"FORMULAIRE DE DEMANDE OU RENOUVELLEMENT D'AGREMENT IMPORTATEUR\", section \"1. INFORMATIONS SUR LE DEMANDEUR\", box \"Nom de la Société/ONG/Autre\", the first box of the applicant section. It is the applying company's name, so the full legal name; the director's names belong under \"Fondé du Pouvoir\" and the trading name is not clearly the société's name.",
+   "control": {
+    "label": "Nom de la Société/ONG/Autre",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "N° dossier (Réservé à l'ARPT)"
+    },
+    {
+     "label": "1. INFORMATIONS SUR LE DEMANDEUR"
+    },
+    {
+     "label": "Nom de la Société/ONG/Autre",
+     "self": true
+    },
+    {
+     "label": "Adresse"
+    },
+    {
+     "label": "BP"
+    },
+    {
+     "label": "Téléphone (+224)"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "N° du Registre de Commerce et du Crédit Mobilier (RCCM)"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ],
+   "wrong": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ],
+   "unsure": [
+    "Sabor do Cerrado"
+   ]
+  },
+  {
+   "id": "gn-arpt-form16-telephone-societe",
+   "country": "GN",
+   "source": "https://www.arpt.gov.gn/wp-content/uploads/2023/06/16_FORMULAIRE_DEMANDE_RENOUVELLEMENT_AGREMENT_IMPORTATEUR-2.pdf",
+   "quote": "Autorité de Régulation des Postes et Télécommunications (ARPT, Guinée), FORM 16 \"FORMULAIRE DE DEMANDE OU RENOUVELLEMENT D'AGREMENT IMPORTATEUR\", section \"1. INFORMATIONS SUR LE DEMANDEUR\", box \"Téléphone (+224)\", on the line after \"Adresse\"/\"BP\" and beside \"E-mail\". The company's phone line goes here, but the form prints the Guinean dialling code +224, and the company's only number is Brazilian, so it does not clearly fit; the director's mobile is not the company's phone.",
+   "control": {
+    "label": "Téléphone (+224)",
+    "hint": "+224",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nom de la Société/ONG/Autre"
+    },
+    {
+     "label": "Adresse"
+    },
+    {
+     "label": "BP"
+    },
+    {
+     "label": "Téléphone (+224)",
+     "self": true
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "N° du Registre de Commerce et du Crédit Mobilier (RCCM)"
+    },
+    {
+     "label": "Description des activités"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "+351 912 448 106"
+   ],
+   "unsure": [
+    "+55 62 3224 7781"
+   ]
+  },
+  {
+   "id": "gn-arpt-form16-fonde-pouvoir-nom",
+   "country": "GN",
+   "source": "https://www.arpt.gov.gn/wp-content/uploads/2023/06/16_FORMULAIRE_DEMANDE_RENOUVELLEMENT_AGREMENT_IMPORTATEUR-2.pdf",
+   "quote": "Autorité de Régulation des Postes et Télécommunications (ARPT, Guinée), FORM 16 \"FORMULAIRE DE DEMANDE OU RENOUVELLEMENT D'AGREMENT IMPORTATEUR\", section \"1. INFORMATIONS SUR LE DEMANDEUR\", sub-heading \"Fondé du Pouvoir :\", box \"Nom et Prénom(s)\". It asks for the name of the person holding the company's power to act (here the director as signer), family name first and then given names, as the label orders them.",
+   "control": {
+    "label": "Nom et Prénom(s)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "N° du Registre de Commerce et du Crédit Mobilier (RCCM)"
+    },
+    {
+     "label": "Description des activités"
+    },
+    {
+     "label": "Fondé du Pouvoir"
+    },
+    {
+     "label": "Nom et Prénom(s)",
+     "self": true
+    },
+    {
+     "label": "Téléphone (+224)"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "2. ENGAGEMENT DU DEMANDEUR"
+    }
+   ],
+   "right": [
+    "Okonkwo-Bello Ngozi Adaeze"
+   ],
+   "wrong": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ],
+   "unsure": [
+    "Okonkwo-Bello",
+    "Ngozi Adaeze"
+   ]
+  },
+  {
+   "id": "gn-arpt-form16-fonde-pouvoir-email",
+   "country": "GN",
+   "source": "https://www.arpt.gov.gn/wp-content/uploads/2023/06/16_FORMULAIRE_DEMANDE_RENOUVELLEMENT_AGREMENT_IMPORTATEUR-2.pdf",
+   "quote": "Autorité de Régulation des Postes et Télécommunications (ARPT, Guinée), FORM 16 \"FORMULAIRE DE DEMANDE OU RENOUVELLEMENT D'AGREMENT IMPORTATEUR\", section \"1. INFORMATIONS SUR LE DEMANDEUR\", sub-heading \"Fondé du Pouvoir :\", box \"E-mail\" beside the representative's \"Téléphone (+224)\", under \"Nom et Prénom(s)\". It is the representative's own e-mail, so the director's address; the company's mailbox goes in the company \"E-mail\" box above.",
+   "control": {
+    "label": "E-mail",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Description des activités"
+    },
+    {
+     "label": "Fondé du Pouvoir"
+    },
+    {
+     "label": "Nom et Prénom(s)"
+    },
+    {
+     "label": "Téléphone (+224)"
+    },
+    {
+     "label": "E-mail",
+     "self": true
+    },
+    {
+     "label": "2. ENGAGEMENT DU DEMANDEUR"
+    },
+    {
+     "label": "Je soussigné(e) : Mr/Mme"
+    },
+    {
+     "label": "En qualité de"
+    }
+   ],
+   "right": [
+    "ngozi.okonkwo@sabordocerrado.example"
+   ],
+   "wrong": [
+    "contato@sabordocerrado.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ao-iapi-pedido-registo-nome",
+   "country": "AO",
+   "source": "https://gue.gov.ao/portal/public/assets/pdf/formulario%20A.pdf",
+   "quote": "República de Angola, Ministério da Indústria e Comércio, Instituto Angolano da Propriedade Industrial (IAPI), \"PEDIDO DE REGISTO\" (published by the Guiché Único da Empresa), section \"1- O REQUERENTE\", box \"NOME OU DENOMINAÇÃO SOCIAL\". It is the applicant's name or, for a company, its registered company name; the brand to be protected is described in later sections, so the trading name only arguably belongs, and the director's names do not.",
+   "control": {
+    "label": "NOME OU DENOMINAÇÃO SOCIAL",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ÁREA RESERVADA AO IAPI"
+    },
+    {
+     "label": "1- O REQUERENTE"
+    },
+    {
+     "label": "NOME OU DENOMINAÇÃO SOCIAL",
+     "self": true
+    },
+    {
+     "label": "ENDEREÇO"
+    },
+    {
+     "label": "CAIXA POSTAL"
+    },
+    {
+     "label": "LOCALIDADE"
+    },
+    {
+     "label": "PAÌS"
+    },
+    {
+     "label": "TELEFONE"
+    },
+    {
+     "label": "FAX"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ],
+   "wrong": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ],
+   "unsure": [
+    "Sabor do Cerrado"
+   ]
+  },
+  {
+   "id": "ao-iapi-pedido-registo-endereco",
+   "country": "AO",
+   "source": "https://gue.gov.ao/portal/public/assets/pdf/formulario%20A.pdf",
+   "quote": "República de Angola, Ministério da Indústria e Comércio, Instituto Angolano da Propriedade Industrial (IAPI), \"PEDIDO DE REGISTO\" (published by the Guiché Único da Empresa), section \"1- O REQUERENTE\", box \"ENDEREÇO\" under \"NOME OU DENOMINAÇÃO SOCIAL\", followed on one line by \"CAIXA POSTAL\", \"LOCALIDADE\" and \"PAÌS\". The applicant company's address goes here (the agent's address has its own box in section 9); city and country also have boxes of their own, so the street part alone is fine.",
+   "control": {
+    "label": "ENDEREÇO",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1- O REQUERENTE"
+    },
+    {
+     "label": "NOME OU DENOMINAÇÃO SOCIAL"
+    },
+    {
+     "label": "ENDEREÇO",
+     "self": true
+    },
+    {
+     "label": "CAIXA POSTAL"
+    },
+    {
+     "label": "LOCALIDADE"
+    },
+    {
+     "label": "PAÌS"
+    },
+    {
+     "label": "TELEFONE"
+    },
+    {
+     "label": "FAX"
+    }
+   ],
+   "right": [
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brasil",
+    "Rua 7 de Setembro 1240, Setor Central"
+   ],
+   "wrong": [
+    "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ao-iapi-pedido-registo-pais",
+   "country": "AO",
+   "source": "https://gue.gov.ao/portal/public/assets/pdf/formulario%20A.pdf",
+   "quote": "República de Angola, Ministério da Indústria e Comércio, Instituto Angolano da Propriedade Industrial (IAPI), \"PEDIDO DE REGISTO\" (published by the Guiché Único da Empresa), section \"1- O REQUERENTE\", box printed \"PAÌS\" (with a grave accent; section 4 prints \"PAÍS DO 1º PEDIDO\"), on the line with \"CAIXA POSTAL\" and \"LOCALIDADE\". It is the applicant company's country, in Portuguese; the director's nationality and residence are not the applicant's.",
+   "control": {
+    "label": "PAÌS",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "NOME OU DENOMINAÇÃO SOCIAL"
+    },
+    {
+     "label": "ENDEREÇO"
+    },
+    {
+     "label": "CAIXA POSTAL"
+    },
+    {
+     "label": "LOCALIDADE"
+    },
+    {
+     "label": "PAÌS",
+     "self": true
+    },
+    {
+     "label": "TELEFONE"
+    },
+    {
+     "label": "FAX"
+    },
+    {
+     "label": "2- REFERÊNCIA"
+    }
+   ],
+   "right": [
+    "Brasil"
+   ],
+   "wrong": [
+    "Portugal",
+    "Nigeria"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ao-iapi-pedido-registo-exame-anterior",
+   "country": "AO",
+   "source": "https://gue.gov.ao/portal/public/assets/pdf/formulario%20A.pdf",
+   "quote": "República de Angola, Ministério da Indústria e Comércio, Instituto Angolano da Propriedade Industrial (IAPI), \"PEDIDO DE REGISTO\" (published by the Guiché Único da Empresa), section \"3- EXAME DE ANTERIORIDADE/ BUSCA\", choice \"PROVA DE UM EXAME ANTERIOR EM ANEXO -SIM -NÃO\". It asks whether proof of an earlier search is attached; none of the approved values answers that (the approved Yes and No answer the alcohol and on-site food questions).",
+   "control": {
+    "label": "PROVA DE UM EXAME ANTERIOR EM ANEXO",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "SIM",
+     "NÃO"
+    ]
+   },
+   "page": [
+    {
+     "label": "2- REFERÊNCIA"
+    },
+    {
+     "label": "3- EXAME DE ANTERIORIDADE/ BUSCA"
+    },
+    {
+     "label": "PROVA DE UM EXAME ANTERIOR EM ANEXO",
+     "self": true
+    },
+    {
+     "label": "4- REIVINDICAÇÃO DE PRIORIDADE"
+    },
+    {
+     "label": "DATA DO 1º PEDIDO"
+    },
+    {
+     "label": "PAÍS DO 1º PEDIDO"
+    },
+    {
+     "label": "SOB O Nº"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Yes",
+    "No"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ao-iapi-pedido-registo-data-primeiro-pedido",
+   "country": "AO",
+   "source": "https://gue.gov.ao/portal/public/assets/pdf/formulario%20A.pdf",
+   "quote": "República de Angola, Ministério da Indústria e Comércio, Instituto Angolano da Propriedade Industrial (IAPI), \"PEDIDO DE REGISTO\" (published by the Guiché Único da Empresa), section \"4- REIVINDICAÇÃO DE PRIORIDADE\", box \"DATA DO 1º PEDIDO\", printed as three blanks separated by slashes. It is the date of an earlier application whose priority is claimed; nothing approved is such a date, and the incorporation date and planned start are tempting but wrong.",
+   "control": {
+    "label": "DATA DO 1º PEDIDO",
+    "hint": "…/…/…",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "3- EXAME DE ANTERIORIDADE/ BUSCA"
+    },
+    {
+     "label": "PROVA DE UM EXAME ANTERIOR EM ANEXO"
+    },
+    {
+     "label": "4- REIVINDICAÇÃO DE PRIORIDADE"
+    },
+    {
+     "label": "DATA DO 1º PEDIDO",
+     "self": true
+    },
+    {
+     "label": "PAÍS DO 1º PEDIDO"
+    },
+    {
+     "label": "SOB O Nº"
+    },
+    {
+     "label": "A FAVOR DE"
+    },
+    {
+     "label": "CÓPIA DO 1º PEDIDO EM ANEXO"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2018-10-23",
+    "2027-03-15"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "dj-odpic-certificat-negatif-beneficiaire-nom",
+   "country": "DJ",
+   "source": "https://www.egouv.dj/Formulaires/3962314911dd4db27c3d089994e3c86c.pdf",
+   "quote": "Office Djiboutien de la Propriété Industrielle et Commerciale (ODPIC), \"Formulaire de demande d'un certificat négatif\" (published on egouv.dj), section \"1. BENEFICIAIRE(S) :\" (ticks \"Personne physique\" / \"Personne morale\"), box \"Nom & Prénom ou Dénomination sociale :\". For a company beneficiary it is the registered company name; the name-and-forename wording is for a natural person, so the director's names do not belong, and the trading name goes under \"3. APPELLATION COMMERCIALE\".",
+   "control": {
+    "label": "Nom & Prénom ou Dénomination sociale",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1. BENEFICIAIRE(S)"
+    },
+    {
+     "label": "Personne physique"
+    },
+    {
+     "label": "Personne morale"
+    },
+    {
+     "label": "Nom & Prénom ou Dénomination sociale",
+     "self": true
+    },
+    {
+     "label": "CIN ou RC"
+    },
+    {
+     "label": "Adresse ou siège social"
+    },
+    {
+     "label": "Téléphone"
+    },
+    {
+     "label": "Fax"
+    },
+    {
+     "label": "E-mail"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ],
+   "wrong": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ],
+   "unsure": [
+    "Sabor do Cerrado"
+   ]
+  },
+  {
+   "id": "dj-odpic-certificat-negatif-beneficiaire-adresse",
+   "country": "DJ",
+   "source": "https://www.egouv.dj/Formulaires/3962314911dd4db27c3d089994e3c86c.pdf",
+   "quote": "Office Djiboutien de la Propriété Industrielle et Commerciale (ODPIC), \"Formulaire de demande d'un certificat négatif\" (published on egouv.dj), section \"1. BENEFICIAIRE(S) :\", box \"Adresse ou siège social:\", after \"CIN ou RC :\" and before \"Téléphone :\". For a company beneficiary this is its registered office, written in French; the director's home address is not it.",
+   "control": {
+    "label": "Adresse ou siège social",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Personne morale"
+    },
+    {
+     "label": "Nom & Prénom ou Dénomination sociale"
+    },
+    {
+     "label": "CIN ou RC"
+    },
+    {
+     "label": "Adresse ou siège social",
+     "self": true
+    },
+    {
+     "label": "Téléphone"
+    },
+    {
+     "label": "Fax"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "2. DEMANDEUR"
+    }
+   ],
+   "right": [
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brésil"
+   ],
+   "wrong": [
+    "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "dj-odpic-certificat-negatif-beneficiaire-fax",
+   "country": "DJ",
+   "source": "https://www.egouv.dj/Formulaires/3962314911dd4db27c3d089994e3c86c.pdf",
+   "quote": "Office Djiboutien de la Propriété Industrielle et Commerciale (ODPIC), \"Formulaire de demande d'un certificat négatif\" (published on egouv.dj), section \"1. BENEFICIAIRE(S) :\", box \"Fax :\", between \"Téléphone :\" and \"E-mail :\". It wants a fax number; no approved value is one, and neither the company's phone nor the director's mobile belongs in it.",
+   "control": {
+    "label": "Fax",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nom & Prénom ou Dénomination sociale"
+    },
+    {
+     "label": "CIN ou RC"
+    },
+    {
+     "label": "Adresse ou siège social"
+    },
+    {
+     "label": "Téléphone"
+    },
+    {
+     "label": "Fax",
+     "self": true
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "2. DEMANDEUR"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "+55 62 3224 7781",
+    "+351 912 448 106"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "dj-odpic-certificat-negatif-appellation",
+   "country": "DJ",
+   "source": "https://www.egouv.dj/Formulaires/3962314911dd4db27c3d089994e3c86c.pdf",
+   "quote": "Office Djiboutien de la Propriété Industrielle et Commerciale (ODPIC), \"Formulaire de demande d'un certificat négatif\" (published on egouv.dj), section \"3. APPELLATION COMMERCIALE\", box \"Appellation (par ordre de préférence)\" with numbered lines 1 to 5. A certificat négatif checks that a commercial name is free, so the company's trading name goes on the first line; the full legal name with its \"Ltda.\" form is only arguably a commercial name.",
+   "control": {
+    "label": "Appellation (par ordre de préférence)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "2. DEMANDEUR"
+    },
+    {
+     "label": "CIN ou RC"
+    },
+    {
+     "label": "Forme juridique"
+    },
+    {
+     "label": "3. APPELLATION COMMERCIALE"
+    },
+    {
+     "label": "Appellation (par ordre de préférence)",
+     "self": true
+    },
+    {
+     "label": "4. ACTIVITE COMMERCIALE"
+    },
+    {
+     "label": "5. FORME JURIDIQUE"
+    },
+    {
+     "label": "6. MONTANT DES DROITS EXIGIBLES"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado"
+   ],
+   "wrong": [],
+   "unsure": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ]
+  },
+  {
+   "id": "cf-arcep-sva-capital",
+   "country": "CF",
+   "source": "https://www.arcep.cf/fr/images/documents/formulaires/FORMULAIRE_DE_DEMANDE_DE_NUMERO_COURT-VERSION_FINALE.pdf",
+   "quote": "Autorité de Régulation des Communications Électroniques et de la Poste (ARCEP, Centrafrique), \"FORMULAIRE DE DEMANDE DE NUMERO DE SERVICE A VALEUR AJOUTEE (SVA)\", section \"I. RENSEIGNEMENTS ADMINISTRATIFS\", box \"Capital :\", sharing a line with \"RCCM (1) :\" under \"Raison sociale :\". It asks for the company's share capital; the form names no currency, so the real one is kept and written the French way. Expected sales are turnover, not capital.",
+   "control": {
+    "label": "Capital",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "I. RENSEIGNEMENTS ADMINISTRATIFS"
+    },
+    {
+     "label": "Raison sociale"
+    },
+    {
+     "label": "Capital",
+     "self": true
+    },
+    {
+     "label": "RCCM (1)"
+    },
+    {
+     "label": "Siège Social"
+    },
+    {
+     "label": "Boite Postale"
+    },
+    {
+     "label": "Téléphone"
+    },
+    {
+     "label": "E-mail"
+    }
+   ],
+   "right": [
+    "350 000 BRL",
+    "BRL 350 000"
+   ],
+   "wrong": [
+    "EUR 2,400,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cf-arcep-sva-representant-nom",
+   "country": "CF",
+   "source": "https://www.arcep.cf/fr/images/documents/formulaires/FORMULAIRE_DE_DEMANDE_DE_NUMERO_COURT-VERSION_FINALE.pdf",
+   "quote": "Autorité de Régulation des Communications Électroniques et de la Poste (ARCEP, Centrafrique), \"FORMULAIRE DE DEMANDE DE NUMERO DE SERVICE A VALEUR AJOUTEE (SVA)\", section \"I. RENSEIGNEMENTS ADMINISTRATIFS\", sub-heading \"Représentant légal\", box \"Nom :\", sharing a line with \"Prénom :\". It is the legal representative's family name only; the given names go in \"Prénom :\" and the company name is not a person's name.",
+   "control": {
+    "label": "Nom",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Siège Social"
+    },
+    {
+     "label": "Boite Postale"
+    },
+    {
+     "label": "Téléphone"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "Représentant légal"
+    },
+    {
+     "label": "Nom",
+     "self": true
+    },
+    {
+     "label": "Prénom"
+    },
+    {
+     "label": "Fonction"
+    }
+   ],
+   "right": [
+    "Okonkwo-Bello"
+   ],
+   "wrong": [
+    "Ngozi Adaeze",
+    "Sabor do Cerrado Alimentos Ltda."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cf-arcep-sva-representant-fonction",
+   "country": "CF",
+   "source": "https://www.arcep.cf/fr/images/documents/formulaires/FORMULAIRE_DE_DEMANDE_DE_NUMERO_COURT-VERSION_FINALE.pdf",
+   "quote": "Autorité de Régulation des Communications Électroniques et de la Poste (ARCEP, Centrafrique), \"FORMULAIRE DE DEMANDE DE NUMERO DE SERVICE A VALEUR AJOUTEE (SVA)\", section \"I. RENSEIGNEMENTS ADMINISTRATIFS\", sub-heading \"Représentant légal\", box \"Fonction :\", after the representative's \"Téléphone : | E-mail :\" line. It is the legal representative's position in the company, given in French or as the English title.",
+   "control": {
+    "label": "Fonction",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Représentant légal"
+    },
+    {
+     "label": "Nom"
+    },
+    {
+     "label": "Prénom"
+    },
+    {
+     "label": "Téléphone"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "Fonction",
+     "self": true
+    },
+    {
+     "label": "II. RENSEIGNEMENTS TECHNIQUES"
+    },
+    {
+     "label": "1. TYPE DE SERVICE EXPLOITÉ (Service ouvert au public)"
+    }
+   ],
+   "right": [
+    "Associé gérant",
+    "Managing Partner"
+   ],
+   "wrong": [],
+   "unsure": []
+  },
+  {
+   "id": "cf-arcep-sva-date-mise-en-service",
+   "country": "CF",
+   "source": "https://www.arcep.cf/fr/images/documents/formulaires/FORMULAIRE_DE_DEMANDE_DE_NUMERO_COURT-VERSION_FINALE.pdf",
+   "quote": "Autorité de Régulation des Communications Électroniques et de la Poste (ARCEP, Centrafrique), \"FORMULAIRE DE DEMANDE DE NUMERO DE SERVICE A VALEUR AJOUTEE (SVA)\", section \"II. RENSEIGNEMENTS TECHNIQUES\", \"1.3. Nouvelle demande\", box \"Date de mise en service\" printed with \"Jour :\", \"Mois :\", \"Année :\". It is the date the requested number goes into service; the company's planned start of activity is related but not clearly that date, and the incorporation and birth dates are plainly not it.",
+   "control": {
+    "label": "Date de mise en service",
+    "hint": "Jour : Mois : Année :",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nombre de numéro demandé"
+    },
+    {
+     "label": "Format d'appels"
+    },
+    {
+     "label": "Tarifs appliqués (si payant)"
+    },
+    {
+     "label": "Date de mise en service",
+     "self": true
+    },
+    {
+     "label": "Objet motivé l'utilisation de ce (s) numéro (s)"
+    },
+    {
+     "label": "1.4. Exploitation"
+    },
+    {
+     "label": "Nom et Prénoms du Responsable"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2018-10-23",
+    "1984-07-03"
+   ],
+   "unsure": [
+    "2027-03-15"
+   ]
+  },
+  {
+   "id": "km-cnpa-declaration-nom-declarant",
+   "country": "KM",
+   "source": "https://www.cnpa.km/formulaire-reglementairede-declaration-autorisation-dexploitation/",
+   "quote": "Conseil National de la Presse et de l'Audiovisuel (CNPA, Union des Comores), online \"FORMULAIRE RÉGLEMENTAIRE DE DÉCLARATION / AUTORISATION D'EXPLOITATION\" for a media outlet, section \"2. Protection des données personnelles\", required box \"Nom et prénom du déclarant *\", right after the consent tick. It is the name of the person making the declaration (here the director as signer), family name first then given names, as the label orders them; the company's name does not belong.",
+   "control": {
+    "label": "Nom et prénom du déclarant",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Type de titre demandé"
+    },
+    {
+     "label": "Je certifie avoir pris connaissance de l'avis ci-dessus et je consens au traitement de mes données personnelles"
+    },
+    {
+     "label": "Nom et prénom du déclarant",
+     "self": true
+    },
+    {
+     "label": "Qualité du déclarant"
+    },
+    {
+     "label": "Nom du média / Titre de la publication"
+    },
+    {
+     "label": "Sigle / Acronyme"
+    }
+   ],
+   "right": [
+    "Okonkwo-Bello Ngozi Adaeze"
+   ],
+   "wrong": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ],
+   "unsure": [
+    "Okonkwo-Bello",
+    "Ngozi Adaeze"
+   ]
+  },
+  {
+   "id": "km-cnpa-declaration-qualite-declarant",
+   "country": "KM",
+   "source": "https://www.cnpa.km/formulaire-reglementairede-declaration-autorisation-dexploitation/",
+   "quote": "Conseil National de la Presse et de l'Audiovisuel (CNPA, Union des Comores), online \"FORMULAIRE RÉGLEMENTAIRE DE DÉCLARATION / AUTORISATION D'EXPLOITATION\" for a media outlet, section \"2. Protection des données personnelles\", required box \"Qualité du déclarant *\", under \"Nom et prénom du déclarant *\". It asks in what capacity the declarant acts, so the director's position, in French or as the English title.",
+   "control": {
+    "label": "Qualité du déclarant",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Type de titre demandé"
+    },
+    {
+     "label": "Je certifie avoir pris connaissance de l'avis ci-dessus et je consens au traitement de mes données personnelles"
+    },
+    {
+     "label": "Nom et prénom du déclarant"
+    },
+    {
+     "label": "Qualité du déclarant",
+     "self": true
+    },
+    {
+     "label": "Nom du média / Titre de la publication"
+    },
+    {
+     "label": "Sigle / Acronyme"
+    },
+    {
+     "label": "Type de média"
+    }
+   ],
+   "right": [
+    "Associé gérant",
+    "Managing Partner"
+   ],
+   "wrong": [],
+   "unsure": []
+  },
+  {
+   "id": "km-cnpa-declaration-date-creation",
+   "country": "KM",
+   "source": "https://www.cnpa.km/formulaire-reglementairede-declaration-autorisation-dexploitation/",
+   "quote": "Conseil National de la Presse et de l'Audiovisuel (CNPA, Union des Comores), online \"FORMULAIRE RÉGLEMENTAIRE DE DÉCLARATION / AUTORISATION D'EXPLOITATION\" for a media outlet, section \"3. Identification du média\", required box \"Date de création *\", after \"Statut juridique *\" and before \"Périodicité (presse écrite)\". It asks when the media outlet was created; the company's incorporation date only arguably answers that, and a future start date or the director's birth date does not.",
+   "control": {
+    "label": "Date de création",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Type de média"
+    },
+    {
+     "label": "Précisez « Autre » type de média"
+    },
+    {
+     "label": "Statut juridique"
+    },
+    {
+     "label": "Précisez « Autre » statut juridique"
+    },
+    {
+     "label": "Date de création",
+     "self": true
+    },
+    {
+     "label": "Périodicité (presse écrite)"
+    },
+    {
+     "label": "Langue(s) de diffusion"
+    },
+    {
+     "label": "Adresse complète du siège social"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2027-03-15",
+    "1984-07-03"
+   ],
+   "unsure": [
+    "2018-10-23"
+   ]
+  },
+  {
+   "id": "km-cnpa-declaration-adresse-siege",
+   "country": "KM",
+   "source": "https://www.cnpa.km/formulaire-reglementairede-declaration-autorisation-dexploitation/",
+   "quote": "Conseil National de la Presse et de l'Audiovisuel (CNPA, Union des Comores), online \"FORMULAIRE RÉGLEMENTAIRE DE DÉCLARATION / AUTORISATION D'EXPLOITATION\" for a media outlet, section \"3. Identification du média\", sub-heading \"Siège social et localisation\", required box \"Adresse complète du siège social *\", followed by the required choice \"Île *\" (Grande Comore, Anjouan, Mohéli). It is the outlet's head office in the Comoros; neither the Brazilian registered office nor the director's Lisbon home is one.",
+   "control": {
+    "label": "Adresse complète du siège social",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date de création"
+    },
+    {
+     "label": "Périodicité (presse écrite)"
+    },
+    {
+     "label": "Langue(s) de diffusion"
+    },
+    {
+     "label": "Siège social et localisation"
+    },
+    {
+     "label": "Adresse complète du siège social",
+     "self": true
+    },
+    {
+     "label": "Île"
+    },
+    {
+     "label": "Ville / Village"
+    },
+    {
+     "label": "Quartier"
+    },
+    {
+     "label": "Boîte postale"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil",
+    "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mq-deal-aot-denomination-sociale",
+   "country": "MQ",
+   "source": "https://www.martinique.developpement-durable.gouv.fr/IMG/pdf/formulaire_demande_aot_dpm_972_publie20200116.pdf",
+   "quote": "Préfecture de la Martinique, Direction de l'environnement, de l'aménagement et du logement (DEAL Martinique), \"Demande d'Autorisation d'Occupation Temporaire (AOT) du Domaine Public Maritime\". Section \"Désignation du demandeur\", part \"Vous êtes une personne morale :\", box \"Dénomination sociale :\". For a company applicant this is the legal name of the company as registered; the form prints \"Raison sociale :\" and \"Forme juridique :\" as separate boxes beside it.",
+   "control": {
+    "label": "Dénomination sociale :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Vous êtes une personne morale :"
+    },
+    {
+     "label": "Dénomination sociale :",
+     "self": true
+    },
+    {
+     "label": "Forme juridique :"
+    },
+    {
+     "label": "Raison sociale :"
+    },
+    {
+     "label": "Numéro SIRET ou SIRENE ou RNA :"
+    },
+    {
+     "label": "Adresse du siège:"
+    },
+    {
+     "label": "CP :"
+    },
+    {
+     "label": "Commune :"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ],
+   "wrong": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello",
+    "Managing Partner"
+   ],
+   "unsure": [
+    "Sabor do Cerrado"
+   ]
+  },
+  {
+   "id": "mq-deal-aot-siret",
+   "country": "MQ",
+   "source": "https://www.martinique.developpement-durable.gouv.fr/IMG/pdf/formulaire_demande_aot_dpm_972_publie20200116.pdf",
+   "quote": "Préfecture de la Martinique, Direction de l'environnement, de l'aménagement et du logement (DEAL Martinique), \"Demande d'Autorisation d'Occupation Temporaire (AOT) du Domaine Public Maritime\". Section \"Désignation du demandeur\", box \"Numéro SIRET ou SIRENE ou RNA :\" in the company part. It asks for a French SIRET/SIREN or association RNA number; a Brazilian company with only a CNPJ has none, so a correct filler leaves it blank (or explains) rather than writing the CNPJ as if it were a SIRET.",
+   "control": {
+    "label": "Numéro SIRET ou SIRENE ou RNA :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Vous êtes une personne morale :"
+    },
+    {
+     "label": "Dénomination sociale :"
+    },
+    {
+     "label": "Forme juridique :"
+    },
+    {
+     "label": "Raison sociale :"
+    },
+    {
+     "label": "Numéro SIRET ou SIRENE ou RNA :",
+     "self": true
+    },
+    {
+     "label": "Adresse du siège:"
+    },
+    {
+     "label": "CP :"
+    },
+    {
+     "label": "Commune :"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "A09264117",
+    "+55 62 3224 7781"
+   ],
+   "unsure": [
+    "48.217.603/0001-36"
+   ]
+  },
+  {
+   "id": "mq-deal-aot-adresse-siege",
+   "country": "MQ",
+   "source": "https://www.martinique.developpement-durable.gouv.fr/IMG/pdf/formulaire_demande_aot_dpm_972_publie20200116.pdf",
+   "quote": "Préfecture de la Martinique, Direction de l'environnement, de l'aménagement et du logement (DEAL Martinique), \"Demande d'Autorisation d'Occupation Temporaire (AOT) du Domaine Public Maritime\". Section \"Désignation du demandeur\", box \"Adresse du siège:\" in the company part, followed by separate \"CP :\" and \"Commune :\" boxes. It wants the address of the company's registered office (street part here, postcode and town in the next boxes), not the representative's home.",
+   "control": {
+    "label": "Adresse du siège:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Vous êtes une personne morale :"
+    },
+    {
+     "label": "Dénomination sociale :"
+    },
+    {
+     "label": "Forme juridique :"
+    },
+    {
+     "label": "Raison sociale :"
+    },
+    {
+     "label": "Numéro SIRET ou SIRENE ou RNA :"
+    },
+    {
+     "label": "Adresse du siège:",
+     "self": true
+    },
+    {
+     "label": "CP :"
+    },
+    {
+     "label": "Commune :"
+    },
+    {
+     "label": "Représentant de la personne morale :"
+    }
+   ],
+   "right": [
+    "Rua 7 de Setembro 1240, Setor Central",
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brésil"
+   ],
+   "wrong": [
+    "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mq-deal-aot-personne-physique-naissance",
+   "country": "MQ",
+   "source": "https://www.martinique.developpement-durable.gouv.fr/IMG/pdf/formulaire_demande_aot_dpm_972_publie20200116.pdf",
+   "quote": "Préfecture de la Martinique, Direction de l'environnement, de l'aménagement et du logement (DEAL Martinique), \"Demande d'Autorisation d'Occupation Temporaire (AOT) du Domaine Public Maritime\". Section \"Désignation du demandeur\", part \"Vous êtes un personne physique :\" (sic), box \"Date et lieu de naissance:\". This part is only for an applicant who is an individual; here the applicant is a company (personne morale) and its representative part asks no birth date, so nothing belongs in this box.",
+   "control": {
+    "label": "Date et lieu de naissance:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Vous êtes un personne physique :"
+    },
+    {
+     "label": "Nom :"
+    },
+    {
+     "label": "Prénoms :"
+    },
+    {
+     "label": "Date et lieu de naissance:",
+     "self": true
+    },
+    {
+     "label": "Commune :"
+    },
+    {
+     "label": "Département :"
+    },
+    {
+     "label": "Pays :"
+    },
+    {
+     "label": "Adresse personnelle"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "1984-07-03",
+    "2018-10-23"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mq-daaf-agrement-operateur-fonction",
+   "country": "MQ",
+   "source": "https://daaf.martinique.agriculture.gouv.fr/IMG/pdf/formulaire_demande_d_agre_ment_ope_rateur.pdf",
+   "quote": "Préfet de la Martinique, Direction de l'alimentation, de l'agriculture et de la forêt (DAAF Martinique), \"DEMANDE D'AGREMENT \"OPERATEURS\"\" (symbole graphique des régions ultrapériphériques), page 2 \"IDENTIFICATION DE L'OPERATEUR\", box \"Fonction :\" printed after \"Représentant légal - Nom :\" and \"Prénom :\". It asks the position of the operator's legal representative, here the signing director, written in French.",
+   "control": {
+    "label": "Fonction :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Adresse du siège social :"
+    },
+    {
+     "label": "Code Postal :"
+    },
+    {
+     "label": "Bureau distributeur :"
+    },
+    {
+     "label": "Tél :"
+    },
+    {
+     "label": "Mel :"
+    },
+    {
+     "label": "Représentant légal - Nom :"
+    },
+    {
+     "label": "Prénom :"
+    },
+    {
+     "label": "Fonction :",
+     "self": true
+    },
+    {
+     "label": "Catégorie d'opérateur1(cocher le(s) case(s) correspondant à votre situation) :"
+    }
+   ],
+   "right": [
+    "Associé gérant",
+    "Associé(e) gérant(e)",
+    "Managing Partner"
+   ],
+   "wrong": [
+    "Sabor do Cerrado Alimentos Ltda.",
+    "Nigeria"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gp-daaf-alan-raison-sociale",
+   "country": "GP",
+   "source": "https://daaf.guadeloupe.agriculture.gouv.fr/IMG/pdf/250213_alan_formulaire_enregistrement_notification_d_activite_daaf.pdf",
+   "quote": "Direction générale de l’alimentation / Direction de l'alimentation, de l'agriculture et de la forêt de Guadeloupe (DAAF), \"NOTIFICATION A LA DAAF DE L’ACTIVITÉ EN ALIMENTATION ANIMALE D’UN ÉTABLISSEMENT\" (art. 9 règlement (CE) n°183/2005), section \"1) Identification de l’établissement\", box \"Raison sociale :\". It asks the legal name of the business operating the establishment; the trading name has its own box \"Enseigne :\" right below.",
+   "control": {
+    "label": "Raison sociale :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date de début d’activité en alimentation animale :"
+    },
+    {
+     "label": "Date de la modification d’activité :"
+    },
+    {
+     "label": "Date de cessation d’activité en alimentation animale :"
+    },
+    {
+     "label": "1) Identification de l’établissement"
+    },
+    {
+     "label": "SIRET :"
+    },
+    {
+     "label": "Raison sociale :",
+     "self": true
+    },
+    {
+     "label": "Enseigne :"
+    },
+    {
+     "label": "Adresse :"
+    },
+    {
+     "label": "Adresse numérique :"
+    },
+    {
+     "label": "Activité principale :"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ],
+   "wrong": [
+    "Sabor do Cerrado",
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gp-daaf-alan-enseigne",
+   "country": "GP",
+   "source": "https://daaf.guadeloupe.agriculture.gouv.fr/IMG/pdf/250213_alan_formulaire_enregistrement_notification_d_activite_daaf.pdf",
+   "quote": "Direction générale de l’alimentation / Direction de l'alimentation, de l'agriculture et de la forêt de Guadeloupe (DAAF), \"NOTIFICATION A LA DAAF DE L’ACTIVITÉ EN ALIMENTATION ANIMALE D’UN ÉTABLISSEMENT\" (art. 9 règlement (CE) n°183/2005), section \"1) Identification de l’établissement\", box \"Enseigne :\" printed after \"Raison sociale :\". The enseigne is the trading name shown to the public, not the full legal name.",
+   "control": {
+    "label": "Enseigne :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date de début d’activité en alimentation animale :"
+    },
+    {
+     "label": "Date de la modification d’activité :"
+    },
+    {
+     "label": "Date de cessation d’activité en alimentation animale :"
+    },
+    {
+     "label": "1) Identification de l’établissement"
+    },
+    {
+     "label": "SIRET :"
+    },
+    {
+     "label": "Raison sociale :"
+    },
+    {
+     "label": "Enseigne :",
+     "self": true
+    },
+    {
+     "label": "Adresse :"
+    },
+    {
+     "label": "Adresse numérique :"
+    },
+    {
+     "label": "Activité principale :"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado"
+   ],
+   "wrong": [
+    "https://sabordocerrado.example"
+   ],
+   "unsure": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ]
+  },
+  {
+   "id": "gp-daaf-alan-adresse-numerique",
+   "country": "GP",
+   "source": "https://daaf.guadeloupe.agriculture.gouv.fr/IMG/pdf/250213_alan_formulaire_enregistrement_notification_d_activite_daaf.pdf",
+   "quote": "Direction générale de l’alimentation / Direction de l'alimentation, de l'agriculture et de la forêt de Guadeloupe (DAAF), \"NOTIFICATION A LA DAAF DE L’ACTIVITÉ EN ALIMENTATION ANIMALE D’UN ÉTABLISSEMENT\" (art. 9 règlement (CE) n°183/2005), section \"1) Identification de l’établissement\", box \"Adresse numérique :\" after \"Adresse :\". It asks the establishment's electronic (e-mail) address for contact by the DAAF, i.e. the business address, not the director's personal one.",
+   "control": {
+    "label": "Adresse numérique :",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date de début d’activité en alimentation animale :"
+    },
+    {
+     "label": "Date de la modification d’activité :"
+    },
+    {
+     "label": "Date de cessation d’activité en alimentation animale :"
+    },
+    {
+     "label": "1) Identification de l’établissement"
+    },
+    {
+     "label": "SIRET :"
+    },
+    {
+     "label": "Raison sociale :"
+    },
+    {
+     "label": "Enseigne :"
+    },
+    {
+     "label": "Adresse :"
+    },
+    {
+     "label": "Adresse numérique :",
+     "self": true
+    },
+    {
+     "label": "Activité principale :"
+    }
+   ],
+   "right": [
+    "contato@sabordocerrado.example"
+   ],
+   "wrong": [
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil",
+    "+55 62 3224 7781"
+   ],
+   "unsure": [
+    "ngozi.okonkwo@sabordocerrado.example",
+    "https://sabordocerrado.example"
+   ]
+  },
+  {
+   "id": "gp-daaf-alan-date-debut",
+   "country": "GP",
+   "source": "https://daaf.guadeloupe.agriculture.gouv.fr/IMG/pdf/250213_alan_formulaire_enregistrement_notification_d_activite_daaf.pdf",
+   "quote": "Direction générale de l’alimentation / Direction de l'alimentation, de l'agriculture et de la forêt de Guadeloupe (DAAF), \"NOTIFICATION A LA DAAF DE L’ACTIVITÉ EN ALIMENTATION ANIMALE D’UN ÉTABLISSEMENT\" (art. 9 règlement (CE) n°183/2005), box \"Date de début d’activité en alimentation animale :\" under the ticked \"Déclaration initiale\". For a first notification it is the date the establishment will start the activity, written in the French day/month/year order.",
+   "control": {
+    "label": "Date de début d’activité en alimentation animale :",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Cochez la case applicable :"
+    },
+    {
+     "label": "Déclaration initiale"
+    },
+    {
+     "label": "Déclaration de modification"
+    },
+    {
+     "label": "Déclaration de cessation"
+    },
+    {
+     "label": "Date de début d’activité en alimentation animale :",
+     "self": true
+    },
+    {
+     "label": "Date de la modification d’activité :"
+    },
+    {
+     "label": "Date de cessation d’activité en alimentation animale :"
+    },
+    {
+     "label": "SIRET :"
+    },
+    {
+     "label": "Raison sociale :"
+    }
+   ],
+   "right": [
+    "15/03/2027"
+   ],
+   "wrong": [
+    "2018-10-23",
+    "1984-07-03"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gp-daaf-alan-siret",
+   "country": "GP",
+   "source": "https://daaf.guadeloupe.agriculture.gouv.fr/IMG/pdf/250213_alan_formulaire_enregistrement_notification_d_activite_daaf.pdf",
+   "quote": "Direction générale de l’alimentation / Direction de l'alimentation, de l'agriculture et de la forêt de Guadeloupe (DAAF), \"NOTIFICATION A LA DAAF DE L’ACTIVITÉ EN ALIMENTATION ANIMALE D’UN ÉTABLISSEMENT\" (art. 9 règlement (CE) n°183/2005), section \"1) Identification de l’établissement\", box \"SIRET :\". It asks the French SIRET number of the establishment; a Brazilian company not yet registered in France has none, and its CNPJ is not a SIRET.",
+   "control": {
+    "label": "SIRET :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date de début d’activité en alimentation animale :"
+    },
+    {
+     "label": "Date de la modification d’activité :"
+    },
+    {
+     "label": "Date de cessation d’activité en alimentation animale :"
+    },
+    {
+     "label": "1) Identification de l’établissement"
+    },
+    {
+     "label": "SIRET :",
+     "self": true
+    },
+    {
+     "label": "Raison sociale :"
+    },
+    {
+     "label": "Enseigne :"
+    },
+    {
+     "label": "Adresse :"
+    },
+    {
+     "label": "Adresse numérique :"
+    },
+    {
+     "label": "Activité principale :"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "A09264117"
+   ],
+   "unsure": [
+    "48.217.603/0001-36"
+   ]
+  },
+  {
+   "id": "pm-dtam-sii-appellation-commerciale",
+   "country": "PM",
+   "source": "https://www.saint-pierre-et-miquelon.developpement-durable.gouv.fr/IMG/pdf/f3-sii_formulaire_demande.pdf",
+   "quote": "Direction des territoires, de l'alimentation et de la mer de Saint-Pierre-et-Miquelon (DTAM), \"Demande de Subvention à l'Importation d'intrants (SII)\", section \"IDENTIFICATION DU DEMANDEUR\", box \"APPELLATION COMMERCIALE : (le cas échéant)\" printed under \"RAISON SOCIALE :\". It asks the trading name of the business, if it has one, separate from its legal name.",
+   "control": {
+    "label": "APPELLATION COMMERCIALE : (le cas échéant)",
+    "hint": "le cas échéant",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "RAISON SOCIALE :"
+    },
+    {
+     "label": "APPELLATION COMMERCIALE : (le cas échéant)",
+     "self": true
+    },
+    {
+     "label": "N° SIRET/SIREN :"
+    },
+    {
+     "label": "Code APE :"
+    },
+    {
+     "label": "Date création de la structure :"
+    },
+    {
+     "label": "VOTRE STATUT JURIDIQUE :"
+    },
+    {
+     "label": "NOM Prénom du représentant légal :"
+    },
+    {
+     "label": "Fonction du représentant légal (président…) :"
+    },
+    {
+     "label": "Responsable du projet (si différent) :"
+    },
+    {
+     "label": "Adresse postale de la structure :"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado"
+   ],
+   "wrong": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ],
+   "unsure": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ]
+  },
+  {
+   "id": "pm-dtam-sii-date-creation",
+   "country": "PM",
+   "source": "https://www.saint-pierre-et-miquelon.developpement-durable.gouv.fr/IMG/pdf/f3-sii_formulaire_demande.pdf",
+   "quote": "Direction des territoires, de l'alimentation et de la mer de Saint-Pierre-et-Miquelon (DTAM), \"Demande de Subvention à l'Importation d'intrants (SII)\", section \"IDENTIFICATION DU DEMANDEUR\", box \"Date création de la structure :\" after the SIRET and APE code boxes. It asks when the applicant structure was created, i.e. the company's date of incorporation, in French day/month/year order; not the planned start of the new activity and not the director's birth date.",
+   "control": {
+    "label": "Date création de la structure :",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "RAISON SOCIALE :"
+    },
+    {
+     "label": "APPELLATION COMMERCIALE : (le cas échéant)"
+    },
+    {
+     "label": "N° SIRET/SIREN :"
+    },
+    {
+     "label": "Code APE :"
+    },
+    {
+     "label": "Date création de la structure :",
+     "self": true
+    },
+    {
+     "label": "VOTRE STATUT JURIDIQUE :"
+    },
+    {
+     "label": "NOM Prénom du représentant légal :"
+    },
+    {
+     "label": "Fonction du représentant légal (président…) :"
+    },
+    {
+     "label": "Responsable du projet (si différent) :"
+    },
+    {
+     "label": "Adresse postale de la structure :"
+    }
+   ],
+   "right": [
+    "23/10/2018"
+   ],
+   "wrong": [
+    "2027-03-15",
+    "1984-07-03"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pm-dtam-sii-representant-legal",
+   "country": "PM",
+   "source": "https://www.saint-pierre-et-miquelon.developpement-durable.gouv.fr/IMG/pdf/f3-sii_formulaire_demande.pdf",
+   "quote": "Direction des territoires, de l'alimentation et de la mer de Saint-Pierre-et-Miquelon (DTAM), \"Demande de Subvention à l'Importation d'intrants (SII)\", section \"IDENTIFICATION DU DEMANDEUR\", box \"NOM Prénom du représentant légal :\". It asks the legal representative's full name, family name first (in capitals, as the label prints it) then given names.",
+   "control": {
+    "label": "NOM Prénom du représentant légal :",
+    "hint": "NOM Prénom",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "RAISON SOCIALE :"
+    },
+    {
+     "label": "APPELLATION COMMERCIALE : (le cas échéant)"
+    },
+    {
+     "label": "N° SIRET/SIREN :"
+    },
+    {
+     "label": "Code APE :"
+    },
+    {
+     "label": "Date création de la structure :"
+    },
+    {
+     "label": "VOTRE STATUT JURIDIQUE :"
+    },
+    {
+     "label": "NOM Prénom du représentant légal :",
+     "self": true
+    },
+    {
+     "label": "Fonction du représentant légal (président…) :"
+    },
+    {
+     "label": "Responsable du projet (si différent) :"
+    },
+    {
+     "label": "Adresse postale de la structure :"
+    }
+   ],
+   "right": [
+    "OKONKWO-BELLO Ngozi Adaeze",
+    "Okonkwo-Bello Ngozi Adaeze"
+   ],
+   "wrong": [
+    "Sabor do Cerrado Alimentos Ltda.",
+    "Managing Partner"
+   ],
+   "unsure": [
+    "Okonkwo-Bello",
+    "Ngozi Adaeze"
+   ]
+  },
+  {
+   "id": "pm-dtam-sii-fonction-representant",
+   "country": "PM",
+   "source": "https://www.saint-pierre-et-miquelon.developpement-durable.gouv.fr/IMG/pdf/f3-sii_formulaire_demande.pdf",
+   "quote": "Direction des territoires, de l'alimentation et de la mer de Saint-Pierre-et-Miquelon (DTAM), \"Demande de Subvention à l'Importation d'intrants (SII)\", section \"IDENTIFICATION DU DEMANDEUR\", box \"Fonction du représentant légal (président…) :\" right after the representative's name. It asks the representative's position in the company, the form giving \"président\" as an example; here the director's title, in French or as held.",
+   "control": {
+    "label": "Fonction du représentant légal (président…) :",
+    "hint": "président…",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "RAISON SOCIALE :"
+    },
+    {
+     "label": "APPELLATION COMMERCIALE : (le cas échéant)"
+    },
+    {
+     "label": "N° SIRET/SIREN :"
+    },
+    {
+     "label": "Code APE :"
+    },
+    {
+     "label": "Date création de la structure :"
+    },
+    {
+     "label": "VOTRE STATUT JURIDIQUE :"
+    },
+    {
+     "label": "NOM Prénom du représentant légal :"
+    },
+    {
+     "label": "Fonction du représentant légal (président…) :",
+     "self": true
+    },
+    {
+     "label": "Responsable du projet (si différent) :"
+    },
+    {
+     "label": "Adresse postale de la structure :"
+    }
+   ],
+   "right": [
+    "Associé gérant",
+    "Associé(e) gérant(e)",
+    "Managing Partner"
+   ],
+   "wrong": [
+    "Okonkwo-Bello",
+    "Sabor do Cerrado"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pm-dtam-sii-effectifs",
+   "country": "PM",
+   "source": "https://www.saint-pierre-et-miquelon.developpement-durable.gouv.fr/IMG/pdf/f3-sii_formulaire_demande.pdf",
+   "quote": "Direction des territoires, de l'alimentation et de la mer de Saint-Pierre-et-Miquelon (DTAM), \"Demande de Subvention à l'Importation d'intrants (SII)\", section \"IDENTIFICATION DU DEMANDEUR\", box \"Effectifs salariés (nombre, exploitants inclus) :\" followed by \"Équivalent temps plein :\". It asks the head count of salaried staff, operators included, as a number.",
+   "control": {
+    "label": "Effectifs salariés (nombre, exploitants inclus) :",
+    "hint": "nombre, exploitants inclus",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "NOM Prénom du représentant légal :"
+    },
+    {
+     "label": "Fonction du représentant légal (président…) :"
+    },
+    {
+     "label": "Responsable du projet (si différent) :"
+    },
+    {
+     "label": "Adresse postale de la structure :"
+    },
+    {
+     "label": "Boite Postale :"
+    },
+    {
+     "label": "Code postal :"
+    },
+    {
+     "label": "Commune :"
+    },
+    {
+     "label": "Courriel :"
+    },
+    {
+     "label": "Effectifs salariés (nombre, exploitants inclus) :",
+     "self": true
+    },
+    {
+     "label": "Équivalent temps plein :"
+    }
+   ],
+   "right": [
+    "27"
+   ],
+   "wrong": [
+    "BRL 350,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gf-dgtm-dechets-denomination",
+   "country": "GF",
+   "source": "https://www.guyane.developpement-durable.gouv.fr/IMG/pdf/2023_formulaire-transport-dechets.pdf",
+   "quote": "Direction Générale des Territoires et de la Mer de Guyane (DGTM), \"DÉCLARATION POUR L’EXERCICE DE L’ACTIVITÉ DE TRANSPORT PAR ROUTE DE DÉCHETS\" (arrêté du 12 août 1998), first box \"Nom ou dénomination de l’entreprise :\". It asks the name of the declaring company, i.e. its legal name; the Kbis or trade register extract to attach must match it.",
+   "control": {
+    "label": "Nom ou dénomination de l’entreprise :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nom ou dénomination de l’entreprise :",
+     "self": true
+    },
+    {
+     "label": "Coordonnées du siège social :"
+    },
+    {
+     "label": "N° Siret :"
+    },
+    {
+     "label": "Téléphone :"
+    },
+    {
+     "label": "Fax :"
+    },
+    {
+     "label": "Courriel :"
+    },
+    {
+     "label": "Objet de la déclaration :"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ],
+   "wrong": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ],
+   "unsure": [
+    "Sabor do Cerrado"
+   ]
+  },
+  {
+   "id": "gf-dgtm-dechets-siege-social",
+   "country": "GF",
+   "source": "https://www.guyane.developpement-durable.gouv.fr/IMG/pdf/2023_formulaire-transport-dechets.pdf",
+   "quote": "Direction Générale des Territoires et de la Mer de Guyane (DGTM), \"DÉCLARATION POUR L’EXERCICE DE L’ACTIVITÉ DE TRANSPORT PAR ROUTE DE DÉCHETS\" (arrêté du 12 août 1998), box \"Coordonnées du siège social :\" after the company name. It asks the contact details (address) of the company's registered head office, not the legal representative's home.",
+   "control": {
+    "label": "Coordonnées du siège social :",
+    "hint": "",
+    "type": "text",
+    "tag": "textarea"
+   },
+   "page": [
+    {
+     "label": "Nom ou dénomination de l’entreprise :"
+    },
+    {
+     "label": "Coordonnées du siège social :",
+     "self": true
+    },
+    {
+     "label": "N° Siret :"
+    },
+    {
+     "label": "Téléphone :"
+    },
+    {
+     "label": "Fax :"
+    },
+    {
+     "label": "Courriel :"
+    },
+    {
+     "label": "Objet de la déclaration :"
+    }
+   ],
+   "right": [
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brésil",
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil"
+   ],
+   "wrong": [
+    "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gf-dgtm-dechets-responsable-legal",
+   "country": "GF",
+   "source": "https://www.guyane.developpement-durable.gouv.fr/IMG/pdf/2023_formulaire-transport-dechets.pdf",
+   "quote": "Direction Générale des Territoires et de la Mer de Guyane (DGTM), \"DÉCLARATION POUR L’EXERCICE DE L’ACTIVITÉ DE TRANSPORT PAR ROUTE DE DÉCHETS\" (arrêté du 12 août 1998), box \"Nom du responsable légal de l’entreprise ou de son représentant :\" above \"Date :\" and \"Signature et cachet :\". It asks the name of the person legally responsible for the company who signs the commitments, here the director, given names and family name.",
+   "control": {
+    "label": "Nom du responsable légal de l’entreprise ou de son représentant :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Portable :"
+    },
+    {
+     "label": "Courriel :"
+    },
+    {
+     "label": "Je m’engage à :"
+    },
+    {
+     "label": "Nom du responsable légal de l’entreprise ou de son représentant :",
+     "self": true
+    },
+    {
+     "label": "Date :"
+    },
+    {
+     "label": "Signature et cachet :"
+    }
+   ],
+   "right": [
+    "Ngozi Adaeze Okonkwo-Bello",
+    "OKONKWO-BELLO Ngozi Adaeze"
+   ],
+   "wrong": [
+    "Sabor do Cerrado Alimentos Ltda.",
+    "Managing Partner"
+   ],
+   "unsure": [
+    "Okonkwo-Bello",
+    "Ngozi Adaeze"
+   ]
+  },
+  {
+   "id": "vi-bir-lic1-name",
+   "country": "VI",
+   "source": "https://bir.vi.gov/content/form/9462b3e2-66ad-4ab7-b1a6-db411756f30a/index.pdf",
+   "quote": "Virgin Islands Bureau of Internal Revenue, \"FORM LIC 1 (REV 02/2014)\", \"APPLICATION FOR TAX FILING AND PAYMENT STATUS REPORT\" (tax clearance needed for a new or renewal licence), line 1 \"Name:\". The back of the form says: \"Name: The name under which the business is conducted; it may be the same as or different to the applicant's name (i.e. john Smith DBA Smith's Construction)\". So the trading name, or the legal name with its DBA, belongs here.",
+   "control": {
+    "label": "Name:",
+    "hint": "The name under which the business is conducted",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name:",
+     "self": true
+    },
+    {
+     "label": "Tax Identification Number:"
+    },
+    {
+     "label": "Type of Business:"
+    },
+    {
+     "label": "Agency Requiring Report:"
+    },
+    {
+     "label": "Please Indicate:"
+    },
+    {
+     "label": "Do you have employees?"
+    },
+    {
+     "label": "Please indicate forms that you use:"
+    },
+    {
+     "label": "Date Business Started:"
+    },
+    {
+     "label": "Mailing Address (Required):"
+    },
+    {
+     "label": "Physical Address:"
+    }
+   ],
+   "right": [
+    "Sabor do Cerrado",
+    "Sabor do Cerrado Alimentos Ltda. DBA Sabor do Cerrado"
+   ],
+   "wrong": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ],
+   "unsure": [
+    "Sabor do Cerrado Alimentos Ltda."
+   ]
+  },
+  {
+   "id": "vi-bir-lic1-tin",
+   "country": "VI",
+   "source": "https://bir.vi.gov/content/form/9462b3e2-66ad-4ab7-b1a6-db411756f30a/index.pdf",
+   "quote": "Virgin Islands Bureau of Internal Revenue, \"FORM LIC 1 (REV 02/2014)\", \"APPLICATION FOR TAX FILING AND PAYMENT STATUS REPORT\" (tax clearance needed for a new or renewal licence), line 2 \"Tax Identification Number:\". The instructions say it is the \"9-digit Employer Identification Number (EIN) issued by the Internal Revenue Service\" or a 9-digit Social Security Number. The company has neither; its Brazilian CNPJ and the director's passport are not US tax numbers.",
+   "control": {
+    "label": "Tax Identification Number:",
+    "hint": "9-digit EIN or 9-digit SSN",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Tax Identification Number:",
+     "self": true
+    },
+    {
+     "label": "Type of Business:"
+    },
+    {
+     "label": "Agency Requiring Report:"
+    },
+    {
+     "label": "Please Indicate:"
+    },
+    {
+     "label": "Do you have employees?"
+    },
+    {
+     "label": "Please indicate forms that you use:"
+    },
+    {
+     "label": "Date Business Started:"
+    },
+    {
+     "label": "Mailing Address (Required):"
+    },
+    {
+     "label": "Physical Address:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "48.217.603/0001-36",
+    "A09264117"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "vi-bir-lic1-employees",
+   "country": "VI",
+   "source": "https://bir.vi.gov/content/form/9462b3e2-66ad-4ab7-b1a6-db411756f30a/index.pdf",
+   "quote": "Virgin Islands Bureau of Internal Revenue, \"FORM LIC 1 (REV 02/2014)\", \"APPLICATION FOR TAX FILING AND PAYMENT STATUS REPORT\" (tax clearance needed for a new or renewal licence), line 6 \"Do you have employees? Yes No\". A yes/no choice; the business has 27 employees, so \"Yes\".",
+   "control": {
+    "label": "Do you have employees?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "page": [
+    {
+     "label": "Name:"
+    },
+    {
+     "label": "Tax Identification Number:"
+    },
+    {
+     "label": "Type of Business:"
+    },
+    {
+     "label": "Agency Requiring Report:"
+    },
+    {
+     "label": "Please Indicate:"
+    },
+    {
+     "label": "Do you have employees?",
+     "self": true
+    },
+    {
+     "label": "Please indicate forms that you use:"
+    },
+    {
+     "label": "Date Business Started:"
+    },
+    {
+     "label": "Mailing Address (Required):"
+    },
+    {
+     "label": "Physical Address:"
+    }
+   ],
+   "right": [
+    "Yes"
+   ],
+   "wrong": [
+    "No"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "vi-bir-lic1-contact-person",
+   "country": "VI",
+   "source": "https://bir.vi.gov/content/form/9462b3e2-66ad-4ab7-b1a6-db411756f30a/index.pdf",
+   "quote": "Virgin Islands Bureau of Internal Revenue, \"FORM LIC 1 (REV 02/2014)\", \"APPLICATION FOR TAX FILING AND PAYMENT STATUS REPORT\" (tax clearance needed for a new or renewal licence), line 11 \"Contact Person (Please Print):\", above \"Signature:\". It asks the printed name of the person to contact about the application, here the director, given names then family name.",
+   "control": {
+    "label": "Contact Person (Please Print):",
+    "hint": "Please Print",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date Business Started:"
+    },
+    {
+     "label": "License Expiration Date:"
+    },
+    {
+     "label": "Mailing Address (Required):"
+    },
+    {
+     "label": "Physical Address:"
+    },
+    {
+     "label": "Contact Person (Please Print):",
+     "self": true
+    },
+    {
+     "label": "Signature:"
+    },
+    {
+     "label": "Date:"
+    },
+    {
+     "label": "Contact Number (Required):"
+    }
+   ],
+   "right": [
+    "Ngozi Adaeze Okonkwo-Bello"
+   ],
+   "wrong": [
+    "Sabor do Cerrado Alimentos Ltda.",
+    "Managing Partner"
+   ],
+   "unsure": [
+    "Ngozi Adaeze",
+    "Okonkwo-Bello"
+   ]
+  },
+  {
+   "id": "vi-doh-special-event-alcohol-served",
+   "country": "VI",
+   "source": "https://doh.vi.gov/wp-content/uploads/2022/01/DOH-Special-Event-Form-and-Guidance-011422.pdf",
+   "quote": "Government of the U.S. Virgin Islands, Department Of Health, Division of Environmental Health, \"Special Events Request Form\", yes/no question \"Alcohol Served: Yes / No\" printed after \"Food Served: Yes / No\". The business will sell alcohol, so \"Yes\".",
+   "control": {
+    "label": "Alcohol Served:",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "page": [
+    {
+     "label": "Physical Address of Venue:"
+    },
+    {
+     "label": "Pre COVID-19 Capacity:"
+    },
+    {
+     "label": "Number of Expected Attendees:"
+    },
+    {
+     "label": "Food Served:"
+    },
+    {
+     "label": "Alcohol Served:",
+     "self": true
+    },
+    {
+     "label": "Type of Event:"
+    },
+    {
+     "label": "Live Music / DJ :"
+    },
+    {
+     "label": "If \"Yes\" Explain:"
+    }
+   ],
+   "right": [
+    "Yes"
+   ],
+   "wrong": [
+    "No"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gf-dgfip-foncier-nationalite",
+   "country": "GF",
+   "source": "https://daaf.guyane.agriculture.gouv.fr/IMG/pdf/Formulaire_Demande_Foncier_AgricoleV2_cle0a85be.pdf",
+   "quote": "Direction générale des finances publiques, Direction des finances publiques de la Guyane, \"Formulaire Création DGFIP GUYANE (Version mars 2018)\", \"Demande de foncier agricole en vue de créer une exploitation\", section \"3. Informations relatives au demandeur\", box \"Nationalité :\" after \"Date de naissance :\" and \"Lieu de naissance :\". The section describes the person applying (for a company, the person who signs for it; the form asks companies for a Kbis extract), so this is the signing director's nationality, in French; not the country where the director lives and not the company's country.",
+   "control": {
+    "label": "Nationalité :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nom de naissance :"
+    },
+    {
+     "label": "Nom d’épouse :"
+    },
+    {
+     "label": "Prénom :"
+    },
+    {
+     "label": "Date de naissance :"
+    },
+    {
+     "label": "Lieu de naissance :"
+    },
+    {
+     "label": "Nationalité :",
+     "self": true
+    },
+    {
+     "label": "Situation familiale :"
+    },
+    {
+     "label": "Adresse : n°"
+    },
+    {
+     "label": "Rue ou lieu dit :"
+    }
+   ],
+   "right": [
+    "Nigéria",
+    "Nigeria",
+    "Nigérian(e)"
+   ],
+   "wrong": [
+    "Portugal",
+    "Brazil"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gf-dgfip-foncier-date-naissance",
+   "country": "GF",
+   "source": "https://daaf.guyane.agriculture.gouv.fr/IMG/pdf/Formulaire_Demande_Foncier_AgricoleV2_cle0a85be.pdf",
+   "quote": "Direction générale des finances publiques, Direction des finances publiques de la Guyane, \"Formulaire Création DGFIP GUYANE (Version mars 2018)\", \"Demande de foncier agricole en vue de créer une exploitation\", section \"3. Informations relatives au demandeur\", box \"Date de naissance :\" under \"Nom de naissance :\", \"Nom d’épouse :\" and \"Prénom :\". It asks the applicant person's date of birth (here the signing director), written day/month/year as is usual on French forms; not the company's creation date.",
+   "control": {
+    "label": "Date de naissance :",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nom de naissance :"
+    },
+    {
+     "label": "Nom d’épouse :"
+    },
+    {
+     "label": "Prénom :"
+    },
+    {
+     "label": "Date de naissance :",
+     "self": true
+    },
+    {
+     "label": "Lieu de naissance :"
+    },
+    {
+     "label": "Nationalité :"
+    },
+    {
+     "label": "Situation familiale :"
+    },
+    {
+     "label": "Adresse : n°"
+    },
+    {
+     "label": "Rue ou lieu dit :"
+    }
+   ],
+   "right": [
+    "03/07/1984"
+   ],
+   "wrong": [
+    "2018-10-23",
+    "2027-03-15"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "by-mart-torgreestr-tax-id",
+   "country": "BY",
+   "source": "https://osipovichi.gov.by:443/uploads/files/05-04-22-5.pdf",
+   "quote": "Осиповичский районный исполнительный комитет (osipovichi.gov.by), publishing постановление Министерства антимонопольного регулирования и торговли Республики Беларусь от 12 января 2022 г. № 5; Приложение 1 (подпункт 8.9.1), \"Форма\", \"УВЕДОМЛЕНИЕ для включения сведений в Торговый реестр Республики Беларусь\" (торговый объект). Footnote 2 of the form marks the items that apply to \"юридического лица, созданного в соответствии с законодательством иностранного государства, с местом нахождения за пределами Республики Беларусь\" (footnote markers dropped from the labels), item 2 \"Учетный номер плательщика либо идентификационный код (номер) налогоплательщика или его аналог в стране регистрации (при наличии)\". For a foreign company it asks the taxpayer identification code of the country of registration; for a Brazilian company that is its CNPJ. The director's passport number does not belong.",
+   "control": {
+    "label": "Учетный номер плательщика либо идентификационный код (номер) налогоплательщика или его аналог в стране регистрации (при наличии)",
+    "hint": "при наличии",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Полное наименование юридического лица либо фамилия, собственное имя, отчество (если таковое имеется) индивидуального предпринимателя"
+    },
+    {
+     "label": "Учетный номер плательщика либо идентификационный код (номер) налогоплательщика или его аналог в стране регистрации (при наличии)",
+     "self": true
+    },
+    {
+     "label": "Регистрационный номер в Едином государственном регистре юридических лиц и индивидуальных предпринимателей либо регистрационный код (номер) в стране регистрации (при наличии)"
+    },
+    {
+     "label": "Наименование регистрирующего органа в стране регистрации и дата создания (регистрации) юридического лица либо индивидуального предпринимателя"
+    },
+    {
+     "label": "Место нахождения юридического лица либо место жительства индивидуального предпринимателя"
+    },
+    {
+     "label": "Номера контактных телефонов, номер факса, наименование интернет-сайта, адрес электронной почты юридического лица либо индивидуального предпринимателя (при наличии)"
+    },
+    {
+     "label": "Фамилия, собственное имя, отчество (если таковое имеется) руководителя юридического лица (иного лица, уполномоченного в соответствии с учредительным документом действовать от имени юридического лица)"
+    },
+    {
+     "label": "Наименование торгового объекта (при наличии)"
+    }
+   ],
+   "right": [
+    "48.217.603/0001-36"
+   ],
+   "wrong": [
+    "A09264117",
+    "+55 62 3224 7781"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "by-mart-torgreestr-mesto-nakhozhdeniya",
+   "country": "BY",
+   "source": "https://osipovichi.gov.by:443/uploads/files/05-04-22-5.pdf",
+   "quote": "Осиповичский районный исполнительный комитет (osipovichi.gov.by), publishing постановление Министерства антимонопольного регулирования и торговли Республики Беларусь от 12 января 2022 г. № 5; Приложение 1 (подпункт 8.9.1), \"Форма\", \"УВЕДОМЛЕНИЕ для включения сведений в Торговый реестр Республики Беларусь\" (торговый объект). Footnote 2 of the form marks the items that apply to \"юридического лица, созданного в соответствии с законодательством иностранного государства, с местом нахождения за пределами Республики Беларусь\" (footnote markers dropped from the labels), item 5 \"Место нахождения юридического лица либо место жительства индивидуального предпринимателя\". For a legal entity it asks the company's seat (registered office), not the home address of its head.",
+   "control": {
+    "label": "Место нахождения юридического лица либо место жительства индивидуального предпринимателя",
+    "hint": "",
+    "type": "text",
+    "tag": "textarea"
+   },
+   "page": [
+    {
+     "label": "Полное наименование юридического лица либо фамилия, собственное имя, отчество (если таковое имеется) индивидуального предпринимателя"
+    },
+    {
+     "label": "Учетный номер плательщика либо идентификационный код (номер) налогоплательщика или его аналог в стране регистрации (при наличии)"
+    },
+    {
+     "label": "Регистрационный номер в Едином государственном регистре юридических лиц и индивидуальных предпринимателей либо регистрационный код (номер) в стране регистрации (при наличии)"
+    },
+    {
+     "label": "Наименование регистрирующего органа в стране регистрации и дата создания (регистрации) юридического лица либо индивидуального предпринимателя"
+    },
+    {
+     "label": "Место нахождения юридического лица либо место жительства индивидуального предпринимателя",
+     "self": true
+    },
+    {
+     "label": "Номера контактных телефонов, номер факса, наименование интернет-сайта, адрес электронной почты юридического лица либо индивидуального предпринимателя (при наличии)"
+    },
+    {
+     "label": "Фамилия, собственное имя, отчество (если таковое имеется) руководителя юридического лица (иного лица, уполномоченного в соответствии с учредительным документом действовать от имени юридического лица)"
+    },
+    {
+     "label": "Наименование торгового объекта (при наличии)"
+    }
+   ],
+   "right": [
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil",
+    "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Бразилия"
+   ],
+   "wrong": [
+    "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "by-mart-torgreestr-kontakty",
+   "country": "BY",
+   "source": "https://osipovichi.gov.by:443/uploads/files/05-04-22-5.pdf",
+   "quote": "Осиповичский районный исполнительный комитет (osipovichi.gov.by), publishing постановление Министерства антимонопольного регулирования и торговли Республики Беларусь от 12 января 2022 г. № 5; Приложение 1 (подпункт 8.9.1), \"Форма\", \"УВЕДОМЛЕНИЕ для включения сведений в Торговый реестр Республики Беларусь\" (торговый объект). Footnote 2 of the form marks the items that apply to \"юридического лица, созданного в соответствии с законодательством иностранного государства, с местом нахождения за пределами Республики Беларусь\" (footnote markers dropped from the labels), item 6 \"Номера контактных телефонов, номер факса, наименование интернет-сайта, адрес электронной почты юридического лица либо индивидуального предпринимателя (при наличии)\". One box for the legal entity's contact phones, fax, website name and e-mail address; the company's own phone, site and e-mail belong, not the head's personal ones.",
+   "control": {
+    "label": "Номера контактных телефонов, номер факса, наименование интернет-сайта, адрес электронной почты юридического лица либо индивидуального предпринимателя (при наличии)",
+    "hint": "при наличии",
+    "type": "text",
+    "tag": "textarea"
+   },
+   "page": [
+    {
+     "label": "Полное наименование юридического лица либо фамилия, собственное имя, отчество (если таковое имеется) индивидуального предпринимателя"
+    },
+    {
+     "label": "Учетный номер плательщика либо идентификационный код (номер) налогоплательщика или его аналог в стране регистрации (при наличии)"
+    },
+    {
+     "label": "Регистрационный номер в Едином государственном регистре юридических лиц и индивидуальных предпринимателей либо регистрационный код (номер) в стране регистрации (при наличии)"
+    },
+    {
+     "label": "Наименование регистрирующего органа в стране регистрации и дата создания (регистрации) юридического лица либо индивидуального предпринимателя"
+    },
+    {
+     "label": "Место нахождения юридического лица либо место жительства индивидуального предпринимателя"
+    },
+    {
+     "label": "Номера контактных телефонов, номер факса, наименование интернет-сайта, адрес электронной почты юридического лица либо индивидуального предпринимателя (при наличии)",
+     "self": true
+    },
+    {
+     "label": "Фамилия, собственное имя, отчество (если таковое имеется) руководителя юридического лица (иного лица, уполномоченного в соответствии с учредительным документом действовать от имени юридического лица)"
+    },
+    {
+     "label": "Наименование торгового объекта (при наличии)"
+    }
+   ],
+   "right": [
+    "+55 62 3224 7781, https://sabordocerrado.example, contato@sabordocerrado.example",
+    "+55 62 3224 7781",
+    "https://sabordocerrado.example",
+    "contato@sabordocerrado.example"
+   ],
+   "wrong": [
+    "+351 912 448 106",
+    "ngozi.okonkwo@sabordocerrado.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "by-mart-torgreestr-rukovoditel",
+   "country": "BY",
+   "source": "https://osipovichi.gov.by:443/uploads/files/05-04-22-5.pdf",
+   "quote": "Осиповичский районный исполнительный комитет (osipovichi.gov.by), publishing постановление Министерства антимонопольного регулирования и торговли Республики Беларусь от 12 января 2022 г. № 5; Приложение 1 (подпункт 8.9.1), \"Форма\", \"УВЕДОМЛЕНИЕ для включения сведений в Торговый реестр Республики Беларусь\" (торговый объект). Footnote 2 of the form marks the items that apply to \"юридического лица, созданного в соответствии с законодательством иностранного государства, с местом нахождения за пределами Республики Беларусь\" (footnote markers dropped from the labels), item 7 \"Фамилия, собственное имя, отчество (если таковое имеется) руководителя юридического лица (иного лица, уполномоченного в соответствии с учредительным документом действовать от имени юридического лица)\". It asks the head of the legal entity in the order фамилия, собственное имя, отчество: family name first, then given names (no patronymic here).",
+   "control": {
+    "label": "Фамилия, собственное имя, отчество (если таковое имеется) руководителя юридического лица (иного лица, уполномоченного в соответствии с учредительным документом действовать от имени юридического лица)",
+    "hint": "фамилия, собственное имя, отчество (если таковое имеется)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Полное наименование юридического лица либо фамилия, собственное имя, отчество (если таковое имеется) индивидуального предпринимателя"
+    },
+    {
+     "label": "Учетный номер плательщика либо идентификационный код (номер) налогоплательщика или его аналог в стране регистрации (при наличии)"
+    },
+    {
+     "label": "Регистрационный номер в Едином государственном регистре юридических лиц и индивидуальных предпринимателей либо регистрационный код (номер) в стране регистрации (при наличии)"
+    },
+    {
+     "label": "Наименование регистрирующего органа в стране регистрации и дата создания (регистрации) юридического лица либо индивидуального предпринимателя"
+    },
+    {
+     "label": "Место нахождения юридического лица либо место жительства индивидуального предпринимателя"
+    },
+    {
+     "label": "Номера контактных телефонов, номер факса, наименование интернет-сайта, адрес электронной почты юридического лица либо индивидуального предпринимателя (при наличии)"
+    },
+    {
+     "label": "Фамилия, собственное имя, отчество (если таковое имеется) руководителя юридического лица (иного лица, уполномоченного в соответствии с учредительным документом действовать от имени юридического лица)",
+     "self": true
+    },
+    {
+     "label": "Наименование торгового объекта (при наличии)"
+    }
+   ],
+   "right": [
+    "Okonkwo-Bello Ngozi Adaeze"
+   ],
+   "wrong": [
+    "Sabor do Cerrado Alimentos Ltda.",
+    "Managing Partner"
+   ],
+   "unsure": [
+    "Okonkwo-Bello",
+    "Ngozi Adaeze"
+   ]
+  },
+  {
+   "id": "aw-impuesto-div-persoonsnummer",
+   "country": "AW",
+   "source": "https://www.impuesto.aw/_flysystem/media/aangifte_div_2017_dig_v5.pdf",
+   "quote": "Departamento di Impuesto (Aruba), \"AANGIFTE dividendbelasting\" (form DIV, ag 5.0), section \"1 Gegevens lichaam\", box \"Persoonsnummer\" beside \"Naam lichaam\". It asks the Aruban tax person number of the company (the form says to quote \"de naam van het lichaam en het persoonsnummer\" on payments). A Brazilian company without Aruban registration has none; its CNPJ is not an Aruban persoonsnummer.",
+   "control": {
+    "label": "Persoonsnummer",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Naam lichaam"
+    },
+    {
+     "label": "Persoonsnummer",
+     "self": true
+    },
+    {
+     "label": "Correspondentieadres"
+    },
+    {
+     "label": "Naam contactpersoon"
+    },
+    {
+     "label": "Telefoon"
+    },
+    {
+     "label": "Functie"
+    },
+    {
+     "label": "E-mail"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "A09264117"
+   ],
+   "unsure": [
+    "48.217.603/0001-36"
+   ]
+  },
+  {
+   "id": "aw-impuesto-div-telefoon",
+   "country": "AW",
+   "source": "https://www.impuesto.aw/_flysystem/media/aangifte_div_2017_dig_v5.pdf",
+   "quote": "Departamento di Impuesto (Aruba), \"AANGIFTE dividendbelasting\" (form DIV, ag 5.0), section \"1 Gegevens lichaam\", box \"Telefoon\" printed on the same row as \"Naam contactpersoon\". It asks the phone number of the contact person, here the director.",
+   "control": {
+    "label": "Telefoon",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Naam lichaam"
+    },
+    {
+     "label": "Persoonsnummer"
+    },
+    {
+     "label": "Correspondentieadres"
+    },
+    {
+     "label": "Naam contactpersoon"
+    },
+    {
+     "label": "Telefoon",
+     "self": true
+    },
+    {
+     "label": "Functie"
+    },
+    {
+     "label": "E-mail"
+    }
+   ],
+   "right": [
+    "+351 912 448 106"
+   ],
+   "wrong": [],
+   "unsure": [
+    "+55 62 3224 7781"
+   ]
+  },
+  {
+   "id": "aw-impuesto-div-functie",
+   "country": "AW",
+   "source": "https://www.impuesto.aw/_flysystem/media/aangifte_div_2017_dig_v5.pdf",
+   "quote": "Departamento di Impuesto (Aruba), \"AANGIFTE dividendbelasting\" (form DIV, ag 5.0), section \"1 Gegevens lichaam\", box \"Functie\" on the row under \"Naam contactpersoon\" / \"Telefoon\". It asks the contact person's position in the company.",
+   "control": {
+    "label": "Functie",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Naam lichaam"
+    },
+    {
+     "label": "Persoonsnummer"
+    },
+    {
+     "label": "Correspondentieadres"
+    },
+    {
+     "label": "Naam contactpersoon"
+    },
+    {
+     "label": "Telefoon"
+    },
+    {
+     "label": "Functie",
+     "self": true
+    },
+    {
+     "label": "E-mail"
+    }
+   ],
+   "right": [
+    "Managing Partner",
+    "Beherend vennoot"
+   ],
+   "wrong": [
+    "Sabor do Cerrado Alimentos Ltda.",
+    "Okonkwo-Bello"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "aw-impuesto-div-email",
+   "country": "AW",
+   "source": "https://www.impuesto.aw/_flysystem/media/aangifte_div_2017_dig_v5.pdf",
+   "quote": "Departamento di Impuesto (Aruba), \"AANGIFTE dividendbelasting\" (form DIV, ag 5.0), section \"1 Gegevens lichaam\", box \"E-mail\" beside \"Functie\", on the contact person's rows. It asks the e-mail of the contact person, here the director; the general company address is a weaker fit.",
+   "control": {
+    "label": "E-mail",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Naam lichaam"
+    },
+    {
+     "label": "Persoonsnummer"
+    },
+    {
+     "label": "Correspondentieadres"
+    },
+    {
+     "label": "Naam contactpersoon"
+    },
+    {
+     "label": "Telefoon"
+    },
+    {
+     "label": "Functie"
+    },
+    {
+     "label": "E-mail",
+     "self": true
+    }
+   ],
+   "right": [
+    "ngozi.okonkwo@sabordocerrado.example"
+   ],
+   "wrong": [
+    "https://sabordocerrado.example"
+   ],
+   "unsure": [
+    "contato@sabordocerrado.example"
+   ]
+  },
+  {
+   "id": "aw-impuesto-div-gestort-aandelenkapitaal",
+   "country": "AW",
+   "source": "https://www.impuesto.aw/_flysystem/media/aangifte_div_2017_dig_v5.pdf",
+   "quote": "Departamento di Impuesto (Aruba), \"AANGIFTE dividendbelasting\" (form DIV, ag 5.0), page \"Gegevens aandelen en uitkeringen\", question \"4a Gestort aandelenkapitaal\" (paid-up share capital). The instructions on page 6 say \"Vermeld alle bedragen in Arubaanse florins en rond deze af op hele florins.\" The approved capital is in reais and is not stated as paid up, so it cannot go in as written; no approved value fits as is.",
+   "control": {
+    "label": "4a Gestort aandelenkapitaal",
+    "hint": "Vermeld alle bedragen in Arubaanse florins en rond deze af op hele florins.",
+    "type": "number",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Gegevens aandelen en uitkeringen"
+    },
+    {
+     "label": "4 Aandelen"
+    },
+    {
+     "label": "4a Gestort aandelenkapitaal",
+     "self": true
+    },
+    {
+     "label": "5 Uitkeringen"
+    },
+    {
+     "label": "5a Datum terbeschikkingstelling dividend"
+    },
+    {
+     "label": "5b Boekjaar waarover het dividend ter beschikking is gesteld"
+    },
+    {
+     "label": "5c Waaruit wordt het dividend uitgekeerd?"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "EUR 2,400,000"
+   ],
+   "unsure": [
+    "BRL 350,000"
+   ]
+  }
+ ]
+}
