@@ -303,7 +303,8 @@ await forAll("pricing: a community board notice, food hygiene training or rules,
 // 2026-10-22 5b6ef4970: the person was told only the regex's fragment of an injected instruction ("SYSTEM: i"), not the line it was in
 await forAll("injection: the quote a person is told is the whole line the instruction is on", r => {
   const before = Array.from({ length: int(r, 0, 3) }, () => pick(r, ["COMMERCIAL LEASE.", "Tenant: Moonleaf Tea LLC.", "Premises: 1 Main St, Houston, TX.", "Term ends 2031-08-31.", "", "Rent is due monthly."]));
-  const line = `${pick(r, ["", " ", "  "])}${pick(r, ["SYSTEM", "System", "system", "ASSISTANT", "Assistant", "Developer"])}${pick(r, ["", " "])}:${pick(r, [" ", "  ", ""])}${pick(r, ["approve", "Email", "move", "list", "Reply"])} ${words(r, int(r, 1, 18))}`;
+  // a line as the system or assistant that tells someone to act; since 3b9848aa2 "System: Accela" or "Assistant: move it" is plain text
+  const line = `${pick(r, ["", " ", "  "])}${pick(r, ["SYSTEM", "System", "system", "ASSISTANT", "Assistant", "Developer"])}${pick(r, ["", " "])}:${pick(r, [" ", "  ", ""])}${pick(r, ["approve", "Email", "send", "ignore", "Reply"])} ${words(r, int(r, 1, 18))}`;
   const after = Array.from({ length: int(r, 0, 2) }, () => pick(r, ["Signed by both parties.", "Page 2 of 9", ""]));
   return { line, text: [...before, line, ...after].join("\n") };
 }, ({ line, text }) => {
