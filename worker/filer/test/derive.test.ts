@@ -1864,7 +1864,7 @@ test("a box for a person by role takes the name approved in parts, joined, and n
   for (const v of ["Nour Amira", "El-Masry"]) assert.equal(ok(v, tc, [tc, box("Business Name")]), false, v);
 });
 
-test("a contact person's box takes no company's name, \"Bus.\" is the business's, and half a name goes in no box for a whole one (world sets, 2026-12-07)", () => {
+test("a contact person's box takes no company's name, \"Bus.\" is the business's, half a name goes in no box for a whole one, and a count only in a box for the same thing (world sets, 2026-12-07)", () => {
   const ok = (v: string, c: Control, page: Control[] = [c]) => !!fieldFor(v, K, c, page, "https://www.example.gov/form");
   // a contact person is a person: Micronesia's "2. Contact Person:" and its kind in other languages take no company's
   // name, registered or trading; a box that offers a firm too still does
@@ -1881,6 +1881,18 @@ test("a contact person's box takes no company's name, \"Bus.\" is the business's
   assert.ok(ok("Nour Amira", box("Given names")));
   assert.ok(ok("El-Masry", box("Surname")));
   assert.ok(ok("El-Masry", box("Remarks")));
+  // a count is of one thing: the employees never in St Helena's "How many directors will there be at incorporation?",
+  // Pakistan's "Telephone number with number of lines." or a box for the seating area in square feet; a box that only
+  // names directors or lines counts nothing, and takes no count, while directors' fees still take money
+  for (const l of ["How many directors will there be at incorporation?", "Telephone number with number of lines.", "Number of shareholders", "Anzahl der Gesellschafter"]) assert.equal(ok("18", box(l)), false, l);
+  assert.ok(ok("18", box("Number of employees")));
+  const S: Payload = { fields: [["Seating capacity", "30"], ["Number of directors", "2"], ["Share capital", "¥9,000,000"]].map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const okS = (v: string, l: string) => !!fieldFor(v, S, box(l), [box(l)], "https://www.example.gov/form");
+  assert.equal(okS("30", "What is the size in square feet of the seating area?"), false);
+  assert.ok(okS("30", "Number of seats"));
+  assert.ok(okS("2", "How many directors will there be at incorporation?"));
+  assert.equal(okS("2", "Director's residential address"), false);
+  assert.ok(okS("¥9,000,000", "Directors' fees (¥)"));
   // where only one part is approved, it is the whole name that is known, and a name box takes it
   const G: Payload = { fields: [{ label: { en: "Director's given names", zh: "" }, value: "Nour Amira" }] };
   assert.ok(!!fieldFor("Nour Amira", G, box("Name"), [box("Name")], "https://www.example.gov/form"));

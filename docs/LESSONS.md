@@ -4769,19 +4769,25 @@ person by their role was left out, though forms name the person far more often t
 - A set's unsure values count as wrong when it is scored; a new rule that lets a value in is checked against them too
   (Palau's "Applicant(s) Name", unsure for the director, is why a trading-name box doesn't count).
 
-## 2026-12-07: half a name went into boxes for a whole one, and a company's name into a contact person's
+## 2026-12-07: half a name went into boxes for a whole one, a company's name into a contact person's, and a count of employees into one for directors
 
 **What happened.** With a director's given names and family name approved apart, either part alone went into a box
 that asks for a whole name without saying "full name": Belize's "Owner(s) Name(s):" and "Tour Operator Name :",
 Faroese "Navn:", Dominica's and Ethiopia's "Applicant's name", Montenegro's "Skraćeni naziv /Ime". Micronesia's "2.
-Contact Person:" took the company's registered and trading names, and Palau's "Bus. Tel:" the director's phone.
+Contact Person:" took the company's registered and trading names, and Palau's "Bus. Tel:" the director's phone. The count
+of employees went into St Helena's "How many directors will there be at incorporation?" and Pakistan's "Telephone
+number with number of lines.", and the seating capacity into "What is the size in square feet of the seating area?".
 
 **Why.** A lone part was kept out only of boxes the filer read as a whole name's by their wording or the person's role;
 a box that just says "Name" in any language took any part. A contact person was read as a name box but not a person's,
-and "Bus." was no word for a business.
+and "Bus." was no word for a business. A count was matched to a box by what both count, and the filer knew no word for
+directors or phone lines, nor that a box measured in square feet takes an area and not a count.
 
 **Rules.**
 - A box that asks for a name and names no part takes no part alone of a name whose other part is approved too: half a
   name is a wrong name. Where only one part is approved, that part is all that is known, and a name box takes it.
 - A contact person is a person: no company's name goes in their box, unless the box offers a firm too.
 - An abbreviation counts as the word it shortens ("Bus." for business) where a form prints it before a kind of value.
+- A count goes only in a box for a count of the same thing (staff, seats, directors, phone lines), and never in a box
+  that names a unit of area. A word for what is counted that boxes also use for other things (a director, a line) says
+  what a count is of, never that a box asks for a count: "Director's address" takes no number.

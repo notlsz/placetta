@@ -104,7 +104,8 @@
 // Person", "Applicant's Name" beside the business's own name box) takes the director's name joined from its parts,
 // 45, 47, 0 and 67 (and world-2's 48 and 62 became 50 and 66: "Name of Director", "Name as in passport"); after a
 // contact person's box takes no company's name, "Bus." is the business's, and a box for a whole name takes no part of
-// a name approved in parts alone, 45, 47, 0 and 60 (and 402 values let in across all sets became 385).
+// a name approved in parts alone, and a count of employees goes in no box for directors, phone lines or an area, 45,
+// 47, 0 and 59 (and 402 values let in across all sets became 382).
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -534,8 +535,10 @@ test("held-out boxes from 15 more countries, collected blind: a box takes only a
     // box for a whole one (Faroese "Navn:", Montenegrin "Skraćeni naziv /Ime")
     "fm-roc-corporation-annual-report-contact-person: Kōyō Senzai K.K.", "fm-roc-corporation-annual-report-contact-person: Koyo",
     "pw-brt-tax001a-business-telephone: +47 21 09 44 61", "fo-taks-v01-virki-navn: Nour Amira", "fo-taks-v01-virki-navn: El-Masry",
-    "me-poreska-uprava-jpr-skraceni-naziv-ime: Nour Amira", "me-poreska-uprava-jpr-skraceni-naziv-ime: El-Masry"]) assert.ok(!s.placed_in.includes(v), v);
-  assert.equal(s.placed_in.length, 60);
+    "me-poreska-uprava-jpr-skraceni-naziv-ime: Nour Amira", "me-poreska-uprava-jpr-skraceni-naziv-ime: El-Masry",
+    // nor the count of employees in "How many directors will there be at incorporation?"
+    "sh-companies-registry-form1-number-of-directors: 18"]) assert.ok(!s.placed_in.includes(v), v);
+  assert.equal(s.placed_in.length, 59);
   // a director's name approved in parts goes joined into a box for a person by role: "Director Name", "2. Contact
   // Person:", "Applicant's Name" over "Business Name", and a bare "Name" under "Details of applicant"
   for (const v of ["sb-ird-taa1a-schedule-director-name: Nour Amira El-Masry", "fm-roc-corporation-annual-report-contact-person: Nour Amira El-Masry",

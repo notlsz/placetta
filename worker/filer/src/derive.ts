@@ -2592,7 +2592,7 @@ function boxKinds(c: FieldText, site?: string): Set<Kind> {
   if (DATE_WORD.test(own) || WHEN_ASK.test(own) || START_WHEN.test(own)) k.add("date");
   if (NAME_WORDS.test(own) || NAME_LABEL.test(own) || LEGAL_NAME_BOX.test(own) || TRADE_NAME.test(own)) k.add("name");
   if (countryWordIn({ ...c, name: "", id: "" }, site) || JURIS_WORDS.test(own)) k.add("country");
-  if (COUNT_WORDS.test(own) || kindsIn(COUNT_KINDS, own).size || BARE_NUMBER.test(own)) k.add("count");
+  if (COUNT_WORDS.test(own) || kindsIn(COUNT_NOUNS, own).size || BARE_NUMBER.test(own)) k.add("count");
   if (MONEY_BOX.test(own) || CUR_GENERIC.test(own)) k.add("money");
   if (POSITION_BOX.test(own)) k.add("position");
   // an ID box by its own words, leaving out the number word of a phone or a count and what a date is of
@@ -2671,7 +2671,7 @@ function numberMisfits(label: string, v: string, c: FieldText): boolean {
     const named = boxCurrency(c, own);
     if (named && !named.some((x) => a.cur!.includes(x))) return true;
     if (SCALES.some(([re]) => re.test(own))) return true;
-    return !named && !MONEY_BOX.test(box) && !CUR_GENERIC.test(own) && kindsIn(COUNT_KINDS, box).size > 0;
+    return !named && !MONEY_BOX.test(box) && !CUR_GENERIC.test(own) && kindsIn(COUNT_NOUNS, box).size > 0;
   }
   if (!/^\d{1,7}$/.test(v)) return false;
   // a count of the whole never goes in a box for a part of it ("Local (Male):", "Number of female employees"), unless
@@ -2679,6 +2679,9 @@ function numberMisfits(label: string, v: string, c: FieldText): boolean {
   if (COUNT_PART.test(own) && !COUNT_PART.test(label)) return true;
   const y = kindsIn(COUNT_KINDS, label);
   if (!y.size) return false;
+  // a count never goes in a box for an area or a length, whatever it is of ("What is the size in square feet of the
+  // seating area?" takes no count of seats)
+  if (unitIn(own) && !unitIn(label)) return true;
   const x = kindsIn(COUNT_KINDS, box);
   if (x.size) return ![...x].some((k) => y.has(k));
   return !!(boxCurrency(c, own) || unitIn(own) || kindsIn(MONEY_KINDS, box).size);
@@ -3035,7 +3038,15 @@ const COUNT_KINDS: [string, RegExp][] = [
   ["beds", /(?<![\p{L}])(beds?|betten|lits|camas|letti|bedden|leitos|vuodepaik\p{L}*|[łl][óo][żz]ek|[łl][óo][żz]ka)(?![\p{L}])|床位|病床|병상/iu],
   ["vehicles", /(?<![\p{L}])(vehicles?|cars|trucks|lorries|taxis|taxicabs|cabs|buses|coaches|fahrzeuge?|v[ée]hicules?|veh[íi]culos?|veicoli|voertuigen|ve[íi]culos?|ajoneuvo\p{L}*|pojazd\p{L}*)(?![\p{L}])|车辆|車両|車輛|차량/iu],
   ["occupancy", /(?<![\p{L}])(occupan(cy|ts?)|occupant load|max(imum)? (number of )?(persons|people|guests|patrons)|aforo|capienza|lota[çc][ãa]o|personenzahl|capacit[ée] d'accueil)(?![\p{L}])|収容人数|定員|수용 ?인원/iu],
+  // the people who run or own a company, as against its staff: St Helena's "How many directors will there be at
+  // incorporation?" takes no count of employees
+  ["officers", /(?<![\p{L}])(directors?|shareholders?|stockholders?|partners?|members?|officers?|trustees?|founders?|administrateurs?|associ[ée]s|actionnaires|socios|accionistas|gesellschafter\p{L}*|gesch[äa]ftsf[üu]hrer\p{L}*|vennoten|bestuurders)(?![\p{L}])|取締役|役員|株主|董事|股东|股東|이사|주주/iu],
+  // a phone's lines: Pakistan's "Telephone number with number of lines." takes no count of employees
+  ["lines", /(?<![\p{L}])(lines|l[íi]neas|lignes|leitungen|linee|linhas|lijnen)(?![\p{L}])|回線|线路|線路|회선/iu],
 ];
+// the things a box counts by naming them alone ("Seats", "Rooms"): a director or a line is named in boxes that count
+// nothing ("Director's address", "Directors' fees", "Address lines"), so they mark what a count is of, never a count box
+const COUNT_NOUNS = COUNT_KINDS.filter(([k]) => k !== "officers" && k !== "lines");
 const TIME_WORDS = /(?<![\p{L}])(years?|months?|weeks?|days?|hours?|yrs?|jahre?n?|monate?n?|ans?|ann[ée]es?|mois|a[ñn]os?|meses|anni|mesi|jaar|jaren|maanden|anos|vuotta|år|lat)(?![\p{L}])|年|月|日|時間|년|개월|%/iu;
 const IN_PLACE = /(?<![\p{L}])(?:in|au|aux|en|im|à|nel|nella|em|no|na|w|i)\s+(?:the\s+)?(\p{Lu}[\p{L}'’-]+)/u;
 function countRenderings(value: string, label: string, c: FieldText): string[] {

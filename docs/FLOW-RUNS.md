@@ -165,14 +165,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
-### 2026-12-07: half a name in no box for a whole one, and no company's name for a contact person
+### 2026-12-07: half a name in no box for a whole one, no company's name for a contact person, a count of one thing
 
-Of the 402 approved values still let into boxes they are wrong for, 17 were plain mistakes: a director's given names or
+Of the 402 approved values still let into boxes they are wrong for, 20 were plain mistakes: a director's given names or
 family name alone in a box that asks for a whole name ("Owner(s) Name(s):", "Navn:", "Applicant's name"), the company's
-names in Micronesia's "2. Contact Person:", and the director's phone in Palau's "Bus. Tel:". Now a box that asks for a
-name and names no part takes no part alone where the rest of the name is approved, a contact person's box takes no
-company's name, and "Bus." is the business's. Across all 18 sets: 402 to 385, with 602 boxes and 1,100 right values
-kept and no wrong value let in. docs/LESSONS.md has the rules.
+names in Micronesia's "2. Contact Person:", the director's phone in Palau's "Bus. Tel:", and a count of employees or
+seats in a box for directors, phone lines or an area in square feet. Now a box that asks for a name and names no part
+takes no part alone where the rest of the name is approved, a contact person's box takes no company's name, "Bus." is
+the business's, and a count goes only in a box for the same thing. Across all 18 sets: 402 to 382, with 602 boxes and
+1,100 right values kept and no wrong value let in. docs/LESSONS.md has the rules.
 
 ### 2026-12-07: a director's name joined for a box that names the person by role
 
