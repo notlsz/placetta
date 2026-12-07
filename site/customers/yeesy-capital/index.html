@@ -134,58 +134,79 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5.4vw,60px);lin
 .lang button[aria-pressed="true"]{color:var(--ink)}
 nav a[aria-current="page"]{color:var(--ink)}
 .cs{padding-bottom:40px}
+.cs:has(> .coc:last-child){padding-bottom:0}
 .sec{margin-top:clamp(88px,11vw,152px)}
 .kick{margin:0 0 14px;font-size:14px;line-height:1.4;color:var(--ink2)}
 .h2{margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(34px,4.2vw,52px);line-height:1.08;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
 .lede{margin:16px 0 0;max-width:640px;font-size:18px;line-height:1.5;color:var(--ink2)}
 html[lang^="zh"] .h2{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.25}
 .ink{filter:brightness(0);opacity:.78}
-/* hero (claude.com/customers): two panels, each a photo above a seam and open air below. Scrolling at the top of the
-   page wipes the first panel away from the bottom and shows the second; one more scroll lets the page go. */
+/* hero (claude.com/customers, its CountOnHero read off the live page on Dec 7): a stack of panels, each a photo with
+   the first half of a sentence on it and a sky that rises to the name's baseline with the second half. Rows sit in two
+   copies, .la on the photo and .lb on the sky (clipped at the seam), so the name is cut by the seam exactly where the
+   sky meets the photo. /count-on.js moves it all; without it (reduced motion) this is the finished panel. */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero{padding:clamp(16px,2.4vw,28px) 0 0}
 .hero h1{margin:0 0 14px;font-family:var(--sans);font-size:15px;font-weight:500;color:var(--ink2)}
-.band{--bh:max(540px,min(calc(100vh - var(--top,134px)),860px));position:relative;overflow:hidden;height:var(--bh);background:#7F8BB0;isolation:isolate}
+.band{--bh:max(540px,min(calc(100vh - var(--top,134px)),860px));position:relative;overflow:hidden;height:var(--bh);background:#141413;isolation:isolate}
 @supports (height:100svh){.band{--bh:max(540px,min(calc(100svh - var(--top,134px)),860px))}}
-.band::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.32;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.panel{position:absolute;inset:0;clip-path:inset(0 0 0 0);transition:clip-path .95s cubic-bezier(.72,0,.18,1);will-change:clip-path}
-.panel.gone{clip-path:inset(0 0 100% 0)}
-.band.still .panel,.band.still .big .w{transition:none!important}
-.bg1{position:absolute;left:0;right:0;top:0;height:var(--seam,52%);overflow:hidden;background:var(--c1)}
-.bg1::after{content:"";position:absolute;inset:0;background:rgba(20,18,16,.14)}
-.bg2{position:absolute;left:0;right:0;top:var(--seam,52%);bottom:0;overflow:hidden;background:var(--c2)}
-.drift{position:absolute;inset:0;transform:translate3d(calc(var(--mx,0) * -12px),calc(var(--my,0) * -7px),0);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.bg2 .drift{transform:translate3d(calc(var(--mx,0) * 7px),calc(var(--my,0) * 4px),0)}
-.pic{position:absolute;inset:-4% -6%;background-size:cover;background-repeat:no-repeat;animation:pan 26s ease-in-out infinite alternate}
-.bg2 .pic{animation:pan2 44s ease-in-out infinite alternate}
-@keyframes pan{from{transform:translate3d(-2.4%,0,0) scale(1.02)}to{transform:translate3d(2.4%,0,0) scale(1.06)}}
-@keyframes pan2{from{transform:translate3d(2%,0,0)}to{transform:translate3d(-2%,0,0)}}
-.lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(24px,4.5vh,56px) 24px calc(clamp(24px,4vh,48px) + 78px);text-align:center}
-.big{display:flex;flex-direction:column;align-items:center;margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(34px,min(5.4vw,calc((var(--bh) - 230px) / 8.5)),80px);line-height:.98;letter-spacing:-.035em;color:#fff;text-shadow:0 1px 18px rgba(10,20,40,.16)}
-.big .w{display:block;opacity:0;transform:translateY(.22em);transition:opacity .55s var(--d),transform .55s var(--d)}
-.panel.in .big .w{opacity:1;transform:none}
-.big .lgl{display:flex;align-items:center;justify-content:center;height:1.08em;margin:.04em 0}
-.big .nm{font-weight:650;letter-spacing:-.025em}
-html[lang^="zh"] .big .nm{font-weight:700}
-.big .lg{display:inline-flex;align-items:center;height:.86em}
-.big .lg.pl svg{height:.8em;width:auto;display:block;fill:#fff;color:#fff}
-html[lang^="zh"] .big{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.15}
-.hud{position:absolute;left:0;right:0;bottom:clamp(24px,4vh,48px);z-index:5;display:flex;justify-content:center}
+.band::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;opacity:.32;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.panel{position:absolute;inset:0;overflow:hidden;will-change:transform}
+.panel + .panel{transform:translateY(100%)}
+.sh{position:absolute;left:0;right:0;top:0;height:100%;overflow:hidden}
+.pho{z-index:1}
+.pho::after{content:"";position:absolute;inset:0;background:rgba(20,18,16,.22)}
+.sk{z-index:3;top:calc(var(--seam,58%) + var(--sd,0px));will-change:transform}
+/* the sky's edge: a hairline, as the paper strip on theirs */
+.sk::before{content:"";position:absolute;left:0;right:0;top:0;z-index:4;height:1px;background:rgba(255,255,255,.26);pointer-events:none}
+.sk .fill{position:absolute;left:0;right:0;top:calc(-1 * var(--cross,48px) - 16px);bottom:var(--seam,58%)}
+.sk .fill::after{content:"";position:absolute;inset:0;background:rgba(16,24,40,.3)}
+.drift{position:absolute;inset:0}
+.pho .drift{translate:calc(var(--mx,0) * 14px) calc(var(--my,0) * 14px)}
+.sk .drift{translate:calc(var(--mx,0) * 6px) calc(var(--my,0) * 6px)}
+.pic{position:absolute;inset:-8% -4%;background-size:cover;background-repeat:no-repeat;will-change:transform}
+.wipe{position:absolute;left:0;right:0;top:0;z-index:28;height:1px;background:rgba(255,255,255,.3);opacity:0;pointer-events:none}
+.lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(24px,4.5vh,56px) 24px calc(clamp(24px,4vh,48px) + 78px);text-align:center;pointer-events:none;font-family:var(--serif);font-size:clamp(34px,min(5.4vw,calc((var(--bh) - 230px) / 8.5)),80px);color:#fff}
+.la{z-index:2}
+.lb{z-index:4;clip-path:polygon(0 var(--seam,58%),100% var(--seam,58%),100% 100%,0 100%)}
+.row{flex:0 0 auto;display:block;line-height:.98}
+.row.off{visibility:hidden}
+.ln{--ls:-.02;display:inline-block;font-weight:500;letter-spacing:calc(var(--ls) * 1em);word-spacing:max(0em,(-.02 - var(--ls)) * 2em);white-space:nowrap;-webkit-text-stroke:calc(var(--st,0) * 1em) currentColor;text-shadow:0 1px 18px rgba(10,20,40,.16)}
+.la .ln{font-weight:300}
+.la .r-name .ln{font-weight:calc(300 + var(--nw,1) * 200)}
+.bl{display:inline-block;width:0;height:0;vertical-align:baseline}
+.r-logo{display:flex;align-items:center;justify-content:center;height:1.08em;margin-top:.06em}
+.r-logo .ln{display:flex;align-items:center}
+.lg{display:inline-flex;align-items:center;height:.86em}
+.lg svg{height:.8em;width:auto;display:block;fill:#fff;color:#fff}
+html[lang^="zh"] .lock{font-family:var(--zhserif);line-height:1.15}
+html[lang^="zh"] .ln{--ls:0;letter-spacing:0;word-spacing:0}
+html[lang^="zh"] .la .ln{font-weight:400}
+html[lang^="zh"] .la .r-name .ln{font-weight:calc(400 + var(--nw,1) * 100)}
+html[lang^="zh"] .row{line-height:1.15}
+/* until the serif and the first photo are in (4s at most), the words wait */
+.band:not([data-ready]) .lock{visibility:hidden;animation:cohShow 0s 4s forwards}
+@keyframes cohShow{to{visibility:visible}}
+.band[data-measure] .panel,.band[data-measure] .lock,.band[data-measure] .row,.band[data-measure] .ln{transform:none!important;translate:none!important}
+.band[data-measure] .panel{clip-path:none!important;visibility:visible!important}
+.hud{position:absolute;left:0;right:0;bottom:clamp(24px,4vh,48px);z-index:32;display:flex;justify-content:center}
 .hcta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:clamp(24px,3.4vh,40px)}
 .hud .hcta{margin-top:0}
+.hud #heroLink{transition:opacity .3s,visibility .3s}
+.hud.moving #heroLink{opacity:0;visibility:hidden}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
 .btn.w{background:#fff;color:var(--ink)}
 .btn.dk{background:#14161A;color:#fff}
 .btn i{font-style:normal;transition:transform .2s}.btn:hover i{transform:translateX(3px)}
 .tl{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:15px}
 .tl i{font-style:normal;transition:transform .2s}.tl:hover i{transform:translateX(3px)}
-/* which of the two is showing: two short bars on the right edge, the way a scroll reads */
-.dots{position:absolute;right:clamp(14px,2vw,28px);top:50%;z-index:5;display:flex;flex-direction:column;gap:8px;transform:translateY(-50%)}
+/* which panel is showing: short bars on the right edge, the way a scroll reads */
+.dots{position:absolute;right:clamp(14px,2vw,28px);top:50%;z-index:32;display:flex;flex-direction:column;gap:8px;transform:translateY(-50%)}
 .dots button{width:15px;height:26px;padding:0 6px;border:0;background:none;cursor:pointer}
 .dots button b{display:block;width:3px;height:100%;border-radius:2px;background:rgba(255,255,255,.5);box-shadow:0 1px 6px rgba(15,20,30,.28);transition:background .3s}
 .dots button.on b{background:#fff}
-@media (max-width:767px){.big{font-size:clamp(32px,min(9.6vw,calc((var(--bh) - 230px) / 8.5)),80px)}}
-@media (prefers-reduced-motion:reduce){.panel,.big .w,.drift{transition:none}.pic{animation:none}}
+@media (max-width:767px){.lock{font-size:clamp(32px,min(9.6vw,calc((var(--bh) - 230px) / 8.5)),80px)}}
+@media (prefers-reduced-motion:reduce){.hud #heroLink{transition:none}}
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:clamp(56px,7vw,96px)}
 .stats div{display:flex;flex-direction:column;gap:10px}
@@ -309,6 +330,25 @@ html[lang^="zh"] .nw h3{font-family:var(--zhserif);font-weight:500;font-size:20p
 .end p{margin:0;max-width:560px;font-size:18px;line-height:1.5;color:rgba(255,255,255,.72)}
 .end .hcta{margin-top:12px}
 .end .tl{color:#fff}
+/* "Count on Placetta" (claude.com/customers' closing band, its CountOnCloser read off the live page on Dec 7): the
+   width of the page, a sky photo that drifts as it scrolls by, the words heavy and tight that open up as the band
+   comes into view (/count-on.js). Without the script, or with reduced motion, this is how it ends. */
+.coc{position:relative;isolation:isolate;overflow:hidden;margin-top:clamp(88px,11vw,152px);padding:clamp(96px,10vw,120px) 0;background:#141413;color:#FAF9F5;text-align:center}
+.coc-ph{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.coc-ph::after{content:"";position:absolute;inset:0;background:rgba(16,22,34,.44)}
+.coc-dr{position:absolute;left:0;right:0;top:-8%;bottom:-8%;will-change:transform}
+.coc-dr .pic{inset:0;background-position:center 42%}
+.coc-in{display:flex;flex-direction:column;align-items:center}
+.coc-h{display:flex;align-items:baseline;justify-content:center;margin:0 0 .42em;font-family:var(--serif);font-weight:400;font-size:clamp(30px,min(calc(max(520px,100vh - 72px) * .09),9.4vw),112px);line-height:1;letter-spacing:0;white-space:nowrap;color:#FAF9F5;text-shadow:0 2px 24px rgba(10,16,30,.18)}
+.coc-h .cl{--ls:0;display:inline-block;letter-spacing:calc(var(--ls) * 1em);word-spacing:max(0em,var(--ls) * -2em);-webkit-text-stroke:calc(var(--st,0) * 1em) currentColor;white-space:nowrap}
+.coc-mk{display:inline-block;flex:0 0 auto;height:.72em;width:auto;margin:0 .2em 0 .22em;fill:currentColor;align-self:baseline;overflow:visible}
+.coc-p{margin:0 auto;max-width:36ch;font-size:clamp(17px,1.35vw,19px);line-height:1.6;color:#FAF9F5;text-wrap:balance;text-shadow:0 1px 16px rgba(10,16,30,.3)}
+.coc-cta{display:flex;justify-content:center;gap:12px;margin-top:32px}
+.coc-cta:has(:focus-visible){opacity:1!important;transform:none!important}
+html[lang^="zh"] .coc-h{font-family:var(--zhserif);font-weight:500;letter-spacing:.02em}
+html[lang^="zh"] .coc-h .cl{font-synthesis:none}
+html[lang^="zh"] .coc-p{word-break:keep-all;max-width:30em}
+@media (max-width:567px){.coc{padding:88px 0}.coc-cta{flex-direction:column;align-self:stretch;gap:10px}.coc-cta .btn{width:100%}}
 @media (max-width:1023px){.fq,.sg,.nw{grid-template-columns:repeat(2,minmax(0,1fr))}.fq .card:nth-child(3){display:none}.bt{grid-template-columns:minmax(0,1fr)}.bt .ph{aspect-ratio:16/10}}
 @media (max-width:767px){
   .stats,.imp,.fq,.sg,.nw{grid-template-columns:minmax(0,1fr)}

@@ -4383,3 +4383,26 @@ results, sections) and leaves out the look. Every part listed became a card.
   story pages are in scripts/seo/stories.mjs's header.
 - Text that is read goes in a reading column, not in cards. Colour goes on one surface per idea (a cover, a tile), not
   on a box around each paragraph.
+
+## 2026-12-07: the Customers hero copied claude.com's last frame, not its motion
+
+**What happened.** The Customers page's hero had Anthropic's layout: a photo with "Over 17,000 students count on
+Stanford" over a sky with "counts on Placetta". It drew all of it at once, faded its words in and closed the page with a
+navy card ("Count on Odelia."). The founder: "make it animated like anthropic's for customers", and "at the bottom add
+animated count on placetta like count on claude". Theirs is motion first: each line inks in heavy and thins to its
+weight as it rises, the block lifts while the sky comes up past the name and settles on its baseline (the name turns
+from light to medium while the sky covers it), the photo eases out of a 1.3x zoom, the wipe to the next panel is 1.2s
+on cubic-bezier(.9,0,0,1), a push during an arrival first finishes the sentence, and "Count on Claude" arrives heavy and
+tight (weight 800, -0.16em, 1.22 tall) and opens up when its band scrolls in.
+
+**Why.** I copied a still: the layout, the sizes and the colours of their resting frame. A screenshot shows only the
+last frame, and the browser pane I read their page in was hidden, so its animation never ran in front of me. I didn't
+read the code that drives it.
+
+**Rules.**
+- When copying a page, copy its motion too: read the code that drives it (timings, eases, order, what triggers what)
+  or capture frames at set times, never one still. Its numbers go in our code with where they came from
+  (site/count-on.js's header: CountOnHero and CountOnCloser, read off claude.com/customers' live code).
+- A motion gets a test that draws it at set times and checks each beat, not just the end: `npm run test:count-on`.
+- Motion is an ornament on a page that must read without it: with reduced motion, or with the script missing, the
+  stylesheet alone draws the finished panel and the finished band.
