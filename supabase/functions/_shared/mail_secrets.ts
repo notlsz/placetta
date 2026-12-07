@@ -57,7 +57,7 @@ const AUTH_WORDS: RegExp[] = [
   /\benlace\s+(de\s+)?(inicio\s+de\s+sesi[oó]n|acceso)\b/i,
   /\bverifica\s+tu\s+(correo|cuenta)\b/i,
   // French
-  /\bcode\s+de\s+(v[ée]rification|s[ée]curit[ée]|connexion)\b/i,
+  /\bcode\s+de\s+(v[ée]rification|s[ée]curit[ée]|connexion)(?![\p{L}\p{N}])/iu,
   /\br[ée]initialis\w*\s+(votre|ton)\s+mot\s+de\s+passe\b/i,
   /\blien\s+de\s+connexion\b/i,
   /\bv[ée]rifiez\s+votre\s+(adresse|e-?mail|compte)\b/i,
@@ -95,7 +95,9 @@ export function isAuthMail(subject: string, text: string): boolean {
   maskMailSecrets(opening, probe);
   return probe.length > 0;
 }
-const GREETING = /^(hi|hello|hey|dear|greetings|good (morning|afternoon|evening)|您好|你好|尊敬的|亲爱的|親愛的|hola|estimad[oa]|bonjour|cher|ch[èe]re|hallo|sehr geehrte|guten tag|こんにちは|안녕하세요|ol[áa]|prezado|ciao|gentile)\b[^.!?。！？]{0,40}[,，:：!！]?$/i;
+// a word in a spaced script ends where no letter follows ((?![\p{L}\p{N}]) under u: \b never holds beside é or á);
+// Chinese, Japanese and Korean greetings need no end, as nothing spaces them from the name
+const GREETING = /^(?:(?:hi|hello|hey|dear|greetings|good (?:morning|afternoon|evening)|hola|estimad[oa]|bonjour|cher|ch[èe]re|hallo|sehr geehrte|guten tag|ol[áa]|prezado|ciao|gentile)(?![\p{L}\p{N}])|您好|你好|尊敬的|亲爱的|親愛的|こんにちは|안녕하세요)[^.!?。！？]{0,40}[,，:：!！]?$/iu;
 
 /* ---------------------------------------------------------------- codes */
 
