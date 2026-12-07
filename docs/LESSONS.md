@@ -5043,3 +5043,17 @@ its site down, and a search for a new address would have found nothing, or a cop
   case quote that page. Records that cite the old page for what the new one doesn't say keep the old address and are
   open work (docs/FLOW-RUNS.md), as Chicago's filing research did. Irvine's checklist moved too, to a copy dated
   12.01.2026 that its licensing page links; the search for the sentence found the licensing page, and that page the PDF.
+
+## 2026-12-07: the Dallas and Irvine re-reads skipped `npm run seo`, which a lesson already asked for
+
+**What happened.** The pull request that re-read Dallas's and Irvine's pages added proof-log entries dated
+2026-12-07. The landing page, its Chinese copy and the editorial policy say the day the forms were last read, so CI's
+test:seo found three pages out of date. It was caught on the pull request, before main.
+
+**Why.** The 2026-12-02 lesson says to run `npm run seo` after any change to `scripts/eval/proof-log.json`. This
+session couldn't run test:seo as a whole (its font check needs the installed packages), so it left the whole check to
+CI, though `node scripts/seo/build.mjs` is plain Node and runs anywhere.
+
+**Rules.**
+- When a suite can't run here, run the parts of it that can. `node scripts/seo/build.mjs` and its `--check` need no
+  packages; run them after any change to the proof log, the guides or `site/`, then commit what they write.
