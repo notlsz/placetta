@@ -1479,3 +1479,32 @@ test("a box for the mobile takes the approved mobile, and no email goes in a box
   assert.ok(fieldFor("office@kestrellane.example", both, box("Website / Email"), [box("Website / Email")], site));
   assert.ok(fieldFor("https://kestrellane.example", both, box("Fax/website"), [box("Fax/website")], site));
 });
+
+test("a yes or no that the approved countries decide, and no yes for a public office holder (world sets 2026-12-07)", () => {
+  const P: Payload = { fields: [
+    { label: { en: "Owner's country of citizenship", zh: "" }, value: "India" },
+    { label: { en: "Owner's country of residence", zh: "" }, value: "New Zealand" },
+    { label: { en: "Will the business sell alcohol?", zh: "" }, value: "Yes" },
+    { label: { en: "Will food be prepared on site?", zh: "" }, value: "No" },
+  ] };
+  const pep: Payload = { fields: [...P.fields!, { label: { en: "Is the director a politically exposed person?", zh: "" }, value: "No" }] };
+  const yn = (l: string) => box(l, { type: "radio", options: ["Yes", "No"] });
+  const ok = (v: string, l: string, p: Payload = P, site = "https://www.example.gov/form") => !!fieldFor(v, p, yn(l), [yn(l)], site);
+  // the approved citizenship and residence answer the question about one named country, whatever the "?" sits beside
+  assert.ok(ok("Yes", "Are you a citizen of India?", P, "https://www.gst.gov.in/form"));
+  assert.equal(ok("No", "Are you a citizen of India?", P, "https://www.gst.gov.in/form"), false);
+  assert.ok(ok("No", "Do you reside in Fiji ?", P, "https://www.frcs.org.fj/form"));
+  assert.equal(ok("Yes", "Do you reside in Fiji ?", P, "https://www.frcs.org.fj/form"), false);
+  assert.ok(ok("Yes", "Do you reside in New Zealand?"));
+  // a person may hold two citizenships, and a bare "resident" may be a company's: neither is answered, and an approved
+  // yes or no about something else never goes there
+  for (const l of ["Are you a citizen of Canada?", "Is the owner a resident of Fiji?"]) for (const v of ["Yes", "No"]) assert.equal(ok(v, l), false, `${l} ${v}`);
+  // whether someone holds a prominent public office is answered only by an approved answer to it
+  for (const l of ["Holder of a prominent public office:", "Is the director a politically exposed person (PEP)?"]) {
+    for (const v of ["Yes", "No"]) assert.equal(ok(v, l), false, `${l} ${v}`);
+    assert.ok(ok("No", l, pep), l);
+    assert.equal(ok("Yes", l, pep), false, l);
+  }
+  // and an approved yes still answers its own question
+  assert.ok(ok("Yes", "Will the business sell alcohol?"));
+});

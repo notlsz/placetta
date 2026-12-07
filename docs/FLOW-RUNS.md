@@ -232,7 +232,10 @@ no box among a person's own, a person's in no box for the company's line, a mobi
 "Mobile", and no phone in a fax box: 29 and 15. Then which country: a country of birth (by the box's words, or a bare
 "Country" after the place of birth) takes no citizenship or residence, an address's "Country" no citizenship, a
 jurisdiction is checked like a country, and no country goes in a street, postcode or town, nor alone beside a number;
-with the mobile's own box and no email in "Fax/website", the first world set goes from 29 to 15.
+with the mobile's own box and no email in "Fax/website", the first world set goes from 29 to 15. Then a yes or no
+about one named country ("Do you reside in Fiji ?", "Are you a citizen of India?") is answered by the approved country
+for that fact alone, and a prominent public office only by an approved answer to it: Fiji's box gets the right "No",
+right values 50 to 51 and wrongly placed 15 to 13 on the first world set.
 
 ### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 

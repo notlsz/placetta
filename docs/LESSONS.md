@@ -4354,3 +4354,24 @@ English and Chinese alone.
   subject, the body's opening and a code inside another letter), not one sentence per language on the easiest path.
 - Words between a code word and its code include each language's own "is": est, es, ist, lautet, è, é, 는, 은.
 - A line that names what the mail is for is never skipped as a greeting.
+
+## 2026-12-07: "Do you reside in Fiji ?" took "Yes" from an approved answer about selling alcohol
+
+**What happened.** With which country a box asks for read, Fiji's "Do you reside in Fiji ?" (Yes / No) still took
+"Yes", and not the right "No": the director lives in Singapore. Barbados's "Holder of a prominent public office:" took
+an approved "Yes" too, though no approved detail says whether the director holds one, and India's "Are you a citizen of
+India?" let in "No" beside the right "Yes".
+
+**Why.** A yes or no went in a box by its topic, and where the box names no topic we know, any approved yes or no fit
+it. Nothing read a question about one named country (are you a citizen of it, do you live in it, were you born in it,
+was the company formed in it) as a fact the approved countries decide, and the "?" stuck to "India?" hid the country.
+Holding a public office was no topic at all.
+
+**Rules.**
+- A yes-or-no box that asks about one named country is answered by the approved country for that same fact alone: yes
+  where it is that country, no where it is another, and no approved yes or no about something else goes there.
+- A person may hold two citizenships, so another approved citizenship answers no citizenship question; and a bare
+  "resident" may be a company's, so a question that doesn't say whose residence it asks is left to the owner.
+- Whether someone is politically exposed or holds a prominent public office is answered only by an approved answer to
+  that question.
+- A country is read from a question's words with its "?" taken off.

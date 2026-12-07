@@ -2199,6 +2199,8 @@ const YES_NO_TOPICS: [string, RegExp][] = [
   ["staff", /(?<![\p{L}])(employees?|employ(s|ing|ment)|staff|workers?|workforce|headcount|personnel|payroll|salari[ée]s?|salariale?|effectif|arbeitnehmer\p{L}*|besch[äa]ftigt\p{L}*|mitarbeiter\p{L}*|empleados?|trabajadores?|dipendenti|lavoratori|werknemers?|personeel|empregados?|funcion[áa]rios?|ty[öo]ntekij\p{L}*|ansatte|anst[äa]llda|pracownik\p{L}*|zamestnan\p{L}*|alkalmazott\p{L}*|munkav[áa]llal[óo]\p{L}*|foglalkoztat\p{L}*|angaja[țţ]\p{L}*|salaria[țţ]\p{L}*|[çc]al[ıi][şs]an\p{L}*|i[şs][çc]i\p{L}*|personel|zaposlen\p{L}*|djelatni\p{L}*|delavc\p{L}*|starfsm\p{L}*|t[öo][öo]taja\p{L}*|darbinie\p{L}*|darbuotoj\p{L}*|karyawan|pekerja|pegawai|nh[âa]n vi[êe]n)(?![\p{L}])|εργαζ\p{L}*|υπάλληλ\p{L}*|προσωπικ\p{L}*|сотрудник\p{L}*|работник\p{L}*|موظف|عمال|עובדים|พนักงาน|ลูกจ้าง|従業員|雇用|员工|雇员|職員|직원|종업원/iu],
   ["music", /(?<![\p{L}])(music\p{L}*|livemusi\p{L}*|livemuziek|musique|m[úu]sica|musik\p{L}*|muziek|muzyk\p{L}*|hudb\p{L}*|zen[eé]\p{L}*|muzic\p{L}*|m[üu]zik\p{L}*|musiikki\p{L}*|t[óo]nlist\p{L}*|nh[ạa]c|djs?|concerts?|konzert\p{L}*|conciertos?|concerti)(?![\p{L}])|μουσικ\p{L}*|музык\p{L}*|موسيق|מוזיקה|ดนตรี|音楽|音乐|音樂|음악/iu],
   ["entertainment", /(?<![\p{L}])(entertainment|divertissements?|spectacles?|unterhaltung\p{L}*|vergn[üu]gung\p{L}*|darbietung\p{L}*|espect[áa]culos?|intrattenimento|spettacol\p{L}*|amusement|dancing|tanz\p{L}*|danse|baile)(?![\p{L}])|娱乐|娛樂|興行|공연/iu],
+  // a politically exposed person: a declaration no other yes or no answers ("Holder of a prominent public office")
+  ["pep", /(?<![\p{L}])(politically exposed|prominent public (office|function|position)s?|public office|public function|PEPs?|personnes? politiquement expos[ée]es?|persona(s)? (pol[ií]ticamente )?expuestas?|politisch exponiert\p{L}*|politicamente espost\p{L}*|pessoas? politicamente expostas?|politiek prominente|politycznie eksponowan\p{L}*)(?![\p{L}])/iu],
   ["website", /(?<![\p{L}])(websites?|web ?site|web ?page|homepage|online (shop|store)|webseite|site (internet|web)|sitio web|p[áa]gina web|sito (web|internet)|nettside|hemsida|kotisivu\p{L}*|strona internetowa)(?![\p{L}])|网站|網站|网店|網店|ホームページ|ウェブサイト|웹사이트|홈페이지/iu],
 ];
 // live music is a narrower question than music: a "yes" to live music answers "is there music?" yes, a "no" to music
@@ -2229,6 +2231,12 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
   const v = f.value.trim(), yn = yesNoOf(v);
   if (yn !== null) {
     const x = topicsOf(said(c)), y = topicsOf(f.label.en);
+    // nor a question about where someone is a citizen, lives or was born, or where the company was formed ("Do you
+    // reside in Fiji?"): the approved countries answer that, not a yes about selling alcohol
+    const q = factQuestion(c);
+    if (q && !sameFact(q, factQuestion({ ...c, label: f.label.en, hint: "" }))) return false;
+    // and a declaration that someone holds a public office takes only a yes or no about that
+    if (x.has("pep") && !y.has("pep")) return false;
     return !(x.size && y.size && !answersTopic(y, x, yn));
   }
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
@@ -2360,6 +2368,44 @@ function choiceSettled(v: string, p: Payload, c: FieldText): boolean {
   if (!mine.length || picks.some((x) => mine.some((m) => m.k === x.k && m.yn !== x.yn))) return false;
   return /^checkbox$/i.test(c.type ?? "") || new Set(picks.flatMap((x) => x.o)).size === 1;
 }
+type Fact = { tie: "citizen" | "reside" | "born" | "formed"; code: string; kind: "person" | "entity" | null };
+// a person's own verbs for where they live: "Do you reside in", "Do you live in" (a company is resident somewhere, but
+// it neither lives nor resides there)
+const LIVES = /(?<![\p{L}])(resides?|residing|lives?|living|usually resident|ordinarily resident)(?![\p{L}])/iu;
+/** The fact a yes-or-no box asks about one named country: whether someone is a citizen of it, lives in it or was born in
+ *  it, or whether the company was formed in it ("Are you a citizen of India?", "Do you reside in Fiji?", "Is the
+ *  company incorporated in Ireland?"). Null for any other box, or one that names no country or more than one. */
+function factQuestion(c: FieldText): Fact | null {
+  const o = c.options ?? [];
+  const yn = o.length ? o.filter((x) => yesNoOf(x) !== null).length >= 2 && o.every((x) => yesNoOf(x) !== null || PLACEHOLDER.test(x)) : /^(radio|checkbox)$/i.test(c.type ?? "") || /\?\s*\*?\s*$/.test(c.label);
+  if (!yn) return null;
+  const s = bare(c.label) || c.label;
+  const born = BORN_TIE.test(s) && !DAY_WORD.test(s);
+  const tie = born ? (tieOf(s) ? null : "born") : tieOf(s);
+  if (!tie || tie === "seat") return null;
+  const named = countriesIn(c.label.replace(/[?？¿!¡]/gu, " "));
+  if (named.size !== 1) return null;
+  const kind = countryKind(s), code = [...named][0];
+  // where a person lives, by a person's verb or a person named; a bare "resident" may be a company's, so whose it asks
+  // is left open ("Is the owner a resident of Fiji?"), and no approved country answers it
+  if (tie === "reside" && kind !== "person" && !LIVES.test(s)) return { tie, code, kind: kind === "entity" ? "entity" : null };
+  return { tie, code, kind: tie === "reside" ? "person" : tie === "formed" ? "entity" : kind };
+}
+const sameFact = (a: Fact, b: Fact | null) => !!b && a.tie === b.tie && a.code === b.code;
+/** Yes or no to the box's fact question from an approved country under this label, where the label is that fact's
+ *  (a citizenship for a citizenship, where someone lives for where they live, a country of birth, a country of
+ *  incorporation) and whose it is does not clash: yes where it is the named country, no where it is another, except a
+ *  citizenship (a person may hold two). Null where it does not answer. */
+function factFrom(code: string, label: string, c: FieldText): boolean | null {
+  const q = factQuestion(c);
+  if (!q || !label || (q.tie === "reside" && !q.kind)) return null;
+  const tie = BORN_TIE.test(label) && !DAY_WORD.test(label) ? "born" : tieOf(label);
+  if (tie !== q.tie) return null;
+  const mine = countryKind(label) ?? (tie === "reside" ? "person" : tie === "formed" ? "entity" : null);
+  if (q.kind && mine && q.kind !== mine) return null;
+  if (code === q.code) return true;
+  return q.tie === "citizen" ? null : false;
+}
 function yesNoRenderings(yes: boolean, c: FieldText, site?: string, label = ""): string[] {
   // only into a box that offers a choice: a "nombre" box takes a count, not "oui"
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "") || (c.options?.length ?? 0) > 0)) return [];
@@ -2386,8 +2432,12 @@ const webRenderings = (w: { host: string; bare: string }, c: FieldText) => (DOMA
 
 /** An approved country, yes or no, or web address written for this box, or null. */
 function wordRenderingsFor(f: { label: { en: string }; value: string }, c: FieldText, site?: string, want?: Part, page: FieldText[] = [c]): { part: Part; values: string[]; parts?: Part[] } | null {
-  const code = !want || want === "country" ? countryValueOf(f.value, f.label.en) : null;
-  if (code) { const values = countryRenderings(code, f.label.en, c, site, page); return values.length ? { part: "country", values } : null; }
+  const code = !want || want === "country" || want === "yesno" ? countryValueOf(f.value, f.label.en) : null;
+  // an approved country answers a box that asks whether it is a given one ("Do you reside in Fiji?": where the director
+  // lives is Singapore, so no)
+  const fact = code ? factFrom(code, f.label.en, c) : null;
+  if (fact !== null) { const values = yesNoRenderings(fact, c, site); return values.length ? { part: "yesno", values } : null; }
+  if (code && want !== "yesno") { const values = countryRenderings(code, f.label.en, c, site, page); return values.length ? { part: "country", values } : null; }
   const yn = !want || want === "yesno" ? yesNoOf(f.value) : null;
   if (yn !== null) {
     const words = yesNoRenderings(yn, c, site, f.label.en);
@@ -2442,6 +2492,11 @@ const countriesFor = (p: Payload, c: FieldText, site?: string, page: FieldText[]
 /** Whether this yes or no answers the box's question alone: of the approved yes-or-no answers that could go in it (those
  *  about the box's topic where some are; else those about none we know), all are the same, and this is one of them. */
 function yesNoSettled(v: string, p: Payload, c: FieldText, site?: string): boolean {
+  // a fact question is settled by the approved countries alone, where all that answer it agree
+  if (factQuestion(c)) {
+    const facts = new Set((p.fields ?? []).flatMap((g) => { const k = countryValueOf(g.value, g.label.en); const a = k ? factFrom(k, g.label.en, c) : null; return a === null ? [] : [a]; }));
+    return facts.size === 1 && yesNoRenderings([...facts][0], c, site).some((y) => same(y, v));
+  }
   const box = topicsOf(said(c));
   const fits = (p.fields ?? []).flatMap((g) => {
     const yn = yesNoOf(g.value) ?? (webOf(g.value) && box.has("website") ? true : null);

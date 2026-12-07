@@ -364,8 +364,8 @@ test("held-out choice boxes from 19 more countries, collected after: bands in wo
 
 test("held-out boxes from 22 more countries, collected blind: a name approved in parts, a company abroad and its director", () => {
   const s = score("world");
-  assert.equal(s.fields_filled, 41);
-  assert.equal(s.right_allowed, 50);
+  assert.equal(s.fields_filled, 42);
+  assert.equal(s.right_allowed, 51);
   // given names never split ("Ana" alone in "Prénoms"), nor a family name ("Costa" in "Last Name")
   for (const v of ["mc-monentreprise-notice-prenoms: Ana", "fj-frcs-individual-tin-last-name: Costa"]) assert.ok(!s.let_in.includes(v), v);
   // the parts joined for a box for the whole name, in the order it asks
@@ -384,8 +384,9 @@ test("held-out boxes from 22 more countries, collected blind: a name approved in
   for (const v of ["ug-ursb-form24-director-date-of-birth: 23/11/1986", "bs-scb-fcsp-company-incorporation-date: 04/09/2023"]) assert.ok(!s.missed.includes(v), v);
   for (const v of ["ug-ursb-form24-director-date-of-birth: 11/23/1986", "bb-caipo-form28-commencement-date: 04/09/2023"]) assert.ok(!s.let_in.includes(v), v);
   // what's left: 01/03/2027 where no order is printed (1 March 2027 goes in), German "Sitz" with no country box, a box
-  // for the country and the town together, an Albanian country name, and two radio answers
-  assert.equal(s.missed.length, 9);
+  // for the country and the town together, an Albanian country name, and Oman's kind of company (Fiji's "Do you reside
+  // in Fiji ?" is answered since a yes or no the approved countries decide is read)
+  assert.equal(s.missed.length, 8);
 });
 
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {
@@ -422,9 +423,9 @@ test("held-out boxes from 20 more countries: an amount in its own currency and k
   for (const v of ["ug-ursb-annual-return-nominal-share-capital: NZ$1,150,000", "mc-monentreprise-permit-turnover-year1-keur: NZ$1,150,000", "lv-vid-vat-third-country-registration-code: +64 9 300 1234",
     "lv-vid-vat-third-country-core-capital-eur: NZ$100,000", "jo-jsc-vasp-intended-capital-jod: NZ$100,000", "al-qkb-manual-parent-nipt: +64 9 300 1234", "al-qkb-manual-parent-nipt: 8421337"]) assert.ok(!w.placed_in.includes(v), v);
   // 59 when this was written, 47 since a box's currency is read from its printed mark too (the test below), 33 since
-  // whose name and address a box asks for is read, 29 since whose phone, 15 since which country a box asks for (the
-  // last tests below)
-  assert.equal(w.placed_in.length, 15);
+  // whose name and address a box asks for is read, 29 since whose phone, 15 since which country a box asks for, 13
+  // since a yes or no the approved countries decide (the last tests below)
+  assert.equal(w.placed_in.length, 13);
 });
 
 test("held-out boxes: a currency read from the mark a form prints, a tax or passport number in more scripts, no date in an ID box", () => {
@@ -437,7 +438,7 @@ test("held-out boxes: a currency read from the mark a form prints, a tax or pass
     "np-doind-forma-gross-sales-revenue: NZ$1,150,000", "md-asp-cerere-pj-capital-social: NZ$100,000", "ua-tax-1pdv-total-supplies-uah: NZ$1,150,000",
     "tn-jibaya-dec-empl-matricule-fiscal: 8421337", "rs-apr-turizam-podnosilac-pasos-drzava: 8421337", "md-asp-sucursala-fondator-idno: +64 9 300 1234",
     "al-qkb-manual-parent-nipt: 2023-09-04", "na-namfisa-fms37-financial-year-end: 2023-09-04", "na-namfisa-fms37-financial-year-end: 2027-03-01"]) assert.ok(!w.placed_in.includes(v), v);
-  assert.equal(w.right_allowed, 50);
+  assert.equal(w.right_allowed, 51);
 });
 
 test("held-out boxes: whose name and address a box asks for, the company's or a person's", () => {
@@ -458,7 +459,7 @@ test("held-out boxes: whose name and address a box asks for, the company's or a 
     "na-namfisa-fms37-trading-names: Kestrel Lane Tea House Limited"]) assert.ok(!w.placed_in.includes(v), v);
   // and no right value lost
   assert.equal(s.right_allowed, 58);
-  assert.equal(w.right_allowed, 50);
+  assert.equal(w.right_allowed, 51);
 });
 
 test("held-out boxes: whose phone a box asks for, and no phone in a fax box", () => {
@@ -469,7 +470,7 @@ test("held-out boxes: whose phone a box asks for, and no phone in a fax box", ()
   for (const v of ["am-src-nonresident-tin-residence-phone: +64 9 300 1234", "eg-gafi-citizenship-applicant-phone: +64 9 300 1234", "np-doind-forma-foreign-fax-website: +64 9 300 1234",
     "np-doind-forma-foreign-fax-website: +65 8123 4567"]) assert.ok(!w.placed_in.includes(v), v);
   assert.equal(s.right_allowed, 58);
-  assert.equal(w.right_allowed, 50);
+  assert.equal(w.right_allowed, 51);
 });
 
 test("held-out boxes: which country a box asks for, a mobile's own box, and no email in a website box", () => {
@@ -484,5 +485,19 @@ test("held-out boxes: which country a box asks for, a mobile's own box, and no e
     "li-llv-vwbp-antragsteller-sitz: Singapore", "rs-apr-turizam-podnosilac-pasos-drzava: Brazil", "rs-apr-turizam-podnosilac-pasos-drzava: Singapore",
     "na-namfisa-fms37-director-mobile: +64 9 300 1234", "np-doind-forma-foreign-fax-website: office@kestrellane.example"]) assert.ok(!w.placed_in.includes(v), v);
   assert.equal(s.right_allowed, 58);
-  assert.equal(w.right_allowed, 50);
+  assert.equal(w.right_allowed, 51);
+});
+
+test("held-out boxes: a yes or no the approved countries decide, and no yes for a public office holder", () => {
+  // Fiji's "Do you reside in Fiji ?" is no for a director who lives in Singapore, India's "Are you a citizen of India?"
+  // takes no "No" from an unrelated approved answer, and Barbados's "Holder of a prominent public office:" takes no
+  // approved yes about something else
+  const w = score("world"), v = score("values-2");
+  assert.ok(!w.missed.includes("fj-frcs-individual-tin-reside-in-fiji: No"));
+  for (const x of ["fj-frcs-individual-tin-reside-in-fiji: Yes", "bb-caipo-form28-director-prominent-public-office: Yes"]) assert.ok(!w.placed_in.includes(x), x);
+  assert.ok(!v.placed_in.includes("in-gst-citizen-of-india: No"));
+  // and no right value lost
+  assert.equal(w.right_allowed, 51);
+  assert.equal(score("world-2").right_allowed, 58);
+  assert.equal(v.fields_filled, 20);
 });
