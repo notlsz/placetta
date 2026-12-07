@@ -5,19 +5,23 @@
 // IPIM's investor questions (company registration), the Financial Services Bureau's service page (business tax,
 // Form M/1) and the Municipal Affairs Bureau's (the food and beverage establishment licence).
 //
-// Not read, so not here: the registration system's own fee for a smaller food place, and what a licence's term is.
+// Not read, so not here: the registration system's own fee for a smaller food place.
+// 2026-12-06 (the fixing task, 01:00 UTC on the 7th): the licence's term, read on the service's Renewal page: two years from the date of
+// issue, for the licence and the registration certificate alike, renewed in the 90 days before it ends.
 // Macau's other filings (taxes, Social Security Fund, works, signage and the rest) are in src/forms/hkmo.ts.
 import type { OfficialForm } from "./registry";
 import { E, type EuEntry } from "./europe";
 
 export const READ_MACAU = "2026-12-03";
-const M = (o: EuEntry): OfficialForm => { const f = E(o); if (f.proof) f.proof.checked = READ_MACAU; return f; };
+const M = (o: EuEntry, renewsProof?: OfficialForm["renewsProof"]): OfficialForm => { const f = E(o); if (f.proof) f.proof.checked = READ_MACAU; if (renewsProof) f.renewsProof = renewsProof; return f; };
 
 const IPIM = "https://www.ipim.gov.mo/en/investment-promotion/business-information/q-a/";
 const DSF_M1 = "https://www.gov.mo/en/services/ps-1351/ps-1351b/";
 const IAM_FOOD = "https://www.gov.mo/en/services/ps-1142/ps-1142a/";
 /** The service's own description: what a food and beverage establishment is. */
 const IAM_FOOD_ABOUT = "https://www.gov.mo/en/services/ps-1142/";
+/** The service's Renewal page: the term, when to apply and what a renewal costs. */
+const IAM_FOOD_RENEWAL = "https://www.gov.mo/en/services/ps-1142/ps-1142d/";
 
 export const MACAU_FORMS: OfficialForm[] = [
   M({ id: "mac-company", where: "MAC", level: "federal", needs: { newEntity: true }, method: "in_person", order: 10, cur: "MOP",
@@ -41,5 +45,7 @@ export const MACAU_FORMS: OfficialForm[] = [
     url: IAM_FOOD, info: IAM_FOOD_ABOUT, feeNote: ["Under the licence system: MOP 6,000 for the first inspection and issue, plus MOP 600 stamp duty. What the registration system charges isn't read here yet.", "牌照制度：首次检查及发出牌照费澳门元 6,000，另加印花税澳门元 600。登记制度的收费尚未在此核实。"],
     takes: ["Under the licence system, 35 working days from complete documents, not counting construction.", "牌照制度下，递交齐全文件后 35 个工作日，不计工程期。"],
     plain: ["The place may open to the public only after the licence or registration certificate is issued.", "饮食场所须于发出牌照或登记证明后方可对外开放。"],
-    proof: [IAM_FOOD_ABOUT, "provides the public with the services of food and beverages to be consumed on site"] }),
+    renews: ["Every two years.", "每两年。"],
+    proof: [IAM_FOOD_ABOUT, "provides the public with the services of food and beverages to be consumed on site"] },
+    { quote: "the valid period of the license and registration certificate is two years from the date of issue", read: IAM_FOOD_RENEWAL, checked: "2026-12-06" }),
 ];

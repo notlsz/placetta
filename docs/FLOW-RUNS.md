@@ -78,6 +78,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
   The city's code is on codelibrary.amlegal.com (sangabriel); its overview page sits behind a bot check in a browser,
   but WebFetch reads a section's own page. Find § 110.07's page there, quote it, and add `renewsProof` to sgb-license.
+  Tried 2026-12-07: each section is its own page with a number that can't be worked out (the chapter's contents are
+  at .../sangabriel_ca/0-0-0-4175, which lists "§ 110.07 Term of license" without a link; § 110.02 is 0-0-0-4237 and
+  § 110.64 is 0-0-0-4518), no search returns § 110.07's page, and WebFetch opens only an address a search or a page
+  gave it. It needs that page's address from a search that finds it, or from a person who opens the contents page.
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
   found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
@@ -102,7 +106,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   first (docs/growth/MARKETS.md). Also open: a bare Latin city abroad isn't read without its country.
 - Hong Kong, Macau, Shenzhen, Shanghai and Wuhan, what the plans there still leave out (2026-12-03): Hong Kong's
   food factory licence for a place that only sells to take away is named in the restaurant licence's row, not as its
-  own row (ask at sign-up whether customers eat in); Macau's registration-system fee and its licence's term; a
+  own row (ask at sign-up whether customers eat in); Macau's registration-system fee (its term is in: two years, 2026-12-07); a
   renewal rule for any of the food licences beyond the mainland's five years; fees for Hong Kong's incorporation and
   business registration (the licence library quotes them, the plan doesn't carry them). Governments with no domain
   namespace of their own (Iceland's utl.is, Liechtenstein's llv.li, Andorra's govern.ad, Kazakhstan's egov.kz): add
@@ -143,6 +147,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and confirm the Form 205 and Form 503 screens still match the worker's steps.
 
 ## Log
+
+- 2026-12-07, the fixing task, first run of the day (00:49 UTC): no watch or walk issue open; CI on main green
+  (6b1dfbc); 1 of 11 schedules late (the heartbeat, last started 3.4 hours before; already under "Waiting on the
+  founder"). "Production probe failing" is open from the 18:51 UTC probe (22 of 23): its check for "Odelia asks
+  instead of guessing" didn't count a question asked as a field under the reply; another session fixed the check at
+  19:50 (9b5a19e), and the next probe closes it. The sweep held (470 places, 11 kinds, 5,170 plans, baseline met) and
+  every suite of the walk passed. Fixed, found on the way to shipping: `npm run guides` re-dated 9,074 of 9,706 guide
+  pages "Updated" today with nothing changed, as it had on the 6th ("Sources checked December 6" was masked as the
+  page's own day on the day of the re-read, so the next day's hash differed); a source's day is now a mark kept out of
+  the hash, 268 pages re-dated once, and tomorrow's build re-dates none (docs/LESSONS.md, 2026-12-07). The proof re-read: 2,400 sources, 2,288 found today with curl,
+  none lost; 55 carried on their last-seen day (new today: Germany's EORI page, the EU's product safety page, Hong
+  Kong's two estate agent pages, Argentina's and Germany's visa pages; read again: Berlin's two restaurant pages,
+  Nauru's visa pages, Wyoming's workforce services page); the same 8 still answer "not found". Widened: Macau's food and
+  beverage establishment licence now renews "Every two years", with the sentence from the service's own Renewal page
+  (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
+  issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
+  § 110.07, whose page this run could not reach (see Open work).
 
 ### 2026-12-06, latest: a fifth blind set of choice boxes, and options that say the answer
 
@@ -291,7 +312,10 @@ scripted model in `npm run test:agent` (a round is one model call, about 5.5 s i
 
 - 2026-12-06, the fixing task, first run of the day (04:48 UTC): no watch or walk issue open, CI on main green
   (0192a46), all 9 schedules started on time; the sweep held (468 places, 11 kinds, 5,148 plans, baseline met) and
-  every suite of the walk passed, so nothing was fixed. The proof re-read: 2,388 sources, 2,280 found today with curl,
+  every suite of the walk passed. Fixed, found on the way to shipping: `npm run guides` re-dated 9,074 of 9,706 guide
+  pages "Updated" today with nothing changed, as it had on the 6th ("Sources checked December 6" was masked as the
+  page's own day on the day of the re-read, so the next day's hash differed); a source's day is now a mark kept out of
+  the hash, 268 pages re-dated once, and tomorrow's build re-dates none (docs/LESSONS.md, 2026-12-07). The proof re-read: 2,388 sources, 2,280 found today with curl,
   none lost; 52 carried on their last-seen day (new today, each last seen yesterday: South Carolina's unemployment
   page, the EU's Schengen visa pages, Nauru's visa pages; read again: Germany's Blue Card pages, Wyoming's food page);
   8 still answer "not found" (all named in Open work). The whole re-read takes about 45 minutes, so run it in the background, not
