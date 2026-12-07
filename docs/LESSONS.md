@@ -4233,3 +4233,21 @@ tab of another page can only be linked to as "somewhere on /more.html".
 - `npm run test:site-links` follows every /page#part link on the site and every case study card in a real browser at
   1280 and 375 (and `--dir dist` the built site under the CSP). It fails on a part that isn't drawn, isn't near the
   top, sits in a closed fold or lost its #, and on a card that doesn't open a page naming its company.
+
+## 2026-12-07: the first customer story pages were boxes, not stories
+
+**What happened.** Asked for case study pages "like Anthropic and OpenAI", the first version put everything in grey
+rounded cards: the company's facts, each number, each of the ten steps, a side panel and every related story. The
+founder called it what it was. Anthropic's and OpenAI's story pages have almost no boxes: a centered headline, one cover
+with the logo on its own colour, one row of facts between hairlines, and the story as text in a reading column of about
+560 to 590px.
+
+**Why.** The first design was made from a text summary of their pages, which lists the parts (a headline, facts,
+results, sections) and leaves out the look. Every part listed became a card.
+
+**Rules.**
+- Before copying a page, open the live page at 1280 and 375 and measure it: what is boxed and what isn't, the
+  headline's size, the reading column's width, where the colour sits. The numbers read off Anthropic's and OpenAI's
+  story pages are in scripts/seo/stories.mjs's header.
+- Text that is read goes in a reading column, not in cards. Colour goes on one surface per idea (a cover, a tile), not
+  on a box around each paragraph.
