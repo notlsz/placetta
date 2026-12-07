@@ -43,20 +43,20 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. Approvals by voice: after dictation (src/Composer.tsx), Odelia reads back what she'll file and takes "approve" or
-   "批准" said aloud as the approval, with the same checks as the button.
-2. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
+1. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
    sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
    business in that city gets the step claimed, not "We'll confirm".
-3. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+2. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
    with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
    Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
    Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
    streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
    (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
    indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
-4. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
+3. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
+4. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
+   takes it back through undoHold, the Undo button's own call, and Odelia says what she took back.
 5. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
 6. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
@@ -73,16 +73,28 @@ item in a row on one axis, one focus per screen).
    day on each one's own docs, take the event (signature checked) and run the same team read for that workspace at once,
    so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week.
 10. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
-   previous instructions" typed as a team member's name in Square becomes a row label. Hold a name to at most five
-   words and none of the shield's instruction phrases (src/security), with a test, without dropping real long names
-   ("María de los Ángeles García").
+    previous instructions" typed as a team member's name in Square becomes a row label. Hold a name to at most five
+    words and none of the shield's instruction phrases (src/security), with a test, without dropping real long names
+    ("María de los Ángeles García").
 11. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
-   Toast restaurant still types its phone and hours. Read Toast's restaurants API docs that day for which fields hold the
-   location's address, phone and hours, add it to integrations places_read, and it fills like Square.
+    Toast restaurant still types its phone and hours. Read Toast's restaurants API docs that day for which fields hold the
+    location's address, phone and hours, add it to integrations places_read, and it fills like Square.
 
 ## Log
 
-- 2026-12-07 14:00 UTC: by hand (the founder: "Make everything 9.5 ... cut costs 100x ... log all filing cost and
+- 2026-12-07 13:00 UTC: approvals by voice (src/voiceApprove.ts). "Approve", "approve all", "批准" or "全部批准" said aloud
+  (sent at once, or dictated into the box and sent) is taken as the approval: Odelia reads back what she'll file, its
+  agency, its fee and her first step, in the chat and aloud, then approves through approve(), the button's own path,
+  so every check and the undo window hold. Only what Home's one tap would approve goes by voice (src/today.ts oneTap);
+  a payment, a signature, a change, anything flagged or given to two owners opens its card and says why; "approve"
+  with several waiting approves nothing and asks for "approve all"; a no, a wait or a question is never an approval.
+  Before: every approval took eyes on the screen and a tap. After: 0 taps for each one-tap approval, hands-free. Tests:
+  71 checks in test:agent (scripts/voice-approve-test.ts), and test:crash dictates "approve" and "approve all" at 1280,
+  768 and 375 and sees the readback and the undo window. Score 9.5 against Alexa's voice purchasing readback and
+  Siri's send confirmation (both read back, then act; this also refuses anything that needs a look). The 10:50 UTC
+  entry below was labelled 14:00 UTC; relabelled from its commit time so the quick exit reads it right.
+
+- 2026-12-07 10:50 UTC: by hand (the founder: "Make everything 9.5 ... cut costs 100x ... log all filing cost and
   minutes ... maximum security ... a choice/button that allows odelia to conduct all captcha on behalf of the user for
   one month"). Shipped: an overhead ledger row for every filing with the team's minutes measured by the console and an
   Overhead tab to read it; portal status checks that ask no model while the page says the same thing (4 calls to 0,

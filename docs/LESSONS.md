@@ -4878,6 +4878,20 @@ deploy. Nothing compared the deploy with the one before it.
 - A signal sent to another company's system is counted before it is sent; a count that doesn't move with the size of
   the change is wrong.
 
+
+## 2026-12-07: a log line in docs/AUTONOMY.md was stamped four hours in the future
+
+**What happened.** The by-hand entry committed at 10:52 UTC was stamped "14:00 UTC". The autonomy builder's quick exit
+ends a run when the top log line is from a run that started less than three hours ago; read literally, a line stamped in
+the future reads as "just now" until 17:00, so every run until then could have ended without building anything. A
+second entry that day went to the bottom of the log instead of the top, where the quick exit never looks.
+
+**Why.** The time was written by hand, from a clock in another zone, and nothing checked it against the commit.
+
+**Rules.**
+- A log line's time is UTC and no later than its commit; when in doubt, take it from `git log --date=iso-strict`.
+- New log lines go at the top of the Log.
+- The quick exit reads the top line against the commit that added it, never the stamp alone.
 ## 2026-12-07: a position, an amount and a country stayed in English, and a company's own boxes took a person's phone and email
 
 **What happened.** With the fixes for the sixth blind set in, 16 right values were still refused and 10 plainly wrong
