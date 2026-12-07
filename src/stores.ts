@@ -70,8 +70,11 @@ export function readiness(s: Store, w: Workspace): Readiness {
 /** US locations the brand runs: its stores here, open or opening. */
 export const usLocations = (w: Workspace) => (w.stores ?? []).length;
 
-/** The three numbers that show what Placetta is worth for a store. */
-export function valueOf(s: Store): { onTime: Bi; open: Bi; fines: Bi; good: [boolean, boolean, boolean] } {
+/** Which drawing each outcome shows (src/OutcomeIcon.tsx), and in which tone. */
+export type OutcomeMark = { kind: "onTime" | "noDate" | "open" | "notOpen" | "noFines" | "caught"; tone: "ok" | "wait" | "warn" };
+
+/** The three numbers that show what Placetta is worth for a store, each with its drawing. */
+export function valueOf(s: Store): { onTime: Bi; open: Bi; fines: Bi; good: [boolean, boolean, boolean]; marks: [OutcomeMark, OutcomeMark, OutcomeMark] } {
   const planned = s.plannedOpen, actual = s.opened ?? s.projectedOpen;
   let onTime = B("No opening date yet", "尚无开业日期"), onTimeGood = true;
   if (planned && actual) {
@@ -89,7 +92,12 @@ export function valueOf(s: Store): { onTime: Bi; open: Bi; fines: Bi; good: [boo
   const fines = s.value.fines
     ? B(`${s.value.fines} fine${s.value.fines > 1 ? "s" : ""}`, `罚款 ${s.value.fines} 次`)
     : B(`No fines. ${s.value.caught} problem${s.value.caught === 1 ? "" : "s"} caught early`, `零罚款，提前发现 ${s.value.caught} 个问题`);
-  return { onTime, open, fines, good: [onTimeGood, openGood, s.value.fines === 0] };
+  const marks: [OutcomeMark, OutcomeMark, OutcomeMark] = [
+    !(planned && actual) ? { kind: "noDate", tone: "wait" } : { kind: "onTime", tone: onTimeGood ? "ok" : "warn" },
+    s.stage === "opening" ? { kind: "notOpen", tone: "wait" } : { kind: "open", tone: openGood ? "ok" : "warn" },
+    s.value.fines ? { kind: "noFines", tone: "warn" } : s.value.caught > 0 ? { kind: "caught", tone: "ok" } : { kind: "noFines", tone: "ok" },
+  ];
+  return { onTime, open, fines, good: [onTimeGood, openGood, s.value.fines === 0], marks };
 }
 
 export const todayLogs = (s: Store) => LOG_KINDS.map(k => ({ ...k, log: s.logs.find(l => l.date === daysFromNow(0) && l.kind === k.kind) }));

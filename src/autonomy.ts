@@ -36,7 +36,16 @@ export type Autonomy = "ask" | "usual" | "auto" | "plan" | "autopilot";
 export const handsOff = (m: Autonomy | undefined) => m === "auto" || m === "autopilot";
 /** What she does, as an owner thinks of it. A rule names one of these and, optionally, who or what it's about. */
 export type ActionKind = "contact" | "applications" | "filing" | "deadlines" | "calendar" | "stores" | "facts" | "documents" | "purchases" | "routines" | "playbooks" | "memory" | "settings" | "leads" | "apps";
-export type OwnerRule = { id: string; kind: "allow" | "deny"; action: ActionKind; target?: string; label: Bi; at: string; by?: string; used?: number; last?: string };
+/** until: an allow rule that ends (Muse's time-bounded grant, 2026-12-06): past it the rule covers nothing and the
+ *  card asks again. A Never rule never ends. */
+export type OwnerRule = { id: string; kind: "allow" | "deny"; action: ActionKind; target?: string; label: Bi; at: string; by?: string; used?: number; last?: string; until?: string };
+/** How long an Allow from a card lasts: Muse's grants are one-time (approving the card), bound to what they name
+ *  (every allow rule names its recipients, application or store), time-bounded or perpetual. */
+export type GrantSpan = "day" | "week" | "always";
+export const GRANT_SPANS: Record<GrantSpan, number | null> = { day: 24 * 3600_000, week: 7 * 24 * 3600_000, always: null };
+export const untilFor = (span: GrantSpan, now = Date.now()): string | undefined => { const ms = GRANT_SPANS[span]; return ms === null ? undefined : new Date(now + ms).toISOString(); };
+/** Still in force: a Never rule always; an allow rule until its end, if it has one. */
+export const ruleLive = (r: OwnerRule, now = new Date().toISOString()) => r.kind === "deny" || !r.until || r.until > now;
 export type PlanState = { job: string; state: "waiting" | "approved"; at: string; by?: string };
 /** A change Odelia wanted to make under Ask me first: the tool, what she passed it, and what it does in plain words. */
 export type HeldCall = { tool: string; input: Record<string, unknown>; say: Bi };
@@ -182,16 +191,16 @@ export function feeOf(tool: string, input: Record<string, unknown>, w: Workspace
   return 0;
 }
 
-const live = (w: Workspace, kind: OwnerRule["kind"]) => (w.controls?.rules ?? []).filter(r => r && r.kind === kind && ACTIONS[r.action]);
+const live = (w: Workspace, kind: OwnerRule["kind"], now?: string) => (w.controls?.rules ?? []).filter(r => r && r.kind === kind && ACTIONS[r.action] && ruleLive(r, now));
 /** The Never rule that stops this call, if any. */
 export const denyRule = (w: Workspace, tool: string, input: Record<string, unknown>, about: string[] = []) => live(w, "deny").find(r => ruleMatches(r, tool, input, w, about));
 /** The Always allow rule that lets this call through without an approval, if any: never for filing, paying, a call
  *  with a fee, or (for messages) a request from outside the app. */
-export function allowRule(w: Workspace, tool: string, input: Record<string, unknown>, o: { remote?: boolean } = {}): OwnerRule | undefined {
+export function allowRule(w: Workspace, tool: string, input: Record<string, unknown>, o: { remote?: boolean; now?: string } = {}): OwnerRule | undefined {
   const action = actionOf(tool, input);
   if (!action || !ACTIONS[action].allowable || feeOf(tool, input, w) > 0) return undefined;
   if (action === "contact" && o.remote) return undefined;
-  return live(w, "allow").find(r => ruleMatches(r, tool, input, w));
+  return live(w, "allow", o.now).find(r => ruleMatches(r, tool, input, w));
 }
 
 /* ------------------------------------------------------------------ Hands-off */
@@ -219,12 +228,16 @@ export function routineBlock(w: Workspace, to: string, message: string): string 
 }
 
 /** A rule as people read it: "Always allow: messages to kevin@contractor.com", "Never: contact landlord". */
-export function ruleWords(kind: OwnerRule["kind"], action: ActionKind, target: string | undefined, w?: Workspace): Bi {
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** An end as people read it: "Dec 14" and "12月14日" (the day in UTC, which is how the rule is kept). */
+export const endWords = (iso: string): Bi => { const d = new Date(iso); return B(`${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`, `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`); };
+export function ruleWords(kind: OwnerRule["kind"], action: ActionKind, target: string | undefined, w?: Workspace, until?: string): Bi {
   const t = (target ?? "").trim();
   const app = t ? w?.apps.find(a => a.id === t) : undefined, store = t ? (w?.stores ?? []).find(s => s.id === t) : undefined;
   const name = app ? app.name : store ? store.name : same(t);
   const what: Bi = action === "contact" ? (kind === "allow" ? B(`messages to ${t}`, `发给 ${t} 的消息`) : t ? B(`contact ${t}`, `联系${t}`) : B("contact anyone", "联系任何人"))
     : t ? B(`${ACTIONS[action].label.en.toLowerCase()} (${name.en})`, `${ACTIONS[action].label.zh}（${name.zh}）`) : B(ACTIONS[action].label.en.toLowerCase(), ACTIONS[action].label.zh);
+  if (kind === "allow" && until) { const e = endWords(until); return B(`Allow until ${e.en}: ${what.en}`, `允许至${e.zh}：${what.zh}`); }
   return kind === "allow" ? B(`Always allow: ${what.en}`, `始终允许：${what.zh}`) : B(`Never: ${what.en}`, `绝不：${what.zh}`);
 }
 
@@ -376,13 +389,22 @@ export const setAutonomy = (mode: Autonomy, by?: string): P => w => {
 
 /** Add an Always allow or Never rule. An Always allow rule for filing or buying, or for messages with no one named,
  *  is refused: the workspace comes back unchanged. */
-export const addRule = (r: { kind: OwnerRule["kind"]; action: ActionKind; target?: string }, by?: string): P => w => {
+export const addRule = (r: { kind: OwnerRule["kind"]; action: ActionKind; target?: string; until?: string }, by?: string): P => w => {
   const target = (r.target ?? "").trim().slice(0, 300) || undefined;
   if (!ACTIONS[r.action]) return w;
   if (r.kind === "allow" && (!ACTIONS[r.action].allowable || (r.action === "contact" && !target))) return w;
-  const rules = w.controls?.rules ?? [];
-  if (rules.some(x => x.kind === r.kind && x.action === r.action && lc(x.target ?? "") === lc(target ?? ""))) return w;
-  const rule: OwnerRule = { id: newId("rule"), kind: r.kind, action: r.action, ...(target ? { target } : {}), label: ruleWords(r.kind, r.action, target, w), at: new Date().toISOString(), ...(by ? { by } : {}) };
+  // only an allow rule ends, and only at a real time from now on; an end that isn't one adds nothing (it never turns
+  // into an allow that lasts for ever)
+  const ends = r.kind === "allow" && r.until !== undefined;
+  if (ends && (Number.isNaN(Date.parse(r.until!)) || new Date(r.until!).toISOString() <= new Date().toISOString())) return w;
+  const until = ends ? new Date(r.until!).toISOString() : undefined;
+  const same = (x: OwnerRule) => x.kind === r.kind && x.action === r.action && lc(x.target ?? "") === lc(target ?? "");
+  const before = w.controls?.rules ?? [];
+  // the same rule already there, ending the same way (or never): nothing to add. Otherwise the owner's newest answer
+  // for this one thing replaces the older one (a 7-day allow after an Always is what they want now)
+  if (before.some(x => same(x) && (x.until ?? "") === (until ?? ""))) return w;
+  w = withControlsOf(w, c => ({ ...c, rules: (c.rules ?? []).filter(x => !same(x)) }));
+  const rule: OwnerRule = { id: newId("rule"), kind: r.kind, action: r.action, ...(target ? { target } : {}), label: ruleWords(r.kind, r.action, target, w, until), at: new Date().toISOString(), ...(by ? { by } : {}), ...(until ? { until } : {}) };
   return audit("you", r.kind === "allow" ? B("Added an Always allow rule", "添加了始终允许规则") : B("Added a Never rule", "添加了绝不规则"), rule.label)(withControlsOf(w, c => ({ ...c, rules: [...(c.rules ?? []), rule].slice(-60) })));
 };
 export const dropRule = (id: string): P => w => {
@@ -661,14 +683,15 @@ export function permissionOptions(a: Approval, w: Workspace): PermOption[] {
 
 /** Whether a card marked to go out under an Always allow rule still may: a message, no fee, and the rule still there
  *  and still covering everyone it goes to. */
-export function autoOk(a: Approval, w: Workspace): boolean {
+export function autoOk(a: Approval, w: Workspace, now = new Date().toISOString()): boolean {
   if (!a.auto || a.kind !== "send" || a.fee || a.second) return false;
   if (a.auto.rule === HANDS_OFF) {
     // Hands-off: still on, still a routine email to known people, and no Never rule added meanwhile
     const to = (a.data ?? []).find(f => f.id === "to")?.value ?? "", message = (a.data ?? []).find(f => f.id === "msg")?.value ?? "";
     return handsOff(w.controls?.autonomy) && !routineBlock(w, to, message) && !denyRule(w, "draft_message", { to, message, title: a.title.en });
   }
-  const r = (w.controls?.rules ?? []).find(x => x.id === a.auto!.rule && x.kind === "allow" && x.action === "contact");
+  // an allow rule that ended while the message waited out its undo window no longer covers it
+  const r = (w.controls?.rules ?? []).find(x => x.id === a.auto!.rule && x.kind === "allow" && x.action === "contact" && ruleLive(x, now));
   const to = (a.data ?? []).find(f => f.id === "to")?.value ?? "", message = (a.data ?? []).find(f => f.id === "msg")?.value ?? "";
   // checked again when the undo window ends: a Never rule added meanwhile stops it too
   return !!r && ruleMatches(r, "draft_message", { to }, w) && !denyRule(w, "draft_message", { to, message, title: a.title.en });

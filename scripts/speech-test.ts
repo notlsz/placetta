@@ -2,6 +2,10 @@
 //   1. cleanSpeech takes out um, uh, 嗯 and 呃 and a word said twice, and leaves every other word as said
 //   2. the voice-note path (Whisper on Groq) stays far under the founder's $1 a store a month for voice, at heavy use
 import { EARS as SERVER_EAR_NAMES } from "../supabase/functions/_shared/dictation";
+import { fbank, lfr, cmvn } from "../src/ear/fbank";
+import { greedy, metaOf, readTokens, spell } from "../src/ear/ctc";
+import { EAR_MODELS, earMegabytes, earModelFor, senseLang } from "../src/ear/models";
+import { joinPhrases } from "../src/ear/capture";
 import { applyFixes, appleEar, autoLang, cleanSpeech, corrections, dictationRoute, dictationWords, fixHints, fixWords, hearsHere, learnFixes, readFixes, SERVER_EARS, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, VOICE_LANGS, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
 
 let failed = 0, passed = 0;
@@ -80,6 +84,19 @@ for (const s of [true, false]) for (const e of EARS) for (const a of EARS) for (
   ok(r !== "browser" || !(s && real(e)), `an ear for the language is always used over the browser (${e} ${l})`);
 }
 ok(wantsWav("wispr") && wantsWav("azure") && !wantsWav("openai") && !wantsWav("whisper") && !wantsWav(null), "WAV for Wispr Flow and Azure, the recording as it is for the rest");
+// the device ear (Dec 7: SenseVoice and Fun-ASR on this device, free): after a paid server ear, before a free one
+eq(dictationRoute({ server: true, ear: "alibaba", lang: "yue", live: true, device: true }), "server", "a paid ear the founder turned on still hears first");
+eq(dictationRoute({ server: true, ear: "azure", lang: "wuu", live: true, device: true }), "device", "the device ear before Azure's free hours");
+eq(dictationRoute({ server: true, ear: "whisper", lang: "auto", live: true, device: true }), "device", "and before Groq's Whisper");
+eq(dictationRoute({ server: false, ear: null, lang: "zh", live: true, device: true }), "device", "in the sample too: nothing leaves the device");
+eq(dictationRoute({ server: true, ear: null, lang: "en", live: true, device: true }), "browser", "English stays with a browser that hears it live");
+eq(dictationRoute({ server: true, ear: null, lang: "en", live: false, device: true }), "device", "and goes to the device where the browser can't hear (Firefox)");
+eq(dictationRoute({ server: true, ear: "azure", lang: "wuu", live: true, device: false }), "server", "no model on the device: as before");
+for (const s of [true, false]) for (const e of EARS) for (const l of ["auto", "en", "zh", "yue", "wuu"] as VoiceLang[]) for (const live of [true, false]) {
+  const r = dictationRoute({ server: s, ear: e, lang: l, live, device: true });
+  ok(r !== "none", `with the device ear something always hears (${s} ${e} ${l} ${live})`);
+  ok(r !== "browser" || (l === "en" && live), `the browser only for English it hears live (${s} ${e} ${l} ${live})`);
+}
 
 const words = dictationWords({ business: { en: "Moonleaf Tea", zh: "月叶茶" }, stores: [{ name: { en: "Flushing" }, address: "136-20 38th Ave, Flushing, NY 11354" }],
   apps: [{ name: { en: "H-1B visa petition (Form I-129)" }, agency: { en: "U.S. Citizenship and Immigration Services (USCIS)", zh: "美国公民及移民服务局" } }, { name: { en: "Seller's permit" }, agency: { en: "California Department of Tax and Fee Administration (CDTFA)" } }] });
@@ -165,6 +182,38 @@ learnFixes("send chen pin soon the form", "send Chenpincun the form", 2);
 eq(readFixes()[0].n, 2, "the same correction twice counts twice");
 eq(applyFixes("is chen pin soon open", readFixes()).text, "is Chenpincun open", "twice: made on its own the next time");
 delete (globalThis as unknown as { localStorage?: unknown }).localStorage;
+
+console.log("7. the device ear (Dec 7): Kaldi's filterbank, the models' scores read as text, a take joined phrase by phrase");
+{
+  // a 440 Hz and a 1,500 Hz tone, 50 ms: kaldi-native-fbank gives these (bins 0, 5, 10, 20, 40, 79 of each frame)
+  const KNF = [[10.631, 11.398, 11.768, 14.428, 14.614, 12.078], [13.307, 13.043, 13.283, 13.766, 14.476, 11.38], [13.326, 12.949, 12.962, 13.468, 14.585, 11.821]];
+  const x = Float32Array.from({ length: 800 }, (_, n) => 0.3 * Math.sin((2 * Math.PI * 440 * n) / 16000) + 0.1 * Math.sin((2 * Math.PI * 1500 * n) / 16000));
+  const f = fbank(x);
+  eq(f.frames, 3, "50 ms is three 25 ms frames every 10 ms, none past the end");
+  const worst = Math.max(...KNF.flatMap((row, i) => row.map((v, j) => Math.abs(f.feats[i * 80 + [0, 5, 10, 20, 40, 79][j]] - v))));
+  ok(worst < 0.01, `the filterbank matches kaldi-native-fbank to ${worst.toFixed(4)} (SenseVoice and Fun-ASR were trained on it)`);
+  const l = lfr(new Float32Array(20 * 80).map((_, i) => i), 20, 7, 6);
+  ok(l.frames === 3 && l.feats.length === 3 * 560 && l.feats[560] === 6 * 80, "seven frames side by side, every sixth (sherpa-onnx's low frame rate)");
+  const c = cmvn(Float32Array.of(1, 2, 3, 4), Float32Array.of(-1, -2), Float32Array.of(2, 0.5));
+  ok(c[0] === 0 && c[1] === 0 && c[2] === 4 && c[3] === 1, "the model's own normalization, number by number");
+  const meta = metaOf({ lang_zh: "3", lang_auto: "0", with_itn: "14", without_itn: "15", lfr_window_size: "7", lfr_window_shift: "6", neg_mean: "1,2", inv_stddev: "3,4" });
+  ok(meta.kind === "sense_voice" && meta.blank === 0 && meta.langIds?.zh === 3 && meta.negMean?.length === 2, "SenseVoice's metadata: its blank, languages and normalization");
+  ok(metaOf({ blank_id: "60514", lfr_window_size: "7", lfr_window_shift: "6" }).kind === "fun_asr_nano", "Fun-ASR's: its blank is its last token");
+  // the best token a frame, repeats merged, blanks dropped
+  const lg = (rows: number[]) => { const v = 5, o = new Float32Array(rows.length * v); rows.forEach((r, t) => { o[t * v + r] = 1; }); return o; };
+  eq(greedy(lg([0, 2, 2, 0, 2, 3, 3, 1]), 8, 5, 0).join(","), "2,2,3,1", "CTC: a repeat counts once unless a blank comes between");
+  const toks = readTokens("<unk> 0\n<|zh|> 1\n<|NEUTRAL|> 2\n<|Speech|> 3\n<|withitn|> 4\n▁file 5\n▁my 6\n▁permit 7\n许 8\n可 9");
+  eq(spell([1, 2, 3, 4, 5, 6, 7], toks, "sense_voice").text, "file my permit", "SentencePiece: ▁ starts a word");
+  eq(spell([1, 2, 3, 4, 8, 9], toks, "sense_voice").lang, "zh", "the language it heard is its first token");
+  eq(spell([0, 1], ["6K4=", "uOWPrw=="], "fun_asr_nano").text, "许可", "Fun-ASR: bytes in base64, read as UTF-8 together, a character split across tokens included");
+  eq(joinPhrases(["我们明天去。", "办营业执照。"]), "我们明天去。办营业执照。", "phrases in Chinese join without a space");
+  eq(joinPhrases(["File my seller's permit.", "For Moonleaf Tea."]), "File my seller's permit. For Moonleaf Tea.", "and with one in English");
+  eq(earModelFor("wuu"), "funasr-nano", "Shanghainese is Fun-ASR's (the one free model that hears Wu)");
+  ok((["auto", "en", "zh", "yue"] as VoiceLang[]).every((v) => earModelFor(v) === "sensevoice"), "every other language SenseVoice's");
+  eq([senseLang("zh"), senseLang("yue"), senseLang("en"), senseLang("auto"), senseLang("wuu")].join(","), "zh,yue,en,auto,auto", "SenseVoice is told the language chosen, or finds it");
+  ok(earMegabytes("sensevoice") === 240 && earMegabytes("funasr-nano") === 264, "the offer says the download's real size");
+  for (const m of Object.values(EAR_MODELS)) for (const f of [m.model, m.tokens]) ok(/^https:\/\/huggingface\.co\/csukuangfj\/[\w.-]+\/resolve\/[0-9a-f]{40}\//.test(f.url) && /^[0-9a-f]{64}$/.test(f.sha256) && f.bytes > 0, `pinned to a commit and checked: ${f.url.split("/").slice(-1)[0]}`);
+}
 
 console.log(failed ? `\ntest:speech FAILED: ${failed} of ${passed + failed}` : `\ntest:speech: all ${passed} checks passed`);
 process.exit(failed ? 1 : 0);

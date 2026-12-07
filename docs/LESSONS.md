@@ -4158,6 +4158,24 @@ asked about countries at all.
 - A box for the mobile takes the approved mobile where there is one, not a phone that names no line.
 - An email is neither a website nor a phone: a box for a website that names no email takes none.
 
+## 2026-12-07: the device ear lost half a sentence because the microphone was read on the page's thread
+
+**What happened.** The first build of the device ear (`src/ear/capture.ts`) read the microphone with a
+ScriptProcessorNode, which runs on the page's own thread. In the end-to-end check, real Mandarin played into a fake
+microphone, the sentence's second half came back garbled ("能够无阻止宗外战争" for "能够阻止宗派战争") while the same
+audio, heard off the page, came back word for word. The listening screen's animations and React held the thread, the
+callbacks came late and samples were lost. Caught by the check before it shipped.
+
+**Why.** A ScriptProcessorNode shares the page's thread with everything else on it; that is why browsers deprecated it.
+The model's own tests fed it clean files, so nothing had heard the whole path until the browser check did.
+
+**Rules.**
+- Audio for recognition is read on the audio thread (an AudioWorklet, `capture.worklet.js`), with a ScriptProcessor
+  only for a browser without worklets.
+- A speech change is checked with real speech through the whole path in a real browser (`npm run test:ear`), not only
+  the model on files. A fake microphone still stutters when the machine runs out of CPU, so that check asks for most
+  of the sentence, not every word.
+
 
 
 

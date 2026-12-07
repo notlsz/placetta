@@ -1,4 +1,5 @@
 import { inspectionsFor } from "./inspections/forStore";
+import { OutcomeIcon } from "./OutcomeIcon";
 import { Standing } from "./Standing";
 import { StoreTools, type ToolKey } from "./StoreTools";
 import { SetSheet } from "./SetUI";
@@ -79,13 +80,13 @@ function Value({ s, big }: { s: Store; big?: boolean }) {
   const { b } = useApp();
   const v = valueOf(s);
   const rows = [
-    { k: B("Open on time", "按期开业"), v: v.onTime, ok: v.good[0] },
-    { k: B("Stay open", "持续营业"), v: v.open, ok: v.good[1] },
-    { k: B("No fines", "零罚款"), v: v.fines, ok: v.good[2] },
+    { k: B("Open on time", "按期开业"), v: v.onTime, ok: v.good[0], m: v.marks[0] },
+    { k: B("Stay open", "持续营业"), v: v.open, ok: v.good[1], m: v.marks[1] },
+    { k: B("No fines", "零罚款"), v: v.fines, ok: v.good[2], m: v.marks[2] },
   ];
   return (
     <dl className={"value" + (big ? " big" : "")}>
-      {rows.map((r, i) => <div key={i} className={r.ok ? "ok" : "warn"}><dt>{b(r.k)}</dt><dd>{b(r.v)}</dd></div>)}
+      {rows.map((r, i) => <div key={i} className={r.ok ? "ok" : "warn"}><OutcomeIcon kind={r.m.kind} tone={r.m.tone} size={big ? 36 : 22} /><dt>{b(r.k)}</dt><dd>{b(r.v)}</dd></div>)}
     </dl>
   );
 }

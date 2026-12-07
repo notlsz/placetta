@@ -15,6 +15,10 @@ import { useSlash } from "./SlashMenu";
 import { applyFixes, autoLang, cleanSpeech, dictationRoute, dictationWords, fixHints, fixWords, hearsHere, learnWords, NO_EARS, readFixes, snapWords, typedTerms, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, wantsWav, type Ears, type VoiceLang } from "./speech";
 import { VoiceLangPicker } from "./VoiceLang";
 import { PREVIEW, polishSpeech, transcribe, voiceEar } from "./cloud/api";
+import { checkEar, earSupported, hearOnDevice, useEar, warmEar } from "./ear";
+import { earModelFor, senseLang } from "./ear/models";
+import { capturePhrases, joinPhrases, type LiveClip } from "./ear/capture";
+import { EarOffer } from "./EarOffer";
 import { TalkButton } from "./Talk";
 
 const BEAM = ["#7399C6", "#9DB8DA", "#5F88BA", "#B9CFE8", "#8FAED3", "#C9D8EC", "#A7BFE0"];
@@ -67,6 +71,9 @@ const isUploadChip = (s: Bi) => s.en === STARTERS[2].en;
 export function Composer({ variant, tts, asked, showLive = true, starters = false, lastReply = "" }: { variant: "dock" | "panel"; tts: Speaker; asked: string[]; showLive?: boolean; starters?: boolean; lastReply?: string }) {
   const { t, b, lang, busy, live, ask, upload, stop, mode, ws, cloud, sideJobs = 0, go } = useApp();
   const [draft, setDraft] = useState("");
+  // the box as it is now, for an edit that arrives after Done (endVoice): it replaces the words only if they're still last
+  const draftNow = useRef(draft);
+  draftNow.current = draft;
 
   const mic = useMicrophone();
   const sim = useSimulatedVoice();
@@ -92,7 +99,18 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
   const [capped, setCapped] = useState(false);
   useEffect(() => { if (!server) return; let on = true; void voiceEar().then(e => { if (on) setEars(e); }); return () => { on = false; }; }, [server]);
   const earOf = (e: Ears, l: VoiceLang) => (capped ? null : e.ears[l] ?? null);
-  const viaServer = dictationRoute({ server, ear: earOf(ears, vlang), any: capped ? null : ears.any, lang: vlang, live: stt.supported }) === "server";
+  /* the device ear (src/ear): SenseVoice, or Fun-ASR for Shanghainese, on this device once downloaded: free, and the
+     audio never leaves it; it hears a phrase at a time while the next is spoken */
+  const earModel = earModelFor(vlang), earNow = useEar(earModel);
+  useEffect(() => { checkEar(earModel); }, [earModel]);
+  const device = earSupported() && earNow.phase === "ready";
+  // Auto is the language they write to Odelia in: English stays with the browser's live ear, Chinese goes to the device
+  const spoken: VoiceLang = vlang === "auto" ? autoLang(asked, lang === "zh" ? "zh" : "en") : vlang;
+  const routeNow = dictationRoute({ server, ear: earOf(ears, vlang), any: capped ? null : ears.any, lang: spoken, live: stt.supported, device });
+  const viaServer = routeNow === "server";
+  // the offer to download it, where it would hear this language better than what hears it now
+  const wouldDevice = earSupported() && dictationRoute({ server, ear: earOf(ears, vlang), any: capped ? null : ears.any, lang: spoken, live: stt.supported, device: true }) === "device";
+  const devTake = useRef<{ clip: LiveClip | null; texts: string[]; jobs: Promise<unknown>[] } | null>(null);
   // what she wrote from the dictation, to learn the words they change before sending it (Wispr: "learns your words")
   const dictated = useRef<string | null>(null);
   const typer = useRef<number[]>([]);
@@ -133,6 +151,13 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
   const endVoice = useCallback(async (how: "cancel" | "edit" | "send", text?: string) => {
     clearTyper(); sim.stop();
     const c = clip.current; clip.current = null;
+    // the device ear's take: the last phrase heard, then every phrase's text in order
+    const dt = devTake.current; devTake.current = null;
+    let devText: string | null = null;
+    if (dt?.clip) {
+      if (how === "cancel" || text != null) dt.clip.cancel();
+      else { setNoteState("busy"); await dt.clip.stop(); await Promise.all(dt.jobs); devText = joinPhrases(dt.texts); setNoteState(""); }
+    }
     // the browser's take, whole: Done waits for its last phrase to settle (src/hooks.ts useSpeechToText)
     const fin = how === "cancel" || text != null ? (stt.cancel(), null) : await stt.stop();
     // the business's own words (and the names they've typed) put back where the browser heard them apart, before any
@@ -141,7 +166,7 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
     // and what this person corrected after dictating before, made again where it's heard again (learnFixes)
     const fixes = readFixes(), fix = (s: string) => applyFixes(s, fixes).text;
     const words = [...dictationWords(ws, typedTerms(asked)), ...fixWords(fixes)];
-    const raw = text ?? fix(snapWords(fin?.text || heard, words).text), said = cleanSpeech(raw, lang === "zh" ? "zh" : "en"); setHeard("");
+    const raw = text ?? fix(snapWords((devText ?? fin?.text) || heard, words).text), said = cleanSpeech(raw, lang === "zh" ? "zh" : "en"); setHeard("");
     const opts = { lang: vlang, words, before: draft, context: lastReply, fixes: fixHints(fixes) };
     if (c) {
       if (how === "cancel") { c.cancel(); mic.stop(); setNoteState(""); setVoice("off"); return; }
@@ -169,16 +194,31 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
     // what the browser heard live, edited into what was meant with its other guesses beside it (a few seconds at most;
     // else as heard, um and uh out)
     if (server && !text) {
-      setNoteState("busy");
       const stopIt = new AbortController(), timer = window.setTimeout(() => stopIt.abort(), 4000);
-      const r = await polishSpeech(cloud!.wsId, raw, { ...opts, alts: fin?.alts ?? [] }, stopIt.signal).catch(() => null);
-      window.clearTimeout(timer); setNoteState("");
-      setVoice("off");
+      const polished = polishSpeech(cloud!.wsId, raw, { ...opts, alts: fin?.alts ?? [] }, stopIt.signal).catch(() => null).finally(() => window.clearTimeout(timer));
       // the editor's text; else the server's (the business's words put back, Chinese sound-alikes too) without um and uh
-      const out = r ? fix(r.edited ? r.text : cleanSpeech(r.text, lang === "zh" ? "zh" : "en")) : said;
-      // kept when it lands in the box, so what's changed before it's sent is learned (send: learnWords)
-      dictated.current = how === "edit" ? out : null;
-      place(out, how);
+      const tidy = (r: { text: string; edited: boolean } | null) => (r ? fix(r.edited ? r.text : cleanSpeech(r.text, lang === "zh" ? "zh" : "en")) : said);
+      if (how === "edit") {
+        /* Done lands at once (Dec 7, the founder: "speed 100x better"): what was heard goes in the box now, and the
+           edit takes its place when it comes, a second or so later, as long as the box still ends with it (anything
+           typed after it, or into it, and the edit is dropped: theirs wins). Kept, so what's changed before it's sent
+           is learned (send: learnWords). */
+        setVoice("off");
+        dictated.current = said;
+        place(said, "edit");
+        void polished.then(r => {
+          const out = tidy(r), d = draftNow.current;
+          if (!out || out === said || !d.endsWith(said)) return;
+          setDraft(d.slice(0, d.length - said.length) + out);
+          if (dictated.current === said) dictated.current = out;
+        });
+        return;
+      }
+      setNoteState("busy");
+      const r = await polished;
+      setNoteState(""); setVoice("off");
+      dictated.current = null;
+      place(tidy(r), how);
       return;
     }
     setVoice("off");
@@ -208,8 +248,21 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
       // the server hears a recorded clip with its best ear for the language (voice_config); else the browser's own,
       // live, in the language chosen (Auto: the one the person writes to Odelia in)
       const e = server ? await voiceEar() : NO_EARS;
-      const route = dictationRoute({ server, ear: earOf(e, vlang), any: capped ? null : e.any, lang: vlang, live: stt.supported });
+      const route = dictationRoute({ server, ear: earOf(e, vlang), any: capped ? null : e.any, lang: vlang === "auto" ? autoLang(asked, lang === "zh" ? "zh" : "en") : vlang, live: stt.supported, device });
       const ui = lang === "zh" ? "zh" : "en";
+      if (route === "device") {
+        // each phrase heard on this device as the next is spoken; the model loads meanwhile if it isn't yet
+        warmEar(earModel);
+        const take: { clip: LiveClip | null; texts: string[]; jobs: Promise<unknown>[] } = { clip: null, texts: [], jobs: [] };
+        take.clip = await capturePhrases(s, (pcm) => {
+          if (!pcm.length) return;
+          // the end-to-end check (scripts/ear-e2e.mjs) keeps what the ear was given, to hear it again off the page
+          (window as unknown as { __earPhrases?: Float32Array[] }).__earPhrases?.push(pcm.slice());
+          const i = take.texts.push("") - 1;
+          take.jobs.push(hearOnDevice(earModel, pcm, senseLang(vlang)).then(r => { take.texts[i] = r.text; if (devTake.current === take) setHeard(joinPhrases(take.texts)); }).catch(() => {}));
+        });
+        if (take.clip) { devTake.current = take; setNoteState("rec"); return; }
+      }
       if (route === "browser" && stt.start(recognizerTag(vlang === "auto" ? autoLang(asked, ui) : vlang, ui), [...dictationWords(ws, typedTerms(asked)), ...fixWords(readFixes())])) {
         // Shanghainese where the browser has no ear for it and the server none yet: Mandarin, said so on the screen
         if (!hearsHere(vlang)) setNote("sttWuu");
@@ -221,7 +274,7 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
     }
     if (inFrame && mode === "demo") simulate(); else setNote(inFrame ? "frameNote" : "deniedNote");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busy, tts, mic, simulate, stt, lang, mode, vlang, cloud, server, capped, asked, ws]);
+  }, [busy, tts, mic, simulate, stt, lang, mode, vlang, cloud, server, capped, asked, ws, device, earModel]);
   useEffect(() => () => clearTyper(), []);
   // a different language while listening: this take is dropped and listening starts again in that language
   const restart = useRef(startVoice);
@@ -304,10 +357,10 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
           <input ref={attach} type="file" multiple hidden onChange={e => { const f = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) upload("", "", f); }} />
           <label htmlFor={"ask-" + variant} className="sr">{t("askPh")}</label>
           <textarea id={"ask-" + variant} ref={ta} rows={1} enterKeyHint="send" value={draft} placeholder={slash.plan ? (lang === "zh" ? "要做什么？她先写计划" : "What's the job? She plans it first") : narrow ? t("askPhShort") : t("askPh")} onChange={e => setDraft(e.target.value)}
-            {...slash.inputProps} onKeyDown={e => { if (slash.onKey(e)) return; if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
+            {...slash.inputProps} onFocus={() => { if (routeNow === "device") warmEar(earModel); }} onKeyDown={e => { if (slash.onKey(e)) return; if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
           {slash.toggle(busy)}
           {cloud && <TalkButton />}
-          <button type="button" className="ic mic" aria-label={t("talk")} title={t("talk")} onClick={startVoice} disabled={busy}><I.mic /></button>
+          <button type="button" className="ic mic" aria-label={t("talk")} title={t("talk")} onClick={startVoice} onPointerEnter={() => { if (routeNow === "device") warmEar(earModel); }} disabled={busy}><I.mic /></button>
           {busy && !draft.trim()
             ? <button type="button" className="sendb stop" onClick={stop} aria-label={t("stop")} title={t("stop")}><I.stopSq /></button>
             : <button type="submit" className="sendb" disabled={!draft.trim()} aria-label={t("send")}><I.send /></button>}
@@ -324,8 +377,9 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
             <div className="vbot" style={{ width: botSize, height: botSize }}><AgentBot size={botSize} busy task="listening" label={t("listening")} /></div>
             <p className="vlabel">{t("listening")}</p>
             {/* the language heard: Auto hears Chinese and English mixed in one sentence, and Cantonese */}
-            {cloud && <VoiceLangPicker value={vlang} zh={lang === "zh"} disabled={noteState === "busy"} onPick={pickLang} mixed={server && !capped && !!ears.ears.auto} />}
-            <p className={"vtext" + (heard ? "" : " hint")} aria-live="polite">{noteState === "busy" ? (server ? (lang === "zh" ? "正在整理成文字…" : "Writing it up…") : t("transcribing") + "…") : heard ? cleanSpeech(heard, lang === "zh" ? "zh" : "en") : noteState === "rec" ? (viaServer ? (lang === "zh" ? "在听。说完点“完成”，我会整理成文字。" : "Listening. Tap Done and I'll write it up.") : t("recording")) : t("tapDone")}</p>
+            {cloud && <VoiceLangPicker value={vlang} zh={lang === "zh"} disabled={noteState === "busy"} onPick={pickLang} mixed={(server && !capped && !!ears.ears.auto) || (device && vlang === "auto")} />}
+            <p className={"vtext" + (heard ? "" : " hint")} aria-live="polite">{noteState === "busy" ? (server ? (lang === "zh" ? "正在整理成文字…" : "Writing it up…") : t("transcribing") + "…") : heard ? cleanSpeech(heard, lang === "zh" ? "zh" : "en") : noteState === "rec" ? (viaServer ? (lang === "zh" ? "在听。说完点“完成”，我会整理成文字。" : "Listening. Tap Done and I'll write it up.") : routeNow === "device" ? (lang === "zh" ? "自然地说。每停顿一下，那句话就会出现。" : "Speak naturally. Each phrase appears when you pause.") : t("recording")) : t("tapDone")}</p>
+            {(wouldDevice || routeNow === "device") && <EarOffer model={earModel} lang={vlang} zh={lang === "zh"} state={earNow} inUse={routeNow === "device"} />}
             {note && <p className="vnote">{t(note)}</p>}
           </div>
           <div className="vfoot">

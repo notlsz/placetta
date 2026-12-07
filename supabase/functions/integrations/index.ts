@@ -1,4 +1,6 @@
 import { publicFunctionsUrl } from "../_shared/public_url.ts";
+import { filterMailSecrets } from "../_shared/mail_secrets.ts";
+import { assertPublicHost, McpError } from "../_shared/mcp.ts";
 // integrations: connect and use the customer's mail, calendar, files, books, point of sale (Square, Toast), team
 // chats (Slack, Lark, WeChat) and any app's own MCP server (mcp.ts).
 // POST {workspace_id, action, ...}. Members of the workspace; owners only to connect, disconnect, send mail or read sales
@@ -15,6 +17,7 @@ import {
   HttpError,
   hmacSha256,
   accessFor,
+  json,
   type L10n,
   ok,
   optText,
@@ -287,6 +290,30 @@ const mailSearch: Action = async (c) => {
 
 const TEXT_LIMIT = 20000;
 
+/** One-time codes, password-reset links and sign-in links never leave the mail connector (_shared/mail_secrets.ts,
+ *  Muse's email filter): a sign-in email comes back with its subject and sender and no words; any other loses the
+ *  code or the link and keeps a marker. It runs here, outside the agent, for every provider at once (Gmail, Outlook,
+ *  a mailbox), and src/security/ingest.ts runs it again where an email enters a model's context. */
+const withoutMailSecrets = (action: Action): Action => async (c) => {
+  const res = await action(c);
+  if (!res.ok) return res;
+  const body = (await res.json()) as Record<string, unknown>;
+  if (Array.isArray(body.messages)) {
+    body.messages = (body.messages as Record<string, unknown>[]).map((m) => {
+      const f = filterMailSecrets(String(m.subject ?? ""), String(m.snippet ?? ""));
+      return { ...m, subject: f.subject, snippet: f.text, ...(f.auth ? { sign_in_email: true } : {}) };
+    });
+  }
+  if (typeof body.text === "string") {
+    const f = filterMailSecrets(String(body.subject ?? ""), body.text);
+    body.subject = f.subject;
+    body.text = f.text;
+    if (f.auth) body.sign_in_email = true;
+    if (f.hidden.length) body.hidden = f.hidden;
+  }
+  return json(body, res.status);
+};
+
 const mailRead: Action = async (c) => {
   const kind = kindParam(c.body.kind, MAIL_KINDS);
   const id = idParam(c.body.id, "id");
@@ -456,14 +483,17 @@ const mailboxMeta = (m: Record<string, unknown> | null | undefined): MailboxMeta
   return x.via === "app_password" && isMailboxProvider(x.provider) && typeof x.user === "string" && x.smtp?.host && x.imap?.host ? x as MailboxMeta : null;
 };
 
-/** For a host the business typed: refuse a name that points at a private, loopback or link-local address. */
-const PRIVATE_IP = /^(10\.|127\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)|^(::1?$|f[cd]|fe80)/i;
+/** For a host the business typed: refuse a name that points at a private, loopback or link-local address, checked
+ *  right before every connection with the same guard as a connected app's server (_shared/mcp.ts assertPublicHost:
+ *  Deno's lookup, or DNS-over-HTTPS where the edge runtime has none). Before 2026-12-06 a failed lookup was skipped
+ *  ("the connect decides"), and the edge runtime can't look names up, so a typed name was never resolved at all. */
 const guardedDial: Dial = async (host, port) => {
-  const addrs: string[] = [];
-  for (const t of ["A", "AAAA"] as const) {
-    try { addrs.push(...await Deno.resolveDns(host, t)); } catch { /* no such record; the connect decides */ }
+  try {
+    await assertPublicHost(host);
+  } catch (e) {
+    if (e instanceof McpError) throw new MailboxError("connect", e.code === "private_address" ? `${host} isn't a public mail server.` : e.message, e.code === "private_address" ? `${host} 不是公网邮件服务器。` : (e.zh ?? e.message));
+    throw e;
   }
-  if (addrs.some((a) => PRIVATE_IP.test(a))) throw new MailboxError("connect", `${host} isn't a public mail server.`, `${host} 不是公网邮件服务器。`);
   return await tlsDial(host, port);
 };
 const dialFor = (p: MailboxProvider): Dial => (p === "custom" ? guardedDial : tlsDial);
@@ -2064,8 +2094,8 @@ const ACTIONS: Record<string, Action> = {
   hook_schedule: hookSchedule,
   calendar_add: calendarAdd,
   calendar_list: calendarList,
-  mail_search: mailSearch,
-  mail_read: mailRead,
+  mail_search: withoutMailSecrets(mailSearch),
+  mail_read: withoutMailSecrets(mailRead),
   mail_send: mailSend,
   inbox_docs: inboxDocs,
   files_search: filesSearch,

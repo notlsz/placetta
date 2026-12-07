@@ -623,7 +623,8 @@ const click = async (p, loc) => {
 };
 const clickText = async (p, text) => { const l = p.getByRole("button", { name: text }).filter({ visible: true }).first(); if (!(await l.count())) return false; await l.click(); await settle(p); return true; };
 
-/** Opens approval cards until one shows the Ask me / Always allow / Never choices; never: pick Never too. */
+/** Opens approval cards until one shows the Ask me / Allow / Never choices; never: pick Never too; never === "allow":
+ *  pick Allow, which opens how long it lasts (24 hours, 7 days, Always). */
 async function permCard(p, never) {
   for (const path of ["", "approvals"]) {
     await open(p, path);
@@ -634,7 +635,7 @@ async function permCard(p, never) {
       if (!/approve|批准/i.test((await b.textContent().catch(() => "")) ?? "")) continue;
       await b.click().catch(() => {}); await settle(p);
       if (await p.locator(".perm-row").filter({ visible: true }).count()) {
-        if (never) { await p.locator(".perm-row [role=radio]").filter({ hasText: /^(Never|绝不)$/ }).first().click(); await settle(p); }
+        if (never) { await p.locator(".perm-row [role=radio]").filter({ hasText: never === "allow" ? /^(Allow|允许)$/ : /^(Never|绝不)$/ }).first().click(); await settle(p); }
         return true;
       }
       await p.keyboard.press("Escape"); await settle(p);
@@ -766,6 +767,8 @@ const STATES = [
   // the card's Ask me, Always allow or Never per kind of action (src/AllowRule.tsx), then with Never picked
   { name: "approval-choices", go: p => permCard(p, false) },
   { name: "approval-choices-never", go: p => permCard(p, true) },
+  // Allow picked: the grant's length under it (Muse's time-bounded grants, 2026-12-06)
+  { name: "approval-choices-allow", go: p => permCard(p, "allow") },
   { name: "tabbar-odelia", go: async p => { await open(p, ""); return click(p, ".tabbar a:last-child"); } },
   { name: "plans", go: async p => {
     await open(p, "");

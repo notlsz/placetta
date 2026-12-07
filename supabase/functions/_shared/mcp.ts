@@ -67,7 +67,58 @@ export async function denoResolve(host: string): Promise<string[] | null> {
   return out;
 }
 
-export const defaultNet = (): Net => ({ fetch: (input, init) => fetch(input, init), resolve: denoResolve });
+/** A and AAAA over DNS-over-HTTPS (Cloudflare, then Google), for a runtime with no resolver of its own: Supabase's edge
+ *  runtime has none (_shared/dkim.ts), so before this the address guard checked such names by their spelling alone,
+ *  and a public-looking name pointing at 10.0.0.5 or the cloud's metadata address went through (2026-12-06, Muse's
+ *  SSRF rule: "an apparently public hostname resolving private infrastructure after DNS lookup"). null when neither
+ *  resolver answered. A CNAME's own record is skipped; the addresses at the end of the chain are what count. */
+export async function dohResolve(host: string, f: typeof fetch = fetch): Promise<string[] | null> {
+  for (const base of ["https://cloudflare-dns.com/dns-query", "https://dns.google/resolve"]) {
+    try {
+      const out: string[] = [];
+      let answered = true;
+      for (const [type, code] of [["A", 1], ["AAAA", 28]] as const) {
+        const res = await f(`${base}?name=${encodeURIComponent(host)}&type=${type}`, { headers: { Accept: "application/dns-json" }, signal: AbortSignal.timeout(5000) });
+        if (!res.ok) { answered = false; break; }
+        const j = await res.json() as { Status?: number; Answer?: { type?: number; data?: string }[] };
+        if (j.Status === 3) continue;   // no such name
+        if (j.Status !== 0) { answered = false; break; }
+        out.push(...(j.Answer ?? []).filter((a) => a.type === code).map((a) => String(a.data ?? "").trim()).filter(Boolean));
+      }
+      if (answered) return out;
+    } catch { /* the next resolver */ }
+  }
+  return null;
+}
+
+/** The addresses a name points to: Deno's lookup where the runtime has one, DNS-over-HTTPS where it doesn't. A name
+ *  nobody could look up is refused rather than let through on its spelling. */
+export async function resolveHost(host: string, f: typeof fetch = fetch): Promise<string[]> {
+  const local = await denoResolve(host);
+  if (local !== null) return local;
+  const doh = await dohResolve(host, f);
+  if (doh !== null) return doh;
+  throw new McpError("unreachable", "Couldn't look up that server's address. Check the link and try again.", "无法查询该服务器的地址，请检查链接后重试。");
+}
+
+export const defaultNet = (): Net => ({ fetch: (input, init) => fetch(input, init), resolve: (host) => resolveHost(host) });
+
+/** For a connection that isn't over fetch (a mailbox's IMAP and SMTP): the name must point only at public addresses,
+ *  checked right before connecting. A literal address must be a public one. */
+export async function assertPublicHost(host: string, resolve: (host: string) => Promise<string[] | null> = (h) => resolveHost(h)): Promise<void> {
+  const h = String(host ?? "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  const literal = !!ipv4(h) || h.includes(":");
+  if (literal ? privateIp(h) : (LOCAL_NAMES.test(h) || !h.includes("."))) {
+    throw new McpError("private_address", "Placetta only connects to servers on the public internet, not to addresses inside a private network.", "快哉只连接公共互联网上的服务器，不连接私有网络内的地址。");
+  }
+  if (literal) return;
+  const addrs = await resolve(h);
+  if (addrs === null) return;
+  if (!addrs.length) throw new McpError("unreachable", "Couldn't find that server. Check the address.", "找不到该服务器，请检查地址。");
+  if (addrs.some(privateIp)) {
+    throw new McpError("private_address", "Placetta only connects to servers on the public internet, not to addresses inside a private network.", "快哉只连接公共互联网上的服务器，不连接私有网络内的地址。");
+  }
+}
 
 const ipv4 = (s: string): number[] | null => {
   const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);

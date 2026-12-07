@@ -19,6 +19,44 @@ what is still missing. Code: `supabase/functions/_shared/dictation.ts` (the ears
 4. The editor (Claude's fast model): filler, self-corrections, punctuation, numbers as typed, with Odelia's last
    message, the box's text, the browser's other guesses and the corrections as context.
 
+## On the device: the free ear for Chinese, Cantonese and Shanghainese (Dec 7)
+
+The founder, 2026-12-07: "especially for the speaking in english, cantonese, and chinese make accuracy and speed 100x
+better ... as great as Wispr Flow", with his research: run SenseVoice for Chinese and Cantonese inside the app, keep
+Whisper or the browser for English. Open models were measured first, as the browser runs them (`src/ear`:
+onnxruntime-web 1.30, WebAssembly, one thread, the same filterbank as kaldi-native-fbank to 0.01), lower is better:
+
+| Model (int8) | English, FLEURS | Mandarin, FLEURS | Cantonese, FLEURS | Shanghainese, WenetSpeech-Wu | Download |
+|---|---|---|---|---|---|
+| SenseVoice-Small (Alibaba, FunASR model licence) | 5.5% | 3.4% | 9.2% | 51.5% | 240 MB |
+| SenseVoice-Small tuned on WenetSpeech-Yue (ASLP-lab) | 30.6% | 7.5% | 9.4% | 47.1% | 237 MB |
+| Fun-ASR-Nano-2512, its CTC head (Alibaba, Apache 2.0) | 12.0% | 8.2% | 13.6% | 31.9% | 264 MB |
+
+FLEURS dev, 40 clips a language (people reading aloud; English counts word errors, so "40" for "forty" is one);
+WenetSpeech-Wu, 60 clips of real Shanghainese conversation (yuekai/WenetSpeech-Wu-ASR-Bench). The browser runtime gives
+the same numbers as sherpa-onnx's native build (Mandarin 3.8%, Cantonese 9.1% there). Speed: 0.16 seconds of work a
+second of speech on this two-core Xeon, one thread; a recent laptop is faster.
+
+So the app runs SenseVoice for Mandarin, Cantonese and Auto (Chinese and English mixed) and Fun-ASR-Nano for
+Shanghainese (the only free model that hears Wu, about as well as Azure's wuu-CN does on GigaSpeechBench's Wu set),
+once the person downloads it: an offer on the listening screen, one line with its size (`src/EarOffer.tsx`). English
+stays with Chrome and Safari, which hear it live with the business's words; the device hears English only where the
+browser can't (Firefox). A paid server ear the founder turns on still hears first (`dictationRoute`).
+
+- Speed. The take is cut at each pause (`src/ear/capture.ts`, an AudioWorklet on the audio thread), and each phrase is
+  heard while the next is spoken, so Done waits only for the last phrase. Every dictation, on every ear, lands in the
+  box as soon as it is heard; the editor's version replaces it about a second later, only if the box still ends with it.
+- Privacy. The audio never leaves the device; the text goes to the editor as before. The model comes from Hugging Face
+  at a pinned commit, checked against its size and SHA-256 (Hugging Face sees the device's address, nothing else), and
+  stays in the browser's cache. The app's CSP allows WebAssembly (`'wasm-unsafe-eval'`) and `huggingface.co` for this.
+- Licences. SenseVoice's asks that its name and maker stay with it: the listening screen says "Heard on this device by
+  Alibaba's open SenseVoice". Its licence also calls the model "for reference and learning purposes" in its
+  disclaimer; Fun-ASR-Nano is Apache 2.0. onnxruntime-web is MIT.
+- Checked by `npm run test:speech` section 7 (the filterbank against kaldi-native-fbank, CTC, the tokens of both models,
+  the pinned files) and `npm run test:ear` (a real browser under production's CSP: the download, real Mandarin from a
+  fake microphone heard a phrase at a time, the words in the box). A fake microphone stutters when the machine is
+  short of CPU, so that check asks for most of the sentence, not all of it.
+
 ## Free: what hears each language (the default)
 
 Nothing in the pipeline below the ear costs anything: the business's words, the sound-alikes, the corrections learned
@@ -26,13 +64,13 @@ and the Shanghainese writer run in code. The editor is Claude's fast model on th
 $0.0001 a voice note (some 700 tokens in and 100 out at Haiku 5.5's $0.10 and $0.50 a million, `_shared/ai_cost.ts`).
 The ears:
 
-| Language | Free, today | With the two free accounts below |
-|---|---|---|
-| English | the browser, live (Chrome, Edge, Safari), told the business's words (Chrome 140+) | the same; Whisper for a browser that can't hear (Firefox) |
-| Mandarin | the browser, live | the same; Whisper for a browser that can't hear |
-| Cantonese | the browser, live (Chrome's yue-Hant-HK, Apple's zh-HK) | the same; Azure's zh-HK for a browser that can't hear |
-| Shanghainese | Safari and iPhones (Apple's wuu-CN); Chrome hears Mandarin and says so | Azure's wuu-CN in every browser, 5 hours a month |
-| Auto (Chinese and English mixed) | the browser, in the language they write to Odelia in | Whisper large v3, both languages in one sentence |
+| Language | Free, nothing downloaded | With the device ear (above) | The two free accounts below add |
+|---|---|---|---|
+| English | the browser, live (Chrome, Edge, Safari), told the business's words (Chrome 140+) | the same; SenseVoice where the browser can't hear | Whisper where the browser can't hear |
+| Mandarin | the browser, live | SenseVoice, 3.4% | nothing more |
+| Cantonese | the browser, live (Chrome's yue-Hant-HK, Apple's zh-HK) | SenseVoice, 9.2% | nothing more |
+| Shanghainese | Safari and iPhones (Apple's wuu-CN); Chrome hears Mandarin and says so | Fun-ASR-Nano, 31.9% | Azure's wuu-CN, 5 hours a month |
+| Auto (Chinese and English mixed) | the browser, in the language they write to Odelia in | SenseVoice when they write Chinese, a phrase at a time | Whisper large v3 |
 
 The two free accounts, each a key the founder adds to the Edge Function secrets:
 
@@ -131,4 +169,8 @@ asks everyone to accept the terms again). List the provider on `AI_ZDR_PROVIDERS
   (fast transcription "Not applicable" to F0; one request at a time), Speech to text REST API for short audio,
   language support (wuu-CN, zh-HK real-time), Azure free account FAQ (read 2026-12-06).
 - Groq: rate limits and billing FAQs (console.groq.com, read 2026-12-06).
+- The device ear's models: FunAudioLLM/SenseVoiceSmall and FunAudioLLM/Fun-ASR-Nano-2512 (Hugging Face model cards),
+  sherpa-onnx's int8 exports (csukuangfj on Hugging Face, the commits pinned in `src/ear/models.ts`), the FunASR model
+  licence (github.com/modelscope/FunASR, MODEL_LICENSE), ASLP-lab/WSYue-ASR, FLEURS (google/fleurs, CC BY 4.0),
+  WenetSpeech-Wu-ASR-Bench (read 2026-12-07).
 - Open ASR Leaderboard (Hugging Face, arXiv 2510.06961).
