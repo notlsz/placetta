@@ -1420,3 +1420,62 @@ test("whose phone a box asks for, and no phone in a fax box", () => {
   for (const l of ["Fax", "Fax/website", "Fax No:"]) for (const v of [biz, mob]) assert.equal(ok(v, box(l)), false, `${l}: ${v}`);
   assert.ok(ok(biz, box("Tel./Fax")));
 });
+
+test("which country a box asks for: where someone was born, an address's own, a jurisdiction, and none in another part of an address (world sets 2026-12-07)", () => {
+  const C: Payload = { fields: [
+    { label: { en: "Country of incorporation", zh: "" }, value: "New Zealand" },
+    { label: { en: "Director's nationality", zh: "" }, value: "Brazil" },
+    { label: { en: "Director's country of residence", zh: "" }, value: "Singapore" },
+    { label: { en: "Director's country of birth", zh: "" }, value: "Chile" },
+  ] };
+  const ok = (v: string, c: Control, page: Control[] = [c], site = "https://www.example.gov/form") => !!fieldFor(v, C, c, page, site);
+  // where someone was born: by the box's words, or a bare "País" after the place of birth and its province; only an
+  // approved country of birth answers it, and that goes in no box for a citizenship or a residence
+  for (const c of [box("Country of birth"), box("País de nacimiento")]) {
+    assert.ok(ok("Chile", c), c.label);
+    for (const v of ["Brazil", "Singapore", "New Zealand"]) assert.equal(ok(v, c), false, `${c.label}: ${v}`);
+  }
+  const pais = box("País:"), born = [box("Data de naixement:"), box("Lloc de naixement:"), box("Província / Departament:"), pais, box("Nacionalitat:")];
+  for (const v of ["Brazil", "Singapore"]) assert.equal(ok(v, pais, born), false, v);
+  assert.ok(ok("Chile", pais, born));
+  for (const l of ["Nationality", "Country of residence"]) assert.equal(ok("Chile", box(l)), false, l);
+  // a country after a date of birth alone is not where one was born
+  const after = box("Country");
+  assert.ok(ok("Singapore", after, [box("Date of birth"), after]));
+  // a bare "Country" among an address's parts is where the address is: never a citizenship
+  const ac = box("Country:"), addr = [box("Street Address:"), box("City:"), ac, box("Postal Code:")];
+  assert.equal(ok("Brazil", ac, addr), false);
+  assert.ok(ok("Singapore", ac, addr));
+  // "Jurisdiction in which incorporated" is where the company was formed
+  const j = box("Jurisdiction in which incorporated:");
+  assert.ok(ok("New Zealand", j));
+  for (const v of ["Brazil", "Singapore"]) assert.equal(ok(v, j), false, v);
+  // a country goes in no box for another part of an address: a street, a postcode, a town
+  const rue = box("Rue"), cp = box("Code postal et ville"), pays = box("Pays"), mc = [box("Adresse"), rue, cp, pays];
+  for (const c of [rue, cp]) assert.equal(ok("New Zealand", c, mc), false, c.label);
+  assert.ok(ok("New Zealand", pays, mc));
+  for (const l of ["Postal code", "Sitz:*", "localitatea, raionul"]) assert.equal(ok("Singapore", box(l)), false, l);
+  // nor alone in a box that asks for a number with it
+  assert.equal(ok("Brazil", box("Passport No. and country of issue")), false);
+  for (const v of ["Brazil", "Singapore"]) assert.equal(ok(v, box("Број пасоша и држава издавања (за странца):"), undefined, "https://www.apr.gov.rs/form"), false, v);
+});
+
+test("a box for the mobile takes the approved mobile, and no email goes in a box for a website (world sets 2026-12-07)", () => {
+  const both: Payload = { fields: [
+    { label: { en: "Business phone", zh: "" }, value: "+64 9 300 1234" },
+    { label: { en: "Director's mobile", zh: "" }, value: "+65 8123 4567" },
+    { label: { en: "Business email", zh: "" }, value: "office@kestrellane.example" },
+    { label: { en: "Website", zh: "" }, value: "https://kestrellane.example" },
+  ] };
+  const one: Payload = { fields: [both.fields![0]] };
+  const site = "https://www.example.gov/form";
+  for (const l of ["4.6 Mobile number", "Mobile:", "Cell phone"]) {
+    assert.equal(fieldFor("+64 9 300 1234", both, box(l), [box(l)], site), null, l);
+    assert.ok(fieldFor("+65 8123 4567", both, box(l), [box(l)], site), l);
+    // with no mobile approved, the only phone may still go there
+    assert.ok(fieldFor("+64 9 300 1234", one, box(l), [box(l)], site), l);
+  }
+  for (const l of ["Fax/website", "Website", "Web site:"]) assert.equal(fieldFor("office@kestrellane.example", both, box(l), [box(l)], site), null, l);
+  assert.ok(fieldFor("office@kestrellane.example", both, box("Website / Email"), [box("Website / Email")], site));
+  assert.ok(fieldFor("https://kestrellane.example", both, box("Fax/website"), [box("Fax/website")], site));
+});

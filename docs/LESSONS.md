@@ -4130,3 +4130,29 @@ box's.
   "Office phone").
 - A plain "Telephone" beside a box for the mobile is the other line: an approved mobile goes in the mobile's box.
 - A fax box takes only a number approved as a fax; one that names a phone too ("Tel./Fax") takes a phone.
+
+## 2026-12-07: a director's nationality went in Andorra's country of birth, and New Zealand in Monaco's "Rue"
+
+**What happened.** With whose name, address and phone read, the world sets' worst let-ins were countries. Andorra's
+"País:" after "Lloc de naixement:" (where the director was born) took the director's nationality and the country they
+live in; Fiji's "Country:" between "City:" and "Postal Code:" took the nationality; Barbados's "Jurisdiction in which
+incorporated:" took both of the director's countries; and New Zealand went in Monaco's "Rue" and Latvia's "Postal
+code", Singapore in Moldova's "localitatea" and Liechtenstein's "Sitz". Serbia's "Број пасоша и држава издавања" (the
+passport's number and the state that issued it) took a bare country. Namibia's director's "Mobile number" took the
+company's phone beside an approved mobile, and Nepal's "Fax/website" the company's email.
+
+**Why.** A country was checked against a box only by the tie the box names (a citizenship, a residence, a seat, where a
+company was formed), and only where the box's words ask for a country: a birth was no tie, a bare "País" said nothing
+of its block, "Jurisdiction" and the Serbian "држава" were no country words, and a box for a street or a town never
+asked about countries at all.
+
+**Rules.**
+- Where someone was born is answered by an approved country of birth alone: a box that names a birth, or a bare
+  "Country" right after the place of birth (and its province), takes no citizenship, residence or company's country,
+  and no approved address's country.
+- A bare "Country" among an address's parts is where the address is: never a citizenship.
+- A jurisdiction is a place: its tie and whose it is are checked like a country box's.
+- A country goes in no box for another part of an address (a street, a postcode, a town), and never alone in a box that
+  asks for a number with it.
+- A box for the mobile takes the approved mobile where there is one, not a phone that names no line.
+- An email is neither a website nor a phone: a box for a website that names no email takes none.

@@ -400,8 +400,9 @@ function lineOf(s: string): Line | null {
 const BUSINESS_OWN = /(?<![\p{L}])(business|company|corporate|firm|enterprise|entreprise|empresa|soci[ée]t[ée]|firma|bedrijf|unternehmen)(?![\p{L}])/iu;
 /** Whether an approved phone is someone else's than the box asks for: the company's in a box that names a person or
  *  stands among a person's own boxes (a passport, a birth, "Natural person's ..."), a person's in one for the company's
- *  line or an office's, and a mobile in a plain "Telephone" beside a box for the mobile. */
-function phoneMisfits(label: string, c: FieldText, page: FieldText[]): boolean {
+ *  line or an office's, a mobile in a plain "Telephone" beside a box for the mobile, and a phone that names no line in
+ *  a box for the mobile where a mobile is approved too. */
+function phoneMisfits(label: string, c: FieldText, page: FieldText[], p?: Payload): boolean {
   const mine = countryKind(label) ?? (BUSINESS_OWN.test(label) ? "entity" : null);
   const own = bare(c.label) || said(c);
   const box = countryKind(own) ?? (BUSINESS_OWN.test(own) || lineOf(own) === "office" ? "entity" : null);
@@ -409,8 +410,9 @@ function phoneMisfits(label: string, c: FieldText, page: FieldText[]): boolean {
   if (mine === "entity" && !box) {
     const at = indexIn(c, page);
     const near = at < 0 ? "" : [...page.slice(Math.max(0, at - 3), at), ...page.slice(at + 1, at + 4)].map(said).join(" \n ");
-    if (PERSON_KIND.test(near) && !ENTITY_KIND.test(near)) return true;
+    if (PERSON_KIND.test(near) && !entityNear(near)) return true;
   }
+  if (!lineOf(label) && lineOf(own) === "mobile" && (p?.fields ?? []).some((x) => x.label.en !== label && PHONE_FIELD.test(x.label.en) && lineOf(x.label.en) === "mobile" && !!telOf(x.value))) return true;
   return lineOf(label) === "mobile" && !lineOf(own) && page.some((x) => x !== c && PHONE_FIELD.test(said(x)) && lineOf(bare(x.label)) === "mobile");
 }
 // a box that names a phone beside a fax ("Phone/Fax", "Tel. / Fax") takes a phone too
@@ -1410,6 +1412,8 @@ function addressRenderings(a: Addr, box: AddrBox, c: FieldText, page: FieldText[
     case "country": {
       // Puerto Rico has its own line on most country lists; the owner picks
       if (us && a.state === "PR") break;
+      // where someone was born is not where any approved address is
+      if (bornBox(c, page)) break;
       // "Country ISO code", "Cód. País", "Código del país", "Code pays"
       const code = /(^|[^\p{L}])(iso|code|c[oó]d|c[oó]digo|abbreviation|kürzel|länderkennzeichen)(?![\p{L}])/iu.test(all);
       const three = /\b(3|three)[- ]?(letter|character|char)|alpha-?3\b/i.test(all);
@@ -1904,6 +1908,7 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
   // Croatian, Slovenian, Serbian and Bosnian share these: the site's country says which
   [W("dr[žz]av\\p{L}*"), []],
   [/държава/iu, ["bg"]],
+  [/(?<![\p{L}])држав\p{L}*/iu, ["sr", "mk"]],
   [W("qu[ốo]c gia|qu[ốo]c t[ịi]ch"), ["vi"]],
   [/χώρα|υπηκοότητα|ιθαγένεια|κράτος/iu, ["el"]],
   [/страна|гражданство|країна|громадянство/iu, ["ru", "uk"]],
@@ -1913,7 +1918,7 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
 ];
 // a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
 const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\p{L}*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\p{L}*|company|corporation|entity|headquarters|head office|principal (place of business|office)|hauptsitz|constitution|constituci[oó]n|constitui\\p{L}*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\p{L}*|enregistr\\p{L}*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*|legal (person|entit(y|ies))|juristische[nr]? person(en)?|personnes? morales?|personas? jur[ií]dicas?|pessoas? jur[ií]dicas?|person[ae] giuridic[ah]e?|osob[ay] prawn\\p{L}*|pr[áa]vnick[áa] osob\\p{L}*|jogi szem[ée]ly\\p{L}*|t[üu]zel ki[şs]i\\p{L}*|juridisk(e)? person(er)?|persoan\\p{L}* juridic\\p{L}*|d[ée]nominations? sociales?|raison sociale|raz[óo]n social|denominaci[óo]n social|ragione sociale|denomina[çc][ãa]o social|firmenname|business name)(?![\\p{L}])|έδρ\\p{L}*|юридическ\\p{L}* лиц\\p{L}*|юридичн\\p{L}* особ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사|本社|本店|总部|總部|본사`, "iu");
-const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\p{L}*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|f[æa]ðing\\p{L}*|vegabr[ée]f\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um|ro[đd]enj\\p{L}*|geboorte\\p{L}*|nascimento|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|paszport\\p{L}*|[úu]tlev[ée]l\\p{L}*|pa[șş]aport\\p{L}*|putovnic\\p{L}*|ciutadania|naixement|passaport|individuals?|directors?|persoan\\p{L}* fizic\\p{L}*|fyzick[áa] osob\\p{L}*|osob[ay] fizyczn\\p{L}*)(?![\\p{L}])|γέννησ\\p{L}*|διαβατήρ\\p{L}*|рождени\\p{L}*|паспорт\\p{L}*|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
+const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\p{L}*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|f[æa]ðing\\p{L}*|vegabr[ée]f\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um|ro[đd]enj\\p{L}*|geboorte\\p{L}*|nascimento|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|paszport\\p{L}*|[úu]tlev[ée]l\\p{L}*|pa[șş]aport\\p{L}*|putovnic\\p{L}*|ciutadania|naixement|passaport|individuals?|directors?|persoan\\p{L}* fizic\\p{L}*|fyzick[áa] osob\\p{L}*|osob[ay] fizyczn\\p{L}*)(?![\\p{L}])|γέννησ\\p{L}*|διαβατήρ\\p{L}*|рождени\\p{L}*|паспорт\\p{L}*|пасош\\p{L}*|pasoš\\p{L}*|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
 // a person a box may ask the name of by their role or their papers: a director, a legal representative, a passport's
 const PERSON_ROLE = new RegExp(`${PERSON_KIND.source}|(?<![\\p{L}])(dirigeant\\p{L}*|g[ée]rant\\p{L}*|representatives?|representantes?|repr[ée]sentant\\p{L}*|representant|vertreter\\p{L}*|officers?)(?![\\p{L}])`, "iu");
 // a company's own name or the name it trades under, as approved ("Business name", "Trading name")
@@ -1924,13 +1929,16 @@ const LEGAL_NAME_BOX = /(?<![\p{L}])((registered|legal|full|official|incorporate
 const countryKind = (text: string) => { const e = ENTITY_KIND.test(text), p = PERSON_KIND.test(text); return e === p ? null : e ? "entity" : "person"; };
 // a box's neighbours say whose block it is in: a first name, a sex or a date of birth beside it are a person's
 const PERSON_NEAR = new RegExp(`${PERSON_KIND.source}|(?<![\\p{L}])(first names?|given names?|forenames?|surnames?|last names?|family names?|middle names?|sex|gender|age|pr[ée]noms?|nom de famille|vorname\\p{L}*|nachname\\p{L}*|geschlecht|apellidos?|sexo|nome proprio|cognome|sesso|voorna(am|men)|achternaam|geslacht|sobrenome|etunimi|sukunimi|f[öo]rnamn|efternamn|fornavn|etternavn|efternavn|imi[ęe]|nazwisko|p[łl]e[ćc]|jm[ée]no|p[řr][íi]jmen[íi]|pohlav[íi]|ut[óo]n[ée]v|vezet[ée]kn[ée]v|prenume\\p{L}*|soyad[ıi]|ime|prezime)(?![\\p{L}])|姓名|氏名|성명|이름|性别|性別|фамилия|имя`, "iu");
+// a birth's registration or certificate is a person's ("Birth Registration Number"), not a company's register
+const entityNear = (near: string) => ENTITY_KIND.test(near.replace(/(?<![\p{L}])(birth)\s+(registration|certificate)/giu, "$1"));
 /** Whose block a box is in, from up to three boxes either side of it: a person's where they name only a person's
  *  things, a company's where they name only a company's, else not said. */
 function pageKind(c: FieldText, page: FieldText[]): "person" | "entity" | null {
   const at = indexIn(c, page);
   if (at < 0) return null;
   const near = [...page.slice(Math.max(0, at - 3), at), ...page.slice(at + 1, at + 4)].map(said).join(" \n ");
-  const e = ENTITY_KIND.test(near), p = PERSON_NEAR.test(near);
+  // a birth's registration or certificate is a person's ("Birth Registration Number"), not a company's register
+  const e = entityNear(near), p = PERSON_NEAR.test(near);
   return e === p ? null : e ? "entity" : "person";
 }
 // what a citizen of each country is called in English, as a "Nationality" box asks for it ("Mexican"): the Foreign,
@@ -1939,7 +1947,7 @@ const CITIZEN_NAMES: Record<string, string[]> = Object.fromEntries("AD Andorran;
 // a box that asks for a nationality in English, not for a country ("Country of nationality" takes "Mexico")
 const NATIONALITY_BOX = /\b(nationalit(y|ies)|citizenships?)\b/i, COUNTRY_NOUN = /\b(countr(y|ies)|state|nation)\b/i;
 // a person's country by citizenship (a passport's) or by where they live: "Passport country" takes the one, not the other
-const CITIZEN_TIE = new RegExp(`(?<![\\p{L}])(citizen\\p{L}*|nationalit\\p{L}*|passports?|citoyennet[ée]|passeport|staatsangeh[öo]rigkeit(en)?|reisepass|nacionalidad|ciudadan[ií]a|pasaporte|cittadinanza|nazionalit[àa]|passaporto|nationaliteit|staatsburgerschap|paspoort|nacionalidade|cidadania|passaporte|kansalaisuus|statsborgerskab|statsborgerskap|medborgarskap|nationalitet|obywatelstwo|narodowo[śs][ćc]|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|uyru[ğg]u?|vatanda[şs]l[ıi]k|kewarganegaraan|qu[ốo]c t[ịi]ch|r[íi]kisfang\\p{L}*|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|nacionalitat\\p{L}*|ciutadania|passaport)(?![\\p{L}])|国籍|國籍|护照|護照|旅券|국적|여권|시민권|гражданство|громадянство|υπηκοότητα|ιθαγένεια|الجنسية|אזרחות|สัญชาติ`, "iu");
+const CITIZEN_TIE = new RegExp(`(?<![\\p{L}])(citizen\\p{L}*|nationalit\\p{L}*|passports?|citoyennet[ée]|passeport|staatsangeh[öo]rigkeit(en)?|reisepass|nacionalidad|ciudadan[ií]a|pasaporte|cittadinanza|nazionalit[àa]|passaporto|nationaliteit|staatsburgerschap|paspoort|nacionalidade|cidadania|passaporte|kansalaisuus|statsborgerskab|statsborgerskap|medborgarskap|nationalitet|obywatelstwo|narodowo[śs][ćc]|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|uyru[ğg]u?|vatanda[şs]l[ıi]k|kewarganegaraan|qu[ốo]c t[ịi]ch|r[íi]kisfang\\p{L}*|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|nacionalitat\\p{L}*|ciutadania|passaport)(?![\\p{L}])|国籍|國籍|护照|護照|旅券|국적|여권|시민권|пасош\\p{L}*|pasoš\\p{L}*|гражданство|громадянство|υπηκοότητα|ιθαγένεια|الجنسية|אזרחות|สัญชาติ`, "iu");
 const RESIDE_TIE = new RegExp(`(?<![\\p{L}])(residen\\p{L}*|resides?|lives?|living|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|ans[äa]ssig|r[ée]sidence|r[ée]sident|residencia|residente|residenza|woonplaats|woonland|resid[êe]ncia|reziden\\p{L}*|rezyden\\p{L}*|asuinmaa|bosted|bostad|bop[æa]l|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
 // where only a person lives: a company is resident (for tax) somewhere, but it does not live or dwell there
 const PERSON_RESIDE = new RegExp(`(?<![\\p{L}])(lives?|living|usual(ly)? resid\\p{L}*|habitual\\p{L}* resid\\p{L}*|residencia habitual|r[ée]sidence habituelle|wohnsitz\\p{L}*|wohnort\\p{L}*|wohnhaft|woonplaats|woonland|asuinmaa|bosted|bostad|bop[æa]l|zamieszkani\\p{L}*|bydli[šs]t\\p{L}*|bydlisk\\p{L}*|trval\\p{L}* pobyt|lak[óo]hely\\p{L}*|prebivali[šs]\\p{L}*|ikamet\\p{L}*|tempat tinggal|b[úu]set\\p{L}*)(?![\\p{L}])|κατοικ\\p{L}*|проживан\\p{L}*|местожительств\\p{L}*|居住|거주`, "iu");
@@ -1953,6 +1961,41 @@ const tieOf = (text: string) => { const t = ([["citizen", CITIZEN_TIE], ["reside
 // where a company was incorporated; a nationality may be a company's, so "citizen" and "formed" do not clash
 const TIE_CLASH = ["citizen reside", "citizen seat", "formed reside"];
 const tiesClash = (a: string | null, b: string | null) => !!a && !!b && a !== b && TIE_CLASH.some((x) => x === `${a} ${b}` || x === `${b} ${a}`);
+// where a person was born: "Country of birth", "País de nacimiento", "Geburtsland", "Lloc de naixement"
+const BORN_TIE = new RegExp(`(?<![\\p{L}])(birth\\p{L}*|born|naissance|nacimiento|nascita|geburt\\p{L}*|geboorte\\p{L}*|nascimento|naixement|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um\\p{L}*|ro[đd]enj\\p{L}*|f[æa]ðing\\p{L}*)(?![\\p{L}])|γέννησ\\p{L}*|рождени\\p{L}*|народження|рођењ\\p{L}*|出生|출생|مولد|الميلاد|לידה`, "iu");
+// a day, not a place: "Date of birth" is not where one was born
+const DAY_WORD = /date|datum|fecha|\bdata\b|\bdob\b|дата|日期|年月日|생년월일|날짜|tarih|tanggal|ngày|päivämäärä|تاريخ|תאריך/i;
+// a region a place of birth is in, between it and its country ("Província / Departament", "Region", "County")
+const BIRTH_REGION = /(?<![\p{L}])(provinc\p{L}*|prov[íi]ncia|departament\p{L}*|d[ée]partements?|departamento|department|regions?|regi[óo]n|r[ée]gion|county|district\p{L}*|distrito|cant[oó]n|kanton|bundesland|wojew[óo]dztwo|oblast|županija|kraj)(?![\p{L}])|область|省|県/iu;
+/** Whether a box asks for the country someone was born in: by its own words ("Country of birth"), or a bare "Country"
+ *  right after the place of birth, or after it and its province ("Lloc de naixement", "Província", "País"). A
+ *  citizenship, a residence or a company's country never answers it. */
+function bornBox(c: FieldText, page: FieldText[]): boolean {
+  const s = said(c);
+  if (BORN_TIE.test(s) && !DAY_WORD.test(s)) return !CITIZEN_TIE.test(s) && !RESIDE_TIE.test(s) && !SEAT_TIE.test(s) && !FORMED_TIE.test(s);
+  if (tieOf(s) || countryKind(s)) return false;
+  const at = indexIn(c, page);
+  for (let i = at - 1; i >= Math.max(0, at - 2); i--) {
+    const x = said(page[i]);
+    if (BORN_TIE.test(x) && !DAY_WORD.test(x)) return true;
+    if (!["state", "none", "city"].includes(addressBox(page[i]) ?? "") && !BIRTH_REGION.test(x)) return false;
+  }
+  return false;
+}
+/** Whether a bare "Country" box stands among the parts of an address (a street, a town, a postcode beside it): the
+ *  country the address is in, which a citizenship never answers. */
+function addressCountry(c: FieldText, page: FieldText[]): boolean {
+  const s = said(c);
+  if (tieOf(s) || countryKind(s) || addressBox(c, page) !== "country") return false;
+  const at = indexIn(c, page);
+  if (at < 0) return false;
+  return [page[at - 1], page[at + 1]].some((x) => x && ["street", "line1", "line2", "city", "zip", "city_zip", "state_zip", "number", "unit", "whole"].includes(addressBox(x, page) ?? ""));
+}
+// a box that asks for a number with the country ("Број пасоша и држава издавања", "Passport No. and country of issue"):
+// a country alone is half of it
+const NUMBER_ASKED = /(?<![\p{L}])(numbers?|n[o°º]\.|nos\.|nr\.?|n°|nº|num[ée]ros?|n[úu]meros?|nummer|број\p{L}*|broj\p{L}*|номер\p{L}*|numer\p{L}*|[čc][íi]slo)(?![\p{L}])|番号|号码|號碼|번호|رقم|מספר/iu;
+// a box for a place of incorporation or for a country by another word: "Jurisdiction in which incorporated"
+const JURISDICTION = /(?<![\p{L}])(jurisdictions?|juridictions?|jurisdicci[óo]n|giurisdizione|jurisdi[çc][ãa]o)(?![\p{L}])/iu;
 
 /** The code a box asks for a country as: three letters ("alpha-3", "e.g. South Africa = ZAF"), two ("ISO code",
  *  "e.g. DE"), or null where it asks for a name. "Country code" alone is not one: a phone's dialling code goes by it too. */
@@ -2056,8 +2099,11 @@ const asksCountry = (c: FieldText, site?: string) => { const o = c.options ?? []
  *  company's ("Owner's country of citizenship" in "Country of headquarters"), a company's in a person's, or by a tie
  *  that never answers the box's (a citizenship in "Country of residence"). Not where the box doesn't say whose or which. */
 function countryMisfits(label: string, c: FieldText, site?: string, page: FieldText[] = [c]): boolean {
-  if (!asksCountry(c, site)) return false;
+  if (!asksCountry(c, site) && !JURISDICTION.test(said(c))) return false;
   const s = said(c), bt = tieOf(s), mt = tieOf(label);
+  if (NUMBER_ASKED.test(ownWords(c))) return true;
+  if (bornBox(c, page) !== BORN_TIE.test(label) && (BORN_TIE.test(label) ? !!bt : true)) return true;
+  if (mt === "citizen" && addressCountry(c, page)) return true;
   const box = countryKind(s) ?? pageKind(c, page), mine = countryKind(label) ?? (mt === "reside" ? "person" : null);
   return (!!box && !!mine && box !== mine) || tiesClash(bt, mt) || (bt === "formed" && mine === "person" && box !== "person");
 }
@@ -2077,7 +2123,7 @@ function addressMisfits(label: string, c: FieldText, page: FieldText[]): boolean
   const at = indexIn(c, page);
   if (at < 0) return false;
   const near = [...page.slice(Math.max(0, at - 3), at), ...page.slice(at + 1, at + 4)].map(said).join(" \n ");
-  const e = ENTITY_KIND.test(near), p = PERSON_KIND.test(near);
+  const e = entityNear(near), p = PERSON_KIND.test(near);
   return e !== p && (e ? "entity" : "person") !== mine;
 }
 // an address only a person has: where they live, their own or private one ("Persoonlijk adres", "Residential address");
@@ -2102,6 +2148,10 @@ function countryRenderings(code: string, label: string, c: FieldText, site?: str
   const bt = tieOf(s), mt = tieOf(label);
   const box = countryKind(s) ?? pageKind(c, page), mine = countryKind(label) ?? (mt === "reside" ? "person" : null);
   if (box && mine && box !== mine) return [];
+  // where someone was born is answered by an approved country of birth alone, and that goes in no box for another tie
+  if (NUMBER_ASKED.test(ownWords(c))) return [];
+  if (label && bornBox(c, page) !== BORN_TIE.test(label) && (BORN_TIE.test(label) ? !!bt : true)) return [];
+  if (mt === "citizen" && addressCountry(c, page)) return [];
   // a citizenship never goes in a box for where one lives or is seated, nor the other way; a company's country goes in
   // one for where someone lives ("País residencia tributaria") only where the box says it is a company's
   if (tiesClash(bt, mt)) return [];
@@ -2187,8 +2237,10 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     const email = EMAIL_BOX.test(own) && !PHONE_FIELD.test(own), web = WEB_BOX.test(own) && !PHONE_FIELD.test(own);
     if (email && !web && !EMAIL_VALUE.test(v)) return false;
     if (web && !email && (EMAIL_VALUE.test(v) || !WEB_VALUE.test(v))) return false;
+    // an email is neither a website nor a phone: "Fax/website" takes none
+    if (EMAIL_VALUE.test(v) && WEB_BOX.test(own) && !EMAIL_BOX.test(own)) return false;
   }
-  if (PHONE_FIELD.test(f.label.en) && telOf(v) && (lineClash(f.label.en, c) || phoneMisfits(f.label.en, c, page ?? [c]))) return false;
+  if (PHONE_FIELD.test(f.label.en) && telOf(v) && (lineClash(f.label.en, c) || phoneMisfits(f.label.en, c, page ?? [c], p))) return false;
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
     // a phone number never goes in a box for a registration or tax number ("Registration number" on PNG's Form A-2)
     if (PHONE_FIELD.test(f.label.en) && telOf(v) && idBox(c)) return false;
@@ -2218,6 +2270,10 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
   }
   const code = countryValueOf(v, f.label.en);
   if (code && countryMisfits(f.label.en, c, site, page ?? [c])) return false;
+  // nor in a box for another part of an address: "New Zealand" never in "Rue" or "Postal code", nor the country a
+  // director lives in ("Singapore") in a town's ("localitatea", "Sitz")
+  const where = code && !(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "")) ? addressBox(c, page) : null;
+  if (where && where !== "country" && where !== "none" && !countryWordIn(c, site)) return false;
   // a box for one part of an address (a postcode, a town, a building's number) takes neither a whole address nor a
   // name: "Lotus Tea Ltd" never goes in "Postcode", nor "10 Downing Street, London SW1A 2AA" in "Post town"
   // whose address it is: the director's home never in "Siège social" or "Registered address", nor the company's office

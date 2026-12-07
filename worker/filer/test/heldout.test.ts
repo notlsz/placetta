@@ -422,8 +422,9 @@ test("held-out boxes from 20 more countries: an amount in its own currency and k
   for (const v of ["ug-ursb-annual-return-nominal-share-capital: NZ$1,150,000", "mc-monentreprise-permit-turnover-year1-keur: NZ$1,150,000", "lv-vid-vat-third-country-registration-code: +64 9 300 1234",
     "lv-vid-vat-third-country-core-capital-eur: NZ$100,000", "jo-jsc-vasp-intended-capital-jod: NZ$100,000", "al-qkb-manual-parent-nipt: +64 9 300 1234", "al-qkb-manual-parent-nipt: 8421337"]) assert.ok(!w.placed_in.includes(v), v);
   // 59 when this was written, 47 since a box's currency is read from its printed mark too (the test below), 33 since
-  // whose name and address a box asks for is read, 29 since whose phone (the last tests below)
-  assert.equal(w.placed_in.length, 29);
+  // whose name and address a box asks for is read, 29 since whose phone, 15 since which country a box asks for (the
+  // last tests below)
+  assert.equal(w.placed_in.length, 15);
 });
 
 test("held-out boxes: a currency read from the mark a form prints, a tax or passport number in more scripts, no date in an ID box", () => {
@@ -467,6 +468,21 @@ test("held-out boxes: whose phone a box asks for, and no phone in a fax box", ()
   assert.ok(!s.placed_in.includes("mt-cfr-vatreq-business-telephone-no: +1 604 555 0142"));
   for (const v of ["am-src-nonresident-tin-residence-phone: +64 9 300 1234", "eg-gafi-citizenship-applicant-phone: +64 9 300 1234", "np-doind-forma-foreign-fax-website: +64 9 300 1234",
     "np-doind-forma-foreign-fax-website: +65 8123 4567"]) assert.ok(!w.placed_in.includes(v), v);
+  assert.equal(s.right_allowed, 58);
+  assert.equal(w.right_allowed, 50);
+});
+
+test("held-out boxes: which country a box asks for, a mobile's own box, and no email in a website box", () => {
+  // where someone was born (Andorra's "País" after the place of birth), an address's own country (Fiji), the jurisdiction a
+  // company was incorporated in (Barbados), no country in a street, postcode or town (Monaco, Latvia, Moldova,
+  // Liechtenstein), none alone where a passport's number is asked with it (Serbia), the business phone not in Namibia's
+  // director's "Mobile number" beside an approved mobile, and no email in Nepal's "Fax/website"
+  const w = score("world"), s = score("world-2");
+  for (const v of ["ad-govern-t2g027-pais-naixement: Singapore", "ad-govern-t2g027-pais-naixement: Brazil", "fj-frcs-individual-tin-overseas-country: Brazil",
+    "fj-frcs-individual-tin-overseas-country: New Zealand", "bb-caipo-form28-jurisdiction-incorporated: Singapore", "bb-caipo-form28-jurisdiction-incorporated: Brazil",
+    "mc-mcipo-das-demandeur-rue: New Zealand", "lv-vid-vat-third-country-postal-code: New Zealand", "md-asp-sucursala-fondator-localitatea: Singapore",
+    "li-llv-vwbp-antragsteller-sitz: Singapore", "rs-apr-turizam-podnosilac-pasos-drzava: Brazil", "rs-apr-turizam-podnosilac-pasos-drzava: Singapore",
+    "na-namfisa-fms37-director-mobile: +64 9 300 1234", "np-doind-forma-foreign-fax-website: office@kestrellane.example"]) assert.ok(!w.placed_in.includes(v), v);
   assert.equal(s.right_allowed, 58);
   assert.equal(w.right_allowed, 50);
 });
