@@ -5266,3 +5266,23 @@ means what the other language's words around it say; and a boundary of letters i
 - "X number of the Y" is Y's number. A word two languages share ("nombre de") counts only beside what it counts.
 - Words in Chinese, Japanese, Korean, and Arabic or Hebrew with their joined articles are matched without a letter
   boundary, or with one that allows the article.
+## 2026-12-07: "Do I need a sales tax registration in Canada?" was sent to California's tax agency
+
+**What happened.** The bug hunt asked the grounded answer (src/answer.ts, the chat's "is this required here" lane)
+about places abroad that the library holds no form for. Canada's sales tax was sent to the California Department of
+Tax and Fee Administration, Germany's to Delaware's Division of Revenue, Israel's seller's permit to Illinois's
+Department of Revenue, Ontario's and Montréal's liquor licence to "California's alcohol beverage control agency", and
+India, Pakistan, Moldova and Paris to SBA's list of US states. Where it did answer, a fee in another currency was said
+as dollars: Companies House's £100 as "$100", Empresa na Hora's 360 euros as "$360", AGCO's 1,055 Canadian dollars as
+"$1,055". The plan's "also" rows had the same "$" for a filing abroad.
+
+**Why.** Two mistakes the library had already fixed elsewhere (usFormAbroad, 2026-12-01; the 13:40 hunt's fees in
+their own currency). "Who to ask" took the place's two-letter code as a US state's whatever country it was in, so
+Canada's CA, Germany's DE and Israel's IL found a state; its fallback, SBA's directory, assumed every place is in the
+US. And the answer's own money() wrote "$" before every fee, though each form carries its currency.
+
+**Rules.**
+- A two-letter code means a US state only once the place is known to be in the US (placeInfo's country). Abroad, the
+  answer names the place's own authority (its tax, alcohol or licensing authority, or the city whose form the library
+  holds) with no link it hasn't read, never a US agency or SBA.
+- A fee is written with the currency of the form it came from (src/time.ts money), in every sentence that states it.

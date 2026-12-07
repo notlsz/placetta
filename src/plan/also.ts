@@ -17,6 +17,7 @@ import { KIND_FACTS } from "../forms/kinds";
 import { isFurniture } from "../forms/furniture";
 import { STATES } from "./line";
 import { proofCurrent } from "./ask";
+import { money as moneyIn } from "../time";
 
 export type AlsoGroup = "also" | "labels" | "workplace" | "decides";
 export type AlsoSource = { agency: Bi; url: string; quote?: string; read?: string };
@@ -68,7 +69,8 @@ export function haveOf(what: string, segment: Segment, needs: { food?: boolean; 
 const at = (where: string | string[] | undefined, places: string[]) => (Array.isArray(where) ? where : where ? [where] : []).some(w => places.includes(w));
 const applies = (i: LifeItem, have: Have, segment: Segment) => (i.needs ?? []).every(k => have[k]) && (!i.any?.length || i.any.some(k => have[k])) && !(i.unless ?? []).some(k => have[k])
   && (!i.segments || i.segments.includes(segment));
-const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+// a fee in its form's own currency: a filing abroad is never priced as dollars (src/time.ts money)
+const money = (n: number, currency?: string) => moneyIn(n, currency ?? "USD");
 const stateName = (code: string) => STATES.find(s => s[0] === code)?.[1] ?? code;
 const ZH_STATE: Record<string, string> = { CA: "加州", NY: "纽约州", TX: "德州", FL: "佛罗里达州", MN: "明尼苏达州", OR: "俄勒冈州", OH: "俄亥俄州" };
 
@@ -123,8 +125,8 @@ export function alsoFor(o: { places: string[]; segment: Segment; have: Have; tod
     if (i.id === "life-formation" && f) {
       const form = f.form.replace(/^Form\s+/i, "").replace(/\s*\(.*\)$/, "");
       const st = f.where;
-      detail = B(`${stateName(st)} ${form}${fee != null ? `, ${fee === 0 ? "free" : money(fee)}` : ""}`, `${ZH_STATE[st] ?? st} ${form}${fee != null ? `，${fee === 0 ? "免费" : money(fee)}` : ""}`);
-    } else if (!detail && i.kind === "filing" && fee != null) detail = fee === 0 ? B("free", "免费") : B(money(fee), money(fee));
+      detail = B(`${stateName(st)} ${form}${fee != null ? `, ${fee === 0 ? "free" : money(fee, f.currency)}` : ""}`, `${ZH_STATE[st] ?? st} ${form}${fee != null ? `，${fee === 0 ? "免费" : money(fee, f.currency)}` : ""}`);
+    } else if (!detail && i.kind === "filing" && fee != null) detail = fee === 0 ? B("free", "免费") : B(money(fee, f?.currency), money(fee, f?.currency));
     const group: AlsoGroup = i.kind === "filing" ? "also" : i.kind === "advisory" ? "decides" : i.stage === "sell" || i.stage === "online" ? "labels" : "workplace";
     // a license whose agency publishes no fee says so, as the founder's example does; not insurance, dues the
     // producer organization sets, or a filing whose agency explains its fee in words
