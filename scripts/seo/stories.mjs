@@ -36,24 +36,24 @@ const phrases = v => v.split("|").map(x => `<span class="nb">${esc(x)}</span>`).
  *  cream crest and red seal are drawn for a dark ground. The order is /customers' order. */
 export const STORIES = [
   { id: "s-wakimasu", slug: "wakimasu", k: 0, logo: "/logos/cases/wakimasu.svg",
-    cover: { bg: "#17130F", line: "rgba(239,234,223,.09)", lh: 236, lhm: 150, th: 104 },
+    cover: { bg: "#17130F", line: "rgba(239,234,223,.09)", lh: 236, lhm: 150, th: 96 },
     h1: ["Wakimasu maps its path from Japan to a New York dining room", "Wakimasu 理清|从日本到纽约餐桌的|每一步"],
     ind: ["Japanese wagyu restaurant", "日本和牛餐厅"], mk: ["New York", "纽约"] },
   { id: "s-blank", slug: "blank-robotics", k: 4, logo: "/logos/ink/blank-robotics.svg",
-    cover: { bg: "#E8EDF3", line: "rgba(255,255,255,.85)", lh: 46, lhm: 25, th: 19 },
+    cover: { bg: "#E8EDF3", line: "rgba(255,255,255,.85)", lh: 46, lhm: 25, th: 18 },
     h1: ["Blank Robotics plans its launch in the US and the EU", "Blank Robotics|规划进入美国和欧盟的|每一步"],
     ind: ["Home robots", "家用机器人"], mk: ["United States and the EU", "美国和欧盟"],
     fig: { src: "/media/customers/blank/lineup.webp", w: 1600, h: 782, alt: ["Four Blank robots side by side, each in its own height, face and finish", "四台并排站立的 Blank 机器人，身高、面孔和外观各不相同"] } },
   { id: "s-tor", slug: "tor-labs", k: 1, co: ["Tor Labs", "Tor Labs"], logo: "/logos/ink/tor-labs.svg",
-    cover: { bg: "#E8ECFF", line: "rgba(255,255,255,.85)", lh: 80, lhm: 44, th: 31 },
+    cover: { bg: "#E8ECFF", line: "rgba(255,255,255,.85)", lh: 80, lhm: 44, th: 29 },
     h1: ["Tor charts its launch in the UK, the EU and Japan", "Tor 理清进入|英国、欧盟和日本的|每一步"],
     ind: ["Creator marketing platform", "创作者营销平台"], mk: ["UK, EU and Japan", "英国、欧盟和日本"] },
   { id: "s-yeesy", slug: "yeesy-capital", k: 2, logo: "/logos/cases/yeesy.svg",
-    cover: { bg: "#EDECE7", line: "rgba(255,255,255,.85)", lh: 168, lhm: 104, th: 70 },
+    cover: { bg: "#EDECE7", line: "rgba(255,255,255,.85)", lh: 168, lhm: 104, th: 64 },
     h1: ["Yeesy Capital plans 27 US warehouses across six states", "易赛资本规划|在美国六个州|开设 27 座仓库"],
     ind: ["Fulfillment warehouses", "仓储履约"], mk: ["United States, six states", "美国六个州"] },
   { id: "s-qiaomu", slug: "qiaomu-foods", k: 3, logo: "/logos/cases/qiaomu.svg",
-    cover: { bg: "#FBEEE5", line: "rgba(255,255,255,.9)", lh: 80, lhm: 44, th: 31 },
+    cover: { bg: "#FBEEE5", line: "rgba(255,255,255,.9)", lh: 80, lhm: 44, th: 29 },
     h1: ["Qiaomu Foods maps its first US factory, from site to first shipment", "乔木食品理清|美国首家工厂|从选址到首批发货的|每一步"],
     ind: ["Bubble tea ingredient maker", "奶茶原料生产商"], mk: ["Ontario, California", "加州安大略市"] },
 ];
@@ -65,10 +65,11 @@ const UI = {
   co: ["Company", "公司"], ind: ["Industry", "行业"], mk: ["Markets", "市场"], plan: ["The plan", "计划"], src: ["Sources", "来源"],
   planV: [(n, m) => `${n} requirements in ${m} stages`, (n, m) => `${m} 个阶段，${n} 项要求`],
   srcV: [n => `${n}, linked under each stage`, n => `${n} 个，附在每个阶段之后`],
+  glance: ["At a glance", "要点"], bg: ["Background", "背景"],
   first: ["What shapes the plan", "决定计划的关键"],
   steps: ["The plan, step by step", "逐步计划"],
   range: [(a, b) => (a === b ? `Step ${a}` : `Steps ${a} to ${b}`), (a, b) => (a === b ? `第 ${a} 步` : `第 ${a} 至 ${b} 步`)],
-  more: ["More customer stories", "更多客户故事"],
+  more: ["Related stories", "相关案例"],
   endH: ["See what your next market needs.", "看看您的下一个市场需要什么。"],
   endP: ["Every approval, filing and rule for your address, in order, with what each one takes. Free, ready in minutes.", "您的地址需要的每一项审批、备案和合规要求，按顺序排列，并说明每一项的要求和耗时。免费，几分钟即可生成。"],
   about: [n => `About ${n}`, n => `关于${n}`],
@@ -121,29 +122,26 @@ export function storyPage(s, I) {
   const both = (key, v) => K(key, esc(v[0]), esc(v[1]));
   const cv = s.cover;
 
-  /* ---------------- hero: breadcrumb, then the eyebrow, the headline and one button, centered */
-  const hero = `<section class="st-hero"><div class="ctr">
-  <nav class="st-bc" aria-label="Breadcrumb"><a href="/customers" ${both("bc", UI.bc)}>${UI.bc[0]}</a><span aria-hidden="true">/</span><span aria-current="page" ${both("bcn", name)}>${esc(name[0])}</span></nav>
+  /* ---------------- the hero band, on the page's tint: the breadcrumb bar, the eyebrow and the headline, centered, then
+     the cover: the company's logo, large, on its own colour (Anthropic's Salesforce and AIG stories, Dec 7) */
+  const hero = `<div class="st-crumbs"><div class="ctr"><nav class="st-bc" aria-label="Breadcrumb"><a href="/customers" ${both("bc", UI.bc)}>${UI.bc[0]}</a><span aria-hidden="true">/</span><span aria-current="page" ${both("bcn", name)}>${esc(name[0])}</span></nav></div></div>
+<section class="st-hero"><div class="ctr">
   <div class="st-hc">
     <p class="st-eye" ${both("eye", [S.en.case, S.zh.case])}>${esc(S.en.case)}</p>
     <h1 ${K("h1", esc(s.h1[0]), phrases(s.h1[1]))}>${esc(s.h1[0])}</h1>
-    <a class="btn st-go" href="/#top" ${both("cta", [S.en.cta, S.zh.cta])}>${esc(S.en.cta)}</a>
   </div>
+  <div class="st-cv" style="--cbg:${cv.bg};--cline:${cv.line}">${LINES}<img src="${s.logo}" alt="${esc(name[0])}" data-ka="logo" style="--lh:${cv.lh}px;--lhm:${cv.lhm}px" decoding="async" fetchpriority="high"></div>
 </div></section>`;
-
-  /* ---------------- the cover: the company's logo, large, on its own colour */
-  const cover = `<div class="ctr st-cover"><div class="st-cv" style="--cbg:${cv.bg};--cline:${cv.line}">${LINES}<img src="${s.logo}" alt="${esc(name[0])}" data-ka="logo" style="--lh:${cv.lh}px;--lhm:${cv.lhm}px" decoding="async" fetchpriority="high"></div></div>`;
   aria.logo = name;
 
-  /* ---------------- one row: who the company is, then the plan's three numbers */
+  /* ---------------- the story band, white: one reading column, its sections titled in serif */
   const fact = (key, label, value) => `<div><dt ${both("f." + key, label)}>${esc(label[0])}</dt><dd ${both("v." + key, value)}>${esc(value[0])}</dd></div>`;
   aria.about = [UI.about[0](name[0]), UI.about[1](name[1])];
-  const facts = `<section class="ctr st-facts"><div class="st-fact" role="group" aria-label="${esc(aria.about[0])}" data-ka="about">
-  <dl class="st-dl">${fact("co", UI.co, name)}${fact("ind", UI.ind, s.ind)}${fact("mk", UI.mk, s.mk)}${fact("plan", UI.plan, [UI.planV[0](total, stages.length), UI.planV[1](total, stages.length)])}${fact("src", UI.src, [UI.srcV[0](nSrc), UI.srcV[1](nSrc)])}</dl>
-  ${stats.map((x, k) => `<div class="st-stat"><strong ${both("sv" + k, [x[0], x[1]])}>${esc(x[0])}</strong><span ${both("sc" + k, [x[2], x[3]])}>${esc(x[2])}</span></div>`).join("")}
-</div></section>`;
-
-  /* ---------------- the story: the lead, what shapes the plan, then every step, stage by stage, with its sources */
+  const glance = `<section class="st-sec" aria-labelledby="gH"><h2 class="st-h2" id="gH" ${both("gl", UI.glance)}>${UI.glance[0]}</h2>
+    <ul class="st-stats">${stats.map((x, k) => `<li><strong ${both("sv" + k, [x[0], x[1]])}>${esc(x[0])}</strong><span ${both("sc" + k, [x[2], x[3]])}>${esc(x[2])}</span></li>`).join("")}</ul></section>`;
+  const background = `<section class="st-sec" aria-labelledby="bH"><h2 class="st-h2" id="bH" ${both("bgh", UI.bg)}>${UI.bg[0]}</h2>
+    <p class="st-lead" ${both("dek", [dekEn, dekZh])}>${esc(dekEn)}</p>
+    <div class="st-fact" role="group" aria-label="${esc(aria.about[0])}" data-ka="about"><dl class="st-dl">${fact("co", UI.co, name)}${fact("ind", UI.ind, s.ind)}${fact("mk", UI.mk, s.mk)}${fact("plan", UI.plan, [UI.planV[0](total, stages.length), UI.planV[1](total, stages.length)])}${fact("src", UI.src, [UI.srcV[0](nSrc), UI.srcV[1](nSrc)])}</dl></div></section>`;
   const legend = `<p class="st-legend">${["a", "f", "r"].map(y => `<span><b class="st-kd y-${y}" ${K("ly" + y, esc(tr(STEP_KIND[y], 0)), esc(tr(STEP_KIND[y], 1)))}>${esc(tr(STEP_KIND[y], 0))}</b><span ${K("ls" + y, esc(tr(STEP_SAYS[y], 0)), esc(tr(STEP_SAYS[y], 1)))}>${esc(tr(STEP_SAYS[y], 0))}</span></span>`).join("")}</p>`;
   let n = 0;
   const stageHtml = stages.map((m, si) => {
@@ -164,22 +162,23 @@ export function storyPage(s, I) {
   if (n !== total) throw new Error(`stories: ${s.slug} counted ${n} steps, not ${total}`);
   const fig = s.fig ? `<figure class="st-fig"><img src="${s.fig.src}" width="${s.fig.w}" height="${s.fig.h}" alt="${esc(s.fig.alt[0])}" data-ka="fig" decoding="async"></figure>` : "";
   if (s.fig) aria.fig = s.fig.alt;
-  const art = `<article class="st-art">
-  <div class="st-col"><p class="st-lead" ${both("dek", [dekEn, dekZh])}>${esc(dekEn)}</p></div>
+  // the line the plan turns on, set like Anthropic's large quote: between hairlines, centered, across the band
+  const pull = firstEn ? `<figure class="st-pull"><blockquote ${both("fb", [firstEn, firstZh])}>${esc(firstEn)}</blockquote><figcaption ${both("fh", UI.first)}>${UI.first[0]}</figcaption></figure>` : "";
+  const story = `<div class="st-band"><div class="ctr">
+  <div class="st-col">${glance}${background}</div>
   ${fig}
-  ${firstEn ? `<figure class="st-pull"><figcaption ${both("fh", UI.first)}>${UI.first[0]}</figcaption><blockquote ${both("fb", [firstEn, firstZh])}>${esc(firstEn)}</blockquote></figure>` : ""}
-  <div class="st-col st-plan">
-    <h2 class="st-h2" ${both("ph", UI.steps)}>${UI.steps[0]}</h2>
+  ${pull}
+  <div class="st-col"><section class="st-sec st-plan" aria-labelledby="pH"><h2 class="st-h2" id="pH" ${both("ph", UI.steps)}>${UI.steps[0]}</h2>
     ${legend}
     ${stageHtml}
-  </div>
-</article>`;
+  </section></div>
+</div></div>`;
 
-  /* ---------------- related stories as logo tiles, and the closing call to action */
+  /* ---------------- related stories as plates with the logo, back on the page's tint, and the closing call to action */
   const others = shownStories(I).filter(o => o !== s);
   const rel = others.map(o => {
     const oc = cases[o.k], on = o.co || pair(oc.n), ot = pair(oc.t);
-    return `<a class="st-card" href="${storyPath(o)}"><span class="st-tile" style="--cbg:${o.cover.bg};--cline:${o.cover.line}">${LINES}<img src="${o.logo}" alt="${esc(on[0])}" style="--th:${o.cover.th}px" decoding="async"></span><h3 ${both(`rt.${o.slug}`, ot)}>${esc(ot[0])}</h3><small ${both(`ri.${o.slug}`, o.ind)}>${esc(o.ind[0])}</small></a>`;
+    return `<a class="st-card" href="${storyPath(o)}"><span class="st-tile" style="--cbg:${o.cover.bg};--cline:${o.cover.line}">${LINES}<img src="${o.logo}" alt="${esc(on[0])}" style="--th:${o.cover.th}px" decoding="async"></span><h3 ${both(`rt.${o.slug}`, ot)}>${esc(ot[0])}</h3></a>`;
   }).join("");
   const more = others.length ? `<section class="st-more" aria-labelledby="mH"><div class="ctr">
   <h2 class="st-mh" id="mH" ${both("mh", UI.more)}>${UI.more[0]}</h2>
@@ -203,9 +202,7 @@ export function storyPage(s, I) {
 ${header}
 <main class="sty">
 ${hero}
-${cover}
-${facts}
-${art}
+${story}
 ${more}
 ${end}
 </main>
@@ -243,63 +240,63 @@ const SCRIPT = `(function(){
   if (l0 === "zh") set("zh");
 })();`;
 
-/** The story pages' own styles, after /customers' (whose header, footer, buttons and closing block they use). Sizes are
- *  read off Anthropic's and OpenAI's story pages (Dec 7): a 60px serif headline, a 520px cover, a ~590px reading column
- *  at 17 to 21px, hairlines only between the facts. */
+/** The story pages' own styles, after /customers' (whose header, footer, buttons and closing block they use). The
+ *  template is Anthropic's newest (claude.com/customers/salesforce and /aig-case-study, read off the live pages Dec 7):
+ *  the page's tint behind the breadcrumb bar, the centered eyebrow and headline and a 24px-round cover; a white band
+ *  with a 720px reading column whose sections are titled in serif; the line the plan turns on set large between two
+ *  hairlines; related stories as plates back on the tint. */
 const STORY_CSS = `
-/* ---------- customer story (Dec 7): Anthropic's and OpenAI's story pages */
-body.st{background:#fff}
-.sty{--hair:#E6E8EC}
-.st-hero{padding-top:clamp(16px,2.4vw,28px)}
-.st-bc{display:flex;align-items:center;gap:8px;font-size:13px;line-height:20px;color:var(--muted)}
+/* ---------- customer story (Dec 7): Anthropic's story template */
+body.st{background:var(--bg)}
+.sty{--hair:rgba(15,27,51,.09)}
+.st-crumbs{margin-top:6px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.st-bc{display:flex;align-items:center;gap:8px;height:48px;font-size:13px;line-height:20px;color:var(--muted)}
 .st-bc a{color:var(--ink2);text-decoration:none}.st-bc a:hover{color:var(--ink)}
-.st-hc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(48px,6.4vw,84px) 0 clamp(40px,5vw,64px)}
-.st-eye{margin:0 0 24px;padding:8px 12px;border-radius:8px;background:var(--bg);font-size:12px;line-height:12px;font-weight:500;color:var(--ink2)}
-.st h1{max-width:940px;font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,64px);line-height:1.06;letter-spacing:-.022em;color:var(--ink);text-wrap:balance}
+.st-hero{padding:clamp(56px,7vw,96px) 0 clamp(64px,8vw,112px)}
+.st-hc{display:flex;flex-direction:column;align-items:center;text-align:center}
+.st-eye{margin:0 0 24px;padding:8px 12px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--hair);font-size:12px;line-height:12px;font-weight:500;color:var(--ink2)}
+.st h1{max-width:960px;font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,64px);line-height:1.06;letter-spacing:-.022em;color:var(--ink);text-wrap:balance}
 html[lang^="zh"] .st h1{font-family:var(--zhserif);font-weight:500;font-size:clamp(30px,4.2vw,52px);line-height:1.28;letter-spacing:0}
 .nb{white-space:nowrap}
 @media (max-width:359px){.nb{white-space:normal}}
-.st-go{margin-top:32px}
 .st-cv,.st-tile{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--cbg);color:var(--cline)}
-.st-cv{height:clamp(240px,40vw,520px);border-radius:24px}
+.st-cv{margin-top:clamp(44px,6vw,72px);height:clamp(240px,40vw,528px);border-radius:24px}
 .st-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .st-cv img{position:relative;display:block;height:var(--lh);width:auto;max-width:82%}
-.st-facts{margin-top:clamp(28px,3vw,40px)}
-.st-fact{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
-.st-dl{margin:0;display:flex;flex-direction:column;gap:6px}
-.st-dl div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:baseline}
-.st-dl dt{font-size:13px;line-height:20px;color:var(--muted)}
-.st-dl dd{margin:0;font-size:13px;line-height:20px;color:var(--ink)}
-html[lang^="zh"] .st-dl div{grid-template-columns:56px minmax(0,1fr)}
-.st-stat{display:flex;flex-direction:column;gap:8px}
-.st-stat strong{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.1;letter-spacing:-.015em;color:var(--ink)}
-html[lang^="zh"] .st-stat strong{font-family:var(--zhserif);font-weight:500;letter-spacing:0;font-size:26px}
-.st-stat span{font-size:14px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
-@media (min-width:768px) and (max-width:1023px){.st-fact{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px}.st-dl{grid-column:1/-1}}
-@media (min-width:1024px){.st-fact{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:0}.st-fact>*{padding:6px 28px;border-left:1px solid var(--hair)}}
-.st-art{margin-top:clamp(72px,8vw,112px)}
-.st-col{max-width:640px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left,0px)) max(24px,env(safe-area-inset-right,0px))}
-.st-lead{margin:0;font-size:21px;line-height:1.6;color:var(--ink);text-wrap:pretty}
-html[lang^="zh"] .st-lead{font-size:19px;line-height:1.85}
-.st-fig{max-width:1048px;margin:clamp(48px,6vw,72px) auto 0;padding-inline:24px}
-.st-fig img{display:block;width:100%;height:auto;border-radius:20px;background:var(--bg)}
-.st-pull{max-width:880px;margin:clamp(56px,7vw,96px) auto 0;padding-inline:24px;text-align:center}
-.st-pull figcaption{font-size:13px;line-height:20px;color:var(--muted)}
-.st-pull blockquote{margin:14px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(26px,3vw,36px);line-height:1.28;letter-spacing:-.012em;color:var(--ink);text-wrap:balance}
-html[lang^="zh"] .st-pull blockquote{font-family:var(--zhserif);font-weight:500;font-size:clamp(22px,2.6vw,30px);line-height:1.6;letter-spacing:0}
-.st-plan{margin-top:clamp(64px,8vw,104px)}
-.st-h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(30px,3vw,36px);line-height:1.2;letter-spacing:-.015em;color:var(--ink)}
+.st-band{padding:clamp(72px,9vw,116px) 0 clamp(80px,9vw,120px);background:#fff}
+.st-col{max-width:720px;margin:0 auto}
+.st-sec+.st-sec{margin-top:clamp(52px,6vw,64px)}
+.st-h2{margin:0 0 24px;font-family:var(--serif);font-weight:400;font-size:clamp(26px,2.4vw,30px);line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
 html[lang^="zh"] .st-h2{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.4}
-.st-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px;margin:20px 0 0;font-size:14px;line-height:22px;color:var(--ink2)}
+.st-stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.st-stats li{display:flex;flex-direction:column;gap:10px}
+.st-stats strong{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.4vw,42px);line-height:1.05;letter-spacing:-.02em;color:var(--ink)}
+html[lang^="zh"] .st-stats strong{font-family:var(--zhserif);font-weight:500;letter-spacing:0;font-size:clamp(28px,3vw,34px)}
+.st-stats span{font-size:15px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+.st-lead{margin:0;font-size:19.6px;line-height:1.6;color:var(--ink);text-wrap:pretty}
+html[lang^="zh"] .st-lead{font-size:18px;line-height:1.85}
+.st-fact{margin-top:28px}
+.st-dl{margin:0;display:flex;flex-direction:column;gap:6px}
+.st-dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:baseline}
+.st-dl dt{font-size:14px;line-height:22px;color:var(--muted)}
+.st-dl dd{margin:0;font-size:14px;line-height:22px;color:var(--ink)}
+html[lang^="zh"] .st-dl div{grid-template-columns:56px minmax(0,1fr)}
+.st-fig{max-width:1048px;margin:clamp(56px,7vw,80px) auto 0}
+.st-fig img{display:block;width:100%;height:auto;border-radius:20px;background:var(--bg)}
+.st-pull{max-width:1048px;margin:clamp(64px,8vw,96px) auto;padding:clamp(56px,7vw,84px) 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);text-align:center}
+.st-pull blockquote{margin:0 auto;max-width:820px;font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.2vw,40px);line-height:1.25;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
+html[lang^="zh"] .st-pull blockquote{font-family:var(--zhserif);font-weight:500;font-size:clamp(23px,2.6vw,32px);line-height:1.6;letter-spacing:0}
+.st-pull figcaption{margin-top:28px;font-size:13px;line-height:20px;color:var(--muted)}
+.st-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px;margin:0;font-size:14px;line-height:22px;color:var(--ink2)}
 .st-legend>span{display:flex;flex-direction:column}
 @media (max-width:599px){.st-legend{grid-template-columns:minmax(0,1fr);gap:4px}.st-legend>span{flex-direction:row;align-items:baseline;gap:6px}}
 .st-kd{font-size:13px;line-height:22px;font-weight:600}
 .st-kd.y-a{color:#2F7A4C}.st-kd.y-f{color:#B5473B}.st-kd.y-r{color:#2F5CB8}.st-kd.crit{color:var(--ink)}
 .st-stage{margin-top:52px;scroll-margin-top:24px}
 .st-shd{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.st-shd h3{margin:0;font-family:var(--serif);font-weight:400;font-size:26px;line-height:34px;letter-spacing:-.01em;color:var(--ink)}
-html[lang^="zh"] .st-shd h3{font-family:var(--zhserif);font-weight:500;font-size:22px;letter-spacing:0}
-.st-rg{font-size:13px;line-height:34px;color:var(--muted);white-space:nowrap}
+.st-shd h3{margin:0;font-family:var(--serif);font-weight:400;font-size:24px;line-height:32px;letter-spacing:-.01em;color:var(--ink)}
+html[lang^="zh"] .st-shd h3{font-family:var(--zhserif);font-weight:500;font-size:21px;letter-spacing:0}
+.st-rg{font-size:13px;line-height:32px;color:var(--muted);white-space:nowrap}
 .st-steps{list-style:none;margin:4px 0 0;padding:0}
 .st-step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;margin-top:26px;scroll-margin-top:24px}
 .st-n{font-family:var(--serif);font-size:19px;line-height:28px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -309,28 +306,28 @@ html[lang^="zh"] .st-shd h3{font-family:var(--zhserif);font-weight:500;font-size
 html[lang^="zh"] .st-d{font-size:16px;line-height:1.85}
 .st-src{margin:24px 0 0 40px;font-size:13px;line-height:1.7;color:var(--muted)}
 .st-src a{color:var(--ink2);text-decoration:none;white-space:nowrap}.st-src a:hover{color:var(--ink);text-decoration:underline}
-.st-more{margin-top:clamp(96px,11vw,152px)}
+.st-more{padding-top:clamp(96px,11vw,136px)}
 .st-mh{margin:0;text-align:center;font-family:var(--serif);font-weight:400;font-size:clamp(34px,4vw,48px);line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
 html[lang^="zh"] .st-mh{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.3}
-.st-rel{display:grid;grid-template-columns:minmax(0,1fr);gap:40px 24px;margin-top:clamp(40px,5vw,64px)}
+.st-rel{display:grid;grid-template-columns:minmax(0,1fr);gap:40px 32px;margin-top:clamp(40px,5vw,64px)}
 @media (min-width:768px){.st-rel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1200px){.st-rel4{grid-template-columns:repeat(4,minmax(0,1fr))}.st-rel3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .st-card{display:flex;flex-direction:column;color:var(--ink);text-decoration:none}
-.st-tile{aspect-ratio:16/10;border-radius:14px}
+.st-tile{aspect-ratio:16/9;border-radius:12px}
 .st-tile img{position:relative;display:block;height:var(--th);width:auto;max-width:78%;transition:transform .3s ease}
 .st-card:hover .st-tile img{transform:scale(1.03)}
-.st-card h3{margin:18px 0 0;font-family:var(--sans);font-weight:500;font-size:17px;line-height:1.45;color:var(--ink);text-wrap:pretty}
-html[lang^="zh"] .st-card h3{font-size:16px;line-height:1.7}
-.st-card small{margin-top:6px;font-size:13px;line-height:18px;color:var(--muted)}
+.st-card h3{margin:16px 0 0;font-family:var(--sans);font-weight:400;font-size:17px;line-height:1.6;color:var(--ink);text-wrap:pretty}
+html[lang^="zh"] .st-card h3{font-size:16px;line-height:1.75}
 .st-card:hover h3{color:var(--ink2)}
-.st-endw{margin:clamp(96px,11vw,152px) 0 clamp(56px,7vw,96px)}
+.st-endw{padding:clamp(96px,11vw,136px) 0 clamp(56px,7vw,96px)}
 @media (max-width:767px){
-  .st-hc{padding:40px 0 36px}
+  .st-hero{padding:44px 0 56px}
   .st-eye{margin-bottom:20px}
-  .st-go{margin-top:28px}
   .st-cv{border-radius:20px}
   .st-cv img{height:var(--lhm)}
-  .st-lead{font-size:19px}
+  .st-stats{grid-template-columns:minmax(0,1fr);gap:22px}
+  .st-lead{font-size:18px}
+  .st-dl div{grid-template-columns:92px minmax(0,1fr)}
   .st-step{grid-template-columns:26px minmax(0,1fr);gap:6px}
   .st-src{margin-left:32px}
 }
