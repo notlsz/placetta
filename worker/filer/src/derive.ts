@@ -2952,7 +2952,12 @@ const NAME_WORDS = new RegExp(`(?<![\\p{L}])(${[
   "pessoa (de contato|de contacto|respons[áa]vel)", "ansprechpartner\\p{L}*", "contactpersoon", "kontaktperson", "kontaktn[íi] osoba", "osoba kontaktowa",
   "контактное лицо", "контакт лице", "лице за контакт",
 ].join("|")})(?![\\p{L}])|名称|名稱|姓名|氏名|商号|名前|名义|名義|이름|성명|상호|명칭|اسم|الاسم|إسم|الإسم|שם|ชื่อ`, "iu");
-const PHONE_WORDS = new RegExp(`${PHONE_FIELD.source}|(?<![\\p{L}])(ph|tlf|tlf\\.? ?nr|puhelin\\p{L}*|simu|namba ya simu)(?![\\p{L}])`, "iu");
+// beside PHONE_FIELD, the words for a phone in the languages whose box also says "number" ("Nomor telepon", "رقم الهاتف",
+// "מספר טלפון", "Mobilnummer"): without them the number word read the box as an ID box and refused the phone (bug hunt,
+// 2026-12-07)
+const PHONE_WORDS = new RegExp(`${PHONE_FIELD.source}|(?<![\\p{L}])(ph|tlf|tlf\\.? ?nr|puhelin\\p{L}*|simu|namba ya simu|telepon|telp|(nomor|no)\\.?\\s*hp|mobil\\p{L}*|мобильн\\p{L}*|мобільн\\p{L}*|whats\\s?app|numer kontaktowy|n[úu]mero de contacto|num[ée]ro de contact|kontaktnummer|contactnummer|τηλ\\p{L}*|κινητ\\p{L}*)(?![\\p{L}])|هاتف|الهاتف|جوال|الجوال|موبايل|تلفن|موبایل|همراه|טלפון|נייד|โทร|फ़ोन|फोन|मोबाइल`, "iu");
+// beside EMAIL_BOX, an email in the words EMAIL_BOX lacks ("Alamat e-mel", "Indirizzo PEC", "Surel")
+const EMAIL_WORDS = /(?<![\p{L}\p{N}])(e-?mel|emel|pec|surel|barua pepe|e-?po[šs]ta|електронн\p{L}* пошт\p{L}*|ηλεκτρονικ\p{L}* ταχυδρομ\p{L}*)(?![\p{L}\p{N}])|อีเมล|ईमेल|ایمیل|پست الکترونیک|邮箱|郵箱|電子信箱/iu;
 const ADDRESS_WORDS = /(?<![\p{L}])(address\p{L}*|addr|adresse?n?|adres\p{L}*|direcci[óo]n|domicilio|indirizzo|endere[çc]o|morada|anschrift|street|rue|calle|via|stra[ßs]e|location|located|lieu|place|lugar|luogo|local|ort|miejsce|m[íi]sto|mjesto|sjedi[šs]te|sedi[šs]te|sede|si[èe]ge|seat|residence|r[ée]sidence|residencia|residenza|resid[êe]ncia|wohnsitz|wohnort|bosted|bop[æa]l|osoite|c[íi]m|adresa|adresi|alamat|[đd]ịa ch[ỉi]|po box|p\.? ?o\.? ?box|postal|postcode|zip|city|town|province|state|region|district|kommune|municipality|адрес\p{L}*|адреса|седиште|место|місце|住所|地址|所在地|주소|عنوان|כתובת|διεύθυνση|ที่อยู่)(?![\p{L}])/iu;
 const COUNT_WORDS = /(?<![\p{L}])(how many|number of|no\.? of|count|total|nombre d['’e]|anzahl|aantal|antal|liczba|po[čc]et|say[ıi]s[ıi]|jumlah|cantidad|quantidade|quantit[àa]|количество|число|брой|kiasi|idadi)(?![\p{L}])|人数|数量|人數|數量|명수|عدد|מספר/iu;
 // a word for the web on its own ("Web Adresi", "Internet-Adresse", "веб адреса") makes a box ask for a link too
@@ -2965,7 +2970,7 @@ const BARE_NUMBER = /^[\s\p{P}]*(number|no|nr|num|nummer|num[ée]ro|n[úu]mero|n
 const IF_YESNO = /(?<![\p{L}])(if|si|wenn|se|ako|je[śs]li|je[żz]eli|als|om|jos|hvis|в случае) (yes|no|oui|non|s[íi]|ja|nein|sim|n[ãa]o|tak|nie|da|ne|nee|nej|kyll[äa]|ei|да|нет|не)(?![\p{L}])/giu;
 // the bare word for "number": "phone no", "Número de empregados" use it for a phone or a count, so beside one of those it
 // asks for no ID
-const NUMBER_WORD = /(?<![\p{L}])(number|no|nr|num|nummer|num[ée]ro|n[úu]mero|numero|broj|број|номер|[čc][íi]slo|numer|nomor|numaras[ıi]|sz[áa]ma?)(?![\p{L}])|n[°º]|#|番号|号码|號碼|번호|رقم|מספר/giu;
+const NUMBER_WORD = /(?<![\p{L}])(number|no|nr|num|nummer|num[ée]ro|n[úu]mero|numero|broj|број|номер|[čc][íi]slo|numer|nomor|numaras[ıi]|sz[áa]ma?)(?![\p{L}])|n[°º]|#|番号|号码|號碼|번호|رقم|شماره|מספר/giu;
 // what a date is of: "Registration date", "Licence issue date" ask for the date, not the registration's number
 const DATE_OF = /(?<![\p{L}])(registration|licen[cs]e|permit|incorporation)(?![\p{L}])/giu;
 // a document that is an ID on its own: "N.R.C. / Passport", "Cédula", "Personalausweis"
@@ -2977,7 +2982,7 @@ const START_WHEN = /(?<![\p{L}])(датум\p{L}*|start\p{L}*|begin\p{L}*|beginn
 // beside a country, a word for where someone lives or is seated is the country's tie ("Country of residence"), not an
 // address; beside an email or web word, "address" is that email's or site's ("Email address :")
 const TIE_PLACE = /(?<![\p{L}])(residence|r[ée]sidence|residencia|residenza|resid[êe]ncia|wohnsitz|wohnort|bosted|bop[æa]l|domicile|domicilio|seat|sede|si[èe]ge|location|located|lieu|place|lugar|luogo|local|ort)(?![\p{L}])/giu;
-const MAIL_ADDRESS = /((?:e-?mail|web|internet|courriel|correo electr[óo]nico|e-?post)\s*[-‑]?\s*)(?:address\p{L}*|adresse?n?|adres\p{L}*|adresa)|(?:direcci[óo]n|adresse|endere[çc]o|indirizzo|adresa)(?:\s+(?:de|d['’]|di|do|da|of))?\s+(?=correo|e-?mail|courriel|posta elettronica|correio|web|internet)/giu;
+const MAIL_ADDRESS = /((?:e-?mail|web|internet|courriel|correo electr[óo]nico|e-?post)\s*[-‑]?\s*)(?:address\p{L}*|adresse?n?|adres\p{L}*|adresa)|(?:direcci[óo]n|adresse|endere[çc]o|indirizzo|adresa|adres|adresă|alamat)(?:\s+(?:de|d['’]|di|do|da|of))?\s+(?=correo|e-?mail|e-?mel|emel|pec|courriel|posta elettronica|correio|web|internet|laman web|situs)/giu;
 // one year, not a span of them: "FIRST YEAR OF OPERATION:", "Année de création", "Tax year" ask for a year ("Years in
 // business" counts them)
 const ONE_YEAR = /(?<![\p{L}])(year|ann[ée]e|a[ñn]o|jahr|anno|jaar|år|rok|год|yıl|tahun|năm|vuosi)(?![\p{L}])|年度|연도|سنة/iu;
@@ -2995,14 +3000,16 @@ type Kind = "phone" | "email" | "web" | "date" | "name" | "country" | "id" | "co
 function boxKinds(c: FieldText, site?: string): Set<Kind> {
   const own = ownWords(c).replace(IF_YESNO, " "), k = new Set<Kind>();
   if (PHONE_WORDS.test(own)) k.add("phone");
-  if (EMAIL_BOX.test(own) || MAIL_BESIDE_WEB.test(own)) k.add("email");
+  if (EMAIL_BOX.test(own) || EMAIL_WORDS.test(own) || MAIL_BESIDE_WEB.test(own)) k.add("email");
   if (WEB_BOX.test(own) || DOMAIN_BOX.test(own)) k.add("web");
   if (DATE_WORD.test(own) || WHEN_ASK.test(own) || START_WHEN.test(own) || ONE_YEAR.test(own)) k.add("date");
   if (NAME_WORDS.test(own) || NAME_LABEL.test(own) || LEGAL_NAME_BOX.test(own) || TRADE_NAME.test(own)) k.add("name");
   if (countryWordIn({ ...c, name: "", id: "" }, site) || JURIS_WORDS.test(own)) k.add("country");
   // a date of something counted is no count: "the date the first employee started" ("datum van indiensttreding van de
-  // eerste werknemer")
-  if (COUNT_WORDS.test(own) || (kindsIn(COUNT_NOUNS, own).size && !k.has("date")) || BARE_NUMBER.test(own)) k.add("count");
+  // eerste werknemer"). Hebrew's "מספר" is both "number of" and "X number" ("מספר עובדים", "מספר חברה"): on its own it
+  // marks no count, so a company's number still goes in "מספר חברה" (bug hunt, 2026-12-07); "מספר עובדים" is a count by
+  // its staff word
+  if (COUNT_WORDS.test(own.replace(/מספר/gu, " ")) || (kindsIn(COUNT_NOUNS, own).size && !k.has("date")) || BARE_NUMBER.test(own)) k.add("count");
   // "Total" counts as much as it sums: "Total manpower requirement" asks for a count, "Total capital" for money
   const moneyOwn = k.has("count") ? own.replace(TOTAL_WORD, " ") : own;
   if (MONEY_BOX.test(moneyOwn) || CUR_GENERIC.test(own)) k.add("money");

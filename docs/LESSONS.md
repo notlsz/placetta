@@ -5133,3 +5133,21 @@ writes with `document.write` or as a file is outside the page the converter watc
   attribute a person sees or a screen reader says.
 - A page the app writes for someone to print or keep goes through the same script choice as the screen
   (`forHantReader` in src/hantText.ts), with the business's own names as they typed them.
+
+## 2026-12-07: the kind rule refused a phone in "Nomor telepon" and a company's number in "מספר חברה"
+
+**What happened.** 5e693de94 made a box that names the kinds of value it asks for take only a value of one of them. Its
+phone list lacked the words for a phone in Indonesian, Arabic, Persian, Hebrew and compounds ("telepon", "HP",
+"هاتف", "جوال", "تلفن", "טלפון", "Mobilnummer", "мобильного", "WhatsApp", "Numer kontaktowy"), so the box's word for
+"number" read it as an ID box and the business's phone was refused in 13 boxes that took it the day before. Its email
+list lacked "e-mel" and "PEC", so "Alamat e-mel" and "Indirizzo PEC" read as address boxes. Hebrew's "מספר" is both
+"number of" and "X number", so "מספר חברה" read as a count box and refused the company's number. Found by the hourly
+bug hunt before a client met it.
+
+**Why.** A rule that refuses on what a box's words name is only as wide as its word lists: a language the list lacks
+doesn't leave the box unread, it leaves it read as whatever other word it holds (here, "number").
+
+**Rules.**
+- A kind's word list covers every language the other kinds' lists cover; a box whose only recognised word is "number"
+  was checked against the phone, email and count words of 20 languages before and after the change.
+- A word that means both "number of" and "X number" marks a count only beside what it counts.

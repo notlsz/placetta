@@ -2193,3 +2193,22 @@ test("a company's seat, whose email and ID a box asks for, a filing's date, an a
   const vi = pg("Name:", ["Tax Identification Number:", { hint: "9-digit EIN or 9-digit SSN" }], "Type of Business:");
   assert.equal(ok("A09264117", vi[1], vi, "https://bir.vi.gov/form.pdf"), false);
 });
+
+test("a box that says phone, email or a company's number in words the kind rule lacked still takes it (bug hunt, 2026-12-07)", () => {
+  // the number word beside a phone word the kind lists lacked read the box as an ID box and refused the phone
+  for (const l of ["Nomor telepon", "Nomor HP", "No. Telp", "Mobilnummer", "Номер мобильного", "رقم الهاتف", "رقم الجوال", "شماره تلفن", "מספר טלפון", "WhatsApp number", "Numer kontaktowy"]) {
+    assert.ok(okK("+81 3 5201 7788", box(l)), l);
+    if (l !== "Mobilnummer") assert.equal(okK("A26104839", box(l)), false, `${l}: a passport's number`);
+  }
+  // an email in "Alamat e-mel" and "Indirizzo PEC", where "alamat" and "indirizzo" are the email's address
+  for (const l of ["Alamat e-mel", "Indirizzo PEC", "Alamat email"]) {
+    assert.ok(okK("info@koyosenzai.example", box(l)), l);
+    assert.equal(okK("2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan", box(l)), false, `${l}: an address`);
+  }
+  // Hebrew's "מספר" is "number of" only beside what it counts: a company's number in "מספר חברה", a count in "מספר עובדים"
+  assert.ok(okK("0104-01-098877", box("מספר חברה")));
+  assert.ok(okK("31-4159265", box("מספר עוסק")));
+  assert.ok(okK("18", box("מספר עובדים")));
+  assert.equal(okK("0104-01-098877", box("מספר עובדים")), false);
+  assert.equal(okK("18", box("מספר טלפון")), false);
+});
