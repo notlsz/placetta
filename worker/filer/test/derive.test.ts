@@ -1863,3 +1863,25 @@ test("a box for a person by role takes the name approved in parts, joined, and n
   for (const l of ["Director Name", "2. Contact Person:", "Ansprechpartner"]) for (const v of ["Nour Amira", "El-Masry"]) assert.equal(ok(v, box(l)), false, `${l}: ${v}`);
   for (const v of ["Nour Amira", "El-Masry"]) assert.equal(ok(v, tc, [tc, box("Business Name")]), false, v);
 });
+
+test("a contact person's box takes no company's name, \"Bus.\" is the business's, and half a name goes in no box for a whole one (world sets, 2026-12-07)", () => {
+  const ok = (v: string, c: Control, page: Control[] = [c]) => !!fieldFor(v, K, c, page, "https://www.example.gov/form");
+  // a contact person is a person: Micronesia's "2. Contact Person:" and its kind in other languages take no company's
+  // name, registered or trading; a box that offers a firm too still does
+  for (const l of ["2. Contact Person:", "Personne de contact", "Ansprechpartner", "Contactpersoon"]) for (const v of ["Kōyō Senzai K.K.", "Koyo"]) assert.equal(ok(v, box(l)), false, `${l}: ${v}`);
+  assert.ok(ok("Kōyō Senzai K.K.", box("Contact person or firm")));
+  // "Bus." is the business's, as in Palau's "Bus. Tel:": the company's phone, not the director's
+  const tel = box("Bus. Tel:"), page = [box("Doing Business As (dba)"), box("Mailing Address"), tel, box("Fax")];
+  assert.ok(ok("+81 3 5201 7788", tel, page));
+  assert.equal(ok("+47 21 09 44 61", tel, page), false);
+  // a box that asks for a name and names no part takes no part alone of a name whose other part is approved too
+  // (Belize's "Owner(s) Name(s):" and "Tour Operator Name :", Faroese "Navn:", Dominica's "Applicant's name"); a box
+  // for that part still takes it, and a box that says nothing of names is left to the model
+  for (const l of ["Owner(s) Name(s):", "Tour Operator Name :", "Navn:", "Applicant's name", "Name", "1.4 Skraćeni naziv /Ime"]) for (const v of ["Nour Amira", "El-Masry"]) assert.equal(ok(v, box(l)), false, `${l}: ${v}`);
+  assert.ok(ok("Nour Amira", box("Given names")));
+  assert.ok(ok("El-Masry", box("Surname")));
+  assert.ok(ok("El-Masry", box("Remarks")));
+  // where only one part is approved, it is the whole name that is known, and a name box takes it
+  const G: Payload = { fields: [{ label: { en: "Director's given names", zh: "" }, value: "Nour Amira" }] };
+  assert.ok(!!fieldFor("Nour Amira", G, box("Name"), [box("Name")], "https://www.example.gov/form"));
+});

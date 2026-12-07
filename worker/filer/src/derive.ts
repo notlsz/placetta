@@ -437,8 +437,8 @@ function lineOf(s: string): Line | null {
   const k = LINES.filter(([, r]) => [...s.matchAll(r)].some((m) => namesLine(s, m.index!, m[0].length))).map(([k]) => k);
   return k.length === 1 ? k[0] : null;
 }
-// a phone a company has, by its approved label ("Business phone") or a box's words ("Business telephone", "Company phone")
-const BUSINESS_OWN = /(?<![\p{L}])(business|company|corporate|firm|enterprise|entreprise|empresa|soci[ée]t[ée]|firma|bedrijf|unternehmen|official)(?![\p{L}])/iu;
+// a phone a company has, by its approved label ("Business phone") or a box's words ("Business telephone", "Company phone", Palau's "Bus. Tel:")
+const BUSINESS_OWN = /(?<![\p{L}])(business|company|corporate|firm|enterprise|entreprise|empresa|soci[ée]t[ée]|firma|bedrijf|unternehmen|official|bus\.)(?![\p{L}])/iu;
 /** Whether an approved phone is someone else's than the box asks for: the company's in a box that names a person or
  *  stands among a person's own boxes (a passport, a birth, "Natural person's ..."), a person's in one for the company's
  *  line or an office's, or among the company's own boxes where the company's phone is approved too. */
@@ -932,7 +932,9 @@ function partFits(label: string, c: FieldText, page: FieldText[], p?: Payload): 
   if (!part) return true;
   const np = namePart(c, page);
   if (np) return PART_BOXES[part].includes(np);
-  return !((wholeNameBox(c) || roleNameBox(c) || personByRole(c, page)) && p && composedNames(p).some((x) => x.fields.includes(label)));
+  // a box that asks for a name and names no part ("Owner(s) Name(s):", "Navn:", "Tour Operator Name :") takes no part
+  // alone of a name approved in parts: the rest of it is approved too, so the part alone is half a name
+  return !((wholeNameBox(c) || roleNameBox(c) || personByRole(c, page) || boxKinds(c).has("name")) && p && composedNames(p).some((x) => x.fields.includes(label)));
 }
 /** A box for a person's whole name by the role or the papers it names ("Name of Director/Manager/Owner", "Name as in
  *  passport"), where it names no part of the name. */
@@ -989,12 +991,15 @@ function sameRole(box: string, owner: string): boolean {
   return !a.size || !b.size || [...a].some((k) => b.has(k));
 }
 /** Whether a box asks for a person's name, so that no company's name goes in it: a part of a name ("Презиме", "Prénom"),
- *  a name with a surname ("Nombre y Apellido", "Surname, First, Middle"), one by a person's role or papers, or a whole
+ *  a name with a surname ("Nombre y Apellido", "Surname, First, Middle"), one by a person's role or papers, a contact
+ *  person's, or a whole
  *  name just under a heading for directors. A box that offers a company's name too ("NOM (ou raison sociale)") is not. */
 function personNameBox(c: FieldText, page: FieldText[]): boolean {
   const own = ownWords(c);
   if (ENTITY_KIND.test(own) || NAMES_BUSINESS.test(own)) return false;
   if (namePart(c, page) || LAST_FIRST.test(own) || FAMILY.test(own) || roleNameBox(c)) return true;
+  // a contact person is a person ("2. Contact Person:", "Ansprechpartner")
+  if (CONTACT_PERSON.test(own) && !NAME_NOT.test(own)) return true;
   if (!wholeNameBox(c)) return false;
   // a whole name made of a person's parts ("Nom et prénom(s)", "Т.А.Ә.", "Print name"), not only a "Full name"
   if (declarantBox(c) || !COMPLETE_ONLY.test(own)) return true;

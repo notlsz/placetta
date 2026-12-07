@@ -4768,3 +4768,20 @@ person by their role was left out, though forms name the person far more often t
   owner".
 - A set's unsure values count as wrong when it is scored; a new rule that lets a value in is checked against them too
   (Palau's "Applicant(s) Name", unsure for the director, is why a trading-name box doesn't count).
+
+## 2026-12-07: half a name went into boxes for a whole one, and a company's name into a contact person's
+
+**What happened.** With a director's given names and family name approved apart, either part alone went into a box
+that asks for a whole name without saying "full name": Belize's "Owner(s) Name(s):" and "Tour Operator Name :",
+Faroese "Navn:", Dominica's and Ethiopia's "Applicant's name", Montenegro's "Skraćeni naziv /Ime". Micronesia's "2.
+Contact Person:" took the company's registered and trading names, and Palau's "Bus. Tel:" the director's phone.
+
+**Why.** A lone part was kept out only of boxes the filer read as a whole name's by their wording or the person's role;
+a box that just says "Name" in any language took any part. A contact person was read as a name box but not a person's,
+and "Bus." was no word for a business.
+
+**Rules.**
+- A box that asks for a name and names no part takes no part alone of a name whose other part is approved too: half a
+  name is a wrong name. Where only one part is approved, that part is all that is known, and a name box takes it.
+- A contact person is a person: no company's name goes in their box, unless the box offers a firm too.
+- An abbreviation counts as the word it shortens ("Bus." for business) where a form prints it before a kind of value.

@@ -102,7 +102,9 @@
 // never goes in a box for a business's, 41, 43, 0 and 67, most of the 67 a value of the right kind but someone
 // else's (the director's phone in the business's); after a box for a person by role ("Director Name", "Contact
 // Person", "Applicant's Name" beside the business's own name box) takes the director's name joined from its parts,
-// 45, 47, 0 and 67 (and world-2's 48 and 62 became 50 and 66: "Name of Director", "Name as in passport").
+// 45, 47, 0 and 67 (and world-2's 48 and 62 became 50 and 66: "Name of Director", "Name as in passport"); after a
+// contact person's box takes no company's name, "Bus." is the business's, and a box for a whole name takes no part of
+// a name approved in parts alone, 45, 47, 0 and 60 (and 402 values let in across all sets became 385).
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -527,8 +529,13 @@ test("held-out boxes from 15 more countries, collected blind: a box takes only a
     "mm-dica-f5-director-nrc-or-passport: 1985-02-23", "mm-dica-f5-holding-company-jurisdiction: 0104-01-098877",
     "sb-ird-taa1a-entity-country-of-residence: 2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan", "fm-roc-corporation-annual-report-contact-person: Managing Director",
     "ni-vucen-registro-usuarios-numero-de-identificacion: 18", "ml-dgi-db3ea-denomination-sociale: Nour Amira", "sh-companies-registry-form1-proposed-corporate-name: El-Masry",
-    "sb-ird-taa1a-name-of-entity: Nour Amira", "tc-business-licence-form1-business-name: El-Masry"]) assert.ok(!s.placed_in.includes(v), v);
-  assert.equal(s.placed_in.length, 67);
+    "sb-ird-taa1a-name-of-entity: Nour Amira", "tc-business-licence-form1-business-name: El-Masry",
+    // nor the company's name in a contact person's box, the director's phone in Palau's "Bus. Tel:", or half a name in a
+    // box for a whole one (Faroese "Navn:", Montenegrin "Skraćeni naziv /Ime")
+    "fm-roc-corporation-annual-report-contact-person: Kōyō Senzai K.K.", "fm-roc-corporation-annual-report-contact-person: Koyo",
+    "pw-brt-tax001a-business-telephone: +47 21 09 44 61", "fo-taks-v01-virki-navn: Nour Amira", "fo-taks-v01-virki-navn: El-Masry",
+    "me-poreska-uprava-jpr-skraceni-naziv-ime: Nour Amira", "me-poreska-uprava-jpr-skraceni-naziv-ime: El-Masry"]) assert.ok(!s.placed_in.includes(v), v);
+  assert.equal(s.placed_in.length, 60);
   // a director's name approved in parts goes joined into a box for a person by role: "Director Name", "2. Contact
   // Person:", "Applicant's Name" over "Business Name", and a bare "Name" under "Details of applicant"
   for (const v of ["sb-ird-taa1a-schedule-director-name: Nour Amira El-Masry", "fm-roc-corporation-annual-report-contact-person: Nour Amira El-Masry",
