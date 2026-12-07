@@ -4957,3 +4957,34 @@ read as no address, so it went anywhere.
 - Money words are read in Arabic as in the other languages.
 - A postcode has its digit in itself. A country with no postcodes has none in its addresses. An address whose parts
   can't be read is still an address, with its country.
+
+## 2026-12-07: "JE SOUSSIGNE (NOM ET PRENOM)" took the given names first, and a signatory's name and capacity took nothing
+
+**What happened.** On the seventh blind set, Wallis and Futuna's "JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)" took
+"Arjun Vikram Iyer" and refused "IYER Arjun Vikram", though the line asks for the surname first. Mayotte's "le nom et
+prénom, la qualité du signataire" took the name alone and refused the name with "directeur général". Norwegian's
+"Nasjonalitet" was read as no nationality box, so it took the country the director only lives in.
+
+**Why.** A declaration's blank ("Je soussigné") was read as given names first before its own words were read for the
+order. A box asked for one thing: a name or a position, never the two. Norwegian spells the word "nasjonalitet"; the
+lists had only Danish and Swedish "nationalitet".
+
+**Rules.**
+- A declarant writes their name in the order the line asks for it; given names first only where it asks for none.
+- A box that asks for a name and then a position (the position's word after the name's) takes the name with that
+  person's one approved position, in the box's language; a title before the name is Mr or Ms, not a position.
+- An address in the United Arab Emirates ends in its emirate, which is its city unless another town comes just before.
+- A country's nationality word is listed in each of its spellings ("nasjonalitet", "nationalitet").
+
+## 2026-12-07: I ran filer test files that open a browser, which only CI runs
+
+**What happened.** To check a change to the filer's guards I ran `test/replay.test.ts` and then `test/account.test.ts`
+on the session's own machine. Both start Chromium; it isn't installed here, so they failed at launch, and starting a
+browser from a shell is not allowed here at all.
+
+**Why.** I ran the files by their names, not by what they import. `account.test.ts` opens a browser through
+`openBrowser` from `src/main.ts`, which a search for "chromium" or "playwright" alone doesn't find.
+
+**Rules.**
+- Before running a filer test file outside CI, look for `openBrowser`, `chromium`, `playwright` and `launch(` in it,
+  and run only the files with none. The others are CI's, as CLAUDE.md says of every browser suite.

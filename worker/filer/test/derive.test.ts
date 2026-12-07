@@ -2077,3 +2077,52 @@ test("a country's own register numbers, a signer's name, a third party's block, 
   assert.equal(addressOf(home)?.zip ?? "", "");
   for (const l of ["Postal code", "City"]) assert.equal(ok(home, box(l), undefined, "https://www.rmiembassyus.org/form.pdf"), false, l);
 });
+
+test("a French declarant's surname first, a signer's name and position in one box, a UAE address by its emirate, and Norwegian's nationality word (blind world set 7's misses, 2026-12-07)", () => {
+  const P8: Payload = { fields: ([["Business name", "Tierra Roja Cerámica S.A. de C.V."], ["Country of incorporation", "Mexico"], ["Director's given names", "Arjun Vikram"],
+    ["Director's family name", "Iyer"], ["Director's nationality", "India"], ["Director's country of residence", "United Arab Emirates"],
+    ["Director's residential address", "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"], ["Director's position", "Managing Director"]] as [string, string][])
+    .map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const ok = (v: string, c: Control, page: Control[] = [c], site?: string, p: Payload = P8) => !!fieldFor(v, p, c, page, site);
+  const wf = "https://www.wallis-et-futuna.gouv.fr/form.pdf", yt = "https://daaf.mayotte.agriculture.gouv.fr/form.pdf";
+  // "JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)": the surname first, as the line asks; a bare "Je soussigné" keeps
+  // the given names first
+  const je = box("JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)");
+  assert.ok(ok("IYER Arjun Vikram", je, undefined, wf));
+  assert.equal(ok("Arjun Vikram Iyer", je, undefined, wf), false);
+  assert.ok(ok("Arjun Vikram Iyer", box("Je soussigné"), undefined, wf));
+  // one box for a signatory's name and capacity: the name as the box writes it, then the position in the box's
+  // language, never in English on a French form; on a US form, "Printed name and title" takes the position as approved
+  const q = box("Pour les personnes morales mentionner le nom et prénom ,la qualité du signataire");
+  assert.ok(ok("IYER Arjun Vikram, Directeur général", q, undefined, yt));
+  assert.equal(ok("IYER Arjun Vikram, Managing Director", q, undefined, yt), false);
+  assert.ok(ok("IYER Arjun Vikram", q, undefined, yt));
+  const us = box("Printed Name and Title");
+  assert.ok(ok("Arjun Vikram Iyer, Managing Director", us, undefined, "https://www.sos.ca.gov/form.pdf"));
+  // a title before the name is Mr or Ms, no position: "Title and full name" takes the name alone
+  assert.equal(ok("Arjun Vikram Iyer, Managing Director", box("Title and full name"), undefined, "https://www.sos.ca.gov/form.pdf"), false);
+  // nor where the approved positions don't say whose: two positions for one director
+  const two: Payload = { fields: [...P8.fields!, { label: { en: "Director's job title", zh: "" }, value: "Chairman" }] };
+  assert.equal(ok("Arjun Vikram Iyer, Managing Director", us, undefined, "https://www.sos.ca.gov/form.pdf", two), false);
+  // a replay types the name and position again for that page, and counts the position as entered
+  const field = "Director's given names + Director's family name + Director's position";
+  assert.equal(composedValue(P8, field, "name_position", q, [q], yt), "Iyer Arjun Vikram, Directeur général");
+  assert.deepEqual(composedFields(P8, field), ["Director's given names", "Director's family name", "Director's position"]);
+  assert.ok(partsCover(["name_position"]));
+  // the United Arab Emirates writes no postcode, and its address ends in its emirate, which names the city too, unless
+  // another town is named before it
+  assert.deepEqual([addressOf("Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates")].map((a) => a && [a.street, a.city, a.state, a.zip]), [["Villa 14, Street 21b, Al Barsha 2", "Dubai", "Dubai", ""]]);
+  assert.deepEqual([addressOf("Office 1203, Al Ain Tower, Al Ain, Abu Dhabi, UAE")].map((a) => a && [a.street, a.city, a.state]), [["Office 1203, Al Ain Tower", "Al Ain", "Abu Dhabi"]]);
+  assert.deepEqual([addressOf("Apt 4, Corniche Rd, Abu Dhabi, Abu Dhabi, United Arab Emirates")].map((a) => a && [a.street, a.city]), [["Apt 4, Corniche Rd", "Abu Dhabi"]]);
+  assert.equal(addressOf("Dubai, United Arab Emirates"), null);
+  const ae = [box("Street address"), box("City"), box("Emirate"), box("Country")];
+  assert.ok(ok("Villa 14, Street 21b, Al Barsha 2", ae[0], ae, "https://www.dubaided.gov.ae/form.pdf"));
+  assert.ok(ok("Dubai", ae[1], ae, "https://www.dubaided.gov.ae/form.pdf"));
+  // Norwegian's "Nasjonalitet" asks a citizenship: what a citizen is called ("meksikansk", where Norwegian names the
+  // country "Mexico") where only the company's country is approved, and never a country someone only lives in
+  const no = "https://www.regjeringen.no/form.pdf", nat = box("Nasjonalitet:");
+  const company: Payload = { fields: [P8.fields![0], P8.fields![1]] };
+  assert.ok(ok("meksikansk", nat, undefined, no, company));
+  assert.equal(ok("United Arab Emirates", nat, undefined, no), false);
+  assert.ok(ok("India", nat, undefined, no));
+});

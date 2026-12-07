@@ -165,6 +165,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: the seventh set's misses, who signs and in what order
+
+On the seventh blind set, 32 of 38 boxes and 33 of 39 right values now go in (from 31 and 31), with 6 plainly wrong
+values left (from 7). Wallis and Futuna's "JE SOUSSIGNE (NOM ET PRENOM)" takes the surname first, Mayotte's
+signatory box the name with "directeur général", Svalbard's "Nasjonalitet" no country the director only lives in, and a
+Dubai or Al Ain address reads its street, city and emirate. The other 19 sets are unchanged. docs/LESSONS.md has the
+rules; docs/100X.md the numbers.
+
 ### 2026-12-07: a seventh blind set, scored as read, and who signs
 
 A seventh blind set (64 boxes from American Samoa to Libya, a Mexican company and its Indian director in Dubai) scored

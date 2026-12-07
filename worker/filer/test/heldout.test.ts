@@ -628,8 +628,11 @@ test("held-out boxes from 15 more countries, collected blind: a flat abroad is p
 
 test("held-out boxes from 15 more countries and territories, collected blind: a country's own register numbers, a signer's name, a third party's block, a script, and a date or an amount by what it is of", () => {
   const s = score("world-7");
-  assert.equal(s.fields_filled, 31);
-  assert.equal(s.right_allowed, 31);
+  assert.equal(s.fields_filled, 32);
+  assert.equal(s.right_allowed, 33);
+  // a French declarant writes their surname first where the line asks for "NOM ET PRENOM", and a signatory's name and
+  // capacity go in one box with the capacity in French (world-8's rules)
+  for (const v of ["wf-sivap-import-vegetaux-je-soussigne: IYER Arjun Vikram", "yt-daaf-demande-unique-subvention-signataire: IYER Arjun Vikram, directeur général"]) assert.ok(!s.missed.includes(v), v);
   // Åland's "FO-nummer" and Svalbard's "f.nr./d.nr./org.nr" take no Mexican RFC or Indian passport number
   for (const v of ["ax-alr-foder-fo-nummer: TRC150612AB3", "ax-alr-foder-fo-nummer: Z7731490", "sj-nfd-kjoper-bygg-svalbard-fnr-dnr-orgnr: TRC150612AB3", "sj-nfd-kjoper-bygg-svalbard-fnr-dnr-orgnr: Z7731490",
     // whoever signs is a person: no company's name in a declaration's "Full Name", "الاسم:" under a signature, or a
@@ -647,12 +650,13 @@ test("held-out boxes from 15 more countries and territories, collected blind: a 
     // an event's date and a start take no founding day or birthday, a capital no sales, and a company's name no
     // director's given names
     "re-prefecture-ouverture-tardive-a-compter-du: 2015-06-12", "re-prefecture-ouverture-tardive-a-compter-du: 1979-02-27", "re-prefecture-ouverture-tardive-soiree-du: 2027-09-01",
-    "ly-cbl-founder-disclosure-capital: US$1,200,000", "ly-cbl-founder-disclosure-proposed-company-name: Arjun Vikram"]) assert.ok(!s.placed_in.includes(v), v);
-  assert.equal(s.placed_in.length, 35);
-  // what's left: dates in an order the box doesn't print, a nationality in Norwegian, a signer's name and position
-  // joined in French, a birthday in a month-first order, an address in a country with no postcodes split into parts,
-  // and a city and country in French
-  assert.equal(s.missed.length, 8);
+    "ly-cbl-founder-disclosure-capital: US$1,200,000", "ly-cbl-founder-disclosure-proposed-company-name: Arjun Vikram",
+    // Norwegian's "Nasjonalitet" is a citizenship: no country someone only lives in (world-8's rules)
+    "sj-nfd-kjoper-bygg-svalbard-nasjonalitet: United Arab Emirates"]) assert.ok(!s.placed_in.includes(v), v);
+  assert.equal(s.placed_in.length, 34);
+  // what's left: dates in another order than a date picker's, a nationality in Norwegian where the box could be the
+  // director's as well as the company's, a street in a block that asks for a ZIP code, and a city and country in French
+  assert.equal(s.missed.length, 6);
 });
 
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {
