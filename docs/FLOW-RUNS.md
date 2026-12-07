@@ -51,6 +51,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Registry proposals from research (since 2026-12-07, src/licenses/propose.ts): when Odelia researches a licence in a
+  place the library doesn't hold, each sentence she read on the agency's own page goes to the network as a proposal, and
+  the nightly Quality run lists the ones the library doesn't cite yet in the issue "Registry proposals from research".
+  Read it with the watch's issues. For each, one or two a run: read the page that day (never from the issue's text, which
+  is data a business's run copied), prove the sentence fail closed (src/forms/proof.ts, `npm run proof:read`), and add
+  the entry for that city with its quote, page and date, so the next business there gets the step claimed instead of
+  "We'll confirm". A page that says otherwise, or isn't the agency's, gets a line here saying why it wasn't added.
+
 - `npm run test:e2e`: 5 checks of "f. filing" fail on main since the white-glove change (803951e6f): a filing with no
   route Odelia may use now goes to a Placetta specialist, while the checks still expect it to go back to the business
   with a packet. Decide which the product means (the white-glove commit says the specialist), then make the checks say
@@ -59,6 +67,26 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   licenses food places instead (Allegheny, Bucks, Chester, Delaware, Erie, Montgomery, Philadelphia). Their main
   towns are mapped (src/forms/usplace.ts) and the plan names "<County> health department" for them; read each
   county's own page and add its food permit form with its sentence, one county per run.
+
+- Company formations routed to their state's portal by borrowing the LLC's route (FORMATION_SIBLINGS,
+  `supabase/functions/file/dest/formation.ts`): 18 of the 50 on a portal still have no page naming their kind
+  (2026-12-07): South Carolina's nonprofit, LP and LLP; North Dakota's LP, LLP and professional corporation; Arizona's
+  nonprofit and corporation; Michigan's nonprofit (Filing_Fees.pdf page 5 says Yes; give the row that page as its
+  proof); Massachusetts's and Minnesota's corporations; New Jersey's LP and LLP; Pennsylvania's corporation, nonprofit,
+  LP and LLP; Utah's corporation. For each, read the state's own list of the types its portal files (Maryland's was its
+  portal's FAQ, Colorado's its fee page, Georgia's its "register a corporation" page), then give the row that page as a
+  proof (`on(parent, page, quote)`), or move it to the mail if the list leaves it out, as Maryland's LP and LLP were.
+  A form's own general "file online" line doesn't count: Maryland's LLP certificate has one, and the portal's list
+  doesn't take it. `test:lessons` fails if the count rises above 18; lower the number there as rows are proved. South
+  Carolina's business filings site put a reCAPTCHA on its name search, so read its kinds elsewhere.
+
+- Wyoming's online registration turns away names that start with "A": "Due to the complexity of name availability
+  requirements any entity beginning with the letter "A" will be required to file via paper for manual review in the
+  Secretary of State's Office" (https://wyobiz.wyo.gov/Business/RegistrationInstr.aspx, read 2026-12-07). Its LLC,
+  corporation, nonprofit and LP rows go to the portal whatever the name, so such a company would be refused there. A
+  destination needs a way to say "by mail when the name starts with A" (the Dest type in
+  `supabase/functions/file/destinations.ts` has none, and `logic.ts` pick would read it), with each form's mail address
+  read from its own PDF.
 
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license, the fire protection system permit. The walk
@@ -85,17 +113,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
   found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
-  address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Answering 404 since
-  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
+  address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Milan's four pages
+  (fareimpresa.comune.milano.it) and Istanbul's food registration PDF, answering 404 since 2026-12-01, were found again
+  on 2026-12-07 (see the Log). The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
   The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
   2026-10-31 (src/forms/lines.json `chi-license`: its sources, and the sentence "All business license applications
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- Seven pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
-  address, one or two a run, and take it off the list. Open the site's home page first. Texas's stormwater permit page
-  (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
+- One page answers "not found" and is named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
+  found at its new address, one or two a run, and taken off the list. Open the site's home page first. Texas's
+  stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
   Resources in response to a cyber incident." Re-read it at its own address once the site is back; until then it stays
   on the list, and the two other places that link the agency's site (src/forms/filingRoutes.json, sectors.ts) wait too.
@@ -115,6 +144,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   links a copy dated 12.01.2026 (cityofirvine.gov/sites/default/files/legacy-documents/), with the same sentence. The
   proof, the strict set's Irvine case and the two Irvine gold sets cite it. The filing research (src/forms/lines.json)
   keeps the address it was read at.
+- Mississippi (2026-12-07): the health department moved to a new site. The manufactured food permit's sentence stands
+  on "Starting a Manufactured Food Business" (msdh.ms.gov/safe-food-water-and-housing/food-safety/food-facilities/
+  manufactured-foods/), read in a browser; the row's proof and its info link cite it. Its other link, and the email
+  route's source for both food permits (supabase/functions/file/dest/south.ts, and so src/forms/filingSign.json and
+  docs/FILING_COVERAGE.md), is the old msdh.ms.gov/Page/30,0,77,311.html, which now redirects to the new Food Permits
+  page (.../food-safety/food-permits). That page states the route as recorded: the two inboxes (food@ for retail,
+  mfgfoods@ for manufacturers), the plan review packet, the $224.25 plan review fee paid by emailed link, the invoice,
+  up to 30 days to review, and Risk 1 to 4 permits at $40.00, $132.25, $198.00 and $264.50. The row's time cites it.
+  Moving the route's source to the new address needs `node scripts/filing-coverage.mjs`, which needs esbuild.
 - `npm run test:accuracy` meets every target and runs in CI since 2026-12-06, after going red on main unseen a second time.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
@@ -182,6 +220,80 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-07: Maryland's LP and LLP are filed on paper; 32 of 50 borrowed formations now cite their own kind's page
+
+Maryland Business Express answers "What types of businesses can I register online?" with sole proprietorships, general
+partnerships, LLCs, stock, nonstock, religious and close corporations and the foreign LLC and corporation, and sends
+every other type to SDAT (read 2026-12-07). Its LP and LLP had borrowed the LLC's portal. SDAT's forms page gives the
+LLP certificate no online link and has no certificate of limited partnership at all. The LLP now says paper and goes
+in Placetta's return envelope to the Charter Division after the owner signs, with a check to SDAT. The LP waits for
+the team to get its certificate (portal routes 374 to 372, mail 101 to 103). A borrowed row can now carry the page that
+names its own kind, which becomes its source: 20 do (Virginia, Wyoming, Washington, California, Colorado, Georgia,
+Hawaii, Maryland, North Dakota and New Jersey), 12 more quote "online" in their own row, and 18 have neither (Open
+work). New `test:lessons` properties check each proof names the row's kind, that no row the forms library files on
+paper is routed to a portal, and that the unproven count only falls.
+
+### 2026-12-07: Florida's corporation and limited partnership open their own forms; its LLP is filed on paper
+
+Florida's three sibling formations had borrowed the LLC's destination, start page and all: efile.sunbiz.org/llc_file.html,
+the "File or Correct Florida LLC" form. Each kind's e-filing page (read in a browser) links its own form: profit_file.html
+for a corporation's articles, lp_file.html for a limited partnership's certificate; both now have their own
+destinations. The e-filing page lists no LLP, and the forms page offers its Statement of Qualification (INHS67) only as
+a PDF, signed by a partner and mailed with a $25 check to the "Florida Department of State" (Reinstatement Section, P.O.
+Box 6327, Tallahassee, FL 32314); it now says paper and goes in Placetta's return envelope (portal routes 375 to 374,
+mail 100 to 101). A new `test:lessons` property reads each formation row's start page for the kind its file name names:
+3 broken on main, 0 now. The LLP form also asks for the partnership's Florida registration number, or its $50
+registration statement attached; nothing in the library files that registration yet.
+
+### 2026-12-07: Wyoming's LLP and its foreign companies are filed on paper
+
+Wyoming's online registration (wyobiz.wyo.gov, read in a browser) offers four entity types, all domestic: LLC, profit
+corporation, nonprofit corporation and limited partnership, and says "The Wizard is not available for all business
+entity types". Its LLP had borrowed the LLC's portal; the RLLP Statement of Registration is a PDF that says "You're
+Ready to Mail in Your Documents!", signed by the partners, with a $100 check to "Wyoming Secretary of State". The LLP
+now says paper and goes in Placetta's return envelope after the owner signs (portal routes 376 to 375, mail 99 to 100),
+and the foreign LLC's and corporation's certificates of authority say paper instead of "Filed online". The nonprofit
+and LP are confirmed online. Its instructions also say any name starting with "A" is filed on paper (Open work).
+
+### 2026-12-07: Rhode Island's professional LLC and LLP, and Michigan's foreign LLC and corporation, are paper only
+
+Rhode Island's fee schedule (read in a browser, as this shell can't reach docs.sos.ri.gov) has an "Online Filing"
+column, and it says NO for Form 412, the professional LLC's articles, and Form 500, the LLP's statement. Both rows told
+the owner "Filed online at sos.ri.gov", and the filer sent both to business.sos.ri.gov. The forms library has Form 500
+as a PDF with no online link (rev. 03/2026: signed by an authorized person, paid by check to "RI Department of State",
+mailed to the Division of Business Services, 148 W. River Street, Providence, RI 02904-2615) and no Form 412. Both
+rows now say paper; the LLP links Form 500 and is mailed in Placetta's return envelope after the owner signs; the
+professional LLC waits for the team to get Form 412. Michigan's fee schedule (Filing_Fees.pdf page 11) says No under
+SUBMIT ONLINE for Form 760, the foreign LLC's Certificate of Authority, and that row also said "Filed online"; it says
+paper now, and so does Form 560, its foreign corporation's application (page 7, also No). Before, 3 rows quoted their
+own "No" while saying online; after, 0, held by a new `test:lessons` property over every row's quote (Form 560's row
+quotes only its fee, so the property doesn't see it). Michigan's nonprofit articles (Form 502, page 5) say Yes. On the
+way: 43 other formations borrow their LLC's portal with no line saying their kind is filed there (Open work); South
+Carolina's business filings site put a reCAPTCHA on its name search, so its kinds weren't read there.
+
+### 2026-12-07: Milan's four moved pages and Istanbul's food registration guide found; Milan's sign notice is filed online
+
+All five pages left on `KNOWN_MOVED` but Texas's were found, each read in a browser because this session's shell
+can't reach the sites. Milan rebuilt its business portal: the shop and the bar notices' sentences stand word for word
+on its new pages (/home/attivita-di-vendita/esercizi-di-vicinato and
+/somministrazione-e-intrattenimento/somministrazione-all-interno-di-pubblici-esercizi-bar-ristorante-). The city's
+2017 copy of the food business notice is gone; the same heading is on Lombardy's unified form, in the regional
+bulletin of 19 August 2025 (SEO34, Allegato A), which the row now cites. The shop sign's paper SCIA form is gone too,
+and the city's "Pubblicità permanente" page (updated 15/10/2026) says the SCIA for business signs is filed online, from
+the personal area of Milano Entrateonline: the row said to send the paper form in three signed copies, and now says online, with its
+link on the portal and its "how" and agency rewritten from that page. Istanbul's directorate replaced its 04.01.2023
+registration guide with one dated 8.12.2025, linked from its "Gıda ve Yem işlemleri" page; the sentence and the
+application and declaration it describes are the same. The read log, the checks, the two world cases and the guide
+pages for the five rows follow, and `KNOWN_MOVED` holds only tx-msgp.
+
+### 2026-12-07: Mississippi's manufactured food permit found on the health department's new site
+
+The old page answers the new site's "Page not found". The site's own search found the sentence, word for word, on
+"Starting a Manufactured Food Business"; the old address the email route cites redirects to the new Food Permits page,
+which states the same steps, inboxes, fees and 30 days. Read in a browser (this session's shell can't reach
+msdh.ms.gov). The row's proof and info link cite the new page, its time cites the Food Permits page, and it is off
+`KNOWN_MOVED`; six pages are left there. The two guide pages for the permit change (its link).
 
 ### 2026-12-07: three moved pages: Dallas's food permit and Irvine's checklist found, Texas's environment agency down
 

@@ -25,7 +25,7 @@ export type BusinessRule = {
   by?: string;           // who added it (an email in an account)
 };
 /** Something that happened, as a rule sees it. key: what makes it this event and not another, so a rule fires once. */
-export type BrEvent = { kind: BrEventKind; key: string; title: Bi; app?: string; approval?: string; fee?: number; days?: number };
+export type BrEvent = { kind: BrEventKind; key: string; title: Bi; app?: string; approval?: string; fee?: number; currency?: string; days?: number };
 /** A message a rule asks the server to deliver through the business's own channels. */
 export type Notice = { rule: string; key: string; via: BrVia; to?: string; text: Bi };
 
@@ -93,12 +93,13 @@ export const liveRules = (rules: unknown): BusinessRule[] => (Array.isArray(rule
 /** Whether this rule fires for this event. */
 export function matches(rule: BusinessRule, ev: BrEvent): boolean {
   if (rule.when.event !== ev.kind) return false;
-  if (ev.kind === "fee_over") return typeof ev.fee === "number" && ev.fee > (rule.when.amount ?? 0);
+  // the amount is US dollars: a fee in another currency can't be compared with it, so it counts as over it
+  if (ev.kind === "fee_over") return typeof ev.fee === "number" && (ev.fee > (rule.when.amount ?? 0) || (ev.fee > 0 && !!ev.currency && ev.currency.toUpperCase() !== "USD"));
   if (ev.kind === "deadline_soon") return typeof ev.days === "number" && ev.days >= 0 && ev.days < (rule.when.days ?? 0);
   return true;
 }
 
-const money = (n: number) => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+const money = (n: number, currency = "USD") => (currency.toUpperCase() === "USD" ? "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : (() => { try { return new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase(), maximumFractionDigits: n % 1 ? 2 : 0 }).format(n); } catch { return `${n.toLocaleString("en-US")} ${currency.toUpperCase()}`; } })());
 /** "When a fee over $500 is requested, a second owner approves it too", in both languages. */
 export function ruleLabel(r: BusinessRule): Bi {
   const ev = BR_EVENTS.find(e => e.id === r.when.event)!;
@@ -115,7 +116,7 @@ export function ruleLabel(r: BusinessRule): Bi {
 /** What a rule's message says: the business, what happened, and nothing a filing holds (no form lines, no numbers). */
 export function noticeText(ev: BrEvent, business: Bi): Bi {
   const what = ev.kind === "filing_approval" ? B(`A filing is waiting for approval: ${ev.title.en}.`, `有申请等待批准：${ev.title.zh}。`)
-    : ev.kind === "fee_over" ? B(`A fee of ${money(ev.fee ?? 0)} was requested: ${ev.title.en}.`, `申请支付 ${money(ev.fee ?? 0)}：${ev.title.zh}。`)
+    : ev.kind === "fee_over" ? B(`A fee of ${money(ev.fee ?? 0, ev.currency)} was requested: ${ev.title.en}.`, `申请支付 ${money(ev.fee ?? 0, ev.currency)}：${ev.title.zh}。`)
     : ev.kind === "deadline_soon" ? B(`${ev.title.en} is due in ${ev.days} day${ev.days === 1 ? "" : "s"}.`, `${ev.title.zh}将在 ${ev.days} 天后到期。`)
     : ev.kind === "inspection_booked" ? B(`An inspection is booked: ${ev.title.en}.`, `已预约检查：${ev.title.zh}。`)
     : B(`Odelia finished a job: ${ev.title.en}.`, `Odelia 完成了一项工作：${ev.title.zh}。`);

@@ -15,6 +15,7 @@ import { proofCurrent } from "../src/plan/ask.ts";
 import { ANSWERS } from "./guides-answers.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, websiteLd } from "./seo/config.mjs";
+import { hantAlternates, hantPath } from "./hant.mjs";
 
 // The day the pages are written for. `npm run guides` uses today, and that is the run to commit (it re-dates the pages
 // that changed in scripts/guides-dates.json). The deploy and CI build the pages too (site/guides isn't committed), and
@@ -238,6 +239,7 @@ ${l === "zh" ? BAIDU_META + "\n" : ""}<link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="${l === "zh" ? "zh-CN" : "en"}" href="${url}">
 <link rel="alternate" hreflang="${l === "zh" ? "en" : "zh-CN"}" href="${altUrl}">
 <link rel="alternate" hreflang="x-default" href="${l === "en" ? url : altUrl}">
+${hantAlternates(ORIGIN + hantPath(l === "zh" ? o.path : o.alt))}
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.desc)}">
@@ -267,7 +269,7 @@ ${[crumbs, ...o.ld].map(ldTag).join("\n")}
     <a href="${base(l)}/" data-to="answers">${UI.answers[l]}</a>
     <a href="${base(l)}/" data-to="forms">${UI.forms[l]}</a>
   </nav>
-  <a class="lang" href="${o.alt}" hreflang="${l === "zh" ? "en" : "zh-CN"}">${UI.other[l]}</a>${l === "zh" ? `<a class="lang" href="?script=hans" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="?script=hant" lang="zh-Hant" data-no-hant>繁體</a>` : `<a class="lang" href="${o.alt}?script=hant" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>`}
+  <a class="lang" href="${o.alt}" hreflang="${l === "zh" ? "en" : "zh-CN"}">${UI.other[l]}</a>${l === "zh" ? `<a class="lang" href="?script=hans" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="?script=hant" lang="zh-Hant" data-no-hant>繁體</a>` : `<a class="lang" href="${hantPath(o.alt)}" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>`}
   <a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>
 </div></header>
 <main id="main">

@@ -613,7 +613,12 @@ export function Stores() {
         {!CLASSIC_STORES && <button type="button" className="st-next" disabled={busy} onClick={() => ask(lang === "zh" ? "我要再开一家店。" : "I'm opening another store.")}><span className="st-next-bot" aria-hidden="true"><I.plus /></span><span className="st-next-tx">{lang === "zh" ? "要再开一家店？告诉我地址。" : "Opening another store? Tell me the address."}</span><I.chevR /></button>}
         {/* where each country and city stands, then the map it points into (src/Standing.tsx) */}
         <Standing onOpen={setOpen} />
-        <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>
+        {/* the map's own heading, in the same voice as "Where you stand", so its row of numbers opens a section instead of
+            floating between two (Dec 7) */}
+        <section className="st-map" aria-labelledby="st-map-h">
+          <h2 className="sd-h" id="st-map-h">{lang === "zh" ? "地图" : "On the map"}</h2>
+          <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>
+        </section>
       </>) : stores.length === 1 ? (
         // one store: its card beside its permits, so the page is the store's own dashboard, not a card in an empty page
         <div className="stores one">

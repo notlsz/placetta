@@ -17,6 +17,9 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
+import ROUTES from "../src/forms/filingRoutes.json";
+import { DEST } from "../supabase/functions/file/destinations";
+import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
@@ -27,6 +30,7 @@ import { asksFromText } from "../src/askParse";
 import { masked as recordMasked } from "../src/records";
 import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
+import { hantDoc } from "../src/hantText";
 import { allCountries, countryNamed } from "../src/geo/allCountries";
 import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
@@ -380,6 +384,37 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   forEvery("script: Traditional says what Simplified says, in the other characters", pairs.map((p, i) => [p[0], p[1], got[i]] as const), ([hans, want, is]) => is === want || `${hans} became ${is}, not ${want} (mode ${mode}${node.status ? ": " + node.stderr.slice(0, 120) : ""})`);
 }
 
+// 2026-12-07 (bug hunt): 繁 left every SVG's words in Simplified (the world map's country names, a chart's labels), and a
+// slider's current value, a widget's kind and an option's label too: site/hant.js skipped <svg> whole and read six
+// attributes. Runs site/hant.js on a small page with the real dictionary (scripts/hant-dom.mjs).
+{
+  const run = spawnSync("node", ["scripts/hant-dom.mjs"], { encoding: "utf8" });
+  const got: Record<string, string> = run.status === 0 ? JSON.parse(run.stdout) : {};
+  const want: [string, string][] = [["p", "這裡"], ["svgTitle", "美國"], ["svgText", "開業執照"], ["tspan", "衛生許可"], ["svgLabel", "門店地圖"], ["valuetext", "提交營業執照"],
+    ["roledescription", "可拖動的卡片"], ["optionLabel", "營業執照"], ["placeholder", "這裡寫"], ["typed", "我们的门店"], ["svgStyle", ".a::after{content:'这里'}"], ["code", "这里"]];
+  forEvery("script: 繁 reaches every word on screen (an SVG's, a slider's value, an option's label) and never what people type or code", want, ([k, w]) =>
+    got[k] === w || `${k} reads ${JSON.stringify(got[k])}, not ${w}${run.status ? " (" + run.stderr.slice(0, 160) + ")" : ""}`);
+}
+
+// 2026-12-07 (bug hunt): the storefront sign and the value report open in a window (or a file) /hant.js never runs in,
+// so a 繁 reader printed them in Simplified. hantDoc writes them in Traditional, the business's names as typed.
+{
+  const ctx: Record<string, unknown> = {};
+  new Function("globalThis", "window", "exports", "module", "define", readFileSync("site/vendor/opencc-cn2t.js", "utf8"))(ctx, ctx, undefined, undefined, undefined);
+  const tw = (ctx.OpenCC as { Converter: (o: { from: string; to: string }) => (s: string) => string }).Converter({ from: "cn", to: "tw" });
+  const cases: [string, string[], string[], string[]][] = [
+    [`<!doctype html><html lang="zh-CN"><head><title>南记粉面</title></head><body><h1>执照与许可</h1><p>扫码查看南记粉面的执照状态，由快哉 Placetta 核实。</p></body></html>`, ["南记粉面"],
+      ['<html lang="zh-Hant">', "執照與許可", "掃碼查看南记粉面的執照狀態", "<title>南记粉面</title>"], ["执照", "zh-CN"]],
+    [`<!doctype html><html lang="zh"><body><h1>灣仔麵館</h1><p>快哉交付记录，截至 2026-12-07。</p></body></html>`, ["灣仔麵館"], ['<html lang="zh-Hant">', "灣仔麵館", "快哉交付記錄"], ["记录"]],
+    [`<!doctype html><html lang="en"><body><p>Our licenses</p></body></html>`, ["Moonleaf Tea"], ['<html lang="en">', "Our licenses"], ["zh-Hant"]],
+  ];
+  forEvery("script: a page printed or kept for a 繁 reader is in Traditional, lang zh-Hant, the business's names as typed", cases, ([html, keep, has, not]) => {
+    const out = hantDoc(html, tw, keep);
+    const miss = has.filter(h => !out.includes(h)), extra = not.filter(n => out.includes(n));
+    return (!miss.length && !extra.length) || `missing ${JSON.stringify(miss)}, still ${JSON.stringify(extra)}: ${out.slice(0, 200)}`;
+  });
+}
+
 // 2026-12-02: a law page in Windows-1252 that declares no character set (planalto.gov.br) was read as UTF-8, every
 // accented letter became a replacement mark, and its quote was "not on the page". Asks the reader's own decoder.
 {
@@ -636,7 +671,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       // line in a log. A page the committed re-read (scripts/eval/proof-log.json) found gone is either found at its new
       // address before the commit, or named here with its open work in docs/FLOW-RUNS.md. The list only shrinks.
       {
-        const KNOWN_MOVED = ["it-mil-vicinato", "it-mil-somministrazione", "it-mil-notifica", "it-mil-insegna", "tr-ist-gida", "tx-msgp", "ms-msdh-manufactured"];
+        const KNOWN_MOVED = ["tx-msgp"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
@@ -814,6 +849,102 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("records: an account, card or ID column is masked in either script", ["账号", "賬號", "帳號", "卡号", "卡號", "身份证", "身份證"], col => recordMasked("12345678", col) === "•••• 5678" || `${col} shown whole`);
   forEvery("fill: a secret's label is never filled in either script", ["护照号码", "護照號碼", "账户号码", "帳戶號碼", "卡号", "卡號", "密码", "密碼", "社会安全号码", "社會安全號碼"], l => SECRET_LABEL.test(l) || `${l} would be filled`);
   forEvery("memory: a credential is never kept in either script", ["网站密码是 abc", "網站密碼是 abc", "验证码在手机上", "驗證碼在手機上", "用户名是 lee", "用戶名是 lee"], t => memoryBlocked(t) === "credential" || `${t}: ${memoryBlocked(t)}`);
+}
+
+// Rhode Island's fee schedule, 2026-12-07: its "Online Filing" column says NO for the professional LLC (Form 412) and
+// the LLP (Form 500), and both rows quoted that very line while telling the owner "Filed online at sos.ri.gov" and
+// routing the filing to the state's portal. A row's own proof can't say it isn't filed online while the row says it is.
+{
+  const NOT_ONLINE = [/\bNO \$[\d,]/, /\b(?:can ?not|can't|may not|must not) be (?:filed|submitted) (?:online|electronically)/i, /\bnot (?:available|accepted) online\b/i,
+    /\b(?:by mail|on paper|in person) only\b/i, /\bpaper (?:form|filing)s? only\b/i, /\bonly (?:by mail|on paper|in person)\b/i, /\bno online filing\b/i,
+    /\$[\d,.]+\s+No$/];
+  const said = (f: (typeof FORMS)[number]) => [f.proof?.quote, f.proof?.en].some(q => !!q && NOT_ONLINE.some(r => r.test(q)));
+  const paper = FORMS.filter(said), route = ROUTES as Record<string, string>;
+  forEvery("proof: the pattern still finds the quotes that say a form isn't filed online", [paper.length], n => n >= 2 || `only ${n} rows matched: the pattern no longer reads Rhode Island's fee schedule`);
+  forEvery("proof: a row whose own quote says it isn't filed online says paper, and the filer doesn't send it to a portal", paper,
+    f => (!["online", "portal"].includes(f.method) && route[f.id] !== "portal" && !/^Filed online/.test(f.how.en)) || `${f.id}: ${f.method}, route ${route[f.id]}, "${f.how.en}", but its proof says "${f.proof?.quote}"`);
+}
+
+// Florida, 2026-12-07: the corporation, limited partnership and LLP rows took the LLC row's destination, and with it the
+// LLC's start page (efile.sunbiz.org/llc_file.html), so a corporation would have been typed into the LLC form. Sunbiz
+// has a page for each kind (profit_file.html, lp_file.html). A formation row's start page may not be named for another kind.
+{
+  const KIND: Record<string, RegExp> = { llc: /(?:^|[^a-z])llc(?![a-z])/i, corp: /(?:^|[^a-z])(?:corp|profit)|incorporat/i,
+    lp: /(?:^|[^a-z])lp(?![a-z])|limited.?partnership/i, llp: /(?:^|[^a-z])llp(?![a-z])/i, np: /non.?profit/i };
+  const rows = Object.entries(DEST).flatMap(([id, d]) => {
+    const m = /^[a-z]+-(llc|corp|lp|llp|np|pc|pllc|bc)-form$/.exec(id);
+    return m && d.portalUrl ? [{ id, kind: m[1], file: new URL(d.portalUrl).pathname.split("/").pop() ?? "" }] : [];
+  });
+  const named = (file: string) => Object.entries(KIND).filter(([, re]) => re.test(file)).map(([k]) => k);
+  forEvery("start page: the pattern still reads a kind in a start page's file name", [["llc_file.html", "llc"], ["profit_file.html", "corp"], ["lp_file.html", "lp"], ["nonprofit_file.html", "np"], ["help.html", ""]],
+    ([f, k]) => named(f).join() === k || `read ${named(f).join(",") || "nothing"} in ${f}`);
+  forEvery("start page: no formation row opens a page named for another kind of company", rows,
+    r => { const k = named(r.file); return !k.length || k.includes(r.kind) || `${r.id}: opens ${r.file}, the ${k.join(",")} form`; });
+}
+
+// Maryland, 2026-12-07: the LP and LLP rows took the LLC's Business Express route, though Business Express's own list of
+// the types it registers online has neither ("For business filing types not currently accepted online, please visit
+// the Maryland Department of Assessments and Taxation website"), and the corporation row's source was the LLC's
+// articles. A formation row that borrows another row's portal carries a page that names its own kind; the rows still
+// without one may only fall; and a row the library files on paper is never routed to a portal.
+{
+  const KIND_WORD: Record<string, (q: string) => boolean> = {
+    np: q => /non.?profit|nonstock/i.test(q), lp: q => /limited partnership|\bLP\b/i.test(q), llp: q => /limited liability partnership|\bLLP\b/i.test(q),
+    corp: q => /corporation|incorporat/i.test(q.replace(/non.?profit corporation|nonstock corporation/gi, "")),
+    pc: q => /professional/i.test(q), pllc: q => /professional/i.test(q), bc: q => /benefit/i.test(q) };
+  const kindOf = (id: string) => /^[a-z]+-(np|lp|llp|corp|pc|pllc|bc)-form$/.exec(id)?.[1] ?? "";
+  forEvery("sibling proof: the kind words read each kind, and an LLP's page never proves an LP", [
+    ["Start a Domestic (WA) LP or LLLP Online", "lp", true], ["Start a Domestic (WA) Limited Liability Partnership (LLP) Online", "llp", true],
+    ["Start a Domestic (WA) Limited Liability Partnership (LLP) Online", "lp", false], ["LP-1: Certificate of Limited Partnership", "llp", false],
+    ["Maryland Stock Corporation", "corp", true], ["Nonprofit Corporation (Domestic)", "corp", false], ["Nonprofit Corporation (Domestic)", "np", true],
+    ["Online Filing - Articles of Incorporation - Professional", "pc", true], ["Maryland Limited Liability Company", "llp", false]] as const,
+    ([q, k, want]) => KIND_WORD[k](q) === want || `${k} in "${q}": ${!want}`);
+  const proofs = Object.entries(FORMATION_SIBLINGS).flatMap(([id, s]) => typeof s === "string" ? [] : [{ id, ...s }]);
+  forEvery("sibling proof: each proof page names the row's own kind, is https, is dated, and its parent is routed", proofs, p => {
+    const k = kindOf(p.id);
+    if (!k || !KIND_WORD[k](p.quote)) return `${p.id}: "${p.quote}" doesn't name a ${k || "known"} kind`;
+    if (!/^https:\/\//.test(p.source) || !/^\d{4}-\d{2}-\d{2}$/.test(p.checked)) return `${p.id}: ${p.source} ${p.checked}`;
+    return !!DEST[p.from] || `${p.id}: its parent ${p.from} has no destination`;
+  });
+  // its signature, payment and address still rest on the parent's pages, so it is dated by the older of the two reads
+  forEvery("sibling proof: the row takes its proof page as its source, dated no later than its parent's own read", proofs, p => {
+    if (p.id in FORMATION_DEST) return true;
+    const d = DEST[p.id], want = [p.checked, DEST[p.from]?.checked ?? ""].sort()[0];
+    return (d?.source === p.source && d.checked === want && [d.source, ...(d.also ?? [])].includes(DEST[p.from]?.source ?? "")) || `${p.id}: source ${d?.source}, checked ${d?.checked} (want ${want}), also ${d?.also}`;
+  });
+  const SAYS_ONLINE = /\bYES\b|\bYes\b|online|Online|electronic/;
+  const unproven = Object.entries(FORMATION_SIBLINGS).filter(([id, s]) => typeof s === "string" && DEST[id]?.portal
+    && !SAYS_ONLINE.test(FORMS.find(f => f.id === id)?.proof?.quote ?? "")).map(([id]) => id);
+  forEvery("sibling proof: the formation rows on a borrowed portal with no page naming their kind may only fall (18 on 2026-12-07)", [unproven], u => u.length <= 18 || `${u.length}: ${u.join(" ")}`);
+  const paperForms = FORMS.filter(f => f.entity?.action === "form" && f.method === "pdf_mail");
+  forEvery("paper: a formation row the library files on paper is never routed to a portal", paperForms,
+    f => (!DEST[f.id]?.portal && (ROUTES as Record<string, string>)[f.id] !== "portal") || `${f.id}: portal ${DEST[f.id]?.portal}, route ${(ROUTES as Record<string, string>)[f.id]}`);
+}
+
+// The bug hunt, 2026-12-07 16:40: a two-letter code read as a US state's (California's "CA" is Canada's, Delaware's "DE"
+// Germany's, Illinois's "IL" Israel's). groundedAnswer's "who to ask" sent a question about Canada to California's tax
+// agency, Germany to Delaware's and Ontario's liquor licence to "California's alcohol beverage control agency", and any
+// other country to SBA's list of US states; and a fee in pounds, euros or Canadian dollars was said as "$100".
+{
+  const today = "2026-12-07";
+  const ABROAD = ["Do I need a sales tax registration in Canada?", "Do I need a sales tax registration in Germany?", "Do I need a seller's permit in Israel?",
+    "Do I need a sales tax permit in India?", "Do I need a liquor license in Pakistan?", "Do I need a liquor license in Montreal?", "Do I need a sales tax registration in Moldova?",
+    "Do I need a liquor licence in Melbourne, Australia?", "Do I need a food handler card in Paris?", "在德国需要销售税登记吗？", "How much is a liquor license in Ontario?"];
+  const US_AGENCY = /sba\.gov|SBA|cdtfa|delaware|illinois|california|\bstate's\b|所在州|各州|加州/i;
+  forEvery("answer: who to ask about a place abroad is never a US state's agency or SBA's list", ABROAD, q => {
+    const g = groundedAnswer(q, { today });
+    if (!g) return "no answer";
+    return (!g.sure && !US_AGENCY.test(g.text.en + g.text.zh) && g.sources.every(s => !US_AGENCY.test(s.url))) || g.text.en;
+  });
+  forEvery("answer: a US question still names its state's agency", ["Do I need a seller's permit in California?", "Do I need a liquor license in Georgia?"], q => {
+    const g = groundedAnswer(q, { today: "2099-01-01" });
+    return (!!g && !g.sure && /California|Georgia|SBA/.test(g.text.en)) || g?.text.en || "no answer";
+  });
+  const FEES: [string, RegExp][] = [["How much does it cost to form a company in the UK? LLC", /£100/], ["How much does an LLC cost in Portugal?", /€360/], ["How much is a liquor licence in Toronto?", /CA\$1,055/]];
+  forEvery("answer: a fee is said in its own currency, never as dollars", FEES, ([q, want]) => {
+    const g = groundedAnswer(q, { today });
+    return (!!g?.sure && new RegExp("the fee is " + want.source).test(g.text.en) && new RegExp("费用为 " + want.source).test(g.text.zh) && !/the fee is \$|费用为 \$/.test(g.text.en + g.text.zh)) || g?.text.en || "no answer";
+  });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

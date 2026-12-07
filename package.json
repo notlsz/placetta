@@ -12,7 +12,7 @@
     "postinstall": "node scripts/patch-bot-avatars.mjs",
     "launch": "node scripts/launch.mjs",
     "build:agent": "node scripts/build-agent.mjs",
-    "guides": "esbuild scripts/build-guides.mts --bundle --platform=node --format=esm --outfile=.guides.mjs '--external:*.pdf?inline' --log-level=error && node .guides.mjs; s=$?; rm -f .guides.mjs; exit $s",
+    "guides": "esbuild scripts/build-guides.mts --bundle --platform=node --format=esm --outfile=.guides.mjs '--external:*.pdf?inline' --log-level=error && node .guides.mjs; s=$?; rm -f .guides.mjs; [ $s -ne 0 ] && exit $s; node scripts/hant.mjs",
     "guides:build": "GUIDES_PIN=1 npm run -s guides",
     "seo": "node scripts/seo/build.mjs",
     "seo:all": "npm run guides && node scripts/seo/build.mjs",

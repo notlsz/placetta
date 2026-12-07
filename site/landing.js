@@ -447,7 +447,7 @@ const CHECK = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circ
 /* ============ state + i18n ============ */
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lang = "en";
-const ONZH = /^\/zh(\.html)?\/?$/.test(location.pathname);
+const ONZH = /^\/zh(-hant)?(\.html)?\/?$/.test(location.pathname);
 try { const q = new URLSearchParams(location.search).get("lang"), s = localStorage.getItem("placetta-lang"); if (ONZH) lang = "zh"; else if (q === "en" || q === "zh") { lang = q; localStorage.setItem("placetta-lang", q); } else if (s === "en" || s === "zh") lang = s; else if ((navigator.language||"").toLowerCase().startsWith("zh")) lang = "zh"; }
 catch(e){ if ((navigator.language||"").toLowerCase().startsWith("zh")) lang = "zh"; }
 // /more.html: the sections that left the home page (land9), with the same header, footer and lead sheet. One script

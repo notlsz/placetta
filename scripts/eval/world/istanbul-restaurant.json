@@ -75,10 +75,10 @@
       "required": true,
       "verified": true,
       "fee": null,
-      "source": "https://istanbul.tarimorman.gov.tr/Belgeler/DepoPerakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(04.01.2023).pdf",
+      "source": "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf",
       "quote": "gıda işletmelerinin kayıt belgesi alma zorunluluğu bulunmaktadır.",
       "en": "food businesses are obliged to obtain a registration certificate.",
-      "read": "2026-10-22",
+      "read": "2026-12-07",
       "match": "\\btr-ist-gida\\b",
       "agencyMatch": "Agriculture"
     },

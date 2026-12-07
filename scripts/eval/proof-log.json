@@ -1238,39 +1238,39 @@
  },
  {
   "id": "it-mil-vicinato",
-  "read": "https://fareimpresa.comune.milano.it/it/vendita/esercizi-vicinato",
+  "read": "https://fareimpresa.comune.milano.it/home/attivita-di-vendita/esercizi-di-vicinato",
   "quote": "Per aprire o modificare un esercizio di vicinato occorre presentare, esclusivamente per via telematica al SUAP (Sportello Unico Attività Produttive) del Comune di Milano",
-  "checked": "2026-10-22",
-  "method": "curl",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 404 on 2026-12-06; last seen 2026-10-22"
+  "note": "this session's shell can't reach fareimpresa.comune.milano.it; read in a browser on 2026-12-07"
  },
  {
   "id": "it-mil-somministrazione",
-  "read": "https://fareimpresa.comune.milano.it/it/somministrazione/somministrazione-pubblici-esercizi-bar-ristorante",
+  "read": "https://fareimpresa.comune.milano.it/somministrazione-e-intrattenimento/somministrazione-all-interno-di-pubblici-esercizi-bar-ristorante-",
   "quote": "Per avviare/modificare/ un’attività di somministrazione di alimenti e bevande (pubblico esercizio) nelle Zone non tutelate è necessario inviare, esclusivamente per via telematica al SUAP",
-  "checked": "2026-10-22",
-  "method": "curl",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 404 on 2026-12-06; last seen 2026-10-22"
+  "note": "this session's shell can't reach fareimpresa.comune.milano.it; read in a browser on 2026-12-07"
  },
  {
   "id": "it-mil-notifica",
-  "read": "https://fareimpresa.comune.milano.it/documents/87339536/190972146/MG+modulo_notifica-sanitaria_luglio2017.pdf/195a13f6-40b1-e695-cd6e-ece97de6f72e?t=1594025662959",
+  "read": "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/11-attivita-produttive-imprese/01-commercio/modulistica-unificata/allegati-modulistica-unificata/SEO34_19-08-2025.pdf",
   "quote": "NOTIFICA AI FINI DELLA REGISTRAZIONE (ART. 6, REG. CE N. 852/2004)",
-  "checked": "2026-10-22",
-  "method": "curl",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 404 on 2026-12-06; last seen 2026-10-22"
+  "note": "this session's shell can't reach www.regione.lombardia.it; read in a browser on 2026-12-07"
  },
  {
   "id": "it-mil-insegna",
-  "read": "https://fareimpresa.comune.milano.it/documents/20126/526414/Modulo+SCIA+per+insegne+e+targhe+professionali.pdf/20cf0075-f30e-02af-0f4d-9886b19587b9?t=1637749345425",
-  "quote": "SEGNALAZIONE CERTIFICATA INIZIO ATTIVITA’ finalizzata alla installazione di insegne di esercizio e/o targhe professionali",
-  "checked": "2026-10-22",
-  "method": "curl",
+  "read": "https://www.comune.milano.it/servizi/impresa/pubblicita-permanente",
+  "quote": "per le insegne di esercizio e la dichiarazione di esposizione per i loghi aziendali vanno presentate selezionando il pulsante rosso “Richiedi autorizzazione”",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 403 on 2026-12-06; last seen 2026-10-22"
+  "note": "this session's shell can't reach www.comune.milano.it; read in a browser on 2026-12-07"
  },
  {
   "id": "it-mil-dehors",
@@ -5892,12 +5892,12 @@
  },
  {
   "id": "tr-ist-gida",
-  "read": "https://istanbul.tarimorman.gov.tr/Belgeler/DepoPerakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(04.01.2023).pdf",
+  "read": "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf",
   "quote": "gıda işletmelerinin kayıt belgesi alma zorunluluğu bulunmaktadır.",
-  "checked": "2026-10-22",
-  "method": "curl",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 404 on 2026-12-06; last seen 2026-10-22"
+  "note": "this session's shell can't reach istanbul.tarimorman.gov.tr; read in a browser on 2026-12-07"
  },
  {
   "id": "tr-ist-imar-itfaiye",
@@ -10204,12 +10204,12 @@
  },
  {
   "id": "ms-msdh-manufactured",
-  "read": "https://msdh.ms.gov/page/30,18850,77,770.html",
+  "read": "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/food-facilities/manufactured-foods/starting-a-manufactured-food-business",
   "quote": "Mississippi state law requires anyone who intends to operate a food establishment in the state to obtain a permit",
-  "checked": "2026-10-28",
-  "method": "curl",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 404 on 2026-12-06; last seen 2026-10-28"
+  "note": "this session's shell can't reach msdh.ms.gov; read in a browser on 2026-12-07"
  },
  {
   "id": "la-ldr-tax",

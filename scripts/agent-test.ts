@@ -34,6 +34,7 @@ import { emailsIn } from "../src/guard";
 import { BUILTIN } from "../src/skills";
 import { autopilotTests, grant as autopilotGrant } from "./autopilot-test";
 import { voiceApproveTests } from "./voice-approve-test";
+import { registryProposalTests } from "./registry-proposal-test";
 import { textApproveTests } from "./text-approve-test";
 import { agentAuthorityTests } from "./agent-authority-test";
 import { vellumTests } from "./vellum-test";
@@ -69,7 +70,7 @@ import { edgeTests } from "./edge-test";
 import type { Actor } from "../src/security/policy";
 import { addRule, allowOptions, allowRule, autoOk, denyRule, untilFor, HOUSE_MAX, houseBrief, houseCheck, jobsDone, markSecond, planApprovalId, runMode, secondStep, workPrompt } from "../src/autonomy";
 import { addUndo, undoRun } from "../src/rewind";
-import { deadlineEvents, fire, validRule, type Notice } from "../src/businessRules";
+import { deadlineEvents, fire, matches as ruleMatches, noticeText, validRule, type Notice } from "../src/businessRules";
 import { commandsFor, expandCommand, matchCommands } from "../src/commands";
 import { dropApproval, setField } from "../src/core";
 import { HONEST } from "../src/guard";
@@ -3257,6 +3258,17 @@ async function ownerControls() {
   const apC = b2.w.approvals.find(x => x.app === "cheap")!, apD = b2.w.approvals.find(x => x.app === "dear")!;
   ok(!apC.second && apD.second?.rule === "two" && apD.does.some(x => /second owner/.test(x.en)), "a fee over $500 gives that filing to two owners; the $100 one isn't");
   ok(b2.w.apps.every(x => x.checklist.some(c => c.id === "br-ck" && c.state === "missing")), "a checklist item lands on each application put up, so neither goes until it's done");
+  // the rule's amount is US dollars: a fee in another currency can't be compared with it, so it counts as over it
+  for (const cur of ["GBP", "EUR", "CHF", "KWD", "HKD", "JPY"]) {
+    const ev = { kind: "fee_over" as const, key: "k", title: B("File it", "提交"), fee: 450, currency: cur };
+    ok(ruleMatches(rules[0], ev), `a ${cur} 450 fee goes to two owners under "a fee over $500"`);
+    ok(new RegExp(cur === "GBP" ? "£450" : cur === "EUR" ? "€450" : cur === "JPY" ? "¥450" : cur === "HKD" ? "HK\\$450" : cur).test(noticeText(ev, B("Lucky Leaf", "Lucky Leaf")).en) && !/ \$450/.test(noticeText(ev, B("Lucky Leaf", "Lucky Leaf")).en), `and its message names the fee in ${cur}`, noticeText(ev, B("Lucky Leaf", "Lucky Leaf")).en);
+  }
+  ok(!ruleMatches(rules[0], { kind: "fee_over", key: "k", title: B("File it", "提交"), fee: 450, currency: "USD" }) && !ruleMatches(rules[0], { kind: "fee_over", key: "k", title: B("File it", "提交"), fee: 450 }), "a $450 fee stays under \"a fee over $500\"");
+  const bUk = await agent({ ws: workspace({ apps: [app("uk", "draft", { currency: "GBP", fees: [{ label: same("Fee"), amount: 450 }] })], controls: { business: rules } }), svc, prompt: "Put it up", script: [
+    () => ask(["request_filing_approval", { application_id: "uk" }]), () => say("It's waiting for your approval."),
+  ] });
+  ok(bUk.w.approvals.find(x => x.app === "uk")?.second?.rule === "two", "a £450 filing is given to two owners under \"a fee over $500\"", bUk.w.approvals);
   eq(sent.map(n => [n.rule, n.via]), [["insp", "slack"]], "an inspection booked posts to the team's Slack group");
   ok(b2.w.apps.every(x => !["filing", "review", "approved"].includes(x.status)) && b2.w.approvals.every(x => x.kind === "file") && b2.w.audit.filter(x => x.action.en === "Business rule").length === 4,
     "rules fired four times and none filed, paid or sent anything; the rule that says \"file\" never ran");
@@ -4148,6 +4160,7 @@ privacyTests(ok, eq);
 lawWatchTests(ok, eq);
 await autopilotTests(ok, eq);
 voiceApproveTests(ok, eq);
+registryProposalTests(ok, eq);
 await agentAuthorityTests(ok, eq);
 vellumTests(ok, eq);
 await textApproveTests(ok, eq);
