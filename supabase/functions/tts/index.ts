@@ -52,7 +52,7 @@ const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
      whisper  Whisper large v3 turbo on Groq (GROQ_API_KEY), $0.04 an hour: mixed speech, and browsers that can't hear
    An ear that fails or doesn't answer hands the clip to the next. Then a small, fast model edits it into what they
    meant to write (every ear but Wispr's, whose text is already edited). lang: auto (mixed Chinese and English), en, zh,
-   or yue (Cantonese). words: the business's own names and terms. Members only, two minutes and 4 MB a clip at most, and
+   yue (Cantonese) or wuu (Shanghainese, heard by Azure's wuu-CN and written as standard Chinese). words: the business's own names and terms. Members only, two minutes and 4 MB a clip at most, and
    the daily voice budget shared with reading aloud (agent_usage.tts_chars): a clip counts 20 a second (about 16 minutes
    a workspace a day), so one runaway browser can't run up a bill; past it the app hears with the browser. */
 const STT_MODEL = Deno.env.get("STT_MODEL") ?? "whisper-large-v3-turbo";
@@ -118,7 +118,7 @@ async function hear(ear: EarName, bytes: Uint8Array<ArrayBuffer>, type: string, 
   const file = () => new File([bytes], name, { type });
   try {
     if (ear === "wispr") {
-      if (lang === "yue" || !isWav16k(bytes)) return null;
+      if (lang === "yue" || lang === "wuu" || !isWav16k(bytes)) return null;
       let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       const res = await fetch(WISPR_URL, { method: "POST", headers: { Authorization: `Bearer ${env("WISPR_API_KEY")}`, "Content-Type": "application/json" }, body: JSON.stringify(wisprBody(btoa(bin), lang, words, before)), signal: AbortSignal.timeout(30000) });
       if (!res.ok) { console.error("wispr stt", res.status, (await res.text()).slice(0, 200)); return null; }

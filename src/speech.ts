@@ -81,15 +81,18 @@ export { snapWords };
 /* ---------- Wispr Flow's way (supabase/functions/_shared/dictation.ts): the language spoken, the business's own words,
    words learned from the person's own edits, and the clip as Wispr's API wants it ---------- */
 
-/** The language heard: auto (the server detects; Chinese and English mixed in one sentence), or one language. */
-export type VoiceLang = "auto" | "en" | "zh" | "yue";
+/** The language heard: auto (the server detects; Chinese and English mixed in one sentence), or one language.
+ *  Shanghainese (wuu) is written down as standard Chinese, as Shanghai writes it (_shared/dictation.ts polishSystem). */
+export type VoiceLang = "auto" | "en" | "zh" | "yue" | "wuu";
 const VL_KEY = "placetta-voice-lang";
-/** native: the language's own name, shown beside it when the page is in another language (粵語 as Cantonese writes it). */
+/** native: the language's own name, shown beside it when the page is in another language (粵語 as Cantonese writes it,
+ *  上海闲话 as Shanghai says it). */
 export const VOICE_LANGS: { k: VoiceLang; en: string; zh: string; native?: string }[] = [
   { k: "auto", en: "Auto", zh: "自动" }, { k: "en", en: "English", zh: "英语", native: "English" }, { k: "zh", en: "Mandarin", zh: "普通话", native: "普通话" }, { k: "yue", en: "Cantonese", zh: "粤语", native: "粵語" },
+  { k: "wuu", en: "Shanghainese", zh: "上海话", native: "上海闲话" },
 ];
 export function readVoiceLang(): VoiceLang {
-  try { const v = localStorage.getItem(VL_KEY); if (v === "auto" || v === "en" || v === "zh" || v === "yue") return v; } catch { /* storage blocked */ }
+  try { const v = localStorage.getItem(VL_KEY); if (v === "auto" || v === "en" || v === "zh" || v === "yue" || v === "wuu") return v; } catch { /* storage blocked */ }
   return "auto";
 }
 export const saveVoiceLang = (v: VoiceLang) => { try { localStorage.setItem(VL_KEY, v); } catch { /* the choice lasts the visit */ } };
@@ -97,9 +100,12 @@ export const saveVoiceLang = (v: VoiceLang) => { try { localStorage.setItem(VL_K
  *  navigator.vendor; Chrome and Edge say Google. */
 export const appleEar = (vendor = typeof navigator !== "undefined" ? navigator.vendor : ""): boolean => /^Apple/.test(vendor ?? "");
 /** The browser's own recognizer, in the language chosen (auto: the page's). Cantonese is yue-Hant-HK to Chrome and
- *  Edge, and zh-HK (Cantonese, Hong Kong) to Apple's. */
+ *  Edge, and zh-HK (Cantonese, Hong Kong) to Apple's. Shanghainese is wuu-CN, which only Apple's recognizer lists
+ *  (SFSpeechRecognizer); Chrome's has no Wu, so there it listens for Mandarin and the app says so (hearsHere). */
 export const recognizerTag = (v: VoiceLang, ui: "en" | "zh", apple = appleEar()): string =>
-  v === "en" ? "en-US" : v === "zh" ? "zh-CN" : v === "yue" ? (apple ? "zh-HK" : "yue-Hant-HK") : ui === "zh" ? "zh-CN" : "en-US";
+  v === "en" ? "en-US" : v === "zh" ? "zh-CN" : v === "yue" ? (apple ? "zh-HK" : "yue-Hant-HK") : v === "wuu" ? (apple ? "wuu-CN" : "zh-CN") : ui === "zh" ? "zh-CN" : "en-US";
+/** Can this browser's own recognizer hear the language at all? Every one but Shanghainese, which only Apple's lists. */
+export const hearsHere = (v: VoiceLang, apple = appleEar()): boolean => v !== "wuu" || apple;
 
 /* ---------- the browser's own ear, kept whole (src/hooks.ts useSpeechToText) ---------- */
 

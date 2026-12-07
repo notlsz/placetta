@@ -60,6 +60,12 @@ const CASES: Case[] = [
   { accent: true, lang: "en", words: SHOP, heard: "ask oh delia if the l l c filing went through", want: "Ask Odelia if the LLC filing went through.", what: "Odelia heard as two words, letters spelled out" },
   { accent: true, lang: "en", words: SHOP, heard: "the sign is flashing and the mark is wrong", want: "The sign is flashing and the mark is wrong.", what: "words that sound like names but were what was said stay" },
   { accent: true, lang: "auto", words: SHOP, heard: "帮我check一下岑品村的seller permit", want: "帮我 check 一下陈品村的 seller's permit。", what: "an accent's name inside mixed speech" },
+  // Shanghainese (Dec 6, the founder: "also allow 上海language"), as a Wu recognizer may write it, Shanghai's own words
+  // in: written down as Shanghai writes a message, in standard Chinese. Only the editor does this; with no model these
+  // stay as heard, and the table says so
+  { lang: "wuu", words: SHOP, heard: "阿拉明朝要去办营业执照", want: "我们明天要去办营业执照。", what: "阿拉 and 明朝 written as 我们 and 明天" },
+  { lang: "wuu", words: SHOP, heard: "侬帮我看看卫生许可证啥辰光到期", want: "你帮我看看卫生许可证什么时候到期？", what: "侬 and 啥辰光, a question" },
+  { lang: "wuu", words: SHOP, heard: "岑品村个发票寄到啥地方", want: "陈品村的发票寄到什么地方？", what: "the name in Shanghai's accent, 个 for 的" },
 ];
 
 // the cases themselves: something to recover in most, nothing added in the rest
@@ -88,7 +94,7 @@ for (const c of CASES) {
   console.log(`${pct(er(c.want, c.heard)).padStart(6)} -> ${pct(er(c.want, kept)).padStart(6)}${edited != null ? ` -> ${pct(er(c.want, edited)).padStart(6)}` : ""}  ${c.lang.padEnd(4)} ${c.what}\n        ${edited ?? kept}`);
 }
 
-const NAMES: Record<DictLang, string> = { en: "English", zh: "Mandarin", yue: "Cantonese", auto: "Mixed" };
+const NAMES: Record<DictLang, string> = { en: "English", zh: "Mandarin", yue: "Cantonese", wuu: "Shanghainese", auto: "Mixed" };
 const rate = (xs: typeof out, k: "heard" | "snapped" | "edited") => errorRate(xs.map((x) => ({ ref: x.want, hyp: (k === "heard" ? x.heard : k === "snapped" ? x.snapped : x.edited) ?? x.snapped })));
 // the everyday cases and the accents apart, so a gain on cases written for this round never stands in for the others
 const table = (xs: typeof out, title: string) => {
@@ -98,7 +104,7 @@ const table = (xs: typeof out, title: string) => {
     "",
     "| Language | As the browser wrote it | Without a model (the business's words put back, um and uh out) | After the editor |",
     "|---|---|---|---|",
-    ...(["en", "zh", "yue", "auto", null] as (DictLang | null)[]).filter((l) => !l || by(l).length).map((l) => `| ${l ? NAMES[l] : "All"} | ${pct(rate(by(l), "heard"))} | ${pct(rate(by(l), "snapped"))} | ${KEY ? pct(rate(by(l), "edited")) : ""} |`),
+    ...(["en", "zh", "yue", "wuu", "auto", null] as (DictLang | null)[]).filter((l) => !l || by(l).length).map((l) => `| ${l ? NAMES[l] : "All"} | ${pct(rate(by(l), "heard"))} | ${pct(rate(by(l), "snapped"))} | ${KEY ? pct(rate(by(l), "edited")) : ""} |`),
   ].join("\n");
 };
 const md = [
@@ -106,9 +112,11 @@ const md = [
   "",
   "Lower is better: words (English) and characters (Chinese) that differ from what was meant.",
   "",
-  table(out.filter((o) => !o.accent), "Everyday dictation"),
+  table(out.filter((o) => !o.accent && o.lang !== "wuu"), "Everyday dictation"),
   "",
   table(out.filter((o) => o.accent), "Accents and sound-alikes"),
+  "",
+  table(out.filter((o) => !o.accent && o.lang === "wuu"), "Shanghainese, written as standard Chinese"),
 ].join("\n");
 console.log("\n" + md);
 const summary = Deno.env.get("GITHUB_STEP_SUMMARY");

@@ -45,8 +45,9 @@ function sounds(c: string): Sounds {
 }
 const meet = (a: Set<string>, b: Set<string>) => { for (const x of a) if (b.has(x)) return true; return false; };
 
-/** The language the text was heard in decides which accents count: Mandarin's, Cantonese's, or both. */
-export type Heard = "en" | "zh" | "yue" | "auto";
+/** The language the text was heard in decides which accents count: Mandarin's (Shanghainese is written as standard
+ *  Chinese, and Shanghai's accent is the fuzzy pinyin's z/zh and en/eng), Cantonese's, or both. */
+export type Heard = "en" | "zh" | "yue" | "wuu" | "auto";
 
 /** How far one character heard is from the word's: 0 the same (in either script), 1 the same sound, 2 alike in an
  *  accent, Infinity otherwise. */
@@ -55,7 +56,7 @@ export function apart(a: string, b: string, lang: Heard = "auto"): number {
   const x = sounds(a), y = sounds(b);
   if (meet(x.exact, y.exact)) return 1;
   if (lang !== "yue" && meet(x.mandarin, y.mandarin)) return 2;
-  if (lang !== "zh" && meet(x.cantonese, y.cantonese)) return 2;
+  if (lang !== "zh" && lang !== "wuu" && meet(x.cantonese, y.cantonese)) return 2;
   return Infinity;
 }
 

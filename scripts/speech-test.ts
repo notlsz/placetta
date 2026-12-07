@@ -1,7 +1,7 @@
 // npm run test:speech: what talking to Odelia leaves in the message box, and what it costs.
 //   1. cleanSpeech takes out um, uh, 嗯 and 呃 and a word said twice, and leaves every other word as said
 //   2. the voice-note path (Whisper on Groq) stays far under the founder's $1 a store a month for voice, at heavy use
-import { appleEar, autoLang, cleanSpeech, dictationRoute, dictationWords, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
+import { appleEar, autoLang, cleanSpeech, dictationRoute, dictationWords, hearsHere, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, VOICE_LANGS, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
 
 let failed = 0, passed = 0;
 const eq = (got: string, want: string, what: string) => { if (got === want) passed++; else { failed++; console.error(`  FAIL ${what}\n    got  ${JSON.stringify(got)}\n    want ${JSON.stringify(want)}`); } };
@@ -44,6 +44,14 @@ eq(recognizerTag("yue", "zh", false), "yue-Hant-HK", "Cantonese live in Chrome a
 eq(recognizerTag("yue", "en", true), "zh-HK", "Cantonese live in Safari and on an iPhone (Apple's name for it)");
 eq(recognizerTag("auto", "zh", false), "zh-CN", "auto live falls back to the page's language");
 eq(recognizerTag("en", "zh", true), "en-US", "English chosen on a Chinese page");
+// Shanghainese (the founder, Dec 6: "also allow 上海language"): Apple's recognizer lists wuu-CN; Chrome's has no Wu
+eq(recognizerTag("wuu", "en", true), "wuu-CN", "Shanghainese live in Safari and on an iPhone");
+eq(recognizerTag("wuu", "zh", false), "zh-CN", "Shanghainese in Chrome: Mandarin, the nearest it hears");
+ok(!hearsHere("wuu", false) && hearsHere("wuu", true) && hearsHere("yue", false) && hearsHere("zh", false), "only Shanghainese is a language a browser may not hear, and Apple's does");
+const wuu = VOICE_LANGS.find(v => v.k === "wuu");
+ok(wuu?.en === "Shanghainese" && wuu?.zh === "上海话" && wuu?.native === "上海闲话", "the menu names it in English, in Chinese, and as Shanghai says it");
+eq(dictationRoute({ server: true, ear: "azure", lang: "wuu", live: true }), "server", "Shanghainese goes to Azure's wuu-CN when the server has it");
+eq(dictationRoute({ server: true, ear: null, lang: "wuu", live: true }), "browser", "and to the browser when it hasn't");
 ok(appleEar("Apple Computer, Inc.") && !appleEar("Google Inc.") && !appleEar(""), "Apple's recognizer is told by navigator.vendor");
 // where a dictation is heard: never sent to a server with no ear (production had none on Dec 5: every clip failed)
 const route = (server: boolean, ear: Ear | null, lang: VoiceLang, live: boolean) => dictationRoute({ server, ear, lang, live });

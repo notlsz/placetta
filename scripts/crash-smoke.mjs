@@ -277,6 +277,61 @@ async function dictation(viewport) {
   return problems;
 }
 
+/** Shanghainese (the founder, Dec 6: "also allow 上海language"): chosen, it's heard where a browser can hear it and
+ *  said plainly where it can't. Chrome's recognizer has no Wu, so the take listens for Mandarin and the screen says so;
+ *  Apple's lists wuu-CN, and where it turns it down after all the take goes on in Mandarin, said the same way. */
+async function shanghainese(viewport) {
+  const problems = [];
+  for (const apple of [false, true]) {
+    const mic = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+    const ctx = await mic.newContext({ viewport, locale: "en-US", permissions: ["microphone"] });
+    await ctx.addInitScript(isApple => {
+      try { localStorage.setItem("placetta-voice-lang", "wuu"); } catch { /* none */ }
+      if (isApple) Object.defineProperty(Navigator.prototype, "vendor", { get: () => "Apple Computer, Inc." });
+      const recs = [];
+      window.__recs = recs;
+      window.webkitSpeechRecognition = class {
+        constructor() { this.lang = ""; this.onresult = this.onend = this.onerror = null; recs.push(this); }
+        // a recognizer that turns Wu down says so as it starts
+        start() { this.started = true; if (this.lang === "wuu-CN" && window.__refuseWu) setTimeout(() => { this.onerror?.({ error: "language-not-supported" }); this.onend?.(); }, 0); }
+        stop() { setTimeout(() => { this.onStop?.(); this.onend?.(); }, 250); }
+        abort() { this.onend?.(); }
+        emit(list) { this.onresult?.({ results: list.map(r => Object.assign(r.alts.map(t => ({ transcript: t })), { isFinal: r.isFinal })) }); }
+      };
+      window.SpeechRecognition = undefined;
+      window.__refuseWu = isApple;
+    }, apple);
+    const page = await ctx.newPage();
+    page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+    await page.goto(BASE);
+    await page.waitForSelector("#root > *", { timeout: 15000 });
+    await page.waitForTimeout(1200);
+    const box = page.getByPlaceholder(/Ask Odelia/).first();
+    await box.waitFor({ state: "visible", timeout: 10000 });
+    await box.click(); await page.keyboard.press("Control+Shift+Space");
+    const opened = await page.waitForFunction(() => window.__recs.length > 0 && !!document.querySelector(".voice"), null, { timeout: 15000 }).then(() => true, () => false);
+    if (!opened) { problems.push(`${apple ? "Safari" : "Chrome"}: the listening screen didn't open`); await mic.close(); continue; }
+    const who = apple ? "Safari" : "Chrome";
+    if (apple) {
+      const first = await page.evaluate(() => window.__recs[0]?.lang);
+      if (first !== "wuu-CN") problems.push(`${who}: Shanghainese asked Apple's recognizer for ${first}, not wuu-CN`);
+      await page.waitForFunction(() => window.__recs.length > 1 && window.__recs.at(-1).started, null, { timeout: 5000 }).catch(() => undefined);
+    }
+    const lang = await page.evaluate(() => window.__recs.at(-1)?.lang);
+    if (lang !== "zh-CN") problems.push(`${who}: Shanghainese it can't hear is heard as ${lang}, not Mandarin (zh-CN)`);
+    const note = await page.waitForFunction(() => /can't hear Shanghainese/.test(document.querySelector(".voice")?.textContent ?? ""), null, { timeout: 5000 }).then(() => true, () => false);
+    if (!note) problems.push(`${who}: the screen doesn't say Shanghainese is being heard as Mandarin`);
+    // and the take goes on: what's said reaches the box
+    await page.evaluate(() => { const r = window.__recs.at(-1); r.onStop = () => r.emit([{ isFinal: true, alts: ["帮我查一下营业执照"] }]); });
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => [...document.querySelectorAll("textarea")].some(t => t.value.trim()), null, { timeout: 8000 }).catch(() => undefined);
+    const said = (await box.inputValue()).trim();
+    if (said !== "帮我查一下营业执照") problems.push(`${who}: the box got "${said}" after a Shanghainese take`);
+    await mic.close();
+  }
+  return problems;
+}
+
 /** The license report (src/LicenseReport.tsx): nothing on it is ruled or boxed, nothing runs off the screen, its one
  *  bar adds up, and on every license the badge and the line with it sit where the design puts them, in English,
  *  Chinese and both (docs/LESSONS.md, 2026-12-03: "no horizontal line", "only bare minimum"). */
@@ -436,6 +491,11 @@ for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], 
   const problems = await dictation(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Dictation keeps the whole take and listens in the language written, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
+  const problems = await shanghainese(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Shanghainese is heard where a browser can, and said plainly where it can't, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 await browser.close();
 console.log(failed ? `\ntest:crash FAILED (${failed})` : "\ntest:crash: no error and no blank page");

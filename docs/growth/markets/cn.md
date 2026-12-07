@@ -19,6 +19,13 @@ SAMR one-stop service; Shanghai's portal is not fully online. Negative List chec
 
 WeChat and WeCom for every conversation; Alipay and WeChat Pay; invoices as 发票 for Chinese payers.
 
+Voice: Odelia is spoken to in Mandarin, Cantonese or Shanghainese (上海话), and Shanghainese is written down as Shanghai
+writes a message, in standard Chinese. Shanghainese is heard by Azure's wuu-CN once the server has an Azure key
+([Azure language support](https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=stt): wuu-CN
+for fast transcription, no phrase list), by Safari on Apple devices (Apple's recognizer lists wuu-CN among its locales,
+as [MBS's list of SFSpeechRecognizer locales](https://www.mbsplugins.eu/SpeechRecognitionSupportedLocales.shtml) shows;
+not tried on a device yet †), and as Mandarin in Chrome, which says so on screen.
+
 ## Corridors
 
 Out: Chinese brands opening in the US, Canada, Australia, UK, Singapore, Malaysia, UAE. Referrers: chambers of commerce, franchise expos, 出海 consultancies, Chinese banks' overseas desks.
@@ -49,6 +56,11 @@ Out: Chinese brands opening in the US, Canada, Australia, UK, Singapore, Malaysi
 
 ## Log
 
+- 2026-12-06: dictation takes Shanghainese (the founder: "also allow 上海language"). A fifth choice in the voice menu
+  (上海话, "Shanghainese 上海闲话" on an English page). Heard by Azure's wuu-CN when AZURE_SPEECH_KEY is set (no other ear
+  Placetta has takes Wu), by Safari's recognizer on Apple devices, and as Mandarin in Chrome with a line saying so; the
+  editor writes it the way Shanghai writes a message (阿拉 as 我们, 侬 as 你, 明朝 as 明天), and Shanghai's accent in names
+  (chen said as cen) is put back. Not measured on real Shanghainese speech yet: FLEURS has no Wu, and no ear key is set.
 - 2026-12-03: checked row by row in Shenzhen, Shanghai and Wuhan. The fire safety check's row said "shops and restaurants open to the public"; it now says what the Fire Protection Law lists as public gathering places (hotels, restaurants, shopping malls, markets, stations, stadiums, halls, entertainment venues) and that a small shop that is none of these isn't on the list.
 - 2026-12-03: Wuhan starts an account from the first screen or a first text ("Coffee shop in Wuhan", "我想在武汉开火锅店") and is in the nightly walk and the browser sign-ups: six steps, the national ones and Wuhan's own portal. Every mainland city the registry names now reads the same way, written in pinyin or Chinese.
 - 2026-12-03: Odelia's side for the mainland (Shenzhen, Shanghai, Wuhan and every other city share the national rules). Visas: Hong Kong, Macau and Taiwan residents need no employment permit since 2018 ([gov.cn](https://www.gov.cn/zhengce/2018-08/30/content_5317707.htm)) and are no longer sent to the foreigners' work permit; a business trip gets the M visa and tourism the L visa ([State Council regulations](https://www.gov.cn/zwgk/2013-07/22/content_2452453.htm)). Licences: Shenzhen, Shanghai and Wuhan were already covered at every step (docs/COVERAGE.md); nothing changed there. The scope rule above stands: inbound mainland openings are partner-only.

@@ -2,8 +2,8 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import { snapSoundAlikes } from "./soundalike.ts";
 
-const W = ["月叶茶", "法拉盛", "陈品村", "旺角", "卫生许可证", "食環署", "南記粉麵", "國記燒臘", "鸿福记", "Moonleaf Tea"];
-const snap = (t: string, lang: "en" | "zh" | "yue" | "auto" = "auto") => snapSoundAlikes(t, W, lang);
+const W = ["月叶茶", "法拉盛", "陈品村", "旺角", "卫生许可证", "食環署", "南記粉麵", "國記燒臘", "北記燒臘", "鸿福记", "Moonleaf Tea"];
+const snap = (t: string, lang: "en" | "zh" | "yue" | "wuu" | "auto" = "auto") => snapSoundAlikes(t, W, lang);
 
 Deno.test("a business's Chinese name heard as a sound-alike is put back, in the text's own script", () => {
   assertEquals(snap("月夜茶在法拉盛的门店什么时候续期").text, "月叶茶在法拉盛的门店什么时候续期", "夜 for 叶, in simplified text");
@@ -21,6 +21,9 @@ Deno.test("a name said in an accent and written as what was heard is put back (p
   assertEquals(snap("角記燒臘要續牌", "yue").text, "國記燒臘要續牌", "gwok3 said as gok3: the lips not rounded before o");
   // an accent's sound counts in its own language only, and once in three characters at most
   assertEquals(snap("岑品村的发票寄到哪里", "yue").fixed, [], "cen for chen is a Mandarin accent, not a Cantonese one");
+  assertEquals(snap("岑品村的发票寄到哪里", "wuu").text, "陈品村的发票寄到哪里", "Shanghainese, written as Chinese: Shanghai's own dental for the retroflex");
+  assertEquals(snap("不記燒臘幾時續牌", "yue").text, "北記燒臘幾時續牌", "bak1 said as bat1: -k as -t in Hong Kong");
+  assertEquals(snap("不記燒臘幾時續牌", "wuu").fixed, [], "a Hong Kong lazy sound isn't Shanghai's");
   assertEquals(snap("成平存", "zh").fixed, [], "two characters only alike in an accent are too far");
 });
 

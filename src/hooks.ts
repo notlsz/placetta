@@ -43,7 +43,8 @@ const PHRASE_BOOST = 3;
  *     again in the same language and keeps what it had, up to six times a take;
  *   Done waits for the last phrase to settle (stop() answers once the recognizer has ended, 1.5 seconds at most),
  *     instead of taking the half-heard guess shown live, which is where the last words went wrong;
- *   Cantonese that Chrome won't take as yue-Hant-HK is heard as zh-HK; an error that won't pass ends the take and says
+ *   Cantonese that Chrome won't take as yue-Hant-HK is heard as zh-HK, Shanghainese that Apple's won't take as wuu-CN
+ *     as Mandarin (onError says "wuu-mandarin", and the take goes on); an error that won't pass ends the take and says
  *     which (onError);
  *   the business's words go with the take: Chrome 140+ is told to expect them (phrases), and of a settled phrase's
  *     guesses the one holding the most of them is taken (src/speech.ts pickHeard).
@@ -76,6 +77,8 @@ export function useSpeechToText(onText: (text: string) => void, onError?: (code:
       if (take.current !== t) return;
       const code = e?.error ?? "";
       if (code === "language-not-supported" && t.lang === "yue-Hant-HK") { t.lang = "zh-HK"; return; }
+      // Shanghainese where Apple's recognizer turns it down after all: Mandarin, and the app says so (not an error)
+      if (code === "language-not-supported" && t.lang === "wuu-CN") { t.lang = "zh-CN"; onError?.("wuu-mandarin"); return; }
       // the words to expect weren't taken: again without them, not counted as a restart
       if (code === "phrases-not-supported") { phrasesOff = true; t.free = true; return; }
       if (FATAL.has(code)) { t.fatal = true; onError?.(code); }

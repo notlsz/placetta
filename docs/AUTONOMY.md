@@ -77,6 +77,9 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-06, night: by hand (the founder: "also allow 上海language"). Shanghainese is a fifth voice language: Azure's
+  wuu-CN hears it when the server has an Azure key, Safari hears it on Apple devices, Chrome hears Mandarin and says so;
+  it is written down as standard Chinese, as Shanghai writes. Nothing measures it on real speech yet (FLEURS has no Wu).
 - 2026-12-06, night: by hand (the founder: "even better ... 100x better accuracy"; "study linguistics, vowels,
   consonants, similar sounds"). The business's words are put back before any model, also where they were heard as
   sound-alikes: English by its consonants (Metaphone), Mandarin by the accents input methods allow for (z/zh, n/l, in/ing,
