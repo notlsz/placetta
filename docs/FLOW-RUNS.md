@@ -215,6 +215,13 @@ values let into a box they are wrong for: 42 to 31 on the second world set, 67 t
 58 of 105; the 13 earlier sets exactly as before. Still open: whose name and whose address, BLOCK capitals, a date in
 an ID box, "Pin code" and "District/City", and options a form's facts decide.
 
+And the marks: a box's currency is read from the mark a form prints where the amount goes (Uganda's "Shs", Nepal's
+"Rs.", Botswana's ": P", Moldova's hint "lei."), from about 20 more signs (₦ ₱ ฿ ₴ ₽ ...) and from currencies' names in
+their own scripts (гривень, دينار); several countries' "Rs." or "Shs" is read as the site's own. Tax, company and
+passport words in Arabic, Cyrillic and Central European languages name the kind of ID; a date never goes in an ID box
+unless it asks for a date, and a financial year-end takes no founding or opening date. Approved values let into a box
+they are wrong for on the first world set: 59 to 47, with its 50 of 59 right values and the 13 other sets unchanged.
+
 ### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 
 A separate agent collected 59 dropdowns, radio groups and tick boxes from official forms in 19 countries (Munich's

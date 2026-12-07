@@ -282,6 +282,8 @@ const DATE_KINDS: [string, RegExp][] = [
   ["issue", /(?<![\p{L}])(issu\p{L}*|d[ée]livr\p{L}*|expedici[oó]n|emisi[oó]n|ausstellung\p{L}*|rilascio|emiss[ãa]o|afgifte|wydani\p{L}*|vyd[áa]n[íi]|kiad[áa]s\p{L}*|eliber[ăa]r\p{L}*|veril\p{L}*)(?![\p{L}])|签发|簽發|発行|발급|إصدار|הנפקה|выдач\p{L}*|έκδοσ\p{L}*/iu],
   ["expiry", /(?<![\p{L}])(expir\p{L}*|valid (until|to|thru|through)|ablauf\p{L}*|vencimiento|caducidad|scadenza|validade|g[üu]ltig bis|fin de validit[ée]|vervaldatum|wa[żz]no[śs][ćc]\p{L}*|platnost\p{L}*|lej[áa]rat\p{L}*)(?![\p{L}])|到期|有效期|満了|만료|انتهاء|תוקף|срок действия/iu],
   ["end", /(?<![\p{L}])(cessation|ceas\p{L}*|closing|closure|clos(ed|ure)|terminat\p{L}*|dissol\p{L}*|cese|cessazione|beëindig\p{L}*|einstellung|fermeture|cierre|encerramento)(?![\p{L}])|停业|停業|廃業|폐업|توقف/iu],
+  // the day a company's books close each year, which is no founding or opening day
+  ["yearend", /(?<![\p{L}])((financial|fiscal|accounting|tax|business) year[-\s]?end\p{L}*|year[-\s]?end|accounting reference date|balance sheet date|end of (the )?(financial|fiscal|accounting) (year|period)|fin de l'exercice|cl[ôo]ture (de l'exercice|des comptes|de l'ann[ée]e)|cierre del? (ejercicio|a[ñn]o fiscal)|gesch[äa]ftsjahres?ende|ende des gesch[äa]ftsjahres|wirtschaftsjahr\p{L}*|chiusura dell'esercizio|einde (van het )?boekjaar|boekjaar\p{L}*|encerramento do exerc[íi]cio|bokslut\p{L}*|regnskaps[åa]r\p{L}*|r[äa]kenskaps[åa]r\p{L}*|tilikau\p{L}*|rok obrotowy|roku obrotowego)(?![\p{L}])|决算|決算|결산|会计年度|會計年度|事業年度/iu],
   ["signature", /(?<![\p{L}])(sign(ed|ature|ing)?|today'?s?|unterschrift|unterzeichn\p{L}*|fait le|signé|firmado|assinado|ondertekend|podpis\p{L}*)(?![\p{L}])|签署|簽署|署名|서명|توقيع|חתימה|подпис\p{L}*/iu],
 ];
 // a business registered where it starts takes its start or founding date in "Date of registration" (CEIDG's "Data
@@ -1423,10 +1425,19 @@ const CODES = ("USD EUR GBP JPY CNY RMB KRW BRL MXN CAD AUD NZD INR CHF SGD HKD 
   "HNL HTG IQD IRR ISK JMD JOD KES KGS KHR KMF KPW KWD KYD KZT LAK LBP LKR LRD LSL LYD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MZN NAD NGN NIO NPR OMR " +
   "PAB PGK PKR PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SHP SLE SRD SSP STN SYP SZL TJS TMT TND TTD TZS UAH UGX UYU UZS VES VUV WST XAF XCD XCG XOF XPF YER ZMW ZWG").split(" ");
 const DOLLAR = "USD CAD AUD NZD SGD HKD MXN TWD ARS CLP COP".split(" ");
+// the rupee's "Rs." and "₨" are written in India, Pakistan, Nepal, Sri Lanka, Mauritius and the Seychelles
+const RUPEES = "INR PKR NPR LKR MUR SCR".split(" ");
+const DINARS = "KWD BHD JOD IQD LYD TND DZD RSD".split(" ");
+const RIALS = "SAR QAR OMR YER IRR".split(" ");
 // the currencies a sign may stand for: "$" for any dollar (or peso) written with it, "US$" for one
-const SIGN: Record<string, string[]> = { "$": DOLLAR, "us$": ["USD"], "u.s.$": ["USD"], "c$": ["CAD"], "ca$": ["CAD"], "a$": ["AUD"], "au$": ["AUD"], "nz$": ["NZD"], "s$": ["SGD"], "hk$": ["HKD"], "nt$": ["TWD"], "mx$": ["MXN"], "r$": ["BRL"], "€": ["EUR"], "£": ["GBP"], "¥": ["JPY", "CNY"], "￥": ["JPY", "CNY"], "円": ["JPY"], "元": ["CNY"], "₩": ["KRW"], "원": ["KRW"], "₹": ["INR"], "zł": ["PLN"] };
+const SIGN: Record<string, string[]> = { "$": DOLLAR, "us$": ["USD"], "u.s.$": ["USD"], "c$": ["CAD"], "ca$": ["CAD"], "a$": ["AUD"], "au$": ["AUD"], "nz$": ["NZD"], "s$": ["SGD"], "hk$": ["HKD"], "nt$": ["TWD"], "mx$": ["MXN"], "r$": ["BRL"], "€": ["EUR"], "£": ["GBP"], "¥": ["JPY", "CNY"], "￥": ["JPY", "CNY"], "円": ["JPY"], "元": ["CNY"], "₩": ["KRW"], "원": ["KRW"], "₹": ["INR"], "zł": ["PLN"],
+  "₦": ["NGN"], "₱": ["PHP"], "₫": ["VND"], "฿": ["THB"], "₪": ["ILS"], "₸": ["KZT"], "₼": ["AZN"], "₾": ["GEL"], "₺": ["TRY"], "₲": ["PYG"],
+  "₡": ["CRC"], "₵": ["GHS"], "৳": ["BDT"], "₮": ["MNT"], "₭": ["LAK"], "៛": ["KHR"], "֏": ["AMD"], "₴": ["UAH"], "₽": ["RUB"], "₨": RUPEES,
+  "kr": ["SEK", "NOK", "DKK", "ISK"], "kr.": ["SEK", "NOK", "DKK", "ISK"], "kč": ["CZK"] };
 for (const c of CODES) SIGN[c.toLowerCase()] ??= [c === "RMB" ? "CNY" : c];
-const SIGN_SRC = "u\\.s\\.\\s?\\$|us\\$|ca?\\$|au?\\$|nz\\$|s\\$|hk\\$|nt\\$|mx\\$|r\\$|[$€£¥￥₩₹]|円|元|원|zł";
+// the signs that stand for a currency alone, wherever they are written
+const SYMS = "$€£¥￥₩₹₦₱₫฿₪₸₼₾₺₲₡₵৳₮₭៛֏₴₽₨";
+const SIGN_SRC = `u\\.s\\.\\s?\\$|us\\$|ca?\\$|au?\\$|nz\\$|s\\$|hk\\$|nt\\$|mx\\$|r\\$|[${SYMS}]|円|元|원|zł|kr\\.?|kč`;
 const CODE_SRC = CODES.join("|");
 const signOf = (x: string) => SIGN[x.replace(/\s+/g, "").toLowerCase()] ?? null;
 // the currency of a country, for a box that names none on that country's site: ISO 3166-1 with its ISO 4217 currency, as
@@ -1456,7 +1467,45 @@ const CUR_WORDS: [RegExp, string[]][] = [
   [W("won"), ["KRW"]], [/(?<!\p{L})(천|백만|억)?원(?!\p{L})/u, ["KRW"]],
   [W("reais"), ["BRL"]], [W("pesos?"), ["MXN", "ARS", "CLP", "COP", "PHP"]], [W("rupees?|rupias?"), ["INR"]],
   [W("swiss francs?|francs? suisses?|franken"), ["CHF"]],
+  // a currency's own name, in the languages the countries that use it write it in; the words that are also ordinary
+  // words elsewhere ("real", "mark", "sol", "kina", "taka", "lek") are left to the currency's code or sign
+  [W("shillings?|shilingi"), ["UGX", "KES", "TZS", "SOS"]], [W("pula"), ["BWP"]], [W("tala"), ["WST"]], [W("kwacha"), ["ZMW", "MWK"]],
+  [W("naira"), ["NGN"]], [W("cedis?"), ["GHS"]], [W("dinars?|dinara|dinari|динар\\p{L}*"), DINARS], [W("dirhams?|dirhems?"), ["AED", "MAD"]],
+  [W("riyals?|rials?"), RIALS], [W("rupiah"), ["IDR"]], [W("ringgit"), ["MYR"]], [W("baht"), ["THB"]], [W("forint(ok|s)?"), ["HUF"]],
+  [W("z[łl]oty(ch|s)?|z[łl]ote"), ["PLN"]], [W("korun[ay]?"), ["CZK"]], [W("kronor|krona"), ["SEK"]], [W("kroner|krone"), ["NOK", "DKK"]],
+  [W("kr[óo]nur|króna"), ["ISK"]], [W("hryvnias?|hryvnya|гривн\\p{L}*|гривен\\p{L}*|гривень|грн"), ["UAH"]],
+  [W("rubles?|roubles?|руб\\p{L}*"), ["RUB", "BYN"]], [W("лв|лева|лев"), ["BGN"]], [W("tenge|тенге|теңге"), ["KZT"]], [W("lari"), ["GEL"]],
+  [W("manats?"), ["AZN", "TMT"]], [W("kyats?"), ["MMK"]], [W("riels?"), ["KHR"]], [W("rufiyaa"), ["MVR"]], [W("ngultrum"), ["BTN"]],
+  [W("tugriks?|t[öo]gr[öo]g"), ["MNT"]], [W("denars?|denari|денар\\p{L}*"), ["MKD"]], [W("lekë"), ["ALL"]], [W("gourdes?"), ["HTG"]],
+  [W("lempiras?"), ["HNL"]], [W("quetzal(es)?"), ["GTQ"]], [W("florins?"), ["AWG"]], [W("guilders?|gulden"), ["ANG", "XCG"]], [W("vatu"), ["VUV"]],
+  [W("patacas?"), ["MOP"]], [W("shekels?|sheqels?|shekalim"), ["ILS"]], [W("liras?|lire|liras[ıi]"), ["TRY", "LBP", "SYP"]],
+  [W("dalasis?"), ["GMD"]], [W("leones?"), ["SLE"]], [W("kwanzas?"), ["AOA"]], [W("meticais|metical"), ["MZN"]], [W("ariary"), ["MGA"]],
+  [W("birr"), ["ETB"]], [W("nakfa"), ["ERN"]], [W("maloti|loti"), ["LSL"]], [W("emalangeni|lilangeni"), ["SZL"]], [W("ouguiyas?"), ["MRU"]],
+  [W("francs? cfa|f\\.?\\s?cfa|fcfa"), ["XOF", "XAF"]], [W("francs? cfp|f\\.?\\s?cfp"), ["XPF"]],
+  [/دينار/u, DINARS], [/ريال|ریال|تومان/u, RIALS], [/درهم/u, ["AED", "MAD"]], [/جنيه/u, ["EGP", "SDG", "SSP"]], [/ليرة/u, ["LBP", "SYP", "TRY"]],
 ];
+// a currency's mark where a form prints it at the end of a box's words or alone as its hint, for the amount written
+// after it ("Nominal Share Capital Shs", "Gross Sales Revenue - Rs.", "Total Value of Goods: P", a hint of "lei."):
+// these are words or letters too, so they count only there, and only in a box that asks for money
+const SLOT: Record<string, string[]> = {
+  shs: ["UGX", "KES", "TZS", "SOS"], sh: ["UGX", "KES", "TZS", "SOS"], ksh: ["KES"], kshs: ["KES"], tsh: ["TZS"], tshs: ["TZS"], ush: ["UGX"],
+  ushs: ["UGX"], rs: RUPEES, rp: ["IDR"], rm: ["MYR"], lei: ["RON", "MDL"], ft: ["HUF"], br: ["ETB", "BYN"], bs: ["VES", "BOB"], vt: ["VUV"],
+  le: ["SLE", "EGP"], "l.e": ["EGP"], dh: ["AED", "MAD"], dhs: ["AED", "MAD"], sr: ["SAR", "SCR"], qr: ["QAR"], kd: ["KWD"],
+  ro: ["OMR"], jd: ["JOD"], tl: ["TRY"], um: ["MRU"], fc: ["CDF"], fg: ["GNF"], fbu: ["BIF"], fdj: ["DJF"], frw: ["RWF"], ar: ["MGA"],
+  mk: ["MWK"], zk: ["ZMW"], nu: ["BTN"], tk: ["BDT"], "s/": ["PEN"], rf: ["MVR"],
+};
+// a lone letter is a currency's mark only after a colon at the end of a box for money ("Total Value of Goods: P"): in
+// brackets it is as often a column ("Total (D)") or a scale ("Revenue (m)")
+const SLOT_LETTER: Record<string, string[]> = { p: ["BWP", "MOP", "PHP"], r: ["ZAR"], q: ["GTQ"], l: ["HNL", "ALL", "LSL"] };
+function slotCurrency(part?: string): string[] | null {
+  const m = part?.match(/(^|[\s:(\[\-–—])([^\s:(\[\-–—]+?)[\s.):\]]*$/u);
+  if (!part || !m) return null;
+  const tok = m[2].toLowerCase(), rest = part.slice(0, m.index! + m[1].length);
+  const cs = SLOT[tok] ?? (/:\s*$/.test(rest) ? SLOT_LETTER[tok] : undefined);
+  return cs && (!rest.trim() || MONEY_BOX.test(rest)) ? cs : null;
+}
+/** The currencies a box names: by its words, signs and codes, or by the mark printed where its amount is written. */
+const boxCurrency = (c: FieldText, text: string) => currencyIn(text) ?? slotCurrency(c.label) ?? slotCurrency(c.hint);
 const CUR_GENERIC = /\b(currency|devise|moneda|valuta|moeda|w[äa]hrung)\b|币种|幣別|幣種|通貨|통화/iu;
 // a currency's English name ("Samoan Tala", "Kuwaiti Dinar", "Gibraltar Pound"), which says more than its last word
 // does: "Gibraltar Pound" is the Gibraltar pound alone, never sterling as "pound" alone would read
@@ -1469,7 +1518,7 @@ const CUR_NAMES: [RegExp, string][] = (() => {
 function currencyIn(text: string): string[] | null {
   const sets: string[][] = [];
   for (const [re, k] of CUR_NAMES) if (text.search(re) >= 0) { sets.push([k]); text = text.replace(re, " "); }
-  for (const m of text.matchAll(new RegExp(`(?<![\\p{L}])(?:${SIGN_SRC})(?![\\p{L}])|[$€£¥￥₩₹]`, "giu"))) { const k = signOf(m[0]); if (k) sets.push(k); }
+  for (const m of text.matchAll(new RegExp(`(?<![\\p{L}])(?:${SIGN_SRC})(?![\\p{L}])|[${SYMS}]`, "giu"))) { const k = signOf(m[0]); if (k) sets.push(k); }
   // a currency's code in capitals only ("TRY", "PEN" and "COP" are words too)
   for (const m of text.matchAll(new RegExp(`(?<![\\p{L}])(?:${CODE_SRC})(?![\\p{L}])`, "gu"))) sets.push(signOf(m[0])!);
   // 元 after a count ("万元", "千元") is the yuan too, but not in 日元, 美元, 欧元 or 港元, which name their own
@@ -1499,7 +1548,7 @@ export function amountOf(value: string, label = ""): Amount | null {
   const given = m[1] ?? m[3];
   // a bare "$" in an approved figure is the US dollar, as it is anywhere without a country (C$, A$, S$, MX$ name the
   // others): never a Chilean or Singapore form's own "$", which would make $7,200 of rent 7,200 pesos
-  const cur = given ? (given.trim() === "$" ? ["USD"] : signOf(given)) : currencyIn(label);
+  const cur = given ? (given.trim() === "$" ? ["USD"] : signOf(given)) : currencyIn(label) ?? slotCurrency(label);
   const unit = m[4] ? unitIn(m[4]) : unitIn(label);
   if (unit === "mixed" || (cur && unit)) return null;
   return cur || unit || num.group ? { num, cur, unit } : null;
@@ -1545,7 +1594,7 @@ function amountRenderings(a: Amount, c: FieldText, site?: string, label = ""): s
   const s = [said(c), ...opts].join(" ");
   if (unitIn(s) !== a.unit) return [];
   if (!sameKindOfAmount(a, said(c), label)) return [];
-  const named = currencyIn(s);
+  const named = boxCurrency(c, s);
   // an amount only into a box that asks for money: by its words, the currency it names or the scale it is in
   if (a.cur && !named && !MONEY_BOX.test(s) && !SCALES.some(([re]) => re.test(s))) return [];
   const k = siteCountry(site);
@@ -1675,7 +1724,7 @@ function bracketChoice(num: Num, options: string[]): string[] | null {
 }
 
 // an ID number with dashes, from a field the customer approved as a number ("Federal EIN", "License no.")
-const ID_LABEL = /\b(f?ein|tin|itin|ubi|uei|duns|number|no|nr|num|id|identification|registration|licen[cs]e|permit|code)\b|#|番号|号码|號碼|번호|nummer|num[ée]ro|n[úu]mero/i;
+const ID_LABEL = /\b(f?ein|tin|itin|ubi|uei|duns|number|no|nr|num|id|identification|registration|licen[cs]e|permit|code)\b|#|番号|号码|號碼|번호|nummer|num[ée]ro|n[úu]mero|(?<![\p{L}])(num[ăa]r\p{L}*|numri|broj\p{L}*|[čc][íi]slo|numer\p{L}*|nomor|numaras[ıi]|номер\p{L}*|број\p{L}*)(?![\p{L}])|sz[áa]ma?(?![\p{L}])|رقم|شماره|מספר/iu;
 export function idOf(value: string, label = ""): string[] | null {
   if (label && !ID_LABEL.test(label)) return null;
   const v = value.trim();
@@ -1699,7 +1748,7 @@ function idRenderings(segs: string[], c: FieldText): { values: string[]; parts: 
 
 // an ID number written after its scheme's name ("ACN 631 204 557", "EIN 12 3456789"): it goes in a box for an ID number
 // as written, without the name, or as its digits alone, never in a box that names another scheme ("ABN" is not "ACN")
-const SCHEMES = "ABN|ACN|ARBN|EIN|FEIN|ITIN|SSN|TIN|TFN|VAT|GST|HST|QST|NZBN|UEN|CRN|BRN|NIF|NIE|CIF|NIPC|NIPT|RUT|RUC|RFC|CUIT|CNPJ|CPF|KVK|SIRET|SIREN|UTR|PAN|TAN|CIN|GSTIN|UBI|DUNS|BIN|TRN";
+const SCHEMES = "ABN|ACN|ARBN|EIN|FEIN|ITIN|SSN|TIN|TFN|VAT|GST|HST|QST|NZBN|UEN|CRN|BRN|NIF|NIE|CIF|NIPC|NIPT|RUT|RUC|RFC|CUIT|CNPJ|CPF|KVK|SIRET|SIREN|UTR|PAN|TAN|CIN|GSTIN|UBI|DUNS|BIN|TRN|IDNO|IDNP|NIP|REGON|KRS|OIB|PIB|JMBG|EGN|EIK|CNP|CUI|NPWP|NUIT|NINEA|IFU|NIU|TPIN|VKN|ИНН|ОГРН|ЕИК|ЕГН|ЈМБГ|ПИБ|ЄДРПОУ|РНОКПП";
 const SCHEME_ALSO: Record<string, string[]> = { TIN: ["EIN", "FEIN", "SSN", "ITIN"], EIN: ["FEIN"], FEIN: ["EIN"] };
 export function schemeIdOf(value: string): { scheme: string; spaced: string; digits: string } | null {
   const m = value.trim().match(new RegExp(`^(${SCHEMES})\\s*[:#.]?\\s*(\\d[\\d ]*\\d)$`));
@@ -1727,14 +1776,15 @@ function schemeRenderings(id: { scheme: string; spaced: string; digits: string }
 // what an ID number identifies: a tax account, a company's registration, a person. An approved company number never
 // goes in "Tax file number" or "Passport number", nor a passport's number in "Company number"
 const ID_KINDS: [string, RegExp][] = [
-  ["tax", /(?<![\p{L}])(tax|taxpayer|vat|gst|hst|qst|fiscal\p{L}*|steuer\p{L}*|ust-?id\p{L}*|impuestos?|imp[ôo]ts?|tribut[áa]ri\p{L}*|contribuinte|contribuyente|btw|moms|alv|employer identification)(?![\p{L}])|税|稅|納税|세금|사업자/iu],
-  ["tax", /(?<![\p{L}])(TIN|TFN|EIN|FEIN|ITIN|NIF|CIF|NIPC|NIPT|RFC|CUIT|RUT|RUC|UTR|PAN|TAN|GSTIN|TRN)(?![\p{L}])/u],
+  ["tax", /(?<![\p{L}])(tax|taxpayer|vat|gst|hst|qst|fiscal\p{L}*|steuer\p{L}*|ust-?id\p{L}*|impuestos?|imp[ôo]ts?|imposte|tribut[áa]ri\p{L}*|contribuinte|contribuyente|btw|moms|alv|employer identification|fiskal\p{L}*|podatkow\p{L}*|podatnik\p{L}*|dav[čc]n\p{L}*|porezn\p{L}*|daňov\p{L}*|adó(sz[áa]m|azonos[íi]t[óo])\p{L}*|vergi\p{L}*|pajak|thuế|skatt\p{L}*|skat|налог\p{L}*|податк\p{L}*|порес\p{L}*)(?![\p{L}])|税|稅|納税|세금|사업자|جبائ|ضريب|مالیات/iu],
+  ["tax", /(?<![\p{L}])(TIN|TFN|EIN|FEIN|ITIN|NIF|CIF|NIPC|NIPT|RFC|CUIT|RUT|RUC|UTR|PAN|TAN|GSTIN|TRN|NIP|DIČ|DIC|NPWP|OIB|PIB|CUI|VKN|TPIN|NUIT|NINEA|IFU|NIU|ИНН|ПИБ|РНОКПП|ІПН)(?![\p{L}])/u],
   ["company", /(?<![\p{L}])(company|companies|corporate|corporation|incorporation|incorporated|registry|handelsregister\p{L}*|firmenbuch\p{L}*|kvk|rcs|siren|siret)(?![\p{L}])|登记|登記|法人番号/iu],
-  ["company", /(?<![\p{L}])(ACN|ARBN|CRN|BRN|UEN|NZBN|CIN)(?![\p{L}])/u],
-  ["person", /(?<![\p{L}])(passport|pasaporte|passeport|reisepass|passaporto|paspoort|passaporte|national id(entity)?|identity card|id card|social security|ssn|personal (id|identity|identification)|c[ée]dula|dni|nric|personnummer|henkil[öo]tunnus|pesel|aadhaar)(?![\p{L}])|护照|護照|旅券|여권|身份证|身分證|주민등록/iu],
+  ["company", /(?<![\p{L}])(ACN|ARBN|CRN|BRN|UEN|NZBN|CIN|KRS|REGON|IČO|ICO|EIK|ЕИК|UIC|ОГРН|ЄДРПОУ|ЕДРПОУ)(?![\p{L}])/u],
+  ["person", /(?<![\p{L}])(JMBG|ЈМБГ|EGN|ЕГН|CNP|IDNP|AMKA|BSN|NINO)(?![\p{L}])/u],
+  ["person", /(?<![\p{L}])(passport|pasaporte|passeport|reisepass|passaporto|paspoort|passaporte|pa[șşs]aport\p{L}*|paszport\p{L}*|paso[šs]\p{L}*|putovnic\p{L}*|паспорт\p{L}*|пасош\p{L}*|national id(entity)?|identity card|id card|social security|ssn|personal (id|identity|identification)|c[ée]dula|dni|nric|personnummer|henkil[öo]tunnus|pesel|aadhaar)(?![\p{L}])|护照|護照|旅券|여권|身份证|身分證|주민등록/iu],
 ];
 // "Registration number" alone says which register no more than "Number" does: a company's, a tax office's
-const REG_WORD = /(?<![\p{L}])(registration|registered|register|registr\p{L}*|matr[íi]cula|inscri[çc][ãa]o|inscripci[óo]n|immatricolazione)(?![\p{L}])|登録|등록/iu;
+const REG_WORD = /(?<![\p{L}])(registration|registered|register|registr\p{L}*|matr[íi]cula|inscri[çc][ãa]o|inscripci[óo]n|immatricolazione|[îi]nregistr\p{L}*|rejestr\p{L}*|tescil\p{L}*|рег[иі]стр\p{L}*|реєстр\p{L}*|регистар\p{L}*)(?![\p{L}])|登録|등록/iu;
 /** The kinds of ID a label or a box names; a tax registration is a tax number, not a company's registration. */
 function idKinds(s: string): Set<string> {
   const k = kindsIn(ID_KINDS, s);
@@ -2083,6 +2133,7 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     if (PHONE_FIELD.test(f.label.en) && telOf(v) && idBox(c)) return false;
     if (numberMisfits(f.label.en, v, c)) return false;
     if (schemeClash(v, c) || idKindMisfits(f.label.en, c) || regAbroad(f.label.en, c, p, site)) return false;
+    if (dateIntoIdBox(f.label.en, v, c)) return false;
   }
   if (dateOf(v) && dateMisfits(f.label.en, c, p, site)) return false;
   // an approved date goes in as written only where the box takes it that way: never "2021-05-17" where it prints
@@ -2104,6 +2155,11 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
   if (part && (ONE_PART.has(part) || ADDRESS_BOX.has(part)) && NAME_LABEL.test(f.label.en) && !A_STREET.test(f.label.en) && !PLACE_NAME.test(f.label.en)) return false;
   return true;
 }
+/** Whether an approved date would go in a box for an ID number that asks for no date: a founding date in "NIPT/Numri
+ *  Fiskal". "Date and number of registration" takes it. */
+function dateIntoIdBox(label: string, v: string, c: FieldText): boolean {
+  return !!dateOf(v) && DATE_WORD.test(label) && idBox(c) && !DATE_WORD.test(ownWords(c));
+}
 /** Whether a box asks for an ID number of some register (a company's, a tax office's, a person's) and names no phone. */
 function idBox(c: FieldText): boolean {
   const own = ownWords(c);
@@ -2120,7 +2176,7 @@ function numberMisfits(label: string, v: string, c: FieldText): boolean {
     if (u && u !== "mixed" && (a.cur || (a.unit && u !== a.unit))) return true;
     if (!sameKindOfAmount(a, box, label)) return true;
     if (!a.cur) return false;
-    const named = currencyIn(own);
+    const named = boxCurrency(c, own);
     if (named && !named.some((x) => a.cur!.includes(x))) return true;
     if (SCALES.some(([re]) => re.test(own))) return true;
     return !named && !MONEY_BOX.test(box) && !CUR_GENERIC.test(own) && kindsIn(COUNT_KINDS, box).size > 0;
@@ -2130,7 +2186,7 @@ function numberMisfits(label: string, v: string, c: FieldText): boolean {
   if (!y.size) return false;
   const x = kindsIn(COUNT_KINDS, box);
   if (x.size) return ![...x].some((k) => y.has(k));
-  return !!(currencyIn(own) || unitIn(own) || kindsIn(MONEY_KINDS, box).size);
+  return !!(boxCurrency(c, own) || unitIn(own) || kindsIn(MONEY_KINDS, box).size);
 }
 // a box for the street or the whole address takes no name either ("Name and address" is no address box: addressBox)
 const ADDRESS_BOX = new Set<AddrBox>(["street", "line1", "whole"]);
@@ -2232,7 +2288,7 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
     const i = r ? r.values.findIndex((x) => same(x, v)) : -1;
     if (r && i >= 0) {
       const part = r.parts?.[i] ?? r.part;
-      if (part === "date" && dateMisfits(f.label.en, c, p, site)) continue;
+      if (part === "date" && (dateMisfits(f.label.en, c, p, site) || dateIntoIdBox(f.label.en, f.value, c))) continue;
       if (part.startsWith("id") && regAbroad(f.label.en, c, p, site)) continue;
       // a box that does not single out one of the approved countries ("Kraj", "Landekode" where a company's, a
       // citizenship's and a residence's are approved) takes none of them rewritten: which it means is not said
@@ -2402,7 +2458,7 @@ function countRenderings(value: string, label: string, c: FieldText): string[] {
   const opts = (c.options ?? []).filter((o) => !PLACEHOLDER.test(o));
   if (opts.length < 2) return [];
   const s = [said(c), ...opts].join(" ");
-  if (currencyIn(s) || unitIn(s) || TIME_WORDS.test(opts.join(" "))) return [];
+  if (boxCurrency(c, s) || unitIn(s) || TIME_WORDS.test(opts.join(" "))) return [];
   const box = kindsIn(COUNT_KINDS, s), mine = kindsIn(COUNT_KINDS, label);
   if (!box.size || (label && ![...box].some((k) => mine.has(k)))) return [];
   // a count of those in one place ("Nombre de salariés au Québec") is part of the approved count, unless the approved
