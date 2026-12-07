@@ -3721,3 +3721,20 @@ held-out UK page used that same label, so the score never saw the other wordings
   building's number box; one that also asks the street ("House name/number and street name") still takes the
   whole street line.
 - A label written from one form's wording gets tested with the other wordings of the same question before it ships.
+
+## 2026-12-07: an office's number went in a "Mobile" box, and a phone in a "Fax" box
+
+**What happened.** The phone guard read whose country a number is and how the form writes it, but not which line it is.
+So a number approved as "Office phone in New Zealand" passed into IR742's "Mobile" box, a Singapore office line into
+MOM's "Singapore Mobile Number", and any approved phone into a "Fax" box. Inland Revenue texts the IRD number to the
+mobile given: an office line there means the applicant never gets it. "Telefax", "Festnetz", "Mobil" and 传真 weren't
+read as phone boxes at all.
+
+**Why.** The held-out phone sets labelled their numbers "Office phone in ..." and "Mobile in ...", and the guard used
+the label only to find the country.
+
+**Rules.**
+- A number approved for a mobile, an office's line, a home or a fax goes only in a box for that kind or one that
+  doesn't say. A box that names two kinds says neither, and so does a kind in brackets ("(Mobil-)Telefonnummer") or an
+  example in its hint. A home box may take a mobile. A number approved with no kind ("Business phone") goes anywhere it
+  did before.

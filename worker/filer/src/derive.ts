@@ -312,7 +312,25 @@ export function partRenderings(t: Ymd, part: DatePart, c: FieldText): string[] {
 // ---------------------------------------------------------------- phone numbers
 
 export type Tel = { cc?: string; national: string; groups: string[]; written: string; nanp: boolean };
-const PHONE_FIELD = /phone|\btel\b|tel[eé]fono|telef[oóô]nic|t[ée]l[ée]phone|telefoon|telefon|telephone|mobile|\bcell|celular|m[óo]vil|handy|\bfax\b|\bgsm\b|contact (tele)?(phone )?(number|no\b)|телефон|電話|电话|手机|手機|携帯|전화|휴대폰|ponsel|điện thoại|puhelin/i;
+const PHONE_FIELD = /phone|\btel\b|tel[eé]fono|telef[oóô]nic|t[ée]l[ée]phone|telefoon|telefon|telephone|mobile|\bmobil\b|festnetz|\bcell|celular|m[óo]vil|handy|\bfax\b|telefax|\bgsm\b|contact (tele)?(phone )?(number|no\b)|телефон|電話|电话|手机|手機|携帯|전화|휴대폰|传真|傳真|ファクス|ファックス|팩스|ponsel|điện thoại|puhelin/i;
+// which line a number is: a mobile, an office's (fixed) line, a home's or a fax. A number approved as one kind goes only
+// in a box that asks for that kind or doesn't say: IR742's "Mobile" never takes an office's number, nor a "Fax" a phone.
+// A box that names two kinds ("fixed-line / mobile") says neither, nor does a kind in brackets ("(Mobil-)Telefonnummer",
+// a phone or a mobile) or an example in its hint ("（携帯 090－…）"); a home box may take a mobile.
+const MOBILE_LINE = /(?<![\p{L}])(mobil(es?)?|mobil(e|t)?telefon\p{L}*|mobilnummer|cell(ular)?|cell ?phones?|handy\p{L}*|m[óo]vil(es)?|celular(es)?|cellulare|portable|gsm|mobiel\p{L}*|matkapuhelin\p{L}*|kom[óo]rk\p{L}*|мобильн\p{L}*|ponsel|di động)(?![\p{L}])|手机|手機|携帯|휴대/iu;
+const OFFICE_LINE = /(?<![\p{L}])(office|offices|landline|land line|fixed[- ]?line|work|fixe|festnetz\p{L}*|b[üu]ro\p{L}*|bureau|oficina|fijo|ufficio|fisso|kantoor|vaste lijn|lankapuhelin)(?![\p{L}])|办公|辦公|座机|座機|固定電話|固定电话|사무실|유선/iu;
+const HOME_LINE = /(?<![\p{L}])(home|residence|residential|privat|private|domicile|domicilio|casa|thuis|koti)(?![\p{L}])|住宅|自宅|家庭|자택|집/iu;
+const FAX_LINE = /(?<![\p{L}])(fax|telefax|faks|facsimile)(?![\p{L}])|传真|傳真|ファクス|ファックス|팩스/iu;
+type Line = "mobile" | "office" | "home" | "fax";
+function lineOf(s: string): Line | null {
+  const k = ([["mobile", MOBILE_LINE], ["office", OFFICE_LINE], ["home", HOME_LINE], ["fax", FAX_LINE]] as const).filter(([, r]) => r.test(s)).map(([k]) => k);
+  return k.length === 1 ? k[0] : null;
+}
+/** Whether a number approved under this label is for another kind of line than the box asks for. */
+export function lineClash(label: string, c: FieldText): boolean {
+  const a = lineOf(label), b = lineOf(bare(c.label));
+  return !!a && !!b && a !== b && !(a === "mobile" && b === "home");
+}
 /** An approved value that is one phone number: digits and the usual marks only, 7 to 15 digits, its country code only
  *  where it's written with a + and set apart ("+55 11 ...", "+1 (415) ..."). A field labelled as a phone is the only
  *  source: an ID or a ZIP is never read as a number to split. */
@@ -1737,6 +1755,7 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     if (email && !web && !EMAIL_VALUE.test(v)) return false;
     if (web && !email && (EMAIL_VALUE.test(v) || !WEB_VALUE.test(v))) return false;
   }
+  if (PHONE_FIELD.test(f.label.en) && telOf(v) && lineClash(f.label.en, c)) return false;
   const code = countryValueOf(v, f.label.en);
   if (code && countryMisfits(f.label.en, c, site, page ?? [c])) return false;
   // a box for one part of an address (a postcode, a town, a building's number) takes neither a whole address nor a
@@ -1942,6 +1961,7 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
   // a phone number only from a field the customer approved as a phone number
   const n = f.label.en === "" || PHONE_FIELD.test(f.label.en) ? telOf(f.value) : null;
   if (n) {
+    if (lineClash(f.label.en, c)) return null;
     const tp = telPart(c, page);
     if (!tp) return null;
     const values = telRenderings(n, tp, c, page, site);

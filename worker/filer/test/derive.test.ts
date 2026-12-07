@@ -156,6 +156,30 @@ test("a phone box's own words say whose number it takes: a printed code, a count
   assert.ok(ok("0201234567", box("Telefoonnummer"), "https://download.belastingdienst.nl/form.pdf"));
 });
 
+test("a number approved for one kind of line goes only in a box for that kind or one that doesn't say", () => {
+  const L: Payload = { fields: [["Office phone in New Zealand", "+64 9 123 4567"], ["Mobile in Spain", "+34 612 345 678"], ["Fax", "+64 9 123 4568"], ["Business phone", "+1 (415) 555-0134"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+  const ok = (v: string, label: string, hint = "") => !!fieldFor(v, L, box(label, hint ? { hint } : {}), undefined, "https://www.example.com/form");
+  // IR742's "Mobile" and MOB's "Singapore Mobile Number": no office line, in any language; a mobile still goes in
+  for (const l of ["Mobile", "Mobile number", "Mobil", "Mobiltelefon", "Teléfono móvil", "Cellulare", "手机号码", "携帯電話番号", "휴대폰 번호"]) {
+    assert.equal(ok("+6491234567", l), false, l);
+    assert.equal(ok("+64 9 123 4567", l), false, `${l}, as approved`);
+    assert.ok(ok("+34612345678", l), `${l} takes the mobile`);
+  }
+  // an office's box takes no mobile and no fax; a fax box takes only the fax
+  for (const l of ["Office phone", "Work telephone", "Festnetz", "Teléfono fijo", "办公电话"]) { assert.equal(ok("+34612345678", l), false, l); assert.ok(ok("+6491234567", l), `${l} takes the office line`); }
+  for (const l of ["Fax", "Telefax", "Fax number", "传真"]) { assert.equal(ok("+6491234567", l), false, l); assert.equal(ok("+34612345678", l), false, l); assert.ok(ok("+6491234568", l), `${l} takes the fax`); }
+  assert.equal(ok("+6491234568", "Office phone"), false, "a fax in an office's phone box");
+  // a home box may take a mobile, never an office's line
+  assert.ok(ok("+34612345678", "Home phone"));
+  assert.equal(ok("+6491234567", "Home phone"), false);
+  // a box that names two kinds, or none, takes either; so does a box whose hint only shows a mobile as an example;
+  // a number approved with no kind ("Business phone") goes in any of them
+  for (const [l, h] of [["Contact telephone number(s) (fixed-line / mobile)", ""], ["Telephone", ""], ["Daytime contact telephone number", ""], ["(Mobil-)Telefonnummer", ""], ["Phone number", "e.g. 09 123 4567 (mobile 021 234 5678)"]]) {
+    assert.ok(ok("+6491234567", l, h) && ok("+34612345678", l, h), l);
+  }
+  for (const l of ["Mobile", "Office phone", "Home phone"]) assert.ok(ok("+14155550134", l), `${l} takes a business phone`);
+});
+
 test("a country-code list: the one option with that code", () => {
   const c = box("Country code", { tag: "select", type: "select", options: ["Brazil (+55)", "Mexico (+52)", "United States (+1)", "Canada (+1)"] });
   assert.ok(optionFor("Brazil (+55)", P, c));
