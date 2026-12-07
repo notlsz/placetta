@@ -4087,6 +4087,77 @@ with those, never with a box whose words offer two numbers.
   of the ID's kind ("Company number / VAT number" takes an ACN; "ABN / VAT number" doesn't).
 - A rule that narrows where a value may go gets tested with boxes that offer a choice before it ships.
 
+## 2026-12-07: a director's home went in "Siège social", and the company's name in "Name of Director"
+
+**What happened.** After the currency-marks change, 47 approved values on the first world set and 31 on the second still
+went into boxes they are wrong for, and most were the right kind of value for the wrong one: whose. The director's
+Vancouver home went in New Caledonia's "Siège social", Kuwait's "Head Office / المقر", Macau's "Endereço completo da
+sede" and Bermuda's "Registered Address"; the company's Sydney office in Suriname's "Persoonlijk adres". The company's
+name went in "Name of Director/Manager/Owner", "Name as in passport", "Nombre y Apellido del Representante Legal",
+"Names (first name and surname)", Serbia's "Презиме" and a "Full name:" under "The Director(s) of the Company are:";
+the trading name in "Registered Company Name" and "Full Name of Applicant"; the registered name in "Trade name 1"; and
+the director's family name alone in "Name of Director". Whose an address is was read only for its parts (a postcode, a
+town), never for the whole line, and nothing read whose name a box asks for.
+
+**Why.** The guard read what kind of value a box takes (an address, a name) and left whose it is to the model, though a
+box's words say it as plainly: a seat is a company's, a passport or a surname a person's.
+
+**Rules.**
+- A whole approved address goes only where the box's words don't name the other party: a company's seat (siège,
+  sede, head office, registered) takes no person's home; a person's own address (residential, persoonlijk, personnelle,
+  particular) takes no company's office. A box that says neither takes either.
+- A company's name (registered or trading) goes in no box for a person's name: a part of one, one with a surname, one by
+  a person's role (director, representative, dirigeant) or papers (passport), or a whole name under a directors'
+  heading. A box that offers a company's name too ("NOM (ou raison sociale)") is not one.
+- A trading name goes in no box for the registered name ("Registered Company Name", "Full Name of Applicant", الاسم
+  الاجتماعي); the registered name goes in no box for a trading name where a trading name is approved, and does where
+  none is (the company trades under its own).
+- A part of a person's name goes in no box for that person's whole name by role or papers ("Name of Director").
+- Surnames and given names in 20 more languages are name parts ("Prezime", "Příjmení", "Soyadı", "Mbiemri", "Prenume").
+
+## 2026-12-07: the company's phone went in a natural person's "Phone:", and the director's mobile in "Telephone No:"
+
+**What happened.** With whose name and address read, the phones were left: the company's Auckland line went in
+Armenia's "Phone:" among a natural person's own boxes, Egypt's "Applicant's phone" beside the applicant's father's
+birth, and Nepal's "Fax/website"; the director's mobile went in Malta's "Telephone No:" right beside its "Mobile:". A
+phone's line was read (a mobile, an office's, a fax) only where the approved label named one, and never whose it is.
+
+**Why.** "Business phone" names no line, so every phone box took it; and nothing compared the phone's owner with the
+box's.
+
+**Rules.**
+- A company's phone goes in no box that names a person or stands among a person's own boxes (a passport, a birth,
+  "Natural person's ..."); a person's goes in no box for the company's line ("Business telephone", "Company phone",
+  "Office phone").
+- A plain "Telephone" beside a box for the mobile is the other line: an approved mobile goes in the mobile's box.
+- A fax box takes only a number approved as a fax; one that names a phone too ("Tel./Fax") takes a phone.
+
+## 2026-12-07: a director's nationality went in Andorra's country of birth, and New Zealand in Monaco's "Rue"
+
+**What happened.** With whose name, address and phone read, the world sets' worst let-ins were countries. Andorra's
+"País:" after "Lloc de naixement:" (where the director was born) took the director's nationality and the country they
+live in; Fiji's "Country:" between "City:" and "Postal Code:" took the nationality; Barbados's "Jurisdiction in which
+incorporated:" took both of the director's countries; and New Zealand went in Monaco's "Rue" and Latvia's "Postal
+code", Singapore in Moldova's "localitatea" and Liechtenstein's "Sitz". Serbia's "Број пасоша и држава издавања" (the
+passport's number and the state that issued it) took a bare country. Namibia's director's "Mobile number" took the
+company's phone beside an approved mobile, and Nepal's "Fax/website" the company's email.
+
+**Why.** A country was checked against a box only by the tie the box names (a citizenship, a residence, a seat, where a
+company was formed), and only where the box's words ask for a country: a birth was no tie, a bare "País" said nothing
+of its block, "Jurisdiction" and the Serbian "држава" were no country words, and a box for a street or a town never
+asked about countries at all.
+
+**Rules.**
+- Where someone was born is answered by an approved country of birth alone: a box that names a birth, or a bare
+  "Country" right after the place of birth (and its province), takes no citizenship, residence or company's country,
+  and no approved address's country.
+- A bare "Country" among an address's parts is where the address is: never a citizenship.
+- A jurisdiction is a place: its tie and whose it is are checked like a country box's.
+- A country goes in no box for another part of an address (a street, a postcode, a town), and never alone in a box that
+  asks for a number with it.
+- A box for the mobile takes the approved mobile where there is one, not a phone that names no line.
+- An email is neither a website nor a phone: a box for a website that names no email takes none.
+
 
 
 

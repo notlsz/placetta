@@ -1344,3 +1344,138 @@ test("a box that offers a company's number or a tax number takes either (bug hun
   }
   for (const l of ["ABN", "ABN / VAT number", "Numéro SIREN ou numéro de TVA"]) assert.equal(ok("ACN 631 204 557", l), false, `${l} takes no ACN`);
 });
+
+test("whose name and address a box asks for: the company's or a person's", () => {
+  const N: Payload = { fields: [
+    { label: { en: "Business name", zh: "" }, value: "Harbourlight Coffee Pty Ltd" },
+    { label: { en: "Trading name", zh: "" }, value: "Harbourlight" },
+    { label: { en: "Registered office address", zh: "" }, value: "Suite 4, 210 George Street, Sydney NSW 2000, Australia" },
+    { label: { en: "Director's given names", zh: "" }, value: "Tomás Andrés" },
+    { label: { en: "Director's family name", zh: "" }, value: "Ríos Vidal" },
+    { label: { en: "Director's residential address", zh: "" }, value: "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada" },
+  ] };
+  const office = "Suite 4, 210 George Street, Sydney NSW 2000, Australia", home = "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada";
+  const ok = (v: string, c: Control, page: Control[] = [c], p: Payload = N) => !!fieldFor(v, p, c, page, "https://www.example.gov/form");
+  // the company's seat takes its office and never the director's home; a person's own address the other way round
+  for (const l of ["Siège social :", "Head Office / المقر", "1G 公司住所之詳盡地址 / Endereço completo da sede", "Registered Address (and Physical Address, if applicable)"]) {
+    assert.ok(ok(office, box(l)), `${l} takes the company's office`);
+    assert.equal(ok(home, box(l)), false, `${l} takes no director's home`);
+  }
+  for (const l of ["Persoonlijk adres", "Residential address", "Adresse personnelle", "Domicilio particular"]) {
+    assert.ok(ok(home, box(l)), `${l} takes the director's home`);
+    assert.equal(ok(office, box(l)), false, `${l} takes no company's office`);
+  }
+  // an address box that says nothing of whose takes either
+  for (const v of [office, home]) assert.ok(ok(v, box("Address")), v);
+  // the company's name never in a box for a person's name, by the role, the papers or a surname it asks for
+  const dirs = box("The Director(s) of the Company are:"), full = box("Full name:");
+  for (const [c, page] of [[box("Name of Director/Manager/Owner")], [box("Name as in passport/voter identity card:")], [box("1.1.3. Nombre y Apellido del Representante Legal:")],
+    [box("Names (first name and surname)")], [box("Презиме:")], [box("Titular o representant legal:", { hint: "Indiqueu el nom i els cognoms del titular o representant legal de l'empresa." })],
+    [box("Name of Applicant", { hint: "Full legal name of Applicant -(Surname, First, Middle)" })], [full, [dirs, full]]] as [Control, Control[]?][]) {
+    for (const v of ["Harbourlight Coffee Pty Ltd", "Harbourlight"]) assert.equal(ok(v, c, page ?? [c]), false, `${c.label}: ${v}`);
+  }
+  // and it goes where the box asks for the company's, or offers it beside a person's
+  for (const l of ["Full Name of Applicant:", "NOM (ou raison sociale)", "Entity Name", "Company name", "Registered Company Name*", "Raison Sociale :"]) assert.ok(ok("Harbourlight Coffee Pty Ltd", box(l)), l);
+  assert.ok(ok("Harbourlight Coffee Pty Ltd", full), "a whole name's box with nothing about whose takes the company's name");
+  // the trading name never in a box for the registered name, nor the registered name in one for the trading name
+  for (const l of ["Registered Company Name*", "Full Name of Applicant:", "1.1 Full registered name:", "الاسم واللقب أو الاسم الاجتماعي"]) assert.equal(ok("Harbourlight", box(l)), false, l);
+  for (const l of ["Trade name 1", "Business/Trading Name(s):", "1.3 Trading name(s):"]) {
+    assert.ok(ok("Harbourlight", box(l)), `${l} takes the trading name`);
+    assert.equal(ok("Harbourlight Coffee Pty Ltd", box(l)), false, `${l} takes no registered name where a trading name is approved`);
+  }
+  const noTrade: Payload = { fields: N.fields!.filter((f) => f.label.en !== "Trading name") };
+  assert.ok(ok("Harbourlight Coffee Pty Ltd", box("Trade name 1"), undefined, noTrade), "with no trading name approved, the company trades under its own");
+  assert.ok(ok("Harbourlight", box("1. Business Name")), "a business name's box takes the trading name");
+  // a part of the director's name never in a box for their whole name by role or papers; "Презиме" takes the family name
+  for (const l of ["Name of Director/Manager/Owner", "Name as in passport/voter identity card:"]) {
+    for (const v of ["Tomás Andrés", "Ríos Vidal"]) assert.equal(ok(v, box(l)), false, `${l}: ${v}`);
+  }
+  const sur = box("Презиме:"), ime = box("Име:");
+  assert.ok(ok("Ríos Vidal", sur, [sur, ime]));
+  assert.equal(ok("Tomás Andrés", sur, [sur, ime]), false);
+});
+
+test("whose phone a box asks for, and no phone in a fax box", () => {
+  const N: Payload = { fields: [
+    { label: { en: "Business phone", zh: "" }, value: "+61 2 9251 7700" },
+    { label: { en: "Director's mobile", zh: "" }, value: "+1 604 555 0142" },
+  ] };
+  const biz = "+61 2 9251 7700", mob = "+1 604 555 0142";
+  const ok = (v: string, c: Control, page: Control[] = [c]) => !!fieldFor(v, N, c, page, "https://www.example.gov/form");
+  // the company's line takes the business phone and never the director's mobile
+  for (const l of ["Business telephone", "Company phone", "Office phone:"]) { assert.ok(ok(biz, box(l)), l); assert.equal(ok(mob, box(l)), false, l); }
+  // a box among a person's own (a birth, a passport, "Natural person's ...") takes no company's phone
+  const tel = box("Phone:"), person = [box("Natural person's name, surname, patronymic:"), box("Natural person's place of residence,"), tel, box("Date of submission of application:")];
+  assert.equal(ok(biz, tel, person), false);
+  assert.ok(ok(mob, tel, person));
+  const app = box("Applicant's phone (Cellular + Land line):");
+  assert.equal(ok(biz, app, [box("Applicant's Address Abroad:"), app, box("Date and Place of Birth of the Applicant's Father:")]), false);
+  // a plain "Telephone" beside a box for the mobile is the other line; alone it takes either
+  const t = box("Telephone No:"), m = box("Mobile:");
+  assert.equal(ok(mob, t, [t, m]), false);
+  assert.ok(ok(mob, m, [t, m]));
+  assert.ok(ok(biz, t, [t, m]));
+  for (const v of [biz, mob]) assert.ok(ok(v, box("Telephone")), v);
+  // a fax box takes no phone; one that names a phone too takes it
+  for (const l of ["Fax", "Fax/website", "Fax No:"]) for (const v of [biz, mob]) assert.equal(ok(v, box(l)), false, `${l}: ${v}`);
+  assert.ok(ok(biz, box("Tel./Fax")));
+});
+
+test("which country a box asks for: where someone was born, an address's own, a jurisdiction, and none in another part of an address (world sets 2026-12-07)", () => {
+  const C: Payload = { fields: [
+    { label: { en: "Country of incorporation", zh: "" }, value: "New Zealand" },
+    { label: { en: "Director's nationality", zh: "" }, value: "Brazil" },
+    { label: { en: "Director's country of residence", zh: "" }, value: "Singapore" },
+    { label: { en: "Director's country of birth", zh: "" }, value: "Chile" },
+  ] };
+  const ok = (v: string, c: Control, page: Control[] = [c], site = "https://www.example.gov/form") => !!fieldFor(v, C, c, page, site);
+  // where someone was born: by the box's words, or a bare "País" after the place of birth and its province; only an
+  // approved country of birth answers it, and that goes in no box for a citizenship or a residence
+  for (const c of [box("Country of birth"), box("País de nacimiento")]) {
+    assert.ok(ok("Chile", c), c.label);
+    for (const v of ["Brazil", "Singapore", "New Zealand"]) assert.equal(ok(v, c), false, `${c.label}: ${v}`);
+  }
+  const pais = box("País:"), born = [box("Data de naixement:"), box("Lloc de naixement:"), box("Província / Departament:"), pais, box("Nacionalitat:")];
+  for (const v of ["Brazil", "Singapore"]) assert.equal(ok(v, pais, born), false, v);
+  assert.ok(ok("Chile", pais, born));
+  for (const l of ["Nationality", "Country of residence"]) assert.equal(ok("Chile", box(l)), false, l);
+  // a country after a date of birth alone is not where one was born
+  const after = box("Country");
+  assert.ok(ok("Singapore", after, [box("Date of birth"), after]));
+  // a bare "Country" among an address's parts is where the address is: never a citizenship
+  const ac = box("Country:"), addr = [box("Street Address:"), box("City:"), ac, box("Postal Code:")];
+  assert.equal(ok("Brazil", ac, addr), false);
+  assert.ok(ok("Singapore", ac, addr));
+  // "Jurisdiction in which incorporated" is where the company was formed
+  const j = box("Jurisdiction in which incorporated:");
+  assert.ok(ok("New Zealand", j));
+  for (const v of ["Brazil", "Singapore"]) assert.equal(ok(v, j), false, v);
+  // a country goes in no box for another part of an address: a street, a postcode, a town
+  const rue = box("Rue"), cp = box("Code postal et ville"), pays = box("Pays"), mc = [box("Adresse"), rue, cp, pays];
+  for (const c of [rue, cp]) assert.equal(ok("New Zealand", c, mc), false, c.label);
+  assert.ok(ok("New Zealand", pays, mc));
+  for (const l of ["Postal code", "Sitz:*", "localitatea, raionul"]) assert.equal(ok("Singapore", box(l)), false, l);
+  // nor alone in a box that asks for a number with it
+  assert.equal(ok("Brazil", box("Passport No. and country of issue")), false);
+  for (const v of ["Brazil", "Singapore"]) assert.equal(ok(v, box("Број пасоша и држава издавања (за странца):"), undefined, "https://www.apr.gov.rs/form"), false, v);
+});
+
+test("a box for the mobile takes the approved mobile, and no email goes in a box for a website (world sets 2026-12-07)", () => {
+  const both: Payload = { fields: [
+    { label: { en: "Business phone", zh: "" }, value: "+64 9 300 1234" },
+    { label: { en: "Director's mobile", zh: "" }, value: "+65 8123 4567" },
+    { label: { en: "Business email", zh: "" }, value: "office@kestrellane.example" },
+    { label: { en: "Website", zh: "" }, value: "https://kestrellane.example" },
+  ] };
+  const one: Payload = { fields: [both.fields![0]] };
+  const site = "https://www.example.gov/form";
+  for (const l of ["4.6 Mobile number", "Mobile:", "Cell phone"]) {
+    assert.equal(fieldFor("+64 9 300 1234", both, box(l), [box(l)], site), null, l);
+    assert.ok(fieldFor("+65 8123 4567", both, box(l), [box(l)], site), l);
+    // with no mobile approved, the only phone may still go there
+    assert.ok(fieldFor("+64 9 300 1234", one, box(l), [box(l)], site), l);
+  }
+  for (const l of ["Fax/website", "Website", "Web site:"]) assert.equal(fieldFor("office@kestrellane.example", both, box(l), [box(l)], site), null, l);
+  assert.ok(fieldFor("office@kestrellane.example", both, box("Website / Email"), [box("Website / Email")], site));
+  assert.ok(fieldFor("https://kestrellane.example", both, box("Fax/website"), [box("Fax/website")], site));
+});
