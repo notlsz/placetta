@@ -563,7 +563,7 @@
    "zh": "先向 mfgfoods@msdh.ms.gov 索取图纸审查材料包，再将许可证申请连同平面图和场地图、食品安全计划和产品标签通过电子邮件寄回。MSDH 会通过电子邮件发送图纸审查费付款链接，之后开具许可证费账单。"
   },
   "url": "https://msdh.ms.gov/Page/30,0,77,311.html",
-  "info": "https://msdh.ms.gov/page/30,18850,77,770.html",
+  "info": "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/food-facilities/manufactured-foods/starting-a-manufactured-food-business",
   "fee": null,
   "feeNote": {
    "en": "A $224.25 plan review fee, then a yearly permit set by risk level, paid online.",
@@ -574,7 +574,7 @@
    "zh": "完整申请的审核最多需 30 天。"
   },
   "takesDays": 30,
-  "takesSource": "https://msdh.ms.gov/page/30,18850,77,770.html (2026-10-28)",
+  "takesSource": "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/food-permits (2026-12-07)",
   "plain": {
    "en": "Mississippi's permit for food processors, warehouses and repackers, issued after a plan review.",
    "zh": "密西西比州对食品加工商、仓库和分装商发放的许可证，须经图纸审查。"
@@ -584,8 +584,8 @@
   "order": 70,
   "proof": {
    "quote": "Mississippi state law requires anyone who intends to operate a food establishment in the state to obtain a permit",
-   "checked": "2026-10-28",
-   "read": "https://msdh.ms.gov/page/30,18850,77,770.html"
+   "checked": "2026-12-07",
+   "read": "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/food-facilities/manufactured-foods/starting-a-manufactured-food-business"
   }
  },
  {

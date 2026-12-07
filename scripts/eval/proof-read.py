@@ -105,6 +105,10 @@ BROWSER_SEEN = {
     # page since 2026-12-01; its licensing page now links a new copy, dated 12.01.2026, with the same sentence. Read in a
     # browser on 2026-12-07 (this session's shell can't reach cityofirvine.gov)
     "https://www.cityofirvine.gov/sites/default/files/legacy-documents/business-license-application-checklist-12.01.2026.pdf": "2026-12-07",
+    # Mississippi's manufactured food permit (src/forms/states/south.json, ms-msdh-manufactured): MSDH moved to a new
+    # site and the old page answers its not-found page since 2026-12-06; the sentence stands on "Starting a Manufactured
+    # Food Business". Read in a browser on 2026-12-07 (this session's shell can't reach msdh.ms.gov)
+    "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/food-facilities/manufactured-foods/starting-a-manufactured-food-business": "2026-12-07",
 }
 NOT_FOUND_NOTE = "the site's own not-found page"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"
