@@ -18,6 +18,7 @@ import { B } from "../src/model";
 import ts from "typescript";
 import { deadOverrides } from "./css-order.mjs";
 import { deadBoundaries } from "./dead-boundary.mjs";
+import { asciiTails } from "./ascii-tail.mjs";
 
 type Level = "error" | "warn";
 type Finding = { detector: string; lesson: string; level: Level; where: string; what: string; fix?: string };
@@ -398,6 +399,32 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
     visit(sf);
   }
   console.log(`dead-boundary: ${patterns} regular expressions read, none with a \\b beside a letter outside ASCII unless reported`);
+}
+
+/* 18. A \w* or \w+ at a word's end, where words end with (?![\p{L}]) (LESSONS 2026-12-07 "a capitalised "Страна" or
+       "Χώρα" was never read as a country box, nor "Nationalité" as a nationality"): \w stops before é, ç or ã, so
+       "nationalit\w*" never matches "Nationalité" nor "constitui\w*" "constituição". Every regular expression the app,
+       the filer and the server functions write, as a literal or as the text given to new RegExp. */
+{
+  const L = "2026-12-07: a capitalised \"Страна\" or \"Χώρα\" was never read as a country box, nor \"Nationalité\" as a nationality";
+  const roots = ["src", "worker/filer/src", "supabase/functions"];
+  const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === "node_modules" ? [] : walk(`${d}/${e.name}`)) : /\.tsx?$/.test(e.name) && !/_test\.ts$|\.test\.ts$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  let patterns = 0;
+  for (const file of roots.flatMap(walk)) {
+    const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+    const visit = (n: ts.Node) => {
+      const text = n.kind === ts.SyntaxKind.RegularExpressionLiteral ? n.getText(sf)
+        : ts.isNewExpression(n) && n.expression.getText(sf) === "RegExp" && n.arguments?.[0] ? n.arguments[0].getText(sf) : null;
+      if (text != null) {
+        patterns++;
+        const tails = asciiTails(text);
+        if (tails.length) add("ascii-tail", L, "error", `${file}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`, `${tails.map(d => `"${d}"`).join(", ")} ends a word with \\w, which stops before a letter outside ASCII, so a word that ends in é, ç or ã never matches`, "write \\p{L}* (or \\p{L}+) for the rest of the word under the u flag");
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  console.log(`ascii-tail: ${patterns} regular expressions read, none that ends a word with \\w unless reported`);
 }
 
 /* report */

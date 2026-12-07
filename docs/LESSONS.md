@@ -3872,3 +3872,30 @@ written against payloads that approved a name whole, and the held-out name set h
   name) go joined into a box for the whole name, in the order its words, its brackets or its hint give, and a replay
   joins them again for the page it is on (`composedNames`, `wholeNameBox`, `composedValue`).
 - A held-out set approves values the way real payloads do, apart as well as whole.
+
+## 2026-12-07: a capitalised "Страна" or "Χώρα" was never read as a country box, nor "Nationalité" as a nationality
+
+**What happened.** The blind set from 22 countries left nationality and country boxes empty that the guard should have
+filled: Andorra's "Nacionalitat", Monaco's "Nationalités" and "Nationalité", Jordan's "Nationality (for individuals)",
+Moldova's "ţara". Probes in the same words showed more: a form's "Страна" (Russian), "Χώρα έδρας" (Greek), "País" under
+"Persona jurídica", "Pays" under "Personne morale", "Kraj" under "Osoba prawna" and "Nationalities" took nothing, in 10
+of 12 cases, even with one approved country that fits.
+
+**Why.** Three gaps of one kind. The Cyrillic, Greek and Bulgarian country words had no `i` flag, so they matched only
+in lower case, and every form capitalises its labels. The words were singular and English and French only ("country",
+"nationality"), with no Catalan. And the words for whose country a box asks (`CITIZEN_TIE`, `ENTITY_KIND`,
+`PERSON_KIND`, `FORMED_TIE`, `OTHER_CHOICE`, `MONEY_BOX`) ended a stem with `\w*` before `(?![\p{L}])`: `\w` stops at
+the first letter outside ASCII, so "nationalit\w*" read "Nationalités" as "nationalit" followed by "é", the
+lookahead refused it, and the box was read as asking for nobody's country. The same ending kept "nájom" ("Nájomné",
+Slovak rent) out of money boxes. The legal-person words ("persona jurídica", "personne morale", "osoba prawna",
+"юридическое лицо") were missing from the words that say a box is a company's.
+
+**Rules.**
+- Words in a cased script (Cyrillic, Greek) take the `i` flag like Latin words do; a label is read as the form prints
+  it, capitalised.
+- A word stem that ends where letters end (`(?![\p{L}])`) is continued with `\p{L}*`, never `\w*`
+  (`npm run test:edges`, `ascii-tail`).
+- Country and nationality words come in their plural and in each language the rules know (Catalan added), and a
+  legal person's words say a box is a company's in every language that has them.
+- A set's collector who counts a country's name in a nationality box as unsure is recorded as such (`KNOWN` in
+  `test/heldout.test.ts`), since the other collectors count it right.

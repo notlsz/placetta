@@ -181,6 +181,16 @@ Latvia's box for the company's, which only the section's heading tells apart), c
 place words (Romanian "localitatea", German "Sitz"), a street box beside a building box, and dates in print boxes that
 print no order.
 
+The country words, the same day: plurals ("Nationalities"), Catalan ("Nacionalitat"), a legal person's words
+("persona jurídica", "personne morale", "osoba prawna", "юридическое лицо"), the `i` flag on the Cyrillic, Greek and
+Bulgarian words, and `\p{L}*` for `\w*` where a stem ends in a letter outside ASCII ("Nationalités", "Nájomné"). World
+set 38 of 46 boxes and 43 of 59 right values, 1 wrong in; of 12 probes in those words main took nothing in 10 and now
+takes the right country in all 12. The 13 earlier sets as before, but for one value set 4's collector counts unsure (a
+country's name in a nationality box), now recorded in `KNOWN`. A new detector (`ascii-tail` in `npm run test:edges`)
+finds the `\w*` ending: 6 on main, 0 now. Still open from the set: the Latvian postcode (whose address a box asks for),
+Monaco's "Code postal et ville", Moldova's "localitatea", Liechtenstein's "Sitz", Bulgaria's country-and-town box,
+Albanian country names, and dates.
+
 ### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 
 A separate agent collected 59 dropdowns, radio groups and tick boxes from official forms in 19 countries (Munich's
