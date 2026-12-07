@@ -1667,3 +1667,66 @@ test("a country box written as a compound or an inflected word is a country box 
     assert.equal(ok("Brazil", c, page, site), false, l);
   }
 });
+
+test("a planned date, a topicless yes or no, names in brackets, a page's own date format, dates in words and a signer's name (blind world-4, 2026-12-07)", () => {
+  const A: Payload = { fields: [["Business name", "Café Altiplano S.A. de C.V."], ["Date of incorporation", "2019-04-17"], ["Business email", "contacto@altiplano.example"],
+    ["Website", "https://altiplano.example"], ["Business phone", "+52 55 5534 8890"], ["Director's given names", "Thị Minh Anh"], ["Director's family name", "Nguyễn"],
+    ["Director's date of birth", "1987-11-04"], ["Director's mobile", "+49 151 2345 6789"], ["Will the business sell alcohol?", "No"],
+    ["Will the business offer guided tours?", "No"], ["Will the business serve food?", "Yes"], ["Planned opening date", "2027-03-15"]].map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const ok = (v: string, c: Control, page: Control[] = [c], site = "https://www.example.gov/form") => !!(c.tag === "select" ? optionFor(v, A, c, page, site) : fieldFor(v, A, c, page, site));
+  // a date still to come never takes the day the company was formed or the director born (Dominica's "Later – probably
+  // in (MM/YY)", French Polynesia's "Date prévisionnelle de mise en exploitation"), and Puerto Rico's "Fecha de
+  // incorporación o creación" takes neither the opening nor the birthday
+  const later = box("Later – probably in", { hint: "(MM/YY)" });
+  assert.ok(ok("03/27", later));
+  assert.equal(ok("04/19", later), false);
+  const pf = box("Date prévisionnelle de mise en exploitation et/ou de mise en service :", { hint: "/ /" });
+  assert.equal(ok("17/04/2019", pf, undefined, "https://www.service-public.pf/form"), false);
+  const pr = box("8. Fecha de incorporación o creación:", { hint: "Día Mes Año" });
+  assert.ok(ok("17/04/2019", pr, undefined, "https://hacienda.pr.gov/form"));
+  for (const v of ["15/03/2027", "04/11/1987"]) assert.equal(ok(v, pr, undefined, "https://hacienda.pr.gov/form"), false, v);
+  // a "No" to guided tours answers no other English question ("BUSINESS IS INCORPORATED: Y N" on St Kitts and Nevis's
+  // licence form), nor one about a topic we know; it still answers its own question, and one in another language
+  const inc = box("BUSINESS IS INCORPORATED:", { tag: "select", options: ["Y", "N"] });
+  assert.equal(ok("N", inc), false);
+  assert.ok(ok("N", box("Are guided tours offered?", { tag: "select", options: ["Y", "N"] })));
+  assert.ok(ok("Non", box("Proposez-vous des visites guidées ?", { tag: "select", options: ["Oui", "Non"] }), undefined, "https://www.service-public.pf/form"));
+  // an email is no phone and a website no name (St Vincent's "Telephone:" and "Business Name", Iraq's "Commercial
+  // Name:"), while "Fax/website" still takes the website
+  assert.equal(ok("contacto@altiplano.example", box("Telephone:")), false);
+  for (const l of ["Business Name", "D1-3. Commercial Name:"]) assert.equal(ok("https://altiplano.example", box(l)), false, l);
+  assert.ok(ok("https://altiplano.example", box("Fax/website")));
+  // the company's phone never in a box among the applicant's own ("Residential Address *" just before it)
+  const ms = box("Phone Number *", { type: "tel" }), msPage = [box("Nationality Status *"), box("Residential Address *"), box("Email Address *"), ms, box("Preferred contact method")];
+  assert.equal(ok("+52 55 5534 8890", ms, msPage), false);
+  assert.ok(ok("+49 151 2345 6789", ms, msPage));
+  // "Name: (Last)" and "Name: (First, Middle)" take each part, in the block letters the form asks for
+  const caps = { hint: "APPLICATIONS MUST BE TYPED OR WRITTEN IN BLOCK LETTERS" };
+  const last = box("Name: (Last)", caps), first = box("Name: (First, Middle)", caps), vg = [last, first];
+  assert.ok(ok("NGUYỄN", last, vg));
+  assert.ok(ok("THỊ MINH ANH", first, vg));
+  assert.equal(ok("THỊ MINH ANH", last, vg), false);
+  assert.equal(ok("NGUYỄN", first, vg), false);
+  // a box that names no format takes the format the page's other date boxes print ("Start date" beside "Date of birth
+  // (DD/MM/YY)" in Greenland; "a) Date of incorporation:" below "(Month/Day/Year)" in the Virgin Islands)
+  const start = box("Start date"), gl = [start, box("End date"), box("Date of birth (DD/MM/YY)")];
+  assert.ok(ok("15/03/27", start, gl));
+  assert.equal(ok("03/15/27", start, gl), false);
+  const vgInc = box("a) Date of incorporation:"), vgPage = [vgInc, box("Date of Birth:", { hint: "(Month/Day/Year)" })];
+  assert.ok(ok("04/17/2019", vgInc, vgPage, "https://www.bvi.gov.vg/form"));
+  assert.equal(ok("17/04/2019", vgInc, vgPage, "https://www.bvi.gov.vg/form"), false);
+  // "DD / MM / YYYY" with spaces, typed with or without them, never unpadded
+  const dob = box("Date of Birth *", { hint: "DD / MM / YYYY" });
+  for (const v of ["04 / 11 / 1987", "04/11/1987"]) assert.ok(ok(v, dob), v);
+  assert.equal(ok("4/11/1987", dob), false);
+  // a date in words in the form's language: Haiti's forms are in French
+  assert.ok(ok("17 avril 2019", box("5. Date de création"), undefined, "https://dgi.gouv.ht/form"));
+  // Tetum's "Loron Moris" (day of birth) over "Loron / Fulan / Tinan" is a whole date, not its day
+  assert.ok(ok("04/11/1987", box("Loron Moris:", { hint: "Loron / Fulan / Tinan" }), undefined, "https://serve.gov.tl/form"));
+  assert.equal(ok("4", box("Loron Moris:", { hint: "Loron / Fulan / Tinan" }), undefined, "https://serve.gov.tl/form"), false);
+  // a name box followed by a position and a signature is the signer's, a person's whole name (Ethiopia's "Applicant's
+  // name", "Position", "Signature"); without them it stays unsaid
+  const et = box("Applicant’s name"), etPage = [box("6. Is there a lawful decision prohibiting the applicant to carry on commercial activity?"), et, box("Position"), box("Signature"), box("Date")];
+  assert.ok(ok("Thị Minh Anh Nguyễn", et, etPage));
+  assert.equal(ok("Thị Minh Anh Nguyễn", et, [et, box("Address"), box("Telephone")]), false);
+});

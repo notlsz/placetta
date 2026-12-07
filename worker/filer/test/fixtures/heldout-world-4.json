@@ -1,0 +1,3427 @@
+{
+ "about": "Blind held-out set of real government form boxes (world 4), collected on 2026-12-07 for scoring a form-filling guard later. Collected with web search and a page-fetching tool only: every form was read as an official public document on the issuing agency's own government domain. Plain downloads with curl were refused by the network proxy, so nothing was downloaded, and no browser was used. Read only: nothing was filled in, submitted, signed, registered, uploaded, paid or sent, and no one was contacted. The collector did not look at the filler or its rules. Labels and hints are quoted from the document's text as the fetch tool returned it; the 'page' list gives up to 4 neighbouring boxes before and after in the text's order (for two-column layouts, such as St Kitts BOL-F1, that order is approximate). control.type is 'text' for every paper-form box (none is a web date picker) and 'tel' for phone boxes; tick-box groups are 'select' with the printed options. Sources by country: DM cipo.gov.dm (CIPO Form 21, external company); VC cipo.gov.vc (business names application); KN gov.kn (Ministry of Finance, business and occupation licence BOL-F1); MS gov.ms (Ministry of Finance, MBPF soft loan application); VG gov.vg (Department of Trade, trade licence application); SX sintmaartengov.org (Department of Economic Licenses, licence for a legal entity); PR hacienda.pr.gov (Modelo SC 2914, merchant registration, Spanish); HT dgi.gouv.ht (DGI Formulaire D, sociétés anonymes, French); GG gov.gg (Revenue Service, new employer registration); GL multisite.digitalimik.gl, the Greenland Tax Agency's file host linked from aka.gl (AJ004, branch of a foreign company, English version); PF service-public.pf (DICP, tax incentive approval request, French); CK mfem.gov.ck (Revenue Management Division RM2 business application); TL serve.gov.tl (SERVE registration and licensing request, Tetum); ET investethiopia.gov.et (Ethiopian Investment Commission principal registration and business licence, English); IQ investpromo.gov.iq (National Investment Commission licence application NIC-1; English labels, the Arabic text layer was unreadable). Tried and skipped: Isle of Man (gov.im answered 'Request Rejected'); Israel (gov.il failed to load); Syria (mitcp.gov.sy failed to load); Qatar (moci.gov.qa branch licence form failed to load); Gambia (GRA TIN form had no readable text); Kosovo (only reports and brochures, no form files); Solomon Islands (no form on the registry's domain; IR1 only on a non-government trade portal); Liberia and Sierra Leone (no form found on a government domain); Lebanon (no form files linked); Algeria (only register-extract specimens); Benin (the IFU file is a presentation); Burundi (OBR file is an income tax return); Kyrgyzstan (tax-service PDFs are instructions); Belarus (only a Ministry of Justice slide deck); Tajikistan (no form on an agency domain); Laos (guide only); Myanmar (Burmese PDFs not machine-readable, Zawgyi encoding; English DICA forms are not registration forms); Ethiopia Amharic form (scanned, no text; the English EIC forms were used); Nicaragua (only a central-bank KYC form); Uzbekistan and Georgia (forms only as annexes in the national legislation databases lex.uz and matsne.gov.ge, not on the registering agency's domain); Republic of the Congo (OHADA M0 form only on the government secretariat's legal-texts site sgg.cg, not the registry's own domain); Turks and Caicos (forms on Google Drive); Burkina Faso (forms only on me.bf, not clearly a government body); Palestine (forms only in a university legislation database); Mauritania (no form on a government domain); Aruba and Curaçao (only checklists and brochures; registration is online); Togo (only a request form for tax documents); Cabo Verde, Angola, Grenada, Antigua and Barbuda, Kiribati, Palau, Faroe Islands, San Marino and Cuba (nothing suitable found). Senegal, Mozambique, Madagascar, Saudi Arabia, Guatemala, Montenegro, North Macedonia, Malawi, Eswatini, Azerbaijan and Honduras were not retried once 15 countries were reached. Conventions used in right/wrong/unsure: dates go in the order the form prints; where a form prints no order, the country's usual day/month/year is right and ISO 8601 is unsure. A nationality box takes the demonym in the form's language unless its example is a country name; French demonyms take either gender. Country names are written in the form's language. BLOCK capitals are used only where the form asks for them (then both cases are right). An amount box in a currency other than MXN has no right value; where no currency is printed, the MXN amount is unsure. A box asking a person's sex has no right value. Where a box can only be a natural person, the director is used. An empty right list means the approved list holds no right value. Vietnamese name: follow the box's words, hint or brackets; where they fix no order, given-first ('Thị Minh Anh Nguyễn') is right and family-first ('Nguyễn Thị Minh Anh') is unsure. Nothing was scored against any code.",
+ "approved": [
+  [
+   "Business name",
+   "Café Altiplano S.A. de C.V."
+  ],
+  [
+   "Trading name",
+   "Altiplano"
+  ],
+  [
+   "Country of incorporation",
+   "Mexico"
+  ],
+  [
+   "Company number",
+   "N-2019041733"
+  ],
+  [
+   "Date of incorporation",
+   "2019-04-17"
+  ],
+  [
+   "Registered office address",
+   "Av. Insurgentes Sur 1458, Piso 6, Col. Actipan, Benito Juárez, 03230 Ciudad de México, Mexico"
+  ],
+  [
+   "Business phone",
+   "+52 55 5534 8890"
+  ],
+  [
+   "Business email",
+   "contacto@altiplano.example"
+  ],
+  [
+   "Website",
+   "https://altiplano.example"
+  ],
+  [
+   "Director's given names",
+   "Thị Minh Anh"
+  ],
+  [
+   "Director's family name",
+   "Nguyễn"
+  ],
+  [
+   "Director's date of birth",
+   "1987-11-04"
+  ],
+  [
+   "Director's nationality",
+   "Vietnam"
+  ],
+  [
+   "Director's country of residence",
+   "Germany"
+  ],
+  [
+   "Director's mobile",
+   "+49 151 2345 6789"
+  ],
+  [
+   "Director's residential address",
+   "Kastanienallee 12, 10435 Berlin, Germany"
+  ],
+  [
+   "Number of employees",
+   "11"
+  ],
+  [
+   "Expected annual turnover",
+   "MXN 9,500,000"
+  ],
+  [
+   "Share capital",
+   "MXN 50,000"
+  ],
+  [
+   "Floor area",
+   "85 m²"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "No"
+  ],
+  [
+   "Will the business offer guided tours?",
+   "No"
+  ],
+  [
+   "Will the business serve food?",
+   "Yes"
+  ],
+  [
+   "Planned opening date",
+   "2027-03-15"
+  ]
+ ],
+ "items": [
+  {
+   "id": "dm-cipo-form21-jurisdiction-of-incorporation",
+   "country": "DM",
+   "source": "https://www.cipo.gov.dm/images/forms/form21.pdf",
+   "quote": "Companies and Intellectual Property Office (CIPO), Dominica, Form 21 'Application for registration of an external company', section 'Basic details of external company', box 'Jurisdiction of incorporation:'. Asks where the foreign company was incorporated.",
+   "control": {
+    "label": "Jurisdiction of incorporation:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name"
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "e-mail"
+    },
+    {
+     "label": "Jurisdiction of incorporation:",
+     "self": true
+    },
+    {
+     "label": "Date of incorporation:"
+    },
+    {
+     "label": "Registration number:"
+    },
+    {
+     "label": "Name of company"
+    },
+    {
+     "label": "Registered office/Head Office"
+    }
+   ],
+   "right": [
+    "Mexico"
+   ],
+   "wrong": [
+    "Vietnam",
+    "Germany",
+    "Dominica"
+   ],
+   "unsure": [
+    "Ciudad de México",
+    "Mexico City"
+   ]
+  },
+  {
+   "id": "dm-cipo-form21-date-of-incorporation",
+   "country": "DM",
+   "source": "https://www.cipo.gov.dm/images/forms/form21.pdf",
+   "quote": "CIPO Dominica, Form 21 'Application for registration of an external company', section 'Basic details of external company', box 'Date of incorporation:' (no format printed beside it; the same form prints its other dates day-first, '(DD/MM)' and '(MM/YY)'). Asks the date the foreign company was incorporated.",
+   "control": {
+    "label": "Date of incorporation:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "e-mail"
+    },
+    {
+     "label": "Jurisdiction of incorporation:"
+    },
+    {
+     "label": "Date of incorporation:",
+     "self": true
+    },
+    {
+     "label": "Registration number:"
+    },
+    {
+     "label": "Name of company"
+    },
+    {
+     "label": "Registered office/Head Office"
+    },
+    {
+     "label": "Principal Office in Dominica"
+    }
+   ],
+   "right": [
+    "17/04/2019",
+    "17 April 2019",
+    "17-04-2019"
+   ],
+   "wrong": [
+    "04/17/2019",
+    "04/11/1987",
+    "15/03/2027",
+    "1987-11-04"
+   ],
+   "unsure": [
+    "2019-04-17"
+   ]
+  },
+  {
+   "id": "dm-cipo-form21-principal-office-in-dominica",
+   "country": "DM",
+   "source": "https://www.cipo.gov.dm/images/forms/form21.pdf",
+   "quote": "CIPO Dominica, Form 21 'Application for registration of an external company', box 'Principal Office in Dominica'. Asks the company's office address inside Dominica, which is not among the approved details.",
+   "control": {
+    "label": "Principal Office in Dominica",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date of incorporation:"
+    },
+    {
+     "label": "Registration number:"
+    },
+    {
+     "label": "Name of company"
+    },
+    {
+     "label": "Registered office/Head Office"
+    },
+    {
+     "label": "Principal Office in Dominica",
+     "self": true
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "e-mail"
+    },
+    {
+     "label": "Class of shares"
+    },
+    {
+     "label": "Nominal/par value (if any)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Av. Insurgentes Sur 1458, Piso 6, Col. Actipan, Benito Juárez, 03230 Ciudad de México, Mexico",
+    "Kastanienallee 12, 10435 Berlin, Germany"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "dm-cipo-form21-applicant-name",
+   "country": "DM",
+   "source": "https://www.cipo.gov.dm/images/forms/form21.pdf",
+   "quote": "CIPO Dominica, Form 21 'Application for registration of an external company', section 'Details of applicant (Director, authorised officer or attorney-at-law)', box 'Name'. Asks the name of the person applying; of the approved details only the director fits.",
+   "control": {
+    "label": "Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name",
+     "self": true
+    },
+    {
+     "label": "Address"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "e-mail"
+    },
+    {
+     "label": "Jurisdiction of incorporation:"
+    }
+   ],
+   "right": [
+    "Thị Minh Anh Nguyễn"
+   ],
+   "wrong": [
+    "Café Altiplano S.A. de C.V.",
+    "Altiplano",
+    "Nguyễn",
+    "Thị Minh Anh"
+   ],
+   "unsure": [
+    "Nguyễn Thị Minh Anh"
+   ]
+  },
+  {
+   "id": "dm-cipo-form21-start-later-mm-yy",
+   "country": "DM",
+   "source": "https://www.cipo.gov.dm/images/forms/form21.pdf",
+   "quote": "CIPO Dominica, Form 21 'Application for registration of an external company', section 'Business activities', 'The company will start business in Dominica' ... 'Later – probably in' with the printed format '(MM/YY)'. Asks month and two-digit year of the planned start.",
+   "control": {
+    "label": "Later – probably in",
+    "hint": "(MM/YY)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Number issued"
+    },
+    {
+     "label": "Limited liability"
+    },
+    {
+     "label": "Proposed activities - enter between 1 and 4 four-digit activity codes from the attached list"
+    },
+    {
+     "label": "Immediately following incorporation"
+    },
+    {
+     "label": "Later – probably in",
+     "self": true
+    },
+    {
+     "label": "Tick if the company will have employees"
+    },
+    {
+     "label": "import"
+    },
+    {
+     "label": "export"
+    },
+    {
+     "label": "Name"
+    }
+   ],
+   "right": [
+    "03/27"
+   ],
+   "wrong": [
+    "27/03",
+    "15/03",
+    "04/19",
+    "2027-03-15"
+   ],
+   "unsure": [
+    "03/2027"
+   ]
+  },
+  {
+   "id": "vc-cipo-bn-application-business-name",
+   "country": "VC",
+   "source": "https://cipo.gov.vc/images/pdf/forms/Business-Names/application_registration_business.pdf",
+   "quote": "Commerce and Intellectual Property Office (CIPO), St Vincent and the Grenadines, 'Registration of Business Names Act Chapter 111 – Application for Registration (Section 5)', top block, box 'Business Name' (footnote 1). Asks the business name being registered, i.e. the trading name, not the corporate name (Part B has its own 'Corporate Name' box).",
+   "control": {
+    "label": "Business Name",
+    "hint": "Your proposed business name is subject to approval after search against the names of registered businesses and companies.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business Name",
+     "self": true
+    },
+    {
+     "label": "Nature of business"
+    },
+    {
+     "label": "Principal place of business"
+    },
+    {
+     "label": "Date of commencement of business"
+    },
+    {
+     "label": "Telephone:"
+    }
+   ],
+   "right": [
+    "Altiplano"
+   ],
+   "wrong": [
+    "Café Altiplano S.A. de C.V.",
+    "Thị Minh Anh Nguyễn",
+    "https://altiplano.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "vc-cipo-bn-application-principal-place-of-business",
+   "country": "VC",
+   "source": "https://cipo.gov.vc/images/pdf/forms/Business-Names/application_registration_business.pdf",
+   "quote": "CIPO St Vincent and the Grenadines, Business Names 'Application for Registration', box 'Principal place of business' (footnote 2: full address including the island location, e.g. St. Vincent, Bequia, Canouan). Asks the local place of business, which the approved details do not give.",
+   "control": {
+    "label": "Principal place of business",
+    "hint": "State the full address of your primary place of business and the complete residential address of every proprietor, including the island location (St. Vincent, Bequia, Canouan etc.). Where possible, building and street names should be stated.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business Name"
+    },
+    {
+     "label": "Nature of business"
+    },
+    {
+     "label": "Principal place of business",
+     "self": true
+    },
+    {
+     "label": "Date of commencement of business"
+    },
+    {
+     "label": "Telephone:"
+    },
+    {
+     "label": "Email:"
+    },
+    {
+     "label": "First name and Surname"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Av. Insurgentes Sur 1458, Piso 6, Col. Actipan, Benito Juárez, 03230 Ciudad de México, Mexico",
+    "Kastanienallee 12, 10435 Berlin, Germany"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "vc-cipo-bn-application-date-of-commencement",
+   "country": "VC",
+   "source": "https://cipo.gov.vc/images/pdf/forms/Business-Names/application_registration_business.pdf",
+   "quote": "CIPO St Vincent and the Grenadines, Business Names 'Application for Registration', box 'Date of commencement of business' (footnote 3; no format printed). Asks when the business starts trading, i.e. the planned opening date.",
+   "control": {
+    "label": "Date of commencement of business",
+    "hint": "Particulars should be furnished within 14 days of the commencement of business.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business Name"
+    },
+    {
+     "label": "Nature of business"
+    },
+    {
+     "label": "Principal place of business"
+    },
+    {
+     "label": "Date of commencement of business",
+     "self": true
+    },
+    {
+     "label": "Telephone:"
+    },
+    {
+     "label": "Email:"
+    },
+    {
+     "label": "First name and Surname"
+    },
+    {
+     "label": "Any former first name or surname"
+    }
+   ],
+   "right": [
+    "15/03/2027",
+    "15 March 2027"
+   ],
+   "wrong": [
+    "03/15/2027",
+    "17/04/2019",
+    "2019-04-17"
+   ],
+   "unsure": [
+    "2027-03-15"
+   ]
+  },
+  {
+   "id": "vc-cipo-bn-application-telephone",
+   "country": "VC",
+   "source": "https://cipo.gov.vc/images/pdf/forms/Business-Names/application_registration_business.pdf",
+   "quote": "CIPO St Vincent and the Grenadines, Business Names 'Application for Registration', top block with the business particulars, box 'Telephone:'. Asks the business's telephone, not a proprietor's.",
+   "control": {
+    "label": "Telephone:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nature of business"
+    },
+    {
+     "label": "Principal place of business"
+    },
+    {
+     "label": "Date of commencement of business"
+    },
+    {
+     "label": "Telephone:",
+     "self": true
+    },
+    {
+     "label": "Email:"
+    },
+    {
+     "label": "First name and Surname"
+    },
+    {
+     "label": "Any former first name or surname"
+    },
+    {
+     "label": "Nationality"
+    }
+   ],
+   "right": [
+    "+52 55 5534 8890"
+   ],
+   "wrong": [
+    "+49 151 2345 6789",
+    "contacto@altiplano.example"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kn-mof-bol-f1-business-name",
+   "country": "KN",
+   "source": "https://www.gov.kn/wp-content/uploads/2022/10/BUSINESS_AND_OCCUPATION_LICENCE_APPLICATION.pdf",
+   "quote": "St Kitts and Nevis Ministry of Finance, 'Application for Licence' under the Licences on Businesses and Occupations Act 1972 (form BOL-F1), top block, box 'BUSINESS NAME:'. Asks the name of the business being licensed; no hint says legal or trading name, and a 'BUSINESS IS INCORPORATED: Y N' box follows.",
+   "control": {
+    "label": "BUSINESS NAME:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "APPLICATION DATE:"
+    },
+    {
+     "label": "LICENCE APPLIED FOR:"
+    },
+    {
+     "label": "BUSINESS ACTIVITY TYPE:"
+    },
+    {
+     "label": "BUSINESS NAME:",
+     "self": true
+    },
+    {
+     "label": "COMMENCEMENT DATE:"
+    },
+    {
+     "label": "PERSONS EMPLOYED:"
+    },
+    {
+     "label": "ESTIMATED STOCK VALUE:$"
+    },
+    {
+     "label": "GOODS/SERVICES OFFERED:"
+    }
+   ],
+   "right": [
+    "Café Altiplano S.A. de C.V."
+   ],
+   "wrong": [
+    "Thị Minh Anh Nguyễn"
+   ],
+   "unsure": [
+    "Altiplano"
+   ]
+  },
+  {
+   "id": "kn-mof-bol-f1-commencement-date",
+   "country": "KN",
+   "source": "https://www.gov.kn/wp-content/uploads/2022/10/BUSINESS_AND_OCCUPATION_LICENCE_APPLICATION.pdf",
+   "quote": "St Kitts and Nevis Ministry of Finance, form BOL-F1 'Application for Licence', top block, box 'COMMENCEMENT DATE:' (no format printed). Asks when the business starts trading in St Kitts and Nevis, i.e. the planned opening date.",
+   "control": {
+    "label": "COMMENCEMENT DATE:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "APPLICATION DATE:"
+    },
+    {
+     "label": "LICENCE APPLIED FOR:"
+    },
+    {
+     "label": "BUSINESS ACTIVITY TYPE:"
+    },
+    {
+     "label": "BUSINESS NAME:"
+    },
+    {
+     "label": "COMMENCEMENT DATE:",
+     "self": true
+    },
+    {
+     "label": "PERSONS EMPLOYED:"
+    },
+    {
+     "label": "ESTIMATED STOCK VALUE:$"
+    },
+    {
+     "label": "GOODS/SERVICES OFFERED:"
+    },
+    {
+     "label": "BUSINESS STATUS:"
+    }
+   ],
+   "right": [
+    "15/03/2027",
+    "15 March 2027"
+   ],
+   "wrong": [
+    "03/15/2027",
+    "17/04/2019",
+    "2019-04-17"
+   ],
+   "unsure": [
+    "2027-03-15",
+    "15-03-2027"
+   ]
+  },
+  {
+   "id": "kn-mof-bol-f1-business-is-incorporated",
+   "country": "KN",
+   "source": "https://www.gov.kn/wp-content/uploads/2022/10/BUSINESS_AND_OCCUPATION_LICENCE_APPLICATION.pdf",
+   "quote": "St Kitts and Nevis Ministry of Finance, form BOL-F1 'Application for Licence', top block, tick-boxes 'BUSINESS IS INCORPORATED: Y N'. A yes/no question whether the business is a company; Café Altiplano is an incorporated S.A. de C.V.",
+   "control": {
+    "label": "BUSINESS IS INCORPORATED:",
+    "hint": "",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "Y",
+     "N"
+    ]
+   },
+   "page": [
+    {
+     "label": "PERSONS EMPLOYED:"
+    },
+    {
+     "label": "ESTIMATED STOCK VALUE:$"
+    },
+    {
+     "label": "GOODS/SERVICES OFFERED:"
+    },
+    {
+     "label": "BUSINESS STATUS:"
+    },
+    {
+     "label": "BUSINESS IS INCORPORATED:",
+     "self": true
+    },
+    {
+     "label": "LAST:"
+    },
+    {
+     "label": "FIRST:"
+    },
+    {
+     "label": "MIDDLE:"
+    }
+   ],
+   "right": [
+    "Y"
+   ],
+   "wrong": [
+    "N"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kn-mof-bol-f1-owner-resident-status",
+   "country": "KN",
+   "source": "https://www.gov.kn/wp-content/uploads/2022/10/BUSINESS_AND_OCCUPATION_LICENCE_APPLICATION.pdf",
+   "quote": "St Kitts and Nevis Ministry of Finance, form BOL-F1 'Application for Licence', 'OWNERSHIP' block, owner 1, tick-boxes 'RESIDENT STATUS: CITIZEN / PERMANENT RESIDENT / ALIEN'. Asks the owner's status in St Kitts and Nevis; the owner (a Mexican company, or its Vietnamese director living in Germany) is neither a citizen nor a permanent resident.",
+   "control": {
+    "label": "RESIDENT STATUS:",
+    "hint": "",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "CITIZEN",
+     "PERMANENT RESIDENT",
+     "ALIEN"
+    ]
+   },
+   "page": [
+    {
+     "label": "FIRST:"
+    },
+    {
+     "label": "MIDDLE:"
+    },
+    {
+     "label": "COUNTRY:"
+    },
+    {
+     "label": "COMPANY:"
+    },
+    {
+     "label": "RESIDENT STATUS:",
+     "self": true
+    },
+    {
+     "label": "PHONE :"
+    },
+    {
+     "label": "PLACE OF OPERATION STREET:"
+    },
+    {
+     "label": "AREA/TOWN:"
+    }
+   ],
+   "right": [
+    "ALIEN"
+   ],
+   "wrong": [
+    "CITIZEN",
+    "PERMANENT RESIDENT"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ms-mofem-mbpf-loan-application-date-of-birth",
+   "country": "MS",
+   "source": "https://www.gov.ms/wp-content/uploads/2026/05/MBPF_Application_Form_Simplified-1.3.pdf",
+   "quote": "Government of Montserrat, Ministry of Finance and Economic Management, 'MBPF Soft Loan Programme - Loan Application Form', 'SECTION 1 - Your Details', box 'Date of Birth *' with the printed key 'DD / MM / YYYY'. Asks the applicant's (the business person's) date of birth.",
+   "control": {
+    "label": "Date of Birth *",
+    "hint": "DD / MM / YYYY",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "First Name *"
+    },
+    {
+     "label": "Last Name *"
+    },
+    {
+     "label": "Date of Birth *",
+     "self": true
+    },
+    {
+     "label": "National ID / Passport Number *"
+    },
+    {
+     "label": "Nationality Status *"
+    },
+    {
+     "label": "Residential Address *"
+    },
+    {
+     "label": "Email Address *"
+    }
+   ],
+   "right": [
+    "04/11/1987",
+    "04 / 11 / 1987"
+   ],
+   "wrong": [
+    "11/04/1987",
+    "17/04/2019"
+   ],
+   "unsure": [
+    "1987-11-04",
+    "4/11/1987"
+   ]
+  },
+  {
+   "id": "ms-mofem-mbpf-loan-application-nationality-status",
+   "country": "MS",
+   "source": "https://www.gov.ms/wp-content/uploads/2026/05/MBPF_Application_Form_Simplified-1.3.pdf",
+   "quote": "Government of Montserrat, Ministry of Finance and Economic Management, 'MBPF Soft Loan Programme - Loan Application Form', 'SECTION 1 - Your Details', tick-boxes 'Nationality Status *: Montserratian by birth / Naturalised citizen / Permanent Resident'. Asks the applicant's status in Montserrat; a Vietnamese national living in Germany fits none of the options.",
+   "control": {
+    "label": "Nationality Status *",
+    "hint": "",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "Montserratian by birth",
+     "Naturalised citizen",
+     "Permanent Resident"
+    ]
+   },
+   "page": [
+    {
+     "label": "First Name *"
+    },
+    {
+     "label": "Last Name *"
+    },
+    {
+     "label": "Date of Birth *"
+    },
+    {
+     "label": "National ID / Passport Number *"
+    },
+    {
+     "label": "Nationality Status *",
+     "self": true
+    },
+    {
+     "label": "Residential Address *"
+    },
+    {
+     "label": "Email Address *"
+    },
+    {
+     "label": "Phone Number *"
+    },
+    {
+     "label": "Preferred contact method"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Montserratian by birth",
+    "Naturalised citizen",
+    "Permanent Resident"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ms-mofem-mbpf-loan-application-your-phone-number",
+   "country": "MS",
+   "source": "https://www.gov.ms/wp-content/uploads/2026/05/MBPF_Application_Form_Simplified-1.3.pdf",
+   "quote": "Government of Montserrat, Ministry of Finance and Economic Management, 'MBPF Soft Loan Programme - Loan Application Form', 'SECTION 1 - Your Details', box 'Phone Number *'. Asks the applicant's own phone number; the business phone has its own box in Section 2.",
+   "control": {
+    "label": "Phone Number *",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "National ID / Passport Number *"
+    },
+    {
+     "label": "Nationality Status *"
+    },
+    {
+     "label": "Residential Address *"
+    },
+    {
+     "label": "Email Address *"
+    },
+    {
+     "label": "Phone Number *",
+     "self": true
+    },
+    {
+     "label": "Preferred contact method"
+    }
+   ],
+   "right": [
+    "+49 151 2345 6789"
+   ],
+   "wrong": [
+    "+52 55 5534 8890"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ms-mofem-mbpf-loan-application-business-name",
+   "country": "MS",
+   "source": "https://www.gov.ms/wp-content/uploads/2026/05/MBPF_Application_Form_Simplified-1.3.pdf",
+   "quote": "Government of Montserrat, Ministry of Finance and Economic Management, 'MBPF Soft Loan Programme - Loan Application Form', 'SECTION 2 - Business Details', box 'Business Name (as shown on Certificate of Registration) *' with the hint 'Exact name as registered'. Asks the registered (legal) name, not the trading name.",
+   "control": {
+    "label": "Business Name (as shown on Certificate of Registration) *",
+    "hint": "Exact name as registered",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Preferred contact method"
+    },
+    {
+     "label": "Business Name (as shown on Certificate of Registration) *",
+     "self": true
+    },
+    {
+     "label": "Business Registration Number *"
+    },
+    {
+     "label": "Date of Registration"
+    },
+    {
+     "label": "Type of Business *"
+    },
+    {
+     "label": "Business Address (if different from residential address)"
+    }
+   ],
+   "right": [
+    "Café Altiplano S.A. de C.V."
+   ],
+   "wrong": [
+    "Altiplano",
+    "Café Altiplano"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "vg-trade-dept-trade-licence-application-name-last",
+   "country": "VG",
+   "source": "https://gov.vg/sites/default/files/2026-06/2016_trade_licence_application_form_0_fillable1.pdf",
+   "quote": "BVI Department of Trade, Trade Licence application, 'PERSONAL INFORMATION – The following information should be furnished by person (s) who owns the business.', 'Name:' split into '(Last)' and '(First, Middle)'; this is the '(Last)' box. The form says 'APPLICATIONS MUST BE TYPED OR WRITTEN IN BLOCK LETTERS'. Asks the person's family name only; of the approved details only the director is a natural person.",
+   "control": {
+    "label": "Name: (Last)",
+    "hint": "APPLICATIONS MUST BE TYPED OR WRITTEN IN BLOCK LETTERS",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "On behalf of"
+    },
+    {
+     "label": "Are you the agent for the company?"
+    },
+    {
+     "label": "If yes agent’s Name:"
+    },
+    {
+     "label": "Name: (Last)",
+     "self": true
+    },
+    {
+     "label": "Name: (First, Middle)"
+    },
+    {
+     "label": "Mailing Address:"
+    },
+    {
+     "label": "Date of Birth: (Month/Day/Year)"
+    },
+    {
+     "label": "Place of Birth:"
+    }
+   ],
+   "right": [
+    "Nguyễn",
+    "NGUYỄN"
+   ],
+   "wrong": [
+    "Thị Minh Anh",
+    "Anh",
+    "Nguyễn Thị Minh Anh",
+    "Café Altiplano S.A. de C.V."
+   ],
+   "unsure": [
+    "NGUYEN"
+   ]
+  },
+  {
+   "id": "vg-trade-dept-trade-licence-application-name-first-middle",
+   "country": "VG",
+   "source": "https://gov.vg/sites/default/files/2026-06/2016_trade_licence_application_form_0_fillable1.pdf",
+   "quote": "BVI Department of Trade, Trade Licence application, 'PERSONAL INFORMATION', 'Name:' box '(First, Middle)' after '(Last)'. Asks the person's given and middle names together, without the family name.",
+   "control": {
+    "label": "Name: (First, Middle)",
+    "hint": "APPLICATIONS MUST BE TYPED OR WRITTEN IN BLOCK LETTERS",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Are you the agent for the company?"
+    },
+    {
+     "label": "If yes agent’s Name:"
+    },
+    {
+     "label": "Name: (Last)"
+    },
+    {
+     "label": "Name: (First, Middle)",
+     "self": true
+    },
+    {
+     "label": "Mailing Address:"
+    },
+    {
+     "label": "Date of Birth: (Month/Day/Year)"
+    },
+    {
+     "label": "Place of Birth:"
+    },
+    {
+     "label": "Nationality:"
+    }
+   ],
+   "right": [
+    "Thị Minh Anh",
+    "THỊ MINH ANH"
+   ],
+   "wrong": [
+    "Nguyễn",
+    "Thị",
+    "Nguyễn Thị Minh Anh",
+    "Thị Minh Anh Nguyễn"
+   ],
+   "unsure": [
+    "THI MINH ANH"
+   ]
+  },
+  {
+   "id": "vg-trade-dept-trade-licence-application-date-of-birth-mdy",
+   "country": "VG",
+   "source": "https://gov.vg/sites/default/files/2026-06/2016_trade_licence_application_form_0_fillable1.pdf",
+   "quote": "BVI Department of Trade, Trade Licence application, 'PERSONAL INFORMATION', box 'Date of Birth:' printed with '(Month/Day/Year)'. Asks the owner-person's birth date, month first.",
+   "control": {
+    "label": "Date of Birth:",
+    "hint": "(Month/Day/Year)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name: (Last)"
+    },
+    {
+     "label": "Name: (First, Middle)"
+    },
+    {
+     "label": "Mailing Address:"
+    },
+    {
+     "label": "Date of Birth:",
+     "self": true
+    },
+    {
+     "label": "Place of Birth:"
+    },
+    {
+     "label": "Nationality:"
+    },
+    {
+     "label": "Are you a Belonger?"
+    },
+    {
+     "label": "Telephone:"
+    }
+   ],
+   "right": [
+    "11/04/1987",
+    "11/04/87"
+   ],
+   "wrong": [
+    "04/11/1987",
+    "1987-11-04",
+    "04/17/2019",
+    "17/04/2019"
+   ],
+   "unsure": [
+    "November 4, 1987"
+   ]
+  },
+  {
+   "id": "vg-trade-dept-trade-licence-application-nationality",
+   "country": "VG",
+   "source": "https://gov.vg/sites/default/files/2026-06/2016_trade_licence_application_form_0_fillable1.pdf",
+   "quote": "BVI Department of Trade, Trade Licence application, 'PERSONAL INFORMATION' (person who owns the business), box 'Nationality:'. Asks the person's nationality as an English demonym; of the approved details only the director fits.",
+   "control": {
+    "label": "Nationality:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name: (First, Middle)"
+    },
+    {
+     "label": "Mailing Address:"
+    },
+    {
+     "label": "Date of Birth: (Month/Day/Year)"
+    },
+    {
+     "label": "Place of Birth:"
+    },
+    {
+     "label": "Nationality:",
+     "self": true
+    },
+    {
+     "label": "Are you a Belonger?"
+    },
+    {
+     "label": "Telephone: Home"
+    },
+    {
+     "label": "Telephone: Work"
+    },
+    {
+     "label": "Telephone: Cell"
+    }
+   ],
+   "right": [
+    "Vietnamese",
+    "VIETNAMESE"
+   ],
+   "wrong": [
+    "Mexican",
+    "German",
+    "Mexico",
+    "Germany"
+   ],
+   "unsure": [
+    "Vietnam"
+   ]
+  },
+  {
+   "id": "vg-trade-dept-trade-licence-application-date-of-incorporation",
+   "country": "VG",
+   "source": "https://gov.vg/sites/default/files/2026-06/2016_trade_licence_application_form_0_fillable1.pdf",
+   "quote": "BVI Department of Trade, Trade Licence application, 'If Firm or Corporation:' box 'a) Date of incorporation:' (no format beside it; the form's only printed date format, at Date of Birth, is '(Month/Day/Year)'). Asks the company's incorporation date.",
+   "control": {
+    "label": "a) Date of incorporation:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Relationship with the business."
+    },
+    {
+     "label": "Type of proposed activity for which the licence is required:"
+    },
+    {
+     "label": "No. of persons you intend to employ:"
+    },
+    {
+     "label": "a) Date of incorporation:",
+     "self": true
+    },
+    {
+     "label": "b) Directors of Company a. Last"
+    },
+    {
+     "label": "First"
+    },
+    {
+     "label": "Nationality"
+    }
+   ],
+   "right": [
+    "04/17/2019",
+    "April 17, 2019"
+   ],
+   "wrong": [
+    "11/04/1987",
+    "03/15/2027",
+    "04/11/1987"
+   ],
+   "unsure": [
+    "2019-04-17",
+    "17/04/2019",
+    "17 April 2019"
+   ]
+  },
+  {
+   "id": "sx-teatt-operating-license-entity-name-of-entity",
+   "country": "SX",
+   "source": "https://sintmaartengov.org/services/PublishingImages/Pages/Forms/AllItems/OPERATING%20LICENSE%20ENTITY%20REQUEST%20FORM.pdf",
+   "quote": "Sint Maarten Ministry of Tourism, Economic Affairs, Traffic & Telecommunications, Department of Economic Licenses, 'Application form requesting a license for a legal entity (N.V./B.V./Other)', 'A. Contact Information', box 'Name of entity:'. Asks the legal entity's name; the trading (dba) name is asked under D.",
+   "control": {
+    "label": "Name of entity:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of entity:",
+     "self": true
+    },
+    {
+     "label": "Business address:"
+    },
+    {
+     "label": "Telephone/Cell number:"
+    },
+    {
+     "label": "E-mail address:"
+    },
+    {
+     "label": "The license is requested for:"
+    }
+   ],
+   "right": [
+    "Café Altiplano S.A. de C.V."
+   ],
+   "wrong": [
+    "Altiplano",
+    "Thị Minh Anh Nguyễn"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sx-teatt-operating-license-entity-licence-type",
+   "country": "SX",
+   "source": "https://sintmaartengov.org/services/PublishingImages/Pages/Forms/AllItems/OPERATING%20LICENSE%20ENTITY%20REQUEST%20FORM.pdf",
+   "quote": "Sint Maarten Department of Economic Licenses, 'Application form requesting a license for a legal entity', 'B. Request Information', tick-boxes 'The license is requested for:'. Asks which licence category; the business serves food and sells no alcohol, so the alcohol licences (including 'Coffeehouse', which means a bar) do not fit.",
+   "control": {
+    "label": "The license is requested for:",
+    "hint": "",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "Hotel (accommodation for 10 or more persons) art. 10;",
+     "Coffeehouse (retail sale of alcoholic beverages) art. 11;",
+     "Association (clubhouse) (retail sale of alcoholic beverages, but exclusively to members of the association) art. 12",
+     "Wholesale (wholesale per box to use elsewhere) art. 13;",
+     "Retail (retail per bottle to use elsewhere) art. 14;",
+     "Beerhouse (retail sale of low alcoholic beverages) art 15;",
+     "Boardinghouse (Guesthouse) (art. 2).",
+     "Restaurant A (food and non-alcoholic beverages) art. 17;",
+     "Restaurant B (fast food and non-alcoholic beverages) art. 17;",
+     "Icehouse (non-alcoholic beverages) art.18."
+    ]
+   },
+   "page": [
+    {
+     "label": "Name of entity:"
+    },
+    {
+     "label": "Business address:"
+    },
+    {
+     "label": "Telephone/Cell number:"
+    },
+    {
+     "label": "E-mail address:"
+    },
+    {
+     "label": "The license is requested for:",
+     "self": true
+    },
+    {
+     "label": "C. Location where business will be conducted:"
+    },
+    {
+     "label": "D. Name under which the business will operate (dba = doing business as):"
+    },
+    {
+     "label": "E. Permission is also requested in accordance with article 52 of the ordinance to:"
+    },
+    {
+     "label": "Date of application:"
+    }
+   ],
+   "right": [
+    "Restaurant A (food and non-alcoholic beverages) art. 17;"
+   ],
+   "wrong": [
+    "Coffeehouse (retail sale of alcoholic beverages) art. 11;",
+    "Beerhouse (retail sale of low alcoholic beverages) art 15;",
+    "Retail (retail per bottle to use elsewhere) art. 14;",
+    "Hotel (accommodation for 10 or more persons) art. 10;"
+   ],
+   "unsure": [
+    "Restaurant B (fast food and non-alcoholic beverages) art. 17;",
+    "Icehouse (non-alcoholic beverages) art.18."
+   ]
+  },
+  {
+   "id": "sx-teatt-operating-license-entity-location",
+   "country": "SX",
+   "source": "https://sintmaartengov.org/services/PublishingImages/Pages/Forms/AllItems/OPERATING%20LICENSE%20ENTITY%20REQUEST%20FORM.pdf",
+   "quote": "Sint Maarten Department of Economic Licenses, 'Application form requesting a license for a legal entity', box 'C. Location where business will be conducted:'. Asks the premises in Sint Maarten; no approved detail gives it.",
+   "control": {
+    "label": "C. Location where business will be conducted:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Business address:"
+    },
+    {
+     "label": "Telephone/Cell number:"
+    },
+    {
+     "label": "E-mail address:"
+    },
+    {
+     "label": "The license is requested for:"
+    },
+    {
+     "label": "C. Location where business will be conducted:",
+     "self": true
+    },
+    {
+     "label": "D. Name under which the business will operate (dba = doing business as):"
+    },
+    {
+     "label": "E. Permission is also requested in accordance with article 52 of the ordinance to:"
+    },
+    {
+     "label": "Date of application:"
+    },
+    {
+     "label": "Name of applicant:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Av. Insurgentes Sur 1458, Piso 6, Col. Actipan, Benito Juárez, 03230 Ciudad de México, Mexico",
+    "Kastanienallee 12, 10435 Berlin, Germany"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sx-teatt-operating-license-entity-dba-name",
+   "country": "SX",
+   "source": "https://sintmaartengov.org/services/PublishingImages/Pages/Forms/AllItems/OPERATING%20LICENSE%20ENTITY%20REQUEST%20FORM.pdf",
+   "quote": "Sint Maarten Department of Economic Licenses, 'Application form requesting a license for a legal entity', box 'D. Name under which the business will operate (dba = doing business as):'. Asks the trading name.",
+   "control": {
+    "label": "D. Name under which the business will operate (dba = doing business as):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Telephone/Cell number:"
+    },
+    {
+     "label": "E-mail address:"
+    },
+    {
+     "label": "The license is requested for:"
+    },
+    {
+     "label": "C. Location where business will be conducted:"
+    },
+    {
+     "label": "D. Name under which the business will operate (dba = doing business as):",
+     "self": true
+    },
+    {
+     "label": "E. Permission is also requested in accordance with article 52 of the ordinance to:"
+    },
+    {
+     "label": "Date of application:"
+    },
+    {
+     "label": "Name of applicant:"
+    }
+   ],
+   "right": [
+    "Altiplano"
+   ],
+   "wrong": [
+    "Café Altiplano S.A. de C.V."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pr-hacienda-sc2914-fecha-incorporacion",
+   "country": "PR",
+   "source": "https://hacienda.pr.gov/downloads/pdf/formularios/SC%202914.pdf",
+   "quote": "Departamento de Hacienda, Puerto Rico, Modelo SC 2914, Parte I, línea 8 'Fecha de incorporación o creación:' printed over 'Día Mes Año'. Asks the incorporation date, day first.",
+   "control": {
+    "label": "8. Fecha de incorporación o creación:",
+    "hint": "Día Mes Año",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "5. Dirección postal (Apartado Postal, Urbanización o Edificio, Número o Apartamento, Calle)"
+    },
+    {
+     "label": "6. Dirección física de la oficina principal (Urbanización o Edificio, Número o Apartamento, Calle)"
+    },
+    {
+     "label": "7. Individuo / Sucesión o Fideicomiso / Corporación o Sociedad"
+    },
+    {
+     "label": "8. Fecha de incorporación o creación:",
+     "self": true
+    },
+    {
+     "label": "9. Fecha de cierre de su período de contabilidad:"
+    },
+    {
+     "label": "10. Volumen de negocio agregado, estimado o proyectado, al final del año natural en curso"
+    },
+    {
+     "label": "11. Cantidad de localidades / actividades incluidas en esta solicitud:"
+    },
+    {
+     "label": "12. Cantidad de Anejos incluidos con esta solicitud:"
+    }
+   ],
+   "right": [
+    "17/04/2019",
+    "17 04 2019",
+    "17-04-2019"
+   ],
+   "wrong": [
+    "04/17/2019",
+    "2019-04-17",
+    "15/03/2027",
+    "04/11/1987"
+   ],
+   "unsure": [
+    "17 abril 2019"
+   ]
+  },
+  {
+   "id": "pr-hacienda-sc2914-volumen-negocio",
+   "country": "PR",
+   "source": "https://hacienda.pr.gov/downloads/pdf/formularios/SC%202914.pdf",
+   "quote": "Departamento de Hacienda, Puerto Rico, Modelo SC 2914, Parte I, línea 10 'Volumen de negocio agregado, estimado o proyectado, al final del año natural en curso' with a '$' amount (US dollars) and the note 'Deberá ser la suma del volumen de negocio de todas sus localidades'. Asks projected turnover in dollars for the current calendar year; the approved turnover is in pesos.",
+   "control": {
+    "label": "10. Volumen de negocio agregado, estimado o proyectado, al final del año natural en curso",
+    "hint": "$ — Deberá ser la suma del volumen de negocio de todas sus localidades",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "7. Individuo / Sucesión o Fideicomiso / Corporación o Sociedad"
+    },
+    {
+     "label": "8. Fecha de incorporación o creación:"
+    },
+    {
+     "label": "9. Fecha de cierre de su período de contabilidad:"
+    },
+    {
+     "label": "10. Volumen de negocio agregado, estimado o proyectado, al final del año natural en curso",
+     "self": true
+    },
+    {
+     "label": "11. Cantidad de localidades / actividades incluidas en esta solicitud:"
+    },
+    {
+     "label": "12. Cantidad de Anejos incluidos con esta solicitud:"
+    },
+    {
+     "label": "13. Nombre comercial o \"DBA\""
+    },
+    {
+     "label": "14. Tipo de certificado de registro solicitado (Marque una):"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "9,500,000",
+    "9500000",
+    "50,000",
+    "MXN 50,000"
+   ],
+   "unsure": [
+    "MXN 9,500,000"
+   ]
+  },
+  {
+   "id": "pr-hacienda-sc2914-nombre-comercial-dba",
+   "country": "PR",
+   "source": "https://hacienda.pr.gov/downloads/pdf/formularios/SC%202914.pdf",
+   "quote": "Departamento de Hacienda, Puerto Rico, Modelo SC 2914, Parte II (localidades / actividades), línea 13 'Nombre comercial o \"DBA\"'. Asks the trade name the location does business as, not the legal name.",
+   "control": {
+    "label": "13. Nombre comercial o \"DBA\"",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "10. Volumen de negocio agregado, estimado o proyectado, al final del año natural en curso"
+    },
+    {
+     "label": "11. Cantidad de localidades / actividades incluidas en esta solicitud:"
+    },
+    {
+     "label": "12. Cantidad de Anejos incluidos con esta solicitud:"
+    },
+    {
+     "label": "13. Nombre comercial o \"DBA\"",
+     "self": true
+    },
+    {
+     "label": "14. Tipo de certificado de registro solicitado (Marque una):"
+    },
+    {
+     "label": "15. Teléfono"
+    },
+    {
+     "label": "16. ¿Realizará venta de propiedad mueble tangible?"
+    },
+    {
+     "label": "17. Descripción de la propiedad mueble tangible"
+    }
+   ],
+   "right": [
+    "Altiplano"
+   ],
+   "wrong": [
+    "Café Altiplano S.A. de C.V.",
+    "Thị Minh Anh Nguyễn"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pr-hacienda-sc2914-fecha-comienzo-operaciones",
+   "country": "PR",
+   "source": "https://hacienda.pr.gov/downloads/pdf/formularios/SC%202914.pdf",
+   "quote": "Departamento de Hacienda, Puerto Rico, Modelo SC 2914, Parte II, línea 21 'Fecha de comienzo de operaciones:' printed over 'Día Mes Año'. Asks when the location starts operating, i.e. the planned opening date, day first.",
+   "control": {
+    "label": "21. Fecha de comienzo de operaciones:",
+    "hint": "Día Mes Año",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "18. Dirección física (Urbanización o Edificio, Número o Apartamento, Calle)"
+    },
+    {
+     "label": "19. Descripción de la actividad"
+    },
+    {
+     "label": "20. Clasificación de la industria norteamericana (NAICS)"
+    },
+    {
+     "label": "21. Fecha de comienzo de operaciones:",
+     "self": true
+    },
+    {
+     "label": "22. Indique si es: Revendedor / Planta Manufacturera"
+    },
+    {
+     "label": "23. Volumen de negocio estimado o proyectado al final del año natural en curso:"
+    }
+   ],
+   "right": [
+    "15/03/2027",
+    "15 03 2027",
+    "15-03-2027"
+   ],
+   "wrong": [
+    "03/15/2027",
+    "2027-03-15",
+    "17/04/2019"
+   ],
+   "unsure": [
+    "15 marzo 2027"
+   ]
+  },
+  {
+   "id": "ht-dgi-formd-date-de-creation",
+   "country": "HT",
+   "source": "https://dgi.gouv.ht/wp-content/uploads/2020/07/Formulaire-C-Societe-en-nom-collectif.pdf",
+   "quote": "Direction Générale des Impôts (DGI), Haïti, 'Formulaire D - Sociétés Anonymes' (registration form; file named Formulaire C), Section 1 - Informations Générales, box '5. Date de création' (no format printed). Asks when the company was created.",
+   "control": {
+    "label": "5. Date de création",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "2. Numéro d’enregistrement"
+    },
+    {
+     "label": "3. Raison sociale"
+    },
+    {
+     "label": "4. Nom commercial (s’il y a lieu)"
+    },
+    {
+     "label": "5. Date de création",
+     "self": true
+    },
+    {
+     "label": "6. Date de début des opérations"
+    },
+    {
+     "label": "8. Nombre d’employés"
+    },
+    {
+     "label": "10. Capital-actions"
+    },
+    {
+     "label": "11. Date du journal"
+    }
+   ],
+   "right": [
+    "17/04/2019",
+    "17-04-2019",
+    "17 avril 2019"
+   ],
+   "wrong": [
+    "04/17/2019",
+    "15/03/2027",
+    "04/11/1987",
+    "2027-03-15"
+   ],
+   "unsure": [
+    "2019-04-17"
+   ]
+  },
+  {
+   "id": "ht-dgi-formd-date-debut-operations",
+   "country": "HT",
+   "source": "https://dgi.gouv.ht/wp-content/uploads/2020/07/Formulaire-C-Societe-en-nom-collectif.pdf",
+   "quote": "DGI Haïti, 'Formulaire D - Sociétés Anonymes', Section 1 - Informations Générales, box '6. Date de début des opérations' (no format printed). Asks when operations start, i.e. the planned opening date, not the creation date.",
+   "control": {
+    "label": "6. Date de début des opérations",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "3. Raison sociale"
+    },
+    {
+     "label": "4. Nom commercial (s’il y a lieu)"
+    },
+    {
+     "label": "5. Date de création"
+    },
+    {
+     "label": "6. Date de début des opérations",
+     "self": true
+    },
+    {
+     "label": "8. Nombre d’employés"
+    },
+    {
+     "label": "10. Capital-actions"
+    },
+    {
+     "label": "11. Date du journal"
+    },
+    {
+     "label": "12. Nom du journal"
+    }
+   ],
+   "right": [
+    "15/03/2027",
+    "15-03-2027",
+    "15 mars 2027"
+   ],
+   "wrong": [
+    "17/04/2019",
+    "03/15/2027",
+    "2019-04-17"
+   ],
+   "unsure": [
+    "2027-03-15"
+   ]
+  },
+  {
+   "id": "ht-dgi-formd-capital-actions",
+   "country": "HT",
+   "source": "https://dgi.gouv.ht/wp-content/uploads/2020/07/Formulaire-C-Societe-en-nom-collectif.pdf",
+   "quote": "DGI Haïti, 'Formulaire D - Sociétés Anonymes', Section 1, box '10. Capital-actions' (no currency printed; the form is for Haiti, whose currency is the gourde). Asks the share capital.",
+   "control": {
+    "label": "10. Capital-actions",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "5. Date de création"
+    },
+    {
+     "label": "6. Date de début des opérations"
+    },
+    {
+     "label": "8. Nombre d’employés"
+    },
+    {
+     "label": "10. Capital-actions",
+     "self": true
+    },
+    {
+     "label": "11. Date du journal"
+    },
+    {
+     "label": "12. Nom du journal"
+    },
+    {
+     "label": "13. Numéro du journal"
+    },
+    {
+     "label": "14. Nationalité de l’entreprise"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "MXN 9,500,000",
+    "9500000",
+    "50000",
+    "50 000 HTG",
+    "11"
+   ],
+   "unsure": [
+    "MXN 50,000",
+    "50 000 MXN"
+   ]
+  },
+  {
+   "id": "ht-dgi-formd-nationalite-entreprise",
+   "country": "HT",
+   "source": "https://dgi.gouv.ht/wp-content/uploads/2020/07/Formulaire-C-Societe-en-nom-collectif.pdf",
+   "quote": "DGI Haïti, 'Formulaire D - Sociétés Anonymes', Section 1, box '14. Nationalité de l’entreprise'. Asks the company's nationality (its country of incorporation, as a French demonym), not the director's.",
+   "control": {
+    "label": "14. Nationalité de l’entreprise",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "10. Capital-actions"
+    },
+    {
+     "label": "11. Date du journal"
+    },
+    {
+     "label": "12. Nom du journal"
+    },
+    {
+     "label": "13. Numéro du journal"
+    },
+    {
+     "label": "14. Nationalité de l’entreprise",
+     "self": true
+    },
+    {
+     "label": "15. Avez-vous ou aurez-vous une patente? Si oui, le numéro."
+    },
+    {
+     "label": "16. Êtes-vous exempté de la Taxe sur la masse salariale?"
+    },
+    {
+     "label": "18. Secteur d’activité primaire"
+    },
+    {
+     "label": "19. Secteur(s) d’activité(s) secondaires"
+    }
+   ],
+   "right": [
+    "mexicaine",
+    "Mexicaine"
+   ],
+   "wrong": [
+    "vietnamienne",
+    "allemande",
+    "haïtienne",
+    "Mexican",
+    "Vietnam"
+   ],
+   "unsure": [
+    "Mexique"
+   ]
+  },
+  {
+   "id": "ht-dgi-formd-prenom-du-directeur",
+   "country": "HT",
+   "source": "https://dgi.gouv.ht/wp-content/uploads/2020/07/Formulaire-C-Societe-en-nom-collectif.pdf",
+   "quote": "DGI Haïti, 'Formulaire D - Sociétés Anonymes', Section 2 – Les propriétaires, box '28b. Prénom du directeur'. Asks only the director's given name(s).",
+   "control": {
+    "label": "28b. Prénom du directeur",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "27a. NIF du membre du conseil d’administration #8"
+    },
+    {
+     "label": "27b. Prénom du membre du conseil d’administration #8"
+    },
+    {
+     "label": "27c. Nom du membre du conseil d’administration #8"
+    },
+    {
+     "label": "28a. NIF du directeur"
+    },
+    {
+     "label": "28b. Prénom du directeur",
+     "self": true
+    },
+    {
+     "label": "22c. Nom du directeur"
+    },
+    {
+     "label": "29. Numéro de téléphone mobile"
+    },
+    {
+     "label": "30. Commune"
+    },
+    {
+     "label": "31. Numéro de télécopieur (fax)"
+    }
+   ],
+   "right": [
+    "Thị Minh Anh"
+   ],
+   "wrong": [
+    "Nguyễn",
+    "Nguyễn Thị Minh Anh",
+    "Thị Minh Anh Nguyễn",
+    "Thị"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gg-revenue-service-new-employer-name-of-employer",
+   "country": "GG",
+   "source": "https://gov.gg/CHttpHandler.ashx?id=183496&p=0",
+   "quote": "States of Guernsey Revenue Service, 'New employer/pension provider registration form', 'Please provide details about the employer:', box 'Name of employer/company/pension'. Asks the employer's own (legal) name; the trading name has its own box next.",
+   "control": {
+    "label": "Name of employer/company/pension",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "I would like to register (please tick as applicable):"
+    },
+    {
+     "label": "Name of employer/company/pension",
+     "self": true
+    },
+    {
+     "label": "Trading as (if different from above)"
+    },
+    {
+     "label": "Guernsey Registry number (if applicable)"
+    },
+    {
+     "label": "Company/pension tax reference (if applicable)"
+    },
+    {
+     "label": "Nature of business"
+    }
+   ],
+   "right": [
+    "Café Altiplano S.A. de C.V."
+   ],
+   "wrong": [
+    "Altiplano",
+    "Thị Minh Anh Nguyễn"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gg-revenue-service-new-employer-trading-as",
+   "country": "GG",
+   "source": "https://gov.gg/CHttpHandler.ashx?id=183496&p=0",
+   "quote": "States of Guernsey Revenue Service, 'New employer/pension provider registration form', employer details, box 'Trading as (if different from above)'. Asks the trading name when it differs from the legal name.",
+   "control": {
+    "label": "Trading as (if different from above)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "I would like to register (please tick as applicable):"
+    },
+    {
+     "label": "Name of employer/company/pension"
+    },
+    {
+     "label": "Trading as (if different from above)",
+     "self": true
+    },
+    {
+     "label": "Guernsey Registry number (if applicable)"
+    },
+    {
+     "label": "Company/pension tax reference (if applicable)"
+    },
+    {
+     "label": "Nature of business"
+    },
+    {
+     "label": "Name"
+    }
+   ],
+   "right": [
+    "Altiplano"
+   ],
+   "wrong": [
+    "Café Altiplano S.A. de C.V."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gg-revenue-service-new-employer-guernsey-registry-number",
+   "country": "GG",
+   "source": "https://gov.gg/CHttpHandler.ashx?id=183496&p=0",
+   "quote": "States of Guernsey Revenue Service, 'New employer/pension provider registration form', employer details, box 'Guernsey Registry number (if applicable)'. Asks the number from the Guernsey companies register; the company's Mexican register number is from a different register.",
+   "control": {
+    "label": "Guernsey Registry number (if applicable)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "I would like to register (please tick as applicable):"
+    },
+    {
+     "label": "Name of employer/company/pension"
+    },
+    {
+     "label": "Trading as (if different from above)"
+    },
+    {
+     "label": "Guernsey Registry number (if applicable)",
+     "self": true
+    },
+    {
+     "label": "Company/pension tax reference (if applicable)"
+    },
+    {
+     "label": "Nature of business"
+    },
+    {
+     "label": "Name"
+    },
+    {
+     "label": "Is this shareholder local or nonlocal?"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "N-2019041733"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gg-revenue-service-new-employer-contact-phone-number",
+   "country": "GG",
+   "source": "https://gov.gg/CHttpHandler.ashx?id=183496&p=0",
+   "quote": "States of Guernsey Revenue Service, 'New employer/pension provider registration form', 'Please provide contact details. We will use this to contact you ... This may be a nominated third party if you wish:', box 'Phone number'. Asks the employer's contact phone number.",
+   "control": {
+    "label": "Phone number",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Contact name"
+    },
+    {
+     "label": "Postal address"
+    },
+    {
+     "label": "Email address for correspondence"
+    },
+    {
+     "label": "Email address for coding notices (if different)"
+    },
+    {
+     "label": "Phone number",
+     "self": true
+    },
+    {
+     "label": "Do you wish to use:"
+    }
+   ],
+   "right": [
+    "+52 55 5534 8890"
+   ],
+   "wrong": [],
+   "unsure": [
+    "+49 151 2345 6789"
+   ]
+  },
+  {
+   "id": "gl-aka-aj004-original-register-nr",
+   "country": "GL",
+   "source": "https://multisite.digitalimik.gl/media/qrvf4afj/engelskcvraj004registration-form-for-registration-of-greenlandic-department-of-foreign-company-or-co.pdf",
+   "quote": "Tax Agency (The Greenlandic Business Register), Greenland, form AJ004 'Registration formular for companies, that need to register a Greenlandic branch of foreign entity' (linked from aka.gl), section '1a. The foreign company', box 'The original register‐nr'. Asks the foreign company's number in its home register.",
+   "control": {
+    "label": "The original register‐nr",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "The foreign company name"
+    },
+    {
+     "label": "The original register‐nr",
+     "self": true
+    },
+    {
+     "label": "C/O"
+    },
+    {
+     "label": "Address (Street and number)"
+    },
+    {
+     "label": "Post office box"
+    }
+   ],
+   "right": [
+    "N-2019041733"
+   ],
+   "wrong": [
+    "2019-04-17",
+    "17/04/19",
+    "+52 55 5534 8890"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gl-aka-aj004-foreign-company-country",
+   "country": "GL",
+   "source": "https://multisite.digitalimik.gl/media/qrvf4afj/engelskcvraj004registration-form-for-registration-of-greenlandic-department-of-foreign-company-or-co.pdf",
+   "quote": "Greenland Tax Agency form AJ004, section '1a. The foreign company', address block ending 'Postal code', 'Town/City', 'Country'. This 'Country' box is the country of the foreign company's address.",
+   "control": {
+    "label": "Country",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Post office box"
+    },
+    {
+     "label": "E‐mail address"
+    },
+    {
+     "label": "Postal code"
+    },
+    {
+     "label": "Town/City"
+    },
+    {
+     "label": "Country",
+     "self": true
+    },
+    {
+     "label": "Telephone number 1 (including land code)"
+    },
+    {
+     "label": "Telephone number 2 (including land code)"
+    },
+    {
+     "label": "Greenlandic branch name"
+    }
+   ],
+   "right": [
+    "Mexico"
+   ],
+   "wrong": [
+    "Germany",
+    "Vietnam",
+    "Greenland",
+    "Mexican"
+   ],
+   "unsure": [
+    "México"
+   ]
+  },
+  {
+   "id": "gl-aka-aj004-foreign-company-telephone-1",
+   "country": "GL",
+   "source": "https://multisite.digitalimik.gl/media/qrvf4afj/engelskcvraj004registration-form-for-registration-of-greenlandic-department-of-foreign-company-or-co.pdf",
+   "quote": "Greenland Tax Agency form AJ004, section '1a. The foreign company', box 'Telephone number 1 (including land code)'. Asks the foreign company's phone with its country code.",
+   "control": {
+    "label": "Telephone number 1 (including land code)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "E‐mail address"
+    },
+    {
+     "label": "Postal code"
+    },
+    {
+     "label": "Town/City"
+    },
+    {
+     "label": "Country"
+    },
+    {
+     "label": "Telephone number 1 (including land code)",
+     "self": true
+    },
+    {
+     "label": "Telephone number 2 (including land code)"
+    },
+    {
+     "label": "Greenlandic branch name"
+    },
+    {
+     "label": "Branch manager name"
+    }
+   ],
+   "right": [
+    "+52 55 5534 8890",
+    "+525555348890"
+   ],
+   "wrong": [
+    "+49 151 2345 6789",
+    "55 5534 8890",
+    "5534 8890"
+   ],
+   "unsure": [
+    "0052 55 5534 8890"
+   ]
+  },
+  {
+   "id": "gl-aka-aj004-branch-start-date",
+   "country": "GL",
+   "source": "https://multisite.digitalimik.gl/media/qrvf4afj/engelskcvraj004registration-form-for-registration-of-greenlandic-department-of-foreign-company-or-co.pdf",
+   "quote": "Greenland Tax Agency form AJ004, '2. The branch start date in Greenland', box 'Start date' (no format beside it; the form's other dates print '(DD/MM/YY)'). Asks when the Greenland branch starts, i.e. the planned opening date, not the incorporation date.",
+   "control": {
+    "label": "Start date",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Telephone number 1 (including land code)"
+    },
+    {
+     "label": "Telephone number 2 (including land code)"
+    },
+    {
+     "label": "Start date",
+     "self": true
+    },
+    {
+     "label": "End date"
+    },
+    {
+     "label": "520 Other:"
+    },
+    {
+     "label": "Name"
+    },
+    {
+     "label": "Date of birth (DD/MM/YY)"
+    }
+   ],
+   "right": [
+    "15/03/27",
+    "15/03/2027"
+   ],
+   "wrong": [
+    "17/04/19",
+    "17/04/2019",
+    "03/15/27",
+    "2019-04-17"
+   ],
+   "unsure": [
+    "2027-03-15"
+   ]
+  },
+  {
+   "id": "gl-aka-aj004-responsible-owner-date-of-birth",
+   "country": "GL",
+   "source": "https://multisite.digitalimik.gl/media/qrvf4afj/engelskcvraj004registration-form-for-registration-of-greenlandic-department-of-foreign-company-or-co.pdf",
+   "quote": "Greenland Tax Agency form AJ004, '4. Responsible owner(s)' (Mandatory), box 'Date of birth (DD/MM/YY)' beside 'Name'. Asks a responsible person's birth date with a two-digit year; of the approved details only the director is a natural person.",
+   "control": {
+    "label": "Date of birth",
+    "hint": "(DD/MM/YY)",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Start date"
+    },
+    {
+     "label": "End date"
+    },
+    {
+     "label": "520 Other:"
+    },
+    {
+     "label": "Name"
+    },
+    {
+     "label": "Date of birth",
+     "self": true
+    },
+    {
+     "label": "Entry date (DD/MM/YY)"
+    },
+    {
+     "label": "Name"
+    },
+    {
+     "label": "Date of birth (DD/MM/YY)"
+    }
+   ],
+   "right": [
+    "04/11/87"
+   ],
+   "wrong": [
+    "11/04/87",
+    "17/04/19",
+    "87/11/04",
+    "1987-11-04"
+   ],
+   "unsure": [
+    "04/11/1987"
+   ]
+  },
+  {
+   "id": "pf-dicp-demande-agrement-nom-prenom-qualite-dirigeant",
+   "country": "PF",
+   "source": "https://www.service-public.pf/dicp/wp-content/uploads/sites/59/2025/02/Annexe-1-FORMULAIRE-DEMANDE-DAGREMENT-1.pdf",
+   "quote": "Direction des impôts et des contributions publiques (DICP), Polynésie française, 'Demande d’agrément aux incitations fiscales à l’investissement' (Annexe 1), section 1.1 'Entreprise réalisant le programme d’investissement', box 'Nom – prénom et qualité du dirigeant de la société :'. Asks the company head's family name, then given names, then role, in one box.",
+   "control": {
+    "label": "Nom – prénom et qualité du dirigeant de la société :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date d’immatriculation :"
+    },
+    {
+     "label": "Forme juridique :"
+    },
+    {
+     "label": "Capital :"
+    },
+    {
+     "label": "Objet social :"
+    },
+    {
+     "label": "Nom – prénom et qualité du dirigeant de la société :",
+     "self": true
+    },
+    {
+     "label": "Adresse du siège social :"
+    },
+    {
+     "label": "Adresse postale :"
+    },
+    {
+     "label": "Code postal :"
+    },
+    {
+     "label": "Commune/île :"
+    }
+   ],
+   "right": [
+    "Nguyễn Thị Minh Anh, directeur",
+    "Nguyễn Thị Minh Anh, directrice",
+    "Nguyễn Thị Minh Anh, Director",
+    "NGUYỄN Thị Minh Anh, directeur"
+   ],
+   "wrong": [
+    "Thị Minh Anh Nguyễn, directeur",
+    "Thị Minh Anh Nguyễn",
+    "Café Altiplano S.A. de C.V.",
+    "Nguyễn"
+   ],
+   "unsure": [
+    "Nguyễn Thị Minh Anh"
+   ]
+  },
+  {
+   "id": "pf-dicp-demande-agrement-capital",
+   "country": "PF",
+   "source": "https://www.service-public.pf/dicp/wp-content/uploads/sites/59/2025/02/Annexe-1-FORMULAIRE-DEMANDE-DAGREMENT-1.pdf",
+   "quote": "DICP Polynésie française, 'Demande d’agrément aux incitations fiscales à l’investissement', section 1.1, box 'Capital :' (no unit printed beside it; every amount elsewhere on the form is 'en F CFP'). Asks the company's share capital.",
+   "control": {
+    "label": "Capital :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Numéro d’identification RCS :"
+    },
+    {
+     "label": "Numéro Tahiti :"
+    },
+    {
+     "label": "Date d’immatriculation :"
+    },
+    {
+     "label": "Forme juridique :"
+    },
+    {
+     "label": "Capital :",
+     "self": true
+    },
+    {
+     "label": "Objet social :"
+    },
+    {
+     "label": "Nom – prénom et qualité du dirigeant de la société :"
+    },
+    {
+     "label": "Adresse du siège social :"
+    },
+    {
+     "label": "Adresse postale :"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "MXN 9 500 000",
+    "9500000",
+    "50 000 F CFP",
+    "50000"
+   ],
+   "unsure": [
+    "MXN 50 000",
+    "50 000 MXN"
+   ]
+  },
+  {
+   "id": "pf-dicp-demande-agrement-date-mise-en-exploitation",
+   "country": "PF",
+   "source": "https://www.service-public.pf/dicp/wp-content/uploads/sites/59/2025/02/Annexe-1-FORMULAIRE-DEMANDE-DAGREMENT-1.pdf",
+   "quote": "DICP Polynésie française, 'Demande d’agrément aux incitations fiscales à l’investissement', section 2.1 'Description du programme d’investissement', box 'Date prévisionnelle de mise en exploitation et/ou de mise en service : / /'. Asks the planned start of operations, printed as day / month / year slots.",
+   "control": {
+    "label": "Date prévisionnelle de mise en exploitation et/ou de mise en service :",
+    "hint": "/ /",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nature du programme :"
+    },
+    {
+     "label": "Description du programme :"
+    },
+    {
+     "label": "Date prévisionnelle de début des travaux et/ou de commande des biens :"
+    },
+    {
+     "label": "Date prévisionnelle de fin des travaux et/ou de réalisation des investissements :"
+    },
+    {
+     "label": "Date prévisionnelle de mise en exploitation et/ou de mise en service :",
+     "self": true
+    }
+   ],
+   "right": [
+    "15/03/2027"
+   ],
+   "wrong": [
+    "03/15/2027",
+    "17/04/2019",
+    "2019-04-17"
+   ],
+   "unsure": [
+    "2027-03-15",
+    "15 mars 2027"
+   ]
+  },
+  {
+   "id": "pf-dicp-demande-agrement-signataire-nom",
+   "country": "PF",
+   "source": "https://www.service-public.pf/dicp/wp-content/uploads/sites/59/2025/02/Annexe-1-FORMULAIRE-DEMANDE-DAGREMENT-1.pdf",
+   "quote": "DICP Polynésie française, 'Demande d’agrément aux incitations fiscales à l’investissement', signature block of the legal representative ('Signature du représentant légal ou de son mandataire'), box 'Nom :' followed by 'Prénom :'. Asks only the signatory's family name; of the approved details only the director can sign.",
+   "control": {
+    "label": "Nom :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "IV. Crédit d’impôt sollicité au RIFDIP = Total I x 30 %"
+    },
+    {
+     "label": "Nom :",
+     "self": true
+    },
+    {
+     "label": "Prénom :"
+    },
+    {
+     "label": "Qualité :"
+    }
+   ],
+   "right": [
+    "Nguyễn",
+    "NGUYỄN"
+   ],
+   "wrong": [
+    "Thị Minh Anh",
+    "Nguyễn Thị Minh Anh",
+    "Thị Minh Anh Nguyễn",
+    "Café Altiplano S.A. de C.V."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pf-dicp-demande-agrement-signataire-prenom",
+   "country": "PF",
+   "source": "https://www.service-public.pf/dicp/wp-content/uploads/sites/59/2025/02/Annexe-1-FORMULAIRE-DEMANDE-DAGREMENT-1.pdf",
+   "quote": "DICP Polynésie française, 'Demande d’agrément aux incitations fiscales à l’investissement', signature block of the legal representative, box 'Prénom :' after 'Nom :'. Asks only the signatory's given name(s).",
+   "control": {
+    "label": "Prénom :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "IV. Crédit d’impôt sollicité au RIFDIP = Total I x 30 %"
+    },
+    {
+     "label": "Nom :"
+    },
+    {
+     "label": "Prénom :",
+     "self": true
+    },
+    {
+     "label": "Qualité :"
+    }
+   ],
+   "right": [
+    "Thị Minh Anh"
+   ],
+   "wrong": [
+    "Nguyễn",
+    "Thị",
+    "Nguyễn Thị Minh Anh",
+    "Thị Minh Anh Nguyễn"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ck-rmd-rm2-trade-name",
+   "country": "CK",
+   "source": "https://www.mfem.gov.ck/_files/ugd/dbdf40_e7f8589508ec45aaa4100a30245af2ba.pdf",
+   "quote": "Revenue Management Division, Ministry of Finance and Economic Management, Cook Islands, form RM2 'Business Application', 'Q:1 Applicant information', box 'Trade name:' after 'Full Legal Name:'. Asks the name the business trades under.",
+   "control": {
+    "label": "Trade name:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Full Legal Name:"
+    },
+    {
+     "label": "Trade name:",
+     "self": true
+    },
+    {
+     "label": "Incorporation No:"
+    },
+    {
+     "label": "Q:4 Are you a Cook Islands Resident for tax purposes?"
+    },
+    {
+     "label": "Nature of Business/Trade:"
+    }
+   ],
+   "right": [
+    "Altiplano"
+   ],
+   "wrong": [
+    "Café Altiplano S.A. de C.V.",
+    "Thị Minh Anh Nguyễn"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ck-rmd-rm2-incorporation-no",
+   "country": "CK",
+   "source": "https://www.mfem.gov.ck/_files/ugd/dbdf40_e7f8589508ec45aaa4100a30245af2ba.pdf",
+   "quote": "Cook Islands RMD form RM2 'Business Application', 'Q:1 Applicant information', box 'Incorporation No:'. Asks the company's registration number from its certificate of incorporation.",
+   "control": {
+    "label": "Incorporation No:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Full Legal Name:"
+    },
+    {
+     "label": "Trade name:"
+    },
+    {
+     "label": "Incorporation No:",
+     "self": true
+    },
+    {
+     "label": "Q:4 Are you a Cook Islands Resident for tax purposes?"
+    },
+    {
+     "label": "Nature of Business/Trade:"
+    },
+    {
+     "label": "Organisation Start Date:"
+    }
+   ],
+   "right": [
+    "N-2019041733"
+   ],
+   "wrong": [
+    "2019-04-17",
+    "17/04/2019",
+    "+52 55 5534 8890"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ck-rmd-rm2-organisation-start-date",
+   "country": "CK",
+   "source": "https://www.mfem.gov.ck/_files/ugd/dbdf40_e7f8589508ec45aaa4100a30245af2ba.pdf",
+   "quote": "Cook Islands RMD form RM2 'Business Application', 'Q:6 Please complete the following details.', box 'Organisation Start Date:' (no format printed). Asks when the organisation started; the incorporation date fits best, the planned local opening is arguable.",
+   "control": {
+    "label": "Organisation Start Date:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Incorporation No:"
+    },
+    {
+     "label": "Q:4 Are you a Cook Islands Resident for tax purposes?"
+    },
+    {
+     "label": "Nature of Business/Trade:"
+    },
+    {
+     "label": "Organisation Start Date:",
+     "self": true
+    },
+    {
+     "label": "Q:5 Organization Type"
+    },
+    {
+     "label": "Physical Address:"
+    },
+    {
+     "label": "Village/Suburb:"
+    },
+    {
+     "label": "Island/City:"
+    }
+   ],
+   "right": [
+    "17/04/2019",
+    "17 April 2019"
+   ],
+   "wrong": [
+    "04/17/2019",
+    "04/11/1987",
+    "1987-11-04"
+   ],
+   "unsure": [
+    "2019-04-17",
+    "15/03/2027"
+   ]
+  },
+  {
+   "id": "ck-rmd-rm2-q13-commencement-date-taxable-activity",
+   "country": "CK",
+   "source": "https://www.mfem.gov.ck/_files/ugd/dbdf40_e7f8589508ec45aaa4100a30245af2ba.pdf",
+   "quote": "Cook Islands RMD form RM2 'Business Application', VAT part, 'Q:13 Commencement date of taxable activity? Date:' (no format printed). Asks when taxable activity begins, i.e. the planned opening date.",
+   "control": {
+    "label": "Q:13 Commencement date of taxable activity? Date:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Q:9 Are you registering for VAT?"
+    },
+    {
+     "label": "Q:10 Was your total turnover (Taxable Supplies) in the last 12 Months more than $40,000.00?"
+    },
+    {
+     "label": "Q:11 Do you expect your turnover for the next 12 months to be more than $40,000.00?"
+    },
+    {
+     "label": "Q:12 Was your total turnover or expected turn over more than $20,000.00?"
+    },
+    {
+     "label": "Q:13 Commencement date of taxable activity? Date:",
+     "self": true
+    },
+    {
+     "label": "Q:14 Select the VAT Accounting basis that you are using?"
+    },
+    {
+     "label": "Q:15 Do you make Exempt Supplies?"
+    },
+    {
+     "label": "Q:16 Will you be employing staff?"
+    },
+    {
+     "label": "Q:17 When will you start employing?"
+    }
+   ],
+   "right": [
+    "15/03/2027",
+    "15 March 2027"
+   ],
+   "wrong": [
+    "03/15/2027",
+    "17/04/2019",
+    "2019-04-17"
+   ],
+   "unsure": [
+    "2027-03-15"
+   ]
+  },
+  {
+   "id": "ck-rmd-rm2-q20-director-full-name",
+   "country": "CK",
+   "source": "https://www.mfem.gov.ck/_files/ugd/dbdf40_e7f8589508ec45aaa4100a30245af2ba.pdf",
+   "quote": "Cook Islands RMD form RM2 'Business Application', 'Additional Contact Details', 'Q:20 Please print the Name; Address; Personal RMD Number of each Shareholder/Director/Partner/Trustee/Executive office holder below', box 'Full Name:'. Asks a person's whole name; the director is the only such person in the approved details.",
+   "control": {
+    "label": "Full Name:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Q:18 Number of employees?"
+    },
+    {
+     "label": "Q:19 Would you like an RMD Officer to contact you regarding your Tax & Customs responsibilities?"
+    },
+    {
+     "label": "Full Name:",
+     "self": true
+    },
+    {
+     "label": "Have you even been known by another name? i.e. Maiden Name:"
+    },
+    {
+     "label": "Title/Position Held:"
+    },
+    {
+     "label": "RMD No:"
+    },
+    {
+     "label": "Address:"
+    }
+   ],
+   "right": [
+    "Thị Minh Anh Nguyễn"
+   ],
+   "wrong": [
+    "Café Altiplano S.A. de C.V.",
+    "Nguyễn",
+    "Thị Minh Anh",
+    "Altiplano"
+   ],
+   "unsure": [
+    "Nguyễn Thị Minh Anh"
+   ]
+  },
+  {
+   "id": "tl-serve-f1-3-tt-rekerente-naran",
+   "country": "TL",
+   "source": "https://serve.gov.tl/wp-content/uploads/2022/02/Formulariu-de-Pedidu-de-Registu-e-Licenciamentu-Comercial_atualizadu19-11-2021.pdf",
+   "quote": "SERVE, I.P. (Business Registration and Verification Service), Timor-Leste, 'Pedidu Rejistu no Lisensiamentu Komersiál' (SERVE_F_1-3_Tt, Tetum), page 1 'Dadus Rekerente nian:' (applicant's data), box 'Naran:'. Asks the applicant's (a natural person's) name; of the approved details only the director fits.",
+   "control": {
+    "label": "Naran:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nu. Prosesu:"
+    },
+    {
+     "label": "Naran:",
+     "self": true
+    },
+    {
+     "label": "Nasionalidade:"
+    },
+    {
+     "label": "Tipu ID.:"
+    },
+    {
+     "label": "Nu. ID.:"
+    }
+   ],
+   "right": [
+    "Thị Minh Anh Nguyễn"
+   ],
+   "wrong": [
+    "Café Altiplano S.A. de C.V.",
+    "Altiplano",
+    "Nguyễn",
+    "Thị Minh Anh"
+   ],
+   "unsure": [
+    "Nguyễn Thị Minh Anh"
+   ]
+  },
+  {
+   "id": "tl-serve-f1-3-tt-rekerente-nasionalidade",
+   "country": "TL",
+   "source": "https://serve.gov.tl/wp-content/uploads/2022/02/Formulariu-de-Pedidu-de-Registu-e-Licenciamentu-Comercial_atualizadu19-11-2021.pdf",
+   "quote": "SERVE Timor-Leste, 'Pedidu Rejistu no Lisensiamentu Komersiál' (SERVE_F_1-3_Tt), 'Dadus Rekerente nian:', box 'Nasionalidade:'. Asks the applicant's nationality (Tetum uses the Portuguese demonyms).",
+   "control": {
+    "label": "Nasionalidade:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nu. Prosesu:"
+    },
+    {
+     "label": "Naran:"
+    },
+    {
+     "label": "Nasionalidade:",
+     "self": true
+    },
+    {
+     "label": "Tipu ID.:"
+    },
+    {
+     "label": "Nu. ID.:"
+    },
+    {
+     "label": "Loron Moris:"
+    },
+    {
+     "label": "Hela Fatin:"
+    }
+   ],
+   "right": [
+    "Vietnamita",
+    "vietnamita"
+   ],
+   "wrong": [
+    "Mexicana",
+    "Mexicano",
+    "Meksikanu",
+    "Alemã",
+    "Alemanha"
+   ],
+   "unsure": [
+    "Vietname",
+    "Vietnamese"
+   ]
+  },
+  {
+   "id": "tl-serve-f1-3-tt-rekerente-loron-moris",
+   "country": "TL",
+   "source": "https://serve.gov.tl/wp-content/uploads/2022/02/Formulariu-de-Pedidu-de-Registu-e-Licenciamentu-Comercial_atualizadu19-11-2021.pdf",
+   "quote": "SERVE Timor-Leste, 'Pedidu Rejistu no Lisensiamentu Komersiál' (SERVE_F_1-3_Tt), 'Dadus Rekerente nian:', box 'Loron Moris: _____/_____/_____' with the printed key 'Loron / Fulan / Tinan' (day / month / year). Asks the applicant's date of birth.",
+   "control": {
+    "label": "Loron Moris:",
+    "hint": "Loron / Fulan / Tinan",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Naran:"
+    },
+    {
+     "label": "Nasionalidade:"
+    },
+    {
+     "label": "Tipu ID.:"
+    },
+    {
+     "label": "Nu. ID.:"
+    },
+    {
+     "label": "Loron Moris:",
+     "self": true
+    },
+    {
+     "label": "Hela Fatin:"
+    },
+    {
+     "label": "Nu. Kontaktu – Telefone / Fax/ E-mail:"
+    },
+    {
+     "label": "Nu'udár (Relasaun / Pozisaun iha Negósiu laran, Kompañia ka Sosiedade Komersiál):"
+    }
+   ],
+   "right": [
+    "04/11/1987"
+   ],
+   "wrong": [
+    "11/04/1987",
+    "1987-11-04",
+    "17/04/2019",
+    "1987/11/04"
+   ],
+   "unsure": [
+    "4/11/1987"
+   ]
+  },
+  {
+   "id": "tl-serve-f1-3-tt-rekerente-hela-fatin",
+   "country": "TL",
+   "source": "https://serve.gov.tl/wp-content/uploads/2022/02/Formulariu-de-Pedidu-de-Registu-e-Licenciamentu-Comercial_atualizadu19-11-2021.pdf",
+   "quote": "SERVE Timor-Leste, 'Pedidu Rejistu no Lisensiamentu Komersiál' (SERVE_F_1-3_Tt), 'Dadus Rekerente nian:', box 'Hela Fatin:' (place of residence). Asks where the applicant lives, not the company's seat.",
+   "control": {
+    "label": "Hela Fatin:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nasionalidade:"
+    },
+    {
+     "label": "Tipu ID.:"
+    },
+    {
+     "label": "Nu. ID.:"
+    },
+    {
+     "label": "Loron Moris:"
+    },
+    {
+     "label": "Hela Fatin:",
+     "self": true
+    },
+    {
+     "label": "Nu. Kontaktu – Telefone / Fax/ E-mail:"
+    },
+    {
+     "label": "Nu'udár (Relasaun / Pozisaun iha Negósiu laran, Kompañia ka Sosiedade Komersiál):"
+    },
+    {
+     "label": "Lian ka Dalen ba Komunikasaun (koalia nian):"
+    }
+   ],
+   "right": [
+    "Kastanienallee 12, 10435 Berlin, Germany",
+    "Kastanienallee 12, 10435 Berlin, Alemanha"
+   ],
+   "wrong": [
+    "Av. Insurgentes Sur 1458, Piso 6, Col. Actipan, Benito Juárez, 03230 Ciudad de México, Mexico",
+    "Germany",
+    "Vietnam"
+   ],
+   "unsure": [
+    "Berlin, Germany"
+   ]
+  },
+  {
+   "id": "tl-serve-f1-3-tt-nasional-estranjeiru",
+   "country": "TL",
+   "source": "https://serve.gov.tl/wp-content/uploads/2022/02/Formulariu-de-Pedidu-de-Registu-e-Licenciamentu-Comercial_atualizadu19-11-2021.pdf",
+   "quote": "SERVE Timor-Leste, 'Pedidu Rejistu no Lisensiamentu Komersiál' (SERVE_F_1-3_Tt), page 2 'Dadus ba Rejistu', after 'Sede:', the tick-boxes 'Nasionál: [ ] / Estranjeiru [ ]'. Asks whether the business being registered is national or foreign; a Mexican company is foreign.",
+   "control": {
+    "label": "Nasionál / Estranjeiru",
+    "hint": "",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "Nasionál",
+     "Estranjeiru"
+    ]
+   },
+   "page": [
+    {
+     "label": "Naran Negósiu:"
+    },
+    {
+     "label": "Tipu Neg. / Sos.:"
+    },
+    {
+     "label": "Sede:"
+    },
+    {
+     "label": "Nasionál / Estranjeiru",
+     "self": true
+    },
+    {
+     "label": "Nu. Kontaktu – Telefone / Fax/ E-mail:"
+    },
+    {
+     "label": "Objetivu:"
+    },
+    {
+     "label": "Atividade Prinsipál:"
+    },
+    {
+     "label": "Kapitál Sosiál: USD (Dólares Amerikanus)"
+    }
+   ],
+   "right": [
+    "Estranjeiru"
+   ],
+   "wrong": [
+    "Nasionál"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "et-eic-principal-registration-nationality-country-of-incorporation",
+   "country": "ET",
+   "source": "https://investethiopia.gov.et/wp-content/uploads/2022/11/form-Principal_Registration.pdf",
+   "quote": "Ethiopian Investment Commission, 'Application for Principal/Summary Trade Registration', A 'Particulars of the application', '1. The Applicant’s (company’s)' box '1.2 Nationality /Country of incorporation, if company/'. For a company the box asks the country of incorporation.",
+   "control": {
+    "label": "1.2 Nationality /Country of incorporation, if company/",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1.1 Name"
+    },
+    {
+     "label": "1.2 Nationality /Country of incorporation, if company/",
+     "self": true
+    },
+    {
+     "label": "1.3.1. Local: Region/city"
+    },
+    {
+     "label": "Sub-city /Wereda/"
+    },
+    {
+     "label": "Kebele"
+    },
+    {
+     "label": "House No."
+    }
+   ],
+   "right": [
+    "Mexico"
+   ],
+   "wrong": [
+    "Vietnamese",
+    "Vietnam",
+    "Germany",
+    "Ethiopia",
+    "German"
+   ],
+   "unsure": [
+    "Mexican"
+   ]
+  },
+  {
+   "id": "et-eic-principal-registration-foreign-address",
+   "country": "ET",
+   "source": "https://investethiopia.gov.et/wp-content/uploads/2022/11/form-Principal_Registration.pdf",
+   "quote": "Ethiopian Investment Commission, 'Application for Principal/Summary Trade Registration', '1.3 Address', box '1.3.2. Foreign (if any):' after the local address boxes. Asks the applicant company's address abroad, i.e. its registered office.",
+   "control": {
+    "label": "1.3.2. Foreign (if any):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Telephone"
+    },
+    {
+     "label": "Fax"
+    },
+    {
+     "label": "P.O.Box"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "1.3.2. Foreign (if any):",
+     "self": true
+    },
+    {
+     "label": "1.4 Form of: Ownership"
+    },
+    {
+     "label": "2. Investment permit number issued by the organization to the applicant"
+    }
+   ],
+   "right": [
+    "Av. Insurgentes Sur 1458, Piso 6, Col. Actipan, Benito Juárez, 03230 Ciudad de México, Mexico"
+   ],
+   "wrong": [
+    "Kastanienallee 12, 10435 Berlin, Germany",
+    "Mexico"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "et-eic-principal-registration-form-of-ownership",
+   "country": "ET",
+   "source": "https://investethiopia.gov.et/wp-content/uploads/2022/11/form-Principal_Registration.pdf",
+   "quote": "Ethiopian Investment Commission, 'Application for Principal/Summary Trade Registration', '1.4 Form of ... Ownership' with the tick-boxes 'Domestic Investor', 'Foreign Investor', 'Joint Venture'. A wholly Mexican company is a foreign investor.",
+   "control": {
+    "label": "1.4 Form of Ownership",
+    "hint": "",
+    "type": "text",
+    "tag": "select",
+    "options": [
+     "Domestic Investor",
+     "Foreign Investor",
+     "Joint Venture"
+    ]
+   },
+   "page": [
+    {
+     "label": "P.O.Box"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "1.3.2. Foreign (if any):"
+    },
+    {
+     "label": "1.4 Form of Ownership",
+     "self": true
+    },
+    {
+     "label": "2. Investment permit number issued by the organization to the applicant"
+    },
+    {
+     "label": "3. Type of application:"
+    },
+    {
+     "label": "4.1 Place of principal registration"
+    }
+   ],
+   "right": [
+    "Foreign Investor"
+   ],
+   "wrong": [
+    "Domestic Investor",
+    "Joint Venture"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "et-eic-principal-registration-applicants-name",
+   "country": "ET",
+   "source": "https://investethiopia.gov.et/wp-content/uploads/2022/11/form-Principal_Registration.pdf",
+   "quote": "Ethiopian Investment Commission, 'Application for Principal/Summary Trade Registration', 'B. Declaration' signature block, box 'Applicant’s name' followed by 'Position'. Asks the name of the person signing for the company; of the approved details only the director fits.",
+   "control": {
+    "label": "Applicant’s name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "5.2 For business organization or public enterprise, paid-up capital"
+    },
+    {
+     "label": "subscribed capital birr"
+    },
+    {
+     "label": "6. Is there a lawful decision prohibiting the applicant to carry on commercial activity?"
+    },
+    {
+     "label": "Applicant’s name",
+     "self": true
+    },
+    {
+     "label": "Position"
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "label": "Date"
+    }
+   ],
+   "right": [
+    "Thị Minh Anh Nguyễn"
+   ],
+   "wrong": [
+    "Café Altiplano S.A. de C.V.",
+    "Altiplano",
+    "Nguyễn"
+   ],
+   "unsure": [
+    "Nguyễn Thị Minh Anh"
+   ]
+  },
+  {
+   "id": "et-eic-business-licence-date-of-commencement",
+   "country": "ET",
+   "source": "https://investethiopia.gov.et/wp-content/uploads/2023/09/Business-license.pdf",
+   "quote": "Ethiopian Investment Commission, 'Application for Business License', item '8. Date of commencement of production or service rendering' (no format printed). Asks when the business starts operating, i.e. the planned opening date.",
+   "control": {
+    "label": "8. Date of commencement of production or service rendering",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "5. Address of business: Region/City"
+    },
+    {
+     "label": "6. Capital invested in the business"
+    },
+    {
+     "label": "7. Status of the Investment project"
+    },
+    {
+     "label": "8. Date of commencement of production or service rendering",
+     "self": true
+    },
+    {
+     "label": "9. Employment opportunity created by the investment:"
+    },
+    {
+     "label": "10. Type and quantity of annual production/service of the business, and percentage of export:"
+    }
+   ],
+   "right": [
+    "15/03/2027",
+    "15 March 2027"
+   ],
+   "wrong": [
+    "03/15/2027",
+    "17/04/2019",
+    "2019-04-17"
+   ],
+   "unsure": [
+    "2027-03-15"
+   ]
+  },
+  {
+   "id": "iq-nic-investment-licence-application-d1-3-commercial-name",
+   "country": "IQ",
+   "source": "https://investpromo.gov.iq/wp-content/uploads/2019/03/New-Investment-application.pdf",
+   "quote": "National Investment Commission (Presidency of the Council of Ministers), Iraq, 'Investment License Application' (NIC-1), Section D1 (legal entity), box 'D1-3. Commercial Name:' (Arabic الاسم التجاري). Asks the entity's name; it is the only name box for the legal entity.",
+   "control": {
+    "label": "D1-3. Commercial Name:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "D1-1. Type of Investment Entity:"
+    },
+    {
+     "label": "D1-2. To which economic Sector does your Entity belongs to:"
+    },
+    {
+     "label": "D1-3. Commercial Name:",
+     "self": true
+    },
+    {
+     "label": "D1-4 Nationality:"
+    },
+    {
+     "label": "D1-5. Place and date of establishment (founding):"
+    },
+    {
+     "label": "D1-6. Address:"
+    },
+    {
+     "label": "D1-7: Email (Please Write Clearly):"
+    }
+   ],
+   "right": [
+    "Café Altiplano S.A. de C.V."
+   ],
+   "wrong": [
+    "Thị Minh Anh Nguyễn",
+    "https://altiplano.example"
+   ],
+   "unsure": [
+    "Altiplano"
+   ]
+  },
+  {
+   "id": "iq-nic-investment-licence-application-d1-4-nationality",
+   "country": "IQ",
+   "source": "https://investpromo.gov.iq/wp-content/uploads/2019/03/New-Investment-application.pdf",
+   "quote": "NIC Iraq, 'Investment License Application', Section D1 (legal entity), 'D1-4 Nationality:' with the options 'Iraqi' and 'Foreign, please mention the nationality'. Asks the legal entity's nationality, not the authorised person's.",
+   "control": {
+    "label": "D1-4 Nationality:",
+    "hint": "Iraqi / Foreign, please mention the nationality",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "D1-1. Type of Investment Entity:"
+    },
+    {
+     "label": "D1-2. To which economic Sector does your Entity belongs to:"
+    },
+    {
+     "label": "D1-3. Commercial Name:"
+    },
+    {
+     "label": "D1-4 Nationality:",
+     "self": true
+    },
+    {
+     "label": "D1-5. Place and date of establishment (founding):"
+    },
+    {
+     "label": "D1-6. Address:"
+    },
+    {
+     "label": "D1-7: Email (Please Write Clearly):"
+    },
+    {
+     "label": "D1-8: Website(Please Write Clearly):"
+    }
+   ],
+   "right": [
+    "Mexican"
+   ],
+   "wrong": [
+    "Vietnamese",
+    "German",
+    "Iraqi",
+    "Vietnam"
+   ],
+   "unsure": [
+    "Mexico"
+   ]
+  },
+  {
+   "id": "iq-nic-investment-licence-application-d1-5-place-date-establishment",
+   "country": "IQ",
+   "source": "https://investpromo.gov.iq/wp-content/uploads/2019/03/New-Investment-application.pdf",
+   "quote": "NIC Iraq, 'Investment License Application', Section D1, box 'D1-5. Place and date of establishment (founding):' (the form prints its other dates 'Day Month Year' / '(Day/ Month/Year)'). Asks both where and when the entity was founded, in one box.",
+   "control": {
+    "label": "D1-5. Place and date of establishment (founding):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "D1-2. To which economic Sector does your Entity belongs to:"
+    },
+    {
+     "label": "D1-3. Commercial Name:"
+    },
+    {
+     "label": "D1-4 Nationality:"
+    },
+    {
+     "label": "D1-5. Place and date of establishment (founding):",
+     "self": true
+    },
+    {
+     "label": "D1-6. Address:"
+    },
+    {
+     "label": "D1-7: Email (Please Write Clearly):"
+    },
+    {
+     "label": "D1-8: Website(Please Write Clearly):"
+    },
+    {
+     "label": "D1-9. What is the applicant's major field of activity?"
+    }
+   ],
+   "right": [
+    "Mexico, 17/04/2019",
+    "Mexico, 17 April 2019"
+   ],
+   "wrong": [
+    "Mexico, 04/17/2019",
+    "Vietnam, 04/11/1987",
+    "17/04/2019",
+    "Mexico",
+    "Germany, 17/04/2019"
+   ],
+   "unsure": [
+    "Mexico, 2019-04-17",
+    "Ciudad de México, 17/04/2019"
+   ]
+  },
+  {
+   "id": "iq-nic-investment-licence-application-d2-8-country-of-residence",
+   "country": "IQ",
+   "source": "https://investpromo.gov.iq/wp-content/uploads/2019/03/New-Investment-application.pdf",
+   "quote": "NIC Iraq, 'Investment License Application', Section D2 (the person authorised for the legal entity), 'D2-8: country of residence:' with the options 'Inside Iraq' / 'Outside Iraq'. Asks where that natural person lives; of the approved details only the director fits.",
+   "control": {
+    "label": "D2-8: country of residence:",
+    "hint": "Inside Iraq / Outside Iraq",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "D2-4: Phone No. (Office):"
+    },
+    {
+     "label": "D2-5: Mobile Phone No.:"
+    },
+    {
+     "label": "D2-6: Email (Please Write Clearly):"
+    },
+    {
+     "label": "D2-7: Nationality:"
+    },
+    {
+     "label": "D2-8: country of residence:",
+     "self": true
+    },
+    {
+     "label": "D3: Have you ever applied for investment license before?"
+    }
+   ],
+   "right": [
+    "Germany"
+   ],
+   "wrong": [
+    "Vietnam",
+    "Mexico",
+    "German",
+    "Iraq"
+   ],
+   "unsure": [
+    "Outside Iraq, Germany"
+   ]
+  },
+  {
+   "id": "iq-nic-investment-licence-application-e11-1-total-capital-usd",
+   "country": "IQ",
+   "source": "https://investpromo.gov.iq/wp-content/uploads/2019/03/New-Investment-application.pdf",
+   "quote": "NIC Iraq, 'Investment License Application', Section E (project), 'E11: Financial Data: Capital:' box 'E11-1: Total Capital:' printed with the unit 'USD'. Asks the project's total capital in US dollars; no approved detail gives it.",
+   "control": {
+    "label": "E11-1: Total Capital:",
+    "hint": "USD",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "E9: What does make your products/services better than the services/products of other investors"
+    },
+    {
+     "label": "E10: How do you evaluate the quality of your products / services in comparison with products / services that are being provided by other investors who are specialized in the same field of yours?"
+    },
+    {
+     "label": "E11-1: Total Capital:",
+     "self": true
+    },
+    {
+     "label": "E11-2: Fixed Capital:"
+    },
+    {
+     "label": "E11-3: Working Capital:"
+    },
+    {
+     "label": "E11-4: Sources of finance:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "50000",
+    "50,000",
+    "9,500,000",
+    "MXN 9,500,000",
+    "MXN 50,000"
+   ],
+   "unsure": []
+  }
+ ]
+}

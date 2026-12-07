@@ -1379,7 +1379,7 @@ export class Worker {
       const value = approved !== undefined && (s.action === "fill" || s.action === "select") && s.part
         ? (here ? (s.action === "fill" ? deriveValue(approved, s.part as Part, here, st.controls, st.url) : derivedOption(approved, s.part as Part, here, st.controls, st.url)) ?? undefined : undefined)
         // a name approved in parts and typed whole ("Ana Luísa Ferreira Costa" in "Full name"), joined again for this page
-        : approved === undefined && s.action === "fill" && s.part === "name_whole" && s.field && here ? composedValue(p, s.field, "name_whole", here) ?? undefined
+        : approved === undefined && s.action === "fill" && s.part === "name_whole" && s.field && here ? composedValue(p, s.field, "name_whole", here, st.controls) ?? undefined
         : approved;
       if ((s.action === "fill" && !s.login && !s.card && value === undefined) || (s.action === "select" && value === undefined && !(s.option && ctx.taught))) return { ok: false, error: "no value" };
       // a taught playbook's checks run in code before a value is typed (the reviewed validators)

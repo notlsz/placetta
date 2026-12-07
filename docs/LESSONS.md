@@ -4552,3 +4552,33 @@ what happened there.
   label puts on it, and the construct form, not only the dictionary form.
 - A box that is unread falls back to taking any approved value, so a word missing from a box's list is a wrong value,
   never only a missed one: test each list with a value that must be refused.
+## 2026-12-07: Dominica's "Later – probably in" took the incorporation month, and St Kitts's "BUSINESS IS INCORPORATED" a "No" to guided tours
+
+**What happened.** A fourth blind set, 69 boxes from 15 more countries, for a Mexican company and its Vietnamese
+director living in Germany ("Thị Minh Anh", "Nguyễn"). Six wrong values went in: the month the company was formed in
+Dominica's "Later – probably in (MM/YY)", the same day in French Polynesia's "Date prévisionnelle de mise en
+exploitation", the planned opening and the director's birthday in Puerto Rico's "Fecha de incorporación o creación", a
+"No" to guided tours in St Kitts and Nevis's "BUSINESS IS INCORPORATED: Y N", and a date alone in Iraq's "Place and date
+of establishment". The business email went in St Vincent's "Telephone:", the website in "Business Name" and Iraq's
+"Commercial Name:". "Name: (Last)" in block letters, "Start date" beside "Date of birth (DD/MM/YY)", "DD / MM / YYYY"
+with spaces, Haiti's "17 avril 2019", Tetum's "Loron Moris" and Ethiopia's signer's "Applicant's name" stayed empty.
+Main filled 46 of its 60 boxes and let 13 wrong or unsure values in.
+
+**Why.** A date's kinds had no word for a date still to come, and the founding and start words were English, German
+and French ("incorporación", "creación", "mise en exploitation" were none). A yes or no about no topic we know went in
+any box with choices, whatever the box asked. Only email and website boxes checked what kind of value they took. The
+part of a name in brackets was cut off with the brackets, a part approved alone had no other writing (so not its
+capitals), a box that names no format ignored the formats the page's other date boxes print, a separator with spaces
+round it was no separator, dates in words were English only, and Haiti's forms were read as Haitian Creole alone.
+
+One first try was wrong and the suites caught it: a phone box refused every link, though "Fax/website" asks for one.
+
+**Rules.**
+- A date still to come ("planned", "probably", "prévisionnelle") never takes a date that has passed.
+- A yes or no about no topic we know answers no question about a topic we know, and an English question only where
+  they share a word; a box in another language is the model's to read.
+- An email or web address goes in no phone or name box unless the box also names it.
+- A name's part may be in brackets ("Name: (Last)"); a part approved alone goes in its own box in any case.
+- A box that names no date format takes the one every other date box on the page prints.
+- A country's offices may write in a language other than its first one (Haiti's, Senegal's and Mali's in French).
+- A name box followed by a position and a signature is a person's: the signer's whole name.

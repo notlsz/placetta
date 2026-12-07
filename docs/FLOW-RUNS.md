@@ -165,6 +165,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: a fourth blind set from 15 more countries, planned dates, topicless yes or no, a page's date format
+
+A separate agent read 69 boxes from official forms of 15 countries and territories no earlier set used (Dominica, Saint
+Vincent, St Kitts and Nevis, Montserrat, the British Virgin Islands, Sint Maarten, Puerto Rico, Haiti, Guernsey,
+Greenland, French Polynesia, the Cook Islands, Timor-Leste, Ethiopia, Iraq), read only and blind, for a Mexican company
+and its Vietnamese director living in Germany. Nothing was filed, submitted or signed. Scored on the open stack before
+any change: 46 of 60 boxes, 60 of 91 right values, 13 wrong or unsure values in (6 wrong), 57 approved values in boxes
+they are wrong for. After general fixes (a planned date never takes a passed one; Spanish, Portuguese and Italian
+founding words; a yes or no about no topic we know answers only its own question; no email or website in a phone or name
+box; a part of a name in brackets, in any case; a page's own date format; spaced separators; dates in words in French,
+Spanish, Portuguese, Italian, German and Dutch; the offices' own languages for 22 countries; a signer's whole name;
+docs/LESSONS.md): 48, 69, 9 (1 wrong) and 49, the second world set's right values 59 to 62, every other set as before.
+The set is test/fixtures/heldout-world-4.json. Still open: demonyms in French and Portuguese ("mexicaine",
+"Vietnamita"), a name and a role in one box ("Nom – prénom et qualité"), a place and a date in one box, Tetum's name
+and address words, a two-digit year where the box prints a four-digit one, and a yes the approved facts imply
+("BUSINESS IS INCORPORATED: Y").
+
 ### 2026-12-07: a third blind set from 17 more countries, whole names in any script, and whose phone
 
 A separate agent read 66 boxes from official forms of 17 countries no earlier set used (Tanzania, Zambia, Rwanda, Côte

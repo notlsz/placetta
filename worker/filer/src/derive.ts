@@ -69,20 +69,20 @@ function eraYear(t: Ymd, text: string): number | null {
 
 // The words for a date's parts, in the languages agency forms use. Tokens are whole words of the field's label, name,
 // id and hint, lower-cased, so "Days open per week" or "Preferred inspection day" never reads as a date's day.
-const DAY = new Set(["day", "dd", "jour", "jj", "dia", "día", "tag", "tt", "giorno", "gg", "dag", "dzień", "dzien", "den", "день", "дд", "日", "일", "gün", "nap", "hari", "ngày", "päivä", "pp", "يوم", "اليوم", "יום", "روز"]);
-const MONTH = new Set(["month", "mm", "mois", "mes", "mês", "monat", "mese", "maand", "månad", "miesiąc", "miesiac", "měsíc", "месяц", "мм", "月", "월", "ay", "hó", "bulan", "tháng", "kuukausi", "kk", "شهر", "الشهر", "חודש", "ماه"]);
-const YEAR = new Set(["year", "yyyy", "yy", "année", "annee", "ano", "año", "jahr", "jjjj", "anno", "jaar", "år", "rok", "rrrr", "год", "гггг", "年", "년", "yıl", "év", "tahun", "năm", "vuosi", "vvvv", "aaaa", "åååå", "سنة", "السنة", "سنه", "שנה", "שנת", "سال"]);
+const DAY = new Set(["day", "loron", "dd", "jour", "jj", "dia", "día", "tag", "tt", "giorno", "gg", "dag", "dzień", "dzien", "den", "день", "дд", "日", "일", "gün", "nap", "hari", "ngày", "päivä", "pp", "يوم", "اليوم", "יום", "روز"]);
+const MONTH = new Set(["month", "fulan", "mm", "mois", "mes", "mês", "monat", "mese", "maand", "månad", "miesiąc", "miesiac", "měsíc", "месяц", "мм", "月", "월", "ay", "hó", "bulan", "tháng", "kuukausi", "kk", "شهر", "الشهر", "חודש", "ماه"]);
+const YEAR = new Set(["year", "tinan", "yyyy", "yy", "année", "annee", "ano", "año", "jahr", "jjjj", "anno", "jaar", "år", "rok", "rrrr", "год", "гггг", "年", "년", "yıl", "év", "tahun", "năm", "vuosi", "vvvv", "aaaa", "åååå", "سنة", "السنة", "سنه", "שנה", "שנת", "سال"]);
 /** Words that only name a date's day when they stand in a date's order ("Число, месяц, год"): "число" alone is "number". */
 const ORDER_DAY = new Set(["число"]);
 /** A field about a date: its words say so. */
-const DATE_WORD = /date|datum|fecha|\bdata\b|dob|birth|born|naissance|nacimiento|nascimento|nascita|geburt|urodzenia|рожд|дата|日期|年月日|生年月日|생년월일|날짜|tarih|tanggal|ngày|päivämäärä|syntym|fr\.o\.m|från|t\.o\.m|desde|since|commenc|started|effective|n[ée]\(?e?\)?\s+le\b|geboren|nacid[oa]|nat[oa] il|born on|تاريخ|تاریخ|ميلاد|تولد|תאריך|לידה/i;
+const DATE_WORD = /date|datum|fecha|loron moris|\bdata\b|dob|birth|born|naissance|nacimiento|nascimento|nascita|geburt|urodzenia|рожд|дата|日期|年月日|生年月日|생년월일|날짜|tarih|tanggal|ngày|päivämäärä|syntym|fr\.o\.m|från|t\.o\.m|desde|since|commenc|started|effective|n[ée]\(?e?\)?\s+le\b|geboren|nacid[oa]|nat[oa] il|born on|تاريخ|تاریخ|ميلاد|تولد|תאריך|לידה/i;
 
 // Words that name a period, not a date's part: "Fiscal year end date" is a whole date, as are "Fecha de inicio del año
 // fiscal", "Day care license start date" and "Tag expiration date". The part word goes; the rest of the label stays.
 const YEAR_BEFORE = new Set(["fiscal", "financial", "tax", "taxable", "accounting", "calendar", "school", "academic", "reporting", "income", "budget", "assessment", "plan", "policy", "license", "licence", "mali", "üzleti", "финансовый", "отчетный", "отчётный", "налоговый", "учебный", "календарный"]);
 const YEAR_AFTER = new Set(["fiscal", "fiscale", "contable", "contábil", "contabil", "escolar", "lectivo", "letivo", "scolaire", "civil", "civile", "gravable", "tributario", "tributário", "finanziario", "podatkowy", "obrotowy", "szkolny", "kalendarzowy", "pajak", "buku", "anggaran", "ajaran", "tài", "học", "المالية", "مالية", "مالی", "مالي", "המס", "מס", "כספים", "הכספים", "לימודים"]);
 const END = new Set(["end", "ending", "ended"]);
-const DAY_AFTER = new Set(["care", "camp", "spa", "center", "centre", "nursery", "school", "program", "programme", "trip", "labor", "labour", "shelter", "habilitation", "use", "treatment", "הולדת", "تولد"]);
+const DAY_AFTER = new Set(["moris", "care", "camp", "spa", "center", "centre", "nursery", "school", "program", "programme", "trip", "labor", "labour", "shelter", "habilitation", "use", "treatment", "הולדת", "تولد"]);
 const TAG_AFTER = new Set(["expiration", "expiry", "expires", "expire", "exp", "expiring", "number", "no", "num", "nbr", "renewal", "registration", "plate", "id", "type", "sticker", "issue", "issued", "color", "colour", "decal", "capacity"]);
 const TAG_BEFORE = new Set(["license", "licence", "vehicle", "plate", "dog", "cat", "pet", "rabies", "name", "price", "asset", "registration", "temporary", "temp", "ear", "livestock", "animal", "boat", "trailer"]);
 function periodless(ws: string[]): string[] {
@@ -142,7 +142,8 @@ const groupOf = (g: string) => FMT_GROUP.find(([re]) => re.test(g.toLowerCase())
  *  or a box guide with a letter per box ("D D M M Y Y Y Y": eight digits, no separators). */
 function letterFormat(text0: string): DateFormat | null {
   const text = text0.replace(/(?<![\p{L}])\p{L}(?: \p{L}){5,7}(?![\p{L}])/gu, (g) => g.replace(/ /g, ""));
-  for (const m of text.matchAll(/(?<![\p{L}])([\p{L}]{1,4})([/.\-\s])([\p{L}]{1,4})\2([\p{L}]{1,4})(?![\p{L}])/gu)) {
+  // a separator may have spaces round it ("DD / MM / YYYY" on Montserrat's loan form)
+  for (const m of text.matchAll(/(?<![\p{L}])([\p{L}]{1,4})( ?[/.\-] ?|\s)([\p{L}]{1,4})\2([\p{L}]{1,4})(?![\p{L}])/gu)) {
     const gs = [m[1], m[3], m[4]].map(groupOf);
     if (gs.some((g) => !g) || new Set(gs.map((g) => g![1])).size !== 3) continue;
     const y = gs.find((g) => g![1] === "year")!;
@@ -223,13 +224,48 @@ export function numericOrder(site?: string): "dmy" | "mdy" | null {
   const k = siteCountry(site);
   return !k || k === "CA" ? null : MONTH_FIRST.has(k) ? "mdy" : "dmy";
 }
-export function dateRenderings(t: Ymd, f: DateFormat, text = "", order: "dmy" | "mdy" | null = null): string[] {
+type NumFormat = Exclude<DateFormat, "iso" | "free">;
+/** The whole dates the form's other boxes print a format for, day and month in numbers, the year not first: a box
+ *  that names none takes its dates in their order ("a) Date of incorporation:" on the Virgin Islands' trade licence
+ *  form, below "Date of Birth: (Month/Day/Year)"), before the order the site's country writes. */
+function pageFormats(c: FieldText, page: FieldText[]): NumFormat[] {
+  const out: NumFormat[] = [];
+  for (const b of page) {
+    if (b === c || b.tag === "select") continue;
+    const f = dateFormat(b);
+    if (typeof f !== "object" || !f || f.era || f.month) continue;
+    if (f.order.length !== 3 || f.order[0] === "year") continue;
+    out.push(f);
+  }
+  return out;
+}
+const orderOf = (f: NumFormat): "dmy" | "mdy" => (f.order.indexOf("day") < f.order.indexOf("month") ? "dmy" : "mdy");
+// the months by name in the languages forms most often write a date in words, and how each writes the date
+const MONTHS_IN: Record<string, string[]> = {
+  fr: "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(" "),
+  es: "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" "),
+  pt: "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split(" "),
+  it: "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split(" "),
+  de: "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split(" "),
+  nl: "januari februari maart april mei juni juli augustus september oktober november december".split(" "),
+};
+const DATE_IN: Record<string, (d: number, m: string, y: number) => string[]> = {
+  fr: (d, m, y) => [`${d === 1 ? "1er" : d} ${m} ${y}`, `${d} ${m} ${y}`],
+  es: (d, m, y) => [`${d} de ${m} de ${y}`, `${d} ${m} ${y}`],
+  pt: (d, m, y) => [`${d} de ${m} de ${y}`, `${d} ${m} ${y}`],
+  it: (d, m, y) => [`${d} ${m} ${y}`],
+  de: (d, m, y) => [`${d}. ${m} ${y}`],
+  nl: (d, m, y) => [`${d} ${m} ${y}`],
+};
+export function dateRenderings(t: Ymd, f: DateFormat, text = "", order: "dmy" | "mdy" | null = null, langs: string[] = []): string[] {
   const iso = `${t.y}-${pad(t.m)}-${pad(t.d)}`;
   if (f === "iso") return [iso];
   const num = (k: DatePart, padded: boolean, year: 2 | 4) => k === "year" ? (year === 2 ? String(t.y).slice(2) : String(t.y)) : padded ? pad(t[k === "day" ? "d" : "m"]) : String(t[k === "day" ? "d" : "m"]);
   if (f === "free") {
     const out = [iso, `${t.y}/${pad(t.m)}/${pad(t.d)}`, `${t.y}年${t.m}月${t.d}日`];
     for (const name of [monthName(t.m, "long"), monthName(t.m, "short")]) out.push(`${name} ${t.d}, ${t.y}`, `${t.d} ${name} ${t.y}`, `${pad(t.d)} ${name} ${t.y}`);
+    // and in words in the form's own language ("17 avril 2019" on Haiti's tax form)
+    for (const l of langs) { const name = MONTHS_IN[l]?.[t.m - 1]; if (name) out.push(...DATE_IN[l](t.d, name, t.y)); }
     // without a stated order, numbers only where they read one way, and in the order the form's country writes them
     // (a Ugandan or Papua New Guinean form never gets 11/23/1986, a US one never 23/11/1986)
     if (oneReading(t)) for (const sep of ["/", ".", "-"]) for (const p of [true, false]) {
@@ -243,7 +279,7 @@ export function dateRenderings(t: Ymd, f: DateFormat, text = "", order: "dmy" | 
     if (ey === null) return [];
     return [...new Set([`${f.era}${ey}年${t.m}月${t.d}日`, `${ey}年${t.m}月${t.d}日`, `${f.era}${ey}年${pad(t.m)}月${pad(t.d)}日`])];
   }
-  const seps = f.sep === null ? ["/", ".", "-", " "] : [f.sep];
+  const seps = f.sep === null ? ["/", ".", "-", " "] : f.sep.trim() && f.sep !== f.sep.trim() ? [f.sep, f.sep.trim()] : [f.sep];
   const pads = f.sep === null || !f.pad ? [true, false] : [true];
   const out: string[] = [];
   const part = (k: DatePart, p: boolean) => {
@@ -275,9 +311,12 @@ const YEARLY = /year[- ]?end|fiscal|financial year|accounting (?:reference|year|
 // goes in "Date of incorporation", nor a director's birthday in "Date of establishment", nor a company's incorporation
 // in a branch's local "Date immatriculation RCS".
 const DATE_KINDS: [string, RegExp][] = [
-  ["birth", /(?<![\p{L}])(birth\p{L}*|born|dob|d\.o\.b\.?|naissance|n[ée]\(?e?\)?\s+le|nacimiento|nacid[oa]|nascimento|nascita|nat[oa] il|geburt\p{L}*|geboren|geboorte\p{L}*|urodzeni\p{L}*|narozen\p{L}*|narodeni\p{L}*|sz[üu]let[ée]s\p{L}*|na[șşs]ter\p{L}*|do[ğg]um|lahir|f[öo]delse\p{L}*|f[øo]dsel\p{L}*|syntym\p{L}*|ro[đd]enj\p{L}*|naixement)(?![\p{L}])|рожд\p{L}*|народж\p{L}*|γέννησ\p{L}*|出生|生年月日|生日|생년월일|출생|ميلاد|تولد|לידה/iu],
-  ["founded", /(?<![\p{L}])(incorporat\p{L}*|establish\p{L}*|formation|formed|found(ed|ing|ation)|constitu\p{L}*|cr[ée]ation|gr[üu]ndung\p{L}*|gegr[üu]ndet|costituzione|oprichting\p{L}*|opgericht|za[łl]o[żz]eni\p{L}*|zalo[žz]en\p{L}*|alap[íi]t[áa]s\p{L}*|[îi]nfiin[țţ]\p{L}*|kurulu[şs]\p{L}*|perustami\p{L}*|stiftelse\p{L}*|bildande|pendirian)(?![\p{L}])|设立|設立|成立|創立|설립|تأسيس|הקמה|учрежд\p{L}*|σύστασ\p{L}*/iu],
-  ["start", /(?<![\p{L}])(commenc\p{L}*|start\p{L}*|begin\p{L}*|began|beginning|opening|open(ed|s)?|operation(s|al)?|launch\p{L}*|inicio|comienzo|apertura|d[ée]but|beginn|aufnahme|er[öo]ffnung|inizio|avvio|in[íi]cio|abertura|aanvang|rozpocz[ęe]ci\p{L}*|zah[áa]jen\p{L}*|kezd\p{L}*|[îi]nceper\p{L}*|ba[şs]lang[ıi][çc]|aloitta\p{L}*|p[åa]begyn\p{L}*|mulai)(?![\p{L}])|开始|開始|开业|開業|営業開始|시작|개업|بدء|افتتاح|התחלה|начал\p{L}*|έναρξ\p{L}*/iu],
+  ["birth", /(?<![\p{L}])(birth\p{L}*|born|loron moris|dob|d\.o\.b\.?|naissance|n[ée]\(?e?\)?\s+le|nacimiento|nacid[oa]|nascimento|nascita|nat[oa] il|geburt\p{L}*|geboren|geboorte\p{L}*|urodzeni\p{L}*|narozen\p{L}*|narodeni\p{L}*|sz[üu]let[ée]s\p{L}*|na[șşs]ter\p{L}*|do[ğg]um|lahir|f[öo]delse\p{L}*|f[øo]dsel\p{L}*|syntym\p{L}*|ro[đd]enj\p{L}*|naixement)(?![\p{L}])|рожд\p{L}*|народж\p{L}*|γέννησ\p{L}*|出生|生年月日|生日|생년월일|출생|ميلاد|تولد|לידה/iu],
+  ["founded", /(?<![\p{L}])(incorporat\p{L}*|incorporaci[óo]n|incorpora[çc][ãa]o|incorporazione|creaci[óo]n|cria[çc][ãa]o|fundaci[óo]n|funda[çc][ãa]o|fondazione|fondation|establish\p{L}*|formation|formed|found(ed|ing|ation)|constitu\p{L}*|cr[ée]ation|gr[üu]ndung\p{L}*|gegr[üu]ndet|costituzione|oprichting\p{L}*|opgericht|za[łl]o[żz]eni\p{L}*|zalo[žz]en\p{L}*|alap[íi]t[áa]s\p{L}*|[îi]nfiin[țţ]\p{L}*|kurulu[şs]\p{L}*|perustami\p{L}*|stiftelse\p{L}*|bildande|pendirian)(?![\p{L}])|设立|設立|成立|創立|설립|تأسيس|הקמה|учрежд\p{L}*|σύστασ\p{L}*/iu],
+  ["start", /(?<![\p{L}])(mise en (exploitation|service|activit[ée])|puesta en (marcha|funcionamiento)|entrada em (funcionamento|atividade)|commenc\p{L}*|start\p{L}*|begin\p{L}*|began|beginning|opening|open(ed|s)?|operation(s|al)?|launch\p{L}*|inicio|comienzo|apertura|d[ée]but|beginn|aufnahme|er[öo]ffnung|inizio|avvio|in[íi]cio|abertura|aanvang|rozpocz[ęe]ci\p{L}*|zah[áa]jen\p{L}*|kezd\p{L}*|[îi]nceper\p{L}*|ba[şs]lang[ıi][çc]|aloitta\p{L}*|p[åa]begyn\p{L}*|mulai)(?![\p{L}])|开始|開始|开业|開業|営業開始|시작|개업|بدء|افتتاح|התחלה|начал\p{L}*|έναρξ\p{L}*/iu],
+  // a date still to come ("Later – probably in", "Date prévisionnelle", "Proposed date"): never the day the company was
+  // formed or someone was born, which have passed (CIPO Dominica's Form 21 took the incorporation month in it)
+  ["planned", /(?<![\p{L}])(planned|proposed|intended|expected(?!\s+format)|anticipated|probabl\p{L}*|estimated|pr[ée]visionnel\p{L}*|pr[ée]vu\p{L}*|previst[oa]s?|voraussichtlich\p{L}*|geplant\p{L}*|beoogd\p{L}*|verwacht\p{L}*)(?![\p{L}])/iu],
   ["registration", /(?<![\p{L}])(regist\p{L}*|immatricul\p{L}*|inscri\p{L}*|eintragung|iscrizione|inschrijving|registo|rejestracj\p{L}*|z[áa]pis\p{L}*|bejegyz[ée]s\p{L}*|[îi]nregistr\p{L}*|tescil\p{L}*|rekister\p{L}*|registrering\p{L}*|pendaftaran)(?![\p{L}])|登记|登記|註冊|注册|登録|등록|تسجيل|רישום|регистрац\p{L}*|εγγραφ\p{L}*/iu],
   ["issue", /(?<![\p{L}])(issu\p{L}*|d[ée]livr\p{L}*|expedici[oó]n|emisi[oó]n|ausstellung\p{L}*|rilascio|emiss[ãa]o|afgifte|wydani\p{L}*|vyd[áa]n[íi]|kiad[áa]s\p{L}*|eliber[ăa]r\p{L}*|veril\p{L}*)(?![\p{L}])|签发|簽發|発行|발급|إصدار|הנפקה|выдач\p{L}*|έκδοσ\p{L}*/iu],
   ["expiry", /(?<![\p{L}])(expir\p{L}*|valid (until|to|thru|through)|ablauf\p{L}*|vencimiento|caducidad|scadenza|validade|g[üu]ltig bis|fin de validit[ée]|vervaldatum|wa[żz]no[śs][ćc]\p{L}*|platnost\p{L}*|lej[áa]rat\p{L}*)(?![\p{L}])|到期|有效期|満了|만료|انتهاء|תוקף|срок действия/iu],
@@ -403,6 +442,9 @@ const BUSINESS_OWN = /(?<![\p{L}])(business|company|corporate|firm|enterprise|en
 /** Whether an approved phone is someone else's than the box asks for: the company's in a box that names a person or
  *  stands among a person's own boxes (a passport, a birth, "Natural person's ..."), a person's in one for the company's
  *  line or an office's, or among the company's own boxes where the company's phone is approved too. */
+// where a person lives, which no company has: Montserrat's loan form asks the applicant's "Residential Address" just
+// before "Phone Number"
+const HOME_ADDRESS = /(?<![\p{L}])(residential|home|private|personal) address(?![\p{L}])|(?<![\p{L}])(adresse (personnelle|du domicile|priv[ée]e)|domicilio particular|direcci[óo]n particular|morada|resid[êe]ncia|wohnanschrift|privatadresse|woonadres)(?![\p{L}])/iu;
 function phoneOwnerMisfits(label: string, c: FieldText, page: FieldText[], p?: Payload): boolean {
   const mine = countryKind(label) ?? (BUSINESS_OWN.test(label) ? "entity" : null);
   const own = bare(c.label) || said(c);
@@ -411,7 +453,7 @@ function phoneOwnerMisfits(label: string, c: FieldText, page: FieldText[], p?: P
   if (mine === "entity" && !box) {
     const at = indexIn(c, page);
     const near = at < 0 ? "" : [...page.slice(Math.max(0, at - 3), at), ...page.slice(at + 1, at + 4)].map(said).join(" \n ");
-    if (PERSON_KIND.test(near) && !entityNear(near)) return true;
+    if ((PERSON_KIND.test(near) || HOME_ADDRESS.test(near)) && !entityNear(near)) return true;
   }
   // a person's phone in a box that follows the company's own ("Téléphone n°" after "Forme juridique"), where the
   // company's own phone is approved too; the boxes after it may start the next part ("Name of FDI undertaking")
@@ -706,6 +748,9 @@ function boxOf(c: FieldText): Box {
   if (!own || NAME_NOT.test(own)) return null;
   // "Name of Applicant" with the hint "Full legal name (Surname, First, Middle)" asks for the last name first too
   if (LAST_FIRST.test(c.label) || (c.hint && LAST_FIRST.test(c.hint) && !NAME_NOT.test(c.hint))) return "name_last_first";
+  // "Name: (Last)" and "Name: (First, Middle)" on the Virgin Islands' trade licence form: the part is in the brackets
+  const inner = /^(names?|nom|noms|nombres?|nomes?|naam)$/.test(own) ? c.label?.match(/\(([^()]{1,40})\)/)?.[1] : undefined;
+  if (inner) { const b = boxOf({ ...c, label: inner, hint: "", name: "", id: "" }); if (b && b !== "ambiguous") return b; }
   if (WHOLE_NAME.test(own)) return null;
   if (SECOND_GIVEN.test(own)) return "name_middle";
   const given = GIVEN.test(own) || own === "first";
@@ -843,10 +888,22 @@ const NAMES_BUSINESS = /(?<![\p{L}])(business|company|entity|trade|trading|firm|
 const BUSINESS_PERSON = /(?<![\p{L}])(owners?|proprietors?|directors?|managers?|partners?|shareholders?|applicants?|propri[ée]taires?|titulaires?|titular|propietari[oa]s?|inhaber\p{L}*|eigent[üu]mer\p{L}*)(?![\p{L}])/iu;
 // a whole name that says nothing of its parts or their order, which a company's name may also answer
 const COMPLETE_ONLY = W("full name|nome completo|nombre completo|nom complet|vollständiger name");
+// a signature block's boxes after the signer's name: their signature, and the position they sign in
+const SIGN_BOX = /(?<![\p{L}])(signature|signed|signatur\p{L}*|assinatura|handtekening|unterschrift|podpis)(?![\p{L}])/iu;
+const POSITION_BOX = /(?<![\p{L}])(position|job title|title|capacity|designation|role|qualit[ée]|fonction|cargo|carica|funktion|functie|stanowisko)(?![\p{L}])/iu;
+/** Whether a name box that names no part and no business is a signer's, by the boxes after it: a position and a
+ *  signature ("Applicant's name", "Position", "Signature", "Date" on Ethiopia's registration form). A person signs. */
+function signerBox(c: FieldText, page: FieldText[]): boolean {
+  const at = indexIn(c, page);
+  const own = bare(c.label) || said(c);
+  if (at < 0 || !NAME_LABEL.test(own) || namePart(c, page) || NAMES_BUSINESS.test(own) || ENTITY_KIND.test(own)) return false;
+  const after = page.slice(at + 1, at + 4).map(said);
+  return after.some((x) => SIGN_BOX.test(x)) && after.some((x) => POSITION_BOX.test(x) && !NAME_LABEL.test(x));
+}
 /** The ways a name approved in parts is written whole in this box: both orders where its words give both, as a
  *  label in two languages may ("Nom et Prénom / Name & surname"). */
-function composedRenderings(n: Composed, c: FieldText): string[] {
-  const order = wholeNameBox(c);
+function composedRenderings(n: Composed, c: FieldText, page?: FieldText[]): string[] {
+  const order = wholeNameBox(c) ?? (page && signerBox(c, page) ? "given_first" : null);
   const own = [c.label, c.name, c.id].filter(Boolean).join(" ");
   // a business's whole name ("Full Name of Enterprise") is no person's, unless it names the person's role in it
   if (!order || (NAMES_BUSINESS.test(own) && !PERSON_ROLE.test(own) && !BUSINESS_PERSON.test(own))) return [];
@@ -857,10 +914,10 @@ function composedRenderings(n: Composed, c: FieldText): string[] {
 }
 
 /** What a recorded step that typed a name approved in parts types now (run.ts replay), or null. */
-export function composedValue(p: Payload, field: string, part: Part, c: FieldText): string | null {
+export function composedValue(p: Payload, field: string, part: Part, c: FieldText, page?: FieldText[]): string | null {
   if (part !== "name_whole") return null;
   const n = composedNames(p).find((x) => x.label === field);
-  return n ? composedRenderings(n, c)[0] ?? null : null;
+  return n ? composedRenderings(n, c, page)[0] ?? null : null;
 }
 
 /** The approved fields a value was typed for: the parts of a name typed whole, else the field itself. */
@@ -1910,7 +1967,9 @@ function regAbroad(label: string, c: FieldText, p?: Payload, site?: string): boo
 // another country's name, and never a word that answers anything but yes or no ("有" is "have").
 
 // languages a country's forms are also written in, beyond its first
-const MORE_LANGS: Record<string, string[]> = { CA: ["fr"], CH: ["fr", "it"], BE: ["fr", "de"], LU: ["fr", "de"], SG: ["zh-Hans", "ms"], HK: ["en"], IN: ["en"], PH: ["en"], ZA: ["af"], IE: ["ga"], FI: ["sv"], MY: ["en"], NG: ["en"], KE: ["en"], PK: ["en"], IL: ["ar"], AE: ["en"], QA: ["en"], ES: ["ca", "eu", "gl"] };
+// a country's other official languages, and the one its offices write in where Intl's first is another (Haiti's forms
+// are in French, Senegal's, Mali's and Niger's too, Morocco's, Algeria's and Tunisia's often, Paraguay's in Spanish)
+const MORE_LANGS: Record<string, string[]> = { HT: ["fr"], SN: ["fr"], ML: ["fr"], NE: ["fr"], CF: ["fr"], TD: ["fr"], MG: ["fr"], RW: ["fr", "en"], BI: ["fr"], KM: ["fr"], DJ: ["ar"], MR: ["fr"], MA: ["fr"], DZ: ["fr"], TN: ["fr"], LB: ["fr", "en"], PY: ["es"], VU: ["fr", "en"], SC: ["en"], MU: ["en"], CM: ["en"], CW: ["nl"], CA: ["fr"], CH: ["fr", "it"], BE: ["fr", "de"], LU: ["fr", "de"], SG: ["zh-Hans", "ms"], HK: ["en"], IN: ["en"], PH: ["en"], ZA: ["af"], IE: ["ga"], FI: ["sv"], MY: ["en"], NG: ["en"], KE: ["en"], PK: ["en"], IL: ["ar"], AE: ["en"], QA: ["en"], ES: ["ca", "eu", "gl"] };
 const SCRIPT_LANGS: [RegExp, string[]][] = [
   [/[぀-ヿ]/u, ["ja"]], [/\p{Script=Hangul}/u, ["ko"]], [/\p{Script=Han}/u, ["zh-Hans", "zh-Hant", "ja"]], [/\p{Script=Cyrillic}/u, ["ru", "uk", "bg", "sr"]],
   [/\p{Script=Greek}/u, ["el"]], [/\p{Script=Hebrew}/u, ["he"]], [/\p{Script=Arabic}/u, ["ar", "fa", "ur"]], [/\p{Script=Thai}/u, ["th"]], [/\p{Script=Devanagari}/u, ["hi"]],
@@ -2299,6 +2358,10 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     if (web && !email && (EMAIL_VALUE.test(v) || !WEB_VALUE.test(v))) return false;
     // an email is neither a website nor a phone: "Fax/website" takes none
     if (EMAIL_VALUE.test(v) && WEB_BOX.test(own) && !EMAIL_BOX.test(own) && !MAIL_BESIDE_WEB.test(own)) return false;
+    // nor is either a phone or a name: "Telephone:" on St Vincent's business name form took the email, and "Business
+    // Name" there and Iraq's "Commercial Name:" the website
+    const link = EMAIL_VALUE.test(v) || /^(https?:\/\/|www\.)/i.test(v);
+    if (link && !EMAIL_BOX.test(own) && !WEB_BOX.test(own) && !DOMAIN_BOX.test(own) && (PHONE_FIELD.test(own) || NAME_LABEL.test(own))) return false;
   }
   if (PHONE_FIELD.test(f.label.en) && telOf(v) && (lineClash(f.label.en, c) || phoneMisfits(f.label.en, c, page ?? [c], p))) return false;
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
@@ -2470,6 +2533,23 @@ function factFrom(code: string, label: string, c: FieldText): boolean | null {
   if (code === q.code) return true;
   return q.tie === "citizen" ? null : false;
 }
+// the words a yes-or-no question shares with any other, which say nothing about what it asks
+const YN_STOP = new Set("will would shall should can could may must the business company entity firm enterprise undertaking organisation organization applicant you your yours does did are was were been being has have had any this that these those there their its and for with from into onto by at on in of to an yes no not please tick check indicate whether other offer provide sell serve operate carry conduct use make plan intend".split(" "));
+const wordStems = (text: string) => new Set((text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().match(/\p{L}+/gu) ?? [])
+  .filter((w) => w.length > 2 && !YN_STOP.has(w)).map((w) => w.replace(/(ies)$/, "y").replace(/(ing|ed|es|s)$/, "")).filter((w) => w.length > 2));
+// an English question: a box in another language may ask the same in words the approved label does not share
+const ENGLISH_ASK = /(?<![\p{L}])(is|are|will|does|do|did|has|have|the|your|you|any|there)(?![\p{L}])/iu;
+/** Whether a yes or no about no topic we know answers this box: never one that asks about a topic we know ("Will you
+ *  sell alcohol?" takes no answer about guided tours), and an English one only where it shares a word with the
+ *  question ("BUSINESS IS INCORPORATED: Y N" on St Kitts and Nevis's licence form took "No" to guided tours). */
+function answersPlain(label: string, c: FieldText, box = topicsOf(said(c))): boolean {
+  if (box.size) return false;
+  const own = [c.label, c.hint].filter(Boolean).join(" ") || said(c);
+  if (!ENGLISH_ASK.test(own)) return true;
+  const mine = [...wordStems(label)], theirs = [...wordStems(own)];
+  if (!mine.length || !theirs.length) return true;
+  return mine.some((a) => theirs.some((b) => (a.length >= 4 && b.length >= 4 ? a.startsWith(b) || b.startsWith(a) : a === b)));
+}
 function yesNoRenderings(yes: boolean, c: FieldText, site?: string, label = ""): string[] {
   // only into a box that offers a choice: a "nombre" box takes a count, not "oui"
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "") || (c.options?.length ?? 0) > 0)) return [];
@@ -2478,6 +2558,7 @@ function yesNoRenderings(yes: boolean, c: FieldText, site?: string, label = ""):
   // "Legal person", an agreement's tick box): the live form bench found it in all three
   const x = topicsOf(said(c)), y = topicsOf(label);
   if (y.size && !answersTopic(y, x, yes)) return [];
+  if (label && !y.size && !answersPlain(label, c, x)) return [];
   const out = formLangs(c, site).flatMap((l) => YES_NO[l]?.[yes ? 0 : 1] ?? []);
   // Y or N only where the box offers them
   const letter = yes ? "y" : "n";
@@ -2547,7 +2628,7 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
     }
   }
   // a name approved in parts, joined for a box that asks for the whole name
-  for (const n of composedNames(p)) if (composedRenderings(n, c).some((x) => same(x, v))) return { label: `${n.label} (${PART_NAME.name_whole})`, field: n.label, part: "name_whole" };
+  for (const n of composedNames(p)) if (composedRenderings(n, c, page).some((x) => same(x, v))) return { label: `${n.label} (${PART_NAME.name_whole})`, field: n.label, part: "name_whole" };
   return null;
 }
 
@@ -2590,7 +2671,7 @@ export function readingsFor(p: Payload, c: FieldText, page: FieldText[] = [c], s
     }
   }
   for (const n of composedNames(p)) {
-    const v = composedRenderings(n, c)[0];
+    const v = composedRenderings(n, c, page)[0];
     if (v && derivedFor(v, p, c, page, site)?.field === n.label) out.push({ field: n.label, part: "name_whole", value: v });
   }
   return out;
@@ -2640,7 +2721,14 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     // a month and day without a year is a date that comes round each year, so only a date approved as one goes in
     // (Modelo 036's "Fecha de cierre del próximo ejercicio económico (dd/mm)" never takes a birthday)
     if (fmt && typeof fmt === "object" && !fmt.order.includes("year") && f.label.en !== "" && !YEARLY.test(f.label.en)) return null;
-    return fmt ? { part: "date", values: cal === "persian" ? solarRenderings(t, fmt) : dateRenderings(t, fmt, [c.label, c.hint].join(" "), numericOrder(site)) } : null;
+    if (!fmt) return null;
+    if (cal === "persian") return { part: "date", values: solarRenderings(t, fmt) };
+    const text = [c.label, c.hint].join(" "), seen = fmt === "free" ? pageFormats(c, page) : [];
+    // a box that names no format takes its dates as the form's other date boxes print theirs, where they all agree
+    // ("Start date" beside "Date of birth (DD/MM/YY)" on Greenland's branch form takes 15/03/27)
+    const order = seen.length && new Set(seen.map(orderOf)).size === 1 ? orderOf(seen[0]) : numericOrder(site);
+    const theirs = seen.length && new Set(seen.map((x) => JSON.stringify(x))).size === 1 ? dateRenderings(t, seen[0]) : [];
+    return { part: "date", values: [...new Set([...dateRenderings(t, fmt, text, order, formLangs(c, site)), ...theirs])] };
   }
   // a phone number only from a field the customer approved as a phone number
   const n = f.label.en === "" || PHONE_FIELD.test(f.label.en) ? telOf(f.value) : null;
@@ -2665,6 +2753,14 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     if (!np) return null;
     const r = nameRenderings(nm, np, c, page);
     return { part: np, values: r.map((x) => x.value), parts: r.map((x) => x.part) };
+  }
+  // a part of a name approved alone goes whole in a box for that part, in capitals where the form asks for them ("NGUYỄN"
+  // in "Name: (Last)" under "APPLICATIONS MUST BE TYPED OR WRITTEN IN BLOCK LETTERS"); the guard compares without case
+  const lp = personField(f.label.en) ? labelNamePart(f.label.en) : null;
+  if (lp) {
+    const np = namePart(c, page);
+    const fits = lp === "family" ? np === "name_family" : lp === "given" ? np === "name_given" || np === "name_given_middle" : np === "name_middle";
+    return fits && np ? { part: np, values: [f.value.trim().toLocaleUpperCase()] } : null;
   }
   // a part of an address only from a field the customer approved as an address
   const ad = f.label.en === "" || ADDR_FIELD.test(f.label.en) ? addressOf(f.value) : null;
