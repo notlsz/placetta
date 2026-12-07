@@ -170,6 +170,13 @@ Deno.test("words that only sound like the business's are put back when the run c
   assertEquals(snap("Police said that the body"), "Police said that the body", "police said has Placetta's consonants, not its letters");
   assertEquals(snap("the sign is flashing"), "the sign is flashing", "one word heard as another single word is the editor's to judge");
   assertEquals(snap("renew the health permits"), "renew the health permits", "a plural the term hasn't is kept");
+  // the term's own word in another number is what was said, even where its plural sounds like it (license, licenses)
+  const terms = ["Business license", "Sales tax", "Health permits", "Seller's permit"];
+  assertEquals(snapWords("renew the business licenses", terms).text, "renew the business licenses", "licenses stays plural");
+  assertEquals(snapWords("file the sales taxes", terms).text, "file the sales taxes", "taxes stays plural");
+  assertEquals(snapWords("renew the health permit", terms).text, "renew the health permit", "permit stays singular");
+  assertEquals(snapWords("file the seller permit", terms).text, "file the Seller's permit", "a possessive not heard is still the term");
+  assertEquals(snapWords("a business licence", terms).text, "a Business license", "the business's spelling of its own term");
   assertEquals(snap("help permit"), "help permit", "a different consonant is a different word");
   // what was found, for choosing among the browser's guesses (src/speech.ts pickHeard)
   assertEquals(snapWords("file the sellers permit in flushing", W).found, ["Seller's permit", "Flushing"]);

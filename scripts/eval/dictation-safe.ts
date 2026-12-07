@@ -20,7 +20,8 @@ const WORDS = ["Moonleaf Tea", "月叶茶", "月葉茶", "Flushing", "法拉盛"
   "陈品村", "Chenpincun", "食環署", "旺角", "鸿福记", "南翔小笼", "南記粉麵", "國記燒臘", "生記粥品", "Marcus", "Paige", "Mei Chen", "卫生许可证",
   "营业执照", "Golden Dragon Tea LLC", "San Gabriel", "圣盖博", "Main Street", "Sunrise Bakery", "金龙茶", "华人超市", "Lucky Garden", "Pacific Rim",
   "Jade Palace", "Fortune Cookie", "Dragon Gate", "Golden Gate Bakery", "美食城", "大中华", "新世界", "东方明珠", "海港城", "Harbour City", "九龍城",
-  "利苑", "翠華", "大家樂", "美心", "City Super"];
+  "利苑", "翠華", "大家樂", "美心", "City Super", "Business license", "Sales tax", "Sign permit", "Certificate of Occupancy", "Food handler card",
+  "Building permit", "Fire inspection", "Liquor license", "Health permits", "Seller's permit", "Workers' compensation", "Unemployment insurance"];
 
 const LANGS = [["en_us", "en", "English"], ["cmn_hans_cn", "zh", "Mandarin"], ["yue_hant_hk", "yue", "Cantonese"]] as const;
 const rows: string[] = [];

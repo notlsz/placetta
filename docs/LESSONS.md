@@ -3524,13 +3524,17 @@ stopped it before it shipped.
 
 **What happened.** The first English sound-alike match compared consonant skeletons only. Run over every FLEURS dev
 sentence (right text, none about a business), it changed two: "et al" became Odelia and "Police said" became Placetta.
+After that fix, pushed and not yet live, it still made "business licenses" the singular Business license and "sales
+taxes" Sales tax: license and licenses have one skeleton (LSNS), as do tax and taxes.
 
-**Why.** Metaphone drops vowels on purpose, so a key in common is weak evidence alone, and the matcher was only tested
-on the cases it was written for.
+**Why.** Metaphone drops vowels on purpose and runs a doubled sound together, so a key in common is weak evidence
+alone, and the matcher was only tested on the cases it was written for.
 
 **Rules.**
 - A run heard as a name keeps nearly the name's letters too (a third apart at most), holds no little word ("mark is"
   stays) and, for a term of several words, one of the term's own words.
+- The term's own word in the plural or the singular is what was said, never a sound-alike; only a possessive the
+  recognizer didn't hear is put back (seller for Seller's permit).
 - Every change to how heard text is rewritten runs over right text and changes none of it: every FLEURS dev and test
   sentence in three languages (`scripts/eval/dictation-safe.ts`, in the Dictation eval on each push that touches it).
 
