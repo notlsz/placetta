@@ -9,7 +9,8 @@
 // Run: ANTHROPIC_API_KEY=... deno run --node-modules-dir=none -A scripts/eval/dictation-edit.ts [--json out.json]
 // CI: .github/workflows/dictation-eval.yml. No key: the cases are checked and nothing is called.
 import { polishDictation, snapWords, type DictLang } from "../../supabase/functions/_shared/dictation.ts";
-import { snapSoundAlikes } from "../../supabase/functions/_shared/soundalike.ts";
+import { snapSoundAlikes, traditional } from "../../supabase/functions/_shared/soundalike.ts";
+import { writeWu } from "../../supabase/functions/_shared/dialect.ts";
 import { cleanSpeech, pickHeard } from "../../src/speech.ts";
 import { edits, errorRate, pct, units } from "./dictation-score.ts";
 
@@ -85,7 +86,11 @@ for (const c of CASES) {
   // business's words put back, Chinese sound-alikes in the language heard
   const guesses = [c.heard, ...(c.alts ?? [])];
   const took = guesses[pickHeard(guesses, c.words)];
-  const alike = snapSoundAlikes(snapWords(took, c.words).text, c.words, c.lang);
+  // as production's edit runs (supabase/functions/tts): Shanghainese's own words in standard Chinese, the business's
+  // words put back, Cantonese in traditional characters
+  const spelled = c.lang === "wuu" ? writeWu(snapWords(took, c.words).text) : snapWords(took, c.words).text;
+  const alike = snapSoundAlikes(spelled, c.words, c.lang);
+  if (c.lang === "yue") alike.text = traditional(alike.text);
   // with no editor, the app puts this in the box: the business's words back, um and uh out (src/Composer.tsx)
   const kept = cleanSpeech(alike.text, c.lang === "en" ? "en" : "zh");
   const r = KEY ? await polishDictation(claude, alike.text, c.lang, c.words, "", c.alts ?? [], { alike: alike.hints }) : null;

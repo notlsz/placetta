@@ -81,6 +81,12 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-06, night: by hand (the founder: "make each language 9.5 ... the simplest yet highest accuracy ... a general
+  intelligence that improves each language"). One ear first for every language, Alibaba's Fun-ASR-Flash, the best
+  measured on Cantonese, Wu and Chinese-accented English (docs/VOICE.md), off until DASHSCOPE_API_KEY and
+  DASHSCOPE_WORKSPACE are set and the Privacy Policy names it. Each language written as its people write it
+  (Shanghainese in standard Chinese, Cantonese in traditional characters). What a person corrects after dictating is
+  learned on their device and made again the second time it's seen. No sentence of 1,486 right ones is changed.
 - 2026-12-06, night: by hand (the founder: "also allow 上海language"). Shanghainese is a fifth voice language: Azure's
   wuu-CN hears it when the server has an Azure key, Safari hears it on Apple devices, Chrome hears Mandarin and says so;
   it is written down as standard Chinese, as Shanghai writes. Nothing measures it on real speech yet (FLEURS has no Wu).

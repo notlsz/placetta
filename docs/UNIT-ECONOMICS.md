@@ -77,10 +77,11 @@ check and per store-month from `filing_checks`. A model check's own cost is on i
 ## Talking and voice notes (added 2026-10-23, the ears 2026-12-06)
 
 Talking into the message box is heard by the server's most accurate ear for the language when the server has one
-(`supabase/functions/_shared/dictation.ts` earsFor: OpenAI's gpt-transcribe for English, Mandarin and mixed speech at
-$0.0045 a minute, Azure's Speech for Cantonese, Wispr Flow's API when Placetta has access), and by the browser's own
-speech recognition (Chrome, Edge, Safari) for free where it hasn't. The prices below are gpt-transcribe's, the ear the
-server picks first for most speech (`src/speech.ts`).
+(`supabase/functions/_shared/dictation.ts` earsFor, docs/VOICE.md: Alibaba's Fun-ASR-Flash first for every language at
+$0.000035 a second, $0.0021 a minute; then Wispr Flow's API, OpenAI's gpt-transcribe at $0.0045 a minute, Azure's
+Speech for Cantonese and Shanghainese), and by the browser's own speech recognition (Chrome, Edge, Safari) for free
+where it hasn't. The prices below are gpt-transcribe's, the dearest ear that may hear first (when Fun-ASR isn't set up
+or fails), so they are a ceiling: with Fun-ASR each is under half (`src/speech.ts`).
 
 | Use, all on the server's ear | A store a month |
 |---|---|

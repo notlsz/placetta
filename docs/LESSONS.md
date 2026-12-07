@@ -3526,7 +3526,8 @@ stopped it before it shipped.
 **What happened.** The first English sound-alike match compared consonant skeletons only. Run over every FLEURS dev
 sentence (right text, none about a business), it changed two: "et al" became Odelia and "Police said" became Placetta.
 After that fix, pushed and not yet live, it still made "business licenses" the singular Business license and "sales
-taxes" Sales tax: license and licenses have one skeleton (LSNS), as do tax and taxes.
+taxes" Sales tax: license and licenses have one skeleton (LSNS), as do tax and taxes. The Shanghainese writer's first
+rule for 伐 (the question's last word) turned 砍伐 ("felled", in a Cantonese FLEURS sentence) into 砍吗.
 
 **Why.** Metaphone drops vowels on purpose and runs a doubled sound together, so a key in common is weak evidence
 alone, and the matcher was only tested on the cases it was written for.
@@ -3537,7 +3538,26 @@ alone, and the matcher was only tested on the cases it was written for.
 - The term's own word in the plural or the singular is what was said, never a sound-alike; only a possessive the
   recognizer didn't hear is put back (seller for Seller's permit).
 - Every change to how heard text is rewritten runs over right text and changes none of it: every FLEURS dev and test
-  sentence in three languages (`scripts/eval/dictation-safe.ts`, in the Dictation eval on each push that touches it).
+  sentence in three languages (`scripts/eval/dictation-safe.ts`, in the Dictation eval on each push that touches it),
+  the Shanghainese writer included.
+
+## 2026-12-06: a new ear would have been read as none, and voice goes to companies the policy doesn't name for it
+
+**What happened.** Adding Alibaba's Fun-ASR as the first ear for every language, the app's list of ear names
+(`src/cloud/api.ts`, a hand-kept set) didn't have it: the server would have said "alibaba" and the app would have read
+none and sent every language to the browser. Caught reading the code before it shipped. Looking at where voice goes,
+the Privacy Policy's "Who processes it" names Microsoft Azure Speech only for reading replies aloud, Groq and OpenAI
+only for models, and neither Wispr Flow nor Alibaba Cloud at all, though each would hear voice once its key is set.
+No speech key has ever been set (voice_config: none), so no voice has gone to any of them.
+
+**Why.** The ear names lived in two places with nothing tying them, and the dictation ears were added without asking
+what the policy says each company receives.
+
+**Rules.**
+- The app's ear names come from one list the type system holds to the Ear type (`SERVER_EARS`, src/speech.ts), and
+  `npm run test:speech` checks it holds every ear the server can name.
+- Before a key turns on a company that hears voice, the Privacy Policy and the trust page name it for voice. A change to
+  the policy is the founder's (it asks everyone to accept again); docs/VOICE.md says what to add.
 
 ## 2026-12-06: a phone number said digit by digit lost digits
 
@@ -3809,6 +3829,25 @@ checks and new generated files, and a quiet rebase (no conflicts) looks like not
 - Push with `scripts/push.sh "<check>" ...`: it fetches, rebases, runs each check unpiped on the rebased tree, refuses
   when a check fails or leaves generated files uncommitted, and pushes only then.
 - When a site page changes, the checks are `npm run -s seo` (commit what it writes) and `npm run -s test:seo`.
+## 2026-12-07: a home's number was refused in a landline box, and an office's in "Funeral home telephone"
+
+**What happened.** The line-kind rule from earlier the same day read every landline word ("Festnetz", "Téléphone
+fixe", "Teléfono fijo", 固定電話) as an office's line, so a number approved as the home phone was refused there. It
+also read a line kind in any word of the box, so an office's number was refused in "Funeral home telephone", "Nursing
+home phone", "Private investigator agency telephone", "Mobile food vendor phone" and "Teléfono de la casa matriz",
+where "home", "private", "mobile" and "casa" name the business, not the line. The hourly bug hunt found both; the
+held-out sets had no landline box beside a home number and no business named for a home.
+
+**Why.** The rule was written from the boxes that broke (IR742's "Mobile", MOM's "Singapore Mobile Number") and tested
+with the same label shapes, never with the other things the same words mean in a box's label.
+
+**Rules.**
+- A fixed line is a home's or an office's: a landline box takes either, never a mobile or a fax.
+- A word for a line names the line only where it stands first (after a number, a possessive, "your", "main" or a
+  country's name) or right after the word for the phone or its number, and is followed by nothing, by such a word or
+  by another kind. Anywhere else it says what the business is, and the box says no kind.
+- A rule that reads words in a label gets tested with labels where the same word means something else before it ships.
+
 
 
 

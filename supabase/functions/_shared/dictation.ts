@@ -73,6 +73,20 @@ export function acceptPolish(heard: string, out: string): string | null {
 
 type Model = (payload: Record<string, unknown>) => Promise<{ ok: boolean; data?: Record<string, unknown>; usage?: { input_tokens?: number; output_tokens?: number } }>;
 
+/** The person's own corrections to earlier dictation (src/speech.ts learnFixes), as the editor sees them: at most
+ *  twenty pairs, each side short and plain. */
+export function fixesOf(v: unknown): { from: string; to: string }[] {
+  const raw = Array.isArray(v) ? v : typeof v === "string" ? (() => { try { return JSON.parse(v); } catch { return []; } })() : [];
+  const clean = (x: unknown) => String(x ?? "").replace(/[\u0000-\u001f\u007f<>{}\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  const out: { from: string; to: string }[] = [];
+  for (const f of Array.isArray(raw) ? raw : []) {
+    const from = clean((f as { from?: unknown })?.from), to = clean((f as { to?: unknown })?.to);
+    if (from && to && from !== to && !out.some((o) => o.from === from && o.to === to)) out.push({ from, to });
+    if (out.length >= 20) break;
+  }
+  return out;
+}
+
 /** The browser's other guesses, as the editor sees them: at most eight, each different from what was heard, short. */
 export function altsOf(v: unknown, heard: string): string[] {
   const raw = Array.isArray(v) ? v.map(String) : [];
@@ -95,7 +109,7 @@ export async function polishDictation(model: Model, heard: string, lang: DictLan
   const asked = (more.asked ?? "").trim() ? `Odelia's last message, which this is likely a reply to (context only, don't repeat it): ${more.asked!.trim().slice(-400)}\n\n` : "";
   const context = before.trim() ? `Text already in the box before this (context only, don't repeat it): ${before.trim().slice(-400)}\n\n` : "";
   const guesses = alts.length ? `\n\nThe recognizer's other guesses for parts of it (take one only where it fits what was said better, never add one): ${alts.join(" | ")}` : "";
-  const alike = (more.alike ?? []).length ? `\n\nThese may be the business's words heard as sound-alikes (change one only where the sentence means the business's word): ${more.alike!.map((a) => `${a.from} → ${a.to}`).join("; ")}` : "";
+  const alike = (more.alike ?? []).length ? `\n\nThese may be the business's words heard as sound-alikes, or corrections this person made to dictation before (change one only where the sentence means the word on the right): ${more.alike!.map((a) => `${a.from} → ${a.to}`).join("; ")}` : "";
   const out = await model({
     max_tokens: Math.min(2000, 200 + Math.ceil(said.length / 2)),
     system: polishSystem(lang, words),
@@ -139,17 +153,23 @@ export function isWav16k(bytes: Uint8Array): boolean {
    Whisper large v3 39.8; English and Mandarin are measured on FLEURS by scripts/eval/dictation-ears.ts. An ear is
    listed for a language only where it hears better than a browser does live, so a clip goes to the server only where
    that wins; Whisper stays for mixed speech and for a browser that can't hear at all. ---------- */
-export type EarName = "wispr" | "openai" | "azure" | "whisper";
-export const EARS: EarName[] = ["wispr", "openai", "azure", "whisper"];
+export type EarName = "alibaba" | "wispr" | "openai" | "azure" | "whisper";
+export const EARS: EarName[] = ["alibaba", "wispr", "openai", "azure", "whisper"];
+// Dec 6, the founder: "make each language 9.5 ... the simplest yet highest accuracy". One ear first for every
+// language: Alibaba's Fun-ASR, the best measured on all four (GigaSpeechBench, 2026: CER 6.13 on Cantonese, 16.96 on
+// Wu, against Azure's 11.77 and 33.70 and GPT-4o Transcribe's 19.29 and 74.59; WER 13.27 on Chinese-accented English,
+// against GPT-4o Transcribe's 66.12; the Qwen-Audio-3.1-ASR report: Fun-ASR-Flash 1.93 CER on AISHELL-2 against
+// GPT-4o's 4.47, 1.35 and 2.51 WER on LibriSpeech against 1.58 and 3.87), and it hears Mandarin, Cantonese, Wu and
+// English mixed in one sentence. The rest follow, so a failure costs the clip nothing.
 const EAR_FOR: Record<DictLang, EarName[]> = {
-  en: ["wispr", "openai", "azure"],
-  zh: ["wispr", "openai", "azure"],
-  // Wispr's API doesn't take Cantonese; Azure's zh-HK hears it best of these
-  yue: ["azure", "openai"],
-  // Shanghainese: Azure's wuu-CN (Chinese, Wu) is the one of these that hears it (its fast transcription lists wuu-CN);
-  // gpt-transcribe, Whisper and Wispr's API take no Wu, and would write it as Mandarin that wasn't said
-  wuu: ["azure"],
-  auto: ["wispr", "openai", "azure", "whisper"],
+  en: ["alibaba", "wispr", "openai", "azure"],
+  zh: ["alibaba", "wispr", "openai", "azure"],
+  // Wispr's API doesn't take Cantonese; Azure's zh-HK hears it next best of these
+  yue: ["alibaba", "azure", "openai"],
+  // Shanghainese: Fun-ASR and Azure's wuu-CN (Chinese, Wu) hear it; gpt-transcribe, Whisper and Wispr's API take no Wu,
+  // and would write it as Mandarin that wasn't said
+  wuu: ["alibaba", "azure"],
+  auto: ["alibaba", "wispr", "openai", "azure", "whisper"],
 };
 /** The ears that hear this language better than a browser, best first, of those the server has. */
 export const earsFor = (lang: DictLang, has: (e: EarName) => boolean): EarName[] => EAR_FOR[lang].filter(has);
@@ -218,6 +238,35 @@ export function azureText(j: unknown): string {
   const c = (j as { combinedPhrases?: { text?: unknown }[] } | null)?.combinedPhrases;
   return (Array.isArray(c) ? c.map((p) => String(p?.text ?? "").trim()).filter(Boolean).join(" ") : "").slice(0, 4000);
 }
+
+/* Alibaba Cloud Model Studio, Fun-ASR-Flash (help.aliyun.com, Model Studio, "Non-real-time speech recognition
+   (Fun-ASR-Flash) HTTP API", read 2026-12-06). One synchronous POST to the workspace's endpoint (Singapore for
+   international accounts): the audio as a base64 WAV data URI in the last user message, and before it up to five
+   context turns of 400 characters at most, here the business's words (the user's turn) and what Odelia just asked (hers,
+   as the assistant's): context, not a script. One language hint or none: English and Mandarin are hinted; Cantonese,
+   Shanghainese and mixed speech are left to it, as it detects them itself. The answer's text is output.text. Off until
+   DASHSCOPE_API_KEY and DASHSCOPE_WORKSPACE (the Model Studio workspace ID) are set; DASHSCOPE_REGION and
+   DASHSCOPE_STT_MODEL change the region and the model. */
+export const ALIBABA_STT_MODEL = "fun-asr-flash-2026-06-15";
+export const alibabaSttUrl = (workspace: string, region = "ap-southeast-1") =>
+  `https://${encodeURIComponent(workspace)}.${encodeURIComponent(region)}.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`;
+export function alibabaBody(wavBase64: string, lang: DictLang, words: string[], asked = "", model = ALIBABA_STT_MODEL): Record<string, unknown> {
+  const own = listenFor(words).join(lang === "en" ? ", " : "，");
+  const user = `${contextLine(lang)} ${own}`.replace(/\s+/g, " ").trim().slice(0, 400);
+  const odelia = asked.replace(/\s+/g, " ").trim().slice(-400) || (lang === "en" ? "OK." : "好的。");
+  return {
+    model,
+    input: {
+      messages: [
+        { role: "user", content: [{ type: "input_text", text: user }] },
+        { role: "assistant", content: [{ type: "text", text: odelia }] },
+        { role: "user", content: [{ type: "input_audio", input_audio: { data: `data:audio/wav;base64,${wavBase64}` } }] },
+      ],
+    },
+    parameters: { format: "wav", sample_rate: "16000", ...(lang === "en" || lang === "zh" ? { language_hints: [lang] } : {}) },
+  };
+}
+export const alibabaText = (j: unknown): string => String((j as { output?: { text?: unknown } } | null)?.output?.text ?? "").trim().slice(0, 4000);
 
 /* What a clip costs, and what counts against the day's voice budget (agent_usage.tts_chars, shared with reading aloud:
    20,000 a workspace a day). A clip heard on the server counts 20 for each second of audio, so the paid ears hear at

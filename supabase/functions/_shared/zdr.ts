@@ -10,6 +10,7 @@
 //   telnyx                                                            the phone assistant (odelia-voice)
 //   azure_speech                                                      reading replies aloud (tts)
 //   wispr                                                             Wispr Flow's API, dictation (tts), when WISPR_API_KEY is set
+//   alibaba                                                           Alibaba Cloud Model Studio's Fun-ASR, dictation (tts), when DASHSCOPE_API_KEY is set
 // Used by _shared/llm.ts (every agent model call), _shared/odelia.ts (voiceReady), tts, and the portal filer
 // (worker/filer/src/llm.ts, every vendor it fails over to).
 //

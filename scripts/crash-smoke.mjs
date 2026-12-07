@@ -273,6 +273,29 @@ async function dictation(viewport) {
     const got = await page.waitForFunction(() => [...document.querySelectorAll("textarea")].some(t => t.value.trim()), null, { timeout: 8000 }).then(() => box.inputValue(), () => "");
     if (got.trim() !== "Renew the sign for Moonleaf Tea") problems.push(`after phrases-not-supported the box got "${got}", not the guess holding the business's name`);
   }
+  // every correction makes the next dictation right (src/speech.ts learnFixes): a name heard as three words and
+  // corrected twice in the box is written right the third time, before any model
+  for (let k = 0; k < 3; k++) {
+    await page.waitForFunction(() => !document.querySelector(".voice"), null, { timeout: 8000 }).catch(() => undefined);
+    await box.fill("").catch(() => undefined);
+    const n1 = await last(() => window.__recs.length);
+    for (let i = 0; i < 12 && (await last(() => window.__recs.length)) === n1; i++) {
+      // pressed only while nothing listens: a second press would end the take it started
+      if (!(await page.locator(".voice").count())) { await box.click().catch(() => {}); await page.keyboard.press("Control+Shift+Space"); }
+      await page.waitForFunction(n => window.__recs.length > n, n1, { timeout: 1500 }).catch(() => undefined);
+    }
+    if ((await last(() => window.__recs.length)) === n1) { problems.push(`take ${k + 1} of the learning check didn't start`); break; }
+    await page.waitForFunction(() => !!document.querySelector(".voice"), null, { timeout: 8000 }).catch(() => undefined);
+    await page.waitForTimeout(300);
+    await last(() => { const r = window.__recs.at(-1); r.onStop = () => r.emit([{ isFinal: true, alts: ["is chen pin soon open"] }]); });
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => [...document.querySelectorAll("textarea")].some(t => t.value.trim()), null, { timeout: 8000 }).catch(() => undefined);
+    const got = (await box.inputValue()).trim();
+    if (k < 2) {
+      if (got !== "Is chen pin soon open") { problems.push(`take ${k + 1}: the box got "${got}" before anything was learned`); break; }
+      await box.fill("Is Chenpincun open"); await box.press("Enter");
+    } else if (got !== "Is Chenpincun open") problems.push(`after the same correction twice, the third take still came out "${got}"`);
+  }
   await mic.close();
   return problems;
 }
@@ -490,7 +513,7 @@ for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], 
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
   const problems = await dictation(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
-  console.log(`${problems.length ? "FAIL" : "ok  "}  Dictation keeps the whole take and listens in the language written, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Dictation keeps the whole take, listens in the language written, and learns from corrections, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
   const problems = await shanghainese(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);

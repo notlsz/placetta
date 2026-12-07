@@ -13,12 +13,13 @@
 //   gpt-transcribe auto  the same, with Auto's hints (English and Chinese), as most people leave it
 //   whisper-1            OpenAI's Whisper, the family the server heard with before (Whisper large v3 turbo on Groq)
 //   gemini               Google's newest Flash model, told the language
-// Azure (AZURE_SPEECH_KEY), Groq (GROQ_API_KEY) and Wispr (WISPR_API_KEY) run when their keys are set.
+// Azure (AZURE_SPEECH_KEY), Groq (GROQ_API_KEY), Wispr (WISPR_API_KEY) and Alibaba's Fun-ASR (DASHSCOPE_API_KEY and
+// DASHSCOPE_WORKSPACE: production's first ear for every language) run when their keys are set.
 //
 // Run: OPENAI_API_KEY=... GEMINI_API_KEY=... deno run --node-modules-dir=none -A scripts/eval/dictation-ears.ts [--clips 12] [--json out.json]
 // CI: .github/workflows/dictation-eval.yml (by hand, and weekly). No key: the clips are fetched and the scoring is
 // checked on the references themselves, and nothing is called.
-import { azureDefinition, azureSttUrl, azureText, openaiFields, openaiText, whisperLanguage, whisperPrompt, type DictLang } from "../../supabase/functions/_shared/dictation.ts";
+import { alibabaBody, alibabaSttUrl, alibabaText, azureDefinition, azureSttUrl, azureText, openaiFields, openaiText, whisperLanguage, whisperPrompt, type DictLang } from "../../supabase/functions/_shared/dictation.ts";
 import { errorRate, pct } from "./dictation-score.ts";
 
 const args = Deno.args;
@@ -97,9 +98,15 @@ async function pickGemini(): Promise<string> {
   geminiModel = flash[0]?.id ?? "gemini-2.5-flash";
   return geminiModel;
 }
-const SAY: Record<DictLang, string> = { en: "English", zh: "Mandarin Chinese, in simplified characters", yue: "Cantonese, in traditional characters", auto: "whatever language is spoken" };
+const SAY: Record<DictLang, string> = { en: "English", zh: "Mandarin Chinese, in simplified characters", yue: "Cantonese, in traditional characters", wuu: "Shanghainese, written as standard Chinese", auto: "whatever language is spoken" };
 
 const EARS: Ear[] = [
+  { name: "fun-asr-flash (Alibaba)", on: !!env("DASHSCOPE_API_KEY") && !!env("DASHSCOPE_WORKSPACE"), hear: async (c, lang) => {
+    let bin = ""; for (let i = 0; i < c.wav.length; i += 0x8000) bin += String.fromCharCode(...c.wav.subarray(i, i + 0x8000));
+    const res = await fetch(alibabaSttUrl(env("DASHSCOPE_WORKSPACE"), env("DASHSCOPE_REGION") || undefined), { method: "POST",
+      headers: { Authorization: `Bearer ${env("DASHSCOPE_API_KEY")}`, "Content-Type": "application/json", "X-DashScope-SSE": "disable" }, body: JSON.stringify(alibabaBody(btoa(bin), lang, [])) });
+    return alibabaText(await ok(res, "alibaba"));
+  } },
   openai("gpt-transcribe", (lang) => openaiFields(lang, [])),
   openai("gpt-transcribe auto", () => openaiFields("auto", [])),
   openai("whisper-1", (lang) => { const l = whisperLanguage(lang); return [["model", "whisper-1"], ["prompt", whisperPrompt(lang, [])], ...(l ? [["language", l] as [string, string]] : [])]; }),
