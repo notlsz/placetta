@@ -4334,3 +4334,23 @@ accuracy), so a script error is invisible in every accuracy number, and the brow
   and the person's corrections keep the form they typed (`inScript`: 麵, not the dictionary's 麪 or 面).
 - A number that folds a difference away can't be the only check of it: `npm run test:ear` takes Cantonese too and fails
   on any Simplified character in the box.
+## 2026-12-07: a French or German code reached Odelia, because the mask knew "is" only in English and Chinese
+
+**What happened.** The mail filter that keeps one-time codes from Odelia (`supabase/functions/_shared/mail_secrets.ts`)
+says it reads nine languages. Its inline mask found a code only after "is", ":", 为, は or 이, so "Votre code de
+vérification est 482913", "Ihr Bestätigungscode lautet 482913", "Il tuo codice di verifica è 482913", "Seu código de
+verificação é 482913", "Tu código de verificación es 4829" and "인증번호는 482913" kept their codes: a French letter
+forwarded with the portal's code in its postscript would have handed the code to the model, and a sign-in mail in
+those languages was withheld only when its subject said so. A greeting line that carried the code itself ("Hi Sam,
+your verification code is 482913", "亲爱的用户，您的验证码为 482913") was skipped as a greeting. Found while main was red on
+the same file's `\b` beside "sécurité" and 你好 (fixed on main in a1ad09f).
+
+**Why.** The tests had one sentence per language and it was always the subject's, which a pattern of its own already
+caught; the body's inline path, where the language's own "is" sits between the code word and the code, was tested in
+English and Chinese alone.
+
+**Rules.**
+- A module that says it reads a list of languages has a test per language on each path it reads them by (here the
+  subject, the body's opening and a code inside another letter), not one sentence per language on the easiest path.
+- Words between a code word and its code include each language's own "is": est, es, ist, lautet, è, é, 는, 은.
+- A line that names what the mail is for is never skipped as a greeting.

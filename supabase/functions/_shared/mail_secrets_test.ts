@@ -68,3 +68,43 @@ Deno.test("a body counts as a sign-in email only when it leads with one", () => 
   assert(!isAuthMail("Lease", "Here's the lease. PS the portal says: verification code: 551177."));
   assert(!isAuthMail("Update", "Reminder: you can reset your password any time in Settings."));
 });
+
+Deno.test("a French security code, and a greeting in Chinese, Japanese, Korean or Portuguese, are read (2026-12-07)", () => {
+  // "sécurité" ends in a letter outside ASCII, where a \b never holds
+  assert(withheld("Code de sécurité", "Votre code de sécurité : 482913"));
+  assert(withheld("Avis", "Votre code de sécurité est 482913. Il expire dans 10 minutes."));
+  // the greeting is skipped and the line after it is the opening
+  assert(isAuthMail("通知", "尊敬的用户：\n您的验证码是 482913"));
+  assert(isAuthMail("お知らせ", "こんにちは、山田様\n認証コードは 482913 です"));
+  assert(isAuthMail("안내", "안녕하세요 김민수님,\n인증번호는 482913 입니다"));
+  assert(isAuthMail("Aviso", "Olá Maria,\nSeu código de verificação é 482913"));
+  // a greeting line that already carries the code is the opening, in any language
+  assert(isAuthMail("通知", "亲爱的用户，您的验证码为 482913"));
+  assert(isAuthMail("Hello", "Hi Sam, your verification code is 482913"));
+  // a greeting before an ordinary letter is still only a greeting
+  assert(!isAuthMail("通知", "尊敬的用户：\n您的营业执照已续期，请登录查看。"));
+  assert(!isAuthMail("Aviso", "Olá Maria,\nSua licença foi renovada."));
+});
+
+Deno.test("a code joined to its code word by \"is\" in French, Spanish, German, Italian, Portuguese or Korean is hidden (2026-12-07)", () => {
+  for (const line of [
+    "Votre code de vérification est 482913",
+    "Tu código de verificación es 4829",
+    "Su código de seguridad es: 482913",
+    "Ihr Bestätigungscode lautet 482913",
+    "Ihr Sicherheitscode ist 482913",
+    "Il tuo codice di verifica è 482913",
+    "Seu código de verificação é 482913",
+    "인증번호는 482913 입니다",
+  ]) {
+    const hidden: string[] = [];
+    const out = maskMailSecrets(line, hidden as never);
+    assert(!/482913|4829/.test(out) && hidden.includes("code"), `${line} -> ${out}`);
+  }
+  // a forwarded letter loses the code in its postscript and keeps the rest
+  const r = filterMailSecrets("Fwd: permis", "Bonjour,\nCi-joint le permis.\nPS le portail dit : votre code de vérification est 551177.");
+  assert(!r.auth && !r.text.includes("551177") && r.text.includes("Ci-joint le permis"), r.text);
+  // what an agency numbers is not a code
+  assertEquals(maskMailSecrets("Ihr Aktenzeichen ist 482913"), "Ihr Aktenzeichen ist 482913");
+  assertEquals(maskMailSecrets("Votre numéro de dossier est 482913"), "Votre numéro de dossier est 482913");
+});
