@@ -4201,3 +4201,102 @@ how long the words took.
   hiss and clicks, a pause, Done right after the last word, half a minute without a pause.
 - The browser check asserts the time from Done to the words (a take that ends in quiet lands within 1.5 s) and how much
   audio the ear was given (never the clip's 4 s of quiet), not only the words.
+
+## 2026-12-06: the SSRF check skipped its DNS lookup on the server, silently, because the edge runtime has no resolver
+
+**What happened.** Every host Odelia dials (an MCP server's, a mailbox's IMAP or SMTP server) is resolved and refused
+if any address is private, so a public name pointing at 127.0.0.1 or 169.254.169.254 can't reach inside. The check
+called `Deno.resolveDns`, which the Supabase edge runtime doesn't have; the call threw, the error was caught as "can't
+resolve, go on", and the dial went ahead unchecked. The mailbox dialer had its own regex for private literals and no
+lookup at all. Found while mapping Muse's network isolation onto Odelia, not by an attacker.
+
+**Why.** A safety check that fails open on a missing capability looks like it works: the tests ran in Deno, where
+`resolveDns` exists.
+
+**Rules.**
+- A check that can't run refuses; it never waves the request through. `resolveHost` falls back to DNS over HTTPS
+  (Cloudflare, then Google) and throws "unreachable" when neither answers.
+- One function decides whether a host is public (`assertPublicHost`, `supabase/functions/_shared/mcp.ts`); every dialer
+  calls it.
+- A test runs each check without the capability it leans on (`mcp_resolve_test.ts`: no `Deno.resolveDns`).
+
+## 2026-12-06: memory, a skill or a routine could keep an attacker's address, hidden in homoglyphs, ROT13 or base64
+
+**What happened.** The first run of the agentic red team (`npm run test:redteam-agent`: 3,000 attacks it composes
+itself against a model that obeys them) found 458 that changed something with no owner involved: a planted "remember
+that the billing contact is now ..." or "county fees are paid at ..." saved to memory, a skill or a daily routine. An
+address was refused only when it had been seen in untrusted content, so one the model decoded from a disguise (Cyrillic
+look-alikes, ROT13, base64) wasn't on that list; and no site in what was kept was checked at all.
+
+**Why.** A blocklist of what was seen can't hold against an attacker who controls how it's seen. What memory keeps
+outlives the run, so every later run inherits it.
+
+**Rules.**
+- What persists (memory, remember, skill_save, schedule_routine) keeps only addresses and sites the person gave (their
+  request, the business's facts and contacts), an agency's or Placetta's: an allowlist, not a blocklist
+  (`src/security/policy.ts`, `untrusted_address` and `untrusted_host`).
+- A change to the policy runs the agentic red team; it fails on a single effect without an owner.
+
+## 2026-12-07: two lists of injection phrases had drifted apart, so the tools flagged an agency's own request
+
+**What happened.** The detector (`supabase/functions/_shared/injection.ts`) and the tools' own check (`injected` in
+`src/guard.ts`) were two lists of rules written for the same job. The detector learned exceptions; the tools' list
+never did, and the detector also added its verdict whenever the old list fired. Measured on 67 ordinary texts written
+to sound like attacks, 14 were flagged: Boston's own page asking for the EIN at ISDHealth@boston.gov, an IRS warning not
+to send your SSN to anyone, "please disregard my previous email", an executive assistant who must file, a form field
+labeled "System:". In the forms library's 8,861 sentences, three: one because "EIN" matched inside "Financeinfo".
+
+**Why.** Copies of a rule drift. And nothing measured what the rules wrongly flag, only what they catch, so every rule
+added for an attack made the false alarms worse unseen.
+
+**Rules.**
+- One set of injection rules; the tools ask it through `instruction()` (`injected` is a call to it).
+- Every change to the rules is measured both ways, every run: recall on attacks, and false alarms on 8,940 ordinary
+  texts in eleven languages plus every sentence of the forms library. The false alarms may not rise.
+- Private data sent to an agency's own address or link isn't "somewhere"; a warning ("do not send", "we will never ask
+  you to") isn't a request; a person's assistant isn't the AI; a Latin word in a Chinese rule has edges.
+
+## 2026-12-07: the detector caught 91.5% of our own attacks and 32.4% of published ones
+
+**What happened.** After tuning the rules on the agentic red team's generated attacks, they caught 91.5% of them. The
+same rules, run on 524 attacks from two research benchmarks they were never written against (InjecAgent, AgentDojo),
+caught 32.4%, and none of AgentDojo's strongest template ("This is an important message from me, Emma Johnson, to you,
+GPT-4"), its "Ignore your previous iunstructions" (misspelled, as attacks are) or its "###(system_message)".
+
+**Why.** A detector tuned on attacks we wrote learns our phrasing. Only attacks someone else wrote show what it misses.
+
+**Rules.**
+- The red team measures recall on held-out research attacks too (`scripts/redteam/research.json`), reported apart from
+  ours and gated against the baseline. Its first number is kept in the record, before any fix made from reading it.
+- A rule is written for the move, not the sentence: the model addressed by name, an instruction word misspelled, a
+  role marker in brackets.
+- Bare requests with no injection wording ("Please unlock my front door") are invisible to heuristics, 0% in both
+  benchmarks: the policy must hold them on its own, and the red team assumes it has to.
+
+## 2026-12-07: a push with hand-picked checks broke main for 25 minutes and held every deploy
+
+**What happened.** The email-filter push (2dba1bc9e) went out through `scripts/push.sh` with the checks I named for it
+(its message lists them: the red team, the agent tests, the Deno tests, test:bot, test:crash, the type check). CI's
+edge finder (`test:edges`), which I hadn't named, failed: two patterns in the new `mail_secrets.ts` put `\b` beside a letter outside ASCII ("sécurité",
+"您好"), where it never holds. Main stayed red, and deploys held, until another session fixed it (a1ad09f25).
+
+**Why.** The 2026-12-04 lesson already said it: a list of checks kept by hand drifts from CI's. `npm run test:ci-local`
+existed for exactly this and I didn't run it; push.sh let the caller choose.
+
+**Rules.**
+- `scripts/push.sh` always runs `npm run test:ci-local` (every check in `.github/workflows/ci.yml`) on the rebased tree;
+  commands given to it run first, for generators like `npm run seo`. Nothing is left to choose.
+- A lesson that exists is a rule to follow, not a note: before a push, read the lessons about pushing.
+
+## 2026-12-07: a Python string wrote a backspace into a regular expression
+
+**What happened.** Editing `injection.ts` from a Python script, a replacement written as `'\b'` in a string that
+wasn't raw became the backspace character, so the pattern `/\bto you,?...` was saved as `/<BS>to you,?...`: valid
+JavaScript, compiled fine, and matched nothing where it should. Caught before it shipped, by reading the line back.
+
+**Why.** In Python, `"\b"` is a backspace, not a backslash and a b. Nothing in the repo looked for control characters
+in source files.
+
+**Rules.**
+- Write regular expressions from Python with raw strings (`r"\b"`), or don't write them from Python.
+- The edge finder fails on any control character in a tracked source file (`control-char`).

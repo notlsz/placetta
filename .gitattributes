@@ -1,0 +1,6 @@
+# Append-only logs that every session adds to: on a rebase or merge, keep both sides' new entries instead of stopping on
+# a conflict (two sessions adding a lesson at the end of LESSONS.md at once conflicted on every push, 2026-12-07).
+# Entries are whole sections or table rows, so keeping both is the right resolution; check the order once after.
+docs/LESSONS.md merge=union
+docs/LESSONS-TESTS.md merge=union
+docs/FLOW-RUNS.md merge=union

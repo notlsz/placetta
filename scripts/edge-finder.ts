@@ -10,6 +10,7 @@
    Adding a lesson to docs/LESSONS.md? Add its detector here in the same commit: a lesson nothing checks is a mistake
    waiting to happen again. Run: npm run test:edges [-- --json out.json --md out.md] */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { FORMS, formById } from "../src/forms/registry";
 import { LINES } from "../src/forms/lines";
 import { labelStart, placeOnForm } from "../src/live";
@@ -425,6 +426,23 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
     visit(sf);
   }
   console.log(`ascii-tail: ${patterns} regular expressions read, none that ends a word with \\w unless reported`);
+}
+
+{
+  // a control character in a source file: a "\b" written from a Python string that wasn't raw became a backspace, and
+  // the regular expression it sat in lost its word edge without a sound (caught 2026-12-07 before it shipped)
+  const L = "2026-12-07: a Python string wrote a backspace into a regular expression";
+  // the files git tracks: what the build writes (the agent's bundles, the guides) isn't source
+  const tracked = execFileSync("git", ["ls-files", "-z", "src", "scripts", "supabase", "worker", "site", "docs"], { encoding: "utf8", maxBuffer: 64 << 20 })
+    .split("\0").filter(f => /\.(ts|tsx|mts|mjs|js|py|sql|css|html|json|md|sh|yml)$/.test(f));
+  let files = 0;
+  for (const file of tracked) {
+    files++;
+    const text = readFileSync(file, "utf8");
+    const m = /[\u0000-\u0008\u000b\u000e-\u001f\u007f]/.exec(text);
+    if (m) add("control-char", L, "error", `${file}:${text.slice(0, m.index).split("\n").length}`, `a control character (U+${m[0].charCodeAt(0).toString(16).padStart(4, "0")}) in the source`, "write it as an escape (\\b, \\u0008), or from a raw string");
+  }
+  console.log(`control-char: ${files} source files read`);
 }
 
 /* report */

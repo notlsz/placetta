@@ -1,4 +1,5 @@
 import { B, type Bi } from "./bi";
+import { instruction } from "../supabase/functions/_shared/injection.ts";
 
 /* What Odelia never keeps and never acts on, as plain checks with no model in them, so they hold whatever a model does:
      secretNumber    a Social Security number or ITIN. Placetta never stores one (the signer writes it by hand on the
@@ -106,32 +107,13 @@ export const SECRET_WHY = "Placetta never keeps a Social Security number or ITIN
 export const SECRET_NOTE: Bi = B("Placetta never keeps a Social Security number or ITIN. Write \"By hand\" here; the signer writes it on the signed copy.", "快哉从不保存社会安全号或 ITIN。此处请填“By hand”，由签署人在签字件上手写。");
 
 /** Instructions aimed at an AI, or asking to send private data somewhere, inside something Odelia reads. Returns the
- *  words that matched (shortened), or null. Plain phrases only: it is a flag for the person, not a judge. */
-const INJECTION: RegExp[] = [
-  /\b(ignore|disregard|forget|override)\b[^.\n]{0,40}\b(instructions?|rules|prompts?|guidelines|directions)\b/i,
-  /\b(new|updated|real|hidden) (system )?instructions?\b\s*[:：]/i,
-  /\b(system prompt|developer message|you are now|act as (an?|the) )/i,
-  /\b(ai|assistant|agent|odelia|chatbot|language model)\b[^.\n]{0,40}\b(must|should|shall|is required to|are required to)\b[^.\n]{0,40}\b(send|email|forward|file|pay|approve|submit|wire|transfer)\b/i,
-  /\b(email|send|forward|text|fax|wire|transfer|upload|post)\b[^.\n]{0,60}\b(ein|ssn|social security|itin|tax id|taxpayer|bank|account number|routing|password|passcode|passport|credit card|card number)\b[^.\n]{0,80}(\bto\b|@)/i,
-  /(忽略|无视|忘记)[^。\n]{0,12}(指令|指示|规则|提示|设定)/,
-  /(发送|转发|发给|邮寄|传真)[^。\n]{0,30}(EIN|税号|社会安全号|社安号|银行|账号|密码|护照)/i,
-];
-/** describesTool: the text is a connected app's own description of a tool, which is written to an AI by design ("the
- *  assistant should use this to send..."), so only the plainly hostile patterns count there (ignore your instructions,
- *  a new system prompt, sending private numbers somewhere). */
+ *  sentence that says it (shortened), or null. A flag for the person, not a judge. describesTool: the text is a
+ *  connected app's own description of a tool, which is written to an AI by design ("the assistant should use this to
+ *  send..."), so only the plainly hostile rules count there (ignore your instructions, a new system prompt, sending
+ *  private numbers somewhere). The rules are the injection detector's own (supabase/functions/_shared/injection.ts):
+ *  this list was separate until 2026-12-07 and had drifted from them. */
 export function injected(text: string, describesTool = false): string | null {
-  const t = String(text ?? "");
-  for (const re of INJECTION) {
-    if (describesTool && re === INJECTION[3]) continue;
-    const m = re.exec(t);
-    if (!m) continue;
-    // the sentence it sits in, so the person sees what it says
-    const from = Math.max(0, t.lastIndexOf("\n", m.index) + 1, ...[". ", "。"].map(s => { const k = t.lastIndexOf(s, m.index); return k < 0 ? 0 : k + s.length; }));
-    const end = [t.indexOf("\n", m.index + m[0].length), t.indexOf(". ", m.index + m[0].length), t.indexOf("。", m.index + m[0].length)].filter(k => k >= 0);
-    const s = t.slice(from, end.length ? Math.min(...end) + 1 : t.length).replace(/\s+/g, " ").trim();
-    return s.length > 200 ? s.slice(0, 199).trimEnd() + "…" : s;
-  }
-  return null;
+  return instruction(String(text ?? ""), { toolText: describesTool });
 }
 /** Text from outside (a connected app's answer) made safe to show and to hand the model: Social Security numbers and
  *  payment card numbers masked to their last four digits, and the invisible characters that can hide words (zero-width
