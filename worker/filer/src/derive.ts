@@ -3023,8 +3023,10 @@ function boxKinds(c: FieldText, site?: string): Set<Kind> {
   // a date of something counted is no count: "the date the first employee started" ("datum van indiensttreding van de
   // eerste werknemer"). Hebrew's "מספר" is both "number of" and "X number" ("מספר עובדים", "מספר חברה"): on its own it
   // marks no count, so a company's number still goes in "מספר חברה" (bug hunt, 2026-12-07); "מספר עובדים" is a count by
-  // its staff word
-  if (COUNT_WORDS.test(own.replace(/מספר/gu, " ")) || (kindsIn(COUNT_NOUNS, own).size && !k.has("date")) || BARE_NUMBER.test(own)) k.add("count");
+  // its staff word. "X number of the Y" names Y's number, not a count ("Registration number of the company", "Telephone
+  // number of applicant"), and Spanish "Nombre de la empresa" is a name: French "nombre de" counts only what COUNT_NOUNS
+  // knows (bug hunt, 2026-12-07)
+  if (COUNT_WORDS.test(own.replace(/מספר/gu, " ").replace(NUMBER_OF_NOT_COUNT, " ")) || (kindsIn(COUNT_NOUNS, own).size && !k.has("date")) || BARE_NUMBER.test(own)) k.add("count");
   // "Total" counts as much as it sums: "Total manpower requirement" asks for a count, "Total capital" for money
   const moneyOwn = k.has("count") ? own.replace(TOTAL_WORD, " ") : own;
   if (MONEY_BOX.test(moneyOwn) || CUR_GENERIC.test(own)) k.add("money");
@@ -3043,7 +3045,15 @@ function boxKinds(c: FieldText, site?: string): Set<Kind> {
   let addrOwn = own;
   if (k.has("country")) addrOwn = addrOwn.replace(TIE_PLACE, " ");
   if (k.has("email") || k.has("web")) addrOwn = addrOwn.replace(MAIL_ADDRESS, "$1");
-  if (ADDRESS_WORDS.test(addrOwn)) k.add("address");
+  // an email in words EMAIL_BOX lacks, in scripts written without spaces ("전자우편주소", "电子邮件地址")
+  if (EMAIL_GLUED.test(own)) k.add("email");
+  // a seat or office beside a phone, an email, a site, a count, an ID or an amount says whose that is, not that the box
+  // asks for its address ("Téléphone du siège social", "Numéro RCCM du siège social", "Nombre d'employés au siège
+  // social"), unless the box joins an address to it ("Domicilio y teléfono")
+  if (["phone", "email", "web", "count", "id", "money"].some((x) => k.has(x as Kind)) && !JOINED.test(own)) addrOwn = addrOwn.replace(TIE_PLACE, " ").replace(PLACE_TIE, " ");
+  else if (k.has("country")) addrOwn = addrOwn.replace(PLACE_TIE, " ");
+  // (a glued address word beside an email or a web word is that mail's or site's: "전자우편주소", "电子邮件地址", "网址")
+  if (ADDRESS_WORDS.test(addrOwn) || (ADDRESS_GLUED.test(addrOwn) && !k.has("email") && !k.has("web")) || OFFICE_PLACE.test(addrOwn)) k.add("address");
   if (k.size) {
     // a box that already names what it asks for also takes what its input type is built for: "Office Number:" as a
     // phone box (type="tel"), "Web Adresi" as a web box. Only then, since many sites use type="tel" just for a
@@ -3057,6 +3067,18 @@ function boxKinds(c: FieldText, site?: string): Set<Kind> {
   }
   return k;
 }
+// "X number of the Y": Y's number, and "Nombre de la empresa": a name; no count of anything (bug hunt, 2026-12-07)
+const NUMBER_OF_NOT_COUNT = /(?<![\p{L}])((phone|telephone|tel|fax|mobile|cell|contact|registration|registry|tax|licen[cs]e|permit|identification|id|passport|account|vat|company|reference|file|case|certificate|serial|policy|member|customer|application|house|street|road|plot|lot|unit|flat|suite|building|office)\s+number\s+of|number\s+of\s+(the|this|that|your|its|his|her|their)|nombre\s+(del|de\s+la|de\s+(fantas[íi]a|empresa|sociedad|establecimiento|comercio|negocio|solicitante|representante|titular|propietario|persona|contacto|usuario|local)))(?![\p{L}])/giu;
+// address words in scripts written without spaces, or with a joined article or preposition, where a boundary of
+// letters never matches: "注册地址", "本店所在地", "회사주소", "العنوان", "הכתובת" (bug hunt, 2026-12-07)
+const ADDRESS_GLUED = /住所|住址|地址|所在地|주소|(?<![\p{L}])(ال|وال|بال|لل)عنوان(?![\p{L}])|(?<![\p{L}])[הובלמש]כתובת|ที่อยู่/u;
+const EMAIL_GLUED = /전자우편|이메일|メール|电子邮件|電子郵件|电子邮箱|電子郵箱|电邮|電郵|البريد الإلكتروني|דואר אלקטרוני|דוא"ל/u;
+// a company's office as a place: "Registered office", "Head office", "المقر الرئيسي"
+const OFFICE_PLACE = /(?<![\p{L}])(registered|head|principal|main) (office|seat)(?![\p{L}])|(?<![\p{L}])(ال|وال|بال)?مقر(?![\p{L}])/iu;
+// whose place a thing is: a seat, an office, where someone lives
+const PLACE_TIE = new RegExp(`${OFFICE_PLACE.source}|(?<![\\p{L}])(sjedi[šs]t\\p{L}*|sedi[šs]t\\p{L}*|седишт\\p{L}*|место ?нахождени\\p{L}*|местонахождени\\p{L}*|место|місце|miejsc\\p{L}*|m[íi]st[oě]|mjest\\p{L}*|domicile|sitz\\p{L}*)(?![\\p{L}])|所在地`, "giu");
+// a box that joins two things it asks for: "Domicilio y teléfono", "Adresse / Téléphone"
+const JOINED = /[\/&+,;|]|(?<![\p{L}])(and|or|et|ou|y|o|e|und|oder|i|и|или|та|або|ve|veya|atau|dan)(?![\p{L}])|和|及|或|및/iu;
 function valueKinds(f: { label: { en: string }; value: string }): Set<Kind> {
   const l = f.label.en, v = f.value.trim(), k = new Set<Kind>();
   if (EMAIL_VALUE.test(v)) k.add("email");

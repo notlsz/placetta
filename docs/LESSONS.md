@@ -5243,3 +5243,26 @@ family-name word, a given-name word and the word that joins them, in either orde
 - A patronymic spelled out in a whole-name box ("Фамилия, имя, отчество") is the ФИО's order, not a patronymic box.
 - A one-word part in a language where it also names other things (Vietnamese "Tên", Romanian "Nume") is not added as
   a part on its own: "Tên doanh nghiệp" and "Numele firmei" are a company's name.
+## 2026-12-07: "Téléphone du siège social" took the seat's address, "Nombre de la empresa" a staff count, "注册地址" anything
+
+**What happened.** The kind rule (a box takes only an approved value of the kind its own words ask for) read three box
+shapes wrong. A seat or residence word beside a phone, a count, an ID or an amount ("Téléphone du siège social",
+"Teléfono de la sede social", "Telefono sede legale", "Numéro RCCM du siège social", "Nombre d'employés au siège
+social") was read as asking for the seat's address too, so the company's whole address got into a phone or ID box.
+"Number of" was read as a count wherever it stood, so a staff count got into "Registration number of the company",
+"Telephone number of applicant", "Licence number of the premises", and French "nombre de" made Spanish "Nombre de la
+empresa" (the company's name) a count box. And address words in scripts written without spaces or with a joined
+article ("注册地址", "العنوان", "הכתובת") sat inside a boundary of letters that never matches, as did "Registered office"
+with no address word at all: such a box named no kind, so every approved value got in, a phone and a staff count
+included. Korean "전자우편주소" (email address) needed its own email word once 주소 was read. Found by the hourly bug hunt
+while checking 3fed33660's "siège social" boxes, before a client met it.
+
+**Why.** A word that says whose a thing is reads like a word that asks for that thing; a word shared by two languages
+means what the other language's words around it say; and a boundary of letters is dead in a script with no spaces.
+
+**Rules.**
+- Beside another kind, a place word says whose (a seat's phone); it asks for an address only where the box joins the two
+  ("Domicilio y teléfono", "Adresse / Téléphone").
+- "X number of the Y" is Y's number. A word two languages share ("nombre de") counts only beside what it counts.
+- Words in Chinese, Japanese, Korean, and Arabic or Hebrew with their joined articles are matched without a letter
+  boundary, or with one that allows the article.
