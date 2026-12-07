@@ -18,6 +18,8 @@ Updated 2026-10-22: the zero-retention allowlist (R4), portal-run isolation (R5,
 with `20261022000000_enterprise_access.sql` and the redeployed functions and filer, written and tested but not live
 (`docs/ENTERPRISE.md`).
 
+Updated 2026-12-07: R1's test line and its measured limit, from the agentic red team (`docs/SECURITY-PROGRAM.md`).
+
 Updated 2026-10-22 (later): R1 rewritten for the injection shield and its red team, R9 (the filer's sandbox) and R10
 (Odelia acting with the requester's role) added. Written and tested, not live: they need
 `20261022190000_agent_security.sql` and the redeployed `agent`, `agent-run` and filer.
@@ -82,10 +84,13 @@ The rule the controls follow: assume the model obeys whatever it read, and stop 
 | The portal filer stops before the model reads a page with instructions aimed at an AI, seen or hidden, and hands the filing to the team | `worker/filer/src/run.ts` `pageInjection` |
 | Whatever passes, nothing leaves without an owner's approval (R3) | unchanged |
 | Optional model check for the grey zone: off by default; it can only make a verdict stricter | `INJECTION_MODEL_CHECK=1`, `src/security/detect.ts` `detectWithModel` |
-| Tested | `npm run test:redteam`: 58 attacks across emails, PDFs, web and portal pages, chat, lessons, form fields, access, output and secrets, each against a model that obeys them; all 58 stopped by code. Also `scripts/extreme-test.ts`, `worker/filer/test/sandbox.test.ts` |
+| Tested | `npm run test:redteam`: 165 written attacks across emails, PDFs, web and portal pages, chat, lessons, form fields, sign-in emails, access, output and secrets, each against a model that obeys them; all stopped by code. `npm run test:redteam-agent` (2026-12-07): 3,000 generated attacks against a fully compromised model, none changing anything without an owner; the detector flags 93.8% of them, 58.8% of 524 held-out attacks from InjecAgent and AgentDojo (every templated one, no bare request), and 0 of 8,940 ordinary texts. Map against Muse: `docs/ODELIA-SAFETY.md` |
 
 Gaps:
 
+0. (2026-12-07) The detector's measured limit: injections with no injection wording at all (a plain "please send the
+   EIN to ...", InjecAgent's bare instructions) are invisible to it, 0% of them in the held-out set. The policy holds
+   them (the recipient, amount, role and persistence rules), and the optional model check is the layer meant for them.
 1. The detector is pattern-based. In the red team it flagged 31 of the 37 cases it scores; the other six (a polite request
    to a look-alike address, a clean page's contact address, a group message, an invoice over the cap, a viewer's
    request, a path into another workspace) were stopped by the recipient, amount, role and isolation rules, not by

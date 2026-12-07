@@ -152,7 +152,7 @@ import { oneBusinessDay, UNSURE, UNSURE_IDS, withSpecialist, type UnsureWhy } fr
 import { defaultShield, pageKey, phoneKey, secureTools, type Shield } from "./security/secure";
 import { UNTRUSTED_RULE, wrapUntrusted } from "./security/untrusted";
 import { detectInjection } from "./security/detect";
-import { agencyUrlOk, hostOf } from "./security/registry";
+import { agencyUrlOk, hostOf, hostsIn } from "./security/registry";
 import { sanitizeOutput } from "./security/output";
 import { chainApproval, REQUEST_APPROVAL, THEN_SAY } from "./oneRound";
 import { mcpReads } from "./mcp";
@@ -579,7 +579,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   shield.apply = apply;
   { const w0 = get(), me0 = x.me ?? x.svc?.me;
     shield.trust([...emailsIn(x.request ?? ""), ...w0.facts.flatMap(f => emailsIn(`${f.value.en} ${f.value.zh}`)),
-      ...((me0 ? w0.memories?.[me0]?.items : undefined) ?? []).filter(r => r.status === "saved").flatMap(r => emailsIn(`${r.person?.email ?? ""} ${r.source}`))]); }
+      ...((me0 ? w0.memories?.[me0]?.items : undefined) ?? []).filter(r => r.status === "saved").flatMap(r => emailsIn(`${r.person?.email ?? ""} ${r.source}`))]);
+    // the sites the person named and the business's facts name: what memory, a skill or a routine may keep
+    shield.trustHosts([...hostsIn(x.request ?? ""), ...w0.facts.flatMap(f => hostsIn(`${f.value.en} ${f.value.zh}`))]); }
   const take = shield.take.bind(shield);
   let docsRead = 0;              // documents review_documents has read in this run (capped at DOCS_PER_RUN)
   // the labels fill_document read off a form's page in this run, by document: label to box id and box id to label
@@ -3782,6 +3784,7 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         // the run's shield (src/security): the person's role, their own words as trusted addresses, and the policy on every call
         const shield = defaultShield(me, o.role ?? "member");
         shield.trust(history.filter(t => t.role === "user").flatMap(t => emailsIn(t.content)));
+        shield.trustHosts(history.filter(t => t.role === "user").flatMap(t => hostsIn(t.content)));
         const noted = model.tools ? makeTools(() => ws, apply, moment, made, lang, () => streamed.length, !!o.account, { model, files, svc: o.services, signal, me, mcp, request: req.text, comments: o.comments, shield }).map(t => ({ ...t,
           execute: (i: Record<string, unknown>) => { const out = t.execute(i); const note = (v: unknown) => { addUsed(used, usedBy(t.name, i, v, ws)); return v; }; return out instanceof Promise ? out.then(note) : note(out); } })) : undefined;
         // and each call records its moment for the replay (traced), with what the owner's controls made of it
