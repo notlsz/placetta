@@ -83,6 +83,25 @@ sit inside a shape, an SVG filter knocks them out so the wall's one-ink filter k
 | `/logos/brands/princeton.svg` | Princeton University | https://www.princeton.edu/themes/custom/hobbes/logo.svg (inner pages; the home page uses a white variant) | `4bc7c6d777446c1c179a866cc0c0bb3db9baa37b5b255af4d402b4c6836a7115` | brand site |
 | `/logos/brands/penn.svg` | University of Pennsylvania | https://www.upenn.edu/ header mark (a.header__logo svg) | `38d6454167366410736fb1549874638c4be59fdb6f7166ac621b1ae9f99baec6` | brand site |
 
+## Recorded (2026-12-07)
+
+Wordmarks that the brand's site sets as text in its own webfont were rendered in the browser from that header, at a
+large size, and the screenshot is the source; the hash is of that capture.
+
+| File | Brand | Source | SHA-256 of the source | How |
+| --- | --- | --- | --- | --- |
+| `/logos/brands/openai-word.png` | OpenAI | https://openai.com/ (header wordmark, inline SVG) | `6f351a02d1a0808b07ba16ba40bce0c7f65a1818b8a4330261aa21cb9aa30747` | brand site, one ink |
+| `/logos/brands/cognition.png` | Cognition | https://cognition.ai/ (header logo, inline SVG) | `4701469048f75898287fe2ff46cb339db3efbb9892fd554fa77a584c7abc0901` | brand site, one ink |
+| `/logos/brands/harvey.png` | Harvey | https://www.harvey.ai/ (header wordmark, text in its Harvey serif font) | `a61a3995fb4592478c9ed6dc7fa3ec855623bd6c4a57490f5442d1c772cf7619` | brand site, rendered from the header |
+| `/logos/brands/thinking-machines.png` | Thinking Machines Lab | https://thinkingmachines.ai/images/home.png | `910a8560f363d7051adf8d1a8c9c32212f973ac98b99161d5e4a7eb10f6b5fb6` | brand site, one ink |
+| `/logos/brands/discovery-loop.png` | Discovery Loop | https://www.discoveryloop.com/ (header: DISCOVERY in Jost and assets/infinity.svg) | `3e8873234ccd384c8a495278005445579b5666b9ff5ac923ff02a07e2f04747d` | brand site, rendered from the header |
+| `/logos/brands/mirendil.png` | Mirendil | https://mirendil.com/assets/logo-hero.png?v=3 | `eb525d7615012fbd22c42050fdcf47e28373cda1b1b5c2084275715062397173` | brand site, one ink |
+| `/logos/brands/mercor.png` | Mercor | https://www.mercor.com/mercor-logo-white.png (opened in the browser) | `774d4c4ee2a7e4fee1531d9ab3b17fc47344c87a961c78c58e320f3f5039bc13` | brand site, captured in the browser, one ink |
+| `/logos/brands/baseten.png` | Baseten | https://www.baseten.co/ (header logo, inline SVG) | `189eb990911298b36adc7e22bba7eadd05277d573b5526a121907f1a5f8aced9` | brand site, one ink |
+| `/logos/brands/fal.png` | fal | https://fal.ai/ (header logo, inline SVG) | `82ba6180199b4821518008b5ef8fa92332ed9f4aabf68872c1c1057f11240d86` | brand site, one ink |
+| `/logos/brands/physical-intelligence.png` | Physical Intelligence | https://www.pi.website/ (header wordmark, text in its serif font) | `1f6197fcc1cdbf9c9d14e40d36d1c63ed4e23ee35dc58f8fc180aa0c71e56201` | brand site, rendered from the header |
+| `/logos/brands/zipline.png` | Zipline | https://www.flyzipline.com/ (header logo, inline SVG) | `0a471988d0570e173ea8ddb7e87e33d68a7a922b0aa1a58b3900c4f9e55a2e82` | brand site, one ink |
+
 ## On the wall before 2026-12-06, source not recorded
 
 Re-source these from the brand's own site when touched, and move each to the table above.

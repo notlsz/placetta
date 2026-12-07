@@ -4169,9 +4169,16 @@ callbacks came late and samples were lost. Caught by the check before it shipped
 **Why.** A ScriptProcessorNode shares the page's thread with everything else on it; that is why browsers deprecated it.
 The model's own tests fed it clean files, so nothing had heard the whole path until the browser check did.
 
+Then, live on placetta.com, the worklet itself never ran: Vite inlined so small a file as a `data:` URL, the app's CSP
+(`script-src 'self'`) refused it without a word in the console the check listened for, and every take fell back to the
+page's thread. The production run's captured audio, heard off the page, carried the same stutters as its text.
+
 **Rules.**
-- Audio for recognition is read on the audio thread (an AudioWorklet, `capture.worklet.js`), with a ScriptProcessor
-  only for a browser without worklets.
+- Audio for recognition is read on the audio thread (an AudioWorklet, `capture.worklet.js`, imported with
+  `?url&no-inline` so it ships as a file the CSP allows), with a ScriptProcessor only for a browser without worklets,
+  and a warning in the console when that happens.
+- The browser check runs under production's headers and asserts which one read the microphone (`window.__earTap`), so a
+  fallback can't pass for the real thing.
 - A speech change is checked with real speech through the whole path in a real browser (`npm run test:ear`), not only
   the model on files. A fake microphone still stutters when the machine runs out of CPU, so that check asks for most
   of the sentence, not every word.

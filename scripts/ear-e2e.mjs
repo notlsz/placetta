@@ -129,10 +129,17 @@ try {
   await page.waitForFunction(() => { const t = document.querySelector(".vtext:not(.hint)"); return !!t && /\p{Script=Han}/u.test(t.textContent ?? ""); }, null, { timeout: 60000 })
     .then(() => console.log(`first phrase on screen ${((Date.now() - t1) / 1000).toFixed(1)} s after the take began`))
     .catch(() => problems.push("no phrase showed while listening"));
+  // Done once the whole clip has played (a person presses it after they stop talking), not at the first phrase
+  const clipSeconds = (statSync(speech).size - 44) / 2 / 16000;
+  await page.waitForTimeout(Math.max(0, t1 + clipSeconds * 1000 + 500 - Date.now()));
   const done = Date.now();
   await page.locator(".vbtn.primary").click();
   await page.waitForFunction(() => { const t = document.querySelector("textarea"); return !!t && t.value.trim().length > 0; }, null, { timeout: 30000 }).catch(() => problems.push("nothing landed in the box"));
   const got = await page.locator("textarea").first().inputValue();
+  // the microphone read on the audio thread, under production's CSP (a worklet inlined as a data: URL was refused
+  // there, and every take fell back to the page's thread: LESSONS 2026-12-07)
+  const tap = await page.evaluate(() => window.__earTap);
+  if (tap !== "worklet") problems.push(`the microphone was read by ${tap ?? "nothing"}, not the AudioWorklet`);
   // what the ear was given, phrase by phrase, kept as 16 kHz WAVs for a second listen off the page
   const phrases = await page.evaluate(() => (window.__earPhrases ?? []).map((p) => Array.from(p)));
   phrases.forEach((p, i) => {
