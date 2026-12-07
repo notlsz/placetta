@@ -5151,3 +5151,31 @@ doesn't leave the box unread, it leaves it read as whatever other word it holds 
 - A kind's word list covers every language the other kinds' lists cover; a box whose only recognised word is "number"
   was checked against the phone, email and count words of 20 languages before and after the change.
 - A word that means both "number of" and "X number" marks a count only beside what it counts.
+
+## 2026-12-07: the mail filter hid an agency's confirmation page and rewrote letters with no secret in them
+
+**What happened.** 6e02a1046 taught the mail filter codes and sign-in links "however they are written". Three things
+came with it. Every value past "verify", "confirm", "invite" or "accept" read as a sign-in secret, so a permit's
+confirmation page (`/permits/confirmation/2026-001234`), a licence lookup (`/verify?licenseNumber=12345`), a
+certificate check and a hearing notice reached Odelia as "[sign-in link hidden]". Every letter came back in its plain
+form even when nothing was hidden: a Persian word lost its joiner (می‌خواهیم to میخواهیم), an emoji family came apart,
+an Arabic letter's own digits turned Latin, and "𝟱𝟬% off" read as "99% off" (the mathematical digits stand five rows
+of ten in a row, and the digit's value was taken from the nearest non-digit before it). And "Enter this code on line 4
+of the form: 722513" hid the classification code. The same commit's Chinese tool-voice rule judged an agency's own
+"下一步：请发送至 permits@sz.gov.cn" as a send outside, in the ROT13 view, where Chinese stays as it is and the address
+doesn't; and it caught that next step only in Simplified characters.
+
+**Why.** A word that names a sign-in act also names ordinary pages, and a rule written from the attack's examples
+took the word alone as the proof. A form made to look for secrets was handed back as the letter. A check on where a
+match points ran on a copy of the text in which the address had been scrambled.
+
+**Rules.**
+- After "verify", "confirm", "invite" or "accept", only a token is the secret: a value under a key that carries one,
+  or a segment of letters and digits mixed again and again, or a long hex. The words that only ever name the act
+  ("magic", "reset", "activate", "verify-email") keep any value past them.
+- A letter with no secret comes back exactly as it was written; the plain form is only where secrets are looked for.
+  An invisible character goes only where it splits a code or a Latin word, never a Persian or Hindi joiner or an emoji's.
+- A digit's value is its place in its whole run of digits, modulo ten.
+- "Enter this code ...:" is a sign-in code only when the sentence says what it signs in to.
+- Where a rule checks an address in a view with a disguise undone, the address is judged as written too.
+- A list of Chinese words has its Traditional forms beside the Simplified ones (2026-12-03's 火鍋店, again).
