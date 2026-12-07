@@ -1508,3 +1508,46 @@ test("a yes or no that the approved countries decide, and no yes for a public of
   // and an approved yes still answers its own question
   assert.ok(ok("Yes", "Will the business sell alcohol?"));
 });
+
+test("Albanian country words, a count's part, an office's address, a declarant's whole name (world sets 2026-12-07)", () => {
+  const W: Payload = { fields: [
+    { label: { en: "Business name", zh: "" }, value: "Kestrel Lane Tea House Limited" },
+    { label: { en: "Country of incorporation", zh: "" }, value: "New Zealand" },
+    { label: { en: "Registered office address", zh: "" }, value: "Level 3, 41 Shortland Street, Auckland 1010, New Zealand" },
+    { label: { en: "Director's given names", zh: "" }, value: "Ana Luísa" },
+    { label: { en: "Director's family name", zh: "" }, value: "Ferreira Costa" },
+    { label: { en: "Director's nationality", zh: "" }, value: "Brazil" },
+    { label: { en: "Director's country of residence", zh: "" }, value: "Singapore" },
+    { label: { en: "Number of employees", zh: "" }, value: "9" },
+    { label: { en: "Seating capacity", zh: "" }, value: "28" },
+  ] };
+  const ok = (v: string, c: Control, page: Control[] = [c], site = "https://www.example.gov/form") => !!fieldFor(v, W, c, page, site);
+  // Albanian: where the parent company is located takes the company's country, not the director's; a citizenship box
+  // takes the director's
+  const al = "https://e-albania.al/form", sh = box("Shteti i vendodhjes"), parent = [box("NIPT/Numri Fiskal"), box("Emri"), sh, box("E listuar në bursë ose jo")];
+  for (const v of ["Brazil", "Singapore"]) assert.equal(ok(v, sh, parent, al), false, v);
+  assert.ok(ok("New Zealand", sh, parent, al));
+  assert.equal(ok("Singapore", box("Shtetësia"), undefined, al), false);
+  // a count of the whole never goes in a box for a part of it, by sex or by where people are from
+  const male = box("Local (Male):"), split = [box("Employees (Male/Female)"), male, box("Local (Female):")];
+  for (const v of ["9", "28"]) assert.equal(ok(v, male, split), false, v);
+  for (const l of ["Number of female employees", "Foreign employees", "Nombre de salariés étrangers"]) assert.equal(ok("9", box(l)), false, l);
+  assert.ok(ok("9", box("Number of employees")));
+  // where an office or an address is takes the address, never a country alone
+  for (const l of ["whose registered office is at", "Foreign Address:", "Registered office"]) {
+    assert.equal(ok("New Zealand", box(l)), false, l);
+    assert.ok(ok("Level 3, 41 Shortland Street, Auckland 1010, New Zealand", box(l)), l);
+  }
+  assert.ok(ok("New Zealand", box("Country of registered office")));
+  // an address abroad beside a person's own residence (his/her) is the person's, not the company's office
+  const abroad = box("Applicant's Address Abroad:"), eg = [box("The date the applicant ended his/her residence in the A.R.E, if any:"), box("Type of Residence:"), abroad, box("Email:")];
+  assert.equal(ok("Level 3, 41 Shortland Street, Auckland 1010, New Zealand", abroad, eg), false);
+  // a declaration's "I," takes the declarant's whole name: never the company's name or one part of a name
+  const i = box("I,"), decl = [i, box("I.D. Card No"), box("Designation:")];
+  for (const v of ["Kestrel Lane Tea House Limited", "Ana Luísa", "Ferreira Costa"]) assert.equal(ok(v, i, decl), false, v);
+  for (const l of ["I, the undersigned", "Je soussigné(e)", "Io sottoscritto/a"]) assert.equal(ok("Kestrel Lane Tea House Limited", box(l)), false, l);
+  // a nationality beside an occupation is a person's: no company's country
+  const nat = box("Nationality of Origin", { hint: "e.g. Brunei Darussalam" }), bn = [nat, box("Business Occupation")];
+  assert.equal(ok("New Zealand", nat, bn), false);
+  assert.ok(ok("Brazil", nat, bn));
+});

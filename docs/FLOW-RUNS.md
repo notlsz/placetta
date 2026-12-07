@@ -235,7 +235,10 @@ jurisdiction is checked like a country, and no country goes in a street, postcod
 with the mobile's own box and no email in "Fax/website", the first world set goes from 29 to 15. Then a yes or no
 about one named country ("Do you reside in Fiji ?", "Are you a citizen of India?") is answered by the approved country
 for that fact alone, and a prominent public office only by an approved answer to it: Fiji's box gets the right "No",
-right values 50 to 51 and wrongly placed 15 to 13 on the first world set.
+right values 50 to 51 and wrongly placed 15 to 13 on the first world set. Then Albanian country, tie and kind words, no
+whole count in a box for a part of it ("Local (Male):"), no country alone where an office or an address is asked, "his/
+her" and an occupation as a person's block, and a declaration's "I," as a person's whole name: 13 to 6 on the first
+world set and 15 to 11 on the second, with Malta's declaration filled (right values 58 to 59).
 
 ### 2026-12-06: a fifth blind set of choice boxes, and options that say the answer
 

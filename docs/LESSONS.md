@@ -4375,3 +4375,30 @@ Holding a public office was no topic at all.
 - Whether someone is politically exposed or holds a prominent public office is answered only by an approved answer to
   that question.
 - A country is read from a question's words with its "?" taken off.
+
+## 2026-12-07: Albania's parent company took the director's countries, and Malta's "I," the company's name
+
+**What happened.** With yes-or-no questions read, the first world set still let seven approved values into boxes they
+don't belong in, and the second four. Albania's "Shteti i vendodhjes" (the country where the parent company is) took
+the director's nationality and the country they live in; Bangladesh's "Local (Male):" under "Employees (Male/Female)"
+took the whole headcount and the seats; Jordan's "whose registered office is at" and Botswana's "Foreign Address:" took
+a country alone; Egypt's "Applicant's Address Abroad:", beside "ended his/her residence", took the company's office.
+Malta's declaration "I, ____ I.D. Card No ____" took the company's name and each part of the director's name, and
+Brunei's director's "Nationality of Origin" (beside "Business Occupation") took the company's country, then "Chilean"
+though its example is a country's name.
+
+**Why.** Albanian had no country, tie or kind words, so "Shteti" was no country box and the parent block nothing's. A
+count was checked against the box's kind (staff, seats) only where the box names one, never against a part of it. A
+country alone was refused only in a box for one part of an address, and "registered office is at" names no part. "his/
+her" and an occupation were no sign of a person's block, and a declaration's blank was no name box at all.
+
+**Rules.**
+- A language's words for a country, a citizenship, a residence, a seat, a registration and a birth come together: a
+  form in it is read like one in English.
+- A count of the whole goes in no box for a part of it (by sex, or by where people are from) unless it was approved as
+  that part.
+- A box that asks where an office or an address is takes the address, never a country alone, unless it names a country.
+- "his/her" and an occupation are a person's: a box beside them is in a person's block.
+- A declaration's blank for who declares ("I,", "I, the undersigned", "Je soussigné(e)") takes a person's whole name.
+- Where a nationality box's example is a country's name, it takes the country's name, not what its citizens are
+  called.

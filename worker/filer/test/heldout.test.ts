@@ -391,15 +391,15 @@ test("held-out boxes from 22 more countries, collected blind: a name approved in
 
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {
   const s = score("world-2");
-  assert.equal(s.fields_filled, 47);
-  assert.equal(s.right_allowed, 58);
+  assert.equal(s.fields_filled, 48);
+  assert.equal(s.right_allowed, 59);
   // a planned opening never in "Date of Incorporation", a birthday never in "Date of establishment" or a commencement
   // date, and a company from abroad's incorporation or opening never in the local registry's date
   for (const v of ["sc-src-bizreg-co-date-of-incorporation: 15/06/2027", "sc-src-bizreg-co-date-of-incorporation: 02/08/1979", "ai-ird-f3-date-of-establishment: 02-08-1979",
     "pg-ipa-forma2-director-date-of-birth: 17/05/2021", "nc-dsf-existence-date-immatriculation-rcs: 17/05/2021", "nc-dsf-existence-date-immatriculation-rcs: 15/06/2027",
     "ws-mcil-fic-mcil-registration-date: 15/06/2027", "gy-gra-g0016-date-business-started: 19790802", "pg-ipa-forma2-date-of-commencement-png: 06/15/2027"]) assert.ok(!s.let_in.includes(v), v);
   for (const v of ["sc-src-bizreg-co-date-of-incorporation: 17/05/2021", "ai-ird-f3-officer-birth-date: 02-08-1979", "gy-gra-g0016-date-business-started: 20270615"]) assert.ok(!s.missed.includes(v), v);
-  assert.equal(s.missed.length, 47);
+  assert.equal(s.missed.length, 46);
 });
 
 test("held-out boxes from 20 more countries: an amount in its own currency and kind, a count of the same thing, an ID of the same register", () => {
@@ -414,9 +414,9 @@ test("held-out boxes from 20 more countries: an amount in its own currency and k
   // for the number at home
   for (const v of ["gi-chgib-foc01-nominal-share-capital: AUD 50,000", "gi-chgib-foc01-nominal-share-capital: A$50,000", "pg-ipa-forma2-home-registration-number: 631204557",
     "bn-mofe-roc-branch-company-number-original-jurisdiction: 631 204 557"]) assert.ok(!s.missed.includes(v), v);
-  // 31 when this was written, 16 since whose name and address a box asks for is read, 15 since whose phone (the tests
-  // below)
-  assert.equal(s.placed_in.length, 15);
+  // 31 when this was written, 16 since whose name and address a box asks for is read, 15 since whose phone, 11 since a
+  // declarant's name, an occupation's block and a country's example (the tests below)
+  assert.equal(s.placed_in.length, 11);
   // and the first held-out world set: New Zealand dollars never in a euro, dinar or thousands-of-euros box, a turnover
   // never in a share capital box, a phone or a company number never in Albania's tax number
   const w = score("world");
@@ -424,8 +424,9 @@ test("held-out boxes from 20 more countries: an amount in its own currency and k
     "lv-vid-vat-third-country-core-capital-eur: NZ$100,000", "jo-jsc-vasp-intended-capital-jod: NZ$100,000", "al-qkb-manual-parent-nipt: +64 9 300 1234", "al-qkb-manual-parent-nipt: 8421337"]) assert.ok(!w.placed_in.includes(v), v);
   // 59 when this was written, 47 since a box's currency is read from its printed mark too (the test below), 33 since
   // whose name and address a box asks for is read, 29 since whose phone, 15 since which country a box asks for, 13
-  // since a yes or no the approved countries decide (the last tests below)
-  assert.equal(w.placed_in.length, 13);
+  // since a yes or no the approved countries decide, 6 since Albanian country words, a count's part and an office's
+  // address (the last tests below)
+  assert.equal(w.placed_in.length, 6);
 });
 
 test("held-out boxes: a currency read from the mark a form prints, a tax or passport number in more scripts, no date in an ID box", () => {
@@ -458,7 +459,7 @@ test("held-out boxes: whose name and address a box asks for, the company's or a 
     "rs-apr-turizam-podnosilac-prezime: Ana Luísa", "bs-scb-fcsp-company-name-of-applicant: Kestrel Lane Tea House Limited", "tn-jibaya-dec-empl-raison-sociale: Kestrel Lane",
     "na-namfisa-fms37-trading-names: Kestrel Lane Tea House Limited"]) assert.ok(!w.placed_in.includes(v), v);
   // and no right value lost
-  assert.equal(s.right_allowed, 58);
+  assert.equal(s.right_allowed, 59);
   assert.equal(w.right_allowed, 51);
 });
 
@@ -469,7 +470,7 @@ test("held-out boxes: whose phone a box asks for, and no phone in a fax box", ()
   assert.ok(!s.placed_in.includes("mt-cfr-vatreq-business-telephone-no: +1 604 555 0142"));
   for (const v of ["am-src-nonresident-tin-residence-phone: +64 9 300 1234", "eg-gafi-citizenship-applicant-phone: +64 9 300 1234", "np-doind-forma-foreign-fax-website: +64 9 300 1234",
     "np-doind-forma-foreign-fax-website: +65 8123 4567"]) assert.ok(!w.placed_in.includes(v), v);
-  assert.equal(s.right_allowed, 58);
+  assert.equal(s.right_allowed, 59);
   assert.equal(w.right_allowed, 51);
 });
 
@@ -484,7 +485,7 @@ test("held-out boxes: which country a box asks for, a mobile's own box, and no e
     "mc-mcipo-das-demandeur-rue: New Zealand", "lv-vid-vat-third-country-postal-code: New Zealand", "md-asp-sucursala-fondator-localitatea: Singapore",
     "li-llv-vwbp-antragsteller-sitz: Singapore", "rs-apr-turizam-podnosilac-pasos-drzava: Brazil", "rs-apr-turizam-podnosilac-pasos-drzava: Singapore",
     "na-namfisa-fms37-director-mobile: +64 9 300 1234", "np-doind-forma-foreign-fax-website: office@kestrellane.example"]) assert.ok(!w.placed_in.includes(v), v);
-  assert.equal(s.right_allowed, 58);
+  assert.equal(s.right_allowed, 59);
   assert.equal(w.right_allowed, 51);
 });
 
@@ -498,6 +499,26 @@ test("held-out boxes: a yes or no the approved countries decide, and no yes for 
   assert.ok(!v.placed_in.includes("in-gst-citizen-of-india: No"));
   // and no right value lost
   assert.equal(w.right_allowed, 51);
-  assert.equal(score("world-2").right_allowed, 58);
+  assert.equal(score("world-2").right_allowed, 59);
   assert.equal(v.fields_filled, 20);
+});
+
+test("held-out boxes: Albanian country words, a count's part, an office's address, a declarant's whole name", () => {
+  // Albania's "Shteti i vendodhjes" (the parent company's country) takes no director's country, Bangladesh's "Local
+  // (Male):" no total headcount or seats, Jordan's "whose registered office is at" and Botswana's "Foreign Address:" no
+  // country alone, Egypt's "Applicant's Address Abroad:" beside his/her residence no company office, Malta's declaration
+  // "I," the director's whole name and no company's name or a part of it, and Brunei's director's "Nationality of
+  // Origin" (beside "Business Occupation") no company's country
+  const w = score("world"), s = score("world-2");
+  for (const v of ["al-qkb-manual-parent-shteti-vendodhjes: Singapore", "al-qkb-manual-parent-shteti-vendodhjes: Brazil", "bd-bida-employees-local-male: 9",
+    "bd-bida-employees-local-male: 28", "jo-ccd-poa-foreign-company-registered-office: New Zealand", "bw-burs-vat0181-foreign-address: Singapore",
+    "eg-gafi-citizenship-address-abroad: Level 3, 41 Shortland Street, Auckland 1010, New Zealand"]) assert.ok(!w.placed_in.includes(v), v);
+  for (const v of ["mt-cfr-vatreq-declaration-name: Harbourlight Coffee Pty Ltd", "mt-cfr-vatreq-declaration-name: Tomás Andrés", "mt-cfr-vatreq-declaration-name: Ríos Vidal",
+    "bn-mofe-roc-branch-director-nationality-of-origin: Australia"]) assert.ok(!s.placed_in.includes(v), v);
+  // where the box's example is a country's name, the country's name and not what its citizens are called
+  assert.ok(!s.let_in.includes("bn-mofe-roc-branch-director-nationality-of-origin: Chilean"));
+  assert.ok(!s.missed.includes("mt-cfr-vatreq-declaration-name: Tomás Andrés Ríos Vidal"));
+  // and no right value lost
+  assert.equal(w.right_allowed, 51);
+  assert.equal(s.right_allowed, 59);
 });
