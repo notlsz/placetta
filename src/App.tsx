@@ -15,7 +15,8 @@ import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
 import { AgentPanel } from "./AgentPanel";
 import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
-import { HOLD_MINUTES, startHold } from "./hold";
+import { HOLD_MINUTES, holdOf, startHold } from "./hold";
+import { saidApprove, voicePick, type Said } from "./voiceApprove";
 import { finishWork, stampFilings } from "./finish";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Sending, type Signed, type Tab, type View } from "./ctx";
@@ -342,6 +343,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const [voiceOn, setVoiceOn] = useState(() => readFlag("placetta-voice-all"));
   useEffect(() => writeFlag("placetta-voice-all", voiceOn), [voiceOn]);
   const tts = useSpeak(cloud ? (text, l) => api.ttsAudio(cloud.wsId, text, l) : undefined);
+  const speakingRef = useRef(tts.speaking);
+  speakingRef.current = tts.speaking;
   const kept = useRef(new Map<string, File>());    // files you uploaded this session, so they download as themselves
   // files on their way to Documents, and the ones that didn't get there: each shows as a card the moment it is picked
   const [sending, setSending] = useState<Sending[]>([]);
@@ -805,6 +808,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const [queued, setQueued] = useState<{ id: string; text: string }[]>([]);
   const ask = useCallback((text: string, voice = false) => {
     const q = text.trim(); if (!q) return;
+    // "Approve", "批准" said aloud: read back, then the same approve() as the button (src/voiceApprove.ts)
+    if (voice) { const v = saidApprove(q); if (v) { voiceRef.current(v, q); return; } }
     // "Connect my Gmail": the connection page with that app found, where connecting is a deliberate tap, not a model's call
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
@@ -836,6 +841,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     }
     run({ text: q }, q, voice);
   }, [run, say, lang, cloud, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const voiceRef = useRef<(v: Said, shown: string) => void>(() => undefined);
   askRef.current = ask;   // an @mention of Odelia in a comment (Team review)
 
   /* A job started while another runs: it works on the server on its own and shows in the chat and in Work as it goes. */
@@ -1289,6 +1295,27 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     for (const a of ok) { if (await fileOne(a) && a.app) filed.push(a.app); }
     if (filed.length) pushTurn(shown, { text: [B(`Approved ${filed.length === 2 ? "both" : `all ${filed.length}`}. I'm filing each one now; every step and what the agency sends back shows below, live.`, `已批准 ${filed.length} 项。我正在逐一提交，每一步和机构的回执都会实时显示在下方。`)], filed });
   }, [held, cloud, say, lang, approve, run, ownerOk, plan, billing, fileOne, pushTurn]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* Approving by voice (src/voiceApprove.ts): "approve" or "批准" said aloud. Odelia reads back what she'll file, its
+     agency and fee, in the chat and aloud; once she has said it, it goes through approve(), the button's own path, one
+     at a time as Home's "approve all" does. What can't share a tap (a payment, a signature, a change, anything flagged)
+     opens its card instead. */
+  voiceRef.current = (v: Said, shown: string) => {
+    if (held()) return;
+    const p = voicePick(wsRef.current, daysFromNow(0), { account: !!cloud, filings: !cloud || plan === "monthly", held: id => !!holdOf(id), open: modal }, v);
+    pushTurn(shown, { text: [p.readback] });
+    tts.speak(p.readback[lang], speakTag(lang));
+    if ("open" in p) { go("overview"); setModal(p.open); return; }
+    if (!("go" in p)) return;
+    const ids = p.go;
+    void (async () => {
+      // the readback first: a run that starts stops what's being read aloud
+      const t0 = Date.now();
+      await new Promise(res => setTimeout(res, 400));
+      while (speakingRef.current && Date.now() - t0 < 20000) await new Promise(res => setTimeout(res, 200));
+      for (const id of ids) if (wsRef.current.approvals.some(a => a.id === id)) await approve(id);
+    })();
+  };
 
   /* ---- Owner controls (src/autonomy.ts, src/commands.ts) ---- */
   // After a plan is approved in this browser: its work starts once the workspace shows the approval.

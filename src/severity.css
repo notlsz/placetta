@@ -29,13 +29,17 @@
 /* nothing listed is nothing to read: the cell stays empty (its words are kept for a screen reader) */
 .rv-c.s-none > span { min-height: var(--rv-cell-h); }
 
-/* a row's edge and its count say the worst thing in it */
-.rv-r.w-lapsed th.rv-s { box-shadow: inset 3px 0 0 var(--sev-alert-mark), inset -1px 0 0 rgba(var(--e), .06); }
-.rv-r.w-missing th.rv-s { box-shadow: inset 3px 0 0 var(--sev-haz-mark), inset -1px 0 0 rgba(var(--e), .06); }
-.rv-r.w-expiring th.rv-s { box-shadow: inset 3px 0 0 var(--sev-warn-mark), inset -1px 0 0 rgba(var(--e), .06); }
-.rv-card.w-lapsed { box-shadow: inset 3px 0 0 var(--sev-alert-mark); }
-.rv-card.w-missing { box-shadow: inset 3px 0 0 var(--sev-haz-mark); }
-.rv-card.w-expiring { box-shadow: inset 3px 0 0 var(--sev-warn-mark); }
+/* a row's edge and its count say the worst thing in it. The edge is a mark of its own on each row, held clear of the
+   row's top and bottom (Dec 7): drawn the full height, the marks of rows one under another ran together into one long
+   stripe down the table, and on a phone's rounded card the bar bent round its corners like a bracket */
+.rv-r.w-lapsed, .rv-card.w-lapsed { --sev-row: var(--sev-alert-mark); }
+.rv-r.w-missing, .rv-card.w-missing { --sev-row: var(--sev-haz-mark); }
+.rv-r.w-expiring, .rv-card.w-expiring { --sev-row: var(--sev-warn-mark); }
+.rv-r:is(.w-lapsed, .w-missing, .w-expiring) th.rv-s { box-shadow: inset -1px 0 0 rgba(var(--e), .06); }
+.rv-r:is(.w-lapsed, .w-missing, .w-expiring) th.rv-s::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--sev-row); }
+.rv-card:is(.w-lapsed, .w-missing, .w-expiring) { position: relative; box-shadow: var(--hair); }
+.rv-card:is(.w-lapsed, .w-missing, .w-expiring) .rv-card-h { position: relative; }
+.rv-card:is(.w-lapsed, .w-missing, .w-expiring) .rv-card-h::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--sev-row); }
 :is(.w-lapsed) .rv-need, .rv-need.w-lapsed { color: var(--sev-alert); }
 :is(.w-missing) .rv-need, .rv-need.w-missing { color: var(--sev-haz); }
 :is(.w-expiring) .rv-need, .rv-need.w-expiring { color: var(--sev-warn); }
@@ -103,3 +107,12 @@
 /* a job or a store's part waiting on the owner: the hazard's dot, as "Needs you" everywhere else */
 :is(.job-s, .kid-s):is(.waiting, .unchecked)::before { background: var(--sev-haz-mark); }
 .fl.st-needs_you .fl-dot { background: var(--sev-haz-mark); }
+
+/* the pick boxes: a quiet ring that takes the wash it sits on, filled in ink when picked, not a white tile on every row */
+.rv input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border-radius: 5px; background: none;
+  box-shadow: inset 0 0 0 1.5px rgba(var(--e), .24); cursor: pointer; transition: background-color .12s, box-shadow .12s; }
+.rv input[type="checkbox"]:hover { box-shadow: inset 0 0 0 1.5px rgba(var(--e), .42); }
+.rv input[type="checkbox"]:checked { background: var(--ink) center / 12px 12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); box-shadow: none; }
+:root[data-theme="dark"] .rv input[type="checkbox"]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.rv input[type="checkbox"]:indeterminate { background: var(--ink) center / 10px 2px no-repeat linear-gradient(var(--on-ink), var(--on-ink)); box-shadow: none; }
+.rv input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent, var(--blue)); outline-offset: 2px; }

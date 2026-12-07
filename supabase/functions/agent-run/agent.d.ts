@@ -125,6 +125,8 @@ export declare const DISTILL_SYSTEM: string;
 export declare function distillPrompt(evidence: unknown, existing: Lesson[], keys: string[]): string;
 export declare function parseDistill(text: string, o: { keys: string[]; existing: string[]; w?: Workspace; max?: number }): { confirm: string[]; contradict: string[]; fresh: NewLesson[] };
 export declare function lessonKeys(w: Workspace): string[];
+/** Each agency sentence a licence skill read today, as a registry proposal for the network (src/licenses/propose.ts). */
+export declare function proposalsToday(w: Workspace): NewLesson[];
 export declare function lessonsBrief(ls: Lesson[], lang: "en" | "zh"): string;
 /** Her own slips a later call fixed, as live lessons for their forms and tools (src/selfLearn.ts). */
 export declare function fixLessons(fixes: unknown[]): NewLesson[];

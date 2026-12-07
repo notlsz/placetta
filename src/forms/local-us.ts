@@ -172,9 +172,9 @@ export const LOCAL_US: OfficialForm[] = [
     id: "dal-food-permit", form: "Food Establishment Permit Application (CCS-FRM-424)", title: B("Food establishment permit", "食品经营场所许可证"),
     agency: B("City of Dallas Code Compliance, Consumer Health", "达拉斯市法规执行局消费者健康处"), level: "city", where: "DAL", segments: [R], needs: { food: true }, method: "in_person", order: 76,
     how: B("File CCS-FRM-424 with photo ID, the Texas sales tax permit and the fee, then book the health inspection. A registered food manager must be on site.", "携 CCS-FRM-424 表、带照片身份证件、德州销售税许可证和费用办理，然后预约卫生检查。现场须有一名注册食品经理。"),
-    url: "https://dallascityhall.com/departments/codecompliance/consumer-health/Pages/food-establishment.aspx",
+    url: "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx",
     pdf: "https://dallascityhall.com/departments/codecompliance/legacy-website/ApplyforaPermit/Documents/CCS-FRM-424%20Food%20Establishment%20Applcation.pdf",
-    info: "https://dallascityhall.com/departments/codecompliance/consumer-health/Pages/food-establishment.aspx",
+    info: "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx",
     fee: 121, feeNote: B("$121 to apply, plus $141 to $513 a year by risk level and size.", "申请费 121 美元，另按风险等级和面积每年 141 至 513 美元。"),
     renews: B("Every year, due December 31.", "每年，12 月 31 日前缴费。"), checked: "page", fields: [],
   },
@@ -400,7 +400,7 @@ export const LOCAL_US: OfficialForm[] = [
     url: "https://cityofirvine.gov/community-development/business-licensing", info: "https://cityofirvine.gov/community-development/business-licensing",
     fee: null, feeNote: B("$78.37 for under 10 employees, $156.88 for 10 or more (new), including the $4 state fee.", "员工少于 10 人为 78.37 美元，10 人及以上为 156.88 美元（新申请，含 4 美元州费用）。"),
     renews: B("Every 12 months from the first day of the application month.", "自申请当月第一天起每 12 个月续期一次。"), checked: "page", fields: [],
-    // the city's checklist: "Have your OC Health or ABC permit ready if you serve food or beverages" (read 2026-10-18)
+    // the city's checklist: "Have your OC Health or ABC permit ready if you serve food or beverages" (read 2026-12-07)
     after: [{ form: "oc-health-permit", label: B("OC Health permit in hand (food businesses)", "已取得橙县卫生许可证（餐饮企业）") }],
   },
   {

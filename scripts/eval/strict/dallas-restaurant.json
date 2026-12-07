@@ -145,9 +145,9 @@
       "required": true,
       "verified": true,
       "fee": null,
-      "source": "https://dallascityhall.com/departments/codecompliance/consumer-health/Pages/food-establishment.aspx",
-      "quote": "Food establishment permits are required for restaurants, bars, grocery stores, schools and other retail food establishments.",
-      "read": "2026-10-21",
+      "source": "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx",
+      "quote": "Food establishment permits are required for restaurants, bars, grocery stores, schools, and other retail food establishments.",
+      "read": "2026-12-07",
       "match": "\\bdal-food-permit\\b|food establishment permit",
       "agencyMatch": "dallas"
     },
