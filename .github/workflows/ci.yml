@@ -144,6 +144,11 @@ jobs:
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
       - name: No crash and no blank page in a real browser
         run: npm run test:crash
+      # every link to a part of a page lands on it, and every customer story opens from its card and reads whole in
+      # English and Chinese, at 1280 and 375 (scripts/site-links-test.mjs; docs/LESSONS.md, 2026-12-07: all five
+      # "Read the case study" cards opened the top of /more.html)
+      - name: Links land where they point
+        run: npm run test:site-links
       # Teach Odelia's "Show her once": a screen share, and a browser's own WebM, become a picture of each step in one
       # PDF a page each (src/keyframes.ts); a cursor moving is never a step (scripts/keyframes-test.mjs, the same Chromium)
       - name: Steps from a screen recording in a real browser

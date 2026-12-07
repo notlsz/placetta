@@ -4174,3 +4174,35 @@ The model's own tests fed it clean files, so nothing had heard the whole path un
 - A speech change is checked with real speech through the whole path in a real browser (`npm run test:ear`), not only
   the model on files. A fake microphone still stutters when the machine runs out of CPU, so that check asks for most
   of the sentence, not every word.
+
+## 2026-12-07: every "Read the case study" on the Customers page opened the top of /more.html
+
+**What happened.** The five case study cards on /customers (Wakimasu, Blank Robotics, Tor Labs, Yeesy Capital, Qiaomu
+Foods) all linked to /more.html#studies. On load, site/landing.js drops any # from the address bar ("an old link with a
+# still lands in the right place") but scrolls only for the home page's own sections (SEC_PATH). #studies isn't one, so
+the # was gone before the browser could scroll to it: every card opened "More about Placetta" at the top, on the first
+case, whichever card was clicked. Eleven other links into /more.html (#trust, #experts, #numbers, #plans and the rest)
+did the same. /more.html#cmp, the home page's "Compare with an attorney and a permit expediter", pointed at a block that
+`#cmp{display:none!important}` hid on every page, though it was meant for the home page's pricing only, and the whole
+"Your numbers" section on /more.html sat inside it.
+
+**Why.** Each part worked on its own: the card had an href, the page had the id, the script did what its comment said.
+Nothing ever followed a link to where it lands. And the case studies had no page of their own: a story that lives in a
+tab of another page can only be linked to as "somewhere on /more.html".
+
+**Rules.**
+- A link to a part of a page lands on that part. The landing script keeps a # that names an element on the page and
+  scrolls to it once loaded, its fold opened first; it drops only the home page's own section #s, which become paths.
+- A rule that hides something on one page names that page's section (`#pricing #cmp`), never a bare id another page
+  shares.
+- Every customer story has a page of its own (/customers/<slug>/, written by `npm run seo` from the case's data in
+  scripts/seo/stories.mjs), and its card links there, never into another page's tabs.
+- A page that borrows another page's look reads every stylesheet that page carries: the first story pages took only
+  /customers' first `<style>` and drew every button as a bare link. The generator throws if the header's or the
+  buttons' rules aren't in what it read.
+- A browser check that opens /page#a and then /page#b in the same tab tests a hash change, not a page load: it opens
+  about:blank between them.
+- A logo loads with its page: lazy loading left two related stories' logos blank at 768 until scrolled to.
+- `npm run test:site-links` follows every /page#part link on the site and every case study card in a real browser at
+  1280 and 375 (and `--dir dist` the built site under the CSP). It fails on a part that isn't drawn, isn't near the
+  top, sits in a closed fold or lost its #, and on a card that doesn't open a page naming its company.

@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+/* npm run test:site-links: every link on the website that points at a part of a page lands on that part, and every
+   customer story opens from its card, in a real browser, at 1280 and 375 wide.
+
+   Why (docs/LESSONS.md, 2026-12-07): every "Read the case study" on /customers went to /more.html#studies, and the
+   landing script dropped any # it didn't own before the browser could scroll to it, so all five cards opened the top
+   of "More about Placetta" on the same first case. Eleven other links into /more.html (#trust, #experts, #numbers ...)
+   did the same, and /more.html#cmp pointed at a section a stylesheet hid everywhere. Each page on its own was fine; only
+   following the link showed it.
+
+   What it does: serves site/ the way vercel.json does (a file first, then the rewrites), then
+     1. reads every page under site/ (the guides and the app aside) for links of the form /page#part, and checks that
+        the page exists and has an element with that id, and for links to /customers/<story>/, and checks each has a page;
+     2. opens each /page#part fresh and checks that the part is drawn (it has a box), sits near the top of the screen,
+        isn't inside a closed fold, and that the # is still in the address bar;
+     3. opens /customers, takes every case study card, and checks that it leads to a page of its own that names the
+        company in its h1, with no error, and that clicking the card gets there;
+     4. opens every customer story in English and in Chinese: one h1, no error, every step of the plan drawn, every
+        related story's link alive, and in Chinese nothing left in English.
+   Exits 1 on any failure. --dir dist checks the built site the same way, under vercel.json's Content-Security-Policy.
+
+   Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core (what CI installs), then a global copy. */
+import { createServer } from "node:http";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { extname, join, resolve } from "node:path";
+
+const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
+// --dir dist: the built site instead of site/, served with vercel.json's Content-Security-Policy, as production serves it
+// (the build moves every inline script into a file of its own; a page that still runs one inline breaks there only)
+const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = resolve(ROOT, opt("dir", "site")), BUILT = SITE !== join(ROOT, "site");
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
+  .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
+  .catch(() => import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
+
+let fails = 0;
+const fail = (what, detail = "") => { fails++; console.log(`FAIL ${what}${detail ? ": " + detail : ""}`); };
+const ok = what => console.log(`ok   ${what}`);
+
+/* ------------------------------------------------------------ site/, served as vercel.json routes it */
+const cfg = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain", ".xml": "application/xml" };
+const fileAt = p => { const f = join(SITE, p); if (!f.startsWith(SITE)) return null; if (existsSync(f) && statSync(f).isFile()) return f; const i = join(f, "index.html"); return existsSync(i) ? i : null; };
+const patternOf = src => new RegExp("^" + src.replace(/\//g, "\\/").replace(/:([a-zA-Z]+)(\([^)]*\))?([+*])?/g, (m, n, rx, q) => rx ? rx : q === "+" ? "(.+)" : q === "*" ? "(.*)" : "([^/]+)") + "\\/?$");
+/** The file a path is served from: the file itself, its folder's index.html, or a rewrite's destination. */
+export function route(path) {
+  const f = fileAt(path); if (f) return f;
+  for (const r of cfg.rewrites) {
+    if (r.has || /^https?:/.test(r.destination)) continue;
+    const m = path.match(patternOf(r.source)); if (!m) continue;
+    let d = r.destination; [...r.source.matchAll(/:([a-zA-Z]+)/g)].forEach((x, k) => { d = d.replace(":" + x[1], m[k + 1]); });
+    const g = fileAt(d); if (g) return g;
+  }
+  return null;
+}
+const CSP = BUILT ? cfg.headers.find(h => h.source === "/((?!app/).*)")?.headers.find(x => x.key === "Content-Security-Policy")?.value : null;
+if (BUILT && !CSP) { console.log("FAIL vercel.json has no Content-Security-Policy for the website"); process.exit(1); }
+const server = createServer((req, res) => {
+  const path = decodeURIComponent(new URL(req.url, "http://x").pathname), f = route(path);
+  if (!f) { res.writeHead(404, { "content-type": "text/plain" }); res.end("404"); return; }
+  res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream", ...(CSP && f.endsWith(".html") ? { "content-security-policy": CSP } : {}) }); res.end(readFileSync(f));
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const BASE = `http://127.0.0.1:${server.address().port}`;
+
+/* ------------------------------------------------------------ 1. every /page#part link names a part that exists */
+const walk = (d, out = []) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) { if (!["guides", "app", "vendor", "fonts", "media", "img", "logos", "data"].includes(n)) walk(p, out); } else if (p.endsWith(".html")) out.push(p); } return out; };
+const targets = new Map();   // "/more.html#trust" -> the first page linking to it
+for (const f of walk(SITE)) {
+  for (const m of readFileSync(f, "utf8").matchAll(/href="(\/[^"#?]*)#([^"]+)"/g)) {
+    const key = `${m[1]}#${m[2]}`; if (!targets.has(key)) targets.set(key, f.slice(SITE.length));
+  }
+}
+for (const [key, from] of targets) {
+  const [path, id] = key.split("#"), f = route(path || "/");
+  if (!f) { fail(`${key} (linked from ${from}): no page`); continue; }
+  if (!new RegExp(`\\sid="${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(readFileSync(f, "utf8"))) fail(`${key} (linked from ${from}): no element with that id`);
+}
+ok(`${targets.size} links to a part of a page read`);
+// and every link to a customer story, from any page, has a page behind it
+const storyLinks = new Set();
+for (const f of walk(SITE)) for (const m of readFileSync(f, "utf8").matchAll(/href="(\/customers\/[^"#?]+)"/g)) storyLinks.add(m[1]);
+for (const h of storyLinks) if (!route(h)) fail(`${h}: linked, but no page`);
+ok(`${storyLinks.size} links to customer stories have a page`);
+
+const browser = await chromium.launch();
+const WIDTHS = [1280, 375];
+const page = async (w, lang) => {
+  const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+  if (lang) await ctx.addInitScript(l => { try { localStorage.setItem("placetta-lang", l); } catch (e) { /* storage off */ } }, lang);
+  const p = await ctx.newPage(); p.errs = [];
+  p.on("pageerror", e => p.errs.push(String(e).slice(0, 200)));
+  p.on("console", m => { if (m.type() === "error" && /Content Security Policy/i.test(m.text())) p.errs.push(m.text().slice(0, 200)); });
+  return p;
+};
+
+/* ------------------------------------------------------------ 2. following each of them lands on the part */
+for (const w of WIDTHS) {
+  const p = await page(w);
+  let n = 0;
+  for (const key of [...targets.keys()].filter(k => !k.startsWith("/#") && k.split("#")[1] !== "top")) {
+    const [path, id] = key.split("#");
+    await p.goto("about:blank");
+    await p.goto(BASE + key, { waitUntil: "load" });
+    await p.waitForTimeout(700);
+    const r = await p.evaluate(id => {
+      const el = document.getElementById(id); if (!el) return { gone: true };
+      const b = el.getBoundingClientRect(); let fold = null;
+      for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) if (!d.open) fold = d.id || d.className;
+      return { top: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), hash: decodeURIComponent(location.hash), fold };
+    }, id);
+    const where = `${w}px ${key}`;
+    if (r.gone) fail(where, "the part is gone once the page has run");
+    else if (!r.w || !r.h) fail(where, "the part isn't drawn (no box: hidden?)");
+    else if (r.fold) fail(where, `the part is inside a closed fold (${r.fold})`);
+    else if (r.top < -2 || r.top > 280) fail(where, `the page opened ${r.top}px from the part, not on it`);
+    else if (r.hash !== "#" + id && path !== "/") fail(where, `the address lost its # (${r.hash || "none"})`);
+    else n++;
+  }
+  ok(`${w}px: ${n} links land on the part they name`);
+  await p.context().close();
+}
+
+/* ------------------------------------------------------------ 3. every case study card opens its own page */
+const stories = [];
+for (const w of WIDTHS) {
+  const p = await page(w);
+  await p.goto(BASE + "/customers", { waitUntil: "networkidle" });
+  const cards = await p.$$eval("#sg a.card", as => as.map(a => ({ href: a.getAttribute("href"), co: a.querySelector("img")?.alt || "", id: a.id })));
+  if (cards.length < 5) fail(`${w}px /customers`, `${cards.length} case study cards, expected at least 5`);
+  for (const c of cards) {
+    if (!stories.includes(c.href)) stories.push(c.href);
+    const q = await page(w);
+    const resp = await q.goto(BASE + c.href, { waitUntil: "load" });
+    const r = await q.evaluate(() => ({ h1: [...document.querySelectorAll("h1")].filter(h => h.offsetParent).map(h => h.textContent.trim()), y: scrollY }));
+    if (!resp || resp.status() !== 200) fail(`${w}px card ${c.co}`, `${c.href} answered ${resp && resp.status()}`);
+    else if (r.h1.length !== 1 || !r.h1[0].includes(c.co.split(" ")[0])) fail(`${w}px card ${c.co}`, `${c.href} opens a page whose h1 doesn't name the company: ${JSON.stringify(r.h1)}`);
+    else if (r.y > 0) fail(`${w}px card ${c.co}`, `${c.href} opens partway down (${r.y}px)`);
+    if (q.errs.length) fail(`${w}px ${c.href}`, q.errs.join(" | "));
+    await q.context().close();
+  }
+  // and a click gets there
+  const first = cards[0];
+  if (first) {
+    await p.click(`#${first.id}`);
+    await p.waitForLoadState("load");
+    if (new URL(p.url()).pathname !== first.href) fail(`${w}px clicking ${first.co}`, `went to ${p.url()}`);
+  }
+  if (p.errs.length) fail(`${w}px /customers`, p.errs.join(" | "));
+  ok(`${w}px: ${cards.length} case study cards each open the company's own page`);
+  await p.context().close();
+}
+
+/* ------------------------------------------------------------ 4. each story reads whole, in English and in Chinese */
+for (const w of WIDTHS) for (const lang of ["en", "zh"]) {
+  for (const href of stories) {
+    const p = await page(w, lang);
+    await p.goto(BASE + href, { waitUntil: "networkidle" });
+    const r = await p.evaluate(() => {
+      const D = JSON.parse(document.getElementById("stI18n")?.textContent || "null");
+      const keys = [...document.querySelectorAll("[data-k]")], L = D && (document.documentElement.lang.startsWith("zh") ? D.zh : D.en);
+      // compared as the browser writes HTML back, so &quot; and " read the same
+      const norm = h => { const t = document.createElement("template"); t.innerHTML = h; return t.innerHTML; };
+      const wrong = D ? keys.filter(e => norm(e.innerHTML) !== norm(L[e.dataset.k] ?? "")).map(e => e.dataset.k) : ["no page data"];
+      const plan = (document.querySelector(".st-fact [data-k='v.plan']")?.textContent.match(/\d+/g) || []).map(Number);
+      return { lang: document.documentElement.lang, h1: document.querySelectorAll("h1").length, wrong, steps: document.querySelectorAll(".st-step").length, plan,
+        rel: [...document.querySelectorAll(".st-card")].map(a => a.getAttribute("href")), wide: document.documentElement.scrollWidth > innerWidth,
+        // every logo is there without scrolling to it (a lazy logo stayed blank on the related cards, Dec 7)
+        blank: [...document.querySelectorAll("img:not([loading=lazy])")].filter(i => !i.complete || !i.naturalWidth).map(i => i.getAttribute("src")) };
+    });
+    const where = `${w}px ${lang} ${href}`;
+    if (r.h1 !== 1) fail(where, `${r.h1} h1`);
+    if (lang === "zh" && r.lang !== "zh-CN") fail(where, `the page stayed in ${r.lang}`);
+    if (r.wrong.length) fail(where, `text not in this language: ${r.wrong.slice(0, 6).join(", ")}`);
+    if (!r.steps || !r.plan.includes(r.steps)) fail(where, `${r.steps} steps drawn, the plan says ${r.plan.join(" and ")}`);
+    if (r.wide) fail(where, "the page scrolls sideways");
+    if (r.blank.length) fail(where, `pictures that didn't load: ${r.blank.join(", ")}`);
+    for (const h of r.rel) if (!route(h)) fail(where, `related story ${h} has no page`);
+    if (p.errs.length) fail(where, p.errs.join(" | "));
+    await p.context().close();
+  }
+  ok(`${w}px ${lang}: ${stories.length} stories read whole`);
+}
+
+await browser.close();
+server.close();
+if (fails) { console.log(`\n${fails} failure(s)`); process.exit(1); }
+console.log("\nevery link lands where it points");
