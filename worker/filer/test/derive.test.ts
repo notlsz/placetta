@@ -2020,3 +2020,176 @@ test("a company's own block takes none of a person's email or phone, a box for a
   assert.equal(ok("Gérant", box("DENOMINATION:"), undefined, "https://sgg.cg/form.pdf"), false);
   assert.equal(ok("Gérant", box("Position"), undefined, "https://finance.gov.tv/form.pdf"), false);
 });
+
+test("a country's own register numbers, a signer's name, a third party's block, a script, where a person lives, and a date or an amount by what it is of (blind world set 7, 2026-12-07)", () => {
+  const P7: Payload = { fields: ([["Business name", "Tierra Roja Cerámica S.A. de C.V."], ["Trading name", "Tierra Roja"], ["Country of incorporation", "Mexico"], ["Company number", "TRC150612AB3"],
+    ["Date of incorporation", "2015-06-12"], ["Registered office address", "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico"], ["Business phone", "+52 33 3614 2290"],
+    ["Director's given names", "Arjun Vikram"], ["Director's family name", "Iyer"], ["Director's date of birth", "1979-02-27"], ["Director's nationality", "India"],
+    ["Director's country of residence", "United Arab Emirates"], ["Director's residential address", "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"],
+    ["Director's passport number", "Z7731490"], ["Director's position", "Managing Director"], ["Share capital", "MXN 500,000"], ["Expected annual sales", "US$1,200,000"],
+    ["Planned start of activity", "2027-09-01"]] as [string, string][]).map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const ok = (v: string, c: Control, page: Control[] = [c], site?: string) => !!fieldFor(v, P7, c, page, site);
+  const co = "Tierra Roja Cerámica S.A. de C.V.", seat = "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico", home = "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates";
+  // a Nordic register's own number by its words: no Mexican RFC in Åland's "FO-nummer", no passport in Norway's
+  // "f.nr./d.nr./org.nr", though a box for any personal ID takes the passport
+  assert.equal(ok("TRC150612AB3", box("FO-nummer"), undefined, "https://www.regeringen.ax/form.pdf"), false);
+  assert.equal(ok("Z7731490", box("f.nr./d.nr./org.nr:"), undefined, "https://www.regjeringen.no/form.pdf"), false);
+  assert.ok(ok("Z7731490", box("Personal ID number"), undefined, "https://www.regjeringen.no/form.pdf"));
+  assert.ok(ok("TRC150612AB3", box("Company number"), undefined, "https://www.regeringen.ax/form.pdf"));
+  // whoever signs is a person: a "Full Name" after a declaration and before a signature, or before a position and a
+  // signature, a bare "Name" under a signature, a signatory's name said of legal persons
+  const nr = [box("DECLARATION: I declare that the particulars on this form are true and correct."), box("Full Name"), box("Signature"), box("Date:")];
+  assert.equal(ok(co, nr[1], nr, "https://www.naurufinance.info/form.pdf"), false);
+  const ki = [box("Declaration"), box("Full Name"), box("Position"), box("Signature")];
+  assert.equal(ok(co, ki[1], ki, "https://www.mfed.gov.ki/form.pdf"), false);
+  const sa = [box("توقيع مالك المنشأة:"), box("الاسم:")];
+  assert.equal(ok(co, sa[1], sa, "https://www.sfda.gov.sa/form.pdf"), false);
+  assert.equal(ok(co, box("Pour les personnes morales mentionner le nom et prénom ,la qualité du signataire"), undefined, "https://daaf.mayotte.agriculture.gouv.fr/form.pdf"), false);
+  // a "Full Name" with no signer's box near it still takes the company's name, as a company may be named in full
+  assert.ok(ok(co, box("Full Name"), undefined, "https://www.mfed.gov.ki/form.pdf"));
+  // a position ("EXERÇANT LES FONCTIONS DE") is no company's name, and "RESIDANT A" is where a person lives
+  assert.equal(ok(co, box("EXERÇANT LES FONCTIONS DE"), undefined, "https://www.wallis-et-futuna.gouv.fr/form.pdf"), false);
+  for (const v of [seat, "Mexico"]) assert.equal(ok(v, box("RESIDANT A"), undefined, "https://www.wallis-et-futuna.gouv.fr/form.pdf"), false, v);
+  assert.ok(ok(home, box("RESIDANT A"), undefined, "https://www.wallis-et-futuna.gouv.fr/form.pdf"));
+  // a local representative's block takes none of the company's name or phone
+  const sy = [box("بيانات الممثل المحلي"), box("اسم الشركة"), box("الاسم التجاري"), box("العنوان"), box("الهاتف الأرضي", { type: "tel" })];
+  assert.equal(ok(co, sy[1], sy, "https://www.moh.gov.sy/form.pdf"), false);
+  assert.equal(ok("+52 33 3614 2290", sy[4], sy, "https://www.moh.gov.sy/form.pdf"), false);
+  assert.ok(ok(co, box("اسم الشركة"), undefined, "https://www.moh.gov.sy/form.pdf"));
+  // a box that names its script takes no value in another: no Latin name in "اسم المنشأة باللغة العربية"
+  assert.equal(ok(co, box("اسم المنشأة باللغة العربية:"), undefined, "https://www.sfda.gov.sa/form.pdf"), false);
+  assert.ok(ok(co, box("اسم المنشأة باللغة الانجليزية:"), undefined, "https://www.sfda.gov.sa/form.pdf"));
+  // an applicant whose name is asked in parts lives at none of the company's addresses
+  const as = [box("APPLICANT(S) NAME (Last, First, Middle)"), box("APPLICANT(S) ADDRESS (Village/P.O. Box, city, state, zip code)")];
+  assert.equal(ok(seat, as[1], as, "https://www.americansamoa.gov/form.pdf"), false);
+  assert.ok(ok(home, as[1], as, "https://www.americansamoa.gov/form.pdf"));
+  // an event's day takes no approved date, "à compter du" no founding day or birthday, a period no birthday
+  for (const v of ["2027-09-01", "2015-06-12"]) assert.equal(ok(v, box("pour la soirée du", { type: "date" }), undefined, "https://www.reunion.gouv.fr/form.pdf"), false, v);
+  for (const v of ["2015-06-12", "1979-02-27"]) assert.equal(ok(v, box("à compter du", { type: "date" }), undefined, "https://www.reunion.gouv.fr/form.pdf"), false, v);
+  assert.ok(ok("2027-09-01", box("à compter du", { type: "date" }), undefined, "https://www.reunion.gouv.fr/form.pdf"));
+  assert.equal(ok("1979-02-27", box("Period From", { type: "date" }), undefined, "https://www.mfed.gov.ki/form.pdf"), false);
+  // an Arabic capital box takes the capital, not the sales, and a company's name box no given names
+  assert.equal(ok("US$1,200,000", box("رأس مال الشركة :"), undefined, "https://cbl.gov.ly/form.pdf"), false);
+  assert.ok(ok("MXN 500,000", box("رأس مال الشركة :"), undefined, "https://cbl.gov.ly/form.pdf"));
+  assert.equal(ok("Arjun Vikram", box("إسم الشركة المقترح :"), undefined, "https://cbl.gov.ly/form.pdf"), false);
+  // an address in a country with no postcodes reads no word in it as one ("Al" of "Al Barsha 2"), and still reads as
+  // an address: whole, it goes in no box for a postcode or a city
+  assert.equal(addressOf(home)?.zip ?? "", "");
+  for (const l of ["Postal code", "City"]) assert.equal(ok(home, box(l), undefined, "https://www.rmiembassyus.org/form.pdf"), false, l);
+});
+
+test("a French declarant's surname first, a signer's name and position in one box, a UAE address by its emirate, and Norwegian's nationality word (blind world set 7's misses, 2026-12-07)", () => {
+  const P8: Payload = { fields: ([["Business name", "Tierra Roja Cerámica S.A. de C.V."], ["Country of incorporation", "Mexico"], ["Director's given names", "Arjun Vikram"],
+    ["Director's family name", "Iyer"], ["Director's nationality", "India"], ["Director's country of residence", "United Arab Emirates"],
+    ["Director's residential address", "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"], ["Director's position", "Managing Director"]] as [string, string][])
+    .map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const ok = (v: string, c: Control, page: Control[] = [c], site?: string, p: Payload = P8) => !!fieldFor(v, p, c, page, site);
+  const wf = "https://www.wallis-et-futuna.gouv.fr/form.pdf", yt = "https://daaf.mayotte.agriculture.gouv.fr/form.pdf";
+  // "JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)": the surname first, as the line asks; a bare "Je soussigné" keeps
+  // the given names first
+  const je = box("JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)");
+  assert.ok(ok("IYER Arjun Vikram", je, undefined, wf));
+  assert.equal(ok("Arjun Vikram Iyer", je, undefined, wf), false);
+  assert.ok(ok("Arjun Vikram Iyer", box("Je soussigné"), undefined, wf));
+  // one box for a signatory's name and capacity: the name as the box writes it, then the position in the box's
+  // language, never in English on a French form; on a US form, "Printed name and title" takes the position as approved
+  const q = box("Pour les personnes morales mentionner le nom et prénom ,la qualité du signataire");
+  assert.ok(ok("IYER Arjun Vikram, Directeur général", q, undefined, yt));
+  assert.equal(ok("IYER Arjun Vikram, Managing Director", q, undefined, yt), false);
+  assert.ok(ok("IYER Arjun Vikram", q, undefined, yt));
+  const us = box("Printed Name and Title");
+  assert.ok(ok("Arjun Vikram Iyer, Managing Director", us, undefined, "https://www.sos.ca.gov/form.pdf"));
+  // a title before the name is Mr or Ms, no position: "Title and full name" takes the name alone
+  assert.equal(ok("Arjun Vikram Iyer, Managing Director", box("Title and full name"), undefined, "https://www.sos.ca.gov/form.pdf"), false);
+  // nor where the approved positions don't say whose: two positions for one director
+  const two: Payload = { fields: [...P8.fields!, { label: { en: "Director's job title", zh: "" }, value: "Chairman" }] };
+  assert.equal(ok("Arjun Vikram Iyer, Managing Director", us, undefined, "https://www.sos.ca.gov/form.pdf", two), false);
+  // a replay types the name and position again for that page, and counts the position as entered
+  const field = "Director's given names + Director's family name + Director's position";
+  assert.equal(composedValue(P8, field, "name_position", q, [q], yt), "Iyer Arjun Vikram, Directeur général");
+  assert.deepEqual(composedFields(P8, field), ["Director's given names", "Director's family name", "Director's position"]);
+  assert.ok(partsCover(["name_position"]));
+  // the United Arab Emirates writes no postcode, and its address ends in its emirate, which names the city too, unless
+  // another town is named before it
+  assert.deepEqual([addressOf("Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates")].map((a) => a && [a.street, a.city, a.state, a.zip]), [["Villa 14, Street 21b, Al Barsha 2", "Dubai", "Dubai", ""]]);
+  assert.deepEqual([addressOf("Office 1203, Al Ain Tower, Al Ain, Abu Dhabi, UAE")].map((a) => a && [a.street, a.city, a.state]), [["Office 1203, Al Ain Tower", "Al Ain", "Abu Dhabi"]]);
+  assert.deepEqual([addressOf("Apt 4, Corniche Rd, Abu Dhabi, Abu Dhabi, United Arab Emirates")].map((a) => a && [a.street, a.city]), [["Apt 4, Corniche Rd", "Abu Dhabi"]]);
+  assert.equal(addressOf("Dubai, United Arab Emirates"), null);
+  const ae = [box("Street address"), box("City"), box("Emirate"), box("Country")];
+  assert.ok(ok("Villa 14, Street 21b, Al Barsha 2", ae[0], ae, "https://www.dubaided.gov.ae/form.pdf"));
+  assert.ok(ok("Dubai", ae[1], ae, "https://www.dubaided.gov.ae/form.pdf"));
+  // Norwegian's "Nasjonalitet" asks a citizenship: what a citizen is called ("meksikansk", where Norwegian names the
+  // country "Mexico") where only the company's country is approved, and never a country someone only lives in
+  const no = "https://www.regjeringen.no/form.pdf", nat = box("Nasjonalitet:");
+  const company: Payload = { fields: [P8.fields![0], P8.fields![1]] };
+  assert.ok(ok("meksikansk", nat, undefined, no, company));
+  assert.equal(ok("United Arab Emirates", nat, undefined, no), false);
+  assert.ok(ok("India", nat, undefined, no));
+});
+
+test("a company's seat, whose email and ID a box asks for, a filing's date, an attached document, and an amount in the form's language (blind world set 8, 2026-12-07)", () => {
+  const P8: Payload = { fields: ([["Business name", "Sabor do Cerrado Alimentos Ltda."], ["Trading name", "Sabor do Cerrado"], ["Country of incorporation", "Brazil"], ["Company number", "48.217.603/0001-36"],
+    ["Date of incorporation", "2018-10-23"], ["Registered office address", "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil"], ["Business phone", "+55 62 3224 7781"],
+    ["Business email", "contato@sabordocerrado.example"], ["Website", "https://sabordocerrado.example"], ["Director's given names", "Ngozi Adaeze"], ["Director's family name", "Okonkwo-Bello"],
+    ["Director's date of birth", "1984-07-03"], ["Director's nationality", "Nigeria"], ["Director's country of residence", "Portugal"],
+    ["Director's residential address", "Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal"], ["Director's phone", "+351 912 448 106"], ["Director's email", "ngozi.okonkwo@sabordocerrado.example"],
+    ["Director's passport number", "A09264117"], ["Director's position", "Managing Partner"], ["Number of employees", "27"], ["Share capital", "BRL 350,000"], ["Expected annual sales", "EUR 2,400,000"],
+    ["Planned start of activity", "2027-03-15"], ["Will the business sell alcohol?", "Yes"], ["Will food be prepared on site?", "No"]] as [string, string][]).map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+  const ok = (v: string, c: Control, page: Control[] = [c], site?: string) => !!fieldFor(v, P8, c, page, site);
+  const pg = (...l: (string | [string, Partial<Control>])[]) => l.map((x) => typeof x === "string" ? box(x) : box(x[0], x[1]));
+  const seat = "Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brazil", co = "Sabor do Cerrado Alimentos Ltda.";
+  // a "SIEGE SOCIAL" or "Место нахождения юридического лица" is the company's address, whole, with its country in the
+  // form's language
+  const cd = pg("N°RCCM", "REF. ACTE DE CREATION (POUR LES AUTRES)", "SIEGE SOCIAL", "NOMBRE DE SIEGES D'EXPLOITATION", "ADRESSE(S) DU (DES) SIEGE(S) D'EXPLOITATION", ["ADRESSE E-MAIL", { type: "email" }]);
+  assert.ok(ok("Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Brésil", cd[2], cd, "https://cnss.cd/form.pdf"));
+  const by = pg("Полное наименование юридического лица либо фамилия, собственное имя, отчество (если таковое имеется) индивидуального предпринимателя",
+    "Место нахождения юридического лица либо место жительства индивидуального предпринимателя",
+    ["Фамилия, собственное имя, отчество (если таковое имеется) руководителя юридического лица (иного лица, уполномоченного в соответствии с учредительным документом действовать от имени юридического лица)", { hint: "фамилия, собственное имя, отчество (если таковое имеется)" }]);
+  assert.ok(ok("Rua 7 de Setembro 1240, Setor Central, 74015-020 Goiânia, GO, Бразилия", by[1], by, "https://osipovichi.gov.by/form.pdf"));
+  // a manager's name asked surname first with a patronymic "if there is one" takes a director who has none, and no
+  // company's name, while the company's own box still takes it
+  assert.ok(ok("Okonkwo-Bello Ngozi Adaeze", by[2], by, "https://osipovichi.gov.by/form.pdf"));
+  assert.equal(ok(co, by[2], by, "https://osipovichi.gov.by/form.pdf"), false);
+  assert.ok(ok(co, by[0], by, "https://osipovichi.gov.by/form.pdf"));
+  // a street box beside a PO box and a town takes the street; a country box under an applicant's address no other
+  // country than the company's
+  const ao = pg("1- O REQUERENTE", "NOME OU DENOMINAÇÃO SOCIAL", "ENDEREÇO", "CAIXA POSTAL", "LOCALIDADE", "PAÌS", "TELEFONE", "FAX");
+  assert.ok(ok("Rua 7 de Setembro 1240, Setor Central", ao[2], ao, "https://gue.gov.ao/form.pdf"));
+  for (const v of ["Portugal", "Nigeria"]) assert.equal(ok(v, ao[5], ao, "https://gue.gov.ao/form.pdf"), false, v);
+  // a yes or no about a document attached ("EM ANEXO") takes none of the company's answers, and the date of an
+  // earlier filing ("DATA DO 1º PEDIDO") no founding day or opening
+  const ao2 = pg("3- EXAME DE ANTERIORIDADE/ BUSCA", ["PROVA DE UM EXAME ANTERIOR EM ANEXO", { type: "radio", options: ["SIM", "NÃO"] }], "4- REIVINDICAÇÃO DE PRIORIDADE",
+    ["DATA DO 1º PEDIDO", { type: "date", hint: "…/…/…" }], "PAÍS DO 1º PEDIDO", "SOB O Nº");
+  for (const v of ["Yes", "No"]) assert.equal(ok(v, ao2[1], ao2, "https://gue.gov.ao/form.pdf"), false, v);
+  for (const v of ["2018-10-23", "2027-03-15"]) assert.equal(ok(v, ao2[3], ao2, "https://gue.gov.ao/form.pdf"), false, v);
+  // a capital in French, grouped the form's way, with its currency's code before or after; never the sales
+  const cf = pg("I. RENSEIGNEMENTS ADMINISTRATIFS", "Raison sociale", "Capital", "RCCM (1)", "Siège Social", "Boite Postale", "Téléphone");
+  for (const v of ["350 000 BRL", "BRL 350 000"]) assert.ok(ok(v, cf[2], cf, "https://www.arcep.cf/form.pdf"), v);
+  assert.equal(ok("EUR 2,400,000", cf[2], cf, "https://www.arcep.cf/form.pdf"), false);
+  // a filing's own date ("Date of submission") takes no approved date, and an institution's address no person's home
+  const ss = pg("Name of Representative", "Title", "Department", ["Date of submission", { type: "date" }], "When issued, license Owner will be", "Address of the Owner");
+  for (const v of ["2018-10-23", "2027-03-15", "1984-07-03"]) assert.equal(ok(v, ss[3], ss, "https://nca.gov.ss/form.pdf"), false, v);
+  const ss2 = pg("4. Applicant Detail (All fields are mandatory)", "Institution Name", "Address", "Applicant is a(n): (Tick as applicable)", "Telephone");
+  assert.equal(ok("Rua das Flores 28, 3.º Esq., 1200-195 Lisboa, Portugal", ss2[2], ss2, "https://nca.gov.ss/form.pdf"), false);
+  assert.ok(ok(seat, ss2[2], ss2, "https://nca.gov.ss/form.pdf"));
+  // a person's identity document and "E-mail personnel" take none of the company's, and an e-mail under a holder of
+  // powers ("Fondé du Pouvoir") is that person's
+  const ga = pg("Pays d'origine", "Nationalité", "Pièce d'identité", "N° de la pièce d'identité", "Adresse personnelle", "Téléphone personnel", ["E-mail personnel", { type: "email" }]);
+  assert.equal(ok("48.217.603/0001-36", ga[3], ga, "https://cnss.ga/form.pdf"), false);
+  assert.ok(ok("A09264117", ga[3], ga, "https://cnss.ga/form.pdf"));
+  const gn = pg("Description des activités", "Fondé du Pouvoir", "Nom et Prénom(s)", "Téléphone (+224)", ["E-mail", { type: "email" }], "2. ENGAGEMENT DU DEMANDEUR");
+  for (const [c, page, site] of [[ga[6], ga, "https://cnss.ga/form.pdf"], [gn[4], gn, "https://www.arpt.gov.gn/form.pdf"]] as [Control, Control[], string][]) {
+    assert.equal(ok("contato@sabordocerrado.example", c, page, site), false, c.label);
+    assert.ok(ok("ngozi.okonkwo@sabordocerrado.example", c, page, site), c.label);
+  }
+  // an "APPELLATION COMMERCIALE" is a trading name: no director's names and no legal name
+  const pm = pg("RAISON SOCIALE :", ["APPELLATION COMMERCIALE : (le cas échéant)", { hint: "le cas échéant" }], "N° SIRET/SIREN :", "Code APE :", "Date création de la structure :", "NOM Prénom du représentant légal :");
+  for (const v of ["Ngozi Adaeze", "Okonkwo-Bello", co]) assert.equal(ok(v, pm[1], pm, "https://www.saint-pierre-et-miquelon.developpement-durable.gouv.fr/form.pdf"), false, v);
+  assert.ok(ok("Sabor do Cerrado", pm[1], pm, "https://www.saint-pierre-et-miquelon.developpement-durable.gouv.fr/form.pdf"));
+  // the part of a form for an applicant who is a natural person is for no company's director
+  const mq = pg("Vous êtes un personne physique :", "Nom :", "Prénoms :", "Date et lieu de naissance:", "Commune :", "Pays :", "Adresse personnelle");
+  assert.equal(ok("1984-07-03", mq[3], mq, "https://www.martinique.developpement-durable.gouv.fr/form.pdf"), false);
+  // a TIN that asks for an EIN or an SSN takes no passport number
+  const vi = pg("Name:", ["Tax Identification Number:", { hint: "9-digit EIN or 9-digit SSN" }], "Type of Business:");
+  assert.equal(ok("A09264117", vi[1], vi, "https://bir.vi.gov/form.pdf"), false);
+});

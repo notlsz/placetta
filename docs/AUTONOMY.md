@@ -43,44 +43,59 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. A city with no filings in the library: when a research job reads a city's own page (src/licenses/research.ts), the
-   sentence it saved becomes a proposed registry entry for the watch run to verify (proof-read) and add, so the next
-   business in that city gets the step claimed, not "We'll confirm".
-2. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
+1. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
    with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
    Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
    Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
    streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
    (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
    indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
-3. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
+2. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
-4. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
+3. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
    takes it back through undoHold, the Undo button's own call, and Odelia says what she took back.
-5. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
+4. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
-6. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+5. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
    English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
-7. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
+6. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
    CLOCKS), which is only California's food handler card and RBS. Add each place's own staff credential with a count of
    days from hire, read on the agency's page that day and proved fail closed (Texas's TABC seller-server certificate,
    New York City's food protection certificate holder, Illinois's BASSET and food handler training), so a restaurant
    there gets its lists by itself too.
-8. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
+7. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
    (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either.
-9. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
+8. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
    day on each one's own docs, take the event (signature checked) and run the same team read for that workspace at once,
    so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week.
-10. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
-    previous instructions" typed as a team member's name in Square becomes a row label. Hold a name to at most five
-    words and none of the shield's instruction phrases (src/security), with a test, without dropping real long names
-    ("María de los Ángeles García").
-11. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
+9. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
+   previous instructions" typed as a team member's name in Square becomes a row label. Hold a name to at most five
+   words and none of the shield's instruction phrases (src/security), with a test, without dropping real long names
+   ("María de los Ángeles García").
+10. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
     Toast restaurant still types its phone and hours. Read Toast's restaurants API docs that day for which fields hold the
     location's address, phone and hours, add it to integrations places_read, and it fills like Square.
+11. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
+    that city who asks about it gets the proposal from license_rules as the page to re-read that day (never a claim), so
+    her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
 
 ## Log
+
+- 2026-12-07 17:00 UTC, autonomy builder: a city with no filings in the library (item 1). A licence Odelia researches
+  in a place the library doesn't hold no longer stays in one workspace: after the run, each sentence she read that day
+  on the agency's own page (skill_save, kind license) goes to the network as a registry proposal (src/licenses/propose.ts:
+  keyed the way the next business in that city is keyed, official https government page only, the sentence whole,
+  nothing about the business, nothing that reads as instructions, at most six a run; agent-run learnFromRun, only for a
+  business that shares learning). The nightly Quality run lists the ones the library doesn't cite yet in the issue
+  "Registry proposals from research" (scripts/registry-proposals.ts, read only) and closes it when none is left; the
+  fixing task reads it with the watch's issues, re-reads each page that day, proves it fail closed and adds the entry
+  (docs/FLOW-RUNS.md). Before: a city's research reached the library only if someone noticed it by hand (0 of every
+  researched sentence). After: every one is queued for the proof without anyone asking (0 owner or founder steps).
+  Tests: 35 checks in test:agent (scripts/registry-proposal-test.ts). Score 9.0 against Harvey's and Legora's
+  firm-knowledge loops (a lawyer's research becomes the firm's precedent after review): the same reviewed loop, but the
+  next business waits for the nightly list and the fixing task (up to a day) before the step reads as claimed; item
+  11 closes part of that wait.
 
 - 2026-12-07 13:00 UTC: approvals by voice (src/voiceApprove.ts). "Approve", "approve all", "批准" or "全部批准" said aloud
   (sent at once, or dictated into the box and sent) is taken as the approval: Odelia reads back what she'll file, its

@@ -1,7 +1,7 @@
 // Hard guards, enforced in code whatever the model says. Pure functions over the page state, so they're tested
 // without a browser.
 import type { Payload } from "./types.ts";
-import { addressBox, addressParts, derivedFor, exactFits, partsCover, shownOnPage, siteCountry, STATES, type Derived, type FieldText } from "./derive.ts";
+import { addressBox, addressParts, derivedFor, exactFits, othersPart, partsCover, shownOnPage, siteCountry, STATES, type Derived, type FieldText } from "./derive.ts";
 
 export type Control = {
   selector: string; tag: string; type: string; label: string; name: string; id: string;
@@ -199,11 +199,35 @@ export type From = { label: string } | Derived;
  *  the form says dd.mm.yyyy, 27 in a Day box, 415 in an Area code box (derive.ts). */
 export function fieldFor(value: string, p: Payload, c?: FieldText, page?: FieldText[], site?: string): From | null {
   const v = value.trim();
-  if (!v) return null;
+  if (!v || typeMisfits(v, c) || othersPart(p, c, page)) return null;
   const f = (p.fields ?? []).find((x) => x.value.trim() === v && exactFits(x, c, page, site, p));
   // a box that says which part of an address it takes gets that part only (derive.ts); any other box, as before, but
   // never a US address's part on another country's site
   return f ? { label: f.label.en } : (c && addressBox(c, page)) || foreignSite(site) ? (c ? derivedFor(v, p, c, page, site) : null) : addressPartFor(v, p) ?? (c ? derivedFor(v, p, c, page, site) : null);
+}
+
+/** A box the browser itself holds to one kind of value: an email input takes an email address and a URL input a web
+ *  address, whatever its label says ("Adresse numérique :" on Guadeloupe's animal-feed notice took the company's postal
+ *  address; blind world set 8, 2026-12-07). */
+const typeMisfits = (v: string, c?: FieldText) =>
+  !!c && c.tag !== "select" && ((/^email$/i.test(c.type ?? "") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) || (/^url$/i.test(c.type ?? "") && !/^(https?:\/\/|www\.)\S+\.\S+$/i.test(v)) || digitsMisfit(v, c));
+
+// a box that says how many digits its number has ("9-digit EIN or 9-digit SSN", "13 chiffres", "11-stellig"): a
+// passport's letters or a 14-digit foreign company number don't go in it (the US Virgin Islands' FORM LIC 1). "Up to 4
+// digits" and "at least 6 digits" say a limit, not the count
+const DIGITS_ASKED = /(?<![\p{L}\d])(?:(\d{1,2})\s*(?:or|to|ou|o|bis|à|a|-|–)\s*)?(\d{1,2})\s*-?\s*(digits?|chiffres|d[íi]gitos|cifre|ziffern|stellig\p{L}*|cijfers|siffror|sifre|cyfr\p{L}*|číslic|цифр\p{L}*)(?![\p{L}])/giu;
+const DIGITS_LIMIT = /(up to|at most|at least|max(imum)?|min(imum)?|no more than|not more than|less than|fewer than|jusqu'[àa]|au plus|au moins|hasta|m[áa]ximo|m[íi]nimo|bis zu|h[öo]chstens|mindestens)\s*$/i;
+function digitsMisfit(v: string, c: FieldText): boolean {
+  const text = [c.label, c.hint].filter(Boolean).join(" ");
+  const counts = new Set<number>();
+  // "1 or 2 digits", "8 to 10 digits": any count from the first to the last
+  for (const m of text.matchAll(DIGITS_ASKED)) {
+    if (DIGITS_LIMIT.test(text.slice(0, m.index))) continue;
+    const hi = Number(m[2]), lo = m[1] ? Number(m[1]) : hi;
+    for (let n = Math.min(lo, hi); n <= Math.max(lo, hi); n++) counts.add(n);
+  }
+  if (!counts.size) return false;
+  return !/^[\d\s().\/-]+$/.test(v) || !counts.has(v.replace(/\D/g, "").length);
 }
 
 /** A site in another country than the US, by its own domain (derive.ts). */
@@ -225,6 +249,7 @@ const ENTITY_SAME: string[][] = [
 const sameEntity = (a: string, b: string) => { const x = norm(a), y = norm(b); return ENTITY_SAME.some((g) => g.includes(x) && g.includes(y)); };
 
 export function optionFor(option: string, p: Payload, c?: FieldText, page?: FieldText[], site?: string): From | null {
+  if (othersPart(p, c, page)) return null;
   const f = (p.fields ?? []).find((x) => x.value.trim() && (norm(x.value) === norm(option) || sameEntity(x.value, option)) && exactFits(x, c, page, site, p));
   const derived = () => (c ? derivedFor(option, p, { ...c, tag: "select" }, page, site) : null);
   return f ? { label: f.label.en } : (c && addressBox(c, page)) || foreignSite(site) ? derived() : addressPartFor(option.trim(), p, true) ?? derived();
