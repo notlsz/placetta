@@ -12,7 +12,9 @@ Free license guides: 171 cities in 29 countries (55 in the US), 24 kinds of busi
 ## Start here
 - [Placetta](https://www.placetta.com/): what it does, pricing and the FAQ
 - [快哉 (Placetta in Chinese)](https://www.placetta.com/zh): the same page in Simplified Chinese
+- [快哉（繁體中文）](https://www.placetta.com/zh-hant): the same page in Traditional Chinese
 - [中文开店许可指南](https://www.placetta.com/guides/zh/): every city guide in Chinese
+- [中文開店許可指南（繁體）](https://www.placetta.com/guides/zh-hant/): every city guide in Traditional Chinese
 - [About Placetta](https://www.placetta.com/about.html): the company, what it does, where it works and its prices
 - [How the guides are sourced and checked](https://www.placetta.com/editorial.html): the official-source rule
 - [Measured results](https://www.placetta.com/stats.html): what Placetta's filings take, published once 20 real filings are behind a number
