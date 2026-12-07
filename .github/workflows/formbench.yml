@@ -1,0 +1,44 @@
+# The live form bench (worker/filer/src/formbench.ts): real agencies' public form pages in 27 countries
+# (worker/filer/bench/forms.json), each opened in a locked-down browser and read. Nothing is typed, pressed, submitted or
+# signed into, a page that asks to prove it's human is counted and left, and a page the site's robots.txt closes to
+# robots is never opened. It measures what Odelia's rules alone read in each box from a made-up business
+# (worker/filer/bench/mock.json), and lists the boxes they can't yet read: the queue the next held-out set is drawn from. A measurement, not a gate: sites that are down don't fail it.
+# Every action is pinned to a full commit SHA (the tag it was taken from is in the comment).
+name: Live form bench
+on:
+  schedule:
+    - cron: "41 8 * * *"   # 08:41 UTC daily, before the filing dry run
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - worker/filer/src/formbench.ts
+      - worker/filer/src/derive.ts
+      - worker/filer/bench/**
+      - .github/workflows/formbench.yml
+concurrency:
+  group: formbench-${{ github.ref }}
+  cancel-in-progress: true
+permissions: { contents: read }
+jobs:
+  bench:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --prefix worker/filer
+      - name: Chromium
+        working-directory: worker/filer
+        run: |
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+          echo "CHROMIUM_PATH=$(node -e "console.log(require('playwright-core').chromium.executablePath())")" >> "$GITHUB_ENV"
+      - name: Read every page, type nothing
+        working-directory: worker/filer
+        run: npm run bench
+      - name: Summary
+        if: always()
+        run: cat bench-out/bench.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with: { name: form-bench, path: bench-out, retention-days: 30, if-no-files-found: ignore }

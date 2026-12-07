@@ -1,0 +1,285 @@
+{
+ "about": "Real agencies' public form pages that show boxes without signing in, for the live form bench (src/formbench.ts), which only reads them. Collected on 2026-12-06 from official domains; verified says how each was first seen open (a browser, a fetch without scripts, or not yet). Search and lookup forms count: their boxes are real agency boxes. Add a page by its first public form page, never one behind a sign-in or a CAPTCHA.",
+ "forms": [
+  {
+   "url": "https://etaxstatement.sfgov.org/NewBusinessRegistration/application",
+   "country": "US",
+   "agency": "San Francisco Office of the Treasurer & Tax Collector",
+   "what": "new business registration",
+   "lang": "en",
+   "verified": "browser"
+  },
+  {
+   "url": "https://www.gisa.gv.at/abfrage",
+   "country": "AT",
+   "agency": "GISA (Gewerbeinformationssystem Austria)",
+   "what": "trade licence register query",
+   "lang": "de",
+   "verified": "browser"
+  },
+  {
+   "url": "https://kbopub.economie.fgov.be/kbopub/zoeknaamexactform.html?lang=en",
+   "country": "BE",
+   "agency": "FPS Economy, Crossroads Bank for Enterprises",
+   "what": "company name search",
+   "lang": "en",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://www.gov.uk/check-uk-visa/y/cyprus-north/tourism",
+   "country": "GB",
+   "agency": "UK Home Office (GOV.UK)",
+   "what": "visa checker",
+   "lang": "en",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://avis-situation-sirene.insee.fr/",
+   "country": "FR",
+   "agency": "Insee",
+   "what": "Sirene status notice request",
+   "lang": "fr",
+   "verified": "browser"
+  },
+  {
+   "url": "https://abr.business.gov.au/Search/Advanced",
+   "country": "AU",
+   "agency": "Australian Business Register",
+   "what": "ABN advanced search",
+   "lang": "en",
+   "verified": "browser"
+  },
+  {
+   "url": "https://www.houjin-bangou.nta.go.jp/",
+   "country": "JP",
+   "agency": "National Tax Agency",
+   "what": "corporate number search",
+   "lang": "ja",
+   "verified": "browser"
+  },
+  {
+   "url": "https://zatca.gov.sa/ar/eServices/Pages/TaxpayerLookup.aspx",
+   "country": "SA",
+   "agency": "ZATCA",
+   "what": "VAT registration verification",
+   "lang": "ar",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/check-visa-eta.html",
+   "country": "CA",
+   "agency": "IRCC",
+   "what": "visa and eTA eligibility checker",
+   "lang": "en",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://land.seoul.go.kr/land/broker/brokerInfo.do",
+   "country": "KR",
+   "agency": "Seoul Metropolitan Government",
+   "what": "licensed real-estate broker search",
+   "lang": "ko",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://www2.gov.pt/RegistoOnline/Services/PesquisaSICONF/PesquisaSICONF.aspx",
+   "country": "PT",
+   "agency": "IRN Registo Online",
+   "what": "company name search",
+   "lang": "pt",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://dgii.gov.do/app/WebApps/ConsultasWeb2/ConsultasWeb/consultas/rnc.aspx",
+   "country": "DO",
+   "agency": "DGII",
+   "what": "RNC taxpayer lookup",
+   "lang": "es",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://find-and-update.company-information.service.gov.uk/",
+   "country": "GB",
+   "agency": "Companies House",
+   "what": "company register search",
+   "lang": "en",
+   "verified": "browser"
+  },
+  {
+   "url": "https://app.companiesoffice.govt.nz/companies/app/ui/pages/companies/search?advancedPanel=true",
+   "country": "NZ",
+   "agency": "NZ Companies Office",
+   "what": "company register advanced search",
+   "lang": "en",
+   "verified": "browser"
+  },
+  {
+   "url": "https://avaandmed.ariregister.rik.ee/en/single-query",
+   "country": "EE",
+   "agency": "RIK e-Business Register",
+   "what": "company search",
+   "lang": "en",
+   "verified": "browser"
+  },
+  {
+   "url": "https://search.sunbiz.org/Inquiry/CorporationSearch/ByName",
+   "country": "US",
+   "agency": "Florida Division of Corporations",
+   "what": "entity name search",
+   "lang": "en",
+   "verified": "browser"
+  },
+  {
+   "url": "https://www5.tel-aviv.gov.il/TlvForms/TlvBenefitsManagement/Default.aspx",
+   "country": "IL",
+   "agency": "Tel Aviv-Yafo Municipality",
+   "what": "benefits registration update",
+   "lang": "he",
+   "verified": "browser"
+  },
+  {
+   "url": "https://evat.bff-online.de/evat/",
+   "country": "DE",
+   "agency": "Bundeszentralamt fuer Steuern",
+   "what": "VAT ID confirmation",
+   "lang": "de",
+   "verified": "browser"
+  },
+  {
+   "url": "https://www.moci.gov.qa/trade-search",
+   "country": "QA",
+   "agency": "Ministry of Commerce and Industry",
+   "what": "trade name search",
+   "lang": "ar",
+   "verified": "browser"
+  },
+  {
+   "url": "https://a810-bisweb.nyc.gov/bisweb/bispi00.jsp?show=1",
+   "country": "US",
+   "agency": "NYC Department of Buildings",
+   "what": "property search for permits",
+   "lang": "en",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://comptroller.texas.gov/taxes/franchise/account-status/search",
+   "country": "US",
+   "agency": "Texas Comptroller",
+   "what": "franchise tax account status search",
+   "lang": "en",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://www.bizfile.gov.sg/",
+   "country": "SG",
+   "agency": "ACRA Bizfile",
+   "what": "business entity search",
+   "lang": "en",
+   "verified": "browser"
+  },
+  {
+   "url": "https://ares.gov.cz/ekonomicke-subjekty",
+   "country": "CZ",
+   "agency": "Ministry of Finance ARES",
+   "what": "economic entity search",
+   "lang": "cs",
+   "verified": "browser"
+  },
+  {
+   "url": "https://tietopalvelu.ytj.fi/en",
+   "country": "FI",
+   "agency": "YTJ (PRH and Tax Administration)",
+   "what": "company search",
+   "lang": "en",
+   "verified": "browser"
+  },
+  {
+   "url": "https://virksomhet.brreg.no/nb/oppslag/enheter",
+   "country": "NO",
+   "agency": "Broennoeysundregistrene",
+   "what": "entity search",
+   "lang": "nb",
+   "verified": "browser"
+  },
+  {
+   "url": "https://zir.tax.gov.ua/",
+   "country": "UA",
+   "agency": "State Tax Service of Ukraine",
+   "what": "tax reference search",
+   "lang": "uk",
+   "verified": "browser"
+  },
+  {
+   "url": "https://boiefiling.fincen.gov/boir/html",
+   "country": "US",
+   "agency": "FinCEN",
+   "what": "beneficial ownership information report",
+   "lang": "en",
+   "verified": "unverified"
+  },
+  {
+   "url": "https://evisa.mfa.ir/",
+   "country": "IR",
+   "agency": "Ministry of Foreign Affairs e-visa",
+   "what": "e-visa application",
+   "lang": "fa",
+   "verified": "unverified"
+  },
+  {
+   "url": "https://www.zefix.admin.ch/en/search/entity/welcome",
+   "country": "CH",
+   "agency": "Federal Office of Justice Zefix",
+   "what": "business name search",
+   "lang": "en",
+   "verified": "unverified"
+  },
+  {
+   "url": "https://egrul.nalog.ru/",
+   "country": "RU",
+   "agency": "Federal Tax Service",
+   "what": "company register search",
+   "lang": "ru",
+   "verified": "unverified"
+  },
+  {
+   "url": "https://sede.administracionespublicas.gob.es/pagina/index/directorio/icpplus",
+   "country": "ES",
+   "agency": "Sede electronica, Funcion Publica",
+   "what": "appointment booking",
+   "lang": "es",
+   "verified": "unverified"
+  },
+  {
+   "url": "https://www.sernac.cl/app/buscador-web-empresas/",
+   "country": "CL",
+   "agency": "SERNAC",
+   "what": "company website finder",
+   "lang": "es",
+   "verified": "unverified"
+  },
+  {
+   "url": "https://www.gov.uk/apply-for-a-licence/personal-licence-to-sell-alcohol/watford/apply-1/form",
+   "country": "GB",
+   "agency": "Watford Borough Council (GOV.UK licensing)",
+   "what": "personal licence to sell alcohol application",
+   "lang": "en",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://www.gov.uk/apply-for-a-licence/food-premises-registration/lewisham/apply-1/form",
+   "country": "GB",
+   "agency": "London Borough of Lewisham (GOV.UK licensing)",
+   "what": "food business establishment registration",
+   "lang": "en",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://submit-form-to-defra.service.gov.uk/form/apply-for-authorisation-for-a-fish-mollusc-or-crustacean-farm",
+   "country": "GB",
+   "agency": "Defra (Fish Health Inspectorate)",
+   "what": "fish, mollusc or crustacean farm authorisation application",
+   "lang": "en",
+   "verified": "webfetch"
+  }
+ ]
+}

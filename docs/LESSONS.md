@@ -3576,3 +3576,60 @@ does ask ("skips without a key") and has been green.
 - A job that needs a secret asks first and says in one line, as a warning on the run, what didn't happen without it; it
   doesn't fail every night on configuration.
 - A missing key is the founder's to add, never ours: report it, don't work round it.
+## 2026-12-06: a fiscal year's end read as a box for the year, and Arabic, Hebrew and Persian dates as no dates
+
+**What happened.** The hourly bug hunt found "Fiscal year end date", "Fecha de inicio del año fiscal", "Day care license
+start date" and "Tag expiration date" read as boxes for one part of a date: Odelia would have typed 2026 or 31 for an
+approved 2026-12-31. "Month and day of fiscal year end" would have taken the whole date, and "Fiscal year end (MM/DD)"
+took 2026-12-31. Boxes labelled تاريخ الميلاد, תאריך לידה or تاریخ تولد weren't read as dates at all, which matters for the
+UAE and Saudi Arabia. Writing the fix showed two more: "Day/Date" and SFDA's "اليوم/التاريخ" were read as the day alone.
+
+**Why.** A box was a date's part when its words named one part and a date: "year" in "fiscal year" and "day" in "day
+care" counted as parts. Only three-part formats were read. The words for a date and its parts were in Latin, Cyrillic and
+CJK scripts only, and nothing asked which calendar a box writes.
+
+**Rules.**
+- A part word inside a period's name (a fiscal, tax or school year, a year's end, a day care, a vehicle's tag) is not a
+  part: the box takes the whole date in the form's format.
+- A box for a month and its day takes them in the order it gives, and only from a date approved as one that comes round
+  each year (a fiscal year's end, an accounting reference date). Modelo 036's closing date never takes a birthday.
+- A box takes an approved date only in the calendar it writes. Hijri or Hebrew-calendar boxes take none. So do a Saudi
+  form's Arabic box that doesn't say ميلادي, and a Persian-script box on a site that isn't Iran's. An Iranian box takes the
+  Solar Hijri date, by number, for the years whose new year was checked against the equinox (1395 to 1409).
+- A part word joined to a date word by a slash ("Day/Date") asks for both, never the part alone.
+## 2026-12-06: real agency pages read a "No" to alcohol as a non-profit's answer, a travel choice as a country, and a Secretary of State as a state
+
+**What happened.** The live form bench (`worker/filer/src/formbench.ts`) read 26 real agency pages in 22 countries
+with a made-up business's approved values and stopped before every submit. Its log showed what the rules would have put
+in each box: the "No" to selling alcohol in San Francisco's "Is this business a non-profit?", in Belgium's "Legal person"
+(as "nee") and in Tel Aviv's declaration tick box (as "לא"); the country of formation, as "États-Unis", in Canada's "By car,
+train, bus or boat" choice; and "CA" in Texas's "Secretary of State File Number". The guard would also have let an
+approved "No" to alcohol go in a box that asks whether food is prepared. None of the 13 held-out sets had a box like
+these: they came from pages we had already read.
+
+**Why.** A yes or no about a topic answered any box that named no topic we know, and as itself any box at all. "Land" is
+the word for a country in German, Dutch and the Nordic languages, so a machine name's "land" (`travel-land_sea`) and
+English "Land use" asked for one. "State" in an address box's words was a state wherever it stood.
+
+**Rules.**
+- A yes or no approved for one topic is read only into a box that asks about that topic, and the approved word itself
+  never goes in a box that names another.
+- "Land" asks for a country only on a site in a language where it means one, or, where the site's country isn't known,
+  in a box's own words that aren't English ones. A machine name never makes a country box on an English site.
+- An office or a number named after a state ("Secretary of State", "State ID number", a file or registration number) is
+  not part of an address.
+- New real pages find what pages we've already read can't: run the bench, and turn what its log shows into held-out
+  cases before tuning on them.
+
+## 2026-12-06: a push went out with test:seo red, because a pipe hid the suite's exit code
+
+**What happened.** Adding six logos to the Customers page, the push command ran `npm run -s test:seo 2>&1 | tail -1 &&
+git commit ... && git push`. The suite failed (the sitemaps were out of date: the page's date had changed and `npm run
+seo` hadn't been run), but `tail` exited 0, so the commit and the push went ahead. Fixed in the next commit (138c3d582).
+
+**Why.** In a pipeline the shell takes the last command's exit code. A test piped to `tail` or `grep` can't stop
+anything after it.
+
+**Rules.**
+- A check that gates a commit or a push runs on its own, unpiped (or under `set -o pipefail`); read its output after.
+- Any change to a page under site/ runs `npm run seo` before test:seo and the commit.
