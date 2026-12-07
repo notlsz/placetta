@@ -3738,3 +3738,30 @@ the label only to find the country.
   doesn't say. A box that names two kinds says neither, and so does a kind in brackets ("(Mobil-)Telefonnummer") or an
   example in its hint. A home box may take a mobile. A number approved with no kind ("Business phone") goes anywhere it
   did before.
+
+## 2026-12-07: a stricter guard turned every word it didn't know into a refusal
+
+**What happened.** 800b189ce made a yes or no answer only a box whose words name a topic the rules know, so alcohol's
+"No" no longer went in a non-profit or declaration box. The bug hunt checked that push and found the other side of it:
+the topic lists knew "alcohol", "Alkohol", "alcool" and 酒, but not beer or wine. "Vente de bière ou de vin ?",
+"Verkoop van bier of wijn?", "Servering av öl eller vin?", "Sprzedaż piwa lub wina?", "Bira veya şarap satışı?",
+"Продажа пива или вина?", "ビールやワインの販売", "맥주 또는 와인 판매" and "Penjualan minuman beralkohol?" all asked about
+alcohol, and Odelia refused the right "Non", "Nee", "Nej", "Nie", "Hayır", "Нет", "いいえ", "아니요" and "Tidak" in eleven
+languages, where before the push each went in. The same push put "Secretary of State" among the words that make a box no
+address box, so "Principal office address as filed with the Secretary of State" was read as a box for no address part:
+the whole address could go in "City as filed with the Secretary of State" and in a ZIP code box worded the same way (it
+could before the push too, as "State" there read as a state box's word).
+
+**Why.** A rule that refuses unless a word list matches is only as wide as its list. Making it stricter moved the cost
+of every missing synonym from a wrong answer let through to a right answer refused, and the tests had only the words
+the lists already held. A word that says what a box is not ("Secretary of State") was read anywhere in the label,
+also in a clause that only says where the address is on record.
+
+**Rules.**
+- When a guard starts refusing on "no known word", test it with the everyday words for the topic in each language the
+  forms come in (beer, wine, spirits), not only the word the list was written from.
+- Words that are something else too stay out of a topic list, or go in only in the case they are written in: "bir" is
+  "one" in Turkish, "wina" and "вина" are guilt, "VIN" a vehicle's number, "Öl" German oil (so "vin", "vins" and "öl"
+  count only in lower case).
+- "as filed with", "on record with" or "registered with" the Secretary of State or Department of State is taken off a
+  box's words before they are read for what part of an address it takes (`A_FILED` in `worker/filer/src/derive.ts`).

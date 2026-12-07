@@ -919,6 +919,47 @@ test("an approved value goes in a box of its own kind: no web address in an emai
   assert.equal(okL("Japan", box("Country of incorporation")), false);
 });
 
+test("the bug hunt's finds after the live bench: beer and wine are alcohol in every language, and an address box filed with a Secretary of State is still an address box", () => {
+  // 800b189ce refused a yes or no in any box whose words name no topic it knows, so every word for beer or wine it
+  // didn't know turned the right "Nein" into a refusal
+  const asks: [string, string, string[], string][] = [
+    ["Vente de bière ou de vin ?", "Non", ["Oui", "Non"], "https://www.example.fr/x"],
+    ["Venda de cerveja ou vinho?", "Não", ["Sim", "Não"], "https://www.example.pt/x"],
+    ["Verkoop van bier of wijn?", "Nee", ["Ja", "Nee"], "https://www.example.nl/x"],
+    ["Verkoop van sterke drank?", "Nee", ["Ja", "Nee"], "https://www.example.nl/x"],
+    ["Servering av öl eller vin?", "Nej", ["Ja", "Nej"], "https://www.example.se/x"],
+    ["Sprzedaż piwa lub wina?", "Nie", ["Tak", "Nie"], "https://www.example.pl/x"],
+    ["Prodej piva nebo vína?", "Ne", ["Ano", "Ne"], "https://www.example.cz/x"],
+    ["Bira veya şarap satışı?", "Hayır", ["Evet", "Hayır"], "https://www.example.com.tr/x"],
+    ["Продажа пива или вина?", "Нет", ["Да", "Нет"], "https://www.example.ru/x"],
+    ["ビールやワインの販売", "いいえ", ["はい", "いいえ"], "https://www.example.jp/x"],
+    ["맥주 또는 와인 판매", "아니요", ["예", "아니요"], "https://www.example.kr/x"],
+    ["Penjualan minuman beralkohol?", "Tidak", ["Ya", "Tidak"], "https://oss.go.id/x"],
+  ];
+  for (const [label, no, options, site] of asks) {
+    assert.ok(okB(no, box(label, { type: "radio", options }), site), label);
+    assert.equal(okB(options[0], box(label, { type: "radio", options }), site), false, `${label}: the yes`);
+  }
+  // and a word that is something else too names no alcohol: "VIN" and "VINs", Turkish "bir" (one), German "Öl", Polish
+  // "wina" (guilt)
+  for (const [label, no, site] of [["Bir şube mi?", "Hayır", "https://www.example.com.tr/x"], ["Lagerung von Öl?", "Nein", "https://www.example.de/x"], ["Czy był karany z winy umyślnej?", "Nie", "https://www.example.pl/x"], ["Ist die VIN auf dem Fahrzeugbrief?", "Nein", "https://www.example.de/x"], ["Sont les VINS de la flotte déclarés ?", "Non", "https://www.example.fr/x"]]) {
+    assert.equal(okB(no, box(label, { type: "radio", options: ["Ja", "Nein", "Evet", "Hayır", "Tak", "Nie", "Oui", "Non"] }), site), false, label);
+  }
+  // "as filed with the Secretary of State" says which address, so the box is still one for an address's part: the whole
+  // address never goes in its city or ZIP box, and the city and ZIP do
+  const sos = "https://www.sos.ca.gov/x", whole = "845 Clay St, Unit 2, San Francisco, CA 94108";
+  assert.equal(addressBox(box("Principal office address as filed with the Secretary of State")), "street");
+  assert.equal(addressBox(box("Street address on record with the Department of State")), "street");
+  assert.ok(okB(whole, box("Principal office address as filed with the Secretary of State"), sos));
+  assert.equal(okB(whole, box("City as filed with the Secretary of State"), sos), false);
+  assert.ok(okB("San Francisco", box("City as filed with the Secretary of State"), sos));
+  assert.equal(okB(whole, box("ZIP code on record with the Secretary of State"), sos), false);
+  assert.ok(okB("94108", box("ZIP code on record with the Secretary of State"), sos));
+  // and what the clause doesn't touch stays: an email box, a file number
+  assert.equal(addressBox(box("Email address on file with the Secretary of State")), "none");
+  assert.equal(addressBox(box("Secretary of State File Number")), "none");
+});
+
 // the fourth blind set's approved values: a US company with a Mexican owner who lives in Spain, a "No" to live music
 const X: Payload = { fields: [["Expected annual sales", "$1,480,000"], ["Monthly rent", "$3,850"], ["Number of employees", "22"], ["Seating capacity", "85"], ["Will the business sell alcohol?", "Yes"], ["Will food be prepared on site?", "Yes"], ["Will the business play live music?", "No"], ["Country of incorporation", "United States"], ["Owner's country of citizenship", "Mexico"], ["Owner's country of residence", "Spain"]].map(([en, value]) => ({ label: { en, zh: en }, value })) };
 const okX = (v: string, c: Control, site?: string, page?: Control[]) => !!(c.tag === "select" ? optionFor(v, X, c, page, site) : fieldFor(v, X, c, page, site));

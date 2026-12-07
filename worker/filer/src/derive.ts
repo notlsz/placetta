@@ -882,6 +882,9 @@ export function addressOf(line: string): Addr | null {
 
 type AddrBox = "none" | "whole" | "street" | "line1" | "line2" | "unit" | "number" | "name" | "type" | "city" | "state" | "zip" | "state_zip" | "city_state" | "city_state_zip" | "country";
 const A_NOT = W("e-?mail|web ?site|website|web|url|ip|internet|phone|telephone|fax|ein|ssn|birth|born|citizenship|nationality|licen[cs]e|vehicle|plate|bank|account|signature|date|secretary of state|department of state|(file|filing|document|id|identification|registration|charter|entity|control|tax|employer)\\s*(number|num|no\\.?|nr\\.?|#)|(tax|state)\\s*id|(?<!(street|st|country|city|road|building|house)\\.? )name|(?<!(street|st)\\.? )title|staatsangehörigkeit(en)?|nationalität|geburt\\p{L}*|care of|c\\/o|latitude|longitude|area code");
+// "as filed with the Secretary of State", "on record with the Department of State", "on file with the agency": a clause
+// after an address that says where it is registered
+const A_FILED = /(?<![\p{L}])(as\s+|that\s+is\s+|currently\s+)?(filed|registered|recorded|listed|on\s+file|on\s+record|of\s+record)\s+(with|at|in|by)\s+(the\s+)?(\w+\s+){0,2}(secretary\s+of\s+state|department\s+of\s+state)('s)?(\s+(office|records?))?(?![\p{L}])/giu;
 // "State of formation", "Country of citizenship", "Place of birth": not where the address is ("Address of residence" is)
 const A_OF = /\b(state|country|city|county|place|province|jurisdiction|nation|town)\s+(of|where)\s+(the\s+)?(it\s+was\s+|it\s+is\s+|you\s+were\s+)?(birth|born|incorporat\w*|formation|formed|organi[sz]\w*|citizenship|nationality|residence|domicile|issu\w*|registration|origin|licen[cs]\w*)\b/i;
 // a box only for an address outside the US: "(Mexico only)", "Country (if outside USA)", "For a U.S. address, leave blank"
@@ -952,7 +955,7 @@ export function addressBox(c: FieldText, page?: FieldText[]): AddrBox | null {
   const all0 = [c.label, c.hint].filter(Boolean).join(" ");
   if (A_NON_US.test(all0)) return "none";
   // "Building name or number", "House number or name", "Property name/number": the building's number (or its name)
-  const t = t0.replace(FOREIGN_ALT, " ").replace(NAME_OR_NUMBER, "$1 number").replace(/\s+/g, " ").trim(), all = all0.replace(FOREIGN_ALT, " ");
+  const t = t0.replace(FOREIGN_ALT, " ").replace(A_FILED, " ").replace(NAME_OR_NUMBER, "$1 number").replace(/\s+/g, " ").trim(), all = all0.replace(FOREIGN_ALT, " ").replace(A_FILED, " ");
   if (!/[\p{L}〒]/u.test(t.replace(/\b(if|a|an|the|or|and|see|instructions?)\b/gi, ""))) return "none";
   if (A_OF.test(t) || A_NOT.test(t)) return "none";
   if (/^place$/i.test(t)) return "city";
@@ -1712,6 +1715,13 @@ export function yesNoOf(value: string): boolean | null {
 // what a yes or no answers: the "No" to selling alcohol never goes in a box that asks about staff or a website
 const YES_NO_TOPICS: [string, RegExp][] = [
   ["alcohol", /(?<![\p{L}])(alcohol\p{L}*|liquor|beer|wine|spirits|alkohol\p{L}*|alcool\p{L}*|alcoh[óo]lic\p{L}*|alco[óo]lic\p{L}*|alcolic\p{L}*|alkoholi\p{L}*|ausschank|schank\p{L}*|sprit\p{L}*|szeszes\p{L}*|alkol\p{L}*|i[çc]ki\p{L}*|[áa]feng\p{L}*|rượu|minuman keras)(?![\p{L}])|αλκοολ\p{L}*|οινοπνευματ\p{L}*|алкогол\p{L}*|спиртн\p{L}*|كحول|אלכוהול|แอลกอฮอล์|สุรา|酒|주류/iu],
+  // beer, wine and spirits by name: a box that asks only about them asks about alcohol ("Vente de bière ou de vin ?",
+  // "Verkoop van bier of wijn?", "ビールやワインの販売"); words that are something else too stay out ("bir" is "one" in
+  // Turkish, "wina" guilt in Polish, "вина" in Russian, "bor" "lives" in Norwegian, "VIN" a vehicle's number)
+  ["alcohol", /(?<![\p{L}])(beers?|booze|bier\p{L}*|wein\p{L}*|wijn\p{L}*|spirituosen|spiritueux|sterke drank|bi[èe]res?|vinos?|vini|vinhos?|cervez\p{L}*|cervej\p{L}*|birr[ae]|øl|piw[oa]|piwem|piv[oa]|pivem|víno|vína|bira|[şs]arap\p{L}*|sör\p{L}*|bia|beralkohol|μπύρ\p{L}*|κρασ\p{L}*|пив[оа]|вино)(?![\p{L}])|ビール|ワイン|맥주|와인|بيرة|نبيذ|خمور|(?<![\p{L}])(בירה|יין)(?![\p{L}])|เบียร์|ไวน์/iu],
+  // and in lower case only: "vin" and "vins" (French, Swedish, Danish) and "öl" (Swedish), where "VIN" and "VINs" are a
+  // vehicle's number and German writes oil "Öl"
+  ["alcohol", /(?<![\p{L}])(vins?|öl)(?![\p{L}])/u],
   ["food", /(?<![\p{L}])(foods?|meals?|cook\p{L}*|speise\p{L}*|lebensmittel\p{L}*|nourriture|aliment\p{L}*|repas|alimentos?|comidas?|cibo|voedsel|ruoka\p{L}*|livsmedel\p{L}*|[żz]ywno\p{L}*|potravin\p{L}*|[ée]tel\p{L}*|[ée]lelmiszer\p{L}*|m[âa]ncare|g[ıi]da|yiyecek\p{L}*|yemek\p{L}*|hran\p{L}*|matv[æa]l\p{L}*|p[āa]rtik\p{L}*|maistas|makanan|th[ựu]c ph[ẩa]m)(?![\p{L}])|τροφ\p{L}*|φαγητ\p{L}*|пищ\p{L}*|продукт\p{L}* питания|طعام|أغذية|מזון|อาหาร|食品|食物|飲食|饮食|料理|調理|음식|조리/iu],
   ["staff", /(?<![\p{L}])(employees?|employ(s|ing|ment)|staff|workers?|workforce|headcount|personnel|payroll|salari[ée]s?|salariale?|effectif|arbeitnehmer\p{L}*|besch[äa]ftigt\p{L}*|mitarbeiter\p{L}*|empleados?|trabajadores?|dipendenti|lavoratori|werknemers?|personeel|empregados?|funcion[áa]rios?|ty[öo]ntekij\p{L}*|ansatte|anst[äa]llda|pracownik\p{L}*|zamestnan\p{L}*|alkalmazott\p{L}*|munkav[áa]llal[óo]\p{L}*|foglalkoztat\p{L}*|angaja[țţ]\p{L}*|salaria[țţ]\p{L}*|[çc]al[ıi][şs]an\p{L}*|i[şs][çc]i\p{L}*|personel|zaposlen\p{L}*|djelatni\p{L}*|delavc\p{L}*|starfsm\p{L}*|t[öo][öo]taja\p{L}*|darbinie\p{L}*|darbuotoj\p{L}*|karyawan|pekerja|pegawai|nh[âa]n vi[êe]n)(?![\p{L}])|εργαζ\p{L}*|υπάλληλ\p{L}*|προσωπικ\p{L}*|сотрудник\p{L}*|работник\p{L}*|موظف|عمال|עובדים|พนักงาน|ลูกจ้าง|従業員|雇用|员工|雇员|職員|직원|종업원/iu],
   ["music", /(?<![\p{L}])(music\p{L}*|livemusi\p{L}*|livemuziek|musique|m[úu]sica|musik\p{L}*|muziek|muzyk\p{L}*|hudb\p{L}*|zen[eé]\p{L}*|muzic\p{L}*|m[üu]zik\p{L}*|musiikki\p{L}*|t[óo]nlist\p{L}*|nh[ạa]c|djs?|concerts?|konzert\p{L}*|conciertos?|concerti)(?![\p{L}])|μουσικ\p{L}*|музык\p{L}*|موسيق|מוזיקה|ดนตรี|音楽|音乐|音樂|음악/iu],
