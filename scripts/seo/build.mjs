@@ -161,7 +161,9 @@ function offers() {
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
-  const d = dated("/", landing);
+  // dated as written: with the versions of its script and stylesheet this run sets, so one run settles the date
+  // (dated before them, a changed landing.css took two runs, and seo --check on a later day failed in between)
+  const d = dated("/", versioned(landing));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/#faq", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][0]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][0]) } })) };
   const service = { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + "/#service", name: "Placetta", alternateName: "快哉", serviceType: "Business licenses, permits and registrations", description: DESCRIPTION,
     provider: { "@id": ORG_ID }, availableLanguage: ["English", "Chinese"], url: ORIGIN + "/",
@@ -191,7 +193,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const faqHtml = FAQ.map((f, k) => `<div class="fq ${k === 0 ? "on" : ""}"><button type="button" data-f="${k}" aria-expanded="${k === 0}"><span class="fqt">${f[0][1]}</span><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></button><div class="tg"><div><p>${f[1][1]}</p></div></div></div>`).join("");
   const fs = page.indexOf('<div class="faq" id="faqList">') + '<div class="faq" id="faqList">'.length;
   page = page.slice(0, fs) + faqHtml + page.slice(closeOf(page, "div", fs));
-  const d = dated("/zh", page);
+  const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
   const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
@@ -219,10 +221,25 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const hwrap = page.slice(hw, closeOf(page, "div", page.indexOf(">", hw) + 1) + "</div>".length);
   page = page.slice(0, ms) + "\n" + hwrap + "\n" + main + "\n" + page.slice(me);
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
-  const d = dated("/more.html", page);
+  const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`));
   put(MORE, page);
+}
+
+/* ------------------------------------------------------------ the Customers page's footer, in both languages (Dec 7)
+   /customers carries the landing page's footer but not its script, so its footer stayed English in Chinese. Its words
+   are the landing's own strings, written here as data the page's script reads, so the two never drift. */
+{
+  const CUST = "site/customers.html";
+  let html = read(CUST);
+  const foot = html.slice(html.indexOf("<footer>"), html.indexOf("</footer>"));
+  const keys = [...new Set([...foot.matchAll(/data-i18n(?:-ph|-aria)?="([^"]+)"/g)].map(m => m[1]))];
+  const missing = keys.filter(k => typeof T.en[k] !== "string");
+  if (missing.length) throw new Error(`site/customers.html's footer names strings the landing doesn't have: ${missing.join(", ")}`);
+  const F = Object.fromEntries(keys.map(k => [k, [strip(T.en[k]), strip(T.zh[k] ?? T.en[k])]]));
+  html = block(html, "foot", `<script type="application/json" id="footI18n">${JSON.stringify(F).replace(/</g, "\\u003c")}</script>`, "</footer>");
+  put(CUST, html);
 }
 
 /* ------------------------------------------------------------ customer stories (/customers/<slug>/, Dec 7)

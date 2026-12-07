@@ -191,8 +191,10 @@ export function storyPage(s, I) {
 </div></div></section>`;
 
   /* ---------------- the header and footer are /customers' own; the footer's words follow the language too */
-  const foot = footer.replace('<a href="/#top">Get my plan</a>', `<a href="/#top" ${both("fcta", [S.en.cta, S.zh.cta])}>${esc(S.en.cta)}</a>`);
-  const fkeys = [...new Set([...foot.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1]))];
+  const cta = '<a href="/#top" data-t="cta">Get my plan</a>';
+  if (!footer.includes(cta)) throw new Error("stories: site/customers.html's footer has no " + cta);
+  const foot = footer.replace(cta, `<a href="/#top" ${both("fcta", [S.en.cta, S.zh.cta])}>${esc(S.en.cta)}</a>`);
+  const fkeys = [...new Set([...foot.matchAll(/data-i18n(?:-ph|-aria)?="([^"]+)"/g)].map(m => m[1]))];
   const F = Object.fromEntries(fkeys.map(k => [k, [tr(k, 0), tr(k, 1)]]));
   const pageTitle = [UI.title[0](name[0]), UI.title[1](name[1])];
   const data = { t: pageTitle, en, zh, a: aria, f: F, nav: NAV };
@@ -227,6 +229,8 @@ const SCRIPT = `(function(){
     all("[data-k]").forEach(function(e){ var v = L[e.getAttribute("data-k")]; if (v != null) e.innerHTML = v; });
     all("[data-ka]").forEach(function(e){ var v = D.a[e.getAttribute("data-ka")]; if (v) { if (e.tagName === "IMG") e.alt = v[i]; else e.setAttribute("aria-label", v[i]); } });
     all("footer [data-i18n]").forEach(function(e){ var v = D.f[e.getAttribute("data-i18n")]; if (v) e.textContent = v[i]; });
+    all("footer [data-i18n-ph]").forEach(function(e){ var v = D.f[e.getAttribute("data-i18n-ph")]; if (v) e.placeholder = v[i]; });
+    all("footer [data-i18n-aria]").forEach(function(e){ var v = D.f[e.getAttribute("data-i18n-aria")]; if (v) e.setAttribute("aria-label", v[i]); });
     all("header.top nav a").forEach(function(a){ var v = D.nav[a.getAttribute("href")]; if (v) a.textContent = v[i]; });
     all(".lang [data-lang]").forEach(function(b){ if (!b.hasAttribute("data-script")) b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === (i ? "zh" : "en"))); });
   }

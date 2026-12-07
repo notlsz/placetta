@@ -4859,3 +4859,15 @@ html.hv body #case #cs10 .cs10k p{margin:0!important;line-height:24px}
 html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 @media (max-width:1023px){html.hv body #case #cs10.cs10{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:28px!important}}
 @media (max-width:599px){html.hv body #case #cs10.cs10{grid-template-columns:minmax(0,1fr)!important;row-gap:22px!important}}
+/* the footer's question box (claude.com's "How can I help you today?", for permits, Dec 7): a plain form to the home
+   page (/?ask=...), where Odelia answers it as she answers the hero's box */
+.fask{order:4;flex:0 0 100%;position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;max-width:420px;height:60px;margin:10px 0 0;padding:0 10px 0 18px;border:0;border-radius:14px;background:#ECEEF2;transition:background .2s,box-shadow .2s}
+.fask:hover{background:#E6E9EE}
+.fask:focus-within{background:#fff;box-shadow:0 2px 14px rgba(15,27,51,.1)}
+.fask label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fask input{flex:1 1 auto;min-width:0;height:100%;margin:0;padding:0;border:0;background:none;outline:0;font:inherit;font-size:16px;line-height:normal;color:var(--ink,#0F1B33);text-overflow:ellipsis}
+.fask input::placeholder{color:#5E6679;opacity:1}
+.fask button{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:10px;background:var(--ink,#0F1B33);color:#fff;cursor:pointer;transition:opacity .2s}
+.fask button:hover{opacity:.85}
+.fask button:focus-visible{outline:2px solid var(--ink,#0F1B33);outline-offset:2px}
+.fask svg{display:block;width:16px;height:16px}

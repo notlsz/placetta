@@ -1075,14 +1075,21 @@ addEventListener("keydown", e => {
 document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openForm(b.dataset.open)));
 // plan buttons are re-rendered on every language switch, so they are handled by delegation
 ["tiers", "tiers2"].filter(id => document.getElementById(id)).forEach(id => document.getElementById(id).addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) { track("price_plan_click", {plan: b.textContent}); openForm(b.dataset.open); } }));
-document.querySelectorAll("form.starter").forEach(f => f.addEventListener("submit", e => {
-  e.preventDefault(); const inp = f.querySelector("input"), v = inp.value.trim();
-  track("starter_submit", {source: f.dataset.src, has_market: !!v});
-  if (!v && !Q.market){ openForm(f.dataset.src); return; }
-  // land11: a line that names a city or a business is answered on the page; anything else opens the steps as before
-  const classic = () => { openForm(f.dataset.src, v || null); inp.value = ""; };
+/** One line typed into a box (the hero's, the closing one, the footer's, or a footer's on another page via /?ask=):
+    a line that names a city or a business is answered on the page (land11); anything else opens the steps. */
+function startPlan(v, src, inp){
+  track("starter_submit", {source: src, has_market: !!v});
+  if (!v && !Q.market){ openForm(src); return; }
+  const clear = () => { if (inp) { inp.value = ""; inp.blur(); } };
+  const classic = () => { openForm(src, v || null); if (inp) inp.value = ""; };
   if (!v || typeof mnOpen !== "function" || !document.getElementById("mnApp")) { classic(); return; }
-  mnOpen(v, f.dataset.src).then(ok => { if (ok) { inp.value = ""; inp.blur(); } else classic(); }).catch(classic);
+  mnOpen(v, src).then(ok => { if (ok) clear(); else classic(); }).catch(classic);
+}
+document.querySelectorAll("form.starter, form.fask").forEach(f => f.addEventListener("submit", e => {
+  e.preventDefault(); const inp = f.querySelector("input"), v = inp.value.trim();
+  // the footer's box is a question: sent empty, it waits for one
+  if (!v && f.classList.contains("fask")) { inp.focus(); return; }
+  startPlan(v, f.dataset.src, inp);
 }));
 
 /* resume chip + sticky mobile bar */
@@ -2595,6 +2602,9 @@ Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and 
 Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。"});
 Object.assign(T.en, {"app.fin": "All 8 are approved. Your projected opening is March 2027. I track every renewal from here."});
 Object.assign(T.zh, {"app.fin": "8 项全部获批。预计 2027 年 3 月开业。此后的每一次续期，都由我来跟进。"});
+// Dec 7: the footer's question box (claude.com's "How can I help you today?", for permits; its answer is at the end)
+Object.assign(T.en, {"fask.l": "Ask Odelia about permits and licenses", "fask.ph": "Which permits do you need?", "fask.go": "Send"});
+Object.assign(T.zh, {"fask.l": "向 Odelia 咨询许可和执照", "fask.ph": "需要办哪些许可？", "fask.go": "发送"});
 /* land15 (2026-12-03, the founder: "you should sell the dream to the buyer. buyers buy because they believe in the dream"):
    the hero leads with where the brand ends up, open in the cities its owner pictures, and Odelia is how. Nothing here
    promises a date or a count: every country works (docs/WORLD.md), and she files only on approval. */
@@ -3045,6 +3055,14 @@ track("page_view", {});
     form.addEventListener("submit", () => close());
     if (wrap) wrap.classList.add("cpkw");
   });
+})();
+/* Dec 7: the footer's question box (claude.com's "How can I help you today?", for permits). On another page it is a plain
+   form to /?ask=...; here the question is answered as if typed into the hero's box, and taken out of the address. */
+(() => {
+  const u = new URL(location.href); if (!u.searchParams.has("ask")) return;
+  const q = (u.searchParams.get("ask") || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  u.searchParams.delete("ask"); history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  if (q) startPlan(q, "footer_ask", document.getElementById("st-hero"));
 })();
 })();
 

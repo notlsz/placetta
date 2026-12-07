@@ -4532,3 +4532,30 @@ read the code that drives it.
 - A motion gets a test that draws it at set times and checks each beat, not just the end: `npm run test:count-on`.
 - Motion is an ornament on a page that must read without it: with reduced motion, or with the script missing, the
   stylesheet alone draws the finished panel and the finished band.
+
+## 2026-12-07: the Customers page's footer stayed English in Chinese
+
+**What happened.** Adding a question box to the footer, I opened /customers in Chinese: the page was Chinese and its
+footer was English ("The world, one yes away.", "How it works", "Privacy policy" and the two disclaimers), while each
+customer story under it, built from the same footer, read Chinese.
+
+**Why.** /customers carries the landing page's footer as markup but not the landing's script, and the footer's words
+live in the landing's dictionary (site/landing.js). The story generator read that dictionary; the page it copied the
+footer from never did. No check opened /customers in Chinese and read its footer.
+
+**Rules.**
+- A page that copies a shared block takes the block's words from the same source. /customers' footer words are written
+  into the page by `npm run seo` (`footI18n`, from the landing's own strings) and the page's script puts them in.
+- Every footer is read in Chinese in a real browser: `npm run test:site-links` fails on English left in a Chinese
+  footer (it failed on the old /customers and passes now).
+
+## 2026-12-07: a changed landing.css took two runs of npm run seo to settle
+
+**What happened.** After a change to site/landing.css, `npm run seo` and then `npm run test:seo` failed "seo --check on
+a later day" until seo ran a second time.
+
+**Why.** The build dated /, /zh and /more.html before writing the new version of their stylesheet and script into them
+(`landing.css?v=`), so the date's fingerprint was of a page with the old version, and the next run saw a changed page.
+
+**Rule.** A page is dated as it will be written: `dated(path, versioned(page))`. One run of `npm run seo` settles; the
+later-day check in `npm run test:seo` is what caught it.

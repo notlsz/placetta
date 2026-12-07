@@ -427,6 +427,25 @@ group("every brand-wall logo has a recorded source", () => {
   check("each recorded file is on disk", rows.every(m => existsSync("site" + m[1])), rows.filter(m => !existsSync("site" + m[1])).map(m => m[1]).join(", "));
 });
 
+// The footer's question box (claude.com's "How can I help you today?", for permits; founder, 2026-12-07): every page that
+// carries the site's footer has it, as a plain form to the home page, so it works on a page with no script at all; the
+// home page answers it; and /customers' footer, which stayed English in Chinese until then, reads its words from the
+// landing's own (LESSONS, 2026-12-07).
+group("every footer asks Odelia about permits, and /customers' footer speaks Chinese", () => {
+  const pages = ["site/index.html", "site/zh.html", "site/more.html", "site/customers.html", ...readdirSync("site/customers").map(d => `site/customers/${d}/index.html`), ...readdirSync("site/news").map(d => `site/news/${d}/index.html`)].filter(f => existsSync(f));
+  for (const f of pages) {
+    const h = read(f), foot = h.slice(h.indexOf("<footer"), h.indexOf("</footer>"));
+    const form = (foot.match(/<form class="fask"[^>]*>[\s\S]*?<\/form>/) || [""])[0];
+    check(`${f}: the footer has the question box`, /action="\/"/.test(form) && /method="get"/.test(form) && /<input id="fask" name="ask"[^>]* required/.test(form) && /<label for="fask"/.test(form) && /<button type="submit" aria-label="[^"]+"/.test(form) && /placeholder="[^"]+"/.test(form), form.slice(0, 120));
+  }
+  const landing = read("site/landing.js");
+  check("the home page answers a question sent from a footer (/?ask=)", /searchParams\.has\("ask"\)/.test(landing) && /startPlan\(q, "footer_ask"/.test(landing) && /form\.starter, form\.fask/.test(landing));
+  const cust = read("site/customers.html"), F = JSON.parse((cust.match(/<script type="application\/json" id="footI18n">([^<]*)<\/script>/) || [, "{}"])[1]);
+  const keys = [...new Set([...cust.slice(cust.indexOf("<footer"), cust.indexOf("</footer>")).matchAll(/data-i18n(?:-ph|-aria)?="([^"]+)"/g)].map(m => m[1]))];
+  check("/customers' footer has a Chinese string for every word it shows", keys.length > 10 && keys.every(k => Array.isArray(F[k]) && F[k][1] && F[k][1] !== F[k][0] || k === "brand" && F[k]), keys.filter(k => !F[k] || F[k][1] === F[k][0]).join(", "));
+  check("/customers' script puts them in", /footer \[data-i18n\]"\)\.forEach\(function\(e\)\{ var v = FOOT\[/.test(cust) && /footer \[data-i18n-ph\]/.test(cust));
+});
+
 for (const r of results) console.log("  " + r);
 console.log(`\ntest:seo: ${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

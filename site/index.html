@@ -34,7 +34,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=14b3c2bf63">
+<link rel="stylesheet" href="/landing.css?v=3bc21edb46">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -566,6 +566,11 @@ body .edge + .vdemo{margin-top:56px!important}
           <button type="button" id="lBtn" aria-haspopup="listbox" aria-expanded="false"><span id="lCur">EN</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg></button>
           <div class="lmenu" id="lMenu" hidden role="listbox"><button type="button" data-lang="en" role="option">English</button><button type="button" data-lang="zh" role="option">中文</button></div>
         </div>
+        <form class="fask" action="/" method="get" data-src="footer">
+          <label for="fask" data-i18n="fask.l">Ask Odelia about permits and licenses</label>
+          <input id="fask" name="ask" type="text" required autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="200" placeholder="Which permits do you need?" data-i18n-ph="fask.ph">
+          <button type="submit" aria-label="Send" data-i18n-aria="fask.go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3.5M3.75 7.5 8 3.25l4.25 4.25"/></svg></button>
+        </form>
       </div>
       <div class="flinks">
         <div class="pair">
@@ -646,5 +651,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=9166655494"></script>
+<script defer src="/landing.js?v=efcf917704"></script>
 <script defer src="/crew.js?v=1c18bc7a24"></script>

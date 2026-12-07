@@ -181,6 +181,32 @@ for (const w of WIDTHS) for (const lang of ["en", "zh"]) {
   ok(`${w}px ${lang}: ${stories.length} stories read whole`);
 }
 
+/* ------------------------------------------------------------ 5. a question asked in any footer lands on Odelia's answer
+   The footer's box (claude.com's "How can I help you today?", for permits, Dec 7) is a plain form to the home page,
+   which answers it as it answers the hero's box: the plan window opens with the city and the business named, and the
+   question leaves the address bar. Sent empty, it goes nowhere. In Chinese, every word of the footer is Chinese (the
+   Customers page's footer stayed English until then; LESSONS, 2026-12-07). */
+for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San Jose", /San Jose/], ["/customers", "zh", "在旧金山开奶茶店", /旧金山/], ["/customers/wakimasu/", "zh", "在洛杉矶开咖啡店", /洛杉矶/], ["/news/funding/", "en", "a bakery in Seattle", /Seattle/], ["/", "en", "coffee shop in Houston", /Houston/], ["/more.html", "en", "nail salon in Chicago", /./]]) {
+  const p = await page(1280, lang), where = `the footer of ${from} (${lang})`;
+  await p.goto(BASE + from, { waitUntil: "networkidle" });
+  if (!(await p.$("footer form.fask #fask"))) { fail(where, "no question box"); await p.context().close(); continue; }
+  if (lang === "zh") {
+    const en = await p.evaluate(() => [...document.querySelectorAll("footer [data-i18n], footer .flinks a, footer .flinks span")].map(e => e.textContent.trim()).concat([document.getElementById("fask").placeholder]).filter(t => /[A-Za-z]{3,}/.test(t.replace(/Odelia/g, "")) && !/@|placetta\.com|^Placetta$/.test(t)));   // Odelia is her name in Chinese too
+    if (en.length) fail(where, `English left in the Chinese footer: ${en.slice(0, 5).join(" | ")}`);
+  }
+  await p.click("#fask"); await p.keyboard.press("Enter"); await p.waitForTimeout(300);
+  if (new URL(p.url()).pathname !== new URL(BASE + from).pathname) fail(where, `an empty question went to ${p.url()}`);
+  await p.fill("#fask", q); await p.keyboard.press("Enter");
+  await p.waitForFunction(() => { const a = document.getElementById("mnApp"), m = document.getElementById("modal"); return (a && !a.hidden) || (m && !m.hidden); }, null, { timeout: 8000 }).catch(() => {});
+  const r = await p.evaluate(() => ({ path: location.pathname, search: location.search, app: !!document.getElementById("mnApp") && !document.getElementById("mnApp").hidden,
+    modal: !!document.getElementById("modal") && !document.getElementById("modal").hidden, title: document.getElementById("mnTitle")?.textContent || "" }));
+  if (!(r.app && want.test(r.title)) && !(from === "/more.html" && r.modal)) fail(where, `"${q}" got ${JSON.stringify(r)}`);
+  else if (/ask=/.test(r.search)) fail(where, `the question stayed in the address: ${r.search}`);
+  else ok(`${where}: "${q}" ${r.app ? "opened the plan: " + r.title : "opened the steps"}`);
+  if (p.errs.length) fail(where, p.errs.join(" | "));
+  await p.context().close();
+}
+
 await browser.close();
 server.close();
 if (fails) { console.log(`\n${fails} failure(s)`); process.exit(1); }
