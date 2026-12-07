@@ -215,7 +215,7 @@ export const PROOF: Record<string, Proof> = {
      record, so the plan abstained on them. Each sentence was copied from the fetched page (atlantaga.gov refuses curl,
      so its two were read word for word through WebFetch). */
   "dal-co": p(DAL_CO, "shall not use or change the use of a building, a portion of a building, or land without obtaining a Certificate of Occupancy"),
-  "dal-food-permit": p("https://dallascityhall.com/departments/codecompliance/consumer-health/Pages/food-establishment.aspx", "Food establishment permits are required for restaurants, bars, grocery stores, schools and other retail food establishments."),
+  "dal-food-permit": p("https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx", "Food establishment permits are required for restaurants, bars, grocery stores, schools, and other retail food establishments."),
   "dal-plan-review": at("https://dallascityhall.com/departments/codecompliance/consumer-health/Pages/default.aspx", "If you are building a new food or drink establishment or remodeling an existing facility: Apply on DallasNow"),
   "aus-co": at(AUS_FOOD, "is required to obtain a Certificate of Occupancy after a new or remodeled construction"),
   "aus-food-plan-review": p(AUS_FOOD, "Plan Review — required for new construction and remodels."),

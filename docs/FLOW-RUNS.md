@@ -86,7 +86,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
   address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Answering 404 since
-  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
+  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Irvine's business licence
   PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
   The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
@@ -94,9 +94,24 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- Nine pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
-  address, one or two a run, and take it off the list. Texas's stormwater permit page (tx-msgp, last seen 2026-12-01)
-  is new to it.
+- Eight pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
+  address, one or two a run, and take it off the list. Open the site's home page first. Texas's stormwater permit page
+  (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
+  home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
+  Resources in response to a cyber incident." Re-read it at its own address once the site is back; until then it stays
+  on the list, and the two other places that link the agency's site (src/forms/filingRoutes.json, sectors.ts) wait too.
+- Dallas (2026-12-07): Consumer Health's food establishment page answers the city's "Page not found". Its sentence now
+  stands on Development Services' health inspections page
+  (dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx), with a
+  comma after "schools", read in a browser. The permit's proof, its row's two links and the strict set's Dallas case
+  quote that page. The new page says nothing about fees, mail or the inspection steps, so these still cite the old
+  address: the processing-time line (src/forms/times.json), the pre-opening inspection's booking link, phone and fees
+  (src/inspections/data/DAL.json), the free mailing-address change (src/forms/address-rules/dal-food-permit.json), the
+  filing route's "the page names no email" (supabase/functions/file/destinations.ts, and so docs/FILING_COVERAGE.md;
+  the new page lists two sanitarians' emails), the row's $121 fee, and the research records. The new page's "Long
+  Form" is CCS-FRM-424 Rev 4 (2017), and it adds a Short Form; the row maps Rev 5 (2018) from the legacy address,
+  which still opens. Find where the fees and inspection steps are now (the page's Fees link,
+  .../buildinginspection/pages/fees.aspx, first), and map the Short Form.
 - `npm run test:accuracy` meets every target and runs in CI since 2026-12-06, after going red on main unseen a second time.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
@@ -164,6 +179,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-07: two moved pages: Dallas's food permit found, Texas's environment agency down
+
+Two of the nine pages the re-read found "not found" were looked at. Dallas's food establishment permit sentence moved
+to Development Services' health inspections page, with a comma after "schools": the permit's proof, its row's link and
+source, and the strict set's Dallas case quote it there, read in a browser on 2026-12-07 because this session's shell
+can't reach dallascityhall.com, and it is off `KNOWN_MOVED`. The 20 guide pages that list the permit change (its
+link). Texas's stormwater permit page didn't move: TCEQ took its whole site down after a cyber incident, so it waits
+at its own address. What still cites Dallas's old page, and why, is in Open work; docs/LESSONS.md has the rule (open
+the home page before looking for a new address).
 
 ### 2026-12-07: an eighth blind set, scored as read: a company's seat, and whose email and ID
 

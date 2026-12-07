@@ -738,13 +738,12 @@
  },
  {
   "id": "dallas-restaurant:dal-food-permit",
-  "read": "https://dallascityhall.com/departments/codecompliance/consumer-health/Pages/food-establishment.aspx",
-  "quote": "Food establishment permits are required for restaurants, bars, grocery stores, schools and other retail food establishments.",
-  "checked": "2026-10-22",
-  "method": "curl",
+  "read": "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx",
+  "quote": "Food establishment permits are required for restaurants, bars, grocery stores, schools, and other retail food establishments.",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "sha256": "0a74184b00deb504",
-  "context": "aintitleheader ​food establishment dch body page content ​ ​ permit information food establishment permits are required for restaurants, bars, grocery stores, schools and other retail food establishments. the applicant is responsible for schedulin​g and coordinating all required heal"
+  "note": "this session's shell can't reach dallascityhall.com; read in a browser on 2026-12-07"
  },
  {
   "id": "dallas-restaurant:tx-workers-comp",

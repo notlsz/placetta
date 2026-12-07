@@ -5024,3 +5024,21 @@ locale. "Руководитель" was no role, and a patronymic "if there is on
   exact counts in `test/heldout.test.ts` caught each.
 - One value counted unsure now gets in: Haiti's capital box takes "50 000 MXN" as French Polynesia's already did. It is
   listed with that one; the count of values listed wrong that get in stays 31.
+
+## 2026-12-07: Texas's environment agency took its site down, and the re-read listed it as a moved page
+
+**What happened.** On 2026-12-06 the re-read found TCEQ's stormwater permit page (tx-msgp) answering "Not Found", and
+it went on the list of moved pages, to be found at a new address. On 2026-12-07 every inner page of tceq.texas.gov
+answered "Not Found", and the home page was a notice: "TCEQ is working closely with the Texas Cyber Command and the
+Texas Department of Information Resources in response to a cyber incident." The page hadn't moved. The agency had taken
+its site down, and a search for a new address would have found nothing, or a copy on someone else's site.
+
+**Why.** The re-read fetches one page. A site that is down and a page that moved answer the same way there.
+
+**Rules.**
+- Before looking for a moved page's new address, open the site's home page. If the site is down, the page waits at its
+  own address and is re-read when the site is back. Nothing else stands in for it.
+- Dallas's food permit page, on the list since 2026-12-01, did move: its sentence now stands on Development Services'
+  health inspections page, with a comma after "schools". The proof, the row's two links and the strict set's Dallas
+  case quote that page. Records that cite the old page for what the new one doesn't say keep the old address and are
+  open work (docs/FLOW-RUNS.md), as Chicago's filing research did.

@@ -2262,12 +2262,12 @@
  },
  {
   "id": "dal-food-permit",
-  "read": "https://dallascityhall.com/departments/codecompliance/consumer-health/Pages/food-establishment.aspx",
-  "quote": "Food establishment permits are required for restaurants, bars, grocery stores, schools and other retail food establishments.",
-  "checked": "2026-10-22",
-  "method": "curl",
+  "read": "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx",
+  "quote": "Food establishment permits are required for restaurants, bars, grocery stores, schools, and other retail food establishments.",
+  "checked": "2026-12-07",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 404 on 2026-12-06; last seen 2026-10-22"
+  "note": "this session's shell can't reach dallascityhall.com; read in a browser on 2026-12-07"
  },
  {
   "id": "dal-sign",
