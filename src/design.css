@@ -123,6 +123,9 @@ html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 20px; line-height
 .page.home.simple-home > .win .win-see { color: var(--ink2); font-size: 13.5px; }
 /* what she is on: her dot, then the words */
 .page.home.simple-home > .hm-hi.part-now { justify-content: center; text-align: center; }
+/* the dot before the word gives its box a baseline of its own, so the row centres its parts (all one line tall) instead
+   of meeting on baselines: on baselines, "Working" sat 2px under the words beside it */
+.part-now .hm-now-b { align-items: center; }
 .part-now .hm-now-b > b { display: inline-flex; align-items: center; gap: 7px; color: var(--ink2); font-weight: 500; }
 .part-now .hm-now-b > b::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: dsn-breathe 1.8s ease-in-out infinite; }
 .part-now.s-you .hm-now-b > b::before { background: var(--sev-haz-mark, #E8741C); animation: none; }
@@ -188,3 +191,40 @@ html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 20px; line-height
 /* the single bar, for more licenses than marks: her color too */
 .hm-goal-bar i { background: var(--accent); }
 .hm-goal-bar i.b2 { background: var(--accent); opacity: .4; }
+
+/* A file's facts read as words, "Prepared, 41 KB, 3 days ago", with no dots or hairlines between them (the founder: no
+   separators). The comma rides at the end of each fact, so a fact that wraps to the next line starts it cleanly. */
+.fmeta .finfo em + em::before,
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em + em::before { content: none; display: none; }
+.fmeta .finfo em:not(:last-child)::after,
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em:not(:last-child)::after { content: ","; }
+html[lang^="zh"] .fmeta .finfo em:not(:last-child)::after,
+html[lang^="zh"] .page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em:not(:last-child)::after { content: "，"; }
+.fmeta .finfo em + em { margin-left: .32em; }
+.page.permits .files.grid > .file .fmeta > span:not(.fapp):not(.up-why) em { margin-right: 0; }
+html[lang^="zh"] .fmeta .finfo em + em { margin-left: 0; }
+
+@media (max-width: 639px) {
+  /* a tab's filters stay on one line and scroll sideways, as ChatGPT's and Claude's chips do, instead of wrapping into
+     three rows of pills (Documents: All, From you, Prepared by Placetta, From agencies) */
+  .tab-bar > .seg { flex-wrap: nowrap; max-width: calc(100% + 20px); margin: 0 -20px 0 0; padding: 1px 20px 1px 1px; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .tab-bar > .seg::-webkit-scrollbar { display: none; }
+  .tab-bar > .seg > * { flex: none; }
+  /* Work's views (All, In progress, Needs you, Scheduled, Completed) the same way: chips on one line, not a box of two */
+  .seg.wv-views { display: flex; flex-wrap: nowrap; gap: 6px; max-width: calc(100% + 20px); margin-right: -20px; padding: 1px 20px 1px 1px; border-radius: 0;
+    background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .seg.wv-views::-webkit-scrollbar { display: none; }
+  .seg.wv-views > button { flex: none; box-shadow: var(--hair); background: var(--card); }
+  .seg.wv-views > button[aria-pressed="true"] { background: rgba(var(--e), .07); box-shadow: none; }
+  /* Work's four links ("Everything she's done", "What she may do without asking", ...) on one line that scrolls, not
+     three uneven lines */
+  .wk-trust { flex-wrap: nowrap; margin-right: -20px; padding-right: 20px; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .wk-trust::-webkit-scrollbar { display: none; }
+  /* a row that scrolls clips the 44px tap layer drawn round each link (fine.css), so each link is 44px tall itself */
+  .wk-trust .lnk { flex: none; min-height: 44px; white-space: nowrap; }
+  /* a file's name is what it is: on a phone it takes two lines before it gives way to an ellipsis */
+  .file .fmeta > b { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}

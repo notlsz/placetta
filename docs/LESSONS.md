@@ -4656,3 +4656,18 @@ one-digit suffixes had held that by luck; the tenth broke it.
   hat). The edge finder now fails a longer one (`svg-id-suffix`).
 - A drawn character is looked at in every size it ships in, on light and dark, side by side with its neighbours, before
   it is called done: a broken reference draws something, so no error is ever thrown.
+
+## 2026-12-07: a row made to scroll sideways cut its links' tap areas to 32px
+
+**What happened.** On phones, Work's four links ("Everything she's done" and the rest) were put on one line that
+scrolls sideways instead of three uneven lines. `test:touch` (scripts/hit-check.mjs) failed before the push: each link
+was 32px tall, and the 44px tap layer that src/fine.css hangs round a text link on touch screens was cut off by the
+row's `overflow-x: auto`, so a tap just above or below a link landed on the page.
+
+**Why.** A box that scrolls clips everything that hangs outside it, in both directions, not only sideways: the tap
+layers, focus rings and shadows of what it holds.
+
+**Rules.**
+- What sits in a row that scrolls is a full tap target by itself (44px tall), not by a layer that hangs outside it.
+- `npm run test:touch` runs on every push (push.sh); after any change to a row's overflow, run
+  `node scripts/hit-check.mjs` on that page.

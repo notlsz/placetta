@@ -38,7 +38,9 @@
      center    a child of a centering box (flex column with align-items center, grid with justify-items center, flex
                row with justify-content center) or a line of text-align:center text, off its box's center by >2px
      row       one-line items side by side (buttons, links, text, numbers, badges) whose centers differ by more than
-               2px on the line they share (a wrapped row is split into its lines; baseline-aligned rows are skipped)
+               2px on the line they share (a wrapped row is split into its lines)
+     baseline  in a row aligned on its text baselines, an item whose text's baseline is off the others' by more than
+               1.5px (a box can carry a baseline of its own, such as a dot drawn before the word)
      drawing   one of Finances' drawings (svg.fi, svg.fi-art) whose drawing sits more than 1px off its frame's center
      icon      an icon (an svg up to 28px, or the small box holding only it) in a row whose single line of text it
                sits beside, off that line's center by more than 1.5px (to the first line when the row aligns to
@@ -447,7 +449,6 @@ function align(INDENT_OK) {
     const flexRow = /flex/.test(bs.display) && !bs.flexDirection.startsWith("column");
     const inlineKids = !flexRow && /block/.test(bs.display) && [...box.children].filter(k => /inline/.test(css(k).display) && k.matches("button, a, .pill, .sbtn, .lnk")).length > 1;
     if (!flexRow && !inlineKids) continue;
-    if (bs.alignItems === "baseline" || bs.alignItems === "last baseline") continue;   // text baselines on purpose
     const items = [...box.children].filter(k => shown(k) && inFlow(k) && oneLine(k) && (k.textContent || "").trim());
     if (items.length < 2) continue;
     // split a wrapped row into its visual lines
@@ -455,6 +456,27 @@ function align(INDENT_OK) {
     for (const k of items.sort((a, b) => R(a).top - R(b).top)) {
       const kr = R(k), ln = linesOf.find(l => Math.min(l.bottom, kr.bottom) - Math.max(l.top, kr.top) > Math.min(l.h, kr.height) * .4);
       if (ln) { ln.items.push(k); ln.top = Math.min(ln.top, kr.top); ln.bottom = Math.max(ln.bottom, kr.bottom); } else linesOf.push({ top: kr.top, bottom: kr.bottom, h: kr.height, items: [k] });
+    }
+    if (bs.alignItems === "baseline" || bs.alignItems === "last baseline") {
+      // text baselines on purpose: then the text's own baselines must meet, on each line of the row. Home's "Working"
+      // sat 2px under the words beside it, because the dot before it gave its box a baseline of its own (2026-12-07)
+      const base = k => {
+        const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP });
+        const t = w.nextNode(); if (!t) return null;
+        const rg = document.createRange(); rg.selectNodeContents(t); const rr = rg.getClientRects()[0]; if (!rr) return null;
+        return rr.bottom - 0.22 * px(css(t.parentElement).fontSize);
+      };
+      for (const ln of linesOf) {
+        if (ln.items.length < 2) continue;
+        const bl = ln.items.map(base), known = bl.filter(v => v !== null).sort((a, b) => a - b);
+        if (known.length < 2) continue;
+        const med = known[Math.floor(known.length / 2)];
+        ln.items.forEach((k, j) => {
+          const off = bl[j] === null ? 0 : bl[j] - med;
+          if (Math.abs(off) > 1.5 && !rowsSeen.has(k)) { rowsSeen.add(k); mark(k, "baseline", `its text's baseline is ${f1(off)}px ${off > 0 ? "below" : "above"} the line it shares with "${label(ln.items[(j + 1) % ln.items.length])}"`); }
+        });
+      }
+      continue;
     }
     for (const ln of linesOf) {
       if (ln.items.length < 2) continue;

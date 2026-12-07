@@ -192,7 +192,7 @@ export function FileCard({ d, compact, extra, older, name }: { d: Doc; compact?:
       items={[d, ...older].map((x, i) => {
         const n = versionOf(x)!.n;
         return { key: x.id, picked: i === 0, onPick: () => open(x),
-          label: <span className="fver-row"><b>{zh ? `第 ${n} 版` : `Version ${n}`}{i === 0 && <em>{zh ? "最新" : "Latest"}</em>}</b><small>{fmtAgo(x.at, lang)} · {bytes(x.size)}</small></span> };
+          label: <span className="fver-row"><b>{zh ? `第 ${n} 版` : `Version ${n}`}{i === 0 && <em>{zh ? "最新" : "Latest"}</em>}</b><small>{fmtAgo(x.at, lang)}{zh ? "，" : ", "}{bytes(x.size)}</small></span> };
       })} />
   ) : null;
   return (
