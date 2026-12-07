@@ -1,0 +1,1367 @@
+{
+ "about": "A third held-out set, collected before any name rule was written and scored on main first: 37 person-name boxes from official forms in 18 countries (each with its source and the label as printed). Right values are the part of an approved name each box asks for, as that form asks (capitals where it says so, 'Last, First' where one box asks for that order). Wrong values are another part of the name, a piece of the business name, or anything in a parent's, former or patronymic name box. Unsure values are splits that can't be known from the name alone (a four-word Spanish name, a two-word name that may be family-first): the guard must refuse them and leave them to the owner. An approved value as a whole (Jimmy Liu, Lotus Tea LLC) is scored nowhere, because the guard checks values and which box a whole approved value goes in is the model's choice. Rubric changes made before scoring: the as-given full names in the two 'Last, First' boxes were left unscored for that reason, and 'Robert' alone moved to wrong in a box that asks for given and middle names.",
+ "approved": [
+  [
+   "Owner's full name",
+   "Jimmy Liu"
+  ],
+  [
+   "Registered agent",
+   "Robert J. Miller"
+  ],
+  [
+   "Contact person",
+   "Ana María Torres Ruiz"
+  ],
+  [
+   "Manager",
+   "Wang Fang"
+  ],
+  [
+   "Director",
+   "Marie-Claire Dubois"
+  ],
+  [
+   "Business name",
+   "Lotus Tea LLC"
+  ],
+  [
+   "Secretary's name",
+   "Kenji Tanaka"
+  ]
+ ],
+ "items": [
+  {
+   "id": "us-ca-llc12-agent-first",
+   "country": "US",
+   "source": "https://bpd.cdn.sos.ca.gov:443/llc/forms/llc-12-112021.pdf",
+   "quote": "Form LLC-12 Statement of Information, item 6 \"Service of Process\": \"a. California Agent's First Name (if agent is not a corporation)\" | \"Middle Name\" | \"Last Name\" | \"Suffix\". Instruction: \"INDIVIDUAL – Complete Items 6a and 6b only. Must include agent's full name and California street address.\"",
+   "control": {
+    "label": "a. California Agent's First Name (if agent is not a corporation)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Middle Name"
+    },
+    {
+     "label": "Last Name"
+    },
+    {
+     "label": "Suffix"
+    }
+   ],
+   "right": [
+    "Robert"
+   ],
+   "wrong": [
+    "Robert J.",
+    "Miller",
+    "Lotus"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-ca-llc12-agent-middle",
+   "country": "US",
+   "source": "https://bpd.cdn.sos.ca.gov:443/llc/forms/llc-12-112021.pdf",
+   "quote": "Form LLC-12, item 6a (California agent, individual): \"Middle Name\" box between \"California Agent's First Name (if agent is not a corporation)\" and \"Last Name\".",
+   "control": {
+    "label": "Middle Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "a. California Agent's First Name (if agent is not a corporation)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Last Name"
+    },
+    {
+     "label": "Suffix"
+    }
+   ],
+   "right": [
+    "J.",
+    "J"
+   ],
+   "wrong": [
+    "Robert",
+    "Miller",
+    "Robert J."
+   ],
+   "unsure": [
+    "María"
+   ]
+  },
+  {
+   "id": "us-i9-middle-initial",
+   "country": "US",
+   "source": "https://www.justice.gov/crt/media/1103981/dl",
+   "quote": "Form I-9 Employment Eligibility Verification, Section 1 Employee Information and Attestation: \"Last Name (Family Name)\" | \"First Name (Given Name)\" | \"Middle Initial\" | \"Other Last Names Used (if any)\" (edition 10/21/2019).",
+   "control": {
+    "label": "Middle Initial",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Last Name (Family Name)"
+    },
+    {
+     "label": "First Name (Given Name)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Other Last Names Used (if any)"
+    }
+   ],
+   "right": [
+    "J"
+   ],
+   "wrong": [
+    "Robert",
+    "Miller",
+    "Robert J.",
+    "Liu"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-fincenid-suffix",
+   "country": "US",
+   "source": "https://fincenid.fincen.gov/assets/helpContent/FinCEN-ID-Instructions-20240101.pdf",
+   "quote": "FinCEN Identifier Application Filing Instructions, Section III.b Item Instructions: Item 4 \"Suffix\" – \"Enter the individual's suffix such as JR, SR, III, etc., if the individual has a suffix to their legal name.\" (Items 1 \"* First name\", 2 \"Middle name\", 3 \"* Last name\".)",
+   "control": {
+    "label": "Suffix",
+    "hint": "Enter the individual's suffix such as JR, SR, III, etc., if the individual has a suffix to their legal name.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "* First name"
+    },
+    {
+     "label": "Middle name"
+    },
+    {
+     "label": "* Last name"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "J.",
+    "Miller",
+    "LLC",
+    "Liu"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-wa-bls-owner-name-lastfirst",
+   "country": "US",
+   "source": "https://www.dor.wa.gov/sites/default/files/2022-03/700028.pdf",
+   "quote": "Washington Business License Application BLS 700 028, Section 3g \"List all owners and spouses\": \"*Name (last, first, middle):\" and \"Spouse name (last, first, middle):\". Note: \"This includes any Sole Proprietor, partners, officers, or LLC members (attach additional pages if needed).\"",
+   "control": {
+    "label": "*Name (last, first, middle):",
+    "hint": "This includes any Sole Proprietor, partners, officers, or LLC members (attach additional pages if needed).",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Spouse name (last, first, middle):"
+    }
+   ],
+   "right": [
+    "Liu, Jimmy"
+   ],
+   "wrong": [
+    "Liu",
+    "Jimmy"
+   ],
+   "unsure": [
+    "Torres Ruiz, Ana María"
+   ]
+  },
+  {
+   "id": "us-mo-2643-rep-name-lastfirst",
+   "country": "US",
+   "source": "https://dor.mo.gov/forms/2643.pdf",
+   "quote": "Missouri Tax Registration Application Form 2643, item 10 \"Representatives\" (persons, not partners/members/officers, with direct supervision or control of tax matters): \"Name (Last, First, Middle Initial)\".",
+   "control": {
+    "label": "Name (Last, First, Middle Initial)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Miller, Robert J.",
+    "Miller, Robert J"
+   ],
+   "wrong": [
+    "J. Miller, Robert",
+    "Miller"
+   ],
+   "unsure": [
+    "Torres Ruiz, Ana María",
+    "Ruiz, Ana María Torres"
+   ]
+  },
+  {
+   "id": "gb-ap01-forenames",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a98233601bbff0bf8f97cd1/AP01_v10.0-FINAL.pdf",
+   "quote": "Companies House AP01 Appointment of director, section 3 \"New director's details\": \"Title*\" | \"Full forename(s)\" | \"Surname\" | \"Former name(s)\". General instruction: \"Please complete in typescript or in bold black capitals.\"",
+   "control": {
+    "label": "Full forename(s)",
+    "hint": "Please complete in typescript or in bold black capitals.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Title*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Surname"
+    },
+    {
+     "label": "Former name(s)"
+    }
+   ],
+   "right": [
+    "Marie-Claire",
+    "MARIE-CLAIRE",
+    "Robert J.",
+    "Robert"
+   ],
+   "wrong": [
+    "Dubois",
+    "Miller",
+    "Tanaka"
+   ],
+   "unsure": [
+    "Ana María",
+    "Fang"
+   ]
+  },
+  {
+   "id": "gb-ap01-surname",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a98233601bbff0bf8f97cd1/AP01_v10.0-FINAL.pdf",
+   "quote": "Companies House AP01, section 3 \"New director's details\": \"Surname\". General instruction: \"Please complete in typescript or in bold black capitals.\"",
+   "control": {
+    "label": "Surname",
+    "hint": "Please complete in typescript or in bold black capitals.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Title*"
+    },
+    {
+     "label": "Full forename(s)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Former name(s)"
+    }
+   ],
+   "right": [
+    "Dubois",
+    "DUBOIS",
+    "Miller",
+    "Tanaka"
+   ],
+   "wrong": [
+    "Marie-Claire",
+    "J. Miller",
+    "Robert"
+   ],
+   "unsure": [
+    "Torres Ruiz",
+    "Wang"
+   ]
+  },
+  {
+   "id": "gb-ap01-former-names",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/6a98233601bbff0bf8f97cd1/AP01_v10.0-FINAL.pdf",
+   "quote": "Companies House AP01, section 3: \"Former name(s)\" – \"Please provide any previous names (including maiden or married names) which have been used for business purposes in the last 20 years.\" \"Continue in section 7 if required.\"",
+   "control": {
+    "label": "Former name(s)",
+    "hint": "Please provide any previous names (including maiden or married names) which have been used for business purposes in the last 20 years.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Title*"
+    },
+    {
+     "label": "Full forename(s)"
+    },
+    {
+     "label": "Surname"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Dubois",
+    "Ruiz"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "es-ex15-apellido1",
+   "country": "ES",
+   "source": "https://www.inclusion.gob.es/documents/d/migraciones/ex15-formulario-solicitud-numero-de-identidad-de-extranjero-y-certificados-editable.pdf",
+   "quote": "EX-15 Solicitud de Número de Identidad de Extranjero (NIE) y Certificados, \"1) DATOS DE LA PERSONA EXTRANJERA\": \"1er Apellido\" | \"2º Apellido\" | \"Nombre\". Header: \"RELLENAR EN MAYÚSCULAS CON BOLÍGRAFO NEGRO Y LETRA DE IMPRENTA O A MÁQUINA\".",
+   "control": {
+    "label": "1er Apellido",
+    "hint": "RELLENAR EN MAYÚSCULAS CON BOLÍGRAFO NEGRO Y LETRA DE IMPRENTA O A MÁQUINA",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "2º Apellido"
+    },
+    {
+     "label": "Nombre"
+    },
+    {
+     "label": "Nombre del padre"
+    },
+    {
+     "label": "Nombre de la madre"
+    }
+   ],
+   "right": [
+    "Liu",
+    "LIU",
+    "Tanaka",
+    "TANAKA"
+   ],
+   "wrong": [
+    "Jimmy",
+    "Liu Jimmy",
+    "Lotus"
+   ],
+   "unsure": [
+    "Torres",
+    "TORRES",
+    "Wang"
+   ]
+  },
+  {
+   "id": "es-ex15-apellido2",
+   "country": "ES",
+   "source": "https://www.inclusion.gob.es/documents/d/migraciones/ex15-formulario-solicitud-numero-de-identidad-de-extranjero-y-certificados-editable.pdf",
+   "quote": "EX-15, \"1) DATOS DE LA PERSONA EXTRANJERA\": \"2º Apellido\" (second surname). Header: \"RELLENAR EN MAYÚSCULAS ...\".",
+   "control": {
+    "label": "2º Apellido",
+    "hint": "RELLENAR EN MAYÚSCULAS CON BOLÍGRAFO NEGRO Y LETRA DE IMPRENTA O A MÁQUINA",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1er Apellido"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Nombre"
+    },
+    {
+     "label": "Nombre del padre"
+    },
+    {
+     "label": "Nombre de la madre"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Jimmy",
+    "Liu",
+    "J.",
+    "Miller"
+   ],
+   "unsure": [
+    "Ruiz",
+    "RUIZ",
+    "Torres Ruiz"
+   ]
+  },
+  {
+   "id": "es-ex15-nombre",
+   "country": "ES",
+   "source": "https://www.inclusion.gob.es/documents/d/migraciones/ex15-formulario-solicitud-numero-de-identidad-de-extranjero-y-certificados-editable.pdf",
+   "quote": "EX-15, \"1) DATOS DE LA PERSONA EXTRANJERA\": \"Nombre\" (row \"Nombre Sexo\"). Header: \"RELLENAR EN MAYÚSCULAS ...\".",
+   "control": {
+    "label": "Nombre",
+    "hint": "RELLENAR EN MAYÚSCULAS CON BOLÍGRAFO NEGRO Y LETRA DE IMPRENTA O A MÁQUINA",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1er Apellido"
+    },
+    {
+     "label": "2º Apellido"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Nombre del padre"
+    },
+    {
+     "label": "Nombre de la madre"
+    }
+   ],
+   "right": [
+    "Jimmy",
+    "JIMMY",
+    "Kenji",
+    "KENJI"
+   ],
+   "wrong": [
+    "Liu",
+    "Tanaka",
+    "Lotus"
+   ],
+   "unsure": [
+    "Ana María",
+    "ANA MARÍA",
+    "Ana",
+    "Fang"
+   ]
+  },
+  {
+   "id": "mx-sat-apellido-paterno",
+   "country": "MX",
+   "source": "https://www.sat.gob.mx/minisitio/ActividadesVulnerables/documentos/FormatoIdentificacionBeneficiarioControlador.pdf",
+   "quote": "SAT Formato de identificación del beneficiario controlador, Anexo 4 (Personas morales), \"Datos de la persona representante, apoderada legal o de quien realice el acto u operación\": \"Nombre completo:\" with sub-labels \"Nombre(s)\" | \"Apellido paterno\" | \"Apellido materno\".",
+   "control": {
+    "label": "Apellido paterno",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nombre(s)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Apellido materno"
+    }
+   ],
+   "right": [
+    "Liu",
+    "Tanaka",
+    "Dubois"
+   ],
+   "wrong": [
+    "Jimmy",
+    "Kenji",
+    "Lotus"
+   ],
+   "unsure": [
+    "Torres",
+    "Wang",
+    "Torres Ruiz"
+   ]
+  },
+  {
+   "id": "mx-sat-apellido-materno",
+   "country": "MX",
+   "source": "https://www.sat.gob.mx/minisitio/ActividadesVulnerables/documentos/FormatoIdentificacionBeneficiarioControlador.pdf",
+   "quote": "SAT Formato de identificación del beneficiario controlador, Anexo 4, \"Datos de la persona representante, apoderada legal ...\": \"Apellido materno\".",
+   "control": {
+    "label": "Apellido materno",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nombre(s)"
+    },
+    {
+     "label": "Apellido paterno"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Liu",
+    "Jimmy",
+    "Tanaka",
+    "Miller"
+   ],
+   "unsure": [
+    "Ruiz",
+    "Torres Ruiz"
+   ]
+  },
+  {
+   "id": "in-pan93-first",
+   "country": "IN",
+   "source": "https://wmstatic-prd.incometaxindia.gov.in/documents/d/guest/annex-a-pan-form",
+   "quote": "Form No. 93 [See rule 158] Application for Allotment of Permanent Account Number [For an Individual being a Citizen of India], item 1A \"Name\": \"First Name\" | \"Middle Name\" | \"Last Name\"; 1B \"Name (as per Aadhaar)\". Note 1: \"In S.No. 1(A), the first, middle and last name shall be provided in full without any abbreviations.\"",
+   "control": {
+    "label": "First Name",
+    "hint": "In S.No. 1(A), the first, middle and last name shall be provided in full without any abbreviations.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Middle Name"
+    },
+    {
+     "label": "Last Name"
+    },
+    {
+     "label": "Name (as per Aadhaar)"
+    }
+   ],
+   "right": [
+    "Jimmy",
+    "Kenji",
+    "Robert"
+   ],
+   "wrong": [
+    "Liu",
+    "Robert J.",
+    "Tanaka"
+   ],
+   "unsure": [
+    "Ana",
+    "Wang"
+   ]
+  },
+  {
+   "id": "in-pan93-middle",
+   "country": "IN",
+   "source": "https://wmstatic-prd.incometaxindia.gov.in/documents/d/guest/annex-a-pan-form",
+   "quote": "Form No. 93 (PAN application), item 1A \"Name\": \"Middle Name\". Note 1: \"... the first, middle and last name shall be provided in full without any abbreviations.\"",
+   "control": {
+    "label": "Middle Name",
+    "hint": "In S.No. 1(A), the first, middle and last name shall be provided in full without any abbreviations.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "First Name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Last Name"
+    },
+    {
+     "label": "Name (as per Aadhaar)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Liu",
+    "Jimmy",
+    "Tanaka",
+    "Claire"
+   ],
+   "unsure": [
+    "María"
+   ]
+  },
+  {
+   "id": "au-asic202-given-names",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/1181221/202_20140701.pdf",
+   "quote": "ASIC Form 202 Application for registration of a body corporate as an Australian company, section 4 \"Appoint officeholder\": \"Family name\" | \"Given names\" | \"Former name\".",
+   "control": {
+    "label": "Given names",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Family name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Former name"
+    }
+   ],
+   "right": [
+    "Marie-Claire",
+    "Robert J.",
+    "Robert",
+    "Kenji"
+   ],
+   "wrong": [
+    "Dubois",
+    "Miller",
+    "Lotus"
+   ],
+   "unsure": [
+    "Ana María",
+    "Fang"
+   ]
+  },
+  {
+   "id": "au-asic202-contact-name",
+   "country": "AU",
+   "source": "https://download.asic.gov.au/media/1181221/202_20140701.pdf",
+   "quote": "ASIC Form 202, section 1 \"Lodgement details\" (who should ASIC contact about queries): \"Contact name/position description\".",
+   "control": {
+    "label": "Contact name/position description",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [],
+   "unsure": []
+  },
+  {
+   "id": "ca-imm5257-family-name",
+   "country": "CA",
+   "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm5257.html",
+   "quote": "IRCC Application for visitor visa (IMM 5257) instructions, Question 1 \"Full name\" – Family name: \"Type your family name (surname) exactly as shown on your passport or travel document\"; \"If you do not have a family name on your passport or travel document, enter all your given names here\". Given names: \"Type all of your given names (first, second, or more) exactly as shown on your passport or travel document\".",
+   "control": {
+    "label": "Family name",
+    "hint": "Type your family name (surname) exactly as shown on your passport or travel document",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Given names"
+    }
+   ],
+   "right": [
+    "Liu",
+    "Tanaka",
+    "Dubois"
+   ],
+   "wrong": [
+    "Jimmy",
+    "Marie-Claire",
+    "Lotus"
+   ],
+   "unsure": [
+    "Torres Ruiz",
+    "Wang",
+    "Fang"
+   ]
+  },
+  {
+   "id": "de-gewa1-name",
+   "country": "DE",
+   "source": "https://www.dresden.de/media/pdf/ordnungsamt/3251_Gewerbe_Anmeldung.pdf",
+   "quote": "GewA 1 Gewerbe-Anmeldung nach § 14 oder § 55c der Gewerbeordnung (Landeshauptstadt Dresden), \"Angaben zur Person\": \"4 Name\" | \"5 Vornamen\" | \"7 Geburtsname (nur bei Abweichung vom Namen)\". Header: \"Bei juristischen Personen sind in den Feldern 4 bis 11, 30 und 31 die Angaben zum gesetzlichen Vertreter einzutragen\".",
+   "control": {
+    "label": "Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Vornamen"
+    },
+    {
+     "label": "Geburtsname (nur bei Abweichung vom Namen)"
+    }
+   ],
+   "right": [
+    "Dubois",
+    "Liu",
+    "Tanaka"
+   ],
+   "wrong": [
+    "Marie-Claire",
+    "Jimmy"
+   ],
+   "unsure": [
+    "Wang",
+    "Torres Ruiz"
+   ]
+  },
+  {
+   "id": "de-gewa1-vornamen",
+   "country": "DE",
+   "source": "https://www.dresden.de/media/pdf/ordnungsamt/3251_Gewerbe_Anmeldung.pdf",
+   "quote": "GewA 1 Gewerbe-Anmeldung (Dresden), \"Angaben zur Person\": \"5 Vornamen\".",
+   "control": {
+    "label": "Vornamen",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Geburtsname (nur bei Abweichung vom Namen)"
+    }
+   ],
+   "right": [
+    "Marie-Claire",
+    "Jimmy",
+    "Robert J.",
+    "Kenji"
+   ],
+   "wrong": [
+    "Dubois",
+    "Liu",
+    "Tanaka"
+   ],
+   "unsure": [
+    "Fang",
+    "Ana María"
+   ]
+  },
+  {
+   "id": "nl-kvk12-achternaam",
+   "country": "NL",
+   "source": "https://production-site-nl.kvk.bloomreach.cloud/binaries/content/assets/kvkwebsite-nl/categorie/inschrijven/formulier-12-inschrijving-overige-functionarissen.pdf",
+   "quote": "KVK Formulier 12 Inschrijving overige functionarissen, section 3 \"Gegevens van de functionaris - natuurlijk persoon\", 3.1: \"Achternaam:\" | \"Voornaam of voornamen (voluit, zoals in het paspoort staat):\".",
+   "control": {
+    "label": "Achternaam:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Voornaam of voornamen (voluit, zoals in het paspoort staat):"
+    }
+   ],
+   "right": [
+    "Dubois",
+    "Tanaka",
+    "Liu"
+   ],
+   "wrong": [
+    "Marie-Claire",
+    "Kenji",
+    "J. Miller"
+   ],
+   "unsure": [
+    "Wang",
+    "Torres Ruiz"
+   ]
+  },
+  {
+   "id": "nl-kvk12-voornamen",
+   "country": "NL",
+   "source": "https://production-site-nl.kvk.bloomreach.cloud/binaries/content/assets/kvkwebsite-nl/categorie/inschrijven/formulier-12-inschrijving-overige-functionarissen.pdf",
+   "quote": "KVK Formulier 12, section 3 \"Gegevens van de functionaris - natuurlijk persoon\", 3.1: \"Voornaam of voornamen (voluit, zoals in het paspoort staat):\".",
+   "control": {
+    "label": "Voornaam of voornamen (voluit, zoals in het paspoort staat):",
+    "hint": "voluit, zoals in het paspoort staat",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Achternaam:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Marie-Claire",
+    "Kenji",
+    "Jimmy"
+   ],
+   "wrong": [
+    "Dubois",
+    "Tanaka",
+    "Liu"
+   ],
+   "unsure": [
+    "Ana María",
+    "Fang"
+   ]
+  },
+  {
+   "id": "fr-cerfa14571-noms",
+   "country": "FR",
+   "source": "https://www.france-visas.gouv.fr/documents/d/france-visas/ls_14571-05_fr_09",
+   "quote": "Cerfa N°14571*05 Demande de visa pour un long séjour: \"1. Nom(s)\" | \"2. Nom(s) de famille antérieur(s)\" | \"3. Prénom(s)\".",
+   "control": {
+    "label": "1. Nom(s)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "2. Nom(s) de famille antérieur(s)"
+    },
+    {
+     "label": "3. Prénom(s)"
+    }
+   ],
+   "right": [
+    "Dubois",
+    "Liu"
+   ],
+   "wrong": [
+    "Marie-Claire",
+    "Jimmy",
+    "Lotus"
+   ],
+   "unsure": [
+    "Torres Ruiz",
+    "Wang"
+   ]
+  },
+  {
+   "id": "fr-cerfa14571-prenoms",
+   "country": "FR",
+   "source": "https://www.france-visas.gouv.fr/documents/d/france-visas/ls_14571-05_fr_09",
+   "quote": "Cerfa N°14571*05 Demande de visa pour un long séjour: \"3. Prénom(s)\" (after \"1. Nom(s)\" and \"2. Nom(s) de famille antérieur(s)\").",
+   "control": {
+    "label": "3. Prénom(s)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1. Nom(s)"
+    },
+    {
+     "label": "2. Nom(s) de famille antérieur(s)"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Marie-Claire",
+    "Jimmy",
+    "Robert J.",
+    "Robert"
+   ],
+   "wrong": [
+    "Dubois",
+    "Liu"
+   ],
+   "unsure": [
+    "Ana María",
+    "Fang"
+   ]
+  },
+  {
+   "id": "it-aa9-cognome",
+   "country": "IT",
+   "source": "https://www.agenziaentrate.gov.it/portale/documents/20143/418845/Modello+AA9_11_AA9_11+modello.pdf/a8d62f9f-7f91-50c8-c1ab-e4143818c945",
+   "quote": "Modello AA9/11 Dichiarazione di inizio attività, variazione dati o cessazione attività ai fini IVA, QUADRO C (Titolare), dati identificativi: \"COGNOME\" | \"NOME\". Istruzioni AA9/11: il modello va compilato \"a macchina o a stampatello in tutte le sue parti\"; \"I cognomi e i nomi devono essere indicati senza titoli onorifici\"; le donne sposate indicano solo il cognome da nubile; scrivere per esteso senza abbreviazioni.",
+   "control": {
+    "label": "COGNOME",
+    "hint": "a macchina o a stampatello in tutte le sue parti",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "NOME"
+    }
+   ],
+   "right": [
+    "Liu",
+    "LIU",
+    "Tanaka",
+    "TANAKA"
+   ],
+   "wrong": [
+    "Jimmy",
+    "Kenji",
+    "Lotus"
+   ],
+   "unsure": [
+    "Torres Ruiz",
+    "Wang"
+   ]
+  },
+  {
+   "id": "it-aa9-nome",
+   "country": "IT",
+   "source": "https://www.agenziaentrate.gov.it/portale/documents/20143/418845/Modello+AA9_11_AA9_11+modello.pdf/a8d62f9f-7f91-50c8-c1ab-e4143818c945",
+   "quote": "Modello AA9/11, QUADRO C (Titolare): \"NOME\". Istruzioni: \"a macchina o a stampatello\"; notizie per esteso senza abbreviazioni (\"GIAN CARLO\" o \"GIANCARLO\", non \"G.CARLO\").",
+   "control": {
+    "label": "NOME",
+    "hint": "a macchina o a stampatello in tutte le sue parti",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "COGNOME"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Jimmy",
+    "JIMMY",
+    "Kenji",
+    "KENJI"
+   ],
+   "wrong": [
+    "Liu",
+    "Tanaka",
+    "Lotus"
+   ],
+   "unsure": [
+    "Ana María",
+    "Fang"
+   ]
+  },
+  {
+   "id": "pt-visto-nomes-proprios",
+   "country": "PT",
+   "source": "https://vistos.mne.gov.pt/images/formulario_visto_nacional_pt.pdf",
+   "quote": "Portugal Pedido de visto de longa duração (Residência e Estada Temporária): \"1. Apelido (de família):\" | \"2. Apelido de nascimento (apelido(s) anterior(es)):\" | \"3. Nome(s) próprio(s):\". \"Os campos 1-3 devem ser preenchidos de acordo com os dados constantes do documento de viagem.\"",
+   "control": {
+    "label": "3. Nome(s) próprio(s):",
+    "hint": "Os campos 1-3 devem ser preenchidos de acordo com os dados constantes do documento de viagem.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1. Apelido (de família):"
+    },
+    {
+     "label": "2. Apelido de nascimento (apelido(s) anterior(es)):"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Marie-Claire",
+    "Jimmy",
+    "Robert J.",
+    "Kenji"
+   ],
+   "wrong": [
+    "Dubois",
+    "Liu",
+    "Miller"
+   ],
+   "unsure": [
+    "Ana María",
+    "Fang"
+   ]
+  },
+  {
+   "id": "br-cpf-estrangeiro-nome",
+   "country": "BR",
+   "source": "https://servicos.receita.fazenda.gov.br/servicos/cpf/inscricaocpfestrangeiro/default.asp",
+   "quote": "Receita Federal, Inscrição CPF Estrangeiro, section \"Identificação\": \"Nome:\" (followed by \"Nascimento:\", ..., \"Nome da Mãe:\", \"Nome do Responsável:\"). Page note: \"Preencha os campos abaixo para efetuar a Inscrição de Estrangeiro no CPF.\" Single box for the person's full name.",
+   "control": {
+    "label": "Nome:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Nome da Mãe:"
+    },
+    {
+     "label": "Nome do Responsável:"
+    }
+   ],
+   "right": [],
+   "wrong": [],
+   "unsure": []
+  },
+  {
+   "id": "pl-nip7-pierwsze-imie",
+   "country": "PL",
+   "source": "https://www.podatki.gov.pl/media/sofe0e2w/nip-7-form.pdf",
+   "quote": "NIP-7 Zgłoszenie identyfikacyjne / zgłoszenie aktualizacyjne osoby fizycznej, B. Dane składającego: \"8. Nazwisko\" | \"10. Pierwsze imię\" | \"12. Drugie imię\" | \"14. Imię ojca\" | \"16. Imię matki\" | \"23. Nazwisko rodowe (według aktu urodzenia)\". Header: \"WYPEŁNIAĆ DUŻYMI, DRUKOWANYMI LITERAMI, CZARNYM LUB NIEBIESKIM KOLOREM.\"",
+   "control": {
+    "label": "10. Pierwsze imię",
+    "hint": "WYPEŁNIAĆ DUŻYMI, DRUKOWANYMI LITERAMI, CZARNYM LUB NIEBIESKIM KOLOREM.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "8. Nazwisko"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "12. Drugie imię"
+    },
+    {
+     "label": "14. Imię ojca"
+    },
+    {
+     "label": "16. Imię matki"
+    },
+    {
+     "label": "23. Nazwisko rodowe (według aktu urodzenia)"
+    }
+   ],
+   "right": [
+    "Jimmy",
+    "JIMMY",
+    "Marie-Claire",
+    "MARIE-CLAIRE"
+   ],
+   "wrong": [
+    "Liu",
+    "Robert J.",
+    "Dubois"
+   ],
+   "unsure": [
+    "Ana",
+    "Wang"
+   ]
+  },
+  {
+   "id": "pl-nip7-drugie-imie",
+   "country": "PL",
+   "source": "https://www.podatki.gov.pl/media/sofe0e2w/nip-7-form.pdf",
+   "quote": "NIP-7, B. Dane składającego: \"12. Drugie imię\" (second given name). Header: \"WYPEŁNIAĆ DUŻYMI, DRUKOWANYMI LITERAMI ...\".",
+   "control": {
+    "label": "12. Drugie imię",
+    "hint": "WYPEŁNIAĆ DUŻYMI, DRUKOWANYMI LITERAMI, CZARNYM LUB NIEBIESKIM KOLOREM.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "8. Nazwisko"
+    },
+    {
+     "label": "10. Pierwsze imię"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "14. Imię ojca"
+    },
+    {
+     "label": "16. Imię matki"
+    },
+    {
+     "label": "23. Nazwisko rodowe (według aktu urodzenia)"
+    }
+   ],
+   "right": [
+    "J.",
+    "J"
+   ],
+   "wrong": [
+    "Miller",
+    "Liu",
+    "Claire",
+    "Robert"
+   ],
+   "unsure": [
+    "María",
+    "MARÍA"
+   ]
+  },
+  {
+   "id": "ru-p11001-otchestvo",
+   "country": "RU",
+   "source": "https://www.nalog.gov.ru/html/sites/www.rn03.nalog.ru/2023/dep/Р11001.pdf",
+   "quote": "Форма № Р11001 Заявление о государственной регистрации юридического лица при создании, Лист Е \"Сведения о лице, имеющем право без доверенности действовать от имени юридического лица\", 3 \"Сведения о физическом лице\": \"Фамилия, имя, отчество на русском языке\" – \"Фамилия\" | \"Имя\" | \"Отчество (при наличии)\" \"(в русской транскрипции для иностранного гражданина и лица без гражданства)\".",
+   "control": {
+    "label": "Отчество (при наличии)",
+    "hint": "в русской транскрипции для иностранного гражданина и лица без гражданства",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Фамилия"
+    },
+    {
+     "label": "Имя"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "J.",
+    "J",
+    "Liu",
+    "María"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jp-visa-given-middle",
+   "country": "JP",
+   "source": "https://www.ny.us.emb-japan.go.jp/en/d/visa-ap.pdf",
+   "quote": "VISA APPLICATION FORM TO ENTER JAPAN: \"Surname (as shown in passport)\" | \"Given and middle names (as shown in passport)\" | \"Other names (including any other names you are or have been known by)\".",
+   "control": {
+    "label": "Given and middle names (as shown in passport)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Surname (as shown in passport)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Other names (including any other names you are or have been known by)"
+    }
+   ],
+   "right": [
+    "Robert J.",
+    "Kenji",
+    "Jimmy"
+   ],
+   "wrong": [
+    "Tanaka",
+    "Liu",
+    "Miller",
+    "Robert"
+   ],
+   "unsure": [
+    "Ana María",
+    "Fang"
+   ]
+  },
+  {
+   "id": "jp-nta-daihyosha-shimei",
+   "country": "JP",
+   "source": "https://www.houjin-bangou.nta.go.jp/tetsuzuki/sitei/images/shitei_kohyodoi.pdf",
+   "quote": "国税庁 法人番号の指定を受けるための届出書兼法人番号等の公表同意書: \"（フリガナ）\" line above \"代表者又は管理人氏名\". 記載要領⑸: \"「代表者又は管理人氏名」欄には、法人等の代表者又は管理人が氏名を記載してください。\" Single box for the full name.",
+   "control": {
+    "label": "代表者又は管理人氏名",
+    "hint": "（フリガナ）",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Lotus"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cn-nia-english-given",
+   "country": "CN",
+   "source": "https://s.nia.gov.cn/mps/mbbszy/zggmcrj/202107/jr_sqb.doc",
+   "quote": "国家移民管理局 加入中华人民共和国国籍申请表, 1.2 \"英文姓名/English Name Exactly As It Appears on Your Passport\": \"姓/Family Name:\" | \"中间名/Middle Name:\" | \"名/Given Name:\"; 1.3 \"别名或曾用名/Other Name(s)\". Instruction: \"除只能使用其他文字填写的栏目外，请使用中文填写\".",
+   "control": {
+    "label": "名/Given Name:",
+    "hint": "English Name Exactly As It Appears on Your Passport",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "姓/Family Name:"
+    },
+    {
+     "label": "中间名/Middle Name:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Robert",
+    "Jimmy",
+    "Kenji",
+    "Marie-Claire"
+   ],
+   "wrong": [
+    "Robert J.",
+    "Liu",
+    "Miller"
+   ],
+   "unsure": [
+    "Fang",
+    "Wang"
+   ]
+  },
+  {
+   "id": "cn-nia-english-middle",
+   "country": "CN",
+   "source": "https://s.nia.gov.cn/mps/mbbszy/zggmcrj/202107/jr_sqb.doc",
+   "quote": "国家移民管理局 加入中华人民共和国国籍申请表, 1.2 \"英文姓名/English Name Exactly As It Appears on Your Passport\": \"中间名/Middle Name:\".",
+   "control": {
+    "label": "中间名/Middle Name:",
+    "hint": "English Name Exactly As It Appears on Your Passport",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "姓/Family Name:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "名/Given Name:"
+    }
+   ],
+   "right": [
+    "J.",
+    "J"
+   ],
+   "wrong": [
+    "Liu",
+    "Robert",
+    "Miller",
+    "Tanaka"
+   ],
+   "unsure": [
+    "María"
+   ]
+  },
+  {
+   "id": "kr-visa-family-name",
+   "country": "KR",
+   "source": "https://visa.go.kr/downfile/CcviApplicationForm.pdf",
+   "quote": "출입국관리법 시행규칙 [별지 제21호서식] 사증발급인정신청서 (Application for Certificate of Visa Eligibility), \"1.1 여권에 기재된 영문 성명 Full Name in English (as shown in passport)\": \"성 Family Name\" | \"명 Given Names\". Header: \"The applicant must write in block letters either in English or Korean.\"",
+   "control": {
+    "label": "성 Family Name",
+    "hint": "The applicant must write in block letters either in English or Korean.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "명 Given Names"
+    }
+   ],
+   "right": [
+    "Liu",
+    "LIU",
+    "Tanaka",
+    "TANAKA"
+   ],
+   "wrong": [
+    "Jimmy",
+    "Kenji",
+    "Lotus"
+   ],
+   "unsure": [
+    "Wang",
+    "WANG",
+    "Torres Ruiz"
+   ]
+  }
+ ]
+}

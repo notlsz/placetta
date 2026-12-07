@@ -17,6 +17,7 @@ import { prefill } from "../src/plan/prefill";
 import { B } from "../src/model";
 import ts from "typescript";
 import { deadOverrides } from "./css-order.mjs";
+import { deadBoundaries } from "./dead-boundary.mjs";
 
 type Level = "error" | "warn";
 type Finding = { detector: string; lesson: string; level: Level; where: string; what: string; fix?: string };
@@ -350,6 +351,53 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
     visit(sf);
   }
   console.log(`focus-rerun: ${effects} effects with dependencies read, none moving focus again on a callback unless reported`);
+}
+
+/* 16. A nightly fixer with no model key (LESSONS 2026-12-06 "the nightly fixers ran a month without a model key"): every
+       job that runs Claude's GitHub action first asks whether the key is set, says so in one line when it isn't, and
+       runs the action only when it is, so a missing secret is a warning on the run and never a red night. */
+{
+  const L = "2026-12-06: the nightly fixers ran a month without a model key";
+  let actions = 0;
+  for (const f of readdirSync(".github/workflows").filter(f => /\.ya?ml$/.test(f))) {
+    const file = `.github/workflows/${f}`, lines = readFileSync(file, "utf8").split("\n");
+    lines.forEach((line, i) => {
+      if (!/uses:\s*anthropics\/claude-code-action@/.test(line)) return;
+      actions++;
+      // the action's own step, up to the next step: gated on the key check
+      const step: string[] = [];
+      for (let k = i + 1; k < lines.length && !/^\s*- (uses|run|name):/.test(lines[k]); k++) step.push(lines[k]);
+      const gated = step.some(l => /if:.*steps\.key\.outputs\.ok/.test(l));
+      // the check itself, earlier in the same job: a step with id key that reads the secret
+      const before = lines.slice(0, i).join("\n"), job = before.slice(before.search(/\n  [\w-]+:\n(?![\s\S]*\n  [\w-]+:\n)/));
+      const checks = /id:\s*key\b/.test(job) && /secrets\.ANTHROPIC_API_KEY/.test(job);
+      if (!gated || !checks) add("model-key", L, "error", `${file}:${i + 1}`, "Claude's action runs with no check that a model key is set: without one it fails every night at its first line", "add the \"A model key?\" step (id: key) before it, as in .github/workflows/edges.yml, and give the action if: steps.key.outputs.ok == '1'");
+    });
+  }
+  console.log(`model-key: ${actions} uses of Claude's action, each after a key check unless reported`);
+}
+
+/* 17. A \b beside a letter outside ASCII (LESSONS 2026-12-06 "a \b beside 身份证号, über or até never matched"): in
+       every regular expression the app, the filer and the server functions write as a literal, no alternative starts
+       or ends with a letter outside ASCII (中, é, ж) next to a \b, which holds there only beside an ASCII letter. */
+{
+  const L = "2026-12-06: a \\b beside 身份证号, über or até never matched";
+  const roots = ["src", "worker/filer/src", "supabase/functions"];
+  const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === "node_modules" ? [] : walk(`${d}/${e.name}`)) : /\.tsx?$/.test(e.name) && !/_test\.ts$|\.test\.ts$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  let patterns = 0;
+  for (const file of roots.flatMap(walk)) {
+    const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+    const visit = (n: ts.Node) => {
+      if (n.kind === ts.SyntaxKind.RegularExpressionLiteral) {
+        patterns++;
+        const t = n.getText(sf), dead = deadBoundaries(t.slice(1, t.lastIndexOf("/")));
+        if (dead.length) add("dead-boundary", L, "error", `${file}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`, `${dead.map(d => `"${d}"`).join(", ")} sits beside a \\b, which never holds next to a letter outside ASCII, so it never matches`, "put words in Chinese, Japanese or Korean outside the \\b group, and end a word in any other script with (?![\\p{L}\\p{N}]) under the u flag (worker/filer/src/derive.ts W)");
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  console.log(`dead-boundary: ${patterns} regular expressions read, none with a \\b beside a letter outside ASCII unless reported`);
 }
 
 /* report */

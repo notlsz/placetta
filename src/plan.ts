@@ -33,7 +33,7 @@ export function parseStoreList(text: string): StoreRow[] {
   const rows: StoreRow[] = [];
   for (const raw of text.split(/\r?\n/)) {
     let line = raw.trim();
-    if (!line || /^(name|store|门店)\b.*(address|地址)/i.test(line)) continue;
+    if (!line || /^((name|store)\b|门店).*(address|地址)/i.test(line)) continue;
     let opening: string | undefined;
     const m = DATE.exec(line);
     if (m) {

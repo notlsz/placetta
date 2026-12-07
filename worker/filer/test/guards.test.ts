@@ -165,7 +165,9 @@ test("a visa portal's passport number is the applicant's line, in every language
   for (const label of ["Passport number", "Numéro de votre passeport", "Numéro du passeport", "Número de pasaporte", "Reisepassnummer Reisepass", "护照号码"]) {
     assert.equal(mustStop(page({ controls: [control({ label })] }))?.reason, "secret_number", label);
   }
-  for (const label of ["Passport expiry date", "Date d'expiration du passeport", "Date de délivrance du passeport", "Passport issuing country", "Pays de délivrance du passeport"]) {
+  for (const label of ["Passport expiry date", "Date d'expiration du passeport", "Date de délivrance du passeport", "Passport issuing country", "Pays de délivrance du passeport",
+    // \b never stands beside "é": until 2026-12-06 the issuing authority read as the number line
+    "Autorité émettrice du passeport"]) {
     assert.equal(mustStop(page({ controls: [control({ label })] })), null, label);
     assert.ok(passportDetail(control({ label })), `${label}: Odelia may type it`);
     assert.ok(secretControl(control({ label })), `${label}: still masked from the model`);

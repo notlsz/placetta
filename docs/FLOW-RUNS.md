@@ -78,6 +78,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
   The city's code is on codelibrary.amlegal.com (sangabriel); its overview page sits behind a bot check in a browser,
   but WebFetch reads a section's own page. Find § 110.07's page there, quote it, and add `renewsProof` to sgb-license.
+  Tried 2026-12-07: each section is its own page with a number that can't be worked out (the chapter's contents are
+  at .../sangabriel_ca/0-0-0-4175, which lists "§ 110.07 Term of license" without a link; § 110.02 is 0-0-0-4237 and
+  § 110.64 is 0-0-0-4518), no search returns § 110.07's page, and WebFetch opens only an address a search or a page
+  gave it. It needs that page's address from a search that finds it, or from a person who opens the contents page.
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
   found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
@@ -93,7 +97,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Nine pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
   address, one or two a run, and take it off the list. Texas's stormwater permit page (tx-msgp, last seen 2026-12-01)
   is new to it.
-- `npm run test:accuracy` meets every target (2026-12-03) and runs in the nightly walk with `test:registry`. It is still not in CI: it reads nothing from the web, so it can join the app job.
+- `npm run test:accuracy` meets every target and runs in CI since 2026-12-06, after going red on main unseen a second time.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
 - Every country works; about 140 are not verified (docs/WORLD.md). Widening the walk now also means: take a country
@@ -102,7 +106,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   first (docs/growth/MARKETS.md). Also open: a bare Latin city abroad isn't read without its country.
 - Hong Kong, Macau, Shenzhen, Shanghai and Wuhan, what the plans there still leave out (2026-12-03): Hong Kong's
   food factory licence for a place that only sells to take away is named in the restaurant licence's row, not as its
-  own row (ask at sign-up whether customers eat in); Macau's registration-system fee and its licence's term; a
+  own row (ask at sign-up whether customers eat in); Macau's registration-system fee (its term is in: two years, 2026-12-07); a
   renewal rule for any of the food licences beyond the mainland's five years; fees for Hong Kong's incorporation and
   business registration (the licence library quotes them, the plan doesn't carry them). Governments with no domain
   namespace of their own (Iceland's utl.is, Liechtenstein's llv.li, Andorra's govern.ad, Kazakhstan's egov.kz): add
@@ -144,9 +148,174 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-07, the fixing task, first run of the day (00:49 UTC): no watch or walk issue open; CI on main green
+  (6b1dfbc); 1 of 11 schedules late (the heartbeat, last started 3.4 hours before; already under "Waiting on the
+  founder"). "Production probe failing" is open from the 18:51 UTC probe (22 of 23): its check for "Odelia asks
+  instead of guessing" didn't count a question asked as a field under the reply; another session fixed the check at
+  19:50 (9b5a19e), and the next probe closes it. The sweep held (470 places, 11 kinds, 5,170 plans, baseline met) and
+  every suite of the walk passed. Fixed, found on the way to shipping: `npm run guides` re-dated 9,074 of 9,706 guide
+  pages "Updated" today with nothing changed, as it had on the 6th ("Sources checked December 6" was masked as the
+  page's own day on the day of the re-read, so the next day's hash differed); a source's day is now a mark kept out of
+  the hash, 268 pages re-dated once, and tomorrow's build re-dates none (docs/LESSONS.md, 2026-12-07). The proof re-read: 2,400 sources, 2,288 found today with curl,
+  none lost; 55 carried on their last-seen day (new today: Germany's EORI page, the EU's product safety page, Hong
+  Kong's two estate agent pages, Argentina's and Germany's visa pages; read again: Berlin's two restaurant pages,
+  Nauru's visa pages, Wyoming's workforce services page); the same 8 still answer "not found". Widened: Macau's food and
+  beverage establishment licence now renews "Every two years", with the sentence from the service's own Renewal page
+  (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
+  issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
+  § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-06, latest: a fifth blind set of choice boxes, and options that say the answer
+
+A separate agent collected 59 dropdowns, radio groups and tick boxes from official forms in 19 countries (Munich's
+Gaststättenerlaubnis, Amersfoort's horeca permit, Fribourg's Patentgesuch, Hong Kong's FEHB 245, Business France, Cape
+Town, Kotka, Södertälje ...), blind, none used in an earlier set, with a province, a date and a live-music yes approved
+too. Scored on main before any change: 10 of 40 boxes and 10 of 40 right values, nothing wrong in. After general fixes:
+15 of 40, 15 of 40, still nothing wrong in, and sets 1 to 4 exactly as before. The fixes: a count's band written in
+words ("Fewer than 50 employees", "und mehr", "ou plus") or with its number twice in two languages ("少於 100 人 Below
+100"); "workforce" is a staff count; "Speiseabgabe" is serving food; an option that says the answer itself ("PATENT C
+(Betrieb ohne Alkohol)" for a no to alcohol, "Live muziek" for a yes to live music) where the box asks about that topic
+or offers it with and without; a yes to live music answers a music box, a no to it no longer does; a count of those in
+one place ("Nombre de salariés au Québec") takes no band of the whole count. Two first tries let wrong values in before
+they shipped (three investment agencies' food sectors, Quebec's band), both in docs/LESSONS.md. The 25 boxes still
+refused ask what no approved value says: whether the applicant is a person or a company, the sector, that the premises
+are new, which licence.
+
+### 2026-12-06, later: a fourth blind set of value boxes, and whose country a box asks for
+
+A separate agent collected 57 value boxes from official forms in 21 countries (Companies House IN01, Iceland's RSK
+17.27, Korea's NTS forms, Croatia's P-PDV, Uruguay's 351, Hungary's 210/2009, Morocco, Ghana's GIPC, Jamaica's Form 1A,
+Greece's Δ211, Romania's 015 ...), blind, with a payroll, a share capital, seating, an outdoor area and a "No" to live
+music approved too. Scored on main before any change: 16 of 24 boxes, 25 of 47 right values, 4 wrong in (the
+live-music "NEM" in Hungary's alcohol box, the owner's "España" in Uruguay's bare "País de residencia", and two in
+Minneapolis's patio box). After general fixes: 18 of 24, 28 of 47, and 2 in, both the patio box, whose page in the set
+is the same as the indoor box's (the form tells them apart by a choice the collector left out). The fixes: whose
+country a box asks for is read from its neighbours when its own words don't say (a date of birth or first name makes
+it a person's, a company's own boxes the company's); a nationality also takes the citizen's name ("Mexican", from the
+FCDO's list of 196); seat and residence words in more languages, and a residence a company has too no longer says
+"person"; a yes or no goes in only where the approved answers that could answer the box agree. The earlier sets moved
+too, with nothing wrong in: set 1 35 of 38 and 48 of 57 (NTS 73's "국적" is now read as the company's), set 2 20 of 21,
+set 3 26 of 27; 3 more unsure values are long official names ("미합중국", "United States of America"), named in the
+test. Not taken, because another set's collector rated the same form unsure: "USA" and "SAD", "www." before a domain,
+".00" after a whole amount.
+
+### 2026-12-06: amounts, counts, measures, ID numbers, countries and yes or no on forms Odelia has never seen
+
+An owner approves "$2,400,000", "2,350 sq ft", "98-7654321", "United States" and "No"; a form wants "2400000" in a
+box that prints the $, "2 400 000" on a French form, "1 250" in thousands, "Verenigde Staten", "ZAF"-style codes,
+"Nein" or a bracket ("more than ten (10) employees"). The guard took only the value as approved, so each such box
+stopped the filing. A separate agent collected 60 value boxes from official forms in 13 countries, blind, 22 of them
+boxes that take none of the approved values: main 25 of 38 boxes and 25 of 57 right values, no wrong value in; the
+first rules 37, 47 and 5 let in. Two more agents then collected 48 boxes from 14 countries and 52 from 20, blind, with
+a monthly rent, payroll, a storage room and kitchen, a citizenship and a residence approved too, each scored before
+any change for it: set 2 main 14 of 21 and 14 of 25, the first try 17, 21 and 7 wrong in (a US dollar figure in
+Singapore's S$ boxes); set 3 main 19 of 27 and 19 of 38, with set 2's fixes 23, 26 and 7 wrong (a "$" rent in a
+Chilean peso box, a year's payroll in a month's wages box, the owner's residence in Denmark's "Landekode"). After
+general fixes: set 1 34 of 38 and 47 of 57, set 2 20 of 21 and 24 of 25, set 3 26 of 27 and 31 of 38, with no wrong
+value in any set and 4 unsure ones, each named in the test with its reason. The fixes: a bare "$" is the US dollar;
+an amount goes only where the box is for the same kind of money, period and part of the premises; a bracket only when
+the amount is strictly inside it; a yes or no only for its own question; a box must single out one of the approved
+countries (set 1 gave up three boxes for it, AA7's, NTS 73's and RNIE's, which don't say whether they want the
+company's country or the owner's, and two of which let the owner's in); long country names and country words in 15
+more languages; amount words in 10 more; "12 500 EUR" where a box prints no currency. Every other held-out set is
+unchanged. Judgment calls the collectors made, kept in the sets: a full name ("United States of America") is unsure on
+an Irish form; an amount without its currency is unsure on a Slovak form that prints none.
+
+### 2026-12-06: phone numbers on any country's forms
+
+India's GST mobile box, the one date or phone box of 67 that Odelia still couldn't fill, asks for the ten digits; the
+approved number carried +91, and nothing told the guard the form was India's. The form's site does now, so the first
+try wrote a number as it is dialled at home on its own country's forms. Set 2 caught that try writing Taiwanese,
+Vietnamese and Irish numbers without the 0 those countries dial at home, which its collector had marked wrong, so a home
+number now carries that 0 (not in Spain or Italy, and not on India's or China's mobiles). A separate agent then
+collected 45 phone boxes from official forms in 22 countries, blind: main 12 of 44 boxes, 20 of 60 right values and 10
+wrong values in (a Chinese mobile in India's "(+91)" box, an Indian number in its "Country of Origin" box); the first
+try 34, 43 and 14; after general fixes 40, 54 and 4, each named with its reason. The fixes read whose number a box
+takes from its own words (a printed code, a country it names, a number abroad, an example written at home), read
+"avec indicatif pays" as asking for the code, and read Dutch "Telefoonnummer". Every other set is unchanged.
+
+### 2026-12-06: addresses from any country, on forms Odelia has never seen
+
+A UK, Canadian, Australian, Indian, Japanese or Malaysian approved address went nowhere but whole: the address rules
+read a US line only, and the old any-part rule let a US ZIP into an Eircode or a 〒 box. A separate agent collected 50
+boxes from 27 official sources in 16 countries, blind: main 12 of 32 boxes and 32 of 120 right values, the first try 27
+and 106, after general fixes 29 and 117, with 34 wrong or unsure values in, each named with its reason (a section
+heading says whose address). A second agent then collected 53 boxes from 15 sources in 12 more countries, blind: main
+14 of 33 and 40 of 117, the first try 20 and 69 with 30 in (an Irish street in Finland's YTJ form, a Chilean
+municipality read as a city), and after general fixes 33 of 33, 111 of 117 and 2 in. The fixes: the site's own country
+where the boxes don't say, a postcode anywhere after the street, a suburb before the city, Malay (alamat, poskod,
+negeri, bandar) and Chilean (comuna, oficina) box words, "Address (including postcode)" as the whole address. The US,
+name, date and phone sets are unchanged. Judgment calls the collectors made, kept in the sets: a written-out province
+on a form with a country box is unsure; a street whose unit has no box of its own is unsure beside a number box.
+
+### 2026-12-06: addresses on forms Odelia has never seen
+
+Nearly every filing asks for an address, and most forms split it (I-9's Street and Apt. Number, SEC's Street Address 1
+and 2, CA DE 1AG's Street Number, Street Name and Unit, CBP's two-letter state, SS-5's spelled-out one). A separate
+agent collected 38 address boxes from 18 sources before any rule: main filled 23 of 35 and let 9 wrong parts in (a ZIP
+in a county box). `derive.ts` now reads which part each box takes: 35 of 35 there, written with that set open. Then a
+second agent collected 43 boxes from 24 other sources, blind: main 20 of 29 and 74 wrong values in, the first try 25
+and 22, and after general fixes 29 and 5. The 5 are Texas's printed "TX" and Bel Aire's city-only box, words beside the
+boxes the guard can't read. Judgment calls the collectors made, kept in the sets: CA EDD's "Street Name" takes "Main
+St" while Tucson's takes "Main" beside its "St Title"; a county box takes nothing (San Francisco's included); "US" is
+unsure on a UK form; a street with its suite in a line-1 box is unsure where a line 2 exists. A typed address counts as
+entered only when its parts cover it, and the review check finds it on its own lines.
+
+### 2026-12-06: names on forms Odelia has never seen
+
+Most portals and paper forms split a person's name (First, Middle, Last, Suffix; Nom, Prénom; 1er and 2º Apellido,
+Nombre; 姓, 名) where the owner approved one line, and the guard refused every part, so each such box stopped the filing
+for a person (WA's CCFS, Virginia's SCC and FinCEN's BOI mocks all have them). A separate agent collected 37 name boxes
+from official forms in 18 countries before any rule was written: main filled 0 of 28. `derive.ts` now splits a name only
+where the split is certain, from the box's own words: 26 of 28 on the first try, no wrong or uncertain piece in; the two
+misses ("Drugie imię", a second given name, and "Given and middle names" in one box) led to general fixes: 28 of 28,
+0 of 168 in. Odelia's fill rule says the same, and a name typed in parts counts as entered only when the parts cover it.
+
+### 2026-12-06: dates and phone numbers on forms Odelia has never seen (founder: "even ones it never filed before")
+
+A form abroad wants 27.03.1990 or 27031990 where the owner approved 1990-03-27; a US form splits a phone number into
+Area code, Prefix and Suffix; Hong Kong prints +852 before the box. The guard typed only the approved value as it
+stands, so every such field stopped the filing for a person. Built a held-out set first (38 real fields, 14 countries,
+each with its source): 0 could be filled. `worker/filer/src/derive.ts` now lets in the same date or number written as
+the field asks, and nothing else: 37 of 38, no wrong value in. A second set (29 fields, 17 more countries, collected
+afterwards by a separate agent and scored before any change) filled 15 on the first try and let 2 wrong values in: an
+area code into a whole-number field whose hint said "(Vorwahl, Telefonnummer)", and a mobile's first digits into Spain's
+"Prefijo país" box. Both came from reading a box's part from its hint and from "prefijo" meaning area code; a box's part
+now comes from its own label, and "including the area code" means the whole number. After those general fixes: 29 of 29,
+none wrong. Both sets, the guard tests and the new derive tests run in CI's filer step from this push (guards.test.ts
+had not been in CI). docs/100X.md has the table.
+
+### 2026-12-06: the Raptor pass (founder: "copy and imitate spacex raptor engine ... 100x")
+
+SpaceX's Raptor 3 kept Raptor 1's cycle and lost its parts: lines bundled into one umbilical, valves merged into
+plates, sensors gone once the engine was dialed in, flanges welded. The same pass on a filing run, measured with the
+scripted model in `npm run test:agent` (a round is one model call, about 5.5 s in production, 2026-12-04):
+
+- **The weld** (`src/oneRound.ts` `weldedReply`, `src/serverRun.ts`): a run's last round was a model call that only
+  said what the tools had done. `prepare_application`, `fill_fields` and `request_filing_approval` take `then_say`; when
+  every call in a round puts its filing up for the owner's approval, with nothing in the result the person should
+  hear (a corrected line, a warning), the run ends on those words. Anything less and they are dropped and the model
+  writes the reply, as before. One filing: 4 rounds to 3.
+- **The umbilical** (`find_official_forms`): a plan's listing carries each form's `open_lines`, exactly what
+  `prepare_application` would return empty after the business's facts and its past filings of that form (at most 12 a
+  form), and `one_round`: prepare every form in one round with request_approval and then_say. A plan went from
+  listing, prepare, fill and the reply (4 rounds) to listing and one round (2 when every form goes up, 3 when one needs
+  more). Estimates still go through `fill_fields` with estimate: true, so the owner confirms them.
+- Kept, every one: the owner approves every card; nothing is filed, paid or sent without it; no ID number is typed; no
+  fee is paid; `FILER_AGENCIES` is unchanged. Those are the interlocks, not the tangle.
+- Not 100x: a filing run is about a third shorter in model rounds. The rest of its time is the first call's prompt and
+  the agencies' own clocks.
+- Found on the way: `npm run test:accuracy` failed on main (not in CI): the NYC tea shop case predates the liquor
+  license line a restaurant's plan now names with its condition (296059b76), and, after the rebase, the outdoor
+  dining line (68bc1e897). The case expects both now, each with the official words the plan quotes; every target
+  met, and the suite runs in CI from this push.
+
 - 2026-12-06, the fixing task, first run of the day (04:48 UTC): no watch or walk issue open, CI on main green
   (0192a46), all 9 schedules started on time; the sweep held (468 places, 11 kinds, 5,148 plans, baseline met) and
-  every suite of the walk passed, so nothing was fixed. The proof re-read: 2,388 sources, 2,280 found today with curl,
+  every suite of the walk passed. Fixed, found on the way to shipping: `npm run guides` re-dated 9,074 of 9,706 guide
+  pages "Updated" today with nothing changed, as it had on the 6th ("Sources checked December 6" was masked as the
+  page's own day on the day of the re-read, so the next day's hash differed); a source's day is now a mark kept out of
+  the hash, 268 pages re-dated once, and tomorrow's build re-dates none (docs/LESSONS.md, 2026-12-07). The proof re-read: 2,388 sources, 2,280 found today with curl,
   none lost; 52 carried on their last-seen day (new today, each last seen yesterday: South Carolina's unemployment
   page, the EU's Schengen visa pages, Nauru's visa pages; read again: Germany's Blue Card pages, Wyoming's food page);
   8 still answer "not found" (all named in Open work). The whole re-read takes about 45 minutes, so run it in the background, not
@@ -334,8 +503,8 @@ Open:
   filing up for approval in its own call, through `request_filing_approval`'s checks and the owner's controls (it wraps
   the gated tools; on the server the channel's rules are passed in). A plan of four filings went from five model
   rounds to four in `npm run test:agent` ("One round"). Where `find_official_forms` lists a form's lines (three forms
-  or fewer), prepare, fill and the request are one call. Still open: a whole plan lists line counts, not lines, so
-  prepare and fill stay two rounds there.
+  or fewer), prepare, fill and the request are one call. A whole plan, which listed line counts, gets the same since
+  2026-12-06 (the Raptor pass, in the log).
 
 - 2026-12-03, later (founder: "go on"): the ten foreign pages that had been reworded were read again and re-quoted
   (France's EORI page moved off the customs home page; Italy, Spain, the Netherlands, Saudi Arabia, Gothenburg,

@@ -1,0 +1,20 @@
+{
+  "about": "A made-up business for the live form bench (src/formbench.ts). Nothing here is a real person, business, number or address; the bench only reads agencies' public pages and never types any of it anywhere.",
+  "fields": [
+    { "label": { "en": "Business name", "zh": "" }, "value": "Lotus Tea House LLC" },
+    { "label": { "en": "Legal form", "zh": "" }, "value": "Limited liability company" },
+    { "label": { "en": "Owner's full name", "zh": "" }, "value": "Jordan A. Rivera" },
+    { "label": { "en": "Owner's date of birth", "zh": "" }, "value": "1988-07-23" },
+    { "label": { "en": "Date the business started", "zh": "" }, "value": "2026-02-05" },
+    { "label": { "en": "Fiscal year end", "zh": "" }, "value": "2026-12-31" },
+    { "label": { "en": "Business phone", "zh": "" }, "value": "(415) 555-0134" },
+    { "label": { "en": "Business email", "zh": "" }, "value": "hello@lotustea.example" },
+    { "label": { "en": "Business address", "zh": "" }, "value": "845 Clay St, Unit 2, San Francisco, CA 94108" },
+    { "label": { "en": "EIN", "zh": "" }, "value": "12-3456789" },
+    { "label": { "en": "Number of employees", "zh": "" }, "value": "4" },
+    { "label": { "en": "Expected annual revenue (USD)", "zh": "" }, "value": "$250,000" },
+    { "label": { "en": "Country of formation", "zh": "" }, "value": "United States" },
+    { "label": { "en": "Website", "zh": "" }, "value": "https://lotustea.example" },
+    { "label": { "en": "Will the business sell alcohol?", "zh": "" }, "value": "No" }
+  ]
+}

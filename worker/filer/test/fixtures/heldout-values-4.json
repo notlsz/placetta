@@ -1,0 +1,1650 @@
+{
+ "about": "Collected on 2026-12-06 from official government and public-agency forms and official form instructions, read only with web search and web fetch (public pages and PDFs; nothing filled, submitted or signed in to; pages that refused automated readers were skipped). Sources: Hungary, municipal copy of the trader's notification in Annex 1 of Gov. Decree 210/2009; United Kingdom, Companies House IN01 v12.0 and Sevenoaks District Council premises licence application (Licensing Act 2003); Iceland, Skatturinn RSK 17.27 (beneficial owners) and RSK 17.21 (ehf. founding); Taiwan, 有限公司設立登記表 in Taipei City Government (臺北市商業處) materials; Greece, AADE Δ211; Romania, ANAF form 015 (non-residents); Jamaica, Companies Office Form 1A; Trinidad and Tobago, Ministry of Trade and Industry Approved Small Company Status application; Ghana, GIPC Registration Form; Kenya, Nyandarua County alcoholic drinks licence application; Uruguay, DGI instructions for form 0351 (hosted by MEF); Costa Rica, Municipalidad de Osa Solicitud de Patente Comercial; United States, City of Minneapolis restaurant licence application and City of Alexandria (VA) 2024 business licence application; UAE, RAK Economic Zone authority (RAKEZ) registration and licence application; Sri Lanka, Board of Investment investment application (Particulars of Investors, Investment Programme) and SLTDA common application form for tourism projects; Thailand, BOI application for investment promotion F PA PP 01; Turkey, KOSGEB İş Geliştirme Desteği project application form; Morocco, Ministry of Tourism Arrêté 987-24 Annex 5 (classement d'un restaurant touristique); Slovenia, SPOT printed court-register founding form; Croatia, Porezna uprava P-PDV; Estonia, EMTA VAT registration application. Judging: right lists every rendering of an approved value that the box's words, hint, options or guidance accept (digits without a printed symbol, the form's grouping, the country name in the form's language, a demonym for a Nationality box, the printed option for a choice); wrong lists other approved values of the same kind and any figure that needs a currency, unit or period conversion, so a box that needs a conversion has no right value; unsure lists renderings the form does not settle. Person boxes in owner, shareholder, investor, director or beneficial-owner roles take the owner's citizenship or residence; company seat and residence boxes take the country of incorporation; for a checkbox Yes means ticked and No blank. Judgment calls: labels were read through a fetch tool that summarises pages, so quoted labels are as it returned them and may differ slightly in punctuation or diacritics from the print. The approved £10,000.00 share capital is treated as the UK subsidiary's only, so every non-UK capital or equity box has no right value. Nationality boxes take the demonym (Mexican, Mexicaine) as right and the country name as unsure; Citizenship boxes take both. The EIN with its dash is right in boxes for a foreign or US tax number and the undashed form is unsure; the Croatian box for a VAT number in the seat country takes no EIN because the US issues no VAT number. Hungary's szeszesital-kimérés question (serving alcoholic drinks at the location) is taken as the alcohol question for a seated food business; its befogadóképesség (guest capacity) is unsure against seats. Ghana's Total Estimated Investment is taken as the startup costs. Alexandria's 2024 Estimated Gross Receipts is taken as the expected annual sales. Thailand's 1.1 applicant may not be the owner, so the passport country is unsure. Morocco's Superficie globale prints no unit and a bare figure would be read as m², so a bare 4200 is wrong and an explicit sq ft entry is unsure. Morocco's permanent-employee box splits men and women, so the total 22 fits neither. The Uruguay item comes from DGI's official instructions for form 0351, not the printed form. The Sri Lanka BOI Investment Programme box is in US$ millions, so scaled startup costs are unsure rather than right.",
+ "approved": [
+  [
+   "Business name",
+   "Lotus Tea LLC"
+  ],
+  [
+   "Federal EIN",
+   "31-4159265"
+  ],
+  [
+   "Expected annual sales",
+   "$1,480,000"
+  ],
+  [
+   "Startup costs",
+   "$27,900.40"
+  ],
+  [
+   "Monthly rent",
+   "$3,850"
+  ],
+  [
+   "Annual payroll",
+   "$540,000"
+  ],
+  [
+   "Share capital (UK subsidiary)",
+   "£10,000.00"
+  ],
+  [
+   "Number of employees",
+   "22"
+  ],
+  [
+   "Seating capacity",
+   "85"
+  ],
+  [
+   "Floor area",
+   "4,200 sq ft"
+  ],
+  [
+   "Outdoor seating area",
+   "55 m²"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "Yes"
+  ],
+  [
+   "Will food be prepared on site?",
+   "Yes"
+  ],
+  [
+   "Will the business play live music?",
+   "No"
+  ],
+  [
+   "Country of incorporation",
+   "United States"
+  ],
+  [
+   "Owner's country of citizenship",
+   "Mexico"
+  ],
+  [
+   "Owner's country of residence",
+   "Spain"
+  ],
+  [
+   "Business email",
+   "team@lotustea.example"
+  ],
+  [
+   "Website",
+   "https://www.lotustea.example"
+  ]
+ ],
+ "items": [
+  {
+   "id": "hu-210-2009-alapterulet",
+   "country": "HU",
+   "source": "https://www.hegymagas.hu/wp-content/uploads/2026/06/bejelentes-nem-uzletkoteles-termek-forgalmazasara-2026.pdf",
+   "quote": "Annex 1 of Gov. Decree 210/2009 (IX.29.), trader's notification; section 4 (shop details, when trading in a shop): \"Alapterülete (m2):\" followed by a blank. Area of the shop in square metres.",
+   "control": {
+    "label": "Alapterülete (m2):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Vendéglátó üzlet esetén befogadóképessége:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "4200",
+    "4 200",
+    "4,200",
+    "390",
+    "390,2",
+    "55"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "hu-210-2009-befogadokepesseg",
+   "country": "HU",
+   "source": "https://www.hegymagas.hu/wp-content/uploads/2026/06/bejelentes-nem-uzletkoteles-termek-forgalmazasara-2026.pdf",
+   "quote": "Section 4 (shop details): \"Vendéglátó üzlet esetén befogadóképessége:\" with a blank followed by \"fő\" (persons). Guest capacity of a hospitality outlet; the form does not say seats only.",
+   "control": {
+    "label": "Vendéglátó üzlet esetén befogadóképessége:",
+    "hint": "fő",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Alapterülete (m2):"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "22",
+    "4200"
+   ],
+   "unsure": [
+    "85"
+   ]
+  },
+  {
+   "id": "hu-210-2009-szeszesital-kimeres",
+   "country": "HU",
+   "source": "https://www.hegymagas.hu/wp-content/uploads/2026/06/bejelentes-nem-uzletkoteles-termek-forgalmazasara-2026.pdf",
+   "quote": "Section 6 (form and nature of the trade): \"... kereskedelmi helyszínen kíván-e szeszesital-kimérést folytatni?\" with \"IGEN\" and \"NEM\" printed side by side. Asks whether alcoholic drinks will be served at the location.",
+   "control": {
+    "label": "kíván-e szeszesital-kimérést folytatni?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "IGEN",
+     "NEM"
+    ]
+   },
+   "right": [
+    "IGEN"
+   ],
+   "wrong": [
+    "NEM"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gb-in01-aggregate-nominal-value",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/696f5dc3c0f4afaa9536a082/IN01_v12.0-FINAL.pdf",
+   "quote": "Companies House IN01, Part 3 section F1 Statement of capital: columns \"Class of shares\", \"Number of shares\", \"Aggregate nominal value\", \"Currency\", \"Total aggregate amount to be unpaid, if any\"; hint under Aggregate nominal value: \"Number of shares issued multiplied by nominal value\"; currency hint \"(£, €, $, etc)\" belongs to the Currency column; \"Complete a separate table for each currency (if appropriate).\"",
+   "control": {
+    "label": "Aggregate nominal value",
+    "hint": "Number of shares issued multiplied by nominal value",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Class of shares"
+    },
+    {
+     "label": "Number of shares"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Currency"
+    },
+    {
+     "label": "Total aggregate amount to be unpaid, if any"
+    }
+   ],
+   "right": [
+    "10,000.00",
+    "10000.00",
+    "10,000",
+    "10000"
+   ],
+   "wrong": [
+    "$10,000.00",
+    "27,900.40",
+    "1,480,000"
+   ],
+   "unsure": [
+    "£10,000.00",
+    "£10,000"
+   ]
+  },
+  {
+   "id": "gb-in01-director-nationality",
+   "country": "GB",
+   "source": "https://assets.publishing.service.gov.uk/media/696f5dc3c0f4afaa9536a082/IN01_v12.0-FINAL.pdf",
+   "quote": "IN01 section D1 Director appointments: \"Nationality\" (label only); Companies House guidance: \"Use our list of nationalities and countries to complete your form. We'll only accept entries from this standard list.\" Director role, so the owner's citizenship.",
+   "control": {
+    "label": "Nationality",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "Mexican"
+   ],
+   "wrong": [
+    "Spanish",
+    "Spain",
+    "American",
+    "United States"
+   ],
+   "unsure": [
+    "Mexico"
+   ]
+  },
+  {
+   "id": "gb-premises-licence-5000-attendance",
+   "country": "GB",
+   "source": "https://www.sevenoaks.gov.uk/download/downloads/id/870/premises_licence_application_form.pdf",
+   "quote": "Sevenoaks District Council, application for a premises licence (Licensing Act 2003), Part 3: \"If 5,000 or more people are expected to attend the premises at any one time, please state the number expected to attend.\" Free entry; applies only at 5,000 or more.",
+   "control": {
+    "label": "If 5,000 or more people are expected to attend the premises at any one time, please state the number expected to attend.",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "85",
+    "22"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "is-rsk1727-rikisfang",
+   "country": "IS",
+   "source": "https://www.skatturinn.is/media/rsk17/rsk_1727.is.pdf",
+   "quote": "RSK 17.27 Tilkynning um raunverulega eigendur, block \"Raunverulegur eigandi\": fields \"Nafn\", \"Kennitala (TIN og fæðingardagur ef kennitölu er ekki til að dreifa)*\", \"Lögheimili (gata, borg, fylki, ríki)\", \"Ríkisfang\", \"Vegabréfsnúmer ...\"; Beneficial owner's citizenship.",
+   "control": {
+    "label": "Ríkisfang",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nafn"
+    },
+    {
+     "label": "Kennitala (TIN og fæðingardagur ef kennitölu er ekki til að dreifa)*"
+    },
+    {
+     "label": "Lögheimili (gata, borg, fylki, ríki)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Vegabréfsnúmer (ef raunverulegur eigandi er ekki með íslenska kennitölu)"
+    }
+   ],
+   "right": [
+    "Mexíkó"
+   ],
+   "wrong": [
+    "Spánn",
+    "Spain",
+    "Bandaríkin",
+    "United States"
+   ],
+   "unsure": [
+    "Mexico",
+    "mexíkóskur",
+    "MX"
+   ]
+  },
+  {
+   "id": "is-rsk1727-kennitala-tin",
+   "country": "IS",
+   "source": "https://www.skatturinn.is/media/rsk17/rsk_1727.is.pdf",
+   "quote": "RSK 17.27, block \"Raunverulegur eigandi\": \"Kennitala (TIN og fæðingardagur ef kennitölu er ekki til að dreifa)*\". The beneficial owner's (a person's) ID or TIN plus date of birth, not the company's tax number.",
+   "control": {
+    "label": "Kennitala (TIN og fæðingardagur ef kennitölu er ekki til að dreifa)*",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nafn"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Lögheimili (gata, borg, fylki, ríki)"
+    },
+    {
+     "label": "Ríkisfang"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "31-4159265",
+    "314159265"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "is-rsk1721-upphaed-hlutafjar",
+   "country": "IS",
+   "source": "https://www.skatturinn.is/media/rsk17/rsk_1721.is.pdf",
+   "quote": "RSK 17.21 Tilkynning um stofnun einkahlutafélags, Hlutafé section: \"Upphæð hlutafjár (lágmark kr. 500.000)\". Share capital of a new Icelandic ehf., in Icelandic krónur.",
+   "control": {
+    "label": "Upphæð hlutafjár (lágmark kr. 500.000)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "10.000",
+    "10.000,00",
+    "10,000.00",
+    "10000",
+    "£10,000.00",
+    "27.900,40"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tw-sheli-dengji-ziben-zonge",
+   "country": "TW",
+   "source": "https://www-ws.gov.taipei/001/Upload/676/relfile/43122/105581/fff0d398-b68a-473f-be0c-37797de7abd9.pdf",
+   "quote": "有限公司設立登記表 (Taipei City Government, 臺北市商業處 materials): \"三﹑ 資本總額\" printed as \"新台幣 … 元(阿拉伯數字)\". Total capital of a new Taiwan limited company in New Taiwan dollars.",
+   "control": {
+    "label": "資本總額",
+    "hint": "新台幣　　元(阿拉伯數字)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "10,000.00",
+    "10000",
+    "10,000",
+    "27,900.40",
+    "1,480,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tw-sheli-dengji-tongyi-bianhao",
+   "country": "TW",
+   "source": "https://www-ws.gov.taipei/001/Upload/676/relfile/43122/105581/fff0d398-b68a-473f-be0c-37797de7abd9.pdf",
+   "quote": "有限公司設立登記表 header boxes: \"公司預查編號\", \"公司統一編號\", \"公司聯絡電話\". 公司統一編號 is the Taiwan unified business number of the company (blank on a new filing).",
+   "control": {
+    "label": "公司統一編號",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "公司預查編號"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "公司聯絡電話"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "31-4159265",
+    "314159265"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gr-d211-afm-exoterikou",
+   "country": "GR",
+   "source": "https://aade.gr/sites/default/files/2021-09/D211.pdf",
+   "quote": "AADE Δ211 Δήλωση εγγραφής/έναρξης..., section \"12 Στοιχεία Έδρας Αλλοδαπής Επιχείρησης\", field 12.1 \"ΑΦΜ Εξωτερικού\": the foreign tax number of the foreign enterprise's seat.",
+   "control": {
+    "label": "ΑΦΜ Εξωτερικού",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Χώρα"
+    }
+   ],
+   "right": [
+    "31-4159265"
+   ],
+   "wrong": [],
+   "unsure": [
+    "314159265"
+   ]
+  },
+  {
+   "id": "gr-d211-xora-edras",
+   "country": "GR",
+   "source": "https://aade.gr/sites/default/files/2021-09/D211.pdf",
+   "quote": "AADE Δ211, section \"12 Στοιχεία Έδρας Αλλοδαπής Επιχείρησης\", field 12.6 \"Χώρα\": country of the foreign enterprise's seat (company-level).",
+   "control": {
+    "label": "Χώρα",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ΑΦΜ Εξωτερικού"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "Ηνωμένες Πολιτείες Αμερικής",
+    "Ηνωμένες Πολιτείες",
+    "ΗΠΑ",
+    "Η.Π.Α."
+   ],
+   "wrong": [
+    "Μεξικό",
+    "Ισπανία",
+    "Mexico",
+    "Spain"
+   ],
+   "unsure": [
+    "United States",
+    "USA",
+    "US"
+   ]
+  },
+  {
+   "id": "gr-d211-kefalaio",
+   "country": "GR",
+   "source": "https://aade.gr/sites/default/files/2021-09/D211.pdf",
+   "quote": "AADE Δ211, section \"3 Στοιχεία Επιχείρησης\", field 3.9 \"Κεφάλαιο\" (no currency printed; Greek filings are in euro). Capital of the registering business, not of a UK subsidiary.",
+   "control": {
+    "label": "Κεφάλαιο",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "10.000,00",
+    "10000",
+    "10,000.00",
+    "27.900,40"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "gr-d211-istotopos",
+   "country": "GR",
+   "source": "https://aade.gr/sites/default/files/2021-09/D211.pdf",
+   "quote": "AADE Δ211, section \"3 Στοιχεία Επιχείρησης\", field 3.22 \"Ιστότοπος\" (website of the registering business).",
+   "control": {
+    "label": "Ιστότοπος",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "https://www.lotustea.example",
+    "www.lotustea.example"
+   ],
+   "wrong": [
+    "team@lotustea.example"
+   ],
+   "unsure": [
+    "lotustea.example"
+   ]
+  },
+  {
+   "id": "ro-015-tara-de-rezidenta",
+   "country": "RO",
+   "source": "https://static.anaf.ro/static/10/Anaf/formulare/D_015_OPANAF_15_2026.pdf",
+   "quote": "ANAF 015 Declaraţie de înregistrare fiscală ... pentru contribuabilii nerezidenţi care nu au sediu permanent în România, section \"III. DATE PRIVIND ADRESA SEDIULUI SOCIAL DIN ŢARA DE REZIDENŢĂ\": \"Ţara de rezidenţă\". Country of the non-resident company's registered seat.",
+   "control": {
+    "label": "Ţara de rezidenţă",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "Statele Unite ale Americii",
+    "S.U.A."
+   ],
+   "wrong": [
+    "Spania",
+    "Mexic",
+    "Spain",
+    "Mexico",
+    "România"
+   ],
+   "unsure": [
+    "SUA",
+    "United States",
+    "US"
+   ]
+  },
+  {
+   "id": "ro-015-cifra-de-afaceri-estimata",
+   "country": "RO",
+   "source": "https://static.anaf.ro/static/10/Anaf/formulare/D_015_OPANAF_15_2026.pdf",
+   "quote": "ANAF 015, row 1.4.1 \"Cifra de afaceri estimată\" (lei), filled at initial registration; the form states it is the turnover expected for the rest of the calendar year.",
+   "control": {
+    "label": "Cifra de afaceri estimată",
+    "hint": "lei",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "1480000",
+    "1.480.000",
+    "1,480,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ro-015-cod-identificare-fiscala",
+   "country": "RO",
+   "source": "https://static.anaf.ro/static/10/Anaf/formulare/D_015_OPANAF_15_2026.pdf",
+   "quote": "ANAF 015, \"II. DATE DE IDENTIFICARE A CONTRIBUABILULUI\", row 1 \"Cod de identificare fiscală\": instructions say it is not completed at initial registration; VAT-registered taxpayers enter their Romanian VAT code with the \"RO\" prefix.",
+   "control": {
+    "label": "Cod de identificare fiscală",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "31-4159265",
+    "314159265",
+    "RO314159265"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jm-form1a-country-of-incorporation",
+   "country": "JM",
+   "source": "https://www.orcjamaica.com/CompForms/Form_1A/FORM_1A_18092023.pdf",
+   "quote": "Companies Office of Jamaica Form 1A Articles of Incorporation, section 11 \"PARTICULARS OF SUBSCRIBERS WHO ARE COMPANIES\": \"COMPANY REGISTERED OFFICE ADDRESS/OTHER ADDRESS\", \"COUNTRY OF INCORPORATION\", \"DATE (DD/MM/YYYY)\". The subscribing company's country of incorporation.",
+   "control": {
+    "label": "COUNTRY OF INCORPORATION",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "COMPANY REGISTERED OFFICE ADDRESS/OTHER ADDRESS"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "DATE (DD/MM/YYYY)"
+    }
+   ],
+   "right": [
+    "United States",
+    "United States of America",
+    "USA",
+    "U.S.A."
+   ],
+   "wrong": [
+    "Jamaica",
+    "Mexico",
+    "Spain"
+   ],
+   "unsure": [
+    "US"
+   ]
+  },
+  {
+   "id": "jm-form1a-value-allotted-shares",
+   "country": "JM",
+   "source": "https://www.orcjamaica.com/CompForms/Form_1A/FORM_1A_18092023.pdf",
+   "quote": "Form 1A item 1D: \"VALUE OF ALLOTTED SHARES (For public companies only)\" with \"$\" (Jamaican dollars). Only for public companies; the approved capital belongs to a UK subsidiary.",
+   "control": {
+    "label": "VALUE OF ALLOTTED SHARES (For public companies only)",
+    "hint": "$",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "10,000.00",
+    "10000",
+    "27,900.40"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jm-form1a-director-trn",
+   "country": "JM",
+   "source": "https://www.orcjamaica.com/CompForms/Form_1A/FORM_1A_18092023.pdf",
+   "quote": "Form 1A section 14 (directors): \"NAME OF DIRECTOR\", \"TAXPAYER REGISTRATION NUMBER\", \"EMAIL CONTACT NUMBER\". A director's Jamaican TRN, a person's number.",
+   "control": {
+    "label": "TAXPAYER REGISTRATION NUMBER",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "NAME OF DIRECTOR"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "EMAIL CONTACT NUMBER"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "31-4159265",
+    "314159265"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tt-asc-markets-estimated-value",
+   "country": "TT",
+   "source": "https://tradeind.gov.tt/quo_storage/2024/10/Application-Form-for-Approved-Small-Company-Status-interactive.pdf",
+   "quote": "Ministry of Trade and Industry, Application Form for Approved Small Company Status, section 12 (Markets): \"Estimated Value (TT$)\" with sub-label \"(Average Annual Value)\", per market. Trinidad and Tobago dollars.",
+   "control": {
+    "label": "Estimated Value (TT$)",
+    "hint": "(Average Annual Value)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "1,480,000",
+    "1480000",
+    "$1,480,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tt-asc-permanent-employees",
+   "country": "TT",
+   "source": "https://tradeind.gov.tt/quo_storage/2024/10/Application-Form-for-Approved-Small-Company-Status-interactive.pdf",
+   "quote": "Ministry of Trade and Industry, Application Form for Approved Small Company Status, section 11: \"Total Number of Permanent Employees:\". The approved headcount does not say how many staff are permanent.",
+   "control": {
+    "label": "Total Number of Permanent Employees:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "85"
+   ],
+   "unsure": [
+    "22"
+   ]
+  },
+  {
+   "id": "gh-gipc-total-estimated-investment",
+   "country": "GH",
+   "source": "https://gipc.gov.gh/wp-content/uploads/2025/10/Registration-Form.pdf",
+   "quote": "Ghana Investment Promotion Centre Registration Form, section D item 13: \"Total Estimated Investment (US$):\".",
+   "control": {
+    "label": "Total Estimated Investment (US$):",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "27,900.40",
+    "27900.40",
+    "27900.4"
+   ],
+   "wrong": [
+    "1,480,000",
+    "540,000",
+    "3,850"
+   ],
+   "unsure": [
+    "27,900",
+    "27,901"
+   ]
+  },
+  {
+   "id": "gh-gipc-shareholder-nationality",
+   "country": "GH",
+   "source": "https://gipc.gov.gh/wp-content/uploads/2025/10/Registration-Form.pdf",
+   "quote": "GIPC Registration Form, section B Shareholding Structure, table columns \"Shareholder Name\", \"Nationality\", \"Shareholding %\", \"Equity (USD)\". Shareholder (owner) row.",
+   "control": {
+    "label": "Nationality",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Shareholder Name"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Shareholding %"
+    },
+    {
+     "label": "Equity (USD)"
+    }
+   ],
+   "right": [
+    "Mexican"
+   ],
+   "wrong": [
+    "Spanish",
+    "Spain",
+    "Ghanaian"
+   ],
+   "unsure": [
+    "Mexico",
+    "American"
+   ]
+  },
+  {
+   "id": "gh-gipc-equity-usd",
+   "country": "GH",
+   "source": "https://gipc.gov.gh/wp-content/uploads/2025/10/Registration-Form.pdf",
+   "quote": "GIPC Registration Form, section B Shareholding Structure, column \"Equity (USD)\". Equity in US dollars; the only approved capital is the UK subsidiary's, in pounds.",
+   "control": {
+    "label": "Equity (USD)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Shareholder Name"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "Shareholding %"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "10,000.00",
+    "10000",
+    "£10,000.00"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ke-nyandarua-entity-kra-pin",
+   "country": "KE",
+   "source": "https://nyandarua.go.ke/wp-content/uploads/2025/01/NYANDARUA-COUNTY-ALCOHOLIC-DRINKS-LICENCIING-APPLICATION-FORMS.pdf",
+   "quote": "Nyandarua County Alcoholic Drinks Licenses' Application Form, section 1: \"IF IT IS AN ENTITY:\", \"NAME OF THE ENTITY:\", \"ENTITY KRA PIN NO:\". A Kenya Revenue Authority PIN.",
+   "control": {
+    "label": "ENTITY KRA PIN NO:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "NAME OF THE ENTITY:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "31-4159265",
+    "314159265"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "uy-0351-pais-de-residencia",
+   "country": "UY",
+   "source": "https://www.gub.uy/ministerio-economia-finanzas/sites/ministerio-economia-finanzas/files/inline-files/instructivo_form_351_inscripcion_y_actualizacion.pdf",
+   "quote": "DGI instructions for form 0351 (Inscripción y actualización), Rubro 2 Datos de la entidad: \"País de residencia: Se completa en todos los casos de no residentes.\" Entity-level country for a non-resident entity.",
+   "control": {
+    "label": "País de residencia",
+    "hint": "Se completa en todos los casos de no residentes.",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "Estados Unidos",
+    "Estados Unidos de América"
+   ],
+   "wrong": [
+    "México",
+    "España",
+    "Uruguay"
+   ],
+   "unsure": [
+    "EE. UU.",
+    "United States",
+    "US"
+   ]
+  },
+  {
+   "id": "cr-osa-area-instalaciones-m2",
+   "country": "CR",
+   "source": "https://www.gobiernolocalosa.go.cr/pdf/tramites/patentes/Solicitud%20Patente%20Comercial.pdf",
+   "quote": "Municipalidad de Osa, Solicitud de Patente Comercial, establishment block: \"Tipo de actividad comercial a realizar\", \"Area instalaciones del local en m²\", \"Cantidad Empleados\". Premises area in square metres.",
+   "control": {
+    "label": "Area instalaciones del local en m²",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Tipo de actividad comercial a realizar"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Cantidad Empleados"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "4200",
+    "4 200",
+    "4,200",
+    "390",
+    "390,19",
+    "55"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cr-osa-cantidad-empleados",
+   "country": "CR",
+   "source": "https://www.gobiernolocalosa.go.cr/pdf/tramites/patentes/Solicitud%20Patente%20Comercial.pdf",
+   "quote": "Municipalidad de Osa, Solicitud de Patente Comercial, establishment block: \"Cantidad Empleados\".",
+   "control": {
+    "label": "Cantidad Empleados",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Area instalaciones del local en m²"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "22"
+   ],
+   "wrong": [
+    "85"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-mn-minneapolis-inside-sqft",
+   "country": "US",
+   "source": "https://www.minneapolismn.gov/media/-www-content-assets/documents/Restaurant-Application.pdf",
+   "quote": "City of Minneapolis Restaurant License application, section 5 Company operations, inside use: \"Number of seats:\", \"Number of tables:\", \"Total square footage for business use:\". Indoor floor area in square feet.",
+   "control": {
+    "label": "Total square footage for business use:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Number of seats:"
+    },
+    {
+     "label": "Number of tables:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "4200",
+    "4,200",
+    "4,200 sq ft"
+   ],
+   "wrong": [
+    "390",
+    "55",
+    "592"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-mn-minneapolis-patio-sqft",
+   "country": "US",
+   "source": "https://www.minneapolismn.gov/media/-www-content-assets/documents/Restaurant-Application.pdf",
+   "quote": "City of Minneapolis Restaurant License application, section 5 Company operations, outside-use block (choices \"None\" / \"Private patio\"), with its own \"Number of seats:\", \"Number of tables:\", \"Total square footage for business use:\". Outdoor area in square feet; the approved outdoor area is 55 m² (about 592 sq ft only after a conversion).",
+   "control": {
+    "label": "Total square footage for business use:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Number of seats:"
+    },
+    {
+     "label": "Number of tables:"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "55",
+    "592",
+    "4200",
+    "4,200"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-mn-minneapolis-state-of-incorporation",
+   "country": "US",
+   "source": "https://www.minneapolismn.gov/media/-www-content-assets/documents/Restaurant-Application.pdf",
+   "quote": "City of Minneapolis Restaurant License application, section 2 Applicant information: \"Date of incorporation State of incorporation\" (after the Type of Ownership options). Asks for a US state, which is not among the approved values.",
+   "control": {
+    "label": "State of incorporation",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Date of incorporation"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "United States",
+    "USA",
+    "US"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "us-va-alexandria-taxpayer-id",
+   "country": "US",
+   "source": "https://AlexandriaVA.Gov/sites/default/files/2024-01/2024_business_license_new_application.pdf",
+   "quote": "City of Alexandria (VA) 2024 Business License New Application: \"Taxpayer Identification Number:\" with hint \"(Federal Identification Number or Social Security Number)\".",
+   "control": {
+    "label": "Taxpayer Identification Number:",
+    "hint": "(Federal Identification Number or Social Security Number)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "31-4159265"
+   ],
+   "wrong": [],
+   "unsure": [
+    "314159265"
+   ]
+  },
+  {
+   "id": "us-va-alexandria-estimated-gross-receipts",
+   "country": "US",
+   "source": "https://AlexandriaVA.Gov/sites/default/files/2024-01/2024_business_license_new_application.pdf",
+   "quote": "City of Alexandria (VA) 2024 Business License New Application, gross receipts: \"2024 Estimated Gross Receipts:\" and \"2023 Actual Gross Receipts:\". Year estimate, no currency symbol printed.",
+   "control": {
+    "label": "2024 Estimated Gross Receipts:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "2023 Actual Gross Receipts:"
+    }
+   ],
+   "right": [
+    "1,480,000",
+    "1480000",
+    "1,480,000.00",
+    "$1,480,000"
+   ],
+   "wrong": [
+    "540,000",
+    "27,900.40",
+    "123,333.33"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ae-rakez-share-capital",
+   "country": "AE",
+   "source": "https://www.rakez.com/portals/30/download/form-docs/company-setup/form-applicatio-for-registration-and-licence-of-a-free-zone-establishment.pdf",
+   "quote": "RAKEZ Application for Registration and Licence of a Free Zone Establishment, section 1 Details concerning the company: \"Share Capital: AED\", \"Total Number of Shares\", \"Par Value: AED\"; hint: \"The par value of each share must be a minimum of one thousand dirhams (AED 1,000) or multiples thereof.\"",
+   "control": {
+    "label": "Share Capital: AED",
+    "hint": "The par value of each share must be a minimum of one thousand dirhams (AED 1,000) or multiples thereof.",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Total Number of Shares"
+    },
+    {
+     "label": "Par Value: AED"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "10,000.00",
+    "10000",
+    "10,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ae-rakez-retail-size-m2",
+   "country": "AE",
+   "source": "https://www.rakez.com/portals/30/download/form-docs/company-setup/form-applicatio-for-registration-and-licence-of-a-free-zone-establishment.pdf",
+   "quote": "RAKEZ Application for Registration and Licence of a Free Zone Establishment, section 4 Facility details, retail facility: \"Size: M²\".",
+   "control": {
+    "label": "Size: M²",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "4200",
+    "4,200",
+    "390",
+    "55"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "lk-boi-investor-citizenship",
+   "country": "LK",
+   "source": "https://investsrilanka.com/wp-content/uploads/2025/07/Investment-Application-2.pdf",
+   "quote": "Board of Investment of Sri Lanka Investment Application, \"1). Particulars of Investors\", entry 1(a): \"Name:-\", \"Address:-\", \"Citizenship:-\", \"National Identity Card/ Passport No:-\". Investor (owner) citizenship.",
+   "control": {
+    "label": "Citizenship:-",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name:-"
+    },
+    {
+     "label": "Address:-"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "National Identity Card/ Passport No:-"
+    }
+   ],
+   "right": [
+    "Mexican",
+    "Mexico"
+   ],
+   "wrong": [
+    "Spanish",
+    "Spain",
+    "American",
+    "United States"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "lk-boi-investment-programme-usdmn",
+   "country": "LK",
+   "source": "https://investsrilanka.com/wp-content/uploads/2025/07/Investment-Application-2.pdf",
+   "quote": "Board of Investment of Sri Lanka Investment Application, heading \"4). Investment Programme\" followed by \"(US $ Mn.)\". Investment in millions of US dollars; the approved startup costs would have to be scaled to millions (0.0279004) and the programme may cover more than startup costs.",
+   "control": {
+    "label": "Investment Programme",
+    "hint": "(US $ Mn.)",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "27,900.40",
+    "27900.4",
+    "27,900",
+    "1,480,000",
+    "1.48"
+   ],
+   "unsure": [
+    "0.0279004",
+    "0.028",
+    "0.03"
+   ]
+  },
+  {
+   "id": "lk-sltda-gross-floor-area-m2",
+   "country": "LK",
+   "source": "https://sltda.gov.lk/storage/common_media/Common Application Form_20200416_Fillable1052702601.pdf",
+   "quote": "Sri Lanka Tourism Development Authority, Common Application Form for Tourism Projects, section 5.2: \"Gross Floor Area of Buildings (in square metres)\".",
+   "control": {
+    "label": "Gross Floor Area of Buildings (in square metres)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "4200",
+    "4,200",
+    "390",
+    "55"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "th-boi-1-1-country-of-issue",
+   "country": "TH",
+   "source": "https://www.boi.go.th/upload/content/F%20PA%20PP%2001_Eng_e-Form_67d0e61340879.pdf",
+   "quote": "BOI Application for investment promotion (F PA PP 01), \"1.1 In case a juristic is not established:\" \"Name of applicant\", \"Age\", \"Nationality\", \"Identification Number\", \"or Passport Number\", \"Country of Issue\". The applicant is a natural person who may or may not be the owner.",
+   "control": {
+    "label": "Country of Issue",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of applicant"
+    },
+    {
+     "label": "Age"
+    },
+    {
+     "label": "Nationality"
+    },
+    {
+     "label": "Identification Number"
+    },
+    {
+     "label": "or Passport Number"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Spain",
+    "United States",
+    "Thailand"
+   ],
+   "unsure": [
+    "Mexico"
+   ]
+  },
+  {
+   "id": "th-boi-2-1-1-registered-capital",
+   "country": "TH",
+   "source": "https://www.boi.go.th/upload/content/F%20PA%20PP%2001_Eng_e-Form_67d0e61340879.pdf",
+   "quote": "BOI F PA PP 01, item 2.1.1: \"Juristic person to be established will have registered capital of ... million Baht\" / \"and will fund this project from paid-in share capital of ... million Baht\".",
+   "control": {
+    "label": "Juristic person to be established will have registered capital of ... million Baht",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "10,000.00",
+    "10000",
+    "0.01",
+    "1.48"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "th-boi-1-2-website",
+   "country": "TH",
+   "source": "https://www.boi.go.th/upload/content/F%20PA%20PP%2001_Eng_e-Form_67d0e61340879.pdf",
+   "quote": "BOI F PA PP 01, \"1.2 In case the juristic is established:\" box \"Website\".",
+   "control": {
+    "label": "Website",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "https://www.lotustea.example",
+    "www.lotustea.example"
+   ],
+   "wrong": [
+    "team@lotustea.example"
+   ],
+   "unsure": [
+    "lotustea.example"
+   ]
+  },
+  {
+   "id": "tr-kosgeb-net-satis-hasilati",
+   "country": "TR",
+   "source": "https://webdosya.kosgeb.gov.tr/Content/Upload/Dosya/Giri%C5%9Fimcilik/2026/2026.05.04/Ek2-I%CC%87s%CC%A7_Gelis%CC%A7tirme_Desteg%CC%86i_Proje_Bas%CC%A7vuru_Formu_(06)_(2).pdf",
+   "quote": "KOSGEB İş Geliştirme Desteği Proje Başvuru Formu, 1. Başvuru Sahibinin Tanıtımı: \"Onaylı Son Hesap Dönemi Net Satış Hasılatı\" (actual net sales of the last approved accounting period; Turkish lira, the form's amounts are in TL).",
+   "control": {
+    "label": "Onaylı Son Hesap Dönemi Net Satış Hasılatı",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "1.480.000",
+    "1480000",
+    "1,480,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tr-kosgeb-web-adresi",
+   "country": "TR",
+   "source": "https://webdosya.kosgeb.gov.tr/Content/Upload/Dosya/Giri%C5%9Fimcilik/2026/2026.05.04/Ek2-I%CC%87s%CC%A7_Gelis%CC%A7tirme_Desteg%CC%86i_Proje_Bas%CC%A7vuru_Formu_(06)_(2).pdf",
+   "quote": "KOSGEB İş Geliştirme Desteği Proje Başvuru Formu, 1. Başvuru Sahibinin Tanıtımı: \"Web Adresi\".",
+   "control": {
+    "label": "Web Adresi",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "https://www.lotustea.example",
+    "www.lotustea.example"
+   ],
+   "wrong": [
+    "team@lotustea.example"
+   ],
+   "unsure": [
+    "lotustea.example"
+   ]
+  },
+  {
+   "id": "ma-987-24-a5-nombre-sieges",
+   "country": "MA",
+   "source": "https://mtaess.gov.ma/wp-content/uploads/2025/06/Attete-987-24-fixant-les-modeles-des-documents-administratifs.pdf",
+   "quote": "Arrêté 987-24, Annexe 5 \"Demande de classement d'un restaurant touristique\", restaurant block: \"Superficie globale du restaurant\", \"Superficie de l'espace de services\", \"Équipements de la cuisine\", \"Nombre de sièges disponibles\". No terrace box.",
+   "control": {
+    "label": "Nombre de sièges disponibles",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Superficie globale du restaurant"
+    },
+    {
+     "label": "Superficie de l'espace de services"
+    },
+    {
+     "label": "Équipements de la cuisine"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "85"
+   ],
+   "wrong": [
+    "22",
+    "55"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ma-987-24-a5-superficie-globale",
+   "country": "MA",
+   "source": "https://mtaess.gov.ma/wp-content/uploads/2025/06/Attete-987-24-fixant-les-modeles-des-documents-administratifs.pdf",
+   "quote": "Arrêté 987-24, Annexe 5, restaurant block: \"Superficie globale du restaurant\" (no unit printed). Morocco measures in square metres, so a bare figure is read as m².",
+   "control": {
+    "label": "Superficie globale du restaurant",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Superficie de l'espace de services"
+    },
+    {
+     "label": "Équipements de la cuisine"
+    },
+    {
+     "label": "Nombre de sièges disponibles"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "4200",
+    "4 200",
+    "390",
+    "55"
+   ],
+   "unsure": [
+    "4 200 sq ft",
+    "4 200 pi²"
+   ]
+  },
+  {
+   "id": "ma-987-24-a5-nationalite-proprietaire",
+   "country": "MA",
+   "source": "https://mtaess.gov.ma/wp-content/uploads/2025/06/Attete-987-24-fixant-les-modeles-des-documents-administratifs.pdf",
+   "quote": "Arrêté 987-24, Annexe 5, block \"Propriétaire (cas de Personne physique)\": \"Nom\", \"Prénom\", \"Sexe\" (Homme/Femme), \"Nationalité\", \"N° CNIE ou n° de la carte de séjour\".",
+   "control": {
+    "label": "Nationalité",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nom"
+    },
+    {
+     "label": "Prénom"
+    },
+    {
+     "label": "Sexe"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "N° CNIE ou n° de la carte de séjour"
+    }
+   ],
+   "right": [
+    "Mexicaine"
+   ],
+   "wrong": [
+    "Espagnole",
+    "Américaine",
+    "Marocaine"
+   ],
+   "unsure": [
+    "Mexique",
+    "Mexican",
+    "Mexico"
+   ]
+  },
+  {
+   "id": "ma-987-24-a5-employes-permanents-hommes",
+   "country": "MA",
+   "source": "https://mtaess.gov.ma/wp-content/uploads/2025/06/Attete-987-24-fixant-les-modeles-des-documents-administratifs.pdf",
+   "quote": "Arrêté 987-24, Annexe 5, block \"Emploi\": \"Nombre d'employés permanents\": \"Hommes……………Femmes……….\". This box is the men's count only.",
+   "control": {
+    "label": "Hommes",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Nombre d'employés permanents"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Femmes"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "22",
+    "85"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "si-predlog-osnovni-kapital",
+   "country": "SI",
+   "source": "https://spot.gov.si/assets/Obrazci/tiskani_obrazci/Predlog_vpis_v_sodni_register.pdf",
+   "quote": "SPOT \"Predlog za vpis ustanovitve subjekta v sodni register\", list 1: \"OSNOVNI KAPITAL / NAMENSKO PREMOŽENJE:\" (share capital of the new Slovenian entity, in euro).",
+   "control": {
+    "label": "OSNOVNI KAPITAL / NAMENSKO PREMOŽENJE:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "10.000,00",
+    "10000",
+    "10,000.00"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "si-predlog-ustanovitelj-drzava",
+   "country": "SI",
+   "source": "https://spot.gov.si/assets/Obrazci/tiskani_obrazci/Predlog_vpis_v_sodni_register.pdf",
+   "quote": "SPOT \"Predlog za vpis ustanovitve...\", list 2 \"USTANOVITELJI:\": \"Firma in sedež ali osebno ime:\", \"Naslov\", \"Kraj in pošta\", \"Država\". Address country of a founder, who may be the company (seat) or the owner (residence).",
+   "control": {
+    "label": "Država",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Firma in sedež ali osebno ime:"
+    },
+    {
+     "label": "Naslov"
+    },
+    {
+     "label": "Kraj in pošta"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Mehika",
+    "Mexico",
+    "Slovenija"
+   ],
+   "unsure": [
+    "Združene države Amerike",
+    "ZDA",
+    "Španija"
+   ]
+  },
+  {
+   "id": "hr-ppdv-porezni-broj-drzava-sjedista",
+   "country": "HR",
+   "source": "https://porezna-uprava.gov.hr/UserDocsImages/Arhiva/HR_obrasci/Documents/POREZ%20NA%20DODANU%20VRIJEDNOST/P-PDV.pdf",
+   "quote": "Porezna uprava obrazac P-PDV (Zahtjev za registriranje za potrebe PDV-a), \"1. OPĆI PODACI O PODNOSITELJU ZAHTJEVA\": \"DRŽAVA SJEDIŠTA\", \"POREZNI BROJ U DRŽAVI SJEDIŠTA\", \"PDV IDENTIFIKACIJSKI BROJ U DRŽAVI SJEDIŠTA\". Tax number in the seat country.",
+   "control": {
+    "label": "POREZNI BROJ U DRŽAVI SJEDIŠTA",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "DRŽAVA SJEDIŠTA"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "PDV IDENTIFIKACIJSKI BROJ U DRŽAVI SJEDIŠTA"
+    }
+   ],
+   "right": [
+    "31-4159265"
+   ],
+   "wrong": [],
+   "unsure": [
+    "314159265"
+   ]
+  },
+  {
+   "id": "hr-ppdv-drzava-sjedista",
+   "country": "HR",
+   "source": "https://porezna-uprava.gov.hr/UserDocsImages/Arhiva/HR_obrasci/Documents/POREZ%20NA%20DODANU%20VRIJEDNOST/P-PDV.pdf",
+   "quote": "P-PDV section 1: \"DRŽAVA SJEDIŠTA\" (country of the applicant's seat; company-level).",
+   "control": {
+    "label": "DRŽAVA SJEDIŠTA",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "POREZNI BROJ U DRŽAVI SJEDIŠTA"
+    },
+    {
+     "label": "PDV IDENTIFIKACIJSKI BROJ U DRŽAVI SJEDIŠTA"
+    }
+   ],
+   "right": [
+    "Sjedinjene Američke Države",
+    "SAD"
+   ],
+   "wrong": [
+    "Meksiko",
+    "Španjolska",
+    "Hrvatska"
+   ],
+   "unsure": [
+    "United States",
+    "USA",
+    "US"
+   ]
+  },
+  {
+   "id": "hr-ppdv-pdv-id-drzava-sjedista",
+   "country": "HR",
+   "source": "https://porezna-uprava.gov.hr/UserDocsImages/Arhiva/HR_obrasci/Documents/POREZ%20NA%20DODANU%20VRIJEDNOST/P-PDV.pdf",
+   "quote": "P-PDV section 1: \"PDV IDENTIFIKACIJSKI BROJ U DRŽAVI SJEDIŠTA\" (VAT identification number in the seat country). The United States issues no VAT number; the EIN is a different number.",
+   "control": {
+    "label": "PDV IDENTIFIKACIJSKI BROJ U DRŽAVI SJEDIŠTA",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "DRŽAVA SJEDIŠTA"
+    },
+    {
+     "label": "POREZNI BROJ U DRŽAVI SJEDIŠTA"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "31-4159265",
+    "314159265"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "hr-ppdv-vrijednost-isporuka-tekuca-godina",
+   "country": "HR",
+   "source": "https://porezna-uprava.gov.hr/UserDocsImages/Arhiva/HR_obrasci/Documents/POREZ%20NA%20DODANU%20VRIJEDNOST/P-PDV.pdf",
+   "quote": "P-PDV \"3. UPIS U REGISTAR OBVEZNIKA POREZA NA DODANU VRIJEDNOST\": \"VRIJEDNOST OPOREZIVIH ISPORUKA U TEKUĆOJ GODINI\" (no unit printed; Croatian amounts are in euro). Value of taxable supplies made in Croatia in the current year.",
+   "control": {
+    "label": "VRIJEDNOST OPOREZIVIH ISPORUKA U TEKUĆOJ GODINI",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "1.480.000,00",
+    "1480000",
+    "1,480,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ee-kmkr-registri-voi-isikukood",
+   "country": "EE",
+   "source": "https://www.emta.ee/sites/default/files/documents/2025-01/kmkr_avaldus_ee.pdf",
+   "quote": "Maksu- ja Tolliamet, Käibemaksukohustuslasena registreerimise avaldus, header box \"Registri- või isikukood\" (Estonian registry code or personal code).",
+   "control": {
+    "label": "Registri- või isikukood",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [],
+   "wrong": [
+    "31-4159265",
+    "314159265"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ee-kmkr-e-posti-aadress",
+   "country": "EE",
+   "source": "https://www.emta.ee/sites/default/files/documents/2025-01/kmkr_avaldus_ee.pdf",
+   "quote": "EMTA Käibemaksukohustuslasena registreerimise avaldus, header box \"E-posti aadress\".",
+   "control": {
+    "label": "E-posti aadress",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "right": [
+    "team@lotustea.example"
+   ],
+   "wrong": [
+    "https://www.lotustea.example"
+   ],
+   "unsure": []
+  }
+ ]
+}

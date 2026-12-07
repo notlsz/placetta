@@ -41,7 +41,7 @@ import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
-import { dollarsInWords, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
+import { dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -52,6 +52,7 @@ import type { Doc } from "../src/model";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
+import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
 import { MAJOR_PLACE } from "../src/licenses/major";
@@ -309,6 +310,32 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (!!is && is[0] === want && (!want || is[1]) && notFoundPage(t) === want && sweepOk) || `${t.slice(0, 40)}: proof-read says ${JSON.stringify(is)}, the sweep's rule ${notFoundPage(t)}, its finding ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-06: Japan's law translation site began answering every link straight to a page with a short notice ("To access
+// the intended page, please start from the Home page."), and the sweep read three visa rules as changed: the nightly went
+// red. A notice that sends the reader to the home page, or says the session ran out, is a page not read, in both readers,
+// and the sweep asks a person to re-point the link at once; a real page that mentions a session, or a short page that
+// says the rule ended, is still read.
+{
+  const MENU = "Home Laws Search Dictionary Help Contact ".repeat(3);
+  const cases: [string, boolean][] = [
+    ["ご案内/Information 指定されたページにアクセスするには、トップページから開始してください。 To access the intended page, please start from the Home page.", true],
+    [`${MENU} Your session has expired. Please return to the home page to continue.`, true],
+    [`${MENU} Direct links to this page are not permitted.`, true],
+    [`Renew a license | State Board ${"A licensee renews online every two years and pays the renewal fee before the license lapses. ".repeat(45)} If your session has expired, sign in again.`, false],
+    ["The program has ended.", false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([m.walled(t) for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[0])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a notice to start from the home page is a page not read in both readers, and the sweep sends a person to re-point the link", cases.map((c, i) => [c[0], c[1], got[i]] as const), ([t, want, is]) => {
+    const proof = { id: "visa:x", url: "https://law.example.go.jp/view/1", quote: "Activities for sightseeing, recreation, sports, visiting relatives during a short stay.", checked: "2026-12-01" };
+    const f = sweepFinding(proof, { status: 200, text: `<html><body><p>${t}</p></body></html>` }, "2026-12-06");
+    const sweepOk = want ? f?.kind === "unreachable" && f.severity === "medium" && /home page/.test(f.repro) : f?.kind === "drift";
+    // the long real page is read by both (it is long enough for proof-read), and "The program has ended." is short enough
+    // that proof-read calls it unread by length (its own older rule); only the sweep's verdict is asked of it
+    const pyOk = t === "The program has ended." ? true : is === want;
+    return (gatePage(`<p>${t}</p>`) === want && pyOk && sweepOk) || `${t.slice(0, 50)}: gate ${gatePage(t)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
 // 2026-12-05: Thailand's Revenue Department answered its VAT page's address with the page on some requests and its own
 // "404" page on others, seconds apart. One retry called it gone on one run in three, and the page went on and off the
 // moved list with each run. A sentence found before whose page now calls itself not found is asked a few more times
@@ -460,6 +487,21 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const p = f.renewsProof!, c = renewalCycle(f.renews?.en), zh = renewalCycle(f.renews?.zh);
       return (!!f.renews?.en && !!f.renews.zh && agencyUrlOk(p.read) && /^https:\/\//.test(p.read) && p.quote.trim().split(/\s+/).length < 25 && /^\d{4}-\d{2}-\d{2}$/.test(p.checked)
         && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
+    // Dec 7: the day after the sources were re-read, every guide page was re-dated "Updated" today with nothing changed:
+    // "Sources checked December 6" had been the same text as the page's own day on the 6th, and was masked with it. A
+    // page keeps its day while what it says is the same, whatever day its sources were checked, and states both days truly.
+    forEvery("guide page: its Updated day moves only when what it says changes, and the day its sources were checked is stated as it is", ["2026-12-06", "2026-12-31", "2027-01-01", "2027-02-28", "2028-02-29", "2026-11-09"].flatMap(d => (["en", "zh"] as const).map(l => [d, l] as const)), ([built, l]) => {
+      const next = (iso: string, n: number) => new Date(Date.parse(iso + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+      const page = (today: string, seen: string, says = "takes 5 filings") => `<meta content="${today}"><p>Updated ${fmtDay(today, l)}</p><p>Sources checked ${seenDay(seen, l)}</p><p>${says}</p>`;
+      const first = datedPage(page(built, built), built, undefined), prev = { h: first.h, d: first.d };
+      const has = (out: string, updated: string, seen: string) => out === `<meta content="${updated}"><p>Updated ${fmtDay(updated, l)}</p><p>Sources checked ${fmtDay(seen, l)}</p><p>takes 5 filings</p>`;
+      for (const n of [1, 2, 30]) {
+        const later = next(built, n), same = datedPage(page(later, built), later, prev), rechecked = datedPage(page(later, later), later, prev), changed = datedPage(page(later, built, "takes 6 filings"), later, prev);
+        if (same.d !== built || !has(same.out, built, built)) return `${n} days on with nothing changed: dated ${same.d}`;
+        if (rechecked.d !== built || !has(rechecked.out, built, later)) return `${n} days on, sources checked again: dated ${rechecked.d}, ${rechecked.out}`;
+        if (changed.d !== later) return `${n} days on, saying something new: still dated ${changed.d}`;
+      }
+      return has(first.out, built, built) || first.out; });
     // Dec 5: the filing card hid "Yes" as "••••" under "Do you have employees working in California?": the secret
     // labels' pattern had "e?in" for EIN, which also reads the word "in". A value is hidden only when its label names a
     // secret, and then it shows its last four.

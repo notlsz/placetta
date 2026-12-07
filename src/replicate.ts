@@ -95,7 +95,7 @@ export function sourceFacts(w: Workspace, storeId: string): SourceFacts | null {
   const entity = factOf(w, /^entity( type)?$/i);
   // where the company was formed: its own registration (not a foreign one), else the state the entity fact names
   const home = w.entities?.[0]?.registrations.find(r => !r.foreign)?.state;
-  const named = entity ? (/\b(foreign|overseas|china|chinese|hong kong|境外|海外|中国)\b/i.test(entity) ? "abroad" : stateOf(entity)) : undefined;
+  const named = entity ? (/\b(foreign|overseas|china|chinese|hong kong)\b|境外|海外|中国/i.test(entity) ? "abroad" : stateOf(entity)) : undefined;
   const formedIn = home ?? named ?? (legal ? state : undefined);
   const owner = personName(factOf(w, /^owners?$|^member$|^owner name$|^responsible party$/i));
   const ein = !!factOf(w, /^ein$|^employer identification/i) || w.apps.some(a => a.status === "approved" && role(a) === "ein");

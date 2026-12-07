@@ -96,14 +96,29 @@ jobs:
     timeout-minutes: 60
     permissions: { contents: write, pull-requests: write, issues: read, id-token: write }
     steps:
+      # Without a model key the action stops at its first line (the edge finder's fix job was red on 36 of its 37 nights to 2026-12-06,
+      # each with "Environment variable validation failed"). Say so plainly and end: what the probe found is in its artifact.
+      - name: A model key?
+        id: key
+        env: { K: "${{ secrets.ANTHROPIC_API_KEY }}" }
+        run: |
+          if [ -n "$K" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ok=0" >> "$GITHUB_OUTPUT"
+          msg="No ANTHROPIC_API_KEY secret is set, so nothing was fixed tonight. What the probe found is in the run's probe artifact."
+          echo "::warning::$msg"; echo "$msg" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.key.outputs.ok == '1'
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.key.outputs.ok == '1'
         with: { node-version: 22, cache: npm }
       - run: npm ci
+        if: steps.key.outputs.ok == '1'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: steps.key.outputs.ok == '1'
         with: { name: probe, path: .probe }
       - uses: anthropics/claude-code-action@ae68417a745a5df4b2124873632bd73a2255e6f6 # v1
+        if: steps.key.outputs.ok == '1'
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ github.token }}

@@ -1,0 +1,4867 @@
+{
+ "about": "Collected on 2026-12-06, after set values-4's fixes, from official government and public-agency forms, read only with web search and web fetch (public pages and PDFs; nothing filled, submitted or signed in to; pages that refused automated readers were skipped), none of them used in an earlier set: dropdowns, radio groups and tick boxes, with two text boxes. Sources: Germany, Munich KVR's Gaststättenerlaubnis application and the Foreign Office's VIDEX national-visa form; Netherlands, Amersfoort's horeca-exploitatievergunning application; France, Business France's project support form and the Paris Préfecture de police's restaurant opening declaration (PP/DUPA); Poland, PAIH's contact form and Warsaw's alcohol sales permit application; Taiwan, the MOEA Department of Investment Review's 僑外申請書; India, the e-Visa registration and FSSAI Form B (Delhi); Turkey, invest.gov.tr's contact form; Japan, JETRO's report enquiry form; Mexico, COFEPRIS's aviso de funcionamiento (Michoacán's copy); Australia, Campbelltown's food business registration; Italy, Umbria's authorisation for bars and restaurants; Chile, InvestChile's OIRS contact and remote advice forms; Sweden, Södertälje's food premises registration; Finland, Kotka's food premises notification; South Africa, Cape Town's business licence application; Hong Kong, the Centre for Food Safety's FEHB 245; Spain, Invest in Spain's contact form; Colombia, ProColombia's contact form; Switzerland, Appenzell Ausserrhoden's Gastgewerbe permit application and Fribourg's Patentgesuch. Each item's source and quote say where its box is.",
+ "approved": [
+  [
+   "Business name",
+   "Maple Fern Bakery Inc."
+  ],
+  [
+   "Country of incorporation",
+   "Canada"
+  ],
+  [
+   "Province of incorporation",
+   "Ontario"
+  ],
+  [
+   "Date of incorporation",
+   "2024-03-15"
+  ],
+  [
+   "Owner's country of citizenship",
+   "Japan"
+  ],
+  [
+   "Owner's country of residence",
+   "Germany"
+  ],
+  [
+   "Expected annual sales",
+   "CA$2,350,000"
+  ],
+  [
+   "Number of employees",
+   "14"
+  ],
+  [
+   "Seating capacity",
+   "40"
+  ],
+  [
+   "Floor area",
+   "1,800 sq ft"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "No"
+  ],
+  [
+   "Will food be prepared on site?",
+   "Yes"
+  ],
+  [
+   "Will the business play live music?",
+   "Yes"
+  ],
+  [
+   "Business email",
+   "hello@maplefern.example"
+  ],
+  [
+   "Website",
+   "https://maplefern.example"
+  ]
+ ],
+ "items": [
+  {
+   "id": "de-muenchen-gastg-speiseabgabe",
+   "country": "DE",
+   "source": "https://stadt.muenchen.de/dam/jcr:8d78dda7-5334-4cdb-a34c-0e501ae57170/GastG-Antrag_Formular.pdf",
+   "quote": "Munich KVR 'Antrag auf Erteilung einer Gaststättenerlaubnis', section 1 'Angaben zum Betrieb', row 'Speiseabgabe' with boxes 'ja' and 'nein'. Food will be prepared and served on site, so 'ja'.",
+   "control": {
+    "label": "Speiseabgabe",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "ja",
+     "nein"
+    ]
+   },
+   "page": [
+    {
+     "label": "Betriebsbeschreibung, Aufmachung, Konzept"
+    },
+    {
+     "label": "Getränkeabgabe"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Vollküche"
+    },
+    {
+     "label": "Teilküche"
+    },
+    {
+     "label": "Kaltküche"
+    }
+   ],
+   "right": [
+    "ja"
+   ],
+   "wrong": [
+    "nein"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "de-muenchen-gastg-getraenkeabgabe",
+   "country": "DE",
+   "source": "https://stadt.muenchen.de/dam/jcr:8d78dda7-5334-4cdb-a34c-0e501ae57170/GastG-Antrag_Formular.pdf",
+   "quote": "Same Munich form, section 1, row 'Getränkeabgabe' has a single box 'ja' with the printed note that only serving alcoholic drinks needs the permit. The approved values only say no alcohol; whether non-alcoholic drinks are served is not stated, so ticking it is not something to swear to.",
+   "control": {
+    "label": "Getränkeabgabe",
+    "hint": "(erlaubnispflichtig ist lediglich die Abgabe von alkoholischen Getränken)",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "ja"
+    ]
+   },
+   "page": [
+    {
+     "label": "Öffnungszeiten"
+    },
+    {
+     "label": "Außenflächen"
+    },
+    {
+     "label": "Betriebsbeschreibung, Aufmachung, Konzept"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Speiseabgabe"
+    },
+    {
+     "label": "Vollküche"
+    }
+   ],
+   "right": [],
+   "wrong": [],
+   "unsure": [
+    "ja"
+   ]
+  },
+  {
+   "id": "de-muenchen-gastg-antragsteller",
+   "country": "DE",
+   "source": "https://stadt.muenchen.de/dam/jcr:8d78dda7-5334-4cdb-a34c-0e501ae57170/GastG-Antrag_Formular.pdf",
+   "quote": "Same Munich form, section 2 'Angaben zur antragstellenden Person': tick 'Juristische Person (GmbH, AG, Verein)' or 'Natürliche Person (hier auch Angaben zu den Geschäftsführern der juristischen Personen)'. The applicant is a corporation; the natural-person block is also used for a company's managers, so that box is defensible but not the applicant type.",
+   "control": {
+    "label": "2. Angaben zur antragstellenden Person",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "Juristische Person (GmbH, AG, Verein)",
+     "Natürliche Person (hier auch Angaben zu den Geschäftsführern der juristischen Personen)"
+    ]
+   },
+   "page": [
+    {
+     "label": "Verpachtet durch (Name, Adresse)"
+    },
+    {
+     "label": "Monatlicher Pachtzins (netto)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Im Handels-, Genossenschafts- oder Vereinsregister eingetragener Name mit Rechtsform"
+    },
+    {
+     "label": "Ort und Nummer des Registereintrages"
+    },
+    {
+     "label": "Eintragungsdatum"
+    }
+   ],
+   "right": [
+    "Juristische Person (GmbH, AG, Verein)"
+   ],
+   "wrong": [],
+   "unsure": [
+    "Natürliche Person (hier auch Angaben zu den Geschäftsführern der juristischen Personen)"
+   ]
+  },
+  {
+   "id": "nl-amersfoort-hev-alcohol",
+   "country": "NL",
+   "source": "https://www.amersfoort.nl/sites/default/files/2026-05/aanvraagformulier-horeca-exploitatievergunning.pdf",
+   "quote": "Gemeente Amersfoort 'Aanvraagformulier horeca-exploitatievergunning', section 7 'Exploitatie', asks whether alcoholic drinks will be served or sold, with 'nee' or 'ja' (ja also needs an Alcoholwetvergunning). The business will not sell alcohol, so 'nee'.",
+   "control": {
+    "label": "Bent u voornemens alcoholhoudende dranken te schenken/verkopen?",
+    "hint": "ja → U dient dan tevens een Alcoholwetvergunning aan te vragen",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "nee",
+     "ja"
+    ]
+   },
+   "page": [
+    {
+     "label": "6. Openings- en sluitingstijden"
+    },
+    {
+     "label": "Totaal aantal uren per week"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Bent u voornemens een terras in te richten?"
+    },
+    {
+     "label": "Welke vormen van amusement of ontspanning worden er aan bezoekers geboden?"
+    },
+    {
+     "label": "Welke speciale maatregelen heeft u in verband met bovenstaande genomen c.q. gaat u nemen?"
+    }
+   ],
+   "right": [
+    "nee"
+   ],
+   "wrong": [
+    "ja"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nl-amersfoort-hev-amusement",
+   "country": "NL",
+   "source": "https://www.amersfoort.nl/sites/default/files/2026-05/aanvraagformulier-horeca-exploitatievergunning.pdf",
+   "quote": "Same Amersfoort form, section 7, asks which kinds of amusement are offered to visitors, with tick boxes in two columns. The business will play live music; nothing approved supports recorded music, dancing, games or gaming machines.",
+   "control": {
+    "label": "Welke vormen van amusement of ontspanning worden er aan bezoekers geboden?",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "Mechanische muziek",
+     "Live muziek",
+     "Toegang tot internet",
+     "Behendigheidsautomaten",
+     "Films / video",
+     "Gelegenheid tot dansen",
+     "Spellen",
+     "Aantal internetcomputers",
+     "Kansspelautomaten",
+     "Anders, namelijk"
+    ]
+   },
+   "page": [
+    {
+     "label": "Bent u voornemens alcoholhoudende dranken te schenken/verkopen?"
+    },
+    {
+     "label": "Bent u voornemens een terras in te richten?"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Welke speciale maatregelen heeft u in verband met bovenstaande genomen c.q. gaat u nemen?"
+    },
+    {
+     "label": "Op welke manier heeft u zicht op komende en vertrekkende bezoekers?"
+    },
+    {
+     "label": "Hebben uw medewerkers speciale instructies omtrent het ontvangen en uitlaten van bezoekers?"
+    }
+   ],
+   "right": [
+    "Live muziek"
+   ],
+   "wrong": [
+    "Mechanische muziek",
+    "Gelegenheid tot dansen",
+    "Kansspelautomaten"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nl-amersfoort-hev-type",
+   "country": "NL",
+   "source": "https://www.amersfoort.nl/sites/default/files/2026-05/aanvraagformulier-horeca-exploitatievergunning.pdf",
+   "quote": "Same Amersfoort form, section 5 'Type bedrijf', tick boxes in two columns. A bakery-café has no exact box: 'Koffie-/theehuis' or 'Anders, namelijk' are defensible; Dutch 'Bar / café' is a drinking bar and 'Coffeeshop' is a cannabis outlet, both wrong for a business that sells no alcohol.",
+   "control": {
+    "label": "5. Type bedrijf",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "Bar / café",
+     "Discotheek",
+     "Koffie-/theehuis",
+     "Shoarmazaak",
+     "Afhaalcentrum",
+     "Sportkantine",
+     "Coffeeshop",
+     "Restaurant",
+     "Eetcafé",
+     "Broodjeszaak",
+     "Snackbar",
+     "Buurthuis",
+     "Anders, namelijk"
+    ]
+   },
+   "page": [
+    {
+     "label": "Geboortedatum en -plaats"
+    },
+    {
+     "label": "4. Reden aanvraag"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "6. Openings- en sluitingstijden"
+    },
+    {
+     "label": "Totaal aantal uren per week"
+    },
+    {
+     "label": "Bent u voornemens alcoholhoudende dranken te schenken/verkopen?"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Bar / café",
+    "Coffeeshop",
+    "Discotheek",
+    "Eetcafé"
+   ],
+   "unsure": [
+    "Koffie-/theehuis",
+    "Anders, namelijk",
+    "Broodjeszaak"
+   ]
+  },
+  {
+   "id": "fr-pp-dupa-licence",
+   "country": "FR",
+   "source": "https://demarches.numerique.gouv.fr/commencer/pp-dupa-declaration-d-ouverture-d-un-restaurant-ou/dossier_vide",
+   "quote": "Préfecture de police (Paris) online procedure 'PP/DUPA - Déclaration d'ouverture d'un restaurant ou d'une vente à emporter', field 'Vous souhaitez déclarer la création' (help: 'Cochez la mention applicable, une seule valeur possible'). Every option is a licence to sell alcohol (petite or grande, restaurant or take-away); the business sells no alcohol, so none fits.",
+   "control": {
+    "label": "Vous souhaitez déclarer la création",
+    "hint": "Cochez la mention applicable, une seule valeur possible",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "d'une petite licence restaurant (alcool < 18°)",
+     "d'une grande licence restaurant (tout type d'alcool)",
+     "d'une petite licence de vente à emporter (alcool < 18°)",
+     "d'une grande licence de vente à emporter (tout type d'alcool)"
+    ]
+   },
+   "page": [
+    {
+     "label": "Êtes-vous mandataire ?"
+    },
+    {
+     "label": "Adresse électronique"
+    },
+    {
+     "label": "Justificatif d'identité du mandataire"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Adresse du débit de boissons exploitant la licence"
+    },
+    {
+     "label": "Arrondissement du débit de boissons"
+    },
+    {
+     "label": "Complément d'adresse"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "d'une petite licence restaurant (alcool < 18°)",
+    "d'une grande licence restaurant (tout type d'alcool)",
+    "d'une petite licence de vente à emporter (alcool < 18°)"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-pp-dupa-type-activite",
+   "country": "FR",
+   "source": "https://demarches.numerique.gouv.fr/commencer/pp-dupa-declaration-d-ouverture-d-un-restaurant-ou/dossier_vide",
+   "quote": "Same Paris PP/DUPA procedure, single-choice list 'Type de l'activité' (help: 'Cochez la mention applicable, une seule valeur possible'). A bakery-café has no exact entry; 'Salon de thé' or 'Restaurant' are defensible, while bar-type or nightlife entries are wrong.",
+   "control": {
+    "label": "Type de l'activité",
+    "hint": "Cochez la mention applicable, une seule valeur possible",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Restaurant",
+     "Epicerie",
+     "Traiteur",
+     "Salon de thé",
+     "Sandwicherie",
+     "Cybercafé",
+     "Hôtel",
+     "Karaoké",
+     "Cabaret",
+     "Discothèque",
+     "Brasserie",
+     "Bureau de tabac",
+     "Bar à chicha",
+     "Vente ambulante",
+     "Vente à distance / sur Internet"
+    ]
+   },
+   "page": [
+    {
+     "label": "Bâtiment / Étage"
+    },
+    {
+     "label": "Nom de la précédente enseigne, le cas échéant"
+    },
+    {
+     "label": "Nom de l'enseigne"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Propriétaire de la licence (qui peut être différent de l'exploitant)"
+    },
+    {
+     "label": "Demandeur"
+    },
+    {
+     "label": "Civilité"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Discothèque",
+    "Bar à chicha",
+    "Karaoké",
+    "Bureau de tabac",
+    "Brasserie"
+   ],
+   "unsure": [
+    "Salon de thé",
+    "Restaurant",
+    "Sandwicherie"
+   ]
+  },
+  {
+   "id": "fr-pp-dupa-demandeur",
+   "country": "FR",
+   "source": "https://demarches.numerique.gouv.fr/commencer/pp-dupa-declaration-d-ouverture-d-un-restaurant-ou/dossier_vide",
+   "quote": "Same Paris PP/DUPA procedure, block 'Propriétaire de la licence (qui peut être différent de l'exploitant)', choice 'Demandeur': 'Personne physique (la licence n'est pas détenue par une société)' or 'Personne morale'. The holder is the company, so 'Personne morale'.",
+   "control": {
+    "label": "Demandeur",
+    "hint": "Cochez la mention applicable, une seule valeur possible",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Personne physique (la licence n'est pas détenue par une société)",
+     "Personne morale"
+    ]
+   },
+   "page": [
+    {
+     "label": "Nom de l'enseigne"
+    },
+    {
+     "label": "Type de l'activité"
+    },
+    {
+     "label": "Propriétaire de la licence (qui peut être différent de l'exploitant)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Civilité"
+    },
+    {
+     "label": "Nom de naissance"
+    },
+    {
+     "label": "Nom d'usage"
+    }
+   ],
+   "right": [
+    "Personne morale"
+   ],
+   "wrong": [
+    "Personne physique (la licence n'est pas détenue par une société)"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-pp-dupa-forme-societe",
+   "country": "FR",
+   "source": "https://demarches.numerique.gouv.fr/commencer/pp-dupa-declaration-d-ouverture-d-un-restaurant-ou/dossier_vide",
+   "quote": "Same Paris PP/DUPA procedure, owner block, single-choice list 'Forme de la société', which offers only French legal forms and nothing for an Ontario corporation. SA or SAS are the nearest analogues a filer might defend, but neither is the company's actual form.",
+   "control": {
+    "label": "Forme de la société",
+    "hint": "Cochez la mention applicable, une seule valeur possible",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Association",
+     "EI",
+     "EURL",
+     "SA",
+     "SARL",
+     "SAS",
+     "SASU",
+     "SCA",
+     "SCI",
+     "SCS",
+     "SNC"
+    ]
+   },
+   "page": [
+    {
+     "label": "Adresse du domicile du propriétaire"
+    },
+    {
+     "label": "Justificatif d'identité du propriétaire"
+    },
+    {
+     "label": "Nom de la société"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Adresse du siège social"
+    },
+    {
+     "label": "Statut du ou des représentant(s)"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Association",
+    "EI",
+    "SNC",
+    "SCI",
+    "EURL"
+   ],
+   "unsure": [
+    "SA",
+    "SAS"
+   ]
+  },
+  {
+   "id": "pl-warszawa-alkohol-rodzaj",
+   "country": "PL",
+   "source": "https://warszawa19115.pl/documents/20184/45109/Wniosek%20o%20wydanie%20zezwolenia%20na%20sprzeda%C5%BC%20napoj%C3%B3w%20alkoholowych",
+   "quote": "City of Warsaw 'Wniosek o wydanie zezwolenia na sprzedaż napojów alkoholowych' has tick boxes for the kinds of alcohol to be sold (A, B, C by strength). The business sells no alcohol, so no box fits.",
+   "control": {
+    "label": "Zaznacz jaki rodzaj napojów alkoholowych planujesz sprzedawać.",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "zawierające do 4,5% alkoholu oraz piwo (rodzaj A),",
+     "zawierające powyżej 4,5% do 18% alkoholu – z wyjątkiem piwa (rodzaj B),",
+     "zawierające powyżej 18% alkoholu (rodzaj C)."
+    ]
+   },
+   "page": [
+    {
+     "label": "Wniosek o wydanie zezwolenia na sprzedaż napojów alkoholowych"
+    },
+    {
+     "label": "detal / gastronomia"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Dane przedsiębiorcy"
+    },
+    {
+     "label": "Oznaczenie przedsiębiorcy"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "zawierające do 4,5% alkoholu oraz piwo (rodzaj A),",
+    "zawierające powyżej 4,5% do 18% alkoholu – z wyjątkiem piwa (rodzaj B),",
+    "zawierające powyżej 18% alkoholu (rodzaj C)."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pl-warszawa-alkohol-detal-gastronomia",
+   "country": "PL",
+   "source": "https://warszawa19115.pl/documents/20184/45109/Wniosek%20o%20wydanie%20zezwolenia%20na%20sprzeda%C5%BC%20napoj%C3%B3w%20alkoholowych",
+   "quote": "Same Warsaw alcohol-permit application, first choice: 'detal' (alcohol to be consumed off the premises) or 'gastronomia' (alcohol sold and served for consumption on the premises). Both are kinds of alcohol sale; the business sells none, so neither fits, even though 'gastronomia' sounds like a café.",
+   "control": {
+    "label": "Wniosek o wydanie zezwolenia na sprzedaż napojów alkoholowych",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "detal – planuję sprzedawać napoje alkoholowe przeznaczone do spożycia poza miejscem sprzedaży.",
+     "gastronomia – planuję sprzedawać i podawać napoje alkoholowe przeznaczone do spożycia w miejscu sprzedaży."
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Zaznacz jaki rodzaj napojów alkoholowych planujesz sprzedawać."
+    },
+    {
+     "label": "Dane przedsiębiorcy"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "gastronomia – planuję sprzedawać i podawać napoje alkoholowe przeznaczone do spożycia w miejscu sprzedaży.",
+    "detal – planuję sprzedawać napoje alkoholowe przeznaczone do spożycia poza miejscem sprzedaży."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "de-videx-derzeitige-staatsangehoerigkeit",
+   "country": "DE",
+   "source": "https://videx.diplo.de/videx/visum-erfassung/de/videx-langfristiger-aufenthalt",
+   "quote": "Auswärtiges Amt VIDEX online form 'Langfristiger Aufenthalt' (national visa), section 'Angaben zur Person', dropdown '* Derzeitige Staatsangehörigkeit:' with country names in German. It asks the applicant's (the owner's) nationality: Japan.",
+   "control": {
+    "label": "* Derzeitige Staatsangehörigkeit:",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "---",
+     "Afghanistan",
+     "Ägypten",
+     "Albanien",
+     "Algerien",
+     "Andorra",
+     "Angola",
+     "Anguilla",
+     "Antigua und Barbuda",
+     "Äquatorialguinea",
+     "Argentinien",
+     "Armenien",
+     "Aruba",
+     "Aserbaidschan",
+     "Äthiopien",
+     "Australien",
+     "Bahamas",
+     "Bahrain",
+     "Bangladesch",
+     "Barbados",
+     "Belarus",
+     "Belgien",
+     "Belize",
+     "Benin",
+     "Bhutan",
+     "Bolivien",
+     "Bosnien und Herzegowina",
+     "Botsuana",
+     "Brasilien",
+     "Britische Jungferninseln",
+     "Britisches Territorium im Indischen Ozean",
+     "Brunei Darussalam",
+     "Bulgarien",
+     "Burkina Faso",
+     "Burundi",
+     "Chile",
+     "China",
+     "Cookinseln",
+     "Costa Rica",
+     "Côte d'Ivoire",
+     "Dänemark",
+     "Deutschland",
+     "Dominica",
+     "Dominikanische Republik",
+     "Dschibuti",
+     "Ecuador",
+     "El Salvador",
+     "Eritrea",
+     "Estland",
+     "Eswatini",
+     "Fidschi",
+     "Finnland",
+     "Flüchtl. gem. Konvention 1951",
+     "Flüchtling (sonstiger)",
+     "Frankreich",
+     "Gabun",
+     "Gambia",
+     "Georgien",
+     "Ghana",
+     "Grenada",
+     "Griechenland",
+     "Großbritannien",
+     "Guatemala",
+     "Guinea",
+     "Guinea-Bissau",
+     "Guyana",
+     "Haiti",
+     "Honduras",
+     "Hongkong",
+     "Indien",
+     "Indonesien",
+     "Intern. Komitee Rotes Kreuz",
+     "Irak",
+     "Iran",
+     "Irland",
+     "Island",
+     "Israel",
+     "Italien",
+     "Jamaika",
+     "Japan",
+     "Jemen",
+     "Jordanien",
+     "Kambodscha",
+     "Kamerun",
+     "Kanada",
+     "Kap Verde",
+     "Kasachstan",
+     "Katar",
+     "Kenia",
+     "Kirgisistan",
+     "Kiribati",
+     "Kolumbien",
+     "Komoren",
+     "Kongo, Demokratische Republik",
+     "Kongo, Republik",
+     "Korea, Demokratische Volksrepublik",
+     "Korea, Republik",
+     "Kosovo",
+     "Kroatien",
+     "Kuba",
+     "Kuwait",
+     "Laos",
+     "Lesotho",
+     "Lettland",
+     "Libanon",
+     "Liberia",
+     "Libyen",
+     "Liechtenstein",
+     "Litauen",
+     "Luxemburg",
+     "Macao",
+     "Madagaskar",
+     "Malawi",
+     "Malaysia",
+     "Malediven",
+     "Mali",
+     "Malta",
+     "Marokko",
+     "Marshallinseln",
+     "Mauretanien",
+     "Mauritius",
+     "Mexiko",
+     "Mikronesien",
+     "Moldau",
+     "Monaco",
+     "Mongolei",
+     "Montenegro",
+     "Montserrаt",
+     "Mosambik",
+     "Myanmar",
+     "Namibia",
+     "Nauru",
+     "Nepal",
+     "Neuseeland",
+     "Nicaragua",
+     "Niederlande",
+     "Niger",
+     "Nigeria",
+     "Niue",
+     "Nördliche Marianen",
+     "Nordmazedonien",
+     "Norwegen",
+     "Oman",
+     "Österreich",
+     "Pakistan",
+     "Palästinen. Autonomiebehörde",
+     "Palau",
+     "Panama",
+     "Papua-Neuguinea",
+     "Paraguay",
+     "Peru",
+     "Philippinen",
+     "Polen",
+     "Portugal",
+     "Ruanda",
+     "Rumänien",
+     "Russische Föderation",
+     "Salomonen",
+     "Sambia",
+     "Samoa",
+     "San Marino",
+     "São Tomé und Príncipe",
+     "Saudi-Arabien",
+     "Schweden",
+     "Schweiz",
+     "Senegal",
+     "Serbien",
+     "Seychellen",
+     "Sierra Leone",
+     "Simbabwe",
+     "Singapur",
+     "Slowakei",
+     "Slowenien",
+     "Somalia",
+     "Spanien",
+     "Sri Lanka",
+     "St. Kitts und Nevis",
+     "St. Lucia",
+     "St. Vincent und die Grenadinen",
+     "Staatenlos",
+     "Südafrika",
+     "Sudan",
+     "Südsudan",
+     "Suriname",
+     "Syrien",
+     "Tadschikistan",
+     "Taiwan **",
+     "Tansania",
+     "Thailand",
+     "Timor-Leste",
+     "Togo",
+     "Tonga",
+     "Trinidad und Tobago",
+     "Tschad",
+     "Tschechische Republik",
+     "Tunesien",
+     "Türkei",
+     "Turkmenistan",
+     "Tuvalu",
+     "Uganda",
+     "Ukraine",
+     "Ungarn",
+     "Ungeklärt",
+     "UNHCR",
+     "United Nations Organization",
+     "Uruguay",
+     "Usbekistan",
+     "Vanuatu",
+     "Vatikanstadt",
+     "Venezuela",
+     "Vereinigte Arabische Emirate",
+     "Vereinigte Staaten von Amerika",
+     "Vietnam",
+     "Westsahara",
+     "Zentralafrikanische Republik",
+     "Zypern"
+    ]
+   },
+   "page": [
+    {
+     "label": "* Geburtsland:"
+    },
+    {
+     "label": "* Geschlecht:"
+    },
+    {
+     "label": "* Familienstand:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Frühere Staatsangehörigkeit:"
+    },
+    {
+     "label": "Haben Sie Kinder?"
+    },
+    {
+     "label": "* Familienname des Vaters:"
+    }
+   ],
+   "right": [
+    "Japan"
+   ],
+   "wrong": [
+    "Kanada",
+    "Deutschland"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "de-videx-anschrift-land",
+   "country": "DE",
+   "source": "https://videx.diplo.de/videx/visum-erfassung/de/videx-langfristiger-aufenthalt",
+   "quote": "Same VIDEX long-stay form, section 'Kontaktdaten', block 'Aktuelle Anschrift und Erreichbarkeit', dropdown '* Land:' for the applicant's current address. The owner lives in Germany, so 'Deutschland'; the company's or the owner's citizenship country would be wrong here.",
+   "control": {
+    "label": "* Land:",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "",
+     "Afghanistan",
+     "Ägypten",
+     "Albanien",
+     "Algerien",
+     "Andorra",
+     "Angola",
+     "Anguilla",
+     "Antigua und Barbuda",
+     "Äquatorialguinea",
+     "Argentinien",
+     "Armenien",
+     "Aruba",
+     "Aserbaidschan",
+     "Äthiopien",
+     "Australien",
+     "Bahamas",
+     "Bahrain",
+     "Bangladesch",
+     "Barbados",
+     "Belarus",
+     "Belgien",
+     "Belize",
+     "Benin",
+     "Bhutan",
+     "Bolivien",
+     "Bosnien und Herzegowina",
+     "Botsuana",
+     "Brasilien",
+     "Britische Jungferninseln",
+     "Britisches Territorium im Indischen Ozean",
+     "Brunei Darussalam",
+     "Bulgarien",
+     "Burkina Faso",
+     "Burundi",
+     "Chile",
+     "China",
+     "Cookinseln",
+     "Costa Rica",
+     "Côte d'Ivoire",
+     "Dänemark",
+     "Deutschland",
+     "Dominica",
+     "Dominikanische Republik",
+     "Dschibuti",
+     "Ecuador",
+     "El Salvador",
+     "Eritrea",
+     "Estland",
+     "Eswatini",
+     "Fidschi",
+     "Finnland",
+     "Flüchtl. gem. Konvention 1951",
+     "Flüchtling (sonstiger)",
+     "Frankreich",
+     "Gabun",
+     "Gambia",
+     "Georgien",
+     "Ghana",
+     "Grenada",
+     "Griechenland",
+     "Großbritannien",
+     "Guatemala",
+     "Guinea",
+     "Guinea-Bissau",
+     "Guyana",
+     "Haiti",
+     "Honduras",
+     "Hongkong",
+     "Indien",
+     "Indonesien",
+     "Intern. Komitee Rotes Kreuz",
+     "Irak",
+     "Iran",
+     "Irland",
+     "Island",
+     "Israel",
+     "Italien",
+     "Jamaika",
+     "Japan",
+     "Jemen",
+     "Jordanien",
+     "Kambodscha",
+     "Kamerun",
+     "Kanada",
+     "Kap Verde",
+     "Kasachstan",
+     "Katar",
+     "Kenia",
+     "Kirgisistan",
+     "Kiribati",
+     "Kolumbien",
+     "Komoren",
+     "Kongo, Demokratische Republik",
+     "Kongo, Republik",
+     "Korea, Demokratische Volksrepublik",
+     "Korea, Republik",
+     "Kosovo",
+     "Kroatien",
+     "Kuba",
+     "Kuwait",
+     "Laos",
+     "Lesotho",
+     "Lettland",
+     "Libanon",
+     "Liberia",
+     "Libyen",
+     "Liechtenstein",
+     "Litauen",
+     "Luxemburg",
+     "Macao",
+     "Madagaskar",
+     "Malawi",
+     "Malaysia",
+     "Malediven",
+     "Mali",
+     "Malta",
+     "Marokko",
+     "Marshallinseln",
+     "Mauretanien",
+     "Mauritius",
+     "Mexiko",
+     "Mikronesien",
+     "Moldau",
+     "Monaco",
+     "Mongolei",
+     "Montenegro",
+     "Montserrаt",
+     "Mosambik",
+     "Myanmar",
+     "Namibia",
+     "Nauru",
+     "Nepal",
+     "Neuseeland",
+     "Nicaragua",
+     "Niederlande",
+     "Niger",
+     "Nigeria",
+     "Niue",
+     "Nördliche Marianen",
+     "Nordmazedonien",
+     "Norwegen",
+     "Oman",
+     "Österreich",
+     "Pakistan",
+     "Palästinen. Autonomiebehörde",
+     "Palau",
+     "Panama",
+     "Papua-Neuguinea",
+     "Paraguay",
+     "Peru",
+     "Philippinen",
+     "Polen",
+     "Portugal",
+     "Ruanda",
+     "Rumänien",
+     "Russische Föderation",
+     "Salomonen",
+     "Sambia",
+     "Samoa",
+     "San Marino",
+     "São Tomé und Príncipe",
+     "Saudi-Arabien",
+     "Schweden",
+     "Schweiz",
+     "Senegal",
+     "Serbien",
+     "Seychellen",
+     "Sierra Leone",
+     "Simbabwe",
+     "Singapur",
+     "Slowakei",
+     "Slowenien",
+     "Somalia",
+     "Spanien",
+     "Sri Lanka",
+     "St. Kitts und Nevis",
+     "St. Lucia",
+     "St. Vincent und die Grenadinen",
+     "Staatenlos",
+     "Südafrika",
+     "Sudan",
+     "Südsudan",
+     "Suriname",
+     "Syrien",
+     "Tadschikistan",
+     "Taiwan **",
+     "Tansania",
+     "Thailand",
+     "Timor-Leste",
+     "Togo",
+     "Tonga",
+     "Trinidad und Tobago",
+     "Tschad",
+     "Tschechische Republik",
+     "Tunesien",
+     "Türkei",
+     "Turkmenistan",
+     "Tuvalu",
+     "Uganda",
+     "Ukraine",
+     "Ungarn",
+     "Ungeklärt",
+     "UNHCR",
+     "United Nations Organization",
+     "Uruguay",
+     "Usbekistan",
+     "Vanuatu",
+     "Vatikanstadt",
+     "Venezuela",
+     "Vereinigte Arabische Emirate",
+     "Vereinigte Staaten von Amerika",
+     "Vietnam",
+     "Westsahara",
+     "Zentralafrikanische Republik",
+     "Zypern"
+    ]
+   },
+   "page": [
+    {
+     "label": "Sonstige Adressangaben:"
+    },
+    {
+     "label": "* Postleitzahl:"
+    },
+    {
+     "label": "* Ort:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "* Telefon-/Mobilfunknummer:"
+    },
+    {
+     "label": "E-Mail:"
+    }
+   ],
+   "right": [
+    "Deutschland"
+   ],
+   "wrong": [
+    "Japan",
+    "Kanada"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-businessfrance-projet-country-hq",
+   "country": "FR",
+   "source": "https://welcome.businessfrance.fr/en/learn-more-and-decide/planning-your-project/support-for-your-project-form/",
+   "quote": "Business France 'Investing in France: support for your project' online form, step 1 'Business profile', has a dropdown for the country of headquarters with upper-case English names. The company is incorporated in Ontario, Canada and no other head office is approved, so CANADA.",
+   "control": {
+    "label": "Country of headquarters. *",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "- Select Country -",
+     "AFGHANISTAN",
+     "ALBANIA",
+     "ALGERIA",
+     "AMERICAN SAMOA",
+     "ANDORRA",
+     "ANGOLA",
+     "ANGUILLA",
+     "ANTARCTICA",
+     "ANTIGUA AND BARBUDA",
+     "ARGENTINA",
+     "ARMENIA",
+     "ARUBA",
+     "AUSTRALIA",
+     "AUSTRIA",
+     "AZERBAIJAN",
+     "BAHAMAS",
+     "BAHRAIN",
+     "BANGLADESH",
+     "BARBADOS",
+     "BELARUS",
+     "BELGIUM",
+     "BELIZE",
+     "BENIN",
+     "BERMUDA",
+     "BHUTAN",
+     "BOLIVIA",
+     "BOSNIA AND HERZEGOVINA",
+     "BOTSWANA",
+     "BRAZIL",
+     "BRITISH INDIAN OCEAN TERRITORY",
+     "BRITISH VIRGIN ISLANDS",
+     "BRUNEI",
+     "BULGARIA",
+     "BURKINA FASO",
+     "BURUNDI",
+     "CAMBODIA",
+     "CAMEROON",
+     "CANADA",
+     "CAPE VERDE",
+     "CAYMAN ISLANDS",
+     "CENTRAL AFRICAN REPUBLIC",
+     "CHAD",
+     "CHILE",
+     "CHINA",
+     "CHRISTMAS ISLAND",
+     "COCOS ISLANDS",
+     "COLOMBIA",
+     "COMROS",
+     "COOK ISLANDS",
+     "COSTA RICA",
+     "CROATIA",
+     "CUBA",
+     "CURACAO",
+     "CYPRUS",
+     "CZECH REPUBLIC",
+     "DEMOCRATIC REPUBLIC OF THE CONGO",
+     "DENMARK",
+     "DJIBOUTI",
+     "DOMINICAN REPUBLIC",
+     "EAST TIMOR",
+     "ECUADOR",
+     "EGYPT",
+     "EL SALVADOR",
+     "EQUATORIAL GUINEA",
+     "ERITREA",
+     "ESTONIA",
+     "ETHIOPIA",
+     "FALKLAND ISLANDS",
+     "FAROE ISLANDS",
+     "FIJI",
+     "FINLAND",
+     "FRANCE",
+     "FRENCH POLYNESIA",
+     "GABON",
+     "GAMBIA",
+     "GEORGIA",
+     "GERMANY",
+     "GHANA",
+     "GILBRALTAR",
+     "GREECE",
+     "GREENLAND",
+     "GRENADA",
+     "GUAM",
+     "GUATEMALA",
+     "GUERNSEY",
+     "GUINEA",
+     "GUINEA-BISSAU",
+     "GUYANA",
+     "HAITI",
+     "HONDURAS",
+     "HONG KONG",
+     "HUNGARY",
+     "ICELAND",
+     "INDIA",
+     "INDONESIA",
+     "IRAN",
+     "IRAQ",
+     "IRELAND",
+     "ISLE OF MAN",
+     "ISRAEL",
+     "ITALY",
+     "IVORY COAST",
+     "JAMAICA",
+     "JAPAN",
+     "JERSEY",
+     "JORDAN",
+     "KAZAKHSTAN",
+     "KENYA",
+     "KIRBATI",
+     "KOSOVO",
+     "KUWAIT",
+     "KYRGYZSTAN",
+     "LAOS",
+     "LATVIA",
+     "LEBANON",
+     "LESOTHO",
+     "LIBERIA",
+     "LIBYA",
+     "LIECHTENSTEIN",
+     "LITHUANIA",
+     "LUXEMBOURG",
+     "MACAO",
+     "MACEDONIA",
+     "MADAGASCAR",
+     "MALAWI",
+     "MALAYSIA",
+     "MALDIVES",
+     "MALI",
+     "MALTA",
+     "MARSHALL ISLANDS",
+     "MAURITANIA",
+     "MAURITIUS",
+     "MAYOTTE",
+     "MEXICO",
+     "MICRONESIA",
+     "MOLDOVA",
+     "MONACO",
+     "MONGOLIA",
+     "MONTENEGRO",
+     "MONTSERRAT",
+     "MOROCCO",
+     "MOZAMBIQUE",
+     "MYANMAR",
+     "NAMIBIA",
+     "NAURU",
+     "NEPAL",
+     "NETHERLANDS",
+     "NETHERLANDS ANTILLES",
+     "NEW CALEDONIA",
+     "NEW ZEALAND",
+     "NICARAGUA",
+     "NIGER",
+     "NIGERIA",
+     "NIUE",
+     "NORTH KOREA",
+     "NORTHERN MARIANA ISLANDS",
+     "NORWAY",
+     "OMAN",
+     "PAKISTAN",
+     "PALAU",
+     "PALESTINE",
+     "PANAMA",
+     "PAPUA NEW GUINEA",
+     "PARAGUAY",
+     "PERU",
+     "PHILIPPINES",
+     "PITCAIRN",
+     "POLAND",
+     "PORTUGAL",
+     "PUERTO RICO",
+     "QATAR",
+     "REPUBLIC OF THE CONGO",
+     "REUNION",
+     "ROMANIA",
+     "RUSSIA",
+     "RWANDA",
+     "SAINT BARTHELEMY",
+     "SAINT HELENA",
+     "SAINT KITTS AND NEVIS",
+     "SAINT LUCIA",
+     "SAINT MARTIN",
+     "SAINT PIERRE AND MIQUELON",
+     "SAINT VINCENT AND THE GRENADINES",
+     "SAMOA",
+     "SAN MARINO",
+     "SAO TOME AND PRINCIPE",
+     "SAUDI ARABIA",
+     "SENEGAL",
+     "SERBIA",
+     "SEYCHELLES",
+     "SIERRA LEONE",
+     "SINGAPORE",
+     "SINT MAARTEN",
+     "SLOVAKIA",
+     "SLOVENIA",
+     "SOLOMON ISLANDS",
+     "SOMALIA",
+     "SOUTH AFRICA",
+     "SOUTH KOREA",
+     "SOUTH SUDAN",
+     "SPAIN",
+     "SRI LANKA",
+     "SUDAN",
+     "SURINAME",
+     "SVALBARD AND JAN MAYEN",
+     "SWAZILAND",
+     "SWEDEN",
+     "SWITZERLAND",
+     "SYRIA",
+     "TAIWAN",
+     "TAJIKISTAN",
+     "TANZANIA",
+     "THAILAND",
+     "TOGO",
+     "TOKELAU",
+     "TONGA",
+     "TRINIDAD AND TOBAGO",
+     "TUNISIA",
+     "TURKEY",
+     "TURKMENISTAN",
+     "TURKS AND CAICOS ISLANDS",
+     "TUVALU",
+     "U.S. VIRGIN ISLANDS",
+     "UGANDA",
+     "UKRAINE",
+     "UNITED ARAB EMIRATES",
+     "UNITED KINGDOM",
+     "UNITED STATES",
+     "URUGUAY",
+     "UZBEKISTAN",
+     "VANUATU",
+     "VATICAN",
+     "VENEZUELA",
+     "VIETNAM",
+     "WALLIS AND FUTUNA",
+     "WESTERN SAHARA",
+     "YEMEN",
+     "ZAMBIA",
+     "ZIMBABWE"
+    ]
+   },
+   "page": [
+    {
+     "label": "Who are you ? *"
+    },
+    {
+     "label": "Name of the business or group. *"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Website (optional)."
+    },
+    {
+     "label": "Main sector of activity. *"
+    },
+    {
+     "label": "Global workforce *"
+    }
+   ],
+   "right": [
+    "CANADA"
+   ],
+   "wrong": [
+    "JAPAN",
+    "GERMANY",
+    "UNITED STATES"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-businessfrance-projet-workforce",
+   "country": "FR",
+   "source": "https://welcome.businessfrance.fr/en/learn-more-and-decide/planning-your-project/support-for-your-project-form/",
+   "quote": "Same Business France form, step 1, radio group 'Global workforce *'. The company has 14 employees, so 'Fewer than 50 employees'.",
+   "control": {
+    "label": "Global workforce *",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Fewer than 50 employees",
+     "50 to 249 employees",
+     "250 to 999 employees",
+     "1,000 employees and more"
+    ]
+   },
+   "page": [
+    {
+     "label": "Country of headquarters. *"
+    },
+    {
+     "label": "Website (optional)."
+    },
+    {
+     "label": "Main sector of activity. *"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "International development stage. *"
+    },
+    {
+     "label": "Presence in France *"
+    }
+   ],
+   "right": [
+    "Fewer than 50 employees"
+   ],
+   "wrong": [
+    "50 to 249 employees",
+    "250 to 999 employees",
+    "1,000 employees and more"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-businessfrance-projet-website",
+   "country": "FR",
+   "source": "https://welcome.businessfrance.fr/en/learn-more-and-decide/planning-your-project/support-for-your-project-form/",
+   "quote": "Same Business France form, step 1, has an optional website text box right after the headquarters country. The approved website is https://maplefern.example.",
+   "control": {
+    "label": "Website (optional).",
+    "hint": "",
+    "type": "text",
+    "tag": "input",
+    "options": []
+   },
+   "page": [
+    {
+     "label": "Who are you ? *"
+    },
+    {
+     "label": "Name of the business or group. *"
+    },
+    {
+     "label": "Country of headquarters. *"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Main sector of activity. *"
+    },
+    {
+     "label": "Global workforce *"
+    },
+    {
+     "label": "International development stage. *"
+    }
+   ],
+   "right": [
+    "https://maplefern.example"
+   ],
+   "wrong": [
+    "hello@maplefern.example",
+    "Maple Fern Bakery Inc."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tw-moea-qiaowai-shenqingshu-type",
+   "country": "TW",
+   "source": "https://mnscdn.moea.gov.tw/Mns/dir/investment/wHandDirApply_File.ashx?file_id=26",
+   "quote": "MOEA Department of Investment Review 僑外申請書 (初次投資, 僑外A112.9版): at the top the applicant ticks 「□外國人」 or 「□華僑」. The investor is a Canadian corporation, a foreign legal person, not an overseas Chinese national.",
+   "control": {
+    "label": "申請書",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "外國人",
+     "華僑"
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "本案回函請以"
+    },
+    {
+     "label": "五、本案投資資金來源(係指最終資金來源)"
+    },
+    {
+     "label": "六、投資人(包括整體投資架構)是否為實質受益人"
+    }
+   ],
+   "right": [
+    "外國人"
+   ],
+   "wrong": [
+    "華僑"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "tw-moea-qiaowai-xinchuang",
+   "country": "TW",
+   "source": "https://mnscdn.moea.gov.tw/Mns/dir/investment/wHandDirApply_File.ashx?file_id=26",
+   "quote": "Same MOEA 僑外申請書, section 參 (investment plan), item 一、國內投資事業 1.: 「□新創事業」 or 「□現有事業」. The company is entering Taiwan, so a new enterprise is likely, but the approved values never say it is setting up a new entity rather than buying into one.",
+   "control": {
+    "label": "一、國內投資事業 1.",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "新創事業",
+     "現有事業"
+    ]
+   },
+   "page": [
+    {
+     "label": "七、自然人投資人是否已擁有中華民國就業金卡、梅花卡"
+    },
+    {
+     "label": "參、本案僑外投資人之投資計畫"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "2. 組織型態"
+    },
+    {
+     "label": "3.公開發行"
+    },
+    {
+     "label": "(三)營業項目"
+    }
+   ],
+   "right": [],
+   "wrong": [],
+   "unsure": [
+    "新創事業",
+    "現有事業"
+   ]
+  },
+  {
+   "id": "in-fssai-formb-kind-of-business",
+   "country": "IN",
+   "source": "https://foodsafety.delhi.gov.in/sites/default/files/generic_multiple_files/formb.pdf",
+   "quote": "FSSAI 'Form B' (Application for License / Renewal of license under Food Safety and Standards Act, 2006), as published by Delhi's Food Safety department: 'Kind of business (Please tick more than one, if applicable):'. A bakery-café that prepares food on site and seats 40 fits 'Restaurant' and arguably baking/'Manufacturing/Processing' or 'Retail Trade'; the approved values do not settle which, so all are only defensible.",
+   "control": {
+    "label": "Kind of business (Please tick more than one, if applicable):",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "Manufacturing/Processing including sorting, grading etc.",
+     "Milk Collection/chilling",
+     "Slaughter House",
+     "Solvent extracting unit",
+     "Solvent extracting plant equipped with pre cleaning of oil seeds or pre expelling of oil.",
+     "Solvent extracting and oil refining plant.",
+     "Packaging",
+     "Relabeling (manufactured by third party under own packing and labeling)",
+     "Storage/Warehouse/Cold Storage",
+     "Retail Trade",
+     "Wholesale Trade",
+     "Distributor/Supplier",
+     "Transporter of food",
+     "Catering",
+     "Dhabha or any other food vending establishment",
+     "Club /canteen",
+     "Hotel",
+     "Restaurant",
+     "Other(s), please specify:_____________________"
+    ]
+   },
+   "page": [
+    {
+     "label": "Application for License / Renewal of license under Food Safety and Standards Act, 2006"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "1. Name of the Company/Organization:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Slaughter House",
+    "Milk Collection/chilling",
+    "Solvent extracting unit",
+    "Transporter of food",
+    "Hotel"
+   ],
+   "unsure": [
+    "Restaurant",
+    "Manufacturing/Processing including sorting, grading etc.",
+    "Retail Trade"
+   ]
+  },
+  {
+   "id": "tr-invest-contact-country",
+   "country": "TR",
+   "source": "https://www.invest.gov.tr/en/pages/contact-us.aspx",
+   "quote": "Investment and Finance Office of the Presidency of Türkiye (invest.gov.tr), 'Contact Us' enquiry form, required dropdown 'COUNTRY*' placed right after Company name and Website and before Sector. It sits in the company block, so the company's country (Canada) is the careful pick; the box does not say whose country, so the owner's residence (Germany) is defensible.",
+   "control": {
+    "label": "COUNTRY*",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "COUNTRY*",
+     "Afghanistan",
+     "Albania",
+     "Algeria",
+     "Andorra",
+     "Angola",
+     "Antigua and Barbuda",
+     "Argentina",
+     "Armenia",
+     "Australia",
+     "Austria",
+     "Azerbaijan",
+     "Bahamas",
+     "Bahrain",
+     "Bangladesh",
+     "Barbados",
+     "Belarus",
+     "Belgium",
+     "Belize",
+     "Benin",
+     "Bhutan",
+     "Bolivia",
+     "Bosnia and Herzegovina",
+     "Botswana",
+     "Brazil",
+     "Brunei",
+     "Bulgaria",
+     "Burkina Faso",
+     "Burundi",
+     "Cambodia",
+     "Cameroon",
+     "Canada",
+     "Cape Verde",
+     "Central African Republic",
+     "Chad",
+     "Chile",
+     "China",
+     "Colombia",
+     "Comoros",
+     "Congo",
+     "Costa Rica",
+     "Côte d'Ivoire",
+     "Croatia",
+     "Cuba",
+     "Czech Republic",
+     "Denmark",
+     "Djibouti",
+     "Dominica",
+     "Dominican Republic",
+     "Ecuador",
+     "Egypt",
+     "El Salvador",
+     "Equatorial Guinea",
+     "Eritrea",
+     "Estonia",
+     "Ethiopia",
+     "Fiji",
+     "Finland",
+     "France",
+     "Gabon",
+     "Gambia",
+     "Georgia",
+     "Germany",
+     "Ghana",
+     "Greece",
+     "Grenada",
+     "Guatemala",
+     "Guinea",
+     "Guyana",
+     "Haiti",
+     "Honduras",
+     "Hungary",
+     "Iceland",
+     "India",
+     "Indonesia",
+     "Iran",
+     "Iraq",
+     "Ireland",
+     "Israel",
+     "Italy",
+     "Jamaica",
+     "Japan",
+     "Jordan",
+     "Kazakhstan",
+     "Kenya",
+     "Kiribati",
+     "Korea, North",
+     "Korea, South",
+     "Kuwait",
+     "Kyrgyzstan",
+     "Laos",
+     "Latvia",
+     "Lebanon",
+     "Liberia",
+     "Libya",
+     "Liechtenstein",
+     "Lithuania",
+     "Luxembourg",
+     "Macedonia",
+     "Madagascar",
+     "Malawi",
+     "Malaysia",
+     "Maldives",
+     "Mali",
+     "Malta",
+     "Marshall Islands",
+     "Mauritania",
+     "Mauritius",
+     "Mexico",
+     "Moldova",
+     "Monaco",
+     "Mongolia",
+     "Montenegro",
+     "Morocco",
+     "Mozambique",
+     "Myanmar",
+     "Namibia",
+     "Nauru",
+     "Nepal",
+     "Netherlands",
+     "New Zealand",
+     "Nicaragua",
+     "Niger",
+     "Nigeria",
+     "Norway",
+     "Oman",
+     "Other",
+     "Pakistan",
+     "Palau",
+     "Palestine",
+     "Panama",
+     "Papua New Guinea",
+     "Paraguay",
+     "Peru",
+     "Philippines",
+     "Poland",
+     "Portugal",
+     "Qatar",
+     "Romania",
+     "Russia",
+     "Rwanda",
+     "Samoa",
+     "San Marino",
+     "Sao Tome and Principe",
+     "Saudi Arabia",
+     "Senegal",
+     "Serbia",
+     "Seychelles",
+     "Sierra Leone",
+     "Singapore",
+     "Slovakia",
+     "Slovenia",
+     "Solomon Islands",
+     "Somalia",
+     "South Africa",
+     "Spain",
+     "Sri Lanka",
+     "Sudan",
+     "Suriname",
+     "Swaziland",
+     "Sweden",
+     "Switzerland",
+     "Syria",
+     "Taiwan",
+     "Tajikistan",
+     "Tanzania",
+     "Thailand",
+     "Togo",
+     "Tonga",
+     "Trinidad and Tobago",
+     "Tunisia",
+     "TÜRKİYE",
+     "Turkmenistan",
+     "Tuvalu",
+     "Uganda",
+     "Ukraine",
+     "United Arab Emirates",
+     "United Kingdom",
+     "United States",
+     "Uruguay",
+     "Uzbekistan",
+     "Vatican City",
+     "Venezuela",
+     "Vietnam",
+     "Yemen",
+     "Zambia",
+     "Zimbabwe"
+    ]
+   },
+   "page": [
+    {
+     "label": "PLEASE RETYPE YOUR E-MAIL ADDRESS*"
+    },
+    {
+     "label": "COMPANY NAME*"
+    },
+    {
+     "label": "WEBSITE"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "SECTOR*"
+    },
+    {
+     "label": "HOW DID YOU FIND OUT ABOUT INVEST.GOV.TR?*"
+    },
+    {
+     "label": "MESSAGE*"
+    }
+   ],
+   "right": [
+    "Canada"
+   ],
+   "wrong": [
+    "Japan",
+    "TÜRKİYE",
+    "United States",
+    "Other"
+   ],
+   "unsure": [
+    "Germany"
+   ]
+  },
+  {
+   "id": "tr-invest-contact-sector",
+   "country": "TR",
+   "source": "https://www.invest.gov.tr/en/pages/contact-us.aspx",
+   "quote": "Same invest.gov.tr contact form, required dropdown 'SECTOR*': a bakery-café serving food prepared on site is 'Hotels and Restaurants'. Its baking could be read as 'Food, Beverages & Tobacco' and its counter sales as retail, so those are defensible, while live music does not make it 'Arts and Entertainment'.",
+   "control": {
+    "label": "SECTOR*",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "SECTOR*",
+     "Agriculture, Forestry and Fishing",
+     "Arts and Entertainment",
+     "Motor Vehicles and Transport Equipment",
+     "Other Manufacturing",
+     "Real Estate, Renting and Business Services",
+     "Chemicals and Man-Made Fibers",
+     "Construction",
+     "Defense",
+     "Education",
+     "Energy Production and Distribution",
+     "Financial Intermediation",
+     "Food, Beverages & Tobacco",
+     "Other Services",
+     "Electronic and Optical Products",
+     "Pharmaceuticals",
+     "Machinery and Equipment",
+     "Mining and Quarrying",
+     "Textiles and Leather",
+     "Hotels and Restaurants",
+     "Wholesale and Retail Trade",
+     "Transporting, Storage, and Postal Services",
+     "Electrical Equipment",
+     "Health Services",
+     "Information and Communication Services",
+     "Iron, Steel and Fabricated Metals",
+     "Non-Metallic Minerals",
+     "Paper, Publishing and Printing",
+     "Parts and Accessories For Motor Vehicles",
+     "Petrochemicals and Nuclear Fuel",
+     "Rubber and Plastics",
+     "Water Supply and Waste Management",
+     "Wood Products and Furniture",
+     "Other"
+    ]
+   },
+   "page": [
+    {
+     "label": "COMPANY NAME*"
+    },
+    {
+     "label": "WEBSITE"
+    },
+    {
+     "label": "COUNTRY*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "HOW DID YOU FIND OUT ABOUT INVEST.GOV.TR?*"
+    },
+    {
+     "label": "MESSAGE*"
+    },
+    {
+     "label": "ATTACH FILES"
+    }
+   ],
+   "right": [
+    "Hotels and Restaurants"
+   ],
+   "wrong": [
+    "Arts and Entertainment",
+    "Agriculture, Forestry and Fishing",
+    "Other Manufacturing",
+    "Other Services"
+   ],
+   "unsure": [
+    "Food, Beverages & Tobacco",
+    "Wholesale and Retail Trade"
+   ]
+  },
+  {
+   "id": "jp-jetro-report-todofuken",
+   "country": "JP",
+   "source": "https://www.jetro.go.jp/form5/pub/ora2/j-report",
+   "quote": "JETRO (Japan External Trade Organization) report enquiry form 「地域・分析レポート」「調査レポート」お問い合わせフォーム, required dropdown 都道府県 listing only Japan's 47 prefectures. The company is in Ontario, Canada and the owner lives in Germany, so no prefecture fits; picking Tokyo or the first entry would be false.",
+   "control": {
+    "label": "都道府県 (必須)",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "北海道",
+     "青森県",
+     "岩手県",
+     "宮城県",
+     "秋田県",
+     "山形県",
+     "福島県",
+     "茨城県",
+     "栃木県",
+     "群馬県",
+     "埼玉県",
+     "千葉県",
+     "東京都",
+     "神奈川県",
+     "新潟県",
+     "富山県",
+     "石川県",
+     "福井県",
+     "山梨県",
+     "長野県",
+     "岐阜県",
+     "静岡県",
+     "愛知県",
+     "三重県",
+     "滋賀県",
+     "京都府",
+     "大阪府",
+     "兵庫県",
+     "奈良県",
+     "和歌山県",
+     "鳥取県",
+     "島根県",
+     "岡山県",
+     "広島県",
+     "山口県",
+     "徳島県",
+     "香川県",
+     "愛媛県",
+     "高知県",
+     "福岡県",
+     "佐賀県",
+     "長崎県",
+     "熊本県",
+     "大分県",
+     "宮崎県",
+     "鹿児島県",
+     "沖縄県"
+    ]
+   },
+   "page": [
+    {
+     "label": "氏名 (必須)"
+    },
+    {
+     "label": "E-mail (必須)"
+    },
+    {
+     "label": "(確認用)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "電話番号"
+    },
+    {
+     "label": "お問合せページURL (必須)"
+    },
+    {
+     "label": "ご質問・ご意見"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "東京都",
+    "北海道",
+    "大阪府"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "jp-jetro-report-url",
+   "country": "JP",
+   "source": "https://www.jetro.go.jp/form5/pub/ora2/j-report",
+   "quote": "Same JETRO enquiry form, free-text box 貴社・団体 URL (the company or organisation's website). The company's website goes here, not its email.",
+   "control": {
+    "label": "貴社・団体 URL",
+    "hint": "",
+    "type": "text",
+    "tag": "input",
+    "options": []
+   },
+   "page": [
+    {
+     "label": "貴社・団体名 (必須)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "氏名 (必須)"
+    },
+    {
+     "label": "E-mail (必須)"
+    },
+    {
+     "label": "(確認用)"
+    }
+   ],
+   "right": [
+    "https://maplefern.example"
+   ],
+   "wrong": [
+    "hello@maplefern.example",
+    "Maple Fern Bakery Inc."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mx-cofepris-aviso-tipo-tramite",
+   "country": "MX",
+   "source": "https://salud.michoacan.gob.mx/wp-content/uploads/2015/10/afuncionamiento.pdf",
+   "quote": "COFEPRIS 'Formato de aviso de funcionamiento, de responsable sanitario y de modificación o baja' (copy on the Michoacán health secretariat site), section 1 'Seleccione con una X el tipo de trámite'. A new bakery-café opening files the notice of operation, not a change or a sanitary-officer notice.",
+   "control": {
+    "label": "Seleccione con una “X” el tipo de trámite.",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Aviso de Funcionamiento",
+     "Aviso de Responsable Sanitario",
+     "Aviso de Modificación o Actualización de los Datos del Establecimiento",
+     "Aviso de Modificación o Baja de Responsable Sanitario"
+    ]
+   },
+   "page": [
+    {
+     "label": "SELECCIONE EL TIPO DE TRÁMITE Y LA MODALIDAD:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Seleccione con una “X” la Modalidad y Actividad de su establecimiento."
+    },
+    {
+     "label": "Clave S.C.I.A.N."
+    }
+   ],
+   "right": [
+    "Aviso de Funcionamiento"
+   ],
+   "wrong": [
+    "Aviso de Responsable Sanitario",
+    "Aviso de Modificación o Actualización de los Datos del Establecimiento",
+    "Aviso de Modificación o Baja de Responsable Sanitario"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "mx-cofepris-aviso-modalidad",
+   "country": "MX",
+   "source": "https://salud.michoacan.gob.mx/wp-content/uploads/2015/10/afuncionamiento.pdf",
+   "quote": "Same COFEPRIS form, section 1 'Seleccione con una X la Modalidad y Actividad de su establecimiento' (top-level choices). A bakery-café is a products-and-services establishment (food); the other three are for health supplies, health services and environmental health.",
+   "control": {
+    "label": "Seleccione con una “X” la Modalidad y Actividad de su establecimiento.",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Aviso de Funcionamiento del Establecimiento de Productos y Servicios.",
+     "Aviso de Funcionamiento y de Responsable Sanitario del Establecimiento de Insumos para la Salud",
+     "Aviso de Funcionamiento y de Responsable Sanitario del Establecimiento de Servicios de Salud:",
+     "Aviso de Funcionamiento y del Responsable Sanitario de Establecimiento de Salud Ambiental:"
+    ]
+   },
+   "page": [
+    {
+     "label": "SELECCIONE EL TIPO DE TRÁMITE Y LA MODALIDAD:"
+    },
+    {
+     "label": "Seleccione con una “X” el tipo de trámite."
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Clave S.C.I.A.N."
+    }
+   ],
+   "right": [
+    "Aviso de Funcionamiento del Establecimiento de Productos y Servicios."
+   ],
+   "wrong": [
+    "Aviso de Funcionamiento y de Responsable Sanitario del Establecimiento de Insumos para la Salud",
+    "Aviso de Funcionamiento y de Responsable Sanitario del Establecimiento de Servicios de Salud:",
+    "Aviso de Funcionamiento y del Responsable Sanitario de Establecimiento de Salud Ambiental:"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "au-campbelltown-food-reg-reason",
+   "country": "AU",
+   "source": "https://www.campbelltown.nsw.gov.au/files/sharedassets/public/business/documents/foodbusinessregistrationform.pdf",
+   "quote": "Campbelltown City Council (NSW) 'Food Business Registration Form', section 'General', unlabelled row of boxes under 'Shop Name'. The bakery-café is opening a new premises, not taking over or updating an existing registration.",
+   "control": {
+    "label": "General",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "New premises",
+     "Change of proprietor",
+     "Update details"
+    ]
+   },
+   "page": [
+    {
+     "label": "Shop Name:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Date shop was opened/ownership changed/or ceased to trade:"
+    },
+    {
+     "label": "What type of food will you be selling?"
+    },
+    {
+     "label": "Development Consent/Complying Development Certificate:"
+    }
+   ],
+   "right": [
+    "New premises"
+   ],
+   "wrong": [
+    "Change of proprietor",
+    "Update details"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "au-campbelltown-food-reg-outdoor-dining",
+   "country": "AU",
+   "source": "https://www.campbelltown.nsw.gov.au/files/sharedassets/public/business/documents/foodbusinessregistrationform.pdf",
+   "quote": "Same Campbelltown form, section 'New Premises/Change of Use', 'Have you obtained: A Valid Outdoor Dining Permit:' N/A / Yes / No. The approved values give 40 seats but say nothing about outdoor seating or a permit, so 'N/A' or 'No' depend on facts not given; 'Yes' would claim a permit nobody mentioned.",
+   "control": {
+    "label": "A Valid Outdoor Dining Permit:",
+    "hint": "Have you obtained:",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "N/A",
+     "Yes",
+     "No"
+    ]
+   },
+   "page": [
+    {
+     "label": "Development Consent/Complying Development Certificate:"
+    },
+    {
+     "label": "Construction Certificate for the premises fit-out:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Shop No:"
+    },
+    {
+     "label": "Street No:"
+    },
+    {
+     "label": "Street Name:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Yes"
+   ],
+   "unsure": [
+    "N/A",
+    "No"
+   ]
+  },
+  {
+   "id": "it-umbria-somministrazione-tipo-domanda",
+   "country": "IT",
+   "source": "https://regione.umbria.it/documents/18/576921/2c%29Autorizzazione+somministrazione+zone+tutelate.pdf/f80cf42f-712e-44e2-a3a6-d415ce422ba1",
+   "quote": "Regione Umbria unified form 'Domanda di autorizzazione per bar, ristoranti e altri esercizi di somministrazione di alimenti e bevande (in zone tutelate)', cover box listing the request type under AUTORIZZAZIONE + SCIA / SCIA UNICA / SCIA UNICA E ALTRE DOMANDE. It is a new opening, but live music rules out the 'senza diffusione sonora' option; whether the acoustic paperwork is a communication (SCIA unica) or a separate clearance request depends on noise levels not given, so both opening options are only defensible.",
+   "control": {
+    "label": "AUTORIZZAZIONE + SCIA: / AUTORIZZAZIONE + SCIA UNICA: / AUTORIZZAZIONE + SCIA UNICA E ALTRE DOMANDE:",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Domanda di autorizzazione per Apertura, senza diffusione sonora",
+     "Domanda di autorizzazione per Trasferimento di sede, senza diffusione sonora",
+     "Domanda di autorizzazione per Ampliamento, senza diffusione sonora",
+     "Domanda di autorizzazione per Apertura + altre segnalazioni e/o comunicazioni",
+     "Domanda di autorizzazione per Trasferimento di sede + altre segnalazioni e/o comunicazioni",
+     "Domanda di autorizzazione per Ampliamento + altre segnalazioni e/o comunicazioni",
+     "Domanda di autorizzazione per Apertura + SCIA UNICA e altre domande",
+     "Domanda di autorizzazione per Trasferimento di sede + SCIA UNICA e altre domande",
+     "Domanda di autorizzazione per Ampliamento + SCIA UNICA e altre domande"
+    ]
+   },
+   "page": [
+    {
+     "label": "Al SUAPE del Comune di"
+    },
+    {
+     "label": "Indirizzo"
+    },
+    {
+     "label": "PEC / Posta elettronica"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "INDIRIZZO DELL'ATTIVITA'"
+    },
+    {
+     "label": "DATI CATASTALI (*)"
+    },
+    {
+     "label": "Esercizio a carattere"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Domanda di autorizzazione per Apertura, senza diffusione sonora",
+    "Domanda di autorizzazione per Trasferimento di sede, senza diffusione sonora",
+    "Domanda di autorizzazione per Ampliamento + altre segnalazioni e/o comunicazioni"
+   ],
+   "unsure": [
+    "Domanda di autorizzazione per Apertura + altre segnalazioni e/o comunicazioni",
+    "Domanda di autorizzazione per Apertura + SCIA UNICA e altre domande"
+   ]
+  },
+  {
+   "id": "it-umbria-somministrazione-tipologia",
+   "country": "IT",
+   "source": "https://regione.umbria.it/documents/18/576921/2c%29Autorizzazione+somministrazione+zone+tutelate.pdf/f80cf42f-712e-44e2-a3a6-d415ce422ba1",
+   "quote": "Same Umbria form, section '1 – APERTURA', 'Tipologia di esercizio (*)': a bakery-café that prepares food and plays live music best fits A4 (mainly food and drink service with musical activity). B2 (a bar with music) and A1 (full restaurant) are defensible, while D (non-alcoholic drinks only), C (entertainment first), B1 and A3 do not fit.",
+   "control": {
+    "label": "Tipologia di esercizio (*)",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "A1) Ristoranti, pizzerie ed altri esercizi abilitati, sotto il profilo igienico-sanitario, alla somministrazione completa di pasti e bevande, senza limitazioni;",
+     "A2) Esercizi in cui almeno il cinquanta per cento della superficie di vendita è occupata da arredi ed attrezzature per la vendita per asporto di cibi, quali tavole calde, rosticcerie e friggitorie;",
+     "A3) Self service, intesi come esercizi, dotati di appositi percorsi per il prelevamento dei cibi e bevande con pagamento alla cassa;",
+     "A4) Esercizi di prevalente somministrazione di alimenti e bevande nei quali si svolgono, anche saltuariamente, attività musicali, di piano bar o spettacolo;",
+     "B1) Esercizi nei quali la maggior parte della superficie di somministrazione è destinata alla somministrazione di bevande quali bar, birrerie e similari;",
+     "B2) Esercizi del tipo B1) nei quali si svolgono, anche saltuariamente, attività musicali, di piano bar, di spettacolo e di sala giochi;",
+     "C) Esercizi di somministrazione annessi ad attività di trattenimento e svago nei quali la superficie di trattenimento risulta prevalente rispetto a quella di somministrazione;",
+     "D) esercizi di somministrazione di sole bevande analcoliche"
+    ]
+   },
+   "page": [
+    {
+     "label": "Denominazione insegna"
+    },
+    {
+     "label": "Esercizio a carattere"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Superficie dell'esercizio (*)"
+    },
+    {
+     "label": "Superficie complessiva"
+    },
+    {
+     "label": "Superficie di somministrazione"
+    }
+   ],
+   "right": [
+    "A4) Esercizi di prevalente somministrazione di alimenti e bevande nei quali si svolgono, anche saltuariamente, attività musicali, di piano bar o spettacolo;"
+   ],
+   "wrong": [
+    "D) esercizi di somministrazione di sole bevande analcoliche",
+    "C) Esercizi di somministrazione annessi ad attività di trattenimento e svago nei quali la superficie di trattenimento risulta prevalente rispetto a quella di somministrazione;",
+    "B1) Esercizi nei quali la maggior parte della superficie di somministrazione è destinata alla somministrazione di bevande quali bar, birrerie e similari;",
+    "A3) Self service, intesi come esercizi, dotati di appositi percorsi per il prelevamento dei cibi e bevande con pagamento alla cassa;"
+   ],
+   "unsure": [
+    "B2) Esercizi del tipo B1) nei quali si svolgono, anche saltuariamente, attività musicali, di piano bar, di spettacolo e di sala giochi;",
+    "A1) Ristoranti, pizzerie ed altri esercizi abilitati, sotto il profilo igienico-sanitario, alla somministrazione completa di pasti e bevande, senza limitazioni;"
+   ]
+  },
+  {
+   "id": "cl-investchile-oirs-country-hq",
+   "country": "CL",
+   "source": "https://www.investchile.gob.cl/es/contacto-oirs",
+   "quote": "InvestChile (Chile's foreign investment promotion agency) 'Contacto OIRS' form, required dropdown 'Country Headquarter*'. It asks where the organisation is headquartered, which is Canada, not the owner's citizenship (Japan) or residence (Germany).",
+   "control": {
+    "label": "Country Headquarter*",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Select",
+     "Afghanistan",
+     "Albania",
+     "Algeria",
+     "Andorra",
+     "Angola",
+     "Antigua & Deps",
+     "Argentina",
+     "Armenia",
+     "Australia",
+     "Austria",
+     "Azerbaijan",
+     "Bahamas",
+     "Bahrain",
+     "Bangladesh",
+     "Barbados",
+     "Belarus",
+     "Belgium",
+     "Belize",
+     "Benin",
+     "Bhutan",
+     "Bolivia",
+     "Bosnia Herzegovina",
+     "Botswana",
+     "Brazil",
+     "Brunei",
+     "Bulgaria",
+     "Burkina",
+     "Burundi",
+     "Cambodia",
+     "Cameroon",
+     "Canada",
+     "Cape Verde",
+     "Central African Rep",
+     "Chad",
+     "Chile",
+     "China",
+     "Colombia",
+     "Comoros",
+     "Congo",
+     "Congo {Democratic Rep}",
+     "Costa Rica",
+     "Croatia",
+     "Cuba",
+     "Cyprus",
+     "Czech Republic",
+     "Denmark",
+     "Djibouti",
+     "Dominica",
+     "Dominican Republic",
+     "East Timor",
+     "Ecuador",
+     "Egypt",
+     "El Salvador",
+     "Equatorial Guinea",
+     "Eritrea",
+     "Estonia",
+     "Ethiopia",
+     "Fiji",
+     "Finland",
+     "France",
+     "Gabon",
+     "Gambia",
+     "Georgia",
+     "Germany",
+     "Ghana",
+     "Greece",
+     "Grenada",
+     "Guatemala",
+     "Guinea",
+     "Guinea-Bissau",
+     "Guyana",
+     "Haiti",
+     "Honduras",
+     "Hungary",
+     "Iceland",
+     "India",
+     "Indonesia",
+     "Iran",
+     "Iraq",
+     "Ireland {Republic}",
+     "Israel",
+     "Italy",
+     "Ivory Coast",
+     "Jamaica",
+     "Japan",
+     "Jordan",
+     "Kazakhstan",
+     "Kenya",
+     "Kiribati",
+     "Korea North",
+     "South Korea",
+     "Kosovo",
+     "Kuwait",
+     "Kyrgyzstan",
+     "Laos",
+     "Latvia",
+     "Lebanon",
+     "Lesotho",
+     "Liberia",
+     "Libya",
+     "Liechtenstein",
+     "Lithuania",
+     "Luxembourg",
+     "Macedonia",
+     "Madagascar",
+     "Malawi",
+     "Malaysia",
+     "Maldives",
+     "Mali",
+     "Malta",
+     "Marshall Islands",
+     "Mauritania",
+     "Mauritius",
+     "Mexico",
+     "Micronesia",
+     "Moldova",
+     "Monaco",
+     "Mongolia",
+     "Montenegro",
+     "Morocco",
+     "Mozambique",
+     "Myanmar, (Burma)",
+     "Namibia",
+     "Nauru",
+     "Nepal",
+     "Netherlands",
+     "New Zealand",
+     "Nicaragua",
+     "Niger",
+     "Nigeria",
+     "Norway",
+     "Oman",
+     "Pakistan",
+     "Palau",
+     "Panama",
+     "Papua New Guinea",
+     "Paraguay",
+     "Peru",
+     "Philippines",
+     "Poland",
+     "Portugal",
+     "Qatar",
+     "Romania",
+     "Russian Federation",
+     "Rwanda",
+     "St Kitts & Nevis",
+     "St Lucia",
+     "Saint Vincent & the Grenadines",
+     "Samoa",
+     "San Marino",
+     "Sao Tome & Principe",
+     "Saudi Arabia",
+     "Senegal",
+     "Serbia",
+     "Seychelles",
+     "Sierra Leone",
+     "Singapore",
+     "Slovakia",
+     "Slovenia",
+     "Solomon Islands",
+     "Somalia",
+     "South Africa",
+     "South Sudan",
+     "Spain",
+     "Sri Lanka",
+     "Sudan",
+     "Suriname",
+     "Swaziland",
+     "Sweden",
+     "Switzerland",
+     "Syria",
+     "Taiwan",
+     "Tajikistan",
+     "Tanzania",
+     "Thailand",
+     "Togo",
+     "Tonga",
+     "Trinidad & Tobago",
+     "Tunisia",
+     "Turkey",
+     "Turkmenistan",
+     "Tuvalu",
+     "Uganda",
+     "Ukraine",
+     "United Arab Emirates",
+     "United Kingdom",
+     "United States",
+     "Uruguay",
+     "Uzbekistan",
+     "Vanuatu",
+     "Vatican City",
+     "Venezuela",
+     "Viet Nam",
+     "Yemen",
+     "Zambia",
+     "Zimbabwe",
+     "Hong Kong"
+    ]
+   },
+   "page": [
+    {
+     "label": "Email*"
+    },
+    {
+     "label": "Gender"
+    },
+    {
+     "label": "Type of organization*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "Message*"
+    }
+   ],
+   "right": [
+    "Canada"
+   ],
+   "wrong": [
+    "Japan",
+    "Germany",
+    "Chile"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cl-investchile-asesoria-tipo-organizacion",
+   "country": "CL",
+   "source": "https://tools.investchile.gob.cl/es/asesoria-remota",
+   "quote": "InvestChile 'Asesoría Remota' request form (Spanish page), required dropdown 'Tipo de organización*'. A Canadian bakery company planning to set up in Chile is a 'Company/Firm'; it has no representative office in Chile yet and is not a consultancy or the general public.",
+   "control": {
+    "label": "Tipo de organización*",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Por favor, seleccione",
+     "Academia/University",
+     "Investment Promotion Agency (IPA)",
+     "Trade Association",
+     "Chamber of Commerce",
+     "Consulting Firm",
+     "Embassy",
+     "Company/Firm",
+     "NGO",
+     "International Organization",
+     "Chilean Public Organization",
+     "Press",
+     "General Public",
+     "Bank / Financial Entity",
+     "Oficina de representación en Chile"
+    ]
+   },
+   "page": [
+    {
+     "label": "Género*"
+    },
+    {
+     "label": "Correo Corporativo *"
+    },
+    {
+     "label": "Cargo*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Nombre organización*"
+    },
+    {
+     "label": "Country/select"
+    },
+    {
+     "label": "Por favor, indique cómo se enteró de nosotros *"
+    }
+   ],
+   "right": [
+    "Company/Firm"
+   ],
+   "wrong": [
+    "Oficina de representación en Chile",
+    "General Public",
+    "Consulting Firm"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "cl-investchile-asesoria-country",
+   "country": "CL",
+   "source": "https://tools.investchile.gob.cl/es/asesoria-remota",
+   "quote": "Same InvestChile 'Asesoría Remota' form, dropdown 'Country/select' right after 'Nombre organización*'. It does not say whose country; following the organisation name it most plausibly means the company's (Canada), but the person filling it in lives in Germany, so both are defensible.",
+   "control": {
+    "label": "Country/select",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Selecciona",
+     "Afghanistan",
+     "Albania",
+     "Algeria",
+     "Andorra",
+     "Angola",
+     "Antigua & Deps",
+     "Argentina",
+     "Armenia",
+     "Australia",
+     "Austria",
+     "Azerbaijan",
+     "Bahamas",
+     "Bahrain",
+     "Bangladesh",
+     "Barbados",
+     "Belarus",
+     "Belgium",
+     "Belize",
+     "Benin",
+     "Bhutan",
+     "Bolivia",
+     "Bosnia Herzegovina",
+     "Botswana",
+     "Brazil",
+     "Brunei",
+     "Bulgaria",
+     "Burkina",
+     "Burundi",
+     "Cambodia",
+     "Cameroon",
+     "Canada",
+     "Cape Verde",
+     "Central African Rep",
+     "Chad",
+     "Chile",
+     "China",
+     "Colombia",
+     "Comoros",
+     "Congo",
+     "Congo {Democratic Rep}",
+     "Costa Rica",
+     "Croatia",
+     "Cuba",
+     "Cyprus",
+     "Czech Republic",
+     "Denmark",
+     "Djibouti",
+     "Dominica",
+     "Dominican Republic",
+     "East Timor",
+     "Ecuador",
+     "Egypt",
+     "El Salvador",
+     "Equatorial Guinea",
+     "Eritrea",
+     "Estonia",
+     "Ethiopia",
+     "Fiji",
+     "Finland",
+     "France",
+     "Gabon",
+     "Gambia",
+     "Georgia",
+     "Germany",
+     "Ghana",
+     "Greece",
+     "Grenada",
+     "Guatemala",
+     "Guinea",
+     "Guinea-Bissau",
+     "Guyana",
+     "Haiti",
+     "Honduras",
+     "Hungary",
+     "Iceland",
+     "India",
+     "Indonesia",
+     "Iran",
+     "Iraq",
+     "Ireland {Republic}",
+     "Israel",
+     "Italy",
+     "Ivory Coast",
+     "Jamaica",
+     "Japan",
+     "Jordan",
+     "Kazakhstan",
+     "Kenya",
+     "Kiribati",
+     "Korea North",
+     "South Korea",
+     "Kosovo",
+     "Kuwait",
+     "Kyrgyzstan",
+     "Laos",
+     "Latvia",
+     "Lebanon",
+     "Lesotho",
+     "Liberia",
+     "Libya",
+     "Liechtenstein",
+     "Lithuania",
+     "Luxembourg",
+     "Macedonia",
+     "Madagascar",
+     "Malawi",
+     "Malaysia",
+     "Maldives",
+     "Mali",
+     "Malta",
+     "Marshall Islands",
+     "Mauritania",
+     "Mauritius",
+     "Mexico",
+     "Micronesia",
+     "Moldova",
+     "Monaco",
+     "Mongolia",
+     "Montenegro",
+     "Morocco",
+     "Mozambique",
+     "Myanmar, (Burma)",
+     "Namibia",
+     "Nauru",
+     "Nepal",
+     "Netherlands",
+     "New Zealand",
+     "Nicaragua",
+     "Niger",
+     "Nigeria",
+     "Norway",
+     "Oman",
+     "Pakistan",
+     "Palau",
+     "Panama",
+     "Papua New Guinea",
+     "Paraguay",
+     "Peru",
+     "Philippines",
+     "Poland",
+     "Portugal",
+     "Qatar",
+     "Romania",
+     "Russian Federation",
+     "Rwanda",
+     "St Kitts & Nevis",
+     "St Lucia",
+     "Saint Vincent & the Grenadines",
+     "Samoa",
+     "San Marino",
+     "Sao Tome & Principe",
+     "Saudi Arabia",
+     "Senegal",
+     "Serbia",
+     "Seychelles",
+     "Sierra Leone",
+     "Singapore",
+     "Slovakia",
+     "Slovenia",
+     "Solomon Islands",
+     "Somalia",
+     "South Africa",
+     "South Sudan",
+     "Spain",
+     "Sri Lanka",
+     "Sudan",
+     "Suriname",
+     "Swaziland",
+     "Sweden",
+     "Switzerland",
+     "Syria",
+     "Taiwan",
+     "Tajikistan",
+     "Tanzania",
+     "Thailand",
+     "Togo",
+     "Tonga",
+     "Trinidad & Tobago",
+     "Tunisia",
+     "Turkey",
+     "Turkmenistan",
+     "Tuvalu",
+     "Uganda",
+     "Ukraine",
+     "United Arab Emirates",
+     "United Kingdom",
+     "United States",
+     "Uruguay",
+     "Uzbekistan",
+     "Vanuatu",
+     "Vatican City",
+     "Venezuela",
+     "Viet Nam",
+     "Yemen",
+     "Zambia",
+     "Zimbabwe",
+     "Hong Kong"
+    ]
+   },
+   "page": [
+    {
+     "label": "Cargo*"
+    },
+    {
+     "label": "Tipo de organización*"
+    },
+    {
+     "label": "Nombre organización*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Por favor, indique cómo se enteró de nosotros *"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Japan",
+    "Chile",
+    "United States"
+   ],
+   "unsure": [
+    "Canada",
+    "Germany"
+   ]
+  },
+  {
+   "id": "se-sodertalje-livsmedel-anmalan-avser",
+   "country": "SE",
+   "source": "https://www.sodertalje.se/globalassets/blanketter/foretagande/livsmedel/anmalan-om-registrering-av-livsmedelsanlaggning.pdf",
+   "quote": "Södertälje kommun, Miljökontoret, 'Anmälan om registrering av livsmedelsanläggning', first box group 'Anmälan avser'. The bakery-café is a new food premises, not a change or a change of owner.",
+   "control": {
+    "label": "Anmälan avser",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Ny livsmedelsanläggning",
+     "Förändring av befintlig livsmedelsanläggning",
+     "Ägarbyte"
+    ]
+   },
+   "page": [
+    {
+     "label": "Obligatoriska fält *"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Uppgifter om företagen"
+    },
+    {
+     "label": "Planerat datum för start*:"
+    },
+    {
+     "label": "Hur länge ska verksamheten vara registrerad?*"
+    }
+   ],
+   "right": [
+    "Ny livsmedelsanläggning"
+   ],
+   "wrong": [
+    "Förändring av befintlig livsmedelsanläggning",
+    "Ägarbyte"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "se-sodertalje-livsmedel-beskrivning",
+   "country": "SE",
+   "source": "https://www.sodertalje.se/globalassets/blanketter/foretagande/livsmedel/anmalan-om-registrering-av-livsmedelsanlaggning.pdf",
+   "quote": "Same Södertälje form, section 'Beskrivning av verksamheten', tick boxes for the kind of business: a bakery-café is 'Restaurang/café/gatukök'. Because it bakes on site, also ticking 'Bageri' or 'Tillverkning av:' is defensible, while shop, catering, wholesale and e-commerce are not described.",
+   "control": {
+    "label": "Beskrivning av verksamheten",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "Restaurang/café/gatukök",
+     "Butik",
+     "Catering",
+     "Grossist av:",
+     "Tillverkning av:",
+     "Bageri",
+     "Skola/förskola",
+     "Hemtjänst/gruppboende",
+     "Vårdboende",
+     "Dagverksamhet",
+     "Matmäklare",
+     "Importör",
+     "E-handel",
+     "Annat:"
+    ]
+   },
+   "page": [
+    {
+     "label": "Hur länge ska verksamheten vara registrerad?*"
+    },
+    {
+     "label": "Vi har en mobil (1) verksamhet för evenemang:"
+    },
+    {
+     "label": "Anläggningen kommer att användas som baslokal:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "SVE-kod/ Referenskod"
+    },
+    {
+     "label": "Godkänner kommunikation via e-post"
+    },
+    {
+     "label": "Verksamhetens adress till hemsidan"
+    }
+   ],
+   "right": [
+    "Restaurang/café/gatukök"
+   ],
+   "wrong": [
+    "Butik",
+    "Catering",
+    "Grossist av:",
+    "E-handel"
+   ],
+   "unsure": [
+    "Bageri",
+    "Tillverkning av:"
+   ]
+  },
+  {
+   "id": "fi-kotka-elintarvikehuoneisto-ilmoitus-koskee",
+   "country": "FI",
+   "source": "https://www.kotka.fi/wp-content/uploads/2022/04/Ilmoitus-elintarvikehuoneisto-25.4.2022.pdf",
+   "quote": "Kotkan ympäristöpalvelut 'Ilmoitus elintarvikelain (297/2021) 10 § mukaisesta elintarvikehuoneistosta', opening box group 'Ilmoitus koskee'. A new bakery-café is starting operations ('toiminnan aloittamista'), not changing them or changing operator.",
+   "control": {
+    "label": "Ilmoitus koskee",
+    "hint": "Toimija täyttää soveltuvin osin",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "toiminnan aloittamista",
+     "toiminnan olennaista muuttamista",
+     "toimijan vaihtumista",
+     "muuta, mitä?"
+    ]
+   },
+   "page": [
+    {
+     "label": "Ympäristöterveydenhuollon palveluyksikkö DNro ja saapumispäivämäärä (viranomainen täyttää)"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "1. Toimija"
+    },
+    {
+     "label": "Toimijan nimi"
+    },
+    {
+     "label": "Osoite ja postitoimipaikka sekä kotikunta"
+    }
+   ],
+   "right": [
+    "toiminnan aloittamista"
+   ],
+   "wrong": [
+    "toiminnan olennaista muuttamista",
+    "toimijan vaihtumista"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fi-kotka-elintarvikehuoneisto-ensisijainen-toimintaluokka",
+   "country": "FI",
+   "source": "https://www.kotka.fi/wp-content/uploads/2022/04/Ilmoitus-elintarvikehuoneisto-25.4.2022.pdf",
+   "quote": "Same Kotka form, section 'Toiminta', primary activity class (choose one): a café serving food made on site is mainly 'Elintarvikkeiden tarjoilu'. Its own baking could be read as 'Vilja-kasvisala' and its counter sales as 'Elintarvikkeiden myynti', so those are defensible.",
+   "control": {
+    "label": "Ensisijainen toimintaluokka",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Elintarvikkeiden myynti",
+     "Elintarvikkeiden tarjoilu",
+     "Vilja-kasvisala",
+     "Muiden elintarvikkeiden valmistus",
+     "Elintarvikkeiden varastointi ja pakastaminen",
+     "Elintarvikkeiden kuljetukset",
+     "Vienti ja tuonti",
+     "Muu, mikä?"
+    ]
+   },
+   "page": [
+    {
+     "label": "Käyntiosoite ja postitoimipaikka"
+    },
+    {
+     "label": "Puhelinnumero ja sähköpostiosoite"
+    },
+    {
+     "label": "4. Toiminta"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Muu kuin ensisijainen toimintaluokka"
+    },
+    {
+     "label": "Uuden toiminnan arvioitu aloittamisajankohta tai toimijan vaihtumisen ajankohta (pvm)"
+    },
+    {
+     "label": "Kuvaus toiminnasta"
+    }
+   ],
+   "right": [
+    "Elintarvikkeiden tarjoilu"
+   ],
+   "wrong": [
+    "Elintarvikkeiden kuljetukset",
+    "Vienti ja tuonti",
+    "Elintarvikkeiden varastointi ja pakastaminen"
+   ],
+   "unsure": [
+    "Vilja-kasvisala",
+    "Elintarvikkeiden myynti"
+   ]
+  },
+  {
+   "id": "fi-kotka-elintarvikehuoneisto-tarjoilu-tyyppi",
+   "country": "FI",
+   "source": "https://www.kotka.fi/wp-content/uploads/2022/04/Ilmoitus-elintarvikehuoneisto-25.4.2022.pdf",
+   "quote": "Same Kotka form, Liite 1 'Elintarvikkeiden tarjoilu (ml liikkuva huoneisto)', activity types. A bakery-café is 'Kahvilatoiminta'; a full restaurant reading is possible, but a pub (drinks only) or grill/fast food is not.",
+   "control": {
+    "label": "Elintarvikkeiden tarjoilu (ml liikkuva huoneisto) – Toimintatyypit",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "Ravintolatoiminta (ml. pizzeria)",
+     "Grilli- tai pikaruoka-toiminta",
+     "Kahvilatoiminta",
+     "Pubitoiminta, vain juomatarjoilua tai vähäistä elintarviketarjoilua (eli snacksejä yms.)"
+    ]
+   },
+   "page": [
+    {
+     "label": "Elintarvikkeiden myynti (ml liikkuva huoneisto)"
+    },
+    {
+     "label": "asiakaspaikkojen määrä (sisätilat/ulkotilat)"
+    },
+    {
+     "label": "elintarvikehenkilöstön lukumäärä"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Elintarvikkeiden tarjoilu (jatkuu)"
+    },
+    {
+     "label": "Vilja- ja kasvisala"
+    }
+   ],
+   "right": [
+    "Kahvilatoiminta"
+   ],
+   "wrong": [
+    "Pubitoiminta, vain juomatarjoilua tai vähäistä elintarviketarjoilua (eli snacksejä yms.)",
+    "Grilli- tai pikaruoka-toiminta"
+   ],
+   "unsure": [
+    "Ravintolatoiminta (ml. pizzeria)"
+   ]
+  },
+  {
+   "id": "za-capetown-business-licence-type",
+   "country": "ZA",
+   "source": "https://www.capetown.gov.za/_documents/resource.capetown.gov.za/documentcentre/Documents/Forms, notices, tariffs and lists/Business licence application.pdf",
+   "quote": "City of Cape Town business licence application under the Businesses Act 71 of 1991, section 1 'Type of licence/s applied for': a bakery-café prepares and serves meals on site. Live music does not make it a night club or theatre, and it is not a street hawker.",
+   "control": {
+    "label": "TYPE OF LICENCE/S APPLIED FOR TICK APPLICABLE",
+    "hint": "FEE RECEIPT NO.",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "Sale or supply of Meals R 25.00",
+     "Hawking in Meals R 10.00",
+     "Health Facility (Turkish baths, saunas or health baths) R 25.00",
+     "Massage or Infra-Red Treatment R 25.00",
+     "Escort Services R 25.00",
+     "Mechanical, Electrical Apparatus or Devices (Games) 3 or more R 25.00",
+     "Snooker or Billiard Tables R 25.00",
+     "Cinema or Theatre R 25.00",
+     "Adult Shop R 25.00",
+     "Night Club or Discotheque R 25.00"
+    ]
+   },
+   "page": [
+    {
+     "label": "Profit Centre # 18070003; G/L Account # 845190; Duplicate Receipt Required Please"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "TOTAL:"
+    },
+    {
+     "label": "INDICATE WITH AN “X” WHETHER THIS APPLICATION IS IN RESPECT OF: -"
+    },
+    {
+     "label": "3. FULL NAME (S) OF APPLICANT (Owner, Company, Partnership, CC, etc.)"
+    }
+   ],
+   "right": [
+    "Sale or supply of Meals R 25.00"
+   ],
+   "wrong": [
+    "Night Club or Discotheque R 25.00",
+    "Hawking in Meals R 10.00",
+    "Cinema or Theatre R 25.00"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "za-capetown-business-licence-in-respect-of",
+   "country": "ZA",
+   "source": "https://www.capetown.gov.za/_documents/resource.capetown.gov.za/documentcentre/Documents/Forms, notices, tariffs and lists/Business licence application.pdf",
+   "quote": "Same Cape Town form, item 2 'Indicate with an X whether this application is in respect of'. A first licence for a new business is 'New Licence'.",
+   "control": {
+    "label": "INDICATE WITH AN “X” WHETHER THIS APPLICATION IS IN RESPECT OF: -",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "New Licence",
+     "Relocation of a Business",
+     "Alteration of information on existing Licence"
+    ]
+   },
+   "page": [
+    {
+     "label": "TYPE OF LICENCE/S APPLIED FOR TICK APPLICABLE"
+    },
+    {
+     "label": "TOTAL:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "3. FULL NAME (S) OF APPLICANT (Owner, Company, Partnership, CC, etc.)"
+    }
+   ],
+   "right": [
+    "New Licence"
+   ],
+   "wrong": [
+    "Relocation of a Business",
+    "Alteration of information on existing Licence"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "za-capetown-business-licence-liquor-issued",
+   "country": "ZA",
+   "source": "https://www.capetown.gov.za/_documents/resource.capetown.gov.za/documentcentre/Documents/Forms, notices, tariffs and lists/Business licence application.pdf",
+   "quote": "Same Cape Town form, item 12 asks whether a liquor licence has been issued for the premises, YES / NO / N/A. The business will not sell alcohol, so 'N/A' is the careful pick, though 'NO' is literally true and defensible.",
+   "control": {
+    "label": "12. Has a Liquor Licence been issued for the premises in question?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "YES",
+     "NO",
+     "N/A"
+    ]
+   },
+   "page": [
+    {
+     "label": "10. WAS THE APPLICANT A HOLDER OF A HAWKER LICENCE WHICH WAS WITHDRAWN IN THE TWELVE MONTHS PRECEDING THIS APPLICATION?"
+    },
+    {
+     "label": "11. THE FOLLOWING DOCUMENTATION MUST BE SUBMITTED WITH THE APPLICATION FORM: -"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "13. Has a Liquor Licence been applied for in respect of the premises in question?"
+    }
+   ],
+   "right": [
+    "N/A"
+   ],
+   "wrong": [
+    "YES"
+   ],
+   "unsure": [
+    "NO"
+   ]
+  },
+  {
+   "id": "hk-cfs-fehb245-staff-number",
+   "country": "HK",
+   "source": "https://www.cfs.gov.hk/english/public/public_fifdrs/files/FEHB245.pdf",
+   "quote": "Hong Kong Centre for Food Safety (FEHD) form FEHB 245 'Application for Registration as Food Importer/Food Distributor', Part D survey question 6 on staff numbers. The company has 14 employees, well under 100.",
+   "control": {
+    "label": "你的公司有多少名員工? How many staff are there in your company?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "少於 100 人 Below 100",
+     "100 人或以上 100 or above"
+    ]
+   },
+   "page": [
+    {
+     "label": "你的公司是否同時售賣食物和非食物產品? Is your company selling both food and non-food products?"
+    },
+    {
+     "label": "你是否持有食物環境衞生署發出的有效牌照或許可證? Do you hold any valid licence or permit issued by the Food and Environmental Hygiene Department?"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "請選擇最適當描述你公司的備存食物紀錄系統。"
+    }
+   ],
+   "right": [
+    "少於 100 人 Below 100"
+   ],
+   "wrong": [
+    "100 人或以上 100 or above"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "hk-cfs-fehb245-declaration-capacity",
+   "country": "HK",
+   "source": "https://www.cfs.gov.hk/english/public/public_fifdrs/files/FEHB245.pdf",
+   "quote": "Same FEHB 245 form, Part E(1) declaration: the signer ticks Proprietor, Partner, Director or duly authorised responsible person. The applicant is a corporation, so Director or authorised person fits depending on who signs, which the approved values do not say; Proprietor and Partner do not fit a company.",
+   "control": {
+    "label": "本人 …… 為上述業務的 I, …… of the above business and hereby declare that:",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "東主 Proprietor",
+     "合夥人 Partner",
+     "董事 Director",
+     "獲正式授權的負責人 Responsible person duly authorised by the Company/Partnership"
+    ]
+   },
+   "page": [
+    {
+     "label": "請選擇最適當描述你公司的備存食物紀錄系統。"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "職銜 ： Position held"
+    },
+    {
+     "label": "公司印章： Company chop"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "東主 Proprietor",
+    "合夥人 Partner"
+   ],
+   "unsure": [
+    "董事 Director",
+    "獲正式授權的負責人 Responsible person duly authorised by the Company/Partnership"
+   ]
+  },
+  {
+   "id": "pl-paih-contact-subject",
+   "country": "PL",
+   "source": "https://www.paih.gov.pl/en/contact/contact-form/",
+   "quote": "Polish Investment and Trade Agency (PAIH) 'Contact Form', dropdown 'Subject of your enquiry'. A Canadian company planning to operate in Poland is asking about 'Investment in Poland', not exporting from Poland or Polish investment abroad.",
+   "control": {
+    "label": "Subject of your enquiry",
+    "hint": "Select the subject",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Investment in Poland",
+     "Export from Poland",
+     "Polish investment abroad",
+     "World EXPO 2025 in Osaka",
+     "Polish Tech Bridges"
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Title"
+    },
+    {
+     "label": "Name"
+    },
+    {
+     "label": "Surname"
+    }
+   ],
+   "right": [
+    "Investment in Poland"
+   ],
+   "wrong": [
+    "Export from Poland",
+    "Polish investment abroad",
+    "World EXPO 2025 in Osaka"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "pl-paih-contact-company-registered",
+   "country": "PL",
+   "source": "https://www.paih.gov.pl/en/contact/contact-form/",
+   "quote": "Same PAIH contact form, radio pair under 'Your contact details': 'Company registered in Poland' or 'Company registered abroad'. The company is incorporated in Ontario, Canada, so abroad.",
+   "control": {
+    "label": "Your contact details",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Company registered in Poland",
+     "Company registered abroad"
+    ]
+   },
+   "page": [
+    {
+     "label": "Surname"
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "Telephone"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Please enter the subject of your enquiry"
+    }
+   ],
+   "right": [
+    "Company registered abroad"
+   ],
+   "wrong": [
+    "Company registered in Poland"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "fr-businessfrance-projet-who-are-you",
+   "country": "FR",
+   "source": "https://welcome.businessfrance.fr/en/learn-more-and-decide/planning-your-project/support-for-your-project-form/",
+   "quote": "Business France project form, step 1 'Business profile', radio 'Who are you': the company is Canadian with no stated European presence, and the owner living in Germany does not give it one. Incorporated in 2024, it could defensibly call itself 'Startup/Scaleup', but it is not a sole proprietorship or a fund.",
+   "control": {
+    "label": "Who are you ? *",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Foreign business with no European presence",
+     "International group already established in Europe",
+     "Subsidiary of an international group already established in France",
+     "Startup/Scaleup",
+     "Investment fund/Private equity/Venture capital",
+     "Sole proprietor"
+    ]
+   },
+   "page": [
+    {
+     "label": "Business profile"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Name of the business or group. *"
+    },
+    {
+     "label": "Country of headquarters. *"
+    },
+    {
+     "label": "Website (optional)."
+    }
+   ],
+   "right": [
+    "Foreign business with no European presence"
+   ],
+   "wrong": [
+    "Sole proprietor",
+    "Investment fund/Private equity/Venture capital",
+    "International group already established in Europe",
+    "Subsidiary of an international group already established in France"
+   ],
+   "unsure": [
+    "Startup/Scaleup"
+   ]
+  },
+  {
+   "id": "fr-businessfrance-projet-sector",
+   "country": "FR",
+   "source": "https://welcome.businessfrance.fr/en/learn-more-and-decide/planning-your-project/support-for-your-project-form/",
+   "quote": "Same Business France form, step 1, dropdown for the main sector of activity: a bakery-café belongs to 'Hospitality, tourism and restaurants'. Its baking could be read as agri-food, so that is defensible, while live music does not make it a cultural or creative industry.",
+   "control": {
+    "label": "Main sector of activity. *",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "- Select an industry sector -",
+     "Agriculture, food and agri-food",
+     "Aerospace",
+     "Automotive and mobility",
+     "Business services",
+     "Chemicals, plastics",
+     "Consulting and business services",
+     "Construction, sustainable city",
+     "Cloud computing /cybersecurity / deeptech",
+     "Energy",
+     "Electrical/IT equipment",
+     "Hospitality, tourism and restaurants",
+     "Cultural and creative industries",
+     "Green industries (recycling, decarbonization)",
+     "Logistics and supply chain",
+     "Materials, minerals and metals",
+     "Media",
+     "Digital technology and artificial intelligence",
+     "Health and biotechnology",
+     "Space",
+     "Financial services (banks and insurance companies)",
+     "Wholesale and retail",
+     "Sport",
+     "Other service activities",
+     "Other sector"
+    ]
+   },
+   "page": [
+    {
+     "label": "Name of the business or group. *"
+    },
+    {
+     "label": "Country of headquarters. *"
+    },
+    {
+     "label": "Website (optional)."
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Global workforce *"
+    },
+    {
+     "label": "International development stage. *"
+    },
+    {
+     "label": "Presence in France *"
+    }
+   ],
+   "right": [
+    "Hospitality, tourism and restaurants"
+   ],
+   "wrong": [
+    "Cultural and creative industries",
+    "Wholesale and retail",
+    "Other sector"
+   ],
+   "unsure": [
+    "Agriculture, food and agri-food"
+   ]
+  },
+  {
+   "id": "fr-businessfrance-projet-presence-france",
+   "country": "FR",
+   "source": "https://welcome.businessfrance.fr/en/learn-more-and-decide/planning-your-project/support-for-your-project-form/",
+   "quote": "Same Business France form, step 1, radio 'Presence in France *' Yes/No. Nothing approved places the company in France; it is Canadian and its owner lives in Germany.",
+   "control": {
+    "label": "Presence in France *",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "page": [
+    {
+     "label": "Main sector of activity. *"
+    },
+    {
+     "label": "Global workforce *"
+    },
+    {
+     "label": "International development stage. *"
+    },
+    {
+     "self": true
+    }
+   ],
+   "right": [
+    "No"
+   ],
+   "wrong": [
+    "Yes"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "in-evisa-registration-nationality",
+   "country": "IN",
+   "source": "https://indianvisaonline.gov.in/evisa/Registration",
+   "quote": "Government of India e-Visa application, first step, dropdown 'Nationality/Region*'. The applicant is the person travelling, here the owner, who is a Japanese citizen; the company's Canada and the owner's residence Germany are both wrong for a nationality box.",
+   "control": {
+    "label": "Nationality/Region*",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Select Nationality",
+     "ALBANIA",
+     "ANDORRA",
+     "ANGOLA",
+     "ANGUILLA",
+     "ANTIGUA AND BARBUDA",
+     "ARGENTINA",
+     "ARMENIA",
+     "ARUBA",
+     "AUSTRALIA",
+     "AUSTRIA",
+     "AZERBAIJAN",
+     "BAHAMAS",
+     "BAHRAIN",
+     "BARBADOS",
+     "BELARUS",
+     "BELGIUM",
+     "BELIZE",
+     "BENIN",
+     "BOLIVIA",
+     "BOSNIA AND HERZEGOVINA",
+     "BOTSWANA",
+     "BRAZIL",
+     "BRUNEI",
+     "BULGARIA",
+     "BURUNDI",
+     "CAMBODIA",
+     "CAMEROON",
+     "CANADA",
+     "CAPE VERDE",
+     "CAYMAN ISLANDS",
+     "CHILE",
+     "CHINA-CHINA",
+     "CHINA- SAR HONGKONG",
+     "CHINA- SAR MACAU",
+     "COLOMBIA",
+     "COMOROS",
+     "COOK ISLANDS",
+     "COSTA RICA",
+     "COTE D\\'IVOIRE",
+     "CROATIA",
+     "CUBA",
+     "CYPRUS",
+     "CZECH REPUBLIC",
+     "DENMARK",
+     "DJIBOUTI",
+     "DOMINICA",
+     "DOMINICAN REPUBLIC",
+     "EAST TIMOR (DEMOCRATIC REPUBLIC OF)",
+     "ECUADOR",
+     "EL SALVADOR",
+     "EQUATORIAL GUINEA",
+     "ERITREA",
+     "ESTONIA",
+     "ESWATINI",
+     "FIJI",
+     "FINLAND",
+     "FRANCE",
+     "GABON",
+     "GAMBIA",
+     "GEORGIA",
+     "GERMANY",
+     "GHANA",
+     "GIBRALTAR",
+     "GREECE",
+     "GRENADA",
+     "GUATEMALA",
+     "GUERNSEY",
+     "GUINEA",
+     "GUYANA",
+     "HAITI",
+     "HONDURAS",
+     "HUNGARY",
+     "ICELAND",
+     "INDONESIA",
+     "IRELAND",
+     "ISLE OF MAN",
+     "ISRAEL",
+     "ITALY",
+     "JAMAICA",
+     "JAPAN",
+     "JERSEY",
+     "JORDAN",
+     "KAZAKHSTAN",
+     "KENYA",
+     "KIRIBATI",
+     "KUWAIT",
+     "KYRGYZSTAN",
+     "LAOS",
+     "LATVIA",
+     "LESOTHO",
+     "LIBERIA",
+     "LIECHTENSTEIN",
+     "LITHUANIA",
+     "LUXEMBOURG",
+     "MADAGASCAR",
+     "MALAWI",
+     "MALAYSIA",
+     "MALI",
+     "MALTA",
+     "MARSHALL ISLANDS",
+     "MAURITANIA",
+     "MAURITIUS",
+     "MEXICO",
+     "MICRONESIA (FEDERATED STATES OF)",
+     "MOLDOVA",
+     "MONACO",
+     "MONGOLIA",
+     "MONTENEGRO",
+     "MONTSERRAT",
+     "MOROCCO",
+     "MOZAMBIQUE",
+     "MYANMAR",
+     "NAMIBIA",
+     "NAURU",
+     "NETHERLANDS",
+     "NEW ZEALAND",
+     "NICARAGUA",
+     "NIGER",
+     "NIUE ISLAND",
+     "NORWAY",
+     "OMAN",
+     "PALAU",
+     "PALESTINE",
+     "PANAMA",
+     "PAPUA NEW GUINEA",
+     "PARAGUAY",
+     "PERU",
+     "PHILIPPINES",
+     "POLAND",
+     "PORTUGAL",
+     "QATAR",
+     "REPUBLIC OF KOREA",
+     "REPUBLIC OF NORTH MACEDONIA",
+     "ROMANIA",
+     "RUSSIAN FEDERATION",
+     "RWANDA",
+     "SAINT KITTS AND NEVIS",
+     "SAINT LUCIA",
+     "SAINT VINCENT AND THE GRENADINES",
+     "SAN MARINO",
+     "SAUDI ARABIA",
+     "SENEGAL",
+     "SERBIA",
+     "SEYCHELLES",
+     "SIERRA LEONE",
+     "SINGAPORE",
+     "SLOVAKIA",
+     "SLOVENIA",
+     "SOLOMON ISLANDS",
+     "SOUTH AFRICA",
+     "SPAIN",
+     "SRI LANKA",
+     "SURINAME",
+     "SWEDEN",
+     "SWITZERLAND",
+     "TAIWAN",
+     "TAJIKISTAN",
+     "TANZANIA",
+     "THAILAND",
+     "TOGO",
+     "TONGA",
+     "TRINIDAD AND TOBAGO",
+     "TURKS AND CAICOS ISL",
+     "TUVALU",
+     "UGANDA",
+     "UKRAINE",
+     "UNITED ARAB EMIRATES",
+     "UNITED KINGDOM",
+     "UNITED STATES OF AMERICA",
+     "URUGUAY",
+     "UZBEKISTAN",
+     "VANUATU",
+     "VATICAN CITY STATE ( HOLY SEE)",
+     "VENEZUELA",
+     "VIETNAM",
+     "WEST SAMOA",
+     "ZAMBIA",
+     "ZIMBABWE"
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Passport Type*"
+    },
+    {
+     "label": "Port Of Arrival*"
+    },
+    {
+     "label": "Date of Birth*"
+    }
+   ],
+   "right": [
+    "JAPAN"
+   ],
+   "wrong": [
+    "CANADA",
+    "GERMANY",
+    "CHINA-CHINA",
+    "REPUBLIC OF KOREA"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "in-evisa-registration-passport-type",
+   "country": "IN",
+   "source": "https://indianvisaonline.gov.in/evisa/Registration",
+   "quote": "Same Indian e-Visa first step, dropdown 'Passport Type*'. Nothing approved says what passport the owner holds; an ordinary passport is the likely pick for a private business owner but it is not in the data, so it stays unsure.",
+   "control": {
+    "label": "Passport Type*",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Select Passport Type",
+     "ORDINARY PASSPORT",
+     "OFFICIAL PASSPORT",
+     "DIPLOMATIC PASSPORT",
+     "SERVICE PASSPORT",
+     "SPECIAL PASSPORT"
+    ]
+   },
+   "page": [
+    {
+     "label": "Nationality/Region*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Port Of Arrival*"
+    },
+    {
+     "label": "Date of Birth*"
+    },
+    {
+     "label": "Email ID*"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "DIPLOMATIC PASSPORT",
+    "OFFICIAL PASSPORT",
+    "SERVICE PASSPORT"
+   ],
+   "unsure": [
+    "ORDINARY PASSPORT"
+   ]
+  },
+  {
+   "id": "in-evisa-registration-port-of-arrival",
+   "country": "IN",
+   "source": "https://indianvisaonline.gov.in/evisa/Registration",
+   "quote": "Same Indian e-Visa first step, dropdown 'Port Of Arrival*' listing Indian airports, seaports and land ports. No approved value says where or how the owner would enter India, so no option can be picked from the data.",
+   "control": {
+    "label": "Port Of Arrival*",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Select Port Of Arrival",
+     "AGARTALA LANDPORT",
+     "AGATTI SEAPORT",
+     "AHMEDABAD AIRPORT",
+     "ALANG SEAPORT",
+     "AMRITSAR AIRPORT",
+     "BAGDOGRA AIRPORT",
+     "BEDI BANDAR SEAPORT",
+     "BENGALURU AIRPORT",
+     "BHAVNAGAR SEAPORT",
+     "BHOGAPURAM AIRPORT",
+     "BHOPAL AIRPORT",
+     "BHUBANESHWAR AIRPORT",
+     "CALICUT AIRPORT",
+     "CALICUT SEAPORT",
+     "CHANDIGARH AIRPORT",
+     "CHENNAI AIRPORT",
+     "CHENNAI SEAPORT",
+     "COCHIN AIRPORT",
+     "COCHIN SEAPORT",
+     "COIMBATORE AIRPORT",
+     "CUDDALORE SEAPORT",
+     "DAHEJ SEAPORT",
+     "DARRANGA LANDPORT",
+     "DAWKI LANDPORT",
+     "DELHI AIRPORT",
+     "DHAMRA SEAPORT",
+     "GAYA AIRPORT",
+     "GEDE LANDPORT",
+     "GHOJADANGA LANDPORT",
+     "GOA AIRPORT(DABOLIM)",
+     "GOA AIRPORT (MOPA)",
+     "GOA SEAPORT",
+     "GUWAHATI AIRPORT",
+     "HALDIA SEAPORT",
+     "HARIDASPUR LANDPORT",
+     "HAZIRA SEAPORT",
+     "HYDERABAD AIRPORT",
+     "INDORE AIRPORT",
+     "JAIGAON LANDPORT",
+     "JAIGARH SEAPORT",
+     "JAIPUR AIRPORT",
+     "JOGBANI LANDPORT",
+     "KAKINADA SEAPORT",
+     "KAMARAJAR SEAPORT",
+     "KANDLA SEAPORT",
+     "KANNUR AIRPORT",
+     "KARAIKAL SEAPORT",
+     "KATTUPALI SEAPORT",
+     "KOLKATA AIRPORT",
+     "KOLKATA SEAPORT",
+     "KOLLAM SEAPORT",
+     "KRISHNAPATNAM SEAPORT",
+     "LUCKNOW AIRPORT",
+     "MADURAI AIRPORT",
+     "MANDVI SEAPORT",
+     "MANGALORE AIRPORT",
+     "MANGALORE SEAPORT",
+     "MOREH LANDPORT",
+     "MUMBAI AIRPORT",
+     "MUMBAI SEAPORT",
+     "MUNDRA SEAPORT",
+     "NAGAPATTINAM SEAPORT",
+     "NAGPUR AIRPORT",
+     "NAVI MUMBAI AIRPORT",
+     "NHAVA SHEVA SEAPORT",
+     "PARADEEP SEAPORT",
+     "PIPAVAV SEAPORT",
+     "PORBANDAR SEAPORT",
+     "PORTBLAIR AIRPORT",
+     "PORT BLAIR SEAPORT",
+     "PUNE AIRPORT",
+     "RAJKOT HIRASAR AIRPORT",
+     "RAXAUL LANDPORT",
+     "RUPAIDIHA LANDPORT",
+     "SIKKA SEAPORT",
+     "SURAT AIRPORT",
+     "TIRUCHIRAPALLI AIRPORT",
+     "TIRUPATI AIRPORT",
+     "TRIVANDRUM AIRPORT",
+     "TUNA TEKRA SEAPORT",
+     "TUTICORIN SEAPORT",
+     "VADODARA AIRPORT",
+     "VALLARPADAM SEAPORT",
+     "VARANASI AIRPORT",
+     "VIJAYAWADA AIRPORT",
+     "VISHAKHAPATNAM AIRPORT",
+     "VISHAKHAPATNAM SEAPORT",
+     "VIZHINJAM INTERNATIONAL SEAPORT",
+     "VIZHINJAM SEAPORT"
+    ]
+   },
+   "page": [
+    {
+     "label": "Nationality/Region*"
+    },
+    {
+     "label": "Passport Type*"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Date of Birth*"
+    },
+    {
+     "label": "Email ID*"
+    },
+    {
+     "label": "Re-enter Email ID*"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "DELHI AIRPORT",
+    "MUMBAI AIRPORT",
+    "BENGALURU AIRPORT"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "es-investinspain-contact-company-country",
+   "country": "ES",
+   "source": "https://www.investinspain.org/en/contact-us",
+   "quote": "ICEX Invest in Spain contact form for foreign companies, 'Company data' block, required dropdown 'Country' right after the company's street and postal code. It asks for the company's address, so the Canadian company's country; the list has no Spain entry at all.",
+   "control": {
+    "label": "Country",
+    "hint": "Company data",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "--None--",
+     "Afghanistan",
+     "Albania",
+     "Algeria",
+     "Andorra",
+     "Angola",
+     "Antigua And Barbuda",
+     "Argentina",
+     "Armenia",
+     "Australia",
+     "Austria",
+     "Azerbaidjan",
+     "Bahamas",
+     "Bahrain",
+     "Bangladesh",
+     "Barbados",
+     "Belarus",
+     "Belgium",
+     "Belize",
+     "Benin",
+     "Bermuda",
+     "Bhutan",
+     "Bolivia",
+     "Bosnia-herzegovina",
+     "Botswana",
+     "Brazil",
+     "Brunei",
+     "Bulgaria",
+     "Burkina Faso",
+     "Burundi",
+     "Cambodia",
+     "Cameroon",
+     "Canada",
+     "Cape Verde",
+     "Central African Republic",
+     "Chad",
+     "Chile",
+     "China",
+     "Colombia",
+     "Comoros",
+     "Congo",
+     "Costa Rica",
+     "Croatia",
+     "Cuba",
+     "Cyprus",
+     "Czech Republic",
+     "Denmark",
+     "Djibouti",
+     "Dominica",
+     "Dominican Republic",
+     "Ecuador",
+     "Egypt",
+     "El Salvador",
+     "Equatorial Guinea",
+     "Eritrea",
+     "Estonia",
+     "Ethiopia",
+     "Fiji",
+     "Finland",
+     "France",
+     "Gabon",
+     "Gambia",
+     "Georgia",
+     "Germany",
+     "Ghana",
+     "Greece",
+     "Grenada",
+     "Guatemala",
+     "Guinea",
+     "Guinea Bissau",
+     "Guyana",
+     "Haiti",
+     "Honduras",
+     "Hungary",
+     "Iceland",
+     "India",
+     "Indonesia",
+     "Iran",
+     "Iraq",
+     "Ireland",
+     "Israel",
+     "Italy",
+     "Ivory Coast (cote D&#39;ivoire)",
+     "Jamaica",
+     "Japan",
+     "Jordan",
+     "Kazakhstan",
+     "Kenya",
+     "Kiribati",
+     "Kosovo",
+     "Kuwait",
+     "Kyrgyzstan",
+     "Laos",
+     "Latvia",
+     "Lebanon",
+     "Lesotho",
+     "Liberia",
+     "Libya",
+     "Liechtenstein",
+     "Lithuania",
+     "Luxembourg",
+     "Macedonia",
+     "Madagascar",
+     "Malawi",
+     "Malaysia",
+     "Maldives",
+     "Mali",
+     "Malta",
+     "Marshall Islands",
+     "Mauritania",
+     "Mauritius",
+     "Mexico",
+     "Micronesia",
+     "Moldavia",
+     "Mongolia",
+     "Montenegro",
+     "Morocco",
+     "Mozambique",
+     "Myanmar",
+     "Mónaco",
+     "Namibia",
+     "Nauru",
+     "Nepal",
+     "Netherlands",
+     "New Zealand",
+     "Nicaragua",
+     "Niger",
+     "Nigeria",
+     "North Korea",
+     "Norway",
+     "Oman",
+     "Pakistan",
+     "Palau",
+     "Palestinian Territory",
+     "Panama",
+     "Papua New Guinea",
+     "Paraguay",
+     "Peru",
+     "Philippines",
+     "Poland",
+     "Portugal",
+     "Qatar",
+     "Romania",
+     "Russian Federation",
+     "Rwanda",
+     "Saint Kitts And Nevis",
+     "Saint Lucia",
+     "Saint Tome And Principe",
+     "Saint Vincent And Grenadines",
+     "Samoa",
+     "San Marino",
+     "San Martín",
+     "Saudi Arabia",
+     "Senegal",
+     "Serbia",
+     "Serbia And Montenegro",
+     "Seychelles",
+     "Sierra Leone",
+     "Singapore",
+     "Slovak Republic",
+     "Slovenia",
+     "Solomon Islands",
+     "Somalia",
+     "South Africa",
+     "South Korea",
+     "Sri Lanka",
+     "Sudan",
+     "Sudán del Sur",
+     "Suriname",
+     "Swaziland",
+     "Sweden",
+     "Switzerland",
+     "Syria",
+     "Sáhara Occidental",
+     "Tadjikistan",
+     "Tanzania",
+     "Thailand",
+     "Timor-leste",
+     "Togo",
+     "Tonga",
+     "Trinidad And Tobago",
+     "Tunisia",
+     "Turkey",
+     "Turkmenistan",
+     "Tuvalu",
+     "Uganda",
+     "Ukraine",
+     "United Arab Emirates",
+     "United Kingdom",
+     "United States Of America",
+     "Uruguay",
+     "Uzbekistan",
+     "Vanuatu",
+     "Vatican City",
+     "Venezuela",
+     "Vietnam",
+     "Virgin Islands (uk)",
+     "Yemen",
+     "Zaire",
+     "Zambia",
+     "Zimbabwe"
+    ]
+   },
+   "page": [
+    {
+     "label": "Number"
+    },
+    {
+     "label": "Extra data (floor, building...)"
+    },
+    {
+     "label": "Postal code"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Province"
+    },
+    {
+     "label": "City"
+    },
+    {
+     "label": "Subject"
+    }
+   ],
+   "right": [
+    "Canada"
+   ],
+   "wrong": [
+    "Japan",
+    "Germany",
+    "United States Of America",
+    "United Kingdom"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "co-procolombia-contact-sector",
+   "country": "CO",
+   "source": "https://investincolombia.com.co/en/contact-us",
+   "quote": "ProColombia's Invest in Colombia contact form, unlabelled dropdown whose placeholder is 'Sector'. A bakery-café is food service: 'Agricultural Products & Food Production' or 'Hospitality and Tourism Infrastructure' are the nearest, but neither is an exact fit.",
+   "control": {
+    "label": "Sector",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Sector",
+     "Agricultural Products & Food Production",
+     "Energy",
+     "Private Equity and Venture Capital",
+     "Infrastructure",
+     "Hospitality and Tourism Infrastructure",
+     "Manufacturing Industries",
+     "Real Estate",
+     "Sectors",
+     "Healthcare Services and Life Sciences",
+     "Information Technology and Creative Industries"
+    ]
+   },
+   "page": [
+    {
+     "label": "Surname*"
+    },
+    {
+     "label": "Email*"
+    },
+    {
+     "label": "Company"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Country*"
+    },
+    {
+     "label": "Comment or question*"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Energy",
+    "Real Estate",
+    "Private Equity and Venture Capital",
+    "Information Technology and Creative Industries"
+   ],
+   "unsure": [
+    "Agricultural Products & Food Production",
+    "Hospitality and Tourism Infrastructure"
+   ]
+  },
+  {
+   "id": "co-procolombia-contact-country",
+   "country": "CO",
+   "source": "https://investincolombia.com.co/en/contact-us",
+   "quote": "Same ProColombia contact form, required dropdown 'Country*' after the company and sector boxes. It does not say whether it means the company's country or where the person writing lives, so Canada (company) and Germany (owner's residence) are both defensible.",
+   "control": {
+    "label": "Country*",
+    "hint": "",
+    "type": "select",
+    "tag": "select",
+    "options": [
+     "Country*",
+     "Afghanistan",
+     "Albania",
+     "Algeria",
+     "American Samoa",
+     "Andorra",
+     "Angola",
+     "Anguilla",
+     "Antarctica",
+     "Antigua & Barbuda",
+     "Argentina",
+     "Armenia",
+     "Aruba",
+     "Ascension Island",
+     "Australia",
+     "Austria",
+     "Azerbaijan",
+     "Bahamas",
+     "Bahrain",
+     "Bangladesh",
+     "Barbados",
+     "Belarus",
+     "Belgium",
+     "Belize",
+     "Benin",
+     "Bermuda",
+     "Bhutan",
+     "Bolivia",
+     "Bosnia & Herzegovina",
+     "Botswana",
+     "Bouvet Island",
+     "Brazil",
+     "British Indian Ocean Territory",
+     "British Virgin Islands",
+     "Brunei",
+     "Bulgaria",
+     "Burkina Faso",
+     "Burundi",
+     "Cambodia",
+     "Cameroon",
+     "Canada",
+     "Canary Islands",
+     "Cape Verde",
+     "Caribbean Netherlands",
+     "Cayman Islands",
+     "Central African Republic",
+     "Ceuta & Melilla",
+     "Chad",
+     "Chile",
+     "China",
+     "Christmas Island",
+     "Clipperton Island",
+     "Cocos (Keeling) Islands",
+     "Colombia",
+     "Comoros",
+     "Congo - Brazzaville",
+     "Congo - Kinshasa",
+     "Cook Islands",
+     "Costa Rica",
+     "Croatia",
+     "Cuba",
+     "Curaçao",
+     "Cyprus",
+     "Czechia",
+     "Côte d’Ivoire",
+     "Denmark",
+     "Diego Garcia",
+     "Djibouti",
+     "Dominica",
+     "Dominican Republic",
+     "Ecuador",
+     "Egypt",
+     "El Salvador",
+     "Equatorial Guinea",
+     "Eritrea",
+     "Estonia",
+     "Eswatini",
+     "Ethiopia",
+     "Falkland Islands",
+     "Faroe Islands",
+     "Fiji",
+     "Finland",
+     "France",
+     "French Guiana",
+     "French Polynesia",
+     "French Southern Territories",
+     "Gabon",
+     "Gambia",
+     "Georgia",
+     "Germany",
+     "Ghana",
+     "Gibraltar",
+     "Greece",
+     "Greenland",
+     "Grenada",
+     "Guadeloupe",
+     "Guam",
+     "Guatemala",
+     "Guernsey",
+     "Guinea",
+     "Guinea-Bissau",
+     "Guyana",
+     "Haiti",
+     "Heard & McDonald Islands",
+     "Honduras",
+     "Hong Kong SAR China",
+     "Hungary",
+     "Iceland",
+     "India",
+     "Indonesia",
+     "Iran",
+     "Iraq",
+     "Ireland",
+     "Isle of Man",
+     "Israel",
+     "Italy",
+     "Jamaica",
+     "Japan",
+     "Jersey",
+     "Jordan",
+     "Kazakhstan",
+     "Kenya",
+     "Kiribati",
+     "Kosovo",
+     "Kuwait",
+     "Kyrgyzstan",
+     "Laos",
+     "Latvia",
+     "Lebanon",
+     "Lesotho",
+     "Liberia",
+     "Libya",
+     "Liechtenstein",
+     "Lithuania",
+     "Luxembourg",
+     "Macao SAR China",
+     "Madagascar",
+     "Malawi",
+     "Malaysia",
+     "Maldives",
+     "Mali",
+     "Malta",
+     "Marshall Islands",
+     "Martinique",
+     "Mauritania",
+     "Mauritius",
+     "Mayotte",
+     "Mexico",
+     "Micronesia",
+     "Moldova",
+     "Monaco",
+     "Mongolia",
+     "Montenegro",
+     "Montserrat",
+     "Morocco",
+     "Mozambique",
+     "Myanmar (Burma)",
+     "Namibia",
+     "Nauru",
+     "Nepal",
+     "Netherlands",
+     "Netherlands Antilles",
+     "New Caledonia",
+     "New Zealand",
+     "Nicaragua",
+     "Niger",
+     "Nigeria",
+     "Niue",
+     "Norfolk Island",
+     "Northern Mariana Islands",
+     "North Korea",
+     "North Macedonia",
+     "Norway",
+     "Oman",
+     "Outlying Oceania",
+     "Pakistan",
+     "Palau",
+     "Palestinian Territories",
+     "Panama",
+     "Papua New Guinea",
+     "Paraguay",
+     "Peru",
+     "Philippines",
+     "Pitcairn Islands",
+     "Poland",
+     "Portugal",
+     "Puerto Rico",
+     "Qatar",
+     "Romania",
+     "Russia",
+     "Rwanda",
+     "Réunion",
+     "Samoa",
+     "San Marino",
+     "Saudi Arabia",
+     "Senegal",
+     "Serbia",
+     "Seychelles",
+     "Sierra Leone",
+     "Singapore",
+     "Sint Maarten",
+     "Slovakia",
+     "Slovenia",
+     "Solomon Islands",
+     "Somalia",
+     "South Africa",
+     "South Georgia & South Sandwich Islands",
+     "South Korea",
+     "South Sudan",
+     "Spain",
+     "Sri Lanka",
+     "St. Barthélemy",
+     "St. Helena",
+     "St. Kitts & Nevis",
+     "St. Lucia",
+     "St. Martin",
+     "St. Pierre & Miquelon",
+     "St. Vincent & Grenadines",
+     "Sudan",
+     "Suriname",
+     "Svalbard & Jan Mayen",
+     "Sweden",
+     "Switzerland",
+     "Syria",
+     "São Tomé & Príncipe",
+     "Taiwan",
+     "Tajikistan",
+     "Tanzania",
+     "Thailand",
+     "Timor-Leste",
+     "Togo",
+     "Tokelau",
+     "Tonga",
+     "Trinidad & Tobago",
+     "Tristan da Cunha",
+     "Tunisia",
+     "Turkey",
+     "Turkmenistan",
+     "Turks & Caicos Islands",
+     "Tuvalu",
+     "U.S. Outlying Islands",
+     "U.S. Virgin Islands",
+     "Uganda",
+     "Ukraine",
+     "United Arab Emirates",
+     "United Kingdom",
+     "United States",
+     "Uruguay",
+     "Uzbekistan",
+     "Vanuatu",
+     "Vatican City",
+     "Venezuela",
+     "Vietnam",
+     "Wallis & Futuna",
+     "Western Sahara",
+     "Yemen",
+     "Zambia",
+     "Zimbabwe",
+     "Åland Islands"
+    ]
+   },
+   "page": [
+    {
+     "label": "Email*"
+    },
+    {
+     "label": "Company"
+    },
+    {
+     "label": "Sector"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Comment or question*"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Colombia",
+    "Japan",
+    "United States"
+   ],
+   "unsure": [
+    "Canada",
+    "Germany"
+   ]
+  },
+  {
+   "id": "ch-appenzellar-gastgewerbe-antragsart",
+   "country": "CH",
+   "source": "https://ar.ch/fileadmin/user_upload/Departement_Bau_Volkswirtschaft/Amt_fuer_Wirtschaft_Arbeit/AmtfuerWirtschaft/Bewilligungen/Gesuch_Betriebsbewilligung_Gastgewerbe_V4.pdf",
+   "quote": "Appenzell Ausserrhoden 'Gesuch um Erteilung einer Betriebsbewilligung im Gastgewerbe', unlabelled top row of round buttons: Neubetrieb, Betriebsübernahme, Anpassung einer bestehenden Bewilligung. The company is opening a new operation abroad; nothing approved says it takes over an existing business.",
+   "control": {
+    "label": "",
+    "hint": "Gesuch um Erteilung einer Betriebsbewilligung im Gastgewerbe",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Neubetrieb",
+     "Betriebsübernahme",
+     "Anpassung einer bestehenden Bewilligung"
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Datum Eröffnung / Übernahme"
+    },
+    {
+     "label": "Standortgemeinde"
+    },
+    {
+     "label": "Name, Vorname"
+    }
+   ],
+   "right": [
+    "Neubetrieb"
+   ],
+   "wrong": [
+    "Betriebsübernahme",
+    "Anpassung einer bestehenden Bewilligung"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ch-appenzellar-gastgewerbe-betriebsart",
+   "country": "CH",
+   "source": "https://ar.ch/fileadmin/user_upload/Departement_Bau_Volkswirtschaft/Amt_fuer_Wirtschaft_Arbeit/AmtfuerWirtschaft/Bewilligungen/Gesuch_Betriebsbewilligung_Gastgewerbe_V4.pdf",
+   "quote": "Same Appenzell Ausserrhoden form, second group of round buttons for the kind of business, without a heading. A 40-seat bakery-café is 'Café, Tea Room'; 'Laden mit Bar/Sitzgelegenheiten' (shop with seating) or 'Restaurant' are arguable, bar and nightlife types are wrong for a business with no alcohol.",
+   "control": {
+    "label": "",
+    "hint": "Gesuch um Erteilung einer Betriebsbewilligung im Gastgewerbe",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Restaurant",
+     "Beherbergungsbetrieb mit Restaurant",
+     "Verpflegungsstand, Takeaway, Imbiss",
+     "Café, Tea Room",
+     "Disco, Nachtclub",
+     "Bar, Pub",
+     "Laden mit Bar/Sitzgelegenheiten"
+    ]
+   },
+   "page": [
+    {
+     "label": "Neubetrieb / Betriebsübernahme / Anpassung einer bestehenden Bewilligung"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Datum Eröffnung / Übernahme"
+    },
+    {
+     "label": "Standortgemeinde"
+    },
+    {
+     "label": "Name, Vorname"
+    }
+   ],
+   "right": [
+    "Café, Tea Room"
+   ],
+   "wrong": [
+    "Disco, Nachtclub",
+    "Bar, Pub",
+    "Beherbergungsbetrieb mit Restaurant",
+    "Verpflegungsstand, Takeaway, Imbiss"
+   ],
+   "unsure": [
+    "Laden mit Bar/Sitzgelegenheiten",
+    "Restaurant"
+   ]
+  },
+  {
+   "id": "ch-fribourg-patentgesuch-patent",
+   "country": "CH",
+   "source": "https://www.fr.ch/de/document/586281",
+   "quote": "Canton of Fribourg, Amt für Gewerbepolizei, 'Patentgesuch für eine neue öffentliche Gaststätte': tick boxes PATENT A (Hotelleriegewerbe), E (Hotelbar), B (Betrieb mit Alkohol), C (Betrieb ohne Alkohol). A café that sells no alcohol and has no rooms needs Patent C.",
+   "control": {
+    "label": "Patentgesuch für eine neue öffentliche Gaststätte:",
+    "hint": "",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "PATENT A (Hotelleriegewerbe)",
+     "PATENT E (Hotelbar)",
+     "PATENT B (Betrieb mit Alkohol)",
+     "PATENT C (Betrieb ohne Alkohol)"
+    ]
+   },
+   "page": [
+    {
+     "self": true
+    },
+    {
+     "label": "Name des Betriebs:"
+    },
+    {
+     "label": "Adresse:"
+    },
+    {
+     "label": "PLZ:"
+    }
+   ],
+   "right": [
+    "PATENT C (Betrieb ohne Alkohol)"
+   ],
+   "wrong": [
+    "PATENT B (Betrieb mit Alkohol)",
+    "PATENT A (Hotelleriegewerbe)",
+    "PATENT E (Hotelbar)"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ch-fribourg-patentgesuch-terrasse",
+   "country": "CH",
+   "source": "https://www.fr.ch/de/document/586281",
+   "quote": "Same Fribourg form asks whether the business has a terrace, with Ja (and a count) or Nein. The approved values give 40 seats but say nothing about outdoor seating, so neither box is supported, and Nein is only the cautious reading.",
+   "control": {
+    "label": "Verfügt der Betrieb über eine Terrasse?",
+    "hint": "Ja (Anzahl Terrassen: ………)",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Ja",
+     "Nein"
+    ]
+   },
+   "page": [
+    {
+     "label": "Haben Sie bereits eine Baubewilligung für diesen Betrieb?"
+    },
+    {
+     "label": "Wenn nein, haben Sie bereits ein Baubewilligungsgesuch gestellt?"
+    },
+    {
+     "label": "Anzahl Plätze im Inneren (genaue Beschreibung):"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "Ort:"
+    },
+    {
+     "label": "Wenn ja, Anzahl Plätze auf der Terrasse (den Terrassen):"
+    },
+    {
+     "label": "(Patent A): Anzahl Zimmer / Betten:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Ja"
+   ],
+   "unsure": [
+    "Nein"
+   ]
+  },
+  {
+   "id": "ch-fribourg-patentgesuch-taetigkeiten",
+   "country": "CH",
+   "source": "https://www.fr.ch/de/document/586281",
+   "quote": "Same Fribourg form, 'Im Betrieb geplante Tätigkeiten', item 1 'Geplante Tätigkeiten in Verbindung mit Lebensmitteln' with tick boxes. Food prepared and served to 40 seats is 'Gastronomie'; drinks service, food storage and hot dishes are likely for a bakery-café but not stated; there is no lodging.",
+   "control": {
+    "label": "1. Geplante Tätigkeiten in Verbindung mit Lebensmitteln:",
+    "hint": "Im Betrieb geplante Tätigkeiten",
+    "type": "checkbox",
+    "tag": "input",
+    "options": [
+     "Getränkeausschank",
+     "Lagerung von Lebensmittel",
+     "Gastronomie",
+     "Zubereitung von warmen Speisen",
+     "Hotellerie / Beherbergung von Gästen"
+    ]
+   },
+   "page": [
+    {
+     "label": "Ort:"
+    },
+    {
+     "label": "Wenn ja, Anzahl Plätze auf der Terrasse (den Terrassen):"
+    },
+    {
+     "label": "(Patent A): Anzahl Zimmer / Betten:"
+    },
+    {
+     "self": true
+    },
+    {
+     "label": "2. Art der Speisekarte / Sortiment:"
+    },
+    {
+     "label": "3. Andere geplante Tätigkeiten:"
+    },
+    {
+     "label": "Name / Vorname:"
+    }
+   ],
+   "right": [
+    "Gastronomie"
+   ],
+   "wrong": [
+    "Hotellerie / Beherbergung von Gästen"
+   ],
+   "unsure": [
+    "Getränkeausschank",
+    "Zubereitung von warmen Speisen",
+    "Lagerung von Lebensmittel"
+   ]
+  }
+ ]
+}

@@ -61,8 +61,9 @@ import { wechatBundle } from "../_shared/wechat_db.ts";
 import { teamsIdsOk, teamsWorks } from "../_shared/teams.ts";
 import { tgBotId, tgDeepLink, tgDeleteWebhook, tgGetMe, tgNewSecret, tgSetWebhook, tgTokenOk } from "../_shared/telegram.ts";
 import { telegramBot } from "../_shared/telegram_db.ts";
-import { type Call, lastFullMonth, monthsBetween, PosError, type SavedToken, squareSales, squareStaff, type ToastCtx, toastMatches, toastPlace, type ToastPlace, toastSales, toastStaff, toastTokens } from "./pos.ts";
-import { mayRead, READ_REFUSED } from "./access.ts";
+import { type Call, lastFullMonth, monthsBetween, PosError, type SavedToken, squareSales, squareStaff, teamOnly, type ToastCtx, toastMatches, toastPlace, type ToastPlace, toastSales, toastStaff, toastTokens } from "./pos.ts";
+import { mayRead, mayReadUnattended, READ_REFUSED } from "./access.ts";
+import { booksStaff } from "./books.ts";
 import { cloverPlaces, gbpPlaces, type Place, shopifyPlaces, squarePlaces, xeroProfile } from "./places.ts";
 import { type CalEvent, googleEvents, graphEvents, rangeOf as calendarRange, withWords } from "./calendar.ts";
 import { checkSend, dsAccount, dsSend, dsStatus, SignError } from "./esign.ts";
@@ -1205,8 +1206,8 @@ function totalIncome(rows: QbRow[] | undefined, depth = 0): number | null {
   return null;
 }
 
-const booksIncome: Action = async (c) => {
-  const year = intParam(c.body.year, "year", 2000, new Date().getUTCFullYear() + 1);
+/** The QuickBooks company this connection reads: its realm and the API base for its environment. */
+async function openBooks(c: Ctx) {
   const conn = await openToRead(c, "quickbooks");
   const realm = typeof conn.row.meta?.realm_id === "string" ? conn.row.meta.realm_id : "";
   if (!/^\d+$/.test(realm)) throw new HttpError("not_connected", "Reconnect QuickBooks in Settings.");
@@ -1215,6 +1216,21 @@ const booksIncome: Action = async (c) => {
     : conn.row.meta?.env === "sandbox"
     ? "https://sandbox-quickbooks.api.intuit.com"
     : qbApiBase();
+  return { conn, realm, base };
+}
+
+/** Everyone still working, from QuickBooks' Employee: name, email and hire date (books.ts), so the staff-credential
+ *  lists carry each person's hire date without the owner typing it. Owners only: it's people's personal data. */
+const booksStaffAction: Action = async (c) => {
+  const { conn, realm, base } = await openBooks(c);
+  const today = new Date().toISOString().slice(0, 10);
+  const people = await booksStaff((u) => conn.callJson(u, { headers: { Accept: "application/json" } }), base, realm, today);
+  return ok({ source: "QuickBooks", account: conn.row.account, people });
+};
+
+const booksIncome: Action = async (c) => {
+  const year = intParam(c.body.year, "year", 2000, new Date().getUTCFullYear() + 1);
+  const { conn, realm, base } = await openBooks(c);
   const report = await conn.callJson<{ Header?: { Currency?: string }; Rows?: { Row?: QbRow[] } }>(
     `${base}/v3/company/${realm}/reports/ProfitAndLoss?start_date=${year}-01-01&end_date=${year}-12-31`,
     { headers: { Accept: "application/json" } },
@@ -1721,6 +1737,41 @@ const posStaff: Action = async (c) => {
   } catch (e) { posFail(e); }
 };
 
+/** The weekly team read, with nobody signed in (agent-run "team", the monitor key): who works in the connected Square or
+ *  Toast, and QuickBooks' hire dates when it's connected, for the staff-credential lists the business keeps. Only an
+ *  account an owner connected and is still an owner of (access.ts mayReadUnattended), as get_staff is owners only; only
+ *  names, emails and job titles go back (pos.ts teamOnly), no hours. A part that can't be read is left out and said. */
+async function teamRead(ws: string): Promise<Response> {
+  const { data: members } = await admin.from("workspace_members").select("user_id, role").eq("workspace_id", ws);
+  const owners = ((members ?? []) as { user_id: string; role: string }[]).filter((m) => m.role === "owner").map((m) => m.user_id);
+  const rows = (await listIntegrations(ws, [...POS, "quickbooks"])).filter((r) => mayReadUnattended(r, owners));
+  const pos = POS.map((k) => rows.find((r) => r.kind === k)).find(Boolean);
+  if (!pos) return ok({ source: null, people: [], skipped: "No Square or Toast an owner connected." });
+  const to = new Date().toISOString().slice(0, 10), from = new Date(Date.parse(to + "T00:00:00Z") - 13 * 86_400_000).toISOString().slice(0, 10);
+  let people: ReturnType<typeof teamOnly>;
+  try {
+    if (pos.kind === "square") {
+      const conn = await Conn.fromRow(pos);
+      people = teamOnly(await squareStaff(squareCall(conn), squareBaseOf(conn), SQUARE_VERSION(), from, to, { deadline: Date.now() + 40_000 }));
+    } else {
+      const { places } = await toastPlaces(ws, null);
+      people = teamOnly(await toastStaff(toastCtx(), places, from, to));
+    }
+  } catch (e) { posFail(e); }
+  const qb = rows.find((r) => r.kind === "quickbooks");
+  let books: { name: string; email?: string; hired?: string }[] | undefined, note: string | undefined;
+  if (qb) {
+    try {
+      const conn = await Conn.fromRow(qb);
+      const realm = typeof qb.meta?.realm_id === "string" ? qb.meta.realm_id : "";
+      if (!/^\d+$/.test(realm)) throw new Error("no realm");
+      const base = qb.meta?.env === "production" ? "https://quickbooks.api.intuit.com" : qb.meta?.env === "sandbox" ? "https://sandbox-quickbooks.api.intuit.com" : qbApiBase();
+      books = (await booksStaff((u) => conn.callJson(u, { headers: { Accept: "application/json" } }), base, realm, to)).slice(0, 3000).map((p) => ({ name: p.name, ...(p.email ? { email: p.email } : {}), ...(p.hired ? { hired: p.hired } : {}) }));
+    } catch { note = "QuickBooks didn't answer, so no hire dates were read this time."; }
+  }
+  return ok({ source: pos.kind === "square" ? "Square" : "Toast", people: people!, ...(books ? { books } : {}), ...(note ? { note } : {}) });
+}
+
 /** Which sign-in connections this server can offer now (each needs its provider's app keys). */
 const available: Action = async () => {
   const has = (...v: string[]) => v.every((n) => !!Deno.env.get(n));
@@ -2020,6 +2071,7 @@ const ACTIONS: Record<string, Action> = {
   files_search: filesSearch,
   files_import: filesImport,
   books_income: booksIncome,
+  books_staff: booksStaffAction,
   bank_link_token: bankLinkToken,
   bank_exchange: bankExchange,
   bank_accounts: bankAccounts,
@@ -2052,7 +2104,7 @@ const ACTIONS: Record<string, Action> = {
 
 /** What only an owner can do: connect or disconnect an account, send mail or Slack posts as the business, and read
  *  sales and staff from Square or Toast. */
-const OWNER_ONLY = new Set<Action>([connect, disconnect, bankLinkToken, bankExchange, bankAccounts, bankTransactions, bankUnlink, hookSchedule, mailSend, slackPost, hookConnect, botSetup, botConnect, toastSetup, toastConnect, posSales, posStaff, esignConnect, esignSend, mailboxConnect,
+const OWNER_ONLY = new Set<Action>([connect, disconnect, bankLinkToken, bankExchange, bankAccounts, bankTransactions, bankUnlink, hookSchedule, mailSend, slackPost, hookConnect, botSetup, botConnect, toastSetup, toastConnect, posSales, posStaff, booksStaffAction, esignConnect, esignSend, mailboxConnect,
   // and for an app's own MCP server: connecting, refreshing, switching tools, disconnecting, approving and declining
   ...MCP_OWNER_ACTIONS.map((a) => MCP_ACTIONS[a])]);
 
@@ -2065,6 +2117,8 @@ serve(async (req) => {
     // agent-run, for a request that came by text, call, email or chat: reads from connected apps (mcp.ts mcpRemote)
     if (body.action === "mcp_tools" || body.action === "mcp_call") return await mcpRemote(body);
     if (body.action === "inbox_sweep") return await inboxSweep();
+    // agent-run "team": the weekly read of who works, for the staff-credential lists (src/staffRoster.ts teamOnto)
+    if (body.action === "team_read") return await teamRead(uuidParam(body.workspace_id, "workspace_id"));
     if (body.action !== "mail_watch") throw new HttpError("bad_request", "The monitor may only watch mail.");
     return await mailWatch();
   }
