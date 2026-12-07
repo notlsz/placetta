@@ -4045,3 +4045,21 @@ ID box. Nothing kept a date out of an ID box. And a financial year-end was no ki
   date").
 - A financial year-end is a date of its own kind: it takes neither a founding, an opening nor a birth date, and a year's
   end goes in no box for a start or an expiry.
+
+## 2026-12-07: a change that read dates better failed the form bench's test, which I hadn't run
+
+**What happened.** The currency-marks change made a financial year's end a date of its own kind. That was right: on
+main, the live form bench's made-up business had its fiscal year end (31.12.2026) let into "Geburtsdatum" beside the
+owner's birthday, and it was the only date "Gründungsdatum" took. The bench's own test still said a birthday box takes
+any approved date, so the model has to choose, and it failed in CI. Locally I had run only the derive, guards and
+held-out tests, though `test/formbench.test.ts` runs without a browser too.
+
+**Why.** I ran a list of test files picked by hand, not every file of the filer's `npm test` that runs without a
+browser.
+
+**Rules.**
+- Before pushing a filer change, run every file in the filer's `npm test`. The ones that need Chromium fail at its
+  launch where it isn't installed; compare their counts before and after the change, and every other file must pass.
+- A test that asserts a wrong reading is corrected to the right one, and what it meant to check moves to a box that
+  still checks it: the birthday box now takes the birthday alone, and a plain "Datum" box still leaves the model to
+  choose among the approved dates, so the bench still counts a box the rules alone can't settle.
