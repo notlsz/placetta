@@ -5065,6 +5065,8 @@ sos.ri.gov, or on the paper form by mail", and the filer routed both to business
 schedule, the page both rows quoted, has an "Online Filing" column, and it says NO for Form 412 (professional LLC) and
 Form 500 (LLP). The forms library offers Form 500 as a PDF to mail, with no online link, and has no Form 412 at all.
 The proof sat on the rows, in their own quotes ("... LIMITED LIABILITY COMPANY NO $150.00"), and nothing read it.
+Michigan's foreign LLC row had the same miss in another layout: its quote ends "760 $50 No", and the "No" is the fee
+schedule's SUBMIT ONLINE column (Filing_Fees.pdf page 11, read 2026-12-07), yet it told the owner "Filed online".
 
 **Why.** Every kind row in a state took one sentence and one method from the state's data (`s.method ?? "online"` in
 `src/forms/entityKinds.ts`), and the formation destinations assumed "a state's portal files every kind of company the
@@ -5073,11 +5075,14 @@ not for what else it said.
 
 **Fix.** Both rows are paper (`pdf_mail`) and say why; the LLP links Form 500. The filer mails both to the Division of
 Business Services, 148 W. River Street, Providence, RI 02904-2615, with a wet signature and a check to "RI Department of
-State", as Form 500 says; the professional LLC's route waits (notReady) until the team has Form 412.
+State", as Form 500 says; the professional LLC's route waits (notReady) until the team has Form 412. Michigan's
+Certificate of Authority (Form 760) and its foreign corporation's application (Form 560, page 7 of the same schedule)
+are paper too; both already went to a specialist, not a portal.
 
 **Rules.**
 - A quote proves more than the number it was copied for. When a fee table has a column for how a form is filed, read
-  it for every row, and make the row say what it says.
+  it for every row, and make the row say what it says. The property knows two layouts ("NO $150.00", "$50 No"); a
+  new one goes in its pattern list before the row it was found on is fixed.
 - A sibling route borrows its state's portal on an assumption. Before a kind row is filed on its LLC's portal, a line
   on the state's own page has to say that kind is filed there. 43 sibling rows on a portal still lack that line
   (docs/FLOW-RUNS.md, open work).

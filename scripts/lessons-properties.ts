@@ -822,7 +822,8 @@ forEvery("documents: an employer registration is about staff, the employer ident
 // routing the filing to the state's portal. A row's own proof can't say it isn't filed online while the row says it is.
 {
   const NOT_ONLINE = [/\bNO \$[\d,]/, /\b(?:can ?not|can't|may not|must not) be (?:filed|submitted) (?:online|electronically)/i, /\bnot (?:available|accepted) online\b/i,
-    /\b(?:by mail|on paper|in person) only\b/i, /\bpaper (?:form|filing)s? only\b/i, /\bonly (?:by mail|on paper|in person)\b/i, /\bno online filing\b/i];
+    /\b(?:by mail|on paper|in person) only\b/i, /\bpaper (?:form|filing)s? only\b/i, /\bonly (?:by mail|on paper|in person)\b/i, /\bno online filing\b/i,
+    /\$[\d,.]+\s+No$/];
   const said = (f: (typeof FORMS)[number]) => [f.proof?.quote, f.proof?.en].some(q => !!q && NOT_ONLINE.some(r => r.test(q)));
   const paper = FORMS.filter(said), route = ROUTES as Record<string, string>;
   forEvery("proof: the pattern still finds the quotes that say a form isn't filed online", [paper.length], n => n >= 2 || `only ${n} rows matched: the pattern no longer reads Rhode Island's fee schedule`);

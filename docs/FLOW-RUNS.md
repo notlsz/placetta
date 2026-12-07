@@ -74,7 +74,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   each state's page for each kind and move any kind it doesn't take online to the mail. Read the state's per-kind
   forms page, not its overview: Virginia's overview gives its LLP only a form "to file with the State Corporation
   Commission", but its LLP forms page says "File Online or Download Form UPA132-DOC" (read 2026-12-07; its professional
-  LLC is online too). List: `FORMATION_SIBLINGS` entries whose row's quote doesn't say online.
+  LLC is online too; Michigan's nonprofit is online, Filing_Fees.pdf page 5). List: `FORMATION_SIBLINGS` entries whose
+  row's quote doesn't say online.
 
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license, the fire protection system permit. The walk
@@ -209,7 +210,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
-### 2026-12-07: Rhode Island's professional LLC and LLP are paper only, and were sent to its portal
+### 2026-12-07: Rhode Island's professional LLC and LLP, and Michigan's foreign LLC and corporation, are paper only
 
 Rhode Island's fee schedule (read in a browser, as this shell can't reach docs.sos.ri.gov) has an "Online Filing"
 column, and it says NO for Form 412, the professional LLC's articles, and Form 500, the LLP's statement. Both rows told
@@ -217,9 +218,13 @@ the owner "Filed online at sos.ri.gov", and the filer sent both to business.sos.
 as a PDF with no online link (rev. 03/2026: signed by an authorized person, paid by check to "RI Department of State",
 mailed to the Division of Business Services, 148 W. River Street, Providence, RI 02904-2615) and no Form 412. Both
 rows now say paper; the LLP links Form 500 and is mailed in Placetta's return envelope after the owner signs; the
-professional LLC waits for the team to get Form 412. Before, 2 rows quoted their own "NO" while saying online; after,
-0, held by a new `test:lessons` property over every row's quote. On the way: 43 other formations borrow their LLC's
-portal with no line saying their kind is filed there (Open work).
+professional LLC waits for the team to get Form 412. Michigan's fee schedule (Filing_Fees.pdf page 11) says No under
+SUBMIT ONLINE for Form 760, the foreign LLC's Certificate of Authority, and that row also said "Filed online"; it says
+paper now, and so does Form 560, its foreign corporation's application (page 7, also No). Before, 3 rows quoted their
+own "No" while saying online; after, 0, held by a new `test:lessons` property over every row's quote (Form 560's row
+quotes only its fee, so the property doesn't see it). Michigan's nonprofit articles (Form 502, page 5) say Yes. On the
+way: 43 other formations borrow their LLC's portal with no line saying their kind is filed there (Open work); South
+Carolina's business filings site put a reCAPTCHA on its name search, so its kinds weren't read there.
 
 ### 2026-12-07: Milan's four moved pages and Istanbul's food registration guide found; Milan's sign notice is filed online
 
