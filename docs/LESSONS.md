@@ -4438,3 +4438,25 @@ approved with no line goes in any box), and a company's block read from the boxe
 - A phone written another way is still that phone: whose it is is checked as for the phone as approved.
 - A business's whole name ("Full Name of Enterprise") is no person's, unless the box names a person the business has.
 - A new blind set is scored on main before any change, and every fix is checked against every earlier set.
+
+## 2026-12-07: three design passes repainted the app, and the founder still said it looked bad
+
+**What happened.** "Make each page look exceptionally nice like Anthropic and OpenAI" (Dec 3) became three passes in
+`src/fine.css` and one in `src/polish95.css`: Claude's ivory and ink, a serif for titles, hairlines for slabs. Each
+scored itself (part three: 7.5). On Dec 7 the founder: "make ui 9.5 like anthropic and openai ours look shit right now".
+The screens still carried what made them loud: one accent token (`--blue-ink`) on every link, icon, badge, spinner and
+checkbox, about 250 uses; the plush character in the composer, the menu, the tab bar and list rows, five or six times a
+screen; keyboard and Beta chips in the menu; black or blue progress bars. Paint changed; the things on the page didn't.
+
+**Why.** Each pass started from the stylesheet, not from what a screen shows. Overrides on overrides (`polish95`,
+`polish9`, `clean`, `home-simple`, `fine`) kept every element and changed its look, so the count of colored things
+never fell. A token shared by links and by the brand meant "the accent" was everywhere, so it meant nothing.
+
+**Rules.**
+- Before a visual pass, list each screen's elements and each one's color, and take things away first. Claude and
+  ChatGPT spend their one color on the assistant alone.
+- One token, one meaning: the customer's accent is Odelia's (`--accent`, her glow, progress, working dot, focus ring);
+  the old accent names now mean ink (`src/design.css`, `src/hooks.ts applyAccent`).
+- Her character appears where she speaks and works (the chat, the greeting, Work), never as chrome.
+- A global link rule is scoped to prose (`p > a`): `li > a` matched every menu row, and only the screenshot caught it.
+- Judge a pass by before-and-after screenshots at 375, 768 and 1280, light and dark, English and Chinese, not by the CSS.
