@@ -92,6 +92,15 @@
 // birthday and an opening in Puerto Rico's "Fecha de incorporación"); after a planned date, a yes or no about no topic
 // we know, names in brackets, a page's own date format, dates in words in the form's language and a signer's name are
 // read, 48, 69 and 9 (in KNOWN), 1 of them wrong (a date alone in "Place and date of establishment").
+// heldout-world-5.json: 65 boxes from official forms of 15 more countries (Antigua and Barbuda to the Turks and Caicos
+// Islands), collected blind on 2026-12-07 for a Japanese company and its Egyptian director living in Norway; scored
+// before any change for it: 41 of its 55 boxes, 43 of 62 right values, no wrong value in, but 188 of its 288 values
+// listed for another box let in (a company's number in "Registration date" and "Enterprise phone no:", a count, a
+// phone, a name and an amount in Macedonian "Датум на почеток", a date, a country and a name in "N.R.C. / Passport",
+// the company's address in "If NO, country of residence?", the director's name in "Raison sociale", "Name of entity"
+// and "Proposed corporate name"); after a box takes only a value of a kind its own words ask for and a person's name
+// never goes in a box for a business's, 41, 43, 0 and 67, most of the 67 a value of the right kind but someone
+// else's (the director's phone in the business's).
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -110,7 +119,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json"), "world-3": load("heldout-world-3.json"), "world-4": load("heldout-world-4.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json"), "world-3": load("heldout-world-3.json"), "world-4": load("heldout-world-4.json"), "world-5": load("heldout-world-5.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -502,6 +511,25 @@ test("held-out boxes from 15 more countries, collected blind: a planned date, a 
   // what's left: demonyms in French and Portuguese, a name and a role in one box, a place and a date in one box, Tetum
   // words, a two-digit year, a yes the approved facts imply, and options only the owner can pick
   assert.equal(s.missed.length, 22);
+});
+
+test("held-out boxes from 15 more countries, collected blind: a box takes only a value of the kind it asks for, and a director's name never a business's", () => {
+  const s = score("world-5");
+  assert.equal(s.fields_filled, 41);
+  assert.equal(s.right_allowed, 43);
+  // a company's number never in a date or a phone box; a count, a phone, a name or an amount never in a date box; a
+  // date, a country or a name never in a passport box; an address never in a country of residence; a position never
+  // in a contact person's box; a count never in an ID box; a director's name never in the business's own
+  for (const v of ["ag-ird-cb001-registration-date: 0104-01-098877", "ag-ird-cb001-enterprise-phone: 0104-01-098877", "mk-ujp-ddv01-datum-pocetok-dejnost: +81 3 5201 7788",
+    "mk-ujp-ddv01-datum-pocetok-dejnost: Kōyō Senzai K.K.", "mk-ujp-ddv01-datum-pocetok-dejnost: ¥9,000,000", "mm-dica-f5-director-nrc-or-passport: Egypt",
+    "mm-dica-f5-director-nrc-or-passport: 1985-02-23", "mm-dica-f5-holding-company-jurisdiction: 0104-01-098877",
+    "sb-ird-taa1a-entity-country-of-residence: 2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan", "fm-roc-corporation-annual-report-contact-person: Managing Director",
+    "ni-vucen-registro-usuarios-numero-de-identificacion: 18", "ml-dgi-db3ea-denomination-sociale: Nour Amira", "sh-companies-registry-form1-proposed-corporate-name: El-Masry",
+    "sb-ird-taa1a-name-of-entity: Nour Amira", "tc-business-licence-form1-business-name: El-Masry"]) assert.ok(!s.placed_in.includes(v), v);
+  assert.equal(s.placed_in.length, 67);
+  // what's left: dates written in a form's own order, whole names in one box, a country of residence for a company,
+  // and a size band
+  assert.equal(s.missed.length, 19);
 });
 
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {

@@ -2027,8 +2027,14 @@ const PERSON_ROLE = new RegExp(`${PERSON_KIND.source}|(?<![\\p{L}])(dirigeant\\p
 // a company's own name or the name it trades under, as approved ("Business name", "Trading name")
 const TRADE_NAME = /(?<![\p{L}])(trad(e|ing)\s+names?|doing business as|d\.?b\.?a\.?|nom commercial|enseigne|nombre comercial|nome commerciale|nome fantasia|handelsnaam|handelsname)(?![\p{L}])|商号|屋号/iu;
 const companyNameField = (label: string) => NAME_LABEL.test(label) && (ENTITY_KIND.test(label) || TRADE_NAME.test(label)) && !PERSON_KIND.test(label);
+// an approved person's name: "Director's given names", "Owner's family name"
+const personNameField = (label: string) => NAME_LABEL.test(label) && !companyNameField(label) && (PERSON_ROLE.test(label) || FAMILY.test(label) || BUSINESS_PERSON.test(label) || /(?<![\p{L}])(given|first|middle|fore)\s*names?(?![\p{L}])/iu.test(label));
+// a box for a business's own name in any words: "Raison sociale", "Name of entity", "Business name", "Nome da firma",
+// "Proposed corporate name" (blind world set 5, 2026-12-07: a director's name was let into all of these)
+const ORG_NAME_WORDS = /(?<![\p{L}])((business|company|corporate|entity|firm|enterprise|undertaking|organi[sz]ation)['’]?s?\s+names?|names?\s+of\s+(the\s+)?(business|enterprise|firm|undertaking|organi[sz]ation)|nome da (firma|empresa)|nom de (l['’]entreprise|la soci[ée]t[ée])|nombre de (la )?(empresa|sociedad)|denominazione|naziv (firme|preduze[ćc]a|dru[šs]tva|subjekta)|firmanavn|f[öo]retagsnamn|bedrijfsnaam|unternehmensname|yrityksen nimi)(?![\p{L}])|наименование (организации|юридического лица)|назив (фирме|предузећа|друштва|правног лица)|公司名称|公司名稱|会社名|法人名|회사명|اسم (الشركة|المؤسسة)/iu;
 // a box for the name a company is registered under, which its trading name is not
 const LEGAL_NAME_BOX = /(?<![\p{L}])((registered|legal|full|official|incorporated|statutory)\s+((company|business|entity|corporate)\s+)?names?|company'?s?\s+name|name of (the )?(company|corporation|entity)|corporate name|entity name|raz[óo]n social|raison sociale|d[ée]nomination sociale|denominaci[óo]n social|ragione sociale|denomina[çc][ãa]o social|firmenname|statutaire naam)(?![\p{L}])|الاسم الاجتماعي|التسمية الاجتماعية|اسم الشركة/iu;
+const ORG_NAME_BOX = new RegExp(`${LEGAL_NAME_BOX.source}|${TRADE_NAME.source}|${ORG_NAME_WORDS.source}`, "iu");
 const countryKind = (text: string) => { const e = ENTITY_KIND.test(text), p = PERSON_KIND.test(text); return e === p ? null : e ? "entity" : "person"; };
 // a box's neighbours say whose block it is in: a first name, a sex or a date of birth beside it are a person's
 const PERSON_NEAR = new RegExp(`${PERSON_KIND.source}|(?<![\\p{L}])(first names?|given names?|forenames?|surnames?|last names?|family names?|middle names?|sex|gender|age|pr[ée]noms?|nom de famille|vorname\\p{L}*|nachname\\p{L}*|geschlecht|apellidos?|sexo|nome proprio|cognome|sesso|voorna(am|men)|achternaam|geslacht|sobrenome|etunimi|sukunimi|f[öo]rnamn|efternamn|fornavn|etternavn|efternavn|imi[ęe]|nazwisko|p[łl]e[ćc]|jm[ée]no|p[řr][íi]jmen[íi]|pohlav[íi]|ut[óo]n[ée]v|vezet[ée]kn[ée]v|prenume\\p{L}*|soyad[ıi]|ime|prezime|occupations?|professions?|ocupaci[óo]n|professione|beroep|beruf)(?![\\p{L}])|姓名|氏名|성명|이름|性别|性別|фамилия|имя`, "iu");
@@ -2360,7 +2366,7 @@ const YES_NO_TOPICS: [string, RegExp][] = [
   // vehicle's number and German writes oil "Öl"
   ["alcohol", /(?<![\p{L}])(vins?|öl)(?![\p{L}])/u],
   ["food", /(?<![\p{L}])(foods?|meals?|cook\p{L}*|speise\p{L}*|lebensmittel\p{L}*|nourriture|aliment\p{L}*|repas|alimentos?|comidas?|cibo|voedsel|ruoka\p{L}*|livsmedel\p{L}*|[żz]ywno\p{L}*|potravin\p{L}*|[ée]tel\p{L}*|[ée]lelmiszer\p{L}*|m[âa]ncare|g[ıi]da|yiyecek\p{L}*|yemek\p{L}*|hran\p{L}*|matv[æa]l\p{L}*|p[āa]rtik\p{L}*|maistas|makanan|th[ựu]c ph[ẩa]m)(?![\p{L}])|τροφ\p{L}*|φαγητ\p{L}*|пищ\p{L}*|продукт\p{L}* питания|طعام|أغذية|מזון|อาหาร|食品|食物|飲食|饮食|料理|調理|음식|조리/iu],
-  ["staff", /(?<![\p{L}])(employees?|employ(s|ing|ment)|staff|workers?|workforce|headcount|personnel|payroll|salari[ée]s?|salariale?|effectif|arbeitnehmer\p{L}*|besch[äa]ftigt\p{L}*|mitarbeiter\p{L}*|empleados?|trabajadores?|dipendenti|lavoratori|werknemers?|personeel|empregados?|funcion[áa]rios?|ty[öo]ntekij\p{L}*|ansatte|anst[äa]llda|pracownik\p{L}*|zamestnan\p{L}*|alkalmazott\p{L}*|munkav[áa]llal[óo]\p{L}*|foglalkoztat\p{L}*|angaja[țţ]\p{L}*|salaria[țţ]\p{L}*|[çc]al[ıi][şs]an\p{L}*|i[şs][çc]i\p{L}*|personel|zaposlen\p{L}*|djelatni\p{L}*|delavc\p{L}*|starfsm\p{L}*|t[öo][öo]taja\p{L}*|darbinie\p{L}*|darbuotoj\p{L}*|karyawan|pekerja|pegawai|nh[âa]n vi[êe]n)(?![\p{L}])|εργαζ\p{L}*|υπάλληλ\p{L}*|προσωπικ\p{L}*|сотрудник\p{L}*|работник\p{L}*|موظف|عمال|עובדים|พนักงาน|ลูกจ้าง|従業員|雇用|员工|雇员|職員|직원|종업원/iu],
+  ["staff", /(?<![\p{L}])(employees?|employ(s|ing|ment)|staff|workers?|workforce|headcount|personnel|payroll|salari[ée]s?|salariale?|effectif|arbeitnehmer\p{L}*|besch[äa]ftigt\p{L}*|mitarbeiter\p{L}*|empleados?|trabajadores?|dipendenti|lavoratori|werknemers?|personeel|empregados?|funcion[áa]rios?|ty[öo]ntekij\p{L}*|ansatte|anst[äa]llda|pracownik\p{L}*|zamestnan\p{L}*|alkalmazott\p{L}*|munkav[áa]llal[óo]\p{L}*|foglalkoztat\p{L}*|angaja[țţ]\p{L}*|salaria[țţ]\p{L}*|[çc]al[ıi][şs]an\p{L}*|i[şs][çc]i\p{L}*|personel|zaposlen\p{L}*|djelatni\p{L}*|delavc\p{L}*|starfsm\p{L}*|t[öo][öo]taja\p{L}*|darbinie\p{L}*|darbuotoj\p{L}*|karyawan|pekerja|pegawai|nh[âa]n vi[êe]n|запослен\p{L}*|вработен\p{L}*|работник\p{L}*|сотрудник\p{L}*|працівник\p{L}*|служител\p{L}*)(?![\p{L}])|εργαζ\p{L}*|υπάλληλ\p{L}*|προσωπικ\p{L}*|сотрудник\p{L}*|работник\p{L}*|موظف|عمال|עובדים|พนักงาน|ลูกจ้าง|従業員|雇用|员工|雇员|職員|직원|종업원/iu],
   ["music", /(?<![\p{L}])(music\p{L}*|livemusi\p{L}*|livemuziek|musique|m[úu]sica|musik\p{L}*|muziek|muzyk\p{L}*|hudb\p{L}*|zen[eé]\p{L}*|muzic\p{L}*|m[üu]zik\p{L}*|musiikki\p{L}*|t[óo]nlist\p{L}*|nh[ạa]c|djs?|concerts?|konzert\p{L}*|conciertos?|concerti)(?![\p{L}])|μουσικ\p{L}*|музык\p{L}*|موسيق|מוזיקה|ดนตรี|音楽|音乐|音樂|음악/iu],
   ["entertainment", /(?<![\p{L}])(entertainment|divertissements?|spectacles?|unterhaltung\p{L}*|vergn[üu]gung\p{L}*|darbietung\p{L}*|espect[áa]culos?|intrattenimento|spettacol\p{L}*|amusement|dancing|tanz\p{L}*|danse|baile)(?![\p{L}])|娱乐|娛樂|興行|공연/iu],
   // a politically exposed person: a declaration no other yes or no answers ("Holder of a prominent public office")
@@ -2420,6 +2426,7 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     const link = EMAIL_VALUE.test(v) || /^(https?:\/\/|www\.)/i.test(v);
     if (link && !EMAIL_BOX.test(own) && !WEB_BOX.test(own) && !DOMAIN_BOX.test(own) && (PHONE_FIELD.test(own) || NAME_LABEL.test(own))) return false;
   }
+  if (kindMisfits(f, c, site)) return false;
   if (PHONE_FIELD.test(f.label.en) && telOf(v) && (lineClash(f.label.en, c) || phoneMisfits(f.label.en, c, page ?? [c], p))) return false;
   if (!(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
     // a phone number never goes in a box for a registration or tax number ("Registration number" on PNG's Form A-2)
@@ -2448,6 +2455,13 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     if (trade && LEGAL_NAME_BOX.test(own) && !TRADE_NAME.test(own)) return false;
     if (!trade && TRADE_NAME.test(own) && !LEGAL_NAME_BOX.test(own) && (p?.fields ?? []).some((x) => TRADE_NAME.test(x.label.en) && x.value.trim())) return false;
   }
+  // nor a person's name in a box for a business's own name ("Raison sociale", "Name of entity", "Business name"), where
+  // the business's name is approved too; a box that offers a person's name as well ("NOM (ou raison sociale)",
+  // "Business or owner's name") takes either
+  if (personNameField(f.label.en) && !(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "")) && (p?.fields ?? []).some((x) => companyNameField(x.label.en) && x.value.trim())) {
+    const own = ownWords(c);
+    if (ORG_NAME_BOX.test(own) && !NAME_LABEL.test(own.replace(new RegExp(ORG_NAME_BOX.source, "giu"), " ")) && !PERSON_ROLE.test(own) && !FAMILY.test(own) && !BUSINESS_PERSON.test(own) && !namePart(c, page ?? [c])) return false;
+  }
   const code = countryValueOf(v, f.label.en);
   if (code && countryMisfits(f.label.en, c, site, page ?? [c])) return false;
   // nor in a box for another part of an address: "New Zealand" never in "Rue" or "Postal code", nor the country a
@@ -2466,6 +2480,113 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
   if (part && ONE_PART.has(part) && addressOf(v)) return false;
   if (part && (ONE_PART.has(part) || ADDRESS_BOX.has(part)) && NAME_LABEL.test(f.label.en) && !A_STREET.test(f.label.en) && !PLACE_NAME.test(f.label.en)) return false;
   return true;
+}
+// ---------------------------------------------------------------- what kind of value a box asks for
+// A box that says what it asks for in its own words (a phone, an email, a date, a name, a country, a number, a count, an
+// amount, a position, an address) takes only an approved value of that kind: a company's number never goes in
+// "Registered Name:" or "Enterprise phone no:", a count of staff never in "Telephone", a position never in "Nom :", an
+// address never in "N° Téléphone / Email", a company's name never in "Nationalité :". A box whose words name no kind is
+// left to the rules above; one that names several kinds ("Phone/Email", "Name and address", "Date and number") takes any
+// of them. Read in the box's own words in any language, so a form the filer has never seen is held to it too (blind
+// world set 5, 2026-12-07).
+const NAME_WORDS = new RegExp(`(?<![\\p{L}])(${[
+  "names?", "surnames?", "forenames?", "given", "nom", "pr[ée]noms?", "nombres?", "apellidos?", "nome", "cognome", "sobrenome",
+  "naam", "voornaam", "achternaam", "vorname", "nachname", "familienname", "navn", "nafn", "namn", "nimi", "naziv", "nazwa",
+  "imi[ęe]", "nazwisko", "n[áa]zev", "jm[ée]no", "p[řr][íi]jmen[íi]", "meno", "priezvisko", "n[ée]v", "ad[ıi]", "soyad[ıi]", "unvan[ıi]?",
+  "isim", "nama", "t[êe]n", "h[ọo] t[êe]n", "denomina\\p{L}*", "d[ée]nomination", "ragione sociale", "raz[ãa]o social",
+  "raz[óo]n social", "raison sociale", "firma", "ime", "prezime", "emri", "mbiemri", "emër\\p{L}*", "pavard\\p{L}*", "vard\\p{L}*",
+  "nosaukums", "uzv[āa]rds", "v[āa]rds", "nimetus", "perekonnanimi", "eesnimi",
+  "назив\\p{L}*", "име", "имя", "презиме", "фамилия", "наименование", "название", "ім['’]я", "прізвище", "найменування", "атауы", "аты",
+  "όνομα", "επώνυμο", "επωνυμία", "ονοματεπώνυμο",
+  "contact person", "responsible person", "person (in charge|responsible)", "personne (de contact|responsable)", "persona (de contacto|responsable)",
+  "pessoa (de contato|de contacto|respons[áa]vel)", "ansprechpartner\\p{L}*", "contactpersoon", "kontaktperson", "kontaktn[íi] osoba", "osoba kontaktowa",
+  "контактное лицо", "контакт лице", "лице за контакт",
+].join("|")})(?![\\p{L}])|名称|名稱|姓名|氏名|商号|名前|名义|名義|이름|성명|상호|명칭|اسم|الاسم|שם|ชื่อ`, "iu");
+const PHONE_WORDS = new RegExp(`${PHONE_FIELD.source}|(?<![\\p{L}])(ph|tlf|tlf\\.? ?nr|puhelin\\p{L}*|simu|namba ya simu)(?![\\p{L}])`, "iu");
+const ADDRESS_WORDS = /(?<![\p{L}])(address\p{L}*|addr|adresse?n?|adres\p{L}*|direcci[óo]n|domicilio|indirizzo|endere[çc]o|morada|anschrift|street|rue|calle|via|stra[ßs]e|location|located|lieu|place|lugar|luogo|local|ort|miejsce|m[íi]sto|mjesto|sjedi[šs]te|sedi[šs]te|sede|si[èe]ge|seat|residence|r[ée]sidence|residencia|residenza|resid[êe]ncia|wohnsitz|wohnort|bosted|bop[æa]l|osoite|c[íi]m|adresa|adresi|alamat|[đd]ịa ch[ỉi]|po box|p\.? ?o\.? ?box|postal|postcode|zip|city|town|province|state|region|district|kommune|municipality|адрес\p{L}*|адреса|седиште|место|місце|住所|地址|所在地|주소|عنوان|כתובת|διεύθυνση|ที่อยู่)(?![\p{L}])/iu;
+const COUNT_WORDS = /(?<![\p{L}])(how many|number of|no\.? of|count|total|nombre d['’e]|anzahl|aantal|antal|liczba|po[čc]et|say[ıi]s[ıi]|jumlah|cantidad|quantidade|quantit[àa]|количество|число|брой|kiasi|idadi)(?![\p{L}])|人数|数量|人數|數量|명수|عدد|מספר/iu;
+// a word for the web on its own ("Web Adresi", "Internet-Adresse", "веб адреса") makes a box ask for a link too
+const WEB_WORD = /(?<![\p{L}])(web|www|internet|online|url|веб|интернет|інтернет)(?![\p{L}])|ウェブ|网|網|웹/iu;
+// a building's or a unit's own name is part of an address, not a name for a name box
+const BUILDING_LABEL = /(?<![\p{L}])(building|house|block|tower|estate|flat|apartment|suite|unit|premises)(?![\p{L}])/iu;
+// a box that says only "Number" ("No.", "Número", "Број") says nothing of what it counts, so a count goes in it too
+const BARE_NUMBER = /^[\s\p{P}]*(number|no|nr|num|nummer|num[ée]ro|n[úu]mero|numero|broj|број|номер|[čc][íi]slo|numer|nomor|番号|号码|號碼|번호|رقم|מספר)[\s\p{P}]*$/iu;
+// a yes or no that leads into a box ("If NO, country of residence?") is no word of what the box asks for
+const IF_YESNO = /(?<![\p{L}])(if|si|wenn|se|ako|je[śs]li|je[żz]eli|als|om|jos|hvis|в случае) (yes|no|oui|non|s[íi]|ja|nein|sim|n[ãa]o|tak|nie|da|ne|nee|nej|kyll[äa]|ei|да|нет|не)(?![\p{L}])/giu;
+// the bare word for "number": "phone no", "Número de empregados" use it for a phone or a count, so beside one of those it
+// asks for no ID
+const NUMBER_WORD = /(?<![\p{L}])(number|no|nr|num|nummer|num[ée]ro|n[úu]mero|numero|broj|број|номер|[čc][íi]slo|numer|nomor|numaras[ıi]|sz[áa]ma?)(?![\p{L}])|n[°º]|#|番号|号码|號碼|번호|رقم|מספר/giu;
+// what a date is of: "Registration date", "Licence issue date" ask for the date, not the registration's number
+const DATE_OF = /(?<![\p{L}])(registration|licen[cs]e|permit|incorporation)(?![\p{L}])/giu;
+// a document that is an ID on its own: "N.R.C. / Passport", "Cédula", "Personalausweis"
+const ID_DOC = /(?<![\p{L}])(passport|pasaporte|passeport|reisepass|passaporto|passaporte|paspoort|passi|паспорт|n\.?r\.?i?\.?c\.?|national id|identity card|id card|c[ée]dula|dni|carte d['’]identit[ée]|personalausweis|carta d['’]identit[àa])(?![\p{L}])|护照|護照|パスポート|여권|身份证|身分證|جواز السفر|דרכון/iu;
+// a jurisdiction is the country (or state) something answers to: "Jurisdiction of incorporation"
+const JURIS_WORDS = /(?<![\p{L}])(jurisdiction|juridiction|jurisdicci[óo]n|jurisdi[çc][ãa]o|giurisdizione|jurisdictie|jurysdykcj\p{L}*|юрисдикци\p{L}*)(?![\p{L}])|管辖|管轄|관할/iu;
+// a word for starting that asks when: "Byrjar:", "Датум на почеток", "Start of activity"
+const START_WHEN = /(?<![\p{L}])(датум\p{L}*|start\p{L}*|begin\p{L}*|beginn\p{L}*|byrja\p{L}*|d[ée]but|inicio|in[íi]cio|inizio|почет\p{L}*|начал\p{L}*|початок)(?![\p{L}])|開始|开始|시작/iu;
+// beside a country, a word for where someone lives or is seated is the country's tie ("Country of residence"), not an
+// address; beside an email or web word, "address" is that email's or site's ("Email address :")
+const TIE_PLACE = /(?<![\p{L}])(residence|r[ée]sidence|residencia|residenza|resid[êe]ncia|wohnsitz|wohnort|bosted|bop[æa]l|domicile|domicilio|seat|sede|si[èe]ge|location|located|lieu|place|lugar|luogo|local|ort)(?![\p{L}])/giu;
+const MAIL_ADDRESS = /((?:e-?mail|web|internet|courriel|correo electr[óo]nico|e-?post)\s*[-‑]?\s*)(?:address\p{L}*|adresse?n?|adres\p{L}*|adresa)|(?:direcci[óo]n|adresse|endere[çc]o|indirizzo|adresa)(?:\s+(?:de|d['’]|di|do|da|of))?\s+(?=correo|e-?mail|courriel|posta elettronica|correio|web|internet)/giu;
+type Kind = "phone" | "email" | "web" | "date" | "name" | "country" | "id" | "count" | "money" | "position" | "address";
+function boxKinds(c: FieldText, site?: string): Set<Kind> {
+  const own = ownWords(c).replace(IF_YESNO, " "), k = new Set<Kind>();
+  if (PHONE_WORDS.test(own)) k.add("phone");
+  if (EMAIL_BOX.test(own) || MAIL_BESIDE_WEB.test(own)) k.add("email");
+  if (WEB_BOX.test(own) || DOMAIN_BOX.test(own)) k.add("web");
+  if (DATE_WORD.test(own) || WHEN_ASK.test(own) || START_WHEN.test(own)) k.add("date");
+  if (NAME_WORDS.test(own) || NAME_LABEL.test(own) || LEGAL_NAME_BOX.test(own) || TRADE_NAME.test(own)) k.add("name");
+  if (countryWordIn({ ...c, name: "", id: "" }, site) || JURIS_WORDS.test(own)) k.add("country");
+  if (COUNT_WORDS.test(own) || kindsIn(COUNT_KINDS, own).size || BARE_NUMBER.test(own)) k.add("count");
+  if (MONEY_BOX.test(own) || CUR_GENERIC.test(own)) k.add("money");
+  if (POSITION_BOX.test(own)) k.add("position");
+  // an ID box by its own words, leaving out the number word of a phone or a count and what a date is of
+  let idOwn = own;
+  if (k.has("phone") || k.has("count")) idOwn = idOwn.replace(NUMBER_WORD, " ");
+  if (k.has("date")) idOwn = idOwn.replace(DATE_OF, " ");
+  if (ID_DOC.test(own) || (idOwn === own ? ID_LABEL.test(own) || idBox(c) : ID_LABEL.test(idOwn) || schemesIn(idOwn).length > 0)) k.add("id");
+  let addrOwn = own;
+  if (k.has("country")) addrOwn = addrOwn.replace(TIE_PLACE, " ");
+  if (k.has("email") || k.has("web")) addrOwn = addrOwn.replace(MAIL_ADDRESS, "$1");
+  if (ADDRESS_WORDS.test(addrOwn)) k.add("address");
+  if (k.size) {
+    // a box that already names what it asks for also takes what its input type is built for: "Office Number:" as a
+    // phone box (type="tel"), "Web Adresi" as a web box. Only then, since many sites use type="tel" just for a
+    // keypad on an ID or a postcode box.
+    if (WEB_WORD.test(own)) k.add("web");
+    const t = (c.type ?? "").toLowerCase();
+    if (t === "tel") k.add("phone");
+    if (t === "email") k.add("email");
+    if (t === "url") k.add("web");
+    if (/^(date|datetime-local|month)$/.test(t)) k.add("date");
+  }
+  return k;
+}
+function valueKinds(f: { label: { en: string }; value: string }): Set<Kind> {
+  const l = f.label.en, v = f.value.trim(), k = new Set<Kind>();
+  if (EMAIL_VALUE.test(v)) k.add("email");
+  else if (/^(https?:\/\/|www\.)/i.test(v)) k.add("web");
+  else if (PHONE_FIELD.test(l) && telOf(v)) k.add("phone");
+  else if (dateOf(v)) k.add("date");
+  else if (amountOf(v, l)?.cur) k.add("money");
+  else if (/^\d{1,7}$/.test(v) && (COUNT_WORDS.test(l) || kindsIn(COUNT_KINDS, l).size)) k.add("count");
+  else if (POSITION_BOX.test(l)) k.add("position");
+  else if (countryValueOf(v, l)) k.add("country");
+  else if ((ADDR_FIELD.test(l) && addressOf(v)) || BUILDING_LABEL.test(l)) k.add("address");
+  else if (NAME_LABEL.test(l) && !/\d/.test(v)) k.add("name");
+  else if (ID_LABEL.test(l) && /\d/.test(v)) k.add("id");
+  return k;
+}
+// what else a value of one kind may stand in: a country is a place, as in "Lieu de naissance" or "Address (country)"
+const ALSO: Partial<Record<Kind, Kind[]>> = { country: ["address"] };
+/** Whether the box names the kinds of value it takes and this approved value is of none of them. */
+function kindMisfits(f: { label: { en: string }; value: string }, c: FieldText, site?: string): boolean {
+  if (c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "")) return false;
+  const v = valueKinds(f);
+  if (!v.size) return false;
+  const b = boxKinds(c, site);
+  if (!b.size) return false;
+  return ![...v].some((k) => b.has(k) || (ALSO[k] ?? []).some((x) => b.has(x)));
 }
 /** Words that ask when, with no word for "date": "Registration expires", "Registration valid until", "Registration
  *  renewal due", "Registration issued" (bug hunt, Dec 7: a registration's own date was refused in those boxes). */

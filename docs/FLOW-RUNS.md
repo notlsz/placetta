@@ -165,6 +165,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: a fifth blind set from 15 more countries, and a box that takes only the kind of value it asks for
+
+A separate agent read 65 boxes from official forms of 15 countries and territories no earlier set used (Antigua and
+Barbuda, Algeria, Micronesia, the Faroe Islands, Montenegro, North Macedonia, Mali, Myanmar, Malawi, Nicaragua, Palau,
+the Solomon Islands, Saint Helena, São Tomé and Príncipe, the Turks and Caicos Islands), read only and blind, for a
+Japanese company and its Egyptian director living in Norway. Nothing was filed, submitted or signed; six countries were
+dropped where a site refused the reader or kept its form behind a sign-in. Scored before any change: 41 of 55 boxes, 43
+of 62 right values, no wrong value in, but 188 of the 288 values listed for another box let in. After a box takes only an
+approved value of a kind its own words ask for (in any language, with a number word read as the phone's, the count's or
+the date's beside it) and a person's name never goes in a box for a business's: 41, 43, 0 and 67. Across all 18 sets:
+596 of 701 boxes, 1,092 of 1,283 right values and 31 wrong values in, each unchanged, and the values let into a box they
+are wrong for from 550 to 402. The set is test/fixtures/heldout-world-5.json; docs/LESSONS.md has the two mistakes on
+the way. Still open: most of the 67 are a value of the right kind but someone else's (the director's phone, country or
+dates in the business's boxes), and 19 right values missed (dates in a form's own order, a whole name in one box, a size
+band).
+
 ### 2026-12-07: what a citizen of a country is called, in the language the form is written in
 
 Every earlier blind set left the same thing open: a box that asks what a citizen of a country is called took only the

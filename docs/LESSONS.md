@@ -4608,3 +4608,34 @@ too. A page may be read in several languages, and a word matched in one of them 
 - `formLangs` appends English to every form, so nothing may be gated on whether its result holds English.
 - A value matched against a list built from one of a form's languages must be unbeaten in every one of them.
 - Where a language already has an exact list (the UK's citizen names for English), a heuristic does not also run for it.
+
+## 2026-12-07: a fifth blind set let 188 of its 288 wrongly placed values into boxes of another kind
+
+**What happened.** A blind set of 65 boxes from 15 countries no earlier set used (Antigua and Barbuda to the Turks and
+Caicos Islands) let in no wrong value as such, but 188 of the 288 approved values listed for another box: a company's
+number in "Registration date (day, month, year):" and "Enterprise phone no:", a phone, a company name and an amount in
+North Macedonia's "Датум на почеток на вршење на дејност", a birthday, a country and a name in Myanmar's "N.R.C. /
+Passport", the company's address in "If NO, country of residence?", a director's name in "Raison sociale", "Name of
+entity" and "Proposed corporate name". Across all 18 sets, 550 such values were let in.
+
+Two mistakes of my own on the way. The first version read a box's kind from its words alone and lost 3 right values:
+"Web Adresi" read as an address box only, "Office Number:" (type="tel") as an ID box, and Serbian "БРОЈ ЗАПОСЛЕНИХ" as no
+count, since the count words held Latin "broj" and not Cyrillic "број". The second made "broj" a count word, which cost
+Croatia's "POREZNI BROJ U DRŽAVI SJEDIŠTA" its tax number: "broj", "número de" and "numero di" say "number of" and "X
+number" alike.
+
+**Why.** The guard refused a value only where one of its many specific rules named the clash. A box whose words name
+what it asks for (a date, a phone, a passport, a country) said nothing to the guard unless one of those rules happened
+to read it, so on a form it had never seen, any approved value could go in.
+
+**Rules.**
+- A box that names the kinds of value it asks for, in any language, takes only an approved value of one of those
+  kinds; a box that names none is left to the other rules, and a dropdown or a choice to its options.
+- A number word belongs to the word beside it: in "phone no", "Número de empleados" or "Registration date" it asks for no
+  ID. A yes or no that leads into a box ("If NO, …") is no word of the box's own.
+- A word that means both "number of" and "X number" ("broj", "número de") marks no count by itself; what it counts does.
+- Once a box names a kind, what its input is built for counts too (type="tel" a phone, a word for the web a link), and
+  only then, since sites use type="tel" for a keypad on an ID box.
+- A person's name never goes in a box for a business's own name where the business's name is approved too; a box that
+  offers both ("NOM (ou raison sociale)") takes either.
+- A new rule that refuses is measured against every held-out set before it ships, and must keep every right value.

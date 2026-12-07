@@ -1786,3 +1786,53 @@ test("a planned date, a topicless yes or no, names in brackets, a page's own dat
   assert.ok(ok("Thị Minh Anh Nguyễn", et, etPage));
   assert.equal(ok("Thị Minh Anh Nguyễn", et, [et, box("Address"), box("Telephone")]), false);
 });
+
+// the fifth blind set's approved values (world-5, 2026-12-07): a Japanese company with an Egyptian director in Norway
+const K: Payload = { fields: [
+  ["Business name", "Kōyō Senzai K.K."], ["Trading name", "Koyo"], ["Country of incorporation", "Japan"], ["Company number", "0104-01-098877"],
+  ["Date of incorporation", "2018-06-12"], ["Registered office address", "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan"],
+  ["Business phone", "+81 3 5201 7788"], ["Business email", "info@koyosenzai.example"], ["Website", "https://koyosenzai.example"],
+  ["Director's given names", "Nour Amira"], ["Director's family name", "El-Masry"], ["Director's date of birth", "1985-02-23"],
+  ["Director's nationality", "Egypt"], ["Director's country of residence", "Norway"], ["Director's passport number", "A26104839"],
+  ["Director's position", "Managing Director"], ["Number of employees", "18"], ["Share capital", "¥9,000,000"],
+  ["Planned start of activity", "2027-09-01"], ["Federal EIN", "31-4159265"],
+].map(([en, value]) => ({ label: { en, zh: en }, value })) };
+const okK = (v: string, c: Control, site?: string) => !!fieldFor(v, K, c, undefined, site);
+
+test("a box takes only an approved value of the kind its own words ask for, in any language, and no person's name goes in a business's", () => {
+  // the number word of a phone, a count or what a date is of makes no ID box: no company number in "Registration date"
+  // or "Enterprise phone no:", no count in "Número de Identificación"
+  assert.equal(okK("0104-01-098877", box("Registration date (day, month, year):")), false);
+  assert.equal(okK("0104-01-098877", box("Enterprise phone no:")), false);
+  assert.ok(okK("+81 3 5201 7788", box("Enterprise phone no:")));
+  assert.equal(okK("18", box("Número de Identificación:"), "https://www.vucen.gob.ni/x"), false);
+  // a passport or an N.R.C. box takes the passport's number, never a date, a country or a name
+  const nrc = box("N.R.C. (for Myanmar citizens) / Passport (for foreign citizens only)");
+  assert.ok(okK("A26104839", nrc));
+  for (const v of ["1985-02-23", "Egypt", "Nour Amira"]) assert.equal(okK(v, nrc), false, v);
+  // a contact person is a person's name, not a position or an email
+  for (const v of ["Managing Director", "n.elmasry@koyosenzai.example"]) assert.equal(okK(v, box("2. Contact Person:")), false, v);
+  // "Датум" and words for starting ask when: no phone, name or amount there
+  const mk = box("Датум на почеток на вршење на дејност");
+  assert.ok(okK("2027-09-01", mk, "https://www.ujp.gov.mk/x"));
+  for (const v of ["+81 3 5201 7788", "Kōyō Senzai K.K.", "¥9,000,000"]) assert.equal(okK(v, mk, "https://www.ujp.gov.mk/x"), false, v);
+  // "country of residence" asks for a country, a yes or no before it is no ID word, and "Email address" for an email
+  assert.equal(okK("2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan", box("If NO, country of residence?")), false);
+  assert.equal(okK("2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan", box("Email address :")), false);
+  assert.ok(okK("info@koyosenzai.example", box("Email address :")));
+  // a jurisdiction is a country: no name, address or number
+  const jur = box("Jurisdiction of incorporation");
+  assert.ok(okK("Japan", jur));
+  for (const v of ["Kōyō Senzai K.K.", "2-14-7 Nihonbashi, Chuo-ku, Tokyo 103-0027, Japan", "0104-01-098877"]) assert.equal(okK(v, jur), false, v);
+  // what each box is built for still lets in its own: a phone in "Office Number:" (type="tel"), a site in "Web Adresi",
+  // a count of staff in Serbian, a tax number in "Porezni broj"
+  assert.ok(okK("+81 3 5201 7788", box("Office Number:", { type: "tel" })));
+  assert.ok(okK("https://koyosenzai.example", box("Web Adresi"), "https://www.kosgeb.gov.tr/x"));
+  assert.ok(okK("18", box("БРОЈ ЗАПОСЛЕНИХ"), "https://www.rzs.rs.ba/x"));
+  assert.ok(okK("31-4159265", box("POREZNI BROJ U DRŽAVI SJEDIŠTA"), "https://porezna-uprava.gov.hr/x"));
+  // a director's name never goes in a box for the business's own name, in any language
+  for (const l of ["Registered name:", "Raison sociale", "Dénomination sociale", "Name of entity", "Business name", "Proposed corporate name", "Nome da firma", "Razón social"]) {
+    for (const v of ["Nour Amira", "El-Masry"]) assert.equal(okK(v, box(l)), false, `${l}: ${v}`);
+  }
+  assert.ok(okK("Kōyō Senzai K.K.", box("Raison sociale")));
+});
