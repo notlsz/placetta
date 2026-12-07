@@ -307,6 +307,20 @@ function soundsNear(a: string, b: string): boolean {
   }
   return prev[y.length] <= Math.max(1, Math.floor(Math.max(x.length, y.length) / 2));
 }
+/** A day or a time: changing one is a change of plan, never a mishearing to learn (明天 to 后天, Monday to Sunday, 周日
+ *  to 周末, tonight to tomorrow), however often it repeats. Words, not single characters, so a name with 月 or 日 in it
+ *  is still learned. */
+const WHEN_ZH = /[今明后昨前大听聽琴尋寻][天日朝晚早]|[今明昨]夜|周[一二三四五六七日天末]|星期[一二三四五六七日天]|礼拜[一二三四五六七日天]|禮拜[一二三四五六七日天]|[上中下]午|早上|晚上|傍晚|凌晨|半夜|夜里|夜裡|朝早|晏昼|晏晝|夜晚|下个?[月周礼禮]|上个?[月周礼禮]|[今明去]年|周末|週末|週[一二三四五六日]/gu;
+const WHEN_EN = new Set(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "mon", "tue", "tues", "wed", "thu", "thur", "thurs", "fri", "sat", "sun",
+  "today", "tomorrow", "tonight", "yesterday", "morning", "afternoon", "evening", "noon", "midnight", "am", "pm", "weekend", "week", "weeks", "month", "months", "year", "years",
+  "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
+  "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec"]);
+const whenIn = (s: string): string[] => [...(s.match(WHEN_ZH) ?? []), ...(s.toLowerCase().match(/[a-z]+/g) ?? []).filter(w => WHEN_EN.has(w))];
+/** True when a correction changes a day or a time: what it says of when differs between what was heard and what was sent. */
+export function changesWhen(from: string, to: string): boolean {
+  const a = whenIn(from), b = whenIn(to);
+  return (a.length > 0 || b.length > 0) && a.join("|") !== b.join("|");
+}
 const LITTLE = new Set(["a", "an", "the", "to", "of", "in", "on", "at", "and", "or", "is", "it", "for", "的", "了", "地", "得", "个", "嘅", "咗"]);
 /** What was corrected between what was heard and what was sent: each span that differs, short, with something heard
  *  and something standing for it, in a message mostly kept. Chinese spans keep a character of context on each side, so
@@ -348,6 +362,8 @@ export function corrections(heard: string, sent: string): { from: string; to: st
     if (fu.length > (han ? 8 : 4) || tu.length > (han ? 8 : 4)) continue;  // a rewrite of a part, not a mishearing
     if (fu.join("") === tu.join("")) continue;                              // case, spacing or punctuation
     if (han && (fu.length < 2 || tu.length < 2)) continue;
+    // a day or a time changed (明天 to 后天, Monday to Sunday) is a change of plan, never learned
+    if (changesWhen(from, to)) continue;
     if (!out.some(o => o.from === from)) out.push({ from, to });
   }
   return out.slice(0, 6);
@@ -373,7 +389,7 @@ export function applyFixes(text: string, fixes: Fix[]): { text: string; applied:
   let s = String(text ?? "");
   const applied: { from: string; to: string }[] = [];
   const oneWord = (f: Fix) => !/\p{Script=Han}/u.test(f.from) && !/\s/.test(f.from.trim()) && !/\s/.test(f.to.trim());
-  for (const f of [...fixes].filter(x => x.n >= 2 && !oneWord(x)).sort((a, b) => b.from.length - a.from.length)) {
+  for (const f of [...fixes].filter(x => x.n >= 2 && !oneWord(x) && !changesWhen(x.from, x.to)).sort((a, b) => b.from.length - a.from.length)) {
     const re = /\p{Script=Han}/u.test(f.from) ? new RegExp(escapeRe(f.from), "gu") : new RegExp(`(?<![\\p{L}\\p{N}'’])${escapeRe(f.from)}(?![\\p{L}\\p{N}'’])`, "giu");
     const next = s.replace(re, f.to);
     if (next !== s) { applied.push({ from: f.from, to: f.to }); s = next; }
@@ -382,8 +398,8 @@ export function applyFixes(text: string, fixes: Fix[]): { text: string; applied:
 }
 /** The corrections for the ear and the editor: what each was corrected to, as words to expect, and the pairs as hints
  *  (the editor makes one only where the sentence means it). */
-export const fixWords = (fixes: Fix[]): string[] => [...new Set(fixes.map(f => f.to))].slice(0, 30);
-export const fixHints = (fixes: Fix[]): { from: string; to: string }[] => fixes.slice(0, 20).map(f => ({ from: f.from, to: f.to }));
+export const fixWords = (fixes: Fix[]): string[] => [...new Set(fixes.filter(f => !changesWhen(f.from, f.to)).map(f => f.to))].slice(0, 30);
+export const fixHints = (fixes: Fix[]): { from: string; to: string }[] => fixes.filter(f => !changesWhen(f.from, f.to)).slice(0, 20).map(f => ({ from: f.from, to: f.to }));
 
 /** Names and codes the person typed to Odelia themselves (Wispr Flow learns from what you write as well as from your
  *  edits): a capitalized name or run of them, a code like I-129, DE 1 or 1099, a Chinese name of two to six characters

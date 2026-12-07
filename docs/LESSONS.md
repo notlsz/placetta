@@ -4496,3 +4496,19 @@ website's words.
   address" stays a postal box.
 - A rule that narrows where a value may go is tested with boxes that offer a choice, in the languages the filer reads,
   before it ships.
+## 2026-12-07: dictation rewrote the business's own name, and could learn a change of day as a correction
+
+**What happened.** The bug hunt found two things in the dictation pushed on 2026-12-06. Shanghainese's writer turned
+阿拉 into 我们 and 侬 into 你 everywhere, so a shop called 阿拉上海小吃 came out as 我们上海小吃 and 侬好咖啡 as 你好咖啡;
+Arabica (阿拉比卡) became 我们比卡 and 盗伐 ended in 吗. Cantonese's script change did the same to a business's name
+written in simplified characters. And the learning loop counted 明天 changed to 后天, or Monday to Sunday, as a mishearing:
+seen twice, it would have moved the next dictation's day on its own.
+
+**Why.** Each rewrite ran over the whole sentence, with no idea which words were the business's own. The guard against
+learning a change of mind looked for digits and number words only, and a day or a time can be said with neither.
+
+**Rules.**
+- Every way dictation rewrites a language runs outside the business's own words (`outsideWords` in
+  `supabase/functions/_shared/dialect.ts`): its names, products and people stay as it writes them.
+- A correction that changes a day or a time (`changesWhen` in `src/speech.ts`) is never learned, never made on its own
+  and never given to the editor as a hint, however often it repeats.

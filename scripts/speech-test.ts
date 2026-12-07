@@ -163,6 +163,15 @@ eq(pairs(corrections("file a permit", "file the permit")), "", "a little word fo
 eq(pairs(corrections("我的执照", "我得执照")), "", "a little character for another (的 for 得) is grammar");
 eq(pairs(corrections("周五去交材料", "周一去交材料")), "", "a date changed is a change of mind, never learned");
 eq(pairs(corrections("the fee is fifteen dollars", "the fee is fifty dollars")), "", "so is a number");
+// bug hunt, Dec 7: a day or a time changed is a change of plan, never learned, however often it repeats
+eq(pairs(corrections("我们明天去交材料", "我们后天去交材料")), "", "明天 to 后天 is a change of plan");
+eq(pairs(corrections("听日交表", "後日交表")), "", "Cantonese 听日 to 後日 the same");
+eq(pairs(corrections("file it on monday please", "file it on sunday please")), "", "Monday to Sunday is a change of plan");
+eq(pairs(corrections("周日去交材料", "周末去交材料")), "", "周日 to 周末 the same");
+eq(pairs(corrections("call me tonight about it", "call me tomorrow about it")), "", "tonight to tomorrow the same");
+eq(pairs(corrections("帮我查一下陈月村的执照", "帮我查一下陈悦村的执照")), "陈月村→陈悦村", "a name with 月 in it is still learned");
+eq(applyFixes("我们明天去", [{ from: "明天去", to: "后天去", n: 9, at: 0 }]).text, "我们明天去", "a stored day change is never made, however often seen");
+eq(fixHints([{ from: "monday", to: "sunday", n: 4, at: 0 }]).length, 0, "nor given to the editor as a hint");
 eq(pairs(corrections("file the health permit today", "file the sign permit today")), "", "a different word, not one that sounds like it, is a change of mind");
 eq(pairs(corrections("send it to page now", "send it to Paige now")), "page→Paige", "a word that sounds like the one meant is a mishearing");
 const F = (from: string, to: string, n: number) => ({ from, to, n, at: 0 });
