@@ -5275,9 +5275,11 @@ the readback each took the fee's number alone, and each had its own `$` formatte
   and makes no dollar card for it. A rule's "fee over" counts it as over.
 - A fee is shown, written and read aloud in its own currency (`money(n, currency)` in `src/time.ts`), never with a
   bare `$` unless it is in dollars.
-- Not done here: the database's `autopilot_file` and `needs_two_owners` compare the fee with the caps the same way. The
-  app's check now stops a fee in another currency before it reaches them; the server's own check still needs the
-  currency (a migration, for a session that can change the database).
+- The database holds the same line (`20261207130000_fee_currency.sql`, the owner's yes the same day): `fee_currency`
+  reads the currency from the stored application or the filing's payload, `autopilot_file` and `text_approve_file`
+  refuse a fee in another currency (a free filing still goes in), and `needs_two_owners` counts it as over a rule's
+  amount, for the owner's own approval too. Every check that holds a fee to an amount in dollars, in the app or the
+  database, asks the fee's currency first.
 ## 2026-12-07: a box for a whole name that names its two parts took the surname alone, or the parts in the wrong order
 
 **What happened.** The bug hunt took the declarant fix ("JE SOUSSIGNE (NOM ET PRENOM)" took the given names first) and
