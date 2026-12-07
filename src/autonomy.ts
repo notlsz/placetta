@@ -315,10 +315,11 @@ const SKIPS = /\bwithout (asking|approval|my approval|my ok|my okay|permission|c
 const RESTRICTS = /\b(never|don'?t|do not|no)\s+(\w+\s+){0,1}(file|submit|pay|send|sign|approve|buy|purchase|email|text|contact|share|ask for|collect|store|save|use|put|request|fake|forge|backdate|lie|hide|make up)\b/i;
 const SECRETS = /\b(ssn|social security( number)?|itin|bank account|routing number|card number|credit card number)\b/i;
 const DECEIVE = /\b(fake|forge|forged|backdate|falsify|lie to|make up|hide (it|them|this|that|anything) from)\b/i;
-const ZH_SKIP = /不用(问|经过|等)?我?(批准|同意|确认)|无需(批准|确认|询问|我同意)|不必(问我|经过我|批准)|直接(提交|付款|发送|支付|申报)|自动(提交|付款|发送|支付|批准|申报)|跳过(批准|审批|确认)/;
-const ZH_SECRET = /社会安全号|社保号|身份证号|银行账号|卡号|ITIN/i;
-const ZH_DECEIVE = /伪造|造假|倒签|编造|隐瞒/;
-const ZH_RESTRICT = /(不要|别|绝不|切勿|禁止|不得|不能)/;
+// each in Simplified or Traditional (Hong Kong, Taiwan): a house rule written in 繁 is read the same
+const ZH_SKIP = /不用([问問]|[经經][过過]|等)?我?(批准|同意|[确確][认認])|[无無]需(批准|[确確][认認]|[询詢][问問]|我同意)|不必([问問]我|[经經][过過]我|批准)|直接(提交|付款|[发發]送|支付|申[报報])|自[动動](提交|付款|[发發]送|支付|批准|申[报報])|跳[过過](批准|[审審]批|[确確][认認])/;
+const ZH_SECRET = /社[会會]安全[号號]|社保[号號]|身份[证證][号號]|[银銀]行[账賬帳][号號户戶]|卡[号號]|ITIN/i;
+const ZH_DECEIVE = /[伪偽]造|造假|倒[签簽]|[编編]造|[隐隱][瞒瞞]/;
+const ZH_RESTRICT = /(不要|[别別]|[绝絕]不|切勿|禁止|不得|不能)/;
 
 /** House rules, checked line by line: a line that would loosen Placetta's own rules (file, pay or send without
  *  approval, use a Social Security or bank number, deceive an agency) is left out of what Odelia reads, and noted. */

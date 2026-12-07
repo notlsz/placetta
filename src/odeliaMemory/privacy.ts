@@ -7,7 +7,7 @@ import { idNumber, injected, redact, secretNumber, sensitiveTopic } from "../gua
 
 export type Blocked = "secret" | "id_number" | "credential" | "sensitive" | "instruction" | "empty";
 
-const CREDENTIAL = /\b(password|passcode|passwd|pass ?phrase|pin( code| number)?|login|username|user ?name|security (question|answer)|one-time code|2fa code|verification code|api[ _-]?key|token|secret)\b|密码|口令|验证码|用户名|登录名/i;
+const CREDENTIAL = /\b(password|passcode|passwd|pass ?phrase|pin( code| number)?|login|username|user ?name|security (question|answer)|one-time code|2fa code|verification code|api[ _-]?key|token|secret)\b|密[码碼]|口令|[验驗][证證][码碼]|用[户戶]名|登[录錄入]名/i;  // Simplified or Traditional
 /** "license ending 4821", "permit ••••4821", "last 4: 4821". */
 const LAST4 = /(ending( in)?|last (4|four)( digits)?:?|•{2,}|\*{2,}|尾号)\s*(\d{4})\b/i;
 
@@ -27,7 +27,7 @@ export function blocked(text: string, o: { allowLast4?: boolean; untrusted?: boo
   if (sensitiveTopic(t)) return "sensitive";
   // instructions hidden in data: never a memory, from anywhere (a person who wants a rule says it in the app)
   if (injected(t)) return "instruction";
-  if (o.untrusted && /\b(ignore|disregard|you (must|should) (now )?(always|never)|from now on|new instructions?|system prompt|odelia,? (always|never|must))\b|忽略|从现在起|新的指令/i.test(t)) return "instruction";
+  if (o.untrusted && /\b(ignore|disregard|you (must|should) (now )?(always|never)|from now on|new instructions?|system prompt|odelia,? (always|never|must))\b|忽略|[从從][现現]在起|新的指令/i.test(t)) return "instruction";
   // a license number only as its last 4, and only when allowed; any other ID number never
   const masked = t.replace(LAST4, " ").replace(/\b\d{4}-\d{2}-\d{2}\b/g, " date ");
   if (LAST4.test(t) && !o.allowLast4) return "id_number";

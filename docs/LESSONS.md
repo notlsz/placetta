@@ -4512,3 +4512,22 @@ learning a change of mind looked for digits and number words only, and a day or 
   `supabase/functions/_shared/dialect.ts`): its names, products and people stay as it writes them.
 - A correction that changes a day or a time (`changesWhen` in `src/speech.ts`) is never learned, never made on its own
   and never given to the editor as a hint, however often it repeats.
+
+## 2026-12-07: every guard on ID numbers, bank details and passwords missed Traditional characters
+
+**What happened.** The bug hunt found that the Chinese half of seven guards was written in Simplified words only:
+`idNumber` and `carriesIdentifier` (src/guard.ts), the house rules' `ZH_SECRET`, `ZH_SKIP`, `ZH_DECEIVE` and
+`ZH_RESTRICT` (src/autonomy.ts), the asks parser's `ID_NO` (src/askParse.ts), the records mask's `SECRET_HEAD`
+(src/records.ts), the fill's `SECRET_LABEL` (src/placettaFill.ts) and memory's `CREDENTIAL` (src/odeliaMemory/privacy.ts).
+So 護照號碼 K1234567 was no ID number, a house rule saying 你可以直接使用我的身份證號 or 續期申請可以自動提交 reached
+Odelia, a list item 身份證號 became a field asking the owner for it, a 帳號 column was shown whole, a page's 護照號碼 or
+密碼 box could be filled, and 網站密碼是 … could be kept in memory. Hong Kong, Macau, Taiwan and Flushing write these
+words in Traditional characters, and the app offers 繁.
+
+**Why.** The same mistake as the 火鍋店 of 2026-12-03: a list of Simplified words, read as if it covered Chinese.
+live.ts's signer-question guard had both forms; the guards beside it didn't.
+
+**Rules.**
+- Every Chinese word in a guard is written in both scripts (`[证證]`, `[号號]`, `[账賬帳]`), or the text is folded first.
+- A guard's test checks each word in Simplified, Hong Kong and Taiwan characters (`npm run test:lessons`, "in either
+  script").
