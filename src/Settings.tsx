@@ -42,6 +42,12 @@ import dingtalkLogo from "./assets/integrations/dingtalk.svg";
 import teamsLogo from "./assets/integrations/teams.svg";
 import wechatLogo from "./assets/integrations/wechat.svg";
 import telegramLogo from "./assets/integrations/telegram.svg";
+// Shopify, Xero, Gusto and Google (for Google Business Profile): the brands' own marks, from gilbarbara/logos (CC0),
+// in place of the letter tiles they had (Dec 7). Clover has none there and keeps its letter.
+import shopifyLogo from "./assets/integrations/shopify.svg";
+import xeroLogo from "./assets/integrations/xero.svg";
+import gustoLogo from "./assets/integrations/gusto.svg";
+import googleLogo from "./assets/integrations/google.svg";
 import { McpCustom, McpSheets, MCP_LOGOS, MCP_MONO, useMcp, type McpServer } from "./McpSettings";
 import { catalogEntry, MCP_CATALOG } from "../supabase/functions/_shared/mcp_catalog";
 import { AgentMemoryGroup } from "./AgentMemory";
@@ -182,12 +188,12 @@ const DIRECTORY: { group: Bi; apps: App[] }[] = [
     { id: "square", name: "Square", logo: squareLogo, why: SALES_WHY, ways: [nat("square"), viaMcp("square")] },
     { id: "toast", name: "Toast", logo: toastLogo, wide: true, why: SALES_WHY, ways: [nat("toast")] },
     { id: "clover", name: "Clover", letter: "C", why: STORE_WHY, ways: [nat("clover")] },
-    { id: "shopify", name: "Shopify", letter: "S", why: STORE_WHY, ways: [nat("shopify")] },
+    { id: "shopify", name: "Shopify", logo: shopifyLogo, why: STORE_WHY, ways: [nat("shopify")] },
     { id: "quickbooks", name: "QuickBooks", logo: qbLogo, why: B("Gross receipts for business tax and renewals", "营业总额，用于营业税和续期"), ways: [nat("quickbooks")] },
-    { id: "xero", name: "Xero", letter: "X", why: B("Legal name, address and tax number for the forms", "公司法定名称、地址和税号，用于填写表格"), ways: [nat("xero")] },
+    { id: "xero", name: "Xero", logo: xeroLogo, why: B("Legal name, address and tax number for the forms", "公司法定名称、地址和税号，用于填写表格"), ways: [nat("xero")] },
     { id: "stripe", name: "Stripe", logo: MCP_LOGOS.stripe, why: mcpWhy("stripe"), ways: [viaMcp("stripe")] },
-    { id: "gusto", name: "Gusto", letter: "G", why: mcpWhy("gusto"), ways: [viaMcp("gusto")] },
-    { id: "gbp", name: "Google Business Profile", zh: "Google 商家资料", letter: "G", why: STORE_WHY, ways: [nat("gbp")] },
+    { id: "gusto", name: "Gusto", logo: gustoLogo, wide: true, why: mcpWhy("gusto"), ways: [viaMcp("gusto")] },
+    { id: "gbp", name: "Google Business Profile", zh: "Google 商家资料", logo: googleLogo, why: STORE_WHY, ways: [nat("gbp")] },
   ] },
   { group: B("Email and calendar", "邮件与日历"), apps: [
     { id: "gmail", name: "Gmail", logo: gmailLogo, why: MAIL_WHY, ways: [nat("gmail"), viaMcp("gmail")] },

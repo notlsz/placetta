@@ -235,3 +235,48 @@ html[lang^="zh"] .fmeta .finfo em + em { margin-left: 0; }
   /* a file's name is what it is: on a phone it takes two lines before it gives way to an ellipsis */
   .file .fmeta > b { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
+
+/* Deadlines: the renewal runway in the month list's own rows (src/RenewalRunway.tsx), its one sentence under the
+   heading and each renewal's who-does-what as a quiet line of its own */
+.rw.sec { margin: 0 0 32px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.rw .rw-lede { max-width: 64ch; margin: -4px 0 12px; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
+.tl-body .tl-next { display: block; margin-top: 2px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+
+/* Stores, Where you stand: the place in ink, the one thing it needs under it in the quieter tone, and its action a
+   small pill like every row's action, not an underlined link */
+.lv-city .sd-n { font-weight: 500; color: var(--ink); }
+/* the place and the thing it needs read as one: the row's own button gives up its bottom padding to the line under it */
+.sd-r:has(.sd-next) > .sd-b { padding-bottom: 2px; }
+.sd-next { align-items: center; margin: 0 0 12px; }
+.sd-next > span { color: var(--ink2); }
+.sd-next .sd-hand { flex: none; }
+
+/* Updates: a row's action is a quiet outlined pill like every other list's, so a day of updates is not a column of black
+   buttons; black stays for the one main action of a page or a card */
+.upd-act .sbtn.ink { border-radius: 99px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(var(--e), .14); }
+.upd-act .sbtn.ink:hover { background: rgba(var(--e), .05); }
+
+/* The approval card's risk of being sent back, on the founder's severity scale (src/severity.css): a wash behind it and
+   the words in the deeper tone of the same hue, with no outline round it; low risk is plain. Each finding's level sits
+   on the finding's first line, not halfway down a three-line paragraph. */
+.ap-risk, .ap-risk.medium, .ap-risk.high { border: 0; }
+.ap-risk { background: rgba(var(--e), .04); }
+.ap-risk.medium { background: var(--sev-warn-wash); }
+.ap-risk.high { background: var(--sev-alert-wash); }
+.ap-risk .rk-chip.low, .ap-risk .rk-sev.low { color: var(--ink2); background: rgba(var(--e), .07); }
+.ap-risk .rk-chip.medium, .ap-risk .rk-sev.medium { color: var(--sev-warn); background: rgba(255, 255, 255, .6); }
+.ap-risk .rk-chip.high, .ap-risk .rk-sev.high { color: var(--sev-alert); background: rgba(255, 255, 255, .6); }
+:root[data-theme="dark"] .ap-risk :is(.rk-chip, .rk-sev):is(.medium, .high) { background: rgba(255, 255, 255, .08); }
+.ap-risk .rk-row { align-items: start; }
+.ap-risk .rk-row > .rk-sev { margin-top: -2px; }
+.ap-risk .rk-row > .rk-fix { margin-top: -6px; }
+/* the estimate to confirm under it is a question, not a problem: it sits on the plain neutral ground, so the colour on
+   the card is only the risk's (it was a second, beige wash beside the yellow one) */
+.ap-est { background: rgba(var(--e), .04); }
+/* Licenses on a phone: "Sets opening date" is a fact about the permit like the agency above it, in the same quiet tone
+   (it had become bold ink when blue-ink turned to ink, and read as a second title) */
+.page.permits .c-name small .c-crit-t { font-weight: 400; color: var(--ink3); }
+/* Work: a job's action that runs long ("Upload equipment list with spec sheets" on a phone) wraps inside its button,
+   which grows to fit, instead of spilling out of a 34px pill */
+/* 17px is a pill's round end at one line and a soft rectangle at two */
+.job-act .sbtn { height: auto; min-height: 34px; padding-top: 7px; padding-bottom: 7px; border-radius: 17px; line-height: 20px; text-align: left; }
