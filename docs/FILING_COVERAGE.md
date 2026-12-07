@@ -13,8 +13,8 @@ A form can have more than one channel. Team only means Placetta has no route it 
 | Team only | 231 | 394 |
 | Email | 5 | 40 |
 | Fax | 4 | 28 |
-| Certified mail | 13 | 99 |
-| Agency portal | 16 | 376 |
+| Certified mail | 13 | 100 |
+| Agency portal | 16 | 375 |
 | Owner packet | 0 | 26 |
 | Any route Placetta sends on | 650 | 461 |
 
@@ -24,14 +24,14 @@ With every channel switched on, a saved login for each portal and a connected ma
 
 | Route | Before (2026-10-17) | Before sign once (2026-10-28) | Now |
 |---|---:|---:|---:|
-| On the agency's portal | 16 | 158 | 376 |
+| On the agency's portal | 16 | 158 | 375 |
 | By email | 1 | 1 | 4 |
 | By fax | 0 | 0 | 0 |
 | By certified mail | 0 | 0 | 1 |
 | Owner packet: the owner sends it | 0 | 31 | 26 |
 | Signed by hand, then Placetta faxes it | 3 | 6 | 10 |
 | Signed by hand, then Placetta emails it | 0 | 0 | 24 |
-| Signed by hand, mailed back in Placetta's return envelope | 0 | 0 | 42 |
+| Signed by hand, mailed back in Placetta's return envelope | 0 | 0 | 43 |
 | Signed by hand and sent by the owner | 6 | 25 | 1 |
 | The Placetta team | 233 | 336 | 397 |
 
@@ -39,7 +39,7 @@ Of the 397 forms with the team, 18 are insurance the owner buys from an insurer 
 
 ## Portal logins
 
-Of the 376 forms filed on an agency portal, who makes the account when the business has none saved (`supabase/functions/file/accounts.ts`). Odelia makes a business account under the business's agent authority, with its inbox at Placetta, and saves the login (`worker/filer/src/account.ts`).
+Of the 375 forms filed on an agency portal, who makes the account when the business has none saved (`supabase/functions/file/accounts.ts`). Odelia makes a business account under the business's agent authority, with its inbox at Placetta, and saves the login (`worker/filer/src/account.ts`).
 
 | Account | Forms |
 |---|---:|
@@ -47,7 +47,7 @@ Of the 376 forms filed on an agency portal, who makes the account when the busin
 | Odelia makes it: the agency's page says you make your own | 28 |
 | Odelia makes it: the platform's public sign-up (the team confirms on the first run) | 27 |
 | The owner's own identity (ID.me, Login.gov): stays with the owner | 2 |
-| Not read yet: the Placetta team is asked | 306 |
+| Not read yet: the Placetta team is asked | 305 |
 
 ## Forms Placetta can route
 
@@ -529,7 +529,7 @@ Of the 376 forms filed on an agency portal, who makes the account when the busin
 | Virginia | Nonprofit corporation formation in Virginia (Articles of Incorporation (nonprofit)) (`va-np-form`) | portal: cis.scc.virginia.gov | On the agency's portal | typed | on the portal | [page](https://www.scc.virginia.gov/media/sccvirginiagov-home/business-home/business-faqs/llc-faqs/how-to-guide-form-a-virginia-limited-liability-company.pdf) (2026-10-18) |
 | WY | Nonprofit corporation formation in Wyoming (Articles of Incorporation (nonprofit)) (`wy-np-form`) | portal: wyobiz.wyo.gov | On the agency's portal | typed | on the portal | [page](https://sos.wyo.gov/Business/Default.aspx) (2026-12-04) |
 | WY | Limited partnership formation in Wyoming (Certificate of Limited Partnership) (`wy-lp-form`) | portal: wyobiz.wyo.gov | On the agency's portal | typed | on the portal | [page](https://sos.wyo.gov/Business/Default.aspx) (2026-12-04) |
-| WY | Limited liability partnership formation in Wyoming (Registration of a limited liability partnership) (`wy-llp-form`) | portal: wyobiz.wyo.gov | On the agency's portal | typed | on the portal | [page](https://sos.wyo.gov/Business/Default.aspx) (2026-12-04) |
+| WY | Limited liability partnership formation in Wyoming (Registration of a limited liability partnership) (`wy-llp-form`) | mail: Wyoming Secretary of State, Cheyenne | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://sos.wyo.gov/Forms/Business/RLLP/RLLP-StatementRegistration.pdf) (2026-12-07) |
 | RI | Nonprofit corporation formation in Rhode Island (Articles of Incorporation (nonprofit)) (`ri-np-form`) | portal: business.sos.ri.gov | On the agency's portal | typed | on the portal | [page](https://www.sos.ri.gov/divisions/business-services) (2026-12-04) |
 | RI | Limited partnership formation in Rhode Island (Certificate of Limited Partnership) (`ri-lp-form`) | portal: business.sos.ri.gov | On the agency's portal | typed | on the portal | [page](https://www.sos.ri.gov/divisions/business-services) (2026-12-04) |
 | RI | Limited liability partnership formation in Rhode Island (Registration of a limited liability partnership) (`ri-llp-form`) | mail: Division of Business Services, Providence | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://docs.sos.ri.gov/documents/BusinessServices/500-registration-of-partnership.pdf) (2026-12-07) |

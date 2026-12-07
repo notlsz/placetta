@@ -491,10 +491,13 @@ export const LATER_STATES: StateData[] = [
         proof: [WY_FEES, "Articles of Organization*/Continuance/Domestication .......................................$100.00"] },
       "corp-form": { form: "Articles of Incorporation (profit corporation)", fee: 100, url: "https://sos.wyo.gov/Forms/Business/PROF/P-ArticlesIncorporation.pdf",
         proof: [WY_FEES, "Articles of Incorporation*/Continuance/Domestication .......................................$100.00"] },
+      // The online registration offers only domestic kinds ("Limited Liability Company (Domestic)" and three more) and
+      // says "The Wizard is not available for all business entity types" (wyobiz.wyo.gov/Business/RegistrationType.aspx,
+      // read 2026-12-07), so a foreign company's certificate is filed on paper.
       "llc-qualify": { doc: ["Certificate of Authority", "营业授权证书"], form: "Application for Certificate of Authority (foreign limited liability company)", fee: 150,
-        proof: [WY_FEES, "Certificate of Authority ........................................................................................$150.00"] },
+        method: "pdf_mail", proof: [WY_FEES, "Certificate of Authority ........................................................................................$150.00"] },
       "corp-qualify": { doc: ["Certificate of Authority", "营业授权证书"], form: "Application for Certificate of Authority (foreign profit corporation)", fee: 150,
-        proof: [WY_FEES, "Certificate of Authority ........................................................................................$150.00"] },
+        method: "pdf_mail", proof: [WY_FEES, "Certificate of Authority ........................................................................................$150.00"] },
     },
   },
   // END OF STATES

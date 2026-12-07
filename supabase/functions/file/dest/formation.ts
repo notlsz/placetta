@@ -81,6 +81,17 @@ export const FORMATION_DEST: Record<string, Dest> = {
     signature: "wet", payment: "with_filing", payTo: "RI Department of State", onBehalf: "unstated", checked: "2026-12-07", source, also: [...also],
     ...(notReady ? { notReady } : {}),
   } satisfies Dest])),
+  // WY LLP: the online registration lists only "Limited Liability Company (Domestic)", "Profit Corporation (Domestic)",
+  // "Nonprofit Corporation (Domestic)" and "Limited Partnership (Domestic)", and says "The Wizard is not available for all
+  // business entity types" (https://wyobiz.wyo.gov/Business/RegistrationType.aspx). The RLLP Statement of Registration
+  // (rev. June 2021): "Filing fee of $100.00. Make check or money order payable to Wyoming Secretary of State", "You're
+  // Ready to Mail in Your Documents!", to "Herschler Building East, Suite 101 122 W 25th Street Cheyenne, WY
+  // 82002-0020", and "Signature: ____" by the partners executing it. Read 2026-12-07.
+  "wy-llp-form": {
+    mail: { name: "Wyoming Secretary of State", line1: "Herschler Building East, Suite 101", line2: "122 W 25th Street", city: "Cheyenne", state: "WY", zip: "82002-0020" },
+    signature: "wet", payment: "with_filing", payTo: "Wyoming Secretary of State", onBehalf: "unstated", checked: "2026-12-07",
+    source: "https://sos.wyo.gov/Forms/Business/RLLP/RLLP-StatementRegistration.pdf", also: ["https://wyobiz.wyo.gov/Business/RegistrationType.aspx"],
+  },
   // SC: "Online Filings Business Entities File and Search Online" (https://sos.sc.gov/online-filings/business-entities)
   ...formation(["sc-llc-form", "sc-corp-form"], { portal: "businessfilings.sc.gov", portalUrl: "https://businessfilings.sc.gov/businessfiling", signature: "typed", source: "https://sos.sc.gov/online-filings/business-entities" }),
   // TN: "File New Businesses Online Create Account in TNCaB" (https://sos.tn.gov/businesses)
@@ -111,10 +122,12 @@ export const FORMATION_SIBLINGS: Record<string, string> = {
   "mi-pllc-form": "mi-llc-form",
   "mi-pc-form": "mi-llc-form",
   "va-lp-form": "va-llc",
+  // VA: the State Corporation Commission's LLP forms page says "File Online or Download Form UPA132-DOC" (read 2026-12-07)
   "va-llp-form": "va-llc",
+  // WY: the online registration's entity types include "Nonprofit Corporation (Domestic)" and "Limited Partnership
+  // (Domestic)" (https://wyobiz.wyo.gov/Business/RegistrationType.aspx, read 2026-12-07); its LLP is mailed (above)
   "wy-np-form": "wy-llc-form",
   "wy-lp-form": "wy-llc-form",
-  "wy-llp-form": "wy-llc-form",
   "ri-np-form": "ri-llc-form",
   "ri-lp-form": "ri-llc-form",
   "ri-pc-form": "ri-llc-form",

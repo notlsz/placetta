@@ -5084,7 +5084,8 @@ are paper too; both already went to a specialist, not a portal.
   it for every row, and make the row say what it says. The property knows two layouts ("NO $150.00", "$50 No"); a
   new one goes in its pattern list before the row it was found on is fixed.
 - A sibling route borrows its state's portal on an assumption. Before a kind row is filed on its LLC's portal, a line
-  on the state's own page has to say that kind is filed there. 43 sibling rows on a portal still lack that line
-  (docs/FLOW-RUNS.md, open work).
+  on the state's own page has to say that kind is filed there. Wyoming showed why the same day: its online
+  registration lists four domestic kinds, and its LLP, which had borrowed the LLC's portal, is a PDF to mail. 42
+  sibling rows on a portal still lack that line (docs/FLOW-RUNS.md, open work).
 - `test:lessons` fails any row whose own proof says it isn't filed online while the row, its sentence or its filer route
   says online.

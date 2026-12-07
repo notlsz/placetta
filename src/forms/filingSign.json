@@ -532,7 +532,7 @@
 "wy-corp-form": {"s":"typed","f":"esign","p":"portal","site":"wyobiz.wyo.gov","src":"https://sos.wyo.gov/Business/Default.aspx","chk":"2026-12-04"},
 "wy-dws": {"s":"typed","f":"esign","site":"wyui.wyo.gov","src":"https://dws.wyo.gov/dws-division/workers-compensation/new-employers/","chk":"2026-10-28"},
 "wy-llc-form": {"s":"typed","f":"esign","p":"portal","site":"wyobiz.wyo.gov","src":"https://sos.wyo.gov/Business/Default.aspx","chk":"2026-12-04"},
-"wy-llp-form": {"s":"typed","f":"esign","p":"portal","site":"wyobiz.wyo.gov","src":"https://sos.wyo.gov/Business/Default.aspx","chk":"2026-12-04"},
+"wy-llp-form": {"s":"wet","f":"wet","p":"with_filing","src":"https://sos.wyo.gov/Forms/Business/RLLP/RLLP-StatementRegistration.pdf","chk":"2026-12-07"},
 "wy-lp-form": {"s":"typed","f":"esign","p":"portal","site":"wyobiz.wyo.gov","src":"https://sos.wyo.gov/Business/Default.aspx","chk":"2026-12-04"},
 "wy-np-form": {"s":"typed","f":"esign","p":"portal","site":"wyobiz.wyo.gov","src":"https://sos.wyo.gov/Business/Default.aspx","chk":"2026-12-04"},
 "wy-sales-tax": {"s":"wet","f":"wet","p":"with_filing","site":"excise-wyifs.wy.gov","src":"https://excise-tax-div.wyo.gov/salesuselodging-tax/salesuselodging-registration","chk":"2026-10-28"}

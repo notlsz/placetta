@@ -69,13 +69,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   county's own page and add its food permit form with its sentence, one county per run.
 
 - Company formations routed to their state's portal by borrowing the LLC's route (FORMATION_SIBLINGS,
-  `supabase/functions/file/dest/formation.ts`): 43 of the 56 on a portal have no line on the state's own page saying
-  that kind is filed online. Rhode Island's fee schedule said two kinds aren't (docs/LESSONS.md, 2026-12-07), so read
+  `supabase/functions/file/dest/formation.ts`): 42 of the 55 on a portal have no line in their row's quote saying that
+  kind is filed online; of those, Virginia's LLP and PLLC and Michigan's and Wyoming's nonprofits and Wyoming's LP have
+  since been read online (a comment on the sibling says where), and Wyoming's LLP was paper (2026-12-07). Rhode Island's fee schedule said two kinds aren't (docs/LESSONS.md, 2026-12-07), so read
   each state's page for each kind and move any kind it doesn't take online to the mail. Read the state's per-kind
   forms page, not its overview: Virginia's overview gives its LLP only a form "to file with the State Corporation
   Commission", but its LLP forms page says "File Online or Download Form UPA132-DOC" (read 2026-12-07; its professional
   LLC is online too; Michigan's nonprofit is online, Filing_Fees.pdf page 5). List: `FORMATION_SIBLINGS` entries whose
   row's quote doesn't say online.
+
+- Wyoming's online registration turns away names that start with "A": "Due to the complexity of name availability
+  requirements any entity beginning with the letter "A" will be required to file via paper for manual review in the
+  Secretary of State's Office" (https://wyobiz.wyo.gov/Business/RegistrationInstr.aspx, read 2026-12-07). Its LLC,
+  corporation, nonprofit and LP rows go to the portal whatever the name, so such a company would be refused there. A
+  destination needs a way to say "by mail when the name starts with A" (the Dest type in
+  `supabase/functions/file/destinations.ts` has none, and `logic.ts` pick would read it), with each form's mail address
+  read from its own PDF.
 
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license, the fire protection system permit. The walk
@@ -209,6 +218,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-07: Wyoming's LLP and its foreign companies are filed on paper
+
+Wyoming's online registration (wyobiz.wyo.gov, read in a browser) offers four entity types, all domestic: LLC, profit
+corporation, nonprofit corporation and limited partnership, and says "The Wizard is not available for all business
+entity types". Its LLP had borrowed the LLC's portal; the RLLP Statement of Registration is a PDF that says "You're
+Ready to Mail in Your Documents!", signed by the partners, with a $100 check to "Wyoming Secretary of State". The LLP
+now says paper and goes in Placetta's return envelope after the owner signs (portal routes 376 to 375, mail 99 to 100),
+and the foreign LLC's and corporation's certificates of authority say paper instead of "Filed online". The nonprofit
+and LP are confirmed online. Its instructions also say any name starting with "A" is filed on paper (Open work).
 
 ### 2026-12-07: Rhode Island's professional LLC and LLP, and Michigan's foreign LLC and corporation, are paper only
 
