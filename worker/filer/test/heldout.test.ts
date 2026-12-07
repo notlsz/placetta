@@ -413,14 +413,16 @@ test("held-out boxes from 20 more countries: an amount in its own currency and k
   // for the number at home
   for (const v of ["gi-chgib-foc01-nominal-share-capital: AUD 50,000", "gi-chgib-foc01-nominal-share-capital: A$50,000", "pg-ipa-forma2-home-registration-number: 631204557",
     "bn-mofe-roc-branch-company-number-original-jurisdiction: 631 204 557"]) assert.ok(!s.missed.includes(v), v);
-  assert.equal(s.placed_in.length, 31);
+  // 31 when this was written, 16 since whose name and address a box asks for is read (the last test below)
+  assert.equal(s.placed_in.length, 16);
   // and the first held-out world set: New Zealand dollars never in a euro, dinar or thousands-of-euros box, a turnover
   // never in a share capital box, a phone or a company number never in Albania's tax number
   const w = score("world");
   for (const v of ["ug-ursb-annual-return-nominal-share-capital: NZ$1,150,000", "mc-monentreprise-permit-turnover-year1-keur: NZ$1,150,000", "lv-vid-vat-third-country-registration-code: +64 9 300 1234",
     "lv-vid-vat-third-country-core-capital-eur: NZ$100,000", "jo-jsc-vasp-intended-capital-jod: NZ$100,000", "al-qkb-manual-parent-nipt: +64 9 300 1234", "al-qkb-manual-parent-nipt: 8421337"]) assert.ok(!w.placed_in.includes(v), v);
-  // 59 when this was written, 47 since a box's currency is read from its printed mark too (the test below)
-  assert.equal(w.placed_in.length, 47);
+  // 59 when this was written, 47 since a box's currency is read from its printed mark too (the test below), 33 since
+  // whose name and address a box asks for is read (the last test below)
+  assert.equal(w.placed_in.length, 33);
 });
 
 test("held-out boxes: a currency read from the mark a form prints, a tax or passport number in more scripts, no date in an ID box", () => {
@@ -433,5 +435,26 @@ test("held-out boxes: a currency read from the mark a form prints, a tax or pass
     "np-doind-forma-gross-sales-revenue: NZ$1,150,000", "md-asp-cerere-pj-capital-social: NZ$100,000", "ua-tax-1pdv-total-supplies-uah: NZ$1,150,000",
     "tn-jibaya-dec-empl-matricule-fiscal: 8421337", "rs-apr-turizam-podnosilac-pasos-drzava: 8421337", "md-asp-sucursala-fondator-idno: +64 9 300 1234",
     "al-qkb-manual-parent-nipt: 2023-09-04", "na-namfisa-fms37-financial-year-end: 2023-09-04", "na-namfisa-fms37-financial-year-end: 2027-03-01"]) assert.ok(!w.placed_in.includes(v), v);
+  assert.equal(w.right_allowed, 50);
+});
+
+test("held-out boxes: whose name and address a box asks for, the company's or a person's", () => {
+  // the director's home never in a company's seat ("Siège social", "Head Office / المقر", "Endereço completo da sede",
+  // "Registered Address"), nor the company's office in "Persoonlijk adres"; the company's name never in a box for a
+  // director's, a representative's or a passport's name, its trading name never in "Registered Company Name", nor its
+  // registered name in a box for the name it trades under; a part of the director's name never in "Name of Director"
+  const s = score("world-2"), w = score("world");
+  for (const v of ["nc-dsf-existence-siege-social: 1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada", "kw-kdipa-formb-mother-head-office: 1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada",
+    "mo-govmo-disclosure-endereco-sede: 1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada", "bm-roc-licence-registered-address: 1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada",
+    "sr-douane-asycuda-persoon-persoonlijk-adres: Suite 4, 210 George Street, Sydney NSW 2000, Australia", "pa-dgi-resfiscal-representante-legal: Harbourlight Coffee Pty Ltd",
+    "kh-gdt-toi01-name-of-director: Harbourlight Coffee Pty Ltd", "kh-gdt-toi01-name-of-director: Ríos Vidal", "bt-doi-investor-permit-name-as-in-passport: Harbourlight Coffee Pty Ltd",
+    "bt-doi-investor-permit-name-as-in-passport: Ríos Vidal", "mt-cfr-vatreq-full-name-of-applicant: Harbourlight", "sc-src-bizreg-co-registered-company-name: Harbourlight",
+    "ky-dlp-bizreg-registered-company-name: Harbourlight", "ls-rsl-taxreg-trade-name-1: Harbourlight Coffee Pty Ltd", "gy-gra-g0016-business-trading-names: Harbourlight Coffee Pty Ltd"]) assert.ok(!s.placed_in.includes(v), v);
+  for (const v of ["bb-caipo-form28-director-full-name: Kestrel Lane Tea House Limited", "bb-caipo-form28-director-full-name: Kestrel Lane", "ug-ursb-form24-director-names: Kestrel Lane Tea House Limited",
+    "ug-ursb-form24-director-names: Kestrel Lane", "ad-govern-t2fg030-empresa-estrangera-titular: Kestrel Lane Tea House Limited", "rs-apr-turizam-podnosilac-prezime: Kestrel Lane Tea House Limited",
+    "rs-apr-turizam-podnosilac-prezime: Ana Luísa", "bs-scb-fcsp-company-name-of-applicant: Kestrel Lane Tea House Limited", "tn-jibaya-dec-empl-raison-sociale: Kestrel Lane",
+    "na-namfisa-fms37-trading-names: Kestrel Lane Tea House Limited"]) assert.ok(!w.placed_in.includes(v), v);
+  // and no right value lost
+  assert.equal(s.right_allowed, 58);
   assert.equal(w.right_allowed, 50);
 });

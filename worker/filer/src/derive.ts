@@ -637,7 +637,7 @@ export function nameOf(value: string): Name | null {
 /** Boxes for someone else's name, or for a name other than today's legal one: nothing of the approved name goes there. */
 const NAME_NOT = W("father|mother|fathers|mothers|padre|madre|pai|mãe|mae|ojca|matki|vater|mutter|père|mère|pere|mere|parents?|spouse|husband|wife|cónyuge|conyuge|conjoint|ehename|maiden|birth name|geburtsname|rodowe|former|previous|prior|other|also known|aka|alias|nickname|preferred|antérieurs?|anterieurs?|anterior|anteriores|nascimento|nacimiento|patronymic|отчество|furigana|フリガナ|ふりがな|カナ|kana|responsável|responsavel|guardian|child|children|emergency|reference|witness|beneficiary|business|company|entity|trade|street|user|account|bank|file|domain|city|town|country|place|signature");
 const LAST_FIRST = /(last|family|sur)\s*(name)?\s*[,/]\s*(first|given)|apellidos?\s*,\s*nombres?|\bnom\s*,\s*pr[ée]nom|nachname\s*,\s*vorname/i;
-const GIVEN = W("first name|first names|firstname|fname|first nm|given name|given names|givenname|forename|forenames|fore name|christian name|christian names|prénom|prénoms|prenom|prenoms|vorname|vornamen|voornaam|voornamen|nombre de pila|nome próprio|nomes próprios|nome proprio|pierwsze imię|pierwsze imie|imię|imie|имя|förnamn|fornavn|etunimi|名");
+const GIVEN = W("first name|first names|firstname|fname|first nm|given name|given names|givenname|forename|forenames|fore name|christian name|christian names|prénom|prénoms|prenom|prenoms|vorname|vornamen|voornaam|voornamen|nombre de pila|nome próprio|nomes próprios|nome proprio|pierwsze imię|pierwsze imie|imię|imie|имя|förnamn|fornavn|etunimi|prenume|keresztn[ée]v|ut[óo]n[ée]v|k[řr]estn[íi] jm[ée]no|krstno ime|eesnimi|名");
 const MIDDLE = W("middle|middle names?|mname|middlename|中间名|中間名");
 // a second given name is a middle name, though it says "given name" ("Drugie imię", "Segundo nombre")
 const SECOND_GIVEN = W("segundo nombre|second given name|second first name|second forename|drugie imię|drugie imie|deuxième prénom|deuxieme prenom|zweiter vorname|secondo nome");
@@ -645,10 +645,10 @@ const SECOND_GIVEN = W("segundo nombre|second given name|second first name|secon
 const GIVEN_MIDDLE = W("(first|given|fore|christian)( names?)? ?(and|&|or|/)? ?middle( names?)?");
 const INITIAL_BOX = W("middle initial|middle init|middleinitial|mid init");
 // one box for the whole name, however its words run: no part of the name goes in alone ("Imię i nazwisko" is not the surname)
-const WHOLE_NAME = W("full name|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam|nom i (els )?cognoms|nom i cognom|noms? et prénoms?|noms? et prenoms?|nazwisko i imię|nazwisko i imie|nome e apelidos?|first names? and surnames?");
+const WHOLE_NAME = W("full name|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam|nom i (els )?cognoms|nom i cognom|noms? et prénoms?|noms? et prenoms?|nazwisko i imię|nazwisko i imie|nome e apelidos?|first names? and surnames?|ime i prezime|име и презиме|ime in priimek|jm[ée]no a p[řr][íi]jmen[íi]|meno a priezvisko|nume [șş]i prenume|numele [șş]i prenumele|ad[ıi]? ?soyad[ıi]?|vezet[ée]k- ?[ée]s ut[óo]n[ée]v|emri dhe mbiemri|ονοματεπώνυμο|прізвище,? ім.я|ім.я та прізвище");
 const SUFFIX_BOX = W("suffix|sfx|namesuffix|generation");
 const FAMILY2 = W("2º apellido|2o apellido|2 apellido|segundo apellido|apellido materno|second surname|second family name|maternal surname|apelido materno");
-const FAMILY = W("last name|last names|lastname|lname|last nm|surname|surnames|sur name|family name|family names|familyname|nom de famille|nachname|familienname|apellidos?|cognome|sobrenome|apelidos?|nazwisko|фамилия|efternamn|etternavn|sukunimi|achternaam|姓|성|氏");
+const FAMILY = W("last name|last names|lastname|lname|last nm|surname|surnames|sur name|family name|family names|familyname|nom de famille|nachname|familienname|apellidos?|cognome|sobrenome|apelidos?|nazwisko|фамилия|efternamn|etternavn|sukunimi|achternaam|prezime|презиме|priimek|p[řr][íi]jmen[íi]|priezvisko|vezet[ée]kn[ée]v|nume de familie|soyad[ıi]?|прізвище|pavard[ėe]|uzv[āa]rds|perekonnanimi|mbiemri|επώνυμο|cognoms?|abizena|apelyido|姓|성|氏");
 
 /** The box's own words, without numbering ("3. Prénom(s)" is "prénom") or what's in brackets. */
 const nameWords = (c: FieldText) => {
@@ -814,7 +814,24 @@ function partFits(label: string, c: FieldText, page: FieldText[], p?: Payload): 
   if (!part) return true;
   const np = namePart(c, page);
   if (np) return PART_BOXES[part].includes(np);
-  return !(wholeNameBox(c) && p && composedNames(p).some((x) => x.fields.includes(label)));
+  return !((wholeNameBox(c) || roleNameBox(c)) && p && composedNames(p).some((x) => x.fields.includes(label)));
+}
+/** A box for a person's whole name by the role or the papers it names ("Name of Director/Manager/Owner", "Name as in
+ *  passport"), where it names no part of the name. */
+function roleNameBox(c: FieldText): boolean {
+  const own = ownWords(c);
+  return NAME_LABEL.test(own) && PERSON_ROLE.test(own) && !ENTITY_KIND.test(own) && !boxOf(c);
+}
+/** Whether a box asks for a person's name, so that no company's name goes in it: a part of a name ("Презиме", "Prénom"),
+ *  a name with a surname ("Nombre y Apellido", "Surname, First, Middle"), one by a person's role or papers, or a whole
+ *  name just under a heading for directors. A box that offers a company's name too ("NOM (ou raison sociale)") is not. */
+function personNameBox(c: FieldText, page: FieldText[]): boolean {
+  const own = ownWords(c);
+  if (ENTITY_KIND.test(own) || /(?<![\p{L}])(business|company|entity|trade|trading|firm)(?![\p{L}])/iu.test(own)) return false;
+  if (namePart(c, page) || LAST_FIRST.test(own) || FAMILY.test(own) || roleNameBox(c)) return true;
+  if (!wholeNameBox(c)) return false;
+  const at = indexIn(c, page);
+  return at > 0 && PERSON_ROLE.test(said(page[at - 1]));
 }
 const PART_BOXES: Record<NameOf, NamePart[]> = { given: ["name_given", "name_given_middle"], middle: ["name_middle", "name_initial"], family: ["name_family"] };
 
@@ -1875,6 +1892,13 @@ const COUNTRY_WORDS: [RegExp, string[]][] = [
 // a country of a company (where it was formed or registered) or of a person (citizenship, birth); "nationality" is both
 const ENTITY_KIND = new RegExp(`(?<![\\p{L}])(incorporat\\p{L}*|formation|formed|organi[sz]ed|organi[sz]ation|registration|registered|establish\\p{L}*|company|corporation|entity|headquarters|head office|principal (place of business|office)|hauptsitz|constitution|constituci[oó]n|constitui\\p{L}*|oprichting|inschrijving|ingeschreven|rechtspersoon|vennootschap|gr[üu]ndung|gegr[üu]ndet|gesellschaft|sitz|sede|si[èe]ge|soci[ée]t[ée]|sociedad|societ[àa]|immatricul\\p{L}*|enregistr\\p{L}*|registro|registrazione|sjedi[šs]t\\p{L}*|sede[žz]\\p{L}*|s[íi]dl\\p{L}*|siedzib\\p{L}*|sz[ée]khely\\p{L}*|sediu\\p{L}*|legal (person|entit(y|ies))|juristische[nr]? person(en)?|personnes? morales?|personas? jur[ií]dicas?|pessoas? jur[ií]dicas?|person[ae] giuridic[ah]e?|osob[ay] prawn\\p{L}*|pr[áa]vnick[áa] osob\\p{L}*|jogi szem[ée]ly\\p{L}*|t[üu]zel ki[şs]i\\p{L}*|juridisk(e)? person(er)?|persoan\\p{L}* juridic\\p{L}*|d[ée]nominations? sociales?|raison sociale|raz[óo]n social|denominaci[óo]n social|ragione sociale|denomina[çc][ãa]o social|firmenname|business name)(?![\\p{L}])|έδρ\\p{L}*|юридическ\\p{L}* лиц\\p{L}*|юридичн\\p{L}* особ\\p{L}*|設立|设立|설립|注册|登記|登记|法人|법인|公司|회사|本社|本店|总部|總部|본사`, "iu");
 const PERSON_KIND = new RegExp(`(?<![\\p{L}])(citizenship|citoyennet[ée]|ciudadan[ií]a|cittadinanza|staatsangeh[öo]rigkeit(en)?|staatsburgerschap|cidadania|birth|naissance|nacimiento|nascita|geburt\\p{L}*|natural person|personne physique|persona f[ií]sica|nat[üu]rliche person|natuurlijk persoon|statsborgerskab|statsborgerskap|medborgarskap|kansalaisuus|obywatelstwo|st[áa]tn[íi] p[řr][íi]slu[šs]nost|ob[čc]anstv[íi]|[šs]t[áa]tna pr[íi]slu[šs]nos[ťt]|ob[čc]ianstvo|[áa]llampolg[áa]rs[áa]g|cet[ăa][țţ]enie|vatanda[şs]l[ıi]k|kewarganegaraan|passports?|passeport|pasaporte|passaporto|passaporte|reisepass|paspoort|dr[žz]avljanstv\\p{L}*|kodakondsus\\p{L}*|pilietyb\\p{L}*|pilson[īi]b\\p{L}*|f[æa]ðing\\p{L}*|vegabr[ée]f\\p{L}*|urodzeni\\p{L}*|narozen[íi]\\p{L}*|narodenia|sz[üu]let[ée]s\\p{L}*|na[șşs]ter\\p{L}*|do[ğg]um|ro[đd]enj\\p{L}*|geboorte\\p{L}*|nascimento|f[öo]delse\\p{L}*|f[øo]dsel\\p{L}*|syntym[äa]\\p{L}*|paszport\\p{L}*|[úu]tlev[ée]l\\p{L}*|pa[șş]aport\\p{L}*|putovnic\\p{L}*|ciutadania|naixement|passaport|individuals?|directors?|persoan\\p{L}* fizic\\p{L}*|fyzick[áa] osob\\p{L}*|osob[ay] fizyczn\\p{L}*)(?![\\p{L}])|γέννησ\\p{L}*|διαβατήρ\\p{L}*|рождени\\p{L}*|паспорт\\p{L}*|出生|출생|시민권|公民|自然人|护照|護照|旅券|여권|гражданство|громадянство|אזרחות`, "iu");
+// a person a box may ask the name of by their role or their papers: a director, a legal representative, a passport's
+const PERSON_ROLE = new RegExp(`${PERSON_KIND.source}|(?<![\\p{L}])(dirigeant\\p{L}*|g[ée]rant\\p{L}*|representatives?|representantes?|repr[ée]sentant\\p{L}*|representant|vertreter\\p{L}*|officers?)(?![\\p{L}])`, "iu");
+// a company's own name or the name it trades under, as approved ("Business name", "Trading name")
+const TRADE_NAME = /(?<![\p{L}])(trad(e|ing)\s+names?|doing business as|d\.?b\.?a\.?|nom commercial|enseigne|nombre comercial|nome commerciale|nome fantasia|handelsnaam|handelsname)(?![\p{L}])|商号|屋号/iu;
+const companyNameField = (label: string) => NAME_LABEL.test(label) && (ENTITY_KIND.test(label) || TRADE_NAME.test(label)) && !PERSON_KIND.test(label);
+// a box for the name a company is registered under, which its trading name is not
+const LEGAL_NAME_BOX = /(?<![\p{L}])((registered|legal|full|official|incorporated|statutory)\s+((company|business|entity|corporate)\s+)?names?|company'?s?\s+name|name of (the )?(company|corporation|entity)|corporate name|entity name|raz[óo]n social|raison sociale|d[ée]nomination sociale|denominaci[óo]n social|ragione sociale|denomina[çc][ãa]o social|firmenname|statutaire naam)(?![\p{L}])|الاسم الاجتماعي|التسمية الاجتماعية|اسم الشركة/iu;
 const countryKind = (text: string) => { const e = ENTITY_KIND.test(text), p = PERSON_KIND.test(text); return e === p ? null : e ? "entity" : "person"; };
 // a box's neighbours say whose block it is in: a first name, a sex or a date of birth beside it are a person's
 const PERSON_NEAR = new RegExp(`${PERSON_KIND.source}|(?<![\\p{L}])(first names?|given names?|forenames?|surnames?|last names?|family names?|middle names?|sex|gender|age|pr[ée]noms?|nom de famille|vorname\\p{L}*|nachname\\p{L}*|geschlecht|apellidos?|sexo|nome proprio|cognome|sesso|voorna(am|men)|achternaam|geslacht|sobrenome|etunimi|sukunimi|f[öo]rnamn|efternamn|fornavn|etternavn|efternavn|imi[ęe]|nazwisko|p[łl]e[ćc]|jm[ée]no|p[řr][íi]jmen[íi]|pohlav[íi]|ut[óo]n[ée]v|vezet[ée]kn[ée]v|prenume\\p{L}*|soyad[ıi]|ime|prezime)(?![\\p{L}])|姓名|氏名|성명|이름|性别|性別|фамилия|имя`, "iu");
@@ -2025,7 +2049,7 @@ function addressMisfits(label: string, c: FieldText, page: FieldText[]): boolean
   // whose the box is: by its own words, else by the name box that heads its block ("Nom / Dénomination sociale" over
   // "Prénom(s)" and "Rue": a company's, where a company applies), else by the boxes either side of it, where they name
   // a company's things or a person's own (a birth, a nationality, a director), not a contact's first and last name
-  const own = countryKind(said(c));
+  const own = countryKind(said(c)) ?? (PERSON_ADDR.test(said(c)) ? "person" : null);
   if (own) return own !== mine;
   if (headKind(c, page)) return mine === "person";
   const at = indexIn(c, page);
@@ -2034,6 +2058,9 @@ function addressMisfits(label: string, c: FieldText, page: FieldText[]): boolean
   const e = ENTITY_KIND.test(near), p = PERSON_KIND.test(near);
   return e !== p && (e ? "entity" : "person") !== mine;
 }
+// an address only a person has: where they live, their own or private one ("Persoonlijk adres", "Residential address");
+// never "home" alone, since "Address in home country" is a company's too
+const PERSON_ADDR = /(?<![\p{L}])(residential|residence address|home address|private address|personal address|persoonlijk\p{L}*|woonadres|priv[ée]adres|wohnadresse|wohnanschrift|privat(anschrift|adresse)|adresse (personnelle|priv[ée]e)|domicile personnel|domicilio (particular|personal)|direcci[óo]n (particular|personal)|endere[çc]o (residencial|pessoal|particular)|indirizzo (di residenza|privato|personale))(?![\p{L}])/iu;
 /** A company's block, where the nearest name box before the box (up to six boxes back) asks for a company's name ("Nom
  *  / Dénomination sociale", "Company name"). Never a person's by this alone: a contact's "First name" often stands
  *  between a company's name and its address. */
@@ -2158,10 +2185,22 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
   }
   // given names alone never go in a box for the family name or the whole name ("Ana Luísa" in "Full name")
   if (!partFits(f.label.en, c, page ?? [c], p)) return false;
+  // a company's name never goes in a box for a person's ("Name of Director", "Презиме"), nor its trading name in one for
+  // its registered name, nor its registered name in one for the name it trades under, where that is approved too
+  if (companyNameField(f.label.en) && !(c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? ""))) {
+    const own = ownWords(c);
+    if (personNameBox(c, page ?? [c])) return false;
+    const trade = TRADE_NAME.test(f.label.en);
+    if (trade && LEGAL_NAME_BOX.test(own) && !TRADE_NAME.test(own)) return false;
+    if (!trade && TRADE_NAME.test(own) && !LEGAL_NAME_BOX.test(own) && (p?.fields ?? []).some((x) => TRADE_NAME.test(x.label.en) && x.value.trim())) return false;
+  }
   const code = countryValueOf(v, f.label.en);
   if (code && countryMisfits(f.label.en, c, site, page ?? [c])) return false;
   // a box for one part of an address (a postcode, a town, a building's number) takes neither a whole address nor a
   // name: "Lotus Tea Ltd" never goes in "Postcode", nor "10 Downing Street, London SW1A 2AA" in "Post town"
+  // whose address it is: the director's home never in "Siège social" or "Registered address", nor the company's office
+  // in "Persoonlijk adres"
+  if (ADDR_FIELD.test(f.label.en) && addressOf(v) && addressMisfits(f.label.en, c, page ?? [c])) return false;
   const part = addressBox(c, page);
   if (part && ONE_PART.has(part) && addressOf(v)) return false;
   if (part && (ONE_PART.has(part) || ADDRESS_BOX.has(part)) && NAME_LABEL.test(f.label.en) && !A_STREET.test(f.label.en) && !PLACE_NAME.test(f.label.en)) return false;
@@ -2200,6 +2239,8 @@ function numberMisfits(label: string, v: string, c: FieldText): boolean {
   if (x.size) return ![...x].some((k) => y.has(k));
   return !!(boxCurrency(c, own) || unitIn(own) || kindsIn(MONEY_KINDS, box).size);
 }
+// an approved field that is an address: "Registered office address", "Director's residential address"
+const ADDR_FIELD = /address|office|premises|domicile|residence/i;
 // a box for the street or the whole address takes no name either ("Name and address" is no address box: addressBox)
 const ADDRESS_BOX = new Set<AddrBox>(["street", "line1", "whole"]);
 const ONE_PART = new Set<AddrBox>(["zip", "state", "city", "unit", "number", "name", "type", "country", "line2", "state_zip", "city_state", "city_state_zip", "city_zip"]);
@@ -2427,7 +2468,7 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     return { part: np, values: r.map((x) => x.value), parts: r.map((x) => x.part) };
   }
   // a part of an address only from a field the customer approved as an address
-  const ad = f.label.en === "" || /address|office|premises|domicile|residence/i.test(f.label.en) ? addressOf(f.value) : null;
+  const ad = f.label.en === "" || ADDR_FIELD.test(f.label.en) ? addressOf(f.value) : null;
   if (ad) {
     const box = addressBox(c, page);
     if (!box || box === "none") return null;

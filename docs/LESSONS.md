@@ -4085,3 +4085,31 @@ with those, never with a box whose words offer two numbers.
 - A box that names another scheme still takes an ID where one of its alternatives names no scheme and asks for a number
   of the ID's kind ("Company number / VAT number" takes an ACN; "ABN / VAT number" doesn't).
 - A rule that narrows where a value may go gets tested with boxes that offer a choice before it ships.
+
+## 2026-12-07: a director's home went in "Siège social", and the company's name in "Name of Director"
+
+**What happened.** After the currency-marks change, 47 approved values on the first world set and 31 on the second still
+went into boxes they are wrong for, and most were the right kind of value for the wrong one: whose. The director's
+Vancouver home went in New Caledonia's "Siège social", Kuwait's "Head Office / المقر", Macau's "Endereço completo da
+sede" and Bermuda's "Registered Address"; the company's Sydney office in Suriname's "Persoonlijk adres". The company's
+name went in "Name of Director/Manager/Owner", "Name as in passport", "Nombre y Apellido del Representante Legal",
+"Names (first name and surname)", Serbia's "Презиме" and a "Full name:" under "The Director(s) of the Company are:";
+the trading name in "Registered Company Name" and "Full Name of Applicant"; the registered name in "Trade name 1"; and
+the director's family name alone in "Name of Director". Whose an address is was read only for its parts (a postcode, a
+town), never for the whole line, and nothing read whose name a box asks for.
+
+**Why.** The guard read what kind of value a box takes (an address, a name) and left whose it is to the model, though a
+box's words say it as plainly: a seat is a company's, a passport or a surname a person's.
+
+**Rules.**
+- A whole approved address goes only where the box's words don't name the other party: a company's seat (siège,
+  sede, head office, registered) takes no person's home; a person's own address (residential, persoonlijk, personnelle,
+  particular) takes no company's office. A box that says neither takes either.
+- A company's name (registered or trading) goes in no box for a person's name: a part of one, one with a surname, one by
+  a person's role (director, representative, dirigeant) or papers (passport), or a whole name under a directors'
+  heading. A box that offers a company's name too ("NOM (ou raison sociale)") is not one.
+- A trading name goes in no box for the registered name ("Registered Company Name", "Full Name of Applicant", الاسم
+  الاجتماعي); the registered name goes in no box for a trading name where a trading name is approved, and does where
+  none is (the company trades under its own).
+- A part of a person's name goes in no box for that person's whole name by role or papers ("Name of Director").
+- Surnames and given names in 20 more languages are name parts ("Prezime", "Příjmení", "Soyadı", "Mbiemri", "Prenume").

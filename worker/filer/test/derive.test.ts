@@ -1344,3 +1344,53 @@ test("a box that offers a company's number or a tax number takes either (bug hun
   }
   for (const l of ["ABN", "ABN / VAT number", "Numéro SIREN ou numéro de TVA"]) assert.equal(ok("ACN 631 204 557", l), false, `${l} takes no ACN`);
 });
+
+test("whose name and address a box asks for: the company's or a person's", () => {
+  const N: Payload = { fields: [
+    { label: { en: "Business name", zh: "" }, value: "Harbourlight Coffee Pty Ltd" },
+    { label: { en: "Trading name", zh: "" }, value: "Harbourlight" },
+    { label: { en: "Registered office address", zh: "" }, value: "Suite 4, 210 George Street, Sydney NSW 2000, Australia" },
+    { label: { en: "Director's given names", zh: "" }, value: "Tomás Andrés" },
+    { label: { en: "Director's family name", zh: "" }, value: "Ríos Vidal" },
+    { label: { en: "Director's residential address", zh: "" }, value: "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada" },
+  ] };
+  const office = "Suite 4, 210 George Street, Sydney NSW 2000, Australia", home = "1580 West 7th Avenue, Apt 903, Vancouver BC V6J 1S7, Canada";
+  const ok = (v: string, c: Control, page: Control[] = [c], p: Payload = N) => !!fieldFor(v, p, c, page, "https://www.example.gov/form");
+  // the company's seat takes its office and never the director's home; a person's own address the other way round
+  for (const l of ["Siège social :", "Head Office / المقر", "1G 公司住所之詳盡地址 / Endereço completo da sede", "Registered Address (and Physical Address, if applicable)"]) {
+    assert.ok(ok(office, box(l)), `${l} takes the company's office`);
+    assert.equal(ok(home, box(l)), false, `${l} takes no director's home`);
+  }
+  for (const l of ["Persoonlijk adres", "Residential address", "Adresse personnelle", "Domicilio particular"]) {
+    assert.ok(ok(home, box(l)), `${l} takes the director's home`);
+    assert.equal(ok(office, box(l)), false, `${l} takes no company's office`);
+  }
+  // an address box that says nothing of whose takes either
+  for (const v of [office, home]) assert.ok(ok(v, box("Address")), v);
+  // the company's name never in a box for a person's name, by the role, the papers or a surname it asks for
+  const dirs = box("The Director(s) of the Company are:"), full = box("Full name:");
+  for (const [c, page] of [[box("Name of Director/Manager/Owner")], [box("Name as in passport/voter identity card:")], [box("1.1.3. Nombre y Apellido del Representante Legal:")],
+    [box("Names (first name and surname)")], [box("Презиме:")], [box("Titular o representant legal:", { hint: "Indiqueu el nom i els cognoms del titular o representant legal de l'empresa." })],
+    [box("Name of Applicant", { hint: "Full legal name of Applicant -(Surname, First, Middle)" })], [full, [dirs, full]]] as [Control, Control[]?][]) {
+    for (const v of ["Harbourlight Coffee Pty Ltd", "Harbourlight"]) assert.equal(ok(v, c, page ?? [c]), false, `${c.label}: ${v}`);
+  }
+  // and it goes where the box asks for the company's, or offers it beside a person's
+  for (const l of ["Full Name of Applicant:", "NOM (ou raison sociale)", "Entity Name", "Company name", "Registered Company Name*", "Raison Sociale :"]) assert.ok(ok("Harbourlight Coffee Pty Ltd", box(l)), l);
+  assert.ok(ok("Harbourlight Coffee Pty Ltd", full), "a whole name's box with nothing about whose takes the company's name");
+  // the trading name never in a box for the registered name, nor the registered name in one for the trading name
+  for (const l of ["Registered Company Name*", "Full Name of Applicant:", "1.1 Full registered name:", "الاسم واللقب أو الاسم الاجتماعي"]) assert.equal(ok("Harbourlight", box(l)), false, l);
+  for (const l of ["Trade name 1", "Business/Trading Name(s):", "1.3 Trading name(s):"]) {
+    assert.ok(ok("Harbourlight", box(l)), `${l} takes the trading name`);
+    assert.equal(ok("Harbourlight Coffee Pty Ltd", box(l)), false, `${l} takes no registered name where a trading name is approved`);
+  }
+  const noTrade: Payload = { fields: N.fields!.filter((f) => f.label.en !== "Trading name") };
+  assert.ok(ok("Harbourlight Coffee Pty Ltd", box("Trade name 1"), undefined, noTrade), "with no trading name approved, the company trades under its own");
+  assert.ok(ok("Harbourlight", box("1. Business Name")), "a business name's box takes the trading name");
+  // a part of the director's name never in a box for their whole name by role or papers; "Презиме" takes the family name
+  for (const l of ["Name of Director/Manager/Owner", "Name as in passport/voter identity card:"]) {
+    for (const v of ["Tomás Andrés", "Ríos Vidal"]) assert.equal(ok(v, box(l)), false, `${l}: ${v}`);
+  }
+  const sur = box("Презиме:"), ime = box("Име:");
+  assert.ok(ok("Ríos Vidal", sur, [sur, ime]));
+  assert.equal(ok("Tomás Andrés", sur, [sur, ime]), false);
+});
