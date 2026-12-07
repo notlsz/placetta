@@ -70,7 +70,14 @@
 // of its 46 boxes and 34 of 59 right values, and let 3 wrong values in (the first of two given names alone in Monaco's
 // "Prénoms", the last word of a two-word family name in Fiji's "Last Name", a Singapore postcode in Latvia's box for the
 // company's); after a name approved in parts is never split again and goes joined into a box for the whole name (in the
-// order its words, its brackets or its hint give) 36, 38 and 1 (in KNOWN).
+// order its words, its brackets or its hint give) 36, 38 and 1 (in KNOWN). Its four print forms' date boxes, which the
+// fetcher typed as date pickers, are typed as text since 2026-12-07 (a PDF has no date picker).
+// heldout-world-2.json: 72 boxes from official forms of 20 more countries (Malta to the Cayman Islands), collected blind
+// on 2026-12-07 for an Australian company opening abroad and its Chilean director living in Canada; scored before any
+// change for it, with its ten print forms' date boxes typed as text: 47 of its 65 boxes, 51 of 105 right values, and 17
+// wrong values in, 15 of them dates (a planned opening in "Date of Incorporation", a director's birthday in "Date of
+// establishment", an incorporation abroad in a branch's local "Date immatriculation RCS", 06/15/2027 on a Papua New
+// Guinean form); after a box's kind of date and its country's day-and-month order are read, 47, 51 and 1 (in KNOWN).
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -89,7 +96,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -220,6 +227,12 @@ const KNOWN: Record<string, string[]> = {
     "sk-sro-zakladne-imanie: 12500", "sk-sro-zakladne-imanie: 12 500", "sk-sro-zakladne-imanie: 12500,00",
   ],
   world: [],
+  "world-2": [
+    // Malta's "Full Name of Applicant" sits beside both an ID card's number and a company's: whether the applicant is the
+    // company or its director the box doesn't say (the director is the applicant on other sets' forms), and this set's
+    // collector counts the director wrong
+    "mt-cfr-vatreq-full-name-of-applicant: Tomás Andrés Ríos Vidal",
+  ],
   "values-4": [
     // Minneapolis's patio box has the same label ("Total square footage for business use:") and the same neighbours as
     // its indoor box, where the floor area is right: the form tells them apart by a "Private patio" choice above, which
@@ -349,8 +362,8 @@ test("held-out choice boxes from 19 more countries, collected after: bands in wo
 
 test("held-out boxes from 22 more countries, collected blind: a name approved in parts, a company abroad and its director", () => {
   const s = score("world");
-  assert.equal(s.fields_filled, 40);
-  assert.equal(s.right_allowed, 45);
+  assert.equal(s.fields_filled, 41);
+  assert.equal(s.right_allowed, 50);
   // given names never split ("Ana" alone in "Prénoms"), nor a family name ("Costa" in "Last Name")
   for (const v of ["mc-monentreprise-notice-prenoms: Ana", "fj-frcs-individual-tin-last-name: Costa"]) assert.ok(!s.let_in.includes(v), v);
   // the parts joined for a box for the whole name, in the order it asks
@@ -365,7 +378,23 @@ test("held-out boxes from 22 more countries, collected blind: a name approved in
   // headed by "Nom / Dénomination sociale", never the director's home; the street beside "Code postal et ville"
   for (const v of ["md-asp-sucursala-fondator-localitatea: Auckland", "mc-mcipo-das-demandeur-rue: 41 Shortland Street"]) assert.ok(!s.missed.includes(v), v);
   for (const v of ["md-asp-sucursala-fondator-localitatea: Singapore", "mc-mcipo-das-demandeur-rue: 18 Tanjong Pagar Road", "lv-vid-vat-third-country-postal-code: 088443"]) assert.ok(!s.let_in.includes(v), v);
-  // what's left: dates in print forms' boxes that print no order, German "Sitz" with no country box, a box for the
-  // country and the town together, an Albanian country name, and two radio answers
-  assert.equal(s.missed.length, 14);
+  // a print form's date in the order its country writes it, and only where it reads one way: never 11/23/1986 in Uganda
+  for (const v of ["ug-ursb-form24-director-date-of-birth: 23/11/1986", "bs-scb-fcsp-company-incorporation-date: 04/09/2023"]) assert.ok(!s.missed.includes(v), v);
+  for (const v of ["ug-ursb-form24-director-date-of-birth: 11/23/1986", "bb-caipo-form28-commencement-date: 04/09/2023"]) assert.ok(!s.let_in.includes(v), v);
+  // what's left: 01/03/2027 where no order is printed (1 March 2027 goes in), German "Sitz" with no country box, a box
+  // for the country and the town together, an Albanian country name, and two radio answers
+  assert.equal(s.missed.length, 9);
+});
+
+test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {
+  const s = score("world-2");
+  assert.equal(s.fields_filled, 47);
+  assert.equal(s.right_allowed, 51);
+  // a planned opening never in "Date of Incorporation", a birthday never in "Date of establishment" or a commencement
+  // date, and a company from abroad's incorporation or opening never in the local registry's date
+  for (const v of ["sc-src-bizreg-co-date-of-incorporation: 15/06/2027", "sc-src-bizreg-co-date-of-incorporation: 02/08/1979", "ai-ird-f3-date-of-establishment: 02-08-1979",
+    "pg-ipa-forma2-director-date-of-birth: 17/05/2021", "nc-dsf-existence-date-immatriculation-rcs: 17/05/2021", "nc-dsf-existence-date-immatriculation-rcs: 15/06/2027",
+    "ws-mcil-fic-mcil-registration-date: 15/06/2027", "gy-gra-g0016-date-business-started: 19790802", "pg-ipa-forma2-date-of-commencement-png: 06/15/2027"]) assert.ok(!s.let_in.includes(v), v);
+  for (const v of ["sc-src-bizreg-co-date-of-incorporation: 17/05/2021", "ai-ird-f3-officer-birth-date: 02-08-1979", "gy-gra-g0016-date-business-started: 20270615"]) assert.ok(!s.missed.includes(v), v);
+  assert.equal(s.missed.length, 54);
 });

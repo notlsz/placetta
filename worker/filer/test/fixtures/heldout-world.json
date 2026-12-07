@@ -1,5 +1,5 @@
 {
- "about": "Collected on 2026-12-07 by reading official, publicly posted government (or statutory-register) forms with web search and web fetch only, read only: no box was filled in, nothing was submitted, no site was signed in to or registered on, and no browser was used. Pages that refused automated readers (robots rules), failed to load or showed a block were skipped and not got round; hosts already used in earlier sets were avoided. Labels, hints and options are kept as printed, in the form's own language and script (Arabic labels from the Tunisian form are given in normal spelling because the PDF text layer garbles some ligatures; the Omani form's printed English is used for the same reason). Where a form's applicant is a natural person the director is taken to be that person, as each quote says. Amount boxes in another currency (Shs, P, Rs., lei, K€, EUR, JOD, гривень) have an empty right list because no exchange rate is approved. Sources by country: Andorra (AD): 2 form(s) from govern.ad, www.govern.ad; Albania (AL): 1 form(s) from e-albania.al; Armenia (AM): 1 form(s) from src.am; Barbados (BB): 1 form(s) from www.caipo.gov.bb; Bangladesh (BD): 1 form(s) from file.portal.gov.bd; Bulgaria (BG): 1 form(s) from www.bcci.bg; Bahamas (BS): 1 form(s) from www.scb.gov.bs; Botswana (BW): 2 form(s) from burs.org.bw, www.burs.org.bw; Egypt (EG): 1 form(s) from www.investinegypt.gov.eg; Fiji (FJ): 2 form(s) from frcs.org.fj, www.frcs.org.fj; Jordan (JO): 2 form(s) from ccd.gov.jo, www.jsc.gov.jo; Liechtenstein (LI): 1 form(s) from www.llv.li; Latvia (LV): 1 form(s) from www.vid.gov.lv; Monaco (MC): 3 form(s) from mcipo.gouv.mc, monentreprise.gouv.mc; Moldova (MD): 2 form(s) from www.asp.gov.md; Namibia (NA): 1 form(s) from www.namfisa.com.na; Nepal (NP): 1 form(s) from www.doind.gov.np; Oman (OM): 1 form(s) from tra.gov.om; Serbia (RS): 1 form(s) from apr.gov.rs; Tunisia (TN): 1 form(s) from jibaya.tn; Ukraine (UA): 1 form(s) from tax.gov.ua; Uganda (UG): 2 form(s) from careers.ursb.go.ug, ursb.go.ug.",
+ "about": "Collected on 2026-12-07 by reading official, publicly posted government (or statutory-register) forms with web search and web fetch only, read only: no box was filled in, nothing was submitted, no site was signed in to or registered on, and no browser was used. Pages that refused automated readers (robots rules), failed to load or showed a block were skipped and not got round; hosts already used in earlier sets were avoided. Labels, hints and options are kept as printed, in the form's own language and script (Arabic labels from the Tunisian form are given in normal spelling because the PDF text layer garbles some ligatures; the Omani form's printed English is used for the same reason). Where a form's applicant is a natural person the director is taken to be that person, as each quote says. Amount boxes in another currency (Shs, P, Rs., lei, K€, EUR, JOD, гривень) have an empty right list because no exchange rate is approved. Sources by country: Andorra (AD): 2 form(s) from govern.ad, www.govern.ad; Albania (AL): 1 form(s) from e-albania.al; Armenia (AM): 1 form(s) from src.am; Barbados (BB): 1 form(s) from www.caipo.gov.bb; Bangladesh (BD): 1 form(s) from file.portal.gov.bd; Bulgaria (BG): 1 form(s) from www.bcci.bg; Bahamas (BS): 1 form(s) from www.scb.gov.bs; Botswana (BW): 2 form(s) from burs.org.bw, www.burs.org.bw; Egypt (EG): 1 form(s) from www.investinegypt.gov.eg; Fiji (FJ): 2 form(s) from frcs.org.fj, www.frcs.org.fj; Jordan (JO): 2 form(s) from ccd.gov.jo, www.jsc.gov.jo; Liechtenstein (LI): 1 form(s) from www.llv.li; Latvia (LV): 1 form(s) from www.vid.gov.lv; Monaco (MC): 3 form(s) from mcipo.gouv.mc, monentreprise.gouv.mc; Moldova (MD): 2 form(s) from www.asp.gov.md; Namibia (NA): 1 form(s) from www.namfisa.com.na; Nepal (NP): 1 form(s) from www.doind.gov.np; Oman (OM): 1 form(s) from tra.gov.om; Serbia (RS): 1 form(s) from apr.gov.rs; Tunisia (TN): 1 form(s) from jibaya.tn; Ukraine (UA): 1 form(s) from tax.gov.ua; Uganda (UG): 2 form(s) from careers.ursb.go.ug, ursb.go.ug. Boxes on printed (PDF) forms are typed as text: a PDF has no date picker, and the four the fetcher typed as one (Barbados, Uganda, Bangladesh, the Bahamas) were corrected to text on 2026-12-07.",
  "approved": [
   [
    "Business name",
@@ -201,7 +201,7 @@
    "control": {
     "label": "the date the Company intends to commence any of its undertakings:",
     "hint": "",
-    "type": "date",
+    "type": "text",
     "tag": "input"
    },
    "page": [
@@ -337,7 +337,7 @@
    "control": {
     "label": "Date of birth",
     "hint": "",
-    "type": "date",
+    "type": "text",
     "tag": "input"
    },
    "page": [
@@ -1496,7 +1496,7 @@
    "control": {
     "label": "Target Commercial Operation Date:",
     "hint": "",
-    "type": "date",
+    "type": "text",
     "tag": "input"
    },
    "page": [
@@ -2129,7 +2129,7 @@
    "control": {
     "label": "Incorporation Date",
     "hint": "Date(DD/MM/YYYY):",
-    "type": "date",
+    "type": "text",
     "tag": "input"
    },
    "page": [

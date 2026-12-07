@@ -1240,3 +1240,37 @@ test("whose address a box asks for: a director's home never goes in a company's 
   const us = at(["Street", "City/ZIP", "Country"], 1);
   for (const v of ["Springfield 62701", "62701 Springfield"]) assert.equal(fieldFor(v, US, us.c, us.page, "https://www.example.com/x"), null, v);
 });
+
+test("which date a box asks for: a birthday, a founding, an opening, a registration; and its country's day-and-month order", () => {
+  const D: Payload = { fields: [
+    { label: { en: "Country of incorporation", zh: "" }, value: "Australia" },
+    { label: { en: "Date of incorporation", zh: "" }, value: "2021-05-17" },
+    { label: { en: "Director's date of birth", zh: "" }, value: "1979-08-02" },
+    { label: { en: "Planned opening date", zh: "" }, value: "2027-06-15" },
+  ] };
+  const ok = (v: string, c: Control, site?: string) => !!fieldFor(v, D, c, [c], site);
+  const SC = "https://www.src.gov.sc/form.pdf", AU = "https://asic.gov.au/form", NC = "https://dsf.gouv.nc/form.pdf", US = "https://www.sba.gov/form";
+  // each box takes its own date, in the order it prints, never another's
+  const inc = box("Date of Incorporation*", { hint: "DD/MM/YYYY" });
+  assert.ok(ok("17/05/2021", inc, SC));
+  for (const v of ["15/06/2027", "02/08/1979", "2021-05-17", "05/17/2021"]) assert.equal(ok(v, inc, SC), false, v);
+  assert.ok(ok("02/08/1979", box("Date of birth (dd/mm/yyyy)"), SC) && !ok("17/05/2021", box("Date of birth (dd/mm/yyyy)"), SC));
+  assert.ok(ok("15 June 2027", box("Date of commencement of carrying on business"), SC));
+  for (const v of ["17 May 2021", "2 August 1979"]) assert.equal(ok(v, box("Date of commencement of carrying on business"), SC), false, v);
+  assert.ok(ok("17-05-2021", box("Date of establishment (dd-mm-yyyy)"), SC) && !ok("02-08-1979", box("Date of establishment (dd-mm-yyyy)"), SC));
+  assert.ok(ok("17/05/2021", box("1D 公司設立日期 / Data de constituição", { hint: "日/月/年 dia/mês/ano" }), "https://www.gov.mo/x.pdf"));
+  // a registration date at home takes the founding or the opening; abroad, the local registry's date takes neither
+  for (const v of ["17/05/2021", "15/06/2027"]) {
+    assert.ok(ok(v, box("Date of registration (DD/MM/YYYY)"), AU), v);
+    assert.equal(ok(v, box("Date immatriculation RCS (JJ/MM/AAAA)"), NC), false, v);
+  }
+  // a box that names no date takes any of them, and a whole date never goes in a box for one part of it
+  for (const v of ["17/05/2021", "02/08/1979", "15/06/2027"]) assert.ok(ok(v, box("Date (DD/MM/YYYY)"), SC), v);
+  assert.equal(ok("2021-05-17", box("Day"), SC), false);
+  // where the box prints no order, the numbers only in the order its country writes them, and only where they read one way
+  const free = box("Target Commercial Operation Date:");
+  assert.ok(ok("15/06/2027", free, SC) && !ok("06/15/2027", free, SC));
+  assert.ok(ok("06/15/2027", free, US) && !ok("15/06/2027", free, US));
+  assert.ok(ok("06/15/2027", free) && ok("15/06/2027", free), "a site that says no country: both");
+  assert.equal(ok("02/08/1979", box("Date of birth"), SC), false, "2 August or 8 February");
+});

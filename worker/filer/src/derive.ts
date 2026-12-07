@@ -215,16 +215,26 @@ export function dateFormat(c: FieldText): DateFormat | null {
 }
 
 /** The ways this date may be typed into a field of this format. */
-export function dateRenderings(t: Ymd, f: DateFormat, text = ""): string[] {
+// the countries that write the month first: the United States and its territories, the Philippines, and the three
+// Pacific states in free association with the US. Canada writes all three orders; every other country the day first
+const MONTH_FIRST = new Set(["US", "PR", "GU", "VI", "AS", "MP", "UM", "PH", "FM", "MH", "PW"]);
+/** The order a form's country writes a date's day and month in, where its site says which country: null where not said. */
+export function numericOrder(site?: string): "dmy" | "mdy" | null {
+  const k = siteCountry(site);
+  return !k || k === "CA" ? null : MONTH_FIRST.has(k) ? "mdy" : "dmy";
+}
+export function dateRenderings(t: Ymd, f: DateFormat, text = "", order: "dmy" | "mdy" | null = null): string[] {
   const iso = `${t.y}-${pad(t.m)}-${pad(t.d)}`;
   if (f === "iso") return [iso];
   const num = (k: DatePart, padded: boolean, year: 2 | 4) => k === "year" ? (year === 2 ? String(t.y).slice(2) : String(t.y)) : padded ? pad(t[k === "day" ? "d" : "m"]) : String(t[k === "day" ? "d" : "m"]);
   if (f === "free") {
     const out = [iso, `${t.y}/${pad(t.m)}/${pad(t.d)}`, `${t.y}年${t.m}月${t.d}日`];
     for (const name of [monthName(t.m, "long"), monthName(t.m, "short")]) out.push(`${name} ${t.d}, ${t.y}`, `${t.d} ${name} ${t.y}`, `${pad(t.d)} ${name} ${t.y}`);
-    // without a stated order, numbers only where they read one way
+    // without a stated order, numbers only where they read one way, and in the order the form's country writes them
+    // (a Ugandan or Papua New Guinean form never gets 11/23/1986, a US one never 23/11/1986)
     if (oneReading(t)) for (const sep of ["/", ".", "-"]) for (const p of [true, false]) {
-      out.push([num("day", p, 4), num("month", p, 4), String(t.y)].join(sep), [num("month", p, 4), num("day", p, 4), String(t.y)].join(sep));
+      if (order !== "mdy") out.push([num("day", p, 4), num("month", p, 4), String(t.y)].join(sep));
+      if (order !== "dmy") out.push([num("month", p, 4), num("day", p, 4), String(t.y)].join(sep));
     }
     return [...new Set(out)];
   }
@@ -260,6 +270,40 @@ const ARABIC_LETTERS = /[\u0600-\u06FF]/;
 const PERSIAN_PARTS = /(?<![\p{L}])(?:روز|ماه|سال)(?![\p{L}])/u;
 /** An approved date that comes round each year: a fiscal year's end or start, an accounting reference date. */
 const YEARLY = /year[- ]?end|fiscal|financial year|accounting (?:reference|year|period)|tax year|reference date|ejercicio|cierre|exercice|cl[ôo]ture|gesch[äa]ftsjahr|wirtschaftsjahr|esercizio|boekjaar|r[äa]kenskaps[åa]r|regnskabs[åa]r|regnskaps[åa]r|tilikau|exerc[íi]cio|rok obrotowy|rok podatkowy|年度|決算|会计年度|會計年度|회계연도|السنة المالية|سال مالی|שנת כספים|anniversary/i;
+// which date a box asks for: a birth, a company's founding, a start of business, a registration, an issue, an expiry, an
+// end, a signature. Where the box and the approved date both say, they must say the same one: a planned opening never
+// goes in "Date of incorporation", nor a director's birthday in "Date of establishment", nor a company's incorporation
+// in a branch's local "Date immatriculation RCS".
+const DATE_KINDS: [string, RegExp][] = [
+  ["birth", /(?<![\p{L}])(birth\p{L}*|born|dob|d\.o\.b\.?|naissance|n[ée]\(?e?\)?\s+le|nacimiento|nacid[oa]|nascimento|nascita|nat[oa] il|geburt\p{L}*|geboren|geboorte\p{L}*|urodzeni\p{L}*|narozen\p{L}*|narodeni\p{L}*|sz[üu]let[ée]s\p{L}*|na[șşs]ter\p{L}*|do[ğg]um|lahir|f[öo]delse\p{L}*|f[øo]dsel\p{L}*|syntym\p{L}*|ro[đd]enj\p{L}*|naixement)(?![\p{L}])|рожд\p{L}*|народж\p{L}*|γέννησ\p{L}*|出生|生年月日|生日|생년월일|출생|ميلاد|تولد|לידה/iu],
+  ["founded", /(?<![\p{L}])(incorporat\p{L}*|establish\p{L}*|formation|formed|found(ed|ing|ation)|constitu\p{L}*|cr[ée]ation|gr[üu]ndung\p{L}*|gegr[üu]ndet|costituzione|oprichting\p{L}*|opgericht|za[łl]o[żz]eni\p{L}*|zalo[žz]en\p{L}*|alap[íi]t[áa]s\p{L}*|[îi]nfiin[țţ]\p{L}*|kurulu[şs]\p{L}*|perustami\p{L}*|stiftelse\p{L}*|bildande|pendirian)(?![\p{L}])|设立|設立|成立|創立|설립|تأسيس|הקמה|учрежд\p{L}*|σύστασ\p{L}*/iu],
+  ["start", /(?<![\p{L}])(commenc\p{L}*|start\p{L}*|begin\p{L}*|began|beginning|opening|open(ed|s)?|operation(s|al)?|launch\p{L}*|inicio|comienzo|apertura|d[ée]but|beginn|aufnahme|er[öo]ffnung|inizio|avvio|in[íi]cio|abertura|aanvang|rozpocz[ęe]ci\p{L}*|zah[áa]jen\p{L}*|kezd\p{L}*|[îi]nceper\p{L}*|ba[şs]lang[ıi][çc]|aloitta\p{L}*|p[åa]begyn\p{L}*|mulai)(?![\p{L}])|开始|開始|开业|開業|営業開始|시작|개업|بدء|افتتاح|התחלה|начал\p{L}*|έναρξ\p{L}*/iu],
+  ["registration", /(?<![\p{L}])(regist\p{L}*|immatricul\p{L}*|inscri\p{L}*|eintragung|iscrizione|inschrijving|registo|rejestracj\p{L}*|z[áa]pis\p{L}*|bejegyz[ée]s\p{L}*|[îi]nregistr\p{L}*|tescil\p{L}*|rekister\p{L}*|registrering\p{L}*|pendaftaran)(?![\p{L}])|登记|登記|註冊|注册|登録|등록|تسجيل|רישום|регистрац\p{L}*|εγγραφ\p{L}*/iu],
+  ["issue", /(?<![\p{L}])(issu\p{L}*|d[ée]livr\p{L}*|expedici[oó]n|emisi[oó]n|ausstellung\p{L}*|rilascio|emiss[ãa]o|afgifte|wydani\p{L}*|vyd[áa]n[íi]|kiad[áa]s\p{L}*|eliber[ăa]r\p{L}*|veril\p{L}*)(?![\p{L}])|签发|簽發|発行|발급|إصدار|הנפקה|выдач\p{L}*|έκδοσ\p{L}*/iu],
+  ["expiry", /(?<![\p{L}])(expir\p{L}*|valid (until|to|thru|through)|ablauf\p{L}*|vencimiento|caducidad|scadenza|validade|g[üu]ltig bis|fin de validit[ée]|vervaldatum|wa[żz]no[śs][ćc]\p{L}*|platnost\p{L}*|lej[áa]rat\p{L}*)(?![\p{L}])|到期|有效期|満了|만료|انتهاء|תוקף|срок действия/iu],
+  ["end", /(?<![\p{L}])(cessation|ceas\p{L}*|closing|closure|clos(ed|ure)|terminat\p{L}*|dissol\p{L}*|cese|cessazione|beëindig\p{L}*|einstellung|fermeture|cierre|encerramento)(?![\p{L}])|停业|停業|廃業|폐업|توقف/iu],
+  ["signature", /(?<![\p{L}])(sign(ed|ature|ing)?|today'?s?|unterschrift|unterzeichn\p{L}*|fait le|signé|firmado|assinado|ondertekend|podpis\p{L}*)(?![\p{L}])|签署|簽署|署名|서명|توقيع|חתימה|подпис\p{L}*/iu],
+];
+// a business registered where it starts takes its start or founding date in "Date of registration" (CEIDG's "Data
+// rejestracji", GST's "Date of Registration"); a company from another country has yet to register there, so neither its
+// incorporation at home nor its planned opening goes in the local registry's date ("Date immatriculation RCS" in Nouméa)
+const DATE_ALSO: Record<string, string[]> = { registration: ["start", "founded"] };
+const dateKinds = (s: string) => new Set(DATE_KINDS.filter(([, re]) => re.test(s)).map(([k]) => k));
+/** Whether an approved date's label and this box name different dates: a birth, a founding, a start, a registration. */
+function dateMisfits(label: string, c: FieldText, p?: Payload, site?: string): boolean {
+  if (!label) return false;
+  const box = [c.label, c.hint].filter(Boolean).join(" ") || said(c);
+  const x = dateKinds(box), y = dateKinds(label);
+  if (x.size && y.size && ![...x].some((k) => y.has(k) || (DATE_ALSO[k] ?? []).some((j) => y.has(j)))) return true;
+  return x.has("registration") && !x.has("founded") && !x.has("start") && !y.has("registration") && abroad(p, site);
+}
+/** Whether the approved company was formed in another country than the form's. */
+function abroad(p?: Payload, site?: string): boolean {
+  const k = siteCountry(site);
+  if (!k || !p) return false;
+  const home = (p.fields ?? []).flatMap((g) => { const x = countryValueOf(g.value, g.label.en); return x && countryKind(g.label.en) === "entity" ? [x] : []; });
+  return home.length > 0 && !home.includes(k);
+}
 type Calendar = "gregorian" | "persian";
 function calendarOf(c: FieldText, site?: string): Calendar | null {
   const text = said(c);
@@ -1930,6 +1974,15 @@ export function exactFits(f: { label: { en: string }; value: string }, c?: Field
     if (web && !email && (EMAIL_VALUE.test(v) || !WEB_VALUE.test(v))) return false;
   }
   if (PHONE_FIELD.test(f.label.en) && telOf(v) && lineClash(f.label.en, c)) return false;
+  if (dateOf(v) && dateMisfits(f.label.en, c, p, site)) return false;
+  // an approved date goes in as written only where the box takes it that way: never "2021-05-17" where it prints
+  // DD/MM/YYYY, nor a whole date in "Day", nor a Gregorian date in a Solar Hijri box
+  if (dateOf(v) && c.tag !== "select" && !/^(radio|checkbox|date)$/i.test(c.type ?? "")) {
+    const fmt = dateFormat(c);
+    if ((fmt && typeof fmt === "object") || datePart(c) || calendarOf(c, site) !== "gregorian") {
+      if (!renderingsFor(f, c, page ?? [c], site)?.values.some((x) => same(x, v))) return false;
+    }
+  }
   // given names alone never go in a box for the family name or the whole name ("Ana Luísa" in "Full name")
   if (!partFits(f.label.en, c, page ?? [c], p)) return false;
   const code = countryValueOf(v, f.label.en);
@@ -2041,6 +2094,7 @@ export function derivedFor(value: string, p: Payload, c: FieldText, page: FieldT
     const i = r ? r.values.findIndex((x) => same(x, v)) : -1;
     if (r && i >= 0) {
       const part = r.parts?.[i] ?? r.part;
+      if (part === "date" && dateMisfits(f.label.en, c, p, site)) continue;
       // a box that does not single out one of the approved countries ("Kraj", "Landekode" where a company's, a
       // citizenship's and a residence's are approved) takes none of them rewritten: which it means is not said
       if (part === "country" && ![...countriesFor(p, c, site, page)].every((k) => countryRenderings(k, "", c, site, page).some((x) => same(x, v)))) return null;
@@ -2128,6 +2182,7 @@ const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day:
 function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText, page: FieldText[], site?: string): { part: Part; values: string[]; parts?: Part[] } | null {
   const t0 = dateOf(f.value);
   if (t0) {
+    if (dateMisfits(f.label.en, c)) return null;
     // a date picker's value is ISO whatever its label says; any other box, in the calendar it writes
     const cal = c.type === "date" ? "gregorian" : calendarOf(c, site);
     const t = cal === "persian" ? solarHijri(t0) : cal ? t0 : null;
@@ -2138,7 +2193,7 @@ function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText
     // a month and day without a year is a date that comes round each year, so only a date approved as one goes in
     // (Modelo 036's "Fecha de cierre del próximo ejercicio económico (dd/mm)" never takes a birthday)
     if (fmt && typeof fmt === "object" && !fmt.order.includes("year") && f.label.en !== "" && !YEARLY.test(f.label.en)) return null;
-    return fmt ? { part: "date", values: cal === "persian" ? solarRenderings(t, fmt) : dateRenderings(t, fmt, [c.label, c.hint].join(" ")) } : null;
+    return fmt ? { part: "date", values: cal === "persian" ? solarRenderings(t, fmt) : dateRenderings(t, fmt, [c.label, c.hint].join(" "), numericOrder(site)) } : null;
   }
   // a phone number only from a field the customer approved as a phone number
   const n = f.label.en === "" || PHONE_FIELD.test(f.label.en) ? telOf(f.value) : null;

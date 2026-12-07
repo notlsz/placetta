@@ -3926,3 +3926,32 @@ street box. And the address words were English and a few others: "localitatea", 
   outside the US (never a US city and ZIP without the state), and counts as the town's box for the street beside it.
 - An address's words come in each language the rules know, as country words do: street, postcode, town, number and
   country boxes; an e-mail address ("Adresse électronique", "Courriel") is no address box.
+
+## 2026-12-07: a planned opening went in "Date of Incorporation", and a birthday in "Date of establishment"
+
+**What happened.** On a second blind set from 20 more countries (an Australian company opening abroad, its Chilean
+director living in Canada), 15 of the 17 wrong values the guard let in were dates: the planned opening and the
+director's birthday in the Seychelles' "Date of Incorporation", the incorporation and the opening in New Caledonia's
+"Date immatriculation RCS" (the branch's local registration, still to come), the birthday in Anguilla's "Date of
+establishment", 19790802 in Guyana's "Date business acquired/started/to start?", and 06/15/2027 on a Papua New Guinean
+form that prints no order. The exact approved "2021-05-17" also went in boxes that print DD/MM/YYYY. Hidden before:
+the collector typed ten print forms' date boxes as date pickers, which take only ISO, so the guard's day-first
+renderings were never tried (the first world set had four such boxes).
+
+**Why.** A date had no whose-test, as countries and addresses do: any approved date went in any box about a date, in the
+box's format. The exact approved value was let in without the box's format being asked. And a box that printed no order
+took both orders wherever only one reading was possible, whatever the form's country writes.
+
+**Rules.**
+- A box that names which date it asks for (a birth, a founding, a start or opening, a registration, an issue, an expiry,
+  an end, a signature) takes only an approved date that names the same (`dateMisfits` in `worker/filer/src/derive.ts`).
+  A registration box also takes a start or a founding, as a business registered where it starts files them, except for
+  a company formed in another country than the form's, whose local registration is still to come. A box that names no
+  date takes any, as before.
+- An approved date goes in as written only where the box takes it that way: never ISO where the box prints DD/MM/YYYY,
+  nor a whole date in "Day", nor a Gregorian date in a Solar Hijri box.
+- Where a box prints no order, the numbers go in the order the form's country writes them (month first only in the US
+  and its territories, the Philippines, Micronesia, the Marshall Islands and Palau; either in Canada or where the site
+  names no country), and still only where they read one way.
+- A collected box on a print form (a PDF) is text: a PDF has no date picker, so a collector's "date" type there is
+  corrected before scoring, and said in the set's "about".
