@@ -128,9 +128,9 @@
       "required": true,
       "verified": true,
       "fee": null,
-      "source": "https://www.cityofirvine.gov/sites/default/files/irvine/repository/business-license-application-checklist.pdf",
+      "source": "https://www.cityofirvine.gov/sites/default/files/legacy-documents/business-license-application-checklist-12.01.2026.pdf",
       "quote": "Ensure your OC Health or ABC permits are ready if you’re in food or beverage service.",
-      "read": "2026-10-21",
+      "read": "2026-12-07",
       "match": "\\birv-license\\b|business license",
       "agencyMatch": "irvine"
     },

@@ -332,7 +332,7 @@ const fromTrace = (from: From) => { const d = derivedOf(from); return d ? { fiel
 const keepTyped = (ctx: Ctx, from: From, value: string) => { const d = derivedOf(from); if (d && WHOLE_PARTS.has(d.part)) (ctx.typed ??= {})[d.field] = [...(ctx.typed[d.field] ?? []), value]; };
 /** The parts that are a whole value written the form's way: a date, a phone number, an amount, an ID number without its
  *  dashes, a country's or a yes's name in the form's language, a bare domain. */
-const WHOLE_PARTS = new Set(["date", "tel", "num", "id", "country", "yesno", "choice", "web"]);
+const WHOLE_PARTS = new Set(["date", "tel", "num", "id", "country", "yesno", "choice", "web", "position"]);
 /** The URL is on the portal or one of the other hosts its destination names. */
 const onAny = (url: string, hosts: string[]) => hosts.some((h) => onPortal(url, h));
 /** same: the control already had that value (a no-op: not logged, not progress); it names the approved field. */
@@ -1393,7 +1393,7 @@ export class Worker {
       const value = approved !== undefined && (s.action === "fill" || s.action === "select") && s.part
         ? (here ? (s.action === "fill" ? deriveValue(approved, s.part as Part, here, st.controls, st.url) : derivedOption(approved, s.part as Part, here, st.controls, st.url)) ?? undefined : undefined)
         // a name approved in parts and typed whole ("Ana Luísa Ferreira Costa" in "Full name"), joined again for this page
-        : approved === undefined && s.action === "fill" && s.part === "name_whole" && s.field && here ? composedValue(p, s.field, "name_whole", here, st.controls) ?? undefined
+        : approved === undefined && s.action === "fill" && (s.part === "name_whole" || s.part === "name_position") && s.field && here ? composedValue(p, s.field, s.part, here, st.controls, st.url) ?? undefined
         : approved;
       if ((s.action === "fill" && !s.login && !s.card && value === undefined) || (s.action === "select" && value === undefined && !(s.option && ctx.taught))) return { ok: false, error: "no value" };
       // a taught playbook's checks run in code before a value is typed (the reviewed validators)

@@ -303,6 +303,66 @@ async function dictation(viewport) {
   return problems;
 }
 
+/** Approving by voice (src/voiceApprove.ts): "approve" dictated with several waiting approves nothing and says to say
+ *  "approve all"; "approve all" reads back each one that passed every check, then approves them through the button's
+ *  own path, so they wait out the undo window like a tap; "don't approve" goes to Odelia as a message. */
+async function voiceApproval(viewport) {
+  const problems = [];
+  const mic = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+  const ctx = await mic.newContext({ viewport, locale: "en-US", permissions: ["microphone"] });
+  await ctx.addInitScript(() => {
+    const recs = [];
+    window.__recs = recs;
+    window.webkitSpeechRecognition = class {
+      constructor() { this.lang = ""; this.onresult = this.onend = this.onerror = null; recs.push(this); }
+      start() { this.started = true; }
+      stop() { setTimeout(() => { this.onStop?.(); this.onend?.(); }, 250); }
+      abort() { this.onend?.(); }
+      emit(list) { this.onresult?.({ results: list.map(r => Object.assign(r.alts.map(t => ({ transcript: t })), { isFinal: r.isFinal })) }); }
+    };
+    window.SpeechRecognition = undefined;
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE);
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.waitForTimeout(1200);
+  const box = page.getByPlaceholder(/Ask Odelia/).first();
+  await box.waitFor({ state: "visible", timeout: 10000 });
+  const last = (f, a) => page.evaluate(f, a);
+  const say = async words => {
+    await page.waitForFunction(() => !document.querySelector(".voice"), null, { timeout: 8000 }).catch(() => undefined);
+    await box.fill("").catch(() => undefined);
+    const n = await last(() => window.__recs.length);
+    for (let i = 0; i < 12 && (await last(() => window.__recs.length)) === n; i++) {
+      if (!(await page.locator(".voice").count())) { await box.click().catch(() => {}); await page.keyboard.press("Control+Shift+Space"); }
+      await page.waitForFunction(k => window.__recs.length > k, n, { timeout: 1500 }).catch(() => undefined);
+    }
+    if ((await last(() => window.__recs.length)) === n) { problems.push(`the take for "${words}" didn't start`); return false; }
+    await page.waitForFunction(() => !!document.querySelector(".voice"), null, { timeout: 8000 }).catch(() => undefined);
+    await page.waitForTimeout(300);
+    await last(w => { const r = window.__recs.at(-1); r.onStop = () => r.emit([{ isFinal: true, alts: [w] }]); }, words);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => [...document.querySelectorAll("textarea")].some(t => t.value.trim()), null, { timeout: 8000 }).catch(() => undefined);
+    await box.press("Enter");
+    return true;
+  };
+  const text = () => last(() => document.body.innerText);
+  const waiting0 = await last(() => document.body.innerText.match(/(\d+) things? (are|is) waiting/)?.[1] ?? null);
+  if (!(await say("approve"))) { await mic.close(); return problems; }
+  const asked = await page.waitForFunction(() => /things are waiting: .*Say "approve all"|Nothing is waiting|I've opened it/.test(document.body.innerText), null, { timeout: 8000 }).then(() => true, () => false);
+  if (!asked) problems.push(`"approve" said aloud got no readback (${(await text()).slice(-300).replace(/\s+/g, " ")})`);
+  if (/Sending in|Filing in \d+ minutes/.test(await text())) problems.push(`"approve" with several waiting approved something without saying which`);
+  if (!(await say("approve all"))) { await mic.close(); return problems; }
+  const read = await page.waitForFunction(() => /Approving( \d+)?:/.test(document.body.innerText), null, { timeout: 8000 }).then(() => true, () => false);
+  if (!read) problems.push(`"approve all" said aloud read nothing back (${(await text()).slice(-300).replace(/\s+/g, " ")})`);
+  const held = await page.waitForFunction(() => /Filing in \d+ minutes|Sending in|You can undo it/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false);
+  if (process.env.VOICE_SHOTS) await page.screenshot({ path: `${process.env.VOICE_SHOTS}/voice-approve-${viewport.width}.png` });
+  if (!held) problems.push(`"approve all" said aloud didn't approve into the undo window (${(await text()).slice(-300).replace(/\s+/g, " ")}; waiting before: ${waiting0})`);
+  await mic.close();
+  return problems;
+}
+
 /** Shanghainese (the founder, Dec 6: "also allow 上海language"): chosen, it's heard where a browser can hear it and
  *  said plainly where it can't. Chrome's recognizer has no Wu, so the take listens for Mandarin and the screen says so;
  *  Apple's lists wuu-CN, and where it turns it down after all the take goes on in Mandarin, said the same way. */
@@ -598,6 +658,11 @@ for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], 
   const problems = await dictation(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Dictation keeps the whole take, listens in the language written, and learns from corrections, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
+  const problems = await voiceApproval(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  "Approve" said aloud reads back, then approves through the button's path, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
   const problems = await shanghainese(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);

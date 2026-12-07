@@ -4878,3 +4878,182 @@ deploy. Nothing compared the deploy with the one before it.
 - A signal sent to another company's system is counted before it is sent; a count that doesn't move with the size of
   the change is wrong.
 
+
+## 2026-12-07: a log line in docs/AUTONOMY.md was stamped four hours in the future
+
+**What happened.** The by-hand entry committed at 10:52 UTC was stamped "14:00 UTC". The autonomy builder's quick exit
+ends a run when the top log line is from a run that started less than three hours ago; read literally, a line stamped in
+the future reads as "just now" until 17:00, so every run until then could have ended without building anything. A
+second entry that day went to the bottom of the log instead of the top, where the quick exit never looks.
+
+**Why.** The time was written by hand, from a clock in another zone, and nothing checked it against the commit.
+
+**Rules.**
+- A log line's time is UTC and no later than its commit; when in doubt, take it from `git log --date=iso-strict`.
+- New log lines go at the top of the Log.
+- The quick exit reads the top line against the commit that added it, never the stamp alone.
+## 2026-12-07: a position, an amount and a country stayed in English, and a company's own boxes took a person's phone and email
+
+**What happened.** With the fixes for the sixth blind set in, 16 right values were still refused and 10 plainly wrong
+values still went in. The Republic of the Congo's "FONCTION" refused "Gérant", Mauritania's "Titre ou qualité"
+"Directeur général", Lebanon's "الصفة" "المدير العام" and Venezuela's "CARGO" "Gerente General": the approved
+position, "General Manager", went in only as written. The Congo's "CAPITAL SOCIAL" refused "25 000 €" and "25 000
+euros", and Burkina Faso's and Mauritania's address boxes refused the addresses ending "Allemagne" and "Brésil".
+Burkina Faso's "Email :" under the taxpayer's head office took the director's email, Laos's "Telephone" under the parent
+company the director's phone, and Norfolk Island's "ABN/ACN/NI Company No." the German company's number. The company's
+Berlin seat went in as Norfolk Island's "Address of premises", Tuvalu's "Location address of business/entity" and the
+"Adresse à l'étranger" Mauritania asks of a director from abroad. In the other 18 sets, Milwaukee's premises took a
+London address and Bremen's "Betriebsstätte" five addresses abroad.
+
+**Why.** A position was known only in the language it was approved in. An amount in another language was written with
+its digits and no currency, and a country inside an address only as approved. A box's owner was read from its own words,
+so a bare "Email :" or "Telephone" under a company's heading read as anyone's. A box for a national number (ABN, ACN)
+took any company's number. Premises were checked for whose they are, never for where. "Dirigeant" wasn't read as a
+person.
+
+**Rules.**
+- An approved position goes in a box in another language only as a table of officers' titles has it, in its masculine
+  or its feminine, and only in that box's language. A position the table doesn't know stays as approved.
+- An amount in a box in another language is written as that language writes amounts, with its currency's sign or
+  name, unless a box for the currency sits beside it. The digits stay the approved ones.
+- A whole address in a box alone for it may name its country in the box's language.
+- A box in a company's block (the company's name, seat or register just before it, and no person's words) takes none
+  of a person's phone or email where the company's are approved.
+- A box that asks only for one country's numbers (ABN, ACN, an island's company number) takes no number of a company
+  formed in another country, unless the box also takes a plain registration number.
+- Premises, a business's location and its place of operation are in the form's country or one of its territories. An
+  address abroad goes there only when the box says it is a seat, a head office, a postal address or abroad.
+
+## 2026-12-07: a seventh blind set put a company's name where a person signs, and read "Al" as a postcode
+
+**What happened.** The seventh blind set (64 boxes from 15 more countries and territories, a Mexican company and its
+Indian director living in Dubai) was scored before any change for it: 30 of 38 boxes, 30 of 39 right values, and 71
+approved values let into boxes they don't belong in, 26 of them plainly wrong. Kiribati's and Nauru's declaration "Full
+Name", the "الاسم:" under Saudi Arabia's owner's signature and Mayotte's signatory took the company's name. Åland's
+"FO-nummer" took the Mexican RFC and Svalbard's "f.nr./d.nr./org.nr" the Indian passport. Syria's local
+representative's block took the company's name and phone, Saudi Arabia's "اسم المنشأة باللغة العربية" a Latin name,
+Wallis and Futuna's "EXERÇANT LES FONCTIONS DE" the company's name and "RESIDANT A" the company's address and country.
+American Samoa's applicant, whose name is asked in parts, got the company's address. Réunion's "à compter du" and "pour la
+soirée du" took the founding day and the birthday, and Libya's "رأس مال الشركة" the sales and "إسم الشركة المقترح" the
+director's given names. The Dubai address read "Al" of "Al Barsha 2" as its postcode.
+
+**Why.** A signer was read only by a role or a position beside the box, never by a declaration or a signature. A
+country's own register was known by its initials (ACN, CRN) and not by its words. A third party was read only in a box's
+own words, not in the heading of its block. No rule read a box's script or "résidant". "Fonction" was read, "fonctions"
+not. A start was read as "start", not "à compter du", and an event's day not at all. Money and the alef-hamza "إسم" were
+read in no Arabic. A postcode's digit could be anywhere in the words after it, and an address the parser couldn't split
+read as no address, so it went anywhere.
+
+**Rules.**
+- A "Full Name" with a position and a signature after it, or just after a declaration with a signature after it, a bare
+  "Name" just under a signature, and a signatory's name said of legal persons are a person's. A company signs nothing.
+- A box that names one country's own register by its words (org.nr, FO-nummer, Y-tunnus, CVR, f.nr., fødselsnummer,
+  CPR, kennitala) takes no other country's company number, and a box for a national personal number no passport.
+- A box in a block headed by a third party's details (a local representative's, an accountant's) takes none of the
+  company's or its director's.
+- A box that names the script it asks for takes no value in another script.
+- "Résidant à" and "demeurant à" are where a person lives: no company's address or country.
+- An event's day takes no approved date. "À compter du" is a start.
+- Money words are read in Arabic as in the other languages.
+- A postcode has its digit in itself. A country with no postcodes has none in its addresses. An address whose parts
+  can't be read is still an address, with its country.
+
+## 2026-12-07: "JE SOUSSIGNE (NOM ET PRENOM)" took the given names first, and a signatory's name and capacity took nothing
+
+**What happened.** On the seventh blind set, Wallis and Futuna's "JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)" took
+"Arjun Vikram Iyer" and refused "IYER Arjun Vikram", though the line asks for the surname first. Mayotte's "le nom et
+prénom, la qualité du signataire" took the name alone and refused the name with "directeur général". Norwegian's
+"Nasjonalitet" was read as no nationality box, so it took the country the director only lives in.
+
+**Why.** A declaration's blank ("Je soussigné") was read as given names first before its own words were read for the
+order. A box asked for one thing: a name or a position, never the two. Norwegian spells the word "nasjonalitet"; the
+lists had only Danish and Swedish "nationalitet".
+
+**Rules.**
+- A declarant writes their name in the order the line asks for it; given names first only where it asks for none.
+- A box that asks for a name and then a position (the position's word after the name's) takes the name with that
+  person's one approved position, in the box's language; a title before the name is Mr or Ms, not a position.
+- An address in the United Arab Emirates ends in its emirate, which is its city unless another town comes just before.
+- A country's nationality word is listed in each of its spellings ("nasjonalitet", "nationalitet").
+
+## 2026-12-07: I ran filer test files that open a browser, which only CI runs
+
+**What happened.** To check a change to the filer's guards I ran `test/replay.test.ts` and then `test/account.test.ts`
+on the session's own machine. Both start Chromium; it isn't installed here, so they failed at launch, and starting a
+browser from a shell is not allowed here at all.
+
+**Why.** I ran the files by their names, not by what they import. `account.test.ts` opens a browser through
+`openBrowser` from `src/main.ts`, which a search for "chromium" or "playwright" alone doesn't find.
+
+**Rules.**
+- Before running a filer test file outside CI, look for `openBrowser`, `chromium`, `playwright` and `launch(` in it,
+  and run only the files with none. The others are CI's, as CLAUDE.md says of every browser suite.
+
+## 2026-12-07: an eighth blind set put a company's email in a person's box and missed every "siège social"
+
+**What happened.** The eighth blind set (70 boxes from 15 more countries and territories, a Brazilian company and its
+Nigerian director living in Lisbon) was scored before any change for it: 41 of 54 boxes, 49 of 75 right values, and 33
+whole approved values let into boxes they don't belong in. Gabon's "E-mail personnel" and Guinea's e-mail under "Fondé
+du Pouvoir" took the company's email, Gabon's "N° de la pièce d'identité" the company's number, and the US Virgin Islands'
+"Tax Identification Number" (an EIN or SSN) and Aruba's "Persoonsnummer" the passport. South Sudan's "Date of
+submission" took the founding day, the opening and the birthday, and Angola's "DATA DO 1º PEDIDO" the first two.
+Angola's "PROVA DE UM EXAME ANTERIOR EM ANEXO" took "Yes" and "No", answers to questions about alcohol and food.
+Saint Pierre and Miquelon's "APPELLATION COMMERCIALE" took the legal name and the director's names, and Belarus's
+manager's box took the company's name but not the director's. The Congo's and French Guiana's "SIEGE SOCIAL" and
+Belarus's "Место нахождения юридического лица" took no address, and the Central African Republic's "Capital" no
+capital in French.
+
+**Why.** A seat was read as an address only where it said "address". A box's country words were matched with their
+accents, so "PAÌS" (Angola's own spelling) was no country box. A person's block was read by its own box's words, not
+the boxes before it. "Pièce d'identité" and "personnel" were not a person's words. A filing's date was not one of the
+date kinds. A yes or no was matched to any approved answer, though the box asked about a document attached. "Caixa
+postal" beside a street box made the street box one of many parts. An amount was grouped only in the site's main
+locale. "Руководитель" was no role, and a patronymic "if there is one" made a whole name a part.
+
+**Rules.**
+- "Siège social", "sede social", "sede legale" and "место нахождения" are the company's address.
+- A box's words are read with and without their accents.
+- A box with no owner of its own belongs to the person or the company the boxes just before it name.
+- A filing's own date ("Date of submission", "data do pedido") takes no approved date.
+- A yes or no about a document attached ("em anexo", "ci-joint", "beigefügt") takes no approved answer.
+- A PO box alone is no part of a street address.
+- An amount is written in each language the form's boxes are in, not only the site's.
+- A patronymic asked "if there is one" can be left out of a whole name.
+- A new rule is narrowed until no held-out set does worse: a first version of three of these (any yes or no with no
+  country, every PO box, a heading as a country box) refused right values or let a wrong one in on other sets, and the
+  exact counts in `test/heldout.test.ts` caught each.
+- One value counted unsure now gets in: Haiti's capital box takes "50 000 MXN" as French Polynesia's already did. It is
+  listed with that one; the count of values listed wrong that get in stays 31.
+
+## 2026-12-07: Texas's environment agency took its site down, and the re-read listed it as a moved page
+
+**What happened.** On 2026-12-06 the re-read found TCEQ's stormwater permit page (tx-msgp) answering "Not Found", and
+it went on the list of moved pages, to be found at a new address. On 2026-12-07 every inner page of tceq.texas.gov
+answered "Not Found", and the home page was a notice: "TCEQ is working closely with the Texas Cyber Command and the
+Texas Department of Information Resources in response to a cyber incident." The page hadn't moved. The agency had taken
+its site down, and a search for a new address would have found nothing, or a copy on someone else's site.
+
+**Why.** The re-read fetches one page. A site that is down and a page that moved answer the same way there.
+
+**Rules.**
+- Before looking for a moved page's new address, open the site's home page. If the site is down, the page waits at its
+  own address and is re-read when the site is back. Nothing else stands in for it.
+- Dallas's food permit page, on the list since 2026-12-01, did move: its sentence now stands on Development Services'
+  health inspections page, with a comma after "schools". The proof, the row's two links and the strict set's Dallas
+  case quote that page. Records that cite the old page for what the new one doesn't say keep the old address and are
+  open work (docs/FLOW-RUNS.md), as Chicago's filing research did. Irvine's checklist moved too, to a copy dated
+  12.01.2026 that its licensing page links; the search for the sentence found the licensing page, and that page the PDF.
+
+## 2026-12-07: the Dallas and Irvine re-reads skipped `npm run seo`, which a lesson already asked for
+
+**What happened.** The pull request that re-read Dallas's and Irvine's pages added proof-log entries dated
+2026-12-07. The landing page, its Chinese copy and the editorial policy say the day the forms were last read, so CI's
+test:seo found three pages out of date. It was caught on the pull request, before main.
+
+**Why.** The 2026-12-02 lesson says to run `npm run seo` after any change to `scripts/eval/proof-log.json`. This
+session couldn't run test:seo as a whole (its font check needs the installed packages), so it left the whole check to
+CI, though `node scripts/seo/build.mjs` is plain Node and runs anywhere.
+
+**Rules.**
+- When a suite can't run here, run the parts of it that can. `node scripts/seo/build.mjs` and its `--check` need no
+  packages; run them after any change to the proof log, the guides or `site/`, then commit what they write.

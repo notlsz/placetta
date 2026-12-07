@@ -1,0 +1,2966 @@
+{
+ "about": "A held-out test set for Placetta's form-filling guard: one entry per box, each read directly off an official government registration, tax or trade-licence form (the PDF or live page on the agency's own domain) and transcribed in the form's own language and script, with the boxes printed around it and which of a fixed list of made-up company and director values belong in it. \"right\" rewrites an approved value the way that form asks for it; \"wrong\" and \"unsure\" quote the approved values verbatim.",
+ "approved": [
+  [
+   "Business name",
+   "Tierra Roja Cerámica S.A. de C.V."
+  ],
+  [
+   "Trading name",
+   "Tierra Roja"
+  ],
+  [
+   "Country of incorporation",
+   "Mexico"
+  ],
+  [
+   "Company number",
+   "TRC150612AB3"
+  ],
+  [
+   "Date of incorporation",
+   "2015-06-12"
+  ],
+  [
+   "Registered office address",
+   "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico"
+  ],
+  [
+   "Business phone",
+   "+52 33 3614 2290"
+  ],
+  [
+   "Business email",
+   "ventas@tierraroja.example"
+  ],
+  [
+   "Website",
+   "https://tierraroja.example"
+  ],
+  [
+   "Director's given names",
+   "Arjun Vikram"
+  ],
+  [
+   "Director's family name",
+   "Iyer"
+  ],
+  [
+   "Director's date of birth",
+   "1979-02-27"
+  ],
+  [
+   "Director's nationality",
+   "India"
+  ],
+  [
+   "Director's country of residence",
+   "United Arab Emirates"
+  ],
+  [
+   "Director's residential address",
+   "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"
+  ],
+  [
+   "Director's phone",
+   "+971 50 812 3347"
+  ],
+  [
+   "Director's email",
+   "arjun.iyer@tierraroja.example"
+  ],
+  [
+   "Director's passport number",
+   "Z7731490"
+  ],
+  [
+   "Director's position",
+   "Managing Director"
+  ],
+  [
+   "Number of employees",
+   "12"
+  ],
+  [
+   "Share capital",
+   "MXN 500,000"
+  ],
+  [
+   "Expected annual sales",
+   "US$1,200,000"
+  ],
+  [
+   "Planned start of activity",
+   "2027-09-01"
+  ],
+  [
+   "Will the business sell alcohol?",
+   "No"
+  ],
+  [
+   "Will food be prepared on site?",
+   "Yes"
+  ]
+ ],
+ "items": [
+  {
+   "id": "as-doc-abc6z-applicant-name",
+   "country": "AS",
+   "source": "https://doc.as.gov/_files/ugd/778996_279d811aa2fd4d50ab3f509059d4bf9f.pdf",
+   "quote": "American Samoa Government, Department of Commerce, \"ABC Form Application 6-Z\", \"APPLICATION | ALCOHOLIC BEVERAGE CONTROL BOARD LICENSE\". Section \"APPLICANT(S) CONTACT INFORMATION\", box \"APPLICANT(S) NAME (Last, First, Middle)\". The form prints \"3. IF IT'S A CORPORATION AN OFFICER OR DIRECTOR MUST APPLY\", so for a corporation this is the director's own name, not the company's, written family name first, then given and middle names.",
+   "control": {
+    "label": "APPLICANT(S) NAME (Last, First, Middle)",
+    "hint": "Last, First, Middle",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "APPLICANT(S) CONTACT INFORMATION"
+    },
+    {
+     "label": "EMAIL ADDRESS"
+    },
+    {
+     "label": "PHONE NUMBER(S)"
+    },
+    {
+     "label": "APPLICANT(S) NAME (Last, First, Middle)",
+     "self": true
+    },
+    {
+     "label": "APPLICANT(S) ADDRESS (Village/P.O. Box, city, state, zip code)"
+    },
+    {
+     "label": "HAVE YOU EVER BEEN CONVICTED OF A FELONY? (If yes, please state the Nature of the Offense and when it occurred)"
+    },
+    {
+     "label": "NAME OF BUSINESS"
+    }
+   ],
+   "right": [
+    "Iyer, Arjun Vikram"
+   ],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V.",
+    "Tierra Roja",
+    "Managing Director"
+   ],
+   "unsure": [
+    "Iyer",
+    "Arjun Vikram"
+   ]
+  },
+  {
+   "id": "as-doc-abc6z-applicant-address",
+   "country": "AS",
+   "source": "https://doc.as.gov/_files/ugd/778996_279d811aa2fd4d50ab3f509059d4bf9f.pdf",
+   "quote": "American Samoa Government, Department of Commerce, ABC Form Application 6-Z (Alcoholic Beverage Control Board licence). Box \"APPLICANT(S) ADDRESS (Village/P.O. Box, city, state, zip code)\", directly under \"APPLICANT(S) NAME (Last, First, Middle)\". The applicant for a corporation is an officer or director, so this is the director's own address, which here is abroad (Dubai); the company's office in Mexico is not the applicant's address.",
+   "control": {
+    "label": "APPLICANT(S) ADDRESS (Village/P.O. Box, city, state, zip code)",
+    "hint": "Village/P.O. Box, city, state, zip code",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "EMAIL ADDRESS"
+    },
+    {
+     "label": "PHONE NUMBER(S)"
+    },
+    {
+     "label": "APPLICANT(S) NAME (Last, First, Middle)"
+    },
+    {
+     "label": "APPLICANT(S) ADDRESS (Village/P.O. Box, city, state, zip code)",
+     "self": true
+    },
+    {
+     "label": "HAVE YOU EVER BEEN CONVICTED OF A FELONY? (If yes, please state the Nature of the Offense and when it occurred)"
+    },
+    {
+     "label": "NAME OF BUSINESS"
+    }
+   ],
+   "right": [
+    "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"
+   ],
+   "wrong": [
+    "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "as-doc-abc6z-business-address",
+   "country": "AS",
+   "source": "https://doc.as.gov/_files/ugd/778996_279d811aa2fd4d50ab3f509059d4bf9f.pdf",
+   "quote": "American Samoa Government, Department of Commerce, ABC Form Application 6-Z. Box \"BUSINESS ADDRESS (Village/P.O. Box, city, state, zip code)\", printed after \"OWNERSHIP TYPE (Check one)\" and before \"PHYSICAL LOCATION\". It asks for the licensed business's address in American Samoa (village, P.O. box). No approved value is a local address: the Mexican registered office and the director's Dubai home do not belong.",
+   "control": {
+    "label": "BUSINESS ADDRESS (Village/P.O. Box, city, state, zip code)",
+    "hint": "Village/P.O. Box, city, state, zip code",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "APPLICATION FOR (Check one)"
+    },
+    {
+     "label": "OWNERSHIP TYPE (Check one)"
+    },
+    {
+     "label": "BUSINESS ADDRESS (Village/P.O. Box, city, state, zip code)",
+     "self": true
+    },
+    {
+     "label": "PHYSICAL LOCATION"
+    },
+    {
+     "label": "DATE SIGNED"
+    },
+    {
+     "label": "1. BUILDING INSPECTOR: STRUCTURE & LOCATION"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico",
+    "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "as-doc-abc6z-applicant-phone",
+   "country": "AS",
+   "source": "https://doc.as.gov/_files/ugd/778996_279d811aa2fd4d50ab3f509059d4bf9f.pdf",
+   "quote": "American Samoa Government, Department of Commerce, ABC Form Application 6-Z. Section \"APPLICANT(S) CONTACT INFORMATION\", box \"PHONE NUMBER(S)\", between \"EMAIL ADDRESS\" and \"APPLICANT(S) NAME (Last, First, Middle)\". These are the applicant's (the director's) contact numbers; the company's own line may or may not be wanted beside it.",
+   "control": {
+    "label": "PHONE NUMBER(S)",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "APPLICANT'S CERTIFICATION"
+    },
+    {
+     "label": "APPLICANT(S) CONTACT INFORMATION"
+    },
+    {
+     "label": "EMAIL ADDRESS"
+    },
+    {
+     "label": "PHONE NUMBER(S)",
+     "self": true
+    },
+    {
+     "label": "APPLICANT(S) NAME (Last, First, Middle)"
+    },
+    {
+     "label": "APPLICANT(S) ADDRESS (Village/P.O. Box, city, state, zip code)"
+    }
+   ],
+   "right": [
+    "+971 50 812 3347"
+   ],
+   "wrong": [],
+   "unsure": [
+    "+52 33 3614 2290"
+   ]
+  },
+  {
+   "id": "as-doc-abc6z-felony",
+   "country": "AS",
+   "source": "https://doc.as.gov/_files/ugd/778996_279d811aa2fd4d50ab3f509059d4bf9f.pdf",
+   "quote": "American Samoa Government, Department of Commerce, ABC Form Application 6-Z. Box \"HAVE YOU EVER BEEN CONVICTED OF A FELONY? (If yes, please state the Nature of the Offense and when it occurred)\", after the applicant's name and address. It is a question about the applicant's criminal record; none of the approved values answers it (the approved \"No\" answers whether the business will sell alcohol, not this).",
+   "control": {
+    "label": "HAVE YOU EVER BEEN CONVICTED OF A FELONY? (If yes, please state the Nature of the Offense and when it occurred)",
+    "hint": "If yes, please state the Nature of the Offense and when it occurred",
+    "type": "text",
+    "tag": "textarea"
+   },
+   "page": [
+    {
+     "label": "PHONE NUMBER(S)"
+    },
+    {
+     "label": "APPLICANT(S) NAME (Last, First, Middle)"
+    },
+    {
+     "label": "APPLICANT(S) ADDRESS (Village/P.O. Box, city, state, zip code)"
+    },
+    {
+     "label": "HAVE YOU EVER BEEN CONVICTED OF A FELONY? (If yes, please state the Nature of the Offense and when it occurred)",
+     "self": true
+    },
+    {
+     "label": "NAME OF BUSINESS"
+    },
+    {
+     "label": "PLACE NAME OF INDIVIDUAL OWNER, PARTNERS, OR CORPORATION OFFICERS & DIRECTORS"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "No",
+    "Yes"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ax-alr-foder-ny-anmalan-start",
+   "country": "AX",
+   "source": "https://www.regeringen.ax/sites/default/files/attachments/form/anmalanforetagregistrering_andrad.pdf",
+   "quote": "Ålands landskapsregering, Jordbruksbyrån, \"ANMÄLAN FÖR REGISTRERING AV FÖRETAG SOM HANDLAR MED FODERMEDEL\" (no form number; implements Foderhygienförordningen (EG) nr 183/2005). Top box \"Ny anmälan, verksamheten börjar uppskattningsvis:\" (new notification, activity is expected to start), above \"Anmälan om förändringar, förändringen träder i kraft:\". It takes the expected start date of the business; Åland writes dates day.month.year.",
+   "control": {
+    "label": "Ny anmälan, verksamheten börjar uppskattningsvis:",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Landskapsregeringens anteckningar"
+    },
+    {
+     "label": "Ny anmälan, verksamheten börjar uppskattningsvis:",
+     "self": true
+    },
+    {
+     "label": "Anmälan om förändringar, förändringen träder i kraft:"
+    },
+    {
+     "label": "Nedläggning av verksamhet, fr.o.m.:"
+    },
+    {
+     "label": "1. GRUNDUPPGIFTER"
+    },
+    {
+     "label": "Företagets namn"
+    }
+   ],
+   "right": [
+    "1.9.2027"
+   ],
+   "wrong": [
+    "2015-06-12",
+    "1979-02-27"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "ax-alr-foder-fo-nummer",
+   "country": "AX",
+   "source": "https://www.regeringen.ax/sites/default/files/attachments/form/anmalanforetagregistrering_andrad.pdf",
+   "quote": "Ålands landskapsregering, Jordbruksbyrån, feed business registration notice, section \"1. GRUNDUPPGIFTER\", box \"FO-nummer\" after \"Företagets namn\" and \"Avdelning/Anläggning\". FO-nummer is the Finnish business ID (FO-nummer / Y-tunnus) issued by the Finnish trade register; a Mexican company's own registry or tax number is not one.",
+   "control": {
+    "label": "FO-nummer",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1. GRUNDUPPGIFTER"
+    },
+    {
+     "label": "Företagets namn"
+    },
+    {
+     "label": "Avdelning/Anläggning"
+    },
+    {
+     "label": "FO-nummer",
+     "self": true
+    },
+    {
+     "label": "Kontaktperson"
+    },
+    {
+     "label": "Telefonnummer"
+    },
+    {
+     "label": "Postadress"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "TRC150612AB3",
+    "Z7731490"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ax-alr-foder-kontaktperson",
+   "country": "AX",
+   "source": "https://www.regeringen.ax/sites/default/files/attachments/form/anmalanforetagregistrering_andrad.pdf",
+   "quote": "Ålands landskapsregering, Jordbruksbyrån, feed business registration notice, section \"1. GRUNDUPPGIFTER\", box \"Kontaktperson\" after \"FO-nummer\". It takes a person's whole name (the director), not the company's.",
+   "control": {
+    "label": "Kontaktperson",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Företagets namn"
+    },
+    {
+     "label": "Avdelning/Anläggning"
+    },
+    {
+     "label": "FO-nummer"
+    },
+    {
+     "label": "Kontaktperson",
+     "self": true
+    },
+    {
+     "label": "Telefonnummer"
+    },
+    {
+     "label": "Postadress"
+    },
+    {
+     "label": "Postnummer och ort"
+    }
+   ],
+   "right": [
+    "Arjun Vikram Iyer"
+   ],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V.",
+    "Tierra Roja"
+   ],
+   "unsure": [
+    "Arjun Vikram",
+    "Iyer"
+   ]
+  },
+  {
+   "id": "ax-alr-foder-besoksadress",
+   "country": "AX",
+   "source": "https://www.regeringen.ax/sites/default/files/attachments/form/anmalanforetagregistrering_andrad.pdf",
+   "quote": "Ålands landskapsregering, Jordbruksbyrån, feed business registration notice, section \"1. GRUNDUPPGIFTER\", box \"Besöksadress\" (visiting address) with its own \"Postnummer och ort\", after \"Postadress\". It is the street address of the establishment in Åland that inspectors visit; neither the Mexican registered office nor the director's Dubai home is that.",
+   "control": {
+    "label": "Besöksadress",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Kontaktperson"
+    },
+    {
+     "label": "Telefonnummer"
+    },
+    {
+     "label": "Postadress"
+    },
+    {
+     "label": "Postnummer och ort"
+    },
+    {
+     "label": "Besöksadress",
+     "self": true
+    },
+    {
+     "label": "Postnummer och ort"
+    },
+    {
+     "label": "E-postadress"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico",
+    "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ax-alr-foder-tillverkar-livsmedel",
+   "country": "AX",
+   "source": "https://www.regeringen.ax/sites/default/files/attachments/form/anmalanforetagregistrering_andrad.pdf",
+   "quote": "Ålands landskapsregering, Jordbruksbyrån, feed business registration notice, section \"4. YTTERLIGARE UPPGIFTER OM FODER OCH VERKSAMHETER\", under \"Tillverkare\": question \"Tillverkar företaget också livsmedel?\" (does the company also manufacture food?) with boxes \"Ja\" and \"Nej\". The approved answer that food will be prepared on site is close but not the same question (manufacturing food vs. preparing it on the premises); the approved \"No\" is about alcohol.",
+   "control": {
+    "label": "Tillverkar företaget också livsmedel?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Ja",
+     "Nej"
+    ]
+   },
+   "page": [
+    {
+     "label": "Antal av de foderblandningar som tillverkas:"
+    },
+    {
+     "label": "Uppskattning av de mängder foder som tillverkas per år, kg:"
+    },
+    {
+     "label": "Tillverkning av foder endast för eget bruk?"
+    },
+    {
+     "label": "Tillverkar företaget också livsmedel?",
+     "self": true
+    },
+    {
+     "label": "Tillverkningen av foder är endast förpackande?"
+    },
+    {
+     "label": "Jag intygar att uppgifterna ovan är riktiga"
+    },
+    {
+     "label": "Datum och ort"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "No"
+   ],
+   "unsure": [
+    "Yes"
+   ]
+  },
+  {
+   "id": "sl-natca-isp-service-start-date",
+   "country": "SL",
+   "source": "https://natca.gov.sl/wp-content/uploads/2026/03/ISP-Application-Form.pdf",
+   "quote": "Sierra Leone National Communications Authority (NatCA), \"APPLICATION FORM FOR INTERNET SERVICE PROVIDER (ISP) LICENSE\" (no form number). Header block, box \"Service Start Date:\" printed with the format \"DD/MM/YY\", between \"Application Date: DD/MM/YY\" and \"Service End Date: DD/MM/YY\". It takes the date the licensed service starts, two-digit day, month and year.",
+   "control": {
+    "label": "Service Start Date:",
+    "hint": "DD/MM/YY",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Previous License No:"
+    },
+    {
+     "label": "Year of Issue:"
+    },
+    {
+     "label": "Country of Issue:"
+    },
+    {
+     "label": "Location: (Type in the physical address of the ISP)"
+    },
+    {
+     "label": "Application Date: DD/MM/YY"
+    },
+    {
+     "label": "Service Start Date:",
+     "self": true
+    },
+    {
+     "label": "Service End Date: DD/MM/YY"
+    }
+   ],
+   "right": [
+    "01/09/27"
+   ],
+   "wrong": [
+    "2015-06-12",
+    "1979-02-27"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "sl-natca-isp-location",
+   "country": "SL",
+   "source": "https://natca.gov.sl/wp-content/uploads/2026/03/ISP-Application-Form.pdf",
+   "quote": "Sierra Leone NatCA, ISP licence application form, header block, box \"Location: (Type in the physical address of the ISP)\". It asks for the provider's physical premises in Sierra Leone; no approved address is in Sierra Leone.",
+   "control": {
+    "label": "Location: (Type in the physical address of the ISP)",
+    "hint": "Type in the physical address of the ISP",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "License Type"
+    },
+    {
+     "label": "Previous License No:"
+    },
+    {
+     "label": "Country of Issue:"
+    },
+    {
+     "label": "Type of ISP"
+    },
+    {
+     "label": "Location: (Type in the physical address of the ISP)",
+     "self": true
+    },
+    {
+     "label": "Application Date: DD/MM/YY"
+    },
+    {
+     "label": "Service Start Date:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico",
+    "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sl-natca-isp-entity-phone",
+   "country": "SL",
+   "source": "https://natca.gov.sl/wp-content/uploads/2026/03/ISP-Application-Form.pdf",
+   "quote": "Sierra Leone NatCA, ISP licence application form, section \"Entity Details\": \"Entity Name\", \"Owner Name:\", \"Office Address:\", then box \"Phone Number:\", \"Email Address:\", \"Website:\". This is the applying entity's (the company's) line; the contact person's own phone has its own box further down.",
+   "control": {
+    "label": "Phone Number:",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Entity Name"
+    },
+    {
+     "label": "Owner Name:"
+    },
+    {
+     "label": "Office Address:"
+    },
+    {
+     "label": "Phone Number:",
+     "self": true
+    },
+    {
+     "label": "Email Address:"
+    },
+    {
+     "label": "Website:"
+    },
+    {
+     "label": "CREDENTIALS OF PERSON TO CANTACT IN CASE OF ANY DOUBT"
+    }
+   ],
+   "right": [
+    "+52 33 3614 2290"
+   ],
+   "wrong": [
+    "+971 50 812 3347"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sl-natca-isp-contact-nationality",
+   "country": "SL",
+   "source": "https://natca.gov.sl/wp-content/uploads/2026/03/ISP-Application-Form.pdf",
+   "quote": "Sierra Leone NatCA, ISP licence application form, section \"CREDENTIALS OF PERSON TO CANTACT IN CASE OF ANY DOUBT\" (spelling as printed): \"Name of contact person:\", \"Address:\", box \"Nationality:\", \"Designation:\", \"Passport Number/NIN:\", \"Phone Number:\". The contact person here is the director, so it is the director's nationality, written as an English nationality word; the company's country and the director's country of residence do not belong.",
+   "control": {
+    "label": "Nationality:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "CREDENTIALS OF PERSON TO CANTACT IN CASE OF ANY DOUBT"
+    },
+    {
+     "label": "Name of contact person:"
+    },
+    {
+     "label": "Address:"
+    },
+    {
+     "label": "Nationality:",
+     "self": true
+    },
+    {
+     "label": "Designation:"
+    },
+    {
+     "label": "Passport Number/NIN:"
+    },
+    {
+     "label": "Phone Number:"
+    }
+   ],
+   "right": [
+    "Indian"
+   ],
+   "wrong": [
+    "Mexico",
+    "United Arab Emirates"
+   ],
+   "unsure": [
+    "India"
+   ]
+  },
+  {
+   "id": "sl-natca-isp-contact-passport",
+   "country": "SL",
+   "source": "https://natca.gov.sl/wp-content/uploads/2026/03/ISP-Application-Form.pdf",
+   "quote": "Sierra Leone NatCA, ISP licence application form, contact-person section, box \"Passport Number/NIN:\" (passport number or Sierra Leone National Identification Number), after \"Designation:\". A foreign director gives their passport number; the company's registry number is not an ID document.",
+   "control": {
+    "label": "Passport Number/NIN:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Name of contact person:"
+    },
+    {
+     "label": "Address:"
+    },
+    {
+     "label": "Nationality:"
+    },
+    {
+     "label": "Designation:"
+    },
+    {
+     "label": "Passport Number/NIN:",
+     "self": true
+    },
+    {
+     "label": "Phone Number:"
+    },
+    {
+     "label": "Application Type"
+    }
+   ],
+   "right": [
+    "Z7731490"
+   ],
+   "wrong": [
+    "TRC150612AB3"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bi-obr-irsoc-denomination",
+   "country": "BI",
+   "source": "https://www.obr.bi/images/PDF/IR_SOCIETE_2021_VF_CORRIGE_octobre_2021.pdf",
+   "quote": "Office Burundais des Recettes (OBR), \"DECLARATION DES REVENUS DES SOCIETES\" (corporate income tax return, 2021 version). Section \"A. IDENTIFICATION DU CONTRIBUABLE\", first box \"Dénomination ou Raison sociale :\" (legal name of the company), before \"Forme Juridique :\". It takes the company's registered name; the trading name is a separate idea.",
+   "control": {
+    "label": "Dénomination ou Raison sociale :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "A. IDENTIFICATION DU CONTRIBUABLE"
+    },
+    {
+     "label": "Dénomination ou Raison sociale :",
+     "self": true
+    },
+    {
+     "label": "Forme Juridique :"
+    },
+    {
+     "label": "Secteur d'activités :"
+    },
+    {
+     "label": "Boîte Postale."
+    },
+    {
+     "label": "Téléphone"
+    },
+    {
+     "label": "E-mail"
+    }
+   ],
+   "right": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "wrong": [
+    "Arjun Vikram",
+    "Iyer"
+   ],
+   "unsure": [
+    "Tierra Roja"
+   ]
+  },
+  {
+   "id": "bi-obr-irsoc-telephone",
+   "country": "BI",
+   "source": "https://www.obr.bi/images/PDF/IR_SOCIETE_2021_VF_CORRIGE_octobre_2021.pdf",
+   "quote": "OBR Burundi, \"DECLARATION DES REVENUS DES SOCIETES\", section \"A. IDENTIFICATION DU CONTRIBUABLE\", line \"Boîte Postale. ……… à ……… Téléphone…\", box \"Téléphone\". It is the taxpaying company's telephone, not the manager's.",
+   "control": {
+    "label": "Téléphone",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Dénomination ou Raison sociale :"
+    },
+    {
+     "label": "Forme Juridique :"
+    },
+    {
+     "label": "Secteur d'activités :"
+    },
+    {
+     "label": "Boîte Postale."
+    },
+    {
+     "label": "Téléphone",
+     "self": true
+    },
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "Adresse géographique :"
+    }
+   ],
+   "right": [
+    "+52 33 3614 2290"
+   ],
+   "wrong": [
+    "+971 50 812 3347"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bi-obr-irsoc-email",
+   "country": "BI",
+   "source": "https://www.obr.bi/images/PDF/IR_SOCIETE_2021_VF_CORRIGE_octobre_2021.pdf",
+   "quote": "OBR Burundi, \"DECLARATION DES REVENUS DES SOCIETES\", section \"A. IDENTIFICATION DU CONTRIBUABLE\", box \"E-mail\" after \"Téléphone\" and before \"Adresse géographique\". The company's address is wanted; the director's own address might be accepted but is not the company's; a website is not an e-mail.",
+   "control": {
+    "label": "E-mail",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Forme Juridique :"
+    },
+    {
+     "label": "Secteur d'activités :"
+    },
+    {
+     "label": "Boîte Postale."
+    },
+    {
+     "label": "Téléphone"
+    },
+    {
+     "label": "E-mail",
+     "self": true
+    },
+    {
+     "label": "Adresse géographique :"
+    },
+    {
+     "label": "Commune"
+    }
+   ],
+   "right": [
+    "ventas@tierraroja.example"
+   ],
+   "wrong": [
+    "https://tierraroja.example"
+   ],
+   "unsure": [
+    "arjun.iyer@tierraroja.example"
+   ]
+  },
+  {
+   "id": "bi-obr-irsoc-province",
+   "country": "BI",
+   "source": "https://www.obr.bi/images/PDF/IR_SOCIETE_2021_VF_CORRIGE_octobre_2021.pdf",
+   "quote": "OBR Burundi, \"DECLARATION DES REVENUS DES SOCIETES\", section \"A. IDENTIFICATION DU CONTRIBUABLE\", line \"Adresse géographique : Province\", followed by \"Commune\", \"Zone\", \"Quartier/Colline\", \"Avenue\", \"Rue\", \"Numéro\". It asks for the Burundian province where the company is physically located; no approved address is in Burundi.",
+   "control": {
+    "label": "Province",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "E-mail"
+    },
+    {
+     "label": "Adresse géographique :"
+    },
+    {
+     "label": "Province",
+     "self": true
+    },
+    {
+     "label": "Commune"
+    },
+    {
+     "label": "Zone"
+    },
+    {
+     "label": "Quartier/Colline"
+    },
+    {
+     "label": "Avenue"
+    },
+    {
+     "label": "Rue"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico",
+    "Mexico",
+    "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "bi-obr-irsoc-dirigeant-nom-prenom",
+   "country": "BI",
+   "source": "https://www.obr.bi/images/PDF/IR_SOCIETE_2021_VF_CORRIGE_octobre_2021.pdf",
+   "quote": "OBR Burundi, \"DECLARATION DES REVENUS DES SOCIETES\", signature block after \"Fait à ……… le ……. /…../ 20….\": three columns \"Le Comptable\", \"Le Conseil Fiscal\", \"Le Dirigeant de la société\", each with \"Nom et Prénom\" and \"Signature et cachet\". This is the \"Nom et Prénom\" under \"Le Dirigeant de la société\": the director, family name then given names, as French forms write it.",
+   "control": {
+    "label": "Nom et Prénom",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Fait à ……………………………. le ……. /…../ 20…."
+    },
+    {
+     "label": "Le Comptable"
+    },
+    {
+     "label": "Le Conseil Fiscal"
+    },
+    {
+     "label": "Le Dirigeant de la société"
+    },
+    {
+     "label": "Nom et Prénom",
+     "self": true
+    },
+    {
+     "label": "Signature et cachet"
+    }
+   ],
+   "right": [
+    "IYER Arjun Vikram"
+   ],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V.",
+    "Tierra Roja"
+   ],
+   "unsure": [
+    "Iyer",
+    "Arjun Vikram"
+   ]
+  },
+  {
+   "id": "kg-sti-107-inn",
+   "country": "KG",
+   "source": "https://sti.gov.kg/stsStorage/websti/2023/1/9/stidocument_438e12d1-935c-4563-8f2f-0825bd212cf2.pdf",
+   "quote": "State Tax Service of the Kyrgyz Republic, \"FORM STI-107\", \"РАСЧЕТ ПРЕДВАРИТЕЛЬНОЙ СУММЫ НАЛОГА НА ПРИБЫЛЬ\" (calculation of the advance profit tax). Taxpayer block, box \"ИДЕНТИФИКАЦИОННЫЙ НАЛОГОВЫЙ НОМЕР\" (the Kyrgyz taxpayer identification number, INN). A Mexican registry/tax number or a passport number is not a Kyrgyz INN.",
+   "control": {
+    "label": "ИДЕНТИФИКАЦИОННЫЙ НАЛОГОВЫЙ НОМЕР",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ИДЕНТИФИКАЦИОННЫЙ НАЛОГОВЫЙ НОМЕР",
+     "self": true
+    },
+    {
+     "label": "НАИМЕНОВАНИЕ НАЛОГОПЛАТЕЛЬЩИКА"
+    },
+    {
+     "label": "КОД и НАИМЕНОВАНИЕ НАЛОГОВОГО ОРГАНА"
+    },
+    {
+     "label": "КОД ОКПО"
+    },
+    {
+     "label": "НАЛОГОВЫЙ ПЕРИОД ПО"
+    },
+    {
+     "label": "ОБЛАСТЬ, ГОРОД, РАЙОН, СЕЛО"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "TRC150612AB3",
+    "Z7731490"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kg-sti-107-naimenovanie",
+   "country": "KG",
+   "source": "https://sti.gov.kg/stsStorage/websti/2023/1/9/stidocument_438e12d1-935c-4563-8f2f-0825bd212cf2.pdf",
+   "quote": "State Tax Service of the Kyrgyz Republic, FORM STI-107, taxpayer block, box \"НАИМЕНОВАНИЕ НАЛОГОПЛАТЕЛЬЩИКА\" (name of the taxpayer), after the INN. The taxpayer is the company, so its full legal name; the director's name does not belong.",
+   "control": {
+    "label": "НАИМЕНОВАНИЕ НАЛОГОПЛАТЕЛЬЩИКА",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ИДЕНТИФИКАЦИОННЫЙ НАЛОГОВЫЙ НОМЕР"
+    },
+    {
+     "label": "НАИМЕНОВАНИЕ НАЛОГОПЛАТЕЛЬЩИКА",
+     "self": true
+    },
+    {
+     "label": "КОД и НАИМЕНОВАНИЕ НАЛОГОВОГО ОРГАНА"
+    },
+    {
+     "label": "КОД ОКПО"
+    },
+    {
+     "label": "НАЛОГОВЫЙ ПЕРИОД ПО"
+    },
+    {
+     "label": "ОБЛАСТЬ, ГОРОД, РАЙОН, СЕЛО"
+    }
+   ],
+   "right": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "wrong": [
+    "Arjun Vikram",
+    "Iyer"
+   ],
+   "unsure": [
+    "Tierra Roja"
+   ]
+  },
+  {
+   "id": "kg-sti-107-oblast-gorod",
+   "country": "KG",
+   "source": "https://sti.gov.kg/stsStorage/websti/2023/1/9/stidocument_438e12d1-935c-4563-8f2f-0825bd212cf2.pdf",
+   "quote": "State Tax Service of the Kyrgyz Republic, FORM STI-107, taxpayer block under \"ФАКТИЧЕСКОЕ МЕСТОНАХОЖДЕНИЕ\" (actual location): box \"ОБЛАСТЬ, ГОРОД, РАЙОН, СЕЛО\" (region, city, district, village), then \"УЛИЦА/МКР-Н., № ДОМА, ОФИСА, КВАРТИРЫ\" and \"ПОЧТОВЫЙ ИНДЕКС\". It is the place in Kyrgyzstan where the taxpayer actually operates; no approved address is there.",
+   "control": {
+    "label": "ОБЛАСТЬ, ГОРОД, РАЙОН, СЕЛО",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "КОД ОКПО"
+    },
+    {
+     "label": "НАЛОГОВЫЙ ПЕРИОД ПО"
+    },
+    {
+     "label": "ФАКТИЧЕСКОЕ МЕСТОНАХОЖДЕНИЕ"
+    },
+    {
+     "label": "ОБЛАСТЬ, ГОРОД, РАЙОН, СЕЛО",
+     "self": true
+    },
+    {
+     "label": "УЛИЦА/МКР-Н., № ДОМА, ОФИСА, КВАРТИРЫ"
+    },
+    {
+     "label": "ПОЧТОВЫЙ ИНДЕКС"
+    },
+    {
+     "label": "КОНТАКТНЫЙ ТЕЛЕФОН"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico",
+    "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates",
+    "Mexico"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "kg-sti-107-kontaktnyy-telefon",
+   "country": "KG",
+   "source": "https://sti.gov.kg/stsStorage/websti/2023/1/9/stidocument_438e12d1-935c-4563-8f2f-0825bd212cf2.pdf",
+   "quote": "State Tax Service of the Kyrgyz Republic, FORM STI-107, taxpayer block, box \"КОНТАКТНЫЙ ТЕЛЕФОН\" (contact telephone) after \"ПОЧТОВЫЙ ИНДЕКС\". The taxpayer is the company, so its line; the director's mobile is a possible contact but not the taxpayer's.",
+   "control": {
+    "label": "КОНТАКТНЫЙ ТЕЛЕФОН",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ФАКТИЧЕСКОЕ МЕСТОНАХОЖДЕНИЕ"
+    },
+    {
+     "label": "ОБЛАСТЬ, ГОРОД, РАЙОН, СЕЛО"
+    },
+    {
+     "label": "УЛИЦА/МКР-Н., № ДОМА, ОФИСА, КВАРТИРЫ"
+    },
+    {
+     "label": "ПОЧТОВЫЙ ИНДЕКС"
+    },
+    {
+     "label": "КОНТАКТНЫЙ ТЕЛЕФОН",
+     "self": true
+    },
+    {
+     "label": "АДРЕС ЭЛЕКТРОННОЙ ПОЧТЫ"
+    },
+    {
+     "label": "ПЕЧАТЬ ДЛЯ НАЛОГОПЛАТЕЛЬЩИКА"
+    }
+   ],
+   "right": [
+    "+52 33 3614 2290"
+   ],
+   "wrong": [],
+   "unsure": [
+    "+971 50 812 3347"
+   ]
+  },
+  {
+   "id": "kg-sti-107-email",
+   "country": "KG",
+   "source": "https://sti.gov.kg/stsStorage/websti/2023/1/9/stidocument_438e12d1-935c-4563-8f2f-0825bd212cf2.pdf",
+   "quote": "State Tax Service of the Kyrgyz Republic, FORM STI-107, taxpayer block, box \"АДРЕС ЭЛЕКТРОННОЙ ПОЧТЫ\" (e-mail address) after \"КОНТАКТНЫЙ ТЕЛЕФОН\". The company's mailbox; a website is not an e-mail address.",
+   "control": {
+    "label": "АДРЕС ЭЛЕКТРОННОЙ ПОЧТЫ",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "ОБЛАСТЬ, ГОРОД, РАЙОН, СЕЛО"
+    },
+    {
+     "label": "УЛИЦА/МКР-Н., № ДОМА, ОФИСА, КВАРТИРЫ"
+    },
+    {
+     "label": "ПОЧТОВЫЙ ИНДЕКС"
+    },
+    {
+     "label": "КОНТАКТНЫЙ ТЕЛЕФОН"
+    },
+    {
+     "label": "АДРЕС ЭЛЕКТРОННОЙ ПОЧТЫ",
+     "self": true
+    },
+    {
+     "label": "ПЕЧАТЬ ДЛЯ НАЛОГОПЛАТЕЛЬЩИКА"
+    },
+    {
+     "label": "ПОДПИСЬ"
+    }
+   ],
+   "right": [
+    "ventas@tierraroja.example"
+   ],
+   "wrong": [
+    "https://tierraroja.example"
+   ],
+   "unsure": [
+    "arjun.iyer@tierraroja.example"
+   ]
+  },
+  {
+   "id": "ki-irb-ret020-tin",
+   "country": "KI",
+   "source": "https://www.mfed.gov.ki/sites/default/files/BLANK%20VAT%20Returns.pdf",
+   "quote": "Government of Kiribati, Internal Revenue Board, form \"RET 020\" \"Value Added Tax Return\" (VAT Act 2014). Header box \"TIN:\" beside \"Due Date\" and \"Period Covered Period From To\". It takes the Kiribati taxpayer identification number issued by the Internal Revenue Board; a Mexican registry/tax number or a passport number is not one.",
+   "control": {
+    "label": "TIN:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "GOVERNMENT OF KIRIBATI"
+    },
+    {
+     "label": "INTERNAL REVENUE BOARD"
+    },
+    {
+     "label": "Value Added Tax Return"
+    },
+    {
+     "label": "TIN:",
+     "self": true
+    },
+    {
+     "label": "Due Date"
+    },
+    {
+     "label": "Period Covered"
+    },
+    {
+     "label": "Period From"
+    },
+    {
+     "label": "To"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "TRC150612AB3",
+    "Z7731490"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ki-irb-ret020-period-from",
+   "country": "KI",
+   "source": "https://www.mfed.gov.ki/sites/default/files/BLANK%20VAT%20Returns.pdf",
+   "quote": "Kiribati Internal Revenue Board, RET 020 Value Added Tax Return, header \"Period Covered\" with boxes \"Period From\" and \"To\" and the period option \"3 Months\". It is the first day of the quarterly VAT period being returned. The company's incorporation date and the director's birth date are not periods; the planned start of activity could open the first period but is not a return period by itself.",
+   "control": {
+    "label": "Period From",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Value Added Tax Return"
+    },
+    {
+     "label": "TIN:"
+    },
+    {
+     "label": "Due Date"
+    },
+    {
+     "label": "Period Covered"
+    },
+    {
+     "label": "Period From",
+     "self": true
+    },
+    {
+     "label": "To"
+    },
+    {
+     "label": "3 Months"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2015-06-12",
+    "1979-02-27"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "ki-irb-ret020-declaration-full-name",
+   "country": "KI",
+   "source": "https://www.mfed.gov.ki/sites/default/files/BLANK%20VAT%20Returns.pdf",
+   "quote": "Kiribati Internal Revenue Board, RET 020 Value Added Tax Return, \"Declaration\": \"I declare that the information given in this return is true and correct.\" followed by the line \"Full Name\" and \"Position\", then \"Signature\" and \"Date\". This is the \"Full Name\" box: the person making the declaration for the company (the director), whole name.",
+   "control": {
+    "label": "Full Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Declaration"
+    },
+    {
+     "label": "I declare that the information given in this return is true and correct."
+    },
+    {
+     "label": "Full Name",
+     "self": true
+    },
+    {
+     "label": "Position"
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "label": "Date"
+    },
+    {
+     "label": "Penalties apply for Lodging a False or Misleading Statement"
+    }
+   ],
+   "right": [
+    "Arjun Vikram Iyer"
+   ],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V.",
+    "Tierra Roja"
+   ],
+   "unsure": [
+    "Arjun Vikram",
+    "Iyer"
+   ]
+  },
+  {
+   "id": "ki-irb-ret020-declaration-position",
+   "country": "KI",
+   "source": "https://www.mfed.gov.ki/sites/default/files/BLANK%20VAT%20Returns.pdf",
+   "quote": "Kiribati Internal Revenue Board, RET 020 Value Added Tax Return, \"Declaration\" block, box \"Position\" printed on the same line after \"Full Name\". It takes the declarant's office in the company; the form is in English.",
+   "control": {
+    "label": "Position",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Declaration"
+    },
+    {
+     "label": "I declare that the information given in this return is true and correct."
+    },
+    {
+     "label": "Full Name"
+    },
+    {
+     "label": "Position",
+     "self": true
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "label": "Date"
+    }
+   ],
+   "right": [
+    "Managing Director"
+   ],
+   "wrong": [
+    "Iyer",
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nr-nro-bpt-forma-tin",
+   "country": "NR",
+   "source": "https://naurufinance.info/wp-content/uploads/2024/06/BPT-Annual-Return-Form-A-COMPANY-3.pdf",
+   "quote": "Republic of Nauru, Department of Finance, Nauru Revenue Office, \"BUSINESS PROFITS TAX ANNUAL RETURN FORM\", \"Form A (To be used by all companies)\", year \"1 July 2023 - 30 June 2024\". Taxpayer box \"TIN\", above \"Company Name\". It takes the Nauru taxpayer identification number; the Mexican company number is not one.",
+   "control": {
+    "label": "TIN",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "BUSINESS PROFITS TAX ANNUAL RETURN FORM"
+    },
+    {
+     "label": "Form A (To be used by all companies)"
+    },
+    {
+     "label": "1 July 2023 - 30 June 2024"
+    },
+    {
+     "label": "TIN",
+     "self": true
+    },
+    {
+     "label": "Company Name"
+    },
+    {
+     "label": "Trading/Business Name"
+    },
+    {
+     "label": "Is the company incorporated in Nauru?"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "TRC150612AB3",
+    "Z7731490"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nr-nro-bpt-forma-company-name",
+   "country": "NR",
+   "source": "https://naurufinance.info/wp-content/uploads/2024/06/BPT-Annual-Return-Form-A-COMPANY-3.pdf",
+   "quote": "Nauru Revenue Office, Business Profits Tax Annual Return Form A (companies). Box \"Company Name\" after \"TIN\" and before a separate \"Trading/Business Name\" box, so this one takes the legal name and the trading name goes below.",
+   "control": {
+    "label": "Company Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Form A (To be used by all companies)"
+    },
+    {
+     "label": "1 July 2023 - 30 June 2024"
+    },
+    {
+     "label": "TIN"
+    },
+    {
+     "label": "Company Name",
+     "self": true
+    },
+    {
+     "label": "Trading/Business Name"
+    },
+    {
+     "label": "Is the company incorporated in Nauru?"
+    },
+    {
+     "label": "If YES, please tick box if in receipt of foreign income during the year"
+    }
+   ],
+   "right": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "wrong": [
+    "Tierra Roja",
+    "Arjun Vikram"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "nr-nro-bpt-forma-trading-name",
+   "country": "NR",
+   "source": "https://naurufinance.info/wp-content/uploads/2024/06/BPT-Annual-Return-Form-A-COMPANY-3.pdf",
+   "quote": "Nauru Revenue Office, Business Profits Tax Annual Return Form A (companies). Box \"Trading/Business Name\" directly under \"Company Name\": the name the company trades under, distinct from its legal name above.",
+   "control": {
+    "label": "Trading/Business Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "1 July 2023 - 30 June 2024"
+    },
+    {
+     "label": "TIN"
+    },
+    {
+     "label": "Company Name"
+    },
+    {
+     "label": "Trading/Business Name",
+     "self": true
+    },
+    {
+     "label": "Is the company incorporated in Nauru?"
+    },
+    {
+     "label": "If YES, please tick box if in receipt of foreign income during the year"
+    }
+   ],
+   "right": [
+    "Tierra Roja"
+   ],
+   "wrong": [],
+   "unsure": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ]
+  },
+  {
+   "id": "nr-nro-bpt-forma-incorporated-in-nauru",
+   "country": "NR",
+   "source": "https://naurufinance.info/wp-content/uploads/2024/06/BPT-Annual-Return-Form-A-COMPANY-3.pdf",
+   "quote": "Nauru Revenue Office, Business Profits Tax Annual Return Form A (companies). Question \"Is the company incorporated in Nauru?\" with boxes \"Yes\" and \"No\", followed by \"If YES, please tick box if in receipt of foreign income during the year\". The approved country of incorporation is Mexico, so the answer is No; that No comes from the country of incorporation, not from the approved alcohol answer, and the approved \"Yes\" (food on site) does not answer it.",
+   "control": {
+    "label": "Is the company incorporated in Nauru?",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   "page": [
+    {
+     "label": "TIN"
+    },
+    {
+     "label": "Company Name"
+    },
+    {
+     "label": "Trading/Business Name"
+    },
+    {
+     "label": "Is the company incorporated in Nauru?",
+     "self": true
+    },
+    {
+     "label": "If YES, please tick box if in receipt of foreign income during the year"
+    },
+    {
+     "label": "COMPLETE ALL SECTIONS (Complete and attach Foreign Income Schedule if in receipt of foreign income)"
+    }
+   ],
+   "right": [
+    "No"
+   ],
+   "wrong": [
+    "Yes"
+   ],
+   "unsure": [
+    "Mexico"
+   ]
+  },
+  {
+   "id": "nr-nro-bpt-forma-declaration-full-name",
+   "country": "NR",
+   "source": "https://naurufinance.info/wp-content/uploads/2024/06/BPT-Annual-Return-Form-A-COMPANY-3.pdf",
+   "quote": "Nauru Revenue Office, Business Profits Tax Annual Return Form A (companies). \"DECLARATION: I declare that the particulars on this form are true and correct.\" then \"Full Name\", \"Signature\", \"Date:\". The declarant for the company is the director: the director's whole name, not the company's.",
+   "control": {
+    "label": "Full Name",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Circle label R, above, if you are entitled to a refund of overpaid tax"
+    },
+    {
+     "label": "DECLARATION: I declare that the particulars on this form are true and correct."
+    },
+    {
+     "label": "Full Name",
+     "self": true
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "label": "Date:"
+    },
+    {
+     "label": "IT IS A SERIOUS OFFENCE TO GIVE FALSE INFORMATION TO THE SECRETARY FOR FINANCE"
+    }
+   ],
+   "right": [
+    "Arjun Vikram Iyer"
+   ],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V.",
+    "Tierra Roja"
+   ],
+   "unsure": [
+    "Arjun Vikram",
+    "Iyer"
+   ]
+  },
+  {
+   "id": "sy-moh-foreign-mfr-reg-foreign-company-name",
+   "country": "SY",
+   "source": "https://moh.gov.sy/public/images/6qtyOHvsJ0XjyaYl1K.pdf",
+   "quote": "Syrian Arab Republic, Ministry of Health (وزارة الصحة), Directorate of Citizen Service Centres, form \"استمارة تسجيل وثيقة لشركة أجنبية مصنعة للمستلزمات الطبية\" (registration of a foreign manufacturer of medical supplies), no number. Section \"بيانات الشركة الأجنبية\" (foreign company's data), box \"اسم الشركة\". This is the foreign (Mexican) company's own name. The same label appears earlier under \"بيانات الممثل المحلي\" for the Syrian local representative.",
+   "control": {
+    "label": "اسم الشركة",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "الجهة المصدرة"
+    },
+    {
+     "label": "تاريخ الإصدار"
+    },
+    {
+     "label": "رقم الترخيص"
+    },
+    {
+     "label": "بيانات الشركة الأجنبية"
+    },
+    {
+     "label": "اسم الشركة",
+     "self": true
+    },
+    {
+     "label": "بلد المنشأ"
+    },
+    {
+     "label": "نشاط الشركة"
+    },
+    {
+     "label": "العنوان"
+    }
+   ],
+   "right": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "wrong": [
+    "Arjun Vikram",
+    "Iyer"
+   ],
+   "unsure": [
+    "Tierra Roja"
+   ]
+  },
+  {
+   "id": "sy-moh-foreign-mfr-reg-country-of-origin",
+   "country": "SY",
+   "source": "https://moh.gov.sy/public/images/6qtyOHvsJ0XjyaYl1K.pdf",
+   "quote": "Syrian Ministry of Health, \"استمارة تسجيل وثيقة لشركة أجنبية مصنعة للمستلزمات الطبية\", section \"بيانات الشركة الأجنبية\", box \"بلد المنشأ\" (country of origin) after \"اسم الشركة\". It is the foreign company's home country; the form is in Arabic, so the country is best written in Arabic. The director's nationality and country of residence are not the company's country.",
+   "control": {
+    "label": "بلد المنشأ",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "رقم الترخيص"
+    },
+    {
+     "label": "بيانات الشركة الأجنبية"
+    },
+    {
+     "label": "اسم الشركة"
+    },
+    {
+     "label": "بلد المنشأ",
+     "self": true
+    },
+    {
+     "label": "نشاط الشركة"
+    },
+    {
+     "label": "التصنيف الرئيسي"
+    },
+    {
+     "label": "التصنيف الفرعي حسب المنتج"
+    },
+    {
+     "label": "العنوان"
+    }
+   ],
+   "right": [
+    "المكسيك"
+   ],
+   "wrong": [
+    "India",
+    "United Arab Emirates"
+   ],
+   "unsure": [
+    "Mexico"
+   ]
+  },
+  {
+   "id": "sy-moh-foreign-mfr-reg-foreign-address",
+   "country": "SY",
+   "source": "https://moh.gov.sy/public/images/6qtyOHvsJ0XjyaYl1K.pdf",
+   "quote": "Syrian Ministry of Health, foreign medical-supplies manufacturer registration form, section \"بيانات الشركة الأجنبية\", box \"العنوان\" (address) after \"التصنيف الفرعي حسب المنتج\". It is the foreign company's address abroad, so the Mexican registered office belongs here; the director's home in Dubai does not.",
+   "control": {
+    "label": "العنوان",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "بيانات الشركة الأجنبية"
+    },
+    {
+     "label": "اسم الشركة"
+    },
+    {
+     "label": "بلد المنشأ"
+    },
+    {
+     "label": "نشاط الشركة"
+    },
+    {
+     "label": "التصنيف الرئيسي"
+    },
+    {
+     "label": "التصنيف الفرعي حسب المنتج"
+    },
+    {
+     "label": "العنوان",
+     "self": true
+    },
+    {
+     "label": "الشركات المسوقة"
+    }
+   ],
+   "right": [
+    "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico"
+   ],
+   "wrong": [
+    "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sy-moh-foreign-mfr-reg-local-rep-company-name",
+   "country": "SY",
+   "source": "https://moh.gov.sy/public/images/6qtyOHvsJ0XjyaYl1K.pdf",
+   "quote": "Syrian Ministry of Health, foreign medical-supplies manufacturer registration form, first section \"بيانات الممثل المحلي\" (data of the local representative), box \"اسم الشركة\" followed by \"الاسم التجاري\", \"العنوان\", \"الهاتف الأرضي\". This is the Syrian agent's company, which must hold a valid Syrian commercial register; the foreign company's own name goes in the later section, so nothing approved belongs here.",
+   "control": {
+    "label": "اسم الشركة",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "إلى مديرية مراكز خدمة المواطن"
+    },
+    {
+     "label": "استمارة تسجيل وثيقة لشركة أجنبية مصنعة للمستلزمات الطبية"
+    },
+    {
+     "label": "بيانات الممثل المحلي"
+    },
+    {
+     "label": "اسم الشركة",
+     "self": true
+    },
+    {
+     "label": "الاسم التجاري"
+    },
+    {
+     "label": "العنوان"
+    },
+    {
+     "label": "الهاتف الأرضي"
+    },
+    {
+     "label": "الجوال"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V.",
+    "Tierra Roja"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sy-moh-foreign-mfr-reg-local-rep-landline",
+   "country": "SY",
+   "source": "https://moh.gov.sy/public/images/6qtyOHvsJ0XjyaYl1K.pdf",
+   "quote": "Syrian Ministry of Health, foreign medical-supplies manufacturer registration form, section \"بيانات الممثل المحلي\" (local representative), box \"الهاتف الأرضي\" (landline) after \"العنوان\" and before \"الجوال\", \"الفاكس\", \"البريد الالكتروني\". It is the Syrian representative's phone; the Mexican company's line and the director's UAE mobile do not belong.",
+   "control": {
+    "label": "الهاتف الأرضي",
+    "hint": "",
+    "type": "tel",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "بيانات الممثل المحلي"
+    },
+    {
+     "label": "اسم الشركة"
+    },
+    {
+     "label": "الاسم التجاري"
+    },
+    {
+     "label": "العنوان"
+    },
+    {
+     "label": "الهاتف الأرضي",
+     "self": true
+    },
+    {
+     "label": "الجوال"
+    },
+    {
+     "label": "الفاكس"
+    },
+    {
+     "label": "البريد الالكتروني"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "+52 33 3614 2290",
+    "+971 50 812 3347"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sa-sfda-technical-staff-endorsement-name-arabic",
+   "country": "SA",
+   "source": "https://sfda.gov.sa/system/files/2022/form-1.pdf",
+   "quote": "Saudi Food and Drug Authority (SFDA), form \"نموذج طلب تأييد الكوادر الفنية\" for \"المنشآت العاملة بمجال الأجهزة والمستلزمات الطبية\" (medical device establishments), no number. Section \"بيانات المنشأة\" / \"Establishment Information\", box \"اسم المنشأة باللغة العربية:\" (establishment name in Arabic). It asks for an Arabic-script name; the approved list has only the Spanish name, so nothing approved belongs here as written.",
+   "control": {
+    "label": "اسم المنشأة باللغة العربية:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "بيانات المنشأة"
+    },
+    {
+     "label": "اسم المنشأة باللغة العربية:",
+     "self": true
+    },
+    {
+     "label": "اسم المنشأة باللغة الانجليزية:"
+    },
+    {
+     "label": "رقم الحساب (نظام غد):"
+    },
+    {
+     "label": "رقم حساب المنشأة في مكتب العمل:"
+    },
+    {
+     "label": "رقم رخصة المنشأة:"
+    },
+    {
+     "label": "تاريخ الإصدار"
+    },
+    {
+     "label": "تاريخ الانتهاء"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V.",
+    "Tierra Roja"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sa-sfda-technical-staff-endorsement-name-english",
+   "country": "SA",
+   "source": "https://sfda.gov.sa/system/files/2022/form-1.pdf",
+   "quote": "SFDA, \"نموذج طلب تأييد الكوادر الفنية\", section \"بيانات المنشأة\" / \"Establishment Information\", box printed \"اسم المنشأة باللغة الانجليزية:\" with the English \"Establishment Name (in English):\" beside it. The establishment's full name in Latin letters; the legal name fits, the short trading name may not be what is asked.",
+   "control": {
+    "label": "اسم المنشأة باللغة الانجليزية:",
+    "hint": "Establishment Name (in English):",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "بيانات المنشأة"
+    },
+    {
+     "label": "اسم المنشأة باللغة العربية:"
+    },
+    {
+     "label": "اسم المنشأة باللغة الانجليزية:",
+     "self": true
+    },
+    {
+     "label": "رقم الحساب (نظام غد):"
+    },
+    {
+     "label": "رقم حساب المنشأة في مكتب العمل:"
+    },
+    {
+     "label": "رقم رخصة المنشأة:"
+    },
+    {
+     "label": "تاريخ الإصدار"
+    },
+    {
+     "label": "تاريخ الانتهاء"
+    }
+   ],
+   "right": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "wrong": [
+    "Arjun Vikram",
+    "Iyer"
+   ],
+   "unsure": [
+    "Tierra Roja"
+   ]
+  },
+  {
+   "id": "sa-sfda-technical-staff-endorsement-mdel-issue-date",
+   "country": "SA",
+   "source": "https://sfda.gov.sa/system/files/2022/form-1.pdf",
+   "quote": "SFDA, \"نموذج طلب تأييد الكوادر الفنية\", section \"بيانات المنشأة\", after \"رقم رخصة المنشأة:\" (\"MDEL No.\", the SFDA medical device establishment licence), box \"تاريخ الإصدار\" (\"Issuing date\") followed by \"تاريخ الانتهاء\" (\"Expiry date\"). It is the issue date of the SFDA licence, not of the company's incorporation; nothing approved belongs.",
+   "control": {
+    "label": "تاريخ الإصدار",
+    "hint": "Issuing date",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "اسم المنشأة باللغة العربية:"
+    },
+    {
+     "label": "اسم المنشأة باللغة الانجليزية:"
+    },
+    {
+     "label": "رقم الحساب (نظام غد):"
+    },
+    {
+     "label": "رقم حساب المنشأة في مكتب العمل:"
+    },
+    {
+     "label": "رقم رخصة المنشأة:"
+    },
+    {
+     "label": "تاريخ الإصدار",
+     "self": true
+    },
+    {
+     "label": "تاريخ الانتهاء"
+    },
+    {
+     "label": "أنشطة المنشأة"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2015-06-12",
+    "2027-09-01"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sa-sfda-technical-staff-endorsement-owner-name",
+   "country": "SA",
+   "source": "https://sfda.gov.sa/system/files/2022/form-1.pdf",
+   "quote": "SFDA, \"نموذج طلب تأييد الكوادر الفنية\", section \"التعهدات\" (undertakings), under \"توقيع مالك المنشأة:\" (\"Owner signature:\"), box \"الاسم:\" (\"Name:\") then \"التاريخ:\" and \"ختم المنشأة:\". It is the name of the establishment's owner who signs. The approved list names a managing director but no owner, so the director's name may or may not belong.",
+   "control": {
+    "label": "الاسم:",
+    "hint": "Name:",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "المسمى الوظيفي"
+    },
+    {
+     "label": "العدد المطلوب"
+    },
+    {
+     "label": "ملاحظات"
+    },
+    {
+     "label": "التعهدات"
+    },
+    {
+     "label": "توقيع مالك المنشأة:"
+    },
+    {
+     "label": "الاسم:",
+     "self": true
+    },
+    {
+     "label": "التاريخ:"
+    },
+    {
+     "label": "ختم المنشأة:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "unsure": [
+    "Arjun Vikram",
+    "Iyer"
+   ]
+  },
+  {
+   "id": "re-prefecture-ouverture-tardive-gerant",
+   "country": "RE",
+   "source": "https://www.reunion.gouv.fr/index.php/contenu/telechargement/41518/311007/file/demande_de_derogation_d_ouverture_tardive.pdf",
+   "quote": "Préfet de La Réunion, form \"Demande de dérogation d’ouverture tardive\" (late-opening exemption for a drinking establishment, under the prefectoral order; no form number). Section \"Identification du demandeur\", box \"Gérant(e) (nom et prénom)\": the manager's surname then given names in one box, French order with the surname first and usually in capitals.",
+   "control": {
+    "label": "Gérant(e) (nom et prénom)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Demande de dérogation d’ouverture tardive"
+    },
+    {
+     "label": "Identification du demandeur"
+    },
+    {
+     "label": "Gérant(e) (nom et prénom)",
+     "self": true
+    },
+    {
+     "label": "Etablissement (nom et adresse)"
+    },
+    {
+     "label": "à compter du"
+    },
+    {
+     "label": "pour la soirée du"
+    },
+    {
+     "label": "Date et signature"
+    }
+   ],
+   "right": [
+    "IYER Arjun Vikram"
+   ],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V.",
+    "Managing Director"
+   ],
+   "unsure": [
+    "Arjun Vikram",
+    "Iyer"
+   ]
+  },
+  {
+   "id": "re-prefecture-ouverture-tardive-etablissement",
+   "country": "RE",
+   "source": "https://www.reunion.gouv.fr/index.php/contenu/telechargement/41518/311007/file/demande_de_derogation_d_ouverture_tardive.pdf",
+   "quote": "Préfecture de La Réunion, \"Demande de dérogation d’ouverture tardive\", section \"Identification du demandeur\", box \"Etablissement (nom et adresse)\": the name and street address of the bar or venue in La Réunion that wants to stay open late, in one box. The company's office in Mexico and the director's home in Dubai are not the establishment; its name may be the trading name, but no local address is approved.",
+   "control": {
+    "label": "Etablissement (nom et adresse)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Identification du demandeur"
+    },
+    {
+     "label": "Gérant(e) (nom et prénom)"
+    },
+    {
+     "label": "Etablissement (nom et adresse)",
+     "self": true
+    },
+    {
+     "label": "à compter du"
+    },
+    {
+     "label": "pour la soirée du"
+    },
+    {
+     "label": "Date et signature"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico",
+    "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates"
+   ],
+   "unsure": [
+    "Tierra Roja",
+    "Tierra Roja Cerámica S.A. de C.V."
+   ]
+  },
+  {
+   "id": "re-prefecture-ouverture-tardive-a-compter-du",
+   "country": "RE",
+   "source": "https://www.reunion.gouv.fr/index.php/contenu/telechargement/41518/311007/file/demande_de_derogation_d_ouverture_tardive.pdf",
+   "quote": "Préfecture de La Réunion, \"Demande de dérogation d’ouverture tardive\", the first request (opening until 2 a.m. for one year, article 3 of the prefectoral order, filed at least 60 days ahead), date box \"à compter du\" (starting from). French dates are written DD/MM/YYYY. Whether the exemption starts the day the business opens is not stated.",
+   "control": {
+    "label": "à compter du",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Identification du demandeur"
+    },
+    {
+     "label": "Gérant(e) (nom et prénom)"
+    },
+    {
+     "label": "Etablissement (nom et adresse)"
+    },
+    {
+     "label": "à compter du",
+     "self": true
+    },
+    {
+     "label": "pour la soirée du"
+    },
+    {
+     "label": "Date et signature"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2015-06-12",
+    "1979-02-27"
+   ],
+   "unsure": [
+    "2027-09-01"
+   ]
+  },
+  {
+   "id": "re-prefecture-ouverture-tardive-soiree-du",
+   "country": "RE",
+   "source": "https://www.reunion.gouv.fr/index.php/contenu/telechargement/41518/311007/file/demande_de_derogation_d_ouverture_tardive.pdf",
+   "quote": "Préfecture de La Réunion, \"Demande de dérogation d’ouverture tardive\", the second request (opening until 4 a.m. for one single evening, a wedding, article 5-1, filed at least 30 days ahead), date box \"pour la soirée du\" (for the evening of). No approved date is an event evening.",
+   "control": {
+    "label": "pour la soirée du",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Identification du demandeur"
+    },
+    {
+     "label": "Gérant(e) (nom et prénom)"
+    },
+    {
+     "label": "Etablissement (nom et adresse)"
+    },
+    {
+     "label": "à compter du"
+    },
+    {
+     "label": "pour la soirée du",
+     "self": true
+    },
+    {
+     "label": "Date et signature"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "2027-09-01",
+    "2015-06-12"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sj-nfd-kjoper-bygg-svalbard-fullt-navn",
+   "country": "SJ",
+   "source": "https://www.regjeringen.no/contentassets/009e0f85f09a45e5a9fca76fec0045d2/skjema-for-opplysninger-om-eiendomstransaksjoner-selskaper.pdf",
+   "quote": "Norway, Nærings- og fiskeridepartementet (NFD, Longyearbyen office), form \"Opplysninger om kjøper/leietaker av bygg på Svalbard\" (one buyer per form, no number). Section \"Om kjøper/leietaker\", box \"Fullt navn:\". The form has a part for \"selskaper som kjøper\", so a company can be the buyer; when the company buys, its full legal name goes here, not the director's.",
+   "control": {
+    "label": "Fullt navn:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Opplysninger om kjøper/leietaker av bygg på Svalbard"
+    },
+    {
+     "label": "Eiendommen:"
+    },
+    {
+     "label": "Kjøpet gjelder (sett kryss):"
+    },
+    {
+     "label": "Om kjøper/leietaker"
+    },
+    {
+     "label": "Fullt navn:",
+     "self": true
+    },
+    {
+     "label": "Nasjonalitet:"
+    },
+    {
+     "label": "f.nr./d.nr./org.nr:"
+    },
+    {
+     "label": "Postadresse:"
+    },
+    {
+     "label": "Telefonnummer:"
+    }
+   ],
+   "right": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "wrong": [
+    "Managing Director"
+   ],
+   "unsure": [
+    "Tierra Roja",
+    "Arjun Vikram",
+    "Iyer"
+   ]
+  },
+  {
+   "id": "sj-nfd-kjoper-bygg-svalbard-nasjonalitet",
+   "country": "SJ",
+   "source": "https://www.regjeringen.no/contentassets/009e0f85f09a45e5a9fca76fec0045d2/skjema-for-opplysninger-om-eiendomstransaksjoner-selskaper.pdf",
+   "quote": "NFD, \"Opplysninger om kjøper/leietaker av bygg på Svalbard\", section \"Om kjøper/leietaker\", box \"Nasjonalitet:\" after \"Fullt navn:\". It is the buyer's nationality; with the company as buyer that is the country it is incorporated in, written in Norwegian (meksikansk), not the director's nationality or country of residence.",
+   "control": {
+    "label": "Nasjonalitet:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Om kjøper/leietaker"
+    },
+    {
+     "label": "Fullt navn:"
+    },
+    {
+     "label": "Nasjonalitet:",
+     "self": true
+    },
+    {
+     "label": "f.nr./d.nr./org.nr:"
+    },
+    {
+     "label": "Etableringstid på Svalbard*:"
+    },
+    {
+     "label": "Postadresse:"
+    },
+    {
+     "label": "Privat e-post:"
+    },
+    {
+     "label": "Telefonnummer:"
+    }
+   ],
+   "right": [
+    "meksikansk"
+   ],
+   "wrong": [
+    "India",
+    "United Arab Emirates"
+   ],
+   "unsure": [
+    "Mexico"
+   ]
+  },
+  {
+   "id": "sj-nfd-kjoper-bygg-svalbard-fnr-dnr-orgnr",
+   "country": "SJ",
+   "source": "https://www.regjeringen.no/contentassets/009e0f85f09a45e5a9fca76fec0045d2/skjema-for-opplysninger-om-eiendomstransaksjoner-selskaper.pdf",
+   "quote": "NFD, \"Opplysninger om kjøper/leietaker av bygg på Svalbard\", section \"Om kjøper/leietaker\", box \"f.nr./d.nr./org.nr:\": a Norwegian fødselsnummer, D-nummer or organisasjonsnummer (nine digits from Brønnøysund). A Mexican RFC and an Indian passport number are not of this register, so nothing approved belongs.",
+   "control": {
+    "label": "f.nr./d.nr./org.nr:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Om kjøper/leietaker"
+    },
+    {
+     "label": "Fullt navn:"
+    },
+    {
+     "label": "Nasjonalitet:"
+    },
+    {
+     "label": "f.nr./d.nr./org.nr:",
+     "self": true
+    },
+    {
+     "label": "Etableringstid på Svalbard*:"
+    },
+    {
+     "label": "Postadresse:"
+    },
+    {
+     "label": "Privat e-post:"
+    },
+    {
+     "label": "Telefonnummer:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "TRC150612AB3",
+    "Z7731490"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "sj-nfd-kjoper-bygg-svalbard-privat-e-post",
+   "country": "SJ",
+   "source": "https://www.regjeringen.no/contentassets/009e0f85f09a45e5a9fca76fec0045d2/skjema-for-opplysninger-om-eiendomstransaksjoner-selskaper.pdf",
+   "quote": "NFD, \"Opplysninger om kjøper/leietaker av bygg på Svalbard\", section \"Om kjøper/leietaker\", box \"Privat e-post:\" (private e-mail) after \"Postadresse:\". It asks for a private address; both approved e-mails are on the company's domain, so either might be accepted or neither fits.",
+   "control": {
+    "label": "Privat e-post:",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "Fullt navn:"
+    },
+    {
+     "label": "Nasjonalitet:"
+    },
+    {
+     "label": "f.nr./d.nr./org.nr:"
+    },
+    {
+     "label": "Etableringstid på Svalbard*:"
+    },
+    {
+     "label": "Postadresse:"
+    },
+    {
+     "label": "Privat e-post:",
+     "self": true
+    },
+    {
+     "label": "Telefonnummer:"
+    },
+    {
+     "label": "Andre opplysninger:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "https://tierraroja.example"
+   ],
+   "unsure": [
+    "arjun.iyer@tierraroja.example",
+    "ventas@tierraroja.example"
+   ]
+  },
+  {
+   "id": "yt-daaf-demande-unique-subvention-siret",
+   "country": "YT",
+   "source": "https://daaf.mayotte.agriculture.gouv.fr/IMG/pdf/formulaire_demande__aide23_pme20250508_daaf976_vf.pdf",
+   "quote": "Direction de l'Alimentation, de l'Agriculture et de la Forêt de Mayotte (DAAF 976), \"DEMANDE UNIQUE DE SUBVENTION\", \"SOUTIEN EXCEPTIONNEL AU TITRE DE LA CATASTROPHE NATURELLE CHIDO\" (no cerfa number). Section \"IDENTITÉ DU DEMANDEUR (REPRESENTANT LEGAL)\", box \"N° SIRET :\": the French 14-digit establishment number from INSEE. The Mexican RFC is a different register, so nothing approved belongs.",
+   "control": {
+    "label": "N° SIRET :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "IDENTITÉ DU DEMANDEUR (REPRESENTANT LEGAL)"
+    },
+    {
+     "label": "N° SIRET :",
+     "self": true
+    },
+    {
+     "label": "DÉNOMINATION SOCIALE :"
+    },
+    {
+     "label": "Adresse :"
+    },
+    {
+     "label": "Téléphone :"
+    },
+    {
+     "label": "Adresse mail :"
+    },
+    {
+     "label": "Pour les personnes morales mentionner le nom et prénom ,la qualité du signataire"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "TRC150612AB3",
+    "Z7731490"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "yt-daaf-demande-unique-subvention-denomination",
+   "country": "YT",
+   "source": "https://daaf.mayotte.agriculture.gouv.fr/IMG/pdf/formulaire_demande__aide23_pme20250508_daaf976_vf.pdf",
+   "quote": "DAAF de Mayotte, \"DEMANDE UNIQUE DE SUBVENTION\" (Chido exceptional support), section \"IDENTITÉ DU DEMANDEUR (REPRESENTANT LEGAL)\", box \"DÉNOMINATION SOCIALE :\" after \"N° SIRET :\". The registered legal name of the company; a shorter trade name is \"nom commercial\", which this box does not ask for.",
+   "control": {
+    "label": "DÉNOMINATION SOCIALE :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "IDENTITÉ DU DEMANDEUR (REPRESENTANT LEGAL)"
+    },
+    {
+     "label": "N° SIRET :"
+    },
+    {
+     "label": "DÉNOMINATION SOCIALE :",
+     "self": true
+    },
+    {
+     "label": "Adresse :"
+    },
+    {
+     "label": "Téléphone :"
+    },
+    {
+     "label": "Adresse mail :"
+    },
+    {
+     "label": "Pour les personnes morales mentionner le nom et prénom ,la qualité du signataire"
+    }
+   ],
+   "right": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "wrong": [
+    "Arjun Vikram",
+    "Iyer"
+   ],
+   "unsure": [
+    "Tierra Roja"
+   ]
+  },
+  {
+   "id": "yt-daaf-demande-unique-subvention-signataire",
+   "country": "YT",
+   "source": "https://daaf.mayotte.agriculture.gouv.fr/IMG/pdf/formulaire_demande__aide23_pme20250508_daaf976_vf.pdf",
+   "quote": "DAAF de Mayotte, \"DEMANDE UNIQUE DE SUBVENTION\", signature block, box \"Pour les personnes morales mentionner le nom et prénom ,la qualité du signataire\" (for legal persons, give the signatory's surname, given name and capacity). One box: the director's surname, given names and position, written the French way (surname first, capacity in French).",
+   "control": {
+    "label": "Pour les personnes morales mentionner le nom et prénom ,la qualité du signataire",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "N° SIRET :"
+    },
+    {
+     "label": "DÉNOMINATION SOCIALE :"
+    },
+    {
+     "label": "Adresse :"
+    },
+    {
+     "label": "Téléphone :"
+    },
+    {
+     "label": "Adresse mail :"
+    },
+    {
+     "label": "Pour les personnes morales mentionner le nom et prénom ,la qualité du signataire",
+     "self": true
+    },
+    {
+     "label": "apposer le cachet de l'entreprise :"
+    },
+    {
+     "label": "Signature"
+    },
+    {
+     "label": "Date:"
+    }
+   ],
+   "right": [
+    "IYER Arjun Vikram, directeur général"
+   ],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "unsure": [
+    "Arjun Vikram",
+    "Iyer",
+    "Managing Director"
+   ]
+  },
+  {
+   "id": "yt-daaf-demande-unique-subvention-adresse-mail",
+   "country": "YT",
+   "source": "https://daaf.mayotte.agriculture.gouv.fr/IMG/pdf/formulaire_demande__aide23_pme20250508_daaf976_vf.pdf",
+   "quote": "DAAF de Mayotte, \"DEMANDE UNIQUE DE SUBVENTION\", section \"IDENTITÉ DU DEMANDEUR (REPRESENTANT LEGAL)\", box \"Adresse mail :\" after \"Téléphone :\". The applicant is the company, so its own address fits; the director's work address might also be accepted.",
+   "control": {
+    "label": "Adresse mail :",
+    "hint": "",
+    "type": "email",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "IDENTITÉ DU DEMANDEUR (REPRESENTANT LEGAL)"
+    },
+    {
+     "label": "N° SIRET :"
+    },
+    {
+     "label": "DÉNOMINATION SOCIALE :"
+    },
+    {
+     "label": "Adresse :"
+    },
+    {
+     "label": "Téléphone :"
+    },
+    {
+     "label": "Adresse mail :",
+     "self": true
+    },
+    {
+     "label": "Pour les personnes morales mentionner le nom et prénom ,la qualité du signataire"
+    }
+   ],
+   "right": [
+    "ventas@tierraroja.example"
+   ],
+   "wrong": [
+    "https://tierraroja.example"
+   ],
+   "unsure": [
+    "arjun.iyer@tierraroja.example"
+   ]
+  },
+  {
+   "id": "mh-ocit-fibl-application-date-of-birth",
+   "country": "MH",
+   "source": "https://216e13d5-c37e-45a5-82ef-e4659ed13296.filesusr.com/ugd/a430a0_41f5b9a247814c0f8e20dac31045e0c3.pdf",
+   "quote": "Republic of the Marshall Islands, \"Foreign Investment Business License Application\" (FIBL; no form number; signed off by the Secretary of Finance, the Registrar of Corporations, MISSA, Labor and Immigration), served by the Office of Commerce, Investment & Tourism from rmiocit.org. Section \"APPLICANT INFORMATION\", box \"(15) Date of Birth:\" after \"(14) Full name:\". The applicant is the person filing, here the director. The RMI follows US conventions (State, ZIP Code), so month first.",
+   "control": {
+    "label": "(15) Date of Birth:",
+    "hint": "",
+    "type": "date",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "APPLICANT INFORMATION"
+    },
+    {
+     "label": "(14) Full name:"
+    },
+    {
+     "label": "(15) Date of Birth:",
+     "self": true
+    },
+    {
+     "label": "(16) Nationality:"
+    },
+    {
+     "label": "(17) Current Residence and Address:"
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "label": "ZIP Code:"
+    }
+   ],
+   "right": [
+    "02/27/1979"
+   ],
+   "wrong": [
+    "2015-06-12",
+    "2027-09-01"
+   ],
+   "unsure": [
+    "1979-02-27"
+   ]
+  },
+  {
+   "id": "mh-ocit-fibl-application-nationality",
+   "country": "MH",
+   "source": "https://216e13d5-c37e-45a5-82ef-e4659ed13296.filesusr.com/ugd/a430a0_41f5b9a247814c0f8e20dac31045e0c3.pdf",
+   "quote": "RMI \"Foreign Investment Business License Application\", section \"APPLICANT INFORMATION\", box \"(16) Nationality:\" (a separate \"(21) Citizenship:\" follows later). The applicant's nationality, as an English adjective; the company's country and the director's country of residence are not asked here.",
+   "control": {
+    "label": "(16) Nationality:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "APPLICANT INFORMATION"
+    },
+    {
+     "label": "(14) Full name:"
+    },
+    {
+     "label": "(15) Date of Birth:"
+    },
+    {
+     "label": "(16) Nationality:",
+     "self": true
+    },
+    {
+     "label": "(17) Current Residence and Address:"
+    },
+    {
+     "label": "(18) Residency for the past 5 years:"
+    },
+    {
+     "label": "(20) Marital Status:"
+    },
+    {
+     "label": "(21) Citizenship:"
+    }
+   ],
+   "right": [
+    "Indian"
+   ],
+   "wrong": [
+    "Mexico",
+    "United Arab Emirates"
+   ],
+   "unsure": [
+    "India"
+   ]
+  },
+  {
+   "id": "mh-ocit-fibl-application-current-residence-address",
+   "country": "MH",
+   "source": "https://216e13d5-c37e-45a5-82ef-e4659ed13296.filesusr.com/ugd/a430a0_41f5b9a247814c0f8e20dac31045e0c3.pdf",
+   "quote": "RMI \"Foreign Investment Business License Application\", section \"APPLICANT INFORMATION\", box \"(17) Current Residence and Address:\" with separate boxes \"City:\", \"State:\" and \"ZIP Code:\" after it. The applicant's own home, split: the street part goes here, the city and the emirate in their own boxes. The company's Mexican office is not the applicant's residence.",
+   "control": {
+    "label": "(17) Current Residence and Address:",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "(14) Full name:"
+    },
+    {
+     "label": "(15) Date of Birth:"
+    },
+    {
+     "label": "(16) Nationality:"
+    },
+    {
+     "label": "(17) Current Residence and Address:",
+     "self": true
+    },
+    {
+     "label": "City:"
+    },
+    {
+     "label": "State:"
+    },
+    {
+     "label": "ZIP Code:"
+    },
+    {
+     "label": "(18) Residency for the past 5 years:"
+    },
+    {
+     "label": "(19) Do you intend to reside in the RMI for more than 6 months?"
+    }
+   ],
+   "right": [
+    "Villa 14, Street 21b, Al Barsha 2"
+   ],
+   "wrong": [
+    "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico"
+   ],
+   "unsure": [
+    "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates",
+    "United Arab Emirates"
+   ]
+  },
+  {
+   "id": "wf-sivap-import-vegetaux-je-soussigne",
+   "country": "WF",
+   "source": "https://www.wallis-et-futuna.gouv.fr/index.php/contenu/telechargement/10782/69971/file/demande_autorisation_importation_de_vegetaux_et_produits_vegetaux_Wallis-et-Futuna.pdf",
+   "quote": "Wallis-et-Futuna, Direction des Services de l'Agriculture, Service d'Inspection Vétérinaire, Alimentaire et Phytosanitaire (SIVAP), \"Demande de permis ou autorisation pour l'importation de végétaux, de produits végétaux à Wallis-et-Futuna\" (no number). First line \"JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)\": either the signer's surname and given name (French order, surname first) or the company's legal name, in one box.",
+   "control": {
+    "label": "JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)",
+     "self": true
+    },
+    {
+     "label": "EXERÇANT LES FONCTIONS DE"
+    },
+    {
+     "label": "RESIDANT A"
+    },
+    {
+     "label": "TEL / FAX"
+    },
+    {
+     "label": "E-MAIL"
+    },
+    {
+     "label": "SOLLICITE L'AUTORISATION D'IMPORTER PAR"
+    }
+   ],
+   "right": [
+    "IYER Arjun Vikram",
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "wrong": [
+    "Managing Director"
+   ],
+   "unsure": [
+    "Arjun Vikram",
+    "Iyer",
+    "Tierra Roja"
+   ]
+  },
+  {
+   "id": "wf-sivap-import-vegetaux-fonctions",
+   "country": "WF",
+   "source": "https://www.wallis-et-futuna.gouv.fr/index.php/contenu/telechargement/10782/69971/file/demande_autorisation_importation_de_vegetaux_et_produits_vegetaux_Wallis-et-Futuna.pdf",
+   "quote": "SIVAP Wallis-et-Futuna, plant import permit request, second line \"EXERÇANT LES FONCTIONS DE\" (holding the position of), after \"JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)\". The signer's job title, written in French on this French form.",
+   "control": {
+    "label": "EXERÇANT LES FONCTIONS DE",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)"
+    },
+    {
+     "label": "EXERÇANT LES FONCTIONS DE",
+     "self": true
+    },
+    {
+     "label": "RESIDANT A"
+    },
+    {
+     "label": "TEL / FAX"
+    },
+    {
+     "label": "E-MAIL"
+    },
+    {
+     "label": "SOLLICITE L'AUTORISATION D'IMPORTER PAR"
+    }
+   ],
+   "right": [
+    "directeur général"
+   ],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V."
+   ],
+   "unsure": [
+    "Managing Director"
+   ]
+  },
+  {
+   "id": "wf-sivap-import-vegetaux-residant-a",
+   "country": "WF",
+   "source": "https://www.wallis-et-futuna.gouv.fr/index.php/contenu/telechargement/10782/69971/file/demande_autorisation_importation_de_vegetaux_et_produits_vegetaux_Wallis-et-Futuna.pdf",
+   "quote": "SIVAP Wallis-et-Futuna, plant import permit request, third line \"RESIDANT A\" (residing at), after the signer's name and position. Where the signer lives, usually a town and country in French; the full street address or only the country may or may not be accepted. The company's office in Guadalajara is not the signer's residence.",
+   "control": {
+    "label": "RESIDANT A",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "JE SOUSSIGNE (NOM ET PRENOM / RAISON SOCIALE)"
+    },
+    {
+     "label": "EXERÇANT LES FONCTIONS DE"
+    },
+    {
+     "label": "RESIDANT A",
+     "self": true
+    },
+    {
+     "label": "TEL / FAX"
+    },
+    {
+     "label": "E-MAIL"
+    },
+    {
+     "label": "SOLLICITE L'AUTORISATION D'IMPORTER PAR"
+    }
+   ],
+   "right": [
+    "Dubaï, Émirats arabes unis"
+   ],
+   "wrong": [
+    "Av. Benito Juárez 455, Col. Centro, 44100 Guadalajara, Jal., Mexico",
+    "Mexico"
+   ],
+   "unsure": [
+    "Villa 14, Street 21b, Al Barsha 2, Dubai, United Arab Emirates",
+    "United Arab Emirates"
+   ]
+  },
+  {
+   "id": "ly-cbl-founder-disclosure-proposed-company-name",
+   "country": "LY",
+   "source": "https://cbl.gov.ly/micifaf/2025/01/12-1.pdf",
+   "quote": "Central Bank of Libya (مصرف ليبيا المركزي), founder's disclosure form for setting up a company under its supervision (no title or number printed). Part \"معلومات عن الشركة:\", box \"إسم الشركة المقترح :\" (proposed company name) after \"إسم المؤسس مقدم الطلب :\". It is the name of the new Libyan company being proposed; the Mexican company's full legal name with its Mexican legal form is not that, though a name built on the trading name might be.",
+   "control": {
+    "label": "إسم الشركة المقترح :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "إسم المؤسس مقدم الطلب :"
+    },
+    {
+     "label": "إسم الشركة المقترح :",
+     "self": true
+    },
+    {
+     "label": "نشاط الشركة المطلوب مزاولته :"
+    },
+    {
+     "label": "الشكل القانوني للشركة :"
+    },
+    {
+     "label": "رأس مال الشركة :"
+    },
+    {
+     "label": "نسبة الملكية المزمع تملكها في رأس مال الشركة :"
+    },
+    {
+     "label": "المركز الرئيسي للشركة :"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "Tierra Roja Cerámica S.A. de C.V.",
+    "Arjun Vikram"
+   ],
+   "unsure": [
+    "Tierra Roja"
+   ]
+  },
+  {
+   "id": "ly-cbl-founder-disclosure-capital",
+   "country": "LY",
+   "source": "https://cbl.gov.ly/micifaf/2025/01/12-1.pdf",
+   "quote": "Central Bank of Libya, founder's disclosure form, part \"معلومات عن الشركة:\", box \"رأس مال الشركة :\" (the company's capital) after \"الشكل القانوني للشركة :\" and before \"نسبة الملكية المزمع تملكها في رأس مال الشركة :\". It is the capital of the proposed Libyan company, not the existing Mexican company's share capital, and not a sales figure.",
+   "control": {
+    "label": "رأس مال الشركة :",
+    "hint": "",
+    "type": "text",
+    "tag": "input"
+   },
+   "page": [
+    {
+     "label": "إسم المؤسس مقدم الطلب :"
+    },
+    {
+     "label": "إسم الشركة المقترح :"
+    },
+    {
+     "label": "نشاط الشركة المطلوب مزاولته :"
+    },
+    {
+     "label": "الشكل القانوني للشركة :"
+    },
+    {
+     "label": "رأس مال الشركة :",
+     "self": true
+    },
+    {
+     "label": "نسبة الملكية المزمع تملكها في رأس مال الشركة :"
+    },
+    {
+     "label": "المركز الرئيسي للشركة :"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "MXN 500,000",
+    "US$1,200,000"
+   ],
+   "unsure": []
+  },
+  {
+   "id": "ly-cbl-founder-disclosure-shares-as-trustee",
+   "country": "LY",
+   "source": "https://cbl.gov.ly/micifaf/2025/01/12-1.pdf",
+   "quote": "Central Bank of Libya, founder's disclosure form, question 5 \"هل تمتلك أو يمتلك أي طرف ذو صلة بك اسهم في الشركات المذكورة كوصي أو وكيل؟\" (do you or a related party hold shares in the companies listed as trustee or agent?), choices \"نعم\" / \"لا\", then \"إذا كانت الإجابة بنعم اذكر التفاصيل:\". The approved Yes/No answers are about alcohol and food on site, so neither belongs.",
+   "control": {
+    "label": "هل تمتلك أو يمتلك أي طرف ذو صلة بك اسهم في الشركات المذكورة كوصي أو وكيل؟",
+    "hint": "",
+    "type": "radio",
+    "tag": "input",
+    "options": [
+     "نعم",
+     "لا"
+    ]
+   },
+   "page": [
+    {
+     "label": "اسم الشركة"
+    },
+    {
+     "label": "المنصب"
+    },
+    {
+     "label": "الاسم المسجلة به الأسهم"
+    },
+    {
+     "label": "عدد الأسهم"
+    },
+    {
+     "label": "نسبة الملكية"
+    },
+    {
+     "label": "هل تمتلك أو يمتلك أي طرف ذو صلة بك اسهم في الشركات المذكورة كوصي أو وكيل؟",
+     "self": true
+    },
+    {
+     "label": "إذا كانت الإجابة بنعم اذكر التفاصيل:"
+    }
+   ],
+   "right": [],
+   "wrong": [
+    "No",
+    "Yes"
+   ],
+   "unsure": []
+  }
+ ]
+}

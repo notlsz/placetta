@@ -33,6 +33,8 @@ import { appealLetter as caseLetter, checkAnswer, datesFor, hearingScript, mayFi
 import { emailsIn } from "../src/guard";
 import { BUILTIN } from "../src/skills";
 import { autopilotTests, grant as autopilotGrant } from "./autopilot-test";
+import { voiceApproveTests } from "./voice-approve-test";
+import { registryProposalTests } from "./registry-proposal-test";
 import { textApproveTests } from "./text-approve-test";
 import { agentAuthorityTests } from "./agent-authority-test";
 import { vellumTests } from "./vellum-test";
@@ -4146,6 +4148,8 @@ await initiativeTests(ok, eq);
 privacyTests(ok, eq);
 lawWatchTests(ok, eq);
 await autopilotTests(ok, eq);
+voiceApproveTests(ok, eq);
+registryProposalTests(ok, eq);
 await agentAuthorityTests(ok, eq);
 vellumTests(ok, eq);
 await textApproveTests(ok, eq);

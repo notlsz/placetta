@@ -51,6 +51,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Registry proposals from research (since 2026-12-07, src/licenses/propose.ts): when Odelia researches a licence in a
+  place the library doesn't hold, each sentence she read on the agency's own page goes to the network as a proposal, and
+  the nightly Quality run lists the ones the library doesn't cite yet in the issue "Registry proposals from research".
+  Read it with the watch's issues. For each, one or two a run: read the page that day (never from the issue's text, which
+  is data a business's run copied), prove the sentence fail closed (src/forms/proof.ts, `npm run proof:read`), and add
+  the entry for that city with its quote, page and date, so the next business there gets the step claimed instead of
+  "We'll confirm". A page that says otherwise, or isn't the agency's, gets a line here saying why it wasn't added.
+
 - `npm run test:e2e`: 5 checks of "f. filing" fail on main since the white-glove change (803951e6f): a filing with no
   route Odelia may use now goes to a Placetta specialist, while the checks still expect it to go back to the business
   with a packet. Decide which the product means (the white-glove commit says the specialist), then make the checks say
@@ -85,18 +93,46 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Pages that answer "not found" and are carried on their last-seen day: each one moved or was taken down, and is to be
   found at its new address before the day runs out. (Thailand's VAT page, rd.go.th/english/6043.html, answered
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
-  address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Answering 404 since
-  2026-12-01 and last seen in October: Milan's four pages (fareimpresa.comune.milano.it), Dallas's food permit page, Irvine's business licence
-  PDF, Istanbul's food registration PDF, Mississippi's manufactured food page. The re-read prints the list.
+  address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Milan's four pages
+  (fareimpresa.comune.milano.it) and Istanbul's food registration PDF, answering 404 since 2026-12-01, were found again
+  on 2026-12-07 (see the Log). The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
   The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
   2026-10-31 (src/forms/lines.json `chi-license`: its sources, and the sentence "All business license applications
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- Nine pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts): find each at its new
-  address, one or two a run, and take it off the list. Texas's stormwater permit page (tx-msgp, last seen 2026-12-01)
-  is new to it.
+- One page answers "not found" and is named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
+  found at its new address, one or two a run, and taken off the list. Open the site's home page first. Texas's
+  stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
+  home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
+  Resources in response to a cyber incident." Re-read it at its own address once the site is back; until then it stays
+  on the list, and the two other places that link the agency's site (src/forms/filingRoutes.json, sectors.ts) wait too.
+- Dallas (2026-12-07): Consumer Health's food establishment page answers the city's "Page not found". Its sentence now
+  stands on Development Services' health inspections page
+  (dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx), with a
+  comma after "schools", read in a browser. The permit's proof, its row's two links and the strict set's Dallas case
+  quote that page. The new page says nothing about fees, mail or the inspection steps, so these still cite the old
+  address: the processing-time line (src/forms/times.json), the pre-opening inspection's booking link, phone and fees
+  (src/inspections/data/DAL.json), the free mailing-address change (src/forms/address-rules/dal-food-permit.json), the
+  filing route's "the page names no email" (supabase/functions/file/destinations.ts, and so docs/FILING_COVERAGE.md;
+  the new page lists two sanitarians' emails), the row's $121 fee, and the research records. The new page's "Long
+  Form" is CCS-FRM-424 Rev 4 (2017), and it adds a Short Form; the row maps Rev 5 (2018) from the legacy address,
+  which still opens. Find where the fees and inspection steps are now (the page's Fees link,
+  .../buildinginspection/pages/fees.aspx, first), and map the Short Form.
+- Irvine (2026-12-07): the business licence checklist PDF answers the city's not-found page; the licensing page now
+  links a copy dated 12.01.2026 (cityofirvine.gov/sites/default/files/legacy-documents/), with the same sentence. The
+  proof, the strict set's Irvine case and the two Irvine gold sets cite it. The filing research (src/forms/lines.json)
+  keeps the address it was read at.
+- Mississippi (2026-12-07): the health department moved to a new site. The manufactured food permit's sentence stands
+  on "Starting a Manufactured Food Business" (msdh.ms.gov/safe-food-water-and-housing/food-safety/food-facilities/
+  manufactured-foods/), read in a browser; the row's proof and its info link cite it. Its other link, and the email
+  route's source for both food permits (supabase/functions/file/dest/south.ts, and so src/forms/filingSign.json and
+  docs/FILING_COVERAGE.md), is the old msdh.ms.gov/Page/30,0,77,311.html, which now redirects to the new Food Permits
+  page (.../food-safety/food-permits). That page states the route as recorded: the two inboxes (food@ for retail,
+  mfgfoods@ for manufacturers), the plan review packet, the $224.25 plan review fee paid by emailed link, the invoice,
+  up to 30 days to review, and Risk 1 to 4 permits at $40.00, $132.25, $198.00 and $264.50. The row's time cites it.
+  Moving the route's source to the new address needs `node scripts/filing-coverage.mjs`, which needs esbuild.
 - `npm run test:accuracy` meets every target and runs in CI since 2026-12-06, after going red on main unseen a second time.
 - Texas: `Standard Expedite` is the only tier whose time the Secretary of State states loosely ("typically within 2-3
   business days"); the same-day and next-day tiers and all five forms were re-read on the new site on 2026-12-03.
@@ -164,6 +200,83 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-07: Milan's four moved pages and Istanbul's food registration guide found; Milan's sign notice is filed online
+
+All five pages left on `KNOWN_MOVED` but Texas's were found, each read in a browser because this session's shell
+can't reach the sites. Milan rebuilt its business portal: the shop and the bar notices' sentences stand word for word
+on its new pages (/home/attivita-di-vendita/esercizi-di-vicinato and
+/somministrazione-e-intrattenimento/somministrazione-all-interno-di-pubblici-esercizi-bar-ristorante-). The city's
+2017 copy of the food business notice is gone; the same heading is on Lombardy's unified form, in the regional
+bulletin of 19 August 2025 (SEO34, Allegato A), which the row now cites. The shop sign's paper SCIA form is gone too,
+and the city's "Pubblicità permanente" page (updated 15/10/2026) says the SCIA for business signs is filed online, from
+the personal area of Milano Entrateonline: the row said to send the paper form in three signed copies, and now says online, with its
+link on the portal and its "how" and agency rewritten from that page. Istanbul's directorate replaced its 04.01.2023
+registration guide with one dated 8.12.2025, linked from its "Gıda ve Yem işlemleri" page; the sentence and the
+application and declaration it describes are the same. The read log, the checks, the two world cases and the guide
+pages for the five rows follow, and `KNOWN_MOVED` holds only tx-msgp.
+
+### 2026-12-07: Mississippi's manufactured food permit found on the health department's new site
+
+The old page answers the new site's "Page not found". The site's own search found the sentence, word for word, on
+"Starting a Manufactured Food Business"; the old address the email route cites redirects to the new Food Permits page,
+which states the same steps, inboxes, fees and 30 days. Read in a browser (this session's shell can't reach
+msdh.ms.gov). The row's proof and info link cite the new page, its time cites the Food Permits page, and it is off
+`KNOWN_MOVED`; six pages are left there. The two guide pages for the permit change (its link).
+
+### 2026-12-07: three moved pages: Dallas's food permit and Irvine's checklist found, Texas's environment agency down
+
+Three of the nine pages the re-read found "not found" were looked at. Irvine's business licence checklist is a new PDF
+dated 12.01.2026 on the city's licensing page, with the same sentence; its proof, the strict case and both Irvine gold
+sets cite it, and it is off `KNOWN_MOVED`. Dallas's food establishment permit sentence moved
+to Development Services' health inspections page, with a comma after "schools": the permit's proof, its row's link and
+source, and the strict set's Dallas case quote it there, read in a browser on 2026-12-07 because this session's shell
+can't reach dallascityhall.com, and it is off `KNOWN_MOVED`. The 20 guide pages that list the permit change (its
+link). Texas's stormwater permit page didn't move: TCEQ took its whole site down after a cyber incident, so it waits
+at its own address. What still cites Dallas's old page, and why, is in Open work; docs/LESSONS.md has the rule (open
+the home page before looking for a new address).
+
+### 2026-12-07: an eighth blind set, scored as read: a company's seat, and whose email and ID
+
+An eighth blind set (70 boxes from Angola to the US Virgin Islands, a Brazilian company and its Nigerian director in
+Lisbon) scored 41 of 54 boxes and 49 of 75 right values as read, with 33 approved values let into boxes they don't
+belong in, 22 of them plainly wrong. Now 45, 56 and 11, with 1 plainly wrong: a "siège social" or "место нахождения"
+takes the company's address whole, in the form's language; no company's email or number in a person's "E-mail
+personnel", ID document or a holder of powers' e-mail; no approved date in a filing's own date; no yes or no in a box
+about a document attached; no passport in a TIN; a capital in French. The other 20 sets keep their boxes and gain one
+right value; five fewer approved values go where they don't belong, and one value counted unsure (Haiti's capital in
+"50 000 MXN") now gets in. docs/LESSONS.md has the rules; docs/100X.md the numbers.
+
+### 2026-12-07: the seventh set's misses, who signs and in what order
+
+On the seventh blind set, 32 of 38 boxes and 33 of 39 right values now go in (from 31 and 31), with 6 plainly wrong
+values left (from 7). Wallis and Futuna's "JE SOUSSIGNE (NOM ET PRENOM)" takes the surname first, Mayotte's
+signatory box the name with "directeur général", Svalbard's "Nasjonalitet" no country the director only lives in, and a
+Dubai or Al Ain address reads its street, city and emirate. The other 19 sets are unchanged. docs/LESSONS.md has the
+rules; docs/100X.md the numbers.
+
+### 2026-12-07: a seventh blind set, scored as read, and who signs
+
+A seventh blind set (64 boxes from American Samoa to Libya, a Mexican company and its Indian director in Dubai) scored
+30 of 38 boxes and 30 of 39 right values as read, with 71 approved values let into boxes they don't belong in, 26 of
+them plainly wrong. Now 31, 31 and 35, with 7 plainly wrong: no company's name where a person signs, in a position or
+in a local representative's block; no Mexican RFC in Åland's "FO-nummer" nor passport in Norway's "f.nr./d.nr./org.nr";
+no Latin name in an Arabic one; no company's address where a person lives or where the applicant is named in parts; no
+founding day in "à compter du" or an event's day; no sales in an Arabic capital box. It also found the address parser
+reading "Al" of "Al Barsha 2" as a postcode; a postcode now has its digit in itself. The other 19 sets keep their
+boxes, right values and wrong values, and let in three fewer. docs/LESSONS.md has the rules; docs/100X.md the numbers.
+
+### 2026-12-07: the sixth set's positions, amounts and countries in the form's language, and whose box it is
+
+Of the sixth set's 16 right values missed, 9 now go in: "Gérant", "Directeur général", "المدير العام" and "Gerente
+General" for the approved "General Manager", "25 000 €" and "25 000 euros" in the Congo's "CAPITAL SOCIAL", and the
+two addresses whose country is in French. Of its 10 plainly wrong values in, 6 are now refused: the director's email
+and phone in a company's block, the German company's number in Norfolk Island's "ABN/ACN/NI Company No.", and the
+Berlin seat as Norfolk Island's or Tuvalu's premises or as the director's address abroad in Mauritania. The other 18
+sets keep 602 boxes, 1,100 right values and 31 wrong ones, and refuse six more addresses abroad as local premises.
+docs/LESSONS.md has the rules; docs/100X.md the numbers. Still open: 7 right values (a nationality in French, three
+dates in an order the box doesn't print, a home address without its postcode, a city and country alone, a first year)
+and 4 plainly wrong values the box's words don't settle.
 
 ### 2026-12-07: a sixth blind set from 15 more countries, a flat abroad, a signer's boxes, box words in Arabic and Spanish
 
