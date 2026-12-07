@@ -1762,8 +1762,12 @@ const ownWords = (c: FieldText) => [c.label, c.hint].filter(Boolean).join(" ") |
 function schemeClash(v: string, c: FieldText): boolean {
   const id = schemeIdOf(v);
   if (!id) return false;
-  const named = schemesIn(ownWords(c));
-  return named.length > 0 && !named.some((k) => k === id.scheme || (SCHEME_ALSO[k] ?? []).includes(id.scheme));
+  const own = ownWords(c), named = schemesIn(own);
+  if (!named.length || named.some((k) => k === id.scheme || (SCHEME_ALSO[k] ?? []).includes(id.scheme))) return false;
+  // a box that offers, beside another scheme, a number of this one's kind by its words ("Company number / VAT number"
+  // for an ACN) takes it there
+  const kind = idKinds(id.scheme);
+  return !own.split(ID_ALT).some((x) => ID_LABEL.test(x) && !schemesIn(x).length && [...idKinds(x)].some((k) => kind.has(k)));
 }
 function schemeRenderings(id: { scheme: string; spaced: string; digits: string }, label: string, c: FieldText): string[] {
   const s = said(c);
@@ -1778,18 +1782,26 @@ function schemeRenderings(id: { scheme: string; spaced: string; digits: string }
 const ID_KINDS: [string, RegExp][] = [
   ["tax", /(?<![\p{L}])(tax|taxpayer|vat|gst|hst|qst|fiscal\p{L}*|steuer\p{L}*|ust-?id\p{L}*|impuestos?|imp[ôo]ts?|imposte|tribut[áa]ri\p{L}*|contribuinte|contribuyente|btw|moms|alv|employer identification|fiskal\p{L}*|podatkow\p{L}*|podatnik\p{L}*|dav[čc]n\p{L}*|porezn\p{L}*|daňov\p{L}*|adó(sz[áa]m|azonos[íi]t[óo])\p{L}*|vergi\p{L}*|pajak|thuế|skatt\p{L}*|skat|налог\p{L}*|податк\p{L}*|порес\p{L}*)(?![\p{L}])|税|稅|納税|세금|사업자|جبائ|ضريب|مالیات/iu],
   ["tax", /(?<![\p{L}])(TIN|TFN|EIN|FEIN|ITIN|NIF|CIF|NIPC|NIPT|RFC|CUIT|RUT|RUC|UTR|PAN|TAN|GSTIN|TRN|NIP|DIČ|DIC|NPWP|OIB|PIB|CUI|VKN|TPIN|NUIT|NINEA|IFU|NIU|ИНН|ПИБ|РНОКПП|ІПН)(?![\p{L}])/u],
-  ["company", /(?<![\p{L}])(company|companies|corporate|corporation|incorporation|incorporated|registry|handelsregister\p{L}*|firmenbuch\p{L}*|kvk|rcs|siren|siret)(?![\p{L}])|登记|登記|法人番号/iu],
+  ["company", /(?<![\p{L}])(company|companies|corporate|corporation|incorporation|incorporated|registry|handelsregister\p{L}*|firmenbuch\p{L}*|kvk|rcs|siren|siret|mercantil|registre du commerce|registro (delle )?imprese|trade regist(er|ry)|commercial regist(er|ry))(?![\p{L}])|登记|登記|法人番号|公司|注册|註冊|会社|회사|법인/iu],
   ["company", /(?<![\p{L}])(ACN|ARBN|CRN|BRN|UEN|NZBN|CIN|KRS|REGON|IČO|ICO|EIK|ЕИК|UIC|ОГРН|ЄДРПОУ|ЕДРПОУ)(?![\p{L}])/u],
   ["person", /(?<![\p{L}])(JMBG|ЈМБГ|EGN|ЕГН|CNP|IDNP|AMKA|BSN|NINO)(?![\p{L}])/u],
   ["person", /(?<![\p{L}])(passport|pasaporte|passeport|reisepass|passaporto|paspoort|passaporte|pa[șşs]aport\p{L}*|paszport\p{L}*|paso[šs]\p{L}*|putovnic\p{L}*|паспорт\p{L}*|пасош\p{L}*|national id(entity)?|identity card|id card|social security|ssn|personal (id|identity|identification)|c[ée]dula|dni|nric|personnummer|henkil[öo]tunnus|pesel|aadhaar)(?![\p{L}])|护照|護照|旅券|여권|身份证|身分證|주민등록/iu],
 ];
 // "Registration number" alone says which register no more than "Number" does: a company's, a tax office's
 const REG_WORD = /(?<![\p{L}])(registration|registered|register|registr\p{L}*|matr[íi]cula|inscri[çc][ãa]o|inscripci[óo]n|immatricolazione|[îi]nregistr\p{L}*|rejestr\p{L}*|tescil\p{L}*|рег[иі]стр\p{L}*|реєстр\p{L}*|регистар\p{L}*)(?![\p{L}])|登録|등록/iu;
-/** The kinds of ID a label or a box names; a tax registration is a tax number, not a company's registration. */
+// the alternatives a box offers ("Company number / VAT number", "Handelsregisternummer oder Steuernummer", 登记号或税号):
+// each says its own kind of number. Never "of": "Tax number of the company" is one tax number (and so Dutch "of" too)
+const ID_ALT = /\s*[/|]\s*|\s*(?:或者|或|または|又は|또는)\s*|(?<![\p{L}])(?:or|oder|ou|o|eller|lub|albo|или|або|ili|sau|vagy|veya|atau|nebo|alebo|أو|یا|או)(?![\p{L}])/iu;
+/** The kinds of ID a label or a box names; a tax registration is a tax number, not a company's registration, but a box
+ *  that offers a company's number or a tax number takes either. */
 function idKinds(s: string): Set<string> {
-  const k = kindsIn(ID_KINDS, s);
-  if (k.has("tax")) k.delete("company");
-  return k;
+  const out = new Set<string>();
+  for (const part of s.split(ID_ALT)) {
+    const k = kindsIn(ID_KINDS, part);
+    if (k.has("tax")) k.delete("company");
+    for (const x of k) out.add(x);
+  }
+  return out;
 }
 /** Whether this box asks for a different kind of ID number than the approved one is. */
 function idKindMisfits(label: string, c: FieldText): boolean {

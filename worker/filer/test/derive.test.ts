@@ -1327,3 +1327,20 @@ test("what a number is of: an amount in its own currency and kind, a count of th
   assert.ok(ok("ACN 631 204 557", local, AU), "at home the local registry's number is the approved one");
   assert.ok(ok("ACN 631 204 557", box("1.1. Registration code"), "https://www.vid.gov.lv/x"), "a box that says no more than its code");
 });
+
+test("a box that offers a company's number or a tax number takes either (bug hunt 2026-12-07)", () => {
+  const N: Payload = { fields: [
+    { label: { en: "Company number", zh: "" }, value: "ACN 631 204 557" },
+    { label: { en: "Company registration number", zh: "" }, value: "08123456" },
+  ] };
+  const ok = (v: string, l: string) => { const c = box(l); return !!fieldFor(v, N, c, [c], "https://asic.gov.au/form"); };
+  for (const l of ["Company registration number or tax ID", "Company number / VAT number", "Company or Tax Registration Number", "Corporate ID / Tax ID", "Company number (or tax number if not incorporated)", "Registration number (company or tax)", "Handelsregisternummer oder Steuernummer", "Numéro SIREN ou numéro de TVA", "公司注册号或税号", "Número de registro mercantil o NIF", "Numer KRS lub NIP", "ОГРН или ИНН"]) {
+    assert.ok(ok("08123456", l), `${l} takes the company's number`);
+  }
+  for (const l of ["Company registration number or tax ID", "Company number / VAT number", "Corporate ID / Tax ID"]) assert.ok(ok("ACN 631 204 557", l), `${l} takes the ACN`);
+  // a tax box stays a tax box, however it names the company, and another scheme stays another scheme
+  for (const l of ["Company tax ID", "Tax number of the company", "Corporation tax reference", "Tax ID of the corporation or individual", "VAT registration number", "Numer NIP", "ИНН организации"]) {
+    assert.equal(ok("08123456", l), false, `${l} takes no company number`);
+  }
+  for (const l of ["ABN", "ABN / VAT number", "Numéro SIREN ou numéro de TVA"]) assert.equal(ok("ACN 631 204 557", l), false, `${l} takes no ACN`);
+});
