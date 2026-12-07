@@ -13,8 +13,8 @@ A form can have more than one channel. Team only means Placetta has no route it 
 | Team only | 231 | 394 |
 | Email | 5 | 40 |
 | Fax | 4 | 28 |
-| Certified mail | 13 | 103 |
-| Agency portal | 16 | 372 |
+| Certified mail | 13 | 104 |
+| Agency portal | 16 | 371 |
 | Owner packet | 0 | 26 |
 | Any route Placetta sends on | 650 | 461 |
 
@@ -24,14 +24,14 @@ With every channel switched on, a saved login for each portal and a connected ma
 
 | Route | Before (2026-10-17) | Before sign once (2026-10-28) | Now |
 |---|---:|---:|---:|
-| On the agency's portal | 16 | 158 | 372 |
+| On the agency's portal | 16 | 158 | 371 |
 | By email | 1 | 1 | 4 |
 | By fax | 0 | 0 | 0 |
 | By certified mail | 0 | 0 | 1 |
 | Owner packet: the owner sends it | 0 | 31 | 26 |
 | Signed by hand, then Placetta faxes it | 3 | 6 | 10 |
 | Signed by hand, then Placetta emails it | 0 | 0 | 24 |
-| Signed by hand, mailed back in Placetta's return envelope | 0 | 0 | 46 |
+| Signed by hand, mailed back in Placetta's return envelope | 0 | 0 | 47 |
 | Signed by hand and sent by the owner | 6 | 25 | 1 |
 | The Placetta team | 233 | 336 | 397 |
 
@@ -39,7 +39,7 @@ Of the 397 forms with the team, 18 are insurance the owner buys from an insurer 
 
 ## Portal logins
 
-Of the 372 forms filed on an agency portal, who makes the account when the business has none saved (`supabase/functions/file/accounts.ts`). Odelia makes a business account under the business's agent authority, with its inbox at Placetta, and saves the login (`worker/filer/src/account.ts`).
+Of the 371 forms filed on an agency portal, who makes the account when the business has none saved (`supabase/functions/file/accounts.ts`). Odelia makes a business account under the business's agent authority, with its inbox at Placetta, and saves the login (`worker/filer/src/account.ts`).
 
 | Account | Forms |
 |---|---:|
@@ -47,7 +47,7 @@ Of the 372 forms filed on an agency portal, who makes the account when the busin
 | Odelia makes it: the agency's page says you make your own | 26 |
 | Odelia makes it: the platform's public sign-up (the team confirms on the first run) | 27 |
 | The owner's own identity (ID.me, Login.gov): stays with the owner | 2 |
-| Not read yet: the Placetta team is asked | 304 |
+| Not read yet: the Placetta team is asked | 303 |
 
 ## Forms Placetta can route
 
@@ -411,14 +411,14 @@ Of the 372 forms filed on an agency portal, who makes the account when the busin
 | Georgia | Corporation formation in Georgia (Articles of Incorporation) (`ga-corp-form`) | portal: ecorp.sos.ga.gov | On the agency's portal | typed | on the portal | [page](https://georgia.gov/register-corporation) (2026-10-18) |
 | Massachusetts | Corporation formation in Massachusetts (Articles of Incorporation) (`ma-corp-form`) | portal: corp.sec.state.ma.us | On the agency's portal | typed | on the portal | [page](https://www.sec.state.ma.us/divisions/corporations/filing-by-subject/limited-liability/corporations-limited-liability-company.htm) (2026-10-18) |
 | Pennsylvania | Corporation formation in Pennsylvania (Articles of Incorporation) (`pa-corp-form`) | portal: file.dos.pa.gov | On the agency's portal | typed | on the portal | [page](https://www.pa.gov/services/dos/register-a-business) (2026-10-18) |
-| AL | LLC formation in Alabama (Certificate of Formation) (`al-llc-form`) | mail: Alabama Secretary of State, Business Entities Division, Montgomery | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://www.sos.alabama.gov/business-entities/domestic-corporations) (2026-12-04) |
+| AL | LLC formation in Alabama (Certificate of Formation) (`al-llc-form`) | mail: Alabama Secretary of State, Business Entities Division, Montgomery | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://www.sos.alabama.gov/business-entities/llcs) (2026-12-04) |
 | AL | Corporation formation in Alabama (Certificate of Formation) (`al-corp-form`) | mail: Alabama Secretary of State, Business Entities Division, Montgomery | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://www.sos.alabama.gov/business-entities/domestic-corporations) (2026-12-04) |
 | Arizona | Corporation formation in Arizona (Articles of Incorporation) (`az-corp-form`) | fax, mail, portal: arizonabusinesscenter.azcc.gov, +16025424100, Arizona Corporation Commission Corporations Division, Phoenix | On the agency's portal | by hand | sent with it | [page](https://www.azcc.gov/faqs/BusinessServicesFAQs) (2026-10-18) |
 | AR | LLC formation in Arkansas (Certificate of Organization) (`ar-llc-form`) | portal: sos-corpfilings.ark.org | On the agency's portal | typed | on the portal | [page](https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc) (2026-12-04) |
-| AR | Corporation formation in Arkansas (Articles of Incorporation) (`ar-corp-form`) | portal: sos-corpfilings.ark.org | On the agency's portal | typed | on the portal | [page](https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc) (2026-12-04) |
+| AR | Corporation formation in Arkansas (Articles of Incorporation) (`ar-corp-form`) | portal: sos-corpfilings.ark.org | On the agency's portal | typed | on the portal | [page](https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations/) (2026-12-07) |
 | Colorado | Corporation formation in Colorado (Articles of Incorporation) (`co-corp-form`) | portal: www.coloradosos.gov | On the agency's portal | typed | on the portal | [page](https://www.sos.state.co.us/pubs/info_center/fees/business.html) (2026-10-18) |
 | CT | LLC formation in Connecticut (Certificate of Organization) (`ct-llc-form`) | portal: business.ct.gov | On the agency's portal | typed | on the portal | [page](https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees) (2026-12-04) |
-| CT | Corporation formation in Connecticut (Certificate of Incorporation) (`ct-corp-form`) | portal: business.ct.gov | On the agency's portal | typed | on the portal | [page](https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees) (2026-12-04) |
+| CT | Corporation formation in Connecticut (Certificate of Incorporation) (`ct-corp-form`) | portal: business.ct.gov | On the agency's portal | typed | on the portal | [page](https://business.ct.gov/knowledge-base/articles/domestic-stock-corporations-forms-and-fees) (2026-12-07) |
 | Washington, DC | Corporation formation in the District of Columbia (Articles of Incorporation) (`dc-corp-form`) | portal: corponline.dlcp.dc.gov | On the agency's portal | typed | on the portal | [page](https://dlcp.dc.gov/node/1621901) (2026-12-04) |
 | Hawaii | Corporation formation in Hawaii (Articles of Incorporation) (`hi-corp-form`) | portal: hbe.ehawaii.gov | On the agency's portal | typed | on the portal | [page](https://cca.hawaii.gov/breg/what-breg-forms-can-i-file-online/) (2026-10-18) |
 | ID | LLC formation in Idaho (Certificate of Organization) (`id-llc-form`) | portal: sosbiz.idaho.gov | On the agency's portal | typed | on the portal | [page](https://sos.idaho.gov/business-forms/) (2026-12-04) |
@@ -494,12 +494,12 @@ Of the 372 forms filed on an agency portal, who makes the account when the busin
 | Pennsylvania | Limited partnership formation in Pennsylvania (Certificate of Limited Partnership) (`pa-lp-form`) | portal: file.dos.pa.gov | On the agency's portal | typed | on the portal | [page](https://www.pa.gov/services/dos/register-a-business) (2026-10-18) |
 | Pennsylvania | Limited liability partnership formation in Pennsylvania (Registration of a limited liability partnership) (`pa-llp-form`) | portal: file.dos.pa.gov | On the agency's portal | typed | on the portal | [page](https://www.pa.gov/services/dos/register-a-business) (2026-10-18) |
 | AL | Nonprofit corporation formation in Alabama (Articles of Incorporation (nonprofit)) (`al-np-form`) | mail: Alabama Secretary of State, Business Entities Division, Montgomery | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://www.sos.alabama.gov/business-entities/domestic-corporations) (2026-12-04) |
-| AR | Benefit corporation formation in Arkansas (Articles of Incorporation (benefit corporation)) (`ar-bc-form`) | portal: sos-corpfilings.ark.org | On the agency's portal | typed | on the portal | [page](https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc) (2026-12-04) |
+| AR | Benefit corporation formation in Arkansas (Articles of Incorporation (benefit corporation)) (`ar-bc-form`) | mail: Business and Commercial Services, Arkansas Secretary of State, Little Rock | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://www.sos.arkansas.gov/uploads/bcs/BenefitCorpArticlesIncorporation_2.pdf) (2026-12-07) |
 | Colorado | Nonprofit corporation formation in Colorado (Articles of Incorporation (nonprofit)) (`co-np-form`) | portal: www.coloradosos.gov | On the agency's portal | typed | on the portal | [page](https://www.sos.state.co.us/pubs/business/fileAForm.html) (2026-10-18) |
 | Colorado | Limited partnership formation in Colorado (Certificate of Limited Partnership) (`co-lp-form`) | portal: www.coloradosos.gov | On the agency's portal | typed | on the portal | [page](https://www.sos.state.co.us/pubs/business/fileAForm.html) (2026-10-18) |
 | Colorado | Limited liability partnership formation in Colorado (Registration of a limited liability partnership) (`co-llp-form`) | portal: www.coloradosos.gov | On the agency's portal | typed | on the portal | [page](https://www.sos.state.co.us/pubs/info_center/fees/business.html) (2026-10-18) |
-| CT | Limited partnership formation in Connecticut (Certificate of Limited Partnership) (`ct-lp-form`) | portal: business.ct.gov | On the agency's portal | typed | on the portal | [page](https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees) (2026-12-04) |
-| CT | Limited liability partnership formation in Connecticut (Registration of a limited liability partnership) (`ct-llp-form`) | portal: business.ct.gov | On the agency's portal | typed | on the portal | [page](https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees) (2026-12-04) |
+| CT | Limited partnership formation in Connecticut (Certificate of Limited Partnership) (`ct-lp-form`) | portal: business.ct.gov | On the agency's portal | typed | on the portal | [page](https://business.ct.gov/knowledge-base/articles/limited-partnerships-forms-and-fees) (2026-12-07) |
+| CT | Limited liability partnership formation in Connecticut (Registration of a limited liability partnership) (`ct-llp-form`) | portal: business.ct.gov | On the agency's portal | typed | on the portal | [page](https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-partnerships-forms-and-fees) (2026-12-07) |
 | Hawaii | Limited partnership formation in Hawaii (Certificate of Limited Partnership) (`hi-lp-form`) | portal: hbe.ehawaii.gov | On the agency's portal | typed | on the portal | [page](https://cca.hawaii.gov/breg/what-breg-forms-can-i-file-online/) (2026-10-18) |
 | Hawaii | Limited liability partnership formation in Hawaii (Registration of a limited liability partnership) (`hi-llp-form`) | portal: hbe.ehawaii.gov | On the agency's portal | typed | on the portal | [page](https://cca.hawaii.gov/breg/what-breg-forms-can-i-file-online/) (2026-10-18) |
 | ID | Nonprofit corporation formation in Idaho (Articles of Incorporation (nonprofit)) (`id-np-form`) | portal: sosbiz.idaho.gov | On the agency's portal | typed | on the portal | [page](https://sos.idaho.gov/business-forms/) (2026-12-04) |

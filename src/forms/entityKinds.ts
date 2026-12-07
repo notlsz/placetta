@@ -160,6 +160,8 @@ const PAPER: Record<string, { url?: string; why?: Bi }> = {
     why: B("the state's online registration doesn't offer this kind", "州的在线登记不提供此类实体") },
   "MD-lp": { url: "https://dat.maryland.gov/Pages/sdatforms.aspx",
     why: B("the state's online registration doesn't offer this kind", "州的在线登记不提供此类实体") },
+  // Arkansas's corporations forms page gives the benefit corporation's forms no ONLINE link, only PDFs (read 2026-12-07)
+  "AR-bc": { url: "https://www.sos.arkansas.gov/uploads/bcs/BenefitCorpArticlesIncorporation_2.pdf" },
 };
 
 /** The library's entries for every kind row, with the state's office and portal from its company data. */

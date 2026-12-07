@@ -41,15 +41,47 @@ export const FORMATION_DEST: Record<string, Dest> = {
   // AL: "File the original and one copy of the Domestic Business Corporation Certificate of Formation ... with the Alabama Secretary of State"
   // (domestic-corporations); the address the LLC page gives the Business Entities Division: "Alabama Secretary of State,
   // Attention: Business Entities Division, P.O. Box 5616, Montgomery, Alabama 36103" (https://www.sos.alabama.gov/business-entities/llcs)
-  ...Object.fromEntries(["al-llc-form", "al-corp-form", "al-np-form"].map((id) => [id, {
-    mail: { name: "Alabama Secretary of State, Business Entities Division", line1: "P.O. Box 5616", city: "Montgomery", state: "AL", zip: "36103" },
-    signature: "wet", payment: "with_filing", onBehalf: "unstated", checked: READ, source: "https://www.sos.alabama.gov/business-entities/domestic-corporations",
-    also: ["https://www.sos.alabama.gov/business-entities/llcs"],
-  } satisfies Dest])),
+  // The LLC cites the LLC page and the corporations cite the corporations page (the bug hunt, 2026-12-07 18:40).
+  ...Object.fromEntries(["al-llc-form", "al-corp-form", "al-np-form"].map((id) => {
+    const [source, other] = id === "al-llc-form"
+      ? ["https://www.sos.alabama.gov/business-entities/llcs", "https://www.sos.alabama.gov/business-entities/domestic-corporations"]
+      : ["https://www.sos.alabama.gov/business-entities/domestic-corporations", "https://www.sos.alabama.gov/business-entities/llcs"];
+    return [id, {
+      mail: { name: "Alabama Secretary of State, Business Entities Division", line1: "P.O. Box 5616", city: "Montgomery", state: "AL", zip: "36103" },
+      signature: "wet", payment: "with_filing", onBehalf: "unstated", checked: READ, source, also: [other],
+    } satisfies Dest];
+  })),
   // AR: "Choose to file online by clicking the ONLINE link and proceed to file electronically which is payable by credit card." (https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc)
-  ...formation(["ar-llc-form", "ar-corp-form", "ar-bc-form"], { portal: "sos-corpfilings.ark.org", portalUrl: "https://sos-corpfilings.ark.org/", alsoOn: ["www.ark.org"], signature: "typed", source: "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc" }),
+  ...formation(["ar-llc-form"], { portal: "sos-corpfilings.ark.org", portalUrl: "https://sos-corpfilings.ark.org/", alsoOn: ["www.ark.org"], signature: "typed", source: "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc" }),
+  // AR corporation: its own forms page says the same ("Choose to file online by clicking the ONLINE link") and links
+  // Articles of Incorporation DN-01 to https://sos-corpfilings.ark.org/?form_id=1. Read 2026-12-07.
+  "ar-corp-form": { portal: "sos-corpfilings.ark.org", portalUrl: "https://sos-corpfilings.ark.org/", alsoOn: ["www.ark.org"], signature: "typed", payment: "portal",
+    onBehalf: "unstated", checked: "2026-12-07", source: "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations/" },
+  // AR benefit corporation: the same page's Domestic Benefit Corporation forms have no ONLINE link, only PDFs, and the
+  // fee schedule's row reads "Articles of Incorporation for a Benefit Corporation N/A $50.00". The form ("ARTICLES OF
+  // INCORPORATION FOR BENEFIT CORPORATION", "Fee: $50.00 Rev. 1/25") is signed by "The undersigned acting as
+  // incorporators". The forms page says a form not filed online is printed, paid and sent to the Business and
+  // Commercial Services office, "Victory Building 1401 W. Capitol Avenue, Suite 250 Little Rock, AR 72201"; the form's
+  // letterhead gives another address (500 Woodlane Avenue) and neither names the payee, so it waits for the team
+  // (notReady). Read 2026-12-07.
+  "ar-bc-form": {
+    mail: { name: "Business and Commercial Services, Arkansas Secretary of State", line1: "Victory Building", line2: "1401 W. Capitol Avenue, Suite 250", city: "Little Rock", state: "AR", zip: "72201" },
+    signature: "wet", payment: "with_filing", onBehalf: "unstated", checked: "2026-12-07",
+    source: "https://www.sos.arkansas.gov/uploads/bcs/BenefitCorpArticlesIncorporation_2.pdf",
+    also: ["https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations/"],
+    notReady: "Arkansas files a benefit corporation only on its paper form, and the form's letterhead and the forms page give different addresses and no payee (read 2026-12-07), so the team confirms where to mail it and whom the check is for before it's sent.",
+  },
   // CT: "You can submit most business filings online using your Business.CT.gov account." (https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees)
-  ...formation(["ct-llc-form", "ct-corp-form", "ct-lp-form", "ct-llp-form"], { portal: "business.ct.gov", portalUrl: "https://business.ct.gov/", signature: "typed", source: "https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees" }),
+  // Each kind cites its own forms-and-fees page (the bug hunt, 2026-12-07 18:40): the stock corporation's links its
+  // "Certificate of Incorporation (file online)" and the LLP's its certificate to service.ct.gov/business/s/brsflow; the
+  // LP's says "To file online, select your form from the list below" but lists "Certificate of Limited Partnership - no
+  // form available" with no link (docs/BUG-HUNT.md, open). Read 2026-12-07.
+  ...Object.fromEntries(([["ct-llc-form", "domestic-limited-liability-companies"], ["ct-corp-form", "domestic-stock-corporations"],
+    ["ct-lp-form", "limited-partnerships"], ["ct-llp-form", "domestic-limited-liability-partnerships"]] as const).map(([id, page]) => [id, {
+    portal: "business.ct.gov", portalUrl: "https://business.ct.gov/", signature: "typed", payment: "portal", onBehalf: "unstated",
+    checked: id === "ct-llc-form" ? READ : "2026-12-07", source: `https://business.ct.gov/knowledge-base/articles/${page}-forms-and-fees`,
+    ...(id === "ct-llc-form" ? {} : { also: ["https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees"] }),
+  } satisfies Dest])),
   // DC: "Expedited service is available for certain web filings at CorpOnline site." (https://dlcp.dc.gov/node/1621901)
   ...formation(["dc-corp-form"], { portal: "corponline.dlcp.dc.gov", portalUrl: "https://corponline.dlcp.dc.gov/", signature: "typed", source: "https://dlcp.dc.gov/node/1621901" }),
   // ID: "Most business filings can be completed online at sosbiz.idaho.gov." (https://sos.idaho.gov/business-forms/)

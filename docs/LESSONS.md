@@ -5335,3 +5335,29 @@ in which state or country.
 code with or without its ZIP, in Chinese. A place that ends in a country other than the US has no US state. Research for
 a city answers only a question that names that city, and not one that names another state. Chinese is matched without
 spaces.
+
+## 2026-12-07: Arkansas's benefit corporation was sent to a portal that doesn't take it, and five formation rows cited another kind's page (bug hunt)
+
+**What happened.** Arkansas's benefit corporation row quoted its own fee line, "Articles of Incorporation for a Benefit
+Corporation N/A $50.00" (N/A in the ONLINE column), while telling the owner "Filed online at sos.arkansas.gov" and
+routing the filing to the state's portal. Its forms page gives every Domestic Benefit Corporation form a PDF and no
+ONLINE link. The Rhode Island check (a row's own quote that says it isn't filed online) read "NO" before a fee but not
+"N/A". Separately, rows written directly in FORMATION_DEST cited a page for another kind: Arkansas's corporation and
+benefit corporation the LLC forms page, Connecticut's corporation, LP and LLP the LLC forms and fees page, and Alabama's
+LLC the corporations page.
+
+**Why.** The same mistake as Florida's start page and Maryland's borrowed rows, in two more places: one destination
+was written once for a group of kinds, with the first kind's page as everyone's source, and the paper check knew one
+spelling of "not online".
+
+**Fix.** The benefit corporation is paper (PAPER "AR-bc", its PDF form), mailed to the Business and Commercial Services
+office the forms page names; it waits for the team (notReady) because the form's letterhead gives another address and
+neither page names the payee. Arkansas's corporation cites its corporations page, each Connecticut kind its own forms
+and fees page, and Alabama's LLC its LLC page.
+
+**Rules.**
+- A "not online" in a fee schedule's column can be "NO", "N/A" or a missing link; read the column, not one word.
+  An "n/a" after the fee in Colorado's paper column means the opposite and stays online.
+- A destination written for several kinds at once gives each kind the page that names it.
+- `test:lessons` reads "N/A $fee" as not online, and fails any FORMATION_DEST formation row whose source page's path
+  names another kind (a state's Corporations Division section, like Missouri's /business/corporations, names none).

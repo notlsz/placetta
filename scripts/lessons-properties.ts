@@ -857,7 +857,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
 {
   const NOT_ONLINE = [/\bNO \$[\d,]/, /\b(?:can ?not|can't|may not|must not) be (?:filed|submitted) (?:online|electronically)/i, /\bnot (?:available|accepted) online\b/i,
     /\b(?:by mail|on paper|in person) only\b/i, /\bpaper (?:form|filing)s? only\b/i, /\bonly (?:by mail|on paper|in person)\b/i, /\bno online filing\b/i,
-    /\$[\d,.]+\s+No$/];
+    /\$[\d,.]+\s+No$/, /\bN\/A \$[\d,]/];
   const said = (f: (typeof FORMS)[number]) => [f.proof?.quote, f.proof?.en].some(q => !!q && NOT_ONLINE.some(r => r.test(q)));
   const paper = FORMS.filter(said), route = ROUTES as Record<string, string>;
   forEvery("proof: the pattern still finds the quotes that say a form isn't filed online", [paper.length], n => n >= 2 || `only ${n} rows matched: the pattern no longer reads Rhode Island's fee schedule`);
@@ -919,6 +919,30 @@ forEvery("documents: an employer registration is about staff, the employer ident
   const paperForms = FORMS.filter(f => f.entity?.action === "form" && f.method === "pdf_mail");
   forEvery("paper: a formation row the library files on paper is never routed to a portal", paperForms,
     f => (!DEST[f.id]?.portal && (ROUTES as Record<string, string>)[f.id] !== "portal") || `${f.id}: portal ${DEST[f.id]?.portal}, route ${(ROUTES as Record<string, string>)[f.id]}`);
+}
+
+// The bug hunt, 2026-12-07 18:40: Arkansas's benefit corporation quoted its fee schedule's "N/A $50.00" (no ONLINE link)
+// while routed to the portal, because the paper pattern read only "NO"; and formation rows written in FORMATION_DEST
+// cited a page for another kind (Arkansas's corporation and Connecticut's corporation, LP and LLP the LLC's forms page,
+// Alabama's LLC the corporations page). A row's own source may not be named for another kind of company.
+{
+  const NOT_ONLINE = /\bN\/A \$[\d,]/;
+  forEvery("proof: an online column's N/A before the fee reads as not online, and Colorado's paper-fee n/a doesn't",
+    [["Articles of Incorporation for a Benefit Corporation N/A $50.00", true], ["Profit corporations Online fee Paper fee Articles of Incorporation $50.00 n/a", false]] as const,
+    ([q, want]) => NOT_ONLINE.test(q) === want || `"${q}": ${!want}`);
+  const KIND: Record<string, RegExp> = { llc: /(?:^|[^a-z])llc(?![a-z])|limited-liability-compan/i, corp: /(?:^|[^a-z])corporations?(?![a-z])|incorporat/i,
+    lp: /(?:^|[^a-z])lp(?![a-z])|(?<!liability-)limited-partnership/i, llp: /(?:^|[^a-z])llp(?![a-z])|limited-liability-partnership/i };
+  const OWN: Record<string, string[]> = { llc: ["llc"], pllc: ["llc"], corp: ["corp"], np: ["corp"], pc: ["corp"], bc: ["corp"], lp: ["lp"], llp: ["llp"] };
+  // a state's Corporations Division (Missouri's /business/corporations) files every kind, so its section names none
+  const named = (url: string) => { const path = new URL(url).pathname.toLowerCase().replace(/non-?profit/g, "np").replace(/\/business\/corporations\/?$/, "/business/");
+    return Object.entries(KIND).filter(([, re]) => re.test(path)).map(([k]) => k); };
+  forEvery("source: the pattern reads a kind in a page's path", [["https://x.gov/forms-fees/llc", "llc"], ["https://x.gov/forms-fees/corporations/", "corp"],
+    ["https://x.gov/articles/domestic-limited-liability-partnerships-forms-and-fees", "llp"], ["https://x.gov/articles/limited-partnerships-forms-and-fees", "lp"],
+    ["https://x.gov/business-entities/domestic-corporations", "corp"], ["https://x.gov/business-services", ""], ["https://www.sos.mo.gov/business/corporations", ""]] as const,
+    ([u, k]) => named(u).join() === k || `read ${named(u).join() || "nothing"} in ${u}`);
+  const rows = Object.keys(FORMATION_DEST).flatMap(id => { const m = /^[a-z]+-(llc|corp|lp|llp|np|pc|pllc|bc)-form$/.exec(id); return m ? [{ id, kind: m[1] }] : []; });
+  forEvery("source: no formation row of FORMATION_DEST cites a page named for another kind of company", rows, r => {
+    const k = named(DEST[r.id].source); return !k.length || k.some(x => OWN[r.kind].includes(x)) || `${r.id}: cites ${DEST[r.id].source}, a ${k.join(",")} page`; });
 }
 
 // The bug hunt, 2026-12-07 16:40: a two-letter code read as a US state's (California's "CA" is Canada's, Delaware's "DE"
