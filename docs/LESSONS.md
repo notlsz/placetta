@@ -3498,6 +3498,54 @@ measured there, and English and Mandarin went to the browser even when a server 
   scripts/eval/dictation-ears.ts on FLEURS), beside what the editor recovers (scripts/eval/dictation-edit.ts).
 - The day's voice budget counts seconds of audio; past it the browser hears, for nothing, and the app says so.
 
+## 2026-12-06: the business's names reached the box as the browser spelled them
+
+**What happened.** The founder asked for voice "100x better accuracy". A name the browser didn't know reached the box
+as the words it sounds like ("moon leaf tea", "c d t f a", 月夜茶 for 月叶茶, 陈平村 for 陈品村 in a southern accent)
+whenever the editor didn't answer, and when it answered without an edit, um and uh stayed in. Chrome was never told
+which words to expect, and its other guesses, where the name often was, only went to the editor. Putting the names back
+first imported `dictation.ts`, which holds the editor's instructions, into the app; the build's server-only guard
+stopped it before it shipped.
+
+**Why.** Only a model fixed names, so with no model nothing did; and nothing knew how speech sounds alike.
+
+**Rules.**
+- The business's words are put back before any model and whether or not one answers: run together where the browser
+  split them, and where a run only sounds like one (`_shared/phonetic.ts`: Metaphone's consonants for English, the
+  fuzzy pinyin of Mandarin accents, Hong Kong's lazy sounds) when it can't be anything else (`_shared/wordsnap.ts`,
+  shared with the app and listed as browser-safe in `vite.config.ts`; Chinese in `_shared/soundalike.ts`, the server's).
+- Chrome 140+ is told the words to expect (`phrases`), and goes on without them where it can't take them; of a settled
+  phrase's guesses the one holding the most of them is taken (`src/speech.ts` `pickHeard`).
+- What Odelia just said goes to the ear and the editor; with no editor, the app takes um and uh out (`cleanSpeech`).
+- `scripts/eval/dictation-edit.ts` reports the everyday cases and the accent cases apart, so a gain on cases written
+  for a change never stands in for the rest.
+
+## 2026-12-06: a sound key alone turned "et al" into Odelia
+
+**What happened.** The first English sound-alike match compared consonant skeletons only. Run over every FLEURS dev
+sentence (right text, none about a business), it changed two: "et al" became Odelia and "Police said" became Placetta.
+
+**Why.** Metaphone drops vowels on purpose, so a key in common is weak evidence alone, and the matcher was only tested
+on the cases it was written for.
+
+**Rules.**
+- A run heard as a name keeps nearly the name's letters too (a third apart at most), holds no little word ("mark is"
+  stays) and, for a term of several words, one of the term's own words.
+- Every change to how heard text is rewritten runs over right text and changes none of it: every FLEURS dev and test
+  sentence in three languages (`scripts/eval/dictation-safe.ts`, in the Dictation eval on each push that touches it).
+
+## 2026-12-06: a phone number said digit by digit lost digits
+
+**What happened.** `cleanSpeech` takes out a word said twice ("the the"). It matched any run of `\w`, so "5 5 5 1 2 1
+2" became "5 1 2 1 2" and "l l c" became "l c": a phone number or a spelled name lost characters in the box.
+
+**Why.** The rule was written for words and checked only on words.
+
+**Rules.**
+- Only words of letters are a word said twice (and a stammered I or a): never a letter spelled out, never a digit.
+- A cleanup rule for speech is tested on what people spell out: letters, digits, codes (`npm run test:speech`
+  section 1).
+
 ## 2026-12-06: a site that refuses links straight to its pages read as three visa rules changing
 
 **What happened.** Japan's law translation site began answering every link straight to one of its pages with a short

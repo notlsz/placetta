@@ -12,7 +12,7 @@ import { BorderBeam } from "border-beam";
 import { AgentBot, LiveBot } from "./Bot";
 import { taskVerb } from "./tasks";
 import { useSlash } from "./SlashMenu";
-import { autoLang, cleanSpeech, dictationRoute, dictationWords, learnWords, NO_EARS, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, wantsWav, type Ears, type VoiceLang } from "./speech";
+import { autoLang, cleanSpeech, dictationRoute, dictationWords, learnWords, NO_EARS, snapWords, typedTerms, readVoiceLang, recognizerTag, recordClip, saveVoiceLang, toWav16k, wantsWav, type Ears, type VoiceLang } from "./speech";
 import { VoiceLangPicker } from "./VoiceLang";
 import { PREVIEW, polishSpeech, transcribe, voiceEar } from "./cloud/api";
 import { TalkButton } from "./Talk";
@@ -64,7 +64,7 @@ const micAllowedHere = () => {
 const STARTERS = [B("Map my permits", "梳理我的许可"), B("What's due this week", "本周有什么到期"), B("Upload my lease", "上传我的租约")];
 const isUploadChip = (s: Bi) => s.en === STARTERS[2].en;
 
-export function Composer({ variant, tts, asked, showLive = true, starters = false }: { variant: "dock" | "panel"; tts: Speaker; asked: string[]; showLive?: boolean; starters?: boolean }) {
+export function Composer({ variant, tts, asked, showLive = true, starters = false, lastReply = "" }: { variant: "dock" | "panel"; tts: Speaker; asked: string[]; showLive?: boolean; starters?: boolean; lastReply?: string }) {
   const { t, b, lang, busy, live, ask, upload, stop, mode, ws, cloud, sideJobs = 0, go } = useApp();
   const [draft, setDraft] = useState("");
 
@@ -135,8 +135,12 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
     const c = clip.current; clip.current = null;
     // the browser's take, whole: Done waits for its last phrase to settle (src/hooks.ts useSpeechToText)
     const fin = how === "cancel" || text != null ? (stt.cancel(), null) : await stt.stop();
-    const raw = text ?? (fin?.text || heard), said = cleanSpeech(raw, lang === "zh" ? "zh" : "en"); setHeard("");
-    const opts = { lang: vlang, words: dictationWords(ws), before: draft };
+    // the business's own words (and the names they've typed) put back where the browser heard them apart, before any
+    // model sees it and whether or not one answers, also where they were heard as sound-alikes
+    // (supabase/functions/_shared/wordsnap.ts snapWords)
+    const words = dictationWords(ws, typedTerms(asked));
+    const raw = text ?? snapWords(fin?.text || heard, words).text, said = cleanSpeech(raw, lang === "zh" ? "zh" : "en"); setHeard("");
+    const opts = { lang: vlang, words, before: draft, context: lastReply };
     if (c) {
       if (how === "cancel") { c.cancel(); mic.stop(); setNoteState(""); setVoice("off"); return; }
       setNoteState("busy");
@@ -148,7 +152,8 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
       setNoteState(""); setVoice("off");
       if (got === "limit") { setCapped(true); setNote("sttLimit"); return; }
       if (got == null) { setNote("sttFailed"); return; }
-      const out = got.text.trim() ? got.text : cleanSpeech(got.raw, lang === "zh" ? "zh" : "en");
+      // no editor answered: the words as heard, the business's put back, um and uh out
+      const out = got.text.trim() ? (got.edited === false ? cleanSpeech(got.text, lang === "zh" ? "zh" : "en") : got.text) : cleanSpeech(got.raw, lang === "zh" ? "zh" : "en");
       dictated.current = out;
       place(out, how);
       return;
@@ -160,17 +165,19 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
     if (server && !text) {
       setNoteState("busy");
       const stopIt = new AbortController(), timer = window.setTimeout(() => stopIt.abort(), 4000);
-      const edited = await polishSpeech(cloud!.wsId, raw, { ...opts, alts: fin?.alts ?? [] }, stopIt.signal).catch(() => null);
+      const r = await polishSpeech(cloud!.wsId, raw, { ...opts, alts: fin?.alts ?? [] }, stopIt.signal).catch(() => null);
       window.clearTimeout(timer); setNoteState("");
       setVoice("off");
-      dictated.current = edited ?? said;
-      place(edited ?? said, how);
+      // the editor's text; else the server's (the business's words put back, Chinese sound-alikes too) without um and uh
+      const out = r ? (r.edited ? r.text : cleanSpeech(r.text, lang === "zh" ? "zh" : "en")) : said;
+      dictated.current = out;
+      place(out, how);
       return;
     }
     setVoice("off");
     place(said, how);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mic, stt, sim, heard, lang, cloud, place, vlang, ws, draft, server, capped]);
+  }, [mic, stt, sim, heard, lang, cloud, place, vlang, ws, draft, server, capped, asked, lastReply]);
 
   // No microphone here: a speech-shaped level drives the glow while the next suggestion is "heard", then it sends like a real turn.
   const simulate = useCallback(() => {
@@ -194,14 +201,14 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
       const e = server ? await voiceEar() : NO_EARS;
       const route = dictationRoute({ server, ear: earOf(e, vlang), any: capped ? null : e.any, lang: vlang, live: stt.supported });
       const ui = lang === "zh" ? "zh" : "en";
-      if (route === "browser" && stt.start(recognizerTag(vlang === "auto" ? autoLang(asked, ui) : vlang, ui))) return;
+      if (route === "browser" && stt.start(recognizerTag(vlang === "auto" ? autoLang(asked, ui) : vlang, ui), dictationWords(ws, typedTerms(asked)))) return;
       const r = route === "server" && cloud ? recordClip(s) : null;
       if (r) { clip.current = r; setNoteState("rec"); } else setNote("noSttNote");
       return;
     }
     if (inFrame && mode === "demo") simulate(); else setNote(inFrame ? "frameNote" : "deniedNote");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busy, tts, mic, simulate, stt, lang, mode, vlang, cloud, server, capped, asked]);
+  }, [busy, tts, mic, simulate, stt, lang, mode, vlang, cloud, server, capped, asked, ws]);
   useEffect(() => () => clearTyper(), []);
   // a different language while listening: this take is dropped and listening starts again in that language
   const restart = useRef(startVoice);

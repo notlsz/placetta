@@ -8,7 +8,9 @@
 //
 // Run: ANTHROPIC_API_KEY=... deno run --node-modules-dir=none -A scripts/eval/dictation-edit.ts [--json out.json]
 // CI: .github/workflows/dictation-eval.yml. No key: the cases are checked and nothing is called.
-import { polishDictation, type DictLang } from "../../supabase/functions/_shared/dictation.ts";
+import { polishDictation, snapWords, type DictLang } from "../../supabase/functions/_shared/dictation.ts";
+import { snapSoundAlikes } from "../../supabase/functions/_shared/soundalike.ts";
+import { cleanSpeech, pickHeard } from "../../src/speech.ts";
 import { edits, errorRate, pct, units } from "./dictation-score.ts";
 
 const args = Deno.args;
@@ -16,8 +18,8 @@ const opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return
 const KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const MODEL = Deno.env.get("AGENT_MODEL_FAST") ?? "claude-haiku-5-5";
 
-type Case = { lang: DictLang; words: string[]; heard: string; alts?: string[]; want: string; what: string };
-const SHOP = ["Moonleaf Tea", "月叶茶", "Flushing", "法拉盛", "Seller's permit", "CDTFA", "EIN", "Paige", "Marcus", "Statement of Information", "陈品村", "月葉茶", "食環署", "旺角"];
+type Case = { lang: DictLang; words: string[]; heard: string; alts?: string[]; want: string; what: string; accent?: boolean };
+const SHOP = ["Moonleaf Tea", "月叶茶", "Flushing", "法拉盛", "Seller's permit", "CDTFA", "EIN", "Paige", "Marcus", "Statement of Information", "陈品村", "月葉茶", "食環署", "旺角", "鸿福记", "南翔小笼", "南記粉麵", "國記燒臘", "生記粥品"];
 const CASES: Case[] = [
   // English, as Chrome writes it
   { lang: "en", words: SHOP, heard: "um can you file the sellers permit for moon leaf tea in flushing", want: "Can you file the seller's permit for Moonleaf Tea in Flushing?", what: "a business name split, um, no punctuation" },
@@ -45,6 +47,19 @@ const CASES: Case[] = [
   { lang: "auto", words: SHOP, heard: "帮我file一下sellers permit", want: "帮我 file 一下 seller's permit。", what: "Mandarin and English in one sentence" },
   { lang: "auto", words: SHOP, heard: "我想check下個health permit幾時到期", want: "我想 check 下個 health permit 幾時到期？", what: "Cantonese and English in one sentence" },
   { lang: "auto", words: SHOP, heard: "the 卫生许可 is due next week can you renew it", want: "The 卫生许可 is due next week, can you renew it?", what: "English with Mandarin in it" },
+  // accents and sound-alikes (Dec 6): what a recognizer writes when the speaker's accent moves a sound
+  // (_shared/phonetic.ts: Mandarin's fuzzy pinyin, Hong Kong's lazy sounds, English heard as other words)
+  { accent: true, lang: "zh", words: SHOP, heard: "帮我查一下陈平村的营业执照", want: "帮我查一下陈品村的营业执照。", what: "pin said as ping (the front and back nasals of the south)" },
+  { accent: true, lang: "zh", words: SHOP, heard: "岑品村的发票寄到哪里", want: "陈品村的发票寄到哪里？", what: "chen said as cen (Shanghai's dental for the retroflex)" },
+  { accent: true, lang: "zh", words: SHOP, heard: "红湖记下个月要续牌吗", want: "鸿福记下个月要续牌吗？", what: "fu said as hu (a Fujian accent's f and h)" },
+  { accent: true, lang: "zh", words: SHOP, heard: "蓝翔小笼的卫生许可证到期了", want: "南翔小笼的卫生许可证到期了。", what: "nan said as lan (Southwestern Mandarin's n and l)" },
+  { accent: true, lang: "yue", words: SHOP, heard: "藍記粉麵嘅牌幾時到期", want: "南記粉麵嘅牌幾時到期？", what: "naam4 said as laam4 (Hong Kong's n as l)" },
+  { accent: true, lang: "yue", words: SHOP, heard: "角記燒臘要續牌", want: "國記燒臘要續牌。", what: "gwok3 said as gok3 (the lips not rounded before o)" },
+  { accent: true, lang: "yue", words: SHOP, heard: "山記粥品張牌幾時到期", want: "生記粥品張牌幾時到期？", what: "saang1 said as saan1 (-ng as -n)" },
+  { accent: true, lang: "en", words: SHOP, heard: "can you renew the cellar permit for moon leave tea", want: "Can you renew the seller's permit for Moonleaf Tea?", what: "cellar for seller's, moon leave for Moonleaf" },
+  { accent: true, lang: "en", words: SHOP, heard: "ask oh delia if the l l c filing went through", want: "Ask Odelia if the LLC filing went through.", what: "Odelia heard as two words, letters spelled out" },
+  { accent: true, lang: "en", words: SHOP, heard: "the sign is flashing and the mark is wrong", want: "The sign is flashing and the mark is wrong.", what: "words that sound like names but were what was said stay" },
+  { accent: true, lang: "auto", words: SHOP, heard: "帮我check一下岑品村的seller permit", want: "帮我 check 一下陈品村的 seller's permit。", what: "an accent's name inside mixed speech" },
 ];
 
 // the cases themselves: something to recover in most, nothing added in the rest
@@ -55,25 +70,45 @@ async function claude(payload: Record<string, unknown>) {
   return { ok: res.ok, data: await res.json().catch(() => ({})) as Record<string, unknown> };
 }
 
-const out: { what: string; lang: DictLang; heard: string; edited: string | null; want: string; before: number; after: number | null }[] = [];
+// three stages, as production runs them (supabase/functions/tts edit): as heard; the business's words put back (no
+// model: snapWords, snapSoundAlikes); then the editor
+const out: { what: string; lang: DictLang; heard: string; snapped: string; edited: string | null; want: string; accent: boolean }[] = [];
+const er = (want: string, got: string) => edits(units(want), units(got)) / units(want).length;
 for (const c of CASES) {
-  const before = edits(units(c.want), units(c.heard)) / units(c.want).length;
-  if (!KEY) { out.push({ what: c.what, lang: c.lang, heard: c.heard, edited: null, want: c.want, before, after: null }); continue; }
-  const r = await polishDictation(claude, c.heard, c.lang, c.words, "", c.alts ?? []);
-  const edited = r?.text ?? c.heard;
-  out.push({ what: c.what, lang: c.lang, heard: c.heard, edited, want: c.want, before, after: edits(units(c.want), units(edited)) / units(c.want).length });
-  console.log(`${pct(before).padStart(6)} -> ${pct(out.at(-1)!.after!).padStart(6)}  ${c.lang.padEnd(4)} ${c.what}\n        ${edited}`);
+  // the browser's guess holding the business's words (src/speech.ts pickHeard, as src/hooks.ts takes it), then the
+  // business's words put back, Chinese sound-alikes in the language heard
+  const guesses = [c.heard, ...(c.alts ?? [])];
+  const took = guesses[pickHeard(guesses, c.words)];
+  const alike = snapSoundAlikes(snapWords(took, c.words).text, c.words, c.lang);
+  // with no editor, the app puts this in the box: the business's words back, um and uh out (src/Composer.tsx)
+  const kept = cleanSpeech(alike.text, c.lang === "en" ? "en" : "zh");
+  const r = KEY ? await polishDictation(claude, alike.text, c.lang, c.words, "", c.alts ?? [], { alike: alike.hints }) : null;
+  const edited = KEY ? r?.text ?? kept : null;
+  out.push({ what: c.what, lang: c.lang, heard: c.heard, snapped: kept, edited, want: c.want, accent: !!c.accent });
+  console.log(`${pct(er(c.want, c.heard)).padStart(6)} -> ${pct(er(c.want, kept)).padStart(6)}${edited != null ? ` -> ${pct(er(c.want, edited)).padStart(6)}` : ""}  ${c.lang.padEnd(4)} ${c.what}\n        ${edited ?? kept}`);
 }
 
 const NAMES: Record<DictLang, string> = { en: "English", zh: "Mandarin", yue: "Cantonese", auto: "Mixed" };
-const by = (l: DictLang | null) => out.filter((o) => !l || o.lang === l);
-const rate = (xs: typeof out, k: "heard" | "edited") => errorRate(xs.map((x) => ({ ref: x.want, hyp: (k === "heard" ? x.heard : x.edited) ?? x.heard })));
+const rate = (xs: typeof out, k: "heard" | "snapped" | "edited") => errorRate(xs.map((x) => ({ ref: x.want, hyp: (k === "heard" ? x.heard : k === "snapped" ? x.snapped : x.edited) ?? x.snapped })));
+// the everyday cases and the accents apart, so a gain on cases written for this round never stands in for the others
+const table = (xs: typeof out, title: string) => {
+  const by = (l: DictLang | null) => xs.filter((o) => !l || o.lang === l);
+  return [
+    `#### ${title} (${xs.length} cases)`,
+    "",
+    "| Language | As the browser wrote it | Without a model (the business's words put back, um and uh out) | After the editor |",
+    "|---|---|---|---|",
+    ...(["en", "zh", "yue", "auto", null] as (DictLang | null)[]).filter((l) => !l || by(l).length).map((l) => `| ${l ? NAMES[l] : "All"} | ${pct(rate(by(l), "heard"))} | ${pct(rate(by(l), "snapped"))} | ${KEY ? pct(rate(by(l), "edited")) : ""} |`),
+  ].join("\n");
+};
 const md = [
-  `### Dictation: the editor on a browser's mistakes (${out.length} cases, ${KEY ? MODEL : "no key: as heard only"})`,
+  `### Dictation: what Placetta recovers from a browser's mistakes (${out.length} cases${KEY ? `, editor ${MODEL}` : ", no model key: the editor didn't run"})`,
   "",
-  "| Language | As the browser wrote it | After the editor |",
-  "|---|---|---|",
-  ...(["en", "zh", "yue", "auto", null] as (DictLang | null)[]).map((l) => `| ${l ? NAMES[l] : "All"} | ${pct(rate(by(l), "heard"))} | ${KEY ? pct(rate(by(l), "edited")) : ""} |`),
+  "Lower is better: words (English) and characters (Chinese) that differ from what was meant.",
+  "",
+  table(out.filter((o) => !o.accent), "Everyday dictation"),
+  "",
+  table(out.filter((o) => o.accent), "Accents and sound-alikes"),
 ].join("\n");
 console.log("\n" + md);
 const summary = Deno.env.get("GITHUB_STEP_SUMMARY");

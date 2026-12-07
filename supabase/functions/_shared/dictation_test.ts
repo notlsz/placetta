@@ -2,7 +2,7 @@
 // what counts as an edit, and Wispr's own request. The model is a stand-in: these check the plumbing and the guards,
 // not a model's judgment.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { acceptPolish, altsOf, anyEars, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, openaiFields, openaiLanguages, openaiPlainFields, openaiText, polishDictation, polishSystem, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, wisprBody, wordsOf, type EarName } from "./dictation.ts";
+import { acceptPolish, altsOf, anyEars, contextFor, snapWords, azureDefinition, azurePlainDefinition, azureSttUrl, azureText, clipSeconds, dictLang, earConfig, earsFor, isWav16k, openaiFields, openaiLanguages, openaiPlainFields, openaiText, polishDictation, polishSystem, STT_CHARS_PER_SECOND, whisperLanguage, whisperPrompt, wisprBody, wordsOf, type EarName } from "./dictation.ts";
 
 // Wispr Flow's own example (wisprflow.ai): a ramble with filler, a false start, two self-corrections and a repeat
 const RAMBLE = "Hey so um can you actually wait can you tell the team that the the launch is gonna slip I think to like not Friday the following Monday because we're still waiting on uh legal to sign off on the the new terms page and uh yeah just let them know we'll have a real timeline by by end of week sorry end of day Thursday";
@@ -137,4 +137,53 @@ Deno.test("the browser's other guesses reach the editor: short, different from w
   let plain = "";
   await polishDictation(async (payload) => { plain = JSON.stringify(payload.messages); return { ok: true, data: { content: [{ type: "text", text: "Open billing." }] } }; }, "open billing", "en", []);
   assert(!plain.includes("other guesses"), "no guesses, no line about them");
+});
+
+Deno.test("the business's words put back where they were heard apart, before any model, and nothing else touched", () => {
+  const W = ["Moonleaf Tea", "Seller's permit", "CDTFA", "EIN", "LLC", "Odelia", "Statement of Information", "Paige"];
+  const snap = (t: string) => snapWords(t, W).text;
+  assertEquals(snap("um can you file the sellers permit for moon leaf tea in flushing"), "um can you file the Seller's permit for Moonleaf Tea in flushing");
+  assertEquals(snap("whats due for the c d t f a account"), "whats due for the CDTFA account", "letters spelled out, run together");
+  assertEquals(snap("send the e i n letter"), "send the EIN letter");
+  assertEquals(snap("an ein number"), "an EIN number", "an acronym said as a word");
+  assertEquals(snap("renew the l l c statement of information"), "renew the LLC Statement of Information");
+  assertEquals(snap("tell o delia to call"), "tell Odelia to call", "Odelia's name split");
+  assertEquals(snap("send it to paige"), "send it to paige", "one word that only differs in case is the editor's to judge");
+  assertEquals(snap("I like the plan"), "I like the plan", "nothing of the business's: nothing changes");
+  assertEquals(snap("Moonleaf Tea is open"), "Moonleaf Tea is open", "already right: nothing changes");
+  assertEquals(snap("帮我file一下sellers permit"), "帮我file一下Seller's permit", "inside Chinese too");
+  assertEquals(snapWords("moon, leaf tea", W).fixed, [], "words a comma keeps apart aren't run together");
+  assertEquals(snapWords("moon leaf tea", W).fixed, [{ from: "moon leaf tea", to: "Moonleaf Tea" }]);
+});
+
+Deno.test("words that only sound like the business's are put back when the run can't be anything else (phonetic.ts)", () => {
+  const W = ["Moonleaf Tea", "Seller's permit", "health permit", "Marcus", "Flushing", "Chenpincun"];
+  const snap = (t: string) => snapWords(t, W).text;
+  assertEquals(snap("file my cellar permit for the store"), "file my Seller's permit for the store", "a term with one word heard as a sound-alike");
+  assertEquals(snap("open moon leave tea in queens"), "open Moonleaf Tea in queens", "a name heard as other words, the term's own word kept");
+  assertEquals(snap("ask oh delia"), "ask Odelia", "Odelia, always known, heard as two words");
+  assertEquals(snap("renew the l l c"), "renew the LLC", "letters everyone spells out, always known");
+  // what may be what was said stays as said
+  assertEquals(snap("the mark is wrong"), "the mark is wrong", "a little word in the run: never a name");
+  // found by running every FLEURS sentence through it (Dec 6): the consonants alone matched, the letters didn't
+  assertEquals(snap("as Smith et al found"), "as Smith et al found", "et al has Odelia's consonants, not her letters");
+  assertEquals(snap("Police said that the body"), "Police said that the body", "police said has Placetta's consonants, not its letters");
+  assertEquals(snap("the sign is flashing"), "the sign is flashing", "one word heard as another single word is the editor's to judge");
+  assertEquals(snap("renew the health permits"), "renew the health permits", "a plural the term hasn't is kept");
+  assertEquals(snap("help permit"), "help permit", "a different consonant is a different word");
+  // what was found, for choosing among the browser's guesses (src/speech.ts pickHeard)
+  assertEquals(snapWords("file the sellers permit in flushing", W).found, ["Seller's permit", "Flushing"]);
+  assertEquals(snapWords("nothing here", W).found, []);
+});
+
+Deno.test("what Odelia just asked goes to the ear and the editor as context; numbers are written as typed", async () => {
+  assert(contextFor("en", "What's the legal name of the business?").endsWith("Odelia just said: What's the legal name of the business?"));
+  assert(contextFor("yue", "公司嘅法定名稱係乜？").includes("Odelia 刚才说：公司嘅法定名稱係乜？"));
+  assertEquals(contextFor("en"), contextFor("en", "  "), "nothing asked: the plain context");
+  assert(openaiFields("en", [], undefined, undefined, "Which store?").some(([k, v]) => k === "prompt" && v.includes("Which store?")));
+  assert(polishSystem("en", []).includes("Numbers as a person types them"));
+  let seen = "";
+  await polishDictation(async (payload) => { seen = JSON.stringify(payload.messages); return { ok: true, data: { content: [{ type: "text", text: "旺角。" }] } }; }, "望角", "yue", ["旺角"], "", [], { asked: "你嘅新舖喺邊區？", alike: [{ from: "望角", to: "旺角" }] });
+  assert(seen.includes("Odelia's last message") && seen.includes("你嘅新舖喺邊區？"), "the question is there, marked as context");
+  assert(seen.includes("望角 → 旺角") && seen.includes("sound-alikes"), "a short sound-alike goes to the editor to judge");
 });

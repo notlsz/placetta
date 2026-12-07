@@ -77,6 +77,13 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-06, night: by hand (the founder: "even better ... 100x better accuracy"; "study linguistics, vowels,
+  consonants, similar sounds"). The business's words are put back before any model, also where they were heard as
+  sound-alikes: English by its consonants (Metaphone), Mandarin by the accents input methods allow for (z/zh, n/l, in/ing,
+  hu/f), Cantonese by Hong Kong's lazy sounds; Chrome is told the words to expect and the guess holding them is taken.
+  On the editor eval's everyday cases, with no model: 16.9% of words wrong as heard, 5.8% after (8.3% before tonight),
+  what's left being self-corrections, the editor's job. No right sentence of 1,486 is changed. The server's ears and
+  the editor still wait on keys only the founder can add.
 - 2026-12-06, evening: by hand (the founder: voice "100x more accurate ... like Wispr Flow"). Each language is heard by
   the server's best ear for it (gpt-transcribe, Azure's Cantonese, Wispr Flow's API), measured weekly on real speech;
   the browser's take is kept whole (restarted when Chrome stops, the last phrase settled on Done, three guesses a phrase

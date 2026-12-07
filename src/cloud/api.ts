@@ -1214,31 +1214,33 @@ export async function ttsAudio(ws: string, text: string, lang: string): Promise<
  *  meant to write, heard by Wispr Flow's API or Whisper and edited by a small model; lang auto detects (mixed Chinese and
  *  English, Cantonese); words: the business's own names and terms; before: what's already in the box. null when it
  *  can't be done here; the caller says so. */
-export type Dictated = { text: string; raw: string; by?: string };
+export type Dictated = { text: string; raw: string; by?: string; edited?: boolean };
 /** seconds: how long the clip is (the day's voice budget counts seconds); live: whether this browser can hear on its
  *  own ("0" lets the server use any ear it has). A clip the day's budget can't take comes back as "limit": the app
  *  hears with the browser from then on. */
-export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en" | "zh" | "yue"; words?: string[]; before?: string; seconds?: number; live?: boolean }): Promise<Dictated | "limit" | null> {
+export async function transcribe(ws: string, clip: Blob, o: { lang: "auto" | "en" | "zh" | "yue"; words?: string[]; before?: string; seconds?: number; live?: boolean; context?: string }): Promise<Dictated | "limit" | null> {
   const s = await getSession(); if (!s) return null;
   const form = new FormData();
   form.set("workspace_id", ws); form.set("lang", o.lang); form.set("words", (o.words ?? []).join("\n")); form.set("before", (o.before ?? "").slice(-1000));
   if (o.seconds) form.set("seconds", String(Math.round(o.seconds)));
+  if (o.context) form.set("context", o.context.slice(-400));
   form.set("live", o.live === false ? "0" : "1");
   form.set("audio", clip, "clip." + (/wav/.test(clip.type) ? "wav" : /mp4/.test(clip.type) ? "mp4" : /ogg/.test(clip.type) ? "ogg" : "webm"));
   const res = await net(`${URL_}/functions/v1/tts`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}` }, body: form }).catch(() => null);
   if (res?.status === 429) return "limit";
   if (!res?.ok) return null;
-  const j = await res.json().catch(() => null) as { text?: string; raw?: string; by?: string } | null;
-  return typeof j?.text === "string" ? { text: j.text, raw: typeof j.raw === "string" ? j.raw : j.text, by: j.by } : null;
+  const j = await res.json().catch(() => null) as { text?: string; raw?: string; by?: string; edited?: boolean } | null;
+  return typeof j?.text === "string" ? { text: j.text, raw: typeof j.raw === "string" ? j.raw : j.text, by: j.by, ...(typeof j.edited === "boolean" ? { edited: j.edited } : {}) } : null;
 }
-/** What the browser's own recognizer heard, edited the same way. null when the edit can't be had: keep what was heard. */
-export async function polishSpeech(ws: string, text: string, o: { lang: "auto" | "en" | "zh" | "yue"; words?: string[]; before?: string; alts?: string[] }, signal?: AbortSignal): Promise<string | null> {
+/** What the browser's own recognizer heard, edited the same way: the text, and whether the editor edited it (false: the
+ *  business's words were put back but no model answered). null when the server can't be reached: keep what was heard. */
+export async function polishSpeech(ws: string, text: string, o: { lang: "auto" | "en" | "zh" | "yue"; words?: string[]; before?: string; alts?: string[]; context?: string }, signal?: AbortSignal): Promise<{ text: string; edited: boolean } | null> {
   const s = await getSession(); if (!s) return null;
   const res = await net(`${URL_}/functions/v1/tts`, { method: "POST", signal, headers: { "content-type": "application/json", apikey: KEY, Authorization: `Bearer ${s.access_token}` },
-    body: JSON.stringify({ action: "polish", workspace_id: ws, text, lang: o.lang, words: o.words ?? [], before: (o.before ?? "").slice(-1000), alts: (o.alts ?? []).slice(0, 8) }) }).catch(() => null);
+    body: JSON.stringify({ action: "polish", workspace_id: ws, text, lang: o.lang, words: o.words ?? [], before: (o.before ?? "").slice(-1000), alts: (o.alts ?? []).slice(0, 8), context: (o.context ?? "").slice(-400) }) }).catch(() => null);
   if (!res?.ok) return null;
-  const j = await res.json().catch(() => null) as { text?: string } | null;
-  return typeof j?.text === "string" && j.text.trim() ? j.text : null;
+  const j = await res.json().catch(() => null) as { text?: string; edited?: boolean } | null;
+  return typeof j?.text === "string" && j.text.trim() ? { text: j.text, edited: j.edited !== false } : null;
 }
 /** Which ear the server hears each language with (src/speech.ts Ears): asked once a visit. */
 let earP: Promise<Ears> | null = null;

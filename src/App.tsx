@@ -90,6 +90,7 @@ import { ownerApprove } from "./cloud/owners";
 import { CollabCtx, useCollab } from "./Comments";
 import { TrustSync } from "./TrustShare";
 import { copyText } from "./clipboard";
+import { lastReply } from "./speech";
 
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
 const readKey = () => { try { return { key: localStorage.getItem(KEY) ?? "", model: localStorage.getItem(KEY_MODEL) ?? "" }; } catch { return { key: "", model: "" }; } };
@@ -326,6 +327,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const plan = cloud ? api.planOf(billing) : "monthly";
 
   const [feed, setFeed] = useState<FeedItem[]>(() => (cloud ? [] : initialFeed(view_, daysFromNow(0))));
+  // what Odelia said last: dictation hears a reply to it better (src/speech.ts lastReply)
+  const replyCtx = useMemo(() => lastReply(feed, lang === "zh"), [feed, lang]);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [step, setStep] = useState<Step | null>(null);
@@ -1764,7 +1767,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           )}
           <main className={"content" + (view === "overview" ? " wash" : "") + (chatPage ? " chatpage" : "")} ref={main}>{page}</main>
           {!panelOpen && !chatPage && view === "settings" && <div className="dockbar here-only"><OdeliaHere feed={feed} onOpenChat={openChat} reply /></div>}
-          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
+          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} lastReply={replyCtx} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
           {toast && <div className="toast" role="status">{toast}</div>}
           {phone && (
             <nav className="tabbar" aria-label={t("nav_more")}>

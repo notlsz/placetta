@@ -204,12 +204,14 @@ async function dictation(viewport) {
     window.__recs = recs;
     window.webkitSpeechRecognition = class {
       constructor() { this.lang = ""; this.maxAlternatives = 1; this.onresult = this.onend = this.onerror = null; recs.push(this); }
-      start() { this.started = true; }
+      // a recognizer that can't take the words to expect says so as it starts (window.__noPhrases)
+      start() { this.started = true; if (window.__noPhrases && this.phrases?.length) setTimeout(() => { this.onerror?.({ error: "phrases-not-supported" }); this.onend?.(); }, 0); }
       stop() { setTimeout(() => { this.onStop?.(); this.onend?.(); }, 250); }
       abort() { this.onend?.(); }
       emit(list) { this.onresult?.({ results: list.map(r => Object.assign(r.alts.map(t => ({ transcript: t })), { isFinal: r.isFinal })) }); }
     };
     window.SpeechRecognition = undefined;
+    window.SpeechRecognitionPhrase = class { constructor(phrase, boost) { this.phrase = phrase; this.boost = boost; } };
   });
   const page = await ctx.newPage();
   page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
@@ -227,6 +229,9 @@ async function dictation(viewport) {
   const first = await last(() => ({ n: window.__recs.length, lang: window.__recs.at(-1)?.lang, alts: window.__recs.at(-1)?.maxAlternatives }));
   if (first.alts !== 3) problems.push(`the recognizer is asked for ${first.alts} guesses a phrase, not 3`);
   if (first.lang !== "en-US") problems.push(`Auto on an English page with nothing written listens in ${first.lang}, not en-US`);
+  // the words to expect (Chrome 140+): the business's and Odelia's, each with a boost
+  const ph = await last(() => (window.__recs.at(-1)?.phrases ?? []).map(p => `${p.phrase}:${p.boost}`));
+  if (!ph.some(p => p.startsWith("Moonleaf Tea:")) || !ph.some(p => p.startsWith("Odelia:"))) problems.push(`the recognizer isn't told the business's words to expect (phrases: ${ph.slice(0, 4).join(", ") || "none"})`);
   await last(() => window.__recs.at(-1).emit([{ isFinal: true, alts: ["file my sellers permit", "file my seller's permit"] }]));
   await last(() => window.__recs.at(-1).onend());
   await page.waitForFunction(n => window.__recs.length > n, first.n, { timeout: 5000 }).catch(() => undefined);
@@ -238,7 +243,8 @@ async function dictation(viewport) {
   await page.waitForFunction(() => !document.querySelector(".voice"), null, { timeout: 8000 }).catch(() => undefined);
   await page.waitForFunction(() => [...document.querySelectorAll("textarea")].some(t => t.value.trim()), null, { timeout: 5000 }).catch(() => undefined);
   const said = await box.inputValue();
-  if (!/^File my sellers permit at the flushing store$/i.test(said.trim())) problems.push(`the box got "${said}", not the whole take with its last phrase settled`);
+  // the whole take, its last phrase settled, and the business's permit as the business spells it (snapWords)
+  if (said.trim() !== "File my Seller's permit at the flushing store") problems.push(`the box got "${said}", not the whole take with its last phrase settled and the business's words put back`);
   // Auto after a message in Chinese: Mandarin, though the page is in English
   await box.fill("帮我查一下卫生许可什么时候到期"); await box.press("Enter");
   // the microphone waits while she answers: try until a new take starts
@@ -250,6 +256,23 @@ async function dictation(viewport) {
   const zh = (await last(() => window.__recs.length)) === before ? "no new take" : await last(() => window.__recs.at(-1)?.lang);
   if (zh !== "zh-CN") problems.push(`Auto after a message in Chinese listens in ${zh}, not zh-CN`);
   await page.keyboard.press("Escape");
+  // a recognizer that can't take the words to expect: the take goes on without them, and of a phrase's guesses the
+  // one holding the business's name is taken (moon lead tea is no sound-alike snapWords would put back)
+  await page.waitForFunction(() => !document.querySelector(".voice"), null, { timeout: 8000 }).catch(() => undefined);
+  await box.fill("").catch(() => undefined);
+  await last(() => { window.__noPhrases = true; });
+  const n0 = await last(() => window.__recs.length);
+  for (let i = 0; i < 10 && (await last(() => window.__recs.length)) === n0; i++) {
+    await box.click().catch(() => {}); await page.keyboard.press("Control+Shift+Space"); await page.waitForTimeout(600);
+  }
+  const went = await page.waitForFunction(n => window.__recs.length >= n + 2 && window.__recs.at(-1).started && !(window.__recs.at(-1).phrases?.length), n0, { timeout: 8000 }).then(() => true, () => false);
+  if (!went) problems.push("a recognizer that can't take the words to expect ended the take instead of going on without them");
+  else {
+    await last(() => { const r = window.__recs.at(-1); r.onStop = () => r.emit([{ isFinal: true, alts: ["renew the sign for moon lead tea", "renew the sign for Moonleaf Tea"] }]); });
+    await page.keyboard.press("Enter");
+    const got = await page.waitForFunction(() => [...document.querySelectorAll("textarea")].some(t => t.value.trim()), null, { timeout: 8000 }).then(() => box.inputValue(), () => "");
+    if (got.trim() !== "Renew the sign for Moonleaf Tea") problems.push(`after phrases-not-supported the box got "${got}", not the guess holding the business's name`);
+  }
   await mic.close();
   return problems;
 }

@@ -49,6 +49,7 @@ export function polishSystem(lang: DictLang, words: string[]): string {
     "- Remove filler (um, uh, er, like and you know used as filler, I mean as a hesitation, 嗯, 呃, 额, 那个 and 就是 used as filler, 咁 and 即係 used as filler) and false starts.",
     "- When they correct themselves, keep only the correction: \"at 5, actually 6\" is \"at 6\"; \"not Friday, the following Monday\" is \"Monday\"; \"end of week, sorry, end of day Thursday\" is \"end of day Thursday\"; \"周五，不对，周一\" is \"周一\"; \"唔係，係星期一\" is \"星期一\".",
     "- A word said twice in a row once. Add punctuation, capitals and paragraph breaks. Something they list becomes a numbered list.",
+    "- Numbers as a person types them: dates, times, money, phone numbers, addresses and form numbers in digits (\"March 15\", \"$1,060\", \"136-20 38th Ave\", \"DE 1\", \"I-129\"), unless they're part of a name.",
     "- Chinese, Cantonese and English stay as they were spoken, mixed in one sentence when they mixed them. Cantonese stays Cantonese (係, 唔, 咗, 嘅, 冇), never rewritten as Mandarin." + (lang === "zh" ? " Chinese in simplified characters." : lang === "yue" ? " Cantonese in traditional characters." : ""),
     words.length ? `- These are the business's own names and terms. Write one exactly as it is here only where what was said sounds like it; never put one in where it wasn't said: ${words.join("; ")}` : "",
     "Reply with the text only: no quotes, no notes, nothing before or after it.",
@@ -84,15 +85,18 @@ export function altsOf(v: unknown, heard: string): string[] {
 /** Clean one dictation. null when the model can't or answers with something that isn't an edit. alts: the browser's
  *  other guesses for parts of what was said (its n-best), for the editor to take where one fits the business's words or
  *  the sentence better, the way a second ear does. */
-export async function polishDictation(model: Model, heard: string, lang: DictLang, words: string[], before = "", alts: string[] = []): Promise<{ text: string; tokensIn: number; tokensOut: number } | null> {
+export async function polishDictation(model: Model, heard: string, lang: DictLang, words: string[], before = "", alts: string[] = [], more: { asked?: string; alike?: { from: string; to: string }[] } = {}): Promise<{ text: string; tokensIn: number; tokensOut: number } | null> {
   const said = String(heard ?? "").trim().slice(0, 4000);
   if (!said) return null;
+  // what they're answering (Odelia's last message) and what's already in the box: context only, never repeated
+  const asked = (more.asked ?? "").trim() ? `Odelia's last message, which this is likely a reply to (context only, don't repeat it): ${more.asked!.trim().slice(-400)}\n\n` : "";
   const context = before.trim() ? `Text already in the box before this (context only, don't repeat it): ${before.trim().slice(-400)}\n\n` : "";
   const guesses = alts.length ? `\n\nThe recognizer's other guesses for parts of it (take one only where it fits what was said better, never add one): ${alts.join(" | ")}` : "";
+  const alike = (more.alike ?? []).length ? `\n\nThese may be the business's words heard as sound-alikes (change one only where the sentence means the business's word): ${more.alike!.map((a) => `${a.from} → ${a.to}`).join("; ")}` : "";
   const out = await model({
     max_tokens: Math.min(2000, 200 + Math.ceil(said.length / 2)),
     system: polishSystem(lang, words),
-    messages: [{ role: "user", content: `${context}What they said:\n${said}${guesses}` }],
+    messages: [{ role: "user", content: `${asked}${context}What they said:\n${said}${guesses}${alike}` }],
   }).catch(() => null);
   if (!out?.ok || !out.data) return null;
   const content = (out.data.content as { type: string; text?: string }[] | undefined) ?? [];
@@ -153,7 +157,12 @@ export function earConfig(has: (e: EarName) => boolean): { stt: EarName | "none"
   return { stt: ears.auto ?? ears.en ?? ears.zh ?? ears.yue ?? "none", ears, any: anyEars("auto", has)[0] ?? null };
 }
 
-/** A line of context for an ear that takes one, in the language spoken: what kind of talk this is. */
+/** A line of context for an ear that takes one, in the language spoken: what kind of talk this is, and what Odelia just
+ *  asked when there's a question to answer. */
+export function contextFor(lang: DictLang, asked = ""): string {
+  const q = asked.replace(/\s+/g, " ").trim().slice(-300);
+  return contextLine(lang) + (q ? (lang === "zh" || lang === "yue" ? ` Odelia 刚才说：${q}` : ` Odelia just said: ${q}`) : "");
+}
 export function contextLine(lang: DictLang): string {
   return lang === "zh" ? "一位店主在对 Odelia 口述消息。Odelia 是帮企业办理营业执照和各类许可证的助手。"
     : lang === "yue" ? "以下係一位老闆用廣東話對 Odelia 講嘅說話。Odelia 係幫公司申請牌照同許可證嘅助手。"
@@ -171,10 +180,10 @@ export const OPENAI_STT_URL = "https://api.openai.com/v1/audio/transcriptions";
 export const OPENAI_STT_MODEL = "gpt-transcribe";
 /** The languages hinted: one when one was chosen, English and Chinese for mixed speech. Cantonese is hinted as yue. */
 export const openaiLanguages = (lang: DictLang): string[] => (lang === "en" ? ["en"] : lang === "zh" ? ["zh"] : lang === "yue" ? ["yue"] : ["en", "zh"]);
-export function openaiFields(lang: DictLang, words: string[], model = OPENAI_STT_MODEL, languages = openaiLanguages(lang)): [string, string][] {
+export function openaiFields(lang: DictLang, words: string[], model = OPENAI_STT_MODEL, languages = openaiLanguages(lang), asked = ""): [string, string][] {
   const out: [string, string][] = [["model", model]];
   for (const l of languages) out.push(["languages[]", l]);
-  out.push(["prompt", contextLine(lang)]);
+  out.push(["prompt", contextFor(lang, asked)]);
   for (const k of listenFor(words)) out.push(["keywords[]", k]);
   return out;
 }
@@ -213,3 +222,7 @@ export function clipSeconds(bytes: number, type: string, said: unknown): number 
   const s = Number(said);
   return Math.min(120, Math.max(1, Math.ceil(Math.max(Number.isFinite(s) ? s : 0, est))));
 }
+
+// The business's own words put back where they were heard apart or as sound-alikes, before any model: wordsnap.ts,
+// shared with the app (which may not load this file: the editor's instructions are here).
+export { ALWAYS_WORDS, snapWords } from "./wordsnap.ts";

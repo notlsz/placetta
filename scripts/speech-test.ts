@@ -1,7 +1,7 @@
 // npm run test:speech: what talking to Odelia leaves in the message box, and what it costs.
 //   1. cleanSpeech takes out um, uh, 嗯 and 呃 and a word said twice, and leaves every other word as said
 //   2. the voice-note path (Whisper on Groq) stays far under the founder's $1 a store a month for voice, at heavy use
-import { appleEar, autoLang, cleanSpeech, dictationRoute, dictationWords, joinHeard, newTerms, readResults, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
+import { appleEar, autoLang, cleanSpeech, dictationRoute, dictationWords, joinHeard, lastReply, newTerms, pickHeard, readResults, snapWords, typedTerms, recognizerTag, sttCost, STT_DAILY_SECONDS, STT_USD_PER_HOUR, wantsWav, wavBytes, type Ear, type VoiceLang } from "../src/speech";
 
 let failed = 0, passed = 0;
 const eq = (got: string, want: string, what: string) => { if (got === want) passed++; else { failed++; console.error(`  FAIL ${what}\n    got  ${JSON.stringify(got)}\n    want ${JSON.stringify(want)}`); } };
@@ -19,6 +19,12 @@ eq(cleanSpeech("呃 帮我查一下卫生许可。嗯，什么时候到期", "zh
 eq(cleanSpeech("那个营业执照就是下个月到期", "zh"), "那个营业执照就是下个月到期", "那个 and 就是 carry meaning and stay");
 eq(cleanSpeech("", "en"), "", "nothing said");
 eq(cleanSpeech("um uh", "en"), "", "only filler");
+eq(cleanSpeech("renew the l l c", "en"), "Renew the l l c", "letters spelled out are never a word said twice");
+eq(cleanSpeech("call 5 5 5 1 2 1 2", "en"), "Call 5 5 5 1 2 1 2", "digits said one by one are never a word said twice");
+eq(cleanSpeech("I I think so", "en"), "I think so", "a stammered I is");
+eq(cleanSpeech("whats due and dont forget the sign", "en"), "What's due and don't forget the sign", "a contraction's lost apostrophe is put back");
+eq(cleanSpeech("its fine were ready lets go", "en"), "Its fine were ready lets go", "never where the word without one is a word");
+eq(cleanSpeech("send the IM log", "en"), "Send the IM log", "never an acronym");
 
 console.log("2. cost");
 const perMinute = sttCost(60);
@@ -84,6 +90,13 @@ const rr = readResults([{ isFinal: true, alts: ["file my sellers permit", "file 
 eq(rr.final, "file my sellers permit for Moonleaf", "settled phrases are kept, in order");
 eq(rr.interim, " T", "what's still being heard is apart");
 eq(rr.alts.join(" | "), "file my seller's permit | file my cellar permit | for moon leaf", "the other guesses for settled phrases go to the editor");
+const W = ["Moonleaf Tea", "Seller's permit", "陈品村"];
+eq(readResults([{ isFinal: true, alts: ["file my cellar permit", "file my seller's permit"] }], W).final, "file my seller's permit", "the guess holding the business's word is taken");
+eq(readResults([{ isFinal: true, alts: ["file my cellar permit", "file my seller's permit"] }], W).alts.join(" | "), "file my cellar permit", "and the browser's first goes to the editor");
+eq(pickHeard(["open moon leaf tea", "open moon leaf t"], W), 0, "a tie keeps the browser's first");
+eq(pickHeard(["帮我查陈频村", "帮我查陈品村"], W), 1, "a Chinese name too");
+eq(pickHeard(["file it"], W), 0, "one guess: nothing to choose");
+eq(readResults([{ isFinal: false, alts: ["file my cellar", "file my seller's permit"] }], W).interim, "file my cellar", "what's still being heard isn't chosen for");
 eq(joinHeard("file my permit", "and the sign"), "file my permit and the sign", "two sessions in English: a space between");
 eq(joinHeard("帮我申请", "营业执照"), "帮我申请营业执照", "two sessions in Chinese: none between");
 eq(joinHeard("", "  start"), "start", "the first session");
@@ -93,6 +106,19 @@ eq(autoLang(["what's due this week", "file the health permit"], "zh"), "en", "a 
 eq(autoLang([], "zh"), "zh", "nothing written yet: the page's language");
 eq(autoLang(["ok"], "en"), "en", "too little to tell: the page's language");
 eq(autoLang(["Please file the EIN for 陈品村 LLC today"], "en"), "en", "English with a Chinese name: English");
+
+console.log("5. more of the business's own words, and what Odelia just asked");
+const typed = typedTerms(["Can you file the DBA for Golden Dragon Tea LLC", "send DE 1 and I-129 to my accountant", "我们在法拉盛开店", "OK thanks"]);
+for (const w of ["Golden Dragon Tea LLC", "DBA", "DE 1", "I-129"]) ok(typed.includes(w), `typed: ${w} is learned from what they wrote`);
+ok(!typed.includes("Can") && !typed.includes("OK"), "a sentence's first word and OK aren't names");
+const rich = dictationWords({ business: { en: "Moonleaf Tea" }, entities: [{ name: "Moonleaf Tea Holdings LLC" }], stores: [{ name: { en: "Flushing" }, address: "136-20 38th Ave, Flushing, NY 11354" }],
+  facts: [{ label: { en: "Owner" }, value: { en: "Mei Chen" } }, { label: { en: "EIN" }, value: { en: "12-3456789" } }, { label: { en: "Legal name" }, value: { en: "Moonleaf Tea Holdings LLC" } }] }, ["Golden Dragon Tea LLC"]);
+for (const w of ["Moonleaf Tea Holdings LLC", "Mei Chen", "136-20 38th Ave", "Golden Dragon Tea LLC"]) ok(rich.includes(w), `the words include ${w}`);
+ok(!rich.includes("12-3456789"), "an ID number is never a word to listen for");
+eq(lastReply([{ kind: "user" }, { kind: "turn", reply: { text: [{ en: "What's the legal name?", zh: "公司的法定名称是什么？" }] } }, { kind: "user" }], false), "What's the legal name?", "what Odelia said last");
+eq(lastReply([{ kind: "turn", reply: { text: [{ en: "Which store?", zh: "哪家门店？" }] } }], true), "哪家门店？", "in the page's language");
+eq(lastReply([], false), "", "nothing said yet");
+eq(snapWords("file for moon leaf tea", ["Moonleaf Tea"]).text, "file for Moonleaf Tea", "the browser's take gets the business's words back before anything else");
 
 console.log(failed ? `\ntest:speech FAILED: ${failed} of ${passed + failed}` : `\ntest:speech: all ${passed} checks passed`);
 process.exit(failed ? 1 : 0);

@@ -13,16 +13,33 @@
 const FILLER_EN = /\b(?:u+m+|u+h+m*|e+r+m*|h+m+|a+h+)\b[,.]?\s*/gi;
 const FILLER_ZH = /(?:^|(?<=[，。！？\s]))[嗯呃额]+[，,。\s]*/g;
 
+/** Contractions a recognizer can write without their apostrophe, where the word without one is no other word ("its",
+ *  "were", "well", "ill", "lets" and "shed" are words, so they stay as heard). */
+const CONTRACTED: Record<string, string> = {
+  whats: "what's", thats: "that's", theres: "there's", heres: "here's", wheres: "where's", whos: "who's", hows: "how's",
+  dont: "don't", doesnt: "doesn't", didnt: "didn't", isnt: "isn't", arent: "aren't", wasnt: "wasn't", werent: "weren't",
+  cant: "can't", wont: "won't", couldnt: "couldn't", shouldnt: "shouldn't", wouldnt: "wouldn't", havent: "haven't",
+  hasnt: "hasn't", hadnt: "hadn't", youre: "you're", theyre: "they're", youve: "you've", weve: "we've", theyve: "they've",
+  ive: "I've", im: "I'm", youll: "you'll", theyll: "they'll", itll: "it'll", shes: "she's", hes: "he's",
+};
+
 /** Cleans a transcript: drops filler sounds and words said twice in a row ("the the"), tidies spaces and punctuation,
- *  and starts English with a capital. Leaves everything else exactly as said. */
+ *  puts back an apostrophe a contraction lost, and starts English with a capital. Leaves everything else exactly as
+ *  said: letters spelled out ("l l c") and digits ("5 5 5 1 2 1 2") are never a word said twice. */
 export function cleanSpeech(text: string, lang: "en" | "zh"): string {
   let s = String(text ?? "").replace(/\s+/g, " ").trim();
   if (!s) return "";
   s = s.replace(FILLER_ZH, "");
   s = s.replace(FILLER_EN, "");
-  // a word said twice in a row, a slip of the tongue (but not "that that" across a comma)
-  s = s.replace(/\b(\w+)(\s+\1\b)+/gi, (m, w: string) => (/^(had|that)$/i.test(w) ? m : w));
+  // a word said twice in a row, a slip of the tongue (but not "that that" across a comma, a letter spelled out, a digit)
+  s = s.replace(/(?<![\p{L}\p{N}'’])(\p{L}[\p{L}'’]*)(?:\s+\1)+(?![\p{L}\p{N}'’])/giu, (m, w: string) => (/^(had|that)$/i.test(w) || (w.length === 1 && !/^[ai]$/i.test(w)) ? m : w));
   s = s.replace(/\s+([,.?!，。？！])/g, "$1").replace(/([,，])\1+/g, "$1").replace(/^[,，.。\s]+/, "").replace(/\s{2,}/g, " ").trim();
+  if (lang === "en") s = s.replace(/\b[A-Za-z]+\b/g, (w) => {
+    const c = CONTRACTED[w.toLowerCase()];
+    // as heard in lowercase or with a capital; never an acronym (IM)
+    if (!c || (w !== w.toLowerCase() && w.slice(1) !== w.slice(1).toLowerCase())) return w;
+    return w[0] === w[0].toUpperCase() ? c[0].toUpperCase() + c.slice(1) : c;
+  });
   if (lang === "en" && /^[a-z]/.test(s)) s = s[0].toUpperCase() + s.slice(1);
   if (lang === "en") s = s.replace(/\bi\b/g, "I");
   return s;
@@ -58,6 +75,9 @@ export const STT_MIN_SECONDS = 1;
 export const STT_DAILY_SECONDS = 20000 / 20;
 export const sttCost = (seconds: number) => (Math.max(STT_MIN_SECONDS, seconds) / 3600) * STT_USD_PER_HOUR;
 
+import { snapWords } from "../supabase/functions/_shared/wordsnap.ts";
+export { snapWords };
+
 /* ---------- Wispr Flow's way (supabase/functions/_shared/dictation.ts): the language spoken, the business's own words,
    words learned from the person's own edits, and the clip as Wispr's API wants it ---------- */
 
@@ -89,18 +109,49 @@ export type Heard = { text: string; alts: string[] };
 /** One result of a browser recognition session: settled or still being heard, and its guesses, best first. */
 export type SRResult = { isFinal: boolean; alts: string[] };
 /** A session's results read the way the editor needs them: the settled text, what's still being heard, and the other
- *  guesses for the settled phrases (the n-best), each different from the one taken. Pure, so it's tested. */
-export function readResults(results: SRResult[]): { final: string; interim: string; alts: string[] } {
+ *  guesses for the settled phrases (the n-best), each different from the one taken. A settled phrase is taken as the
+ *  guess that holds the most of the business's words (pickHeard), the browser's first otherwise. Pure, so it's tested. */
+export function readResults(results: SRResult[], words: string[] = []): { final: string; interim: string; alts: string[] } {
   let final = "", interim = "";
   const alts: string[] = [];
   for (const r of results) {
-    const top = r.alts[0] ?? "";
+    let list = r.alts;
+    if (r.isFinal && list.length > 1 && words.length) {
+      const k = pickHeard(list, words);
+      if (k > 0) list = [list[k], ...list.filter((_, j) => j !== k)];
+    }
+    const top = list[0] ?? "";
     if (r.isFinal) {
       final += top;
-      for (const a of r.alts.slice(1)) { const t = a.trim(); if (t && t !== top.trim() && !alts.includes(t)) alts.push(t); }
+      for (const a of list.slice(1)) { const t = a.trim(); if (t && t !== top.trim() && !alts.includes(t)) alts.push(t); }
     } else interim += top;
   }
   return { final, interim, alts: alts.slice(0, 8) };
+}
+
+/** Of a settled phrase's guesses, the one holding the most of the business's words: a word heard as itself counts two,
+ *  one only heard as a sound-alike (snapWords would put it back) one. Chrome's first guess often spells a name as the
+ *  common words it sounds like and its second gets the name; the first is kept unless another holds more. Pure. */
+const squash = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+let pickFor: string[] | null = null;
+const picked = new Map<string, number>();
+export function pickHeard(guesses: string[], words: string[]): number {
+  if (guesses.length < 2 || !words.length) return 0;
+  // a settled phrase is asked again on every result after it: once is enough
+  if (pickFor !== words) { pickFor = words; picked.clear(); }
+  const memo = guesses.join("\n");
+  const was = picked.get(memo);
+  if (was != null) return was;
+  const han = words.filter(w => /^\p{Script=Han}{2,8}$/u.test(w));
+  const score = (g: string) => {
+    const r = snapWords(g, words);
+    return 2 * r.found.length - r.fixed.filter(f => squash(f.from) !== squash(f.to)).length + 2 * han.filter(w => g.includes(w)).length;
+  };
+  let best = 0, top = score(guesses[0]);
+  for (let k = 1; k < guesses.length; k++) { const s = score(guesses[k]); if (s > top) { top = s; best = k; } }
+  if (picked.size > 500) picked.clear();
+  picked.set(memo, best);
+  return best;
 }
 /** Two stretches of what was heard, put together: a space between Latin words, none between Chinese characters. */
 export function joinHeard(a: string, b: string): string {
@@ -175,19 +226,56 @@ export function learnWords(heard: string, sent: string) {
   try { localStorage.setItem(LW_KEY, JSON.stringify(all)); } catch { /* learned for the visit */ }
 }
 
-/** The business's own names and terms, for the ear and the editor: its name, its stores and their cities, each
- *  permit's short name and agency, the form numbers on them, and the words learned from the person's edits. */
-export function dictationWords(ws: { business?: { en: string; zh?: string }; stores?: { name: { en: string; zh?: string }; address?: string }[]; apps?: { name: { en: string; zh?: string }; agency: { en: string; zh?: string } }[] }): string[] {
+/** Names and codes the person typed to Odelia themselves (Wispr Flow learns from what you write as well as from your
+ *  edits): a capitalized name or run of them, a code like I-129, DE 1 or 1099, a Chinese name of two to six characters
+ *  between punctuation. Pure, so it's tested. */
+export function typedTerms(texts: string[]): string[] {
+  const out: string[] = [];
+  const add = (t: string) => { const x = t.trim(); if (x.length >= 2 && x.length <= 40 && !out.some(o => o.toLowerCase() === x.toLowerCase())) out.push(x); };
+  for (const text of texts.slice(-20)) {
+    // a name in the middle of a sentence (a capital after a lowercase word), never the sentence's first word alone
+    for (const m of text.matchAll(/(?<=[a-z,]\s)[A-Z][\p{L}'’&]+(?:\s+(?:[A-Z][\p{L}'’&]+|LLC|Inc\.?|Co\.?))*/gu)) add(m[0]);
+    for (const m of text.matchAll(/\b(?:[A-Z]{2,6}(?:[- ]?\d+[A-Z]?)?|[A-Z]{1,4}-\d+[A-Z\d-]*|\d{3,4}-[A-Z]{1,4})\b/g)) if (!/^(I|A|OK|AM|PM)$/.test(m[0])) add(m[0]);
+  }
+  return out.slice(0, 40);
+}
+
+/** The business's own names and terms, for the ear and the editor: its name, Odelia's, its legal entities, its stores (their
+ *  names, cities and street lines), each permit's short name, form numbers and agency, the business facts that are
+ *  names (the legal name, a DBA, the owner), the names and codes the person has typed, and the words learned from their
+ *  edits. Pure apart from the learned words, so it's tested. */
+type WordsWs = { business?: { en: string; zh?: string }; stores?: { name: { en: string; zh?: string }; address?: string }[]; apps?: { name: { en: string; zh?: string }; agency: { en: string; zh?: string } }[];
+  entities?: { name: string }[]; facts?: { label: { en: string }; value: { en: string; zh?: string } }[] };
+export function dictationWords(ws: WordsWs, typed: string[] = []): string[] {
   const out: string[] = [];
   const add = (s?: string) => { const t = (s ?? "").replace(/\s*\([^)]*\)\s*/g, " ").trim(); if (t && t.length <= 60 && !out.some(x => x.toLowerCase() === t.toLowerCase())) out.push(t); };
   add(ws.business?.en); add(ws.business?.zh);
+  // the name said most: hers
+  add("Odelia");
+  for (const e of ws.entities ?? []) add(e.name);
   for (const w of learnedWords()) add(w);
-  for (const s of ws.stores ?? []) { add(s.name.en); add(s.name.zh); add(/,\s*([^,]+),\s*[A-Z]{2}\b/.exec(s.address ?? "")?.[1]); }
+  for (const s of ws.stores ?? []) {
+    add(s.name.en); add(s.name.zh);
+    const parts = (s.address ?? "").split(",").map(x => x.trim());
+    add(/,\s*([^,]+),\s*[A-Z]{2}\b/.exec(s.address ?? "")?.[1]); add(parts.length > 1 && parts[0].length <= 40 ? parts[0] : undefined);
+  }
+  for (const f of ws.facts ?? []) if (/legal name|business name|dba|doing business|owner|trade name|entity/i.test(f.label.en) && f.value.en.length <= 50 && !/\d{5}|@/.test(f.value.en)) { add(f.value.en); add(f.value.zh); }
+  for (const t of typed) add(t);
   for (const a of ws.apps ?? []) {
     for (const code of `${a.name.en}`.match(/\b(?:Form\s+)?[A-Z]{1,4}-\d+[A-Z]?\b|\bI-\d{2,3}\b/g) ?? []) add(code.replace(/^Form\s+/, ""));
-    add(a.agency.en.match(/\(([A-Z]{2,8})\)/)?.[1]); add(a.name.en.length <= 40 ? a.name.en : undefined); add(a.agency.zh && a.agency.zh.length <= 16 ? a.agency.zh : undefined);
+    add(a.agency.en.match(/\(([A-Z]{2,8})\)/)?.[1]); add(a.name.en.length <= 40 ? a.name.en : undefined); add(a.name.zh && a.name.zh.length <= 12 ? a.name.zh : undefined); add(a.agency.zh && a.agency.zh.length <= 16 ? a.agency.zh : undefined);
   }
   return out.slice(0, 80);
+}
+
+/** What Odelia said last, for the ear and the editor: a reply is usually the answer to her question ("Yes, Moonleaf Tea
+ *  LLC" after "What's the legal name?"), and the question tells which words to expect. */
+export function lastReply(feed: { kind: string; reply?: { text: { en: string; zh: string }[] } }[], zh: boolean): string {
+  for (let i = feed.length - 1; i >= 0; i--) {
+    const r = feed[i].reply;
+    if (feed[i].kind === "turn" && r?.text?.length) return r.text.map(x => (zh ? x.zh || x.en : x.en)).join(" ").replace(/\s+/g, " ").trim().slice(-400);
+  }
+  return "";
 }
 
 /** A 16-bit PCM WAV file of one channel of samples. Pure, so it's tested. */

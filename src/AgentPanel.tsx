@@ -32,6 +32,7 @@ import { hasReplay } from "./replay";
 import { elapsed, reveal, stepTimes } from "./cloud/runFeed";
 import { headline, todos } from "./doNext";
 import "./panel-clean.css";
+import { lastReply } from "./speech";
 
 /* Less is more (the founder, on this screen): the owner says what they need, Odelia does the permit work, they approve.
    So the panel shows only that: the message box, her reply and live status, the Approve and Upload she asks for, and one
@@ -117,7 +118,7 @@ export function AgentPanel({ feed, tts, mode, onHide, asked }: {
       </div>
       {asking && <AskSheet context={panelContext(feed)} onClose={() => setAsking(false)} />}
 
-      <div className="pn-dock"><Composer variant="panel" tts={tts} asked={asked} />{mode === "page" && !CLASSIC_STRIP && <p className="pn-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>
+      <div className="pn-dock"><Composer variant="panel" tts={tts} asked={asked} lastReply={lastReply(feed, lang === "zh")} />{mode === "page" && !CLASSIC_STRIP && <p className="pn-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>
     </aside>
   );
 }
