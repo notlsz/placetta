@@ -256,6 +256,30 @@
    "what": "company website finder",
    "lang": "es",
    "verified": "unverified"
+  },
+  {
+   "url": "https://www.gov.uk/apply-for-a-licence/personal-licence-to-sell-alcohol/watford/apply-1/form",
+   "country": "GB",
+   "agency": "Watford Borough Council (GOV.UK licensing)",
+   "what": "personal licence to sell alcohol application",
+   "lang": "en",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://www.gov.uk/apply-for-a-licence/food-premises-registration/lewisham/apply-1/form",
+   "country": "GB",
+   "agency": "London Borough of Lewisham (GOV.UK licensing)",
+   "what": "food business establishment registration",
+   "lang": "en",
+   "verified": "webfetch"
+  },
+  {
+   "url": "https://submit-form-to-defra.service.gov.uk/form/apply-for-authorisation-for-a-fish-mollusc-or-crustacean-farm",
+   "country": "GB",
+   "agency": "Defra (Fish Health Inspectorate)",
+   "what": "fish, mollusc or crustacean farm authorisation application",
+   "lang": "en",
+   "verified": "webfetch"
   }
  ]
 }
