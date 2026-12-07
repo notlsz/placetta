@@ -4791,3 +4791,38 @@ directors or phone lines, nor that a box measured in square feet takes an area a
 - A count goes only in a box for a count of the same thing (staff, seats, directors, phone lines), and never in a box
   that names a unit of area. A word for what is counted that boxes also use for other things (a director, a line) says
   what a count is of, never that a box asks for a count: "Director's address" takes no number.
+
+## 2026-12-07: a sixth blind set let 109 approved values into boxes they don't belong in: a flat abroad, a signer's boxes, a date beside a signature, and box words in Arabic and Spanish
+
+**What happened.** On 65 boxes from the forms of 15 more countries, collected blind for a German company and its South
+Korean director living in São Paulo, 109 approved values went into boxes they don't belong in, 81 once the fixes for
+the fifth set were in. The director's address, written with "apto 72", went
+whole into Somalia's "Postal Code:" and "Country:" and into the business's address boxes in Burkina Faso, Norfolk
+Island, Niue and Tuvalu. The company's number went into "Postal Code:", "Country of registration", "Place of
+registration", "FIRST YEAR OF OPERATION:" and Venezuela's "RIF:", which took the phones and the passport number too.
+Every approved date went into the "Date:" beside "Signature:" on Somalia's declaration. Tuvalu's "Phone Number of
+Person signing:" and its email box took the business's. The trading name went into the Northern Marianas' "Print
+applicant's name" and its resident agent's "Name:", Laos's "Name of parent Company" and Bonaire's "Wat is uw naam?";
+Spanish "DENOMINACION COMERCIAL" took the registered name and French "Dénomination" the trading name. Lebanon's
+"الشهرة التجارية" (trading name) and "الصفة" (position) took names, a number and a country, and Somalia's "Entity:" a
+person's names and position.
+
+**Why.** The words that mark a flat inside an address were English and a few others, so "apto", "appt", "кв." and their
+like left the address unread, and an address the filer can't read is one it can't keep out of a postcode. The "Code"
+of "Postal Code", the "No." of "road no." and the "of registration" of "Country of registration" read as asking for an
+ID, and an acronym alone ("RIF:") read as nothing. A signer, a registered agent and an accountant were read as names
+but not as someone other than the company or its director, and a bare "Date:" as any date. Arabic and Spanish words
+for a trading name, a position and a company, and French "Dénomination" for the registered name, were unknown.
+
+**Rules.**
+- A flat or office number is part of an address in every language forms are written in (apto, appt, кв., Wohnung,
+  despacho): read it, or the whole address goes into boxes for one part of it.
+- A box's words for what a value is about ("postal code", "road no.", "date of", "country of") don't make it an ID's
+  box. An acronym alone in a box ("RIF:", "NIT:") is a register's number, unless it is one that isn't (ZIP, TEL, DOB).
+- A box for a signer, a natural person, a registered agent, an accountant, an auditor, a lawyer or a notary takes none
+  of the company's phone, email or names, and a bare "Date:" beside "Signature:" is the day of signing, which no
+  approved date is.
+- The trading name goes in no box for an applicant, an entity, a parent, an employer or "you".
+- A place of registration asks where the company was registered, not where anyone lives or is a citizen, and a
+  "Country:" under a person's address heading is that person's.
+- An amount written the way the form writes amounts is still money, so it goes in no box that counts.

@@ -165,6 +165,24 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-07: a sixth blind set from 15 more countries, a flat abroad, a signer's boxes, box words in Arabic and Spanish
+
+A separate agent read 65 boxes from official forms of 15 countries and territories no earlier set used (Burkina Faso,
+Bonaire, the Republic of the Congo, the Falklands, Guam, Laos, Lebanon, the Northern Mariana Islands, Mauritania,
+Norfolk Island, Niue, Qatar, Somalia, Tuvalu, Venezuela), read only and blind, for a German company and its South
+Korean director living in São Paulo. Nothing was filed, submitted or signed; about 40 other places were dropped where
+a site refused the reader, kept its form behind a sign-in or a script, or had no form to read. Scored before any
+change: 33 of 46 boxes, 36 of 58 right values, and 109 of 284 approved values let into boxes they don't belong in (81
+with the two role-name fixes before it). After a flat abroad ("apto", "appt", "кв.") is read as
+part of an address, a box's kind is read in Arabic, Spanish, French and Portuguese, a signer's, an agent's and a
+signing date's boxes take none of the company's, the trading name goes in no applicant's or parent's box, and an
+amount goes in no box that counts: 35, 42 and 35. Across the other 18 sets: 602 boxes, 1,100 right values and 31 wrong
+values in, each unchanged, and the values let into boxes they don't belong in from 382 to 372. The set is
+test/fixtures/heldout-world-6.json; docs/LESSONS.md has the rules. Still open: 16 right values missed (a position or a
+nationality in the form's language, an amount written the French way, dates in an order the box doesn't print) and,
+of the 35, 10 that are plainly wrong (the business's address in boxes for local premises, the parent company's phone
+from the director's, the company's number in Norfolk Island's "ABN/ACN").
+
 ### 2026-12-07: half a name in no box for a whole one, no company's name for a contact person, a count of one thing
 
 Of the 402 approved values still let into boxes they are wrong for, 20 were plain mistakes: a director's given names or

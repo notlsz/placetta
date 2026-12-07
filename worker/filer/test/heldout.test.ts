@@ -106,6 +106,16 @@
 // contact person's box takes no company's name, "Bus." is the business's, and a box for a whole name takes no part of
 // a name approved in parts alone, and a count of employees goes in no box for directors, phone lines or an area, 45,
 // 47, 0 and 59 (and 402 values let in across all sets became 382).
+// heldout-world-6.json: 65 boxes from official forms of 15 more countries (Burkina Faso to Venezuela), collected blind
+// on 2026-12-07 for a German company and its South Korean director living in Brazil; scored before any change for it:
+// 33 of its 46 boxes, 36 of 58 right values, and 109 of its 284 values listed for another box let in (it lists no
+// value rewritten wrongly), 81 once the fixes for world-5 were in (the director's São Paulo flat in "Postal Code:"
+// and "Country:", the company's number in "Place of registration" and "RIF:", the trading name in "Print applicant's
+// name" and a resident agent's "Name:", every approved date in a declaration's "Date:" beside "Signature:", names and
+// a country in Lebanon's "الصفة" and "الشهرة التجارية"); after a flat abroad ("apto 72") is read as part of an address, a box's
+// kind is read in Arabic, Spanish, French and Portuguese, a signer's, an agent's and a signing date's boxes take none
+// of the company's, and a place of registration and a "Country:" under a person's address are read, 35, 42 and 35
+// (and world-5's 59 became 56, 382 across the other sets 372).
 // A whole approved value listed as wrong for a box is counted apart: any approved value may go in
 // any field, and which field is the model's call. It scores the value guard the way a filing uses it: may
 // this value go in this field? A right value refused is a filing that stops for nothing; a wrong value accepted is a
@@ -124,7 +134,7 @@ type Set = { approved: [string, string][]; items: Item[] };
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Set;
 // 1: collected first, with the rules written against it; 2: collected after, scored before any change for it
 // names: person-name boxes, collected before the name rules and scored on main first
-const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json"), "world-3": load("heldout-world-3.json"), "world-4": load("heldout-world-4.json"), "world-5": load("heldout-world-5.json") };
+const SETS: Record<string, Set> = { "1": load("heldout-fields.json"), "2": load("heldout-fields-2.json"), names: load("heldout-names.json"), addresses: load("heldout-addresses.json"), "addresses-2": load("heldout-addresses-2.json"), "addresses-intl": load("heldout-addresses-intl.json"), "addresses-intl-2": load("heldout-addresses-intl-2.json"), phones: load("heldout-phones.json"), values: load("heldout-values.json"), "values-2": load("heldout-values-2.json"), "values-3": load("heldout-values-3.json"), "values-4": load("heldout-values-4.json"), "values-5": load("heldout-values-5.json"), world: load("heldout-world.json"), "world-2": load("heldout-world-2.json"), "world-3": load("heldout-world-3.json"), "world-4": load("heldout-world-4.json"), "world-5": load("heldout-world-5.json"), "world-6": load("heldout-world-6.json") };
 const payloadOf = (set: Set): Payload => ({ fields: set.approved.map(([en, value]) => ({ label: { en, zh: en }, value })) });
 
 const control = (r: Raw, n: number): Control => ({ selector: `#c${n}`, tag: "input", type: "text", label: "", name: "", id: "", autocomplete: "", value: "", ...r });
@@ -537,8 +547,11 @@ test("held-out boxes from 15 more countries, collected blind: a box takes only a
     "pw-brt-tax001a-business-telephone: +47 21 09 44 61", "fo-taks-v01-virki-navn: Nour Amira", "fo-taks-v01-virki-navn: El-Masry",
     "me-poreska-uprava-jpr-skraceni-naziv-ime: Nour Amira", "me-poreska-uprava-jpr-skraceni-naziv-ime: El-Masry",
     // nor the count of employees in "How many directors will there be at incorporation?"
-    "sh-companies-registry-form1-number-of-directors: 18"]) assert.ok(!s.placed_in.includes(v), v);
-  assert.equal(s.placed_in.length, 59);
+    "sh-companies-registry-form1-number-of-directors: 18",
+    // nor the trading name in a box for the applicant's own name, nor a company's country in a director's residential
+    // country (world-6's rules)
+    "pw-brt-tax001a-applicant-name: Koyo", "tc-business-licence-form1-applicants-name: Koyo", "mm-dica-f5-director-residential-country: Japan"]) assert.ok(!s.placed_in.includes(v), v);
+  assert.equal(s.placed_in.length, 56);
   // a director's name approved in parts goes joined into a box for a person by role: "Director Name", "2. Contact
   // Person:", "Applicant's Name" over "Business Name", and a bare "Name" under "Details of applicant"
   for (const v of ["sb-ird-taa1a-schedule-director-name: Nour Amira El-Masry", "fm-roc-corporation-annual-report-contact-person: Nour Amira El-Masry",
@@ -546,6 +559,49 @@ test("held-out boxes from 15 more countries, collected blind: a box takes only a
   // what's left: dates written in a form's own order, a name in an order the box doesn't ask for, a company's name in a
   // box that also names a surname, a country of residence for a company, and a size band
   assert.equal(s.missed.length, 15);
+});
+
+test("held-out boxes from 15 more countries, collected blind: a flat abroad is part of an address, a box's kind is read in more languages, and a signer's, an agent's or a signing date's box takes none of the company's", () => {
+  const s = score("world-6");
+  assert.equal(s.fields_filled, 35);
+  assert.equal(s.right_allowed, 42);
+  // "apto 72" is a flat: the director's São Paulo address goes whole in no "Postal Code:", "Country:" or business's
+  // address box, and its postcode goes in "Postal Code:"
+  for (const v of ["so-sominvest-contact-postal-code: Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil",
+    "so-sominvest-contact-country: Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil", "bf-dgi-dibe1-adresse-du-siege: Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil",
+    "tv-registration-location-address: Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil",
+    // no company number in a postcode, a country of registration, a place of registration, a first year or "RIF:"
+    "so-sominvest-contact-postal-code: HRB 241876 B", "fk-figto-registration-country-of-registration: HRB 241876 B", "la-ipd-ro-place-of-registration: HRB 241876 B",
+    "mp-commerce-buslic-first-year-of-operation: HRB 241876 B", "ve-valencia-lae-rif: HRB 241876 B", "ve-valencia-lae-rif: +49 30 4403 2219", "ve-valencia-lae-rif: M48201937",
+    // no count in a first employee's date or a first year, no amount in a headcount
+    "bq-bcn0406-2a-datum-eerste-werknemer: 7", "mp-commerce-buslic-first-year-of-operation: 7", "la-ipd-ro-total-manpower: €25,000",
+    // a place of registration takes no country where someone lives or is a citizen, and the company's country goes in
+    // no "Country:" under the contact's residential address
+    "la-ipd-ro-place-of-registration: Brazil", "la-ipd-ro-place-of-registration: South Korea", "so-sominvest-contact-country: Germany",
+    // Lebanon's form M1: the trading name, the position and the register's number take none of the names or numbers
+    // that are not theirs, and the company's nationality none of the director's
+    "lb-mof-m1-shuhra-tijariya: Weidenhof Imkerei GmbH", "lb-mof-m1-shuhra-tijariya: Seo-yeon", "lb-mof-m1-shuhra-tijariya: HRB 241876 B",
+    "lb-mof-m1-al-sifa-signatory: Weidenhof Imkerei GmbH", "lb-mof-m1-al-sifa-signatory: Park", "lb-mof-m1-al-sifa-signatory: South Korea",
+    "lb-mof-m1-raqm-al-sijill-al-tijari: M48201937", "lb-mof-m1-al-jinsiya: South Korea", "qa-moci-investment-licence-investor-nationality: South Korea",
+    // the registered name and the trading name each in its own box, in Spanish and French
+    "ve-valencia-lae-denominacion-comercial: Weidenhof Imkerei GmbH", "mr-guichet-unique-iib-denomination: Weidenhof Honig",
+    // the trading name names no applicant, parent company, "you" or resident agent
+    "mp-commerce-buslic-print-applicants-name: Weidenhof Honig", "la-ipd-ro-name-of-parent-company: Weidenhof Honig", "bq-bcn0406-1b-uw-naam: Weidenhof Honig",
+    "mp-commerce-buslic-resident-agent-name: Weidenhof Honig", "mp-commerce-buslic-resident-agent-name: Weidenhof Imkerei GmbH",
+    // "Entity:" takes no person's name or position, a person signing none of the business's phone or email, and a
+    // "Date:" beside "Signature:" no approved date
+    "so-sominvest-declaration-entity: Seo-yeon", "so-sominvest-declaration-entity: General Manager", "so-sominvest-declaration-entity: Weidenhof Honig",
+    "tv-registration-phone-of-person-signing: +49 30 4403 2219", "tv-registration-email-of-person-signing: kontakt@weidenhof.example",
+    "so-sominvest-declaration-date: 2016-03-09", "so-sominvest-declaration-date: 2027-04-15", "so-sominvest-declaration-date: 1988-11-04"]) assert.ok(!s.placed_in.includes(v), v);
+  assert.equal(s.placed_in.length, 35);
+  // the postcode alone in "Postal Code:", and the company's nationality in Arabic or as a demonym where a company's
+  // boxes surround it
+  for (const v of ["so-sominvest-contact-postal-code: 01304-001", "lb-mof-m1-al-jinsiya: ألمانيا", "lb-mof-m1-al-jinsiya: ألمانية", "qa-moci-investment-licence-investor-nationality: German",
+    "qa-moci-investment-licence-investor-nationality: ألمانيا"]) assert.ok(!s.missed.includes(v), v);
+  // what's left: positions and nationalities in the form's language ("Gérant", "Directeur Général", "Sud-coréenne",
+  // "المدير العام", "Gerente General"), an amount written the French way, dates in an order the box doesn't print, a
+  // country's name in French inside an address, a city and country alone, and a first year of operation
+  assert.equal(s.missed.length, 16);
 });
 
 test("held-out boxes from 20 more countries, collected blind: which date a box asks for, in its country's order", () => {

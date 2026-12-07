@@ -1897,3 +1897,74 @@ test("a contact person's box takes no company's name, \"Bus.\" is the business's
   const G: Payload = { fields: [{ label: { en: "Director's given names", zh: "" }, value: "Nour Amira" }] };
   assert.ok(!!fieldFor("Nour Amira", G, box("Name"), [box("Name")], "https://www.example.gov/form"));
 });
+
+// blind world set 6: a German company whose director, a South Korean, lives in São Paulo
+const WH: Payload = { fields: [
+  ["Business name", "Weidenhof Imkerei GmbH"], ["Trading name", "Weidenhof Honig"], ["Country of incorporation", "Germany"], ["Company number", "HRB 241876 B"],
+  ["Date of incorporation", "2016-03-09"], ["Registered office address", "Schönhauser Allee 112, 10439 Berlin, Germany"], ["Business phone", "+49 30 4403 2219"],
+  ["Business email", "kontakt@weidenhof.example"], ["Director's given names", "Seo-yeon"], ["Director's family name", "Park"], ["Director's date of birth", "1988-11-04"],
+  ["Director's nationality", "South Korea"], ["Director's country of residence", "Brazil"], ["Director's residential address", "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil"],
+  ["Director's phone", "+55 11 98234 5170"], ["Director's passport number", "M48201937"], ["Director's position", "General Manager"], ["Number of employees", "7"],
+  ["Share capital", "€25,000"], ["Planned start of activity", "2027-04-15"],
+].map(([en, value]) => ({ label: { en, zh: "" }, value })) };
+
+test("a flat abroad is part of an address, a box's kind is read in more languages, and a signer, an agent or a signing date takes none of the company's (blind world set 6, 2026-12-07)", () => {
+  const ok = (v: string, c: Control, page: Control[] = [c]) => !!fieldFor(v, WH, c, page, "https://www.example.gov/form");
+  const home = "Rua Augusta 1508, apto 72, Consolação, São Paulo - SP, 01304-001, Brazil";
+  // "apto 72" is a flat, as "Appt 4" and "кв. 12" are: the address is read, so it goes in no "Postal Code:" or "Country:",
+  // and its postcode goes in the postcode's box
+  assert.equal(addressOf(home)?.zip, "01304-001");
+  assert.equal(addressOf("12 rue de la Paix, Appt 4, 69002 Lyon, France")?.unit, "Appt 4");
+  const addr = [box("Residential Address:"), box("Address Line 1:"), box("Address Line 2:"), box("Suburb/Town:"), box("Country:"), box("State:"), box("Postal Code:")];
+  assert.equal(ok(home, addr[4], addr), false);
+  assert.equal(ok(home, addr[6], addr), false);
+  assert.ok(ok("01304-001", addr[6], addr));
+  // a postcode's "code", a road's "no." and what a place or a country is of ask for no ID
+  for (const l of ["Postal Code:", "Country of registration", "Address of premises (including road no.):", "Place of registration"]) assert.equal(ok("HRB 241876 B", box(l)), false, l);
+  // the company's own country goes in no "Country:" under "Residential Address:", and a place of registration takes no
+  // country where someone lives or is a citizen
+  assert.equal(ok("Germany", addr[4], addr), false);
+  assert.ok(ok("Brazil", addr[4], addr));
+  for (const v of ["Brazil", "South Korea"]) assert.equal(ok(v, box("Place of registration")), false, v);
+  // a date of the first employee is no count; "Total manpower requirement" counts, so no amount goes in it, however
+  // the form writes amounts; one year takes no count and no company number; an acronym alone ("RIF:") is a
+  // register's number, not a phone
+  assert.equal(ok("7", box("2a Wat is de datum van indiensttreding van de eerste werknemer?")), false);
+  assert.equal(ok("€25,000", box("Total manpower requirement")), false);
+  assert.ok(ok("7", box("Total number of employees")));
+  assert.ok(ok("€25,000", box("Total capital")));
+  for (const v of ["7", "HRB 241876 B"]) assert.equal(ok(v, box("FIRST YEAR OF OPERATION:")), false, v);
+  assert.equal(ok("+49 30 4403 2219", box("RIF:")), false);
+  assert.ok(ok("+49 30 4403 2219", box("TEL:")));
+  // Lebanon's "الشهرة التجارية" is the trading name, "الصفة" a position, "رقم السجل التجاري" the company register's;
+  // Spanish "DENOMINACION COMERCIAL" the trading name and French "Dénomination" the registered one
+  assert.ok(ok("Weidenhof Honig", box("الشهرة التجارية")));
+  for (const v of ["Weidenhof Imkerei GmbH", "Seo-yeon", "Park", "HRB 241876 B"]) assert.equal(ok(v, box("الشهرة التجارية")), false, v);
+  for (const v of ["Seo-yeon", "Park", "Weidenhof Imkerei GmbH", "South Korea"]) assert.equal(ok(v, box("الصفة")), false, v);
+  assert.ok(ok("General Manager", box("الصفة")));
+  assert.equal(ok("M48201937", box("رقم السجل التجاري")), false);
+  assert.equal(ok("Weidenhof Imkerei GmbH", box("DENOMINACION COMERCIAL:")), false);
+  assert.ok(ok("Weidenhof Honig", box("DENOMINACION COMERCIAL:")));
+  assert.equal(ok("Weidenhof Honig", box("Dénomination :")), false);
+  // a nationality among a company's boxes is the company's (Lebanon's form M1, Qatar's investment licence)
+  const lb = [box("اسم الشركة"), box("الشهرة التجارية"), box("رقم السجل التجاري"), box("الجنسية"), box("مدة الشركة")];
+  assert.equal(ok("South Korea", lb[3], lb), false);
+  // the trading name names no applicant, entity, employer, parent company or "you"
+  for (const l of ["Print applicant's name", "Name of parent Company", "1b Wat is uw naam?", "Entity:", "Name of employer"]) assert.equal(ok("Weidenhof Honig", box(l)), false, l);
+  assert.ok(ok("Weidenhof Honig", box("DBA (assumed name)")));
+  // "Entity:" alone asks for the entity's name: no person's name or position
+  for (const v of ["Seo-yeon", "Park", "General Manager"]) assert.equal(ok(v, box("Entity:")), false, v);
+  assert.ok(ok("Weidenhof Imkerei GmbH", box("Entity:")));
+  // the person signing is a person: their phone and email boxes take none of the business's
+  assert.equal(ok("+49 30 4403 2219", box("Phone Number of Person signing:")), false);
+  assert.equal(ok("kontakt@weidenhof.example", box("Email address of person signing:", { type: "email" })), false);
+  assert.ok(ok("+55 11 98234 5170", box("Phone Number of Person signing:")));
+  // a bare "Date:" beside a signature is the day it is signed, which no approved date is
+  const decl = [box("Name:"), box("Designation:"), box("Entity:"), box("Signature:"), box("Date:", { type: "date" })];
+  for (const v of ["2016-03-09", "2027-04-15", "1988-11-04"]) assert.equal(ok(v, decl[4], decl), false, v);
+  assert.ok(ok("2016-03-09", box("Date of incorporation")));
+  // a registered agent's "Name:" takes none of the company's or the director's names
+  const agent = [box("If the applicant is a foreign corporation or a Non-CNMI resident, please specify the name of the registered/resident agent below."), box("Name:"), box("Mailing address:")];
+  for (const v of ["Weidenhof Imkerei GmbH", "Weidenhof Honig", "Park"]) assert.equal(ok(v, agent[1], agent), false, v);
+  assert.ok(ok("Weidenhof Imkerei GmbH", box("Name:"), [box("Name:")]));
+});
