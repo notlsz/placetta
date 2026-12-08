@@ -5460,6 +5460,7 @@ rows copied from a parent, so a copy carried the parent's page unseen. A copy is
 **The rule.** Every formation row, copied or written out, cites a page for its own kind: `test:lessons` reads the
 source of every formation row in DEST. A copy that has no page of its own carries a proof (`on(...)`), and a kind the
 state takes only on paper gets its own row and a paper note in the library, so its how never says online.
+
 ## 2026-12-08: a push straight to main left it red for a day, and the database change behind it never deployed
 
 **What happened.** d4c4392 (the company's address and founding year in the Organization data) went to main at 19:42 on
@@ -5475,3 +5476,18 @@ to scripts/seo/config.mjs doesn't look like a guide change.
 - After scripts/seo/config.mjs or anything a guide draws on changes, run `npm run guides` and commit
   scripts/guides-dates.json with the sitemaps and llms-full.txt it rewrites.
 - Whoever pushes to main reads main's CI to the end; a red main is fixed before anything else ships.
+
+## 2026-12-08: a filer test read an untyped value, and the server check failed in CI (caught before merge)
+
+**What happened.** The envelope test in `sign_paper_test.ts` read `ny.to.name` from `agencyLetter(...)`, which returns
+`Record<string, unknown>`. Deno's type check in CI's "Server function tests" stopped on it ("'ny.to' is of type
+'unknown'"), so PR 116 failed its functions job. The test itself passed here, because the local run strips types and
+never checks them.
+
+**The mistake.** A test file was pushed on the strength of a run that doesn't type-check, though this machine has a
+TypeScript compiler (`/opt/node22/bin/tsc`) that would have caught it.
+
+**The rule.** Before pushing a change under `supabase/functions/` or `src/`, type-check the changed files with the
+machine's own tsc on the branch and on main, and push only when the branch adds no error main doesn't have. Errors from
+modules this machine doesn't have (Deno, Node's types, npm packages) are on both and cancel out. A value a function
+returns as `unknown` is cast to the shape the test reads.
