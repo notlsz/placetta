@@ -10,10 +10,33 @@ import type { Address } from "./destinations.ts";
 
 export type Bi = { en: string; zh: string };
 
-export const lobAddress = (a: Address & { name: string }) => ({
-  name: a.name.slice(0, 40), address_line1: a.line1, ...(a.line2 ? { address_line2: a.line2 } : {}), address_city: a.city, address_state: a.state, address_zip: a.zip,
-  address_country: a.country ?? "US",
-});
+/** Lob prints an addressee on a name line and a company line, at most 40 characters each. */
+export const LOB_NAME = 40;
+
+/** An addressee's name on Lob's two name lines, whole: a name of 40 characters or fewer on the name line, a longer one
+    split where its own words break (after a comma when it can) over the name and the company line. Null when it
+    doesn't fit whole on the two: a letter never goes out with an agency's name cut short, as "New York Department of
+    State, Division o" or "NYS Department of Labor, Unemployment In" (the bug hunt, 2026-12-08). */
+export function envelopeName(name: string): { name: string; company?: string } | null {
+  const n = name.replace(/\s+/g, " ").trim();
+  if (!n) return null;
+  if (n.length <= LOB_NAME) return { name: n };
+  // the last break within 40 characters leaves the shortest second line, so it is the only one worth trying
+  for (const sep of [", ", " "]) {
+    const i = n.lastIndexOf(sep, LOB_NAME);
+    if (i > 0 && n.length - i - sep.length <= LOB_NAME) return { name: n.slice(0, i), company: n.slice(i + sep.length) };
+  }
+  return null;
+}
+
+/** The address Lob prints. Throws on a name that doesn't fit whole (envelopeName): pick() never mails such a row, and
+    sendMail checks before it claims the filing, so a throw here is a bug, never a letter with a name cut short. */
+export const lobAddress = (a: Address & { name: string }) => {
+  const who = envelopeName(a.name);
+  if (!who) throw new Error("The addressee's name doesn't fit whole on an envelope's two name lines.");
+  return { ...who, address_line1: a.line1, ...(a.line2 ? { address_line2: a.line2 } : {}), address_city: a.city, address_state: a.state, address_zip: a.zip,
+    address_country: a.country ?? "US" };
+};
 
 /** The Lob letter for a signing kit: to the owner, from Placetta, first class, held until sendAt. A return kit adds
     Lob's #9 return envelope (or a custom one, LOB_RETURN_ENVELOPE, such as a Business Reply envelope) and perforates the

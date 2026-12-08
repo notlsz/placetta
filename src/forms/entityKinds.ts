@@ -160,6 +160,15 @@ const PAPER: Record<string, { url?: string; why?: Bi }> = {
     why: B("the state's online registration doesn't offer this kind", "州的在线登记不提供此类实体") },
   "MD-lp": { url: "https://dat.maryland.gov/Pages/sdatforms.aspx",
     why: B("the state's online registration doesn't offer this kind", "州的在线登记不提供此类实体") },
+  // Arkansas's corporations forms page gives the benefit corporation's forms no ONLINE link, only PDFs (read 2026-12-07)
+  "AR-bc": { url: "https://www.sos.arkansas.gov/uploads/bcs/BenefitCorpArticlesIncorporation_2.pdf" },
+  // New York's page for each of these five kinds names only a mailing address, where the business corporation's and the
+  // LLC's offer online filing (read 2026-12-08); each url is the kind's own form
+  "NY-np": { url: "https://dos.ny.gov/certificate-incorporation-domestic-not-profit-corporations", why: B("the state's page for this kind gives only a mailing address", "州政府此类实体的页面仅列出邮寄地址") },
+  "NY-lp": { url: "https://dos.ny.gov/certificate-limited-partnership-domestic-limited-partnership", why: B("the state's page for this kind gives only a mailing address", "州政府此类实体的页面仅列出邮寄地址") },
+  "NY-llp": { url: "https://dos.ny.gov/certificate-registration-domestic-limited-liability-partnership", why: B("the state's page for this kind gives only a mailing address", "州政府此类实体的页面仅列出邮寄地址") },
+  "NY-pc": { url: "https://dos.ny.gov/certificate-incorporation-domestic-professional-service-corporation", why: B("the state's page for this kind gives only a mailing address", "州政府此类实体的页面仅列出邮寄地址") },
+  "NY-pllc": { url: "https://dos.ny.gov/articles-organization-professional-service-domestic-limited-liability-companies", why: B("the state's page for this kind gives only a mailing address", "州政府此类实体的页面仅列出邮寄地址") },
 };
 
 /** The library's entries for every kind row, with the state's office and portal from its company data. */
