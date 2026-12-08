@@ -86,24 +86,31 @@ export function pdf(title: string, sub: string, rows: [string, string][], notes:
 const conf = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return "PL-" + h.toString(36).toUpperCase().slice(0, 8); };
 const total = (a: Application) => a.fees.reduce((s, f) => s + f.amount, 0);
 
-export function applicationPdf(a: Application): Blob {
-  return pdf(`Your answers: ${a.name.en}`, `For ${a.form?.en ?? "the application"}, ${a.agency.en}. Enter these on the agency's own form, line by line.`,
-    a.fields.map(f => [f.label.en, f.value || "(not yet)"] as [string, string]),
-    [`Fee: ${a.fees.some(f => f.tbd) ? "set by the agency" : total(a) ? money(total(a)) : "No fee"}. ${a.feeNote?.en ?? ""}`, `File it on the agency's site: ${a.source.url}`],
-    "ANSWER SHEET - FILE ON THE AGENCY'S OWN FORM");
+/** The answer sheet ("Download your answers"): a PDF in every script, on as many pages as it takes, the fee in its own
+ *  currency (src/answerSheet.ts, loaded only when asked for); the same sheet as UTF-8 text when the PDF's fonts can't be
+ *  fetched, never a PDF with holes in it. The tiny writer below is ASCII only, so it never draws a customer's answers. */
+export async function applicationFile(a: Application): Promise<{ name: string; blob: Blob }> {
+  const s = await import("./answerSheet");
+  try { return { name: s.answerSheetName(a), blob: new Blob([await s.answerSheetPdf(a) as BlobPart], { type: "application/pdf" }) }; }
+  catch (e) {
+    if ((e as Error)?.name !== "PdfFontsUnavailable") throw e;
+    return { name: s.answerSheetName(a, "txt"), blob: new Blob([s.answerSheetText(a)], { type: "text/plain;charset=utf-8" }) };
+  }
 }
+/** An amount the ASCII writer can print: dollars as $, any other currency by its code ("GBP 450"), never a bare number. */
+const asciiMoney = (n: number, currency = "USD") => (currency.toUpperCase() === "USD" ? money(n) : `${currency.toUpperCase()} ${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`);
 
-export function docBlob(d: Doc, w: Workspace): { name: string; blob: Blob } {
+export async function docBlob(d: Doc, w: Workspace): Promise<{ name: string; blob: Blob }> {
   const app = d.app ? w.apps.find(a => a.id === d.app) : undefined;
   const base = d.name.replace(/\.[^.]+$/, "");
   if (d.tag.en === "Receipt" && app) {
     const paid = total(app);
     return { name: d.name, blob: pdf(`Receipt: ${app.name.en}`, `${app.agency.en}. Submitted by Placetta for Moonleaf Tea LLC.`, [
       ["Confirmation", conf(d.id)], ["Submitted", fmtStamp(d.at)], ["Application", app.name.en], ["Agency", app.agency.en],
-      ["Amount paid", paid ? money(paid) : "No fee"], ["Paid by", paid ? "You, on the agency's own payment page" : "-"], ["Status", "Received, in review"],
+      ["Amount paid", paid ? asciiMoney(paid, app.currency) : "No fee"], ["Paid by", paid ? "You, on the agency's own payment page" : "-"], ["Status", "Received, in review"],
     ], ["Keep this receipt with your records. Placetta watches the agency for a decision."]) };
   }
-  if (app && d.by === "agent") return { name: base + ".pdf", blob: applicationPdf(app) };
+  if (app && d.by === "agent") { const f = await applicationFile(app); return { name: base + f.name.slice(f.name.lastIndexOf(".")), blob: f.blob }; }
   return { name: base + ".pdf", blob: pdf(d.name, "Placeholder for a sample document in the Placetta demo workspace.", [
     ["File", d.name], ["Added", fmtStamp(d.at)], ["Added by", d.by === "you" ? "You" : d.by === "agent" ? "Placetta" : "Agency"], ...(app ? [["Used for", app.name.en] as [string, string]] : []),
   ], ["The real file would be stored here. In this sample, the content is a stand-in."]) };

@@ -334,5 +334,52 @@ section("status pages: the sample's links work the way an account's do");
   ok(!/doesn't make real links|不生成真实链接/.test(share) && /const T = cloud \? tapi : sampleTrust;/.test(share) && !/\{live &&/.test(share), "the sheet has no dead end in the sample: one set of calls, with an account or without");
 }
 
+/* ------------------------------- the answer sheet ------------------------------- */
+// 2026-12-07 (the bug hunt, from 2026-12-03's "never a PDF with holes in it"): "Download your answers" was drawn by the
+// ASCII-only writer in src/files.ts. Müller came out "Mller", a Chinese value as nothing, a £450 fee as "$450", every
+// line past the first page was dropped without a word, and a real customer's answers said they were made-up sample data.
+section("the answer sheet: every answer as written, in every script, on every page, the fee in its own currency");
+{
+  const { answerFee, answerSheetName, answerSheetPdf, answerSheetText } = await import("../src/answerSheet");
+  const base = clone(SAMPLE.apps.find(a => a.fields.length) ?? SAMPLE.apps[0]);
+  const values: [string, string][] = [["Owner's surname", "Müller-Lüdenscheidt"], ["Registered office", "Rua São João, 1200, São Paulo"], ["Director", "Paweł Wójcik"],
+    ["Business name in Chinese", "阿拉上海小吃有限公司"], ["Trading name", "Café Noël"], ["Manager", "Āroha Ōtaki"], ["City", "Zürich"], ["Owner (Japanese)", "山田太郎"]].map(([k, v]) => [k, v.replace("ł", "l")] as [string, string]);
+  const many: [string, string][] = Array.from({ length: 70 }, (_, i) => [`Line ${i + 1}`, `Answer number ${i + 1}`]);
+  const a = { ...base, name: { en: "Déclaration d'activité", zh: "营业申报" }, currency: "GBP", fees: [{ label: { en: "Filing", zh: "申报" }, amount: 450 }],
+    fields: [...values, ...many].map(([l, v], i) => ({ id: "f" + i, label: { en: l, zh: l }, value: v })) };
+  const t = await pdfText(await answerSheetPdf(a, files));
+  for (const [, v] of values) ok(squash(t.text).includes(squash(v)), `the answer "${v}" is in the PDF as written`, t.text.slice(0, 200));
+  ok(squash(t.text).includes("Answernumber70") && t.pages > 1, "every line is there, on as many pages as it takes", t.pages);
+  ok(t.text.includes("£450") && !/\$450/.test(t.text), "a fee in pounds says pounds", t.text.match(/Fee:[^.]*/)?.[0]);
+  ok(!/made-up|sample workspace|SAMPLE/i.test(t.text), "a customer's answers aren't called sample data", t.text.match(/.{0,40}(made-up|sample).{0,40}/i)?.[0]);
+  ok(t.links.some(u => u.replace(/\/$/, "") === a.source.url.replace(/\/$/, "")) || !/^https?:/.test(a.source.url), "the agency's page is a link", [a.source.url, t.links]);
+  eq(answerFee({ ...a, currency: "EUR", fees: [{ label: a.fees[0].label, amount: 480 }] }), "€480", "a fee in euros says euros");
+  eq(answerFee({ ...a, currency: undefined, fees: [{ label: a.fees[0].label, amount: 75 }] }), "$75", "a fee with no currency is in dollars");
+  eq(answerFee({ ...a, fees: [{ label: a.fees[0].label, amount: 0, tbd: true }] }), "set by the agency", "a fee the agency sets says so");
+  eq(answerSheetName(a), "declaration-d-activite-answers.pdf", "the file's name folds accents instead of dropping letters");
+  eq(answerSheetName({ ...a, name: { en: "营业执照", zh: "营业执照" } }), "application-answers.pdf", "a name with no plain letters still makes a name");
+  const long = { ...a, fields: [{ id: "x", label: { en: "Description of business", zh: "经营范围" }, value: "Retail tea and light food. ".repeat(260) + "END-OF-ANSWER" }] };
+  const lt = await pdfText(await answerSheetPdf(long, files));
+  ok(lt.pages > 1 && squash(lt.text).includes("END-OF-ANSWER"), "an answer longer than a page turns the page, and its end is there", lt.pages);
+  const txt = answerSheetText(a);
+  ok(values.every(([, v]) => txt.includes(v)) && txt.includes("£450"), "the text form, for when fonts can't be fetched, holds every answer as written");
+  const why = async (f: () => Promise<unknown>) => { try { await f(); return ""; } catch (e) { return (e as Error).name; } };
+  eq(await why(() => answerSheetPdf(a, async () => { throw new Error("offline"); })), "PdfFontsUnavailable", "without its fonts the PDF isn't made with holes: it says so, and the text form is sent");
+  // no font Placetta embeds holds Ł, Ş, İ, ő, ș, č or ž (Helvetica's WinAnsi hasn't them, and Noto Sans SC's latin-ext
+  // slice names them in its range without drawing them): such a sheet comes as text with every letter, never "ukasz"
+  const pl = { ...a, fields: [{ id: "p", label: { en: "Director", zh: "董事" }, value: "Łukasz Wójcik, ul. Piotrkowska 12, Łódź" }, { id: "t", label: { en: "Manager", zh: "经理" }, value: "Şükrü Öztürk, İstanbul" }] };
+  eq(await why(() => answerSheetPdf(pl, files)), "PdfFontsUnavailable", "a Polish or Turkish answer isn't drawn with its letters missing");
+  const { applicationFile } = await import("../src/files");
+  const pf = await applicationFile(pl), ptxt = await pf.blob.text();
+  ok(pf.name.endsWith(".txt") && ptxt.includes("Łukasz Wójcik, ul. Piotrkowska 12, Łódź") && ptxt.includes("Şükrü Öztürk, İstanbul"), "it comes as text with every letter", [pf.name, ptxt.slice(0, 120)]);
+  // the same hole in the other documents: a business in Łódź had its report say "ódź"
+  const rep = buildReport(SAMPLE, TODAY);
+  eq(await why(() => reportPdf({ ...rep, business: { en: "Łódź Tea Sp. z o.o.", zh: "Łódź Tea Sp. z o.o." } }, "en", files)), "PdfFontsUnavailable", "the license report of a business in Łódź falls back instead of printing \"ódź\"");
+  eq(await why(() => Paper.open({ title: "T", text: "Ivan Petrov Иван Петров", files })), "PdfFontsUnavailable", "Cyrillic no font holds is a fallback, not a blank");
+  eq(await why(() => Paper.open({ title: "T", text: "Tōkyō € 18 São Paulo 你好 \u200d", files })), "", "what the fonts hold (ō, €, Chinese) still makes a PDF, and a joiner is no hole");
+  const app = fs.readFileSync("src/App.tsx", "utf8"), filesTs = fs.readFileSync("src/files.ts", "utf8");
+  ok(/applicationFile\(a\)/.test(app) && !/applicationPdf\(/.test(app + filesTs), "the download uses the answer sheet, never the ASCII writer");
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
