@@ -88,6 +88,12 @@ const GB_GPSR = "https://www.gov.uk/government/publications/general-product-safe
 const GB_TIMBER = "https://www.gov.uk/guidance/regulations-timber-and-flegt-licences";
 const GB_FIRE_5 = "https://www.legislation.gov.uk/uksi/1988/1324/regulation/5";
 const GB_FIRE_8 = "https://www.legislation.gov.uk/uksi/1988/1324/regulation/8";
+/** The factory pass (2026-12-08): a Chinese, Hong Kong or Taiwanese factory importing in its own name or buying US land. */
+const P8 = (read: string, quote: string) => ({ quote, read, checked: "2026-12-08" });
+const CBP_FOREIGN_IOR = "https://www.govinfo.gov/content/pkg/FR-2026-11-06/html/2026-22735.htm";  // CBP Dec. 26-19, Nov 6, 2026
+const CFIUS_BASES = "https://www.federalregister.gov/documents/2024/11/07/2024-25773/definition-of-military-installation-and-the-list-of-military-installations-in-the-regulations";
+const FL_692 = "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0600-0699%2F0692%2F0692.html";
+const TX_SB17 = "https://capitol.texas.gov/tlodocs/89R/billtext/html/SB00017F.htm";
 const CUSTOMS = ["cbp-301", "cbp-5106"];   // a duty on an entry bears on the bond that secures it
 /** Abroad, what bears on placing goods on the market sits with the import number (the EORI rows of src/forms/world.ts). */
 const EU_ENTRY = ["fr-eori", "de-eori"];
@@ -193,6 +199,39 @@ export const KIND_FACTS: KindFact[] = [
       "对受该命令约束的报关，进口商须在清算前提交出口商未补偿其反倾销税的证明；否则商务部可推定存在补偿并征收双倍反倾销税。"),
     agency: B("U.S. Department of Commerce, International Trade Administration", "美国商务部国际贸易管理局"),
     proof: P(AD_WBF, "to file a certificate regarding the reimbursement of antidumping duties prior to liquidation of the relevant entries"),
+  },
+
+  {
+    id: "us-foreign-ior-ctpat", kinds: ["furniture"], where: "US", needs: ["imports"], form: CUSTOMS, level: "federal",
+    title: B("A foreign importer of record needs CTPAT from January 5, 2027", "自 2027 年 1 月 5 日起，境外进口商须具备 CTPAT 资格"),
+    text: B("If your factory abroad imports in its own name, CBP's rule effective January 5, 2027 requires it to be CTPAT validated or to use a CTPAT validated licensed customs broker. A US company of your own can act as importer of record instead.",
+      "如果您的境外工厂以自身名义进口，CBP 自 2027 年 1 月 5 日起生效的规定要求其通过 CTPAT 验证，或委托通过 CTPAT 验证的持牌报关行。也可由您自己的美国公司担任进口商。"),
+    agency: B("U.S. Customs and Border Protection (CBP Dec. 26-19)", "美国海关与边境保护局（CBP Dec. 26-19）"),
+    proof: P8(CBP_FOREIGN_IOR, "will require foreign IORs to be CTPAT validated, or to use a CTPAT validated and licensed customs broker"),
+  },
+  {
+    id: "us-cfius-land", kinds: ["china"], where: "US", level: "federal",
+    title: B("Buying or leasing land near a military base can come under CFIUS review", "在军事设施附近购买或租赁土地可能须接受 CFIUS 审查"),
+    text: B("Before a foreign-owned company buys or leases a site for a plant or warehouse, Odelia checks it against the military installations listed in CFIUS's real estate rules, since a deal near one can be a covered real estate transaction.",
+      "外资公司为工厂或仓库购买或租赁场地前，Odelia 会对照 CFIUS 房地产规则所列的军事设施进行核查，因为靠近这些设施的交易可能属于受管辖的房地产交易。"),
+    agency: B("Committee on Foreign Investment in the United States (U.S. Department of the Treasury)", "美国外国投资委员会（CFIUS，美国财政部）"),
+    proof: P8(CFIUS_BASES, "a covered real estate transaction because of a nearby military installation"),
+  },
+  {
+    id: "fl-land-china", kinds: ["china"], where: "FL", level: "state",
+    title: B("Florida bars companies based in China from owning most Florida real property", "佛罗里达州禁止总部在中国的公司拥有该州大部分不动产"),
+    text: B("Under Florida Statutes section 692.204, a company organized under the laws of China or with its principal place of business there, and its subsidiaries, may not own or acquire most real property in Florida. Lease a site, or check the exceptions, before you sign.",
+      "根据佛罗里达州法典第 692.204 条，依中国法律设立或主要营业地在中国的公司及其子公司，不得拥有或取得佛罗里达州的大部分不动产。签约前请考虑租赁场地，或核实例外情形。"),
+    agency: B("Florida Legislature (Fla. Stat. 692.201 to 692.205)", "佛罗里达州议会（佛州法典第 692.201 至 692.205 条）"),
+    proof: P8(FL_692, "The following persons or entities may not directly or indirectly own, have a controlling interest in"),
+  },
+  {
+    id: "tx-land-sb17", kinds: ["china"], where: "TX", level: "state",
+    title: B("Texas restricts buyers tied to designated countries from acquiring real property", "德州限制与指定国家相关的买方取得不动产"),
+    text: B("Since September 1, 2025, Texas bars companies headquartered in a designated country, and certain others tied to one, from buying or otherwise acquiring Texas real property, with exceptions that include short leases. Odelia checks whether your buyer is covered before you sign.",
+      "自 2025 年 9 月 1 日起，德州禁止总部位于指定国家的公司及与其相关的部分主体购买或以其他方式取得德州不动产，短期租赁等情形除外。签约前 Odelia 会核实您的买方是否受此限制。"),
+    agency: B("Texas Legislature (S.B. 17, 89th Legislature)", "德州议会（第 89 届议会 S.B. 17 法案）"),
+    proof: P8(TX_SB17, "the following may not purchase or otherwise acquire an interest in real property in this state"),
   },
 
   /* ------------------------------------------------ Furniture: states ------------------------------------------------ */
