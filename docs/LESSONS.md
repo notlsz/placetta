@@ -5133,9 +5133,12 @@ to the State Department of Assessments and Taxation. The LP waits (notReady) unt
 the Charter Division. A borrowed row can now carry its own proof (`{ from, source, quote, checked }`): the page that
 names its kind, which becomes its source, with the parent's page kept in `also`. The row is dated by the older of the two reads,
 because its signature and payment still rest on the parent's page. 20 rows have one, 12 quote "online"
-in their own row, and 18 still have neither. On 2026-12-08, 11 more got a page that names their kind (Pennsylvania's
+in their own row, and 18 still have neither. On 2026-12-08, 15 more got a page that names their kind (Pennsylvania's
 corporation, nonprofit, LP and LLP on Business Filing Services' Register a Business page, Arizona's corporation and
-nonprofit, Massachusetts's, Minnesota's and Utah's corporations, New Jersey's LP and LLP), and 7 have neither.
+nonprofit, Massachusetts's, Minnesota's and Utah's corporations, New Jersey's LP and LLP, North Dakota's LP, LLP and
+professional corporation on FirstStop's forms page, Michigan's nonprofit on its fee schedule's Submit online column),
+and 3 have neither: South Carolina's nonprofit, LP and LLP, whose portal shows its kinds only past a name search behind
+a bot check.
 
 **Rules.**
 - A kind is filed online where the portal's own list of types says so. A form's general "file online" line can be
@@ -5143,7 +5146,7 @@ nonprofit, Massachusetts's, Minnesota's and Utah's corporations, New Jersey's LP
 - A borrowed formation row cites the page that names its own kind, never only its parent's.
 - `test:lessons` checks each proof page names the row's kind (an LLP's page never proves an LP), is https and dated,
   and is the row's own source. It fails if a row the forms library files on paper is routed to a portal, and if the
-  count of borrowed rows with no proof rises above 7 (18 until 2026-12-08).
+  count of borrowed rows with no proof rises above 3 (18 until 2026-12-08).
 ## 2026-12-07: 繁 left the world map, a slider's value and the storefront sign in Simplified (bug hunt)
 
 **What happened.** The bug hunt took the Cantonese dictation fix (f3555892d: SenseVoice's Simplified landed as it was
@@ -5493,3 +5496,22 @@ TypeScript compiler (`/opt/node22/bin/tsc`) that would have caught it.
 machine's own tsc on the branch and on main, and push only when the branch adds no error main doesn't have. Errors from
 modules this machine doesn't have (Deno, Node's types, npm packages) are on both and cancel out. A value a function
 returns as `unknown` is cast to the shape the test reads.
+
+## 2026-12-08: North Dakota's professional corporation would have been filed without the licensing board's certificate its articles need
+
+**What happened.** North Dakota's professional corporation row said "Filed online at firststop.sos.nd.gov" and listed
+nothing to go with it. The state's corporation page says that "when filing articles of incorporation with the Secretary
+of State, one of the following must be included": a Certificate of Professional License (SFN 13610) completed by the
+licensing board for the profession, or the board's certification of the licensure of every director and voting
+shareholder who will practice. Without it the owner's checklist never asked for the certificate, and the articles would
+have been filed without it. Found while proving North Dakota's formation rows on FirstStop's forms page.
+
+**Why.** The kind rows (src/forms/entityKinds.ts) carry only a fee sentence. Nothing asked whether a kind's filing has
+to carry something the state names, and a professional kind is the one most likely to.
+
+**Fix.** The row lists the certificate in `attach`, in the state's words, so the owner's checklist asks for it before
+anything is filed. Other states' professional corporations and LLCs aren't checked yet for the same rule.
+
+**Rule.** A kind's filing carries what the state's page says must be included with it, read from that page; a
+professional kind's page is read for a licensing board's certificate before its row says it is ready to file.
+

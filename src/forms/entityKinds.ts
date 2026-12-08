@@ -171,6 +171,16 @@ const PAPER: Record<string, { url?: string; why?: Bi }> = {
   "NY-pllc": { url: "https://dos.ny.gov/articles-organization-professional-service-domestic-limited-liability-companies", why: B("the state's page for this kind gives only a mailing address", "州政府此类实体的页面仅列出邮寄地址") },
 };
 
+/** What a kind's filing has to carry, as the state's page names it. North Dakota's corporation page: "when filing
+ *  articles of incorporation with the Secretary of State, one of the following must be included: A Certificate of
+ *  Professional License (SFN 13610) completed by the licensing board for the profession OR Certification from the
+ *  respective North Dakota licensing board evidencing the licensure of all directors and shareholders of voting shares
+ *  who will practice the profession in the state" (read 2026-12-08). */
+const ATTACH: Record<string, Bi[]> = {
+  "ND-pc": [B("Certificate of Professional License (SFN 13610) completed by the licensing board for the profession, or the North Dakota licensing board's certification of the licensure of all directors and voting shareholders who will practice the profession in the state",
+    "由该行业执照委员会填写的专业执照证明（SFN 13610），或北达科他州该行业执照委员会对所有将在本州执业的董事及有表决权股东的执照证明")],
+};
+
 /** The library's entries for every kind row, with the state's office and portal from its company data. */
 export function buildKinds(): OfficialForm[] {
   return KIND_ROWS.map(([st, kind, fee, q, note]) => {
@@ -188,7 +198,7 @@ export function buildKinds(): OfficialForm[] {
         : portal ? B(`Filed online at ${portal}, or on the paper form by mail.`, `在 ${portal} 在线提交，或以纸质表格邮寄。`) : B("Filed with the state's business filing office.", "向州商业登记机构提交。"),
       url: paper?.url ?? s.portal ?? s.site, info: q[0], fee, currency: "USD", ...(note ? { feeNote: B(note[0], note[1]) } : {}),
       ...(kind === "pllc" ? { unless: ["corp"] as (keyof Needs)[] } : {}),   // a professional corporation isn't an LLC
-      fields: [], checked: "page", order: 12, plain: B(k.plain[0], k.plain[1]),
+      fields: [], checked: "page", order: 12, plain: B(k.plain[0], k.plain[1]), ...(ATTACH[`${st}-${kind}`] ? { attach: ATTACH[`${st}-${kind}`] } : {}),
       proof: { read: q[0], quote: q[1], checked: READ_KINDS },
       entity: { kind: k.corp ? "corp" : "llc", action: "form", type: kind },
     } as OfficialForm;

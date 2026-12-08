@@ -226,6 +226,10 @@ const NJ_KINDS = "For-Profit Corporations, Non-Profit Corporations, Limited Part
 // PA: Business Filing Services' own "Register a Business" page, whose buttons start each kind's filing
 const PA_REGISTER = "https://hub.business.pa.gov/Home/QuickAction/084c236e-4a54-4f94-8a2f-50fdc2c840f4";
 const PA_ONLINE = "Documents processed online WILL NOT be mailed or emailed";
+// ND: FirstStop's forms page (firststop.sos.nd.gov/forms opens its Business tab)
+const ND_FORMS = "https://firststop.sos.nd.gov/forms/business";
+// MI: LARA's filing fee schedule, whose SUBMIT ONLINE column says Yes or No for each form
+const MI_FEES = "https://www.michigan.gov/-/media/Project/Websites/lara/cscl/Folder6/Filing_Fees.pdf?rev=db2522dff4d445a581c925e6f840d3f8";
 
 export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   // SC: "The Secretary of State's Office administers corporate filings for corporations, nonprofit corporations, limited
@@ -237,14 +241,18 @@ export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   // the partnership and corporation pages' registrations, on the same FirstStop portal as the LLC
   "nd-np-form": on("nd-llc-form", "https://www.sos.nd.gov/business/nonprofit-services/register-nonprofit/north-dakota-nonprofit",
     "Register your nonprofit corporation or nonprofit LLC by going to the FirstStop Portal", "2026-12-05"),
-  "nd-lp-form": "nd-llc-form",
-  "nd-llp-form": "nd-llc-form",
-  "nd-pc-form": "nd-llc-form",
+  // ND: FirstStop's own forms page lists each kind's form, and each one's button reads "File Online" (read in a browser
+  // 2026-12-08). The professional corporation's articles go with the licensing board's certificate (src/forms/entityKinds.ts).
+  "nd-lp-form": on("nd-llc-form", ND_FORMS, "Partnerships … Certificate of Limited Partnership … File Online", "2026-12-08"),
+  "nd-llp-form": on("nd-llc-form", ND_FORMS, "Limited Liability Partnership Registration … File Online", "2026-12-08"),
+  "nd-pc-form": on("nd-llc-form", ND_FORMS, "Professional Corporation Articles of Incorporation … File Online", "2026-12-08"),
   // AZ: the Commission's start-a-business steps name the nonprofit corporation among the kinds it forms, and send every
   // formation to its online services (read 2026-12-08)
   "az-np-form": on("az-llc", AZ_START, "Choose an entity type for the business (corporation, nonprofit corporation, or limited liability company … " + AZ_ONLINE, "2026-12-08"),
-  // MI: the fee schedule marks each "Yes" under SUBMIT ONLINE (forms 502, 401, 701, 501), the same MiBusiness portal
-  "mi-np-form": "mi-llc-form",
+  // MI: the fee schedule marks each "Yes" under SUBMIT ONLINE (forms 502, 401, 701, 501), the same MiBusiness portal.
+  // The nonprofit's own row quotes only its fee, so it cites the schedule's DOMESTIC NONPROFIT page, where form 502's
+  // SUBMIT ONLINE cell says Yes (page 5, read in a browser 2026-12-08)
+  "mi-np-form": on("mi-llc-form", MI_FEES, "DOMESTIC NONPROFIT … SUBMIT ONLINE … 502 Articles of Incorporation- Non-Profit … Yes", "2026-12-08"),
   "mi-lp-form": "mi-llc-form",
   "mi-pllc-form": "mi-llc-form",
   "mi-pc-form": "mi-llc-form",

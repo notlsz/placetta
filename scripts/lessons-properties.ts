@@ -917,10 +917,18 @@ forEvery("documents: an employer registration is about staff, the employer ident
   const SAYS_ONLINE = /\bYES\b|\bYes\b|online|Online|electronic/;
   const unproven = Object.entries(FORMATION_SIBLINGS).filter(([id, s]) => typeof s === "string" && DEST[id]?.portal
     && !SAYS_ONLINE.test(FORMS.find(f => f.id === id)?.proof?.quote ?? "")).map(([id]) => id);
-  forEvery("sibling proof: the formation rows on a borrowed portal with no page naming their kind may only fall (7 on 2026-12-08)", [unproven], u => u.length <= 7 || `${u.length}: ${u.join(" ")}`);
+  forEvery("sibling proof: the formation rows on a borrowed portal with no page naming their kind may only fall (3 on 2026-12-08)", [unproven], u => u.length <= 3 || `${u.length}: ${u.join(" ")}`);
   const paperForms = FORMS.filter(f => f.entity?.action === "form" && f.method === "pdf_mail");
   forEvery("paper: a formation row the library files on paper is never routed to a portal", paperForms,
     f => (!DEST[f.id]?.portal && (ROUTES as Record<string, string>)[f.id] !== "portal") || `${f.id}: portal ${DEST[f.id]?.portal}, route ${(ROUTES as Record<string, string>)[f.id]}`);
+}
+
+// North Dakota, 2026-12-08: the professional corporation's articles were filed online with nothing to go with them,
+// though the state's corporation page says they must include the licensing board's certificate
+{
+  const nd = FORMS.filter(f => f.id === "nd-pc-form");
+  forEvery("kinds: North Dakota's professional corporation names the licensing board's certificate that goes with its articles", nd.length ? nd : [undefined],
+    f => (f?.attach ?? []).some(a => /Certificate of Professional License \(SFN 13610\)/.test(a.en) && a.zh.includes("SFN 13610")) || `attach: ${JSON.stringify(f?.attach)}`);
 }
 
 // The bug hunt, 2026-12-07 18:40: Arkansas's benefit corporation quoted its fee schedule's "N/A $50.00" (no ONLINE link)
