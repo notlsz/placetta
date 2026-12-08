@@ -76,6 +76,10 @@
       "destination": "/zh.html"
     },
     {
+      "source": "/zh-hant",
+      "destination": "/zh-hant.html"
+    },
+    {
       "source": "/app/:path((?!assets/).*)",
       "destination": "/app/index.html"
     },
@@ -152,6 +156,16 @@
     {
       "source": "/zh.html",
       "destination": "/zh",
+      "permanent": true
+    },
+    {
+      "source": "/zh-hant/",
+      "destination": "/zh-hant",
+      "permanent": true
+    },
+    {
+      "source": "/zh-hant.html",
+      "destination": "/zh-hant",
       "permanent": true
     },
     {

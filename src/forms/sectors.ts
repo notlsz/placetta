@@ -52,6 +52,8 @@ const FDA_DEVICE_WHEN = "https://www.fda.gov/medical-devices/device-registration
 const CA_IGP = "https://www.waterboards.ca.gov/water_issues/programs/stormwater/industrial.html";
 const TX_MSGP = "https://www.tceq.texas.gov/permitting/stormwater/industrial";
 const SCAQMD = "https://www.aqmd.gov/home/permits";
+/** North Carolina DEQ, Division of Air Quality: applying for or modifying an air permit (read 2026-12-08). */
+const NC_AIR = "https://www.deq.nc.gov/about/divisions/air-quality/air-quality-permitting/modifying-or-applying-air-quality-permit";
 const CA_HMBP = "https://calepa.ca.gov/hazardous-materials-business-plan-program/";
 
 const BOARD_HOW = B("Filed with the state board before the salon opens, with the owners' details and the licensed operator in charge; the board may inspect the premises first.",
@@ -189,6 +191,14 @@ export const SECTOR_FORMS: OfficialForm[] = [
     plain: B("The air district's permit for equipment that puts pollutants in the air, before it's installed.", "空气质量管理区对排放污染物设备的安装前许可。"),
     proof: P(SCAQMD, "For installation of new or relocated equipment or alteration of existing equipment"),
   })),
+  {
+    id: "nc-air-permit", form: "Air quality permit application (NC DEQ Division of Air Quality)", title: B("Air quality permit for a plant's emitting equipment", "工厂排放设备的空气质量许可"),
+    agency: B("North Carolina Department of Environmental Quality, Division of Air Quality", "北卡罗来纳州环境质量部空气质量处"), level: "state", where: "NC", segments: ["warehouse"], needs: { manufactures: true }, method: "pdf_mail", order: 50,
+    how: B("Applied for with the Division before emitting equipment (spray booths, finishing lines, boilers) is installed, with a zoning consistency determination from the local government, without which the application isn't complete.", "在安装排放设备（喷漆房、涂装线、锅炉）前向该处申请，并附当地政府出具的分区一致性认定，否则申请不完整。"),
+    url: NC_AIR, info: NC_AIR, fee: null, checked: "page", fields: [],
+    plain: B("North Carolina's permit for factory equipment that puts pollutants in the air, such as a furniture finishing line.", "北卡罗来纳州针对排放污染物的工厂设备（如家具涂装线）的许可。"),
+    proof: { quote: "All air quality permit applications must include a zoning consistency determination request in order to be deemed complete.", read: NC_AIR, checked: "2026-12-08" },
+  },
   {
     id: "ca-hmbp", form: "Hazardous Materials Business Plan (CERS)", title: B("Hazardous materials business plan", "危险品业务计划"),
     agency: B("The local Certified Unified Program Agency (CUPA), under CalEPA", "当地统一认证项目机构（CUPA），由加州环保局监管"), level: "county", where: "CA", except: ["LA"], segments: ["warehouse"], needs: { hazmat: true }, method: "portal", order: 79,

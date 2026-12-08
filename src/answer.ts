@@ -10,7 +10,8 @@ import { worldPlaces } from "./forms/world";
 import { stateAgency, stateOf } from "./plan/preview";
 import { proofCurrent, whoToAsk } from "./plan/ask";
 import { usPlace } from "./forms/usplace";
-import { daysFromNow } from "./time";
+import { daysFromNow, money as moneyIn } from "./time";
+import { anyCountry } from "./geo/allCountries";
 import { formQuote, type Cite } from "./sources";
 
 export type Grounded = {
@@ -47,7 +48,8 @@ const QUESTION = /\?|？|^(do|does|did|when|how|what|which|is|are|can|should|who
 const REQUIREMENT = /permit|licen[cs]e|registration|register|certificate|card|tax|EIN|LLC|bond|许可|执照|登记|证|税|卡/i;
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
-const money = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+// a fee in the form's own currency: Companies House's £100 is never "$100" (src/time.ts money)
+const money = (n: number, currency?: string) => moneyIn(n, currency ?? "USD");
 const SBA = { title: "sba.gov", url: "https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits" };
 const LEVEL_RANK: Record<string, number> = { city: 0, county: 1, state: 2, federal: 3 };
 
@@ -67,8 +69,12 @@ export function groundedAnswer(q: string, o: { home?: string; today?: string } =
   if (!isRequirementQuestion(q)) return null;
   const topic = TOPICS.find(t => t.ask.test(q));
   const where = placeOf(q, o.home);
-  const places = placesOf(where), info = placeInfo(where), code = stateOf(where) ?? places.find(p => /^[A-Z]{2}$/.test(p) && p !== "US");
-  if (!topic) return notSure(B("that", "这一项"), where, code);
+  const places = placesOf(where), info = placeInfo(where);
+  // a place abroad has no US state: Canada's "CA" is California's code, Germany's "DE" Delaware's, Israel's "IL" Illinois's
+  const abroad = !!info.country && info.country !== "US";
+  const code = abroad ? undefined : stateOf(where) ?? places.find(p => /^[A-Z]{2}$/.test(p) && p !== "US");
+  const there = abroad ? info.city ? { en: info.city.en, zh: info.city.zh } : anyCountry(info.country!) : undefined;
+  if (!topic) return notSure(B("that", "这一项"), where, code, undefined, undefined, there);
   // the forms for this place: a city or county form only where the place is; the most local first. Fail closed: only a
   // form whose page quote was seen recently (src/plan/ask.ts) answers; one without is "not sure", naming its agency
   const today = o.today ?? daysFromNow(0);
@@ -79,7 +85,7 @@ export function groundedAnswer(q: string, o: { home?: string; today?: string } =
   // a local question needs a local answer: the federal TTB registration alone doesn't answer "a liquor license in
   // Austin", and a state form doesn't answer "a business license in Houston"
   const answered = topic.id === "alcohol" ? hits.some(f => f.level !== "federal") : topic.local ? hits.some(f => f.level === "city" || f.level === "county") : hits.length > 0;
-  if (!answered) return notSure(B(topic.en, topic.zh), where, code, topic, unquoted);
+  if (!answered) return notSure(B(topic.en, topic.zh), where, code, topic, unquoted, there);
   const top = topic.id === "alcohol" ? hits : hits.slice(0, 1);
   const parts = top.map(f => sayForm(f, q));
   return {
@@ -99,21 +105,21 @@ function sayForm(f: OfficialForm, q: string): Bi {
     en = f.renews ? `it renews ${f.renews.en.replace(/^./, c => c.toLowerCase())}` : "the agency's page doesn't say when it renews; ask the agency";
     zh = f.renews ? `续期：${f.renews.zh}` : "机构页面未说明续期时间，请向机构确认";
   } else if (ASPECT.fee.test(q)) {
-    en = f.fee != null ? `the fee is ${f.fee === 0 ? "nothing" : money(f.fee)}${f.feeNote ? `. ${f.feeNote.en}` : ""}` : f.feeNote ? f.feeNote.en : "the agency doesn't publish a fixed fee; it sets it case by case";
-    zh = f.fee != null ? `费用${f.fee === 0 ? "为零" : "为 " + money(f.fee)}${f.feeNote ? `。${f.feeNote.zh}` : ""}` : f.feeNote ? f.feeNote.zh : "机构未公布固定费用，按个案核定";
+    en = f.fee != null ? `the fee is ${f.fee === 0 ? "nothing" : money(f.fee, f.currency)}${f.feeNote ? `. ${f.feeNote.en}` : ""}` : f.feeNote ? f.feeNote.en : "the agency doesn't publish a fixed fee; it sets it case by case";
+    zh = f.fee != null ? `费用${f.fee === 0 ? "为零" : "为 " + money(f.fee, f.currency)}${f.feeNote ? `。${f.feeNote.zh}` : ""}` : f.feeNote ? f.feeNote.zh : "机构未公布固定费用，按个案核定";
   } else if (ASPECT.time.test(q)) {
     en = f.takes ? f.takes.en : "the agency doesn't publish a processing time";
     zh = f.takes ? f.takes.zh : "机构未公布办理时间";
   } else {
     const what = f.plain ?? f.how, saysFee = /\bfree\b|\bfee\b|\$/i.test(what.en);
-    en = what.en + (f.fee != null && !saysFee ? ` Fee: ${f.fee === 0 ? "none" : money(f.fee)}.` : "");
-    zh = what.zh + (f.fee != null && !saysFee ? `费用：${f.fee === 0 ? "免费" : money(f.fee)}。` : "");
+    en = what.en + (f.fee != null && !saysFee ? ` Fee: ${f.fee === 0 ? "none" : money(f.fee, f.currency)}.` : "");
+    zh = what.zh + (f.fee != null && !saysFee ? `费用：${f.fee === 0 ? "免费" : money(f.fee, f.currency)}。` : "");
   }
   return B(`${head.en} ${end(en)}`, `${head.zh}${zh.trim().replace(/[。.]?$/, "。")}`);
 }
 
 /** The library doesn't have it: say so, and who decides it. */
-function notSure(what: Bi, where: string, code?: string, topic?: Topic, unquoted?: OfficialForm): Grounded {
+function notSure(what: Bi, where: string, code?: string, topic?: Topic, unquoted?: OfficialForm, abroad?: { en: string; zh: string }): Grounded {
   const st = code ? stateAgency(code) : undefined;
   // the library lists a form for it, but has no current quote from the agency's page: that agency decides, at that link
   if (unquoted) {
@@ -133,10 +139,16 @@ function notSure(what: Bi, where: string, code?: string, topic?: Topic, unquoted
   const cityName = cityForm ? /^(City (and County )?of [^,]+?)(?=,| Department| Office| Finance| Planning| Building| Community| Business|$)/.exec(cityForm.agency.en)?.[1] : undefined;
   const cityZh = cityForm ? cityForm.agency.zh.replace(/(市|市县).*$/, "$1") + "政府" : "";
   // no city form: the city's own .gov site from CISA's registry (src/forms/citySites.ts)
-  const up = usPlace(where), asked = whoToAsk(up.city, up.state ?? code);
+  const up = abroad ? { city: undefined, state: undefined } : usPlace(where), asked = whoToAsk(up.city, up.state ?? code);
   // the agency that decides: the state's tax agency for a sales tax question, the state's alcohol agency for a liquor
   // license (SBA lists them by state), the city for a local permit, else SBA's directory of every state's agencies
-  const who = topic?.id === "seller" && st ? { en: st.en, zh: st.zh, url: st.url }
+  // abroad: the place's own authority, by name and with no link the library hasn't read, never a US state's or SBA's
+  // (a liquor licence abroad is often a state's or province's, so it is never sent to the city on a guess)
+  const who = abroad ? (topic?.id === "seller" ? { en: `the tax authority in ${abroad.en}`, zh: `${abroad.zh}的税务机关`, url: "" }
+      : topic?.id === "alcohol" ? { en: `the alcohol licensing authority in ${abroad.en}`, zh: `${abroad.zh}的酒类许可机关`, url: "" }
+      : (!topic || topic.local) && cityName && cityUrl ? { en: `the ${cityName}`, zh: cityZh, url: cityUrl }
+      : { en: `the licensing authority in ${abroad.en}`, zh: `${abroad.zh}的发证机关`, url: "" })
+    : topic?.id === "seller" && st ? { en: st.en, zh: st.zh, url: st.url }
     : topic?.id === "alcohol" ? { en: `${st ? st.state + "'s" : "the state's"} alcohol beverage control agency (SBA lists each state's)`, zh: `${st ? st.stateZh : "所在州"}的酒类管理机构（SBA 列有各州机构）`, url: SBA.url }
     : (!topic || topic.local) && cityName && cityUrl ? { en: `the ${cityName}`, zh: cityZh, url: cityUrl }
     : (!topic || topic.local) && asked.site !== "usa.gov" && up.city ? { en: `the ${asked.org ?? `City of ${up.city}`}`, zh: `${up.city}政府`, url: asked.source.url }
@@ -145,7 +157,7 @@ function notSure(what: Bi, where: string, code?: string, topic?: Topic, unquoted
   return {
     text: B(`I'm not sure about ${what.en} there, and I won't guess: Placetta's library doesn't have it for that place yet. Here's who to ask: ${who.en}${link}. Tell me the answer they give and I'll keep it with your plan.`,
       `关于当地的${what.zh}我不确定，也不会猜：快哉的登记库里还没有这个地方的这一项。可以咨询：${who.zh}${link ? `（${who.url}）` : ""}。告诉我他们的答复，我会记入您的计划。`),
-    sources: who.url ? [{ title: host(who.url), url: who.url }] : [SBA],
+    sources: who.url ? [{ title: host(who.url), url: who.url }] : abroad ? [] : [SBA],
     forms: [], sure: false,
   };
 }

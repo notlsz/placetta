@@ -16,6 +16,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData } from "./extract.mjs";
+import { hantAlternates, hantPage } from "../hant.mjs";
 
 const CHECK = process.argv.includes("--check");
 const TODAY = process.env.SEO_TODAY ?? new Date().toISOString().slice(0, 10);
@@ -157,7 +158,7 @@ function offers() {
   const entry = strip(FAQ[0][1][0]).match(/\$(\d[\d,]*) one-time per market/); if (entry) add("Entry plan", price("$" + entry[1]), "one-time per market", strip(FAQ.find(f => /entry plan/i.test(f[0][0]))?.[1][0] ?? ""));
   return o;
 }
-const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">`;
+const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
   const d = dated("/", landing);
@@ -200,6 +201,8 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const zlinks = [["/guides/zh/", "开店许可指南"], ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, "").replace("/guides/", "/guides/zh/"), `${c.city} 开店许可指南`]), ["/help/", "帮助中心"], ["/trust", "信任中心"], ["/about.html", "关于快哉"], ["/stats.html", "实测结果"]];
   page = block(page, "links", `<noscript><nav class="ctr" aria-label="网站" style="display:flex;flex-wrap:wrap;gap:8px 20px;padding:24px 0;font-size:14px">${zlinks.map(([h, n]) => `<a href="${h}">${esc(n)}</a>`).join("")}</nav></noscript>`, "<footer>");
   put(ZH, page);
+  // the same page in Traditional characters, at /zh-hant, so search engines and assistants have one to show (scripts/hant.mjs)
+  put("site/zh-hant.html", hantPage(page, { zhPath: "/zh", origin: ORIGIN }));
 }
 
 /* ------------------------------------------------------------ /more.html (land9, Oct 29)
@@ -368,7 +371,7 @@ infoPage({
 <p>${en("foot.disc")}</p>
 <p>${en("foot.disc2")}</p>
 <h2>Company</h2>
-<p>Placetta Inc., 9 W 57th St, Fl 48, New York, NY 10019, United States. Email <a href="mailto:support@placetta.com">support@placetta.com</a>.</p>
+<p>Placetta Inc., 1881 Page Mill Rd, Palo Alto, CA 94304, United States. New York office: 9 W 57th St, Fl 48, New York, NY 10019. Email <a href="mailto:support@placetta.com">support@placetta.com</a>.</p>
 <p><a href="/trust">Trust and security</a>, <a href="/ai.html">how Placetta's AI works</a>, <a href="/help/">Help Center</a>, <a href="/privacy.html">Privacy Policy</a> and <a href="/terms.html">Terms of Service</a>.</p>`,
   zh: `${COMPANY.zh}
 <h2>合作伙伴与媒体</h2>
@@ -387,7 +390,7 @@ infoPage({
 <p>${T.zh["foot.disc"]}</p>
 <p>${T.zh["foot.disc2"]}</p>
 <h2>公司信息</h2>
-<p>Placetta Inc.，地址：9 W 57th St, Fl 48, New York, NY 10019, United States。邮箱 <a href="mailto:support@placetta.com">support@placetta.com</a>。</p>
+<p>Placetta Inc.，地址：1881 Page Mill Rd, Palo Alto, CA 94304, United States；纽约办公室：9 W 57th St, Fl 48, New York, NY 10019。邮箱 <a href="mailto:support@placetta.com">support@placetta.com</a>。</p>
 <p><a href="/trust">信任与安全</a>、<a href="/ai.html">快哉的 AI 如何工作</a>、<a href="/help/">帮助中心</a>、<a href="/privacy.html">隐私政策</a>和<a href="/terms.html">服务条款</a>。</p>`,
 });
 const fmt = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -495,7 +498,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/customers", "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html"];
+const PAGES = ["/", "/zh", "/zh-hant", "/customers", "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -526,7 +529,9 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 ## Start here
 - [Placetta](${ORIGIN}/): what it does, pricing and the FAQ
 - [快哉 (Placetta in Chinese)](${ORIGIN}/zh): the same page in Simplified Chinese
+- [快哉（繁體中文）](${ORIGIN}/zh-hant): the same page in Traditional Chinese
 - [中文开店许可指南](${ORIGIN}/guides/zh/): every city guide in Chinese
+- [中文開店許可指南（繁體）](${ORIGIN}/guides/zh-hant/): every city guide in Traditional Chinese
 - [About Placetta](${ORIGIN}/about.html): the company, what it does, where it works and its prices
 - [How the guides are sourced and checked](${ORIGIN}/editorial.html): the official-source rule
 - [Measured results](${ORIGIN}/stats.html): what Placetta's filings take, published once 20 real filings are behind a number

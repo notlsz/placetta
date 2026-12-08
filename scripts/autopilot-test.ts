@@ -65,6 +65,18 @@ export async function autopilotTests(ok: Ok, eq: Eq) {
   const pricey = ws([seller({ fees: [{ label: same("Fee"), amount: 600 }] })]);
   ok(autopilotCheck(pricey, pricey.approvals[0], { now: NOW }).needs.some(n => n.kind === "cap" && /\$600.*\$500 per-filing cap/.test(n.why.en)), "over the per-filing cap waits");
   ok(autopilotCheck(w0, w0.approvals[0], { now: NOW, month: 1990 }).ok, "a $0 filing fits even near the monthly cap");
+  // the caps are US dollars: a fee in another currency is never compared with them as if it were dollars
+  for (const [cur, amt] of [["GBP", 450], ["EUR", 480], ["CHF", 400], ["KWD", 150], ["HKD", 300], ["CNY", 200], ["JPY", 400]] as const) {
+    const abroad = ws([seller({ currency: cur, fees: [{ label: same("Fee"), amount: amt }] })]);
+    const c = autopilotCheck(abroad, abroad.approvals[0], { now: NOW });
+    ok(!c.ok && !c.passed.includes("fee cap") && c.needs.some(n => n.kind === "cap" && new RegExp(cur).test(n.why.en) && /US dollars/.test(n.why.en)), `a ${cur} ${amt} fee isn't held to a $500 cap as if it were dollars`, c.needs);
+    const held = autopilotCheck(abroad, abroad.approvals[0], { now: NOW, issuing: true });
+    ok(!held.passed.includes("fee cap (held by the card)") && !held.passed.includes("single-use card"), `and a dollar card isn't made for a ${cur} fee`, held.passed);
+  }
+  const abroadFree = ws([seller({ currency: "GBP", fees: [{ label: same("Fee"), amount: 0 }] })]);
+  ok(autopilotCheck(abroadFree, abroadFree.approvals[0], { now: NOW }).passed.includes("fee cap"), "a filing abroad with no fee still fits the caps");
+  const abroadTbd = ws([seller({ currency: "GBP", fees: [{ label: same("Fee"), amount: 0, tbd: true }] })]);
+  ok(!autopilotCheck(abroadTbd, abroadTbd.approvals[0], { now: NOW, issuing: true }).passed.includes("fee cap (held by the card)"), "nor a GBP fee the agency states later");
   const month = ws([seller({ fees: [{ label: same("Fee"), amount: 20 }] })]);
   ok(!autopilotCheck(month, month.approvals[0], { now: NOW, month: 1990 }).ok, "over the monthly cap waits");
   const tbd = ws([seller({ fees: [{ label: same("Fee"), amount: 0, tbd: true }] })]);

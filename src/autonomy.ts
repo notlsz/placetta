@@ -603,8 +603,8 @@ export function withControls(tools: Tool[], c: ControlCtx): Tool[] {
         const ap = c.get().approvals.find(a => a.id === str(o.approval_id)), app = c.get().apps.find(a => a.id === str(input.application_id));
         if (ap && app) {
           const fee = app.fees.reduce((s, f) => s + f.amount, 0);
-          fireRules(c, { kind: "filing_approval", key: "approval:" + ap.id, title: ap.title, app: app.id, approval: ap.id, fee });
-          if (fee > 0) fireRules(c, { kind: "fee_over", key: "approval:" + ap.id, title: ap.title, app: app.id, approval: ap.id, fee });
+          fireRules(c, { kind: "filing_approval", key: "approval:" + ap.id, title: ap.title, app: app.id, approval: ap.id, fee, ...(app.currency ? { currency: app.currency } : {}) });
+          if (fee > 0) fireRules(c, { kind: "fee_over", key: "approval:" + ap.id, title: ap.title, app: app.id, approval: ap.id, fee, ...(app.currency ? { currency: app.currency } : {}) });
         }
         // Autopilot: a card that passes every automated check is filed under the owner's standing authorization, never
         // from a request that came from outside the app; one that doesn't stays for the owner, with why

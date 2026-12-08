@@ -32,6 +32,14 @@ engines is.
   7,000 on every deploy).
 - The README links the site, because the repository outranks it for the brand.
 
+- Traditional Chinese that search engines can read (later on 2026-12-07). 繁體 existed only in the browser
+  (`site/hant.js` converting after load), so no engine or assistant ever saw a Traditional page and Hong Kong, Taiwan,
+  Macau and overseas readers searching in Traditional found nothing. Now `/zh-hant` and every Chinese guide at
+  `/guides/zh-hant/…` (5,219 pages, 3,994 indexed, `sitemaps/guides-zh-hant.xml`) are written at build by
+  `scripts/hant.mjs` with the same dictionary and the same one-wording rule. Every page in the set names the others
+  (en, zh-CN, zh-Hant, zh-HK, zh-TW, zh-MO); adding the alternates doesn't re-date a page (`scripts/guides-day.mts`).
+  Google Search Console is verified (DNS, 2026-12-07) and the sitemap index submitted.
+
 ## What waits on the founder
 
 1. Google Search Console and Bing Webmaster Tools: add `https://www.placetta.com`, choose the HTML tag method, paste
@@ -70,3 +78,4 @@ engines is.
 
 - 2026-12-07: baseline above. Step 3 of the re-measure was not run (no assistant accounts from here). Score against
   the companies in docs/COMPARE-ALL.md: what is on the page 9, being found 2.
+- 2026-12-07 (evening): Traditional Chinese pages shipped (above). Search Console verified by DNS; Bing Webmaster Tools being set up. Ranked list of 45 directories and listings with submission copy: /mnt/project-files/seo/listings.md (the project's shared folder, not the repo).
