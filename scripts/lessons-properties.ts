@@ -20,7 +20,8 @@ import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
 import { DEST } from "../supabase/functions/file/destinations";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
-import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, pick } from "../supabase/functions/file/logic";
+import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
+import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
 import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
@@ -941,8 +942,10 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["https://x.gov/articles/domestic-limited-liability-partnerships-forms-and-fees", "llp"], ["https://x.gov/articles/limited-partnerships-forms-and-fees", "lp"],
     ["https://x.gov/business-entities/domestic-corporations", "corp"], ["https://x.gov/business-services", ""], ["https://www.sos.mo.gov/business/corporations", ""]] as const,
     ([u, k]) => named(u).join() === k || `read ${named(u).join() || "nothing"} in ${u}`);
-  const rows = Object.keys(FORMATION_DEST).flatMap(id => { const m = /^[a-z]+-(llc|corp|lp|llp|np|pc|pllc|bc)-form$/.exec(id); return m ? [{ id, kind: m[1] }] : []; });
-  forEvery("source: no formation row of FORMATION_DEST cites a page named for another kind of company", rows, r => {
+  // every formation row, a copied sibling's too (2026-12-08: New York's LP, LLP and PLLC cited the business corporation's
+  // page and Virginia's corporation, nonstock and LP the LLC's guide, each copied from its parent)
+  const rows = Object.keys(DEST).flatMap(id => { const m = /^[a-z]+-(llc|corp|lp|llp|np|pc|pllc|bc)-form$/.exec(id); return m ? [{ id, kind: m[1] }] : []; });
+  forEvery("source: no formation row cites a page named for another kind of company", rows, r => {
     const k = named(DEST[r.id].source); return !k.length || k.some(x => OWN[r.kind].includes(x)) || `${r.id}: cites ${DEST[r.id].source}, a ${k.join(",")} page`; });
 }
 
@@ -986,9 +989,36 @@ forEvery("documents: an employer registration is about staff, the employer ident
     return (!!d.payTo && checkPayee(d) === d.payTo.trim() && d.payTo.trim().length <= CHECK_PAYEE_MAX) || `${id}: a check to ${JSON.stringify(checkPayee(d))}, the row names ${JSON.stringify(d.payTo)}`;
   });
   forEvery("check: a row that names no payee goes to the team, never to a check", Object.entries(DEST).filter(([, d]) => !checkPayee(d)), ([id, d]) =>
-    pick(fee(id), d, CHECKS, facts) !== "mail" || d.payment !== "with_filing" || `${id}: mailed with a check, and its row names no payee`);
+    route(fee(id), d, CHECKS, facts) !== "mail" || d.payment !== "with_filing" || `${id}: mailed with a check, and its row names no payee`);
   const names = ["Ohio Secretary of State", "  Arkansas Secretary of State ", "x".repeat(CHECK_PAYEE_MAX), "x".repeat(CHECK_PAYEE_MAX + 1), "Secretary of State of Ohio, Business Services", "", "   "];
   forEvery("check: the payee is never cut short", names, n => { const p = checkPayee({ payTo: n } as (typeof DEST)[string]); return p === null || p === n.trim() || `"${n}" became "${p}"`; });
+}
+
+// The bug hunt, 2026-12-08: a letter to an agency printed its name cut at 40 characters ("New York Department of State,
+// Division o"), on 46 of 102 mailed rows. Lob prints a name line and a company line of 40 each: the name is split across
+// them whole, at the last comma or space that fits, or the letter isn't Placetta's to send and the team mails it.
+{
+  const MAIL = envFrom((k: string) => ({ FILER_AGENCIES: "test-form", FILER_CHANNELS: "mail", FILER_ENABLED: "1", LOB_API_KEY: "test_x", LOB_FROM: "{}" } as Record<string, string>)[k]);
+  const facts = { hasLogin: false, mailConnected: false };
+  const whole = (n: string, e: { name: string; company?: string }) => e.name.length <= LOB_NAME && (e.company ?? "").length <= LOB_NAME
+    && (e.company ? [`${e.name}, ${e.company}`, `${e.name} ${e.company}`] : [e.name]).includes(n.replace(/\s+/g, " ").trim());
+  const plain = (id: string, foreign: boolean) => ({ id: "f1", workspace_id: "w", status: "ready", agent_log: [],
+    payload: { form_id: id, fields: foreign ? [{ id: "x", label: { en: "SSN, ITIN, or EIN of responsible party", zh: "" }, value: "Foreign" }] : [], attachments: [] } }) as unknown as Parameters<typeof route>[0];
+  const letters = Object.entries(DEST).filter(([, d]) => d.mail).flatMap(([id, d]) => [false, true].map((foreign) => [id, d, foreign] as const));
+  forEvery("mail: an agency's name prints whole on the envelope, or Placetta doesn't mail it", letters, ([id, d, foreign]) => {
+    const to = mailTo(d, plain(id, foreign).payload);
+    if (!to) return true;
+    const e = envelopeName(to.name);
+    if (e) { const a = lobAddress(to); return whole(to.name, e) && a.name === e.name && a.company === e.company || `${id}: ${JSON.stringify(to.name)} printed as ${JSON.stringify([a.name, a.company])}`; }
+    return route(plain(id, foreign), d, MAIL, facts) !== "mail" || `${id}: ${JSON.stringify(to.name)} doesn't fit two lines, and is mailed`;
+  });
+  await forAll("mail: a name is split across the two lines whole, or not at all", (r) => Array.from({ length: int(r, 0, 12) }, () => pick(r, [...WORDS, "Division,", "Department", "of", "State,", "x".repeat(int(r, 1, 45))])).join(pick(r, [" ", "  ", "\n"])),
+    (n) => {
+      const e = envelopeName(n), m = n.replace(/\s+/g, " ").trim();
+      // refused only when no space leaves two lines of 40 or fewer
+      const fits = m.length <= LOB_NAME || [...m].some((c, i) => c === " " && i <= LOB_NAME && m.length - i - 1 <= LOB_NAME);
+      return e === null ? (!m || !fits || `"${n}" fits and was refused`) : whole(n, e) || `"${n}" became ${JSON.stringify(e)}`;
+    });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

@@ -104,6 +104,27 @@ export const FORMATION_DEST: Record<string, Dest> = {
   ...formation(["ne-llc-form", "ne-corp-form", "ne-np-form", "ne-pllc-form", "ne-lp-form", "ne-llp-form"], { portal: "www.nebraska.gov", portalUrl: "https://www.nebraska.gov/apps-sos-edocs", signature: "drawn", source: "https://sos.nebraska.gov/business-services/forms-and-fee-information" }),
   // NM: "For online services, please proceed to our online filing portal at enterprise.sos.nm.gov." (https://www.sos.nm.gov/business-services/)
   ...formation(["nm-llc-form", "nm-corp-form"], { portal: "enterprise.sos.nm.gov", portalUrl: "https://enterprise.sos.nm.gov/", signature: "typed", source: "https://www.sos.nm.gov/business-services/" }),
+  // NY: each kind's own Department of State page (read 2026-12-08), none of which offers online filing (the business
+  // corporation's and the LLC's pages do; these five were copies of the business corporation's row). Each says the
+  // completed form, "together with the filing fee", "should be forwarded to: New York Department of State, Division of
+  // Corporations, One Commerce Plaza, 99 Washington Avenue, Albany, NY 12231" (the not-for-profit's names the division in
+  // full, "Division of Corporations, State Records and Uniform Commercial Code", at the same address), and "Money orders
+  // should be made payable to the "Department of State."" (the LLP's: "Checks and money orders"). Each form (Rev. 12/22)
+  // is signed by hand: "(Signature of Incorporator)", "(Signature of General Partner)", "(Signature of Partner)", "X
+  // (Signature of Organizer)". The professional corporation and PLLC pages: "A Certificate of Good Standing from the
+  // appropriate Appellate Division or a Certificate of Authority (Form PLS709) ... must be submitted with" the filing.
+  ...Object.fromEntries(([
+    ["ny-np-form", "certificate-incorporation-domestic-not-profit-corporations-0", "certificate-incorporation-domestic-not-profit-corporations"],
+    ["ny-lp-form", "certificate-limited-partnership-domestic-limited-partnership-0", "certificate-limited-partnership-domestic-limited-partnership"],
+    ["ny-llp-form", "certificate-registration-domestic-limited-liability-partnership-0", "certificate-registration-domestic-limited-liability-partnership"],
+    ["ny-pc-form", "certificate-incorporation-professional-service-domestic-corporations", "certificate-incorporation-domestic-professional-service-corporation"],
+    ["ny-pllc-form", "articles-organization-professional-service-domestic-limited-liability-companies-0", "articles-organization-professional-service-domestic-limited-liability-companies"],
+  ] as const).map(([id, page, form]) => [id, {
+    mail: { name: "New York Department of State, Division of Corporations", line1: "One Commerce Plaza, 99 Washington Avenue", city: "Albany", state: "NY", zip: "12231" },
+    signature: "wet", payment: "with_filing", payTo: "Department of State", onBehalf: "unstated", checked: "2026-12-08",
+    source: `https://dos.ny.gov/${page}`, also: [`https://dos.ny.gov/${form}`, "https://dos.ny.gov/fee-schedules"],
+    ...(id === "ny-pc-form" || id === "ny-pllc-form" ? { attach: ["Certificate of Good Standing from the appropriate Appellate Division, or a Certificate of Authority (Form PLS709) from the New York State Department of Education"] } : {}),
+  } satisfies Dest])),
   // OK: "Start your application online through our secure filing portal for faster processing." (https://oklahoma.gov/sos/businesses.html)
   ...formation(["ok-llc-form", "ok-corp-form", "ok-np-form", "ok-lp-form"], { portal: "business.sos.ok.gov", portalUrl: "https://business.sos.ok.gov/", signature: "typed", source: "https://oklahoma.gov/sos/businesses.html" }),
   // RI: "File Online Use our electronic filing system to quickly file your corporate documents." (https://www.sos.ri.gov/divisions/business-services)
@@ -219,7 +240,8 @@ export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   "mi-lp-form": "mi-llc-form",
   "mi-pllc-form": "mi-llc-form",
   "mi-pc-form": "mi-llc-form",
-  "va-lp-form": "va-llc",
+  "va-lp-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-limited-partnerships/",
+    "Form a new Limited Partnership (LPA73.11) $100 File Online or Download Form LPA73.11-DOC", "2026-12-08"),
   // VA: the State Corporation Commission's forms page for each kind, read 2026-12-07
   "va-llp-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-registered-limited-liability-partnerships/",
     "Register as a Virginia Registered Limited Liability Partnership (UPA132) $100 File Online or Download Form UPA132-DOC"),
@@ -264,16 +286,13 @@ export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   "nj-np-form": on("nj-corp-form", "https://www.njportal.com/DOR/BusinessFormation/", "When you want to start a new business in the state of NJ (LLC, PA, DP, Non-Profit, etc)"),
   "nj-lp-form": "nj-corp-form",
   "nj-llp-form": "nj-corp-form",
-  "ny-np-form": "ny-corp-form",
-  "ny-lp-form": "ny-corp-form",
-  "ny-llp-form": "ny-corp-form",
-  "ny-pllc-form": "ny-corp-form",
-  "ny-pc-form": "ny-corp-form",
   "pa-corp-form": "pa-dos",
   "pa-np-form": "pa-dos",
   "pa-lp-form": "pa-dos",
   "pa-llp-form": "pa-dos",
   "ut-corp-form": "ut-llc",
-  "va-corp-form": "va-llc",
-  "va-np-form": "va-llc",
+  "va-corp-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-stock-corporations/",
+    "Form a new Virginia Stock Corporation (SCC619) See Charter Fees File Online or Download Form SCC619-DOC", "2026-12-08"),
+  "va-np-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-nonstock-corporations/",
+    "Form a new Virginia Nonstock Corporation (SCC819) Note: See the Virginia Nonprofit Organization Toolkit for helpful information $75 File Online", "2026-12-08"),
 };

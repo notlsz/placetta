@@ -451,6 +451,26 @@ Deno.test("why Odelia isn't sending it, in pick()'s order", () => {
   for (const x of [whyYours(filing(), dest(), ENV, f)]) assert(!/team/i.test(x.en) && !x.zh.includes("团队"));
 });
 
+Deno.test("a letter goes only to an agency name the envelope prints whole; a longer one goes to the team, never cut (bug hunt 2026-12-08)", () => {
+  const f = { hasLogin: false, mailConnected: false };
+  const at = (name: string) => ({ name, line1: "1 Main St", city: "Town", state: "OH", zip: "45999" });
+  const mailed = (name: string) => dest({ fax: undefined, mail: { ...at(name), foreign: at(name) } });
+  // Lob's name and company lines, 40 characters each: split at the last comma or space that fits
+  assertEquals(pick(filing(), mailed("New York Department of State, Division of Corporations"), ENV, f), "mail");
+  assertEquals(pick(filing(), mailed("A".repeat(40)), ENV, f), "mail", "40 characters is one whole line");
+  assertEquals(pick(filing(), mailed("A".repeat(41)), ENV, f), "team", "41 with no break to split at");
+  const long = mailed("Alabama Department of Workforce, Unemployment Compensation Division, Status Unit");
+  assertEquals(pick(filing(), long, ENV, f), "team", "two lines can't hold it whole");
+  assertEquals(whyYours(filing(), long, ENV, f).en, "The agency's mailing name is longer than an envelope's two name lines hold, so the team mails it rather than cut the name short.");
+  assert(whyYours(filing(), long, ENV, f).zh.includes("截短"));
+  // a name that fits says nothing about the envelope
+  assert(!whyYours(filing(), mailed("Agency"), ENV, f).en.includes("envelope"));
+  // a check is made out to its payee alone: a company line from the agency's name never rides under it
+  const body = lobCheckBody({ filing: filing({}, { fee_estimate: 25 }), purchase: "pu-1", to: { name: "New York Department of State,", company: "Division of Corporations", address_line1: "1 Main St", address_city: "Town", address_state: "OH", address_zip: "45999" },
+    payee: "Department of State", from: {}, bank: "bank_1", cents: 2500, file: "u", business: "Acme LLC" });
+  assertEquals([body.to.name, "company" in body.to], ["Department of State", false]);
+});
+
 Deno.test("I've sent it: the owner packet, the business's packet and a hand-signed form; nothing else", () => {
   assert(sentByYou({ kind: "needs_you", ref: OWNER_REF }));
   assert(sentByYou({ kind: "needs_you", ref: YOURS_REF }));

@@ -5409,3 +5409,54 @@ team, whose reason says the page doesn't name the check's payee, and `sendCheck`
 is added only where an official page names it. `test:lessons` fails any row a check could be drawn for without its
 named payee, and any payee that comes out cut short; `logic_test.ts` covers a missing, blank and over-long payee.
 
+
+## 2026-12-08: an agency's name on a mailed filing was cut at 40 characters on the envelope (bug hunt)
+
+**What happened.** A letter Placetta mails to an agency (`agencyLetter`, through Lob) printed the agency's name cut to
+the 40 characters of Lob's name line. 46 of the 102 rows with a mailing address had a longer name: every New York
+formation kind would have gone to "New York Department of State, Division o", New York's unemployment registration to
+"NYS Department of Labor, Unemployment In", Alabama's to "Alabama Department of Workforce, Unemplo". The street and
+ZIP were right, so the letter would most likely have arrived, but a mailroom routes by the unit's name and a cut one
+reads as careless or wrong.
+
+**The mistake.** The same as the check's payee the same day: a value was fitted to a field by cutting it, with nothing
+to say the result still meant the same thing. Lob has a second 40-character line for exactly this (company).
+
+**The rule.** An addressee's name is printed whole or not at all. `envelopeName` splits it across Lob's name and
+company lines at the last comma or space that leaves both 40 or shorter; a name that can't be split that way (Alabama's
+"Department of Workforce, Unemployment Compensation Division, Status Unit") isn't mailed by Placetta: `pick` sends it
+to the team with a reason that says so, `sendMail` refuses before it claims the filing, and `lobAddress` throws rather
+than cut. A check is made out to its payee alone, with no company line under it. `test:lessons` checks every mailed
+row's name, at home and abroad, and generated names; both checks fail on the old cut.
+
+## 2026-12-08: a property file imported a name it already declared, and couldn't run (caught before push)
+
+**What happened.** The payee fix imported `pick` (the filer's route) into `scripts/lessons-properties.ts`, which
+already declares its own `pick` (a random choice for generated inputs). The file would have stopped at its first line
+with "Identifier 'pick' has already been declared", and every lesson property with it. It was caught before the push,
+by running the file's new blocks on their own and then the whole file under node: the file needs `.tsx` modules that
+only CI's build loads, so it had never been run here.
+
+**The mistake.** A file that can't be run where it's written was committed on the strength of a copy of its new parts,
+and the copy imported under different names than the file.
+
+**The rule.** Before committing a file CI runs but this machine can't, strip its types and `node --check` it (early
+errors such as a name declared twice show without running anything), and run its new parts from the file itself, not a
+copy. An import that shares a name with something the file declares is renamed (`pick as route`).
+
+## 2026-12-08: New York's and Virginia's copied formation rows cited another kind's page, and New York's said "Filed online" for kinds it takes only by mail (bug hunt)
+
+**What happened.** Five New York kinds (not-for-profit, LP, LLP, professional corporation, PLLC) were copies of the
+business corporation's row: they cited its page, named no payee, and the library told the owner "Filed online at
+dos.ny.gov", because a kind with no paper note falls back to the state's portal. Each kind's own Department of State
+page names only a mailing address and the fee ("Money orders should be made payable to the "Department of State.""),
+and none offers online filing; the professional ones also need the licensing certificate with the filing. Virginia's
+corporation, nonstock corporation and LP were copies of the LLC's row and cited the LLC's how-to guide; each has its own
+SCC forms page, which does say "File Online" (cis.scc.virginia.gov).
+
+**The mistake.** The 2026-12-07 check that a row's page names its own kind read only rows written out in full, not the
+rows copied from a parent, so a copy carried the parent's page unseen. A copy is a claim about the kind too.
+
+**The rule.** Every formation row, copied or written out, cites a page for its own kind: `test:lessons` reads the
+source of every formation row in DEST. A copy that has no page of its own carries a proof (`on(...)`), and a kind the
+state takes only on paper gets its own row and a paper note in the library, so its how never says online.

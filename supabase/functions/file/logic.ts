@@ -3,6 +3,7 @@
 import { type Dest, loginMatches, OWNER_KIND, OWNER_KIND_SAID, TEAM_ONLY } from "./destinations.ts";
 import { ACCOUNT_SAY, accountOf } from "./accounts.ts";
 import { CHANNEL_DAYS, captchaQuestion, type CaptchaChoice } from "./captcha.ts";
+import { envelopeName } from "./paper.ts";
 
 export type Bi = { en: string; zh: string };
 /** "team" is the database's name for "not sent by Placetta": the business sends it with the packet Odelia prepares
@@ -431,9 +432,11 @@ export function checkCents(f: Filing, capCents: number): number | null {
     one envelope, and the filing and purchase in its metadata. */
 export function lobCheckBody(o: { filing: Filing; purchase: string; to: Record<string, string>; payee: string; from: unknown; bank: string; cents: number; file: string; business: string }) {
   const form = o.filing.payload.form?.en ?? o.filing.payload.official ?? "filing";
+  // the check is made out to the payee alone: no second name line under it (paper.ts envelopeName)
+  const { company: _company, ...to } = o.to;
   return {
     description: `Placetta fee ${o.filing.payload.official ?? ""} ${o.filing.id}`.slice(0, 255),
-    to: { ...o.to, name: o.payee }, from: o.from, bank_account: o.bank, amount: Number((o.cents / 100).toFixed(2)),
+    to: { ...to, name: o.payee }, from: o.from, bank_account: o.bank, amount: Number((o.cents / 100).toFixed(2)),
     memo: `${form}`.slice(0, 40), message: `Fee for ${form}, for ${o.business}. The filled form is enclosed. Sent by Placetta on the applicant's behalf.`.slice(0, 400),
     attachment: o.file, mail_type: "usps_first_class", use_type: "operational", metadata: { filing: o.filing.id, purchase: o.purchase },
   };
@@ -518,9 +521,13 @@ export function pick(f: Filing, d: Dest | undefined, env: Env, facts: Facts): Ro
   if (d.email && facts.mailConnected && on("email") && extraFiles(f) <= EMAIL_ATTACHMENTS) return "email";
   if (extraFiles(f)) return "team";
   if (d.fax && env.fax && on("fax")) return "fax";
-  if (d.mail && env.mail && on("mail")) return "mail";
+  // a letter goes only to a name the envelope prints whole (envelopeName); else the team mails it
+  if (d.mail && env.mail && on("mail") && mailsWhole(d, f)) return "mail";
   return "team";
 }
+
+/** The agency's mailing name prints whole on an envelope's two name lines (paper.ts envelopeName). */
+export const mailsWhole = (d: Dest, f: Pick<Filing, "payload">): boolean => envelopeName(mailTo(d, f.payload)?.name ?? "") !== null;
 
 /** Why pick() didn't choose a channel Placetta sends on: one plain sentence for the business, in the same order pick()
     decides. */
@@ -546,6 +553,7 @@ export function whyYours(f: Filing, d: Dest | undefined, env: Env, facts: Facts)
   }
   if (extraFiles(f) && (d.fax || d.mail) && !d.email) return { en: "A fax or letter from Placetta carries only the form, and this one has attachments.", zh: "快哉的传真或信件只能附带表格本身，而这份申请有附件。" };
   if (d.email && !facts.mailConnected && env.channels.includes("email")) return { en: "This agency takes it by email, and no mailbox is connected to send it from. Connect one in Settings, or send it yourself.", zh: "该机构通过邮件受理，但尚未连接可用于发送的邮箱。可在“设置”中连接，或自行发送。" };
+  if (d.mail && env.mail && env.channels.includes("mail") && !mailsWhole(d, f)) return { en: "The agency's mailing name is longer than an envelope's two name lines hold, so the team mails it rather than cut the name short.", zh: "机构的收件名称超出信封两行名称所能容纳的长度，因此由团队寄出，而不截短名称。" };
   return { en: "Placetta doesn't send to this agency by itself yet.", zh: "快哉暂时无法自动向该机构提交。" };
 }
 
