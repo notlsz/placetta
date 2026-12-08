@@ -132,7 +132,8 @@ Deno.test("Lob: the kit is first class and held for the undo window; a return ki
 Deno.test("Lob: an agency's name prints whole on the name and company lines, or the letter isn't built (bug hunt 2026-12-08)", () => {
   // the letter that used to read "New York Department of State, Division o"
   const ny = agencyLetter({ filingId: "f1", official: "ny-np-form", to: { ...agency, name: "New York Department of State, Division of Corporations" }, from: {}, file: "u" });
-  assertEquals([ny.to.name, ny.to.company], ["New York Department of State", "Division of Corporations"]);
+  const nyTo = ny.to as { name: string; company?: string };
+  assertEquals([nyTo.name, nyTo.company], ["New York Department of State", "Division of Corporations"]);
   assertEquals(envelopeName("  Agency \n Name "), { name: "Agency Name" }, "spaces and breaks fold to one");
   assertEquals(envelopeName("A".repeat(40)), { name: "A".repeat(40) });
   assertEquals(envelopeName("A".repeat(41)), null, "no break to split at");
