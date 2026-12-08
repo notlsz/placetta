@@ -2009,8 +2009,17 @@ export const DEST: Record<string, Dest> = {
   ...PRODUCT_DEST,   // bedding, germ-killing products and canned food (dest/products.ts)
   ...FORMATION_DEST, // company formations, every kind, on each state's own filing system (dest/formation.ts)
 };
-// the rest of a state's formations go where its verified LLC or corporation row goes (dest/formation.ts)
-for (const [id, sib] of Object.entries(FORMATION_SIBLINGS)) if (!DEST[id] && DEST[sib]) DEST[id] = { ...DEST[sib] };
+// the rest of a state's formations go where its verified LLC or corporation row goes (dest/formation.ts); a row with its
+// own proof page takes that page as its source, keeps the parent's page in also, and is dated by the older read
+for (const [id, sib] of Object.entries(FORMATION_SIBLINGS)) {
+  const from = typeof sib === "string" ? sib : sib.from, parent = DEST[from];
+  if (DEST[id] || !parent) continue;
+  DEST[id] = typeof sib === "string" ? { ...parent }
+    // the proof page is the row's source; the signature, payment and address still rest on the parent's pages, so the
+    // row is dated by the older of the two reads and never looks fresher than they are
+    : { ...parent, source: sib.source, checked: sib.checked < parent.checked ? sib.checked : parent.checked,
+      also: [...new Set([parent.source, ...(parent.also ?? [])])].filter((u) => u !== sib.source) };
+}
 
 /**
  * Waiting for someone to copy the numbers and addresses from the agency's page and date them. Nothing here is used:

@@ -37,7 +37,11 @@ export function orgLd() {
     image: ORIGIN + "/icon-512.png",
     description: DESCRIPTION,
     email: "support@placetta.com",
-    address: { "@type": "PostalAddress", streetAddress: "9 W 57th St, Fl 48", addressLocality: "New York", addressRegion: "NY", postalCode: "10019", addressCountry: "US" },
+    foundingDate: "2016",
+    address: [
+      { "@type": "PostalAddress", streetAddress: "1881 Page Mill Rd", addressLocality: "Palo Alto", addressRegion: "CA", postalCode: "94304", addressCountry: "US" },
+      { "@type": "PostalAddress", streetAddress: "9 W 57th St, Fl 48", addressLocality: "New York", addressRegion: "NY", postalCode: "10019", addressCountry: "US" },
+    ],
     contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", email: "support@placetta.com", availableLanguage: ["English", "Chinese"] }],
     knowsLanguage: ["en", "zh-CN"],
     ...(SAME_AS.length ? { sameAs: SAME_AS } : {}),

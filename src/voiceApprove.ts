@@ -1,6 +1,7 @@
 import { B, type Bi } from "./bi";
 import type { Approval, Workspace } from "./model";
 import { oneTap } from "./today";
+import { money as fmtMoney } from "./time";
 
 /* ------------------------------------------------------------------ *
  * Approving by voice. Someone talking to Odelia with their hands busy
@@ -49,17 +50,19 @@ export type VoicePick =
   | { open: string; readback: Bi }                // one that needs its card: open it, saying why
   | { readback: Bi };                             // nothing to approve, or which one isn't clear: say so, approve nothing
 
-const money = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+// in the fee's own currency (the application's; USD when it names none): a Hong Kong fee is never read aloud as dollars
+const money = (n: number, currency = "USD") => (currency.toUpperCase() === "USD" ? `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}` : fmtMoney(n, currency.toUpperCase()));
 
 /** What Odelia reads back for one approval: what it is, who it goes to, its fee, and what she'll do first. */
 export function readbackOf(w: Workspace, a: Approval): Bi {
   const app = a.app ? w.apps.find(x => x.id === a.app) : undefined;
+  const cur = app?.currency ?? "USD";
   const agency = a.agency ?? app?.agency;
   const fee = a.kind === "file" && app ? app.fees.reduce((s, f) => s + f.amount, 0) : a.fee ?? 0;
   const tbd = a.kind === "file" && !!app?.fees.some(f => f.tbd);
   const first = a.does[0];
-  const feeEn = fee > 0 ? ` The agency's fee is ${money(fee)}${tbd ? " or more" : ""}.` : tbd ? " The agency sets its fee." : "";
-  const feeZh = fee > 0 ? `机构费用 ${money(fee)}${tbd ? " 起" : ""}。` : tbd ? "机构费用由机构核定。" : "";
+  const feeEn = fee > 0 ? ` The agency's fee is ${money(fee, cur)}${tbd ? " or more" : ""}.` : tbd ? " The agency sets its fee." : "";
+  const feeZh = fee > 0 ? `机构费用 ${money(fee, cur)}${tbd ? " 起" : ""}。` : tbd ? "机构费用由机构核定。" : "";
   const title = (l: "en" | "zh") => (a.title[l] || a.title.en).replace(/[.。]+$/, "");
   return B(
     `${title("en")}${agency ? `, to ${agency.en}` : ""}.${feeEn}${first ? ` ${first.en.replace(/[.]?$/, ".")}` : ""}`,

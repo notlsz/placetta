@@ -165,10 +165,11 @@ export const LATER_STATES: StateData[] = [
         feeNote: ["$50 for up to 60,000 authorized shares plus the $10 nonrefundable fee; more shares cost more.", "最多 60,000 股授权股份收费 50 美元，另加 10 美元不可退还费用；股份越多费用越高。"],
         proof: [MI_FEES, "1-60,000.................................................................$50.00"] },
       "llc-qualify": { doc: ["Certificate of Authority to Transact Business", "营业授权证书"], form: "Certificate of Authority to Transact Business in Michigan (Form CSCL/CD-760)", fee: 50,
-        proof: [MI_FEES, "QUALIFY A FOREIGN COMPANY Certificate of Authority to Transact 760 $50 No"] },
+        method: "pdf_mail", proof: [MI_FEES, "QUALIFY A FOREIGN COMPANY Certificate of Authority to Transact 760 $50 No"] },
       "corp-qualify": { doc: ["Application for Certificate of Authority", "营业授权证书申请"], form: "Application for Certificate of Authority (foreign profit corporation, Form CSCL/CD-560)", fee: 60,
         feeNote: ["$10 nonrefundable fee plus the $50 initial franchise fee.", "10 美元不可退还费用加 50 美元首次特许经营费。"],
-        proof: [MI_FEES, "Total Initial Admission Fees...................................$60.00"] },
+        // The same schedule says No under SUBMIT ONLINE for Form 560 (page 7, read 2026-12-07), as for Form 760.
+        method: "pdf_mail", proof: [MI_FEES, "Total Initial Admission Fees...................................$60.00"] },
     },
   },
   {
@@ -490,10 +491,13 @@ export const LATER_STATES: StateData[] = [
         proof: [WY_FEES, "Articles of Organization*/Continuance/Domestication .......................................$100.00"] },
       "corp-form": { form: "Articles of Incorporation (profit corporation)", fee: 100, url: "https://sos.wyo.gov/Forms/Business/PROF/P-ArticlesIncorporation.pdf",
         proof: [WY_FEES, "Articles of Incorporation*/Continuance/Domestication .......................................$100.00"] },
+      // The online registration offers only domestic kinds ("Limited Liability Company (Domestic)" and three more) and
+      // says "The Wizard is not available for all business entity types" (wyobiz.wyo.gov/Business/RegistrationType.aspx,
+      // read 2026-12-07), so a foreign company's certificate is filed on paper.
       "llc-qualify": { doc: ["Certificate of Authority", "营业授权证书"], form: "Application for Certificate of Authority (foreign limited liability company)", fee: 150,
-        proof: [WY_FEES, "Certificate of Authority ........................................................................................$150.00"] },
+        method: "pdf_mail", proof: [WY_FEES, "Certificate of Authority ........................................................................................$150.00"] },
       "corp-qualify": { doc: ["Certificate of Authority", "营业授权证书"], form: "Application for Certificate of Authority (foreign profit corporation)", fee: 150,
-        proof: [WY_FEES, "Certificate of Authority ........................................................................................$150.00"] },
+        method: "pdf_mail", proof: [WY_FEES, "Certificate of Authority ........................................................................................$150.00"] },
     },
   },
   // END OF STATES

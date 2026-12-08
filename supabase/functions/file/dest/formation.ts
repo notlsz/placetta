@@ -1,12 +1,18 @@
 // Where each company formation is filed, for the formation rows the regional files don't name (src/forms/entities.ts,
 // src/forms/entityKinds.ts). Each state's online business filing system, as the Secretary of State's (or the equivalent
-// office's) own page names or links it, read on 2026-12-04; the quote is the page's sentence. A state's portal files
-// every kind of company the state forms there (its fee page lists each kind), and a person may submit for the company:
+// office's) own page names or links it, read on 2026-12-04; the quote is the page's sentence. A state's portal was taken
+// to file every kind of company the state forms there (its fee page lists each kind), which isn't always so: Rhode
+// Island's fee schedule says NO in its "Online Filing" column for two kinds (docs/LESSONS.md, 2026-12-07), so a sibling
+// row still needs a line that says its own kind is filed online. A person may submit for the company:
 // the organizer or incorporator is "one or more persons", not necessarily an owner (onBehalf stays "unstated" until
 // each state's page says so in words).
 //
 // FORMATION_SIBLINGS: the formation rows of a state whose LLC or corporation row already has a verified destination
-// (DEST), which file on that same portal or by that same mail.
+// (DEST), which file on that same portal or by that same mail. A row given as a proof ({ from, source, quote, checked })
+// has its own page that says its kind is filed there: the row takes that page as its source, the parent's moves to
+// also, and the row is dated by the older of the two reads (its signature and payment rest on the parent's page). A
+// bare id is a row whose own kind no page has confirmed yet (scripts/lessons-properties.ts counts them, and the count
+// may only fall).
 //
 // Not here yet, and why (they stay prepared for the owner or the team to submit): IN: in-llc-form in-corp-form in-llp-form (inbiz.in.gov files for several agencies, so its business division's tenant path is read first); AK: ak-llc-form ak-corp-form; IA: ia-llc-form ia-corp-form; IL: il-sos il-corp-form; KY: ky-llc-form ky-corp-form ky-np-form ky-pc-form ky-lp-form ky-pllc-form; ME: me-llc-form me-corp-form; MS: ms-llc-form ms-corp-form ms-lp-form ms-llp-form; NH: nh-llc-form nh-corp-form; NV: nv-silverflume nv-corp-form; OH: oh-sos-llc oh-corp-form; OR: or-sos-llc or-corp-form or-pc-form; SD: sd-llc-form sd-corp-form sd-llp-form sd-lp-form sd-np-form; WI: wi-llc-form wi-corp-form; WV: wv-llc-form wv-corp-form wv-np-form wv-llp-form wv-lp-form. Their
 // pages refused automated reads or didn't name an online filing system; each is read in a browser next.
@@ -63,7 +69,77 @@ export const FORMATION_DEST: Record<string, Dest> = {
   // OK: "Start your application online through our secure filing portal for faster processing." (https://oklahoma.gov/sos/businesses.html)
   ...formation(["ok-llc-form", "ok-corp-form", "ok-np-form", "ok-lp-form"], { portal: "business.sos.ok.gov", portalUrl: "https://business.sos.ok.gov/", signature: "typed", source: "https://oklahoma.gov/sos/businesses.html" }),
   // RI: "File Online Use our electronic filing system to quickly file your corporate documents." (https://www.sos.ri.gov/divisions/business-services)
-  ...formation(["ri-llc-form", "ri-corp-form", "ri-pllc-form"], { portal: "business.sos.ri.gov", portalUrl: "https://business.sos.ri.gov/corp/loginsystem/login_form.asp", signature: "typed", source: "https://www.sos.ri.gov/divisions/business-services" }),
+  ...formation(["ri-llc-form", "ri-corp-form"], { portal: "business.sos.ri.gov", portalUrl: "https://business.sos.ri.gov/corp/loginsystem/login_form.asp", signature: "typed", source: "https://www.sos.ri.gov/divisions/business-services" }),
+  // RI's paper-only kinds: the fee schedule's "Online Filing" column says "412 ARTICLES OF ORGANIZATION – PROFESSIONAL
+  // LIMITED LIABILITY COMPANY NO $150.00" and "500 STATEMENT OF QUALIFICATION OF LIMITED LIABILITY PARTNERSHIP NO
+  // $150.00" (business-forms-fee-schedule.pdf). Form 500 (rev. 03/2026): "A person authorized to execute this application
+  // MUST sign and date the form", the fee "payable either by mail via check made payable to RI Department of State or in
+  // person", "MAIL TO: Division of Business Services 148 W. River Street, Providence, Rhode Island 02904-2615". Read
+  // 2026-12-07. The forms library has no Form 412, so the PLLC's route waits on the form itself (notReady).
+  ...Object.fromEntries(([
+    ["ri-llp-form", "https://docs.sos.ri.gov/documents/BusinessServices/500-registration-of-partnership.pdf", ["https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf"], undefined],
+    ["ri-pllc-form", "https://docs.sos.ri.gov/documents/BusinessServices/business-forms-fee-schedule.pdf", ["https://docs.sos.ri.gov/documents/BusinessServices/500-registration-of-partnership.pdf"],
+      "The state's forms library has no Form 412 to download (read 2026-12-07), so the form is got from the Division of Business Services before it's prepared."],
+  ] as const).map(([id, source, also, notReady]) => [id, {
+    mail: { name: "Division of Business Services", line1: "148 W. River Street", city: "Providence", state: "RI", zip: "02904-2615" },
+    signature: "wet", payment: "with_filing", payTo: "RI Department of State", onBehalf: "unstated", checked: "2026-12-07", source, also: [...also],
+    ...(notReady ? { notReady } : {}),
+  } satisfies Dest])),
+  // WY LLP: the online registration lists only "Limited Liability Company (Domestic)", "Profit Corporation (Domestic)",
+  // "Nonprofit Corporation (Domestic)" and "Limited Partnership (Domestic)", and says "The Wizard is not available for all
+  // business entity types" (https://wyobiz.wyo.gov/Business/RegistrationType.aspx). The RLLP Statement of Registration
+  // (rev. June 2021): "Filing fee of $100.00. Make check or money order payable to Wyoming Secretary of State", "You're
+  // Ready to Mail in Your Documents!", to "Herschler Building East, Suite 101 122 W 25th Street Cheyenne, WY
+  // 82002-0020", and "Signature: ____" by the partners executing it. Read 2026-12-07.
+  "wy-llp-form": {
+    mail: { name: "Wyoming Secretary of State", line1: "Herschler Building East, Suite 101", line2: "122 W 25th Street", city: "Cheyenne", state: "WY", zip: "82002-0020" },
+    signature: "wet", payment: "with_filing", payTo: "Wyoming Secretary of State", onBehalf: "unstated", checked: "2026-12-07",
+    source: "https://sos.wyo.gov/Forms/Business/RLLP/RLLP-StatementRegistration.pdf", also: ["https://wyobiz.wyo.gov/Business/RegistrationType.aspx"],
+  },
+  // MD LP and LLP: Business Express answers "What types of businesses can I register online?" with "Sole
+  // Proprietorship", "General Partnership", "Maryland Limited Liability Company", "Maryland Stock Corporation", "Maryland
+  // Tax-Exempt Nonstock Corporation", "Maryland Religious Corporation", "Maryland Close Corporation" and the foreign LLC
+  // and corporation, and "For business filing types not currently accepted online, please visit the Maryland Department
+  // of Assessments and Taxation website" (https://egov.maryland.gov/BusinessExpress/Home/faq). SDAT's forms page gives
+  // the LLC and the stock corporation a link to file online and the Certificate of Limited Liability Partnership none,
+  // and lists no domestic certificate of limited partnership at all (https://dat.maryland.gov/Pages/sdatforms.aspx). The
+  // LLP certificate (revised August 2024) still carries SDAT's general "To file online: Follow the instructions for filing
+  // on the Maryland Business Express portal", which the portal's own list contradicts, so both are mailed: "The person
+  // forming this LLP must sign here", "Checks or money orders should be made payable to the State Department of
+  // Assessments and Taxation or SDAT", to "State Department of Assessments and Taxation Charter Division 700 East Pratt
+  // Street, Suite 2700 Baltimore, Maryland 21202". Read 2026-12-07.
+  ...Object.fromEntries(([
+    ["md-llp-form", "https://dat.maryland.gov/Documents/Accessible%20Documents/Charter%20-%20Create%20or%20Start%20a%20Business/Certificate%20of%20Limited%20Liability%20Partnership_0326-A.pdf",
+      ["https://egov.maryland.gov/BusinessExpress/Home/faq", "https://dat.maryland.gov/Pages/sdatforms.aspx"], undefined],
+    ["md-lp-form", "https://egov.maryland.gov/BusinessExpress/Home/faq",
+      ["https://dat.maryland.gov/Pages/sdatforms.aspx", "https://dat.maryland.gov/Documents/Accessible%20Documents/Charter%20-%20Create%20or%20Start%20a%20Business/Certificate%20of%20Limited%20Liability%20Partnership_0326-A.pdf"],
+      "SDAT's forms page has no certificate of limited partnership to download (read 2026-12-07), so the form is got from its Charter Division before it's prepared."],
+  ] as const).map(([id, source, also, notReady]) => [id, {
+    mail: { name: "State Department of Assessments and Taxation, Charter Division", line1: "700 East Pratt Street, Suite 2700", city: "Baltimore", state: "MD", zip: "21202" },
+    signature: "wet", payment: "with_filing", payTo: "State Department of Assessments and Taxation", onBehalf: "unstated", checked: "2026-12-07", source, also: [...also],
+    ...(notReady ? { notReady } : {}),
+  } satisfies Dest])),
+  // FL: each kind starts on its own page of efile.sunbiz.org, not the LLC's (llc_file.html): "File or Correct Florida
+  // Profit Articles of Incorporation" (https://efile.sunbiz.org/profit_file.html) and "File or Correct a Certificate of
+  // Limited Partnership" (https://efile.sunbiz.org/lp_file.html); "Typing your name in the signature block is
+  // sufficient". Read 2026-12-07.
+  ...Object.fromEntries([["fl-corp-form", "profit_file.html", "fl-profit-corporation"], ["fl-lp-form", "lp_file.html", "fl-limited-partnership"]].map(([id, page, kind]) => [id, {
+    portal: "efile.sunbiz.org", portalUrl: `https://efile.sunbiz.org/${page}`, signature: "typed", payment: "portal", onBehalf: "unstated",
+    checked: "2026-12-07", source: `https://dos.fl.gov/sunbiz/start-business/efile/${kind}/`,
+  } satisfies Dest])),
+  // FL LLP: the e-filing page lists only the LLC, the profit and non-profit corporation, the limited partnership and the
+  // fictitious name (https://dos.fl.gov/sunbiz/start-business/efile/), and the forms page offers the LLP's Statement of
+  // Qualification only as a PDF, where the limited partnership's has "File FL Certificate of Limited Partnership Online"
+  // beside it; "Make all checks payable to the Florida Department of State" (https://dos.fl.gov/sunbiz/forms/partnerships/).
+  // The form (INHS67, 9/15): "Mailing Address: Reinstatement Section Division of Corporations P.O. Box 6327 Tallahassee,
+  // FL 32314", "Signature of a partner or authorized person", "Filing Fee: $25.00", and the partnership's Florida
+  // registration number ("GP") or an attached "completed Partnership Registration Statement and $50 filing fee". Read
+  // 2026-12-07.
+  "fl-llp-form": {
+    mail: { name: "Reinstatement Section, Division of Corporations", line1: "P.O. Box 6327", city: "Tallahassee", state: "FL", zip: "32314" },
+    signature: "wet", payment: "with_filing", payTo: "Florida Department of State", onBehalf: "unstated", checked: "2026-12-07",
+    source: "https://form.sunbiz.org/pdf/inhs67.pdf", also: ["https://dos.fl.gov/sunbiz/forms/partnerships/", "https://dos.fl.gov/sunbiz/start-business/efile/"],
+  },
   // SC: "Online Filings Business Entities File and Search Online" (https://sos.sc.gov/online-filings/business-entities)
   ...formation(["sc-llc-form", "sc-corp-form"], { portal: "businessfilings.sc.gov", portalUrl: "https://businessfilings.sc.gov/businessfiling", signature: "typed", source: "https://sos.sc.gov/online-filings/business-entities" }),
   // TN: "File New Businesses Online Create Account in TNCaB" (https://sos.tn.gov/businesses)
@@ -74,7 +150,18 @@ export const FORMATION_DEST: Record<string, Dest> = {
   ...formation(["wy-llc-form", "wy-corp-form"], { portal: "wyobiz.wyo.gov", portalUrl: "https://wyobiz.wyo.gov/Business/Default.aspx", signature: "typed", source: "https://sos.wyo.gov/Business/Default.aspx" }),
 };
 
-export const FORMATION_SIBLINGS: Record<string, string> = {
+/** A sibling row's own page that says its kind is filed on the parent's portal (FORMATION_SIBLINGS). */
+export type SiblingProof = { from: string; source: string; quote: string; checked: string };
+const on = (from: string, source: string, quote: string, checked = "2026-12-07"): SiblingProof => ({ from, source, quote, checked });
+const WA_START = "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/";
+const HI_ONLINE = "https://cca.hawaii.gov/breg/what-breg-forms-can-i-file-online/";
+const CA_CORPS = "https://www.sos.ca.gov/business-programs/business-entities/forms/corporations-california-domestic";
+const WY_TYPES = "https://wyobiz.wyo.gov/Business/RegistrationType.aspx";
+const CO_FEES = "https://www.sos.state.co.us/pubs/info_center/fees/business.html";
+const GA_CORP = "https://georgia.gov/register-corporation";
+const GA_KINDS = 'Select "I am creating a new domestic business" and choose your desired domestic corporation: domestic profit, domestic professional, or domestic nonprofit';
+
+export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   // SC: "The Secretary of State's Office administers corporate filings for corporations, nonprofit corporations, limited
   // liability companies, limited partnerships, and limited liability partnerships" (its online business filings page)
   "sc-np-form": "sc-llc-form",
@@ -82,7 +169,8 @@ export const FORMATION_SIBLINGS: Record<string, string> = {
   "sc-llp-form": "sc-llc-form",
   // ND: "Register your nonprofit corporation or nonprofit LLC by going to the FirstStop Portal" (the nonprofit page), and
   // the partnership and corporation pages' registrations, on the same FirstStop portal as the LLC
-  "nd-np-form": "nd-llc-form",
+  "nd-np-form": on("nd-llc-form", "https://www.sos.nd.gov/business/nonprofit-services/register-nonprofit/north-dakota-nonprofit",
+    "Register your nonprofit corporation or nonprofit LLC by going to the FirstStop Portal", "2026-12-05"),
   "nd-lp-form": "nd-llc-form",
   "nd-llp-form": "nd-llc-form",
   "nd-pc-form": "nd-llc-form",
@@ -94,42 +182,48 @@ export const FORMATION_SIBLINGS: Record<string, string> = {
   "mi-pllc-form": "mi-llc-form",
   "mi-pc-form": "mi-llc-form",
   "va-lp-form": "va-llc",
-  "va-llp-form": "va-llc",
-  "wy-np-form": "wy-llc-form",
-  "wy-lp-form": "wy-llc-form",
-  "wy-llp-form": "wy-llc-form",
+  // VA: the State Corporation Commission's forms page for each kind, read 2026-12-07
+  "va-llp-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-registered-limited-liability-partnerships/",
+    "Register as a Virginia Registered Limited Liability Partnership (UPA132) $100 File Online or Download Form UPA132-DOC"),
+  "va-pllc-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-limited-liability-companies/",
+    "Form a new Virginia Professional LLC (LLC1103) Note: Only for businesses who provide the qualified services $100 File Online or Download Form LLC1103-DOC"),
+  // WY: the online registration's entity types (read 2026-12-07); its LLP is mailed (above)
+  "wy-np-form": on("wy-llc-form", WY_TYPES, "Nonprofit Corporation (Domestic)"),
+  "wy-lp-form": on("wy-llc-form", WY_TYPES, "Limited Partnership (Domestic)"),
   "ri-np-form": "ri-llc-form",
   "ri-lp-form": "ri-llc-form",
-  "ri-llp-form": "ri-llc-form",
   "ri-pc-form": "ri-llc-form",
   "ri-bc-form": "ri-llc-form",
-  "wa-lp-form": "wa-sos",
-  "wa-llp-form": "wa-sos",
-  "wa-np-form": "wa-sos",
+  // WA: a "Start ... Online" instructions page for each kind, each saying to log in to the Corporations and Charities
+  // Filing System (CCFS)
+  "wa-lp-form": on("wa-sos", WA_START + "start-domestic-wa-lp-or-lllp-online", "Start a Domestic (WA) LP or LLLP Online", "2026-11-01"),
+  "wa-llp-form": on("wa-sos", WA_START + "start-domestic-wa-limited-liability-partnership-llp-online", "Start a Domestic (WA) Limited Liability Partnership (LLP) Online", "2026-11-01"),
+  "wa-np-form": on("wa-sos", WA_START + "start-domestic-wa-nonprofit-corporation-online", "Start a Domestic (WA) Nonprofit Corporation Online", "2026-11-26"),
   "az-corp-form": "az-llc",
-  "ca-pc-form": "ca-corp-form",
-  "ca-np-form": "ca-corp-form",
-  "co-corp-form": "co-sos",
+  // CA: the domestic corporations forms page names an "Online Filing" for each kind
+  "ca-pc-form": on("ca-corp-form", CA_CORPS, "Online Filing - Articles of Incorporation - Professional"),
+  "ca-np-form": on("ca-corp-form", CA_CORPS, "Online Filing - Articles of Incorporation - Nonprofit Public Benefit"),
+  // CO: the business fee page's tables have an "Online fee" and a "Paper fee" column, and the paper fee of these is "n/a"
+  "co-corp-form": on("co-sos", CO_FEES, "Profit corporations Online fee Paper fee Articles of Incorporation $50.00 n/a"),
   "co-np-form": "co-sos",
   "co-lp-form": "co-sos",
-  "co-llp-form": "co-sos",
+  "co-llp-form": on("co-sos", CO_FEES, "Partnerships Online fee Paper fee … General Partnership Registration (LLP) $50.00 n/a"),
   "de-bc-form": "de-corp-form",
   "de-lp-form": "de-corp-form",
-  "fl-corp-form": "fl-sunbiz",
-  "fl-lp-form": "fl-sunbiz",
-  "fl-llp-form": "fl-sunbiz",
-  "ga-corp-form": "ga-sos",
-  "ga-np-form": "ga-sos",
-  "ga-pc-form": "ga-sos",
-  "hi-corp-form": "hi-llc",
-  "hi-lp-form": "hi-llc",
-  "hi-llp-form": "hi-llc",
+  // GA: "Create & File Registration", the online steps on the state's register-a-corporation page
+  "ga-corp-form": on("ga-sos", GA_CORP, "You can register a corporation online, by mail, or in person."),
+  "ga-np-form": on("ga-sos", GA_CORP, GA_KINDS),
+  "ga-pc-form": on("ga-sos", GA_CORP, GA_KINDS),
+  // HI: Business Registration's list of the forms it takes online
+  "hi-corp-form": on("hi-llc", HI_ONLINE, "DC-1: Articles of Incorporation (Profit)"),
+  "hi-lp-form": on("hi-llc", HI_ONLINE, "LP-1: Certificate of Limited Partnership"),
+  "hi-llp-form": on("hi-llc", HI_ONLINE, "LLP-1: Certificate of Limited Liability Partnership"),
   "ma-corp-form": "ma-sos",
-  "md-corp-form": "md-llc",
-  "md-lp-form": "md-llc",
-  "md-llp-form": "md-llc",
+  // MD: Business Express's own list of the types it registers online; its LP and LLP aren't on it (mailed, above)
+  "md-corp-form": on("md-llc", "https://egov.maryland.gov/BusinessExpress/Home/faq", "Maryland Stock Corporation"),
   "mn-corp-form": "mn-sos-llc",
-  "nj-np-form": "nj-corp-form",
+  // NJ: the Business Formation service itself
+  "nj-np-form": on("nj-corp-form", "https://www.njportal.com/DOR/BusinessFormation/", "When you want to start a new business in the state of NJ (LLC, PA, DP, Non-Profit, etc)"),
   "nj-lp-form": "nj-corp-form",
   "nj-llp-form": "nj-corp-form",
   "ny-np-form": "ny-corp-form",
@@ -143,6 +237,5 @@ export const FORMATION_SIBLINGS: Record<string, string> = {
   "pa-llp-form": "pa-dos",
   "ut-corp-form": "ut-llc",
   "va-corp-form": "va-llc",
-  "va-pllc-form": "va-llc",
   "va-np-form": "va-llc",
 };

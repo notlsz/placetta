@@ -35,8 +35,8 @@ const bodyOf = h => { const i = h.search(/<body\b/i); return (i >= 0 ? h.slice(i
 const metaOf = (h, attr, name) => (h.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`)) ?? [])[1];
 const linkOf = (h, rel) => (h.match(new RegExp(`<link rel="${rel}" href="([^"]*)"`)) ?? [])[1];
 const lds = h => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
-const fileFor = url => { const p = new URL(url).pathname; const map = { "/trust": "/trust.html", "/customers": "/customers.html", "/zh": "/zh.html" }; const q = map[p] ?? p; return "site" + (q.endsWith("/") ? q + "index.html" : q); };
-const urlFor = file => ORIGIN + file.slice(4).replace(/index\.html$/, "").replace(/^\/trust\.html$/, "/trust").replace(/^\/customers\.html$/, "/customers").replace(/^\/zh\.html$/, "/zh");
+const fileFor = url => { const p = new URL(url).pathname; const map = { "/trust": "/trust.html", "/customers": "/customers.html", "/zh": "/zh.html", "/zh-hant": "/zh-hant.html" }; const q = map[p] ?? p; return "site" + (q.endsWith("/") ? q + "index.html" : q); };
+const urlFor = file => ORIGIN + file.slice(4).replace(/index\.html$/, "").replace(/^\/trust\.html$/, "/trust").replace(/^\/customers\.html$/, "/customers").replace(/^\/zh\.html$/, "/zh").replace(/^\/zh-hant\.html$/, "/zh-hant");
 const DATE = /^\d{4}-\d\d-\d\d(T[\d:.]+(Z|[+-]\d\d:\d\d)?)?$/;
 const today = new Date().toISOString().slice(0, 10);
 
@@ -130,7 +130,7 @@ group(`every page (${files.length}): one h1, title, description, canonical, card
     const v = visible(h), b = bodyOf(v);
     const h1 = (b.match(/<h1\b/g) ?? []).length; if (h1 !== 1) note("one visible h1", `${f} (${h1})`);
     const title = (h.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? ""; if (title.length < 10 || title.length > 130) note("title 10-130 chars", `${f} "${title}"`);
-    const desc = metaOf(h, "name", "description") ?? ""; const zh = /<html lang="zh-CN">/.test(h), lo = zh ? 18 : 40; if (desc.length < lo || desc.length > 320) note("description 40-320 chars (18 for Chinese)", `${f} (${desc.length})`);
+    const desc = metaOf(h, "name", "description") ?? ""; const zh = /<html lang="zh-(CN|Hant)"/.test(h), lo = zh ? 18 : 40; if (desc.length < lo || desc.length > 320) note("description 40-320 chars (18 for Chinese)", `${f} (${desc.length})`);
     if ((h.match(/<meta name="description"/g) ?? []).length !== 1 || (h.match(/<link rel="canonical"/g) ?? []).length !== 1) note("one description and one canonical", f);
     const canon = linkOf(h, "canonical"); if (canon !== urlFor(f)) note("canonical is the page's own URL on the origin", `${f} ${canon}`);
     const robots = metaOf(h, "name", "robots") ?? ""; if (sitemapUrls.has(urlFor(f)) && /noindex/.test(robots)) note("no noindex on a sitemap page", f);
@@ -268,10 +268,10 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
   for (const [k, fs] of Object.entries(sb)) check(k, false, `${fs.length}: ${fs.slice(0, 4).join(" | ")}`);
   // Until Dec 7, 102 form pages shared a title with another state's ("Seller's permit: how to file it"), and Auckland and
   // Oakland shared their Chinese titles. Within a language, no two indexed guide pages of any kind share a title.
-  const byTitle = { en: new Map(), zh: new Map() }, sameTitle = [];
+  const byTitle = { en: new Map(), zh: new Map(), hant: new Map() }, sameTitle = [];
   for (const [f, h] of pages) {
     if (!f.startsWith("site/guides/") || !f.endsWith(".html") || /<meta name="robots" content="noindex/.test(h)) continue;
-    const ti = (h.match(/<title>([^<]*)<\/title>/) ?? [])[1], m = byTitle[f.startsWith("site/guides/zh/") ? "zh" : "en"];
+    const ti = (h.match(/<title>([^<]*)<\/title>/) ?? [])[1], m = byTitle[f.startsWith("site/guides/zh/") ? "zh" : f.startsWith("site/guides/zh-hant/") ? "hant" : "en"];
     if (!ti) continue;
     if (m.has(ti)) sameTitle.push(`${f} = ${m.get(ti)}`); else m.set(ti, f);
   }

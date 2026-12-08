@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { parseProposal, proposalKey, proposalsFor, proposalsFrom } from "../src/licenses/propose";
 import { lessonKeys } from "../src/learning";
+import { savedLicenses } from "../src/skills";
 import { report } from "./registry-proposals";
 import { B } from "../src/bi";
 import type { Skill, Workspace } from "../src/model";
@@ -27,6 +28,31 @@ export function registryProposalTests(ok: Ok, eq: Eq) {
   eq(proposalKey(""), null, "no place, no key");
   ok(lessonKeys(ws([])).includes(proposalKey("Irvine, CA")!), "the next Irvine business's own keys include the proposal's");
   ok(lessonKeys(ws([], { meta: { city: "Almaty", region: "" } })).includes(proposalKey("Almaty, Kazakhstan")!), "so does the next Almaty business's");
+
+  // bug hunt 2026-12-07: the state was read only as a bare two-letter code, and any two letters were a US state
+  for (const pl of ["Irvine, California", "Irvine, CA 92618", "Irvine, CA, USA", "Irvine, Orange County, CA", "irvine, ca"])
+    eq(proposalKey(pl), "place:irvine-ca", `the state read however it's written: "${pl}"`);
+  eq(proposalKey("Perth, WA, Australia"), "place:perth", "a place that names another country keeps no US state, whatever its region's letters");
+  eq(proposalKey("Cagliari, CA, Italia"), "place:cagliari", "Cagliari's province letters aren't California");
+  eq(proposalKey("Perth, WA", { meta: { city: "Perth", region: "" } }), "place:perth", "the business's own city abroad keeps no state either");
+  eq(proposalKey("Vancouver, WA", { meta: { city: "Irvine", region: "CA" } }), "place:vancouver-wa", "a US city a business abroad didn't name as its own keeps its state");
+  eq(proposalKey("San Juan, PR"), "place:san-juan-pr", "Puerto Rico keeps its code");
+  eq(proposalKey("尔湾，加州"), "place:尔湾-ca", "a state in Chinese is a state");
+  ok(lessonKeys(ws([])).includes(proposalsFrom(skill({ place: "Irvine, California" }), TODAY, ws([]))[0]?.key), "research saved as 'Irvine, California' reaches the next Irvine business");
+
+  console.log("\n# Saved research: only for the place it was read for");
+  const lic = (place: string) => skill({ id: place, place });
+  const sw = ws(["Almaty, Kazakhstan", "Portland, Oregon", "Vancouver, Canada", "Texas", "厦门，中国", "Irvine, CA"].map(lic));
+  const got = (q: string) => savedLicenses(sw, q).map(s => s.place);
+  eq(got("tea shop Almaty"), ["Almaty, Kazakhstan"], "the city asked about gets its research");
+  eq(got("tea shop Astana, Kazakhstan"), [], "Almaty's research is no answer for Astana because both are in Kazakhstan");
+  eq(got("café Portland, Maine"), [], "Portland, Oregon's research is no answer for Portland, Maine");
+  eq(got("café Portland, OR"), ["Portland, Oregon"], "but it is for Portland, OR");
+  eq(got("bakery Vancouver, WA"), [], "Vancouver, Canada's research is no answer for Vancouver, WA");
+  eq(got("food truck Dallas, Texas"), ["Texas"], "a state's research is for its cities");
+  eq(got("在厦门开奶茶店"), ["厦门，中国"], "a Chinese place is found in a Chinese question with no spaces");
+  eq(got("在中国福州开店"), [], "and China alone doesn't bring back Xiamen's");
+  eq(got("café Irvine, California"), ["Irvine, CA"], "a state written out matches its code");
 
   console.log("\n# Registry proposals: what a licence skill read today sends");
   const [p, ...rest] = proposalsFrom(skill(), TODAY, ws([]));

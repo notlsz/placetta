@@ -294,3 +294,65 @@ html[lang^="zh"] .fmeta .finfo em + em { margin-left: 0; }
 @media (max-width: 639px) {
   .rv-chips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); padding-right: 16px; }
 }
+
+@media (max-width: 639px) {
+  /* Documents on a phone: a file's name and what it's for take the row's whole width, and its facts share the last line
+     with its buttons, so nothing is cut off (the buttons had taken a third of every line, Dec 7) */
+  .page.permits .files.grid > .file:not(.up) { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 1px; align-items: center; }
+  /* the file's kind (PDF, XLSX) sits on its name's line */
+  .page.permits .files.grid > .file:not(.up) > .ftile { grid-row: 1 / span 3; align-self: start; height: auto; min-height: 0; margin-top: 1px; line-height: inherit; }
+  .page.permits .files.grid > .file:not(.up) > .fmeta { display: contents; }
+  .page.permits .files.grid > .file:not(.up) > .fmeta > :is(b, .frename) { grid-column: 2 / -1; grid-row: 1; }
+  .page.permits .files.grid > .file:not(.up) > .fmeta > :is(.fsub, .fapp) { grid-column: 2 / -1; grid-row: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .page.permits .files.grid > .file:not(.up) > .fmeta > .finfo { grid-column: 2; grid-row: 3; min-width: 0; }
+  .page.permits .files.grid > .file:not(.up) > .fbtns { grid-column: 3; grid-row: 3; align-self: center; gap: 0; margin-right: -6px; }
+  .page.permits .files.grid > .file:not(.up) > .fbtns :is(.icbtn, .cmt-btn, .fdl) { width: 32px; min-width: 32px; height: 32px; }
+  /* and its size, the fact a phone least needs, gives way to the others: "Uploaded, 3 days ago" */
+  .page.permits .files.grid > .file:not(.up) .finfo em:nth-last-child(2):not(:first-child) { display: none; }
+}
+
+/* Home's three quiet lines, how far the licenses are, the latest good news and what Odelia is on, as one block (Dec 7):
+   each was centred on its own, so they started in three places and read as three things. Now they share one box, with
+   a column of marks on the left (the licenses' bar, a check, her working dot) and their words starting on one edge.
+   Each mark sits on its line's first line of words. */
+.page.home.simple-home .hm-goal,
+.page.home.simple-home > .win,
+.page.home.simple-home > .hm-hi.part-now { box-sizing: border-box; display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 12px; align-items: start;
+  justify-content: stretch; align-self: center; width: min(520px, 100%); text-align: left; }
+.page.home.simple-home .hm-goal .hm-segs, .page.home.simple-home .hm-goal .hm-goal-bar { order: 0; grid-column: 1; align-self: start; width: 60px; margin: 8.5px 0 0; }
+.page.home.simple-home .hm-goal .hm-segs { gap: 1px; }
+.page.home.simple-home .hm-goal .hm-segs i { flex: 1; width: auto; min-width: 0; }
+.page.home.simple-home .hm-goal .hm-goal-t { grid-column: 2; text-align: left; }
+.page.home.simple-home > .win::before { content: ""; grid-column: 1; justify-self: end; width: 14px; height: 14px; margin-top: 3px; background: var(--ink3);
+  -webkit-mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.page.home.simple-home > .win .win-tx { grid-column: 2; text-align: left; }
+.page.home.simple-home > .hm-hi.part-now > .hm-hi-tx { grid-column: 2; justify-content: flex-start; min-width: 0; }
+.page.home.simple-home > .hm-hi.part-now.s-working::before { content: ""; grid-column: 1; grid-row: 1; justify-self: end; width: 6px; height: 6px; margin: 7px 4px 0 0; border-radius: 50%;
+  background: var(--accent); animation: dsn-breathe 1.8s ease-in-out infinite; }
+.page.home.simple-home > .part-now .hm-now-b > b::before { content: none; display: none; }
+.page.home.simple-home > .part-now .hm-now-b { min-width: 0; max-width: 100%; }
+@media (prefers-reduced-motion: reduce) { .page.home.simple-home > .hm-hi.part-now.s-working::before { animation: none; } }
+@media (max-width: 639px) {
+  /* a phone's narrower mark column keeps "2 of 11 approved. Opening around Mar 17." on one line */
+  .page.home.simple-home .hm-goal, .page.home.simple-home > .win, .page.home.simple-home > .hm-hi.part-now { grid-template-columns: 46px minmax(0, 1fr); column-gap: 8px; }
+  .page.home.simple-home .hm-goal .hm-segs, .page.home.simple-home .hm-goal .hm-goal-bar { width: 46px; }
+}
+
+/* Stores: the map's section under Where you stand, with its own heading (src/Stores.tsx) */
+.sd + .st-map, .sd ~ .st-map { margin-top: 36px; }
+.st-map > .sd-h { margin-bottom: 12px; }
+.st-map .wm { margin-top: 0; }
+
+/* A store's readiness (Licenses, Daily logs, Staff certificates...) and every other progress bar in the accent, thin, as
+   every other mark of progress is: they had turned black when blue-ink became ink, and a stack of five full black bars
+   was the heaviest thing on the store's page (Dec 7) */
+.part .bar { height: 4px; }
+.part .bar i, .progress .bar i, .hm-status .bar i { background: var(--accent); }
+.hm-tx .progress .bar i.b2, .hm-status .bar i.b2 { background: var(--accent); opacity: .4; }
+/* each part's note keeps to one line beside its bar ("Required from 30 US locations" wrapped and stood its row higher
+   than the rest); the bar takes what is left */
+@container main (min-width: 901px) {
+  .part { grid-template-columns: 190px minmax(96px, 1fr) 224px; }
+  .part-n { white-space: nowrap; }
+}
