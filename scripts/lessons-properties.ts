@@ -20,6 +20,7 @@ import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
 import { DEST } from "../supabase/functions/file/destinations";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
+import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, pick } from "../supabase/functions/file/logic";
 import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
@@ -969,6 +970,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
     const g = groundedAnswer(q, { today });
     return (!!g?.sure && new RegExp("the fee is " + want.source).test(g.text.en) && new RegExp("费用为 " + want.source).test(g.text.zh) && !/the fee is \$|费用为 \$/.test(g.text.en + g.text.zh)) || g?.text.en || "no answer";
   });
+}
+
+// The bug hunt, 2026-12-08: a check for an agency's fee was made out to the payee the row names or, when it names none,
+// to its mailing line cut to 40 characters ("Secretary of State, Corporations Section", "Business Licensing"), and a
+// named payee longer than 40 was cut too. All 11 rows where Placetta could draw a check named no payee. A check is made
+// out only to the payee the agency's page names, whole; otherwise the team confirms it.
+{
+  const CHECKS = envFrom((k: string) => ({ FILER_AGENCIES: "test-form", FILER_CHANNELS: "email,fax,mail,portal", FILER_ENABLED: "1", LOB_API_KEY: "test_x", LOB_FROM: "{}",
+    STRIPE_ISSUING_ON: "1", LOB_CHECK_BANK_ACCOUNT: "bank_8cfeba6c0f6e2c1" } as Record<string, string>)[k]);
+  const facts = { hasLogin: false, mailConnected: false, feeAuthority: true };
+  const fee = (id: string) => ({ id: "f1", workspace_id: "w", status: "ready", fee_estimate: 50, agent_log: [], payload: { form_id: id, fields: [], attachments: [] } }) as unknown as Parameters<typeof checkPays>[0];
+  forEvery("check: a check is drawn only to the payee the agency's row names, whole", Object.entries(DEST), ([id, d]) => {
+    if (!checkPays(fee(id), d, CHECKS, facts)) return true;
+    return (!!d.payTo && checkPayee(d) === d.payTo.trim() && d.payTo.trim().length <= CHECK_PAYEE_MAX) || `${id}: a check to ${JSON.stringify(checkPayee(d))}, the row names ${JSON.stringify(d.payTo)}`;
+  });
+  forEvery("check: a row that names no payee goes to the team, never to a check", Object.entries(DEST).filter(([, d]) => !checkPayee(d)), ([id, d]) =>
+    pick(fee(id), d, CHECKS, facts) !== "mail" || d.payment !== "with_filing" || `${id}: mailed with a check, and its row names no payee`);
+  const names = ["Ohio Secretary of State", "  Arkansas Secretary of State ", "x".repeat(CHECK_PAYEE_MAX), "x".repeat(CHECK_PAYEE_MAX + 1), "Secretary of State of Ohio, Business Services", "", "   "];
+  forEvery("check: the payee is never cut short", names, n => { const p = checkPayee({ payTo: n } as (typeof DEST)[string]); return p === null || p === n.trim() || `"${n}" became "${p}"`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

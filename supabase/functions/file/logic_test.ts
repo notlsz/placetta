@@ -4,7 +4,7 @@ import { DEST, destinationProblems, staleDestinations, TO_VERIFY, type Dest } fr
 import {
   afterHold, asAgent, whiteGlove, WHITE_GLOVE, whiteGloveDue, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
   fallback, handBackDue, handoffPacket, holds, isForeign, killSwitchOn, selfFileScope, workerOn, workerState, mailOutcome, mailTo, OWNER_REF, ownerPacket, pick, PORTAL_FAILED, refusalOf, REVIEW_HOURS, rerouteDue,
-  sentByYou, signedCopy, teachRefusal, teamApproved, waysToSend, whyYours, YOURS_REF, checkCents, lobCheckBody, captchaPlan, pastRejectionProblems, riskRows, secretOn,
+  sentByYou, signedCopy, teachRefusal, teamApproved, waysToSend, whyYours, YOURS_REF, checkCents, checkPayee, lobCheckBody, captchaPlan, pastRejectionProblems, riskRows, secretOn,
 } from "./logic.ts";
 
 const WS = "11111111-1111-1111-1111-111111111111";
@@ -593,10 +593,16 @@ Deno.test("a fee that goes with a mailed form: a Lob check under the fee authori
   assertEquals(CHECKS.checks, true);
   assertEquals(envFrom((k) => ({ LOB_API_KEY: "x", LOB_FROM: "{}", STRIPE_ISSUING_ON: "1", LOB_CHECK_BANK_ACCOUNT: "not-a-bank" } as Record<string, string>)[k]).checks, false, "a bank account id from Lob");
   assertEquals(envFrom((k) => ({ LOB_API_KEY: "x", LOB_FROM: "{}", LOB_CHECK_BANK_ACCOUNT: "bank_1" } as Record<string, string>)[k]).checks, false, "Placetta paying fees switched off");
-  const d = dest({ fax: undefined, payment: "with_filing" });
+  const d = dest({ fax: undefined, payment: "with_filing", payTo: "Ohio Secretary of State" });
   const f = filing({}, { fee_estimate: 50 });
   const authorized = { hasLogin: false, mailConnected: false, feeAuthority: true };
   assertEquals(pick(f, d, CHECKS, authorized), "mail");
+  // the check is made out only to the payee the agency names, whole: never the mailing line, never a cut-off name
+  assertEquals(pick(f, dest({ fax: undefined, payment: "with_filing" }), CHECKS, authorized), "team", "the agency names no payee");
+  assertEquals(pick(f, dest({ fax: undefined, payment: "with_filing", payTo: "   " }), CHECKS, authorized), "team", "a blank payee");
+  assertEquals(pick(f, dest({ fax: undefined, payment: "with_filing", payTo: "Secretary of State of Ohio, Business Services" }), CHECKS, authorized), "team", "a payee longer than a check prints");
+  assertEquals([checkPayee(d), checkPayee(dest({ payTo: " Ohio Secretary of State " })), checkPayee(dest({ payTo: "x".repeat(40) })), checkPayee(dest({ payTo: "x".repeat(41) })), checkPayee(undefined)],
+    ["Ohio Secretary of State", "Ohio Secretary of State", "x".repeat(40), null, null]);
   // every other case: the team, exactly as before
   assertEquals(pick(f, d, ENV, authorized), "team", "checks off");
   assertEquals(pick(f, d, CHECKS, { ...authorized, feeAuthority: false }), "team", "no authority");
@@ -607,11 +613,12 @@ Deno.test("a fee that goes with a mailed form: a Lob check under the fee authori
   assertEquals(pick(f, d, { ...CHECKS, channels: ["email", "fax", "portal"] }, authorized), "team", "mail switched off");
   assertEquals(whyYours(f, d, CHECKS, { ...authorized, feeAuthority: false }).en, "The agency's fee goes with this filing, and nobody has authorized Placetta to pay it (Autopilot, or your approval of the fee).");
   assertEquals(whyYours(f, d, ENV, authorized).en, "The agency's fee goes with this filing, and Placetta never sends money.");
+  assertEquals(whyYours(f, dest({ fax: undefined, payment: "with_filing" }), CHECKS, authorized).en, "The agency's fee goes with this filing by check, and its page doesn't say whom the check is made out to, so the team confirms that before anything is mailed.");
   // the exact fee, never above the cap
   assertEquals([checkCents(f, 5000), checkCents(f, 4999), checkCents(filing(), 5000)], [5000, null, null]);
   const body = lobCheckBody({ filing: filing({ form: b("Assumed name certificate") }, { fee_estimate: 25 }), purchase: "pu-1", to: { address_line1: "1 Main St", address_city: "Town", address_state: "OH", address_zip: "45999", name: "Agency" },
-    payee: "Secretary of State of Ohio, Business Services", from: { name: "Placetta" }, bank: "bank_1", cents: 2500, file: "https://x/signed.pdf", business: "Acme LLC" });
-  assertEquals([body.amount, body.bank_account, body.mail_type, body.to.name, body.memo, body.attachment, body.metadata], [25, "bank_1", "usps_first_class", "Secretary of State of Ohio, Business Ser", "Assumed name certificate", "https://x/signed.pdf", { filing: "f1", purchase: "pu-1" }]);
+    payee: "Ohio Secretary of State", from: { name: "Placetta" }, bank: "bank_1", cents: 2500, file: "https://x/signed.pdf", business: "Acme LLC" });
+  assertEquals([body.amount, body.bank_account, body.mail_type, body.to.name, body.memo, body.attachment, body.metadata], [25, "bank_1", "usps_first_class", "Ohio Secretary of State", "Assumed name certificate", "https://x/signed.pdf", { filing: "f1", purchase: "pu-1" }]);
   assert(body.message.length <= 400 && /enclosed/.test(body.message));
 });
 

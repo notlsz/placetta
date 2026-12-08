@@ -43,7 +43,7 @@ import { asAgent, whiteGlove, whiteGloveDue, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
-  type Beat, rerouteLead, wakeable, wakeConfig, wakeMs, wakePlan, waitsOnWorker, WORKER_ASLEEP, checkCents, lobCheckBody,
+  type Beat, rerouteLead, wakeable, wakeConfig, wakeMs, wakePlan, waitsOnWorker, WORKER_ASLEEP, checkCents, checkPayee, lobCheckBody,
   canEmailSignedFor, kitAddress, paperFile, signKit, wetAsk, wetPath, type WetPath, captchaPlan, pastRejectionProblems, type PastRejection, riskRows,
 } from "./logic.ts";
 import { CAPTCHA_ASK_REF, isChoice, type CaptchaChoice, STANDING_DAYS, STANDING_SAID, TEAM_MONTH, withStanding } from "./captcha.ts";
@@ -307,7 +307,9 @@ async function sendCheck(g: Filing, d: Dest, to: NonNullable<ReturnType<typeof m
     const { error: no } = await admin.rpc("autopilot_spend_ok", { p_ws: g.workspace_id, p_grant: auth.grant, p_cents: cents });
     if (no) return await toYou(g, bi(`The agency's fee can't be paid under Autopilot: ${(/:\s*([^\n]{1,160})/.exec(no.message ?? "")?.[1] ?? "it's over a cap")}.`, "这笔机构费用无法在自动驾驶下支付：超出上限或授权已失效。"));
   }
-  const payee = (d.payTo ?? to.name).slice(0, 40);
+  // only the payee the agency names, whole (checkPayee); never the mailing line or a cut-off name
+  const payee = checkPayee(d);
+  if (!payee) return await toYou(g, bi("The agency's page doesn't say whom a check for its fee is made out to, so no check was sent.", "机构页面没有写明费用支票的抬头，因此未寄出支票。"));
   const now = new Date().toISOString();
   // the purchase: new under Autopilot, or the owner's approval turned into a check (one per filing)
   const ins = auth.kind === "autopilot"

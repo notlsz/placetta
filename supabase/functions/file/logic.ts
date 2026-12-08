@@ -407,7 +407,16 @@ export const feeBlocks = (f: Filing, d: Dest | undefined): boolean =>
     team, as before. */
 export function checkPays(f: Filing, d: Dest | undefined, env: Env, facts: Facts): boolean {
   return !!env.checks && facts.feeAuthority === true && !!d?.mail && env.mail && env.channels.includes("mail") && d.payment === "with_filing" &&
-    feeDue(f) && d.signature !== "wet" && !d.owner && extraFiles(f) === 0;
+    feeDue(f) && d.signature !== "wet" && !d.owner && extraFiles(f) === 0 && checkPayee(d) !== null;
+}
+
+/** Whom a check is made out to: the payee the agency's own page names (payTo), whole. Null when the page names none,
+    or the name is longer than the 40 characters Lob prints on a check, since a check made out to the mailing line
+    ("Secretary of State, Corporations Section") or to a cut-off name can come back unpaid with the filing. */
+export const CHECK_PAYEE_MAX = 40;
+export function checkPayee(d: Dest | undefined): string | null {
+  const p = d?.payTo?.trim();
+  return p && p.length <= CHECK_PAYEE_MAX ? p : null;
 }
 
 /** The fee in cents a check for this filing is made out for: the registry's fee exactly (an agency wants the exact
@@ -424,7 +433,7 @@ export function lobCheckBody(o: { filing: Filing; purchase: string; to: Record<s
   const form = o.filing.payload.form?.en ?? o.filing.payload.official ?? "filing";
   return {
     description: `Placetta fee ${o.filing.payload.official ?? ""} ${o.filing.id}`.slice(0, 255),
-    to: { ...o.to, name: o.payee.slice(0, 40) }, from: o.from, bank_account: o.bank, amount: Number((o.cents / 100).toFixed(2)),
+    to: { ...o.to, name: o.payee }, from: o.from, bank_account: o.bank, amount: Number((o.cents / 100).toFixed(2)),
     memo: `${form}`.slice(0, 40), message: `Fee for ${form}, for ${o.business}. The filled form is enclosed. Sent by Placetta on the applicant's behalf.`.slice(0, 400),
     attachment: o.file, mail_type: "usps_first_class", use_type: "operational", metadata: { filing: o.filing.id, purchase: o.purchase },
   };
@@ -522,6 +531,7 @@ export function whyYours(f: Filing, d: Dest | undefined, env: Env, facts: Facts)
       : { en: "Placetta doesn't have a checked way to send this form to the agency yet.", zh: "快哉尚未核实这份表格的提交方式。" };
   }
   if (feeBlocks(f, d) && env.checks && !facts.feeAuthority && d.payment === "with_filing" && d.mail) return { en: "The agency's fee goes with this filing, and nobody has authorized Placetta to pay it (Autopilot, or your approval of the fee).", zh: "这份申请需随附机构费用，但尚未授权快哉代付（自动驾驶，或您对该费用的批准）。" };
+  if (feeBlocks(f, d) && env.checks && facts.feeAuthority && d.payment === "with_filing" && d.mail && d.signature !== "wet" && !checkPayee(d)) return { en: "The agency's fee goes with this filing by check, and its page doesn't say whom the check is made out to, so the team confirms that before anything is mailed.", zh: "这份申请需随附机构费用支票，但机构页面没有写明支票抬头，因此由团队确认后再寄出。" };
   // the agency's site would have taken it, but it needs an account nobody has saved: say whose account it is
   if (d.portal && !facts.hasLogin && !d.noLogin && env.portalWorker && env.channels.includes("portal")) {
     const kind = accountOf(d);

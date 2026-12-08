@@ -57,30 +57,36 @@ export const FORMATION_DEST: Record<string, Dest> = {
   // Articles of Incorporation DN-01 to https://sos-corpfilings.ark.org/?form_id=1. Read 2026-12-07.
   "ar-corp-form": { portal: "sos-corpfilings.ark.org", portalUrl: "https://sos-corpfilings.ark.org/", alsoOn: ["www.ark.org"], signature: "typed", payment: "portal",
     onBehalf: "unstated", checked: "2026-12-07", source: "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations/" },
-  // AR benefit corporation: the same page's Domestic Benefit Corporation forms have no ONLINE link, only PDFs, and the
-  // fee schedule's row reads "Articles of Incorporation for a Benefit Corporation N/A $50.00". The form ("ARTICLES OF
-  // INCORPORATION FOR BENEFIT CORPORATION", "Fee: $50.00 Rev. 1/25") is signed by "The undersigned acting as
-  // incorporators". The forms page says a form not filed online is printed, paid and sent to the Business and
-  // Commercial Services office, "Victory Building 1401 W. Capitol Avenue, Suite 250 Little Rock, AR 72201"; the form's
-  // letterhead gives another address (500 Woodlane Avenue) and neither names the payee, so it waits for the team
-  // (notReady). Read 2026-12-07.
+  // AR benefit corporation: the corporations forms page gives all four Domestic Benefit Corporation forms a PDF and no
+  // ONLINE link, and its fee schedule reads "Articles of Incorporation for a Benefit Corporation N/A $50.00" (online N/A,
+  // paper $50.00). The Corporations Online Filing System's 36 filings (sos-corpfilings.ark.org) and the older one at
+  // www.ark.org/sos/ofs/docs name no benefit corporation, and the amendment that adds the status later is a PDF too, so
+  // there is no online route. The form ("ARTICLES OF INCORPORATION FOR BENEFIT CORPORATION", "Fee: $50.00 Rev. 1/25") is
+  // signed by "The undersigned acting as incorporators". Where: the forms page says a filing not available online is
+  // printed, paid and sent "to the Business and Commercial Services office", "Victory Building 1401 W. Capitol Avenue,
+  // Suite 250 Little Rock, AR 72201" (the form's letterhead, 500 Woodlane Avenue, Suite 256, is the Secretary's own
+  // office at the Capitol, printed on every Rev. 1/25 form). Payee: the corporation's own articles, DN-01 Rev. 1/25 on
+  // the same page, "Filing Fee $50.00 payable to Arkansas Secretary of State"; the state's Doing Business in Arkansas
+  // guide (Rev. 8-2023): "make it payable to the Arkansas Secretary of State". Read 2026-12-08.
   "ar-bc-form": {
     mail: { name: "Business and Commercial Services, Arkansas Secretary of State", line1: "Victory Building", line2: "1401 W. Capitol Avenue, Suite 250", city: "Little Rock", state: "AR", zip: "72201" },
-    signature: "wet", payment: "with_filing", onBehalf: "unstated", checked: "2026-12-07",
+    signature: "wet", payment: "with_filing", payTo: "Arkansas Secretary of State", onBehalf: "unstated", checked: "2026-12-08",
     source: "https://www.sos.arkansas.gov/uploads/bcs/BenefitCorpArticlesIncorporation_2.pdf",
-    also: ["https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations/"],
-    notReady: "Arkansas files a benefit corporation only on its paper form, and the form's letterhead and the forms page give different addresses and no payee (read 2026-12-07), so the team confirms where to mail it and whom the check is for before it's sent.",
+    also: ["https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations/", "https://www.sos.arkansas.gov/uploads/bcs/DN-01_1.pdf",
+      "https://sos-corpfilings.ark.org/"],
   },
   // CT: "You can submit most business filings online using your Business.CT.gov account." (https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees)
   // Each kind cites its own forms-and-fees page (the bug hunt, 2026-12-07 18:40): the stock corporation's links its
   // "Certificate of Incorporation (file online)" and the LLP's its certificate to service.ct.gov/business/s/brsflow; the
   // LP's says "To file online, select your form from the list below" but lists "Certificate of Limited Partnership - no
-  // form available" with no link (docs/BUG-HUNT.md, open). Read 2026-12-07.
+  // form available" with no link, and the paper filings page lists none either (read 2026-12-08), so nothing shows how
+  // an LP is formed and the team confirms it before it's sent (notReady).
   ...Object.fromEntries(([["ct-llc-form", "domestic-limited-liability-companies"], ["ct-corp-form", "domestic-stock-corporations"],
     ["ct-lp-form", "limited-partnerships"], ["ct-llp-form", "domestic-limited-liability-partnerships"]] as const).map(([id, page]) => [id, {
     portal: "business.ct.gov", portalUrl: "https://business.ct.gov/", signature: "typed", payment: "portal", onBehalf: "unstated",
     checked: id === "ct-llc-form" ? READ : "2026-12-07", source: `https://business.ct.gov/knowledge-base/articles/${page}-forms-and-fees`,
     ...(id === "ct-llc-form" ? {} : { also: ["https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees"] }),
+    ...(id === "ct-lp-form" ? { notReady: "Connecticut's limited partnership page lists the Certificate of Limited Partnership with no form and no online link, and its paper filings page lists none (read 2026-12-08), so the team confirms how it's filed before it's sent." } : {}),
   } satisfies Dest])),
   // DC: "Expedited service is available for certain web filings at CorpOnline site." (https://dlcp.dc.gov/node/1621901)
   ...formation(["dc-corp-form"], { portal: "corponline.dlcp.dc.gov", portalUrl: "https://corponline.dlcp.dc.gov/", signature: "typed", source: "https://dlcp.dc.gov/node/1621901" }),

@@ -12,7 +12,7 @@
 "appeal-sf-boa": {"s":"typed","f":"esign","p":"invoice","src":"https://sf.gov/file-appeal-permit-or-decision","chk":"2026-10-22"},
 "appeal-tx-tabc-hearing": {"s":"typed","f":"esign","p":"none","src":"https://www.tabc.texas.gov/static/f6f628258b7ae843925c2025de0a3ff6/tabc-administrative-rules.pdf","chk":"2026-10-22"},
 "ar-adh-retail": {"s":"wet","f":"wet","p":"with_filing","src":"https://healthy.arkansas.gov/wp-content/uploads/Food-Permit-Application-10.2025.pdf","chk":"2026-10-28"},
-"ar-bc-form": {"s":"wet","f":"wet","p":"with_filing","src":"https://www.sos.arkansas.gov/uploads/bcs/BenefitCorpArticlesIncorporation_2.pdf","chk":"2026-12-07"},
+"ar-bc-form": {"s":"wet","f":"wet","p":"with_filing","src":"https://www.sos.arkansas.gov/uploads/bcs/BenefitCorpArticlesIncorporation_2.pdf","chk":"2026-12-08"},
 "ar-corp-form": {"s":"typed","f":"esign","p":"portal","site":"sos-corpfilings.ark.org","src":"https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations/","chk":"2026-12-07"},
 "ar-dfa-tax": {"s":"typed","f":"esign","p":"portal","site":"atap.arkansas.gov","src":"https://www.dfa.arkansas.gov/office/taxes/excise-tax-administration/sales-use-tax/register-for-a-tax-account/","chk":"2026-10-28"},
 "ar-dws-ui": {"s":"typed","f":"esign","p":"none","site":"tax21.reemployment.acom.arkansas.gov","src":"https://www.workforce.arkansas.gov/Tax21/Home.aspx?2","chk":"2026-10-28"},

@@ -5350,10 +5350,15 @@ LLC the corporations page.
 was written once for a group of kinds, with the first kind's page as everyone's source, and the paper check knew one
 spelling of "not online".
 
-**Fix.** The benefit corporation is paper (PAPER "AR-bc", its PDF form), mailed to the Business and Commercial Services
-office the forms page names; it waits for the team (notReady) because the form's letterhead gives another address and
-neither page names the payee. Arkansas's corporation cites its corporations page, each Connecticut kind its own forms
-and fees page, and Alabama's LLC its LLC page.
+**Fix.** The benefit corporation is paper (PAPER "AR-bc", its PDF form). Re-read on 2026-12-08, no route takes it
+online: the fee schedule's N/A, no benefit corporation among either online filing system's filings, and the amendment
+that adds the status later is a PDF too; the office's email is for questions, and no page offers fax. The forms page
+sends it "to the Business and Commercial Services office" at the Victory Building (the letterhead's Woodlane address is
+the Secretary's own office), and the cover sheet DN-01 makes its fee "payable to Arkansas Secretary of State", so the
+owner gets it as a kit to sign and mail. Arkansas's corporation cites its corporations page, each Connecticut kind its
+own forms and fees page, and Alabama's LLC its LLC page. Connecticut's limited partnership page lists the Certificate of
+Limited Partnership with no form and no online link, and its paper filings page lists none, so that row waits for the
+team (notReady) until a page says how it's filed.
 
 **Rules.**
 - A "not online" in a fee schedule's column can be "NO", "N/A" or a missing link; read the column, not one word.
@@ -5361,6 +5366,8 @@ and fees page, and Alabama's LLC its LLC page.
 - A destination written for several kinds at once gives each kind the page that names it.
 - `test:lessons` reads "N/A $fee" as not online, and fails any FORMATION_DEST formation row whose source page's path
   names another kind (a state's Corporations Division section, like Missouri's /business/corporations, names none).
+- A row's page that names a filing but no form and no online link doesn't say how it's filed: the row waits for the team.
+
 ## 2026-12-07: "Download your answers" wrote Müller as "Mller", and a report for a business in Łódź said "ódź" (bug hunt)
 
 **What happened.** The answer sheet an application offers ("Download your answers", src/Drawer.tsx) was drawn by the
@@ -5381,3 +5388,24 @@ that form: `Paper.open` throws PdfFontsUnavailable when no font holds one (a sli
 glyph, not because its range names it), and each caller falls back (the report to the print dialog, the signing record
 and the answer sheet to UTF-8 text). The answer sheet is drawn on `Paper` (src/answerSheet.ts): every line, on as many
 pages as it takes, the fee in its own currency, no sample wording. The ASCII writer draws only the sample's stand-ins.
+
+## 2026-12-08: a check for an agency's fee would have been made out to a mailing line cut to 40 characters (bug hunt)
+
+**What happened.** When Placetta pays an agency's fee by a Lob check mailed with the form, `sendCheck` made the check
+out to the row's `payTo` or, when the row named none, to the first line of its mailing address, cut to 40 characters
+(`lobCheckBody` cut a named payee the same way). Every one of the 11 rows where a check could be drawn named no payee:
+ten Texas formation and registration rows would have been payable to "Secretary of State, Corporations Section", and
+Alaska's business license to "Business Licensing". Texas's own form instructions (revised 09/26) say "Payments may be
+made by check or money order" and name no payee; Alaska's form and page name none either. Two named payees are longer
+than 40 characters (Alabama's food safety section and Maryland's State Department of Assessments and Taxation) and
+would have been cut, though both are wet-signature rows the owner pays.
+
+**The mistake.** A fallback filled a value the agency never gave. The mailing line says where the envelope goes, not
+whom the money is for, and a check an agency can't deposit comes back with the filing.
+
+**The rule.** A check is made out only to the payee the agency's own page names, whole. `checkPays` needs
+`checkPayee(d)` (the row's `payTo`, trimmed, at most the 40 characters Lob prints); without it the filing goes to the
+team, whose reason says the page doesn't name the check's payee, and `sendCheck` refuses before any charge. A `payTo`
+is added only where an official page names it. `test:lessons` fails any row a check could be drawn for without its
+named payee, and any payee that comes out cut short; `logic_test.ts` covers a missing, blank and over-long payee.
+
