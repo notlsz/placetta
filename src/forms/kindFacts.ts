@@ -50,6 +50,7 @@ export type KindFact = {
   abroad?: boolean;            // only outside the US (the EU's "DE" is also Delaware's code)
   except?: string[];           // not at these places (a state whose own filing is in the plan instead)
   needs?: (keyof Needs)[];     // only when the business does all of these (imports)
+  site?: true;                 // about buying or leasing the site itself, so it holds for a warehouse too
   ownedAbroad?: boolean;       // only for a company formed abroad or owned from abroad (a factory importing in its own name, a foreign buyer of land): never for a US brand because its goods are made in China
   about?: "food" | "plan" | "building" | "license";   // the plan row it bears on (src/plan/preview.ts roles)
   form?: string[];             // the library forms it bears on, first found wins (before `about`)
@@ -225,7 +226,7 @@ export const KIND_FACTS: KindFact[] = [
     proof: P8(CBP_FOREIGN_IOR, "will require foreign IORs to be CTPAT validated, or to use a CTPAT validated and licensed customs broker"),
   },
   {
-    id: "us-cfius-land", kinds: ["china"], where: "US", ownedAbroad: true, level: "federal",
+    id: "us-cfius-land", kinds: ["furniture", "upholstered", "storage", "children", "china", "cnbedroom"], where: "US", ownedAbroad: true, site: true, level: "federal",
     title: B("Buying or leasing land near a military base can come under CFIUS review", "在军事设施附近购买或租赁土地可能须接受 CFIUS 审查"),
     text: B("Before a foreign-owned company buys or leases a site for a plant or warehouse, Odelia checks it against the military installations listed in CFIUS's real estate rules, since a deal near one can be a covered real estate transaction.",
       "外资公司为工厂或仓库购买或租赁场地前，Odelia 会对照 CFIUS 房地产规则所列的军事设施进行核查，因为靠近这些设施的交易可能属于受管辖的房地产交易。"),
@@ -233,7 +234,7 @@ export const KIND_FACTS: KindFact[] = [
     proof: P8(CFIUS_BASES, "a covered real estate transaction because of a nearby military installation"),
   },
   {
-    id: "fl-land-china", kinds: ["china"], where: "FL", ownedAbroad: true, level: "state",
+    id: "fl-land-china", kinds: ["china"], where: "FL", ownedAbroad: true, site: true, level: "state",
     title: B("Florida bars companies based in China from owning most Florida real property", "佛罗里达州禁止总部在中国的公司拥有该州大部分不动产"),
     text: B("Under Florida Statutes section 692.204, a company organized under the laws of China or with its principal place of business there, and its subsidiaries, may not own or acquire most real property in Florida. Lease a site, or check the exceptions, before you sign.",
       "根据佛罗里达州法典第 692.204 条，依中国法律设立或主要营业地在中国的公司及其子公司，不得拥有或取得佛罗里达州的大部分不动产。签约前请考虑租赁场地，或核实例外情形。"),
@@ -241,7 +242,7 @@ export const KIND_FACTS: KindFact[] = [
     proof: P8(FL_692, "The following persons or entities may not directly or indirectly own, have a controlling interest in"),
   },
   {
-    id: "tx-land-sb17", kinds: ["china"], where: "TX", ownedAbroad: true, level: "state",
+    id: "tx-land-sb17", kinds: ["china"], where: "TX", ownedAbroad: true, site: true, level: "state",
     title: B("Texas restricts buyers tied to designated countries from acquiring real property", "德州限制与指定国家相关的买方取得不动产"),
     text: B("Since September 1, 2025, Texas bars companies headquartered in a designated country, and certain others tied to one, from buying or otherwise acquiring Texas real property, with exceptions that include short leases. Odelia checks whether your buyer is covered before you sign.",
       "自 2025 年 9 月 1 日起，德州禁止总部位于指定国家的公司及与其相关的部分主体购买或以其他方式取得德州不动产，短期租赁等情形除外。签约前 Odelia 会核实您的买方是否受此限制。"),

@@ -284,3 +284,20 @@ import { officialSource } from "./eval/official";
   const shop = previewPlan("Furniture store", "Atlanta, GA", "2027-04-01", { today: "2026-12-09", employees: true });
   eq([shop.apps.some(a => a.official === "ga-air-permit"), (shop.also ?? []).some(a => a.id.startsWith("osha-"))], [false, false], "a furniture store gets no plant permits and no plant's OSHA items");
 }
+// The factory pass's land rules (2026-12-08) are about who owns the company, never where the furniture is made: a US
+// company selling sofas made in China is not barred from Florida land, and CFIUS reviews a foreign buyer of any furniture
+// business, a warehouse included. Read through kindFactsAt, since the rules' quotes wait for their first re-read.
+import { kindFactsAt, kindsOf } from "../src/forms/kinds";
+{
+  const land = ["us-cfius-land", "fl-land-china", "tx-land-sb17"];
+  const at = (what: string, places: string[], have: Record<string, boolean> = {}) => kindFactsAt(kindsOf(what), places, have).map(k => k.id).filter(id => land.includes(id));
+  eq(at("Furniture showroom selling sofas made in China", ["US", "FL"]), [], "a US-owned showroom selling China-made sofas in Florida gets no land ban or CFIUS review");
+  eq(at("Chinese-style furniture store", ["US", "TX"]), [], "a US-owned Chinese-style furniture store in Texas gets no land restriction");
+  eq(at("国产家具门店", ["US", "FL"]), [], "a US-owned store of 国产 furniture gets no land ban");
+  eq(at("Furniture importer, China-made beds", ["US", "FL"], { foreignOwned: true }), ["us-cfius-land", "fl-land-china"], "a foreign-owned importer of China-made beds in Florida gets CFIUS and Florida's ban");
+  eq(at("Furniture importer, China-made beds", ["US", "TX"], { foreignEntity: true }), ["us-cfius-land", "tx-land-sb17"], "a company formed abroad importing China-made beds in Texas gets CFIUS and S.B. 17");
+  eq(at("Furniture importer", ["US", "TX"], { foreignOwned: true }), ["us-cfius-land"], "CFIUS reviews any foreign buyer near a base, not only one selling China-made furniture");
+  const wh = previewPlan("Furniture warehouse for China-made sofas", "Houston, TX", "2027-04-01", { today: "2026-12-08", foreignOwned: true });
+  const whFacts = kindFactsAt(kindsOf("Furniture warehouse for China-made sofas"), ["US", "TX"], { foreignOwned: true }).filter(k => k.site).map(k => k.id);
+  eq([whFacts, wh.facts.some(f => !["us-cfius-land", "tx-land-sb17"].includes(f.id) && f.kinds.includes("furniture"))], [["us-cfius-land", "tx-land-sb17"], false], "a foreign-owned furniture warehouse gets the land rules and no labelling facts");
+}

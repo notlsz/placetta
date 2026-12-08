@@ -796,7 +796,11 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const kinds = kindsOf(what).filter(k => segment === "restaurant" || ((segment !== "warehouse" || (!!needs.manufactures && FURNITURE_KINDS.includes(k))) && (FURNITURE_KINDS.includes(k) || SECTOR_KINDS.includes(k))));
   const withheld: string[] = [];
   const near: Record<NonNullable<KindFact["about"]>, Role[]> = { food: ["food", "plan", "license"], plan: ["plan", "building", "food"], building: ["building", "plan", "food"], license: ["license", "food"] };
-  const facts: PlanFact[] = kindFactsAt(kinds, places, needs).flatMap(k => {
+  // a fact about buying or leasing the site itself (CFIUS, a state's land rule for a foreign buyer) holds for a
+  // furniture warehouse too: it buys or leases land like any other segment
+  const siteKinds = segment === "warehouse" ? kindsOf(what).filter(k => FURNITURE_KINDS.includes(k)) : [];
+  const siteFacts = siteKinds.length ? kindFactsAt(siteKinds, places, needs).filter(k => k.site) : [];
+  const facts: PlanFact[] = [...kindFactsAt(kinds, places, needs), ...siteFacts.filter(k => !kinds.some(x => k.kinds.includes(x)))].flatMap(k => {
     const seen = proofCurrent(k.proof, today);
     if (!seen) { withheld.push(k.id); return []; }
     const app = (k.form ?? []).map(id => apps.find(a => a.official === id)).find(Boolean) ?? (k.about ? near[k.about].map(x => byRole.get(x)).find(Boolean) : undefined);

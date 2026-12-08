@@ -6326,3 +6326,20 @@ it leaves as it is.
 
 **Rule.** After a number, 天后 is "days later": both converters (`site/hant.js`, `src/hantText.ts`) write 天後 there, and
 leave 天后 alone everywhere else.
+## 2026-12-08: CFIUS reached only a foreign buyer of China-made furniture, and a foreign-owned furniture warehouse got no land rule (bug hunt)
+
+**What happened.** 02b463c63 added three facts about buying land: CFIUS review near a military base, Florida's 692.204
+and Texas's S.B. 17, each keyed on the kind "china", which `furnitureOrigin` sets when the words say the furniture is
+made in China. 91776e7e7 then held them to a company formed or owned abroad (`ownedAbroad`), so a US-owned showroom of
+China-made sofas no longer hears of them. Two gaps were left. CFIUS reviews any foreign buyer near a base, yet reached
+only one whose words say China: a German-owned importer of any other furniture never heard of it. And a foreign-owned
+furniture warehouse, the segment most likely to buy a site, got none of the three: the plan drops every furniture fact
+for a warehouse because it doesn't label or sell goods. (The facts don't show yet: their quotes aren't in the read log,
+so they fail closed until they are read.)
+
+**The mistake.** A rule about who buys was keyed on what the buyer sells, and a rule about the site was dropped with the
+facts about the goods.
+
+**The rule.** A rule about the buyer holds for every kind of business it is about (CFIUS: any furniture business owned
+or formed abroad), and a fact about buying or leasing the site itself (`site: true`, src/forms/kindFacts.ts) holds for a
+warehouse as well as a store.
