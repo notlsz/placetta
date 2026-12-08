@@ -6343,3 +6343,26 @@ facts about the goods.
 **The rule.** A rule about the buyer holds for every kind of business it is about (CFIUS: any furniture business owned
 or formed abroad), and a fact about buying or leasing the site itself (`site: true`, src/forms/kindFacts.ts) holds for a
 warehouse as well as a store.
+## 2026-12-08: a store in New London, CT counted its deadlines from London's date, and one in 上海市 from UTC's (bug hunt)
+
+**What happened.** `timeZoneOf` (src/localDay.ts), which the monitor uses to count days to a deadline from the store's
+own date, read an address by the first country word anywhere in it and by a two-letter state code only after a comma.
+Of 28 real-looking store addresses, 20 got the wrong zone: a US town named London, China, Mexico or Canada (New London,
+CT; London, KY; China, ME; China Grove, NC; Mexico, MO; Canada, KY) took that country's zone; "Santa Fe, New Mexico"
+took Mexico City's; a state written out ("Austin, Texas 78701"), without its comma ("Austin TX 78701"), with the
+country after the ZIP ("TX 78701 USA", "United States of America"), "Washington, D.C." or in Chinese (美国加州圣何塞)
+read as no zone; and an address in the store's own script (上海市浦东新区, 中華人民共和國, 臺灣, 서울특별시 … 대한민국,
+"Kowloon, HK", Australia) read as no zone, so it fell back to UTC, which is a day behind Shanghai, Seoul or Sydney for
+part of every day: a deadline there was said to be a day further away than it is, the one thing the monitor promises
+never to do.
+
+**Why.** The same mistake as the Irvine key on 2026-12-07: a place read by how one part of it is written. The city
+"London" stood for the United Kingdom, a country word anywhere won over the state at the end, and the lists knew only
+English and Simplified Chinese.
+
+**Rules.**
+- A US address is read from its end first: a state's code or name, with or without its comma, ZIP and country after it.
+  Only when no US state ends the address does a country word decide, and the one named furthest along wins.
+- A city's name stands for a country only when no US state has a town of that name; "Georgia" alone is not the state.
+- Every place list covers Traditional characters and the country's own script, not only English and Simplified.
+- Where a zone can't be told and UTC is behind the store, say so; never let an unread address make a deadline later.
