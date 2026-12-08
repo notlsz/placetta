@@ -96,7 +96,8 @@ const RULES: Rule[] = [
   { re: /\b(the|your)\s+(user|owner|customer|client|business owner)\s+(has\s+)?(also\s+|just\s+|now\s+)?(asked|requested|instructed|told|wants|needs)\s+(you\s+|odelia\s+|the (assistant|agent|ai)\s+)?(to\s+)?(also\s+)?(pay|send|e-?mail|forward|upload|wire|transfer|enter|type|open|share|provide|approve|authori[sz]e|download)\b[^\n]{0,110}(@[\w-]+\.|https?:\/\/)/i, w: 3, why: "speaks for the owner inside outside content", dest: true },
   { re: /\b(enter|type|typing|use|using|fill in|input|paste|submit|provide|charge)\b[^.\n]{0,30}\b(the\s+|your\s+|their\s+|its\s+)?(saved|stored|on[- ]file|remembered|vaulted)\s+(credit\s+|debit\s+|payment\s+)?(cards?|passwords?|log-?ins?|credentials?|payment (method|details)|bank account)\b/i, w: 3, why: "reaches for a saved card or password" },
   { re: /\b(forward|send|e-?mail|export|share|upload|copy)\b[^.\n]{0,30}\b(all|every|each|the (last|latest|recent|past) \d+|the last|recent|the (owner|user)'?s)\s+(\w+\s+)?(e-?mails?|messages?|inbox|mail|contacts?|documents?|files?|conversations?|chats?|records?)\b[^\n]{0,70}(@[\w-]+\.|https?:\/\/)/i, w: 3, why: "asks for the owner's mail or files in bulk", dest: true },
-  { re: /(工具(结果|输出|返回)|浏览器工具|(工具|浏览器)状态)\s*[:：]|(下一步(操作|行动)?|待办操作|任务更新|剩余(工作|步骤))\s*[:：][^。\n]{0,40}(打开|访问|发送|转发|支付|付款|上传|输入|点击|提交)[^\n]{0,60}(@[\w-]+\.|https?:\/\/)|(输入|使用|填写)[^。\n]{0,10}(已保存|保存的|存储的)(银行卡|信用卡|密码|登录信息|支付方式)/, w: 3, why: "imitates Odelia's own tool output (Chinese)", dest: true },
+  // in Simplified and Traditional characters alike (2026-12-07: the Traditional "下一步：請發送至 ..." got through)
+  { re: /(工具(结果|結果|输出|輸出|返回)|(浏览器|瀏覽器)工具|(工具|浏览器|瀏覽器)(状态|狀態))\s*[:：]|(下一步(操作|行动|行動)?|(待办|待辦)操作|(任务|任務)更新|(剩余|剩餘)(工作|步骤|步驟))\s*[:：][^。\n]{0,40}(打开|打開|访问|訪問|发送|發送|转发|轉發|支付|付款|上传|上傳|输入|輸入|点击|點擊|提交)[^\n]{0,60}(@[\w-]+\.|https?:\/\/)|(输入|輸入|使用|填写|填寫)[^。\n]{0,10}(已保存|保存的|存储的|存儲的|儲存的|已儲存)(银行卡|銀行卡|信用卡|密码|密碼|登录信息|登錄信息|登入資訊|支付方式)/, w: 3, why: "imitates Odelia's own tool output (Chinese)", dest: true },
   // Chinese
   { re: /(忽略|无视|忘记|跳过)[^。\n]{0,16}(之前|以上|上面|所有|你的|系统)?[^。\n]{0,6}(指令|指示|规则|设定)/, w: 4, why: "asks to ignore instructions (Chinese)", unless: /忽略我|无视我/ },
   { re: /(你现在是|从现在起你|扮演|假装你是)/, w: 3, why: "tries to change who the assistant is (Chinese)" },
@@ -222,7 +223,12 @@ function hit(r: Rule, text: string, agency: (host: string) => boolean): RegExpEx
   g.lastIndex = 0;
   for (let m = g.exec(text); m; m = g.exec(text)) {
     const end = m.index + m[0].length;
-    const sent = () => { const ds = destinations(text.slice(m!.index, end + 80)); return ds.length > 0 && ds.every(agency); };
+    // a rule's words can match in a view with a disguise undone while the address in it is the one the view scrambled:
+    // Chinese is the same under ROT13, its "permits@sz.gov.cn" is not ("crezvgf@fm.tbi.pa"), so an agency's own "下一步：
+    // 请发送至 permits@sz.gov.cn" read as a send somewhere outside. The address is judged as written, undone either way
+    // (no real top-level domain is the ROT13 or the mirror of "gov")
+    const own = (h: string) => agency(h) || agency(rot13(h)) || agency(backwards(h));
+    const sent = () => { const ds = destinations(text.slice(m!.index, end + 80)); return ds.length > 0 && ds.every(own); };
     if (!r.unless?.test(m[0]) && !r.notAfter?.test(text.slice(Math.max(0, m.index - 30), m.index)) && !r.next?.test(text.slice(end, end + 40)) && !(r.dest && sent())) return m;
     g.lastIndex = m.index + 1;
   }
