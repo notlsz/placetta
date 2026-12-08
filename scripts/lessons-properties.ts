@@ -20,6 +20,8 @@ import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
 import { DEST } from "../supabase/functions/file/destinations";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
+import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
+import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
 import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
@@ -857,7 +859,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
 {
   const NOT_ONLINE = [/\bNO \$[\d,]/, /\b(?:can ?not|can't|may not|must not) be (?:filed|submitted) (?:online|electronically)/i, /\bnot (?:available|accepted) online\b/i,
     /\b(?:by mail|on paper|in person) only\b/i, /\bpaper (?:form|filing)s? only\b/i, /\bonly (?:by mail|on paper|in person)\b/i, /\bno online filing\b/i,
-    /\$[\d,.]+\s+No$/];
+    /\$[\d,.]+\s+No$/, /\bN\/A \$[\d,]/];
   const said = (f: (typeof FORMS)[number]) => [f.proof?.quote, f.proof?.en].some(q => !!q && NOT_ONLINE.some(r => r.test(q)));
   const paper = FORMS.filter(said), route = ROUTES as Record<string, string>;
   forEvery("proof: the pattern still finds the quotes that say a form isn't filed online", [paper.length], n => n >= 2 || `only ${n} rows matched: the pattern no longer reads Rhode Island's fee schedule`);
@@ -921,6 +923,32 @@ forEvery("documents: an employer registration is about staff, the employer ident
     f => (!DEST[f.id]?.portal && (ROUTES as Record<string, string>)[f.id] !== "portal") || `${f.id}: portal ${DEST[f.id]?.portal}, route ${(ROUTES as Record<string, string>)[f.id]}`);
 }
 
+// The bug hunt, 2026-12-07 18:40: Arkansas's benefit corporation quoted its fee schedule's "N/A $50.00" (no ONLINE link)
+// while routed to the portal, because the paper pattern read only "NO"; and formation rows written in FORMATION_DEST
+// cited a page for another kind (Arkansas's corporation and Connecticut's corporation, LP and LLP the LLC's forms page,
+// Alabama's LLC the corporations page). A row's own source may not be named for another kind of company.
+{
+  const NOT_ONLINE = /\bN\/A \$[\d,]/;
+  forEvery("proof: an online column's N/A before the fee reads as not online, and Colorado's paper-fee n/a doesn't",
+    [["Articles of Incorporation for a Benefit Corporation N/A $50.00", true], ["Profit corporations Online fee Paper fee Articles of Incorporation $50.00 n/a", false]] as const,
+    ([q, want]) => NOT_ONLINE.test(q) === want || `"${q}": ${!want}`);
+  const KIND: Record<string, RegExp> = { llc: /(?:^|[^a-z])llc(?![a-z])|limited-liability-compan/i, corp: /(?:^|[^a-z])corporations?(?![a-z])|incorporat/i,
+    lp: /(?:^|[^a-z])lp(?![a-z])|(?<!liability-)limited-partnership/i, llp: /(?:^|[^a-z])llp(?![a-z])|limited-liability-partnership/i };
+  const OWN: Record<string, string[]> = { llc: ["llc"], pllc: ["llc"], corp: ["corp"], np: ["corp"], pc: ["corp"], bc: ["corp"], lp: ["lp"], llp: ["llp"] };
+  // a state's Corporations Division (Missouri's /business/corporations) files every kind, so its section names none
+  const named = (url: string) => { const path = new URL(url).pathname.toLowerCase().replace(/non-?profit/g, "np").replace(/\/business\/corporations\/?$/, "/business/");
+    return Object.entries(KIND).filter(([, re]) => re.test(path)).map(([k]) => k); };
+  forEvery("source: the pattern reads a kind in a page's path", [["https://x.gov/forms-fees/llc", "llc"], ["https://x.gov/forms-fees/corporations/", "corp"],
+    ["https://x.gov/articles/domestic-limited-liability-partnerships-forms-and-fees", "llp"], ["https://x.gov/articles/limited-partnerships-forms-and-fees", "lp"],
+    ["https://x.gov/business-entities/domestic-corporations", "corp"], ["https://x.gov/business-services", ""], ["https://www.sos.mo.gov/business/corporations", ""]] as const,
+    ([u, k]) => named(u).join() === k || `read ${named(u).join() || "nothing"} in ${u}`);
+  // every formation row, a copied sibling's too (2026-12-08: New York's LP, LLP and PLLC cited the business corporation's
+  // page and Virginia's corporation, nonstock and LP the LLC's guide, each copied from its parent)
+  const rows = Object.keys(DEST).flatMap(id => { const m = /^[a-z]+-(llc|corp|lp|llp|np|pc|pllc|bc)-form$/.exec(id); return m ? [{ id, kind: m[1] }] : []; });
+  forEvery("source: no formation row cites a page named for another kind of company", rows, r => {
+    const k = named(DEST[r.id].source); return !k.length || k.some(x => OWN[r.kind].includes(x)) || `${r.id}: cites ${DEST[r.id].source}, a ${k.join(",")} page`; });
+}
+
 // The bug hunt, 2026-12-07 16:40: a two-letter code read as a US state's (California's "CA" is Canada's, Delaware's "DE"
 // Germany's, Illinois's "IL" Israel's). groundedAnswer's "who to ask" sent a question about Canada to California's tax
 // agency, Germany to Delaware's and Ontario's liquor licence to "California's alcohol beverage control agency", and any
@@ -945,6 +973,52 @@ forEvery("documents: an employer registration is about staff, the employer ident
     const g = groundedAnswer(q, { today });
     return (!!g?.sure && new RegExp("the fee is " + want.source).test(g.text.en) && new RegExp("费用为 " + want.source).test(g.text.zh) && !/the fee is \$|费用为 \$/.test(g.text.en + g.text.zh)) || g?.text.en || "no answer";
   });
+}
+
+// The bug hunt, 2026-12-08: a check for an agency's fee was made out to the payee the row names or, when it names none,
+// to its mailing line cut to 40 characters ("Secretary of State, Corporations Section", "Business Licensing"), and a
+// named payee longer than 40 was cut too. All 11 rows where Placetta could draw a check named no payee. A check is made
+// out only to the payee the agency's page names, whole; otherwise the team confirms it.
+{
+  const CHECKS = envFrom((k: string) => ({ FILER_AGENCIES: "test-form", FILER_CHANNELS: "email,fax,mail,portal", FILER_ENABLED: "1", LOB_API_KEY: "test_x", LOB_FROM: "{}",
+    STRIPE_ISSUING_ON: "1", LOB_CHECK_BANK_ACCOUNT: "bank_8cfeba6c0f6e2c1" } as Record<string, string>)[k]);
+  const facts = { hasLogin: false, mailConnected: false, feeAuthority: true };
+  const fee = (id: string) => ({ id: "f1", workspace_id: "w", status: "ready", fee_estimate: 50, agent_log: [], payload: { form_id: id, fields: [], attachments: [] } }) as unknown as Parameters<typeof checkPays>[0];
+  forEvery("check: a check is drawn only to the payee the agency's row names, whole", Object.entries(DEST), ([id, d]) => {
+    if (!checkPays(fee(id), d, CHECKS, facts)) return true;
+    return (!!d.payTo && checkPayee(d) === d.payTo.trim() && d.payTo.trim().length <= CHECK_PAYEE_MAX) || `${id}: a check to ${JSON.stringify(checkPayee(d))}, the row names ${JSON.stringify(d.payTo)}`;
+  });
+  forEvery("check: a row that names no payee goes to the team, never to a check", Object.entries(DEST).filter(([, d]) => !checkPayee(d)), ([id, d]) =>
+    route(fee(id), d, CHECKS, facts) !== "mail" || d.payment !== "with_filing" || `${id}: mailed with a check, and its row names no payee`);
+  const names = ["Ohio Secretary of State", "  Arkansas Secretary of State ", "x".repeat(CHECK_PAYEE_MAX), "x".repeat(CHECK_PAYEE_MAX + 1), "Secretary of State of Ohio, Business Services", "", "   "];
+  forEvery("check: the payee is never cut short", names, n => { const p = checkPayee({ payTo: n } as (typeof DEST)[string]); return p === null || p === n.trim() || `"${n}" became "${p}"`; });
+}
+
+// The bug hunt, 2026-12-08: a letter to an agency printed its name cut at 40 characters ("New York Department of State,
+// Division o"), on 46 of 102 mailed rows. Lob prints a name line and a company line of 40 each: the name is split across
+// them whole, at the last comma or space that fits, or the letter isn't Placetta's to send and the team mails it.
+{
+  const MAIL = envFrom((k: string) => ({ FILER_AGENCIES: "test-form", FILER_CHANNELS: "mail", FILER_ENABLED: "1", LOB_API_KEY: "test_x", LOB_FROM: "{}" } as Record<string, string>)[k]);
+  const facts = { hasLogin: false, mailConnected: false };
+  const whole = (n: string, e: { name: string; company?: string }) => e.name.length <= LOB_NAME && (e.company ?? "").length <= LOB_NAME
+    && (e.company ? [`${e.name}, ${e.company}`, `${e.name} ${e.company}`] : [e.name]).includes(n.replace(/\s+/g, " ").trim());
+  const plain = (id: string, foreign: boolean) => ({ id: "f1", workspace_id: "w", status: "ready", agent_log: [],
+    payload: { form_id: id, fields: foreign ? [{ id: "x", label: { en: "SSN, ITIN, or EIN of responsible party", zh: "" }, value: "Foreign" }] : [], attachments: [] } }) as unknown as Parameters<typeof route>[0];
+  const letters = Object.entries(DEST).filter(([, d]) => d.mail).flatMap(([id, d]) => [false, true].map((foreign) => [id, d, foreign] as const));
+  forEvery("mail: an agency's name prints whole on the envelope, or Placetta doesn't mail it", letters, ([id, d, foreign]) => {
+    const to = mailTo(d, plain(id, foreign).payload);
+    if (!to) return true;
+    const e = envelopeName(to.name);
+    if (e) { const a = lobAddress(to); return whole(to.name, e) && a.name === e.name && a.company === e.company || `${id}: ${JSON.stringify(to.name)} printed as ${JSON.stringify([a.name, a.company])}`; }
+    return route(plain(id, foreign), d, MAIL, facts) !== "mail" || `${id}: ${JSON.stringify(to.name)} doesn't fit two lines, and is mailed`;
+  });
+  await forAll("mail: a name is split across the two lines whole, or not at all", (r) => Array.from({ length: int(r, 0, 12) }, () => pick(r, [...WORDS, "Division,", "Department", "of", "State,", "x".repeat(int(r, 1, 45))])).join(pick(r, [" ", "  ", "\n"])),
+    (n) => {
+      const e = envelopeName(n), m = n.replace(/\s+/g, " ").trim();
+      // refused only when no space leaves two lines of 40 or fewer
+      const fits = m.length <= LOB_NAME || [...m].some((c, i) => c === " " && i <= LOB_NAME && m.length - i - 1 <= LOB_NAME);
+      return e === null ? (!m || !fits || `"${n}" fits and was refused`) : whole(n, e) || `"${n}" became ${JSON.stringify(e)}`;
+    });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

@@ -3,6 +3,7 @@
 import { type Dest, loginMatches, OWNER_KIND, OWNER_KIND_SAID, TEAM_ONLY } from "./destinations.ts";
 import { ACCOUNT_SAY, accountOf } from "./accounts.ts";
 import { CHANNEL_DAYS, captchaQuestion, type CaptchaChoice } from "./captcha.ts";
+import { envelopeName } from "./paper.ts";
 
 export type Bi = { en: string; zh: string };
 /** "team" is the database's name for "not sent by Placetta": the business sends it with the packet Odelia prepares
@@ -407,7 +408,16 @@ export const feeBlocks = (f: Filing, d: Dest | undefined): boolean =>
     team, as before. */
 export function checkPays(f: Filing, d: Dest | undefined, env: Env, facts: Facts): boolean {
   return !!env.checks && facts.feeAuthority === true && !!d?.mail && env.mail && env.channels.includes("mail") && d.payment === "with_filing" &&
-    feeDue(f) && d.signature !== "wet" && !d.owner && extraFiles(f) === 0;
+    feeDue(f) && d.signature !== "wet" && !d.owner && extraFiles(f) === 0 && checkPayee(d) !== null;
+}
+
+/** Whom a check is made out to: the payee the agency's own page names (payTo), whole. Null when the page names none,
+    or the name is longer than the 40 characters Lob prints on a check, since a check made out to the mailing line
+    ("Secretary of State, Corporations Section") or to a cut-off name can come back unpaid with the filing. */
+export const CHECK_PAYEE_MAX = 40;
+export function checkPayee(d: Dest | undefined): string | null {
+  const p = d?.payTo?.trim();
+  return p && p.length <= CHECK_PAYEE_MAX ? p : null;
 }
 
 /** The fee in cents a check for this filing is made out for: the registry's fee exactly (an agency wants the exact
@@ -422,9 +432,11 @@ export function checkCents(f: Filing, capCents: number): number | null {
     one envelope, and the filing and purchase in its metadata. */
 export function lobCheckBody(o: { filing: Filing; purchase: string; to: Record<string, string>; payee: string; from: unknown; bank: string; cents: number; file: string; business: string }) {
   const form = o.filing.payload.form?.en ?? o.filing.payload.official ?? "filing";
+  // the check is made out to the payee alone: no second name line under it (paper.ts envelopeName)
+  const { company: _company, ...to } = o.to;
   return {
     description: `Placetta fee ${o.filing.payload.official ?? ""} ${o.filing.id}`.slice(0, 255),
-    to: { ...o.to, name: o.payee.slice(0, 40) }, from: o.from, bank_account: o.bank, amount: Number((o.cents / 100).toFixed(2)),
+    to: { ...to, name: o.payee }, from: o.from, bank_account: o.bank, amount: Number((o.cents / 100).toFixed(2)),
     memo: `${form}`.slice(0, 40), message: `Fee for ${form}, for ${o.business}. The filled form is enclosed. Sent by Placetta on the applicant's behalf.`.slice(0, 400),
     attachment: o.file, mail_type: "usps_first_class", use_type: "operational", metadata: { filing: o.filing.id, purchase: o.purchase },
   };
@@ -509,9 +521,13 @@ export function pick(f: Filing, d: Dest | undefined, env: Env, facts: Facts): Ro
   if (d.email && facts.mailConnected && on("email") && extraFiles(f) <= EMAIL_ATTACHMENTS) return "email";
   if (extraFiles(f)) return "team";
   if (d.fax && env.fax && on("fax")) return "fax";
-  if (d.mail && env.mail && on("mail")) return "mail";
+  // a letter goes only to a name the envelope prints whole (envelopeName); else the team mails it
+  if (d.mail && env.mail && on("mail") && mailsWhole(d, f)) return "mail";
   return "team";
 }
+
+/** The agency's mailing name prints whole on an envelope's two name lines (paper.ts envelopeName). */
+export const mailsWhole = (d: Dest, f: Pick<Filing, "payload">): boolean => envelopeName(mailTo(d, f.payload)?.name ?? "") !== null;
 
 /** Why pick() didn't choose a channel Placetta sends on: one plain sentence for the business, in the same order pick()
     decides. */
@@ -522,6 +538,7 @@ export function whyYours(f: Filing, d: Dest | undefined, env: Env, facts: Facts)
       : { en: "Placetta doesn't have a checked way to send this form to the agency yet.", zh: "快哉尚未核实这份表格的提交方式。" };
   }
   if (feeBlocks(f, d) && env.checks && !facts.feeAuthority && d.payment === "with_filing" && d.mail) return { en: "The agency's fee goes with this filing, and nobody has authorized Placetta to pay it (Autopilot, or your approval of the fee).", zh: "这份申请需随附机构费用，但尚未授权快哉代付（自动驾驶，或您对该费用的批准）。" };
+  if (feeBlocks(f, d) && env.checks && facts.feeAuthority && d.payment === "with_filing" && d.mail && d.signature !== "wet" && !checkPayee(d)) return { en: "The agency's fee goes with this filing by check, and its page doesn't say whom the check is made out to, so the team confirms that before anything is mailed.", zh: "这份申请需随附机构费用支票，但机构页面没有写明支票抬头，因此由团队确认后再寄出。" };
   // the agency's site would have taken it, but it needs an account nobody has saved: say whose account it is
   if (d.portal && !facts.hasLogin && !d.noLogin && env.portalWorker && env.channels.includes("portal")) {
     const kind = accountOf(d);
@@ -536,6 +553,7 @@ export function whyYours(f: Filing, d: Dest | undefined, env: Env, facts: Facts)
   }
   if (extraFiles(f) && (d.fax || d.mail) && !d.email) return { en: "A fax or letter from Placetta carries only the form, and this one has attachments.", zh: "快哉的传真或信件只能附带表格本身，而这份申请有附件。" };
   if (d.email && !facts.mailConnected && env.channels.includes("email")) return { en: "This agency takes it by email, and no mailbox is connected to send it from. Connect one in Settings, or send it yourself.", zh: "该机构通过邮件受理，但尚未连接可用于发送的邮箱。可在“设置”中连接，或自行发送。" };
+  if (d.mail && env.mail && env.channels.includes("mail") && !mailsWhole(d, f)) return { en: "The agency's mailing name is longer than an envelope's two name lines hold, so the team mails it rather than cut the name short.", zh: "机构的收件名称超出信封两行名称所能容纳的长度，因此由团队寄出，而不截短名称。" };
   return { en: "Placetta doesn't send to this agency by itself yet.", zh: "快哉暂时无法自动向该机构提交。" };
 }
 

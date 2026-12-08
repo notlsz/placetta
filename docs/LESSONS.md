@@ -5335,3 +5335,159 @@ in which state or country.
 code with or without its ZIP, in Chinese. A place that ends in a country other than the US has no US state. Research for
 a city answers only a question that names that city, and not one that names another state. Chinese is matched without
 spaces.
+
+## 2026-12-07: Arkansas's benefit corporation was sent to a portal that doesn't take it, and five formation rows cited another kind's page (bug hunt)
+
+**What happened.** Arkansas's benefit corporation row quoted its own fee line, "Articles of Incorporation for a Benefit
+Corporation N/A $50.00" (N/A in the ONLINE column), while telling the owner "Filed online at sos.arkansas.gov" and
+routing the filing to the state's portal. Its forms page gives every Domestic Benefit Corporation form a PDF and no
+ONLINE link. The Rhode Island check (a row's own quote that says it isn't filed online) read "NO" before a fee but not
+"N/A". Separately, rows written directly in FORMATION_DEST cited a page for another kind: Arkansas's corporation and
+benefit corporation the LLC forms page, Connecticut's corporation, LP and LLP the LLC forms and fees page, and Alabama's
+LLC the corporations page.
+
+**Why.** The same mistake as Florida's start page and Maryland's borrowed rows, in two more places: one destination
+was written once for a group of kinds, with the first kind's page as everyone's source, and the paper check knew one
+spelling of "not online".
+
+**Fix.** The benefit corporation is paper (PAPER "AR-bc", its PDF form). Re-read on 2026-12-08, no route takes it
+online: the fee schedule's N/A, no benefit corporation among either online filing system's filings, and the amendment
+that adds the status later is a PDF too; the office's email is for questions, and no page offers fax. The forms page
+sends it "to the Business and Commercial Services office" at the Victory Building (the letterhead's Woodlane address is
+the Secretary's own office), and the cover sheet DN-01 makes its fee "payable to Arkansas Secretary of State", so the
+owner gets it as a kit to sign and mail. Arkansas's corporation cites its corporations page, each Connecticut kind its
+own forms and fees page, and Alabama's LLC its LLC page. Connecticut's limited partnership page lists the Certificate of
+Limited Partnership with no form and no online link, and its paper filings page lists none, so that row waits for the
+team (notReady) until a page says how it's filed.
+
+**Rules.**
+- A "not online" in a fee schedule's column can be "NO", "N/A" or a missing link; read the column, not one word.
+  An "n/a" after the fee in Colorado's paper column means the opposite and stays online.
+- A destination written for several kinds at once gives each kind the page that names it.
+- `test:lessons` reads "N/A $fee" as not online, and fails any FORMATION_DEST formation row whose source page's path
+  names another kind (a state's Corporations Division section, like Missouri's /business/corporations, names none).
+- A row's page that names a filing but no form and no online link doesn't say how it's filed: the row waits for the team.
+
+## 2026-12-07: "Download your answers" wrote Müller as "Mller", and a report for a business in Łódź said "ódź" (bug hunt)
+
+**What happened.** The answer sheet an application offers ("Download your answers", src/Drawer.tsx) was drawn by the
+tiny PDF writer in src/files.ts, made for the sample workspace's stand-in documents. It keeps plain ASCII only, so it
+dropped every other letter of a customer's answers (Müller came out "Mller", São Paulo "So Paulo", a Chinese name as
+nothing), wrote a £450 fee as "$450", stopped at the foot of its one page without a word (an application with more than
+about 40 lines lost the rest), and printed "Made-up data for demonstration" under a real customer's answers. The page it
+is for says "Enter these on the agency's own form, line by line". The engine the report and the signing record use
+(src/pdfDoc.ts) had the same hole one level down: a character its fonts don't hold was "left out when drawn". Helvetica's
+WinAnsi has no Ł, Ş, İ, ő, ș, č or ž, and Noto Sans SC's latin-ext slice names them in its unicode-range without
+drawing them, so a report for "Łódź Tea" said "ódź Tea", "İstanbul" said "stanbul", and Cyrillic came out blank.
+
+**The mistake.** The 2026-12-03 rule ("never a PDF with holes in it") was kept where the file's whole text needed the
+Chinese font, but not for each character: a file Placetta makes dropped what it couldn't draw instead of saying so.
+
+**The rule.** A document Placetta makes holds every letter, digit and currency sign it was given, or it isn't made in
+that form: `Paper.open` throws PdfFontsUnavailable when no font holds one (a slice counts only if its font has the
+glyph, not because its range names it), and each caller falls back (the report to the print dialog, the signing record
+and the answer sheet to UTF-8 text). The answer sheet is drawn on `Paper` (src/answerSheet.ts): every line, on as many
+pages as it takes, the fee in its own currency, no sample wording. The ASCII writer draws only the sample's stand-ins.
+
+## 2026-12-08: a check for an agency's fee would have been made out to a mailing line cut to 40 characters (bug hunt)
+
+**What happened.** When Placetta pays an agency's fee by a Lob check mailed with the form, `sendCheck` made the check
+out to the row's `payTo` or, when the row named none, to the first line of its mailing address, cut to 40 characters
+(`lobCheckBody` cut a named payee the same way). Every one of the 11 rows where a check could be drawn named no payee:
+ten Texas formation and registration rows would have been payable to "Secretary of State, Corporations Section", and
+Alaska's business license to "Business Licensing". Texas's own form instructions (revised 09/26) say "Payments may be
+made by check or money order" and name no payee; Alaska's form and page name none either. Two named payees are longer
+than 40 characters (Alabama's food safety section and Maryland's State Department of Assessments and Taxation) and
+would have been cut, though both are wet-signature rows the owner pays.
+
+**The mistake.** A fallback filled a value the agency never gave. The mailing line says where the envelope goes, not
+whom the money is for, and a check an agency can't deposit comes back with the filing.
+
+**The rule.** A check is made out only to the payee the agency's own page names, whole. `checkPays` needs
+`checkPayee(d)` (the row's `payTo`, trimmed, at most the 40 characters Lob prints); without it the filing goes to the
+team, whose reason says the page doesn't name the check's payee, and `sendCheck` refuses before any charge. A `payTo`
+is added only where an official page names it. `test:lessons` fails any row a check could be drawn for without its
+named payee, and any payee that comes out cut short; `logic_test.ts` covers a missing, blank and over-long payee.
+
+
+## 2026-12-08: an agency's name on a mailed filing was cut at 40 characters on the envelope (bug hunt)
+
+**What happened.** A letter Placetta mails to an agency (`agencyLetter`, through Lob) printed the agency's name cut to
+the 40 characters of Lob's name line. 46 of the 102 rows with a mailing address had a longer name: every New York
+formation kind would have gone to "New York Department of State, Division o", New York's unemployment registration to
+"NYS Department of Labor, Unemployment In", Alabama's to "Alabama Department of Workforce, Unemplo". The street and
+ZIP were right, so the letter would most likely have arrived, but a mailroom routes by the unit's name and a cut one
+reads as careless or wrong.
+
+**The mistake.** The same as the check's payee the same day: a value was fitted to a field by cutting it, with nothing
+to say the result still meant the same thing. Lob has a second 40-character line for exactly this (company).
+
+**The rule.** An addressee's name is printed whole or not at all. `envelopeName` splits it across Lob's name and
+company lines at the last comma or space that leaves both 40 or shorter; a name that can't be split that way (Alabama's
+"Department of Workforce, Unemployment Compensation Division, Status Unit") isn't mailed by Placetta: `pick` sends it
+to the team with a reason that says so, `sendMail` refuses before it claims the filing, and `lobAddress` throws rather
+than cut. A check is made out to its payee alone, with no company line under it. `test:lessons` checks every mailed
+row's name, at home and abroad, and generated names; both checks fail on the old cut.
+
+## 2026-12-08: a property file imported a name it already declared, and couldn't run (caught before push)
+
+**What happened.** The payee fix imported `pick` (the filer's route) into `scripts/lessons-properties.ts`, which
+already declares its own `pick` (a random choice for generated inputs). The file would have stopped at its first line
+with "Identifier 'pick' has already been declared", and every lesson property with it. It was caught before the push,
+by running the file's new blocks on their own and then the whole file under node: the file needs `.tsx` modules that
+only CI's build loads, so it had never been run here.
+
+**The mistake.** A file that can't be run where it's written was committed on the strength of a copy of its new parts,
+and the copy imported under different names than the file.
+
+**The rule.** Before committing a file CI runs but this machine can't, strip its types and `node --check` it (early
+errors such as a name declared twice show without running anything), and run its new parts from the file itself, not a
+copy. An import that shares a name with something the file declares is renamed (`pick as route`).
+
+## 2026-12-08: New York's and Virginia's copied formation rows cited another kind's page, and New York's said "Filed online" for kinds it takes only by mail (bug hunt)
+
+**What happened.** Five New York kinds (not-for-profit, LP, LLP, professional corporation, PLLC) were copies of the
+business corporation's row: they cited its page, named no payee, and the library told the owner "Filed online at
+dos.ny.gov", because a kind with no paper note falls back to the state's portal. Each kind's own Department of State
+page names only a mailing address and the fee ("Money orders should be made payable to the "Department of State.""),
+and none offers online filing; the professional ones also need the licensing certificate with the filing. Virginia's
+corporation, nonstock corporation and LP were copies of the LLC's row and cited the LLC's how-to guide; each has its own
+SCC forms page, which does say "File Online" (cis.scc.virginia.gov).
+
+**The mistake.** The 2026-12-07 check that a row's page names its own kind read only rows written out in full, not the
+rows copied from a parent, so a copy carried the parent's page unseen. A copy is a claim about the kind too.
+
+**The rule.** Every formation row, copied or written out, cites a page for its own kind: `test:lessons` reads the
+source of every formation row in DEST. A copy that has no page of its own carries a proof (`on(...)`), and a kind the
+state takes only on paper gets its own row and a paper note in the library, so its how never says online.
+
+## 2026-12-08: a push straight to main left it red for a day, and the database change behind it never deployed
+
+**What happened.** d4c4392 (the company's address and founding year in the Organization data) went to main at 19:42 on
+2026-12-07 without a pull request. It changes the guides' two index pages, so CI's "Generated site files" step failed:
+scripts/guides-dates.json still held their old hashes. Every deploy after it was skipped, among them the database change
+merged an hour before (20261207130000_fee_currency.sql, the fee-currency check), which waited about 26 hours.
+
+**Why.** The rule from 2026-10 ("twelve pushes went out on a red CI") was kept as a habit, not by a check, and a change
+to scripts/seo/config.mjs doesn't look like a guide change.
+
+**Rules.**
+- Anything that feeds a page goes through a pull request, the Organization data included: it is on every guide hub.
+- After scripts/seo/config.mjs or anything a guide draws on changes, run `npm run guides` and commit
+  scripts/guides-dates.json with the sitemaps and llms-full.txt it rewrites.
+- Whoever pushes to main reads main's CI to the end; a red main is fixed before anything else ships.
+
+## 2026-12-08: a filer test read an untyped value, and the server check failed in CI (caught before merge)
+
+**What happened.** The envelope test in `sign_paper_test.ts` read `ny.to.name` from `agencyLetter(...)`, which returns
+`Record<string, unknown>`. Deno's type check in CI's "Server function tests" stopped on it ("'ny.to' is of type
+'unknown'"), so PR 116 failed its functions job. The test itself passed here, because the local run strips types and
+never checks them.
+
+**The mistake.** A test file was pushed on the strength of a run that doesn't type-check, though this machine has a
+TypeScript compiler (`/opt/node22/bin/tsc`) that would have caught it.
+
+**The rule.** Before pushing a change under `supabase/functions/` or `src/`, type-check the changed files with the
+machine's own tsc on the branch and on main, and push only when the branch adds no error main doesn't have. Errors from
+modules this machine doesn't have (Deno, Node's types, npm packages) are on both and cancel out. A value a function
+returns as `unknown` is cast to the shape the test reads.
