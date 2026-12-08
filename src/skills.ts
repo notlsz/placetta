@@ -1,5 +1,6 @@
 import { B, type Bi } from "./bi";
 import type { Application, Skill, Workspace } from "./model";
+import { statesNamedIn } from "./counties";
 
 /* Skills: instructions Placetta follows for one kind of job, like Claude's. Three sources:
    - placetta: built in, the way Placetta works.
@@ -175,11 +176,24 @@ export function rulesBrief(w: Workspace): string {
 }
 
 const words = (s: string) => ` ${String(s ?? "").toLowerCase().normalize("NFKC").replace(/[^a-z0-9\u4e00-\u9fff]+/g, " ").trim()} `;
-/** The licences she researched here before for a place the question names: any part of the saved place ("Almaty,
- *  Kazakhstan") found whole in the question. */
+/** The licences she researched here before for the place the question names. The saved place's own first part (its
+ *  city, or the state or country when that's all it names) has to be in the question: "Almaty, Kazakhstan" is research
+ *  for Almaty, not for every question that says Kazakhstan, and Almaty's steps are no answer for Astana. A saved place
+ *  in one US state is no answer where the question names another ("Portland, Oregon" for "Portland, Maine"), and a
+ *  city abroad none where it names a US state ("Vancouver, Canada" for "Vancouver, WA"). Chinese has no spaces between
+ *  words, so a Chinese place is found anywhere in the question. */
 export function savedLicenses(w: Workspace, q: string): Skill[] {
-  const t = words(q);
-  return (w.skills ?? []).filter(s => s.kind === "license" && s.on && !!s.place
-    && String(s.place).split(/[,，、/]/).map(p => words(p).trim()).some(p => (p.length >= 3 || /[\u4e00-\u9fff]{2}/.test(p)) && t.includes(` ${p} `))).slice(0, 6);
+  const t = words(q), asked = statesNamedIn(q);
+  const has = (p: string) => /[\u4e00-\u9fff]{2}/.test(p) ? t.includes(p) : p.length >= 3 && t.includes(` ${p} `);
+  return (w.skills ?? []).filter(s => {
+    if (s.kind !== "license" || !s.on || !s.place) return false;
+    const parts = String(s.place).split(/[,，、/]/).map(p => p.trim()).filter(Boolean);
+    if (!parts.length || !has(words(parts[0]).trim())) return false;
+    if (!asked.size) return true;
+    const own = statesNamedIn(parts.slice(1).map(p => `, ${p}`).join(" ") + " " + parts.slice(1).join(" "));
+    if (own.size) return [...own].some(x => asked.has(x));
+    // no state of its own: a city abroad (it names a country) isn't the one in the state asked about
+    return parts.length < 2 || statesNamedIn(parts[0]).size > 0;
+  }).slice(0, 6);
 }
 

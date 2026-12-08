@@ -827,8 +827,23 @@ export function nameOf(value: string): Name | null {
 
 /** Boxes for someone else's name, or for a name other than today's legal one: nothing of the approved name goes there. */
 const NAME_NOT = W("father|mother|fathers|mothers|padre|madre|pai|mãe|mae|ojca|matki|vater|mutter|père|mère|pere|mere|parents?|spouse|husband|wife|cónyuge|conyuge|conjoint|ehename|maiden|birth name|geburtsname|rodowe|former|previous|prior|other|also known|aka|alias|nickname|preferred|antérieurs?|anterieurs?|anterior|anteriores|nascimento|nacimiento|patronymic|отчество|furigana|フリガナ|ふりがな|カナ|kana|responsável|responsavel|guardian|child|children|emergency|reference|witness|beneficiary|business|company|entity|trade|street|user|account|bank|file|domain|city|town|country|place|signature");
-const LAST_FIRST = /(last|family|sur)\s*(name)?\s*[,/]\s*(first|given)|apellidos?\s*,\s*nombres?|\bnom\s*,\s*pr[ée]nom|nachname\s*,\s*vorname/i;
-const GIVEN = W("first name|first names|firstname|fname|first nm|given name|given names|givenname|forename|forenames|fore name|christian name|christian names|prénom|prénoms|prenom|prenoms|vorname|vornamen|voornaam|voornamen|nombre de pila|nome próprio|nomes próprios|nome proprio|pierwsze imię|pierwsze imie|imię|imie|имя|förnamn|fornavn|etunimi|prenume|keresztn[ée]v|ut[óo]n[ée]v|k[řr]estn[íi] jm[ée]no|krstno ime|eesnimi|名");
+// One box for a whole name, in the many languages that ask for its two parts by name: the family-name words, the given-
+// name words and the words that join them ("Prezime i ime", "Příjmení a jméno", "Efternamn och förnamn", "Soyadı ve
+// adı"). The family name first asks for the surname first; with a comma between them ("Nazwisko, imię", "Familienname,
+// Vorname", "Pavardė, vardas") it asks for "Surname, Given names", as "Nom, prénom" does; the given name first asks for
+// it first ("Nome e sobrenome", "Vārds, uzvārds"). A patronymic spelled out ("Фамилия, имя, отчество", "Прізвище, ім'я,
+// по батькові") is the ФИО's order, surname first.
+const FAMILY_WORDS = "familienname|nachname|nom de famille|sobrenome|apelidos?|apellidos?|achternaam|efternamn|efternavn|etternavn|sukunimi|pavard[ėe]|uzv[āa]rds|perekonnanimi|prezime|презиме|p[řr][íi]jmen[íi]|priezvisko|priimek|soyad[ıi]?|vezet[ée]kn[ée]v|numele|nume de familie|nume|прізвище|прозвішча|фамилия|cognome|nazwisko|mbiemri|επώνυμο|surname|last name|family name";
+const GIVEN_WORDS = "vornamen?|pr[ée]noms?|nomes?|nombres?|voornamen|voornaam|förnamn|fornavn|etunim(i|et)|vard(as|ai)|v[āa]rd[si]|eesnim(i|ed)|ime|име|jm[ée]no|meno|ad[ıi]|ut[óo]n[ée]v|prenumele|prenume|ім.я|імя|имя|imiona|imię|imie|emri|όνομα|first names?|given names?|forenames?";
+const NAME_JOIN = "und|et|e|en|och|og|ja|i|a|in|ve|[ée]s|[șş]i|та|і|и|y|ir|un|και|dhe|and|&";
+const PATRONYMIC_SPELLED = "фамилия,?\\s*имя,?\\s*(и\\s*)?отчество|прізвище,?\\s*ім.я,?\\s*(та\\s*)?по\\s*батькові";
+const FAMILY_THEN_GIVEN = `(${FAMILY_WORDS})\\s+(${NAME_JOIN})\\s+(${GIVEN_WORDS})|vezet[ée]k-?\\s*[ée]s\\s+ut[óo]n[ée]v|soyad[ıi]?\\s+ad[ıi]|họ,?\\s*(và\\s+)?tên|${PATRONYMIC_SPELLED}|піб|п\\.\\s?і\\.\\s?б\\.?`;
+const GIVEN_THEN_FAMILY = `(${GIVEN_WORDS})\\s*,?\\s*((${NAME_JOIN})\\s+)?(${FAMILY_WORDS})|tên\\s+(và\\s+)?họ`;
+const LAST_FIRST = new RegExp(`(last|family|sur)\\s*(name)?\\s*[,/]\\s*(first|given)|apellidos?\\s*,\\s*nombres?|\\bnom\\s*,\\s*pr[ée]nom|nachname\\s*,\\s*vorname|(?<![\\p{L}])(${FAMILY_WORDS}|name)\\s*,\\s*(${GIVEN_WORDS})(?![\\p{L}])(?!\\s*,?\\s*(и\\s+|та\\s+)?(отчество|по\\s*батькові))`, "iu");
+// the patronymic spelled out in a box for the whole name is not a box for the patronymic alone (NAME_NOT)
+const PATRONYMIC_WHOLE = new RegExp(PATRONYMIC_SPELLED, "giu");
+const unPatronymic = (s: string) => s.replace(PATRONYMIC_WHOLE, " фио ");
+const GIVEN = W("first name|first names|firstname|fname|first nm|given name|given names|givenname|forename|forenames|fore name|christian name|christian names|prénom|prénoms|prenom|prenoms|vorname|vornamen|voornaam|voornamen|nombre de pila|nome próprio|nomes próprios|nome proprio|pierwsze imię|pierwsze imie|imię|imie|имя|förnamn|fornavn|etunimi|prenume|keresztn[ée]v|ut[óo]n[ée]v|k[řr]estn[íi] jm[ée]no|krstno ime|eesnimi|eesnimed|etunimet|vardas|vardai|imiona|名");
 const MIDDLE = W("middle|middle names?|mname|middlename|中间名|中間名");
 // a second given name is a middle name, though it says "given name" ("Drugie imię", "Segundo nombre")
 const SECOND_GIVEN = W("segundo nombre|second given name|second first name|second forename|drugie imię|drugie imie|deuxième prénom|deuxieme prenom|zweiter vorname|secondo nome");
@@ -836,7 +851,7 @@ const SECOND_GIVEN = W("segundo nombre|second given name|second first name|secon
 const GIVEN_MIDDLE = W("(first|given|fore|christian)( names?)? ?(and|&|or|/)? ?middle( names?)?");
 const INITIAL_BOX = W("middle initial|middle init|middleinitial|mid init");
 // one box for the whole name, however its words run: no part of the name goes in alone ("Imię i nazwisko" is not the surname)
-const WHOLE_NAME = W("full name|print(ed)? name|name \\(?print(ed)?\\)?|name in (block )?(capitals|letters|print)|nom en (lettres )?majuscules|name (and|&) surname|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam|nom i (els )?cognoms|nom i cognom|noms? et prénoms?|noms? et prenoms?|nazwisko i imię|nazwisko i imie|nome e apelidos?|first names? and surnames?|ime i prezime|име и презиме|ime in priimek|jm[ée]no a p[řr][íi]jmen[íi]|meno a priezvisko|nume [șş]i prenume|numele [șş]i prenumele|ad[ıi]? ?soyad[ıi]?|vezet[ée]k- ?[ée]s ut[óo]n[ée]v|emri dhe mbiemri|ονοματεπώνυμο|прізвище,? ім.я|ім.я та прізвище");
+const WHOLE_NAME = W(`full name|print(ed)? name|name \\(?print(ed)?\\)?|name in (block )?(capitals|letters|print)|nom en (lettres )?majuscules|name (and|&) surname|first and last names?|first name and last name|name and surname|surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|imię i nazwisko|imie i nazwisko|nome e cognome|cognome e nome|nombre y apellidos?|apellidos y nombres?|apellidos nombres?|nom et prénoms?|nom et prenoms?|prénoms? et nom|prenoms? et nom|nom prénoms?|vor und nachname|vorname und nachname|vorname und name|name und vorname|nachname und vorname|nome completo|nombre completo|nom complet|vollständiger name|姓名|氏名|성명|фио|фамилия имя|имя фамилия|naam en voornamen|voornamen en achternaam|nom i (els )?cognoms|nom i cognom|noms? et prénoms?|noms? et prenoms?|nazwisko i imię|nazwisko i imie|nome e apelidos?|first names? and surnames?|ime i prezime|име и презиме|ime in priimek|jm[ée]no a p[řr][íi]jmen[íi]|meno a priezvisko|nume [șş]i prenume|numele [șş]i prenumele|ad[ıi]? ?soyad[ıi]?|vezet[ée]k- ?[ée]s ut[óo]n[ée]v|emri dhe mbiemri|ονοματεπώνυμο|прізвище,? ім.я|ім.я та прізвище|nume(le)? complet|${FAMILY_THEN_GIVEN}|${GIVEN_THEN_FAMILY}`);
 const SUFFIX_BOX = W("suffix|sfx|namesuffix|generation");
 const FAMILY2 = W("2º apellido|2o apellido|2 apellido|segundo apellido|apellido materno|second surname|second family name|maternal surname|apelido materno");
 const FAMILY = W("last name|last names|lastname|lname|last nm|surname|surnames|sur name|family name|family names|familyname|nom de famille|nachname|familienname|apellidos?|cognome|sobrenome|apelidos?|nazwisko|фамилия|efternamn|etternavn|sukunimi|achternaam|prezime|презиме|priimek|p[řr][íi]jmen[íi]|priezvisko|vezet[ée]kn[ée]v|nume de familie|soyad[ıi]?|прізвище|pavard[ėe]|uzv[āa]rds|perekonnanimi|mbiemri|επώνυμο|cognoms?|abizena|apelyido|姓|성|氏");
@@ -850,7 +865,7 @@ const nameWords = (c: FieldText) => {
 
 type Box = NamePart | "ambiguous" | null;
 function boxOf(c: FieldText): Box {
-  const own = nameWords(c);
+  const own = unPatronymic(nameWords(c));
   if (!own || NAME_NOT.test(own)) return null;
   // "Name of Applicant" with the hint "Full legal name (Surname, First, Middle)" asks for the last name first too
   if (LAST_FIRST.test(c.label) || (c.hint && LAST_FIRST.test(c.hint) && !NAME_NOT.test(c.hint))) return "name_last_first";
@@ -969,7 +984,7 @@ export function composedNames(p: Payload): Composed[] {
 
 /** The order a box for a person's whole name asks for, from its words, the words in its brackets and its hint; null for any
  *  other box, and for a box for someone else's name or a name other than today's. */
-const FAMILY_FIRST_WHOLE = W("surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|cognome e nome|apellidos y nombres?|apellidos nombres?|noms? et prénoms?|noms? et prenoms?|nom prénoms?|nom prenoms?|name und vorname|nachname und vorname|nazwisko i imię|nazwisko i imie|фио|ф\\.\\s?и\\.\\s?о\\.?|т\\.\\s?а\\.\\s?ә\\.?|фамилия,?\\s+(собственное\\s+)?имя|прозвішча,?\\s+(уласнае\\s+)?імя|овог,?\\s+нэр|naam en voornamen|姓名|氏名|성명");
+const FAMILY_FIRST_WHOLE = W(`surname and (first|given|fore) ?names?|(last|family) name and (first|given) names?|cognome e nome|apellidos y nombres?|apellidos nombres?|noms? et prénoms?|noms? et prenoms?|nom prénoms?|nom prenoms?|name und vorname|nachname und vorname|nazwisko i imię|nazwisko i imie|фио|ф\\.\\s?и\\.\\s?о\\.?|т\\.\\s?а\\.\\s?ә\\.?|фамилия,?\\s+(собственное\\s+)?имя|прозвішча,?\\s+(уласнае\\s+)?імя|овог,?\\s+нэр|naam en voornamen|${FAMILY_THEN_GIVEN}|姓名|氏名|성명`);
 // a declaration's blank for the person who makes it: "I, ____ I.D. Card No ____", "I, the undersigned", "Je soussigné(e)",
 // "Yo,", "Ich,", "Io sottoscritto/a", "Eu,"; only a person declares, by their whole name
 const DECLARANT = /^\s*(i|je|yo|ich|io|eu|ik|jeg|jag)\s*,\s*$|^\s*(i|je|yo|ich|io|eu|ik|jeg|jag)\s*,\s*[._…⋯\s]{3,},|^\s*i\s*,?\s*the\s+undersigned\b|^\s*je\s*,?\s*soussign\p{L}*|^\s*io\s*,?\s*sottoscritt\p{L}*|^\s*yo\s*,?\s*(el|la)?\s*(\/\s*la\s*)?suscrit\p{L}*|^\s*ich\s*,?\s*(der|die)?\s*(\/\s*die\s*)?unterzeichne\p{L}*/iu;
@@ -978,7 +993,7 @@ const declarantBox = (c: FieldText) => DECLARANT.test(c.label.replace(/[:：*]/g
 const PATRONYMIC = /(?<![\p{L}])(отчеств[оа]|по[- ]батькові|імя па бацьку|patronymic( name)?)(\s*\([^)]*\))?/giu;
 export function wholeNameBox(c: FieldText): "given_first" | "family_first" | "last_first" | null {
   if (c.tag === "select" || c.type === "date" || /^(radio|checkbox)$/i.test(c.type ?? "")) return null;
-  const label = c.label.replace(/[:：*]/g, " "), hint = c.hint ?? "";
+  const label = unPatronymic(c.label.replace(/[:：*]/g, " ")), hint = unPatronymic(c.hint ?? "");
   // a patronymic asked after the surname and given names, where there is one ("Фамилия, собственное имя, отчество (если
   // таковое имеется)"), is part of the whole name: a name without one is the whole of it (blind world set 8, Belarus)
   const whole = (t: string) => FAMILY_FIRST_WHOLE.test(t) ? t.replace(PATRONYMIC, " ") : t;
@@ -2952,7 +2967,12 @@ const NAME_WORDS = new RegExp(`(?<![\\p{L}])(${[
   "pessoa (de contato|de contacto|respons[áa]vel)", "ansprechpartner\\p{L}*", "contactpersoon", "kontaktperson", "kontaktn[íi] osoba", "osoba kontaktowa",
   "контактное лицо", "контакт лице", "лице за контакт",
 ].join("|")})(?![\\p{L}])|名称|名稱|姓名|氏名|商号|名前|名义|名義|이름|성명|상호|명칭|اسم|الاسم|إسم|الإسم|שם|ชื่อ`, "iu");
-const PHONE_WORDS = new RegExp(`${PHONE_FIELD.source}|(?<![\\p{L}])(ph|tlf|tlf\\.? ?nr|puhelin\\p{L}*|simu|namba ya simu)(?![\\p{L}])`, "iu");
+// beside PHONE_FIELD, the words for a phone in the languages whose box also says "number" ("Nomor telepon", "رقم الهاتف",
+// "מספר טלפון", "Mobilnummer"): without them the number word read the box as an ID box and refused the phone (bug hunt,
+// 2026-12-07)
+const PHONE_WORDS = new RegExp(`${PHONE_FIELD.source}|(?<![\\p{L}])(ph|tlf|tlf\\.? ?nr|puhelin\\p{L}*|simu|namba ya simu|telepon|telp|(nomor|no)\\.?\\s*hp|mobil\\p{L}*|мобильн\\p{L}*|мобільн\\p{L}*|whats\\s?app|numer kontaktowy|n[úu]mero de contacto|num[ée]ro de contact|kontaktnummer|contactnummer|τηλ\\p{L}*|κινητ\\p{L}*)(?![\\p{L}])|هاتف|الهاتف|جوال|الجوال|موبايل|تلفن|موبایل|همراه|טלפון|נייד|โทร|फ़ोन|फोन|मोबाइल`, "iu");
+// beside EMAIL_BOX, an email in the words EMAIL_BOX lacks ("Alamat e-mel", "Indirizzo PEC", "Surel")
+const EMAIL_WORDS = /(?<![\p{L}\p{N}])(e-?mel|emel|pec|surel|barua pepe|e-?po[šs]ta|електронн\p{L}* пошт\p{L}*|ηλεκτρονικ\p{L}* ταχυδρομ\p{L}*)(?![\p{L}\p{N}])|อีเมล|ईमेल|ایمیل|پست الکترونیک|邮箱|郵箱|電子信箱/iu;
 const ADDRESS_WORDS = /(?<![\p{L}])(address\p{L}*|addr|adresse?n?|adres\p{L}*|direcci[óo]n|domicilio|indirizzo|endere[çc]o|morada|anschrift|street|rue|calle|via|stra[ßs]e|location|located|lieu|place|lugar|luogo|local|ort|miejsce|m[íi]sto|mjesto|sjedi[šs]te|sedi[šs]te|sede|si[èe]ge|seat|residence|r[ée]sidence|residencia|residenza|resid[êe]ncia|wohnsitz|wohnort|bosted|bop[æa]l|osoite|c[íi]m|adresa|adresi|alamat|[đd]ịa ch[ỉi]|po box|p\.? ?o\.? ?box|postal|postcode|zip|city|town|province|state|region|district|kommune|municipality|адрес\p{L}*|адреса|седиште|место|місце|住所|地址|所在地|주소|عنوان|כתובת|διεύθυνση|ที่อยู่)(?![\p{L}])/iu;
 const COUNT_WORDS = /(?<![\p{L}])(how many|number of|no\.? of|count|total|nombre d['’e]|anzahl|aantal|antal|liczba|po[čc]et|say[ıi]s[ıi]|jumlah|cantidad|quantidade|quantit[àa]|количество|число|брой|kiasi|idadi)(?![\p{L}])|人数|数量|人數|數量|명수|عدد|מספר/iu;
 // a word for the web on its own ("Web Adresi", "Internet-Adresse", "веб адреса") makes a box ask for a link too
@@ -2965,7 +2985,7 @@ const BARE_NUMBER = /^[\s\p{P}]*(number|no|nr|num|nummer|num[ée]ro|n[úu]mero|n
 const IF_YESNO = /(?<![\p{L}])(if|si|wenn|se|ako|je[śs]li|je[żz]eli|als|om|jos|hvis|в случае) (yes|no|oui|non|s[íi]|ja|nein|sim|n[ãa]o|tak|nie|da|ne|nee|nej|kyll[äa]|ei|да|нет|не)(?![\p{L}])/giu;
 // the bare word for "number": "phone no", "Número de empregados" use it for a phone or a count, so beside one of those it
 // asks for no ID
-const NUMBER_WORD = /(?<![\p{L}])(number|no|nr|num|nummer|num[ée]ro|n[úu]mero|numero|broj|број|номер|[čc][íi]slo|numer|nomor|numaras[ıi]|sz[áa]ma?)(?![\p{L}])|n[°º]|#|番号|号码|號碼|번호|رقم|מספר/giu;
+const NUMBER_WORD = /(?<![\p{L}])(number|no|nr|num|nummer|num[ée]ro|n[úu]mero|numero|broj|број|номер|[čc][íi]slo|numer|nomor|numaras[ıi]|sz[áa]ma?)(?![\p{L}])|n[°º]|#|番号|号码|號碼|번호|رقم|شماره|מספר/giu;
 // what a date is of: "Registration date", "Licence issue date" ask for the date, not the registration's number
 const DATE_OF = /(?<![\p{L}])(registration|licen[cs]e|permit|incorporation)(?![\p{L}])/giu;
 // a document that is an ID on its own: "N.R.C. / Passport", "Cédula", "Personalausweis"
@@ -2977,7 +2997,7 @@ const START_WHEN = /(?<![\p{L}])(датум\p{L}*|start\p{L}*|begin\p{L}*|beginn
 // beside a country, a word for where someone lives or is seated is the country's tie ("Country of residence"), not an
 // address; beside an email or web word, "address" is that email's or site's ("Email address :")
 const TIE_PLACE = /(?<![\p{L}])(residence|r[ée]sidence|residencia|residenza|resid[êe]ncia|wohnsitz|wohnort|bosted|bop[æa]l|domicile|domicilio|seat|sede|si[èe]ge|location|located|lieu|place|lugar|luogo|local|ort)(?![\p{L}])/giu;
-const MAIL_ADDRESS = /((?:e-?mail|web|internet|courriel|correo electr[óo]nico|e-?post)\s*[-‑]?\s*)(?:address\p{L}*|adresse?n?|adres\p{L}*|adresa)|(?:direcci[óo]n|adresse|endere[çc]o|indirizzo|adresa)(?:\s+(?:de|d['’]|di|do|da|of))?\s+(?=correo|e-?mail|courriel|posta elettronica|correio|web|internet)/giu;
+const MAIL_ADDRESS = /((?:e-?mail|web|internet|courriel|correo electr[óo]nico|e-?post)\s*[-‑]?\s*)(?:address\p{L}*|adresse?n?|adres\p{L}*|adresa)|(?:direcci[óo]n|adresse|endere[çc]o|indirizzo|adresa|adres|adresă|alamat)(?:\s+(?:de|d['’]|di|do|da|of))?\s+(?=correo|e-?mail|e-?mel|emel|pec|courriel|posta elettronica|correio|web|internet|laman web|situs)/giu;
 // one year, not a span of them: "FIRST YEAR OF OPERATION:", "Année de création", "Tax year" ask for a year ("Years in
 // business" counts them)
 const ONE_YEAR = /(?<![\p{L}])(year|ann[ée]e|a[ñn]o|jahr|anno|jaar|år|rok|год|yıl|tahun|năm|vuosi)(?![\p{L}])|年度|연도|سنة/iu;
@@ -2995,14 +3015,18 @@ type Kind = "phone" | "email" | "web" | "date" | "name" | "country" | "id" | "co
 function boxKinds(c: FieldText, site?: string): Set<Kind> {
   const own = ownWords(c).replace(IF_YESNO, " "), k = new Set<Kind>();
   if (PHONE_WORDS.test(own)) k.add("phone");
-  if (EMAIL_BOX.test(own) || MAIL_BESIDE_WEB.test(own)) k.add("email");
+  if (EMAIL_BOX.test(own) || EMAIL_WORDS.test(own) || MAIL_BESIDE_WEB.test(own)) k.add("email");
   if (WEB_BOX.test(own) || DOMAIN_BOX.test(own)) k.add("web");
   if (DATE_WORD.test(own) || WHEN_ASK.test(own) || START_WHEN.test(own) || ONE_YEAR.test(own)) k.add("date");
   if (NAME_WORDS.test(own) || NAME_LABEL.test(own) || LEGAL_NAME_BOX.test(own) || TRADE_NAME.test(own)) k.add("name");
   if (countryWordIn({ ...c, name: "", id: "" }, site) || JURIS_WORDS.test(own)) k.add("country");
   // a date of something counted is no count: "the date the first employee started" ("datum van indiensttreding van de
-  // eerste werknemer")
-  if (COUNT_WORDS.test(own) || (kindsIn(COUNT_NOUNS, own).size && !k.has("date")) || BARE_NUMBER.test(own)) k.add("count");
+  // eerste werknemer"). Hebrew's "מספר" is both "number of" and "X number" ("מספר עובדים", "מספר חברה"): on its own it
+  // marks no count, so a company's number still goes in "מספר חברה" (bug hunt, 2026-12-07); "מספר עובדים" is a count by
+  // its staff word. "X number of the Y" names Y's number, not a count ("Registration number of the company", "Telephone
+  // number of applicant"), and Spanish "Nombre de la empresa" is a name: French "nombre de" counts only what COUNT_NOUNS
+  // knows (bug hunt, 2026-12-07)
+  if (COUNT_WORDS.test(own.replace(/מספר/gu, " ").replace(NUMBER_OF_NOT_COUNT, " ")) || (kindsIn(COUNT_NOUNS, own).size && !k.has("date")) || BARE_NUMBER.test(own)) k.add("count");
   // "Total" counts as much as it sums: "Total manpower requirement" asks for a count, "Total capital" for money
   const moneyOwn = k.has("count") ? own.replace(TOTAL_WORD, " ") : own;
   if (MONEY_BOX.test(moneyOwn) || CUR_GENERIC.test(own)) k.add("money");
@@ -3021,7 +3045,15 @@ function boxKinds(c: FieldText, site?: string): Set<Kind> {
   let addrOwn = own;
   if (k.has("country")) addrOwn = addrOwn.replace(TIE_PLACE, " ");
   if (k.has("email") || k.has("web")) addrOwn = addrOwn.replace(MAIL_ADDRESS, "$1");
-  if (ADDRESS_WORDS.test(addrOwn)) k.add("address");
+  // an email in words EMAIL_BOX lacks, in scripts written without spaces ("전자우편주소", "电子邮件地址")
+  if (EMAIL_GLUED.test(own)) k.add("email");
+  // a seat or office beside a phone, an email, a site, a count, an ID or an amount says whose that is, not that the box
+  // asks for its address ("Téléphone du siège social", "Numéro RCCM du siège social", "Nombre d'employés au siège
+  // social"), unless the box joins an address to it ("Domicilio y teléfono")
+  if (["phone", "email", "web", "count", "id", "money"].some((x) => k.has(x as Kind)) && !JOINED.test(own)) addrOwn = addrOwn.replace(TIE_PLACE, " ").replace(PLACE_TIE, " ");
+  else if (k.has("country")) addrOwn = addrOwn.replace(PLACE_TIE, " ");
+  // (a glued address word beside an email or a web word is that mail's or site's: "전자우편주소", "电子邮件地址", "网址")
+  if (ADDRESS_WORDS.test(addrOwn) || (ADDRESS_GLUED.test(addrOwn) && !k.has("email") && !k.has("web")) || OFFICE_PLACE.test(addrOwn)) k.add("address");
   if (k.size) {
     // a box that already names what it asks for also takes what its input type is built for: "Office Number:" as a
     // phone box (type="tel"), "Web Adresi" as a web box. Only then, since many sites use type="tel" just for a
@@ -3035,6 +3067,18 @@ function boxKinds(c: FieldText, site?: string): Set<Kind> {
   }
   return k;
 }
+// "X number of the Y": Y's number, and "Nombre de la empresa": a name; no count of anything (bug hunt, 2026-12-07)
+const NUMBER_OF_NOT_COUNT = /(?<![\p{L}])((phone|telephone|tel|fax|mobile|cell|contact|registration|registry|tax|licen[cs]e|permit|identification|id|passport|account|vat|company|reference|file|case|certificate|serial|policy|member|customer|application|house|street|road|plot|lot|unit|flat|suite|building|office)\s+number\s+of|number\s+of\s+(the|this|that|your|its|his|her|their)|nombre\s+(del|de\s+la|de\s+(fantas[íi]a|empresa|sociedad|establecimiento|comercio|negocio|solicitante|representante|titular|propietario|persona|contacto|usuario|local)))(?![\p{L}])/giu;
+// address words in scripts written without spaces, or with a joined article or preposition, where a boundary of
+// letters never matches: "注册地址", "本店所在地", "회사주소", "العنوان", "הכתובת" (bug hunt, 2026-12-07)
+const ADDRESS_GLUED = /住所|住址|地址|所在地|주소|(?<![\p{L}])(ال|وال|بال|لل)عنوان(?![\p{L}])|(?<![\p{L}])[הובלמש]כתובת|ที่อยู่/u;
+const EMAIL_GLUED = /전자우편|이메일|メール|电子邮件|電子郵件|电子邮箱|電子郵箱|电邮|電郵|البريد الإلكتروني|דואר אלקטרוני|דוא"ל/u;
+// a company's office as a place: "Registered office", "Head office", "المقر الرئيسي"
+const OFFICE_PLACE = /(?<![\p{L}])(registered|head|principal|main) (office|seat)(?![\p{L}])|(?<![\p{L}])(ال|وال|بال)?مقر(?![\p{L}])/iu;
+// whose place a thing is: a seat, an office, where someone lives
+const PLACE_TIE = new RegExp(`${OFFICE_PLACE.source}|(?<![\\p{L}])(sjedi[šs]t\\p{L}*|sedi[šs]t\\p{L}*|седишт\\p{L}*|место ?нахождени\\p{L}*|местонахождени\\p{L}*|место|місце|miejsc\\p{L}*|m[íi]st[oě]|mjest\\p{L}*|domicile|sitz\\p{L}*)(?![\\p{L}])|所在地`, "giu");
+// a box that joins two things it asks for: "Domicilio y teléfono", "Adresse / Téléphone"
+const JOINED = /[\/&+,;|]|(?<![\p{L}])(and|or|et|ou|y|o|e|und|oder|i|и|или|та|або|ve|veya|atau|dan)(?![\p{L}])|和|及|或|및/iu;
 function valueKinds(f: { label: { en: string }; value: string }): Set<Kind> {
   const l = f.label.en, v = f.value.trim(), k = new Set<Kind>();
   if (EMAIL_VALUE.test(v)) k.add("email");
@@ -3099,11 +3143,15 @@ function numberMisfits(label: string, v: string, c: FieldText): boolean {
   if (!y.size) return false;
   // a count never goes in a box for an area or a length, whatever it is of ("What is the size in square feet of the
   // seating area?" takes no count of seats)
-  if (unitIn(own) && !unitIn(label)) return true;
+  // A rate the box gives as a guide is no area: "Occupant load (calculated at 15 sq ft per person)" and "Number of seats
+  // (1 per 15 sq ft of dining area)" ask for a count, so a part in brackets that says "per" is left out first
+  if (unitIn(own.replace(PER_RATE, " ")) && !unitIn(label)) return true;
   const x = kindsIn(COUNT_KINDS, box);
   if (x.size) return ![...x].some((k) => y.has(k));
   return !!(boxCurrency(c, own) || unitIn(own) || kindsIn(MONEY_KINDS, box).size);
 }
+// a part in brackets that gives a rate per area, with its figure ("(1 person per 15 sq. ft.)", "(1 por cada 1,5 m²)", "(je 10 m²)")
+const PER_RATE = /[(（](?=[^()（）]*(?<![\p{L}\d])\d)[^()（）]*(?<![\p{L}])(per|por( cada)?|par|pour|pro|je|ogni|para cada)(?![\p{L}])[^()（）]*[)）]|[(（](?=[^()（）]*(?<![\p{L}\d])\d)[^()（）]*(每|あたり|당)[^()（）]*[)）]/giu;
 // a part of a count, by sex or by where people are from: "Local (Male):", "Foreign (Female):", "Number of women"
 const COUNT_PART = /(?<![\p{L}])(male|female|men|women|local|foreign|nationals?|non-nationals?|expatriates?|expats?|citizens|non-citizens|m[äa]nnlich\p{L}*|weiblich\p{L}*|hommes|femmes|masculin\p{L}*|f[ée]minin\p{L}*|hombres|mujeres|uomini|donne|homens|mulheres|nacionales|extranjeros|locaux|[ée]trangers|einheimisch\p{L}*|ausl[äa]ndisch\p{L}*|ausl[äa]nder\p{L}*)(?![\p{L}])|男性|女性|外国人|외국인|남성|여성/iu;
 // an approved field that is an address: "Registered office address", "Director's residential address"
@@ -3492,8 +3540,11 @@ function numberRenderingsFor(f: { label: { en: string }; value: string }, c: Fie
 // a count (staff, seats) into a choice of brackets of the same thing ("more than ten (10) employees"); never one of
 // money, a measure or a length of time ("1-5 years"), and never where the box and the approved value count different things
 // ("Number of persons to be employed" counts staff too, though "employed" alone asks no yes-or-no about hiring)
+const TEAM_MEMBERS = "(team|crew|staff|cast)( and (team|crew|staff|cast))? members?|crew|teammitglieder\\p{L}*|miembros del (equipo|personal)|membres de l'[ée]quipe|membres du personnel|membros da equipe|membri del team|teamleden|bemanning"
 const COUNT_KINDS: [string, RegExp][] = [
-  ["staff", new RegExp(`${YES_NO_TOPICS.find(([k]) => k === "staff")![1].source}|(?<![\\p{L}])(employed|employ[ée]e?s|engaged|hired|besch[äa]ftigte)(?![\\p{L}])`, "iu")],
+  // a team's or a crew's members are its staff ("Number of team members", "Crew members", "Número de miembros del
+  // equipo"), as against a board's or a company's members
+  ["staff", new RegExp(`${YES_NO_TOPICS.find(([k]) => k === "staff")![1].source}|(?<![\\p{L}])(employed|employ[ée]e?s|engaged|hired|besch[äa]ftigte|${TEAM_MEMBERS})(?![\\p{L}])`, "iu")],
   ["seats", /(?<![\p{L}])(seats?|seating|covers|sitzpl[äa]tze|places assises|plazas|asientos|posti a sedere|coperti|zitplaatsen|lugares|istumapaik\p{L}*|sittplatser|siddepladser|sitteplasser|miejsc\p{L}*)(?![\p{L}])|席数|座席|座位|좌석/iu],
   ["rooms", /(?<![\p{L}])((guest|hotel|bed)?rooms?|bedrooms?|zimmer|g[äa]stezimmer|chambres|habitaciones|camere|kamers|quartos|huoneet|pokoje|pokoi|v[æe]relser)(?![\p{L}])|客室|客房|房间|房間|객실/iu],
   ["beds", /(?<![\p{L}])(beds?|betten|lits|camas|letti|bedden|leitos|vuodepaik\p{L}*|[łl][óo][żz]ek|[łl][óo][żz]ka)(?![\p{L}])|床位|病床|병상/iu],
@@ -3501,7 +3552,7 @@ const COUNT_KINDS: [string, RegExp][] = [
   ["occupancy", /(?<![\p{L}])(occupan(cy|ts?)|occupant load|max(imum)? (number of )?(persons|people|guests|patrons)|aforo|capienza|lota[çc][ãa]o|personenzahl|capacit[ée] d'accueil)(?![\p{L}])|収容人数|定員|수용 ?인원/iu],
   // the people who run or own a company, as against its staff: St Helena's "How many directors will there be at
   // incorporation?" takes no count of employees
-  ["officers", /(?<![\p{L}])(directors?|shareholders?|stockholders?|partners?|members?|officers?|trustees?|founders?|administrateurs?|associ[ée]s|actionnaires|socios|accionistas|gesellschafter\p{L}*|gesch[äa]ftsf[üu]hrer\p{L}*|vennoten|bestuurders)(?![\p{L}])|取締役|役員|株主|董事|股东|股東|이사|주주/iu],
+  ["officers", /(?<![\p{L}])(directors?|shareholders?|stockholders?|partners?|(?<!(team|crew|staff|cast|workforce)\s+)members?|officers?|trustees?|founders?|administrateurs?|associ[ée]s|actionnaires|socios|accionistas|gesellschafter\p{L}*|gesch[äa]ftsf[üu]hrer\p{L}*|vennoten|bestuurders)(?![\p{L}])|取締役|役員|株主|董事|股东|股東|이사|주주/iu],
   // a phone's lines: Pakistan's "Telephone number with number of lines." takes no count of employees
   ["lines", /(?<![\p{L}])(lines|l[íi]neas|lignes|leitungen|linee|linhas|lijnen)(?![\p{L}])|回線|线路|線路|회선/iu],
 ];

@@ -43,5 +43,21 @@ export function stateCode(v: string): string {
   if (/^[A-Za-z]{2}$/.test(t) && CODES.has(t.toUpperCase())) return t.toUpperCase();
   return STATE_NAMES[t.toLowerCase().replace(/\s+/g, " ")] ?? STATE_NAMES[t] ?? "";
 }
+/** The US states a piece of text names: a state's whole name ("Maine", "New York", "加州"), or its code after a comma
+ *  (", ME"). A bare lowercase code ("or", "in", "me") is a word, not a state, and a city named for a state ("Kansas
+ *  City", "Virginia Beach") names no state. Longer names first, so "West Virginia" isn't Virginia too. */
+export function statesNamedIn(text: string): Set<string> {
+  let t = ` ${String(text ?? "").toLowerCase().normalize("NFKC").replace(/[^a-z0-9\u4e00-\u9fff]+/g, " ").trim()} `;
+  const out = new Set<string>();
+  t = t.replace(/ (kansas|oklahoma|iowa|nevada|carson|jefferson|texas|indiana|michigan|washington|virginia|delaware) (city|beach|water|township) /g, " ");
+  for (const [name, code] of Object.entries(STATE_NAMES).sort((a, b) => b[0].length - a[0].length)) {
+    const n = /[\u4e00-\u9fff]/.test(name) ? name : ` ${name.replace(/[^a-z0-9]+/g, " ").trim()} `;
+    if ((!/[\u4e00-\u9fff]/.test(n) && n.trim().length <= 2) || !t.includes(n)) continue;
+    out.add(code);
+    t = t.split(n).join(" ");
+  }
+  for (const m of String(text ?? "").matchAll(/[,，]\s*([A-Z]{2})(?![A-Za-z])/g)) if (CODES.has(m[1])) out.add(m[1]);
+  return out;
+}
 /** "  austin " → "Austin"; names already capitalized ("McAllen", "LaGrange") and non-Latin names stay as written. */
 export const cityName = (v: string) => { const t = v.trim().replace(/\s+/g, " "); return /[A-Z]/.test(t) || !/[a-z]/.test(t) ? t : t.replace(/(^|[\s-])([a-z])/g, (_, s: string, c: string) => s + c.toUpperCase()); };

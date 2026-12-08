@@ -3,6 +3,9 @@
    Kong's forms or Taiwan's. Loaded when a take that needs it starts, so Done doesn't wait for it; where it can't load,
    the words stay as heard. */
 
+import { hantOn } from "./hant";
+import { inScript } from "./speech";
+
 export type Conv = (s: string) => string;
 type HantWindow = Window & { PlacettaHant?: { load?: () => Promise<unknown> }; OpenCC?: { Converter: (o: { from: string; to: string }) => Conv } };
 
@@ -33,3 +36,18 @@ export function loadHantText(to: "hk" | "tw"): Promise<Conv | null> {
 /** The converter within ms at most (Done never waits longer for it). */
 export const hantWithin = (to: "hk" | "tw", ms: number): Promise<Conv | null> =>
   Promise.race([loadHantText(to), new Promise<null>((ok) => setTimeout(() => ok(null), ms))]);
+
+/** A page the app writes for a 繁 reader to print or keep (the storefront sign, the value report), which opens where
+ *  /hant.js doesn't run (Dec 7, bug hunt: both came out in Simplified). Its words in Traditional, <html lang> zh-Hant,
+ *  and the business's own names as they typed them (speech.ts inScript). Pure: conv is the converter. */
+export function hantDoc(html: string, conv: Conv, keep: string[]): string {
+  return inScript(html, conv, keep).replace(/(<html\b[^>]*\blang=")zh(?:-CN|-Hans)?"/i, '$1zh-Hant"');
+}
+/** hantDoc for whoever reads the app in 繁 now, with the dictionary /hant.js already loaded; anyone else, as it is. */
+export function forHantReader(html: string, keep: string[]): string {
+  if (!hantOn()) return html;
+  const w = (typeof window === "undefined" ? undefined : window) as HantWindow | undefined;
+  let c = hantNow("tw");
+  if (!c && w?.OpenCC) { try { c = made.tw = w.OpenCC.Converter({ from: "cn", to: "tw" }); } catch { c = null; } }
+  return c ? hantDoc(html, c, keep) : html;
+}

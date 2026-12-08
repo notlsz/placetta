@@ -5,6 +5,7 @@ import { SetSheet } from "./SetUI";
 import { daysFromNow } from "./time";
 import { saveFile } from "./files";
 import { qrSvg } from "./qr";
+import { forHantReader } from "./hantText";
 import * as tapi from "./cloud/trustApi";
 import * as sampleTrust from "./sampleTrust";
 import { DAYS_CHOICES, requestPrompt, SHOW_DEFAULT, SHOW_KEYS, SHOW_WORDS, trustPath, trustSnapshot, trustView, type TrustShow } from "./trust";
@@ -47,7 +48,8 @@ function LinkQr({ url, store, zh }: { url: string; store: string; zh: boolean })
   const print = () => {
     const w = window.open("", "_blank", "width=640,height=800");
     if (!w) return;
-    w.document.write(`<!doctype html><html lang="${zh ? "zh-CN" : "en"}"><head><meta charset="utf-8"><title>${esc(store)}</title><style>body{margin:0;display:grid;place-items:center;min-height:100vh;font:16px/1.4 system-ui,sans-serif;color:#111;background:#fff;text-align:center}main{display:grid;gap:14px;justify-items:center;padding:32px}h1{font-size:28px;margin:0}svg{width:320px;height:320px}p{margin:0;max-width:22em}</style></head><body><main><h1>${esc(zh ? "执照与许可" : "Our licenses")}</h1>${svg}<p>${esc(zh ? `扫码查看${store}的执照状态，由快哉 Placetta 核实。` : `Scan to see ${store}'s licenses, verified by Placetta.`)}</p></main></body></html>`);
+    // a 繁 reader's sign in Traditional, the store's name as they typed it: /hant.js doesn't run in this window
+    w.document.write(forHantReader(`<!doctype html><html lang="${zh ? "zh-CN" : "en"}"><head><meta charset="utf-8"><title>${esc(store)}</title><style>body{margin:0;display:grid;place-items:center;min-height:100vh;font:16px/1.4 system-ui,sans-serif;color:#111;background:#fff;text-align:center}main{display:grid;gap:14px;justify-items:center;padding:32px}h1{font-size:28px;margin:0}svg{width:320px;height:320px}p{margin:0;max-width:22em}</style></head><body><main><h1>${esc(zh ? "执照与许可" : "Our licenses")}</h1>${svg}<p>${esc(zh ? `扫码查看${store}的执照状态，由快哉 Placetta 核实。` : `Scan to see ${store}'s licenses, verified by Placetta.`)}</p></main></body></html>`, [store]));
     w.document.close();
     w.focus();
     setTimeout(() => { try { w.print(); } catch { /* the sign is on screen to print by hand */ } }, 300);
