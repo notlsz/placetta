@@ -41,15 +41,53 @@ export const FORMATION_DEST: Record<string, Dest> = {
   // AL: "File the original and one copy of the Domestic Business Corporation Certificate of Formation ... with the Alabama Secretary of State"
   // (domestic-corporations); the address the LLC page gives the Business Entities Division: "Alabama Secretary of State,
   // Attention: Business Entities Division, P.O. Box 5616, Montgomery, Alabama 36103" (https://www.sos.alabama.gov/business-entities/llcs)
-  ...Object.fromEntries(["al-llc-form", "al-corp-form", "al-np-form"].map((id) => [id, {
-    mail: { name: "Alabama Secretary of State, Business Entities Division", line1: "P.O. Box 5616", city: "Montgomery", state: "AL", zip: "36103" },
-    signature: "wet", payment: "with_filing", onBehalf: "unstated", checked: READ, source: "https://www.sos.alabama.gov/business-entities/domestic-corporations",
-    also: ["https://www.sos.alabama.gov/business-entities/llcs"],
-  } satisfies Dest])),
+  // The LLC cites the LLC page and the corporations cite the corporations page (the bug hunt, 2026-12-07 18:40).
+  ...Object.fromEntries(["al-llc-form", "al-corp-form", "al-np-form"].map((id) => {
+    const [source, other] = id === "al-llc-form"
+      ? ["https://www.sos.alabama.gov/business-entities/llcs", "https://www.sos.alabama.gov/business-entities/domestic-corporations"]
+      : ["https://www.sos.alabama.gov/business-entities/domestic-corporations", "https://www.sos.alabama.gov/business-entities/llcs"];
+    return [id, {
+      mail: { name: "Alabama Secretary of State, Business Entities Division", line1: "P.O. Box 5616", city: "Montgomery", state: "AL", zip: "36103" },
+      signature: "wet", payment: "with_filing", onBehalf: "unstated", checked: READ, source, also: [other],
+    } satisfies Dest];
+  })),
   // AR: "Choose to file online by clicking the ONLINE link and proceed to file electronically which is payable by credit card." (https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc)
-  ...formation(["ar-llc-form", "ar-corp-form", "ar-bc-form"], { portal: "sos-corpfilings.ark.org", portalUrl: "https://sos-corpfilings.ark.org/", alsoOn: ["www.ark.org"], signature: "typed", source: "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc" }),
+  ...formation(["ar-llc-form"], { portal: "sos-corpfilings.ark.org", portalUrl: "https://sos-corpfilings.ark.org/", alsoOn: ["www.ark.org"], signature: "typed", source: "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc" }),
+  // AR corporation: its own forms page says the same ("Choose to file online by clicking the ONLINE link") and links
+  // Articles of Incorporation DN-01 to https://sos-corpfilings.ark.org/?form_id=1. Read 2026-12-07.
+  "ar-corp-form": { portal: "sos-corpfilings.ark.org", portalUrl: "https://sos-corpfilings.ark.org/", alsoOn: ["www.ark.org"], signature: "typed", payment: "portal",
+    onBehalf: "unstated", checked: "2026-12-07", source: "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations/" },
+  // AR benefit corporation: the corporations forms page gives all four Domestic Benefit Corporation forms a PDF and no
+  // ONLINE link, and its fee schedule reads "Articles of Incorporation for a Benefit Corporation N/A $50.00" (online N/A,
+  // paper $50.00). The Corporations Online Filing System's 36 filings (sos-corpfilings.ark.org) and the older one at
+  // www.ark.org/sos/ofs/docs name no benefit corporation, and the amendment that adds the status later is a PDF too, so
+  // there is no online route. The form ("ARTICLES OF INCORPORATION FOR BENEFIT CORPORATION", "Fee: $50.00 Rev. 1/25") is
+  // signed by "The undersigned acting as incorporators". Where: the forms page says a filing not available online is
+  // printed, paid and sent "to the Business and Commercial Services office", "Victory Building 1401 W. Capitol Avenue,
+  // Suite 250 Little Rock, AR 72201" (the form's letterhead, 500 Woodlane Avenue, Suite 256, is the Secretary's own
+  // office at the Capitol, printed on every Rev. 1/25 form). Payee: the corporation's own articles, DN-01 Rev. 1/25 on
+  // the same page, "Filing Fee $50.00 payable to Arkansas Secretary of State"; the state's Doing Business in Arkansas
+  // guide (Rev. 8-2023): "make it payable to the Arkansas Secretary of State". Read 2026-12-08.
+  "ar-bc-form": {
+    mail: { name: "Business and Commercial Services, Arkansas Secretary of State", line1: "Victory Building", line2: "1401 W. Capitol Avenue, Suite 250", city: "Little Rock", state: "AR", zip: "72201" },
+    signature: "wet", payment: "with_filing", payTo: "Arkansas Secretary of State", onBehalf: "unstated", checked: "2026-12-08",
+    source: "https://www.sos.arkansas.gov/uploads/bcs/BenefitCorpArticlesIncorporation_2.pdf",
+    also: ["https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations/", "https://www.sos.arkansas.gov/uploads/bcs/DN-01_1.pdf",
+      "https://sos-corpfilings.ark.org/"],
+  },
   // CT: "You can submit most business filings online using your Business.CT.gov account." (https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees)
-  ...formation(["ct-llc-form", "ct-corp-form", "ct-lp-form", "ct-llp-form"], { portal: "business.ct.gov", portalUrl: "https://business.ct.gov/", signature: "typed", source: "https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees" }),
+  // Each kind cites its own forms-and-fees page (the bug hunt, 2026-12-07 18:40): the stock corporation's links its
+  // "Certificate of Incorporation (file online)" and the LLP's its certificate to service.ct.gov/business/s/brsflow; the
+  // LP's says "To file online, select your form from the list below" but lists "Certificate of Limited Partnership - no
+  // form available" with no link, and the paper filings page lists none either (read 2026-12-08), so nothing shows how
+  // an LP is formed and the team confirms it before it's sent (notReady).
+  ...Object.fromEntries(([["ct-llc-form", "domestic-limited-liability-companies"], ["ct-corp-form", "domestic-stock-corporations"],
+    ["ct-lp-form", "limited-partnerships"], ["ct-llp-form", "domestic-limited-liability-partnerships"]] as const).map(([id, page]) => [id, {
+    portal: "business.ct.gov", portalUrl: "https://business.ct.gov/", signature: "typed", payment: "portal", onBehalf: "unstated",
+    checked: id === "ct-llc-form" ? READ : "2026-12-07", source: `https://business.ct.gov/knowledge-base/articles/${page}-forms-and-fees`,
+    ...(id === "ct-llc-form" ? {} : { also: ["https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees"] }),
+    ...(id === "ct-lp-form" ? { notReady: "Connecticut's limited partnership page lists the Certificate of Limited Partnership with no form and no online link, and its paper filings page lists none (read 2026-12-08), so the team confirms how it's filed before it's sent." } : {}),
+  } satisfies Dest])),
   // DC: "Expedited service is available for certain web filings at CorpOnline site." (https://dlcp.dc.gov/node/1621901)
   ...formation(["dc-corp-form"], { portal: "corponline.dlcp.dc.gov", portalUrl: "https://corponline.dlcp.dc.gov/", signature: "typed", source: "https://dlcp.dc.gov/node/1621901" }),
   // ID: "Most business filings can be completed online at sosbiz.idaho.gov." (https://sos.idaho.gov/business-forms/)
@@ -66,6 +104,27 @@ export const FORMATION_DEST: Record<string, Dest> = {
   ...formation(["ne-llc-form", "ne-corp-form", "ne-np-form", "ne-pllc-form", "ne-lp-form", "ne-llp-form"], { portal: "www.nebraska.gov", portalUrl: "https://www.nebraska.gov/apps-sos-edocs", signature: "drawn", source: "https://sos.nebraska.gov/business-services/forms-and-fee-information" }),
   // NM: "For online services, please proceed to our online filing portal at enterprise.sos.nm.gov." (https://www.sos.nm.gov/business-services/)
   ...formation(["nm-llc-form", "nm-corp-form"], { portal: "enterprise.sos.nm.gov", portalUrl: "https://enterprise.sos.nm.gov/", signature: "typed", source: "https://www.sos.nm.gov/business-services/" }),
+  // NY: each kind's own Department of State page (read 2026-12-08), none of which offers online filing (the business
+  // corporation's and the LLC's pages do; these five were copies of the business corporation's row). Each says the
+  // completed form, "together with the filing fee", "should be forwarded to: New York Department of State, Division of
+  // Corporations, One Commerce Plaza, 99 Washington Avenue, Albany, NY 12231" (the not-for-profit's names the division in
+  // full, "Division of Corporations, State Records and Uniform Commercial Code", at the same address), and "Money orders
+  // should be made payable to the "Department of State."" (the LLP's: "Checks and money orders"). Each form (Rev. 12/22)
+  // is signed by hand: "(Signature of Incorporator)", "(Signature of General Partner)", "(Signature of Partner)", "X
+  // (Signature of Organizer)". The professional corporation and PLLC pages: "A Certificate of Good Standing from the
+  // appropriate Appellate Division or a Certificate of Authority (Form PLS709) ... must be submitted with" the filing.
+  ...Object.fromEntries(([
+    ["ny-np-form", "certificate-incorporation-domestic-not-profit-corporations-0", "certificate-incorporation-domestic-not-profit-corporations"],
+    ["ny-lp-form", "certificate-limited-partnership-domestic-limited-partnership-0", "certificate-limited-partnership-domestic-limited-partnership"],
+    ["ny-llp-form", "certificate-registration-domestic-limited-liability-partnership-0", "certificate-registration-domestic-limited-liability-partnership"],
+    ["ny-pc-form", "certificate-incorporation-professional-service-domestic-corporations", "certificate-incorporation-domestic-professional-service-corporation"],
+    ["ny-pllc-form", "articles-organization-professional-service-domestic-limited-liability-companies-0", "articles-organization-professional-service-domestic-limited-liability-companies"],
+  ] as const).map(([id, page, form]) => [id, {
+    mail: { name: "New York Department of State, Division of Corporations", line1: "One Commerce Plaza, 99 Washington Avenue", city: "Albany", state: "NY", zip: "12231" },
+    signature: "wet", payment: "with_filing", payTo: "Department of State", onBehalf: "unstated", checked: "2026-12-08",
+    source: `https://dos.ny.gov/${page}`, also: [`https://dos.ny.gov/${form}`, "https://dos.ny.gov/fee-schedules"],
+    ...(id === "ny-pc-form" || id === "ny-pllc-form" ? { attach: ["Certificate of Good Standing from the appropriate Appellate Division, or a Certificate of Authority (Form PLS709) from the New York State Department of Education"] } : {}),
+  } satisfies Dest])),
   // OK: "Start your application online through our secure filing portal for faster processing." (https://oklahoma.gov/sos/businesses.html)
   ...formation(["ok-llc-form", "ok-corp-form", "ok-np-form", "ok-lp-form"], { portal: "business.sos.ok.gov", portalUrl: "https://business.sos.ok.gov/", signature: "typed", source: "https://oklahoma.gov/sos/businesses.html" }),
   // RI: "File Online Use our electronic filing system to quickly file your corporate documents." (https://www.sos.ri.gov/divisions/business-services)
@@ -181,7 +240,8 @@ export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   "mi-lp-form": "mi-llc-form",
   "mi-pllc-form": "mi-llc-form",
   "mi-pc-form": "mi-llc-form",
-  "va-lp-form": "va-llc",
+  "va-lp-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-limited-partnerships/",
+    "Form a new Limited Partnership (LPA73.11) $100 File Online or Download Form LPA73.11-DOC", "2026-12-08"),
   // VA: the State Corporation Commission's forms page for each kind, read 2026-12-07
   "va-llp-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-registered-limited-liability-partnerships/",
     "Register as a Virginia Registered Limited Liability Partnership (UPA132) $100 File Online or Download Form UPA132-DOC"),
@@ -226,16 +286,13 @@ export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   "nj-np-form": on("nj-corp-form", "https://www.njportal.com/DOR/BusinessFormation/", "When you want to start a new business in the state of NJ (LLC, PA, DP, Non-Profit, etc)"),
   "nj-lp-form": "nj-corp-form",
   "nj-llp-form": "nj-corp-form",
-  "ny-np-form": "ny-corp-form",
-  "ny-lp-form": "ny-corp-form",
-  "ny-llp-form": "ny-corp-form",
-  "ny-pllc-form": "ny-corp-form",
-  "ny-pc-form": "ny-corp-form",
   "pa-corp-form": "pa-dos",
   "pa-np-form": "pa-dos",
   "pa-lp-form": "pa-dos",
   "pa-llp-form": "pa-dos",
   "ut-corp-form": "ut-llc",
-  "va-corp-form": "va-llc",
-  "va-np-form": "va-llc",
+  "va-corp-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-stock-corporations/",
+    "Form a new Virginia Stock Corporation (SCC619) See Charter Fees File Online or Download Form SCC619-DOC", "2026-12-08"),
+  "va-np-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-nonstock-corporations/",
+    "Form a new Virginia Nonstock Corporation (SCC819) Note: See the Virginia Nonprofit Organization Toolkit for helpful information $75 File Online", "2026-12-08"),
 };

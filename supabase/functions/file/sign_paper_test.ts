@@ -2,12 +2,12 @@
 // Sign once, and paper without the owner: the per-form signature flag, the honest way each ink form is signed (a copy
 // Placetta faxes or emails, or the original mailed back in Placetta's return envelope), the signing kit, the owner
 // packets that stay the owner's and why, and what Lob and Telnyx tell Placetta back.
-import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
+import { deepStrictEqual as assertEquals, ok as assert, throws as assertThrows } from "node:assert";
 import { DEST, destFor, destinationProblems, OWNER_KIND, OWNER_KIND_SAID, signFlag, SIGN_FLAG_SEED, type Dest } from "./destinations.ts";
 import {
   canEmailSignedFor, check, envFrom, feeBlocks, type Filing, handoffPacket, kitAddress, ownerPacket, paperFile, pick, signKit, wetAsk, wetPath,
 } from "./logic.ts";
-import { agencyLetter, faxEvent, kitLetter, kitSendAt, lobEvent, lobSigned } from "./paper.ts";
+import { agencyLetter, envelopeName, faxEvent, kitLetter, kitSendAt, lobAddress, lobEvent, lobSigned } from "./paper.ts";
 
 const WS = "11111111-1111-1111-1111-111111111111";
 const b = (s: string) => ({ en: s, zh: s });
@@ -127,6 +127,27 @@ Deno.test("Lob: the kit is first class and held for the undo window; a return ki
   assert(!("return_envelope" in p) && !("perforated_page" in p));
   const a = agencyLetter({ filingId: "f1", official: "irs-8832", to: { ...agency }, from: {}, file: "u" });
   assertEquals([a.extra_service, (a.metadata as { purpose: string }).purpose, "send_date" in a], ["certified_return_receipt", "filing", false]);
+});
+
+Deno.test("Lob: an agency's name prints whole on the name and company lines, or the letter isn't built (bug hunt 2026-12-08)", () => {
+  // the letter that used to read "New York Department of State, Division o"
+  const ny = agencyLetter({ filingId: "f1", official: "ny-np-form", to: { ...agency, name: "New York Department of State, Division of Corporations" }, from: {}, file: "u" });
+  const nyTo = ny.to as { name: string; company?: string };
+  assertEquals([nyTo.name, nyTo.company], ["New York Department of State", "Division of Corporations"]);
+  assertEquals(envelopeName("  Agency \n Name "), { name: "Agency Name" }, "spaces and breaks fold to one");
+  assertEquals(envelopeName("A".repeat(40)), { name: "A".repeat(40) });
+  assertEquals(envelopeName("A".repeat(41)), null, "no break to split at");
+  assertEquals(envelopeName("NYS Department of Labor, Unemployment Insurance Division"), { name: "NYS Department of Labor", company: "Unemployment Insurance Division" });
+  assertEquals(envelopeName("Internal Revenue Service Center Attn EIN Operation Stop 6055"), { name: "Internal Revenue Service Center Attn EIN", company: "Operation Stop 6055" }, "a space when no comma fits");
+  assertEquals(envelopeName("Alabama Department of Workforce, Unemployment Compensation Division, Status Unit"), null, "two lines can't hold it");
+  assertEquals(envelopeName(""), null);
+  for (const n of ["New York Department of State, Division of Corporations", "B".repeat(39) + " " + "C".repeat(40)]) {
+    const e = envelopeName(n)!;
+    assertEquals([e.name, e.company].filter(Boolean).join(n.includes(", ") ? ", " : " "), n, "nothing dropped");
+    assert(e.name.length <= 40 && (e.company ?? "").length <= 40);
+  }
+  assertThrows(() => lobAddress({ ...agency, name: "Alabama Department of Workforce, Unemployment Compensation Division, Status Unit" }));
+  assertEquals("company" in lobAddress(agency), false, "a short name has no company line");
 });
 
 Deno.test("Lob webhooks: only Lob's signature, only fresh, and each letter event means what it says on the timeline", async () => {
