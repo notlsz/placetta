@@ -219,6 +219,13 @@ const WY_TYPES = "https://wyobiz.wyo.gov/Business/RegistrationType.aspx";
 const CO_FEES = "https://www.sos.state.co.us/pubs/info_center/fees/business.html";
 const GA_CORP = "https://georgia.gov/register-corporation";
 const GA_KINDS = 'Select "I am creating a new domestic business" and choose your desired domestic corporation: domestic profit, domestic professional, or domestic nonprofit';
+const AZ_START = "https://azcc.gov/corporations/10-steps-to-starting-a-business-in-arizona";
+const AZ_ONLINE = "The fastest, most convenient way to submit your documentation is by using the A.C.C.'s online services";
+const NJ_NEW = "https://www.nj.gov/treasury/revenue/gettingregistered.shtml";
+const NJ_KINDS = "For-Profit Corporations, Non-Profit Corporations, Limited Partnerships, Limited Liability Companies and Limited Liability Partnerships … File your certificate online.";
+// PA: Business Filing Services' own "Register a Business" page, whose buttons start each kind's filing
+const PA_REGISTER = "https://hub.business.pa.gov/Home/QuickAction/084c236e-4a54-4f94-8a2f-50fdc2c840f4";
+const PA_ONLINE = "Documents processed online WILL NOT be mailed or emailed";
 
 export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   // SC: "The Secretary of State's Office administers corporate filings for corporations, nonprofit corporations, limited
@@ -233,8 +240,9 @@ export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   "nd-lp-form": "nd-llc-form",
   "nd-llp-form": "nd-llc-form",
   "nd-pc-form": "nd-llc-form",
-  // AZ: the Corporation Commission files nonprofit articles as it does the others (its corporations fee schedule)
-  "az-np-form": "az-llc",
+  // AZ: the Commission's start-a-business steps name the nonprofit corporation among the kinds it forms, and send every
+  // formation to its online services (read 2026-12-08)
+  "az-np-form": on("az-llc", AZ_START, "Choose an entity type for the business (corporation, nonprofit corporation, or limited liability company … " + AZ_ONLINE, "2026-12-08"),
   // MI: the fee schedule marks each "Yes" under SUBMIT ONLINE (forms 502, 401, 701, 501), the same MiBusiness portal
   "mi-np-form": "mi-llc-form",
   "mi-lp-form": "mi-llc-form",
@@ -259,7 +267,7 @@ export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   "wa-lp-form": on("wa-sos", WA_START + "start-domestic-wa-lp-or-lllp-online", "Start a Domestic (WA) LP or LLLP Online", "2026-11-01"),
   "wa-llp-form": on("wa-sos", WA_START + "start-domestic-wa-limited-liability-partnership-llp-online", "Start a Domestic (WA) Limited Liability Partnership (LLP) Online", "2026-11-01"),
   "wa-np-form": on("wa-sos", WA_START + "start-domestic-wa-nonprofit-corporation-online", "Start a Domestic (WA) Nonprofit Corporation Online", "2026-11-26"),
-  "az-corp-form": "az-llc",
+  "az-corp-form": on("az-llc", AZ_START, AZ_ONLINE + " … If you are forming a corporation, you will submit Articles of Incorporation.", "2026-12-08"),
   // CA: the domestic corporations forms page names an "Online Filing" for each kind
   "ca-pc-form": on("ca-corp-form", CA_CORPS, "Online Filing - Articles of Incorporation - Professional"),
   "ca-np-form": on("ca-corp-form", CA_CORPS, "Online Filing - Articles of Incorporation - Nonprofit Public Benefit"),
@@ -278,19 +286,26 @@ export const FORMATION_SIBLINGS: Record<string, string | SiblingProof> = {
   "hi-corp-form": on("hi-llc", HI_ONLINE, "DC-1: Articles of Incorporation (Profit)"),
   "hi-lp-form": on("hi-llc", HI_ONLINE, "LP-1: Certificate of Limited Partnership"),
   "hi-llp-form": on("hi-llc", HI_ONLINE, "LLP-1: Certificate of Limited Liability Partnership"),
-  "ma-corp-form": "ma-sos",
+  // MA: the state's starting-a-corporation page (read 2026-12-08)
+  "ma-corp-form": on("ma-sos", "https://www.mass.gov/info-details/starting-a-corporation-in-massachusetts",
+    "To start any type of corporation in Massachusetts, you must file Articles of Organization with the Secretary of the Commonwealth. … You can file your paperwork with the Secretary of the Commonwealth online, by fax, in person, or by mail.", "2026-12-08"),
   // MD: Business Express's own list of the types it registers online; its LP and LLP aren't on it (mailed, above)
   "md-corp-form": on("md-llc", "https://egov.maryland.gov/BusinessExpress/Home/faq", "Maryland Stock Corporation"),
-  "mn-corp-form": "mn-sos-llc",
+  // MN: the state's forming-a-corporation page (read 2026-12-08); a public benefit corporation is mailed, and has no row
+  "mn-corp-form": on("mn-sos-llc", "https://mn.gov/deed/business/starting-business/organizing/forming-corporation.jsp",
+    "Start by filing articles of incorporation with the Secretary of State and paying the filing fee. You can file online", "2026-12-08"),
   // NJ: the Business Formation service itself
   "nj-np-form": on("nj-corp-form", "https://www.njportal.com/DOR/BusinessFormation/", "When you want to start a new business in the state of NJ (LLC, PA, DP, Non-Profit, etc)"),
-  "nj-lp-form": "nj-corp-form",
-  "nj-llp-form": "nj-corp-form",
-  "pa-corp-form": "pa-dos",
-  "pa-np-form": "pa-dos",
-  "pa-lp-form": "pa-dos",
-  "pa-llp-form": "pa-dos",
-  "ut-corp-form": "ut-llc",
+  // NJ: the Division of Revenue's new business filings page, one section for these kinds (read 2026-12-08)
+  "nj-lp-form": on("nj-corp-form", NJ_NEW, NJ_KINDS, "2026-12-08"),
+  "nj-llp-form": on("nj-corp-form", NJ_NEW, NJ_KINDS, "2026-12-08"),
+  "pa-corp-form": on("pa-dos", PA_REGISTER, PA_ONLINE + " … For Profit Corporation", "2026-12-08"),
+  "pa-np-form": on("pa-dos", PA_REGISTER, PA_ONLINE + " … Non-Profit Corporation", "2026-12-08"),
+  "pa-lp-form": on("pa-dos", PA_REGISTER, PA_ONLINE + " … Limited Partnership (LP)", "2026-12-08"),
+  "pa-llp-form": on("pa-dos", PA_REGISTER, PA_ONLINE + " … Limited Liability General Partnership (LLP)", "2026-12-08"),
+  // UT: the Division's own page for the kind, whose formation steps run online (read 2026-12-08)
+  "ut-corp-form": on("ut-llc", "https://commerce.utah.gov/corporations/business-entities/domestic-profit-corporation/",
+    "Domestic Business Corporation (Profit) … From there, continue following the online steps as directed.", "2026-12-08"),
   "va-corp-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-stock-corporations/",
     "Form a new Virginia Stock Corporation (SCC619) See Charter Fees File Online or Download Form SCC619-DOC", "2026-12-08"),
   "va-np-form": on("va-llc", "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-nonstock-corporations/",

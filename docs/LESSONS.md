@@ -5133,7 +5133,9 @@ to the State Department of Assessments and Taxation. The LP waits (notReady) unt
 the Charter Division. A borrowed row can now carry its own proof (`{ from, source, quote, checked }`): the page that
 names its kind, which becomes its source, with the parent's page kept in `also`. The row is dated by the older of the two reads,
 because its signature and payment still rest on the parent's page. 20 rows have one, 12 quote "online"
-in their own row, and 18 still have neither.
+in their own row, and 18 still have neither. On 2026-12-08, 11 more got a page that names their kind (Pennsylvania's
+corporation, nonprofit, LP and LLP on Business Filing Services' Register a Business page, Arizona's corporation and
+nonprofit, Massachusetts's, Minnesota's and Utah's corporations, New Jersey's LP and LLP), and 7 have neither.
 
 **Rules.**
 - A kind is filed online where the portal's own list of types says so. A form's general "file online" line can be
@@ -5141,7 +5143,7 @@ in their own row, and 18 still have neither.
 - A borrowed formation row cites the page that names its own kind, never only its parent's.
 - `test:lessons` checks each proof page names the row's kind (an LLP's page never proves an LP), is https and dated,
   and is the row's own source. It fails if a row the forms library files on paper is routed to a portal, and if the
-  count of borrowed rows with no proof rises above 18.
+  count of borrowed rows with no proof rises above 7 (18 until 2026-12-08).
 ## 2026-12-07: 繁 left the world map, a slider's value and the storefront sign in Simplified (bug hunt)
 
 **What happened.** The bug hunt took the Cantonese dictation fix (f3555892d: SenseVoice's Simplified landed as it was

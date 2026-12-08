@@ -917,7 +917,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
   const SAYS_ONLINE = /\bYES\b|\bYes\b|online|Online|electronic/;
   const unproven = Object.entries(FORMATION_SIBLINGS).filter(([id, s]) => typeof s === "string" && DEST[id]?.portal
     && !SAYS_ONLINE.test(FORMS.find(f => f.id === id)?.proof?.quote ?? "")).map(([id]) => id);
-  forEvery("sibling proof: the formation rows on a borrowed portal with no page naming their kind may only fall (18 on 2026-12-07)", [unproven], u => u.length <= 18 || `${u.length}: ${u.join(" ")}`);
+  forEvery("sibling proof: the formation rows on a borrowed portal with no page naming their kind may only fall (7 on 2026-12-08)", [unproven], u => u.length <= 7 || `${u.length}: ${u.join(" ")}`);
   const paperForms = FORMS.filter(f => f.entity?.action === "form" && f.method === "pdf_mail");
   forEvery("paper: a formation row the library files on paper is never routed to a portal", paperForms,
     f => (!DEST[f.id]?.portal && (ROUTES as Record<string, string>)[f.id] !== "portal") || `${f.id}: portal ${DEST[f.id]?.portal}, route ${(ROUTES as Record<string, string>)[f.id]}`);
