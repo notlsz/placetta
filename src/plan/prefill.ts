@@ -15,7 +15,7 @@ import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
 import { countyOf, stateCode } from "../counties";
 import { addressProblems } from "../forms/addressCheck";
-import { BAKES, SOFT_BAR, SWEETS, foodTrade, formById, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
+import { BAKES, SOFT_BAR, SWEETS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
 import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
@@ -80,7 +80,9 @@ const KINDS: [RegExp, Kind][] = [
   [new RegExp(`${MEALS.source}|malatang|麻辣烫|餐`, "i"), { key: "restaurant", activity: "Restaurant", sells: "Prepared meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],
   // a bar, a pub or a tavern that serves no meals is a drinking place on a form, not a restaurant
   [DRINKS, { key: "bar", activity: "Bar", sells: "Alcoholic drinks", naics: ["722410", "Drinking Places (Alcoholic Beverages)"], irs: "Accommodation & food service", food: true, prepares: true }],
-  [/grocery|supermarket|market|超市|生鲜/i, { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, prepares: false }],
+  // a market, not "marketing", a "marketplace" or "market research" (until 2026-12-09 a marketing agency went on Texas's,
+  // New York's, Illinois's and Florida's registrations with a supermarket's NAICS code, 445110, selling "Groceries")
+  [/grocery|supermarket|minimarket|(?<!\bflea )\bmarkets?\b(?!\s+research)|超市|生鲜/i, { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, prepares: false }],
   [/warehouse|3pl|fulfil|仓库|物流/i, { key: "warehouse", activity: "Warehouse", sells: "Warehousing and storage", naics: ["493110", "General Warehousing and Storage"], irs: "Transportation & warehousing", food: false, prepares: false }],
   [/import|e-?commerce|online|amazon|进口|电商|跨境/i, { key: "seller", activity: "Online seller", sells: "Consumer goods", irs: "Retail", food: false, prepares: false }],
 ];
@@ -148,6 +150,80 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
     ? { activity: "Staffing agency", sells: "Temporary staffing", irs: "Other: Staffing services", naics: [[/./, "561320", "Temporary Help Services"]] }
     : { activity: "Employment agency", sells: "Job placement", irs: "Other: Employment placement", naics: [[/./, "561311", "Employment Placement Agencies"]] },
 };
+// a firm that sells a service (until 2026-12-09 each went on as a retail store selling "Retail goods": a law firm's and an
+// insurance agency's SS-4 said Retail on line 16, 83 of 84 such lines):
+// - line 16 takes Finance & insurance for an insurance agency ("facilitating such underwriting by selling insurance
+//   policies") and investment advice ("facilitating such financial transactions"), and Other with the service beside it
+//   for the rest ("an activity not described above": https://www.irs.gov/instructions/iss4, read 2026-12-09);
+// - a NAICS code only where the line says which industry, with its 2022 title as SBA's notice of the 2022 WOSB program
+//   NAICS codes prints it (87 FR 69060, https://govinfo.gov/content/pkg/FR-2022-11-17/pdf/2022-25013.pdf, read
+//   2026-12-09): an "accounting firm" may be CPAs' or bookkeepers', a "marketing agency" an advertising agency or
+//   marketing consultants, a "photography studio" portraits or products, so none of them gets one until the owner says.
+// Read on what the business is (ownWords: "Restaurant consulting" is consulting), only where it names no goods it sells.
+type ServiceKind = { key: string; activity: string; sells: string; irs: string; naics?: [RegExp, string, string][] };
+const SERVICE_KINDS: [RegExp, ServiceKind][] = [
+  [/\binsurance (?:agenc\w*|agents?|brokers?|brokerage|services)\b|保险(?:代理|经纪)/i, { key: "insurance", activity: "Insurance agency", sells: "Insurance sales", irs: "Finance & insurance", naics: [[/./, "524210", "Insurance Agencies and Brokerages"]] }],
+  [/\bfinancial (?:advis[eo]rs?|advisory|planners?|planning)\b|\bwealth (?:management|advis\w*)\b|\binvestment (?:advis\w*|management)\b|理财顾问/i, { key: "finance", activity: "Financial planning", sells: "Financial planning and investment advice", irs: "Finance & insurance", naics: [[/./, "523940", "Portfolio Management and Investment Advice"]] }],
+  [/\blaw (?:firm|office|practice|group)s?\b|\blawyers?\b|\battorneys?\b|\blegal (?:services|counsel)\b|律师|律所|法律服务/i, { key: "legal", activity: "Law firm", sells: "Legal services", irs: "Other: Legal services", naics: [[/\blaw (?:firm|office|practice|group)|\blawyer|\battorney|律师|律所/i, "541110", "Offices of Lawyers"]] }],
+  [/\baccount(?:ing|ants?|ancy)\b|\bcpas?\b|\bbookkeep\w*|\btax (?:prep\w*|preparers?|returns?|services|advis[eo]rs?)\b|\bpayroll (?:services?|company|firm)\b|会计|审计|代账|记账|财税/i, { key: "accounting", activity: "Accounting firm", sells: "Accounting services", irs: "Other: Accounting services", naics: [
+    [/\bcpas?\b|certified public accountant|注册会计师/i, "541211", "Offices of Certified Public Accountants"], [/\btax (?:prep|returns?)/i, "541213", "Tax Preparation Services"],
+    [/\bpayroll/i, "541214", "Payroll Services"], [/\bbookkeep|代账|记账/i, "541219", "Other Accounting Services"]] }],
+  [/\btranslat\w*|\binterpret(?:ers?|ing|ation)\b|翻译/i, { key: "translation", activity: "Translation agency", sells: "Translation and interpretation", irs: "Other: Translation services", naics: [[/./, "541930", "Translation and Interpretation Services"]] }],
+  [/\b(?:custom )?software (?:development|engineering|company|studio|agency|firm|consult\w*)\b|\bapps? (?:development|developers?|studio)\b|\bweb(?:site)? (?:design|development|developers?)(?: (?:studios?|agency|agencies|firms?|company|services))?\b|\bweb (?:agency|studio)\b|\b(?:it|tech|technology|computer) (?:services|support|solutions|consult\w*)\b|\bmanaged it\b|软件开发|网站(?:设计|建设|开发)/i, { key: "software", activity: "Software and IT services", sells: "Software development and IT services", irs: "Other: Software and IT services", naics: [
+    [/software (?:development|engineering)|\bcustom software|\bapps? develop|\bweb(?:site)? (?:design|develop)|软件开发|网站/i, "541511", "Custom Computer Programming Services"]] }],
+  [/\bmarketing consult\w*|\badvertising\b|\bmarketing\b(?! (?:research|materials?|supplies))|\bseo (?:agency|services|firm|company)\b|\bsocial media (?:marketing|management|agency)\b|\bpublic relations\b|\bpr (?:firm|agency)\b|\bbranding (?:agency|studio|firm)\b|营销|广告|公关/i, { key: "marketing", activity: "Marketing agency", sells: "Marketing and advertising", irs: "Other: Marketing and advertising", naics: [
+    [/\badvertising agenc|广告公司/i, "541810", "Advertising Agencies"], [/\bpublic relations|\bpr (?:firm|agency)|公关/i, "541820", "Public Relations Agencies"], [/\bmarketing consult/i, "541613", "Marketing Consulting Services"]] }],
+  [/\barchitect(?:ure|ural)? (?:firm|studio|office|practice|services)\b|建筑设计/i, { key: "architecture", activity: "Architecture firm", sells: "Architectural services", irs: "Other: Architectural services", naics: [[/./, "541310", "Architectural Services"]] }],
+  [/(?<!software )\bengineering (?:firm|services|company|consult\w*)\b|工程设计/i, { key: "engineering", activity: "Engineering firm", sells: "Engineering services", irs: "Other: Engineering services", naics: [[/./, "541330", "Engineering Services"]] }],
+  [/\bconsult(?:ing|ancy|ancies|ants?)\b|咨询|顾问/i, { key: "consulting", activity: "Consulting firm", sells: "Consulting services", irs: "Other: Consulting services", naics: [
+    [/\b(?:management|business|strategy) consult|管理咨询/i, "541611", "Administrative Management and General Management Consulting Services"], [/\b(?:hr|human resources?) consult/i, "541612", "Human Resources Consulting Services"]] }],
+  [/\b(?:video|film) production\b|\bvideograph\w*|影视制作|视频制作/i, { key: "video", activity: "Video production", sells: "Video production", irs: "Other: Video production", naics: [[/\b(?:video|film) production|影视制作|视频制作/i, "512110", "Motion Picture and Video Production"]] }],
+  [/\bphotograph\w*|\b(?:photo|portrait) studios?\b|摄影/i, { key: "photo", activity: "Photography", sells: "Photography", irs: "Other: Photography", naics: [
+    [/\b(?:wedding|portrait|family|newborn|baby|senior|headshot|pet) photograph|\bportrait studio/i, "541921", "Photography Studios, Portrait"], [/\b(?:commercial|product|food|real estate|architectural) photograph/i, "541922", "Commercial Photography"]] }],
+  [/(?<!\b(?:dental|teeth|tooth|ear|facial|skin|colon|dry)\s)\bcleaning (?:services?|company|companies|business)\b|\b(?:house|home|office|commercial|residential|carpet|upholstery|window|maid) cleaning\b|\bjanitorial\b|\bmaid services?\b|保洁|清洁服务|家政/i, { key: "cleaning", activity: "Cleaning service", sells: "Cleaning services", irs: "Other: Cleaning services", naics: [
+    [/\b(?:carpet|upholstery) cleaning/i, "561740", "Carpet and Upholstery Cleaning Services"], [/\b(?:house|home|office|commercial|residential|window|maid) cleaning|\bjanitorial|\bmaid services?|保洁/i, "561720", "Janitorial Services"]] }],
+  [/\blaundromats?\b|\bcoin(?:-operated)? laundr\w*|\bself-service laundr\w*|自助洗衣店?/i, { key: "laundromat", activity: "Laundromat", sells: "Self-service laundry", irs: "Other: Laundromat", naics: [[/./, "812310", "Coin-Operated Laundries and Drycleaners"]] }],
+  [/\bdry ?clean\w*|\blaundry (?:service|pickup|delivery)s?\b|干洗|洗衣店/i, { key: "drycleaning", activity: "Dry cleaner", sells: "Dry cleaning and laundry", irs: "Other: Dry cleaning and laundry", naics: [[/./, "812320", "Drycleaning and Laundry Services (except Coin-Operated)"]] }],
+  [/\bnail (?:salon|spa|studio|bar|parlou?r)s?\b|美甲/i, { key: "nails", activity: "Nail salon", sells: "Nail care", irs: "Other: Nail salon", naics: [[/./, "812113", "Nail Salons"]] }],
+  [/\bbarber(?: ?shop)?s?\b|理发店/i, { key: "barber", activity: "Barber shop", sells: "Haircuts", irs: "Other: Barber shop", naics: [[/./, "812111", "Barber Shops"]] }],
+  [/\bday spas?\b/i, { key: "spa", activity: "Day spa", sells: "Spa and personal care services", irs: "Other: Day spa" }],
+  [/\b(?:hair|beauty) (?:salon|studio|parlou?r)s?\b|\bhair stylists?\b|美发|美容院/i, { key: "salon", activity: "Beauty salon", sells: "Hair and beauty services", irs: "Other: Beauty salon", naics: [[/./, "812112", "Beauty Salons"]] }],
+  [/\bpet (?:grooming|groomers?|sitting|sitters?|boarding|care|daycare|hotel)\b|\bdog (?:grooming|groomers?|walk\w*|sitting|sitters?|boarding|daycare|training|trainers?)\b|\bgroomers?\b|宠物美容|宠物寄养/i, { key: "petcare", activity: "Pet care", sells: "Pet care", irs: "Other: Pet care", naics: [[/./, "812910", "Pet Care (except Veterinary) Services"]] }],
+  [/\bgyms?\b|\bfitness (?:center|centre|studio|club|gym|classes|training)s?\b|\bhealth clubs?\b|\bpersonal trainers?\b|\b(?:yoga|pilates|spin|cycling|barre|boxing|crossfit) (?:studio|gym|box)s?\b|健身/i, { key: "fitness", activity: "Fitness center", sells: "Fitness classes and training", irs: "Other: Fitness and training", naics: [[/\bgyms?\b|\bfitness (?:center|centre|club|gym)|\bhealth club|健身房/i, "713940", "Fitness and Recreational Sports Centers"]] }],
+  [/\btutor\w*|\b(?:test|exam) prep\w*|\blanguage (?:school|lessons|classes)\b|\bdriving school\b|\bmusic (?:lessons|school|studio)\b|\bmartial arts\b|\bdance (?:school|studio|classes)\b|\bcoding (?:school|bootcamp)\b|补习|家教|辅导|培训/i, { key: "education", activity: "Tutoring and lessons", sells: "Instruction and tutoring", irs: "Other: Educational services" }],
+  [/\b(?:computer|laptop|phone|iphone|cell ?phone|electronics?|tv) repair\b|手机维修|电脑维修/i, { key: "electronicsRepair", activity: "Electronics repair", sells: "Electronics repair", irs: "Other: Electronics repair", naics: [[/./, "811210", "Electronic and Precision Equipment Repair and Maintenance"]] }],
+  [/\bappliance repair\b|家电维修/i, { key: "applianceRepair", activity: "Appliance repair", sells: "Appliance repair", irs: "Other: Appliance repair", naics: [[/./, "811412", "Appliance Repair and Maintenance"]] }],
+  [/\bshoe repair\b|\bcobblers?\b|修鞋/i, { key: "shoeRepair", activity: "Shoe repair", sells: "Shoe and leather repair", irs: "Other: Shoe repair", naics: [[/./, "811430", "Footwear and Leather Goods Repair"]] }],
+  [/\b(?:auto|car|truck) (?:repair|body|mechanics?)\b|\bmechanics?\b|\bauto(?:motive)? service\b|\b(?:auto|car) detailing\b|汽修|汽车维修/i, { key: "autoRepair", activity: "Auto repair", sells: "Automotive repair", irs: "Other: Automotive repair" }],
+  [/\bcar ?wash(?:es)?\b|洗车/i, { key: "carWash", activity: "Car wash", sells: "Car washing", irs: "Other: Car wash" }],
+  [/\bevent (?:planning|planners?|management)\b|\b(?:wedding|party) planners?\b|\bdj (?:services|company)\b|婚庆|活动策划/i, { key: "events", activity: "Event planning", sells: "Event planning", irs: "Other: Event planning" }],
+  [/\bmarket(?:ing)? research\b|市场调研|市场调查/i, { key: "research", activity: "Market research", sells: "Market research", irs: "Other: Market research" }],
+  [/\b(?:graphic|interior) design\w*|\bdesign (?:studio|agency|firm)s?\b|平面设计|室内设计/i, { key: "design", activity: "Design studio", sells: "Design services", irs: "Other: Design services" }],
+];
+// a line that names goods it sells, makes or ships is a shop, a maker or a trader, whatever service it names beside them
+// ("Cleaning supplies store", "Nail salon and beauty supply store", "Bookstore and tutoring center", "Barber chair
+// importer", "Gym equipment factory")
+const NAMES_GOODS = /\b\w*stores?\b|\bboutiques?\b|\bsuppl(?:y|ies)\b|\bproducts?\b|\bbrands?\b|\bretail\w*|\bwholesal\w*|\be-?commerce\b|\bmerchandise\b|\bdistribut(?:ors?|ion)\b|\b(?:im|ex)port(?:ers?|ing)?\b|\bfactor(?:y|ies)\b|\bmanufactur\w*|\bmakers?\b|商店|零售|批发|超市|工厂|进口|出口/i;
+// and an app or a software product named for a service is software, not the service ("Barber app", "Gym booking app")
+const NAMES_SOFTWARE = /\b(?:apps?|software|platforms?|saas)\b|软件|应用程序/i;
+const SERVICE_ALL = SERVICE_KINDS.map(([re, k]) => [new RegExp(re.source, re.flags + "g"), k] as const);
+/** The kind for a business that sells a service, when what it is (ownWords) names no goods: the service named last, as
+ *  a line names its own business last ("Law firm marketing" is marketing, "Nail salon consulting" consulting), before
+ *  whom it serves ("Marketing agency for law firms"). */
+function serviceKind(what: string): Kind | null {
+  if (NAMES_GOODS.test(ownWords(what))) return null;
+  const cut = what.replace(/\s+(?:for|serving|helping)\s[\s\S]*$/i, ""), w = SERVICE_KINDS.some(([re]) => re.test(cut)) ? cut : what;
+  let k: ServiceKind | undefined, end = -1;
+  for (const [re, x] of SERVICE_ALL) {
+    re.lastIndex = 0;
+    let e = -1;
+    for (let m = re.exec(w); m; m = re.exec(w)) { e = m.index + m[0].length; if (!m[0]) re.lastIndex++; }
+    if (e > end) { end = e; k = x; }
+  }
+  if (!k || k.key !== "software" && NAMES_SOFTWARE.test(ownWords(what))) return null;
+  const n = k.naics?.find(([re]) => re.test(w));
+  return { key: k.key, activity: k.activity, sells: k.sells, irs: k.irs, ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), food: false, prepares: false };
+}
 /** The kind for a line that reads as one licensed trade, and no other. */
 function tradeKind(what: string): Kind | null {
   const ts = tradesOf(what);
@@ -167,9 +243,13 @@ export function kindOf(what: string): Kind {
   const sm = smokes(what), smokeShop = (sm.tobacco || sm.vapes) && segmentOf(what) === "retail" && !SERVED_HERE.test(what);
   // a licensed trade takes the place of a plain shop or an online seller ("Online travel agency"), not of a food place
   // or a store of its own kind ("Pharmacy and grocery" stays a grocery)
-  const listed = KINDS.find(([re, x]) => re.test(what) && (food || !x.food || x.key === "grocery") && !(product && MEAL_KEYS.has(x.key)))?.[1];
+  // a service firm is the service it sells, not the clients it names ("Restaurant consulting", "Furniture store consulting":
+  // ownWords), and a service takes the place of a plain shop or an online seller as a trade does ("Online tutoring")
+  // (and where it is no service, as written: a "Furniture app" still sells furniture)
+  const svc = serviceKind(what), on = (t: string) => KINDS.find(([re, x]) => re.test(t) && (food || !x.food || x.key === "grocery") && !(product && MEAL_KEYS.has(x.key)))?.[1];
+  const listed = on(ownWords(what)) ?? (svc ? undefined : on(what));
   const k0 = trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
-    : (!listed || listed.key === "seller") && tradeKind(what) || listed || RETAIL;
+    : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL;
   const k = sm.tobacco ? { ...k0, tobacco: true } : k0;
   // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise
   const own = what.trim().replace(/\s+/g, " ");
@@ -316,7 +396,8 @@ function line(f: FormField, c: Ctx): Answer {
     // the box for the IRS's kind (a trade the form's list doesn't name, or one that checks Other, takes none: Other
     // wants the activity written beside it, and these lines have no place for it)
     const irs = c.kind.irs, want = c.kind.key === "warehouse" ? /wareh|transport/i : /^transport/i.test(irs) ? /transport/i : irs === "Retail" ? /^retail/i : irs === "Manufacturing" ? /manufactur/i
-      : /^wholesale/i.test(irs) ? /wholesale/i : /^health/i.test(irs) ? /health/i : irs === "Construction" ? /construction/i : irs === "Real estate" ? /real estate/i : /^accommodation/i.test(irs) ? /food/i : null;
+      : /^wholesale/i.test(irs) ? /wholesale/i : /^health/i.test(irs) ? /health/i : irs === "Construction" ? /construction/i : irs === "Real estate" ? /real estate/i : /^accommodation/i.test(irs) ? /food/i
+      : /^finance/i.test(irs) ? /financ|insurance/i : null;
     const o = want && f.options.find(x => want.test(x));
     return o ? { v: o } : null;
   }

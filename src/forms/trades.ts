@@ -3,17 +3,58 @@
 // 2026-12-09 "the seven bug-hunt fixes put Odelia's server function over its size line").
 import { TRADES, type TradeKey } from "./tradeData";
 import { servedOut } from "./served";
+import { simp } from "../zhFold";
 export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tradeData";
 
 /** A maker, a brand, a supplier, a wholesaler, a school, a software firm or a marketing agency for a trade is not the trade. */
 const NOT_TRADE = /(?<!\b(?:nursery|after) |\b(?:pre|after)-)\bschools?\b|\b(?:manufactur\w*|factor(?:y|ies)|makers?|brands?|suppl(?:y|ies)|equipment|kits?|box(?:es)?|subscriptions?|wholesal\w*|distribut\w*|importers?|exporters?|apps?|software|saas|platform|marketing|advertising|seo|photograph\w*|videograph\w*|recruit\w* for|consult\w* for|repairs? for|cleaning for|janitorial|accounting for|insurance for|law firm for|staffing for|school of|academy|academies|courses?|classes|training (?:center|school|program|academy)|bootcamp|podcast|magazine|blog|youtube|tiktok)\b|工厂|批发|经销|软件|培训/i;
 
-/** The licensed trades a business line names. */
+/** The same mistake in other languages: a maker, wholesaler, school or software firm for a trade. */
+const NOT_TRADE_ABROAD = /\b(?:fabric(?:a|as|ante|antes)|fabrique|usines?|fabrik\w*|hersteller\w*|gro(?:ss|ß)handel\w*|mayoristas?|grossistes?|ingrosso|atacad\w*|distribuidor\w*|distributeurs?|escuelas?(?! infantil)|ecoles?(?! maternelle)|schulen?|scuola|escola|cursos?|formation|ausbildung|software|logiciels?)\b|工場|工场|卸売|卸卖|専門学校|学校|공장|도매|학원|학교/;
+
+/** Each trade in Spanish, Portuguese, French, Italian, German, Japanese and Korean, read with accents off and
+ *  Traditional Chinese folded to Simplified (the trades' own words are English and Simplified Chinese only, so until
+ *  2026-12-09 a 藥房 in Hong Kong, a farmacia in Madrid and a 약국 in Seoul got no pharmacy licence). */
+const ABROAD: Partial<Record<TradeKey, RegExp>> = {
+  pharmacy: /\b(?:farmacias?|pharmacies?|apothekes?|apotheken|drogaria)\b|薬局|药局|ドラッグストア|약국/,
+  firearms: /\b(?:armerias?|armureries?|armeria|waffen(?:laden|geschaft|handler|handel)|loja de armas)\b|銃砲店|銃砲|총포/,
+  pawn: /\b(?:casas? de empeno|montes? de piedad|pfandhaus|pfandleih\w*|preteurs? sur gages|casas? de penhores?|monte dei pegni|banco dei pegni)\b|質屋|전당포/,
+  carDealer: /\b(?:concesionarios? (?:de )?(?:autos|coches|carros|automoviles|vehiculos|motos)|agencias? de (?:autos|coches|carros)|autohaus|autohandler|autohandel|gebrauchtwagen\w*|concessionnaires? (?:automobiles?|autos?)|concessionari[oa]? (?:auto|d'auto)|concessionarias? de veiculos)\b|中古車販売|중고차|자동차 판매/,
+  childCare: /\b(?:guarderias?|escuelas? infantil(?:es)?|ecoles? maternelles?|estancias? infantil(?:es)?|jardin(?:es)? (?:de ninos|infantil(?:es)?)|creches?|garderies?|asil[oi] nido|kinderkrippen?|kindertagesst\w*|kinderg(?:a|ae)rten)\b|保育園|保育所|幼稚園|託児所|어린이집|유치원/,
+  massage: /\b(?:masajes?|massages|massag(?:en|epraxis|estudio|estudio|esalon|ist(?:a|as|in|en)?)|massaggi|massagens?|centro de masajes)\b|マッサージ|指圧|마사지/,
+  tattoo: /\b(?:tatuajes?|tatouages?|tatoueurs?|tatuaggi|tatuagens?|tatuadores?|tattoo(?:studio|stube|studios))\b|タトゥー|彫り師|타투|문신/,
+  contractor: /\b(?:constructoras?|contratistas?|plomer(?:o|os|ia)|fontaner(?:o|os|ia)|electricistas?|plombiers?|electriciens?|klempner\w*|elektriker\w*|bauunternehm\w*|idraulic[oi]|elettricist[ai]|impresa edile|encanador(?:es)?|eletricistas?|empreiteiras?)\b|工務店|建設会社|건설회사|인테리어 시공/,
+  realEstate: /\b(?:inmobiliarias?|bienes raices|agences? immobilieres?|agents? immobiliers?|immobilienmakler\w*|maklerburo|immobilienburo|agenzi[ae] immobiliar[ei]|imobiliarias?|corretor(?:a|es)? de imoveis)\b|不動産|부동산|공인중개사/,
+  funeral: /\b(?:funerari(?:a|as|o)|pompes funebres|bestatt(?:ung\w*|er)|onoranze funebri|agenzia funebre)\b|葬儀社|葬儀場|장례식장/,
+  mover: /\b(?:mudanzas?|demenage(?:ment|ments|urs?)|umzug(?:sfirma|sunternehmen|sservice)?|traslochi|mudancas)\b|引越し|引っ越し|이삿짐|포장이사/,
+  security: /\b(?:seguridad privada|empresa de seguridad|agences? de securite|societes? de securite|sicherheitsdienst\w*|wachdienst\w*|vigilanza privata|istituto di vigilanza|seguranca privada)\b|警備会社|경비업체/,
+  homeCare: /\b(?:atencion domiciliaria|cuidados? a domicilio|aide a domicile|soins a domicile|ambulante[rn]? pflegedienst|pflegedienst\w*|assistenza domiciliare|cuidados? domiciliar(?:es)?)\b|訪問介護|방문요양/,
+  careHome: /\b(?:residencias? (?:de ancianos|geriatricas?|de mayores)|asilos? de ancianos|maisons? de retraite|ehpad|pflegeheim\w*|altenheim\w*|seniorenheim\w*|cas[ae] di riposo|lar(?:es)? de idosos|casas? de repouso)\b|老人ホーム|介護施設|요양원/,
+  vet: /\b(?:veterinari[ao]s?|clinicas? veterinarias?|cliniques? veterinaires?|veterinaires?|tierarzt\w*|tierklinik\w*|tierarztpraxis)\b|動物病院|동물병원/,
+  clinic: /\b(?:clinicas? (?:dental(?:es)?|medicas?)|consultorios? (?:medicos?|dental(?:es)?)|dentistas?|cabinets? (?:medicaux|medical|dentaire)|dentistes?|arztpraxis|zahnarzt\w*|studio (?:medico|dentistico)|clinica dentale|clinica medica)\b|(?<!ペット|動物)クリニック|歯科(?!技工)|诊疗所|치과|(?<!국회)의원/,
+  lodging: /\b(?:hoteles|hosterias?|pousadas?|posadas?|auberges?|chambres? d'hotes|gasthaus|gasthof|albergo|alberghi|ostell[oi]|hospedaje|hostal(?:es)?)\b|ホテル|旅館|ゲストハウス|호텔|모텔|게스트하우스|펜션/,
+  travelAgency: /\b(?:agencias? de viajes?|agences? de voyages?|reiseburo\w*|reiseagentur\w*|agenzi[ae] (?:di )?viaggi|agencias? de viagens?)\b|旅行代理店|旅行会社|여행사/,
+  employmentAgency: /\b(?:agencias? de (?:empleo|colocacion|trabajo|emprego)|agences? (?:d'emploi|de placement|d'interim)|personalvermittlung\w*|arbeitsvermittlung\w*|zeitarbeit\w*|agenzi[ae] (?:per il lavoro|interinal[ei]))\b|人材紹介|人材派遣|職業紹介|직업소개소|인력사무소/,
+};
+
+/** A line read for matching: lower case, accents off, Traditional Chinese folded to Simplified. Never shown. */
+const fold = (w: string) => simp(w.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+
+/** The licensed trades a business line names, in any of the languages above (ABROAD) and in Traditional Chinese. */
 export function tradesOf(what: string): TradeKey[] {
+  const raw = (what || "").trim();
+  if (!raw) return [];
+  // the raw line keeps its Japanese kanji (職業紹介, 動物病院); the folded one reads Traditional and accents
+  const strip = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+  const fr = fold(raw), lr = strip(raw);
+  if (NOT_TRADE.test(raw) || NOT_TRADE.test(fr) || NOT_TRADE_ABROAD.test(fr) || NOT_TRADE_ABROAD.test(lr)) return [];
   // the trade a firm serves isn't its own: "Pharmacy consulting", "Hotel cleaning service" (servedOut)
-  const w = servedOut((what || "").trim());
-  if (!w || NOT_TRADE.test(what)) return [];
-  return TRADES.filter(t => t.re.test(w) && !t.not?.test(w)).map(t => t.key);
+  const w = servedOut(raw), f = fold(w), lower = strip(w);
+  const names = (t: (typeof TRADES)[number]) => t.re.test(w) || t.re.test(f) || !!ABROAD[t.key]?.test(f) || !!ABROAD[t.key]?.test(lower);
+  const not = (t: (typeof TRADES)[number]) => !!t.not && (t.not.test(w) || t.not.test(f));
+  const keys = TRADES.filter(t => names(t) && !not(t)).map(t => t.key);
+  // a vet's clinic is the vet's (獸醫診所, 兽医诊所), as "veterinary clinic" is (the clinic row's own not)
+  return keys.includes("vet") ? keys.filter(k => k !== "clinic") : keys;
 }
 
 /** The needs a line's trades set: one each (src/forms/registry.ts Needs). */

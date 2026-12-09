@@ -26,7 +26,7 @@
 // The entries are data (src/forms/hkmo.json, one per line), as the states' are: the agent's server copy carries JSON
 // gzipped (scripts/build-agent.mjs), which keeps it under its size budget.
 import type { OfficialForm } from "./registry";
-import { E, type EuEntry } from "./europe";
+import { E, type EuEntry } from "./euEntry";
 import ENTRIES from "./hkmo.json";
 
 export const READ_HKMO = "2026-12-03";
