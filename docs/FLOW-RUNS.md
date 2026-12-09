@@ -196,6 +196,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Renewal rules that can't be dated from the approval (San José's business tax, Irvine's business license, a Texas
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
+- What the server says in the 32 other languages (2026-12-09): the catalog no longer reads the server-only modules
+  (docs/LESSONS.md), so the 147 fixed lines Odelia's server sends (an approval's wording, a playbook's note, a run's
+  status) are shown in English there. Translate them on the server, where they are written, before they are sent,
+  and keep them out of the public catalog.
+
 ## Waiting on the founder
 
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
@@ -251,7 +256,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   dance hall licence, whose page sets the sentence across two elements (found by curl now, gov.mo being reachable
   today), and the French customs EORI page, standing behind the site's "Portail de secours" (carried on the 8th). The
   Estate Agents Authority's site is back and both its rows read again: off `KNOWN_MOVED` and out of open work. Two
-  lessons. No widening: the first run did today's.
+  lessons. Found on the way to the push: the leak check failed on main's own build. The public catalog for the 35
+  languages (placetta.com/i18n/catalog.json) had carried 147 lines from the server-only modules since that deploy, 59
+  of them from the filing playbooks: what Odelia says and shows, none of her instructions, no tool, model or secret.
+  CI had passed because its build doesn't write the catalog. The catalog now leaves those modules out and
+  `test:leak` builds and checks it itself (a third lesson). Those 147 lines stay in English in the 32 other
+  languages until the server translates what it says itself (open work). No widening: the first run did today's.
 - 2026-12-09, round 3 of the founder's UX pass (afternoon, ET): Odelia checked end to end. `test:bot` (25,069 checks),
   `test:turn`, `test:agent` (3,299), `test:crash` (every screen, the holidays too) and `test:lessons` passed; production
   answered all 2,819 requests of the last 24 hours with 1xx or 2xx, and the functions logged only pdf-lib's XFA notice

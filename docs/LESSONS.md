@@ -7690,3 +7690,27 @@ a person sees after picking.
   painted on screen by `site/locale.js`. A screen's English written outside B(en, zh), a `zh ? "…" : "…"` choice or JSX
   text isn't in the catalog and stays English.
 - What a customer typed is never sent to be translated: the server takes catalog keys only.
+
+## 2026-12-09: the catalog for 35 languages published 147 lines from the server-only modules for six hours
+
+**What happened.** The catalog of the screens' English (`scripts/i18n-catalog.mjs`, served to anyone at
+placetta.com/i18n/catalog.json) read every file under `src/`, the server-only ones included. From the deploy of
+"35 languages" until this fix, the public file held 147 lines that exist only in those modules: 57 from `src/live.ts`,
+59 from the filing playbooks (what a playbook asks for, why an agency rejects a filing, which filings the team does
+by hand), 18 from the run loop, 9 from the harness, 4 from `src/held.ts`. Read one by one they are what Odelia says or
+shows to a customer; none is her instructions, a tool definition, a model id or a secret. docs/SECURITY.md still says
+none of those modules' text ships, and nobody had decided otherwise.
+
+**Why.** `npm run test:leak` passed in CI: CI's build step is `npx vite build`, which doesn't write the catalog, so
+the `dist/` it scanned had no catalog in it. The deploy's build does write it. The fixing task's own run, which had
+built the catalog for the language test, failed the leak check on 23 markers.
+
+**The guard.** The catalog leaves out the server-only modules (`SERVER_ONLY_PATH`, the leak test's own list), in the
+browser's copy and the server's alike; 9,895 templates, not 10,042. `test:leak` now builds the catalog itself, as a
+build writes it, and holds it to the same markers whatever is in `dist/`, and fails if reading the server-only modules
+would add nothing (the exclusion gone).
+
+**Rules.**
+- A check that reads what a build made is run on what the deploy's build makes. A file one build path writes and
+  another doesn't is built inside the test.
+- A new public file made from source text names which source it may read; `src/` whole is never the answer.
