@@ -16,7 +16,7 @@ Each market is read at a sample storefront address for a new milk tea shop with 
 | 4. Seattle | 8 | 8 | 4 | 8 | 0 |
 | 5. San Diego | 13 | 12 | 3 | 8 | 1 |
 | 6. Philadelphia | 10 | 10 | 2 | 7 | 0 |
-| 7. San Francisco | 15 | 15 | 6 | 10 | 0 |
+| 7. San Francisco | 14 | 14 | 5 | 10 | 0 |
 | 8. Chicago | 9 | 9 | 3 | 5 | 0 |
 | 9. San Mateo | 13 | 11 | 4 | 9 | 2 |
 | 10. Cupertino | 12 | 12 | 3 | 10 | 0 |
@@ -216,7 +216,6 @@ Read at 845 Clay St, San Francisco, CA 94108. Jurisdictions: US, CA, SF.
 | Building permit for a tenant improvement | `sf-dbi-building` Form 3/8 Building Permit Application | no | Placetta team: Plans and the application go in at the Permit Center, which routes them to Planning, Fire and Health. | Filed in person; Plans and the application go in at the Permit Center, which routes them to Planning, Fire and Health. |
 | Health permit to operate a food facility | `sf-dph-health-permit` Health Permit to Operate · portal myhealthdepartment.com | no | portal (myhealthdepartment.com) (an agency fee keeps email, fax and mail with the team) | Online only (myhealthdepartment.com): Placetta prepares the answers summary for the agency's site. |
 | Sign and awning permit | `sf-sign` Sign and awning permit (PermitSF) · portal sanfranciscoca.portal.opengov.com | no | portal (sanfranciscoca.portal.opengov.com) | Online only (sanfranciscoca.portal.opengov.com): Placetta prepares the answers summary for the agency's site. |
-| Fire Department place of assembly permit | `sf-fire-assembly` Operational Permit Application (Place of Assembly) · [PDF](https://sf-fire.org/media/3681/download?inline) | yes | Placetta team: Paper application to the Bureau of Fire Prevention; the page gives no email or address to send it to, and PermitSF doesn't take this permit. |  |
 
 ## 8. Chicago
 

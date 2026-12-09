@@ -734,10 +734,10 @@ const SF_SIDEWALK_FORM = "https://www.sf.gov/form-get-permission-to-use-the-side
 const SJ_OUTDOOR = "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/planning-guides/conversion-of-parking-to-outdoor-uses-dining";
 const SJ_SEATING_FORM = "https://www.sanjoseca.gov/home/showpublisheddocument/58206/638961384697270000";
 const US_CITY_PERMITS: OfficialForm[] = [
-  N({ id: "nyc-tobacco-dealer", where: "NYC", level: "city", segs: ["retail", "restaurant"], needs: { reference: true }, method: "online", order: 72, cur: "USD",
+  N({ id: "nyc-tobacco-dealer", where: "NYC", level: "city", segs: ["retail", "restaurant"], needs: { tobacco: true }, method: "online", order: 72, cur: "USD",
     form: "Tobacco Retail Dealer License (DCWP)", title: ["Tobacco retail dealer license", "烟草零售商执照"],
     agency: ["NYC Department of Consumer and Worker Protection", "纽约市消费者与劳工保护局（DCWP）"],
-    how: ["A store that sells cigarettes or other tobacco products to customers needs this DCWP license, applied for online; it runs to December 31 of the next odd or even year.", "向顾客销售香烟或其他烟草制品的商店须在网上向 DCWP 申请此执照；有效期至下一个奇数年或偶数年的12月31日。"],
+    how: ["A store that sells cigarettes or other tobacco products to customers needs this DCWP license, applied for online; it runs to December 31 of the next odd or even year. The city caps these licenses in each community district (since February 24, 2018), so a new store can apply only when its district has one open, unless it is in one of the airports or parks the caps leave out.", "向顾客销售香烟或其他烟草制品的商店须在网上向 DCWP 申请此执照；有效期至下一个奇数年或偶数年的12月31日。市政府自2018年2月24日起按社区委员会辖区限制此类执照的数量，新店只有在所在辖区仍有名额时才能申请，位于不受限制的特定机场或公园内的除外。"],
     url: NYC_TOBACCO, feeNote: ["200 USD when applying from January to June, 150 USD from July to December, plus a 2 percent card fee.", "1月至6月申请为200美元，7月至12月申请为150美元，另加2%刷卡手续费。"],
     renews: ["Every two years, on December 31", "每两年一次，12月31日到期"],
     proof: [NYC_TOBACCO, "You need this license to sell cigarettes or tobacco products to people."] }),

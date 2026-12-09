@@ -19,6 +19,11 @@
   "needs": {
    "food": true
   },
+  "needsBy": {
+   "warehouse": {
+    "manufactures": true
+   }
+  },
   "method": "online",
   "order": 46,
   "how": {

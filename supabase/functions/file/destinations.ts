@@ -134,7 +134,9 @@ export function stateOf(answer: string | undefined): string | null {
   const s = (answer ?? "").replace(/\s+/g, " ");
   let found: string | null = null;
   for (const m of s.matchAll(/\b([A-Z]{2})\.?,? (\d{5})(?:-\d{4})?\b/g)) {
-    const code = m[1];
+    // "LA" before a California ZIP is Los Angeles ("Hollywood, LA 90028"), not Louisiana (src/forms/usplace.ts,
+    // losAngelesSaid); until 2026-12-09 it chose Louisiana's service center
+    const code = m[1] === "LA" && /^9(?:[0-5]\d|6[01])/.test(m[2]) ? "CA" : m[1];
     if (US_STATES.includes(code)) found = code;
   }
   if (found) return found;

@@ -37,6 +37,11 @@ export function kindsOf(what: string): StoreKind[] {
   return out;
 }
 
+/** A fact about the premises a business occupies: its build-out, its plan review, or a room customers come into. A food
+    truck, a cart or a home kitchen has none, so it is never told about a grease interceptor, customer restrooms, a café
+    entertainment permit or valet at its door (until 2026-12-09 a coffee cart, a coffee truck and a home bakery were). */
+export const premisesFact = (k: KindFact) => k.about === "building" || k.about === "plan" || !!k.venue;
+
 /** The facts for these kinds of business at these places (the registry's jurisdictions for the address), for a business
     that does what `have` says (a fact that needs imports isn't stated without it). */
 export function kindFactsAt(kinds: StoreKind[], places: string[], have: Needs = {}): KindFact[] {
@@ -44,5 +49,5 @@ export function kindFactsAt(kinds: StoreKind[], places: string[], have: Needs = 
   // abroad, a state, county or city fact is a US one (California's "CA" is also Canada's code, Massachusetts's "MA"
   // Morocco's): only national facts, or ones marked abroad, hold outside the US
   return KIND_FACTS.filter(k => (Array.isArray(k.where) ? k.where : [k.where]).some(w => places.includes(w)) && (!k.abroad || abroad) && (!abroad || k.abroad || k.level === "federal") && !(k.except ?? []).some(w => places.includes(w))
-    && (k.needs ?? []).every(n => have[n]) && (!k.ownedAbroad || !!have.foreignOwned || !!have.foreignEntity) && k.kinds.some(x => kinds.includes(x)));
+    && (k.needs ?? []).every(n => have[n]) && !(premisesFact(k) && (have.mobile || have.home)) && (!k.ownedAbroad || !!have.foreignOwned || !!have.foreignEntity) && k.kinds.some(x => kinds.includes(x)));
 }

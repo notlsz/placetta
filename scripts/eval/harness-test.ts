@@ -235,6 +235,18 @@ t("the whole harness: A/B, history, baseline, gate, and skipping without a key",
     assert.match(run(["--dry", "--judge", "--only", "tools-1", "--gate", join(dir, "live.json"), "--no-history", ...files]).out, /No baseline yet/);
     const skip = run(["--if-keys", "--only", "tools", ...files]);
     assert.equal(skip.code, 0, skip.out); assert.match(skip.out, /Skipped: no model key/);
+    // in CI a skip says so where the run is read: a warning on the run and the summary, not only the log (LESSONS.md, 2026-12-09)
+    const sum = join(dir, "summary.md");
+    const ci = run(["--if-keys", "--only", "tools", ...files], { GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: sum });
+    assert.equal(ci.code, 0, ci.out); assert.match(ci.out, /::warning title=Odelia evaluation skipped::Skipped: no model key/);
+    assert.match(readFileSync(sum, "utf8"), /## Odelia evaluation: skipped[\s\S]*not run on a real model[\s\S]*ANTHROPIC_API_KEY/);
+    // and the prompt optimizer's, which the Optimize workflow runs: exit 0, said on the run, nothing written
+    const keyless = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/_API_KEY$/.test(k)));
+    const optOut = join(dir, "opt"), optSum = join(dir, "opt-summary.md");
+    const opt = execFileSync("node", ["scripts/optimize.mjs", "--if-keys", "--write-learned", "--out", optOut], { encoding: "utf8", env: { ...keyless, GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: optSum }, stdio: ["ignore", "pipe", "pipe"] });
+    assert.match(opt, /::warning title=Prompt optimizer skipped::Skipped: no model key/);
+    assert.match(readFileSync(optSum, "utf8"), /## Prompt optimizer: skipped/);
+    assert.ok(!existsSync(optOut), "a skipped optimizer writes no report");
     const noKey = run(["--only", "tools", ...files]);
     assert.equal(noKey.code, 2, noKey.out);
   } finally { rmSync(dir, { recursive: true, force: true }); }

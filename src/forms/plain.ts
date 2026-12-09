@@ -55,7 +55,7 @@ export const PLAIN: Record<string, Bi> = {
   "sf-dbi-building": B("The city's permit for your build-out, routed to planning, fire and health at once.", "市政府的装修施工许可，会同时送规划、消防和卫生部门审查。"),
   "sf-dph-health-permit": B("The health permit that lets you open. Apply at least six weeks before opening day.", "让您开业的卫生许可证。至少在开业前六周申请。"),
   "sf-sign": B("Permission for your sign or awning, online only.", "招牌或雨篷的许可，仅在线办理。"),
-  "sf-fire-assembly": B("A fire permit for dining rooms large enough to count as a place of assembly.", "用餐区人数达到集会场所标准时需要的消防许可。"),
+  "sf-fire-assembly": B("A fire permit for a place where 50 or more people gather at any time.", "场所内任何时候聚集 50 人或以上时需要的消防许可。"),
 
   /* Irvine and Orange County */
   "irv-license": B("Irvine's business license, which is really a city tax. Check first that the address allows your use.", "尔湾市的营业执照，本质是市政税。先确认该地址允许您的经营用途。"),

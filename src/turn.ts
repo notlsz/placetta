@@ -11,6 +11,8 @@
    Pure: src/pages.tsx renders it, src/Drawer.tsx uses the dependency lines, scripts/turn-test.ts tests every edge. */
 import { B, type Bi } from "./bi";
 import type { Application, Approval, Deadline, Status } from "./model";
+import { fmtDay, money } from "./time";
+import { sentenceOf } from "./phrase";
 
 type Ws = { apps: Application[]; approvals: Approval[]; deadlines: Deadline[] };
 
@@ -55,6 +57,11 @@ const lower = (s: string) => (/^[A-Z][a-z]/.test(s) && s.split(/\s+/).filter(w =
 const STATE_SAID: Partial<Record<Status, Bi>> = {
   todo: B("not started yet", "尚未开始"), waiting: B("which waits on an earlier step", "它也在等前一步"), draft: B("which Odelia is preparing", "Odelia 正在准备"),
   needs: B("which needs you", "需要您处理"), ready: B("ready for your approval", "待您批准"),
+};
+/** What the step a license waits on is doing, said under "Waits on the X" in the list. */
+const THAT_STEP: Partial<Record<Status, Bi>> = {
+  todo: B("That step isn't started yet", "那一步尚未开始"), waiting: B("That step waits too", "那一步也在等待"), draft: B("Odelia is preparing that step", "Odelia 正在准备那一步"),
+  needs: B("That step needs you", "那一步需要您处理"), ready: B("That step is ready for your approval", "那一步待您批准"), review: B("That step is with the agency", "那一步在机构审核中"),
 };
 const STATE_ALONE: Partial<Record<Status, Bi>> = {
   todo: B("Not started yet", "尚未开始"), waiting: B("Waiting on an earlier step", "在等前一步"), draft: B("Odelia is preparing it", "Odelia 正在准备"),
@@ -197,6 +204,101 @@ export function focus(ws: Ws, today: string, skip: string[] = []): Focus {
     done: apps.filter(a => a.status === "approved" || a.filed?.status === "accepted"),
     total: apps.length,
   };
+}
+
+/* ------------------------------------------------------------------ every license, one line each (Dec 9, round 2)
+   The founder: "In licenses it should show name of every license, time until deadline, next step for each concise,
+   sharp, clear." One list, no card above it and nothing folded away: each license is its name, the time left to its
+   date, and the next step in a few words with the reason under it, and a button when the owner can do it from the
+   row. The owner's own steps come first in focus()'s order (a date, the opening, a quick yes, what waits on it), so the
+   first row is the one to do now; then what waits on an earlier step, what Odelia has, what the agencies have, and what
+   is approved, each soonest date first. */
+
+export type LedgerGroup = "you" | "waiting" | "odelia" | "agency" | "done";
+export type LedgerRow = {
+  key: string;
+  app: Application;
+  group: LedgerGroup;
+  /** Its nearest date (a due date; once approved, the renewal) and the days to it, negative when past. */
+  date?: string;
+  days?: number;
+  /** The owner's step, when the row is theirs to move. */
+  step?: FocusStep;
+  /** What happens next, in a few words, and why, in fewer. */
+  now: Bi;
+  why?: Bi;
+  /** The button, when the owner can do it from the row. */
+  act?: Bi;
+};
+export const GROUP_SAID: Record<LedgerGroup, Bi> = {
+  you: B("Needs you", "需要您处理"), waiting: B("Waiting on an earlier step", "在等前一步"), odelia: B("Odelia is on it", "Odelia 正在办理"),
+  agency: B("With the agency", "机构审核中"), done: B("Approved", "已批准"),
+};
+const GROUP_ORDER: LedgerGroup[] = ["you", "waiting", "odelia", "agency", "done"];
+/** A line's first sentence, without its full stop: a row says one thing. */
+const firstOf = (s: string) => sentenceOf(s).replace(/[.。]$/, "").trim();
+/** Odelia's own line for a row, its first sentence; a line she wrote in one language only reads, in Chinese, as fb's
+ *  Chinese (or as nothing, for a line that only adds a reason). */
+const said = (n: Bi | undefined, fb?: Bi): Bi | undefined =>
+  n && n.en.trim() ? B(firstOf(n.en), oneLanguage(n) ? (fb?.zh ?? "") : firstOf(n.zh)) : fb;
+
+/** The owner's step as a row: what to do, why, and the button's word. */
+export function stepRow(s: FocusStep): { now: Bi; why?: Bi; act: Bi } {
+  const n = s.unblocks.length;
+  const waits = n ? B(`${n === 1 ? "One step waits" : `${n} steps wait`} on it`, `${n} 步在等它`) : undefined;
+  const doc = s.doc?.label;
+  switch (s.kind) {
+    case "approve": return { now: B("Approve the filing", "批准提交"), why: waits ?? B("Everything is in; Placetta files it", "资料已齐，批准后快哉即提交"), act: B("Review", "查看") };
+    case "pay": return { now: s.approval?.fee ? B(`Pay the ${money(s.approval.fee, s.app.currency)} agency fee`, `缴纳 ${money(s.approval.fee, s.app.currency)} 机构费用`) : B("Pay the agency fee", "缴纳机构费用"),
+      why: waits ?? B("The last thing before it goes in", "缴费后即可提交"), act: B("Pay", "付款") };
+    case "upload": return { now: doc ? B(`Upload the ${lower(doc.en)}`, `上传${doc.zh}`) : s.approval ? B(firstOf(s.approval.title.en), firstOf(s.approval.title.zh)) : B("Upload a document", "上传文件"),
+      why: waits ?? B("Odelia reads it and fills the rest", "Odelia 读取后填好其余部分"), act: B("Upload", "上传") };
+    case "answer": return { now: B(`Answer ${s.empty} question${s.empty === 1 ? "" : "s"}`, `回答 ${s.empty} 个问题`), why: waits ?? B("Only you can answer these", "只有您能回答"), act: B("Answer", "填写") };
+    case "go": return { now: B("Your answers are in", "资料已齐"), why: waits ?? B("Odelia checks them, then you approve", "Odelia 核对后交您批准"), act: B("Send to Odelia", "交给 Odelia") };
+    case "start": return { now: B("Not started", "尚未开始"), why: waits ?? B("Odelia fills what she already knows", "Odelia 先填好已知的部分"), act: B("Start", "开始") };
+    case "specialist": return { now: B("A licensed professional files it", "须由持证专业人士办理"), why: waits ?? B("Placetta prepares it", "快哉负责准备"), act: B("See who", "查看") };
+    case "staff": return s.person && doc
+      ? { now: B(`${doc.en} must get their own card`, `${doc.zh} 须自行取得此证`), why: B("Upload it once they have it", "拿到后上传即可"), act: B("Upload", "上传") }
+      : { now: said(s.app.next, B("Each employee gets their own", "由员工自行取得"))!, why: B("Keep it on site", "请留存于店内"), act: doc ? B("Upload", "上传") : B("Open", "查看") };
+  }
+}
+
+/** Every license as one row, the owner's steps first in focus() order, the rest by group and then soonest date. */
+export function ledger(ws: Ws, today: string, skip: string[] = []): LedgerRow[] {
+  const f = focus(ws, today, skip), t0 = dayNum(today), apps = ws.apps;
+  const order = new Map(apps.map((a, i) => [a.id, i]));
+  const dated = (a: Application, kinds: Deadline["kind"][]): Pick<LedgerRow, "date" | "days"> => {
+    const d = ws.deadlines.filter(x => x.app === a.id && kinds.includes(x.kind)).map(x => x.date).sort()[0];
+    return d ? { date: d, days: dayNum(d) - t0 } : {};
+  };
+  const rows: LedgerRow[] = f.steps.map(s => ({ key: s.key, app: s.app, group: "you" as const, step: s, ...dated(s.app, ["due", "renewal"]), ...stepRow(s) }));
+  const more: LedgerRow[] = [];
+  for (const a of f.waiting) {
+    const d = waitsOn(a, apps)[0];
+    if (d) {
+      const st = THAT_STEP[shownStatus(d, apps)];
+      more.push({ key: `${a.id}:waiting`, app: a, group: "waiting", ...dated(a, ["due", "renewal"]), now: B(`Waits on the ${lower(shortName(d).en)}`, `等${shortName(d).zh}完成`), ...(st ? { why: st } : {}) });
+    } else more.push({ key: `${a.id}:waiting`, app: a, group: "waiting", ...dated(a, ["due", "renewal"]), now: said(a.next, B("Waiting", "等待中"))! });
+  }
+  // her own line says what she is doing ("Odelia is finishing it"); under it, what comes to the owner after, not the
+  // same thing twice (Dec 9: the row read "Odelia is preparing it" over "Odelia is finishing it"). Not the estimate:
+  // that is the agency's time, and under her line it read as hers.
+  for (const a of f.odelia) more.push({ key: `${a.id}:odelia`, app: a, group: "odelia", ...dated(a, ["due", "renewal"]), now: said(a.next, B("Odelia is preparing it", "Odelia 正在准备"))!, why: B("Then you approve it", "随后交您批准") });
+  // filed: its filing date is met and a renewal starts only once it is issued, so neither is its date (Dec 9: the
+  // Business Tax Certificate under review read "Dec 7, 2027", next year's renewal). Under the line, when the agency
+  // should decide; a typical time only when it is a few words (one read "If you pay during registration, ...").
+  for (const a of f.agency) {
+    const exp = ws.deadlines.filter(x => x.app === a.id && x.kind === "estimate").map(x => x.date).sort()[0];
+    const yr = !!exp && exp.slice(0, 4) !== today.slice(0, 4), est = said(a.est);
+    const why = exp ? (dayNum(exp) >= t0 ? B(`Decision expected ${fmtDay(exp, "en", yr)}`, `预计${fmtDay(exp, "zh", yr)}出结果`) : B(`Decision was expected ${fmtDay(exp, "en", yr)}`, `原预计${fmtDay(exp, "zh", yr)}出结果`))
+      : est && est.en.length <= 44 ? est : undefined;
+    more.push({ key: `${a.id}:agency`, app: a, group: "agency", ...dated(a, ["due"]), now: B("The agency is reviewing it", "机构正在审核"), ...(why ? { why } : {}) });
+  }
+  // an approved license's date is its renewal; the page says "Renews" with it in the reader's own date format
+  for (const a of f.done) { const r = dated(a, ["renewal"]); more.push({ key: `${a.id}:done`, app: a, group: "done", ...r, now: B("Approved", "已批准"), ...(r.date ? { why: B("Renew it by that date", "请在该日期前续期") } : {}) }); }
+  const g = (r: LedgerRow) => GROUP_ORDER.indexOf(r.group);
+  more.sort((x, y) => g(x) - g(y) || (x.days ?? Infinity) - (y.days ?? Infinity) || (order.get(x.app.id) ?? 0) - (order.get(y.app.id) ?? 0));
+  return [...rows, ...more];
 }
 
 /** The step's button and its one line of why, in the owner's words. short: a list row's line, which names no steps. */

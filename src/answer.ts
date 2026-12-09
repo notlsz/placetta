@@ -10,6 +10,7 @@ import { worldPlaces } from "./forms/world";
 import { stateAgency, stateOf } from "./plan/preview";
 import { proofCurrent, whoToAsk } from "./plan/ask";
 import { usPlace } from "./forms/usplace";
+import { parsePlace } from "./plan/line";
 import { daysFromNow, money as moneyIn } from "./time";
 import { anyCountry } from "./geo/allCountries";
 import { formQuote, type Cite } from "./sources";
@@ -23,10 +24,14 @@ export type Grounded = {
 
 type Topic = { id: string; ask: RegExp; form: (f: OfficialForm) => boolean; local: boolean; en: string; zh: string };
 const name = (f: OfficialForm) => `${f.id} ${f.form} ${f.title.en}`.toLowerCase();
+/** A state's "Certificate of Authority" is most often an out-of-state company's registration, not New York's sales tax
+ *  certificate, and a payroll or withholding registration is no seller's permit: until 2026-12-09 "Do I need a seller's
+ *  permit?" in 24 states (Georgia, Louisiana, Virginia...) was answered with the out-of-state company form. */
+const notSales = (n: string) => /-qualify\b|foreign|out-of-state/.test(n) || (/withholding|payroll|n[oó]minas|remuneraciones|erogaciones/.test(n) && !/sales|seller|gross receipts|combined|retail license|excise|privilege/.test(n));
 /** What the question is about, and which library forms answer it. local: issued by a city or county, so the place decides. */
 const TOPICS: Topic[] = [
   { id: "alcohol", ask: /liquor|alcohol|beer|wine|spirits|酒/i, form: f => !!f.needs?.alcohol, local: true, en: "an alcohol license", zh: "酒类执照" },
-  { id: "seller", ask: /seller'?s permit|sales (and use )?tax|certificate of authority|销售许可|销售税/i, form: f => /sales (and use )?tax|seller'?s permit|certificate of authority|sales tax vendor|reg-1|business tax registration|tax registration/.test(name(f)) && f.level === "state", local: false, en: "sales tax registration", zh: "销售税登记" },
+  { id: "seller", ask: /seller'?s permit|sales (and use )?tax|sales permit|retail license|general excise|transaction privilege|\bTPT\b|certificate of authority|销售许可|销售税/i, form: f => /sales (and use )?tax|seller'?s permit|sales permit|retail license|general excise|transaction privilege|certificate of authority|sales tax vendor|reg-1|business tax registration|tax registration/.test(name(f)) && f.level === "state" && !notSales(name(f)), local: false, en: "sales tax registration", zh: "销售税登记" },
   { id: "ein", ask: /\bEIN\b|employer identification|federal tax (id|number)|税号/i, form: f => f.id === "irs-ss4", local: false, en: "an EIN", zh: "EIN" },
   { id: "handler", ask: /food (handler|worker)|handler card|食品处理员|食品从业/i, form: f => /food (handler|worker)|food safety training card/.test(name(f)), local: false, en: "food handler cards", zh: "食品处理员卡" },
   { id: "manager", ask: /food (safety |protection )?manager|food protection certificate|sanitation certificate|食品(安全|保护)?经理/i, form: f => /food (safety |protection )?manager|food protection certificate|sanitation certificate|food safety certif|person in charge/.test(name(f)), local: false, en: "a food manager certificate", zh: "食品经理证书" },
@@ -53,8 +58,24 @@ const money = (n: number, currency?: string) => moneyIn(n, currency ?? "USD");
 const SBA = { title: "sba.gov", url: "https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits" };
 const LEVEL_RANK: Record<string, number> = { city: 0, county: 1, state: 2, federal: 3 };
 
-/** The place the question names, or the business's own store when it names none. */
+/** The place a question states at its end, after its last "in", "at" or "near", with its state or country ("...my
+ *  bakery in Santa Monica, CA?"), read on its own. */
+const SAID_AT_END = /^.*\b(?:in|at|near)\s+([A-Za-z .'-]+(?:,\s*[A-Za-z .'-]+){1,2}?(?:\s+\d{5}(?:-\d{4})?)?)[\s?!.]*$/i;
+function placeSaid(q: string): string | undefined {
+  // only the question's end is read, from a word's start, so a long message costs no more than a short one
+  const t = q.trim(), m = SAID_AT_END.exec(t.length > 160 ? t.slice(-160).replace(/^\S*\s/, "") : t);
+  const x = m?.[1].trim();
+  // a county is read as the question was before ("Los Angeles County, CA" is not the City of Los Angeles)
+  return x && !/\bcounty\b|\bparish\b|\bborough\b/i.test(x) && parsePlace(x.split(",").slice(-2).join(",")) ? x : undefined;
+}
+
+/** The place the question names, or the business's own store when it names none. A town the question names with its
+ *  state is read as that place, not as the whole question: until 2026-12-09 "Do I need a health permit for my bakery in
+ *  Santa Monica, CA?" was "not sure" (the question read as a town called "Do I need ... in Santa Monica", in no county),
+ *  though for a store in Santa Monica she named LA County's health permit. */
 function placeOf(q: string, home?: string): string {
+  const said = placeSaid(q);
+  if (said) return said;
   // a place the library knows, a state, or a place it doesn't know ("in Boise"): the question's own, never the store's
   const named = placesOf(q).length > 1 || !!stateOf(q) || !!worldPlaces(q).city || /\b(in|at|near) [A-Z][a-z]+/.test(q);
   return named ? q : home ?? q;

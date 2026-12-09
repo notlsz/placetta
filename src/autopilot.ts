@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { B, same, type Bi } from "./bi";
 import { audit, isBlank } from "./core";
 import { formById } from "./forms/registry";
@@ -329,7 +330,7 @@ type P = (w: Workspace) => Workspace;
 /** The workspace's copy of a grant the database just recorded (or, outside an account, the grant itself), with the dial
  *  on Autopilot. */
 export const putGrant = (g: AutopilotGrant): P => w => audit("you", B("Signed the Autopilot authorization", "签署了自动驾驶授权"), B(`${g.by}, until ${g.expires.slice(0, 10)}`, `${g.by}，有效至 ${g.expires.slice(0, 10)}`),
-  B(`${g.scope.stores.length} stores, ${g.scope.agencies.length} agencies, ${g.scope.forms.length} filings; up to ${money(g.capFiling)} a filing and ${money(g.capMonth)} a month`, `${g.scope.stores.length} 家门店、${g.scope.agencies.length} 个机构、${g.scope.forms.length} 项申报；每项最多 ${money(g.capFiling)}，每月最多 ${money(g.capMonth)}`))(
+  B(`${nOf(g.scope.stores.length, "store")}, ${nOf(g.scope.agencies.length, "agency", "agencies")}, ${nOf(g.scope.forms.length, "filing")}; up to ${money(g.capFiling)} a filing and ${money(g.capMonth)} a month`, `${g.scope.stores.length} 家门店、${g.scope.agencies.length} 个机构、${g.scope.forms.length} 项申报；每项最多 ${money(g.capFiling)}，每月最多 ${money(g.capMonth)}`))(
   { ...w, controls: { ...(w.controls ?? {}), autopilot: g, autonomy: "autopilot" } });
 /** One tap off: the grant ends now, the dial goes back to asking each time, and any card marked to go under Autopilot
  *  is unmarked (it waits for the owner again). */

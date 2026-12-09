@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { instantLane } from "./instantLane";
 import { ZhButtons } from "./hant";
@@ -1284,7 +1285,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     if (!cloud) {
       // the undo window covers the group: one countdown, one Undo, then every filing in it goes together
       const ids = ok.map(a => a.id), go = () => (busyRef.current ? window.setTimeout(go, 1500) : void run({ approveAll: ids }, shown));
-      if (startHold({ ids, title: B(`${ok.length} filings`, `${ok.length} 份申请`), go })) { say(lang === "zh" ? `${HOLD_MINUTES} 分钟后提交，在此之前可以撤销。` : `Filing in ${HOLD_MINUTES} minutes. You can undo it until then.`); return; }
+      if (startHold({ ids, title: B(nOf(ok.length, "filing"), `${ok.length} 份申请`), go })) { say(lang === "zh" ? `${HOLD_MINUTES} 分钟后提交，在此之前可以撤销。` : `Filing in ${HOLD_MINUTES} minutes. You can undo it until then.`); return; }
       run({ approveAll: ids }, shown); return;
     }
     if (!ownerOk()) return;

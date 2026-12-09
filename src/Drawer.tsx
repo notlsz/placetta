@@ -1,5 +1,5 @@
 import { checkAddress, RULE_LABEL } from "./forms/addressCheck";
-import { docsMissing, shortName as stepShort, waitLine, waitsOn } from "./turn";
+import { docsMissing, isOpen, shortName as stepShort, waitLine, waitsOn } from "./turn";
 import { FilingChargeSection } from "./FilingCharge";
 import { canFill, onlineOnly, ONLINE_ONLY } from "./forms/canFill";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -294,7 +294,7 @@ function Checklist({ a }: { a: Application }) {
 }
 
 function CheckRow({ a, c }: { a: Application; c: CheckItem }) {
-  const { b, t, ws, uploading, upload, busy, ask, lang, editWs } = useApp();
+  const { b, t, ws, uploading, upload, busy, ask, lang, editWs, openApp } = useApp();
   const input = useRef<HTMLInputElement>(null);
   const doc = c.doc ? ws.docs.find(d => d.id === c.doc) : undefined;
   // one employee's own credential: its due date from their hire date (src/staffClock.ts), or the one date it needs
@@ -323,6 +323,12 @@ function CheckRow({ a, c }: { a: Application; c: CheckItem }) {
         {needsHire && !reading && (
           <label className="ck-hire"><span>{lang === "zh" ? "入职日期" : "Hire date"}</span>
             <input type="date" max={daysFromNow(0)} disabled={busy} onChange={e => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) editWs(setCheck(a.id, c.id, { hired: v })); }} /></label>
+        )}
+        {/* a row another step fills: the way to it, as the list's "Waits on" row has (Dec 9, round 2) */}
+        {c.state === "missing" && dep && isOpen(dep) && (
+          <div className="ck-act">
+            <button type="button" className="pill quiet sm" onClick={() => openApp(dep.id)}>{lang === "zh" ? "打开那一步" : "Open that step"}</button>
+          </div>
         )}
         {c.state === "missing" && !c.dep && !reading && (
           <div className="ck-act">

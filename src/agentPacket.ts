@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { B, type Bi } from "./bi";
 import { audit } from "./core";
 import { formById } from "./forms/registry";
@@ -140,7 +141,7 @@ export function agentCheck(w: Workspace, app: Application, now: string): AgentCh
     if (row.auth) {
       const s = a.items.find(i => i.id === row.auth!.id);
       if (!s) why.push(B(`${row.auth.name.en} isn't signed yet.`, `${row.auth.name.zh}尚未签署。`));
-      else if (s.expires && Date.parse(s.expires) <= Date.parse(now)) why.push(B(`${row.auth.name.en} is past the ${row.auth.months} months the agency honors it. Sign it again.`, `${row.auth.name.zh}已超过机构认可的 ${row.auth.months} 个月，请重新签署。`));
+      else if (s.expires && Date.parse(s.expires) <= Date.parse(now)) why.push(B(`${row.auth.name.en} is past the ${row.auth.months ? nOf(row.auth.months, "month") : "time"} the agency honors it. Sign it again.`, `${row.auth.name.zh}已超过机构认可的 ${row.auth.months} 个月，请重新签署。`));
     }
   }
   return { ok: why.length === 0, why, row };
@@ -208,7 +209,7 @@ type P = (w: Workspace) => Workspace;
 const withAgent = (w: Workspace, a: AgentAuth | undefined): Workspace => ({ ...w, controls: { ...(w.controls ?? {}), agent: a } });
 /** The workspace's copy of the packet the database just recorded. */
 export const putAgent = (a: AgentAuth): P => w => audit("you", B("Signed Placetta as your agent", "签署了“快哉作为您的代理人”"), B(`${a.by}, until ${a.expires.slice(0, 10)}`, `${a.by}，有效至 ${a.expires.slice(0, 10)}`),
-  B(`${a.items.length} signed: ${a.agencies.length} agencies, ${a.forms.length} filings; agent of record ${a.agent}`, `已签 ${a.items.length} 份：${a.agencies.length} 个机构、${a.forms.length} 项申报；代理人 ${a.agent}`))(withAgent(w, a));
+  B(`${a.items.length} signed: ${nOf(a.agencies.length, "agency", "agencies")}, ${nOf(a.forms.length, "filing")}; agent of record ${a.agent}`, `已签 ${a.items.length} 份：${a.agencies.length} 个机构、${a.forms.length} 项申报；代理人 ${a.agent}`))(withAgent(w, a));
 /** Revoked: every act as agent stops at once (the database stops what hasn't left Placetta). */
 export const revokeAgent = (now: string): P => w => {
   const a = agentOf(w);

@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import type { OrbState } from "thinking-orbs";
 import { B, same, type Bi } from "./bi";
 import type { Diff, Step } from "./core";
@@ -155,8 +156,8 @@ export function inputLine(name: string, input: Record<string, unknown>, w: Works
   const n = (k: string) => (Array.isArray(input[k]) ? (input[k] as unknown[]).length : 0);
   if (n("fields")) add(B(`${n("fields")} line${n("fields") === 1 ? "" : "s"}`, `${n("fields")} 行`));
   if (n("documents")) add(B(`${n("documents")} document${n("documents") === 1 ? "" : "s"}`, `${n("documents")} 份文件`));
-  if (name === "set_plan" && n("steps")) add(B(`${n("steps")} steps`, `${n("steps")} 步`));
-  if (n("store_ids")) add(B(`${n("store_ids")} stores`, `${n("store_ids")} 家门店`));
+  if (name === "set_plan" && n("steps")) add(B(nOf(n("steps"), "step"), `${n("steps")} 步`));
+  if (n("store_ids")) add(B(nOf(n("store_ids"), "store"), `${n("store_ids")} 家门店`));
   if (str("status")) add(same(safe(str("status"), 20)));
   if (!en.length) return undefined;
   return B(clip(en.join(", "), 140), clip(zh.join("，"), 140));
