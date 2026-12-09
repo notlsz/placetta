@@ -196,6 +196,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Renewal rules that can't be dated from the approval (San José's business tax, Irvine's business license, a Texas
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
+- Odelia's server function has 2.8 KB left under its 4.6 MB line (2026-12-09, after the patent row moved out of
+  `src/forms/registry.ts`). Move registry.ts's remaining 59 rows, a block a run, to data files that pack (import only
+  ../bi, on MUST_PACK in scripts/build-agent.mjs), measuring agent-run with `node scripts/function-size.mjs deno`
+  each time; `test:lessons` holds the count from rising.
 - What the server says in the 32 other languages (2026-12-09): the catalog no longer reads the server-only modules
   (docs/LESSONS.md), so the 147 fixed lines Odelia's server sends (an approval's wording, a playbook's note, a run's
   status) are shown in English there. Translate them on the server, where they are written, before they are sent,
@@ -261,7 +265,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   of them from the filing playbooks: what Odelia says and shows, none of her instructions, no tool, model or secret.
   CI had passed because its build doesn't write the catalog. The catalog now leaves those modules out and
   `test:leak` builds and checks it itself (a third lesson). Those 147 lines stay in English in the 32 other
-  languages until the server translates what it says itself (open work). No widening: the first run did today's.
+  languages until the server translates what it says itself (open work). Then CI: main had been red since 22:21
+  UTC, before this run's pushes, on the functions job (agent-run 171 bytes over its deploy line, from the provisional
+  patent row written in registry.ts), so nothing had deployed, the catalog fix included. The row moved to
+  src/forms/more-us.ts, which packs (2.8 KB under the line now; open work to move the rest), with a property that
+  counts registry.ts's rows (a fourth lesson). No widening: the first run did today's.
 - 2026-12-09, round 3 of the founder's UX pass (afternoon, ET): Odelia checked end to end. `test:bot` (25,069 checks),
   `test:turn`, `test:agent` (3,299), `test:crash` (every screen, the holidays too) and `test:lessons` passed; production
   answered all 2,819 requests of the last 24 hours with 1xx or 2xx, and the functions logged only pdf-lib's XFA notice

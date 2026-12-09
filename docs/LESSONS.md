@@ -7756,3 +7756,26 @@ found two more, both on a phone and both fixed in src/home-simple.css: Settings'
 under the six teas (it now takes its row, centered), and Activity's fourth filter alone in its pill (two by two now).
 
 **Rule.** Adding to a row of items is a layout change: run `fit-check --align` at 375, 768 and 1280 before it ships.
+
+## 2026-12-09: one form row in registry.ts put Odelia's server function 171 bytes over its line, and main stayed red for three hours
+
+**What happened.** "Licenses, permits, trademarks, patents, EIN and ITIN, each started from Home" added the
+provisional patent application as a row in `src/forms/registry.ts`. CI's functions job measured agent-run at
+4,823,621 bytes, 171 over its 4.6 MB line, and failed. The push stayed on main; every deploy after it was skipped,
+this run's fix for the public language catalog among them, until the fixing task read the failed job.
+
+**Why.** `registry.ts` is built as code, so a row there goes into the server copy at full length with its Chinese
+escaped. The rule that a new table starts in a file that packs was written twice the same day, and its only check was
+the size test, which needs deno and so ran only in CI, after the push. And a red CI on main was left: the push was
+not watched to its end.
+
+**The fix.** The row moved, unchanged, to `src/forms/more-us.ts`, which packs: agent-run is 2,815 bytes under its
+line. That is no margin. Most of registry.ts's 59 rows can move the same way (open work in docs/FLOW-RUNS.md).
+
+**The guard.** `test:lessons` "size: no new form is written in registry.ts, which is built as code; a new row goes in
+a file that packs" counts the rows there; the count only falls.
+
+**Rules.**
+- A new form is never written in `src/forms/registry.ts`.
+- Whoever pushes to main watches that commit's CI to its end, and fixes or reverts on red; a red main blocks every
+  deploy behind it, a security fix included.

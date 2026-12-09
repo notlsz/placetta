@@ -374,45 +374,6 @@ export const FORMS: OfficialForm[] = [
     foreign: B("A foreign-domiciled applicant must have a US-licensed attorney represent it.", "住所在境外的申请人必须由持美国执照的律师代理。"),
     checked: "page", fields: [],
   },
-  /* A patent's first filing (the founder, 2026-12-09: "licenses, permits, trademarks, patents, ein, itin we can all do"):
-     the provisional application, the USPTO's lower-cost first filing, read on its own pages on 2026-12-09. Placetta isn't
-     registered to practice before the USPTO, so it never writes the description or the claims and never says it prepares
-     or files patent applications (35 U.S.C. 33). The inventor writes the description and files in their own name (37 CFR
-     1.31: an applicant may file and prosecute their own case; a company applying in its own name must be represented by
-     a registered patent practitioner). Odelia fills this cover sheet with what the inventor tells her. */
-  {
-    id: "uspto-provisional", form: "Form PTO/SB/16 (01-25)", title: B("Provisional application for patent", "临时专利申请"),
-    agency: B("United States Patent and Trademark Office", "美国专利商标局（USPTO）"), level: "federal", where: "US", segments: ALL, needs: { reference: true }, method: "online", order: 96,
-    how: B("The inventor files it in their own name on the USPTO's Patent Center, or by mail: a written description of the invention, any drawings needed to understand it, this cover sheet and the fee. It needs no formal claims and isn't examined, and its filing date holds for 12 months, which can't be extended. A company applying in its own name must be represented by a registered patent attorney or agent.",
-      "由发明人以本人名义在 USPTO 的 Patent Center 在线提交，或邮寄提交：发明的书面说明、理解发明所需的附图、本封面页和规费。无需正式的权利要求，也不进行审查；申请日保留 12 个月，且不可延长。以公司名义申请的，必须由在 USPTO 注册的专利律师或专利代理人代理。"),
-    url: "https://www.uspto.gov/sites/default/files/documents/sb0016.pdf", pdf: "https://www.uspto.gov/sites/default/files/documents/sb0016.pdf", info: "https://www.uspto.gov/patents/basics/apply/provisional-application",
-    fee: null, feeNote: B("$325, or $130 for a small entity and $65 for a micro entity (37 CFR 1.16(d), from January 19, 2025).", "325 美元；小实体 130 美元，微实体 65 美元（37 CFR 1.16(d)，自 2025 年 1 月 19 日起）。"),
-    takes: B("Not examined. The nonprovisional application that claims it is due within 12 months.", "不进行审查。主张其优先权的正式（非临时）申请须在 12 个月内提交。"),
-    proof: { quote: "The 12-month pendency period cannot be extended.", checked: "2026-12-09", read: "https://www.uspto.gov/patents/basics/apply/provisional-application" },
-    checked: "form",
-    // The lines of Form PTO/SB/16 (01-25) as printed; the inventor's description and drawings are their own pages.
-    fields: [
-      F("inv_given", "Inventor", "Given name (first and middle, if any)", "名（及中间名，如有）"),
-      F("inv_family", "Inventor", "Family name or surname", "姓"),
-      F("inv_residence", "Inventor", "Residence (city and either state or foreign country)", "居住地（城市及州，或外国国家）"),
-      F("inv_more", "Inventor", "Additional inventors, named on separately numbered sheets attached", "其他发明人（另附编号页列明）", undefined, B("Every inventor is named: a provisional application must name all of them.", "须列明全部发明人：临时申请必须写明所有发明人。")),
-      F("title", "Title", "Title of the invention (500 characters max)", "发明名称（最多 500 个字符）"),
-      F("corr_name", "Correspondence", "Firm or individual name", "公司或个人名称"),
-      F("corr_address", "Correspondence", "Address", "地址"),
-      F("corr_city", "Correspondence", "City, state and ZIP", "城市、州及邮编"),
-      F("corr_country", "Correspondence", "Country", "国家"),
-      F("corr_phone", "Correspondence", "Telephone", "电话"),
-      F("corr_email", "Correspondence", "Email", "电子邮箱"),
-      F("parts", "Enclosed parts", "Specification (number of pages), drawings (number of sheets), other", "说明书（页数）、附图（张数）、其他"),
-      F("entity", "Fees", "Entity status", "实体规模", ["Small entity (37 CFR 1.27)", "Micro entity (37 CFR 1.29)", "Neither (undiscounted fee)"], B("A micro entity attaches form PTO/SB/15A or B.", "微实体须附上 PTO/SB/15A 或 B 表。")),
-      F("gov", "Government interest", "Made by an agency of the U.S. Government, or under a contract with one?", "是否由美国政府机构完成，或在其合同下完成？", ["No", "Yes, by an agency of the U.S. Government", "Yes, under a contract with an agency of the U.S. Government"]),
-      F("gov_detail", "Government interest", "If yes: the agency's name, and the contract number", "如是：机构名称及合同编号"),
-      F("signer", "Signature", "Typed or printed name", "姓名（打印）"),
-      F("signer_phone", "Signature", "Telephone", "电话"),
-      F("docket", "Signature", "Docket number (optional)", "案卷编号（可选）"),
-    ],
-    attach: [B("The written description of the invention, in the inventor's own words (Placetta doesn't write it)", "发明的书面说明，由发明人自己撰写（快哉不代写）"), B("Drawings needed to understand the invention, if any", "理解发明所需的附图（如有）")],
-  },
   {
     id: "fda-prior-notice", form: "FDA Prior Notice of Imported Food", title: B("Prior Notice for imported food", "进口食品预先通报（Prior Notice）"),
     agency: B("U.S. Food and Drug Administration", "美国食品药品监督管理局（FDA）"), level: "federal", where: "US", segments: ["seller", "warehouse"], needs: { reference: true }, method: "online", order: 47,

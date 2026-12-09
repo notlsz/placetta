@@ -416,6 +416,17 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ([, o, c]) => (o.length === 12 && ["f0", "kind:f0", "new"].every(id => o.some(e => e.id === id)) && Object.keys(c).length === 10) || `${o.length} entries, ${Object.keys(c).length} checks; ${run.stderr.slice(0, 200)}`);
 }
 
+// 2026-12-09 (night): the provisional patent row was written in src/forms/registry.ts, which is built as code, and put
+// Odelia's server function 171 bytes over its deploy line: CI went red on main and nothing deployed for three hours, the
+// fix for a public leak included. The rule ("a new table of forms starts in a file that packs") had been written twice
+// that day and was checked only by a size test that needs deno. The rows written in registry.ts are counted: the count
+// only falls (move rows out to a packed file), and a new form goes in a file on the build's MUST_PACK list.
+{
+  const rows = (readFileSync("src/forms/registry.ts", "utf8").match(/^    id: "/gm) ?? []).length, MOST = 59;
+  forEvery("size: no new form is written in registry.ts, which is built as code; a new row goes in a file that packs", [rows], n =>
+    n <= MOST || `${n} form rows in src/forms/registry.ts, ${MOST} allowed: write the new row in a data file on MUST_PACK (scripts/build-agent.mjs), src/forms/more-us.ts for a federal form`);
+}
+
 // 2026-12-09 (the fixing task's re-read): two sentences were called gone that hadn't left. Macau's page sets "准照有效期："
 // in one element and "自簽發日起為期兩年。" in the next, so the text read with a space the quote doesn't have; French customs
 // answered 200 with its "Portail de secours" where the EORI page stands. The reader's own two functions, on those pages.
