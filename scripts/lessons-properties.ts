@@ -16,14 +16,14 @@ import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/gua
 import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
-import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT } from "../src/forms/registry";
+import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, placesOf } from "../src/forms/registry";
 import { atHome, dealsInFood, mobileFood, previewPlan, servicesOnly } from "../src/plan/preview";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
-import { US_STATE_CODES } from "../src/forms/usplace";
+import { KNOWN_TOWNS, US_STATE_CODES, countyFor } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
@@ -38,7 +38,7 @@ import { masked as recordMasked } from "../src/records";
 import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
 import { hantDoc } from "../src/hantText";
-import { allCountries, countryNamed } from "../src/geo/allCountries";
+import { allCountries, countryNamed, regionOf } from "../src/geo/allCountries";
 import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
 import { todos } from "../src/doNext";
@@ -1463,6 +1463,45 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([what, where]) => {
       const rows = plan(what, where).apps.map(a => a.official ?? a.id), shop = plan("Retail store", where).apps.map(a => a.official ?? a.id);
       return (!rows.includes("eu-gpsr") && shop.includes("eu-gpsr")) || `${what} in ${where}: ${rows.includes("eu-gpsr") ? "eu-gpsr" : "a shop there has none either"}`;
+    });
+}
+
+// A town named for another place was read as that place (LESSONS 2026-12-09 "Miami Beach was given the City of Miami's
+// steps"): Miami Beach, FL took the City of Miami's certificate of use, South San Francisco San Francisco's registration,
+// Chicago Heights Chicago's licence, Manhattan Beach, CA New York's LLC, Hawaiian Gardens, CA Hawaii's taxes, "a cafe in
+// La Mesa" the City of Los Angeles's business tax and "a business in North Bergen" Norway's steps. Every town the town
+// list knows is read as itself; and a Florida city's own business tax receipt stands beside its county's.
+{
+  const cap = (s: string) => s.replace(/(^|[\s-])[a-z]/g, c => c.toUpperCase());
+  // "LA" in the registry's codes is the City of Los Angeles (Louisiana is LOU): the state codes a place took, but its own
+  const states = (codes: string[]) => codes.filter(c => US_STATE_CODES.has(c) && c !== "LA");
+  const itself = (t: (typeof KNOWN_TOWNS)[number], n: string, x: string, stated: boolean): true | string => {
+    const w = worldPlaces(x), codes = placesOf(x), own = (a: string) => unaccent(a.toLowerCase());
+    const other = states(codes).filter(c => c !== t.state), lost = stated && !codes.includes(t.state);
+    const city = w.city && !(w.city.state === t.state && (own(w.city.en) === t.en || w.city.aliases.some(a => own(a) === n || own(a) === t.en)));
+    const la = codes.includes("LA") && t.en !== "los angeles";
+    return (!other.length && !lost && !city && !la && (!w.country || w.country.code === "US")) || `${x}: ${codes.join(",")}${w.city ? " read as " + w.city.en : ""}`;
+  };
+  forEvery("towns: every town the town list knows, named with its state, is read in that state alone and as itself, never as a city or state whose name its own holds",
+    KNOWN_TOWNS.flatMap(t => t.names.filter(n => /[a-z]/.test(n)).map(n => [t, n] as const)), ([t, n]) => itself(t, n, `${cap(n)}, ${t.state}`, true));
+  // a name another place also goes by ("Richmond", "Arlington", the province New Brunswick, the country San Marino) is
+  // that place's as much as the town's
+  const own = (n: string) => { const k = countryNamed(n); return !!regionOf(n) || (!!k && k.code !== "US" && k.names.exec(n)?.[0]?.trim() === n); };
+  const shared = (t: (typeof KNOWN_TOWNS)[number], n: string) => own(n) || KNOWN_TOWNS.some(u => u.state !== t.state && u.names.includes(n))
+    || WORLD_CITIES.some(c => (c.country !== "US" || c.state !== t.state) && c.aliases.some(a => unaccent(a.toLowerCase()) === n));
+  forEvery("towns: a town named alone, by a name no other place goes by, is never read as another place whose name its own holds (a business in Miami Beach, 迈阿密海滩, La Puente, North Bergen)",
+    KNOWN_TOWNS.flatMap(t => t.names.filter(n => !shared(t, n)).map(n => [t, n] as const)), ([t, n]) => itself(t, n, /[a-z]/.test(n) ? `a business in ${cap(n)}` : n, false));
+  forEvery("towns: the City of Los Angeles's own steps go to Los Angeles by name, always with California's, and never to a place whose name only starts with La",
+    [...["LA", "a restaurant in LA", "downtown LA", "LA, CA", "LA County", "the LA area", "West LA", "LA 90012", "Los Angeles", "洛杉矶"].map(x => [x, true] as const),
+      ...["La Jolla", "La Crosse", "La Quinta, CA", "La Puente", "a cafe in La Mesa", "La Habra, CA", "New Orleans, LA", "Las Vegas", "Lake Tahoe"].map(x => [x, false] as const)],
+    ([x, yes]) => { const codes = placesOf(x); return (codes.includes("LA") === yes && (!yes || codes.includes("CA"))) || `${x}: ${codes.join(",")}`; });
+  const RECEIPT: Record<string, string> = { MDC: "mdc-btr", ORFL: "ocfl-business-tax", HILL: "hc-business-tax" };
+  forEvery("towns: a Florida city in Miami-Dade, Orange or Hillsborough County is told to get its own city's business tax receipt as well as the county's, and only one of each",
+    KNOWN_TOWNS.filter(t => t.state === "FL" && RECEIPT[countyFor(t.en, "FL").county?.code ?? ""] && !countyFor(t.en, "FL").unincorporated), t => {
+      const county = RECEIPT[countyFor(t.en, "FL").county!.code];
+      const ids = previewPlan("Retail store", `${cap(t.en)}, FL`, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
+      const city = ids.filter(x => x !== county && /btr|business-tax|local-license/.test(x));
+      return (ids.includes(county) && city.length === 1) || `${t.en}: ${ids.join(" ")}`;
     });
 }
 

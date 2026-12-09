@@ -51,6 +51,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Towns with no county (2026-12-09): Chicago Heights, Chicago Ridge, North Chicago, West Chicago, Naperville and West
+  Sacramento are read as towns of their own but carry no county, because no county or town page naming theirs was read
+  this run. A neighborhood the town table doesn't know ("East LA", "North Hollywood") still reads as the bigger place or
+  as none, and "Houston" alone gets no county while "Houston, TX" gets Harris County's wording.
 - Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
   permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
   (tax.ny.gov, read 2026-12-09) asks "Every person who sells taxable tangible personal property or taxable services" to
@@ -261,6 +265,35 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a town named for another place is read as that town: Miami Beach isn't Miami, Manhattan Beach, CA isn't New York, West Jordan isn't Jordan
+
+Run for every town the town table knows (src/forms/usplace.ts), as "Town, ST" and alone, for six kinds, 6,762 plans,
+Odelia read a town whose name holds another place's name as that place. Nine Miami-Dade cities whose names hold "Miami"
+(Miami Beach, Miami Gardens, Miami Lakes, Miami Shores, Miami Springs, North Miami, North Miami Beach, South Miami, West
+Miami, and 迈阿密海滩) got the City of Miami's business tax receipt, certificate of use and certificate of occupancy;
+Chicago Heights, Chicago Ridge, North Chicago and West Chicago got Chicago's licence and building steps; South San
+Francisco got San Francisco's registration, West Sacramento Sacramento's business tax, North Las Vegas the City of Las
+Vegas's licence and South San Jose Hills San Jose's. A state's or New York's name inside a town's counted too:
+Manhattan Beach, CA got New York's LLC and New York City's certificate of occupancy, West New York, NJ New York's steps,
+Hawaiian Gardens, CA Hawaii's and Virginia Gardens, FL Virginia's. Named alone, "a business in North Bergen" was planned
+in Norway, "Florence-Firestone" in Italy, "West Jordan" in Jordan and "Mount Lebanon" in Lebanon, and "La Puente", "La
+Mesa", "La Habra" or "La Jolla" took the City of Los Angeles's business tax; "LA" itself got Los Angeles's steps without
+California's. Each town's name is now read out first (`KNOWN_TOWNS`, `insideOf` and `holding` in src/forms/world.ts;
+the registry's own city words in `placesOf` read the place without it), and where the place says its state no other
+state's name counts. "LA" is Los Angeles only when no other word of the name follows it, and always with California.
+
+The town table had 14 of Miami-Dade's 34 municipalities (miamidade.gov's list, read today); it now has all 34. Naperville
+was listed in Cook County, which it isn't (naperville.il.us: DuPage and Will), so it and the four Chicago towns sit in
+the table with no county until a county page is read. And 13 incorporated Florida cities (Coral Gables, Doral, Winter
+Park, Plant City and nine more) got only the county's business tax receipt, because the county's row counted as the
+city's licence: Miami-Dade's tax collector says a business in a city "is required to obtain both a city receipt and a
+County receipt" (Orange's and Hillsborough's pages say the same), so the city's own row now stands beside it (`ON_TOP_OF_CITY`, src/plan/preview.ts). Measured: 88 of the town spellings change (528
+plans), all as intended; the 800 plans for 10 kinds at the 80 standard places, the 76 accuracy cases and every guide
+page (15,855 files, byte for byte) are identical, and reading a place is as fast as before (the first read after load
+52 ms to 43 ms, from an index built once). Tested: `test:lessons` (four "towns:" properties: 21 of 579, 36 of 607, 11
+of 19 and 33 of 45 cases fail on main), the edge finder (40 of 40), the mutation suite (527, none found) and the
+jurisdiction sweep with its baseline (5,170 plans, every property holds).
 
 ### 2026-12-09: a law firm, an accountant or a consultant is no longer told to get California's seller's permit, Prop 65 product warnings or an EU product safety operator
 

@@ -6040,3 +6040,29 @@ same day found the consultant's storefront permits; nothing had read what a cons
 - A state that taxes services (New York, Texas) keeps its permit on a services plan until that state's own list is
   read: leaving a step out needs the agency's sentence, as California's has.
 
+## 2026-12-09: Miami Beach was given the City of Miami's steps
+
+**What happened.** A town whose name holds another place's name was planned as that place. Miami Beach, Miami Gardens
+and seven more Miami-Dade cities got the City of Miami's business tax receipt and certificate of use; Chicago Heights
+and three more Chicago's licence; South San Francisco San Francisco's registration; Manhattan Beach, CA New York's LLC
+and New York City's certificate of occupancy; Hawaiian Gardens, CA Hawaii's taxes; "a cafe in La Mesa" the City of Los
+Angeles's business tax; "a business in West Jordan" a plan for Jordan, the country. And 13 Florida cities got only the
+county's business tax receipt, because the county's row was counted as the city's licence.
+
+**Why.** A place is read by looking for every listed name as a word anywhere in it, and "miami" is a word of "miami
+beach". The registry's own city words (New York City's boroughs, "la", "houston") and every state's name were read the
+same way, so a town named for a borough or a state took that one's steps. Nothing knew which names are towns of their
+own, and the town table itself held 14 of Miami-Dade's 34 cities.
+
+**Rules.**
+- A town of its own whose name holds another place's is read as that town: its name is taken out of the place before
+  any city, state, country or registry city word is read (`KNOWN_TOWNS`, `insideOf`, `holding`). A town added to the
+  table is read that way with no other change.
+- Where the place says its state, no other state's name or city counts ("Houston, MO", "Virginia, MN", "Los Angeles, TX").
+- A county's business tax receipt is a county's, not the city's licence: in a Florida city the city's own row stands
+  beside it (`ON_TOP_OF_CITY`, from Miami-Dade's, Orange County's and Hillsborough County's own pages).
+- A town's county is written only from a county's or the town's own page; Naperville was in Cook County until its own
+  page said DuPage and Will.
+- A check of every town against every city is built once, from an index, not on the first read of a place (it had
+  added 36 ms to the first plan after load).
+

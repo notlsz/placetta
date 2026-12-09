@@ -1,7 +1,7 @@
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import type { FormField, Method, Needs, OfficialForm, Segment } from "./registry";
-import { STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, usLocality } from "./usplace";
+import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, usLocality } from "./usplace";
 import { EUROPE_FORMS } from "./europe";
 import { MEXICO_FORMS } from "./mexico";
 
@@ -519,7 +519,9 @@ export const WORLD_FORMS: OfficialForm[] = [
 
 /* ------------------------------------------------------------------ where it is */
 
-export type Place = { codes: string[]; country?: Country; city?: City; known: boolean };
+/** town: when no city is read, the town of its own the place names whose name holds another place's ("Miami Beach",
+ *  "Hawaiian Gardens"): its English name, state and the names it goes by (src/forms/world.ts, holding). */
+export type Place = { codes: string[]; country?: Country; city?: City; known: boolean; town?: { en: string; state: string; names: string[] } };
 const HAS = new Map<string, RegExp | null>();
 const has = (text: string, alias: string) => { let re = HAS.get(alias); if (re === undefined) { re = /[a-z]/.test(alias) ? new RegExp(`(^|[^a-z])${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i") : null; HAS.set(alias, re); } return re ? re.test(text) : text.includes(alias); };
 
@@ -530,6 +532,74 @@ export const unaccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036
 const US_STATE_CODE = /,\s*(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.?(\s+\d{5}(-\d{4})?)?\s*$/;
 const PLAIN = new Map<City, string[]>();
 const plainAliases = (x: City) => { let a = PLAIN.get(x); if (!a) { a = x.aliases.map(y => unaccent(y.toLowerCase())); PLAIN.set(x, a); } return a; };
+/** A name taken out of a place, so a city's name inside it no longer reads ("miami beach, fl" → " , fl"). */
+const DROP = new Map<string, RegExp>();
+export const drop = (text: string, name: string) => {
+  if (!/[a-z]/.test(name)) return text.split(name).join(" ");
+  let re = DROP.get(name); if (!re) { re = new RegExp(`(^|[^a-z])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=[^a-z]|$)`, "gi"); DROP.set(name, re); }
+  return text.replace(re, "$1 ");
+};
+/** The US towns of their own whose names hold a listed city's, by the city, longest first: "Miami Beach", "North Miami"
+ *  and seven more Miami-Dade cities hold "Miami", "South San Francisco" holds "San Francisco", "North Las Vegas" holds
+ *  "Las Vegas", "West Sacramento" holds "Sacramento"; abroad, "North Bergen" (New Jersey) holds Bergen and
+ *  "Florence-Firestone" (Los Angeles County) Florence. Each is its own place, so it is that town and none of the bigger
+ *  city's steps apply. Until 2026-12-09 "Miami Beach, FL" was given the City of
+ *  Miami's certificate of use and business tax receipt, "South San Francisco, CA" San Francisco's business
+ *  registration, "Chicago Heights, IL" Chicago's business license and "West Sacramento, CA" Sacramento's business tax.
+ *  Read from the town list (src/forms/usplace.ts), so a town added there is never read as its neighbor. A neighborhood
+ *  inside the city ("South Boston", "East Austin") isn't a town of its own and still reads as the city. */
+type Town = (typeof KNOWN_TOWNS)[number];
+/** The runs of a name another name could be, word by word ("north miami beach": "north miami", "miami", "miami beach"
+ *  and the rest; every run of a Chinese name's characters). */
+const runs = (n: string): string[] => {
+  const out: string[] = [], letter = (c: string) => c >= "a" && c <= "z";
+  if (!/[a-z]/.test(n)) { for (let i = 0; i < n.length; i++) for (let j = i + 1; j <= n.length; j++) out.push(n.slice(i, j)); return out; }
+  const starts = [0], ends = [n.length];
+  for (let i = 1; i < n.length; i++) { if (!letter(n[i - 1]) && letter(n[i])) starts.push(i); if (letter(n[i - 1]) && !letter(n[i])) ends.push(i); }
+  for (const a of starts) for (const b of ends) if (b > a) out.push(n.slice(a, b));
+  return out;
+};
+const longest = (t: Town) => Math.max(...t.names.map(n => n.length));
+/** Every listed city with the towns inside its name, built once from the town list by each town name's runs (not by
+ *  testing every town against every city, which took 36 ms on the first place read). */
+let INSIDE: Map<City, Town[]> | undefined;
+const insideAll = () => {
+  if (INSIDE) return INSIDE;
+  const byAlias = new Map<string, City[]>(), m = new Map<City, Town[]>();
+  for (const x of CITIES) if (x.country !== "US" || x.state) for (const a of plainAliases(x)) byAlias.set(a, [...(byAlias.get(a) ?? []), x]);
+  for (const k of KNOWN_TOWNS) for (const n of k.names) for (const r of runs(n)) if (r !== n) for (const x of byAlias.get(r) ?? []) {
+    const own = plainAliases(x), l = m.get(x) ?? [];
+    if ((x.country !== "US" || k.state === x.state) && k.en !== x.en.toLowerCase() && !k.names.some(y => own.includes(y)) && has(n, r) && !l.includes(k)) m.set(x, [...l, k]);
+  }
+  for (const [x, l] of m) m.set(x, [...l].sort((a, b) => longest(b) - longest(a)));
+  return INSIDE = m;
+};
+const NONE: Town[] = [];
+const insideOf = (x: City): Town[] => insideAll().get(x) ?? NONE;
+/** One test for whether a place names any of the towns at all: most name none, and are read the plain way. */
+const anyNamed = (towns: Town[]) => {
+  const latin = [...new Set(towns.flatMap(t => t.names).filter(n => /[a-z]/.test(n)))].sort((a, b) => b.length - a.length), zh = towns.flatMap(t => t.names).filter(n => !/[a-z]/.test(n));
+  const re = latin.length ? new RegExp(`(^|[^a-z])(${latin.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})([^a-z]|$)`, "i") : undefined;
+  return (text: string) => !!re?.test(text) || zh.some(n => text.includes(n));
+};
+let INSIDE_NAMED: ((text: string) => boolean) | undefined;
+const insideNamed = (text: string) => (INSIDE_NAMED ??= anyNamed([...new Set([...insideAll().values()].flat())]))(text);
+/** New York City's, Los Angeles's ("LA") and Houston's own words, which the registry reads for their steps (placesOf). */
+const MAIN_CITY_WORDS = /\b(new york|manhattan|brooklyn|queens|bronx|staten island|flushing|astoria|long island city|elmhurst|los angeles|la|houston)\b/;
+/** Those cities themselves, in their own states: Houston, Texas is Houston. */
+const MAIN_SELF: Record<string, string> = { "new york": "NY", manhattan: "NY", brooklyn: "NY", queens: "NY", bronx: "NY", "staten island": "NY", flushing: "NY", astoria: "NY", "long island city": "NY", elmhurst: "NY", "los angeles": "CA", houston: "TX" };
+/** The towns of their own whose names hold another place's: a listed city's (insideOf), another state's ("Hawaiian
+ *  Gardens" holds Hawaii, "Virginia Gardens" Virginia), New York City's, Los Angeles's or Houston's ("Manhattan Beach",
+ *  "West New York", "La Puente", "La Mesa") or another country's ("West Jordan", "Mount Lebanon"), longest first. Until 2026-12-09 Hawaiian Gardens, CA was given Hawaii's LLC, general excise tax
+ *  and unemployment account beside California's, and Manhattan Beach, CA New York's LLC and New York City's certificate
+ *  of occupancy. */
+let HOLDING: Town[] | undefined, HELD_NAMED: ((text: string) => boolean) | undefined;
+/** A name that holds a country's without being it ("West Jordan", "Mount Lebanon"; "San Marino" and "New Brunswick" are
+ *  a country's and a province's own names, so they stay theirs). */
+const holdsCountry = (n: string) => { const k = countryNamed(n), hit = k && k.code !== "US" ? k.names.exec(n)?.[0]?.trim() ?? "" : ""; return !!hit && hit !== n && !regionOf(n); };
+const holding = () => HOLDING ??= KNOWN_TOWNS.filter(t => t.names.some(n => (MAIN_CITY_WORDS.test(n) && MAIN_SELF[n] !== t.state) || STATES.some(s => s.code !== t.state && s.names.test(n)) || holdsCountry(n))
+  || [...insideAll().values()].some(l => l.includes(t))).sort((a, b) => longest(b) - longest(a));
+const heldNamed = (text: string) => (HELD_NAMED ??= anyNamed(holding()))(text);
 /** Georgia the country, which shares its name with a US state: by its cities, its Chinese name, or said outright. */
 const GEORGIA_THE_COUNTRY = /\btbilisi\b|\bbatumi\b|\bkutaisi\b|republic of georgia|georgia \(country\)|格鲁吉亚|第比利斯/i;
 /** A country the registry has no forms for, as the registry names countries. Its code never joins the place's codes
@@ -581,7 +651,12 @@ export function worldPlaces(place: string): Place {
   // A city's names are compared the way the place is read: accents off. (Until 2026-12-01 "Düsseldorf", "Kraków",
   // "München" and "Århus" matched nothing and were planned as US addresses.) Where one name sits inside another
   // (柏林 in 都柏林, 尼斯 in 威尼斯), the longest name that matches wins; ties keep the list's order.
-  const reach = (x: City) => { let n = 0; for (const a of plainAliases(x)) if (a.length > n && has(w, a)) n = a.length; return n; };
+  // a town of its own whose name holds the city's is read out first ("Miami Beach" isn't Miami: KNOWN_TOWNS above)
+  const townIn = insideNamed(w);
+  const reach = (x: City) => {
+    let v = w; if (townIn) for (const t of insideOf(x)) if (!saidSt || t.state === saidSt) for (const nm of [...t.names].sort((a, b) => b.length - a.length)) v = drop(v, nm);
+    let n = 0; for (const a of plainAliases(x)) if (a.length > n && has(v, a)) n = a.length; return n;
+  };
   const hits = CITIES.filter(x => !usState || x.country === "US").map(x => [x, reach(x)] as const).filter(h => h[1] > 0).sort((a, b) => b[1] - a[1]).map(h => h[0]);
   // a country the place names beside the city's own name, read from its end, wins over a city of that name elsewhere.
   // Dec 5, the jurisdiction sweep: "San José, Costa Rica" was planned as San Jose, California (a California seller's
@@ -604,13 +679,23 @@ export function worldPlaces(place: string): Place {
   }
   // a country the registry holds forms for, else any country at all (src/geo/allCountries.ts): a place abroad is never
   // read as the United States because the registry has nothing there. Until 2026-12-03 it was, in 151 countries.
-  const country = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : namedIn(w) ?? COUNTRIES.find(x => x.code !== "US" && x.names.test(w)) ?? elsewhere(w));
+  // With no city read, the town of its own that the place names whose name holds another place's ("a cafe in Miami
+  // Beach", 迈阿密海滩, "Hawaiian Gardens", "West Jordan"): its state, and its county in placesOf. Its own name is read out
+  // before the country is: until 2026-12-09 "a business in West Jordan" (Utah) was planned in Jordan.
+  const held = city || !heldNamed(w) ? undefined : holding().find(t => (!saidSt || t.state === saidSt) && t.names.some(n => has(w, n)));
+  const cw = held ? held.names.reduce((v, n) => drop(v, n), w) : w;
+  const country = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : namedIn(cw) ?? COUNTRIES.find(x => x.code !== "US" && x.names.test(cw)) ?? elsewhere(cw));
+  const town = country && country.code !== "US" ? undefined : held;
+  // a state's name inside a town's ("Hawaiian Gardens", "Virginia, MN", "Nevada City, CA") isn't that state: where the
+  // place says its state, no other state's name counts, and the town's own name is read out first
+  const stateText = town ? town.names.reduce((v, n) => drop(v, n), local.toLowerCase()) : local;
   const codes: string[] = [];
   // a country with nothing in the registry adds no code: "IN" would be Indiana's, "GA" Georgia's, "MD" Maryland's
   if (country && !notHeld(country.code)) codes.push(country.code);
   if (country && EU_MEMBERS.includes(country.code)) codes.push("EU");
   if (city?.state) codes.push(city.state);
-  for (const s of STATES) if (s.names.test(local) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
+  for (const s of STATES) if ((!saidSt || s.code === saidSt) && s.names.test(stateText) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
+  if (town && !codes.includes(town.state)) codes.push(town.state);
   if (city) codes.push(city.code);
-  return { codes, country, city, known: !!city?.guide };
+  return { codes, country, city, known: !!city?.guide, ...(town ? { town: { en: town.en, state: town.state, names: town.names } } : {}) };
 }

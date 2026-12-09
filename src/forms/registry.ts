@@ -1,7 +1,7 @@
 import TIMES from "./times.json";
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
-import { WORLD_FORMS, unaccent, worldPlaces } from "./world";
+import { WORLD_FORMS, drop, unaccent, worldPlaces } from "./world";
 import { LOCAL_US } from "./local-us";
 import { BEACHHEAD } from "./beachhead";
 import { TOP_CITIES } from "./topcities";
@@ -972,10 +972,12 @@ const NYC = /\b(new york city|nyc|manhattan|brooklyn|queens|bronx|staten island|
     Brooklyn; 11004-11005 Glen Oaks and Floral Park, Queens). */
 const NYC_HOOD = /\b(jackson heights|forest hills|bayside|jamaica|corona|sunnyside|ridgewood|woodside|rego park|fresh meadows|whitestone|college point|williamsburg|bushwick|bensonhurst|bay ridge|park slope|greenpoint|harlem|tribeca|soho|chelsea|midtown|financial district|lower east side|upper (east|west) side)\b/;
 function inNYC(w: string, ny: boolean): boolean {
-  if (NYC.test(w) || /\bnew york,?\s*(ny|new york)\b/.test(w)) return true;
   if (!ny) return false;
+  if (NYC.test(w) || /\bnew york,?\s*(ny|new york)\b/.test(w)) return true;
   return /\b(10[0-4]\d\d|11[1-4]\d\d|116\d\d|1100[45])(-\d{4})?\b/.test(w) || NYC_HOOD.test(w);
 }
+/** Los Angeles by name: "LA" alone, before a comma or one of the words said of the city ("LA County", "the LA area"). */
+const LA_SAID = /los angeles|洛杉矶|\bla\b(?![\s-]+(?!(county|area|based|metro|region)\b)[a-z\u00c0-\u024f])/;
 /** Places in unincorporated Clark County, Nevada (licensed by the county, not a city): the Strip and the towns around it. */
 const CLARK_UNINCORPORATED = /\b(paradise|spring valley|enterprise|winchester|sunrise manor|whitney|summerlin south|unincorporated clark|las vegas (blvd|boulevard) s(outh)?|the strip)\b|拉斯维加斯大道/;
 /** Where it is: the jurisdictions whose forms apply, at home and abroad. */
@@ -989,14 +991,23 @@ export function placesOf(place: string): Where[] {
   const up = abroad ? undefined : usPlace(where);
   const loc = (up?.locality ?? where).toLowerCase(), city = up?.city?.toLowerCase();
   if (!abroad) {
-    const ny = NYC.test(loc) || /,\s*ny\b|new york|纽约/.test(loc) || up?.state === "NY";
+    // the state the place says it is in, else its town's (src/forms/world.ts, holding): another place's name inside it
+    // isn't that place. Until 2026-12-09 "Manhattan Beach, CA" and "Manhattan, KS" took New York's and New York City's
+    // steps, "Houston, MO" the City of Houston's, "California, MD" California's and "Los Angeles, TX" Los Angeles's
+    // ("a cafe in East Los Angeles" is that town, so its name is read out first)
+    const said = up?.state ?? world.town?.state, at = world.town ? world.town.names.reduce((v, n) => drop(v, n), loc) : loc;
+    const ny = said ? said === "NY" : NYC.test(at) || /,\s*ny\b|new york|纽约/.test(at);
     if (ny) out.push("NY");
-    if (inNYC(loc, ny)) out.push("NYC");
-    if (up?.state === "CA" || /,\s*ca\b|california|加州|los angeles|洛杉矶|san francisco|\bsf\b|旧金山|san jose|圣何塞|irvine|arcadia|alhambra|san gabriel/.test(loc)) out.push("CA");
-    // the City of Los Angeles itself (its own business tax, LADBS and alcohol CUP); other county cities get the county's steps
-    if (city ? /^(los angeles|la)$/.test(city) : /los angeles|洛杉矶|\bla\b/.test(loc)) out.push("LA", "LAC");
-    if (up?.state === "TX" || (!up?.state && /texas|德州|houston|休斯顿|dallas|达拉斯|austin|奥斯汀/.test(loc))) out.push("TX");
-    if (city ? city === "houston" : /houston|休斯顿/.test(loc)) out.push("HOU");
+    if (inNYC(at, ny)) out.push("NYC");
+    // the City of Los Angeles itself (its own business tax, LADBS and alcohol CUP); other county cities get the county's
+    // steps. "LA" is the city only when no other word of the name follows it ("La Jolla" is San Diego's, "La Crosse" is in
+    // Wisconsin), and the city is in California: until 2026-12-09 "a cafe in La Jolla" took the City of Los Angeles's
+    // business tax, and "a restaurant in LA" got Los Angeles's steps without California's.
+    const la = (!said || said === "CA") && (city ? /^(los angeles|la)$/.test(city) : LA_SAID.test(at));
+    if (said ? said === "CA" : la || /,\s*ca\b|california|加州|los angeles|洛杉矶|san francisco|\bsf\b|旧金山|san jose|圣何塞|irvine|arcadia|alhambra|san gabriel/.test(at)) out.push("CA");
+    if (la) out.push("LA", "LAC");
+    if (said ? said === "TX" : /texas|德州|houston|休斯顿|dallas|达拉斯|austin|奥斯汀/.test(at)) out.push("TX");
+    if ((!said || said === "TX") && (city ? city === "houston" : /houston|休斯顿/.test(at))) out.push("HOU");
   }
   // an address whose ZIP lies outside the city it's mailed as (30341 "Atlanta" is Chamblee) doesn't take that city's own
   // steps (src/forms/usplace.ts, ZIP)
@@ -1005,8 +1016,8 @@ export function placesOf(place: string): Where[] {
   if (!abroad) {
     // the county whose health department, business tax or building office applies (src/forms/usplace.ts); a city that
     // runs its own health department (Pasadena, Long Beach, Berkeley) doesn't take the county's food steps
-    const st = up?.state ?? world.city?.state;
-    const c = up?.county ? up : world.city?.state && !outside ? countyFor(world.city.en, world.city.state) : undefined;
+    const st = up?.state ?? world.city?.state ?? world.town?.state;
+    const c = up?.county ? up : world.city?.state && !outside ? countyFor(world.city.en, world.city.state) : world.town ? countyFor(world.town.en, world.town.state) : undefined;
     if (c?.county && !c.ownHealth && !out.includes(c.county.code)) out.push(c.county.code);
     if (c?.county?.code === "LAC" && c.unincorporated) out.push("LACU");
     // Louisiana's postal code is the City of Los Angeles's code here ("LA"), so Louisiana's own filings are under "LOU"
@@ -1042,13 +1053,13 @@ export function placeInfo(place: string) {
   // a city counts as covered only when the library actually holds its own steps: a city-level form for the place, or a
   // form filed under the city's own code (Arlington's and Fairfax County's are county-run). The hand-set "guide" flag
   // alone used to hide a city whose forms were missing, so it got neither its steps nor a row saying whom to ask.
-  const places = us ? placesOf(place) : [], st = us ? usPlace(where).state ?? p.city?.state : undefined;
+  const places = us ? placesOf(place) : [], st = us ? usPlace(where).state ?? p.city?.state ?? p.town?.state : undefined;
   const own = !us || FORMS.some(f => places.includes(f.where) && f.where !== "US" && (f.where === p.city?.code || (f.where !== st && f.level === "city")));
   // a territory that is its own city (Hong Kong, Macau, Singapore) has no level below its government: where the library
   // holds its forms, its local steps are held. Until Dec 5 Macau's plan said "Macau's own local permits aren't in the
   // library yet" over the Municipal Affairs Bureau's own licences.
   const territory = !!p.country && TERRITORIES.has(p.country.code) && FORMS.some(f => f.where === p.country!.code);
-  return { country: p.country?.code ?? (us ? "US" : undefined), city: p.city, local: (p.known || usLocal || territory) && own, currency: p.country?.currency ?? "USD" };
+  return { country: p.country?.code ?? (us ? "US" : undefined), city: p.city, ...(p.town ? { town: { en: p.town.en, state: p.town.state } } : {}), local: (p.known || usLocal || territory) && own, currency: p.country?.currency ?? "USD" };
 }
 
 /** A form of a US jurisdiction (priced in dollars) at a place abroad: Israel's country code is also Illinois's, so

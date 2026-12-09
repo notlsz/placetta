@@ -48,6 +48,9 @@ a change, are in the library but not in every plan. Everything else is the secon
   the same afternoon; a property holds the two to name the same country for every name either knows.
 - `src/forms/world.ts` `worldPlaces`: a place abroad is that country even when the registry holds nothing there. A
   country's code never passes for a US state's (India is IN and so is Indiana); a US state named in the place wins.
+- `src/forms/world.ts` towns: a US town of its own whose name holds another place's ("Miami Beach", "Manhattan Beach",
+  "Hawaiian Gardens", "North Bergen", "West Jordan") is that town, read from the town table (`KNOWN_TOWNS`,
+  src/forms/usplace.ts), never the city, state or country inside its name.
 - `src/plan/line.ts` `farPlace`, `farIn`: sign-up reads a place with the plan engine's own reader, so what starts an
   account is what the plan is made for. A cuisine is not a place ("Thai restaurant", 韩国料理店).
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
