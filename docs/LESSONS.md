@@ -7690,3 +7690,7 @@ almost nothing for, so a place with two national rows got no local row.
   there, claiming nothing, however many national rows it holds.
 - The 25 are a gate: `npm run test:qa25` (in CI) wants each from the agency's own page, or a row naming who to ask
   where no page could be read, and no US row in 20 places abroad.
+- A new library row can stop matching a check written for the row it replaces. Texas's "money transmission licence"
+  missed the release set's `money transmitter`, and the UK's "payment institution licence" missed the sweep's money
+  floor; neither caught it until `npm run test:jurisdictions` ran. Before a pull request that adds forms, run every
+  suite in ci.yml that needs no browser, not only the ones the change seems to touch.
