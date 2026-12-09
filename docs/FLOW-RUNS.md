@@ -268,6 +268,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: the sweep no longer lists a page the re-read reads, when it gets only a script shell
+
+Every night since Dec 2 the quality sweep listed Sweden's company registry page (se-verksamt) and Indiana's business
+code PDF (in-llc-form, in-corp-form, in-llc-qualify, in-llp-form) as "draws itself by script" for a person to open,
+though the proof re-read's own reader found each sentence on the same day (scripts/eval/proof-log.json, Dec 8): the
+sweep's reader is served a short page with only a script, and the re-read's is served the page. The sweep now takes the
+re-read's day for a sentence it found (src/qa/sweep.ts `browserSeen`, `reread`): on a script shell it stays quiet until
+three weeks before the sentence would lapse, then lists it with that day. A long page without the sentence, and a page
+with no script that no longer says it, are still changed rules, and a sentence the re-read never found is still listed.
+Of the 2,343 sentences the re-read found, a sample of 83 (every 25th, and the five listed each night) reads quiet on
+a script shell now and was listed before. Shanghai's page (cn-open-sh) goes quiet too, on the day the re-read last
+found it (Dec 6; a bot wall since): it is listed again three weeks before it would lapse if the wall stays
+(docs/LESSONS.md, 2026-12-09).
+
 ### 2026-12-09: the nightly re-read no longer calls a sentence only a browser can see changed
 
 The quality sweep of Dec 8 went red on Guangdong's portal: its quote is drawn by script, so the sweep's plain reader

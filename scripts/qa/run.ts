@@ -46,7 +46,8 @@ async function pool<T>(items: T[], n: number, f: (x: T) => Promise<void>) {
 
 const SEEN = CHECKS as Record<string, string>;
 const lastSeen = (url: string, quote: string) => SEEN[`${url}\n${quote}`] ?? today;
-// a sentence the proof log saw only in a browser is judged by that day, never read as changed (src/qa/sweep.ts)
+// a sentence the proof log saw only in a browser is judged by that day, never read as changed, and one the re-read's own
+// reader found is judged by its day when this reader gets only a page drawn by script (src/qa/sweep.ts)
 const byBrowser = browserSeen(PROOF_LOG as Parameters<typeof browserSeen>[0]);
 
 if (all || arg("--sweep")) {

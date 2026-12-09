@@ -5768,3 +5768,22 @@ passes the new one. The bleed is the phone page's own 18px. Documents' and Work'
 - Before a push that changes how a page looks, run both passes: `node scripts/fit-check.mjs` and `--align`.
 - A row that runs to the screen's edge through the page's padding uses that padding's own value (18px on a phone).
 - A row that is meant to scroll sideways says so with `data-hscroll`; one that doesn't is a fault.
+
+## 2026-12-09: the sweep listed five pages each night that the re-read reads
+
+**What happened.** From 2026-12-02 every nightly quality sweep listed Sweden's company registry page and Indiana's
+business code PDF (four rows) as "the page draws itself by script" for a person to open. Each night the proof re-read
+found every one of those sentences on the same page (scripts/eval/proof-log.json, method curl). A person was asked to
+open five pages that were fine, every night, and a listing that never changes teaches its reader to skip it.
+
+**Why.** The two readers are served differently: the sweep's reader gets a short page with only a script (310 and 71
+characters of words), the re-read's gets the page. The sweep took the proof log's day only for a sentence a browser
+or WebFetch had read (2026-12-09, Guangdong), not for one the re-read's own reader had found.
+
+**Fix.** src/qa/sweep.ts `browserSeen` carries the re-read's day for every sentence it found (`reread`); on a page
+that gives this reader only a script, `sweepFinding` judges the sentence by that day: quiet, then listed three weeks
+before it would lapse, with the day. A long page without the sentence, and a page with no script that no longer says
+it, are still changed rules, and a sentence the re-read never found is still listed.
+
+**Rule.** When one of Placetta's readers finds a sentence and another gets only a script shell from the same page,
+the failure is about the reader, not the rule; the sentence is judged by the day it was found. A nightly listing names only what needs a person.

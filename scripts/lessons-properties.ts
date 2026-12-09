@@ -373,6 +373,35 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   });
 }
 
+// 2026-12-09: every night since Dec 2 the sweep listed Sweden's company registry page and Indiana's code PDF (four
+// rows) as "draws itself by script" for a person to open, though the re-read's own reader found each sentence there
+// the same day: the sweep's reader is served a script shell. A sentence the re-read found is judged by the re-read's day
+// when this reader gets only a page drawn by script: quiet, then flagged three weeks before it lapses. A page with no
+// script that no longer says it, and a long page without it, are still changed rules; a sentence the re-read never
+// found is still listed.
+{
+  const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as Parameters<typeof browserSeen>[0];
+  const seenBy = browserSeen(log), browserKeys = new Set(log.filter(e => e.found && /^(browser|webfetch)$/.test(e.method ?? "")).map(e => `${e.read}\n${e.quote}`));
+  const day = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const SHELL = "<html><body><div id=app></div><script src=/app.js></script></body></html>", LONG = `<html><head><script>window.__APP__ = {};</script></head><body>${PAD()}</body></html>`;
+  const latest = new Map<string, { read: string; quote: string; checked: string }>();
+  for (const e of log) if (e.found && e.method === "curl" && e.quote.length >= 10 && !browserKeys.has(`${e.read}\n${e.quote}`) && e.checked > (latest.get(`${e.read}\n${e.quote}`)?.checked ?? "")) latest.set(`${e.read}\n${e.quote}`, e);
+  // a sample across the log: every 25th sentence, and the five the sweep listed each night
+  const named = ["https://bolagsverket.se/foretag/aktiebolag/startaaktiebolag.html", "https://iga.in.gov/ic/2026/Title_23/Article_0.5/Chapter_9.pdf"];
+  const sample = [...latest.values()].filter((e, i) => i % 25 === 0 || named.includes(e.read));
+  forEvery("sweep: a sentence the re-read found is not listed when the sweep's reader gets only a script shell; it is flagged three weeks before it lapses", sample, e => {
+    const p = seenBy({ id: "x", url: e.read, quote: e.quote, checked: e.checked }), at = (n: number, text: string) => sweepFinding(p, { status: 200, text }, day(e.checked, n), 90);
+    const quiet = at(1, SHELL), soon = at(70, SHELL), plain = at(1, PAD()), long = at(1, LONG);
+    return (p.reread === e.checked && quiet === null && soon?.kind === "unreachable" && soon.severity === "medium" && /stops being stated in 20 days/.test(soon.repro)
+      && plain?.kind === "drift" && long?.kind === "drift") || `${e.read}: ${[quiet, soon, plain, long].map(f => f ? f.kind + "/" + f.severity : "none").join(", ")}`;
+  });
+  forEvery("sweep: a sentence the re-read never found is still listed when the page draws itself by script", [["2026-12-09", "a sentence no reader has found here"]], ([d, quote]) => {
+    const f = sweepFinding(seenBy({ id: "x", url: "https://example.gov/never-read", quote, checked: d }), { status: 200, text: SHELL }, day(d, 1), 90);
+    return (f?.kind === "unreachable" && f.severity === "medium" && /draws itself by script/.test(f.repro)) || JSON.stringify(f);
+  });
+  forEvery("sweep: Sweden's and Indiana's sentences, listed each night until Dec 9, carry the re-read's reading", named, u => sample.some(e => e.read === u) || `${u}: the re-read has no curl reading of it in scripts/eval/proof-log.json`);
+}
+
 // 2026-12-05: Thailand's Revenue Department answered its VAT page's address with the page on some requests and its own
 // "404" page on others, seconds apart. One retry called it gone on one run in three, and the page went on and off the
 // moved list with each run. A sentence found before whose page now calls itself not found is asked a few more times
