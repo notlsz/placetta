@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { useEffect, useRef, useState } from "react";
 import { networkView } from "./cloud/api";
 import { demoNetwork, lessonKeys, rank, type NetworkView } from "./learning";
@@ -37,7 +38,7 @@ function Card({ s }: { s: Skill }) {
       </div>
       <p className="pb-d">{b(s.description)}</p>
       <p className="pb-m">
-        {steps ? <span>{zh ? `${steps} 步` : `${steps} steps`}</span> : null}
+        {steps ? <span>{zh ? `${steps} 步` : nOf(steps, "step")}</span> : null}
         {s.done?.length ? <span><I.check />{zh ? `${s.done.length} 项完成标准，独立检查核对` : `${s.done.length} done checks, verified by a separate reviewer`}</span> : null}
         {files.length ? <span>{zh ? `工具箱 ${files.length} 个文件` : `${files.length} files in its toolbox`}</span> : null}
       </p>

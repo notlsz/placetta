@@ -23,7 +23,7 @@
 
 /* ------------------------------------------------------------------ sections */
 .settings .sg, .settings .sg.embed { padding: 0; border-radius: 0; background: none; box-shadow: none; scroll-margin-top: 24px; }
-.settings .set-col > .sg ~ .sg { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+.settings .set-cat > .sg ~ .sg { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
 .settings .sg h2, .settings .embed-h h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); }
 .settings .sg-note, .settings .embed-h p { margin: 0 0 8px; max-width: 62ch; font-size: 13.5px; line-height: 1.5; color: var(--ink3); }
 .settings .sg > .sg-note:last-child { margin-bottom: 0; }

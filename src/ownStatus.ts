@@ -2,6 +2,7 @@
    functions Home, Stores and Deadlines call (todos, openingOf, openingPath), so the answer can't disagree with the
    screens. Pure and shared: the sample's agent (src/agent.ts) answers from it, and so does the instant lane
    (src/instantLane.ts), which gives this answer on a live workspace with no model call. */
+import { nOf } from "./count.ts";
 import { B, type Application, type Bi, type Store, type Workspace } from "./model";
 import { fmtDay } from "./time";
 import { hingeSay, openingOf, openingPath } from "./smart";
@@ -62,7 +63,7 @@ export function ownStatus(w: Workspace, text: string, today: string, o: { strict
       if (missing.length <= 2 && en.join(" and ").length <= 36) return B(`needs your ${en.join(" and ")}`, `需要您的${zh.join("和")}`);
       // many of one kind ("2 of 6 cards in") says it better than a count of documents
       if (missing.length > 2 && a.next) return B(lower(first(a.next).en), first(a.next).zh);
-      return B(`needs ${missing.length} documents from you`, `需要您提供 ${missing.length} 份文件`);
+      return B(`needs ${nOf(missing.length, "document")} from you`, `需要您提供 ${missing.length} 份文件`);
     }
     // a name written as a title ("Articles of Organization", "Application for Employer Identification Number") keeps its capitals
     if (dep) return B(`waits on the ${/\s[A-Z][a-z]/.test(dep.name.en.replace(/\([^)]*\)/g, "")) ? dep.name.en : lower(dep.name.en)}`, `等${dep.name.zh}`);

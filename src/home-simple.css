@@ -192,7 +192,7 @@
 
 /* Settings (Rams, Ive): space between groups instead of rules; the accent color reads as a row, with its color; the
    data-handling note lives in Privacy and data, not under every page of Settings */
-.settings .set-col > .sg ~ .sg { margin-top: 48px; padding-top: 0; border-top: 0; }
+.settings .set-cat > .sg ~ .sg { margin-top: 48px; padding-top: 0; border-top: 0; }
 .settings .sg-fold > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; }
 .settings .sg-fold > summary::-webkit-details-marker { display: none; }
 .settings .sg-fold > summary h3 { flex: 1; margin: 0; font-size: 15px; font-weight: 500; color: var(--ink); }
@@ -371,7 +371,7 @@
 /* Odelia's cloud on her first line, not a line of its own: the first line of her answer starts after it */
 .page.odelia .answer { padding-left: 36px; }
 .page.odelia .answer > .ans-bot { position: absolute; left: 0; top: -2px; margin: 0; } /* Dec 2: was left -2px, which the feed clipped by 2px */
-.settings .set-col > .sg:first-child + .sg { margin-top: 48px; }
+.settings .set-cat > .sg:first-child + .sg { margin-top: 48px; }
 
 /* round 13: the approval reads like the agency's stamp, white with the seal in Placetta blue; Licenses' table shares
    the title's left edge */

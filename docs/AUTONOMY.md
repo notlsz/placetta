@@ -43,14 +43,11 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
-   with their condition. Tables outside are done in every city the library holds a form for (`life-outdoor`), and New
-   York City's Place of Assembly certificate at 75 or more inside (`life-assembly`, nyc-paco, 2026-12-09), and San
-   Francisco's grease capturing equipment for a kitchen that cooks (`sf-grease-*` in src/forms/kinds.ts, 2026-12-09).
-   Next: live entertainment and valet (Los Angeles Police Commission), San Francisco's change of use when the space
-   wasn't a restaurant, and grease in Los Angeles and San José: LA Sanitation's site refuses curl (403) and no FOG page
-   of its was found by search on Dec 9 (read it in a browser); San José's food service page (Environmental Services)
-   names records inspectors ask for but no equipment or permit requirement, so nothing is said there until a page does.
+1. Grease in Los Angeles and San José, the last of restaurants' conditional permits (done: tables outside, New York City's
+   and San Francisco's place of assembly, San Francisco's grease, change of use and live entertainment, Los Angeles's
+   Police Commission permits). LA Sanitation's site refuses curl (403) and no FOG page of its was found by search on Dec 9
+   (read it in a browser); San José's food service page (Environmental Services) names records inspectors ask for but no
+   equipment or permit requirement, so nothing is said there until a page does.
 2. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
 3. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
@@ -80,13 +77,52 @@ item in a row on one axis, one focus per screen).
 11. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
     that city who asks about it gets the proposal from license_rules as the page to re-read that day (never a claim), so
     her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
-12. Seats decide the assembly certificate: a plan that knows its seats (the intake, or the floor plan the plan check
-    reads) makes New York City's Place of Assembly certificate a step at 75 or more inside and drops the line below
-    that, so the owner never has to judge the condition. San Francisco's sf-fire-assembly is a step in every San
-    Francisco restaurant plan today, a 12-seat café included: read the Fire Code's own occupant count on sf-fire.org that
-    day and make it the same kind of condition.
+12. San Francisco's chain store affidavit in a one-store plan: sf-formula-retail is a step in every San Francisco
+    restaurant and shop plan, while its own plain words say "Only for chains with 11 or more other locations" and the
+    plan also says it as a condition (life-formula-retail). The City's construction page says who changes a property's
+    use "must fill out our Affidavit for Formula Retail Establishments", and Planning's says it accompanies any tenant
+    improvement permit. Read both again that day and settle it: if every building permit takes it, one step in true
+    words and no condition line; if only chains do, a condition and no step.
+13. Conditions the plan can read instead of saying "if": a business whose words, intake or menu already say it has live
+    music, shows or valet ("jazz bar", "valet available" on its Google Business Profile or website) gets Los Angeles's
+    Police Commission permit as a step, not an "if you plan" line, the way a patio turns Palo Alto's parklet line into a
+    step. Read each attribute's name on the connected app's own docs that day before matching it.
+14. Seats from what's already on file: the floor plan Odelia reads and a "Seats" fact count when she maps a business
+    (src/live.ts find_official_forms), but a plan made before the seats were known keeps its condition. When the Seats
+    fact arrives, add the place of assembly permit to that store's plan by itself, with an Update saying why, and keep
+    seats per store so a business with several locations counts too (src/plan/seats.ts seatsFact).
+15. Live music in San Francisco from the words: "jazz bar" or "karaoke" makes the Limited Live Performance permit a step,
+    as item 13 does for Los Angeles, with the City's own exemptions (recorded music, an unamplified solo performer
+    indoors before 10 p.m.) read that day.
 
 ## Log
+
+- 2026-12-09 17:00 UTC, autonomy builder: seats decide the place of assembly permit, and a San Francisco space that wasn't
+  a restaurant (items 12 and 1). A 12-seat café in San Francisco is no longer told to file the Fire Department's permit
+  and pay its $446: the City's guide asks for it when "50 people or more will gather in your business at any time", so it
+  is a line with that count, and a step only when the words, the floor plan on file or the owner say enough seats ("60-seat
+  restaurant", "80座火锅店"; New York City's certificate at its own 75; src/plan/seats.ts). A restaurant, tea or coffee
+  shop there also hears that taking a space that wasn't a restaurant is a change of use, and that regular live
+  entertainment takes the Entertainment Commission's permit. All three sentences were read on sf.gov through curl and
+  found again by proof-read.py that day. Before: 15 steps and $3,268 in published fees for a small San Francisco
+  restaurant, with no line on either; after: 14 steps and $2,822. Tests: 31 checks in test:plan and two properties in
+  test:lessons, plus a lesson. Sign-up seen at 375, 768 and 1280 in English and Chinese. Score 9.3 against Harvey's and
+  Legora's checklists (rule, condition, source): the count now decides when it's known, but seats learned later don't
+  yet add the step (item 14). The abroad walk still looked for the old Licenses table (gone since cf211f5), so it opened
+  no row; it now reads the new list.
+
+- 2026-12-09 13:00 UTC, autonomy builder: entertainment and valet in Los Angeles (item 1, its Police Commission part). A
+  restaurant there no longer has to find out by itself that shows or entertainment take the Board of Police
+  Commissioners' café entertainment permit, and that a valet company at its door must hold the Commission's permits: its
+  plan says both, each with its condition, quoted from the LAPD's own pages (the Permit Processing Section's list and the
+  Commission's valet notice, read through curl and found again by proof-read.py that day; `la-police-entertainment` for
+  restaurants, cafés, tea shops and bakeries, `la-police-valet` for restaurants; never for Louisiana's "LA", Pasadena or
+  a shop; withheld past 90 days unread). Before: 0 Police Commission lines in a Los Angeles food plan; after: 2 for a
+  restaurant, 1 for a café. Tests: 7 checks in test:plan, 4 of which fail without it; agent-run 4.50 MB. Score 9.0
+  against Harvey's and Legora's checklists (rule, condition and source): the owner still judges whether the condition
+  holds; item 13 lets what the business already says decide. CI then found test:accuracy red: lapdonline.org wasn't on
+  the eval's official hosts (added, with the City's own directory as evidence), and a property in test:lessons and a
+  lesson now hold every kind fact to an official host.
 
 - 2026-12-09 09:00 UTC, autonomy builder: grease in San Francisco (item 1, its grease part). A restaurant there no
   longer has to find out by itself that a kitchen that cooks must install a grease trap or interceptor under the FOG

@@ -94,16 +94,20 @@ function licensesTests(ok: Ok) {
   };
   for (const lang of ["en", "zh"] as Lang[]) {
     const h = renderP("todo", lang);
-    const you = h.indexOf("who-you"), od = h.indexOf("who-odelia"), ag = h.indexOf("who-agency"), ap = h.indexOf("who-approved");
+    // every license on one line (Dec 9, round 2): its name, the time left and the next step, in groups by whose turn
+    // it is, the owner's first; the first row's button is the one dark button
+    const you = h.indexOf("lg-g lg-you"), od = h.indexOf("lg-g lg-odelia"), ag = h.indexOf("lg-g lg-agency"), ap = h.indexOf("lg-g lg-done");
     ok(you > 0 && you < od && od < ag && ag < ap, `${lang}: your turn first, then Odelia, the agency, approved`, [you, od, ag, ap]);
-    ok(count(h, /class="tr row/g) === SAMPLE_WS.apps.length, `${lang}: every license is on the one list`, count(h, /class="tr row/g));
-    ok(!h.includes(S.nav_filed[lang] + "<") && renderP("filed", lang) === h, `${lang}: no Filed tab; its old address opens the same list`);
-    // one step at a time (Dec 9): the page leads with one card and one primary button, the rest follow in order, and the
-    // whole list is rendered but closed, one tap away
-    ok(count(h, /class="pill ink lf-go"/g) === 1 && h.indexOf("lf-card") < h.indexOf("apps-t"), `${lang}: Licenses leads with one step and one primary button`, count(h, /class="pill ink lf-go"/g));
-    ok(/class="lf-all" hidden=""/.test(h) && h.includes('aria-expanded="false"'), `${lang}: the whole list is closed under it, one tap away`);
-    ok(h.includes(lang === "en" ? "Next for you" : "下一步") && h.includes(lang === "en" ? "Then, in order" : "之后，按先后顺序"), `${lang}: the card and the steps after it are named`);
-    ok(!/[·•—]/.test(h.slice(h.indexOf('class="lf"'), h.indexOf("lf-all"))), `${lang}: no dot separators or em dashes in the focus`);
+    ok(count(h, /class="lg-row/g) === SAMPLE_WS.apps.length, `${lang}: every license is on the one list`, count(h, /class="lg-row/g));
+    // the tab bar only: a filed license's row says "Filed" where its deadline would be
+    const tl = h.indexOf('role="tablist"'), tabsHtml = tl < 0 ? "" : h.slice(tl, h.indexOf("</nav>", tl));
+    ok(tabsHtml.length > 0 && !tabsHtml.includes(S.nav_filed[lang] + "<") && renderP("filed", lang) === h, `${lang}: no Filed tab; its old address opens the same list`);
+    ok(h.includes(`class="lg-due none">${S.nav_filed[lang]}<`), `${lang}: a filed license says so where its deadline would be`);
+    ok(count(h, /class="pill ink lg-do lg-go"/g) === 1 && /^class="lg-row lg-lead"/.test(h.slice(h.indexOf('class="lg-row'))), `${lang}: one dark button, on the first row`, count(h, /class="pill ink lg-do lg-go"/g));
+    ok(count(h, /class="lg-due/g) === SAMPLE_WS.apps.length && count(h, /class="lg-next"/g) === SAMPLE_WS.apps.length, `${lang}: each row says its time left and its next step`);
+    ok(h.includes(lang === "en" ? ">Due<" : ">期限<") && h.includes(lang === "en" ? ">Next step<" : ">下一步<"), `${lang}: the columns are named once`);
+    ok(!h.includes("lf-all") && !h.includes("apps-t"), `${lang}: nothing folded away, no second table`);
+    ok(!/[·•—]/.test(h.slice(h.indexOf('class="lg"'), h.indexOf("pm-foot"))), `${lang}: no dot separators or em dashes in the list`);
   }
   ok(ROLES.length >= 7 && new Set(ROLES.map(r => r.id)).size === ROLES.length, "seven jobs, each its own");
   for (const r of ROLES) for (const lang of ["en", "zh"] as Lang[]) {

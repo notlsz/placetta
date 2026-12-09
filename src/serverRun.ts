@@ -8,6 +8,7 @@ import { answersHash, refreshForms, type FilledCopy } from "./forms/versions";
 import type { Lang } from "./i18n";
 import type { Workspace } from "./model";
 import { clean, honest, makeTools, messagesModel, official, outOfSteps, rules, runAll, runTool, type Block, type Made, type Role, type Services, type Source, type Tool, type Turn } from "./live";
+import { withLearned } from "./prompt/learned";
 import { groupOf, groupsFor, toolLoader } from "./toolIntent";
 import { instantAnswer } from "./plan/instant";
 import { instantLane } from "./instantLane";
@@ -587,7 +588,8 @@ async function roundsLoop(o: {
   const memNote = memOut.note ??= o.child ? "" : commandNote(o.memory, st.request ?? "", memOut, { runId: o.runId, remote: isRemote(o.channel), now: new Date().toISOString() });
   // no credential ever goes into a prompt, whatever the workspace or its memory holds (src/security/secrets.ts): every
   // segment is scrubbed before it's laid out, so the cache breakpoints still fall where they should
-  const instructions = rules(o.ws(), o.lang, o.account, o.research !== false, o.svc?.connected() ?? [], true, { me, names: tools.map(t => t.name) });
+  // the rules Odelia learned from her own evaluation follow her instructions, when a person has approved any (src/prompt/learned.ts)
+  const instructions = withLearned(rules(o.ws(), o.lang, o.account, o.research !== false, o.svc?.connected() ?? [], true, { me, names: tools.map(t => t.name) }));
   /** What the model wrote, safe to show: no link that can carry data out, and never a recital of Odelia's own
    *  instructions, whatever a prompt injection talked the model into (src/security/output.ts). */
   const safeOut = (t: string) => withoutInstructions(sanitizeOutput(t).text, instructions, o.lang === "zh" ? "zh" : "en").text;

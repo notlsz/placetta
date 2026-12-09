@@ -202,7 +202,7 @@
     "id": "wi-datcp-plant", "form": "Food Processing Plant License (Wis. Admin. Code ch. ATCP 70)",
     "title": { "en": "Wisconsin food processing plant license", "zh": "威斯康星州食品加工厂执照" },
     "agency": { "en": "Wisconsin Department of Agriculture, Trade and Consumer Protection (DATCP), Division of Food and Recreational Safety", "zh": "威斯康星州农业、贸易与消费者保护厅（DATCP）食品与休闲安全处" },
-    "level": "state", "where": "WI", "segments": ["seller"], "needs": { "food": true }, "method": "pdf_mail", "order": 46,
+    "level": "state", "where": "WI", "segments": ["seller", "warehouse"], "needs": { "food": true }, "needsBy": { "warehouse": { "manufactures": true } }, "method": "pdf_mail", "order": 46,
     "how": { "en": "A business that makes or packs food to sell mainly through wholesale distribution holds a food processing plant license from DATCP.", "zh": "生产或包装食品并主要通过批发渠道销售的企业，须持有 DATCP 签发的食品加工厂执照。" },
     "url": "https://datcp.wi.gov/Pages/Licenses_Permits/FoodLicenses.aspx", "info": "https://datcp.wi.gov/Documents/WIFoodProcessingFoodSalesRequirements.pdf",
     "fee": null, "feeNote": { "en": "From $95 to $835 a year by annual production and whether the food is potentially hazardous or canned (DATCP's fee schedule).", "zh": "每年 95 至 835 美元，按年产值以及是否为易腐危害性食品或罐头食品确定（DATCP 收费表）。" },

@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import type { OrbState } from "thinking-orbs";
 import { asksFromApps } from "./askParse";
 import { nextAction, progress, reconcile } from "./jobs";
@@ -637,7 +638,7 @@ function storeTool(ctx: Context, text: string): Plan | null {
     const fresh = plans.filter(p => !stores.some(st => st.address.trim().toLowerCase() === p.row.address.trim().toLowerCase()));
     const made = add ? toWorkspace(fresh, stores) : null;
     const fees = (p: (typeof plans)[number]) => p.fees ? B(`${money(p.fees)} in published agency fees${p.varies ? `, ${p.varies} more set by the agency` : ""}`, `公布的机构规费 ${money(p.fees)}${p.varies ? `，另有 ${p.varies} 项由机构核定` : ""}`) : B("fees set by each agency", "规费由各机构核定");
-    const each = plans.slice(0, 6).map(p => B(`${p.row.name}: ${p.forms.length} forms, ${fees(p).en}${p.fileFirst ? `; the first filed by ${fmtDay(p.fileFirst, "en", true)}` : ""}${p.late ? `; ${p.late} already past their file-by day` : ""}.`,
+    const each = plans.slice(0, 6).map(p => B(`${p.row.name}: ${nOf(p.forms.length, "form")}, ${fees(p).en}${p.fileFirst ? `; the first filed by ${fmtDay(p.fileFirst, "en", true)}` : ""}${p.late ? `; ${p.late} already past their file-by day` : ""}.`,
       `${p.row.name}：${p.forms.length} 份表格，${fees(p).zh}${p.fileFirst ? `；最早须在${fmtDay(p.fileFirst, "zh", true)}前提交` : ""}${p.late ? `；${p.late} 项已过提交日` : ""}。`));
     return reply([S("searching", `Planning ${plans.length} new store${plans.length === 1 ? "" : "s"} from the registry`, `按登记库规划 ${plans.length} 家新门店`, "plan_stores")],
       [...each, ...(plans.length > 6 ? [B(`And ${plans.length - 6} more in the plan.`, `另有 ${plans.length - 6} 家在规划中。`)] : []),
@@ -729,7 +730,7 @@ function storeTool(ctx: Context, text: string): Plan | null {
       title: B(`Share ${st.name.en}'s license status`, `共享${st.name.zh}的执照状态`),
       does: [B(`Make a page with ${snap.rows.length} license${snap.rows.length === 1 ? "" : "s"}: each one's name, agency, expiry and how it was verified`, `生成包含 ${snap.rows.length} 项执照的页面：名称、签发机构、有效期和核实方式`), B(`Open for ${days} days, then it stops working`, `${days} 天内有效，之后失效`), B("Show you the link and its QR code to send; you can stop it any time in Store tools", "向您显示链接和二维码；可随时在门店工具中停用")] };
     return reply([S("composing", `Getting ${st.name.en}'s status link ready`, `准备${st.name.zh}的状态链接`, "share_status_link")],
-      [B(`Ready: a page for ${st.name.en} with its ${snap.rows.length} licenses, each one's agency, expiry and how it was verified, open for ${days} days. License numbers and documents stay off it. Approve it below and you'll get the link and QR code.`,
+      [B(`Ready: a page for ${st.name.en} with its ${nOf(snap.rows.length, "license")}, each one's agency, expiry and how it was verified, open for ${days} days. License numbers and documents stay off it. Approve it below and you'll get the link and QR code.`,
         `已准备好：${st.name.zh}的页面，含 ${snap.rows.length} 项执照及签发机构、有效期和核实方式，${days} 天内有效，不显示执照编号和文件。在下方批准后即可获得链接和二维码。`)], { approvals: [id] }, [addApproval(ap)]);
   }
   return null;

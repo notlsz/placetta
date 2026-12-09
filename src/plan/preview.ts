@@ -4,15 +4,16 @@
 // person presses Start, so the first screen already shows the plan. Each row is marked preview; Odelia verifies it
 // against the agency's current source when the plan starts (src/live.ts), keeping the ids.
 // Pure functions: Root.tsx writes the result into the new workspace; the tests call it directly.
-import { usTerritory, worldPlaces } from "../forms/world";
+import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/world";
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
-import { usPlace } from "../forms/usplace";
+import { BAR_NOT_PLACE, DISH_BAR, POURS, SERVICE_BAR, SOFT_BAR, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
 import { sectorNeeds } from "../forms/sectors";
+import { TRADES } from "../forms/trades";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
 import { FOOD_PERMITTER, MUNICIPAL_BUILDING, proofCurrent, whoToAsk, type Src } from "./ask";
 import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace } from "../model";
@@ -21,6 +22,7 @@ import { openingPath } from "../smart";
 import { daysFromNow } from "../time";
 import { cycleOf, nextRenewal, PROJECTED_RENEWAL, reportOf } from "../renewal";
 import { alsoFor, haveOf, type AlsoRow } from "./also";
+import { assemblyRoom, seatsSaid } from "./seats";
 import type { Have } from "../forms/lifecycle";
 
 export type PreviewOptions = {
@@ -40,6 +42,7 @@ export type PreviewOptions = {
   imports?: boolean;        // imports the goods it sells (default: read from what it is, "importer", "进口")
   alcohol?: boolean;        // sells beer, wine or spirits (default: read from what it is)
   terrace?: boolean;        // puts tables outside (default: read from what it is)
+  seats?: number;           // people inside at once (default: read from what it is, "60-seat", "60座")
   // the intake's answers (src/plan/intake.ts), each one only when asked; otherwise read from what it is
   manufactures?: boolean;   // makes what it sells
   online?: boolean;         // sells online
@@ -143,7 +146,9 @@ export const stateName = (code: string): { en: string; zh: string } | undefined 
 
 /** The two-letter state in "Flushing, NY", "Columbus, Ohio 43215" or "俄亥俄州哥伦布". */
 export function stateOf(where: string): string | undefined {
-  const t = where.trim();
+  // a state's name inside a business's name isn't where it is: "Texas BBQ restaurant in Los Angeles" is in California
+  // (src/forms/world.ts, businessNamesOut); "Hollywood, LA" is in California (src/forms/usplace.ts, losAngelesSaid)
+  const t = businessNamesOut(unaccent(losAngelesSaid(where))).trim();
   // a US territory is in no state: "Florida, Puerto Rico" is a town there (src/forms/world.ts, usTerritory)
   if (usTerritory(t)) return undefined;
   const m = /,\s*([A-Za-z]{2})\.?(\s+\d{5}(-\d{4})?)?\s*$/.exec(t);
@@ -270,14 +275,25 @@ function rolesAll(f: OfficialForm | null, a: Application): Role[] {
   return [own, ...(isTaxForm(f) ? ["tax" as const] : []), ...(isEmployerForm(f) ? ["employer" as const] : []), ...(FOOD_REGISTRATION.test(f.title.en) ? ["food" as const] : []), ...(PLANS_WITH_LICENCE.has(f.id) ? ["plan" as const] : [])];
 }
 /** What it is says it sells alcohol: "restaurant serving beer and wine", "wine bar", "酒吧" (not "no alcohol"). */
-// a bar sells alcohol ("Bar in Hong Kong" had no liquor licence until 2026-12-03); a juice bar, a nail bar or a bar
-// stool doesn't
-const ALCOHOL = /\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar)\b|(?<!\b(?:salad|juice|nail|sushi|coffee|milk|snack|oxygen|brow|lash|tea|espresso|smoothie|raw|candy|dessert|noodle|protein|granola|energy|chocolate|soap|sand|handle|side|tool|light|sound|crow)\s)\bbars?\b(?!\s+(?:stools?|tables?|carts?|code|exam|association|soap|chart|graph))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒/i;
+// a bar sells alcohol ("Bar in Hong Kong" had no liquor licence until 2026-12-03), and so does an izakaya;
+// a counter called a bar for what it serves or does (a juice, taco or blowout bar: SOFT_BAR, DISH_BAR, SERVICE_BAR in
+// src/forms/registry.ts) or a bar stool doesn't. A drink word is read with the word beside it (until 2026-12-09 "For
+// Goodness Sake Bakery", "Kindred Spirits Bookstore", a cocktail dress boutique and a root beer float shop each got a
+// state alcohol license)
+const ALCOHOL_WORDS = new RegExp(String.raw`\b(wine|liquor|alcohol(ic)?|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar|izakayas?)\b|(?<!\b(?:root|ginger|birch)\s)\bbeers?\b|(?<!\b(?:kindred|free|high|good|kind|bright|lifted|holy|team|school|wild|restless|twin|gentle|brave|creative|lost|sister|old|ancestral|happy|young|youthful|nature|forest|mountain|ocean)\s)\bspirits\b|(?<!\b(?:shrimp|prawn|fruit|seafood|crab|lobster)\s)\bcocktails?\b(?!\s+(?:dress(?:es)?|attire|wear|gowns?|rings?|napkins?|sauce|shrimp|wieners?|weiners?|sausages?|hats?|fascinators?|jewel(?:le)?ry))|(?<!\bfor\s(?:[\w'’]+\s)?)\bsake\b|(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbars?\b(?!\s+(?:${BAR_NOT_PLACE}))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒`, "i");
+// and the drinking places the plan's food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a cidery
+const ALCOHOL = new RegExp(`${ALCOHOL_WORDS.source}|${POURS.source}`, "i");
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;
-export const sellsAlcohol = (what: string) => ALCOHOL.test(what) && !NO_ALCOHOL.test(what);
+/** Goods for drinking, and the furniture and tours a drinking word names, which sell no alcohol: a wine rack, wine glass,
+ *  cocktail shaker or homebrew supply store, "taproom furniture", a wine tour (until 2026-12-09 each got a state alcohol
+ *  license and an alcohol dealer registration). Read out before the alcohol words, so a wine bar that also sells glasses
+ *  still pours. */
+const DRINKWARE = /\b(?:wine|beer|cocktail|bar|whiske?y|liquor|spirits?|sake|taproom|saloon|pub|brewery)\s+(?:racks?|glass(?:es|ware)?|stemware|shakers?|stools?|cabinets?|carts?|furniture|tables?|signs?|openers?|fridges?|chillers?|decanters?|aerators?|labels?|accessories|tours?)\b|\b(?:wine|beer|cider|mead)[- ]?(?:making|brewing) (?:kits?|suppl(?:y|ies)|equipment)\b|\b(?:cocktail|bar|taproom|saloon|pub|brewery) (?:suppl(?:y|ies)|equipment|tools)\b|\bhome ?brew(?:ing)? (?:suppl(?:y|ies)|shops?|stores?|equipment|kits?)\b/gi;
+export const sellsAlcohol = (what: string) => { const t = what.replace(DRINKWARE, " "); return ALCOHOL.test(t) && !NO_ALCOHOL.test(t); };
 /** What it is says it sells food or drink from a vehicle or cart: "food truck", "taco truck", "coffee cart", "餐车". Until
- *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building. */
-const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
+ *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building; and
+ *  the meals a truck is named for (EATS, src/forms/registry.ts): a burrito, birria or halal truck or cart got no food step. */
+export const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\b(?:burritos?|birria|halal|elotes?|lobster rolls?|po['’]?[- ]?boys?|pupusas?|poutine|bao|tortas?|paletas?|shaved? ice|snow ?cones?|kettle ?corn|lemonade|pierogi(?:es|s)?|teriyaki|bento|gyros?|falafel|tamales?|arepas?|empanadas?|seafood|fried chicken|chicken wings?|wings|ramen|sushi|poke|pho|grilled cheese|cheesesteaks?|frozen yogh?urt|fro-?yo|fish (?:and|&) chips|donuts?|doughnuts?|cupcakes?|cookies?|bagels?|sandwich(?:es)?|salads?|soups?|tacos|mac (?:and|&) cheese|kebab|shawarma|bubble waffles?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
 export const mobileFood = (what: string) => MOBILE.test(simp(what));
 /** What it is says it is run from the owner's own home: "home bakery", "cottage food", "cakes from my home", "home-based
  *  consulting", "graphic designer working from home", "家庭烘焙", "私房蛋糕", "在家办公". Until Dec 9 a home baker in Houston
@@ -402,7 +418,8 @@ export function dealsInFood(what: string, segment: Segment = segmentOf(what)): b
   return foodWords(what, segment);
 }
 function foodWords(what: string, segment: Segment): boolean {
-  return segment === "restaurant" || FOOD_GOODS.test(what) || (/\bmarkets?\b/i.test(what) && !OTHER_MARKET.test(what))
+  // and a plant that makes food or a wholesaler that sells it: a tortilla factory, a produce wholesaler (foodTrade)
+  return segment === "restaurant" || !!foodTrade(what) || FOOD_GOODS.test(what) || (/\bmarkets?\b/i.test(what) && !OTHER_MARKET.test(what))
     || (!FURNITURE.test(what) && /\b(teas?|coffees?|beverages?|drinks?|juices?|candy|candies|confectionery|spices?|sauces?|seasonings?|noodles?)\b|茶|咖啡|饮料|饮品|糖果|调料|酱/i.test(what));
 }
 /** Food a shop sells packaged or by weight: a butcher, a cheese shop, a chocolate shop, a convenience store, 豆腐 or 泡菜. */
@@ -462,7 +479,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(what),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -597,6 +614,19 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       rows.push({ order: 71, f: null, a: generic({
         id: "alcohol", level: "state", name: B(`${stEn} alcohol license`, `${stZh}酒类执照`), ask: B(ag[0], ag[1]), agency: B(ag[0].replace(/^the /, ""), ag[1]), source: SRC_SBA,
         plain: B("Selling beer, wine or spirits takes a license, often from both the state and the city or county. Odelia confirms the agency and the license type for your place.", "销售啤酒、葡萄酒或烈酒须取得执照，通常须同时取得州和市或县的批准。Odelia 会核实您所在地的机构和执照类型。"),
+      }, today) });
+    }
+    // a store that sells cigarettes, other tobacco or vapes: most states license each location (src/forms/sectors.ts names
+    // Texas, California, New York, Illinois, Florida and Washington from their own pages); elsewhere the row names who to
+    // ask rather than leave the main licence out (Dec 9: a smoke shop or a vape shop got no tobacco licence anywhere)
+    const smokes = (["tobacco", "vapes"] as const).filter(k => needs[k]);
+    if (smokes.length && !forms.some(f => f.level === "state" && smokes.some(k => f.needs?.[k] || f.anyOf?.includes(k)))) {
+      const sold = smokes.length === 2 ? B("tobacco and vapor", "烟草和蒸气产品") : smokes[0] === "tobacco" ? B("tobacco", "烟草") : B("vapor product", "蒸气产品");
+      rows.push({ order: 73, f: null, a: generic({
+        id: "tobacco-retailer", level: "state", name: B(`${st ? stEn : "State"} ${sold.en} retailer license, if one is required`, `${stZh}${sold.zh}零售执照（如需）`),
+        ask: B(`${st ? `the ${stEn}` : "your state's"} agency that licenses ${sold.en} sellers (often the revenue department)`, `${stZh}负责${sold.zh}销售许可的机构（通常为税务部门）`),
+        agency: B(`${st ? stEn : "State"} ${sold.en} retailer licensing`, `${stZh}${sold.zh}零售许可机构`), source: SRC_SBA,
+        plain: B("Most states license each store that sells cigarettes, other tobacco or vapes, and many cities and counties add a permit of their own. Sales are to people 21 and older under federal law. Odelia confirms which apply at your address.", "多数州要求销售香烟、其他烟草或电子烟的每家商店取得执照，许多市县另有许可。根据联邦法律，只能向 21 岁及以上人士销售。Odelia 会核实您地址适用的要求。"),
       }, today) });
     }
     // the local license: named in the library for the cities it covers; Texas cities mostly have none; elsewhere the row
@@ -749,6 +779,38 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     }
   }
 
+  // a trade licensed before the doors open (src/forms/trades.ts): a pharmacy, a gun shop, a car dealer, a child care
+  // centre, a funeral home, a hotel. The library's licence for the place where it holds one (ATF's and DEA's federally,
+  // Hong Kong's and Macau's); otherwise the row names who licenses the trade there, a US state's agency or another
+  // country's regulator, and claims nothing, as for money services (Dec 9: none of 19 licensed trades got its licence)
+  const trades = TRADES.filter(t => needs[t.key]);
+  if (trades.length) {
+    const covers = (lvl: Level[], k: (typeof trades)[number]["key"]) => forms.some(f => lvl.includes(f.level) && (f.needs?.[k] || f.anyOf?.includes(k)));
+    const NONE: Src = { label: "", url: "" };
+    const NOT_HELD = B("Not in Placetta's library yet for this place. Odelia reads the regulator's own page and confirms the licence, what it asks for and what it costs.", "快哉的资料库尚未收录此地的这项执照。Odelia 会查阅监管机构的官方页面，确认执照、所需材料和费用。");
+    const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+    if (us) {
+      const code = usPlace(where).state ?? stateOf(where), st = code ? STATES[code] : undefined;
+      for (const t of trades) {
+        if (covers(["state"], t.key)) continue;
+        const who = B(st ? t.us.en.replace("{st}", st.en) : t.us.en.replace(/^the \{st\} /, "your state's "), t.us.zh.replace("{st}", st ? st.zh : "所在州"));
+        rows.push({ order: 72, f: null, a: generic({ id: `trade-${t.key}`, level: "state",
+          name: B(`${st ? st.en : "State"} ${t.licence.en}`, `${st ? st.zh : "所在州"}${t.licence.zh}`),
+          ask: who, agency: B(cap(who.en.replace(/^the /, "")), who.zh), source: SRC_SBA, plain: t.plain }, today) });
+      }
+    } else {
+      const k = worldPlaces(where).country, kn = { en: k?.en ?? country, zh: k?.zh ?? country };
+      for (const t of trades) {
+        if (covers(["federal", "state", "county", "city"], t.key)) continue;
+        const who = B(t.abroad.en.replace("{c}", kn.en), t.abroad.zh.replace("{c}", kn.zh));
+        rows.push({ order: 72, f: null, a: generic({ id: `trade-${t.key}`, level: "federal", name: B(cap(t.licence.en), t.licence.zh),
+          ask: who, agency: who, source: NONE, feeNote: NOT_HELD, currency: info.currency,
+          plain: B(`Most countries license this trade before the business opens. Odelia confirms with ${who.en} whether it needs a licence in ${kn.en}, on which form and with what, from the regulator's own page.`,
+            `多数国家要求这类行业在开业前取得执照。Odelia 会通过${who.zh}的官方页面，核实在${kn.zh}是否需要执照、使用哪张表格以及所需材料。`) }, today) });
+      }
+    }
+  }
+
   // sources that disagree: two claimed permits to open the same food place from different offices at different levels
   // (a county's and a city's) mean the library's pages contradict each other about who issues it. Odelia doesn't pick
   // one: both rows abstain and name both offices.
@@ -874,9 +936,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     the steps the library has no form for, as the instant plan lists them (claims with their quote, or abstentions that
     name who to ask with that office's own link). One source of truth with the instant plan. */
 export function libraryAnswer(what: string, where: string, needs: { employees?: boolean; buildout?: boolean; signage?: boolean; newEntity?: boolean; imports?: boolean; alcohol?: boolean; manufactures?: boolean; online?: boolean; upholstered?: boolean; children?: boolean;
-  foreignEntity?: boolean; foreignOwned?: boolean; corp?: boolean }, today = daysFromNow(0)) {
+  foreignEntity?: boolean; foreignOwned?: boolean; corp?: boolean; seats?: number }, today = daysFromNow(0)) {
   const p = previewPlan(what, where, undefined, { entity: needs.newEntity ? undefined : "existing", employees: !!needs.employees, buildout: !!needs.buildout, signage: !!needs.signage, imports: !!needs.imports, alcohol: !!needs.alcohol,
-    manufactures: needs.manufactures, online: needs.online, upholstered: needs.upholstered, children: needs.children, today,
+    manufactures: needs.manufactures, online: needs.online, upholstered: needs.upholstered, children: needs.children, seats: needs.seats, today,
     // who owns the company and where it was formed: the yearly federal returns (Form 5472, 1120-F, the pro forma 1120)
     ...(needs.foreignEntity && !needs.newEntity ? { formedIn: "abroad" } : {}), ...(needs.foreignOwned !== undefined ? { foreignOwned: needs.foreignOwned } : {}), ...(needs.corp ? { corp: true } : {}) });
   const byForm = new Map(p.apps.filter(a => a.official).map(a => [a.official!, a]));

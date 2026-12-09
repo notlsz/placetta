@@ -10,6 +10,10 @@
 (function () {
   "use strict";
   if (window.PlacettaHant) return;
+  function after(s) {
+    return s.replace(/([0-9\uFF10-\uFF19一二三四五六七八九十百千万萬两兩几幾数數半多今明昨前每那这這当當整聊些个個第期拜]\s*)天后(?![宫宮站庙廟诞誕娘古])/g, "$1天後")
+      .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後");
+  }
   var KEY = "placetta-zh-script";
   var read = function () { if (PINNED) return true; try { return localStorage.getItem(KEY) === "hant"; } catch (e) { return false; } };
   var write = function (on) { try { localStorage.setItem(KEY, on ? "hant" : "hans"); } catch (e) { /* storage off */ } };
@@ -37,9 +41,11 @@
     if (conv) return Promise.resolve(conv);
     if (loading) return loading;
     loading = new Promise(function (ok, no) {
-      // OpenCC reads 天后 as a word (the goddess, as in Tin Hau), so "5 天后到期" (due in 5 days) kept its Simplified 后:
-      // after a number it is always "days later" (Dec 9, the Licenses card in 繁)
-      var go = function () { try { var base = window.OpenCC.Converter({ from: "cn", to: "tw" }); conv = function (v) { return base(v).replace(/(\d\s*)天后/g, "$1天後"); }; ok(conv); } catch (e) { no(e); } };
+      // OpenCC reads 天后 (the goddess, as in Tin Hau) and 元后 (an empress) as words, so "5 天后到期" (due in 5 days),
+      // "今天后", "几十天后", "１０天后" and "100 美元后" (after $100) kept their Simplified 后. After a count, a day or an
+      // amount it is always "after"; 天后宫, 天后站 and 歌坛天后 stay hers (Dec 9; the same rule as src/hantText.ts
+      // hantAfter and scripts/hant.mjs)
+      var go = function () { try { var base = window.OpenCC.Converter({ from: "cn", to: "tw" }); conv = function (v) { return after(base(v)); }; ok(conv); } catch (e) { no(e); } };
       if (window.OpenCC) return go();
       var s = document.createElement("script");
       s.src = (window.PLACETTA_HANT_BASE || "/") + "vendor/opencc-cn2t.js";
@@ -163,7 +169,7 @@
     }
   }
 
-  window.PlacettaHant = { on: read, set: function (on) { write(on); apply(); }, apply: apply, load: load };
+  window.PlacettaHant = { on: read, set: function (on) { write(on); apply(); }, apply: apply, load: load, after: after };
   // the page switches language by changing <html lang>; follow it (and add switches drawn later, like the app's)
   new MutationObserver(function () { apply(); }).observe(root, { attributes: true, attributeFilter: ["lang"] });
   var ready = function () {
