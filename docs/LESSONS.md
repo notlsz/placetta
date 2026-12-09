@@ -6270,3 +6270,6 @@ and nothing said so.
   itself. A pattern used in two rows, or one that keeps state between matches (`g`, `y`), keeps the table as code.
 - Agent-run's room is the 4.6 MB of `scripts/function-size.mjs`, not the bundle's 4 MB: about 3.7 MB of bundle with
   agent-run's own files beside it. Read the functions job's agent-run line before adding to the server copy.
+- A field a row doesn't have is left out, not written as `undefined`: one `renews: undefined` in
+  `src/forms/lifecycle.ts` (74 KB) kept the whole table as code until it came out (agent-run measured 4.56 MB with
+  the patterns packed, 40 KB from the line, the same morning).

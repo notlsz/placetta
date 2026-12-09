@@ -78,7 +78,7 @@ const plainWhy = (v, seen, path) => {
   }
   return null;
 };
-const tsDataCache = new Map(), tsPacked = new Set();
+const tsDataCache = new Map(), tsPacked = new Set(), tsWhy = new Map();
 let tsDataDir;
 const tsData = {
   name: "ts-data",
@@ -101,8 +101,8 @@ async function packTs(path) {
   const tmp = `${tsDataDir}/${createHash("sha256").update(path).digest("hex").slice(0, 24)}.mjs`;
   writeTmp(tmp, r.outputFiles[0].text);
   const mod = await import(pathToFileURL(tmp).href);
-  const seen = new Map();
-  if (Object.entries(mod).reduce((w, [k, v]) => w ?? plainWhy(v, seen, k), null)) return undefined;
+  const seen = new Map(), why = Object.entries(mod).reduce((w, [k, v]) => w ?? plainWhy(v, seen, k), null);
+  if (why) { tsWhy.set(path.slice(path.lastIndexOf("/src/") + 1), why); return undefined; }
   let patterns = false;
   const json = JSON.stringify(mod, (k, x) => (x instanceof RegExp ? ((patterns = true), { [RE]: [x.source, x.flags] }) : x));
   const back = JSON.parse(json, patterns ? (k, x) => (x && x[RE] ? new RegExp(...x[RE]) : x) : undefined);
@@ -176,6 +176,15 @@ console.log("built supabase/functions/mcp/tools.js");
 // under 4 MB so a deploy never fails on size.
 import { statSync } from "node:fs";
 console.log(`data in .ts packed like .json: ${[...tsPacked].sort().join(", ") || "none"}`);
+// The tables that pack keep packing (Dec 9: one `renews: undefined` had kept src/forms/lifecycle.ts, 74 KB, as code, with
+// agent-run 40 KB from its line, and nothing said so). One on this list the build left as code fails it, with the reason.
+const MUST_PACK = ["src/forms/beachhead.ts", "src/forms/citySites.ts", "src/forms/entity-data-3.ts", "src/forms/finish.ts", "src/forms/foreignStanding.ts", "src/forms/lifecycle.ts",
+  "src/forms/local-us.ts", "src/forms/more-us.ts", "src/forms/plain.ts", "src/forms/proof.ts", "src/forms/visaPortals.ts", "src/licenses/major.ts", "src/visas/world.ts"];
+const asCode = MUST_PACK.filter(f => !tsPacked.has(f));
+if (asCode.length) {
+  console.error(`${asCode.map(f => `${f} (${tsWhy.get(f) ?? "no longer a data table: under 16 KB, a run-time import other than ../bi, or an exported function"})`).join("; ")}: built as code, not packed, which adds tens of KB to agent-run. Write the value as data (leave out a field a row doesn't have, never undefined), or take the file off MUST_PACK in scripts/build-agent.mjs and say what it adds.`);
+  process.exit(1);
+}
 for (const f of ["agent-run/agent.js", "_shared/opening.js", "_shared/start.js", "partner-api/plan.js", "mcp/tools.js"]) {
   const n = statSync(`supabase/functions/${f}`).size;
   if (n > 4_000_000) { console.error(`${f} is ${(n / 1e6).toFixed(2)} MB: over the 4 MB budget, the deploy would fail`); process.exit(1); }
