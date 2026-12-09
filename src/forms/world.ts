@@ -638,12 +638,12 @@ const holdsCountry = (n: string) => { const k = countryNamed(n), hit = k && k.co
 const holding = () => HOLDING ??= KNOWN_TOWNS.filter(t => t.names.some(n => (MAIN_CITY_WORDS.test(n) && MAIN_SELF[n] !== t.state) || STATES.some(s => s.code !== (t.state === "LA" ? "LOU" : t.state) && s.names.test(n)) || holdsCountry(n))
   || [...insideAll().values()].some(l => l.includes(t))).sort((a, b) => longest(b) - longest(a));
 const heldNamed = (text: string) => (HELD_NAMED ??= anyNamed(holding()))(text);
-/** Georgia the country, which shares its name with a US state: by its cities, its Chinese name, or said outright. */
 /** A US territory named last, or first in Chinese (an address there runs from the largest place down): Puerto Rico,
  *  the US Virgin Islands, Guam, the Northern Mariana Islands, American Samoa, or their postal codes. A business named
  *  for one ("Guam Grill, Houston, TX", "波多黎各餐厅, 纽约") is where its address says. */
 const US_TERRITORY = /(^|[^a-z])(puerto rico|u\.?\s?s\.?\s+virgin islands|usvi|guam|northern mariana islands|cnmi|american samoa)\.?(\s+\d{5}(-\d{4})?)?(\s*,?\s*(usa|u\.s\.a?\.?|united states( of america)?))?\s*$|,\s*(pr|vi|gu|mp|as)\.?(\s+\d{5}(-\d{4})?)?\s*$|^\s*(美国)?(波多黎各|关岛|美属维尔京群岛|北马里亚纳群岛|美属萨摩亚)/i;
 export const usTerritory = (place: string) => US_TERRITORY.test(unaccent(place));
+/** Georgia the country, which shares its name with a US state: by its cities, its Chinese name, or said outright. */
 const GEORGIA_THE_COUNTRY = /\btbilisi\b|\bbatumi\b|\bkutaisi\b|republic of georgia|georgia \(country\)|格鲁吉亚|第比利斯/i;
 /** A country the registry has no forms for, as the registry names countries. Its code never joins the place's codes
  *  as a US state's would: ABROAD marks it (Indiana is "IN", and so is India). */
