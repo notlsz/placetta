@@ -163,6 +163,11 @@ jobs:
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
       - name: No crash and no blank page in a real browser
         run: npm run test:crash
+      # the 35 languages: the website's picker (bottom right of the footer) and Settings > Language, each switching the
+      # whole screen and back; the 32 beyond English and Chinese translated from the catalog of the screens' English,
+      # with the server answered by the test (scripts/locale-test.mjs)
+      - name: Every language switches the whole screen and back
+        run: npm run test:locale
       # every link to a part of a page lands on it, and every customer story opens from its card and reads whole in
       # English and Chinese, at 1280 and 375 (scripts/site-links-test.mjs; docs/LESSONS.md, 2026-12-07: all five
       # "Read the case study" cards opened the top of /more.html)

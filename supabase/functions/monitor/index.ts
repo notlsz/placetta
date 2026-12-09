@@ -34,6 +34,7 @@ import { deadlineRules } from "../_shared/business_rules.ts";
 import { appealFor, daysLeft, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, noticeKey, reminderNo, toldBefore, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
 import { cityOf, cityRecords, type CityRecord } from "../../../src/opendata.ts";
 import { workspaceToday } from "../../../src/localDay.ts";
+import { renewalInHand } from "../../../src/renewal.ts";
 import { weekDone, weekDoneUpdate, type WeekAudit } from "../../../src/weekDone.ts";
 import { wsDailyLimit } from "../_shared/ai_gate.ts";
 import { weeklyGovernance } from "./governance.ts";
@@ -111,13 +112,23 @@ const early = (date: string): Bi => {
     zh: `${date} 到期。快哉将于 ${start} 开始续办；机构要求先做的事（如检查）现在就可以开始。` };
 };
 
-export function deadlineUpdates(ws: string, list: unknown, today: string): Update[] {
+/** A licence that ran out while its renewal is with the agency: nothing to start, but the owner must know they may not be
+ *  covered until it's decided. */
+const lapsedInHand = (date: string): Bi => ({ en: `It expired ${date}, and its renewal is already filed. Until the agency decides, check with it whether you may carry on.`,
+  zh: `已于 ${date} 过期，续办申请已提交。在机构作出决定之前，请先向其确认是否可以继续经营。` });
+
+export function deadlineUpdates(ws: string, list: unknown, today: string, apps?: unknown): Update[] {
   const out: Update[] = [];
   for (const raw of Array.isArray(list) ? list : []) {
     const d = raw as Deadline;
     if (!d || typeof d.id !== "string" || !isDate(d.date)) continue;
     const n = daysUntil(today, d.date), title = bi(d.title);
     if (d.kind === "renewal") {
+      // its renewal is filed or approved (src/renewal.ts renewalInHand): no one is told to start it again
+      const hand = renewalInHand(apps, d.app, d.date);
+      if (hand === "agency" && n < 0 && n >= -30) out.push({ workspace_id: ws, kind: "renewal", app_id: d.app ?? null, dedupe: `lapsed:${d.id}:${d.date}`,
+        title: { en: `Lapsed: ${permitOf(title.en)}`, zh: `已过期：${permitOf(title.zh)}` }, body: lapsedInHand(d.date) });
+      if (hand) continue;
       const b = n >= 0 ? bucket(n, RENEWAL_ALERTS) : undefined;
       if (b !== undefined) out.push({ workspace_id: ws, kind: "renewal", app_id: d.app ?? null, dedupe: `renewal:${d.id}:${d.date}:${b}`,
         title: { en: `${title.en}: ${when(n, "expires", "到期").en}`, zh: `${title.zh}：${when(n, "expires", "到期").zh}` },
@@ -136,10 +147,16 @@ export function deadlineUpdates(ws: string, list: unknown, today: string): Updat
 }
 
 type StorePermit = { name?: unknown; expires?: unknown };
-type StoreRow = { id?: unknown; name?: unknown; stage?: unknown; permits?: unknown };
+type StoreRow = { id?: unknown; name?: unknown; stage?: unknown; permits?: unknown; apps?: unknown };
+/** The store's own application for a permit it holds, by name: the permit and its application are one licence. */
+const storePermitApp = (apps: unknown, s: StoreRow, permit: string): string | undefined => {
+  const own = Array.isArray(s.apps) ? s.apps : [], key = permit.trim().toLowerCase();
+  const a = key ? (Array.isArray(apps) ? apps as { id?: unknown; name?: unknown }[] : []).find((x) => typeof x?.id === "string" && own.includes(x.id) && bi(x.name).en.trim().toLowerCase() === key) : undefined;
+  return a ? String(a.id) : undefined;
+};
 
 /** Every open store's permits: a renewal update at 90, 60, 30, 14, 7 and 1 days out, and when one has lapsed. */
-export function storeUpdates(ws: string, stores: unknown, today: string): Update[] {
+export function storeUpdates(ws: string, stores: unknown, today: string, apps?: unknown): Update[] {
   const out: Update[] = [];
   for (const raw of Array.isArray(stores) ? stores : []) {
     const s = raw as StoreRow;
@@ -148,13 +165,15 @@ export function storeUpdates(ws: string, stores: unknown, today: string): Update
     for (const p of Array.isArray(s.permits) ? (s.permits as StorePermit[]) : []) {
       if (!p || !isDate(p.expires)) continue;
       const n = daysUntil(today, p.expires), name = bi(p.name);
+      const hand = renewalInHand(apps, storePermitApp(apps, s, name.en), p.expires);
+      if (hand === "approved" || (hand && n >= 0)) continue;
       const b = n >= 0 ? bucket(n, RENEWAL_ALERTS) : undefined;
       if (b !== undefined) out.push({ workspace_id: ws, kind: "renewal", dedupe: `permit:${s.id}:${name.en}:${p.expires}:${b}`,
         title: { en: `${store.en}: ${name.en} ${when(n, "expires", "到期").en}`, zh: `${store.zh}：${name.zh}${when(n, "expires", "到期").zh}` },
         body: b === 90 ? early(p.expires) : { en: `Expires ${p.expires}. Placetta can start the renewal now.`, zh: `${p.expires} 到期。快哉现在就可以开始续办。` } });
       else if (n < 0 && n >= -30) out.push({ workspace_id: ws, kind: "renewal", dedupe: `lapsed:${s.id}:${name.en}:${p.expires}`,
         title: { en: `Lapsed: ${store.en}, ${name.en}`, zh: `已过期：${store.zh}，${name.zh}` },
-        body: { en: `It expired ${p.expires}. Operating without it risks a fine or a closure.`, zh: `已于 ${p.expires} 过期。无证经营可能被罚款或停业。` } });
+        body: hand ? lapsedInHand(p.expires) : { en: `It expired ${p.expires}. Operating without it risks a fine or a closure.`, zh: `已于 ${p.expires} 过期。无证经营可能被罚款或停业。` } });
     }
   }
   return out;
@@ -191,16 +210,16 @@ export function renewalJobs(ws: string, state: unknown, today: string): RenewalJ
     seen.push({ permit: d.app ? `app:${d.app}` : `deadline:${d.id}`, expires: d.date, app: d.app ?? null, what: { en: permitOf(t.en), zh: permitOf(t.zh) } });
   }
   for (const raw of Array.isArray(st.stores) ? st.stores : []) {
-    const s = raw as StoreRow & { apps?: unknown };
+    const s = raw as StoreRow;
     if (typeof s?.id !== "string") continue;
-    const store = bi(s.name), own = Array.isArray(s.apps) ? s.apps : [];
+    const store = bi(s.name);
     for (const p of Array.isArray(s.permits) ? (s.permits as StorePermit[]) : []) {
       if (!p || !isDate(p.expires)) continue;
       const name = bi(p.name), key = name.en.trim().toLowerCase();
       if (!key) continue;
       // the store's own application for the same permit: one job for the permit and its renewal reminder, not two
-      const app = apps.find((a) => typeof a?.id === "string" && own.includes(a.id) && bi(a.name).en.trim().toLowerCase() === key);
-      seen.push({ permit: app ? `app:${app.id}` : `store:${s.id}:${key}`, expires: p.expires, app: app ? String(app.id) : null, what: { en: `${name.en} at ${store.en}`, zh: `${store.zh}的${name.zh}` } });
+      const app = storePermitApp(apps, s, name.en);
+      seen.push({ permit: app ? `app:${app}` : `store:${s.id}:${key}`, expires: p.expires, app: app ?? null, what: { en: `${name.en} at ${store.en}`, zh: `${store.zh}的${name.zh}` } });
     }
   }
   const out: RenewalJob[] = [];
@@ -210,8 +229,10 @@ export function renewalJobs(ws: string, state: unknown, today: string): RenewalJ
     const pick = all.filter((x) => { const n = daysUntil(today, x.expires); return n <= RENEW_AHEAD && n >= -LAPSED_DAYS && (n >= 0 || x.expires === latest); })
       .sort((a, b) => a.expires.localeCompare(b.expires))[0];
     if (!pick) continue;
+    // started from Home or by an earlier run, and already filed or approved: never started a second time
+    if (renewalInHand(apps, pick.app, pick.expires)) continue;
     const n = daysUntil(today, pick.expires), urgency = n < 0 ? "lapsed" : n <= URGENT_DAYS ? "urgent" : "normal";
-    const w = pick.what, D = pick.expires, app = pick.app ? ` (application ${pick.app})` : "";
+    const w = pick.what, D = pick.expires, app = pick.app ? ` (prepare_application with renewal true and renews_application_id ${pick.app}: last time's answers come over)` : "";
     const auto = " If it renews automatically or needs nothing from the business, say so in one sentence.";
     const prompt = urgency === "normal"
       ? `Start the renewal: ${w.en}, expiring ${D}. Find the agency's renewal form or online renewal, prepare the application${app}, fill it from the workspace, add the renewal's due date to Deadlines and put it up for approval once it's complete.${auto}`
@@ -676,7 +697,7 @@ Deno.serve(async (req) => {
       // days to a deadline count from the stores' own date, not UTC's (src/localDay.ts)
       const local = workspaceToday((w.state as { stores?: unknown } | null)?.stores, started);
       const insp = inspectionWork(w.id, w.state, local);
-      byWs.set(w.id, [...deadlineUpdates(w.id, st.deadlines, local), ...storeUpdates(w.id, (w.state as { stores?: unknown } | null)?.stores, local), ...insp.updates]);
+      byWs.set(w.id, [...deadlineUpdates(w.id, st.deadlines, local, (w.state as { apps?: unknown } | null)?.apps), ...storeUpdates(w.id, (w.state as { stores?: unknown } | null)?.stores, local, (w.state as { apps?: unknown } | null)?.apps), ...insp.updates]);
       inspectionTasks.push(...insp.tasks);
       states.set(w.id, (w.state ?? null) as { deadlines?: unknown; stores?: unknown } | null);
       all.push({ id: w.id, state: { apps: (w.state as { apps?: unknown } | null)?.apps } });

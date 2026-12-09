@@ -1063,6 +1063,77 @@ async function ownRecords() {
   ok(rr[7].ok && rr[7].parsed!.matched === 0, "words that match nothing return nothing, not a guess");
 }
 
+/* A renewal Odelia starts (the monitor's job, 60 days out) came up with every store line empty: the address, the seats,
+   the owner's lines, typed again by the owner a year after the agency approved them. Started from Home it carried them
+   all, "New" for "New or Renewal" included (2026-12-09). */
+async function renewalCarries() {
+  console.log("\n# A renewal carries last time's answers");
+  const { svc } = account();
+  const { FORMS, formById } = await import("../src/forms/registry.ts");
+  const { carryForward, oneTime, takesRenewal, renewalName } = await import("../src/renewCarry.ts");
+  const { renewalInHand } = await import("../src/renewal.ts");
+  const { isBlank } = await import("../src/core");
+  const shop = (id: string, name: string, apps: string[], o: Record<string, unknown> = {}) => ({ id, name: same(name), address: `${id === "s1" ? 1 : 2} Main St, Boston, MA 02118`, stage: "open" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps, ...o });
+  const form = formById("bos-cert")!, typed = B("You told me", "您告诉我的");
+  const lines = form.fields.map(f => ({ id: f.id, label: f.label, value: f.id === "filing_type" ? "New Filing" : `last ${f.id}`, from: typed }));
+  const held = app("cert", "approved", { official: "bos-cert", name: form.title, agency: form.agency, fields: lines,
+    checklist: [{ id: "c0", label: form.attach![0], state: "done", doc: "d-lease" }, { id: "c1", label: form.attach![1], state: "done", doc: "d-id" }] });
+  const doc = (id: string) => ({ id, name: `${id}.pdf`, kind: "pdf" as const, size: 1, by: "you" as const, at: "2026-01-01T00:00:00Z", tag: same("Lease") });
+  const base = workspace({ stores: [shop("s1", "South End", ["cert"]), shop("s2", "Allston", [])], apps: [held], docs: [doc("d-lease"), doc("d-id")] });
+  const r = await agent({ ws: base, svc, prompt: "Start the renewal of the business certificate.", script: [
+    () => ask(["prepare_application", { official_form_id: "bos-cert", store_id: "s1", renewal: true }]),
+    () => ask(["prepare_application", { official_form_id: "bos-cert", renewal: true, renews_application_id: "cert" }]),
+    () => say("The renewal is filled."),
+  ] });
+  const [one, two] = callNamed(r, "prepare_application").map(c => c.parsed!);
+  const made = r.w.apps.filter(a => a.renewalOf === "cert"), rn = made[0];
+  ok(made.length === 1 && two.already_in_workspace === true && two.application_id === one.application_id, "one renewal of one licence: asked again, the same one comes back", [one, two]);
+  ok(rn?.fields.find(f => f.id === "filing_type")?.value === "Renewal", "the form's own \"New Filing / Renewal\" line says Renewal", rn?.fields);
+  ok(rn.fields.filter(f => f.id !== "filing_type" && !oneTime(f.label)).every(f => f.value.length > 0) && rn.fields.some(f => /^From your last /.test(f.from?.en ?? "")), "every other line the owner answered last time is filled, saying so", rn.fields);
+  ok(/: renewal$/.test(rn.name.en) && r.w.stores!.find(s => s.id === "s1")!.apps!.includes(rn.id), "named as a renewal, under the same store");
+  ok(rn.fields.filter(f => isBlank(f.value)).length === (one.empty_fields as string[]).length, "what it says is empty is what is empty", one.empty_fields);
+  const filedOnce = { ...base, apps: [held, app("cert-r", "review", { official: "bos-cert", renewalOf: "cert", fields: lines })], stores: [shop("s1", "South End", ["cert", "cert-r"]), shop("s2", "Allston", [])] };
+  const r2 = await agent({ ws: filedOnce, svc, prompt: "Start the renewal of the business certificate.", script: [() => ask(["prepare_application", { official_form_id: "bos-cert", store_id: "s1", renewal: true }]), () => say("Already filed.")] });
+  ok(callNamed(r2, "prepare_application")[0].parsed!.already_filed === true && r2.w.apps.length === 2, "one already with the agency is never prepared a second time", callNamed(r2, "prepare_application")[0].parsed);
+  // a licence off the library keeps the lines it was filed with
+  const own = app("lq", "approved", { name: same("Village pushcart licence"), agency: same("Village of Oak"), fields: [{ id: "f-cart", label: same("Cart serial number"), value: "C-118", from: typed }, { id: "f-gross", label: same("Gross receipts last year"), value: "90000", from: typed }] });
+  const r3 = await agent({ ws: workspace({ apps: [own] }), svc, prompt: "Renew the pushcart licence.", script: [() => ask(["prepare_application", { name: "Village pushcart licence", agency: "Village of Oak", renewal: true, renews_application_id: "lq" }]), () => say("Started.")] });
+  const ow = r3.w.apps.find(a => a.renewalOf === "lq");
+  ok(ow?.fields.find(f => f.id === "f-cart")?.value === "C-118" && ow.fields.find(f => f.id === "f-gross")?.value === "", "off the library too: the cart's number comes over, last year's receipts don't", ow?.fields);
+  // today's records win over the same record a year old; a line a person typed that disagrees waits for them
+  const L = (id: string, en: string, value: string, from?: string) => ({ id, label: same(en), value, ...(from ? { from: same(from) } : {}) });
+  const c = carryForward(app("o", "approved", { fields: [L("a", "Business phone", "111", "From Square"), L("b", "Business email", "old@x.co", "From Context"), L("c", "Contact email", "me@x.co", "You told me"), L("d", "Number of employees", "8", "You told me"), L("e", "Seats", "40", "You told me"), L("f", "Food handler fee", "None", "You told me")] }),
+    [L("a", "Business phone", ""), L("b", "Business email", "new@x.co", "From Context"), L("c", "Contact email", "new@x.co", "From Context"), L("d", "Number of employees", ""), L("e", "Seats", ""), L("f", "Food handler fee", "")]);
+  eq(c.fields.map(f => [f.value, !!f.confirm]), [["", false], ["new@x.co", false], ["me@x.co", true], ["8", true], ["40", false], ["None", false]], "the store record is read again, a changed fact wins, a typed line that disagrees and a head count wait for a yes");
+  ok(c.store.get("a")?.value === "111", "and the store line is kept for when the store record has nothing");
+  eq([renewalName(same("Sign permit: renewal")).en, renewalName(same("Sign permit")).en], ["Sign permit: renewal", "Sign permit: renewal"], "the second renewal isn't \"renewal: renewal\"");
+  // every form in the library that renews: what the owner types again
+  let total = 0, open = 0, stale = 0;
+  for (const f of FORMS.filter(x => x.renews && x.fields.length)) {
+    const old = app("o", "approved", { official: f.id, fields: f.fields.map(x => ({ id: x.id, label: x.label, value: x.options?.[0] ?? "x1", from: typed })) });
+    const k = carryForward(old, old.fields.map(x => ({ id: x.id, label: x.label, value: "" })), { official: f.id });
+    total += k.fields.length; open += k.fields.filter(x => isBlank(x.value)).length;
+    stale += k.fields.filter(x => !isBlank(x.value) && /gross receipts|date of application|fee \$|total due/i.test(x.label.en)).length;
+  }
+  console.log(`  ${total} lines on the library's renewing forms: ${open} left to fill on a renewal, ${total - open} carried`);
+  ok(total > 800 && open / total < 0.12 && stale === 0, "nine lines in ten come over, and no last year's figure, fee or filing date does", { total, open, stale });
+  const dated = (...ls: string[]) => ls.map(l => oneTime(same(l)));
+  eq(dated("Gross receipts for 2025, or None", "Date of application", "Single transaction only: transaction date", "Policy number and expiration date", "Applicant's printed name, date, phone number", "Does the premises have a VALID CERTIFICATE OF OCCUPANCY?", "License fee paid ($)", "I understand the tax filing requirements"),
+    Array(8).fill(true), "a figure, a fee, a filing's date, an expiry and a declaration belong to last time's filing");
+  eq(dated("Illinois Department of Revenue (IDOR) Account ID Number, if applicable", "Date of incorporation", "Jurisdiction of formation and date of formation", "Total square feet of facility", "Number of dining seats inside", "Applicant: date of birth", "Business certificate based on legal structure"),
+    Array(7).fill(false), "what stays true of the business comes over");
+  // only a form the agency renews on goes alone
+  eq(["bos-cert", "nj-doh-f29", "nyc-fse", "ca-llc-1", "nyc-dob-alt"].map(id => takesRenewal(formById(id))), [true, true, false, false, false], "a first application isn't a renewal form");
+  // in hand: with the agency or approved for this expiry; sent back, or approved a round ago, it isn't
+  const R = (o: Record<string, unknown>) => renewalInHand([{ id: "r", renewalOf: "x", ...o }], "x", "2027-01-31");
+  eq([R({ status: "review" }), R({ status: "filing" }), R({ status: "approved", filed: { status: "accepted", decided: "2026-12-20" } }), R({ status: "approved", filed: { status: "accepted", decided: "2026-01-20" } }), R({ status: "review", filed: { status: "rejected" } }), R({ status: "draft" }), renewalInHand([{ id: "r", status: "review" }], "x", "2027-01-31")],
+    ["agency", "agency", "approved", null, null, null, null], "a renewal in hand is this round's, and only once it's filed");
+  // approved: the old date leaves Deadlines, and only the renewal's next date is there
+  const T = "2026-12-20", yr = B("Every year.", "每年。"), acc = (decided: string) => ({ status: "accepted", decided }) as Application["filed"];
+  const w1 = scheduleRenewals(workspace({ apps: [app("x", "approved", { renews: yr, filed: acc("2026-01-10") }), app("x-r", "approved", { renews: yr, renewalOf: "x", filed: acc(T) })], deadlines: [{ id: "old", date: "2027-01-10", kind: "renewal", app: "x", title: same("Renew x") }] }), T);
+  eq(w1.deadlines.map(d => [d.app, d.date]), [["x-r", "2027-12-20"]], "a renewal the agency approved takes the old date off Deadlines and puts the next one on");
+}
+
 async function storeTools() {
   console.log("\n# the store tools, by Odelia: each tool on Stores is one of hers, on the code the screen runs, so the person never has to open it (src/storeAgent.ts)");
   const { svc, stored } = account();
@@ -1138,6 +1209,7 @@ async function storeTools() {
     "plan: true turns what expired into a renewal application on its own store", [planned.added_to_plan, renewal?.id]);
   ok(r.w.deadlines.some(d => d.kind === "renewal" && d.date === day(30) && /Houston: renew the Food dealer permit/.test(d.title.en)), "and puts a renewal that's coming on the calendar", r.w.deadlines.map(d => [d.title.en, d.date]));
   ok(again.added_to_plan === 0 && r.w.apps.filter(a => a.id === "rn-st1-nyc-fse").length === 1, "asking twice adds nothing twice");
+  ok(renewal?.renewalOf === "fse", "and it says which licence it renews", renewal?.renewalOf);
 
   // what the business does comes from the goal it was set up with, not its name: a name that says nothing ("Golden Ox
   // LLC") still gets a tea shop's permits; a workspace that says nothing at all is asked
@@ -3743,7 +3815,7 @@ await bigBlindForm();
 await ownFlatForms();
 await ownRecords();
 await connectedCalendar();
-await storeTools();
+await storeTools(); await renewalCarries();
 await placesAndCompany();
 await memoryAndSkills();
 await teachFromTutorial();

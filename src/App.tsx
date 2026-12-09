@@ -198,6 +198,13 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     try { localStorage.setItem("placetta-lang", lang); localStorage.setItem("placetta-agent-lang", lang); } catch { /* storage blocked */ }
   }, [lang]);
+  // a language picked by /locale.js (src/locale.ts): Chinese shows the app's Chinese; the 33 others are translated over
+  // its English
+  useEffect(() => {
+    const on = (e: Event) => { const ui = (e as CustomEvent<{ ui?: string }>).detail?.ui; if (ui === "en" || ui === "zh") setLang(ui); };
+    document.addEventListener("placetta:lang", on);
+    return () => document.removeEventListener("placetta:lang", on);
+  }, []);
 
   /* layout */
   const wide = !useNarrow(1200);
