@@ -7666,6 +7666,28 @@ hash before and after).
 - A table holds its rows and nothing that builds them: the function that turns rows into forms lives in its own file,
   so the table packs.
 - A fix that lands within a few KB of a size line looks for the next table to pack in the same change.
+## 2026-12-09: a renewal Odelia started asked for last year's answers again, and one already filed was started twice
+
+**What happened.** Found by the autonomy builder reading the code; no owner reported it. The monitor starts a renewal 60
+days before a licence expires, and Odelia's prepare_application made a new application for it with the store's own lines
+empty (the address, the square feet, the seats): on the library's renewing forms, 337 of 1,248 lines. A renewal started
+from Home carried every line, "New" on the form's "New or Renewal" line and last year's gross receipts included. And
+nothing joined the two: a renewal filed from Home at 80 days was started again by the monitor at 60, the owner was told
+at 30, 14, 7 and 1 days to ask for a renewal the agency already had, and once it was approved the old date stayed on
+Deadlines, overdue.
+
+**Why.** Only Home's pick wrote which licence an application renews (`renewalOf`). The prepare tool's `renewal` flag only
+switched off the "already filed" answer, the store check made a third kind of renewal, and the monitor read the dates
+without reading the applications.
+
+**The guard.** One rule for all three (src/renewCarry.ts): last time's answers come over; the form's own renewal choice is
+picked; a figure, a fee, a filing's date, an expiry or a declaration is left open; a head count, and a typed line that
+disagrees with today's records, wait for the owner's yes. `renewalInHand` (src/renewal.ts) is read by the monitor and the
+calendar. Autopilot sends a renewal alone only on a form the library shows takes one. `test:agent` "A renewal carries last
+time's answers", `test:lessons` "renewal:", and monitor/renewals_test.ts.
+
+**Rule.** Whatever starts a renewal records the licence it renews, and whatever speaks about an expiry looks for that
+renewal first. A copied answer is checked for what it was true of: the business, or that one filing.
 ## 2026-12-09: the Blankspace card ended on one word on a phone, and so did two press headlines and a lede on /customers
 
 **What happened.** Live after round 3 (5c23741de), the Blankspace card on /customers read "...in California: 8" with
@@ -7687,3 +7709,27 @@ wrap pretty.
 - A title or lede never ends on one word alone at 375, 768 or 1280. When a pass adds a title, it reads the last line at
   all three.
 - A number and the word it counts stay on one line: "8 requirements", "$240 million".
+## 2026-12-09: the seats fix turned the jurisdiction watch red on five counts, the mistake the food truck lesson named that morning
+
+**What happened.** "Seats decide the place of assembly permit" took the Fire Department's permit out of every San
+Francisco restaurant, tea shop, bar, bakery and café plan that doesn't say 50 people, on purpose and rightly (sf.gov
+asks for it "If 50 people or more will gather in your business at any time"). It did not lower those five counts in
+`scripts/eval/jurisdiction-baseline.json`, so the watch's coverage check failed on main from 17:48 UTC: 14 rows from
+an official page where 15 were recorded (17 for 18 for a bar). GitHub had not started the hourly watch since 17:09, so
+no issue opened; the fixing task's own run of the check found it three hours later. No plan was wrong.
+
+**Why.** The food truck lesson of the same morning wrote the rule ("a change that takes rows out of a plan on purpose
+runs the sweep with `--baseline` before the push") and gave it no check: its row in LESSONS-TESTS.md named the hourly
+watch, which runs after the merge. A rule that depends on someone remembering it was broken within twelve hours. CI
+could not simply run `--baseline`, since plans are made for today and a quote aging past 90 days would then fail an
+unrelated pull request.
+
+**The guard.** `scripts/jurisdiction-sweep.ts --removed` makes the plans for the day the baseline was recorded, so no
+quote has aged since and the only thing that can lower a count is the change itself. `npm run test:jurisdictions`
+runs it after the sweep, in CI and before every push; run against the baseline as it stood, it fails on exactly these
+five lines and names the file to lower. The five counts were lowered, each checked (a "120-seat restaurant" in San
+Francisco still lists 15, the permit among them), and thirteen territories the sweep has walked since the 7th were
+recorded at the 0 they list.
+
+**Rule.** A rule written into a lesson gets a check that runs before the merge, the same day. "The watch would catch
+it after" is a detector for production, never the test for a rule about what to do before a push.

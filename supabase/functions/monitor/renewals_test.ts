@@ -3,7 +3,7 @@
 // never two for the same permit and expiry. It used to start only for a renewal first seen 31 to 60 days out.
 import "./test_env.ts";
 import { deepStrictEqual as eq, ok } from "node:assert";
-import { LAPSED_DAYS, renewalJobs, renewalKey, startRenewals, type RenewalIO } from "./index.ts";
+import { deadlineUpdates, LAPSED_DAYS, storeUpdates, renewalJobs, renewalKey, startRenewals, type RenewalIO } from "./index.ts";
 import { urgency } from "../_shared/odelia.ts";
 
 const today = "2026-10-17";
@@ -125,4 +125,32 @@ Deno.test("a job that couldn't start lets its claim go, so the next day tries ag
   eq([f.claims.size, f.updates.length], [0, 0], "no claim kept and no Update about a job that didn't start");
   eq(await startRenewals("w", jobs, add(1), f.io), 1);
   eq(f.updates, [`renewal-job:app:app-sign:${add(12)}`]);
+});
+
+// 2026-12-09: a renewal started from Home at 80 days and filed was started again by the monitor at 60, and the owner was
+// told at 30, 14, 7 and 1 days to ask for a renewal the agency already had.
+Deno.test("a renewal already filed or approved: no second job, and nobody is told to start it", () => {
+  const apps = (o: Record<string, unknown>) => [{ id: "app-sign", name: { en: "Sign permit", zh: "招牌许可" }, status: "approved" }, { id: "app-sign-r", name: { en: "Sign permit: renewal", zh: "招牌许可：续期" }, renewalOf: "app-sign", ...o }];
+  const st = (n: number, o: Record<string, unknown>) => ({ apps: apps(o), deadlines: [dl("d1", n, "Sign permit renewal", "app-sign")], stores: [store([{ name: "Sign permit", zh: "招牌许可", n }], ["app-sign", "app-sign-r"])] });
+  const told = (n: number, o: Record<string, unknown>) => { const s = st(n, o); return [...deadlineUpdates("w", s.deadlines, today, s.apps), ...storeUpdates("w", s.stores, today, s.apps)]; };
+  const count = (o: Record<string, unknown>) => [90, 60, 30, 14, 7, 1].reduce((k, n) => k + told(n, o).length, 0);
+  for (const o of [{ status: "filing" }, { status: "review" }, { status: "approved", filed: { status: "accepted", decided: add(-1) } }]) {
+    eq(renewalJobs("w", st(40, o), today), [], `${o.status}: not started twice`);
+    eq(count(o), 0, `${o.status}: nothing for the owner to do`);
+  }
+  // not filed yet, sent back, or approved a round ago: the date still needs someone
+  for (const o of [{ status: "draft" }, { status: "review", filed: { status: "rejected" } }, { status: "approved", filed: { status: "accepted", decided: add(-330) } }]) {
+    eq(renewalJobs("w", st(40, o), today).length, 1, JSON.stringify(o));
+    eq(count(o), 12, JSON.stringify(o));
+  }
+  // it ran out while the agency has the renewal: the owner is told, once for each record, and not told to file again
+  const out = told(-2, { status: "review" });
+  eq(out.map((u) => urgency(u, new Set())), ["urgent", "urgent"]);
+  ok(out.every((u) => /already filed/.test(u.body!.en) && /check with it whether you may carry on/.test(u.body!.en) && CJK.test(u.body!.zh) && /^(Lapsed: )/.test(u.title.en)), JSON.stringify(out));
+  eq(told(-2, { status: "approved", filed: { status: "accepted", decided: add(-5) } }), []);
+});
+
+Deno.test("the job names the licence it renews, so last time's answers come over", () => {
+  const [j] = renewalJobs("w", { deadlines: [dl("d1", 45, "Renew the sign permit", "app-sign")] }, today);
+  ok(/renewal true and renews_application_id app-sign/.test(j.prompt), j.prompt);
 });
