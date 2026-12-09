@@ -120,6 +120,10 @@ const P65_BUSINESS = "https://www.p65warnings.ca.gov/new-proposition-65-warnings
 const GB_COSMETICS = "https://www.gov.uk/guidance/making-cosmetic-products-available-to-consumers-in-great-britain";
 
 const CPSC = L("U.S. Consumer Product Safety Commission", "美国消费品安全委员会（CPSC）");
+const OSHA = L("U.S. Occupational Safety and Health Administration (OSHA)", "美国职业安全与健康管理局（OSHA）");
+/** OSHA's recordkeeping page and its wood dust standards page (both read 2026-12-09). */
+const OSHA_RECORDS = "https://www.osha.gov/recordkeeping";
+const OSHA_WOOD_DUST = "https://www.osha.gov/wood-dust/standards";
 const FDA = L("U.S. Food and Drug Administration", "美国食品药品监督管理局（FDA）");
 const FTC = L("Federal Trade Commission", "美国联邦贸易委员会（FTC）");
 const CBP = L("U.S. Customs and Border Protection", "美国海关与边境保护局（CBP）");
@@ -344,6 +348,23 @@ export const LIFECYCLE: LifeItem[] = [
     why: L("Each new employee working in New York is reported to the Tax Department.", "在纽约州工作的每位新员工都须向州税务局报告。"),
     agency: L("New York State Department of Taxation and Finance", "纽约州税务与财政局"), url: NY_NEW_HIRE, fee: 0,
     source: { url: NY_NEW_HIRE, quote: "You must report newly hired or rehired employees who will be employed in New York State within 20 calendar days from the hiring date." },
+  },
+  {
+    // a plant (a site that makes goods, not a brand's office or shop): manufacturing is on OSHA's list for the yearly
+    // online 300A from 20 people (29 CFR 1904 Subpart E, Appendix A), and furniture (3371, 3372, 3379) on Appendix B
+    id: "osha-injury-records", stage: "employ", kind: "filing", level: "federal", where: "US", needs: ["employees", "manufactures"], segments: ["warehouse"],
+    title: L("OSHA injury and illness records", "OSHA 工伤与职业病记录"), detail: L("Forms 300, 300A and 301; the 300A online each year from January 2 to March 2", "300、300A、301 表；300A 每年 1 月 2 日至 3 月 2 日在线提交"),
+    when: L("a plant with more than 10 people keeps the log; with 20 or more it files Form 300A online each year, and a furniture plant with 100 or more files Forms 300 and 301 too", "员工超过 10 人的工厂须保存记录；20 人及以上每年在线提交 300A 表；100 人及以上的家具工厂还须提交 300 和 301 表"),
+    why: L("Every work injury that needs more than first aid goes in the log. A death is reported to OSHA within 8 hours; a hospital stay, an amputation or the loss of an eye within 24.", "凡超出急救处理的工伤都须记录。死亡须在 8 小时内向 OSHA 报告；住院、截肢或失去一只眼睛须在 24 小时内报告。"),
+    agency: OSHA, form: "OSHA Forms 300, 300A and 301; Injury Tracking Application", url: OSHA_RECORDS, renews: L("Every year, by March 2.", "每年 3 月 2 日前。"),
+    source: { url: OSHA_RECORDS, quote: "required to electronically submit certain injury and illness data once per year to OSHA from January 2 – March 2" },
+  },
+  {
+    id: "osha-wood-dust", stage: "open", kind: "checklist", level: "federal", where: "US", needs: ["furniture", "manufactures", "employees"], segments: ["warehouse"],
+    title: L("OSHA's wood dust rules", "OSHA 木粉尘规定"), when: L("before the plant runs saws, sanders and dust collectors", "在工厂启用锯、砂光机和集尘器之前"),
+    why: L("Nothing is filed: OSHA holds wood dust to its limit for particulates and inspects the respirator programme, the electrical rating of dusty areas and the chemical labels and data sheets. Placetta doesn't audit plant safety.", "无需提交申请：OSHA 按颗粒物限值管控木粉尘，并检查呼吸防护计划、粉尘区域的电气防爆等级以及化学品标签和安全数据表。快哉不做工厂安全审核。"),
+    agency: OSHA, verify: L("OSHA's wood dust standards page, and the state's own plan where the state runs one", "OSHA 木粉尘标准页面；所在州若有自己的职业安全计划，以州计划为准"), url: OSHA_WOOD_DUST,
+    source: { url: OSHA_WOOD_DUST, quote: "OSHA regulates wood dust exposure under the requirements for Particulates Not Otherwise Regulated (PNOR)." },
   },
   {
     id: "us-posters", stage: "employ", kind: "checklist", level: "federal", where: "US", needs: ["employees"],

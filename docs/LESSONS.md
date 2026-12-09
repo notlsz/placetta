@@ -6039,6 +6039,121 @@ same day found the consultant's storefront permits; nothing had read what a cons
   equipment sales") keeps its steps, and each such wording is a case in the "services:" properties.
 - A state that taxes services (New York, Texas) keeps its permit on a services plan until that state's own list is
   read: leaving a step out needs the agency's sentence, as California's has.
+## 2026-12-07: every "Read the case study" on the Customers page opened the top of /more.html
+
+**What happened.** The five case study cards on /customers (Wakimasu, Blank Robotics, Tor Labs, Yeesy Capital, Qiaomu
+Foods) all linked to /more.html#studies. On load, site/landing.js drops any # from the address bar ("an old link with a
+# still lands in the right place") but scrolls only for the home page's own sections (SEC_PATH). #studies isn't one, so
+the # was gone before the browser could scroll to it: every card opened "More about Placetta" at the top, on the first
+case, whichever card was clicked. Eleven other links into /more.html (#trust, #experts, #numbers, #plans and the rest)
+did the same. /more.html#cmp, the home page's "Compare with an attorney and a permit expediter", pointed at a block that
+`#cmp{display:none!important}` hid on every page, though it was meant for the home page's pricing only, and the whole
+"Your numbers" section on /more.html sat inside it.
+
+**Why.** Each part worked on its own: the card had an href, the page had the id, the script did what its comment said.
+Nothing ever followed a link to where it lands. And the case studies had no page of their own: a story that lives in a
+tab of another page can only be linked to as "somewhere on /more.html".
+
+**Rules.**
+- A link to a part of a page lands on that part. The landing script keeps a # that names an element on the page and
+  scrolls to it once loaded, its fold opened first; it drops only the home page's own section #s, which become paths.
+- A rule that hides something on one page names that page's section (`#pricing #cmp`), never a bare id another page
+  shares.
+- Every customer story has a page of its own (/customers/<slug>/, written by `npm run seo` from the case's data in
+  scripts/seo/stories.mjs), and its card links there, never into another page's tabs.
+- A page that borrows another page's look reads every stylesheet that page carries: the first story pages took only
+  /customers' first `<style>` and drew every button as a bare link. The generator throws if the header's or the
+  buttons' rules aren't in what it read.
+- A browser check that opens /page#a and then /page#b in the same tab tests a hash change, not a page load: it opens
+  about:blank between them.
+- A logo loads with its page: lazy loading left two related stories' logos blank at 768 until scrolled to.
+- `npm run test:site-links` follows every /page#part link on the site and every case study card in a real browser at
+  1280 and 375 (and `--dir dist` the built site under the CSP). It fails on a part that isn't drawn, isn't near the
+  top, sits in a closed fold or lost its #, and on a card that doesn't open a page naming its company.
+
+## 2026-12-07: the first customer story pages were boxes, not stories
+
+**What happened.** Asked for case study pages "like Anthropic and OpenAI", the first version put everything in grey
+rounded cards: the company's facts, each number, each of the ten steps, a side panel and every related story. The
+founder called it what it was. Anthropic's and OpenAI's story pages have almost no boxes: a centered headline, one cover
+with the logo on its own colour, one row of facts between hairlines, and the story as text in a reading column of about
+560 to 590px.
+
+**Why.** The first design was made from a text summary of their pages, which lists the parts (a headline, facts,
+results, sections) and leaves out the look. Every part listed became a card.
+
+**Rules.**
+- Before copying a page, open the live page at 1280 and 375 and measure it: what is boxed and what isn't, the
+  headline's size, the reading column's width, where the colour sits. The numbers read off Anthropic's and OpenAI's
+  story pages are in scripts/seo/stories.mjs's header.
+- Text that is read goes in a reading column, not in cards. Colour goes on one surface per idea (a cover, a tile), not
+  on a box around each paragraph.
+
+## 2026-12-07: the Customers hero copied claude.com's last frame, not its motion
+
+**What happened.** The Customers page's hero had Anthropic's layout: a photo with "Over 17,000 students count on
+Stanford" over a sky with "counts on Placetta". It drew all of it at once, faded its words in and closed the page with a
+navy card ("Count on Odelia."). The founder: "make it animated like anthropic's for customers", and "at the bottom add
+animated count on placetta like count on claude". Theirs is motion first: each line inks in heavy and thins to its
+weight as it rises, the block lifts while the sky comes up past the name and settles on its baseline (the name turns
+from light to medium while the sky covers it), the photo eases out of a 1.3x zoom, the wipe to the next panel is 1.2s
+on cubic-bezier(.9,0,0,1), a push during an arrival first finishes the sentence, and "Count on Claude" arrives heavy and
+tight (weight 800, -0.16em, 1.22 tall) and opens up when its band scrolls in.
+
+**Why.** I copied a still: the layout, the sizes and the colours of their resting frame. A screenshot shows only the
+last frame, and the browser pane I read their page in was hidden, so its animation never ran in front of me. I didn't
+read the code that drives it.
+
+**Rules.**
+- When copying a page, copy its motion too: read the code that drives it (timings, eases, order, what triggers what)
+  or capture frames at set times, never one still. Its numbers go in our code with where they came from
+  (site/count-on.js's header: CountOnHero and CountOnCloser, read off claude.com/customers' live code).
+- A motion gets a test that draws it at set times and checks each beat, not just the end: `npm run test:count-on`.
+- Motion is an ornament on a page that must read without it: with reduced motion, or with the script missing, the
+  stylesheet alone draws the finished panel and the finished band.
+
+## 2026-12-07: the Customers page's footer stayed English in Chinese
+
+**What happened.** Adding a question box to the footer, I opened /customers in Chinese: the page was Chinese and its
+footer was English ("The world, one yes away.", "How it works", "Privacy policy" and the two disclaimers), while each
+customer story under it, built from the same footer, read Chinese.
+
+**Why.** /customers carries the landing page's footer as markup but not the landing's script, and the footer's words
+live in the landing's dictionary (site/landing.js). The story generator read that dictionary; the page it copied the
+footer from never did. No check opened /customers in Chinese and read its footer.
+
+**Rules.**
+- A page that copies a shared block takes the block's words from the same source. /customers' footer words are written
+  into the page by `npm run seo` (`footI18n`, from the landing's own strings) and the page's script puts them in.
+- Every footer is read in Chinese in a real browser: `npm run test:site-links` fails on English left in a Chinese
+  footer (it failed on the old /customers and passes now).
+
+## 2026-12-07: a changed landing.css took two runs of npm run seo to settle
+
+**What happened.** After a change to site/landing.css, `npm run seo` and then `npm run test:seo` failed "seo --check on
+a later day" until seo ran a second time.
+
+**Why.** The build dated /, /zh and /more.html before writing the new version of their stylesheet and script into them
+(`landing.css?v=`), so the date's fingerprint was of a page with the old version, and the next run saw a changed page.
+
+**Rule.** A page is dated as it will be written: `dated(path, versioned(page))`. One run of `npm run seo` settles; the
+later-day check in `npm run test:seo` is what caught it.
+
+## 2026-12-09: Dec 7's footer and customer stories sat finished on a branch for two days
+
+**What happened.** The footer's "Ask Odelia about permits" box, the Chinese slogan in Su Shi's words and the new
+customer story pages were built and committed on Dec 7 on `customer-stories-v4`, and never reached placetta.com. The
+founder found them missing on Dec 9. Four growth runs (Nov 2 to Dec 7) were in the same state: clean, mergeable pull
+requests nobody merged.
+
+**Why.** The session that built the footer pushed a branch and stopped: no pull request, no merge, nothing that
+showed the work was still waiting. The stop hook asks for pushes, and a pushed branch satisfies it. The growth runs open
+pull requests for a person to review, and nothing told anyone they were waiting.
+
+**Rules.**
+- Work the founder asked for ships to main (through `scripts/push.sh`) or ends in an open pull request whose first line
+  says what it waits on. A pushed branch alone is not shipped.
+- A session's final report names anything it left on a branch, by branch name.
 
 ## 2026-12-09: Miami Beach was given the City of Miami's steps
 

@@ -61,6 +61,7 @@ import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
+import { runInNewContext } from "node:vm";
 import { readFileSync } from "node:fs";
 import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
@@ -1023,6 +1024,32 @@ forEvery("documents: an employer registration is about staff, the employer ident
   const got = purposeOf({ id: "x", name: "x.pdf", kind: "pdf", size: 1, by: "agent", at: "2026-12-01", app: "a", tag: { en: "", zh: "" } }, { name: { en: name, zh: name }, agency: { en: agency, zh: agency } } as never).key;
   return got === want || `${name}: ${got}`;
 });
+// 2026-12-07: the Customers hero copied claude.com's last frame, not its motion. The motion it has now (site/count-on.js)
+// clamps its math where it is computed (the first lesson): every ease, the photo's zoom, the ink's spread and any value a
+// timeline hands to a style stay finite and in range, at and past every end, whatever time or value comes in.
+{
+  type Ease = (t: number) => number;
+  type Coh = { E: Record<string, Ease>; zoomAt: Ease; inkAt: Ease; riseOf: (n: number) => { s: number; c: number; y0: number };
+    TL: new () => { to(els: unknown, from: Record<string, number>, to: Record<string, number>, at: number, dur: number, ease?: Ease): unknown; v(el: unknown, p: string, t: number): number | undefined; render(t: number): void } };
+  const win: { CountOn?: Coh } = {};
+  runInNewContext(readFileSync("site/count-on.js", "utf8"), { window: win, WeakMap, Map, Math, Number, Array, Object, String, Promise, isFinite, performance });
+  const coh = win.CountOn!;
+  const inUnit = (v: number) => Number.isFinite(v) && v >= -1e-9 && v <= 1 + 1e-9;
+  await forAll("customers motion: every ease is 0 to 1 whatever time comes in", float, x => { for (const [n, e] of Object.entries(coh.E)) { const v = e(x); if (!inUnit(v)) return `${n}(${x}) = ${v}`; } return true; });
+  await forAll("customers motion: the photo's zoom stays between 1 and 1.3 at any time", float, x => { const z = coh.zoomAt(x); return (Number.isFinite(z) && z >= 1 && z <= 1.3) || `zoomAt(${x}) = ${z}`; });
+  await forAll("customers motion: the ink's spread stays 0 to 1 at any time", float, x => inUnit(coh.inkAt(x)) || `inkAt(${x}) = ${coh.inkAt(x)}`);
+  await forAll("customers motion: a line's rise is finite for any place in the stack", r => int(r, -5, 400), n => { const R = coh.riseOf(n); return ([R.s, R.c, R.y0].every(Number.isFinite) && R.y0 >= 0 && R.y0 <= 1.733) || `riseOf(${n}) = ${show(R)}`; });
+  await forAll("customers motion: a timeline hands styles only finite numbers, from any values at any time", r => [float(r), float(r), float(r), float(r), float(r)] as const, ([a, b, at, dur, t]) => {
+    const styles: Record<string, string> = {}, el = { style: { setProperty: (k: string, v: string) => { styles[k] = v; }, set opacity(v: string) { styles.opacity = v; }, set transform(v: string) { styles.transform = v; }, set fontWeight(v: string) { styles.fontWeight = v; } } };
+    const tl = new coh.TL();
+    tl.to(el, { y: a, opacity: a, fontWeight: a, "--goo": a }, { y: b, opacity: b, fontWeight: b, "--goo": b }, at, dur, coh.E.out3);
+    tl.render(t);
+    const bad = Object.entries(styles).filter(([, v]) => /NaN|Infinity/.test(v));
+    if (bad.length) return `styles ${show(styles)}`;
+    const o = +styles.opacity, w = +styles.fontWeight;
+    return (o >= 0 && o <= 1 && w >= 1 && w <= 1000) || `opacity ${o}, weight ${w}`;
+  }, N * 2);
+}
 // The sales playbook quotes the prices the code charges: it said $299 a new license for five weeks after the price became
 // $149 on the agency's decision (found 2026-12-03, before the first sales call). Every dollar amount it gives for a
 // license, the plan or the typical opening is one the code computes.
