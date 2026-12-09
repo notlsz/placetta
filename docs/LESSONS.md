@@ -7597,3 +7597,25 @@ recorded at the 0 they list.
 
 **Rule.** A rule written into a lesson gets a check that runs before the merge, the same day. "The watch would catch
 it after" is a detector for production, never the test for a rule about what to do before a push.
+
+## 2026-12-09: the re-read called two sentences gone that hadn't left (caught before any push)
+
+**What happened.** The fixing task's re-read of 2,469 sources ended with two sentences "not on the fetched page", and
+each would have stopped being claimed. Neither had left. Macau's dance hall licence page (gov.mo, which the shell could
+not reach until today, so the sentence had been read in a browser) says "准照有效期：" in one element and
+"自簽發日起為期兩年。" in the next, and the reader, which puts a space where a tag closes, looked for the sentence without
+one. French customs answered 200 with its "Portail de secours", the stand-in it serves while the site is down, where
+the EORI page stands: 2,669 characters, long enough not to count as an empty page.
+
+**Why.** The reader's `norm` closed the space before Latin punctuation only, and `walled` knew bot walls and not-found
+pages, not a site's own stand-in during an outage. A page read for the first time by curl after a browser reading had
+never been through `norm` at all.
+
+**The guard.** `norm` closes the space either side of Chinese punctuation, on the quote and the page alike; `WALL`
+knows the stand-in's words on a short page, so the last reading stands and the claim ages from it. Both were re-read:
+Macau's sentence found by curl today, the customs sentence carried on its reading of the 8th. `test:lessons`
+"re-read: a Chinese sentence a tag splits is found, and a site's stand-in page while it is down keeps the last
+reading" runs the reader's own functions on both pages, and on a Chinese sentence and a page that must not pass.
+
+**Rule.** Before a sentence is recorded as gone, open what was fetched: a page that isn't the agency's page, or one
+that says the sentence with different spacing, is a fault in the reader, and is fixed there.
