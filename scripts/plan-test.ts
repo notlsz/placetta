@@ -249,6 +249,17 @@ import { officialSource } from "./eval/official";
   eq(previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" }).also.some(a => a.id === "life-assembly"), false, "not said where the library holds no such certificate");
   eq(previewPlan("Retail store", "New York, NY", "2027-04-01", { today: "2026-12-09" }).also.some(a => a.id === "life-assembly"), false, "a shop isn't told about a dining room's certificate");
   eq(previewPlan("Restaurant", "New York, NY", "2027-04-01", { today: "2027-06-01" }).also.find(a => a.id === "life-assembly")?.verified, false, "past 90 days unread, the line abstains (fail closed)");
+  // grease in San Francisco (docs/AUTONOMY.md item 1, Dec 9): the Public Utilities Commission's FOG page, said for a
+  // kitchen that cooks; a tea shop hears it turns on whether it cooks; quoted, and withheld past 90 days unread
+  const sfR = previewPlan("Restaurant", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" });
+  const sfFog = sfR.facts.find(f => f.id === "sf-grease-restaurant");
+  eq([sfFog?.agency.en, sfFog?.source.url, sfFog?.source.quote.includes("cook food")], ["San Francisco Public Utilities Commission", "https://www.sfpuc.gov/programs/pretreatment-program/fats-oils-grease-fog-control", true], "San Francisco restaurant: grease capturing equipment, quoted from the SFPUC's page");
+  const sfTea = previewPlan("Bubble tea shop", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" });
+  eq([sfTea.facts.some(f => f.id === "sf-grease-drinks"), sfTea.facts.some(f => f.id === "sf-grease-restaurant")], [true, false], "San Francisco tea shop: grease equipment depends on whether the kitchen cooks");
+  eq(previewPlan("Restaurant", "Oakland, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("sf-grease")), false, "not said outside San Francisco");
+  eq(previewPlan("Retail store", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("sf-grease")), false, "a shop isn't told about a kitchen's grease");
+  const sfLate = previewPlan("Restaurant", "San Francisco, CA", "2027-04-01", { today: "2027-06-01" });
+  eq([sfLate.facts.some(f => f.id === "sf-grease-restaurant"), sfLate.withheld.includes("sf-grease-restaurant")], [false, true], "past 90 days unread, the grease line is withheld (fail closed)");
   // a furniture plant is a factory (Dec 9): until then "furniture factory" took the furniture brand's path and got none of
   // a plant's air or stormwater filings, in North Carolina or Los Angeles; a furniture brand or "manufacturer" still doesn't
   const plant = (where: string, what = "Furniture factory") => previewPlan(what, where, "2027-04-01", { today: "2026-12-09", imports: true, manufactures: true });
