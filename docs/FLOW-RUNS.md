@@ -51,6 +51,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
+  permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
+  (tax.ny.gov, read 2026-12-09) asks "Every person who sells taxable tangible personal property or taxable services" to
+  register, and Texas's (comptroller.texas.gov, read 2026-12-09) asks whoever will "sell taxable services in Texas", so
+  read each state's own list of taxable services, a state a run, before a services plan leaves its permit out
+  (`services`, src/forms/registry.ts).
 - Homes abroad (2026-12-09): a home bakery or a business run from home outside the US still gets the plan of one in
   a shop or office, premises steps included (a freelancer in London gets business rates, fire safety, planning and
   signage; in Berlin a building permit and a sign permit; in Toronto a building permit), since each country treats a
@@ -255,6 +261,32 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a law firm, an accountant or a consultant is no longer told to get California's seller's permit, Prop 65 product warnings or an EU product safety operator
+
+Run for six professional services ("Law firm", "Accounting firm", "Management consulting firm", "Insurance agency",
+"Translation agency", "律师事务所") at 29 US and 51 world places, each was planned as a shop: in California CDTFA's seller's
+permit, at every US place a Proposition 65 warning for products sold into California and the certificates that go to
+every retailer and marketplace, and in each EU city the General Product Safety Regulation's responsible operator.
+CDTFA's Publication 73 (cdtfa.ca.gov, read today) gives the permit to whoever is "Engaged in business in California" and
+intends to "sell or lease tangible personal property that would ordinarily be subject to sales tax if sold at retail";
+the GPSR row's own sentence is about "A product covered by this Regulation". A business that sells only a professional
+service (`servicesOnly`, src/plan/preview.ts: a law firm, an accountant or bookkeeper, a consultant, a recruiter, an
+insurance or real estate agency, a financial adviser, a translator, a tutor, 律师事务所, 会计事务所, 代账, 咨询公司, 猎头) now has none of
+these (the need `services`, src/forms/registry.ts: `ca-cdtfa` and `eu-gpsr` leave, and the plan's "also" list reads it
+as selling no consumer product). One that names goods besides ("consulting and equipment sales", a law book store), a
+software company, a graphic design studio and a marketing agency, each of which may sell something taxable or a product,
+stay as they were. Measured: 294 of the 480 plans changed (all 174 in the US, and the 120 in EU cities), 162 rows left
+(the EU operator 120, California's seller's permit 42) and none came in; the product warning and the retailer
+certificates left all 174 US plans' "also" lists. Of 2,240 plans for 28 other kinds at the same places (the 16 of the
+home kitchen run, and the six home kitchen and six home business wordings), only "Bookkeeping from home" and "Home-based
+consulting business" changed, the same way (98 plans). The 76 accuracy cases' whole plans and every guide page (15,855
+files, byte for byte) are identical. Odelia's own search of the library (`find_official_forms`, src/live.ts) sets the
+same need. Tested: `test:lessons` (three "services:" properties: 13 of 26 wordings, 14 of 14 US plans and 8 of 8 EU
+plans fail without this fix), `scripts/live-bugs-test.ts`, `scripts/plan-test.ts`, `scripts/edge-test.ts`,
+`scripts/registry-test.ts`, `scripts/eval/accuracy.ts`, the mutation suite (527, none found), the whole edge finder and
+the jurisdiction sweep with its baseline (5,170 plans, every property holds). The other states' sales tax permits are
+open work.
 
 ### 2026-12-09: a freelancer or a consultant working from home in the US gets a home occupation step, not a commercial space's building permit, certificate of occupancy and sign permit
 

@@ -56,6 +56,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
+  services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
   home?: boolean;   // run from the owner's own home in the US (a home bakery, cottage food, a freelancer working from home): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
@@ -552,7 +553,7 @@ export const FORMS: OfficialForm[] = [
   },
   {
     id: "ca-cdtfa", form: "CDTFA seller's permit (online registration)", title: B("Seller's permit", "销售许可证"),
-    agency: B("California Department of Tax and Fee Administration", "加州税费管理局（CDTFA）"), level: "state", where: "CA", segments: ALL, method: "online", order: 20,
+    agency: B("California Department of Tax and Fee Administration", "加州税费管理局（CDTFA）"), level: "state", where: "CA", segments: ALL, unless: ["services"], method: "online", order: 20,
     how: B("Register online before your first sale; one permit for each location.", "首笔销售前在线登记，每个门店一张。"),
     url: "https://onlineservices.cdtfa.ca.gov/", info: "https://cdtfa.ca.gov/services/registration.htm", renews: B("Does not expire.", "永久有效，无需续期。"), takes: B("Often issued the same day.", "通常可当天发放。"), takesSource: "https://cdtfa.ca.gov/formspubs/pub107/applying-for-a-sellers-permit.htm (2026-10-09)", fee: 0, feeNote: B("Free. CDTFA may ask for a security deposit.", "免费。CDTFA 可能要求缴纳保证金。"), checked: "page",
     fields: [F("legal", "Business", "Ownership type, legal name and FEIN", "所有权类型、法定名称与 FEIN"), F("addr", "Location", "Business location in California", "加州营业地址"), F("sells", "Activity", "What you sell (NAICS)", "销售内容（NAICS）"), F("people", "Owners", "Officers, members or managers", "高管、成员或经理"), F("start", "Sales", "Start date and expected monthly taxable sales", "开始日期与预计月应税销售额")],

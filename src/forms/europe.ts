@@ -147,7 +147,7 @@ export const EU_FORMS: OfficialForm[] = [
     how: ["Nothing to file: every food business keeps to the hygiene rules and runs food safety procedures based on HACCP principles, which the local food inspectors check. The registration it requires is the country's own food business registration.", "无需申报：所有食品企业须遵守卫生规则，并执行基于 HACCP 原则的食品安全程序，由当地食品监管部门检查。该法规要求的登记即各国自己的食品企业登记。"],
     url: HYGIENE, plain: ["The EU's hygiene rules every food business follows, inspected locally.", "所有食品企业都须遵守的欧盟卫生规则，由当地检查。"],
     proof: [HYGIENE, "All food businesses operating in the EU, regardless of their size or type, must comply with basic hygiene requirements."] }),
-  E({ id: "eu-gpsr", where: "EU", level: "federal", segs: ["retail", "seller"], unless: ["food"], method: "none", order: 79, cur: "EUR",
+  E({ id: "eu-gpsr", where: "EU", level: "federal", segs: ["retail", "seller"], unless: ["food", "services"], method: "none", order: 79, cur: "EUR",
     form: "Regulation (EU) 2023/988 (GPSR)", title: ["General Product Safety Regulation: a responsible operator in the EU", "通用产品安全法规：欧盟境内的责任经营者"],
     agency: ["European Union (Regulation (EU) 2023/988), enforced by the national market surveillance authority", "欧盟（第 2023/988 号法规），由国家市场监管机构执行"],
     how: ["Nothing to file: a consumer product made outside the EU is sold there only with an economic operator in the EU responsible for it, named with its contact details on the product.", "无需申报：欧盟境外制造的消费品须有一家欧盟境内的经济经营者对其负责，并在产品上标明其名称和联系方式，方可在欧盟销售。"],

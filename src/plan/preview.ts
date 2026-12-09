@@ -274,6 +274,14 @@ export const mobileFood = (what: string) => MOBILE.test(simp(what));
  *  is care given in the patient's home. */
 const AT_HOME = /\bcottage (?:food|bak(?:er|ers|ery|eries|ing)|kitchens?)\b|(?<!\b(?:nursing|care|retirement|funeral|group|mobile|tiny|model|rest|open|show) )\bhome[- ](?:based\b(?! (?:health|nursing|hospice|therapy|primary|medical|senior|elder|patient)\b| care\b)|day ?care\b|bak(?:er|ers|ery|eries|ing)\b|kitchens?\b(?! (?:stores?|shops?|supply|supplies|goods|ware|remodel\w*|design\w*|cabinets?|showrooms?)\b))|\bhome(?:bak(?:er|ery|ing))\b|\b(?:from|out of|in) (?:my|our|her|his|their) (?:own )?(?:home|house|apartment)\b(?! (?:towns?|country|state|city)\b)|\b(?:works?|working|run|runs|running|operat\w*|based|from) (?:from|out of|at) home\b|(?<!\baway )\bfrom home\b(?! (?:depot|goods|improvement|decor)\b)|\bmicroenterprise home kitchen\b|家庭烘焙|家庭厨房|自家厨房|私房(?:烘焙|蛋糕|甜品|菜)|在家(?:做|烘焙|烤|制作|办公|工作|经营|开)|居家(?:经营|办公|创业)/i;
 export const atHome = (what: string) => AT_HOME.test(simp(what));
+/** What it is says it sells a professional service and no goods: a law firm, an accountant or bookkeeper, a consultant,
+ *  a recruiter, an insurance or real estate agency, a financial adviser, a translator or a tutor ("律师事务所", "会计事务所",
+ *  "代账", "咨询公司", "猎头"). Until Dec 9 each was planned as a shop: California's seller's permit, which CDTFA issues to
+ *  those who "sell or lease tangible personal property", Prop 65 product warnings, and the EU's product safety operator.
+ *  A business that names goods besides ("consulting and equipment sales", "tutoring and books") still sells goods. */
+const SERVICES_ONLY = /\b(?:law (?:firm|office|practice)s?|attorneys?(?: at law)?|lawyers?|legal services|accounting (?:firm|practice|services|office)s?|accountants?|cpa(?: firm)?|bookkeep(?:ing|ers?)|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|(?:management |business |strategy |hr |it )?consult(?:ing|ancy|ancies|ants?)\b|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm)|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|real estate (?:agency|agents?|brokerage|brokers?|office)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?\b)|律师事务所|律所|会计事务所|会计师事务所|代账|代理记账|咨询公司|咨询服务|管理咨询|猎头|保险代理|房产中介|地产中介|翻译公司|补习|家教/i;
+const SELLS_GOODS = /\b(?:shops?|stores?|retail\w*|boutiques?|sells?|selling|sales|products?|goods|supplies|equipment|merchandise|books?|software|apps?|e-?commerce|online store|import\w*|wholesal\w*|distribut\w*|manufactur\w*|food|restaurants?|cafe|bakery)\b|商店|门店|零售|销售|产品|商品|批发|进口|餐/i;
+export const servicesOnly = (what: string) => { const w = simp(what); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(w); };
 /** A step that already permits a vehicle or a pitch: where the library lists one, the row naming who to ask is left out. */
 const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;
 /** What it is says it bakes bread, cakes or pastry for sale. */
@@ -424,6 +432,8 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // food from the owner's own home kitchen in the US: made under the state's home food rules, in a home that is no
   // commercial space to build out, sign or occupy (HOME_LEFT_OUT)
   const fromHome = us && !mobile && atHome(what), homeFood = fromHome && food;
+  // sells a professional service and no goods: no seller's permit for goods, and no product steps (SERVICES_ONLY)
+  const services = !food && !mobile && servicesOnly(what);
   const employees = o.employees ?? true, buildout = o.buildout ?? !(mobile || fromHome);
   const alcohol = o.alcohol ?? sellsAlcohol(what);
   // a furniture brand: wood goods, upholstered furniture and clothing storage units, read from what it is (src/forms/furniture.ts)
@@ -431,7 +441,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -479,7 +489,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     const local = info.local && !up.unincorporated;
     // the state layer: sales tax, then the employer account. The state's tax agency is named, but with no quote from its
     // page on record the row abstains (src/plan/ask.ts) and names that agency as who to ask
-    if (st?.tax && !forms.some(isTaxForm)) rows.push({ order: ORDER.tax, f: null, a: generic({
+    // a business that sells only a service: California issues its seller's permit only to those who sell or lease goods
+    // (CDTFA's Publication 73), so the library's permit left its plan (`services`) and no row stands in for it
+    if (st?.tax && !forms.some(isTaxForm) && !(services && code === "CA")) rows.push({ order: ORDER.tax, f: null, a: generic({
       id: `${code!.toLowerCase()}-tax`, level: "state", name: st.taxName ? B(st.taxName[0], st.taxName[1]) : B(`${st.en} sales tax permit`, `${st.zh}销售税许可证`), agency: B(st.tax[0], st.tax[1]),
       source: { label: host(st.tax[2]), url: st.tax[2] }, ask: B(`the ${st.tax[0]}`, st.tax[1]),
       plain: code === "DE" ? B("Delaware has no sales tax, but every business there holds a state business license from the Division of Revenue.", "特拉华州没有销售税，但每家企业都要向州税务处取得营业执照。")

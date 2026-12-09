@@ -6018,3 +6018,25 @@ so every other business in the same place kept the bug.
 - A word that names a home but not the owner's place of business (home-based care, Home Depot, in-home tutoring, a
   home cleaning or inspection company, "away from home") stays as it was, and each is a case in the "home business:"
   properties.
+
+## 2026-12-09: a law firm was told to get a seller's permit
+
+**What happened.** Planned for a law firm, an accounting firm, a management consultant, an insurance agency, a
+translation agency or a 律师事务所, Odelia listed a shop's steps: in California CDTFA's seller's permit, at every US place
+a Proposition 65 warning for products and the certificates a retailer asks a product's maker for, and in each EU city the
+product safety regulation's responsible operator. CDTFA gives the permit to those who "sell or lease tangible personal
+property", and a law firm sells none.
+
+**Why.** A business is read as one of four kinds (a restaurant, a shop, a seller, a warehouse), and whatever is none of
+the others falls to "retail", so every service was a shop that sells consumer products. The home business fix of the
+same day found the consultant's storefront permits; nothing had read what a consultant sells.
+
+**Rules.**
+- What a business sells is read as well as what it is called: a professional service and no goods (`servicesOnly`)
+  leaves out the steps that exist for goods, each only where the agency's own page says the step is for goods
+  (California's seller's permit, the EU's product safety operator, the plan's consumer product items).
+- A service that may sell something taxable or a product (software, graphic design, marketing, "consulting and
+  equipment sales") keeps its steps, and each such wording is a case in the "services:" properties.
+- A state that taxes services (New York, Texas) keeps its permit on a services plan until that state's own list is
+  read: leaving a step out needs the agency's sentence, as California's has.
+

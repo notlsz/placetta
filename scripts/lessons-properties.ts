@@ -17,7 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT } from "../src/forms/registry";
-import { atHome, dealsInFood, mobileFood, previewPlan } from "../src/plan/preview";
+import { atHome, dealsInFood, mobileFood, previewPlan, servicesOnly } from "../src/plan/preview";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
@@ -1435,6 +1435,35 @@ forEvery("documents: an employer registration is about staff, the employer ident
     const a = ids("Home-based consulting business", where).find(x => x.id === "pv-g-home-occupation");
     return (!!a && !/if your city asks/.test(a.name.en) && JSON.stringify(a).includes(host)) || `${where}: ${a ? a.name.en : "no home occupation step"}`;
   });
+}
+
+// A law firm in Los Angeles was told to get California's seller's permit and to put Prop 65 warnings on its products, and
+// one in Berlin to name an EU operator for them (LESSONS 2026-12-09 "a law firm was told to get a seller's permit"):
+// CDTFA issues the permit to those who "sell or lease tangible personal property", and a service is no product.
+{
+  forEvery("services: a law firm, an accountant, a consultant or a 律师事务所 sells only a service; a shop, a software company, a marketing agency or a consultant who sells equipment does not", [
+    ...["Law firm", "Accounting firm", "Management consulting firm", "Bookkeeping services", "Insurance agency", "Real estate brokerage", "Tax preparation",
+      "Translation agency", "Tutoring center", "Recruiting agency", "律师事务所", "会计事务所", "咨询公司"].map(w => [w, true] as const),
+    ...["Law book store", "Consulting and equipment sales", "Software company", "Marketing agency", "Restaurant consulting", "Coffee shop", "Retail store",
+      "Insurance products importer", "Graphic design studio", "Tutoring and books shop", "Furniture store", "Amazon seller", "电商卖家"].map(w => [w, false] as const),
+  ], ([w, yes]) => servicesOnly(w) === yes || `"${w}" read as ${yes ? "selling goods" : "selling only a service"}`);
+  const plan = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" });
+  const GOODS = ["prop65-products", "retailer-certificates"];
+  forEvery("services: a US business that sells only a service has no seller's permit in California and no product warning or retailer certificate step; a shop in the same place keeps them",
+    ["Los Angeles, CA", "San Francisco, CA", "San Jose, CA", "San Diego, CA", "Oakland, CA", "Palo Alto, CA", "Alhambra, CA", "Houston, TX", "New York, NY", "Chicago, IL", "Seattle, WA",
+      "Miami, FL", "Denver, CO", "Detroit, MI"].map((where, i) => [["Law firm", "Accounting firm", "Management consulting firm", "律师事务所"][i % 4], where] as const),
+    ([what, where]) => {
+      const p = plan(what, where), shop = plan("Retail store", where), ca = where.endsWith(", CA");
+      const rows = p.apps.map(a => a.official ?? a.id), also = p.also.map(a => a.id), shopRows = shop.apps.map(a => a.official ?? a.id), shopAlso = shop.also.map(a => a.id);
+      const bad = [...rows.filter(x => x === "ca-cdtfa" || /^pv-g-ca-tax$/.test(x)), ...also.filter(x => GOODS.includes(x))];
+      return (!bad.length && GOODS.every(x => shopAlso.includes(x)) && (!ca || shopRows.includes("ca-cdtfa"))) || `${what} in ${where}: ${bad.join(" ") || "a shop there lost a goods step too"}`;
+    });
+  forEvery("services: in the EU a business that sells only a service names no product safety operator (GPSR); a shop there still does",
+    ["Amsterdam, Netherlands", "Paris, France", "Berlin, Germany", "Madrid, Spain", "Rome, Italy", "Dublin, Ireland", "Vienna, Austria", "Stockholm, Sweden"].map((where, i) => [["Law firm", "Accounting firm", "律师事务所", "Management consulting firm"][i % 4], where] as const),
+    ([what, where]) => {
+      const rows = plan(what, where).apps.map(a => a.official ?? a.id), shop = plan("Retail store", where).apps.map(a => a.official ?? a.id);
+      return (!rows.includes("eu-gpsr") && shop.includes("eu-gpsr")) || `${what} in ${where}: ${rows.includes("eu-gpsr") ? "eu-gpsr" : "a shop there has none either"}`;
+    });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
