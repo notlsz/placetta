@@ -6713,3 +6713,19 @@ added to the city's. Nothing told the business's own name apart from where it st
   once, and the names are looked up word by word, not with one pattern of every name.
 - Not covered yet: a business named for a place, at a US town no list holds and with no state ("Kabul Kabob House,
   Fairfax", "Recife Grill, Framingham"), is still planned in its name's country; the town needs its state.
+## 2026-12-09: memory recall scored 100% on the cases it was tuned on and 80% on the first held-out set
+
+**What happened.** Building multi-hop, point-in-time and abstention recall (`src/odeliaMemory/retrieve.ts`,
+`scripts/memory-longmem-bench.ts`), the tuned cases reached 21 of 21 while the first held-out set, written after,
+scored 12 of 15: a Houston health permit came back for "When is the Phoenix health permit due?". The fix for that led
+to a second held-out set at 83.3%, which found two bugs: three linked lines could push a direct match out of the first
+five, and a state ("Texas", in three memories) counted as a rare name and linked unrelated facts.
+
+**Why.** Rules written while looking at a set fit that set. A held-out set that led to a fix is a tuned set after it.
+
+**Rules.**
+- Quote a held-out number only from a set that no change was made against. Once a held-out set has led to a fix, write
+  a new one before quoting again, and say in the file which sets shaped the code (`HELD_OUT_3` is the untouched one).
+- A linked memory may push at most two direct matches down, and a single word links only when exactly two memories
+  share it; a name in three or more memories is a topic, not a link.
+- A fact kept for one store never answers a question about a place memory has never heard of.
