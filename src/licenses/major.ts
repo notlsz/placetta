@@ -265,6 +265,20 @@ export const MAJOR: MajorLicense[] = [
     more: [{ text: B("The fee to apply online is $350 for each class of goods or services.", "网上申请费为每个商品或服务类别 350 美元。"), proof: { quote: "For filing an application electronically, per class $350.00", read: `${R}/title-37?part=2&section=2.6` } }],
     notYet: B("Not verified here yet: how long examination takes, the surcharges for a free-text description or missing details, and Amazon Brand Registry's own rules.", "这里尚未核实：审查所需时间、自拟商品描述或资料不全的附加费，以及亚马逊品牌备案自身的规定。"),
     cite: "37 CFR 2.11", asks: /trade ?marks?|brand regist|商标|商標|品牌备案|品牌備案/i },
+  // Patents, read 2026-12-09 on the USPTO's own pages (the founder: "licenses, permits, trademarks, patents, ein, itin
+  // we can all do"). Who may file comes first: an inventor may file their own, a company must use a practitioner.
+  // Placetta never writes a patent application (35 U.S.C. 33): src/forms/registry.ts, uspto-provisional.
+  { id: "us-patent", country: "US", short: "US patent application", name: B("Patent application (USPTO)", "美国专利申请（美国专利商标局）"),
+    who: B("An inventor may file and prosecute their own application. A company applying in its own name must be represented by a registered patent attorney or agent.", "发明人可以自行提交并办理自己的申请。以公司名义申请的，必须由在 USPTO 注册的专利律师或专利代理人代理。"),
+    agency: B("United States Patent and Trademark Office (USPTO)", "美国专利商标局（USPTO）"), url: "https://www.uspto.gov/patents/basics/apply/provisional-application",
+    proof: { quote: "An applicant who is a juristic entity must be represented by a patent practitioner.", read: "https://www.uspto.gov/web/offices/pac/mpep/s401.html" },
+    more: [
+      { text: B("An inventor may file and prosecute their own application.", "发明人可以自行提交并办理自己的申请。"), proof: { quote: "An applicant for patent may file and prosecute the applicant's own case", read: "https://www.uspto.gov/web/offices/pac/mpep/s401.html" } },
+      { text: B("The usual first filing is a provisional application: it needs no formal claims, isn't examined, and holds its filing date for 12 months, which can't be extended.", "通常的第一步是临时申请：无需正式的权利要求，不进行审查，申请日保留 12 个月，且不可延长。"), proof: { quote: "The 12-month pendency period cannot be extended.", read: "https://www.uspto.gov/patents/basics/apply/provisional-application" } },
+      { text: B("Its filing fee is $325, or $130 for a small entity and $65 for a micro entity.", "其申请费为 325 美元；小实体 130 美元，微实体 65 美元。"), proof: { quote: "Provisional application filing fee 325.00 130.00 65.00", read: "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule" } },
+    ],
+    notYet: B("Not verified here yet: the nonprovisional application's parts and fees, design and plant patents, and filing abroad.", "这里尚未核实：正式（非临时）申请的组成部分和费用、外观设计与植物专利，以及在境外申请。"),
+    cite: "37 CFR 1.31", asks: /\bpatent(?:s|ed|ing)?\b(?!\s+(?:and|&)\s+trademark)|专利(?!商标)|專利(?!商標)/i },
   { id: "us-incorporation", country: "US", short: "US incorporation (forming a company)", name: B("Forming a company in the United States (state registration)", "在美国成立公司（州级登记）"),
     who: B("An LLC, corporation, partnership or nonprofit. A company is formed with a state, not with the federal government, and registers in each state where it does business.", "有限责任公司、股份公司、合伙企业或非营利机构。在美国，公司是向州政府而不是联邦政府登记成立的，并须在每个开展业务的州办理登记。"),
     agency: B("Secretary of State (or its equivalent) of the state chosen", "所选州的州务卿办公室（或同类机构）"), url: "https://www.sba.gov/business-guide/launch-your-business/register-your-business",

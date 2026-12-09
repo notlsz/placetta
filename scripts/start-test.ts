@@ -7,7 +7,9 @@ import { isBlank } from "../src/core";
 import { BY_HAND } from "../src/guard";
 import { formById, formsFor } from "../src/forms/registry";
 import { I129_BY_HAND, I129_ID } from "../src/forms/visa";
-import { coreLines, renewable, startRenewals, startTrademark, startVisa, typedStart, visaChoices, visaForm } from "../src/start";
+import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, TM_ATTORNEY, TM_OWNER, typedStart, visaChoices, visaForm } from "../src/start";
+import { majorIn } from "../src/licenses";
+import { MAJOR } from "../src/licenses/major";
 import { coreFields } from "../src/live";
 import { VISAS, ADVISER_RULES } from "../src/visas/routes";
 import { VISA_PORTAL_FORMS, VISA_PORTAL_OF } from "../src/forms/visaPortals";
@@ -100,7 +102,12 @@ console.log("\nTrademark");
   ok(app.official === "uspto-tm" && app.name.en === "Trademark: Moonleaf" && val(r.ws, r.app, "tm-mark")?.value === "Moonleaf" && val(r.ws, r.app, "tm-goods")?.value.startsWith("Milk tea"), "the mark and its goods are on a USPTO application");
   ok(val(r.ws, r.app, "core-legal-name")?.value && val(r.ws, r.app, "core-address")?.value, "the owner's name and address come from the records", [val(r.ws, r.app, "core-legal-name"), val(r.ws, r.app, "core-address")]);
   ok(["tm-class", "tm-basis"].every(id => isBlank(val(r.ws, r.app, id)!.value)), "the class and the filing basis aren't guessed");
-  ok(/attorney/i.test(app.next?.en ?? "") && app.fees[0].tbd && /350/.test(app.feeNote?.en ?? ""), "it says a foreign-domiciled owner needs a US attorney, and the fee is the USPTO's own note");
+  ok(app.next === TM_OWNER && !app.specialist && app.fees[0].tbd && /350/.test(app.feeNote?.en ?? ""), "an owner based in the US files it in their own USPTO account, and the fee is the USPTO's own note", app.next);
+  // an owner based abroad: a US attorney must represent it (37 CFR 2.11), so it goes to one (the founder, 2026-12-09)
+  const abroad = ws(); abroad.stores = []; abroad.facts = abroad.facts.filter(f => !/address|storefront|location/i.test(f.label.en));
+  abroad.facts.push({ id: "f-addr-cn", group: "business", label: { en: "Mailing address", zh: "邮寄地址" }, value: { en: "88 Century Avenue, Pudong, Shanghai, China", zh: "中国上海市浦东新区世纪大道 88 号" } } as never);
+  const ra = startTrademark(abroad, { mark: "Moonleaf", kind: "words", goods: "Tea" })!, aa = ra.ws.apps.find(a => a.id === ra.app)!;
+  ok(aa.next === TM_ATTORNEY && aa.specialist === TM_ATTORNEY && /attorney/.test(aa.next.en) && /律师/.test(aa.next.zh), "an owner based in China: a US attorney files it, the owner's own or one the team introduces", [aa.next?.en, val(ra.ws, ra.app, "core-address")?.value]);
   ok(startTrademark(ws(), { mark: "  ", kind: "words", goods: "x" }) === null, "no mark, nothing started");
   const logo = startTrademark(ws(), { mark: "Moonleaf", kind: "logo", goods: "" })!;
   ok(logo.ws.apps.find(a => a.id === logo.app)!.checklist.some(c => /logo/i.test(c.label.en)), "a logo mark asks for the image");
@@ -179,6 +186,58 @@ console.log("\nVisas Odelia files on the government's portal (src/forms/visaPort
   const steps = caseSteps(opt, "VN", TODAY).steps.join("\n");
   ok(/prepare_application with official_form_id "visa-vn-evisa"/.test(steps) && /request_filing_approval/.test(steps) && /passport number, the declaration and the fee are the applicant/.test(steps), "her plan prepares it, asks for approval, and leaves the applicant's own lines to them", steps.slice(0, 300));
   ok(!VISA_PORTAL_OF["gb-standard-visitor"] && !VISA_PORTAL_OF["nz-visitor"], "the UK and New Zealand stay with a licensed partner");
+}
+
+console.log("\nEIN, ITIN and patents from Home (the founder, 2026-12-09: all six)");
+{
+  // an EIN: the plan's own SS-4 opens as it is; with none, a new one, filled the way a plan's is
+  const w0 = ws(), had = w0.apps.find(a => /employer identification number/i.test(a.name.en))!;
+  const e0 = startEin(w0, TODAY)!;
+  ok(had && e0.existing && e0.app === had.id && e0.ws === w0, "the sample's EIN application opens as it is, and nothing is added", e0 && [e0.app, e0.existing]);
+  const w1 = ws(); w1.apps = w1.apps.filter(a => a.id !== had.id);
+  const e1 = startEin(w1, TODAY)!, ein = e1.ws.apps.find(a => a.id === e1.app)!;
+  ok(!e1.existing && ein.official === "irs-ss4" && e1.ws.apps.length === w1.apps.length + 1 && ein.fields.length === formById("irs-ss4")!.fields.length, "with none, a new Form SS-4 with every line", [ein?.official, ein?.fields.length]);
+  ok(val(e1.ws, e1.app, "l1")?.value === SAMPLE.facts.find(f => f.id === "f-name")!.value.en && val(e1.ws, e1.app, "l1")?.from?.en === "From your business facts", "line 1 is the legal name, from the business's records", val(e1.ws, e1.app, "l1"));
+  ok(e1.filled >= 6 && ein.fields.filter(f => !isBlank(f.value)).every(f => f.from?.en), "most of it is filled, each line saying where from", [e1.filled, ein.fields.filter(f => !isBlank(f.value) && !f.from).map(f => f.id)]);
+  ok(!ein.fields.some(f => /\d{3}-?\d{2}-?\d{4}|\d{2}-\d{7}/.test(f.value)), "no Social Security or tax number is typed on it", ein.fields.filter(f => /\d{3}-?\d{2}-?\d{4}/.test(f.value)));
+  ok(routeOf(ein) === "faxSigned" && ein.fees[0].amount === 0 && !ein.fees[0].tbd, "the owner signs it and Odelia sends it; the IRS charges nothing", [routeOf(ein), ein.fees]);
+  ok(startEin(e1.ws, TODAY)!.existing, "asked again, the same application opens");
+
+  // an ITIN: Form W-7 for one person
+  const i1 = startItin(ws(), { who: "  Wei   Zhang " }, TODAY)!, itin = i1.ws.apps.find(a => a.id === i1.app)!;
+  ok(itin.official === "irs-w7" && itin.name.en === "ITIN: Wei Zhang" && val(i1.ws, i1.app, "app_type")?.value === "Apply for a new ITIN", "a new ITIN for the person named", [itin.name.en, val(i1.ws, i1.app, "app_type")?.value]);
+  ok(val(i1.ws, i1.app, "first_name")?.value === "Wei" && val(i1.ws, i1.app, "last_name")?.value === "Zhang" && val(i1.ws, i1.app, "first_name")?.confirm && val(i1.ws, i1.app, "last_name")?.confirm, "the name goes in, marked to confirm against the passport");
+  ok(BY_HAND.test(val(i1.ws, i1.app, "id_number")!.value) && ["dob", "citizenship", "foreign_address", "reason"].every(id => isBlank(val(i1.ws, i1.app, id)!.value)), "the passport number is written by hand; birth date, citizenship, address and reason aren't guessed");
+  ok(itin.checklist.length === 2 && itin.checklist.every(c => c.state === "missing") && /passport/i.test(itin.checklist[0].label.en) && /tax return/i.test(itin.checklist[1].label.en), "it asks for the passport and the tax return it goes with", itin.checklist.map(c => c.label.en));
+  ok(routeOf(itin) === "ownerSigns" && /mail/i.test(itin.next?.en ?? "") && /Certifying Acceptance Agent/.test(itin.next?.en ?? ""), "they sign and mail it, or take it to an IRS center or an acceptance agent", itin.next?.en);
+  const i2 = startItin(ws(), { who: "张伟", renew: true }, TODAY)!;
+  ok(val(i2.ws, i2.app, "app_type")?.value === "Renew an existing ITIN" && val(i2.ws, i2.app, "prev_itin")?.value === "Yes" && BY_HAND.test(val(i2.ws, i2.app, "prev_number")!.value), "a renewal says so, and the old number is written by hand");
+  ok(isBlank(val(i2.ws, i2.app, "first_name")!.value) && isBlank(val(i2.ws, i2.app, "last_name")!.value), "a name in Chinese characters isn't split into given and family names by guess");
+
+  // a patent: the provisional application's cover sheet; the inventor writes the description and files it
+  const f = formById("uspto-provisional")!;
+  ok(f && f.needs?.reference && f.proof?.quote && f.fields.length >= 15 && !f.fields.some(x => /claim|specification|abstract/i.test(x.id + " " + x.label.en.replace(/specification \(number of pages\)/i, ""))), "the cover sheet is in the library, sourced, reference only, with no line for a claim or the description", f?.fields.map(x => x.id));
+  ok(["restaurant", "retail", "seller", "warehouse"].every(seg => !formsFor({ segment: seg as never, where: "San José, CA", needs: { food: true, employees: true } }).some(x => x.id === f.id)), "it never enters an opening plan");
+  const p1 = startPatent(ws(), { title: "  A cup that   keeps tea hot ", inventors: "Jun Huang, Mei Lin and Wen Liu", entity: "micro" }, TODAY)!, pat = p1.ws.apps.find(a => a.id === p1.app)!;
+  ok(pat.official === f.id && pat.name.en === "Provisional patent: A cup that keeps tea hot" && val(p1.ws, p1.app, "title")?.value === "A cup that keeps tea hot", "the invention's title is on it", pat.name.en);
+  ok(val(p1.ws, p1.app, "inv_given")?.value === "Jun" && val(p1.ws, p1.app, "inv_family")?.value === "Huang" && val(p1.ws, p1.app, "inv_given")?.confirm && val(p1.ws, p1.app, "inv_more")?.value === "Named on the attached sheet: Mei Lin, Wen Liu" && val(p1.ws, p1.app, "signer")?.value === "Jun Huang", "every inventor is named: the first on the sheet, the rest on the attached sheet; the first signs", [val(p1.ws, p1.app, "inv_more")?.value]);
+  ok(val(p1.ws, p1.app, "corr_name")?.value === SAMPLE.facts.find(x => x.id === "f-name")!.value.en && val(p1.ws, p1.app, "corr_country")?.value === "United States", "correspondence goes to the business, from its records", [val(p1.ws, p1.app, "corr_name")?.value, val(p1.ws, p1.app, "corr_address")?.value, val(p1.ws, p1.app, "corr_city")?.value]);
+  ok(val(p1.ws, p1.app, "entity")?.value === "Micro entity (37 CFR 1.29)" && pat.fees[0].amount === 65 && pat.checklist.some(c => /PTO\/SB\/15A/.test(c.label.en)), "a micro entity pays $65 and attaches its certification", [pat.fees, pat.checklist.map(c => c.label.en)]);
+  ok(pat.checklist.some(c => /own words/.test(c.label.en) && /doesn't write it/.test(c.label.en) && c.state === "missing"), "the description is the inventor's own, asked of them, never written by Placetta");
+  ok(/own name/.test(pat.next?.en ?? "") && /12 months/.test(pat.next?.en ?? "") && /本人名义/.test(pat.next?.zh ?? ""), "the inventor files it in their own name; the nonprovisional is due in 12 months", pat.next?.en);
+  // its card never says Placetta files it: the owner's own route (TEAM_ONLY), not a specialist's (35 U.S.C. 33)
+  ok(routeOf(pat) === "team" && personSteps(pat).length === 0, "its card says Odelia prepares it and the inventor sends it, never that a Placetta specialist files it", routeOf(pat));
+  ok(isBlank(val(p1.ws, p1.app, "gov")!.value) && isBlank(val(p1.ws, p1.app, "inv_residence")!.value), "government interest and residence aren't guessed");
+  ok(pat.fields.every(x => !/[A-Za-z]{3,}/.test(x.label.zh.replace(/USPTO|CFR|PTO\/SB\/\w+/g, ""))) && itin.fields.every(x => !/[A-Za-z]{3,}/.test(x.label.zh.replace(/ITIN|IRSN|IRS|SSN|USCIS|I\.D\./g, ""))), "the Chinese page's line names are Chinese: no \"Inventor\" or \"Sign Here\" left in English", [...pat.fields, ...itin.fields].map(x => x.label.zh).filter(z => /[A-Za-z]{3,}/.test(z.replace(/USPTO|CFR|PTO\/SB\/\w+|ITIN|IRSN|IRS|SSN|USCIS|I\.D\./g, ""))));
+  ok(startPatent(ws(), { title: " ", entity: "small" }, TODAY) === null, "no title, nothing started");
+  const p2 = startPatent(ws(), { title: "Tea cup", inventors: "", entity: "none" }, TODAY)!, pa2 = p2.ws.apps.find(a => a.id === p2.app)!;
+  ok(pa2.fees[0].amount === 325 && isBlank(val(p2.ws, p2.app, "inv_given")!.value) && isBlank(val(p2.ws, p2.app, "signer")!.value), "nobody is named an inventor unless the person names them");
+  // the fees are the USPTO's own row, as the library quotes it
+  const row = MAJOR.find(m => m.id === "us-patent")!.more!.map(x => x.proof.quote).find(q => /Provisional application filing fee/.test(q))!;
+  ok(row === `Provisional application filing fee ${PATENT_FEES.none}.00 ${PATENT_FEES.small}.00 ${PATENT_FEES.micro}.00`, "the three fees are the fee schedule's own row", row);
+  // and a question about patents finds the rule; one about the Patent and Trademark Office's trademarks doesn't
+  ok(majorIn("how do I file a patent for my invention").some(m => m.id === "us-patent") && majorIn("如何申请专利").some(m => m.id === "us-patent"), "a patent question finds who may file and what it costs");
+  ok(!majorIn("register our name with the US Patent and Trademark Office").some(m => m.id === "us-patent") && !majorIn("美国专利商标局注册商标").some(m => m.id === "us-patent"), "a trademark question naming the Patent and Trademark Office isn't read as a patent");
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
