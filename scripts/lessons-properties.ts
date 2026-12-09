@@ -352,6 +352,26 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (gatePage(`<p>${t}</p>`) === want && pyOk && sweepOk) || `${t.slice(0, 50)}: gate ${gatePage(t)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-09: the autonomy builder read its one new proof (New York City's Place of Assembly page) with proof-read.py
+// against the real log and checks files, and the script wrote a log of one entry and a checks file of one claim: every
+// other claim in the app would have abstained. A read of fewer than half the log keeps every entry it didn't read; a
+// full read still drops a proof the library no longer holds.
+{
+  const before = Array.from({ length: 10 }, (_, i) => ({ id: `f${i}`, read: `https://agency.example.gov/${i}`, quote: `Sentence ${i}.`, checked: "2026-12-01", method: "curl", found: true }));
+  const fresh = { id: "f3", read: "https://agency.example.gov/3", quote: "Sentence 3.", checked: "2026-12-09", method: "curl", found: true };
+  const added = { id: "new", read: "https://agency.example.gov/new", quote: "A new sentence.", checked: "2026-12-09", method: "curl", found: true };
+  const cases: [string, unknown[], boolean, (out: { id: string; checked: string }[]) => boolean][] = [
+    ["one new proof", [added], true, out => out.length === 11 && out.some(e => e.id === "new") && before.every(b => out.some(e => e.id === b.id))],
+    ["one proof re-read", [fresh], true, out => out.length === 10 && out.filter(e => e.id === "f3").length === 1 && out.find(e => e.id === "f3")?.checked === "2026-12-09"],
+    ["a full read without f9", before.slice(0, 9), false, out => out.length === 9 && !out.some(e => e.id === "f9")],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([m.merged(c[0], d['before'], c[1]) for c in d['cases']]))"],
+    { input: JSON.stringify({ before, cases: cases.map(c => [c[1], c[2]]) }), encoding: "utf8" });
+  const got: { id: string; checked: string }[][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a read of a few proofs keeps every other entry in the log and the checks; a full read drops what left the library", cases.map((c, i) => [c[0], c[3], got[i]] as const),
+    ([name, ok, out]) => (!!out && ok(out)) || `${name}: ${out ? out.length + " entries" : "no output " + py.stderr.slice(0, 200)}`);
+}
+
 // 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
 // without the sentence a browser had read there on 2026-12-02, and called it a changed rule: the nightly went red. Every
 // night it also listed seven pages a browser had already read (Hong Kong's travel agent licence, Mississippi's food

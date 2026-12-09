@@ -23964,5 +23964,15 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "nyc-paco",
+  "read": "https://www.nyc.gov/site/buildings/property-or-business-owner/place-of-assembly-certificate-of-operation.page",
+  "quote": "A Place of Assembly Certificate of Operation (PACO) is required for premises where 75 or more members of the public gather indoors",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "061bb6884a9830ec",
+  "context": "ss team using code notes share print place of assembly certificate of operation a place of assembly certificate of operation (paco) is required for premises where 75 or more members of the public gather indoors or 200 or more gather outdoors, for religious, recreational, educational, political, or social purposes, or to"
  }
 ]

@@ -259,6 +259,18 @@ def norm(s):
     return s.strip().lower()
 
 
+def merged(log, before, partial):
+    """A read of a few proofs (fewer than half the log: a run checking the ones it just added) keeps every other entry
+    the log already holds, so the checks file written from it still lets the app claim them. A full read (npm run
+    proof:read) writes only what it read, so a proof taken out of the library leaves the log. Until 2026-12-09 a read of
+    one new proof against the real files wrote a log of one and a checks file of one: every other claim in the app
+    would have abstained (docs/LESSONS.md)."""
+    if not partial:
+        return log
+    read = {(e["read"], e["quote"]) for e in log}
+    return [e for e in before if (e["read"], e["quote"]) not in read] + log
+
+
 def main():
     proofs = json.load(open(sys.argv[1]))
     here = os.path.dirname(os.path.abspath(__file__))
@@ -319,6 +331,7 @@ def main():
             entry.update(method="curl", found=False, note=f"HTTP {status}" if text is None else "sentence not on the fetched page")
             bad.append(p["id"])
         log.append(entry)
+    log = merged(log, list(before.values()), len(proofs) < len(before) / 2)
     json.dump(log, open(out_path, "w"), indent=1, ensure_ascii=False)
     checks = {}
     for e in log:
