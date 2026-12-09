@@ -363,6 +363,15 @@ and every guide page (15,903 files, byte for byte) are identical, and reading a 
 read, both). Tested: `test:lessons` (three "states:" properties: 151 of 300, 2,800 of 2,800 and 116 of 409 cases fail
 on main), the edge finder (40 of 40), the mutation suite (527, none found) and the jurisdiction sweep with its baseline
 (5,170 plans, every property holds).
+### 2026-12-09: a filing no longer stalls on a page that opens new windows
+
+Run for the filer's own checks: on a page that opens its own address in a new window, 2 runs in 16 of the test
+portal ended waiting on a person, once with the review page read as a fee page and once pressing Continue again and
+again. Each new window loaded the whole page before the sandbox closed it, and opened the next, dozens a run; the run,
+starved, read pages mid-load. A new window now never loads (`harden` in worker/filer/src/sandbox.ts): its first
+navigation gets an empty answer, and the sandbox logs and closes it as before. Tested: the filer's suite in CI, with the
+popup run 16 times: all 16 filed, each with one new window refused and only the run's own page open at the end (2
+in 16 stalled before), and the popup test now checks no more than 2 new windows open.
 
 ### 2026-12-09: a town named for another place is read as that town: Miami Beach isn't Miami, Manhattan Beach, CA isn't New York, West Jordan isn't Jordan
 
