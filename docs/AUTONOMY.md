@@ -103,7 +103,9 @@ item in a row on one axis, one focus per screen).
   a shop; withheld past 90 days unread). Before: 0 Police Commission lines in a Los Angeles food plan; after: 2 for a
   restaurant, 1 for a café. Tests: 7 checks in test:plan, 4 of which fail without it; agent-run 4.50 MB. Score 9.0
   against Harvey's and Legora's checklists (rule, condition and source): the owner still judges whether the condition
-  holds; item 13 lets what the business already says decide.
+  holds; item 13 lets what the business already says decide. CI then found test:accuracy red: lapdonline.org wasn't on
+  the eval's official hosts (added, with the City's own directory as evidence), and a property in test:lessons and a
+  lesson now hold every kind fact to an official host.
 
 - 2026-12-09 09:00 UTC, autonomy builder: grease in San Francisco (item 1, its grease part). A restaurant there no
   longer has to find out by itself that a kitchen that cooks must install a grease trap or interceptor under the FOG
