@@ -917,10 +917,58 @@ forEvery("documents: an employer registration is about staff, the employer ident
   const SAYS_ONLINE = /\bYES\b|\bYes\b|online|Online|electronic/;
   const unproven = Object.entries(FORMATION_SIBLINGS).filter(([id, s]) => typeof s === "string" && DEST[id]?.portal
     && !SAYS_ONLINE.test(FORMS.find(f => f.id === id)?.proof?.quote ?? "")).map(([id]) => id);
-  forEvery("sibling proof: the formation rows on a borrowed portal with no page naming their kind may only fall (18 on 2026-12-07)", [unproven], u => u.length <= 18 || `${u.length}: ${u.join(" ")}`);
+  forEvery("sibling proof: the formation rows on a borrowed portal with no page naming their kind may only fall (3 on 2026-12-08)", [unproven], u => u.length <= 3 || `${u.length}: ${u.join(" ")}`);
   const paperForms = FORMS.filter(f => f.entity?.action === "form" && f.method === "pdf_mail");
   forEvery("paper: a formation row the library files on paper is never routed to a portal", paperForms,
     f => (!DEST[f.id]?.portal && (ROUTES as Record<string, string>)[f.id] !== "portal") || `${f.id}: portal ${DEST[f.id]?.portal}, route ${(ROUTES as Record<string, string>)[f.id]}`);
+}
+
+// North Dakota, 2026-12-08: the professional corporation's articles were filed online with nothing to go with them,
+// though the state's corporation page says they must include the licensing board's certificate
+{
+  const nd = FORMS.filter(f => f.id === "nd-pc-form");
+  forEvery("kinds: North Dakota's professional corporation names the licensing board's certificate that goes with its articles", nd.length ? nd : [undefined],
+    f => (f?.attach ?? []).some(a => /Certificate of Professional License \(SFN 13610\)/.test(a.en) && a.zh.includes("SFN 13610")) || `attach: ${JSON.stringify(f?.attach)}`);
+}
+
+// The papers, 2026-12-08: 47 of the 100 papers the filer's "What goes with it" sheets name (New York's licensing
+// certificate for a professional corporation, DC's Certificate of Occupancy, a foreign company's good standing
+// certificate) never reached the app's checklist, which reads only the form's own list (9 more were the fee's check,
+// the return envelope or the form itself); and Nebraska's and Rhode Island's professional kinds had nothing to go with
+// them, though their forms say what must
+{
+  const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(x => x.length > 3);
+  const near = (a: string, b: string) => { const x = words(a), y = new Set(words(b)); return x.length > 0 && x.filter(w => y.has(w)).length / x.length >= 0.5; };
+  // what a sheet prints that isn't for the checklist, and why
+  const SHEET_ONLY: Record<string, Record<string, string>> = {
+    "bos-cert": { "Check or money order payable to the City of Boston": "the fee", "Self-addressed stamped envelope": "the return envelope" },
+    "phl-food-safety": { "Application for food safety certification": "the form itself", "Money order for $30 made out to \"PHILA. HEALTH DEPT – EHS\"": "the fee" },
+    "dc-food-manager": { "Check or money order for $35 payable to DC Treasurer": "the fee" },
+    "tx-tabc": { "Signed applications and documents": "the forms themselves" },
+    "ga-alcohol": { "All required documentation, each as its own PDF file": "how to upload, not a paper" },
+    "sf-sign": { "Plans, as a PDF upload": "the form's list asks for the construction drawings as a PDF", "Contractor license number and Business Account Number": "lines the form asks" },
+  };
+  const sheets = Object.entries(DEST).flatMap(([id, d]) => (d.attach ?? []).map(paper => ({ id, paper })));
+  forEvery("papers: every paper a filing's sheet names is on its form's checklist, or is the fee, the envelope or the form itself", sheets, ({ id, paper }) => {
+    if (SHEET_ONLY[id]?.[paper]) return true;
+    const f = FORMS.find(g => g.id === id);
+    return !f || (f.attach ?? []).some(a => near(paper, a.en) || near(a.en, paper)) || `${id}: "${paper}" is on the sheet, not on the checklist (${JSON.stringify((f.attach ?? []).map(a => a.en))})`;
+  });
+  forEvery("papers: every paper kept off the checklist is still on its sheet", Object.entries(SHEET_ONLY).flatMap(([id, m]) => Object.keys(m).map(paper => ({ id, paper }))),
+    ({ id, paper }) => (DEST[id]?.attach ?? []).includes(paper) || `${id}: "${paper}" is no longer on the sheet; drop it from SHEET_ONLY`);
+  forEvery("papers: every checklist paper has its Chinese", FORMS.flatMap(f => (f.attach ?? []).map(a => ({ id: f.id, a }))), ({ id, a }) => (!!a.zh.trim() && a.zh !== a.en) || `${id}: "${a.en}" has no Chinese`);
+  // each professional kind's own form, read for what goes with the filing (src/forms/entityKinds.ts, ATTACH): a kind
+  // with nothing on its list is one whose form asks for nothing, or one with no form to read yet
+  const NOTHING = ["mi-pllc-form", "mi-pc-form", "tx-pc-form", "tx-pllc-form", "ca-pc-form", "ga-pc-form", "id-pc-form", "ky-pc-form", "ky-pllc-form", "or-pc-form", "va-pllc-form"];
+  const NO_FORM = ["ri-pllc-form"];
+  const pro = FORMS.filter(f => f.entity?.action === "form" && (f.entity.type === "pc" || f.entity.type === "pllc"));
+  forEvery("kinds: every professional kind names the licensing paper its filing needs, or its form was read and asks for none", pro.length ? pro : [undefined],
+    f => !!f && ((f.attach ?? []).length > 0 !== (NOTHING.includes(f.id) || NO_FORM.includes(f.id))) || `${f?.id}: attach ${JSON.stringify(f?.attach?.map(a => a.en))}; read as needing nothing: ${NOTHING.includes(f?.id ?? "")}`);
+  forEvery("kinds: every professional kind read as needing nothing is still a row", [...NOTHING, ...NO_FORM], id => pro.some(f => f.id === id) || `${id} is not a professional kind row`);
+  forEvery("kinds: New York's, Nebraska's and Rhode Island's professional kinds name what goes with them", ["ny-pc-form", "ny-pllc-form", "ne-pllc-form", "ri-pc-form"], id => {
+    const a = (FORMS.find(f => f.id === id)?.attach ?? []).map(x => x.en).join(" | ");
+    return (id.startsWith("ny-") ? /Form PLS709/.test(a) && /Appellate Division/.test(a) : id === "ne-pllc-form" ? /regulating board/.test(a) && /electronic access of records/.test(a) : /insurance against any liability/.test(a) && /Board of Design Professionals/.test(a)) || `${id}: ${a}`;
+  });
 }
 
 // The bug hunt, 2026-12-07 18:40: Arkansas's benefit corporation quoted its fee schedule's "N/A $50.00" (no ONLINE link)

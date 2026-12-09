@@ -5133,7 +5133,12 @@ to the State Department of Assessments and Taxation. The LP waits (notReady) unt
 the Charter Division. A borrowed row can now carry its own proof (`{ from, source, quote, checked }`): the page that
 names its kind, which becomes its source, with the parent's page kept in `also`. The row is dated by the older of the two reads,
 because its signature and payment still rest on the parent's page. 20 rows have one, 12 quote "online"
-in their own row, and 18 still have neither.
+in their own row, and 18 still have neither. On 2026-12-08, 15 more got a page that names their kind (Pennsylvania's
+corporation, nonprofit, LP and LLP on Business Filing Services' Register a Business page, Arizona's corporation and
+nonprofit, Massachusetts's, Minnesota's and Utah's corporations, New Jersey's LP and LLP, North Dakota's LP, LLP and
+professional corporation on FirstStop's forms page, Michigan's nonprofit on its fee schedule's Submit online column),
+and 3 have neither: South Carolina's nonprofit, LP and LLP, whose portal shows its kinds only past a name search behind
+a bot check.
 
 **Rules.**
 - A kind is filed online where the portal's own list of types says so. A form's general "file online" line can be
@@ -5141,7 +5146,7 @@ in their own row, and 18 still have neither.
 - A borrowed formation row cites the page that names its own kind, never only its parent's.
 - `test:lessons` checks each proof page names the row's kind (an LLP's page never proves an LP), is https and dated,
   and is the row's own source. It fails if a row the forms library files on paper is routed to a portal, and if the
-  count of borrowed rows with no proof rises above 18.
+  count of borrowed rows with no proof rises above 3 (18 until 2026-12-08).
 ## 2026-12-07: 繁 left the world map, a slider's value and the storefront sign in Simplified (bug hunt)
 
 **What happened.** The bug hunt took the Cantonese dictation fix (f3555892d: SenseVoice's Simplified landed as it was
@@ -5491,3 +5496,64 @@ TypeScript compiler (`/opt/node22/bin/tsc`) that would have caught it.
 machine's own tsc on the branch and on main, and push only when the branch adds no error main doesn't have. Errors from
 modules this machine doesn't have (Deno, Node's types, npm packages) are on both and cancel out. A value a function
 returns as `unknown` is cast to the shape the test reads.
+
+## 2026-12-08: North Dakota's professional corporation would have been filed without the licensing board's certificate its articles need
+
+**What happened.** North Dakota's professional corporation row said "Filed online at firststop.sos.nd.gov" and listed
+nothing to go with it. The state's corporation page says that "when filing articles of incorporation with the Secretary
+of State, one of the following must be included": a Certificate of Professional License (SFN 13610) completed by the
+licensing board for the profession, or the board's certification of the licensure of every director and voting
+shareholder who will practice. Without it the owner's checklist never asked for the certificate, and the articles would
+have been filed without it. Found while proving North Dakota's formation rows on FirstStop's forms page.
+
+**Why.** The kind rows (src/forms/entityKinds.ts) carry only a fee sentence. Nothing asked whether a kind's filing has
+to carry something the state names, and a professional kind is the one most likely to.
+
+**Fix.** The row lists the certificate in `attach`, in the state's words, so the owner's checklist asks for it before
+anything is filed. Every other professional kind was read the same day (the next lesson).
+
+**Rule.** A kind's filing carries what the state's page says must be included with it, read from that page; a
+professional kind's page is read for a licensing board's certificate before its row says it is ready to file.
+
+## 2026-12-08: 47 papers the filer's sheets name never reached the owner's checklist
+
+**What happened.** The filer prints a "What goes with it" list on each filing's sheet, from the agency's own page
+(`attach` on the row in supabase/functions/file/destinations.ts). The app's checklist, the plan's preview, the agent's
+answer about a form and the attachment check read only the form's own list (`attach` in src/forms/registry.ts). Of the
+100 papers on sheets, 47 were on no checklist: New York's licensing certificate for a professional corporation and
+PLLC (Form PLS709 or the Appellate Division's certificate), DC's Certificate of Occupancy and inspection report for a
+food license, the home state's good standing certificate for New Jersey's, California's and Washington's foreign
+registrations, California's notarized ABC affidavits, Denver's zoning permit, and more. The owner was first asked for
+them when the filing was already going out. Reading every professional kind's own form for the licensing paper (the
+North Dakota lesson above) also found Nebraska's PLLC ("A certificate from the regulating board ... or application for
+electronic access of records ... must accompany this certificate") and Rhode Island's professional corporation (its
+certificate of professional liability insurance, and an engineer's application with the Board of Design
+Professionals) listing nothing; the other eleven forms ask for nothing with the filing.
+
+**Why.** The two lists were written at different times by different passes, one for the server and one for the app,
+and nothing compared them. The server's list can't be imported by the app (docs/SECURITY.md), so each paper has to be
+on the app's side too, in both languages.
+
+**Fix.** src/forms/sheetPapers.ts carries the sheets' papers in English and Chinese, and the registry adds them to each
+form's list last. New York's, Nebraska's and Rhode Island's professional kinds list their papers
+(src/forms/entityKinds.ts, ATTACH). A sheet's check or money order, its return envelope and the form itself stay off
+the checklist, each named with why. Of the 102 foreign registrations, 5 now list the home state's good standing
+certificate; the other 97 states' own pages aren't read yet for it.
+
+**Rule.** A paper the filer's sheet names is on the form's checklist too, before the filing step; a new paper on a
+sheet goes in sheetPapers.ts with its Chinese. Every professional kind either names the licensing paper its form asks
+for, or is listed as read and needing none.
+
+## 2026-12-09: a guides rebuild re-dated two sitemaps, and the sitemap index wasn't rebuilt (caught before merge)
+
+**What happened.** The checklist papers change (PR 118) changed what some form guides say, so `npm run guides` gave
+site/sitemaps/guides-forms.xml and guides-zh-hant.xml the day's date. The push went without `npm run seo`, so
+site/sitemap.xml still dated both from the day before, and CI's test:seo failed ("1 file(s) out of date").
+
+**Why.** `npm run guides` writes files under site/ (the guide sitemaps and llms-full.txt), but CLAUDE.md said only to
+run it and commit scripts/guides-dates.json. The rule two lessons up (run `npm run seo` after any change under site/)
+didn't name the guides build, and `node scripts/seo/build.mjs --check`, which needs no installed modules, wasn't run
+before the push.
+
+**Rule.** After `npm run guides`, run `npm run seo` (or `npm run seo:all`, which does both) and
+`node scripts/seo/build.mjs --check` before the commit; commit the sitemaps with scripts/guides-dates.json.
