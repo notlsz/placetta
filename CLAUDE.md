@@ -59,7 +59,8 @@ For every task the founder assigns, run this loop, and keep running it until the
    Parloa, Chai Discovery, Hark, wonderful.ai; docs/COMPARE-ALL.md) and copy what already works. Invent only when
    nothing does.
 2. Do it.
-3. Check and reconfirm it: run the tests, look at screenshots at 375, 768 and 1280, run `scripts/fit-check.mjs --align`.
+3. Check and reconfirm it: run the tests, look at screenshots at 375, 768 and 1280, run `scripts/fit-check.mjs` and
+   `scripts/fit-check.mjs --align` (two passes: what fits, and what lines up; docs/LESSONS.md, 2026-12-09).
 4. Score it out of 10 against them, honestly.
 5. Confirm it works as intended, end to end.
 6. Adjust what falls short, then repeat from 1.

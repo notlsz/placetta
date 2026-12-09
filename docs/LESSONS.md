@@ -5720,3 +5720,51 @@ foreign-owned company or a foreign buyer is marked for one".
 - A kind says what the business sells or makes. Who owns it, where it was formed and what it does (imports, builds)
   are needs; a note about one of those is never filed under a kind alone.
 - A note is tested the day it is written as if its sentence were already read: an unread note hides its own mistakes.
+
+## 2026-12-09: Finances' foot row sat half under the chat bar on every desktop screen, and two cards were cut by 12px
+
+**What happened.** At 1280×800 and 1440×900 the three cards along the foot of Finances' start showed only a strip
+above the chat bar, and scrolled to the end they were still half under it. The donut card ran 12px under the sidebar
+and the money in and out card 15px past the window's edge, both through their own words and dots. It looked like a
+page that didn't fit, not cards running off on purpose. The fit check passed it on every run since December 5.
+
+**Why.** The cards' layer was `inset: 0` on the page, so it covered the page's 170px foot, which is the chat bar's
+room, and the page was taller than the screen (`max(900px, 92vh)`), which put the foot row exactly under the bar. Two
+exemptions written so the tilted cards wouldn't fail the alignment check hid both faults: the chat-bar check skipped
+any tilted card ("may run under the chatbar"), and the layer was marked `data-bleed`, so a card past an edge was
+allowed by any amount, 12px as much as half the card.
+
+**The guards.** `node scripts/fit-check.mjs --align` checks tilted cards for the chat bar over the end of the page:
+run on the old page it flags "the chatbar covers it at the end of the page" on the foot row; on the new one it finds
+nothing (375, 768, 1280, 1920 at heights 800 and 1200). Finances' layer is no longer marked `data-bleed`, so a card
+past an edge is flagged too.
+
+**Rules.**
+- An exemption says what may differ (how a tilted card's insides line up), never whether the thing may be covered or
+  cut. Covered and cut are checked for decoration as for anything else.
+- An absolute layer on a page with the chat bar stops at the page's foot room (`bottom: 170px`), never `inset: 0`.
+- A card runs off an edge by a clear share of itself or stays whole. A few pixels off reads as a fault.
+- Cards that frame a centered start are placed from the start's middle, and a row that can't clear it at a screen's
+  height is hidden there rather than squeezed under the bar.
+
+## 2026-12-09: Documents scrolled sideways by 2px on every phone for two days, and only the fit pass sees that
+
+**What happened.** b46d41401 (December 7) put Documents' filters (All, From you, Prepared by Placetta, From agencies)
+on one line that scrolls, running to the screen's edge through the page's padding: `margin-right: -20px`. On a phone
+the page's padding is 18px, so the row ran 2px past it and the whole page moved sideways under a thumb. The push
+was checked with `fit-check.mjs --align` at 375, 768 and 1280: 0 offenders. Run without `--align` on December 9, the
+check flagged it at once: `main.content` scrollWidth 357 > clientWidth 355, on main as on the branch.
+
+**Why.** The fit check has two passes. `--align` measures how things line up; the plain pass measures whether they
+fit (the page scrolling sideways, a box clipped, text running out of its box). The workflow's step names `--align`,
+so only that pass was run, and a fault only the other pass can see shipped. The 20px was a number picked near the
+padding, not the padding.
+
+**The guards.** `node scripts/fit-check.mjs --only documents --widths 375,414,768` (the fit pass): flags the old rule,
+passes the new one. The bleed is the phone page's own 18px. Documents' and Work's chip rows are marked
+`data-hscroll`, so the check knows their sideways scroll is meant and still flags anything else that scrolls.
+
+**Rules.**
+- Before a push that changes how a page looks, run both passes: `node scripts/fit-check.mjs` and `--align`.
+- A row that runs to the screen's edge through the page's padding uses that padding's own value (18px on a phone).
+- A row that is meant to scroll sideways says so with `data-hscroll`; one that doesn't is a fault.
