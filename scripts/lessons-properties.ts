@@ -19,7 +19,11 @@ import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
 import { DEST } from "../supabase/functions/file/destinations";
+import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
+import { US_STATE_CODES } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
+import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
+import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
 import { renewalCycle } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
@@ -857,7 +861,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
 {
   const NOT_ONLINE = [/\bNO \$[\d,]/, /\b(?:can ?not|can't|may not|must not) be (?:filed|submitted) (?:online|electronically)/i, /\bnot (?:available|accepted) online\b/i,
     /\b(?:by mail|on paper|in person) only\b/i, /\bpaper (?:form|filing)s? only\b/i, /\bonly (?:by mail|on paper|in person)\b/i, /\bno online filing\b/i,
-    /\$[\d,.]+\s+No$/];
+    /\$[\d,.]+\s+No$/, /\bN\/A \$[\d,]/];
   const said = (f: (typeof FORMS)[number]) => [f.proof?.quote, f.proof?.en].some(q => !!q && NOT_ONLINE.some(r => r.test(q)));
   const paper = FORMS.filter(said), route = ROUTES as Record<string, string>;
   forEvery("proof: the pattern still finds the quotes that say a form isn't filed online", [paper.length], n => n >= 2 || `only ${n} rows matched: the pattern no longer reads Rhode Island's fee schedule`);
@@ -915,10 +919,113 @@ forEvery("documents: an employer registration is about staff, the employer ident
   const SAYS_ONLINE = /\bYES\b|\bYes\b|online|Online|electronic/;
   const unproven = Object.entries(FORMATION_SIBLINGS).filter(([id, s]) => typeof s === "string" && DEST[id]?.portal
     && !SAYS_ONLINE.test(FORMS.find(f => f.id === id)?.proof?.quote ?? "")).map(([id]) => id);
-  forEvery("sibling proof: the formation rows on a borrowed portal with no page naming their kind may only fall (18 on 2026-12-07)", [unproven], u => u.length <= 18 || `${u.length}: ${u.join(" ")}`);
+  forEvery("sibling proof: the formation rows on a borrowed portal with no page naming their kind may only fall (3 on 2026-12-08)", [unproven], u => u.length <= 3 || `${u.length}: ${u.join(" ")}`);
   const paperForms = FORMS.filter(f => f.entity?.action === "form" && f.method === "pdf_mail");
   forEvery("paper: a formation row the library files on paper is never routed to a portal", paperForms,
     f => (!DEST[f.id]?.portal && (ROUTES as Record<string, string>)[f.id] !== "portal") || `${f.id}: portal ${DEST[f.id]?.portal}, route ${(ROUTES as Record<string, string>)[f.id]}`);
+}
+
+// North Dakota, 2026-12-08: the professional corporation's articles were filed online with nothing to go with them,
+// though the state's corporation page says they must include the licensing board's certificate
+{
+  const nd = FORMS.filter(f => f.id === "nd-pc-form");
+  forEvery("kinds: North Dakota's professional corporation names the licensing board's certificate that goes with its articles", nd.length ? nd : [undefined],
+    f => (f?.attach ?? []).some(a => /Certificate of Professional License \(SFN 13610\)/.test(a.en) && a.zh.includes("SFN 13610")) || `attach: ${JSON.stringify(f?.attach)}`);
+}
+
+// The papers, 2026-12-08: 47 of the 100 papers the filer's "What goes with it" sheets name (New York's licensing
+// certificate for a professional corporation, DC's Certificate of Occupancy, a foreign company's good standing
+// certificate) never reached the app's checklist, which reads only the form's own list (9 more were the fee's check,
+// the return envelope or the form itself); and Nebraska's and Rhode Island's professional kinds had nothing to go with
+// them, though their forms say what must
+{
+  const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(x => x.length > 3);
+  const near = (a: string, b: string) => { const x = words(a), y = new Set(words(b)); return x.length > 0 && x.filter(w => y.has(w)).length / x.length >= 0.5; };
+  // what a sheet prints that isn't for the checklist, and why
+  const SHEET_ONLY: Record<string, Record<string, string>> = {
+    "bos-cert": { "Check or money order payable to the City of Boston": "the fee", "Self-addressed stamped envelope": "the return envelope" },
+    "phl-food-safety": { "Application for food safety certification": "the form itself", "Money order for $30 made out to \"PHILA. HEALTH DEPT – EHS\"": "the fee" },
+    "dc-food-manager": { "Check or money order for $35 payable to DC Treasurer": "the fee" },
+    "tx-tabc": { "Signed applications and documents": "the forms themselves" },
+    "ga-alcohol": { "All required documentation, each as its own PDF file": "how to upload, not a paper" },
+    "sf-sign": { "Plans, as a PDF upload": "the form's list asks for the construction drawings as a PDF", "Contractor license number and Business Account Number": "lines the form asks" },
+  };
+  const sheets = Object.entries(DEST).flatMap(([id, d]) => (d.attach ?? []).map(paper => ({ id, paper })));
+  forEvery("papers: every paper a filing's sheet names is on its form's checklist, or is the fee, the envelope or the form itself", sheets, ({ id, paper }) => {
+    if (SHEET_ONLY[id]?.[paper]) return true;
+    const f = FORMS.find(g => g.id === id);
+    return !f || (f.attach ?? []).some(a => near(paper, a.en) || near(a.en, paper)) || `${id}: "${paper}" is on the sheet, not on the checklist (${JSON.stringify((f.attach ?? []).map(a => a.en))})`;
+  });
+  forEvery("papers: every paper kept off the checklist is still on its sheet", Object.entries(SHEET_ONLY).flatMap(([id, m]) => Object.keys(m).map(paper => ({ id, paper }))),
+    ({ id, paper }) => (DEST[id]?.attach ?? []).includes(paper) || `${id}: "${paper}" is no longer on the sheet; drop it from SHEET_ONLY`);
+  forEvery("papers: every checklist paper has its Chinese", FORMS.flatMap(f => (f.attach ?? []).map(a => ({ id: f.id, a }))), ({ id, a }) => (!!a.zh.trim() && a.zh !== a.en) || `${id}: "${a.en}" has no Chinese`);
+  // each professional kind's own form, read for what goes with the filing (src/forms/entityKinds.ts, ATTACH): a kind
+  // with nothing on its list is one whose form asks for nothing, or one with no form to read yet
+  const NOTHING = ["mi-pllc-form", "mi-pc-form", "tx-pc-form", "tx-pllc-form", "ca-pc-form", "ga-pc-form", "id-pc-form", "ky-pc-form", "ky-pllc-form", "or-pc-form", "va-pllc-form"];
+  const NO_FORM = ["ri-pllc-form"];
+  const pro = FORMS.filter(f => f.entity?.action === "form" && (f.entity.type === "pc" || f.entity.type === "pllc"));
+  forEvery("kinds: every professional kind names the licensing paper its filing needs, or its form was read and asks for none", pro.length ? pro : [undefined],
+    f => !!f && ((f.attach ?? []).length > 0 !== (NOTHING.includes(f.id) || NO_FORM.includes(f.id))) || `${f?.id}: attach ${JSON.stringify(f?.attach?.map(a => a.en))}; read as needing nothing: ${NOTHING.includes(f?.id ?? "")}`);
+  forEvery("kinds: every professional kind read as needing nothing is still a row", [...NOTHING, ...NO_FORM], id => pro.some(f => f.id === id) || `${id} is not a professional kind row`);
+  forEvery("kinds: New York's, Nebraska's and Rhode Island's professional kinds name what goes with them", ["ny-pc-form", "ny-pllc-form", "ne-pllc-form", "ri-pc-form"], id => {
+    const a = (FORMS.find(f => f.id === id)?.attach ?? []).map(x => x.en).join(" | ");
+    return (id.startsWith("ny-") ? /Form PLS709/.test(a) && /Appellate Division/.test(a) : id === "ne-pllc-form" ? /regulating board/.test(a) && /electronic access of records/.test(a) : /insurance against any liability/.test(a) && /Board of Design Professionals/.test(a)) || `${id}: ${a}`;
+  });
+}
+
+// Foreign good standing, 2026-12-09: only 5 of the 102 state foreign registrations named the paper from the home
+// jurisdiction, so the checklist never asked for the one thing that takes days to order from another state; and the
+// default description claimed a good standing certificate for Pennsylvania, Nevada, Colorado and Minnesota, which ask for
+// none (Virginia wants authenticated articles instead). Each state's own form, instructions or statute was read
+{
+  const STATE = (w: string) => US_STATE_CODES.has(w) || w === "DC" || w === "LOU";
+  const foreign = FORMS.filter(f => f.needs?.foreignEntity && f.level === "state" && STATE(f.where));
+  const PAPER = /existence|good standing|standing|status|articles|organizational documents/i;
+  const named = (f: (typeof FORMS)[number]) => (f.attach ?? []).some(a => PAPER.test(a.en));
+  forEvery("standing: every state foreign registration names its home-state paper, or was read as needing none, or says why it is unread", foreign,
+    f => named(f) !== (f.id in STANDING_NONE || f.id in STANDING_UNREAD) || `${f.id}: paper named ${named(f)}; none ${f.id in STANDING_NONE}; unread ${f.id in STANDING_UNREAD}`);
+  forEvery("standing: every row in the standing lists is a state foreign registration, in one list only", [...Object.keys(STANDING), ...Object.keys(STANDING_NONE), ...Object.keys(STANDING_UNREAD)],
+    id => (foreign.some(f => f.id === id) && [STANDING, STANDING_NONE, STANDING_UNREAD].filter(m => id in m).length === 1) || `${id}: not a state foreign registration, or in more than one list`);
+  forEvery("standing: every home-state paper is on its form's checklist and on its filer's sheet, in both languages", Object.entries(STANDING).flatMap(([id, s]) => s.paper.map(p => ({ id, p }))),
+    ({ id, p }) => ((FORMS.find(f => f.id === id)?.attach ?? []).some(a => a.en === p.en && a.zh === p.zh) && !!p.zh.trim() && p.zh !== p.en && (!DEST[id] || (DEST[id].attach ?? []).includes(p.en)))
+      || `${id}: "${p.en}" checklist ${JSON.stringify(FORMS.find(f => f.id === id)?.attach?.map(a => a.en))}; sheet ${JSON.stringify(DEST[id]?.attach)}`);
+  const words = (q: string) => q.trim().split(/\s+/).length;
+  const gov = (u: string) => { try { const h = new URL(u); return h.protocol === "https:" && /\.gov$|\.state\.[a-z]{2}\.us$|(^|\.)sunbiz\.org$/.test(h.hostname); } catch { return false; } };
+  forEvery("standing: every paper's quote is 25 words or fewer and was read on a state's own https page (.gov, state.xx.us or Florida's sunbiz.org)", [...Object.entries(STANDING), ...Object.entries(STANDING_NONE)],
+    ([id, s]) => ((!s.quote || (words(s.quote) <= 25 && s.quote.trim().length > 0)) && gov(s.read) && (!("also" in s) || !s.also || gov(s.also))) || `${id}: ${s.read} "${s.quote}"`);
+  const CLAIM = /certificate of (good standing|existence)|good standing certificate|存续证明/i;
+  forEvery("standing: no description names a home-state certificate where the state asks for none or is unread", foreign.filter(f => f.id in STANDING_NONE || f.id in STANDING_UNREAD),
+    f => !CLAIM.test(f.how?.en ?? "") || `${f.id}: ${f.how?.en}`);
+  forEvery("standing: a paper is never claimed for Pennsylvania, Nevada, Colorado or Minnesota by the default description", ["pa-foreign-registration", "co-foreign-registration", "mn-foreign-registration", "nv-foreign-registration"],
+    id => !CLAIM.test(FORMS.find(f => f.id === id)?.how?.en ?? "x") || `${id}: ${FORMS.find(f => f.id === id)?.how?.en}`);
+  forEvery("standing: Arizona's corporation registration names the state's form, C018", FORMS.filter(f => f.id === "az-corp-qualify"),
+    f => /Form C018\)$/.test(f.form) || f.form);
+}
+
+// The bug hunt, 2026-12-07 18:40: Arkansas's benefit corporation quoted its fee schedule's "N/A $50.00" (no ONLINE link)
+// while routed to the portal, because the paper pattern read only "NO"; and formation rows written in FORMATION_DEST
+// cited a page for another kind (Arkansas's corporation and Connecticut's corporation, LP and LLP the LLC's forms page,
+// Alabama's LLC the corporations page). A row's own source may not be named for another kind of company.
+{
+  const NOT_ONLINE = /\bN\/A \$[\d,]/;
+  forEvery("proof: an online column's N/A before the fee reads as not online, and Colorado's paper-fee n/a doesn't",
+    [["Articles of Incorporation for a Benefit Corporation N/A $50.00", true], ["Profit corporations Online fee Paper fee Articles of Incorporation $50.00 n/a", false]] as const,
+    ([q, want]) => NOT_ONLINE.test(q) === want || `"${q}": ${!want}`);
+  const KIND: Record<string, RegExp> = { llc: /(?:^|[^a-z])llc(?![a-z])|limited-liability-compan/i, corp: /(?:^|[^a-z])corporations?(?![a-z])|incorporat/i,
+    lp: /(?:^|[^a-z])lp(?![a-z])|(?<!liability-)limited-partnership/i, llp: /(?:^|[^a-z])llp(?![a-z])|limited-liability-partnership/i };
+  const OWN: Record<string, string[]> = { llc: ["llc"], pllc: ["llc"], corp: ["corp"], np: ["corp"], pc: ["corp"], bc: ["corp"], lp: ["lp"], llp: ["llp"] };
+  // a state's Corporations Division (Missouri's /business/corporations) files every kind, so its section names none
+  const named = (url: string) => { const path = new URL(url).pathname.toLowerCase().replace(/non-?profit/g, "np").replace(/\/business\/corporations\/?$/, "/business/");
+    return Object.entries(KIND).filter(([, re]) => re.test(path)).map(([k]) => k); };
+  forEvery("source: the pattern reads a kind in a page's path", [["https://x.gov/forms-fees/llc", "llc"], ["https://x.gov/forms-fees/corporations/", "corp"],
+    ["https://x.gov/articles/domestic-limited-liability-partnerships-forms-and-fees", "llp"], ["https://x.gov/articles/limited-partnerships-forms-and-fees", "lp"],
+    ["https://x.gov/business-entities/domestic-corporations", "corp"], ["https://x.gov/business-services", ""], ["https://www.sos.mo.gov/business/corporations", ""]] as const,
+    ([u, k]) => named(u).join() === k || `read ${named(u).join() || "nothing"} in ${u}`);
+  // every formation row, a copied sibling's too (2026-12-08: New York's LP, LLP and PLLC cited the business corporation's
+  // page and Virginia's corporation, nonstock and LP the LLC's guide, each copied from its parent)
+  const rows = Object.keys(DEST).flatMap(id => { const m = /^[a-z]+-(llc|corp|lp|llp|np|pc|pllc|bc)-form$/.exec(id); return m ? [{ id, kind: m[1] }] : []; });
+  forEvery("source: no formation row cites a page named for another kind of company", rows, r => {
+    const k = named(DEST[r.id].source); return !k.length || k.some(x => OWN[r.kind].includes(x)) || `${r.id}: cites ${DEST[r.id].source}, a ${k.join(",")} page`; });
 }
 
 // The bug hunt, 2026-12-07 16:40: a two-letter code read as a US state's (California's "CA" is Canada's, Delaware's "DE"
@@ -944,6 +1051,66 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("answer: a fee is said in its own currency, never as dollars", FEES, ([q, want]) => {
     const g = groundedAnswer(q, { today });
     return (!!g?.sure && new RegExp("the fee is " + want.source).test(g.text.en) && new RegExp("费用为 " + want.source).test(g.text.zh) && !/the fee is \$|费用为 \$/.test(g.text.en + g.text.zh)) || g?.text.en || "no answer";
+  });
+}
+
+// The bug hunt, 2026-12-08: a check for an agency's fee was made out to the payee the row names or, when it names none,
+// to its mailing line cut to 40 characters ("Secretary of State, Corporations Section", "Business Licensing"), and a
+// named payee longer than 40 was cut too. All 11 rows where Placetta could draw a check named no payee. A check is made
+// out only to the payee the agency's page names, whole; otherwise the team confirms it.
+{
+  const CHECKS = envFrom((k: string) => ({ FILER_AGENCIES: "test-form", FILER_CHANNELS: "email,fax,mail,portal", FILER_ENABLED: "1", LOB_API_KEY: "test_x", LOB_FROM: "{}",
+    STRIPE_ISSUING_ON: "1", LOB_CHECK_BANK_ACCOUNT: "bank_8cfeba6c0f6e2c1" } as Record<string, string>)[k]);
+  const facts = { hasLogin: false, mailConnected: false, feeAuthority: true };
+  const fee = (id: string) => ({ id: "f1", workspace_id: "w", status: "ready", fee_estimate: 50, agent_log: [], payload: { form_id: id, fields: [], attachments: [] } }) as unknown as Parameters<typeof checkPays>[0];
+  forEvery("check: a check is drawn only to the payee the agency's row names, whole", Object.entries(DEST), ([id, d]) => {
+    if (!checkPays(fee(id), d, CHECKS, facts)) return true;
+    return (!!d.payTo && checkPayee(d) === d.payTo.trim() && d.payTo.trim().length <= CHECK_PAYEE_MAX) || `${id}: a check to ${JSON.stringify(checkPayee(d))}, the row names ${JSON.stringify(d.payTo)}`;
+  });
+  forEvery("check: a row that names no payee goes to the team, never to a check", Object.entries(DEST).filter(([, d]) => !checkPayee(d)), ([id, d]) =>
+    route(fee(id), d, CHECKS, facts) !== "mail" || d.payment !== "with_filing" || `${id}: mailed with a check, and its row names no payee`);
+  const names = ["Ohio Secretary of State", "  Arkansas Secretary of State ", "x".repeat(CHECK_PAYEE_MAX), "x".repeat(CHECK_PAYEE_MAX + 1), "Secretary of State of Ohio, Business Services", "", "   "];
+  forEvery("check: the payee is never cut short", names, n => { const p = checkPayee({ payTo: n } as (typeof DEST)[string]); return p === null || p === n.trim() || `"${n}" became "${p}"`; });
+}
+
+// The bug hunt, 2026-12-08: a letter to an agency printed its name cut at 40 characters ("New York Department of State,
+// Division o"), on 46 of 102 mailed rows. Lob prints a name line and a company line of 40 each: the name is split across
+// them whole, at the last comma or space that fits, or the letter isn't Placetta's to send and the team mails it.
+{
+  const MAIL = envFrom((k: string) => ({ FILER_AGENCIES: "test-form", FILER_CHANNELS: "mail", FILER_ENABLED: "1", LOB_API_KEY: "test_x", LOB_FROM: "{}" } as Record<string, string>)[k]);
+  const facts = { hasLogin: false, mailConnected: false };
+  const whole = (n: string, e: { name: string; company?: string }) => e.name.length <= LOB_NAME && (e.company ?? "").length <= LOB_NAME
+    && (e.company ? [`${e.name}, ${e.company}`, `${e.name} ${e.company}`] : [e.name]).includes(n.replace(/\s+/g, " ").trim());
+  const plain = (id: string, foreign: boolean) => ({ id: "f1", workspace_id: "w", status: "ready", agent_log: [],
+    payload: { form_id: id, fields: foreign ? [{ id: "x", label: { en: "SSN, ITIN, or EIN of responsible party", zh: "" }, value: "Foreign" }] : [], attachments: [] } }) as unknown as Parameters<typeof route>[0];
+  const letters = Object.entries(DEST).filter(([, d]) => d.mail).flatMap(([id, d]) => [false, true].map((foreign) => [id, d, foreign] as const));
+  forEvery("mail: an agency's name prints whole on the envelope, or Placetta doesn't mail it", letters, ([id, d, foreign]) => {
+    const to = mailTo(d, plain(id, foreign).payload);
+    if (!to) return true;
+    const e = envelopeName(to.name);
+    if (e) { const a = lobAddress(to); return whole(to.name, e) && a.name === e.name && a.company === e.company || `${id}: ${JSON.stringify(to.name)} printed as ${JSON.stringify([a.name, a.company])}`; }
+    return route(plain(id, foreign), d, MAIL, facts) !== "mail" || `${id}: ${JSON.stringify(to.name)} doesn't fit two lines, and is mailed`;
+  });
+  await forAll("mail: a name is split across the two lines whole, or not at all", (r) => Array.from({ length: int(r, 0, 12) }, () => pick(r, [...WORDS, "Division,", "Department", "of", "State,", "x".repeat(int(r, 1, 45))])).join(pick(r, [" ", "  ", "\n"])),
+    (n) => {
+      const e = envelopeName(n), m = n.replace(/\s+/g, " ").trim();
+      // refused only when no space leaves two lines of 40 or fewer
+      const fits = m.length <= LOB_NAME || [...m].some((c, i) => c === " " && i <= LOB_NAME && m.length - i - 1 <= LOB_NAME);
+      return e === null ? (!m || !fits || `"${n}" fits and was refused`) : whole(n, e) || `"${n}" became ${JSON.stringify(e)}`;
+    });
+}
+
+// The filer job hung, 2026-12-09: a test's Chromium that didn't start in 20 seconds was never killed, held its test
+// file's process open, and the whole filer job waited 28 minutes until CI cancelled it, with no test named. Every
+// command that runs the filer's tests on a push fails a test that hangs by name and exits once the tests are done.
+{
+  const pkg = JSON.parse(readFileSync("worker/filer/package.json", "utf8")) as { scripts: Record<string, string> };
+  const ci = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => /node --experimental-strip-types --test\b/.test(l));
+  const cmds: (readonly [string, string])[] = [["worker/filer npm test", pkg.scripts.test ?? ""], ...ci.map(l => ["ci.yml, the app job's filer tests", l.trim()] as const)];
+  if (!ci.length) cmds.push(["ci.yml, the app job's filer tests", ""]);
+  forEvery("filer: every command that runs the filer's tests on a push fails a hung test by name and exits once they're done", cmds, ([where, c]) => {
+    const t = Number(/--test-timeout=(\d+)\b/.exec(c)?.[1] ?? NaN);
+    return t > 0 && t <= 10 * 60_000 && /--test-force-exit\b/.test(c) || `${where}: ${c.slice(0, 90)}`;
   });
 }
 

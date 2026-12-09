@@ -616,7 +616,7 @@ const CA_FEES = "https://bpd.cdn.sos.ca.gov/pdf/be-fee-schedule-062018.pdf";
 const FOREIGN = (where: string, form: string, agency: T, url: string, read: string | undefined, quote: string | undefined, fee: number | undefined, feeNote?: T, how?: T) =>
   N({ id: `${where.toLowerCase()}-foreign-registration`, where, level: "state", needs: { foreignEntity: true }, method: "online", order: 12, cur: "USD", ...(fee !== undefined ? { fee } : {}),
     form, title: ["Registration of an out-of-state company to do business in the state", "外州公司在本州经营登记"], agency,
-    how: how ?? ["A company formed in another state or abroad registers with the state before it transacts business there, with a certificate of good standing from its home jurisdiction.", "在外州或境外成立的公司须在本州开展业务前向州政府登记，并提交注册地出具的存续证明。"],
+    how: how ?? ["A company formed in another state or abroad registers with the state before it transacts business there.", "在外州或境外成立的公司须在本州开展业务前向州政府登记。"],
     url, ...(feeNote ? { feeNote } : {}), ...(read && quote ? { proof: [read, quote] as const } : {}) });
 
 const US_FOREIGN: OfficialForm[] = [

@@ -250,10 +250,12 @@ export const LIFECYCLE: LifeItem[] = [
     id: "life-outdoor", stage: "open", kind: "filing", level: "city", unless: ["terrace"], segments: ["restaurant"],
     // every city's own permit for tables outside that the library holds (the first one filed at the place)
     refs: ["nyc-outdoor-dining", "chi-sidewalk-cafe", "la-sidewalk-dining", "sf-sidewalk-seating", "sj-sidewalk-seating", "fr-par-terrasse", "fr-terrasse", "be-bru-terrasse", "de-ber-terrasse", "nl-terras", "es-mad-terraza", "it-mil-dehors",
-      "at-vie-gastgarten", "ch-zrh-boulevard", "dk-cph-udeservering", "dk-aar-udeservering", "se-sto-uteservering", "gb-pavement", "ie-outdoor", "mx-cdmx-enseres"],
+      "at-vie-gastgarten", "ch-zrh-boulevard", "dk-cph-udeservering", "dk-aar-udeservering", "se-sto-uteservering", "gb-pavement", "ie-outdoor", "mx-cdmx-enseres", "pal-parklet", "hk-fehd-outside-seating"],
     title: L("Outdoor dining permit", "户外用餐许可"), when: L("if you seat customers outside", "如果您在户外设座"),
     // San Francisco's sidewalk tables need only a registration since August 2025 (sf-sidewalk-seating)
-    titleAt: { SF: L("Sidewalk seating registration", "人行道座位登记") },
+    // Palo Alto's page names only a parklet permit; Hong Kong's is the FEHD's approval added to the restaurant licence
+    titleAt: { SF: L("Sidewalk seating registration", "人行道座位登记"), PAL: L("Parklet permit", "停车道座位许可"), HK: L("Outside seating approval", "露天座位间批准") },
+    whenAt: { PAL: L("if you seat customers in a parklet in the parking lane", "如果您在停车道的座位区（parklet）设座") },
     why: L("Tables on the sidewalk or the street need the city's own approval, apart from the restaurant's permits.", "在人行道或街道上摆放桌椅，需另取市政府的批准，与餐厅本身的许可分开。"),
     agency: L("The city", "市政府"),
   },

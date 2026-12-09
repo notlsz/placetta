@@ -228,4 +228,14 @@ import { officialSource } from "./eval/official";
   eq(sj.also.find(a => a.id === "life-outdoor")?.registry, "sj-sidewalk-seating", "San José: Public Works' Al Fresco seating permit");
   const patio = previewPlan("Restaurant with a patio", "New York, NY", "2027-04-01", { today: T6 });
   eq(patio.also.some(a => a.id === "life-outdoor"), false, "a plan that already holds the patio permit doesn't list it again");
+  // the remaining cities of the outdoor item (docs/AUTONOMY.md, Dec 9): each one's own form, read on its page that day
+  const pal = previewPlan("Restaurant", "Palo Alto, CA", "2027-04-01", { today: "2026-12-09" });
+  const palOut = pal.also.find(a => a.id === "life-outdoor");
+  eq([palOut?.registry, palOut?.title.en, palOut?.verified, palOut?.agency.en], ["pal-parklet", "Parklet permit", true, "City of Palo Alto Public Works, Engineering Services"], "Palo Alto: Public Works' Parklet Encroachment Permit, claimed from the city's page");
+  eq(palOut?.line.en.includes("parklet in the parking lane"), true, "Palo Alto: said with its own condition, a parklet");
+  const hkOut = previewPlan("Restaurant", "Hong Kong", "2027-04-01", { today: "2026-12-09" }).also.find(a => a.id === "life-outdoor");
+  eq([hkOut?.registry, hkOut?.title.en, hkOut?.verified], ["hk-fehd-outside-seating", "Outside seating approval", true], "Hong Kong: the FEHD's outside seating approval (FEHB 197), already in the library, now said as the condition");
+  eq(LIBRARY.find(x => x.id === "hk-fehd-outside-seating")?.currency, "HKD", "Hong Kong's outside seating is said in its own currency");
+  const palPatio = previewPlan("Restaurant with a patio", "Palo Alto, CA", "2027-04-01", { today: "2026-12-09" });
+  eq([palPatio.also.some(a => a.id === "life-outdoor"), palPatio.apps.some(x => x.official === "pal-parklet")], [false, true], "Palo Alto with a patio: the parklet permit is a step, not an also line");
 }

@@ -5164,7 +5164,12 @@ to the State Department of Assessments and Taxation. The LP waits (notReady) unt
 the Charter Division. A borrowed row can now carry its own proof (`{ from, source, quote, checked }`): the page that
 names its kind, which becomes its source, with the parent's page kept in `also`. The row is dated by the older of the two reads,
 because its signature and payment still rest on the parent's page. 20 rows have one, 12 quote "online"
-in their own row, and 18 still have neither.
+in their own row, and 18 still have neither. On 2026-12-08, 15 more got a page that names their kind (Pennsylvania's
+corporation, nonprofit, LP and LLP on Business Filing Services' Register a Business page, Arizona's corporation and
+nonprofit, Massachusetts's, Minnesota's and Utah's corporations, New Jersey's LP and LLP, North Dakota's LP, LLP and
+professional corporation on FirstStop's forms page, Michigan's nonprofit on its fee schedule's Submit online column),
+and 3 have neither: South Carolina's nonprofit, LP and LLP, whose portal shows its kinds only past a name search behind
+a bot check.
 
 **Rules.**
 - A kind is filed online where the portal's own list of types says so. A form's general "file online" line can be
@@ -5172,7 +5177,7 @@ in their own row, and 18 still have neither.
 - A borrowed formation row cites the page that names its own kind, never only its parent's.
 - `test:lessons` checks each proof page names the row's kind (an LLP's page never proves an LP), is https and dated,
   and is the row's own source. It fails if a row the forms library files on paper is routed to a portal, and if the
-  count of borrowed rows with no proof rises above 18.
+  count of borrowed rows with no proof rises above 3 (18 until 2026-12-08).
 ## 2026-12-07: 繁 left the world map, a slider's value and the storefront sign in Simplified (bug hunt)
 
 **What happened.** The bug hunt took the Cantonese dictation fix (f3555892d: SenseVoice's Simplified landed as it was
@@ -5366,3 +5371,283 @@ in which state or country.
 code with or without its ZIP, in Chinese. A place that ends in a country other than the US has no US state. Research for
 a city answers only a question that names that city, and not one that names another state. Chinese is matched without
 spaces.
+
+## 2026-12-07: Arkansas's benefit corporation was sent to a portal that doesn't take it, and five formation rows cited another kind's page (bug hunt)
+
+**What happened.** Arkansas's benefit corporation row quoted its own fee line, "Articles of Incorporation for a Benefit
+Corporation N/A $50.00" (N/A in the ONLINE column), while telling the owner "Filed online at sos.arkansas.gov" and
+routing the filing to the state's portal. Its forms page gives every Domestic Benefit Corporation form a PDF and no
+ONLINE link. The Rhode Island check (a row's own quote that says it isn't filed online) read "NO" before a fee but not
+"N/A". Separately, rows written directly in FORMATION_DEST cited a page for another kind: Arkansas's corporation and
+benefit corporation the LLC forms page, Connecticut's corporation, LP and LLP the LLC forms and fees page, and Alabama's
+LLC the corporations page.
+
+**Why.** The same mistake as Florida's start page and Maryland's borrowed rows, in two more places: one destination
+was written once for a group of kinds, with the first kind's page as everyone's source, and the paper check knew one
+spelling of "not online".
+
+**Fix.** The benefit corporation is paper (PAPER "AR-bc", its PDF form). Re-read on 2026-12-08, no route takes it
+online: the fee schedule's N/A, no benefit corporation among either online filing system's filings, and the amendment
+that adds the status later is a PDF too; the office's email is for questions, and no page offers fax. The forms page
+sends it "to the Business and Commercial Services office" at the Victory Building (the letterhead's Woodlane address is
+the Secretary's own office), and the cover sheet DN-01 makes its fee "payable to Arkansas Secretary of State", so the
+owner gets it as a kit to sign and mail. Arkansas's corporation cites its corporations page, each Connecticut kind its
+own forms and fees page, and Alabama's LLC its LLC page. Connecticut's limited partnership page lists the Certificate of
+Limited Partnership with no form and no online link, and its paper filings page lists none, so that row waits for the
+team (notReady) until a page says how it's filed.
+
+**Rules.**
+- A "not online" in a fee schedule's column can be "NO", "N/A" or a missing link; read the column, not one word.
+  An "n/a" after the fee in Colorado's paper column means the opposite and stays online.
+- A destination written for several kinds at once gives each kind the page that names it.
+- `test:lessons` reads "N/A $fee" as not online, and fails any FORMATION_DEST formation row whose source page's path
+  names another kind (a state's Corporations Division section, like Missouri's /business/corporations, names none).
+- A row's page that names a filing but no form and no online link doesn't say how it's filed: the row waits for the team.
+
+## 2026-12-07: "Download your answers" wrote Müller as "Mller", and a report for a business in Łódź said "ódź" (bug hunt)
+
+**What happened.** The answer sheet an application offers ("Download your answers", src/Drawer.tsx) was drawn by the
+tiny PDF writer in src/files.ts, made for the sample workspace's stand-in documents. It keeps plain ASCII only, so it
+dropped every other letter of a customer's answers (Müller came out "Mller", São Paulo "So Paulo", a Chinese name as
+nothing), wrote a £450 fee as "$450", stopped at the foot of its one page without a word (an application with more than
+about 40 lines lost the rest), and printed "Made-up data for demonstration" under a real customer's answers. The page it
+is for says "Enter these on the agency's own form, line by line". The engine the report and the signing record use
+(src/pdfDoc.ts) had the same hole one level down: a character its fonts don't hold was "left out when drawn". Helvetica's
+WinAnsi has no Ł, Ş, İ, ő, ș, č or ž, and Noto Sans SC's latin-ext slice names them in its unicode-range without
+drawing them, so a report for "Łódź Tea" said "ódź Tea", "İstanbul" said "stanbul", and Cyrillic came out blank.
+
+**The mistake.** The 2026-12-03 rule ("never a PDF with holes in it") was kept where the file's whole text needed the
+Chinese font, but not for each character: a file Placetta makes dropped what it couldn't draw instead of saying so.
+
+**The rule.** A document Placetta makes holds every letter, digit and currency sign it was given, or it isn't made in
+that form: `Paper.open` throws PdfFontsUnavailable when no font holds one (a slice counts only if its font has the
+glyph, not because its range names it), and each caller falls back (the report to the print dialog, the signing record
+and the answer sheet to UTF-8 text). The answer sheet is drawn on `Paper` (src/answerSheet.ts): every line, on as many
+pages as it takes, the fee in its own currency, no sample wording. The ASCII writer draws only the sample's stand-ins.
+
+## 2026-12-08: a check for an agency's fee would have been made out to a mailing line cut to 40 characters (bug hunt)
+
+**What happened.** When Placetta pays an agency's fee by a Lob check mailed with the form, `sendCheck` made the check
+out to the row's `payTo` or, when the row named none, to the first line of its mailing address, cut to 40 characters
+(`lobCheckBody` cut a named payee the same way). Every one of the 11 rows where a check could be drawn named no payee:
+ten Texas formation and registration rows would have been payable to "Secretary of State, Corporations Section", and
+Alaska's business license to "Business Licensing". Texas's own form instructions (revised 09/26) say "Payments may be
+made by check or money order" and name no payee; Alaska's form and page name none either. Two named payees are longer
+than 40 characters (Alabama's food safety section and Maryland's State Department of Assessments and Taxation) and
+would have been cut, though both are wet-signature rows the owner pays.
+
+**The mistake.** A fallback filled a value the agency never gave. The mailing line says where the envelope goes, not
+whom the money is for, and a check an agency can't deposit comes back with the filing.
+
+**The rule.** A check is made out only to the payee the agency's own page names, whole. `checkPays` needs
+`checkPayee(d)` (the row's `payTo`, trimmed, at most the 40 characters Lob prints); without it the filing goes to the
+team, whose reason says the page doesn't name the check's payee, and `sendCheck` refuses before any charge. A `payTo`
+is added only where an official page names it. `test:lessons` fails any row a check could be drawn for without its
+named payee, and any payee that comes out cut short; `logic_test.ts` covers a missing, blank and over-long payee.
+
+
+## 2026-12-08: an agency's name on a mailed filing was cut at 40 characters on the envelope (bug hunt)
+
+**What happened.** A letter Placetta mails to an agency (`agencyLetter`, through Lob) printed the agency's name cut to
+the 40 characters of Lob's name line. 46 of the 102 rows with a mailing address had a longer name: every New York
+formation kind would have gone to "New York Department of State, Division o", New York's unemployment registration to
+"NYS Department of Labor, Unemployment In", Alabama's to "Alabama Department of Workforce, Unemplo". The street and
+ZIP were right, so the letter would most likely have arrived, but a mailroom routes by the unit's name and a cut one
+reads as careless or wrong.
+
+**The mistake.** The same as the check's payee the same day: a value was fitted to a field by cutting it, with nothing
+to say the result still meant the same thing. Lob has a second 40-character line for exactly this (company).
+
+**The rule.** An addressee's name is printed whole or not at all. `envelopeName` splits it across Lob's name and
+company lines at the last comma or space that leaves both 40 or shorter; a name that can't be split that way (Alabama's
+"Department of Workforce, Unemployment Compensation Division, Status Unit") isn't mailed by Placetta: `pick` sends it
+to the team with a reason that says so, `sendMail` refuses before it claims the filing, and `lobAddress` throws rather
+than cut. A check is made out to its payee alone, with no company line under it. `test:lessons` checks every mailed
+row's name, at home and abroad, and generated names; both checks fail on the old cut.
+
+## 2026-12-08: a property file imported a name it already declared, and couldn't run (caught before push)
+
+**What happened.** The payee fix imported `pick` (the filer's route) into `scripts/lessons-properties.ts`, which
+already declares its own `pick` (a random choice for generated inputs). The file would have stopped at its first line
+with "Identifier 'pick' has already been declared", and every lesson property with it. It was caught before the push,
+by running the file's new blocks on their own and then the whole file under node: the file needs `.tsx` modules that
+only CI's build loads, so it had never been run here.
+
+**The mistake.** A file that can't be run where it's written was committed on the strength of a copy of its new parts,
+and the copy imported under different names than the file.
+
+**The rule.** Before committing a file CI runs but this machine can't, strip its types and `node --check` it (early
+errors such as a name declared twice show without running anything), and run its new parts from the file itself, not a
+copy. An import that shares a name with something the file declares is renamed (`pick as route`).
+
+## 2026-12-08: New York's and Virginia's copied formation rows cited another kind's page, and New York's said "Filed online" for kinds it takes only by mail (bug hunt)
+
+**What happened.** Five New York kinds (not-for-profit, LP, LLP, professional corporation, PLLC) were copies of the
+business corporation's row: they cited its page, named no payee, and the library told the owner "Filed online at
+dos.ny.gov", because a kind with no paper note falls back to the state's portal. Each kind's own Department of State
+page names only a mailing address and the fee ("Money orders should be made payable to the "Department of State.""),
+and none offers online filing; the professional ones also need the licensing certificate with the filing. Virginia's
+corporation, nonstock corporation and LP were copies of the LLC's row and cited the LLC's how-to guide; each has its own
+SCC forms page, which does say "File Online" (cis.scc.virginia.gov).
+
+**The mistake.** The 2026-12-07 check that a row's page names its own kind read only rows written out in full, not the
+rows copied from a parent, so a copy carried the parent's page unseen. A copy is a claim about the kind too.
+
+**The rule.** Every formation row, copied or written out, cites a page for its own kind: `test:lessons` reads the
+source of every formation row in DEST. A copy that has no page of its own carries a proof (`on(...)`), and a kind the
+state takes only on paper gets its own row and a paper note in the library, so its how never says online.
+
+## 2026-12-08: a push straight to main left it red for a day, and the database change behind it never deployed
+
+**What happened.** d4c4392 (the company's address and founding year in the Organization data) went to main at 19:42 on
+2026-12-07 without a pull request. It changes the guides' two index pages, so CI's "Generated site files" step failed:
+scripts/guides-dates.json still held their old hashes. Every deploy after it was skipped, among them the database change
+merged an hour before (20261207130000_fee_currency.sql, the fee-currency check), which waited about 26 hours.
+
+**Why.** The rule from 2026-10 ("twelve pushes went out on a red CI") was kept as a habit, not by a check, and a change
+to scripts/seo/config.mjs doesn't look like a guide change.
+
+**Rules.**
+- Anything that feeds a page goes through a pull request, the Organization data included: it is on every guide hub.
+- After scripts/seo/config.mjs or anything a guide draws on changes, run `npm run guides` and commit
+  scripts/guides-dates.json with the sitemaps and llms-full.txt it rewrites.
+- Whoever pushes to main reads main's CI to the end; a red main is fixed before anything else ships.
+
+## 2026-12-08: a filer test read an untyped value, and the server check failed in CI (caught before merge)
+
+**What happened.** The envelope test in `sign_paper_test.ts` read `ny.to.name` from `agencyLetter(...)`, which returns
+`Record<string, unknown>`. Deno's type check in CI's "Server function tests" stopped on it ("'ny.to' is of type
+'unknown'"), so PR 116 failed its functions job. The test itself passed here, because the local run strips types and
+never checks them.
+
+**The mistake.** A test file was pushed on the strength of a run that doesn't type-check, though this machine has a
+TypeScript compiler (`/opt/node22/bin/tsc`) that would have caught it.
+
+**The rule.** Before pushing a change under `supabase/functions/` or `src/`, type-check the changed files with the
+machine's own tsc on the branch and on main, and push only when the branch adds no error main doesn't have. Errors from
+modules this machine doesn't have (Deno, Node's types, npm packages) are on both and cancel out. A value a function
+returns as `unknown` is cast to the shape the test reads.
+
+## 2026-12-08: North Dakota's professional corporation would have been filed without the licensing board's certificate its articles need
+
+**What happened.** North Dakota's professional corporation row said "Filed online at firststop.sos.nd.gov" and listed
+nothing to go with it. The state's corporation page says that "when filing articles of incorporation with the Secretary
+of State, one of the following must be included": a Certificate of Professional License (SFN 13610) completed by the
+licensing board for the profession, or the board's certification of the licensure of every director and voting
+shareholder who will practice. Without it the owner's checklist never asked for the certificate, and the articles would
+have been filed without it. Found while proving North Dakota's formation rows on FirstStop's forms page.
+
+**Why.** The kind rows (src/forms/entityKinds.ts) carry only a fee sentence. Nothing asked whether a kind's filing has
+to carry something the state names, and a professional kind is the one most likely to.
+
+**Fix.** The row lists the certificate in `attach`, in the state's words, so the owner's checklist asks for it before
+anything is filed. Every other professional kind was read the same day (the next lesson).
+
+**Rule.** A kind's filing carries what the state's page says must be included with it, read from that page; a
+professional kind's page is read for a licensing board's certificate before its row says it is ready to file.
+
+## 2026-12-08: 47 papers the filer's sheets name never reached the owner's checklist
+
+**What happened.** The filer prints a "What goes with it" list on each filing's sheet, from the agency's own page
+(`attach` on the row in supabase/functions/file/destinations.ts). The app's checklist, the plan's preview, the agent's
+answer about a form and the attachment check read only the form's own list (`attach` in src/forms/registry.ts). Of the
+100 papers on sheets, 47 were on no checklist: New York's licensing certificate for a professional corporation and
+PLLC (Form PLS709 or the Appellate Division's certificate), DC's Certificate of Occupancy and inspection report for a
+food license, the home state's good standing certificate for New Jersey's, California's and Washington's foreign
+registrations, California's notarized ABC affidavits, Denver's zoning permit, and more. The owner was first asked for
+them when the filing was already going out. Reading every professional kind's own form for the licensing paper (the
+North Dakota lesson above) also found Nebraska's PLLC ("A certificate from the regulating board ... or application for
+electronic access of records ... must accompany this certificate") and Rhode Island's professional corporation (its
+certificate of professional liability insurance, and an engineer's application with the Board of Design
+Professionals) listing nothing; the other eleven forms ask for nothing with the filing.
+
+**Why.** The two lists were written at different times by different passes, one for the server and one for the app,
+and nothing compared them. The server's list can't be imported by the app (docs/SECURITY.md), so each paper has to be
+on the app's side too, in both languages.
+
+**Fix.** src/forms/sheetPapers.ts carries the sheets' papers in English and Chinese, and the registry adds them to each
+form's list last. New York's, Nebraska's and Rhode Island's professional kinds list their papers
+(src/forms/entityKinds.ts, ATTACH). A sheet's check or money order, its return envelope and the form itself stay off
+the checklist, each named with why. Of the 102 foreign registrations, 5 now list the home state's good standing
+certificate; the other 97 states' own pages aren't read yet for it.
+
+**Rule.** A paper the filer's sheet names is on the form's checklist too, before the filing step; a new paper on a
+sheet goes in sheetPapers.ts with its Chinese. Every professional kind either names the licensing paper its form asks
+for, or is listed as read and needing none.
+
+## 2026-12-09: a guides rebuild re-dated two sitemaps, and the sitemap index wasn't rebuilt (caught before merge)
+
+**What happened.** The checklist papers change (PR 118) changed what some form guides say, so `npm run guides` gave
+site/sitemaps/guides-forms.xml and guides-zh-hant.xml the day's date. The push went without `npm run seo`, so
+site/sitemap.xml still dated both from the day before, and CI's test:seo failed ("1 file(s) out of date").
+
+**Why.** `npm run guides` writes files under site/ (the guide sitemaps and llms-full.txt), but CLAUDE.md said only to
+run it and commit scripts/guides-dates.json. The rule two lessons up (run `npm run seo` after any change under site/)
+didn't name the guides build, and `node scripts/seo/build.mjs --check`, which needs no installed modules, wasn't run
+before the push.
+
+**Rule.** After `npm run guides`, run `npm run seo` (or `npm run seo:all`, which does both) and
+`node scripts/seo/build.mjs --check` before the commit; commit the sitemaps with scripts/guides-dates.json.
+
+## 2026-12-09: the autonomy builder nearly added Hong Kong's outside seating approval a second time (caught before merge)
+
+**What happened.** docs/AUTONOMY.md's item 1 said to add Hong Kong's outside seating form to the outdoor dining line's
+refs. The run read FEHD's guide that day and wrote a new library entry (hk-fehd-osa) for form FEHB 197. The library
+already held it as hk-fehd-outside-seating (src/forms/hkmo.json, the same guide and the same sentence, read
+2026-12-06); only the outdoor line's refs had missed it. test:invariants failed on the new entry's quote length, and the
+fix of its proofChecks.json row found the older entry's row by its page.
+
+**Why.** The run searched the TypeScript entries for Hong Kong (expansion.ts, hkmo.ts) and not the JSON ones
+(hkmo.json), and the open item described the form as missing when only the reference to it was.
+
+**Rule.** Before adding a filing, search the whole library, .ts and .json, for its form number and its page's address
+(`grep -rn "FEHB 197\|OSA_Guide" src/forms`). When it is there, point the line at it instead of adding another. No
+property holds this: one form number is shared by real sibling entries in nine places (Hong Kong's FEHB 95 restricted
+food permits, Vermont's BR-400 sales and withholding), so a duplicate can't be told from a sibling by its fields.
+## 2026-12-09: 97 of 102 foreign registrations never asked for the home state's paper, and some descriptions named one the state doesn't want
+
+**What happened.** A company registering in another state usually needs a certificate of existence or good standing
+from its home state, dated within 30 days to a year, and it takes days to order. Only 5 of the 102 state foreign
+registrations (New Jersey's, California's and Washington's) put it on the checklist, so the owner was first asked for it
+when the filing was ready to go, or never. Reading each state's own form, instructions or statute found 73 more that
+ask for a paper: most a certificate with an age limit (Delaware's within 6 months, Massachusetts's under 90 days,
+South Carolina's and New Mexico's within 30), Virginia an authenticated copy of the articles instead, Illinois's
+corporation its authenticated articles, Arizona's both, Oregon's only from a state that doesn't show status online.
+Sixteen ask for none: Texas, Kansas, Kentucky, New Hampshire's LLC and Nevada's corporation have the application
+itself state it; Pennsylvania's guide answers "No"; Georgia's LLC rule says it "does not have to file" one; Colorado's and Minnesota's statutes and Wisconsin's LLC form
+name none. Yet the
+default description of a foreign registration (src/forms/finish.ts, FOREIGN) said "with a certificate of good standing
+from its home jurisdiction" for Pennsylvania, Nevada, Colorado and Minnesota, which ask for none, and for Virginia,
+which wants the articles; Texas's LLC row said "with a certificate of existence". Arizona's corporation row named Form
+C030; the state's form is C018.
+
+**Why.** The foreign rows were written from each state's fee page and filing portal, which say what it costs and
+where to file, not what goes with it; the description was a default written once for all states; and nothing checked
+that a foreign registration said what it needs.
+
+**Fix.** src/forms/foreignStanding.ts gives each state's paper in English and Chinese with its age limit, the page it
+was read on and a quote of 25 words or fewer; the registry adds it to the form's list, and the filer's sheet names it
+for the seven rows that have one (Virginia, Maryland, DC, Delaware's two, New York's and Washington's corporations).
+STANDING_NONE records the sixteen with the page that says none; STANDING_UNREAD the eight whose page couldn't be read
+or doesn't say (Alabama, Montana, Ohio's LLC, Alaska's and New Hampshire's corporations, Nevada's LLC), with why.
+The default description names no paper; Texas's says the application states it; Arizona's names Form C018.
+
+**Rule.** A foreign registration names the paper its state's own page asks for, with its age limit, or is recorded as
+needing none or as unread with why. A description never names a paper the state's own page doesn't ask for.
+## 2026-12-09: the filer's tests hung 28 minutes on a Chromium that never started, and CI named no test
+
+**What happened.** On the push of PR 117's merge to main, CI's filer job printed its 285th result and then nothing
+until its 30-minute limit cancelled it. The same commit passed on its pull request, and about 1 run in 40 hangs this
+way. The next file in order, test/providers.test.ts, never reported, and the runner's cleanup found a Chromium and a
+test process still running.
+
+**Why.** providers.test.ts starts a Chromium for each mock browser session and waits 20 seconds for it to listen. When
+one didn't, the wait failed but the Chromium was only recorded after it answered, so nothing killed it; its stderr pipe
+kept the file's process alive, and the mock server's request was never answered. `node --test` had no per-test limit
+and waited for every file's process to exit, so a slow start on a busy runner became a silent half-hour hang. Run with
+a stand-in that never answers, the old code leaves the file running forever.
+
+**Rule.** A test that starts a process keeps it from the moment it starts, kills it (with its process group) on every
+failure, and closes its pipes. A mock server answers an error instead of leaving a request open. Every command that
+runs the filer's tests on a push sets `--test-timeout` and `--test-force-exit`, so a hang fails with the test's name
+and the job ends when the tests do.

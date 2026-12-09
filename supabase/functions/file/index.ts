@@ -43,11 +43,11 @@ import { asAgent, whiteGlove, whiteGloveDue, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
-  type Beat, rerouteLead, wakeable, wakeConfig, wakeMs, wakePlan, waitsOnWorker, WORKER_ASLEEP, checkCents, lobCheckBody,
+  type Beat, rerouteLead, wakeable, wakeConfig, wakeMs, wakePlan, waitsOnWorker, WORKER_ASLEEP, checkCents, checkPayee, lobCheckBody,
   canEmailSignedFor, kitAddress, paperFile, signKit, wetAsk, wetPath, type WetPath, captchaPlan, pastRejectionProblems, type PastRejection, riskRows,
 } from "./logic.ts";
 import { CAPTCHA_ASK_REF, isChoice, type CaptchaChoice, STANDING_DAYS, STANDING_SAID, TEAM_MONTH, withStanding } from "./captcha.ts";
-import { agencyLetter, faxEvent, kitLetter, kitSendAt, lobAddress, lobEvent, lobSigned, type MailEvent } from "./paper.ts";
+import { agencyLetter, envelopeName, faxEvent, kitLetter, kitSendAt, lobAddress, lobEvent, lobSigned, type MailEvent } from "./paper.ts";
 import { pingWorker } from "./wake.ts";
 import { feeAuthority, type Authority } from "../_shared/issuing.ts";
 import { client as stripeClient } from "../_shared/stripe_catalog.ts";
@@ -307,7 +307,9 @@ async function sendCheck(g: Filing, d: Dest, to: NonNullable<ReturnType<typeof m
     const { error: no } = await admin.rpc("autopilot_spend_ok", { p_ws: g.workspace_id, p_grant: auth.grant, p_cents: cents });
     if (no) return await toYou(g, bi(`The agency's fee can't be paid under Autopilot: ${(/:\s*([^\n]{1,160})/.exec(no.message ?? "")?.[1] ?? "it's over a cap")}.`, "这笔机构费用无法在自动驾驶下支付：超出上限或授权已失效。"));
   }
-  const payee = (d.payTo ?? to.name).slice(0, 40);
+  // only the payee the agency names, whole (checkPayee); never the mailing line or a cut-off name
+  const payee = checkPayee(d);
+  if (!payee) return await toYou(g, bi("The agency's page doesn't say whom a check for its fee is made out to, so no check was sent.", "机构页面没有写明费用支票的抬头，因此未寄出支票。"));
   const now = new Date().toISOString();
   // the purchase: new under Autopilot, or the owner's approval turned into a check (one per filing)
   const ins = auth.kind === "autopilot"
@@ -333,7 +335,7 @@ async function sendCheck(g: Filing, d: Dest, to: NonNullable<ReturnType<typeof m
   const res = await fetch(`${LOB}/checks`, {
     method: "POST",
     headers: { Authorization: lobAuth(), "Content-Type": "application/json", "Idempotency-Key": `check-${g.id}` },
-    body: JSON.stringify(lobCheckBody({ filing: g, purchase, to: lobAddress(to), payee, from, bank: Deno.env.get("LOB_CHECK_BANK_ACCOUNT")!, cents, file: await signedUrl(g.payload.pdf_path!), business: String(w?.name ?? "the applicant") })),
+    body: JSON.stringify(lobCheckBody({ filing: g, purchase, to: lobAddress({ ...to, name: payee }), payee, from, bank: Deno.env.get("LOB_CHECK_BANK_ACCOUNT")!, cents, file: await signedUrl(g.payload.pdf_path!), business: String(w?.name ?? "the applicant") })),
     signal: AbortSignal.timeout(30000),
   }).catch((e) => { console.error("lob check:", describe(e)); return null; });
   const body = res ? await res.json().catch(() => ({})) : {};
@@ -571,6 +573,8 @@ async function sendMail(f: Filing, d: Dest) {
   let from: Record<string, string>;
   try { from = JSON.parse(Deno.env.get("LOB_FROM") ?? ""); } catch { return await toYou(f, bi("Placetta's certified mail isn't set up yet.", "快哉的挂号信寄送尚未配置。")); }
   if (!to) return await toYou(f, bi("The agency lists no mailing address for this form.", "机构没有列出这份表格的邮寄地址。"));
+  // a letter's addressee prints whole or the letter isn't sent (pick() doesn't choose mail then; this is the backstop)
+  if (!feeBlocks(f, d) && !envelopeName(to.name)) return await toYou(f, bi("The agency's mailing name is longer than an envelope's two name lines hold, so it wasn't mailed with the name cut short.", "机构的收件名称超出信封两行名称所能容纳的长度，因此未以截短的名称寄出。"));
   // a fee that goes with it: only by a check under the filing's fee authority (pick chose mail for that), never without
   const withFee = feeBlocks(f, d);
   if (withFee && !env().checks) return await toYou(f, bi("The agency's fee goes with this filing, and Placetta never sends money.", "这份申请需随附机构费用，快哉从不代付款项。"));

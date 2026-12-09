@@ -36,6 +36,8 @@ import { VISA_PORTAL_FORMS } from "./visaPortals";
 import { PLAINS_FORMS } from "./states/plains";
 import { NEWENGLAND_FORMS, applyNewEngland } from "./states/newengland";
 import { SOUTH_FORMS } from "./states/south";
+import { SHEET_PAPERS } from "./sheetPapers";
+import { STANDING } from "./foreignStanding";
 
 /* The official forms library: the real government forms, by number, with the agency, how it's filed, the official
    links and fee, and (for the forms Placetta fills) the fields line by line as printed. Sources are the agencies' own
@@ -685,7 +687,7 @@ export const FORMS: OfficialForm[] = [
   {
     id: "tx-304", form: "Form 304", title: B("Application for Registration of a Foreign LLC", "外州/外国 LLC 注册申请"),
     agency: B("Texas Secretary of State", "德州州务卿"), level: "state", where: "TX", segments: ALL, needs: { foreignEntity: true }, method: "online", order: 12,
-    how: B("Filed in SOSDirect with a certificate of existence from the home jurisdiction.", "通过 SOSDirect 提交，并附注册地出具的存续证明。"),
+    how: B("Filed in SOSDirect; the application itself states that the company exists as a valid foreign filing entity, and the instructions ask for no certificate with it.", "通过 SOSDirect 提交；申请表本身即声明公司为有效的外州申报实体，填表说明未要求另附存续证明。"),
     url: "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf", pdf: "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf", info: "https://www.sos.texas.gov/business/form-304-instructions", takes: B("No standard time published; paid expedited service typically takes 2 to 3 business days.", "未公布标准处理时间；付费加急服务通常需 2 至 3 个工作日。"), takesSource: "https://www.sos.texas.gov/business/fee-schedule/texas-express (2026-12-03)", fee: 750, checked: "page", fields: [],
   },
   {
@@ -868,6 +870,15 @@ for (const x of ENTITY_ROWS) { const f = FORMS.find(g => g.id === x.form.id); if
 ENTITY_MISSING.push(...applyNewEngland(FORMS));
 // every other kind of company each state forms: nonprofit, LP, LLP, professional, benefit (src/forms/entityKinds.ts)
 ENTITY_MISSING.push(...applyKinds(FORMS));   // New England's agent sources and the federal audit's fixes (src/forms/states/newengland.ts)
+// the papers the filer's "What goes with it" sheet names for a filing (src/forms/sheetPapers.ts) join the form's own list,
+// so the checklist asks for them before the filing goes out. Last, so no pass above replaces the list after them
+// so does the paper each state asks for with an out-of-state company's registration (src/forms/foreignStanding.ts)
+for (const [id, papers] of [...Object.entries(SHEET_PAPERS), ...Object.entries(STANDING).map(([id, s]) => [id, s.paper] as const)]) {
+  const f = FORMS.find(g => g.id === id);
+  if (!f) continue;
+  const have = new Set((f.attach ?? []).map(a => a.en.toLowerCase()));
+  f.attach = [...(f.attach ?? []), ...papers.filter(a => !have.has(a.en.toLowerCase()))];
+}
 
 export const formById = (id: string) => FORMS.find(f => f.id === id);
 
