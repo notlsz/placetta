@@ -104,6 +104,7 @@ import { emptyBook, memoryBrief, remember as rememberFact, searchChats, searchMe
 import { contactFor } from "./recall";
 import { daysFromNow, money, nowIso } from "./time";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
+import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
@@ -1074,7 +1075,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         checklist: { type: "array", description: "Documents the filing needs beyond the form's own attachments", items: { type: "object", properties: { item: { type: "string" }, have: { type: "boolean" } }, required: ["item"] } },
         next_step: { type: "string" },
         store_id: { type: "string", description: "The store this is for (from add_store or the workspace's stores). Required for a city or county permit when the business has more than one store" },
-        renewal: { type: "boolean", description: "This is the renewal of one already approved" },
+        renewal: { type: "boolean", description: "This is the renewal of one already approved: last time's answers and documents that still hold come over by themselves, so fill only what comes back empty" },
+        renews_application_id: { type: "string", description: "With renewal: the application of the licence it renews, when you know it" },
         owner_changed_mind: { type: "boolean", description: "The owner now says a license they said didn't apply does" },
         request_approval: REQUEST_APPROVAL, then_say: THEN_SAY,
       }, required: [] },
@@ -1119,6 +1121,16 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const x = words(a.name.en.replace(/:\s*We'll confirm with .*$/, "")), y = words(name), common = [...y].filter(t => x.has(t)).length;
           return y.size > 0 && (common >= Math.min(2, y.size) || (common >= 1 && a.level === level && a.agency.en.toLowerCase() === agency.toLowerCase()));
         };
+        // The renewal of a licence on record: one started already is picked up, and one Placetta is sending or the agency
+        // has is never prepared again (src/renewCarry.ts)
+        const isRenewal = i.renewal === true || !!str(i.renews_application_id);
+        const renews = isRenewal ? renewing(get(), { id: str(i.renews_application_id) || undefined, official: off?.id, name, mine: id => (target ? (target.apps ?? []).includes(id) : !inStore(id)) }) : undefined;
+        const going = renews && openRenewal(get(), renews.id);
+        if (going) {
+          made.apps.add(going.id); mark();
+          if (going.status === "filing" || going.status === "review") return { application_id: going.id, status: going.status, already_filed: true, ...(going.filed ? { filed: going.filed.status } : {}), do_next: "Its renewal is already filed: don't prepare it again. Say where it stands." };
+          return { application_id: going.id, status: going.status, already_in_workspace: true, renews_application_id: renews.id, ...gaps(going) };
+        }
         // a filed one is the record; preparing the same form again (a renewal) makes a new one
         const twin = get().apps.find(a => (off ? a.official === off.id : !a.official && (a.name.en.toLowerCase() === name.toLowerCase() || (a.preview && sameThing(a))))
           && !["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id)));
@@ -1128,7 +1140,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (no && i.owner_changed_mind !== true) { mark(); return { not_added: true, owner_said_not_needed: { on: no.at.slice(0, 10), ...(no.reason ? { why: no.reason } : {}) },
           do_next: "Don't add it or suggest it. If the owner now says it does apply, call this again with owner_changed_mind true." }; }
         // filed, with the agency or approved for this store: that is the record. A renewal says so (renewal: true).
-        const filedTwin = off && i.renewal !== true ? get().apps.find(a => a.official === off.id && ["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id))) : undefined;
+        const filedTwin = off && !isRenewal ? get().apps.find(a => a.official === off.id && ["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id))) : undefined;
         if (filedTwin) { mark(); return { application_id: filedTwin.id, status: filedTwin.status, already_filed: true, ...(filedTwin.filed ? { filed: filedTwin.filed.status } : {}),
           do_next: "It's already filed or approved: don't prepare it again. For its renewal, call again with renewal true." }; }
         const url = off ? off.url : okUrl(str(i.agency_url, 200)), feeIn = i.fee ?? i.fee_usd, asNumber = typeof feeIn === "number" ? feeIn : typeof feeIn === "string" && feeIn.trim() ? Number(feeIn) : NaN,
@@ -1147,10 +1159,16 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (stores.length > 1 && !target && (lvl === "city" || lvl === "county")) throw new Error(`This business has ${stores.length} stores and a ${lvl} permit is for one of them. Pass store_id (one of ${stores.map(x => `"${x.id}" (${x.name.en})`).join(", ")}).`);
         // a form skill fills the lines that don't depend on the store from the last filing of the same form
         const known = off ? prefill(get(), off.id) : new Map();
-        const fields = (listed ? officialFields(off!, given, get().facts, abroad) : withCore(coreFields(get(), target, abroad), given)).map(f => (isBlank(f.value) && known.has(f.id) ? { ...f, value: known.get(f.id)!.value, from: known.get(f.id)!.from } : f));
+        const lines = listed ? officialFields(off!, given, get().facts, abroad) : withCore(coreFields(get(), target, abroad), given);
+        // a licence prepared off the library keeps the lines it was filed with last time, not only the core ones
+        if (renews && !listed) for (const x of renews.fields) if (!lines.some(l => l.id === x.id || l.label.en.toLowerCase() === x.label.en.toLowerCase())) lines.push({ id: x.id, label: x.label, value: "" });
+        const told = new Set(given.filter(g => !isBlank(g.value)).map(g => g.value));
+        const last = renews ? carryForward(renews, lines, { official: off?.id, fixed: new Set(lines.filter(l => told.has(l.value)).map(l => l.id)) }) : undefined;
+        const fields = (last?.fields ?? lines).map(f => (isBlank(f.value) && !last && known.has(f.id) ? { ...f, value: known.get(f.id)!.value, from: known.get(f.id)!.from } : f));
         const blocked = off ? addressProblems(off.id, Object.fromEntries(fields.filter(f => !isBlank(f.value)).map(f => [f.id, f.value]))) : [];
         for (const p of blocked) { const k = fields.findIndex(f => f.id === p.field); if (k >= 0) fields[k] = { ...fields[k], value: "", from: undefined, quote: undefined }; }
         let checklist: CheckItem[] = [...attachFor(off?.attach, get()).map(l => ({ item: l[lang], have: false })), ...arr(i.checklist)].map((c, k) => { const o = c as Record<string, unknown>; return { id: "c" + k, label: same(str(o.item, 120)), state: (o.have ? "done" : "missing") as "done" | "missing" }; }).filter((c, k, all) => c.label.en && !SELF_ITEM.test(c.label.en) && all.findIndex(x => x.label.en.toLowerCase() === c.label.en.toLowerCase()) === k);
+        if (renews) checklist = carryDocs(renews, checklist, get().docs);
         if (twin) {
           // the instant plan's row, refined in place: what it waits on and what's already in stay; answers typed into it stay
           const keep = twin.checklist.filter(c => c.dep || c.state === "done");
@@ -1177,6 +1195,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           est: str(i.processing_time) ? same(str(i.processing_time, 120)) : B("To be confirmed", "待确认"),
           source: { label: domainOf(url), url }, form: str(i.form) ? same(str(i.form, 120)) : undefined, fields, checklist,
         };
+        if (renews) { app.renewalOf = renews.id; app.name = renewalName(twin ? twin.name : renews.name); if (!app.next && last) app.next = renewalNext(last); }
         if (yours) { app.yours = yours; app.fields = []; app.status = "todo"; app.next = YOURS[yours]; }
         apply(w => audit("agent", twin ? L("Verified application", "核实申请") : L("Prepared application", "准备申请"), app.name, same(`${fields.filter(f => !isBlank(f.value)).length}/${fields.length}`))(twin ? setApp(id, { ...app, preview: false })(w) : addApp(app)(w)));
         // file it under its store: the one named, or the only one
@@ -1184,7 +1203,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // its phone, hours and address lines from the store record (src/connectorFacts.ts storeLines: kept there from the
         // business's own apps), so a store's hours are never asked for a second form
         if (!yours) apply(w => {
-          const r = storeLines(w, new Set([id])).ws, a = r.apps.find(x => x.id === id);
+          let r = storeLines(w, new Set([id])).ws, a = r.apps.find(x => x.id === id);
+          // a store line the store record has nothing for keeps last time's answer
+          if (a && last?.store.size) { a = { ...a, fields: a.fields.map(f => (isBlank(f.value) && last.store.get(f.id)) || f) }; r = setApp(id, { fields: a.fields })(r); }
           return a && a.status === "draft" && a.fields.length && !a.fields.some(f => isBlank(f.value)) && !a.checklist.some(c => c.state === "missing") ? setApp(id, { ...a, status: "ready" })(r) : r;
         });
         // what the agency's own page says comes first, both ways: Miami's business tax receipt waits on its Certificate of Use
@@ -1194,7 +1215,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           fee: off?.fee ?? (off || !feeGiven ? null : fee), fee_note: app.feeNote?.en,
           ...(blocked.length ? { address_not_filled: blocked.map(p => addrOut(off!.id, p.field, p.value, p.check)), do_next: ADDR_NEXT } : {}),
           ...(secret.length ? { not_stored: secret, why_not_stored: SECRET_WHY } : {}),
-          empty_fields: fields.filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: checklist.filter(c => c.state === "missing").map(c => ({ checklist_item: c.id, document: c.label.en })), ...(known.size ? { filled_from_skill: known.size } : {}),
+          ...(renews && last ? { renews_application_id: renews.id, last_time: { answers_carried: last.carried, ...(last.open.length ? { look_up_again: last.open.map(x => x.en) } : {}), ...(last.confirm.length ? { owner_confirms: last.confirm.map(x => x.en) } : {}) } } : {}),
+          empty_fields: (last ? get().apps.find(x => x.id === id)?.fields ?? fields : fields).filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: checklist.filter(c => c.state === "missing").map(c => ({ checklist_item: c.id, document: c.label.en })), ...(known.size ? { filled_from_skill: known.size } : {}),
           ...(!listed ? { fields_note: off ? "The library doesn't list this form's own lines yet: these are the lines every agency asks. Read the official link and fill_fields with every other line the form asks for." : "Add every line the agency's form asks for with fill_fields." } : {}),
           ...(!off && !fee ? { fee_note_for_you: "No fee given. If the agency charges one, pass it: an estimate is shown as one." } : {}) };
       },
