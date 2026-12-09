@@ -6742,6 +6742,44 @@ added to the city's. Nothing told the business's own name apart from where it st
   once, and the names are looked up word by word, not with one pattern of every name.
 - Not covered yet: a business named for a place, at a US town no list holds and with no state ("Kabul Kabob House,
   Fairfax", "Recife Grill, Framingham"), is still planned in its name's country; the town needs its state.
+## 2026-12-09: the learned rules first went after the workspace, outside the prompt cache (caught before any commit)
+
+**What happened.** The first `withLearned` (`src/prompt/learned.ts`) put the rules the prompt optimizer learns after
+everything `rules()` returns. `rules()` ends with the workspace as JSON and the person's memory, and
+`src/odeliaMemory/cache.ts` cuts the prompt at "Workspace:": only what comes before it is cached. The learned rules
+would have been read after the person's memory, as if part of it, and paid for in full on every call. The first
+`npm run test:learned` passed: it checked only that they came after "You are Odelia". Found by reading how
+`src/serverRun.ts` lays out the system prompt, before any commit; the test now fails 3 checks on that placement.
+
+**Why.** I took the string `rules()` returns as "the instructions" without reading what its end holds or where the
+cache splits it, and the test checked the order I had in mind instead of the prompt the model is sent.
+
+**Rules.**
+- Before adding text to Odelia's system prompt, read `src/odeliaMemory/cache.ts`. Instructions that hold for every run
+  go before `VOLATILE_AT`, in the cached rules; ones that change each run go in `systemFor`'s tail. Nothing is appended
+  to what `rules()` returns: its end is data.
+- A test of where text lands in the prompt reads what `send` is given (`system`, `cache_breaks`), and is run once
+  against the wrong placement to see it fail.
+
+## 2026-12-09: the live evaluation passed every pull request without ever running Odelia
+
+**What happened.** The Eval check has been green on every pull request and push to main, and Odelia has never been run
+on a real model: no model key is among the repository's Actions secrets, so each run that reached the evaluation wrote
+"Skipped: no model key is set" to its log and passed. The scoreboard (`docs/eval-history/SCOREBOARD.md`) still says
+"Live runs: None yet". The 12-06 entry on the nightly fixers made the rule (a job that needs a secret says on the run
+what didn't happen without it) and named this evaluation as the job that asks first; its skip said so only in the log.
+The prompt optimizer, added today, skipped the same way. Found while scoring the optimizer, which had never run either.
+
+**Why.** The 12-06 rule became a detector only for Claude's GitHub action (edge finder `model-key`, which looks for the
+action's `uses:` line). A skip written in a script has no such line, so nothing checked it, and a green check reads as a
+pass to anyone who doesn't open the log.
+
+**Rules.**
+- A script that skips for want of a key does it through `scripts/eval/skipped.ts`: a warning on the run and a section in
+  its summary saying Odelia was not run and which secret to add. `npm run test:eval` checks the evaluation's skip and
+  the optimizer's.
+- A green check is not evidence that something ran. Before scoring work that rests on a check, read what the check did.
+
 ## 2026-12-09: memory recall scored 100% on the cases it was tuned on and 80% on the first held-out set
 
 **What happened.** Building multi-hop, point-in-time and abstention recall (`src/odeliaMemory/retrieve.ts`,
@@ -7322,3 +7360,22 @@ reading of a place is true until another fix changes that reading on purpose.
   with more words after it ("洛杉矶上海饭店") is still a business's. Abroad, as before.
 - Patch pages that ship together are run together, every suite, on the main they land on, and a check that a shipped
   fix proves wrong is corrected in the same change, with the lesson that proved it named beside it.
+
+## 2026-12-09: memory recall split Spanish words at their accents and never matched Traditional Chinese
+
+**What happened.** Two new benchmark businesses (`scripts/memory-world-bench.ts`: a Hong Kong furniture factory in
+Traditional Chinese and English, a Mexico City taquería in Spanish) scored 71.4% where the US tea chain scored 100%.
+Recall's tokenizer read only `[a-z0-9]`, so "póliza" became "p" and "liza" and "Méndez" became "m" and "ndez"; the
+glossary held Simplified Chinese only, so 會計 never met 会计; "¿Cómo" was read as a name because a sentence was taken to
+start only after `. ! ?`; Spanish "el", "de", "nuestro" counted as shared words; and Chinese names weren't graph nodes
+because the name reader looked for capital letters.
+
+**Why.** Every bench case was one English-speaking US business. A rule tested in one language is only known to work in
+that one, and Placetta's owners write in Chinese (both scripts), Spanish and English.
+
+**Rules.**
+- Compare text through `fold()` (`src/odeliaMemory/fold.ts`): Traditional as Simplified, accents off. Keep and show it as
+  written.
+- A recall rule ships with a case in Traditional Chinese and one in Spanish, not just English
+  (`scripts/memory-world-bench.ts`). A tokenizer, stop list, name reader or glossary written for English is checked
+  against both before it counts as done.

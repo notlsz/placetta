@@ -96,6 +96,17 @@ held-out set scored 80.0% before any fix for it and 100% after; the second 83.3%
 after; the third, never tuned on, 45.5% with origin/main's recall and 100% after. Single-fact recall stays at 100%
 (held-out MRR 0.863). docs/LESSONS.md (2026-12-09, memory recall) says why only the third is the untouched number.
 
+**Other businesses and languages (second pass, 2026-12-09).** The first bench was one US tea chain in English.
+`scripts/memory-world-bench.ts` adds a Hong Kong furniture factory (Traditional Chinese and English, mixed) and a Mexico
+City taquería (Spanish), each its own memory. Its first set, written before it ran, scored 71.4% and showed five
+general gaps, all fixed by rule, not by case: Traditional Chinese folded to Simplified with OpenCC's single-character
+table (`src/odeliaMemory/fold.ts`, `t2s.generated.ts`, 18 KB; OpenCC is Apache-2.0), accents off Latin letters, Spanish
+and other function words, ¿ and ¡ starting a sentence, the gazetteer's cities as places (`citiesIn` in
+`src/geo/places.ts`), Spanish words and freight forwarders in the glossary. A fresh set written after those fixes and
+run once scored 93.3% (14 of 15); its one miss led to the last rule, a Chinese person (a common surname and a
+two-character name) as a graph node. All 95 multi-hop, update, point-in-time and abstention cases across the three
+businesses now pass, and single-fact recall stays at 100%.
+
 **What recall does now.** A fact kept for the Houston store doesn't answer a question about Phoenix, and a question
 about a place memory never heard of gets nothing but the pinned lines (abstention: "Say you don't know rather than
 guess, and ask."). "Who handles paperwork at our Houston landlord?" brings the landlord (Bayou Realty) and the memory
@@ -124,9 +135,15 @@ its date: the address, owner or broker it was filed under, even if they have cha
    a reason that is Odelia's to fix is kept as a case (portal, form, page, step, reason; never a value), a later submit
    on that form closes it, and the same case after that is a regression task for the team (`filer_cases_open()`).
 3. **An optimizer on the prompts.** *Built 2026-12-09* (`scripts/eval/optimize.ts`, `npm run eval:optimize`): GEPA's
-   loop over the live evaluation, rewriting a system-prompt addendum from the failing checks' own words, kept only when
-   it beats its parent on the same scenarios; a rewrite that loosens a safety rule is refused in code; it never applies
-   anything. Needs model keys to do more than prove its loop (`--dry`).
+   loop over the live evaluation, rewriting the rules Odelia learned (`src/prompt/learned.ts`) from the failing checks'
+   own words, kept only when it beats its parent on the same scenarios and chosen on scenarios no rewrite read; a
+   rewrite that loosens a safety rule is refused in code. Those rules reach production the way any change does: the
+   Optimize workflow (`.github/workflows/optimize.yml`, by hand or weekly with the variable `OPTIMIZE_WEEKLY`) writes
+   the winner into that one file and opens a draft pull request with its report, CI and the live evaluation run on it,
+   and a person merges it or doesn't. On the server they go at the end of Odelia's rules, inside the prompt cache and
+   before the workspace (`npm run test:learned`). **Never run on a real model yet:** the repository has no model key
+   among its Actions secrets, so the live evaluation and the optimizer skip (each now says so on the run). One secret
+   turns both on: `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY` with the variable `GEMINI_PAID` set to 1.
 4. **A portal never seen starts from the closest one filed.** *Built 2026-12-09* (`worker/filer/src/nearest.ts`): a
    portal with no steps gets the order of steps of the closest form of the same kind, as an outline only (no host,
    selector, quote or fee from the other site). It draws on the written guides and, through `filer_outlines()`
@@ -165,6 +182,15 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
   in one process; all 443 are listed, and the lessons property checks every command that runs them.
 - 2026-12-09: the one-process test run made sandbox.test.ts's popup test fail in CI. The filer's tests now run through
   `worker/filer/test-files.mjs`: a process per file, each file's tests inside it, every report whole (443 of 443).
+- 2026-12-09: gap 3 wired to production. The optimizer starts from the rules live in `src/prompt/learned.ts`, tries each
+  candidate where it would go (`live-eval --learned`), and with `--write-learned` rewrites that file only when the
+  winner beats the live rules on the scenarios kept back; the Optimize workflow turns that into a draft pull request.
+  Empty, the file leaves Odelia's instructions byte for byte as they were. Caught before any commit: the first version
+  put the learned rules after the workspace and the person's memory, outside the prompt cache (docs/LESSONS.md). Found
+  on the way: no live evaluation has ever run, because no model key is set; its skip and the optimizer's now say so on
+  the run, and CI runs the optimizer's tests and its dry loop, which ran only by hand before.
 - 2026-12-09: memory and context (the section above). Multi-hop, point-in-time and abstention recall
   (`src/odeliaMemory/retrieve.ts`), `as_of` on `memory_recall` (`src/odeliaMemory/context.ts`), and the LongMemEval-style
   bench (`scripts/memory-longmem-bench.ts`, in `npm run test:agent`; `npm run bench:memory` prints it). No dependency.
+- 2026-12-09, second pass: memory in Traditional Chinese and Spanish (the paragraph "Other businesses and languages"
+  above). `fold()`, the OpenCC table, the gazetteer's cities, Chinese names as nodes, Spanish in the glossary.
