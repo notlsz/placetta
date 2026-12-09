@@ -267,8 +267,10 @@ def merged(log, before, partial):
     would have abstained (docs/LESSONS.md)."""
     if not partial:
         return log
-    read = {(e["read"], e["quote"]) for e in log}
-    return [e for e in before if (e["read"], e["quote"]) not in read] + log
+    # keyed by id too: two proofs (a form and a kind's note, say) often quote one sentence from one page, and each keeps
+    # its own entry (until 2026-12-09 evening a read of two new proofs collapsed 363 such pairs into one: docs/LESSONS.md)
+    read = {(e["id"], e["read"], e["quote"]) for e in log}
+    return [e for e in before if (e["id"], e["read"], e["quote"]) not in read] + log
 
 
 def main():
@@ -279,9 +281,10 @@ def main():
     today = datetime.date.today().isoformat()
     # the day each WebFetch-only proof was last read that way (this script can't re-read them)
     try:
-        before = {(e["read"], e["quote"]): e for e in json.load(open(out_path))}
+        before_all = json.load(open(out_path))
     except (OSError, ValueError):
-        before = {}
+        before_all = []
+    before = {(e["read"], e["quote"]): e for e in before_all}
     cache, log, bad, retried, patient = {}, [], [], set(), set()
     for p in proofs:
         url = p["read"]
@@ -331,7 +334,7 @@ def main():
             entry.update(method="curl", found=False, note=f"HTTP {status}" if text is None else "sentence not on the fetched page")
             bad.append(p["id"])
         log.append(entry)
-    log = merged(log, list(before.values()), len(proofs) < len(before) / 2)
+    log = merged(log, before_all, len(proofs) < len(before_all) / 2)
     json.dump(log, open(out_path, "w"), indent=1, ensure_ascii=False)
     checks = {}
     for e in log:

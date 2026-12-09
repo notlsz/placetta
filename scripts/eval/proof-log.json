@@ -24301,5 +24301,25 @@
   "found": true,
   "sha256": "a97bf19c536e98a9",
   "context": "d illness data: establishments that meet certain size and industry criteria are required to electronically submit certain injury and illness data once per year to osha from january 2 – march 2. osha collects this work-related injury and illness data through the injury tra"
+ },
+ {
+  "id": "kind:sf-grease-restaurant",
+  "read": "https://www.sfpuc.gov/programs/pretreatment-program/fats-oils-grease-fog-control",
+  "quote": "establishments that cook food, and therefore have grease in their wastewater discharges, to install grease capturing equipment (i.e. traps or interceptors).",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "73bcaffbe2b60bcf",
+  "context": "g the sewer system. we require san francisco restaurants and other food service establishments that cook food, and therefore have grease in their wastewater discharges, to install grease capturing equipment (i.e. traps or interceptors). the fog control ordinance provides clear guidelines on exactly what type of gre"
+ },
+ {
+  "id": "kind:sf-grease-drinks",
+  "read": "https://www.sfpuc.gov/programs/pretreatment-program/fats-oils-grease-fog-control",
+  "quote": "establishments that cook food, and therefore have grease in their wastewater discharges, to install grease capturing equipment (i.e. traps or interceptors).",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "73bcaffbe2b60bcf",
+  "context": "g the sewer system. we require san francisco restaurants and other food service establishments that cook food, and therefore have grease in their wastewater discharges, to install grease capturing equipment (i.e. traps or interceptors). the fog control ordinance provides clear guidelines on exactly what type of gre"
  }
 ]
