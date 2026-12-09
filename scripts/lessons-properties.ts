@@ -31,7 +31,7 @@ import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route 
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
 import { cycleOf, renewalCycle, nextRenewal, renewalInHand, reportOf, NEVER_RENEWS } from "../src/renewal";
 import { carryForward, oneTime } from "../src/renewCarry";
-import { buildReport } from "../src/report";
+import { buildReport, partOf as reportPartOf } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
 import { simp } from "../src/zhFold";
@@ -82,7 +82,7 @@ import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHe
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
 import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
 import type { Doc } from "../src/model";
-import type { Application, Approval } from "../src/model";
+import type { Application, Approval, Store } from "../src/model";
 import { B } from "../src/bi";
 import { firstSentence } from "../src/phrase";
 import { chatCommand } from "../src/odeliaMemory/observe";
@@ -2668,6 +2668,28 @@ forEvery("documents: an employer registration is about staff, the employer ident
     [["Indianapolis, IN", "in-withholding"], ["Wichita, KS", "ks-kdor-withholding"], ["Detroit, MI", "mi-withholding"], ["Minneapolis, MN", "mn-withholding"], ["Omaha, NE", "ne-dor-withholding"],
      ["Fargo, ND", "nd-tax-withholding"], ["Columbus, OH", "oh-withholding"], ["Providence, RI", "ri-tax-employer"], ["Milwaukee, WI", "wi-withholding"]] as const,
     ([c, id]) => rows("Law firm", c).includes(id) || `Law firm in ${c}: no ${id}`);
+}
+
+// 2026-12-09: the license report put a permit in the store whose city its agency names, read by the map's gazetteer:
+// "City of South San Francisco", "City of Miami Beach", "City of North Las Vegas", "City of North Vancouver" and
+// 南旧金山 read as San Francisco, Miami, Las Vegas and Vancouver, and a store at "2250 Las Vegas Blvd N, North Las Vegas"
+// or "2140 Dallas Pkwy, Plano" read by its street, so a city's own permit went to no store. A town of its own whose name
+// holds a listed city's is that town (KNOWN_TOWNS, TOWNS_ABROAD), and a store is read by its town, not its street.
+{
+  const st = (id: string, address: string) => ({ id, address, name: { en: id, zh: id }, apps: [] }) as unknown as Store;
+  const ap = (agency: string) => ({ id: agency, level: "city", agency: { en: agency, zh: agency }, name: { en: "Business license", zh: "营业执照" } }) as unknown as Application;
+  const SF = st("SF", "1 Market St, San Francisco, CA 94105"), SSF = st("SSF", "123 Grand Ave, South San Francisco, CA 94080");
+  const MI = st("MI", "1 Flagler St, Miami, FL 33130"), MB = st("MB", "1700 Collins Ave, Miami Beach, FL 33139");
+  const LV = st("LV", "1 Fremont St, Las Vegas, NV 89101"), NLV = st("NLV", "2250 Las Vegas Blvd N, North Las Vegas, NV 89030");
+  const NY = st("NY", "1 Broadway, New York, NY 10004"), MHB = st("MHB", "1400 Highland Ave, Manhattan Beach, CA 90266");
+  const VA = st("VA", "1 Granville St, Vancouver, BC"), NV = st("NV", "141 W 14th St, North Vancouver, BC");
+  const DA = st("DA", "1500 Marilla St, Dallas, TX 75201"), PL = st("PL", "2140 Dallas Pkwy, Plano, TX 75093");
+  forEvery("report: a city's permit goes to the store in that city, and a town whose name holds a listed city's (South San Francisco, Miami Beach, North Las Vegas, Manhattan Beach, North Vancouver, 南旧金山) is its own place; a store is read by its town, not its street", [
+    [[SF, SSF], "City and County of San Francisco Office of the Treasurer", "SF"], [[SF, SSF], "City of South San Francisco", "SSF"], [[SF, SSF], "南旧金山市政府", "SSF"],
+    [[MI, MB], "City of Miami Beach", "MB"], [[MI, MB], "City of Miami", "MI"], [[LV, NLV], "City of North Las Vegas", "NLV"], [[LV, NLV], "City of Las Vegas Business Licensing", "LV"],
+    [[NY, MHB], "City of Manhattan Beach", "MHB"], [[NY, MHB], "NYC Department of Consumer and Worker Protection", "NY"],
+    [[VA, NV], "City of North Vancouver", "NV"], [[VA, NV], "City of Vancouver", "VA"], [[DA, PL], "City of Dallas", "DA"]] as [Store[], string, string][],
+    ([stores, agency, want]) => { const got = reportPartOf(ap(agency), stores); return got === want || `${agency} with ${stores.map(s => s.id).join("+")}: in ${got}`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

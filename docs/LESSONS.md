@@ -7836,3 +7836,24 @@ a person sees after picking.
   painted on screen by `site/locale.js`. A screen's English written outside B(en, zh), a `zh ? "…" : "…"` choice or JSX
   text isn't in the catalog and stays English.
 - What a customer typed is never sent to be translated: the server takes catalog keys only.
+## 2026-12-09: the license report put the City of South San Francisco's permit in no store (bug hunt)
+
+**What happened.** 36b9753e3 gave every license one place in the report: the store that lists it, else the company for
+federal and state filings, else the one store whose city its agency names. It read those cities with the map's gazetteer
+(`citiesIn`, src/geo/places.ts), which reads a listed city wherever its name stands as a word. So a business with stores
+in San Francisco and South San Francisco had both cities' permits put under "Not tied to a location": "City of South San
+Francisco" read as San Francisco, and so did the South San Francisco store. The same for Miami and Miami Beach, Las Vegas
+and North Las Vegas, New York and Manhattan Beach (Manhattan is a spelling of New York), Vancouver and North Vancouver,
+and 南旧金山. A store was also read by its street: "2250 Las Vegas Blvd N, North Las Vegas" and "2140 Dallas Pkwy, Plano"
+named Las Vegas and Dallas, so the City of Dallas's permit had two stores to choose from and went to none.
+
+**Why.** The Miami Beach fix (a913a8ab1) and its abroad twin taught the forms' place reader that a town whose name holds a
+listed city's is that town (KNOWN_TOWNS, TOWNS_ABROAD), and usLocality that the street line isn't the town. The report
+reads places through a second reader, the map's, which learned neither.
+
+**Rules.**
+- The report reads a place with `placesIn` (src/report.ts): every known town whose name holds a listed city's is read out
+  first as itself, then the gazetteer's cities; a store is read by its address without the street (usLocality).
+- A fix for how places are read is checked in every reader of places, the map's and memory's too, the same day.
+- Seen, not changed: Odelia's memory recall (src/odeliaMemory/retrieve.ts) still reads "South San Francisco" as San
+  Francisco when it asks whether a request's city is one memory knows.

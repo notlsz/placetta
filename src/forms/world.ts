@@ -646,7 +646,7 @@ const heldNamed = (text: string) => (HELD_NAMED ??= anyNamed(holding()))(text);
  *  Sydney's food notification and Frankfurt (Oder) (Brandenburg, frankfurt-oder.de) Frankfurt am Main's building office.
  *  state: the province or state the town is in, for its own steps. A district inside the city ("North York", "Hamburg-
  *  Harburg", "North Shore, Auckland") isn't a town of its own and still reads as the city. */
-const TOWNS_ABROAD: { en: string; country: string; state?: string; names: string[] }[] = [
+export const TOWNS_ABROAD: { en: string; country: string; state?: string; names: string[] }[] = [
   { en: "North Vancouver", country: "CA", state: "CA-BC", names: ["north vancouver", "北温哥华", "北温"] },
   { en: "West Vancouver", country: "CA", state: "CA-BC", names: ["west vancouver", "西温哥华"] },
   { en: "North Sydney", country: "AU", state: "AU-NSW", names: ["north sydney", "北悉尼"] },
