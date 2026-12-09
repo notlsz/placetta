@@ -93,11 +93,19 @@ export const BEACHHEAD: OfficialForm[] = [
 
   /* ------------------------------------------------ Texas ------------------------------------------------ */
   f({ id: "tx-tabc", form: "Wine and Malt Beverage Retailer's Permit (BG), or Mixed Beverage (MB) with spirits", title: B("Texas alcohol permit (beer and wine: BG)", "德州酒类许可证（啤酒和葡萄酒：BG）"),
-    agency: B("Texas Alcoholic Beverage Commission", "德州酒类饮料委员会"), level: "state", where: "TX", segments: [R], needs: { alcohol: true }, method: "online", order: 71,
+    agency: B("Texas Alcoholic Beverage Commission", "德州酒类饮料委员会"), level: "state", where: "TX", segments: [R], needs: { alcohol: true }, unless: ["spirits"], method: "online", order: 71,
     how: B("A restaurant serving beer and wine applies for the BG permit; spirits take a Mixed Beverage permit. The application goes with the Required Certifications form signed by the city and county officials.", "供应啤酒和葡萄酒的餐厅申请 BG 许可证；供应烈酒须申请混合饮料许可证。申请须附市、县官员签署的必要认证表。"),
     url: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/required-certifications-form-l-cert.pdf", info: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf",
     fee: null, proof: P("You are authorized to sell wine and malt beverages at your bar or restaurant.", "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf"),
     plain: B("The state permit to serve beer and wine in Texas.", "在德州供应啤酒和葡萄酒的州许可证。") }),
+  // spirits take the Mixed Beverage permit, not BG (Dec 9, the QA report's licence 4: "a restaurant with a full bar" in
+  // Houston got the beer and wine permit). TABC's own sheet for the MB permit, read with WebFetch on 2026-12-09
+  f({ id: "tx-tabc-mb", form: "Mixed Beverage Permit (MB)", title: B("Texas mixed beverage permit (spirits, beer and wine: MB)", "德州混合饮料许可证（烈酒、啤酒和葡萄酒：MB）"),
+    agency: B("Texas Alcoholic Beverage Commission", "德州酒类饮料委员会"), level: "state", where: "TX", segments: [R], needs: { alcohol: true, spirits: true }, method: "online", order: 71,
+    how: B("A bar or restaurant serving spirits applies for the Mixed Beverage permit and buys beer, wine and spirits for it from licensed sellers. The application goes with the Required Certifications form signed by the city and county officials.", "供应烈酒的酒吧或餐厅申请混合饮料许可证，并向持牌供应商购入啤酒、葡萄酒和烈酒。申请须附市、县官员签署的必要认证表。"),
+    url: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/required-certifications-form-l-cert.pdf", info: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/mixed-beverage-permit-mb-on-premise-retailers-lc.pdf",
+    fee: null, proof: P9("Purchase malt beverages, wine, and distilled spirits from certain types of businesses.", "https://www.tabc.texas.gov/static/sites/default/files/2021-08/mixed-beverage-permit-mb-on-premise-retailers-lc.pdf"),
+    plain: B("The state permit to serve cocktails and other spirits, as well as beer and wine, in Texas.", "在德州供应鸡尾酒等烈酒以及啤酒和葡萄酒的州许可证。") }),
   f({ id: "sl-plan-review", form: "Food establishment plan review (Citizen Self-Service portal)", title: B("Food establishment plan review", "食品经营场所图纸审查"),
     agency: B("City of Sugar Land Permits Office", "糖城许可办公室"), level: "city", where: "SUG", segments: [R, T], needs: { food: true, buildout: true }, method: "portal", order: 60,
     how: B("Plans for new construction, remodels and changes of ownership go in online through the Citizen Self-Service portal.", "新建、改建和更换业主的图纸通过市民自助服务门户在线提交。"),

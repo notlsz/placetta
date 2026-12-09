@@ -118,6 +118,11 @@ const tobacco = (o: { id: string; where: string; form: string; title: [string, s
 const MONEY_SEGMENTS: Segment[] = ["restaurant", "retail", "seller", "warehouse"];
 const IRS_MSB = "https://www.irs.gov/businesses/small-businesses-self-employed/money-services-business-msb-information-center";
 const NY_DFS_MT = "https://www.dfs.ny.gov/apps_and_licensing/money_transmitters";
+const MONEY_READ_9 = "2026-12-09";
+const CA_DFPI_MT = "https://dfpi.ca.gov/regulated-industries/money-transmitters/";
+const FL_OFR_MT = "https://flofr.gov/sitePages/MoneyTransmitters.htm";
+const TX_DOB_MSB = "https://dob.texas.gov/money-services-businesses";
+const FCA_PI = "https://www.fca.org.uk/firms/apply-emoney-payment-institution/pi";
 
 export const SECTOR_FORMS: OfficialForm[] = [
   /* ------------------------------------------------ money services: registration and the licence to operate ------------------------------------------------ */
@@ -135,6 +140,33 @@ export const SECTOR_FORMS: OfficialForm[] = [
     url: "https://nmls.ressoftware.com/", info: NY_DFS_MT, fee: null, feeNote: B("Set by DFS and paid through NMLS; the department's application fees page lists the amounts.", "由纽约州金融服务局核定，经 NMLS 支付；具体金额见其申请费页面。"),
     checked: "page", fields: [],
     proof: { read: NY_DFS_MT, quote: "engage in the business of receiving money for transmission or transmitting the same, without a license therefor obtained from the superintendent", checked: MONEY_READ } },
+
+  // the money transmitter licence in the other states and the country the QA report tried (Dec 9: California, Florida,
+  // Texas and London got a row naming no regulator). Each regulator's own page, read with WebFetch on 2026-12-09
+  { id: "ca-dfpi-money-transmitter", form: "Money Transmitter License (NMLS)", title: B("Money transmitter licence (California)", "货币转移执照（加州）"),
+    agency: B("California Department of Financial Protection and Innovation (DFPI)", "加州金融保护与创新局（DFPI）"), level: "state", where: "CA", segments: MONEY_SEGMENTS, needs: { moneyServices: true }, method: "portal", order: 34,
+    how: B("Applied for online through the Nationwide Multistate Licensing System (NMLS), before the business receives or transmits money in California; DFPI's Money Transmitter Division licenses and examines it.", "在于加州收取或转移资金之前，通过全国多州许可系统（NMLS）在线申请；由加州金融保护与创新局的货币转移处发照和监管。"),
+    url: "https://nmls.ressoftware.com/", info: CA_DFPI_MT, fee: null, feeNote: B("Set by DFPI and paid through NMLS. Odelia confirms the amount before you pay.", "由加州金融保护与创新局核定，经 NMLS 支付。付款前 Odelia 会确认金额。"),
+    checked: "page", fields: [],
+    proof: { read: CA_DFPI_MT, quote: "The Money Transmitter Division of DFPI licenses and regulates money transmitters.", checked: MONEY_READ_9 } },
+  { id: "fl-ofr-money-transmitter", form: "Money Services Business License, Part II Money Transmitter (NMLS)", title: B("Money transmitter licence (Florida)", "货币转移执照（佛罗里达州）"),
+    agency: B("Florida Office of Financial Regulation", "佛罗里达州金融监管办公室"), level: "state", where: "FL", segments: MONEY_SEGMENTS, needs: { moneyServices: true }, method: "portal", order: 34,
+    how: B("Applied for through NMLS as a Part II money transmitter under Chapter 560 of the Florida Statutes, before the business transmits money in Florida.", "根据《佛罗里达州法规》第 560 章，作为第二部分货币转移业者通过 NMLS 申请，须在于佛州转移资金之前取得。"),
+    url: "https://nmls.ressoftware.com/", info: FL_OFR_MT, fee: null, feeNote: B("Set by Chapter 560.143 of the Florida Statutes and paid through NMLS. Odelia confirms the amount before you pay.", "按《佛罗里达州法规》第 560.143 条核定，经 NMLS 支付。付款前 Odelia 会确认金额。"),
+    checked: "page", fields: [],
+    proof: { read: FL_OFR_MT, quote: "Money Transmitter: This license authorizes the holder to transmit currency", checked: MONEY_READ_9 } },
+  { id: "tx-dob-money-transmission", form: "Money Transmission License (NMLS)", title: B("Money transmission licence (Texas)", "货币转移执照（德州）"),
+    agency: B("Texas Department of Banking", "德州银行厅"), level: "state", where: "TX", segments: MONEY_SEGMENTS, needs: { moneyServices: true }, method: "portal", order: 34,
+    how: B("Applied for through NMLS with the Texas Department of Banking, before the business transmits money or exchanges currency in Texas.", "在于德州转移资金或兑换货币之前，通过 NMLS 向德州银行厅申请。"),
+    url: "https://nmls.ressoftware.com/", info: TX_DOB_MSB, fee: null, feeNote: B("Set by the Department of Banking and paid through NMLS. Odelia confirms the amount before you pay.", "由德州银行厅核定，经 NMLS 支付。付款前 Odelia 会确认金额。"),
+    checked: "page", fields: [],
+    proof: { read: TX_DOB_MSB, quote: "must be licensed by the Department.", checked: MONEY_READ_9 } },
+  { id: "gb-fca-payment-institution", form: "Payment institution authorisation or registration (FCA Connect)", title: B("Payment institution licence (UK, FCA)", "支付机构牌照（英国金融行为监管局）"),
+    agency: B("Financial Conduct Authority (FCA)", "英国金融行为监管局（FCA）"), level: "federal", where: "GB", segments: MONEY_SEGMENTS, needs: { moneyServices: true }, method: "portal", order: 34, currency: "GBP",
+    how: B("Applied for online through FCA Connect, either to be authorised as an authorised payment institution (API) or registered as a small payment institution (SPI), before the business offers money remittance or other payment services in the UK.", "在于英国提供汇款或其他支付服务之前，通过 FCA Connect 在线申请，成为授权支付机构（API）或登记为小型支付机构（SPI）。"),
+    url: FCA_PI, info: FCA_PI, fee: null, feeNote: B("Set by the FCA's application fee for the route you take. Odelia confirms the amount before you pay.", "按所选申请路径的 FCA 申请费计算。付款前 Odelia 会确认金额。"),
+    checked: "page", fields: [],
+    proof: { read: FCA_PI, quote: "Registered as a small payment institution (SPI)", checked: MONEY_READ_9 } },
 
   /* ------------------------------------------------ tobacco and vapor sellers: the state's retailer licence ------------------------------------------------ */
   tobacco({ id: "tx-cpa-tobacco-retailer", where: "TX", form: "Form AP-193, Texas Application for Retailer Cigarette, Cigar and/or Tobacco Products Permit",

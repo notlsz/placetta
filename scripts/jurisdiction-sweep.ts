@@ -74,7 +74,7 @@ const KINDS: { what: string; floor?: RegExp; floorName?: string }[] = [
   { what: "Milk tea shop", floor: FOOD_FLOOR, floorName: "a food permit" },
   { what: "Bar", floor: /alcohol|liquor|licen[cs]ing (board|authority|act)|premises licen|酒/i, floorName: "an alcohol licence" },
   { what: "Retail shop" }, { what: "Hair salon" }, { what: "Online seller" }, { what: "Warehouse" },
-  { what: "Money transfer business", floor: /money|remit|transmi|\bMSB\b|financial regulator|金钱|汇款|匯款/i, floorName: "a money licence" },
+  { what: "Money transfer business", floor: /money|remit|transmi|payment institution|\bMSB\b|financial regulator|金钱|汇款|匯款/i, floorName: "a money licence" },
   { what: "Food truck", floor: FOOD_FLOOR, floorName: "a food permit" },
   { what: "Bakery", floor: FOOD_FLOOR, floorName: "a food permit" },
   // written with its accent, as most people do: until Dec 5 a "Café" was a retail shop with no food steps

@@ -92,6 +92,8 @@ jobs:
       - run: npm run eval:optimize -- --dry --out /tmp/optimize-dry
       - run: npm run test:learned
       - run: npm run test:plan
+      # the QA report's 25 licences, each from the agency's page or a row naming who to ask, and no US row abroad
+      - run: npm run test:qa25
       # every form Placetta fills on the agency's own PDF: filled with test answers, then read back line by line
       - run: npm run test:forms
       - run: python3 scripts/build-lines.py --check

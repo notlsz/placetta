@@ -1458,6 +1458,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "phl-food-safety": { "Application for food safety certification": "the form itself", "Money order for $30 made out to \"PHILA. HEALTH DEPT – EHS\"": "the fee" },
     "dc-food-manager": { "Check or money order for $35 payable to DC Treasurer": "the fee" },
     "tx-tabc": { "Signed applications and documents": "the forms themselves" },
+    "tx-tabc-mb": { "Signed applications and documents": "the forms themselves" },
     "ga-alcohol": { "All required documentation, each as its own PDF file": "how to upload, not a paper" },
     "sf-sign": { "Plans, as a PDF upload": "the form's list asks for the construction drawings as a PDF", "Contractor license number and Business Account Number": "lines the form asks" },
   };
@@ -1716,7 +1717,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "Stockholm, Sweden", "Gothenburg, Sweden", "Oslo, Norway", "Helsinki, Finland", "Warsaw, Poland", "Istanbul, Turkey", "Dubai, UAE", "Abu Dhabi, UAE", "Sharjah, UAE", "Riyadh, Saudi Arabia",
     "Doha, Qatar", "Singapore", "Kuala Lumpur, Malaysia", "Tokyo, Japan", "Hong Kong", "Macau", "Shanghai, China", "Sydney, Australia", "Melbourne, Australia", "Toronto, Canada",
     "Vancouver, Canada", "Montreal, Canada", "Mexico City, Mexico", "Guadalajara, Mexico", "Cancun, Mexico", "San Pedro Garza Garcia, Mexico", "Zapopan, Mexico", "Queretaro, Mexico",
-    "Tijuana, Mexico", "Puebla, Mexico", "Lagos, Nigeria", "Bangkok, Thailand"];
+    "Tijuana, Mexico", "Puebla, Mexico", "Lagos, Nigeria", "Bangkok, Thailand", "Buenos Aires, Argentina", "Bogotá, Colombia", "São Paulo, Brazil"];
   const rowIds = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
   const reached = (places: string[]) => new Set(places.flatMap(where => ["Restaurant", "Bar serving cocktails", "200-seat restaurant"].flatMap(what => rowIds(what, where))).filter(id => FIXED_PREMISES.has(id)));
   const inUS = reached(US), inAbroad = reached(ABROAD);

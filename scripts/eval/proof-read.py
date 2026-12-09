@@ -23,6 +23,17 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    "https://prefeitura.sp.gov.br/web/subprefeituras/w/deguos/344419": "2026-12-09",
+    # the QA report's missing licences (Dec 9): TABC's MB sheet, GOV.UK's late night refreshment, four money regulators,
+    # Buenos Aires's habilitación and Bogotá's concepto sanitario; the session's shell can't reach these hosts
+    "https://www.tabc.texas.gov/static/sites/default/files/2021-08/mixed-beverage-permit-mb-on-premise-retailers-lc.pdf": "2026-12-09",
+    "https://www.gov.uk/guidance/alcohol-licensing": "2026-12-09",
+    "https://dfpi.ca.gov/regulated-industries/money-transmitters/": "2026-12-09",
+    "https://flofr.gov/sitePages/MoneyTransmitters.htm": "2026-12-09",
+    "https://dob.texas.gov/money-services-businesses": "2026-12-09",
+    "https://www.fca.org.uk/firms/apply-emoney-payment-institution/pi": "2026-12-09",
+    "https://buenosaires.gob.ar/tramites/autorizacion-de-actividades-economicas": "2026-12-09",
+    "https://bogota.gov.co/mi-ciudad/salud/donde-sacar-concepto-sanitario-en-bogota-tramite-secretaria-de-salud": "2026-12-09",
     # San José's outdoor dining guide (src/forms/finish.ts, sj-sidewalk-seating): the city's site gives curl a 403; the
     # sentence was read in two halves through WebFetch, whose quotes stop at 125 characters
     "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/planning-guides/conversion-of-parking-to-outdoor-uses-dining": "2026-12-06",

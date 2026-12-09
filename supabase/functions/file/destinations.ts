@@ -1679,6 +1679,17 @@ export const DEST: Record<string, Dest> = {
     checked: "2026-10-24", source: "https://www.tabc.texas.gov/services/tabc-licenses-permits/new-tabc-licenses-permits/",
     also: ["https://www.tabc.texas.gov/services/alcohol-industry-management-system-aims/", "https://www.tabc.texas.gov/faqs/alcohol-industry-management-system-aims-faqs/"],
   },
+  "tx-tabc-mb": {
+    // "Apply for a new license or permit in AIMS" (tabc.texas.gov/aims-login, which opens tabcaims.elicense365.com).
+    // AIMS: "Upload supporting documents", "Submit forms, electronic signatures and secure payments online 24/7". The
+    // FAQ: "An authorized user or a principal party can enter and submit an application"; for originals "You will upload
+    // signed applications and documents."
+    portal: "tabcaims.elicense365.com", portalUrl: "https://tabcaims.elicense365.com/",
+    signature: "wet", payment: "portal", onBehalf: "allowed",
+    attach: ["Signed applications and documents", "The public notice, publisher's affidavit and all city, county and state certificates"],
+    checked: "2026-10-24", source: "https://www.tabc.texas.gov/services/tabc-licenses-permits/new-tabc-licenses-permits/",
+    also: ["https://www.tabc.texas.gov/services/alcohol-industry-management-system-aims/", "https://www.tabc.texas.gov/faqs/alcohol-industry-management-system-aims-faqs/"],
+  },
   "wa-lcb": {
     // "You can apply online through Business Licensing Services (BLS). Go to the liquor licenses section to complete your
     // application." BLS: "File online with My DOR" (secure.dor.wa.gov).

@@ -3309,6 +3309,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // with no company yet it's formed; a company whose home state isn't on file is asked about, never formed again
           const entity = pb.id === "entity_registration" ? entityNeed(w.facts, placeState(s.address)) : null;
           if (entity === "none") { out.push({ store: s.name.en, form: null, note: `The company was formed in ${placeState(s.address)}, so it has nothing to register there.` }); continue; }
+          // a store outside the US has no US state to ask about (Dec 9, the QA report: a Hong Kong owner was asked which
+          // US state the company was formed in); it asks where the company was formed, a country or a state
+          if (entity === "ask" && !placeState(s.address)) { add(ask, "Where the company was formed (country, or US state)", s.name.en); out.push({ store: s.name.en, form: null, note: "The company exists, but the facts don't say where it was formed. This store is outside the US, so never ask for a US state: ask where the company was formed, then call follow_playbook again with that answer. Never prepare a new company's formation for it." }); continue; }
           if (entity === "ask") { add(ask, "State the company was formed in", s.name.en); out.push({ store: s.name.en, form: null, note: "The company exists, but the facts don't say which state it was formed in: ask, then call follow_playbook again with that answer. Never prepare a new company's formation for it." }); continue; }
           // every form of this kind the store needs (Miami: the city's business tax receipt and the county's)
           const formsHere = formsFor({ segment, where: s.address, needs: { food: dealsInFood(what, segment), employees: true, signage: true, buildout: true, alcohol: pb.id === "liquor",

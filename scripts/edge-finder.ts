@@ -474,6 +474,7 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
     "oak-zoning": "Oakland: every business gets a zoning clearance for its location before the business tax certificate",
     "dul-zoning": "Duluth: step one of the business licence every business holds",
     "gb-premises": "the Licensing Act's premises include a vehicle (hot food after 11pm, alcohol)",
+    "gb-late-night": "the Licensing Act's premises include a vehicle (hot food after 11pm)",
     "gb-personal-licence": "a person's licence, not a building's",
     "va-abc": "an alcohol licence, asked about only where the truck serves alcohol",
     "fi-hel-food": "Finland's food premises notification covers mobile food premises",
