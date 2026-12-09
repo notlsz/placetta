@@ -910,6 +910,9 @@ export function segmentOf(text: string): Segment {
   // so are the goods a kitchen uses: "kitchenware", "kitchen supplies" and a "restaurant supply" store sell pots, pans and
   // knives (2026-12-06: since 83bd8b4ac Find licenses gave a kitchenware store a health permit and food handler cards).
   // "Teak garden benches" sells benches, not tea; "kitchen cabinet showroom" sells cabinets
+  // a furniture plant is an industrial site like any factory (its air, stormwater and hazardous materials filings);
+  // "furniture manufacturer" alone stays a brand, which often contracts its production
+  if ((FURNITURE.test(t) || HOUSEWARES.test(t)) && /\bfactor(y|ies)\b|\bproduction facility\b|\bmanufacturing (plant|facility|site)\b|\bplant\b|\bmill\b|工厂|生产基地/.test(t) && !/showroom|门店|展厅/.test(t)) return "warehouse";
   if (FURNITURE.test(t) || HOUSEWARES.test(t)) return /showroom|store|retail|gallery|shop|门店|展厅/.test(t) || !/import|e-?commerce|online|amazon|seller|wholesal|跨境|电商|进口|批发/.test(t) ? "retail" : "seller";
   if (/import|e-?commerce|amazon|seller|shein|temu|tiktok shop|跨境|电商|卖家|进口/.test(t)) return "seller";
   if (/tea|coffee|restaurant|food|kitchen|bakery|hot ?pot|malatang|noodle|dessert|ice cream|bubble|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|boba|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|奶茶|茶|咖啡|餐|火锅|麻辣烫|面|甜品|烘焙|食|酒吧/.test(t)) return "restaurant";
