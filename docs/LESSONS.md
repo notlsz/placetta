@@ -6366,3 +6366,27 @@ English and Simplified Chinese.
 - A city's name stands for a country only when no US state has a town of that name; "Georgia" alone is not the state.
 - Every place list covers Traditional characters and the country's own script, not only English and Simplified.
 - Where a zone can't be told and UTC is behind the store, say so; never let an unread address make a deadline later.
+
+## 2026-12-09: 102 form pages said "Where it applies: ORC", and 40 Chinese form pages had no Chinese in their title (bug hunt)
+
+**What happened.** In production. On the guides' form pages, "Where it applies" and the line under each title showed a
+library code where the place's name belongs, in English and Chinese: "ORC" for Orange County, "LOU" for Louisiana
+(10 forms), "SNHD", "MOCO", "ALA", "MARI", "JAL", "NLE", "CA-ON", "CH-BE", "EU", and visa pages' countries as "BD",
+"PK", "RU": 102 English form pages and their Chinese twins. Florida's Orange County (ORFL) would have read the same name
+as California's once named. 40 Chinese form pages (and their Traditional twins) had a title with no Chinese in it: the
+page cut a long title at its end, and the Chinese words came after a long English form name. Los Angeles County's and
+Orange County's air permit pages, one district's form, shared their description in every language.
+
+**Why.** The same mistake as "Canada, national" (2026-12-07): a place read from its code through a short list, here with
+the code itself as the fallback, so every code the list didn't name went onto the page as itself. The county and country
+libraries that name them were never asked. Titles were cut from the end after the words that set them apart (the
+Chinese, the place) had been put there, and the description, unlike the title, never said where it applies when two
+forms shared it. test:seo checked duplicate titles only, and never what a page names a place.
+
+**Rules.**
+- A code is a key, never a name a reader sees: a place's name comes from the library that holds it (counties from
+  `src/forms/usplace.ts`, with their state when another county has the name; any country from `anyCountry`), and a code
+  no library names fails a test rather than reaching a page.
+- A title is cut inside the part that can lose words (the form's long name), never at its end, so the words that set
+  pages apart stay whole. A description shared by two pages says where each applies, as the title does.
+- A uniqueness check covers every field engines index (title and description), and a Chinese page's title has Chinese.
