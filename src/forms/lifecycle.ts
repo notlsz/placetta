@@ -36,6 +36,7 @@ export type Have = {
   foreignOwned?: boolean; corp?: boolean;   // a US company 25% or more owned from outside the US (Form 5472); a corporation, not an LLC
   alcohol?: boolean;         // the plan already holds its liquor licence (its line says beer, wine, a bar...)
   terrace?: boolean;         // the plan already holds its outdoor seating permit (its line says patio, terrace...)
+  assembly?: boolean;        // the plan already holds its place of assembly permit (its words say enough seats, src/plan/seats.ts)
   franchise?: boolean;       // a franchised location (a franchisee's own store, or a franchisor's)
 };
 export type LifeItem = {
@@ -265,9 +266,10 @@ export const LIFECYCLE: LifeItem[] = [
   },
   {
     // a dining room big enough to be a place of assembly: the city's own certificate, said with its count (New York City's
-    // Department of Buildings: 75 or more members of the public indoors). San Francisco's place of assembly permit is
-    // already a step in every San Francisco restaurant plan (sf-fire-assembly), so it isn't named here.
-    id: "life-assembly", stage: "open", kind: "filing", level: "city", refs: ["nyc-paco"], needs: ["premises"], segments: ["restaurant"],
+    // Department of Buildings: 75 or more members of the public indoors; San Francisco: 50 or more at any time). A plan
+    // whose words say that many seats has it as a step instead (needs.assembly, src/plan/seats.ts).
+    id: "life-assembly", stage: "open", kind: "filing", level: "city", refs: ["nyc-paco", "sf-fire-assembly"], needs: ["premises"], unless: ["assembly"], segments: ["restaurant"],
+    titleAt: { SF: L("Place of Assembly permit", "公共集会场所许可") }, whenAt: { SF: L("if 50 or more people will gather in your business at any time", "如果您的场所内任何时候会聚集 50 人或以上") },
     title: L("Place of Assembly certificate", "公共集会场所运营证"), when: L("if 75 or more people can eat or drink inside at once", "如果室内可同时容纳 75 人或以上用餐或饮酒"),
     why: L("A large dining room is inspected for exits and fire safety before it opens, apart from the health permit.", "大型用餐区在开业前须另行检查出口和消防安全，与卫生许可分开。"),
     agency: L("NYC Department of Buildings", "纽约市建筑局"),

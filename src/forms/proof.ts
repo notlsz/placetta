@@ -93,7 +93,8 @@ export const PROOF: Record<string, Proof> = {
   "sf-dbi-building": p("https://www.sf.gov/learn-about-our-building-permit-review-processes", "Building permit projects must be sent to the required permitting agencies."),
   "sf-dph-health-permit": at("https://www.sf.gov/guide-opening-restaurant", "Apply for your Health Permit to Operate Apply within 6-8 weeks of your planned open date."),
   "sf-sign": p("https://sf.gov/step-by-step/get-permit-install-sign-or-awning", "Most exterior business signs and all awnings require a permit."),
-  "sf-fire-assembly": p("https://sf-fire.org/permits", "Applications for operational or temporary permits shall be submitted to the Bureau of Fire Prevention."),
+  // the count that makes it apply, under its own heading on the City's guide for restaurants (read 2026-12-09)
+  "sf-fire-assembly": { ...at("https://www.sf.gov/guide-opening-restaurant", "Place of Assembly permit If 50 people or more will gather in your business at any time, you will need this permit."), checked: "2026-12-09" },
   "irv-license": at("https://www.cityofirvine.gov/sites/default/files/legacy-documents/business-license-application-checklist-12.01.2026.pdf", "Ensure your OC Health or ABC permits are ready if you’re in food or beverage service."),
   "oc-plan-check": p("https://www.ochealthinfo.com/services-programs/environmental-health/plan-check", "Plan Approval: Congratulations on the approval of your submitted plans, which allows you to initiate construction."),
   "oc-health-permit": p("https://ochealthinfo.com/about-hca/public-health-services/environmental-health-division/food/food-facility-health-permit", "A health permit will be issued upon completion of a final inspection."),

@@ -137,8 +137,10 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "sf-fire-assembly", form: "Operational Permit Application (Place of Assembly)", title: B("Fire Department place of assembly permit", "消防局公共集会场所许可"),
-    agency: B("San Francisco Fire Department", "旧金山消防局"), level: "city", where: "SF", segments: [R], method: "pdf_mail", order: 85,
-    how: B("For dining rooms above the assembly occupant load: file with the Fire Prevention permits section, which inspects before issuing.", "用餐区人数达到集会场所标准时，向防火处许可科提交，检查后签发。"),
+    agency: B("San Francisco Fire Department", "旧金山消防局"), level: "city", where: "SF", segments: [R], needs: { assembly: true }, method: "pdf_mail", order: 85,
+    // a step only when the words or the records say 50 or more (src/plan/seats.ts); until 2026-12-09 every San Francisco
+    // restaurant, a 12-seat café included, was given it as a step and its $446
+    how: B("For a dining room or other place where 50 or more people gather at any time: file with the Fire Prevention permits section, which inspects before issuing.", "用餐区或其他场所内任何时候聚集 50 人或以上时，向防火处许可科提交，检查后签发。"),
     url: "https://sf-fire.org/permits", info: "https://sf-fire.org/permits",
     fee: 446, feeNote: B("$446 per the Fire Department fee table.", "依消防局收费表为 446 美元。"), checked: "page", fields: [],
   },

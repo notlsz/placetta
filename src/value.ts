@@ -11,6 +11,7 @@
    Nothing is made up: a number with no record behind it is left out and the line says why.
 
    No imports but the price list: the monitor (Deno) builds the renewal notice from the same code. */
+import { nOf } from "./count.ts";
 import { PROPOSED } from "./pricing.ts";
 
 type Bi = { en: string; zh: string };
@@ -130,7 +131,7 @@ export function headline(v: ValueLine): Bi[] {
       : B(`${-saved} day${saved === -1 ? "" : "s"} slower than the agency medians, over ${faster.length} approval${faster.length === 1 ? "" : "s"} with network data`, `${faster.length} 项有网络数据的审批，合计比机构中位数慢 ${-saved} 天`));
   }
   out.push(v.fines > 0 ? B(`$${v.fines.toLocaleString("en-US")} in fines avoided, from agency notices on file`, `根据存档的机构通知，避免罚款 $${v.fines.toLocaleString("en-US")}`) : B("No fines avoided claimed: no agency notice on file names one that was avoided", "未声称避免罚款：存档的机构通知中没有可计入的罚款"));
-  out.push(B(`About ${v.hours.total} hours saved (estimate)`, `约节省 ${v.hours.total} 小时（估算）`));
+  out.push(B(`About ${nOf(v.hours.total, "hour")} saved (estimate)`, `约节省 ${v.hours.total} 小时（估算）`));
   return out;
 }
 

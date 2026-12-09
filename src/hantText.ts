@@ -9,6 +9,15 @@ import { inScript } from "./speech";
 export type Conv = (s: string) => string;
 type HantWindow = Window & { PlacettaHant?: { load?: () => Promise<unknown> }; OpenCC?: { Converter: (o: { from: string; to: string }) => Conv } };
 
+/** OpenCC reads 天后 (the goddess, as in Tin Hau) and 元后 (an empress) as words, so "5 天后到期", "今天后", "几十天后",
+ *  "１０天后" and "100 美元后" (after $100) kept their Simplified 后 in 繁 (Dec 9: the first fix read only an ASCII digit
+ *  before 天后). After a count, a day or an amount it is always "after"; 天后宫, 天后站 and 歌坛天后 stay hers. Run on
+ *  OpenCC's output; the same rule as site/hant.js after() and scripts/hant.mjs. */
+export const hantAfter = (s: string): string =>
+  s.replace(/([0-9\uFF10-\uFF19一二三四五六七八九十百千万萬两兩几幾数數半多今明昨前每那这這当當整聊些个個第期拜]\s*)天后(?![宫宮站庙廟诞誕娘古])/g, "$1天後")
+    .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後");
+const withAfter = (base: Conv): Conv => (s: string) => hantAfter(base(s));
+
 const made: Partial<Record<"hk" | "tw", Conv>> = {};
 const loading: Partial<Record<"hk" | "tw", Promise<Conv | null>>> = {};
 
@@ -24,8 +33,7 @@ export function loadHantText(to: "hk" | "tw"): Promise<Conv | null> {
       try {
         if (!w?.OpenCC) await w?.PlacettaHant?.load?.();
         const base = w?.OpenCC?.Converter({ from: "cn", to });
-        // OpenCC keeps 天后 (the goddess) whole, so "5 天后" stayed Simplified: after a number it is "days later" (site/hant.js)
-        const c = base ? (s: string) => base(s).replace(/(\d\s*)天后/g, "$1天後") : null;
+        const c = base ? withAfter(base) : null;
         return c ? (made[to] = c) : null;
       } catch { return null; }
     })();
@@ -50,6 +58,8 @@ export function forHantReader(html: string, keep: string[]): string {
   if (!hantOn()) return html;
   const w = (typeof window === "undefined" ? undefined : window) as HantWindow | undefined;
   let c = hantNow("tw");
-  if (!c && w?.OpenCC) { try { c = made.tw = w.OpenCC.Converter({ from: "cn", to: "tw" }); } catch { c = null; } }
+  // through hantAfter too (Dec 9: this fallback stored OpenCC's bare converter, so the sign and the report, and every
+  // later take, said "5 天后")
+  if (!c && w?.OpenCC) { try { c = made.tw = withAfter(w.OpenCC.Converter({ from: "cn", to: "tw" })); } catch { c = null; } }
   return c ? hantDoc(html, c, keep) : html;
 }

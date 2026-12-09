@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { ApprovedMoment } from "./Approved";
 import { FILLABLE } from "./docFill";
 import { HomeNow } from "./HomeNow";
@@ -44,7 +45,6 @@ import { firstSentence } from "./phrase";
 import { hasReview, PermitsReview } from "./ReviewTable";
 import { CollabCtx, CommentsButton, MineToggle, useTeam, type Collab } from "./Comments";
 import { SignButton } from "./SignDoc";
-import { shortName } from "./collab";
 import { AlsoNeed } from "./AlsoNeed";
 import { findItAsk } from "./StillNeeded";
 import { headline, nextRenewal, todos, type Todo } from "./doNext";
@@ -58,22 +58,13 @@ import { runway } from "./runway";
 import { renewable } from "./start";
 import { StartSheet, type StartKind } from "./StartSheet";
 import { DoneScreen } from "./DoneScreen";
-import { nextLine as turnLine, shownStatus } from "./turn";
-import { LIST_KEY, LicenseFocus } from "./LicenseFocus";
+import { LicenseLedger } from "./LicenseLedger";
 
 /** What the Mine filter keeps: an application or job assigned to this person, or a job about one that is. */
 const mineApp = (team: Collab, id?: string) => !!id && team.isMine({ kind: "app", id });
 const mineJob = (team: Collab, j: { id: string; apps?: string[] }) => team.isMine({ kind: "job", id: j.id }) || (j.apps ?? []).some(a => mineApp(team, a));
 /** The Mine filter shows where there's a team to share the work with. */
 const teamOf = (team: Collab) => team.people.filter(p => p.role !== "hq").length > 1 || team.assignments.length > 0;
-/** Who a permit is assigned to and its open comments, under its name in a list. */
-function TeamLine({ id }: { id: string }) {
-  const team = useTeam();
-  const who = team.assigneeOf({ kind: "app", id }), n = team.openCount({ kind: "app", id });
-  if (!who && !n) return null;
-  return <small className="c-team">{who && <span><I.user />{shortName(who)}</span>}{n > 0 && <span><I.message />{n}</span>}</small>;
-}
-
 export const INK = "#4D73A3";
 const LEVELS: Level[] = ["federal", "state", "county", "city"];
 /** A level's name in the place's own terms: federal, state, county and city in the US; national (territory-wide in
@@ -423,7 +414,7 @@ export function Overview() {
         if (!fp || fp.ms != null) return w;
         const s = secondsSay(ms), win = fp.win ? w.apps.find(a => a.id === fp.win && w.approvals.some(x => x.app === a.id)) : undefined;
         const planned = audit("agent", B("Mapped the opening plan", "梳理开店计划"), w.business,
-          B(`${fp.apps} permits from Placetta's registry and ${fp.filled ?? 0} form lines from your signup, in ${s.en}`, `用时${/^\d/.test(s.zh) ? " " : ""}${s.zh}：从快哉许可库梳理 ${fp.apps} 项许可，根据注册信息填写 ${fp.filled ?? 0} 栏`))({ ...w, firstPlan: { ...fp, ms } });
+          B(`${nOf(fp.apps, "permit")} from Placetta's registry and ${fp.filled ?? 0} form lines from your signup, in ${s.en}`, `用时${/^\d/.test(s.zh) ? " " : ""}${s.zh}：从快哉许可库梳理 ${fp.apps} 项许可，根据注册信息填写 ${fp.filled ?? 0} 栏`))({ ...w, firstPlan: { ...fp, ms } });
         return win ? audit("agent", B("Asked for approval", "请求批准"), win.name, B("Filled from your signup. No fee", "根据注册信息填写，无需费用"))(planned) : planned;
       });
     });
@@ -840,7 +831,7 @@ function OpeningCard({ landing, est, n, approved, agency, inline }: { landing: s
       {est?.path && <HingeLine hinge={est.path.hinge} lang={lang} onOpen={id => openApp(id, "progress")} className="hs-sub" />}
       <div className="hs-prog">
         <span className="hs-bar" aria-hidden="true"><i style={{ width: `${n ? (approved / n) * 100 : 0}%` }} /><i className="b2" style={{ width: `${n ? (agency / n) * 100 : 0}%` }} /></span>
-        <p className="hs-sub">{zh ? `${n} 项许可：已办好 ${approved}，机构审核中 ${agency}，待办 ${left}` : `${n} permits: ${approved} done, ${agency} with the agency, ${left} to do`}</p>
+        <p className="hs-sub">{zh ? `${n} 项许可：已办好 ${approved}，机构审核中 ${agency}，待办 ${left}` : `${nOf(n, "permit")}: ${approved} done, ${agency} with the agency, ${left} to do`}</p>
       </div>
       <CostLine noDate />
     </section>
@@ -900,9 +891,6 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
   const all = ws.apps.filter(keep);
   const soon = ws.deadlines.filter(d => { const k = daysUntil(d.date); return k >= 0 && k <= 30; }).length;
   const zh = lang === "zh";
-  // the whole list under the focus: closed until this person opens it, and kept the way they left it (Dec 9)
-  const [listOpen, setListOpenRaw] = useState(() => { try { return localStorage.getItem(LIST_KEY) === "1"; } catch { return false; } });
-  const setListOpen = (v: boolean) => { setListOpenRaw(v); try { localStorage.setItem(LIST_KEY, v ? "1" : "0"); } catch { /* storage off */ } };
   const tabs = [
     { id: "todo", label: zh ? "全部执照" : "All licenses", count: all.length },
     ...(review ? [{ id: "review", label: zh ? "按门店" : "By store" }] : []),
@@ -925,12 +913,9 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
           </div>
         )}
       </div>
-      {tab === "todo" && all.length > 0 && <LicenseFocus rows={all} open={listOpen} setOpen={setListOpen} />}
-      {/* the whole list, one tap away: rendered either way, so opening it is instant */}
-      <div className="lf-all" hidden={tab === "todo" && all.length > 0 && !listOpen}>
-        {tab === "todo" && <PermitTable rows={all} who empty={mine ? (zh ? "没有分配给您的执照。" : "No license is assigned to you.") : t("empty")} />}
-      </div>
-      {/* what the licenses cost and the report of all of them belong to the page, open list or not */}
+      {/* every license on one line: its name, the time left and the next step (src/LicenseLedger.tsx) */}
+      {tab === "todo" && (all.length > 0 ? <LicenseLedger rows={all} /> : <p className="quiet tab-empty">{mine ? (zh ? "没有分配给您的执照。" : "No license is assigned to you.") : t("empty")}</p>)}
+      {/* what the licenses cost and the report of all of them belong to the page */}
       {tab === "todo" && all.length > 0 && (
         <div className="pm-bar pm-foot">
           <CostLine page />
@@ -941,74 +926,6 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
       {tab === "documents" && <Documents />}
       {tab === "deadlines" && <Deadlines />}
     </div>
-  );
-}
-
-/** Whose turn a license is, in the order an owner cares: theirs first, then Odelia's, the agency's, what hasn't started,
- *  and what's approved. */
-const WHO: { id: string; label: Bi; has: Status[] }[] = [
-  { id: "you", label: B("Needs you", "需要您处理"), has: ["needs", "ready"] },
-  { id: "odelia", label: B("Odelia is on it", "Odelia 正在办理"), has: ["draft"] },
-  { id: "agency", label: B("With the agency", "机构审核中"), has: ["review", "filing"] },
-  { id: "later", label: B("Waiting or not started", "等待中或尚未开始"), has: ["waiting", "todo"] },
-  { id: "approved", label: B("Approved", "已批准"), has: ["approved"] },
-];
-
-function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: string; who?: boolean }) {
-  const { t, b, lang, openApp, ws } = useApp();
-  /* the next step as one sentence; when the agency said no, the status already says "Denied", so the line says what
-     to do about it ("Appeal or fix and file again") instead of repeating the no. A step waiting on another says which
-     (Dec 9: the EIN read "Needs you" while it waited on the company being formed), and a line Odelia wrote in one
-     language only is said from the record in the other (src/turn.ts). */
-  const nextLine = (a: Application) => {
-    const n = turnLine(a, ws.apps, lang);
-    if (a.filed?.status !== "rejected" || !/denied|rejected|turned down|驳回|拒绝|拒絕|退回/i.test(firstSentence(n))) return n ? firstSentence(n) : "";
-    const rest = n.replace(/^[^.。：:]*(?:[.。]\s*|[：:])/, "").trim();
-    return firstSentence(rest || n);
-  };
-  if (!list.length) return <p className="quiet tab-empty">{empty}</p>;
-  return (
-    <>
-      {list.some(isPreview) && <p className="prev-note"><I.spark />{t("hm_preview")}</p>}
-      <div className="table apps-t" role="table">
-        <div className="tr th" role="row"><span>{t("th_app")}</span><span>{t("th_status")}</span><span>{t("th_fee")}</span><span>{t("th_takes")}</span><span>{t("th_next")}</span></div>
-        {(who ? WHO.map(g => ({ id: g.id, label: b(g.label), rows: list.filter(a => g.has.includes(shownStatus(a, ws.apps))) })) : LEVELS.map(l => ({ id: l as string, label: t(("lv_" + l) as Key), rows: list.filter(a => a.level === l) }))).map(g => {
-          const l = g.id, rows = g.rows;
-          if (!rows.length) return null;
-          return (
-            <div key={l} role="rowgroup" className={"tgroup" + (who ? " who-" + l : "")}>
-              <p className="tg-h">{g.label}<span>{rows.length}</span></p>
-              <div className="tray">
-                {rows.map(a => {
-                  return (
-                    <Working key={a.id} on={false} size="line">{/* the "Preparing" chip already says she is on it; a beam on a borderless row read as a stray line (panels 3, 4) */}
-                    {/* a row, not a button, so the agency's own page can be a link inside it (Harvey and Legora link every
-                        cited row to its source): the row opens the application, the link opens the page it rests on */}
-                    <div className={"tr row" + (a.critical ? " crit" : "")} role="row" tabIndex={0} aria-label={b(a.name)} onClick={() => openApp(a.id)}
-                      onKeyDown={e => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openApp(a.id); } }}>
-                      <span className="c-name"><b>{b(a.name)}</b><small>{b(a.agency)}{a.critical && <span className="c-crit-t">{lang === "zh" ? "决定开业日" : "Sets opening date"}</span>}</small><small className="c-est2">{b(a.est)}</small>{isPreview(a) && <small className="c-prev">{t("prevTag")}</small>}
-                        {a.source.url && <a className="c-src" href={a.source.url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-                          title={a.source.quote ? `“${a.source.quote}”${a.source.checked ? ` (${t("src_checked")} ${a.source.checked})` : ""}` : t("source")}>{a.source.label}<I.ext /></a>}
-                        <TeamLine id={a.id} /></span>
-                      <span className="c-st"><StatusChip s={shownStatus(a, ws.apps)} a={a} />{a.critical && <small className="c-crit-st">{lang === "zh" ? "决定开业日" : "Sets opening date"}</small>}</span>
-                      {/* one phrase for one thing (Dec 4): where the agency sets the fee by size, risk or sales, the cell says so, as the sheet and the phone row do; "Not published" read as a gap in our data, and often the schedule is published */}
-                      <span className={"c-fee" + (!feeTotal(a) ? " tbd" : "")}>{feeText(a, t)}</span>
-                      {/* one line a cell: the first sentence, a whole phrase ("Fax: about 4 business days"); all of it on hover and in the sheet */}
-                      <span className="c-est" title={b(a.est)}>{firstSentence(b(a.est))}</span>
-                      <span className="c-next" title={turnLine(a, ws.apps, lang) || undefined}>{nextLine(a)}</span>
-                      {/* a phone reads the fee and the next step as one sentence */}
-                      <span className="c-mob">{[feeText(a, t), nextLine(a)].filter(Boolean).map(x => x.replace(/[.。]\s*$/, "")).join(lang === "zh" ? "。" : ". ") + (lang === "zh" ? "。" : ".")}</span>
-                    </div>
-                    </Working>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <p className="note">{t("estimates")}</p>
-    </>
   );
 }
 

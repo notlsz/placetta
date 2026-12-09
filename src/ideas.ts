@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { B, type Bi } from "./bi.ts";
 import type { Workspace } from "./model.ts";
 import { runway } from "./runway.ts";
@@ -126,7 +127,7 @@ export function ideas(w: Workspace, today: string, o: { unpublished?: number } =
     out.push({
       id: "store:" + open.id, icon: "store", rank: 90,
       title: B(`I can open your next store from ${open.name.en}`, `我可以照${open.name.zh}开下一家店`),
-      why: B(`${open.name.en} holds ${n} licenses. A new address starts from the same list, so only that city's own rules are new work.`,
+      why: B(`${open.name.en} holds ${nOf(n, "license")}. A new address starts from the same list, so only that city's own rules are new work.`,
         `${open.name.zh}有 ${n} 项执照。新地址从同一份清单开始，只有当地的规定需要新办。`),
       ask: B(`I'm opening another store. Start it from ${open.name.en}'s licenses. Ask me for the address.`, `我要再开一家店，照${open.name.zh}的执照来办。请问我地址。`),
     });

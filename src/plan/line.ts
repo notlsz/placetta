@@ -5,7 +5,10 @@
 // Pure functions and lists; the tests call them directly. A place abroad is read with the plan engine's own reader of
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { simp } from "../zhFold";
-import { worldPlaces, unaccent } from "../forms/world";
+import { seatsSaid } from "./seats";
+import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
+import { BAR_NOT_PLACE, DISH_BAR, EATS, POURS, SERVICE_BAR, SOFT_BAR, SWEETS, segmentOf } from "../forms/registry";
+import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { cityAlias, cityAliasAt, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
@@ -86,15 +89,34 @@ export function abroadIn(t: string): (typeof ABROAD)[number] | null {
   return null;
 }
 
+/** A place that pours drinks: a bar, a pub, a tavern (not a "candy bar", a "bar stool" or the "bar exam"). */
+// a counter called a bar for what it serves or does (a juice, taco or blowout bar) is no drinking place on a form, nor a
+// bar exam or a bar stool (src/forms/registry.ts)
+const BAR_WORDS = new RegExp(String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbars?\b(?!\s+(?:${BAR_NOT_PLACE}))|\bpubs?\b|\btaverns?\b|酒吧`, "i");
+/** And the drinking places the plan's own food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a biergarten. */
+export const DRINKS = new RegExp(`${BAR_WORDS.source}|${POURS.source}`, "i");
+/** What a place that serves meals says it serves (the form prefill's restaurant reads it too, src/plan/prefill.ts): until
+ *  Dec 9 a pizza, taco, ramen or sandwich "shop" was a retail store here, and a pizzeria, taqueria, steakhouse or grill
+ *  named no kind at all. */
+const MEAL_WORDS = /restaurant|hot ?pot|noodle|dumpling|bbq|barbecue|kitchen|pizza|pizzeria|\btacos?\b|taqueria|sushi|ramen|\bpho\b|banh mi|sandwich|\bdeli\b|burger|\bgrill\b|\bbar (?:and|&) grille\b|steakhouse|gastropub|\bdiner\b|bistro|trattoria|osteria|izakaya|eatery|cafeteria|canteen|catering|\bpoke\b|\bacai\b|kebab|shawarma|falafel|\bgyros?\b|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (shop|joint|spot|stop|bar|place|house)\b|(fried|hot|rotisserie) chicken|chicken (wings?|shop|joint|spot|place|restaurant|house)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|tamales?|\barepas?\b|\boysters?\b|dim sum|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|biryani|tandoori|\bsoups?\b|(?:juice|smoothie)s? (?:bars?|shops?|stands?|places?|spots?|cafes?|kiosks?|trucks?|carts?)\b|food hall|餐厅|火锅|面馆|饭店|饺子|烧烤|餐馆|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|寿司|拉面|烤鸭|烧腊|料理|小吃|菜馆|饭馆|酒楼|快餐|食堂|串串|麻辣烫|卤味|粥/i;
+/** And the meals and eating places the plan's own food test reads (EATS, src/forms/registry.ts): a burrito shop, a crab shack, a taproom. */
+export const MEALS = new RegExp(`${MEAL_WORDS.source}|${EATS.source}`, "i");
 /** The kinds of business the chips stand for, from the words people use for them. */
 export const KINDS: [RegExp, string][] = [
   // products first: a "coffee table" is furniture, and a food importer isn't a restaurant
   [/mattress|bedding|\bpillows?\b|\bcomforters?\b|床垫|床上用品|枕头|被子/i, "Mattresses and bedding"], [/furniture|\bsofas?\b|\bcouch|upholster|\bdressers?\b|家具|沙发|衣柜/i, "Furniture"],
   [/detergent|laundry (liquid|pods?|powder|products?)|cleaning (products?|supplies)|household cleaners?|disinfectant|dish ?soap|洗衣液|洗衣粉|洗涤|清洁用品|清洁剂|消毒液|日化/i, "Laundry detergent and cleaning products"],
   [/packaged food|food (import|brand|distribut)|snack (import|brand)|import(s|ing|er|ers)? (food|snacks)|预包装|食品进口|进口食品|零食进口/i, "Packaged food importer"],
-  [/milk ?tea|bubble tea|boba|tea shop|奶茶|茶饮|珍珠/i, "Milk tea"], [/coffee|caf[eé]|咖啡/i, "Coffee"], [/bakery|bake|dessert|cake|烘焙|甜品|面包|蛋糕/i, "Bakery and desserts"],
-  [/restaurant|hot ?pot|noodle|dumpling|bbq|kitchen|餐厅|火锅|面馆|饭店|饺子|烧烤|餐馆/i, "Restaurant"], [/grocery|supermarket|market|超市|生鲜/i, "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
+  // a store for a cook's or a bartender's tools sells them: "BBQ grill shop", "pizza oven store", "bar supply store" (until Dec 9 a restaurant)
+  [/kitchen ?wares?|cookware|\b(kitchen|restaurant) (supply|supplies|equipment)\b|\b(grills?|smokers?|ovens?|kettles?|griddles?) (stores?|shops?|supply|supplies|dealers?|showrooms?|retailers?|outlets?)\b|pizza ovens?|tea ?kettles?|\bbar ?(supply|supplies|equipment|tools|ware)\b|厨具|厨房用品/i, "Retail"],
+  [/milk ?tea|bubble tea|boba|tea ?(shop|house|room)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆/i, "Milk tea"], [/coffee|caf[eé]|咖啡/i, "Coffee"],
+  // and the sweets a frozen yogurt shop, a paletería, a pie shop or a creamery is named for (SWEETS, src/forms/registry.ts)
+  [new RegExp(`bakery|bake|dessert|(?<!pan)cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋|${SWEETS.source}`, "i"), "Bakery and desserts"],
+  [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [/grocery|supermarket|market|超市|生鲜/i, "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
   [/warehouse|3pl|fulfil|仓库|物流/i, "Warehouse or 3PL"], [/retail|boutique|store|shop|零售|门店|商店/i, "Retail"]];
+
+/** The chips for a place that serves food: given only where the plan reads the line as one (readLine). */
+const FOOD_CHIPS = new Set(["Restaurant", "Coffee", "Milk tea", "Bakery and desserts"]);
 
 /* ------------------------------------------------------------------ any place abroad */
 
@@ -104,6 +126,27 @@ export type Far = { city: string; state: string; name: string; said?: string };
 /** Latin-written cities read without their country: only where the name can't be a town in the United States (the
  *  mainland's, Hong Kong's, Macau's and Taiwan's, in pinyin). "Paris" alone may be Texas; "Paris, France" is not. */
 const BARE_CITY_OK = new Set(["CN", "HK", "MAC", "TW"]);
+/** More of the registry's cities (src/forms/world.ts) read without their country, by these names: no town in the United
+ *  States goes by them, so "Ramen shop in Tokyo" starts in Japan as "Ramen shop in Osaka" does (ABROAD_CITIES in
+ *  src/geo/allCountries.ts), and as the plan's own reading already had it. Until 2026-12-09 the biggest cities the
+ *  registry holds (Tokyo, Mexico City, São Paulo, Nairobi, Istanbul) asked for their country again on the first screen
+ *  and in a first text, though "Osaka", "Busan" and "Accra" didn't. A name a US town also goes by still waits for its
+ *  country: "London" (Kentucky), "Toronto" (Ohio), "Manila" (Arkansas), "Toluca" (Illinois), "Medina" (Ohio), "Mecca"
+ *  (California), "Johannesburg" (California), "Bogota" (New Jersey), "Turin" (Georgia), "Gothenburg" (Nebraska); so do
+ *  "Monterrey" and "Puebla", a letter from Monterey and Pueblo, and "Casablanca", Casa Blanca in New Mexico. */
+export const BARE_NAMES: Record<string, string> = {
+  tokyo: "Tokyo", shibuya: "Tokyo", shinjuku: "Tokyo", ginza: "Tokyo",
+  "mexico city": "Mexico City", "ciudad de mexico": "Mexico City", cdmx: "Mexico City", polanco: "Mexico City", condesa: "Mexico City", "roma norte": "Mexico City", coyoacan: "Mexico City",
+  guadalajara: "Guadalajara", cancun: "Cancún", zapopan: "Zapopan", tijuana: "Tijuana", queretaro: "Querétaro", "san pedro garza garcia": "San Pedro Garza García",
+  "sao paulo": "São Paulo", "buenos aires": "Buenos Aires", "kuala lumpur": "Kuala Lumpur", "bukit bintang": "Kuala Lumpur", bangkok: "Bangkok",
+  "ho chi minh city": "Ho Chi Minh City", "ho chi minh": "Ho Chi Minh City", saigon: "Ho Chi Minh City", jakarta: "Jakarta", nairobi: "Nairobi", auckland: "Auckland",
+  helsinki: "Helsinki", graz: "Graz", aarhus: "Aarhus", dusseldorf: "Düsseldorf", "the hague": "The Hague", utrecht: "Utrecht",
+  riyadh: "Riyadh", jeddah: "Jeddah", jidda: "Jeddah", dammam: "Dammam", doha: "Doha", "kuwait city": "Kuwait City", manama: "Manama", muscat: "Muscat",
+  sharjah: "Sharjah", ajman: "Ajman", "ras al khaimah": "Ras Al Khaimah", "al ain": "Al Ain", istanbul: "Istanbul", ankara: "Ankara", izmir: "Izmir", antalya: "Antalya",
+  "tel aviv": "Tel Aviv", haifa: "Haifa",
+};
+/** A city the registry knows, said by one of BARE_NAMES ("Tokyo", "Saigon", "CDMX"); undefined for any other name. */
+export const bareCity = (name: string): string | undefined => BARE_NAMES[unaccent(name ?? "").toLowerCase().replace(/\s+/g, " ").trim()];
 const ZH_ADMIN = /^(?:[省市区區县縣州郡都府道]|特别行政区|特別行政區|共和国|共和國|王国|王國|中国|中國|[\s,，.·])*$/;
 const titled = (x: string) => x.replace(/(^|[\s-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
 /** A place anywhere outside the United States, as typed in the place box or named after "in": "Reykjavik, Iceland",
@@ -146,7 +189,11 @@ export function farPlace(v: string): Far | null {
     const other = parts.find(x => x !== countryPart && !isCountryName(x));
     return { city: p.city?.en ?? (aliasPart ? cityAlias(aliasPart)! : other ? titled(other) : k.en), state, name: p.city?.zh ?? k.zh };
   }
-  if (p.city && knownPart && BARE_CITY_OK.has(k.code)) return { city: p.city.en, state, name: p.city.zh };
+  if (p.city && knownPart && (BARE_CITY_OK.has(k.code) || bareCity(knownPart) === p.city.en)) return { city: p.city.en, state, name: p.city.zh };
+  // a neighbourhood and its city, each a name the registry gives that city ("Kreuzberg, Berlin", "Soho, London", "Ikeja,
+  // Lagos"): a US address ends in its state, never in a city abroad. Until 2026-12-09 these asked for the country too.
+  const names = (x: string) => !!p.city && (same(x, p.city.en) || p.city.aliases.some(a => same(a, x)));
+  if (p.city && parts.length > 1 && parts.every(names)) return { city: p.city.en, state, name: p.city.zh };
   return null;
 }
 /** The place abroad a whole line says the business is in: what follows "in", "at" or "near", or the last parts of an
@@ -167,11 +214,15 @@ export function farIn(t: string): Far | null {
 /** "Flushing, NY" or "Flushing, New York": the city and its two-letter state. One of the places abroad (ABROAD) reads on
  *  its own: "Hong Kong", "澳門", "Shenzhen, Guangdong". */
 export function parsePlace(v: string): { city: string; state: string } | null {
+  // "Hollywood, LA" is "Hollywood, Los Angeles, CA", read as its last two parts (src/forms/usplace.ts, losAngelesSaid)
+  const la = losAngelesSaid(v);
+  if (la !== v) v = la.split(",").slice(-2).join(",");
   const far = farPlace(v);
   if (far) return { city: far.city, state: far.state };
-  const m = /^\s*([^,]+?)\s*,\s*([A-Za-z .]+?)\s*$/.exec(v);
+  // with its ZIP or without ("Alhambra, CA 91801"), and Hawaii as the state writes it ("Kona, Hawaiʻi", "Hawai'i")
+  const m = /^\s*([^,]+?)\s*,\s*([A-Za-z .'ʻ‘’]+?)(?:\s+\d{5}(?:-\d{4})?)?\s*$/.exec(v);
   if (!m) return null;
-  const st = m[2].trim().toLowerCase().replace(/\./g, "");
+  const st = m[2].trim().toLowerCase().replace(/[.'ʻ‘’]/g, "");
   const hit = STATES.find(([c, n]) => c.toLowerCase() === st || n.toLowerCase() === st);
   return hit ? { city: m[1].trim(), state: hit[0] } : null;
 }
@@ -184,21 +235,57 @@ export function streetIn(t: string): string {
 }
 export const zipIn = (t: string) => /\b(\d{5})(?:-\d{4})?\s*$/.exec(t.trim())?.[1] ?? "";
 
+// a question to Odelia keeps its question mark ("...a bakery in Portland, ME?")
+const ZIP_AT_END = String.raw`(?:\s+\d{5}(?:-\d{4})?)?[\s?!.]*$`;
+const STATE_WORD = String.raw`[A-Za-z .'\u02bb\u2018\u2019]+?`;
+/** The place a line names itself, as typed: after "in" or "at" ("in Alhambra, CA", "in Kreuzberg, Berlin"), or in an
+ *  address's last two parts ("at 12 Elm St, Dayton, OH 45402"), with its ZIP or without; or, with a ZIP to show it is an
+ *  address, a town and its state's two capitals with no comma ("in Alhambra CA 91801"). Until 2026-12-09 a ZIP after
+ *  the state ("Bakery in Alhambra, CA 91801") left the line with no place, unless the city was one the box suggests. */
+export function statedPlace(t: string): string { return stated(t)?.said ?? ""; }
+const STATED = [new RegExp(String.raw`\b(?:in|at)\s+([A-Za-z .'-]+,\s*${STATE_WORD})${ZIP_AT_END}`, "i"), new RegExp(String.raw`,\s*([A-Za-z .'-]+,\s*${STATE_WORD})${ZIP_AT_END}`)];
+function stated(t: string): { said: string; city: string; state: string } | null {
+  for (const re of STATED) { const m = re.exec(t), p = m && parsePlace(m[1]); if (p) return { said: m![1].trim(), ...p }; }
+  const bare = /\b(?:in|at)\s+([A-Za-z .'-]+?),?\s+([A-Z]{2})\s+\d{5}(?:-\d{4})?[\s?!.]*$/.exec(t);
+  return bare && STATES.some(([c]) => c === bare[2]) ? { said: `${bare[1].trim()}, ${bare[2]}`, city: bare[1].trim(), state: bare[2] } : null;
+}
+/** Whether a place as typed only wraps a listed city's name ("Austin, TX") in that city's own state: "the heart of
+ *  Austin, TX" and "Brooklyn Heights, NY" do; "Portland, ME" doesn't (another state), and nor does a town of its own the
+ *  town list knows ("Miami Beach, FL", src/forms/usplace.ts). */
+function wraps(a: { city: string; state: string }, listed: string): boolean {
+  const [its, st] = listed.toLowerCase().split(/,\s*/);
+  if (a.state.toLowerCase() !== st) return false;
+  const city = a.city.toLowerCase().replace(/\s+/g, " ");
+  if (city === its) return true;
+  return new RegExp(`\\b${its}\\b`).test(city) && !KNOWN_TOWNS.some(k => k.state === a.state && k.names.includes(city));
+}
+
 /** What a line says: the city and state ("Flushing, NY", or the words as typed after "in"), what it sells (one of the
  *  chips' English names, or "" when it names none) and whether it's already open. */
-export function readLine(t: string): { place: string; sell: string; open: boolean; said?: string; placeZh?: string } {
-  const low = t.toLowerCase();
+export function readLine(line: string): { place: string; sell: string; open: boolean; said?: string; placeZh?: string } {
+  // the place is read with a place's name inside the business's name read out: "Chicago pizza shop in Houston" is in
+  // Houston (until 2026-12-09 it started an account in Chicago), and what it sells from the whole line
+  // and "Hollywood, LA" is in Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
+  const t = businessNamesOut(losAngelesSaid(line)), low = t.toLowerCase();
   // a place abroad is read last and only where the line says the business is there (abroadIn): 上海菜馆 is a cuisine
   let place = ZH_CITIES.find(([re, en]) => !ABROAD_PLACES.has(en) && re.test(t))?.[1] ?? "";
-  if (!place) place = CITIES.find(c => low.includes(c.toLowerCase())) ?? CITIES.find(c => new RegExp(`\\b${c.split(",")[0].toLowerCase()}\\b`).test(low)) ?? "";
-  if (!place) { const m = /\b(?:in|at)\s+([A-Za-z .'-]+,\s*[A-Za-z .]+)\s*$/i.exec(t); if (m && parsePlace(m[1])) place = m[1].trim(); }
-  // a full address: "at 12 Elm St, Dayton, OH 45402" names the city and state in its last two parts
-  if (!place) { const m = /,\s*([A-Za-z .'-]+,\s*[A-Za-z .]+?)(?:\s+\d{5}(?:-\d{4})?)?\s*$/.exec(t); if (m && parsePlace(m[1])) place = m[1].trim(); }
+  // the place the line names itself, with its state or country, wins over a listed city whose name only appears in it:
+  // "Portland, ME" is in Maine and "Columbus, GA" in Georgia (until 2026-12-09 they started in Oregon and Ohio), and a
+  // town of its own whose name holds a listed city's is that town ("Manhattan Beach, CA", "Miami Beach, FL", "North
+  // Las Vegas, NV"; they started in Manhattan, NY, Miami and Las Vegas). What only wraps a listed city's name in the
+  // same state ("the heart of Austin, TX", "Brooklyn Heights, NY") is still that city.
+  if (!place) {
+    const said = stated(t), listed = CITIES.find(c => low.includes(c.toLowerCase())) ?? CITIES.find(c => new RegExp(`\\b${c.split(",")[0].toLowerCase()}\\b`).test(low));
+    place = (said && (!listed || !wraps(said, listed)) ? said.said : listed) ?? "";
+  }
   // a place abroad, last: "Shanghai noodle shop in Dayton, OH" and "港式茶餐厅，纽约法拉盛" are in the United States
   let said: string | undefined, placeZh: string | undefined;
   if (!place) { const far = farIn(t); if (far) { place = `${far.city}, ${far.state}`; said = far.said; placeZh = far.name; } }
-  const sell = KINDS.find(([re]) => re.test(simp(t)))?.[1] ?? "";
-  return { place, sell, open: /already open|we'?re open|已开业|已经开业|已营业/i.test(t), ...(said ? { said } : {}), ...(placeZh ? { placeZh } : {}) };
+  // a food chip only for a place the plan reads as food (segmentOf): "restaurant consulting", "nail bar", "coffee table
+  // store" and "pizza delivery app developer" name a food word in another trade (until Dec 9 some got the Restaurant chip)
+  const food = segmentOf(line) === "restaurant";
+  const sell = KINDS.find(([re, k]) => re.test(simp(line)) && (food || !FOOD_CHIPS.has(k)))?.[1] ?? "";
+  return { place, sell, open: /already open|we'?re open|已开业|已经开业|已营业/i.test(line), ...(said ? { said } : {}), ...(placeZh ? { placeZh } : {}) };
 }
 
 /** The first screen's reading of what the business is, in the person's own words: the line up to "in" or the first
@@ -228,12 +315,28 @@ const BUSINESS = /\b(shop|store|salon|spa|studio|restaurant|bar|pub|lounge|cafe|
 /** Words that start a question or a request rather than name a business. */
 const ASKING = /^(can|could|would|will|how|what|when|where|why|who|is|are|do|does|did|should|please|help|need|tell|i need|we need)\b|^(帮|请|能(?!量|源|力)|可以|怎么|如何|什么|需要)/i;
 /** Greetings and lead-ins before the business: "Hi! We're opening a …", "我想在…开…". */
-const LEAD = /^(hi|hello|hey|yo|good (morning|afternoon|evening)|你好|您好|嗨|哈喽)[\s,!.，！。~]*/i;
+// a greeting is a whole word ("Hey Odelia," with whom it greets), set off by its comma or followed by who's speaking:
+// "Hiking gear store", "Yogurt shop", "Hilo, HI", "Hi-Fi audio store" and "Hello Kitty cafe" keep their first word
+// (until 2026-12-09 the first three read as "King gear store", "Gurt shop" and "lo, HI")
+// and so is a word that only starts the sentence ("So we're opening…", "Ok so I'm starting…", "Well, …", "Um, …"),
+// read out the same way, as often as it comes: "So Good Bakery", "Okay Kitchen" and "Well Being spa" keep theirs (until
+// 2026-12-09 "So we're opening a bakery in Austin, TX" named the business "So we're opening a bakery")
+const LEAD = /^(?:(?:(?:hi|hello|hey|yo|good (?:morning|afternoon|evening))(?:\s+(?:odelia|there|team|everyone|all))?|so|ok(?:ay)?|well|um+|uh+|alright|all right|yeah|basically|actually|anyway)(?:\s*[,!.~，！。]+|\s+(?=(?:i|i'm|im|i've|we|we're|we've|my|our|so|opening|starting|launching)\b)|\s*$)[\s,!.，！。~]*|(?:你好|您好|嗨|哈喽)[\s,!.，！。~]*)+/i;
 const OPENING = /^((i'?m|i am|we'?re|we are|i'?ll be|we'?ll be|i want to|we want to|i'?d like to|we'?d like to|planning to|going to|about to|looking to|trying to)\s+)*(open(ing)?|start(ing)?|launch(ing)?|run(ning)?|own(ing)?|have|got)\s+(up\s+)?/i;
 const ZH_LEAD = /^(我们?|本人)?(想要?|要|准备|打算|计划|正在|将要?|会)?(在)?/;
 /** Chinese region words that sit next to a city: 纽约, 加州, 德州, 美国. */
 const ZH_REGION = /美国|纽约州?|加利福尼亚州?|加州|得克萨斯州?|德州|华盛顿州|伊利诺伊州|马萨诸塞州|麻省|宾夕法尼亚州|宾州|佐治亚州|佛罗里达州|佛州|内华达州|亚利桑那州|科罗拉多州|俄勒冈州|新泽西州?|明尼苏达州|密歇根州|俄亥俄州|夏威夷州?/g;
 
+/** "New" before the business is the adjective ("a new bakery" is a Bakery), but not where it starts a place or a name:
+ *  "New York style deli", "New Orleans po'boy shop", "New Mexican restaurant", "New Age bookstore" (until 2026-12-09 each
+ *  lost its "New": "York style deli"). */
+const NEW = /^(?:brand[- ])?new\s+(?!(?:york|orleans|haven|jersey|mexic\w*|england|hampshire|zealand\w*|delhi|taipei|brunswick|bedford|britain|rochelle|braunfels|paltz|london|bern|castle|albany|caledonia\w*|guinea|south wales|westminster|territories|hope|smyrna|age|wave|world|american|nordic|balance|leaf|life)\b)/i;
+/** "New" starts a name when it and the next word are capitalized and that word isn't a kind of business: "New China
+ *  restaurant", "New Star nail salon" keep it; "New bakery", "New Bakery" and "our new nail salon" don't. */
+const keepsNew = (lead: string, rest: string): boolean => {
+  const next = rest.split(/\s+/)[0] ?? "";
+  return /^(?:Brand[- ])?New\s/.test(lead) && /^[A-Z]/.test(next) && !BUSINESS.test(simp(next)) && !KINDS.some(([re]) => re.test(simp(next)));
+};
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** A text's words, tidied: no greeting, no closing punctuation; null when empty or too long to be one line. */
@@ -247,9 +350,12 @@ function tidy(text: string): string | null {
  *  opening a") and the article. null when what's left doesn't name a business. */
 function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: string } | null, sell: string, said?: string): string | null {
   let what = lang === "en" && place ? t.replace(/\s+(in|at|near|around)\s+.*$/i, "") : t;
+  // where the line put its place after "in", a place's name left in the business is the business's own: "New York
+  // style deli in New York, NY", "New York pizza in Brooklyn, NY" (until 2026-12-09 "Style deli" and "Pizza")
+  const named = what !== t;
   // the words that named a place abroad (韩国首尔 in 在韩国首尔开奶茶店) are the place, not the business
   if (said && lang === "zh") what = what.split(said).join(" ");
-  if (place) {
+  if (place && !named) {
     // the city and state wherever they are ("Flushing NY milk tea shop"); a state's two letters only in capitals, so
     // "in", "or" and "me" stay words
     const st = STATES.find(([c]) => c === place.state);
@@ -264,7 +370,12 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
       .replace(/(开一家|开一个|开个|开家|开|開一家|開一間|開一個|開個|開家|開)(?=\S)/g, "").replace(/的(?=\S)/, "");
   }
   what = what.replace(/[,，、:：;；()（）]+/g, " ").replace(/\s+/g, " ").trim();
-  if (lang === "en") what = what.replace(OPENING, "").replace(/^(a|an|my|our|the|new|a new|our new|my new)\s+/i, "").replace(/^(a|an|new)\s+/i, "").trim();
+  if (lang === "en") {
+    what = what.replace(OPENING, "").replace(/^(a|an|my|our|the)\s+/i, "");
+    const lead = NEW.exec(what)?.[0];
+    if (lead && !keepsNew(lead, what.slice(lead.length))) what = what.slice(lead.length);
+    what = what.replace(/^(a|an)\s+/i, "").trim();
+  }
   if (!what) return null;
   // it must read as a business: a kind the chips know, or a word for a place of business, and not a question
   if (!sell && !BUSINESS.test(simp(what))) return null;
@@ -277,9 +388,11 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
     const franchise = /\bfranchis(e|ed|ee|or|ing)\b|加盟/i.test(what);
     const alcohol = /\b(beer|wine|liquor|alcohol|spirits|cocktails?|sake|soju|bar)\b|啤酒|葡萄酒|酒吧|酒水|卖酒/i.test(what) && !/\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i.test(what);
     const outside = /\bterrace\b|outdoor (seating|tables)|sidewalk (cafe|café|seating|tables)|patio|露台|外摆/i.test(what);
+    // and how many it seats, which decides a place of assembly permit (src/plan/seats.ts): "120-seat restaurant"
+    const seats = seatsSaid(what), low = `${kind.charAt(0).toLowerCase()}${kind.slice(1)}`, sized = seats ? `${seats}-seat ${low}` : kind;
     what = lang === "en"
-      ? `${franchise && !/franchis/i.test(kind) ? `Franchise ${kind.charAt(0).toLowerCase()}${kind.slice(1)}` : kind}${alcohol ? " serving alcohol" : ""}${outside ? " with outdoor seating" : ""}`
-      : `${franchise && !kind.includes("加盟") ? "加盟" : ""}${kind}${alcohol ? "（供应酒水）" : ""}${outside ? "（设外摆）" : ""}`;
+      ? `${franchise && !/franchis/i.test(kind) ? `Franchise ${seats ? sized : low}` : sized}${alcohol ? " serving alcohol" : ""}${outside ? " with outdoor seating" : ""}`
+      : `${franchise && !kind.includes("加盟") ? "加盟" : ""}${kind}${alcohol ? "（供应酒水）" : ""}${outside ? "（设外摆）" : ""}${seats ? `（${seats}座）` : ""}`;
   }
   return lang === "en" ? what.charAt(0).toUpperCase() + what.slice(1) : what;
 }
@@ -290,7 +403,7 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
  * 火锅店" all read; "hello", "is this the permit place" and "What's the weather in Flushing, NY?" don't. Deterministic.
  */
 export function readStart(text: string): StartLine | null {
-  const t = tidy(text);
+  const t = losAngelesSaid(tidy(text) ?? "");
   if (!t) return null;
   const lang: "en" | "zh" = CJK.test(t) ? "zh" : "en";
   const r = readLine(t);
@@ -305,11 +418,15 @@ export function readStart(text: string): StartLine | null {
 /** Half a line: the business ("I want to open a milk tea shop") or the place ("Flushing", "Springfield, IL"), for an
  *  answer to Odelia's one question that names only what was missing. Empty when it names neither. */
 export function readPart(text: string): { what?: string; where?: string } {
-  const t = tidy(text);
+  const t = losAngelesSaid(tidy(text) ?? "");
   if (!t) return {};
   const lang: "en" | "zh" = CJK.test(t) ? "zh" : "en";
   const r = readLine(t);
-  const place = parsePlace(r.place) ?? parsePlace(t);
+  // an answer that is a place in full is that place ("Manhattan Beach, CA", "Alhambra, CA 91801"), not a listed city
+  // whose name it holds (Manhattan, NY)
+  const whole = parsePlace(t);
+  const read = parsePlace(r.place);
+  const place = whole && (!read || !wraps(whole, `${read.city}, ${read.state}`)) ? whole : read ?? whole;
   const what = businessOf(t, lang, place, r.sell, r.said);
   return { ...(what ? { what } : {}), ...(place ? { where: `${place.city}, ${place.state}` } : {}) };
 }

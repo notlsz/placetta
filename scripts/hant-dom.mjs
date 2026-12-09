@@ -29,7 +29,10 @@ const style = el("style", {}, [".a::after{content:'这里'}"]);
 const svg2 = el("svg", {}, [style]);
 const code = el("CODE", {}, ["这里"]);
 const due = el("SPAN", {}, ["5 天后到期。"]), tinHau = el("SPAN", {}, ["天后站"]);
-const body = el("BODY", {}, [el("P", {}, ["这里"]), svg, slider, role, el("SELECT", {}, [opt]), box, svg2, code, due, tinHau]);
+// Dec 9, bug hunt: the first fix read only an ASCII digit before 天后, and none before 元后 (an empress, to OpenCC)
+const today = el("SPAN", {}, ["今天后到期"]), tens = el("SPAN", {}, ["几十天后"]), wide = el("SPAN", {}, ["１０天后"]),
+  wage = el("SPAN", {}, ["支付工资超过 100 美元后 15 天内"]), temple = el("SPAN", {}, ["天后宫"]);
+const body = el("BODY", {}, [el("P", {}, ["这里"]), svg, slider, role, el("SELECT", {}, [opt]), box, svg2, code, due, tinHau, today, tens, wide, wage, temple]);
 const html = el("HTML", { lang: "zh-CN" }, [el("HEAD"), body]);
 const head = html.childNodes[0];
 html.lang = "zh-CN";
@@ -61,5 +64,6 @@ console.log(JSON.stringify({
   svgTitle: svgTitle.textContent, svgText: svgText.textContent, tspan: tspan.textContent, svgLabel: svg.getAttribute("aria-label"),
   valuetext: slider.getAttribute("aria-valuetext"), roledescription: role.getAttribute("aria-roledescription"), optionLabel: opt.getAttribute("label"),
   typed: box.textContent, placeholder: box.getAttribute("placeholder"), svgStyle: style.textContent, code: code.textContent,
-  due: due.textContent, tinHau: tinHau.textContent,
+  due: due.textContent, tinHau: tinHau.textContent, today: today.textContent, tens: tens.textContent, wide: wide.textContent,
+  wage: wage.textContent, temple: temple.textContent,
 }));

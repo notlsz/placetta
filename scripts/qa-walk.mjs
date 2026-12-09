@@ -11,7 +11,7 @@
    Leave out any of the three to skip it. Not in CI: it needs the servers above.
 
    Options: --out <dir> (screenshots and findings.json; default qa-out)  --widths 1280,390  --langs en,zh
-            --only <flow name substring>  --jobs 4 (browsers at once)  --no-crawl (skip the click-everything pass)
+            --only <flow name substrings, comma-separated>  --jobs 4 (browsers at once)  --no-crawl (skip the click-everything pass)
             --shots (a screenshot at every checkpoint, not only where something is wrong)
    Playwright: set PLAYWRIGHT to its index.mjs if `import("playwright")` can't find it.
 
@@ -565,19 +565,40 @@ async function storeCheck(w, within = "") {
 /* ---------- Home ---------- */
 flow("home-needs-you", ["sample"], async w => {
   const p = w.p;
-  const t0 = Date.now();
   await w.go("");
   await w.look("home");
-  // Approve: two taps (the card, then the sheet)
-  // the sign permit waits behind "See all" (Home shows the next step and three more)
-  await w.tap(new RegExp("^" + w.L("See all", "查看全部")), { optional: true, what: "See all in Waiting on you" });
-  const card = p.locator(".appr").filter({ hasText: w.L("sign permit", "招牌许可") }).first();
+  // The simple Home (since Dec 3) shows one card at a time, and Later (Skip, on a document) brings the next one up; the
+  // classic Home listed them behind "See all". The walk still looked for the list and found nothing (Dec 9).
+  const simple = async () => (await p.locator(".dtn").count()) > 0;
+  const bringUp = async re => {
+    for (let i = 0; i < 12 && !re.test(await p.locator(".dtn").first().innerText().catch(() => "")); i++) {
+      const later = p.locator(".dtn-act button").filter({ hasText: new RegExp(`^(${w.L("Later|Skip", "稍后|跳过")})$`) });
+      if (!(await later.count())) break;
+      await later.first().click(); await p.waitForTimeout(250);
+    }
+  };
+  // the sheet's Approve waits on the lines Odelia estimated, each confirmed first
+  const approveInSheet = async () => {
+    for (const c of await p.locator("[role=dialog] button").filter({ hasText: new RegExp(`^${w.L("Confirm", "确认")}$`), visible: true }).all()) { await c.click().catch(() => {}); await p.waitForTimeout(200); }
+    const go = p.locator("[role=dialog] footer .pill.ink, [role=dialog] .m-f .pill.ink").filter({ visible: true }).first();
+    if (!(await w.expect(await go.count(), "the approval sheet has no Approve button"))) return false;
+    if (!(await w.expect(await go.isEnabled(), "the approval sheet's Approve stays off after every estimate is confirmed"))) return false;
+    await go.click(); await p.waitForTimeout(700);
+    return true;
+  };
+  const sign = new RegExp(w.L("sign permit", "招牌许可"), "i");
+  let card;
+  if (await simple()) { await bringUp(sign); card = p.locator(".dtn").filter({ hasText: sign }).first(); }
+  else {
+    await w.tap(new RegExp("^" + w.L("See all", "查看全部")), { optional: true, what: "See all in Waiting on you" });
+    card = p.locator(".appr").filter({ hasText: sign }).first();
+  }
   if (!(await w.expect(await card.count(), "no sign permit card in Needs you"))) return;
-  await card.getByRole("button", { name: w.L("Approve", "批准") }).click(); await p.waitForTimeout(500);
+  // the card's button: "Approve" on the classic list, "Review and approve" on the simple card
+  const approveBtn = () => card.getByRole("button", { name: w.L("Approve", "批准") }).first();
+  await approveBtn().click(); await p.waitForTimeout(500);
   await w.look("approval sheet");
-  const go = p.locator("[role=dialog] footer .pill.ink, [role=dialog] .m-f .pill.ink").filter({ visible: true }).first();
-  if (!(await w.expect(await go.count(), "the approval sheet has no Approve button"))) return;
-  await go.click(); await p.waitForTimeout(700);
+  if (!(await approveInSheet())) return;
   await w.look("approved: the send hold");
   // the hold: a countdown with Undo and Send now
   const hold = p.locator(".hold").filter({ visible: true }).first();
@@ -587,22 +608,26 @@ flow("home-needs-you", ["sample"], async w => {
     await w.tap(hold.getByRole("button", { name: w.L("Undo", "撤销") }), { what: "Undo on the countdown" });
     await p.waitForTimeout(600);
     await w.look("undone");
-    await w.expect(await card.getByRole("button", { name: w.L("Approve", "批准") }).count(), "after Undo the card isn't back to Approve");
+    await w.expect(await approveBtn().count(), "after Undo the card isn't back to Approve");
     // approve again, then Send now
-    await card.getByRole("button", { name: w.L("Approve", "批准") }).click(); await p.waitForTimeout(500);
-    await p.locator("[role=dialog] footer .pill.ink, [role=dialog] .m-f .pill.ink").filter({ visible: true }).first().click(); await p.waitForTimeout(700);
-    await w.tap(p.locator(".hold .hold-now").filter({ visible: true }), { what: "Send now" });
-    await p.waitForTimeout(800);
-    await w.look("sent now");
-    await w.idle();
-    await w.look("filed");
+    await approveBtn().click(); await p.waitForTimeout(500);
+    if (await approveInSheet()) {
+      await w.tap(p.locator(".hold .hold-now").filter({ visible: true }), { what: "Send now" });
+      await p.waitForTimeout(800);
+      await w.look("sent now");
+      await w.idle();
+      await w.look("filed");
+    }
   }
-  // Upload: two taps (the card, then the file)
+  // Upload: two taps (the card, then the file); on the simple card the button reads "Photo or file"
   await w.go("");
-  const up = p.locator(".appr").filter({ has: p.getByRole("button", { name: w.L("Upload", "上传") }) }).first();
+  const upName = new RegExp(`^(${w.L("Upload|Photo or file", "上传|拍照或上传")})`);
+  let up;
+  if (await simple()) { await bringUp(new RegExp(w.L("Photo or file", "拍照或上传"))); up = p.locator(".dtn").filter({ has: p.getByRole("button", { name: upName }) }).first(); }
+  else up = p.locator(".appr").filter({ has: p.getByRole("button", { name: upName }) }).first();
   if (await w.expect(await up.count(), "no Upload card in Needs you")) {
     const fc = p.waitForEvent("filechooser", { timeout: 10000 }).catch(() => null);
-    await up.getByRole("button", { name: w.L("Upload", "上传") }).click();
+    await up.getByRole("button", { name: upName }).first().click();
     const chooser = await fc;
     if (await w.expect(chooser, "Upload didn't open a file picker")) {
       await chooser.setFiles([PDF]);
@@ -612,7 +637,6 @@ flow("home-needs-you", ["sample"], async w => {
       await w.look("uploaded");
     }
   }
-  void t0;
 });
 
 /* ---------- Odelia's browser: watch, Take control, type, Hand back (src/OdeliaBrowser.tsx) ---------- */
@@ -758,30 +782,25 @@ async function replay(w) {
 }
 
 /* ---------- Permits ---------- */
-/** Licenses leads with one step and keeps the whole list a tap away (Dec 9, src/LicenseFocus.tsx): open it. */
-async function openList(w) {
-  const t = w.p.locator('main .lf-list[aria-expanded="false"]').filter({ visible: true });
-  if (await t.count()) { await t.first().click(); await w.p.waitForTimeout(250); }
-}
 flow("permits", ["sample", "preview"], async w => {
   const p = w.p;
   for (const tab of ["", "filed", "documents", "deadlines"]) {
     await w.go("permits" + (tab ? "/" + tab : ""));
     await w.look(`permits ${tab || "to do"}`);
     if (tab === "" || tab === "filed") {
-      // the step it leads with opens its license, and its button is there to press
-      const card = p.locator("main .lf-card").filter({ visible: true });
-      if (await card.count() && await card.locator(".lf-go").count()) {
-        await w.expect(await card.locator(".lf-go").isEnabled(), "the licenses page's next step has no button to press");
-        const det = card.locator(".lf-lnk").filter({ hasText: new RegExp(w.L("^Details$", "^详情$")) });
-        if (await det.count()) { await det.first().click(); await p.waitForTimeout(500); await w.expect(await w.dialogOpen(), "the next step's Details didn't open its license"); await w.close(); }
-      }
-      await openList(w);
+      // every license is one row with its name, time left and next step; the first row's button is there to press
+      // (Dec 9, round 2, src/LicenseLedger.tsx)
+      const rows = p.locator("main .lg-row").filter({ visible: true });
+      await w.expect((await rows.count()) > 0, "the licenses page lists no license");
+      const bad = await rows.evaluateAll(rs => rs.filter(r => !r.querySelector(".lg-name b")?.textContent?.trim() || !r.querySelector(".lg-due")?.textContent?.trim() || !r.querySelector(".lg-next span")?.textContent?.trim()).length);
+      await w.expect(!bad, `${bad} license rows lack a name, a time left or a next step`);
+      const go = p.locator("main .lg-lead .lg-go");
+      if (await go.count()) await w.expect(await go.isEnabled(), "the licenses page's first step has no button to press");
     }
     // an application drawer on every tab
     // a license row; on Dates, a date's Open, not the renewal runway's Start it (the same row and button classes), which
     // asks Odelia and opens no drawer
-    const rows = p.locator("main .apps-t .tr.row, main button.row.arow").or(p.locator("main li.row.tl .tl-act .pill.quiet.sm").filter({ hasText: new RegExp("^" + w.L("Open", "打开") + "$") })).filter({ visible: true });
+    const rows = p.locator("main .lg-open, main button.row.arow").or(p.locator("main li.row.tl .tl-act .pill.quiet.sm").filter({ hasText: new RegExp("^" + w.L("Open", "打开") + "$") })).filter({ visible: true });
     const row = (await rows.count()) ? rows.first() : p.locator("main .pill.quiet.sm").filter({ visible: true }).first();
     if (tab !== "documents") {
       // a new account (the preview's) has nothing filed yet, and maybe no deadlines
@@ -845,13 +864,11 @@ flow("permits-every-drawer", ["sample"], async w => {
   const p = w.p;
   for (const tab of ["", "filed"]) {
     await w.go("permits" + (tab ? "/" + tab : ""));
-    await openList(w);
-    const rows = p.locator("main .apps-t .tr.row, main button.row.arow").filter({ visible: true });
+    const rows = p.locator("main .lg-open").filter({ visible: true });
     const n = await rows.count();
     for (let i = 0; i < n; i++) {
       await w.go("permits" + (tab ? "/" + tab : ""));
-      await openList(w);
-      const r = p.locator("main .apps-t .tr.row, main button.row.arow").filter({ visible: true }).nth(i);
+      const r = p.locator("main .lg-open").filter({ visible: true }).nth(i);
       const name = (await r.innerText().catch(() => "")).split("\n")[0].slice(0, 40);
       await r.scrollIntoViewIfNeeded().catch(() => {}); await r.click(); await p.waitForTimeout(500);
       await drawer(w, `${tab || "to do"}: ${name}`);
@@ -1559,7 +1576,7 @@ for (const c of combos) c.okEnglish = OK_ENGLISH;
 const work = [];
 for (const c of combos) for (const f of F) {
   if (!f.builds.includes(c.build)) continue;
-  if (ONLY && !f.name.includes(ONLY)) continue;
+  if (ONLY && !ONLY.split(",").some(o => o.trim() && f.name.includes(o.trim()))) continue;
   if (f.crawl && c.width < 700) continue;
   work.push({ c, f });
 }
@@ -1577,6 +1594,9 @@ const EMBED_PAGE = lang => `<!doctype html><html lang="${lang}"><head><meta char
 <script src="/embed.js" data-ref="QATEST23" data-lang="${lang}" data-api="https://partner-api.qa.test/functions/v1/partner-api" async></script></body></html>`;
 
 console.log(`QA walk: ${work.length} flow runs over ${combos.length} builds, languages and widths, ${JOBS} at a time${ONLY ? `, only "${ONLY}"` : ""}.`);
+// a walk that walks nothing has checked nothing: it fails, so a filter that matches no flow can't pass as clean (Dec 9:
+// --only "permits,settings" matched no name, walked 0 flows and exited 0)
+if (!work.length) { console.error(`QA walk: no flow to walk${ONLY ? ` (--only "${ONLY}" matches no flow's name; names: ${[...new Set(F.map(f => f.name))].join(", ")})` : ""}.`); process.exit(2); }
 let next = 0, done = 0;
 async function worker() {
   for (;;) {
