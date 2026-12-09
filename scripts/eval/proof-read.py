@@ -212,7 +212,10 @@ def text_of(url, ua=UA):
     return html.unescape(s), "200"
 
 
-WALL = re.compile(r"verifying your browser|radware|perfdrive|access denied|request rejected|attention required|just a moment|are you a robot|captcha|enable javascript|incident id", re.I)
+WALL = re.compile(r"verifying your browser|radware|perfdrive|access denied|request rejected|attention required|just a moment|are you a robot|captcha|enable javascript|incident id|"
+                  # a site answering 200 with its stand-in while it is down: French customs' "Portail de secours" stood where
+                  # the EORI page is on 2026-12-09 and was read as "the sentence is gone"
+                  r"portail de secours|temporarily unavailable|(?:under|down for|en cours de) maintenance", re.I)
 
 
 # a site's own "not found" page, answered with 200: "404 Error", "Page not found", "The page you're looking for may have
@@ -281,6 +284,9 @@ def norm(s):
     s = re.sub(r"\s+([.,;:)])", r"\1", s)
     # French pages set a space inside their quotation marks one month and none the next (Montreal, 2026-12-05)
     s = re.sub(r"«\s+", "«", s); s = re.sub(r"\s+»", "»", s)
+    # Chinese is set without spaces, and a page's markup leaves one where a tag closed: Macau's page reads "准照有效期："
+    # in one element and "自簽發日起為期兩年。" in the next (2026-12-09, read as "the sentence is gone")
+    s = re.sub(r"\s*([：；，。、！？（）])\s*", r"\1", s)
     return s.strip().lower()
 
 

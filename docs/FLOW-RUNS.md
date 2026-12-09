@@ -144,16 +144,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- Hong Kong's Estate Agents Authority (2026-12-09): eaa.org.hk answered 404 on every page behind a notice on its home
-  page, "The EAA's website is currently under system maintenance. Services will be resumed at 04:00pm on 09 Dec 2026
-  (Wednesday)" (08:00 UTC). Its two rows (hk-eaa-company-licence, hk-eaa-statement-of-particulars) are carried on
-  2026-12-06, the day they were last read, and named in `KNOWN_MOVED`. The next re-read after that hour finds them at
-  the same address; take both off the list then (`test:lessons` fails until they are off).
 - The land review note for foreign-owned buyers (kind:us-cfius-land, added 2026-12-08) cited federalregister.gov, which
   answers a reader that isn't a person with a "Request Access" page: not read there. The same document (89 FR 88128)
   is on the Government Publishing Office's site, where the sentence was read on 2026-12-09, and the note cites that.
   A Federal Register rule is cited at govinfo.gov from now on (docs/LESSONS.md, 2026-12-09).
-- Three pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
+- One page answers "not found" and is named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
   found at its new address, one or two a run, and taken off the list. Open the site's home page first. Texas's
   stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
@@ -201,6 +196,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Renewal rules that can't be dated from the approval (San José's business tax, Irvine's business license, a Texas
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
+- What the server says in the 32 other languages (2026-12-09): the catalog no longer reads the server-only modules
+  (docs/LESSONS.md), so the 147 fixed lines Odelia's server sends (an approval's wording, a playbook's note, a run's
+  status) are shown in English there. Translate them on the server, where they are written, before they are sent,
+  and keep them out of the public catalog.
+
 ## Waiting on the founder
 
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
@@ -239,6 +239,29 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-09, the fixing task (20:48 UTC): no watch or walk issue open, but the watch's coverage check failed here on
+  main: San Francisco restaurants, tea shops, bars, bakeries and cafés listed one row fewer from an official page than
+  recorded (14 for 15; a bar 17 for 18). GitHub had not started the hourly watch since 17:09, so no issue had opened
+  (3 of 12 schedules late: the heartbeat 8.9 h, the watch and the log export 3.7 h each; their checks ran here). The
+  row left on purpose at 17:48, with "Seats decide the place of assembly permit", and its counts weren't lowered: the
+  mistake the food truck lesson named that morning, which had a rule and no check. Fixed: the five counts lowered,
+  each checked (a 120-seat restaurant still lists the permit), and `npm run test:jurisdictions` now runs the sweep
+  again with `--removed`, the plans made for the baseline's own day, so CI fails a change that takes a row out
+  without lowering its counts (pushed as 7430555, CI passed). The walk passed whole (sectors, agent, lessons, home,
+  smart, edges, invariants, jurisdictions at 483 places, 11 kinds, 5,313 plans; accuracy, registry, the deno tests,
+  the build, the leak check, test:seo). The proof re-read: 2,469 sources, 2,272 found with curl today, 46 by WebFetch
+  and 16 in a browser on their listed days, 135 not readable today and carried on their last-seen day (37 refused
+  with 403, 32 gave no connection, 16 timed out at the proxy), one behind a not-found page (Texas's stormwater page,
+  still). The reader called two sentences gone that hadn't left, both fixed in the reader with a property: Macau's
+  dance hall licence, whose page sets the sentence across two elements (found by curl now, gov.mo being reachable
+  today), and the French customs EORI page, standing behind the site's "Portail de secours" (carried on the 8th). The
+  Estate Agents Authority's site is back and both its rows read again: off `KNOWN_MOVED` and out of open work. Two
+  lessons. Found on the way to the push: the leak check failed on main's own build. The public catalog for the 35
+  languages (placetta.com/i18n/catalog.json) had carried 147 lines from the server-only modules since that deploy, 59
+  of them from the filing playbooks: what Odelia says and shows, none of her instructions, no tool, model or secret.
+  CI had passed because its build doesn't write the catalog. The catalog now leaves those modules out and
+  `test:leak` builds and checks it itself (a third lesson). Those 147 lines stay in English in the 32 other
+  languages until the server translates what it says itself (open work). No widening: the first run did today's.
 - 2026-12-09, round 3 of the founder's UX pass (afternoon, ET): Odelia checked end to end. `test:bot` (25,069 checks),
   `test:turn`, `test:agent` (3,299), `test:crash` (every screen, the holidays too) and `test:lessons` passed; production
   answered all 2,819 requests of the last 24 hours with 1xx or 2xx, and the functions logged only pdf-lib's XFA notice

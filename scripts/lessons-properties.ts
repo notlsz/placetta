@@ -416,6 +416,25 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ([, o, c]) => (o.length === 12 && ["f0", "kind:f0", "new"].every(id => o.some(e => e.id === id)) && Object.keys(c).length === 10) || `${o.length} entries, ${Object.keys(c).length} checks; ${run.stderr.slice(0, 200)}`);
 }
 
+// 2026-12-09 (the fixing task's re-read): two sentences were called gone that hadn't left. Macau's page sets "准照有效期："
+// in one element and "自簽發日起為期兩年。" in the next, so the text read with a space the quote doesn't have; French customs
+// answered 200 with its "Portail de secours" where the EORI page stands. The reader's own two functions, on those pages.
+{
+  const filler = "Les services en ligne de la douane restent accessibles depuis cette page pendant l'intervention. ".repeat(25);
+  const cases: [string, string, string, boolean][] = [
+    ["a Chinese sentence a tag splits is the same sentence", "norm", JSON.stringify(["准照有效期：自簽發日起為期兩年。", "備註/申請須知 准照有效期： 自簽發日起為期兩年。 網上預約"]), true],
+    ["a Chinese sentence with other words is not", "norm", JSON.stringify(["准照有效期：自簽發日起為期兩年。", "臨時准照的有效期為六個月， 不可續期；"]), false],
+    ["an English sentence still needs its own words", "norm", JSON.stringify(["The permit is valid for two years.", "The permit is valid for three years."]), false],
+    ["a site's stand-in page while it is down is not a reading", "walled", JSON.stringify("Portail de secours | Portail de secours de la Direction Générale des Douanes et Droits Indirects " + filler), true],
+    ["a real page of that length is a reading", "walled", JSON.stringify("Le numéro EORI " + filler), false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([(m.norm(a[0]) in m.norm(a[1])) if f=='norm' else bool(m.walled(a)) for f,a in d]))"],
+    { input: JSON.stringify(cases.map(c => [c[1], JSON.parse(c[2])])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a Chinese sentence a tag splits is found, and a site's stand-in page while it is down keeps the last reading", cases.map((c, i) => [c[0], c[3], got[i]] as const),
+    ([name, want, out]) => out === want || `${name}: ${out === undefined ? "no output " + py.stderr.slice(0, 200) : out}`);
+}
+
 // 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
 // without the sentence a browser had read there on 2026-12-02, and called it a changed rule: the nightly went red. Every
 // night it also listed seven pages a browser had already read (Hong Kong's travel agent licence, Mississippi's food
@@ -947,10 +966,9 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       // line in a log. A page the committed re-read (scripts/eval/proof-log.json) found gone is either found at its new
       // address before the commit, or named here with its open work in docs/FLOW-RUNS.md. The list only shrinks.
       {
-        // (2026-12-09: the Estate Agents Authority's two rows are here for a day. Its whole site answered 404 behind a
-        // notice, "under system maintenance. Services will be resumed at 04:00pm on 09 Dec 2026"; nothing moved, and the
-        // property below takes them off the list at the first re-read that finds them.)
-        const KNOWN_MOVED = ["tx-msgp", "hk-eaa-company-licence", "hk-eaa-statement-of-particulars"];
+        // (2026-12-09: the Estate Agents Authority's two rows were here for a day while its whole site answered 404 behind
+        // a maintenance notice; the re-read that evening found both at the same address, and they came off.)
+        const KNOWN_MOVED = ["tx-msgp"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
