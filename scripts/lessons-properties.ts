@@ -16,8 +16,8 @@ import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/gua
 import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
-import { FIXED_PREMISES, FORMS } from "../src/forms/registry";
-import { dealsInFood, mobileFood, previewPlan } from "../src/plan/preview";
+import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT } from "../src/forms/registry";
+import { dealsInFood, homeKitchen, mobileFood, previewPlan } from "../src/plan/preview";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
@@ -1362,6 +1362,48 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ...["Cake shop", "月饼店", "Butcher shop"].map(w => [w, where, true] as const),
       ...["Marketing agency", "面部护理", "Team building company"].map(w => [w, where, false] as const)]),
     ([w, where, yes]) => (foodRows(w, where) > 0) === yes || `${w} in ${where}: ${yes ? "no food step" : `food steps: ${foodRows(w, where)}`}`);
+}
+
+// A home baker in Houston was told to get a buildout permit and a certificate of occupancy (LESSONS 2026-12-09 "a home
+// baker in Houston was told to get a buildout permit and a certificate of occupancy"): food made in the owner's own
+// home kitchen in the US falls under the state's home food (cottage food) rules, not a commercial building's.
+{
+  forEvery("home kitchen: a home bakery, a cottage food business or a 私房蛋糕 is made in a home kitchen; a nursing home kitchen, a home goods store or a bakery in my home town is not", [
+    ...["Home bakery", "home-based bakery", "Home baker selling cookies", "Cottage food business", "Cottage bakery selling at farmers markets", "Cottage food from my home kitchen",
+      "Cakes baked from my home", "I sell tamales out of my house", "Homemade jams made in my own home", "家庭烘焙", "私房蛋糕", "在家做甜品卖", "自家厨房做的月饼", "Home kitchen catering",
+      "Homebakery", "Home-based cake business", "Microenterprise home kitchen operation"].map(w => [w, true] as const),
+    ...["Home goods store", "Home decor shop", "Home health care", "Restaurant", "Bakery", "Southern home cooking restaurant", "Homemade pasta shop", "Nursing home kitchen",
+      "Funeral home catering", "Home kitchen supply store", "Home kitchen remodeling", "Tiny home builder", "Bakery in my home town", "Home Depot", "Open home bakery tour"].map(w => [w, false] as const),
+  ], ([w, yes]) => (homeKitchen(w) && dealsInFood(w)) === yes || `"${w}" read as ${yes ? "not made at home" : "made at home"}`);
+
+  // HOME_LEFT_OUT is every US step of FIXED_PREMISES, read through the plans themselves: each of FIXED_PREMISES is in a
+  // restaurant's or a bar's plan somewhere, and it's in HOME_LEFT_OUT exactly when that place is in the US.
+  const US = ["New York, NY", "Flushing, NY", "Los Angeles, CA", "San Francisco, CA", "San Jose, CA", "Oakland, CA", "San Diego, CA", "Alhambra, CA", "Palo Alto, CA", "Houston, TX", "Dallas, TX",
+    "Austin, TX", "San Antonio, TX", "Fort Worth, TX", "Plano, TX", "Sugar Land, TX", "Frisco, TX", "Chicago, IL", "Boston, MA", "Washington, DC", "Miami, FL", "Denver, CO", "Phoenix, AZ",
+    "Jersey City, NJ", "Fairfax, VA", "Rockville, MD", "Duluth, GA", "Seattle, WA", "Detroit, MI"];
+  const ABROAD = ["Amsterdam, Netherlands", "London, UK", "Dublin, Ireland", "Cork, Ireland", "Paris, France", "Berlin, Germany", "Munich, Germany", "Hamburg, Germany", "Vienna, Austria",
+    "Graz, Austria", "Zurich, Switzerland", "Bern, Switzerland", "Madrid, Spain", "Lisbon, Portugal", "Rome, Italy", "Milan, Italy", "Brussels, Belgium", "Copenhagen, Denmark", "Aarhus, Denmark",
+    "Stockholm, Sweden", "Gothenburg, Sweden", "Oslo, Norway", "Helsinki, Finland", "Warsaw, Poland", "Istanbul, Turkey", "Dubai, UAE", "Abu Dhabi, UAE", "Sharjah, UAE", "Riyadh, Saudi Arabia",
+    "Doha, Qatar", "Singapore", "Kuala Lumpur, Malaysia", "Tokyo, Japan", "Hong Kong", "Macau", "Shanghai, China", "Sydney, Australia", "Melbourne, Australia", "Toronto, Canada",
+    "Vancouver, Canada", "Montreal, Canada", "Mexico City, Mexico", "Guadalajara, Mexico", "Cancun, Mexico", "San Pedro Garza Garcia, Mexico", "Zapopan, Mexico", "Queretaro, Mexico",
+    "Tijuana, Mexico", "Puebla, Mexico", "Lagos, Nigeria", "Bangkok, Thailand"];
+  const rowIds = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
+  const reached = (places: string[]) => new Set(places.flatMap(where => ["Restaurant", "Bar serving cocktails"].flatMap(what => rowIds(what, where))).filter(id => FIXED_PREMISES.has(id)));
+  const inUS = reached(US), inAbroad = reached(ABROAD);
+  forEvery("home kitchen: HOME_LEFT_OUT is every US step of FIXED_PREMISES, read through the plans: in it exactly when a US restaurant or bar gets it", [...FIXED_PREMISES], id =>
+    !(inUS.has(id) || inAbroad.has(id)) ? `${id} is in no restaurant's or bar's plan at the places read` :
+    HOME_LEFT_OUT.has(id) === inUS.has(id) && !(HOME_LEFT_OUT.has(id) && inAbroad.has(id)) || `${id}: ${HOME_LEFT_OUT.has(id) ? "in" : "not in"} HOME_LEFT_OUT, ${inUS.has(id) ? "a US" : "no US"} plan gets it`);
+
+  const BUILT = /(?:^|-)(?:building|occupancy|plan-review|buildout|sign)$|health-permit|food-permit|plan-check|-fse$|food-license|food-dealer|food-manager/;
+  forEvery("home kitchen: a US home kitchen's plan has the state's home food step and no building, occupancy, food permit or food manager step; a bakery at the same place keeps them",
+    ["Houston, TX", "Dallas, TX", "Austin, TX", "New York, NY", "San Jose, CA", "Los Angeles, CA", "Chicago, IL", "Boston, MA", "Washington, DC", "Miami, FL", "Denver, CO", "Phoenix, AZ", "Seattle, WA"]
+      .flatMap((where, i) => [[["Home bakery", "Cottage food business", "私房蛋糕"][i % 3], where] as const]),
+    ([what, where]) => {
+      const h = rowIds(what, where), b = rowIds("Bakery", where), bad = h.filter(x => HOME_LEFT_OUT.has(x) || BUILT.test(x));
+      return (!bad.length && h.includes("pv-g-home-food") && b.some(x => BUILT.test(x) || HOME_LEFT_OUT.has(x))) || `${what} in ${where}: ${bad.join(" ") || (h.includes("pv-g-home-food") ? "a bakery there keeps none" : "no home food step")}`;
+    });
+  forEvery("home kitchen: abroad, where each country registers a home kitchen its own way, a home bakery's plan gets no US home food step", ABROAD.slice(0, 12), where =>
+    !rowIds("Home bakery", where).includes("pv-g-home-food") || `Home bakery in ${where} got the US home food step`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

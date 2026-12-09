@@ -10,15 +10,17 @@
      a P.O. box as the premises: the check before approval refuses it
      the same business as a food truck: none of a building's food permits, and none of its building, occupancy, land use
        or lease steps (src/forms/registry.ts FIXED_PREMISES)
+     the same business made in the owner's own home kitchen, in the US: the state's home food (cottage food) step in
+       place of a building's food permits, and none of a building's occupancy, use or lease steps (HOME_LEFT_OUT)
      the same business serving beer and wine: an alcohol license in the plan
      nonsense for an address: a plan with no crash, and nothing invented for a place it can't read */
 import { previewPlan } from "../plan/preview";
 import { premises } from "../validate";
-import { FIXED_PREMISES } from "../forms/registry";
+import { FIXED_PREMISES, HOME_LEFT_OUT, placeInfo } from "../forms/registry";
 import type { Finding } from "./sweep";
 
 export type Fixture = { id: string; what: string; where: string };
-export type Mutation = { id: string; what: string; where: string; expect: "same" | "po_box" | "mobile" | "alcohol" | "no_crash" };
+export type Mutation = { id: string; what: string; where: string; expect: "same" | "po_box" | "mobile" | "home" | "alcohol" | "no_crash" };
 
 const ZIP = /\b(\d{5})(?!-)\b(?=[^\d]*$)/;
 export function mutations(f: Fixture): Mutation[] {
@@ -32,6 +34,7 @@ export function mutations(f: Fixture): Mutation[] {
   if (parts.length >= 3) m.push({ id: `${f.id}~pobox`, what: f.what, where: ["P.O. Box 1234", ...parts.slice(1)].join(", "), expect: "po_box" });
   if (/\b(restaurant|tea|coffee|cafe|bakery|noodles?|dumplings?|pho|ramen|hot pot|dessert|boba)\b/i.test(f.what)) {
     m.push({ id: `${f.id}~truck`, what: `Food truck selling ${f.what.toLowerCase()}`, where: f.where, expect: "mobile" });
+    if (placeInfo(f.where).country === "US") m.push({ id: `${f.id}~home`, what: `${f.what}, made in my own home kitchen`, where: f.where, expect: "home" });
     if (!/beer|wine|liquor/i.test(f.what)) m.push({ id: `${f.id}~alcohol`, what: `${f.what} serving beer and wine`, where: f.where, expect: "alcohol" });
   }
   m.push({ id: `${f.id}~nonsense`, what: f.what, where: "??? somewhere ###", expect: "no_crash" });
@@ -60,6 +63,8 @@ export function checkFixture(f: Fixture): { ran: number; findings: Finding[] } {
     if (m.expect === "po_box" && !premises(m.where)) fail(m, "a P.O. box isn't caught as the premises", "high");
     if (m.expect === "mobile" && got.some(x => /health-permit|food-permit|plan-check|plan-review|-fse$|food-license|food-dealer/.test(x) && !/mobile/.test(x))) fail(m, `a food truck got a building's food permits: ${got.filter(x => /health|food|plan/.test(x)).join(" ")}`);
     if (m.expect === "mobile" && got.some(x => FIXED_PREMISES.has(x) || /-(building|occupancy|plan-review)$/.test(x))) fail(m, `a food truck got a building's own steps: ${got.filter(x => FIXED_PREMISES.has(x) || /-(building|occupancy|plan-review)$/.test(x)).join(" ")}`);
+    const built = got.filter(x => HOME_LEFT_OUT.has(x) || /-(building|occupancy|plan-review)$/.test(x) || /health-permit|food-permit|plan-check|-fse$|food-license|food-dealer|food-manager/.test(x));
+    if (m.expect === "home" && (built.length || !got.includes("pv-g-home-food"))) fail(m, `a home kitchen in the US got a building's steps (${built.join(" ") || "none"}) or no home food step`);
     if (m.expect === "alcohol" && !sellsAlcohol(m.what, m.where)) fail(m, "serving beer and wine added no alcohol license");
   }
   return { ran: muts.length, findings: out };

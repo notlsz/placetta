@@ -51,6 +51,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Home kitchens abroad (2026-12-09): a home bakery outside the US still gets a bakery's plan, premises steps
+  included, since each country registers food made at home its own way and none of their pages was read for it yet.
+  Read one country's own page a run and give its home food step with its sentence, as the US one does (`homeKitchen`,
+  src/plan/preview.ts).
 - Registry proposals from research (since 2026-12-07, src/licenses/propose.ts): when Odelia researches a licence in a
   place the library doesn't hold, each sentence she read on the agency's own page goes to the network as a proposal, and
   the nightly Quality run lists the ones the library doesn't cite yet in the issue "Registry proposals from research".
@@ -250,6 +254,36 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a home baker or a cottage food business in the US gets the state's home food step, not a restaurant's building, occupancy and food permits
+
+Run for six ways to say food made in the owner's own home kitchen ("Home bakery", "Cottage food business", "私房蛋糕",
+"Home-based cake business", "I sell tamales out of my house", "Home kitchen catering") at 29 US and 51 world places, every
+US plan was a bakery's or a caterer's: a commercial food permit, a food plan review, a food manager certificate, a
+building or buildout permit, a certificate of occupancy and a sign permit (Houston's buildout, plan review, food dealer's
+permit, certificate of occupancy and sign permit for a home baker), because nothing read that the kitchen was a home.
+Texas's cottage food page (dshs.texas.gov, read today) says "Local public health entities may NOT regulate the production
+of food at a cottage food production operation" and "CFPOs that sell TCS foods must register with DSHS"; California's
+(cdph.ca.gov) asks for "Registering or obtaining a permit from your local Environmental Health Department". A business
+made in a home kitchen in the US (`homeKitchen`, src/plan/preview.ts: a home bakery, a cottage food business, "from my
+home", 私房, 家庭烘焙, 在家做) now gets one step in place of those: the home food (cottage food) registration or permit, or the
+state's exemption, naming Texas DSHS in Texas, the county's environmental health department in California and the health
+department or the state's health or agriculture department elsewhere, with what Odelia confirms (what you make is on the
+law's list; whether the city asks for a home occupation permit). The building's own steps leave its plan
+(`HOME_LEFT_OUT`, src/forms/registry.ts, the 24 US forms of `FIXED_PREMISES`), and so do the steps a home has no use for
+(no buildout, no sign, no ADA access review or music licence). The food handler card stays: Texas's page asks for "a
+basic food safety education or training program". A nursing home, funeral home or home goods store, a home kitchen
+supply store or remodeler, and "a bakery in my home town" stay as they were. Measured: all 174 US plans changed, 864 rows
+left (certificates of occupancy, use or zoning 168, food permits 162, building and buildout permits 162, food plan reviews
+150, food manager certificates 132, sign permits 42, and 48 more of the same kinds) and 174 came in (the home food step);
+the ADA access review and the music licence left all 174 plans' "also" lists. The 306 plans abroad, 1,280 plans for 16
+other kinds (a restaurant, a bakery, a bar, food trucks, a cake shop, a marketing agency, a convenience store among them)
+at the same 80 places, the 76 accuracy cases' whole plans and every guide page (15,855 files, byte for byte) are
+identical. Odelia's own search of the library (`find_official_forms`, src/live.ts) leaves out the same forms. Tested:
+`test:lessons` (four "home kitchen:" properties; 13 of 13 home plans fail on main, and HOME_LEFT_OUT is read through the
+plans as every US step of FIXED_PREMISES), the mutation suite's new home check (`src/qa/mutate.ts`, on the 52 US food cases, all 52 fail on main),
+`scripts/live-bugs-test.ts`, `scripts/plan-test.ts`, `scripts/edge-test.ts`, the whole edge finder and the jurisdiction
+sweep with its baseline (5,170 plans, every property holds). Abroad is open work.
 
 ### 2026-12-09: a cake shop, a butcher or a 月饼店 gets the health department's steps, and a marketing agency or a 面部护理 salon no longer does
 

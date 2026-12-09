@@ -204,6 +204,12 @@ const FOOD_PERMIT_NAME: Record<string, [string, string]> = {
 };
 /** The generic rows' sources, for the proof check (scripts/eval/proof.ts). */
 export const GENERIC_SOURCES = [SRC_DOL, SRC_SBA, SRC_CA_PLAN, SRC_CA_LOCAL, SRC_LAC_BUILDING];
+// the state's own pages on food made in a home kitchen (read Dec 9): Texas DSHS's cottage food page, and CDPH's, which
+// sends each cottage food operation to its local environmental health department
+const SRC_TX_COTTAGE = { label: "dshs.texas.gov", url: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/texas-cottage-food-production" };
+const SRC_CA_COTTAGE = { label: "cdph.ca.gov", url: "https://www.cdph.ca.gov/Programs/CEH/DFDCS/Pages/FDBPrograms/FoodSafetyProgram/CottageFoodOperations.aspx" };
+/** A certified food manager: a commercial kitchen's, not a home kitchen's (Texas asks its cottage food operator for a food handler course). */
+const FOOD_MANAGER = /food (?:protection |safety |service )?manager|food protection certificate/i;
 const SRC_EU = { label: "europa.eu", url: "https://europa.eu/youreurope/business/running-business/start-ups/starting-business/index_en.htm" };
 const EU = new Set(["FR", "DE", "ES", "IT", "NL", "IE", "BE", "PT", "AT", "SE", "DK", "FI", "PL", "CZ", "HU", "GR"]);
 
@@ -245,6 +251,11 @@ export const sellsAlcohol = (what: string) => ALCOHOL.test(what) && !NO_ALCOHOL.
  *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building. */
 const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
 export const mobileFood = (what: string) => MOBILE.test(simp(what));
+/** What it is says the food is made in the owner's own home kitchen: "home bakery", "cottage food", "cakes from my home",
+ *  "家庭烘焙", "私房蛋糕". Until Dec 9 a home baker in Houston was told to get a buildout permit and a certificate of
+ *  occupancy. A nursing home's or a funeral home's kitchen is no home kitchen, and "home cooking" is a kind of food. */
+const HOME_KITCHEN = /\bcottage (?:food|bak(?:er|ers|ery|eries|ing)|kitchens?)\b|(?<!\b(?:nursing|care|retirement|funeral|group|mobile|tiny|model|rest|open|show) )\bhome[- ](?:based\b|bak(?:er|ers|ery|eries|ing)\b|kitchens?\b(?! (?:stores?|shops?|supply|supplies|goods|ware|remodel\w*|design\w*|cabinets?|showrooms?)\b))|\bhome(?:bak(?:er|ery|ing))\b|\b(?:from|out of|in) (?:my|our|her|his|their) (?:own )?(?:home|house|apartment)\b(?! (?:towns?|country|state|city)\b)|\bmicroenterprise home kitchen\b|家庭烘焙|家庭厨房|自家厨房|私房(?:烘焙|蛋糕|甜品|菜)|在家(?:做|烘焙|烤|制作)/i;
+export const homeKitchen = (what: string) => HOME_KITCHEN.test(simp(what));
 /** A step that already permits a vehicle or a pitch: where the library lists one, the row naming who to ask is left out. */
 const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;
 /** What it is says it bakes bread, cakes or pastry for sale. */
@@ -389,14 +400,20 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const food = dealsInFood(what, segment);
   // a food truck or cart has no premises to build out or put a sign on
   const mobile = mobileFood(what);
-  const employees = o.employees ?? true, buildout = o.buildout ?? !mobile;
+  const info = placeInfo(where), places = placesOf(where);
+  const country = info.country ?? "US";
+  const us = country === "US";
+  // food from the owner's own home kitchen in the US: made under the state's home food rules, in a home that is no
+  // commercial space to build out, sign or occupy (HOME_LEFT_OUT)
+  const homeFood = us && food && !mobile && homeKitchen(what);
+  const employees = o.employees ?? true, buildout = o.buildout ?? !(mobile || homeFood);
   const alcohol = o.alcohol ?? sellsAlcohol(what);
   // a furniture brand: wood goods, upholstered furniture and clothing storage units, read from what it is (src/forms/furniture.ts)
   // the company: none yet, it's formed here; one formed in another state or abroad registers here instead
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !mobile, buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || homeFood), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(homeFood ? { homeKitchen: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -404,9 +421,6 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // the intake's answers win over what the words suggest
     ...(o.upholstered !== undefined && FURNITURE.test(what) ? { upholstered: o.upholstered } : {}), ...(o.children !== undefined ? { children: o.children } : {}),
     ...(o.antimicrobial !== undefined && sellsCleaning(what) ? { antimicrobial: o.antimicrobial } : {}) };
-  const info = placeInfo(where), places = placesOf(where);
-  const country = info.country ?? "US";
-  const us = country === "US";
   const forms = formsFor({ segment, where, needs }).filter(f => f.order < AFTER_OPENING);
   const rows: { a: Application; f: OfficialForm | null; order: number }[] = forms.map(f => ({ a: fromForm(f, today), f, order: f.order }));
   const roles = () => new Set(rows.flatMap(r => rolesAll(r.f, r.a)));
@@ -508,6 +522,25 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
         plain: B("A food truck or cart is permitted as a vehicle, not a building: the health office inspects it and usually the commissary it works from. Odelia confirms the office and its forms.", "餐车或食品推车按车辆而非建筑发证：卫生部门检查车辆，通常还会检查其后勤厨房。Odelia 会核实办理机构及表格。"),
       }, today) });
     }
+    // food from the owner's own home kitchen: the state's home food rules (a cottage food law) decide what may be made and
+    // sold, and whether it is registered, permitted or neither; a food establishment's permit, its plan review and its
+    // certified manager are for a commercial kitchen. Texas's page says a local health department "may NOT regulate the
+    // production of food at a cottage food production operation", and one that sells food needing time or temperature
+    // control registers with DSHS; California's says CDPH "does not issue permits or register CFO's" and to contact the
+    // local environmental health department. The library has no home food forms yet, so the row names who decides.
+    if (homeFood && foodPlace) {
+      for (let k = rows.length - 1; k >= 0; k--) if (["food", "plan"].includes(roleOf(rows[k].f, rows[k].a)) || FOOD_MANAGER.test(rows[k].a.name.en)) rows.splice(k, 1);
+      const tx = code === "TX", localEh = code === "CA" && !!named;
+      const who = tx ? B("the Texas Department of State Health Services", "德州州卫生服务部") : localEh ? health : B(`${health.en}, or the state health or agriculture department in ${stEn}`, `${health.zh}，或${stZh}卫生或农业部门`);
+      rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "home-food", level: tx ? "state" : localEh ? healthLevel : "state",
+        name: B("Home food business registration or permit (cottage food), or your state's exemption", "家庭食品经营登记或许可（家庭厨房食品），或州的豁免"),
+        ask: who, agency: tx ? B("Texas Department of State Health Services", "德州州卫生服务部") : localEh ? health : B(`State health or agriculture department, ${stEn}`, `${stZh}卫生或农业部门`),
+        source: tx ? SRC_TX_COTTAGE : code === "CA" ? SRC_CA_COTTAGE : ask.source,
+        plain: tx ? B("Texas's cottage food law covers food made in a home kitchen: no city or county health department may regulate how it is made, and one that sells food needing time or temperature control for safety registers with DSHS. Odelia confirms what you make is on the law's list, and whether your city asks for a home occupation permit.", "德州家庭厨房食品法适用于在家庭厨房制作的食品：市或县卫生部门不得监管其制作，出售须控制时间或温度以保安全的食品的经营者须向州卫生服务部登记。Odelia 会核实您制作的食品是否在该法清单内，以及所在城市是否要求居家经营许可。")
+          : B("Food made in your own home kitchen and sold falls under your state's home food rules (a cottage food law, where it has one): they list what you may make and how you may sell it, and whether you register, need a permit or neither. Odelia confirms them for your address, and whether your city asks for a home occupation permit.", "在自家厨房制作并出售的食品适用州的家庭食品规定（如有，即家庭厨房食品法）：规定列明可制作的食品和销售方式，以及须登记、须取得许可还是均不需要。Odelia 会按您的地址核实，并确认所在城市是否要求居家经营许可。"),
+      }, today) });
+    }
     if (alcohol && !forms.some(f => f.needs?.alcohol && f.level !== "federal")) {
       const ag = (code && ALCOHOL_AGENCY[code]) ?? [`the ${stEn} alcoholic beverage control agency`, `${stZh}酒类管理机构`];
       rows.push({ order: 71, f: null, a: generic({
@@ -525,7 +558,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     }, today) });
     // the occupancy sign-off after a build-out: Texas cities license through the Certificate of Occupancy instead of a
     // business license (Houston, Dallas, Plano and Sugar Land all do); elsewhere the building office's final approval
-    if (code === "TX" && !info.local && segment !== "seller" && !mobile && !forms.some(f => /certificate of occupancy/i.test(f.title.en))) rows.push({ order: 62, f: null, a: generic({
+    if (code === "TX" && !info.local && segment !== "seller" && !mobile && !homeFood && !forms.some(f => /certificate of occupancy/i.test(f.title.en))) rows.push({ order: 62, f: null, a: generic({
       id: "occupancy", level: "city", name: B("Certificate of Occupancy", "占用证"), ask: B(localEn, localZh),
       agency: city ? B(localEn.replace(/^the /, ""), localZh) : B("Your city", "所在城市"), source: ask.source,
       plain: B("Texas cities rarely sell a business license, but most require a Certificate of Occupancy before a business moves in. Odelia confirms your city's.", "德州城市很少发放营业执照，但多数要求企业入驻前取得占用证。Odelia 会核实您所在城市的要求。"),
@@ -752,7 +785,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const layers: Record<Level, number> = { federal: 0, state: 0, county: 0, city: 0 };
   for (const a of apps) layers[a.level]++;
   // beyond the permits to open: the conditional filings, the labels, the workplace rules and what an agency decides
-  const have = haveOf(what, segment, needs, { manufactures: o.manufactures, online: o.online, mobile });
+  const have = haveOf(what, segment, needs, { manufactures: o.manufactures, online: o.online, mobile, home: homeFood });
   const also = alsoFor({ places, segment, have, today });
   return {
     apps, deadlines, projectedOpen, segment, food, country, places, local: info.local,

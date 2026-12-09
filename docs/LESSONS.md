@@ -5973,3 +5973,24 @@ so a cake or a sausage was never in it, and nothing read the words around a food
   in nearly every word it forms (茶, 食, 餐) is matched alone, with its exceptions (茶几, 茶具) in `NOT_FOOD_PLACE`.
 - A new food kind is checked both ways: the food it sells reads as food, and a business with the same word that sells
   none reads as none (the "food words:" properties).
+
+## 2026-12-09: a home baker in Houston was told to get a buildout permit and a certificate of occupancy
+
+**What happened.** Planned for a home bakery, a cottage food business, a 私房蛋糕 or "I sell tamales out of my house",
+Odelia listed a bakery's steps at every one of 29 US places: a commercial food permit, a food plan review, a food manager
+certificate, a building or buildout permit, a certificate of occupancy and a sign permit. In Texas, whose cottage food
+law says a local health department "may NOT regulate the production of food at a cottage food production operation",
+she sent a home baker to the city for a food dealer's permit.
+
+**Why.** A plan was built from what a business sells, never from where it is made. The food truck fix had just taught
+the plan that a vehicle has no premises; nothing said that a home kitchen isn't a commercial one either, so the words
+"home" and "cottage" were read as no more than part of a bakery's name.
+
+**Rules.**
+- Where the food is made is read alongside what it is: food made in the owner's own home kitchen in the US
+  (`homeKitchen`) gets the state's home food step in place of a commercial kitchen's permits, and the building's own
+  steps leave its plan (`HOME_LEFT_OUT`, every US step of `FIXED_PREMISES`, read through the plans by `test:lessons`).
+- A word that names a home but not the owner's kitchen (a nursing or funeral home, home goods, a home kitchen supply
+  store, "my home town") stays as it was, and each such word is a case in the "home kitchen:" properties.
+- Abroad nothing changes until a country's own page is read: a step left out of a plan needs the agency's own sentence,
+  as the Texas one has.
