@@ -133,7 +133,7 @@ en:{
  "how.h":"Mapped by Odelia. Filed by Odelia.",
  "lm.plan":"Plan", "lm.wallet":"Renewal calendar",
  "st.label":"Where are you opening?", "st.ph":"Where are you opening? e.g. Los Angeles", "st.btn":"Get my plan",
- "q.step":"Step {n} of 3", "q.0t":"Where are you opening?", "q.0s":"A city and state, or a country. Three quick questions, under a minute.", "q.0ph":"e.g. Los Angeles, CA", "q.1t":"What are you opening?", "q.1a":"Industry", "q.1b":"Headquarters", "q.1ph":"Which country?", "q.2t":"When, and how many?", "q.2a":"Target opening", "q.2b":"Locations in the next 12 months", "q.3t":"Where should we send your plan?", "q.prev":"Your {m} plan will cover", "q.prevn":"The final list depends on your address and build-out.", "q.email":"Email", "q.wechat":"WeChat", "q.emailph":"name@company.com", "q.wechatph":"Your WeChat ID", "q.plang":"Plan language", "q.opt":"Add company details (optional)", "q.company":"Company", "q.site":"Website", "q.next":"Continue", "q.send":"Send me my plan", "q.errEmail":"Enter an email like name@company.com.", "q.errWechat":"Enter your WeChat ID (at least 5 characters).", "q.leaveT":"Leave before you get your plan?", "q.leaveP":"Your answers are saved on this device. You're {n} away from your plan.", "q.one":"one step", "q.many":"{n} steps", "q.keep":"Keep going", "q.leave":"Leave", "q.n3":"Walk through it with us if you'd like. No obligation.", "q.sample":"See a sample plan while you wait",
+ "q.step":"Step {n} of {t}", "q.0t":"Where are you opening?", "q.0s":"A city and state, or a country. Three quick questions, under a minute.", "q.0ph":"e.g. Los Angeles, CA", "q.1t":"What are you opening?", "q.1a":"Industry", "q.1b":"Headquarters", "q.1ph":"Which country?", "q.2t":"When, and how many?", "q.2a":"Target opening", "q.2b":"Locations in the next 12 months", "q.3t":"Where should we send your plan?", "q.prev":"Your {m} plan will cover", "q.prevn":"The final list depends on your address and build-out.", "q.email":"Email", "q.wechat":"WeChat", "q.emailph":"name@company.com", "q.wechatph":"Your WeChat ID", "q.plang":"Plan language", "q.opt":"Add company details (optional)", "q.company":"Company", "q.site":"Website", "q.next":"Continue", "q.send":"Send me my plan", "q.errEmail":"Enter an email like name@company.com.", "q.errWechat":"Enter your WeChat ID (at least 5 characters).", "q.leaveT":"Leave before you get your plan?", "q.leaveP":"Your answers are saved on this device. You're {n} away from your plan.", "q.one":"one step", "q.many":"{n} steps", "q.keep":"Keep going", "q.leave":"Leave", "q.n3":"Walk through it with us if you'd like. No obligation.", "q.sample":"See a sample plan while you wait",
  "resume":"Finish your {m} plan",
  "mbar.r":"Finish your plan, step {n} of 4", "mbar.b":"Get my plan", "mbar.rb":"Continue",
  "map.h":"Where we work", "map.sub":"From São Paulo to Nairobi to Kuala Lumpur, one team files the paperwork. Pick a market to see what opening there takes.", "map.us":"United States", "map.world":"Worldwide", "map.s1":"US states covered", "map.s2":"countries covered", "map.desc":"Map of markets where Placetta handles compliance", "map.pick":"Choose a market", "map.prompt":"Pick a state or country to start a plan there.", "map.go":"Get your free plan for {m}", "map.t1":"Deepest coverage", "map.t2":"Full coverage", "map.t3":"Growing coverage", "map.t4":"Covered",
@@ -240,7 +240,7 @@ zh:{
  "how.h":"由 Odelia 梳理，由 Odelia 申报。",
  "lm.plan":"开店计划", "lm.wallet":"续期日历",
  "st.label":"您要在哪里开店？", "st.ph":"您要在哪里开店？例如：洛杉矶", "st.btn":"获取计划",
- "q.step":"第 {n} 步，共 3 步", "q.0t":"您要在哪里开店？", "q.0s":"城市和州，或国家。共 3 个简单问题，不到一分钟。", "q.0ph":"例如：加州洛杉矶", "q.1t":"您要开什么店？", "q.1a":"行业", "q.1b":"总部所在地", "q.1ph":"哪个国家？", "q.2t":"什么时候开？开几家？", "q.2a":"目标开业时间", "q.2b":"未来 12 个月门店数", "q.3t":"计划发到哪里？", "q.prev":"您的{m}开店计划将包括", "q.prevn":"最终清单取决于具体地址和装修情况。", "q.email":"邮箱", "q.wechat":"微信", "q.emailph":"name@company.com", "q.wechatph":"您的微信号", "q.plang":"计划语言", "q.opt":"补充公司信息（选填）", "q.company":"公司名称", "q.site":"网站", "q.next":"继续", "q.send":"把计划发给我", "q.errEmail":"请输入有效邮箱，例如 name@company.com。", "q.errWechat":"请输入微信号（至少 5 个字符）。", "q.leaveT":"还没拿到计划，确定要离开吗？", "q.leaveP":"您的回答已保存在本设备上。距离拿到计划只差 {n}。", "q.one":"1 步", "q.many":"{n} 步", "q.keep":"继续填写", "q.leave":"离开", "q.n3":"如有需要，我们可以和您一起逐项讲解，不附带任何义务。", "q.sample":"等待期间，先看看示例计划",
+ "q.step":"第 {n} 步，共 {t} 步", "q.0t":"您要在哪里开店？", "q.0s":"城市和州，或国家。共 3 个简单问题，不到一分钟。", "q.0ph":"例如：加州洛杉矶", "q.1t":"您要开什么店？", "q.1a":"行业", "q.1b":"总部所在地", "q.1ph":"哪个国家？", "q.2t":"什么时候开？开几家？", "q.2a":"目标开业时间", "q.2b":"未来 12 个月门店数", "q.3t":"计划发到哪里？", "q.prev":"您的{m}开店计划将包括", "q.prevn":"最终清单取决于具体地址和装修情况。", "q.email":"邮箱", "q.wechat":"微信", "q.emailph":"name@company.com", "q.wechatph":"您的微信号", "q.plang":"计划语言", "q.opt":"补充公司信息（选填）", "q.company":"公司名称", "q.site":"网站", "q.next":"继续", "q.send":"把计划发给我", "q.errEmail":"请输入有效邮箱，例如 name@company.com。", "q.errWechat":"请输入微信号（至少 5 个字符）。", "q.leaveT":"还没拿到计划，确定要离开吗？", "q.leaveP":"您的回答已保存在本设备上。距离拿到计划只差 {n}。", "q.one":"1 步", "q.many":"{n} 步", "q.keep":"继续填写", "q.leave":"离开", "q.n3":"如有需要，我们可以和您一起逐项讲解，不附带任何义务。", "q.sample":"等待期间，先看看示例计划",
  "resume":"完成您的{m}开店计划",
  "mbar.r":"完成您的计划（第 {n}/4 步）", "mbar.b":"获取计划", "mbar.rb":"继续",
  "map.h":"业务覆盖", "map.sub":"从圣保罗到内罗毕，再到吉隆坡，同一支团队为您办妥所有手续。选择一个市场，看看在当地开业需要哪些手续。", "map.us":"美国", "map.world":"全球", "map.s1":"个美国州", "map.s2":"个国家和地区", "map.desc":"快哉提供合规服务的市场地图", "map.pick":"选择市场", "map.prompt":"点击任意州或国家，开始规划在当地开店。", "map.go":"获取{m}免费开店计划", "map.t1":"覆盖最深", "map.t2":"全面覆盖", "map.t3":"覆盖扩展中", "map.t4":"已覆盖",
@@ -470,7 +470,7 @@ function applyStatic(){
   applyPh();
   document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   document.querySelectorAll(".lgt [data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-  document.getElementById("lCur").textContent = lang === "zh" ? "中文" : "EN";
+  const lCur = document.getElementById("lCur"); if (lCur) lCur.textContent = lang === "zh" ? "中文" : "EN";
   document.querySelectorAll("a[data-legal]").forEach(a => { a.href = a.dataset.legal + "?lang=" + lang; });
 }
 const phS = matchMedia("(max-width:639px)");
@@ -501,7 +501,10 @@ function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang]
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
 function applyAll(){ if (typeof mnRender === "function") { mnRender(); mnReady(); } applyStatic(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
 function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
-document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); document.getElementById("lMenu").hidden = true; document.getElementById("lBtn").setAttribute("aria-expanded","false"); }));
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); const m = document.getElementById("lMenu"), lb = document.getElementById("lBtn"); if (m) m.hidden = true; if (lb) lb.setAttribute("aria-expanded","false"); }));
+// the footer's language picker (site/locale.js): English or Chinese switch the page's own words; the 33 others are
+// translated over the English, so the page goes to English under them
+document.addEventListener("placetta:lang", e => { const ui = e.detail && e.detail.ui; if (ui === "en" || ui === "zh") setLang(ui); });
 document.getElementById("lBtn")?.addEventListener("click", e => { const m = document.getElementById("lMenu"); m.hidden = !m.hidden; e.currentTarget.setAttribute("aria-expanded", String(!m.hidden)); });
 
 /* ============ video-style sample plan ============ */
@@ -841,7 +844,7 @@ const OPENINGS = [["3m","Within 3 months","3 个月内"],["6m","3 to 6 months","
 const LOCS = ["1",["2–5","2 to 5","2 至 5"],["6–20","6 to 20","6 至 20"],"20+"];   // values stay as the lead form sends them
 const CHK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4D73A3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const blankQ = () => ({market:"", industry:"", hq:"", hqOther:"", opening:"", locations:"", contact:"", email:"", wechat:"", company:"", website:"", plang:""});
-let Q = blankQ(), qStep = 0, submitted = false, source = "unknown", lastFocus = null, leaveShown = false, errShown = false;
+let Q = blankQ(), qStep = 0, presetWhere = false, submitted = false, source = "unknown", lastFocus = null, leaveShown = false, errShown = false;
 const modal = document.getElementById("modal");
 const audienceOf = s => s === "cn" ? "chinese_brands" : "general";
 const marketLabel = () => { const m = MARKETS.find(x => x[0] === Q.market); return m ? m[L()] : Q.market; };
@@ -862,11 +865,13 @@ function contactOk(){
 }
 function chips(key, arr){ return `<div class="qchips" role="group">${arr.map(a => { const v = Array.isArray(a) ? a[0] : a; const lab = Array.isArray(a) ? (a.length === 2 ? a[L()] : a[1 + L()]) : a; return `<button type="button" data-k="${key}" data-v="${esc(v)}" aria-pressed="${Q[key] === v}">${lab}</button>`; }).join("")}</div>`; }
 
-// what the plan covers, from the answers so far: shown before the email, and again as the plan itself after it
+// what the plan covers, from the answers so far: shown before the email, and again as the plan itself after it. Worded
+// for any country: until 2026-12-04 a Hong Kong plan "covered" state registration and a certificate of occupancy
+// (Placetta QA). scripts/prevention-test.ts checks every item reads true outside the US.
 function planItems(){
-  const items = [["State registration and tax accounts","州注册与税务账户"],["City business license","市营业执照"]];
+  const items = [["Business and tax registration","企业与税务登记"],["Local business license","当地营业执照"]];
   if (Q.industry === "fb") items.push(["Health permit","卫生许可"],["Liquor license, if you serve alcohol","酒类执照（如供应酒精饮料）"]);
-  items.push(["Fire and building permits","消防与建筑许可"],["Sign permit","招牌许可"],["Zoning and certificate of occupancy","区划与使用许可证"]);
+  items.push(["Fire and building permits","消防与建筑许可"],["Sign permit","招牌许可"],["Zoning and occupancy approval","区划与使用审批"]);
   if (Q.hq && Q.hq !== "us") items.push(["Foreign-ownership checks on your lease","外资租赁限制核查"]);
   items.push(["Timeline, order and government fees","时间表、顺序和政府规费"]);
   return items;
@@ -928,12 +933,19 @@ function qHTML(){
       <div class="qfoot"><a class="btn b-soft" href="/sample-plan" data-sec="sample" data-close>${t("q.sample")}</a><button type="button" class="btn b-ink" data-close>${t("done.btn")}</button></div></div>`;
 }
 
+/** The step a person sees, counted over the screens they will actually see: 3 (where, what, where to send), or 2 when
+ *  a market button already answered "where". Until 2026-12-04 a market button opened the form at "Step 2 of 3", so
+ *  step 1 looked skipped (Placetta QA). scripts/prevention-test.ts runs this function. */
+function stepNumber(step, presetWhere){
+  const n = step >= 3 ? 3 : step + 1;
+  return presetWhere && step >= 1 ? { n: n - 1, of: 2 } : { n, of: 3 };
+}
 function renderStep(){
   const done = qStep > 3;
   document.getElementById("qBody").innerHTML = qHTML();
-  const shown = qStep >= 3 ? 3 : qStep + 1;   // 3 steps: where, what, where to send
-  document.getElementById("qBar").style.width = (done ? 100 : ((shown - 1) / 3) * 100 + 6) + "%";
-  document.getElementById("qStep").textContent = done ? "" : t("q.step").replace("{n}", shown);
+  const { n: shown, of } = stepNumber(qStep, presetWhere);
+  document.getElementById("qBar").style.width = (done ? 100 : ((shown - 1) / of) * 100 + 6) + "%";
+  document.getElementById("qStep").textContent = done ? "" : t("q.step").replace("{n}", shown).replace("{t}", of);
   document.getElementById("qBack").disabled = qStep === 0 || done;
   const f = document.querySelector('#qBody input:not([type=hidden])');
   if (qStep === 0 || (qStep === 3)) setTimeout(() => { const el = qStep === 0 ? document.getElementById("q-market") : document.getElementById("q-contact"); if (el && innerWidth >= 640) el.focus(); }, 60);
@@ -942,6 +954,7 @@ function refreshNext(){ const b = document.querySelector("#qBody [data-next]"); 
 function go(n){
   if (n === 2) n = n > qStep ? 3 : 1;   // "When, and how many?" moved into the optional details (founder, 2026-11-01)
   if (n > qStep) track("form_step_complete", {step: qStep + 1, source});
+  if (n === 0) presetWhere = false;
   qStep = n; errShown = false; save(); renderStep();
   track("form_step_view", {step: Math.min(qStep + 1, 5), source});
 }
@@ -1043,7 +1056,8 @@ function openForm(src, preset){
   if (submitted && qStep > 3){ Q = blankQ(); qStep = 0; submitted = false; try { localStorage.removeItem("placetta-sent"); } catch(e){} }
   if (qStep <= 3) submitted = false;
   const resumed = qStep > 0 && !preset;
-  if (preset){ Q.market = preset; if (qStep < 1) qStep = 1; save(); }
+  presetWhere = false;
+  if (preset){ Q.market = preset; if (qStep < 1){ qStep = 1; presetWhere = true; } save(); }
   document.getElementById("qLeave").hidden = true;
   modal.hidden = false; document.body.style.overflow = "hidden";
   renderStep(); updateMbar();

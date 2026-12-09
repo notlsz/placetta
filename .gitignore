@@ -56,3 +56,6 @@ qa-out/
 .ear-cache/
 registry-proposals.md
 .rp.mjs
+# the screens' English catalog for the 33 other languages (scripts/i18n-catalog.mjs), written on every build
+site/i18n/
+supabase/functions/i18n/catalog.json

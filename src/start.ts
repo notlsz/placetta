@@ -15,6 +15,7 @@ import { I129_BY_HAND, I129_ID } from "./forms/visa";
 import { VISA_PORTAL_OF } from "./forms/visaPortals";
 import { domainOf } from "./agentCore";
 import type { Application, CheckItem, Field, Status, Workspace } from "./model";
+import { carryForward, renewalName } from "./renewCarry";
 import { runway, type RunwayItem } from "./runway";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, handling, visaCountryName, visaRoutes, type Purpose, type VisaOption } from "./visas";
 import { WORLD_COUNTRIES } from "./visas/countries";
@@ -248,12 +249,13 @@ export function startRenewals(w: Workspace, ids: string[], today: string): { ws:
   for (const x of renewable(w, today).filter(r => ids.includes(r.id))) {
     const old = ws.apps.find(a => a.id === x.app);
     if (!old) continue;
-    const from = B(`From your last ${old.name.en}`, `来自上一次的${old.name.zh}`);
-    const fields: Field[] = old.fields.map(f => ({ id: f.id, label: f.label, value: f.value, ...(isBlank(f.value) ? {} : { from }) }));
+    // last time's answers, the form's own "renewal" choice, and nothing that belongs to last time's filing (src/renewCarry.ts)
+    const c = carryForward(old, old.fields.map(f => ({ id: f.id, label: f.label, value: "" })), { official: old.official });
+    const fields: Field[] = c.fields.map(f => (isBlank(f.value) && c.store.has(f.id) ? c.store.get(f.id)! : f));
     const checklist: CheckItem[] = [];
-    const id = freshId(ws, `${old.id}-renewal`);
+    const id = freshId(ws, `${old.id.replace(/(-renewal-\d+)+$/, "")}-renewal`);
     const app: Application = {
-      id, name: B(`${old.name.en}: renewal`, `${old.name.zh}：续期`), agency: old.agency, level: old.level, status: statusOf(fields, checklist),
+      id, name: renewalName(old.name), agency: old.agency, level: old.level, status: statusOf(fields, checklist),
       next: B(`Renews ${fmtDay(x.date, "en", true)}. Check what changed since last time, then approve.`, `${fmtDay(x.date, "zh", true)}续期。请核对自上次以来的变化，然后批准。`),
       fees: old.fees.map(f => ({ ...f })), ...(old.currency ? { currency: old.currency } : {}), feeNote: old.feeNote, est: old.est, source: old.source, form: old.form,
       ...(old.official ? { official: old.official } : {}), ...(old.plain ? { plain: old.plain } : {}), renews: old.renews, fields, checklist, renewalOf: old.id,
