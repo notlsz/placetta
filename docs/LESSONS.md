@@ -8010,3 +8010,24 @@ The sample, Find licenses and the plan all go by this reader, so each got the US
   (the listed cities and src/geo/allCountries.ts's big cities no US town shares a name with), or that country's own
   province code right before it, makes the place that country, not the US state with the same code.
 - Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
+## 2026-12-09: the six's first night: "EIN" on a Macau shop's Home, and the sample walk without /locale.js
+
+**What happened.** The nightly flow walk at 2ff7810f5 failed twice over. `test:abroad` found "EIN" on Home for all 38
+sign-ups abroad (Macau, Shenzhen, Shanghai, Wuhan, Reykjavik, Seoul): the new EIN start, offered to every business, with
+the trademark, patent and ITIN starts beside it, all four US filings. And `test:qa:sample` counted a 404 for /locale.js
+on every Chinese flow: the 35 languages (05943d382) load /locale.js on every page, and the walk's sample server (round
+3's `--serve-sample`) linked only the fonts, hant.js and vendor/.
+
+**Why.** Neither walk is in `npm run test:ci-local`: they run at night, so the push's 62 suites passed. The starts were
+built and checked on the sample, a US tea shop; no Home abroad was opened. The sample server listed by hand what
+production serves beside the app, and the list went stale the day another change added a file to it.
+
+**The guards.** `usBusiness` (src/start.ts): the trademark, patent, EIN and ITIN starts are offered only to a business
+with a place in the US, or with none on record; `npm run test:start` "a business whose every place is abroad isn't:
+Macau, Shenzhen, Reykjavik, Shanghai and Wuhan"; `npm run test:abroad`, 38 of 38. The walk's sample server links
+locale.js and i18n/ as vite.config.ts serves them; the sample walk's Home and Settings flows have 0 findings.
+
+**Rules.**
+- A change to Home, Licenses or anything every workspace shows runs `npm run test:abroad` before the push: it isn't in
+  CI.
+- A start, a step or a line that is one country's filing is offered by that country's rule, never to everyone.

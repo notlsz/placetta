@@ -7,7 +7,7 @@ import { isBlank } from "../src/core";
 import { BY_HAND } from "../src/guard";
 import { formById, formsFor } from "../src/forms/registry";
 import { I129_BY_HAND, I129_ID } from "../src/forms/visa";
-import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, TM_ATTORNEY, TM_OWNER, typedStart, visaChoices, visaForm } from "../src/start";
+import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, TM_ATTORNEY, TM_OWNER, typedStart, usBusiness, visaChoices, visaForm } from "../src/start";
 import { majorIn } from "../src/licenses";
 import { MAJOR } from "../src/licenses/major";
 import { coreFields } from "../src/live";
@@ -235,6 +235,11 @@ console.log("\nEIN, ITIN and patents from Home (the founder, 2026-12-09: all six
   // the fees are the USPTO's own row, as the library quotes it
   const row = MAJOR.find(m => m.id === "us-patent")!.more!.map(x => x.proof.quote).find(q => /Provisional application filing fee/.test(q))!;
   ok(row === `Provisional application filing fee ${PATENT_FEES.none}.00 ${PATENT_FEES.small}.00 ${PATENT_FEES.micro}.00`, "the three fees are the fee schedule's own row", row);
+  // the US filings are offered to a business in the US only (the abroad walk, 2026-12-09: "EIN" on a Macau shop's Home)
+  const at = (...addrs: string[]) => { const w = ws(); w.facts = w.facts.filter(x => !/address|storefront|location/i.test(x.label.en)); w.stores = addrs.map((a, k) => ({ ...clone(SAMPLE.stores![0]), id: "s" + k, address: a })); return w; };
+  const none = ws(); none.facts = none.facts.filter(x => !/address|storefront|location/i.test(x.label.en)); none.stores = [];
+  ok(usBusiness(ws()) && usBusiness(none) && usBusiness(at("澳門新馬路 1 號", "100 N First St, San Jose, CA 95113")), "a business with a place in the US, or no place on record, is offered them");
+  ok(!usBusiness(at("澳門新馬路 1 號")) && !usBusiness(at("深圳市南山区科技园")) && !usBusiness(at("Reykjavik, Iceland")) && !usBusiness(at("Shanghai, China", "Wuhan, China")), "a business whose every place is abroad isn't: Macau, Shenzhen, Reykjavik, Shanghai and Wuhan");
   // and a question about patents finds the rule; one about the Patent and Trademark Office's trademarks doesn't
   ok(majorIn("how do I file a patent for my invention").some(m => m.id === "us-patent") && majorIn("如何申请专利").some(m => m.id === "us-patent"), "a patent question finds who may file and what it costs");
   ok(!majorIn("register our name with the US Patent and Trademark Office").some(m => m.id === "us-patent") && !majorIn("美国专利商标局注册商标").some(m => m.id === "us-patent"), "a trademark question naming the Patent and Trademark Office isn't read as a patent");
