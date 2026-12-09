@@ -611,6 +611,19 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
         plain: B("Selling beer, wine or spirits takes a license, often from both the state and the city or county. Odelia confirms the agency and the license type for your place.", "销售啤酒、葡萄酒或烈酒须取得执照，通常须同时取得州和市或县的批准。Odelia 会核实您所在地的机构和执照类型。"),
       }, today) });
     }
+    // a store that sells cigarettes, other tobacco or vapes: most states license each location (src/forms/sectors.ts names
+    // Texas, California, New York, Illinois, Florida and Washington from their own pages); elsewhere the row names who to
+    // ask rather than leave the main licence out (Dec 9: a smoke shop or a vape shop got no tobacco licence anywhere)
+    const smokes = (["tobacco", "vapes"] as const).filter(k => needs[k]);
+    if (smokes.length && !forms.some(f => f.level === "state" && smokes.some(k => f.needs?.[k] || f.anyOf?.includes(k)))) {
+      const sold = smokes.length === 2 ? B("tobacco and vapor", "烟草和蒸气产品") : smokes[0] === "tobacco" ? B("tobacco", "烟草") : B("vapor product", "蒸气产品");
+      rows.push({ order: 73, f: null, a: generic({
+        id: "tobacco-retailer", level: "state", name: B(`${st ? stEn : "State"} ${sold.en} retailer license, if one is required`, `${stZh}${sold.zh}零售执照（如需）`),
+        ask: B(`${st ? `the ${stEn}` : "your state's"} agency that licenses ${sold.en} sellers (often the revenue department)`, `${stZh}负责${sold.zh}销售许可的机构（通常为税务部门）`),
+        agency: B(`${st ? stEn : "State"} ${sold.en} retailer licensing`, `${stZh}${sold.zh}零售许可机构`), source: SRC_SBA,
+        plain: B("Most states license each store that sells cigarettes, other tobacco or vapes, and many cities and counties add a permit of their own. Sales are to people 21 and older under federal law. Odelia confirms which apply at your address.", "多数州要求销售香烟、其他烟草或电子烟的每家商店取得执照，许多市县另有许可。根据联邦法律，只能向 21 岁及以上人士销售。Odelia 会核实您地址适用的要求。"),
+      }, today) });
+    }
     // the local license: named in the library for the cities it covers; Texas cities mostly have none; elsewhere the row
     // names the city (or, unincorporated, the county) Odelia confirms with, and the zoning or use sign-off many ask first
     // a Florida county's business tax receipt comes on top of the city's, so inside a city it doesn't stand in for the

@@ -53,6 +53,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   wood?: boolean; upholstered?: boolean; clothingStorage?: boolean;
   bedding?: boolean; cleaning?: boolean; antimicrobial?: boolean; meat?: boolean; canned?: boolean;   // what it makes, imports or sells (src/forms/states/products.ts)
   salon?: boolean; autoRepair?: boolean; devices?: boolean; manufactures?: boolean; office?: boolean;   // the landing page's sectors (src/forms/sectors.ts)
+  tobacco?: boolean; vapes?: boolean;   // sells cigarettes, cigars or other tobacco (a smoke shop, a cigar lounge, a hookah lounge), or e-cigarettes and vapor products (a vape shop): the state's tobacco or vapor retailer licence (src/forms/sectors.ts)
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)

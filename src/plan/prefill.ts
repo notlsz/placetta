@@ -20,6 +20,7 @@ import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { FURNITURE } from "../forms/furniture";
+import { smokes } from "../forms/sectors";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
 import { daysFromNow, money } from "../time";
@@ -53,7 +54,7 @@ const CJK = /[㐀-鿿豈-﫿]/;
 
 /* --------------------------------------------------------------- the kind of business */
 
-type Kind = { key: string; activity: string; sells: string; naics?: [string, string]; irs: string; food: boolean; prepares: boolean };
+type Kind = { key: string; activity: string; sells: string; naics?: [string, string]; irs: string; food: boolean; prepares: boolean; tobacco?: boolean };
 /** What it is, in the words an official form wants (in English, whatever language the line was typed in). */
 const KINDS: [RegExp, Kind][] = [
   // furniture first: a "coffee table" or "bar stool" brand isn't a food business (src/forms/furniture.ts)
@@ -91,6 +92,11 @@ const RETAIL: Kind = { key: "retail", activity: "Retail store", sells: "Retail g
 // forms as a snack bar, NAICS 722515, and a noodle factory as a full-service restaurant)
 const FOOD_PLANT_KIND: Kind = { key: "foodplant", activity: "Food manufacturing", sells: "Packaged food", irs: "Manufacturing", food: true, prepares: true };
 const FOOD_WHOLESALE_KIND: Kind = { key: "foodwholesale", activity: "Food wholesale", sells: "Food sold to stores and restaurants", irs: "Wholesale-other", food: true, prepares: false };
+// a shop that sells tobacco or vapes (smokes, src/forms/sectors.ts): NAICS 459991 (until 2026-12-09 a smoke shop or a
+// vape shop went on the forms as a retail store with no code); a lounge or bar that serves them, and a 烟酒店 that sells
+// liquor too, keep their own kind
+const TOBACCO_KIND: Kind = { key: "tobacco", activity: "Tobacco and vape shop", sells: "Tobacco, e-cigarettes and smoking supplies", naics: ["459991", "Tobacco, Electronic Cigarette, and Other Smoking Supplies Retailers"], irs: "Retail", food: false, prepares: false };
+const SERVED_HERE = /\b(?:lounges?|bars?|clubs?|caf[eé]s?|bistros?|parlou?rs?)\b|吧|馆|会所|烟酒/i;
 export function kindOf(what: string): Kind {
   // a food kind only for a place the plan reads as food: "restaurant consulting" and "grill cleaning service" aren't
   // restaurants on a form (until Dec 9 each was, with the restaurants' NAICS code); a grocery is food and a shop both
@@ -98,8 +104,10 @@ export function kindOf(what: string): Kind {
   // restaurant, a bar or a food truck on a form (until Dec 9 the first and the last went on as full-service restaurants)
   const food = segmentOf(what) === "restaurant", product = CONDIMENT.test(what);
   const trade = foodTrade(what);
-  const k = trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND
+  const sm = smokes(what), smokeShop = (sm.tobacco || sm.vapes) && segmentOf(what) === "retail" && !SERVED_HERE.test(what);
+  const k0 = trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
     : KINDS.find(([re, x]) => re.test(what) && (food || !x.food || x.key === "grocery") && !(product && MEAL_KEYS.has(x.key)))?.[1] ?? RETAIL;
+  const k = sm.tobacco ? { ...k0, tobacco: true } : k0;
   // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise
   const own = what.trim().replace(/\s+/g, " ");
   return own && !CJK.test(own) && own.length <= 80 ? { ...k, activity: own.charAt(0).toUpperCase() + own.slice(1) } : k;
@@ -219,6 +227,9 @@ function line(f: FormField, c: Ctx): Answer {
   if (/^home-based business\?$/.test(l)) return a?.street ? { v: "No" } : null;
   if (/^prepackaged foods only\?$/.test(l)) return c.kind.prepares ? { v: "No" } : null;
   if (/food service\?$|serv(e|es|ing) food\?$/.test(l)) return { v: c.kind.food ? "Yes" : "No" };
+  // New York's sales tax registration asks it (DTF-17, line 43a): yes for a store that says it sells tobacco; anyone else
+  // answers it themselves, since a grocery or a gas station may well sell cigarettes
+  if (/^sells? cigarettes or tobacco\?$/.test(l) && c.kind.tobacco) return { v: "Yes" };
   // the store's address, never anyone else's (the owner's home, an agent's office, the billing address)
   if (/address|premises|location|street|house number|^city$|^state(\/province)?$|^zip( code)?$|county|country iso|city, state|city\/st\/zip/.test(l)
     && !/owner|home|residen|responsible|agent|officer|member|manager|governing|billing|previous|prior|contractor|supplier|bookkeeper|books|records|foreign|shareholder|related|organizer|registered office|statutory|landlord|process|job|lessee|applicant|each location|period|office_|office address|sign|facade|incorporat|organization|formation|jurisdiction|if (different|any|applicable)|if not the same|counties/.test(ctx)) {

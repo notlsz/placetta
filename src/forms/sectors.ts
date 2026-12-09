@@ -15,6 +15,11 @@
 //                 York's money transmitter licence (read 2026-12-05, after the founder's QA report found a money transfer
 //                 business in New York and Hong Kong given no money licence at all); Hong Kong's MSO licence is in
 //                 src/forms/hkmo.json. Every other US state and country names its regulator to ask (src/plan/preview.ts)
+//   tobacco       sells cigarettes, cigars, pipe or hookah tobacco (a tobacconist, a cigar or hookah lounge, a smoke shop)
+//   vapes         sells e-cigarettes, vapes or e-liquid (a vape shop, a smoke shop): read 2026-12-09, after a sweep found
+//                 that a smoke shop or a vape shop got no tobacco or vapor licence anywhere (3 of 414 plans had one).
+//                 Texas, California, New York, Illinois, Florida and Washington are named here, each from the agency's
+//                 own page or the statute; every other US state names who to ask (src/plan/preview.ts)
 //
 // Left out, with the reason (docs/COVERAGE.md lists them too): EV charging sites (no official page read states a filing
 // the site itself makes beyond the electrical permit; California's Division of Measurement Standards describes type
@@ -79,6 +84,25 @@ const salon = (o: { id: string; where: string; form: string; title: [string, str
 });
 
 const MONEY_READ = "2026-12-05";
+const TOBACCO_READ = "2026-12-09";
+const SMOKE_SHOPS: Segment[] = ["retail", "restaurant"];
+const TX_TOBACCO = "https://comptroller.texas.gov/taxes/tobacco/tobacco-retailer-permit.php";
+const TX_ECIG = "https://comptroller.texas.gov/taxes/tobacco/e-cig-retailer-permit.php";
+const CA_TOBACCO = "https://cdtfa.ca.gov/taxes-and-fees/spctretailers.htm";
+const CA_TOBACCO_START = "https://cdtfa.ca.gov/taxes-and-fees/cigarette-and-tobacco-guides/retailer/getting-started.htm";
+const NY_DTF716 = "https://www.tax.ny.gov/pdf/current_forms/cigarette/dtf716i.pdf";
+const NY_DTF716_APPLY = "https://www.tax.ny.gov/bus/ads/webdtf716.htm";
+const NY_VAPOR = "https://www.tax.ny.gov/bus/vpt/";
+const IL_TOBACCO = "https://tax.illinois.gov/research/taxinformation/excise/tobacco.html";
+const FL_ABT = "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/";
+const FL_569 = "https://www.flsenate.gov/Laws/Statutes/2024/Chapter569/All";
+const WA_TOBACCO = "https://dor.wa.gov/manage-business/state-endorsements/cigarette-tobacco-and-vapor";
+const tobacco = (o: { id: string; where: string; form: string; title: [string, string]; agency: [string, string]; segments?: Segment[]; needs?: Needs; anyOf?: (keyof Needs)[];
+  how: [string, string]; plain: [string, string]; url: string; info: string; fee?: number | null; feeNote: [string, string]; quote: string }): OfficialForm => ({
+  id: o.id, form: o.form, title: B(o.title[0], o.title[1]), agency: B(o.agency[0], o.agency[1]), level: "state", where: o.where, segments: o.segments ?? SMOKE_SHOPS,
+  ...(o.needs ? { needs: o.needs } : {}), ...(o.anyOf ? { anyOf: o.anyOf } : {}), method: "online", order: 73, how: B(o.how[0], o.how[1]), plain: B(o.plain[0], o.plain[1]),
+  url: o.url, info: o.info, fee: o.fee ?? null, feeNote: B(o.feeNote[0], o.feeNote[1]), checked: "page", fields: [], proof: { read: o.info, quote: o.quote, checked: TOBACCO_READ },
+});
 const MONEY_SEGMENTS: Segment[] = ["restaurant", "retail", "seller", "warehouse"];
 const IRS_MSB = "https://www.irs.gov/businesses/small-businesses-self-employed/money-services-business-msb-information-center";
 const NY_DFS_MT = "https://www.dfs.ny.gov/apps_and_licensing/money_transmitters";
@@ -99,6 +123,100 @@ export const SECTOR_FORMS: OfficialForm[] = [
     url: "https://nmls.ressoftware.com/", info: NY_DFS_MT, fee: null, feeNote: B("Set by DFS and paid through NMLS; the department's application fees page lists the amounts.", "由纽约州金融服务局核定，经 NMLS 支付；具体金额见其申请费页面。"),
     checked: "page", fields: [],
     proof: { read: NY_DFS_MT, quote: "engage in the business of receiving money for transmission or transmitting the same, without a license therefor obtained from the superintendent", checked: MONEY_READ } },
+
+  /* ------------------------------------------------ tobacco and vapor sellers: the state's retailer licence ------------------------------------------------ */
+  tobacco({ id: "tx-cpa-tobacco-retailer", where: "TX", form: "Form AP-193, Texas Application for Retailer Cigarette, Cigar and/or Tobacco Products Permit",
+    title: ["Cigarette, cigar and tobacco retailer permit (Texas)", "香烟、雪茄和烟草零售许可（德州）"], agency: ["Texas Comptroller of Public Accounts", "德州审计长办公室"],
+    segments: ["retail", "restaurant", "seller"], needs: { tobacco: true },
+    how: ["Applied for online through the Comptroller's Webfile or on Form AP-193, before the first sale, for each place of business; each one also holds an active Texas sales tax permit. Selling online, by phone or by mail order needs it too.",
+      "在首次销售前通过审计长办公室的 Webfile 在线申请或填写 AP-193 表，每个营业地点一份；每个地点还须持有有效的德州销售税许可。网上、电话或邮购销售同样需要。"],
+    plain: ["Texas's permit to sell cigarettes, cigars or other tobacco at a store, online or from a vehicle.", "德州在商店、网上或车辆上销售香烟、雪茄或其他烟草的许可。"],
+    url: TX_TOBACCO, info: TX_TOBACCO,
+    feeNote: ["Set by the Comptroller's fee table, which depends on the month you apply. Odelia confirms it before you pay.", "按审计长办公室的收费表计算，金额取决于申请月份。付款前 Odelia 会确认。"],
+    quote: "Retailers who intend to sell, store, or make a delivery sale of cigarettes, cigars and/or tobacco products" }),
+  tobacco({ id: "tx-cpa-ecig-retailer", where: "TX", form: "Form AP-242, Texas Application for E-Cigarette Retailer Permit",
+    title: ["E-cigarette retailer permit (Texas)", "电子烟零售许可（德州）"], agency: ["Texas Comptroller of Public Accounts", "德州审计长办公室"],
+    segments: ["retail", "restaurant", "seller"], needs: { vapes: true },
+    how: ["Applied for online through the Comptroller's Webfile or on Form AP-242, before the first sale, for each place of business; a store that also sells cigarettes or tobacco holds both permits. Selling online, by phone or by mail order needs it too.",
+      "在首次销售前通过审计长办公室的 Webfile 在线申请或填写 AP-242 表，每个营业地点一份；同时销售香烟或烟草的商店须持有两项许可。网上、电话或邮购销售同样需要。"],
+    plain: ["Texas's permit to sell e-cigarettes and vapor products, separate from the cigarette and tobacco permit.", "德州销售电子烟和蒸气产品的许可，与香烟和烟草许可分开办理。"],
+    url: TX_ECIG, info: TX_ECIG,
+    feeNote: ["A two-year fee on the Comptroller's page, lower for a store that already holds the cigarette or tobacco permit. Odelia confirms it before you pay.", "审计长办公室页面列明两年期费用，已持有香烟或烟草许可的商店费用较低。付款前 Odelia 会确认。"],
+    quote: "Retailers who intend to sell, store, or make a delivery sale of e-cigarette products to consumers in Texas must apply" }),
+  tobacco({ id: "ca-cdtfa-tobacco-retailer", where: "CA", form: "Cigarette and Tobacco Products Retailer's License (CDTFA online registration)",
+    title: ["Cigarette and tobacco products retailer license (California)", "香烟和烟草制品零售执照（加州）"], agency: ["California Department of Tax and Fee Administration (CDTFA)", "加州税务与费用管理局（CDTFA）"],
+    anyOf: ["tobacco", "vapes"],
+    how: ["Registered online with CDTFA before the first sale, one license for each retail location, renewed every year. Electronic cigarettes, vaping devices and e-liquid count as tobacco products, so a vape shop holds it too; the city or county may add a permit of its own.",
+      "首次销售前在 CDTFA 网上登记，每个零售地点一份执照，每年续期。电子烟、雾化设备和烟油属于烟草制品，因此电子烟店同样需要；所在市或县可能另有许可。"],
+    plain: ["California's license for each store that sells cigarettes, tobacco or vapes.", "加州对每家销售香烟、烟草或电子烟商店发放的执照。"],
+    url: CA_TOBACCO_START, info: CA_TOBACCO,
+    feeNote: ["An annual fee for each location, on CDTFA's tax rates page, not prorated. Odelia confirms it before you pay.", "每个地点按年收费，金额见 CDTFA 的税率页面，不按比例计算。付款前 Odelia 会确认。"],
+    quote: "every retailer who sells or will sell cigarettes or tobacco products in California is required to obtain" }),
+  tobacco({ id: "ny-dtf-tobacco-retail-dealer", where: "NY", form: "DTF-716, Application for Registration of Retail Dealers and Vending Machines for Sales of Cigarettes and Tobacco Products",
+    title: ["Retail dealer registration for cigarettes and tobacco (New York State)", "香烟和烟草零售商登记（纽约州）"], agency: ["New York State Department of Taxation and Finance", "纽约州税务与财政局"],
+    needs: { tobacco: true },
+    how: ["Applied for online in the Tax Department's Business Online Services once the business is registered for sales tax, with a separate registration for each business location, and renewed every year. It doesn't cover vapor products, which have their own registration.",
+      "企业完成销售税登记后，在税务局的 Business Online Services 网上申请，每个营业地点单独登记，每年续期。它不涵盖蒸气产品，后者须另行登记。"],
+    plain: ["New York State's registration for each store that sells cigarettes or other tobacco.", "纽约州对每家销售香烟或其他烟草商店的登记。"],
+    url: NY_DTF716_APPLY, info: NY_DTF716,
+    feeNote: ["Set by the Tax Department, paid with the application and not refunded. Odelia confirms it before you pay.", "由税务局确定，随申请缴纳，不予退还。付款前 Odelia 会确认。"],
+    quote: "Every new retail dealer of cigarettes or tobacco products in New York State" }),
+  tobacco({ id: "ny-dtf-vapor-dealer", where: "NY", form: "Vapor products dealer registration (Business Online Services)",
+    title: ["Vapor products dealer registration (New York State)", "蒸气产品经销商登记（纽约州）"], agency: ["New York State Department of Taxation and Finance", "纽约州税务与财政局"],
+    needs: { vapes: true },
+    how: ["Applied for online in the Tax Department's Business Online Services, after the sales tax registration and before the first sale, with a certificate for each retail or online location. A store registered for cigarettes and tobacco registers for vapor products too.",
+      "在完成销售税登记后、首次销售前，在税务局的 Business Online Services 网上申请，每个零售或网上地点一份证书。已登记销售香烟和烟草的商店也须登记蒸气产品。"],
+    plain: ["New York State's registration to sell e-cigarettes and other vapor products.", "纽约州销售电子烟和其他蒸气产品的登记。"],
+    url: NY_VAPOR, info: NY_VAPOR, fee: 300,
+    feeNote: ["$300 for each retail or online location, not refundable.", "每个零售或网上地点 300 美元，不予退还。"],
+    quote: "Any business currently selling vapor products at retail must be registered with the Tax Department" }),
+  tobacco({ id: "il-dor-tobacco-retailer", where: "IL", form: "Cigarette and Tobacco Products Retailer License (MyTax Illinois)",
+    title: ["Cigarette and tobacco products retailer license (Illinois)", "香烟和烟草制品零售执照（伊利诺伊州）"], agency: ["Illinois Department of Revenue", "伊利诺伊州税务局"],
+    anyOf: ["tobacco", "vapes"],
+    how: ["Registered through MyTax Illinois, with the annual fee paid electronically for each retail location. The same license covers electronic cigarettes.",
+      "通过 MyTax Illinois 登记，每个零售地点以电子方式缴纳年费。同一执照涵盖电子烟。"],
+    plain: ["Illinois's license for each store that sells cigarettes, tobacco or e-cigarettes.", "伊利诺伊州对每家销售香烟、烟草或电子烟商店发放的执照。"],
+    url: "https://mytax.illinois.gov/", info: IL_TOBACCO,
+    feeNote: ["An annual fee for each retail location, set by the Department. Odelia confirms it before you pay.", "每个零售地点按年收费，由税务局确定。付款前 Odelia 会确认。"],
+    quote: "the Cigarette Use Tax Act, or the Tobacco Products Tax Act must also obtain a Cigarette and Tobacco Products Retailer License." }),
+  tobacco({ id: "fl-abt-tobacco-retailer", where: "FL", form: "Retail tobacco products dealer permit",
+    title: ["Retail tobacco products dealer permit (Florida)", "烟草制品零售商许可（佛罗里达州）"],
+    agency: ["Florida Department of Business and Professional Regulation, Division of Alcoholic Beverages and Tobacco", "佛罗里达州商业与职业监管局酒类与烟草处"],
+    needs: { tobacco: true },
+    how: ["Applied for with the Division of Alcoholic Beverages and Tobacco, a separate permit for each place of business where tobacco products are sold, renewed every year.",
+      "向酒类与烟草处申请，每个销售烟草制品的营业地点须单独申请许可，每年续期。"],
+    plain: ["Florida's permit for each store that sells cigarettes or other tobacco.", "佛罗里达州对每家销售香烟或其他烟草商店发放的许可。"],
+    url: FL_ABT, info: FL_569,
+    feeNote: ["Set by the Division, within the cap the law sets. Odelia confirms it before you pay.", "由该处在法定上限内确定。付款前 Odelia 会确认。"],
+    quote: "Each person, firm, association, or corporation that seeks to deal, at retail, in tobacco products within this state" }),
+  tobacco({ id: "fl-abt-nicotine-retailer", where: "FL", form: "Retail nicotine products dealer permit",
+    title: ["Retail nicotine products dealer permit (Florida)", "尼古丁产品零售商许可（佛罗里达州）"],
+    agency: ["Florida Department of Business and Professional Regulation, Division of Alcoholic Beverages and Tobacco", "佛罗里达州商业与职业监管局酒类与烟草处"],
+    needs: { vapes: true },
+    how: ["Applied for with the Division of Alcoholic Beverages and Tobacco, a separate application for each place of business where nicotine products, such as e-cigarettes and e-liquid, are sold.",
+      "向酒类与烟草处申请，每个销售尼古丁产品（如电子烟和烟油）的营业地点须单独申请。"],
+    plain: ["Florida's permit for each store that sells vapes and other nicotine products.", "佛罗里达州对每家销售电子烟及其他尼古丁产品商店发放的许可。"],
+    url: FL_ABT, info: FL_569,
+    feeNote: ["Set by the Division. Odelia confirms it before you pay.", "由该处确定。付款前 Odelia 会确认。"],
+    quote: "Each person, firm, association, or corporation that seeks to deal, at retail, in nicotine products within the state" }),
+  tobacco({ id: "wa-dor-tobacco-retailer", where: "WA", form: "Cigarette retailer and tobacco products retailer endorsements (Business License Application)",
+    title: ["Cigarette and tobacco retailer endorsements (Washington)", "香烟和烟草零售背书（华盛顿州）"], agency: ["Washington Department of Revenue, Business Licensing Service", "华盛顿州税务局企业执照服务处"],
+    needs: { tobacco: true },
+    how: ["Added to the business license through the Department of Revenue's Business Licensing Service, online or by mail, for each location: a cigarette retailer endorsement, and a tobacco products retailer endorsement for other tobacco. The Liquor and Cannabis Board runs a criminal background check first.",
+      "通过税务局企业执照服务处在线或邮寄申请，为每个地点在营业执照上加注：香烟零售背书，以及销售其他烟草的烟草制品零售背书。酒类与大麻管理局会先进行犯罪背景调查。"],
+    plain: ["Washington's endorsements on the business license for each store that sells cigarettes or other tobacco.", "华盛顿州在营业执照上为每家销售香烟或其他烟草的商店加注的背书。"],
+    url: WA_TOBACCO, info: WA_TOBACCO, fee: 175,
+    feeNote: ["$175 for each endorsement; the tobacco products one is waived with the cigarette one at the same location.", "每项背书 175 美元；同一地点已有香烟背书的，免收烟草制品背书费用。"],
+    quote: "Required for each location where cigarettes are sold at retail." }),
+  tobacco({ id: "wa-dor-vapor-retailer", where: "WA", form: "Vapor product retailer endorsement (Business License Application)",
+    title: ["Vapor product retailer endorsement (Washington)", "蒸气产品零售背书（华盛顿州）"], agency: ["Washington Department of Revenue, Business Licensing Service", "华盛顿州税务局企业执照服务处"],
+    needs: { vapes: true },
+    how: ["Added to the business license through the Department of Revenue's Business Licensing Service for each location where vapor products are sold. It needs a physical location in Washington that isn't a residence.",
+      "通过税务局企业执照服务处，为每个销售蒸气产品的地点在营业执照上加注。须有位于华盛顿州且非住宅的实体地点。"],
+    plain: ["Washington's endorsement on the business license for each store that sells vapes.", "华盛顿州在营业执照上为每家销售电子烟的商店加注的背书。"],
+    url: WA_TOBACCO, info: WA_TOBACCO, fee: 175,
+    feeNote: ["$175; all three retailer endorsements applied for together at one location are $250.", "175 美元；同一地点同时申请三项零售背书共 250 美元。"],
+    quote: "Required for each location of a business where vapor products are sold at retail to consumers." }),
 
   /* ------------------------------------------------ beauty and personal care: the salon itself ------------------------------------------------ */
   salon({ id: "ca-bbc-establishment", where: "CA", form: "Application for Establishment License (Form F-BBC-05)", title: ["Barbering and cosmetology establishment license", "美容美发场所执照"],
@@ -305,10 +423,31 @@ const OFFICE = /\b(office|startup|software|saas|tech(nology)? (company|office|st
 /** Sends money, changes currency or cashes cheques: a remittance shop, a money transfer service, a currency exchange. */
 export const MONEY = /\bmoney (transfer|transmi(t|tt?er|ssion)|services?|exchange|changer|remittance)s?\b|\bremittance\b|\bcurrency exchange\b|\bforeign exchange (bureau|office|shop)\b|\bbureau de change\b|\bche(ck|que) cashing\b|汇款|匯款|货币兑换|貨幣兌換|找换|找換|兑换店|兌換店|金钱服务|金錢服務/i;
 
+/** Sells e-cigarettes, vapes or e-liquid: a vape shop, a vapor lounge, an e-cigarette store, a smoke shop (which sells both).
+ *  Not a vapor barrier, vapor blasting or a vapor recovery system. */
+export const VAPES = /\bvap(?:e|es|ing|or|our)\b(?! (?:barriers?|blast\w*|deposition|recovery|retarders?|degreas\w*|honing|lock|intrusion|mitigation))|\be-?cig(?:arette)?s?\b|\belectronic cigarettes?\b|\be-?liquids?\b|\be-?juices?\b|\bsmoke(?: (?:and|&|n'?) vape)? ?shops?\b|电子烟|雾化烟/i;
+/** Sells cigarettes, cigars, pipe or hookah tobacco: a tobacconist, a cigar shop or lounge, a hookah lounge, a smoke shop,
+ *  a 烟酒店. An e-cigarette is a vape, not a cigarette (VAPES). */
+export const TOBACCO = /\btobacco(?:nists?)?\b|\bcigars?\b|\bcigarettes?\b|\bsmoke(?: (?:and|&|n'?) vape)? ?shops?\b|\bhookahs?\b|\bshisha\b|\bnarghil(?:e|eh)s?\b|\bsnuff\b|烟草|香烟|卷烟|雪茄|水烟|烟酒|烟店|烟行|烟具/i;
+/** Names a smoking word without selling it: a smoke-free bar, a quit-smoking clinic, a cigar box guitar maker. */
+const NOT_SMOKES = /\b(?:tobacco|smoke|smoking|vape|vaping|nicotine|cigarette)[- ]free\b|\bno[- ](?:smoking|vaping|tobacco)\b|\banti[- ](?:smoking|vaping|tobacco)\b|\b(?:quit[- ](?:smoking|vaping)|(?:smoking|tobacco|vaping) cessation)\b|\bcigar[- ]box\b|\bcigar city\b|\btobacco road\b|\bcandy cigarettes?\b|\bcigarette (?:pants|jeans|trousers|skirts?)\b/gi;
+const E_CIG = /\be-?cig(?:arette)?s?\b|\belectronic cigarettes?\b|电子烟|雾化烟/gi;
+/** Makes, wholesales or works on them rather than selling to smokers: a cigar factory, a vape distributor, a hookah
+ *  repair shop, a cigar school or tour, a vape app. Its licences are another kind (TTB's manufacturer permit, a state's
+ *  distributor or wholesaler licence), not the store's. */
+const NOT_RETAIL = /\b(?:makers?|manufactur\w*|factor(?:y|ies)|plants?|farms?|growers?|distribut\w*|wholesal\w*|importers?|exporters?|brands?|repairs?|schools?|class(?:es)?|lessons|academ(?:y|ies)|tours?|apps?|software|consult\w*|marketing|agenc(?:y|ies)|photograph\w*|packaging|labels?|testing|labs?|laborator(?:y|ies)|law|lawyers?|attorneys?)\b|工厂|厂|批发|经销|分销|进口|出口|品牌|维修|培训|学校/i;
+/** What a business says it sells to smokers of tobacco and vapes: a smoke shop both, a vape shop vapes, a cigar lounge
+ *  tobacco; a maker, a wholesaler or a service neither (NOT_RETAIL). */
+export function smokes(what: string): { tobacco: boolean; vapes: boolean } {
+  const t = (what || "").replace(NOT_SMOKES, " ");
+  if (NOT_RETAIL.test(t)) return { tobacco: false, vapes: false };
+  return { tobacco: TOBACCO.test(t.replace(E_CIG, " ")), vapes: VAPES.test(t) };
+}
+
 /** The sector needs the words of a business name: a nail salon is `salon`, an auto body shop `autoRepair`, a medical
     device importer `devices`, a factory `manufactures`, a tech office or game studio `office`. */
-export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices"> {
-  const w = what || "";
-  return { ...(SALON.test(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
+export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices" | "tobacco" | "vapes"> {
+  const w = what || "", sm = smokes(w);
+  return { ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(SALON.test(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
     ...(MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w)) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !SALON.test(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

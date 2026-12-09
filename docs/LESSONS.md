@@ -7043,3 +7043,31 @@ it named. And Texas's food manufacturer license went to any food warehouse, Wisc
   statute's page turned our reader away), and whether a Texas food plant also needs the wholesale license; both stay on
   the plan, as for a food warehouse before. "Kitchen factory" and "Grill factory" still read as restaurants, as before.
 
+## 2026-12-09: a smoke shop or a vape shop got no tobacco or vapor retailer licence anywhere
+
+**What happened.** A sweep asked what Odelia plans for 24 tobacco and vape sellers (a smoke shop, a cigar shop, a
+hookah lounge, a vape shop, an e-cigarette store, a 烟草店, 雪茄吧 or 电子烟店) in 18 cities. None of the 432 plans had
+the state's tobacco or vapor retailer licence, the one licence every such store needs before its first sale. Texas
+wants a cigarette and tobacco retailer permit and a separate e-cigarette one, California a licence from the CDTFA, New
+York a retail dealer registration and a $300 vapor dealer registration, Illinois a retailer licence, Florida a permit
+from the Division of Alcoholic Beverages and Tobacco, Washington a $175 endorsement each. On the forms a smoke shop was
+a retail store with no NAICS code, and New York's sales tax registration left "sells cigarettes or tobacco?" for the
+owner. New York City's own tobacco dealer licence was in the registry but marked as a reference, so no plan showed it.
+
+**Why.** The registry had licences for what a business does to its premises and its food, and none for what it sells
+that the state licenses at retail other than alcohol. No need named tobacco or vapes, so no form could ask for them.
+
+**Rules.**
+- What a store sells that a state licenses at retail is a need read from its line (smokes in src/forms/sectors.ts:
+  tobacco, vapes), and each state's licence is a form with its own page and quote. A state not yet read gets a row that
+  says who to ask, as alcohol does, never nothing.
+- "Smoke" and "vapor" are words in other trades: a smokehouse, a smoke-free bar, a vapor barrier, a quit-smoking
+  clinic, a cigar box guitar or Cigar City take none (NOT_SMOKES). A maker, a wholesaler, a distributor, a school, a
+  repair shop or an app sells no tobacco at retail (NOT_RETAIL), and an e-cigarette is not a cigarette (E_CIG, and
+  电子烟 is not 烟店).
+- A shop that sells them is NAICS 459991 on the forms; a lounge or bar that serves them keeps its own kind.
+- Six properties check 10 tobacco, 5 vape and 4 combined sellers and 18 businesses that sell neither, in 10 cities,
+  the forms' NAICS code and New York's line 43a.
+- Not covered yet: New York City's electronic cigarette retail dealer licence, and the county and city tobacco permits
+  of San Francisco, Los Angeles, Chicago and others; tobacco and vapor licences abroad; a convenience store or gas
+  station, which may well sell cigarettes, isn't asked; a hookah or cigar lounge still gets a bar's alcohol steps.

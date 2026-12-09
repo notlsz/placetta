@@ -279,6 +279,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a smoke shop or a vape shop gets the state's tobacco or vapor retailer licence
+
+A sweep asked what Odelia plans for 24 tobacco and vape sellers (a smoke shop, a cigar shop, a hookah lounge, a vape
+shop, an e-cigarette store, a 烟草店, 雪茄吧 or 电子烟店) and 23 businesses that only sound like one (a BBQ smokehouse,
+a smoke-free bar, a vapor barrier installer, a cigar factory, a vape distributor) in 18 cities. On main 414 of 846
+plans were right, all of them the 414 that needed no licence: none of the 432 sellers got one. Now 846 of 846. Ten
+licences in six states, each read from the state's own page on 2026-12-09 (Texas's two Comptroller permits,
+California's CDTFA licence, New York's retail dealer and vapor dealer registrations, Illinois's retailer licence,
+Florida's two permits, Washington's two endorsements), and every other state a row that says who to ask; New York
+City's tobacco dealer licence, in the registry since November as a reference, now shows on a New York City tobacco
+plan, and says that the city caps it by community district (since February 24, 2018, from DCWP's page). On the forms a smoke shop or a vape shop is NAICS 459991, and New York's sales tax registration answers yes to
+selling tobacco. Across 6,854 business lines in 5 cities, 60 changed (each a cigar, hookah, vape or smoke business),
+only by gaining a tobacco or vapor licence; abroad nothing changed. Not covered: New York City's e-cigarette retail
+dealer licence, county and city tobacco permits (San Francisco, Los Angeles, Chicago), and a convenience store or gas
+station that sells cigarettes.
+
 ### 2026-12-09: a cookie factory or a food distributor gets the state's food license, not a restaurant's health permit
 
 A sweep asked what Odelia plans for 38 food makers and wholesalers (a cookie, noodle or tortilla factory, a food

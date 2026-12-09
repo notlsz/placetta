@@ -2117,6 +2117,49 @@ forEvery("documents: an employer registration is about staff, the employer ident
     has(w, c, id) === want || `${w} @ ${c}: ${id} ${want ? "missing" : "on the plan"}`);
 }
 
+// 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432
+// such plans across 18 cities). Texas, California, New York, Illinois, Florida and Washington now name theirs, read from
+// each state's own page; every other state gets a row that says who to ask. A maker, a wholesaler, a school or a
+// smoke-free bar gets none (src/forms/sectors.ts smokes)
+{
+  const TOB = ["Cigar shop", "Tobacconist", "Tobacco shop", "Cigar lounge", "Hookah lounge", "Shisha lounge", "烟草店", "雪茄吧", "水烟馆", "烟酒店"];
+  const VAPE = ["Vape shop", "E-cigarette store", "Vapor lounge", "E-liquid shop", "电子烟店"];
+  const BOTH = ["Smoke shop", "Smoke and vape shop", "Tobacco and vape shop", "Smoke & vape shop"];
+  const NOT = ["BBQ smokehouse", "Smoked meats restaurant", "Vapor barrier installer", "Smoking cessation clinic", "Smoke detector installer", "Cigar box guitar maker",
+    "Anti-vaping nonprofit", "Smoke-free bar", "Tobacco-free pharmacy", "Cigar factory", "Vape distributor", "Tobacco wholesaler", "E-liquid manufacturer",
+    "Hookah repair", "Cigar school", "Tobacco farm", "Vape app", "Cigar brand"];
+  const STATE = {
+    TX: [["tx-cpa-tobacco-retailer"], ["tx-cpa-ecig-retailer"]], CA: [["ca-cdtfa-tobacco-retailer"], ["ca-cdtfa-tobacco-retailer"]],
+    NY: [["ny-dtf-tobacco-retail-dealer"], ["ny-dtf-vapor-dealer"]], IL: [["il-dor-tobacco-retailer"], ["il-dor-tobacco-retailer"]],
+    FL: [["fl-abt-tobacco-retailer"], ["fl-abt-nicotine-retailer"]], WA: [["wa-dor-tobacco-retailer"], ["wa-dor-vapor-retailer"]],
+  } as Record<string, [string[], string[]]>;
+  const CITIES = ["Houston, TX", "Los Angeles, CA", "Buffalo, NY", "Chicago, IL", "Miami, FL", "Seattle, WA", "Atlanta, GA", "Denver, CO", "Phoenix, AZ", "Boston, MA"];
+  const ids = (w: string, c: string) => previewPlan(w, c).apps.map(a => a.official ?? a.id);
+  const SMOKE_IDS = new Set(Object.values(STATE).flat(2));
+  const smokeIds = (got: string[]) => got.filter(id => SMOKE_IDS.has(id) || /tobacco-retailer$/.test(id) || id === "nyc-tobacco-dealer");
+  const check = (w: string, c: string, tob: boolean, vape: boolean) => {
+    const st = c.split(", ")[1], got = ids(w, c), s = STATE[st];
+    const want = s ? [...(tob ? s[0] : []), ...(vape ? s[1] : [])] : [];
+    const miss = want.filter(id => !got.includes(id)), generic = got.some(id => /^pv-g-tobacco-retailer$/.test(id));
+    const extra = smokeIds(got).filter(id => !want.includes(id) && !(!s && generic && id === "pv-g-tobacco-retailer"));
+    const wrong = [miss.length && `missing ${miss.join(",")}`, !s && !generic && "no row for the state's licence", extra.length && `extra ${extra.join(",")}`].filter(Boolean);
+    return !wrong.length || `${w} @ ${c}: ${wrong.join("; ")}`;
+  };
+  const pairs = (lines: string[]) => lines.flatMap(w => CITIES.map(c => [w, c] as const));
+  forEvery("tobacco: a cigar shop, tobacconist, hookah lounge or 烟草店 gets the state's tobacco retailer licence (TX, CA, NY, IL, FL, WA by name, a row naming who to ask elsewhere), and no vapor licence it doesn't need", pairs(TOB), ([w, c]) => check(w, c, true, false));
+  forEvery("tobacco: a vape shop, e-cigarette store or 电子烟店 gets the state's vapor or e-cigarette retailer licence", pairs(VAPE), ([w, c]) => check(w, c, false, true));
+  forEvery("tobacco: a smoke shop or a smoke and vape shop gets both the tobacco and the vapor retailer licence", pairs(BOTH), ([w, c]) => check(w, c, true, true));
+  forEvery("tobacco: a smokehouse, a smoke-free bar, a vapor barrier installer, a cigar factory, a vape distributor, a cigar school or a tobacco farm sells no tobacco at retail: no retailer licence", pairs(NOT), ([w, c]) =>
+    !smokeIds(ids(w, c)).length || `${w} @ ${c}: ${smokeIds(ids(w, c)).join(",")}`);
+  forEvery("tobacco: a smoke shop or a vape shop is NAICS 459991 on the forms, and a hookah lounge or a cigar bar is not (it serves)", [["Smoke shop", true], ["Vape shop", true], ["烟草店", true], ["Hookah lounge", false], ["雪茄吧", false]] as const, ([w, want]) =>
+    ((kindOf(w).naics?.[0] === "459991") === want) || `${w}: ${kindOf(w).naics?.[0]}`);
+  forEvery("tobacco: New York's sales tax registration answers yes to selling cigarettes or tobacco for a tobacco shop, and leaves it for a vape-only shop", [["Tobacco shop", "Yes"], ["Smoke shop", "Yes"], ["Vape shop", undefined]] as const, ([w, want]) => {
+    const p = prefill(previewPlan(w, "Buffalo, NY", undefined, { entity: "Ember Goods LLC", today: "2026-12-09" }).apps, { what: w, where: "Buffalo, NY", legal: "Ember Goods LLC", owner: "Ana Lopez", today: "2026-12-09" });
+    const got = p.apps.find(a => a.official === "ny-dtf-17")?.fields.find(f => f.id === "tobacco")?.value;
+    return (got || undefined) === want || `${w}: "${got}"`;
+  });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
