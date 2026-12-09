@@ -134,6 +134,16 @@ console.log("\n# Every license on one line (Dec 9, round 2: name, time left, nex
   eq(filedRows([dl("b1", "2026-12-01", "estimate", btc.id)]).why?.en, "Decision was expected Dec 1", "a decision past its expected date says so");
   eq(filedRows([]).why, undefined, "with no expected date, a typical time too long for one line is left out");
   ok(ledger(ws(), today).every(r => !r.why || r.why.en.length <= 60), "no row's second line runs past a short line", ledger(ws(), today).filter(r => r.why && r.why.en.length > 60).map(r => r.why!.en));
+  // the overview shows each row's status beside its line, so no line repeats the status (Dec 9): an approved license
+  // says what comes after ("Issued. First sales tax return later this year"), a denied one what to do and who said no
+  const issued = app("x-seller", "Seller's permit", "卖家许可证", "approved", { next: B("Issued. First sales tax return later this year", "已签发，年内需提交首次销售税申报") });
+  const plain = app("x-plain", "Health permit", "卫生许可证", "approved");
+  const turned = app("x-den", "Sign permit", "招牌许可", "needs", { filed: { status: "rejected" } as never, next: B("Denied by the Department of Buildings. Appeal or fix and file again", "被纽约市建筑局驳回：上诉，或修改后重新提交"), fields: filled(2) });
+  const ov = ledger(ws({ apps: [...apps, issued, plain, turned] }), today), rowOf = (x: Application) => ov.find(r => r.app.id === x.id)!;
+  eq([rowOf(issued).now.en, rowOf(issued).now.zh], ["First sales tax return later this year", "年内需提交首次销售税申报"], "an approved license says what comes after, in its own words");
+  eq([rowOf(plain).now.en, rowOf(plain).now.zh], ["Nothing to do now", "目前无需操作"], "an approved license with nothing after says so");
+  eq([rowOf(turned).group, rowOf(turned).now.en, rowOf(turned).why?.en, rowOf(turned).why?.zh], ["you", "Fix and file again, or appeal", "Denied by the Department of Buildings", "被纽约市建筑局驳回"], "a denied license: what to do about it, and who said no");
+  ok(ov.every(r => !/^(Approved|Denied|In review|Preparing|Waiting|Not started|Needs you|Ready to file)$/.test(r.now.en)), "no row's line is only its status again", ov.map(r => r.now.en));
 }
 
 console.log(`\nturn: ${pass} passed, ${fail} failed`);

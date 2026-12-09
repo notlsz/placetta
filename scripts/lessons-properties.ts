@@ -42,6 +42,8 @@ import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
 import { hantDoc } from "../src/hantText";
 import { ABROAD_CITIES, allCountries, anyCountry, countryNamed, regionOf } from "../src/geo/allCountries";
+import { cityName } from "../src/geo/places";
+import { movedHere } from "../src/pointerMoved";
 import { CITY_SITES } from "../src/forms/citySites";
 import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
@@ -1857,6 +1859,20 @@ forEvery("documents: an employer registration is about staff, the employer ident
       if (!(p.includes("LOU") && !p.includes("CA") && stateOf(l) === "LA" && s?.state === "LA" && readPart(l).where === `${N}, LA` && readPart(`${N}, LA 70112`).where === `${N}, LA`)) return `${l} -> ${p.join(" ")} | ${stateOf(l)} | ${s?.where ?? "no start"}`;
       return (stateOf(`${N}, LA 90291`) === "CA" && placesOf(`${N}, LA 90291`).includes("CA")) || `${N}, LA 90291 -> ${stateOf(`${N}, LA 90291`)}`;
     });
+  // Dec 9 (LESSONS, "Settings opened the category under a still pointer"): a row that selects on hover opens only when
+  // the pointer moved onto it; one drawn or scrolled under a pointer that hasn't moved never does
+  forEvery("hover: a row drawn or scrolled under a still pointer never opens; one the pointer moves onto does",
+    [[3, 7], [0, 0], [412.5, 96], [1279, 799]] as const,
+    ([x, y]) => {
+      const at = { x, y }, away = { x: x + 40, y: y + 12 };
+      const still = !movedHere("pointerenter", x, y, null, at) && !movedHere("pointermove", x, y, at, at) && !movedHere("pointerenter", x, y, null, null) && !movedHere("pointermove", x, y, null, at);
+      const moved = movedHere("pointerenter", x, y, away, away) && movedHere("pointermove", x, y, away, at);
+      return (still && moved) || `(${x}, ${y}): still ${still}, moved ${moved}`;
+    });
+  // Dec 9 (LESSONS, "the QA walk looked for ..."): the map's store markers said "New York" on the Chinese page
+  forEvery("places: a city the map's table names in Chinese is shown in Chinese on the Chinese page, as written in English, and a city it doesn't hold as written",
+    [["New York", "纽约"], ["Hong Kong", "香港"], ["San Jose", "圣何塞"], ["Macau", "澳门"], ["Sacramento", "Sacramento"], ["Springfield", "Springfield"]] as const,
+    ([city, zh]) => (cityName(city, true) === zh && cityName(city, false) === city) || `${city} -> ${cityName(city, true)} / ${cityName(city, false)}`);
   forEvery("places: Los Angeles said alone (LA, L.A., DTLA, Downtown LA) is the City of Los Angeles in the registry and at sign-up", [
     ["LA", ""], ["L.A.", ""], ["DTLA", ""], ["Downtown LA", ""], ["Bakery in LA", "Bakery"], ["We're opening a bakery in L.A.", "Bakery"], ["Food truck in DTLA", "Food truck"], ["Nail salon near LA", "Nail salon"],
     ["Opening a taco truck in downtown LA", "Taco truck"]] as const,

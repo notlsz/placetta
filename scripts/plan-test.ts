@@ -337,13 +337,19 @@ import { officialSource } from "./eval/official";
   eq(plant("Charlotte, NC", "Furniture brand").apps.some(a => a.official === "nc-ncg18" || a.official === "nc-air-permit"), false, "a furniture brand gets no plant permits");
   eq(previewPlan("Factory", "Charlotte, NC", "2027-04-01", { today: "2026-12-09" }).apps.some(a => a.official === "nc-ncg18"), false, "NCG180000 is the furniture plants' permit, not every factory's");
   // the plant's permits in the furniture states beyond California, Texas and North Carolina, and OSHA's two (Dec 9)
-  for (const [where, ids] of [["Tupelo, MS", ["ms-air-permit", "ms-isw"]], ["Jasper, IN", ["in-air-permit", "in-isw"]], ["Dalton, GA", ["ga-air-permit", "ga-igp"]], ["Morristown, TN", ["tn-air-permit", "tn-tmsp"]]] as const) {
+  // and Virginia, Pennsylvania, Ohio and Michigan (Dec 9, later): before them a plant there had no such row at all
+  for (const [where, ids] of [["Tupelo, MS", ["ms-air-permit", "ms-isw"]], ["Jasper, IN", ["in-air-permit", "in-isw"]], ["Dalton, GA", ["ga-air-permit", "ga-igp"]], ["Morristown, TN", ["tn-air-permit", "tn-tmsp"]],
+    ["Martinsville, VA", ["va-air-permit", "va-isw"]], ["Lancaster, PA", ["pa-plan-approval", "pa-pag03"]], ["Archbold, OH", ["oh-ptio", "oh-isw"]], ["Grand Rapids, MI", ["mi-pti", "mi-isw"]]] as const) {
     const f = previewPlan("Furniture factory", where, "2027-04-01", { today: "2026-12-09", imports: true, manufactures: true, employees: true });
     eq(ids.map(id => f.apps.some(a => a.official === id)), [true, true], `a furniture factory in ${where}: the state's air and stormwater permits`);
     eq(["osha-injury-records", "osha-wood-dust"].map(id => (f.also ?? []).some(a => a.id === id)), [true, true], `a furniture factory in ${where}: OSHA's injury records and wood dust rules`);
   }
   const shop = previewPlan("Furniture store", "Atlanta, GA", "2027-04-01", { today: "2026-12-09", employees: true });
   eq([shop.apps.some(a => a.official === "ga-air-permit"), (shop.also ?? []).some(a => a.id.startsWith("osha-"))], [false, false], "a furniture store gets no plant permits and no plant's OSHA items");
+  for (const where of ["Richmond, VA", "Philadelphia, PA", "Columbus, OH", "Detroit, MI"]) {
+    const st = previewPlan("Furniture store", where, "2027-04-01", { today: "2026-12-09", employees: true });
+    eq(st.apps.filter(a => /^(va-air-permit|va-isw|pa-plan-approval|pa-pag03|oh-ptio|oh-isw|mi-pti|mi-isw)$/.test(a.official ?? "")).map(a => a.official), [], `a furniture store in ${where} gets no plant permits`);
+  }
 }
 // The factory pass's land rules (2026-12-08) are about who owns the company, never where the furniture is made: a US
 // company selling sofas made in China is not barred from Florida land, and CFIUS reviews a foreign buyer of any furniture

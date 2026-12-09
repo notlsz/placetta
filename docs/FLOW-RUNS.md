@@ -239,6 +239,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-09, round 3 of the founder's UX pass (afternoon, ET): Odelia checked end to end. `test:bot` (25,069 checks),
+  `test:turn`, `test:agent` (3,299), `test:crash` (every screen, the holidays too) and `test:lessons` passed; production
+  answered all 2,819 requests of the last 24 hours with 1xx or 2xx, and the functions logged only pdf-lib's XFA notice
+  (the filler drops XFA on purpose, src/forms/fill.ts), a city open-data page's 503, and the missing $149 Stripe price
+  below. The whole QA walk (sample and preview, English and Chinese, 1280 and 390, with the click-everything pass: 234
+  runs, 3,682 screens) first found what had moved (Stores' rows, the simple Home, the tour from Settings, the sidebar's
+  More, a first run's chips, the first filing starting on Approve in a workspace the preview opens as paid): its flows
+  now walk today's screens. Then 19
+  findings, four of them real and fixed: the Stores map named cities in English on the Chinese page; Settings, opened
+  from "Set up two-step sign-in", let the row under the still pointer take over (round 2's hover); the preview had no
+  audit export and showed "audit_export" in a toast; the Fees tab's agency quote wasn't marked as English. The rest
+  were the walk's own (an accented word counted as two, a quote the page marks English) and timing under six browsers
+  at once, which didn't recur alone. `npm run test:qa:sample` builds and serves the sample itself and now runs every
+  night in the flow walk: 68 runs, 1,610 screens, 0 findings. The fit check reaches the store pages again (skipped since
+  Dec 4; 0 offenders at 375, 768 and 1280) and no longer flags the footer's masked wordmark (docs/LESSONS.md, 2026-12-09).
 - 2026-12-09, the fixing task, first run of the day (00:49 UTC): no watch or walk issue open; CI on main was still
   running on d9788fc (the run before it cancelled by the next push); 2 of 11 schedules late (the jurisdiction watch and
   the log export, each last started 7.8 hours before; their checks ran here). The sweep held (470 places, 11 kinds,

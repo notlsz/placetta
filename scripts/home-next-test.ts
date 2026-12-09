@@ -94,18 +94,22 @@ function licensesTests(ok: Ok) {
   };
   for (const lang of ["en", "zh"] as Lang[]) {
     const h = renderP("todo", lang);
-    // every license on one line (Dec 9, round 2): its name, the time left and the next step, in groups by whose turn
-    // it is, the owner's first; the first row's button is the one dark button
-    const you = h.indexOf("lg-g lg-you"), od = h.indexOf("lg-g lg-odelia"), ag = h.indexOf("lg-g lg-agency"), ap = h.indexOf("lg-g lg-done");
-    ok(you > 0 && you < od && od < ag && ag < ap, `${lang}: your turn first, then Odelia, the agency, approved`, [you, od, ag, ap]);
-    ok(count(h, /class="lg-row/g) === SAMPLE_WS.apps.length, `${lang}: every license is on the one list`, count(h, /class="lg-row/g));
-    // the tab bar only: a filed license's row says "Filed" where its deadline would be
+    // one overview of every license (Dec 9): its name, status (with when it's due), fee and next step, the owner's own
+    // steps first, then what waits, Odelia's, the agencies', the approved; the first row's button is the one dark one
+    const lgH = h.slice(h.indexOf('class="lg"'), h.indexOf("pm-foot"));
+    const order = ["you", "waiting", "odelia", "agency", "done"], groups = [...lgH.matchAll(/class="lg-row lg-open lg-r-(\w+)/g)].map(m => m[1]);
+    ok(groups.length === SAMPLE_WS.apps.length, `${lang}: every license is a row of the overview`, groups.length);
+    ok(groups[0] === "you" && groups.every((g, i) => !i || order.indexOf(g) >= order.indexOf(groups[i - 1])), `${lang}: your turn first, then what waits, Odelia, the agency, approved`, groups);
+    // the tab bar only: the old Filed tab is gone and its address opens the same overview
     const tl = h.indexOf('role="tablist"'), tabsHtml = tl < 0 ? "" : h.slice(tl, h.indexOf("</nav>", tl));
     ok(tabsHtml.length > 0 && !tabsHtml.includes(S.nav_filed[lang] + "<") && renderP("filed", lang) === h, `${lang}: no Filed tab; its old address opens the same list`);
-    ok(h.includes(`class="lg-due none">${S.nav_filed[lang]}<`), `${lang}: a filed license says so where its deadline would be`);
-    ok(count(h, /class="pill ink lg-do lg-go"/g) === 1 && /^class="lg-row lg-lead"/.test(h.slice(h.indexOf('class="lg-row'))), `${lang}: one dark button, on the first row`, count(h, /class="pill ink lg-do lg-go"/g));
-    ok(count(h, /class="lg-due/g) === SAMPLE_WS.apps.length && count(h, /class="lg-next"/g) === SAMPLE_WS.apps.length, `${lang}: each row says its time left and its next step`);
-    ok(h.includes(lang === "en" ? ">Due<" : ">期限<") && h.includes(lang === "en" ? ">Next step<" : ">下一步<"), `${lang}: the columns are named once`);
+    ok(count(lgH, /class="pill ink lg-do lg-go"/g) === 1 && /^class="lg-row lg-open lg-r-you lg-lead"/.test(lgH.slice(lgH.indexOf('class="lg-row'))), `${lang}: one dark button, on the first row`, count(lgH, /class="pill ink lg-do lg-go"/g));
+    ok([/class="lg-st"/g, /class="lg-fee/g, /class="lg-next"/g, /class="st st-/g].every(re => count(lgH, re) === SAMPLE_WS.apps.length), `${lang}: each row says its status, its fee and its next step`,
+      [/class="lg-st"/g, /class="lg-fee/g, /class="lg-next"/g, /class="st st-/g].map(re => count(lgH, re)));
+    const dues = [...lgH.matchAll(/class="lg-due[^"]*">([^<]*)</g)].map(m => m[1]);
+    const dueRe = lang === "en" ? /^(Due (in \d+ days|today|tomorrow|[A-Z][a-z]{2} \d{1,2}(, \d{4})?)|\d+ days? late|Renew by [A-Z][a-z]{2} \d{1,2}(, \d{4})?)$/ : /^(\d+ 天后到期|今天到期|明天到期|逾期 \d+ 天|.+月.+日(前续期|到期))$/;
+    ok(dues.length > 0 && dues.every(d => dueRe.test(d)), `${lang}: when a license is due reads as a time left or a date`, dues);
+    ok(["License", "Status", "Fee", "Next step"].every((c, i) => lgH.includes(`role="columnheader">${lang === "en" ? c : ["执照", "状态", "费用", "下一步"][i]}<`)), `${lang}: the four columns are named once: License, Status, Fee, Next step`);
     ok(!h.includes("lf-all") && !h.includes("apps-t"), `${lang}: nothing folded away, no second table`);
     ok(!/[·•—]/.test(h.slice(h.indexOf('class="lg"'), h.indexOf("pm-foot"))), `${lang}: no dot separators or em dashes in the list`);
   }
