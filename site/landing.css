@@ -4863,3 +4863,9 @@ html.hv body #case #cs10 .cs10k p{margin:0!important;line-height:24px}
 html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 @media (max-width:1023px){html.hv body #case #cs10.cs10{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:28px!important}}
 @media (max-width:599px){html.hv body #case #cs10.cs10{grid-template-columns:minmax(0,1fr)!important;row-gap:22px!important}}
+
+/* four partners (TikTok, Dec 7): one row of four equal cards on a wide screen, two by two on a laptop, stacked below */
+.pt97l img.pt97tt{height:40px}
+@media (min-width:1024px) and (max-width:1279px){.pt97g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1280px){.pt97g{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.pt97c{padding:36px 30px 30px}.pt97l img.pt97tt{height:36px}}
+@media (max-width:767px){.pt97l img.pt97tt{height:32px}}
