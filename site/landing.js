@@ -172,7 +172,7 @@ zh:{
  "map.all":"查看全图",
  "tea.tab1":"茶企",
  "map.fr":"跨境货运", "map.fs":"种运输方式：海运、空运、铁路和公路，协助把货物运进新市场", "map.subfr":"除了办理许可，我们还协助客户把货物运进每个新市场，海陆空铁皆可。",
- "foot.slogan":"天下，只等你点头。",
+ "foot.slogan":"一点浩然气，千里快哉风。",
  "fl.desc":"客户货柜经海运、空运、铁路和公路往返于亚洲、美洲、欧洲、中东、非洲和澳洲之间的路线地图，包括北极航线", "fl.msea":"海运", "fl.mair":"空运", "fl.mrail":"铁路", "fl.mroad":"公路",
  "mon.k1":"项变化正在跟踪", "mon.catch":"Odelia 为您发现了这项变化", "mon.new":"新", "mon.imp.time":"时间影响", "mon.imp.cost":"成本影响", "mon.imp.risk":"门店风险", "mon.done":"Odelia 已经", "mon.dn1":"读完原始来源", "mon.dn2":"匹配到您的市场", "mon.dn3":"加入了截止日期", "mon.dn4":"写好了下一步", "mon.catchd":"发布当天即已标记，距截止日还有{n}", "mon.catche":"发布当天即已标记，下一步已准备好", "mon.mo":"{n}个月", "mon.mo1":"1个月", "mon.k2":"项需要立即处理", "mon.k3":"天后到达下一个截止日",
  "bel.ex":"示例方案", "case.c5":"改变选址", "case.c6":"决定选址",
@@ -1086,14 +1086,21 @@ addEventListener("keydown", e => {
 document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openForm(b.dataset.open)));
 // plan buttons are re-rendered on every language switch, so they are handled by delegation
 ["tiers", "tiers2"].filter(id => document.getElementById(id)).forEach(id => document.getElementById(id).addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) { track("price_plan_click", {plan: b.textContent}); openForm(b.dataset.open); } }));
-document.querySelectorAll("form.starter").forEach(f => f.addEventListener("submit", e => {
-  e.preventDefault(); const inp = f.querySelector("input"), v = inp.value.trim();
-  track("starter_submit", {source: f.dataset.src, has_market: !!v});
-  if (!v && !Q.market){ openForm(f.dataset.src); return; }
-  // land11: a line that names a city or a business is answered on the page; anything else opens the steps as before
-  const classic = () => { openForm(f.dataset.src, v || null); inp.value = ""; };
+/** One line typed into a box (the hero's, the closing one, the footer's, or a footer's on another page via /?ask=):
+    a line that names a city or a business is answered on the page (land11); anything else opens the steps. */
+function startPlan(v, src, inp){
+  track("starter_submit", {source: src, has_market: !!v});
+  if (!v && !Q.market){ openForm(src); return; }
+  const clear = () => { if (inp) { inp.value = ""; inp.blur(); } };
+  const classic = () => { openForm(src, v || null); if (inp) inp.value = ""; };
   if (!v || typeof mnOpen !== "function" || !document.getElementById("mnApp")) { classic(); return; }
-  mnOpen(v, f.dataset.src).then(ok => { if (ok) { inp.value = ""; inp.blur(); } else classic(); }).catch(classic);
+  mnOpen(v, src).then(ok => { if (ok) clear(); else classic(); }).catch(classic);
+}
+document.querySelectorAll("form.starter, form.fask").forEach(f => f.addEventListener("submit", e => {
+  e.preventDefault(); const inp = f.querySelector("input"), v = inp.value.trim();
+  // the footer's box is a question: sent empty, it waits for one
+  if (!v && f.classList.contains("fask")) { inp.focus(); return; }
+  startPlan(v, f.dataset.src, inp);
 }));
 
 /* resume chip + sticky mobile bar */
@@ -2615,6 +2622,9 @@ Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and 
 Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。", "pt97.th": "携手 TikTok。", "pt97.tp": "品牌在 TikTok 卖出第一件商品之前所需的公司、执照和 FDA 申报，Odelia 都会准备好。", "pt97.bh": "携手英国石油。", "pt97.bp": "英国石油为世界各地的家庭、企业和城市供应能源。", "pt97.sh": "携手西门子。", "pt97.sp": "西门子的技术驱动着世界各地的工厂、电网、列车和医院。", "pt97.more": "查看更多合作伙伴", "pt97.less": "收起"});
 Object.assign(T.en, {"app.fin": "All 8 are approved. Your projected opening is March 2027. I track every renewal from here."});
 Object.assign(T.zh, {"app.fin": "8 项全部获批。预计 2027 年 3 月开业。此后的每一次续期，都由我来跟进。"});
+// Dec 7: the footer's question box (claude.com's "How can I help you today?", for permits; its answer is at the end)
+Object.assign(T.en, {"fask.l": "Ask Odelia about permits and licenses", "fask.ph": "Which permits do you need?", "fask.go": "Send"});
+Object.assign(T.zh, {"fask.l": "向 Odelia 咨询许可和执照", "fask.ph": "需要办哪些许可？", "fask.go": "发送"});
 /* land15 (2026-12-03, the founder: "you should sell the dream to the buyer. buyers buy because they believe in the dream"):
    the hero leads with where the brand ends up, open in the cities its owner pictures, and Odelia is how. Nothing here
    promises a date or a count: every country works (docs/WORLD.md), and she files only on approval. */
@@ -3066,6 +3076,14 @@ track("page_view", {});
     if (wrap) wrap.classList.add("cpkw");
   });
 })();
+/* Dec 7: the footer's question box (claude.com's "How can I help you today?", for permits). On another page it is a plain
+   form to /?ask=...; here the question is answered as if typed into the hero's box, and taken out of the address. */
+(() => {
+  const u = new URL(location.href); if (!u.searchParams.has("ask")) return;
+  const q = (u.searchParams.get("ask") || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  u.searchParams.delete("ask"); history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  if (q) startPlan(q, "footer_ask", document.getElementById("st-hero"));
+})();
 })();
 
 /* ============ section links: real paths (/pricing, /faq ...), never a # in the address bar or in a shared link ============ */
@@ -3080,8 +3098,13 @@ function goSec(sec, smooth){ const el = document.getElementById(sec); if (!el) r
 document.addEventListener("click", e => { const a = e.target.closest("a[data-sec]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   if (!goSec(a.dataset.sec, true)) return; e.preventDefault(); const path = SEC_PATH[a.dataset.sec]; if (location.pathname !== path) history.pushState({sec: a.dataset.sec}, "", path + location.search); });
 addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.replace(/\/+$/, "") || "/"]; if (sec) goSec(sec, true); });
-// an old link with a # still lands in the right place, and the # is dropped from the address bar
-(function(){ const h = location.hash.slice(1), sec = SEC_PATH[h] ? h : PATH_SEC[location.pathname.replace(/\/+$/, "") || "/"] || null;
+// an old link with a # still lands in the right place, and the # is dropped from the address bar. A # that names a part
+// of this page and isn't one of the home page's sections (/more.html#trust, #experts, #numbers) stays: the page scrolls
+// to it once loaded, its fold opened first. Dropping it sent every such link to the top of /more.html (docs/LESSONS.md,
+// 2026-12-07: every "Read the case study" on /customers opened the top of /more.html).
+(function(){ let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch(e){}
+  if (h && !SEC_PATH[h] && document.getElementById(h)) { addEventListener("load", () => setTimeout(() => goSec(h, false), 60), {once: true}); return; }
+  const sec = SEC_PATH[h] ? h : PATH_SEC[location.pathname.replace(/\/+$/, "") || "/"] || null;
   if (location.hash) history.replaceState(null, "", (sec ? SEC_PATH[sec] : location.pathname) + location.search);
   if (sec && sec !== "top") addEventListener("load", () => setTimeout(() => goSec(sec, false), 60), {once: true}); })();
 

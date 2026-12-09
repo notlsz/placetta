@@ -6004,3 +6004,185 @@ so a cake or a sausage was never in it, and nothing read the words around a food
   in nearly every word it forms (茶, 食, 餐) is matched alone, with its exceptions (茶几, 茶具) in `NOT_FOOD_PLACE`.
 - A new food kind is checked both ways: the food it sells reads as food, and a business with the same word that sells
   none reads as none (the "food words:" properties).
+
+## 2026-12-09: a home baker in Houston was told to get a buildout permit and a certificate of occupancy
+
+**What happened.** Planned for a home bakery, a cottage food business, a 私房蛋糕 or "I sell tamales out of my house",
+Odelia listed a bakery's steps at every one of 29 US places: a commercial food permit, a food plan review, a food manager
+certificate, a building or buildout permit, a certificate of occupancy and a sign permit. In Texas, whose cottage food
+law says a local health department "may NOT regulate the production of food at a cottage food production operation",
+she sent a home baker to the city for a food dealer's permit.
+
+**Why.** A plan was built from what a business sells, never from where it is made. The food truck fix had just taught
+the plan that a vehicle has no premises; nothing said that a home kitchen isn't a commercial one either, so the words
+"home" and "cottage" were read as no more than part of a bakery's name.
+
+**Rules.**
+- Where the food is made is read alongside what it is: food made in the owner's own home kitchen in the US
+  (`atHome` with `dealsInFood`) gets the state's home food step in place of a commercial kitchen's permits, and the building's own
+  steps leave its plan (`HOME_LEFT_OUT`, every US step of `FIXED_PREMISES`, read through the plans by `test:lessons`).
+- A word that names a home but not the owner's kitchen (a nursing or funeral home, home goods, a home kitchen supply
+  store, "my home town") stays as it was, and each such word is a case in the "home kitchen:" properties.
+- Abroad nothing changes until a country's own page is read: a step left out of a plan needs the agency's own sentence,
+  as the Texas one has.
+
+## 2026-12-09: a freelancer working from home was told to get a certificate of occupancy for a commercial space
+
+**What happened.** Planned for a freelance graphic designer working from home, a home-based consultant, bookkeeping
+from home or 在家办公的设计工作室, Odelia listed a storefront's steps at every one of 29 US places: Houston's buildout permit,
+certificate of occupancy and sign permit, the District's building permit and certificate of occupancy, New York's
+alteration and sign permits. Houston's own document says the certificate is for "All commercial properties in the City
+of Houston", and the District's page says a business run from a home takes a Home Occupation Permit instead. The home
+kitchen fix, shipped the same day, had read the same words for a home bakery only.
+
+**Why.** The home kitchen fix asked one question (is the food made at home?) where the plan needed two: where the
+business is run, and whether it makes food. A rule found for one kind of business was written as that kind's rule,
+so every other business in the same place kept the bug.
+
+**Rules.**
+- Where a business is run is read once, for every kind (`atHome`, src/plan/preview.ts): a business run from the
+  owner's own home in the US leaves out a commercial space's building, occupancy, use and sign steps (`HOME_LEFT_OUT`)
+  and gets a home occupation step, by name and with its page where the city's own page names it (`HOME_PERMIT`), and
+  food made there gets the home food step besides.
+- When a fix teaches the plan a fact about a place (a vehicle, a home), run it for kinds beyond the one that showed
+  the bug before calling it done: here six non-food wordings at 29 places, the run that found this.
+- A word that names a home but not the owner's place of business (home-based care, Home Depot, in-home tutoring, a
+  home cleaning or inspection company, "away from home") stays as it was, and each is a case in the "home business:"
+  properties.
+
+## 2026-12-09: a law firm was told to get a seller's permit
+
+**What happened.** Planned for a law firm, an accounting firm, a management consultant, an insurance agency, a
+translation agency or a 律师事务所, Odelia listed a shop's steps: in California CDTFA's seller's permit, at every US place
+a Proposition 65 warning for products and the certificates a retailer asks a product's maker for, and in each EU city the
+product safety regulation's responsible operator. CDTFA gives the permit to those who "sell or lease tangible personal
+property", and a law firm sells none.
+
+**Why.** A business is read as one of four kinds (a restaurant, a shop, a seller, a warehouse), and whatever is none of
+the others falls to "retail", so every service was a shop that sells consumer products. The home business fix of the
+same day found the consultant's storefront permits; nothing had read what a consultant sells.
+
+**Rules.**
+- What a business sells is read as well as what it is called: a professional service and no goods (`servicesOnly`)
+  leaves out the steps that exist for goods, each only where the agency's own page says the step is for goods
+  (California's seller's permit, the EU's product safety operator, the plan's consumer product items).
+- A service that may sell something taxable or a product (software, graphic design, marketing, "consulting and
+  equipment sales") keeps its steps, and each such wording is a case in the "services:" properties.
+- A state that taxes services (New York, Texas) keeps its permit on a services plan until that state's own list is
+  read: leaving a step out needs the agency's sentence, as California's has.
+## 2026-12-07: every "Read the case study" on the Customers page opened the top of /more.html
+
+**What happened.** The five case study cards on /customers (Wakimasu, Blank Robotics, Tor Labs, Yeesy Capital, Qiaomu
+Foods) all linked to /more.html#studies. On load, site/landing.js drops any # from the address bar ("an old link with a
+# still lands in the right place") but scrolls only for the home page's own sections (SEC_PATH). #studies isn't one, so
+the # was gone before the browser could scroll to it: every card opened "More about Placetta" at the top, on the first
+case, whichever card was clicked. Eleven other links into /more.html (#trust, #experts, #numbers, #plans and the rest)
+did the same. /more.html#cmp, the home page's "Compare with an attorney and a permit expediter", pointed at a block that
+`#cmp{display:none!important}` hid on every page, though it was meant for the home page's pricing only, and the whole
+"Your numbers" section on /more.html sat inside it.
+
+**Why.** Each part worked on its own: the card had an href, the page had the id, the script did what its comment said.
+Nothing ever followed a link to where it lands. And the case studies had no page of their own: a story that lives in a
+tab of another page can only be linked to as "somewhere on /more.html".
+
+**Rules.**
+- A link to a part of a page lands on that part. The landing script keeps a # that names an element on the page and
+  scrolls to it once loaded, its fold opened first; it drops only the home page's own section #s, which become paths.
+- A rule that hides something on one page names that page's section (`#pricing #cmp`), never a bare id another page
+  shares.
+- Every customer story has a page of its own (/customers/<slug>/, written by `npm run seo` from the case's data in
+  scripts/seo/stories.mjs), and its card links there, never into another page's tabs.
+- A page that borrows another page's look reads every stylesheet that page carries: the first story pages took only
+  /customers' first `<style>` and drew every button as a bare link. The generator throws if the header's or the
+  buttons' rules aren't in what it read.
+- A browser check that opens /page#a and then /page#b in the same tab tests a hash change, not a page load: it opens
+  about:blank between them.
+- A logo loads with its page: lazy loading left two related stories' logos blank at 768 until scrolled to.
+- `npm run test:site-links` follows every /page#part link on the site and every case study card in a real browser at
+  1280 and 375 (and `--dir dist` the built site under the CSP). It fails on a part that isn't drawn, isn't near the
+  top, sits in a closed fold or lost its #, and on a card that doesn't open a page naming its company.
+
+## 2026-12-07: the first customer story pages were boxes, not stories
+
+**What happened.** Asked for case study pages "like Anthropic and OpenAI", the first version put everything in grey
+rounded cards: the company's facts, each number, each of the ten steps, a side panel and every related story. The
+founder called it what it was. Anthropic's and OpenAI's story pages have almost no boxes: a centered headline, one cover
+with the logo on its own colour, one row of facts between hairlines, and the story as text in a reading column of about
+560 to 590px.
+
+**Why.** The first design was made from a text summary of their pages, which lists the parts (a headline, facts,
+results, sections) and leaves out the look. Every part listed became a card.
+
+**Rules.**
+- Before copying a page, open the live page at 1280 and 375 and measure it: what is boxed and what isn't, the
+  headline's size, the reading column's width, where the colour sits. The numbers read off Anthropic's and OpenAI's
+  story pages are in scripts/seo/stories.mjs's header.
+- Text that is read goes in a reading column, not in cards. Colour goes on one surface per idea (a cover, a tile), not
+  on a box around each paragraph.
+
+## 2026-12-07: the Customers hero copied claude.com's last frame, not its motion
+
+**What happened.** The Customers page's hero had Anthropic's layout: a photo with "Over 17,000 students count on
+Stanford" over a sky with "counts on Placetta". It drew all of it at once, faded its words in and closed the page with a
+navy card ("Count on Odelia."). The founder: "make it animated like anthropic's for customers", and "at the bottom add
+animated count on placetta like count on claude". Theirs is motion first: each line inks in heavy and thins to its
+weight as it rises, the block lifts while the sky comes up past the name and settles on its baseline (the name turns
+from light to medium while the sky covers it), the photo eases out of a 1.3x zoom, the wipe to the next panel is 1.2s
+on cubic-bezier(.9,0,0,1), a push during an arrival first finishes the sentence, and "Count on Claude" arrives heavy and
+tight (weight 800, -0.16em, 1.22 tall) and opens up when its band scrolls in.
+
+**Why.** I copied a still: the layout, the sizes and the colours of their resting frame. A screenshot shows only the
+last frame, and the browser pane I read their page in was hidden, so its animation never ran in front of me. I didn't
+read the code that drives it.
+
+**Rules.**
+- When copying a page, copy its motion too: read the code that drives it (timings, eases, order, what triggers what)
+  or capture frames at set times, never one still. Its numbers go in our code with where they came from
+  (site/count-on.js's header: CountOnHero and CountOnCloser, read off claude.com/customers' live code).
+- A motion gets a test that draws it at set times and checks each beat, not just the end: `npm run test:count-on`.
+- Motion is an ornament on a page that must read without it: with reduced motion, or with the script missing, the
+  stylesheet alone draws the finished panel and the finished band.
+
+## 2026-12-07: the Customers page's footer stayed English in Chinese
+
+**What happened.** Adding a question box to the footer, I opened /customers in Chinese: the page was Chinese and its
+footer was English ("The world, one yes away.", "How it works", "Privacy policy" and the two disclaimers), while each
+customer story under it, built from the same footer, read Chinese.
+
+**Why.** /customers carries the landing page's footer as markup but not the landing's script, and the footer's words
+live in the landing's dictionary (site/landing.js). The story generator read that dictionary; the page it copied the
+footer from never did. No check opened /customers in Chinese and read its footer.
+
+**Rules.**
+- A page that copies a shared block takes the block's words from the same source. /customers' footer words are written
+  into the page by `npm run seo` (`footI18n`, from the landing's own strings) and the page's script puts them in.
+- Every footer is read in Chinese in a real browser: `npm run test:site-links` fails on English left in a Chinese
+  footer (it failed on the old /customers and passes now).
+
+## 2026-12-07: a changed landing.css took two runs of npm run seo to settle
+
+**What happened.** After a change to site/landing.css, `npm run seo` and then `npm run test:seo` failed "seo --check on
+a later day" until seo ran a second time.
+
+**Why.** The build dated /, /zh and /more.html before writing the new version of their stylesheet and script into them
+(`landing.css?v=`), so the date's fingerprint was of a page with the old version, and the next run saw a changed page.
+
+**Rule.** A page is dated as it will be written: `dated(path, versioned(page))`. One run of `npm run seo` settles; the
+later-day check in `npm run test:seo` is what caught it.
+
+## 2026-12-09: Dec 7's footer and customer stories sat finished on a branch for two days
+
+**What happened.** The footer's "Ask Odelia about permits" box, the Chinese slogan in Su Shi's words and the new
+customer story pages were built and committed on Dec 7 on `customer-stories-v4`, and never reached placetta.com. The
+founder found them missing on Dec 9. Four growth runs (Nov 2 to Dec 7) were in the same state: clean, mergeable pull
+requests nobody merged.
+
+**Why.** The session that built the footer pushed a branch and stopped: no pull request, no merge, nothing that
+showed the work was still waiting. The stop hook asks for pushes, and a pushed branch satisfies it. The growth runs open
+pull requests for a person to review, and nothing told anyone they were waiting.
+
+**Rules.**
+- Work the founder asked for ships to main (through `scripts/push.sh`) or ends in an open pull request whose first line
+  says what it waits on. A pushed branch alone is not shipped.
+- A session's final report names anything it left on a branch, by branch name.
+

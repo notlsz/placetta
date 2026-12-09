@@ -22,16 +22,19 @@ you learn to the log at the bottom.
 | Importing finished goods | Importer number (CBP 5106), the bond and ISF, Section 301 and 232, the A-570-890 antidumping order on Chinese wooden bedroom furniture, UFLPA proof, APHIS's wood declaration, TSCA Title VI | `src/forms/furniture.ts`, `src/forms/kinds.ts` |
 | Importing in a foreign company's own name | CTPAT for a foreign importer of record from January 5, 2027 | `us-foreign-ior-ctpat` |
 | Selling in California | BHGS licences, the law label, TB 117-2013, Proposition 65, CARB's composite wood label | `src/forms/furniture.ts`, `ca-carb-composite` |
-| Building a plant | Air permit before the finishing line goes in (South Coast AQMD in Los Angeles and Orange County, NC DEQ's Division of Air Quality), industrial stormwater (California's IGP, Texas's MSGP, North Carolina's NCG180000 for furniture plants), California's hazardous materials business plan | `src/forms/sectors.ts` |
+| Building a plant | Air permit before the finishing line goes in and industrial stormwater coverage, in California (South Coast AQMD, the IGP), Texas (the MSGP), North Carolina (DAQ, NCG180000 for furniture plants), Mississippi, Indiana, Georgia and Tennessee; California's hazardous materials business plan; OSHA's injury records (Form 300A online each year from 20 people) and its wood dust rules | `src/forms/sectors.ts`, `osha-injury-records`, `osha-wood-dust` |
 | Buying or leasing land | CFIUS real estate review near military sites, Florida's 692.204, Texas's S.B. 17 | `us-cfius-land`, `fl-land-china`, `tx-land-sb17` |
 
 A "furniture factory" or "furniture plant" gets the plant's filings; a "furniture brand" or "furniture manufacturer"
 without a plant word does not, because a brand often contracts its production (fixed Dec 9: until then a furniture
 factory got none of the plant filings).
 
-Still missing: OSHA's injury log and wood-dust rules as filings (the `/furniture` page names them; the plan does not), a
-plant's local building and fire permits outside the cities the guides cover, state incentive programmes, and every
-state's air and stormwater permit other than California, Texas and North Carolina.
+Still missing, as of 2026-12-09:
+- A furniture case study. It needs a real furniture customer; none of the published stories is one, and none will be
+  written until there is one.
+- Plant air and stormwater permits in the other furniture states: Virginia, Pennsylvania, Ohio, Michigan, Wisconsin
+  and the rest. Where a state isn't covered, a plant's plan has no air or stormwater row at all, so the gap is silent.
+- A plant's local building and fire permits outside the cities the guides cover, and state incentive programmes.
 
 ## Who to look at first
 
@@ -54,3 +57,5 @@ bodies, and customs brokers who handle furniture entries. None is a partner yet.
 
 - 2026-12-09: plant filings now reach a furniture factory; NCG180000 and CARB's composite wood label added; two
   prospects found. No furniture customer or case study yet.
+- 2026-12-09, later: air and stormwater permits for plants in Mississippi, Indiana, Georgia and Tennessee; OSHA's
+  injury records and wood dust rules in a plant's plan.

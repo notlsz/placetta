@@ -51,6 +51,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
+  permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
+  (tax.ny.gov, read 2026-12-09) asks "Every person who sells taxable tangible personal property or taxable services" to
+  register, and Texas's (comptroller.texas.gov, read 2026-12-09) asks whoever will "sell taxable services in Texas", so
+  read each state's own list of taxable services, a state a run, before a services plan leaves its permit out
+  (`services`, src/forms/registry.ts).
+- Homes abroad (2026-12-09): a home bakery or a business run from home outside the US still gets the plan of one in
+  a shop or office, premises steps included (a freelancer in London gets business rates, fire safety, planning and
+  signage; in Berlin a building permit and a sign permit; in Toronto a building permit), since each country treats a
+  business at home its own way and none of their pages was read for it yet. Read one country's own page a run and give
+  its home step with its sentence, as the US ones do (`atHome`, src/plan/preview.ts).
 - Registry proposals from research (since 2026-12-07, src/licenses/propose.ts): when Odelia researches a licence in a
   place the library doesn't hold, each sentence she read on the agency's own page goes to the network as a proposal, and
   the nightly Quality run lists the ones the library doesn't cite yet in the issue "Registry proposals from research".
@@ -250,6 +261,97 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a law firm, an accountant or a consultant is no longer told to get California's seller's permit, Prop 65 product warnings or an EU product safety operator
+
+Run for six professional services ("Law firm", "Accounting firm", "Management consulting firm", "Insurance agency",
+"Translation agency", "律师事务所") at 29 US and 51 world places, each was planned as a shop: in California CDTFA's seller's
+permit, at every US place a Proposition 65 warning for products sold into California and the certificates that go to
+every retailer and marketplace, and in each EU city the General Product Safety Regulation's responsible operator.
+CDTFA's Publication 73 (cdtfa.ca.gov, read today) gives the permit to whoever is "Engaged in business in California" and
+intends to "sell or lease tangible personal property that would ordinarily be subject to sales tax if sold at retail";
+the GPSR row's own sentence is about "A product covered by this Regulation". A business that sells only a professional
+service (`servicesOnly`, src/plan/preview.ts: a law firm, an accountant or bookkeeper, a consultant, a recruiter, an
+insurance or real estate agency, a financial adviser, a translator, a tutor, 律师事务所, 会计事务所, 代账, 咨询公司, 猎头) now has none of
+these (the need `services`, src/forms/registry.ts: `ca-cdtfa` and `eu-gpsr` leave, and the plan's "also" list reads it
+as selling no consumer product). One that names goods besides ("consulting and equipment sales", a law book store), a
+software company, a graphic design studio and a marketing agency, each of which may sell something taxable or a product,
+stay as they were. Measured: 294 of the 480 plans changed (all 174 in the US, and the 120 in EU cities), 162 rows left
+(the EU operator 120, California's seller's permit 42) and none came in; the product warning and the retailer
+certificates left all 174 US plans' "also" lists. Of 2,240 plans for 28 other kinds at the same places (the 16 of the
+home kitchen run, and the six home kitchen and six home business wordings), only "Bookkeeping from home" and "Home-based
+consulting business" changed, the same way (98 plans). The 76 accuracy cases' whole plans and every guide page (15,855
+files, byte for byte) are identical. Odelia's own search of the library (`find_official_forms`, src/live.ts) sets the
+same need. Tested: `test:lessons` (three "services:" properties: 13 of 26 wordings, 14 of 14 US plans and 8 of 8 EU
+plans fail without this fix), `scripts/live-bugs-test.ts`, `scripts/plan-test.ts`, `scripts/edge-test.ts`,
+`scripts/registry-test.ts`, `scripts/eval/accuracy.ts`, the mutation suite (527, none found), the whole edge finder and
+the jurisdiction sweep with its baseline (5,170 plans, every property holds). The other states' sales tax permits are
+open work.
+
+### 2026-12-09: a freelancer or a consultant working from home in the US gets a home occupation step, not a commercial space's building permit, certificate of occupancy and sign permit
+
+Run for six ways to say a business run from the owner's own home ("Freelance graphic designer working from home",
+"Home-based consulting business", "Bookkeeping from home", "Online store run from my apartment", "Home daycare",
+"在家办公的设计工作室") at 29 US and 51 world places, every US plan was a storefront's: Houston's buildout permit, certificate of
+occupancy and sign permit, the District's building permit and certificate of occupancy, Denver's commercial zoning
+permit and a building permit, New York's alteration, certificate of occupancy and sign permits. Houston's own document
+(houstonpermittingcenter.org, read today) says "All commercial properties in the City of Houston are required to obtain
+and display a Certificate of Occupancy"; a home is not one. The home kitchen fix of the same day read only a home that
+makes food, so it now reads any business run from home (`atHome`, src/plan/preview.ts, which `homeKitchen` became:
+"working from home", "home-based", "run out of my house", 在家办公, 居家经营), and a business run from home in the US gets the
+home kitchen's plan without its food step: the commercial space's own steps leave (`HOME_LEFT_OUT`,
+src/forms/registry.ts, the need now named `home`) and so do the buildout, the sign and the "also" items a home has no
+use for (the ADA access review, the music licence). In their place comes one home occupation step. Four places' own
+pages name it, each read today and quoted on the row: Denver's zoning permit for a home occupation (a home office or a
+daycare alike), the City of Miami's accessory use for a home office ("If you will be using a home office, you will be
+applying for an "accessory of use" rather than a certificate of use"), Fairfax County's home-based business permit (PLUS
+portal, $140, a Board of Zoning Appeals special permit where customers come) and the District's Home Occupation Permit
+("A Home Occupation Permit (HOP) is required for operating a business from your home", before the business license).
+Elsewhere the row says that many cities set rules for a business in a home and some ask for a permit, and names the city
+Odelia confirms with; where the library has no city license (Detroit), the local license row names the home occupation
+permit instead of a second row. Home-based care or health services, in-home tutoring, a home cleaning or inspection
+company, Home Depot and "away from home" pet sitting stay as they were. Measured: all 174 US plans changed, 366 rows
+left (building and buildout permits 168, certificates of occupancy, use or zoning 150, sign permits 42, San Jose's fire
+systems review 6) and 168 came in (the home occupation step; Detroit's 6 carry it on the local license row); the ADA
+access review and the music licence left all 174 plans' "also" lists. The six home food wordings' 174 US plans gain only
+the home occupation step. The 306 plans abroad, 1,280 plans for 16 other kinds at the same 80 places, the 76 accuracy
+cases' whole plans and every guide page (15,855 files, byte for byte) are identical. Odelia's own search of the library
+(`find_official_forms`, src/live.ts) leaves out the same forms. Tested: `test:lessons` (three "home business:"
+properties: 8 of 24 wordings, 16 of 16 plans and 4 of 4 named permits fail on the home kitchen fix alone), the mutation
+suite's home check, now also for a shop or service "run from my own home" (`src/qa/mutate.ts`; the eval fixtures' 16
+non-food and 52 food home cases all fail without this fix), `scripts/live-bugs-test.ts`, `scripts/plan-test.ts`,
+`scripts/edge-test.ts`, `scripts/registry-test.ts`, `scripts/eval/accuracy.ts`, the whole edge finder and the
+jurisdiction sweep with its baseline (5,170 plans, every property holds). Abroad is open work.
+
+### 2026-12-09: a home baker or a cottage food business in the US gets the state's home food step, not a restaurant's building, occupancy and food permits
+
+Run for six ways to say food made in the owner's own home kitchen ("Home bakery", "Cottage food business", "私房蛋糕",
+"Home-based cake business", "I sell tamales out of my house", "Home kitchen catering") at 29 US and 51 world places, every
+US plan was a bakery's or a caterer's: a commercial food permit, a food plan review, a food manager certificate, a
+building or buildout permit, a certificate of occupancy and a sign permit (Houston's buildout, plan review, food dealer's
+permit, certificate of occupancy and sign permit for a home baker), because nothing read that the kitchen was a home.
+Texas's cottage food page (dshs.texas.gov, read today) says "Local public health entities may NOT regulate the production
+of food at a cottage food production operation" and "CFPOs that sell TCS foods must register with DSHS"; California's
+(cdph.ca.gov) asks for "Registering or obtaining a permit from your local Environmental Health Department". A business
+made in a home kitchen in the US (`homeKitchen`, src/plan/preview.ts: a home bakery, a cottage food business, "from my
+home", 私房, 家庭烘焙, 在家做) now gets one step in place of those: the home food (cottage food) registration or permit, or the
+state's exemption, naming Texas DSHS in Texas, the county's environmental health department in California and the health
+department or the state's health or agriculture department elsewhere, with what Odelia confirms (what you make is on the
+law's list; whether the city asks for a home occupation permit). The building's own steps leave its plan
+(`HOME_LEFT_OUT`, src/forms/registry.ts, the 24 US forms of `FIXED_PREMISES`), and so do the steps a home has no use for
+(no buildout, no sign, no ADA access review or music licence). The food handler card stays: Texas's page asks for "a
+basic food safety education or training program". A nursing home, funeral home or home goods store, a home kitchen
+supply store or remodeler, and "a bakery in my home town" stay as they were. Measured: all 174 US plans changed, 864 rows
+left (certificates of occupancy, use or zoning 168, food permits 162, building and buildout permits 162, food plan reviews
+150, food manager certificates 132, sign permits 42, and 48 more of the same kinds) and 174 came in (the home food step);
+the ADA access review and the music licence left all 174 plans' "also" lists. The 306 plans abroad, 1,280 plans for 16
+other kinds (a restaurant, a bakery, a bar, food trucks, a cake shop, a marketing agency, a convenience store among them)
+at the same 80 places, the 76 accuracy cases' whole plans and every guide page (15,855 files, byte for byte) are
+identical. Odelia's own search of the library (`find_official_forms`, src/live.ts) leaves out the same forms. Tested:
+`test:lessons` (four "home kitchen:" properties; 13 of 13 home plans fail on main, and HOME_LEFT_OUT is read through the
+plans as every US step of FIXED_PREMISES), the mutation suite's new home check (`src/qa/mutate.ts`, on the 52 US food cases, all 52 fail on main),
+`scripts/live-bugs-test.ts`, `scripts/plan-test.ts`, `scripts/edge-test.ts`, the whole edge finder and the jurisdiction
+sweep with its baseline (5,170 plans, every property holds). Abroad is open work.
 
 ### 2026-12-09: a cake shop, a butcher or a 月饼店 gets the health department's steps, and a marketing agency or a 面部护理 salon no longer does
 

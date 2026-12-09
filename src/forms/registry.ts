@@ -56,6 +56,8 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
+  services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
+  home?: boolean;   // run from the owner's own home in the US (a home bakery, cottage food, a freelancer working from home): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
   nonprofit?: boolean; partnership?: boolean; llp?: boolean; professional?: boolean; benefit?: boolean };   // the kind of company (src/forms/entityKinds.ts): a nonprofit corporation, a limited partnership, an LLP, a professional LLC or corporation, a benefit corporation   // foreignOwned: a US company (formed in a US state) that a person or company outside the US owns 25% or more of (Form 5472; foreignEntity is a company formed abroad)   // corp: the company is (or will be) a corporation, not an LLC (src/forms/entities.ts)   // terrace: tables and chairs outside on the street (a pavement licence, a terrasse, a Sondernutzung)   // furniture: wood goods, upholstered furniture, clothing storage units (src/forms/furniture.ts)   // reference: listed in the library and answers, never added to a plan
@@ -551,7 +553,7 @@ export const FORMS: OfficialForm[] = [
   },
   {
     id: "ca-cdtfa", form: "CDTFA seller's permit (online registration)", title: B("Seller's permit", "销售许可证"),
-    agency: B("California Department of Tax and Fee Administration", "加州税费管理局（CDTFA）"), level: "state", where: "CA", segments: ALL, method: "online", order: 20,
+    agency: B("California Department of Tax and Fee Administration", "加州税费管理局（CDTFA）"), level: "state", where: "CA", segments: ALL, unless: ["services"], method: "online", order: 20,
     how: B("Register online before your first sale; one permit for each location.", "首笔销售前在线登记，每个门店一张。"),
     url: "https://onlineservices.cdtfa.ca.gov/", info: "https://cdtfa.ca.gov/services/registration.htm", renews: B("Does not expire.", "永久有效，无需续期。"), takes: B("Often issued the same day.", "通常可当天发放。"), takesSource: "https://cdtfa.ca.gov/formspubs/pub107/applying-for-a-sellers-permit.htm (2026-10-09)", fee: 0, feeNote: B("Free. CDTFA may ask for a security deposit.", "免费。CDTFA 可能要求缴纳保证金。"), checked: "page",
     fields: [F("legal", "Business", "Ownership type, legal name and FEIN", "所有权类型、法定名称与 FEIN"), F("addr", "Location", "Business location in California", "加州营业地址"), F("sells", "Activity", "What you sell (NAICS)", "销售内容（NAICS）"), F("people", "Owners", "Officers, members or managers", "高管、成员或经理"), F("start", "Sales", "Start date and expected monthly taxable sales", "开始日期与预计月应税销售额")],
@@ -842,6 +844,16 @@ export const FIXED_PREMISES = new Set([
   "mx-qro-uso-suelo", "mx-tij-uso-suelo", "mx-pue-uso-suelo",
 ]);
 for (const f of FORMS) if (FIXED_PREMISES.has(f.id) && !f.unless?.includes("mobile")) f.unless = [...(f.unless ?? []), "mobile"];
+/** The US steps of FIXED_PREMISES, left out of the plan of a business run from the owner's own home in the US. A home
+ *  kitchen's food is made and sold under the state's home food rules (a cottage food law): Texas's page says a local
+ *  health department "may NOT regulate the production of food at a cottage food production operation". A commercial
+ *  space's certificate of occupancy is for a commercial building: Houston's says "All commercial properties in the City
+ *  of Houston are required to obtain and display a Certificate of Occupancy". Abroad a business at home is registered by
+ *  each country's own rules, so nothing there changes yet (docs/FLOW-RUNS.md, open work). test:lessons checks that this
+ *  is every US step of FIXED_PREMISES. */
+export const HOME_LEFT_OUT = new Set(["nyc-co", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co",
+  "pal-occupancy", "rock-occupancy", "phx-co", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
+for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("home")) f.unless = [...(f.unless ?? []), "home"];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
 {

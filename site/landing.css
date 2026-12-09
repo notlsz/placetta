@@ -3683,6 +3683,7 @@ body main .faqcta .btn,body main .ctab .btn,body main .prbtn,body .hdr .btn{min-
 .mhd .sub{margin-top:16px;max-width:640px}
 @media (max-width:1023px){.mhd{padding-top:112px}}
 .pgm>section{margin-top:var(--sec)!important;scroll-margin-top:96px}
+.pgm #cmp{scroll-margin-top:96px}   /* a link to /more.html#cmp lands with the comparison clear of the header, as a section does */
 .pgm details.prmore>summary{pointer-events:none;cursor:default;list-style:none}
 .pgm details.prmore>summary::-webkit-details-marker{display:none}
 .pgm details.prmore>summary>svg{display:none!important}
@@ -4881,3 +4882,18 @@ html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
    take the two lines the first row's longest does, so the six cards are one size */
 @media (min-width:1024px),(max-width:767px){html:not([lang^="zh"]) .pt97c h3{max-width:6.4em}}
 @media (min-width:1024px){html:not([lang^="zh"]) .pt97more .pt97a{min-height:42px;align-items:flex-start}}
+/* the footer's question box (claude.com's "How can I help you today?", for permits, Dec 7): a plain form to the home
+   page (/?ask=...), where Odelia answers it as she answers the hero's box */
+.fask{order:4;flex:0 0 100%;position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;max-width:420px;height:60px;margin:10px 0 0;padding:0 10px 0 18px;border:0;border-radius:14px;background:#ECEEF2;transition:background .2s,box-shadow .2s}
+.fask:hover{background:#E6E9EE}
+.fask:focus-within{background:#fff;box-shadow:0 2px 14px rgba(15,27,51,.1)}
+.fask label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fask input{flex:1 1 auto;min-width:0;height:100%;margin:0;padding:0;border:0;background:none;outline:0;font:inherit;font-size:16px;line-height:normal;color:var(--ink,#0F1B33);text-overflow:ellipsis}
+.fask input::placeholder{color:#5E6679;opacity:1}
+.fask button{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:10px;background:var(--ink,#0F1B33);color:#fff;cursor:pointer;transition:opacity .2s}
+.fask button:hover{opacity:.85}
+.fask button:focus-visible{outline:2px solid var(--ink,#0F1B33);outline-offset:2px}
+.fask svg{display:block;width:16px;height:16px}
+/* the slogan in Chinese is Su Shi's own couplet, the one our name comes from (一点浩然气，千里快哉风, Dec 7): set in the
+   Chinese serif, as the English is in Newsreader, not in the bold sans every other footer line uses */
+html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-weight:400;font-size:24px;line-height:1.3;letter-spacing:.06em}

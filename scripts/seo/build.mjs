@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData } from "./extract.mjs";
 import { hantAlternates, hantPage } from "../hant.mjs";
+import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 
 const CHECK = process.argv.includes("--check");
 const TODAY = process.env.SEO_TODAY ?? new Date().toISOString().slice(0, 10);
@@ -161,7 +162,9 @@ function offers() {
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
-  const d = dated("/", landing);
+  // dated as written: with the versions of its script and stylesheet this run sets, so one run settles the date
+  // (dated before them, a changed landing.css took two runs, and seo --check on a later day failed in between)
+  const d = dated("/", versioned(landing));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/#faq", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][0]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][0]) } })) };
   const service = { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + "/#service", name: "Placetta", alternateName: "快哉", serviceType: "Business licenses, permits and registrations", description: DESCRIPTION,
     provider: { "@id": ORG_ID }, availableLanguage: ["English", "Chinese"], url: ORIGIN + "/",
@@ -191,7 +194,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const faqHtml = FAQ.map((f, k) => `<div class="fq ${k === 0 ? "on" : ""}"><button type="button" data-f="${k}" aria-expanded="${k === 0}"><span class="fqt">${f[0][1]}</span><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></button><div class="tg"><div><p>${f[1][1]}</p></div></div></div>`).join("");
   const fs = page.indexOf('<div class="faq" id="faqList">') + '<div class="faq" id="faqList">'.length;
   page = page.slice(0, fs) + faqHtml + page.slice(closeOf(page, "div", fs));
-  const d = dated("/zh", page);
+  const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
   const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
@@ -221,10 +224,57 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const hwrap = page.slice(hw, closeOf(page, "div", page.indexOf(">", hw) + 1) + "</div>".length);
   page = page.slice(0, ms) + "\n" + hwrap + "\n" + main + "\n" + page.slice(me);
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
-  const d = dated("/more.html", page);
+  const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`));
   put(MORE, page);
+}
+
+/* ------------------------------------------------------------ the Customers page's footer, in both languages (Dec 7)
+   /customers carries the landing page's footer but not its script, so its footer stayed English in Chinese. Its words
+   are the landing's own strings, written here as data the page's script reads, so the two never drift. */
+{
+  const CUST = "site/customers.html";
+  let html = read(CUST);
+  const foot = html.slice(html.indexOf("<footer>"), html.indexOf("</footer>"));
+  const keys = [...new Set([...foot.matchAll(/data-i18n(?:-ph|-aria)?="([^"]+)"/g)].map(m => m[1]))];
+  const missing = keys.filter(k => typeof T.en[k] !== "string");
+  if (missing.length) throw new Error(`site/customers.html's footer names strings the landing doesn't have: ${missing.join(", ")}`);
+  const F = Object.fromEntries(keys.map(k => [k, [strip(T.en[k]), strip(T.zh[k] ?? T.en[k])]]));
+  html = block(html, "foot", `<script type="application/json" id="footI18n">${JSON.stringify(F).replace(/</g, "\\u003c")}</script>`, "</footer>");
+  put(CUST, html);
+}
+
+/* ------------------------------------------------------------ customer stories (/customers/<slug>/, Dec 7)
+   A reading page per case study, from the case's own data (scripts/seo/stories.mjs). The Customers page's cards link
+   here; before, every card went to the top of /more.html. */
+const STORY_PATHS = [];
+{
+  const I = storyInputs({ customersHtml: read("site/customers.html"), landingJs, more: JSON.parse(read("site/data/more.json")), T });
+  for (const s of shownStories(I)) {
+    const p = storyPage(s, I);
+    let html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(p.title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<script src="/hant.js" defer></script>
+<style>${I.css}${p.css}</style>
+</head>
+${p.bodyHtml}
+</html>
+`;
+    const d = dated(p.path, html);
+    const art = { "@context": "https://schema.org", "@type": "Article", "@id": ORIGIN + p.path + "#article", headline: p.headline, description: p.desc, url: ORIGIN + p.path, mainEntityOfPage: ORIGIN + p.path, inLanguage: "en",
+      isPartOf: { "@id": ORIGIN + "/customers#page" }, about: { "@type": "Organization", name: p.name[0] }, author: PUB, publisher: { ...PUB, logo: { "@type": "ImageObject", url: ORIGIN + "/icon-512.png" } },
+      datePublished: d.p, dateModified: d.d, image: OG_IMAGE, articleSection: "Customer stories" };
+    html = block(html, "head", head({ path: p.path, title: p.title, desc: p.desc, type: "article", ld: [art, crumbsLd([["Placetta", "/"], ["Customer stories", "/customers"], [p.name[0], p.path]])] }), "</title>");
+    put("site" + p.path + "index.html", html);
+    STORY_PATHS.push(p.path);
+  }
 }
 
 /* ------------------------------------------------------------ the Help Center */
@@ -329,7 +379,7 @@ const COMPANY = {
 <p class="co-note" id="co-1">1. Small and medium enterprises are around 90 percent of all businesses: <a href="${WB}" rel="noopener">World Bank, SME Finance</a>.</p>
 </section>`,
   zh: `<section class="co" aria-label="我们是谁">
-<p class="co-tag">天下，<span class="co-nb">只等你点头。</span></p>
+<p class="co-tag">一点浩然气，<span class="co-nb">千里快哉风。</span></p>
 <p class="co-mis"><span>我们的使命</span>让天下没有难开的店。</p>
 <div class="co-man">
 <p>地图不该决定你能走多远。</p>
@@ -338,7 +388,7 @@ const COMPANY = {
 <p>从一家和牛餐厅，到遍布美国的 27 座仓库。</p>
 <p>我们出错，你不花一分钱。</p>
 <p>地球上十家公司里，有九家是小企业。<sup><a href="#co-1z" id="co-1z-ref">1</a></sup>我们要为每一家打开世界。</p>
-<p class="co-sign">快哉。天下，只等你点头。</p>
+<p class="co-sign">一点浩然气，千里快哉风。</p>
 </div>
 <p class="co-note" id="co-1z">1. 中小企业约占全部企业的 90%：<a href="${WB}" rel="noopener">世界银行，中小企业融资</a>。</p>
 </section>`,
@@ -498,7 +548,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", "/customers", "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html"];
+const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {

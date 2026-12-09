@@ -204,6 +204,28 @@ const FOOD_PERMIT_NAME: Record<string, [string, string]> = {
 };
 /** The generic rows' sources, for the proof check (scripts/eval/proof.ts). */
 export const GENERIC_SOURCES = [SRC_DOL, SRC_SBA, SRC_CA_PLAN, SRC_CA_LOCAL, SRC_LAC_BUILDING];
+// the state's own pages on food made in a home kitchen (read Dec 9): Texas DSHS's cottage food page, and CDPH's, which
+// sends each cottage food operation to its local environmental health department
+const SRC_TX_COTTAGE = { label: "dshs.texas.gov", url: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/texas-cottage-food-production" };
+/** A home business's own permit, where the city's page names one (read 2026-12-09). Each takes the place of the
+ *  commercial space's occupancy, use or zoning step the plan leaves out for a business run from home (HOME_LEFT_OUT). */
+const HOME_PERMIT: { where: Where; level: Level; name: Bi; agency: Bi; source: Src; plain: Bi }[] = [
+  { where: "DEN", level: "city", name: B("Denver zoning permit for a home occupation", "丹佛居家经营分区许可"), agency: B("Denver Community Planning and Development", "丹佛社区规划与发展局"),
+    source: { label: "denvergov.org", url: "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Community-Planning-and-Development/Plan-Review-Permits-and-Inspections/Zoning-Permits/Apply-for-Commercial-Zoning-Permits/Home-Businesses" },
+    plain: B("Denver asks anyone who runs a business from home and uses the home address as the business address to get a zoning permit for a home occupation, a home office or a daycare alike. It ends when the resident who runs it no longer does so at that address.", "丹佛要求在家经营并以住址作为营业地址的人取得居家经营分区许可，家庭办公室和托儿所均同。经营的住户不再在该地址经营时，许可即失效。") },
+  { where: "MIA", level: "city", name: B("City of Miami accessory use for a home office", "迈阿密市家庭办公室附属用途许可"), agency: B("City of Miami", "迈阿密市"),
+    source: { label: "miami.gov", url: "https://www.miami.gov/Business-Licenses/Business-Licensing/Get-a-Certificate-of-Use-CU" },
+    plain: B("Miami's page says a business using a home office applies for an accessory use rather than a certificate of use. Odelia confirms what it needs for your address.", "迈阿密市的页面说明，使用家庭办公室的企业申请附属用途许可，而非使用证。Odelia 会按您的地址核实所需材料。") },
+  { where: "FFX", level: "county", name: B("Fairfax County home-based business permit", "费尔法克斯县居家经营许可"), agency: B("Fairfax County Department of Planning and Development, Zoning", "费尔法克斯县规划与发展局分区处"),
+    source: { label: "fairfaxcounty.gov", url: "https://www.fairfaxcounty.gov/planning-development/zoning/home-based-business" },
+    plain: B("Fairfax County takes every home-based business application online through its PLUS portal; the administrative permit costs $140, and a business that has customers or clients come to the home needs a special permit from the Board of Zoning Appeals instead.", "费尔法克斯县所有居家经营申请均通过 PLUS 网上门户提交；行政许可费为 140 美元，若有顾客或客户上门，则须向分区上诉委员会申请特别许可。") },
+  { where: "DC", level: "city", name: B("DC Home Occupation Permit", "华盛顿特区居家经营许可"), agency: B("DC Department of Buildings", "华盛顿特区建筑局"),
+    source: { label: "dob.dc.gov", url: "https://dob.dc.gov/node/1616176" },
+    plain: B("The District says a Home Occupation Permit is required for operating a business from your home, and that you get it before your business license; it is filed online by the resident whose primary residence it is.", "特区规定，在家经营须取得居家经营许可，且须在申领营业执照之前取得；由以该住宅为主要居所的居民网上申请。") },
+];
+const SRC_CA_COTTAGE = { label: "cdph.ca.gov", url: "https://www.cdph.ca.gov/Programs/CEH/DFDCS/Pages/FDBPrograms/FoodSafetyProgram/CottageFoodOperations.aspx" };
+/** A certified food manager: a commercial kitchen's, not a home kitchen's (Texas asks its cottage food operator for a food handler course). */
+const FOOD_MANAGER = /food (?:protection |safety |service )?manager|food protection certificate/i;
 const SRC_EU = { label: "europa.eu", url: "https://europa.eu/youreurope/business/running-business/start-ups/starting-business/index_en.htm" };
 const EU = new Set(["FR", "DE", "ES", "IT", "NL", "IE", "BE", "PT", "AT", "SE", "DK", "FI", "PL", "CZ", "HU", "GR"]);
 
@@ -245,6 +267,21 @@ export const sellsAlcohol = (what: string) => ALCOHOL.test(what) && !NO_ALCOHOL.
  *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building. */
 const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
 export const mobileFood = (what: string) => MOBILE.test(simp(what));
+/** What it is says it is run from the owner's own home: "home bakery", "cottage food", "cakes from my home", "home-based
+ *  consulting", "graphic designer working from home", "家庭烘焙", "私房蛋糕", "在家办公". Until Dec 9 a home baker in Houston
+ *  was told to get a buildout permit and a certificate of occupancy, and so was a freelancer working from home. A
+ *  nursing home's or a funeral home's kitchen is no home kitchen, "home cooking" is a kind of food, and "home-based care"
+ *  is care given in the patient's home. */
+const AT_HOME = /\bcottage (?:food|bak(?:er|ers|ery|eries|ing)|kitchens?)\b|(?<!\b(?:nursing|care|retirement|funeral|group|mobile|tiny|model|rest|open|show) )\bhome[- ](?:based\b(?! (?:health|nursing|hospice|therapy|primary|medical|senior|elder|patient)\b| care\b)|day ?care\b|bak(?:er|ers|ery|eries|ing)\b|kitchens?\b(?! (?:stores?|shops?|supply|supplies|goods|ware|remodel\w*|design\w*|cabinets?|showrooms?)\b))|\bhome(?:bak(?:er|ery|ing))\b|\b(?:from|out of|in) (?:my|our|her|his|their) (?:own )?(?:home|house|apartment)\b(?! (?:towns?|country|state|city)\b)|\b(?:works?|working|run|runs|running|operat\w*|based|from) (?:from|out of|at) home\b|(?<!\baway )\bfrom home\b(?! (?:depot|goods|improvement|decor)\b)|\bmicroenterprise home kitchen\b|家庭烘焙|家庭厨房|自家厨房|私房(?:烘焙|蛋糕|甜品|菜)|在家(?:做|烘焙|烤|制作|办公|工作|经营|开)|居家(?:经营|办公|创业)/i;
+export const atHome = (what: string) => AT_HOME.test(simp(what));
+/** What it is says it sells a professional service and no goods: a law firm, an accountant or bookkeeper, a consultant,
+ *  a recruiter, an insurance or real estate agency, a financial adviser, a translator or a tutor ("律师事务所", "会计事务所",
+ *  "代账", "咨询公司", "猎头"). Until Dec 9 each was planned as a shop: California's seller's permit, which CDTFA issues to
+ *  those who "sell or lease tangible personal property", Prop 65 product warnings, and the EU's product safety operator.
+ *  A business that names goods besides ("consulting and equipment sales", "tutoring and books") still sells goods. */
+const SERVICES_ONLY = /\b(?:law (?:firm|office|practice)s?|attorneys?(?: at law)?|lawyers?|legal services|accounting (?:firm|practice|services|office)s?|accountants?|cpa(?: firm)?|bookkeep(?:ing|ers?)|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|(?:management |business |strategy |hr |it )?consult(?:ing|ancy|ancies|ants?)\b|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm)|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|real estate (?:agency|agents?|brokerage|brokers?|office)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?\b)|律师事务所|律所|会计事务所|会计师事务所|代账|代理记账|咨询公司|咨询服务|管理咨询|猎头|保险代理|房产中介|地产中介|翻译公司|补习|家教/i;
+const SELLS_GOODS = /\b(?:shops?|stores?|retail\w*|boutiques?|sells?|selling|sales|products?|goods|supplies|equipment|merchandise|books?|software|apps?|e-?commerce|online store|import\w*|wholesal\w*|distribut\w*|manufactur\w*|food|restaurants?|cafe|bakery)\b|商店|门店|零售|销售|产品|商品|批发|进口|餐/i;
+export const servicesOnly = (what: string) => { const w = simp(what); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(w); };
 /** A step that already permits a vehicle or a pitch: where the library lists one, the row naming who to ask is left out. */
 const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;
 /** What it is says it bakes bread, cakes or pastry for sale. */
@@ -389,14 +426,22 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const food = dealsInFood(what, segment);
   // a food truck or cart has no premises to build out or put a sign on
   const mobile = mobileFood(what);
-  const employees = o.employees ?? true, buildout = o.buildout ?? !mobile;
+  const info = placeInfo(where), places = placesOf(where);
+  const country = info.country ?? "US";
+  const us = country === "US";
+  // food from the owner's own home kitchen in the US: made under the state's home food rules, in a home that is no
+  // commercial space to build out, sign or occupy (HOME_LEFT_OUT)
+  const fromHome = us && !mobile && atHome(what), homeFood = fromHome && food;
+  // sells a professional service and no goods: no seller's permit for goods, and no product steps (SERVICES_ONLY)
+  const services = !food && !mobile && servicesOnly(what);
+  const employees = o.employees ?? true, buildout = o.buildout ?? !(mobile || fromHome);
   const alcohol = o.alcohol ?? sellsAlcohol(what);
   // a furniture brand: wood goods, upholstered furniture and clothing storage units, read from what it is (src/forms/furniture.ts)
   // the company: none yet, it's formed here; one formed in another state or abroad registers here instead
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !mobile, buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -404,9 +449,6 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // the intake's answers win over what the words suggest
     ...(o.upholstered !== undefined && FURNITURE.test(what) ? { upholstered: o.upholstered } : {}), ...(o.children !== undefined ? { children: o.children } : {}),
     ...(o.antimicrobial !== undefined && sellsCleaning(what) ? { antimicrobial: o.antimicrobial } : {}) };
-  const info = placeInfo(where), places = placesOf(where);
-  const country = info.country ?? "US";
-  const us = country === "US";
   const forms = formsFor({ segment, where, needs }).filter(f => f.order < AFTER_OPENING);
   const rows: { a: Application; f: OfficialForm | null; order: number }[] = forms.map(f => ({ a: fromForm(f, today), f, order: f.order }));
   const roles = () => new Set(rows.flatMap(r => rolesAll(r.f, r.a)));
@@ -447,7 +489,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     const local = info.local && !up.unincorporated;
     // the state layer: sales tax, then the employer account. The state's tax agency is named, but with no quote from its
     // page on record the row abstains (src/plan/ask.ts) and names that agency as who to ask
-    if (st?.tax && !forms.some(isTaxForm)) rows.push({ order: ORDER.tax, f: null, a: generic({
+    // a business that sells only a service: California issues its seller's permit only to those who sell or lease goods
+    // (CDTFA's Publication 73), so the library's permit left its plan (`services`) and no row stands in for it
+    if (st?.tax && !forms.some(isTaxForm) && !(services && code === "CA")) rows.push({ order: ORDER.tax, f: null, a: generic({
       id: `${code!.toLowerCase()}-tax`, level: "state", name: st.taxName ? B(st.taxName[0], st.taxName[1]) : B(`${st.en} sales tax permit`, `${st.zh}销售税许可证`), agency: B(st.tax[0], st.tax[1]),
       source: { label: host(st.tax[2]), url: st.tax[2] }, ask: B(`the ${st.tax[0]}`, st.tax[1]),
       plain: code === "DE" ? B("Delaware has no sales tax, but every business there holds a state business license from the Division of Revenue.", "特拉华州没有销售税，但每家企业都要向州税务处取得营业执照。")
@@ -508,6 +552,25 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
         plain: B("A food truck or cart is permitted as a vehicle, not a building: the health office inspects it and usually the commissary it works from. Odelia confirms the office and its forms.", "餐车或食品推车按车辆而非建筑发证：卫生部门检查车辆，通常还会检查其后勤厨房。Odelia 会核实办理机构及表格。"),
       }, today) });
     }
+    // food from the owner's own home kitchen: the state's home food rules (a cottage food law) decide what may be made and
+    // sold, and whether it is registered, permitted or neither; a food establishment's permit, its plan review and its
+    // certified manager are for a commercial kitchen. Texas's page says a local health department "may NOT regulate the
+    // production of food at a cottage food production operation", and one that sells food needing time or temperature
+    // control registers with DSHS; California's says CDPH "does not issue permits or register CFO's" and to contact the
+    // local environmental health department. The library has no home food forms yet, so the row names who decides.
+    if (homeFood && foodPlace) {
+      for (let k = rows.length - 1; k >= 0; k--) if (["food", "plan"].includes(roleOf(rows[k].f, rows[k].a)) || FOOD_MANAGER.test(rows[k].a.name.en)) rows.splice(k, 1);
+      const tx = code === "TX", localEh = code === "CA" && !!named;
+      const who = tx ? B("the Texas Department of State Health Services", "德州州卫生服务部") : localEh ? health : B(`${health.en}, or the state health or agriculture department in ${stEn}`, `${health.zh}，或${stZh}卫生或农业部门`);
+      rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "home-food", level: tx ? "state" : localEh ? healthLevel : "state",
+        name: B("Home food business registration or permit (cottage food), or your state's exemption", "家庭食品经营登记或许可（家庭厨房食品），或州的豁免"),
+        ask: who, agency: tx ? B("Texas Department of State Health Services", "德州州卫生服务部") : localEh ? health : B(`State health or agriculture department, ${stEn}`, `${stZh}卫生或农业部门`),
+        source: tx ? SRC_TX_COTTAGE : code === "CA" ? SRC_CA_COTTAGE : ask.source,
+        plain: tx ? B("Texas's cottage food law covers food made in a home kitchen: no city or county health department may regulate how it is made, and one that sells food needing time or temperature control for safety registers with DSHS. Odelia confirms what you make is on the law's list, and whether your city asks for a home occupation permit.", "德州家庭厨房食品法适用于在家庭厨房制作的食品：市或县卫生部门不得监管其制作，出售须控制时间或温度以保安全的食品的经营者须向州卫生服务部登记。Odelia 会核实您制作的食品是否在该法清单内，以及所在城市是否要求居家经营许可。")
+          : B("Food made in your own home kitchen and sold falls under your state's home food rules (a cottage food law, where it has one): they list what you may make and how you may sell it, and whether you register, need a permit or neither. Odelia confirms them for your address, and whether your city asks for a home occupation permit.", "在自家厨房制作并出售的食品适用州的家庭食品规定（如有，即家庭厨房食品法）：规定列明可制作的食品和销售方式，以及须登记、须取得许可还是均不需要。Odelia 会按您的地址核实，并确认所在城市是否要求居家经营许可。"),
+      }, today) });
+    }
     if (alcohol && !forms.some(f => f.needs?.alcohol && f.level !== "federal")) {
       const ag = (code && ALCOHOL_AGENCY[code]) ?? [`the ${stEn} alcoholic beverage control agency`, `${stZh}酒类管理机构`];
       rows.push({ order: 71, f: null, a: generic({
@@ -517,15 +580,29 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     }
     // the local license: named in the library for the cities it covers; Texas cities mostly have none; elsewhere the row
     // names the city (or, unincorporated, the county) Odelia confirms with, and the zoning or use sign-off many ask first
-    if (!roles().has("license") && !local && code !== "TX") rows.push({ order: ORDER.license, f: null, a: generic({
+    const localRow = !roles().has("license") && !local && code !== "TX";
+    if (localRow) rows.push({ order: ORDER.license, f: null, a: generic({
       id: "local-license", level: up.unincorporated ? "county" : "city",
-      name: B("Local business license or tax registration, and any zoning or use certificate it needs", "当地营业执照或营业税登记，以及所需的分区或用途证明"), ask: B(localEn, localZh),
+      name: fromHome ? B("Local business license or tax registration, and any home occupation permit it needs", "当地营业执照或营业税登记，以及所需的居家经营许可")
+        : B("Local business license or tax registration, and any zoning or use certificate it needs", "当地营业执照或营业税登记，以及所需的分区或用途证明"), ask: B(localEn, localZh),
       agency: up.unincorporated && county ? B(`${county.en} business licensing`, `${county.zh}营业执照部门`) : city ? B(localEn.replace(/^the /, ""), localZh) : B("Your city", "所在城市"), source: ask.source,
-      plain: B("Most cities and some counties register every business inside their limits and charge a yearly tax, and many check the zoning first. Odelia confirms the office and the form for your address.", "多数城市和部分县会登记辖区内每家企业并收取年费，许多还会先核查分区。Odelia 会核实您地址所属的办理机构和表格。"),
+      plain: fromHome ? B("Most cities and some counties register every business inside their limits, one run from a home too, and many set rules for a business in a home or ask for a home occupation permit. Odelia confirms the office and the form for your address.", "多数城市和部分县会登记辖区内每家企业（包括居家经营的企业），许多还对居家经营设有规定或要求居家经营许可。Odelia 会核实您地址所属的办理机构和表格。")
+        : B("Most cities and some counties register every business inside their limits and charge a yearly tax, and many check the zoning first. Odelia confirms the office and the form for your address.", "多数城市和部分县会登记辖区内每家企业并收取年费，许多还会先核查分区。Odelia 会核实您地址所属的办理机构和表格。"),
+    }, today) });
+    // a business run from the owner's own home: many cities set rules for it, and some ask for a home occupation permit
+    // in place of a commercial space's occupancy, use and zoning steps (HOME_LEFT_OUT), each in its own words (HOME_PERMIT).
+    // Elsewhere, where the local license row above doesn't already name it, the row names who Odelia confirms with
+    const homePermit = fromHome ? HOME_PERMIT.find(h => places.includes(h.where)) : undefined;
+    if (fromHome && (homePermit || !localRow)) rows.push({ order: ORDER.license, f: null, a: generic(homePermit ? {
+      id: "home-occupation", level: homePermit.level, name: homePermit.name, agency: homePermit.agency, source: homePermit.source, plain: homePermit.plain,
+    } : {
+      id: "home-occupation", level: up.unincorporated ? "county" : "city", name: B("Home occupation permit or registration, if your city asks for one", "居家经营许可或登记（如城市要求）"), ask: B(localEn, localZh),
+      agency: up.unincorporated && county ? B(`${county.en} planning and zoning`, `${county.zh}规划与分区部门`) : city ? B(localEn.replace(/^the /, ""), localZh) : B("Your city", "所在城市"), source: ask.source,
+      plain: B("Many cities set rules for a business run from a home (how much of it the business may use, customers, employees, signs), and some ask for a home occupation permit or registration. Odelia confirms them for your address.", "许多城市对居家经营设有规定（可使用的住宅面积、顾客、雇员、招牌等），部分还要求居家经营许可或登记。Odelia 会按您的地址核实。"),
     }, today) });
     // the occupancy sign-off after a build-out: Texas cities license through the Certificate of Occupancy instead of a
     // business license (Houston, Dallas, Plano and Sugar Land all do); elsewhere the building office's final approval
-    if (code === "TX" && !info.local && segment !== "seller" && !mobile && !forms.some(f => /certificate of occupancy/i.test(f.title.en))) rows.push({ order: 62, f: null, a: generic({
+    if (code === "TX" && !info.local && segment !== "seller" && !mobile && !fromHome && !forms.some(f => /certificate of occupancy/i.test(f.title.en))) rows.push({ order: 62, f: null, a: generic({
       id: "occupancy", level: "city", name: B("Certificate of Occupancy", "占用证"), ask: B(localEn, localZh),
       agency: city ? B(localEn.replace(/^the /, ""), localZh) : B("Your city", "所在城市"), source: ask.source,
       plain: B("Texas cities rarely sell a business license, but most require a Certificate of Occupancy before a business moves in. Odelia confirms your city's.", "德州城市很少发放营业执照，但多数要求企业入驻前取得占用证。Odelia 会核实您所在城市的要求。"),
@@ -752,7 +829,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const layers: Record<Level, number> = { federal: 0, state: 0, county: 0, city: 0 };
   for (const a of apps) layers[a.level]++;
   // beyond the permits to open: the conditional filings, the labels, the workplace rules and what an agency decides
-  const have = haveOf(what, segment, needs, { manufactures: o.manufactures, online: o.online, mobile });
+  const have = haveOf(what, segment, needs, { manufactures: o.manufactures, online: o.online, mobile, home: fromHome });
   const also = alsoFor({ places, segment, have, today });
   return {
     apps, deadlines, projectedOpen, segment, food, country, places, local: info.local,
