@@ -81,6 +81,18 @@ export function edgeTests(ok: Ok, eq: Eq) {
       "time zones: at 6:30 pm in San José it is still October 31 there, though UTC says November 1");
     eq(workspaceToday([{ address: "100 N First St, San Jose, CA 95113" }], evening), "2026-10-31", "time zones: the monitor counts a California store's deadline from California's date (it counted from UTC, a day early)");
     eq(workspaceToday([{ address: "100 N First St, San Jose, CA 95113" }, { address: "Beijing, China" }], evening), "2026-11-01", "time zones: stores in two zones count from the date furthest ahead, never later than any store's own");
+    // a store's zone read from its whole address (bug hunt 2026-12-08): a US town named after a country, a state
+    // written out or in Chinese, a country in its own script, Australia's three zones
+    const tz = (a: string) => timeZoneOf(a);
+    eq(["100 Bank St, New London, CT 06320", "200 Main St, London, KY 40741", "5 Main St, China, ME 04358", "123 Main St, China Grove, NC 28023", "1 Main St, Mexico, MO 65265", "9 Canada Rd, Canada, KY 41519"].map(tz),
+      ["America/New_York", "America/New_York", "America/New_York", "America/New_York", "America/Chicago", "America/New_York"], "time zones: a US town named London, China, Mexico or Canada keeps its state's zone");
+    eq(["300 Plaza, Santa Fe, New Mexico 87501", "100 Congress Ave, Austin, Texas 78701", "100 Congress Ave, Austin TX 78701", "100 Congress Ave, Austin, TX 78701 USA", "100 Congress Ave, Austin, TX 78701, United States of America", "1600 Pennsylvania Ave NW, Washington, D.C. 20500", "美国加州圣何塞第一街100号"].map(tz),
+      ["America/Denver", "America/Chicago", "America/Chicago", "America/Chicago", "America/Chicago", "America/New_York", "America/Los_Angeles"], "time zones: a US state written out, without its comma, with the country after it, or in Chinese");
+    eq(["上海市浦东新区世纪大道100号", "中華人民共和國上海市", "山东省德州市德城区", "台北市信義區市府路1號, 臺灣", "香港九龍彌敦道1號", "Kowloon, HK", "東京都千代田区1-1, 日本", "서울특별시 중구 세종대로 110, 대한민국"].map(tz),
+      ["Asia/Shanghai", "Asia/Shanghai", "Asia/Shanghai", "Asia/Taipei", "Asia/Hong_Kong", "Asia/Hong_Kong", "Asia/Tokyo", "Asia/Seoul"], "time zones: an address in Chinese, Japanese or Korean, Simplified or Traditional, with or without the country");
+    eq(["1 George St, Sydney NSW 2000, Australia", "Perth, WA, Australia", "Brisbane QLD 4000, Australia", "Cagliari, CA, Italia", "London, Ontario, Canada", "Tbilisi, Georgia"].map(tz),
+      ["Australia/Sydney", "Australia/Perth", "Australia/Brisbane", "Europe/Rome", "America/Toronto", null], "time zones: a country's region letters or a city that shares a US name read as the country named last");
+    eq(workspaceToday([{ address: "上海市浦东新区世纪大道100号" }], new Date("2026-11-01T20:30:00Z")), "2026-11-02", "time zones: a Shanghai store written in Chinese counts its deadline from Shanghai's date, never UTC's day behind");
     const dst = new Date("2026-11-01T08:30:00Z");   // the night the clocks go back in the US
     eq(dayIn(dst, "America/Los_Angeles"), "2026-11-01", "DST: the night the clocks change still gives the right local date"); }
   // holidays: an agency that moves a due date off a weekend or holiday moves it later, never earlier, so keeping the

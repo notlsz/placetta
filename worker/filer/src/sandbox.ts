@@ -14,7 +14,7 @@
 //                itself writes (escaped words, \s*, then one group of letters, digits and escaped characters)
 //
 // Tests: worker/filer/test/sandbox.test.ts (real Chromium).
-import type { BrowserContext, Page } from "playwright-core";
+import type { BrowserContext, Frame, Page } from "playwright-core";
 import { onPortal } from "./guards.ts";
 
 /** Where a CAPTCHA or an identity check loads from: allowed in a sub-frame, never as the page itself. */
@@ -36,11 +36,22 @@ export type Blocked = { kind: "navigation" | "scheme" | "download" | "dialog" | 
 /** Lock the run's browser down. onBlocked hears each thing refused, for the filing's log. */
 export async function harden(page: Page, hosts: string[], onBlocked: (b: Blocked) => void): Promise<void> {
   const ctx: BrowserContext = page.context();
+  // new windows refused at their first navigation and not yet seen as pages, so each is logged once
+  let caught = 0;
   await ctx.route("**/*", (route) => {
     const req = route.request(), url = req.url();
     if (!schemeAllowed(url)) { onBlocked({ kind: "scheme", detail: url.slice(0, 120) }); return route.abort("blockedbyclient"); }
-    // a navigation whose frame doesn't exist yet (a popup) is held to the main page's rule
-    let main = true; try { main = req.frame() === page.mainFrame() || !req.frame().parentFrame(); } catch { main = true; }
+    // A new window never loads: its first navigation comes before its frame exists (Playwright throws for it), and any
+    // later one is in another page's frame. Left to load, a page that opens itself in a new window (window.open of its
+    // own address) opened one from each copy faster than the page event below closed them; until 2026-12-09 the run,
+    // starved, read pages mid-load and 2 runs in 16 of the test portal's popup page ended waiting on a person. The page
+    // event closes it (Playwright may never report a window that loaded nothing, so it is logged here).
+    let frame: Frame | undefined; try { frame = req.frame(); } catch { frame = undefined; }
+    if (req.isNavigationRequest() && (!frame || frame.page() !== page)) {
+      caught++; onBlocked({ kind: "popup", detail: url.slice(0, 120) || "a new window" });
+      return route.fulfill({ status: 204, body: "" });
+    }
+    const main = !frame || frame === page.mainFrame() || !frame.parentFrame();
     if (req.isNavigationRequest() && !navAllowed(url, hosts, main)) {
       onBlocked({ kind: "navigation", detail: url.slice(0, 120) });
       // a 204 leaves the frame where it was (an aborted navigation would put Chromium's error page in its place)
@@ -50,7 +61,11 @@ export async function harden(page: Page, hosts: string[], onBlocked: (b: Blocked
   });
   page.on("dialog", (d) => { onBlocked({ kind: "dialog", detail: `${d.type()}: ${d.message().slice(0, 80)}` }); d.dismiss().catch(() => undefined); });
   page.on("download", (d) => { onBlocked({ kind: "download", detail: d.suggestedFilename().slice(0, 80) }); d.cancel().catch(() => undefined); });
-  ctx.on("page", (p) => { if (p !== page) { onBlocked({ kind: "popup", detail: p.url().slice(0, 120) || "a new window" }); p.close().catch(() => undefined); } });
+  ctx.on("page", (p) => {
+    if (p === page) return;
+    if (caught > 0) caught--; else onBlocked({ kind: "popup", detail: p.url().slice(0, 120) || "a new window" });
+    p.close().catch(() => undefined);
+  });
 }
 
 /** The run's browser storage, wiped before it closes (the context is thrown away too; this holds even if it weren't). */

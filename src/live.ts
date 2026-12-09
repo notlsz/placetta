@@ -890,7 +890,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         mark();
         // what expired, one line each, ready to say: the production probe's check came back twice (2026-12-08) with the
         // questions asked and the expired permit never named
-        const expired = results.flatMap(r => r.items.filter(h => h.kind === "lapsed").map(h => `${r.store.name.en}: ${h.name.en} expired on ${h.date}${h.days !== undefined ? ` (${-h.days} day${h.days === -1 ? "" : "s"} ago)` : ""}`));
+        const expired = results.flatMap(r => r.items.filter(h => h.kind === "lapsed").map(h => `${r.store.name.en}: ${h.name.en} expired on ${h.date}${h.days !== undefined ? (h.days >= 0 ? " (today)" : ` (${-h.days} day${h.days === -1 ? "" : "s"} ago)`) : ""}`));
         return {
           stores: results.map(r => ({
             store: r.store.name.en, store_id: r.store.id, city: r.city || null,

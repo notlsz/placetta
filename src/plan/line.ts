@@ -6,7 +6,7 @@
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { simp } from "../zhFold";
 import { worldPlaces, unaccent } from "../forms/world";
-import { cityAlias, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
+import { cityAlias, cityAliasAt, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
 export const STATES: [string, string][] = [["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"], ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"], ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"], ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"], ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"], ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"], ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"], ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"], ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"]];
@@ -126,11 +126,15 @@ export function farPlace(v: string): Far | null {
   if (cjk) {
     // what is left once the country's and the city's own names are out: nothing, an administrative word (市, 省), or,
     // with the country named, a short city name the registry doesn't know (首尔 in 韩国首尔). A business word is neither.
-    let rest = s.replace(new RegExp(k.names.source, "gi"), "");
+    // a city's Chinese name the registry's list doesn't hold (大阪, 釜山) is read out first, so 日本大阪 is Osaka, and 巴西利亚
+    // (Brasília) doesn't lose 巴西 (Brazil) and leave 利亚
+    // (what is left beside such a name is then a business word, not another city: 日本大阪烧 is a dish)
+    const alias = p.city ? undefined : cityAliasAt(s), own = !!alias && !/[a-z]/.test(alias[0]) && !new RegExp(`^(?:${k.names.source})$`, "i").test(alias[0]);
+    let rest = (own ? s.split(alias![0]).join("") : s).replace(new RegExp(k.names.source, "gi"), "");
     for (const a of p.city?.aliases ?? []) if (/[^\x00-\x7f]/.test(a)) rest = rest.split(a).join("");
     rest = rest.replace(/[\s,，]/g, "");
     if (ZH_ADMIN.test(rest)) return p.city || named ? { city: p.city?.en ?? cityAliasIn(s) ?? k.en, state, name: p.city?.zh ?? k.zh } : null;
-    if (!named || p.city || rest.length > 5 || KINDS.some(([re]) => re.test(simp(rest))) || BUSINESS.test(simp(rest)) || /[开開店铺舖馆館厅廳]/.test(rest)) return null;
+    if (!named || p.city || own || rest.length > 5 || KINDS.some(([re]) => re.test(simp(rest))) || BUSINESS.test(simp(rest)) || /[开開店铺舖馆館厅廳]/.test(rest)) return null;
     return { city: rest.replace(/[市]$/, ""), state, name: `${k.zh}${rest}` };
   }
   // in Latin letters, between commas: one part is the country itself ("Iceland"), or one of its city names here

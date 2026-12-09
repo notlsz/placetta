@@ -1,5 +1,5 @@
 import { SETTINGS_CATS } from "./settingsSections";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { ONLINE_FILING, useOnlineFiling } from "./onlineFiling";
 import { hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { useApp } from "./ctx";
@@ -1871,6 +1871,9 @@ const catOf = (k: string) => SETTINGS_CATS.find(c => c.id === k || c.items.inclu
 const readCat = () => { try { return catOf(localStorage.getItem("placetta-settings-cat") ?? ""); } catch { return undefined; } };
 let settingsTarget: string | null = null;
 let settingsOpenedAt = false;
+/** How long the pointer rests on a category, wide, before it opens: under a tenth of a second reads as instant, and a
+ *  sweep down the list never rests that long on a row. */
+const HOVER_REST = 70;
 const takeSettingsTarget = () => { const t = settingsTarget; settingsTarget = null; if (t) settingsOpenedAt = true; return t; };
 /** Opens Settings at one section (e.g. "hq", "security"), switching to its category. */
 /** "Connect my Gmail": the connection page with that app already searched (Muse connects an app when you ask it to). */
@@ -1946,22 +1949,68 @@ export function Settings() {
     return () => window.removeEventListener("placetta:settings", on);
   }, []);
   const active = CATS.find(c => c.id === cat) ?? CATS[0];
-  const show = (k: string) => active.items.includes(k);
+  // Every category the pointer or the keyboard reaches is rendered ahead, hidden, and the rest once the page is idle:
+  // opening one is then a swap of what shows, not a first render (Dec 9, the founder: "real time, no lag"; Connections
+  // took 260 to 410 ms to paint after a click, General about 120). What a category loads, it loads on the way in.
+  const [warm, setWarm] = useState<ReadonlySet<string>>(() => new Set([active.id]));
+  const warmUp = useCallback((id: string) => startTransition(() => setWarm(s => (s.has(id) ? s : new Set(s).add(id)))), []);
+  useEffect(() => { warmUp(active.id); }, [active.id, warmUp]);
+  const catIds = CATS.map(c => c.id).join(",");
+  useEffect(() => {
+    const ids = catIds.split(","), w = window as Window & { requestIdleCallback?: (f: () => void) => number; cancelIdleCallback?: (h: number) => void };
+    const idle = (f: () => void) => (w.requestIdleCallback ? w.requestIdleCallback(f) : window.setTimeout(f, 120));
+    const cancel = (h: number) => (w.cancelIdleCallback ? w.cancelIdleCallback(h) : window.clearTimeout(h));
+    let i = 0, h = 0;
+    const next = () => { if (i < ids.length) { warmUp(ids[i++]); h = idle(next); } };
+    const start = window.setTimeout(() => { h = idle(next); }, 700);
+    return () => { window.clearTimeout(start); cancel(h); };
+  }, [catIds, warmUp]);
+  // Wide, the list selects on hover, the way a menu does (Dec 9, the founder: "hover to select"): the row the pointer
+  // comes to rest on opens HOVER_REST ms after it stops, so a sweep down the list, or across it to the page, opens
+  // nothing on the way, and a row the page scrolls under a still pointer opens nothing either. Each is a swap of what
+  // shows (warm, above), and it replaces the address rather than adding a step for Back. A phone's list, where a
+  // category opens in place of the list, still opens on a tap.
+  const rest = useRef(0), moves = useRef(0), scrolled = useRef(0), catNow = useRef(cat);
+  catNow.current = cat;
+  useEffect(() => {
+    const on = () => { scrolled.current = performance.now(); };
+    document.addEventListener("scroll", on, { capture: true, passive: true });
+    document.addEventListener("wheel", on, { capture: true, passive: true });
+    return () => { window.clearTimeout(rest.current); document.removeEventListener("scroll", on, { capture: true }); document.removeEventListener("wheel", on, { capture: true }); };
+  }, []);
+  const sideBySide = (el: Element) => {
+    const nav = el.closest<HTMLElement>(".set-nav"), col = nav?.parentElement?.querySelector<HTMLElement>(".set-col");
+    return !!nav && !!col && nav.offsetWidth > 0 && col.offsetWidth > 0 && nav.getBoundingClientRect().right <= col.getBoundingClientRect().left + 1;
+  };
+  const restOff = () => { window.clearTimeout(rest.current); moves.current++; };
+  const restOn = (e: RPointerEvent<HTMLAnchorElement>, id: string) => {
+    // a touch never opens a row by resting, and a move the page made under a still pointer (no movement) changes nothing
+    if ((e.pointerType !== "mouse" && e.pointerType !== "pen") || (e.type === "pointermove" && !e.movementX && !e.movementY)) return;
+    restOff();
+    const el = e.currentTarget, at = moves.current;
+    // checked a frame later, after any pointer moves queued behind a busy moment have come in: a row the pointer only
+    // passed over while the page was drawing never opens
+    rest.current = window.setTimeout(() => requestAnimationFrame(() => {
+      if (at !== moves.current || id === catNow.current || performance.now() - scrolled.current < 250 || !el.isConnected || !el.matches(":hover") || !sideBySide(el)) return;
+      setCat(id);
+    }), HOVER_REST);
+  };
+  // the list moves like a menu: up and down from row to row, Home and End to the ends, the same pill as the pointer's;
+  // wide, the row the keys reach opens, as one the pointer rests on does
+  const navKeys = (e: KeyboardEvent<HTMLElement>) => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    const rows = [...e.currentTarget.querySelectorAll<HTMLAnchorElement>(".set-tab")];
+    const at = rows.indexOf(document.activeElement as HTMLAnchorElement);
+    const to = e.key === "Home" ? 0 : e.key === "End" ? rows.length - 1 : Math.min(rows.length - 1, Math.max(0, at + (e.key === "ArrowDown" ? 1 : -1)));
+    e.preventDefault();
+    rows[to]?.focus();
+    const id = CATS[to]?.id;
+    if (id && id !== cat && rows[to] && sideBySide(rows[to])) setCat(id);
+  };
 
-  return (
-    <PinLock.Provider value={pinCtx}>
-    <div className={"page settings" + (inCat ? " at-cat" : "")}>
-      <header className="ph"><div className="ph-tx"><h1>{t("nav_settings")}</h1></div></header>
-      <div className="set-grid">
-        <nav className="set-nav" aria-label={t("nav_settings")}>
-          {CATS.map(c => <a key={c.id} className="set-tab" href={hrefOf("settings", c.id)} aria-current={c.id === active.id ? "page" : undefined} onClick={e => { if (!plainClick(e)) return; e.preventDefault(); setCat(c.id, true); toTop(); }}><span>{b(c.label)}</span><I.chevR /></a>)}
-        </nav>
-        <div className="set-col">
-          {/* on a phone: the row back to the list, and the category's name */}
-          <div className="set-head">
-            <a className="set-back" href={hrefOf("settings")} onClick={e => { if (!plainClick(e)) return; e.preventDefault(); back(); }}><I.chevL />{t("nav_settings")}</a>
-            <h1>{b(active.label)}</h1>
-          </div>
+  // what one category shows, in the order the page has always shown it
+  const body = (show: (k: string) => boolean) => (
+        <>
           <Group id="account" hidden={!show("account")} title={B("Account", "账户")} rows={cloud ? [
             { label: B("Email", "邮箱"), sub: <>{cloud.email}{lang === "zh" ? `，${ROLE_NAME[cloud.role].zh}` : `, ${ROLE_NAME[cloud.role].en.toLowerCase()}`}</> },
             { label: B("Business", "企业"), sub: b(ws.business), right: <Btn onClick={cloud.newWorkspace}>{lang === "zh" ? "新建企业" : "New business"}</Btn> },
@@ -2086,6 +2135,27 @@ export function Settings() {
             { label: B("Privacy Policy", "隐私政策"), right: <Btn onClick={() => openLegal("privacy")}>{lang === "zh" ? "阅读" : "Read"}</Btn> },
             { label: B("Filing Authorization", "申报授权书"), sub: cloud ? b(B("You gave it when you created this workspace", "您在创建工作区时已授权")) : undefined, right: <Btn onClick={() => openLegal("authorization")}>{lang === "zh" ? "阅读" : "Read"}</Btn> },
           ]} />
+        </>
+  );
+
+  return (
+    <PinLock.Provider value={pinCtx}>
+    <div className={"page settings" + (inCat ? " at-cat" : "")}>
+      <header className="ph"><div className="ph-tx"><h1>{t("nav_settings")}</h1></div></header>
+      <div className="set-grid">
+        <nav className="set-nav" aria-label={t("nav_settings")} onKeyDown={navKeys}>
+          {CATS.map(c => <a key={c.id} className="set-tab" href={hrefOf("settings", c.id)} aria-current={c.id === active.id ? "page" : undefined}
+            onPointerEnter={e => { warmUp(c.id); restOn(e, c.id); }} onPointerMove={e => restOn(e, c.id)} onPointerLeave={restOff}
+            onPointerDown={() => warmUp(c.id)} onFocus={() => warmUp(c.id)}
+            onClick={e => { if (!plainClick(e)) return; e.preventDefault(); setCat(c.id, true); toTop(); }}><span>{b(c.label)}</span><I.chevR /></a>)}
+        </nav>
+        <div className="set-col">
+          {/* on a phone: the row back to the list, and the category's name */}
+          <div className="set-head">
+            <a className="set-back" href={hrefOf("settings")} onClick={e => { if (!plainClick(e)) return; e.preventDefault(); back(); }}><I.chevL />{t("nav_settings")}</a>
+            <h1>{b(active.label)}</h1>
+          </div>
+          {CATS.filter(c => warm.has(c.id) || c.id === active.id).map(c => <div key={c.id} className="set-cat" hidden={c.id !== active.id}>{body(k => c.items.includes(k))}</div>)}
           <Footer full />
         </div>
       </div>

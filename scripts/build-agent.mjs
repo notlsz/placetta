@@ -8,6 +8,9 @@ import { gzipSync } from "node:zlib";
 // The registry's data (the form box maps, proof checks and the rest) is most of each bundle as plain JSON. The server
 // copies carry each data file over 4 KB gzipped and inflate it once on load (fflate, from npm at run time), which keeps
 // every function well under Supabase's 5 MB deployment limit. The browser build imports the same JSON unchanged.
+// A RegExp in a packed table (below) is written as { [RE]: [source, flags] } and made again on load: no data file has
+// that key, and a table that did would not pack.
+const RE = "\u0000re";
 const packedJson = {
   name: "packed-json",
   setup(b) {
@@ -20,7 +23,7 @@ const packedJson = {
     b.onResolve({ filter: /^placetta-unpack$/ }, () => ({ path: "placetta-unpack", namespace: "packed-json" }));
     b.onLoad({ filter: /.*/, namespace: "packed-json" }, () => ({
       contents: `import { gunzipSync, strFromU8 } from "npm:fflate@0.8.3";
-export const unpack = (b64) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return JSON.parse(strFromU8(gunzipSync(u))); };`,
+export const unpack = (b64, re) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return JSON.parse(strFromU8(gunzipSync(u)), re ? (k, v) => (v && v[${JSON.stringify(RE)}] ? new RegExp(...v[${JSON.stringify(RE)}]) : v) : undefined); };`,
       loader: "js",
     }));
   },
@@ -48,6 +51,14 @@ const plainWhy = (v, seen, path) => {
   if (v === null || typeof v === "string" || typeof v === "boolean") return null;
   if (typeof v === "number") return Number.isFinite(v) && !Object.is(v, -0) ? null : `${path} is ${v}`;
   if (typeof v !== "object") return `${path} is ${typeof v}`;
+  // a pattern packs as its source and flags (Dec 9: src/licenses/major.ts, 66 KB, was the one table left as code for its
+  // patterns alone, and agent-run stood at its 4.6 MB limit). One used in two rows, or one that keeps state between
+  // matches (g, y) or carries more than its pattern, stays code.
+  if (v instanceof RegExp) {
+    if (seen.has(v)) return `${path} is the same pattern as ${seen.get(v)}`;
+    seen.set(v, path);
+    return Object.getPrototypeOf(v) !== RegExp.prototype || /[gy]/.test(v.flags) || Object.keys(v).length || v.lastIndex ? `${path} is a pattern with state` : null;
+  }
   // looked at in full where it was first seen
   if (seen.has(v)) return leaf(v) ? null : `${path} is the same object as ${seen.get(v)}`;
   seen.set(v, path);
@@ -60,13 +71,14 @@ const plainWhy = (v, seen, path) => {
   const proto = Object.getPrototypeOf(v);
   if (proto !== Object.prototype && proto !== null) return `${path} is a ${proto?.constructor?.name ?? "class instance"}`;
   if (Object.getOwnPropertySymbols(v).length) return `${path} has symbol keys`;
+  if (Object.hasOwn(v, RE)) return `${path} has the key the packer gives a pattern`;
   for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(v))) {
     if (!d.enumerable || d.get || d.set) return `${path}.${k} is an accessor`;
     const w = plainWhy(d.value, seen, `${path}.${k}`); if (w) return w;
   }
   return null;
 };
-const tsDataCache = new Map(), tsPacked = new Set();
+const tsDataCache = new Map(), tsPacked = new Set(), tsWhy = new Map();
 let tsDataDir;
 const tsData = {
   name: "ts-data",
@@ -89,15 +101,17 @@ async function packTs(path) {
   const tmp = `${tsDataDir}/${createHash("sha256").update(path).digest("hex").slice(0, 24)}.mjs`;
   writeTmp(tmp, r.outputFiles[0].text);
   const mod = await import(pathToFileURL(tmp).href);
-  const seen = new Map();
-  if (Object.entries(mod).reduce((w, [k, v]) => w ?? plainWhy(v, seen, k), null)) return undefined;
-  const json = JSON.stringify(mod);
+  const seen = new Map(), why = Object.entries(mod).reduce((w, [k, v]) => w ?? plainWhy(v, seen, k), null);
+  if (why) { tsWhy.set(path.slice(path.lastIndexOf("/src/") + 1), why); return undefined; }
+  let patterns = false;
+  const json = JSON.stringify(mod, (k, x) => (x instanceof RegExp ? ((patterns = true), { [RE]: [x.source, x.flags] }) : x));
+  const back = JSON.parse(json, patterns ? (k, x) => (x && x[RE] ? new RegExp(...x[RE]) : x) : undefined);
   // what the server will read back is what the module made, value for value
-  if (!isDeepStrictEqual(JSON.parse(json), { ...mod })) throw new Error(`ts-data: ${path} doesn't read back as itself`);
+  if (!isDeepStrictEqual(back, { ...mod })) throw new Error(`ts-data: ${path} doesn't read back as itself`);
   const z = gzipSync(Buffer.from(json), { level: 9 }).toString("base64");
   tsPacked.add(path.slice(path.lastIndexOf("/src/") + 1));
   return {
-    contents: `import { unpack } from "placetta-unpack"; const d = unpack(${JSON.stringify(z)});\n${Object.keys(mod).map(k => `export const ${k} = d[${JSON.stringify(k)}];`).join("\n")}`,
+    contents: `import { unpack } from "placetta-unpack"; const d = unpack(${JSON.stringify(z)}${patterns ? ", 1" : ""});\n${Object.keys(mod).map(k => `export const ${k} = d[${JSON.stringify(k)}];`).join("\n")}`,
     loader: "js", resolveDir: path.replace(/[^/\\]+$/, ""),
   };
 }
@@ -162,6 +176,15 @@ console.log("built supabase/functions/mcp/tools.js");
 // under 4 MB so a deploy never fails on size.
 import { statSync } from "node:fs";
 console.log(`data in .ts packed like .json: ${[...tsPacked].sort().join(", ") || "none"}`);
+// The tables that pack keep packing (Dec 9: one `renews: undefined` had kept src/forms/lifecycle.ts, 74 KB, as code, with
+// agent-run 40 KB from its line, and nothing said so). One on this list the build left as code fails it, with the reason.
+const MUST_PACK = ["src/forms/beachhead.ts", "src/forms/citySites.ts", "src/forms/entity-data-3.ts", "src/forms/finish.ts", "src/forms/foreignStanding.ts", "src/forms/lifecycle.ts",
+  "src/forms/local-us.ts", "src/forms/more-us.ts", "src/forms/plain.ts", "src/forms/proof.ts", "src/forms/visaPortals.ts", "src/licenses/major.ts", "src/visas/world.ts"];
+const asCode = MUST_PACK.filter(f => !tsPacked.has(f));
+if (asCode.length) {
+  console.error(`${asCode.map(f => `${f} (${tsWhy.get(f) ?? "no longer a data table: under 16 KB, a run-time import other than ../bi, or an exported function"})`).join("; ")}: built as code, not packed, which adds tens of KB to agent-run. Write the value as data (leave out a field a row doesn't have, never undefined), or take the file off MUST_PACK in scripts/build-agent.mjs and say what it adds.`);
+  process.exit(1);
+}
 for (const f of ["agent-run/agent.js", "_shared/opening.js", "_shared/start.js", "partner-api/plan.js", "mcp/tools.js"]) {
   const n = statSync(`supabase/functions/${f}`).size;
   if (n > 4_000_000) { console.error(`${f} is ${(n / 1e6).toFixed(2)} MB: over the 4 MB budget, the deploy would fail`); process.exit(1); }

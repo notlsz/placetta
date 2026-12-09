@@ -66,21 +66,21 @@ export function stampFilings<W extends Workspace>(w: W, rows: FilingRow[]): W {
 /* ------------------------------------------------------------------ renewals */
 
 export { renewalCycle, nextRenewal, PROJECTED_RENEWAL, type Cycle } from "./renewal";
-import { renewalCycle, nextRenewal, PROJECTED_RENEWAL } from "./renewal";
+import { cycleOf, nextRenewal, reportOf, NEVER_RENEWS, PROJECTED_RENEWAL } from "./renewal";
 
 const lower = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+ [A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
 /** The renewal on Deadlines for an application approved by the agency, when the agency publishes a cycle and the
  *  approval day is on record: one per approval, never in the past, never twice. The monitor starts the renewal 60 days
  *  out (supabase/functions/monitor renewalJobs). */
-/** The agency's own words for "this one never renews". */
-const NO_EXPIRY = /not expire|never expires|need to be renewed|永久|不需要续/i;
+/** The agency's own words for "this one never renews" (src/renewal.ts NEVER_RENEWS). */
+const NO_EXPIRY = NEVER_RENEWS;
 export function scheduleRenewals<W extends Workspace>(w: W, today: string): W {
   let n: W = w;
   for (const a of w.apps) {
     const decided = a.filed?.status === "accepted" ? a.filed.decided : undefined;
     if (!decided) continue;
-    const c = renewalCycle(a.renews?.en) ?? renewalCycle(a.renews?.zh);
+    const c = cycleOf(a.renews);
     if (!c) {
       // The agency says it renews, but the date hangs on something only the licence shows (the month the business
       // started, a term the owner chose, "valid up to 10 years"). No date is made up: she asks for the one printed on
@@ -88,6 +88,17 @@ export function scheduleRenewals<W extends Workspace>(w: W, today: string): W {
       const says = (a.renews?.en ?? "").trim(), id = `renew-date-${a.id}`;
       if (!says || NO_EXPIRY.test(says) || n.nudges.some(x => x.id === id) || n.deadlines.some(d => d.kind === "renewal" && d.app === a.id && d.date > decided)) continue;
       const zh = (a.renews?.zh || says).trim();
+      // a company's recurring report ("Annual Report: Every year, by the corporation's due date") is printed on no licence:
+      // its date follows the company's own dates, so she asks for the report's due date (until 2026-12-09 she said it
+      // was on the licence)
+      const rep = reportOf(says), repZh = reportOf(zh);
+      if (rep) {
+        n = { ...n, nudges: [...n.nudges, { id, tone: "info" as const,
+          text: B(`Your ${lower(a.name.en)} is approved. Its ${rep.name} comes due again, on a date set by the company's own dates (${a.agency.en}: "${rep.rule.replace(/[.。]+$/, "")}").`, `${a.name.zh}已获批。其${repZh?.name ?? rep.name}需定期提交，日期取决于公司自身的日期（${a.agency.zh}：“${(repZh?.rule ?? zh).replace(/[.。]+$/, "")}”）。`),
+          ask: B("Tell Odelia when it's due", "告诉 Odelia 截止日期"),
+          prompt: B(`The ${lower(a.name.en)} was approved on ${decided}. Put its ${rep.name} on Deadlines. It is next due on: `, `${a.name.zh}已于 ${decided} 获批。请把其${repZh?.name ?? rep.name}加入截止日期。下次截止日期是：`) }] };
+        continue;
+      }
       n = { ...n, nudges: [...n.nudges, { id, tone: "info" as const,
         text: B(`Your ${lower(a.name.en)} is approved. It renews, and the date is on the licence itself (${a.agency.en}: "${says.replace(/[.。]+$/, "")}").`, `${a.name.zh}已获批。它需要续期，具体日期印在执照上（${a.agency.zh}：“${zh.replace(/[.。]+$/, "")}”）。`),
         ask: B("Tell Odelia the expiry date", "告诉 Odelia 到期日"),
@@ -99,7 +110,14 @@ export function scheduleRenewals<W extends Workspace>(w: W, today: string): W {
     const projected = (d: Deadline) => d.id.startsWith(PROJECTED_RENEWAL) && d.app === a.id;
     if (date < today || n.deadlines.some(d => d.kind === "renewal" && d.app === a.id && d.date > decided && !projected(d))) continue;
     const ag = a.agency;
-    const dl: Deadline = {
+    // a company's recurring report is filed, not renewed: it is named as itself ("File the Annual Report")
+    const rep = reportOf(a.renews?.en), repZh = reportOf(a.renews?.zh), repName = repZh?.name ?? rep?.name;
+    const dl: Deadline = rep ? {
+      id: `renew-${a.id}-${date}`, date, kind: "renewal", app: a.id, agency: ag,
+      title: B(`File the ${rep.name} (${a.name.en})`, `提交${repName}（${a.name.zh}）`),
+      ask: B(`Prepare the ${rep.name}`, `准备${repName}`),
+      prompt: B(`Prepare the ${rep.name} for the ${lower(a.name.en)}, due ${date}. Find ${ag.en}'s ${rep.name} form or online filing, prepare it, fill it from the workspace and put it up for my approval.`, `准备${a.name.zh}的${repName}，${date} 到期。找到${ag.zh}的${repName}表格或网上提交入口，准备好并根据工作区资料填写，然后提交给我批准。`),
+    } : {
       id: `renew-${a.id}-${date}`, date, kind: "renewal", app: a.id, agency: ag,
       title: B(`Renew the ${lower(a.name.en)}`, `续办${a.name.zh}`),
       ask: B("Start the renewal", "开始续办"),
