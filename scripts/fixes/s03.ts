@@ -95,7 +95,10 @@ await forAll("plan: a line with a full street address names the city and state i
 await forAll("food: a kitchenware or kitchen supply store is retail, while a kitchen still serves food", r => {
   const ware = r() < 0.75;
   const core = ware ? pick(r, ["kitchenware", "Kitchenware", "KITCHENWARE", "kitchen supply", "Kitchen Supply", "kitchen  supply", "kitchenwares"]) : pick(r, ["kitchen", "Kitchen", "ghost kitchen", "Kitchen & Grill"]);
-  return { name: `${pick(r, ["", "Home ", "Modern ", "Golden ", "Chef's ", "City ", "Pro "])}${core}${pick(r, ["", " store", " shop", " outlet", " & home goods", " wholesale", " co."])}`.trim(), ware, where: pick(r, ["Dayton, OH", "San Jose, CA", "Flushing, NY", "Houston, TX"]) };
+  const lead = pick(r, ["", "Home ", "Modern ", "Golden ", "Chef's ", "City ", "Pro "]), tail = pick(r, ["", " store", " shop", " outlet", " & home goods", " wholesale", " co."]);
+  // Since 2026-12-09 (0a81c1c4f) a grill store, shop or outlet sells grills, so "Kitchen & Grill" takes no store word
+  const end = !ware && /Grill$/.test(core) && /store|shop|outlet/.test(tail) ? "" : tail;
+  return { name: `${lead}${core}${end}`.trim(), ware, where: pick(r, ["Dayton, OH", "San Jose, CA", "Flushing, NY", "Houston, TX"]) };
 }, ({ name, ware, where }) => {
   const foodRows = licensesFor(name, where).hits.filter(h => /health permit|food/i.test(h.name.en)).map(h => h.name.en);
   const kind = storeKind({} as never, { business: B(name), facts: [{ label: B("What you sell"), value: B(ware ? "pots, pans and knives" : "") }] } as never);
