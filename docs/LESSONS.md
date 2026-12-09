@@ -6729,3 +6729,20 @@ five, and a state ("Texas", in three memories) counted as a rare name and linked
 - A linked memory may push at most two direct matches down, and a single word links only when exactly two memories
   share it; a name in three or more memories is a topic, not a link.
 - A fact kept for one store never answers a question about a place memory has never heard of.
+
+## 2026-12-09: Los Angeles's Police Commission facts were quoted from a host the accuracy eval didn't know (red on one push)
+
+**What happened.** The autonomy builder added `la-police-entertainment` and `la-police-valet`
+(src/forms/kindFacts.ts), quoted from lapdonline.org, the LAPD's own site. Every suite the run's list names passed;
+CI's `test:accuracy` failed: "la-police-entertainment: not an official page", because `scripts/eval/official.ts` only
+counts .gov, .us and .mil hosts and a list of agencies' own domains, and lapdonline.org wasn't on it.
+
+**Why.** The run's list of suites leaves out `test:accuracy`, the one that checks where a fact's page lives, and no
+property in `test:lessons` held kind facts to an official host.
+
+**Rules.**
+- A fact, form or source on a host that isn't .gov, .us or .mil is added to `OFFICIAL_HOSTS` in the same change, with
+  the government's own page that names that host as the agency's (lapdonline.org: the City's own directory,
+  lacity.gov/directory, "Police Commissioners, Board of").
+- Any change to src/forms runs `npm run test:accuracy` before the push. `test:lessons` now holds every kind fact to an
+  official host.
