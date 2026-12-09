@@ -171,6 +171,44 @@ const PAPER: Record<string, { url?: string; why?: Bi }> = {
   "NY-pllc": { url: "https://dos.ny.gov/articles-organization-professional-service-domestic-limited-liability-companies", why: B("the state's page for this kind gives only a mailing address", "州政府此类实体的页面仅列出邮寄地址") },
 };
 
+/** What a kind's filing has to carry, as the state's page or form names it (each read 2026-12-08).
+ *  - North Dakota's corporation page: "when filing articles of incorporation with the Secretary of State, one of the
+ *    following must be included: A Certificate of Professional License (SFN 13610) completed by the licensing board for
+ *    the profession OR Certification from the respective North Dakota licensing board evidencing the licensure of all
+ *    directors and shareholders of voting shares who will practice the profession in the state".
+ *  - Nebraska's Certificate of Organization for a professional LLC (Revised 7/02/2024, sos.nebraska.gov
+ *    .../Corporations/Forms/CertificateOfOrganizationProfessionalService.pdf): "A certificate from the regulating board
+ *    (Law, Accountancy, or Real Estate professions) or application for electronic access of records (for Health-related
+ *    professions) must accompany this certificate."
+ *  - New York's professional service corporation (DOS-1523-f, Rev. 12/22, note 2): "A Certificate of Good Standing from
+ *    the appropriate Appellate Division or a Certificate of Authority (Form PLS709) under seal from the New York State
+ *    Department of Education, Division of Professional Licensing Services, Corporations Unit ... must be submitted with
+ *    the Certificate of Incorporation"; the PLLC's page says the same of its articles (the mailed sheet's list,
+ *    supabase/functions/file/dest/formation.ts).
+ *  - Rhode Island's professional service corporation (112, FORM Revised 03/2026): "At the time of filing, the corporation
+ *    is required to file a certificate showing the corporation has obtained insurance against any liability imposed by
+ *    law upon the corporation or its employees arising out of the performance of professional services", and "If the
+ *    entity is engaged in the practice of engineering, at the time of filing, evidence of a current application with the
+ *    Rhode Island Department of Business Regulation, Board of Design Professionals ... is required."
+ *  The other professional kinds' own forms ask for nothing with the filing: California's ARTS-PC (REV 12/2024), Idaho's
+ *  professional articles (Revised 01/2019), Kentucky's KPS and PLC (7/25), Michigan's 501 (Rev. 09/21) and 701
+ *  (Rev. 06/22), Oregon's articles (12/18), Texas's 203 and 206 instructions, Virginia's LLC1103 (Rev. 3/22: "Do not
+ *  include any attachments") and Georgia's online filing. Rhode Island's professional LLC waits on its Form 412. */
+const NY_LICENSE = B("Certificate of Good Standing from the appropriate Appellate Division, or a Certificate of Authority (Form PLS709) under seal from the New York State Education Department",
+  "相应上诉分庭出具的良好存续证明，或纽约州教育厅加盖印章的授权证书（PLS709 表）");
+const ATTACH: Record<string, Bi[]> = {
+  "ND-pc": [B("Certificate of Professional License (SFN 13610) completed by the licensing board for the profession, or the North Dakota licensing board's certification of the licensure of all directors and voting shareholders who will practice the profession in the state",
+    "由该行业执照委员会填写的专业执照证明（SFN 13610），或北达科他州该行业执照委员会对所有将在本州执业的董事及有表决权股东的执照证明")],
+  "NE-pllc": [B("A certificate from the regulating board (law, accountancy or real estate), or an application for electronic access of records (health-related professions)",
+    "监管委员会出具的证明（法律、会计或房地产行业），或电子查阅记录申请（医疗相关行业）")],
+  "NY-pc": [NY_LICENSE],
+  "NY-pllc": [NY_LICENSE],
+  "RI-pc": [B("Certificate showing the corporation has obtained insurance against any liability imposed by law upon the corporation or its employees arising out of the performance of professional services",
+    "证明本公司已投保、可承担法律因提供专业服务而加诸本公司或其雇员的任何责任的保险证明"),
+    B("If the corporation practices engineering: evidence of a current application with the Rhode Island Department of Business Regulation, Board of Design Professionals",
+      "如本公司从事工程业务：已向罗得岛州商业监管厅设计专业委员会提交且仍有效的申请证明")],
+};
+
 /** The library's entries for every kind row, with the state's office and portal from its company data. */
 export function buildKinds(): OfficialForm[] {
   return KIND_ROWS.map(([st, kind, fee, q, note]) => {
@@ -188,7 +226,7 @@ export function buildKinds(): OfficialForm[] {
         : portal ? B(`Filed online at ${portal}, or on the paper form by mail.`, `在 ${portal} 在线提交，或以纸质表格邮寄。`) : B("Filed with the state's business filing office.", "向州商业登记机构提交。"),
       url: paper?.url ?? s.portal ?? s.site, info: q[0], fee, currency: "USD", ...(note ? { feeNote: B(note[0], note[1]) } : {}),
       ...(kind === "pllc" ? { unless: ["corp"] as (keyof Needs)[] } : {}),   // a professional corporation isn't an LLC
-      fields: [], checked: "page", order: 12, plain: B(k.plain[0], k.plain[1]),
+      fields: [], checked: "page", order: 12, plain: B(k.plain[0], k.plain[1]), ...(ATTACH[`${st}-${kind}`] ? { attach: ATTACH[`${st}-${kind}`] } : {}),
       proof: { read: q[0], quote: q[1], checked: READ_KINDS },
       entity: { kind: k.corp ? "corp" : "llc", action: "form", type: kind },
     } as OfficialForm;

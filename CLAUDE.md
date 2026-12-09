@@ -21,7 +21,8 @@ before the deno tests, `test:e2e` or `test:qa` on a fresh checkout (the last two
 The deploy builds the guides (`npm run guides:build`, the same bytes every time), so the live pages don't depend on a
 copy in the repo. Before serving `site/` or running `test:seo` on a fresh checkout:
 `npm run beam && npm run site:check && npm run guides:build`.
-After changing what a guide says: `npm run guides`, then commit `scripts/guides-dates.json`.
+After changing what a guide says: `npm run seo:all` (the guides, then the sitemaps they re-date), then commit
+`scripts/guides-dates.json` and the changed files under `site/`.
 
 ## Also read
 
