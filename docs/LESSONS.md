@@ -7494,3 +7494,18 @@ fill every field as before, and 6,180 and 744 ordinary lines plan exactly as bef
   because the agency files the business under it.
 - A pattern that reads a word reads it as a word ("market" is not "marketing").
 - What a form says a business does is checked by property, line by line and state by state, not only which forms it gets.
+## 2026-12-09: a 120席 or 90-asientos dining room was told the place of assembly permit only applied "if 50 or more"
+
+**What happened.** The seats that decide San Francisco's and New York City's place of assembly permit were read only
+as "N seats" or "seats N", in English and Chinese. 120席, 80석, 90 asientos, 80 couverts, 80 Sitzplätze, 80 coperti,
+"a 100-cover restaurant", "Seats: 80", "max occupancy 120", "a 200-person event space" and "banquet hall for 300 guests"
+read as no count, so those plans kept the permit as a condition instead of a step.
+
+**Why.** seatsSaid's patterns were written from the shapes its author pictured, the same mistake as a word list that
+decides "food" in one language (2026-12-09, food plants).
+
+**Rules.**
+- A count that changes a plan is read in every language the product plans in, and in the shapes people write it
+  (covers, occupancy, capacity, a colon after the label). Each shape ships with a test in at least one other language.
+- Counts of tables, parking places, staff, guests served over time ("catering for 300") and seats outside are not
+  people inside at once.

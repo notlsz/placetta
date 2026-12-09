@@ -86,7 +86,7 @@ import { ledger, stepRow, type FocusStep } from "../src/turn";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
-import { ASSEMBLY_AT } from "../src/plan/seats";
+import { ASSEMBLY_AT, seatsSaid } from "../src/plan/seats";
 import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
@@ -2171,6 +2171,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const p = previewPlan(n ? `${n}-seat ${kind}` : kind, where === "NYC" ? "New York, NY" : "San Francisco, CA", undefined, { today: "2026-12-09" });
       const step = p.apps.some(x => x.official === a.form), line = p.also.some(x => x.registry === a.form);
       return (step === (n ?? 0) >= a.people && line === !step) || `${where}, ${n ?? "no"} seats, ${kind}: ${step ? "a step" : "no step"}, ${line ? "a condition" : "no condition"}`;
+    });
+}
+
+// 2026-12-09 (bug hunt): the seat count that decides the place of assembly permit was read only in English and Chinese,
+// and only as "N seats" or "seats N": 120席, 80석, 90 asientos, 80 couverts, 80 Sitzplätze, 80 coperti, "a 100-cover
+// restaurant", "Seats: 80", "max occupancy 120", "a 200-person event space" and "banquet hall for 300 guests" read as no
+// count, so a large San Francisco or New York dining room was told the permit only applied "if 50 or more".
+{
+  const SAID: [string, number | undefined][] = [["120席のラーメン店", 120], ["식당 80석", 80], ["좌석 80석 식당", 80], ["Restaurante con 90 asientos", 90], ["Restaurante para 90 comensales", 90], ["Brasserie, 80 couverts", 80],
+    ["Restaurant mit 80 Sitzplätzen", 80], ["Ristorante con 80 coperti", 80], ["Restaurante com 80 assentos", 80], ["a 100-cover restaurant", 100], ["Restaurant. Seats: 80", 80], ["Seating: 80", 80], ["capacity: 150", 150],
+    ["Restaurant, max occupancy 120", 120], ["occupant load of 99", 99], ["a 200-person event space", 200], ["200 capacity venue", 200], ["banquet hall for 300 guests", 300], ["holds 100 people", 100], ["200人宴会厅", 200],
+    ["80 asientos en la terraza", undefined], ["テラス40席", undefined], ["야외 40석", undefined], ["Terrasse 40 Sitzplätze", undefined], ["seating for 4 tables", undefined], ["100 lugares de estacionamiento", undefined],
+    ["Staff of 30 people", undefined], ["catering for 300 guests", undefined], ["a 5-person team", undefined], ["10人团队", undefined], ["出席率80%", undefined]];
+  forEvery("assembly: a count of seats or people is read in Japanese, Korean, Spanish, French, German, Italian and Portuguese, as covers, occupancy or capacity; one of tables, parking, staff or seats outside is not", SAID,
+    ([said, n]) => seatsSaid(said) === n || `"${said}": read ${seatsSaid(said) ?? "no count"}, not ${n ?? "no count"}`);
+  forEvery("assembly: a San Francisco restaurant that says 50 or more seats in any of those shapes gets the permit as a step",
+    ["Restaurante con 90 asientos", "Brasserie, 80 couverts", "Restaurant, max occupancy 120", "a 100-cover restaurant", "Restaurant. Seats: 80"], what => {
+      const p = previewPlan(what, "San Francisco, CA", undefined, { today: "2026-12-09" });
+      return (p.apps.some(x => x.official === "sf-fire-assembly") && !p.also.some(x => x.registry === "sf-fire-assembly")) || `"${what}": the permit stays a condition`;
     });
 }
 
