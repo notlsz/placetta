@@ -36,6 +36,8 @@
     "test:eval": "esbuild scripts/eval/harness-test.ts --bundle --platform=node --format=esm --outfile=.eval-harness-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .eval-harness-test.mjs; s=$?; rm -f .eval-harness-test.mjs; exit $s",
     "test:extreme": "esbuild scripts/extreme-test.ts --bundle --platform=node --format=esm --outfile=.extreme-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .extreme-test.mjs; s=$?; rm -f .extreme-test.mjs; exit $s",
     "eval:live": "node scripts/live-eval.mjs",
+    "eval:optimize": "node scripts/optimize.mjs",
+    "test:optimize": "esbuild scripts/eval/optimize-test.ts --bundle --platform=node --format=esm --outfile=.optimize-test.mjs --log-level=error && node .optimize-test.mjs; s=$?; rm -f .optimize-test.mjs; exit $s",
     "test:smart": "esbuild scripts/smart-test.ts --bundle --platform=node --format=esm --outfile=.smart-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .smart-test.mjs; s=$?; rm -f .smart-test.mjs; exit $s",
     "test:flow": "esbuild scripts/agent-flow-test.ts --bundle --platform=node --format=esm --outfile=.agent-flow-test.mjs '--external:*.pdf?inline' --packages=external --jsx=automatic --log-level=error && node .agent-flow-test.mjs; s=$?; rm -f .agent-flow-test.mjs; [ $s -eq 0 ] && npm run -s test:home; x=$?; [ $s -ne 0 ] && exit $s; exit $x",
     "test:sectors": "esbuild scripts/sector-accounts-test.ts --bundle --platform=node --format=esm --outfile=.sector-accounts-test.mjs '--external:*.pdf?inline' --packages=external --jsx=automatic --log-level=error && node .sector-accounts-test.mjs; s=$?; rm -f .sector-accounts-test.mjs; exit $s",

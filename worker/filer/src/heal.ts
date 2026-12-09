@@ -38,7 +38,41 @@ export function heal(selector: string, st: PageState, action: Act["action"]): st
   if (exact.length > 1) return null;
   // the label grew or shrank around the same words ("Legal name" and "Legal name of the business"): one match only
   const near = same.filter((c) => { const l = norm(c.label); return l.length >= 3 && (l.startsWith(want) || want.startsWith(l)); });
-  return near.length === 1 ? near[0].selector : null;
+  if (near.length === 1) return near[0].selector;
+  if (near.length > 1) return null;
+  // Workflow Use's further strategies (github.com/browser-use/workflow-use: the text, then the aria label, the
+  // placeholder and the title, then a fuzzy match), each still on one match only. The words moved into the box's hint
+  // when the site gave it a real label ("Legal name" became the placeholder under "Company")
+  const hinted = same.filter((c) => !!c.hint && norm(c.hint) === want);
+  if (hinted.length === 1) return hinted[0].selector;
+  if (hinted.length > 1) return null;
+  // the box's own name or id says the same words (legalName, legal_name, legal-name)
+  const named = same.filter((c) => [c.name, c.id].some((a) => !!a && attrWords(a) === want));
+  if (named.length === 1) return named[0].selector;
+  if (named.length > 1) return null;
+  // reworded around most of the same words ("Business legal name" for "Legal name of business"): the best by far, or nothing
+  const scored = same.map((c) => ({ c, j: jaccard(tokens(want), tokens(`${c.label} ${c.hint ?? ""}`)) })).sort((a, b) => b.j - a.j);
+  const [first, second] = scored;
+  return first && first.j >= 0.6 && (!second || first.j - second.j >= 0.25) ? first.c.selector : null;
+}
+
+/** An attribute as words: legalName, legal_name and legal-name all read "legal name". */
+const attrWords = (a: string) => norm(a.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_\-.[\]]+/g, " "));
+const tokens = (t: string) => new Set(t.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2 && !["of", "the", "and", "or", "your", "de", "la", "le", "el"].includes(w)));
+const jaccard = (a: Set<string>, b: Set<string>) => { if (!a.size || !b.size) return 0; let n = 0; for (const w of a) if (b.has(w)) n++; return n / (a.size + b.size - n); };
+
+/** Did the box keep what was typed? Copied from FormWright and Browser Use, which read a field back after filling it
+ *  instead of trusting the keystrokes. Only a clear failure counts: the box is empty, or it kept only the start of the
+ *  value (a character limit cut it). Anything else is the site's own formatting ("(555) 123-4567" for 5551234567, capital
+ *  letters, a date written its way) and is left to the review-page check before submit. */
+export function keptAfterTyping(typed: string, now: string): { ok: true } | { ok: false; why: "empty" | "cut"; kept: number } {
+  if (now === typed || !typed.trim()) return { ok: true };
+  if (!now.trim()) return { ok: false, why: "empty", kept: 0 };
+  const canon = (t: string) => t.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]/gu, "");
+  const a = canon(typed), b = canon(now);
+  if (a === b) return { ok: true };
+  if (b.length < a.length && a.startsWith(b)) return { ok: false, why: "cut", kept: now.length };
+  return { ok: true };
 }
 
 /** What the owner and the team see when a filing is submitted: each proof Placetta keeps, ticked or missing. */
