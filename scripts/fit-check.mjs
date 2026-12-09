@@ -554,9 +554,9 @@ function align(INDENT_OK) {
     const top = Math.min(...kids(cw).map(k => R(k).top));
     let last = null, lb = -1;
     for (const e of content.querySelectorAll("*")) {
-      // a tilted illustration card (around Finances' start) may run under the chatbar: on a phone the same cards stand
-      // straight in the page's flow, and are checked
-      if (e.closest(".dockbar, [aria-modal=true]") || !shown(e) || !inFlow(e) || e.closest("svg") || tilted(e)) continue;
+      // a tilted illustration card is checked too: its turn excuses how its insides line up, never the chatbar over it
+      // (Finances' foot row sat half under the bar on every desktop screen, unseen while this skipped them, 2026-12-09)
+      if (e.closest(".dockbar, [aria-modal=true]") || !shown(e) || !inFlow(e) || e.closest("svg")) continue;
       const leaf = !e.children.length || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || e.matches("img, canvas, input, textarea, select, button, .tray, .card, .store, .file, .sg, .pb, .job");
       if (!leaf || (!e.textContent.trim() && !e.matches("img, canvas, input, textarea, select")) || e.matches(".page")) continue;
       // what shows of it: a box that scrolls or clips on its own (the review table's, 2026-12-04) hides what is below its
