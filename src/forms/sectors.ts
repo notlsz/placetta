@@ -232,7 +232,7 @@ export const SECTOR_FORMS: OfficialForm[] = [
     how: B("Coverage under the state's general permit for rain running off an industrial site. Discharging starts only once the Permit Board's staff confirm coverage in writing.", "申请州通用许可，覆盖工业场地的雨水径流。须待许可委员会工作人员书面确认后方可排放。"),
     url: MS_ISW, info: MS_ISW, fee: null, checked: "page", fields: [],
     plain: B("Mississippi's permit for rain running off a factory site.", "密西西比州针对工厂场地雨水径流的许可。"),
-    proof: { quote: "Owners or operators are authorized to discharge stormwater associated with industrial activity under the terms and conditions of this permit only upon receipt of written notification of approval of coverage by the Permit Board staff.", read: MS_ISW, checked: "2026-12-09" },
+    proof: { quote: "only upon receipt of written notification of approval of coverage by the Permit Board staff", read: MS_ISW, checked: "2026-12-09" },
   },
   {
     id: "in-air-permit", form: "Air permit application (IDEM Office of Air Quality)", title: B("Air permit before a plant is built", "工厂建设前的空气许可"),
@@ -256,7 +256,7 @@ export const SECTOR_FORMS: OfficialForm[] = [
     how: B("Unless a project is exempt, Georgia requires an air permit before construction of anything that may put pollutants in the air; small plants file a SIP permit through GEOS.", "除非项目获豁免，佐治亚州要求凡可能排放空气污染物的项目在施工前取得空气许可；小型工厂通过 GEOS 申请 SIP 许可。"),
     url: GA_AIR, info: GA_AIR, fee: null, checked: "page", fields: [],
     plain: B("Georgia's permit for factory equipment that puts pollutants in the air.", "佐治亚州针对排放污染物的工厂设备的许可。"),
-    proof: { quote: "The Georgia Rules for Air Quality Control require facilities to obtain an Air Permit prior to beginning the construction or modification of any project that may result in air pollution", read: GA_AIR, checked: "2026-12-09" },
+    proof: { quote: "require facilities to obtain an Air Permit prior to beginning the construction or modification of any project that may result in air pollution", read: GA_AIR, checked: "2026-12-09" },
   },
   {
     id: "ga-igp", form: "Industrial General Permit GAR050000 (Notice of Intent in GEOS)", title: B("Industrial stormwater permit", "工业雨水排放许可"),
@@ -272,7 +272,7 @@ export const SECTOR_FORMS: OfficialForm[] = [
     how: B("The application goes in at least 90 days before construction starts for a minor source, 120 for a major one, with the construction start and completion dates.", "小型排放源须在施工开始前至少 90 天提交申请，大型源至少 120 天，并注明施工开始与完工日期。"),
     url: TN_AIR, info: TN_AIR, fee: null, checked: "page", fields: [],
     plain: B("Tennessee's permit to build factory equipment that puts pollutants in the air.", "田纳西州针对排放污染物的工厂设备的施工许可。"),
-    proof: { quote: "Applicants must submit the following items at least 120 days before starting construction for major sources, and at least 90 days in advance for minor sources", read: TN_AIR, checked: "2026-12-09" },
+    proof: { quote: "at least 120 days before starting construction for major sources, and at least 90 days in advance for minor sources", read: TN_AIR, checked: "2026-12-09" },
   },
   {
     id: "tn-tmsp", form: "Tennessee Multi-Sector General Permit TNR050000 (Notice of Intent)", title: B("Industrial stormwater permit, 30 days ahead", "工业雨水排放许可（提前 30 天）"),

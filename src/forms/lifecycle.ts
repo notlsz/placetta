@@ -357,7 +357,7 @@ export const LIFECYCLE: LifeItem[] = [
     when: L("a plant with more than 10 people keeps the log; with 20 or more it files Form 300A online each year, and a furniture plant with 100 or more files Forms 300 and 301 too", "员工超过 10 人的工厂须保存记录；20 人及以上每年在线提交 300A 表；100 人及以上的家具工厂还须提交 300 和 301 表"),
     why: L("Every work injury that needs more than first aid goes in the log. A death is reported to OSHA within 8 hours; a hospital stay, an amputation or the loss of an eye within 24.", "凡超出急救处理的工伤都须记录。死亡须在 8 小时内向 OSHA 报告；住院、截肢或失去一只眼睛须在 24 小时内报告。"),
     agency: OSHA, form: "OSHA Forms 300, 300A and 301; Injury Tracking Application", url: OSHA_RECORDS, renews: L("Every year, by March 2.", "每年 3 月 2 日前。"),
-    source: { url: OSHA_RECORDS, quote: "Establishments that meet certain size and industry criteria are required to electronically submit certain injury and illness data once per year to OSHA from January 2 – March 2." },
+    source: { url: OSHA_RECORDS, quote: "required to electronically submit certain injury and illness data once per year to OSHA from January 2 – March 2" },
   },
   {
     id: "osha-wood-dust", stage: "open", kind: "checklist", level: "federal", where: "US", needs: ["furniture", "manufactures", "employees"], segments: ["warehouse"],
