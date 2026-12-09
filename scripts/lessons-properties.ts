@@ -489,7 +489,9 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   const run = spawnSync("node", ["scripts/hant-dom.mjs"], { encoding: "utf8" });
   const got: Record<string, string> = run.status === 0 ? JSON.parse(run.stdout) : {};
   const want: [string, string][] = [["p", "這裡"], ["svgTitle", "美國"], ["svgText", "開業執照"], ["tspan", "衛生許可"], ["svgLabel", "門店地圖"], ["valuetext", "提交營業執照"],
-    ["roledescription", "可拖動的卡片"], ["optionLabel", "營業執照"], ["placeholder", "這裡寫"], ["typed", "我们的门店"], ["svgStyle", ".a::after{content:'这里'}"], ["code", "这里"]];
+    ["roledescription", "可拖動的卡片"], ["optionLabel", "營業執照"], ["placeholder", "這裡寫"], ["typed", "我们的门店"], ["svgStyle", ".a::after{content:'这里'}"], ["code", "这里"],
+    // Dec 9: "5 天后到期" kept its Simplified 后 (OpenCC reads 天后, the goddess, as a word); 天后站 (Tin Hau) is still hers
+    ["due", "5 天後到期。"], ["tinHau", "天后站"]];
   forEvery("script: 繁 reaches every word on screen (an SVG's, a slider's value, an option's label) and never what people type or code", want, ([k, w]) =>
     got[k] === w || `${k} reads ${JSON.stringify(got[k])}, not ${w}${run.status ? " (" + run.stderr.slice(0, 160) + ")" : ""}`);
 }

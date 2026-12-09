@@ -6270,3 +6270,59 @@ the process was still writing back to the runner. The tests ran; their lines wer
   ci.yml's).
 - After adding tests, check that the run's count went up by as many. A count that falls means reports are being lost.
 
+
+## 2026-12-09: the founder's EIN, filled in full, said a document was still missing
+
+**What happened.** On his own plan (a hot pot restaurant, 19 licenses, in Chinese) the founder filled in the EIN and
+the drawer still read "資料與文件還差 1 份文件" (one document still missing). He was stuck there: nothing he could
+upload would clear it.
+
+**Why.** The EIN's one open checklist row was not a document. It was a dependency, "Company formed", waiting on the
+Articles of Organization (California LLC), and the drawer counted every open row as a document. The Articles were not
+started, and the list put them last of eleven under "Not started", sorted by status: the step five others waited on
+looked like the least urgent thing on the page.
+
+**Rules.**
+- A dependency row is a step, never a document: it reads "Waits on <that step>, <its state>", with a button to that
+  step (`src/turn.ts` `waitsOn`, `waitLine`; the drawer's "The step before it").
+- A license whose only open rows are dependencies shows "Waiting", not "Needs you" (`shownStatus`).
+- An owner's to-do is ranked by what unblocks what: a date first, then what the opening needs, then a quick yes, then
+  how many steps wait on it (`focus`); the step five others wait on comes first and says so.
+- A step whose earlier steps the agency approved, with every answer and document in, is carried on by Odelia herself:
+  the morning puts it up for approval ("unblocked", `src/initiative.ts`), claimed once a week, never filed or paid.
+
+## 2026-12-09: Settings took a quarter of a second to change category
+
+**What happened.** The founder: "real time no lag". Measured from a click to the new category painted: Connections
+260 to 410 ms, General about 120 ms.
+
+**Why.** Each category was rendered the moment it was opened, so every switch was a first render of a large tree.
+
+**Rules.**
+- A list that switches panes renders its panes ahead (on hover, focus and press, then the rest when the page is idle),
+  and switching shows one and hides the others. After: 12 to 77 ms.
+- Wide, the row the pointer rests on opens (the founder: "hover to select"), but only after the pointer stops for
+  70 ms and still holds it a frame later, so a sweep down the list, or across it to the page, opens nothing on the way.
+- "Side by side" is measured on boxes that are drawn: a list hidden on a phone has zero width, and zero is not beside
+  anything (the QA walk's first hover check took a hidden list for a wide one).
+
+## 2026-12-09: the Licenses focus folded the License report away with the list
+
+**What happened.** The new focus view hid the full list until "See all" is pressed, and the cost line and the License
+report button went with it. `npm run test:crash` failed: "Licenses has no License report button".
+
+**Why.** The two lived in the list's footer, inside the block the focus folds.
+
+**Rule.** When a view folds content away, what belongs to the page (what it costs, the report of all of it) stays
+outside the fold.
+
+## 2026-12-09: in 繁, "due in 5 days" kept a Simplified character
+
+**What happened.** The new Licenses card read "5 天后到期" with 繁 chosen: every other word on it was Traditional, and
+后 should have been 後. The same slip was on every "in N days" in the app (the Dates tab, the drawers).
+
+**Why.** OpenCC converts phrase by phrase, and 天后 is a phrase of its own (the goddess, as in Hong Kong's Tin Hau), which
+it leaves as it is.
+
+**Rule.** After a number, 天后 is "days later": both converters (`site/hant.js`, `src/hantText.ts`) write 天後 there, and
+leave 天后 alone everywhere else.

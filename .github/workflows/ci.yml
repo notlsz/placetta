@@ -52,6 +52,7 @@ jobs:
       - run: npm run test:presence
       - run: npm run test:bounty
       - run: npm run test:overhead
+      - run: npm run test:turn
       # Home as people see it: one next step, the first run, and the live first line (src/now.ts)
       - run: npm run test:home
       - run: npm run test:map

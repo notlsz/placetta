@@ -271,3 +271,34 @@
 /* Single sign-on and SCIM (Settings, Security): the TXT record, the SCIM URL and the one-time token */
 .settings .sg-tx small .sg-code { display: block; margin: 6px 0 2px; padding: 6px 10px; }
 .settings .sg-code.wrap { display: block; margin: 0 0 12px; }
+
+/* ------------------------------------------------------------------ the category list: a pill under the pointer (Dec 9)
+   The founder: "hover to select, real time no lag", "like Anthropic and OpenAI". Wide, the row the pointer rests on
+   opens (src/Settings.tsx, HOVER_REST). One pill shape for the pointer, the keyboard and the open category, drawn under the row's own text so the text stays on the page's edge; it appears the
+   frame the pointer arrives (no fade: a fade reads as lag), and a press is one shade darker. The narrow list is a menu,
+   so nothing in it is "current" until it opens, and it has no rules between rows. Written as .page.settings .set-nav to
+   win over the earlier passes (home-simple.css and fine.css draw the open category's pill after this file loads). */
+.page.settings .set-nav .set-tab { transition: none; z-index: 0; color: var(--ink2); -webkit-tap-highlight-color: transparent; }
+.page.settings .set-nav .set-tab::after { content: ""; position: absolute; z-index: -1; inset: 2px 0 2px -10px; border-radius: 8px; background: transparent; box-shadow: none; transition: none; }
+.page.settings .set-nav .set-tab:hover, .page.settings .set-nav .set-tab:focus-visible { color: var(--ink); }
+.page.settings .set-nav .set-tab:hover::after { background: rgba(var(--e), .04); }
+.page.settings .set-nav .set-tab[aria-current="page"] { color: var(--ink); font-weight: 500; }
+.page.settings .set-nav .set-tab[aria-current="page"]::after { background: rgba(var(--e), .075); }
+.page.settings .set-nav .set-tab:active::after { background: rgba(var(--e), .1); }
+.page.settings .set-nav .set-tab:focus-visible { outline: none; }
+.page.settings .set-nav .set-tab:focus-visible::after { background: rgba(var(--e), .05); box-shadow: inset 0 0 0 2px var(--blue); }
+.page.settings .set-nav .set-tab::before { display: none; }
+@container main (max-width: 900px) {
+  .page.settings .set-nav .set-tab { height: 52px; font-size: 15px; font-weight: 400; color: var(--ink); }
+  .page.settings .set-nav .set-tab + .set-tab { border-top: 0; }
+  .page.settings .set-nav .set-tab::after { inset: 2px -12px; border-radius: 12px; }
+  .page.settings .set-nav .set-tab[aria-current="page"] { font-weight: 400; }
+  .page.settings .set-nav .set-tab[aria-current="page"]:not(:hover):not(:focus-visible):not(:active)::after { background: transparent; }
+  .page.settings .set-nav .set-tab svg { color: var(--ink3); }
+}
+/* a phone has no pointer to follow: only the press shows, and it shows on the touch, not after it */
+@media (hover: none) {
+  .page.settings .set-nav .set-tab:hover::after { background: transparent; }
+  .page.settings .set-nav .set-tab[aria-current="page"]:hover::after { background: rgba(var(--e), .07); }
+  .page.settings .set-nav .set-tab:active::after { background: rgba(var(--e), .1); }
+}

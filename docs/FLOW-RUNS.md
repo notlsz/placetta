@@ -294,6 +294,17 @@ page (15,855 files, byte for byte) are identical, and reading a place is as fast
 52 ms to 43 ms, from an index built once). Tested: `test:lessons` (four "towns:" properties: 21 of 579, 36 of 607, 11
 of 19 and 33 of 45 cases fail on main), the edge finder (40 of 40), the mutation suite (527, none found) and the
 jurisdiction sweep with its baseline (5,170 plans, every property holds).
+### 2026-12-09: an EIN filled in full no longer says a document is missing, and Odelia carries it on once the company is formed
+
+The founder's own plan (a hot pot restaurant, 19 licenses, in Chinese): the EIN read "資料與文件還差 1 份文件" after he
+had filled it in. Its one open row was "Company formed", a step waiting on the Articles of Organization (California
+LLC), which were not started and listed last of eleven under "Not started". Now the drawer says "The step before it:
+waits on the Articles of Organization (California LLC), not started yet" with a button to that step, the list shows the
+EIN as waiting, and the Licenses page opens on one step at a time, ranked by date, then what the opening needs, then a
+quick yes, then how many steps wait on each: the Articles come first ("5 steps wait on it"). Once the agency approves
+the Articles, the next morning Odelia checks the EIN against the IRS's current requirements and puts it up for the
+owner's approval herself (the monitor's "unblocked" move, claimed once a week; nothing filed or paid). Held by
+`test:turn`, `test:agent` and `monitor/initiative_test.ts` (docs/LESSONS.md, 2026-12-09).
 
 ### 2026-12-09: a law firm, an accountant or a consultant is no longer told to get California's seller's permit, Prop 65 product warnings or an EU product safety operator
 

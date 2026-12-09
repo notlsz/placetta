@@ -48,10 +48,12 @@ export type Contact = { name: string; role?: string; email?: string; phone?: str
 export type ChaseLog = Record<string, { n: number; last: string; to?: string; replied?: boolean }>;
 export type Chase = { kind: "chase"; key: string; app: string; appName: Bi; item: string; label: Bi; holder: Holder; to: Contact; ask: number; since?: string; critical: boolean; title: Bi; due?: string; what?: Bi; whatEs?: string; lang?: "en" | "zh" | "es" };
 export type RenewalPrep = { kind: "renewal"; key: string; deadline: string; app?: string; name: Bi; date: string; days: number; title: Bi };
-export type Move = Chase | RenewalPrep;
+/** A step whose earlier steps are done and whose answers are all in: carried on to the owner's approval, claimed per week. */
+export type Unblocked = { kind: "unblocked"; key: string; app: string; name: Bi; after: Bi[]; date: string; title: Bi };
+export type Move = Chase | RenewalPrep | Unblocked;
 export type Need = { key: string; why: "signature" | "payment" | "approval" | "document" | "contact" | "no_answer" | "code" | "late"; title: Bi; app?: string };
 export type Morning = { moves: Move[]; needs: Need[] };
-export declare function morning(w: Ws, today: string, o: { contacts: Contact[]; chased?: ChaseLog; filings?: { app_id: string; status: string; agent_state?: string | null }[]; maxChases?: number; maxPreps?: number }): Morning;
+export declare function morning(w: Ws, today: string, o: { contacts: Contact[]; chased?: ChaseLog; filings?: { app_id: string; status: string; agent_state?: string | null }[]; maxChases?: number; maxPreps?: number; maxNext?: number }): Morning;
 export declare function morningUpdate(m: Morning, started?: Move[]): { title: Bi; body: Bi } | null;
 export declare function contactsOf(books: unknown[]): Contact[];
 export declare function chaseMail(c: Chase, business: string, token: string, lang?: "en" | "zh" | "es"): { subject: string; text: string };
