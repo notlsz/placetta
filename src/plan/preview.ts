@@ -8,7 +8,7 @@ import { worldPlaces } from "../forms/world";
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { NOT_FOOD_PLACE, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -241,8 +241,12 @@ function rolesAll(f: OfficialForm | null, a: Application): Role[] {
 const ALCOHOL = /\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar)\b|(?<!\b(?:salad|juice|nail|sushi|coffee|milk|snack|oxygen|brow|lash|tea|espresso|smoothie|raw|candy|dessert|noodle|protein|granola|energy|chocolate|soap|sand|handle|side|tool|light|sound|crow)\s)\bbars?\b(?!\s+(?:stools?|tables?|carts?|code|exam|association|soap|chart|graph))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒/i;
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;
 export const sellsAlcohol = (what: string) => ALCOHOL.test(what) && !NO_ALCOHOL.test(what);
-/** What it is says it sells food from a vehicle or cart: "food truck", "taco truck", "餐车". */
-export const mobileFood = (what: string) => /\b(food trucks?|food carts?|mobile food|catering trucks?|taco trucks?|ice cream trucks?|food trailers?)\b|餐车|流动餐|流动摊/i.test(what);
+/** What it is says it sells food or drink from a vehicle or cart: "food truck", "taco truck", "coffee cart", "餐车". Until
+ *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building. */
+const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
+export const mobileFood = (what: string) => MOBILE.test(simp(what));
+/** A step that already permits a vehicle or a pitch: where the library lists one, the row naming who to ask is left out. */
+const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;
 /** What it is says it bakes bread, cakes or pastry for sale. */
 export const bakes = (what: string) => /\bbaker(y|ies)\b|\bbak(es?|ing)\b|\bbread\b|\bpastr(y|ies)\b|\bcakes?\b|\bpatisserie\b|烘焙|面包|蛋糕|饼店|西饼|糕点/i.test(what);
 /** What it is says it imports what it sells. */
@@ -339,9 +343,14 @@ function generic(g: GenericRow, today: string): Application {
  *  food too (FDA registers it; CPSC's certificate isn't for it). Whole words, and never a furniture brand: "teak", a
  *  "coffee table" or a "tea cabinet" isn't food. The instant plan and find_official_forms read it the same way. */
 export function dealsInFood(what: string, segment: Segment = segmentOf(what)): boolean {
-  return segment === "restaurant" || /grocery|supermarket|market|food|snack|超市|生鲜|食品|零食/i.test(what)
+  if (NOT_FOOD_PLACE.test(simp(what).toLowerCase())) return false;
+  return segment === "restaurant" || FOOD_GOODS.test(what) || (/\bmarkets?\b/i.test(what) && !OTHER_MARKET.test(what))
     || (!FURNITURE.test(what) && /\b(teas?|coffees?|beverages?|drinks?|juices?|candy|candies|confectionery|spices?|sauces?|seasonings?|noodles?)\b|茶|咖啡|饮料|饮品|糖果|调料|酱/i.test(what));
 }
+/** Food a shop sells packaged or by weight: a butcher, a cheese shop, a chocolate shop, a convenience store, 豆腐 or 泡菜. */
+const FOOD_GOODS = /grocer|supermarket|food|snack|chocolate|fudge|popcorn|jerky|\bjams?\b|kimchi|tofu|cheese|butcher|\bmeats?\b|seafood|convenience store|bodega|超市|生鲜|食品|零食|巧克力|泡菜|豆腐|肉店|肉铺|鲜肉|海鲜|便利店/i;
+/** A market that isn't for food: until Dec 9 "market" anywhere in the words, "marketing" too, meant food. */
+const OTHER_MARKET = /\b(?:stock|flea|crypto|bond|money|capital|labou?r|housing|real estate|financial|forex|equity|commodit(?:y|ies)|art|antiques?|vintage|craft)\s+markets?\b|\bmarkets?\s+(?:research|maker|making|analysis|analytics|data|intelligence|strategy|entry)\b/i;
 
 /** Where an existing company was formed, against the store's state: "here" (nothing to register), "other" (another US
  *  state: it registers here as a foreign company), "abroad" (another country: the same registration, and the federal
@@ -387,7 +396,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !mobile, buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
+  const needs = { food, employees, signage: o.signage ?? !mobile, buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -516,7 +525,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     }, today) });
     // the occupancy sign-off after a build-out: Texas cities license through the Certificate of Occupancy instead of a
     // business license (Houston, Dallas, Plano and Sugar Land all do); elsewhere the building office's final approval
-    if (code === "TX" && !info.local && segment !== "seller" && !forms.some(f => /certificate of occupancy/i.test(f.title.en))) rows.push({ order: 62, f: null, a: generic({
+    if (code === "TX" && !info.local && segment !== "seller" && !mobile && !forms.some(f => /certificate of occupancy/i.test(f.title.en))) rows.push({ order: 62, f: null, a: generic({
       id: "occupancy", level: "city", name: B("Certificate of Occupancy", "占用证"), ask: B(localEn, localZh),
       agency: city ? B(localEn.replace(/^the /, ""), localZh) : B("Your city", "所在城市"), source: ask.source,
       plain: B("Texas cities rarely sell a business license, but most require a Certificate of Occupancy before a business moves in. Odelia confirms your city's.", "德州城市很少发放营业执照，但多数要求企业入驻前取得占用证。Odelia 会核实您所在城市的要求。"),
@@ -582,7 +591,8 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
         B(`Registers the business in ${kn.en} so it can trade, hire and sign a lease. Which register, and whether a local agent or notary must file, is what Odelia confirms first.`, `在${kn.zh}登记企业，之后才能经营、雇人和签租约。Odelia 会先确认向哪个机关登记，以及是否须由当地代理人或公证人办理。`));
       if (thin && !has.has("tax")) row(25, "tax", "federal", B("Tax registration", "税务登记"), B(`${kn.en}'s tax authority`, `${kn.zh}的税务机关`),
         B(`Registers the business with the tax authority in ${kn.en}, for its tax number and any sales tax or VAT.`, `向${kn.zh}税务机关登记，取得税号并办理销售税或增值税事项。`));
-      if (thin && !has.has("license")) row(ORDER.license, "local-license", "city", B("Local business licence or premises permit", "当地营业执照或经营场所许可"), B(local.en, local.zh),
+      // a food truck or cart gets its own row for where it may trade instead (below)
+      if (thin && !has.has("license") && !mobile) row(ORDER.license, "local-license", "city", B("Local business licence or premises permit", "当地营业执照或经营场所许可"), B(local.en, local.zh),
         B("Most places ask a shop for a licence or a permit for its premises before it opens. Odelia confirms which office issues it here.", "多数地方要求门店在开业前取得营业执照或场所许可。Odelia 会确认这里由哪个机关签发。"));
       if (food && !has.has("food")) row(ORDER.food, "food", "city", B("Food business licence or registration", "食品经营许可或登记"), B(`the food safety authority for ${town && town !== kn.en ? town : kn.en}`, `${town && town !== kn.en ? townZh : kn.zh}的食品安全监管机构`),
         B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。"));
@@ -605,6 +615,11 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       if (food && !roles().has("food") && !premises) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business licence or registration", "食品经营许可或登记"),
         ...ask(`the food safety authority for ${here.en}`, `${here.zh}的食品安全监管机构`),
         plain: B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。") }, today) });
+      // a food truck or cart trades from a vehicle: the premises' own permits are left out (FIXED_PREMISES), and where and
+      // when it may trade is permitted on its own. Where the library holds no such permit, the row names who to ask.
+      if (mobile && food && !rows.some(r => VEHICLE_STEP.test(`${r.a.name.en} ${r.a.name.zh}`))) rows.push({ order: ORDER.license, f: null, a: generic({ id: "mobile-trading", level: "city", name: B("Permit to sell from a food truck or cart (street vending, market or pitch)", "餐车或食品推车的流动经营许可（街头摆卖、市集或摊位）"),
+        ...ask(`the authority that permits street vending and food vehicles in ${here.en}`, `${here.zh}负责街头摆卖和流动餐车的发证机构`),
+        plain: B("A food truck or cart is permitted as a vehicle, not a building: most places permit where and when it may trade (a street vending, market or pitch permit), and the food authority registers or inspects the vehicle. Odelia confirms who issues each here and what they need.", "餐车或食品推车按车辆而非建筑发证：多数地方会另行许可其经营地点和时间（街头摆卖、市集或摊位许可），并由食品监管机构登记或检查车辆。Odelia 会确认这里由谁办理及所需材料。") }, today) });
       if (alcohol && !forms.some(f => f.needs?.alcohol || f.anyOf?.includes("alcohol")) && !rows.some(r => /alcohol|liquor|酒/i.test(`${r.a.name.en} ${r.a.name.zh}`))) rows.push({ order: 71, f: null, a: generic({ id: "alcohol", level: "city", name: B("Alcohol licence", "酒类牌照"),
         ...ask(`the authority that licenses alcohol sales in ${here.en}`, `${here.zh}的酒类销售发牌机构`),
         plain: B("Selling beer, wine or spirits takes a licence almost everywhere, and the premises are usually checked first. Odelia confirms who issues it here and what it needs.", "几乎所有地方销售啤酒、葡萄酒或烈酒都须持牌，通常还会先检查场所。Odelia 会确认这里由谁发牌及所需材料。") }, today) });

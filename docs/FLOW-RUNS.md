@@ -251,6 +251,56 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a cake shop, a butcher or a 月饼店 gets the health department's steps, and a marketing agency or a 面部护理 salon no longer does
+
+Run for nine food businesses the reader didn't know (a cake, chocolate, cookie, cheese, tamale or popcorn shop, a
+butcher, a 月饼店 and a 蛋糕店) at 80 places, each was planned as a gift shop at 79 of them: no health permit, no food handler
+cards, the EU's product safety regulation in place of its food hygiene rules, and California's product warning. Run for
+eight businesses whose words only name food (a marketing agency, a team building company, a 面部护理 (facial) salon, a
+kitchen remodeling contractor, food photography, a pet food store, a piano teacher, steam cleaning), each got a food
+permit, a food manager certificate or a plan review, because "team", "steam" and "teacher" hold "tea", "marketing" holds
+"market", and 面 (face) read as noodles. What makes or serves food is now one list (`FOOD_PLACE`, src/forms/registry.ts),
+with cakes, pastry, bread, pies, cookies, meat, cheese, tofu, kimchi, jam, mooncakes and the Chinese words for noodle
+shops, and a business whose words only name food is read first and left out (`NOT_FOOD_PLACE`: software, consulting,
+marketing, tutoring, repairs and remodeling, equipment rental, team building, a nail or brow bar, a bar exam, pet food,
+面部, 面试, 茶几); Odelia's own reading of what she sells (`dealsInFood`, src/plan/preview.ts) reads the same exceptions
+first, and a stock, flea or art market or market research is no food market. Measured: 711 of the 720 food plans changed
+(the food hygiene rules 180, the generic food permit rows 209, Mexico's COFEPRIS notice 72 and the Texas and California
+food manager and handler steps 150 came in; the EU product safety row 180 and California's product warning 261 left, as
+for a bakery); 632 of the 640 look-alike plans changed the other way (1,466 food rows left). A convenience store and a
+bodega, read as gift shops at 79 of 80 places too, now get the food steps (New York's retail food store licence among
+them). The 560 plans for a restaurant, a café, a bubble tea shop, a bakery, a bar, a retail store and a furniture store,
+the 320 food truck plans, the 86 businesses in the accuracy cases and every guide page (15,855 files, byte for byte) are
+identical. Tested: `test:lessons` (two "food words:" properties; 46 of 64 and 24 of 24 cases fail on main),
+`scripts/live-bugs-test.ts` and `scripts/plan-test.ts` (a kitchenware store, a restaurant supply store and teak
+furniture stay shops), the whole edge finder, the mutation suite and the jurisdiction sweep with its baseline (5,170
+plans, every property holds, no count lower).
+
+### 2026-12-09: a food truck or cart no longer gets a building's certificate of occupancy, building permit, lease or premises licence
+
+Run for "food truck", "taco truck", "coffee cart" and "餐车" in 29 US and 51 world places (320 plans), a truck's plan
+listed the steps issued for a building, its use or its lease: New York's certificate of occupancy and place of assembly
+certificate, the certificate of occupancy in 16 US cities, Miami's certificate of use, Denver's zoning permit, building
+permits and changes of use in 11 European cities, Dubai's premises approval, Hong Kong's restaurant licence, tenancy
+stamping and building safety steps, Macau's lease notice, Mexico's land use certificates, and an outdoor dining permit
+for every truck. A coffee cart or a hot dog cart was planned as a building, with a building permit and a certificate of
+occupancy. A form can now be left out of a truck's plan (`unless: ["mobile"]`), and 70 forms are, each one a
+restaurant's whose own words tie it to a fixed place (`FIXED_PREMISES`, src/forms/registry.ts); the forms whose words
+cover any business at its address, or a vehicle too, stay (Oakland's and Duluth's zoning clearance, Orlando's business
+tax, the UK's premises licence, which includes a vehicle, Finland's, Poland's and British Columbia's food premises,
+which include mobile ones). The outdoor dining and place of assembly steps need premises. Abroad, a truck gets a row for
+its own permit to sell from a vehicle (street vending, a market or a pitch), naming who to ask, unless the plan already
+lists such a step; Odelia's own search of the library leaves out the same forms. A truck, cart, trailer or van after any
+of 26 foods or drinks (coffee, tea, ice cream, hot dogs, crêpes and the rest), and 咖啡车, 奶茶车 and 流动摊, now read as a
+vehicle; "catering van hire" and "golf cart dealer" don't. Measured: 308 of the 320 plans changed, 573 rows left
+(life-outdoor 92, a coffee cart's music licence and ADA review 29 each, the certificates and permits above) and 253 came
+in (the trading row 204, the mobile food permit 29 for coffee carts, the food row 16 where the removed form held it, the
+tax row 4); the 560 plans for a restaurant, a café, a bubble tea shop, a bakery, a bar, a retail store and a furniture
+store at the same 80 places are identical. Tested: `test:lessons` (three "food truck:" properties, 111 of 127 cases fail
+on main), `test:edges` (`truck-premises`, 56 findings on main), and the mutation suite's mobile check now fails a truck
+plan that lists any of them. The jurisdiction sweep holds for all 5,170 plans with its baseline, which is lowered for
+exactly the 112 food truck pairs this changed, each checked against main's count (docs/LESSONS.md).
+
 ### 2026-12-09: a Wyoming company whose name starts with "A" goes to a specialist, not to the portal it would be refused on
 
 Wyoming's online registration says "Due to the complexity of name availability requirements any entity beginning with

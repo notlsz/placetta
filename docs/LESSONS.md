@@ -5925,3 +5925,82 @@ furniture business to retail or seller. Nothing told a brand from a plant, and n
 - When a pass adds a filing for a kind of business, it runs the plan for that business by name and checks the filing
   is in it.
 
+## 2026-12-09: a food truck was told to get a building's certificate of occupancy
+
+**What happened.** In production at least since Dec 4, when trucks got their own mobile food permit. A plan for a
+food truck listed the steps issued for a building, its use or its lease: New York's certificate of occupancy and place
+of assembly certificate, the certificate of occupancy in 16 US cities, building permits in 11 European cities, zoning
+and land use certificates in Denver, Miami and Mexico, Hong Kong's restaurant licence and tenancy stamping, and an
+outdoor dining permit for every truck. A coffee cart or a hot dog cart was planned as a building outright. Found on
+Dec 9 by the bug hunt running the same kinds in 80 places.
+
+**Why.** A truck dropped only the build-out and the sign. Every other form a restaurant gets has no word for "this
+needs premises", so each city's certificate of occupancy, building permit or premises licence reached the truck as a
+restaurant's step, and the outdoor dining and place of assembly steps needed only the restaurant segment. And only
+"food" and four kinds of truck read as a vehicle.
+
+**Rules.**
+- A step issued for a building, its use or its lease names that in its own words, and is left out of a truck's plan
+  (`FIXED_PREMISES` in `src/forms/registry.ts`, which sets `unless: ["mobile"]`). A step whose words cover any business
+  at its address, or a vehicle too, stays, with the reason in the edge finder's `KEPT`.
+- A new form a restaurant can get whose title names a building, its use, its zoning or its lease goes into one list
+  or the other the day it is added; `test:edges` fails until it does.
+- A kind of business is run by name in every place before a pass says it is planned, the same as the furniture rule.
+
+## 2026-12-09: the food truck fix would have turned the hourly watch red on 112 counts (caught before any push)
+
+**What happened.** The fix left a building's steps out of 112 food truck plans in the jurisdiction sweep, so each of
+those place and kind pairs now lists fewer rows from an official page than `scripts/eval/jurisdiction-baseline.json`
+records. CI runs the sweep without its baseline, so the pull request would have passed and the hourly watch on main
+would have opened its issue with 112 P8 lines an hour after the merge. The same run showed the new trading row beside
+the UAE's food establishment approval in six emirates, which CI's sweep does check (P3).
+
+**Why.** The baseline is read only by the hourly watch (`--baseline`), and the checks run before the push were the
+plan's own, not the sweep's.
+
+**Rules.**
+- A change that takes rows out of a plan on purpose runs `scripts/jurisdiction-sweep.ts --baseline` before the push,
+  and lowers the baseline for exactly the place and kind pairs it changed, each checked against main's count, never
+  the whole file with `--write-baseline` (that would also hide a quote that aged out).
+- A row that names who to ask is left out where the plan already lists the step it stands for (`VEHICLE_STEP` in
+  `src/plan/preview.ts`, as for alcohol).
+
+
+
+## 2026-12-09: the food truck fix wrote a "café" no \b can end, and CI's edge finder turned its pull request red
+
+**What happened.** The new vehicle words in `src/plan/preview.ts` read `\bmobile (?:food|coffee|kitchen|caf[eé])\b`.
+A `\b` never holds after é, so "mobile café" never matched, and `npm run test:edges` (`dead-boundary`) failed the app
+job on pull request 136. Nothing merged.
+
+**Why.** Before the push only the new detector (`truck-premises`) was run on its own, because the edge finder imports
+`typescript` and the box has no `node_modules`. The machine's own TypeScript (`/opt/node22`) runs the whole finder
+with a loader that maps `typescript` to it and stubs `fflate` and `pdf-lib`.
+
+**Rules.**
+- A change to any regular expression in `src` runs the whole edge finder before the push, not only the detector it
+  adds.
+- An English word that may carry an accent ends without a `\b` after the accented letter (`(?:cafe\b|café)`), or
+  under the u flag with `(?![\p{L}\p{N}])`, as the 2026-12-06 lesson says.
+
+## 2026-12-09: a cake shop got no food permit and a marketing agency got a health permit
+
+**What happened.** Planned for a cake, chocolate, cookie, cheese, tamale or popcorn shop, a butcher, a 月饼店 or a
+蛋糕店, Odelia listed a gift shop's steps at 79 of 80 places: no health permit, no food handler cards, and
+the EU's product safety regulation where its food hygiene rules apply. Planned for a marketing agency, a team building
+company, a piano teacher, steam cleaning or a 面部护理 (facial) salon, she listed a food permit, a food manager
+certificate and a food plan review.
+
+**Why.** What counts as food was one long pattern of words in `segmentOf` and another in `dealsInFood`, grown one kind
+at a time from the kinds that had come up (restaurant, café, bakery, tea). Nothing listed what a food business sells,
+so a cake or a sausage was never in it, and nothing read the words around a food word, so "team", "steam" and "teacher"
+(tea), "marketing" (market) and 面部 (face, beside the 面 of noodles) all matched.
+
+**Rules.**
+- What makes or serves food is one list (`FOOD_PLACE`, read by `segmentOf` with accents off and in Simplified), and
+  a business whose words only name food is one list too (`NOT_FOOD_PLACE`), which `segmentOf` and `dealsInFood` both
+  read first.
+- 面 is matched only in the words it forms (面馆, 拉面, 面包), since 面部 and 面试 are not food; a character that is food
+  in nearly every word it forms (茶, 食, 餐) is matched alone, with its exceptions (茶几, 茶具) in `NOT_FOOD_PLACE`.
+- A new food kind is checked both ways: the food it sells reads as food, and a business with the same word that sells
+  none reads as none (the "food words:" properties).

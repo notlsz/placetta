@@ -247,7 +247,7 @@ export const LIFECYCLE: LifeItem[] = [
     agency: L("California Department of Alcoholic Beverage Control", "加州酒类饮料管理局"),
   },
   {
-    id: "life-outdoor", stage: "open", kind: "filing", level: "city", unless: ["terrace"], segments: ["restaurant"],
+    id: "life-outdoor", stage: "open", kind: "filing", level: "city", needs: ["premises"], unless: ["terrace"], segments: ["restaurant"],
     // every city's own permit for tables outside that the library holds (the first one filed at the place)
     refs: ["nyc-outdoor-dining", "chi-sidewalk-cafe", "la-sidewalk-dining", "sf-sidewalk-seating", "sj-sidewalk-seating", "fr-par-terrasse", "fr-terrasse", "be-bru-terrasse", "de-ber-terrasse", "nl-terras", "es-mad-terraza", "it-mil-dehors",
       "at-vie-gastgarten", "ch-zrh-boulevard", "dk-cph-udeservering", "dk-aar-udeservering", "se-sto-uteservering", "gb-pavement", "ie-outdoor", "mx-cdmx-enseres", "pal-parklet", "hk-fehd-outside-seating"],
@@ -263,7 +263,7 @@ export const LIFECYCLE: LifeItem[] = [
     // a dining room big enough to be a place of assembly: the city's own certificate, said with its count (New York City's
     // Department of Buildings: 75 or more members of the public indoors). San Francisco's place of assembly permit is
     // already a step in every San Francisco restaurant plan (sf-fire-assembly), so it isn't named here.
-    id: "life-assembly", stage: "open", kind: "filing", level: "city", refs: ["nyc-paco"], segments: ["restaurant"],
+    id: "life-assembly", stage: "open", kind: "filing", level: "city", refs: ["nyc-paco"], needs: ["premises"], segments: ["restaurant"],
     title: L("Place of Assembly certificate", "公共集会场所运营证"), when: L("if 75 or more people can eat or drink inside at once", "如果室内可同时容纳 75 人或以上用餐或饮酒"),
     why: L("A large dining room is inspected for exits and fire safety before it opens, apart from the health permit.", "大型用餐区在开业前须另行检查出口和消防安全，与卫生许可分开。"),
     agency: L("NYC Department of Buildings", "纽约市建筑局"),
