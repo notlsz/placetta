@@ -311,12 +311,25 @@ const ASKING = /^(can|could|would|will|how|what|when|where|why|who|is|are|do|doe
 // a greeting is a whole word ("Hey Odelia," with whom it greets), set off by its comma or followed by who's speaking:
 // "Hiking gear store", "Yogurt shop", "Hilo, HI", "Hi-Fi audio store" and "Hello Kitty cafe" keep their first word
 // (until 2026-12-09 the first three read as "King gear store", "Gurt shop" and "lo, HI")
-const LEAD = /^(?:(?:hi|hello|hey|yo|good (?:morning|afternoon|evening))(?:\s+(?:odelia|there|team|everyone|all))?(?:\s*[,!.~，！。]+|\s+(?=(?:i|i'm|im|we|we're|my|our)\b)|\s*$)|你好|您好|嗨|哈喽)[\s,!.，！。~]*/i;
+// and so is a word that only starts the sentence ("So we're opening…", "Ok so I'm starting…", "Well, …", "Um, …"),
+// read out the same way, as often as it comes: "So Good Bakery", "Okay Kitchen" and "Well Being spa" keep theirs (until
+// 2026-12-09 "So we're opening a bakery in Austin, TX" named the business "So we're opening a bakery")
+const LEAD = /^(?:(?:(?:hi|hello|hey|yo|good (?:morning|afternoon|evening))(?:\s+(?:odelia|there|team|everyone|all))?|so|ok(?:ay)?|well|um+|uh+|alright|all right|yeah|basically|actually|anyway)(?:\s*[,!.~，！。]+|\s+(?=(?:i|i'm|im|i've|we|we're|we've|my|our|so|opening|starting|launching)\b)|\s*$)[\s,!.，！。~]*|(?:你好|您好|嗨|哈喽)[\s,!.，！。~]*)+/i;
 const OPENING = /^((i'?m|i am|we'?re|we are|i'?ll be|we'?ll be|i want to|we want to|i'?d like to|we'?d like to|planning to|going to|about to|looking to|trying to)\s+)*(open(ing)?|start(ing)?|launch(ing)?|run(ning)?|own(ing)?|have|got)\s+(up\s+)?/i;
 const ZH_LEAD = /^(我们?|本人)?(想要?|要|准备|打算|计划|正在|将要?|会)?(在)?/;
 /** Chinese region words that sit next to a city: 纽约, 加州, 德州, 美国. */
 const ZH_REGION = /美国|纽约州?|加利福尼亚州?|加州|得克萨斯州?|德州|华盛顿州|伊利诺伊州|马萨诸塞州|麻省|宾夕法尼亚州|宾州|佐治亚州|佛罗里达州|佛州|内华达州|亚利桑那州|科罗拉多州|俄勒冈州|新泽西州?|明尼苏达州|密歇根州|俄亥俄州|夏威夷州?/g;
 
+/** "New" before the business is the adjective ("a new bakery" is a Bakery), but not where it starts a place or a name:
+ *  "New York style deli", "New Orleans po'boy shop", "New Mexican restaurant", "New Age bookstore" (until 2026-12-09 each
+ *  lost its "New": "York style deli"). */
+const NEW = /^(?:brand[- ])?new\s+(?!(?:york|orleans|haven|jersey|mexic\w*|england|hampshire|zealand\w*|delhi|taipei|brunswick|bedford|britain|rochelle|braunfels|paltz|london|bern|castle|albany|caledonia\w*|guinea|south wales|westminster|territories|hope|smyrna|age|wave|world|american|nordic|balance|leaf|life)\b)/i;
+/** "New" starts a name when it and the next word are capitalized and that word isn't a kind of business: "New China
+ *  restaurant", "New Star nail salon" keep it; "New bakery", "New Bakery" and "our new nail salon" don't. */
+const keepsNew = (lead: string, rest: string): boolean => {
+  const next = rest.split(/\s+/)[0] ?? "";
+  return /^(?:Brand[- ])?New\s/.test(lead) && /^[A-Z]/.test(next) && !BUSINESS.test(simp(next)) && !KINDS.some(([re]) => re.test(simp(next)));
+};
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** A text's words, tidied: no greeting, no closing punctuation; null when empty or too long to be one line. */
@@ -330,9 +343,12 @@ function tidy(text: string): string | null {
  *  opening a") and the article. null when what's left doesn't name a business. */
 function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: string } | null, sell: string, said?: string): string | null {
   let what = lang === "en" && place ? t.replace(/\s+(in|at|near|around)\s+.*$/i, "") : t;
+  // where the line put its place after "in", a place's name left in the business is the business's own: "New York
+  // style deli in New York, NY", "New York pizza in Brooklyn, NY" (until 2026-12-09 "Style deli" and "Pizza")
+  const named = what !== t;
   // the words that named a place abroad (韩国首尔 in 在韩国首尔开奶茶店) are the place, not the business
   if (said && lang === "zh") what = what.split(said).join(" ");
-  if (place) {
+  if (place && !named) {
     // the city and state wherever they are ("Flushing NY milk tea shop"); a state's two letters only in capitals, so
     // "in", "or" and "me" stay words
     const st = STATES.find(([c]) => c === place.state);
@@ -347,7 +363,12 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
       .replace(/(开一家|开一个|开个|开家|开|開一家|開一間|開一個|開個|開家|開)(?=\S)/g, "").replace(/的(?=\S)/, "");
   }
   what = what.replace(/[,，、:：;；()（）]+/g, " ").replace(/\s+/g, " ").trim();
-  if (lang === "en") what = what.replace(OPENING, "").replace(/^(a|an|my|our|the|new|a new|our new|my new)\s+/i, "").replace(/^(a|an|new)\s+/i, "").trim();
+  if (lang === "en") {
+    what = what.replace(OPENING, "").replace(/^(a|an|my|our|the)\s+/i, "");
+    const lead = NEW.exec(what)?.[0];
+    if (lead && !keepsNew(lead, what.slice(lead.length))) what = what.slice(lead.length);
+    what = what.replace(/^(a|an)\s+/i, "").trim();
+  }
   if (!what) return null;
   // it must read as a business: a kind the chips know, or a word for a place of business, and not a question
   if (!sell && !BUSINESS.test(simp(what))) return null;

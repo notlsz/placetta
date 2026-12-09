@@ -1777,6 +1777,33 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("start: a town whose name starts with a greeting's letters is answered as itself",
     towns.filter(t => /^(hi|hey|hello|yo|good)/i.test(t.city)).concat([{ city: "Hilo", state: "HI" }, { city: "Hialeah", state: "FL" }, { city: "Heyworth", state: "IL" }, { city: "Yorba Linda", state: "CA" }]),
     ({ city, state }) => readPart(`${city}, ${state}`).where === `${city}, ${state}` || `${city}, ${state} -> ${readPart(`${city}, ${state}`).where ?? "nothing"}`);
+  // A word that only starts the sentence was kept in the business's name ("So we're opening a bakery" was the name), and
+  // "New" was read as the adjective wherever it started a line ("New York style deli" was "York style deli"), as was a
+  // place's name before "in" ("New York pizza in Brooklyn, NY" was "Pizza")
+  forEvery("start: a word that only starts the sentence (so, ok, well, um, yeah, anyway) is read out; a business named with one keeps it", [
+    ["So we're opening a bakery in Austin, TX", "Bakery"], ["So I'm opening a nail salon in Houston, TX", "Nail salon"], ["Ok so I'm opening a nail salon in Houston, TX", "Nail salon"],
+    ["Okay, we're starting a food truck in Los Angeles, CA", "Food truck"], ["Well, I'm opening a gym in Denver, CO", "Gym"], ["Um, opening a cafe in Portland, OR", "Cafe"],
+    ["Yeah we're opening a pub in Boston, MA", "Pub"], ["Alright, opening a barbershop in Atlanta, GA", "Barbershop"], ["Hi, so we're opening a bakery in Austin, TX", "Bakery"],
+    ["Hey so I'm starting a coffee shop in Seattle, WA", "Coffee shop"], ["Ok I want to open a taco truck in Austin, TX", "Taco truck"], ["Anyway, we're opening a deli in Brooklyn, NY", "Deli"],
+    ["So Good Bakery in Austin, TX", "So Good Bakery"], ["Okay Kitchen in Houston, TX", "Okay Kitchen"], ["Well Being spa in Austin, TX", "Well Being spa"], ["Ok Corral saloon in Tombstone, AZ", "Ok Corral saloon"],
+    ["Yeah Burger in Atlanta, GA", "Yeah Burger"], ["Ok So Good Bakery in Austin, TX", "So Good Bakery"], ["Wellness spa in Austin, TX", "Wellness spa"], ["Soul food restaurant in Austin, TX", "Soul food restaurant"]] as const,
+    ([l, what]) => readStart(l)?.what === what || `${l} -> ${readStart(l)?.what ?? "no start"}`);
+  forEvery("start: \"New\" that starts a place or a name stays in the business's name; \"a new bakery\" and \"New bakery\" are a Bakery", [
+    ["New York style deli in Austin, TX", "New York style deli"], ["New Orleans po'boy shop in Houston, TX", "New Orleans po'boy shop"], ["New Haven pizza place in Boston, MA", "New Haven pizza place"],
+    ["New Mexican restaurant in Denver, CO", "New Mexican restaurant"], ["A New York style pizzeria in Miami, FL", "New York style pizzeria"], ["We're opening a New England seafood shack in Austin, TX", "New England seafood shack"],
+    ["New Jersey bagel shop in Miami, FL", "New Jersey bagel shop"], ["New Zealand coffee shop in Seattle, WA", "New Zealand coffee shop"], ["New Delhi curry house in Houston, TX", "New Delhi curry house"],
+    ["New Age bookstore in Sedona, AZ", "New Age bookstore"], ["New China restaurant in Houston, TX", "New China restaurant"], ["New Star nail salon in Houston, TX", "New Star nail salon"],
+    ["New Golden Dragon restaurant in Houston, TX", "New Golden Dragon restaurant"], ["New bakery in Austin, TX", "Bakery"], ["New Bakery in Austin, TX", "Bakery"], ["new nail salon in Houston, TX", "Nail salon"],
+    ["Our new cafe in Seattle, WA", "Cafe"], ["My new restaurant in Austin, TX", "Restaurant"], ["Opening a new gym in Denver, CO", "Gym"], ["Opening a brand new gym in Denver, CO", "Gym"]] as const,
+    ([l, what]) => readStart(l)?.what === what || `${l} -> ${readStart(l)?.what ?? "no start"}`);
+  forEvery("start: a place's name the business carries before \"in\" stays in its name; a place said without \"in\" is read out of it", [
+    ["New York style deli in New York, NY", "New York style deli", "New York, NY"], ["New York pizza in Brooklyn, NY", "New York pizza", "Brooklyn, NY"], ["Brooklyn Bagel shop in Brooklyn, NY", "Brooklyn Bagel shop", "Brooklyn, NY"],
+    ["Texas BBQ restaurant in Austin, TX", "Texas BBQ restaurant", "Austin, TX"], ["Milk tea shop, Flushing, NY", "Milk tea shop", "Flushing, NY"], ["Flushing NY milk tea shop", "Milk tea shop", "Flushing, NY"],
+    ["Houston TX bakery", "Bakery", "Houston, TX"]] as const,
+    ([l, what, where]) => (readStart(l)?.what === what && readStart(l)?.where === where) || `${l} -> ${readStart(l)?.what ?? "no start"} | ${readStart(l)?.where ?? "-"}`);
+  forEvery("start: a town whose name starts with a lead word's letters (Southfield, Okemos, Wellesley, New Braunfels) is answered as itself, and an answer led by one is its town",
+    towns.filter(t => /^(so|ok|well|um|uh|yeah|alright|anyway|actually|basically|new)/i.test(t.city)).flatMap(({ city, state }) => [[`${city}, ${state}`, city, state], [`Okay, ${city}, ${state}`, city, state], [`So, ${city}, ${state}`, city, state]] as const),
+    ([x, city, state]) => readPart(x).where === `${city}, ${state}` || `${x} -> ${readPart(x).where ?? "nothing"}`);
 }
 
 // A count of days said at its edges, 2026-12-09: check_stores said "(0 days ago)" for a permit that expired today, the

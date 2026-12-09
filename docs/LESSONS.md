@@ -6917,3 +6917,27 @@ form's dessert row came before its truck row, so a dessert on wheels was a snack
 - Not covered yet: a bar that serves no alcohol (a milkshake, ramen, poke or yogurt bar) still gets an alcohol step,
   and a raw bar or a tapas bar is a drinking place on its forms; a "food stand" and a "hookah lounge with food" get no
   form code; a brewery tour company still gets food steps (as on main).
+
+## 2026-12-09: "New York style deli" was named "York style deli", and "So we're opening a bakery" was the business's name
+
+**What happened.** Sign-up names the workspace in the owner's own words, and it read "new" at the start of the business
+as the adjective wherever it stood: "New York style deli in Austin, TX" was named "York style deli", "New Orleans po'boy
+shop" "Orleans po'boy shop", "New Mexican restaurant" "Mexican restaurant" and "New China restaurant" "China
+restaurant". A place's name in the business was read out of it even where the line had put its place after "in": "New
+York style deli in New York, NY" was "Style deli", "New York pizza in Brooklyn, NY" "Pizza" and "Austin bakery in
+Austin, TX" "Bakery". And a word that only starts the sentence stayed in the name: "So we're opening a bakery in Austin,
+TX" was named "So we're opening a bakery", "Well, I'm opening a gym" "Well I'm opening a gym", "Ok so I'm opening a nail
+salon" started nothing and "Hey so I'm starting a coffee shop" was a "Coffee" business. Of 51 such lines, 19 were named
+right on main.
+
+**Why.** The name's reader stripped a fixed list of words at the start ("a", "my", "our", "new") as if each were always
+an article, and read the place out of the whole line, though the line had already cut its place off at "in". The
+morning's greeting fix read out greetings only, not the other words people start a text with.
+
+**Rules.**
+- A word is read out of a name only where it can't start one: "new" stays before a place ("New York", "New Orleans") and
+  before a capitalized word that isn't a kind of business ("New China", "New Star"); "a new bakery" is a Bakery.
+- Where the line names its place after "in", the words before it are the business's own, place names included.
+- A word that only starts the sentence (so, ok, well, um, yeah, anyway) is read out as a whole word, followed by its
+  comma or by the speaker ("So we're", "Ok so I'm"), so a business named with one ("So Good Bakery", "Okay Kitchen",
+  "Well Being spa") keeps it.

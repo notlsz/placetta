@@ -279,6 +279,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: "New York style deli" keeps its "New", and "So we're opening a bakery" is a Bakery
+
+A bug hunt typed 51 first lines whose business starts with "New" or whose sentence starts with a word like "So", "Ok"
+or "Well". On main 19 were named right: "New York style deli in Austin, TX" was "York style deli", "New China
+restaurant" "China restaurant", "New York pizza in Brooklyn, NY" "Pizza", "So we're opening a bakery in Austin, TX" "So
+we're opening a bakery", and "Ok so I'm opening a nail salon" started nothing. Now 51 of 51 (`LEAD`, `NEW` and
+`keepsNew` in src/plan/line.ts). Of 4,585 lines (655 businesses, each alone and after six lead-ins), 955 change: 901
+lose a lead-in ("So we're opening a", "Well,"), 26 keep a "New" that starts a name ("New World bakery", "New Star nail
+salon"), and the other 28 are lead-ins read out of made-up lines; a business named with a lead word ("So Good Bakery",
+"Okay Kitchen", "Well Being spa") keeps it. Of the 582 towns the town list knows, in four forms each, the place read is
+the same in every line, and only "<town> bakery in <town>, <state>" changes, to keep the town in its name. The
+server's first-text test lines read the same; 18 suites give the same results; reading a line takes the same time.
+
 ### 2026-12-09: a burrito shop, a crab shack, a saloon and a burrito truck start as food places; a wine rack store sells no alcohol
 
 A bug hunt typed 112 food places, named as people name them (Yelp's food categories and the words US health codes
