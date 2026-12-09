@@ -6403,9 +6403,9 @@ Their own words say they bear on an employer and an importer, and the plan alrea
 `imports`), but neither note asked.
 
 **The guards.** `ny-nail-wage-bond` needs `employees`, `us-device-importer-address` needs `imports`
-(src/forms/kinds.ts). `test:lessons`: "kinds: a note about an employer or an importer shows only to a business that
-hires or imports", and "kinds: every note whose title is about imports, or whose words are about staff or wages,
-needs the business to import or hire".
+(src/forms/kindFacts.ts, read in src/forms/kinds.ts). `test:lessons`: "kinds: a note about an employer or an importer
+shows only to a business that hires or imports", and "kinds: every note whose title is about imports, or whose words
+are about staff or wages, needs the business to import or hire".
 
 **Rules.**
 - A note whose words say who it is for (an employer, an importer, a wholesaler) carries that as a need, not only a kind.
