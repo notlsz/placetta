@@ -80,7 +80,7 @@ export function trustSnapshot(ws: Workspace, storeId: string, today: string): Tr
   const personal = new Set(ws.apps.filter(a => a.yours === "certificate").map(a => a.id));
   const r = buildReport(ws, today, { store: storeId });
   return {
-    business: ws.business, store: store.name, address: store.address, stage: store.stage, as_of: today,
+    business: r.business, store: store.name, address: store.address, stage: store.stage, as_of: today,
     rows: r.rows.filter(x => !personal.has(x.id)).map(x => ({
       id: x.id, name: x.name, status: x.status, level: x.status === "held" ? undefined : x.level, confirmed: x.confirmed, shared: x.shared || undefined,
       agency: x.agency, source: x.source?.url, expires: x.expires ?? (x.status === "approved" ? x.nextRenewal : undefined),

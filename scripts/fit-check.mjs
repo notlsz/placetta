@@ -827,6 +827,13 @@ const STATES = [
   { name: "stores-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="check"]'); } },
   { name: "stores-check-list", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-own[data-open="check"]'))) return false; await p.locator(".sc-f input").first().fill("Flushing, NY"); return clickText(p, "Check my stores"); } },
   { name: "stores-check-gaps", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-own[data-open="check"]'))) return false; await p.locator(".sc-f input").first().fill("Irvine, CA"); if (!(await clickText(p, "Check my stores"))) return false; return clickText(p, "Show my gaps"); } },
+  // the license report (Dec 9): every location, then one location picked in its bar
+  { name: "license-report", go: async p => { await open(p, "permits"); if (!(await click(p, 'button:has-text("License report")'))) return false; await p.waitForSelector(".lr-root .lr-row"); return true; } },
+  { name: "license-report-store", go: async p => {
+    await open(p, "permits"); if (!(await click(p, 'button:has-text("License report")'))) return false;
+    await p.waitForSelector(".lr-root .lr-row"); if (!(await click(p, ".lr-loc .sel"))) return false;
+    await p.locator(".pk-pop li[role=option], .pk-sheet li[role=option]").nth(1).click(); await p.waitForTimeout(300); return true;
+  } },
   // Licenses is one list (Dec 9, round 2): a row of each group opens its drawer
   { name: "app-drawer", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-open"); } },
   { name: "app-drawer-crit", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-agency .lg-open, .lg-waiting .lg-open"); } },
