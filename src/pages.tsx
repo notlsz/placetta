@@ -1110,7 +1110,7 @@ export function Documents() {
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
       onDrop={e => { e.preventDefault(); setOver(false); add(Array.from(e.dataTransfer.files)); }}>
       <div className="tab-bar">
-        <div className="seg" role="group">
+        <div className="seg" data-hscroll role="group" aria-label={zh ? "按来源查看文件" : "Show files from"}>
           {chips.map(c => <button key={c.k} type="button" aria-pressed={f === c.k} onClick={() => setF(c.k)}>{t(c.l)}<span>{c.k === "all" ? all.length : all.filter(g => g.head.by === c.k).length}</span></button>)}
         </div>
         <div className="tab-act">
