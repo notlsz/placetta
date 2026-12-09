@@ -7660,3 +7660,64 @@ scrolled under a still pointer never opens; one the pointer moves onto does"; th
 English, 1280 and 390) reaches the code box, and its Settings flow still opens a rested row and only the last of a sweep.
 
 **Rule.** Whatever selects on hover selects on the pointer's own movement, never on what the page puts under it.
+
+## 2026-12-09: a timing property that held in 0.15 s here took 1.3 s on CI
+
+**What happened.** "services: a long line is read in under a second" (test:lessons) held at about 150 ms on this
+machine and on CI's first run of PR 170, then failed on CI at 1,276 ms for a line of 律师 written 100,000 times, after
+main was merged in and with the same code reading it.
+
+**Why.** kindOf read the one line through segmentOf twice and foodTrade twice, and each pass lowercased, folded to
+Simplified and cut the clients out of all 200,000 characters again. CI's runner is several times slower than this
+machine and varies from run to run, so a limit met at a seventh of its time here had little to spare there.
+
+**The fix.** segmentOf, foodTrade and segmentWords keep the last line they read and what they read it as
+(src/forms/registry.ts), so kindOf reads a line once. On the property's six long lines, kindOf's median time fell from
+89 to 131 ms to 43 to 53 ms here, 2 to 2.7 times faster; short lines plan as before.
+
+**Rules.**
+- A function that reads a line reads it once: a second reading of the same words is kept, not redone.
+- A time limit in a test is set for CI, not for this machine: a case that takes more than a tenth of its limit here is
+  made faster before it ships.
+
+## 2026-12-09: the trades in eight more languages put Odelia's server function over its line again
+
+**What happened.** PR 172 (the trades and tobacco sellers read in Traditional Chinese, Spanish, French, German,
+Italian, Portuguese, Japanese and Korean) failed CI's functions job: agent-run 4.60 MB, over its 4.6 MB line. The same
+evening's fix (0cc0514be, 4.63 MB to 4.58 MB) had left about 10 KB, and these patterns are about 6 KB of code, with the
+next fixes adding more.
+
+**Why.** Packing frees room only for the tables it can pack, and src/forms/europe.ts, 94 KB of Europe's entries, was
+built as code because it also exported E, the function that makes each entry a library form: a module that exports a
+function isn't a table to the packer.
+
+**The fix.** E, its entry type and the forms it makes (EUROPE_FORMS) move to src/forms/euEntry.ts, which the nine
+modules that build forms with E import; europe.ts is its entries alone (EUROPE_ENTRIES) and is on MUST_PACK. Packed, its
+79,640 characters are 37,020; the 95 forms it makes and the library's 1,461 are the same, value for value (their JSON's
+hash before and after).
+
+**Rules.**
+- A table holds its rows and nothing that builds them: the function that turns rows into forms lives in its own file,
+  so the table packs.
+- A fix that lands within a few KB of a size line looks for the next table to pack in the same change.
+## 2026-12-09: the Blankspace card ended on one word on a phone, and so did two press headlines and a lede on /customers
+
+**What happened.** Live after round 3 (5c23741de), the Blankspace card on /customers read "...in California: 8" with
+"requirements." alone on the next line, at 375 and at 768 pixels. Two press headlines ("...in Asia Pacific.",
+"...Nevada and Texas.") and the press section's lede ("...as the press reported them.") ended on one word at 768 or
+1280. Found by looking at the live page on a phone after the deploy.
+
+**Why.** The case study titles had `text-wrap: pretty`, which Chromium applies only when moving words keeps the lines
+even, and it left a line ending on the number. The press headlines and the ledes had no `text-wrap` at all. Nothing
+measured the last line of a title: test:site-links opened every card, and the fit check looks at what overflows and
+what lines up, not at where a line breaks.
+
+**The guards.** `npm run test:site-links` "no title or lede on /customers ends on one word alone", at 375, 768 and 1280,
+in English (it fails on 5c23741de's page with eight findings). site/customers.html keeps a number with the word after
+it (`glue()`, a no-break space) in the case study titles and the press headlines, and its ledes and press headlines
+wrap pretty.
+
+**Rules.**
+- A title or lede never ends on one word alone at 375, 768 or 1280. When a pass adds a title, it reads the last line at
+  all three.
+- A number and the word it counts stay on one line: "8 requirements", "$240 million".

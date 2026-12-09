@@ -10,7 +10,7 @@
 // steps a guide city was missing.
 import type { Fix } from "./audit";
 import type { OfficialForm } from "./registry";
-import { E, type EuEntry } from "./europe";
+import { E, type EuEntry } from "./euEntry";
 
 export const READ_VER = "2026-10-23";
 /** A proof read in this pass: the entry, the page read, the sentence as written, its English gloss when the page isn't in English, why. */

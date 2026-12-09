@@ -1022,7 +1022,12 @@ export function onlyNamesFood(text: string, food: (part: string) => boolean): bo
 }
 /** The words of a business read the way segmentOf reads them: lower case, accents off, in Simplified, a service firm's
  *  clients left out. */
-const segmentWords = (text: string) => ownWords(simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
+const segmentWords = (text: string) => {
+  if (wordsLast?.text === text) return wordsLast.words;
+  const words = ownWords(simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
+  wordsLast = { text, words };
+  return words;
+};
 /** A plant that makes or packs food: a food manufacturer, a food processor, a co-packer, a bottling or packing plant,
  *  食品厂. "Factory" counts written in lower case and not after "the": "Cookie factory" makes cookies, "The Cheesecake
  *  Factory" and "Pizza Factory" are restaurants by name. */
@@ -1050,6 +1055,12 @@ const FOOD_GOODS_MADE = /\b(?:foods?|snacks?|beverages?|drinks?|juices?|tortilla
  *  "Food manufacturer" in Austin got the city's food enterprise permit and a certified food manager and none of Texas's
  *  food manufacturer license, and a cookie factory in Boston a Common Victualler License. */
 export function foodTrade(text: string): "plant" | "wholesale" | undefined {
+  if (tradeLast?.text === text) return tradeLast.trade;
+  const trade = readFoodTrade(text);
+  tradeLast = { text, trade };
+  return trade;
+}
+function readFoodTrade(text: string): "plant" | "wholesale" | undefined {
   const t = segmentWords(text), own = ownWords(text);
   // what it makes or sells has to be food: a kitchen cabinet or grill factory makes no food (TRADE_NOT_FOOD)
   const food = (x: string) => { const y = x.replace(TRADE_NOT_FOOD, " "); return servesFood(y) || FOOD_GOODS_MADE.test(y); };
@@ -1062,7 +1073,17 @@ export function foodTrade(text: string): "plant" | "wholesale" | undefined {
   if (FOOD_DISTRIBUTOR.test(t)) return "wholesale";
   return undefined;
 }
+// The last line segmentOf, foodTrade and segmentWords read, and what each read it as: the plan, a form's kind and Odelia read one line
+// through both several times over, and a 200,000-character line took over a second (CI, Dec 9). Kept with var, which
+// holds before this module has finished loading.
+var segLast: { text: string; seg: Segment } | undefined, wordsLast: { text: string; words: string } | undefined, tradeLast: { text: string; trade: "plant" | "wholesale" | undefined } | undefined;
 export function segmentOf(text: string): Segment {
+  if (segLast?.text === text) return segLast.seg;
+  const seg = readSegment(text);
+  segLast = { text, seg };
+  return seg;
+}
+function readSegment(text: string): Segment {
   // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
   // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
   const t = segmentWords(text);

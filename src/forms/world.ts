@@ -2,7 +2,7 @@ import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import type { FormField, Method, Needs, OfficialForm, Segment } from "./registry";
 import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, ZH_STATE, losAngelesSaid, usLocality } from "./usplace";
-import { EUROPE_FORMS } from "./europe";
+import { EUROPE_FORMS } from "./euEntry";
 import { MEXICO_FORMS } from "./mexico";
 
 /* Beyond the US forms library: the major cities in China, Europe, the Middle East and the US tier 1, with each

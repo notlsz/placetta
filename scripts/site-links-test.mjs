@@ -14,7 +14,8 @@
      2. opens each /page#part fresh and checks that the part is drawn (it has a box), sits near the top of the screen,
         isn't inside a closed fold, and that the # is still in the address bar;
      3. opens /customers, takes every case study card, and checks that it leads to a page of its own that names the
-        company in its h1, with no error, and that clicking the card gets there;
+        company in its h1, with no error, and that clicking the card gets there; and that no case study title, press
+        headline or lede there ends on one word alone, at 375, 768 and 1280;
      4. opens every customer story in English and in Chinese: one h1, no error, every step of the plan drawn, every
         related story's link alive, and in Chinese nothing left in English.
    Exits 1 on any failure. --dir dist checks the built site the same way, under vercel.json's Content-Security-Policy.
@@ -147,6 +148,29 @@ for (const w of WIDTHS) {
   }
   if (p.errs.length) fail(`${w}px /customers`, p.errs.join(" | "));
   ok(`${w}px: ${cards.length} case study cards each open the company's own page`);
+  await p.context().close();
+}
+
+/* ------------------------------------------------------------ 3b. no title on /customers ends on one word alone */
+// docs/LESSONS.md, 2026-12-09: the Blankspace card ended "California: 8" with "requirements." alone on the next line on a
+// phone and a tablet, and two press headlines and a lede ended on one word at 768 and 1280. In English (Chinese has no
+// spaces to break at), at 375, 768 and 1280, for every case study title, press headline and lede.
+const lone = () => [...document.querySelectorAll("#sg a.card h3, #nw h3, .lede")].filter(el => el.offsetParent).map(el => {
+  const tops = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n; (n = tw.nextNode());) for (const m of n.data.matchAll(/\S+/g)) {
+    const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+    const b = r.getClientRects()[0]; if (b && b.width) tops.push(Math.round(b.top));
+  }
+  const last = Math.max(...tops), lines = new Set(tops).size;
+  return lines > 1 && tops.filter(t => Math.abs(t - last) <= 3).length === 1 ? el.textContent.trim().slice(-60) : null;
+}).filter(Boolean);
+for (const w of [375, 768, 1280]) {
+  const p = await page(w, "en");
+  await p.goto(BASE + "/customers", { waitUntil: "networkidle" });
+  await p.evaluate(() => document.fonts.ready);
+  const bad = await p.evaluate(lone);
+  for (const b of bad) fail(`${w}px /customers`, `a title or lede ends on one word alone: "…${b}"`);
+  if (!bad.length) ok(`${w}px: no title or lede on /customers ends on one word alone`);
   await p.context().close();
 }
 
