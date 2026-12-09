@@ -50,8 +50,8 @@ import { stampName } from "../src/Approved.tsx";
 import { masked } from "../src/fieldMask";
 import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
-import { daysLeft } from "../src/appeals/index";
-import { inDays, daysUntil } from "../src/time";
+import { daysLeft, choices as appealChoices } from "../src/appeals/index";
+import { inDays, daysUntil, fmtIn, nDays } from "../src/time";
 import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE, TYPICAL_OPENING, typicalOpeningUsd } from "../src/pricing";
 import { readFileSync as readPlaybookFile } from "node:fs";
 const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
@@ -63,7 +63,7 @@ import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFin
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent } from "../src/forms/world";
@@ -1592,6 +1592,31 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const city = ids.filter(x => x !== county && /btr|business-tax|local-license/.test(x));
       return (ids.includes(county) && city.length === 1) || `${t.en}: ${ids.join(" ")}`;
     });
+}
+
+// A count of days said at its edges, 2026-12-09: check_stores said "(0 days ago)" for a permit that expired today, the
+// due list said "1 days late" and "in 0 days", the risk note said "plans to open in 5." with no unit, and an appeal
+// said "0 days left to file" on its last day. A number of days is said as today or tomorrow at 0 and 1, and in the
+// singular for one, wherever it is shown.
+{
+  const days = Array.from({ length: 801 }, (_, i) => i - 400);
+  forEvery("days: a count of days is never \"1 days\" or \"0 days\", in either language's line", days, (n) => {
+    const s = fmtIn(n, "en");
+    return !/(^|[^\d.])-?[01] days\b/.test(s) && !/(^|[^\d])0 天/.test(fmtIn(n, "zh")) || `${n}: ${s} / ${fmtIn(n, "zh")}`;
+  });
+  forEvery("days: one day is said in the singular, any other count in the plural", days, (n) =>
+    nDays(n) === `${n} day${n === 1 || n === -1 ? "" : "s"}` || `${n}: ${nDays(n)}`);
+  const today = "2026-12-09", plus = (k: number) => new Date(Date.UTC(2026, 11, 9 + k)).toISOString().slice(0, 10);
+  forEvery("appeals: the last day to appeal is said as today, and one day left in the singular", [-2, -1, 0, 1, 2, 30], (k) => {
+    const a = appealChoices("denied after hearing: undue concentration", null, { id: "d", date: plus(k), kind: "due", title: { en: "", zh: "" } } as never, today).find(c => c.id === "appeal")!;
+    return !/\b[01] days\b/.test(a.when.en) && !/还有 0 天/.test(a.when.zh) && (k !== 0 || /today/i.test(a.when.en)) || `${k}: ${a.when.en}`;
+  });
+  // every place in the app that says a count of days in English guards the singular on the same line
+  const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const lines = walk("src").flatMap(f => readFileSync(f, "utf8").split("\n").map((l, i) => [`${f}:${i + 1}`, l] as const))
+    .filter(([, l]) => /\$\{[^}]+\} days (late|ago|from now|left|faster|slower|now|behind|early)\b/.test(l));
+  forEvery("days: every English count of days the app shows guards the singular on its line", lines, ([where, l]) =>
+    /day\$\{|nDays\(|=== ?-?1 \?/.test(l) || `${where}: ${l.trim().slice(0, 120)}`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

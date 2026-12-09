@@ -726,8 +726,8 @@ export function choices(reason: string, ap: Appeal | null, dl: Deadline | null, 
       when: B("When the reason is something missing or wrong on the application. Odelia fixes the lines, you approve, Placetta files again.", "当理由是申请中缺少或有误的内容时。Odelia 修正各项，您批准后快哉重新提交。"),
       cost: B("The agency's filing fee again, if it charges one; usually the fastest", "如机构收费需再交一次申请费；通常最快") },
     { id: "appeal", title: ap ? B(`Appeal: ${ap.name.en}`, `上诉：${ap.name.zh}`) : B("Appeal or ask for a hearing", "上诉或申请听证"), recommended: contested && !curable,
-      when: B(`When the agency weighed the facts or the law against you and a corrected filing wouldn't change that.${left != null ? ` ${left >= 0 ? `${left} days left to file.` : "The computed deadline has passed; check the letter."}` : ""}`,
-        `当机构在事实或法律上作出不利判断、修正后重新提交也无法改变时。${left != null ? (left >= 0 ? `距截止还有 ${left} 天。` : "推算的截止日期已过，请核对来函。") : ""}`),
+      when: B(`When the agency weighed the facts or the law against you and a corrected filing wouldn't change that.${left != null ? ` ${left > 0 ? `${left} day${left === 1 ? "" : "s"} left to file.` : left === 0 ? "Today is the last day to file." : "The computed deadline has passed; check the letter."}` : ""}`,
+        `当机构在事实或法律上作出不利判断、修正后重新提交也无法改变时。${left != null ? (left > 0 ? `距截止还有 ${left} 天。` : left === 0 ? "今天是截止日。" : "推算的截止日期已过，请核对来函。") : ""}`),
       cost: ap ? B(`${ap.fee.says.en}${ap.counsel.advised ? "; counsel is advisable" : ""}`, `${ap.fee.says.zh}${ap.counsel.advised ? "；建议聘请律师" : ""}`) : B("As the letter says", "按来函说明") },
   ];
 }

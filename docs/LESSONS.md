@@ -6433,3 +6433,19 @@ year."), so every form's two lines already read the same; the reader now also re
 **Rules.**
 - When a field is stated in two languages, every reader of it goes through one function that reads both.
 - After teaching a parser a shape, list every value it still reads as nothing, grouped by wording, and read the list.
+
+## 2026-12-09: a count of days said as "0 days ago", "1 days late", "in 0 days", "0 days left to file" and "plans to open in 5."
+
+What broke: check_stores told Odelia a permit that expired today had expired "(0 days ago)". The same mistake sat in
+nine more places: the due list in the renewal sheet said "1 days late" and "in 0 days", the store card "Opened 1
+days late", the plain date line "1 days late", the renewal idea "1 days from now", the appeal choice "0 days left to
+file" on its last day, the value report "1 days faster", the standing reminder "1 days now", and the risk note said
+"plans to open in 5." with no unit at all ("in 0." on opening day).
+
+Why: each template wrote `${n} days` and was checked only with the numbers its author had in mind (27, 12). The ends
+of the range (0, 1, -1) were never said aloud.
+
+The rule:
+- A count of days is said through `nDays` (src/time.ts) or with its own singular guard on the same line.
+- At 0 a date is "today", at 1 "tomorrow" (今天, 明天), never "0 days" or "in 1 days".
+- Test a count's sentence at -1, 0 and 1 as well as at a typical value.
