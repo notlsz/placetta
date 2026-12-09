@@ -29,9 +29,8 @@ export const unpack = (b64, re) => { const s = atob(b64), u = new Uint8Array(s.l
   },
 };
 // Data written as TypeScript is packed the same way when it is plain data (Dec 4: agent.js sat at 3.998 MB, 2 KB under
-// the budget, with tables in .ts files the JSON packer never sees). A .ts file over 16 KB whose only run-time imports are
-// ../bi (the B() of every English and Chinese pair) and ./euEntry (the E() that builds a library row) is built and run
-// once here; if everything it exports is plain data
+// the budget, with tables in .ts files the JSON packer never sees). A .ts file over 16 KB whose only run-time import is
+// ../bi (the B() of every English and Chinese pair) is built and run once here; if everything it exports is plain data
 // (strings, finite numbers, true and false, null, plain objects and arrays, nothing undefined, frozen, shared between two
 // places or made by a class), the server copy carries it as gzipped JSON, inflated on load, which gives back exactly
 // the same values. Anything else (a function, a RegExp, one object used in two rows) keeps the module as code. The
@@ -95,7 +94,7 @@ const tsData = {
 async function packTs(path) {
   const text = readFileSync(path, "utf8");
   const runtime = [...text.matchAll(/^import\s+(?!type\b)[^;]*?\sfrom\s+["']([^"']+)["']/gm)].map(m => m[1]);
-  if (text.length <= 16_000 || !runtime.every(s => /(^|\/)(bi|euEntry)(\.ts)?$/.test(s))) return undefined;
+  if (text.length <= 16_000 || !runtime.every(s => /(^|\/)bi(\.ts)?$/.test(s))) return undefined;
   if (/^export\s+(default|(async\s+)?function|class|enum)\b|^export\s*(\*|\{[^}]*\})\s*from\b/m.test(text)) return undefined;
   const r = await esbuild({ entryPoints: [path], bundle: true, format: "esm", platform: "node", write: false, logLevel: "silent" });
   tsDataDir ??= mkdtempSync(`${tmpdir()}/placetta-ts-data-`);
@@ -180,16 +179,15 @@ console.log(`data in .ts packed like .json: ${[...tsPacked].sort().join(", ") ||
 // The tables that pack keep packing (Dec 9: one `renews: undefined` had kept src/forms/lifecycle.ts, 74 KB, as code, with
 // agent-run 40 KB from its line, and nothing said so). One on this list the build left as code fails it, with the reason.
 // kindFacts.ts, sectorForms.ts and tradeData.ts joined it the evening of Dec 9, when the trades and tobacco tables,
-// written beside the code that reads them, put agent-run at 4.63 MB, over its line.
-// expansion.ts, us-gaps.ts and verify.ts joined it late on Dec 9, once E() moved to src/forms/euEntry.ts and their only
-// run-time imports were ../bi and ./euEntry: nine new forms had put agent-run 2 KB over its line, and packing them
-// gave back 44 KB.
-const MUST_PACK = ["src/forms/beachhead.ts", "src/forms/citySites.ts", "src/forms/entity-data-3.ts", "src/forms/expansion.ts", "src/forms/finish.ts", "src/forms/foreignStanding.ts", "src/forms/kindFacts.ts", "src/forms/lifecycle.ts",
-  "src/forms/local-us.ts", "src/forms/more-us.ts", "src/forms/plain.ts", "src/forms/proof.ts", "src/forms/sectorForms.ts", "src/forms/tradeData.ts", "src/forms/us-gaps.ts", "src/forms/verify.ts", "src/forms/visaPortals.ts",
+// written beside the code that reads them, put agent-run at 4.63 MB, over its line; europe.ts later that night, when the
+// same trades read in eight more languages put it at 4.60 MB again (E, which made its 94 KB of entries forms, was
+// exported from it and kept it code: it is in euEntry.ts now).
+const MUST_PACK = ["src/forms/beachhead.ts", "src/forms/citySites.ts", "src/forms/entity-data-3.ts", "src/forms/europe.ts", "src/forms/finish.ts", "src/forms/foreignStanding.ts", "src/forms/kindFacts.ts", "src/forms/lifecycle.ts",
+  "src/forms/local-us.ts", "src/forms/more-us.ts", "src/forms/plain.ts", "src/forms/proof.ts", "src/forms/sectorForms.ts", "src/forms/tradeData.ts", "src/forms/visaPortals.ts",
   "src/licenses/major.ts", "src/visas/world.ts"];
 const asCode = MUST_PACK.filter(f => !tsPacked.has(f));
 if (asCode.length) {
-  console.error(`${asCode.map(f => `${f} (${tsWhy.get(f) ?? "no longer a data table: under 16 KB, a run-time import other than ../bi and ./euEntry, or an exported function"})`).join("; ")}: built as code, not packed, which adds tens of KB to agent-run. Write the value as data (leave out a field a row doesn't have, never undefined), or take the file off MUST_PACK in scripts/build-agent.mjs and say what it adds.`);
+  console.error(`${asCode.map(f => `${f} (${tsWhy.get(f) ?? "no longer a data table: under 16 KB, a run-time import other than ../bi, or an exported function"})`).join("; ")}: built as code, not packed, which adds tens of KB to agent-run. Write the value as data (leave out a field a row doesn't have, never undefined), or take the file off MUST_PACK in scripts/build-agent.mjs and say what it adds.`);
   process.exit(1);
 }
 for (const f of ["agent-run/agent.js", "_shared/opening.js", "_shared/start.js", "partner-api/plan.js", "mcp/tools.js"]) {

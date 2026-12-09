@@ -13,7 +13,7 @@ import type { OfficialForm, Segment } from "./registry";
 import { E, type EuEntry } from "./euEntry";
 
 export const READ_EXP = "2026-10-23";
-/** An entry read in this pass: E (src/forms/europe.ts) with this pass's read date on its proof. */
+/** An entry read in this pass: E (src/forms/euEntry.ts) with this pass's read date on its proof. */
 const X = (o: EuEntry): OfficialForm => { const f = E(o); if (f.proof) f.proof.checked = READ_EXP; return f; };
 const STORES: Segment[] = ["restaurant", "retail"];
 

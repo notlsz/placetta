@@ -1,10 +1,11 @@
-// E(): one Europe-style library entry (europe.ts, intl.ts, nations.ts and the other country files) made into an
-// OfficialForm. It lives apart from the tables so each table file's only run-time imports are ../bi and this builder,
-// and scripts/build-agent.mjs can carry the table as packed data instead of code (Dec 9: agent-run passed its 4.6 MB
-// limit when nine forms were added, with europe.ts and intl.ts still bundled as code because they held or imported E).
+// One library form from one entry, for Europe's forms (europe.ts) and the nations, territories and gaps that use the same
+// shape (nations.ts, hkmo.ts, macau.ts, mexico.ts, intl.ts, expansion.ts, verify.ts, us-gaps.ts). Europe's entries are
+// data in europe.ts, which Odelia's server copy carries packed (scripts/build-agent.mjs): until Dec 9 E was written there,
+// and a module that exports a function is built as code, 94 KB of it.
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import type { Method, Needs, OfficialForm, Segment } from "./registry";
+import { EUROPE_ENTRIES } from "./europe";
 
 export const READ_EU = "2026-10-21";
 type T = readonly [string, string];
@@ -24,7 +25,6 @@ export type EuEntry = {
   /** internal only, never shown or cited: a secondary source that named the filing when no official page could be read */
   lead?: string;
 };
-
 export function E(o: EuEntry): OfficialForm {
   const info = o.proof?.[0] ?? o.info ?? o.url;
   return {
@@ -37,3 +37,6 @@ export function E(o: EuEntry): OfficialForm {
     ...(o.renewsProof ? { renewsProof: { read: o.renewsProof[0], quote: o.renewsProof[1], checked: o.renewsProof[2] } } : {}),
   };
 }
+
+/** Europe's forms, one for each of europe.ts's entries. */
+export const EUROPE_FORMS: OfficialForm[] = EUROPE_ENTRIES.map(E);
