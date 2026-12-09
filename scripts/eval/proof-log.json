@@ -24201,5 +24201,105 @@
   "found": true,
   "sha256": "9d593fdf3ccd2a9e",
   "context": "limits and to keep records. what are the labeling requirements for fabricators? fabricators must label all finished goods produced for the california market to indicate they are made with complying products. the label shall be applied as a stamp, tag, sticker, or bar code on every finis"
+ },
+ {
+  "id": "ms-air-permit",
+  "read": "https://www.mdeq.ms.gov/wp-content/uploads/2022/09/Air-Permitting-in-Mississippi_2022-07-13.pdf",
+  "quote": "a Permit to Construct and a Permit to Operate air emissions equipment",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "79d139d707e91f93",
+  "context": "ess two types of permits that may be required for new and existing facilities – a permit to construct and a permit to operate air emissions equipment. because mississippi currently does not have any non-attainment areas (naas) wi"
+ },
+ {
+  "id": "ms-isw",
+  "read": "https://www.mdeq.ms.gov/wp-content/uploads/2020/12/Industrial-Stormwater-General-Permit-Final.pdf",
+  "quote": "Owners or operators are authorized to discharge stormwater associated with industrial activity under the terms and conditions of this permit only upon receipt of written notification of approval of coverage by the Permit Board staff.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "ee44e8838fd4978c",
+  "context": "ed mdeq permits, certifications and approvals are satisfactorily addressed. (4) owners or operators are authorized to discharge stormwater associated with industrial activity under the terms and conditions of this permit only upon receipt of written notification of approval of coverage by the permit board staff. discharge of stormwater without written notification of coverage under this per"
+ },
+ {
+  "id": "in-air-permit",
+  "read": "https://www.in.gov/idem/airpermit/applicant-assistance-and-resources/common-applicant-issues-and-concerns",
+  "quote": "need air permits prior to construction and operation",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "f28b9d125b9602a7",
+  "context": " new sources, unless they qualify for an exemption under 326 iac 2-1.1-3 [pdf], need air permits prior to construction and operation. please submit an appropriate application using required forms. emissions unit "
+ },
+ {
+  "id": "in-isw",
+  "read": "https://www.in.gov/idem/stormwater/industrial-storm-water-permitting/frequently-asked-questions",
+  "quote": "The \"start\" date is the date IDEM receives the Rule 6 NOI and the permit becomes effective.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "a4e4c2c6576c5b9b",
+  "context": "th questions on noi and/other permit questions. when is my permit \"start\" date? the \"start\" date is the date idem receives the rule 6 noi and the permit becomes effective. permit requirements what are my permit requirements? permittees are required to"
+ },
+ {
+  "id": "ga-air-permit",
+  "read": "https://epd.georgia.gov/air-protection-branch/air-branch-programs/permitting-program/permitting-program-frequently-asked",
+  "quote": "The Georgia Rules for Air Quality Control require facilities to obtain an Air Permit prior to beginning the construction or modification of any project that may result in air pollution",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "6879d25dac1df234",
+  "context": "swer is usually clearly discernable. unless exempt, you must get an air permit. the georgia rules for air quality control require facilities to obtain an air permit prior to beginning the construction or modification of any project that may result in air pollution unless that project is exempt from obtaining a permit as specified in the rules"
+ },
+ {
+  "id": "ga-igp",
+  "read": "https://epd.georgia.gov/node/95",
+  "quote": "is the State's general NPDES (National Pollutant Discharge Elimination System) Permit regulating stormwater runoff from industrial sites",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "14b4e3a8cff44f93",
+  "context": " are available in geos. the 2022 industrial general permit (igp) (pdf, 1.01 mb) is the state's general npdes (national pollutant discharge elimination system) permit regulating stormwater runoff from industrial sites. the creation of this permit allowed many industries to be uniformly covered, w"
+ },
+ {
+  "id": "tn-air-permit",
+  "read": "https://www.tn.gov/environment/permits/air/construction/non-title5.html",
+  "quote": "Applicants must submit the following items at least 120 days before starting construction for major sources, and at least 90 days in advance for minor sources",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "5898dab0ed3b7ea9",
+  "context": "truction permits air permits air fees air home what information must i provide? applicants must submit the following items at least 120 days before starting construction for major sources, and at least 90 days in advance for minor sources: construction permit application checklist - lists information that must be sub"
+ },
+ {
+  "id": "tn-tmsp",
+  "read": "https://www.tn.gov/environment/permits/water/npdes-permits1/npdes-stormwater-permitting-program/npdes-industrial-stormwater-general-permit.html",
+  "quote": "a Notice of Intent (NOI) shall be submitted 30 days before any discharge.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "6cd16d6b0e865e87",
+  "context": "eligible for coverage under tennessee multi-sector npdes general permit (tmsp), a notice of intent (noi) shall be submitted 30 days before any discharge. existing permitted facility for a facility presently covered by the general per"
+ },
+ {
+  "id": "life:osha-injury-records",
+  "read": "https://www.osha.gov/recordkeeping",
+  "quote": "Establishments that meet certain size and industry criteria are required to electronically submit certain injury and illness data once per year to OSHA from January 2 – March 2.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "a97bf19c536e98a9",
+  "context": "ronic submission (ita) annual electronic submission of injury and illness data: establishments that meet certain size and industry criteria are required to electronically submit certain injury and illness data once per year to osha from january 2 – march 2. osha collects this work-related injury and illness data through the injury trac"
+ },
+ {
+  "id": "life:osha-wood-dust",
+  "read": "https://www.osha.gov/wood-dust/standards",
+  "quote": "OSHA regulates wood dust exposure under the requirements for Particulates Not Otherwise Regulated (PNOR).",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "5c4ba0017d552ba5",
+  "context": "related information 1910.1000 table z-1, table z-1 limits for air contaminants. osha regulates wood dust exposure under the requirements for particulates not otherwise regulated (pnor). related information 1910.1200, hazard communication. related information state "
  }
 ]

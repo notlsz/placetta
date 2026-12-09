@@ -258,4 +258,12 @@ import { officialSource } from "./eval/official";
   eq(["us-tsca-label", "ca-carb-composite", "ca-tb117-label"].map(id => laPlant.facts.some(f => f.id === id)), [true, true, true], "a furniture factory keeps its products' label facts (TSCA Title VI, CARB's composite wood label, TB 117-2013)");
   eq(plant("Charlotte, NC", "Furniture brand").apps.some(a => a.official === "nc-ncg18" || a.official === "nc-air-permit"), false, "a furniture brand gets no plant permits");
   eq(previewPlan("Factory", "Charlotte, NC", "2027-04-01", { today: "2026-12-09" }).apps.some(a => a.official === "nc-ncg18"), false, "NCG180000 is the furniture plants' permit, not every factory's");
+  // the plant's permits in the furniture states beyond California, Texas and North Carolina, and OSHA's two (Dec 9)
+  for (const [where, ids] of [["Tupelo, MS", ["ms-air-permit", "ms-isw"]], ["Jasper, IN", ["in-air-permit", "in-isw"]], ["Dalton, GA", ["ga-air-permit", "ga-igp"]], ["Morristown, TN", ["tn-air-permit", "tn-tmsp"]]] as const) {
+    const f = previewPlan("Furniture factory", where, "2027-04-01", { today: "2026-12-09", imports: true, manufactures: true, employees: true });
+    eq(ids.map(id => f.apps.some(a => a.official === id)), [true, true], `a furniture factory in ${where}: the state's air and stormwater permits`);
+    eq(["osha-injury-records", "osha-wood-dust"].map(id => (f.also ?? []).some(a => a.id === id)), [true, true], `a furniture factory in ${where}: OSHA's injury records and wood dust rules`);
+  }
+  const shop = previewPlan("Furniture store", "Atlanta, GA", "2027-04-01", { today: "2026-12-09", employees: true });
+  eq([shop.apps.some(a => a.official === "ga-air-permit"), (shop.also ?? []).some(a => a.id.startsWith("osha-"))], [false, false], "a furniture store gets no plant permits and no plant's OSHA items");
 }

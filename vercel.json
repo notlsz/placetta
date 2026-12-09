@@ -96,6 +96,10 @@
       "destination": "/customers.html"
     },
     {
+      "source": "/customers/:slug([a-z0-9-]+)",
+      "destination": "/customers/:slug/index.html"
+    },
+    {
       "source": "/pricing",
       "destination": "/index.html"
     },

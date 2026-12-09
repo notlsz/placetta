@@ -54,6 +54,15 @@ const TX_MSGP = "https://www.tceq.texas.gov/permitting/stormwater/industrial";
 const SCAQMD = "https://www.aqmd.gov/home/permits";
 /** North Carolina DEQ, Division of Air Quality: applying for or modifying an air permit (read 2026-12-08). */
 const NC_AIR = "https://www.deq.nc.gov/about/divisions/air-quality/air-quality-permitting/modifying-or-applying-air-quality-permit";
+/** Plant permits in the furniture states beyond California, Texas and North Carolina (each read 2026-12-09). */
+const MS_AIR = "https://www.mdeq.ms.gov/wp-content/uploads/2022/09/Air-Permitting-in-Mississippi_2022-07-13.pdf";
+const MS_ISW = "https://www.mdeq.ms.gov/wp-content/uploads/2020/12/Industrial-Stormwater-General-Permit-Final.pdf";
+const IN_AIR = "https://www.in.gov/idem/airpermit/applicant-assistance-and-resources/common-applicant-issues-and-concerns";
+const IN_ISW = "https://www.in.gov/idem/stormwater/industrial-storm-water-permitting/frequently-asked-questions";
+const GA_AIR = "https://epd.georgia.gov/air-protection-branch/air-branch-programs/permitting-program/permitting-program-frequently-asked";
+const GA_ISW = "https://epd.georgia.gov/node/95";
+const TN_AIR = "https://www.tn.gov/environment/permits/air/construction/non-title5.html";
+const TN_ISW = "https://www.tn.gov/environment/permits/water/npdes-permits1/npdes-stormwater-permitting-program/npdes-industrial-stormwater-general-permit.html";
 /** North Carolina DEQ, the furniture and fixtures stormwater general permit NCG180000: its fact sheet (read 2026-12-08). */
 const NC_NCG18 = "https://deq.nc.gov/energy-mineral-and-land-resources/stormwater/npdes-general-permits/ncg180000-fact-sheet-2024/open";
 const CA_HMBP = "https://calepa.ca.gov/hazardous-materials-business-plan-program/";
@@ -208,6 +217,70 @@ export const SECTOR_FORMS: OfficialForm[] = [
     url: NC_NCG18, info: NC_NCG18, fee: null, checked: "page", fields: [],
     plain: B("North Carolina's permit for rain running off a furniture plant.", "北卡罗来纳州针对家具工厂雨水径流的许可。"),
     proof: { quote: "establishments primarily engaged in the manufacture of Furniture and Fixtures", read: NC_NCG18, checked: "2026-12-08" },
+  },
+  {
+    id: "ms-air-permit", form: "Permit to Construct air emissions equipment (MDEQ)", title: B("Permit to construct a plant's emitting equipment", "工厂排放设备的施工许可"),
+    agency: B("Mississippi Department of Environmental Quality, Office of Pollution Control", "密西西比州环境质量部污染控制办公室"), level: "state", where: "MS", segments: ["warehouse"], needs: { manufactures: true }, method: "pdf_mail", order: 50,
+    how: B("Mississippi issues two air permits: a Permit to Construct before emitting equipment (spray booths, finishing lines, boilers) goes in, then a Permit to Operate it.", "密西西比州的空气许可分两步：安装排放设备（喷漆房、涂装线、锅炉）前申请施工许可，之后申请运营许可。"),
+    url: MS_AIR, info: MS_AIR, fee: null, checked: "page", fields: [],
+    plain: B("Mississippi's permit to build and then run factory equipment that puts pollutants in the air.", "密西西比州针对排放污染物的工厂设备的施工与运营许可。"),
+    proof: { quote: "a Permit to Construct and a Permit to Operate air emissions equipment", read: MS_AIR, checked: "2026-12-09" },
+  },
+  {
+    id: "ms-isw", form: "Industrial Stormwater General Permit (MDEQ coverage recipient form)", title: B("Industrial stormwater permit", "工业雨水排放许可"),
+    agency: B("Mississippi Department of Environmental Quality, Office of Pollution Control", "密西西比州环境质量部污染控制办公室"), level: "state", where: "MS", segments: ["warehouse"], needs: { manufactures: true }, method: "pdf_mail", order: 77,
+    how: B("Coverage under the state's general permit for rain running off an industrial site. Discharging starts only once the Permit Board's staff confirm coverage in writing.", "申请州通用许可，覆盖工业场地的雨水径流。须待许可委员会工作人员书面确认后方可排放。"),
+    url: MS_ISW, info: MS_ISW, fee: null, checked: "page", fields: [],
+    plain: B("Mississippi's permit for rain running off a factory site.", "密西西比州针对工厂场地雨水径流的许可。"),
+    proof: { quote: "Owners or operators are authorized to discharge stormwater associated with industrial activity under the terms and conditions of this permit only upon receipt of written notification of approval of coverage by the Permit Board staff.", read: MS_ISW, checked: "2026-12-09" },
+  },
+  {
+    id: "in-air-permit", form: "Air permit application (IDEM Office of Air Quality)", title: B("Air permit before a plant is built", "工厂建设前的空气许可"),
+    agency: B("Indiana Department of Environmental Management, Office of Air Quality", "印第安纳州环境管理部空气质量办公室"), level: "state", where: "IN", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 50,
+    how: B("Every new source needs an air permit before it is built and run, unless 326 IAC 2-1.1-3 exempts it; the level (registration, minor source, FESOP, Title V) follows the plant's potential emissions.", "新排放源在建设和运营前都须取得空气许可，除非符合 326 IAC 2-1.1-3 的豁免；许可级别（登记、小型源、FESOP、Title V）取决于工厂的潜在排放量。"),
+    url: IN_AIR, info: IN_AIR, fee: null, checked: "page", fields: [],
+    plain: B("Indiana's permit for factory equipment that puts pollutants in the air.", "印第安纳州针对排放污染物的工厂设备的许可。"),
+    proof: { quote: "need air permits prior to construction and operation", read: IN_AIR, checked: "2026-12-09" },
+  },
+  {
+    id: "in-isw", form: "Rule 6 Notice of Intent (327 IAC 15-6)", title: B("Industrial stormwater permit (Rule 6)", "工业雨水排放许可（第 6 条规则）"),
+    agency: B("Indiana Department of Environmental Management, Office of Water Quality", "印第安纳州环境管理部水质办公室"), level: "state", where: "IN", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 77,
+    how: B("A Rule 6 Notice of Intent puts the site under Indiana's industrial stormwater general permit; coverage starts the day IDEM receives it, and the site then keeps a stormwater pollution prevention plan.", "提交第 6 条规则意向通知，将场地纳入印第安纳州工业雨水通用许可；IDEM 收到之日即生效，之后场地须执行雨水污染防治计划。"),
+    url: IN_ISW, info: IN_ISW, fee: null, checked: "page", fields: [],
+    plain: B("Indiana's permit for rain running off a factory site.", "印第安纳州针对工厂场地雨水径流的许可。"),
+    proof: { quote: "The \"start\" date is the date IDEM receives the Rule 6 NOI and the permit becomes effective.", read: IN_ISW, checked: "2026-12-09" },
+  },
+  {
+    id: "ga-air-permit", form: "SIP construction and operating permit application (Georgia EPD Air Protection Branch)", title: B("Air permit before a plant is built", "工厂建设前的空气许可"),
+    agency: B("Georgia Environmental Protection Division, Air Protection Branch", "佐治亚州环境保护局空气保护处"), level: "state", where: "GA", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 50,
+    how: B("Unless a project is exempt, Georgia requires an air permit before construction of anything that may put pollutants in the air; small plants file a SIP permit through GEOS.", "除非项目获豁免，佐治亚州要求凡可能排放空气污染物的项目在施工前取得空气许可；小型工厂通过 GEOS 申请 SIP 许可。"),
+    url: GA_AIR, info: GA_AIR, fee: null, checked: "page", fields: [],
+    plain: B("Georgia's permit for factory equipment that puts pollutants in the air.", "佐治亚州针对排放污染物的工厂设备的许可。"),
+    proof: { quote: "The Georgia Rules for Air Quality Control require facilities to obtain an Air Permit prior to beginning the construction or modification of any project that may result in air pollution", read: GA_AIR, checked: "2026-12-09" },
+  },
+  {
+    id: "ga-igp", form: "Industrial General Permit GAR050000 (Notice of Intent in GEOS)", title: B("Industrial stormwater permit", "工业雨水排放许可"),
+    agency: B("Georgia Environmental Protection Division, Watershed Protection Branch", "佐治亚州环境保护局流域保护处"), level: "state", where: "GA", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 77,
+    how: B("A Notice of Intent in GEOS puts the site under Georgia's Industrial General Permit, with the requirements of the plant's sector. EPD is reissuing the permit (stakeholder meetings Dec 7, 2026).", "在 GEOS 提交意向通知，将场地纳入佐治亚州工业通用许可，按工厂所属行业执行相应要求。环保局正在重新签发该许可（2026 年 12 月 7 日召开利益相关方会议）。"),
+    url: GA_ISW, info: GA_ISW, fee: null, checked: "page", fields: [],
+    plain: B("Georgia's permit for rain running off a factory site.", "佐治亚州针对工厂场地雨水径流的许可。"),
+    proof: { quote: "is the State's general NPDES (National Pollutant Discharge Elimination System) Permit regulating stormwater runoff from industrial sites", read: GA_ISW, checked: "2026-12-09" },
+  },
+  {
+    id: "tn-air-permit", form: "Non-Title V construction permit (APC 100, TDEC Division of Air Pollution Control)", title: B("Air construction permit, 90 days ahead", "空气施工许可（提前 90 天）"),
+    agency: B("Tennessee Department of Environment and Conservation, Division of Air Pollution Control", "田纳西州环境与保护部空气污染控制处"), level: "state", where: "TN", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 50,
+    how: B("The application goes in at least 90 days before construction starts for a minor source, 120 for a major one, with the construction start and completion dates.", "小型排放源须在施工开始前至少 90 天提交申请，大型源至少 120 天，并注明施工开始与完工日期。"),
+    url: TN_AIR, info: TN_AIR, fee: null, checked: "page", fields: [],
+    plain: B("Tennessee's permit to build factory equipment that puts pollutants in the air.", "田纳西州针对排放污染物的工厂设备的施工许可。"),
+    proof: { quote: "Applicants must submit the following items at least 120 days before starting construction for major sources, and at least 90 days in advance for minor sources", read: TN_AIR, checked: "2026-12-09" },
+  },
+  {
+    id: "tn-tmsp", form: "Tennessee Multi-Sector General Permit TNR050000 (Notice of Intent)", title: B("Industrial stormwater permit, 30 days ahead", "工业雨水排放许可（提前 30 天）"),
+    agency: B("Tennessee Department of Environment and Conservation, Division of Water Resources", "田纳西州环境与保护部水资源处"), level: "state", where: "TN", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 77,
+    how: B("A new plant files the Notice of Intent for the Tennessee Multi-Sector General Permit at least 30 days before any stormwater leaves the site.", "新工厂须在任何雨水排出场地前至少 30 天，为田纳西州多行业通用许可提交意向通知。"),
+    url: TN_ISW, info: TN_ISW, fee: null, checked: "page", fields: [],
+    plain: B("Tennessee's permit for rain running off a factory site.", "田纳西州针对工厂场地雨水径流的许可。"),
+    proof: { quote: "a Notice of Intent (NOI) shall be submitted 30 days before any discharge.", read: TN_ISW, checked: "2026-12-09" },
   },
   {
     id: "ca-hmbp", form: "Hazardous Materials Business Plan (CERS)", title: B("Hazardous materials business plan", "危险品业务计划"),
