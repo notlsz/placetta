@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { ApprovedMoment } from "./Approved";
 import { FILLABLE } from "./docFill";
 import { HomeNow } from "./HomeNow";
@@ -413,7 +414,7 @@ export function Overview() {
         if (!fp || fp.ms != null) return w;
         const s = secondsSay(ms), win = fp.win ? w.apps.find(a => a.id === fp.win && w.approvals.some(x => x.app === a.id)) : undefined;
         const planned = audit("agent", B("Mapped the opening plan", "梳理开店计划"), w.business,
-          B(`${fp.apps} permits from Placetta's registry and ${fp.filled ?? 0} form lines from your signup, in ${s.en}`, `用时${/^\d/.test(s.zh) ? " " : ""}${s.zh}：从快哉许可库梳理 ${fp.apps} 项许可，根据注册信息填写 ${fp.filled ?? 0} 栏`))({ ...w, firstPlan: { ...fp, ms } });
+          B(`${nOf(fp.apps, "permit")} from Placetta's registry and ${fp.filled ?? 0} form lines from your signup, in ${s.en}`, `用时${/^\d/.test(s.zh) ? " " : ""}${s.zh}：从快哉许可库梳理 ${fp.apps} 项许可，根据注册信息填写 ${fp.filled ?? 0} 栏`))({ ...w, firstPlan: { ...fp, ms } });
         return win ? audit("agent", B("Asked for approval", "请求批准"), win.name, B("Filled from your signup. No fee", "根据注册信息填写，无需费用"))(planned) : planned;
       });
     });
@@ -830,7 +831,7 @@ function OpeningCard({ landing, est, n, approved, agency, inline }: { landing: s
       {est?.path && <HingeLine hinge={est.path.hinge} lang={lang} onOpen={id => openApp(id, "progress")} className="hs-sub" />}
       <div className="hs-prog">
         <span className="hs-bar" aria-hidden="true"><i style={{ width: `${n ? (approved / n) * 100 : 0}%` }} /><i className="b2" style={{ width: `${n ? (agency / n) * 100 : 0}%` }} /></span>
-        <p className="hs-sub">{zh ? `${n} 项许可：已办好 ${approved}，机构审核中 ${agency}，待办 ${left}` : `${n} permits: ${approved} done, ${agency} with the agency, ${left} to do`}</p>
+        <p className="hs-sub">{zh ? `${n} 项许可：已办好 ${approved}，机构审核中 ${agency}，待办 ${left}` : `${nOf(n, "permit")}: ${approved} done, ${agency} with the agency, ${left} to do`}</p>
       </div>
       <CostLine noDate />
     </section>

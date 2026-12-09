@@ -55,7 +55,7 @@ eq(titles("1 Main St, Alhambra, CA 91801").some(id => id.startsWith("lac-")), tr
 // registry doesn't publish left out and reported, never guessed; Placetta's own price from the Stripe catalog.
 import { previewPlan } from "../src/plan/preview";
 import { costToOpen } from "../src/cost";
-import { formById } from "../src/forms/registry";
+import { formById, placesOf } from "../src/forms/registry";
 import { normalizeState } from "../src/core";
 import { CATALOG } from "../supabase/functions/_shared/stripe_catalog.ts";
 import { ladderTotal, licenseTierOf, SIMPLE, tierUsd } from "../src/pricing";
@@ -314,6 +314,23 @@ import { officialSource } from "./eval/official";
   eq(previewPlan("Retail store", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("la-police")), false, "a shop isn't told about a restaurant's entertainment or valet");
   const laLate = previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: "2027-06-01" });
   eq([laLate.facts.some(f => f.id.startsWith("la-police")), laLate.withheld.includes("la-police-valet")], [false, true], "past 90 days unread, the Police Commission lines are withheld (fail closed)");
+  // a business with no premises of its own (a truck, a cart, a home kitchen) is told nothing about a building, its plan
+  // review or a room customers come into (bug hunt, Dec 9): a coffee cart in Los Angeles was told about café
+  // entertainment, a home bakery about customer restrooms, a coffee truck in New York about a grease interceptor
+  for (const [what, at] of [["Coffee cart", "Los Angeles, CA"], ["Boba tea cart", "San Francisco, CA"], ["Coffee truck", "New York, NY"], ["Home bakery", "Los Angeles, CA"], ["Cottage bakery", "San Francisco, CA"], ["Home bakery", "New York, NY"]] as const) {
+    const ids = previewPlan(what, at, "2027-04-01", { today: "2026-12-09" }).facts.map(f => f.id);
+    eq(ids.filter(id => /^(la-police|nyc-grease|sf-grease|ca-takeout-restrooms)/.test(id)), [], `${what} in ${at}: no premises fact (grease, restrooms, entertainment, valet)`);
+  }
+  eq(previewPlan("Home bakery", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id === "ca-wholesale-bakery"), true, "a home bakery still hears about selling wholesale");
+  eq(previewPlan("Bakery", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" }).facts.map(f => f.id).filter(id => /sf-grease|ca-takeout/.test(id)).length, 2, "a bakery with a shop still gets grease and restrooms");
+  // an address that names a county is in its unincorporated area: no city's steps, though the county bears a city's name
+  // (bug hunt, Dec 9): "Los Angeles County, CA" took the City of Los Angeles's business tax and Police Commission permits
+  for (const [at, county, city] of [["Los Angeles County, CA", "LAC", "LA"], ["Unincorporated Los Angeles County, CA", "LAC", "LA"], ["LA County, CA", "LAC", "LA"], ["洛杉矶县", "LAC", "LA"], ["Sacramento County, CA", "SACC", "SAC"], ["San Diego County, CA", "SDC", "SDG"], ["Dallas County, TX", "DALLASC", "DAL"], ["Miami-Dade County, FL", "MDC", "MIA"]] as const) {
+    const ps = placesOf(at);
+    eq([ps.includes(county), ps.includes(city)], [true, false], `${at}: the county's steps, not the city's`);
+  }
+  eq(previewPlan("Restaurant", "Los Angeles County, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("la-police")), false, "unincorporated LA County isn't told about the City's Police Commission");
+  for (const [at, city] of [["Los Angeles, CA", "LA"], ["Sacramento, CA", "SAC"], ["Dallas, TX", "DAL"], ["Miami, FL", "MIA"], ["洛杉矶", "LA"], ["洛杉矶县阿罕布拉", "ALH"]] as const) eq(placesOf(at).includes(city), true, `${at} is still the city`);
   // the kinds' facts are plain data in src/forms/kindFacts.ts (so the server packs them); its copies of seven links
   // still equal their originals
   eq(Object.entries(KF_LINKS).filter(([k, v]) => ({ ...FURN, ...SECT } as Record<string, unknown>)[k] !== v).map(([k]) => k), [], "kindFacts.ts's links equal furniture.ts's and sectors.ts's");

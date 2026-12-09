@@ -17,9 +17,11 @@
 //
 // What a plan gets: the filings every such business makes (company, business registration, tax returns, employer
 // filings) and the ones its facts call for (food, alcohol, imports, signage, a fit-out, outdoor seating). The licences
-// for one kind of business only (a bakery, a siu mei shop, a restricted food permit, a karaoke permit, a pharmacy) are
+// for one kind of business only (a bakery, a siu mei shop, a restricted food permit, a karaoke permit) are
 // `reference`: in the library, the answers and the guides, and Odelia can take each one as a job, but no plan lists
-// them unasked. Macau's company registration, business tax (Form M/1) and food and beverage licence are in
+// them unasked. A licensed trade's licence (a pharmacy, a clinic, a massage establishment, a hotel, a travel agent, an
+// estate agency, an employment agency, a child care centre, a care home, a pawnbroker, a security company) is asked for
+// by the trade's need instead, which its line sets (src/forms/trades.ts, Dec 9, 2026: no plan listed them). Macau's company registration, business tax (Form M/1) and food and beverage licence are in
 // src/forms/macau.ts; Macau's code is MAC there and here, since MO is Missouri's.
 // The entries are data (src/forms/hkmo.json, one per line), as the states' are: the agent's server copy carries JSON
 // gzipped (scripts/build-agent.mjs), which keeps it under its size budget.

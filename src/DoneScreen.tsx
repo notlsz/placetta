@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { useMemo } from "react";
 import { useApp } from "./ctx";
 import { doneSummary, setRenewals } from "./done";
@@ -14,7 +15,7 @@ export function DoneScreen() {
   return (
     <section className="done-card" aria-labelledby="done-h">
       <h2 id="done-h">{zh ? "完成了" : "Done"}</h2>
-      <p>{zh ? `${d.licenses.length} 项许可均已批准，${d.docs.length} 份文件已存入保险库。` : `${d.licenses.length} licenses approved. ${d.docs.length} documents in your vault.`}</p>
+      <p>{zh ? `${d.licenses.length} 项许可均已批准，${d.docs.length} 份文件已存入保险库。` : `${nOf(d.licenses.length, "license")} approved. ${nOf(d.docs.length, "document")} in your vault.`}</p>
       <ul className="done-list">
         {d.licenses.map(l => <li key={l.app}><b>{b(l.name)}</b><small>{b(l.agency)}{l.receipt ? (zh ? "，已存档" : ", on file") : ""}</small></li>)}
       </ul>

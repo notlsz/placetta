@@ -6922,6 +6922,28 @@ hands the plan its own reading. The greeting's pattern had no word boundary.
   questions, and the plan engine.
 - A word read off the start of a line is matched as a whole word.
 
+## 2026-12-09: a chocolate tasting room got a liquor license
+
+**What happened.** The food words push (b018788bd) added "tasting room" and "taproom" to the drinking places, and the
+alcohol test reads every drinking place as alcohol sold. So a chocolate, olive oil, tea, coffee or cheese tasting room
+and a kombucha or coffee taproom got a Texas alcohol permit, an alcohol dealer registration and a bar's code (722410)
+on their forms; a massage saloon became a bar too. Older, and found while checking it: the alcohol test read a drink
+word without the word beside it, so "For Goodness Sake Bakery", "Kindred Spirits Bookstore", a "Free Spirits" yoga
+studio, a cocktail dress boutique, a root beer float shop, a ginger beer brand and a shrimp cocktail stand each got a
+state alcohol license. A "Bento box shop" (lunch boxes) got a restaurant's health steps. A cervecería, taberna,
+vinoteca or Weinstube started no plan and sold no alcohol.
+
+**Why.** A word that names a kind of place ("tasting room", "taproom", "saloon", "spirits", "sake", "cocktail") was
+read alone, as if it always meant the same thing. What a tasting room pours is the word before it.
+
+**Rules.**
+- A word that names a kind of place is read with the word beside it: `POURS` (src/forms/registry.ts) reads a tasting
+  room or taproom as a drinking place unless the word before it is a drink or food without alcohol, and `ALCOHOL_WORDS`
+  (src/plan/preview.ts) reads "beer", "spirits", "sake" and "cocktail" with their neighbours.
+- A new drinking-place word is tested with a non-alcoholic word in front of it before it ships.
+- Not covered yet: a "Wine & Design" painting studio still gets an alcohol step; "Cutie Pie Daycare" and "Sweetie Pie
+  Boutique" are read as food places (the pie words, as on main before b018788bd).
+
 ## 2026-12-09: a burrito shop, a crab shack and a saloon got no health permit, and a wine rack store got an alcohol license
 
 **What happened.** A bug hunt typed 112 food places, as people name them (Yelp's food categories and the words US health
@@ -7098,6 +7120,246 @@ it named. And Texas's food manufacturer license went to any food warehouse, Wisc
   statute's page turned our reader away), and whether a Texas food plant also needs the wholesale license; both stay on
   the plan, as for a food warehouse before. "Kitchen factory" and "Grill factory" still read as restaurants, as before.
 
+## 2026-12-09: a smoke shop or a vape shop got no tobacco or vapor retailer licence anywhere
+
+**What happened.** A sweep asked what Odelia plans for 24 tobacco and vape sellers (a smoke shop, a cigar shop, a
+hookah lounge, a vape shop, an e-cigarette store, a 烟草店, 雪茄吧 or 电子烟店) in 18 cities. None of the 432 plans had
+the state's tobacco or vapor retailer licence, the one licence every such store needs before its first sale. Texas
+wants a cigarette and tobacco retailer permit and a separate e-cigarette one, California a licence from the CDTFA, New
+York a retail dealer registration and a $300 vapor dealer registration, Illinois a retailer licence, Florida a permit
+from the Division of Alcoholic Beverages and Tobacco, Washington a $175 endorsement each. On the forms a smoke shop was
+a retail store with no NAICS code, and New York's sales tax registration left "sells cigarettes or tobacco?" for the
+owner. New York City's own tobacco dealer licence was in the registry but marked as a reference, so no plan showed it.
+
+**Why.** The registry had licences for what a business does to its premises and its food, and none for what it sells
+that the state licenses at retail other than alcohol. No need named tobacco or vapes, so no form could ask for them.
+
+**Rules.**
+- What a store sells that a state licenses at retail is a need read from its line (smokes in src/forms/sectors.ts:
+  tobacco, vapes), and each state's licence is a form with its own page and quote. A state not yet read gets a row that
+  says who to ask, as alcohol does, never nothing.
+- "Smoke" and "vapor" are words in other trades: a smokehouse, a smoke-free bar, a vapor barrier, a quit-smoking
+  clinic, a cigar box guitar or Cigar City take none (NOT_SMOKES). A maker, a wholesaler, a distributor, a school, a
+  repair shop or an app sells no tobacco at retail (NOT_RETAIL), and an e-cigarette is not a cigarette (E_CIG, and
+  电子烟 is not 烟店).
+- A shop that sells them is NAICS 459991 on the forms; a lounge or bar that serves them keeps its own kind.
+- Six properties check 10 tobacco, 5 vape and 4 combined sellers and 18 businesses that sell neither, in 10 cities,
+  the forms' NAICS code and New York's line 43a.
+- Not covered yet: New York City's electronic cigarette retail dealer licence, and the county and city tobacco permits
+  of San Francisco, Los Angeles, Chicago and others; tobacco and vapor licences abroad; a convenience store or gas
+  station, which may well sell cigarettes, isn't asked; a hookah or cigar lounge still gets a bar's alcohol steps.
+
+## 2026-12-09: the tobacco change added ten forms, and its guide dates, sitemaps and form counts weren't rebuilt
+
+**What happened.** PR 162 added ten state tobacco and vapor forms. They appear on the state hub and form pages, so the
+guides changed, and the library's form count went from 1,441 to 1,451. The PR's `app` check failed at "Generated site
+files": `scripts/guides-dates.json` was stale. `npm run test:seo` would have failed next on `site/llms.txt` and the
+pages that state the count. The same mistake is in this file twice already (2026-12-04 and the one beside it).
+
+**Why.** The session that made it has no `node_modules`, so `npm run guides` (esbuild) can't run there, and it pushed
+without the generated files rather than finding another way to build them.
+
+**Rules.**
+- Any change to a form, a need or a plan row can change a guide page. Rebuild before every push, not only when a guide's
+  words are the point of the change.
+- Without esbuild, the guides build runs under Node's type stripping: `GUIDES_PIN=1 node --experimental-transform-types
+  --import <a .ts loader> scripts/build-guides.mts`, then `node scripts/hant.mjs` and `node scripts/seo/build.mjs`. The
+  pages are about 800 MB, so build in a worktree on `/dev/shm` and copy back only the tracked files that changed
+  (`scripts/guides-dates.json`, `scripts/seo/dates.json`, the sitemaps, `site/llms.txt` and the pages that state the
+  form count). Built this way, `scripts/guides-dates.json` matched the one CI built byte for byte.
+- A new US form also changes what `node scripts/filing-coverage.mjs` writes (`docs/FILING_COVERAGE.md` and
+  `src/forms/filingRoutes.json`), and CI's "Filing coverage" step runs only after the guides step passes, so the first
+  failure hid this one. Its `build()` from esbuild only bundles TypeScript to import it: with esbuild missing, writing
+  the same stdin to the outfile and importing it under the type loader gives the same report.
+
+## 2026-12-09: a pharmacy, a gun shop, a daycare or a funeral home got no licence for its trade
+
+**What happened.** A sweep asked what Odelia plans for 19 trades that are licensed before the doors open, 58 lines in
+16 cities. All 1,056 plans had the company, tax, employer and building steps, and none had the licence for the trade
+itself: a pharmacy had no pharmacy licence and no DEA registration, a gun shop no federal firearms licence, a daycare no
+child care licence, a funeral home, a hotel or a staffing agency nothing that said one is licensed. In Hong Kong and
+Macau the 21 licences for these trades (a pharmacy's, a massage establishment's, a travel agent's, an estate agency's,
+a child care centre's) were in the library, marked as references, so no plan showed them unasked. Every such business
+read as a retail store.
+
+**Why.** The registry asked for a licence only by what a business does to its premises, its food, its alcohol and
+(since this morning) its tobacco. Nothing read the trade from the line, so no form could ask for it, and the library's
+licences for a trade had no need to hang on.
+
+**Rules.**
+- A licensed trade is a need read from the line (src/forms/trades.ts, tradesOf), one key per trade. A form for the
+  trade asks for that key; a form for several asks with anyOf (Macau's social facility licence serves child care and
+  care homes).
+- Where the library holds no licence for the trade in the place, the plan carries a row that names who licenses it
+  there and claims nothing: the state agency in the US, the regulator abroad. Never nothing.
+- A maker, a brand, a supplier, a wholesaler, a school, an app or a marketing firm for a trade is not the trade
+  (NOT_TRADE), and a namesake isn't either: a dog daycare, a massage chair, a glue gun, a hotel bar, a tattoo removal
+  clinic, 烟酒店 or 酒店用品.
+- Four properties check 58 trade lines and 29 look-alikes in 8 cities, ATF's and DEA's licences in the US, and that
+  Hong Kong and Macau plan their own licences rather than a row that only names who to ask.
+- Not covered yet: each state's own licence and form for each trade (read from its board's page), a firearms or
+  ammunition maker's licence, cannabis, property management, each practitioner's own professional licence, and a
+  trade's NAICS code and kind on the forms (each still reads as a retail store).
+
+## 2026-12-09: a daycare, a hotel or a funeral home applied for its EIN as a retail store
+
+**What happened.** The trades change (PR 163) gave 19 licensed trades their licences, and its own notes said what it
+left: each trade still went on the forms as a retail store. On the IRS's SS-4, all 528 trade plans in 8 US cities
+checked Retail on line 16 and wrote "Retail goods" on line 17; no state form got a NAICS code; New York's DOL-100
+said "Retail trade" for a daycare and a mover.
+
+**Why.** `kindOf` (src/plan/prefill.ts) knows food places, a few shops and the food plants, and gives everything else
+`RETAIL`, a kind that asserts things: Retail on the SS-4, "Retail goods" as what it sells, "Retail trade" on state
+forms. And the SS-4's line 16 listed 7 of the IRS's 12 boxes, so even a right kind had nothing to land on: a value
+not on a line's list is dropped (`prefill`), and the boxes the PDF fill already knew (src/forms/fill.ts) were
+unreachable.
+
+**Rules.**
+- A line with a fixed list carries the form's whole list, read from the form or its instructions, not the choices the
+  first business it was built for needed.
+- A fallback kind is a guess, so every value it writes is a guess too. When a new kind of business gets its steps,
+  check what the forms say it is, not only which forms it gets.
+- "Other" on the SS-4 takes the activity beside it (`Other: Funeral services`); a portal line whose Other has no place
+  for the activity is left for the owner.
+- Not covered yet: a services business that isn't one of the trades (a law firm, a consultancy) still reads as
+  retail on these forms; a gunsmith, a med spa and a hospice get the box but no NAICS code.
+
+## 2026-12-09 (bug hunt): the 天后 fix read only a digit, and only in the browser
+
+**What happened.** After 0049300be, 繁 still kept Simplified 后 in "今天后", "半天后", "几十天后", "星期天后" and "１０天后"
+(a full-width digit), and in every amount: "支付工资超过 100 美元后 15 天内" and "超过 1 万美元后才须缴纳" (four lines in the
+registry and the local forms, and anything Odelia writes). The search pages' Traditional guides (`scripts/hant.mjs`)
+said "提交申請 22 天后即可開業", because the fix went into the two browser converters only, and `forHantReader`'s
+fallback stored OpenCC's bare converter, so a 繁 reader's sign and report, and every later take, skipped it too.
+
+**Why.** The fix was written for the one sentence that was seen ("5 天后到期") instead of for the cause: OpenCC keeps
+any dictionary phrase ending in 后 whole. A sweep of every character before 后 finds the ones that can mean "after":
+天后 (the goddess) and 元后 (an empress); the rest (皇后, 影后, 歌后) are titles.
+
+**Rule.** One rule, run on OpenCC's output wherever it runs (`site/hant.js` after(), `src/hantText.ts` hantAfter,
+`scripts/hant.mjs` toHant): after a count, a day word or an amount, 天后 and 元后 are 後; 天后宫, 天后站 and 歌坛天后 stay.
+A fix to a converter goes to every place that converts, and is tried on a sweep of inputs, not on the sentence seen.
+
+## 2026-12-09: "1 licenses approved", "needs 1 documents from you" and "About 1 hours saved"
+
+**What happened.** The morning's fix for counts of days (nDays) left every other count as its author pictured it. With
+one of a thing the app said "1 licenses approved. 1 documents in your vault." (the done card), "needs 1 documents from
+you" (a filing's own status), "its 1 licenses" (Odelia's status link reply), "About 1 hours saved (estimate)" (the
+value report), "1 renewals now tracked" (the store marked opened), "1 stores, 1 agencies, 1 filings" (the Autopilot and
+agent packet audit lines), "You have 1 locations here" (the world map), "Planned 1 steps", "Show the 1 steps", "holds 1
+licenses", "1 permits: 1 done" (Home), "Fully licensed: all 1 licenses and permits active" (the trust page) and
+"Rome: 1 forms". 28 lines in src said a count this way.
+
+**Why.** The days fix was scoped to days; the mistake under it (a count tested only at a typical value) was not looked
+for in the other nouns the app counts.
+
+**Rules.**
+- A count of a thing is said through `nOf` (src/count.ts) or with its own singular guard on the same line;
+  `test:lessons` "counts: every English count of licenses, permits, filings ..." scans src for the rest.
+- When a fix names one unit, look for the same template with every other unit the app counts.
+
+## 2026-12-09: a coffee cart was told about café entertainment, and "Los Angeles County" took the City's steps (bug hunt)
+
+**What happened.** 8322f7ff8 gave Los Angeles's café entertainment permit to every coffee, tea and bakery plan in the
+City, so a coffee cart, a coffee truck and a home bakery were told about shows in a room they don't have. The same was
+already true of the grease interceptor facts (New York, San Francisco) and California's customer restrooms: a fact about
+a building reached a business with no building. Checking where the new facts reach also showed that an address naming a
+county took the city inside the county's name: "Los Angeles County, CA" got the City of Los Angeles's business tax and
+Police Commission permits beside unincorporated LA County's steps, "Sacramento County, CA", "San Diego County, CA",
+"Dallas County, TX" and "Miami-Dade County, FL" their cities' steps, 洛杉矶县 the City's, while "Unincorporated Los
+Angeles County, CA" and "LA County, CA" got no county at all.
+
+**Why.** Kind facts were filtered by kind and place only; the morning's truck and home fixes took building steps out of
+the plan's rows but never out of its facts. usPlace already read a named county as unincorporated, but placesOf then
+added the city that worldPlaces and the "LA" pattern found inside the county's name.
+
+**Rules.**
+- A fact about premises (`about: "building"` or `"plan"`, or `venue: true` for a room customers come into) is never
+  stated for a truck, a cart or a home kitchen (`premisesFact`, src/forms/kinds.ts). A new fact about a venue sets
+  `venue: true`.
+- An address that names a county and no town takes the county's steps and no city's, whatever city the county is named
+  for; a county named in Chinese is read as that county when no town is named beside it.
+## 2026-12-09: a line's first sentence ended at the first dot, and the Licenses list paid every fee in dollars
+
+**What happened.** Three places cut a line to its first sentence, each with its own pattern, and each cut at the first
+dot. The new Licenses list (cf211f508) said "Odelia is filling the U.S" for "Odelia is filling the U.S. return for the
+foreign owner. No fee", while its Chinese kept both sentences, since 。 with no space after didn't count as an end. The
+Stores and Home lists' next-step line did the same ("Filing with the St"). Worse, "remember our fee is $1.50 per form"
+in chat saved the memory "our fee is $1", "remember our email is hi@acme.com" saved "our email is hi@acme", and
+"记住：我们的税率是 8.25%" saved "我们的税率是 8". And the list's pay row said "Pay the $5,000 agency fee" for a
+HK$5,000 licence: the row wrote "$" itself instead of `money()` with the license's currency.
+
+**Why.** Each cutter was written for the lines its author had in front of them ("Odelia is finishing it. No fee"), so a
+dot meant a sentence's end; nothing tried an abbreviation, a number, an address, or Chinese. The memory one split at
+any mark with no space needed. The fee line copied the old demo filings' "$" pattern, not the currency rule from
+2026-12-07 (an amount is never written without its currency).
+
+**Rules.**
+- One reader decides where a sentence ends: `sentenceOf()` in src/phrase.ts. A dot ends one only before a space or the
+  end, never after an abbreviation or before a word in lower case; 。！？ end one wherever they stand. Don't write
+  another.
+- Every amount shown to an owner goes through `money(amount, app.currency)`, a new row included.
+## 2026-12-09: "Shreveport LA" took the City of Los Angeles's steps
+
+**What happened.** The "Hollywood, LA" fix read "LA" only after a comma. Written without one, the registry's own rule
+for "LA" alone still won: "Shreveport LA", "Metairie LA" and "Bakery in New Orleans LA" were planned as the City of Los
+Angeles, with California's seller's permit and LA County's health permit; "Santa Monica LA" got the City of Los
+Angeles's business tax instead of Santa Monica's own steps; and "Hollywood LA 90028" was Louisiana. "LA, CA" and
+"L.A., California" started an account in a city called "LA", "L.A., California" got none of Los Angeles's steps, and
+"East LA", "West LA", "South LA" and "LA County" read as no place at all.
+
+**Why.** The registry read "la" as Los Angeles wherever no word followed it, so a state's code after any town's name
+counted as the city. The shared reading (losAngelesSaid) handled the comma form, the city alone and DTLA, and nothing
+else people write.
+
+**Rules.**
+- A code that is also a city's name means the city only where the city would stand on its own: at the start, after a
+  comma, or after "in", "at", "near", "the", "downtown" and the like. After another name it is a state's code.
+- Without a comma, a Los Angeles name before "LA" is Los Angeles (as with the comma); any other name is read by its ZIP,
+  and with none it is no city, since a neighbourhood the list lacks and a Louisiana town are written alike. Guessing
+  either way plans someone in the wrong state.
+- Only "LA" in capitals is a code without a comma: "Ooh La La" is a name.
+- Not covered yet: "Bakery in Shreveport LA" with no ZIP names no state (as "Boise ID" doesn't); a list of Louisiana's
+  towns would let it read as Louisiana.
+
+## 2026-12-09: food plants and food places in other languages (bug hunt)
+
+**What happened.** The food plant fix read its trade words in English and Chinese only. A 食品工場 and a 食品卸売 in
+Austin got the city's restaurant health permit and food manager; a fábrica de tortillas, a distribuidora de alimentos, a
+grossiste alimentaire, a Lebensmittelfabrik, a Großbäckerei, a 식품 공장, a seafood processor and a meat packer got no
+food step at all; "COOKIE FACTORY" in capitals went on the forms as a snack bar. Older: a ristorante, a レストラン, a
+식당, a 카페, a Bäckerei, a tortillería and a carnicería were plain shops with no health permit.
+
+**Why.** A word list that decides a business's kind was written in the languages its author tested, and the case rule
+for "factory" ("a name in capitals") took text written all in capitals as a name.
+
+**Rules.**
+- A list that reads a trade (makes, sells wholesale, distributes) carries the languages the food list carries: Spanish,
+  Portuguese, French, Italian, German (compounds read as part of a word), Japanese and Korean.
+- Text written all in capitals says nothing about a name; read it in lower case.
+- Food for pets is no food plant in any of those languages (FOR_PETS).
+- Not covered yet: a ristorante or 식당 is a food place on the plan, but its forms' kind (kindOf) still says Retail;
+  "Distribuidora de máquinas de café" is still read as a food place, as before.
+
+## 2026-12-09: 洛杉矶县阿罕布拉 took the City of Los Angeles's steps, and two checks held on one patch and failed on seven
+
+**What happened.** A Chinese address written big to small, a county or its area's city before the town (洛杉矶县阿罕布拉,
+洛杉矶阿罕布拉: Alhambra in Los Angeles County), lost its town: c62ff5021 (a place's name inside a business's name isn't
+where it is) read 阿罕布拉 as a business named for a place and blanked it, so the address took the City of Los
+Angeles's business tax and none of Alhambra's steps. The 13:40 bug-hunt patch's own check caught it only when the seven
+patches went out together on today's main. In the same bundle, a913a8ab1's check still said "LA County" takes the City
+of Los Angeles's steps, which the 13:40 and 16:40 patches each fixed (it held on each alone), and the 17:40 patch's row
+in LESSONS-TESTS.md didn't carry its lesson's heading.
+
+**Why.** The business-name reader joined two Chinese names only when one holds the other (加州洛杉矶); a county's town
+and the county's city are siblings, so the town read as a second, standing-apart name. And a check written for one
+reading of a place is true until another fix changes that reading on purpose.
+
+**Rules.**
+- In Chinese, a US town after its area's name in the same state, with nothing after it, is where the place is; a name
+  with more words after it ("洛杉矶上海饭店") is still a business's. Abroad, as before.
+- Patch pages that ship together are run together, every suite, on the main they land on, and a check that a shipped
+  fix proves wrong is corrected in the same change, with the lesson that proved it named beside it.
 
 ## 2026-12-09: memory recall split Spanish words at their accents and never matched Traditional Chinese
 
@@ -7138,3 +7400,27 @@ against the code's prices; the help article and landing.js had none, so nothing 
 - A price change greps site/landing.js, site/help/index.html, docs/SALES-PLAYBOOK.md, docs/PRICING.md and src/legal.ts
   for every old figure, totals included, before it counts as done.
 - Run `npm run legal` before `npm run seo`, never after.
+## 2026-12-09: the seven bug-hunt fixes put Odelia's server function over its size line
+
+**What happened.** PR 166, the seven bug-hunt patches with PRs 162, 163 and 165, passed every local suite and failed CI's
+functions job: `scripts/function-size.mjs` measured agent-run at 4.63 MB, over its 4.6 MB line (main: 4.57 MB). Nothing
+was deployed, since main hadn't moved.
+
+**Why.** Two tables of forms were written in the same file as the code that reads them: the 19 licensed trades and their
+federal licences in `src/forms/trades.ts` (29 KB, beside `tradesOf`), and the sector forms in `src/forms/sectors.ts`
+(62 KB, beside `sectorNeeds` and importing `./furniture` and `./trades`), which the tobacco and money services fixes grew
+by 19 KB. A file with a function or another import is built as code, so each new row added its full text, with every
+Chinese character escaped, to the server copy. The earlier lesson's rule ("a table of facts lives in a file whose only
+run-time import is ../bi") was written the same day and I didn't check new files against it. Without deno, the size
+check can't run here, and I read the functions job only after it failed.
+
+**The fix.** The tables moved, unchanged, to `src/forms/tradeData.ts` and `src/forms/sectorForms.ts`, which import only
+../bi and types; trades.ts and sectors.ts keep the readers and re-export the tables. Both new files, and kindFacts.ts,
+are on the build's MUST_PACK list, so they fail the build if they ever stop packing. Packed they are 11.6 KB and 19.7 KB.
+
+**Rules.**
+- A new table of forms or facts starts in its own file, imports only ../bi (and types), and goes on MUST_PACK in the same
+  commit. The code that reads it goes in another file.
+- Before pushing a change that adds rows Odelia's server reads, compare the functions job's agent-run line with main's;
+  where deno is missing, check the new file against the packer's test (16 KB, imports, exports, plain data) and say the
+  size wasn't measured.

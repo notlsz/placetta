@@ -11,7 +11,8 @@
    Pure: src/pages.tsx renders it, src/Drawer.tsx uses the dependency lines, scripts/turn-test.ts tests every edge. */
 import { B, type Bi } from "./bi";
 import type { Application, Approval, Deadline, Status } from "./model";
-import { fmtDay } from "./time";
+import { fmtDay, money } from "./time";
+import { sentenceOf } from "./phrase";
 
 type Ws = { apps: Application[]; approvals: Approval[]; deadlines: Deadline[] };
 
@@ -235,7 +236,7 @@ export const GROUP_SAID: Record<LedgerGroup, Bi> = {
 };
 const GROUP_ORDER: LedgerGroup[] = ["you", "waiting", "odelia", "agency", "done"];
 /** A line's first sentence, without its full stop: a row says one thing. */
-const firstOf = (s: string) => (s.match(/^.*?[.。!?！？](?=\s|$)/)?.[0] ?? s).replace(/[.。]$/, "").trim();
+const firstOf = (s: string) => sentenceOf(s).replace(/[.。]$/, "").trim();
 /** Odelia's own line for a row, its first sentence; a line she wrote in one language only reads, in Chinese, as fb's
  *  Chinese (or as nothing, for a line that only adds a reason). */
 const said = (n: Bi | undefined, fb?: Bi): Bi | undefined =>
@@ -248,7 +249,7 @@ export function stepRow(s: FocusStep): { now: Bi; why?: Bi; act: Bi } {
   const doc = s.doc?.label;
   switch (s.kind) {
     case "approve": return { now: B("Approve the filing", "批准提交"), why: waits ?? B("Everything is in; Placetta files it", "资料已齐，批准后快哉即提交"), act: B("Review", "查看") };
-    case "pay": return { now: s.approval?.fee ? B(`Pay the $${s.approval.fee.toLocaleString("en-US")} agency fee`, `缴纳 $${s.approval.fee.toLocaleString("en-US")} 机构费用`) : B("Pay the agency fee", "缴纳机构费用"),
+    case "pay": return { now: s.approval?.fee ? B(`Pay the ${money(s.approval.fee, s.app.currency)} agency fee`, `缴纳 ${money(s.approval.fee, s.app.currency)} 机构费用`) : B("Pay the agency fee", "缴纳机构费用"),
       why: waits ?? B("The last thing before it goes in", "缴费后即可提交"), act: B("Pay", "付款") };
     case "upload": return { now: doc ? B(`Upload the ${lower(doc.en)}`, `上传${doc.zh}`) : s.approval ? B(firstOf(s.approval.title.en), firstOf(s.approval.title.zh)) : B("Upload a document", "上传文件"),
       why: waits ?? B("Odelia reads it and fills the rest", "Odelia 读取后填好其余部分"), act: B("Upload", "上传") };

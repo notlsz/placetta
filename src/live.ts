@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { answerFits, prefillFromProfile } from "./filingPlaybooks/fill";
 import { entityKindNeeds, entityNeed, isCorporation } from "./entityHome";
 import { PUBLIC_BUNDLE } from "./publicBundle";
@@ -1941,7 +1942,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const next: Job = { ...next0, ...(withProof.done ? { done: withProof.done } : {}), ...(next0.status === "done" && filingOpen ? { status: "running" as const } : {}) };
         job.current = id; made.job = id;
         const n = steps.filter(x => x.done).length;
-        S(status === "done" ? "working" : "shaping", old ? L(`Plan: ${n} of ${steps.length} done`, `计划：已完成 ${n}/${steps.length}`) : L(`Planned ${steps.length} steps: ${title}`, `已规划 ${steps.length} 步：${title}`));
+        S(status === "done" ? "working" : "shaping", old ? L(`Plan: ${n} of ${steps.length} done`, `计划：已完成 ${n}/${steps.length}`) : L(`Planned ${nOf(steps.length, "step")}: ${title}`, `已规划 ${steps.length} 步：${title}`));
         // the newest first; done jobs beyond the last 20 drop off
         apply(w => { const rest = (w.jobs ?? []).filter(j => j.id !== id); const done = rest.filter(j => j.status === "done" || j.status === "stopped").slice(0, 20); return { ...w, jobs: [next, ...rest.filter(j => j.status !== "done" && j.status !== "stopped"), ...done] }; });
         mark();
@@ -3405,7 +3406,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         }
         const started = new Set(r.started);
         if (started.size) apply(w => ({ ...w, jobs: (w.jobs ?? []).map(j => (started.has(j.id) && j.status === "queued" ? { ...j, status: "running" as const } : j)) }));
-        step({ state: "weaving", kind: "split", job: parentId, label: L(`Split it across ${stores.length} stores: ${r.started.length} started, ${r.queued.length} waiting their turn`, `分给 ${stores.length} 家门店：${r.started.length} 家已开始，${r.queued.length} 家排队`) });
+        step({ state: "weaving", kind: "split", job: parentId, label: L(`Split it across ${nOf(stores.length, "store")}: ${r.started.length} started, ${r.queued.length} waiting their turn`, `分给 ${stores.length} 家门店：${r.started.length} 家已开始，${r.queued.length} 家排队`) });
         mark();
         return { parent_job: parentId, started: r.started.length, queued: r.queued.length,
           stores: kids.map((k, n) => ({ job_id: k.id, store_id: stores[n].id, store: stores[n].name.en, status: started.has(k.id) ? "started" : "waiting its turn", ...(only.length ? { applications: k.apps ?? [] } : {}) })),
