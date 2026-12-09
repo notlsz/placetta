@@ -7668,3 +7668,25 @@ a person sees after picking.
   painted on screen by `site/locale.js`. A screen's English written outside B(en, zh), a `zh ? "…" : "…"` choice or JSX
   text isn't in the catalog and stays English.
 - What a customer typed is never sent to be translated: the server takes catalog keys only.
+## 2026-12-09: the QA report's 25 licences: six were missing and four were named for nobody
+
+**What happened.** The Dec 4 QA report tried 25 licences an owner needs and scored the search 3/10. Re-tested on main
+after the Dec 5 to 9 fixes, 19 appeared. Missing: Texas's Mixed Beverage permit for "a restaurant with a full bar"
+(it got the beer and wine permit, BG); London's premises licence for late-night hot food sold without alcohol; the
+money transmitter licence in California, Florida, Texas and the UK (a row naming "your state's financial regulator");
+and the city licences in São Paulo, Buenos Aires, Bogotá and Santiago (São Paulo, Buenos Aires and Bogotá named a
+generic "food safety authority"; Santiago had no licence row at all, because the library held its company and tax
+steps). A Hong Kong owner's playbook asked which US state the company was formed in, and the sample workspace had no way
+to sign in.
+
+**Why.** The library read "alcohol" as one need, so the permit spirits take could never be picked; late-night
+refreshment was in a row's `how` and in no need; the "name who to ask" fallbacks ran only for a place the library held
+almost nothing for, so a place with two national rows got no local row.
+
+**Rules.**
+- A licence whose kind depends on what is sold (spirits, hot food after 11pm) is its own row with its own need, read
+  from the owner's words (`servesSpirits`, `servesLateNight` in src/plan/preview.ts), never a sentence in another row.
+- Where the library holds no city or county step for a place abroad, the plan names who issues the premises licence
+  there, claiming nothing, however many national rows it holds.
+- The 25 are a gate: `npm run test:qa25` (in CI) wants each from the agency's own page, or a row naming who to ask
+  where no page could be read, and no US row in 20 places abroad.

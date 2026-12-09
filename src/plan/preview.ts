@@ -254,7 +254,7 @@ const EMPLOYER_FORMS = new Set(["md-cra", "hi-ui", "ut-ui", "ny-dol-100", "ca-ed
 const TAX_TITLE = /sales (and use )?tax|seller'?s permit|transaction privilege|general excise|vendor'?s licen[cs]e|business licen[cs]e and withholding|combined (business )?(tax )?registration|business tax registration/i;
 const NATIONAL_TAX_TITLE = /\btax (registration|number|id|identification|file number)|\bvat (number|registration)|\bgst registration|\bruc\b|\bcnpj\b|\brfc\b|partita iva|business number|\babn\b|\bnif\b|\bsiret\b|steuernummer|\butr\b/i;
 const EMPLOYER_TITLE = /unemployment|reemployment|employer (account|registration)/i;
-const FOOD_REGISTRATION = /food business (health )?(notice|registration|declaration)|(health|sanitary) notice of operation|aviso de funcionamiento|registration of (a )?food (business|establishment)|declaration of (a )?food|food (premises|establishment) (registration|notification|declaration)/i;
+const FOOD_REGISTRATION = /food business (health )?(notice|registration|declaration)|(health|sanitary) notice of operation|aviso de funcionamiento|registration of (a )?food (business|establishment)|declaration of (a )?food|food (premises|establishment) (registration|notification|declaration)|concepto sanitario|autorizaci[óo]n sanitaria|licen[çc]a sanit[áa]ria/i;
 /** Licences whose application carries the plans, so no separate plan review is listed beside them: Pennsylvania's
  *  Department of Agriculture takes "the packet and plans" at RA-AGPLANREVIEW@pa.gov (its retail food page). */
 const PLANS_WITH_LICENCE = new Set(["pa-pda-retail"]);
@@ -291,6 +291,30 @@ const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-fr
 const DRINKWARE = /\b(?:wine|beer|cocktail|bar|whiske?y|liquor|spirits?|sake|taproom|saloon|pub|brewery)\s+(?:racks?|glass(?:es|ware)?|stemware|shakers?|stools?|cabinets?|carts?|furniture|tables?|signs?|openers?|fridges?|chillers?|decanters?|aerators?|labels?|accessories|tours?)\b|\b(?:wine|beer|cider|mead)[- ]?(?:making|brewing) (?:kits?|suppl(?:y|ies)|equipment)\b|\b(?:cocktail|bar|taproom|saloon|pub|brewery) (?:suppl(?:y|ies)|equipment|tools)\b|\bhome ?brew(?:ing)? (?:suppl(?:y|ies)|shops?|stores?|equipment|kits?)\b/gi;
 // a firm that serves a bar or a brewery pours nothing itself: "Bar accounting", "Brewery law firm" (ownWords)
 export const sellsAlcohol = (what: string) => { const t = ownWords(what).replace(DRINKWARE, " "); return ALCOHOL.test(t) && !NO_ALCOHOL.test(t); };
+/** Who licenses a business that sends money or changes currency, by country, where the library holds no licence row for
+ *  it yet: the abstention names the regulator instead of "Macau's financial regulator" (Dec 9, the QA report). Named,
+ *  never claimed: the row still says Odelia confirms the licence on the regulator's own page. */
+const MONEY_REGULATORS: Record<string, Bi> = {
+  MAC: B("Monetary Authority of Macao (AMCM)", "澳门金融管理局（AMCM）"),
+  SG: B("Monetary Authority of Singapore (MAS)", "新加坡金融管理局（MAS）"),
+  FR: B("Autorité de contrôle prudentiel et de résolution (ACPR)", "法国审慎监管与处置局（ACPR）"),
+  DE: B("Federal Financial Supervisory Authority (BaFin)", "德国联邦金融监管局（BaFin）"),
+  IT: B("Banca d'Italia", "意大利银行"),
+  ES: B("Banco de España", "西班牙银行"),
+  NL: B("De Nederlandsche Bank (DNB)", "荷兰中央银行（DNB）"),
+  BR: B("Banco Central do Brasil", "巴西中央银行"),
+  JP: B("Financial Services Agency (FSA)", "日本金融厅"),
+};
+/** What it is says it serves spirits, not only beer and wine: "full bar", "cocktail bar", "whiskey bar", "spirits", "烈酒".
+ *  Until Dec 9 a Houston restaurant "with a full bar" got Texas's beer and wine permit (BG) and not the Mixed Beverage
+ *  permit (MB) spirits take (the QA report's licence 4). Read only where it sells alcohol at all. */
+export const SPIRITS = /\bfull[- ]?(?:service )?bar\b|\b(?:cocktails?|mixed drinks?|liquor|spirits|whiske?y|bourbon|tequila|mezcal|vodka|gin|rum|baijiu|craft cocktails?)\b|烈酒|洋酒|白酒|鸡尾酒/i;
+export const servesSpirits = (what: string) => SPIRITS.test(ownWords(what).replace(DRINKWARE, " "));
+/** What it is says it serves late at night: "late-night", "open till 2am", "24-hour", "all-night", "after midnight",
+ *  "夜宵". England licenses late night refreshment, hot food or drink from 11pm to 5am, with a premises licence even with
+ *  no alcohol (the QA report's licence 16: a late-night takeaway in London got no premises licence). */
+export const LATE_NIGHT = /\blate[- ]night\b|\b(?:open|opens?|serving|trading)\s+(?:un)?(?:til|till|until|to)\s+(?:midnight|(?:1[0-2]|[1-5])(?::\d\d)?\s*a\.?m\b)|\b24[- ]?(?:hours?|hr|\/7)\b|\ball[- ]night\b|\bafter midnight\b|夜宵|宵夜|通宵|24小时/i;
+export const servesLateNight = (what: string) => LATE_NIGHT.test(ownWords(what));
 /** What it is says it sells food or drink from a vehicle or cart: "food truck", "taco truck", "coffee cart", "餐车". Until
  *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building; and
  *  the meals a truck is named for (EATS, src/forms/registry.ts): a burrito, birria or halal truck or cart got no food step. */
@@ -487,7 +511,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, ...(alcohol && servesSpirits(what) ? { spirits: true } : {}), ...(food && servesLateNight(what) ? { lateNight: true } : {}), terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -753,6 +777,12 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       if (food && !roles().has("food") && !premises) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business licence or registration", "食品经营许可或登记"),
         ...ask(`the food safety authority for ${here.en}`, `${here.zh}的食品安全监管机构`),
         plain: B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。") }, today) });
+      // and the city's own licence for the premises, where the library holds the national steps but none of the city's
+      // (Dec 9, the QA report's licence 12: a restaurant in Santiago got the company and tax steps and no row for the
+      // municipal patente at all); named, claimed nothing, as the thin plan's row is
+      if (!us && !eu && c !== "GB" && !mobile && !premises && !roles().has("license") && !rows.some(r => r.f && (r.a.level === "city" || r.a.level === "county")) && town && town !== kn.en) rows.push({ order: ORDER.license, f: null, a: generic({ id: "local-license", level: "city", name: B("Local business licence or premises permit", "当地营业执照或经营场所许可"),
+        ...ask(`the local government for ${town}`, `${townZh}当地政府`),
+        plain: B("Most places ask a shop for a licence or a permit for its premises before it opens. Odelia confirms which office issues it here.", "多数地方要求门店在开业前取得营业执照或场所许可。Odelia 会确认这里由哪个机关签发。") }, today) });
       // a food truck or cart trades from a vehicle: the premises' own permits are left out (FIXED_PREMISES), and where and
       // when it may trade is permitted on its own. Where the library holds no such permit, the row names who to ask.
       if (mobile && food && !rows.some(r => VEHICLE_STEP.test(`${r.a.name.en} ${r.a.name.zh}`))) rows.push({ order: ORDER.license, f: null, a: generic({ id: "mobile-trading", level: "city", name: B("Permit to sell from a food truck or cart (street vending, market or pitch)", "餐车或食品推车的流动经营许可（街头摆卖、市集或摊位）"),
@@ -780,10 +810,11 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
         source: NONE, ask: B(st ? `${st.en}'s financial regulator` : "your state's financial regulator", st ? `${st.zh}金融监管机构` : "所在州金融监管机构"), feeNote: NOT_HELD }, today) });
     } else if (!held(["federal", "state", "county", "city"])) {
       const k = worldPlaces(where).country, kn = { en: k?.en ?? country, zh: k?.zh ?? country };
+      const reg = MONEY_REGULATORS[country] ?? B(`${kn.en}'s financial regulator`, `${kn.zh}的金融监管机构`);
       rows.push({ order: 34, f: null, a: generic({ id: "money-services", level: "federal", name: B("Money services licence", "金钱服务牌照"),
-        agency: B(`${kn.en}'s financial regulator`, `${kn.zh}的金融监管机构`),
+        agency: reg,
         plain: B(`A business that sends money or changes currency is licensed by ${kn.en}'s regulator before it starts.`, `汇款或货币兑换企业须在营业前取得${kn.zh}监管机构的牌照。`),
-        source: NONE, ask: B(`${kn.en}'s financial regulator`, `${kn.zh}的金融监管机构`), feeNote: NOT_HELD, currency: info.currency }, today) });
+        source: NONE, ask: reg, feeNote: NOT_HELD, currency: info.currency }, today) });
     }
   }
 

@@ -1,4 +1,5 @@
 import { SETTINGS_CATS } from "./settingsSections";
+import { canLeaveSample, leaveSample } from "./sampleExit";
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { ONLINE_FILING, useOnlineFiling } from "./onlineFiling";
 import { hrefOf, plainClick, readRoute, setRoute } from "./route";
@@ -2026,7 +2027,8 @@ export function Settings() {
             { label: B("Sign out", "退出登录"), right: <Btn onClick={cloud.signOut}>{lang === "zh" ? "退出" : "Sign out"}</Btn> },
             ...(api.PREVIEW ? [{ label: B("Data in this browser", "此浏览器中的数据"), sub: b(B("Your accounts and workspaces here are kept in this browser. Start over clears them.", "这里的账户和工作区保存在此浏览器中，重新开始会清空。")),
               right: <Btn onClick={() => { void import("./cloud/preview").then(m => { m.resetPreview(); location.reload(); }); }}>{lang === "zh" ? "清空重来" : "Start over"}</Btn> }] : []),
-          ] : [{ label: B("Sample workspace", "示例工作区"), sub: b(B("Everything here is sample data. Create an account to save your own business.", "这里都是示例数据。注册账户即可保存您自己的企业。")) }]} />
+          ] : [{ label: B("Sample workspace", "示例工作区"), sub: b(B("Everything here is sample data. Create an account to save your own business.", "这里都是示例数据。注册账户即可保存您自己的企业。")),
+            ...(canLeaveSample ? { right: <Btn kind="ink" onClick={leaveSample}>{lang === "zh" ? "登录或注册" : "Sign in or create account"}</Btn> } : {}) }]} />
 
           {show("facts") && <ContextPage />}
           {show("house") && <HouseRulesGroup />}

@@ -36,5 +36,6 @@ export const SHEET_PAPERS: Record<string, Bi[]> = {
     B("A notarized Individual Personal Affidavit (ABC-208-A) for each person and spouse listed", "所列每人及其配偶经公证的个人宣誓书（ABC-208-A）"),
     B("A notarized Individual Financial Affidavit (ABC-208-B) for each person making a financial contribution", "每位出资人经公证的个人财务宣誓书（ABC-208-B）")],
   "tx-tabc": [B("The public notice, publisher's affidavit and all city, county and state certificates", "公告、刊登者宣誓书，以及所有市、县和州的证明")],
+  "tx-tabc-mb": [B("The public notice, publisher's affidavit and all city, county and state certificates", "公告、刊登者宣誓书，以及所有市、县和州的证明")],
   "al-adph-mfp": [B("Equipment Layout Drawing", "设备布局图"), B("Descriptions of Foods Produced", "所生产食品的说明"), B("Process Flow", "工艺流程"), B("Food Safety Plan", "食品安全计划")],
 };

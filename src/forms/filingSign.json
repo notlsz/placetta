@@ -451,6 +451,7 @@
 "tx-pesticide-reg": {"s":"typed","f":"esign","p":"portal","site":"tap.texasagriculture.gov","src":"https://texasagriculture.gov/Regulatory-Programs/Pesticides/Pesticide-FAQs","chk":"2026-10-28"},
 "tx-pllc-form": {"s":"drawn","f":"esign","p":"with_filing","site":"webservices.sos.state.tx.us","src":"https://www.sos.texas.gov/business/form-206-instructions","chk":"2026-12-04"},
 "tx-tabc": {"s":"wet","f":"wet","p":"portal","site":"tabcaims.elicense365.com","src":"https://www.tabc.texas.gov/services/tabc-licenses-permits/new-tabc-licenses-permits/","chk":"2026-10-24"},
+"tx-tabc-mb": {"s":"wet","f":"wet","p":"portal","site":"tabcaims.elicense365.com","src":"https://www.tabc.texas.gov/services/tabc-licenses-permits/new-tabc-licenses-permits/","chk":"2026-10-24"},
 "tx-twc": {"s":"typed","f":"esign","p":"none","site":"apps.twc.texas.gov","src":"https://www.twc.texas.gov/services/register-tax","chk":"2026-10-18"},
 "ut-corp-form": {"s":"typed","f":"esign","p":"portal","site":"businessregistration.utah.gov","src":"https://commerce.utah.gov/corporations/business-entities/domestic-profit-corporation/","chk":"2026-10-18"},
 "ut-llc": {"s":"typed","f":"esign","p":"portal","site":"businessregistration.utah.gov","src":"https://commerce.utah.gov/corporations/business-entities/domestic-limited-liability-company/","chk":"2026-10-18"},

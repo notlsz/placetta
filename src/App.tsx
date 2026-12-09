@@ -42,6 +42,7 @@ import { applyAccent, saveTheme, unlockAudio, useNarrow, useSpeak } from "./hook
 import { S, fmt, type Key, type Lang } from "./i18n";
 import { Logo, Mark } from "./Logo";
 import { SAMPLE_WS } from "./sample";
+import { canLeaveSample, leaveSample } from "./sampleExit";
 import { cleanName, learnAsk, prepared, readAsk, refusal, shortName } from "./upload";
 import { foldUpdates } from "./notice";
 import { B, same, type Application, type Approval, type Bi, type Doc, type LicenseHit, type UpdateItem, type Workspace } from "./model";
@@ -1745,9 +1746,17 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
             { key: "out", label: b(B("Sign out", "退出登录")), icon: <I.logout />, onPick: () => cloud.signOut() },
           ]} />
       ) : (
-        <div className="wsname-wrap">
-          <button type="button" className="wsname" disabled><b>{b(view_.business)}</b><span>{wsSub}</span></button>
-        </div>
+        canLeaveSample
+          // the sample's way out to the signed-in app (src/sampleExit.ts): until Dec 9 this button was disabled and the
+          // sample had no sign in anywhere
+          ? <Menu className="wsname-wrap" buttonClass="wsname" label={b(B("Sample workspace", "示例工作区"))} button={<><b>{b(view_.business)}</b><span>{wsSub}</span><I.chev /></>}
+              items={[
+                { key: "in", label: b(B("Sign in or create account", "登录或注册")), icon: <I.plus />, onPick: leaveSample },
+                { key: "site", label: b(B("Placetta website", "快哉官网")), icon: <I.globe />, href: "/" },
+              ]} />
+          : <div className="wsname-wrap">
+              <button type="button" className="wsname" disabled><b>{b(view_.business)}</b><span>{wsSub}</span></button>
+            </div>
       )}
       {!phone && (
         <ul className="nav">

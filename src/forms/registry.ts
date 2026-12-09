@@ -60,6 +60,8 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   tobacco?: boolean; vapes?: boolean;   // sells cigarettes, cigars or other tobacco (a smoke shop, a cigar lounge, a hookah lounge), or e-cigarettes and vapor products (a vape shop): the state's tobacco or vapor retailer licence (src/forms/sectors.ts)
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
+  spirits?: boolean;   // serves spirits, not only beer and wine ("full bar", "cocktails", "whiskey bar"): Texas's Mixed Beverage permit in place of the beer and wine one
+  lateNight?: boolean;   // serves hot food or drink late at night ("late-night kebab shop", "open till 3am"): England's premises licence covers late night refreshment from 11pm
   assembly?: boolean;   // enough seats, by its own words or records, for the city's place of assembly permit (src/plan/seats.ts ASSEMBLY_AT)
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
   services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
@@ -841,7 +843,7 @@ export const FIXED_PREMISES = new Set([
   "nyc-co", "nyc-paco", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co", "pal-occupancy", "rock-occupancy", "phx-co",
   "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup",
   // Europe: a permit for the premises, a building permit or change of use, a planning permit for the use
-  "nl-exploitatie", "nl-brand", "gb-business-rates", "ie-dub-planning", "ie-ork-planning", "de-muc-bau", "de-ham-bau", "at-vie-betriebsanlage", "at-grz-betriebsanlage",
+  "nl-exploitatie", "nl-brand", "gb-business-rates", "ar-bue-habilitacion", "co-bog-concepto-sanitario", "br-sao-alf", "ie-dub-planning", "ie-ork-planning", "de-muc-bau", "de-ham-bau", "at-vie-betriebsanlage", "at-grz-betriebsanlage",
   "ch-zrh-baubewilligung", "ch-brn-baubewilligung", "pt-lis-utilizacao", "be-bru-urbanisme", "be-bru-horeca", "dk-cph-byggetilladelse", "dk-aar-byggetilladelse",
   "se-sto-bygglov", "se-got-bygglov", "fi-hel-build", "pl-waw-use", "tr-ist-imar-itfaiye",
   // the Gulf, Asia, Australia and the Americas: the premises' zoning, lease, building, fire and restaurant licences

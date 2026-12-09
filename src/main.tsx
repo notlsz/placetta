@@ -14,6 +14,7 @@ import "./presence.css";     // Odelia's cursor, her frame with her name on its 
 import "./severity.css";     // three light tones, warning yellow, hazard orange, alert red (last: it decides)
 import { Guard } from "./SafeBoundary";
 import { cloudConfigured, preparePreview } from "./cloud/api";
+import { SAMPLE_KEY } from "./sampleExit";
 import { CloudRoot } from "./cloud/Root";
 import { applyTheme, readTheme } from "./hooks";
 import { TrustPage } from "./TrustPage";
@@ -41,7 +42,6 @@ const proofToken = proofTokenFromPath(location.pathname);
 // /app/sample: the sample workspace (the one the shareable preview runs), open to anyone with no sign-in, so the website's
 // "See it working" is one click from the hero (Vanta's interactive demo, Stripe's test mode). It stays the sample for the
 // rest of the tab's session, so moving between its pages and reloading keep it; a new tab opens the signed-in app.
-const SAMPLE_KEY = "placetta-sample";
 let sample = false;
 try {
   if (/^\/app\/sample\/?$/.test(location.pathname)) { sessionStorage.setItem(SAMPLE_KEY, "1"); history.replaceState(null, "", "/app/" + location.search); }

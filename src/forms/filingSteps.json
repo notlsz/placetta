@@ -173,6 +173,7 @@
 "tx-franchise": ["pay"],
 "tx-pesticide-reg": ["pay"],
 "tx-tabc": ["pay"],
+"tx-tabc-mb": ["pay"],
 "ut-corp-form": ["pay"],
 "ut-llc": ["pay"],
 "va-corp-form": ["pay"],

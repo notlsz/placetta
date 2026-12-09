@@ -110,6 +110,14 @@ export const UK_FORMS: OfficialForm[] = [
     how: ["Applied for with the council's licensing team. Also needed to serve hot food or drink between 11pm and 5am.", "向市政厅许可部门申请。晚 11 点至早 5 点供应热食热饮也需要。"], url: `${GOVUK}/premises-licence`,
     feeNote: ["Set by the premises' rateable value.", "按场所应税估值确定。"],
     proof: [`${GOVUK}/premises-licence`, "You'll need a premises licence if you want to sell alcohol or offer entertainment from a particular venue"] }),
+  // late night refreshment, hot food or drink from 11pm to 5am, is licensed with a premises licence even where no alcohol
+  // is sold (Dec 9, the QA report's licence 16: a late-night takeaway in London got none). GOV.UK's alcohol licensing
+  // guidance, read with WebFetch on 2026-12-09
+  E({ id: "gb-late-night", where: "GB", level: "city", segs: STORES, needs: { lateNight: true }, unless: ["alcohol"], method: "online", order: 71, cur: "GBP",
+    form: "Premises licence (late night refreshment)", title: ["Premises licence for hot food or drink from 11pm", "晚 11 点后供应热食热饮的场所许可证"], agency: ["Local council licensing", "所在地市政厅许可部门"],
+    how: ["Applied for with the council's licensing team before serving hot food or hot drink to the public between 11pm and 5am, eaten there or taken away.", "在晚 11 点至早 5 点向公众供应热食或热饮（堂食或外带）之前，向市政厅许可部门申请。"], url: `${GOVUK}/premises-licence`,
+    feeNote: ["Set by the premises' rateable value.", "按场所应税估值确定。"],
+    proof: [`${GOVUK}/guidance/alcohol-licensing`, "Late night refreshment is the sale of hot food or drink to the public"] }),
   E({ id: "gb-personal-licence", where: "GB", level: "city", segs: STORES, needs: { alcohol: true }, method: "online", order: 72, cur: "GBP",
     form: "Personal licence", title: ["Personal licence to sell alcohol (the premises supervisor's)", "个人售酒许可证（场所主管）"], agency: ["Local council licensing (where the holder lives)", "持证人居住地市政厅许可部门"],
     how: ["Held by the designated premises supervisor, applied for with the council where that person lives.", "由指定场所主管持有，向其居住地市政厅申请。"], url: `${GOVUK}/personal-licence-to-sell-alcohol`,
