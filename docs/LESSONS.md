@@ -7424,3 +7424,37 @@ so the bench never had an unlisted city permit, and no test compared a location'
   description someone typed at sign-up.
 - A picker value that means a choice ("every location") is never "": the picker shows "" as a placeholder.
 - A segmented control in a bar never wraps (`flex-wrap: nowrap`); the bar gives up space somewhere else.
+
+## 2026-12-09: a pharmacy consultant was told to get a pharmacy licence
+
+**What happened.** A firm named for whom it serves was planned as its clients' business. "Pharmacy consulting" got the
+state board's pharmacy licence and DEA's registration, "Gun shop accounting" ATF's firearms licence, "Funeral home law
+firm" the funeral licence, "Bar accounting" and "Brewery bookkeeping" a liquor licence, a health permit and TTB's dealer
+registration, "Nail salon consulting" a salon's establishment licence, and 药房咨询公司 and 餐厅会计事务所 the same.
+Measured on eff77eb64: 1,422 of 1,872 "<trade> <service>" lines took the trade's licence, 141 of 238 food and drink
+service lines took food or liquor steps, and 2,317 of 5,985 such plans in seven cities matched the service alone.
+
+**Why.** The trade, sector, food and drink readers looked for the trade's word anywhere in the line, so "pharmacy" in
+"Pharmacy consulting" read as a pharmacy. The earlier fix (`clientsOut`, "an accountant for restaurants got a health
+permit") only cut clients written after the service ("for restaurants", "serving importers"); in English, Chinese and
+German they are more often written before it, as one noun.
+
+**The fix.** `servedOut` (`src/forms/served.ts`) reads a line whose last words are a service (consulting, accounting,
+law firm, cleaning, marketing, staffing, software and 45 more, with their firm words after them) as that service alone,
+and the same in Chinese (药房咨询公司), German (Apothekenberatung) and after "para", "pour", "per", "für" in Spanish,
+French, Italian, Portuguese and German. Where the business is ("in Houston, TX", ", Miami") stays. `tradesOf`,
+`sectorNeeds`, `smokes`, `dealsInFood`, `sellsAlcohol`, `mobileFood` and the plan's product, furniture, bakery, kind and
+have-already readers read through it. What it sells still reads the whole line (`servicesOnly` uses `clientsOut`): a
+consultant for restaurants may sell a kitchen's equipment, so California's seller's permit stays where it did. After:
+0 of 1,872 and 0 of 238, and 5,985 of 5,985 plans match the service alone but for that permit. 6,180 ordinary lines in
+three cities and 744 more in five plan as before, except "Bar consulting" and six "<drink> app" lines, which no longer
+take a liquor licence.
+
+**Rules.**
+- A line that joins two businesses keeps both ("Pharmacy and consulting", "Bar and restaurant consulting", "B&B
+  consulting"): `servedOut` reads a client only when nothing joins it to the service.
+- A trade whose own name holds a service word is that trade ("Dental cleaning", "Insurance agency", "Car wash",
+  "Pharmacy services"): the service word must be the line's last, after a client with no service in it.
+- A reader of what a business is, a new one included, reads `ownWords(what)`, not the line as written.
+- A pattern run on what a person typed is bounded: `servedOut` collapses spaces, reads 120 characters at most and skips a
+  question; its property reads 200,000 characters in under a second (the first version took 1.6 s on 64,000 spaces).

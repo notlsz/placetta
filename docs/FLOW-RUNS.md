@@ -279,6 +279,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a pharmacy consultant, a bar's accountant or a 药房咨询公司 no longer gets its clients' licences
+
+A firm named for whom it serves was planned as its clients' business: "Pharmacy consulting" got the pharmacy licence and
+DEA's registration, "Gun shop accounting" ATF's firearms licence, "Bar accounting" a liquor licence and a health permit,
+"Nail salon consulting" a salon's licence. Measured on eff77eb64: of 26 trades and sectors before 18 service words in
+four US cities, 1,422 of 1,872 lines took the trade's licence; of 14 food and drink businesses before 17 in Houston,
+141 of 238 took food or liquor steps; in seven cities (Houston, Los Angeles, Brooklyn, Chicago, Miami, Toronto,
+London) 2,317 of 5,985 plans matched the plan of the service alone. Now 0, 0 and 5,985 (California's seller's permit
+aside, which a service that may sell goods keeps). The same reading in Chinese (药房咨询公司, 餐厅会计事务所), German
+(Apothekenberatung, "Beratung für Apotheken"), Spanish, French, Italian and Portuguese ("Consultoría para restaurantes").
+A line that joins two businesses keeps both ("Pharmacy and consulting"). The trades measure holds (1,056 of 1,056, ATF
+and DEA 64 of 64, 928 not-a-trade lines none). 6,180 ordinary lines in three cities and 744 more in five plan as before,
+except "Bar consulting" and six "<drink> app" lines, which no longer take a liquor licence. Not yet: on the EIN and state
+forms a service firm still goes on as Retail (83 of 84), and "Marketing agency" as a grocery (NAICS 445110).
+
 ### 2026-12-09: the seven bug-hunt patches from 10:40 to 17:40 ship together, and 洛杉矶县阿罕布拉 is Alhambra again
 
 - **Shipped (Sir's word, 17:55 UTC):** 繁 後 after a count, a day or an amount (10:40); one license, one document said in
