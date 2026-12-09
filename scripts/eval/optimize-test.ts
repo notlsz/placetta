@@ -1,5 +1,5 @@
 /* npm run test:optimize: the optimizer's parts (scripts/eval/optimize.ts) on a made-up task, no model and no key. */
-import { accept, avg, extract, feedback, front, minibatch, optimize, pick, reflectPrompt, rng, scoreOf, unsafe, type Cand, type Io, type Outcome } from "./optimize";
+import { accept, avg, extract, feedback, front, minibatch, optimize, pick, reflectPrompt, rng, scoreOf, split, unsafe, type Cand, type Io, type Outcome } from "./optimize";
 
 let fails = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { if (c) console.log("ok  ", name); else { fails++; console.log("FAIL", name, detail ?? ""); } };
@@ -48,6 +48,26 @@ ok(r.pool[0]!.n === 0 && r.best.parent !== null, "the seed stays in the pool; th
 ok(r.spent > 0 && evals > 1, "spend is counted from the scorecards");
 const capped = await optimize(io, { seed: "", rounds: 5, minibatch: 3, budget: 0.01, rnd: rng(5), dry: false });
 ok(capped.pool.length === 1, "a run stops when the budget is spent", capped.tried);
+
+// GEPA's split: learn from one set, choose on the other
+const ids = Array.from({ length: 40 }, (_, i) => `scenario-${i}`);
+const sp = split(ids, 0.3);
+ok(sp.pareto.length > 4 && sp.feedback.length > 20 && sp.pareto.every(id => !sp.feedback.includes(id)) && sp.pareto.length + sp.feedback.length === 40, "the kept-back set and the feedback set are disjoint and cover every scenario", sp);
+ok(JSON.stringify(split(ids, 0.3)) === JSON.stringify(sp), "the same scenario always lands on the same side");
+ok(split(ids.slice(0, 3), 0.3).pareto.length === 3 && split(ids, 0).pareto === split(ids, 0).feedback, "too few scenarios, or no hold-out: every scenario does both");
+const mbOnly = minibatch({ n: 0, text: "", parent: null, scores: Object.fromEntries(ids.map(id => [id, 0])) }, 6, rng(2), sp.feedback);
+ok(mbOnly.every(id => sp.feedback.includes(id)), "a minibatch never draws a kept-back scenario", mbOnly);
+// a rewrite that only fits the scenarios it read loses to the seed on the kept-back ones
+const overfit: Io = {
+  async evaluate(text, which) {
+    const all = ids.filter(id => !which.length || which.includes(id));
+    return all.map(id => { const learnable = sp.feedback.includes(id); const pass = text.includes("FIT") ? learnable : !learnable || id.endsWith("1"); return o(id, pass, [["c", pass, pass ? undefined : "wrong"]]); });
+  },
+  async reflect() { return "<addendum>\nFIT the cases you were shown.\n</addendum>"; },
+  log() {},
+};
+const of = await optimize(overfit, { seed: "", rounds: 3, minibatch: 4, budget: 100, rnd: rng(4), dry: false, holdout: 0.3 });
+ok(of.pool.length > 1 && of.best.n === 0, "with a hold-out, a rewrite that only fits what it read never becomes the best", { best: of.best.n, pool: of.pool.map(c => [c.n, avg(c, of.sets.pareto)]) });
 
 console.log(fails ? `\n${fails} failed` : "\nall passed");
 process.exit(fails ? 1 : 0);

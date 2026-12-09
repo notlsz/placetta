@@ -2,7 +2,7 @@
 // as an outline only: nothing from the other site (its host, buttons, city or fee) reaches the model.
 import { test } from "node:test";
 import assert from "node:assert";
-import { analogLines, countryOf, kindOf, nearestForm, outlineOfRow, type Outline } from "../src/nearest.ts";
+import { analogLines, countryOf, kindOf, nearestForm, outlineOfRow, words, type Outline } from "../src/nearest.ts";
 import { PLAYBOOKS } from "../src/playbooks.ts";
 
 test("every form with a playbook has a kind, so each can serve as another portal's outline", () => {
@@ -13,8 +13,8 @@ test("an unseen city's food permit starts from a food permit, a new state's LLC 
   const near = (official: string, title: string, host = "portal.example.gov") => nearestForm({ official, title, labels: [], host }, PLAYBOOKS);
   assert.equal(near("lyon-food", "Food establishment registration")?.kind, "food permit");
   assert.equal(near("tx-llc", "Certificate of Formation, limited liability company")?.kind, "llc or corporation");
-  assert.equal(near("visa-ke-eta", "Electronic travel authorization (eVisa)")?.kind, "visa");
-  assert.equal(near("nyc-sales-tax", "Sales tax certificate of authority")?.kind, "sales tax");
+  assert.equal(near("visa-ke-eta", "Electronic travel authorization (eVisa)")?.kind, "visa or work permit");
+  assert.equal(near("nyc-sales-tax", "Sales tax certificate of authority")?.kind, "sales tax or vat");
   assert.equal(near("ny-btr", "Business tax receipt")?.kind, "business tax");
 });
 
@@ -75,8 +75,11 @@ test("a country is read from its own domain; .com and .net say nothing", () => {
 test("what Odelia filed on live portals widens the outlines: a kind no guide covers gets one from a recorded run", () => {
   const want = { official: "be-liquor", title: "Liquor license", labels: [], host: "liquor.example.gov" };
   assert.equal(nearestForm(want, PLAYBOOKS), null, "no guide is a liquor license");
-  // a liquor license isn't a kind yet: the library still needs the kind to match, so nothing is invented
-  assert.equal(nearestForm(want, PLAYBOOKS, [recorded("abc.ca.gov", "ca-liquor", [{ a: "fill" }])]), null);
+  const liquor = nearestForm(want, PLAYBOOKS, [recorded("abc.ca.gov", "ca-liquor-license", [{ a: "fill", login: true }, { a: "upload" }, { a: "click", submit: true }])]);
+  assert.equal(liquor?.kind, "liquor");
+  assert.deepEqual(liquor?.steps, ["sign_in", "upload", "submit", "receipt"]);
+  // a kind the library has nothing for still gets nothing: the kind must match, so nothing is invented
+  assert.equal(nearestForm({ ...want, official: "x-fish", title: "Recreational fishing license" }, PLAYBOOKS, [recorded("abc.ca.gov", "ca-liquor-license", [{ a: "fill" }])]), null);
   const llc = nearestForm({ official: "de-llc", title: "Certificate of Formation, LLC", labels: [], host: "icis.corp.delaware.gov" }, PLAYBOOKS,
     [recorded("sos.tx.gov", "tx-llc", [{ a: "fill", login: true }, { a: "fill" }, { a: "click", submit: true }], 20)])!;
   assert.equal(llc.kind, "llc or corporation");
@@ -86,15 +89,53 @@ test("the same portal's other forms, then the same country, rank above a form of
   const lib: Outline[] = [
     recorded("other.example.com", "x-food-permit", [{ a: "fill" }]),
     recorded("www.servicepublic.fr", "fr-food-permit", [{ a: "fill", login: true }, { a: "fill" }]),
-    recorded("demarches.lyon.fr", "lyon-food-terrace", [{ a: "upload" }, { a: "fill" }]),
+    recorded("demarches.lyon.fr", "lyon-food-hygiene", [{ a: "upload" }, { a: "fill" }]),
   ];
   const want = { official: "lyon-food", title: "Food permit", labels: [], host: "demarches.lyon.fr" };
-  assert.equal(nearestForm(want, PLAYBOOKS, lib)!.official, "lyon-food-terrace", "same portal first");
+  assert.equal(nearestForm(want, PLAYBOOKS, lib)!.official, "lyon-food-hygiene", "same portal first");
   assert.equal(nearestForm(want, PLAYBOOKS, lib.slice(0, 2))!.official, "fr-food-permit", "then the same country");
-  assert.equal(nearestForm({ ...want, official: "lyon-food-terrace" }, PLAYBOOKS, lib.slice(2))!.official === "lyon-food-terrace", false, "never the form's own steps");
+  assert.equal(nearestForm({ ...want, official: "lyon-food-hygiene" }, PLAYBOOKS, lib.slice(2))?.official === "lyon-food-hygiene", false, "never the form's own steps");
+  assert.equal(kindOf("lyon-food-terrace"), "sidewalk or terrace", "a terrace for a restaurant is a terrace permit, not a food permit");
 });
 
 test("an outline used more, and reviewed, wins a tie", () => {
   const a = recorded("a.example.com", "x-food-1", [{ a: "fill" }], 0), b = recorded("b.example.com", "x-food-2", [{ a: "fill" }], 20);
   assert.equal(nearestForm({ official: "y-food", title: "food permit", labels: [], host: "z.example.net" }, [], [a, b])!.official, "x-food-2");
+});
+
+/* ---------------- every language Placetta files in, and the false matches a scan of the registry found ---------------- */
+
+test("kinds are read in Chinese, Japanese, Korean, French, Spanish, Portuguese, German and Italian", () => {
+  const cases: [string, string | null][] = [
+    ["Déclaration de manipulation de denrées alimentaires", "food permit"], ["食品经营许可证", "food permit"], ["飲食店営業許可申請", "food permit"],
+    ["음식점 영업신고", "food permit"], ["Meldung eines Lebensmittelbetriebes", "food permit"], ["Licencia de funcionamiento", "business tax"],
+    ["Gewerbeanmeldung", "business tax"], ["Alvará de funcionamento", "business tax"], ["Société à responsabilité limitée (SARL) : immatriculation", "llc or corporation"],
+    ["有限责任公司设立登记", "llc or corporation"], ["株式会社設立登記", "llc or corporation"], ["北京企业开办一网通办", "llc or corporation"],
+    ["Gesellschaft mit beschränkter Haftung", "llc or corporation"], ["TVA intracommunautaire", "sales tax or vat"], ["增值税一般纳税人登记", "sales tax or vat"],
+    ["Licence IV de débit de boissons", "liquor"], ["酒类经营许可证", "liquor"], ["在留資格認定証明書", "visa or work permit"], ["工作许可", "visa or work permit"],
+    ["Permis de construire", "building permit"], ["建築確認申請", "building permit"], ["消防安全检查", "fire safety"], ["商標登録出願", "trademark"],
+    ["Demande de terrasse ou d'étalage", "sidewalk or terrace"], ["Occupazione di suolo pubblico (dehors)", "sidewalk or terrace"],
+    ["Customs importer number (EORI)", "import or export"], ["Money transmitter license", "money transmission"], ["Massage Establishment Licence", "regulated establishment"],
+    ["Florida pesticide product registration", "product registration"], ["Workers' compensation policy", "employer registration"],
+  ];
+  for (const [title, kind] of cases) assert.equal(kindOf(title), kind, title);
+});
+
+test("the false matches the registry scan found stay fixed", () => {
+  assert.equal(kindOf("Visto bueno de Protección Civil"), "fire safety", "visto bueno is an approval, not a visa");
+  assert.equal(kindOf("Fire risk assessment (no sign-off: the fire authority inspects)"), "fire safety", "a sign-off is not a sign");
+  assert.equal(kindOf("cn-food-license", "Food business license"), "food permit", "a food business license is a food permit");
+  assert.equal(kindOf("Buildout permit (building permit for the space)"), "building permit", "spa is not space");
+  assert.equal(kindOf("Sign in to your account"), null);
+  assert.equal(kindOf("Food establishment plan review (with the Environmental Health review form)"), "food permit");
+  assert.equal(kindOf("Annual inspection of fire service installations"), "fire safety");
+  assert.equal(kindOf("Certificate of Occupancy application (or Certificate of Inspection)"), "certificate of occupancy");
+});
+
+test("words keep accented words whole and read Chinese, Japanese and Korean in pairs of characters", () => {
+  assert.ok(words("Déclaration de denrées alimentaires").has("denrees"));
+  assert.ok(!words("Déclaration de denrées").has("denr"));
+  const zh = words("食品经营许可证");
+  assert.ok(zh.has("食品") && zh.has("许可"));
+  assert.ok([...words("食品卫生许可")].some((w) => zh.has(w)), "two Chinese titles share their pairs");
 });

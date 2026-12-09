@@ -24,8 +24,8 @@ import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick } from 
 import { spotOf, type Spot } from "./spot.ts";
 import { finalOn, type FormSteps, guideLines, navOn, pageOutline, payOn, type Playbook } from "./playbooks.ts";
 import { analogLines, type Analog, type Want } from "./nearest.ts";
-import { caseOf, leaks } from "./cases.ts";
-import { backoffMinutes, heal, type KeyLock, portalDown, receiptCheck, receiptLine } from "./heal.ts";
+import { caseOf, knownLines, leaks } from "./cases.ts";
+import { backoffMinutes, heal, type KeyLock, portalDown, receiptCheck, receiptLine, keptAfterTyping } from "./heal.ts";
 import type { HumanCheck, Store, Taught } from "./store.ts";
 import { harden, linkAllowed, safeConfirm, wipe, withTimeout, type Blocked } from "./sandbox.ts";
 import { scoreText } from "../../../supabase/functions/_shared/injection.ts";
@@ -272,6 +272,13 @@ export function pageInjection(st: PageState): string | null {
   const h = hidden ? scoreText(hidden) : null;
   return h && h.score > 0 ? `hidden text: ${h.hits[0]}` : null;
 }
+/** What the model reads beside the page, the same on every step of the run: the portal's guide, or an outline from the
+ *  closest form of the same kind elsewhere when it has none, and where earlier runs of this form here stopped. */
+function guideOf(ctx: Pick<Ctx, "pb" | "analog" | "known">): string[] | undefined {
+  const base = ctx.pb ? guideLines(ctx.pb) : ctx.analog ? analogLines(ctx.analog) : [];
+  const lines = [...base, ...(ctx.known?.length ? [...(base.length ? [""] : []), ...ctx.known] : [])];
+  return lines.length ? lines : undefined;
+}
 const urlKey = (u: string) => { try { const x = new URL(u); return x.origin + x.pathname; } catch { return u; } };
 /** An address on a person's identity service (ID.me, Login.gov, IRS Secure Access). */
 const identityUrl = (u: string) => { try { return IDENTITY_HOSTS.test(new URL(u).hostname); } catch { return false; } };
@@ -295,6 +302,7 @@ type Ctx = {
   drift?: string[];                                    // recorded selectors found again by their words this run
   taught?: Taught | null;                              // the portal's taught playbook this run follows
   analog?: Analog | null;                              // no steps for this portal: another portal's same kind of form, as an outline
+  known?: string[];                                    // where earlier runs of this form here stopped (cases.ts knownLines)
   assist?: boolean;                                    // its draft isn't reviewed: Odelia fills, a person presses submit
   replayFailed?: boolean;
   /** The hand-back the person just finished, and the page it was on (handBack, waived). */
@@ -466,6 +474,9 @@ export class Worker {
       // No steps for this portal at all: start from how the same kind of filing goes elsewhere, as an outline only.
       const analog = !pb && !teaching ? await Promise.resolve(this.c.analogOf?.({ official, title: f.title.en, form: f.payload.form?.en, labels: (f.payload.fields ?? []).map((x) => x.label.en), host }) ?? null).catch(() => null) : null;
       if (analog) f = await store.step(f, log(`No steps for ${host} yet: starting from how other ${analog.kind} filings go, and following this site's own pages`, `${host} 暂无操作步骤：参照其他同类申请的一般顺序，并以该网站自己的页面为准`, "analog", analog.official));
+      // Where earlier runs of this form here stopped short: the model reads it before the first page (Reflexion).
+      const known = teaching ? [] : knownLines(await store.knownStops?.(f, host, official).catch(() => []) ?? []);
+      if (known.length) f = await store.step(f, log(`Read where earlier runs of this form on ${host} stopped, to avoid the same`, `已读取此前在 ${host} 上办理此表格时中断的地方，以免重蹈覆辙`, "known", String(known.length - 2)));
       // Teach mode: the recorder goes in before the first page, so every page of the portal has it.
       const events: RawEvent[] = [];
       // Each page is read the moment it reports itself, not when the next poll comes round: a person who moves on
@@ -496,7 +507,7 @@ export class Worker {
         await this.finish(f, res);
         return res;
       }
-      const ctx: Ctx = { f, host, hosts, login, page, session, trace: resumed?.trace ?? [], waive: resumed?.waive, t0: Date.now(), files: new Map(), pb, analog, dir, taught, assist: !!taught && taught.status !== "approved", blocked, cardSels: [], privacy, ai: [], replayed: 0, sess };
+      const ctx: Ctx = { f, host, hosts, login, page, session, trace: resumed?.trace ?? [], waive: resumed?.waive, t0: Date.now(), files: new Map(), pb, analog, known, dir, taught, assist: !!taught && taught.status !== "approved", blocked, cardSels: [], privacy, ai: [], replayed: 0, sess };
       ctxRef = ctx;
       if (setup) {
         const end = await this.makeAccount(ctx, setup, route?.tenant, entry);
@@ -782,6 +793,14 @@ export class Worker {
       if (await loc.evaluate((el) => el.getAttribute("role") === "combobox" || ["list", "both"].includes(el.getAttribute("aria-autocomplete") ?? "")).catch(() => false)) {
         const picked = await pickOption(ctx.page, value);
         if (!picked) return { ok: false, error: `That box suggests choices, and none of them is exactly "${value}". Call need_person with the choices it shows.` };
+      } else {
+        // read the box back: a value the page cleared or cut short is this step's error now, not a mismatch found on the
+        // review page at the end (heal.ts keptAfterTyping). What it kept is never repeated, only how much.
+        const now = await loc.inputValue({ timeout: 2000 }).catch(() => null);
+        const kept = now === null ? { ok: true as const } : keptAfterTyping(value, now);
+        if (!kept.ok) return { ok: false, error: kept.why === "empty"
+          ? "That box didn't keep what was typed: it's empty now. The page may want another answer chosen first, or a different format; look at its hint, and if it stays empty call need_person."
+          : `That box kept only the first ${kept.kept} characters of the approved value: it takes no more. Don't shorten or reword the value; call need_person and say the box is too short for it.` };
       }
       rec({ action: "fill", selector: a.selector, ...fromTrace(from) });
       keepTyped(ctx, from, value);
@@ -1483,7 +1502,7 @@ export class Worker {
       const pattern = ctx.f.submit_clicked_at && ctx.pb?.playbook.confirm ? new RegExp(ctx.pb.playbook.confirm, "i").exec(st.text) : null;
       if (pattern?.[1]) return await this.done(ctx, pattern[1], `Submitted following the published guide for ${ctx.pb!.playbook.name}`, false);
       // what the model reads never holds the card: the page, the steps and the note are redacted against it
-      const input = redactDeep({ filing: ctx.f, agency: ctx.host, state: st, recent, note, guide: ctx.account ? undefined : ctx.pb ? guideLines(ctx.pb) : ctx.analog ? analogLines(ctx.analog) : undefined,
+      const input = redactDeep({ filing: ctx.f, agency: ctx.host, state: st, recent, note, guide: ctx.account ? undefined : guideOf(ctx),
         ...(ctx.account ? { account: accountNote(ctx.account.email, ctx.host) } : {}) }, this.secrets);
       // the page as the repeat check knows it: its address, heading and the controls on it
       const here = `${urlKey(st.url)}|${headingOf(st)}|${st.controls.map((c) => c.selector).join(",")}`;

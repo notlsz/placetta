@@ -18,31 +18,63 @@
 // than none. Pure.
 import type { Playbook, Step } from "./playbooks.ts";
 
-/** Kinds of filing, each with the words that name it in a form's id, title or name. The first kind found wins, so the
- *  narrower ones come first (a "sales tax certificate" is not a business tax certificate, a "business tax" is not a
- *  generic "tax"; a "food" permit is not a generic "permit"). */
+/** Kinds of filing, each with the words that name it in a form's id, title or name, in English and in the languages of
+ *  the places Placetta files in (Chinese, Japanese, Korean, French, Spanish, Portuguese, German, Italian). The first
+ *  kind found wins, so the narrower ones come first: a "sales tax certificate" is not a business tax certificate, a
+ *  liquor license at a restaurant is a liquor license, a "food business license" is a food permit, a fire inspection
+ *  is fire safety, and a "work permit" is not a building permit. Latin words are
+ *  written without accents (they are matched against the title with its accents taken off: société, Lebensmittel);
+ *  Chinese, Japanese and Korean words are matched as written. */
 export const KINDS: { kind: string; words: RegExp }[] = [
-  { kind: "beneficial ownership", words: /\b(boir|beneficial owner)/i },
-  { kind: "visa", words: /\b(visa|evisa|voa)\b|visa-/i },
-  { kind: "llc or corporation", words: /\b(llc|corp|corporation|incorporat|formation|articles of organi[sz]ation|statement of information|sos)\b|-sos\b|-llc/i },
-  { kind: "sales tax", words: /\b(sales tax|seller'?s permit|cdtfa|sales and use)\b|-cdtfa|(?<!business)-tax\b/i },
-  { kind: "business tax", words: /\b(business tax|btr|business registration|business license tax|tax certificate|tax receipt)\b|business-tax|business-registration|-btr\b/i },
-  { kind: "food permit", words: /\b(food|health permit|dph|restaurant|retail food|preopening|plan check)\b|-food|-dph-|plan-check/i },
-  { kind: "sign permit", words: /\bsign\b|-sign\b/i },
-  { kind: "zoning", words: /\b(zoning|use permit|planning)\b|-zoning/i },
-  { kind: "inspection", words: /\b(inspection|building final|final inspection)\b|insp-|-final\b/i },
-  { kind: "certificate of occupancy", words: /\b(certificate of occupancy|occupancy)\b|-co\b/i },
-  { kind: "building permit", words: /\b(building|tenant improvement|plan review|construction)\b|-building|-ti\b|plan-review/i },
+  { kind: "beneficial ownership", words: /\b(boir|beneficial owner|ubo|beneficiaires effectifs|titular(es)? real(es)?|wirtschaftlich berechtigte|transparenzregister)|受益所有人|実質的支配者/i },
+  { kind: "money transmission", words: /\b(money transmi|money services? business|msb\b|payment institution|remittance|transfert de fonds|transmisor de dinero)|资金转移|資金移動|송금업/i },
+  { kind: "cannabis", words: /\b(cannabis|marijuana|dispensary)|大麻|대마/i },
+  { kind: "liquor", words: /\b(liquor|alcohol(ic)?|beer and wine|beer & wine|licence iv|licence de debit de boissons|bebidas alcoholicas|schankerlaubnis|bevande alcoliche)|酒类|酒類|주류/i },
+  { kind: "visa or work permit", words: /\b(visa|evisa|voa|work permit|residence permit|visado|visto(?!\s+bueno)|visum|titre de sejour|permis de travail|aufenthaltstitel|arbeitserlaubnis|permesso di soggiorno|autorizacion de trabajo)\b|visa-|签证|簽證|工作许可|工作許可|ビザ|査証|在留資格|비자|체류/i },
+  { kind: "trademark", words: /\b(trademark|trade mark|marque deposee|registro de marca|markenanmeldung|marchio)|商标|商標|상표/i },
+  { kind: "product registration", words: /\b(pesticide|product registration|bedding|upholstery|producer responsibility|epr|packaging|cosmetic product|product (notification|certificate))\b|农药|農藥|化妆品|化粧品/i },
+  { kind: "llc or corporation", words: /\b(commercial regist(ration|er)|assumed name|doing business as|dba|fictitious (business )?name|foreign (registration|qualification)|company incorporation|llc|corp|corporation|incorporat|formation|articles of organi[sz]ation|statement of information|sos|ltd|limited company|company registration|gmbh|sarl|sas|s\.a\.r\.l|s\.r\.l|ltda|societe|sociedad|societa|sociedade|gesellschaft|handelsregister|registre du commerce|registro mercantil|registro delle imprese|registo comercial)\b|-sos\b|-llc|有限公司|有限责任公司|有限責任公司|公司设立|公司設立|公司登记|公司登記|营业执照|會社設立|会社設立|株式会社|合同会社|法人設立|회사 설립|법인 설립|企业开办|企業開辦|商事登記/i },
+  { kind: "sales tax or vat", words: /\b(sales tax|seller'?s permit|cdtfa|sales and use|vat|gst|hst|tva|iva|mwst|umsatzsteuer|ust-id|consumption tax)\b|-cdtfa|(?<!business)-tax\b|增值税|增值稅|消費税|부가가치세/i },
+  { kind: "sidewalk or terrace", words: /\b(sidewalk|terrace|terrasse|parklet|outdoor (seating|dining)|al fresco|occupation temporaire|domaine public|sondernutzung|tische und stuhle|dehors|terraza|esplanada)|外摆|露天/i },
+  { kind: "food permit", words: /\b(food|health permit|dph|restaurant|retail food|preopening|plan check|denrees|alimentaire|restauration|licencia sanitaria|sanitario|alimentos|alimentar|lebensmittel|gaststatte|alimentare|haccp)|-food|-dph-|plan-check|食品经营|食品經營|食品|飲食店|음식점|식품/i },
+  { kind: "regulated establishment", words: /\b(salon|cosmetology|barber|massage|spa|karaoke|entertainment|amusement|hotel|guest ?house|hostel|kennel|pet shop|animal trader|tattoo|nail|beauty|public performance|shows and performance|dance hall|billiard)s?\b|卡拉|娛樂|娱乐|酒店|旅館|旅馆|按摩|美容|理髮|理发/i },
+  { kind: "business tax", words: /\b(tax registration|tax identification|taxpayer|trader'?s licen[cs]e|business rates|nif|cuit|identifiant fiscal|numero fiscal|inicio de atividade|steuernummer|business tax|btr|business registration|business license tax|business licen[cs]e|tax certificate|tax receipt|licencia de funcionamiento|alvara de funcionamento|patente comercial|gewerbeanmeldung)\b|business-tax|business-registration|-btr\b|商業登記|商业登记|사업자등록|税务登记|稅務登記|纳税人|納稅人/i },
+  { kind: "import or export", words: /\b(importer|import|export(er)?|customs|eori|aduana|douane|zoll|dogana)\b|海关|海關|进出口|進出口|輸入|輸出|통관/i },
+  { kind: "employer registration", words: /\b(workers'? comp(ensation)?|employers'? liability|employer|payroll|withholding|unemployment insurance|edd|urssaf|seguridad social|sozialversicherung|previdenza)\b|社会保险|社會保險|社保|労働保険|雇用保険|4대보험/i },
+  { kind: "fire safety", words: /\b(fire (alarm|permit|department|safety|code|service|prevention|risk)|proteccion civil|protection civile|sprinkler|securite incendie|bomberos|brandschutz|antincendio)|消防|소방/i },
+  { kind: "electrical or equipment", words: /\b(electrical installation|electrical permit|periodic test|elevator|escalator|lift|boiler|pressure vessel|gas installation)\b|电力装置|電力裝置|升降机|升降機|电梯|電梯/i },
+  { kind: "environmental", words: /\b(chemical waste|waste producer|waste (carrier|management|licen[cs]e)|air permit|air quality|stormwater|environmental|emissions?|wastewater|hazardous|environnement|ambiental|umwelt)\b|环评|環評|排污|環境|废物|廢物/i },
+  { kind: "sign permit", words: /\b(sign(age)?\b(?![-\s]*(in|up|on|out|off|ed)\b)|enseigne|letrero|rotulo|werbeanlage|insegna)|-sign\b|招牌|店招|看板|간판/i },
+  { kind: "zoning", words: /\b(zoning|use permit|planning|certificate of use|urbanisme|uso de suelo|nutzungsanderung)|-zoning|规划|規劃|用途地域|용도/i },
+  { kind: "certificate of occupancy", words: /\b(certificate of occupancy|occupancy|certificat de conformite|licencia de (primera )?ocupacion|nutzungsgenehmigung)\b|-co\b|使用许可|使用許可|竣工/i },
+  { kind: "inspection", words: /\b(inspection|building final|final inspection|inspeccion|abnahme)\b|insp-|-final\b|验收|驗收|検査|점검/i },
+  { kind: "building permit", words: /\b(building|tenant improvement|plan review|construction|permis de construire|licencia de obras?|licenca de obra|baugenehmigung|permesso di costruire)\b|-building|-ti\b|plan-review|施工许可|建筑许可|建築許可|建築確認|건축/i },
 ];
+
+/** Accents off, for the Latin words: société is societe, Gaststätte is gaststatte. */
+const plain = (t: string) => t.normalize("NFKD").replace(/\p{M}/gu, "");
 
 export function kindOf(...texts: (string | undefined)[]): string | null {
   const t = texts.filter(Boolean).join(" ");
-  for (const k of KINDS) if (k.words.test(t)) return k.kind;
+  if (!t) return null;
+  const p = plain(t);
+  for (const k of KINDS) if (k.words.test(p) || k.words.test(t)) return k.kind;
   return null;
 }
 
 const STOP = new Set("the a an and or of to for in on your you this that with by is are be as at from it its any each page form enter select choose click".split(" "));
-export const words = (t: string): Set<string> => new Set(t.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)));
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu;
+/** A text's words: Latin words of three letters or more without their accents, and Chinese, Japanese and Korean as
+ *  pairs of characters (they are written without spaces, so 食品经营许可 shares 食品 with 食品卫生). */
+export const words = (t: string): Set<string> => {
+  const out = new Set<string>();
+  for (const run of t.match(CJK) ?? []) {
+    if (run.length === 1) out.add(run);
+    for (let i = 0; i + 1 < run.length; i++) out.add(run.slice(i, i + 2));
+  }
+  for (const w of plain(t.replace(CJK, " ")).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/)) if (w.length > 2 && !STOP.has(w)) out.add(w);
+  return out;
+};
 
 function overlap(a: Set<string>, b: Set<string>): number {
   if (!a.size || !b.size) return 0;

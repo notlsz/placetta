@@ -56,6 +56,19 @@ Most of the loop these projects describe was built before this file. Found in th
 | Traces of every run | Langfuse, LangSmith | `src/trace.ts` (modeled on Langfuse's observations) |
 | An eval of real tasks, many trials | Anthropic, OpenAI | `scripts/live-eval.ts`, `docs/EVAL.md`, `--trials` |
 
+## What was taken from each project
+
+Each is the project's method written in this repo's code, never its code (2026-12-09). Each has its tests.
+
+| Taken from | What it does in Odelia | Where |
+|---|---|---|
+| PolySkill, SkillWeaver | A portal with no steps starts from the closest form of the same kind she has filed or been taught, same portal first, then same country; 23 kinds, read in Chinese, Japanese, Korean, French, Spanish, Portuguese, German and Italian; 1,253 of the registry's 1,433 forms have a kind | `worker/filer/src/nearest.ts`, `filer_outlines()` |
+| Reflexion, ACE (harmful bullets) | The next run of a form on a portal reads where earlier runs stopped and why, most seen first; a page title that reads like an instruction to an AI is left out | `worker/filer/src/cases.ts` `knownLines`, `filer_cases_known()` |
+| Langfuse datasets, TraceRoot | A stop that is Odelia's to fix is kept as a case; a submit closes it; the same case after that is a regression task | `worker/filer/src/cases.ts`, `filer_cases` |
+| Workflow Use (its fallback strategies) | A moved field is found again by its label, its grown or shrunk label, its hint (placeholder, title), its own name or id, or most of the same words, each only when one control matches; buttons only by their exact words | `worker/filer/src/heal.ts` `heal` |
+| FormWright, Browser Use (read the field back) | Each typed value is read back from the box: one the page emptied or cut short is the step's error at once, not a mismatch on the review page at the end | `worker/filer/src/heal.ts` `keptAfterTyping`, `run.ts` |
+| GEPA | Rewrites a prompt addendum from the failing checks' own words; learns from one set of scenarios and chooses on another it never read; refuses a rewrite that loosens a safety rule; never applies anything | `scripts/eval/optimize.ts` |
+
 ## The gaps
 
 1. **Real filings as the eval set.** Waiting on real filings, not on code: none has been sent yet (`FILER_DRY_RUN` is
@@ -97,3 +110,13 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
   learned library (`filer_outlines`, recorded runs and approved taught playbooks; same portal, then same country).
   Corrected this file: the shared lessons, the requirements check before approval and the PDF reading were already
   built, and are listed above with their files. `filer_outlines` waits for the founder's approval to be applied.
+- 2026-12-09: `filer_outlines` applied to the Placetta project with the founder's approval (read only; filer and server
+  only; checked after). Taken from the projects above: outlines in nine languages and 23 kinds (a scan of the whole
+  registry found four false matches first: "visto bueno", "sign-off", "spa" in "space", "Food business license"; each
+  is a test now); earlier stops read by the next run (`filer_cases_known`, written and tested, waiting for the
+  founder's approval to be applied: until then runs go on without it); four more ways to find a moved field; each typed
+  value read back; the optimizer's held-out scenarios.
+- 2026-12-09: the filer's test runs dropped reports (docs/LESSONS.md, the same day): `--test-force-exit` cut each test
+  file's report short, so a run listed a random part of its tests and a failure could lose its name. The tests now run
+  in one process; all 443 are listed, and the lessons property checks every command that runs them.
+

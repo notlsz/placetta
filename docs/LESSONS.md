@@ -6173,24 +6173,6 @@ pull requests for a person to review, and nothing told anyone they were waiting.
 - Work the founder asked for ships to main (through `scripts/push.sh`) or ends in an open pull request whose first line
   says what it waits on. A pushed branch alone is not shipped.
 - A session's final report names anything it left on a branch, by branch name.
-## 2026-12-09: the self-improvement plan called three built parts of Odelia missing (caught before merge)
-
-**What happened.** docs/SELF-IMPROVEMENT.md listed, as gaps to build, lessons shared across customers, a requirements
-check before approval and reading agency PDFs. All three were already in the code: `src/learning.ts` and
-`src/selfLearn.ts` (and portal skills shared by every workspace), `src/smart.ts` `preflight` with the filer's review-page
-compare, and pdftotext in the nightly re-read with web_fetch at run time. Found the same night, before anything was
-built on those three, when each was read before building it.
-
-**Why.** The plan was written from searches for the outside projects' names (Stagehand, Langfuse, GEPA, Docling) and a
-few of their words. Placetta names the same things in its own words ("the network", "fix lessons", "preflight", "the
-re-read"), so the searches came back empty and empty was read as missing.
-
-**Rules.**
-- Before writing that Odelia lacks something, search for what it does in Placetta's words (learn, lesson, check,
-  before approval, PDF, re-read) and read the headers of the files under `src/`, `worker/filer/src/` and
-  `scripts/eval/` that come up. Name the file that has it, or the searches that found nothing.
-- A plan's "missing" is a claim like any other: it carries what it was checked against.
-
 ## 2026-12-09: Miami Beach was given the City of Miami's steps
 
 **What happened.** A town whose name holds another place's name was planned as that place. Miami Beach, Miami Gardens
@@ -6216,4 +6198,55 @@ own, and the town table itself held 14 of Miami-Dade's 34 cities.
   page said DuPage and Will.
 - A check of every town against every city is built once, from an index, not on the first read of a place (it had
   added 36 ms to the first plan after load).
+## 2026-12-09: the self-improvement plan called three built parts of Odelia missing (caught before merge)
+
+**What happened.** docs/SELF-IMPROVEMENT.md listed, as gaps to build, lessons shared across customers, a requirements
+check before approval and reading agency PDFs. All three were already in the code: `src/learning.ts` and
+`src/selfLearn.ts` (and portal skills shared by every workspace), `src/smart.ts` `preflight` with the filer's review-page
+compare, and pdftotext in the nightly re-read with web_fetch at run time. Found the same night, before anything was
+built on those three, when each was read before building it.
+
+**Why.** The plan was written from searches for the outside projects' names (Stagehand, Langfuse, GEPA, Docling) and a
+few of their words. Placetta names the same things in its own words ("the network", "fix lessons", "preflight", "the
+re-read"), so the searches came back empty and empty was read as missing.
+
+**Rules.**
+- Before writing that Odelia lacks something, search for what it does in Placetta's words (learn, lesson, check,
+  before approval, PDF, re-read) and read the headers of the files under `src/`, `worker/filer/src/` and
+  `scripts/eval/` that come up. Name the file that has it, or the searches that found nothing.
+- A plan's "missing" is a claim like any other: it carries what it was checked against.
+
+## 2026-12-09: the words that tell one kind of filing from another matched inside other words (caught before any commit)
+
+**What happened.** The kind patterns for unseen portals (`worker/filer/src/nearest.ts`) passed their tests, then a run
+over all 1,433 forms in the registry found four false matches: Monterrey's "Visto bueno de Protección Civil" (an
+approval) read as a visa, "Fire risk assessment (no sign-off...)" as a sign permit, Houston's "Buildout permit (...
+for the space)" as a spa licence, and China's 食品经营许可证, named "Food business license", as a business tax.
+
+**Why.** The tests were titles written for the patterns, so they only held what the patterns already got right. A
+pattern with no word boundary at its end ("spa") matched the start of longer words, and a broad kind listed before a
+narrow one ("business license" before "food") took titles that named both.
+
+**Rules.**
+- A word list that sorts titles runs over the whole registry before it ships, and every false match it finds becomes a
+  test (`test/nearest.test.ts`, "the false matches the registry scan found stay fixed").
+- A short word in a pattern ends with a word boundary; the narrower kind is listed before the broader one.
+
+## 2026-12-09: the filer's test runs listed 29 to 81 of one file's 81 tests, and could fail without naming the test
+
+**What happened.** Found while counting a run's tests after adding some: the filer suite reported 423 tests one run and
+424 the next, with new tests added in between. `derive.test.ts` alone, run six times the same way, listed 29, 34, 35, 40,
+50 and 81 of its 81 tests, always with exit 0 when they passed. A test made to fail at the end of a copy of the file
+failed the run every time (exit 1), but its name was missing from four of six reports. In production since this
+morning's fix for the hung filer job (the entry above it), in CI and in `npm test`.
+
+**Why.** `--test-force-exit` exits each test file's own process as soon as its tests finish, and that cut off the report
+the process was still writing back to the runner. The tests ran; their lines were lost. With the tests in one process
+(`--experimental-test-isolation=none`) the forced exit comes after every report is written: 443 of 443 listed.
+
+**Rules.**
+- A command that runs several test files with `--test-force-exit` also runs them in one process
+  (`--experimental-test-isolation=none`); the lessons property checks every such command (worker/filer `npm test` and
+  ci.yml's).
+- After adding tests, check that the run's count went up by as many. A count that falls means reports are being lost.
 

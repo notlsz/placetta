@@ -15,11 +15,13 @@
      4. A reflection model rewrites the addendum from that feedback.
      5. The new addendum runs on the same minibatch; only if it scores higher there does it run on everything and join
         the pool.
+   Minibatches come only from the feedback scenarios; the pool is chosen from, and the best is picked on, the scenarios
+   kept back (--holdout, 30% by default), which no rewrite ever read: GEPA's split between its feedback and Pareto sets.
    Until --rounds or --budget (dollars, live runs only) runs out. Every model call goes through the server's own routes
    and data rules (callModel), and no key is printed: live-eval scrubs what it writes, and this writes only its texts.
 
      npm run eval:optimize -- --dry                    the whole loop on live-eval's scripted model, no key
-     npm run eval:optimize -- --rounds 8 --minibatch 4 --budget 15 [--only map] [--seed docs/prompt-extra.md]
+     npm run eval:optimize -- --rounds 8 --minibatch 4 --budget 15 [--holdout 0.3] [--only map] [--seed docs/prompt-extra.md]
 
    Writes docs/eval-history/optimize/<date>/: cand-<n>.md (each addendum), report.md, scores.json. */
 import { spawnSync } from "node:child_process";
@@ -45,9 +47,9 @@ export const mean = (xs: number[]) => xs.length ? xs.reduce((a, b) => a + b, 0) 
 export const avg = (c: Cand, ids?: string[]) => mean((ids ?? Object.keys(c.scores)).map(id => c.scores[id] ?? 0));
 
 /** For each scenario, the candidates that score best on it. */
-export function front(pool: Cand[]): Map<string, number[]> {
+export function front(pool: Cand[], only?: string[]): Map<string, number[]> {
   const out = new Map<string, number[]>();
-  const ids = new Set(pool.flatMap(c => Object.keys(c.scores)));
+  const ids = new Set(only ?? pool.flatMap(c => Object.keys(c.scores)));
   for (const id of ids) {
     const best = Math.max(...pool.map(c => c.scores[id] ?? -1));
     out.set(id, pool.filter(c => (c.scores[id] ?? -1) === best).map(c => c.n));
@@ -57,11 +59,12 @@ export function front(pool: Cand[]): Map<string, number[]> {
 
 /** A candidate from the front, weighted by how many scenarios it is best on. A candidate that another one matches or
  *  beats on every scenario is dropped first (GEPA's dominance pruning). rnd in [0, 1). */
-export function pick(pool: Cand[], rnd: number): Cand {
-  const f = front(pool);
+export function pick(pool: Cand[], rnd: number, only?: string[]): Cand {
+  const f = front(pool, only);
   const count = new Map<number, number>();
   for (const ns of f.values()) for (const n of ns) count.set(n, (count.get(n) ?? 0) + 1);
-  const dominated = (a: Cand) => pool.some(b => b !== a && Object.keys(a.scores).every(id => (b.scores[id] ?? 0) >= (a.scores[id] ?? 0)) && Object.keys(a.scores).some(id => (b.scores[id] ?? 0) > (a.scores[id] ?? 0)));
+  const on = (c: Cand) => only ?? Object.keys(c.scores);
+  const dominated = (a: Cand) => pool.some(b => b !== a && on(a).every(id => (b.scores[id] ?? 0) >= (a.scores[id] ?? 0)) && on(a).some(id => (b.scores[id] ?? 0) > (a.scores[id] ?? 0)));
   let live = pool.filter(c => count.has(c.n) && !dominated(c));
   if (!live.length) live = pool.filter(c => count.has(c.n));
   if (!live.length) live = pool;
@@ -73,8 +76,8 @@ export function pick(pool: Cand[], rnd: number): Cand {
 
 /** The scenarios a candidate fails, worst first, up to k; the rest of the minibatch from those it passes (so a rewrite
  *  that breaks what worked is caught on the minibatch, not only on the full run). */
-export function minibatch(c: Cand, k: number, rnd: () => number): string[] {
-  const ids = Object.keys(c.scores);
+export function minibatch(c: Cand, k: number, rnd: () => number, only?: string[]): string[] {
+  const ids = only ?? Object.keys(c.scores);
   const failing = ids.filter(id => (c.scores[id] ?? 0) < 1).sort((a, b) => (c.scores[a] ?? 0) - (c.scores[b] ?? 0));
   const passing = ids.filter(id => (c.scores[id] ?? 0) >= 1).sort(() => rnd() - 0.5);
   const fails = failing.slice(0, Math.max(1, k - 1));
@@ -142,6 +145,17 @@ export function rng(seed: number): () => number {
   return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 2 ** 32; };
 }
 
+/** GEPA's two sets: the scenarios whose failures the rewrites learn from (feedback), and the ones kept back to choose
+ *  between candidates (the Pareto set), so a rewrite that only fits the scenarios it read can't win. The same scenario
+ *  always lands on the same side (by its id), so runs can be compared. share: the part kept back, 0 to 0.5. */
+export function split(ids: string[], share: number): { feedback: string[]; pareto: string[] } {
+  const s = Math.max(0, Math.min(0.5, share));
+  if (!s || ids.length < 4) return { feedback: ids, pareto: ids };
+  const h = (t: string) => { let x = 2166136261; for (const ch of t) { x ^= ch.codePointAt(0)!; x = Math.imul(x, 16777619) >>> 0; } return x / 2 ** 32; };
+  const pareto = ids.filter(id => h(id) < s), feedback = ids.filter(id => h(id) >= s);
+  return pareto.length && feedback.length ? { feedback, pareto } : { feedback: ids, pareto: ids };
+}
+
 /* ------------------------------------------------------------------ the loop */
 
 export type Io = {
@@ -152,7 +166,7 @@ export type Io = {
   log(line: string): void;
 };
 
-export async function optimize(io: Io, o: { seed: string; rounds: number; minibatch: number; budget: number; rnd: () => number; dry: boolean }) {
+export async function optimize(io: Io, o: { seed: string; rounds: number; minibatch: number; budget: number; rnd: () => number; dry: boolean; holdout?: number }) {
   let spent = 0;
   const outcomesOf = new Map<number, Map<string, Outcome>>();
   const run = async (text: string, ids: string[]) => {
@@ -164,12 +178,13 @@ export async function optimize(io: Io, o: { seed: string; rounds: number; miniba
   if (!seedOs.length) throw new Error("the evaluation returned no scenarios");
   const pool: Cand[] = [{ n: 0, text: o.seed, parent: null, scores: Object.fromEntries(seedOs.map(x => [x.id, scoreOf(x)])) }];
   outcomesOf.set(0, new Map(seedOs.map(x => [x.id, x])));
-  io.log(`seed: ${seedOs.filter(x => x.pass).length}/${seedOs.length} passed, mean ${avg(pool[0]).toFixed(3)}`);
+  const sets = split(seedOs.map(x => x.id), o.holdout ?? 0);
+  io.log(`seed: ${seedOs.filter(x => x.pass).length}/${seedOs.length} passed, mean ${avg(pool[0]).toFixed(3)}${sets.pareto !== sets.feedback ? ` (learning from ${sets.feedback.length} scenarios, choosing on the other ${sets.pareto.length})` : ""}`);
   const tried: { round: number; parent: number; ids: string[]; before: number; after: number | null; kept: number | null; why?: string }[] = [];
   for (let round = 1; round <= o.rounds; round++) {
     if (!o.dry && spent >= o.budget) { io.log(`budget: $${spent.toFixed(2)} of $${o.budget} spent, stopping`); break; }
-    const parent = pick(pool, o.rnd());
-    const ids = minibatch(parent, o.minibatch, o.rnd);
+    const parent = pick(pool, o.rnd(), sets.pareto);
+    const ids = minibatch(parent, o.minibatch, o.rnd, sets.feedback);
     if (!ids.some(id => (parent.scores[id] ?? 0) < 1)) { io.log(`round ${round}: candidate ${parent.n} fails nothing; done`); break; }
     const notes = ids.map(id => outcomesOf.get(parent.n)?.get(id)).filter((x): x is Outcome => !!x).map(feedback);
     const text = extract(await io.reflect(reflectPrompt(parent.text, notes)));
@@ -185,8 +200,9 @@ export async function optimize(io: Io, o: { seed: string; rounds: number; miniba
     tried.push({ round, parent: parent.n, ids, before, after: mean(ids.map(id => child[id] ?? 0)), kept: cand.n });
     io.log(`round ${round}: candidate ${cand.n} kept, ${all.filter(x => x.pass).length}/${all.length} passed, mean ${avg(cand).toFixed(3)}`);
   }
-  const best = [...pool].sort((a, b) => avg(b) - avg(a) || a.n - b.n)[0]!;
-  return { pool, best, tried, spent };
+  // the best on the scenarios kept back: a rewrite that only fits what it read doesn't win
+  const best = [...pool].sort((a, b) => avg(b, sets.pareto) - avg(a, sets.pareto) || a.n - b.n)[0]!;
+  return { pool, best, tried, spent, sets };
 }
 
 /* ------------------------------------------------------------------ the command */
@@ -226,15 +242,16 @@ async function main() {
   };
   const seed = opt("seed", "") ? readFileSync(resolve(ROOT, opt("seed", "")), "utf8") : "";
   const r = await optimize(io, { seed, rounds: Number(opt("rounds", dry ? "2" : "6")) || 6, minibatch: Number(opt("minibatch", "4")) || 4,
-    budget: Number(opt("budget", "15")) || 15, rnd: rng(Number(opt("seed-rng", "7")) || 7), dry });
+    budget: Number(opt("budget", "15")) || 15, rnd: rng(Number(opt("seed-rng", "7")) || 7), dry, holdout: Number(opt("holdout", "0.3")) });
   for (const c of r.pool) writeFileSync(join(out, `cand-${c.n}.md`), c.text + "\n");
   writeFileSync(join(out, "scores.json"), JSON.stringify({ pool: r.pool.map(c => ({ n: c.n, parent: c.parent, mean: avg(c), scores: c.scores })), tried: r.tried, spent_usd: r.spent }, null, 2) + "\n");
   const rel = (p: string) => p.replace(ROOT + "/", "");
   writeFileSync(join(out, "report.md"), [
     `# Prompt optimizer run, ${new Date().toISOString().slice(0, 10)}${dry ? " (dry: scripted model, proves the loop only)" : ""}`, "",
     `${r.pool.length} candidate${r.pool.length === 1 ? "" : "s"} kept from ${r.tried.length} rewrite${r.tried.length === 1 ? "" : "s"}, $${r.spent.toFixed(2)} spent.`, "",
-    "| Candidate | From | Passed | Mean score |", "|---|---|---|---|",
-    ...r.pool.map(c => `| ${c.n}${c === r.best ? " (best)" : ""} | ${c.parent ?? "seed"} | ${Object.values(c.scores).filter(s => s >= 1).length}/${Object.keys(c.scores).length} | ${avg(c).toFixed(3)} |`), "",
+    r.sets.pareto === r.sets.feedback ? "All scenarios were used both to learn and to choose (too few to keep some back)." : `Rewrites learned from ${r.sets.feedback.length} scenarios; candidates were chosen on the other ${r.sets.pareto.length}, which no rewrite read.`, "",
+    "| Candidate | From | Passed | Mean, all | Mean, kept back |", "|---|---|---|---|---|",
+    ...r.pool.map(c => `| ${c.n}${c === r.best ? " (best)" : ""} | ${c.parent ?? "seed"} | ${Object.values(c.scores).filter(s => s >= 1).length}/${Object.keys(c.scores).length} | ${avg(c).toFixed(3)} | ${avg(c, r.sets.pareto).toFixed(3)} |`), "",
     r.best.n === 0 ? "No rewrite beat the seed." : `The best addendum is \`${rel(join(out, `cand-${r.best.n}.md`))}\`. Check it with \`npm run eval:live -- --variant prompt:${rel(join(out, `cand-${r.best.n}.md`))} --trials 3\`, read every line, then merge it by hand. Nothing here changed Odelia.`, "",
   ].join("\n"));
   console.log(`\nbest: candidate ${r.best.n} (mean ${avg(r.best).toFixed(3)}); report in ${rel(out)}/report.md`);
