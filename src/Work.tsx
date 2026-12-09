@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useApp } from "./ctx";
 import { B, type Bi } from "./bi";
 import { fmtAgo, fmtDay } from "./time";
-import { I } from "./ui";
+import { I, Menu } from "./ui";
 import { openSettings } from "./Settings";
 import { LocalHold, useApprovalHold } from "./SendHold";
 import { awayWait, cadence, continuePrompt, family, nextAction, nextRun, progress, proven, storeOf, type Job, type Routine } from "./jobs";
@@ -395,23 +395,29 @@ export function WorkPage() {
   const needsAny = (j: Job) => needsYou(j) || (j.children ?? []).some(id => { const k = jobs.find(x => x.id === id); return !!k && needsYou(k); });
   const count: Record<WorkView, number> = { all: top.length + routines.length + queued.length, progress: top.filter(j => open(j) && !needsAny(j)).length + queued.length,
     you: top.filter(j => open(j) && needsAny(j)).length, scheduled: routines.length, done: done.length };
+  // Muse's avatar opens its activity log and the permissions you've approved; Codex and Linear keep a list's other
+  // places in one menu at the end of its filter row. So: one row, the views and then More, not a sentence, a line of
+  // four links and the views stacked over the first job (Dec 7). Ideas left the tabs Nov 2 and Leads came Dec 3
+  // (src/Leads.tsx); both open from here.
+  const more = [
+    { key: "activity", label: zh ? "她做过的每件事" : "Everything she's done", onPick: () => openSettings(go, "activity") },
+    { key: "approvals", label: zh ? "她不用问就能做的事" : "What she may do without asking", onPick: () => openSettings(go, "approvals") },
+    { key: "ideas", label: zh ? "她给门店的建议" : "Her ideas for your stores", onPick: () => go("odelia", "ideas") },
+    { key: "leads", label: zh ? "她找到的客户" : "Customers she found", onPick: () => go("odelia", "leads") },
+  ];
   return (
     <div className="work tabbed">
-      <p className="tab-lede">{zh ? "Odelia 手上的每项工作，按门店分组。每项都可以回看。" : "Every job Odelia is on, by store. Watch back any of them."}</p>
-      {/* Muse's avatar opens its activity log and the permissions you've approved: the same two, one tap from her work */}
-      <nav className="wk-trust" aria-label={zh ? "她做过什么，她可以做什么" : "What she did, what she may do"}>
-        <button type="button" className="lnk" onClick={() => openSettings(go, "activity")}>{zh ? "她做过的每件事" : "Everything she's done"}<I.chevR /></button>
-        <button type="button" className="lnk" onClick={() => openSettings(go, "approvals")}>{zh ? "她不用问就能做的事" : "What she may do without asking"}<I.chevR /></button>
-        {/* Nov 2: Ideas left the tabs; it opens from here */}
-        <button type="button" className="lnk" onClick={() => go("odelia", "ideas")}>{zh ? "她给门店的建议" : "Her ideas for your stores"}<I.chevR /></button>
-        {/* Dec 3: the customers she found, and which became sales (src/Leads.tsx) */}
-        <button type="button" className="lnk" onClick={() => go("odelia", "leads")}>{zh ? "她找到的客户" : "Customers she found"}<I.chevR /></button>
-      </nav>
+      {/* what Work is, said once, while there's nothing on it yet; after that the jobs say it */}
+      {!top.length && <p className="tab-lede">{zh ? "Odelia 手上的每项工作，按门店分组。每项都可以回看。" : "Every job Odelia is on, by store. Watch back any of them."}</p>}
 
       {busy && live && <p className="work-now"><I.spark /><span>{zh ? "正在做：" : "Working now: "}{b(live.label)}…</span></p>}
 
-      <div className="seg sm wv-views" role="group" aria-label={zh ? "按状态查看" : "Show tasks"}>
-        {VIEWS.map(v => <button key={v.k} type="button" aria-pressed={view === v.k} onClick={() => setView(v.k)}>{b(v.label)}<span>{count[v.k]}</span></button>)}
+      <div className="tab-bar wk-bar">
+        <div className="seg sm wv-views" data-hscroll role="group" aria-label={zh ? "按状态查看" : "Show tasks"}>
+          {VIEWS.map(v => <button key={v.k} type="button" aria-pressed={view === v.k} onClick={() => setView(v.k)}>{b(v.label)}<span>{count[v.k]}</span></button>)}
+        </div>
+        <Menu className="wk-more" buttonClass="wk-more-b" label={zh ? "她的记录、权限、建议和客户" : "Her record, permissions, ideas and customers"}
+          button={<><span>{zh ? "更多" : "More"}</span><I.chev /></>} items={more} />
       </div>
 
       {view !== "all" ? <TaskList view={view} /> : <>
