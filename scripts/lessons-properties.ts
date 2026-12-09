@@ -2046,10 +2046,10 @@ forEvery("documents: an employer registration is about staff, the employer ident
 // and an izakaya poured nothing. Every reader now takes its counters from the same lists in the registry.
 {
   const SOFT = ["Juice bar", "Smoothie bar", "Kava bar", "Kombucha bar", "Mocktail bar", "Sober bar", "Zero proof bar", "Non-alcoholic bar", "Matcha bar", "Chai bar", "Boba bar",
-    "Bubble tea bar", "Coffee bar", "Espresso bar", "Tea bar", "Milkshake bar", "Cocoa bar", "Hot chocolate bar", "Joe's Juice Bar", "Kids juice bar"];
+    "Bubble tea bar", "Coffee bar", "Espresso bar", "Tea bar", "Milkshake bar", "Cocoa bar", "Hot chocolate bar", "Nonalcoholic beverage bar", "Joe's Juice Bar", "Kids juice bar"];
   const DISH = ["Salad bar", "Cereal bar", "Poke bar", "Taco bar", "Burrito bar", "Nacho bar", "Ramen bar", "Noodle bar", "Pho bar", "Dumpling bar", "Crepe bar", "Waffle bar",
     "Toast bar", "Breakfast bar", "Sandwich bar", "Soup bar", "Pasta bar", "Hummus bar", "Olive bar", "Oatmeal bar", "Bagel bar", "Acai bar", "Açaí bar", "Yogurt bar",
-    "Frozen yogurt bar", "Ice cream bar", "Gelato bar", "Cookie bar", "Donut bar", "Cupcake bar", "Dessert bar", "Candy bar", "Popcorn bar", "Hot dog bar", "Sushi bar",
+    "Frozen yogurt bar", "Ice cream bar", "Gelato bar", "Cookie bar", "Donut bar", "Cupcake bar", "Pie bar", "Dessert bar", "Candy bar", "Popcorn bar", "Hot dog bar", "Sushi bar",
     "Raw bar", "Baked potato bar", "Mac and cheese bar"];
   const SERVICE = ["Blowout bar", "Makeup bar", "Glam bar", "Hair bar", "Braid bar", "Beard bar", "Brow bar", "Lash bar", "Nail bar", "Threading bar", "Spray tan bar",
     "Piercing bar", "Massage bar", "Wellness bar", "Cryo bar", "Salt bar", "Oxygen bar", "IV bar", "Waxing bar", "Beauty bar", "Perfume bar", "Candle bar", "Lego bar",
