@@ -57,6 +57,8 @@
      dropdown  a select or listbox trigger whose box doesn't match the shared field (.sel: height 34/38/46, radius
                12px, the 1px ring, font size for its height, room on the right for the chevron, no native arrow),
                or an open menu whose surface, items or position don't match the shared menu (.menu)
+     lone      a row of like items (the same tag and classes) that wraps and leaves its last one alone on its line,
+               under nine tenths of the row's width, while every line above holds two or more
    Pages with dropdowns are also checked in dark mode (-dark). */
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -623,6 +625,27 @@ function align(INDENT_OK) {
     if (s.backgroundColor !== MIST) bad.push(`highlight ${s.backgroundColor}`);
     if (bad.length) mark(i, "dropdown", bad.join(", "));
   }
+  /* lone: a row of like items (the same tag and classes: tiles, tabs, pills) that wraps and leaves its last one alone on
+     its line, under nine tenths of the row's width, while every line above holds two or more. Three times on 2026-12-09
+     (the sixth story's related tile, /more.html's seventh tab, Home's seventh start at 768), each caught by eye
+     (docs/LESSONS.md): a last item that takes its whole row is a rule, not an orphan, so it passes. */
+  for (const el of all) {
+    if (!shown(el)) continue;
+    const s = css(el);
+    if (!((/flex/.test(s.display) && s.flexDirection.startsWith("row") && s.flexWrap === "wrap") || /grid/.test(s.display))) continue;
+    const items = kids(el).filter(inFlow);
+    if (items.length < 3 || new Set(items.map(k => `${k.tagName}.${[...k.classList].sort().join(".")}`)).size !== 1) continue;
+    const rows = [];
+    for (const k of items) { const r = R(k); let row = rows.find(x => Math.abs(x.top - r.top) <= 4); if (!row) rows.push(row = { top: r.top, n: [] }); row.n.push(r); }
+    if (rows.length < 2) continue;
+    rows.sort((a, b) => a.top - b.top);
+    const last = rows[rows.length - 1];
+    const width = inner(el).right - inner(el).left, ls = css(items[items.length - 1]);
+    // a grid item placed across every column (grid-column: 1 / -1) takes its row by rule, even centered and narrow
+    const spans = /grid/.test(s.display) && (ls.gridColumnEnd === "-1" || (/^span (\d+)$/.exec(ls.gridColumnEnd)?.[1] ?? 0) >= s.gridTemplateColumns.split(" ").length);
+    if (last.n.length !== 1 || rows.slice(0, -1).some(x => x.n.length < 2) || last.n[0].width >= width * .9 || spans) continue;
+    mark(items[items.length - 1], "lone", `the last of ${items.length} sits alone on its line`);
+  }
   return out;
 }
 
@@ -748,6 +771,15 @@ const STATES = [
     return (await p.locator(".vl-wrap .menu").count()) > 0;
   } },
   { name: "ws-menu", go: async p => { await open(p, ""); const w = p.locator("button.wsname:not(:disabled)"); if (!(await w.count())) return false; return viaMenu(p, "button.wsname"); } },
+  /* Home's starts and the sheet each opens (src/StartSheet.tsx; the founder, 2026-12-09: licenses, permits, trademarks,
+     patents, EIN and ITIN): the patent's three fees on one line, the ITIN's two choices, the trademark's and the visa's */
+  ...[["patent", /^Patent$/], ["itin", /^ITIN$/], ["tm", /^Trademark$/], ["visa", /^Get a visa$/]].map(([k, re]) => ({ name: "start-" + k, go: async p => {
+    await open(p, "");
+    const b = p.locator(".hm-start-g button").filter({ hasText: re });
+    if (!(await b.count())) return false;
+    await b.first().scrollIntoViewIfNeeded(); await b.first().click(); await settle(p);
+    return (await p.locator(".st-body").count()) > 0;
+  } })),
   { name: "settings-billing-budgets", go: async p => {
     await open(p, "settings/billing");
     await clickText(p, "Let Odelia suggest from the opening plan"); await clickText(p, "Add a budget");

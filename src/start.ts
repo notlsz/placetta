@@ -17,7 +17,9 @@ import { domainOf } from "./agentCore";
 import type { Application, CheckItem, Field, Status, Workspace } from "./model";
 import { carryForward, renewalName } from "./renewCarry";
 import { runway, type RunwayItem } from "./runway";
-import { VISA_COUNTRIES, VISIT_COUNTRIES, handling, visaCountryName, visaRoutes, type Purpose, type VisaOption } from "./visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, countryOf, handling, visaCountryName, visaRoutes, type Purpose, type VisaOption } from "./visas";
+import { FROM_SIGNUP, parseAddress, prefill, type Signup } from "./plan/prefill";
+import { proofCurrent } from "./plan/ask";
 import { WORLD_COUNTRIES } from "./visas/countries";
 
 export type Started = { ws: Workspace; app: string; filled: number; open: number; documents: number };
@@ -226,13 +228,140 @@ export function startTrademark(w: Workspace, o: { mark: string; kind: "words" | 
     { id: "c1", label: B("A specimen showing the mark in use (a label, packaging, or the page where it's sold), if already in use", "使用证据（标签、包装或销售页面，如已使用）"), state: "missing" as const },
   ];
   const id = freshId(w, "x-trademark");
+  // who files is the law's (the founder, 2026-12-09: the owner files when the law lets them; a partner attorney only when
+  // nothing else is allowed): an owner based in the US files in their own USPTO account; one based abroad must be
+  // represented by a US attorney (37 CFR 2.11), so the packet goes to theirs or to one the team introduces
+  const domicile = fields.find(f => f.id === "core-address")?.value ?? "";
+  const abroad = !!domicile && (countryOf(domicile) ?? "US") !== "US";
   const app: Application = {
     id, name: B(`Trademark: ${mark}`, `商标：${mark}`), agency: form.agency, level: "federal", status: statusOf(fields, checklist),
-    next: form.foreign, fees: [{ label: B("Government fee", "政府规费"), amount: 0, tbd: true }], feeNote: form.feeNote, est: form.takes ?? B("To be confirmed", "待确认"),
+    next: abroad ? TM_ATTORNEY : TM_OWNER, fees: [{ label: B("Government fee", "政府规费"), amount: 0, tbd: true }], feeNote: form.feeNote, est: form.takes ?? B("To be confirmed", "待确认"),
     source: { label: domainOf(form.info), url: form.info }, form: same(form.form), official: form.id, plain: form.plain, fields, checklist,
+    ...(abroad ? { specialist: TM_ATTORNEY } : {}),
   };
   const c = counts(app);
   return { ws: audit("agent", B("Prepared application", "准备申请"), app.name, same(`${c.filled}/${fields.length}`))(addApp(app)(w)), app: id, ...c };
+}
+
+/** What a trademark's application says comes next, by where the owner is based (37 CFR 2.11). */
+export const TM_OWNER: Bi = B("You file it in your own USPTO account once it's ready.", "准备好后，由您用自己的 USPTO 账户提交。");
+export const TM_ATTORNEY: Bi = B("A US attorney must file it for an owner based outside the US: once you approve, it goes to your own attorney or one our team introduces.", "住所在美国境外的所有人，须由美国律师代为提交：经您批准后，交给您自己的律师或我们团队介绍的律师。");
+
+/* ------------------------------------------------------------------ EIN, ITIN and patents
+   The founder, 2026-12-09: "licenses, permits, trademarks, patents, ein, itin we can all do". Each is a pick on Home,
+   like a trademark: the agency's own form opens filled from the records, with only the rest to give. Who files is the
+   law's and the route data's (src/approvalRoute.ts): the owner signs the EIN application and Odelia sends it; the
+   person signs the ITIN application and mails it with their passport; the inventor files a patent application in their
+   own name, and Placetta never writes its description or claims (35 U.S.C. 33). */
+
+/** A form's section words in Chinese, so a Chinese page says no English ("Inventor" on the USPTO's cover sheet, "Sign
+ *  Here" on Form W-7); a box letter ("a, f") stays as the form prints it. */
+const LINE_ZH: Record<string, string> = { Inventor: "发明人", Title: "发明名称", Correspondence: "通信地址", "Enclosed parts": "随附文件", Fees: "规费", "Government interest": "政府权益", Signature: "签字", "Sign Here": "签字处", "Application type": "申请类型", Reason: "原因" };
+const lineZh = (line: string, label: string) => { const w = /^\d/.test(line) ? `第 ${line} 行` : LINE_ZH[line] ?? line; return label.startsWith(w) ? label : `${w}：${label}`; };
+/** A form's own lines, empty, each with the line the form prints ("Line 1: Legal name of entity"). */
+const blankLines = (form: OfficialForm): Field[] => form.fields.map(o => ({
+  id: o.id, value: "",
+  label: o.line ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, lineZh(o.line, o.label.zh)) : o.label,
+}));
+/** A new application on a library form: its agency, fee, time and source, and the lines given. */
+function newApp(w: Workspace, form: OfficialForm, base: string, today: string, a: Pick<Application, "fields" | "checklist"> & Partial<Application>): Application {
+  const seen = form.proof ? proofCurrent(form.proof, today) : undefined;
+  return {
+    id: freshId(w, base), name: form.title, agency: form.agency, level: form.level, status: statusOf(a.fields, a.checklist),
+    fees: [{ label: B("Government fee", "政府规费"), amount: form.fee ?? 0, ...(form.fee == null ? { tbd: true } : {}) }], feeNote: form.feeNote,
+    est: form.takes ?? B("To be confirmed", "待确认"),
+    source: { label: domainOf(form.info || form.url), url: form.info || form.url, ...(form.proof && seen ? { quote: form.proof.quote, checked: seen } : {}) },
+    form: same(form.form), official: form.id, plain: form.plain ?? form.how, ...a,
+  };
+}
+const added = (w: Workspace, app: Application): Started => {
+  const c = counts(app);
+  return { ws: audit("agent", B("Prepared application", "准备申请"), app.name, same(`${c.filled}/${app.fields.length}`))(addApp(app)(w)), app: app.id, ...c };
+};
+/** The sign-up the plan's prefill reads (src/plan/prefill.ts), from the business's records. */
+function signupOf(w: Workspace, today: string): Signup {
+  const address = addressOf(w), m = /,\s*([^,]+?),\s*([A-Z]{2})\b/.exec(address);
+  const owner = w.facts.find(f => /^owner|responsible|^contact name/i.test(f.label.en) && !isBlank(f.value.en) && !/^you\b/i.test(f.value.en) && !/•/.test(f.value.en));
+  return {
+    what: fact(w, /what you sell|activity|business type|products/i)?.value.en ?? "", where: m ? `${m[1]}, ${m[2]}` : "",
+    legal: named(w, LEGAL_NAME)?.value.en, owner: owner?.value.en, address: address || undefined, brand: w.business?.en, today,
+  };
+}
+
+/** An EIN: the SS-4 the plan already holds (most plans start with it), or a new one, its lines filled the way a new
+ *  plan's are and never with a Social Security number. `existing` when there was one: it opens as it is. */
+export function startEin(w: Workspace, today: string): (Started & { existing?: boolean }) | null {
+  // by its form, or by its name when the plan named it before the form was linked (the sample's, an older plan's)
+  const had = w.apps.find(a => a.official === "irs-ss4" || /employer identification number|\(ein\)|^ein\b/i.test(a.name.en));
+  if (had) return { ws: w, app: had.id, existing: true, ...counts(had) };
+  const form = formById("irs-ss4");
+  if (!form) return null;
+  const blank = newApp(w, form, "x-ein", today, { fields: blankLines(form), checklist: [], fees: [{ label: B("Government fee", "政府规费"), amount: 0 }] });
+  const fields = prefill([blank], signupOf(w, today)).apps[0].fields.map(f => (f.from === FROM_SIGNUP ? { ...f, from: FROM_FACTS } : f));
+  const left = fields.some(f => isBlank(f.value));
+  return added(w, { ...blank, fields, status: statusOf(fields, []), next: left ? B("Give the lines left, then approve it.", "补全剩余各行后批准。") : B("Ready to file. Waiting for your approval", "可以提交，等待您批准") });
+}
+
+/** An ITIN: Form W-7 for one person, new or a renewal. A name in Latin letters fills the name lines, marked to confirm
+ *  against the passport; a document number is written by hand, never typed. */
+export function startItin(w: Workspace, o: { who?: string; renew?: boolean }, today: string): Started | null {
+  const form = formById("irs-w7");
+  if (!form) return null;
+  const who = (o.who ?? "").trim().replace(/\s+/g, " ").slice(0, 80), told = B("You told me", "您告诉我的");
+  const fields = blankLines(form);
+  const put = (id: string, value: string, from: Bi, confirm = false) => { const f = fields.find(x => x.id === id); if (f && value) Object.assign(f, { value, from, ...(confirm ? { confirm } : {}) }); };
+  put("app_type", o.renew ? "Renew an existing ITIN" : "Apply for a new ITIN", FROM_PICK);
+  const parts = /^[A-Za-z][A-Za-z.'-]*( [A-Za-z][A-Za-z.'-]*)+$/.test(who) ? who.split(" ") : [];
+  if (parts.length) { put("first_name", parts[0], told, true); put("last_name", parts[parts.length - 1], told, true); if (parts.length > 2) put("middle_name", parts.slice(1, -1).join(" "), told, true); }
+  put("id_number", HAND, FROM_SIGNER);
+  if (o.renew) { put("prev_itin", "Yes", FROM_PICK); put("prev_number", HAND, FROM_SIGNER); }
+  const checklist: CheckItem[] = [
+    { id: "c0", label: B("The passport, original or a copy certified by the agency that issued it", "护照原件，或由签发机构认证的副本"), state: "missing" },
+    { id: "c1", label: B("The US federal tax return it goes with, unless an exception applies", "随附的美国联邦报税表（符合例外情形的除外）"), state: "missing" },
+  ];
+  return added(w, newApp(w, form, "x-itin", today, {
+    name: who ? B(`ITIN: ${who}`, `ITIN：${who}`) : B("ITIN application (Form W-7)", "ITIN 申请（W-7 表）"), fields, checklist,
+    next: B("They sign it, then mail it to the IRS with the passport or a certified copy, or take it to an IRS Taxpayer Assistance Center or a Certifying Acceptance Agent.", "由本人签字后，连同护照或认证副本寄给 IRS，或前往 IRS 纳税人援助中心或认证受理代理人办理。"),
+  }));
+}
+
+/** A patent's first filing, the provisional application, by entity size: the fee row the USPTO's schedule prints for
+ *  37 CFR 1.16(d) (src/licenses/major.ts, us-patent, quotes it; scripts/start-test.ts holds the two together). */
+export const PATENT_FEES = { none: 325, small: 130, micro: 65 } as const;
+export type PatentEntity = keyof typeof PATENT_FEES;
+const ENTITY_LINE: Record<PatentEntity, string> = { small: "Small entity (37 CFR 1.27)", micro: "Micro entity (37 CFR 1.29)", none: "Neither (undiscounted fee)" };
+/** The cover sheet of a provisional application, filled with the title, the inventors and the business's address for
+ *  correspondence. The inventor writes the description and files it in their own name: Placetta writes no part of the
+ *  invention (35 U.S.C. 33). */
+export function startPatent(w: Workspace, o: { title: string; inventors?: string; entity: PatentEntity }, today: string): Started | null {
+  const form = formById("uspto-provisional"), title = o.title.trim().replace(/\s+/g, " ").slice(0, 500);
+  if (!form || !title) return null;
+  const told = B("You told me", "您告诉我的");
+  const names = (o.inventors ?? "").split(/[,;\n、，；]+|\band\b/).map(x => x.trim().replace(/\s+/g, " ")).filter(Boolean).slice(0, 20);
+  const fields = blankLines(form);
+  const put = (id: string, value: string | undefined, from: Bi, confirm = false) => { const f = fields.find(x => x.id === id); if (f && value && !isBlank(value) && !/•/.test(value)) Object.assign(f, { value, from, ...(confirm ? { confirm } : {}) }); };
+  put("title", title, told);
+  const first = names[0] ?? "", latin = /^[A-Za-z][A-Za-z.'-]*( [A-Za-z][A-Za-z.'-]*)+$/.test(first);
+  if (latin) { const p = first.split(" "); put("inv_given", p.slice(0, -1).join(" "), told, true); put("inv_family", p[p.length - 1], told, true); }
+  if (names.length > 1) put("inv_more", `Named on the attached sheet: ${names.slice(1).join(", ")}`, told);
+  put("signer", first, told);
+  // correspondence: the business, at its own address, until the inventor names another
+  const addr = parseAddress(addressOf(w), signupOf(w, today).where);
+  put("corr_name", named(w, LEGAL_NAME)?.value.en ?? w.business?.en, FROM_FACTS);
+  if (addr?.street) { put("corr_address", addr.street, FROM_FACTS); put("corr_city", [addr.city, [addr.state, addr.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "), FROM_FACTS); }
+  if (addr && (countryOf(addressOf(w)) ?? "US") === "US") put("corr_country", "United States", FROM_FACTS);
+  put("corr_phone", named(w, PHONE)?.value.en, FROM_FACTS);
+  put("corr_email", named(w, EMAIL)?.value.en, FROM_FACTS);
+  put("entity", ENTITY_LINE[o.entity], FROM_PICK);
+  const checklist: CheckItem[] = [
+    ...(form.attach ?? []).map((label, k) => ({ id: "c" + k, label, state: "missing" as const })),
+    ...(o.entity === "micro" ? [{ id: "c-micro", label: B("The micro entity certification, form PTO/SB/15A or B", "微实体认证，PTO/SB/15A 或 B 表"), state: "missing" as const }] : []),
+  ];
+  return added(w, newApp(w, form, "x-patent", today, {
+    name: B(`Provisional patent: ${title}`, `临时专利：${title}`), fields, checklist,
+    fees: [{ label: B("USPTO filing fee", "USPTO 申请费"), amount: PATENT_FEES[o.entity] }],
+    next: B("The inventor files it in their own name on Patent Center, with the description and any drawings. The nonprovisional application is due within 12 months.", "由发明人以本人名义在 Patent Center 提交，附上说明和附图（如有）。正式（非临时）申请须在 12 个月内提交。"),
+  }));
 }
 
 /* ------------------------------------------------------------------ renewals */
