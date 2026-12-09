@@ -136,7 +136,7 @@ import { anthropicMessage } from "../supabase/functions/_shared/stream.ts";
 import { FORMS, METHOD, formById, formsFor, placeInfo, placesOf, searchForms, segmentOf, selfStep, type OfficialForm } from "./forms/registry";
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
-import { dealsInFood, libraryAnswer, ownedAbroad, ownedAbroadFact } from "./plan/preview";
+import { atHome, dealsInFood, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
 import { alsoText, heading } from "./plan/also";
@@ -675,6 +675,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // a US company with an owner outside the US (said, or in the words: "a Chinese parent's US LLC"); never as well as one formed abroad
           ...(!i.foreign_company_registers && (i.foreign_owned ?? ownedAbroadFact(get().facts) ?? ownedAbroad(str(i.business) || get().business.en)) ? { foreignOwned: true } : {}), ...(i.is_corporation || (i.is_corporation === undefined && isCorporation(get().facts)) ? { corp: true } : {}), ...kindNeeds(str(i.entity_kind), get().facts), ...(i.formed_in_another_us_state || placeState(place) && entityNeed(get().facts, placeState(place)) === "register" ? { outOfState: true } : {}),
           ...(i.builds_out ? { buildout: true } : {}), ...(i.exterior_sign ? { signage: true } : {}), ...(i.hazmat_or_batteries ? { hazmat: true } : {}), ...(i.sells_cosmetics ? { cosmetics: true } : {}),
+          // a food truck or cart: no premises, so the steps issued for a building or its lease are left out (src/forms/registry.ts FIXED_PREMISES)
+          ...(mobileFood(str(i.business) || get().business.en) ? { mobile: true } : {}),
+          // run from the owner's own home in the US (a home bakery, a freelancer working from home): a commercial building's
+          // occupancy and use steps are left out (HOME_LEFT_OUT)
+          ...(placeInfo(place).country === "US" && !mobileFood(str(i.business) || get().business.en) && atHome(str(i.business) || get().business.en) ? { home: true } : {}),
+          // sells a professional service and no goods (a law firm, an accountant): no seller's permit for goods (California's)
+          ...(!mobileFood(str(i.business) || get().business.en) && !dealsInFood(str(i.business) || get().business.en, segment) && servicesOnly(str(i.business) || get().business.en) ? { services: true } : {}),
           ...(i.food_warehouse || dealsInFood(str(i.business) || get().business.en, segment) ? { food: true } : {}), ...(i.manhattan_below_96th ? { manhattan: true } : {}), ...(i.serves_alcohol ? { alcohol: true } : {}), ...(i.outdoor_seating ? { terrace: true } : {}),
           // a furniture brand: wood goods, upholstered furniture, dressers and chests (src/forms/furniture.ts)
           ...furnitureNeeds(str(i.business) || get().business.en),

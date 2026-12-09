@@ -2,7 +2,7 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { DEST, destinationProblems, staleDestinations, TO_VERIFY, type Dest } from "./destinations.ts";
 import {
-  afterHold, asAgent, whiteGlove, WHITE_GLOVE, whiteGloveDue, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
+  afterHold, asAgent, entityName, nameOnPaper, whiteGlove, WHITE_GLOVE, whiteGloveDue, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
   fallback, handBackDue, handoffPacket, holds, isForeign, killSwitchOn, selfFileScope, workerOn, workerState, mailOutcome, mailTo, OWNER_REF, ownerPacket, pick, PORTAL_FAILED, refusalOf, REVIEW_HOURS, rerouteDue,
   sentByYou, signedCopy, teachRefusal, teamApproved, waysToSend, whyYours, YOURS_REF, checkCents, checkPayee, lobCheckBody, captchaPlan, pastRejectionProblems, riskRows, secretOn,
 } from "./logic.ts";
@@ -569,6 +569,33 @@ Deno.test("sent as agent only when the database marked it and the payload names 
   assert(!asAgent(filing({ agent: { auth: A } } as Partial<Filing["payload"]>)), "a payload alone (a customer's own insert loses the mark) is not enough");
   assert(!asAgent(filing({}, { agent_auth: A })), "nor the mark with no packet in the payload");
   assert(!asAgent(filing({ agent: { auth: "33333333-3333-4333-8333-333333333333" } } as Partial<Filing["payload"]>, { agent_auth: A })), "nor another packet");
+});
+
+Deno.test("Wyoming: a name its online registration turns away goes to a specialist by hand, never to the portal", () => {
+  const facts = { hasLogin: true, mailConnected: true };
+  const named = (official: string, fields: { id: string; label: { en: string; zh: string }; value: string }[]) => filing({ official, fields });
+  // the Secretary of State's own examples, and the letter alone: the page says "any entity beginning with the letter "A""
+  for (const id of ["wy-llc-form", "wy-corp-form", "wy-np-form", "wy-lp-form"]) {
+    const d = DEST[id];
+    assertEquals(d.namesOnPaper?.first, ["A"], `${id} carries the rule`);
+    assert(/beginning with the letter .A. will be required to file via paper for manual review/.test(d.namesOnPaper!.quote));
+    for (const n of ["A Red Wagon LLC", "A J Construction LLC", "A & J Construction LLC", "A.J. Construction LLC", "Apex Tea LLC", "a.j. construction llc", "\u201cA\u201d Bakery LLC"]) {
+      const f = named(id, [{ id: "core-legal-name", label: b("Legal business name"), value: n }]);
+      assert(nameOnPaper(d, f.payload) && whiteGlove(f, d), `${id} ${n}: a specialist files it`);
+      assert(pick(f, d, ENV, facts) !== "portal", `${id} ${n}: never the portal`);
+    }
+    // the form's own line for the name counts; an agent's or a person's name doesn't
+    assert(nameOnPaper(d, named(id, [{ id: "x", label: b("Line 1: Name of the limited liability company"), value: "Aspen Hollow LLC" }]).payload));
+    const other = named(id, [{ id: "ra", label: b("Registered agent's name"), value: "Acme Agents Inc" }, { id: "core-legal-name", label: b("Legal business name"), value: "Moonleaf Tea LLC" }]);
+    assertEquals(entityName(other.payload), "Moonleaf Tea LLC");
+    assert(!nameOnPaper(d, other.payload) && !whiteGlove(other, d) && pick(other, d, ENV, facts) === "portal", `${id}: any other name goes online`);
+    // no name on the filing: the route stays as it was
+    const blank = named(id, [{ id: "core-legal-name", label: b("Legal business name"), value: " " }]);
+    assert(!nameOnPaper(d, blank.payload) && pick(blank, d, ENV, facts) === "portal");
+  }
+  // an agency without the rule: a name starting with "A" goes where it always went
+  assert(!nameOnPaper(DEST["co-sos"], named("co-sos", [{ id: "core-legal-name", label: b("Legal business name"), value: "A Red Wagon LLC" }]).payload));
+  assert(!Object.entries(DEST).some(([id, d]) => d.namesOnPaper && !id.startsWith("wy-")), "only Wyoming's rows carry it");
 });
 
 Deno.test("white glove: no checked route goes to a Placetta specialist, never a form that is the owner's own", async () => {

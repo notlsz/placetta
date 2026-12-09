@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+/* npm run test:count-on: the Customers page moves as claude.com/customers does (site/count-on.js), in a real browser.
+
+   Why (docs/LESSONS.md, 2026-12-07, "the Customers hero copied claude.com's last frame, not its motion"): the hero was
+   built from a still of Anthropic's, so it showed their final frame and none of their motion, and its "Count on"
+   ending was a card. A still can't fail on motion, so this renders the motion at set times and checks each beat.
+
+   What it does: serves site/ (or --dir dist, under vercel.json's Content-Security-Policy, as production serves it) and
+   opens /customers at 1280x800 and 375x812, in English and Chinese, then checks:
+     1. the hero is ready with no error; the first panel's arrival has its beats: at 0.3s the first line is drawn and
+        the name isn't; when the sky has started it sits between the bottom and the seam; finished, every line is
+        drawn with no filter, the seam is on the name's baseline and the sky's edge and the clip of the words on the
+        sky are on the seam;
+     2. a wheel flick at the top turns to the next panel without scrolling the page, every panel can be reached, and
+        the flick after the last one scrolls the page;
+     3. the closing band: its heading fits on one line, it meets the footer with no gap, its words wait out of view
+        and are all drawn at their own weight with no filter 1.6s after it comes into view;
+     4. with reduced motion: nothing hidden, nothing moved, no filter, and the wheel scrolls the page as usual.
+   Exits 1 on any failure. Playwright as scripts/site-links-test.mjs finds it. */
+import { createServer } from "node:http";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, join, resolve } from "node:path";
+
+const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
+const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = resolve(ROOT, opt("dir", "site")), BUILT = SITE !== join(ROOT, "site");
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
+  .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
+  .catch(() => import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
+
+let fails = 0;
+const fail = (what, detail = "") => { fails++; console.log(`FAIL ${what}${detail ? ": " + detail : ""}`); };
+const ok = what => console.log(`ok   ${what}`);
+const check = (cond, what, detail) => cond ? ok(what) : fail(what, detail);
+
+/* site/, served as vercel.json routes it (a file first, then the rewrites) */
+const cfg = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon" };
+const fileAt = p => { const f = join(SITE, p); if (!f.startsWith(SITE)) return null; if (existsSync(f) && statSync(f).isFile()) return f; const i = join(f, "index.html"); return existsSync(i) ? i : null; };
+const patternOf = src => new RegExp("^" + src.replace(/\//g, "\\/").replace(/:([a-zA-Z]+)(\([^)]*\))?([+*])?/g, (m, n, rx, q) => rx ? rx : q === "+" ? "(.+)" : q === "*" ? "(.*)" : "([^/]+)") + "\\/?$");
+function route(path) {
+  const f = fileAt(path); if (f) return f;
+  for (const r of cfg.rewrites) {
+    if (r.has || /^https?:/.test(r.destination)) continue;
+    const m = path.match(patternOf(r.source)); if (!m) continue;
+    let d = r.destination; [...r.source.matchAll(/:([a-zA-Z]+)/g)].forEach((x, k) => { d = d.replace(":" + x[1], m[k + 1]); });
+    const g = fileAt(d); if (g) return g;
+  }
+  return null;
+}
+const CSP = BUILT ? cfg.headers.find(h => h.source === "/((?!app/).*)")?.headers.find(x => x.key === "Content-Security-Policy")?.value : null;
+const server = createServer((req, res) => {
+  const path = decodeURIComponent(new URL(req.url, "http://x").pathname), f = route(path);
+  if (!f) { res.writeHead(404, { "content-type": "text/plain" }); res.end("404"); return; }
+  res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream", ...(CSP && f.endsWith(".html") ? { "content-security-policy": CSP } : {}) }); res.end(readFileSync(f));
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const BASE = `http://127.0.0.1:${server.address().port}`;
+
+const browser = await chromium.launch();
+async function open(w, h, lang, extra = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, ...extra });
+  const p = await ctx.newPage(), errs = [];
+  p.on("pageerror", e => errs.push(e.message));
+  p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
+  await p.addInitScript(l => { try { localStorage.setItem("placetta-lang", l); } catch (e) { /* none */ } }, lang);
+  await p.goto(BASE + "/customers", { waitUntil: "networkidle" });
+  await p.waitForFunction(() => document.getElementById("band")?.getAttribute("data-ready") === "1" && document.getElementById("count-on")?.getAttribute("data-ready") !== null, null, { timeout: 10000 }).catch(() => {});
+  return { p, ctx, errs };
+}
+/* the first panel, drawn at t seconds into its arrival */
+const at = (p, t) => p.evaluate(t => {
+  const band = document.getElementById("band"), dur = band.coh.debug.at(0, t === null ? Infinity : t);
+  const panel = band.querySelector(".panel"), top = panel.getBoundingClientRect().top;
+  const rows = sel => [...panel.querySelectorAll(sel)].filter(r => !r.classList.contains("off")).map(r => r.querySelector(".ln"));
+  const drawn = l => +(l.style.opacity || getComputedStyle(l).opacity);
+  const lead = rows(".la .r-lead"), name = panel.querySelector(".la .r-name .ln"), tail = rows(".lb .r-tail");
+  const geo = band.coh.debug.geometry()[0], sk = panel.querySelector(".sk").getBoundingClientRect().top - top;
+  const bl = name.querySelector(".bl").getBoundingClientRect().top - top;
+  const clip = (panel.querySelector(".lb").style.clipPath.match(/polygon\(0(?:px)? ([\d.]+)px/) || [])[1];
+  return { dur, H: panel.getBoundingClientRect().height, seam: geo.seam, sky: sk, baseline: bl, clip: clip === undefined ? null : +clip,
+    lead: lead.map(drawn), name: drawn(name), tail: tail.map(drawn),
+    filters: [...panel.querySelectorAll(".ln")].filter(l => l.style.filter).length };
+}, t);
+
+for (const [w, h] of [[1280, 800], [375, 812]]) for (const lang of ["en", "zh"]) {
+  const tag = `${w} ${lang}`, { p, ctx, errs } = await open(w, h, lang);
+  const ready = await p.evaluate(() => document.getElementById("band")?.getAttribute("data-ready") === "1" && !!document.getElementById("band").coh);
+  check(ready, `${tag}: the hero is ready`);
+  if (!ready) { await ctx.close(); continue; }
+  // 1. the beats of an arrival
+  const a = await at(p, .3);
+  check(a.lead[0] > .9 && a.name < .01, `${tag}: at 0.3s the first line is drawn and the name isn't yet`, JSON.stringify({ lead: a.lead, name: a.name }));
+  const fin = await at(p, null);
+  const ts = await p.evaluate(() => { const g = document.getElementById("band").coh.debug.geometry()[0]; return g; });
+  let mid = null;
+  for (let t = .9; t < fin.dur; t += .1) { const s = await at(p, t); if (s.sky < s.H - 1 && s.sky > s.seam + 1) { mid = s; break; } }
+  check(!!mid, `${tag}: the sky rises from below the panel toward the seam`, mid ? "" : "never seen between the bottom and the seam");
+  check(fin.lead.every(o => o === 1) && fin.name === 1 && fin.tail.every(o => o === 1), `${tag}: finished, every line is drawn`, JSON.stringify(fin));
+  check(fin.filters === 0, `${tag}: finished, no line keeps an ink filter`, String(fin.filters));
+  check(Math.abs(fin.baseline - fin.seam) <= 1, `${tag}: the seam is on the name's baseline`, `${fin.baseline} vs ${fin.seam}`);
+  check(Math.abs(fin.sky - fin.seam) <= 1 && fin.clip !== null && Math.abs(fin.clip - fin.seam) <= 1, `${tag}: the sky's edge and the words on it start at the seam`, `sky ${fin.sky}, clip ${fin.clip}, seam ${fin.seam} (cross ${ts.cross})`);
+  // 2. the wheel at the top turns the panels, and lets the page go after the last (the frames above stopped the loop)
+  await p.reload({ waitUntil: "networkidle" });
+  await p.waitForFunction(() => document.getElementById("band")?.getAttribute("data-ready") === "1");
+  const n = await p.evaluate(() => document.querySelectorAll("#band .panel").length);
+  await p.waitForTimeout(3700);   // the first panel's arrival
+  await p.mouse.move(w / 2, h / 2);
+  let k = 0, y = 0;
+  for (let i = 1; i < n; i++) {
+    await p.mouse.wheel(0, 120);
+    await p.waitForTimeout(1500);
+    ({ k, y } = await p.evaluate(() => ({ k: document.getElementById("band").coh.k, y: scrollY })));
+    if (k !== i || y !== 0) break;
+    if (i < n - 1) await p.waitForTimeout(2600);   // its arrival
+  }
+  check(k === n - 1 && y === 0, `${tag}: each flick at the top turns one panel and the page stays put`, `panel ${k} of ${n - 1}, scrollY ${y}`);
+  // a flick while the last sentence is still arriving plays the rest of it first (theirs too); the next one lets go
+  await p.mouse.wheel(0, 300);
+  await p.waitForTimeout(1200);
+  const y1 = await p.evaluate(() => ({ y: scrollY, done: !document.getElementById("band").coh.can(1) }));
+  check(y1.y === 0 && y1.done, `${tag}: a flick during the last arrival finishes the sentence first`, JSON.stringify(y1));
+  await p.mouse.wheel(0, 300);
+  await p.waitForTimeout(700);
+  const y2 = await p.evaluate(() => scrollY);
+  check(y2 > 0, `${tag}: the next flick scrolls the page`, `scrollY ${y2}`);
+  // 3. the closing band
+  const geo = await p.evaluate(() => {
+    const s = document.getElementById("count-on"), h2 = s.querySelector("h2"), f = document.querySelector("footer");
+    const words = [...s.querySelectorAll("[data-line], [data-sub], [data-cta]")].map(e => +getComputedStyle(e).opacity);
+    return { fits: h2.scrollWidth <= h2.clientWidth + 1 && h2.getBoundingClientRect().height < parseFloat(getComputedStyle(h2).fontSize) * 1.5,
+      inside: h2.getBoundingClientRect().left >= 0 && h2.getBoundingClientRect().right <= innerWidth,
+      gap: Math.round(f.getBoundingClientRect().top - s.getBoundingClientRect().bottom), below: s.getBoundingClientRect().top > innerHeight, words };
+  });
+  check(geo.fits && geo.inside, `${tag}: "Count on Placetta" fits on one line`, JSON.stringify(geo));
+  check(geo.gap === 0, `${tag}: the band meets the footer`, `gap ${geo.gap}px`);
+  check(!geo.below || geo.words.every(o => o === 0), `${tag}: the band's words wait until it's in view`, JSON.stringify(geo.words));
+  await p.evaluate(() => document.getElementById("count-on").scrollIntoView({ block: "center" }));
+  await p.waitForTimeout(1600);
+  const end = await p.evaluate(() => {
+    const s = document.getElementById("count-on");
+    return { words: [...s.querySelectorAll("[data-line], [data-mark], [data-sub], [data-cta]")].map(e => +getComputedStyle(e).opacity),
+      weights: [...s.querySelectorAll("[data-line]")].map(e => Math.round(parseFloat(getComputedStyle(e).fontWeight))),
+      filters: [...s.querySelectorAll("[data-line]")].filter(e => e.style.filter).length };
+  });
+  const W = lang === "zh" ? 500 : 400;
+  check(end.words.every(o => o === 1) && end.weights.every(x => x === W) && end.filters === 0, `${tag}: in view, the band's words arrive at their own weight`, JSON.stringify(end));
+  check(!errs.length, `${tag}: no error in the console`, errs.join(" | "));
+  await ctx.close();
+}
+
+// 4. reduced motion: everything as it ends, and the page scrolls as usual
+try {
+  const { p, ctx, errs } = await open(1280, 800, "en", { reducedMotion: "reduce" });
+  const s = await p.evaluate(() => {
+    const band = document.getElementById("band"), lines = [...band.querySelectorAll(".panel:first-child .ln")], coc = document.getElementById("count-on");
+    return { mode: band.dataset.mode, moved: lines.filter(l => l.style.transform || l.style.opacity || l.style.filter).length,
+      coc: coc.dataset.mode, cocWords: [...coc.querySelectorAll("[data-line], [data-sub], [data-cta]")].map(e => +getComputedStyle(e).opacity) };
+  });
+  check(s.mode === "static" && s.moved === 0, "reduced motion: the hero is drawn finished and nothing moves", JSON.stringify(s));
+  check(s.coc === "static" && s.cocWords.every(o => o === 1), "reduced motion: the band's words are there from the start", JSON.stringify(s));
+  await p.mouse.move(640, 400);
+  await p.mouse.wheel(0, 300);
+  await p.waitForTimeout(600);
+  const y = await p.evaluate(() => ({ y: scrollY, k: document.getElementById("band").coh.k }));
+  check(y.y > 0 && y.k === 0, "reduced motion: the wheel scrolls the page", JSON.stringify(y));
+  check(!errs.length, "reduced motion: no error in the console", errs.join(" | "));
+  await ctx.close();
+} catch (e) { fail("reduced motion: the page could be read", e.message.split("\n")[0]); }
+
+await browser.close();
+server.close();
+console.log(fails ? `\ntest:count-on: ${fails} failed` : "\ntest:count-on: all passed");
+process.exit(fails ? 1 : 0);

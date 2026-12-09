@@ -55,6 +55,9 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   salon?: boolean; autoRepair?: boolean; devices?: boolean; manufactures?: boolean; office?: boolean;   // the landing page's sectors (src/forms/sectors.ts)
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
+  mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
+  services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
+  home?: boolean;   // run from the owner's own home in the US (a home bakery, cottage food, a freelancer working from home): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
   nonprofit?: boolean; partnership?: boolean; llp?: boolean; professional?: boolean; benefit?: boolean };   // the kind of company (src/forms/entityKinds.ts): a nonprofit corporation, a limited partnership, an LLP, a professional LLC or corporation, a benefit corporation   // foreignOwned: a US company (formed in a US state) that a person or company outside the US owns 25% or more of (Form 5472; foreignEntity is a company formed abroad)   // corp: the company is (or will be) a corporation, not an LLC (src/forms/entities.ts)   // terrace: tables and chairs outside on the street (a pavement licence, a terrasse, a Sondernutzung)   // furniture: wood goods, upholstered furniture, clothing storage units (src/forms/furniture.ts)   // reference: listed in the library and answers, never added to a plan
@@ -550,7 +553,7 @@ export const FORMS: OfficialForm[] = [
   },
   {
     id: "ca-cdtfa", form: "CDTFA seller's permit (online registration)", title: B("Seller's permit", "销售许可证"),
-    agency: B("California Department of Tax and Fee Administration", "加州税费管理局（CDTFA）"), level: "state", where: "CA", segments: ALL, method: "online", order: 20,
+    agency: B("California Department of Tax and Fee Administration", "加州税费管理局（CDTFA）"), level: "state", where: "CA", segments: ALL, unless: ["services"], method: "online", order: 20,
     how: B("Register online before your first sale; one permit for each location.", "首笔销售前在线登记，每个门店一张。"),
     url: "https://onlineservices.cdtfa.ca.gov/", info: "https://cdtfa.ca.gov/services/registration.htm", renews: B("Does not expire.", "永久有效，无需续期。"), takes: B("Often issued the same day.", "通常可当天发放。"), takesSource: "https://cdtfa.ca.gov/formspubs/pub107/applying-for-a-sellers-permit.htm (2026-10-09)", fee: 0, feeNote: B("Free. CDTFA may ask for a security deposit.", "免费。CDTFA 可能要求缴纳保证金。"), checked: "page",
     fields: [F("legal", "Business", "Ownership type, legal name and FEIN", "所有权类型、法定名称与 FEIN"), F("addr", "Location", "Business location in California", "加州营业地址"), F("sells", "Activity", "What you sell (NAICS)", "销售内容（NAICS）"), F("people", "Owners", "Officers, members or managers", "高管、成员或经理"), F("start", "Sales", "Start date and expected monthly taxable sales", "开始日期与预计月应税销售额")],
@@ -819,6 +822,38 @@ const COUNTY_OF_FORM: Record<string, string> = {
   "fulton-plan-review": "FULC", "fulton-food-permit": "FULC", "hc-business-tax": "HILL", "ocfl-business-tax": "ORFL", "mdc-btr": "MDC",
 };
 for (const f of FORMS) if (COUNTY_OF_FORM[f.id]) f.where = COUNTY_OF_FORM[f.id];
+/* A food truck or cart has no premises of its own (src/plan/preview.ts mobileFood): these steps are each issued for a
+   building, its use, its land use or its lease, in their own words (the title, how it's filed, or the agency's sentence),
+   so a truck's plan leaves them out and a restaurant's keeps them. Until Dec 9 a taco truck in Houston was told to get a
+   Certificate of Occupancy, one in Amsterdam a catering permit "for the premises", one in Hong Kong a restaurant licence
+   and a building safety certificate. Steps whose own words cover any business, or a vehicle too (a food business
+   registration, a city's business licence, Oakland's zoning clearance "every business" gets), stay. test:lessons
+   checks each one's words ("food truck:"). */
+export const FIXED_PREMISES = new Set([
+  // the United States: the certificate of occupancy or use for the space, and approvals tied to a fixed place
+  "nyc-co", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co", "pal-occupancy", "rock-occupancy", "phx-co",
+  "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup",
+  // Europe: a permit for the premises, a building permit or change of use, a planning permit for the use
+  "nl-exploitatie", "nl-brand", "gb-business-rates", "ie-dub-planning", "ie-ork-planning", "de-muc-bau", "de-ham-bau", "at-vie-betriebsanlage", "at-grz-betriebsanlage",
+  "ch-zrh-baubewilligung", "ch-brn-baubewilligung", "pt-lis-utilizacao", "be-bru-urbanisme", "be-bru-horeca", "dk-cph-byggetilladelse", "dk-aar-byggetilladelse",
+  "se-sto-bygglov", "se-got-bygglov", "fi-hel-build", "pl-waw-use", "tr-ist-imar-itfaiye",
+  // the Gulf, Asia, Australia and the Americas: the premises' zoning, lease, building, fire and restaurant licences
+  "ae-dxb-premises", "ae-auh-premises", "ae-shj-premises", "hk-ird-stamp-tenancy", "hk-bd-building-safety-ubw", "hk-fsd-fire-safety-certificate", "hk-fehd-restaurant",
+  "hk-fehd-provisional-licence", "hk-fire-service-installations-annual", "mac-dsf-lease-notification", "mac-food-beverage", "cn-fire", "my-kul-licence", "mel-food-registration",
+  "ca-tor-eating", "ca-mtl-occupation", "mx-cdmx-zonificacion", "mx-cdmx-vecinal", "mx-gdl-uso-suelo", "mx-cun-uso-suelo", "mx-spg-edificacion", "mx-zap-uso-suelo",
+  "mx-qro-uso-suelo", "mx-tij-uso-suelo", "mx-pue-uso-suelo",
+]);
+for (const f of FORMS) if (FIXED_PREMISES.has(f.id) && !f.unless?.includes("mobile")) f.unless = [...(f.unless ?? []), "mobile"];
+/** The US steps of FIXED_PREMISES, left out of the plan of a business run from the owner's own home in the US. A home
+ *  kitchen's food is made and sold under the state's home food rules (a cottage food law): Texas's page says a local
+ *  health department "may NOT regulate the production of food at a cottage food production operation". A commercial
+ *  space's certificate of occupancy is for a commercial building: Houston's says "All commercial properties in the City
+ *  of Houston are required to obtain and display a Certificate of Occupancy". Abroad a business at home is registered by
+ *  each country's own rules, so nothing there changes yet (docs/FLOW-RUNS.md, open work). test:lessons checks that this
+ *  is every US step of FIXED_PREMISES. */
+export const HOME_LEFT_OUT = new Set(["nyc-co", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co",
+  "pal-occupancy", "rock-occupancy", "phx-co", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
+for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("home")) f.unless = [...(f.unless ?? []), "home"];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
 {
@@ -900,6 +935,12 @@ export const formById = (id: string) => FORMS.find(f => f.id === id);
 /** What kind of business it is, from what it sells. */
 /** Goods for a kitchen or a home that a food word sits inside of ("kitchen", "restaurant", "tea" in "teak"). */
 const HOUSEWARES = /kitchen\s*wares?\b|\bcookware\b|\b(kitchen|restaurant)\s+(suppl(y|ies)|equipment)\b|\bcabinet(s|ry)?\b|\bbench(es)?\b|\bteak\b|厨具|厨房用品|橱柜/;
+/** What a place that makes or serves food says it serves, read with accents off and in Simplified (segmentOf). */
+const FOOD_PLACE = /\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen|bakery|bakeries|hot ?pot|malatang|noodle|dessert|ice cream|bubble ?(?:tea|waffle)s?|boba|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味/;
+/** A business whose words name food but which doesn't make, serve or sell it: software, an agency, a consultant, a
+ *  photographer, a tutor, a cleaner, a repair or remodeling trade, a salon "bar", the bar exam, food for pets. Until
+ *  Dec 9 a marketing agency, a team building company and a 面部护理 (facial) salon were each given a health permit. */
+export const NOT_FOOD_PLACE = /\b(?:software|saas|apps?|platforms?|pos (?:system|software)|consult(?:ing|ancy|ants?)|marketing|advertising|(?:staffing|recruit\w*|talent|design|creative|travel|insurance) agenc(?:y|ies)|photograph\w*|videograph\w*|tutor\w*|recruit\w*|staffing|repair\w*|remodel\w*|renovat\w*|(?:general|building|construction|kitchen|renovation) contractors?|cleaning (?:services?|company|companies|business)|equipment (?:rental|repair|sales|leasing)|team ?building)\b|\b(?:nail|brow|lash|wax(?:ing)?|blow[- ]?dry|beauty|oxygen|tanning) bars?\b|\bbar (?:exams?|association|review|codes?)\b|\b(?:pet|dog|cat|animal|bird|fish|horse)s? (?:food|treats?|bakery|bakeries|biscuits?|chews?)\b|软件|咨询|培训|招聘|装修|面试|面部|面膜|茶几|茶具/;
 export function segmentOf(text: string): Segment {
   // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
   // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
@@ -915,7 +956,10 @@ export function segmentOf(text: string): Segment {
   if ((FURNITURE.test(t) || HOUSEWARES.test(t)) && /\bfactor(y|ies)\b|\bproduction facility\b|\bmanufacturing (plant|facility|site)\b|\bplant\b|\bmill\b|工厂|生产基地/.test(t) && !/showroom|门店|展厅/.test(t)) return "warehouse";
   if (FURNITURE.test(t) || HOUSEWARES.test(t)) return /showroom|store|retail|gallery|shop|门店|展厅/.test(t) || !/import|e-?commerce|online|amazon|seller|wholesal|跨境|电商|进口|批发/.test(t) ? "retail" : "seller";
   if (/import|e-?commerce|amazon|seller|shein|temu|tiktok shop|跨境|电商|卖家|进口/.test(t)) return "seller";
-  if (/tea|coffee|restaurant|food|kitchen|bakery|hot ?pot|malatang|noodle|dessert|ice cream|bubble|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|boba|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|奶茶|茶|咖啡|餐|火锅|麻辣烫|面|甜品|烘焙|食|酒吧/.test(t)) return "restaurant";
+  // what a food place says it serves. Whole words where a food word sits inside another ("tea" in "team", "steam" and
+  // "teacher"; "bubble" in "bubble soccer"; 面 "noodles" in 面部 "face" and 面试 "interview"), and the baked goods a cake
+  // shop, a pastry shop or a 蛋糕店 sells (until Dec 9 each was a retail shop with no food permit)
+  if (!NOT_FOOD_PLACE.test(t) && FOOD_PLACE.test(t)) return "restaurant";
   // a factory is an industrial site, not a store: the stormwater, air and hazardous materials filings sit on that path
   // (src/forms/sectors.ts). A food maker took the restaurant path above, a furniture maker the furniture one
   if (/\bfactory\b|\bmanufactur(er|ers|ing)\b|\bproduction facility\b|工厂|制造|生产基地/.test(t)) return "warehouse";

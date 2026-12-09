@@ -52,7 +52,23 @@ export const asAgent = (f: Filing): boolean => !!f.agent_auth && !!(f.payload as
  *  is still the owner's (Placetta never pays an agency), and a signature only the owner may make still comes back to them. */
 export function whiteGlove(f: Filing, d: Dest | undefined): boolean {
   const id = f.payload.official ?? "";
-  return !d && !!id && !TEAM_ONLY[id] && !OWN_APPLICATION.test(id);
+  return (!d || nameOnPaper(d, f.payload)) && !!id && !TEAM_ONLY[id] && !OWN_APPLICATION.test(id);
+}
+
+/** The name the filing forms or registers: the business's legal name line (coreFields' "core-legal-name"), else the
+ *  form's own line for the entity's name ("Name of the limited liability company"), never an agent's or a person's. */
+const ENTITY_NAME = /^(?:[^:]{1,40}: )?(?:legal (?:business )?name|(?:entity|company|corporation|llc|limited liability company|(?:limited )?partnership|nonprofit(?: corporation)?)(?:'s)? name|name of (?:the )?(?:entity|company|corporation|limited liability company|(?:limited )?partnership|nonprofit corporation))\b/i;
+export function entityName(p: Payload): string | undefined {
+  const fields = p.fields ?? [], by = fields.find((x) => x.id === "core-legal-name" && x.value.trim()) ?? fields.find((x) => ENTITY_NAME.test(x.label.en) && x.value.trim());
+  return by?.value.trim();
+}
+
+/** The agency's site turns this name away and its office reviews it on paper (Dest.namesOnPaper: Wyoming's online
+ *  registration, for a name that starts with "A"): no route Odelia may take herself, so a specialist files it by hand
+ *  (whiteGlove), and pick() never sends it to the portal. A name Odelia can't find leaves the route as it is. */
+export function nameOnPaper(d: Dest | undefined, p: Payload): boolean {
+  const n = d?.namesOnPaper && entityName(p)?.replace(/^["'\u201c\u2018(]+\s*/, "");
+  return !!n && d!.namesOnPaper!.first.some((c) => n.toLowerCase().startsWith(c.toLowerCase()));
 }
 /** A visa is the traveller's own application (their passport, their declaration, and in Britain, Canada, Australia and
  *  New Zealand a licensed adviser's work): never filed by Placetta staff. */
@@ -501,7 +517,7 @@ export function pick(f: Filing, d: Dest | undefined, env: Env, facts: Facts): Ro
   if (d.owner) return "owner";
   const on = (c: Channel) => env.channels.includes(c);
   // no saved login: the account is made first, by the worker, when Odelia may make it (worker/filer/src/account.ts)
-  if (d.portal && (facts.hasLogin || d.noLogin || facts.makesAccount) && env.portalWorker && on("portal")) {
+  if (d.portal && !nameOnPaper(d, f.payload) && (facts.hasLogin || d.noLogin || facts.makesAccount) && env.portalWorker && on("portal")) {
     // A portal that keeps showing CAPTCHAs: a way the agency accepts without one (email, fax or mail), when it isn't
     // more than CAPTCHA_DETOUR_DAYS slower. Nothing is solved or bypassed either way: the portal's CAPTCHA would still go
     // to the Placetta team, then the owner.
