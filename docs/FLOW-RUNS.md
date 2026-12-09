@@ -280,6 +280,15 @@ two food license pages and Mississippi's retail food permit, which moved to the 
 answers page (its 30 days now cites the new Food Permits page). Still listed each night: Shanghai's, Sweden's and
 Indiana's pages (the re-read finds them, the sweep's reader doesn't) and Japan's law translation site.
 
+Japan's two visa rows (visa:jp-engineer-humanities and visa:jp-temporary-visitor) cited that law translation site,
+which since Dec 6 answers every link into it with "please start from the Home page", so a person who followed
+Placetta's link met the notice too (docs/LESSONS.md, 2026-12-06). They now cite the Immigration Services Agency's own
+page for each status of residence on moj.go.jp, reached from its menu (在留手続, then 在留資格から探す), which opens
+directly and states the activities in its HTML in Japanese: 「技術・人文知識・国際業務」 (the work, and that it rests on a
+contract with a public or private organization in Japan) and 「短期滞在」. Each sentence was read there in a browser on
+Dec 9 and copied from the page's Japanese, not from the site's machine translation. The English pages are only that
+machine translation, so the quotes are Japanese, as Mexico's and Brazil's are Spanish and Portuguese.
+
 ### 2026-12-07: Maryland's LP and LLP are filed on paper; 32 of 50 borrowed formations now cite their own kind's page
 
 Maryland Business Express answers "What types of businesses can I register online?" with sole proprietorships, general

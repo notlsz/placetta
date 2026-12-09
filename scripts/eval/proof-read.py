@@ -135,6 +135,12 @@ BROWSER_SEEN = {
     # Mississippi's retail food permit (src/forms/states/south.json, ms-msdh-retail): MSDH moved to a new site; the
     # sentence stands word for word on its retail food permits questions and answers page, read in a browser on 2026-12-09
     "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/retail-food-permits-and-inspections-questions-and-answers": "2026-12-09",
+    # Japan's statuses of residence (src/visas/routes.ts): the Immigration Services Agency's own pages, reached from its
+    # menu (在留手続, then 在留資格から探す) and read in a browser on 2026-12-09, each sentence copied from the page's
+    # Japanese text and not from the site's machine translation. This session's shell and WebFetch got no page from
+    # moj.go.jp; the nightly re-read's curl reads moj.go.jp (jp-company-registration), and a day it finds them stands.
+    "https://www.moj.go.jp/isa/applications/status/gijinkoku.html": "2026-12-09",
+    "https://www.moj.go.jp/isa/applications/status/temporaryvisitor.html": "2026-12-09",
 }
 NOT_FOUND_NOTE = "the site's own not-found page"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"

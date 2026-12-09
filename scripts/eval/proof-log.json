@@ -20070,21 +20070,21 @@
  },
  {
   "id": "visa:jp-engineer-humanities",
-  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
-  "quote": "Activities to engage in duties which require skills or knowledge in the field of physical science, engineering, or other natural science fields, or in the field of jurisprudence, economics, sociology or other humanities fields",
-  "checked": "2026-12-01",
-  "method": "curl",
+  "read": "https://www.moj.go.jp/isa/applications/status/gijinkoku.html",
+  "quote": "理学、工学その他の自然科学の分野若しくは法律学、経済学、社会学その他の人文科学の分野に属する技術若しくは知識を要する業務又は外国の文化に基盤を有する思考若しくは感受性を必要とする業務に従事する活動",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 403 on 2026-12-08; last seen 2026-12-01"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "visa:jp-engineer-humanities:more1",
-  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
-  "quote": "based on a contract entered into with a public or private organization",
-  "checked": "2026-12-01",
-  "method": "curl",
+  "read": "https://www.moj.go.jp/isa/applications/status/gijinkoku.html",
+  "quote": "本邦の公私の機関との契約に基づいて行う",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 403 on 2026-12-08; last seen 2026-12-01"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "visa:in-employment-visa",
@@ -20287,12 +20287,12 @@
  },
  {
   "id": "visa:jp-temporary-visitor",
-  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
-  "quote": "Activities for sightseeing, recreation, sports, visiting relatives, tour of facilities, participating in lectures or meetings, business liaison or other similar activities during a short stay in Japan.",
-  "checked": "2026-12-01",
-  "method": "curl",
+  "read": "https://www.moj.go.jp/isa/applications/status/temporaryvisitor.html",
+  "quote": "本邦に短期間滞在して行う観光、保養、スポーツ、親族の訪問、見学、講習又は会合への参加、業務連絡その他これらに類似する活動",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 403 on 2026-12-08; last seen 2026-12-01"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "visa:mx-visitor",
