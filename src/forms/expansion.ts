@@ -10,7 +10,7 @@
 // incorporation. The cities left out, and why, are in docs/COVERAGE.md and the commit that added this file.
 import type { Fix } from "./audit";
 import type { OfficialForm, Segment } from "./registry";
-import { E, type EuEntry } from "./europe";
+import { E, type EuEntry } from "./euEntry";
 
 export const READ_EXP = "2026-10-23";
 /** An entry read in this pass: E (src/forms/europe.ts) with this pass's read date on its proof. */

@@ -8,7 +8,7 @@
 // no proof: it is listed as UNVERIFIED in docs/COVERAGE.md, its plan row abstains and names the office, and no fee is
 // stated. Workers' compensation is bought from an insurer (or a state fund), so its method is "insurer".
 import type { OfficialForm, Segment } from "./registry";
-import { E } from "./europe";
+import { E } from "./euEntry";
 
 type T = readonly [string, string];
 const ALL: Segment[] = ["restaurant", "retail", "seller", "warehouse"];
