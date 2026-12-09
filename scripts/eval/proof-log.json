@@ -5907,12 +5907,12 @@
  },
  {
   "id": "tr-ist-gida",
-  "read": "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf",
-  "quote": "gıda işletmelerinin kayıt belgesi alma zorunluluğu bulunmaktadır.",
-  "checked": "2026-12-07",
+  "read": "https://www.tarimorman.gov.tr/Konu/1052/gida-isletmesi-kayit-proseduru-istenen-bilgi-belge",
+  "quote": "Depo, Perakende, Toplu Tüketim İşletmecilerinden Kayıt Başvurusunda İstenilen Bilgi ve Belgeler 1- İşletme Kayıt Belgesi başvuru ve beyannamesi.",
+  "checked": "2026-12-09",
   "method": "browser",
   "found": true,
-  "note": "curl got 404; read in a browser on 2026-12-07"
+  "note": "this session's shell can't reach www.tarimorman.gov.tr; read in a browser on 2026-12-09"
  },
  {
   "id": "tr-ist-imar-itfaiye",
@@ -23973,5 +23973,15 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "nyc-paco",
+  "read": "https://www.nyc.gov/site/buildings/property-or-business-owner/place-of-assembly-certificate-of-operation.page",
+  "quote": "A Place of Assembly Certificate of Operation (PACO) is required for premises where 75 or more members of the public gather indoors",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "061bb6884a9830ec",
+  "context": "ss team using code notes share print place of assembly certificate of operation a place of assembly certificate of operation (paco) is required for premises where 75 or more members of the public gather indoors or 200 or more gather outdoors, for religious, recreational, educational, political, or social purposes, or to"
  }
 ]

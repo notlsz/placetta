@@ -352,6 +352,26 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (gatePage(`<p>${t}</p>`) === want && pyOk && sweepOk) || `${t.slice(0, 50)}: gate ${gatePage(t)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-09: the autonomy builder read its one new proof (New York City's Place of Assembly page) with proof-read.py
+// against the real log and checks files, and the script wrote a log of one entry and a checks file of one claim: every
+// other claim in the app would have abstained. A read of fewer than half the log keeps every entry it didn't read; a
+// full read still drops a proof the library no longer holds.
+{
+  const before = Array.from({ length: 10 }, (_, i) => ({ id: `f${i}`, read: `https://agency.example.gov/${i}`, quote: `Sentence ${i}.`, checked: "2026-12-01", method: "curl", found: true }));
+  const fresh = { id: "f3", read: "https://agency.example.gov/3", quote: "Sentence 3.", checked: "2026-12-09", method: "curl", found: true };
+  const added = { id: "new", read: "https://agency.example.gov/new", quote: "A new sentence.", checked: "2026-12-09", method: "curl", found: true };
+  const cases: [string, unknown[], boolean, (out: { id: string; checked: string }[]) => boolean][] = [
+    ["one new proof", [added], true, out => out.length === 11 && out.some(e => e.id === "new") && before.every(b => out.some(e => e.id === b.id))],
+    ["one proof re-read", [fresh], true, out => out.length === 10 && out.filter(e => e.id === "f3").length === 1 && out.find(e => e.id === "f3")?.checked === "2026-12-09"],
+    ["a full read without f9", before.slice(0, 9), false, out => out.length === 9 && !out.some(e => e.id === "f9")],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([m.merged(c[0], d['before'], c[1]) for c in d['cases']]))"],
+    { input: JSON.stringify({ before, cases: cases.map(c => [c[1], c[2]]) }), encoding: "utf8" });
+  const got: { id: string; checked: string }[][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a read of a few proofs keeps every other entry in the log and the checks; a full read drops what left the library", cases.map((c, i) => [c[0], c[3], got[i]] as const),
+    ([name, ok, out]) => (!!out && ok(out)) || `${name}: ${out ? out.length + " entries" : "no output " + py.stderr.slice(0, 200)}`);
+}
+
 // 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
 // without the sentence a browser had read there on 2026-12-02, and called it a changed rule: the nightly went red. Every
 // night it also listed seven pages a browser had already read (Hong Kong's travel agent licence, Mississippi's food
@@ -763,6 +783,18 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
           KNOWN_MOVED.includes(e.id) || `${e.id}: ${e.read} answers not found (${e.note}); find its new address and re-read the sentence there`);
+        // Dec 9: Istanbul's food registration guide was listed as read in a browser, so its note said "curl got 404; read in
+        // a browser" for two days and the list above never saw it; the address was one the directorate never had. A page
+        // listed as read in a browser or with WebFetch that the re-read's reader gets a 404 or a 410 from is gone, and its
+        // note says so in the words the list above looks for; a wall (403, nothing, a page without the sentence) is not.
+        {
+          const cases: [string, string | null, boolean][] = [["404", null, true], ["410", null, true], ["403", null, false], ["000", null, false], ["406", null, false], ["200", "<p>another page</p>", false], ["404", "<p>a page</p>", false]];
+          const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([[m.listed_note(s,t,'2026-12-10','2026-12-09',h) for h in ('read in a browser','read with WebFetch')] for s,t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
+          const notes = py.status === 0 ? JSON.parse(py.stdout) as string[][] : [];
+          const isGone = (note: string) => /last seen/.test(note) && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(note);
+          forEvery("moved pages: a page listed as read in a browser or with WebFetch that answers 404 or 410 is listed as gone, and a wall is not", cases.map((c, i) => [...c, i] as const), ([status, text, gone, i]) =>
+            (!!notes[i] && notes[i].every(n => isGone(n) === gone && n.includes("2026-12-09"))) || `curl ${status}${text ? " with a page" : ""}: notes ${JSON.stringify(notes[i])}, want ${gone ? "gone" : "not gone"}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
+        }
         // the same day two reworded sentences (the Commission's deforestation dates, Montreal's occupancy permit) were
         // "not found" and their rows went quiet until a run rewrote them. A sentence the re-read doesn't find is
         // re-read at its page and rewritten, or its row stops claiming, before the log is committed.
