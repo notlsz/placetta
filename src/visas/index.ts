@@ -10,6 +10,7 @@ import { WORLD_COUNTRIES } from "./countries";
 import { HOLDS_A_COUNTRY, anyCountry, countryNamed } from "../geo/allCountries";
 import { I129_ID } from "../forms/visa";
 import { VISA_PORTAL_OF } from "../forms/visaPortals";
+import { US_STATE_NAMES } from "../forms/usplace";
 
 /** Countries the forms library doesn't name (it has no filings there yet) but a visa route here covers. */
 const MORE_COUNTRIES: { code: string; en: string; zh: string; names: RegExp }[] = [
@@ -37,6 +38,10 @@ export const visaCountryName = (code: string): Bi => {
 export function countryOf(place: string): string | undefined {
   const t = (place ?? "").trim();
   if (!t) return undefined;
+  // "Lebanon, PA 17042", "Holland, MI 49423", "Panama City, FL" and "Mexico, Maine" are US towns: until 2026-12-09 they
+  // were read as Lebanon, the Netherlands, Panama and Mexico, so a business there got that country's visa routes and a
+  // trademark owner there was told a US attorney must file for them
+  if (usTownNamedForCountry(t)) return "US";
   // "a work visa for New Mexico" asked about the US state, and was answered with Mexico's routes (2026-12-09): a name
   // that holds a country's and is somewhere else is no country's name here, as in the place reader
   const bare = t.replace(HOLDS_A_COUNTRY, " ");
@@ -54,6 +59,37 @@ export function countryOf(place: string): string | undefined {
   if (named) return named.code;
   if (p.codes.length) return "US";                        // a US state's name or postal code is a US place
   return undefined;
+}
+
+const US_STATES: [string, string][] = Object.entries(US_STATE_NAMES).map(([n, c]) => [c, n]);
+const STATE_CODE_OR_NAME = new RegExp(`^(?:(${US_STATES.map(([c]) => c).join("|")})\\.?|(${US_STATES.map(([, n]) => n.replace(/ /g, "\\s+")).join("|")}))(?:\\s+(\\d{5}(?:-\\d{4})?))?$`, "i");
+/** A place whose last part is a US state (its code or its name, with or without a ZIP) and whose town, the part before
+ *  it, names a country: a US town named for that country. "Batumi, Georgia" names no country before the state, so it stays abroad;
+ *  "Panama, PA" and "Malta, MT" with no ZIP name the country by its own code, so they stay that country. */
+function usTownNamedForCountry(t: string): boolean {
+  const s = t.replace(/[,\s]*\b(u\.?s\.?a?\.?|united states(?: of america)?)\s*$/i, "").trim();
+  let parts = s.split(",").map(x => x.trim()).filter(Boolean);
+  // no comma before the state: "Holland MI 49423" counts only with its ZIP
+  if (parts.length === 1) {
+    const m = /^(.+?)\s+([A-Za-z]{2})\.?\s+(\d{5}(?:-\d{4})?)$/.exec(s);
+    if (!m) return false;
+    parts = [m[1], `${m[2]} ${m[3]}`];
+  }
+  if (parts.length < 2) return false;
+  const last = STATE_CODE_OR_NAME.exec(parts[parts.length - 1]);
+  if (!last) return false;
+  const code = (last[1] ?? US_STATES.find(([, n]) => n.toLowerCase() === last[2].replace(/\s+/g, " ").toLowerCase())?.[0] ?? "").toUpperCase(), zip = !!last[3];
+  // the town is the part right before the state, a name of a few words: "a work visa for Canada, I'm in Dallas, TX" is
+  // a question, not an address, and keeps its country
+  const town = parts[parts.length - 2];
+  if (town.split(/\s+/).length > 4) return false;
+  const named = [...MORE_COUNTRIES, ...WORLD_COUNTRIES].find(c => c.names.test(town));
+  if (!named) return false;
+  // a state that is the named country's own code or name, with no ZIP, is the country ("Panama, PA", "Macau, MO",
+  // "Tbilisi, Georgia")
+  const own = named.code === code || (named.code === "MAC" && code === "MO") || named.names.test(parts[parts.length - 1])
+    || (named.code === "GE" && /^georgia$/i.test(parts[parts.length - 1]));
+  return zip || !own;
 }
 
 /** A nationality as people write it: "Chinese", "from China", "中国籍". */

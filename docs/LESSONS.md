@@ -8590,3 +8590,19 @@ translate them into all 32 languages before anyone visits.
 
 **Rule.** A language is ready when its pages are translated before the first visitor, measured live in several
 languages and scripts, not only the one that was reported.
+### 2026-12-09: a US town named for a country was read as that country, and a trademark owner whose address read as no country was told to file it themselves
+
+**What happened.** The bug hunt took 2ff7810f5's new trademark rule (an owner based abroad must be represented by a US
+attorney, 37 CFR 2.11) and asked where its "abroad" comes from. `countryOf` (src/visas/index.ts) reads a country's name
+before it asks whether a US state follows, so "Holland, MI 49423", "1 Elm St, Lebanon, PA 17042", "100 Main St, Mexico,
+MO 65265", "Panama City, FL 32401", "China Grove, NC 28023", "Jamaica, New York 11432" and 15 more were the Netherlands,
+Lebanon, Mexico, Panama, China and Jamaica: a business there got that country's visa routes (the visa start reads its
+home with `countryOf`), and a trademark owner there was told a US attorney must file for them. The other way round,
+`startTrademark` and the patent cover sheet took an address read as no country for the US (`?? "US"`), so an owner at
+"서울특별시 강남구 테헤란로 152" was told to file in their own USPTO account, and its cover sheet said "United States".
+
+**Mistake.** A place read by the first name in it, and a reader's "don't know" taken as the answer the caller hoped for.
+
+**Rule.** A US state written last (its code or name, with or without a ZIP) places the town before it in the US, unless
+it is that country's own code or name ("Panama, PA", "Macau, MO", "Tbilisi, Georgia"). Where a reader can't tell, the
+caller says both ways and lets the owner say which, never the cheaper one.

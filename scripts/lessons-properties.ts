@@ -1108,6 +1108,17 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const iso = (x?: string) => (x === "MAC" ? "MO" : x);
         const a = iso(countryNamed(n)?.code), b = iso(countryOf(n));
         return (a === iso(code) && b === iso(code)) || `${n}: the place reader says ${a}, the visa library ${b}, it is ${code}`; });
+      // Dec 9 (bug hunt): the visa reader took a US town named for a country, its state after it, as that country, so a
+      // business in "Holland, MI 49423" got the Netherlands' visa routes and a trademark owner in "Lebanon, PA 17042" was
+      // told a US attorney must file for them. The state after the town wins; the country's own code or name doesn't.
+      forEvery("world: a US town named for a country, its state written after it, is in the US; a country's own code or name after it is the country",
+        [["100 Main St, Mexico, MO 65265", "US"], ["Mexico, Maine", "US"], ["1 Elm St, Lebanon, PA 17042", "US"], ["Lebanon, TN 37087", "US"], ["Canada, KY", "US"], ["10 Main St, China, ME 04358", "US"],
+          ["Peru, IN 46970", "US"], ["Poland, OH 44514", "US"], ["Jordan, MN 55352", "US"], ["Cuba, NY 14727", "US"], ["Norway, ME 04268", "US"], ["Denmark, WI 54208", "US"], ["Panama City, FL 32401", "US"],
+          ["Panama City Beach, FL", "US"], ["Brazil, IN 47834", "US"], ["Holland, MI 49423", "US"], ["Holland MI 49423", "US"], ["China Grove, NC 28023", "US"], ["Jamaica, New York 11432", "US"],
+          ["England, AR 72046", "US"], ["Lebanon, PA 17042, USA", "US"],
+          ["Panama, PA", "PA"], ["Malta, MT", "MT"], ["Macau, MO", "MAC"], ["Tbilisi, Georgia", "GE"], ["Batumi, Georgia", "GE"], ["Panama City, Panama", "PA"], ["Kingston, Jamaica", "JM"],
+          ["Dublin, Ireland", "IE"], ["Mexico City, Mexico", "MX"], ["Perth, WA, Australia", "AU"], ["work visa in Mexico", "MX"]] as [string, string][],
+        ([p, want]) => { const got = countryOf(p); return got === want || `${p}: read as ${got}, it is ${want}`; });
       // Dec 3 (late): checking the research job against real government sites. What she reads has to be savable: a host under a
       // government's own namespace counts; an agent's, a law firm's or an encyclopedia's never does.
       forEvery("world: a government's own namespace counts as the agency's site, anywhere; a visa service, a law firm and a wiki never do",
