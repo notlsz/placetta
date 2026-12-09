@@ -7043,3 +7043,22 @@ it named. And Texas's food manufacturer license went to any food warehouse, Wisc
   statute's page turned our reader away), and whether a Texas food plant also needs the wholesale license; both stay on
   the plan, as for a food warehouse before. "Kitchen factory" and "Grill factory" still read as restaurants, as before.
 
+
+## 2026-12-09: memory recall split Spanish words at their accents and never matched Traditional Chinese
+
+**What happened.** Two new benchmark businesses (`scripts/memory-world-bench.ts`: a Hong Kong furniture factory in
+Traditional Chinese and English, a Mexico City taquería in Spanish) scored 71.4% where the US tea chain scored 100%.
+Recall's tokenizer read only `[a-z0-9]`, so "póliza" became "p" and "liza" and "Méndez" became "m" and "ndez"; the
+glossary held Simplified Chinese only, so 會計 never met 会计; "¿Cómo" was read as a name because a sentence was taken to
+start only after `. ! ?`; Spanish "el", "de", "nuestro" counted as shared words; and Chinese names weren't graph nodes
+because the name reader looked for capital letters.
+
+**Why.** Every bench case was one English-speaking US business. A rule tested in one language is only known to work in
+that one, and Placetta's owners write in Chinese (both scripts), Spanish and English.
+
+**Rules.**
+- Compare text through `fold()` (`src/odeliaMemory/fold.ts`): Traditional as Simplified, accents off. Keep and show it as
+  written.
+- A recall rule ships with a case in Traditional Chinese and one in Spanish, not just English
+  (`scripts/memory-world-bench.ts`). A tokenizer, stop list, name reader or glossary written for English is checked
+  against both before it counts as done.

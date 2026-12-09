@@ -96,6 +96,17 @@ held-out set scored 80.0% before any fix for it and 100% after; the second 83.3%
 after; the third, never tuned on, 45.5% with origin/main's recall and 100% after. Single-fact recall stays at 100%
 (held-out MRR 0.863). docs/LESSONS.md (2026-12-09, memory recall) says why only the third is the untouched number.
 
+**Other businesses and languages (second pass, 2026-12-09).** The first bench was one US tea chain in English.
+`scripts/memory-world-bench.ts` adds a Hong Kong furniture factory (Traditional Chinese and English, mixed) and a Mexico
+City taquería (Spanish), each its own memory. Its first set, written before it ran, scored 71.4% and showed five
+general gaps, all fixed by rule, not by case: Traditional Chinese folded to Simplified with OpenCC's single-character
+table (`src/odeliaMemory/fold.ts`, `t2s.generated.ts`, 18 KB; OpenCC is Apache-2.0), accents off Latin letters, Spanish
+and other function words, ¿ and ¡ starting a sentence, the gazetteer's cities as places (`citiesIn` in
+`src/geo/places.ts`), Spanish words and freight forwarders in the glossary. A fresh set written after those fixes and
+run once scored 93.3% (14 of 15); its one miss led to the last rule, a Chinese person (a common surname and a
+two-character name) as a graph node. All 95 multi-hop, update, point-in-time and abstention cases across the three
+businesses now pass, and single-fact recall stays at 100%.
+
 **What recall does now.** A fact kept for the Houston store doesn't answer a question about Phoenix, and a question
 about a place memory never heard of gets nothing but the pinned lines (abstention: "Say you don't know rather than
 guess, and ask."). "Who handles paperwork at our Houston landlord?" brings the landlord (Bayou Realty) and the memory
@@ -168,3 +179,5 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
 - 2026-12-09: memory and context (the section above). Multi-hop, point-in-time and abstention recall
   (`src/odeliaMemory/retrieve.ts`), `as_of` on `memory_recall` (`src/odeliaMemory/context.ts`), and the LongMemEval-style
   bench (`scripts/memory-longmem-bench.ts`, in `npm run test:agent`; `npm run bench:memory` prints it). No dependency.
+- 2026-12-09, second pass: memory in Traditional Chinese and Spanish (the paragraph "Other businesses and languages"
+  above). `fold()`, the OpenCC table, the gazetteer's cities, Chinese names as nodes, Spanish in the glossary.

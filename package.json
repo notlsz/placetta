@@ -36,7 +36,7 @@
     "test:eval": "esbuild scripts/eval/harness-test.ts --bundle --platform=node --format=esm --outfile=.eval-harness-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .eval-harness-test.mjs; s=$?; rm -f .eval-harness-test.mjs; exit $s",
     "test:extreme": "esbuild scripts/extreme-test.ts --bundle --platform=node --format=esm --outfile=.extreme-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .extreme-test.mjs; s=$?; rm -f .extreme-test.mjs; exit $s",
     "eval:live": "node scripts/live-eval.mjs",
-    "bench:memory": "esbuild scripts/memory-longmem-bench.ts --bundle --platform=node --format=esm --outfile=.mlb.mjs '--external:*.pdf?inline' --log-level=error && node .mlb.mjs; s=$?; rm -f .mlb.mjs; exit $s",
+    "bench:memory": "esbuild scripts/memory-longmem-bench.ts --bundle --platform=node --format=esm --outfile=.mlb.mjs '--external:*.pdf?inline' --log-level=error && esbuild scripts/memory-world-bench.ts --bundle --platform=node --format=esm --outfile=.mwb.mjs --log-level=error && node .mlb.mjs && node .mwb.mjs; s=$?; rm -f .mlb.mjs .mwb.mjs; exit $s",
     "eval:optimize": "node scripts/optimize.mjs",
     "test:optimize": "esbuild scripts/eval/optimize-test.ts --bundle --platform=node --format=esm --outfile=.optimize-test.mjs --log-level=error && node .optimize-test.mjs; s=$?; rm -f .optimize-test.mjs; exit $s",
     "test:smart": "esbuild scripts/smart-test.ts --bundle --platform=node --format=esm --outfile=.smart-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .smart-test.mjs; s=$?; rm -f .smart-test.mjs; exit $s",
