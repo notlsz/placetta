@@ -1,5 +1,5 @@
 import { B, type Bi, type Store, type Workspace, type LogKind } from "./model";
-import { daysFromNow, daysUntil } from "./time";
+import { daysFromNow, daysUntil, nDays } from "./time";
 
 /* Inspection readiness, every day: a score per store from what an inspector would look at, and the three
    numbers that show the value: opened on time, stayed open, no fines. */
@@ -81,8 +81,8 @@ export function valueOf(s: Store): { onTime: Bi; open: Bi; fines: Bi; good: [boo
     const late = Math.round((new Date(actual).getTime() - new Date(planned).getTime()) / 86_400_000);
     onTimeGood = late <= 0;
     onTime = s.stage === "open"
-      ? late <= 0 ? (late < 0 ? B(`Opened ${-late} days early`, `提前 ${-late} 天开业`) : B("Opened on schedule", "按期开业")) : B(`Opened ${late} days late`, `晚 ${late} 天开业`)
-      : late <= 0 ? (late < 0 ? B(`On track, ${-late} days early`, `进度正常，预计提前 ${-late} 天`) : B("On track", "进度正常")) : B(`${late} days behind plan`, `比计划晚 ${late} 天`);
+      ? late <= 0 ? (late < 0 ? B(`Opened ${nDays(-late)} early`, `提前 ${-late} 天开业`) : B("Opened on schedule", "按期开业")) : B(`Opened ${nDays(late)} late`, `晚 ${late} 天开业`)
+      : late <= 0 ? (late < 0 ? B(`On track, ${nDays(-late)} early`, `进度正常，预计提前 ${-late} 天`) : B("On track", "进度正常")) : B(`${nDays(late)} behind plan`, `比计划晚 ${late} 天`);
   }
   const g = s.grade?.letter;
   const openGood = s.value.closures === 0 && (s.stage === "opening" || g === "A");

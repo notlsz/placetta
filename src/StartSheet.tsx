@@ -3,7 +3,7 @@ import { B } from "./bi";
 import { useApp } from "./ctx";
 import { SetSheet } from "./SetUI";
 import { I, Select } from "./ui";
-import { daysFromNow } from "./time";
+import { daysFromNow, nDays } from "./time";
 import { renewable, sheetCountries, sheetPassports, startRenewals, startTrademark, startVisa, visaChoices, visaForm, type VisaWhere } from "./start";
 import { countryOf, visaCountryName, type Purpose } from "./visas";
 import "./start.css";
@@ -141,7 +141,7 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
                 <label>
                   <input type="checkbox" checked={sel.has(x.id)} onChange={e => { const n = new Set(sel); if (e.target.checked) n.add(x.id); else n.delete(x.id); setPicked(n); }} />
                   <span className="st-main"><b>{b(x.name)}</b><span>{[x.holder && b(x.holder), x.agency && b(x.agency)].filter(Boolean).join(zh ? "，" : ", ")}</span></span>
-                  <span className="st-meta">{x.days < 0 ? (zh ? `已过期 ${-x.days} 天` : `${-x.days} days late`) : (zh ? `${x.days} 天后` : `in ${x.days} days`)}</span>
+                  <span className="st-meta">{x.days < 0 ? (zh ? `已过期 ${-x.days} 天` : `${nDays(-x.days)} late`) : x.days === 0 ? (zh ? "今天" : "today") : x.days === 1 ? (zh ? "明天" : "tomorrow") : (zh ? `${x.days} 天后` : `in ${x.days} days`)}</span>
                 </label>
               </li>
             ))}

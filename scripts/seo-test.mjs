@@ -276,6 +276,23 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
     if (m.has(ti)) sameTitle.push(`${f} = ${m.get(ti)}`); else m.set(ti, f);
   }
   check("no two indexed guide pages in a language share a title", sameTitle.length === 0, `${sameTitle.length}: ${sameTitle.slice(0, 4).join(" | ")}`);
+  // Until Dec 9 (bug hunt): Los Angeles County's and Orange County's air permit pages shared a description; 40 Chinese
+  // form pages had a title with no Chinese in it, cut off after the form's long English name; and 102 form pages in each
+  // language said "Where it applies: ORC" (or LOU, SNHD, MOCO, JAL, EU, BD, CA-ON, CH-BE), a library code where a place's name goes.
+  const byDesc = { en: new Map(), zh: new Map(), hant: new Map() }, sameDesc = [], noHan = [], rawWhere = [];
+  for (const [f, h] of pages) {
+    if (!f.startsWith("site/guides/") || !f.endsWith(".html")) continue;
+    const w = (h.match(/<dt>(?:Where it applies|适用地区|適用地區)<\/dt><dd>([^<]*)<\/dd>/) ?? [])[1];
+    if (w !== undefined && /^[A-Z]{2,}(?:-[A-Z]{2,})?$/.test(w.trim())) rawWhere.push(`${f}: ${w}`);
+    if (/<meta name="robots" content="noindex/.test(h)) continue;
+    const lang = f.startsWith("site/guides/zh/") ? "zh" : f.startsWith("site/guides/zh-hant/") ? "hant" : "en";
+    const d = (h.match(/<meta name="description" content="([^"]*)"/) ?? [])[1], ti = (h.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? "";
+    if (d) { if (byDesc[lang].has(d)) sameDesc.push(`${f} = ${byDesc[lang].get(d)}`); else byDesc[lang].set(d, f); }
+    if (lang !== "en" && !/[\u4e00-\u9fff]/.test(ti.replace(/\s*\|\s*Placetta$/, ""))) noHan.push(f);
+  }
+  check("no two indexed guide pages in a language share a description", sameDesc.length === 0, `${sameDesc.length}: ${sameDesc.slice(0, 4).join(" | ")}`);
+  check("every indexed Chinese guide page's title has Chinese in it", noHan.length === 0, `${noHan.length}: ${noHan.slice(0, 4).join(" | ")}`);
+  check("a form page's \"Where it applies\" names the place, never its library code", rawWhere.length === 0, `${rawWhere.length}: ${rawWhere.slice(0, 4).join(" | ")}`);
   // Seven US states share a code with a country. Until Dec 7 California's filings read "Canada, national" on 632 pages.
   const CLASH = { california: "Canada", colorado: "Colombia", illinois: "Israel", massachusetts: "Morocco", delaware: "Germany", arkansas: "Argentina", idaho: "Indonesia" };
   const clashed = [...pages.keys()].filter(f => { const m = /^site\/guides\/states\/([a-z-]+)(?:\.html|\/)/.exec(f); return m && CLASH[m[1]] && pages.get(f).includes(`${CLASH[m[1]]}, national`); });

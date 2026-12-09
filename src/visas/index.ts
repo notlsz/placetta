@@ -7,7 +7,7 @@ import { proofCurrent } from "../plan/ask";
 import type { Cite } from "../sources";
 import { ADVISER_RULES, VISAS, type VisaProof, type VisaRoute } from "./routes";
 import { WORLD_COUNTRIES } from "./countries";
-import { anyCountry } from "../geo/allCountries";
+import { HOLDS_A_COUNTRY, anyCountry, countryNamed } from "../geo/allCountries";
 import { I129_ID } from "../forms/visa";
 import { VISA_PORTAL_OF } from "../forms/visaPortals";
 
@@ -37,17 +37,20 @@ export const visaCountryName = (code: string): Bi => {
 export function countryOf(place: string): string | undefined {
   const t = (place ?? "").trim();
   if (!t) return undefined;
-  const extra = MORE_COUNTRIES.find(c => c.names.test(t));
+  // "a work visa for New Mexico" asked about the US state, and was answered with Mexico's routes (2026-12-09): a name
+  // that holds a country's and is somewhere else is no country's name here, as in the place reader
+  const bare = t.replace(HOLDS_A_COUNTRY, " ");
+  const extra = MORE_COUNTRIES.find(c => c.names.test(bare));
   if (extra) return extra.code;
   // a name that holds another country's name ("North Korea", "South Sudan") is read before the shorter one
-  const longer = WORLD_COUNTRIES.slice(0, LONGER).find(c => c.names.test(t));
+  const longer = WORLD_COUNTRIES.slice(0, LONGER).find(c => c.names.test(bare));
   if (longer) return longer.code;
   const p = worldPlaces(t);
   if (p.country) return p.country.code;
   if (p.city) return p.city.country;
   if (US_NAMES.test(t)) return "US";
   // every other country a person can name (src/visas/countries.ts): understood as itself, never as the business's own
-  const named = WORLD_COUNTRIES.find(c => c.names.test(t));
+  const named = WORLD_COUNTRIES.find(c => c.names.test(bare));
   if (named) return named.code;
   if (p.codes.length) return "US";                        // a US state's name or postal code is a US place
   return undefined;
@@ -73,7 +76,10 @@ export function nationalityIn(text: string): { code?: string; rest: string } {
   for (const [re, code] of RESIDENTS) if (re.test(text)) return { code, rest: text.replace(re, " ") };
   const res = /\b([A-Z][A-Za-z .'-]{2,30}?)\s+(?:permanent\s+)?(?:residents?|citizens?|nationals?|passport(?:\s+holders?)?)\b/.exec(text);
   if (res) { const code = countryOf(res[1]); if (code) return { code, rest: text.replace(res[0], " ") }; }
-  for (const [re, code] of DEMONYMS) if (re.test(text)) return { code, rest: text.replace(re, " ") };
+  // "work in French Polynesia", "the British Virgin Islands": a demonym that opens a country's own name is where they
+  // will work, not who they are; taking "French" out left "Polynesia", which names nowhere (2026-12-09)
+  const where = countryNamed(text)?.code;
+  for (const [re, code] of DEMONYMS) if (re.test(text) && countryNamed(text.replace(re, " "))?.code === where) return { code, rest: text.replace(re, " ") };
   // any country in Chinese: "我是尼日利亚公民", "持肯尼亚护照", "巴西籍员工"
   const zh = /(?:我(?:们)?是|身为|作为|持有?)?([\u4e00-\u9fff]{2,10}?)(?:公民|国籍|籍|护照(?:持有人)?)/.exec(text);
   // "刚果民主共和国籍" is the DR Congo's 国 and its 籍: read the name with its 国 first, or the shortest match stops at

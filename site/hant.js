@@ -37,7 +37,9 @@
     if (conv) return Promise.resolve(conv);
     if (loading) return loading;
     loading = new Promise(function (ok, no) {
-      var go = function () { try { conv = window.OpenCC.Converter({ from: "cn", to: "tw" }); ok(conv); } catch (e) { no(e); } };
+      // OpenCC reads 天后 as a word (the goddess, as in Tin Hau), so "5 天后到期" (due in 5 days) kept its Simplified 后:
+      // after a number it is always "days later" (Dec 9, the Licenses card in 繁)
+      var go = function () { try { var base = window.OpenCC.Converter({ from: "cn", to: "tw" }); conv = function (v) { return base(v).replace(/(\d\s*)天后/g, "$1天後"); }; ok(conv); } catch (e) { no(e); } };
       if (window.OpenCC) return go();
       var s = document.createElement("script");
       s.src = (window.PLACETTA_HANT_BASE || "/") + "vendor/opencc-cn2t.js";

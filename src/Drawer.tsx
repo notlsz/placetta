@@ -1,4 +1,5 @@
 import { checkAddress, RULE_LABEL } from "./forms/addressCheck";
+import { docsMissing, shortName as stepShort, waitLine, waitsOn } from "./turn";
 import { FilingChargeSection } from "./FilingCharge";
 import { canFill, onlineOnly, ONLINE_ONLY } from "./forms/canFill";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -219,10 +220,14 @@ function AppComments({ a }: { a: Application }) {
 type StepState = "done" | "now" | "next" | "blocked";
 /** Every step from prepared to issued, live: the application's status, its checklist and the filing team's record. */
 function Progress({ a }: { a: Application }) {
-  const { b, lang, ws, cloud, openApproval } = useApp();
+  const { b, lang, ws, cloud, openApproval, openApp } = useApp();
   const zh = lang === "zh";
   const f = cloud?.filings.find(x => x.app_id === a.id && x.status !== "canceled");
-  const missing = a.checklist.filter(c => c.state === "missing").length, empty = a.fields.filter(x => !x.value).length;
+  // a row that is another step's result (the company formed, for the EIN) is not a document: it is counted apart and
+  // named, with the step it waits on one tap away (Dec 9: the founder's EIN read "1 document still needed" with every
+  // answer in, while it waited on the LLC's articles, which were not started)
+  const missing = docsMissing(a).length, empty = a.fields.filter(x => !x.value).length;
+  const before = waitsOn(a, ws.apps), wait = waitLine(a, ws.apps), firstWait = before[0];
   const prepAt = [...ws.audit].reverse().find(x => x.object.en === a.name.en)?.at;
   const appr = ws.approvals.find(x => x.app === a.id && x.kind === "file");
   const pay = ws.approvals.find(x => x.app === a.id && x.kind === "pay");
@@ -240,7 +245,10 @@ function Progress({ a }: { a: Application }) {
     { k: "you", s: past(["ready", "filing", "review", "approved"]) || (!missing && !empty) ? "done" : "now",
       t: zh ? "资料与文件" : "Answers and documents",
       d: past(["ready", "filing", "review", "approved"]) || (!missing && !empty) ? (zh ? "已齐全" : "Complete") : [missing ? (zh ? `还差 ${missing} 份文件` : `${missing} document${missing === 1 ? "" : "s"} still needed`) : "", empty ? (zh ? `${empty} 项信息待填` : `${empty} answer${empty === 1 ? "" : "s"} still needed`) : ""].filter(Boolean).join(zh ? "，" : ", ") },
-    { k: "approve", s: past(["filing", "review", "approved"]) || !!f ? "done" : st === "ready" ? "now" : "next",
+    ...(firstWait && wait && !past(["filing", "review", "approved"]) && !f ? [{ k: "waits", s: (!missing && !empty ? "now" : "next") as StepState,
+      t: zh ? "等前一步完成" : "The step before it", d: b(wait),
+      act: { l: firstWait.status === "todo" ? (zh ? `开始办理${stepShort(firstWait).zh}` : `Start the ${stepShort(firstWait).en}`) : (zh ? "打开那一步" : "Open that step"), go: () => openApp(firstWait.id) } }] : []),
+    { k: "approve", s: past(["filing", "review", "approved"]) || !!f ? "done" : st === "ready" && !before.length ? "now" : "next",
       t: zh ? "您批准提交" : "You approve the filing", d: f ? (zh ? `已于 ${day(f.approved_at)} 批准` : `Approved ${day(f.approved_at)}`) : undefined,
       act: appr ? { l: zh ? "查看并批准" : "Review and approve", go: () => openApproval(appr.id) } : undefined },
     { k: "team", s: past(["review", "approved"]) || f?.status === "submitted" ? "done" : st === "filing" || (f && ["requested", "in_progress", "needs_info"].includes(f.status)) ? (pay || f?.agent_state === "needs_you" ? "blocked" : "now") : "next",

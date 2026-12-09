@@ -4,11 +4,11 @@
 // person presses Start, so the first screen already shows the plan. Each row is marked preview; Odelia verifies it
 // against the agency's current source when the plan starts (src/live.ts), keeping the ids.
 // Pure functions: Root.tsx writes the result into the new workspace; the tests call it directly.
-import { worldPlaces } from "../forms/world";
+import { usTerritory, worldPlaces } from "../forms/world";
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { NOT_FOOD_PLACE, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -19,7 +19,7 @@ import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace }
 import { publishedDays } from "../plan";
 import { openingPath } from "../smart";
 import { daysFromNow } from "../time";
-import { nextRenewal, PROJECTED_RENEWAL, renewalCycle } from "../renewal";
+import { cycleOf, nextRenewal, PROJECTED_RENEWAL, reportOf } from "../renewal";
 import { alsoFor, haveOf, type AlsoRow } from "./also";
 import type { Have } from "../forms/lifecycle";
 
@@ -144,12 +144,17 @@ export const stateName = (code: string): { en: string; zh: string } | undefined 
 /** The two-letter state in "Flushing, NY", "Columbus, Ohio 43215" or "俄亥俄州哥伦布". */
 export function stateOf(where: string): string | undefined {
   const t = where.trim();
+  // a US territory is in no state: "Florida, Puerto Rico" is a town there (src/forms/world.ts, usTerritory)
+  if (usTerritory(t)) return undefined;
   const m = /,\s*([A-Za-z]{2})\.?(\s+\d{5}(-\d{4})?)?\s*$/.exec(t);
   if (m && STATES[m[1].toUpperCase()]) return m[1].toUpperCase();
   const w = t.toLowerCase();
   if (/district of columbia|washington,?\s*d\.?c\b|华盛顿特区/.test(w)) return "DC";
-  for (const [code, s] of Object.entries(STATES)) if (code !== "DC" && (new RegExp(`\\b${s.en.toLowerCase()}\\b`).test(w) || t.includes(s.zh))) return code;
-  return undefined;
+  const hits = Object.entries(STATES).filter(([code, s]) => code !== "DC" && (new RegExp(`\\b${s.en.toLowerCase()}\\b`).test(w) || t.includes(s.zh)));
+  // a state whose name is only part of another's named here isn't named: "West Virginia" holds Virginia, 阿拉斯加州 and
+  // 内布拉斯加州 hold 加州 (until 2026-12-09 each was read as the shorter one)
+  const own = hits.filter(([, s]) => !hits.some(([, o]) => o !== s && (o.en.toLowerCase().includes(s.en.toLowerCase()) || o.zh.includes(s.zh))));
+  return (own[0] ?? hits[0])?.[0];
 }
 /** The city in "Flushing, NY 11354" or "100 W Main St, Alhambra, CA 91801" (never the street). */
 const cityOf = (where: string) => { const c = usPlace(where).city; if (c) return c; const first = where.split(",")[0].replace(/\d{5}(-\d{4})?/g, "").trim(); return /^\d/.test(first) ? "" : first; };
@@ -279,22 +284,28 @@ export const mobileFood = (what: string) => MOBILE.test(simp(what));
  *  was told to get a buildout permit and a certificate of occupancy, and so was a freelancer working from home. A
  *  nursing home's or a funeral home's kitchen is no home kitchen, "home cooking" is a kind of food, and "home-based care"
  *  is care given in the patient's home. */
-const AT_HOME = /\bcottage (?:food|bak(?:er|ers|ery|eries|ing)|kitchens?)\b|(?<!\b(?:nursing|care|retirement|funeral|group|mobile|tiny|model|rest|open|show) )\bhome[- ](?:based\b(?! (?:health|nursing|hospice|therapy|primary|medical|senior|elder|patient)\b| care\b)|day ?care\b|bak(?:er|ers|ery|eries|ing)\b|kitchens?\b(?! (?:stores?|shops?|supply|supplies|goods|ware|remodel\w*|design\w*|cabinets?|showrooms?)\b))|\bhome(?:bak(?:er|ery|ing))\b|\b(?:from|out of|in) (?:my|our|her|his|their) (?:own )?(?:home|house|apartment)\b(?! (?:towns?|country|state|city)\b)|\b(?:works?|working|run|runs|running|operat\w*|based|from) (?:from|out of|at) home\b|(?<!\baway )\bfrom home\b(?! (?:depot|goods|improvement|decor)\b)|\bmicroenterprise home kitchen\b|家庭烘焙|家庭厨房|自家厨房|私房(?:烘焙|蛋糕|甜品|菜)|在家(?:做|烘焙|烤|制作|办公|工作|经营|开)|居家(?:经营|办公|创业)/i;
-export const atHome = (what: string) => AT_HOME.test(simp(what));
+const AT_HOME = /\bcottage food\b|(?<!\b(?:nursing|care|retirement|funeral|group|mobile|tiny|model|rest|open|show) )\bhome[- ](?:based\b(?! (?:health|nursing|hospice|therapy|primary|medical|senior|elder|patient)\b| care\b)|day ?care\b)|\b(?:from|out of|in) (?:my|our|her|his|their) (?:own )?(?:home|house|apartment)\b(?! (?:towns?|country|state|city)\b)|\b(?:works?|working|run|runs|running|operat\w*|based|from) (?:from|out of|at) home\b|(?<!\baway )\bfrom home\b(?! (?:depot|goods|improvement|decor)\b)|\bmicroenterprise home kitchen\b|在家(?:做|烘焙|烤|制作|办公|工作|经营|开)|居家经营|居家创业/i;
+/** Words that name a kind of home kitchen or home office, and that a shop or a restaurant also takes as its name or its
+ *  goods: "The Cottage Kitchen" café, "Mama's Home Kitchen" restaurant, a home bakery supply store, a 私房菜馆 (a
+ *  private-kitchen restaurant) or a 居家办公用品店 (a home office supplies shop). Until Dec 9 each was read as run from
+ *  home and lost its building's steps. They count only where the words name no premises (STOREFRONT). */
+const AT_HOME_NAMED = /\bcottage (?:bak(?:er|ers|ery|eries|ing)|kitchens?)\b|(?<!\b(?:nursing|care|retirement|funeral|group|mobile|tiny|model|rest|open|show) )\bhome[- ](?:bak(?:er|ers|ery|eries|ing)\b|kitchens?\b(?! (?:stores?|shops?|supply|supplies|goods|ware|remodel\w*|design\w*|cabinets?|showrooms?)\b))|\bhome(?:bak(?:er|ery|ing))\b|家庭烘焙|家庭厨房|自家厨房|私房(?:烘焙|蛋糕|甜品|菜)|居家办公/i;
+const STOREFRONT = /\b(?:restaurants?|cafes?|diners?|bistros?|eatery|eateries|grill|brasserie|supply|supplies|showrooms?|outlets?|storefronts?)\b|\bcafés?(?![a-zà-ÿ])|(?<!\b(?:online|etsy|web|ebay|amazon|instagram|shopify) )\b(?:stores?|shops?)\b|餐厅|餐馆|饭店|饭馆|菜馆|酒楼|食府|用品|门店|店(?!铺?(?:在|开在)?网)/i;
+export const atHome = (what: string) => { const w = simp(what); return AT_HOME.test(w) || (AT_HOME_NAMED.test(w) && !STOREFRONT.test(w)); };
 /** What it is says it sells a professional service and no goods: a law firm, an accountant or bookkeeper, a consultant,
  *  a recruiter, an insurance or real estate agency, a financial adviser, a translator or a tutor ("律师事务所", "会计事务所",
  *  "代账", "咨询公司", "猎头"). Until Dec 9 each was planned as a shop: California's seller's permit, which CDTFA issues to
  *  those who "sell or lease tangible personal property", Prop 65 product warnings, and the EU's product safety operator.
  *  A business that names goods besides ("consulting and equipment sales", "tutoring and books") still sells goods. */
 const SERVICES_ONLY = /\b(?:law (?:firm|office|practice)s?|attorneys?(?: at law)?|lawyers?|legal services|accounting (?:firm|practice|services|office)s?|accountants?|cpa(?: firm)?|bookkeep(?:ing|ers?)|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|(?:management |business |strategy |hr |it )?consult(?:ing|ancy|ancies|ants?)\b|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm)|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|real estate (?:agency|agents?|brokerage|brokers?|office)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?\b)|律师事务所|律所|会计事务所|会计师事务所|代账|代理记账|咨询公司|咨询服务|管理咨询|猎头|保险代理|房产中介|地产中介|翻译公司|补习|家教/i;
-const SELLS_GOODS = /\b(?:shops?|stores?|retail\w*|boutiques?|sells?|selling|sales|products?|goods|supplies|equipment|merchandise|books?|software|apps?|e-?commerce|online store|import\w*|wholesal\w*|distribut\w*|manufactur\w*|food|restaurants?|cafe|bakery)\b|商店|门店|零售|销售|产品|商品|批发|进口|餐/i;
-export const servicesOnly = (what: string) => { const w = simp(what); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(w); };
+const SELLS_GOODS = /\b(?:\w*(?<!work|photo)shops?|\w*stores?|retail\w*|boutiques?|sells?|selling|sales|products?|goods|supplies|equipment|merchandise|(?:text|note|work|e|story|comic|cook|picture)?books?|software|apps?|e-?commerce|online store|import\w*|wholesal\w*|distribut\w*|manufactur\w*|food|restaurants?|cafe|bakery)\b|商店|门店|零售|销售|产品|商品|批发|进口|餐|店|卖|售/i;
+export const servicesOnly = (what: string) => { const w = simp(what); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(ownWords(w)); };
 /** A step that already permits a vehicle or a pitch: where the library lists one, the row naming who to ask is left out. */
 const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;
 /** What it is says it bakes bread, cakes or pastry for sale. */
 export const bakes = (what: string) => /\bbaker(y|ies)\b|\bbak(es?|ing)\b|\bbread\b|\bpastr(y|ies)\b|\bcakes?\b|\bpatisserie\b|烘焙|面包|蛋糕|饼店|西饼|糕点/i.test(what);
 /** What it is says it imports what it sells. */
-export const imports = (what: string) => /\bimport(s|er|ers|ing)?\b|进口|跨境/i.test(what);
+export const imports = (what: string) => /\bimport(s|er|ers|ing)?\b|进口|跨境/i.test(ownWords(what));
 /** What it is says it puts tables outside: "café with a terrace", "outdoor seating", "露台". */
 export const terrace = (what: string) => /\bterrace\b|\bterrasse\b|outdoor (seating|tables)|sidewalk (cafe|café|seating|tables)|pavement (cafe|café|tables)|patio|露台|外摆/i.test(what);
 
@@ -387,7 +398,10 @@ function generic(g: GenericRow, today: string): Application {
  *  food too (FDA registers it; CPSC's certificate isn't for it). Whole words, and never a furniture brand: "teak", a
  *  "coffee table" or a "tea cabinet" isn't food. The instant plan and find_official_forms read it the same way. */
 export function dealsInFood(what: string, segment: Segment = segmentOf(what)): boolean {
-  if (NOT_FOOD_PLACE.test(simp(what).toLowerCase())) return false;
+  if (onlyNamesFood(what, part => foodWords(part, segmentOf(part)))) return false;
+  return foodWords(what, segment);
+}
+function foodWords(what: string, segment: Segment): boolean {
   return segment === "restaurant" || FOOD_GOODS.test(what) || (/\bmarkets?\b/i.test(what) && !OTHER_MARKET.test(what))
     || (!FURNITURE.test(what) && /\b(teas?|coffees?|beverages?|drinks?|juices?|candy|candies|confectionery|spices?|sauces?|seasonings?|noodles?)\b|茶|咖啡|饮料|饮品|糖果|调料|酱/i.test(what));
 }
@@ -796,7 +810,11 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const kinds = kindsOf(what).filter(k => segment === "restaurant" || ((segment !== "warehouse" || (!!needs.manufactures && FURNITURE_KINDS.includes(k))) && (FURNITURE_KINDS.includes(k) || SECTOR_KINDS.includes(k))));
   const withheld: string[] = [];
   const near: Record<NonNullable<KindFact["about"]>, Role[]> = { food: ["food", "plan", "license"], plan: ["plan", "building", "food"], building: ["building", "plan", "food"], license: ["license", "food"] };
-  const facts: PlanFact[] = kindFactsAt(kinds, places, needs).flatMap(k => {
+  // a fact about buying or leasing the site itself (CFIUS, a state's land rule for a foreign buyer) holds for a
+  // furniture warehouse too: it buys or leases land like any other segment
+  const siteKinds = segment === "warehouse" ? kindsOf(what).filter(k => FURNITURE_KINDS.includes(k)) : [];
+  const siteFacts = siteKinds.length ? kindFactsAt(siteKinds, places, needs).filter(k => k.site) : [];
+  const facts: PlanFact[] = [...kindFactsAt(kinds, places, needs), ...siteFacts.filter(k => !kinds.some(x => k.kinds.includes(x)))].flatMap(k => {
     const seen = proofCurrent(k.proof, today);
     if (!seen) { withheld.push(k.id); return []; }
     const app = (k.form ?? []).map(id => apps.find(a => a.official === id)).find(Boolean) ?? (k.about ? near[k.about].map(x => byRole.get(x)).find(Boolean) : undefined);
@@ -821,11 +839,14 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // scheduleRenewals then replaces it with the date counted from that day)
     for (const r of rows) {
       if (r.a.abstain) continue;
-      const c = renewalCycle(r.a.renews?.en);
+      const c = cycleOf(r.a.renews);
       if (!c) continue;
       const name = r.a.name.en.replace(/^Application for (Registration as a |)/, "");
+      // a company's recurring report is filed, not renewed ("Annual Report: Every year"): named as itself
+      const rep = reportOf(r.a.renews?.en), repZh = reportOf(r.a.renews?.zh);
       deadlines.push({ id: PROJECTED_RENEWAL + (r.f?.id ?? r.a.id), date: nextRenewal(opening, c), kind: "renewal", app: r.a.id, agency: r.a.agency,
-        title: B(`Renew: ${name} (counted from the target opening)`, `续办：${r.a.name.zh}（按目标开业日推算）`) });
+        title: rep ? B(`File: ${rep.name}, ${name} (counted from the target opening)`, `提交：${repZh?.name ?? rep.name}，${r.a.name.zh}（按目标开业日推算）`)
+          : B(`Renew: ${name} (counted from the target opening)`, `续办：${r.a.name.zh}（按目标开业日推算）`) });
     }
   }
 

@@ -11,7 +11,7 @@
 // Every ask is a row in odelia_chases, claimed before it goes, so two runs of the monitor never ask twice. Asks go out on
 // weekdays only (the stores' own day). Pure apart from the io it's handed; tested in initiative_test.ts.
 // @deno-types="../_shared/opening.d.ts"
-import { chaseMail, contactsOf, MAX_ASKS, morning, newToken, normalizeState, noticeKey, oneTap, standingNotice, weekday, type ChaseLog, type Chase, type Move, type RenewalPrep } from "../_shared/opening.js";
+import { chaseMail, contactsOf, MAX_ASKS, morning, newToken, normalizeState, noticeKey, oneTap, standingNotice, weekday, type ChaseLog, type Chase, type Move, type RenewalPrep, type Unblocked } from "../_shared/opening.js";
 
 type Bi = { en: string; zh: string };
 export type Update = { workspace_id: string; kind: "agent"; title: Bi; body?: Bi; app_id?: string | null; dedupe: string };
@@ -55,7 +55,9 @@ export async function initiative(ws: string, name: string, state: unknown, today
   let sent = 0;
   if (mode !== "plan") {
     for (const mv of m.moves) {
-      if (mv.kind === "renewal") {
+      if (mv.kind === "renewal" || mv.kind === "unblocked") {
+        // a renewal got ahead of, and a step whose earlier steps are done carried on to the owner's approval: each
+        // claimed once (a renewal per date, a step per week), so two monitor runs never start it twice
         if (!o.canStart) continue;
         if (await io.claimPrep(ws, mv.key, mv.date)) { started.push(mv); later.push(mv); }
         continue;
@@ -123,7 +125,15 @@ export async function sendHeldAsks(io: SendIO, limit = 20): Promise<{ sent: numb
 
 const lower = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+ [A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 /** The prompt and title for a move a run starts: drafting an ask for approval, or getting ahead of a renewal. */
-export function movePrompt(mv: Chase | RenewalPrep): { prompt: string; title: Bi } {
+export function movePrompt(mv: Chase | RenewalPrep | Unblocked): { prompt: string; title: Bi } {
+  if (mv.kind === "unblocked") {
+    const mid = (x: string) => (/^[A-Z][a-z]/.test(x) && x.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).length <= 1 ? x.charAt(0).toLowerCase() + x.slice(1) : x);
+    const after = mv.after.map((x) => `the ${mid(x.en)}`).join(" and ");
+    return {
+      title: mv.title,
+      prompt: `The ${mid(mv.name.en)} (application ${mv.app}) waited on ${after}, which ${mv.after.length === 1 ? "is" : "are"} now done, and every answer and document it needs is in. Carry it on: re-read the agency's current requirements for it, check its answers against them, and put it up for the owner's approval with request_filing_approval. If something is wrong or missing, say exactly what with ask_owner instead. File, pay and send nothing yourself.`,
+    };
+  }
   if (mv.kind === "renewal") {
     return {
       title: mv.title,

@@ -5842,6 +5842,45 @@ entry in the log and the checks; a full read drops what left the library" (fails
 - After any re-read, look at `git diff --stat` on `proof-log.json` and `proofChecks.json`: a new proof adds about ten
   lines to one and one line to the other.
 - A quote is under 25 words (`test:invariants`); cut the sentence at its condition, not mid-clause.
+## 2026-12-09 (evening): the merged re-read still lost 363 entries, one of each pair quoting the same sentence (caught before any commit)
+
+**What happened.** The autonomy builder read its two new proofs (San Francisco's grease page, `kind:sf-grease-*`) with
+`proof-read.py` against the real files, as the lesson above says. `git diff --stat` showed the log 4,253 lines shorter:
+2,443 entries became 2,080. Committed, 363 ids (a form and a kind's note quoting one sentence, a form and its fee, a
+life item and the form it is) would have lost their entry in the log.
+
+**Why.** The morning's fix merged the right way but was handed the wrong list: `main` kept the old log as a dict keyed by
+page and sentence, so every pair sharing one sentence was already one entry before `merged` saw it. The property tested
+`merged` alone, with a log in which no two entries shared a sentence, so it held.
+
+**The guard.** `main` hands `merged` the old log as read from disk, and `merged` keys entries by id, page and sentence.
+`test:lessons`: "re-read: a read of one proof, run for real, keeps every entry of the log, two ids quoting one sentence
+included" runs the script end to end on a temporary log (fails at the morning's version: 11 entries of 12).
+
+**Rules.**
+- A property for a script's guard runs the script the way it is run, not only the function the fix touched.
+- The rule above stands, with a number: a new proof adds one entry; any other change in the entry count is a loss.
+
+## 2026-12-09 (evening): two kind facts put agent-run 900 bytes over its 4.6 MB line (CI red on main for one push)
+
+**What happened.** 73278f502 added San Francisco's two grease facts to src/forms/kinds.ts. CI's functions job
+(`scripts/function-size.mjs`) found agent-run at 4.60 MB, over its 4.6 MB line, by about 900 bytes. The deploy itself
+went through (Supabase refuses at 5 MB). `scripts/push.sh` had passed: `test:ci-local` runs CI's `npm run test:*` steps,
+and the size check is a `node` step in the functions job that needs deno, so it never ran before the push.
+
+**Why.** kinds.ts held 70 KB of facts as code: it imported two link constants from sectors.ts and furniture.ts and
+held kindsOf beside the data, so the build's ts-data packer (2026-12-04) never packed it, and every fact added its full
+text to the server copy.
+
+**The fix.** The facts moved to src/forms/kindFacts.ts, which imports only ../bi (its seven shared links copied, with a
+test:plan check that each still equals its original); kinds.ts keeps kindsOf and kindFactsAt. The build packs it:
+agent-run is 4.56 MB.
+
+**Rules.**
+- A change that adds data reachable from Odelia's server runs `npm run build:agent` and `node scripts/function-size.mjs`
+  (deno needed) before the push; push.sh's checks don't include it.
+- A table of facts lives in a file whose only run-time import is ../bi; code that reads it lives beside it, not in it.
+
 ## 2026-12-09: Finances' foot row sat half under the chat bar on every desktop screen, and two cards were cut by 12px
 
 **What happened.** At 1280×800 and 1440×900 the three cards along the foot of Finances' start showed only a strip
@@ -6185,7 +6224,6 @@ pull requests for a person to review, and nothing told anyone they were waiting.
 - Work the founder asked for ships to main (through `scripts/push.sh`) or ends in an open pull request whose first line
   says what it waits on. A pushed branch alone is not shipped.
 - A session's final report names anything it left on a branch, by branch name.
-
 ## 2026-12-09: Miami Beach was given the City of Miami's steps
 
 **What happened.** A town whose name holds another place's name was planned as that place. Miami Beach, Miami Gardens
@@ -6211,4 +6249,453 @@ own, and the town table itself held 14 of Miami-Dade's 34 cities.
   page said DuPage and Will.
 - A check of every town against every city is built once, from an index, not on the first read of a place (it had
   added 36 ms to the first plan after load).
+## 2026-12-09: the self-improvement plan called three built parts of Odelia missing (caught before merge)
+
+**What happened.** docs/SELF-IMPROVEMENT.md listed, as gaps to build, lessons shared across customers, a requirements
+check before approval and reading agency PDFs. All three were already in the code: `src/learning.ts` and
+`src/selfLearn.ts` (and portal skills shared by every workspace), `src/smart.ts` `preflight` with the filer's review-page
+compare, and pdftotext in the nightly re-read with web_fetch at run time. Found the same night, before anything was
+built on those three, when each was read before building it.
+
+**Why.** The plan was written from searches for the outside projects' names (Stagehand, Langfuse, GEPA, Docling) and a
+few of their words. Placetta names the same things in its own words ("the network", "fix lessons", "preflight", "the
+re-read"), so the searches came back empty and empty was read as missing.
+
+**Rules.**
+- Before writing that Odelia lacks something, search for what it does in Placetta's words (learn, lesson, check,
+  before approval, PDF, re-read) and read the headers of the files under `src/`, `worker/filer/src/` and
+  `scripts/eval/` that come up. Name the file that has it, or the searches that found nothing.
+- A plan's "missing" is a claim like any other: it carries what it was checked against.
+
+## 2026-12-09: the words that tell one kind of filing from another matched inside other words (caught before any commit)
+
+**What happened.** The kind patterns for unseen portals (`worker/filer/src/nearest.ts`) passed their tests, then a run
+over all 1,433 forms in the registry found four false matches: Monterrey's "Visto bueno de Protección Civil" (an
+approval) read as a visa, "Fire risk assessment (no sign-off...)" as a sign permit, Houston's "Buildout permit (...
+for the space)" as a spa licence, and China's 食品经营许可证, named "Food business license", as a business tax.
+
+**Why.** The tests were titles written for the patterns, so they only held what the patterns already got right. A
+pattern with no word boundary at its end ("spa") matched the start of longer words, and a broad kind listed before a
+narrow one ("business license" before "food") took titles that named both.
+
+**Rules.**
+- A word list that sorts titles runs over the whole registry before it ships, and every false match it finds becomes a
+  test (`test/nearest.test.ts`, "the false matches the registry scan found stay fixed").
+- A short word in a pattern ends with a word boundary; the narrower kind is listed before the broader one.
+
+## 2026-12-09: the filer's test runs listed 29 to 81 of one file's 81 tests, and could fail without naming the test
+
+**What happened.** Found while counting a run's tests after adding some: the filer suite reported 423 tests one run and
+424 the next, with new tests added in between. `derive.test.ts` alone, run six times the same way, listed 29, 34, 35, 40,
+50 and 81 of its 81 tests, always with exit 0 when they passed. A test made to fail at the end of a copy of the file
+failed the run every time (exit 1), but its name was missing from four of six reports. In production since this
+morning's fix for the hung filer job (the entry above it), in CI and in `npm test`.
+
+**Why.** `--test-force-exit` exits each test file's own process as soon as its tests finish, and that cut off the report
+the process was still writing back to the runner. The tests ran; their lines were lost. With the tests in one process
+(`--experimental-test-isolation=none`) the forced exit comes after every report is written: 443 of 443 listed.
+
+**Rules.**
+- A command that runs several test files with `--test-force-exit` also runs them in one process
+  (`--experimental-test-isolation=none`); the lessons property checks every such command (worker/filer `npm test` and
+  ci.yml's).
+- After adding tests, check that the run's count went up by as many. A count that falls means reports are being lost.
+
+
+## 2026-12-09: the founder's EIN, filled in full, said a document was still missing
+
+**What happened.** On his own plan (a hot pot restaurant, 19 licenses, in Chinese) the founder filled in the EIN and
+the drawer still read "資料與文件還差 1 份文件" (one document still missing). He was stuck there: nothing he could
+upload would clear it.
+
+**Why.** The EIN's one open checklist row was not a document. It was a dependency, "Company formed", waiting on the
+Articles of Organization (California LLC), and the drawer counted every open row as a document. The Articles were not
+started, and the list put them last of eleven under "Not started", sorted by status: the step five others waited on
+looked like the least urgent thing on the page.
+
+**Rules.**
+- A dependency row is a step, never a document: it reads "Waits on <that step>, <its state>", with a button to that
+  step (`src/turn.ts` `waitsOn`, `waitLine`; the drawer's "The step before it").
+- A license whose only open rows are dependencies shows "Waiting", not "Needs you" (`shownStatus`).
+- An owner's to-do is ranked by what unblocks what: a date first, then what the opening needs, then a quick yes, then
+  how many steps wait on it (`focus`); the step five others wait on comes first and says so.
+- A step whose earlier steps the agency approved, with every answer and document in, is carried on by Odelia herself:
+  the morning puts it up for approval ("unblocked", `src/initiative.ts`), claimed once a week, never filed or paid.
+
+## 2026-12-09: Settings took a quarter of a second to change category
+
+**What happened.** The founder: "real time no lag". Measured from a click to the new category painted: Connections
+260 to 410 ms, General about 120 ms.
+
+**Why.** Each category was rendered the moment it was opened, so every switch was a first render of a large tree.
+
+**Rules.**
+- A list that switches panes renders its panes ahead (on hover, focus and press, then the rest when the page is idle),
+  and switching shows one and hides the others. After: 12 to 77 ms.
+- Wide, the row the pointer rests on opens (the founder: "hover to select"), but only after the pointer stops for
+  70 ms and still holds it a frame later, so a sweep down the list, or across it to the page, opens nothing on the way.
+- "Side by side" is measured on boxes that are drawn: a list hidden on a phone has zero width, and zero is not beside
+  anything (the QA walk's first hover check took a hidden list for a wide one).
+
+## 2026-12-09: the Licenses focus folded the License report away with the list
+
+**What happened.** The new focus view hid the full list until "See all" is pressed, and the cost line and the License
+report button went with it. `npm run test:crash` failed: "Licenses has no License report button".
+
+**Why.** The two lived in the list's footer, inside the block the focus folds.
+
+**Rule.** When a view folds content away, what belongs to the page (what it costs, the report of all of it) stays
+outside the fold.
+
+## 2026-12-09: in 繁, "due in 5 days" kept a Simplified character
+
+**What happened.** The new Licenses card read "5 天后到期" with 繁 chosen: every other word on it was Traditional, and
+后 should have been 後. The same slip was on every "in N days" in the app (the Dates tab, the drawers).
+
+**Why.** OpenCC converts phrase by phrase, and 天后 is a phrase of its own (the goddess, as in Hong Kong's Tin Hau), which
+it leaves as it is.
+
+**Rule.** After a number, 天后 is "days later": both converters (`site/hant.js`, `src/hantText.ts`) write 天後 there, and
+leave 天后 alone everywhere else.
+## 2026-12-08: CFIUS reached only a foreign buyer of China-made furniture, and a foreign-owned furniture warehouse got no land rule (bug hunt)
+
+**What happened.** 02b463c63 added three facts about buying land: CFIUS review near a military base, Florida's 692.204
+and Texas's S.B. 17, each keyed on the kind "china", which `furnitureOrigin` sets when the words say the furniture is
+made in China. 91776e7e7 then held them to a company formed or owned abroad (`ownedAbroad`), so a US-owned showroom of
+China-made sofas no longer hears of them. Two gaps were left. CFIUS reviews any foreign buyer near a base, yet reached
+only one whose words say China: a German-owned importer of any other furniture never heard of it. And a foreign-owned
+furniture warehouse, the segment most likely to buy a site, got none of the three: the plan drops every furniture fact
+for a warehouse because it doesn't label or sell goods. (The facts didn't show when this was found: their quotes weren't
+in the read log, so they failed closed until the December 9 re-read, c2fae8191, logged them.)
+
+**The mistake.** A rule about who buys was keyed on what the buyer sells, and a rule about the site was dropped with the
+facts about the goods.
+
+**The rule.** A rule about the buyer holds for every kind of business it is about (CFIUS: any furniture business owned
+or formed abroad), and a fact about buying or leasing the site itself (`site: true`, src/forms/kindFacts.ts) holds for a
+warehouse as well as a store.
+## 2026-12-08: a store in New London, CT counted its deadlines from London's date, and one in 上海市 from UTC's (bug hunt)
+
+**What happened.** `timeZoneOf` (src/localDay.ts), which the monitor uses to count days to a deadline from the store's
+own date, read an address by the first country word anywhere in it and by a two-letter state code only after a comma.
+Of 28 real-looking store addresses, 20 got the wrong zone: a US town named London, China, Mexico or Canada (New London,
+CT; London, KY; China, ME; China Grove, NC; Mexico, MO; Canada, KY) took that country's zone; "Santa Fe, New Mexico"
+took Mexico City's; a state written out ("Austin, Texas 78701"), without its comma ("Austin TX 78701"), with the
+country after the ZIP ("TX 78701 USA", "United States of America"), "Washington, D.C." or in Chinese (美国加州圣何塞)
+read as no zone; and an address in the store's own script (上海市浦东新区, 中華人民共和國, 臺灣, 서울특별시 … 대한민국,
+"Kowloon, HK", Australia) read as no zone, so it fell back to UTC, which is a day behind Shanghai, Seoul or Sydney for
+part of every day: a deadline there was said to be a day further away than it is, the one thing the monitor promises
+never to do.
+
+**Why.** The same mistake as the Irvine key on 2026-12-07: a place read by how one part of it is written. The city
+"London" stood for the United Kingdom, a country word anywhere won over the state at the end, and the lists knew only
+English and Simplified Chinese.
+
+**Rules.**
+- A US address is read from its end first: a state's code or name, with or without its comma, ZIP and country after it.
+  Only when no US state ends the address does a country word decide, and the one named furthest along wins.
+- A city's name stands for a country only when no US state has a town of that name; "Georgia" alone is not the state.
+- Every place list covers Traditional characters and the country's own script, not only English and Simplified.
+- Where a zone can't be told and UTC is behind the store, say so; never let an unread address make a deadline later.
+
+## 2026-12-09: 102 form pages said "Where it applies: ORC", and 40 Chinese form pages had no Chinese in their title (bug hunt)
+
+**What happened.** In production. On the guides' form pages, "Where it applies" and the line under each title showed a
+library code where the place's name belongs, in English and Chinese: "ORC" for Orange County, "LOU" for Louisiana
+(10 forms), "SNHD", "MOCO", "ALA", "MARI", "JAL", "NLE", "CA-ON", "CH-BE", "EU", and visa pages' countries as "BD",
+"PK", "RU": 102 English form pages and their Chinese twins. Florida's Orange County (ORFL) would have read the same name
+as California's once named. 40 Chinese form pages (and their Traditional twins) had a title with no Chinese in it: the
+page cut a long title at its end, and the Chinese words came after a long English form name. Los Angeles County's and
+Orange County's air permit pages, one district's form, shared their description in every language.
+
+**Why.** The same mistake as "Canada, national" (2026-12-07): a place read from its code through a short list, here with
+the code itself as the fallback, so every code the list didn't name went onto the page as itself. The county and country
+libraries that name them were never asked. Titles were cut from the end after the words that set them apart (the
+Chinese, the place) had been put there, and the description, unlike the title, never said where it applies when two
+forms shared it. test:seo checked duplicate titles only, and never what a page names a place.
+
+**Rules.**
+- A code is a key, never a name a reader sees: a place's name comes from the library that holds it (counties from
+  `src/forms/usplace.ts`, with their state when another county has the name; any country from `anyCountry`), and a code
+  no library names fails a test rather than reaching a page.
+- A title is cut inside the part that can lose words (the form's long name), never at its end, so the words that set
+  pages apart stay whole. A description shared by two pages says where each applies, as the title does.
+- A uniqueness check covers every field engines index (title and description), and a Chinese page's title has Chinese.
+## 2026-12-09: a nail salon with no staff was told to keep a wage bond, and a US device maker to keep an address "for the imported devices" (bug hunt)
+
+**What happened.** The same mistake as the foreign factory's notes, in the landing page's sectors. A nail salon in
+New York that hires no one was told New York requires a wage bond "for wages due to" its nail workers, and a US
+company that makes medical devices and imports none was told FDA's initial importer needs a staffed US address "for
+the imported devices". The bug hunt found both by filing the notes' words against what a plan knows about the
+business.
+
+**Why.** `ny-nail-wage-bond` and `us-device-importer-address` were filed by what the business is (`nail`, `device`).
+Their own words say they bear on an employer and an importer, and the plan already knows both (`employees`,
+`imports`), but neither note asked.
+
+**The guards.** `ny-nail-wage-bond` needs `employees`, `us-device-importer-address` needs `imports`
+(src/forms/kindFacts.ts, read in src/forms/kinds.ts). `test:lessons`: "kinds: a note about an employer or an importer
+shows only to a business that hires or imports", and "kinds: every note whose title is about imports, or whose words
+are about staff or wages, needs the business to import or hire".
+
+**Rules.**
+- A note whose words say who it is for (an employer, an importer, a wholesaler) carries that as a need, not only a kind.
+## 2026-12-09: a licence's term written bare ("1 year") read as no renewal, and two readers saw only the English line (bug hunt)
+
+**What happened.** The renewal reader knew "Every year." and "Valid for 2 years." but not the shapes Hong Kong's and
+Macau's pages use: "1 year" on ten FEHD and customs licences, "Every year (licence valid one year)" on five Macau
+licences, "3 years; renewal $180", "1 year; renew 1 to 2 months before expiry", "Valid two years from issue", "Every
+12 months; apply within 3 months before expiry", and the same in Chinese ("每年（准照有效期一年）", "自签发日起有效两年").
+And while the renewal calendar fell back to the Chinese line, the report and the instant plan read only the English
+one: an approved FEHD milk permit, whose Chinese line "有效期1年" did read, had no next renewal in the report.
+
+**The mistake.** The 2026-12-09 fix behind 74f2f8a's widening, one step on: a reader taught one phrasing of a rule
+reads a plainer phrasing as no rule, and three readers of the same field each chose for themselves which line to read.
+
+**The guards.** `renewalCycle` reads the bare term, with a renewal note, "renewable for" the same length, and the
+Macau and Hong Kong shapes, in both languages; a term that changes on renewal or gives two lengths is still no date.
+`cycleOf` (src/renewal.ts) reads either line, and the calendar, the report and the plan all use it. `test:lessons`:
+"renewal rule: a bare term reads the same in English and Chinese", "renewal rule: a term that changes on renewal, or
+two lengths, is no date in either language", "renewal rule: every form's cycle is read from either line, so the
+calendar, the report and the plan agree" and "report: an approved licence whose cycle only its Chinese line states
+shows its next renewal". Main had meanwhile reworded those forms' lines as their agencies' sentences ("Valid for 1
+year."), so every form's two lines already read the same; the reader now also reads a bare term on a form added later.
+
+**Rules.**
+- When a field is stated in two languages, every reader of it goes through one function that reads both.
+- After teaching a parser a shape, list every value it still reads as nothing, grouped by wording, and read the list.
+
+## 2026-12-09: a count of days said as "0 days ago", "1 days late", "in 0 days", "0 days left to file" and "plans to open in 5."
+
+What broke: check_stores told Odelia a permit that expired today had expired "(0 days ago)". The same mistake sat in
+nine more places: the due list in the renewal sheet said "1 days late" and "in 0 days", the store card "Opened 1
+days late", the plain date line "1 days late", the renewal idea "1 days from now", the appeal choice "0 days left to
+file" on its last day, the value report "1 days faster", the standing reminder "1 days now", and the risk note said
+"plans to open in 5." with no unit at all ("in 0." on opening day).
+
+Why: each template wrote `${n} days` and was checked only with the numbers its author had in mind (27, 12). The ends
+of the range (0, 1, -1) were never said aloud.
+
+The rule:
+- A count of days is said through `nDays` (src/time.ts) or with its own singular guard on the same line.
+- At 0 a date is "today", at 1 "tomorrow" (今天, 明天), never "0 days" or "in 1 days".
+- Test a count's sentence at -1, 0 and 1 as well as at a typical value.
+
+## 2026-12-09: an approved company got no annual report on Deadlines, and was told its date was on a licence
+
+**What happened.** In production since company formations got their report rule (src/forms/entities.ts). Every
+formation's renewal line names its recurring report before the rule ("Annual Report: Every year", "年度报告：每年",
+"Biennial report: Every two years"). The renewal reader knew only lines that start with the rule, so all 60 read as no
+rule: an approved LLC or corporation got no report on Deadlines, and the nudge said "It renews, and the date is on the
+licence itself", which no Annual Report is. Five lines that say nothing comes back, in words the reader didn't list
+("No renewal is required.", "valid until canceled", "doesn't need yearly renewal", "No annual report: Arizona LLCs file
+no annual report"), were asked for an expiry date after their approval. Found by the bug hunt reading every renewal
+line in the library through the reader.
+
+**Why.** The same mistake as the Dec 9 Hong Kong and Macau fixes: a reader that matches whole known shapes reads any
+other wording of the same rule as nothing, and a line that reads as nothing falls to a message written for a
+licence.
+
+**Fix.** src/renewal.ts `reportOf` splits a named report from its rule in English and Chinese, and the rule is read as
+any other line; a day the report fixes each year is no date, since a company's first report usually falls in the year
+after it forms. `NEVER_RENEWS` holds every wording of "nothing comes back". src/finish.ts names the deadline as the
+report ("File the Annual Report"), and asks for a report's due date without mentioning a licence; the instant plan's
+projected row says "File:" for a report.
+
+**Rule.** When a reader of the agency's own words gains a shape, run every line in the library through it and list
+what still reads as nothing; a fallback message is written for every kind of thing that can reach it, not only the
+licence it was first written for.
+## 2026-12-09: one service word took a caterer's food steps, and a 餐饮营销公司 kept a health permit
+
+f5dc522e8 read a business as "not food" when any service word stood anywhere in its words. So a "catering and event
+staffing company", a "coffee shop with a mobile app", a bakery that also tutors and "pizza and pool repair" lost the
+health department's steps. And the list of services was English-only for most trades: a food marketing agency
+(餐饮营销公司), a food photography studio (美食摄影工作室), a coffee machine repairer (咖啡机维修), a food testing lab
+(食品检测实验室), a food blogger, "consultoría de restaurantes" and "fotografía de comida" were each still a restaurant.
+
+The mistake: a veto read over the whole sentence, when a business can name two trades, and a word list written in
+one language for a product read in many. The rule: read the business part by part (and, with, that, 和, 兼, y, et);
+cut who it serves first ("for restaurants"); a part whose own food word only modifies the service ("bar consulting")
+covers the bare parts before it ("restaurant and bar"). Any list of words that decides a plan is written in each
+language its counterpart list is (`onlyNamesFood`, src/forms/registry.ts).
+
+## 2026-12-09: an accountant for restaurants got a health permit, and "The Cottage Kitchen" restaurant got a home kitchen's plan
+
+**What happened.** The bug hunt read the day's two new word lists (`servicesOnly` in 6f41ac0db, `atHome` in 2df282fe0
+and 355cb8195) the way the 07:40 run read the food words, and found the same mistake in each, plus an older one:
+- An "accounting firm for restaurants" in Los Angeles was planned as a restaurant (health permit, plan check, food
+  manager), "IT consulting for manufacturers" as a factory (South Coast AQMD's air permit, the industrial stormwater
+  permit), "insurance agency for importers" as an importer (CBP's importer ID and customs bond), and "software
+  consulting" or "consulting for e-commerce brands" got California's seller's permit.
+- "Bookstore and tutoring center", "tutoring and a bookshop", "家教和文具店", "补习班和书店" and "律师事务所，也卖书" read as
+  selling no goods, so they lost the seller's permit: the list held "books" and "stores" but no "bookstore", and no 店 or 卖.
+- "The Cottage Kitchen restaurant", "Mama's Home Kitchen restaurant", a home bakery supply store, a 私房菜馆 and a
+  居家办公用品店 read as run from home: a US restaurant lost its building, occupancy and health steps for the home food
+  step.
+- A 川菜馆, 湘菜馆, 饭馆, 饭店, 酒楼, 酒家, 大排档, 烤鸭店, 粥店 or 寿司店 was a retail shop with no food steps at all: the food
+  words held 餐, 食 and 面 but not 菜馆, the word most Chinese restaurants call themselves.
+
+**Why.** Each list was read over the whole sentence and in the spellings its author had in mind: whom a firm serves was
+read as what it does, a goods word inside a compound was missed, and a phrase that names a home kitchen was taken as a
+fact about the premises even where the words name a restaurant or a shop.
+
+**Rules.**
+- Whom a service firm serves ("for restaurants", "serving importers", "software consulting", 电商代账) is cut before
+  anything reads what the business is (`ownWords`, in `segmentOf`, `servicesOnly` and `imports`).
+- A goods list reads compounds and every script it claims (bookstore, webshop, 店, 卖, 售).
+- A phrase that also names a shop or restaurant ("home kitchen", "cottage kitchen", 私房菜, 居家办公) counts as run from
+  home only when the words name no premises; "from my home", "working from home" and 在家 count always.
+- A food word list is read against how Chinese restaurants name themselves (菜馆, 饭馆, 酒楼, 酒家, 大排档), not only
+  against 餐 and 食. Open: 饭店 also means a hotel in mainland usage; in the US it is read as a restaurant.
+
+## 2026-12-09: North Vancouver was given the City of Vancouver's steps, and "London, ON" was planned in England (bug hunt)
+
+**What happened.** The bug hunt took the Miami Beach fix (a913a8ab1) and looked for the same mistake abroad. The fix
+read towns out of a city's name only from the US town table, so a town abroad whose name holds a listed city's was still
+planned as that city: North Vancouver and West Vancouver (their own councils) got the City of Vancouver's business
+licence and Vancouver Coastal Health's plan review, North Sydney (its own council) the City of Sydney's food
+notification, and Frankfurt (Oder), in Brandenburg, Frankfurt am Main's Ordnungsamt and building office. Separately, a
+province's code after a listed city's name was never read: "London, ON" was planned in England, "Paris, ON" in France
+and "Sydney, NS" in New South Wales, though "London, Ontario" already read as Canada.
+
+**Why.** `insideOf` is built from `KNOWN_TOWNS`, which holds US towns only, so nothing abroad was ever read out of a
+city's name. And `away` took the city's name out of the place with a space, which left the province's code as the only
+part, and `namedIn` reads a province's code only as a part beside another part (so "ON" inside a word never counts).
+
+**Rules.**
+- A town of its own abroad whose name holds a listed city's is listed in `TOWNS_ABROAD` (src/forms/world.ts) with its
+  country and province, and read out of the place before any city is: it gets its country's and province's steps and
+  none of the city's. A district inside the city ("North York", "Hamburg-Harburg", "North Shore, Auckland") is not a
+  town of its own and stays the city's.
+- Taking a city's name out of a place leaves a part behind, so what follows it is still read as a part of its own.
+- A fix for how one country's places are read is checked abroad too, the same day.
+## 2026-12-09: Columbus, Georgia was given Columbus, Ohio's steps
+
+**What happened.** A US state written out in full was read only as the last part after a comma, and even then it didn't
+stop a listed city of the same name in another state. "Columbus, Georgia" got Ohio's LLC, vendor's license and
+unemployment account and Columbus, Ohio's plan review beside Georgia's; "Arlington, Texas" got Arlington, Virginia's
+steps, "Henderson, Kentucky" Henderson, Nevada's, "Miami, Oklahoma" the City of Miami's: every listed US city written
+with another state in full, 2,800 spellings. A state named any other way ("Kentucky", "a shop in Kentucky", "Kentucky,
+USA", "Louisville Kentucky") got none of its steps for 31 states, though the place suggestions offer every state alone.
+And a street named for a state took the state: "Calle Colorado 12, Mexico City" was planned in Colorado, "Avenida
+Florida 500, Buenos Aires" in Florida, "Virginia Water, Surrey, UK" and "Florida, Uruguay" in the United States. A state
+whose name holds another's was read as the shorter: "West Virginia" as Virginia in the plan's own state reader,
+西弗吉尼亚州 as Virginia, 阿拉斯加州 and 内布拉斯加州 (Alaska, Nebraska) as California, whose Chinese name 加州 is inside
+theirs.
+
+**Why.** Only 19 states had a name the place reader looked for; the rest were left to a reader that wants the state last
+after a comma. The city lookup checked the state only when it was written as a two-letter code, so the fix of
+2026-12-06 ("Phoenix, OR", "Miami, OK") never covered "Phoenix, Oregon". And a state's name counted wherever it stood,
+in a street or before another country's name.
+
+**Rules.**
+- Every state is read by its name, however it is written; a city named for a state is that city ("Kansas City",
+  "Michigan City", "Missouri City"), and Washington alone is read as neither until it says which.
+- The state a place says it is in, written out or as a code, rules out a listed city of the same name in another state.
+- A state's name in a street ("Calle Colorado", "Michigan Ave", "Avenue du Maine") or before another country's name
+  ("Florida, Uruguay") is not the state.
+- Where one place's name holds another's, in any language, the longer name is read first: the same rule as towns.
+- A place reader is checked against every way a person writes the same place (alone, after "in", with "USA", with and
+  without a comma), not only the way the test data writes it.
+
+## 2026-12-09: Jersey, Gibraltar and the BVI were planned as the United States, and a visa for New Mexico as Mexico's
+
+**What happened.** Thirteen places with their own company law, tax and licences were on no list: Jersey, Guernsey,
+the Isle of Man, Gibraltar, the British Virgin Islands, Turks and Caicos, Sint Maarten, the Caribbean Netherlands,
+the Faroe Islands, Greenland, the Falklands, French Polynesia and New Caledonia. Each was read as the United States, so
+a restaurant in St Helier was told to get an IRS employer number, and "Restaurant in Jersey" or 在泽西岛开餐厅 started
+no account. A street named for a country took the country: "Plaza Mexico, Madrid" was planned in Mexico, "Avenida
+Brasil, Lisboa" in Brazil, "Via Romania 5, Roma" in Romania, "Canada Water, London" in Canada. And the visa reader
+answered "a work visa for New Mexico" (or Albuquerque, New Mexico, or 新墨西哥州) with Mexico's routes, and "work in
+French Polynesia" or "the British Virgin Islands" with nothing: "French" and "British" were taken for the employee's
+nationality, which left "Polynesia" and "Virgin Islands", names of nowhere.
+
+**Why.** The country list was built from the countries the runtime and the visa library name, and territories are
+neither. The place reader looked for a country's name anywhere in the text before the city, and the visa reader kept
+its own copy of the country names without the place reader's list of names that hold a country's (New Mexico, Inner
+Mongolia, the Indian Ocean, New Jersey). It read a nationality word before asking whether that word began a place.
+
+**Rules.**
+- A place with its own laws is on the country list with its own currency, even when another country governs it.
+  Jersey's name inside New Jersey's (Jersey City, the Jersey Shore, North and South Jersey) is New Jersey, and
+  American Samoa is not Samoa (it was read as Samoa, a foreign country's rules for a US territory).
+- A country's name written before the city it is in is a street's, and the city's country wins.
+- The visa reader and the place reader share one list of names that hold a country's (`HOLDS_A_COUNTRY`,
+  `src/geo/allCountries.ts`), and a nationality word that opens the country's name the question names is that place.
+## 2026-12-09: "Charlotte Amalie, USVI" was planned in North Carolina, and "Florida, Puerto Rico" in Florida
+
+**What happened.** The US territories were read as the United States, which they are, but a town there took the first
+listed city or state its name held. Charlotte Amalie, the capital of the US Virgin Islands, was planned as Charlotte,
+North Carolina, with North Carolina's LLC form, sales tax and unemployment registration. Florida, a town in Puerto
+Rico, was given Florida's Sunbiz filing, sales tax, food manager and restaurant licence steps.
+
+**Why.** The place reader looks for a listed city, then a state's name, anywhere in the text. A territory is neither,
+so nothing told it that the last part of the address had already said where the place is.
+
+**Rules.**
+- A US territory written last ("…, Puerto Rico", "…, USVI", "…, PR 00731") or first in Chinese (波多黎各圣胡安)
+  settles the place: no listed city or state in the rest of the address is it (`usTerritory`, `src/forms/world.ts`).
+  Its plan holds the federal steps alone until the registry holds the territory's own.
+- A business named for a territory ("Guam Grill, Houston, TX", "Puerto Rico Bakery, Chicago, IL", 波多黎各餐厅, 纽约)
+  is where its address says.
+
+## 2026-12-09: "Osaka", "Busan", "New Delhi" and 新北市 were planned in the United States, and "Porto Alegre" in Portugal
+
+**What happened.** A big city abroad that the registry's list of cities doesn't hold, named without its country, was
+read as a US address. "Restaurant in Osaka", "Busan", "New Delhi", 新北市, "Pune", "Cebu", "Medellín", "Gdańsk" and
+"Accra" got the federal steps alone (an IRS EIN) and started no sign-up. "Porto Alegre" took Porto's steps, in
+Portugal, because the list holds Porto. With the country named ("Osaka, Japan") each was right. In Chinese, 日本大阪
+started an account in a city called 大阪, and 巴西利亚 (Brasília) in one called 利亚.
+
+**Why.** The reader knows a country by its names, and a city only from the registry's list of 155, one per market it
+holds forms for. A city it has never seen names nothing, and a place that names nothing is read as the US.
+
+**Rules.**
+- A big city abroad that no US town goes by places a text in its country and is the city sign-up keeps
+  (`ABROAD_CITIES`, `src/geo/allCountries.ts`). One that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga",
+  "Palermo", "Odessa") waits for its country, as "Paris" does at sign-up.
+- A name that is also a dish, a drink or a word stays out ("Kobe", "Kiev", "Bologna", "Sapporo", "Cali"), and so does
+  a Chinese name that sits inside everyday words (台中 in 平台中, 京都 in 北京都).
+- A city's Chinese name is read out before its country's (日本大阪 is Osaka, 巴西利亚 is Brasília), and what is left
+  beside it is a business word, not another city (日本大阪烧 is a dish).
+
+## 2026-12-09: Odelia's server function sat at its size limit while its bundle said 97 KB were left
+
+**What happened.** The states fix (PR 142) added about 5 KB to `agent-run/agent.js`, and CI's function-size check
+failed: agent-run measured over 4.6 MB, the line kept below Supabase's 5 MB. Main was already at 4.60 MB. The build's
+own warning read "3.90 MB: 97 KB left of the 4 MB budget", because that budget counts the bundle alone, and agent-run
+carries about 0.9 MB of its own files beside it. `src/licenses/major.ts` (66 KB) was the one large table left as code,
+for its 88 patterns alone.
+
+**Why.** The packer (2026-12-04) took only values JSON can carry, so a table with a single pattern in it stayed code,
+and nothing said so.
+
+**Rules.**
+- The build packs a table's patterns too: each as its source and flags, made again on load, checked to read back as
+  itself. A pattern used in two rows, or one that keeps state between matches (`g`, `y`), keeps the table as code.
+- Agent-run's room is the 4.6 MB of `scripts/function-size.mjs`, not the bundle's 4 MB: about 3.7 MB of bundle with
+  agent-run's own files beside it. Read the functions job's agent-run line before adding to the server copy.
+- A field a row doesn't have is left out, not written as `undefined`: one `renews: undefined` in
+  `src/forms/lifecycle.ts` (74 KB) kept the whole table as code until it came out (agent-run measured 4.56 MB with
+  the patterns packed, 40 KB from the line, the same morning).
+## 2026-12-09: a page that opens itself in a new window stalled the run, and I called a flaky test deterministic
+
+**What happened.** The filer's sandbox test "alerts and confirms are dismissed, popups closed" failed on PR 133's head
+and on the next branch, and passed on a third run of the same code. Main's filer check had been red on and off since
+PR 133 merged. Run 16 times, the popup page ended waiting on a person 2 times: once a review page was read as a fee
+page, once a Continue was pressed again and again. I had written that it failed every time, from two runs. With the
+fix, 16 runs in 16 filed, each with one new window refused.
+
+**Why.** The test portal's business page opens its own address in a new window. The sandbox closed each new window
+when it appeared, but by then it had loaded, and its own copy of the page opened the next: dozens of windows a run,
+each loading the whole page, until the browser closed. The run, starved, read pages before they finished loading.
+It began after PR 133, which reads every box back after filling it; a longer step on each fill likely let more
+windows open between steps (not measured).
+
+**Rules.**
+- A new window never loads in the run's browser: its first navigation gets an empty answer before any script runs,
+  and it is logged once and closed (`harden`, `worker/filer/src/sandbox.ts`). The test checks that a page that
+  opens itself opens no more than 2 new windows a run.
+- Before calling a failing browser test deterministic, run it many times (16 here) and count. Two failures and one pass
+  is a flaky test, and its cause is a race to find, not a line to revert.
 

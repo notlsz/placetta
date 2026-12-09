@@ -932,19 +932,48 @@ for (const [id, papers] of [...Object.entries(SHEET_PAPERS), ...Object.entries(S
 
 export const formById = (id: string) => FORMS.find(f => f.id === id);
 
+/** Who a service serves, which names no goods it sells: "accounting firm for restaurants", "law firm serving retailers",
+ *  "IT consulting for manufacturers", "software consulting", "电商代账". Until Dec 9 each of these read as selling goods,
+ *  so the firm got a seller's permit (and an IT consultant for
+ *  manufacturers a factory's air and stormwater permits, an insurance agent for importers a customs bond); and "bookstore and tutoring" or "补习班和书店" read as selling none, since a word
+ *  list held "books" and "stores" but not "bookstore", and no 店 or 卖. Cut (ownWords) up to the next part, and only from a
+ *  business that names a service it sells (SERVICE_FIRM): a "coffee shop for students" still serves coffee. */
+const CLIENTS = /\b(?:for|serving|helping|that (?:serves?|helps?)|who (?:serves?|helps?))\s+(?:(?!,|;| and (?:a|an|also|our|we|it|sells?|selling)\b| plus\b| as well as\b).)*|\b(?:software|e-?commerce|retail|product|import|wholesale|manufacturing|distribution)\s+(?=(?:consult\w*|accounting|bookkeeping|law|legal|recruit\w*|staffing|insurance|tax)\b)|(?:零售|电商|产品|进口|批发|商品|贸易)(?=咨询|代账|代理记账|会计|律师|猎头|翻译|保险代理)|\bsales tax\b|(?:为|给)[^，,；;。]*?(?:提供|做)/gi;
+const SERVICE_FIRM = /\b(?:law (?:firm|office|practice)s?|attorneys?|lawyers?|legal services|accounting|accountants?|cpa|bookkeep\w*|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|consult(?:ing|ancy|ancies|ants?)|recruit(?:ing|ment|ers?)|staffing|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|marketing|advertising|translation|translators?|tutor(?:s|ing)?|(?:it|hr|payroll) services|agency|agencies)\b|律师|会计|代账|代理记账|咨询|猎头|翻译|营销|广告|保险代理/i;
+/** The words that say what a business itself does and sells, without whom it serves (CLIENTS). */
+export const ownWords = (what: string) => SERVICE_FIRM.test(what) ? what.replace(CLIENTS, " ") : what;
+
 /** What kind of business it is, from what it sells. */
 /** Goods for a kitchen or a home that a food word sits inside of ("kitchen", "restaurant", "tea" in "teak"). */
 const HOUSEWARES = /kitchen\s*wares?\b|\bcookware\b|\b(kitchen|restaurant)\s+(suppl(y|ies)|equipment)\b|\bcabinet(s|ry)?\b|\bbench(es)?\b|\bteak\b|厨具|厨房用品|橱柜/;
 /** What a place that makes or serves food says it serves, read with accents off and in Simplified (segmentOf). */
-const FOOD_PLACE = /\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen|bakery|bakeries|hot ?pot|malatang|noodle|dessert|ice cream|bubble ?(?:tea|waffle)s?|boba|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味/;
+const FOOD_PLACE = /\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen|bakery|bakeries|hot ?pot|malatang|noodle|dessert|ice cream|bubble ?(?:tea|waffle)s?|boba|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味|菜馆|饭馆|饭店|酒楼|酒家|排档|(?:川|湘|粤|鲁|闽|徽|东北|家常|私房|客家|潮州|潮汕|本帮|上海|西北|云南|台湾|江西|贵州|新疆|淮扬)菜|烤鸭|烧腊|粥|寿司|(?:日本|日式|韩国|韩式|泰国|泰式|越南|法式|意式|西班牙)料理|料理(?:店|馆)/;
 /** A business whose words name food but which doesn't make, serve or sell it: software, an agency, a consultant, a
  *  photographer, a tutor, a cleaner, a repair or remodeling trade, a salon "bar", the bar exam, food for pets. Until
  *  Dec 9 a marketing agency, a team building company and a 面部护理 (facial) salon were each given a health permit. */
-export const NOT_FOOD_PLACE = /\b(?:software|saas|apps?|platforms?|pos (?:system|software)|consult(?:ing|ancy|ants?)|marketing|advertising|(?:staffing|recruit\w*|talent|design|creative|travel|insurance) agenc(?:y|ies)|photograph\w*|videograph\w*|tutor\w*|recruit\w*|staffing|repair\w*|remodel\w*|renovat\w*|(?:general|building|construction|kitchen|renovation) contractors?|cleaning (?:services?|company|companies|business)|equipment (?:rental|repair|sales|leasing)|team ?building)\b|\b(?:nail|brow|lash|wax(?:ing)?|blow[- ]?dry|beauty|oxygen|tanning) bars?\b|\bbar (?:exams?|association|review|codes?)\b|\b(?:pet|dog|cat|animal|bird|fish|horse)s? (?:food|treats?|bakery|bakeries|biscuits?|chews?)\b|软件|咨询|培训|招聘|装修|面试|面部|面膜|茶几|茶具/;
+export const NOT_FOOD_PLACE = /\b(?:software|saas|apps?|platforms?|pos (?:system|software)|consult(?:ing|ancy|ants?)|marketing|advertising|(?:staffing|recruit\w*|talent|design|creative|travel|insurance) agenc(?:y|ies)|photograph\w*|videograph\w*|tutor\w*|recruit\w*|staffing|repair\w*|remodel\w*|renovat\w*|(?:general|building|construction|kitchen|renovation) contractors?|cleaning (?:services?|company|companies|business)|equipment (?:rental|repair|sales|leasing)|team ?building|blog\w*|vlog\w*|influencers?|food critics?)\b|\b(?:nail|brow|lash|wax(?:ing)?|blow[- ]?dry|beauty|oxygen|tanning) bars?\b|\bbar (?:exams?|association|review|codes?)\b|\b(?:pet|dog|doggie|doggy|puppy|cat|kitty|animal|bird|fish|horse)s? (?:food|treats?|bakery|bakeries|biscuits?|chews?)\b|\b(?:consultori[ao]s?|asesori[ao]s?|fotografia|publicidad|mercadotecnia|conseil|photographie|publicite|logiciel)\b|软件|咨询|培训|招聘|装修|面试|面部|面膜|茶几|茶具|营销|广告|设计公司|设计工作室|摄影|策划|博主|自媒体|检测|清洁公司|保洁|维修/;
+/** Whether a food word in these words only names what another business serves (NOT_FOOD_PLACE), read part by part. A
+ *  business that names two trades ("catering and event staffing", "coffee shop with a mobile app", 奶茶店和美甲) still
+ *  makes or serves food: until Dec 9 one service word anywhere took the food steps away from a caterer, a coffee shop
+ *  or a bakery that also tutors. Who it serves ("for restaurants") is cut first, and a vetoed part with a food word
+ *  of its own ("bar consulting") covers the parts before it ("restaurant and bar consulting"). */
+export function onlyNamesFood(text: string, food: (part: string) => boolean): boolean {
+  const t = simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+  if (!NOT_FOOD_PLACE.test(t)) return false;
+  const parts = t.replace(/\b(?:for|serving|para|pour|fur)\b.*$/, "")
+    .split(/\s*(?:[,;/+&]|\b(?:and|with|plus|that|which|y|et|und|con|avec|mit)\b|和|及|与|兼|、|，|；)\s*/).filter(Boolean);
+  let covered = false;
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const part = parts[i];
+    if (NOT_FOOD_PLACE.test(part)) { if (food(part.replace(new RegExp(NOT_FOOD_PLACE.source, "g"), " "))) covered = true; continue; }
+    if (!covered && food(part)) return false;
+  }
+  return true;
+}
 export function segmentOf(text: string): Segment {
   // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
   // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
-  const t = simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+  const t = ownWords(simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
   if (/warehouse|3pl|fulfil|logistic|freight|仓|物流|货代/.test(t)) return "warehouse";
   // furniture before food: a "coffee table", a "bar stool", a "kitchen cabinet" or "teak" isn't a food business. A
   // showroom or store is retail; a brand that only imports is a seller; a furniture warehouse took the warehouse path above
@@ -959,7 +988,7 @@ export function segmentOf(text: string): Segment {
   // what a food place says it serves. Whole words where a food word sits inside another ("tea" in "team", "steam" and
   // "teacher"; "bubble" in "bubble soccer"; 面 "noodles" in 面部 "face" and 面试 "interview"), and the baked goods a cake
   // shop, a pastry shop or a 蛋糕店 sells (until Dec 9 each was a retail shop with no food permit)
-  if (!NOT_FOOD_PLACE.test(t) && FOOD_PLACE.test(t)) return "restaurant";
+  if (FOOD_PLACE.test(t) && !onlyNamesFood(t, part => FOOD_PLACE.test(part))) return "restaurant";
   // a factory is an industrial site, not a store: the stormwater, air and hazardous materials filings sit on that path
   // (src/forms/sectors.ts). A food maker took the restaurant path above, a furniture maker the furniture one
   if (/\bfactory\b|\bmanufactur(er|ers|ing)\b|\bproduction facility\b|工厂|制造|生产基地/.test(t)) return "warehouse";
@@ -995,7 +1024,7 @@ export function placesOf(place: string): Where[] {
     // isn't that place. Until 2026-12-09 "Manhattan Beach, CA" and "Manhattan, KS" took New York's and New York City's
     // steps, "Houston, MO" the City of Houston's, "California, MD" California's and "Los Angeles, TX" Los Angeles's
     // ("a cafe in East Los Angeles" is that town, so its name is read out first)
-    const said = up?.state ?? world.town?.state, at = world.town ? world.town.names.reduce((v, n) => drop(v, n), loc) : loc;
+    const said = up?.state ?? world.town?.state ?? world.state, at = world.town ? world.town.names.reduce((v, n) => drop(v, n), loc) : loc;
     const ny = said ? said === "NY" : NYC.test(at) || /,\s*ny\b|new york|纽约/.test(at);
     if (ny) out.push("NY");
     if (inNYC(at, ny)) out.push("NYC");
@@ -1004,7 +1033,7 @@ export function placesOf(place: string): Where[] {
     // Wisconsin), and the city is in California: until 2026-12-09 "a cafe in La Jolla" took the City of Los Angeles's
     // business tax, and "a restaurant in LA" got Los Angeles's steps without California's.
     const la = (!said || said === "CA") && (city ? /^(los angeles|la)$/.test(city) : LA_SAID.test(at));
-    if (said ? said === "CA" : la || /,\s*ca\b|california|加州|los angeles|洛杉矶|san francisco|\bsf\b|旧金山|san jose|圣何塞|irvine|arcadia|alhambra|san gabriel/.test(at)) out.push("CA");
+    if (said ? said === "CA" : la || /,\s*ca\b|california|(?<!斯)加州|los angeles|洛杉矶|san francisco|\bsf\b|旧金山|san jose|圣何塞|irvine|arcadia|alhambra|san gabriel/.test(at)) out.push("CA");
     if (la) out.push("LA", "LAC");
     if (said ? said === "TX" : /texas|德州|houston|休斯顿|dallas|达拉斯|austin|奥斯汀/.test(at)) out.push("TX");
     if ((!said || said === "TX") && (city ? city === "houston" : /houston|休斯顿/.test(at))) out.push("HOU");
@@ -1016,7 +1045,7 @@ export function placesOf(place: string): Where[] {
   if (!abroad) {
     // the county whose health department, business tax or building office applies (src/forms/usplace.ts); a city that
     // runs its own health department (Pasadena, Long Beach, Berkeley) doesn't take the county's food steps
-    const st = up?.state ?? world.city?.state ?? world.town?.state;
+    const st = up?.state ?? world.city?.state ?? world.town?.state ?? world.state;
     const c = up?.county ? up : world.city?.state && !outside ? countyFor(world.city.en, world.city.state) : world.town ? countyFor(world.town.en, world.town.state) : undefined;
     if (c?.county && !c.ownHealth && !out.includes(c.county.code)) out.push(c.county.code);
     if (c?.county?.code === "LAC" && c.unincorporated) out.push("LACU");
@@ -1053,7 +1082,7 @@ export function placeInfo(place: string) {
   // a city counts as covered only when the library actually holds its own steps: a city-level form for the place, or a
   // form filed under the city's own code (Arlington's and Fairfax County's are county-run). The hand-set "guide" flag
   // alone used to hide a city whose forms were missing, so it got neither its steps nor a row saying whom to ask.
-  const places = us ? placesOf(place) : [], st = us ? usPlace(where).state ?? p.city?.state ?? p.town?.state : undefined;
+  const places = us ? placesOf(place) : [], st = us ? usPlace(where).state ?? p.city?.state ?? p.town?.state ?? p.state : undefined;
   const own = !us || FORMS.some(f => places.includes(f.where) && f.where !== "US" && (f.where === p.city?.code || (f.where !== st && f.level === "city")));
   // a territory that is its own city (Hong Kong, Macau, Singapore) has no level below its government: where the library
   // holds its forms, its local steps are held. Until Dec 5 Macau's plan said "Macau's own local permits aren't in the

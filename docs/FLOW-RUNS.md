@@ -55,6 +55,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Sacramento are read as towns of their own but carry no county, because no county or town page naming theirs was read
   this run. A neighborhood the town table doesn't know ("East LA", "North Hollywood") still reads as the bigger place or
   as none, and "Houston" alone gets no county while "Houston, TX" gets Harris County's wording.
+- Places a country governs (2026-12-09): the French overseas departments are read as the United States ("Saint-Denis,
+  Réunion", "Cayenne, French Guiana"; "Fort-de-France, Martinique" reads as France only through the city's name),
+  though each has its own VAT rate; Saint Martin likewise. US territories read as the US with the federal steps alone
+  ("San Juan, Puerto Rico", "Pago Pago, American Samoa"): no territory's own registration, tax or licence step is in
+  the registry yet, and no sign-up starts for "Restaurant in San Juan, Puerto Rico". Read one territory's own
+  government pages a run and add its steps, each value quoted from its page.
+  A region written without a city the reader knows is read as the US ("Palermo, Sicily", "Funchal, Madeira"): a
+  region's name places a text only in Canada and Australia (`REGIONS`, src/geo/allCountries.ts). A big city abroad
+  that a US town also goes by ("Moscow", "Lima", "Delhi") is read as the US unless its country is named. The visa
+  reader asks which country for "Inner Mongolia" (China) rather than answer for it.
 - Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
   permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
   (tax.ny.gov, read 2026-12-09) asks "Every person who sells taxable tangible personal property or taxable services" to
@@ -266,6 +276,103 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a big city abroad named alone is planned in its country: "Osaka", "Busan" and 新北市 aren't the US
+
+Run for big cities abroad named without their country, Odelia read each one the registry's list of cities doesn't
+hold as a US address: "Restaurant in Osaka", "Busan", "New Delhi", 新北市, "Pune", "Cebu", "Medellín", "Gdańsk" and
+"Accra" got the federal steps alone and started no sign-up, and "Porto Alegre" was planned as Porto, Portugal. 114
+big cities in 60 countries, by 193 names in English and Chinese, now place a text in their country and are the city
+sign-up keeps (`ABROAD_CITIES` in src/geo/allCountries.ts). None is a name a US town in the town table goes by, and
+names that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga", "Palermo", "Odessa") still wait for their
+country. A city's Chinese name is read out before the country's at sign-up, so 日本大阪 is Osaka and 巴西利亚 Brasília,
+not 利亚 (src/plan/line.ts `farPlace`). "Bilbao, Basque Country" and "Avenida Colombia, Quito", from the open work
+below, now read as Spain and Ecuador. Measured: all 193 names failed before and none after; each is planned exactly
+as it is with its country named. The 800 plans for 10 kinds at the 80 standard places, the 6,816 town plans and the
+76 accuracy cases are identical. Tested: `test:lessons` (two properties), the "world:" properties for 216 places, the
+visa suite, the live bugs (65), the plan, banking, smart, asks, next-path and entity-kinds suites, the edge finder (40
+of 40), the mutation suite (527, none found) and the jurisdiction sweep (483 places, 5,313 plans, every property
+holds).
+
+### 2026-12-09: a town in a US territory is no longer planned in the state its name holds: "Charlotte Amalie, USVI" isn't Charlotte, North Carolina
+
+Run for towns in Puerto Rico, the US Virgin Islands, Guam, the Northern Mariana Islands and American Samoa, Odelia
+planned "Charlotte Amalie, USVI" as Charlotte, North Carolina (North Carolina's LLC form, sales tax and unemployment
+registration) and "Florida, Puerto Rico", a town there, with Florida's Sunbiz filing, sales tax, food manager and
+restaurant licence steps. A US territory written last in the address ("…, Puerto Rico", "…, USVI", "…, PR 00731") or
+first in Chinese (波多黎各圣胡安, 美国关岛) now settles the place: it is the US and no state, so no listed city or state
+inside the address is it (`usTerritory` in src/forms/world.ts, and `stateOf` in src/plan/preview.ts). Its plan holds
+the federal steps until the registry holds the territory's own. A business named for one stays where its address says
+("Guam Grill, Houston, TX", "Puerto Rico Bakery, Chicago, IL", 波多黎各餐厅, 纽约). Measured: the 800 plans for 10
+kinds at the 80 standard places, the 6,762 town plans and the 76 accuracy cases are identical. Tested: `test:lessons`
+(one property, 2 of 14 cases fail on main; the "world:" properties hold for 216 places), the visa suite (46,162
+checks), the live bugs (65), the world map, the registry and plan suites, the edge finder (40 of 40), the mutation
+suite (527, none found) and the jurisdiction sweep (483 places, 5,313 plans, every property holds).
+
+### 2026-12-09: Jersey, Gibraltar, the BVI and ten more territories are read as themselves, a street named for a country stays in its city, and a visa for New Mexico is the US's
+
+Run for places with their own company law, tax and licences that no list named, for streets named for a country, and
+for visa questions about places whose names hold a country's, Odelia read 13 territories as the United States: a
+restaurant in St Helier, Jersey was told to get an IRS employer number, and "Restaurant in Jersey", "Bakery in
+Gibraltar" and 在泽西岛开餐厅 started no account (Jersey, Guernsey, the Isle of Man, Gibraltar, the British Virgin
+Islands, Turks and Caicos, Sint Maarten, the Caribbean Netherlands, the Faroe Islands, Greenland, the Falklands, French
+Polynesia, New Caledonia). "Plaza Mexico, Madrid" was planned in Mexico, "Calle Argentina 3, Madrid" in Argentina,
+"Avenida Brasil, Lisboa" in Brazil, "Via Romania 5, Roma" in Romania and "Canada Water, London" in Canada. "Pago Pago,
+American Samoa" was planned as Samoa. A work visa for New Mexico (or Albuquerque, New Mexico, or 新墨西哥州) was answered
+with Mexico's routes, and one for French Polynesia or the British Virgin Islands with nothing at all.
+
+Each territory is now on the country list with its own currency (`src/geo/allCountries.ts`), so it plans as itself:
+4 steps that claim no form, fee or time, each naming who Odelia confirms with, and a licence or visa as a research job
+on its own government's pages. New Jersey's places stay New Jersey ("Jersey City", "Jersey Shore, PA", "a shop in
+South Jersey"), and business names stay where they are ("Jersey Mike's franchise in Dallas, TX", "Greenland
+Supermarket, Queens, NY"). A country's name before the city it is in is a street's (`fromCity` in src/forms/world.ts);
+"Venezuela, Valencia" is still Venezuela. The visa reader takes the place reader's list of names that hold a country's
+(`HOLDS_A_COUNTRY`) and reads "French" or "British" as the employee's nationality only when it doesn't open the place's
+name ("a French engineer to work in French Polynesia" is still a French employee). Measured: the 800 plans for 10 kinds
+at the 80 standard places, the 6,816 town plans, the 76 accuracy cases and every guide page (15,903 files, byte for
+byte) are identical, and reading a place is as fast as before. Tested: `test:lessons` (four properties, 37 of 50 cases
+fail on main; the "world:" properties now hold for 216 places, 1,677 checks), the visa suite (46,162 checks), the live
+bugs (65), the world map, the registry and plan suites, the edge finder (40 of 40), the mutation suite (527, none
+found) and the jurisdiction sweep (483 places, 5,313 plans, every property holds).
+
+### 2026-12-09: every US state is read however it is written, and "Columbus, Georgia" is no longer Columbus, Ohio
+
+Run for every state written five ways (alone, "a shop in", ", USA", after a town with and without a comma), every listed
+US city written with each other state in full, and seven streets or places abroad named for each state, Odelia read a
+state written out only as the last part after a comma, and even then let a listed city of the same name in another
+state win. "Columbus, Georgia" got Ohio's LLC, vendor's license and unemployment account and Columbus, Ohio's plan
+review beside Georgia's steps; "Arlington, Texas" Arlington, Virginia's; "Henderson, Kentucky" Henderson, Nevada's;
+"Miami, Oklahoma" the City of Miami's; "Dallas, Georgia" Dallas's. Every one of the 2,800 such spellings took the listed
+city's steps (the 2026-12-06 fix covered "Phoenix, OR", not "Phoenix, Oregon"). A state named any other way got none of
+its steps for 31 states: "Kentucky", "a shop in Louisiana", "Maine, USA" and "Louisville Kentucky" were planned with the
+generic federal rows, though the place suggestions offer every state alone. And a street named for a state took the
+state: "Calle Colorado 12, Mexico City" was planned in Colorado, "Avenida Florida 500, Buenos Aires" in Florida, "Via
+Nevada 3, Roma" in Nevada, and "Virginia Water, Surrey, UK", "Virginia, Ireland" and "Florida, Uruguay" in the United
+States. In Chinese, 西弗吉尼亚州 was read as Virginia and 阿拉斯加州 and 内布拉斯加州 as California (加州 is inside both), and
+the plan's own state reader read "West Virginia" as Virginia.
+
+Every state is now read by its name (`STATES` in src/forms/world.ts, with Louisiana's steps under "LOU"); a city named
+for a state stays that city ("Kansas City", "Michigan City", "Missouri City", "Arkansas City"), and Washington alone
+still says neither. The state a place says it is in, written out or as a code, rules out a city of the same name in
+another state (`saidSt`). A state's name in a street ("Calle Colorado", "Michigan Ave", "Avenue du Maine") or before
+another country's name is not the state (`statePlace`). Where one state's name holds another's, the longer is read
+(`ZH_STATE` in src/forms/usplace.ts, `stateOf` in src/plan/preview.ts). A restaurant in Kentucky now gets Kentucky's LLC, its tax
+registration (10A100) and its unemployment account; in Louisiana, Louisiana's three and its health department's retail
+food permit; "Columbus, Georgia" 11 steps, Georgia's and the federal ones, in place of 15 from two states; Calle
+Colorado in Mexico City Mexico City's 12. Measured: the 800 plans for 10 kinds at the 80 standard places, the 6,816 town plans, the 76 accuracy cases
+and every guide page (15,903 files, byte for byte) are identical, and reading a place is as fast as before (65 µs a
+read, both). Tested: `test:lessons` (three "states:" properties: 151 of 300, 2,800 of 2,800 and 116 of 409 cases fail
+on main), the edge finder (40 of 40), the mutation suite (527, none found) and the jurisdiction sweep with its baseline
+(5,170 plans, every property holds).
+### 2026-12-09: a filing no longer stalls on a page that opens new windows
+
+Run for the filer's own checks: on a page that opens its own address in a new window, 2 runs in 16 of the test
+portal ended waiting on a person, once with the review page read as a fee page and once pressing Continue again and
+again. Each new window loaded the whole page before the sandbox closed it, and opened the next, dozens a run; the run,
+starved, read pages mid-load. A new window now never loads (`harden` in worker/filer/src/sandbox.ts): its first
+navigation gets an empty answer, and the sandbox logs and closes it as before. Tested: the filer's suite in CI, with the
+popup run 16 times: all 16 filed, each with one new window refused and only the run's own page open at the end (2
+in 16 stalled before), and the popup test now checks no more than 2 new windows open.
+
 ### 2026-12-09: a town named for another place is read as that town: Miami Beach isn't Miami, Manhattan Beach, CA isn't New York, West Jordan isn't Jordan
 
 Run for every town the town table knows (src/forms/usplace.ts), as "Town, ST" and alone, for six kinds, 6,762 plans,
@@ -294,6 +401,17 @@ page (15,855 files, byte for byte) are identical, and reading a place is as fast
 52 ms to 43 ms, from an index built once). Tested: `test:lessons` (four "towns:" properties: 21 of 579, 36 of 607, 11
 of 19 and 33 of 45 cases fail on main), the edge finder (40 of 40), the mutation suite (527, none found) and the
 jurisdiction sweep with its baseline (5,170 plans, every property holds).
+### 2026-12-09: an EIN filled in full no longer says a document is missing, and Odelia carries it on once the company is formed
+
+The founder's own plan (a hot pot restaurant, 19 licenses, in Chinese): the EIN read "資料與文件還差 1 份文件" after he
+had filled it in. Its one open row was "Company formed", a step waiting on the Articles of Organization (California
+LLC), which were not started and listed last of eleven under "Not started". Now the drawer says "The step before it:
+waits on the Articles of Organization (California LLC), not started yet" with a button to that step, the list shows the
+EIN as waiting, and the Licenses page opens on one step at a time, ranked by date, then what the opening needs, then a
+quick yes, then how many steps wait on each: the Articles come first ("5 steps wait on it"). Once the agency approves
+the Articles, the next morning Odelia checks the EIN against the IRS's current requirements and puts it up for the
+owner's approval herself (the monitor's "unblocked" move, claimed once a week; nothing filed or paid). Held by
+`test:turn`, `test:agent` and `monitor/initiative_test.ts` (docs/LESSONS.md, 2026-12-09).
 
 ### 2026-12-09: a law firm, an accountant or a consultant is no longer told to get California's seller's permit, Prop 65 product warnings or an EU product safety operator
 
