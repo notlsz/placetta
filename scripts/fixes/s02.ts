@@ -86,8 +86,9 @@ await forAll("memory: the two built-in files read in the reader's language, and 
 }
 
 // 2026-10-18 24c142a1a: a bar, pub, tavern or brewery was read as a retail store, so it got no food steps
+// Since 2026-12-09 (9e363d4f6) a "craft bar" is a crafting studio, like a blowout or makeup bar, so "Craft " is left out
 await forAll("segment: a bar, pub, tavern or brewery is a place that serves food and drink", r =>
-  `${pick(r, ["", "Neighborhood ", "Rooftop ", "Craft ", "Downtown ", "Late-night ", "Irish ", "The Copper "])}${pick(r, ["bar", "pub", "tavern", "brewery", "sports bar", "wine bar", "cocktail bar", "karaoke bar", "Bar", "PUB", "Tavern", "Brewery", "酒吧"])}${pick(r, ["", " with live music", " and grill", " in Austin, TX", " near the stadium", ", open late", "（夜场）"])}`,
+  `${pick(r, ["", "Neighborhood ", "Rooftop ", "Downtown ", "Late-night ", "Irish ", "The Copper "])}${pick(r, ["bar", "pub", "tavern", "brewery", "sports bar", "wine bar", "cocktail bar", "karaoke bar", "Bar", "PUB", "Tavern", "Brewery", "酒吧"])}${pick(r, ["", " with live music", " and grill", " in Austin, TX", " near the stadium", ", open late", "（夜场）"])}`,
   what => segmentOf(what) === "restaurant" || `${what}: ${segmentOf(what)}`);
 
 // 2026-10-18 24c142a1a: the EIN was listed before the company's formation, though the IRS asks for the company to be formed first
@@ -151,9 +152,12 @@ await forAll("plan: no row calls a street address a city", r => {
 });
 
 // 2026-10-18 eed88ddc8: Maryland, Hawaii and Utah weren't read as states, so a store there got none of the state's filings
+// Since 2026-12-09 (e5eca01f5) "LA" with a California ZIP (900 to 961) is Los Angeles, so Louisiana's cases get no such ZIP
 await forAll("places: an address in any state, by its postal code, is in that state", r => {
   const [code] = pick(r, STATES);
-  return { code, where: `${pick(r, [street(r) + ", ", ""])}${pick(r, [madeUpTown(r), "Springfield", "Riverside"])}, ${code}${zip(r)}` };
+  let z = zip(r);
+  while (code === "LA" && /^ (9[0-5]\d|96[01])/.test(z)) z = zip(r);
+  return { code, where: `${pick(r, [street(r) + ", ", ""])}${pick(r, [madeUpTown(r), "Springfield", "Riverside"])}, ${code}${z}` };
 }, ({ code, where }) => {
   const want = code === "LA" ? "LOU" : code, got = placesOf(where);
   return got.includes(want) || `${where}: ${got.join(",")}`;

@@ -7,7 +7,7 @@ import { appOriginsSetting } from "../../supabase/functions/_shared/public_url.t
 import { preflight } from "../../src/smart";
 import { normalizeState, setAside } from "../../src/core";
 import { B, same, type Application, type Approval, type Workspace } from "../../src/model";
-import { renewalCycle } from "../../src/renewal";
+import { NEVER_RENEWS, renewalCycle } from "../../src/renewal";
 import { scheduleRenewals } from "../../src/finish";
 import { FORMS } from "../../src/forms/registry";
 import { ownWords, placeLabel } from "../../src/plan/line";
@@ -145,8 +145,10 @@ await forAll("trace: every web search a model call reports is counted in its spa
 
 // 2026-12-03 11828c023: an approved licence whose renewal sentence gives no date (the month the business started, a chosen term) was left with nothing watching it (5 of 69)
 {
+  // since 2026-12-09 (6bc10bbcd) a licence the agency says never comes back ("valid until canceled") is asked for no
+  // date after its approval, so it is left out here by the app's own rule for those words (NEVER_RENEWS)
   const SAYS_NONE = /\b(not|never|no)\b|n't\b|永久|不需要|无需|無需/i;
-  const renews = FORMS.filter(f => f.renews?.en && !SAYS_NONE.test(f.renews.en));
+  const renews = FORMS.filter(f => f.renews?.en && !SAYS_NONE.test(f.renews.en) && !NEVER_RENEWS.test(f.renews.en));
   await forEvery("renewals: an approved licence whose agency says it renews ends with its renewal on Deadlines or an ask for the date printed on it", renews, f => {
     const decided = addDays(T, -3);
     const a = app(`app-${f.id}`, { name: f.title, agency: f.agency, status: "approved", renews: f.renews, filed: { status: "accepted", decided } } as Partial<Application>);
