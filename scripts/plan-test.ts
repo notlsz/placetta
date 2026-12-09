@@ -238,4 +238,15 @@ import { officialSource } from "./eval/official";
   eq(LIBRARY.find(x => x.id === "hk-fehd-outside-seating")?.currency, "HKD", "Hong Kong's outside seating is said in its own currency");
   const palPatio = previewPlan("Restaurant with a patio", "Palo Alto, CA", "2027-04-01", { today: "2026-12-09" });
   eq([palPatio.also.some(a => a.id === "life-outdoor"), palPatio.apps.some(x => x.official === "pal-parklet")], [false, true], "Palo Alto with a patio: the parklet permit is a step, not an also line");
+  // a dining room of 75 or more in New York City (docs/AUTONOMY.md item 1, Dec 9): the Department of Buildings' own
+  // certificate, said with its count, never a step (a plan doesn't know the seats)
+  const nyc = previewPlan("Restaurant", "New York, NY", "2027-04-01", { today: "2026-12-09" });
+  const poa = nyc.also.find(a => a.id === "life-assembly");
+  eq([poa?.registry, poa?.verified, poa?.agency.en, poa?.group], ["nyc-paco", true, "NYC Department of Buildings", "also"], "New York City: the Place of Assembly certificate, claimed from DOB's page");
+  eq(poa?.line.en, "Place of Assembly certificate, if 75 or more people can eat or drink inside at once.", "New York City: said with its count, 75 or more inside");
+  eq(poa?.sources[0].quote?.includes("75 or more members of the public gather indoors"), true, "its footnote quotes DOB's sentence with the count");
+  eq(nyc.apps.some(x => x.official === "nyc-paco"), false, "the certificate is a condition, never a step every restaurant is told to file");
+  eq(previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" }).also.some(a => a.id === "life-assembly"), false, "not said where the library holds no such certificate");
+  eq(previewPlan("Retail store", "New York, NY", "2027-04-01", { today: "2026-12-09" }).also.some(a => a.id === "life-assembly"), false, "a shop isn't told about a dining room's certificate");
+  eq(previewPlan("Restaurant", "New York, NY", "2027-04-01", { today: "2027-06-01" }).also.find(a => a.id === "life-assembly")?.verified, false, "past 90 days unread, the line abstains (fail closed)");
 }

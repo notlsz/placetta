@@ -176,6 +176,8 @@ export type EntityFiling = {
 const F = (id: string, line: string, en: string, zh: string, options?: string[], hint?: Bi): FormField => ({ id, line, label: B(en, zh), ...(options ? { options } : {}), ...(hint ? { hint } : {}) });
 const ALL: Segment[] = ["restaurant", "retail", "seller", "warehouse"];
 const STORES: Segment[] = ["restaurant", "retail"];
+/** The Department of Buildings' Place of Assembly page (nyc-paco), read 2026-12-09. */
+const NYC_PACO = "https://www.nyc.gov/site/buildings/property-or-business-owner/place-of-assembly-certificate-of-operation.page";
 
 export const FORMS: OfficialForm[] = [
   /* ------------------------------- federal ------------------------------- */
@@ -477,6 +479,19 @@ export const FORMS: OfficialForm[] = [
     agency: B("NYC Department of Buildings", "纽约市建筑局"), level: "city", where: "NYC", segments: ["restaurant", "retail", "warehouse"], method: "portal", order: 15,
     how: B("Check the space's existing CO allows your use; a change of use needs an alteration filing and an amended CO.", "核对场所现有占用证是否允许您的用途；改变用途需提交改建申请并更新占用证。"),
     url: "https://www.nyc.gov/site/buildings/property-or-business-owner/certificate-of-occupancy.page", info: "https://www.nyc.gov/site/buildings/property-or-business-owner/certificate-of-occupancy.page", fee: null, checked: "page", fields: [],
+  },
+  // a dining room for 75 or more (life-assembly): the Department of Buildings' own page, read through curl and again word
+  // for word by proof-read.py on 2026-12-09 (the autonomy builder, docs/AUTONOMY.md item 1). Reference only: a plan
+  // doesn't know the seat count, so it is said as a condition, never added as a step.
+  {
+    id: "nyc-paco", form: "Place of Assembly Certificate of Operation (PACO, DOB NOW: Build)", title: B("Place of Assembly Certificate of Operation", "公共集会场所运营证（PACO）"),
+    agency: B("NYC Department of Buildings", "纽约市建筑局"), level: "city", where: "NYC", segments: ["restaurant"], needs: { reference: true }, method: "portal", order: 84,
+    how: B("A room where 75 or more members of the public gather indoors to eat or drink needs this certificate, applied for in DOB NOW: Build; the Department inspects before the first one, and within a year the Fire Department's annual Place of Assembly Permit follows.", "室内有 75 人或以上公众聚集用餐或饮酒的场所须取得此证书，在 DOB NOW: Build 申请；建筑局在首次签发前检查，一年内还须取得消防局每年一次的公共集会场所许可。"),
+    url: "https://www.nyc.gov/site/buildings/industry/dob-now-build-resources-laa.page", info: NYC_PACO,
+    fee: null, feeNote: B("Set by the Department of Buildings' fees for the filing.", "按建筑局的申请收费标准计算。"), checked: "page", fields: [],
+    renews: B("Issued for one year; the Fire Department's Place of Assembly Permit then renews every year after its inspection", "有效期一年；此后由消防局每年检查后续发公共集会场所许可"),
+    proof: { read: NYC_PACO, quote: "A Place of Assembly Certificate of Operation (PACO) is required for premises where 75 or more members of the public gather indoors", checked: "2026-12-09" },
+    plain: B("New York City's certificate that a room where 75 or more people eat or drink is safe to fill.", "纽约市证明可容纳 75 人以上用餐或饮酒的场所安全的证书。"),
   },
   {
     id: "nyc-dob-alt", form: "Alteration permit (DOB NOW: Build)", title: B("Building permit for the build-out (DOB alteration)", "装修建筑许可证（建筑局改建许可）"),

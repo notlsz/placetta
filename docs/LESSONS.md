@@ -5756,6 +5756,51 @@ agency; each now says "Valid for 1 year." with the FEHD's or Customs' own senten
   may mean the day before it, and the agency's own sentence says which.
 - A bare term ("1 year") is not a renewal line. A row gets its renewal line from the agency's own sentence, carried
   on `renewsProof`, and the line is a sentence both readers take.
+## 2026-12-09: a page listed as read in a browser hid a 404 for two days
+
+**What happened.** On 2026-12-07 Istanbul's food registration row was re-cited at a copy of the directorate's guide
+under /Belgeler/, and the address was listed in the re-read as read in a browser. The re-read's reader got a 404 there
+from its first run. Because the address was listed, the note said "curl got 404; read in a browser on 2026-12-07", and
+the list of moved pages, which looks for a note that starts "HTTP 404" and says "last seen", never named it. On
+2026-12-09 the address opened the directorate's own not-found page in a browser too; the directorate's page links its
+copy under /BelgelerArsiv/, behind a sign-in. The row now cites the ministry's own registration page.
+
+**Why.** A browser or WebFetch listing says "curl can't read this page; a person did". That is right for a wall, a
+refusal or a page drawn by script, and wrong for a 404 or a 410, where the server says the page is gone. The re-read
+treated every answer of a listed page alike. And the address cited on the 7th was not the one the directorate's page
+links, so the browser read that day stood behind an address nobody could open.
+
+**The guard.** `scripts/eval/proof-read.py` (`listed_note`) writes a 404 or a 410 on a listed page as "HTTP 404 on (day);
+read in a browser on (day), last seen (day)", so it is on the moved list and in `KNOWN_MOVED`'s check. `test:lessons`:
+"moved pages: a page listed as read in a browser or with WebFetch that answers 404 or 410 is listed as gone, and a wall
+is not".
+
+**Rules.**
+- A listing (read in a browser, read with WebFetch) stands in for a reader that is refused, never for a page that is
+  gone. A 404 or a 410 is gone, whoever read the page before.
+- A page read in a browser is cited at the address the browser showed after following the agency's own link, copied
+  from the address bar, never typed from the link's text or another copy's path.
+- After re-citing a row, read the next re-read's note for it. "curl got 404" is a moved page, whatever follows it.
+## 2026-12-09: a one-entry re-read wrote a log of one and a checks file of one (caught before any commit)
+
+**What happened.** The autonomy builder added New York City's Place of Assembly certificate (nyc-paco) and read its
+sentence as the lesson above says: a one-entry list given to `scripts/eval/proof-read.py`, with the real
+`proof-log.json` and `proofChecks.json` as its second and third arguments. The script wrote what it had read and
+nothing else: a log of one entry (26,000 lines gone) and a checks file of one claim. Committed, every other claim in
+the app would have lost its reading and abstained. `git diff --stat` showed it before anything was committed.
+
+**Why.** The script was written for the full re-read (`npm run proof:read`), where writing only what was read is right:
+a proof taken out of the library leaves the log. The lesson above asked for a one-entry read without saying the
+script would replace the files.
+
+**The guard.** `proof-read.py` merges: a read of fewer than half the log keeps every entry it didn't read (`merged`),
+and a full read still drops what left the library. `test:lessons`: "re-read: a read of a few proofs keeps every other
+entry in the log and the checks; a full read drops what left the library" (fails without the merge).
+
+**Rules.**
+- After any re-read, look at `git diff --stat` on `proof-log.json` and `proofChecks.json`: a new proof adds about ten
+  lines to one and one line to the other.
+- A quote is under 25 words (`test:invariants`); cut the sentence at its condition, not mid-clause.
 ## 2026-12-09: Finances' foot row sat half under the chat bar on every desktop screen, and two cards were cut by 12px
 
 **What happened.** At 1280×800 and 1440×900 the three cards along the foot of Finances' start showed only a strip

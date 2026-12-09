@@ -553,7 +553,11 @@ const UAE: OfficialForm[] = [
 const TR_MERSIS = "https://ticaret.gov.tr/ic-ticaret/ticaret-sicili/merkezi-sicil-kayit-sistemi-mersis";
 const TR_GIB = "https://cdn.gib.gov.tr/api/gibportal-file/file/getFileResources?objectKey=arsiv%2Fonceki-dokumanlar%2Fuser_upload%2Fyayinlar%2Fkurumlar_vergisi.pdf";
 const TR_SGK = "https://www.sgk.gov.tr/Content/Post/3affeaef-df73-4c5b-926f-86376b4e07bf/Isyeri-Isveren-ve-Isyerinin-Bildirimi-2022-05-15-06-04-21";
-const IST_GIDA = "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf";
+// Istanbul's food business registration (tr-ist-gida): the directorate's guide is not at the address the row cited
+// (/Belgeler/ answers "Aradığınız sayfa mevcut değil"), and its "Gıda ve Yem işlemleri" page links a copy under
+// /BelgelerArsiv/ that asks for a sign-in. The ministry's own page for the registration lists what storage, retail and
+// catering businesses file, and that it goes to the provincial or district directorate. Read in a browser on 2026-12-09
+const IST_GIDA = "https://www.tarimorman.gov.tr/Konu/1052/gida-isletmesi-kayit-proseduru-istenen-bilgi-belge";
 const IST_RUHSAT = "https://beyoglu.bel.tr/hizmetlerimiz/basvuru-kaynaklari/isyeri-acma-ve-calisma-ruhsatlari/";
 const IST_SIHHI = "https://beyoglu.bel.tr/hizmetlerimiz/basvuru-kaynaklari/isyeri-acma-ve-calisma-ruhsatlari/sihhi-muesseseler-ve-aranacak-sartlar/";
 
@@ -569,7 +573,7 @@ const TURKIYE: OfficialForm[] = [
     agency: ["Istanbul Provincial Directorate of Agriculture and Forestry (the district directorate for the address)", "伊斯坦布尔省农林局（地址所属区分局）"],
     how: ["Shops, restaurants and stores that handle food apply to the district directorate with the registration application and declaration, and get the business registration certificate.", "经营食品的商店、餐厅和仓储须向区分局提交登记申请和声明，取得经营登记证。"],
     url: IST_GIDA,
-    proof: [IST_GIDA, "gıda işletmelerinin kayıt belgesi alma zorunluluğu bulunmaktadır.", "food businesses are obliged to obtain a registration certificate."] }),
+    proof: [IST_GIDA, "Depo, Perakende, Toplu Tüketim İşletmecilerinden Kayıt Başvurusunda İstenilen Bilgi ve Belgeler 1- İşletme Kayıt Belgesi başvuru ve beyannamesi.", "Information and documents required in the registration application from storage, retail and mass catering businesses: 1- the business registration certificate application and declaration."] }),
   N({ id: "tr-ist-imar-itfaiye", where: "TR-IST", level: "city", segs: PREMISES, method: "in_person", order: 52, cur: "TRY",
     form: "İmar ve itfaiye uygunluk görüşü (with the opening licence)", title: ["Zoning and fire compliance opinions for the premises", "场所规划与消防合规意见"],
     agency: ["The district municipality's zoning department and the Istanbul Metropolitan Fire Department", "区政府规划部门与伊斯坦布尔大都市消防局"],

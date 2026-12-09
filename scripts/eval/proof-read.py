@@ -122,10 +122,12 @@ BROWSER_SEEN = {
     # from the personal area of Milano Entrateonline. Read in a browser on 2026-12-07 (this session's shell can't reach
     # www.comune.milano.it)
     "https://www.comune.milano.it/servizi/impresa/pubblicita-permanente": "2026-12-07",
-    # Istanbul's food business registration guide (src/forms/finish.ts, tr-ist-gida): the directorate replaced its
-    # 04.01.2023 copy with one dated 8.12.2025, linked from its "Gıda ve Yem işlemleri" page, with the same sentence. Read
-    # in a browser on 2026-12-07 (this session's shell can't reach istanbul.tarimorman.gov.tr)
-    "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf": "2026-12-07",
+    # Istanbul's food business registration (src/forms/finish.ts, tr-ist-gida): the directorate's 8.12.2025 guide was
+    # listed here at /Belgeler/, an address that answered 404 to curl from its first re-read and the directorate's own
+    # not-found page in a browser on 2026-12-09; its "Gıda ve Yem işlemleri" page links a copy under /BelgelerArsiv/ that
+    # asks for a sign-in. The row now quotes the ministry's own registration page, read in a browser on 2026-12-09 (this
+    # session's shell can't reach tarimorman.gov.tr)
+    "https://www.tarimorman.gov.tr/Konu/1052/gida-isletmesi-kayit-proseduru-istenen-bilgi-belge": "2026-12-09",
     # Minnesota's food licenses (src/forms/states/midwest.json, mn-mda-food and mn-mda-retail-food): the pages draw their
     # words by script, and a plain reader gets them without the sentences (the nightly sweep read 106 characters of words
     # on 2026-12-08). Both sentences stand word for word, read in a browser on 2026-12-09
@@ -234,6 +236,20 @@ def read_again(fetch, quote, tries=4, wait=5):
     return None
 
 
+# A page read in a browser or through WebFetch is one curl can't read: a wall, a refusal, a page drawn by script. A 404 or
+# a 410 is none of those. It is the server saying the page is gone, and until 2026-12-09 the note said "curl got 404" and
+# the page kept its browser day, so the moved-page list never saw it: Istanbul's food registration guide was cited at an
+# address that answered 404 from its first re-read. Now the note says so in the words the moved list looks for.
+GONE = ("404", "410")
+
+
+def listed_note(status, text, today, on, how):
+    """The note for a page listed as read in a browser or with WebFetch, which curl didn't find the sentence on."""
+    if text is None and status in GONE:
+        return f"HTTP {status} on {today}; {how} on {on}, last seen {on}"
+    return f"curl got {status if text is None else 'the page without the sentence'}; {how} on {on}"
+
+
 def norm(s):
     s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"').replace(" ", " ")
     s = re.sub(r"\s+", " ", s)
@@ -241,6 +257,18 @@ def norm(s):
     # French pages set a space inside their quotation marks one month and none the next (Montreal, 2026-12-05)
     s = re.sub(r"«\s+", "«", s); s = re.sub(r"\s+»", "»", s)
     return s.strip().lower()
+
+
+def merged(log, before, partial):
+    """A read of a few proofs (fewer than half the log: a run checking the ones it just added) keeps every other entry
+    the log already holds, so the checks file written from it still lets the app claim them. A full read (npm run
+    proof:read) writes only what it read, so a proof taken out of the library leaves the log. Until 2026-12-09 a read of
+    one new proof against the real files wrote a log of one and a checks file of one: every other claim in the app
+    would have abstained (docs/LESSONS.md)."""
+    if not partial:
+        return log
+    read = {(e["read"], e["quote"]) for e in log}
+    return [e for e in before if (e["read"], e["quote"]) not in read] + log
 
 
 def main():
@@ -289,11 +317,11 @@ def main():
             entry.update(checked=was["checked"], method="curl", found=True, note=f"{'HTTP ' + status if text is None else NOT_FOUND_NOTE if not_found(text) else 'a bot wall or an empty page'} on {today}; last seen {was['checked']}")
         elif url in BROWSER_SEEN:
             on = BROWSER_SEEN[url]
-            entry.update(checked=on, method="browser", found=True, note=f"curl got {status if text is None else 'the page without the sentence'}; read in a browser on {on}")
+            entry.update(checked=on, method="browser", found=True, note=listed_note(status, text, today, on, "read in a browser"))
         elif url in WEBFETCH_SEEN or p["id"] in WEBFETCH or p["id"].split(":")[0] in WEBFETCH:
             prev = before.get((url, p["quote"]), {})
             on = WEBFETCH_SEEN.get(url) or (prev.get("checked", "2026-10-18") if prev.get("method") == "webfetch" else "2026-10-18")
-            entry.update(checked=on, method="webfetch", found=True, note=f"curl got {status if text is None else 'the page without the sentence'}; read with WebFetch on {on}")
+            entry.update(checked=on, method="webfetch", found=True, note=listed_note(status, text, today, on, "read with WebFetch"))
         elif (text is None or walled(text)) and before.get((url, p["quote"]), {}).get("found"):
             # the page couldn't be read today (a bot wall, a timeout): that is not evidence the sentence is gone, so the
             # day it was last seen stands, and the claim ages out MAX_PROOF_AGE days after it unless a read finds it again
@@ -303,6 +331,7 @@ def main():
             entry.update(method="curl", found=False, note=f"HTTP {status}" if text is None else "sentence not on the fetched page")
             bad.append(p["id"])
         log.append(entry)
+    log = merged(log, list(before.values()), len(proofs) < len(before) / 2)
     json.dump(log, open(out_path, "w"), indent=1, ensure_ascii=False)
     checks = {}
     for e in log:
@@ -312,7 +341,7 @@ def main():
     json.dump(dict(sorted(checks.items())), open(checks_path, "w"), indent=0, ensure_ascii=False)
     carried = [e["id"] for e in log if "last seen" in e.get("note", "")]
     moved = [e["id"] for e in log if "last seen" in e.get("note", "") and (e["note"].startswith(NOT_FOUND_NOTE) or e["note"].startswith("HTTP 404") or e["note"].startswith("HTTP 410"))]
-    print(f"{len(log)} proofs: {sum(1 for e in log if e['method'] == 'curl' and e['found']) - len(carried)} found today with curl, {sum(1 for e in log if e['method'] == 'webfetch')} read with WebFetch, {sum(1 for e in log if e['method'] == 'browser')} read in a browser, "
+    print(f"{len(log)} proofs: {sum(1 for e in log if e['method'] == 'curl' and e['found'] and 'last seen' not in e.get('note', ''))} found today with curl, {sum(1 for e in log if e['method'] == 'webfetch')} read with WebFetch, {sum(1 for e in log if e['method'] == 'browser')} read in a browser, "
           f"{len(carried)} unreadable today (last-seen day kept: {carried}), {len(bad)} not found: {bad}")
     if moved:
         # not a wall and not an outage: the agency took the page down or moved it. Each is to be found at its new address
