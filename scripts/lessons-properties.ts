@@ -26,7 +26,7 @@ import { US_STATE_CODES } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
-import { renewalCycle } from "../src/renewal";
+import { renewalCycle, nextRenewal } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { simp } from "../src/zhFold";
@@ -657,6 +657,26 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         ] as [string, string, number | null][];
       }).concat([["Renew 3 to 4 months before expiry", "须在届满前3至4个月申请续期", null], ["Renewal fee $1,240", "续期费1,240港元", null], ["Apply between 6 and 3 months before expiry", "届满前6个月至3个月期间申请续期", null]]),
       ([en, zh, n]) => same(en, zh, JSON.stringify(n === null ? null : { months: n })));
+      // Dec 9, Macau: six licences said when they run out and read as no date in both languages ("Valid to 31 December
+      // each year" / "有效期至每年12月31日", "Valid until 31 December of the year after issue" / "有效期至签发翌年12月31日", "Valid two
+      // years from issue" / "自签发日起有效两年"). A year-end the agency states is due on that day after the approval: this
+      // year's, or the next year's when the licence runs to the end of the year after issue.
+      forEvery("renewal rule: a year-end the agency states reads the same in English and Chinese, and comes due on it after the approval", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28].flatMap(d => {
+        const md = { month: i + 1, day: d }, two = { ...md, years: 2 };
+        return [
+          [`Valid to ${d} ${mo} each year`, `有效期至每年${i + 1}月${d}日`, md], [`Valid until ${mo} ${d} each year.`, `有效期至每年 ${i + 1} 月 ${d} 日。`, md],
+          [`Valid until ${d} ${mo} of the year after issue`, `有效期至发出翌年${i + 1}月${d}日`, two], [`Valid until ${d} ${mo} of the year after issue, then renewed`, `有效期至签发翌年${i + 1}月${d}日，其后续期`, two],
+          [`Valid two calendar years (to ${d} ${mo} of the following year)`, `有效期两个历年（至翌年${i + 1}月${d}日）`, two],
+        ] as [string, string, Record<string, number>][];
+      })).concat([1, 2, 3, 5].map(n => [`Valid ${n === 2 ? "two years" : n === 1 ? "1 year" : `${n} years`} from issue`, `自签发日起有效${n === 2 ? "两" : ` ${n} `}年`, { months: n * 12 }] as [string, string, Record<string, number>])),
+      ([en, zh, want]) => {
+        const r = same(en, zh, JSON.stringify(want));
+        if (r !== true || !want.month) return r;
+        const c = renewalCycle(en)!, day = (y: number) => `${y}-${String(want.month).padStart(2, "0")}-${String(want.day).padStart(2, "0")}`;
+        // this year's day when it is still ahead of the approval, else next year's; the year after issue's when it runs two
+        const early = nextRenewal("2027-01-01", c), late = nextRenewal("2027-12-31", c);
+        const ok = want.years ? early === day(2028) && late === day(2028) : early === (day(2027) > "2027-01-01" ? day(2027) : day(2028)) && late === day(2028);
+        return ok || `${en}: due ${early} / ${late}`; });
       forEvery("renewal rule: the day every licence runs out reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].flatMap(d => [
         [`Every year; licenses expire ${mo} ${d}.`, `每年续期；执照于 ${i + 1} 月 ${d} 日到期。`, i + 1, d], [`Every year; the license expires ${mo} ${d}.`, `每年续期，执照于${i + 1}月${d}日到期。`, i + 1, d],
         [`Every year; all receipts expire ${mo} ${d}, with renewal from July 1.`, `每年续期；所有收据于 ${i + 1} 月 ${d} 日到期，7 月 1 日起可续期。`, i + 1, d],

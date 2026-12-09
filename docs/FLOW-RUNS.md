@@ -255,6 +255,26 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: six Macau licences that run to a year-end read as a date, with each agency's sentence
+
+Six Macau forms said the day their licence runs out, and both readers took the line as no rule, so neither the plan
+nor an approval put a renewal on the calendar: the tourism office's hotel, hotel restaurant, bar in a hotel and dance
+hall licences, the municipal institute's meat import registration and the labour bureau's employment agency licence.
+Their lines said "Valid until 31 December of the year after issue" / "有效期至发出翌年12月31日", "Valid to 31 December each
+year" / "有效期至每年12月31日", "Valid two calendar years (to 31 December of the following year)" / "有效期两个历年（至翌年12月31日）"
+and "Valid two years from issue" / "自签发日起有效两年". src/renewal.ts now reads a year-end the agency states in both
+languages: this year's, or the next year's when the licence runs to the end of the year after issue, so a hotel licence
+approved in March 2027 comes due on 31 December 2028; and a term from issue with no "for". Each row carries its
+agency's sentence as its renewal proof, read on Dec 9 (WebFetch, and the dance hall page in a browser; the shell here
+can't reach www.gov.mo): "准照有效期：自簽發日起至翌年的十二月三十一日為止。" on the three hotel pages, "准照有效期：自簽發日起為期兩年。",
+"The import registration is valid from the date of issue to 31 December of the calendar year" and "The licence is
+valid for 2 consecutive calendar years from the issue date of the licence until December 31 of the following year.".
+Of every form's readings, these six changed, each from nothing to the agency's term in both languages, and none differ
+between the languages. Left as no date: Michigan's food establishment licence, which runs to the end of the next
+licence year when the application arrives between February 1 and April 30, a day the calendar doesn't see (it sees the
+approval), so any date would be a year early or late; and Macau's karaoke, sauna and massage, health club and travel
+agency licences, as in the entry below.
+
 ### 2026-12-09: six Hong Kong licences' renewal terms read as a date, with each agency's sentence
 
 Six Hong Kong forms said their term and then when to apply or the renewal fee ("Every 12 months; apply within 3 months

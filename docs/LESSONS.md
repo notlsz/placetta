@@ -5746,7 +5746,9 @@ agency; each now says "Valid for 1 year." with the FEHD's or Customs' own senten
 `test:lessons` fails if any form's two lines read different rules. Later on Dec 9, six more Hong Kong lines that gave
 their term and then when to apply or the renewal fee ("Every 12 months; apply within 3 months before expiry") read as
 nothing in both languages; the reader now leaves the term as it is, in both, and the first try, taught in English
-only, split the money lender's licence until the comparison against main caught it.
+only, split the money lender's licence until the comparison against main caught it. Then six Macau lines that said the year-end
+their licence runs to ("有效期至每年12月31日", "Valid until 31 December of the year after issue") read as nothing in both;
+the reader now takes a year-end the agency states, this year's or the year after issue's, in both languages at once.
 
 **Rules.**
 - A renewal shape is taught in both languages at once, with a pair for each: the same words in English and Chinese
@@ -5761,6 +5763,9 @@ only, split the money lender's licence until the comparison against main caught 
   on `renewsProof`, and the line is a sentence both readers take.
 - What a line says after its term about when to apply or what renewal costs leaves the term as it is; timing or a fee
   with no term is no date.
+- A licence that runs to a stated year-end comes due on that day after the approval: this year's, or the next year's
+  when it runs to the end of the year after issue. When the day depends on something the calendar doesn't see (when
+  the application arrived, a part-year fee), the line stays no date.
 ## 2026-12-09: a page listed as read in a browser hid a 404 for two days
 
 **What happened.** On 2026-12-07 Istanbul's food registration row was re-cited at a copy of the directorate's guide

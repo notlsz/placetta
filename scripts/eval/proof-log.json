@@ -24139,6 +24139,60 @@
   "context": "o all owners or operators of stormwater point source discharges associated with establishments primarily engaged in the manufacture of furniture and fixtures [ standard industrial classification sic) major group 25] and wood kitchen cabi"
  },
  {
+  "id": "renews:mac-dst-bar-in-hotel",
+  "read": "https://www.gov.mo/zh-hant/services/ps-1646/ps-1646a/",
+  "quote": "准照有效期：自簽發日起至翌年的十二月三十一日為止。",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:mac-dst-hotel",
+  "read": "https://www.gov.mo/zh-hant/services/ps-1643/ps-1643a/",
+  "quote": "准照有效期：自簽發日起至翌年的十二月三十一日為止。",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:mac-dst-hotel-restaurant",
+  "read": "https://www.gov.mo/zh-hant/services/ps-1644/ps-1644a/",
+  "quote": "准照有效期：自簽發日起至翌年的十二月三十一日為止。",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:mac-dst-dance-hall",
+  "read": "https://www.gov.mo/zh-hant/services/ps-2254/ps-2254a/",
+  "quote": "准照有效期：自簽發日起為期兩年。",
+  "checked": "2026-12-09",
+  "method": "browser",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read in a browser on 2026-12-09"
+ },
+ {
+  "id": "renews:mac-iam-meat-import-registration",
+  "read": "https://www.gov.mo/en/services/ps-1281/ps-1281a/",
+  "quote": "The import registration is valid from the date of issue to 31 December of the calendar year",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:mac-dsal-employment-agency",
+  "read": "https://www.gov.mo/en/services/ps-1388/ps-1388a/",
+  "quote": "The licence is valid for 2 consecutive calendar years from the issue date of the licence until December 31 of the following year.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read with WebFetch on 2026-12-09"
+ },
+ {
   "id": "kind:ca-carb-composite",
   "read": "https://ww2.arb.ca.gov/sites/default/files/classic/toxics/compwood/fabricatorfacts.pdf",
   "quote": "Fabricators must label all finished goods produced for the California market to indicate they are made with complying products.",

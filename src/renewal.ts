@@ -46,12 +46,18 @@ function chinese(s: string): Cycle | null | undefined {
     || /^(?![^每]*[不无免非毋未])[\u4e00-\u9fff]{2,10}每年续(?:期|保)$/.test(s)) return { months: 12 };
   m = new RegExp(`^自首次登记起每\\s*${ZN}\\s*年(?:续期)?一次(?:[，,；;][^；;。]*续期通知)?$`).exec(s)
     ?? new RegExp(`^每\\s*${ZN}\\s*年(?:续期)?一次[，,]\\s*(?:须完成[^；;。]+|在成立周年月份[^；;。]*)$`).exec(s)
-    ?? new RegExp(`^自(?:考试|签发)之日起有效(?:期)?\\s*${ZN}\\s*年$`).exec(s)
+    ?? new RegExp(`^自(?:考试|签发)之?日起有效(?:期)?\\s*${ZN}\\s*年$`).exec(s)
     ?? new RegExp(`^自签发之日起\\s*${ZN}\\s*年后到期$`).exec(s);
   if (m) return term(zn(m[1]));
   // a date every few years ("每五年一次，于第五年 12 月 31 日到期")
   m = new RegExp(`^每\\s*${ZN}\\s*年(?:续期)?一次[，,；;]\\s*于第(?:二|三|四|五|十)年\\s*(\\d{1,2})\\s*月\\s*(\\d{1,2})\\s*日到期$`).exec(s);
   if (m) { const n = zn(m[1]); return n >= 2 && n <= 10 ? ymd(m[2], m[3], { years: n }) : null; }
+  // a year-end the agency states, this year's or the next one's ("有效期至每年12月31日", "有效期至签发翌年12月31日，其后续期",
+  // "有效期两个历年（至翌年12月31日）"): until 2026-12-09 six Macau licences read as no date in both languages
+  m = /^有效期至每年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日$/.exec(s);
+  if (m) return ymd(m[1], m[2]);
+  m = /^有效期至(?:签发|发出)翌年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日(?:[，,]\s*其后续期)?$/.exec(s) ?? /^有效期(?:两|二|2)\s*个历年[（(]至翌年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日[）)]$/.exec(s);
+  if (m) return ymd(m[1], m[2], { years: 2 });
   // a date the agency fixes each year, said after "每年"
   if (!/^每年/.test(s)) return null;
   if (/2\s*月最后一天/.test(s)) return { month: 2, day: 29 };
@@ -116,8 +122,14 @@ export function renewalCycle(text: string | undefined): Cycle | null {
   if (m) return term(num(m[1]));
   m = new RegExp(`^(?:[a-z]+ )?(?:biennial|annual) [a-z ]+ every ${N} years?$`).exec(s);
   if (m) return term(num(m[1]));
-  m = new RegExp(`^valid (?:for )?${N} years?(?: from the (?:exam|issue) date)?$`).exec(s);
+  m = new RegExp(`^valid (?:for )?${N} years?(?: from (?:the (?:exam|issue) date|issue))?$`).exec(s);
   if (m) return term(num(m[1]));
+  // a year-end the agency states, this year's or the next one's ("Valid to 31 December each year", "Valid until 31
+  // December of the year after issue, then renewed", "Valid two calendar years (to 31 December of the following year)")
+  m = new RegExp(`^valid (?:to|until) (?:(\\d{1,2}) ${MON}|${MON} (\\d{1,2})) each year$`).exec(s);
+  if (m) return fixed(m[2] ?? m[3], m[1] ?? m[4]);
+  m = new RegExp(`^valid (?:(?:to|until) (?:(\\d{1,2}) ${MON}|${MON} (\\d{1,2})) of the year after issue(?:, then renewed)?|(?:for )?(?:two|2) (?:consecutive )?calendar years \\((?:to|until) (?:(\\d{1,2}) ${MON}|${MON} (\\d{1,2})) of the following year\\))$`).exec(s);
+  if (m) return fixed(m[2] ?? m[3] ?? m[6] ?? m[7], m[1] ?? m[4] ?? m[5] ?? m[8], { years: 2 });
   // "Expires two years from the date it is issued." (California's barbering and cosmetology establishment license)
   m = new RegExp(`^expires ${N} years? from the date (?:it is issued|of issue|of issuance)$`).exec(s);
   if (m) return term(num(m[1]));
