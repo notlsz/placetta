@@ -26,7 +26,7 @@ import { US_STATE_CODES } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
-import { renewalCycle } from "../src/renewal";
+import { renewalCycle, nextRenewal } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { simp } from "../src/zhFold";
@@ -393,6 +393,35 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   });
 }
 
+// 2026-12-09: every night since Dec 2 the sweep listed Sweden's company registry page and Indiana's code PDF (four
+// rows) as "draws itself by script" for a person to open, though the re-read's own reader found each sentence there
+// the same day: the sweep's reader is served a script shell. A sentence the re-read found is judged by the re-read's day
+// when this reader gets only a page drawn by script: quiet, then flagged three weeks before it lapses. A page with no
+// script that no longer says it, and a long page without it, are still changed rules; a sentence the re-read never
+// found is still listed.
+{
+  const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as Parameters<typeof browserSeen>[0];
+  const seenBy = browserSeen(log), browserKeys = new Set(log.filter(e => e.found && /^(browser|webfetch)$/.test(e.method ?? "")).map(e => `${e.read}\n${e.quote}`));
+  const day = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const SHELL = "<html><body><div id=app></div><script src=/app.js></script></body></html>", LONG = `<html><head><script>window.__APP__ = {};</script></head><body>${PAD()}</body></html>`;
+  const latest = new Map<string, { read: string; quote: string; checked: string }>();
+  for (const e of log) if (e.found && e.method === "curl" && e.quote.length >= 10 && !browserKeys.has(`${e.read}\n${e.quote}`) && e.checked > (latest.get(`${e.read}\n${e.quote}`)?.checked ?? "")) latest.set(`${e.read}\n${e.quote}`, e);
+  // a sample across the log: every 25th sentence, and the five the sweep listed each night
+  const named = ["https://bolagsverket.se/foretag/aktiebolag/startaaktiebolag.html", "https://iga.in.gov/ic/2026/Title_23/Article_0.5/Chapter_9.pdf"];
+  const sample = [...latest.values()].filter((e, i) => i % 25 === 0 || named.includes(e.read));
+  forEvery("sweep: a sentence the re-read found is not listed when the sweep's reader gets only a script shell; it is flagged three weeks before it lapses", sample, e => {
+    const p = seenBy({ id: "x", url: e.read, quote: e.quote, checked: e.checked }), at = (n: number, text: string) => sweepFinding(p, { status: 200, text }, day(e.checked, n), 90);
+    const quiet = at(1, SHELL), soon = at(70, SHELL), plain = at(1, PAD()), long = at(1, LONG);
+    return (p.reread === e.checked && quiet === null && soon?.kind === "unreachable" && soon.severity === "medium" && /stops being stated in 20 days/.test(soon.repro)
+      && plain?.kind === "drift" && long?.kind === "drift") || `${e.read}: ${[quiet, soon, plain, long].map(f => f ? f.kind + "/" + f.severity : "none").join(", ")}`;
+  });
+  forEvery("sweep: a sentence the re-read never found is still listed when the page draws itself by script", [["2026-12-09", "a sentence no reader has found here"]], ([d, quote]) => {
+    const f = sweepFinding(seenBy({ id: "x", url: "https://example.gov/never-read", quote, checked: d }), { status: 200, text: SHELL }, day(d, 1), 90);
+    return (f?.kind === "unreachable" && f.severity === "medium" && /draws itself by script/.test(f.repro)) || JSON.stringify(f);
+  });
+  forEvery("sweep: Sweden's and Indiana's sentences, listed each night until Dec 9, carry the re-read's reading", named, u => sample.some(e => e.read === u) || `${u}: the re-read has no curl reading of it in scripts/eval/proof-log.json`);
+}
+
 // 2026-12-05: Thailand's Revenue Department answered its VAT page's address with the page on some requests and its own
 // "404" page on others, seconds apart. One retry called it gone on one run in three, and the page went on and off the
 // moved list with each run. A sentence found before whose page now calls itself not found is asked a few more times
@@ -616,14 +645,84 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         [n === 1 ? "Every year ($35)." : `Every ${n} years ($10).`, n === 1 ? "每年续期（35 美元）。" : `每 ${n} 年续期一次（10 美元）。`, n],
         ...(n === 1 ? [["Certify every year.", "每年认证。", 1], ["Update every year.", "每年更新。", 1], ["Every 12 months.", "每 12 个月一次。", 1], ["Every 12 months.", "每 12 个月。", 1], ["Every year (registration).", "每年一次（登记）。", 1], ["Every year ($200).", "每年一次（200 美元）。", 1]] : []),
       ] as [string, string, number][]), ([en, zh, n]) => same(en, zh, JSON.stringify({ months: n * 12 })));
+      // Dec 9, Hong Kong: six licences' terms read as no date in both languages, because when to apply or the renewal fee
+      // was said after the term ("Every 12 months; apply within 3 months before expiry", "有效期 3 年；续期费 180 港元。"). A
+      // term reads as the term whatever follows it about timing or fee; timing or a fee alone is still no date.
+      forEvery("renewal rule: a term followed by when to apply or its fee reads as the term, in English and Chinese", [1, 2, 3, 5].flatMap(n => {
+        const yr = n === 1 ? "1 year" : `${n} years`, every = n === 1 ? "Every year" : `Every ${n} years`, mei = n === 1 ? "每年续期" : `每 ${n} 年续期一次`;
+        return [
+          [`Valid for ${yr}; renew 1 to 2 months before it expires.`, `有效期 ${n} 年；须在届满前 1 至 2 个月续期。`, n * 12], [`Valid for ${yr}; renewal HK$180.`, `有效期 ${n} 年；续期费 180 港元。`, n * 12],
+          [`Valid for ${yr}; renewal fee $1,240.`, `有效期 ${n} 年；续期费 1,240 美元。`, n * 12], [`${every}; apply at least 3 months before expiry`, `${mei}；须于届满前最少3个月申请`, n * 12],
+          ...(n === 1 ? [["Every 12 months; apply within 3 months before expiry", "每12个月；届满前3个月内申请续期", 12]] : []),
+        ] as [string, string, number | null][];
+      }).concat([["Renew 3 to 4 months before expiry", "须在届满前3至4个月申请续期", null], ["Renewal fee $1,240", "续期费1,240港元", null], ["Apply between 6 and 3 months before expiry", "届满前6个月至3个月期间申请续期", null]]),
+      ([en, zh, n]) => same(en, zh, JSON.stringify(n === null ? null : { months: n })));
+      // Dec 9, Macau: six licences said when they run out and read as no date in both languages ("Valid to 31 December
+      // each year" / "有效期至每年12月31日", "Valid until 31 December of the year after issue" / "有效期至签发翌年12月31日", "Valid two
+      // years from issue" / "自签发日起有效两年"). A year-end the agency states is due on that day after the approval: this
+      // year's, or the next year's when the licence runs to the end of the year after issue.
+      forEvery("renewal rule: a year-end the agency states reads the same in English and Chinese, and comes due on it after the approval", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28].flatMap(d => {
+        const md = { month: i + 1, day: d }, two = { ...md, years: 2 };
+        return [
+          [`Valid to ${d} ${mo} each year`, `有效期至每年${i + 1}月${d}日`, md], [`Valid until ${mo} ${d} each year.`, `有效期至每年 ${i + 1} 月 ${d} 日。`, md],
+          [`Valid until ${d} ${mo} of the year after issue`, `有效期至发出翌年${i + 1}月${d}日`, two], [`Valid until ${d} ${mo} of the year after issue, then renewed`, `有效期至签发翌年${i + 1}月${d}日，其后续期`, two],
+          [`Valid two calendar years (to ${d} ${mo} of the following year)`, `有效期两个历年（至翌年${i + 1}月${d}日）`, two],
+        ] as [string, string, Record<string, number>][];
+      })).concat([1, 2, 3, 5].map(n => [`Valid ${n === 2 ? "two years" : n === 1 ? "1 year" : `${n} years`} from issue`, `自签发日起有效${n === 2 ? "两" : ` ${n} `}年`, { months: n * 12 }] as [string, string, Record<string, number>])),
+      ([en, zh, want]) => {
+        const r = same(en, zh, JSON.stringify(want));
+        if (r !== true || !want.month) return r;
+        const c = renewalCycle(en)!, day = (y: number) => `${y}-${String(want.month).padStart(2, "0")}-${String(want.day).padStart(2, "0")}`;
+        // this year's day when it is still ahead of the approval, else next year's; the year after issue's when it runs two
+        const early = nextRenewal("2027-01-01", c), late = nextRenewal("2027-12-31", c);
+        const ok = want.years ? early === day(2028) && late === day(2028) : early === (day(2027) > "2027-01-01" ? day(2027) : day(2028)) && late === day(2028);
+        return ok || `${en}: due ${early} / ${late}`; });
       forEvery("renewal rule: the day every licence runs out reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].flatMap(d => [
         [`Every year; licenses expire ${mo} ${d}.`, `每年续期；执照于 ${i + 1} 月 ${d} 日到期。`, i + 1, d], [`Every year; the license expires ${mo} ${d}.`, `每年续期，执照于${i + 1}月${d}日到期。`, i + 1, d],
         [`Every year; all receipts expire ${mo} ${d}, with renewal from July 1.`, `每年续期；所有收据于 ${i + 1} 月 ${d} 日到期，7 月 1 日起可续期。`, i + 1, d],
       ] as [string, string, number, number][])), ([en, zh, n, d]) => same(en, zh, JSON.stringify({ month: n, day: d })));
       forEvery("renewal rule: two days for two kinds of licence is no date, in either language", [["Every year: restaurant licenses expire December 31, others June 30.", "每年续期：餐厅执照于 12 月 31 日到期，其他执照于 6 月 30 日到期。"]], ([en, zh]) => same(en, zh, "null"));
-      // the forms whose two lines still read differently (docs/FLOW-RUNS.md, open work): lower the number as shapes are taught
-      const differ = FORMS.filter(f => f.renews?.en && JSON.stringify(renewalCycle(f.renews.en)) !== JSON.stringify(renewalCycle(f.renews.zh)));
-      forEvery("renewal rule: the forms whose English and Chinese lines read differently never grow past 41", [differ], d => d.length <= 41 || `${d.length}: ${d.map(f => f.id).join(", ")}`);
+      // Dec 9, later: 29 more forms' Chinese lines read as no rule, each worded as its English line is ("自签发之日起每年续期。",
+      // "每年续期，3 月 1 日前缴费；逾期加收 25% 滞纳金。", "每年 10 月 1 日至 12 月 31 日之间。"), and four English lines that name a period
+      // with no verb ("Every year, January 1 to December 31.") read as no rule, so teaching the Chinese period alone split them.
+      forEvery("renewal rule: a term counted from the approval reads the same in English and Chinese, however the agency words it", [
+        ["Continuous bonds renew yearly.", "连续保证金每年续保。", 12], ["Every year from the issue date.", "自签发之日起每年续期。", 12],
+        ["Every year, one year from the issue date. The renewal notice comes 45 days before.", "每年续期，自签发之日起一年有效，到期前 45 天寄送续期通知。", 12],
+        ["Every year, through the Public Health Permit Center.", "每年通过公共卫生许可中心续期。", 12], ["Every year; renew online before it expires.", "每年在到期前在线续期。", 12],
+        ["Every 4 years from the first registration; the clerk mails a renewal letter.", "自首次登记起每 4 年续期一次，书记官处会寄送续期通知。", 48],
+        ["Valid 3 years from the exam date.", "自考试之日起有效 3 年。", 36], ["Every 3 years, with 4 hours of approved continuing education.", "每 3 年续期一次，须完成 4 小时认可的继续教育。", 36],
+        ["Every two years, in the anniversary month of formation and the five months before it.", "每两年一次，在成立周年月份及其前五个月内提交。", 24],
+        ["Expires two years from the date it is issued.", "自签发之日起两年后到期。", 24], ["Expires five years from the date it is issued.", "自签发之日起 5 年后到期。", 60],
+        ["The first card is valid 2 years; renewals 3 years, or 5 with extra food safety training.", "首张卡有效期 2 年；续期卡 3 年，完成额外食品安全培训可获 5 年。", 24],
+      ] as [string, string, number][], ([en, zh, n]) => same(en, zh, JSON.stringify({ months: n })));
+      forEvery("renewal rule: a date fixed each year reads the same in English and Chinese, however the agency words it", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 30].flatMap(d => [
+        [`Every year, due ${mo} ${d}.`, `每年，${i + 1} 月 ${d} 日前缴费。`], [`Every year, due ${mo} ${d}; no state renewal fee, city fees still apply.`, `每年 ${i + 1} 月 ${d} 日续期；州不收续期费，城市费用照收。`],
+        [`Every year, for the calendar year: renew online by ${mo} ${d}; a late renewal pays double.`, `每年续期，按自然年有效：${i + 1} 月 ${d} 日前在线续期，逾期须缴双倍费用。`],
+        [`Every year; renewals are due by ${mo} ${d}.`, `每年续期，${i + 1} 月 ${d} 日前到期。`], [`Every year; filing and payment are due ${mo} ${d}.`, `每年续期，${i + 1} 月 ${d} 日前申报缴款。`],
+        [`Every year, due by ${mo} ${d}; a 25% late penalty after that.`, `每年续期，${i + 1} 月 ${d} 日前缴费；逾期加收 25% 滞纳金。`],
+        [`Every year: the license runs for the calendar year, renewed by paying by ${mo} ${d}.`, `每年续期：执照按自然年有效，${i + 1} 月 ${d} 日前缴费续期。`],
+        [`Every year, postmarked by ${mo} ${d}.`, `每年续期，须于 ${i + 1} 月 ${d} 日前寄出（以邮戳为准）。`], [`Every year by ${mo} ${d} (or a three-year license).`, `每年 ${i + 1} 月 ${d} 日前续期（或办理三年期执照）。`],
+        [`Every year; it runs to ${mo} ${d}, and the renewal invoice also covers the fire safety permit.`, `每年续期；有效期至 ${i + 1} 月 ${d} 日，续期账单同时涵盖消防安全许可。`],
+        [`Every year; the license year starts ${mo} ${d}.`, `每年续期，执照年度自 ${i + 1} 月 ${d} 日起。`], [`Every year; payments after ${mo} ${d} carry a penalty.`, `每年续期；${i + 1} 月 ${d} 日后付款须缴罚款。`],
+        [`Every year, January 1 to ${mo} ${d}.`, `每年一次，1 月 1 日至 ${i + 1} 月 ${d} 日。`], [`Every year: valid July 1 to ${mo} ${d}.`, `每年续期：有效期为 7 月 1 日至次年 ${i + 1} 月 ${d} 日。`],
+        [`Every year, for the period July 1 to ${mo} ${d}.`, `每年续期，有效期为 7 月 1 日至次年 ${i + 1} 月 ${d} 日。`], [`Every year; receipts run October 1 to ${mo} ${d}.`, `每年续期；收据有效期为 10 月 1 日至次年 ${i + 1} 月 ${d} 日。`],
+        [`Every year: the permit runs January 1 to ${mo} ${d}, and the renewal bill comes around the second week of November.`, `每年续期：许可有效期为 1 月 1 日至 ${i + 1} 月 ${d} 日，续期账单约在 11 月第二周寄出。`],
+      ].map(([en, zh]) => [en, zh, i + 1, d] as [string, string, number, number]))), ([en, zh, n, d]) => same(en, zh, JSON.stringify({ month: n, day: d })));
+      forEvery("renewal rule: the last day of February, a window and a date every few years read the same in English and Chinese", [
+        ["Every year, by the last day of February.", "每年 2 月最后一天前续期。", { month: 2, day: 29 }], ["Every year, between October 1 and December 31.", "每年 10 月 1 日至 12 月 31 日之间。", { month: 12, day: 31, opens: { month: 10, day: 1 } }],
+        ["Every five years; registrations expire December 31 of the fifth year.", "每五年一次，于第五年 12 月 31 日到期。", { month: 12, day: 31, years: 5 }],
+        ["Every year; from 2027 the license runs January 1 to December 31.", "每年续期；自 2027 年起执照期为 1 月 1 日至 12 月 31 日。", { month: 12, day: 31 }],
+      ] as [string, string, object][], ([en, zh, want]) => same(en, zh, JSON.stringify(want)));
+      forEvery("renewal rule: a Chinese line that dates something else, leaves a choice or needs no renewal gives no date", [
+        ["Production report every year by March 1.", "每年 3 月 1 日前提交生产报告。"], ["Every 2 or 4 years, as chosen.", "每 2 年或 4 年续期一次。"], ["Doesn't need to be renewed.", "无需每年续期。"],
+        ["Doesn't need to be renewed.", "不必每年续期。"], ["Every year, by the tax return due date.", "每年续期，报税截止日前缴费。"], ["Every year, before the date printed on the license, when it carries endorsements.", "每年续期，以执照所印日期为准。"],
+      ], ([en, zh]) => same(en, zh, "null"));
+      // Dec 9, last: the ten that were left were Hong Kong's restricted food permits and Customs' licensed warehouse
+      // licence, "1 year" / "有效期1年" with no sentence from the agency; each now carries its agency's sentence and reads
+      // "Valid for 1 year." in English. Every form's two lines read the same rule.
+      forEvery("renewal rule: every form's English and Chinese lines read the same rule", FORMS.filter(f => f.renews?.en), f => {
+        const en = JSON.stringify(renewalCycle(f.renews!.en)), zh = JSON.stringify(renewalCycle(f.renews!.zh));
+        return en === zh || `${f.id}: ${f.renews!.en} ${en} / ${f.renews!.zh} ${zh}`; });
     }
     // Dec 3: "make it also work in hong kong, macau, shenzhen, shanghai". Sign-up read a place only when it ended in a US
     // state, so the four could not start an account, "Macau, MO" was planned as a town in Missouri, and a 火鍋店 written
@@ -748,6 +847,18 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
           KNOWN_MOVED.includes(e.id) || `${e.id}: ${e.read} answers not found (${e.note}); find its new address and re-read the sentence there`);
+        // Dec 9: Istanbul's food registration guide was listed as read in a browser, so its note said "curl got 404; read in
+        // a browser" for two days and the list above never saw it; the address was one the directorate never had. A page
+        // listed as read in a browser or with WebFetch that the re-read's reader gets a 404 or a 410 from is gone, and its
+        // note says so in the words the list above looks for; a wall (403, nothing, a page without the sentence) is not.
+        {
+          const cases: [string, string | null, boolean][] = [["404", null, true], ["410", null, true], ["403", null, false], ["000", null, false], ["406", null, false], ["200", "<p>another page</p>", false], ["404", "<p>a page</p>", false]];
+          const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([[m.listed_note(s,t,'2026-12-10','2026-12-09',h) for h in ('read in a browser','read with WebFetch')] for s,t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
+          const notes = py.status === 0 ? JSON.parse(py.stdout) as string[][] : [];
+          const isGone = (note: string) => /last seen/.test(note) && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(note);
+          forEvery("moved pages: a page listed as read in a browser or with WebFetch that answers 404 or 410 is listed as gone, and a wall is not", cases.map((c, i) => [...c, i] as const), ([status, text, gone, i]) =>
+            (!!notes[i] && notes[i].every(n => isGone(n) === gone && n.includes("2026-12-09"))) || `curl ${status}${text ? " with a page" : ""}: notes ${JSON.stringify(notes[i])}, want ${gone ? "gone" : "not gone"}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
+        }
         // the same day two reworded sentences (the Commission's deforestation dates, Montreal's occupancy permit) were
         // "not found" and their rows went quiet until a run rewrote them. A sentence the re-read doesn't find is
         // re-read at its page and rewritten, or its row stops claiming, before the log is committed.

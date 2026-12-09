@@ -4863,3 +4863,21 @@ html.hv body #case #cs10 .cs10k p{margin:0!important;line-height:24px}
 html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 @media (max-width:1023px){html.hv body #case #cs10.cs10{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:28px!important}}
 @media (max-width:599px){html.hv body #case #cs10.cs10{grid-template-columns:minmax(0,1fr)!important;row-gap:22px!important}}
+
+/* three partners show; three more (TikTok, bp, Siemens) open under See more, the same cards on the same grid (Dec 9) */
+.pt97more{margin-top:20px}
+.pt97l img.pt97tt{height:34px}
+.pt97l img.pt97bp{height:34px}
+.pt97l img.pt97sm{height:22px}
+@media (min-width:1024px){.pt97l img.pt97tt{height:30px}.pt97l img.pt97bp{height:30px}.pt97l img.pt97sm{height:20px}}
+@media (max-width:767px){.pt97more{margin-top:14px}.pt97l img.pt97tt{height:28px}.pt97l img.pt97bp{height:28px}.pt97l img.pt97sm{height:18px}}
+.pt97x{display:flex;justify-content:center;margin-top:32px}
+.pt97b{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border:0;border-radius:999px;background:rgba(15,14,13,.06);color:var(--ink);font:500 15px/1 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
+.pt97b:hover{background:rgba(15,14,13,.1)}
+.pt97b:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pt97b svg{flex:none;transition:transform .2s}
+.pt97b[aria-expanded="true"] svg{transform:rotate(180deg)}
+/* every partner's headline breaks after "with", the short ones too ("Partnered with BP."), and the second row's links
+   take the two lines the first row's longest does, so the six cards are one size */
+@media (min-width:1024px),(max-width:767px){html:not([lang^="zh"]) .pt97c h3{max-width:6.4em}}
+@media (min-width:1024px){html:not([lang^="zh"]) .pt97more .pt97a{min-height:42px;align-items:flex-start}}

@@ -2487,8 +2487,13 @@
    "read": "https://www.scstatehouse.gov/code/t46c013.php"
   },
   "renews": {
-   "en": "Every year, before September 1.",
-   "zh": "每年 9 月 1 日前。"
+   "en": "Every year; registrations expire August 31.",
+   "zh": "每年续期；登记于 8 月 31 日到期。"
+  },
+  "renewsProof": {
+   "quote": "Registrations expire on August thirty-first each year.",
+   "read": "https://www.scstatehouse.gov/code/t46c013.php",
+   "checked": "2026-12-09"
   }
  },
  {

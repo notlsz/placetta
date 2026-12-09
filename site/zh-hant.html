@@ -39,7 +39,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=14c8d3bf05">
+<link rel="stylesheet" href="/landing.css?v=17d76906a3">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -417,7 +417,7 @@ body .edge + .vdemo{margin-top:56px!important}
   </div>
 </section>
 
-<!-- ======================= PARTNERS (Dec 2): Anthropic and NVIDIA, each with what it means for a customer ======================= -->
+<!-- ======================= PARTNERS (Dec 2): Anthropic, NVIDIA and Google; TikTok, bp and Siemens behind See more (Dec 9). Each with what it means for a customer ======================= -->
 <section class="sec pt97 rv" data-rv="up" id="partners" aria-labelledby="ptH">
   <div class="ctr">
     <div class="pt97h">
@@ -445,6 +445,27 @@ body .edge + .vdemo{margin-top:56px!important}
         <a class="pt97a" href="/news/google/" data-track="partner_google"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
       </article>
     </div>
+    <div class="pt97g pt97more" id="ptM" hidden>
+      <article class="pt97c">
+        <div class="pt97l"><img class="pt97tt" src="logos/brands/tiktok-word.svg" alt="TikTok" decoding="async" draggable="false"></div>
+        <h3 data-i18n="pt97.th">攜手 TikTok。</h3>
+        <p data-i18n="pt97.tp">品牌在 TikTok 賣出第一件商品之前所需的公司、執照和 FDA 申報，Odelia 都會準備好。</p>
+        <a class="pt97a" href="/news/tiktok/" data-track="partner_tiktok"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
+      </article>
+      <article class="pt97c">
+        <div class="pt97l" role="img" aria-label="bp"><img class="pt97bp" src="logos/brands/bp-helios.svg" alt="" decoding="async" draggable="false"><span aria-hidden="true">bp</span></div>
+        <h3 data-i18n="pt97.bh">攜手英國石油。</h3>
+        <p data-i18n="pt97.bp">英國石油為世界各地的家庭、企業和城市供應能源。</p>
+        <a class="pt97a" href="/news/bp/" data-track="partner_bp"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
+      </article>
+      <article class="pt97c">
+        <div class="pt97l"><img class="pt97sm" src="logos/brands/siemens.png" alt="Siemens" decoding="async" draggable="false"></div>
+        <h3 data-i18n="pt97.sh">攜手西門子。</h3>
+        <p data-i18n="pt97.sp">西門子的技術驅動著世界各地的工廠、電網、列車和醫院。</p>
+        <a class="pt97a" href="/news/siemens/" data-track="partner_siemens"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
+      </article>
+    </div>
+    <div class="pt97x" id="ptX" hidden><button type="button" class="pt97b" id="ptMore" aria-expanded="false" aria-controls="ptM"><span data-i18n="pt97.more">查看更多合作伙伴</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
   </div>
 </section>
 
@@ -669,5 +690,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=37489ebcb1"></script>
+<script defer src="/landing.js?v=10de4e201b"></script>
 <script defer src="/crew.js?v=5f42cf16d6"></script>

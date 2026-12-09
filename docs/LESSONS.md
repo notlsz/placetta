@@ -5752,6 +5752,76 @@ foreign-owned company or a foreign buyer is marked for one".
   are needs; a note about one of those is never filed under a kind alone.
 - A note is tested the day it is written as if its sentence were already read: an unread note hides its own mistakes.
 
+## 2026-12-09: half the Chinese renewal lines read as nothing, and teaching them split four forms the English reader missed (caught before any push)
+
+**What happened.** After the morning's three shapes, 41 forms still had renewal lines that read differently in
+English and Chinese, nearly all of them a Chinese line read as no rule beside an English line read as a term or a
+day. Teaching the Chinese reader those shapes (a period, "有效期为 7 月 1 日至次年 6 月 30 日。", and a day due) made five forms
+worse before it made them better: four English lines that name a period with no verb ("Every year, January 1 to December 31.",
+"Every year: valid July 1 to June 30.") read as nothing, so their Chinese lines read a day their English lines
+didn't; and "每年 3 月 1 日前提交生产报告。" (a production report, not the renewal) read as a renewal day.
+
+**Why.** Each shape had been taught from the lines in front of it, in one language. The English reader knew a period
+only after "runs", and the Chinese reader read any "M 月 D 日前" as the renewal's day, whatever came after it.
+
+**Fix.** src/renewal.ts reads the Chinese shapes the registry uses (a term from the issue or exam date, a term with
+what goes with it, a day due after "每年续期，" in the words agencies use, a period, a window, the last day of February,
+a date every few years) and reads a dated Chinese line only when what follows the day is the renewal, its payment or
+its expiry. The English reader takes a period with no verb. Of every form's readings, 34 Chinese and 4 English
+changed, each from nothing to the reading of the other line. One pair was wrong in both: South Carolina's pesticide
+registration said "Every year, before September 1." / "每年 9 月 1 日前。", so the Chinese line put an approved
+registration on the calendar a day after it lapses; its statute says "Registrations expire on August thirty-first each
+year.", which the line now says in both languages, with that sentence as its renewal proof. The last 10, Hong Kong's
+restricted food permits and Customs' licensed warehouse licence, said "1 year" / "有效期1年" with no sentence from the
+agency; each now says "Valid for 1 year." with the FEHD's or Customs' own sentence as its renewal proof, and
+`test:lessons` fails if any form's two lines read different rules. Later on Dec 9, six more Hong Kong lines that gave
+their term and then when to apply or the renewal fee ("Every 12 months; apply within 3 months before expiry") read as
+nothing in both languages; the reader now leaves the term as it is, in both, and the first try, taught in English
+only, split the money lender's licence until the comparison against main caught it. Then six Macau lines that said the year-end
+their licence runs to ("有效期至每年12月31日", "Valid until 31 December of the year after issue") read as nothing in both;
+the reader now takes a year-end the agency states, this year's or the year after issue's, in both languages at once.
+
+**Rules.**
+- A renewal shape is taught in both languages at once, with a pair for each: the same words in English and Chinese
+  read the same rule or both read none. A shape taught in one language only is a new mismatch.
+- Before keeping a change to the reader, compare every form's two readings against main's: every change is from
+  nothing to the other line's reading, never from one date to another.
+- A Chinese line reads a day only when what follows it is the renewal, its payment or its expiry; a day for a report
+  or anything else is no renewal date.
+- A line that reads in one language only is read again at its source before either line is trusted: "before" a day
+  may mean the day before it, and the agency's own sentence says which.
+- A bare term ("1 year") is not a renewal line. A row gets its renewal line from the agency's own sentence, carried
+  on `renewsProof`, and the line is a sentence both readers take.
+- What a line says after its term about when to apply or what renewal costs leaves the term as it is; timing or a fee
+  with no term is no date.
+- A licence that runs to a stated year-end comes due on that day after the approval: this year's, or the next year's
+  when it runs to the end of the year after issue. When the day depends on something the calendar doesn't see (when
+  the application arrived, a part-year fee), the line stays no date.
+## 2026-12-09: a page listed as read in a browser hid a 404 for two days
+
+**What happened.** On 2026-12-07 Istanbul's food registration row was re-cited at a copy of the directorate's guide
+under /Belgeler/, and the address was listed in the re-read as read in a browser. The re-read's reader got a 404 there
+from its first run. Because the address was listed, the note said "curl got 404; read in a browser on 2026-12-07", and
+the list of moved pages, which looks for a note that starts "HTTP 404" and says "last seen", never named it. On
+2026-12-09 the address opened the directorate's own not-found page in a browser too; the directorate's page links its
+copy under /BelgelerArsiv/, behind a sign-in. The row now cites the ministry's own registration page.
+
+**Why.** A browser or WebFetch listing says "curl can't read this page; a person did". That is right for a wall, a
+refusal or a page drawn by script, and wrong for a 404 or a 410, where the server says the page is gone. The re-read
+treated every answer of a listed page alike. And the address cited on the 7th was not the one the directorate's page
+links, so the browser read that day stood behind an address nobody could open.
+
+**The guard.** `scripts/eval/proof-read.py` (`listed_note`) writes a 404 or a 410 on a listed page as "HTTP 404 on (day);
+read in a browser on (day), last seen (day)", so it is on the moved list and in `KNOWN_MOVED`'s check. `test:lessons`:
+"moved pages: a page listed as read in a browser or with WebFetch that answers 404 or 410 is listed as gone, and a wall
+is not".
+
+**Rules.**
+- A listing (read in a browser, read with WebFetch) stands in for a reader that is refused, never for a page that is
+  gone. A 404 or a 410 is gone, whoever read the page before.
+- A page read in a browser is cited at the address the browser showed after following the agency's own link, copied
+  from the address bar, never typed from the link's text or another copy's path.
+- After re-citing a row, read the next re-read's note for it. "curl got 404" is a moved page, whatever follows it.
 ## 2026-12-09: a one-entry re-read wrote a log of one and a checks file of one (caught before any commit)
 
 **What happened.** The autonomy builder added New York City's Place of Assembly certificate (nyc-paco) and read its
@@ -5819,6 +5889,25 @@ passes the new one. The bleed is the phone page's own 18px. Documents' and Work'
 - Before a push that changes how a page looks, run both passes: `node scripts/fit-check.mjs` and `--align`.
 - A row that runs to the screen's edge through the page's padding uses that padding's own value (18px on a phone).
 - A row that is meant to scroll sideways says so with `data-hscroll`; one that doesn't is a fault.
+
+## 2026-12-09: the sweep listed five pages each night that the re-read reads
+
+**What happened.** From 2026-12-02 every nightly quality sweep listed Sweden's company registry page and Indiana's
+business code PDF (four rows) as "the page draws itself by script" for a person to open. Each night the proof re-read
+found every one of those sentences on the same page (scripts/eval/proof-log.json, method curl). A person was asked to
+open five pages that were fine, every night, and a listing that never changes teaches its reader to skip it.
+
+**Why.** The two readers are served differently: the sweep's reader gets a short page with only a script (310 and 71
+characters of words), the re-read's gets the page. The sweep took the proof log's day only for a sentence a browser
+or WebFetch had read (2026-12-09, Guangdong), not for one the re-read's own reader had found.
+
+**Fix.** src/qa/sweep.ts `browserSeen` carries the re-read's day for every sentence it found (`reread`); on a page
+that gives this reader only a script, `sweepFinding` judges the sentence by that day: quiet, then listed three weeks
+before it would lapse, with the day. A long page without the sentence, and a page with no script that no longer says
+it, are still changed rules, and a sentence the re-read never found is still listed.
+
+**Rule.** When one of Placetta's readers finds a sentence and another gets only a script shell from the same page,
+the failure is about the reader, not the rule; the sentence is judged by the day it was found. A nightly listing names only what needs a person.
 ## 2026-12-09: a furniture factory got none of a factory's permits
 
 **What happened.** In production since the sectors pass (Oct 23). A plan for a "furniture factory" in Los Angeles or

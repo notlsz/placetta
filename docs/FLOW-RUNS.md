@@ -80,13 +80,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   doesn't take it. `test:lessons` fails if the count rises above 18; lower the number there as rows are proved. South
   Carolina's business filings site put a reCAPTCHA on its name search, so read its kinds elsewhere.
 
-- Wyoming's online registration turns away names that start with "A": "Due to the complexity of name availability
-  requirements any entity beginning with the letter "A" will be required to file via paper for manual review in the
-  Secretary of State's Office" (https://wyobiz.wyo.gov/Business/RegistrationInstr.aspx, read 2026-12-07). Its LLC,
-  corporation, nonprofit and LP rows go to the portal whatever the name, so such a company would be refused there. A
-  destination needs a way to say "by mail when the name starts with A" (the Dest type in
-  `supabase/functions/file/destinations.ts` has none, and `logic.ts` pick would read it), with each form's mail address
-  read from its own PDF.
+- Wyoming's names that start with "A" (done 2026-12-09): a filing whose name starts with "A" goes to a Placetta
+  specialist by hand, never to the portal (`namesOnPaper` on the rows, logic.ts `nameOnPaper`). Still open: each
+  form's mail address, read from its own PDF, so the specialist's paper filing becomes a route Odelia sends herself.
 
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license, the fire protection system permit. The walk
@@ -98,20 +94,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
-- Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read the way it reads the English line: 41
-  forms on 2026-12-09, from 60 (three shapes taught that day: a term with its fee or verb, "每年续期（35 美元）。", "每年认证。",
-  "每两年续期一次（10 美元）。", "每 12 个月一次。"; "有效期 5 年。"; and the day every licence runs out, "每年续期；执照于 3 月 31 日
-  到期。"). Little shows, because the plan and the report read the English line and the calendar after an approval
-  reads it first (src/finish.ts falls back to the Chinese line only when the English one reads as nothing); teach the reader each shape with its
-  property, a few shapes a run, until every form's two lines agree. `test:lessons` fails if the count rises above 41;
-  lower the number there as shapes are taught. Left: "自签发之日起…" (from the issue date), "…日前缴费/续期" after "每年续期，"
-  (due by a day), "有效期为 1 月 1 日至 12 月 31 日" (runs to a day), and the single lines the property's failure would
-  list. Two of the 41 are English lines that read as nothing while the Chinese reads: ten Hong Kong food permits say
-  "1 year" / "有效期1年" (a bare term the English reader doesn't take; they are reference rows with no sentence from the
-  FEHD yet, so give them the sentence first, then the line "Valid for 1 year."; since the Chinese line reads now,
-  an approved one gets its renewal on the calendar a year after the approval, as South Carolina's below already did
-  by its Chinese line, while the plan projects none), and South Carolina's pesticide
-  registration says "Every year, before September 1." (not read: "before" a day isn't "by" it).
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
 - San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
@@ -126,7 +108,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
   address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Milan's four pages
   (fareimpresa.comune.milano.it) and Istanbul's food registration PDF, answering 404 since 2026-12-01, were found again
-  on 2026-12-07 (see the Log). The re-read prints the list.
+  on 2026-12-07 (see the Log; Istanbul's row was cited at an address that answered 404 again, and cites the ministry's
+  own page from 2026-12-09). The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
   The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
   2026-10-31 (src/forms/lines.json `chi-license`: its sources, and the sentence "All business license applications
@@ -267,6 +250,132 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a Wyoming company whose name starts with "A" goes to a specialist, not to the portal it would be refused on
+
+Wyoming's online registration says "Due to the complexity of name availability requirements any entity beginning with
+the letter “A” will be required to file via paper for manual review in the Secretary of State’s Office" (its
+instructions page, wyobiz.wyo.gov/Business/RegistrationInstr.aspx, read again with WebFetch on Dec 9, with the examples
+"A Red Wagon LLC; A J Construction LLC; A & J Construction LLC; A.J. Construction LLC"). The LLC, corporation, nonprofit
+and LP rows sent every approved filing to that portal whatever the name, so such a company would have been turned away
+there after the owner approved it. A destination can now carry the names its site turns away, in the agency's words
+(`namesOnPaper`, supabase/functions/file/destinations.ts), and the four Wyoming rows do. The filing's name is its legal
+name line, or the form's own line for the entity's name, never an agent's or a person's; one that starts with "A" goes
+to a Placetta specialist by hand (white glove), and pick() never sends it to the portal. A filing with no name keeps
+its route, and so does any other agency's. The rule is read as the page states it, the letter, so "Apex Tea LLC" goes
+by hand too, as the four examples do. Tested in supabase/functions/file/logic_test.ts: the page's examples, a lowercase
+name, a quoted one and a form line go by hand in all four rows; another name, an agent named "Acme" beside it, and a
+blank name go online; Colorado's rows are untouched.
+
+### 2026-12-09: six Macau licences that run to a year-end read as a date, with each agency's sentence
+
+Six Macau forms said the day their licence runs out, and both readers took the line as no rule, so neither the plan
+nor an approval put a renewal on the calendar: the tourism office's hotel, hotel restaurant, bar in a hotel and dance
+hall licences, the municipal institute's meat import registration and the labour bureau's employment agency licence.
+Their lines said "Valid until 31 December of the year after issue" / "有效期至发出翌年12月31日", "Valid to 31 December each
+year" / "有效期至每年12月31日", "Valid two calendar years (to 31 December of the following year)" / "有效期两个历年（至翌年12月31日）"
+and "Valid two years from issue" / "自签发日起有效两年". src/renewal.ts now reads a year-end the agency states in both
+languages: this year's, or the next year's when the licence runs to the end of the year after issue, so a hotel licence
+approved in March 2027 comes due on 31 December 2028; and a term from issue with no "for". Each row carries its
+agency's sentence as its renewal proof, read on Dec 9 (WebFetch, and the dance hall page in a browser; the shell here
+can't reach www.gov.mo): "准照有效期：自簽發日起至翌年的十二月三十一日為止。" on the three hotel pages, "准照有效期：自簽發日起為期兩年。",
+"The import registration is valid from the date of issue to 31 December of the calendar year" and "The licence is
+valid for 2 consecutive calendar years from the issue date of the licence until December 31 of the following year.".
+Of every form's readings, these six changed, each from nothing to the agency's term in both languages, and none differ
+between the languages. Left as no date: Michigan's food establishment licence, which runs to the end of the next
+licence year when the application arrives between February 1 and April 30, a day the calendar doesn't see (it sees the
+approval), so any date would be a year early or late; and Macau's karaoke, sauna and massage, health club and travel
+agency licences, as in the entry below.
+
+### 2026-12-09: six Hong Kong licences' renewal terms read as a date, with each agency's sentence
+
+Six Hong Kong forms said their term and then when to apply or the renewal fee ("Every 12 months; apply within 3 months
+before expiry", "1 year; renew 1 to 2 months before expiry", "3 years; renewal $180", "Every year; apply at least 3
+months before expiry"), and both readers took the whole line as no rule, so neither the plan nor an approval put a
+renewal on the calendar: the money lender's licence, the composite food shop licence, Customs' dutiable commodities
+import and export licence, the Centre for Food Safety's importer registration, and the Office of the Licensing
+Authority's bedspace apartment licence and club certificate of compliance. src/renewal.ts now leaves a term as it is
+when what follows it is when to apply before expiry or the renewal fee, in English and in Chinese ("；须在届满前 1 至 2 个月续期",
+"；届满前3个月内申请续期", "；续期费 180 港元"); timing or a fee with no term is still no date. Each row carries its agency's
+sentence as its renewal proof, read on Dec 9 (WebFetch, and the bedspace page in a browser; the shell here can't reach
+these hosts): "A money lender's licence is valid for 12 months.", "A full Composite Food Shop Licence shall be valid for
+one year.", "A licence is valid for one year.", "The registration is effective for a period of 3 years, subject to
+renewal.", "Licences are subject to an annual renewal." and "Certificates of Compliance are subject to an annual
+renewal.". Three lines were reworded to the agency's term ("Valid for 1 year.", "Valid for 1 year; renew 1 to 2 months
+before it expires.", "Valid for 3 years; renewal HK$180."). Of every form's readings, these six changed, each from
+nothing to the agency's term in both languages, and none differ between the languages. The first try stripped the
+English timing only and split the money lender's licence (12 months in English, nothing in Chinese, whose line has no
+"须"); the comparison against main caught it before any commit. Left as no date: Macau's karaoke, sauna and massage,
+health club and travel agency licences ("Every year (licence valid one year)"), because the tourism office charges a
+full-year and a half-year fee, so its pages don't say how long a licence issued mid-year runs, and its decree page
+refused the browser.
+
+### 2026-12-09: the sweep no longer lists a page the re-read reads, when it gets only a script shell
+
+Every night since Dec 2 the quality sweep listed Sweden's company registry page (se-verksamt) and Indiana's business
+code PDF (in-llc-form, in-corp-form, in-llc-qualify, in-llp-form) as "draws itself by script" for a person to open,
+though the proof re-read's own reader found each sentence on the same day (scripts/eval/proof-log.json, Dec 8): the
+sweep's reader is served a short page with only a script, and the re-read's is served the page. The sweep now takes the
+re-read's day for a sentence it found (src/qa/sweep.ts `browserSeen`, `reread`): on a script shell it stays quiet until
+three weeks before the sentence would lapse, then lists it with that day. A long page without the sentence, and a page
+with no script that no longer says it, are still changed rules, and a sentence the re-read never found is still listed.
+Of the 2,343 sentences the re-read found, a sample of 83 (every 25th, and the five listed each night) reads quiet on
+a script shell now and was listed before. Shanghai's page (cn-open-sh) goes quiet too, on the day the re-read last
+found it (Dec 6; a bot wall since): it is listed again three weeks before it would lapse if the wall stays
+(docs/LESSONS.md, 2026-12-09).
+### 2026-12-09: every form's renewal lines read the same rule in English and Chinese; Hong Kong's restricted food permits and Customs' warehouse licence carry their agency's sentence
+
+The 10 forms left after noon were nine Hong Kong restricted food permits (the composite permit and the eight for
+milk, frozen confections, non-bottled drinks, cut fruit, sushi and sashimi, raw oysters and meat, live seafood and
+vending machines) and Customs' licensed warehouse licence. Each said "1 year" / "有效期1年": the English reader takes no
+bare term, so the plan projected no renewal while an approval put one on the calendar from the Chinese line, and
+neither line had a sentence from the agency. Read with WebFetch on Dec 9 (the shell here can't reach fehd.gov.hk or
+customs.gov.hk): the FEHD's guide to the composite restricted foods permit, "Both "Composite Permit" and "Permit"
+have a one-year validity.", and Customs' guidebook for dutiable commodities, "A licence is valid for one year.".
+Each row now says "Valid for 1 year." / "有效期 1 年。", carries its agency's sentence as its renewal proof (src/forms/hkmo.json
+takes `renewsProof` as Europe's rows do), and reads one year in both languages. The cap in `test:lessons` is now a
+property that every form's two lines read the same rule: 376 forms, 41 fail on main and none here. Only the ten
+forms' pages change (docs/LESSONS.md, 2026-12-09).
+
+### 2026-12-09: 31 more forms' renewal lines read the same rule in English and Chinese; South Carolina's pesticide registration lapses August 31
+
+At noon 41 forms' renewal lines read differently in English and Chinese; 10 do now. The Chinese reader in
+src/renewal.ts had three shapes; it now takes the rest the registry uses: a term from the issue or exam date
+("自签发之日起每年续期。", "自签发之日起两年后到期。", "自考试之日起有效 3 年。"), a term with what goes with it ("每 3 年续期一次，须完成 4 小时认可的继续教育。"), a day
+due after "每年续期，" in the words agencies use (缴费, 到期, 申报缴款, 寄出, 有效期至, a penalty after the day, the license year's first
+day), a period and a window ("有效期为 7 月 1 日至次年 6 月 30 日。", "10 月 1 日至 12 月 31 日之间。"), the last day of February and a
+date every few years ("于第五年 12 月 31 日到期。"). A line that leaves a choice ("每 2 年或 4 年") or dates something else
+("日前提交生产报告") still reads as nothing. Four English lines name their period with no verb ("Every year, January 1 to
+December 31.") and read as nothing in both languages (Rhode Island's sales permit, Alabama's food permit, Utah's
+bedding registration, the District's pesticide registration); taught the Chinese period alone, they would have read in
+Chinese only, so the English reader takes that shape too. Of every form's two readings, 34 Chinese and 4 English
+changed, each from nothing to the reading of the other line; none changed from one date to another. South Carolina's
+pesticide registration said "Every year, before September 1." / "每年 9 月 1 日前。": the English line read as nothing and
+the Chinese as September 1, so an approved registration was put on the calendar a day after it lapses. The statute
+(S.C. Code § 46-13-40, read with WebFetch on Dec 9; the shell here can't reach scstatehouse.gov, the re-read's reader
+can) says "Registrations expire on August thirty-first each year."; the line now says so in both languages, carries
+that sentence as its renewal proof, and reads August 31. Four new properties in `test:lessons` hold the shapes, every
+month and three days of each for the dated ones, and fail on main (628 of 634 cases; the six that pass are the lines
+that must read as nothing), and the cap on forms whose lines differ is 10, from 41. The 10 left are under Open work
+(docs/LESSONS.md, 2026-12-09).
+### 2026-12-09: Istanbul's food registration row cites the ministry's page, and a 404 no longer hides behind a browser read
+
+Istanbul's food business registration (tr-ist-gida) was re-cited on 2026-12-07 at a copy of the directorate's guide
+under /Belgeler/. The re-read's reader got a 404 there from its first run, but the address was listed as read in a
+browser, so its note said "curl got 404; read in a browser on 2026-12-07" and the list of moved pages never named it.
+In a browser on 2026-12-09 the address opened the directorate's own not-found page ("Aradığınız sayfa mevcut değil"),
+and the directorate's "Gıda ve Yem işlemleri" page links its copy under /BelgelerArsiv/, which asks for a sign-in (left
+alone). The ministry's own page for the registration, "Gıda İşletmesi Kayıt Prosedürü ve İstenilen Bilgi ve Belgeler",
+lists what storage, retail and catering businesses file, the application and declaration first, and sends it to the
+provincial or district directorate. The row, its proof, the read log, the checks, the Istanbul world case and the
+Istanbul guide pages cite that page, read in a browser.
+
+The re-read now writes a 404 or a 410 on a page listed as read in a browser or with WebFetch as "HTTP 404 on (day);
+read in a browser on (day), last seen (day)", the words the moved list looks for, so such a page joins `KNOWN_MOVED`'s
+check on the next run instead of hiding behind its listing. A wall (403, nothing, a page without the sentence) keeps its
+note. In the committed log no other listed page had a 404 or a 410: the other 19 browser and 44 WebFetch readings say
+000, 403, 406 or a page without the sentence. `test:lessons` holds it (docs/LESSONS.md, 2026-12-09). The re-read's count of
+sentences found today with curl no longer subtracts the listed pages it carries.
 
 ### 2026-12-09: the nightly re-read no longer calls a sentence only a browser can see changed
 

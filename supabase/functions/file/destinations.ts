@@ -94,7 +94,13 @@ export type Dest = {
   source: string;                                   // that page
   also?: string[];                                  // other agency pages read for this entry
   byState?: ByState;                                // the agency sends each state to its own address (the IRS's service centers)
+  namesOnPaper?: NamesOnPaper;                      // its site turns away a name that starts so, and its office reviews it on
+                                                    // paper (logic.ts nameOnPaper): a specialist files it by hand
 };
+
+/** The names an agency's own site turns away, in its words, and the page that says so (Wyoming's online registration:
+ *  "any entity beginning with the letter "A" will be required to file via paper for manual review"). */
+export type NamesOnPaper = { first: string[]; quote: string; source: string; checked: string };
 
 /** An agency that takes a form at a different address (or fax number) depending on the state the business is in, as its
     page prints them in a table: "If you are located in ... Address to mail form to IRS". from names the form's lines,
