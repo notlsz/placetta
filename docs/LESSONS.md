@@ -6487,3 +6487,32 @@ one language for a product read in many. The rule: read the business part by par
 cut who it serves first ("for restaurants"); a part whose own food word only modifies the service ("bar consulting")
 covers the bare parts before it ("restaurant and bar"). Any list of words that decides a plan is written in each
 language its counterpart list is (`onlyNamesFood`, src/forms/registry.ts).
+
+## 2026-12-09: an accountant for restaurants got a health permit, and "The Cottage Kitchen" restaurant got a home kitchen's plan
+
+**What happened.** The bug hunt read the day's two new word lists (`servicesOnly` in 6f41ac0db, `atHome` in 2df282fe0
+and 355cb8195) the way the 07:40 run read the food words, and found the same mistake in each, plus an older one:
+- An "accounting firm for restaurants" in Los Angeles was planned as a restaurant (health permit, plan check, food
+  manager), "IT consulting for manufacturers" as a factory (South Coast AQMD's air permit, the industrial stormwater
+  permit), "insurance agency for importers" as an importer (CBP's importer ID and customs bond), and "software
+  consulting" or "consulting for e-commerce brands" got California's seller's permit.
+- "Bookstore and tutoring center", "tutoring and a bookshop", "家教和文具店", "补习班和书店" and "律师事务所，也卖书" read as
+  selling no goods, so they lost the seller's permit: the list held "books" and "stores" but no "bookstore", and no 店 or 卖.
+- "The Cottage Kitchen restaurant", "Mama's Home Kitchen restaurant", a home bakery supply store, a 私房菜馆 and a
+  居家办公用品店 read as run from home: a US restaurant lost its building, occupancy and health steps for the home food
+  step.
+- A 川菜馆, 湘菜馆, 饭馆, 饭店, 酒楼, 酒家, 大排档, 烤鸭店, 粥店 or 寿司店 was a retail shop with no food steps at all: the food
+  words held 餐, 食 and 面 but not 菜馆, the word most Chinese restaurants call themselves.
+
+**Why.** Each list was read over the whole sentence and in the spellings its author had in mind: whom a firm serves was
+read as what it does, a goods word inside a compound was missed, and a phrase that names a home kitchen was taken as a
+fact about the premises even where the words name a restaurant or a shop.
+
+**Rules.**
+- Whom a service firm serves ("for restaurants", "serving importers", "software consulting", 电商代账) is cut before
+  anything reads what the business is (`ownWords`, in `segmentOf`, `servicesOnly` and `imports`).
+- A goods list reads compounds and every script it claims (bookstore, webshop, 店, 卖, 售).
+- A phrase that also names a shop or restaurant ("home kitchen", "cottage kitchen", 私房菜, 居家办公) counts as run from
+  home only when the words name no premises; "from my home", "working from home" and 在家 count always.
+- A food word list is read against how Chinese restaurants name themselves (菜馆, 饭馆, 酒楼, 酒家, 大排档), not only
+  against 餐 and 食. Open: 饭店 also means a hotel in mainland usage; in the US it is read as a restaurant.

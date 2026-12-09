@@ -932,11 +932,22 @@ for (const [id, papers] of [...Object.entries(SHEET_PAPERS), ...Object.entries(S
 
 export const formById = (id: string) => FORMS.find(f => f.id === id);
 
+/** Who a service serves, which names no goods it sells: "accounting firm for restaurants", "law firm serving retailers",
+ *  "IT consulting for manufacturers", "software consulting", "电商代账". Until Dec 9 each of these read as selling goods,
+ *  so the firm got a seller's permit (and an IT consultant for
+ *  manufacturers a factory's air and stormwater permits, an insurance agent for importers a customs bond); and "bookstore and tutoring" or "补习班和书店" read as selling none, since a word
+ *  list held "books" and "stores" but not "bookstore", and no 店 or 卖. Cut (ownWords) up to the next part, and only from a
+ *  business that names a service it sells (SERVICE_FIRM): a "coffee shop for students" still serves coffee. */
+const CLIENTS = /\b(?:for|serving|helping|that (?:serves?|helps?)|who (?:serves?|helps?))\s+(?:(?!,|;| and (?:a|an|also|our|we|it|sells?|selling)\b| plus\b| as well as\b).)*|\b(?:software|e-?commerce|retail|product|import|wholesale|manufacturing|distribution)\s+(?=(?:consult\w*|accounting|bookkeeping|law|legal|recruit\w*|staffing|insurance|tax)\b)|(?:零售|电商|产品|进口|批发|商品|贸易)(?=咨询|代账|代理记账|会计|律师|猎头|翻译|保险代理)|\bsales tax\b|(?:为|给)[^，,；;。]*?(?:提供|做)/gi;
+const SERVICE_FIRM = /\b(?:law (?:firm|office|practice)s?|attorneys?|lawyers?|legal services|accounting|accountants?|cpa|bookkeep\w*|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|consult(?:ing|ancy|ancies|ants?)|recruit(?:ing|ment|ers?)|staffing|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|marketing|advertising|translation|translators?|tutor(?:s|ing)?|(?:it|hr|payroll) services|agency|agencies)\b|律师|会计|代账|代理记账|咨询|猎头|翻译|营销|广告|保险代理/i;
+/** The words that say what a business itself does and sells, without whom it serves (CLIENTS). */
+export const ownWords = (what: string) => SERVICE_FIRM.test(what) ? what.replace(CLIENTS, " ") : what;
+
 /** What kind of business it is, from what it sells. */
 /** Goods for a kitchen or a home that a food word sits inside of ("kitchen", "restaurant", "tea" in "teak"). */
 const HOUSEWARES = /kitchen\s*wares?\b|\bcookware\b|\b(kitchen|restaurant)\s+(suppl(y|ies)|equipment)\b|\bcabinet(s|ry)?\b|\bbench(es)?\b|\bteak\b|厨具|厨房用品|橱柜/;
 /** What a place that makes or serves food says it serves, read with accents off and in Simplified (segmentOf). */
-const FOOD_PLACE = /\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen|bakery|bakeries|hot ?pot|malatang|noodle|dessert|ice cream|bubble ?(?:tea|waffle)s?|boba|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味/;
+const FOOD_PLACE = /\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen|bakery|bakeries|hot ?pot|malatang|noodle|dessert|ice cream|bubble ?(?:tea|waffle)s?|boba|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味|菜馆|饭馆|饭店|酒楼|酒家|排档|(?:川|湘|粤|鲁|闽|徽|东北|家常|私房|客家|潮州|潮汕|本帮|上海|西北|云南|台湾|江西|贵州|新疆|淮扬)菜|烤鸭|烧腊|粥|寿司|(?:日本|日式|韩国|韩式|泰国|泰式|越南|法式|意式|西班牙)料理|料理(?:店|馆)/;
 /** A business whose words name food but which doesn't make, serve or sell it: software, an agency, a consultant, a
  *  photographer, a tutor, a cleaner, a repair or remodeling trade, a salon "bar", the bar exam, food for pets. Until
  *  Dec 9 a marketing agency, a team building company and a 面部护理 (facial) salon were each given a health permit. */
@@ -962,7 +973,7 @@ export function onlyNamesFood(text: string, food: (part: string) => boolean): bo
 export function segmentOf(text: string): Segment {
   // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
   // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
-  const t = simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+  const t = ownWords(simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
   if (/warehouse|3pl|fulfil|logistic|freight|仓|物流|货代/.test(t)) return "warehouse";
   // furniture before food: a "coffee table", a "bar stool", a "kitchen cabinet" or "teak" isn't a food business. A
   // showroom or store is retail; a brand that only imports is a seller; a furniture warehouse took the warehouse path above

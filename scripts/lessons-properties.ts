@@ -1639,6 +1639,35 @@ forEvery("documents: an employer registration is about staff, the employer ident
     /day\$\{|nDays\(|=== ?-?1 \?/.test(l) || `${where}: ${l.trim().slice(0, 120)}`);
 }
 
+// A word list read over the whole sentence and in one spelling (LESSONS 2026-12-09 "an accountant for restaurants got a
+// health permit"): who a firm serves was read as what it sells, "bookstore" and 书店 as no goods, and a café named
+// "The Cottage Kitchen" as a home kitchen.
+{
+  const ids = (what: string, where = "Los Angeles, CA") => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
+  forEvery("services: whom a firm serves isn't what it sells; a firm that names a bookstore, a webshop, 书店 or 卖书 besides sells goods", [
+    ...["Accounting firm for restaurants", "Law firm for retailers", "Bookkeeping for online stores", "Consulting for e-commerce brands", "IT consulting for manufacturers",
+      "Recruiting agency for wholesale distributors", "Insurance agency for importers", "Software consulting", "Sales tax consulting", "Law firm serving importers"].map(w => [w, true] as const),
+    ...["Bookstore and tutoring center", "Tutoring and textbooks", "Tutoring and a bookshop", "Consulting and a webshop", "家教和文具店", "补习班和书店", "律师事务所，也卖书",
+      "Law firm for retailers and a gift shop", "Restaurant consulting", "Coffee shop for students", "Photoshop tutoring"].map(w => [w, w === "Photoshop tutoring"] as const),
+  ], ([w, yes]) => servicesOnly(w) === yes || `"${w}" read as ${yes ? "selling goods" : "selling only a service"}`);
+  const PREMISES = /^(?:ca-cdtfa|cbp-5106|cbp-301|cbp-ace|cpsc-cert|ca-igp|scaqmd-permit-lac|lac-health-permit|ca-food-manager|ca-food-handler|lac-plan-check)$/;
+  forEvery("services: a firm that serves restaurants, manufacturers or importers gets no health permit, factory permit, customs bond or seller's permit for its clients' trade", [
+    "Accounting firm for restaurants", "IT consulting for manufacturers", "Insurance agency for importers", "Consulting for e-commerce brands", "Law firm serving importers"], what => {
+    const bad = ids(what).filter(x => PREMISES.test(x));
+    return !bad.length || `${what}: ${bad.join(" ")}`;
+  });
+  forEvery("home kitchen: a café, a restaurant or a shop named for a home or cottage kitchen, a 私房菜馆 or a 居家办公用品店 has premises; a home bakery with an Etsy shop is still at home", [
+    ...["The Cottage Kitchen restaurant", "Cottage Kitchen café", "Mama's Home Kitchen restaurant", "Home Kitchen diner", "Home bakery supply store", "Home baking supplies shop",
+      "私房菜馆", "私房菜餐厅", "居家办公用品店"].map(w => [w, false] as const),
+    ...["Home bakery with an Etsy shop", "私房蛋糕", "Cottage bakery selling at farmers markets", "Home bakery"].map(w => [w, true] as const),
+  ], ([w, yes]) => atHome(w) === yes || `"${w}" read as ${yes ? "not run from home" : "run from home"}`);
+  forEvery("food words: a 川菜馆, a 饭馆, a 酒楼, a 大排档, a 寿司店 or a 日本料理 restaurant serves food, in Simplified and Traditional", [
+    "川菜馆", "湘菜馆", "私房菜馆", "家常菜馆", "饭馆", "饭店", "酒楼", "海鲜酒家", "大排档", "烤鸭店", "烧腊店", "粥店", "寿司店", "日本料理", "韩式料理店", "東北菜館", "粵菜館", "飯館"], w =>
+    segmentOf(w) === "restaurant" || `${w} read as ${segmentOf(w)}`);
+  forEvery("home kitchen: a US restaurant named for a home kitchen keeps its building and health steps", [["The Cottage Kitchen restaurant", "Houston, TX"], ["Mama's Home Kitchen restaurant", "Los Angeles, CA"], ["私房菜馆", "Alhambra, CA"]] as const,
+    ([what, where]) => { const h = ids(what, where); return (!h.includes("pv-g-home-food") && !h.includes("pv-g-home-occupation") && h.some(x => /health|food-permit|-fse$|food-dealer/.test(x))) || `${what} in ${where}: ${h.join(" ")}`; });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
