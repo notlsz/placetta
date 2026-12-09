@@ -6254,6 +6254,22 @@ Mongolia, the Indian Ocean, New Jersey). It read a nationality word before askin
 - A country's name written before the city it is in is a street's, and the city's country wins.
 - The visa reader and the place reader share one list of names that hold a country's (`HOLDS_A_COUNTRY`,
   `src/geo/allCountries.ts`), and a nationality word that opens the country's name the question names is that place.
+## 2026-12-09: "Charlotte Amalie, USVI" was planned in North Carolina, and "Florida, Puerto Rico" in Florida
+
+**What happened.** The US territories were read as the United States, which they are, but a town there took the first
+listed city or state its name held. Charlotte Amalie, the capital of the US Virgin Islands, was planned as Charlotte,
+North Carolina, with North Carolina's LLC form, sales tax and unemployment registration. Florida, a town in Puerto
+Rico, was given Florida's Sunbiz filing, sales tax, food manager and restaurant licence steps.
+
+**Why.** The place reader looks for a listed city, then a state's name, anywhere in the text. A territory is neither,
+so nothing told it that the last part of the address had already said where the place is.
+
+**Rules.**
+- A US territory written last ("…, Puerto Rico", "…, USVI", "…, PR 00731") or first in Chinese (波多黎各圣胡安)
+  settles the place: no listed city or state in the rest of the address is it (`usTerritory`, `src/forms/world.ts`).
+  Its plan holds the federal steps alone until the registry holds the territory's own.
+- A business named for a territory ("Guam Grill, Houston, TX", "Puerto Rico Bakery, Chicago, IL", 波多黎各餐厅, 纽约)
+  is where its address says.
 ## 2026-12-09: Odelia's server function sat at its size limit while its bundle said 97 KB were left
 
 **What happened.** The states fix (PR 142) added about 5 KB to `agent-run/agent.js`, and CI's function-size check

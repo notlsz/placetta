@@ -54,7 +54,10 @@ a change, are in the library but not in every plan. Everything else is the secon
 - `src/forms/world.ts` `worldPlaces`: a place abroad is that country even when the registry holds nothing there. A
   country's code never passes for a US state's (India is IN and so is Indiana); a US state named in the place wins.
   A country's name written before the city it is in is a street's ("Plaza Mexico, Madrid", "Avenida Brasil, Lisboa"),
-  and the city's country wins; written as its own part ("Venezuela, Valencia") it is still the country.
+  and the city's country wins; written as its own part ("Venezuela, Valencia") it is still the country. A US
+  territory written last ("Charlotte Amalie, USVI", "Florida, Puerto Rico") or first in Chinese (波多黎各圣胡安) is the
+  US and no state (`usTerritory`): no listed city or state inside the address is it, and its plan holds the federal
+  steps alone until the registry holds the territory's own.
 - `src/forms/world.ts` towns: a US town of its own whose name holds another place's ("Miami Beach", "Manhattan Beach",
   "Hawaiian Gardens", "North Bergen", "West Jordan") is that town, read from the town table (`KNOWN_TOWNS`,
   src/forms/usplace.ts), never the city, state or country inside its name.

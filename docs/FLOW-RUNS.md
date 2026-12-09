@@ -57,8 +57,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   as none, and "Houston" alone gets no county while "Houston, TX" gets Harris County's wording.
 - Places a country governs (2026-12-09): the French overseas departments are read as the United States ("Saint-Denis,
   Réunion", "Cayenne, French Guiana"; "Fort-de-France, Martinique" reads as France only through the city's name),
-  though each has its own VAT rate; Saint Martin likewise. US territories read as the US with no territory's steps
-  ("San Juan, Puerto Rico", "Pago Pago, American Samoa"), and "Charlotte Amalie, USVI" as Charlotte, North Carolina.
+  though each has its own VAT rate; Saint Martin likewise. US territories read as the US with the federal steps alone
+  ("San Juan, Puerto Rico", "Pago Pago, American Samoa"): no territory's own registration, tax or licence step is in
+  the registry yet, and no sign-up starts for "Restaurant in San Juan, Puerto Rico". Read one territory's own
+  government pages a run and add its steps, each value quoted from its page.
   A region written without a city the reader knows is read as the US ("Bilbao, Basque Country", "Palermo, Sicily",
   "Funchal, Madeira"), and a street named for a country before a city it doesn't know is still the country ("Avenida
   Colombia, Quito"). The visa reader asks which country for "Inner Mongolia" (China) rather than answer for it.
@@ -272,6 +274,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a town in a US territory is no longer planned in the state its name holds: "Charlotte Amalie, USVI" isn't Charlotte, North Carolina
+
+Run for towns in Puerto Rico, the US Virgin Islands, Guam, the Northern Mariana Islands and American Samoa, Odelia
+planned "Charlotte Amalie, USVI" as Charlotte, North Carolina (North Carolina's LLC form, sales tax and unemployment
+registration) and "Florida, Puerto Rico", a town there, with Florida's Sunbiz filing, sales tax, food manager and
+restaurant licence steps. A US territory written last in the address ("…, Puerto Rico", "…, USVI", "…, PR 00731") or
+first in Chinese (波多黎各圣胡安, 美国关岛) now settles the place: it is the US and no state, so no listed city or state
+inside the address is it (`usTerritory` in src/forms/world.ts, and `stateOf` in src/plan/preview.ts). Its plan holds
+the federal steps until the registry holds the territory's own. A business named for one stays where its address says
+("Guam Grill, Houston, TX", "Puerto Rico Bakery, Chicago, IL", 波多黎各餐厅, 纽约). Measured: the 800 plans for 10
+kinds at the 80 standard places, the 6,762 town plans and the 76 accuracy cases are identical. Tested: `test:lessons`
+(one property, 2 of 14 cases fail on main; the "world:" properties hold for 216 places), the visa suite (46,162
+checks), the live bugs (65), the world map, the registry and plan suites, the edge finder (40 of 40), the mutation
+suite (527, none found) and the jurisdiction sweep (483 places, 5,313 plans, every property holds).
 
 ### 2026-12-09: Jersey, Gibraltar, the BVI and ten more territories are read as themselves, a street named for a country stays in its city, and a visa for New Mexico is the US's
 

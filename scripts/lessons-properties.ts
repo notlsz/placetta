@@ -966,6 +966,17 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           ["Work visa for a cook in Albuquerque, New Mexico", "US", undefined], ["新墨西哥州工作签证", "US", undefined], ["Does a Mexican cook need a visa for New Mexico?", "US", "MX"],
           ["Do I need a work visa for Mexico?", "MX", undefined], ["Which visa does a French engineer need to work in Japan?", "JP", "FR"]] as [string, string, string | undefined][], ([q, to, from]) => {
           const a = visaAnswer(q, { today }); return (a?.country === to && a.from === from) || `${q}: answered for ${a?.country ?? "nowhere"}, employee from ${a?.from ?? "unsaid"}`; });
+      // The same hunt: "Charlotte Amalie, USVI" was planned as Charlotte, North Carolina, and "Florida, Puerto Rico" (a
+      // town there) with Florida's Sunbiz, sales tax and food steps. A US territory is in the US and in no state.
+      forEvery("world: a place in a US territory gets no state's steps, and a business named for one stays in its state",
+        [["Charlotte Amalie, USVI", undefined], ["Christiansted, VI 00820", undefined], ["Florida, Puerto Rico", undefined], ["San Juan, Puerto Rico", undefined], ["Ponce, PR 00731", undefined],
+          ["Hagåtña, Guam", undefined], ["Saipan, CNMI", undefined], ["Pago Pago, American Samoa", undefined], ["波多黎各圣胡安", undefined], ["美国关岛", undefined],
+          ["Guam Grill, Houston, TX", "TX"], ["Puerto Rico Bakery, Chicago, IL", "IL"], ["Little Puerto Rico, Orlando, FL", "FL"], ["Virgin Islands Cafe, Brooklyn, NY", "NY"]] as [string, string | undefined][],
+        ([t, want]) => {
+          const ids = previewPlan("Restaurant", t, undefined, { today }).apps.map(a => a.id);
+          const states = [...new Set(ids.map(id => id.split("-")[1]?.toUpperCase()).filter(c => c && US_STATE_CODES.has(c)))];
+          const ok = want ? stateOf(t) === want && states.every(c => c === want) : stateOf(t) === undefined && !worldPlaces(t).city && states.length === 0 && ids.includes("pv-irs-ss4");
+          return ok || `${t}: read in ${stateOf(t) ?? worldPlaces(t).city?.en ?? "no state"}, steps of ${states.join(", ") || "no state"}; it is ${want ?? "a territory"}`; });
       forEvery("sign-up abroad: a business written in Traditional characters is the same business as in Simplified", [["火鍋店", "火锅店"], ["麵包店", "面包店"], ["餐廳", "餐厅"], ["茶飲店", "茶饮店"], ["進口食品", "进口食品"], ["傢俱店", "家具店"], ["倉庫", "仓库"], ["奶茶店", "奶茶店"]] as const, ([t, sm]) => {
         const ids = (what: string) => firstWorkspace({ what, city: "Hong Kong", state: "Hong Kong SAR", lang: "zh", months: 3 }).state.apps.map(a => a.official).join(",");
         return (simp(t) === sm && simp(sm) === sm && ids(t) === ids(sm)) || `${t}: ${simp(t)} gets ${ids(t)}, ${sm} gets ${ids(sm)}`; });
