@@ -940,7 +940,25 @@ const FOOD_PLACE = /\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|
 /** A business whose words name food but which doesn't make, serve or sell it: software, an agency, a consultant, a
  *  photographer, a tutor, a cleaner, a repair or remodeling trade, a salon "bar", the bar exam, food for pets. Until
  *  Dec 9 a marketing agency, a team building company and a 面部护理 (facial) salon were each given a health permit. */
-export const NOT_FOOD_PLACE = /\b(?:software|saas|apps?|platforms?|pos (?:system|software)|consult(?:ing|ancy|ants?)|marketing|advertising|(?:staffing|recruit\w*|talent|design|creative|travel|insurance) agenc(?:y|ies)|photograph\w*|videograph\w*|tutor\w*|recruit\w*|staffing|repair\w*|remodel\w*|renovat\w*|(?:general|building|construction|kitchen|renovation) contractors?|cleaning (?:services?|company|companies|business)|equipment (?:rental|repair|sales|leasing)|team ?building)\b|\b(?:nail|brow|lash|wax(?:ing)?|blow[- ]?dry|beauty|oxygen|tanning) bars?\b|\bbar (?:exams?|association|review|codes?)\b|\b(?:pet|dog|cat|animal|bird|fish|horse)s? (?:food|treats?|bakery|bakeries|biscuits?|chews?)\b|软件|咨询|培训|招聘|装修|面试|面部|面膜|茶几|茶具/;
+export const NOT_FOOD_PLACE = /\b(?:software|saas|apps?|platforms?|pos (?:system|software)|consult(?:ing|ancy|ants?)|marketing|advertising|(?:staffing|recruit\w*|talent|design|creative|travel|insurance) agenc(?:y|ies)|photograph\w*|videograph\w*|tutor\w*|recruit\w*|staffing|repair\w*|remodel\w*|renovat\w*|(?:general|building|construction|kitchen|renovation) contractors?|cleaning (?:services?|company|companies|business)|equipment (?:rental|repair|sales|leasing)|team ?building|blog\w*|vlog\w*|influencers?|food critics?)\b|\b(?:nail|brow|lash|wax(?:ing)?|blow[- ]?dry|beauty|oxygen|tanning) bars?\b|\bbar (?:exams?|association|review|codes?)\b|\b(?:pet|dog|doggie|doggy|puppy|cat|kitty|animal|bird|fish|horse)s? (?:food|treats?|bakery|bakeries|biscuits?|chews?)\b|\b(?:consultori[ao]s?|asesori[ao]s?|fotografia|publicidad|mercadotecnia|conseil|photographie|publicite|logiciel)\b|软件|咨询|培训|招聘|装修|面试|面部|面膜|茶几|茶具|营销|广告|设计公司|设计工作室|摄影|策划|博主|自媒体|检测|清洁公司|保洁|维修/;
+/** Whether a food word in these words only names what another business serves (NOT_FOOD_PLACE), read part by part. A
+ *  business that names two trades ("catering and event staffing", "coffee shop with a mobile app", 奶茶店和美甲) still
+ *  makes or serves food: until Dec 9 one service word anywhere took the food steps away from a caterer, a coffee shop
+ *  or a bakery that also tutors. Who it serves ("for restaurants") is cut first, and a vetoed part with a food word
+ *  of its own ("bar consulting") covers the parts before it ("restaurant and bar consulting"). */
+export function onlyNamesFood(text: string, food: (part: string) => boolean): boolean {
+  const t = simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+  if (!NOT_FOOD_PLACE.test(t)) return false;
+  const parts = t.replace(/\b(?:for|serving|para|pour|fur)\b.*$/, "")
+    .split(/\s*(?:[,;/+&]|\b(?:and|with|plus|that|which|y|et|und|con|avec|mit)\b|和|及|与|兼|、|，|；)\s*/).filter(Boolean);
+  let covered = false;
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const part = parts[i];
+    if (NOT_FOOD_PLACE.test(part)) { if (food(part.replace(new RegExp(NOT_FOOD_PLACE.source, "g"), " "))) covered = true; continue; }
+    if (!covered && food(part)) return false;
+  }
+  return true;
+}
 export function segmentOf(text: string): Segment {
   // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
   // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
@@ -959,7 +977,7 @@ export function segmentOf(text: string): Segment {
   // what a food place says it serves. Whole words where a food word sits inside another ("tea" in "team", "steam" and
   // "teacher"; "bubble" in "bubble soccer"; 面 "noodles" in 面部 "face" and 面试 "interview"), and the baked goods a cake
   // shop, a pastry shop or a 蛋糕店 sells (until Dec 9 each was a retail shop with no food permit)
-  if (!NOT_FOOD_PLACE.test(t) && FOOD_PLACE.test(t)) return "restaurant";
+  if (FOOD_PLACE.test(t) && !onlyNamesFood(t, part => FOOD_PLACE.test(part))) return "restaurant";
   // a factory is an industrial site, not a store: the stormwater, air and hazardous materials filings sit on that path
   // (src/forms/sectors.ts). A food maker took the restaurant path above, a furniture maker the furniture one
   if (/\bfactory\b|\bmanufactur(er|ers|ing)\b|\bproduction facility\b|工厂|制造|生产基地/.test(t)) return "warehouse";

@@ -16,7 +16,7 @@ import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/gua
 import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
-import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, placesOf } from "../src/forms/registry";
+import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, placesOf, segmentOf } from "../src/forms/registry";
 import { atHome, dealsInFood, mobileFood, previewPlan, servicesOnly } from "../src/plan/preview";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
@@ -1454,6 +1454,16 @@ forEvery("documents: an employer registration is about staff, the employer ident
       "Food photography", "Pet food store", "Dog treats bakery", "Stock market course", "Market research firm", "Flea market clothes", "Nail bar",
       "Kitchenware store", "Restaurant supply store", "Teak garden benches", "Coffee tables and sofas", "茶几店"].map(w => [w, false] as const),
   ], ([w, yes]) => dealsInFood(w) === yes || `"${w}" read as ${yes ? "no food" : "food"}`);
+  // A caterer that also staffs events lost its health permit to the word "staffing", and a 餐饮营销公司 (a food marketing
+  // agency) kept one (LESSONS 2026-12-09 "one service word took a caterer's food steps"): a business that names two
+  // trades is read part by part, and what isn't food is read in every language the food words are.
+  forEvery("food words: a food place that names a second trade keeps its food steps; a service that only names food has none, in Chinese and Spanish too", [
+    ...["Catering and event staffing company", "Coffee shop with a mobile app", "Bakery and cafe that offers baking classes and tutoring", "Pizza and pool repair",
+      "Bubble tea shop and nail bar", "奶茶店和美甲", "烘焙店兼摄影", "Café y fotografía", "Food truck with online ordering app", "Butcher shop and knife repair"].map(w => [w, true] as const),
+    ...["美食摄影工作室", "餐饮营销公司", "餐饮广告公司", "餐饮设计公司", "咖啡机维修", "食品检测实验室", "美食博主", "餐饮策划", "餐饮清洁公司",
+      "Consultoría de restaurantes", "Fotografía de comida", "Agence de marketing pour restaurants", "Food blogger", "Doggie bakery",
+      "Restaurant and bar consulting", "Coffee and tea marketing", "Marketing agency for restaurants and cafes", "Software for restaurants and bars"].map(w => [w, false] as const),
+  ], ([w, yes]) => (dealsInFood(w) === yes && (segmentOf(w) === "restaurant") === (yes && !/butcher/i.test(w))) || `"${w}" read as ${yes ? "no food" : "food"} (${segmentOf(w)})`);
   const FOOD_ROW = /\bfood\b|health permit|食品/i;
   const foodRows = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.filter(a => FOOD_ROW.test(a.name.en)).length;
   forEvery("food words: a cake shop, a mooncake shop or a butcher gets the health department's steps, and a marketing agency, a facial salon or a team building company gets none",

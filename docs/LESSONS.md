@@ -6474,3 +6474,16 @@ projected row says "File:" for a report.
 **Rule.** When a reader of the agency's own words gains a shape, run every line in the library through it and list
 what still reads as nothing; a fallback message is written for every kind of thing that can reach it, not only the
 licence it was first written for.
+## 2026-12-09: one service word took a caterer's food steps, and a 餐饮营销公司 kept a health permit
+
+f5dc522e8 read a business as "not food" when any service word stood anywhere in its words. So a "catering and event
+staffing company", a "coffee shop with a mobile app", a bakery that also tutors and "pizza and pool repair" lost the
+health department's steps. And the list of services was English-only for most trades: a food marketing agency
+(餐饮营销公司), a food photography studio (美食摄影工作室), a coffee machine repairer (咖啡机维修), a food testing lab
+(食品检测实验室), a food blogger, "consultoría de restaurantes" and "fotografía de comida" were each still a restaurant.
+
+The mistake: a veto read over the whole sentence, when a business can name two trades, and a word list written in
+one language for a product read in many. The rule: read the business part by part (and, with, that, 和, 兼, y, et);
+cut who it serves first ("for restaurants"); a part whose own food word only modifies the service ("bar consulting")
+covers the bare parts before it ("restaurant and bar"). Any list of words that decides a plan is written in each
+language its counterpart list is (`onlyNamesFood`, src/forms/registry.ts).
