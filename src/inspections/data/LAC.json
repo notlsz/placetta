@@ -32,7 +32,7 @@
         { "id": "refrigeration", "item": { "en": "Each refrigeration unit has an accurate, readily visible thermometer; walk-in shelving is non-corrodible and at least 6 inches off the floor.", "zh": "每台冷藏设备都有准确、显眼的温度计；步入式冷库货架耐腐蚀且离地至少6英寸。" } },
         { "id": "air-balance", "item": { "en": "If asked, a third-party air balance report for the exhaust hood and make-up air is ready before final clearance.", "zh": "如被要求，终验放行前须备好第三方出具的排烟罩与补风系统风量平衡报告。" } }
       ],
-      "source": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
+      "source": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
       "sources": [
         "https://admin.publichealth.lacounty.gov/eh/about/permit.htm",
         "https://admin.publichealth.lacounty.gov/eh/about/plan-check-program.htm",

@@ -1395,12 +1395,12 @@
  },
  {
   "id": "la-bubble-tea:lac-plan-check",
-  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
-  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food",
-  "checked": "2026-10-21",
-  "method": "webfetch",
+  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
+  "quote": "submission steps needed to get approval before building, opening, or remodeling a restaurant, market, or food facility",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-10-21"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "la-bubble-tea:la-ladbs",
@@ -1442,12 +1442,12 @@
  },
  {
   "id": "la-bubble-tea:order:lac-plan-check>lac-health-permit",
-  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
-  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food",
-  "checked": "2026-10-21",
-  "method": "webfetch",
+  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
+  "quote": "submission steps needed to get approval before building, opening, or remodeling a restaurant, market, or food facility",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-10-21"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "lasvegas-clothing:irs-ss4",

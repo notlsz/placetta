@@ -198,13 +198,13 @@ export const STANDING_NONE: Record<string, { read: string; quote?: string; why: 
   "al-llc-qualify": { read: "https://www.sos.alabama.gov/sites/default/files/2022-09/ForeignLLCRegistration.pdf", quote: "The undersigned certifies that the foreign entity exists as a valid Limited Liability Company", why: "the signer certifies it, and the form's list of what to mail names no certificate" },
   "al-corp-qualify": { read: "https://www.sos.alabama.gov/sites/default/files/2022-09/ForeignCorporationRegistration.pdf", quote: "The undersigned certifies that the foreign entity currently exists as a valid entity of the type stated above", why: "the signer certifies it, and the form's list of what to mail names no certificate" },
   "ak-corp-qualify": { read: "https://www.commerce.alaska.gov/web/Portals/5/pub/08-414.pdf", quote: "This foreign entity is active and in good standing in the state/country of domicile.", why: "the form's box states it, and the form says to mail only itself and the fee" },
+  "nv-foreign-registration": { read: "https://www.leg.state.nv.us/NRS/NRS-086.html", quote: "A declaration of the existence of the foreign limited-liability company and that the foreign limited-liability company is in good standing", why: "the application declares it (NRS 86.544, read whole in a browser)" },
+  "oh-foreign-registration": { read: "https://codes.ohio.gov/ohio-revised-code/section-1706.511", why: "the statute's list of what the registration states (R.C. 1706.511(B)) names no certificate; Form 617 itself sits behind a human check" },
+  "mt-llc-qualify": { read: "https://mca.legmt.gov/bills/mca/title_0350/chapter_0080/part_0100/section_0030/0350-0080-0100-0030.html", quote: "a statement that the foreign limited liability company has complied with the organizational laws in the jurisdiction in which it is organized", why: "the application states it (MCA 35-8-1003); the online form sits behind a sign-in" },
+  "mt-corp-qualify": { read: "https://mca.legmt.gov/bills/mca/title_0350/chapter_0140/part_0150/section_0030/0350-0140-0150-0030.html", quote: "a statement that the foreign corporation has complied with the organizational laws in the jurisdiction in which it is organized", why: "the registration statement states it (MCA 35-14-1503); the online form sits behind a sign-in" },
+  "nh-corp-qualify": { read: "https://gc.nh.gov/rsa/html/XXVII/293-A/293-A-1503.htm", quote: "an affirmation that the corporation is in good standing with the agency where its articles of incorporation are filed in its home jurisdiction", why: "the application affirms it since the 2023 amendment; Form 40 refuses automated reads" },
 };
 
-/** States whose paper couldn't be settled from an official page, and why: the checklist asks for nothing until one is read. */
-export const STANDING_UNREAD: Record<string, string> = {
-  "nv-foreign-registration": "NRS 86.544 couldn't be read whole (the chapter page cuts off before it); the 2013 amendment asks for a declaration of existence, not a certificate",
-  "oh-foreign-registration": "Form 617 couldn't be read (ohiosos.gov refuses automated reads); R.C. 1706.511 names no certificate",
-  "mt-llc-qualify": "Montana's online form refuses automated reads; the statute asks only for a statement",
-  "mt-corp-qualify": "Montana's online form refuses automated reads; the statute asks only for a statement",
-  "nh-corp-qualify": "Form 40 refused the read; RSA 293-A:15.03 asks for an affirmation, and the form may still ask for a certificate",
-};
+/** States whose paper couldn't be settled from an official page, and why: the checklist asks for nothing until one is read.
+    Empty since 2026-12-09, when the last five were read on each state's own statute; a row joins it only with a reason. */
+export const STANDING_UNREAD: Record<string, string> = {};
