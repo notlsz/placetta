@@ -1045,6 +1045,35 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           ["Sarajevo Grill, St. Louis, MO", "MO"], ["Brno Bakery, Chicago, IL", "IL"], ["Mombasa Cafe, Seattle, WA", "WA"], ["Novi, MI", "MI"],
           ["Belgrade", undefined], ["Montevideo", undefined], ["Brisbane", undefined], ["Malmo", undefined]] as [string, string | undefined][],
         ([t, want]) => { const k = worldPlaces(t).country?.code; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
+      // Dec 9, the filing flows hunt: a place's name inside a business's name was read as the place whenever the place it
+      // stands in wasn't a listed city or came with no state. "China Garden, Los Angeles" was told to ask China's
+      // licensing authority, "Mexico Lindo, Houston" Mexico's, 在洛杉矶开台湾奶茶店 Taiwan's; "Texas BBQ restaurant in Los
+      // Angeles" got Texas's steps beside California's, and "Chicago pizza shop in Houston" started an account in Chicago.
+      forEvery("world: a place's name inside a business's name isn't where it is when another place stands (China Garden, Los Angeles; Chicago pizza shop in Houston; 在洛杉矶开台湾奶茶店)",
+        [["China Garden, Los Angeles", "LA", ["CN"]], ["Mexico Lindo, Houston", "HOU", ["MX"]], ["China King, Brooklyn", "NYC", ["CN"]], ["Korea BBQ, Los Angeles", "LA", ["KR"]],
+          ["Thailand Kitchen, Los Angeles", "LA", ["TH"]], ["Japan Sushi, Los Angeles", "LA", ["JP"]], ["Vietnam Pho, Houston", "HOU", ["VN"]], ["Little Tokyo, Los Angeles", "LA", ["JP", "JP-TYO"]],
+          ["Texas Roadhouse, Los Angeles", "LA", ["TX"]], ["Texas BBQ restaurant in Los Angeles", "LA", ["TX"]], ["Chicago Pizza, Los Angeles", "LA", ["IL", "CHI"]], ["Chicago pizza shop in Houston", "HOU", ["IL", "CHI"]],
+          ["Philly Cheesesteak, Houston", "HOU", ["PA", "PHL"]], ["Hawaiian BBQ, Houston", "HOU", ["HI"]], ["Kansas City BBQ, Los Angeles", "LA", ["MO", "KS", "US-KCMO"]], ["Mexico City Tacos, Chicago", "CHI", ["MX", "MX-CMX"]],
+          ["Rio de Janeiro Steakhouse, Houston", "HOU", ["BR"]], ["Osaka Sushi, Brooklyn", "NYC", ["JP"]], ["Penang Cuisine, Flushing", "NYC", ["MY"]], ["Medellin Bakery, Queens", "NYC", ["CO"]],
+          ["What permits does China Garden, Los Angeles need?", "LA", ["CN"]], ["Do I need a business license for my Chicago pizza shop in Houston?", "HOU", ["IL", "CHI"]],
+          ["在洛杉矶开一家台湾奶茶店", "LA", ["TW"]], ["在纽约开北京烤鸭店", "NY", ["CN", "CN-BJ"]], ["在洛杉矶开香港茶餐厅", "LA", ["HK", "HK-HKG"]], ["在西雅图开新加坡餐厅", "SEA", ["SG", "SG-SIN"]],
+          ["在旧金山开意大利面馆", "SF", ["IT", "EU"]], ["在洛杉矶开重庆小面", "LA", ["CN", "CN-CQ"]], ["釜山烤肉 洛杉矶", "LA", ["KR"]], ["孟买餐厅，纽约", "NY", ["IN"]]] as [string, string, string[]][],
+        ([t, want, not]) => {
+          const got = placesOf(t), k = worldPlaces(t).country?.code, st = stateOf(t), stray = got.filter(c => not.includes(c));
+          return (got.includes(want) && !stray.length && (!k || k === "US") && (!st || !not.includes(st))) || `${t}: planned in ${got.join(",") || k}${st ? `, state ${st}` : ""}`; });
+      forEvery("world: the start line and Odelia's answers take the place a business stands in, not the one in its name",
+        [["Chicago pizza shop in Houston", "Houston, TX"], ["Texas BBQ restaurant in Los Angeles", "Los Angeles, CA"], ["Shanghai noodle shop in Dayton, OH", "Dayton, OH"], ["Busan BBQ, Los Angeles", "Los Angeles, CA"]] as [string, string][],
+        ([l, want]) => (readStart(l)?.where === want) || `${l}: started in ${readStart(l)?.where ?? "nothing"}`);
+      forEvery("world: Odelia sends a business named for a place to the place it stands in, never the one in its name",
+        [["What permits does China Garden, Los Angeles need?", /China/], ["What licenses do I need for Mexico Lindo, Houston?", /Mexico/], ["我在洛杉矶开台湾奶茶店需要什么许可证？", /Taiwan/], ["Do I need a business license for my Chicago pizza shop in Houston?", /Chicago/]] as [string, RegExp][],
+        ([q, wrong]) => { const g: any = groundedAnswer(q, { today: "2026-12-09" }); const en = g ? (typeof g.text === "string" ? g.text : g.text?.en ?? "") : ""; return !wrong.test(en) || `${q}: ${en.slice(0, 160)}`; });
+      // what reads the business out must leave a place that is written whole alone: beside its state or country, in brackets,
+      // or after "in" when the last part doesn't hold it
+      forEvery("world: a place written with its state, its country or in brackets stays itself (Kansas City, MO; 圣地亚哥（智利）; 中国香港; Bakery in Macau, MO)",
+        [["Kansas City, MO", "US-KCMO"], ["Kansas City, Missouri", "MO"], ["Kansas City, Kansas", "KS"], ["Paris, Texas", "TX"], ["Paris, France", "FR"], ["a cafe in Osaka", "JP"], ["圣地亚哥（智利）", "CL"], ["Santiago (Chile)", "CL"],
+          ["中国香港", "HK"], ["澳门，中国", "MAC"], ["日本大阪", "JP"], ["上海浦东新区", "CN-SH"], ["Shanghai Pudong, China", "CN-SH"], ["Bakery in Macau, MO", "MAC"], ["Mexico, Missouri", "MO"], ["Lima, Ohio", "OH"],
+          ["Valencia, CA", "CA"], ["Brooklyn, New York", "NYC"], ["Pizza place, Plano, TX", "PLA"], ["Hilo, Hawaii", "HI"], ["Hawaiian Gardens, CA", "LAC"], ["Washington, DC", "DC"]] as [string, string][],
+        ([t, want]) => placesOf(t).includes(want) || `${t}: planned in ${placesOf(t).join(",")}`);
       forEvery("sign-up abroad: a business written in Traditional characters is the same business as in Simplified", [["火鍋店", "火锅店"], ["麵包店", "面包店"], ["餐廳", "餐厅"], ["茶飲店", "茶饮店"], ["進口食品", "进口食品"], ["傢俱店", "家具店"], ["倉庫", "仓库"], ["奶茶店", "奶茶店"]] as const, ([t, sm]) => {
         const ids = (what: string) => firstWorkspace({ what, city: "Hong Kong", state: "Hong Kong SAR", lang: "zh", months: 3 }).state.apps.map(a => a.official).join(",");
         return (simp(t) === sm && simp(sm) === sm && ids(t) === ids(sm)) || `${t}: ${simp(t)} gets ${ids(t)}, ${sm} gets ${ids(sm)}`; });

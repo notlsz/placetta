@@ -1,7 +1,7 @@
 import TIMES from "./times.json";
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
-import { WORLD_FORMS, drop, unaccent, worldPlaces } from "./world";
+import { WORLD_FORMS, businessNamesOut, drop, unaccent, worldPlaces } from "./world";
 import { LOCAL_US } from "./local-us";
 import { BEACHHEAD } from "./beachhead";
 import { TOP_CITIES } from "./topcities";
@@ -1011,7 +1011,9 @@ const LA_SAID = /los angeles|洛杉矶|\bla\b(?![\s-]+(?!(county|area|based|metr
 const CLARK_UNINCORPORATED = /\b(paradise|spring valley|enterprise|winchester|sunrise manor|whitney|summerlin south|unincorporated clark|las vegas (blvd|boulevard) s(outh)?|the strip)\b|拉斯维加斯大道/;
 /** Where it is: the jurisdictions whose forms apply, at home and abroad. */
 export function placesOf(place: string): Where[] {
-  const where = unaccent(place);
+  // a place's name inside a business's name isn't where it is: "Texas BBQ restaurant in Los Angeles" gets no Texas steps
+  // (src/forms/world.ts, businessNamesOut)
+  const where = businessNamesOut(unaccent(place));
   const w = where.toLowerCase();
   const world = worldPlaces(where);
   const abroad = !!world.country && world.country.code !== "US";

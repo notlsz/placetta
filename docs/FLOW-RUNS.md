@@ -279,6 +279,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a place's name inside a business's name isn't where it is: "China Garden, Los Angeles" isn't in China
+
+The start line, the plan's places, the state reader and Odelia's answers all took a place named inside a business's
+name as where it is. Measured on 30 businesses named for a country, a state, a US city or a city abroad, in English
+and Chinese: on main 0 were planned right (22 in another country, among them "China Garden, Los Angeles", "Mexico
+Lindo, Houston", 在洛杉矶开台湾奶茶店 and 在纽约开北京烤鸭店; 8 with another state's or city's steps, such as "Texas
+BBQ restaurant in Los Angeles" and "Chicago Pizza, Los Angeles"); now 30. Odelia's answers for four of them named
+China, Mexico, Taiwan and Chicago's license; now none does. The start line reads "Chicago pizza shop in Houston" as
+Houston (4 of 4 lines, 3 on main). Unchanged: every guide's place (1,045 names), 38 places written whole ("Kansas City,
+MO", "Paris, Texas", 中国香港, 圣地亚哥（智利）, "Bakery in Macau, MO"), the sweep (483 places, 5,313 plans) and all 18
+suites; a place is read as fast as before (two-part places, median of six runs: 709 µs the first time, 667 on main;
+211 µs again, 242 on main). Still planned in its name's country: a business at a US town no list holds, with no state
+("Kabul Kabob House, Fairfax"); with its state it is right.
+
 ### 2026-12-09: 17 more big cities abroad named alone are planned in their country: "Brno" and "Sarajevo" aren't the US
 
 A spot check of the morning's fix, run for 114 big-city names abroad without their country, found 46 still read as a
