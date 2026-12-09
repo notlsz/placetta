@@ -728,6 +728,18 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
           KNOWN_MOVED.includes(e.id) || `${e.id}: ${e.read} answers not found (${e.note}); find its new address and re-read the sentence there`);
+        // Dec 9: Istanbul's food registration guide was listed as read in a browser, so its note said "curl got 404; read in
+        // a browser" for two days and the list above never saw it; the address was one the directorate never had. A page
+        // listed as read in a browser or with WebFetch that the re-read's reader gets a 404 or a 410 from is gone, and its
+        // note says so in the words the list above looks for; a wall (403, nothing, a page without the sentence) is not.
+        {
+          const cases: [string, string | null, boolean][] = [["404", null, true], ["410", null, true], ["403", null, false], ["000", null, false], ["406", null, false], ["200", "<p>another page</p>", false], ["404", "<p>a page</p>", false]];
+          const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([[m.listed_note(s,t,'2026-12-10','2026-12-09',h) for h in ('read in a browser','read with WebFetch')] for s,t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
+          const notes = py.status === 0 ? JSON.parse(py.stdout) as string[][] : [];
+          const isGone = (note: string) => /last seen/.test(note) && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(note);
+          forEvery("moved pages: a page listed as read in a browser or with WebFetch that answers 404 or 410 is listed as gone, and a wall is not", cases.map((c, i) => [...c, i] as const), ([status, text, gone, i]) =>
+            (!!notes[i] && notes[i].every(n => isGone(n) === gone && n.includes("2026-12-09"))) || `curl ${status}${text ? " with a page" : ""}: notes ${JSON.stringify(notes[i])}, want ${gone ? "gone" : "not gone"}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
+        }
         // the same day two reworded sentences (the Commission's deforestation dates, Montreal's occupancy permit) were
         // "not found" and their rows went quiet until a run rewrote them. A sentence the re-read doesn't find is
         // re-read at its page and rewritten, or its row stops claiming, before the log is committed.

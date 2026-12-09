@@ -5720,3 +5720,29 @@ foreign-owned company or a foreign buyer is marked for one".
 - A kind says what the business sells or makes. Who owns it, where it was formed and what it does (imports, builds)
   are needs; a note about one of those is never filed under a kind alone.
 - A note is tested the day it is written as if its sentence were already read: an unread note hides its own mistakes.
+
+## 2026-12-09: a page listed as read in a browser hid a 404 for two days
+
+**What happened.** On 2026-12-07 Istanbul's food registration row was re-cited at a copy of the directorate's guide
+under /Belgeler/, and the address was listed in the re-read as read in a browser. The re-read's reader got a 404 there
+from its first run. Because the address was listed, the note said "curl got 404; read in a browser on 2026-12-07", and
+the list of moved pages, which looks for a note that starts "HTTP 404" and says "last seen", never named it. On
+2026-12-09 the address opened the directorate's own not-found page in a browser too; the directorate's page links its
+copy under /BelgelerArsiv/, behind a sign-in. The row now cites the ministry's own registration page.
+
+**Why.** A browser or WebFetch listing says "curl can't read this page; a person did". That is right for a wall, a
+refusal or a page drawn by script, and wrong for a 404 or a 410, where the server says the page is gone. The re-read
+treated every answer of a listed page alike. And the address cited on the 7th was not the one the directorate's page
+links, so the browser read that day stood behind an address nobody could open.
+
+**The guard.** `scripts/eval/proof-read.py` (`listed_note`) writes a 404 or a 410 on a listed page as "HTTP 404 on (day);
+read in a browser on (day), last seen (day)", so it is on the moved list and in `KNOWN_MOVED`'s check. `test:lessons`:
+"moved pages: a page listed as read in a browser or with WebFetch that answers 404 or 410 is listed as gone, and a wall
+is not".
+
+**Rules.**
+- A listing (read in a browser, read with WebFetch) stands in for a reader that is refused, never for a page that is
+  gone. A 404 or a 410 is gone, whoever read the page before.
+- A page read in a browser is cited at the address the browser showed after following the agency's own link, copied
+  from the address bar, never typed from the link's text or another copy's path.
+- After re-citing a row, read the next re-read's note for it. "curl got 404" is a moved page, whatever follows it.

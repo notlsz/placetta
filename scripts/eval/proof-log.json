@@ -5907,12 +5907,12 @@
  },
  {
   "id": "tr-ist-gida",
-  "read": "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf",
-  "quote": "gıda işletmelerinin kayıt belgesi alma zorunluluğu bulunmaktadır.",
-  "checked": "2026-12-07",
+  "read": "https://www.tarimorman.gov.tr/Konu/1052/gida-isletmesi-kayit-proseduru-istenen-bilgi-belge",
+  "quote": "Depo, Perakende, Toplu Tüketim İşletmecilerinden Kayıt Başvurusunda İstenilen Bilgi ve Belgeler 1- İşletme Kayıt Belgesi başvuru ve beyannamesi.",
+  "checked": "2026-12-09",
   "method": "browser",
   "found": true,
-  "note": "curl got 404; read in a browser on 2026-12-07"
+  "note": "this session's shell can't reach www.tarimorman.gov.tr; read in a browser on 2026-12-09"
  },
  {
   "id": "tr-ist-imar-itfaiye",

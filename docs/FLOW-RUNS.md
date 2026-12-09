@@ -126,7 +126,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
   address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Milan's four pages
   (fareimpresa.comune.milano.it) and Istanbul's food registration PDF, answering 404 since 2026-12-01, were found again
-  on 2026-12-07 (see the Log). The re-read prints the list.
+  on 2026-12-07 (see the Log; Istanbul's row was cited at an address that answered 404 again, and cites the ministry's
+  own page from 2026-12-09). The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
   The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
   2026-10-31 (src/forms/lines.json `chi-license`: its sources, and the sentence "All business license applications
@@ -267,6 +268,25 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: Istanbul's food registration row cites the ministry's page, and a 404 no longer hides behind a browser read
+
+Istanbul's food business registration (tr-ist-gida) was re-cited on 2026-12-07 at a copy of the directorate's guide
+under /Belgeler/. The re-read's reader got a 404 there from its first run, but the address was listed as read in a
+browser, so its note said "curl got 404; read in a browser on 2026-12-07" and the list of moved pages never named it.
+In a browser on 2026-12-09 the address opened the directorate's own not-found page ("Aradığınız sayfa mevcut değil"),
+and the directorate's "Gıda ve Yem işlemleri" page links its copy under /BelgelerArsiv/, which asks for a sign-in (left
+alone). The ministry's own page for the registration, "Gıda İşletmesi Kayıt Prosedürü ve İstenilen Bilgi ve Belgeler",
+lists what storage, retail and catering businesses file, the application and declaration first, and sends it to the
+provincial or district directorate. The row, its proof, the read log, the checks, the Istanbul world case and the
+Istanbul guide pages cite that page, read in a browser.
+
+The re-read now writes a 404 or a 410 on a page listed as read in a browser or with WebFetch as "HTTP 404 on (day);
+read in a browser on (day), last seen (day)", the words the moved list looks for, so such a page joins `KNOWN_MOVED`'s
+check on the next run instead of hiding behind its listing. A wall (403, nothing, a page without the sentence) keeps its
+note. In the committed log no other listed page had a 404 or a 410: the other 19 browser and 44 WebFetch readings say
+000, 403, 406 or a page without the sentence. `test:lessons` holds it (docs/LESSONS.md, 2026-12-09). The re-read's count of
+sentences found today with curl no longer subtracts the listed pages it carries.
 
 ### 2026-12-09: the nightly re-read no longer calls a sentence only a browser can see changed
 
