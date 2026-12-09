@@ -55,6 +55,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Sacramento are read as towns of their own but carry no county, because no county or town page naming theirs was read
   this run. A neighborhood the town table doesn't know ("East LA", "North Hollywood") still reads as the bigger place or
   as none, and "Houston" alone gets no county while "Houston, TX" gets Harris County's wording.
+- Places named for a country (2026-12-09): "Plaza Mexico, Madrid" is planned in Mexico, because a street named for a
+  country is read as the country the way a street named for a state was; "St Helier, Jersey" is read as the United
+  States, because the place reader knows no country called Jersey.
 - Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
   permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
   (tax.ny.gov, read 2026-12-09) asks "Every person who sells taxable tangible personal property or taxable services" to
@@ -265,6 +268,36 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: every US state is read however it is written, and "Columbus, Georgia" is no longer Columbus, Ohio
+
+Run for every state written five ways (alone, "a shop in", ", USA", after a town with and without a comma), every listed
+US city written with each other state in full, and seven streets or places abroad named for each state, Odelia read a
+state written out only as the last part after a comma, and even then let a listed city of the same name in another
+state win. "Columbus, Georgia" got Ohio's LLC, vendor's license and unemployment account and Columbus, Ohio's plan
+review beside Georgia's steps; "Arlington, Texas" Arlington, Virginia's; "Henderson, Kentucky" Henderson, Nevada's;
+"Miami, Oklahoma" the City of Miami's; "Dallas, Georgia" Dallas's. Every one of the 2,800 such spellings took the listed
+city's steps (the 2026-12-06 fix covered "Phoenix, OR", not "Phoenix, Oregon"). A state named any other way got none of
+its steps for 31 states: "Kentucky", "a shop in Louisiana", "Maine, USA" and "Louisville Kentucky" were planned with the
+generic federal rows, though the place suggestions offer every state alone. And a street named for a state took the
+state: "Calle Colorado 12, Mexico City" was planned in Colorado, "Avenida Florida 500, Buenos Aires" in Florida, "Via
+Nevada 3, Roma" in Nevada, and "Virginia Water, Surrey, UK", "Virginia, Ireland" and "Florida, Uruguay" in the United
+States. In Chinese, 西弗吉尼亚州 was read as Virginia and 阿拉斯加州 and 内布拉斯加州 as California (加州 is inside both), and
+the plan's own state reader read "West Virginia" as Virginia.
+
+Every state is now read by its name (`STATES` in src/forms/world.ts, with Louisiana's steps under "LOU"); a city named
+for a state stays that city ("Kansas City", "Michigan City", "Missouri City", "Arkansas City"), and Washington alone
+still says neither. The state a place says it is in, written out or as a code, rules out a city of the same name in
+another state (`saidSt`). A state's name in a street ("Calle Colorado", "Michigan Ave", "Avenue du Maine") or before
+another country's name is not the state (`statePlace`). Where one state's name holds another's, the longer is read
+(`ZH_STATE` in src/forms/usplace.ts, `stateOf` in src/plan/preview.ts). A restaurant in Kentucky now gets Kentucky's LLC, its tax
+registration (10A100) and its unemployment account; in Louisiana, Louisiana's three and its health department's retail
+food permit; "Columbus, Georgia" 11 steps, Georgia's and the federal ones, in place of 15 from two states; Calle
+Colorado in Mexico City Mexico City's 12. Measured: the 800 plans for 10 kinds at the 80 standard places, the 6,816 town plans, the 76 accuracy cases
+and every guide page (15,903 files, byte for byte) are identical, and reading a place is as fast as before (65 µs a
+read, both). Tested: `test:lessons` (three "states:" properties: 151 of 300, 2,800 of 2,800 and 116 of 409 cases fail
+on main), the edge finder (40 of 40), the mutation suite (527, none found) and the jurisdiction sweep with its baseline
+(5,170 plans, every property holds).
 
 ### 2026-12-09: a town named for another place is read as that town: Miami Beach isn't Miami, Manhattan Beach, CA isn't New York, West Jordan isn't Jordan
 

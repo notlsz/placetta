@@ -6181,3 +6181,32 @@ own, and the town table itself held 14 of Miami-Dade's 34 cities.
 - A check of every town against every city is built once, from an index, not on the first read of a place (it had
   added 36 ms to the first plan after load).
 
+
+## 2026-12-09: Columbus, Georgia was given Columbus, Ohio's steps
+
+**What happened.** A US state written out in full was read only as the last part after a comma, and even then it didn't
+stop a listed city of the same name in another state. "Columbus, Georgia" got Ohio's LLC, vendor's license and
+unemployment account and Columbus, Ohio's plan review beside Georgia's; "Arlington, Texas" got Arlington, Virginia's
+steps, "Henderson, Kentucky" Henderson, Nevada's, "Miami, Oklahoma" the City of Miami's: every listed US city written
+with another state in full, 2,800 spellings. A state named any other way ("Kentucky", "a shop in Kentucky", "Kentucky,
+USA", "Louisville Kentucky") got none of its steps for 31 states, though the place suggestions offer every state alone.
+And a street named for a state took the state: "Calle Colorado 12, Mexico City" was planned in Colorado, "Avenida
+Florida 500, Buenos Aires" in Florida, "Virginia Water, Surrey, UK" and "Florida, Uruguay" in the United States. A state
+whose name holds another's was read as the shorter: "West Virginia" as Virginia in the plan's own state reader,
+西弗吉尼亚州 as Virginia, 阿拉斯加州 and 内布拉斯加州 (Alaska, Nebraska) as California, whose Chinese name 加州 is inside
+theirs.
+
+**Why.** Only 19 states had a name the place reader looked for; the rest were left to a reader that wants the state last
+after a comma. The city lookup checked the state only when it was written as a two-letter code, so the fix of
+2026-12-06 ("Phoenix, OR", "Miami, OK") never covered "Phoenix, Oregon". And a state's name counted wherever it stood,
+in a street or before another country's name.
+
+**Rules.**
+- Every state is read by its name, however it is written; a city named for a state is that city ("Kansas City",
+  "Michigan City", "Missouri City"), and Washington alone is read as neither until it says which.
+- The state a place says it is in, written out or as a code, rules out a listed city of the same name in another state.
+- A state's name in a street ("Calle Colorado", "Michigan Ave", "Avenue du Maine") or before another country's name
+  ("Florida, Uruguay") is not the state.
+- Where one place's name holds another's, in any language, the longer name is read first: the same rule as towns.
+- A place reader is checked against every way a person writes the same place (alone, after "in", with "USA", with and
+  without a comma), not only the way the test data writes it.

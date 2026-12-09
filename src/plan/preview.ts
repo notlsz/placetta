@@ -148,8 +148,11 @@ export function stateOf(where: string): string | undefined {
   if (m && STATES[m[1].toUpperCase()]) return m[1].toUpperCase();
   const w = t.toLowerCase();
   if (/district of columbia|washington,?\s*d\.?c\b|华盛顿特区/.test(w)) return "DC";
-  for (const [code, s] of Object.entries(STATES)) if (code !== "DC" && (new RegExp(`\\b${s.en.toLowerCase()}\\b`).test(w) || t.includes(s.zh))) return code;
-  return undefined;
+  const hits = Object.entries(STATES).filter(([code, s]) => code !== "DC" && (new RegExp(`\\b${s.en.toLowerCase()}\\b`).test(w) || t.includes(s.zh)));
+  // a state whose name is only part of another's named here isn't named: "West Virginia" holds Virginia, 阿拉斯加州 and
+  // 内布拉斯加州 hold 加州 (until 2026-12-09 each was read as the shorter one)
+  const own = hits.filter(([, s]) => !hits.some(([, o]) => o !== s && (o.en.toLowerCase().includes(s.en.toLowerCase()) || o.zh.includes(s.zh))));
+  return (own[0] ?? hits[0])?.[0];
 }
 /** The city in "Flushing, NY 11354" or "100 W Main St, Alhambra, CA 91801" (never the street). */
 const cityOf = (where: string) => { const c = usPlace(where).city; if (c) return c; const first = where.split(",")[0].replace(/\d{5}(-\d{4})?/g, "").trim(); return /^\d/.test(first) ? "" : first; };

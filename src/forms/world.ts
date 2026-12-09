@@ -315,7 +315,7 @@ export const STATES: { code: string; en: string; zh: string; names: RegExp }[] =
   { code: "NV", en: "Nevada", zh: "内华达州", names: /nevada|,\s*nv\b|内华达/i },
   { code: "AZ", en: "Arizona", zh: "亚利桑那州", names: /arizona|,\s*az\b|亚利桑那/i },
   { code: "NJ", en: "New Jersey", zh: "新泽西州", names: /new jersey|,\s*nj\b|新泽西/i },
-  { code: "VA", en: "Virginia", zh: "弗吉尼亚州", names: /(?<!west )virginia|,\s*va\b|弗吉尼亚/i },
+  { code: "VA", en: "Virginia", zh: "弗吉尼亚州", names: /(?<!west )virginia|,\s*va\b|(?<!西)弗吉尼亚/i },
   { code: "CO", en: "Colorado", zh: "科罗拉多州", names: /colorado|,\s*co\.?\s*(\d{5}(-\d{4})?\s*)?$|科罗拉多/i },
   { code: "MN", en: "Minnesota", zh: "明尼苏达州", names: /minnesota|,\s*mn\b|明尼苏达/i },
   { code: "OH", en: "Ohio", zh: "俄亥俄州", names: /\bohio\b|,\s*oh\b|俄亥俄/i },
@@ -325,6 +325,42 @@ export const STATES: { code: string; en: string; zh: string; names: RegExp }[] =
   { code: "UT", en: "Utah", zh: "犹他州", names: /\butah\b|,\s*ut\b|犹他/i },
   // ", or" and ", co" are ordinary words too, so only at the end of the address (or before the ZIP)
   { code: "OR", en: "Oregon", zh: "俄勒冈州", names: /oregon|,\s*or\.?\s*(\d{5}(-\d{4})?\s*)?$|俄勒冈/i },
+  // every other state, by its name alone ("a shop in Kentucky", "Louisville Kentucky", "Kentucky, USA"): until 2026-12-09
+  // only the states above were read that way, and the rest only as the last part after a comma ("Lexington, Kentucky"),
+  // so "Kentucky" was planned with none of Kentucky's steps. Their postal codes are read at the end only (US_STATE_CODE,
+  // src/forms/usplace.ts): ", in", ", me", ", ok" and ", de" are words too. A city named for a state is its own place
+  // ("Kansas City" is mostly Missouri, "Michigan City" Indiana, "Missouri City" Texas, "Arkansas City" Kansas), and Maine
+  // in "Maine-et-Loire" is France's. Louisiana's steps are filed as "LOU" (src/forms/registry.ts, placesOf).
+  { code: "AL", en: "Alabama", zh: "阿拉巴马州", names: /\balabama\b|阿拉巴马/i },
+  { code: "AK", en: "Alaska", zh: "阿拉斯加州", names: /\balaska\b|阿拉斯加/i },
+  { code: "AR", en: "Arkansas", zh: "阿肯色州", names: /\barkansas\b(?! city)|阿肯色/i },
+  { code: "CT", en: "Connecticut", zh: "康涅狄格州", names: /\bconnecticut\b|康涅狄格/i },
+  { code: "DE", en: "Delaware", zh: "特拉华州", names: /\bdelaware\b|特拉华/i },
+  { code: "ID", en: "Idaho", zh: "爱达荷州", names: /\bidaho\b|爱达荷/i },
+  { code: "IN", en: "Indiana", zh: "印第安纳州", names: /\bindiana\b|印第安纳/i },
+  { code: "IA", en: "Iowa", zh: "艾奥瓦州", names: /\biowa\b|艾奥瓦|爱荷华/i },
+  { code: "KS", en: "Kansas", zh: "堪萨斯州", names: /\bkansas\b(?! city)|堪萨斯(?!城)/i },
+  { code: "KY", en: "Kentucky", zh: "肯塔基州", names: /\bkentucky\b|肯塔基/i },
+  { code: "LOU", en: "Louisiana", zh: "路易斯安那州", names: /\blouisiana\b|路易斯安那/i },
+  { code: "ME", en: "Maine", zh: "缅因州", names: /\bmaine\b(?!-et-)|缅因/i },
+  { code: "MI", en: "Michigan", zh: "密歇根州", names: /\bmichigan\b(?! city)|密歇根|密西根/i },
+  { code: "MS", en: "Mississippi", zh: "密西西比州", names: /\bmississippi\b|密西西比/i },
+  { code: "MO", en: "Missouri", zh: "密苏里州", names: /\bmissouri\b(?! city)|密苏里/i },
+  { code: "MT", en: "Montana", zh: "蒙大拿州", names: /\bmontana\b|蒙大拿/i },
+  { code: "NE", en: "Nebraska", zh: "内布拉斯加州", names: /\bnebraska\b|内布拉斯加/i },
+  { code: "NH", en: "New Hampshire", zh: "新罕布什尔州", names: /\bnew hampshire\b|新罕布什尔/i },
+  { code: "NM", en: "New Mexico", zh: "新墨西哥州", names: /\bnew mexico\b|新墨西哥/i },
+  { code: "NC", en: "North Carolina", zh: "北卡罗来纳州", names: /\bnorth carolina\b|北卡罗来纳|北卡罗莱纳/i },
+  { code: "ND", en: "North Dakota", zh: "北达科他州", names: /\bnorth dakota\b|北达科他/i },
+  { code: "OK", en: "Oklahoma", zh: "俄克拉荷马州", names: /\boklahoma\b|俄克拉荷马/i },
+  { code: "RI", en: "Rhode Island", zh: "罗德岛州", names: /\brhode island\b|罗德岛/i },
+  { code: "SC", en: "South Carolina", zh: "南卡罗来纳州", names: /\bsouth carolina\b|南卡罗来纳|南卡罗莱纳/i },
+  { code: "SD", en: "South Dakota", zh: "南达科他州", names: /\bsouth dakota\b|南达科他/i },
+  { code: "TN", en: "Tennessee", zh: "田纳西州", names: /\btennessee\b|田纳西/i },
+  { code: "VT", en: "Vermont", zh: "佛蒙特州", names: /\bvermont\b|佛蒙特/i },
+  { code: "WV", en: "West Virginia", zh: "西弗吉尼亚州", names: /\bwest virginia\b|西弗吉尼亚/i },
+  { code: "WI", en: "Wisconsin", zh: "威斯康星州", names: /\bwisconsin\b|威斯康星|威斯康辛/i },
+  { code: "WY", en: "Wyoming", zh: "怀俄明州", names: /\bwyoming\b|怀俄明/i },
 ];
 
 /* ------------------------------------------------------------------ the steps */
@@ -519,9 +555,11 @@ export const WORLD_FORMS: OfficialForm[] = [
 
 /* ------------------------------------------------------------------ where it is */
 
-/** town: when no city is read, the town of its own the place names whose name holds another place's ("Miami Beach",
+/** state: the US state the place says it is in, by its postal code ("Columbus, Georgia", "Plano, TX", "a shop in
+ *  Kentucky"; Louisiana is "LA" here and "LOU" in the codes).
+ *  town: when no city is read, the town of its own the place names whose name holds another place's ("Miami Beach",
  *  "Hawaiian Gardens"): its English name, state and the names it goes by (src/forms/world.ts, holding). */
-export type Place = { codes: string[]; country?: Country; city?: City; known: boolean; town?: { en: string; state: string; names: string[] } };
+export type Place = { codes: string[]; country?: Country; city?: City; known: boolean; town?: { en: string; state: string; names: string[] }; state?: string };
 const HAS = new Map<string, RegExp | null>();
 const has = (text: string, alias: string) => { let re = HAS.get(alias); if (re === undefined) { re = /[a-z]/.test(alias) ? new RegExp(`(^|[^a-z])${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i") : null; HAS.set(alias, re); } return re ? re.test(text) : text.includes(alias); };
 
@@ -597,7 +635,7 @@ let HOLDING: Town[] | undefined, HELD_NAMED: ((text: string) => boolean) | undef
 /** A name that holds a country's without being it ("West Jordan", "Mount Lebanon"; "San Marino" and "New Brunswick" are
  *  a country's and a province's own names, so they stay theirs). */
 const holdsCountry = (n: string) => { const k = countryNamed(n), hit = k && k.code !== "US" ? k.names.exec(n)?.[0]?.trim() ?? "" : ""; return !!hit && hit !== n && !regionOf(n); };
-const holding = () => HOLDING ??= KNOWN_TOWNS.filter(t => t.names.some(n => (MAIN_CITY_WORDS.test(n) && MAIN_SELF[n] !== t.state) || STATES.some(s => s.code !== t.state && s.names.test(n)) || holdsCountry(n))
+const holding = () => HOLDING ??= KNOWN_TOWNS.filter(t => t.names.some(n => (MAIN_CITY_WORDS.test(n) && MAIN_SELF[n] !== t.state) || STATES.some(s => s.code !== (t.state === "LA" ? "LOU" : t.state) && s.names.test(n)) || holdsCountry(n))
   || [...insideAll().values()].some(l => l.includes(t))).sort((a, b) => longest(b) - longest(a));
 const heldNamed = (text: string) => (HELD_NAMED ??= anyNamed(holding()))(text);
 /** Georgia the country, which shares its name with a US state: by its cities, its Chinese name, or said outright. */
@@ -627,6 +665,35 @@ function namedIn(text: string): Country | undefined {
   }
   return undefined;
 }
+/** Any of the states above, in one test: most places name none, and are read without testing each. */
+const ANY_STATE = new RegExp(STATES.map(s => `(?:${s.names.source})`).join("|"), "i");
+const STATE_WORDS = Object.keys(US_STATE_NAMES).sort((a, b) => b.length - a.length).join("|");
+/** A street, square or road named for a state ("Calle Colorado 12", "Avenida Florida 500", "Via Nevada 3", "Avenue du
+ *  Maine", "Michigan Ave", "Pennsylvania Avenue"): the state isn't where the business is. */
+const STATE_STREET = new RegExp(`(^|[^a-z])((calle|avenida|avda|av|rua|via|viale|corso|rue|avenue|boulevard|blvd|bd|paseo|carrera|plaza|praca|piazza|jalan|strasse)\\.?\\s+((de|del|de la|du|da|do|di|della)\\s+)?(${STATE_WORDS})|(${STATE_WORDS})\\s+(street|st|avenue|ave|av|road|rd|boulevard|blvd|drive|dr|lane|ln|way|place|pl|court|ct|terrace|ter|parkway|pkwy|highway|hwy|square|sq|trail|trl|circle|cir|turnpike|tpke|pike|expressway|expy))(?=[^a-z]|$)`, "gi");
+const STATE_ANY = new RegExp(`(^|[^a-z])(${STATE_WORDS})([^a-z]|$)`, "i");
+/** The text of a place in which a US state's name says where it is: the parts after the last that names another country
+ *  ("Florida, Uruguay", "Virginia Water, Surrey, UK" and "Calle Florida, Buenos Aires, Argentina" are abroad; "Jamaica, New
+ *  York" and "Mexico, Missouri" name the state after the country), with any street named for a state read out ("Calle
+ *  Colorado 12, Mexico City", "Michigan Ave, Chicago"). Until 2026-12-09 each of these took the state's steps, and the
+ *  first three were planned in the United States. A part that is itself a state's name ("Georgia", "New Mexico") is the
+ *  state, not a country. */
+const statePlace = (local: string) => {
+  if (!STATE_ANY.test(local)) return local;
+  const parts = local.split(/[,，]/);
+  let i = parts.length - 1;
+  for (; i > 0; i--) {
+    const p = parts[i].trim().toLowerCase().replace(/\s*\d{5}(-\d{4})?$/, "");
+    if (!p || STATE_ANY.test(p) || US_STATE_CODES.has(p.toUpperCase())) continue;
+    const k = countryNamed(p);
+    if (k && k.code !== "US") break;
+  }
+  return (i > 0 ? "," + parts.slice(i + 1).join(",") : local).replace(STATE_STREET, "$1 ");
+};
+/** A state named last with no comma before it, alone or after the town ("Kentucky", "a shop in Kentucky", "Louisville
+ *  Kentucky", "Columbus Georgia USA"), as its postal code. Washington alone is the city as often as the state. */
+const STATE_TAIL = new RegExp(`(^|[^a-z])(${STATE_WORDS})\\.?\\s*(\\d{5}(-\\d{4})?)?(\\s*,?\\s*(usa|u\\.s\\.a?\\.?|united states( of america)?))?\\s*$`, "i");
+const tailState = (text: string) => { const n = STATE_TAIL.exec(text)?.[2]?.toLowerCase(); return n && n !== "washington" ? US_STATE_NAMES[n] : undefined; };
 /** The countries the registry holds no forms for, by code: their codes can be a US state's. */
 export const notHeld = (code: string) => !COUNTRIES.some(x => x.code === code);
 export function worldPlaces(place: string): Place {
@@ -639,13 +706,18 @@ export function worldPlaces(place: string): Place {
   // "West Jordan, UT" is in Utah, not Jordan)
   // "Macau, MO" is Macau: MO is its own code, and no US state's city carries its name
   // and so does any state written out at the end: "Jamaica, New York 11432" is in Queens, not Jamaica the country
-  const usState = MACAU.test(where) || GEORGIA_THE_COUNTRY.test(where) ? false : STATES.some(s => s.names.test(local)) || US_STATE_CODE.test(where) || STATE_NAME_END.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$|\b(california|texas)\b/i.test(local);
+  // (a street named for a state, or a state's name before another country's, isn't the state: statePlace above)
+  const stLocal = statePlace(local);
+  const usState = MACAU.test(where) || GEORGIA_THE_COUNTRY.test(where) ? false : ANY_STATE.test(stLocal) || US_STATE_CODE.test(where) || STATE_NAME_END.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$/i.test(local) || /\b(california|texas)\b/i.test(stLocal);
   // a full US address names its city second to last ("…, Arcadia, CA 91007"): that city first, then any alias
   const parts = w.split(",").map(s => s.trim()), named = parts.length >= 2 ? parts[parts.length - 2] : "";
   const lastSt = /^([a-z]{2})(\s+\d{5}(-\d{4})?)?$/.exec(parts[parts.length - 1] ?? "")?.[1]?.toUpperCase();
   // the state the place says it is in: a city of the same name in another state isn't it ("Phoenix, OR", "Miami, OK" and
   // "Austin, MN" aren't Phoenix, Miami or Austin; until 2026-12-06 they took Arizona's, Florida's and Texas's steps)
-  const saidSt = usState ? (lastSt && US_STATE_CODES.has(lastSt) ? lastSt : US_STATE_NAMES[STATE_NAME_END.exec(where)?.[1]?.toLowerCase() ?? ""]) : undefined;
+  // A state written out counts as much as its code: until 2026-12-09 "Columbus, Georgia" was planned as Columbus, Ohio,
+  // "Arlington, Texas" as Arlington, Virginia and "Henderson, Kentucky" as Henderson, Nevada; and so does one named last
+  // with no comma ("Louisville Kentucky", "a shop in Kentucky")
+  const saidSt = usState ? (lastSt && US_STATE_CODES.has(lastSt) ? lastSt : US_STATE_NAMES[STATE_NAME_END.exec(where)?.[1]?.toLowerCase() ?? ""] ?? tailState(stLocal)) : undefined;
   const inSaidState = (x: City) => !saidSt || x.country !== "US" || !x.state || x.state === saidSt;
   // where two cities share a name (Guadalajara in Mexico and in Spain), the one whose country the place names wins
   // A city's names are compared the way the place is read: accents off. (Until 2026-12-01 "Düsseldorf", "Kraków",
@@ -669,7 +741,7 @@ export function worldPlaces(place: string): Place {
     const k = namedIn(rest);
     return !!k && k.code !== x.country && !(k.code === "MO" && x.country === "MAC") && !(k.code === "CN" && ["HK", "MAC", "TW"].includes(x.country));
   };
-  let city: City | undefined = (named ? CITIES.find(x => x.country === "US" && x.en.toLowerCase() === named && (!lastSt || x.state === lastSt) && !away(x)) : undefined)
+  let city: City | undefined = (named ? CITIES.find(x => x.country === "US" && x.en.toLowerCase() === named && (!saidSt || x.state === saidSt) && !away(x)) : undefined)
     ?? hits.find(x => x.country !== "US" && COUNTRIES.find(k => k.code === x.country)!.names.test(w) && !away(x)) ?? hits.find(x => !away(x) && inSaidState(x));
   // a city's name inside another country's (罗马 in 罗马尼亚, 尼日尔's 尼日 ... ) is that country, not the city: the same
   // rule as 柏林 in 都柏林, between the list of cities and the list of every country
@@ -688,14 +760,14 @@ export function worldPlaces(place: string): Place {
   const town = country && country.code !== "US" ? undefined : held;
   // a state's name inside a town's ("Hawaiian Gardens", "Virginia, MN", "Nevada City, CA") isn't that state: where the
   // place says its state, no other state's name counts, and the town's own name is read out first
-  const stateText = town ? town.names.reduce((v, n) => drop(v, n), local.toLowerCase()) : local;
+  const stateText = town ? town.names.reduce((v, n) => drop(v, n), stLocal.toLowerCase()) : stLocal;
   const codes: string[] = [];
   // a country with nothing in the registry adds no code: "IN" would be Indiana's, "GA" Georgia's, "MD" Maryland's
   if (country && !notHeld(country.code)) codes.push(country.code);
   if (country && EU_MEMBERS.includes(country.code)) codes.push("EU");
   if (city?.state) codes.push(city.state);
-  for (const s of STATES) if ((!saidSt || s.code === saidSt) && s.names.test(stateText) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
+  if (ANY_STATE.test(stateText)) for (const s of STATES) if ((!saidSt || s.code === (saidSt === "LA" ? "LOU" : saidSt)) && s.names.test(stateText) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
   if (town && !codes.includes(town.state)) codes.push(town.state);
   if (city) codes.push(city.code);
-  return { codes, country, city, known: !!city?.guide, ...(town ? { town: { en: town.en, state: town.state, names: town.names } } : {}) };
+  return { codes, country, city, known: !!city?.guide, ...(town ? { town: { en: town.en, state: town.state, names: town.names } } : {}), ...(saidSt && !(country && country.code !== "US") ? { state: saidSt } : {}) };
 }

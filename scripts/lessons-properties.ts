@@ -17,13 +17,13 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, placesOf } from "../src/forms/registry";
-import { atHome, dealsInFood, mobileFood, previewPlan, servicesOnly } from "../src/plan/preview";
+import { atHome, dealsInFood, mobileFood, previewPlan, servicesOnly, stateOf } from "../src/plan/preview";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
-import { KNOWN_TOWNS, US_STATE_CODES, countyFor } from "../src/forms/usplace";
+import { KNOWN_TOWNS, US_STATE_CODES, US_STATE_NAMES, countyFor } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
@@ -63,7 +63,7 @@ import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 import { readFileSync } from "node:fs";
-import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent } from "../src/forms/world";
+import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent, STATES as WORLD_STATES } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
 import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
 import type { Doc } from "../src/model";
@@ -1530,6 +1530,31 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const city = ids.filter(x => x !== county && /btr|business-tax|local-license/.test(x));
       return (ids.includes(county) && city.length === 1) || `${t.en}: ${ids.join(" ")}`;
     });
+}
+
+// A US state written out was read only as the last part after a comma, and not always then (LESSONS 2026-12-09 "Columbus,
+// Georgia was given Columbus, Ohio's steps"): "a shop in Kentucky" and 30 more states got none of the state's steps,
+// "Columbus, Georgia" took Ohio's and "Calle Colorado 12, Mexico City" Colorado's. Every state is read the same however
+// it is written, a city of another state's name is never the listed one, and a street named for a state is a street.
+{
+  const cap = (s: string) => s.replace(/(^|[\s-])[a-z]/g, c => c.toUpperCase());
+  // the state codes a place took ("LA" is the City of Los Angeles in the registry's codes, and Louisiana is LOU)
+  const stateCodes = (codes: string[]) => codes.map(c => (c === "LOU" ? "LA" : c)).filter((c, i, a) => US_STATE_CODES.has(c) && !(c === "LA" && codes[i] === "LA") && a.indexOf(c) === i);
+  const NAMES = Object.entries(US_STATE_NAMES) as [string, string][];
+  // Washington alone is the city as often as the state, so it is read only with a comma before it
+  forEvery("states: every state written out is read as that state alone, however it is written: alone, after \"in\", before \"USA\", after a town with or without a comma, in Chinese (a shop in Kentucky gets Kentucky's steps)",
+    [...NAMES.flatMap(([n, code]) => (n === "washington" ? [`Springfield, ${cap(n)}`, `Spokane, ${cap(n)}`] : [cap(n), `a shop in ${cap(n)}`, `${cap(n)}, USA`, `Springfield ${cap(n)}`, `Springfield, ${cap(n)}`]).map(x => [x, code] as const)),
+      ...WORLD_STATES.map(st => [st.zh, st.code === "LOU" ? "LA" : st.code] as const)],
+    ([x, code]) => { const got = stateCodes(placesOf(x)), w = worldPlaces(x); return (got.length === 1 && got[0] === code && (!w.country || w.country.code === "US") && stateOf(x) === code) || `${x}: ${placesOf(x).join(",")}, plan's state ${stateOf(x)}`; });
+  const US = WORLD_CITIES.filter(c => c.country === "US" && c.state && !/,/.test(c.en));
+  forEvery("states: a city named with another state written out is that state's town, never the listed city of the same name elsewhere (Columbus, Georgia isn't Columbus, Ohio)",
+    US.flatMap(c => NAMES.filter(([, code]) => code !== c.state && !US.some(d => d.state === code && d.en === c.en)).map(([n, code]) => [c, n, code] as const)),
+    ([c, n, code]) => { const x = `${c.en}, ${cap(n)}`, codes = placesOf(x), got = stateCodes(codes); return (!codes.includes(c.code) && worldPlaces(x).city !== c && got.length === 1 && got[0] === code) || `${x}: ${codes.join(",")}`; });
+  const ABROAD: [string, string][] = [["Calle %s 12, Mexico City", "MX"], ["Avenida %s 500, Buenos Aires", "AR"], ["Via %s 3, Roma", "IT"], ["Rue du %s, Paris", "FR"], ["%s Road, London, UK", "GB"], ["%s, Uruguay", "UY"], ["Calle %s, Buenos Aires, Argentina", "AR"]];
+  forEvery("states: a street named for a state, or a state's name before another country's, is never that state (Calle Colorado 12 in Mexico City, Avenida Florida in Buenos Aires, Virginia Water in Surrey, UK)",
+    [...NAMES.flatMap(([n]) => ABROAD.map(([t, k]) => [t.replace("%s", cap(n)), k] as const)), ["Virginia Water, Surrey, UK", "GB"] as const, ["Virginia, Ireland", "IE"] as const,
+      ...NAMES.filter(([n]) => n !== "illinois").map(([n]) => [`${cap(n)} Ave, Chicago`, "IL"] as const)],
+    ([x, k]) => { const codes = placesOf(x), w = worldPlaces(x), got = stateCodes(codes); return (k === "IL" ? got.length === 1 && got[0] === "IL" : w.country?.code === k && !codes.includes("US") && !got.some(c => c !== k)) || `${x}: ${codes.join(",")} ${w.country?.code ?? "-"}`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

@@ -995,7 +995,7 @@ export function placesOf(place: string): Where[] {
     // isn't that place. Until 2026-12-09 "Manhattan Beach, CA" and "Manhattan, KS" took New York's and New York City's
     // steps, "Houston, MO" the City of Houston's, "California, MD" California's and "Los Angeles, TX" Los Angeles's
     // ("a cafe in East Los Angeles" is that town, so its name is read out first)
-    const said = up?.state ?? world.town?.state, at = world.town ? world.town.names.reduce((v, n) => drop(v, n), loc) : loc;
+    const said = up?.state ?? world.town?.state ?? world.state, at = world.town ? world.town.names.reduce((v, n) => drop(v, n), loc) : loc;
     const ny = said ? said === "NY" : NYC.test(at) || /,\s*ny\b|new york|纽约/.test(at);
     if (ny) out.push("NY");
     if (inNYC(at, ny)) out.push("NYC");
@@ -1004,7 +1004,7 @@ export function placesOf(place: string): Where[] {
     // Wisconsin), and the city is in California: until 2026-12-09 "a cafe in La Jolla" took the City of Los Angeles's
     // business tax, and "a restaurant in LA" got Los Angeles's steps without California's.
     const la = (!said || said === "CA") && (city ? /^(los angeles|la)$/.test(city) : LA_SAID.test(at));
-    if (said ? said === "CA" : la || /,\s*ca\b|california|加州|los angeles|洛杉矶|san francisco|\bsf\b|旧金山|san jose|圣何塞|irvine|arcadia|alhambra|san gabriel/.test(at)) out.push("CA");
+    if (said ? said === "CA" : la || /,\s*ca\b|california|(?<!斯)加州|los angeles|洛杉矶|san francisco|\bsf\b|旧金山|san jose|圣何塞|irvine|arcadia|alhambra|san gabriel/.test(at)) out.push("CA");
     if (la) out.push("LA", "LAC");
     if (said ? said === "TX" : /texas|德州|houston|休斯顿|dallas|达拉斯|austin|奥斯汀/.test(at)) out.push("TX");
     if ((!said || said === "TX") && (city ? city === "houston" : /houston|休斯顿/.test(at))) out.push("HOU");
@@ -1016,7 +1016,7 @@ export function placesOf(place: string): Where[] {
   if (!abroad) {
     // the county whose health department, business tax or building office applies (src/forms/usplace.ts); a city that
     // runs its own health department (Pasadena, Long Beach, Berkeley) doesn't take the county's food steps
-    const st = up?.state ?? world.city?.state ?? world.town?.state;
+    const st = up?.state ?? world.city?.state ?? world.town?.state ?? world.state;
     const c = up?.county ? up : world.city?.state && !outside ? countyFor(world.city.en, world.city.state) : world.town ? countyFor(world.town.en, world.town.state) : undefined;
     if (c?.county && !c.ownHealth && !out.includes(c.county.code)) out.push(c.county.code);
     if (c?.county?.code === "LAC" && c.unincorporated) out.push("LACU");
@@ -1053,7 +1053,7 @@ export function placeInfo(place: string) {
   // a city counts as covered only when the library actually holds its own steps: a city-level form for the place, or a
   // form filed under the city's own code (Arlington's and Fairfax County's are county-run). The hand-set "guide" flag
   // alone used to hide a city whose forms were missing, so it got neither its steps nor a row saying whom to ask.
-  const places = us ? placesOf(place) : [], st = us ? usPlace(where).state ?? p.city?.state ?? p.town?.state : undefined;
+  const places = us ? placesOf(place) : [], st = us ? usPlace(where).state ?? p.city?.state ?? p.town?.state ?? p.state : undefined;
   const own = !us || FORMS.some(f => places.includes(f.where) && f.where !== "US" && (f.where === p.city?.code || (f.where !== st && f.level === "city")));
   // a territory that is its own city (Hong Kong, Macau, Singapore) has no level below its government: where the library
   // holds its forms, its local steps are held. Until Dec 5 Macau's plan said "Macau's own local permits aren't in the
