@@ -63,7 +63,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   government pages a run and add its steps, each value quoted from its page.
   A region written without a city the reader knows is read as the US ("Palermo, Sicily", "Funchal, Madeira"): a
   region's name places a text only in Canada and Australia (`REGIONS`, src/geo/allCountries.ts). A big city abroad
-  that a US town also goes by ("Moscow", "Lima", "Delhi") is read as the US unless its country is named. The visa
+  that a US town also goes by ("Moscow", "Lima", "Delhi") is read as the US unless its country is named. Seven big
+  cities abroad aren't in `ABROAD_CITIES` only because no one has checked the US's towns for their names yet ("Linz",
+  "Salzburg", "Basel", "Lausanne", "Cork", "Adelaide", "Puebla"): check each against the Census Bureau's list of
+  places and add those no US town goes by. The visa
   reader asks which country for "Inner Mongolia" (China) rather than answer for it.
 - Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
   permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
@@ -275,6 +278,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: 17 more big cities abroad named alone are planned in their country: "Brno" and "Sarajevo" aren't the US
+
+A spot check of the morning's fix, run for 114 big-city names abroad without their country, found 46 still read as a
+US address. "Brno", "Ostrava", "Katowice", "Debrecen", "Cluj-Napoca", "Timișoara", "Novi Sad", "Sarajevo", "Skopje",
+"Tirana", "Chișinău", "Kaunas", "Tartu", "Tampere", "Eindhoven", "Mombasa" and "Kumasi" now place a text in their
+country, in English and Chinese (35 names), and are the city sign-up keeps: `ABROAD_CITIES` holds 131 cities in 70
+countries, and 29 of the 114 still read as the US. Those wait for their country on purpose: a US town goes by the name
+("Belgrade" Montana, "Montevideo" Minnesota, "Brisbane" California, "Malmö" Nebraska, "Ghent" New York, "Málaga" New
+Jersey, "Dresden", "Hanover", "Nuremberg", "Genoa", "Venice", "Leeds", "Cardiff", "Belfast", "Galway", "Algiers",
+"Wellington", "Gold Coast"), two countries share it ("Lagos", "Santiago"), or it is a word ("Nice", "Bordeaux"). Not
+checked against US towns yet, so left out too: "Linz", "Salzburg", "Basel", "Lausanne", "Cork", "Adelaide", "Puebla"
+(see Open work). "Brno Bakery, Chicago, IL" stays in Illinois and "Novi, MI" in Michigan.
 
 ### 2026-12-09: a big city abroad named alone is planned in its country: "Osaka", "Busan" and 新北市 aren't the US
 
