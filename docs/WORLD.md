@@ -77,6 +77,11 @@ a change, are in the library but not in every plan. Everything else is the secon
   rules out a listed city of the same name elsewhere ("Columbus, Georgia" isn't Columbus, Ohio). A state's name in a
   street ("Calle Colorado 12", "Michigan Ave") or before another country's ("Florida, Uruguay") is not the state
   (`statePlace`). "Washington" alone is neither the state nor the city until the place says which.
+- `src/plan/line.ts` `statedPlace`: sign-up reads the place a line states, a town with its state or a place with its
+  country, before a city the city box knows by name, so "Portland, ME" is Maine, "Manhattan Beach, CA" is that town and
+  "San Jose, Costa Rica" is Costa Rica; with its ZIP or without ("Alhambra, CA 91801"), and Hawaii as the state writes
+  it ("Kona, Hawaiʻi"). Verified for every town the town list knows and every box city with every other state
+  (`test:lessons`).
 - `src/plan/line.ts` `farPlace`, `farIn`: sign-up reads a place with the plan engine's own reader, so what starts an
   account is what the plan is made for. A cuisine is not a place ("Thai restaurant", 韩国料理店).
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
@@ -95,6 +100,8 @@ a change, are in the library but not in every plan. Everything else is the secon
   "Toronto" Ohio), nor is a neighbourhood the registry doesn't list ("Montmartre, Paris"): the first screen asks for
   the city and country.
 - "Georgia" alone is the US state; the country reads by its cities ("Tbilisi, Georgia") or its Chinese name.
+- A ZIP alone ("Restaurant in 94110") names no place, and a village the town list doesn't know whose name holds a box
+  city in that city's own state ("New York Mills, NY") starts in the box city.
 - The 140 countries' unclaimed steps are the same four everywhere. Which office, form, fee and time is exactly what
   is not known until she reads it.
 

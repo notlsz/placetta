@@ -6858,3 +6858,28 @@ nothing checks them against today's.
 - A scroll area with bars fixed over it carries `scroll-padding` the bars' height (`main.content`, src/styles.css: the
   tab bar on a phone, the composer wherever it docks), so whatever is scrolled to stops above them.
 - When a screen changes how it works, change the QA walk's flow for it in the same commit, and run that flow.
+
+## 2026-12-09: "Bakery in Portland, ME" started in Oregon, and a ZIP after the state left the line with no place
+
+**What happened.** Sign-up's reader of a first line (`readLine`, src/plan/line.ts) looked for one of the 41 cities the
+city box suggests before it looked at the place the line named itself, and matched them by name alone. So a line that
+gave its own state was started in the box's city of that name: "Bakery in Portland, ME" in Portland, Oregon; "Columbus,
+GA" in Ohio; "Manhattan, KS" in New York; "Washington, PA" in DC; "San Jose, Costa Rica" in California (all 1,950 pairs
+of a box city and another state). A town of its own whose name holds a box city's was that city: "Manhattan Beach, CA"
+was Manhattan, New York, and "Miami Beach, FL", "North Las Vegas, NV" and "South San Francisco, CA" their big cities, so
+the morning's Miami Beach fix in the plan engine never reached a line typed at sign-up. And a ZIP after the state
+("Bakery in Alhambra, CA 91801") left the line with no place at all unless the city was a box city: 26 of the town
+list's 582 towns started that way. The bug hunt found a fourth while writing the property for answers: the greeting
+"hi", "hey" or "yo" was read off the start of any word, so "Yogurt shop" was named "Gurt shop", "Hiking gear store"
+"King gear store", and an answer of "Hilo, HI" was "lo, HI".
+
+**Why.** The place the line states and a city the app happens to know are two readings, and the code took the weaker
+one first. The Miami Beach fix was tested in the plan engine's reader only, though sign-up reads the line first and
+hands the plan its own reading. The greeting's pattern had no word boundary.
+
+**Rules.**
+- The place a line states, with its state or country, wins over a city found by name elsewhere in it; a known city wins
+  only where the stated place merely wraps its name in the same state ("the heart of Austin, TX").
+- A place rule is tested at every reader a typed line passes through: sign-up's `readLine` and `readPart`, the agent's
+  questions, and the plan engine.
+- A word read off the start of a line is matched as a whole word.

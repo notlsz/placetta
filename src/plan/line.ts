@@ -7,6 +7,7 @@
 import { simp } from "../zhFold";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
 import { segmentOf } from "../forms/registry";
+import { KNOWN_TOWNS } from "../forms/usplace";
 import { cityAlias, cityAliasAt, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
@@ -207,9 +208,10 @@ export function farIn(t: string): Far | null {
 export function parsePlace(v: string): { city: string; state: string } | null {
   const far = farPlace(v);
   if (far) return { city: far.city, state: far.state };
-  const m = /^\s*([^,]+?)\s*,\s*([A-Za-z .]+?)\s*$/.exec(v);
+  // with its ZIP or without ("Alhambra, CA 91801"), and Hawaii as the state writes it ("Kona, Hawaiʻi", "Hawai'i")
+  const m = /^\s*([^,]+?)\s*,\s*([A-Za-z .'ʻ‘’]+?)(?:\s+\d{5}(?:-\d{4})?)?\s*$/.exec(v);
   if (!m) return null;
-  const st = m[2].trim().toLowerCase().replace(/\./g, "");
+  const st = m[2].trim().toLowerCase().replace(/[.'ʻ‘’]/g, "");
   const hit = STATES.find(([c, n]) => c.toLowerCase() === st || n.toLowerCase() === st);
   return hit ? { city: m[1].trim(), state: hit[0] } : null;
 }
@@ -222,6 +224,31 @@ export function streetIn(t: string): string {
 }
 export const zipIn = (t: string) => /\b(\d{5})(?:-\d{4})?\s*$/.exec(t.trim())?.[1] ?? "";
 
+// a question to Odelia keeps its question mark ("...a bakery in Portland, ME?")
+const ZIP_AT_END = String.raw`(?:\s+\d{5}(?:-\d{4})?)?[\s?!.]*$`;
+const STATE_WORD = String.raw`[A-Za-z .'\u02bb\u2018\u2019]+?`;
+/** The place a line names itself, as typed: after "in" or "at" ("in Alhambra, CA", "in Kreuzberg, Berlin"), or in an
+ *  address's last two parts ("at 12 Elm St, Dayton, OH 45402"), with its ZIP or without; or, with a ZIP to show it is an
+ *  address, a town and its state's two capitals with no comma ("in Alhambra CA 91801"). Until 2026-12-09 a ZIP after
+ *  the state ("Bakery in Alhambra, CA 91801") left the line with no place, unless the city was one the box suggests. */
+export function statedPlace(t: string): string { return stated(t)?.said ?? ""; }
+const STATED = [new RegExp(String.raw`\b(?:in|at)\s+([A-Za-z .'-]+,\s*${STATE_WORD})${ZIP_AT_END}`, "i"), new RegExp(String.raw`,\s*([A-Za-z .'-]+,\s*${STATE_WORD})${ZIP_AT_END}`)];
+function stated(t: string): { said: string; city: string; state: string } | null {
+  for (const re of STATED) { const m = re.exec(t), p = m && parsePlace(m[1]); if (p) return { said: m![1].trim(), ...p }; }
+  const bare = /\b(?:in|at)\s+([A-Za-z .'-]+?),?\s+([A-Z]{2})\s+\d{5}(?:-\d{4})?[\s?!.]*$/.exec(t);
+  return bare && STATES.some(([c]) => c === bare[2]) ? { said: `${bare[1].trim()}, ${bare[2]}`, city: bare[1].trim(), state: bare[2] } : null;
+}
+/** Whether a place as typed only wraps a listed city's name ("Austin, TX") in that city's own state: "the heart of
+ *  Austin, TX" and "Brooklyn Heights, NY" do; "Portland, ME" doesn't (another state), and nor does a town of its own the
+ *  town list knows ("Miami Beach, FL", src/forms/usplace.ts). */
+function wraps(a: { city: string; state: string }, listed: string): boolean {
+  const [its, st] = listed.toLowerCase().split(/,\s*/);
+  if (a.state.toLowerCase() !== st) return false;
+  const city = a.city.toLowerCase().replace(/\s+/g, " ");
+  if (city === its) return true;
+  return new RegExp(`\\b${its}\\b`).test(city) && !KNOWN_TOWNS.some(k => k.state === a.state && k.names.includes(city));
+}
+
 /** What a line says: the city and state ("Flushing, NY", or the words as typed after "in"), what it sells (one of the
  *  chips' English names, or "" when it names none) and whether it's already open. */
 export function readLine(line: string): { place: string; sell: string; open: boolean; said?: string; placeZh?: string } {
@@ -230,10 +257,15 @@ export function readLine(line: string): { place: string; sell: string; open: boo
   const t = businessNamesOut(line), low = t.toLowerCase();
   // a place abroad is read last and only where the line says the business is there (abroadIn): 上海菜馆 is a cuisine
   let place = ZH_CITIES.find(([re, en]) => !ABROAD_PLACES.has(en) && re.test(t))?.[1] ?? "";
-  if (!place) place = CITIES.find(c => low.includes(c.toLowerCase())) ?? CITIES.find(c => new RegExp(`\\b${c.split(",")[0].toLowerCase()}\\b`).test(low)) ?? "";
-  if (!place) { const m = /\b(?:in|at)\s+([A-Za-z .'-]+,\s*[A-Za-z .]+)\s*$/i.exec(t); if (m && parsePlace(m[1])) place = m[1].trim(); }
-  // a full address: "at 12 Elm St, Dayton, OH 45402" names the city and state in its last two parts
-  if (!place) { const m = /,\s*([A-Za-z .'-]+,\s*[A-Za-z .]+?)(?:\s+\d{5}(?:-\d{4})?)?\s*$/.exec(t); if (m && parsePlace(m[1])) place = m[1].trim(); }
+  // the place the line names itself, with its state or country, wins over a listed city whose name only appears in it:
+  // "Portland, ME" is in Maine and "Columbus, GA" in Georgia (until 2026-12-09 they started in Oregon and Ohio), and a
+  // town of its own whose name holds a listed city's is that town ("Manhattan Beach, CA", "Miami Beach, FL", "North
+  // Las Vegas, NV"; they started in Manhattan, NY, Miami and Las Vegas). What only wraps a listed city's name in the
+  // same state ("the heart of Austin, TX", "Brooklyn Heights, NY") is still that city.
+  if (!place) {
+    const said = stated(t), listed = CITIES.find(c => low.includes(c.toLowerCase())) ?? CITIES.find(c => new RegExp(`\\b${c.split(",")[0].toLowerCase()}\\b`).test(low));
+    place = (said && (!listed || !wraps(said, listed)) ? said.said : listed) ?? "";
+  }
   // a place abroad, last: "Shanghai noodle shop in Dayton, OH" and "港式茶餐厅，纽约法拉盛" are in the United States
   let said: string | undefined, placeZh: string | undefined;
   if (!place) { const far = farIn(t); if (far) { place = `${far.city}, ${far.state}`; said = far.said; placeZh = far.name; } }
@@ -271,7 +303,10 @@ const BUSINESS = /\b(shop|store|salon|spa|studio|restaurant|bar|pub|lounge|cafe|
 /** Words that start a question or a request rather than name a business. */
 const ASKING = /^(can|could|would|will|how|what|when|where|why|who|is|are|do|does|did|should|please|help|need|tell|i need|we need)\b|^(帮|请|能(?!量|源|力)|可以|怎么|如何|什么|需要)/i;
 /** Greetings and lead-ins before the business: "Hi! We're opening a …", "我想在…开…". */
-const LEAD = /^(hi|hello|hey|yo|good (morning|afternoon|evening)|你好|您好|嗨|哈喽)[\s,!.，！。~]*/i;
+// a greeting is a whole word ("Hey Odelia," with whom it greets), set off by its comma or followed by who's speaking:
+// "Hiking gear store", "Yogurt shop", "Hilo, HI", "Hi-Fi audio store" and "Hello Kitty cafe" keep their first word
+// (until 2026-12-09 the first three read as "King gear store", "Gurt shop" and "lo, HI")
+const LEAD = /^(?:(?:hi|hello|hey|yo|good (?:morning|afternoon|evening))(?:\s+(?:odelia|there|team|everyone|all))?(?:\s*[,!.~，！。]+|\s+(?=(?:i|i'm|im|we|we're|my|our)\b)|\s*$)|你好|您好|嗨|哈喽)[\s,!.，！。~]*/i;
 const OPENING = /^((i'?m|i am|we'?re|we are|i'?ll be|we'?ll be|i want to|we want to|i'?d like to|we'?d like to|planning to|going to|about to|looking to|trying to)\s+)*(open(ing)?|start(ing)?|launch(ing)?|run(ning)?|own(ing)?|have|got)\s+(up\s+)?/i;
 const ZH_LEAD = /^(我们?|本人)?(想要?|要|准备|打算|计划|正在|将要?|会)?(在)?/;
 /** Chinese region words that sit next to a city: 纽约, 加州, 德州, 美国. */
@@ -352,7 +387,11 @@ export function readPart(text: string): { what?: string; where?: string } {
   if (!t) return {};
   const lang: "en" | "zh" = CJK.test(t) ? "zh" : "en";
   const r = readLine(t);
-  const place = parsePlace(r.place) ?? parsePlace(t);
+  // an answer that is a place in full is that place ("Manhattan Beach, CA", "Alhambra, CA 91801"), not a listed city
+  // whose name it holds (Manhattan, NY)
+  const whole = parsePlace(t);
+  const read = parsePlace(r.place);
+  const place = whole && (!read || !wraps(whole, `${read.city}, ${read.state}`)) ? whole : read ?? whole;
   const what = businessOf(t, lang, place, r.sell, r.said);
   return { ...(what ? { what } : {}), ...(place ? { where: `${place.city}, ${place.state}` } : {}) };
 }

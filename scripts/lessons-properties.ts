@@ -30,7 +30,7 @@ import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/p
 import { cycleOf, renewalCycle, nextRenewal, reportOf, NEVER_RENEWS } from "../src/renewal";
 import { buildReport } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
-import { readLine, readStart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
+import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
 import { simp } from "../src/zhFold";
 import { idNumber, carriesIdentifier } from "../src/guard";
 import { houseCheck } from "../src/autonomy";
@@ -915,7 +915,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // note says so in the words the list above looks for; a wall (403, nothing, a page without the sentence) is not.
         {
           const cases: [string, string | null, boolean][] = [["404", null, true], ["410", null, true], ["403", null, false], ["000", null, false], ["406", null, false], ["200", "<p>another page</p>", false], ["404", "<p>a page</p>", false]];
-          const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([[m.listed_note(s,t,'2026-12-10','2026-12-09',h) for h in ('read in a browser','read with WebFetch')] for s,t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
+          const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([[m.listed_note(s,t,'2026-12-09','2026-12-09',h) for h in ('read in a browser','read with WebFetch')] for s,t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
           const notes = py.status === 0 ? JSON.parse(py.stdout) as string[][] : [];
           const isGone = (note: string) => /last seen/.test(note) && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(note);
           forEvery("moved pages: a page listed as read in a browser or with WebFetch that answers 404 or 410 is listed as gone, and a wall is not", cases.map((c, i) => [...c, i] as const), ([status, text, gone, i]) =>
@@ -1736,6 +1736,47 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const city = ids.filter(x => x !== county && /btr|business-tax|local-license/.test(x));
       return (ids.includes(county) && city.length === 1) || `${t.en}: ${ids.join(" ")}`;
     });
+}
+
+// Sign-up took a listed city's name over the state the line typed (LESSONS 2026-12-09 "Bakery in Portland, ME started
+// in Oregon"): "Portland, ME" started in Portland, OR, "Columbus, GA" in Ohio, "Manhattan, KS" and "Manhattan Beach, CA"
+// in New York, "Miami Beach, FL" in Miami, so the Miami Beach fix never reached a line typed at sign-up; and a ZIP after
+// the state ("Bakery in Alhambra, CA 91801") left the line with no place unless the city was one the box suggests.
+{
+  const cap = (s: string) => s.replace(/(^|[\s-])[a-z]/g, c => c.toUpperCase());
+  const NAME = Object.fromEntries(Object.entries(US_STATE_NAMES).map(([n, c]) => [c, cap(n)]));
+  const at = (p: { city: string; state: string } | null | undefined, city: string, state: string) => !!p && p.state === state && p.city.toLowerCase() === city.toLowerCase();
+  const towns = KNOWN_TOWNS.filter(t => /^[a-z .'-]+$/.test(t.en)).map(t => ({ city: cap(t.en), state: t.state }));
+  forEvery("start: every town the town list knows starts there and in its state, however the line gives it: with its state's code or name, with a ZIP or ZIP+4 after it, with no comma before a code and ZIP, at the end of an address, or asked as a question",
+    towns, ({ city, state }) => {
+      const lines = [`Bakery in ${city}, ${state}`, `Bakery in ${city}, ${state} 12345`, `Bakery in ${city}, ${state} 12345-6789`, `Bakery in ${city} ${state} 12345`,
+        ...(NAME[state] ? [`Bakery in ${city}, ${NAME[state]} 12345`] : []), `Bakery at 12 Elm St, ${city}, ${state} 12345`];
+      for (const l of lines) { const s = readStart(l); if (!at(s, city, state)) return `${l} -> ${s?.where ?? "no start"}`; }
+      const q = `What do I need to open a bakery in ${city}, ${state}?`, r = parsePlace(readLine(q).place);
+      return at(r, city, state) || `${q} -> ${readLine(q).place || "no place"}`;
+    });
+  forEvery("start: a city the box suggests, named with any other state, starts in the state the line names, never in the city the box knows (Portland, ME; Columbus, GA; Manhattan, KS; Washington, PA)",
+    CITIES.flatMap(c => { const [city, own] = c.split(", "); return [...US_STATE_CODES].filter(st => st !== own).map(st => [city, st] as const); }),
+    ([city, state]) => { const l = `Bakery in ${city}, ${state}`, s = readStart(l); return at(s, city, state) || `${l} -> ${s?.where ?? "no start"}`; });
+  forEvery("start: a town of its own whose name holds a city the box suggests starts as itself (Manhattan Beach, Miami Beach, North Las Vegas, New York Mills, MN), and what only wraps that city's name in its own state is still that city",
+    [["Manhattan Beach, CA", "Manhattan Beach, CA"], ["Miami Beach, FL", "Miami Beach, FL"], ["North Las Vegas, NV", "North Las Vegas, NV"], ["East Los Angeles, CA", "East Los Angeles, CA"],
+      ["South San Francisco, CA", "South San Francisco, CA"], ["West New York, NJ", "West New York, NJ"], ["Chicago Heights, IL", "Chicago Heights, IL"], ["New York Mills, MN", "New York Mills, MN"],
+      ["Dallas Center, IA", "Dallas Center, IA"], ["Boston Heights, OH", "Boston Heights, OH"], ["Brooklyn Park, MN", "Brooklyn Park, MN"], ["Oakland Park, FL", "Oakland Park, FL"],
+      ["Port Washington, NY", "Port Washington, NY"], ["San Jose, Costa Rica", "San Jose, Costa Rica"], ["Kona, Hawai\u02bbi", "Kona, HI"], ["Kona, Hawai'i", "Kona, HI"],
+      ["the heart of Austin, TX", "Austin, TX"], ["North Austin, TX", "Austin, TX"], ["downtown Seattle, WA", "Seattle, WA"], ["Brooklyn Heights, NY", "Brooklyn, NY"], ["Queens Village, NY", "Queens, NY"],
+      ["Flushing, NY 11354", "Flushing, NY"], ["Flushing, Queens, NY", "Queens, NY"]] as const,
+    ([said, want]) => { const l = `Bakery in ${said}`, s = readStart(l); return s?.where === want || `${l} -> ${s?.where ?? "no start"}, not ${want}`; });
+  forEvery("start: an answer that is a place in full is that place, with its ZIP or without, never a city the box suggests whose name it holds",
+    towns.flatMap(({ city, state }) => [`${city}, ${state}`, `${city}, ${state} 12345`].map(x => [x, city, state] as const)),
+    ([x, city, state]) => { const p = readPart(x).where; return p?.toLowerCase() === `${city}, ${state}`.toLowerCase() || `${x} -> ${p ?? "nothing"}`; });
+  forEvery("start: a greeting is read out only as a whole word, never the first letters of a business or a town (Hiking gear store, Yogurt shop, Hi-Fi audio store, Hello Kitty cafe, Hilo, Hialeah, Heyworth)",
+    [["Hiking gear store in Denver, CO", "Hiking gear store"], ["Yogurt shop in Austin, TX", "Yogurt shop"], ["Hi-Fi audio store in Austin, TX", "Hi-Fi audio store"], ["Yo-yo shop in Austin, TX", "Yo-yo shop"],
+      ["Hello Kitty cafe in Austin, TX", "Hello Kitty cafe"], ["Hibachi grill in Austin, TX", "Hibachi grill"], ["Hey, bakery in Austin, TX", "Bakery"], ["Hi I want to open a bakery in Austin, TX", "Bakery"],
+      ["Hey Odelia, bakery in Austin, TX", "Bakery"], ["Good morning! Bakery in Austin, TX", "Bakery"], ["hello we are opening a cafe in Brooklyn", "Cafe"], ["你好，我想在法拉盛开奶茶店", "奶茶店"]] as const,
+    ([l, what]) => readStart(l)?.what === what || `${l} -> ${readStart(l)?.what ?? "no start"}`);
+  forEvery("start: a town whose name starts with a greeting's letters is answered as itself",
+    towns.filter(t => /^(hi|hey|hello|yo|good)/i.test(t.city)).concat([{ city: "Hilo", state: "HI" }, { city: "Hialeah", state: "FL" }, { city: "Heyworth", state: "IL" }, { city: "Yorba Linda", state: "CA" }]),
+    ({ city, state }) => readPart(`${city}, ${state}`).where === `${city}, ${state}` || `${city}, ${state} -> ${readPart(`${city}, ${state}`).where ?? "nothing"}`);
 }
 
 // A count of days said at its edges, 2026-12-09: check_stores said "(0 days ago)" for a permit that expired today, the

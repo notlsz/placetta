@@ -279,6 +279,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: "Bakery in Portland, ME" starts in Maine: the place a first line states wins over a city the box knows
+
+A bug hunt typed first lines for the 582 towns the town list knows, with and without a ZIP, and for the 41 cities the
+city box suggests named with every other state. Sign-up read the box's city by name before the place the line stated,
+so every such pair started in the box's city: "Portland, ME" in Oregon, "Columbus, GA" in Ohio, "Manhattan, KS" and
+"Manhattan Beach, CA" in New York, "Miami Beach, FL" in Miami (0 of 1,950 pairs right on main). A ZIP after the state
+left the line with no place unless the city was a box city (26 of 582 towns started). Now the place the line states
+wins (`statedPlace` in src/plan/line.ts), with its ZIP or without, its state as a code or a name, with no comma before
+a code and ZIP, and with a question mark after it; a box city wins only where the line merely wraps its name in its own
+state ("the heart of Austin, TX", "Brooklyn Heights, NY"). An answer that is a place in full is that place
+(`readPart`), and Hawaii reads as the state writes it ("Kona, Hawaiʻi"). Measured: 1,950 of 1,950 pairs and 582 of 582
+towns in every form now; 106 of 108 real towns that share a box city's name; the 50 lines of a guard list
+that should not change read as before; sign-up's reading of a line is as fast as before (about 80 µs). Also fixed: a
+greeting was read off the start of any word ("Yogurt shop" was "Gurt shop", "Hiking gear store" "King gear store",
+"Hilo, HI" "lo, HI"). Not covered: a village the town list doesn't know whose name holds a box city in its own state
+("New York Mills, NY", "Columbus Grove, OH") starts in that city, and a ZIP alone ("Restaurant in 94110") names no place.
+
 ### 2026-12-09: "Ramen shop in Tokyo" starts in Japan: the registry's own big cities abroad, named alone, no longer ask for their country
 
 A bug hunt typed first lines for the 155 cities abroad the registry holds. 107 named alone started nothing, and the
