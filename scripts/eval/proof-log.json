@@ -4324,6 +4324,16 @@
   "context": "are required to file an annual business registration and receive a certificate. for new businesses occupying a commercial property, a one-time certificate of use and occupancy is likely also required. modifications to buildings may require permits from one or more departments. ou"
  },
  {
+  "id": "pal-parklet",
+  "read": "https://www.paloalto.gov/Departments/Public-Works/Engineering-Services/Ongoing-Parklet-Program",
+  "quote": "restaurants to increase their economic vitality through expanded seating capacity with a Parklet Encroachment Permit issued by the Public Works Department",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "7f596ad631c38fc3",
+  "context": "spaces for outdoor dining and other uses. outdoor dining provides an option for restaurants to increase their economic vitality through expanded seating capacity with a parklet encroachment permit issued by the public works department. businesses can choose between designing and building a custom parklet or a pre"
+ },
+ {
   "id": "arc-license",
   "read": "https://www.arcadiaca.gov/government/development_services/business_license/index.php",
   "quote": "Every business that operates within the City must obtain a business license and comply with all provisions of the Arcadia Municipal Code.",
