@@ -24,7 +24,7 @@ import { cacheRates } from "../../supabase/functions/_shared/cache_rates.ts";
 
 /** Where the stable rules end and the per-run part begins in rules() (src/live.ts). */
 const DATE_RE = / Today is \d{4}-\d{2}-\d{2}\./;
-const VOLATILE_AT = "\n\nWorkspace:\n";
+export const VOLATILE_AT = "\n\nWorkspace:\n";
 
 export type Layout = {
   /** The whole system prompt. */
