@@ -190,6 +190,9 @@ function check(SIDEWAYS_OK) {
     const bs = css(box);
     if (bs.textOverflow === "ellipsis" && bs.overflowX !== "visible") continue;
     if (/^(auto|scroll)$/.test(bs.overflowX)) continue;
+    // image replacement: text pushed out of its own clipped box on purpose (text-indent:-9999px), a mask or an image
+    // drawing the words instead (the website footer's big wordmark, Dec 9). Nothing a reader sees runs out.
+    if (parseFloat(bs.textIndent) <= -999 && bs.overflowX !== "visible") continue;
     const br = box.getBoundingClientRect();
     if (br.width < 1) continue;
     const range = document.createRange(); range.selectNodeContents(n);
@@ -805,8 +808,8 @@ const STATES = [
   } },
   { name: "playbooks-open", go: async p => { await open(p, "odelia/playbooks"); return click(p, ".pb-tog"); } },
   { name: "work-open", go: async p => { await open(p, "odelia/work"); for (const t of await p.locator(".job-more").all()) await t.click().catch(() => {}); const a = await click(p, ".hz-tog"); const b = await click(p, ".sec-h.tog"); return a || b; } },
-  { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store"); } },
-  { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
+  { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
+  { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
   // Store tools (src/StoreTools.tsx): the list, then each tool in the same sheet
   { name: "stores-tools", go: async p => { await open(p, "stores"); return click(p, ".st-tools"); } },
   { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="plan"]'); } },
@@ -827,10 +830,17 @@ const STATES = [
   { name: "stores-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="check"]'); } },
   { name: "stores-check-list", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-own[data-open="check"]'))) return false; await p.locator(".sc-f input").first().fill("Flushing, NY"); return clickText(p, "Check my stores"); } },
   { name: "stores-check-gaps", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-own[data-open="check"]'))) return false; await p.locator(".sc-f input").first().fill("Irvine, CA"); if (!(await clickText(p, "Check my stores"))) return false; return clickText(p, "Show my gaps"); } },
+  // the license report (Dec 9): every location, then one location picked in its bar
+  { name: "license-report", go: async p => { await open(p, "permits"); if (!(await click(p, 'button:has-text("License report")'))) return false; await p.waitForSelector(".lr-root .lr-row"); return true; } },
+  { name: "license-report-store", go: async p => {
+    await open(p, "permits"); if (!(await click(p, 'button:has-text("License report")'))) return false;
+    await p.waitForSelector(".lr-root .lr-row"); if (!(await click(p, ".lr-loc .sel"))) return false;
+    await p.locator(".pk-pop li[role=option], .pk-sheet li[role=option]").nth(1).click(); await p.waitForTimeout(300); return true;
+  } },
   // Licenses is one list (Dec 9, round 2): a row of each group opens its drawer
   { name: "app-drawer", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-open"); } },
-  { name: "app-drawer-crit", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-agency .lg-open, .lg-waiting .lg-open"); } },
-  { name: "app-drawer-done", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-done .lg-open"); } },
+  { name: "app-drawer-crit", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-r-agency, .lg-r-waiting"); } },
+  { name: "app-drawer-done", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-r-done"); } },
   ...[0, 1, 2].map(step => ({ name: "tour" + (step ? "-step" + (step + 1) : ""), go: async p => {
     await p.evaluate(() => { try { for (const k of Object.keys(localStorage)) if (/tour/i.test(k)) localStorage.removeItem(k); } catch { /* blocked */ } });
     await p.goto(URL_); await p.waitForTimeout(1200);

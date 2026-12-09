@@ -14,7 +14,8 @@
    same data /more.html shows; the kinds of step and their marks are the landing page's copy (T). A case whose PROOF flag
    is off (site/landing.js: the company hasn't given its written OK to be named) gets no page: /more.html shows it
    unnamed, and a page at the company's own address would name it. No quote and no result is claimed here: none is on
-   file for these five.
+   file for these six. A story about a company tied to Placetta says so under its lead (note): Blankspace is the
+   founder's own furniture company, as the landing page's PROOF rules ask of a quote from one.
 
    Called by scripts/seo/build.mjs, which adds the head, the dates and the sitemap entries and checks the files with
    --check (npm run test:seo). The page's language switch, the footer and the styles are /customers' own, read from
@@ -37,7 +38,8 @@ const clauses = v => { const parts = String(v).match(/[^，；：、。！？]+[
  *  case names its product instead (co), the three lines written for this page, and its cover: the colour the logo sits
  *  on (bg, light or the logo's own dark), the hairlines drawn over it (line), and the logo's height on the cover at
  *  desktop and phone sizes (lh, lhm) and on a related story's tile (th). Each logo keeps its own colours: Wakimasu's
- *  cream crest and red seal are drawn for a dark ground. The order is /customers' order. */
+ *  cream crest and red seal are drawn for a dark ground. A note, where there is one, discloses the company's tie to
+ *  Placetta under the lead. The order is /customers' order. */
 export const STORIES = [
   { id: "s-wakimasu", slug: "wakimasu", k: 0, logo: "/logos/cases/wakimasu.svg",
     cover: { bg: "#17130F", line: "rgba(239,234,223,.09)", lh: 236, lhm: 150, th: 96 },
@@ -62,8 +64,15 @@ export const STORIES = [
     cover: { bg: "#FBEEE5", line: "rgba(255,255,255,.9)", lh: 80, lhm: 44, th: 29 },
     h1: ["Qiaomu Foods maps its first US factory, from site to first shipment", "乔木食品理清|美国首家工厂|从选址到首批发货的|每一步"],
     ind: ["Bubble tea ingredient maker", "奶茶原料生产商"], mk: ["Ontario, California", "加州安大略市"] },
+  { id: "s-blankspace", slug: "blankspace", k: 5, logo: "/logos/ink/blankspace.svg",
+    cover: { bg: "#F1ECE1", line: "rgba(255,255,255,.85)", lh: 64, lhm: 36, th: 26 },
+    h1: ["Blankspace maps the path from a custom order to a California home", "Blankspace 理清|从定制订单到|加州家庭的|每一步"],
+    ind: ["Custom furniture", "定制家具"], mk: ["California", "加州"],
+    note: ["Blankspace is the furniture company of Placetta's founder.", "Blankspace 是快哉创始人自己的家具公司。"] },
 ];
 export const storyPath = s => `/customers/${s.slug}/`;
+/** How many related stories a story shows: a full row of four on a desktop, two rows of two on a tablet. */
+export const RELATED = 4;
 
 /** The labels this page adds, in English and Chinese. */
 const UI = {
@@ -200,7 +209,7 @@ export function storyPage(s, I) {
   const pull = firstEn ? `<figure class="st-pull"><blockquote ${K("fb", esc(firstEn), clauses(firstZh))}>${esc(firstEn)}</blockquote><figcaption ${both("fh", UI.first)}>${UI.first[0]}</figcaption></figure>` : "";
   const heroDone = hero.replace("<!--facts-->", facts);
   const story = `<div class="st-band"><div class="ctr">
-  <div class="st-col"><p class="st-lead" ${both("dek", [dekEn, dekZh])}>${esc(dekEn)}</p></div>
+  <div class="st-col"><p class="st-lead" ${both("dek", [dekEn, dekZh])}>${esc(dekEn)}</p>${s.note ? `<p class="st-note" ${both("note", s.note)}>${esc(s.note[0])}</p>` : ""}</div>
   ${fig}
   ${need}
   ${pull}
@@ -208,8 +217,12 @@ export function storyPage(s, I) {
   ${plan}
 </div></div>`;
 
-  /* ---------------- related stories as plates with the logo, back on the page's tint, and the closing call to action */
-  const others = shownStories(I).filter(o => o !== s);
+  /* ---------------- related stories as plates with the logo, back on the page's tint, and the closing call to action.
+     Four of them, the next four in /customers' order: the row fills at every width (four across, two by two, one by
+     one), and each story is shown on four others. Every other story was shown until a sixth story left five, one alone
+     in the last row (Dec 9). */
+  const shown = shownStories(I), at = shown.indexOf(s);
+  const others = [...shown.slice(at + 1), ...shown.slice(0, Math.max(at, 0))].slice(0, RELATED);
   const rel = others.map(o => {
     const oc = cases[o.k], on = o.co || pair(oc.n), ot = pair(oc.t);
     return `<a class="st-card" href="${storyPath(o)}"><span class="st-tile" style="--cbg:${o.cover.bg};--cline:${o.cover.line}">${LINES}<img src="${o.logo}" alt="${esc(on[0])}" style="--th:${o.cover.th}px" decoding="async"></span><h3 ${both(`rt.${o.slug}`, ot)}>${esc(ot[0])}</h3></a>`;
@@ -328,6 +341,7 @@ html[lang^="zh"] .st-num strong{font-family:var(--zhserif);font-weight:500;lette
 .st-col{max-width:660px;margin:0 auto}
 .st-lead{margin:0;font-size:20px;line-height:1.6;color:var(--ink);text-wrap:pretty}
 html[lang^="zh"] .st-lead{font-size:18px;line-height:1.85}
+.st-note{margin:20px 0 0;font-size:14px;line-height:22px;color:var(--ink2)}
 .st-fig{max-width:1088px;margin:clamp(64px,8vw,104px) auto 0}
 .st-fig img{display:block;width:100%;height:auto;border-radius:20px;background:var(--bg)}
 .st-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
