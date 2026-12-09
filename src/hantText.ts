@@ -23,7 +23,9 @@ export function loadHantText(to: "hk" | "tw"): Promise<Conv | null> {
       const w = (typeof window === "undefined" ? undefined : window) as HantWindow | undefined;
       try {
         if (!w?.OpenCC) await w?.PlacettaHant?.load?.();
-        const c = w?.OpenCC?.Converter({ from: "cn", to });
+        const base = w?.OpenCC?.Converter({ from: "cn", to });
+        // OpenCC keeps 天后 (the goddess) whole, so "5 天后" stayed Simplified: after a number it is "days later" (site/hant.js)
+        const c = base ? (s: string) => base(s).replace(/(\d\s*)天后/g, "$1天後") : null;
         return c ? (made[to] = c) : null;
       } catch { return null; }
     })();

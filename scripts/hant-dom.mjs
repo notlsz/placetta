@@ -28,7 +28,8 @@ const box = el("TEXTAREA", { placeholder: "这里写" }, ["我们的门店"]);
 const style = el("style", {}, [".a::after{content:'这里'}"]);
 const svg2 = el("svg", {}, [style]);
 const code = el("CODE", {}, ["这里"]);
-const body = el("BODY", {}, [el("P", {}, ["这里"]), svg, slider, role, el("SELECT", {}, [opt]), box, svg2, code]);
+const due = el("SPAN", {}, ["5 天后到期。"]), tinHau = el("SPAN", {}, ["天后站"]);
+const body = el("BODY", {}, [el("P", {}, ["这里"]), svg, slider, role, el("SELECT", {}, [opt]), box, svg2, code, due, tinHau]);
 const html = el("HTML", { lang: "zh-CN" }, [el("HEAD"), body]);
 const head = html.childNodes[0];
 html.lang = "zh-CN";
@@ -60,4 +61,5 @@ console.log(JSON.stringify({
   svgTitle: svgTitle.textContent, svgText: svgText.textContent, tspan: tspan.textContent, svgLabel: svg.getAttribute("aria-label"),
   valuetext: slider.getAttribute("aria-valuetext"), roledescription: role.getAttribute("aria-roledescription"), optionLabel: opt.getAttribute("label"),
   typed: box.textContent, placeholder: box.getAttribute("placeholder"), svgStyle: style.textContent, code: code.textContent,
+  due: due.textContent, tinHau: tinHau.textContent,
 }));

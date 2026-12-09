@@ -1,4 +1,6 @@
 // Everything the worker reads or writes, behind one interface: Supabase in production, memory in tests.
+import type { Case, KnownStop } from "./cases.ts";
+import { outlineOfRow, type Outline } from "./nearest.ts";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { loginMatches } from "../../../supabase/functions/file/destinations.ts";
 import type { CardDetails, CardOutcome, FeeDecision } from "./card.ts";
@@ -67,6 +69,17 @@ export interface Store {
   /** The worker is alive (20261102090000_filer_heartbeat.sql): the app shows online filing as live while this is fresh,
    *  and the file function queues portal filings only then. info carries counts and versions, never a filing. */
   heartbeat?(info: Record<string, unknown>): Promise<void>;
+  /** A run that stopped short for a reason that is Odelia's to fix (cases.ts; 20261209120000_filer_cases.sql): kept once
+   *  per portal, form, reason and page. regressed: the same case came back after a later run on that form submitted. */
+  saveCase?(f: Filing, c: Case): Promise<{ seen: number; regressed: boolean } | null>;
+  /** A run on this portal and form submitted: its open cases are closed. Returns how many. */
+  casesPassed?(f: Filing, host: string, official: string): Promise<number>;
+  /** Every form Odelia has filed or been taught on a live portal, as kinds of step only (nearest.ts;
+   *  20261209130000_filer_outlines.sql): the outlines a portal with no steps starts from. */
+  outlines?(): Promise<Outline[]>;
+  /** Where earlier runs of this form on this portal stopped (the open cases, at most five; cases.ts knownLines;
+   *  20261209140000_filer_cases_known.sql): the next run reads them before it starts. */
+  knownStops?(f: Filing, host: string, official: string): Promise<KnownStop[]>;
   /** The nightly re-check's drift, for the Quality tab (qa_report through filer_probe_report). */
   probeReport?(findings: unknown[]): Promise<number>;
   /** A visible CAPTCHA goes to the Placetta team first (20261102090200_human_checks.sql): a check with its team task and
@@ -274,6 +287,21 @@ export class SupabaseStore implements Store, StatusStore {
   }
   async taughtResult(id: string, f: Filing, ok: boolean, drift?: string[]) {
     return await this.call<string | null>("filer_taught_result", { p_playbook: id, p_filing: f.id, p_ok: ok, p_drift: drift?.length ? drift.slice(0, 20) : null }, "taught result");
+  }
+  async saveCase(f: Filing, c: Case) {
+    return await this.call<{ seen: number; regressed: boolean } | null>("filer_case", { p_filing: f.id, p_case: c }, "case");
+  }
+  async casesPassed(f: Filing, host: string, official: string) {
+    return (await this.call<number | null>("filer_cases_passed", { p_filing: f.id, p_host: host, p_official: official }, "cases passed")) ?? 0;
+  }
+  async knownStops(f: Filing, host: string, official: string) {
+    const rows = await this.call<KnownStop[] | null>("filer_cases_known", { p_filing: f.id, p_host: host, p_official: official }, "known stops");
+    return (rows ?? []).filter((r) => r && typeof r.reason === "string" && typeof r.heading === "string")
+      .map((r) => ({ reason: r.reason, heading: r.heading, seen: Number(r.seen) || 1, regressions: Number(r.regressions) || 0 }));
+  }
+  async outlines() {
+    const rows = await this.call<unknown[] | null>("filer_outlines", {}, "outlines");
+    return (rows ?? []).map((r) => outlineOfRow(r as Record<string, unknown>)).filter((o): o is Outline => !!o);
   }
   async heartbeat(info: Record<string, unknown>) {
     await this.call("filer_heartbeat", { p_info: info }, "heartbeat");

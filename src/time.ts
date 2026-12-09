@@ -51,9 +51,11 @@ export const dayGroup = (iso: string, lang: Lang, now = new Date()) => {
 };
 /** The time of day, for a row under a day's name: 9:41 AM, 上午9:41. */
 export const fmtClock = (iso: string, lang: Lang) => new Date(iso).toLocaleTimeString(lang === "zh" ? "zh-CN" : "en-US", { hour: "numeric", minute: "2-digit" });
+/** A count of days with its unit, singular for one: "1 day", "3 days", "1 天". Never "1 days". */
+export const nDays = (n: number, lang: Lang = "en") => lang === "zh" ? `${n} 天` : `${n} day${Math.abs(n) === 1 ? "" : "s"}`;
 export const fmtIn = (n: number, lang: Lang) => {
   if (lang === "zh") return n === 0 ? "今天" : n === 1 ? "明天" : n < 0 ? `已过期 ${-n} 天` : `${n} 天后`;
-  return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n < 0 ? `${-n} days late` : `In ${n} days`;
+  return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n < 0 ? `${nDays(-n)} late` : `In ${n} days`;
 };
 
 export const money = (n: number, currency = "USD") => {

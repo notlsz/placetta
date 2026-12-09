@@ -9,6 +9,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { execFileSync } from "node:child_process";
 import { CITIES, COUNTRIES } from "../src/forms/world.ts";
+import { COUNTIES } from "../src/forms/usplace.ts";
+import { anyCountry } from "../src/geo/allCountries.ts";
 import { FORMS, METHOD, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
 import { kindFactsAt, type KindFact, type StoreKind } from "../src/forms/kinds.ts";
 import { proofCurrent } from "../src/plan/ask.ts";
@@ -318,6 +320,24 @@ const fee = (f: OfficialForm, l: L) => (f.fee === null ? (l === "zh" ? "视情�
 const formPath = (f: OfficialForm, l: L) => `${base(l)}/forms/${f.id}.html`;
 const answerPath = (s: string, l: L) => `${base(l)}/answers/${s}.html`;
 const cityPath = (p: Place, l: L) => `${base(l)}/${p.slug}/`;
+/* Until 2026-12-09 every code above that the short lists didn't name went onto the page as itself: "Where it applies:
+   ORC", "LOU", "SNHD", "MOCO", "JAL", "EU", "BD", "CA-ON", "CH-BE" on 102 form pages in each language, and Orange County's two counties
+   (California's ORC, Florida's ORFL) would have read the same. A code is a key, never a name a reader sees: a county
+   from the place library (with its state when another county has its name), a Mexican state, the EU, then any country. */
+const WHERE_MORE: Record<string, Bi> = {
+  LOU: B("Louisiana", "路易斯安那州"), LACU: B("Unincorporated Los Angeles County", "洛杉矶县非建制区"), LVC: B("City of Las Vegas", "拉斯维加斯市"),
+  CLK: B("Clark County", "克拉克县"), EU: B("European Union", "欧盟"),
+  NLE: B("Nuevo León, Mexico", "墨西哥新莱昂州"), JAL: B("Jalisco, Mexico", "墨西哥哈利斯科州"), ROO: B("Quintana Roo, Mexico", "墨西哥金塔纳罗奥州"),
+  "CA-BC": B("British Columbia, Canada", "加拿大不列颠哥伦比亚省"), "CA-ON": B("Ontario, Canada", "加拿大安大略省"), "CA-QC": B("Quebec, Canada", "加拿大魁北克省"),
+  "CH-BE": B("Canton of Bern, Switzerland", "瑞士伯尔尼州"), "CH-ZH": B("Canton of Zurich, Switzerland", "瑞士苏黎世州"),
+  MEX: B("State of Mexico", "墨西哥州"), QUE: B("Querétaro, Mexico", "墨西哥克雷塔罗州"), BCN: B("Baja California, Mexico", "墨西哥下加利福尼亚州"),
+};
+const countyName = (code: string, l: L) => {
+  const c = COUNTIES[code]; if (!c) return undefined;
+  const shared = Object.values(COUNTIES).some(x => x !== c && x.en === c.en), st = US_STATES[c.state];
+  return shared && st ? (l === "zh" ? `${st.zh}${c.zh}` : `${c.en}, ${st.en}`) : c[l];
+};
+const nationName = (code: string, l: L) => { const c = anyCountry(code); return c ? (l === "zh" ? `${c.zh}全国` : `${c.en}, national`) : undefined; };
 const where = (f: OfficialForm, l: L) => {
   if (f.where === "US") return l === "zh" ? "美国联邦" : "US federal";
   // Seven US states share their code with a country (CA Canada, CO Colombia, IL Israel, MA Morocco, DE Germany, AR
@@ -329,7 +349,7 @@ const where = (f: OfficialForm, l: L) => {
   if (city) return l === "zh" ? city.zh : city.en;
   if (country) return l === "zh" ? `${country.zh}全国` : `${country.en}, national`;
   const us: Record<string, Bi> = { NY: B("New York State", "纽约州"), NYC: B("New York City", "纽约市"), CA: B("California", "加州"), LA: B("City of Los Angeles", "洛杉矶市"), LAC: B("Los Angeles County", "洛杉矶县"), TX: B("Texas", "德州"), HOU: B("Houston", "休斯顿") };
-  return us[f.where]?.[l] ?? US_STATES[f.where]?.[l] ?? f.where;
+  return us[f.where]?.[l] ?? US_STATES[f.where]?.[l] ?? WHERE_MORE[f.where]?.[l] ?? countyName(f.where, l) ?? nationName(f.where, l) ?? f.where;
 };
 const sourceNote = (f: OfficialForm, l: L) => f.checked === "known"
   ? (l === "zh" ? "出自快哉的官方网站资料库。提交前请以机构官网为准，快哉会在每次提交前重新核对。" : "From Placetta's library of official sites. Check the agency's page before you file; Placetta re-checks it before every filing.")
@@ -564,7 +584,7 @@ ${g.facts.map(k => `<div class="kfact"><h3>${esc(t(k.title, l))}</h3><p>${esc(t(
 /** "Sources checked": the latest day any of the guide's sources was read, its facts' pages included. */
 const guideChecked = (g: Guide, l: L) => { const d = [checkedOf(g.forms), ...g.facts.map(k => k.seen)].sort().pop(); return d ? [`${l === "zh" ? "来源核对于" : "Sources checked"} ${seenDay(d, l)}`] : []; };
 
-const formTitles: Partial<Record<L, Map<string, number>>> = {};
+const formTitles: Partial<Record<L, Map<string, number>>> = {}, formDescs: Partial<Record<L, Map<string, number>>> = {};
 /* A business in a state (added Dec 7): "licenses and permits to open a coffee shop in California" is how people and
    answer engines ask, and until now the guides answered only by city. The page lists the federal and state filings every
    one of the state's city guides for that business shares, in order, then what each city adds, linking to its guide.
@@ -687,6 +707,16 @@ ${sourcing(l)}
       ? (l === "zh" ? `${name}办理指南（${where(f, l)}）` : `How to file the ${lower1(name)} (${where(f, l)})`)
       : (l === "zh" ? `${f.form}：${name}办理指南` : `${f.form}: how to file the ${lower1(name)}`.length > 100 ? `${f.form}: how to file it` : `${f.form}: how to file the ${lower1(name)}`);
   };
+  // The page cut a long title at its end, so a Chinese page whose form has a long English name kept only the English
+  // (40 pages read with no Chinese at all), and a place added to tell two titles apart could be cut off again. The cut
+  // goes into the form's name; what follows it (the Chinese words, "how to file it", the place) is kept whole.
+  const fitTitle = (f: OfficialForm, l: L, title: string) => {
+    if (title.length <= 118 || !title.startsWith(f.form)) return title;
+    const tail = title.slice(f.form.length), room = 118 - tail.length;
+    return room > 30 ? clipTitle(f.form, room) + tail : clipTitle(title);
+  };
+  const formDesc = (f: OfficialForm, l: L) => { const name = t(f.title, l); return l === "zh" ? `${t(f.agency, l)}的${name}：谁需要办、如何办理、费用、所需时间${f.fields.length ? "和表格逐行说明" : ""}。` : `${name} from ${t(f.agency, l)}: who files it, how, the fee and how long it takes${f.fields.length ? ", with each line of the form" : ""}.`; };
+  formDescs[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formDesc(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
   formTitles[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formPlainTitle(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
   for (const f of FORMS) {
     const name = t(f.title, l);
@@ -694,8 +724,10 @@ ${sourcing(l)}
     // Nine states call it "Application for Certificate of Authority (foreign limited liability company)" and fifteen
     // "Workers' compensation policy": the same title on different pages tells a search engine they are one page (102
     // pages in 35 groups, Dec 7). A title another form's page would also carry says where it applies.
-    const title = (formTitles[l]!.get(plain) ?? 0) > 1 && !plain.includes(where(f, l)) ? (l === "zh" ? `${plain}（${where(f, l)}）` : `${plain} (${where(f, l)})`) : plain;
-    const desc = l === "zh" ? `${t(f.agency, l)}的${name}：谁需要办、如何办理、费用、所需时间${f.fields.length ? "和表格逐行说明" : ""}。` : `${name} from ${t(f.agency, l)}: who files it, how, the fee and how long it takes${f.fields.length ? ", with each line of the form" : ""}.`;
+    const title = fitTitle(f, l, (formTitles[l]!.get(plain) ?? 0) > 1 && !plain.includes(where(f, l)) ? (l === "zh" ? `${plain}（${where(f, l)}）` : `${plain} (${where(f, l)})`) : plain);
+    // Los Angeles County's and Orange County's air permits (one district, two pages) had the same description: a
+    // description another form's page would also carry says where it applies, as the title does.
+    const plainDesc = formDesc(f, l), desc = (formDescs[l]!.get(plainDesc) ?? 0) > 1 ? (l === "zh" ? `${where(f, l)}：${plainDesc}` : `${where(f, l)}: ${plainDesc}`) : plainDesc;
     const users = usedBy.get(f.id) ?? [];
     const qs = ANSWERS.filter(a => a.forms.includes(f.id));
     const body = `${hero(title, t(f.how, l), [esc(t(f.agency, l)), esc(where(f, l)), `${UI.updated[l]} ${day(l)}`, ...checkedBit([f], l)])}

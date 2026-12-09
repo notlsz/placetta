@@ -97,6 +97,29 @@ export function initiativeTests(ok: Ok, eq: Eq) {
   const m2 = morning(withCards, today, { contacts: [], filings: [{ app_id: "hp", status: "in_progress", agent_state: "needs_you" }] });
   ok(["signature", "payment", "code"].every(w => m2.needs.some(n => n.why === w)) && !m2.needs.some(n => n.key === "a:ap-m"), "a filing to sign, a fee to pay and a portal code are the owner's; a Hands-off message isn't", m2.needs.map(n => n.key));
 
+  // a step whose earlier step the agency approved, with every answer in, is carried on to the owner's approval by Odelia
+  // herself (Dec 9: the founder's EIN waited, filled in full, on the company being formed)
+  {
+    const filled = [{ id: "l1", label: B("Legal name", "法定名称"), value: "Lucky Leaf Tea LLC" }];
+    const chain = (llc: Application["status"], ein: Partial<Application> = {}, extra: Partial<Workspace> = {}) => ws({
+      apps: [app("llc", { name: B("Articles of Organization (California LLC)", "组织章程（加州 LLC）"), status: llc }),
+        app("ein", { name: B("Application for Employer Identification Number (EIN)", "雇主识别号（EIN）申请"), status: "needs", fields: filled, checklist: [{ id: "dep-entity", label: B("Company formed", "公司已成立"), state: "missing", dep: "llc" }], ...ein })],
+      ...extra,
+    });
+    const day = "2026-12-09";
+    const next = (w: Workspace, filings: { app_id: string; status: string }[] = []) => morning(w, day, { contacts: [], filings }).moves.filter(m => m.kind === "unblocked");
+    eq(next(chain("approved")).map(m => `${m.key}@${(m as { date: string }).date}`), ["next:ein@2026-12-07"], "the LLC approved: the EIN is carried on, claimed for the week of Monday Dec 7");
+    ok(/^Putting the Application for Employer Identification Number \(EIN\) up for your approval: the Articles of Organization \(California LLC\) it waited on is done$/.test(next(chain("approved"))[0]?.title.en ?? ""), "its line says what it waited on", next(chain("approved"))[0]?.title.en);
+    eq(next(chain("review")).length, 0, "the LLC still with the agency: the EIN waits");
+    eq(next(chain("approved", { status: "ready" })).map(m => m.key), ["next:ein"], "made complete while it waited (ready, no card up): carried on too");
+    eq(next(chain("approved", { fields: [{ id: "l1", label: B("Legal name", "法定名称"), value: "" }] })).length, 0, "an answer still missing: nothing is put up for approval");
+    eq(next(chain("approved", { checklist: [{ id: "dep-entity", label: B("Company formed", "公司已成立"), state: "missing", dep: "llc" }, item("c0", "Signed SS-4", "已签 SS-4")] })).length, 0, "a document still missing: nothing either");
+    eq(next(chain("approved"), [{ app_id: "ein", status: "requested" }]).length, 0, "a filing already open: not started twice");
+    eq(next(addApproval({ id: "ap-e", kind: "file", app: "ein", title: B("File the EIN", "提交 EIN"), does: [], action: same("File") })(chain("approved"))).length, 0, "an approval already up: not started twice");
+    eq(next(chain("approved", { preview: true })).length, 0, "a library row Odelia hasn't prepared: not hers to carry on");
+    eq(next(chain("approved", { checklist: [] })).length, 0, "a step that never waited on another isn't this move");
+  }
+
   const u = morningUpdate(m1)!;
   ok(/^2 things need you today\. Odelia started 3 on her own$/.test(u.title.en) && /Only you can do these/.test(u.body.en) && /Nothing is filed, paid, signed or sent to an agency until you approve/.test(u.body.en), "one Update: what needs the owner, then what Odelia started", u.title.en);
   eq(morningUpdate({ moves: [], needs: [] }), null, "a quiet day sends nothing");
