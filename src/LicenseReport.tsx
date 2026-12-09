@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useApp } from "./ctx";
 import { B, type Bi } from "./bi";
-import { buildReport, LEVEL_WORDS, REPORT_NOTES, reportFigures, reportLede, reportName, reportSheets, STATE_WORDS, STATUS_SHORT, toneOf, type ReportLang, type ReportRow } from "./report";
+import { buildReport, REPORT_NOTES, reportFigures, reportLede, reportName, reportParts, reportSheets, STATE_WORDS, STATUS_SHORT, toneOf, type ReportLang, type ReportRow } from "./report";
 import { LANES } from "./runway";
 import { saveFile } from "./files";
 import { daysFromNow } from "./time";
@@ -19,7 +19,8 @@ import "./report.css";
    print dialog is the fallback (the app is hidden in print while the report is open), never a PDF with holes in it. */
 
 const LANGS: { k: ReportLang; l: string }[] = [{ k: "en", l: "English" }, { k: "zh", l: "中文" }, { k: "both", l: "EN + 中文" }];
-const LEVELS = ["federal", "state", "county", "city"] as const;
+/* "every location" as a picker value of its own: an empty value reads as a placeholder, grey, as if nothing were picked */
+const ALL = "all";
 
 function day(iso: string | undefined, lang: ReportLang): string {
   if (!iso) return "";
@@ -51,11 +52,11 @@ export function ReportButton() {
 export function LicenseReport({ onClose, store: first }: { onClose: () => void; store?: string }) {
   const { ws, lang: appLang, say } = useApp();
   const stores = ws.stores ?? [];
-  const [store, setStore] = useState<string>(first ?? "");
+  const [store, setStore] = useState<string>(first ?? ALL);
   const [lang, setLang] = useState<ReportLang>(appLang);
   const [busy, setBusy] = useState<"" | "pdf" | "xlsx">("");
   const today = daysFromNow(0);
-  const r = useMemo(() => buildReport(ws, today, { store: store || undefined }), [ws, today, store]);
+  const r = useMemo(() => buildReport(ws, today, { store: store && store !== ALL ? store : undefined }), [ws, today, store]);
   const box = useRef<HTMLDivElement>(null);
   const zh = appLang === "zh";
   // focus and Escape set up once (src/ui.tsx useLayer): a parent's re-render no longer takes focus back to the report
@@ -87,8 +88,6 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
       told(await saveFile(reportName(r, "xlsx"), new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })));
     } catch { say(zh ? "未能生成表格，请重试。" : "The spreadsheet didn't come out. Try again."); } finally { setBusy(""); }
   };
-  const byLevel = LEVELS.map(l => ({ l, rows: r.rows.filter(x => x.level === l && x.status !== "held") })).filter(g => g.rows.length);
-  const held = r.rows.filter(x => x.status === "held");
   // the four numbers a landlord or a lender looks for first, each the same size (src/report.ts)
   const figs = reportFigures(r);
   const notes = [...REPORT_NOTES];
@@ -106,12 +105,14 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
         <div className="lr-bar-in">
           <b className="lr-bar-t">{zh ? "许可报告" : "License report"}</b>
           {stores.length > 1 && (
-            <Select sz="sm" aria-label={zh ? "门店" : "Location"} value={store} onChange={e => setStore(e.target.value)}>
-              <option value="">{zh ? "全部门店" : "All locations"}</option>
-              {stores.map(s => <option key={s.id} value={s.id}>{zh ? s.name.zh : s.name.en}</option>)}
-            </Select>
+            <div className="lr-loc">
+              <Select sz="sm" aria-label={zh ? "门店" : "Location"} value={store} onChange={e => setStore(e.target.value)}>
+                <option value={ALL}>{zh ? `全部 ${stores.length} 家门店` : `All ${stores.length} location${stores.length === 1 ? "" : "s"}`}</option>
+                {stores.map(s => <option key={s.id} value={s.id}>{zh ? s.name.zh || s.name.en : s.name.en}</option>)}
+              </Select>
+            </div>
           )}
-          <div className="seg lr-langs" role="group" aria-label={zh ? "报告语言" : "Report language"}>
+          <div className="seg sm lr-langs" role="group" aria-label={zh ? "报告语言" : "Report language"}>
             {LANGS.map(x => <button key={x.k} type="button" aria-pressed={lang === x.k} onClick={() => setLang(x.k)}>{x.l}</button>)}
           </div>
           <span className="lr-gap" />
@@ -122,16 +123,19 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
       <article className={"lr-paper" + (lang === "both" ? " lr-both" : "")} lang={lang === "zh" ? "zh-CN" : "en"}>
         <header className="lr-head">
           <p className="lr-brand"><b>Placetta</b><span><W lang={lang} x={B("License and permit report", "执照与许可报告")} /></span></p>
-          <h1><W lang={lang} x={r.business} /></h1>
+          {r.company && <p className="lr-co"><W lang={lang} x={r.company} /></p>}
+          <h1><W lang={lang} x={r.title} /></h1>
           <dl className="lr-meta">
-            <div><dt><W lang={lang} x={B("Location", "门店")} /></dt><dd><W lang={lang} x={r.scope} /></dd></div>
+            {r.view === "all" && <div><dt><W lang={lang} x={B("Locations", "门店")} /></dt><dd>{r.locations}</dd></div>}
             {r.address && <div><dt><W lang={lang} x={B("Address", "地址")} /></dt><dd>{r.address}</dd></div>}
             <div><dt><W lang={lang} x={B("As of", "截至")} /></dt><dd>{day(r.asOf, lang)}</dd></div>
           </dl>
         </header>
 
         <section className="lr-sum" aria-label={zh ? "概要" : "Summary"}>
-          <p className="lr-big"><W lang={lang} x={B(`${r.counts.approved} of ${r.counts.total} approved`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项`)} /></p>
+          <p className="lr-big"><W lang={lang} x={r.view === "store"
+            ? B(`${r.counts.approved} of ${r.counts.total} approved at this location`, `本门店 ${r.counts.total} 项中已批准 ${r.counts.approved} 项`)
+            : B(`${r.counts.approved} of ${r.counts.total} approved`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项`)} /></p>
           {r.counts.total > 0 && (
             <div className="lr-prog" role="img" aria-label={zh ? `${r.counts.total} 项中已批准 ${r.counts.approved} 项，已提交 ${r.counts.moving} 项，待办 ${r.counts.toDo} 项` : `${r.counts.approved} approved, ${r.counts.moving} filed and ${r.counts.toDo} to do, of ${r.counts.total}`}>
               {r.counts.approved > 0 && <i className="ok" style={{ flexGrow: r.counts.approved }} />}{r.counts.moving > 0 && <i className="mv" style={{ flexGrow: r.counts.moving }} />}{r.counts.toDo > 0 && <i className="td" style={{ flexGrow: r.counts.toDo }} />}
@@ -145,34 +149,21 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
               </div>
             ))}
           </dl>
+          {reportParts(r).length > 0 && (
+            <dl className="lr-parts" aria-label={zh ? "按门店" : "By location"}>
+              {reportParts(r).map(x => <div key={x.key}><dt><W lang={lang} x={x.name} /></dt><dd><W lang={lang} x={x.count} /></dd></div>)}
+            </dl>
+          )}
           <p className="lr-lede">{reportLede(r).map((x, i) => <span key={i}><W lang={lang} x={x} /> </span>)}</p>
         </section>
 
-        {byLevel.map(g => (
-          <section key={g.l} className="lr-lv">
-            <h2><W lang={lang} x={LEVEL_WORDS[g.l]} /><span>{g.rows.length}</span></h2>
-
+        {r.sections.map(g => (
+          <section key={g.key} className="lr-lv">
+            <h2><W lang={lang} x={g.title} /><span>{g.rows.length}</span></h2>
+            {g.note && <p className="lr-sec-note"><W lang={lang} x={g.note} /></p>}
             <div className="lr-list">{g.rows.map(x => <Row key={x.id} x={x} lang={lang} />)}</div>
           </section>
         ))}
-
-        {held.length > 0 && (
-          <section className="lr-lv">
-            <h2><W lang={lang} x={B("On file", "已持有")} /><span>{held.length}</span></h2>
-            <div className="lr-list">
-              {held.map(x => (
-                <article key={x.id} className="lr-row">
-                  <div className="lr-main">
-                    <h3><W lang={lang} x={x.name} /></h3>
-                    <p className="lr-sub"><W lang={lang} x={x.agency} /></p>
-                  </div>
-                  <span className="lr-chip ok"><W lang={lang} x={STATUS_SHORT.held} /></span>
-                  <span className="lr-fee">{x.expires ? <><W lang={lang} x={B("Expires", "到期")} /> {day(x.expires, lang)}</> : <W lang={lang} x={B("No expiry on record", "无到期记录")} />}</span>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
 
         <section className="lr-lv lr-rw">
           <h2><W lang={lang} x={B("Renewals in the next 90 days", "未来 90 天的续期")} /><span>{r.renewals.length}</span></h2>
@@ -204,6 +195,16 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
 }
 
 function Row({ x, lang }: { x: ReportRow; lang: ReportLang }) {
+  if (x.status === "held") return (
+    <article className="lr-row lrs-held">
+      <div className="lr-main">
+        <h3><W lang={lang} x={x.name} /></h3>
+        <p className="lr-sub"><W lang={lang} x={x.agency} /></p>
+      </div>
+      <span className="lr-chip ok"><W lang={lang} x={STATUS_SHORT.held} /></span>
+      <span className="lr-fee">{x.expires ? <><W lang={lang} x={B("Expires", "到期")} /> {day(x.expires, lang)}</> : <W lang={lang} x={B("No expiry on record", "无到期记录")} />}</span>
+    </article>
+  );
   const src = x.source?.url;
   const agency = <W lang={lang} x={x.agency} />;
   // one quiet line under the name: what's still needed, else what sets the date, else when it renews

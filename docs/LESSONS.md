@@ -7404,3 +7404,23 @@ are on the build's MUST_PACK list, so they fail the build if they ever stop pack
 - Before pushing a change that adds rows Odelia's server reads, compare the functions job's agent-run line with main's;
   where deno is missing, check the new file against the packer's test (16 KB, imports, exports, plain data) and say the
   size wasn't measured.
+## 2026-12-09: the license report counted every unassigned license in every location, and was titled with the sign-up line
+
+**What happened.** The founder's workspace has two stores and applications no store lists. The report put every
+unlisted application in each store's report, so Newport and Instructional Intelligence each showed 18 and all
+locations 19, an Irvine city permit appeared in the San Francisco report, and nothing added up. Its title was
+`ws.business`, the first sign-up line ("Hot pot restaurant in Irvine"), for every location. In the bar, the language
+switch wrapped into a column beside a stretched location picker, and "All locations" read as an empty field because
+its value was "".
+
+**Why.** "Not listed by a store" was read as "belongs to every store". The sample's stores list all their applications,
+so the bench never had an unlisted city permit, and no test compared a location's count with the whole business's.
+
+**Rules.**
+- Every license belongs to exactly one place: a store, the company (federal and state, filed once), or no location yet
+  (`partOf` in `src/report.ts`). The locations, the company and the unplaced add up to all locations, and
+  `test:incumbents` checks that sum.
+- A report is titled with what it is about: the location, or the company's legal name. A workspace's name may be a
+  description someone typed at sign-up.
+- A picker value that means a choice ("every location") is never "": the picker shows "" as a placeholder.
+- A segmented control in a bar never wraps (`flex-wrap: nowrap`); the bar gives up space somewhere else.

@@ -3,6 +3,7 @@ import type { Application, Level, Status, Store, Workspace } from "./model.ts";
 import { formById, METHOD } from "./forms/registry.ts";
 import { cycleOf, nextRenewal } from "./renewal.ts";
 import { runway, type RunwayItem } from "./runway.ts";
+import { citiesIn } from "./geo/places.ts";
 
 /* The license report: one location's licenses and permits as the document incumbents sell, built from the workspace in
    the moment it's asked for.
@@ -67,13 +68,29 @@ export type ReportRow = {
   critical?: boolean;
   /** not tied to one store: the company's own (an EIN, a state registration) */
   shared?: boolean;
+  /** where it belongs: a store's id, the whole company, or no location yet (a city permit no store's city matches) */
+  part: string;
   /** what's different for an owner based in China */
   foreign?: Bi;
 };
 
+export type ReportSection = { key: string; title: Bi; note?: Bi; rows: ReportRow[]; approved: number };
+
 export type Report = {
   business: Bi;
+  /** the report's title: the location's name, or the company's for every location */
+  title: Bi;
+  /** one location of several, every location of several, or a business with one location (or none) */
+  view: "store" | "all" | "one";
+  /** how many locations the business has */
+  locations: number;
+  /** whose company, above the title, when it says more than the title does */
+  company?: Bi;
   scope: Bi;
+  /** the rows as the paper lists them, each once: a location's levels, what's on file, the company-wide filings */
+  sections: ReportSection[];
+  /** every location's own count, the company-wide one and the unplaced one: these add up to the whole business */
+  parts: { key: string; name: Bi; total: number; approved: number }[];
   address?: string;
   asOf: string;
   rows: ReportRow[];
@@ -110,7 +127,7 @@ function whoFiles(a: Application, how?: string): Bi {
   return B("Placetta fills and files it after your approval. You pay the agency directly.", "快哉填写并在您批准后提交，机构费用由您直接支付。");
 }
 
-function rowOf(a: Application, ws: Pick<Workspace, "deadlines" | "docs">, shared: boolean): ReportRow {
+function rowOf(a: Application, ws: Pick<Workspace, "deadlines" | "docs">, shared: boolean, part = ""): ReportRow {
   const off = a.official ? formById(a.official) : undefined;
   const f = feeOf(a);
   const renewDl = ws.deadlines.filter(d => d.kind === "renewal" && d.app === a.id).sort((x, y) => x.date.localeCompare(y.date))[0];
@@ -128,7 +145,7 @@ function rowOf(a: Application, ws: Pick<Workspace, "deadlines" | "docs">, shared
     missing: a.status === "approved" ? [] : [...a.checklist.filter(c => c.state === "missing").map(c => c.label), ...a.fields.filter(x => !x.value).map(x => x.label)],
     source: a.source?.url ? a.source : undefined, proof: proofOf(a), confirmed: proofOf(a) === "quoted",
     approved: a.status === "approved" ? { on: decided, confirmation: a.filed?.confirmation, doc: doc?.name } : undefined,
-    critical: a.critical, shared, foreign: off?.foreign,
+    critical: a.critical, shared, part, foreign: off?.foreign,
   };
 }
 
@@ -136,38 +153,102 @@ function rowOf(a: Application, ws: Pick<Workspace, "deadlines" | "docs">, shared
 function heldRows(s: Store, taken: Set<string>, today: string): ReportRow[] {
   return (s.permits ?? []).filter(p => !taken.has(p.name.en.toLowerCase())).map((p, i) => ({
     // the level isn't on record for a permit the store came with: the report lists these on their own
-    id: `held-${s.id}-${i}`, level: "city" as Level, name: p.name, agency: B(`On file for ${s.name.en}`, `${s.name.zh}已持有`), status: "held" as const,
+    id: `held-${s.id}-${i}`, level: "city" as Level, name: p.name, agency: B(`On file for ${s.name.en}`, `${s.name.zh}已持有`), status: "held" as const, part: s.id,
     fee: B("", ""), feeKnown: 0, feeOpen: false, currency: "USD", who: B("Done", "已完成"), missing: [], proof: "open" as const, confirmed: false,
     // a permit dated ten years or more out is a "does not expire" placeholder
     expires: /^\d{4}-\d{2}-\d{2}$/.test(p.expires) && Date.parse(p.expires) - Date.parse(today) < 3650 * 864e5 ? p.expires : undefined,
   }));
 }
 
-/** The report for one store (its applications and the company's shared ones), or for the whole business. */
+export const COMPANY = "company", UNPLACED = "unplaced";
+const SECTION_WORDS = {
+  company: B("Company-wide", "全公司"),
+  companyNote: B("Filed once for the whole company and shared by every location: not counted in a location's total.", "为整个公司办理一次，各门店共用，不计入单个门店的数量。"),
+  unplaced: B("Not tied to a location", "尚未对应门店"),
+  unplacedNote: B("No location's city matches these. Tell Odelia which location each one is for.", "这些许可的城市与任何门店都不符。请告诉 Odelia 各属于哪家门店。"),
+  held: B("On file", "已持有"),
+};
+
+/** Where an application belongs when there are several stores: the store that lists it; else the company, for a
+ *  federal or state filing; else the one store whose city its agency names (the City of Irvine's permit, the Irvine
+ *  store); else no location yet. One store, or none: everything is that store's. */
+export function partOf(a: Application, stores: Store[]): string {
+  if (stores.length <= 1) return stores[0]?.id ?? COMPANY;
+  const listed = stores.find(s => s.apps?.includes(a.id));
+  if (listed) return listed.id;
+  if (a.level === "federal" || a.level === "state") return COMPANY;
+  const cities = citiesIn(`${a.agency.en} ${a.name.en}`);
+  const at = stores.filter(s => citiesIn(`${s.address} ${s.name.en}`).some(c => cities.includes(c)));
+  return at.length === 1 ? at[0].id : UNPLACED;
+}
+
+/** The company's name for the paper: its one legal entity, else what the workspace is called. */
+const companyName = (ws: Workspace): Bi => {
+  const e = ws.entities?.length === 1 ? ws.entities[0].name : ws.meta?.entity;
+  return e ? B(e, e) : ws.business;
+};
+
+const count = (rows: ReportRow[]) => ({
+  total: rows.length,
+  approved: rows.filter(r => r.status === "approved" || r.status === "held").length,
+  moving: rows.filter(r => r.status === "review" || r.status === "filing" || r.status === "ready").length,
+});
+const byLevel = (rows: ReportRow[]) => rows.slice().sort((x, y) => Number(x.status === "held") - Number(y.status === "held") || LEVELS.indexOf(x.level) - LEVELS.indexOf(y.level) || Number(!!y.critical) - Number(!!x.critical) || x.name.en.localeCompare(y.name.en));
+const sectionOf = (key: string, title: Bi, rows: ReportRow[], note?: Bi): ReportSection => ({ key, title, rows, approved: count(rows).approved, ...(note ? { note } : {}) });
+
+/** The report for one store or for the whole business. A store's own licenses are its count; the company-wide ones are
+ *  listed after them, once, and counted on their own; a permit no store's city matches is in no store's report. So
+ *  every location's count, the company-wide one and the unplaced one add up to the whole business's. */
 export function buildReport(ws: Workspace, today: string, o: { store?: string } = {}): Report {
   const stores = ws.stores ?? [];
   const store = o.store ? stores.find(s => s.id === o.store) : undefined;
-  const owned = new Set(stores.flatMap(s => s.apps ?? []));
-  const apps = store ? ws.apps.filter(a => store.apps?.includes(a.id) || !owned.has(a.id)) : ws.apps;
-  const rows = apps.map(a => rowOf(a, ws, !!store && !store.apps?.includes(a.id)));
-  const taken = new Set(rows.map(r => r.name.en.toLowerCase()));
-  for (const s of store ? [store] : stores) rows.push(...heldRows(s, taken, today));
-  rows.sort((x, y) => Number(x.status === "held") - Number(y.status === "held") || LEVELS.indexOf(x.level) - LEVELS.indexOf(y.level) || Number(!!y.critical) - Number(!!x.critical) || x.name.en.localeCompare(y.name.en));
-  const approved = rows.filter(r => r.status === "approved" || r.status === "held").length;
-  const moving = rows.filter(r => r.status === "review" || r.status === "filing" || r.status === "ready").length;
-  const currencies = new Set(rows.filter(r => r.feeKnown).map(r => r.currency));
+  const many = stores.length > 1;
+  const all = ws.apps.map(a => { const part = partOf(a, stores); return rowOf(a, ws, many && part === COMPANY, part); });
+  const taken = new Set(all.map(r => r.name.en.toLowerCase()));
+  for (const s of stores) all.push(...heldRows(s, taken, today));
+  const sorted = byLevel(all);
+  // a store's report: its own, then the company's; the whole business: everything
+  const own = store ? sorted.filter(r => r.part === store.id || (!many && r.part === COMPANY)) : sorted;
+  const company = store && many ? sorted.filter(r => r.part === COMPANY) : [];
+  const counted = own;
+  const rows = [...own, ...company];
+
+  const levels = (rs: ReportRow[]) => LEVELS.map(l => sectionOf(l, LEVEL_WORDS[l], rs.filter(r => r.level === l && r.status !== "held"))).filter(x => x.rows.length);
+  const held = (rs: ReportRow[]) => { const h = rs.filter(r => r.status === "held"); return h.length ? [sectionOf("held", SECTION_WORDS.held, h)] : []; };
+  let sections: ReportSection[];
+  if (store || !many) sections = [...levels(own), ...held(own), ...(company.length ? [sectionOf(COMPANY, SECTION_WORDS.company, company, SECTION_WORDS.companyNote)] : [])];
+  else sections = [
+    ...stores.map(s => sectionOf(s.id, s.name, sorted.filter(r => r.part === s.id))).filter(x => x.rows.length),
+    ...[[COMPANY, SECTION_WORDS.company, SECTION_WORDS.companyNote], [UNPLACED, SECTION_WORDS.unplaced, SECTION_WORDS.unplacedNote]]
+      .map(([k, t, n]) => sectionOf(k as string, t as Bi, sorted.filter(r => r.part === k), n as Bi)).filter(x => x.rows.length),
+  ];
+  const parts = many ? [
+    ...stores.map(s => ({ key: s.id, name: s.name, ...count(sorted.filter(r => r.part === s.id)) })),
+    { key: COMPANY, name: SECTION_WORDS.company, ...count(sorted.filter(r => r.part === COMPANY)) },
+    { key: UNPLACED, name: SECTION_WORDS.unplaced, ...count(sorted.filter(r => r.part === UNPLACED)) },
+  ].filter(x => x.total).map(({ key, name, total, approved }) => ({ key, name, total, approved })) : [];
+
+  const c = count(counted);
+  const currencies = new Set(counted.filter(r => r.feeKnown).map(r => r.currency));
   const currency = currencies.size === 1 ? [...currencies][0] : "USD";
-  const unpaid = rows.filter(r => r.status !== "approved" && r.status !== "held");
+  const unpaid = counted.filter(r => r.status !== "approved" && r.status !== "held");
+  const co = companyName(ws);
+  const title = store ? store.name : co;
   return {
-    business: ws.business,
-    scope: store ? store.name : stores.length > 1 ? B(`All ${stores.length} locations`, `全部 ${stores.length} 家门店`) : B("The whole business", "整个企业"),
+    business: co,
+    title,
+    view: store && many ? "store" : many ? "all" : "one",
+    locations: stores.length,
+    ...(store && co.en !== title.en ? { company: co } : {}),
+    scope: store ? store.name : many ? B(`All ${stores.length} location${stores.length === 1 ? "" : "s"}`, `全部 ${stores.length} 家门店`) : B("The whole business", "整个企业"),
+    sections, parts,
     address: store?.address,
     asOf: today,
     rows,
-    counts: { total: rows.length, approved, moving, toDo: rows.length - approved - moving },
+    counts: { total: c.total, approved: c.approved, moving: c.moving, toDo: c.total - c.approved - c.moving },
     fees: { known: unpaid.filter(r => r.currency === currency).reduce((s, r) => s + r.feeKnown, 0), currency, open: unpaid.filter(r => r.feeOpen).length, mixed: currencies.size > 1 },
     renewals: runway(ws, today, { store: store?.id }),
-    unconfirmed: rows.filter(r => r.proof === "open" && r.status !== "held" && r.status !== "approved").length,
+    unconfirmed: counted.filter(r => r.proof === "open" && r.status !== "held" && r.status !== "approved").length,
     opening: store && store.stage === "opening" ? { planned: store.plannedOpen, projected: store.projectedOpen } : undefined,
   };
 }
@@ -205,13 +286,16 @@ export function reportSheets(r: Report, lang: ReportLang): import("./xlsx").Shee
   const h = (en: string, zh: string) => say(B(en, zh), lang);
   const day = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? { v: d.slice(0, 10), kind: "date" as const } : d ?? "");
   const feeNote = (x: ReportRow) => x.feeOpen ? (x.feeKnown ? h("Plus what the agency sets", "另加机构核定的部分") : h("Set by the agency", "由机构核定")) : x.status === "held" ? "" : x.feeKnown ? "" : h("No agency fee", "无机构费用");
+  // where each row belongs, when there are several locations: the location, the company, or none yet
+  const where = (x: ReportRow) => { const p = r.parts.find(q => q.key === x.part); return p ? say(p.name, lang) : ""; };
+  const many = r.parts.length > 0;
   const licenses: import("./xlsx").Sheet = {
     name: h("Licenses", "执照与许可"),
-    cols: [[h("Level", "层级"), 11], [h("License or permit", "执照或许可"), 38], [h("Agency", "机构"), 36], [h("Form", "表格"), 24], [h("Status", "状态"), 22], [h("Agency fee", "机构费用"), 13],
+    cols: [...(many ? [[h("Location", "门店"), 30]] : []), [h("Level", "层级"), 11], [h("License or permit", "执照或许可"), 38], [h("Agency", "机构"), 36], [h("Form", "表格"), 24], [h("Status", "状态"), 22], [h("Agency fee", "机构费用"), 13],
       [h("Fee note", "费用说明"), 24], [h("Who files it", "由谁办理"), 40], [h("How it's filed", "办理方式"), 40], [h("Where it's filed", "办理地址"), 34], [h("Usually takes", "通常需要"), 18], [h("Renews", "续期"), 22],
       [h("Next renewal", "下次续期"), 14], [h("Expires", "到期"), 14], [h("Approved on", "批准日期"), 14], [h("Confirmation", "确认号"), 18], [h("Still needed", "仍需提供"), 44], [h("Official page", "官方页面"), 34],
       [h("The agency's words", "机构原文"), 60], [h("Read on", "核对日期"), 14], [h("Confirmed on an official page", "已在官方页面核实"), 22]].map(([title, width]) => ({ title: title as string, width: width as number })),
-    rows: r.rows.map(x => [x.status === "held" ? h("On file", "已持有") : say(LEVEL_WORDS[x.level], lang), { v: say(x.name, lang), kind: "bold" as const }, say(x.agency, lang), say(x.form, lang), say(STATE_WORDS[x.status], lang),
+    rows: r.rows.map(x => [...(many ? [where(x)] : []), x.status === "held" ? h("On file", "已持有") : say(LEVEL_WORDS[x.level], lang), { v: say(x.name, lang), kind: "bold" as const }, say(x.agency, lang), say(x.form, lang), say(STATE_WORDS[x.status], lang),
       x.feeKnown ? { v: x.feeKnown, kind: "money" as const } : "", feeNote(x), say(x.who, lang), say(x.how, lang), x.fileAt ? { v: x.fileAt, link: x.fileAt } : "", say(x.takes, lang), say(x.renews, lang),
       day(x.nextRenewal), day(x.expires), day(x.approved?.on), x.approved?.confirmation ?? "", x.missing.map(m => say(m, lang)).join("; "), x.source?.url ? { v: x.source.url, link: x.source.url } : "",
       x.source?.quote ?? "", day(x.source?.checked), x.proof === "quoted" ? h("Yes, quoted", "是，有原文") : x.proof === "linked" ? h("Linked, not quoted", "有链接，无原文") : h("No", "否")]),
@@ -225,9 +309,10 @@ export function reportSheets(r: Report, lang: ReportLang): import("./xlsx").Shee
   const money = (n: number) => ({ v: n, kind: "money" as const });
   const summary: import("./xlsx").Sheet = {
     name: h("Summary", "概要"), plain: true, cols: [{ title: "", width: 34 }, { title: "", width: 46 }],
-    rows: [[{ v: say(r.business, lang), kind: "bold" }], [h("License and permit report", "执照与许可报告")], [],
+    rows: [[{ v: say(r.title, lang), kind: "bold" }], ...(r.company ? [[say(r.company, lang)]] : []), [h("License and permit report", "执照与许可报告")], [],
       [h("Location", "门店"), say(r.scope, lang)], ...(r.address ? [[h("Address", "地址"), r.address]] : []), [h("As of", "截至"), day(r.asOf)], [],
       [h("Licenses and permits", "执照与许可"), r.counts.total], [h("Approved or on file", "已批准或已持有"), r.counts.approved], [h("With the agency or ready to file", "已提交或待提交"), r.counts.moving], [h("To do", "待办"), r.counts.toDo], [],
+      ...(r.view === "all" ? [...r.parts.map(q => [say(q.name, lang), q.total]), []] : []),
       [h(`Agency fees still to pay (${r.fees.currency})`, `待缴机构费用（${r.fees.currency}）`), money(r.fees.known)], [h("Fees the agency sets", "由机构核定的费用项"), r.fees.open], [h("Renewals in the next 90 days", "未来 90 天的续期"), r.renewals.length],
       [h("Not confirmed on an official page", "尚未在官方页面核实"), r.unconfirmed], [],
       [{ v: h("Placetta isn't a law firm and this isn't legal advice. Requirements come from each agency's published rules, as read on the dates shown.", "快哉不是律师事务所，本报告不构成法律意见。各项要求来自机构公开发布的规定，以所示日期核对为准。"), kind: "wrap" }]],
@@ -259,10 +344,21 @@ export function reportFigures(r: Report): { value: string; label: Bi; tone?: Ton
 /** What those four numbers don't say, in a sentence or two: the fees an agency hasn't set yet, and what renews. */
 export function reportLede(r: Report): Bi[] {
   const out: Bi[] = [];
+  const co = r.sections.find(x => x.key === COMPANY);
+  // a location's report: the company's filings are listed after its own and counted on their own
+  if (r.view === "store" && co) out.push(B(`Plus ${co.rows.length} company-wide filing${co.rows.length === 1 ? "" : "s"} shared by every location, ${co.approved} approved.`, `另有 ${co.rows.length} 项全公司共用的申报，已批准 ${co.approved} 项。`));
+  // every location: where the total comes from is the parts list beside these sentences (reportParts)
   if (r.fees.open) out.push(B(`${r.fees.open} more fee${r.fees.open === 1 ? " is" : "s are"} set by the agency and ${r.fees.open === 1 ? "isn't" : "aren't"} in that total.`, `另有 ${r.fees.open} 项费用由机构核定，未计入上述金额。`));
   out.push(r.renewals.length ? B(`${r.renewals.length} renew${r.renewals.length === 1 ? "s" : ""} in the next 90 days.`, `未来 90 天有 ${r.renewals.length} 项续期。`) : B("Nothing renews in the next 90 days.", "未来 90 天没有续期。"));
   return out;
 }
+/** Every location's line, then the company's and the unplaced one, each "approved of total": the whole business's
+ *  count, taken apart so it can be checked against each location's own report. Only for every location of several. */
+export function reportParts(r: Report): { key: string; name: Bi; count: Bi }[] {
+  if (r.view !== "all" || r.parts.length < 2) return [];
+  return r.parts.map(p => ({ key: p.key, name: p.name, count: B(`${p.approved} of ${p.total} approved`, `${p.total} 项中已批准 ${p.approved} 项`) }));
+}
+
 export const REPORT_NOTES: Bi[] = [
   B("Each license links the agency's own page. A quoted line is the agency's words, with the day Placetta read them. The spreadsheet has every field.", "每项执照都附机构官方页面链接。引用的文字为机构原文，并注明快哉核对的日期。表格版包含全部字段。"),
   B("Placetta isn't a law firm and this isn't legal advice: requirements come from each agency's published rules, as read on the dates shown. Agency fees are the amounts the agency publishes and are paid to the agency. Nothing is filed, paid or sent without your approval.",
