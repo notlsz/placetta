@@ -80,13 +80,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   doesn't take it. `test:lessons` fails if the count rises above 18; lower the number there as rows are proved. South
   Carolina's business filings site put a reCAPTCHA on its name search, so read its kinds elsewhere.
 
-- Wyoming's online registration turns away names that start with "A": "Due to the complexity of name availability
-  requirements any entity beginning with the letter "A" will be required to file via paper for manual review in the
-  Secretary of State's Office" (https://wyobiz.wyo.gov/Business/RegistrationInstr.aspx, read 2026-12-07). Its LLC,
-  corporation, nonprofit and LP rows go to the portal whatever the name, so such a company would be refused there. A
-  destination needs a way to say "by mail when the name starts with A" (the Dest type in
-  `supabase/functions/file/destinations.ts` has none, and `logic.ts` pick would read it), with each form's mail address
-  read from its own PDF.
+- Wyoming's names that start with "A" (done 2026-12-09): a filing whose name starts with "A" goes to a Placetta
+  specialist by hand, never to the portal (`namesOnPaper` on the rows, logic.ts `nameOnPaper`). Still open: each
+  form's mail address, read from its own PDF, so the specialist's paper filing becomes a route Odelia sends herself.
 
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license, the fire protection system permit. The walk
@@ -254,6 +250,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a Wyoming company whose name starts with "A" goes to a specialist, not to the portal it would be refused on
+
+Wyoming's online registration says "Due to the complexity of name availability requirements any entity beginning with
+the letter “A” will be required to file via paper for manual review in the Secretary of State’s Office" (its
+instructions page, wyobiz.wyo.gov/Business/RegistrationInstr.aspx, read again with WebFetch on Dec 9, with the examples
+"A Red Wagon LLC; A J Construction LLC; A & J Construction LLC; A.J. Construction LLC"). The LLC, corporation, nonprofit
+and LP rows sent every approved filing to that portal whatever the name, so such a company would have been turned away
+there after the owner approved it. A destination can now carry the names its site turns away, in the agency's words
+(`namesOnPaper`, supabase/functions/file/destinations.ts), and the four Wyoming rows do. The filing's name is its legal
+name line, or the form's own line for the entity's name, never an agent's or a person's; one that starts with "A" goes
+to a Placetta specialist by hand (white glove), and pick() never sends it to the portal. A filing with no name keeps
+its route, and so does any other agency's. The rule is read as the page states it, the letter, so "Apex Tea LLC" goes
+by hand too, as the four examples do. Tested in supabase/functions/file/logic_test.ts: the page's examples, a lowercase
+name, a quoted one and a form line go by hand in all four rows; another name, an agent named "Acme" beside it, and a
+blank name go online; Colorado's rows are untouched.
 
 ### 2026-12-09: six Macau licences that run to a year-end read as a date, with each agency's sentence
 
