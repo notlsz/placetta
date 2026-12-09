@@ -5620,3 +5620,27 @@ a stand-in that never answers, the old code leaves the file running forever.
 failure, and closes its pipes. A mock server answers an error instead of leaving a request open. Every command that
 runs the filer's tests on a push sets `--test-timeout` and `--test-force-exit`, so a hang fails with the test's name
 and the job ends when the tests do.
+## 2026-12-09: the nightly re-read called Guangdong's portal changed because only a browser can see its sentence
+
+**What happened.** The quality sweep of 2026-12-08 went red on one high finding: the sentence Placetta quotes for
+Guangdong's one-form company opening ("实现企业开办一表填报、一窗通取。") was "not on" www.gdzwfw.gov.cn. A browser had read
+it there on 2026-12-02 and read it again, word for word, on 2026-12-09. The same night listed four pages a browser or
+WebFetch had already read (Hong Kong's two travel agent pages, Mississippi's manufactured food page and Los Angeles
+County's plan check) as "draws itself by script" for a person to open, as it does every night. Three more, last seen
+by a plain reader on 2026-10-28, were listed too: Minnesota's two food license pages and Mississippi's retail food
+page, which had moved to the health department's new site.
+
+**Why.** The sweep fetches each page as a plain reader and never asked the proof log how the sentence was last seen. A
+page drawn by script with more than 1,200 characters of other words (a portal's menus) was read as a changed rule,
+and a shorter one was listed every night, however recently a browser had seen it. Of the 62 sentences the log holds as
+seen only in a browser or by WebFetch, a long scripted page without them reads as changed for all 62.
+
+**Fix.** src/qa/sweep.ts `browserSeen` marks each proof the log last saw in a browser or by WebFetch and judges it by
+that day; `sweepFinding` stays quiet on a scripted page until three weeks before the sentence lapses, then asks a
+person to read it again (the rule a page that refuses this reader already had). A page with no script that no longer
+says it is still a changed rule, and a not-found page still sends someone to find the new address. Guangdong,
+Minnesota's two pages and Mississippi's retail page were read in a browser on 2026-12-09 and recorded; the retail
+row's proof and link now cite the new questions and answers page, and its 30 days the new Food Permits page.
+
+**Rule.** The sweep judges a sentence by how the proof log last saw it. A sentence only a browser can read is never
+reported as changed by a reader that can't see it; it is flagged before it lapses, so a person reads it again in time.

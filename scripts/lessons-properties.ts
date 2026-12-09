@@ -55,7 +55,7 @@ import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
-import { dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
+import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -348,6 +348,27 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     // that proof-read calls it unread by length (its own older rule); only the sweep's verdict is asked of it
     const pyOk = t === "The program has ended." ? true : is === want;
     return (gatePage(`<p>${t}</p>`) === want && pyOk && sweepOk) || `${t.slice(0, 50)}: gate ${gatePage(t)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
+// 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
+// without the sentence a browser had read there on 2026-12-02, and called it a changed rule: the nightly went red. Every
+// night it also listed seven pages a browser had already read (Hong Kong's travel agent licence, Mississippi's food
+// permits, Los Angeles County's plan check) for a person to open again. A sentence the proof log last saw only in a
+// browser or by WebFetch is judged by that day: on a page drawn by script it is never reported as changed, and it is
+// flagged three weeks before it lapses. A page with no script that no longer says it is still a changed rule.
+{
+  const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as Parameters<typeof browserSeen>[0];
+  const seenBy = browserSeen(log);
+  const day = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const LONG = `<html><head><script>window.__APP__ = {};</script></head><body>${PAD()}</body></html>`, SHORT = "<html><body><div id=app></div><script src=/app.js></script></body></html>";
+  const latest = new Map<string, { read: string; quote: string; checked: string }>();
+  for (const e of log) if (e.found && /^(browser|webfetch)$/.test(e.method ?? "") && e.quote.length >= 10 && e.checked > (latest.get(`${e.read}\n${e.quote}`)?.checked ?? "")) latest.set(`${e.read}\n${e.quote}`, e);
+  forEvery("sweep: a sentence only a browser can read is never reported as changed; it is flagged three weeks before it lapses", [...latest.values()], e => {
+    const p = seenBy({ id: "x", url: e.read, quote: e.quote, checked: "2026-12-31" }), at = (n: number, text: string) => sweepFinding(p, { status: 200, text }, day(e.checked, n), 90);
+    const quiet = [at(1, LONG), at(1, SHORT), at(68, LONG)], soon = at(70, LONG), gone = at(95, SHORT), plain = at(1, PAD());
+    return (p.browser === true && p.checked === e.checked && quiet.every(f => f === null) && soon?.kind === "unreachable" && soon.severity === "medium" && /stops being stated in 20 days/.test(soon.repro)
+      && gone?.kind === "unreachable" && /no longer stated/.test(gone.repro) && plain?.kind === "drift") || `${e.read}: ${[...quiet, soon, gone, plain].map(f => f ? f.kind + "/" + f.severity : "none").join(", ")}`;
+  });
 }
 
 // 2026-12-05: Thailand's Revenue Department answered its VAT page's address with the page on some requests and its own

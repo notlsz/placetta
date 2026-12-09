@@ -248,7 +248,7 @@
     "renews": { "en": "Every year; from 2027 the license runs January 1 to December 31.", "zh": "每年续期；自 2027 年起执照期为 1 月 1 日至 12 月 31 日。" },
     "checked": "page", "fields": [],
     "plain": { "en": "The state food license for a food maker or food warehouse in Minnesota.", "zh": "明尼苏达州食品生产商或食品仓库所需的州食品许可。" },
-    "proof": { "quote": "If you would like to operate as a wholesale food handler or manufacturer, you will need a Food Handler License.", "read": "https://www.mda.state.mn.us/food-feed/wholesale-food-handler-license", "checked": "2026-10-28" }
+    "proof": { "quote": "If you would like to operate as a wholesale food handler or manufacturer, you will need a Food Handler License.", "read": "https://www.mda.state.mn.us/food-feed/wholesale-food-handler-license", "checked": "2026-12-09" }
   },
   {
     "id": "mn-mda-retail-food", "form": "Food Handler License (retail food store)",
@@ -260,7 +260,7 @@
     "fee": null, "feeNote": { "en": "Set by business size and food safety risk.", "zh": "按企业规模和食品安全风险确定。" },
     "checked": "page", "fields": [],
     "plain": { "en": "The state food license for a grocery or other food store in Minnesota.", "zh": "明尼苏达州食品杂货店等食品店所需的州食品许可。" },
-    "proof": { "quote": "I want to operate a grocery store, convenience store, meat market, bakery, vending machine, or food warehouse.", "read": "https://www.mda.state.mn.us/food-feed/food-licenses", "checked": "2026-10-28" }
+    "proof": { "quote": "I want to operate a grocery store, convenience store, meat market, bakery, vending machine, or food warehouse.", "read": "https://www.mda.state.mn.us/food-feed/food-licenses", "checked": "2026-12-09" }
   },
 
   {

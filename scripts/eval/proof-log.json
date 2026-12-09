@@ -9770,19 +9770,19 @@
   "id": "mn-mda-food",
   "read": "https://www.mda.state.mn.us/food-feed/wholesale-food-handler-license",
   "quote": "If you would like to operate as a wholesale food handler or manufacturer, you will need a Food Handler License.",
-  "checked": "2026-10-28",
-  "method": "curl",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-06; last seen 2026-10-28"
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-09"
  },
  {
   "id": "mn-mda-retail-food",
   "read": "https://www.mda.state.mn.us/food-feed/food-licenses",
   "quote": "I want to operate a grocery store, convenience store, meat market, bakery, vending machine, or food warehouse.",
-  "checked": "2026-10-28",
-  "method": "curl",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-06; last seen 2026-10-28"
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-09"
  },
  {
   "id": "ia-sales",
@@ -10195,12 +10195,12 @@
  },
  {
   "id": "ms-msdh-retail",
-  "read": "https://msdh.ms.gov/Page/30,3432,77,311.html",
+  "read": "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/retail-food-permits-and-inspections-questions-and-answers",
   "quote": "If you prepare, hold, transport and/or serve food for pay you are required by state law to have a food permit.",
-  "checked": "2026-10-28",
-  "method": "curl",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-06; last seen 2026-10-28"
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-09"
  },
  {
   "id": "ms-msdh-manufactured",
@@ -23523,10 +23523,10 @@
   "id": "major:cn-gd-portal",
   "read": "https://www.gdzwfw.gov.cn/",
   "quote": "实现企业开办一表填报、一窗通取。",
-  "checked": "2026-12-02",
+  "checked": "2026-12-09",
   "method": "browser",
   "found": true,
-  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-09"
  },
  {
   "id": "major:cn-wh-amr",
