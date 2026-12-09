@@ -5720,3 +5720,30 @@ foreign-owned company or a foreign buyer is marked for one".
 - A kind says what the business sells or makes. Who owns it, where it was formed and what it does (imports, builds)
   are needs; a note about one of those is never filed under a kind alone.
 - A note is tested the day it is written as if its sentence were already read: an unread note hides its own mistakes.
+
+## 2026-12-09: half the Chinese renewal lines read as nothing, and teaching them split four forms the English reader missed (caught before any push)
+
+**What happened.** After the morning's three shapes, 41 forms still had renewal lines that read differently in
+English and Chinese, nearly all of them a Chinese line read as no rule beside an English line read as a term or a
+day. Teaching the Chinese reader those shapes (a period, "有效期为 7 月 1 日至次年 6 月 30 日。", and a day due) made five forms
+worse before it made them better: four English lines that name a period with no verb ("Every year, January 1 to December 31.",
+"Every year: valid July 1 to June 30.") read as nothing, so their Chinese lines read a day their English lines
+didn't; and "每年 3 月 1 日前提交生产报告。" (a production report, not the renewal) read as a renewal day.
+
+**Why.** Each shape had been taught from the lines in front of it, in one language. The English reader knew a period
+only after "runs", and the Chinese reader read any "M 月 D 日前" as the renewal's day, whatever came after it.
+
+**Fix.** src/renewal.ts reads the Chinese shapes the registry uses (a term from the issue or exam date, a term with
+what goes with it, a day due after "每年续期，" in the words agencies use, a period, a window, the last day of February,
+a date every few years) and reads a dated Chinese line only when what follows the day is the renewal, its payment or
+its expiry. The English reader takes a period with no verb. Of every form's readings, 34 Chinese and 4 English
+changed, each from nothing to the reading of the other line; 11 forms' lines still differ (docs/FLOW-RUNS.md, Open
+work), and `test:lessons` fails if that rises.
+
+**Rules.**
+- A renewal shape is taught in both languages at once, with a pair for each: the same words in English and Chinese
+  read the same rule or both read none. A shape taught in one language only is a new mismatch.
+- Before keeping a change to the reader, compare every form's two readings against main's: every change is from
+  nothing to the other line's reading, never from one date to another.
+- A Chinese line reads a day only when what follows it is the renewal, its payment or its expiry; a day for a report
+  or anything else is no renewal date.

@@ -26,6 +26,42 @@ const fixed = (mon: string, day: string, extra: Partial<{ years: number; parity:
   const d = Number(day);
   return d >= 1 && d <= 31 ? { month: MONTHS.indexOf(mon.slice(0, 3)) + 1, day: d, ...extra } : null;
 };
+/** The rules as written in Chinese, each the shape of an English line read below; undefined for a line with no Chinese
+ *  in it. Until 2026-12-09, 29 forms' Chinese lines read as no rule where their English lines read one. */
+const ZN = "(\\d{1,2}|一|两|二|三|四|五|十)";
+const zn = (w: string) => (w === "一" ? 1 : ZH_N[w] ?? Number(w));
+const ymd = (mo: string, day: string, extra: Partial<{ years: number; opens: { month: number; day: number } }> = {}): Cycle | null => {
+  const m = Number(mo), d = Number(day);
+  return m >= 1 && m <= 12 && d >= 1 && d <= 31 ? { month: m, day: d, ...extra } : null;
+};
+function chinese(s: string): Cycle | null | undefined {
+  if (!/[\u4e00-\u9fff]/.test(s)) return undefined;
+  // the first term is fixed even when later ones vary ("首张卡有效期 2 年；续期卡 3 年，完成额外食品安全培训可获 5 年")
+  let m = new RegExp(`^首张[^；;，,]{0,4}有效期\\s*${ZN}\\s*年[；;]`).exec(s);
+  if (m) return term(zn(m[1]));
+  // a date that depends on the kind of licence or a choice of term ("其他执照于…", "每 2 年或 4 年")
+  if (/其他|视情况|取决于|或\s*(?:\d|两|二|三|四|五|十)|(?:\d|两|二|三|四|五|十)\s*年?\s*或/.test(s)) return null;
+  // a term from the approval, with words that only say so ("自签发之日起每年续期", "每年通过公共卫生许可中心续期", "连续保证金每年续保")
+  if (/^每年续期[，,]自签发之日起一年有效(?:[，,]到期前\s*\d+\s*天寄送续期通知)?$/.test(s) || /^每年(?:通过[^，,；;]{2,20}|在到期前在线)续期$/.test(s)
+    || /^(?![^每]*[不无免非毋未])[\u4e00-\u9fff]{2,10}每年续(?:期|保)$/.test(s)) return { months: 12 };
+  m = new RegExp(`^自首次登记起每\\s*${ZN}\\s*年(?:续期)?一次(?:[，,；;][^；;。]*续期通知)?$`).exec(s)
+    ?? new RegExp(`^每\\s*${ZN}\\s*年(?:续期)?一次[，,]\\s*(?:须完成[^；;。]+|在成立周年月份[^；;。]*)$`).exec(s)
+    ?? new RegExp(`^自(?:考试|签发)之日起有效(?:期)?\\s*${ZN}\\s*年$`).exec(s)
+    ?? new RegExp(`^自签发之日起\\s*${ZN}\\s*年后到期$`).exec(s);
+  if (m) return term(zn(m[1]));
+  // a date every few years ("每五年一次，于第五年 12 月 31 日到期")
+  m = new RegExp(`^每\\s*${ZN}\\s*年(?:续期)?一次[，,；;]\\s*于第(?:二|三|四|五|十)年\\s*(\\d{1,2})\\s*月\\s*(\\d{1,2})\\s*日到期$`).exec(s);
+  if (m) { const n = zn(m[1]); return n >= 2 && n <= 10 ? ymd(m[2], m[3], { years: n }) : null; }
+  // a date the agency fixes each year, said after "每年"
+  if (!/^每年/.test(s)) return null;
+  if (/2\s*月最后一天/.test(s)) return { month: 2, day: 29 };
+  // "1 月 1 日至 12 月 31 日" runs to its last day; "10 月 1 日至 12 月 31 日之间" is a window that opens on the first
+  m = /(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*至\s*(?:次年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*日(\s*之间)?/.exec(s);
+  if (m) return ymd(m[3], m[4], m[5] ? { opens: { month: Number(m[1]), day: Number(m[2]) } } : {});
+  m = /有效期至\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/.exec(s) ?? /(\d{1,2})\s*月\s*(\d{1,2})\s*日(?:前|之前)(?:在线)?(?:续期|缴费(?:续期)?|到期|申报缴款|寄出)?(?=$|[，,；;：:（(])/.exec(s) ?? /年度自\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日起/.exec(s)
+    ?? /(\d{1,2})\s*月\s*(\d{1,2})\s*日后付款须缴罚款/.exec(s) ?? /^每年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日续期/.exec(s);
+  return m ? ymd(m[1], m[2]) : null;
+}
 /** Words that make a date depend on something Placetta can't see on the form: the kind of license, the owner's tax
  *  year or start month, a district, endorsements, or a choice. */
 const DEPENDS = /\bothers?\b|tax year|month (your|the) business|district|endorsement|as chosen|\bor \d|\d or \d|\bor (two|four)\b|certifying body|commercial registration/;
@@ -81,12 +117,19 @@ export function renewalCycle(text: string | undefined): Cycle | null {
   m = new RegExp(`^expires ${N} years? from the date (?:it is issued|of issue|of issuance)$`).exec(s);
   if (m) return term(num(m[1]));
 
+  const zh = chinese(s);
+  if (zh !== undefined) return zh;
+
   // a date the agency fixes each year, said after "every year"
   if (!/^every year\b/.test(s)) return null;
   if (/last day of feb/.test(s)) return fixed("feb", "29");
   m = new RegExp(`\\bexpires? ${MON} (\\d{1,2})\\b`).exec(s);
   if (m) return fixed(m[1], m[2]);
   m = new RegExp(`\\bruns? (?:${MON} \\d{1,2} )?to ${MON} (\\d{1,2})\\b`).exec(s);
+  if (m) return fixed(m[2], m[3]);
+  // a period said with no verb ("Every year, January 1 to December 31.", "valid July 1 to June 30", "for the period ..."):
+  // until 2026-12-09 only "runs" was read, so four of these had no date in English while their Chinese lines had one
+  m = new RegExp(`\\b${MON} \\d{1,2} (?:to|through) ${MON} (\\d{1,2})\\b`).exec(s);
   if (m) return fixed(m[2], m[3]);
   m = new RegExp(`\\bbetween ${MON} (\\d{1,2}) and ${MON} (\\d{1,2})\\b`).exec(s);
   if (m) return fixed(m[3], m[4], { opens: { month: MONTHS.indexOf(m[1].slice(0, 3)) + 1, day: Number(m[2]) } });
