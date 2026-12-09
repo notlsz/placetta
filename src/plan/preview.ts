@@ -243,7 +243,7 @@ const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-fr
 export const sellsAlcohol = (what: string) => ALCOHOL.test(what) && !NO_ALCOHOL.test(what);
 /** What it is says it sells food or drink from a vehicle or cart: "food truck", "taco truck", "coffee cart", "餐车". Until
  *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building. */
-const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:food|coffee|kitchen|caf[eé])\b|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
+const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
 export const mobileFood = (what: string) => MOBILE.test(simp(what));
 /** A step that already permits a vehicle or a pitch: where the library lists one, the row naming who to ask is left out. */
 const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;

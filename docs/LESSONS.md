@@ -5935,3 +5935,19 @@ plan's own, not the sweep's.
   `src/plan/preview.ts`, as for alcohol).
 
 
+
+## 2026-12-09: the food truck fix wrote a "café" no \b can end, and CI's edge finder turned its pull request red
+
+**What happened.** The new vehicle words in `src/plan/preview.ts` read `\bmobile (?:food|coffee|kitchen|caf[eé])\b`.
+A `\b` never holds after é, so "mobile café" never matched, and `npm run test:edges` (`dead-boundary`) failed the app
+job on pull request 136. Nothing merged.
+
+**Why.** Before the push only the new detector (`truck-premises`) was run on its own, because the edge finder imports
+`typescript` and the box has no `node_modules`. The machine's own TypeScript (`/opt/node22`) runs the whole finder
+with a loader that maps `typescript` to it and stubs `fflate` and `pdf-lib`.
+
+**Rules.**
+- A change to any regular expression in `src` runs the whole edge finder before the push, not only the detector it
+  adds.
+- An English word that may carry an accent ends without a `\b` after the accented letter (`(?:cafe\b|café)`), or
+  under the u flag with `(?![\p{L}\p{N}])`, as the 2026-12-06 lesson says.

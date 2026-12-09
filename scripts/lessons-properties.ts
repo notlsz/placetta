@@ -1329,8 +1329,8 @@ forEvery("documents: an employer registration is about staff, the employer ident
     return (f.segments.includes("restaurant") && f.unless?.includes("mobile") && FIXED.test(words)) || `${id}: "${f.title.en}"`;
   });
   forEvery("food truck: a coffee cart, a taco truck or a 餐车 is a vehicle; a coffee shop, a food court stall or a truck rental is not", [
-    ...["food truck", "Food truck selling dumplings", "taco truck", "coffee cart", "hot dog cart", "ice cream van", "crêpe cart", "pizza trailer", "bubble tea truck", "mobile coffee", "catering truck", "street food van", "餐车", "餐車", "咖啡车", "流动摊位"].map(w => [w, true] as const),
-    ...["restaurant", "coffee shop", "catering company", "catering van hire", "truck stop diner", "golf cart dealer", "food court stall", "trucking company", "U-Haul truck rental", "tea house"].map(w => [w, false] as const),
+    ...["food truck", "Food truck selling dumplings", "taco truck", "coffee cart", "hot dog cart", "ice cream van", "crêpe cart", "pizza trailer", "bubble tea truck", "mobile coffee", "Mobile café", "mobile cafe", "catering truck", "street food van", "餐车", "餐車", "咖啡车", "流动摊位"].map(w => [w, true] as const),
+    ...["restaurant", "coffee shop", "catering company", "catering van hire", "truck stop diner", "golf cart dealer", "food court stall", "trucking company", "U-Haul truck rental", "tea house", "Café", "mobile cafeteria software"].map(w => [w, false] as const),
   ], ([w, yes]) => mobileFood(w) === yes || `"${w}" read as ${yes ? "a building" : "a vehicle"}`);
   const BUILT = /(?:^|-)(?:building|occupancy|plan-review)$/, LIFE = new Set(["life-outdoor", "life-assembly"]);
   const TRUCKS = ["Food truck selling tacos", "Coffee cart", "餐车"];
