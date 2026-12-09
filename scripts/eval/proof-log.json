@@ -24321,5 +24321,25 @@
   "found": true,
   "sha256": "73bcaffbe2b60bcf",
   "context": "g the sewer system. we require san francisco restaurants and other food service establishments that cook food, and therefore have grease in their wastewater discharges, to install grease capturing equipment (i.e. traps or interceptors). the fog control ordinance provides clear guidelines on exactly what type of gre"
+ },
+ {
+  "id": "kind:la-police-entertainment",
+  "read": "https://www.lapdonline.org/police-commission/cid/permit-processing-section/",
+  "quote": "The Board issues over 60 various permits for businesses requiring regulation; such as massage therapists and establishments, café entertainment establishments",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "c17b0bc4ffe1f3ae",
+  "context": "oard of police commissioners (board) permit throughout the city of los angeles. the board issues over 60 various permits for businesses requiring regulation; such as massage therapists and establishments, café entertainment establishments, tow unit operations and operators, valet operations and operators, carnivals, "
+ },
+ {
+  "id": "kind:la-police-valet",
+  "read": "https://www.lapdonline.org/newsroom/valet-permits-in-los-angeles-mandatory-on-february-1-2014/",
+  "quote": "It is imperative that all valet companies that operate within the City of Los Angeles obtain all necessary Police Commission Permits.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "a14d0b20ab9b758a",
+  "context": "s angeles police commission investigators will enforce the new valet ordinance. it is imperative that all valet companies that operate within the city of los angeles obtain all necessary police commission permits. unpermitted businesses may be subject to the following: citation, arrest, or cr"
  }
 ]
