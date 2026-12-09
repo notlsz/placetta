@@ -7551,3 +7551,26 @@ scrolled under a still pointer never opens; one the pointer moves onto does"; th
 English, 1280 and 390) reaches the code box, and its Settings flow still opens a rested row and only the last of a sweep.
 
 **Rule.** Whatever selects on hover selects on the pointer's own movement, never on what the page puts under it.
+
+## 2026-12-09: a renewal Odelia started asked for last year's answers again, and one already filed was started twice
+
+**What happened.** Found by the autonomy builder reading the code; no owner reported it. The monitor starts a renewal 60
+days before a licence expires, and Odelia's prepare_application made a new application for it with the store's own lines
+empty (the address, the square feet, the seats): on the library's renewing forms, 337 of 1,248 lines. A renewal started
+from Home carried every line, "New" on the form's "New or Renewal" line and last year's gross receipts included. And
+nothing joined the two: a renewal filed from Home at 80 days was started again by the monitor at 60, the owner was told
+at 30, 14, 7 and 1 days to ask for a renewal the agency already had, and once it was approved the old date stayed on
+Deadlines, overdue.
+
+**Why.** Only Home's pick wrote which licence an application renews (`renewalOf`). The prepare tool's `renewal` flag only
+switched off the "already filed" answer, the store check made a third kind of renewal, and the monitor read the dates
+without reading the applications.
+
+**The guard.** One rule for all three (src/renewCarry.ts): last time's answers come over; the form's own renewal choice is
+picked; a figure, a fee, a filing's date, an expiry or a declaration is left open; a head count, and a typed line that
+disagrees with today's records, wait for the owner's yes. `renewalInHand` (src/renewal.ts) is read by the monitor and the
+calendar. Autopilot sends a renewal alone only on a form the library shows takes one. `test:agent` "A renewal carries last
+time's answers", `test:lessons` "renewal:", and monitor/renewals_test.ts.
+
+**Rule.** Whatever starts a renewal records the licence it renews, and whatever speaks about an expiry looks for that
+renewal first. A copied answer is checked for what it was true of: the business, or that one filing.

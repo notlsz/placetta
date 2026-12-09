@@ -58,6 +58,8 @@ export async function autopilotTests(ok: Ok, eq: Eq) {
   const c0 = autopilotCheck(w0, w0.approvals[0], { now: NOW });
   ok(c0.ok && c0.sign === "none" && ["authorization", "scope", "fee cap", "agency", "line check", "no SSN", "no planted instructions", "route", "signature"].every(p => c0.passed.includes(p)), "a seller's permit inside the grant passes every check", c0);
   ok(c0.team.length === 1, "and the team's first-filings check is the team's touch, not the owner's");
+  const again = ws([seller({ renewalOf: "seller-1" })]), cAgain = autopilotCheck(again, again.approvals[0], { now: NOW });
+  ok(!cAgain.ok && cAgain.needs.some(n => n.kind === "check" && /nothing on file shows .* takes a renewal/.test(n.why.en)), "a renewal on a form that isn't shown to take one waits for the owner: sent alone, it would be a second licence", cAgain.needs);
   const dial = (w: Workspace) => ({ ...w, controls: { ...(w.controls ?? {}), autonomy: "usual" as const } });
   ok(!autopilotCheck(dial(w0), w0.approvals[0], { now: NOW }).ok, "with the dial on Ask me each time, nothing goes alone");
   const wrongAgency = ws([seller({ agency: B("California Secretary of State", "加州州务卿") })]);
