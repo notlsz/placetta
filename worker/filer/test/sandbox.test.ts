@@ -103,6 +103,7 @@ test("alerts and confirms are dismissed, popups closed, and each is in the filin
   for (const hostile of ["dialog", "popup"] as const) {
     const p = await portal({ hostile }), store = new Mem(), w = watched();
     const r = await worker(store, new Scripted(), p.url, { open: w.open }).run(store.f);
+    if (r?.kind !== "submitted") console.log(hostile.toUpperCase(), JSON.stringify(store.f.agent_log.map((e) => [e.kind, e.en, e.ref])));
     assert.equal(r?.kind, "submitted", hostile);
     assert.ok(refused(store, hostile === "dialog" ? "dialog" : "new window").length > 0, `${hostile}: ${JSON.stringify(store.f.agent_log.map((e) => e.en))}`);
     assert.equal(w.seen.pages, 1, `${hostile}: only the run's own page is open at the end`);
