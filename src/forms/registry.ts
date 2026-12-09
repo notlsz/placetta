@@ -36,6 +36,7 @@ import { VISA_PORTAL_FORMS } from "./visaPortals";
 import { PLAINS_FORMS } from "./states/plains";
 import { NEWENGLAND_FORMS, applyNewEngland } from "./states/newengland";
 import { SOUTH_FORMS } from "./states/south";
+import { SHEET_PAPERS } from "./sheetPapers";
 
 /* The official forms library: the real government forms, by number, with the agency, how it's filed, the official
    links and fee, and (for the forms Placetta fills) the fields line by line as printed. Sources are the agencies' own
@@ -868,6 +869,14 @@ for (const x of ENTITY_ROWS) { const f = FORMS.find(g => g.id === x.form.id); if
 ENTITY_MISSING.push(...applyNewEngland(FORMS));
 // every other kind of company each state forms: nonprofit, LP, LLP, professional, benefit (src/forms/entityKinds.ts)
 ENTITY_MISSING.push(...applyKinds(FORMS));   // New England's agent sources and the federal audit's fixes (src/forms/states/newengland.ts)
+// the papers the filer's "What goes with it" sheet names for a filing (src/forms/sheetPapers.ts) join the form's own list,
+// so the checklist asks for them before the filing goes out. Last, so no pass above replaces the list after them
+for (const [id, papers] of Object.entries(SHEET_PAPERS)) {
+  const f = FORMS.find(g => g.id === id);
+  if (!f) continue;
+  const have = new Set((f.attach ?? []).map(a => a.en.toLowerCase()));
+  f.attach = [...(f.attach ?? []), ...papers.filter(a => !have.has(a.en.toLowerCase()))];
+}
 
 export const formById = (id: string) => FORMS.find(f => f.id === id);
 
