@@ -286,7 +286,7 @@ import { officialSource } from "./eval/official";
 }
 // The factory pass's land rules (2026-12-08) are about who owns the company, never where the furniture is made: a US
 // company selling sofas made in China is not barred from Florida land, and CFIUS reviews a foreign buyer of any furniture
-// business, a warehouse included. Read through kindFactsAt, since the rules' quotes wait for their first re-read.
+// business, a warehouse included. Read through kindFactsAt, which picks the facts for a business and its places.
 import { kindFactsAt, kindsOf } from "../src/forms/kinds";
 {
   const land = ["us-cfius-land", "fl-land-china", "tx-land-sb17"];

@@ -6334,8 +6334,8 @@ made in China. 91776e7e7 then held them to a company formed or owned abroad (`ow
 China-made sofas no longer hears of them. Two gaps were left. CFIUS reviews any foreign buyer near a base, yet reached
 only one whose words say China: a German-owned importer of any other furniture never heard of it. And a foreign-owned
 furniture warehouse, the segment most likely to buy a site, got none of the three: the plan drops every furniture fact
-for a warehouse because it doesn't label or sell goods. (The facts don't show yet: their quotes aren't in the read log,
-so they fail closed until they are read.)
+for a warehouse because it doesn't label or sell goods. (The facts didn't show when this was found: their quotes weren't
+in the read log, so they failed closed until the December 9 re-read, c2fae8191, logged them.)
 
 **The mistake.** A rule about who buys was keyed on what the buyer sells, and a rule about the site was dropped with the
 facts about the goods.
