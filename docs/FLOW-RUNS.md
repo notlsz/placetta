@@ -192,6 +192,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
+  `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
+  accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
+  the two names to its Step 4 list (the scheduled task's settings in Claude).
 - The Edge finder's fixer has not run since at least November 29: every night the finder passes Odelia's new and
   losing lessons from production to it (7 on December 4) and the job stops at "ANTHROPIC_API_KEY ... is required"
   (.github/workflows/edges.yml, `fix`). Add the repository secret `ANTHROPIC_API_KEY` (GitHub, Settings, Secrets and
@@ -239,11 +243,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   08:00 UTC (named under open work for the next run). One sentence was not found: the land review note added on the
   8th cited federalregister.gov, which refuses the reader; it now cites the Government Publishing Office's copy,
   read today, and a new property fails any proof that goes in without a reading (docs/LESSONS.md, 2026-12-09). Four
-  notes of that pass got their first reading, so the furniture importer guides say them and 146 pages are re-dated.
+  notes of that pass got their first reading, and that is where this run broke main for one push: with a reading
+  they began to show to every furniture importer, the accuracy test (not in this task's list before a push) failed
+  in CI on fc867f4, and the next commit marks the four as notes for a company formed or owned abroad, with two
+  properties (docs/LESSONS.md, 2026-12-09). The accuracy and registry tests are run before every push from now on.
   Widened: Chinese renewal lines. Three shapes read as their English lines do (a term with its fee or verb, a
   validity term, the day every licence runs out): 60 forms' two lines read differently, 41 now, held by
   `test:lessons`. `npm run test:seo` runs out of memory at Node's default 2 GB heap in this session (10,444 guide
-  pages); it passes with 6 GB, as on CI's runner. Nothing new waits on the founder.
+  pages); it passes with 6 GB, as on CI's runner. One step waits on the founder (the task's own list of suites).
 - 2026-12-07, the fixing task, first run of the day (00:49 UTC): no watch or walk issue open; CI on main green
   (6b1dfbc); 1 of 11 schedules late (the heartbeat, last started 3.4 hours before; already under "Waiting on the
   founder"). "Production probe failing" is open from the 18:51 UTC probe (22 of 23): its check for "Odelia asks

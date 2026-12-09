@@ -5694,3 +5694,29 @@ day is in proofChecks.json)". The note now cites the Government Publishing Offic
   `proofChecks.json` and `proof-log.json` in the same commit. A `checked` day typed by hand is not a reading.
 - A Federal Register document is cited at govinfo.gov, never at federalregister.gov. A page that refuses the reader
   is not worked around: cite the office's other copy that answers, or leave the row unclaimed.
+
+## 2026-12-09: the re-read gave four notes their first reading, and a US furniture brand was told about buying land near a military base (CI on main red for one push)
+
+**What happened.** The fixing task's re-read found the sentences of four notes the factory pass had added the day
+before (CTPAT for a foreign importer of record, CFIUS's land review, Florida's and Texas's land laws). A note shows
+once its sentence has a reading, so all four began to show: to every furniture importer, and the land notes to any
+business whose words say its furniture is made in China. `npm run test:accuracy` failed in CI on main (fc867f4):
+"invented us-foreign-ior-ctpat" on five gold cases and "invented us-cfius-land" on the New Jersey importer of
+Chinese bedroom furniture. The run had passed every suite in its own list; the accuracy test wasn't in it.
+
+**Why.** The notes were filed under the kinds "furniture" and "china", which say what the goods are and where they
+are made, when their words are about who owns the company. With no reading they showed nowhere, so the pass's own
+accuracy run was green and the mistake waited for the first re-read. And the task's list of suites before a push
+left out the accuracy and registry tests, though a re-read is exactly what changes which rows claim.
+
+**The guards.** A note can be marked `ownedAbroad` (src/forms/kinds.ts): it shows only to a company formed abroad or
+owned from abroad. The four are marked. `test:lessons`: "kinds: a note for a foreign factory or a foreign buyer of
+land shows only to a company formed or owned abroad", and "kinds: every note written for a foreign importer, a
+foreign-owned company or a foreign buyer is marked for one".
+
+**Rules.**
+- A reading can turn a claim on. After the proof re-read, and before any push that changes `proofChecks.json`, run
+  `npm run test:accuracy` and `npm run test:registry` with the walk's suites.
+- A kind says what the business sells or makes. Who owns it, where it was formed and what it does (imports, builds)
+  are needs; a note about one of those is never filed under a kind alone.
+- A note is tested the day it is written as if its sentence were already read: an unread note hides its own mistakes.
