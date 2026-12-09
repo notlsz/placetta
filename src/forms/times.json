@@ -77,10 +77,10 @@
   "published": true
  },
  "lac-health-permit": {
-  "en": "Plan review is completed within 20 working days after payment (10 if you pay for expedited review); the inspector needs at least 3 working days' notice for the final inspection, and the permit is issued after the permit fee is paid.",
-  "zh": "图纸审查在付款后 20 个工作日内完成（付费加急为 10 个工作日）；最终检查须至少提前 3 个工作日预约，缴纳许可费后即发放许可证。",
+  "en": "The first plan review takes up to 20 business days (10 if you pay for expedited processing), and corrected plans up to 10; the permit is issued once its fee is paid after the final inspection.",
+  "zh": "首次图纸审查最多 20 个工作日（付费加急为 10 个工作日），修改后的图纸最多 10 个工作日；终验后缴纳许可费即发放许可证。",
   "days": 28,
-  "source": "https://admin.publichealth.lacounty.gov/EH/inspection/construction-requirements-retail-food-facilities.htm",
+  "source": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
   "published": true
  },
  "irv-license": {

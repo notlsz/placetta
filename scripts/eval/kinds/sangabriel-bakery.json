@@ -211,9 +211,9 @@
   {
    "key": "ca-takeout-restrooms",
    "match": "^ca-takeout-restrooms$",
-   "source": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
+   "source": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
    "quote": "that provides space for the consumption of food on the premises shall provide clean toilet facilities in good repair for consumers",
-   "read": "2026-10-21",
+   "read": "2026-12-09",
    "required": true
   }
  ],

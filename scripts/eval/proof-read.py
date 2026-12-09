@@ -30,7 +30,6 @@ WEBFETCH_SEEN = {
     "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque": "2026-12-04",
     # Los Angeles County's yearly health permit renewal (registry.ts, lac-health-permit renewsProof): the host gives curl no connection
     "https://publichealth.lacounty.gov/eh/posts/2021/07/29/annual-invoicing-deferred-sept-30-2021.htm": "2026-12-05",
-    "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm": "2026-10-21",
     "https://permits.lacounty.gov/?p=315": "2026-10-21",
     "https://publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm": "2026-10-21",
     "https://atlantaga.gov/government/departments/finance/office-of-revenue/frequently-asked-questions": "2026-10-21",
@@ -141,6 +140,12 @@ BROWSER_SEEN = {
     # moj.go.jp; the nightly re-read's curl reads moj.go.jp (jp-company-registration), and a day it finds them stands.
     "https://www.moj.go.jp/isa/applications/status/gijinkoku.html": "2026-12-09",
     "https://www.moj.go.jp/isa/applications/status/temporaryvisitor.html": "2026-12-09",
+    # Los Angeles County's retail food plan check page (src/forms/proof.ts lac-plan-check, src/forms/kinds.ts
+    # ca-takeout-restrooms), which took over its construction guide when construction-requirements-retail-food-facilities.htm
+    # began answering "could not be found": reached from the county's menu (Inspections & Permits, Find Plan Check
+    # Guidance, Retail Food Facility Plan Check) and read in a browser on 2026-12-09, the restroom sentence inside its
+    # Toilet Facilities panel. This session's shell gets no connection to the host; WebFetch's copy of 2026-12-07 agreed.
+    "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm": "2026-12-09",
 }
 NOT_FOUND_NOTE = "the site's own not-found page"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"

@@ -370,12 +370,12 @@
  },
  {
   "id": "lac-plan-check",
-  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
-  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food",
-  "checked": "2026-10-21",
-  "method": "webfetch",
+  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
+  "quote": "submission steps needed to get approval before building, opening, or remodeling a restaurant, market, or food facility",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "curl got the page without the sentence; read with WebFetch on 2026-10-21"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "lac-health-permit",
@@ -18777,12 +18777,12 @@
  },
  {
   "id": "kind:ca-takeout-restrooms",
-  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
+  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
   "quote": "that provides space for the consumption of food on the premises shall provide clean toilet facilities in good repair for consumers",
-  "checked": "2026-10-21",
-  "method": "webfetch",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "curl got the page without the sentence; read with WebFetch on 2026-10-21"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "kind:ca-wholesale-bakery",
@@ -23896,13 +23896,14 @@
   "context": "se to start your business in. research the best place to locate your business + you'll need to register your business, pay taxes, and get licenses and permits in the place you choose to locate your business. where you locate your business depends in part on the location of your target m"
  },
  {
-  "id": "generic:publichealth.lacounty.gov:https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
-  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
-  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food",
-  "checked": "2026-10-21",
-  "method": "webfetch",
+  "id": "generic:health.alamedacountyca.gov:https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
+  "read": "https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
+  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility.",
+  "checked": "2026-12-08",
+  "method": "curl",
   "found": true,
-  "note": "curl got the page without the sentence; read with WebFetch on 2026-10-21"
+  "sha256": "620dde2a3522613f",
+  "context": "ns drawn to scale, and specifications to the enforcement agency for review, and shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility. (b) plans and specifications may also be required by the enforcement agency if "
  },
  {
   "id": "generic:health.alamedacountyca.gov:https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",

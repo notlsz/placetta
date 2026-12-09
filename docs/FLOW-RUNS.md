@@ -289,6 +289,24 @@ contract with a public or private organization in Japan) and 「短期滞在」.
 Dec 9 and copied from the page's Japanese, not from the site's machine translation. The English pages are only that
 machine translation, so the quotes are Japanese, as Mexico's and Brazil's are Spanish and Portuguese.
 
+Los Angeles County's construction guide for retail food facilities (construction-requirements-retail-food-facilities.htm)
+now answers "could not be found". Three rows quoted it, all last read by WebFetch on Oct 21 and due to lapse in January:
+LA's plan check (lac-plan-check), the California note that seats bring customer restrooms (kind:ca-takeout-restrooms)
+and the statewide plan review row for California places the library doesn't cover. The county's menu (Inspections &
+Permits, Find Plan Check Guidance, Retail Food Facility Plan Check) leads to its new Retail Food Facility Plan Check
+page, which holds the construction guide in panels, its nine plan check steps and the review times. Read there in a
+browser on Dec 9 (WebFetch's copy of Dec 7 agreed): the restroom sentence, word for word, in its Toilet Facilities
+panel, and the plan check's own line, "submission steps needed to get approval before building, opening, or remodeling
+a restaurant, market, or food facility". The page no longer quotes Health and Safety Code 114380, so the statewide row
+now cites Alameda County's plan check guide, which quotes it word for word and which the nightly re-read finds with
+curl. LA's permit time now says what the page says: the first review within 20 business days (10 expedited),
+corrected plans within 10, the permit issued once its fee is paid after the final inspection; the "3 working days'
+notice" for the final inspection is no longer published there or on the Plan Check Program page, so it was taken out.
+The build-out checklist (src/inspections/data/LAC.json) cites the new page, where WebFetch found each of its items. The
+strict LA bubble tea case and the San Gabriel bakery case cite the new page too. Left open: the re-read can't tell a
+page that moved from a page whose sentence only a browser can see, when the sentence was last seen by WebFetch or a
+browser; this one was caught by reading its row by hand, weeks before the January flag.
+
 ### 2026-12-07: Maryland's LP and LLP are filed on paper; 32 of 50 borrowed formations now cite their own kind's page
 
 Maryland Business Express answers "What types of businesses can I register online?" with sole proprietorships, general

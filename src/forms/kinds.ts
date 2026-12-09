@@ -69,7 +69,8 @@ const VA_MOU = "https://www.vdh.virginia.gov/content/uploads/sites/20/VDH-VDACS-
 const MDA = "https://www.mda.state.mn.us/food-feed/food-licenses";
 const MARICOPA = "https://listos.maricopa.gov/DocumentCenter/View/44074/Permit-Type-Class-and-Inspection-Frequency-PDF";
 const NYC_GREASE = "https://ht.nyc-business.nyc.gov/nycbusiness/description/grease-interceptor-information";
-const LAC_CONSTRUCT = "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm";
+// Los Angeles County's retail food plan check page, which now holds its construction guide (read in a browser on 2026-12-09)
+const LAC_PLAN_CHECK = "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm";
 
 const MA_DFP = "https://www.mass.gov/how-to/apply-for-a-license-to-manufacture-and-sell-stuffed-toys-bedding-upholstered-furniture-and-related-products";
 const PA_BU = "https://www.pa.gov/agencies/dli/programs-services/labor-management-relations/bureau-of-occupational-and-industrial-safety/bedding-and-upholstery";
@@ -424,7 +425,7 @@ export const KIND_FACTS: KindFact[] = [
     text: B("Under California's food code, a food facility in a building built after January 1, 2004 that gives customers space to eat or drink on the premises must provide clean restrooms for them. The rule turns on that space, so whether to add seats is a build-out decision.",
       "根据加州食品法规，2004 年 1 月 1 日以后建成的建筑内，凡为顾客提供店内用餐或饮用空间的食品设施，都须为顾客提供洁净的洗手间。规定以是否有该空间为准，因此是否设座位是装修阶段就要决定的事。"),
     agency: B("California Retail Food Code, as Los Angeles County's construction guide states it", "加州零售食品法规（据洛杉矶县施工要求）"),
-    proof: P(LAC_CONSTRUCT, "that provides space for the consumption of food on the premises shall provide clean toilet facilities in good repair for consumers"),
+    proof: { read: LAC_PLAN_CHECK, quote: "that provides space for the consumption of food on the premises shall provide clean toilet facilities in good repair for consumers", checked: "2026-12-09" },
   },
   {
     id: "ca-wholesale-bakery", kinds: ["bakery"], where: "CA", about: "food", level: "state",

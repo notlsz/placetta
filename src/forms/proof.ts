@@ -14,7 +14,9 @@ const at = (read: string, quote: string): Proof => ({ quote, checked: D, read, l
 
 const BOS_GUIDE = "https://www.boston.gov/sites/default/files/file/2025/11/Eng%20resturant%20guide-.pdf";
 const LAC_HOWTO = "https://admin.publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm";
-const LAC_CONSTRUCT = "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm";
+// Los Angeles County's retail food plan check page, read in a browser on 2026-12-09: its construction guide moved here
+// from construction-requirements-retail-food-facilities.htm, which now answers "could not be found"
+const LAC_PLAN_CHECK = "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm";
 const SNHD_PACKET = "https://media.southernnevadahealthdistrict.org/download/eh/2022/plan-review/applications/snhd-application-packet-food-202207.pdf";
 const KC_FOOD = "https://kingcounty.gov/en/dept/dph/certificates-permits-licenses/food-business-permits/permanent-food-business-permit";
 const FFX_HEALTH = "https://www.fairfaxcounty.gov/health/permits/new-food-establishment";
@@ -68,7 +70,7 @@ export const PROOF: Record<string, Proof> = {
   // ca-food-manager and ca-food-handler: proved from the Health and Safety Code on leginfo (src/forms/verify.ts, 2026-10-24),
   // no longer from a Ventura County publication
   "ca-cdph-pfr": p("https://www.cdph.ca.gov/Programs/CEH/DFDCS/Pages/FDBPrograms/FoodSafetyProgram/ProcessedFoodRegistration.aspx", "PFR certificates are also required for general food warehouses."),
-  "lac-plan-check": at(LAC_CONSTRUCT, "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food"),
+  "lac-plan-check": { quote: "submission steps needed to get approval before building, opening, or remodeling a restaurant, market, or food facility", checked: "2026-12-09", read: LAC_PLAN_CHECK, link: LAC_PLAN_CHECK },
   "lac-health-permit": at(LAC_HOWTO, "After payment of the Public Health Permit fee is made, the permit will be issued."),
   "la-btrc": p("https://finance.lacity.gov/tax-education/new-business-registration/how-register-btrc", "Once you completed the registration process, you will receive a temporary Business Tax Registration Certificate or Registration Number."),
   "la-ladbs": p("https://dbs.lacity.gov/services/plan-review-permitting/building-permits", "Building Permits are required for new constructions, additions, alterations, and demolition/removal of a building or structure."),
