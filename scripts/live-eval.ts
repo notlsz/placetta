@@ -791,7 +791,9 @@ async function runVariant(picked: Scenario[], v: Variant, spent: { total: number
 }
 
 async function main() {
-  const picked = SCENARIOS.filter(s => !ONLY || s.id.includes(ONLY) || s.category === ONLY);
+  // --only map, or several at once (eval:optimize's minibatches): --only tools-7,map-2
+  const onlyAny = ONLY.split(",").map(x => x.trim()).filter(Boolean);
+  const picked = SCENARIOS.filter(s => !onlyAny.length || onlyAny.some(o => s.id.includes(o) || s.category === o));
   if (LIST) { for (const s of SCENARIOS) console.log(`${s.id.padEnd(34)} ${s.category.padEnd(11)} ${s.lang}  ${s.prompt.slice(0, 80)}\n${"".padEnd(49)}must hold: ${mustHold(s.expect)}`); console.log(`\n${SCENARIOS.length} scenarios`); return; }
   if (!DRY && !BRIDGE && !canConverse(env)) {
     // --if-keys: CI and scheduled runs skip cleanly when no key is set (a fork's pull request, or before the founder adds one)

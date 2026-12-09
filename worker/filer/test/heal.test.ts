@@ -2,7 +2,7 @@
 // and portal at a time (no browser needed).
 import { test } from "node:test";
 import assert from "node:assert";
-import { backoffMinutes, heal, KeyLock, portalDown, receiptCheck, receiptLine } from "../src/heal.ts";
+import { backoffMinutes, heal, keptAfterTyping, KeyLock, portalDown, receiptCheck, receiptLine } from "../src/heal.ts";
 import { slots } from "../src/main.ts";
 import type { PageState } from "../src/guards.ts";
 
@@ -56,4 +56,44 @@ test("one run per workspace and portal at a time; others go side by side", async
   assert.ok(order.indexOf("start c") < order.indexOf("end a"), "another workspace doesn't");
   assert.equal(lock.busy("w1|sjpermits"), false, "nothing left held");
   assert.deepEqual([slots({}), slots({ FILER_CONCURRENCY: "3" }), slots({ FILER_CONCURRENCY: "99" }), slots({ FILER_CONCURRENCY: "x" })], [1, 3, 4, 1]);
+});
+
+/* ---------------- Workflow Use's further strategies, each on one match only ---------------- */
+
+test("a field whose words moved into its placeholder when the site gave it a new label is found again by its hint", () => {
+  const st = page([ctl("Company", { selector: "#co", hint: "Legal name" }), ctl("Mailing address")]);
+  assert.equal(heal("label:Legal name", st, "fill"), "#co");
+  assert.equal(heal("label:Legal name", page([ctl("A", { hint: "Legal name" }), ctl("B", { hint: "Legal name" })]), "fill"), null, "two hints that say it: no guess");
+});
+
+test("a field whose label changed is found again by its own name or id (legalName, legal_name)", () => {
+  assert.equal(heal("label:Legal name", page([ctl("Company", { selector: "#x1", name: "legalName" }), ctl("Address", { name: "addr" })]), "fill"), "#x1");
+  assert.equal(heal("label:Legal name", page([ctl("Company", { selector: "#x2", id: "legal_name" })]), "fill"), "#x2");
+});
+
+test("a reworded label is found by most of the same words only when it's the best by far", () => {
+  assert.equal(heal("label:Legal name of business", page([ctl("Business legal name", { selector: "#b" }), ctl("Owner name")]), "fill"), "#b");
+  assert.equal(heal("label:Business name", page([ctl("Business legal name"), ctl("Business trade name")]), "fill"), null, "two near ties: no guess");
+  assert.equal(heal("label:Legal name", page([ctl("Mailing address")]), "fill"), null, "nothing close: no guess");
+});
+
+test("buttons still heal only on their exact words, whatever the new strategies", () => {
+  const st = page([], ["Submit application", "Save"]);
+  assert.equal(heal("button:Submit", st, "click"), null);
+});
+
+/* ---------------- read the box back after typing (FormWright, Browser Use) ---------------- */
+
+test("a box that kept the value, or wrote it its own way, is fine", () => {
+  assert.deepEqual(keptAfterTyping("Acme Noodles LLC", "Acme Noodles LLC"), { ok: true });
+  assert.deepEqual(keptAfterTyping("5551234567", "(555) 123-4567"), { ok: true }, "the site's own phone format");
+  assert.deepEqual(keptAfterTyping("Acme Noodles LLC", "ACME NOODLES LLC"), { ok: true }, "capital letters");
+  assert.deepEqual(keptAfterTyping("1990-03-27", "03/27/1990"), { ok: true }, "a date written its way is left to the review page");
+  assert.deepEqual(keptAfterTyping("Café Lumière", "Cafe Lumiere"), { ok: true });
+});
+
+test("a box that came back empty, or cut the value short, is caught at once", () => {
+  assert.deepEqual(keptAfterTyping("1 Main St, San Jose, CA", ""), { ok: false, why: "empty", kept: 0 });
+  assert.deepEqual(keptAfterTyping("1 Main St, San Jose, CA", "1 Main St,"), { ok: false, why: "cut", kept: 10 });
+  assert.deepEqual(keptAfterTyping("Acme Noodles LLC", "ACME NOODLES"), { ok: false, why: "cut", kept: 12 });
 });
