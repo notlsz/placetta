@@ -54,6 +54,8 @@ const TX_MSGP = "https://www.tceq.texas.gov/permitting/stormwater/industrial";
 const SCAQMD = "https://www.aqmd.gov/home/permits";
 /** North Carolina DEQ, Division of Air Quality: applying for or modifying an air permit (read 2026-12-08). */
 const NC_AIR = "https://www.deq.nc.gov/about/divisions/air-quality/air-quality-permitting/modifying-or-applying-air-quality-permit";
+/** North Carolina DEQ, the furniture and fixtures stormwater general permit NCG180000: its fact sheet (read 2026-12-08). */
+const NC_NCG18 = "https://deq.nc.gov/energy-mineral-and-land-resources/stormwater/npdes-general-permits/ncg180000-fact-sheet-2024/open";
 const CA_HMBP = "https://calepa.ca.gov/hazardous-materials-business-plan-program/";
 
 const BOARD_HOW = B("Filed with the state board before the salon opens, with the owners' details and the licensed operator in charge; the board may inspect the premises first.",
@@ -200,6 +202,14 @@ export const SECTOR_FORMS: OfficialForm[] = [
     proof: { quote: "All air quality permit applications must include a zoning consistency determination request in order to be deemed complete.", read: NC_AIR, checked: "2026-12-08" },
   },
   {
+    id: "nc-ncg18", form: "NPDES General Permit NCG180000 (Notice of Intent)", title: B("Stormwater permit for a furniture plant (NCG180000)", "家具工厂雨水排放许可（NCG180000）"),
+    agency: B("North Carolina Department of Environmental Quality, Division of Energy, Mineral, and Land Resources", "北卡罗来纳州环境质量部能源、矿产与土地资源处"), level: "state", where: "NC", segments: ["warehouse"], needs: { manufactures: true, wood: true }, method: "pdf_mail", order: 77,
+    how: B("North Carolina's own general permit for furniture, fixtures and wood kitchen cabinet plants. The Notice of Intent is mailed with a copy of the company's Secretary of State report, and the Division inspects the site before coverage starts.", "北卡罗来纳州专为家具、固定装置及木制橱柜工厂设立的通用许可。意向通知须连同公司在州务卿处的报告副本一并邮寄，处里在许可生效前会现场检查。"),
+    url: NC_NCG18, info: NC_NCG18, fee: null, checked: "page", fields: [],
+    plain: B("North Carolina's permit for rain running off a furniture plant.", "北卡罗来纳州针对家具工厂雨水径流的许可。"),
+    proof: { quote: "establishments primarily engaged in the manufacture of Furniture and Fixtures", read: NC_NCG18, checked: "2026-12-08" },
+  },
+  {
     id: "ca-hmbp", form: "Hazardous Materials Business Plan (CERS)", title: B("Hazardous materials business plan", "危险品业务计划"),
     agency: B("The local Certified Unified Program Agency (CUPA), under CalEPA", "当地统一认证项目机构（CUPA），由加州环保局监管"), level: "county", where: "CA", except: ["LA"], segments: ["warehouse"], needs: { hazmat: true }, method: "portal", order: 79,
     how: B("Filed in the California Environmental Reporting System when hazardous materials on site reach the reporting amounts, and certified each year with the local CUPA.", "场地内危险品达到申报数量时在加州环境报告系统（CERS）提交，并每年向当地 CUPA 认证。"),
@@ -215,6 +225,9 @@ const SALON = /\bnail (salon|spa|bar|studio)s?\b|\bhair ?(salon|studio)s?\b|\bbe
 const AUTO = /\bauto(motive)? (repair|service|body)\b|\bcar repair\b|\bbody shop\b|\bmechanic\b|\bcollision\b|汽修|修车|汽车维修/i;
 const DEVICES = /\bmedical (device|equipment|supplies)\b|\bdevices? (importer|distributor)\b|医疗器械|医疗设备/i;
 const MANUFACTURES = /\bmanufactur(er|ers|ing)\b|\bfactory\b|\bproduction facility\b|工厂|制造|生产基地/i;
+/** A plant, not a brand: "furniture manufacturer" is often a brand that contracts its production, a "furniture factory"
+    has spray booths and a finishing line (until Dec 8 it got none of a factory's air or stormwater filings). */
+export const PLANT = /\bfactory\b|\bfactories\b|\bproduction facility\b|\bmanufacturing (plant|facility|site)\b|\bplant\b|\bmill\b|工厂|生产基地|生产工厂/i;
 const OFFICE = /\b(office|startup|software|saas|tech(nology)? (company|office|startup)|game studio|gaming studio|video games?|r ?& ?d center|ai (company|lab))\b|科技公司|初创公司|初创企业|人工智能|软件|游戏工作室|办公室|研发中心/i;
 /** Sends money, changes currency or cashes cheques: a remittance shop, a money transfer service, a currency exchange. */
 export const MONEY = /\bmoney (transfer|transmi(t|tt?er|ssion)|services?|exchange|changer|remittance)s?\b|\bremittance\b|\bcurrency exchange\b|\bforeign exchange (bureau|office|shop)\b|\bbureau de change\b|\bche(ck|que) cashing\b|汇款|匯款|货币兑换|貨幣兌換|找换|找換|兑换店|兌換店|金钱服务|金錢服務/i;
@@ -224,5 +237,5 @@ export const MONEY = /\bmoney (transfer|transmi(t|tt?er|ssion)|services?|exchang
 export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices"> {
   const w = what || "";
   return { ...(SALON.test(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
-    ...(MANUFACTURES.test(w) && !FURNITURE.test(w) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !SALON.test(w) && !FURNITURE.test(w) ? { office: true } : {}) };
+    ...(MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w)) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !SALON.test(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

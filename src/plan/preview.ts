@@ -691,8 +691,8 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // what differs for this kind of food business here (a milk tea shop, a coffee shop, a bakery), each fact stated only
   // while its official quote is current; it goes on the row it bears on (the permit to open, the plan review, the build-out)
   // (food kinds only for a food business; furniture's for a showroom or an importer, but not a warehouse, which stores
-  // goods it doesn't label or sell)
-  const kinds = kindsOf(what).filter(k => segment === "restaurant" || (segment !== "warehouse" && (FURNITURE_KINDS.includes(k) || SECTOR_KINDS.includes(k))));
+  // goods it doesn't label or sell; a furniture plant is a warehouse-path site that makes and labels them, so it keeps them)
+  const kinds = kindsOf(what).filter(k => segment === "restaurant" || ((segment !== "warehouse" || (!!needs.manufactures && FURNITURE_KINDS.includes(k))) && (FURNITURE_KINDS.includes(k) || SECTOR_KINDS.includes(k))));
   const withheld: string[] = [];
   const near: Record<NonNullable<KindFact["about"]>, Role[]> = { food: ["food", "plan", "license"], plan: ["plan", "building", "food"], building: ["building", "plan", "food"], license: ["license", "food"] };
   const facts: PlanFact[] = kindFactsAt(kinds, places, needs).flatMap(k => {
