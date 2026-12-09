@@ -293,6 +293,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - **Fixed with them:** a Chinese address with the town after its county (洛杉矶县阿罕布拉) lost the town to c62ff5021's
   business-name reader; a913a8ab1's check of "LA County" now expects the county; the 17:40 lesson's row has its heading.
 - **Checks:** test:lessons 337 held, 0 failed (4 new); the 17 other suites pass.
+- **Size:** together with PRs 162, 163 and 165 they put agent-run at 4.63 MB in CI's functions job, over its 4.6 MB
+  line (main: 4.57 MB). The trades table and the sector forms (tobacco, vapes, money services, salons) were written
+  beside the code that reads them, so the build carried them as code. They moved to `src/forms/tradeData.ts` and
+  `src/forms/sectorForms.ts`, which import only ../bi and are on the build's MUST_PACK list; packed, they are 11.6 KB and
+  19.7 KB of gzipped JSON.
 
 ### 2026-12-09: a daycare's EIN application says health care, a funeral home's says funeral services
 

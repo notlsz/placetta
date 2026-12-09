@@ -7379,3 +7379,28 @@ that one, and Placetta's owners write in Chinese (both scripts), Spanish and Eng
 - A recall rule ships with a case in Traditional Chinese and one in Spanish, not just English
   (`scripts/memory-world-bench.ts`). A tokenizer, stop list, name reader or glossary written for English is checked
   against both before it counts as done.
+
+## 2026-12-09: the seven bug-hunt fixes put Odelia's server function over its size line
+
+**What happened.** PR 166, the seven bug-hunt patches with PRs 162, 163 and 165, passed every local suite and failed CI's
+functions job: `scripts/function-size.mjs` measured agent-run at 4.63 MB, over its 4.6 MB line (main: 4.57 MB). Nothing
+was deployed, since main hadn't moved.
+
+**Why.** Two tables of forms were written in the same file as the code that reads them: the 19 licensed trades and their
+federal licences in `src/forms/trades.ts` (29 KB, beside `tradesOf`), and the sector forms in `src/forms/sectors.ts`
+(62 KB, beside `sectorNeeds` and importing `./furniture` and `./trades`), which the tobacco and money services fixes grew
+by 19 KB. A file with a function or another import is built as code, so each new row added its full text, with every
+Chinese character escaped, to the server copy. The earlier lesson's rule ("a table of facts lives in a file whose only
+run-time import is ../bi") was written the same day and I didn't check new files against it. Without deno, the size
+check can't run here, and I read the functions job only after it failed.
+
+**The fix.** The tables moved, unchanged, to `src/forms/tradeData.ts` and `src/forms/sectorForms.ts`, which import only
+../bi and types; trades.ts and sectors.ts keep the readers and re-export the tables. Both new files, and kindFacts.ts,
+are on the build's MUST_PACK list, so they fail the build if they ever stop packing. Packed they are 11.6 KB and 19.7 KB.
+
+**Rules.**
+- A new table of forms or facts starts in its own file, imports only ../bi (and types), and goes on MUST_PACK in the same
+  commit. The code that reads it goes in another file.
+- Before pushing a change that adds rows Odelia's server reads, compare the functions job's agent-run line with main's;
+  where deno is missing, check the new file against the packer's test (16 KB, imports, exports, plain data) and say the
+  size wasn't measured.
