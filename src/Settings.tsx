@@ -59,6 +59,7 @@ import { ContractGroup, EntitiesGroup, FilingCapGroup, ModulesGroup } from "./Gr
 import { cleanCode } from "./hqPlan.ts";
 import { SuggestInput } from "./Suggest";
 import { agencySource } from "./suggestions";
+import { movedHere, type Pt } from "./pointerMoved";
 
 
 /* Settings, the way Muse and Alven do it: a calm column of groups, one row per thing, the control on the right,
@@ -1874,6 +1875,10 @@ let settingsOpenedAt = false;
 /** How long the pointer rests on a category, wide, before it opens: under a tenth of a second reads as instant, and a
  *  sweep down the list never rests that long on a row. */
 const HOVER_REST = 70;
+/* Where the pointer is, and where it was one move before, page-wide (Settings loads with the app, so this sees every
+   move): a category opens only when the pointer itself moved onto it (src/pointerMoved.ts). */
+let ptrNow: Pt | null = null, ptrBefore: Pt | null = null;
+if (typeof document !== "undefined") document.addEventListener("pointermove", e => { ptrBefore = ptrNow; ptrNow = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
 const takeSettingsTarget = () => { const t = settingsTarget; settingsTarget = null; if (t) settingsOpenedAt = true; return t; };
 /** Opens Settings at one section (e.g. "hq", "security"), switching to its category. */
 /** "Connect my Gmail": the connection page with that app already searched (Muse connects an app when you ask it to). */
@@ -1967,7 +1972,8 @@ export function Settings() {
   }, [catIds, warmUp]);
   // Wide, the list selects on hover, the way a menu does (Dec 9, the founder: "hover to select"): the row the pointer
   // comes to rest on opens HOVER_REST ms after it stops, so a sweep down the list, or across it to the page, opens
-  // nothing on the way, and a row the page scrolls under a still pointer opens nothing either. Each is a swap of what
+  // nothing on the way, and a row the page draws or scrolls under a still pointer opens nothing either (ptrNow above:
+  // Settings opened from a button elsewhere draws its list under a pointer that hasn't moved). Each is a swap of what
   // shows (warm, above), and it replaces the address rather than adding a step for Back. A phone's list, where a
   // category opens in place of the list, still opens on a tap.
   const rest = useRef(0), moves = useRef(0), scrolled = useRef(0), catNow = useRef(cat);
@@ -1984,8 +1990,9 @@ export function Settings() {
   };
   const restOff = () => { window.clearTimeout(rest.current); moves.current++; };
   const restOn = (e: RPointerEvent<HTMLAnchorElement>, id: string) => {
-    // a touch never opens a row by resting, and a move the page made under a still pointer (no movement) changes nothing
-    if ((e.pointerType !== "mouse" && e.pointerType !== "pen") || (e.type === "pointermove" && !e.movementX && !e.movementY)) return;
+    // a touch never opens a row by resting, and a row the page drew or moved under a still pointer changes nothing: the
+    // pointer must have moved here (a move is compared with where the pointer was before it, an arrival with where it is)
+    if ((e.pointerType !== "mouse" && e.pointerType !== "pen") || !movedHere(e.type, e.clientX, e.clientY, ptrBefore, ptrNow)) return;
     restOff();
     const el = e.currentTarget, at = moves.current;
     // checked a frame later, after any pointer moves queued behind a busy moment have come in: a row the pointer only

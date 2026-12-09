@@ -2,7 +2,9 @@
 # plan taken to the agency's decision (npm run test:sectors); every licence in the licence library from the question to
 # the renewal date (npm run test:agent); every lesson's property (npm run test:lessons); Home as people see it.
 # And sign-up itself in a real browser, in Hong Kong, Macau, Shenzhen and Shanghai, at three widths and two languages
-# (npm run test:abroad, on the preview build whose backend lives in the browser).
+# (npm run test:abroad, on the preview build whose backend lives in the browser). And every flow of the sample app,
+# clicked through in English and Chinese at 1280 and 390 (npm run test:qa:sample, since 2026-12-09: nothing ran the QA
+# walk on its own, and it had looked for screens that had changed for days).
 # Nothing here touches production or an agency: the accounts live in the run. A failure opens (or updates) the
 # "Nightly flow walk failing" issue with the stage that stopped; a pass closes it. The scheduled fixing task reads
 # that issue first (docs/FLOW-RUNS.md).
@@ -39,7 +41,7 @@ jobs:
         run: |
           set -o pipefail
           fail=0
-          for t in test:sectors test:agent test:lessons test:home test:abroad test:leads test:registry test:accuracy; do
+          for t in test:sectors test:agent test:lessons test:home test:abroad test:leads test:registry test:accuracy test:qa:sample; do
             echo "== npm run $t" | tee -a walk.log
             npm run -s "$t" 2>&1 | tail -60 | tee -a walk.log || fail=1
           done

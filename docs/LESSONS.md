@@ -7534,3 +7534,95 @@ Traditional characters to Simplified (zhFold's simp, which the food readers alre
 - A vet's clinic (獸醫診所) is the vet's, as "veterinary clinic" already was.
 - Not covered yet: "Restaurante El Hotel" is read as a hotel (as "El Hotel restaurant" already was); Kita, 이사 and a
   bare "clínica" are left unread, since each also means something else.
+## 2026-12-09: the Licenses overview said a license's status twice (caught before any push)
+
+**What happened.** The overview the founder asked for (執照 狀態 費用 下一步: license, status, fee, next step), read row
+by row before it shipped: a license not started showed "Not started" in its status and "Not started" again as its next
+step; an issued one said "Approved" twice; a denied one said "Your answers are in" beside the agency's no.
+
+**Why.** The next step was written for the old list, which had no status column, so it named the state. A new column
+took that job and the old words stayed.
+
+**Rule.** Each column of a row says what no other column says: the status the state, the next step the action and who
+takes it. When a column is added, every other column's words are read again for what it now repeats. A denied license's
+next step is to fix and file again, or appeal, never a line about the answers.
+
+## 2026-12-09: a sixth story left one tile alone in each story's related row, and one tab alone on a phone (caught before any push)
+
+**What happened.** The Blankspace case study made six customer stories. Every story page showed "every other story"
+as related, two to a row on a tablet and on a desktop under 1200 pixels, so five tiles left the last one alone; at 1200
+and wider there was no rule for five at all. On /more.html at 375 pixels the case tabs wrap two to a row, and the
+seventh, the example plans, sat alone at half width.
+
+**Why.** Both rows took their count from the data. They were laid out for the counts of the day (four related, six
+tabs), and adding an item changed their shape where no one was looking.
+
+**The guards.** `npm run test:seo` "every customer story is on one template, with a full related row": every page under
+site/customers/ has the cover, the facts, the challenge, the plan and a related row of exactly four (it fails with five).
+Story pages now show the next four stories in /customers' order (`RELATED`, scripts/seo/stories.mjs). The case tabs on
+a phone are all the same width, and an odd last tab takes its row alone at full width (site/landing.css: /more.html is
+built from the landing page, so a rule written into site/more.html's head is dropped by the next build).
+
+**Rules.**
+- A row drawn from data has a count that fills its rows at every width, or a rule for the last row. "All the others"
+  is not a count.
+- When a pass adds an item to a list, it looks at every place that list is drawn, at 375, 768 and 1280.
+
+## 2026-12-09: the QA walk looked for a Stores list, a Home section and a first-visit tour that had all changed (caught before any push)
+
+**What happened.** Run whole to check that everything in Odelia works, the walk reported Stores with no stores, Home
+with no replay link, no cost breakdown and no monthly numbers, a tour that didn't start, a sidebar with no More and a new
+workspace with no starter chips. None was a fault in the app. Stores' rows became `button.store-row` (Dec 4); Home
+became the simple Home, its More section off with `CLASSIC_HOME` (Dec 3); the tour stopped opening on its own (Nov 1);
+the sidebar's More is off (`SIDE_MORE`); a first run floats no chips over its one action. The fit check's two store
+pages had been "nothing to open, skipped" since Dec 4, so no store page was measured for five days.
+
+**Why.** The walk ran only when someone ran it, and the commits that changed those screens didn't touch it. Round 2's
+rule (change a screen's flow in the same commit) is a habit, and the habit missed.
+
+**The guards.** `npm run test:qa:sample` builds and serves the sample app itself and walks its flows in English and
+Chinese at 1280 and 390; it runs every night in the flow walk (.github/workflows/flows-nightly.yml), so a flow that no
+longer finds its screen fails the night it stops and opens the issue the fixing task reads. The flows walk today's
+screens: the simple Home's win, full list, working line and quick starts; Stores' rows and each store's page; the tour
+from Settings; the first filing starting on Approve, as it does for a paid workspace (the preview opens every
+workspace as paid), where the walk still asked for the plans sheet. The fit check opens store pages from the rows again. Vercel's own script, which a folder server answers
+with 404 on every page, is no longer a finding, and a word with an accent (Español) counts as one word. The walk then
+found two real faults: the Stores map's cities in English on the Chinese page (the next lesson), and the preview's
+missing audit export, whose error showed as "audit_export" in a toast (src/cloud/preview.ts answers it now).
+
+**Rules.**
+- A check that runs only when someone runs it is not a check: a walk the product leans on runs on a schedule.
+- A flow that can't find its screen is read against the app's code before it is called a fault of either.
+
+## 2026-12-09: the Stores map named its cities in English on the Chinese page
+
+**What happened.** In production. With two stores in one city, the Stores map's marker read "2 New York" in Chinese,
+and its card's heading "New York". Found by the QA walk's Chinese pass, once the walk could find the Stores page again.
+
+**Why.** The map placed each store by the city table in src/geo/places.ts, whose rows carry the Chinese spellings it
+reads addresses by (纽约, 香港), and then showed the table's English key. Nothing named a city for the reader.
+
+**The guard.** `cityName` (src/geo/places.ts) names a table city in the reader's language: its first spelling in
+Chinese characters on the Chinese page, as written otherwise, and a city the table doesn't hold as written. The map's
+markers, their labels and the card use it. `test:lessons` "places: a city the map's table names in Chinese is shown in
+Chinese on the Chinese page".
+
+**Rule.** A table that reads names in two languages also says them in two: whatever it shows, it shows in the reader's.
+
+## 2026-12-09: Settings opened the category under a still pointer, not the section a button asked for
+
+**What happened.** In production since round 2's hover-to-select (cf211f508, this morning). On the locked filing queue,
+"Set up two-step sign-in" opens Settings at Security. In Chinese the list's Connections row drew exactly where the
+button had been, under the pointer, and 70 ms later Connections replaced Security: the code box never showed. Found by
+the QA walk's staff flow in Chinese; in English the rows sat elsewhere and it passed.
+
+**Why.** A row armed its rest on pointerenter, and the browser sends pointerenter when a row is drawn under a pointer
+that hasn't moved. The rule written for this ("a row the page scrolls under a still pointer opens nothing") checked
+movement only on pointermove, and an arrival was taken as a move.
+
+**The guard.** src/pointerMoved.ts: a row opens only when the pointer moved onto it, a move compared with where the
+pointer was before it and an arrival with where it is, from a page-wide tracker. `test:lessons` "hover: a row drawn or
+scrolled under a still pointer never opens; one the pointer moves onto does"; the QA walk's staff flow (Chinese and
+English, 1280 and 390) reaches the code box, and its Settings flow still opens a rested row and only the last of a sweep.
+
+**Rule.** Whatever selects on hover selects on the pointer's own movement, never on what the page puts under it.
