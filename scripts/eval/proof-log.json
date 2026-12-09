@@ -5907,12 +5907,12 @@
  },
  {
   "id": "tr-ist-gida",
-  "read": "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf",
-  "quote": "gıda işletmelerinin kayıt belgesi alma zorunluluğu bulunmaktadır.",
-  "checked": "2026-12-07",
+  "read": "https://www.tarimorman.gov.tr/Konu/1052/gida-isletmesi-kayit-proseduru-istenen-bilgi-belge",
+  "quote": "Depo, Perakende, Toplu Tüketim İşletmecilerinden Kayıt Başvurusunda İstenilen Bilgi ve Belgeler 1- İşletme Kayıt Belgesi başvuru ve beyannamesi.",
+  "checked": "2026-12-09",
   "method": "browser",
   "found": true,
-  "note": "curl got 404; read in a browser on 2026-12-07"
+  "note": "this session's shell can't reach www.tarimorman.gov.tr; read in a browser on 2026-12-09"
  },
  {
   "id": "tr-ist-imar-itfaiye",
@@ -13624,6 +13624,105 @@
   "found": true,
   "sha256": "0f1d7abb1b76f759",
   "context": "icle 10 of law no. 5/2026 and chief executive writ of instruction no. 152/2026, the valid period of the license and registration certificate is two years from the date of issue, and renewal can be made every two years subsequently. t ime required for appro"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-non-bottled-drinks",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-frozen-confections",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-milk",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-cut-fruit",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-sushi-sashimi",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-raw-oysters-meat",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-live-seafood",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-vending-machine",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-composite-restricted-foods-permit",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-ced-licensed-warehouse-licence",
+  "read": "https://www.customs.gov.hk/hcms/filemanager/en/share/pdf/User_Guidebook_for_Dutiable_Commodities_en.pdf",
+  "quote": "A licence is valid for one year.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.customs.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:sc-pesticide-reg",
+  "read": "https://www.scstatehouse.gov/code/t46c013.php",
+  "quote": "Registrations expire on August thirty-first each year.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.scstatehouse.gov; read with WebFetch on 2026-12-09"
  },
  {
   "id": "ny-dos-1336:expedite:0",
@@ -23898,12 +23997,12 @@
  {
   "id": "generic:health.alamedacountyca.gov:https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
   "read": "https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
-  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility.",
+  "quote": "Other agencies including local building, fire, zoning and sanitation districts may have jurisdiction over various aspects of a project.",
   "checked": "2026-12-08",
   "method": "curl",
   "found": true,
   "sha256": "620dde2a3522613f",
-  "context": "ns drawn to scale, and specifications to the enforcement agency for review, and shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility. (b) plans and specifications may also be required by the enforcement agency if "
+  "context": "ironmental health director's plan check guide for retail food facilities, 2019. other agencies including local building, fire, zoning and sanitation districts may have jurisdiction over various aspects of a project. please consult with them or any other relevant agency for requirements or permi"
  },
  {
   "id": "generic:health.alamedacountyca.gov:https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
@@ -23964,5 +24063,15 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "nyc-paco",
+  "read": "https://www.nyc.gov/site/buildings/property-or-business-owner/place-of-assembly-certificate-of-operation.page",
+  "quote": "A Place of Assembly Certificate of Operation (PACO) is required for premises where 75 or more members of the public gather indoors",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "061bb6884a9830ec",
+  "context": "ss team using code notes share print place of assembly certificate of operation a place of assembly certificate of operation (paco) is required for premises where 75 or more members of the public gather indoors or 200 or more gather outdoors, for religious, recreational, educational, political, or social purposes, or to"
  }
 ]
