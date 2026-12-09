@@ -7509,3 +7509,28 @@ decides "food" in one language (2026-12-09, food plants).
   (covers, occupancy, capacity, a colon after the label). Each shape ships with a test in at least one other language.
 - Counts of tables, parking places, staff, guests served over time ("catering for 300") and seats outside are not
   people inside at once.
+## 2026-12-09: licensed trades and tobacco sellers in other languages (bug hunt)
+
+**What happened.** The tobacco and trades pushes (3f35983b4, db6e4cab0) read their words in English and Simplified
+Chinese only. A 藥房, 地產代理, 當舖, 托兒所 or 職業介紹所 in Hong Kong, written as Hong Kong writes it, got none of the
+library's own Hong Kong licences for the trade; a 煙草店 or 電子煙店 got no retailer licence. A farmacia, an Apotheke, a
+薬局, a 약국, a guardería, a 保育園, a funeraria, a 葬儀社, an Inmobiliaria, a 부동산, a Reisebüro, a 旅行代理店 and 70 more
+trade lines got no licence for their trade; a tabaquería, an estanco, a bureau de tabac, a Tabakladen, a tabaccheria, a
+タバコ屋, a 담배 가게 and their vape shops got no retailer licence. A "boutique de cigarette électronique" was read as a
+cigarette shop (French puts "électronique" after the noun), a cigarette boat rental as a tobacco seller, and a vapor
+sauna as a vape shop.
+
+**Why.** Each new word list was written in the two languages its author tested, and read the line as typed: no fold of
+Traditional characters to Simplified (zhFold's simp, which the food readers already used) and no accents off.
+
+**Rules.**
+- A reader of what a business is folds the line first (lower case, accents off, simp) and carries the languages the food
+  list carries: Spanish, Portuguese, French, Italian, German, Japanese and Korean (trades.ts ABROAD, sectors.ts
+  TOBACCO_ABROAD, VAPES_ABROAD).
+- Its "not this trade" list (a maker, a wholesaler, a school) carries the same languages (NOT_TRADE_ABROAD,
+  NOT_RETAIL_ABROAD). Folding turns 工場 into 工场, so a list read after folding names both.
+- An e-cigarette is a vape in every language, whichever side its adjective sits on.
+- simp now folds 當殯儀獸診職紹園紋賓槍險動勞傭僱導禮紀; a character still missing only means a word isn't read yet.
+- A vet's clinic (獸醫診所) is the vet's, as "veterinary clinic" already was.
+- Not covered yet: "Restaurante El Hotel" is read as a hotel (as "El Hotel restaurant" already was); Kita, 이사 and a
+  bare "clínica" are left unread, since each also means something else.

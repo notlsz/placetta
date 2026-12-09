@@ -34,6 +34,7 @@ import { buildReport } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
 import { simp } from "../src/zhFold";
+import { smokes } from "../src/forms/sectors";
 import { idNumber, carriesIdentifier } from "../src/guard";
 import { houseCheck } from "../src/autonomy";
 import { asksFromText } from "../src/askParse";
@@ -2353,6 +2354,40 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, c, id]) => { const ids = previewPlan(w, c).apps.map(a => a.official ?? a.id); return (ids.includes(id) && !ids.some(x => x.startsWith("pv-g-trade-"))) || `${w} @ ${c}: ${ids.filter(x => x === id || x.startsWith("pv-g-trade-")).join(",") || "neither"}`; });
   forEvery("trades: a supplier, maker, wholesaler, school, app or a namesake (pharmacy software, a dog daycare, a massage chair store, a glue gun store, a hotel bar, 烟酒店) gets no trade licence",
     NOT.flatMap(w => CITIES.map(c => [w, c] as const)), ([w, c]) => { const got = tradesIn(w, c); return !got.length || `${w} @ ${c}: ${[...new Set(got)].join(",")}`; });
+}
+
+// 2026-12-09 (bug hunt): the tobacco and trades pushes read their words in English and Simplified Chinese only. A 藥房 or
+// 煙草店 in Hong Kong, a farmacia in Madrid, a 薬局 in Tokyo, a 약국 in Seoul, a tabaquería, a Tabakladen and a 전자담배 매장
+// got no licence for the trade; a "boutique de cigarette électronique" was a cigarette shop, a cigarette boat rental a
+// tobacco seller (src/forms/trades.ts ABROAD, src/forms/sectors.ts smokes)
+{
+  const T: [string, string][] = [["pharmacy", "藥房"], ["pharmacy", "藥局"], ["pharmacy", "Farmacia"], ["pharmacy", "Apotheke"], ["pharmacy", "Pharmacie"], ["pharmacy", "薬局"], ["pharmacy", "약국"],
+    ["childCare", "托兒所"], ["childCare", "幼兒園"], ["childCare", "Guardería"], ["childCare", "Crèche"], ["childCare", "保育園"], ["childCare", "어린이집"], ["childCare", "Escuela infantil"],
+    ["pawn", "當舖"], ["pawn", "Casa de empeño"], ["pawn", "質屋"], ["pawn", "전당포"], ["firearms", "Armería"], ["firearms", "Waffenladen"], ["firearms", "槍店"],
+    ["carDealer", "二手車行"], ["carDealer", "Autohaus"], ["carDealer", "Concesionario de autos"], ["tattoo", "紋身店"], ["tattoo", "Estudio de tatuajes"], ["tattoo", "Tattoostudio"], ["tattoo", "타투샵"],
+    ["realEstate", "地產代理"], ["realEstate", "Inmobiliaria"], ["realEstate", "Agence immobilière"], ["realEstate", "不動産会社"], ["realEstate", "부동산"],
+    ["funeral", "殯儀館"], ["funeral", "Funeraria"], ["funeral", "Pompes funèbres"], ["funeral", "Bestattungsinstitut"], ["funeral", "葬儀社"], ["funeral", "장례식장"],
+    ["mover", "Mudanzas"], ["mover", "Umzugsfirma"], ["mover", "引越し業者"], ["careHome", "養老院"], ["careHome", "Residencia de ancianos"], ["careHome", "Pflegeheim"], ["careHome", "老人ホーム"], ["careHome", "요양원"],
+    ["vet", "獸醫診所"], ["vet", "Clínica veterinaria"], ["vet", "Tierarztpraxis"], ["vet", "動物病院"], ["vet", "동물병원"], ["clinic", "診所"], ["clinic", "Clínica dental"], ["clinic", "Zahnarztpraxis"], ["clinic", "歯科クリニック"], ["clinic", "치과"],
+    ["lodging", "賓館"], ["lodging", "Hostal"], ["lodging", "Gasthaus"], ["lodging", "旅館"], ["lodging", "게스트하우스"], ["massage", "Centro de masajes"], ["massage", "マッサージ店"], ["massage", "마사지샵"],
+    ["travelAgency", "Agencia de viajes"], ["travelAgency", "Reisebüro"], ["travelAgency", "旅行代理店"], ["travelAgency", "여행사"],
+    ["employmentAgency", "職業介紹所"], ["employmentAgency", "Agencia de empleo"], ["employmentAgency", "Personalvermittlung"], ["employmentAgency", "人材紹介会社"], ["employmentAgency", "직업소개소"],
+    ["security", "Empresa de seguridad"], ["security", "Sicherheitsdienst"], ["security", "警備会社"], ["homeCare", "Pflegedienst"], ["homeCare", "訪問介護"]];
+  forEvery("trades abroad: a licensed trade named in Traditional Chinese, Spanish, French, German, Japanese or Korean is that trade, and no other", T, ([k, w]) => {
+    const got = tradesOf(w); return (got.length === 1 && got[0] === k) || `${w}: ${got.join(",") || "nothing"}`; });
+  forEvery("trades abroad: Hong Kong plans its own licence for a 藥房, a 地產代理, a 當舖 or a 托兒所 written in Traditional", [["藥房", "hk-ppb-authorized-seller-of-poisons"], ["地產代理", "hk-eaa-company-licence"], ["當舖", "hk-hkpf-pawnbrokers-licence"], ["托兒所", "hk-swd-child-care-centre"], ["職業介紹所", "hk-employment-agency"]] as const,
+    ([w, id]) => { const ids = previewPlan(w, "Hong Kong").apps.map(a => a.official ?? a.id); return ids.includes(id) || `${w}: ${ids.join(",")}`; });
+  const NOT_T = ["Fábrica de muebles para farmacias", "Escuela de tatuajes", "Software inmobiliario", "Tienda de mascotas", "Großhandel für Apothekenbedarf", "Kita Sushi", "国会議員事務所", "국회의원 사무소", "ペットクリニック"];
+  forEvery("trades abroad: a maker, wholesaler, school or software firm for a trade, or a namesake, in another language is not the trade", NOT_T, w => {
+    const got = tradesOf(w); return !got.length || `${w}: ${got.join(",")}`; });
+  const SM: [string, boolean, boolean][] = [["煙草店", true, false], ["香煙店", true, false], ["電子煙店", false, true], ["Tabaquería", true, false], ["Estanco", true, false], ["Tienda de vapeo", false, true],
+    ["Bureau de tabac", true, false], ["Boutique de cigarette électronique", false, true], ["Tabakladen", true, false], ["E-Zigaretten Shop", false, true], ["Tabaccheria", true, false],
+    ["Tabacaria", true, false], ["タバコ屋", true, false], ["電子タバコ専門店", false, true], ["담배 가게", true, false], ["전자담배 매장", false, true],
+    ["Cigarette boat rentals", false, false], ["Vapor sauna spa", false, false], ["Fábrica de tabaco", false, false], ["Tabak-Großhandel", false, false], ["タバコ工場", false, false]];
+  forEvery("tobacco abroad: a tobacco or vape seller named in Traditional Chinese, Spanish, French, German, Italian, Portuguese, Japanese or Korean sells what its name says; an e-cigarette is a vape in every language, and a cigarette boat or a vapor sauna sells neither", SM, ([w, tob, vape]) => {
+    const g = smokes(w); return (g.tobacco === tob && g.vapes === vape) || `${w}: ${JSON.stringify(g)}`; });
+  forEvery("tobacco abroad: a 煙草店 or a tabaquería in Houston gets Texas's tobacco retailer permit, a 電子煙店 its e-cigarette permit", [["煙草店", "tx-cpa-tobacco-retailer"], ["Tabaquería", "tx-cpa-tobacco-retailer"], ["電子煙店", "tx-cpa-ecig-retailer"], ["Tienda de vapeo", "tx-cpa-ecig-retailer"]] as const,
+    ([w, id]) => { const ids = previewPlan(w, "Houston, TX").apps.map(a => a.official ?? a.id); return ids.includes(id) || `${w}: missing ${id}`; });
 }
 
 // 2026-12-09: a pharmacy, a daycare or a funeral home went on the IRS's SS-4 and the states' forms as a retail store
