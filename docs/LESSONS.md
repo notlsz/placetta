@@ -5788,3 +5788,20 @@ passes the new one. The bleed is the phone page's own 18px. Documents' and Work'
 - Before a push that changes how a page looks, run both passes: `node scripts/fit-check.mjs` and `--align`.
 - A row that runs to the screen's edge through the page's padding uses that padding's own value (18px on a phone).
 - A row that is meant to scroll sideways says so with `data-hscroll`; one that doesn't is a fault.
+## 2026-12-09: a furniture factory got none of a factory's permits
+
+**What happened.** In production since the sectors pass (Oct 23). A plan for a "furniture factory" in Los Angeles or
+North Carolina listed the import, label and sales filings and none of the plant's: no air permit for the finishing
+line, no industrial stormwater permit. The Dec 8 pass added North Carolina's air permit; it reached a plain "factory"
+and still not a furniture one. Found on Dec 9 by running the plan for the business the market doc was about.
+
+**Why.** Two rules, each right on its own. The sector needs left out `manufactures` for any furniture words, so that a
+furniture brand (which often contracts its production) would not get a plant's filings, and the segment sent every
+furniture business to retail or seller. Nothing told a brand from a plant, and no test ran a furniture plant.
+
+**Rules.**
+- A word that names a site (factory, plant, mill, production facility, 工厂) decides the site's filings, whatever the
+  goods are; a word that names a role (manufacturer, brand) does not (`PLANT` in `src/forms/sectors.ts`, `segmentOf`).
+- When a pass adds a filing for a kind of business, it runs the plan for that business by name and checks the filing
+  is in it.
+
