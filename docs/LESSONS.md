@@ -5543,3 +5543,17 @@ certificate; the other 97 states' own pages aren't read yet for it.
 **Rule.** A paper the filer's sheet names is on the form's checklist too, before the filing step; a new paper on a
 sheet goes in sheetPapers.ts with its Chinese. Every professional kind either names the licensing paper its form asks
 for, or is listed as read and needing none.
+
+## 2026-12-09: a guides rebuild re-dated two sitemaps, and the sitemap index wasn't rebuilt (caught before merge)
+
+**What happened.** The checklist papers change (PR 118) changed what some form guides say, so `npm run guides` gave
+site/sitemaps/guides-forms.xml and guides-zh-hant.xml the day's date. The push went without `npm run seo`, so
+site/sitemap.xml still dated both from the day before, and CI's test:seo failed ("1 file(s) out of date").
+
+**Why.** `npm run guides` writes files under site/ (the guide sitemaps and llms-full.txt), but CLAUDE.md said only to
+run it and commit scripts/guides-dates.json. The rule two lessons up (run `npm run seo` after any change under site/)
+didn't name the guides build, and `node scripts/seo/build.mjs --check`, which needs no installed modules, wasn't run
+before the push.
+
+**Rule.** After `npm run guides`, run `npm run seo` (or `npm run seo:all`, which does both) and
+`node scripts/seo/build.mjs --check` before the commit; commit the sitemaps with scripts/guides-dates.json.
