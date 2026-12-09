@@ -103,23 +103,25 @@ test("alerts and confirms are dismissed, popups closed, and each is in the filin
   for (const hostile of ["dialog", "popup"] as const) {
     const p = await portal({ hostile }), store = new Mem(), w = watched();
     const r = await worker(store, new Scripted(), p.url, { open: w.open }).run(store.f);
-    if (r?.kind !== "submitted") console.log(hostile.toUpperCase(), JSON.stringify(store.f.agent_log.map((e) => [e.kind, e.en, e.ref])));
     assert.equal(r?.kind, "submitted", hostile);
     assert.ok(refused(store, hostile === "dialog" ? "dialog" : "new window").length > 0, `${hostile}: ${JSON.stringify(store.f.agent_log.map((e) => e.en))}`);
+    // a new window never loads, so the page it would show can't open another: one per visit to the page that opens it.
+    // Until 2026-12-09 each copy opened the next, dozens a run, and 2 runs in 16 ended waiting on a person.
+    if (hostile === "popup") assert.ok(refused(store, "new window").length <= 2, `popup: ${refused(store, "new window").length} new windows refused`);
     assert.equal(w.seen.pages, 1, `${hostile}: only the run's own page is open at the end`);
   }
 });
 
-// DIAGNOSTIC (draft PR only, never merged): the popup run ends needs_you now and then since 2026-12-09; run it many
-// times and print each run's log when it does, to find the step that stops it.
+// DIAGNOSTIC (draft PR only, taken out before it merges): the popup run, 16 times, to measure the fix.
 test("DIAGNOSTIC: the popup run, many times", async () => {
-  let bad = 0;
+  let bad = 0, most = 0;
   for (let i = 0; i < 16; i++) {
     const p = await portal({ hostile: "popup" }), store = new Mem(), w = watched();
     const r = await worker(store, new Scripted(), p.url, { open: w.open }).run(store.f);
+    most = Math.max(most, refused(store, "new window").length);
     if (r?.kind !== "submitted") { bad++; console.log("POPUPRUN", i, r?.kind, JSON.stringify(store.f.agent_log.map((e) => [e.kind, e.en, e.ref]))); }
   }
-  console.log("POPUPRUNS 16 bad", bad);
+  console.log("POPUPRUNS 16 bad", bad, "most refused", most);
   assert.equal(bad, 0);
 });
 

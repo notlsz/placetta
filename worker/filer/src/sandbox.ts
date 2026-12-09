@@ -14,7 +14,7 @@
 //                itself writes (escaped words, \s*, then one group of letters, digits and escaped characters)
 //
 // Tests: worker/filer/test/sandbox.test.ts (real Chromium).
-import type { BrowserContext, Page } from "playwright-core";
+import type { BrowserContext, Frame, Page } from "playwright-core";
 import { onPortal } from "./guards.ts";
 
 /** Where a CAPTCHA or an identity check loads from: allowed in a sub-frame, never as the page itself. */
@@ -39,8 +39,14 @@ export async function harden(page: Page, hosts: string[], onBlocked: (b: Blocked
   await ctx.route("**/*", (route) => {
     const req = route.request(), url = req.url();
     if (!schemeAllowed(url)) { onBlocked({ kind: "scheme", detail: url.slice(0, 120) }); return route.abort("blockedbyclient"); }
-    // a navigation whose frame doesn't exist yet (a popup) is held to the main page's rule
-    let main = true; try { main = req.frame() === page.mainFrame() || !req.frame().parentFrame(); } catch { main = true; }
+    // A new window never loads: its first navigation comes before its frame exists (Playwright throws for it), and any
+    // later one is in another page's frame. Left to load, a page that opens itself in a new window (window.open of its
+    // own address) opened one from each copy faster than the page event below closed them; until 2026-12-09 the run,
+    // starved, read pages mid-load and 2 runs in 16 of the test portal's popup page ended waiting on a person. The page
+    // event still logs and closes it.
+    let frame: Frame | undefined; try { frame = req.frame(); } catch { frame = undefined; }
+    if (req.isNavigationRequest() && (!frame || frame.page() !== page)) return route.fulfill({ status: 204, body: "" });
+    const main = !frame || frame === page.mainFrame() || !frame.parentFrame();
     if (req.isNavigationRequest() && !navAllowed(url, hosts, main)) {
       onBlocked({ kind: "navigation", detail: url.slice(0, 120) });
       // a 204 leaves the frame where it was (an aborted navigation would put Chromium's error page in its place)
