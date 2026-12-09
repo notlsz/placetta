@@ -13,6 +13,7 @@ import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
 import { sectorNeeds } from "../forms/sectors";
+import { TRADES } from "../forms/trades";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
 import { FOOD_PERMITTER, MUNICIPAL_BUILDING, proofCurrent, whoToAsk, type Src } from "./ask";
 import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace } from "../model";
@@ -771,6 +772,38 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
         agency: B(`${kn.en}'s financial regulator`, `${kn.zh}的金融监管机构`),
         plain: B(`A business that sends money or changes currency is licensed by ${kn.en}'s regulator before it starts.`, `汇款或货币兑换企业须在营业前取得${kn.zh}监管机构的牌照。`),
         source: NONE, ask: B(`${kn.en}'s financial regulator`, `${kn.zh}的金融监管机构`), feeNote: NOT_HELD, currency: info.currency }, today) });
+    }
+  }
+
+  // a trade licensed before the doors open (src/forms/trades.ts): a pharmacy, a gun shop, a car dealer, a child care
+  // centre, a funeral home, a hotel. The library's licence for the place where it holds one (ATF's and DEA's federally,
+  // Hong Kong's and Macau's); otherwise the row names who licenses the trade there, a US state's agency or another
+  // country's regulator, and claims nothing, as for money services (Dec 9: none of 19 licensed trades got its licence)
+  const trades = TRADES.filter(t => needs[t.key]);
+  if (trades.length) {
+    const covers = (lvl: Level[], k: (typeof trades)[number]["key"]) => forms.some(f => lvl.includes(f.level) && (f.needs?.[k] || f.anyOf?.includes(k)));
+    const NONE: Src = { label: "", url: "" };
+    const NOT_HELD = B("Not in Placetta's library yet for this place. Odelia reads the regulator's own page and confirms the licence, what it asks for and what it costs.", "快哉的资料库尚未收录此地的这项执照。Odelia 会查阅监管机构的官方页面，确认执照、所需材料和费用。");
+    const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+    if (us) {
+      const code = usPlace(where).state ?? stateOf(where), st = code ? STATES[code] : undefined;
+      for (const t of trades) {
+        if (covers(["state"], t.key)) continue;
+        const who = B(st ? t.us.en.replace("{st}", st.en) : t.us.en.replace(/^the \{st\} /, "your state's "), t.us.zh.replace("{st}", st ? st.zh : "所在州"));
+        rows.push({ order: 72, f: null, a: generic({ id: `trade-${t.key}`, level: "state",
+          name: B(`${st ? st.en : "State"} ${t.licence.en}`, `${st ? st.zh : "所在州"}${t.licence.zh}`),
+          ask: who, agency: B(cap(who.en.replace(/^the /, "")), who.zh), source: SRC_SBA, plain: t.plain }, today) });
+      }
+    } else {
+      const k = worldPlaces(where).country, kn = { en: k?.en ?? country, zh: k?.zh ?? country };
+      for (const t of trades) {
+        if (covers(["federal", "state", "county", "city"], t.key)) continue;
+        const who = B(t.abroad.en.replace("{c}", kn.en), t.abroad.zh.replace("{c}", kn.zh));
+        rows.push({ order: 72, f: null, a: generic({ id: `trade-${t.key}`, level: "federal", name: B(cap(t.licence.en), t.licence.zh),
+          ask: who, agency: who, source: NONE, feeNote: NOT_HELD, currency: info.currency,
+          plain: B(`Most countries license this trade before the business opens. Odelia confirms with ${who.en} whether it needs a licence in ${kn.en}, on which form and with what, from the regulator's own page.`,
+            `多数国家要求这类行业在开业前取得执照。Odelia 会通过${who.zh}的官方页面，核实在${kn.zh}是否需要执照、使用哪张表格以及所需材料。`) }, today) });
+      }
     }
   }
 

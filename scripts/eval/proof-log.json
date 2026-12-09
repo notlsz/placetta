@@ -24431,5 +24431,23 @@
   "method": "webfetch",
   "found": true,
   "note": "this session's shell can't reach dor.wa.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "atf-ffl",
+  "read": "https://www.atf.gov/firearms/federal-firearms-licenses",
+  "quote": "you must apply for a federal firearms license (FFL) from ATF.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.atf.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "dea-224",
+  "read": "https://www.deadiversion.usdoj.gov/GDP/(DEA-DC-046R1)(EO-DEA154R1)_Pharmacist's_Manual_DEA.pdf",
+  "quote": "Every pharmacy that dispenses a controlled substance must be registered with DEA.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.deadiversion.usdoj.gov; read with WebFetch on 2026-12-09"
  }
 ]

@@ -23,14 +23,15 @@
 //
 // Left out, with the reason (docs/COVERAGE.md lists them too): EV charging sites (no official page read states a filing
 // the site itself makes beyond the electrical permit; California's Division of Measurement Standards describes type
-// evaluation and county sealer testing, not the operator's own registration), pharmacies and clinics (state board and
-// facility licensing not read in this pass), the Bay Area air district's permits (its permit pages didn't open), and
+// evaluation and county sealer testing, not the operator's own registration), each state's own pharmacy and clinic
+// licence (state board and facility licensing not read in this pass: src/forms/trades.ts names who to ask), the Bay Area air district's permits (its permit pages didn't open), and
 // salon licenses in the states whose board pages weren't read (Illinois, Florida, Nevada, Arizona, New Jersey, Colorado,
 // Minnesota, Ohio, Maryland and the District of Columbia): no guide is built for a salon there rather than one that
 // leaves out its main license.
 import { B } from "../bi";
 import type { Needs, OfficialForm, Segment } from "./registry";
 import { FURNITURE } from "./furniture";
+import { tradeNeeds, type TradeKey } from "./trades";
 
 const READ = "2026-10-23";
 const P = (read: string, quote: string) => ({ quote, read, checked: READ });
@@ -446,8 +447,8 @@ export function smokes(what: string): { tobacco: boolean; vapes: boolean } {
 
 /** The sector needs the words of a business name: a nail salon is `salon`, an auto body shop `autoRepair`, a medical
     device importer `devices`, a factory `manufactures`, a tech office or game studio `office`. */
-export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices" | "tobacco" | "vapes"> {
+export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices" | "tobacco" | "vapes" | TradeKey> {
   const w = what || "", sm = smokes(w);
-  return { ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(SALON.test(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
+  return { ...tradeNeeds(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(SALON.test(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
     ...(MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w)) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !SALON.test(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

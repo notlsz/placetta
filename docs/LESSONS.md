@@ -7090,3 +7090,32 @@ without the generated files rather than finding another way to build them.
   pages are about 800 MB, so build in a worktree on `/dev/shm` and copy back only the tracked files that changed
   (`scripts/guides-dates.json`, `scripts/seo/dates.json`, the sitemaps, `site/llms.txt` and the pages that state the
   form count). Built this way, `scripts/guides-dates.json` matched the one CI built byte for byte.
+
+## 2026-12-09: a pharmacy, a gun shop, a daycare or a funeral home got no licence for its trade
+
+**What happened.** A sweep asked what Odelia plans for 19 trades that are licensed before the doors open, 58 lines in
+16 cities. All 1,056 plans had the company, tax, employer and building steps, and none had the licence for the trade
+itself: a pharmacy had no pharmacy licence and no DEA registration, a gun shop no federal firearms licence, a daycare no
+child care licence, a funeral home, a hotel or a staffing agency nothing that said one is licensed. In Hong Kong and
+Macau the 21 licences for these trades (a pharmacy's, a massage establishment's, a travel agent's, an estate agency's,
+a child care centre's) were in the library, marked as references, so no plan showed them unasked. Every such business
+read as a retail store.
+
+**Why.** The registry asked for a licence only by what a business does to its premises, its food, its alcohol and
+(since this morning) its tobacco. Nothing read the trade from the line, so no form could ask for it, and the library's
+licences for a trade had no need to hang on.
+
+**Rules.**
+- A licensed trade is a need read from the line (src/forms/trades.ts, tradesOf), one key per trade. A form for the
+  trade asks for that key; a form for several asks with anyOf (Macau's social facility licence serves child care and
+  care homes).
+- Where the library holds no licence for the trade in the place, the plan carries a row that names who licenses it
+  there and claims nothing: the state agency in the US, the regulator abroad. Never nothing.
+- A maker, a brand, a supplier, a wholesaler, a school, an app or a marketing firm for a trade is not the trade
+  (NOT_TRADE), and a namesake isn't either: a dog daycare, a massage chair, a glue gun, a hotel bar, a tattoo removal
+  clinic, 烟酒店 or 酒店用品.
+- Four properties check 58 trade lines and 29 look-alikes in 8 cities, ATF's and DEA's licences in the US, and that
+  Hong Kong and Macau plan their own licences rather than a row that only names who to ask.
+- Not covered yet: each state's own licence and form for each trade (read from its board's page), a firearms or
+  ammunition maker's licence, cannabis, property management, each practitioner's own professional licence, and a
+  trade's NAICS code and kind on the forms (each still reads as a retail store).

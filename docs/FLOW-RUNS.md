@@ -279,6 +279,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a pharmacy, a gun shop, a daycare or a funeral home gets the licence for its trade
+
+A sweep asked what Odelia plans for 19 licensed trades (a pharmacy, a gun shop, a pawn shop, a car dealer, a daycare, a
+massage spa, a tattoo studio, a contractor, a real estate brokerage, a funeral home, a mover, a security company, a
+home care agency, a care home, a vet, a clinic, a hotel, a travel agency and a staffing agency), 58 lines in English
+and Chinese, in 8 US cities and 8 abroad. None of the 1,056 plans had the trade's licence: a pharmacy in Houston had
+no pharmacy licence, a gun shop no federal firearms licence, a daycare in Brooklyn no child care licence, and Hong
+Kong's and Macau's licences for these trades were in the library but marked as references. Now 1,056 of 1,056.
+ATF's federal firearms licence and DEA's pharmacy registration are claimed from each agency's own page (read again
+on 2026-12-09) in 64 of 64 US plans; Hong Kong and Macau plan their own 21 licences; every US state gets a row naming
+the agency that licenses the trade, and every other country one naming its regulator, each claiming nothing. 928
+lines that only sound like a trade (pharmacy software, a dog daycare, a massage chair store, a glue gun store, a hotel
+bar, a plumbing supply store, 烟酒店) get none, as before. Across 6,854 business lines in 5 cities, 155 changed, each
+only by gaining its trade's licence. Not covered: each state's own named licence and form, a firearms maker's
+licence, cannabis, property management and each practitioner's own professional licence.
+
 ### 2026-12-09: a smoke shop or a vape shop gets the state's tobacco or vapor retailer licence
 
 A sweep asked what Odelia plans for 24 tobacco and vape sellers (a smoke shop, a cigar shop, a hookah lounge, a vape

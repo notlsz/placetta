@@ -79,6 +79,10 @@ WEBFETCH_SEEN = {
     "https://tax.illinois.gov/research/taxinformation/excise/tobacco.html": "2026-12-09",
     "https://www.flsenate.gov/Laws/Statutes/2024/Chapter569/All": "2026-12-09",
     "https://dor.wa.gov/manage-business/state-endorsements/cigarette-tobacco-and-vapor": "2026-12-09",
+    # the federal licences for two licensed trades (src/forms/trades.ts, atf-ffl and dea-224): the shell can't reach
+    # atf.gov or deadiversion.usdoj.gov
+    "https://www.atf.gov/firearms/federal-firearms-licenses": "2026-12-09",
+    "https://www.deadiversion.usdoj.gov/GDP/(DEA-DC-046R1)(EO-DEA154R1)_Pharmacist's_Manual_DEA.pdf": "2026-12-09",
 }
 # pages that refused curl and WebFetch alike (a 403, a Cloudflare wall, a page built in script), read by a person in a
 # real browser and the sentence copied as it appears there, by day

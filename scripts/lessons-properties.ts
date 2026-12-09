@@ -2160,6 +2160,55 @@ forEvery("documents: an employer registration is about staff, the employer ident
   });
 }
 
+// 2026-12-09: a pharmacy, a gun shop, a car dealer, a daycare or a funeral home got no licence for its trade (0 of 1,056
+// plans for 19 licensed trades in 16 cities). In the US the row names the state agency that licenses the trade, beside
+// ATF's federal firearms licence and DEA's pharmacy registration (quoted from their pages); Hong Kong and Macau plan the
+// library's licence; another country gets a row naming its regulator. A supplier, a maker, a school or an app is not
+// the trade (src/forms/trades.ts)
+{
+  const YES: Record<string, string[]> = {
+    pharmacy: ["Pharmacy", "Independent drugstore", "药房"], firearms: ["Gun shop", "Firearms dealer", "枪店"], pawn: ["Pawn shop", "当铺"],
+    carDealer: ["Used car dealership", "Motorcycle dealer", "二手车行"], childCare: ["Daycare center", "Preschool", "托儿所"],
+    massage: ["Massage spa", "Foot reflexology", "按摩店"], tattoo: ["Tattoo studio", "纹身店"], contractor: ["Plumbing contractor", "General contractor", "装修公司"],
+    realEstate: ["Real estate brokerage", "房地产中介"], funeral: ["Funeral home", "Crematory", "殡仪馆"], mover: ["Moving company", "搬家公司"],
+    security: ["Security guard company", "Private security firm", "保安公司"], homeCare: ["Home care agency", "居家护理机构"], careHome: ["Assisted living facility", "Nursing home", "养老院"],
+    vet: ["Veterinary clinic", "Animal hospital", "宠物医院"], clinic: ["Medical clinic", "Dental clinic", "诊所"], lodging: ["Boutique hotel", "Bed and breakfast", "酒店"],
+    travelAgency: ["Travel agency", "Tour operator", "旅行社"], employmentAgency: ["Staffing agency", "Employment agency", "职业介绍所"],
+  };
+  const NOT = ["Pharmacy software", "Real estate photography", "Plumbing supply store", "Dog daycare", "Massage chair store", "Massage gun brand", "Glue gun store",
+    "Hotel bar", "Hotel booking app", "Car wash", "Auto parts dealer", "Bicycle shop", "电动车店", "Tattoo removal clinic", "Security camera store", "Cybersecurity consulting",
+    "Travel gear store", "Recruiting software", "Nursing school", "Security training academy", "Firearms training course", "Real estate school", "Contractor supply wholesaler",
+    "宠物店", "药品批发", "烟酒店", "酒店用品店", "Coffee shop", "Hair salon"];
+  const CITIES = ["Houston, TX", "Brooklyn, NY", "Seattle, WA", "Denver, CO", "Hong Kong", "Macau", "Tokyo", "London"];
+  const KEYS = Object.keys(YES), byId = new Map(FORMS.map(f => [f.id, f]));
+  // each step's trades: a row or form for one trade, or one that serves any of several (Macau's social facility licence)
+  const stepTrades = (w: string, c: string) => previewPlan(w, c).apps.map(a => {
+    const id = a.official ?? a.id, g = /^pv-g-trade-(\w+)$/.exec(id); if (g) return [g[1]];
+    const f = byId.get(id) as { needs?: Record<string, boolean>; anyOf?: string[] } | undefined;
+    return f ? KEYS.filter(k => f.needs?.[k] || f.anyOf?.includes(k)) : [];
+  }).filter(ks => ks.length);
+  const tradesIn = (w: string, c: string) => stepTrades(w, c).flat();
+  const lines = Object.entries(YES).flatMap(([k, ls]) => ls.map(w => [k, w] as const));
+  forEvery("trades: a pharmacy, gun shop, pawn shop, car dealer, daycare, massage spa, tattoo studio, contractor, real estate brokerage, funeral home, mover, security company, home care agency, care home, vet, clinic, hotel, travel agency or staffing agency gets its trade's licence and no other trade's, in the US, Hong Kong, Macau and abroad",
+    lines.flatMap(([k, w]) => CITIES.map(c => [k, w, c] as const)), ([k, w, c]) => {
+      const steps = stepTrades(w, c), got = [...new Set(steps.flat())];
+      return (steps.some(ks => ks.includes(k)) && steps.every(ks => ks.includes(k))) || `${w} @ ${c}: ${got.join(",") || "nothing"}`;
+    });
+  forEvery("trades: in the US a gun shop gets ATF's federal firearms licence and a pharmacy DEA's registration, each claimed from the agency's own page",
+    [["Gun shop", "atf-ffl"], ["Firearms dealer", "atf-ffl"], ["Pharmacy", "dea-224"], ["药房", "dea-224"]].flatMap(([w, id]) => ["Houston, TX", "Brooklyn, NY", "Denver, CO", "Atlanta, GA"].map(c => [w, id, c] as const)),
+    ([w, id, c]) => { const a = previewPlan(w, c).apps.find(x => x.official === id); return (!!a && !a.abstain) || `${w} @ ${c}: ${a ? "asks instead of claiming" : "missing"}`; });
+  forEvery("trades: Hong Kong and Macau plan the library's own licence for the trade, never a row that only names who to ask",
+    [["Pharmacy", "Hong Kong", "hk-ppb-authorized-seller-of-poisons"], ["Massage spa", "Hong Kong", "hk-massage-establishment"], ["Travel agency", "Hong Kong", "hk-tia-travel-agent-licence"],
+     ["Real estate brokerage", "Hong Kong", "hk-eaa-company-licence"], ["Medical clinic", "Hong Kong", "hk-dh-clinic-licence"], ["Daycare center", "Hong Kong", "hk-swd-child-care-centre"],
+     ["Nursing home", "Hong Kong", "hk-swd-rche-licence"], ["Pawn shop", "Hong Kong", "hk-hkpf-pawnbrokers-licence"], ["Boutique hotel", "Hong Kong", "hk-hotel-guesthouse"],
+     ["Staffing agency", "Hong Kong", "hk-employment-agency"], ["Pharmacy", "Macau", "mac-pharmacy-licence"], ["Boutique hotel", "Macau", "mac-dst-hotel"],
+     ["Massage spa", "Macau", "mac-dst-sauna-massage"], ["Travel agency", "Macau", "mac-dst-travel-agency"], ["Staffing agency", "Macau", "mac-dsal-employment-agency"],
+     ["Security guard company", "Macau", "mac-cpsp-security-company"], ["Daycare center", "Macau", "mac-ias-social-facility"], ["Nursing home", "Macau", "mac-ias-social-facility"]] as const,
+    ([w, c, id]) => { const ids = previewPlan(w, c).apps.map(a => a.official ?? a.id); return (ids.includes(id) && !ids.some(x => x.startsWith("pv-g-trade-"))) || `${w} @ ${c}: ${ids.filter(x => x === id || x.startsWith("pv-g-trade-")).join(",") || "neither"}`; });
+  forEvery("trades: a supplier, maker, wholesaler, school, app or a namesake (pharmacy software, a dog daycare, a massage chair store, a glue gun store, a hotel bar, 烟酒店) gets no trade licence",
+    NOT.flatMap(w => CITIES.map(c => [w, c] as const)), ([w, c]) => { const got = tradesIn(w, c); return !got.length || `${w} @ ${c}: ${[...new Set(got)].join(",")}`; });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
