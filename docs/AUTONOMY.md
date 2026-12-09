@@ -46,8 +46,9 @@ item in a row on one axis, one focus per screen).
 1. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
    with their condition. Tables outside are done in every city the library holds a form for (`life-outdoor`), and New
    York City's Place of Assembly certificate at 75 or more inside (`life-assembly`, nyc-paco, 2026-12-09), and San
-   Francisco's grease capturing equipment for a kitchen that cooks (`sf-grease-*` in src/forms/kinds.ts, 2026-12-09).
-   Next: live entertainment and valet (Los Angeles Police Commission), San Francisco's change of use when the space
+   Francisco's grease capturing equipment for a kitchen that cooks (`sf-grease-*` in src/forms/kinds.ts, 2026-12-09),
+   and Los Angeles's Police Commission permits for entertainment or shows and for valet (`la-police-*` in
+   src/forms/kindFacts.ts, 2026-12-09). Next: San Francisco's change of use when the space
    wasn't a restaurant, and grease in Los Angeles and San José: LA Sanitation's site refuses curl (403) and no FOG page
    of its was found by search on Dec 9 (read it in a browser); San José's food service page (Environmental Services)
    names records inspectors ask for but no equipment or permit requirement, so nothing is said there until a page does.
@@ -86,7 +87,23 @@ item in a row on one axis, one focus per screen).
     Francisco restaurant plan today, a 12-seat café included: read the Fire Code's own occupant count on sf-fire.org that
     day and make it the same kind of condition.
 
+13. Conditions the plan can read instead of saying "if": a business whose words, intake or menu already say it has live
+    music, shows or valet ("jazz bar", "valet available" on its Google Business Profile or website) gets Los Angeles's
+    Police Commission permit as a step, not an "if you plan" line, the way a patio turns Palo Alto's parklet line into a
+    step. Read each attribute's name on the connected app's own docs that day before matching it.
+
 ## Log
+
+- 2026-12-09 13:00 UTC, autonomy builder: entertainment and valet in Los Angeles (item 1, its Police Commission part). A
+  restaurant there no longer has to find out by itself that shows or entertainment take the Board of Police
+  Commissioners' café entertainment permit, and that a valet company at its door must hold the Commission's permits: its
+  plan says both, each with its condition, quoted from the LAPD's own pages (the Permit Processing Section's list and the
+  Commission's valet notice, read through curl and found again by proof-read.py that day; `la-police-entertainment` for
+  restaurants, cafés, tea shops and bakeries, `la-police-valet` for restaurants; never for Louisiana's "LA", Pasadena or
+  a shop; withheld past 90 days unread). Before: 0 Police Commission lines in a Los Angeles food plan; after: 2 for a
+  restaurant, 1 for a café. Tests: 7 checks in test:plan, 4 of which fail without it; agent-run 4.50 MB. Score 9.0
+  against Harvey's and Legora's checklists (rule, condition and source): the owner still judges whether the condition
+  holds; item 13 lets what the business already says decide.
 
 - 2026-12-09 09:00 UTC, autonomy builder: grease in San Francisco (item 1, its grease part). A restaurant there no
   longer has to find out by itself that a kitchen that cooks must install a grease trap or interceptor under the FOG

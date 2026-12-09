@@ -263,6 +263,19 @@ import { officialSource } from "./eval/official";
   eq(previewPlan("Retail store", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("sf-grease")), false, "a shop isn't told about a kitchen's grease");
   const sfLate = previewPlan("Restaurant", "San Francisco, CA", "2027-04-01", { today: "2027-06-01" });
   eq([sfLate.facts.some(f => f.id === "sf-grease-restaurant"), sfLate.withheld.includes("sf-grease-restaurant")], [false, true], "past 90 days unread, the grease line is withheld (fail closed)");
+  // entertainment and valet in Los Angeles (docs/AUTONOMY.md item 1, Dec 9): the Board of Police Commissioners' permits,
+  // each with its condition, quoted from the LAPD's own pages; never in Louisiana, never for a shop; withheld past 90 days
+  const laR = previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" });
+  const laEnt = laR.facts.find(f => f.id === "la-police-entertainment"), laValet = laR.facts.find(f => f.id === "la-police-valet");
+  eq([laEnt?.agency.en, laEnt?.source.url, laEnt?.source.quote.includes("café entertainment establishments"), laEnt?.text.en.startsWith("If you plan entertainment")], ["Los Angeles Board of Police Commissioners", "https://www.lapdonline.org/police-commission/cid/permit-processing-section/", true, true], "Los Angeles restaurant: entertainment takes a Police Commission permit, said with its condition and quoted");
+  eq([laValet?.source.quote.includes("all valet companies"), laValet?.text.en.startsWith("If you offer valet parking")], [true, true], "Los Angeles restaurant: valet parking takes a Police Commission permit, said with its condition");
+  const laCafe = previewPlan("Coffee shop", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" });
+  eq([laCafe.facts.some(f => f.id === "la-police-entertainment"), laCafe.facts.some(f => f.id === "la-police-valet")], [true, false], "Los Angeles coffee shop: the café entertainment permit, not valet");
+  eq(previewPlan("Restaurant", "New Orleans, LA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("la-police")), false, "never in Louisiana, whose postal code is LA");
+  eq(previewPlan("Restaurant", "Pasadena, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("la-police")), false, "not said outside the City of Los Angeles");
+  eq(previewPlan("Retail store", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("la-police")), false, "a shop isn't told about a restaurant's entertainment or valet");
+  const laLate = previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: "2027-06-01" });
+  eq([laLate.facts.some(f => f.id.startsWith("la-police")), laLate.withheld.includes("la-police-valet")], [false, true], "past 90 days unread, the Police Commission lines are withheld (fail closed)");
   // the kinds' facts are plain data in src/forms/kindFacts.ts (so the server packs them); its copies of seven links
   // still equal their originals
   eq(Object.entries(KF_LINKS).filter(([k, v]) => ({ ...FURN, ...SECT } as Record<string, unknown>)[k] !== v).map(([k]) => k), [], "kindFacts.ts's links equal furniture.ts's and sectors.ts's");
