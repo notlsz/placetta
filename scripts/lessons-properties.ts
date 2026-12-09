@@ -30,7 +30,7 @@ import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/d
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
 import { cycleOf, renewalCycle, nextRenewal, renewalInHand, reportOf, NEVER_RENEWS } from "../src/renewal";
-import { carryForward, oneTime } from "../src/renewCarry";
+import { carryDocs, carryForward, oneTime } from "../src/renewCarry";
 import { buildReport, partOf as reportPartOf } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
@@ -706,6 +706,38 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const got = carryForward(old, f.fields.map(x => line(x, "")), { official: f.id }).fields;
       const bad = f.fields.find((x, i) => { const v = got[i].value, o = x.options ?? []; return o.length <= 8 && o.some(y => /^new\b/i.test(y)) && o.some(y => /^renew/i.test(y)) ? !/^renew/i.test(v) : oneTime(x.label) ? v !== "" : v !== old.fields[i].value; });
       return !bad || `${f.id}: ${bad.label.en}`; });
+    // Dec 9 (bug hunt): the carry-over rule read its words in English and Simplified Chinese only, and missed a check's
+    // amount, a twelve-month tax estimate, a tax return's "initial year" and a bare "Date". A Hong Kong owner's 牌照費用,
+    // 簽署日期 or 營業額, a Spanish "Fecha de solicitud" or "Tarifa", a French "Frais", a Japanese 申請日 and a Korean 수수료
+    // came over from last time; so did a 保險證明, a "Certificado de seguro" or a 検査報告 on the checklist, and a 員工人數 with
+    // no ask to confirm.
+    forEvery("renewal: a figure, fee, date or declaration in any language the owner writes is left open, and what stays true still comes over", [
+      ...["Check enclosed for", "Estimated tax liability for the first twelve months of business", "Initial year of the reporting corporation?", "Date", "DATE", "Amount enclosed", "Money order amount",
+        "牌照費用", "簽署日期", "申請日期", "營業額", "總收入", "簽名", "有效期至", "本人聲明以上資料屬實", "支票金額", "随附支票金额", "开业首 12 个月的预估纳税额", "是否为申报公司首个年度？",
+        "Fecha de solicitud", "Fecha de la firma", "Tarifa de la licencia", "Cuota anual", "Ingresos brutos", "Ventas anuales", "Fecha de vencimiento", "Firma del solicitante", "Declaro que la información es verdadera",
+        "Date de la demande", "Frais de dossier", "Chiffre d'affaires", "Date d'expiration", "Je certifie l'exactitude des informations",
+        "Datum der Unterschrift", "Gebühr", "Umsatz", "Gültig bis",
+        "申請日", "署名", "手数料", "売上高", "有効期限", "신청일", "서명", "수수료", "매출액", "유효기간"].map(l => [l, true] as const),
+      ...["Business name", "Date of incorporation", "Fecha de constitución", "Nombre de la empresa", "Firma (razón social)", "Gründungsdatum", "Firma", "設立年月日", "生年月日", "營業地址", "負責人姓名", "Número de asientos", "Nombre de places assises", "商號名稱", "Contact person for this submission: first and last name"].map(l => [l, false] as const),
+    ], ([l, want]) => oneTime({ en: l, zh: l }) === want || `${l}: ${!want ? "left open" : "carried"}`);
+    forEvery("renewal: a head count in any language waits for the owner's yes, and a dated document is asked for again", [
+      ...["員工人數", "僱員人數", "Número de empleados", "Nombre d'employés", "Anzahl der Mitarbeiter", "従業員数", "직원 수"].map(l => ["count", l] as const),
+      ...["保險證明", "檢查報告", "營業執照", "Certificado de seguro", "Informe de inspección", "Licencia municipal", "Attestation d'assurance", "Versicherungsnachweis", "保険証券", "検査報告書", "보험 증명서"].map(l => ["doc", l] as const),
+    ], ([kind, l]) => {
+      const bi = { en: l, zh: l };
+      if (kind === "count") {
+        const old = { id: "o", name: bi, status: "approved", fields: [{ id: "n", label: bi, value: "8", from: { en: "You told me", zh: "你告诉我的" } }], checklist: [] } as unknown as Application;
+        const got = carryForward(old, [{ id: "n", label: bi, value: "" }]).fields[0];
+        return (got.value === "8" && got.confirm === true) || `${l}: ${JSON.stringify(got)}`;
+      }
+      const old = { id: "o", name: bi, status: "approved", fields: [], checklist: [{ id: "c0", label: bi, state: "done", doc: "d1" }] } as unknown as Application;
+      const got = carryDocs(old, [{ id: "c0", label: bi, state: "missing" }], [{ id: "d1" } as never])[0];
+      return got.state === "missing" || `${l}: carried`;
+    });
+    forEvery("renewal: \"None\" in any language under a one-time line is still the business's answer", ["None", "N/A", "無", "沒有", "没有", "Ninguno", "Ninguna", "No aplica", "Aucun", "Keine", "なし", "없음", "None."], v => {
+      const bi = { en: "License fee paid ($)", zh: "已付执照费（美元）" };
+      const old = { id: "o", name: bi, status: "approved", fields: [{ id: "f", label: bi, value: v }], checklist: [] } as unknown as Application;
+      return carryForward(old, [{ id: "f", label: bi, value: "" }]).fields[0].value === v || `${v}: left open`; });
     forEvery("renewal: one filed or approved for this expiry is in hand, any other isn't", ["filing", "review", "approved", "draft", "needs", "todo", "ready", "waiting"].flatMap(status => [undefined, "requested", "submitted", "accepted", "rejected", "needs_info"].flatMap(st => [-400, -181, -180, -1, 30].map(days => ({ status, st, days })))), ({ status, st, days }) => {
       const E = "2027-06-30", decided = new Date(Date.parse(E) + days * 864e5).toISOString().slice(0, 10);
       const got = renewalInHand([{ id: "r", renewalOf: "x", status, ...(st ? { filed: { status: st, ...(st === "accepted" ? { decided } : {}) } } : {}) }], "x", E);

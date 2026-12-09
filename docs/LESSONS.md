@@ -7857,3 +7857,22 @@ reads places through a second reader, the map's, which learned neither.
 - A fix for how places are read is checked in every reader of places, the map's and memory's too, the same day.
 - Seen, not changed: Odelia's memory recall (src/odeliaMemory/retrieve.ts) still reads "South San Francisco" as San
   Francisco when it asks whether a request's city is one memory knows.
+## 2026-12-09: a renewal carried last time's fee, signing date and check amount when the line wasn't in English or Simplified Chinese
+
+**What broke.** 915596232 ("A renewal carries last time's answers") decides which of last time's lines belong to that
+one filing (a figure, a fee, a filing's date, a declaration) by a word list, and which documents went out of date by
+another. Both read English and Simplified Chinese only. A Hong Kong owner's 牌照費用, 簽署日期, 申請日期 or 營業額, a
+Spanish "Fecha de solicitud", "Tarifa" or "Ingresos brutos", a French "Frais de dossier", a German "Gebühr", a Japanese
+申請日 or 手数料 and a Korean 수수료 came over from last time as if they were still true. So did a 保險證明, a "Certificado de
+seguro" or a 検査報告書 on the checklist, and a 員工人數 or "Número de empleados" with no ask to confirm; "無", "Ninguno"
+or "なし" under a fee line was dropped instead of kept. In English, four library lines slipped too: Florida's "Check
+enclosed for" (last year's check amount), Arizona's "Estimated tax liability for the first twelve months", IRS 7004's
+"Tentative total tax", IRS 5472's "Initial year of the reporting corporation?" and six forms' bare "Date".
+
+**Why.** The same mistake as the food words and the trades lists that morning: a word list that decides something,
+written for the words its author pictured, in the languages the library's labels use, when a renewal also carries
+lines Odelia wrote in the owner's own words.
+
+**The rule.** A list that sorts the owner's lines is written for every language an owner writes in (Traditional and
+Simplified Chinese, Spanish, French, German, Japanese, Korean) and checked over every label in the library, before and
+after, so a wider word catches no lasting line (签署人姓名 is the signer's name, not the signature).
