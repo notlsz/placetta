@@ -6,6 +6,7 @@
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { simp } from "../zhFold";
 import { worldPlaces, unaccent } from "../forms/world";
+import { segmentOf } from "../forms/registry";
 import { cityAlias, cityAliasAt, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
@@ -86,15 +87,27 @@ export function abroadIn(t: string): (typeof ABROAD)[number] | null {
   return null;
 }
 
+/** A place that pours drinks: a bar, a pub, a tavern (not a "candy bar", a "bar stool" or the "bar exam"). */
+export const DRINKS = /(?<!\b(?:candy|granola|protein|energy|snack|chocolate|cereal|breakfast|fruit|nut|oat|date|soap|shampoo)\s)\bbars?\b(?!\s+(?:exams?|stools?|cabinets?|carts?|suppl\w*|equipment|association))|\bpubs?\b|\btaverns?\b|酒吧/i;
+/** What a place that serves meals says it serves (the form prefill's restaurant reads it too, src/plan/prefill.ts): until
+ *  Dec 9 a pizza, taco, ramen or sandwich "shop" was a retail store here, and a pizzeria, taqueria, steakhouse or grill
+ *  named no kind at all. */
+export const MEALS = /restaurant|hot ?pot|noodle|dumpling|bbq|barbecue|kitchen|pizza|pizzeria|\btacos?\b|taqueria|sushi|ramen|\bpho\b|banh mi|sandwich|\bdeli\b|burger|\bgrill\b|\bbar (?:and|&) grille\b|steakhouse|gastropub|\bdiner\b|bistro|trattoria|osteria|izakaya|eatery|cafeteria|canteen|catering|\bpoke\b|\bacai\b|kebab|shawarma|falafel|\bgyros?\b|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (shop|joint|spot|stop|bar|place|house)\b|(fried|hot|rotisserie) chicken|chicken (wings?|shop|joint|spot|place|restaurant|house)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|tamales?|\barepas?\b|\boysters?\b|dim sum|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|biryani|tandoori|\bsoups?\b|(?:juice|smoothie)s? (?:bars?|shops?|stands?|places?|spots?|cafes?|kiosks?|trucks?|carts?)\b|food hall|餐厅|火锅|面馆|饭店|饺子|烧烤|餐馆|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|寿司|拉面|烤鸭|烧腊|料理|小吃|菜馆|饭馆|酒楼|快餐|食堂|串串|麻辣烫|卤味|粥/i;
 /** The kinds of business the chips stand for, from the words people use for them. */
 export const KINDS: [RegExp, string][] = [
   // products first: a "coffee table" is furniture, and a food importer isn't a restaurant
   [/mattress|bedding|\bpillows?\b|\bcomforters?\b|床垫|床上用品|枕头|被子/i, "Mattresses and bedding"], [/furniture|\bsofas?\b|\bcouch|upholster|\bdressers?\b|家具|沙发|衣柜/i, "Furniture"],
   [/detergent|laundry (liquid|pods?|powder|products?)|cleaning (products?|supplies)|household cleaners?|disinfectant|dish ?soap|洗衣液|洗衣粉|洗涤|清洁用品|清洁剂|消毒液|日化/i, "Laundry detergent and cleaning products"],
   [/packaged food|food (import|brand|distribut)|snack (import|brand)|import(s|ing|er|ers)? (food|snacks)|预包装|食品进口|进口食品|零食进口/i, "Packaged food importer"],
-  [/milk ?tea|bubble tea|boba|tea shop|奶茶|茶饮|珍珠/i, "Milk tea"], [/coffee|caf[eé]|咖啡/i, "Coffee"], [/bakery|bake|dessert|cake|烘焙|甜品|面包|蛋糕/i, "Bakery and desserts"],
-  [/restaurant|hot ?pot|noodle|dumpling|bbq|kitchen|餐厅|火锅|面馆|饭店|饺子|烧烤|餐馆/i, "Restaurant"], [/grocery|supermarket|market|超市|生鲜/i, "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
+  // a store for a cook's or a bartender's tools sells them: "BBQ grill shop", "pizza oven store", "bar supply store" (until Dec 9 a restaurant)
+  [/kitchen ?wares?|cookware|\b(kitchen|restaurant) (supply|supplies|equipment)\b|\b(grills?|smokers?|ovens?|kettles?|griddles?) (stores?|shops?|supply|supplies|dealers?|showrooms?|retailers?|outlets?)\b|pizza ovens?|tea ?kettles?|\bbar ?(supply|supplies|equipment|tools|ware)\b|厨具|厨房用品/i, "Retail"],
+  [/milk ?tea|bubble tea|boba|tea ?(shop|house|room)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆/i, "Milk tea"], [/coffee|caf[eé]|咖啡/i, "Coffee"],
+  [/bakery|bake|dessert|cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋/i, "Bakery and desserts"],
+  [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [/grocery|supermarket|market|超市|生鲜/i, "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
   [/warehouse|3pl|fulfil|仓库|物流/i, "Warehouse or 3PL"], [/retail|boutique|store|shop|零售|门店|商店/i, "Retail"]];
+
+/** The chips for a place that serves food: given only where the plan reads the line as one (readLine). */
+const FOOD_CHIPS = new Set(["Restaurant", "Coffee", "Milk tea", "Bakery and desserts"]);
 
 /* ------------------------------------------------------------------ any place abroad */
 
@@ -197,7 +210,10 @@ export function readLine(t: string): { place: string; sell: string; open: boolea
   // a place abroad, last: "Shanghai noodle shop in Dayton, OH" and "港式茶餐厅，纽约法拉盛" are in the United States
   let said: string | undefined, placeZh: string | undefined;
   if (!place) { const far = farIn(t); if (far) { place = `${far.city}, ${far.state}`; said = far.said; placeZh = far.name; } }
-  const sell = KINDS.find(([re]) => re.test(simp(t)))?.[1] ?? "";
+  // a food chip only for a place the plan reads as food (segmentOf): "restaurant consulting", "nail bar", "coffee table
+  // store" and "pizza delivery app developer" name a food word in another trade (until Dec 9 some got the Restaurant chip)
+  const food = segmentOf(t) === "restaurant";
+  const sell = KINDS.find(([re, k]) => re.test(simp(t)) && (food || !FOOD_CHIPS.has(k)))?.[1] ?? "";
   return { place, sell, open: /already open|we'?re open|已开业|已经开业|已营业/i.test(t), ...(said ? { said } : {}), ...(placeZh ? { placeZh } : {}) };
 }
 

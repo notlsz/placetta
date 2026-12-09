@@ -279,6 +279,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a pizza shop, a taco stand and a 披萨店 start as food places, with food steps and a restaurant's code
+
+A bug hunt typed 68 food places into the first screen in Houston. On main 55 got the wrong kind chip, 17 started no
+plan, 12 weren't read as food and 8 started one with no food step ("pho shop", "wing shop", "fried chicken shop", "hot
+dog stand", "salad shop", "empanada shop", "falafel shop", "chicken wings shop"); 0 of 16 Chinese food lines were read
+right, and 4 of 16 stores and trades with a food word were read as food ("BBQ grill shop", "pizza oven store", "kitchen
+supply store", "tea kettle store"). Now 68 of 68 start with the right chip and their food steps, 16 of 16 Chinese lines,
+and 0 of 16 non-food lines read as food. On the forms, a bar, a pub and a tavern carry NAICS 722410, a food or taco
+truck and a hot dog cart 722330, and a taco shop, a taqueria or a 寿司店 722511 (none on main); a BBQ sauce brand, a
+restaurant consultant and a grill store carry none (722511 on main). Of 209 businesses read before and after, every
+change is one of these; 18 suites give the same results; the line reader takes 3 to 10 µs more a line.
+
 ### 2026-12-09: 17 more big cities abroad named alone are planned in their country: "Brno" and "Sarajevo" aren't the US
 
 A spot check of the morning's fix, run for 114 big-city names abroad without their country, found 46 still read as a

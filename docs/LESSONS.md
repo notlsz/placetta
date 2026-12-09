@@ -6683,3 +6683,32 @@ checked by counting reports, not by asking whether each file still ran alone.
   whole, a hang fails by name, a leftover browser is stopped with its file, and no file reaches another.
 - A change to how tests run is checked against the CI history of the tests it runs, not only against one local run.
 
+## 2026-12-09: a pizza shop was a retail store, a wing shop got no food steps, and a BBQ grill shop got a health permit
+
+**What happened.** A bug hunt typed 68 food places into the first screen ("pizza shop in Houston, TX"). On main, 55 got
+the wrong kind chip (a pizza, taco, ramen or sandwich "shop" was Retail; a pizzeria, taqueria, steakhouse or grill named
+no kind), 17 started no plan, and 8 started one with no food step (a pho shop, a wing shop, a fried chicken shop, a hot
+dog stand, a salad shop, an empanada shop, a falafel shop). None of 16 Chinese food lines (披萨店, 炸鸡店, 汉堡店, 河粉店)
+was read right. The other way, a BBQ grill shop, a pizza oven store and a tea kettle store got a restaurant's health
+steps, "restaurant consulting" got the Restaurant chip, a "coffee table store" the Coffee chip, an IV hydration bar a
+liquor permit and a soap bar maker food steps. On the forms, a taco shop, a taqueria and a bar went on as a retail
+store with no NAICS code, a taco truck as a full-service restaurant, and a BBQ sauce brand as one too.
+
+**Why.** Three lists read what a business is, and each was written for the first kinds Placetta served: the chips
+(`KINDS`, src/plan/line.ts), the plan's food test (`FOOD_PLACE`, src/forms/registry.ts) and the form's kind
+(`kindOf`, src/plan/prefill.ts). Each grew on its own, so a word added to one (pizza) was missing from the others, and
+the chips and the form's kind never asked the plan whether the line names a food place at all.
+
+**Rules.**
+- One list of meal words (`MEALS`) and one of drinking places (`DRINKS`) in src/plan/line.ts feed the chip and the
+  form's kind; the plan's `FOOD_PLACE` holds the same words. A new food word goes in both places, and the property
+  checks the chip, the plan and the food steps together.
+- A food chip and a food kind on a form are given only where the plan reads the line as food (`segmentOf` is
+  "restaurant"), so a trade that names a food ("restaurant consulting", "nail bar") can't be dressed as one.
+- A word that names a food and a thing ("grill", "oven", "kettle", "bar", "curry", "salad", "hot dog", "wings", 汉堡
+  for Hamburg, 比萨 for Pisa) is matched with the words that make it a place to eat, and the stores that sell the
+  thing are read first (`HOUSEWARES`).
+- A bar, a pub or a tavern is a drinking place on a form (NAICS 722410), a food truck or cart a mobile food service
+  (722330, the plan's own `MOBILE` words), and a sauce, a seasoning or a spice a product, not a meal.
+- Not covered yet: "diner booth manufacturer" and "taco seasoning brand" are still read as food places by the plan (as
+  on main), so they take the Restaurant chip; a "dumpling factory" goes on forms as a restaurant (as on main).

@@ -17,7 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, placesOf, segmentOf } from "../src/forms/registry";
-import { atHome, dealsInFood, mobileFood, previewPlan, servicesOnly, stateOf } from "../src/plan/preview";
+import { atHome, dealsInFood, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf } from "../src/plan/preview";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
@@ -59,6 +59,7 @@ const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
+import { kindOf } from "../src/plan/prefill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
@@ -1729,6 +1730,35 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("food words: a 川菜馆, a 饭馆, a 酒楼, a 大排档, a 寿司店 or a 日本料理 restaurant serves food, in Simplified and Traditional", [
     "川菜馆", "湘菜馆", "私房菜馆", "家常菜馆", "饭馆", "饭店", "酒楼", "海鲜酒家", "大排档", "烤鸭店", "烧腊店", "粥店", "寿司店", "日本料理", "韩式料理店", "東北菜館", "粵菜館", "飯館"], w =>
     segmentOf(w) === "restaurant" || `${w} read as ${segmentOf(w)}`);
+  // A pizza shop, a taco stand or a pho shop got the Retail chip, a wing shop or a 披萨店 no food steps, and a taco shop went
+  // on its forms as a retail store, while a BBQ grill shop and a pizza oven store were restaurants (LESSONS 2026-12-09 "a
+  // pizza shop was a retail store"): what a place serves decides the chip, the plan and the form's code, in one reading.
+  const FOOD_CHIP = new Set(["Restaurant", "Coffee", "Milk tea", "Bakery and desserts"]);
+  const lineOf = (w: string) => /[㐀-鿿]/.test(w) ? `在休斯顿开${w}` : `${w} in Houston, TX`;
+  forEvery("food words: a pizza, taco, pho, wing, salad, falafel or hot dog place starts a plan with food steps and a food chip, in English and Chinese", [
+    "Pizza shop", "Pizzeria", "Taco shop", "Taqueria", "Taco stand", "Pho shop", "Pho Hoa", "Ramen shop", "Sandwich shop", "Donut shop", "Ice cream shop", "Bagel shop",
+    "Burger joint", "Steakhouse", "Mediterranean grill", "Gastropub", "Wine bar", "Chicken wings shop", "Wing shop", "Fried chicken shop", "Hot chicken spot", "Gyro shop",
+    "Falafel shop", "Empanada shop", "Salad shop", "Banh mi shop", "Curry house", "Biryani place", "Soup shop", "Hot dog stand", "Hot dog cart", "Tea room", "Creperie",
+    "Trattoria", "Izakaya", "Food hall stall", "披萨店", "比萨店", "炸鸡店", "汉堡店", "河粉店", "越南粉店", "热狗摊", "沙拉店", "鸡翅店", "肠粉店", "麻辣烫", "茶馆"], w => {
+    const line = lineOf(w), r = readLine(line), st = readStart(line);
+    const food = st ? firstWorkspace({ what: st.what, city: "Houston", state: "TX", lang: st.lang, notFormed: true, months: 3 }).state.apps.some(a => /food/i.test(a.name.en)) : false;
+    return (segmentOf(w) === "restaurant" && FOOD_CHIP.has(r.sell) && !!st && food) || `${w}: ${segmentOf(w)}, chip ${r.sell || "none"}, ${st ? (food ? "food steps" : "no food step") : "no plan"}`;
+  });
+  forEvery("food words: a store for a cook's or a bartender's tools, and a trade that only names food, gets no food chip, no food steps and no restaurant code on its forms", [
+    "BBQ grill shop", "Pizza oven store", "Tea kettle store", "Kitchen supply store", "Restaurant supply store", "Bar supply store", "厨具店", "Restaurant consulting",
+    "Coffee table store", "Nail bar", "IV hydration bar", "Soap bar maker", "Grill cleaning service", "Pizza delivery app developer", "Steph Curry fan shop",
+    "Salad spinner online store", "Hot dog costume shop", "Wings and Things gift shop", "Bar exam tutoring", "Tavern restoration contractor"], w => {
+    const r = readLine(lineOf(w)), k = kindOf(w), seg = segmentOf(w);
+    return (seg !== "restaurant" && !FOOD_CHIP.has(r.sell) && !/^72/.test(k.naics?.[0] ?? "")) || `${w}: ${seg}, chip ${r.sell || "none"}, NAICS ${k.naics?.[0] ?? "none"}`;
+  });
+  forEvery("forms: a bar is a drinking place, a food truck a mobile food service and a taco shop a restaurant; a sauce brand and a nail bar are none of them", [
+    ["Bar", "722410"], ["Wine bar", "722410"], ["Pub", "722410"], ["Tavern", "722410"], ["Food truck", "722330"], ["Taco truck", "722330"], ["Hot dog cart", "722330"],
+    ["Taco shop", "722511"], ["Sushi bar", "722511"], ["Oyster bar", "722511"], ["Bar and grill", "722511"], ["披萨店", "722511"], ["Pizzeria", "722511"],
+    ["BBQ sauce brand", ""], ["Taco seasoning brand", ""], ["火锅底料", ""], ["Nail bar", ""], ["IV hydration bar", ""]] as const, ([w, code]) => {
+    const got = kindOf(w).naics?.[0] ?? "", drinks = sellsAlcohol(w);
+    const pours = code === "722410" ? drinks : /nail|hydration/i.test(w) ? !drinks : true;
+    return (got === code && pours) || `${w}: NAICS ${got || "none"}${drinks ? ", sells alcohol" : ", sells no alcohol"}, want ${code || "none"}`;
+  });
   forEvery("home kitchen: a US restaurant named for a home kitchen keeps its building and health steps", [["The Cottage Kitchen restaurant", "Houston, TX"], ["Mama's Home Kitchen restaurant", "Los Angeles, CA"], ["私房菜馆", "Alhambra, CA"]] as const,
     ([what, where]) => { const h = ids(what, where); return (!h.includes("pv-g-home-food") && !h.includes("pv-g-home-occupation") && h.some(x => /health|food-permit|-fse$|food-dealer/.test(x))) || `${what} in ${where}: ${h.join(" ")}`; });
 }
