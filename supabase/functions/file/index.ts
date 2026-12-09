@@ -39,7 +39,7 @@ import {
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
 import { sendEmail as sendSystemEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
-import { asAgent, whiteGlove, whiteGloveDue, whiteGloveLine,
+import { asAgent, nameOnPaper, whiteGlove, whiteGloveDue, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
@@ -731,7 +731,8 @@ async function start(f: Filing, req: Request, by: string, resubmit = false) {
     return await needsYou(f, problems.map((p) => p.en).join(". ").slice(0, 900), problems.map((p) => p.zh).join("；").slice(0, 900), null, "needs_you");
   }
   if (synth) {
-    const to = !d ? (whiteGlove(f, d) ? "a Placetta specialist, by hand (white glove: no destination on file)" : "you, with a packet (no destination on file)") : channel === "fax" ? `fax ${faxTo(d, f.payload) ?? "?"}` : channel === "mail" ? `mail to ${mailTo(d, f.payload)?.name ?? "?"}`
+    const to = !d ? (whiteGlove(f, d) ? "a Placetta specialist, by hand (white glove: no destination on file)" : "you, with a packet (no destination on file)")
+      : nameOnPaper(d, f.payload) && whiteGlove(f, d) ? "a Placetta specialist, by hand (white glove: the agency's site turns this name away and its office reviews it on paper)" : channel === "fax" ? `fax ${faxTo(d, f.payload) ?? "?"}` : channel === "mail" ? `mail to ${mailTo(d, f.payload)?.name ?? "?"}`
       : channel === "email" ? `email ${d.email}` : channel === "portal" ? `the agency's site ${d.portal ?? ""}`.trim() : channel === "owner" ? "the owner's packet" : "you, with a packet";
     return view(await step(f, log(`Test run: checked and ready to go by ${to}. Nothing was sent.`, `测试运行：已核对，可通过${to}提交。未实际发送。`, "dry_run", channel),
       { channel: channel === "owner" ? "team" : channel, requirements_checked: true, agent_state: "done" }));

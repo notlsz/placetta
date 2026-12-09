@@ -5907,12 +5907,12 @@
  },
  {
   "id": "tr-ist-gida",
-  "read": "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf",
-  "quote": "gıda işletmelerinin kayıt belgesi alma zorunluluğu bulunmaktadır.",
-  "checked": "2026-12-07",
+  "read": "https://www.tarimorman.gov.tr/Konu/1052/gida-isletmesi-kayit-proseduru-istenen-bilgi-belge",
+  "quote": "Depo, Perakende, Toplu Tüketim İşletmecilerinden Kayıt Başvurusunda İstenilen Bilgi ve Belgeler 1- İşletme Kayıt Belgesi başvuru ve beyannamesi.",
+  "checked": "2026-12-09",
   "method": "browser",
   "found": true,
-  "note": "curl got 404; read in a browser on 2026-12-07"
+  "note": "this session's shell can't reach www.tarimorman.gov.tr; read in a browser on 2026-12-09"
  },
  {
   "id": "tr-ist-imar-itfaiye",
@@ -13624,6 +13624,159 @@
   "found": true,
   "sha256": "0f1d7abb1b76f759",
   "context": "icle 10 of law no. 5/2026 and chief executive writ of instruction no. 152/2026, the valid period of the license and registration certificate is two years from the date of issue, and renewal can be made every two years subsequently. t ime required for appro"
+ },
+ {
+  "id": "renews:hk-fehd-composite-food-shop",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/CFSL.pdf",
+  "quote": "A full Composite Food Shop Licence shall be valid for one year.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-non-bottled-drinks",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-frozen-confections",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-milk",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-cut-fruit",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-sushi-sashimi",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-raw-oysters-meat",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-live-seafood",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-vending-machine",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-composite-restricted-foods-permit",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-ced-dutiable-import-export-licence",
+  "read": "https://www.customs.gov.hk/hcms/filemanager/en/share/pdf/User_Guidebook_for_Dutiable_Commodities_en.pdf",
+  "quote": "A licence is valid for one year.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.customs.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-ced-licensed-warehouse-licence",
+  "read": "https://www.customs.gov.hk/hcms/filemanager/en/share/pdf/User_Guidebook_for_Dutiable_Commodities_en.pdf",
+  "quote": "A licence is valid for one year.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.customs.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-cfs-food-importer-registration",
+  "read": "https://www.cfs.gov.hk/english/whatsnew/whatsnew_fstr/files/FSO_Guide_to_Application_e.pdf",
+  "quote": "The registration is effective for a period of 3 years, subject to renewal.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.cfs.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-money-lender",
+  "read": "https://www.cr.gov.hk/en/services/money-lenders/application/licence-renewal.htm",
+  "quote": "A money lender's licence is valid for 12 months.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.cr.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-ola-bedspace-apartment",
+  "read": "https://www.hadla.gov.hk/en/licensing_matters/bedspace/overview.php",
+  "quote": "Licences are subject to an annual renewal.",
+  "checked": "2026-12-09",
+  "method": "browser",
+  "found": true,
+  "note": "this session's shell can't reach www.hadla.gov.hk; read in a browser on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-ola-club-certificate-of-compliance",
+  "read": "https://hadla.gov.hk/en/licensing_matters/clubs/overview.php",
+  "quote": "Certificates of Compliance are subject to an annual renewal.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach hadla.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:sc-pesticide-reg",
+  "read": "https://www.scstatehouse.gov/code/t46c013.php",
+  "quote": "Registrations expire on August thirty-first each year.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.scstatehouse.gov; read with WebFetch on 2026-12-09"
  },
  {
   "id": "ny-dos-1336:expedite:0",
@@ -23898,12 +24051,12 @@
  {
   "id": "generic:health.alamedacountyca.gov:https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
   "read": "https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
-  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility.",
+  "quote": "Other agencies including local building, fire, zoning and sanitation districts may have jurisdiction over various aspects of a project.",
   "checked": "2026-12-08",
   "method": "curl",
   "found": true,
   "sha256": "620dde2a3522613f",
-  "context": "ns drawn to scale, and specifications to the enforcement agency for review, and shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility. (b) plans and specifications may also be required by the enforcement agency if "
+  "context": "ironmental health director's plan check guide for retail food facilities, 2019. other agencies including local building, fire, zoning and sanitation districts may have jurisdiction over various aspects of a project. please consult with them or any other relevant agency for requirements or permi"
  },
  {
   "id": "generic:health.alamedacountyca.gov:https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
@@ -23986,6 +24139,60 @@
   "context": "o all owners or operators of stormwater point source discharges associated with establishments primarily engaged in the manufacture of furniture and fixtures [ standard industrial classification sic) major group 25] and wood kitchen cabi"
  },
  {
+  "id": "renews:mac-dst-bar-in-hotel",
+  "read": "https://www.gov.mo/zh-hant/services/ps-1646/ps-1646a/",
+  "quote": "准照有效期：自簽發日起至翌年的十二月三十一日為止。",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:mac-dst-hotel",
+  "read": "https://www.gov.mo/zh-hant/services/ps-1643/ps-1643a/",
+  "quote": "准照有效期：自簽發日起至翌年的十二月三十一日為止。",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:mac-dst-hotel-restaurant",
+  "read": "https://www.gov.mo/zh-hant/services/ps-1644/ps-1644a/",
+  "quote": "准照有效期：自簽發日起至翌年的十二月三十一日為止。",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:mac-dst-dance-hall",
+  "read": "https://www.gov.mo/zh-hant/services/ps-2254/ps-2254a/",
+  "quote": "准照有效期：自簽發日起為期兩年。",
+  "checked": "2026-12-09",
+  "method": "browser",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read in a browser on 2026-12-09"
+ },
+ {
+  "id": "renews:mac-iam-meat-import-registration",
+  "read": "https://www.gov.mo/en/services/ps-1281/ps-1281a/",
+  "quote": "The import registration is valid from the date of issue to 31 December of the calendar year",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:mac-dsal-employment-agency",
+  "read": "https://www.gov.mo/en/services/ps-1388/ps-1388a/",
+  "quote": "The licence is valid for 2 consecutive calendar years from the issue date of the licence until December 31 of the following year.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.gov.mo; read with WebFetch on 2026-12-09"
+ },
+ {
   "id": "kind:ca-carb-composite",
   "read": "https://ww2.arb.ca.gov/sites/default/files/classic/toxics/compwood/fabricatorfacts.pdf",
   "quote": "Fabricators must label all finished goods produced for the California market to indicate they are made with complying products.",
@@ -23994,5 +24201,105 @@
   "found": true,
   "sha256": "9d593fdf3ccd2a9e",
   "context": "limits and to keep records. what are the labeling requirements for fabricators? fabricators must label all finished goods produced for the california market to indicate they are made with complying products. the label shall be applied as a stamp, tag, sticker, or bar code on every finis"
+ },
+ {
+  "id": "ms-air-permit",
+  "read": "https://www.mdeq.ms.gov/wp-content/uploads/2022/09/Air-Permitting-in-Mississippi_2022-07-13.pdf",
+  "quote": "a Permit to Construct and a Permit to Operate air emissions equipment",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "79d139d707e91f93",
+  "context": "ess two types of permits that may be required for new and existing facilities – a permit to construct and a permit to operate air emissions equipment. because mississippi currently does not have any non-attainment areas (naas) wi"
+ },
+ {
+  "id": "in-air-permit",
+  "read": "https://www.in.gov/idem/airpermit/applicant-assistance-and-resources/common-applicant-issues-and-concerns",
+  "quote": "need air permits prior to construction and operation",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "f28b9d125b9602a7",
+  "context": " new sources, unless they qualify for an exemption under 326 iac 2-1.1-3 [pdf], need air permits prior to construction and operation. please submit an appropriate application using required forms. emissions unit "
+ },
+ {
+  "id": "in-isw",
+  "read": "https://www.in.gov/idem/stormwater/industrial-storm-water-permitting/frequently-asked-questions",
+  "quote": "The \"start\" date is the date IDEM receives the Rule 6 NOI and the permit becomes effective.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "a4e4c2c6576c5b9b",
+  "context": "th questions on noi and/other permit questions. when is my permit \"start\" date? the \"start\" date is the date idem receives the rule 6 noi and the permit becomes effective. permit requirements what are my permit requirements? permittees are required to"
+ },
+ {
+  "id": "ga-igp",
+  "read": "https://epd.georgia.gov/node/95",
+  "quote": "is the State's general NPDES (National Pollutant Discharge Elimination System) Permit regulating stormwater runoff from industrial sites",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "14b4e3a8cff44f93",
+  "context": " are available in geos. the 2022 industrial general permit (igp) (pdf, 1.01 mb) is the state's general npdes (national pollutant discharge elimination system) permit regulating stormwater runoff from industrial sites. the creation of this permit allowed many industries to be uniformly covered, w"
+ },
+ {
+  "id": "tn-tmsp",
+  "read": "https://www.tn.gov/environment/permits/water/npdes-permits1/npdes-stormwater-permitting-program/npdes-industrial-stormwater-general-permit.html",
+  "quote": "a Notice of Intent (NOI) shall be submitted 30 days before any discharge.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "6cd16d6b0e865e87",
+  "context": "eligible for coverage under tennessee multi-sector npdes general permit (tmsp), a notice of intent (noi) shall be submitted 30 days before any discharge. existing permitted facility for a facility presently covered by the general per"
+ },
+ {
+  "id": "life:osha-wood-dust",
+  "read": "https://www.osha.gov/wood-dust/standards",
+  "quote": "OSHA regulates wood dust exposure under the requirements for Particulates Not Otherwise Regulated (PNOR).",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "5c4ba0017d552ba5",
+  "context": "related information 1910.1000 table z-1, table z-1 limits for air contaminants. osha regulates wood dust exposure under the requirements for particulates not otherwise regulated (pnor). related information 1910.1200, hazard communication. related information state "
+ },
+ {
+  "id": "ms-isw",
+  "read": "https://www.mdeq.ms.gov/wp-content/uploads/2020/12/Industrial-Stormwater-General-Permit-Final.pdf",
+  "quote": "only upon receipt of written notification of approval of coverage by the Permit Board staff",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "ee44e8838fd4978c",
+  "context": "sociated with industrial activity under the terms and conditions of this permit only upon receipt of written notification of approval of coverage by the permit board staff. discharge of stormwater without written notification of coverage under this pe"
+ },
+ {
+  "id": "ga-air-permit",
+  "read": "https://epd.georgia.gov/air-protection-branch/air-branch-programs/permitting-program/permitting-program-frequently-asked",
+  "quote": "require facilities to obtain an Air Permit prior to beginning the construction or modification of any project that may result in air pollution",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "6879d25dac1df234",
+  "context": "s exempt, you must get an air permit. the georgia rules for air quality control require facilities to obtain an air permit prior to beginning the construction or modification of any project that may result in air pollution unless that project is exempt from obtaining a permit as specified in the rules"
+ },
+ {
+  "id": "tn-air-permit",
+  "read": "https://www.tn.gov/environment/permits/air/construction/non-title5.html",
+  "quote": "at least 120 days before starting construction for major sources, and at least 90 days in advance for minor sources",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "5898dab0ed3b7ea9",
+  "context": "ome what information must i provide? applicants must submit the following items at least 120 days before starting construction for major sources, and at least 90 days in advance for minor sources: construction permit application checklist - lists information that must be sub"
+ },
+ {
+  "id": "life:osha-injury-records",
+  "read": "https://www.osha.gov/recordkeeping",
+  "quote": "required to electronically submit certain injury and illness data once per year to OSHA from January 2 – March 2",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "a97bf19c536e98a9",
+  "context": "d illness data: establishments that meet certain size and industry criteria are required to electronically submit certain injury and illness data once per year to osha from january 2 – march 2. osha collects this work-related injury and illness data through the injury tra"
  }
 ]
