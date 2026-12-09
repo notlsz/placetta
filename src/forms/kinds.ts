@@ -240,6 +240,15 @@ export const KIND_FACTS: KindFact[] = [
 
   /* ------------------------------------------------ Furniture: states ------------------------------------------------ */
   {
+    // CARB's fact sheet for fabricators of finished goods (read 2026-12-08); the federal label (TSCA Title VI) is its own fact
+    id: "ca-carb-composite", kinds: ["furniture"], where: "CA", form: ["epa-tsca-import"], level: "state",
+    title: B("California's composite wood rule labels every finished good made for California", "加州复合木材法规要求销往加州的成品逐件贴标"),
+    text: B("Furniture made with hardwood plywood, particleboard or MDF for the California market carries the fabricator's name, the production date and a mark that the panels meet CARB's Phase 2 formaldehyde limits, on each piece or each box. CARB applies the rule to fabricators, importers and retailers of finished goods.",
+      "销往加州、含硬木胶合板、刨花板或中密度纤维板的家具，须在每件或每箱上标明制造商名称、生产日期，以及板材符合加州空气资源委员会（CARB）第二阶段甲醛限值的标识。CARB 的规定适用于成品的制造商、进口商和零售商。"),
+    agency: B("California Air Resources Board", "加州空气资源委员会（CARB）"),
+    proof: { quote: "Fabricators must label all finished goods produced for the California market to indicate they are made with complying products.", read: "https://ww2.arb.ca.gov/sites/default/files/classic/toxics/compwood/fabricatorfacts.pdf", checked: "2026-12-08" },
+  },
+  {
     id: "ca-prop65-furniture", kinds: ["furniture"], where: "CA", form: ["ca-bhgs-importer", "ca-bhgs-retail", "ca-cdtfa"], level: "state",
     title: B("Proposition 65: decide whether your furniture needs a warning", "65 号提案：判断家具是否需要警示"),
     text: B("Furniture can expose people to chemicals on California's Proposition 65 list: formaldehyde from composite wood and coatings, flame retardants in foam and fabric, phthalates in vinyl, PFOA and PFOS in stain-resistant upholstery. The business determines whether a warning is required before selling in California.",

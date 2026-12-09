@@ -5867,3 +5867,20 @@ it, are still changed rules, and a sentence the re-read never found is still lis
 
 **Rule.** When one of Placetta's readers finds a sentence and another gets only a script shell from the same page,
 the failure is about the reader, not the rule; the sentence is judged by the day it was found. A nightly listing names only what needs a person.
+## 2026-12-09: a furniture factory got none of a factory's permits
+
+**What happened.** In production since the sectors pass (Oct 23). A plan for a "furniture factory" in Los Angeles or
+North Carolina listed the import, label and sales filings and none of the plant's: no air permit for the finishing
+line, no industrial stormwater permit. The Dec 8 pass added North Carolina's air permit; it reached a plain "factory"
+and still not a furniture one. Found on Dec 9 by running the plan for the business the market doc was about.
+
+**Why.** Two rules, each right on its own. The sector needs left out `manufactures` for any furniture words, so that a
+furniture brand (which often contracts its production) would not get a plant's filings, and the segment sent every
+furniture business to retail or seller. Nothing told a brand from a plant, and no test ran a furniture plant.
+
+**Rules.**
+- A word that names a site (factory, plant, mill, production facility, 工厂) decides the site's filings, whatever the
+  goods are; a word that names a role (manufacturer, brand) does not (`PLANT` in `src/forms/sectors.ts`, `segmentOf`).
+- When a pass adds a filing for a kind of business, it runs the plan for that business by name and checks the filing
+  is in it.
+
