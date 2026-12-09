@@ -21,8 +21,10 @@ export type Finding = {
   /** a fix that is safe to propose as a code change on its own */
   safe?: { file: "registry"; form: string; field: "fee"; from: number | null; to: number; cite: string };
 };
-/** noted: the registry explains the fee (a note), so a different amount on the page is never a fix to make unread. */
-export type Proofed = { id: string; url: string; quote: string; checked: string; fee?: number | null; noted?: boolean };
+/** noted: the registry explains the fee (a note), so a different amount on the page is never a fix to make unread.
+ *  browser: the proof log (scripts/eval/proof-log.json) last saw the sentence in a browser or by WebFetch, because a
+ *  plain reader gets the page without it; checked is then that day. */
+export type Proofed = { id: string; url: string; quote: string; checked: string; fee?: number | null; noted?: boolean; browser?: boolean };
 export type Page = { status: number; text: string };
 
 const ENTITIES: Record<string, string> = { ndash: "-", mdash: "-", minus: "-", hellip: "...", sect: "§", para: "¶", euro: "€", pound: "£", cent: "¢", copy: "©", reg: "®", trade: "™", deg: "°", middot: "·", bull: "•", laquo: "«", raquo: "»", lt: "<", gt: ">", sbquo: "'", bdquo: "\"", prime: "'", times: "×", frac12: "½", shy: "", zwnj: "", zwj: "", ensp: " ", emsp: " ", thinsp: " ",
@@ -99,6 +101,15 @@ export function gatePage(html: string): boolean {
   return t.length < 3000 && GATE.test(t);
 }
 
+/** The proof log's verdict on each sentence (scripts/eval/proof-log.json, npm run proof:read): one it last saw only in a
+ *  browser or by WebFetch, because a plain reader gets the page without it, is marked browser and judged by that day
+ *  (the earlier of it and the proof's own), so sweepFinding never reads it as changed and flags it before it lapses. */
+export function browserSeen(log: { read: string; quote: string; checked: string; method?: string; found?: boolean }[]): (p: Proofed) => Proofed {
+  const seen = new Map<string, string>();
+  for (const e of log) if (e.found && /^(browser|webfetch)$/.test(e.method ?? "")) { const k = `${e.read}\n${e.quote}`; if (e.checked > (seen.get(k) ?? "")) seen.set(k, e.checked); }
+  return p => { const d = seen.get(`${p.url}\n${p.quote}`); return d ? { ...p, browser: true, checked: d < p.checked ? d : p.checked } : p; };
+}
+
 /** One rule against its page today. null: it holds, and was read recently enough. */
 export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 90): Finding | null {
   // a page that blocks robots (an "Access Denied" or a challenge) is unreachable, never a changed rule
@@ -129,15 +140,22 @@ export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 
     const head = quote.slice(0, Math.max(30, Math.floor(quote.length * 2 / 3)));
     // the same sentence punctuated, spaced or encoded another way is still the sentence
     const tight = squeeze(page.text), q = squeeze(p.quote);
-    if (!words.includes(head) && !(q.length >= 20 && tight.includes(q.slice(0, Math.max(20, Math.floor(q.length * 2 / 3))))))
-    // a page that hands a plain reader almost nothing and carries scripts draws itself in the browser: it can't be
-    // judged from here, so it is unreachable, not changed. Medium, so the nightly issue lists it for a person to open.
-    // (A short page with no script that no longer says it, "The program has ended.", is a changed rule.)
-    if (words.length < 1200 && /<script[\s>]/i.test(page.text)) return { kind: "unreachable", severity: "medium", source: p.url, subject: p.id, repro: `GET ${p.url} gave ${words.length} characters of words on ${today}: the page draws itself by script.`,
-      fix: "Read it in a browser. If a plain reader will never see it, point the proof at a page that states the rule in its HTML." };
-    else return { kind: "drift", severity: "high", source: p.url, subject: p.id,
-      repro: `The words Placetta quotes for ${p.id} ("${p.quote.slice(0, 120)}") are not on ${p.url} as read ${today}.`,
-      fix: `Re-read ${p.url}: if the requirement changed, update ${p.id} in the registry (form, fee, time, lines) with a new quote and date; if the page only moved, point the proof at the new page.` };
+    if (!words.includes(head) && !(q.length >= 20 && tight.includes(q.slice(0, Math.max(20, Math.floor(q.length * 2 / 3)))))) {
+      // a sentence the proof log saw only in a browser, on a page that draws itself by script: this reader never sees it,
+      // however long the page, so its absence here is not a change. Like a page that refuses this reader, it is flagged
+      // three weeks before it lapses. (Read as drift, Guangdong's portal turned the nightly red on 2026-12-08.)
+      if (p.browser && /<script[\s>]/i.test(page.text)) return age < staleDays - 21 ? null : { kind: "unreachable", severity: "medium", source: p.url, subject: p.id,
+        repro: `${p.url} draws the sentence by script, and a browser last saw it ${p.checked}: ${lapses > 0 ? `it stops being stated in ${lapses} days` : "it is no longer stated"}.`,
+        fix: `Open ${p.url} in a browser; if the sentence is still there, set its day in BROWSER_SEEN (scripts/eval/proof-read.py) and run npm run proof:read. If it moved, point the proof at the new page.` };
+      // a page that hands a plain reader almost nothing and carries scripts draws itself in the browser: it can't be
+      // judged from here, so it is unreachable, not changed. Medium, so the nightly issue lists it for a person to open.
+      // (A short page with no script that no longer says it, "The program has ended.", is a changed rule.)
+      if (words.length < 1200 && /<script[\s>]/i.test(page.text)) return { kind: "unreachable", severity: "medium", source: p.url, subject: p.id, repro: `GET ${p.url} gave ${words.length} characters of words on ${today}: the page draws itself by script.`,
+        fix: "Read it in a browser. If a plain reader will never see it, point the proof at a page that states the rule in its HTML." };
+      else return { kind: "drift", severity: "high", source: p.url, subject: p.id,
+        repro: `The words Placetta quotes for ${p.id} ("${p.quote.slice(0, 120)}") are not on ${p.url} as read ${today}.`,
+        fix: `Re-read ${p.url}: if the requirement changed, update ${p.id} in the registry (form, fee, time, lines) with a new quote and date; if the page only moved, point the proof at the new page.` };
+    }
   }
   if (p.fee != null && p.fee > 0) {
     const fees = feesOnPage(page.text);

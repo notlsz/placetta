@@ -1095,6 +1095,22 @@ async function storeTools() {
   ok(state(hu, /Food dealer/) === "renews within 60 days" && hu.needs_attention.find(n => /Food dealer/.test(n.what))?.date === day(30) && state(hu, /Assumed Name/) === "renews, date not on file",
     "Houston: the permit on file runs out within 60 days; an approval that renews with no date anywhere says so", hu.needs_attention.map(n => [n.what, n.state]));
   ok(fl.needs_attention[0].state === "expired" && hu.needs_attention[0].state === "renews within 60 days", "what expired and what renews soonest lead each store's list");
+  // what expired is one line ready to say, and asking never leaves it out: the production probe (2026-12-08, twice) got
+  // "Your answers to the 12 questions above decide what I prepare next" for this very check, the expired permit unnamed
+  const lost = chk.parsed!.expired as string[] | undefined;
+  ok(lost?.length === 1 && lost[0] === `Flushing: Food Service Establishment Permit expired on ${day(-10)} (10 days ago)` && /before anything else/.test(String(chk.parsed!.say_first)),
+    "check_stores hands back what expired as a line to say first: the store, the permit, its day", { expired: lost, say_first: chk.parsed!.say_first });
+  ok(hu.needs_attention.every(n => n.state !== "expired") && !lost?.some(l => /Houston/.test(l)), "a store with nothing expired has no such line");
+  const asked = await agent({ ws: base, svc, prompt: "Check every store we run against what its city requires, and tell me only what needs me.", script: [
+    () => ask(["check_stores", {}]),
+    () => ask(["ask_owner", { questions: [{ label: "Do you hold a Certificate of Occupancy for Flushing?", kind: "yesno" }] }]),
+    () => say("Flushing's Food Service Establishment Permit expired 10 days ago. 1 answer and I can start its renewal."),
+  ] });
+  const askNote = String(callNamed(asked, "ask_owner")[0].parsed!.note);
+  ok(/reads only what you write from here/.test(askNote) && /first say what you found or did/.test(askNote) && /what expired and on what day/.test(askNote) && /how many answers you need/.test(askNote),
+    "ask_owner answers that the reply is only the words after it: the finding first, then how many answers", askNote);
+  ok(/Asking never replaces the answer/.test(String(asked.bodies[0].system)) && /Never point at "the questions above"/.test(String(asked.bodies[0].system)), "her instructions say asking never replaces the answer");
+  ok(/expired 10 days ago/.test(textOf(asked)) && asked.reply?.asks?.length === 1, "the reply names what expired above the question's field", { text: textOf(asked), asks: asked.reply?.asks });
   ok(!badStore.ok && /No store "ghost"\. The stores are: st1 \(Flushing\), st2 \(Houston\)/.test(badStore.out), "a store that isn't there is said, with the stores that are", badStore.out);
   const sc = callNamed(r, "store_checks")[0].parsed!;
   ok((sc.checks as { state: string }[]).length > 0 && (sc.checks as { state: string }[]).every(c => c.state !== "pass") && Number(sc.failing) + Number(sc.warnings) === (sc.checks as unknown[]).length, "store_checks with only_problems: the warnings and fails, counted", sc);

@@ -168,8 +168,10 @@ const CONFIRMS = B("Odelia confirms the time with the agency", "Odelia 向机构
 const READ = "2026-10-18";
 const SRC_DOL = { label: "oui.doleta.gov", url: "https://oui.doleta.gov/unemploy/agencies.asp", quote: "Contacts for State UI Tax Information and Assistance", checked: READ };
 const SRC_SBA = { label: "sba.gov", url: "https://www.sba.gov/counseling/launch-your-business/", quote: "You’ll need to register your business, pay taxes, and get licenses and permits in the place you choose to locate your business.", checked: READ };
-/** California's plan approval rule (Health and Safety Code 114380), as Los Angeles County's page quotes it: statewide. */
-const SRC_CA_PLAN = { label: "publichealth.lacounty.gov", url: "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm", quote: "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food", checked: READ };
+/** California's plan approval rule (Health and Safety Code 114380), as Alameda County's plan check guide quotes it word for
+ *  word (the same sentence as ac-plan-check): statewide. Los Angeles County's page that quoted it is gone (2026-12-09), and
+ *  its new plan check page states the county's own steps, not the statute. */
+const SRC_CA_PLAN = { label: "health.alamedacountyca.gov", url: "https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/", quote: "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility.", checked: READ };
 /** Alameda County's plan check guide: the other local agencies a California build-out goes through. */
 const SRC_CA_LOCAL = { label: "health.alamedacountyca.gov", url: "https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/", quote: "Other agencies including local building, fire, zoning and sanitation districts may have jurisdiction over various aspects of a project.", checked: READ };
 /** Los Angeles County: the city's building and safety office approves a food facility's plans after the county. */
