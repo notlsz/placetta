@@ -39,6 +39,7 @@ import { NEWENGLAND_FORMS, applyNewEngland } from "./states/newengland";
 import { SOUTH_FORMS } from "./states/south";
 import { SHEET_PAPERS } from "./sheetPapers";
 import { STANDING } from "./foreignStanding";
+import { servedOut } from "./served";
 
 /* The official forms library: the real government forms, by number, with the agency, how it's filed, the official
    links and fee, and (for the forms Placetta fills) the fields line by line as printed. Sources are the agencies' own
@@ -947,7 +948,10 @@ export const formById = (id: string) => FORMS.find(f => f.id === id);
 const CLIENTS = /\b(?:for|serving|helping|that (?:serves?|helps?)|who (?:serves?|helps?))\s+(?:(?!,|;| and (?:a|an|also|our|we|it|sells?|selling)\b| plus\b| as well as\b).)*|\b(?:software|e-?commerce|retail|product|import|wholesale|manufacturing|distribution)\s+(?=(?:consult\w*|accounting|bookkeeping|law|legal|recruit\w*|staffing|insurance|tax)\b)|(?:零售|电商|产品|进口|批发|商品|贸易)(?=咨询|代账|代理记账|会计|律师|猎头|翻译|保险代理)|\bsales tax\b|(?:为|给)[^，,；;。]*?(?:提供|做)/gi;
 const SERVICE_FIRM = /\b(?:law (?:firm|office|practice)s?|attorneys?|lawyers?|legal services|accounting|accountants?|cpa|bookkeep\w*|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|consult(?:ing|ancy|ancies|ants?)|recruit(?:ing|ment|ers?)|staffing|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|marketing|advertising|translation|translators?|tutor(?:s|ing)?|(?:it|hr|payroll) services|agency|agencies)\b|律师|会计|代账|代理记账|咨询|猎头|翻译|营销|广告|保险代理/i;
 /** The words that say what a business itself does and sells, without whom it serves (CLIENTS). */
-export const ownWords = (what: string) => SERVICE_FIRM.test(what) ? what.replace(CLIENTS, " ") : what;
+export const clientsOut = (what: string) => SERVICE_FIRM.test(what) ? what.replace(CLIENTS, " ") : what;
+/** The same, and the clients a line names before the service ("Pharmacy consulting", "Restaurant accounting", 药房咨询:
+ *  servedOut, src/forms/served.ts): what the business is, for its trade, its food and its drink. */
+export const ownWords = (what: string) => servedOut(clientsOut(what));
 
 /** What kind of business it is, from what it sells. */
 /** Goods for a kitchen or a home that a food word sits inside of ("kitchen", "restaurant", "tea" in "teak"). */

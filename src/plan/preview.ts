@@ -8,7 +8,7 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { BAR_NOT_PLACE, DISH_BAR, POURS, SERVICE_BAR, SOFT_BAR, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, DISH_BAR, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -289,12 +289,13 @@ const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-fr
  *  license and an alcohol dealer registration). Read out before the alcohol words, so a wine bar that also sells glasses
  *  still pours. */
 const DRINKWARE = /\b(?:wine|beer|cocktail|bar|whiske?y|liquor|spirits?|sake|taproom|saloon|pub|brewery)\s+(?:racks?|glass(?:es|ware)?|stemware|shakers?|stools?|cabinets?|carts?|furniture|tables?|signs?|openers?|fridges?|chillers?|decanters?|aerators?|labels?|accessories|tours?)\b|\b(?:wine|beer|cider|mead)[- ]?(?:making|brewing) (?:kits?|suppl(?:y|ies)|equipment)\b|\b(?:cocktail|bar|taproom|saloon|pub|brewery) (?:suppl(?:y|ies)|equipment|tools)\b|\bhome ?brew(?:ing)? (?:suppl(?:y|ies)|shops?|stores?|equipment|kits?)\b/gi;
-export const sellsAlcohol = (what: string) => { const t = what.replace(DRINKWARE, " "); return ALCOHOL.test(t) && !NO_ALCOHOL.test(t); };
+// a firm that serves a bar or a brewery pours nothing itself: "Bar accounting", "Brewery law firm" (ownWords)
+export const sellsAlcohol = (what: string) => { const t = ownWords(what).replace(DRINKWARE, " "); return ALCOHOL.test(t) && !NO_ALCOHOL.test(t); };
 /** What it is says it sells food or drink from a vehicle or cart: "food truck", "taco truck", "coffee cart", "餐车". Until
  *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building; and
  *  the meals a truck is named for (EATS, src/forms/registry.ts): a burrito, birria or halal truck or cart got no food step. */
 export const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\b(?:burritos?|birria|halal|elotes?|lobster rolls?|po['’]?[- ]?boys?|pupusas?|poutine|bao|tortas?|paletas?|shaved? ice|snow ?cones?|kettle ?corn|lemonade|pierogi(?:es|s)?|teriyaki|bento|gyros?|falafel|tamales?|arepas?|empanadas?|seafood|fried chicken|chicken wings?|wings|ramen|sushi|poke|pho|grilled cheese|cheesesteaks?|frozen yogh?urt|fro-?yo|fish (?:and|&) chips|donuts?|doughnuts?|cupcakes?|cookies?|bagels?|sandwich(?:es)?|salads?|soups?|tacos|mac (?:and|&) cheese|kebab|shawarma|bubble waffles?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
-export const mobileFood = (what: string) => MOBILE.test(simp(what));
+export const mobileFood = (what: string) => MOBILE.test(ownWords(simp(what)));
 /** What it is says it is run from the owner's own home: "home bakery", "cottage food", "cakes from my home", "home-based
  *  consulting", "graphic designer working from home", "家庭烘焙", "私房蛋糕", "在家办公". Until Dec 9 a home baker in Houston
  *  was told to get a buildout permit and a certificate of occupancy, and so was a freelancer working from home. A
@@ -315,7 +316,10 @@ export const atHome = (what: string) => { const w = simp(what); return AT_HOME.t
  *  A business that names goods besides ("consulting and equipment sales", "tutoring and books") still sells goods. */
 const SERVICES_ONLY = /\b(?:law (?:firm|office|practice)s?|attorneys?(?: at law)?|lawyers?|legal services|accounting (?:firm|practice|services|office)s?|accountants?|cpa(?: firm)?|bookkeep(?:ing|ers?)|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|(?:management |business |strategy |hr |it )?consult(?:ing|ancy|ancies|ants?)\b|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm)|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|real estate (?:agency|agents?|brokerage|brokers?|office)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?\b)|律师事务所|律所|会计事务所|会计师事务所|代账|代理记账|咨询公司|咨询服务|管理咨询|猎头|保险代理|房产中介|地产中介|翻译公司|补习|家教/i;
 const SELLS_GOODS = /\b(?:\w*(?<!work|photo)shops?|\w*stores?|retail\w*|boutiques?|sells?|selling|sales|products?|goods|supplies|equipment|merchandise|(?:text|note|work|e|story|comic|cook|picture)?books?|software|apps?|e-?commerce|online store|import\w*|wholesal\w*|distribut\w*|manufactur\w*|food|restaurants?|cafe|bakery)\b|商店|门店|零售|销售|产品|商品|批发|进口|餐|店|卖|售/i;
-export const servicesOnly = (what: string) => { const w = simp(what); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(ownWords(w)); };
+// what it sells keeps the clients named before the service: a "Restaurant consulting" firm may sell a kitchen's
+// equipment, so it keeps a shop's steps (LESSONS 2026-12-09 "a law firm was told to get a seller's permit": a service
+// that may sell goods keeps its steps), where its trade, its food and its drink leave them out (ownWords)
+export const servicesOnly = (what: string) => { const w = simp(what); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(clientsOut(w)); };
 /** A step that already permits a vehicle or a pitch: where the library lists one, the row naming who to ask is left out. */
 const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;
 /** What it is says it bakes bread, cakes or pastry for sale. */
@@ -414,6 +418,8 @@ function generic(g: GenericRow, today: string): Application {
  *  food too (FDA registers it; CPSC's certificate isn't for it). Whole words, and never a furniture brand: "teak", a
  *  "coffee table" or a "tea cabinet" isn't food. The instant plan and find_official_forms read it the same way. */
 export function dealsInFood(what: string, segment: Segment = segmentOf(what)): boolean {
+  // a firm that serves restaurants sells no food: "Restaurant accounting", "Bakery law firm" (ownWords)
+  what = ownWords(what);
   if (onlyNamesFood(what, part => foodWords(part, segmentOf(part)))) return false;
   return foodWords(what, segment);
 }
@@ -461,6 +467,8 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   what = simp(what);
   const today = o.today ?? daysFromNow(0);
   const segment = segmentOf(what);
+  // what it is, without the clients a service firm names: "Furniture store consulting" sells no furniture (ownWords)
+  const own = ownWords(what);
   const food = dealsInFood(what, segment);
   // a food truck or cart has no premises to build out or put a sign on
   const mobile = mobileFood(what);
@@ -479,7 +487,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(what),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -869,12 +877,12 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // while its official quote is current; it goes on the row it bears on (the permit to open, the plan review, the build-out)
   // (food kinds only for a food business; furniture's for a showroom or an importer, but not a warehouse, which stores
   // goods it doesn't label or sell; a furniture plant is a warehouse-path site that makes and labels them, so it keeps them)
-  const kinds = kindsOf(what).filter(k => segment === "restaurant" || ((segment !== "warehouse" || (!!needs.manufactures && FURNITURE_KINDS.includes(k))) && (FURNITURE_KINDS.includes(k) || SECTOR_KINDS.includes(k))));
+  const kinds = kindsOf(own).filter(k => segment === "restaurant" || ((segment !== "warehouse" || (!!needs.manufactures && FURNITURE_KINDS.includes(k))) && (FURNITURE_KINDS.includes(k) || SECTOR_KINDS.includes(k))));
   const withheld: string[] = [];
   const near: Record<NonNullable<KindFact["about"]>, Role[]> = { food: ["food", "plan", "license"], plan: ["plan", "building", "food"], building: ["building", "plan", "food"], license: ["license", "food"] };
   // a fact about buying or leasing the site itself (CFIUS, a state's land rule for a foreign buyer) holds for a
   // furniture warehouse too: it buys or leases land like any other segment
-  const siteKinds = segment === "warehouse" ? kindsOf(what).filter(k => FURNITURE_KINDS.includes(k)) : [];
+  const siteKinds = segment === "warehouse" ? kindsOf(own).filter(k => FURNITURE_KINDS.includes(k)) : [];
   const siteFacts = siteKinds.length ? kindFactsAt(siteKinds, places, needs).filter(k => k.site) : [];
   const facts: PlanFact[] = [...kindFactsAt(kinds, places, needs), ...siteFacts.filter(k => !kinds.some(x => k.kinds.includes(x)))].flatMap(k => {
     const seen = proofCurrent(k.proof, today);
@@ -921,7 +929,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const layers: Record<Level, number> = { federal: 0, state: 0, county: 0, city: 0 };
   for (const a of apps) layers[a.level]++;
   // beyond the permits to open: the conditional filings, the labels, the workplace rules and what an agency decides
-  const have = haveOf(what, segment, needs, { manufactures: o.manufactures, online: o.online, mobile, home: fromHome });
+  const have = haveOf(own, segment, needs, { manufactures: o.manufactures, online: o.online, mobile, home: fromHome });
   const also = alsoFor({ places, segment, have, today });
   return {
     apps, deadlines, projectedOpen, segment, food, country, places, local: info.local,

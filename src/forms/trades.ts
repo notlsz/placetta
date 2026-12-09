@@ -2,6 +2,7 @@
 // federal licences are data in tradeData.ts, kept apart so Odelia's server copy carries them packed (LESSONS
 // 2026-12-09 "the seven bug-hunt fixes put Odelia's server function over its size line").
 import { TRADES, type TradeKey } from "./tradeData";
+import { servedOut } from "./served";
 export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tradeData";
 
 /** A maker, a brand, a supplier, a wholesaler, a school, a software firm or a marketing agency for a trade is not the trade. */
@@ -9,8 +10,9 @@ const NOT_TRADE = /(?<!\b(?:nursery|after) |\b(?:pre|after)-)\bschools?\b|\b(?:m
 
 /** The licensed trades a business line names. */
 export function tradesOf(what: string): TradeKey[] {
-  const w = (what || "").trim();
-  if (!w || NOT_TRADE.test(w)) return [];
+  // the trade a firm serves isn't its own: "Pharmacy consulting", "Hotel cleaning service" (servedOut)
+  const w = servedOut((what || "").trim());
+  if (!w || NOT_TRADE.test(what)) return [];
   return TRADES.filter(t => t.re.test(w) && !t.not?.test(w)).map(t => t.key);
 }
 

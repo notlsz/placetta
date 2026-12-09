@@ -7435,3 +7435,150 @@ are on the build's MUST_PACK list, so they fail the build if they ever stop pack
 - Before pushing a change that adds rows Odelia's server reads, compare the functions job's agent-run line with main's;
   where deno is missing, check the new file against the packer's test (16 KB, imports, exports, plain data) and say the
   size wasn't measured.
+## 2026-12-09: the license report counted every unassigned license in every location, and was titled with the sign-up line
+
+**What happened.** The founder's workspace has two stores and applications no store lists. The report put every
+unlisted application in each store's report, so Newport and Instructional Intelligence each showed 18 and all
+locations 19, an Irvine city permit appeared in the San Francisco report, and nothing added up. Its title was
+`ws.business`, the first sign-up line ("Hot pot restaurant in Irvine"), for every location. In the bar, the language
+switch wrapped into a column beside a stretched location picker, and "All locations" read as an empty field because
+its value was "".
+
+**Why.** "Not listed by a store" was read as "belongs to every store". The sample's stores list all their applications,
+so the bench never had an unlisted city permit, and no test compared a location's count with the whole business's.
+
+**Rules.**
+- Every license belongs to exactly one place: a store, the company (federal and state, filed once), or no location yet
+  (`partOf` in `src/report.ts`). The locations, the company and the unplaced add up to all locations, and
+  `test:incumbents` checks that sum.
+- A report is titled with what it is about: the location, or the company's legal name. A workspace's name may be a
+  description someone typed at sign-up.
+- A picker value that means a choice ("every location") is never "": the picker shows "" as a placeholder.
+- A segmented control in a bar never wraps (`flex-wrap: nowrap`); the bar gives up space somewhere else.
+
+## 2026-12-09: a pharmacy consultant was told to get a pharmacy licence
+
+**What happened.** A firm named for whom it serves was planned as its clients' business. "Pharmacy consulting" got the
+state board's pharmacy licence and DEA's registration, "Gun shop accounting" ATF's firearms licence, "Funeral home law
+firm" the funeral licence, "Bar accounting" and "Brewery bookkeeping" a liquor licence, a health permit and TTB's dealer
+registration, "Nail salon consulting" a salon's establishment licence, and 药房咨询公司 and 餐厅会计事务所 the same.
+Measured on eff77eb64: 1,422 of 1,872 "<trade> <service>" lines took the trade's licence, 141 of 238 food and drink
+service lines took food or liquor steps, and 2,317 of 5,985 such plans in seven cities matched the service alone.
+
+**Why.** The trade, sector, food and drink readers looked for the trade's word anywhere in the line, so "pharmacy" in
+"Pharmacy consulting" read as a pharmacy. The earlier fix (`clientsOut`, "an accountant for restaurants got a health
+permit") only cut clients written after the service ("for restaurants", "serving importers"); in English, Chinese and
+German they are more often written before it, as one noun.
+
+**The fix.** `servedOut` (`src/forms/served.ts`) reads a line whose last words are a service (consulting, accounting,
+law firm, cleaning, marketing, staffing, software and 45 more, with their firm words after them) as that service alone,
+and the same in Chinese (药房咨询公司), German (Apothekenberatung) and after "para", "pour", "per", "für" in Spanish,
+French, Italian, Portuguese and German. Where the business is ("in Houston, TX", ", Miami") stays. `tradesOf`,
+`sectorNeeds`, `smokes`, `dealsInFood`, `sellsAlcohol`, `mobileFood` and the plan's product, furniture, bakery, kind and
+have-already readers read through it. What it sells still reads the whole line (`servicesOnly` uses `clientsOut`): a
+consultant for restaurants may sell a kitchen's equipment, so California's seller's permit stays where it did. After:
+0 of 1,872 and 0 of 238, and 5,985 of 5,985 plans match the service alone but for that permit. 6,180 ordinary lines in
+three cities and 744 more in five plan as before, except "Bar consulting" and six "<drink> app" lines, which no longer
+take a liquor licence.
+
+**Rules.**
+- A line that joins two businesses keeps both ("Pharmacy and consulting", "Bar and restaurant consulting", "B&B
+  consulting"): `servedOut` reads a client only when nothing joins it to the service.
+- A trade whose own name holds a service word is that trade ("Dental cleaning", "Insurance agency", "Car wash",
+  "Pharmacy services"): the service word must be the line's last, after a client with no service in it.
+- A reader of what a business is, a new one included, reads `ownWords(what)`, not the line as written.
+- A pattern run on what a person typed is bounded: `servedOut` collapses spaces, reads 120 characters at most and skips a
+  question; its property reads 200,000 characters in under a second (the first version took 1.6 s on 64,000 spaces).
+
+## 2026-12-09: the Licenses overview said a license's status twice (caught before any push)
+
+**What happened.** The overview the founder asked for (執照 狀態 費用 下一步: license, status, fee, next step), read row
+by row before it shipped: a license not started showed "Not started" in its status and "Not started" again as its next
+step; an issued one said "Approved" twice; a denied one said "Your answers are in" beside the agency's no.
+
+**Why.** The next step was written for the old list, which had no status column, so it named the state. A new column
+took that job and the old words stayed.
+
+**Rule.** Each column of a row says what no other column says: the status the state, the next step the action and who
+takes it. When a column is added, every other column's words are read again for what it now repeats. A denied license's
+next step is to fix and file again, or appeal, never a line about the answers.
+
+## 2026-12-09: a sixth story left one tile alone in each story's related row, and one tab alone on a phone (caught before any push)
+
+**What happened.** The Blankspace case study made six customer stories. Every story page showed "every other story"
+as related, two to a row on a tablet and on a desktop under 1200 pixels, so five tiles left the last one alone; at 1200
+and wider there was no rule for five at all. On /more.html at 375 pixels the case tabs wrap two to a row, and the
+seventh, the example plans, sat alone at half width.
+
+**Why.** Both rows took their count from the data. They were laid out for the counts of the day (four related, six
+tabs), and adding an item changed their shape where no one was looking.
+
+**The guards.** `npm run test:seo` "every customer story is on one template, with a full related row": every page under
+site/customers/ has the cover, the facts, the challenge, the plan and a related row of exactly four (it fails with five).
+Story pages now show the next four stories in /customers' order (`RELATED`, scripts/seo/stories.mjs). The case tabs on
+a phone are all the same width, and an odd last tab takes its row alone at full width (site/landing.css: /more.html is
+built from the landing page, so a rule written into site/more.html's head is dropped by the next build).
+
+**Rules.**
+- A row drawn from data has a count that fills its rows at every width, or a rule for the last row. "All the others"
+  is not a count.
+- When a pass adds an item to a list, it looks at every place that list is drawn, at 375, 768 and 1280.
+
+## 2026-12-09: the QA walk looked for a Stores list, a Home section and a first-visit tour that had all changed (caught before any push)
+
+**What happened.** Run whole to check that everything in Odelia works, the walk reported Stores with no stores, Home
+with no replay link, no cost breakdown and no monthly numbers, a tour that didn't start, a sidebar with no More and a new
+workspace with no starter chips. None was a fault in the app. Stores' rows became `button.store-row` (Dec 4); Home
+became the simple Home, its More section off with `CLASSIC_HOME` (Dec 3); the tour stopped opening on its own (Nov 1);
+the sidebar's More is off (`SIDE_MORE`); a first run floats no chips over its one action. The fit check's two store
+pages had been "nothing to open, skipped" since Dec 4, so no store page was measured for five days.
+
+**Why.** The walk ran only when someone ran it, and the commits that changed those screens didn't touch it. Round 2's
+rule (change a screen's flow in the same commit) is a habit, and the habit missed.
+
+**The guards.** `npm run test:qa:sample` builds and serves the sample app itself and walks its flows in English and
+Chinese at 1280 and 390; it runs every night in the flow walk (.github/workflows/flows-nightly.yml), so a flow that no
+longer finds its screen fails the night it stops and opens the issue the fixing task reads. The flows walk today's
+screens: the simple Home's win, full list, working line and quick starts; Stores' rows and each store's page; the tour
+from Settings; the first filing starting on Approve, as it does for a paid workspace (the preview opens every
+workspace as paid), where the walk still asked for the plans sheet. The fit check opens store pages from the rows again. Vercel's own script, which a folder server answers
+with 404 on every page, is no longer a finding, and a word with an accent (Español) counts as one word. The walk then
+found two real faults: the Stores map's cities in English on the Chinese page (the next lesson), and the preview's
+missing audit export, whose error showed as "audit_export" in a toast (src/cloud/preview.ts answers it now).
+
+**Rules.**
+- A check that runs only when someone runs it is not a check: a walk the product leans on runs on a schedule.
+- A flow that can't find its screen is read against the app's code before it is called a fault of either.
+
+## 2026-12-09: the Stores map named its cities in English on the Chinese page
+
+**What happened.** In production. With two stores in one city, the Stores map's marker read "2 New York" in Chinese,
+and its card's heading "New York". Found by the QA walk's Chinese pass, once the walk could find the Stores page again.
+
+**Why.** The map placed each store by the city table in src/geo/places.ts, whose rows carry the Chinese spellings it
+reads addresses by (纽约, 香港), and then showed the table's English key. Nothing named a city for the reader.
+
+**The guard.** `cityName` (src/geo/places.ts) names a table city in the reader's language: its first spelling in
+Chinese characters on the Chinese page, as written otherwise, and a city the table doesn't hold as written. The map's
+markers, their labels and the card use it. `test:lessons` "places: a city the map's table names in Chinese is shown in
+Chinese on the Chinese page".
+
+**Rule.** A table that reads names in two languages also says them in two: whatever it shows, it shows in the reader's.
+
+## 2026-12-09: Settings opened the category under a still pointer, not the section a button asked for
+
+**What happened.** In production since round 2's hover-to-select (cf211f508, this morning). On the locked filing queue,
+"Set up two-step sign-in" opens Settings at Security. In Chinese the list's Connections row drew exactly where the
+button had been, under the pointer, and 70 ms later Connections replaced Security: the code box never showed. Found by
+the QA walk's staff flow in Chinese; in English the rows sat elsewhere and it passed.
+
+**Why.** A row armed its rest on pointerenter, and the browser sends pointerenter when a row is drawn under a pointer
+that hasn't moved. The rule written for this ("a row the page scrolls under a still pointer opens nothing") checked
+movement only on pointermove, and an arrival was taken as a move.
+
+**The guard.** src/pointerMoved.ts: a row opens only when the pointer moved onto it, a move compared with where the
+pointer was before it and an arrival with where it is, from a page-wide tracker. `test:lessons` "hover: a row drawn or
+scrolled under a still pointer never opens; one the pointer moves onto does"; the QA walk's staff flow (Chinese and
+English, 1280 and 390) reaches the code box, and its Settings flow still opens a rested row and only the last of a sweep.
+
+**Rule.** Whatever selects on hover selects on the pointer's own movement, never on what the page puts under it.
