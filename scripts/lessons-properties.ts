@@ -18,6 +18,8 @@ import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, placesOf, segmentOf } from "../src/forms/registry";
 import { atHome, dealsInFood, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf } from "../src/plan/preview";
+import { servedOut } from "../src/forms/served";
+import { tradesOf } from "../src/forms/trades";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
@@ -40,6 +42,8 @@ import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
 import { hantDoc } from "../src/hantText";
 import { ABROAD_CITIES, allCountries, anyCountry, countryNamed, regionOf } from "../src/geo/allCountries";
+import { cityName } from "../src/geo/places";
+import { movedHere } from "../src/pointerMoved";
 import { CITY_SITES } from "../src/forms/citySites";
 import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
@@ -1855,6 +1859,20 @@ forEvery("documents: an employer registration is about staff, the employer ident
       if (!(p.includes("LOU") && !p.includes("CA") && stateOf(l) === "LA" && s?.state === "LA" && readPart(l).where === `${N}, LA` && readPart(`${N}, LA 70112`).where === `${N}, LA`)) return `${l} -> ${p.join(" ")} | ${stateOf(l)} | ${s?.where ?? "no start"}`;
       return (stateOf(`${N}, LA 90291`) === "CA" && placesOf(`${N}, LA 90291`).includes("CA")) || `${N}, LA 90291 -> ${stateOf(`${N}, LA 90291`)}`;
     });
+  // Dec 9 (LESSONS, "Settings opened the category under a still pointer"): a row that selects on hover opens only when
+  // the pointer moved onto it; one drawn or scrolled under a pointer that hasn't moved never does
+  forEvery("hover: a row drawn or scrolled under a still pointer never opens; one the pointer moves onto does",
+    [[3, 7], [0, 0], [412.5, 96], [1279, 799]] as const,
+    ([x, y]) => {
+      const at = { x, y }, away = { x: x + 40, y: y + 12 };
+      const still = !movedHere("pointerenter", x, y, null, at) && !movedHere("pointermove", x, y, at, at) && !movedHere("pointerenter", x, y, null, null) && !movedHere("pointermove", x, y, null, at);
+      const moved = movedHere("pointerenter", x, y, away, away) && movedHere("pointermove", x, y, away, at);
+      return (still && moved) || `(${x}, ${y}): still ${still}, moved ${moved}`;
+    });
+  // Dec 9 (LESSONS, "the QA walk looked for ..."): the map's store markers said "New York" on the Chinese page
+  forEvery("places: a city the map's table names in Chinese is shown in Chinese on the Chinese page, as written in English, and a city it doesn't hold as written",
+    [["New York", "纽约"], ["Hong Kong", "香港"], ["San Jose", "圣何塞"], ["Macau", "澳门"], ["Sacramento", "Sacramento"], ["Springfield", "Springfield"]] as const,
+    ([city, zh]) => (cityName(city, true) === zh && cityName(city, false) === city) || `${city} -> ${cityName(city, true)} / ${cityName(city, false)}`);
   forEvery("places: Los Angeles said alone (LA, L.A., DTLA, Downtown LA) is the City of Los Angeles in the registry and at sign-up", [
     ["LA", ""], ["L.A.", ""], ["DTLA", ""], ["Downtown LA", ""], ["Bakery in LA", "Bakery"], ["We're opening a bakery in L.A.", "Bakery"], ["Food truck in DTLA", "Food truck"], ["Nail salon near LA", "Nail salon"],
     ["Opening a taco truck in downtown LA", "Taco truck"]] as const,
@@ -2415,6 +2433,45 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("places: a county named alone (LA County, Los Angeles County, CA, 洛杉矶县) is the county with California's steps, never the City of Los Angeles",
     ["LA County", "Los Angeles County, CA", "Unincorporated Los Angeles County, CA", "洛杉矶县"], x => {
       const codes = placesOf(x); return (codes.includes("LAC") && codes.includes("CA") && !codes.includes("LA")) || `${x}: ${codes.join(",")}`; });
+}
+
+// 2026-12-09: a firm named for whom it serves ("Pharmacy consulting", "Bar accounting", "Hotel cleaning service", 药房咨询公司,
+// "Consultoría para restaurantes") took that trade's licence, food steps and liquor licence: 1,422 of 1,872 such trade
+// lines and 141 of 238 food and drink lines on eff77eb64. What a firm serves comes off before its trade, its sector, its
+// food and its drink are read (servedOut, src/forms/served.ts); a line that joins two businesses keeps both.
+{
+  const SERVED: [string, string][] = [
+    ["Pharmacy consulting", "consulting"], ["Restaurant accounting in Houston, TX", "accounting in Houston, TX"], ["Pharmacy consulting, Miami", "consulting, Miami"],
+    ["Hotel staffing agency", "staffing agency"], ["Gun shop accounting", "accounting"], ["Funeral home law firm", "law firm"], ["Restaurant consulting firm (Miami)", "consulting firm (Miami)"],
+    ["纽约药房咨询公司", "咨询公司"], ["餐厅会计事务所", "会计事务所"], ["Consultoría para restaurantes en Madrid", "Consultoría"], ["Nettoyage d'hôtels", "Nettoyage"],
+    ["Consulenza per ristoranti", "Consulenza"], ["Consultoria para farmácias", "Consultoria"], ["Beratung für Apotheken", "Beratung"], ["Apothekenberatung", "beratung"]];
+  forEvery("served: a firm named for whom it serves is read as its service, in English, Chinese, Spanish, French, Italian, Portuguese and German; where it is stays as written", SERVED,
+    ([w, want]) => servedOut(w) === want || `"${w}" read as "${servedOut(w)}"`);
+  forEvery("served: a line that joins two businesses, or a business whose own name holds a service word, is read as written and keeps its trade", [
+    "Pharmacy and consulting", "Pharmacy, consulting", "Pharmacy with consulting services", "Bar and restaurant consulting", "B&B consulting", "Dental cleaning",
+    "Insurance agency", "Travel advisor", "Car wash", "Pharmacy services", "律师事务所", "Reinigung", "Bakery in San Juan, PR"], w => {
+    const t = tradesOf(w);
+    return (servedOut(w) === w && (!/^Pharmacy/.test(w) || t.includes("pharmacy"))) || `"${w}" read as "${servedOut(w)}", trades ${t.join(",") || "none"}`; });
+  const PAIRS: [string, string, string][] = [
+    ["Pharmacy consulting", "Consulting", "Pharmacy"], ["Gun shop accounting", "Accounting firm", "Gun shop"], ["Daycare marketing agency", "Marketing agency", "Daycare"],
+    ["Bar accounting", "Accounting firm", "Bar"], ["Restaurant consulting firm", "Consulting firm", "Restaurant"], ["Hotel cleaning service", "Cleaning service", "Hotel"],
+    ["Nail salon consulting", "Consulting", "Nail salon"], ["Vape shop marketing", "Marketing", "Vape shop"], ["Funeral home law firm", "Law firm", "Funeral home"],
+    ["Brewery bookkeeping", "Bookkeeping", "Brewery"], ["Bakery insurance agency", "Insurance agency", "Bakery"], ["Food truck consulting", "Consulting", "Food truck"],
+    ["Auto repair shop accounting", "Accounting firm", "Auto repair shop"], ["Liquor store consulting", "Consulting", "Liquor store"],
+    ["药房咨询公司", "咨询公司", "药房"], ["餐厅会计事务所", "会计事务所", "餐厅"], ["Consultoría para restaurantes", "Consultoría", "Restaurante"], ["Apothekenberatung", "Beratung", "Apotheke"]];
+  // California's seller's permit stays where the line names a shop it may sell for (LESSONS 2026-12-09 "a law firm was told
+  // to get a seller's permit"), so it isn't compared
+  const plan = (w: string, where: string) => previewPlan(w, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id).filter(x => x !== "ca-cdtfa").sort().join(" ");
+  forEvery("served: a firm that serves a pharmacy, a gun shop, a bar, a brewery, a hotel, a salon or a restaurant plans as its service alone, with none of its clients' licences, food or liquor steps, in the US and in London",
+    PAIRS.flatMap(p => ["Houston, TX", "Brooklyn, NY", "Los Angeles, CA", "London, UK"].map(where => [...p, where] as const)), ([line, svc, trade, where]) => {
+      const a = plan(line, where), b = plan(svc, where);
+      const extra = a.split(" ").filter(x => !b.split(" ").includes(x)), less = b.split(" ").filter(x => !a.split(" ").includes(x));
+      return (a === b) || `${line} at ${where} (${trade}'s own plan ${plan(trade, where) === b ? "is the same" : "differs"}): +${extra.join(",")} -${less.join(",")}`; });
+  forEvery("served: a long text or a question is read as written, and a 200,000-character line is read in under a second", [
+    ["Pharmacy consulting? " + "x".repeat(20), null], ["Which restaurant accounting firm should I hire for my pharmacy consulting business in Houston, Texas, next to the medical center", null],
+    ["pharmacy" + "a".repeat(200000) + " consulting", null], ["pharmacy" + " ".repeat(200000) + "consulting", "consulting"]] as const, ([w, want]) => {
+    const t0 = performance.now(), r = servedOut(w), ms = performance.now() - t0;
+    return (r === (want ?? w) && ms < 1000) || `${w.slice(0, 40).trim()}…: read as "${r.slice(0, 40)}", ${Math.round(ms)} ms`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

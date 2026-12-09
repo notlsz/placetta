@@ -392,6 +392,19 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
       return json(n);
     }
     case "paywall_status": return json({ paid: !unpaid(), grace_until: null });
+    // the whole audit trail for owners and admins, the export recorded first, as public.audit_export does (Dec 9: the
+    // preview answered "Not in the preview", and Settings showed "audit_export" in its toast)
+    case "audit_export": {
+      const ws = String(body.ws);
+      if (!isAdmin(ws, c)) return pgErr("Only an owner or admin can export the audit trail.");
+      const from = typeof body.p_from === "string" ? Date.parse(body.p_from) : NaN, to = typeof body.p_to === "string" ? Date.parse(body.p_to) : NaN;
+      audit(ws, c.sub, "you", "Exported the audit trail", "导出了审计记录", { en: "Audit trail (CSV)", zh: "审计记录（CSV）" });
+      save();
+      const bi = (v: unknown, k: "en" | "zh") => (v && typeof v === "object" ? (((v as Row)[k] as string | undefined) ?? null) : null);
+      return json(t("audit_log").filter(r => r.workspace_id === ws && (isNaN(from) || Date.parse(String(r.created_at)) >= from) && (isNaN(to) || Date.parse(String(r.created_at)) < to))
+        .map(r => ({ id: r.id, created_at: r.created_at, actor: r.actor, actor_email: r.actor_id ? userOf(String(r.actor_id))?.email ?? null : null,
+          action_en: bi(r.action, "en") ?? "", action_zh: bi(r.action, "zh"), object_en: bi(r.object, "en"), object_zh: bi(r.object, "zh"), detail_en: bi(r.detail, "en"), detail_zh: bi(r.detail, "zh") })));
+    }
     default: return (await moreRpc(fn, body, c, kit())) ?? (await trustRpc(fn, body, c, kit())) ?? pgErr(`Not in the preview: ${fn}`, "PGRST202", 404);
   }
 }

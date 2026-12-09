@@ -5,6 +5,7 @@
 import type { Needs } from "./registry";
 import { FURNITURE } from "./furniture";
 import { tradeNeeds, type TradeKey } from "./trades";
+import { servedOut } from "./served";
 export { SECTOR_FORMS, NY_AEB_APPLY, WA_FEES, FDA_DEVICE, FDA_DEVICE_WHO } from "./sectorForms";
 
 // What the words of a business say about the sector filings (the intake and the agent's tool can say it outright too).
@@ -35,7 +36,7 @@ const NOT_RETAIL = /\b(?:makers?|manufactur\w*|factor(?:y|ies)|plants?|farms?|gr
 /** What a business says it sells to smokers of tobacco and vapes: a smoke shop both, a vape shop vapes, a cigar lounge
  *  tobacco; a maker, a wholesaler or a service neither (NOT_RETAIL). */
 export function smokes(what: string): { tobacco: boolean; vapes: boolean } {
-  const t = (what || "").replace(NOT_SMOKES, " ");
+  const t = servedOut(what || "").replace(NOT_SMOKES, " ");
   if (NOT_RETAIL.test(t)) return { tobacco: false, vapes: false };
   return { tobacco: TOBACCO.test(t.replace(E_CIG, " ")), vapes: VAPES.test(t) };
 }
@@ -43,7 +44,8 @@ export function smokes(what: string): { tobacco: boolean; vapes: boolean } {
 /** The sector needs the words of a business name: a nail salon is `salon`, an auto body shop `autoRepair`, a medical
     device importer `devices`, a factory `manufactures`, a tech office or game studio `office`. */
 export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices" | "tobacco" | "vapes" | TradeKey> {
-  const w = what || "", sm = smokes(w);
+  // the sector a firm serves isn't its own: "Nail salon consulting", "Auto repair shop accounting" (servedOut)
+  const w = servedOut(what || ""), sm = smokes(w);
   return { ...tradeNeeds(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(SALON.test(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
     ...(MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w)) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !SALON.test(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }
