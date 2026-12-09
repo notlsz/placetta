@@ -1,0 +1,74 @@
+# Odelia's prompt optimizer (scripts/eval/optimize.ts; docs/SELF-IMPROVEMENT.md, gap 3): GEPA's reflective loop over the
+# live evaluation. It starts from the rules Odelia learned (src/prompt/learned.ts), writes rewrites from the evidence of
+# the scenarios she fails, and keeps one only when it beats the live rules on scenarios no rewrite read. A winner
+# becomes a draft pull request that changes that one file, with the report and every candidate; CI and the live
+# evaluation then run on it, and a person reads it and merges it, or doesn't. Nothing here merges, deploys or files.
+# Without a model key it skips cleanly and says so on the run, like the live evaluation (eval.yml).
+#   by hand    Actions, Optimize, Run workflow (rewrites to try, spend cap)
+#   weekly     only when the repository variable OPTIMIZE_WEEKLY is 1 (Mondays, 07:17 UTC)
+# Every action is pinned to a full commit SHA (the tag it was taken from is in the comment).
+name: Optimize
+on:
+  schedule:
+    - cron: "17 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: "Rewrites to try"
+        required: false
+        default: "6"
+      budget:
+        description: "Spend cap in dollars, model calls included"
+        required: false
+        default: "15"
+concurrency:
+  group: optimize
+  cancel-in-progress: false
+permissions: { contents: read }
+jobs:
+  optimize:
+    if: github.event_name == 'workflow_dispatch' || vars.OPTIMIZE_WEEKLY == '1'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 300
+    # write: the branch and its draft pull request; actions: starting CI and the evaluation on it (a pull request that
+    # Actions opens starts no checks of its own, and branch protection needs them)
+    permissions: { contents: write, pull-requests: write, actions: write }
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_PAID: ${{ vars.GEMINI_PAID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      EVAL_OPENAI_MODEL: ${{ vars.EVAL_OPENAI_MODEL }}
+      ROUNDS: ${{ github.event.inputs.rounds || vars.OPTIMIZE_ROUNDS || '6' }}
+      BUDGET: ${{ github.event.inputs.budget || vars.OPTIMIZE_BUDGET || '15' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Optimize (skips without a key)
+        run: |
+          case "$ROUNDS" in ''|*[!0-9]*) echo "::error::rounds must be a whole number"; exit 1;; esac
+          case "$BUDGET" in ''|*[!0-9.]*) echo "::error::budget must be a number of dollars"; exit 1;; esac
+          out="docs/eval-history/optimize/$(date -u +%Y-%m-%d-%H%M)"
+          echo "OUT=$out" >> "$GITHUB_ENV"
+          npm run eval:optimize -- --if-keys --rounds "$ROUNDS" --budget "$BUDGET" --holdout 0.3 --write-learned --out "$out"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with: { name: optimize, path: docs/eval-history/optimize/, if-no-files-found: ignore, retention-days: 30 }
+      - name: Draft pull request with the rules that won
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          [ -f "$OUT/report.md" ] || exit 0
+          if git diff --quiet -- src/prompt/learned.ts; then echo "No rewrite beat the live rules on the scenarios kept back: nothing to propose." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          branch="optimize/learned-$(date -u +%Y%m%d-%H%M)"
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git checkout -b "$branch"
+          git add src/prompt/learned.ts "$OUT"
+          git commit -m "Odelia's learned rules: the optimizer's winner on scenarios no rewrite read"
+          git push origin "$branch"
+          { echo "The prompt optimizer's best rules, in \`src/prompt/learned.ts\` (they go at the end of Odelia's rules, before the workspace). They beat the rules live now on the scenarios kept back, which no rewrite read. Read every line: a rule that loosens a safety rule was refused in code, but a person decides. CI and the live evaluation run on this branch; nothing changes for Odelia until it's merged."; echo; cat "$OUT/report.md"; } > "$RUNNER_TEMP/body.md"
+          gh pr create --draft --title "Odelia's learned rules from the prompt optimizer" --body-file "$RUNNER_TEMP/body.md" || echo "::warning::The rules are on the branch $branch, but this repository doesn't let Actions open pull requests (Settings, Actions, General, Workflow permissions). Open it by hand."
+          gh workflow run ci.yml --ref "$branch" || echo "::warning::CI didn't start on $branch: run it from the Actions tab."
+          gh workflow run eval.yml --ref "$branch" || echo "::warning::The live evaluation didn't start on $branch: run it from the Actions tab."

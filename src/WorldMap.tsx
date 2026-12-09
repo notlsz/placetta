@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { storeState, worstOf } from "./standing.ts";
 import { geoInterpolate, geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from "d3-geo";
@@ -254,7 +255,7 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
               <p className="wm-d">{zh ? "快哉不服务这个市场。" : "Placetta doesn't serve this market."}</p>
               <p className="wm-src"><a href={EMBARGO.url} target="_blank" rel="noopener noreferrer">{EMBARGO.source}<I.ext /></a>{zh ? `，${day(EMBARGO.read)} 读取` : `, read ${day(EMBARGO.read)}`}</p>
             </> : <>
-              <p className="wm-d">{(() => { const n = sel.cc ? countries.find(c => c[0] === sel.cc)?.[1] ?? 0 : 0; return n ? (zh ? `您在这里有 ${n} 个网点。点一个标记查看。` : `You have ${n} locations here. Pick a marker to see one.`) : zh ? "您在这里还没有网点。" : "You have no locations here yet."; })()}</p>
+              <p className="wm-d">{(() => { const n = sel.cc ? countries.find(c => c[0] === sel.cc)?.[1] ?? 0 : 0; return n ? (zh ? `您在这里有 ${n} 个网点。点一个标记查看。` : `You have ${nOf(n, "location")} here. Pick a marker to see ${n === 1 ? "it" : "one"}.`) : zh ? "您在这里还没有网点。" : "You have no locations here yet."; })()}</p>
               <button type="button" className="wm-go wide" disabled={busy} onClick={() => ask(zh ? `在${cname(sel.cc, sel.name)}开一家店需要什么？列出执照、谁可以代为提交，以及大概要多久。` : `What would it take to open a location in ${inEn(cname(sel.cc, sel.name))}? List the licenses, who may file them, and about how long it takes.`)}>{zh ? "在这里开店需要什么" : "What it takes to open here"}<I.chevR /></button>
             </>}
           </>}

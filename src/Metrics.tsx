@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useApp } from "./ctx";
 import { B, type Bi } from "./bi";
@@ -70,7 +71,7 @@ function tilesOf(m: MonthMetrics, lang: Lang, go?: (v: "permits" | "odelia", sub
   const n = (k: number) => String(k);
   const out: Tile[] = [];
   if (m.plan_ms != null) out.push({ id: "plan", value: dur(m.plan_ms, lang), label: B("Time to plan", "生成计划用时"),
-    list: <Rows rows={[{ key: "p", main: zh ? `从注册到计划出现在首页：梳理了 ${m.plan_apps ?? 0} 项许可` : `From your signup to the plan on Home: ${m.plan_apps ?? 0} permits mapped`, side: m.plan_at ? fmtDay(m.plan_at.slice(0, 10), lang, true) : undefined }]} /> });
+    list: <Rows rows={[{ key: "p", main: zh ? `从注册到计划出现在首页：梳理了 ${m.plan_apps ?? 0} 项许可` : `From your signup to the plan on Home: ${nOf(m.plan_apps ?? 0, "permit")} mapped`, side: m.plan_at ? fmtDay(m.plan_at.slice(0, 10), lang, true) : undefined }]} /> });
   const timed = m.runs.filter(r => r.first_ms != null || r.done_ms != null);
   const runList = <Rows rows={timed.map(r => ({ key: r.id, main: r.prompt.length >= 120 ? r.prompt.trimEnd() + "…" : r.prompt, side: [r.first_ms != null ? (zh ? `首次回复 ${dur(r.first_ms, lang)}` : `first words in ${dur(r.first_ms, lang)}`) : "", r.done_ms != null ? (zh ? `完成 ${dur(r.done_ms, lang)}` : `done in ${dur(r.done_ms, lang)}`) : ""].filter(Boolean).join(zh ? "，" : ", ") }))} />;
   if (m.median_first_ms != null) out.push({ id: "first", value: dur(m.median_first_ms, lang), label: B("Median time to first reply", "首次回复中位用时"), sub: zh ? `${timed.length} 次请求` : `${timed.length} request${timed.length === 1 ? "" : "s"}`, list: runList, open: go && { label: B("Open the chat", "打开对话"), go: () => go("odelia", "chat") } });

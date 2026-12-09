@@ -22,6 +22,13 @@ import { loadMemory, materialsOf, saveRun, type MemoryDb } from "../src/odeliaMe
 import { fromRow, toRow, type MemoryRow } from "../src/odeliaMemory/rows";
 import { emptyAgentMemory, isLive, type AgentMemory, type Observation } from "../src/odeliaMemory/types";
 import { rules } from "../src/live";
+import { AFTER, BEFORE, CASES, HELD_OUT_CASES, HELD_OUT_2, HELD_OUT_3, longMemory, runLong } from "./memory-longmem-bench";
+import { liveAt, nameParts, unknownSubject } from "../src/odeliaMemory/retrieve";
+import { AFTER as W_AFTER, BEFORE as W_BEFORE, MEMORIES, WORLD, WORLD_FRESH, runWorld } from "./memory-world-bench";
+import { fold } from "../src/odeliaMemory/fold";
+import { concepts } from "../src/odeliaMemory/glossary";
+import { citiesIn } from "../src/geo/places";
+import { execFileSync } from "node:child_process";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 type Eq = (a: unknown, b: unknown, m: string) => void;
@@ -49,6 +56,49 @@ function ws(over: Partial<Workspace> = {}): Workspace {
 }
 
 export async function memoryTests(ok: Ok, eq: Eq) {
+  console.log("\n# Agent memory: beyond one fact (multi-hop, update, point in time, abstention)");
+  {
+    // scripts/memory-longmem-bench.ts: LongMemEval's and LoCoMo's harder categories on the recall bench's businesses
+    const all = [...CASES, ...HELD_OUT_CASES, ...HELD_OUT_2, ...HELD_OUT_3];
+    const before = runLong(BEFORE, false, all), after = runLong(AFTER, true, all), h3 = runLong(AFTER, true, HELD_OUT_3);
+    console.log(`  ${all.length} cases: before ${(before.score * 100).toFixed(1)}%, after ${(after.score * 100).toFixed(1)}%; untouched held-out set ${(h3.score * 100).toFixed(1)}%`);
+    ok(after.score === 1, "every multi-hop, update, point-in-time and abstention case passes", after.fails);
+    ok(after.score - before.score >= 0.4, "and the gain over origin/main's recall holds", { before: before.score, after: after.score });
+    const mem = longMemory(), hours = mem.items.find(x => x.id === "hours")!;
+    ok(liveAt(hours, "2026-06-01") && !liveAt(hours, "2026-11-02"), "a replaced fact was true until it was replaced, and not after");
+    ok(!liveAt(mem.items.find(x => x.id === "sjlease")!, "2026-08-01"), "a fact isn't true before it was told");
+    eq(nameParts("Inspector Maria Chen from DOHMH visited Flushing").strong.includes("maria chen"), true, "a long name answers to its shorter part");
+    eq(nameParts("Our Houston landlord, Bayou Realty, requires a COI").all.includes("our houston"), false, "\"Our\" is not part of a name");
+    eq(nameParts("Orkin sends the same technician").strong.includes("orkin"), false, "a capitalized first word is not a strong name on its own");
+    const vocab = new Set(["houston", "landlord", "flushing", "~landlord"]);
+    ok(unknownSubject("Who is the landlord in Chicago?", vocab) && !unknownSubject("Who is the landlord in Houston?", vocab), "a place memory never heard of is unknown; one it has is not");
+    ok(unknownSubject("芝加哥店的房东是谁？", new Set(["房东", "~landlord"])), "the same in Chinese, a place name and a suffix");
+    // the pinned and critical lines still come back for a request about an unknown place
+    const pinned = { ...mem, items: [...mem.items, { ...mem.items.find(x => x.id === "entity")!, id: "pin", pinned: true }] };
+    ok(recall(pinned, "Who is the landlord in Chicago?", { now: "2026-12-09T12:00:00.000Z", me: "u-owner" }).map(r => r.item.id).join() === "pin", "abstaining still keeps the pinned lines, and only them");
+  }
+
+  console.log("\n# Agent memory: other businesses and languages (a Hong Kong factory, a Mexico City taquería)");
+  {
+    // scripts/memory-world-bench.ts: the same four categories in Traditional Chinese, Spanish and mixed English
+    const all = [...WORLD, ...WORLD_FRESH], before = runWorld(W_BEFORE, false, all), after = runWorld(W_AFTER, true, all);
+    console.log(`  ${all.length} cases: before ${(before.score * 100).toFixed(1)}%, after ${(after.score * 100).toFixed(1)}%`);
+    ok(after.score === 1, "every case passes in Traditional Chinese, Spanish and mixed English", after.fails);
+    eq(fold("會計 東莞 póliza Méndez"), "会计 东莞 poliza Mendez", "Traditional reads as Simplified and accents come off, for comparing only");
+    ok(concepts("我們的會計").includes("~accountant") && concepts("la póliza del arrendador").includes("~insurance") && concepts("la póliza del arrendador").includes("~landlord"), "the glossary finds a concept in Traditional Chinese and in Spanish");
+    ok(concepts("Which forwarder picks up?").includes("~forwarder") && concepts("出口貨運代理").includes("~forwarder"), "a freight forwarder is one concept in English and Chinese");
+    eq(nameParts("¿Cómo quiere los documentos Laura Méndez?").strong.join(), "laura mendez", "Spanish ¿ starts a sentence: \"Cómo\" is not a name");
+    ok(nameParts("陳美玲放假時，由會計部的李志明代簽文件").strong.includes("陈美玲") && nameParts("陳美玲放假時").strong.includes("陈美玲"), "a Chinese person is a node, in either script");
+    eq(citiesIn(fold("我們在新加坡的公司秘書")).join(), "Singapore", "a city the gazetteer knows, with no suffix");
+    eq(citiesIn("New York and York").join(), "New York", "a longer city name isn't read again as a shorter one");
+    const hk = MEMORIES.hk();
+    ok(recall(hk, "我們在新加坡的公司秘書是誰？", { now: "2026-12-09T12:00:00.000Z", me: "u-owner" }).length === 0, "a city no memory mentions gets nothing back");
+    ok(recall(hk, "出口貨運代理是哪家？", { now: "2026-12-09T12:00:00.000Z", me: "u-owner" })[0]?.item.id === "hk_fwd2", "and a question memory can answer still does");
+    let current = true;
+    try { execFileSync("node", ["scripts/memory-t2s-gen.cjs", "--check"], { stdio: "pipe" }); } catch { current = false; }
+    ok(current, "src/odeliaMemory/t2s.generated.ts is what OpenCC gives (node scripts/memory-t2s-gen.cjs)");
+  }
+
   console.log("\n# Agent memory: what it never keeps");
   ok(blocked("Owner SSN is 123-45-6789") === "secret", "an SSN is never kept");
   ok(blocked("Card 4111 1111 1111 1111 for fees") === "secret", "a card number is never kept");

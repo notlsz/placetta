@@ -102,6 +102,23 @@ const norm = (s: string) => s.toLowerCase().normalize("NFKC");
 const SPELLINGS = CITIES.flatMap(c => [c[0], ...(c[4]?.split("|") ?? [])].map(n => ({ n: norm(n), c }))).sort((a, b) => b.n.length - a.n.length);
 const isWord = (text: string, at: number, len: number) => !/[a-z]/.test(text[at - 1] ?? " ") && !/[a-z]/.test(text[at + len] ?? " ");
 
+/** Every city of this file a text names, by its English name ("Mexico City" for "CDMX" or 墨西哥城), each once.
+ *  Accents off and Traditional characters read as Simplified by the caller where it matters (memory recall folds
+ *  first). A Latin name must stand as a word of its own. */
+export function citiesIn(text: string | undefined | null): string[] {
+  let a = norm(text ?? "").normalize("NFD").replace(/([a-z])[\u0300-\u036f]+/g, "$1").normalize("NFC");
+  const out: string[] = [];
+  for (const { n, c } of SPELLINGS_PLAIN) {
+    const at = a.indexOf(n);
+    if (at < 0 || !(/[\u0080-\uffff]/.test(n) || isWord(a, at, n.length))) continue;
+    if (!out.includes(c[0])) out.push(c[0]);
+    // a longer name holds a shorter one ("new york" holds "york"): blank it out before the shorter ones are tried
+    a = a.slice(0, at) + " ".repeat(n.length) + a.slice(at + n.length);
+  }
+  return out;
+}
+const SPELLINGS_PLAIN = SPELLINGS.map(x => ({ n: x.n.normalize("NFD").replace(/([a-z])[\u0300-\u036f]+/g, "$1").normalize("NFC"), c: x.c }));
+
 /** The point an address stands at: its city, else its US state, else its country; null when none is recognised. */
 export function locate(address: string | undefined | null): Point | null {
   const a = norm(address ?? "");

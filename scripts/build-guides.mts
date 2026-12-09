@@ -14,6 +14,8 @@ import { anyCountry } from "../src/geo/allCountries.ts";
 import { FORMS, METHOD, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
 import { kindFactsAt, type KindFact, type StoreKind } from "../src/forms/kinds.ts";
 import { proofCurrent } from "../src/plan/ask.ts";
+import { ASSEMBLY_AT } from "../src/plan/seats.ts";
+import { B } from "../src/bi.ts";
 import { ANSWERS } from "./guides-answers.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, websiteLd } from "./seo/config.mjs";
@@ -429,8 +431,16 @@ type Guide = { place: Place; biz: Biz; forms: OfficialForm[]; facts: Fact[] };
 const guides: Guide[] = [];
 const topicPages: { place: Place; topic: Topic; forms: OfficialForm[] }[] = [];
 const usedBy = new Map<string, Guide[]>();
+// and a place of assembly permit where the city asks for one from a count of people (src/plan/seats.ts): a guide can't
+// know the seats, so it is said here with its count, never counted among the filings
+const assemblyFact = (biz: Biz, place: Place): Fact[] => biz.seg !== "restaurant" ? [] : placesOf(place.where).flatMap(p => {
+  const a = ASSEMBLY_AT[p], f = a && formById(a.form), seen = f?.proof && proofCurrent(f.proof, TODAY);
+  return !seen ? [] : [{ id: `assembly-${f.id}`, kinds: [], where: p, level: f.level, agency: f.agency, text: f.how, proof: f.proof!, seen,
+    title: B(`${a.people} or more people inside take a place of assembly permit`, `室内 ${a.people} 人或以上须取得公共集会场所许可`) }];
+});
 const factsFor = (biz: Biz, place: Place): Fact[] => !biz.kinds?.length || place.country !== "US" ? []
-  : kindFactsAt(biz.kinds, placesOf(place.where), biz.needs).flatMap(k => { const seen = proofCurrent(k.proof, TODAY); return seen ? [{ ...k, seen }] : []; });
+  : [...kindFactsOf(biz, place), ...assemblyFact(biz, place)];
+const kindFactsOf = (biz: Biz, place: Place): Fact[] => kindFactsAt(biz.kinds!, placesOf(place.where), biz.needs).flatMap(k => { const seen = proofCurrent(k.proof, TODAY); return seen ? [{ ...k, seen }] : []; });
 for (const place of PLACES) {
   for (const biz of BUSINESSES) {
     const forms = formsFor({ segment: biz.seg, where: place.where, needs: { ...biz.needs, ...(place.country !== "US" ? { foreignEntity: true } : {}) } });

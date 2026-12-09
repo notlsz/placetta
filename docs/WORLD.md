@@ -58,12 +58,17 @@ a change, are in the library but not in every plan. Everything else is the secon
   territory written last ("Charlotte Amalie, USVI", "Florida, Puerto Rico") or first in Chinese (波多黎各圣胡安) is the
   US and no state (`usTerritory`): no listed city or state inside the address is it, and its plan holds the federal
   steps alone until the registry holds the territory's own.
-- `src/geo/allCountries.ts` `ABROAD_CITIES`: 114 big cities abroad that the registry's list of cities doesn't hold
-  (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Porto Alegre and the rest, in 60 countries, in English and Chinese)
-  place a text in their country and are the city sign-up keeps. None is a name a US town in the town table goes by;
-  one that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga", "Palermo", "Odessa") waits for its country.
+- `src/geo/allCountries.ts` `ABROAD_CITIES`: 131 big cities abroad that the registry's list of cities doesn't hold
+  (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Porto Alegre, Brno, Sarajevo and the rest, in 70 countries, in
+  English and Chinese) place a text in their country and are the city sign-up keeps. None is a name a US town in the
+  town table goes by; one that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga", "Palermo", "Odessa",
+  "Belgrade", "Montevideo", "Brisbane") waits for its country.
   Verified: each is planned as it is with its country named. Not verified: the cities' own steps (none is in the
   registry; the plan holds the country's).
+- `src/plan/line.ts` `BARE_NAMES`: 39 of the registry's own cities abroad (Tokyo, Mexico City, São Paulo, Nairobi,
+  Istanbul, Riyadh and the rest, by 52 names) start an account named alone, and a neighbourhood with its city does
+  ("Kreuzberg, Berlin", "Soho, London"), as the plan already read them. None is a name a US town goes by.
+  Verified: each is planned as it is with its country named (`test:lessons`).
 - `src/forms/world.ts` towns: a US town of its own whose name holds another place's ("Miami Beach", "Manhattan Beach",
   "Hawaiian Gardens", "North Bergen", "West Jordan") is that town, read from the town table (`KNOWN_TOWNS`,
   src/forms/usplace.ts), never the city, state or country inside its name.
@@ -72,6 +77,15 @@ a change, are in the library but not in every plan. Everything else is the secon
   rules out a listed city of the same name elsewhere ("Columbus, Georgia" isn't Columbus, Ohio). A state's name in a
   street ("Calle Colorado 12", "Michigan Ave") or before another country's ("Florida, Uruguay") is not the state
   (`statePlace`). "Washington" alone is neither the state nor the city until the place says which.
+- `src/plan/line.ts` `statedPlace`: sign-up reads the place a line states, a town with its state or a place with its
+  country, before a city the city box knows by name, so "Portland, ME" is Maine, "Manhattan Beach, CA" is that town and
+  "San Jose, Costa Rica" is Costa Rica; with its ZIP or without ("Alhambra, CA 91801"), and Hawaii as the state writes
+  it ("Kona, Hawaiʻi"). Verified for every town the town list knows and every box city with every other state
+  (`test:lessons`).
+- `src/forms/usplace.ts` `losAngelesSaid`: "LA" after a Los Angeles County town or a City of Los Angeles neighbourhood
+  is Los Angeles ("Hollywood, LA", "Santa Monica, LA"), and so is "LA", "L.A." or "DTLA" said alone; after any other
+  place, and after one Louisiana has too (Arcadia, Westlake, Venice), it is Louisiana, unless a California ZIP follows.
+  Every reader calls it first. Verified for every name on both lists (`test:lessons`).
 - `src/plan/line.ts` `farPlace`, `farIn`: sign-up reads a place with the plan engine's own reader, so what starts an
   account is what the plan is made for. A cuisine is not a place ("Thai restaurant", 韩国料理店).
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
@@ -86,9 +100,12 @@ a change, are in the library but not in every plan. Everything else is the secon
   country isn't verified and offers the job; she never answers from memory.
 - No filing connection to any agency abroad: she prepares, the owner approves, and the owner or a local agent or
   adviser submits. Where a country reserves filing to a licensed professional, the job says so once the page is read.
-- A bare city in Latin letters outside Greater China is not read without its country ("Paris" may be Texas): the
-  first screen asks for the city and country.
+- A bare city in Latin letters that a US town also goes by is not read without its country ("Paris" may be Texas,
+  "Toronto" Ohio), nor is a neighbourhood the registry doesn't list ("Montmartre, Paris"): the first screen asks for
+  the city and country.
 - "Georgia" alone is the US state; the country reads by its cities ("Tbilisi, Georgia") or its Chinese name.
+- A ZIP alone ("Restaurant in 94110") names no place, and a village the town list doesn't know whose name holds a box
+  city in that city's own state ("New York Mills, NY") starts in the box city.
 - The 140 countries' unclaimed steps are the same four everywhere. Which office, form, fee and time is exactly what
   is not known until she reads it.
 

@@ -1,6 +1,8 @@
 import { isLive, norm, scopeKey, TOPIC_INFO, TOPICS, type AgentMemory, type Observation, type Scope, type Topic } from "./types";
 import { B, type Bi } from "../bi";
 import { conceptWord, concepts } from "./glossary";
+import { fold } from "./fold";
+import { citiesIn } from "../geo/places";
 
 /* Recall: the memories that matter for this request, within a token budget. Hybrid, the way dedicated memory layers do
    it, with no model in the loop so it costs nothing and gives the same answer twice:
@@ -16,18 +18,25 @@ import { conceptWord, concepts } from "./glossary";
  *  the compliance glossary the text mentions, which is what lets "房东" find "landlord" and "COI" find "certificate of
  *  insurance" (glossary.ts). */
 const tokens = (s: string): string[] => {
-  const t = norm(s);
+  const t = fold(norm(s));
   const en = t.match(/[a-z0-9][a-z0-9'-]*/g) ?? [];
   const cjk = [...t.replace(/[^一-鿿]/g, "")];
   const pairs = cjk.length > 1 ? cjk.slice(1).map((c, i) => cjk[i] + c) : cjk;
   return [...en.filter(w => w.length > 1 && !STOP.has(w)), ...pairs, ...concepts(t)];
 };
-const STOP = new Set(["the", "and", "for", "with", "our", "you", "your", "are", "was", "has", "have", "this", "that", "from", "what", "when", "who", "how", "did", "does", "about", "we", "of", "to", "in", "on", "is", "it", "a", "an", "at", "by", "be", "or"]);
+/* Words that carry no subject, in English and in the Latin-script languages Odelia's owners write (Spanish, French,
+   Portuguese, German, Italian), accents off as fold() leaves them. "el permiso de Monterrey" and "la empresa en el SAT"
+   share no word. */
+const STOP = new Set(["the", "and", "for", "with", "our", "you", "your", "are", "was", "has", "have", "this", "that", "from", "what", "when", "who", "how", "did", "does", "about", "we", "of", "to", "in", "on", "is", "it", "a", "an", "at", "by", "be", "or",
+  "el", "la", "los", "las", "lo", "le", "les", "un", "una", "unos", "unas", "de", "del", "al", "en", "y", "e", "o", "u", "que", "es", "son", "se", "su", "sus", "por", "para", "con", "sin", "como", "mas", "pero", "nuestro", "nuestra", "nuestros", "nuestras", "quien", "cuando", "donde", "cual", "esta", "este", "esto", "ese", "esa", "hay", "ya", "muy",
+  "du", "des", "et", "est", "une", "pour", "dans", "aux", "au", "avec", "sur", "qui", "quoi", "notre", "nos", "ou", "ce", "cette",
+  "da", "do", "das", "dos", "em", "um", "uma", "com", "nosso", "nossa", "na", "no", "nas", "os", "as",
+  "der", "die", "das", "und", "ist", "ein", "eine", "mit", "von", "zu", "fur", "il", "di", "che", "per", "nel", "della"]);
 const docText = (o: Observation) => `${o.text.en} ${o.text.zh} ${o.entity} ${o.attr} ${o.value} ${TOPIC_INFO[o.topic].name.en}`;
 
 /** A 256-dimension vector of hashed character trigrams, unit length. */
 export function sketch(s: string, dims = 256): number[] {
-  const v = new Array(dims).fill(0), t = ` ${norm(s)} `;
+  const v = new Array(dims).fill(0), t = ` ${fold(norm(s))} `;
   for (let i = 0; i < t.length - 2; i++) {
     let h = 2166136261;
     for (let k = 0; k < 3; k++) { h ^= t.charCodeAt(i + k); h = Math.imul(h, 16777619); }
@@ -87,14 +96,84 @@ export function importance(o: Observation): Importance {
   return { score: Math.max(1, Math.min(5, Math.round(s))), why };
 }
 
-export type Ranked = { item: Observation; score: number; parts: { keyword: number; vector: number; recency: number; boost: number; importance?: number } };
-export type RecallOpts = { scope?: { store?: string; market?: string }; me?: string; now: string; budget?: number; limit?: number; weights?: { keyword: number; vector: number; recency: number; importance?: number }; embed?: (texts: string[]) => number[][] };
+export type Ranked = { item: Observation; score: number; parts: { keyword: number; vector: number; recency: number; boost: number; importance?: number; cover?: number; storeMatch?: boolean }; via?: string };
+export type RecallOpts = {
+  scope?: { store?: string; market?: string }; me?: string; now: string; budget?: number; limit?: number;
+  weights?: { keyword: number; vector: number; recency: number; importance?: number }; embed?: (texts: string[]) => number[][];
+  /** Point in time (Graphiti's bi-temporal query): what was true then, superseded facts included, later ones left out.
+   *  "What address did we file the Flushing permit under?" is asked as of the filing's date. */
+  asOf?: string;
+  /** Follow names from the best matches to the memories about them (Graphiti's graph traversal, HippoRAG's multi-hop):
+   *  "our Houston landlord is Bayou Realty" brings what is known about Bayou Realty. 0 turns it off. Default 1. */
+  hops?: number;
+  /** Abstain (LongMemEval): a memory comes back only when something in the request points to it (a shared word or
+   *  concept, a close vector, the run's own store). Pinned and critical ones always. false turns it off. Default on. */
+  gate?: boolean;
+};
+
+/** True at that moment: approved or later superseded, in force from validFrom until validTo. */
+export const liveAt = (x: Observation, t: string) =>
+  (x.status === "approved" || x.status === "superseded") && x.validFrom.slice(0, 10) <= t.slice(0, 10) && (!x.validTo || x.validTo.slice(0, 10) > t.slice(0, 10));
+
+/** The names a memory mentions, the nodes the graph links on: capitalized names ("Bayou Realty", "Ray Ortiz", "Orkin"),
+ *  agency short names ("TABC") and a record key, lower case so "bayou realty" meets "Bayou Realty". strong: a name
+ *  that can't just be a capitalized first word (two words or more, not first in its sentence, all capitals, a record
+ *  key). A capitalized first word ("Orkin sends...") links only to a memory where the same word is strong. */
+const NAME_STOP = new Set(["the", "our", "we", "every", "any", "all", "for", "a", "an", "in", "at", "on", "if", "when", "send", "write", "it", "they", "she", "he", "i", "and", "or", "not", "no", "yes", "this", "that", "who", "what", "which", "where", "how", "is", "are", "did", "does", "do", "can", "should", "will",
+  "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+  "eu", "us", "usa", "llc", "inc", "co", "ltd", "gmbh", "corp", "now"]);
+const LINK = /^(of|de|del|la|y|&)$/;
+export type Names = { all: string[]; strong: string[] };
+const SURNAMES = new Set([..."王李张刘陈杨黄赵吴周徐孙朱胡郭林罗郑梁谢宋唐许韩冯邓曹彭曾肖董袁潘蒋蔡杜叶苏魏吕沈姚卢姜崔钟谭陆汪范廖贾韦邹孟熊秦邱尹薛闫段雷侯陶黎贺顾毛郝龚邵钱严覃戴莫汤欧麦冼邝"]);
+export function nameParts(raw: string, record?: Observation["record"]): Names {
+  const all = new Set<string>(), strong = new Set<string>();
+  const text = fold(raw);
+  for (const m of text.matchAll(/[A-Z][\p{L}\p{N}'’&-]*(?:\s+(?:[A-Z][\p{L}\p{N}'’&-]*|of|de|del|la|y|&))*/gu)) {
+    // split at words that can't be part of a name ("Our Houston" is the name Houston)
+    const runs: { words: string[]; first: boolean }[] = [];
+    // a sentence starts after . ! ? and after Spanish's opening ¿ and ¡ or a quote ("¿Cómo" is not a name)
+    let cur: string[] = [], at = m.index!, first = /(^|[.!?。！？])[\s¿¡"“'‘(«]*$/.test(text.slice(0, at));
+    for (const w of m[0].split(/\s+/)) {
+      if (NAME_STOP.has(w.toLowerCase().replace(/['’]s$/, ""))) { if (cur.length) runs.push({ words: cur, first }); cur = []; first = false; continue; }
+      cur.push(w.replace(/['’]s$/, ""));
+    }
+    if (cur.length) runs.push({ words: cur, first });
+    for (const r of runs) {
+      const ws = [...r.words];
+      while (ws.length && LINK.test(ws[ws.length - 1])) ws.pop();
+      while (ws.length && LINK.test(ws[0])) ws.shift();
+      const n = ws.join(" ").toLowerCase();
+      if (n.length < 3) continue;
+      all.add(n);
+      if (ws.length > 1 || !r.first || /^[A-Z]{2,}$/.test(ws[0])) strong.add(n);
+      // "Inspector Maria Chen" is also "Maria Chen": every run of two words or more inside a longer name
+      for (let i = 0; ws.length > 2 && i < ws.length - 1; i++) for (let j = i + 2; j <= ws.length; j++) {
+        if (j - i === ws.length || LINK.test(ws[i]) || LINK.test(ws[j - 1])) continue;
+        const sub = ws.slice(i, j).join(" ").toLowerCase();
+        all.add(sub); strong.add(sub);
+      }
+    }
+  }
+  // Chinese has no capitals: a person is a common surname and a two-character given name (陈美玲, 黄国强), read after
+  // fold() so 陳美玲 is the same person. Surnames that are also everyday words (方, 高, 金, 于, 万) are left out.
+  const cjk = text.replace(/[^一-鿿]/g, " ");
+  for (let i = 0; i + 2 < cjk.length; i++) {
+    if (!SURNAMES.has(cjk[i])) continue;
+    const n = cjk.slice(i, i + 3);
+    if (/\s/.test(n) || /[的是在了和与及或每年月日时]/.test(n.slice(1))) continue;
+    all.add(n); strong.add(n);
+  }
+  if (record) { const k = `${record.kind}:${record.id}`; all.add(k); strong.add(k); }
+  return { all: [...all], strong: [...strong] };
+}
+export const names = (o: Observation): string[] => nameParts(o.text.en, o.record).all;
 
 /** Every live memory this run may see, scored. Another person's memories and another store's are never candidates for a
  *  store's run; a person's memories only for that person. */
 export function rank(mem: AgentMemory, query: string, o: RecallOpts): Ranked[] {
   const may = (s: Scope) => s.kind !== "person" || s.id === o.me;
-  const pool = mem.items.filter(x => isLive(x) && may(x.scope) && (!o.scope?.store || x.scope.kind !== "store" || x.scope.id === o.scope.store));
+  const live = (x: Observation) => (o.asOf ? liveAt(x, o.asOf) : isLive(x));
+  const pool = mem.items.filter(x => live(x) && may(x.scope) && (!o.scope?.store || x.scope.kind !== "store" || x.scope.id === o.scope.store));
   if (!pool.length) return [];
   const w = o.weights ?? { keyword: 0.45, vector: 0.25, recency: 0.15, importance: 0.15 };
   const docs = pool.map(docText);
@@ -117,7 +196,8 @@ export function rank(mem: AgentMemory, query: string, o: RecallOpts): Ranked[] {
     if (item.pinned || item.critical) boost += 1;
     boost += 0.3 * cover;
     const imp = (importance(item).score - 1) / 4;
-    return { item, score: w.keyword * keyword + w.vector * vector + w.recency * recency + (w.importance ?? 0) * imp + boost, parts: { keyword, vector, recency, boost, importance: imp } };
+    const storeMatch = !!(o.scope?.store && item.scope.kind === "store" && item.scope.id === o.scope.store);
+    return { item, score: w.keyword * keyword + w.vector * vector + w.recency * recency + (w.importance ?? 0) * imp + boost, parts: { keyword, vector, recency, boost, importance: imp, cover, storeMatch } };
   }).sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id));
 }
 
@@ -173,21 +253,95 @@ export function usedFor(mem: AgentMemory, query: string, o: RecallOpts & { names
     .map(r => ({ id: r.item.id, text: r.item.text, why: explain(r, query, { store: o.scope?.store, names: o.names }) }));
 }
 
+/** Something in the request points to this memory: a shared word or concept, or a close vector. Recency and importance
+ *  alone never do, which is how recall says "nothing" (LongMemEval's abstention) instead of the newest lines. */
+export const VECTOR_FLOOR = 0.3;
+export const relevant = (r: Ranked) => r.parts.keyword > 0 || (r.parts.cover ?? 0) > 0 || r.parts.vector >= VECTOR_FLOOR;
+
+/** The request is about a name memory has never seen ("our trademark attorney in Japan", "the Seattle office"): every
+ *  capitalized name in it (past its first word) is missing from every memory, and no glossary concept covers it. A
+ *  Chinese request with no concept and no character pair any memory has is the same. Then a word in common isn't
+ *  enough ("inspection" in "the Denver elevator inspection"): a memory must share two of the request's words. */
+export function unknownSubject(query: string, vocab: Set<string>, places?: Set<string>): boolean {
+  // a city the gazetteer knows (新加坡, Rotterdam is not one, 台北, Monterrey is not one) that no memory mentions
+  const cities = citiesIn(fold(query));
+  if (places && cities.length && cities.every(c => !places.has(c))) return true;
+  const ns = nameParts(query).strong.filter(n => !n.includes(":"));
+  if (ns.length && ns.every(n => !tokens(n).some(t => vocab.has(t)) && !concepts(n).length)) return true;
+  if (/[一-鿿]/.test(query) && !/[a-z]{3}/i.test(query)) {
+    query = fold(query);
+    const ts = tokens(query);
+    if (!ts.some(t => t.startsWith("~")) && !ts.some(t => vocab.has(t))) return true;
+    // a place in Chinese is its name and a suffix (芝加哥店, 凤凰城市, 安大略省): a name no memory has, no concept covers
+    for (const m of query.matchAll(/([一-鿿]{2,5}?)(店|分店|门店|市|州|县|省|办公室|仓库)/g)) {
+      const name = m[1].replace(/^(在|的|去|到|我们|公司)/, "");
+      if (name.length < 2 || concepts(name).length) continue;
+      const pairs = [...name].slice(1).map((c, i) => name[i] + c);
+      if (!pairs.some(p => vocab.has(p))) return true;
+    }
+  }
+  return false;
+}
+
 /** The memories for this request, best first, until the token budget (default 800) is spent. Pinned and critical ones
- *  are never cut by the budget. */
+ *  are never cut by the budget. Then one hop: each of the three best matches is followed by up to two memories that name
+ *  the same person, company, agency or record (the rarest shared name first). */
 export function recall(mem: AgentMemory, query: string, o: RecallOpts): Ranked[] {
-  const budget = o.budget ?? 800, limit = o.limit ?? 30;
+  const budget = o.budget ?? 800, limit = o.limit ?? 30, gate = o.gate !== false, hops = o.hops ?? 1;
+  const ranked = rank(mem, query, o);
+  const words = new Map(ranked.map(r => [r.item.id, new Set(tokens(docText(r.item)))]));
+  const vocab = new Set<string>();
+  for (const ws of words.values()) for (const w of ws) vocab.add(w);
+  const places = new Set(ranked.flatMap(r => citiesIn(fold(docText(r.item)))));
+  const unknown = gate && unknownSubject(query, vocab, places);
+  // Chinese pairs with a particle in them ("的营") are not words in common
+  const qw = [...new Set(tokens(query).filter(t => !t.startsWith("~") && !/[的是了吗么呢吧几]/.test(t)))];
   let spent = 0;
   const out: Ranked[] = [];
-  for (const r of rank(mem, query, o)) {
+  const cost = (r: Ranked) => tokenCount(r.item.text.en) + 12;
+  for (const r of ranked) {
     const must = !!(r.item.pinned || r.item.critical);
-    const cost = tokenCount(r.item.text.en) + 12;
-    if (!must && (spent + cost > budget || out.length >= limit)) continue;
+    if (!must && (spent + cost(r) > budget || out.length >= limit)) continue;
     if (!must && r.score < 0.08) continue;
-    spent += cost;
+    if (!must && gate && !relevant(r)) continue;
+    // about a place memory has never heard of: a fact kept for one store or market is about somewhere else
+    if (!must && unknown && (r.item.scope.kind === "store" || r.item.scope.kind === "market" || qw.filter(w => words.get(r.item.id)!.has(w)).length < 2)) continue;
+    spent += cost(r);
     out.push(r);
   }
-  return out;
+  if (hops < 1 || !out.length || unknown) return out;
+  // the graph: each memory's names, and how many memories share each name (a city every memory mentions links nothing)
+  const nm = new Map(ranked.map(r => [r.item.id, nameParts(r.item.text.en, r.item.record)]));
+  const df = new Map<string, number>();
+  for (const n of nm.values()) for (const x of n.all) df.set(x, (df.get(x) ?? 0) + 1);
+  // a link is a name few memories share: a company or person in up to three, a single word (a city, a state) in two
+  const rare = (n: string) => (df.get(n) ?? 0) <= (n.includes(" ") || n.includes(":") ? 3 : 2);
+  const seeds = out.filter(r => !(r.item.pinned || r.item.critical) || relevant(r)).slice(0, 3);
+  const linked = new Map<string, Ranked[]>(), moved = new Set<string>();
+  let added = 0;
+  for (const seed of seeds) {
+    const mine = nm.get(seed.item.id)!;
+    const cands: { r: Ranked; rare: number; at: number }[] = [];
+    ranked.forEach((r, at) => {
+      if (r.item.id === seed.item.id || moved.has(r.item.id) || seeds.some(x => x.item.id === r.item.id)) return;
+      const theirs = nm.get(r.item.id)!;
+      const shared = theirs.all.filter(n => mine.all.includes(n) && (mine.strong.includes(n) || theirs.strong.includes(n)) && rare(n));
+      if (shared.length) cands.push({ r, rare: Math.min(...shared.map(n => df.get(n)!)), at });
+    });
+    cands.sort((a, b) => a.rare - b.rare || a.at - b.at);
+    // two per match at most, so linked lines never push more than two direct matches down
+    for (const c of cands.slice(0, 2)) {
+      if (added >= 3) break;
+      const inOut = out.some(x => x.item.id === c.r.item.id);
+      if (!inOut && spent + cost(c.r) > budget) continue;
+      if (!inOut) spent += cost(c.r);
+      moved.add(c.r.item.id); added++;
+      (linked.get(seed.item.id) ?? linked.set(seed.item.id, []).get(seed.item.id)!).push({ ...c.r, score: seed.score * 0.6, via: seed.item.id });
+    }
+  }
+  if (!added) return out;
+  // a linked memory sits right after the one that names it, moved up if the direct pass had it lower
+  return out.filter(r => !moved.has(r.item.id)).flatMap(r => [r, ...(linked.get(r.item.id) ?? [])]).slice(0, Math.max(limit, out.length));
 }
 
 /** One memory as the prompt shows it: what, its scope, where it came from and when. The provenance travels with it. */

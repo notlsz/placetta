@@ -170,7 +170,7 @@ export function footerLink(origin: string, ref: string | null | undefined, lang:
 
 /** A page's headline, in the viewer's words: "3 of 5 licenses and permits in good standing". */
 export function headline(c: TrustView["counts"], lang: "en" | "zh", licensed = false): string {
-  if (licensed && c.total) return lang === "zh" ? `执照齐全：${c.total} 项执照与许可全部有效` : `Fully licensed: all ${c.total} licenses and permits active`;
+  if (licensed && c.total) return lang === "zh" ? `执照齐全：${c.total} 项执照与许可全部有效` : c.total === 1 ? "Fully licensed: its license is active" : `Fully licensed: all ${c.total} licenses and permits active`;
   if (!c.total) return lang === "zh" ? "暂无可显示的执照或许可" : "No licenses or permits to show yet";
   return lang === "zh" ? `${c.total} 项执照与许可中，${c.good} 项状态良好` : `${c.good} of ${c.total} licenses and permits in good standing`;
 }

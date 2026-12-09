@@ -53,11 +53,14 @@ const ALSO: Record<string, string[]> = {
 /** Big cities abroad that the registry's list of cities (src/forms/world.ts) doesn't hold, by country: each places a
  *  text in its country and is its city, as the names in CITY_ALIASES below do. Until 2026-12-09 "Osaka", "Busan", "New
  *  Delhi", 新北市, "Medellín" and "Accra" were read as US addresses (the federal steps, an IRS EIN), and "Porto Alegre" as
- *  Porto, Portugal. Only names no town in the United States goes by: a bare "Moscow" may be Idaho, "Lima" Ohio, "Delhi"
- *  New York, "Riga" New York, "Palermo" Maine, "Odessa" Texas, "Calcutta" Ohio, "Bombay" New York and "Madras" Oregon,
- *  so those wait for their country. Nor a name that is also a dish, a drink or a word ("Kobe", "Kiev", "Bologna",
- *  "Bordeaux", "Sapporo", "Cali", "Sofia"), nor one that two countries share (Hyderabad, Cartagena, Córdoba, La Paz).
- *  In Chinese, a name that sits inside everyday words is left out: 台中 (平台中), 京都 (北京都), 桃园, 里加, 塔林. */
+ *  Porto, Portugal; until that afternoon "Brno", "Sarajevo", "Tirana", "Mombasa" and 13 more were too. Only names no
+ *  town in the United States goes by: a bare "Moscow" may be Idaho, "Lima" Ohio, "Delhi" New York, "Riga" New York,
+ *  "Palermo" Maine, "Odessa" Texas, "Calcutta" Ohio, "Bombay" New York, "Madras" Oregon, "Belgrade" Montana,
+ *  "Montevideo" Minnesota, "Brisbane" California, "Malmö" Nebraska, "Ghent" New York and "Málaga" New Jersey, so those
+ *  wait for their country, as "Dresden", "Genoa", "Venice", "Leeds", "Belfast" and "Wellington" do. Nor a name that is
+ *  also a dish, a drink or a word ("Kobe", "Kiev", "Bologna", "Bordeaux", "Sapporo", "Cali", "Sofia"), nor one that two
+ *  countries share (Hyderabad, Cartagena, Córdoba, La Paz, Lagos, Perth). In Chinese, a name that sits inside everyday
+ *  words is left out: 台中 (平台中), 京都 (北京都), 桃园, 里加, 塔林. */
 export const ABROAD_CITIES: Record<string, Record<string, string>> = {
   JP: { osaka: "Osaka", "大阪": "Osaka", kyoto: "Kyoto", yokohama: "Yokohama", "横滨": "Yokohama", "横浜": "Yokohama", nagoya: "Nagoya", "名古屋": "Nagoya", fukuoka: "Fukuoka", "福冈": "Fukuoka" },
   KR: { busan: "Busan", "釜山": "Busan", incheon: "Incheon", "仁川": "Incheon", daegu: "Daegu", "大邱": "Daegu" },
@@ -71,7 +74,7 @@ export const ABROAD_CITIES: Record<string, Record<string, string>> = {
   MY: { "johor bahru": "Johor Bahru", penang: "Penang", "槟城": "Penang" },
   TW: { taichung: "Taichung", "台中市": "Taichung", tainan: "Tainan", "台南市": "Tainan", hsinchu: "Hsinchu", "新竹": "Hsinchu", taoyuan: "Taoyuan", "new taipei": "New Taipei", "新北市": "New Taipei" },
   IR: { tehran: "Tehran", "德黑兰": "Tehran" }, IQ: { baghdad: "Baghdad", "巴格达": "Baghdad", erbil: "Erbil" }, AF: { kabul: "Kabul", "喀布尔": "Kabul" }, SY: { "大马士革": "Damascus" },
-  GH: { accra: "Accra", "阿克拉": "Accra" }, ET: { "addis ababa": "Addis Ababa", "亚的斯亚贝巴": "Addis Ababa" }, TZ: { "dar es salaam": "Dar es Salaam", "达累斯萨拉姆": "Dar es Salaam" },
+  GH: { accra: "Accra", "阿克拉": "Accra", kumasi: "Kumasi", "库马西": "Kumasi" }, ET: { "addis ababa": "Addis Ababa", "亚的斯亚贝巴": "Addis Ababa" }, TZ: { "dar es salaam": "Dar es Salaam", "达累斯萨拉姆": "Dar es Salaam" },
   UG: { kampala: "Kampala", "坎帕拉": "Kampala" }, RW: { kigali: "Kigali", "基加利": "Kigali" }, NG: { abuja: "Abuja", "阿布贾": "Abuja" }, SN: { dakar: "Dakar", "达喀尔": "Dakar" }, AO: { luanda: "Luanda", "罗安达": "Luanda" },
   ZA: { "cape town": "Cape Town", "开普敦": "Cape Town", durban: "Durban", "德班": "Durban", pretoria: "Pretoria", "比勒陀利亚": "Pretoria" }, TN: { tunis: "Tunis" }, SD: { khartoum: "Khartoum", "喀土穆": "Khartoum" },
   ZW: { harare: "Harare", "哈拉雷": "Harare" }, ZM: { lusaka: "Lusaka", "卢萨卡": "Lusaka" }, CI: { abidjan: "Abidjan", "阿比让": "Abidjan" },
@@ -82,12 +85,16 @@ export const ABROAD_CITIES: Record<string, Record<string, string>> = {
     curitiba: "Curitiba", fortaleza: "Fortaleza", manaus: "Manaus" },
   HN: { tegucigalpa: "Tegucigalpa" }, NI: { managua: "Managua" }, HT: { "port-au-prince": "Port-au-Prince" },
   CA: { calgary: "Calgary", "卡尔加里": "Calgary", winnipeg: "Winnipeg", "温尼伯": "Winnipeg", mississauga: "Mississauga" }, AU: { canberra: "Canberra", "堪培拉": "Canberra" },
-  PL: { gdansk: "Gdańsk", "格但斯克": "Gdańsk", wroclaw: "Wrocław", poznan: "Poznań", lodz: "Łódź" }, GR: { thessaloniki: "Thessaloniki", "塞萨洛尼基": "Thessaloniki" },
+  PL: { gdansk: "Gdańsk", "格但斯克": "Gdańsk", wroclaw: "Wrocław", poznan: "Poznań", lodz: "Łódź", katowice: "Katowice", "卡托维兹": "Katowice" }, GR: { thessaloniki: "Thessaloniki", "塞萨洛尼基": "Thessaloniki" },
   ES: { bilbao: "Bilbao", "毕尔巴鄂": "Bilbao", zaragoza: "Zaragoza" }, FR: { toulouse: "Toulouse", "图卢兹": "Toulouse", lille: "Lille", strasbourg: "Strasbourg", "斯特拉斯堡": "Strasbourg", nantes: "Nantes" },
-  DE: { leipzig: "Leipzig", "莱比锡": "Leipzig" }, RO: { bucharest: "Bucharest", "布加勒斯特": "Bucharest" }, HR: { zagreb: "Zagreb", "萨格勒布": "Zagreb" }, SI: { ljubljana: "Ljubljana" },
-  SK: { bratislava: "Bratislava", "布拉迪斯拉发": "Bratislava" }, EE: { tallinn: "Tallinn" }, LT: { vilnius: "Vilnius", "维尔纽斯": "Vilnius" }, BY: { minsk: "Minsk", "明斯克": "Minsk" },
+  DE: { leipzig: "Leipzig", "莱比锡": "Leipzig" }, NL: { eindhoven: "Eindhoven", "埃因霍温": "Eindhoven" }, RO: { bucharest: "Bucharest", "布加勒斯特": "Bucharest", cluj: "Cluj-Napoca", "克卢日-纳波卡": "Cluj-Napoca", timisoara: "Timișoara", "蒂米什瓦拉": "Timișoara" }, HR: { zagreb: "Zagreb", "萨格勒布": "Zagreb" }, SI: { ljubljana: "Ljubljana" },
+  SK: { bratislava: "Bratislava", "布拉迪斯拉发": "Bratislava" }, EE: { tallinn: "Tallinn", tartu: "Tartu", "塔尔图": "Tartu" }, LT: { vilnius: "Vilnius", "维尔纽斯": "Vilnius", kaunas: "Kaunas", "考纳斯": "Kaunas" }, BY: { minsk: "Minsk", "明斯克": "Minsk" },
   UA: { kyiv: "Kyiv", "基辅": "Kyiv", kharkiv: "Kharkiv", lviv: "Lviv" }, AM: { yerevan: "Yerevan", "埃里温": "Yerevan" }, AZ: { baku: "Baku", "巴库": "Baku" },
   KZ: { almaty: "Almaty", "阿拉木图": "Almaty" }, UZ: { tashkent: "Tashkent", "塔什干": "Tashkent" }, RU: { novosibirsk: "Novosibirsk", yekaterinburg: "Yekaterinburg", "莫斯科": "Moscow" },
+  CZ: { brno: "Brno", "布尔诺": "Brno", ostrava: "Ostrava", "俄斯特拉发": "Ostrava" }, HU: { debrecen: "Debrecen", "德布勒森": "Debrecen" },
+  RS: { "novi sad": "Novi Sad", "诺维萨德": "Novi Sad" },
+  BA: { sarajevo: "Sarajevo", "萨拉热窝": "Sarajevo" }, MK: { skopje: "Skopje", "斯科普里": "Skopje" }, AL: { tirana: "Tirana", tirane: "Tirana", "地拉那": "Tirana" },
+  MD: { chisinau: "Chișinău", "基希讷乌": "Chișinău" }, FI: { tampere: "Tampere", "坦佩雷": "Tampere" }, KE: { mombasa: "Mombasa", "蒙巴萨": "Mombasa" },
 };
 /** The names above that are a city, not the country: they place a text in the country, and they are its city. */
 const CITY_ALIASES: Record<string, string> = { tbilisi: "Tbilisi", batumi: "Batumi", kutaisi: "Kutaisi", dubai: "Dubai", "abu dhabi": "Abu Dhabi", kinshasa: "Kinshasa", brazzaville: "Brazzaville", taipei: "Taipei", amman: "Amman",

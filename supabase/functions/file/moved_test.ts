@@ -82,6 +82,10 @@ Deno.test("by state: the IRS service center comes from the form's own address li
   assertEquals(stateOf("San Jose, CA 95112"), "CA");
   assertEquals(stateOf("1 Georgia Ave, Flushing, NY 11354-1234"), "NY");
   assertEquals(stateOf("Atlanta, Georgia 30303"), "GA");
+  // "LA" is Louisiana before a Louisiana ZIP and Los Angeles before a California one
+  assertEquals(stateOf("Baton Rouge, LA 70801"), "LA");
+  assertEquals(stateOf("6801 Hollywood Blvd, Hollywood, LA 90028"), "CA");
+  assertEquals(stateOf("Santa Monica, LA 90401-1234"), "CA");
   assertEquals(stateOf("Shanghai, China 200000"), null);
   assertEquals(stateOf("Tax ID 123456789"), null);
   assertEquals(stateOf(undefined), null);

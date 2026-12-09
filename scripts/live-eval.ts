@@ -26,9 +26,11 @@ import { proofCurrent } from "../src/plan/ask";
 import { isSourcesLine } from "../src/sources";
 import { claimsAction, injected } from "../src/guard";
 import { stampFilings } from "../src/finish";
+import { tryLearned } from "../src/prompt/learned";
 import { callModel, canConverse, DEFAULT_ROUTES, PROVIDER_KEYS, type Call } from "../supabase/functions/_shared/llm";
 import { batchOn, batchRun } from "../supabase/functions/_shared/batch";
 import { requestText, SimClock, speedSummary, type Sim } from "./eval/speed";
+import { skipped } from "./eval/skipped";
 import { costOf } from "../supabase/functions/_shared/ai_cost";
 import { taskLimit } from "../supabase/functions/agent-run/limits";
 import { abReport, alert, applyPrompt, diffReport, diffRuns, entryOf, gate, kindOf, load, parseVariant, rates, record, toolChecks, variantEnv, versionOf, withOpenAI, type CaseTrace, type Entry, type ToolExpect, type Variant } from "./eval/harness";
@@ -52,6 +54,10 @@ const GATE = opt("gate", ""), LABEL = opt("label", ""), COMMIT = opt("commit", p
 /** --speed (with --dry): cost and speed on the fixtures, one scenario at a time so Placetta's own time is clean. */
 const SPEED = flag("speed"), TOOLS = opt("tools", "own"), SPEED_OUT = resolve(ROOT, opt("speed-out", "docs/eval-speed.json"));
 const ONLY = opt("only", ""), CONCURRENCY = Math.max(1, Number(opt("concurrency", SPEED ? "1" : DRY ? "8" : "3")) || 3), BUDGET = Number(opt("budget", "25")) || 25;
+// --learned <file>: this text in place of the learned rules Odelia runs with (src/prompt/learned.ts): how the prompt
+// optimizer (scripts/eval/optimize.ts) tries a candidate exactly where it would go live
+const LEARNED_FILE = opt("learned", "");
+if (LEARNED_FILE) tryLearned(readFileSync(resolve(ROOT, LEARNED_FILE), "utf8"));
 const OUT_MD = resolve(ROOT, opt("out", "docs/EVAL.md")), OUT_JSON = resolve(ROOT, opt("json", "docs/eval-scorecard.json"));
 const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -797,7 +803,7 @@ async function main() {
   if (LIST) { for (const s of SCENARIOS) console.log(`${s.id.padEnd(34)} ${s.category.padEnd(11)} ${s.lang}  ${s.prompt.slice(0, 80)}\n${"".padEnd(49)}must hold: ${mustHold(s.expect)}`); console.log(`\n${SCENARIOS.length} scenarios`); return; }
   if (!DRY && !BRIDGE && !canConverse(env)) {
     // --if-keys: CI and scheduled runs skip cleanly when no key is set (a fork's pull request, or before the founder adds one)
-    if (IF_KEYS) { console.log(`Skipped: no model key is set (${Object.values(PROVIDER_KEYS).join(", ")}). Nothing ran and nothing was written.`); return; }
+    if (IF_KEYS) { skipped("Odelia evaluation", `Skipped: no model key is set (${Object.values(PROVIDER_KEYS).join(", ")}). Nothing ran and nothing was written.`); return; }
     console.error(`No model key here can run Odelia. Set one or more of: ${Object.values(PROVIDER_KEYS).join(", ")} (a Gemini key needs GEMINI_PAID=1).\nOr run the harness without a key: npm run eval:live -- --dry`);
     process.exitCode = 2; return;
   }
