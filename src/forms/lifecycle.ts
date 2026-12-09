@@ -436,7 +436,7 @@ export const LIFECYCLE: LifeItem[] = [
     title: L("California furniture and bedding manufacturer license", "加州家具及床上用品制造商执照"), detail: L("Bureau of Household Goods and Services", "加州家居用品与服务局"),
     when: L("if you make upholstered furniture, in whole or in part", "如果您全部或部分生产软体家具"),
     why: L("The state license for a company that makes upholstered furniture sold in California.", "在加州销售的软体家具，其生产企业须持有的州执照。"),
-    agency: L("California Bureau of Household Goods and Services", "加州家居用品与服务局（BHGS）"), url: BHGS_FLYER, renews: undefined,
+    agency: L("California Bureau of Household Goods and Services", "加州家居用品与服务局（BHGS）"), url: BHGS_FLYER,
     source: { url: BHGS_FLYER, quote: "Furniture and Bedding Manufacturer—A company that produces upholstered furniture or bedding in whole or in part" },
   },
   {
