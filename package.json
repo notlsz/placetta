@@ -64,6 +64,7 @@
     "test:fill": "node scripts/placetta-fill-test.mjs",
     "test:touch": "node scripts/touch-test.mjs",
     "test:abroad": "node scripts/abroad-walk.mjs",
+    "test:prevention": "esbuild scripts/prevention-test.ts --bundle --platform=node --format=esm --outfile=.prevention-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .prevention-test.mjs; s=$?; rm -f .prevention-test.mjs; exit $s",
     "test:next-path": "esbuild scripts/next-path-test.ts --bundle --platform=node --format=esm --outfile=.next-path-test.mjs --log-level=error && node .next-path-test.mjs; s=$?; rm -f .next-path-test.mjs; exit $s",
     "test:entity-kinds": "esbuild scripts/entity-kinds-test.ts --bundle --platform=node --format=esm --outfile=.entity-kinds-test.mjs '--external:*.pdf?inline' --log-level=error && node .entity-kinds-test.mjs; s=$?; rm -f .entity-kinds-test.mjs; exit $s",
     "test:banking": "esbuild scripts/banking-test.ts --bundle --platform=node --format=esm --outfile=.banking-test.mjs --log-level=error && node .banking-test.mjs; s=$?; rm -f .banking-test.mjs; exit $s",
