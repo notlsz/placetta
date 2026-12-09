@@ -5589,6 +5589,33 @@ before the push.
 **Rule.** After `npm run guides`, run `npm run seo` (or `npm run seo:all`, which does both) and
 `node scripts/seo/build.mjs --check` before the commit; commit the sitemaps with scripts/guides-dates.json.
 
+## 2026-12-09: asked to check the stores, Odelia asked her questions and never said the permit had expired
+
+**What happened.** The production probe's store check failed twice running (December 8, 00:01 and 22:03 UTC). A
+two-store workspace whose Flushing food service permit expired ten days ago asks "Check every store we run against
+what its city requires, and tell me only what needs me." She ran check_stores, asked whether the business holds the
+items with no record (3 questions one night, 12 the other), and her whole reply was "I need 3 answers from you. They
+let me start the Flushing permit renewal..." The one thing that needed the owner, an expired permit, was never named
+or called expired.
+
+**Why.** Three instructions, each right alone. A reply is only the words after the last tool call (the working
+narration before a tool is dropped). ask_owner is a tool call, and what it answered with, the last thing she reads
+before writing, said only "Say in one sentence how many you need and what they unlock". So whatever she had found
+before asking was either written before the call and dropped, or never written, and the reply was the sentence about
+the questions. check_stores's "lead with what expired" was two tool calls back and lost to the nearer instruction.
+
+**The guards.** ask_owner's answer (`ASK_NOTE`, src/live.ts) now says the person reads only what is written from
+there: the finding first, by name, then the sentence about the questions; her standing instructions say asking never
+replaces the answer. check_stores hands back each expired item as one line ready to say ("Flushing: Food Service
+Establishment Permit expired on 2026-11-29 (10 days ago)") with the instruction to say it before anything else.
+`npm run test:agent` holds all three; the probe's own check, unchanged, is the proof on the production model.
+
+**Rules.**
+- The instruction a tool answers with is the nearest one to the reply. When a tool ends a turn's work (ask_owner, a
+  card going up), its answer must say what the reply still owes the person, never only its own part.
+- A question is never the whole answer when something was found: the finding is said first, by name and day.
+- When the probe fails on the same check twice, read the instructions the model had at that moment, in order, before
+  suspecting the model.
 ## 2026-12-09: the autonomy builder nearly added Hong Kong's outside seating approval a second time (caught before merge)
 
 **What happened.** docs/AUTONOMY.md's item 1 said to add Hong Kong's outside seating form to the outdoor dining line's
@@ -5651,3 +5678,26 @@ a stand-in that never answers, the old code leaves the file running forever.
 failure, and closes its pipes. A mock server answers an error instead of leaving a request open. Every command that
 runs the filer's tests on a push sets `--test-timeout` and `--test-force-exit`, so a hang fails with the test's name
 and the job ends when the tests do.
+
+## 2026-12-09: a note cited a page the re-read can't read, and the next re-read stopped the walk (caught before any push)
+
+**What happened.** The factory pass of December 8 added a note for foreign-owned buyers of land near a military
+installation (kind:us-cfius-land), citing the rule at federalregister.gov with `checked: "2026-12-08"`. That site
+answers a reader that isn't a person with a "Request Access" page, so the re-read's reader never saw the sentence:
+no reading stood in `src/forms/proofChecks.json`, the note showed nothing, and the first full re-read after it
+logged "sentence not on the fetched page" and failed `test:lessons` ("the committed log holds no sentence that
+wasn't found").
+
+**Why.** The sentence was read some other way and the entry's own `checked` day was typed in. Nothing asked for a
+reading by the reader that keeps every claim current, so a page that reader can't open went in unnoticed. Three
+other notes of the same pass had no reading either; they were readable and the next re-read found them.
+
+**The guards.** `test:lessons`: "re-read: every proof a form or a kind's note carries was found by the reader (its
+day is in proofChecks.json)". The note now cites the Government Publishing Office's copy of the same document
+(govinfo.gov, 89 FR 88128), where the reader finds the sentence.
+
+**Rules.**
+- A new proof is read with `scripts/eval/proof-read.py` (a one-entry list is enough) and its reading merged into
+  `proofChecks.json` and `proof-log.json` in the same commit. A `checked` day typed by hand is not a reading.
+- A Federal Register document is cited at govinfo.gov, never at federalregister.gov. A page that refuses the reader
+  is not worked around: cite the office's other copy that answers, or leave the row unclaimed.

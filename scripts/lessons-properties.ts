@@ -18,6 +18,8 @@ import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
+import PROOF_CHECKS from "../src/forms/proofChecks.json";
+import { KIND_FACTS } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
 import { US_STATE_CODES } from "../src/forms/usplace";
@@ -560,6 +562,28 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     forEvery("renewal rule: a yearly date reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].map(d => [mo, i + 1, d] as const)), ([mo, n, d]) => {
       const en = renewalCycle(`Every year by ${mo} ${d}.`), zh = renewalCycle(`每年 ${n} 月 ${d} 日前。`), zh2 = renewalCycle(`每年${n}月${d}日前续期`);
       return (JSON.stringify(en) === JSON.stringify({ month: n, day: d }) && JSON.stringify(zh) === JSON.stringify(en) && JSON.stringify(zh2) === JSON.stringify(en)) || `${mo} ${d}: ${JSON.stringify(en)} / ${JSON.stringify(zh)} / ${JSON.stringify(zh2)}`; });
+    // Dec 9: 60 forms' Chinese renewal lines read as no rule while their English lines read one ("每年续期（35 美元）。",
+    // "有效期 5 年。", "每年续期；执照于 3 月 31 日到期。"). Nothing showed, since the calendar reads the English line first, but a
+    // line that reads in one language only is one edit from a lost date. Three shapes read the same in both now.
+    {
+      const same = (en: string, zh: string, want?: string) => { const a = JSON.stringify(renewalCycle(en)), b = JSON.stringify(renewalCycle(zh)); return (a === b && (want === undefined || a === want)) || `${en} ${a} / ${zh} ${b}`; };
+      const ZH: Record<number, string> = { 2: "两", 3: "三", 4: "四", 5: "五", 10: "十" };
+      forEvery("renewal rule: a term reads the same in English and Chinese", [1, 2, 3, 4, 5, 10].flatMap(n => [
+        [n === 1 ? "Every year." : `Every ${n} years.`, n === 1 ? "每年续期。" : `每 ${n} 年续期一次。`, n],
+        ...(ZH[n] ? [[`Every ${n} years.`, `每${ZH[n]}年续期一次。`, n], [`Every ${n} years.`, `每${ZH[n]}年一次。`, n], [`Valid for ${n} years.`, `有效期${ZH[n]}年。`, n]] : []),
+        [`Valid for ${n} year${n === 1 ? "" : "s"}.`, `有效期 ${n} 年。`, n],
+        [n === 1 ? "Every year ($35)." : `Every ${n} years ($10).`, n === 1 ? "每年续期（35 美元）。" : `每 ${n} 年续期一次（10 美元）。`, n],
+        ...(n === 1 ? [["Certify every year.", "每年认证。", 1], ["Update every year.", "每年更新。", 1], ["Every 12 months.", "每 12 个月一次。", 1], ["Every 12 months.", "每 12 个月。", 1], ["Every year (registration).", "每年一次（登记）。", 1], ["Every year ($200).", "每年一次（200 美元）。", 1]] : []),
+      ] as [string, string, number][]), ([en, zh, n]) => same(en, zh, JSON.stringify({ months: n * 12 })));
+      forEvery("renewal rule: the day every licence runs out reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].flatMap(d => [
+        [`Every year; licenses expire ${mo} ${d}.`, `每年续期；执照于 ${i + 1} 月 ${d} 日到期。`, i + 1, d], [`Every year; the license expires ${mo} ${d}.`, `每年续期，执照于${i + 1}月${d}日到期。`, i + 1, d],
+        [`Every year; all receipts expire ${mo} ${d}, with renewal from July 1.`, `每年续期；所有收据于 ${i + 1} 月 ${d} 日到期，7 月 1 日起可续期。`, i + 1, d],
+      ] as [string, string, number, number][])), ([en, zh, n, d]) => same(en, zh, JSON.stringify({ month: n, day: d })));
+      forEvery("renewal rule: two days for two kinds of licence is no date, in either language", [["Every year: restaurant licenses expire December 31, others June 30.", "每年续期：餐厅执照于 12 月 31 日到期，其他执照于 6 月 30 日到期。"]], ([en, zh]) => same(en, zh, "null"));
+      // the forms whose two lines still read differently (docs/FLOW-RUNS.md, open work): lower the number as shapes are taught
+      const differ = FORMS.filter(f => f.renews?.en && JSON.stringify(renewalCycle(f.renews.en)) !== JSON.stringify(renewalCycle(f.renews.zh)));
+      forEvery("renewal rule: the forms whose English and Chinese lines read differently never grow past 41", [differ], d => d.length <= 41 || `${d.length}: ${d.map(f => f.id).join(", ")}`);
+    }
     // Dec 3: "make it also work in hong kong, macau, shenzhen, shanghai". Sign-up read a place only when it ended in a US
     // state, so the four could not start an account, "Macau, MO" was planned as a town in Missouri, and a 火鍋店 written
     // in Traditional characters was a shop with no food licence. Each place reads in English, Simplified and
@@ -675,7 +699,10 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       // line in a log. A page the committed re-read (scripts/eval/proof-log.json) found gone is either found at its new
       // address before the commit, or named here with its open work in docs/FLOW-RUNS.md. The list only shrinks.
       {
-        const KNOWN_MOVED = ["tx-msgp"];
+        // (2026-12-09: the Estate Agents Authority's two rows are here for a day. Its whole site answered 404 behind a
+        // notice, "under system maintenance. Services will be resumed at 04:00pm on 09 Dec 2026"; nothing moved, and the
+        // property below takes them off the list at the first re-read that finds them.)
+        const KNOWN_MOVED = ["tx-msgp", "hk-eaa-company-licence", "hk-eaa-statement-of-particulars"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
@@ -684,6 +711,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // "not found" and their rows went quiet until a run rewrote them. A sentence the re-read doesn't find is
         // re-read at its page and rewritten, or its row stops claiming, before the log is committed.
         forEvery("re-read: the committed log holds no sentence that wasn't found", (log as { id: string; found?: boolean }[]).filter(e => e.found === false), e => `${e.id}: not found at its page; re-read the page and update the sentence, or stop the row claiming`);
+        // Dec 9: a note went in on the 8th citing federalregister.gov, which answers the re-read's reader with a "Request
+        // Access" page; no reading stood behind it, and the next re-read stopped the walk. A sentence goes in only after
+        // the reader found it: every proof a form or a kind's note carries has its day in the checks.
+        forEvery("re-read: every proof a form or a kind's note carries was found by the reader (its day is in proofChecks.json)",
+          [...FORMS.filter(f => f.proof).map(f => ({ id: f.id, ...f.proof! })), ...KIND_FACTS.map(k => ({ id: `kind:${k.id}`, ...k.proof }))],
+          e => !!(PROOF_CHECKS as Record<string, string>)[e.read + "\n" + e.quote] || `${e.id}: no reading of "${e.quote.slice(0, 60)}" at ${e.read}; read it with scripts/eval/proof-read.py and merge the reading before the commit`);
         // (a gone page answers 404 one run and 403 the next, so "still gone" is: still carried on its last-seen day)
         forEvery("moved pages: the named list only holds pages not read again since", KNOWN_MOVED, id =>
           log.some(e => e.id === id && /last seen/.test(e.note ?? "")) || `${id}: read again in scripts/eval/proof-log.json; take it off KNOWN_MOVED`);

@@ -91,7 +91,9 @@ const GB_FIRE_8 = "https://www.legislation.gov.uk/uksi/1988/1324/regulation/8";
 /** The factory pass (2026-12-08): a Chinese, Hong Kong or Taiwanese factory importing in its own name or buying US land. */
 const P8 = (read: string, quote: string) => ({ quote, read, checked: "2026-12-08" });
 const CBP_FOREIGN_IOR = "https://www.govinfo.gov/content/pkg/FR-2026-11-06/html/2026-22735.htm";  // CBP Dec. 26-19, Nov 6, 2026
-const CFIUS_BASES = "https://www.federalregister.gov/documents/2024/11/07/2024-25773/definition-of-military-installation-and-the-list-of-military-installations-in-the-regulations";
+// (the Government Publishing Office's copy of 89 FR 88128, as CBP's above: federalregister.gov answers a reader that isn't
+// a person with its "Request Access" page, so the sentence could not be re-read there, 2026-12-09)
+const CFIUS_BASES = "https://www.govinfo.gov/content/pkg/FR-2024-11-07/html/2024-25773.htm";  // Treasury, Nov 7, 2024
 const FL_692 = "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0600-0699%2F0692%2F0692.html";
 const TX_SB17 = "https://capitol.texas.gov/tlodocs/89R/billtext/html/SB00017F.htm";
 const CUSTOMS = ["cbp-301", "cbp-5106"];   // a duty on an entry bears on the bond that secures it
