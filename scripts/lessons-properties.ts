@@ -54,6 +54,7 @@ import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
 import { daysLeft, choices as appealChoices } from "../src/appeals/index";
 import { inDays, daysUntil, fmtIn, nDays } from "../src/time";
+import { nOf } from "../src/count";
 import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE, TYPICAL_OPENING, typicalOpeningUsd } from "../src/pricing";
 import { readFileSync as readPlaybookFile } from "node:fs";
 const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
@@ -1879,6 +1880,22 @@ forEvery("documents: an employer registration is about staff, the employer ident
     .filter(([, l]) => /\$\{[^}]+\} days (late|ago|from now|left|faster|slower|now|behind|early)\b/.test(l));
   forEvery("days: every English count of days the app shows guards the singular on its line", lines, ([where, l]) =>
     /day\$\{|nDays\(|=== ?-?1 \?/.test(l) || `${where}: ${l.trim().slice(0, 120)}`);
+}
+
+// A count of things said at one, 2026-12-09 (bug hunt): the morning's days fix left every other count as its author
+// pictured it, so the app said "1 licenses approved. 1 documents in your vault.", "needs 1 documents from you", "its 1
+// licenses", "About 1 hours saved", "1 renewals now tracked", "1 stores, 1 agencies, 1 filings" and "You have 1
+// locations here". A count is said with nOf (src/count.ts), or guarded on its line, wherever the app shows one.
+{
+  forEvery("counts: one thing is said in the singular, any other count in the plural", [[-1, "license", "agency"], [0, "licenses", "agencies"], [1, "license", "agency"], [2, "licenses", "agencies"], [12, "licenses", "agencies"]] as [number, string, string][],
+    ([n, l, a]) => nOf(n, "license") === `${n} ${l}` && nOf(n, "agency", "agencies") === `${n} ${a}` || `${n}: ${nOf(n, "license")}, ${nOf(n, "agency", "agencies")}`);
+  const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const NOUN = /(?<! of )\$\{([^{}]+)\} (licenses|permits|filings|documents|stores|renewals|hours|agencies|forms|locations|steps)\b/g;
+  // a constant ("MAX_CHILDREN stores") or a guard on the line (a count past one, or the singular said apart) is fine
+  const fine = (l: string, expr: string) => /nOf\(|=== ?1 \?|> ?1\b|>= ?(2|10)\b/.test(l) || /^[A-Z_]+(\.[a-z]+)?$/.test(expr.trim()) || /["'`]/.test(expr);
+  const lines = walk("src").flatMap(f => readFileSync(f, "utf8").split("\n").flatMap((l, i) => [...l.matchAll(NOUN)].filter(m => !/\.test\./.test(f)).map(m => [`${f}:${i + 1}`, l, m[1]] as const)));
+  forEvery("counts: every English count of licenses, permits, filings, documents, stores, hours and the like guards the singular on its line", lines, ([where, l, expr]) =>
+    fine(l, expr) || `${where}: ${l.trim().slice(0, 140)}`);
 }
 
 // A word list read over the whole sentence and in one spelling (LESSONS 2026-12-09 "an accountant for restaurants got a

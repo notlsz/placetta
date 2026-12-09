@@ -325,7 +325,7 @@ export function TurnView({ m, last, latest, speaking, onSay, asked, onAskPerson,
   }, [poke?.n]);
   const more: MenuItem[] = !latest || !r ? [] : [
     ...(said ? [{ key: "listen", label: speaking === said ? t("stopListen") : t("listen"), icon: speaking === said ? <I.stopSq /> : <I.speaker />, onPick: () => onSay(said) }] : []),
-    ...(m.steps.length ? [{ key: "steps", label: show ? (zh ? "收起步骤" : "Hide the steps") : (zh ? `查看 ${m.steps.length} 个步骤` : `Show the ${m.steps.length} steps`), icon: <I.chev />, onPick: () => setShow(s => !s) }] : []),
+    ...(m.steps.length ? [{ key: "steps", label: show ? (zh ? "收起步骤" : "Hide the steps") : (zh ? `查看 ${m.steps.length} 个步骤` : (m.steps.length === 1 ? "Show the step" : `Show the ${m.steps.length} steps`)), icon: <I.chev />, onPick: () => setShow(s => !s) }] : []),
     ...(hasSources ? [{ key: "sources", label: showSources ? (zh ? "收起来源" : "Hide sources") : (zh ? "来源" : "Sources"), icon: <I.ext />, onPick: () => setShowSources(s => !s) }] : []),
     ...(plan && hasReplay(ws, plan) ? [{ key: "watch", label: zh ? "看她是怎么做的" : "Watch how she did it", icon: <I.play />, onPick: () => openReplay(plan.id) }] : []),
     ...(undoPt && !undoPt.done ? [{ key: "undo", label: zh ? "撤销她这次的操作" : "Undo what she did", icon: <UndoMark />, disabled: busy, onPick: () => setUndoing(true) }] : []),

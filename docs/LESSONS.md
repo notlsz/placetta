@@ -7179,3 +7179,21 @@ any dictionary phrase ending in 后 whole. A sweep of every character before 后
 **Rule.** One rule, run on OpenCC's output wherever it runs (`site/hant.js` after(), `src/hantText.ts` hantAfter,
 `scripts/hant.mjs` toHant): after a count, a day word or an amount, 天后 and 元后 are 後; 天后宫, 天后站 and 歌坛天后 stay.
 A fix to a converter goes to every place that converts, and is tried on a sweep of inputs, not on the sentence seen.
+
+## 2026-12-09: "1 licenses approved", "needs 1 documents from you" and "About 1 hours saved"
+
+**What happened.** The morning's fix for counts of days (nDays) left every other count as its author pictured it. With
+one of a thing the app said "1 licenses approved. 1 documents in your vault." (the done card), "needs 1 documents from
+you" (a filing's own status), "its 1 licenses" (Odelia's status link reply), "About 1 hours saved (estimate)" (the
+value report), "1 renewals now tracked" (the store marked opened), "1 stores, 1 agencies, 1 filings" (the Autopilot and
+agent packet audit lines), "You have 1 locations here" (the world map), "Planned 1 steps", "Show the 1 steps", "holds 1
+licenses", "1 permits: 1 done" (Home), "Fully licensed: all 1 licenses and permits active" (the trust page) and
+"Rome: 1 forms". 28 lines in src said a count this way.
+
+**Why.** The days fix was scoped to days; the mistake under it (a count tested only at a typical value) was not looked
+for in the other nouns the app counts.
+
+**Rules.**
+- A count of a thing is said through `nOf` (src/count.ts) or with its own singular guard on the same line;
+  `test:lessons` "counts: every English count of licenses, permits, filings ..." scans src for the rest.
+- When a fix names one unit, look for the same template with every other unit the app counts.
