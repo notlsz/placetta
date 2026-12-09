@@ -6667,4 +6667,19 @@ windows open between steps (not measured).
   opens itself opens no more than 2 new windows a run.
 - Before calling a failing browser test deterministic, run it many times (16 here) and count. Two failures and one pass
   is a flaky test, and its cause is a race to find, not a line to revert.
+## 2026-12-09: running the filer's tests in one process made a browser test fail in CI (red on one push)
+
+**What happened.** The fix in the entry above ran every filer test file in one process, so no report was cut short.
+On the next push, CI failed `sandbox.test.ts` "alerts and confirms are dismissed, popups closed": the popup run handed
+back instead of filing. It had passed on 25 CI runs with a process per file, and 12 times out of 12 run alone.
+
+**Why.** In one process, every file shares the browser setup, the timers and the globals the files before it left
+behind; the popup test is sensitive to what is open around it. The fix traded one fault for another because it was
+checked by counting reports, not by asking whether each file still ran alone.
+
+**Rules.**
+- The filer's tests run through `worker/filer/test-files.mjs`: each file in its own process and process group, its tests
+  inside that process (`--experimental-test-isolation=none`), with `--test-timeout` and `--test-force-exit`. A report is
+  whole, a hang fails by name, a leftover browser is stopped with its file, and no file reaches another.
+- A change to how tests run is checked against the CI history of the tests it runs, not only against one local run.
 
