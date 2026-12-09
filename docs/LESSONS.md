@@ -5510,8 +5510,36 @@ have been filed without it. Found while proving North Dakota's formation rows on
 to carry something the state names, and a professional kind is the one most likely to.
 
 **Fix.** The row lists the certificate in `attach`, in the state's words, so the owner's checklist asks for it before
-anything is filed. Other states' professional corporations and LLCs aren't checked yet for the same rule.
+anything is filed. Every other professional kind was read the same day (the next lesson).
 
 **Rule.** A kind's filing carries what the state's page says must be included with it, read from that page; a
 professional kind's page is read for a licensing board's certificate before its row says it is ready to file.
 
+## 2026-12-08: 47 papers the filer's sheets name never reached the owner's checklist
+
+**What happened.** The filer prints a "What goes with it" list on each filing's sheet, from the agency's own page
+(`attach` on the row in supabase/functions/file/destinations.ts). The app's checklist, the plan's preview, the agent's
+answer about a form and the attachment check read only the form's own list (`attach` in src/forms/registry.ts). Of the
+100 papers on sheets, 47 were on no checklist: New York's licensing certificate for a professional corporation and
+PLLC (Form PLS709 or the Appellate Division's certificate), DC's Certificate of Occupancy and inspection report for a
+food license, the home state's good standing certificate for New Jersey's, California's and Washington's foreign
+registrations, California's notarized ABC affidavits, Denver's zoning permit, and more. The owner was first asked for
+them when the filing was already going out. Reading every professional kind's own form for the licensing paper (the
+North Dakota lesson above) also found Nebraska's PLLC ("A certificate from the regulating board ... or application for
+electronic access of records ... must accompany this certificate") and Rhode Island's professional corporation (its
+certificate of professional liability insurance, and an engineer's application with the Board of Design
+Professionals) listing nothing; the other eleven forms ask for nothing with the filing.
+
+**Why.** The two lists were written at different times by different passes, one for the server and one for the app,
+and nothing compared them. The server's list can't be imported by the app (docs/SECURITY.md), so each paper has to be
+on the app's side too, in both languages.
+
+**Fix.** src/forms/sheetPapers.ts carries the sheets' papers in English and Chinese, and the registry adds them to each
+form's list last. New York's, Nebraska's and Rhode Island's professional kinds list their papers
+(src/forms/entityKinds.ts, ATTACH). A sheet's check or money order, its return envelope and the form itself stay off
+the checklist, each named with why. Of the 102 foreign registrations, 5 now list the home state's good standing
+certificate; the other 97 states' own pages aren't read yet for it.
+
+**Rule.** A paper the filer's sheet names is on the form's checklist too, before the filing step; a new paper on a
+sheet goes in sheetPapers.ts with its Chinese. Every professional kind either names the licensing paper its form asks
+for, or is listed as read and needing none.
