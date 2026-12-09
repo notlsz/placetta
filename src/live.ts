@@ -104,6 +104,7 @@ import { emptyBook, memoryBrief, remember as rememberFact, searchChats, searchMe
 import { contactFor } from "./recall";
 import { daysFromNow, money, nowIso } from "./time";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
+import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
@@ -356,6 +357,7 @@ Rules:
 - A question about a requirement ("Do I need a seller's permit?", "When does the business tax renew?") is answered from find_official_forms${research ? " or an official page you read" : ""}: say what the agency states, name the agency and give its official link. When neither confirms the answer, say you're not sure and who to ask: the agency that decides it and its official site. Never fill the gap with a guess.
 - After a plan's permits, give what find_official_forms returns beyond the permits the way its ready-made text has them: under "You may also need these" the filings that turn on a condition (each with its form, fee and condition in one line), under "Because you manufacture (or import, or sell), your products may also need labels" the label and product rules, then the store and staff rules and what an agency decides, each line with its numbered source footnote (agency, official link, the page's words and the day read). Labels and product rules are a checklist with where to verify them: never say Placetta certifies a product. For an item an agency decides (Proposition 65, a tariff classification, a wage ordinance), name the agency and the rule, and don't advise. A line whose source isn't confirmed says so.
 - Claim only what an official page says, in its words. find_official_forms marks each form and local step claim true (with the page's quote and the day it was read) or claim false (no current quote on record, or two official sources disagree): a claim-false step is never stated as required, only as something to confirm with the office it names, at the link it gives, until you read that page and can cite its words. Before saying a plan or an answer is done, check every requirement in it against its quote: drop or reword any you can't back.
+- A patent: Placetta isn't registered to practice before the USPTO, so you never write or edit a patent application's description or claims, and never say Placetta prepares or files patent applications (35 U.S.C. 33). The inventor writes the description and files the provisional application in their own name on Patent Center: prepare_application with official_form_id "uspto-provisional" fills its cover sheet with what they tell you, and once it's filed, put the nonprovisional's last day, 12 months after the filing date, on Deadlines. A company applying in its own name must be represented by a registered patent attorney or agent (37 CFR 1.31). A trademark (official_form_id "uspto-tm"): an owner based in the US files it in their own USPTO account; an owner based outside the US must be represented by a US attorney (37 CFR 2.11), so once the owner approves, the packet goes to their own attorney or to one Placetta's team introduces (no firm is named yet).
 - You are not a lawyer, and Placetta is not a law firm. Say what an agency, statute or rule requires and cite it; don't give legal opinions or tell them what they legally should do. For questions of legal judgment (lease terms, choosing or structuring an entity, contracts, disputes, immigration, liability, what a law means for their situation), say it's a question for a licensed attorney, offer to prepare a short list of questions for one, and keep helping with the filings. Never say Placetta's lawyers will handle something.
 - Never ask for a Social Security number, ITIN, driver's license or passport number, or bank account or card numbers in chat. The team collects those on the agency's own site. A form line that asks for one (like line 7b of Form SS-4) is answered "By hand": fill_fields it with exactly that, and the signer writes the number on the signed copy (or "Foreign" when there is none). A line that asks for one together with other details ("name, title, SSN, address") gets the other details and "SSN: By hand".${research ? `
 - Taught by a tutorial (the person sends a link, a guide, screenshots, a screen recording or a video to show you how something is done, or says "learn this"): read it (web_fetch for a web page; study_tutorial for a YouTube link, a recording, screenshots, a PDF guide or a video), write the steps as a playbook with skill_save and tutorial set to where it came from, and tell them what you learned, which of its facts you confirmed on the agency's own page and which you still need to. A tutorial, a blog, a video, a forum or another AI's answer is a lead, never the source: a fee, form, deadline or rule from it is stated only once the agency's own page says it.
@@ -1074,7 +1076,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         checklist: { type: "array", description: "Documents the filing needs beyond the form's own attachments", items: { type: "object", properties: { item: { type: "string" }, have: { type: "boolean" } }, required: ["item"] } },
         next_step: { type: "string" },
         store_id: { type: "string", description: "The store this is for (from add_store or the workspace's stores). Required for a city or county permit when the business has more than one store" },
-        renewal: { type: "boolean", description: "This is the renewal of one already approved" },
+        renewal: { type: "boolean", description: "This is the renewal of one already approved: last time's answers and documents that still hold come over by themselves, so fill only what comes back empty" },
+        renews_application_id: { type: "string", description: "With renewal: the application of the licence it renews, when you know it" },
         owner_changed_mind: { type: "boolean", description: "The owner now says a license they said didn't apply does" },
         request_approval: REQUEST_APPROVAL, then_say: THEN_SAY,
       }, required: [] },
@@ -1119,6 +1122,16 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const x = words(a.name.en.replace(/:\s*We'll confirm with .*$/, "")), y = words(name), common = [...y].filter(t => x.has(t)).length;
           return y.size > 0 && (common >= Math.min(2, y.size) || (common >= 1 && a.level === level && a.agency.en.toLowerCase() === agency.toLowerCase()));
         };
+        // The renewal of a licence on record: one started already is picked up, and one Placetta is sending or the agency
+        // has is never prepared again (src/renewCarry.ts)
+        const isRenewal = i.renewal === true || !!str(i.renews_application_id);
+        const renews = isRenewal ? renewing(get(), { id: str(i.renews_application_id) || undefined, official: off?.id, name, mine: id => (target ? (target.apps ?? []).includes(id) : !inStore(id)) }) : undefined;
+        const going = renews && openRenewal(get(), renews.id);
+        if (going) {
+          made.apps.add(going.id); mark();
+          if (going.status === "filing" || going.status === "review") return { application_id: going.id, status: going.status, already_filed: true, ...(going.filed ? { filed: going.filed.status } : {}), do_next: "Its renewal is already filed: don't prepare it again. Say where it stands." };
+          return { application_id: going.id, status: going.status, already_in_workspace: true, renews_application_id: renews.id, ...gaps(going) };
+        }
         // a filed one is the record; preparing the same form again (a renewal) makes a new one
         const twin = get().apps.find(a => (off ? a.official === off.id : !a.official && (a.name.en.toLowerCase() === name.toLowerCase() || (a.preview && sameThing(a))))
           && !["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id)));
@@ -1128,7 +1141,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (no && i.owner_changed_mind !== true) { mark(); return { not_added: true, owner_said_not_needed: { on: no.at.slice(0, 10), ...(no.reason ? { why: no.reason } : {}) },
           do_next: "Don't add it or suggest it. If the owner now says it does apply, call this again with owner_changed_mind true." }; }
         // filed, with the agency or approved for this store: that is the record. A renewal says so (renewal: true).
-        const filedTwin = off && i.renewal !== true ? get().apps.find(a => a.official === off.id && ["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id))) : undefined;
+        const filedTwin = off && !isRenewal ? get().apps.find(a => a.official === off.id && ["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id))) : undefined;
         if (filedTwin) { mark(); return { application_id: filedTwin.id, status: filedTwin.status, already_filed: true, ...(filedTwin.filed ? { filed: filedTwin.filed.status } : {}),
           do_next: "It's already filed or approved: don't prepare it again. For its renewal, call again with renewal true." }; }
         const url = off ? off.url : okUrl(str(i.agency_url, 200)), feeIn = i.fee ?? i.fee_usd, asNumber = typeof feeIn === "number" ? feeIn : typeof feeIn === "string" && feeIn.trim() ? Number(feeIn) : NaN,
@@ -1147,10 +1160,16 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (stores.length > 1 && !target && (lvl === "city" || lvl === "county")) throw new Error(`This business has ${stores.length} stores and a ${lvl} permit is for one of them. Pass store_id (one of ${stores.map(x => `"${x.id}" (${x.name.en})`).join(", ")}).`);
         // a form skill fills the lines that don't depend on the store from the last filing of the same form
         const known = off ? prefill(get(), off.id) : new Map();
-        const fields = (listed ? officialFields(off!, given, get().facts, abroad) : withCore(coreFields(get(), target, abroad), given)).map(f => (isBlank(f.value) && known.has(f.id) ? { ...f, value: known.get(f.id)!.value, from: known.get(f.id)!.from } : f));
+        const lines = listed ? officialFields(off!, given, get().facts, abroad) : withCore(coreFields(get(), target, abroad), given);
+        // a licence prepared off the library keeps the lines it was filed with last time, not only the core ones
+        if (renews && !listed) for (const x of renews.fields) if (!lines.some(l => l.id === x.id || l.label.en.toLowerCase() === x.label.en.toLowerCase())) lines.push({ id: x.id, label: x.label, value: "" });
+        const told = new Set(given.filter(g => !isBlank(g.value)).map(g => g.value));
+        const last = renews ? carryForward(renews, lines, { official: off?.id, fixed: new Set(lines.filter(l => told.has(l.value)).map(l => l.id)) }) : undefined;
+        const fields = (last?.fields ?? lines).map(f => (isBlank(f.value) && !last && known.has(f.id) ? { ...f, value: known.get(f.id)!.value, from: known.get(f.id)!.from } : f));
         const blocked = off ? addressProblems(off.id, Object.fromEntries(fields.filter(f => !isBlank(f.value)).map(f => [f.id, f.value]))) : [];
         for (const p of blocked) { const k = fields.findIndex(f => f.id === p.field); if (k >= 0) fields[k] = { ...fields[k], value: "", from: undefined, quote: undefined }; }
         let checklist: CheckItem[] = [...attachFor(off?.attach, get()).map(l => ({ item: l[lang], have: false })), ...arr(i.checklist)].map((c, k) => { const o = c as Record<string, unknown>; return { id: "c" + k, label: same(str(o.item, 120)), state: (o.have ? "done" : "missing") as "done" | "missing" }; }).filter((c, k, all) => c.label.en && !SELF_ITEM.test(c.label.en) && all.findIndex(x => x.label.en.toLowerCase() === c.label.en.toLowerCase()) === k);
+        if (renews) checklist = carryDocs(renews, checklist, get().docs);
         if (twin) {
           // the instant plan's row, refined in place: what it waits on and what's already in stay; answers typed into it stay
           const keep = twin.checklist.filter(c => c.dep || c.state === "done");
@@ -1177,6 +1196,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           est: str(i.processing_time) ? same(str(i.processing_time, 120)) : B("To be confirmed", "待确认"),
           source: { label: domainOf(url), url }, form: str(i.form) ? same(str(i.form, 120)) : undefined, fields, checklist,
         };
+        if (renews) { app.renewalOf = renews.id; app.name = renewalName(twin ? twin.name : renews.name); if (!app.next && last) app.next = renewalNext(last); }
         if (yours) { app.yours = yours; app.fields = []; app.status = "todo"; app.next = YOURS[yours]; }
         apply(w => audit("agent", twin ? L("Verified application", "核实申请") : L("Prepared application", "准备申请"), app.name, same(`${fields.filter(f => !isBlank(f.value)).length}/${fields.length}`))(twin ? setApp(id, { ...app, preview: false })(w) : addApp(app)(w)));
         // file it under its store: the one named, or the only one
@@ -1184,7 +1204,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // its phone, hours and address lines from the store record (src/connectorFacts.ts storeLines: kept there from the
         // business's own apps), so a store's hours are never asked for a second form
         if (!yours) apply(w => {
-          const r = storeLines(w, new Set([id])).ws, a = r.apps.find(x => x.id === id);
+          let r = storeLines(w, new Set([id])).ws, a = r.apps.find(x => x.id === id);
+          // a store line the store record has nothing for keeps last time's answer
+          if (a && last?.store.size) { a = { ...a, fields: a.fields.map(f => (isBlank(f.value) && last.store.get(f.id)) || f) }; r = setApp(id, { fields: a.fields })(r); }
           return a && a.status === "draft" && a.fields.length && !a.fields.some(f => isBlank(f.value)) && !a.checklist.some(c => c.state === "missing") ? setApp(id, { ...a, status: "ready" })(r) : r;
         });
         // what the agency's own page says comes first, both ways: Miami's business tax receipt waits on its Certificate of Use
@@ -1194,7 +1216,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           fee: off?.fee ?? (off || !feeGiven ? null : fee), fee_note: app.feeNote?.en,
           ...(blocked.length ? { address_not_filled: blocked.map(p => addrOut(off!.id, p.field, p.value, p.check)), do_next: ADDR_NEXT } : {}),
           ...(secret.length ? { not_stored: secret, why_not_stored: SECRET_WHY } : {}),
-          empty_fields: fields.filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: checklist.filter(c => c.state === "missing").map(c => ({ checklist_item: c.id, document: c.label.en })), ...(known.size ? { filled_from_skill: known.size } : {}),
+          ...(renews && last ? { renews_application_id: renews.id, last_time: { answers_carried: last.carried, ...(last.open.length ? { look_up_again: last.open.map(x => x.en) } : {}), ...(last.confirm.length ? { owner_confirms: last.confirm.map(x => x.en) } : {}) } } : {}),
+          empty_fields: (last ? get().apps.find(x => x.id === id)?.fields ?? fields : fields).filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: checklist.filter(c => c.state === "missing").map(c => ({ checklist_item: c.id, document: c.label.en })), ...(known.size ? { filled_from_skill: known.size } : {}),
           ...(!listed ? { fields_note: off ? "The library doesn't list this form's own lines yet: these are the lines every agency asks. Read the official link and fill_fields with every other line the form asks for." : "Add every line the agency's form asks for with fill_fields." } : {}),
           ...(!off && !fee ? { fee_note_for_you: "No fee given. If the agency charges one, pass it: an estimate is shown as one." } : {}) };
       },
@@ -2732,7 +2755,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "license_rules",
-      description: "Licences from Placetta's licence library, each stated by a sentence quoted from the agency's own page or the law, with the day it was last seen: high-cost US licences (a money transmitter federally and in 8 states, FDA drug, device and food registration, DEA, firearms, alcohol, tobacco, defense trade) and licences in Hong Kong, Macau and mainland China (the business licence, the food business licence, Shanghai's, Beijing's, Shenzhen's and Guangdong's opening portals, Wuhan's registration and food licence services, Hong Kong's liquor, food factory, bakery and dutiable commodities licences, Macau's company registration, business tax and food and beverage licence); trademark registration in the US, mainland China, Hong Kong, Macau, the UK and Canada, including where a business abroad must apply through a local attorney or agent; and forming a company in the US (state registration, Delaware), Hong Kong, the UK and Canada (federal). A country named and not held (the EU, Singapore, Japan and others) returns nothing: say it isn't covered yet, never another country's rule. Each comes with the steps to get it as a job; to track one, call prepare_application with its prepare_with. Read it before answering about any of these, and answer only from what it returns.",
+      description: "Licences from Placetta's licence library, each stated by a sentence quoted from the agency's own page or the law, with the day it was last seen: high-cost US licences (a money transmitter federally and in 8 states, FDA drug, device and food registration, DEA, firearms, alcohol, tobacco, defense trade) and licences in Hong Kong, Macau and mainland China (the business licence, the food business licence, Shanghai's, Beijing's, Shenzhen's and Guangdong's opening portals, Wuhan's registration and food licence services, Hong Kong's liquor, food factory, bakery and dutiable commodities licences, Macau's company registration, business tax and food and beverage licence); trademark registration in the US, mainland China, Hong Kong, Macau, the UK and Canada, including where a business abroad must apply through a local attorney or agent; a US patent (who may file one, the provisional application, its fee and its 12 months); and forming a company in the US (state registration, Delaware), Hong Kong, the UK and Canada (federal). A country named and not held (the EU, Singapore, Japan and others) returns nothing: say it isn't covered yet, never another country's rule. Each comes with the steps to get it as a job; to track one, call prepare_application with its prepare_with. Read it before answering about any of these, and answer only from what it returns.",
       inputSchema: { type: "object", properties: { question: { type: "string", description: "What the business does and what it needs, in the person's words, e.g. 'open a milk tea shop' or 'sell wine'" }, place: { type: "string", description: "Where: a country, state, region or city, e.g. 'Shenzhen', 'Hong Kong', 'Texas'" } }, required: ["question"] },
       execute(i) {
         const q = `${str(i.question)} ${str(i.place)}`.trim();

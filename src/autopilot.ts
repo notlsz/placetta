@@ -5,6 +5,7 @@ import { formById } from "./forms/registry";
 import { routeOf } from "./approvalRoute";
 import { ownerOnly, paymentOf, signPath, siteOf, SIGN_WHY, type SignPath } from "./forms/esign";
 import { detectInjection } from "./security/detect";
+import { takesRenewal } from "./renewCarry";
 import { preflight } from "./smart";
 import { agentCheck, agentOf, agentState, presigned } from "./agentPacket";
 import type { Application, Approval, Workspace } from "./model";
@@ -196,6 +197,10 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
   if (!off) needs.push({ kind: "check", why: B("No official form on file for it, so there's no verified agency or route.", "没有对应的官方表格，因此没有核实过的机构或提交方式。") });
   else if (lc(off.agency.en) !== lc(agency) || (ap.agency && lc(ap.agency.en) !== lc(agency))) needs.push({ kind: "check", why: B(`The agency on it (${ap.agency?.en ?? agency}) isn't the agency that takes ${off.form} (${off.agency.en}).`, `申请上的机构（${ap.agency?.zh ?? app.agency.zh}）与受理 ${off.form} 的机构（${off.agency.zh}）不一致。`) });
   else passed.push("agency");
+
+  // a renewal goes alone only on a form the library shows the agency renews on: most forms are the first application, and
+  // sending one again would file a second licence instead of renewing the first (src/renewCarry.ts takesRenewal)
+  if (app.renewalOf && off && !takesRenewal(off)) needs.push({ kind: "check", why: B(`It renews a licence, and nothing on file shows ${off.agency.en} takes a renewal on ${off.form}. Check how it's renewed, then approve.`, `这是续期，而现有资料未显示${off.agency.zh}接受用 ${off.form} 续期。请先核对续期方式，再批准。`) });
 
   // the line check (the same second look as the approval card), no SSN or ITIN, nothing that reads like an instruction
   const pf = preflight(w, ap, o.now.slice(0, 10));

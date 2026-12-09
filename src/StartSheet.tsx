@@ -4,15 +4,16 @@ import { useApp } from "./ctx";
 import { SetSheet } from "./SetUI";
 import { I, Select } from "./ui";
 import { daysFromNow, nDays } from "./time";
-import { renewable, sheetCountries, sheetPassports, startRenewals, startTrademark, startVisa, visaChoices, visaForm, type VisaWhere } from "./start";
+import { PATENT_FEES, renewable, sheetCountries, sheetPassports, startItin, startPatent, startRenewals, startTrademark, startVisa, visaChoices, visaForm, type PatentEntity, type VisaWhere } from "./start";
 import { countryOf, visaCountryName, type Purpose } from "./visas";
 import "./start.css";
 
-/* Starting a visa, a trademark or a renewal from Home (src/start.ts): a pick, not a conversation. The sheet asks only
-   what decides which document it is; the moment the person picks, the application exists on the agency's own form,
-   filled from the business's records, and opens on the lines still to give. Odelia is not called and no chat opens. */
+/* Starting a visa, a trademark, a patent, an ITIN or a renewal from Home (src/start.ts): a pick, not a conversation.
+   The sheet asks only what decides which document it is; the moment the person picks, the application exists on the
+   agency's own form, filled from the business's records, and opens on the lines still to give. Odelia is not called and
+   no chat opens. An EIN needs no sheet: Home opens its application at once (src/pages.tsx). */
 
-export type StartKind = "visa" | "tm" | "renew";
+export type StartKind = "visa" | "tm" | "renew" | "patent" | "itin";
 
 export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => void }) {
   const { ws, lang, b, editWs, openApp, say, go } = useApp();
@@ -42,6 +43,16 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
   const [mark, setMark] = useState(ws.business.en);
   const [tmKind, setTmKind] = useState<"words" | "logo">("words");
   const [goods, setGoods] = useState(ws.facts.find(f => /what you sell|products|activity/i.test(f.label.en))?.value[lang] ?? "");
+
+  /* ---------------- a patent: what it's called, who invented it, the entity's size ---------------- */
+  const [pTitle, setPTitle] = useState("");
+  // nobody is named an inventor by default: naming the wrong person on a patent is the inventor's to avoid, not a guess
+  const [pWho, setPWho] = useState("");
+  const [pEntity, setPEntity] = useState<PatentEntity>("small");
+
+  /* ---------------- an ITIN: new or a renewal, and whose ---------------- */
+  const [iWho, setIWho] = useState("");
+  const [iRenew, setIRenew] = useState(false);
 
   /* ---------------- renewals: what's due, all picked ---------------- */
   const due = useMemo(() => (kind === "renew" ? renewable(ws, today) : []), [kind, ws, today]);
@@ -96,6 +107,47 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
             })}
           </ul>
         )}
+      </SetSheet>
+    );
+  }
+
+  if (kind === "patent") {
+    const ok = pTitle.trim().length > 0;
+    const ENT: [PatentEntity, string, string][] = [["micro", "Micro entity", "微实体"], ["small", "Small entity", "小实体"], ["none", "Full fee", "全额"]];
+    return (
+      <SetSheet title={zh ? "申请专利" : "File a patent"} onClose={onClose} className="st-body"
+        sub={zh ? "从临时申请开始：发明的申请日保留 12 个月。Odelia 填好 USPTO 的封面页；发明说明由发明人自己撰写，并以本人名义提交。" : "Start with a provisional application: it holds your invention's filing date for 12 months. Odelia fills the USPTO's cover sheet; the inventor writes the description and files it in their own name."}>
+        <form className="st-form" onSubmit={e => { e.preventDefault(); const r = startPatent(ws, { title: pTitle, inventors: pWho, entity: pEntity }, today); if (r) done(r.ws, r.app, r.filled, r.open, r.documents); }}>
+          <label className="st-field">{zh ? "发明名称" : "What the invention is called"}
+            <input type="text" value={pTitle} onChange={e => setPTitle(e.target.value.slice(0, 500))} autoFocus autoComplete="off" />
+          </label>
+          <label className="st-field">{zh ? "发明人（多人用逗号隔开）" : "Inventors (commas between names)"}
+            <input type="text" value={pWho} onChange={e => setPWho(e.target.value.slice(0, 300))} placeholder={zh ? "每位发明人的全名" : "Each inventor's full name"} autoComplete="off" />
+          </label>
+          <div className="st-seg st-seg3" role="group" aria-label={zh ? "实体规模和申请费" : "Entity size and filing fee"}>
+            {ENT.map(([k, en, cn]) => <button key={k} type="button" aria-pressed={pEntity === k} onClick={() => setPEntity(k)}><b>{zh ? cn : en}</b><small>${PATENT_FEES[k]}</small></button>)}
+          </div>
+          <p className="st-none st-small">{zh ? "以公司名义申请的，须由在 USPTO 注册的专利律师或专利代理人代理。" : "A company applying in its own name needs a registered patent attorney or agent."}</p>
+          <button type="submit" className="pill ink st-go" disabled={!ok}>{zh ? "建立申请" : "Start the application"}</button>
+        </form>
+      </SetSheet>
+    );
+  }
+
+  if (kind === "itin") {
+    return (
+      <SetSheet title={zh ? "申请 ITIN" : "Get an ITIN"} onClose={onClose} className="st-body"
+        sub={zh ? "为需要美国税号、但无法取得社会安全号的人申请。W-7 表立即建好；由本人签字，连同护照或认证副本寄给 IRS。" : "For someone who needs a US tax number and can't get a Social Security number. Form W-7 is there at once; they sign it and mail it with their passport or a certified copy."}>
+        <form className="st-form" onSubmit={e => { e.preventDefault(); const r = startItin(ws, { who: iWho, renew: iRenew }, today); if (r) done(r.ws, r.app, r.filled, r.open, r.documents); }}>
+          <div className="st-seg" role="group" aria-label={zh ? "申请类型" : "Application type"}>
+            <button type="button" aria-pressed={!iRenew} onClick={() => setIRenew(false)}>{zh ? "新申请" : "A new ITIN"}</button>
+            <button type="button" aria-pressed={iRenew} onClick={() => setIRenew(true)}>{zh ? "续期" : "A renewal"}</button>
+          </div>
+          <label className="st-field">{zh ? "此人姓名（可稍后填）" : "Their name (optional)"}
+            <input type="text" value={iWho} onChange={e => setIWho(e.target.value.slice(0, 80))} placeholder={zh ? "与护照一致" : "As in the passport"} autoComplete="off" autoFocus />
+          </label>
+          <button type="submit" className="pill ink st-go">{zh ? "建立申请" : "Start the application"}</button>
+        </form>
       </SetSheet>
     );
   }

@@ -43,13 +43,16 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. Grease in Los Angeles and San José, the last of restaurants' conditional permits (done: tables outside, New York City's
-   and San Francisco's place of assembly, San Francisco's grease, change of use and live entertainment, Los Angeles's
-   Police Commission permits). LA Sanitation's site refuses curl (403) and no FOG page of its was found by search on Dec 9
-   (read it in a browser); San José's food service page (Environmental Services) names records inspectors ask for but no
-   equipment or permit requirement, so nothing is said there until a page does.
-2. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
-   filed within the owner's limits, and the owner hears only that it was approved.
+1. Renewals that change nothing, the last part. Last time's answers now come over and a renewal is never started twice
+   (2026-12-09); what still needs the owner is the approval. Autopilot files a renewal alone only on a form the library
+   shows takes one (src/renewCarry.ts takesRenewal: eight today, and a hand signature, the owner's or the team's sending, or a
+   fee in another currency keeps every one with a person). Read
+   each agency's own renewal page that day, proved fail closed, starting with the two the owner signs nothing for and
+   Placetta files on the agency's site (the FDA's food facility registration, Texas's franchise tax report), and record
+   how it renews (the same form, a renewal form, or paying online), so those go within the owner's limits and the owner
+   hears only that it was approved.
+2. Urgent and lapsed renewal notices under Autopilot: the Update sent when the job starts says "Approve it soon" before
+   anyone knows whether it needs the owner. Send it only once the card stays with the owner, with the reason it waits.
 3. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
    takes it back through undoHold, the Undo button's own call, and Odelia says what she took back.
 4. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
@@ -94,8 +97,30 @@ item in a row on one axis, one focus per screen).
 15. Live music in San Francisco from the words: "jazz bar" or "karaoke" makes the Limited Live Performance permit a step,
     as item 13 does for Los Angeles, with the City's own exemptions (recorded music, an unamplified solo performer
     indoors before 10 p.m.) read that day.
+16. A store permit's own date after its renewal: when an agency approves a renewal, the store's permit record
+    (Store.permits) keeps last year's expiry until someone changes it. Put the new expiry there from the approval and the
+    agency's published cycle, or from the licence itself when it's uploaded, so the store check reads it as current.
+17. Grease in Los Angeles and San José, the last of restaurants' conditional permits (was item 1). LA Sanitation's site
+    refuses automated reads from the shell (403); on Dec 9 a stored copy of its ordinance (LAMC 64.30, cover dated
+    2016-03-10) could be read, which isn't a same-day read, so nothing is claimed. It needs a page that opens. San José's food service
+    page names records inspectors ask for but no equipment or permit requirement.
 
 ## Log
+
+- 2026-12-09 21:00 UTC, autonomy builder: a renewal carries last time's answers, and is started once (item 2's first
+  part; item 1's grease moved to 17, since no same-day read of the agency's page was possible). When Odelia starts a
+  renewal 60 days out, every lasting answer the agency approved last time comes over, with the documents that still hold
+  (a lease, a floor plan); the form's own "New or Renewal" line says Renewal; a figure, a fee, a filing's date or a
+  declaration is left open; a head count, or a typed line that disagrees with today's records, waits for a yes
+  (src/renewCarry.ts, shared by prepare_application, Home's Renew and the store check). A renewal already with the agency
+  is never started again, nobody is told to start it, and its approval takes the old date off Deadlines (src/renewal.ts
+  renewalInHand). Before and after, over the 70 renewing forms whose lines the library holds: 337 of 1,248 lines empty
+  on a renewal Odelia started, now 83 (the figures, fees, dates and declarations); notices telling the owner to start a
+  renewal already filed: up to 6 for each date on record, now 0. Autopilot is stricter in one place: a renewal goes
+  alone only on a form the library shows takes one, since sending a first application again would file a second licence.
+  Tests: 18 checks in test:agent, two properties in test:lessons, two in monitor/renewals_test.ts, and a lesson. No
+  screen's layout changed. Score 9.0 against Harbor Compliance's and Lindy's renewals (both reuse the record and track
+  one renewal per licence): not 9.5, because the approval is still the owner's on every form (item 1).
 
 - 2026-12-09 17:00 UTC, autonomy builder: seats decide the place of assembly permit, and a San Francisco space that wasn't
   a restaurant (items 12 and 1). A 12-seat café in San Francisco is no longer told to file the Fire Department's permit

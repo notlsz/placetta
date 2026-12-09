@@ -2363,6 +2363,7 @@ session) and failed in CI with exit 127, command not found.
 
 **Rule.** A new test script is bundled the way the others are (`esbuild ... --bundle --platform=node`, then node), and
 the check before pushing is `grep -n '"test:' package.json` against what the new one calls.
+
 ## 2026-12-04: three brand-wall logos from Wikimedia were out of date, and marks copied by eye were not copies
 
 **What happened.** Adding 16 brands to the Customers wall, the first files came from Wikimedia Commons. Set beside each
@@ -4301,6 +4302,36 @@ in source files.
 - Write regular expressions from Python with raw strings (`r"\b"`), or don't write them from Python.
 - The edge finder fails on any control character in a tracked source file (`control-char`).
 
+
+
+
+
+## 2026-12-04: the public sample listed the IRS for Hong Kong, and no test fed it a real place
+
+**What happened.** A walk of the public sample and the signed-in workspace (26 issues, Placetta QA, 2026-12-03 and 04)
+found the license search answered every place outside San Jose and Fremont with the same eight US rows: the IRS's EIN,
+a "state sales tax permit", county health permits and "$15" food handler cards, for Hong Kong, Macau, Paris, Buenos
+Aires and London. Its steps said "Checking county rules for Buenos Aires, Argentina", checks that never ran. "San José,
+Costa Rica" got San Jose's worked example and "Fremont, Nebraska" Fremont's; "Toronto, CA" was read as California.
+A barbershop, a trucking firm and bar-exam tutoring got the food steps; a pizzeria, a ramen shop and a pub didn't. The
+landing form opened at "Step 2 of 3" from a market button, and told a Hong Kong brand its plan covered "state
+registration" and a "certificate of occupancy". The suggestions said Macau had 83 licenses mapped; the search showed
+none of them. The December 3 lesson (Macau was Missouri) had been fixed on the first screen only.
+
+**Why.** Four gaps, the same in each: (1) the sample is a scripted stand-in (src/agent.ts) that read places with its
+own patterns, not the place reader every other surface uses, and fell back to a US template rather than saying it
+didn't know; (2) the only test that walks a place abroad (`test:abroad`) runs on the signed-in preview, nightly, and
+gates nothing; (3) the live evaluation's scope left out the search files and skips without a key, silently; (4) a
+lesson was fixed on the surface where it was seen, not on every surface that does the same thing.
+
+**Rules.**
+- One place reader (src/forms/world.ts). A surface asks it, through `sampleScope` or `placeInfo`, never its own regex.
+- No answer is better than a wrong jurisdiction. Abroad, the sample lists only what the forms library holds for that
+  place, each from the agency's page; with nothing held, it lists nothing and says so (`sampleScope`, `mappedHits`).
+- A model's license rows are held to the place's country before they're shown (`groundHits` in src/agentCore.ts).
+- A step says what ran. A count in a sentence is the length of the list it describes.
+- A fix to how places or businesses are read ships with a case in `npm run test:prevention`, which runs in CI, and a
+  known failure goes in scripts/prevention/known-gaps.json with its reason, never silently.
 ## 2026-12-07: two leads were reported as having no email when their own sites list one
 
 **What happened.** Asked which of the four best pre-opening leads could be emailed, I said only two: The Venti had "no
@@ -7551,3 +7582,132 @@ scrolled under a still pointer never opens; one the pointer moves onto does"; th
 English, 1280 and 390) reaches the code box, and its Settings flow still opens a rested row and only the last of a sweep.
 
 **Rule.** Whatever selects on hover selects on the pointer's own movement, never on what the page puts under it.
+
+## 2026-12-09: a renewal Odelia started asked for last year's answers again, and one already filed was started twice
+
+**What happened.** Found by the autonomy builder reading the code; no owner reported it. The monitor starts a renewal 60
+days before a licence expires, and Odelia's prepare_application made a new application for it with the store's own lines
+empty (the address, the square feet, the seats): on the library's renewing forms, 337 of 1,248 lines. A renewal started
+from Home carried every line, "New" on the form's "New or Renewal" line and last year's gross receipts included. And
+nothing joined the two: a renewal filed from Home at 80 days was started again by the monitor at 60, the owner was told
+at 30, 14, 7 and 1 days to ask for a renewal the agency already had, and once it was approved the old date stayed on
+Deadlines, overdue.
+
+**Why.** Only Home's pick wrote which licence an application renews (`renewalOf`). The prepare tool's `renewal` flag only
+switched off the "already filed" answer, the store check made a third kind of renewal, and the monitor read the dates
+without reading the applications.
+
+**The guard.** One rule for all three (src/renewCarry.ts): last time's answers come over; the form's own renewal choice is
+picked; a figure, a fee, a filing's date, an expiry or a declaration is left open; a head count, and a typed line that
+disagrees with today's records, wait for the owner's yes. `renewalInHand` (src/renewal.ts) is read by the monitor and the
+calendar. Autopilot sends a renewal alone only on a form the library shows takes one. `test:agent` "A renewal carries last
+time's answers", `test:lessons` "renewal:", and monitor/renewals_test.ts.
+
+**Rule.** Whatever starts a renewal records the licence it renews, and whatever speaks about an expiry looks for that
+renewal first. A copied answer is checked for what it was true of: the business, or that one filing.
+## 2026-12-09: the Blankspace card ended on one word on a phone, and so did two press headlines and a lede on /customers
+
+**What happened.** Live after round 3 (5c23741de), the Blankspace card on /customers read "...in California: 8" with
+"requirements." alone on the next line, at 375 and at 768 pixels. Two press headlines ("...in Asia Pacific.",
+"...Nevada and Texas.") and the press section's lede ("...as the press reported them.") ended on one word at 768 or
+1280. Found by looking at the live page on a phone after the deploy.
+
+**Why.** The case study titles had `text-wrap: pretty`, which Chromium applies only when moving words keeps the lines
+even, and it left a line ending on the number. The press headlines and the ledes had no `text-wrap` at all. Nothing
+measured the last line of a title: test:site-links opened every card, and the fit check looks at what overflows and
+what lines up, not at where a line breaks.
+
+**The guards.** `npm run test:site-links` "no title or lede on /customers ends on one word alone", at 375, 768 and 1280,
+in English (it fails on 5c23741de's page with eight findings). site/customers.html keeps a number with the word after
+it (`glue()`, a no-break space) in the case study titles and the press headlines, and its ledes and press headlines
+wrap pretty.
+
+**Rules.**
+- A title or lede never ends on one word alone at 375, 768 or 1280. When a pass adds a title, it reads the last line at
+  all three.
+- A number and the word it counts stay on one line: "8 requirements", "$240 million".
+## 2026-12-09: the seats fix turned the jurisdiction watch red on five counts, the mistake the food truck lesson named that morning
+
+**What happened.** "Seats decide the place of assembly permit" took the Fire Department's permit out of every San
+Francisco restaurant, tea shop, bar, bakery and café plan that doesn't say 50 people, on purpose and rightly (sf.gov
+asks for it "If 50 people or more will gather in your business at any time"). It did not lower those five counts in
+`scripts/eval/jurisdiction-baseline.json`, so the watch's coverage check failed on main from 17:48 UTC: 14 rows from
+an official page where 15 were recorded (17 for 18 for a bar). GitHub had not started the hourly watch since 17:09, so
+no issue opened; the fixing task's own run of the check found it three hours later. No plan was wrong.
+
+**Why.** The food truck lesson of the same morning wrote the rule ("a change that takes rows out of a plan on purpose
+runs the sweep with `--baseline` before the push") and gave it no check: its row in LESSONS-TESTS.md named the hourly
+watch, which runs after the merge. A rule that depends on someone remembering it was broken within twelve hours. CI
+could not simply run `--baseline`, since plans are made for today and a quote aging past 90 days would then fail an
+unrelated pull request.
+
+**The guard.** `scripts/jurisdiction-sweep.ts --removed` makes the plans for the day the baseline was recorded, so no
+quote has aged since and the only thing that can lower a count is the change itself. `npm run test:jurisdictions`
+runs it after the sweep, in CI and before every push; run against the baseline as it stood, it fails on exactly these
+five lines and names the file to lower. The five counts were lowered, each checked (a "120-seat restaurant" in San
+Francisco still lists 15, the permit among them), and thirteen territories the sweep has walked since the 7th were
+recorded at the 0 they list.
+
+**Rule.** A rule written into a lesson gets a check that runs before the merge, the same day. "The watch would catch
+it after" is a detector for production, never the test for a rule about what to do before a push.
+## 2026-12-09: Settings offered 35 languages, and picking one changed only the language Odelia wrote in
+
+**What happened.** Settings > Language listed 35 languages. Picking Español, Deutsch or 日本語 changed Odelia's replies
+and kept every menu, page and button in English (src/langs.ts said so in a comment: "menus and pages show in English,
+or in Chinese"). To the founder, and to anyone who picks a language, a language picker that leaves the screens in
+English is broken. The website had only EN / 中文.
+
+**Why.** "Language" meant the agent's language to the code and the screens' language to the person. Nothing tested what
+a person sees after picking.
+
+**Rules.**
+- A choice is tested by what the person sees after it, not by the value it stores: `npm run test:locale` picks
+  languages on the website and in Settings and checks the screen.
+- The screens' words reach the other 32 languages through one path: the catalog of their English
+  (`scripts/i18n-catalog.mjs`), translated once per template and language and kept (`supabase/functions/i18n`), and
+  painted on screen by `site/locale.js`. A screen's English written outside B(en, zh), a `zh ? "…" : "…"` choice or JSX
+  text isn't in the catalog and stays English.
+- What a customer typed is never sent to be translated: the server takes catalog keys only.
+
+## 2026-12-09: the patent form's card would have said a Placetta specialist files it (caught before any push)
+
+**What happened.** Adding the provisional patent application (`uspto-provisional`) for the founder's "licenses, permits,
+trademarks, patents, ein, itin we can all do", the regenerated routes gave it "specialist": its approval card would have
+said "A Placetta specialist files it for you". That is the one thing Placetta may not do with a patent: only registered
+practitioners may represent others in patent matters (37 CFR 11.10), a company applying in its own name must be
+represented by one (37 CFR 1.31), and 35 U.S.C. 33 fines anyone who holds themselves out as qualified to prepare or
+prosecute patent applications without being recognized. Seen in the diff of `src/forms/filingRoutes.json`.
+
+**Why.** A form with no destination is filed by hand by a Placetta specialist (white glove) unless
+`supabase/functions/file/destinations.ts` lists it in `TEAM_ONLY`, the owner's own to send. A new form gets the default,
+and nothing in the registry entry says who the law lets file it.
+
+**The guards.** `uspto-provisional` is in `TEAM_ONLY` with the rule's words, so its card says Odelia prepares it and the
+inventor sends it. `npm run test:start`: "its card says Odelia prepares it and the inventor sends it, never that a
+Placetta specialist files it"; the description is the inventor's own (a checklist item, never a line Odelia fills); the
+patent sheet, Odelia's instructions (src/live.ts) and the landing say the inventor files in their own name.
+
+**Rules.**
+- A filing the law keeps for the owner or for a licensed person goes in `TEAM_ONLY` with the sentence that says so, in the
+  same change that adds the form; read the regenerated route before it ships.
+- Placetta never writes, files or says it prepares a patent application.
+
+## 2026-12-09: Home's seventh start sat alone under the other six, the day's third lone item (caught before any push)
+
+**What happened.** With Patent, EIN and ITIN added, Home's starts were seven centered pills that wrap. From 641 to 1100
+pixels six sat on one line and "Get a visa" alone under them; on a phone "License or permit" wrapped inside its pill. The
+same shape as the sixth story's lone related tile and /more.html's seventh case tab, both this morning.
+
+**Why.** The rule was already written (a row drawn from a list needs a rule for its last row), but nothing checked it:
+all three were caught by eye, and only because someone looked at that width.
+
+**The guards.** The starts are a four and a three: one line where all seven fit, two even lines where they don't (a
+container query), and on a phone the license or permit start takes the top row so the six under it pair up
+(src/home-simple.css, src/pages.tsx). `scripts/fit-check.mjs --align` has a "lone" check: a row of like items (the same
+tag and classes) that wraps and leaves its last alone on its line under nine tenths of the row's width, while every line
+above holds two or more, unless the last item is placed across the row. On a test page it flags six and one and two, two
+and one, and passes a last item that takes its row. Its first run over the whole app (306 states at 375, 768 and 1280)
+found two more, both on a phone and both fixed in src/home-simple.css: Settings' seventh accent, "Your own", alone
+under the six teas (it now takes its row, centered), and Activity's fourth filter alone in its pill (two by two now).
+
+**Rule.** Adding to a row of items is a layout change: run `fit-check --align` at 375, 768 and 1280 before it ships.

@@ -66,7 +66,7 @@ export function stampFilings<W extends Workspace>(w: W, rows: FilingRow[]): W {
 /* ------------------------------------------------------------------ renewals */
 
 export { renewalCycle, nextRenewal, PROJECTED_RENEWAL, type Cycle } from "./renewal";
-import { cycleOf, nextRenewal, reportOf, NEVER_RENEWS, PROJECTED_RENEWAL } from "./renewal";
+import { cycleOf, nextRenewal, renewalInHand, reportOf, NEVER_RENEWS, PROJECTED_RENEWAL } from "./renewal";
 
 const lower = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+ [A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
@@ -77,9 +77,13 @@ const lower = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+ [A-Z]/.tes
 const NO_EXPIRY = NEVER_RENEWS;
 export function scheduleRenewals<W extends Workspace>(w: W, today: string): W {
   let n: W = w;
+  // a renewal the agency approved ends the old licence's date: it stayed on Deadlines, overdue, beside the new one
+  const done = w.deadlines.filter(d => d.kind === "renewal" && renewalInHand(w.apps, d.app, d.date) === "approved");
+  if (done.length) n = { ...n, deadlines: n.deadlines.filter(d => !done.includes(d)) };
+  const renewed = new Set(w.apps.filter(a => a.renewalOf && a.filed?.status === "accepted").map(a => a.renewalOf));
   for (const a of w.apps) {
     const decided = a.filed?.status === "accepted" ? a.filed.decided : undefined;
-    if (!decided) continue;
+    if (!decided || renewed.has(a.id)) continue;   // renewed since: the renewal's own approval carries the next date
     const c = cycleOf(a.renews);
     if (!c) {
       // The agency says it renews, but the date hangs on something only the licence shows (the month the business

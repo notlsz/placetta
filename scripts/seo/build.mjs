@@ -571,6 +571,8 @@ put("site/llms.txt", `# Placetta
 
 ${faqA(/Who files/, 0)}
 
+Trademarks, patents, EIN and ITIN: ${faqA(/trademarks, patents, EIN and ITIN/, 0).replace(/^Yes\. /, "")}
+
 Free license guides: ${cov.cities} cities in ${cov.countries} countries (${cov.us_cities} in the US), ${cov.business_kinds} kinds of business, ${cov.official_forms} official forms, in English and Chinese. Every guide lists the filings in the order they are made, with the agency, how each is filed, the government fee and a link to the agency's own page. Agencies change requirements; check the agency's page before filing. Placetta is not a law firm and does not give legal advice.
 
 ## 中文简介

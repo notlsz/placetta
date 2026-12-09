@@ -11,6 +11,8 @@ import { B, type Bi } from "../bi";
 export const PLAIN: Record<string, Bi> = {
   /* federal */
   "irs-ss4": B("Your business's federal tax number. Free from the IRS, and almost every other application asks for it first.", "企业的联邦税号。IRS 免费发放，之后几乎每一份申请都会先问到它。"),
+  "irs-w7": B("A US tax number for someone who needs one and can't get a Social Security number.", "为需要美国税号、但无法取得社会安全号的人申请。"),
+  "uspto-provisional": B("Your invention's filing date at the USPTO, held for 12 months while the full application is prepared.", "在美国专利商标局为发明取得申请日，保留 12 个月，用于准备正式申请。"),
 
   /* New York State and New York City */
   "ny-dos-1336": B("Forms your New York LLC. Skip it if the company already exists.", "在纽约州成立您的 LLC。公司已成立的可跳过。"),

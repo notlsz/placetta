@@ -24549,5 +24549,55 @@
   "found": true,
   "sha256": "88c90e63c3780534",
   "context": "ities operating in michigan with industrial stormwater discharge authorization. michigan's industrial stormwater permit authorization requires facilities to have an industrial stormwater certified operator who has supervision over the stormwater treatment and control measures at the f"
+ },
+ {
+  "id": "uspto-provisional",
+  "read": "https://www.uspto.gov/patents/basics/apply/provisional-application",
+  "quote": "The 12-month pendency period cannot be extended.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "9108e283bbc3c3eb",
+  "context": " pendency lasting 12 months from the date the provisional application is filed. the 12-month pendency period cannot be extended. therefore, an applicant who files a provisional application must file a corresp"
+ },
+ {
+  "id": "major:us-patent",
+  "read": "https://www.uspto.gov/web/offices/pac/mpep/s401.html",
+  "quote": "An applicant who is a juristic entity must be represented by a patent practitioner.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "275f80074fb707be",
+  "context": "the applicant. the office cannot aid in the selection of a patent practitioner. an applicant who is a juristic entity must be represented by a patent practitioner. an applicant for patent, other than a juristic entity (e.g., organizational ass"
+ },
+ {
+  "id": "major:us-patent:more1",
+  "read": "https://www.uspto.gov/web/offices/pac/mpep/s401.html",
+  "quote": "An applicant for patent may file and prosecute the applicant's own case",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "275f80074fb707be",
+  "context": "cant may be represented by one or more patent practitioners or joint inventors. an applicant for patent may file and prosecute the applicant's own case, or the applicant may give power of attorney so as to be represented by one or "
+ },
+ {
+  "id": "major:us-patent:more2",
+  "read": "https://www.uspto.gov/patents/basics/apply/provisional-application",
+  "quote": "The 12-month pendency period cannot be extended.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "9108e283bbc3c3eb",
+  "context": " pendency lasting 12 months from the date the provisional application is filed. the 12-month pendency period cannot be extended. therefore, an applicant who files a provisional application must file a corresp"
+ },
+ {
+  "id": "major:us-patent:more3",
+  "read": "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule",
+  "quote": "Provisional application filing fee 325.00 130.00 65.00",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "4cea989dcc77cd98",
+  "context": "3013 1.16(c) basic filing fee - plant 240.00 96.00 48.00 1005/2005/3005 1.16(d) provisional application filing fee 325.00 130.00 65.00 1014/2014/3014 1.16(e) basic filing fee - reissue 350.00 140.00 70.00 1019/2019"
  }
 ]

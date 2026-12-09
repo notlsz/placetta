@@ -917,13 +917,17 @@ export function worldPlaces(place: string): Place {
   // (any state's postal code after a comma counts: "Florence-Firestone, CA" is in Los Angeles County, not Italy, and
   // "West Jordan, UT" is in Utah, not Jordan)
   // "Macau, MO" is Macau: MO is its own code, and no US state's city carries its name
+  // "Toronto, CA" is Toronto, Canada: a city abroad named before its own country's two-letter code, where no US city
+  // carries the name, is not read as the US state with that code (California here). Until 2026-12-04 it was.
+  const parts = w.split(",").map(s => s.trim()), named = parts.length >= 2 ? parts[parts.length - 2] : "";
+  const lastSt = /^([a-z]{2})(\s+\d{5}(-\d{4})?)?$/.exec(parts[parts.length - 1] ?? "")?.[1]?.toUpperCase();
+  const abroadByCode = !!named && !!lastSt && CITIES.some(x => x.country === lastSt && x.country !== "US" && plainAliases(x).includes(named))
+    && !CITIES.some(x => x.country === "US" && (x.en.toLowerCase() === named || plainAliases(x).includes(named)));
   // and so does any state written out at the end: "Jamaica, New York 11432" is in Queens, not Jamaica the country
   // (a street named for a state, or a state's name before another country's, isn't the state: statePlace above)
   const stLocal = statePlace(local);
-  const usState = MACAU.test(where) || GEORGIA_THE_COUNTRY.test(where) ? false : ANY_STATE.test(stLocal) || US_STATE_CODE.test(where) || STATE_NAME_END.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$/i.test(local) || /\b(california|texas)\b/i.test(stLocal);
+  const usState = MACAU.test(where) || GEORGIA_THE_COUNTRY.test(where) || abroadByCode ? false : ANY_STATE.test(stLocal) || US_STATE_CODE.test(where) || STATE_NAME_END.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$/i.test(local) || /\b(california|texas)\b/i.test(stLocal);
   // a full US address names its city second to last ("…, Arcadia, CA 91007"): that city first, then any alias
-  const parts = w.split(",").map(s => s.trim()), named = parts.length >= 2 ? parts[parts.length - 2] : "";
-  const lastSt = /^([a-z]{2})(\s+\d{5}(-\d{4})?)?$/.exec(parts[parts.length - 1] ?? "")?.[1]?.toUpperCase();
   // the state the place says it is in: a city of the same name in another state isn't it ("Phoenix, OR", "Miami, OK" and
   // "Austin, MN" aren't Phoenix, Miami or Austin; until 2026-12-06 they took Arizona's, Florida's and Texas's steps)
   // A state written out counts as much as its code: until 2026-12-09 "Columbus, Georgia" was planned as Columbus, Ohio,

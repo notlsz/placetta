@@ -223,3 +223,25 @@ export function nextRenewal(from: string, c: Cycle): string {
   for (let yy = y; yy <= y + 3; yy++) if (counts(yy) && fresh(yy)) return at(yy);
   return at(y + 4);
 }
+
+/* ------------------------------------------------------------------ a renewal in hand */
+
+type RenewApp = { id?: unknown; status?: unknown; renewalOf?: unknown; filed?: { status?: unknown; decided?: unknown } | null };
+const FORMER = 180 * 864e5;
+/** Where the renewal of `app` stands for the licence expiring on `expires`: "agency" once Placetta is sending it or the
+ *  agency has it, "approved" once the agency approved it for that expiry (decided no more than 180 days before it, or
+ *  after it: an approval from an earlier round says nothing about this one). null: not filed yet, sent back, or no
+ *  renewal, so the date still needs someone. The monitor (what to start, what to tell the owner) and the calendar
+ *  (src/finish.ts) read it, so an owner is never told to start a renewal that is already with the agency. */
+export function renewalInHand(apps: unknown, app: string | null | undefined, expires: string): "agency" | "approved" | null {
+  if (!app || !Array.isArray(apps)) return null;
+  let out: "agency" | "approved" | null = null;
+  for (const a of apps as RenewApp[]) {
+    if (!a || a.renewalOf !== app) continue;
+    const st = a.filed?.status, decided = typeof a.filed?.decided === "string" ? a.filed.decided.slice(0, 10) : "";
+    if (st === "rejected" || st === "needs_info" || st === "canceled") continue;
+    if (st === "accepted" || a.status === "approved") { if (decided && Date.parse(decided) >= Date.parse(expires) - FORMER) return "approved"; continue; }
+    if (a.status === "filing" || a.status === "review") out = "agency";
+  }
+  return out;
+}

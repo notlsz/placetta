@@ -29,7 +29,8 @@ import { KNOWN_TOWNS, LOUISIANA_TOO, US_STATE_CODES, US_STATE_NAMES, countyFor, 
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
-import { cycleOf, renewalCycle, nextRenewal, reportOf, NEVER_RENEWS } from "../src/renewal";
+import { cycleOf, renewalCycle, nextRenewal, renewalInHand, reportOf, NEVER_RENEWS } from "../src/renewal";
+import { carryForward, oneTime } from "../src/renewCarry";
 import { buildReport } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
@@ -697,6 +698,18 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     forEvery("renewal rule: a yearly date reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].map(d => [mo, i + 1, d] as const)), ([mo, n, d]) => {
       const en = renewalCycle(`Every year by ${mo} ${d}.`), zh = renewalCycle(`每年 ${n} 月 ${d} 日前。`), zh2 = renewalCycle(`每年${n}月${d}日前续期`);
       return (JSON.stringify(en) === JSON.stringify({ month: n, day: d }) && JSON.stringify(zh) === JSON.stringify(en) && JSON.stringify(zh2) === JSON.stringify(en)) || `${mo} ${d}: ${JSON.stringify(en)} / ${JSON.stringify(zh)} / ${JSON.stringify(zh2)}`; });
+    // Dec 9: a renewal came up with the store's lines empty, or with "New" and last year's receipts in it
+    forEvery("renewal: on every renewing form, last time's lasting answers come over, the form's renewal choice is picked, and a figure, fee, filing date or declaration never does", FORMS.filter(f => f.renews && f.fields.length), f => {
+      const line = (x: { id: string; label: { en: string; zh: string }; options?: string[] }, value: string) => ({ id: x.id, label: x.label, value });
+      const old = { id: "o", name: f.title, agency: f.agency, level: f.level, status: "approved", official: f.id, fees: [], est: f.title, source: { label: "", url: "" }, checklist: [], fields: f.fields.map(x => line(x, x.options?.[0] ?? `last ${x.id}`)) } as unknown as Application;
+      const got = carryForward(old, f.fields.map(x => line(x, "")), { official: f.id }).fields;
+      const bad = f.fields.find((x, i) => { const v = got[i].value, o = x.options ?? []; return o.length <= 8 && o.some(y => /^new\b/i.test(y)) && o.some(y => /^renew/i.test(y)) ? !/^renew/i.test(v) : oneTime(x.label) ? v !== "" : v !== old.fields[i].value; });
+      return !bad || `${f.id}: ${bad.label.en}`; });
+    forEvery("renewal: one filed or approved for this expiry is in hand, any other isn't", ["filing", "review", "approved", "draft", "needs", "todo", "ready", "waiting"].flatMap(status => [undefined, "requested", "submitted", "accepted", "rejected", "needs_info"].flatMap(st => [-400, -181, -180, -1, 30].map(days => ({ status, st, days })))), ({ status, st, days }) => {
+      const E = "2027-06-30", decided = new Date(Date.parse(E) + days * 864e5).toISOString().slice(0, 10);
+      const got = renewalInHand([{ id: "r", renewalOf: "x", status, ...(st ? { filed: { status: st, ...(st === "accepted" ? { decided } : {}) } } : {}) }], "x", E);
+      const want = st === "rejected" || st === "needs_info" ? null : st === "accepted" ? (days >= -180 ? "approved" : null) : status === "filing" || status === "review" ? "agency" : null;
+      return got === want || `${status}/${st}/${days}: ${got}, not ${want}`; });
     // Dec 9: 60 forms' Chinese renewal lines read as no rule while their English lines read one ("每年续期（35 美元）。",
     // "有效期 5 年。", "每年续期；执照于 3 月 31 日到期。"). Nothing showed, since the calendar reads the English line first, but a
     // line that reads in one language only is one edit from a lost date. Three shapes read the same in both now.
