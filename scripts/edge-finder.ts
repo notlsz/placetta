@@ -462,6 +462,35 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   console.log(`svg-id-suffix: ${read} components with useId() read`);
 }
 
+/* 19. A building's own step in a food truck's plan (LESSONS 2026-12-09 "a food truck was told to get a building's
+      certificate of occupancy"): every form a restaurant can get whose title names a building, its use, its zoning or
+      its lease is either left out of a truck's plan (FIXED_PREMISES, src/forms/registry.ts) or kept here, with why. */
+{
+  const L = "2026-12-09: a food truck was told to get a building's certificate of occupancy";
+  const BUILDING = /certificate of (?:occupancy|use)|occupancy (?:permit|certificate)|\buse (?:permit|approval|certificate)\b|building permit|change[- ]of[- ]use|land use|uso de suelo|zoning|\blease\b|tenancy|premises|business rates|place of assembly|building safety/i;
+  // kept in a truck's plan on purpose: the step's own words cover any business at its address, or a vehicle too
+  const KEPT: Record<string, string> = {
+    "orl-business-tax": "Orlando's business tax receipt: every business inside city limits pays it",
+    "oak-zoning": "Oakland: every business gets a zoning clearance for its location before the business tax certificate",
+    "dul-zoning": "Duluth: step one of the business licence every business holds",
+    "gb-premises": "the Licensing Act's premises include a vehicle (hot food after 11pm, alcohol)",
+    "gb-personal-licence": "a person's licence, not a building's",
+    "va-abc": "an alcohol licence, asked about only where the truck serves alcohol",
+    "fi-hel-food": "Finland's food premises notification covers mobile food premises",
+    "pl-waw-sanepid": "the sanitary inspection's register covers mobile food premises",
+    "ca-van-food-permit": "British Columbia's food premises include mobile food premises",
+  };
+  let read = 0;
+  for (const f of FORMS as { id: string; title: { en: string }; segments: string[]; needs?: Record<string, boolean>; unless?: string[] }[]) {
+    if (!f.segments.includes("restaurant") || f.needs?.buildout || f.needs?.signage || f.needs?.terrace || f.needs?.reference) continue;
+    read++;
+    if (BUILDING.test(f.title.en) && !f.unless?.includes("mobile") && !KEPT[f.id])
+      add("truck-premises", L, "error", `form ${f.id}`, `"${f.title.en}" names a building, its use or its lease, and a food truck's plan would list it`,
+        "if its own words tie it to a fixed place, add its id to FIXED_PREMISES in src/forms/registry.ts; if they cover a vehicle too, add it to KEPT here with why");
+  }
+  console.log(`truck-premises: ${read} restaurant forms read`);
+}
+
 /* report */
 const errors = found.filter(f => f.level === "error"), warns = found.filter(f => f.level === "warn");
 const byDet = (xs: Finding[]) => Object.entries(xs.reduce((m, f) => ((m[f.detector] = (m[f.detector] ?? 0) + 1), m), {} as Record<string, number>)).map(([k, v]) => `${k} ${v}`).join(", ");

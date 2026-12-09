@@ -51,6 +51,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
+  permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
+  (tax.ny.gov, read 2026-12-09) asks "Every person who sells taxable tangible personal property or taxable services" to
+  register, and Texas's (comptroller.texas.gov, read 2026-12-09) asks whoever will "sell taxable services in Texas", so
+  read each state's own list of taxable services, a state a run, before a services plan leaves its permit out
+  (`services`, src/forms/registry.ts).
+- Homes abroad (2026-12-09): a home bakery or a business run from home outside the US still gets the plan of one in
+  a shop or office, premises steps included (a freelancer in London gets business rates, fire safety, planning and
+  signage; in Berlin a building permit and a sign permit; in Toronto a building permit), since each country treats a
+  business at home its own way and none of their pages was read for it yet. Read one country's own page a run and give
+  its home step with its sentence, as the US ones do (`atHome`, src/plan/preview.ts).
 - Registry proposals from research (since 2026-12-07, src/licenses/propose.ts): when Odelia researches a licence in a
   place the library doesn't hold, each sentence she read on the agency's own page goes to the network as a proposal, and
   the nightly Quality run lists the ones the library doesn't cite yet in the issue "Registry proposals from research".
@@ -80,13 +91,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   doesn't take it. `test:lessons` fails if the count rises above 18; lower the number there as rows are proved. South
   Carolina's business filings site put a reCAPTCHA on its name search, so read its kinds elsewhere.
 
-- Wyoming's online registration turns away names that start with "A": "Due to the complexity of name availability
-  requirements any entity beginning with the letter "A" will be required to file via paper for manual review in the
-  Secretary of State's Office" (https://wyobiz.wyo.gov/Business/RegistrationInstr.aspx, read 2026-12-07). Its LLC,
-  corporation, nonprofit and LP rows go to the portal whatever the name, so such a company would be refused there. A
-  destination needs a way to say "by mail when the name starts with A" (the Dest type in
-  `supabase/functions/file/destinations.ts` has none, and `logic.ts` pick would read it), with each form's mail address
-  read from its own PDF.
+- Wyoming's names that start with "A" (done 2026-12-09): a filing whose name starts with "A" goes to a Placetta
+  specialist by hand, never to the portal (`namesOnPaper` on the rows, logic.ts `nameOnPaper`). Still open: each
+  form's mail address, read from its own PDF, so the specialist's paper filing becomes a route Odelia sends herself.
 
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license, the fire protection system permit. The walk
@@ -98,20 +105,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
-- Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read the way it reads the English line: 41
-  forms on 2026-12-09, from 60 (three shapes taught that day: a term with its fee or verb, "每年续期（35 美元）。", "每年认证。",
-  "每两年续期一次（10 美元）。", "每 12 个月一次。"; "有效期 5 年。"; and the day every licence runs out, "每年续期；执照于 3 月 31 日
-  到期。"). Little shows, because the plan and the report read the English line and the calendar after an approval
-  reads it first (src/finish.ts falls back to the Chinese line only when the English one reads as nothing); teach the reader each shape with its
-  property, a few shapes a run, until every form's two lines agree. `test:lessons` fails if the count rises above 41;
-  lower the number there as shapes are taught. Left: "自签发之日起…" (from the issue date), "…日前缴费/续期" after "每年续期，"
-  (due by a day), "有效期为 1 月 1 日至 12 月 31 日" (runs to a day), and the single lines the property's failure would
-  list. Two of the 41 are English lines that read as nothing while the Chinese reads: ten Hong Kong food permits say
-  "1 year" / "有效期1年" (a bare term the English reader doesn't take; they are reference rows with no sentence from the
-  FEHD yet, so give them the sentence first, then the line "Valid for 1 year."; since the Chinese line reads now,
-  an approved one gets its renewal on the calendar a year after the approval, as South Carolina's below already did
-  by its Chinese line, while the plan projects none), and South Carolina's pesticide
-  registration says "Every year, before September 1." (not read: "before" a day isn't "by" it).
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
 - San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
@@ -126,7 +119,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   "404" from 2026-12-03 and was read again at the same address on 2026-12-05: off the list. It has not moved: the
   address gives the page on some requests and the site's 404 page on others, so the re-read asks it up to five times.) Milan's four pages
   (fareimpresa.comune.milano.it) and Istanbul's food registration PDF, answering 404 since 2026-12-01, were found again
-  on 2026-12-07 (see the Log). The re-read prints the list.
+  on 2026-12-07 (see the Log; Istanbul's row was cited at an address that answered 404 again, and cites the ministry's
+  own page from 2026-12-09). The re-read prints the list.
 - Chicago (2026-12-05): the city moved its licensing pages to chicago.gov/city/en/sites/chicago-business-licensing.
   The retail food licence's row is re-read there. Still citing the old addresses, both 404: the filing research of
   2026-10-31 (src/forms/lines.json `chi-license`: its sources, and the sentence "All business license applications
@@ -267,6 +261,273 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a law firm, an accountant or a consultant is no longer told to get California's seller's permit, Prop 65 product warnings or an EU product safety operator
+
+Run for six professional services ("Law firm", "Accounting firm", "Management consulting firm", "Insurance agency",
+"Translation agency", "律师事务所") at 29 US and 51 world places, each was planned as a shop: in California CDTFA's seller's
+permit, at every US place a Proposition 65 warning for products sold into California and the certificates that go to
+every retailer and marketplace, and in each EU city the General Product Safety Regulation's responsible operator.
+CDTFA's Publication 73 (cdtfa.ca.gov, read today) gives the permit to whoever is "Engaged in business in California" and
+intends to "sell or lease tangible personal property that would ordinarily be subject to sales tax if sold at retail";
+the GPSR row's own sentence is about "A product covered by this Regulation". A business that sells only a professional
+service (`servicesOnly`, src/plan/preview.ts: a law firm, an accountant or bookkeeper, a consultant, a recruiter, an
+insurance or real estate agency, a financial adviser, a translator, a tutor, 律师事务所, 会计事务所, 代账, 咨询公司, 猎头) now has none of
+these (the need `services`, src/forms/registry.ts: `ca-cdtfa` and `eu-gpsr` leave, and the plan's "also" list reads it
+as selling no consumer product). One that names goods besides ("consulting and equipment sales", a law book store), a
+software company, a graphic design studio and a marketing agency, each of which may sell something taxable or a product,
+stay as they were. Measured: 294 of the 480 plans changed (all 174 in the US, and the 120 in EU cities), 162 rows left
+(the EU operator 120, California's seller's permit 42) and none came in; the product warning and the retailer
+certificates left all 174 US plans' "also" lists. Of 2,240 plans for 28 other kinds at the same places (the 16 of the
+home kitchen run, and the six home kitchen and six home business wordings), only "Bookkeeping from home" and "Home-based
+consulting business" changed, the same way (98 plans). The 76 accuracy cases' whole plans and every guide page (15,855
+files, byte for byte) are identical. Odelia's own search of the library (`find_official_forms`, src/live.ts) sets the
+same need. Tested: `test:lessons` (three "services:" properties: 13 of 26 wordings, 14 of 14 US plans and 8 of 8 EU
+plans fail without this fix), `scripts/live-bugs-test.ts`, `scripts/plan-test.ts`, `scripts/edge-test.ts`,
+`scripts/registry-test.ts`, `scripts/eval/accuracy.ts`, the mutation suite (527, none found), the whole edge finder and
+the jurisdiction sweep with its baseline (5,170 plans, every property holds). The other states' sales tax permits are
+open work.
+
+### 2026-12-09: a freelancer or a consultant working from home in the US gets a home occupation step, not a commercial space's building permit, certificate of occupancy and sign permit
+
+Run for six ways to say a business run from the owner's own home ("Freelance graphic designer working from home",
+"Home-based consulting business", "Bookkeeping from home", "Online store run from my apartment", "Home daycare",
+"在家办公的设计工作室") at 29 US and 51 world places, every US plan was a storefront's: Houston's buildout permit, certificate of
+occupancy and sign permit, the District's building permit and certificate of occupancy, Denver's commercial zoning
+permit and a building permit, New York's alteration, certificate of occupancy and sign permits. Houston's own document
+(houstonpermittingcenter.org, read today) says "All commercial properties in the City of Houston are required to obtain
+and display a Certificate of Occupancy"; a home is not one. The home kitchen fix of the same day read only a home that
+makes food, so it now reads any business run from home (`atHome`, src/plan/preview.ts, which `homeKitchen` became:
+"working from home", "home-based", "run out of my house", 在家办公, 居家经营), and a business run from home in the US gets the
+home kitchen's plan without its food step: the commercial space's own steps leave (`HOME_LEFT_OUT`,
+src/forms/registry.ts, the need now named `home`) and so do the buildout, the sign and the "also" items a home has no
+use for (the ADA access review, the music licence). In their place comes one home occupation step. Four places' own
+pages name it, each read today and quoted on the row: Denver's zoning permit for a home occupation (a home office or a
+daycare alike), the City of Miami's accessory use for a home office ("If you will be using a home office, you will be
+applying for an "accessory of use" rather than a certificate of use"), Fairfax County's home-based business permit (PLUS
+portal, $140, a Board of Zoning Appeals special permit where customers come) and the District's Home Occupation Permit
+("A Home Occupation Permit (HOP) is required for operating a business from your home", before the business license).
+Elsewhere the row says that many cities set rules for a business in a home and some ask for a permit, and names the city
+Odelia confirms with; where the library has no city license (Detroit), the local license row names the home occupation
+permit instead of a second row. Home-based care or health services, in-home tutoring, a home cleaning or inspection
+company, Home Depot and "away from home" pet sitting stay as they were. Measured: all 174 US plans changed, 366 rows
+left (building and buildout permits 168, certificates of occupancy, use or zoning 150, sign permits 42, San Jose's fire
+systems review 6) and 168 came in (the home occupation step; Detroit's 6 carry it on the local license row); the ADA
+access review and the music licence left all 174 plans' "also" lists. The six home food wordings' 174 US plans gain only
+the home occupation step. The 306 plans abroad, 1,280 plans for 16 other kinds at the same 80 places, the 76 accuracy
+cases' whole plans and every guide page (15,855 files, byte for byte) are identical. Odelia's own search of the library
+(`find_official_forms`, src/live.ts) leaves out the same forms. Tested: `test:lessons` (three "home business:"
+properties: 8 of 24 wordings, 16 of 16 plans and 4 of 4 named permits fail on the home kitchen fix alone), the mutation
+suite's home check, now also for a shop or service "run from my own home" (`src/qa/mutate.ts`; the eval fixtures' 16
+non-food and 52 food home cases all fail without this fix), `scripts/live-bugs-test.ts`, `scripts/plan-test.ts`,
+`scripts/edge-test.ts`, `scripts/registry-test.ts`, `scripts/eval/accuracy.ts`, the whole edge finder and the
+jurisdiction sweep with its baseline (5,170 plans, every property holds). Abroad is open work.
+
+### 2026-12-09: a home baker or a cottage food business in the US gets the state's home food step, not a restaurant's building, occupancy and food permits
+
+Run for six ways to say food made in the owner's own home kitchen ("Home bakery", "Cottage food business", "私房蛋糕",
+"Home-based cake business", "I sell tamales out of my house", "Home kitchen catering") at 29 US and 51 world places, every
+US plan was a bakery's or a caterer's: a commercial food permit, a food plan review, a food manager certificate, a
+building or buildout permit, a certificate of occupancy and a sign permit (Houston's buildout, plan review, food dealer's
+permit, certificate of occupancy and sign permit for a home baker), because nothing read that the kitchen was a home.
+Texas's cottage food page (dshs.texas.gov, read today) says "Local public health entities may NOT regulate the production
+of food at a cottage food production operation" and "CFPOs that sell TCS foods must register with DSHS"; California's
+(cdph.ca.gov) asks for "Registering or obtaining a permit from your local Environmental Health Department". A business
+made in a home kitchen in the US (`homeKitchen`, src/plan/preview.ts: a home bakery, a cottage food business, "from my
+home", 私房, 家庭烘焙, 在家做) now gets one step in place of those: the home food (cottage food) registration or permit, or the
+state's exemption, naming Texas DSHS in Texas, the county's environmental health department in California and the health
+department or the state's health or agriculture department elsewhere, with what Odelia confirms (what you make is on the
+law's list; whether the city asks for a home occupation permit). The building's own steps leave its plan
+(`HOME_LEFT_OUT`, src/forms/registry.ts, the 24 US forms of `FIXED_PREMISES`), and so do the steps a home has no use for
+(no buildout, no sign, no ADA access review or music licence). The food handler card stays: Texas's page asks for "a
+basic food safety education or training program". A nursing home, funeral home or home goods store, a home kitchen
+supply store or remodeler, and "a bakery in my home town" stay as they were. Measured: all 174 US plans changed, 864 rows
+left (certificates of occupancy, use or zoning 168, food permits 162, building and buildout permits 162, food plan reviews
+150, food manager certificates 132, sign permits 42, and 48 more of the same kinds) and 174 came in (the home food step);
+the ADA access review and the music licence left all 174 plans' "also" lists. The 306 plans abroad, 1,280 plans for 16
+other kinds (a restaurant, a bakery, a bar, food trucks, a cake shop, a marketing agency, a convenience store among them)
+at the same 80 places, the 76 accuracy cases' whole plans and every guide page (15,855 files, byte for byte) are
+identical. Odelia's own search of the library (`find_official_forms`, src/live.ts) leaves out the same forms. Tested:
+`test:lessons` (four "home kitchen:" properties; 13 of 13 home plans fail on main, and HOME_LEFT_OUT is read through the
+plans as every US step of FIXED_PREMISES), the mutation suite's new home check (`src/qa/mutate.ts`, on the 52 US food cases, all 52 fail on main),
+`scripts/live-bugs-test.ts`, `scripts/plan-test.ts`, `scripts/edge-test.ts`, the whole edge finder and the jurisdiction
+sweep with its baseline (5,170 plans, every property holds). Abroad is open work.
+
+### 2026-12-09: a cake shop, a butcher or a 月饼店 gets the health department's steps, and a marketing agency or a 面部护理 salon no longer does
+
+Run for nine food businesses the reader didn't know (a cake, chocolate, cookie, cheese, tamale or popcorn shop, a
+butcher, a 月饼店 and a 蛋糕店) at 80 places, each was planned as a gift shop at 79 of them: no health permit, no food handler
+cards, the EU's product safety regulation in place of its food hygiene rules, and California's product warning. Run for
+eight businesses whose words only name food (a marketing agency, a team building company, a 面部护理 (facial) salon, a
+kitchen remodeling contractor, food photography, a pet food store, a piano teacher, steam cleaning), each got a food
+permit, a food manager certificate or a plan review, because "team", "steam" and "teacher" hold "tea", "marketing" holds
+"market", and 面 (face) read as noodles. What makes or serves food is now one list (`FOOD_PLACE`, src/forms/registry.ts),
+with cakes, pastry, bread, pies, cookies, meat, cheese, tofu, kimchi, jam, mooncakes and the Chinese words for noodle
+shops, and a business whose words only name food is read first and left out (`NOT_FOOD_PLACE`: software, consulting,
+marketing, tutoring, repairs and remodeling, equipment rental, team building, a nail or brow bar, a bar exam, pet food,
+面部, 面试, 茶几); Odelia's own reading of what she sells (`dealsInFood`, src/plan/preview.ts) reads the same exceptions
+first, and a stock, flea or art market or market research is no food market. Measured: 711 of the 720 food plans changed
+(the food hygiene rules 180, the generic food permit rows 209, Mexico's COFEPRIS notice 72 and the Texas and California
+food manager and handler steps 150 came in; the EU product safety row 180 and California's product warning 261 left, as
+for a bakery); 632 of the 640 look-alike plans changed the other way (1,466 food rows left). A convenience store and a
+bodega, read as gift shops at 79 of 80 places too, now get the food steps (New York's retail food store licence among
+them). The 560 plans for a restaurant, a café, a bubble tea shop, a bakery, a bar, a retail store and a furniture store,
+the 320 food truck plans, the 86 businesses in the accuracy cases and every guide page (15,855 files, byte for byte) are
+identical. Tested: `test:lessons` (two "food words:" properties; 46 of 64 and 24 of 24 cases fail on main),
+`scripts/live-bugs-test.ts` and `scripts/plan-test.ts` (a kitchenware store, a restaurant supply store and teak
+furniture stay shops), the whole edge finder, the mutation suite and the jurisdiction sweep with its baseline (5,170
+plans, every property holds, no count lower).
+
+### 2026-12-09: a food truck or cart no longer gets a building's certificate of occupancy, building permit, lease or premises licence
+
+Run for "food truck", "taco truck", "coffee cart" and "餐车" in 29 US and 51 world places (320 plans), a truck's plan
+listed the steps issued for a building, its use or its lease: New York's certificate of occupancy and place of assembly
+certificate, the certificate of occupancy in 16 US cities, Miami's certificate of use, Denver's zoning permit, building
+permits and changes of use in 11 European cities, Dubai's premises approval, Hong Kong's restaurant licence, tenancy
+stamping and building safety steps, Macau's lease notice, Mexico's land use certificates, and an outdoor dining permit
+for every truck. A coffee cart or a hot dog cart was planned as a building, with a building permit and a certificate of
+occupancy. A form can now be left out of a truck's plan (`unless: ["mobile"]`), and 70 forms are, each one a
+restaurant's whose own words tie it to a fixed place (`FIXED_PREMISES`, src/forms/registry.ts); the forms whose words
+cover any business at its address, or a vehicle too, stay (Oakland's and Duluth's zoning clearance, Orlando's business
+tax, the UK's premises licence, which includes a vehicle, Finland's, Poland's and British Columbia's food premises,
+which include mobile ones). The outdoor dining and place of assembly steps need premises. Abroad, a truck gets a row for
+its own permit to sell from a vehicle (street vending, a market or a pitch), naming who to ask, unless the plan already
+lists such a step; Odelia's own search of the library leaves out the same forms. A truck, cart, trailer or van after any
+of 26 foods or drinks (coffee, tea, ice cream, hot dogs, crêpes and the rest), and 咖啡车, 奶茶车 and 流动摊, now read as a
+vehicle; "catering van hire" and "golf cart dealer" don't. Measured: 308 of the 320 plans changed, 573 rows left
+(life-outdoor 92, a coffee cart's music licence and ADA review 29 each, the certificates and permits above) and 253 came
+in (the trading row 204, the mobile food permit 29 for coffee carts, the food row 16 where the removed form held it, the
+tax row 4); the 560 plans for a restaurant, a café, a bubble tea shop, a bakery, a bar, a retail store and a furniture
+store at the same 80 places are identical. Tested: `test:lessons` (three "food truck:" properties, 111 of 127 cases fail
+on main), `test:edges` (`truck-premises`, 56 findings on main), and the mutation suite's mobile check now fails a truck
+plan that lists any of them. The jurisdiction sweep holds for all 5,170 plans with its baseline, which is lowered for
+exactly the 112 food truck pairs this changed, each checked against main's count (docs/LESSONS.md).
+
+### 2026-12-09: a Wyoming company whose name starts with "A" goes to a specialist, not to the portal it would be refused on
+
+Wyoming's online registration says "Due to the complexity of name availability requirements any entity beginning with
+the letter “A” will be required to file via paper for manual review in the Secretary of State’s Office" (its
+instructions page, wyobiz.wyo.gov/Business/RegistrationInstr.aspx, read again with WebFetch on Dec 9, with the examples
+"A Red Wagon LLC; A J Construction LLC; A & J Construction LLC; A.J. Construction LLC"). The LLC, corporation, nonprofit
+and LP rows sent every approved filing to that portal whatever the name, so such a company would have been turned away
+there after the owner approved it. A destination can now carry the names its site turns away, in the agency's words
+(`namesOnPaper`, supabase/functions/file/destinations.ts), and the four Wyoming rows do. The filing's name is its legal
+name line, or the form's own line for the entity's name, never an agent's or a person's; one that starts with "A" goes
+to a Placetta specialist by hand (white glove), and pick() never sends it to the portal. A filing with no name keeps
+its route, and so does any other agency's. The rule is read as the page states it, the letter, so "Apex Tea LLC" goes
+by hand too, as the four examples do. Tested in supabase/functions/file/logic_test.ts: the page's examples, a lowercase
+name, a quoted one and a form line go by hand in all four rows; another name, an agent named "Acme" beside it, and a
+blank name go online; Colorado's rows are untouched.
+
+### 2026-12-09: six Macau licences that run to a year-end read as a date, with each agency's sentence
+
+Six Macau forms said the day their licence runs out, and both readers took the line as no rule, so neither the plan
+nor an approval put a renewal on the calendar: the tourism office's hotel, hotel restaurant, bar in a hotel and dance
+hall licences, the municipal institute's meat import registration and the labour bureau's employment agency licence.
+Their lines said "Valid until 31 December of the year after issue" / "有效期至发出翌年12月31日", "Valid to 31 December each
+year" / "有效期至每年12月31日", "Valid two calendar years (to 31 December of the following year)" / "有效期两个历年（至翌年12月31日）"
+and "Valid two years from issue" / "自签发日起有效两年". src/renewal.ts now reads a year-end the agency states in both
+languages: this year's, or the next year's when the licence runs to the end of the year after issue, so a hotel licence
+approved in March 2027 comes due on 31 December 2028; and a term from issue with no "for". Each row carries its
+agency's sentence as its renewal proof, read on Dec 9 (WebFetch, and the dance hall page in a browser; the shell here
+can't reach www.gov.mo): "准照有效期：自簽發日起至翌年的十二月三十一日為止。" on the three hotel pages, "准照有效期：自簽發日起為期兩年。",
+"The import registration is valid from the date of issue to 31 December of the calendar year" and "The licence is
+valid for 2 consecutive calendar years from the issue date of the licence until December 31 of the following year.".
+Of every form's readings, these six changed, each from nothing to the agency's term in both languages, and none differ
+between the languages. Left as no date: Michigan's food establishment licence, which runs to the end of the next
+licence year when the application arrives between February 1 and April 30, a day the calendar doesn't see (it sees the
+approval), so any date would be a year early or late; and Macau's karaoke, sauna and massage, health club and travel
+agency licences, as in the entry below.
+
+### 2026-12-09: six Hong Kong licences' renewal terms read as a date, with each agency's sentence
+
+Six Hong Kong forms said their term and then when to apply or the renewal fee ("Every 12 months; apply within 3 months
+before expiry", "1 year; renew 1 to 2 months before expiry", "3 years; renewal $180", "Every year; apply at least 3
+months before expiry"), and both readers took the whole line as no rule, so neither the plan nor an approval put a
+renewal on the calendar: the money lender's licence, the composite food shop licence, Customs' dutiable commodities
+import and export licence, the Centre for Food Safety's importer registration, and the Office of the Licensing
+Authority's bedspace apartment licence and club certificate of compliance. src/renewal.ts now leaves a term as it is
+when what follows it is when to apply before expiry or the renewal fee, in English and in Chinese ("；须在届满前 1 至 2 个月续期",
+"；届满前3个月内申请续期", "；续期费 180 港元"); timing or a fee with no term is still no date. Each row carries its agency's
+sentence as its renewal proof, read on Dec 9 (WebFetch, and the bedspace page in a browser; the shell here can't reach
+these hosts): "A money lender's licence is valid for 12 months.", "A full Composite Food Shop Licence shall be valid for
+one year.", "A licence is valid for one year.", "The registration is effective for a period of 3 years, subject to
+renewal.", "Licences are subject to an annual renewal." and "Certificates of Compliance are subject to an annual
+renewal.". Three lines were reworded to the agency's term ("Valid for 1 year.", "Valid for 1 year; renew 1 to 2 months
+before it expires.", "Valid for 3 years; renewal HK$180."). Of every form's readings, these six changed, each from
+nothing to the agency's term in both languages, and none differ between the languages. The first try stripped the
+English timing only and split the money lender's licence (12 months in English, nothing in Chinese, whose line has no
+"须"); the comparison against main caught it before any commit. Left as no date: Macau's karaoke, sauna and massage,
+health club and travel agency licences ("Every year (licence valid one year)"), because the tourism office charges a
+full-year and a half-year fee, so its pages don't say how long a licence issued mid-year runs, and its decree page
+refused the browser.
+
+### 2026-12-09: the sweep no longer lists a page the re-read reads, when it gets only a script shell
+
+Every night since Dec 2 the quality sweep listed Sweden's company registry page (se-verksamt) and Indiana's business
+code PDF (in-llc-form, in-corp-form, in-llc-qualify, in-llp-form) as "draws itself by script" for a person to open,
+though the proof re-read's own reader found each sentence on the same day (scripts/eval/proof-log.json, Dec 8): the
+sweep's reader is served a short page with only a script, and the re-read's is served the page. The sweep now takes the
+re-read's day for a sentence it found (src/qa/sweep.ts `browserSeen`, `reread`): on a script shell it stays quiet until
+three weeks before the sentence would lapse, then lists it with that day. A long page without the sentence, and a page
+with no script that no longer says it, are still changed rules, and a sentence the re-read never found is still listed.
+Of the 2,343 sentences the re-read found, a sample of 83 (every 25th, and the five listed each night) reads quiet on
+a script shell now and was listed before. Shanghai's page (cn-open-sh) goes quiet too, on the day the re-read last
+found it (Dec 6; a bot wall since): it is listed again three weeks before it would lapse if the wall stays
+(docs/LESSONS.md, 2026-12-09).
+### 2026-12-09: every form's renewal lines read the same rule in English and Chinese; Hong Kong's restricted food permits and Customs' warehouse licence carry their agency's sentence
+
+The 10 forms left after noon were nine Hong Kong restricted food permits (the composite permit and the eight for
+milk, frozen confections, non-bottled drinks, cut fruit, sushi and sashimi, raw oysters and meat, live seafood and
+vending machines) and Customs' licensed warehouse licence. Each said "1 year" / "有效期1年": the English reader takes no
+bare term, so the plan projected no renewal while an approval put one on the calendar from the Chinese line, and
+neither line had a sentence from the agency. Read with WebFetch on Dec 9 (the shell here can't reach fehd.gov.hk or
+customs.gov.hk): the FEHD's guide to the composite restricted foods permit, "Both "Composite Permit" and "Permit"
+have a one-year validity.", and Customs' guidebook for dutiable commodities, "A licence is valid for one year.".
+Each row now says "Valid for 1 year." / "有效期 1 年。", carries its agency's sentence as its renewal proof (src/forms/hkmo.json
+takes `renewsProof` as Europe's rows do), and reads one year in both languages. The cap in `test:lessons` is now a
+property that every form's two lines read the same rule: 376 forms, 41 fail on main and none here. Only the ten
+forms' pages change (docs/LESSONS.md, 2026-12-09).
+
+### 2026-12-09: 31 more forms' renewal lines read the same rule in English and Chinese; South Carolina's pesticide registration lapses August 31
+
+At noon 41 forms' renewal lines read differently in English and Chinese; 10 do now. The Chinese reader in
+src/renewal.ts had three shapes; it now takes the rest the registry uses: a term from the issue or exam date
+("自签发之日起每年续期。", "自签发之日起两年后到期。", "自考试之日起有效 3 年。"), a term with what goes with it ("每 3 年续期一次，须完成 4 小时认可的继续教育。"), a day
+due after "每年续期，" in the words agencies use (缴费, 到期, 申报缴款, 寄出, 有效期至, a penalty after the day, the license year's first
+day), a period and a window ("有效期为 7 月 1 日至次年 6 月 30 日。", "10 月 1 日至 12 月 31 日之间。"), the last day of February and a
+date every few years ("于第五年 12 月 31 日到期。"). A line that leaves a choice ("每 2 年或 4 年") or dates something else
+("日前提交生产报告") still reads as nothing. Four English lines name their period with no verb ("Every year, January 1 to
+December 31.") and read as nothing in both languages (Rhode Island's sales permit, Alabama's food permit, Utah's
+bedding registration, the District's pesticide registration); taught the Chinese period alone, they would have read in
+Chinese only, so the English reader takes that shape too. Of every form's two readings, 34 Chinese and 4 English
+changed, each from nothing to the reading of the other line; none changed from one date to another. South Carolina's
+pesticide registration said "Every year, before September 1." / "每年 9 月 1 日前。": the English line read as nothing and
+the Chinese as September 1, so an approved registration was put on the calendar a day after it lapses. The statute
+(S.C. Code § 46-13-40, read with WebFetch on Dec 9; the shell here can't reach scstatehouse.gov, the re-read's reader
+can) says "Registrations expire on August thirty-first each year."; the line now says so in both languages, carries
+that sentence as its renewal proof, and reads August 31. Four new properties in `test:lessons` hold the shapes, every
+month and three days of each for the dated ones, and fail on main (628 of 634 cases; the six that pass are the lines
+that must read as nothing), and the cap on forms whose lines differ is 10, from 41. The 10 left are under Open work
+(docs/LESSONS.md, 2026-12-09).
+### 2026-12-09: Istanbul's food registration row cites the ministry's page, and a 404 no longer hides behind a browser read
+
+Istanbul's food business registration (tr-ist-gida) was re-cited on 2026-12-07 at a copy of the directorate's guide
+under /Belgeler/. The re-read's reader got a 404 there from its first run, but the address was listed as read in a
+browser, so its note said "curl got 404; read in a browser on 2026-12-07" and the list of moved pages never named it.
+In a browser on 2026-12-09 the address opened the directorate's own not-found page ("Aradığınız sayfa mevcut değil"),
+and the directorate's "Gıda ve Yem işlemleri" page links its copy under /BelgelerArsiv/, which asks for a sign-in (left
+alone). The ministry's own page for the registration, "Gıda İşletmesi Kayıt Prosedürü ve İstenilen Bilgi ve Belgeler",
+lists what storage, retail and catering businesses file, the application and declaration first, and sends it to the
+provincial or district directorate. The row, its proof, the read log, the checks, the Istanbul world case and the
+Istanbul guide pages cite that page, read in a browser.
+
+The re-read now writes a 404 or a 410 on a page listed as read in a browser or with WebFetch as "HTTP 404 on (day);
+read in a browser on (day), last seen (day)", the words the moved list looks for, so such a page joins `KNOWN_MOVED`'s
+check on the next run instead of hiding behind its listing. A wall (403, nothing, a page without the sentence) keeps its
+note. In the committed log no other listed page had a 404 or a 410: the other 19 browser and 44 WebFetch readings say
+000, 403, 406 or a page without the sentence. `test:lessons` holds it (docs/LESSONS.md, 2026-12-09). The re-read's count of
+sentences found today with curl no longer subtracts the listed pages it carries.
 
 ### 2026-12-09: the nightly re-read no longer calls a sentence only a browser can see changed
 

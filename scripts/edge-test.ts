@@ -120,5 +120,5 @@ export function edgeTests(ok: Ok, eq: Eq) {
     const n = Array.from({ length: 1000 }, (_, k) => sampled(`run-${k}`, 0.2)).filter(Boolean).length;
     ok(n > 150 && n < 250 && sampled("same", 0.2) === sampled("same", 0.2), "the grader samples about its share of runs, the same run the same way every time", n); }
   { const r = checkFixture({ id: "sj", what: "Milk tea shop", where: "100 N First St, San Jose, CA 95113" });
-    ok(r.ran >= 8 && r.findings.length === 0, "the mutation generator: suites, ZIP+4, capitals, spaces, a P.O. box, a food truck, beer and wine and nonsense all keep their invariants", r.findings.map(f => f.repro)); }
+    ok(r.ran >= 8 && r.findings.length === 0, "the mutation generator: suites, ZIP+4, capitals, spaces, a P.O. box, a food truck, a home kitchen, a business run from home, beer and wine and nonsense all keep their invariants", r.findings.map(f => f.repro)); }
 }
