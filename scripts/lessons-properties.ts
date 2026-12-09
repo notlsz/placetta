@@ -76,6 +76,11 @@ import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHe
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
 import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
 import type { Doc } from "../src/model";
+import type { Application, Approval } from "../src/model";
+import { B } from "../src/bi";
+import { firstSentence } from "../src/phrase";
+import { chatCommand } from "../src/odeliaMemory/observe";
+import { ledger, stepRow, type FocusStep } from "../src/turn";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
@@ -2303,6 +2308,33 @@ forEvery("documents: an employer registration is about staff, the employer ident
     [["Coffee shop and tattoo studio", "coffee"], ["Pharmacy and grocery", "grocery"], ["Hotel with restaurant", "restaurant"], ["Bakery and daycare", "bakery"], ["Pharmacy software", "retail"],
      ["Dog daycare", "retail"], ["Plumbing supply store", "retail"], ["Hotel booking app", "retail"], ["Online travel agency", "travelAgency"], ["Smoke shop", "tobacco"], ["Cookie factory", "foodplant"]] as const,
     ([w, key]) => kindOf(w).key === key || `${w}: ${kindOf(w).key}`);
+}
+
+/* 2026-12-09: a line's first sentence ended at the first dot. The Licenses list read "Odelia is filling the U.S", the
+   Stores and Home lists "Filing with the St", "remember our fee is $1.50" kept "our fee is $1", and a Chinese line with
+   two sentences kept both while its English kept one. And the list's "Pay the $5,000 agency fee" was in dollars for a
+   HK$5,000 fee. */
+{
+  const DOTS = ["the U.S. return", "St. Louis County", "Form No. 5 for it", "Dr. Patel's clinic", "the e.g. rule", "C. Ortiz", "a fee of $1.50 each", "a rate of 8.25% here", "hi@acme.com", "acme.co.uk", "Unit 4.2B", "Sept. 30 at noon", "Acme Inc. files it", "Washington, D.C. office", "version 2.0 forms"];
+  forEvery("sentences: a dot inside an abbreviation, a number, an address or before a word in lower case never ends a sentence (\"the U.S. return\", \"$1.50\", \"hi@acme.com\")",
+    DOTS.flatMap(d => [`Odelia is filing ${d}. Then you approve it`, `remember ${d}. And file the permit`]),
+    x => { const want = x.replace(/^remember /, "").split(/\. (?:Then|And) /)[0];
+      const got = x.startsWith("remember") ? chatCommand(x)?.text : firstSentence(x);
+      return got === want || `${JSON.stringify(x)} -> ${JSON.stringify(got)}`; });
+  forEvery("sentences: a Chinese line's first sentence ends at 。！？ with no space after, as an English one does at its full stop",
+    ["Odelia 正在填写。随后交您批准", "已签发。存于文件中", "门店已迁至 Newport Beach！快哉将重新梳理当地许可", "资料齐了吗？还差租约"],
+    x => { const want = x.split(/[。！？]/)[0], got = firstSentence(x).replace(/[！？]$/, ""), mem = chatCommand("记住：" + x)?.text?.replace(/[？]$/, "");
+      return (got === want && mem === want) || `${x} -> ${got} / ${mem}`; });
+  const CUR: [string, number, string][] = [["HKD", 5000, "HK$5,000"], ["GBP", 450, "£450"], ["EUR", 480, "€480"], ["JPY", 4000, "¥4,000"], ["USD", 1385, "$1,385"], ["USD", 6032.6, "$6,032.60"]];
+  forEvery("ledger: a fee to pay in the Licenses list is in the license's own currency, in both languages",
+    CUR, ([cur, fee, said]) => {
+      const a = { id: "x", name: B("Licence", "牌照"), agency: B("Agency", "机构"), level: "city", status: "ready", fees: [], est: B("x", "x"), source: { label: "x", url: "https://x.gov" }, fields: [], checklist: [], currency: cur } as unknown as Application;
+      const r = stepRow({ key: "k", app: a, kind: "pay", unblocks: [], opening: false, empty: 0, approval: { id: "ap", fee } as unknown as Approval } as unknown as FocusStep);
+      return (r.now.en === `Pay the ${said} agency fee` && r.now.zh.includes(said)) || `${cur} ${fee}: ${r.now.en} / ${r.now.zh}`; });
+  const od = (en: string, zh: string) => ({ id: "o", name: B("Form 5472", "表格 5472"), agency: B("IRS", "美国国税局"), level: "federal", status: "draft", fees: [], est: B("x", "x"), source: { label: "x", url: "https://x.gov" }, fields: [], checklist: [], next: B(en, zh) }) as unknown as Application;
+  forEvery("ledger: Odelia's row keeps her whole first sentence in English and only the first in Chinese",
+    [["Odelia is filling the U.S. return for the foreign owner. No fee", "Odelia 正在填写美国申报表。无需费用", "Odelia is filling the U.S. return for the foreign owner", "Odelia 正在填写美国申报表"]] as const,
+    ([en, zh, wen, wzh]) => { const r = ledger({ apps: [od(en, zh)], approvals: [], deadlines: [] }, "2026-12-09")[0]; return (r.now.en === wen && r.now.zh === wzh) || JSON.stringify(r.now); });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

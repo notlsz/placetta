@@ -7219,3 +7219,23 @@ added the city that worldPlaces and the "LA" pattern found inside the county's n
   `venue: true`.
 - An address that names a county and no town takes the county's steps and no city's, whatever city the county is named
   for; a county named in Chinese is read as that county when no town is named beside it.
+## 2026-12-09: a line's first sentence ended at the first dot, and the Licenses list paid every fee in dollars
+
+**What happened.** Three places cut a line to its first sentence, each with its own pattern, and each cut at the first
+dot. The new Licenses list (cf211f508) said "Odelia is filling the U.S" for "Odelia is filling the U.S. return for the
+foreign owner. No fee", while its Chinese kept both sentences, since 。 with no space after didn't count as an end. The
+Stores and Home lists' next-step line did the same ("Filing with the St"). Worse, "remember our fee is $1.50 per form"
+in chat saved the memory "our fee is $1", "remember our email is hi@acme.com" saved "our email is hi@acme", and
+"记住：我们的税率是 8.25%" saved "我们的税率是 8". And the list's pay row said "Pay the $5,000 agency fee" for a
+HK$5,000 licence: the row wrote "$" itself instead of `money()` with the license's currency.
+
+**Why.** Each cutter was written for the lines its author had in front of them ("Odelia is finishing it. No fee"), so a
+dot meant a sentence's end; nothing tried an abbreviation, a number, an address, or Chinese. The memory one split at
+any mark with no space needed. The fee line copied the old demo filings' "$" pattern, not the currency rule from
+2026-12-07 (an amount is never written without its currency).
+
+**Rules.**
+- One reader decides where a sentence ends: `sentenceOf()` in src/phrase.ts. A dot ends one only before a space or the
+  end, never after an abbreviation or before a word in lower case; 。！？ end one wherever they stand. Don't write
+  another.
+- Every amount shown to an owner goes through `money(amount, app.currency)`, a new row included.
