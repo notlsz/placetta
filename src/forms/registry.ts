@@ -1103,6 +1103,11 @@ export function placesOf(place: string): Where[] {
   // the city as the address gives it (the street line dropped: "2140 Dallas Pkwy, Plano" is in Plano, not Dallas)
   const up = abroad ? undefined : usPlace(where);
   const loc = (up?.locality ?? where).toLowerCase(), city = up?.city?.toLowerCase();
+  // an address that names a county and no town ("Los Angeles County, CA") is in its unincorporated area: no city's steps,
+  // though the county bears a city's name. Until 2026-12-09 "Los Angeles County, CA" took the City of Los Angeles's
+  // business tax and Police Commission permits beside unincorporated LA County's steps, and "Sacramento County, CA",
+  // "San Diego County, CA", "Dallas County, TX" and "Miami-Dade County, FL" took their cities' steps
+  const countyOnly = !!up && !up.city && up.unincorporated && !!up.county;
   if (!abroad) {
     // the state the place says it is in, else its town's (src/forms/world.ts, holding): another place's name inside it
     // isn't that place. Until 2026-12-09 "Manhattan Beach, CA" and "Manhattan, KS" took New York's and New York City's
@@ -1116,7 +1121,7 @@ export function placesOf(place: string): Where[] {
     // steps. "LA" is the city only when no other word of the name follows it ("La Jolla" is San Diego's, "La Crosse" is in
     // Wisconsin), and the city is in California: until 2026-12-09 "a cafe in La Jolla" took the City of Los Angeles's
     // business tax, and "a restaurant in LA" got Los Angeles's steps without California's.
-    const la = (!said || said === "CA") && (city ? /^(los angeles|la)$/.test(city) : LA_SAID.test(at));
+    const la = !countyOnly && (!said || said === "CA") && (city ? /^(los angeles|la)$/.test(city) : LA_SAID.test(at));
     if (said ? said === "CA" : la || /,\s*ca\b|california|(?<!斯)加州|los angeles|洛杉矶|san francisco|\bsf\b|旧金山|san jose|圣何塞|irvine|arcadia|alhambra|san gabriel/.test(at)) out.push("CA");
     if (la) out.push("LA", "LAC");
     if (said ? said === "TX" : /texas|德州|houston|休斯顿|dallas|达拉斯|austin|奥斯汀/.test(at)) out.push("TX");
@@ -1125,7 +1130,7 @@ export function placesOf(place: string): Where[] {
   // an address whose ZIP lies outside the city it's mailed as (30341 "Atlanta" is Chamblee) doesn't take that city's own
   // steps (src/forms/usplace.ts, ZIP)
   const outside = up?.postal && world.city && world.city.en.toLowerCase() === up.postal ? world.city.code : undefined;
-  for (const code of world.codes) if (!out.includes(code) && code !== "US" && code !== outside) out.push(code);
+  for (const code of world.codes) if (!out.includes(code) && code !== "US" && code !== outside && !(countyOnly && code === world.city?.code)) out.push(code);
   if (!abroad) {
     // the county whose health department, business tax or building office applies (src/forms/usplace.ts); a city that
     // runs its own health department (Pasadena, Long Beach, Berkeley) doesn't take the county's food steps

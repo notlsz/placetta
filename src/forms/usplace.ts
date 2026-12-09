@@ -292,7 +292,12 @@ export type UsPlace = { city?: string; state?: string; county?: County; unincorp
 export function usPlace(where: string): UsPlace {
   // "Hollywood, LA" is Los Angeles, not Louisiana (losAngelesSaid above)
   let t = losAngelesSaid(where.trim());
-  for (const [zh, en] of Object.entries(ZH_CITY)) if (t.includes(zh)) { t = en; break; }
+  // a county named in Chinese ("洛杉矶县") is that county, not the city inside its name (until 2026-12-09 it read as the City of Los Angeles)
+  // (only a name one county has, and only with no town named beside it: "洛杉矶县阿罕布拉" is still Alhambra)
+  const zhCounty = Object.values(COUNTIES).find(c => t.includes(c.zh) && Object.values(COUNTIES).filter(o => o.zh === c.zh).length === 1
+    && !Object.keys(ZH_CITY).some(zh => t.replace(c.zh, "").includes(zh)));
+  if (zhCounty) t = `${zhCounty.en}, ${zhCounty.state}`;
+  else for (const [zh, en] of Object.entries(ZH_CITY)) if (t.includes(zh)) { t = en; break; }
   const locality = usLocality(t);
   const parts = locality.split(",").map(s => s.trim()).filter(Boolean);
   let state: string | undefined, city: string | undefined;
@@ -319,8 +324,10 @@ export function usPlace(where: string): UsPlace {
   const row = city && state ? CITY[`${city.toLowerCase().replace(/\s+/g, " ")}|${state}`] : undefined;
   // an address that names the county instead of a town ("..., Santa Clara County, CA") is in the county's unincorporated
   // area: the county's steps apply, and no city's
+  // ("Unincorporated Los Angeles County, CA" and "LA County, CA" too: until 2026-12-09 both read as no county at all)
   if (!row && city && state && /\bcounty$/i.test(city)) {
-    const county = Object.values(COUNTIES).find(c => c.state === state && c.en.toLowerCase() === city!.toLowerCase());
+    const named = city.toLowerCase().replace(/\s+/g, " ").replace(/^unincorporated /, "").replace(/^la county$/, "los angeles county");
+    const county = Object.values(COUNTIES).find(c => c.state === state && c.en.toLowerCase() === named);
     if (county) return { city: undefined, state, county, unincorporated: true, locality };
   }
   return { city, state, county: row ? COUNTIES[row.county] : undefined, unincorporated: !!row?.uninc, ownHealth: row?.ownHealth, locality, ...(zip ? { zip } : {}) };

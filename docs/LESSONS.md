@@ -7197,3 +7197,25 @@ for in the other nouns the app counts.
 - A count of a thing is said through `nOf` (src/count.ts) or with its own singular guard on the same line;
   `test:lessons` "counts: every English count of licenses, permits, filings ..." scans src for the rest.
 - When a fix names one unit, look for the same template with every other unit the app counts.
+
+## 2026-12-09: a coffee cart was told about café entertainment, and "Los Angeles County" took the City's steps (bug hunt)
+
+**What happened.** 8322f7ff8 gave Los Angeles's café entertainment permit to every coffee, tea and bakery plan in the
+City, so a coffee cart, a coffee truck and a home bakery were told about shows in a room they don't have. The same was
+already true of the grease interceptor facts (New York, San Francisco) and California's customer restrooms: a fact about
+a building reached a business with no building. Checking where the new facts reach also showed that an address naming a
+county took the city inside the county's name: "Los Angeles County, CA" got the City of Los Angeles's business tax and
+Police Commission permits beside unincorporated LA County's steps, "Sacramento County, CA", "San Diego County, CA",
+"Dallas County, TX" and "Miami-Dade County, FL" their cities' steps, 洛杉矶县 the City's, while "Unincorporated Los
+Angeles County, CA" and "LA County, CA" got no county at all.
+
+**Why.** Kind facts were filtered by kind and place only; the morning's truck and home fixes took building steps out of
+the plan's rows but never out of its facts. usPlace already read a named county as unincorporated, but placesOf then
+added the city that worldPlaces and the "LA" pattern found inside the county's name.
+
+**Rules.**
+- A fact about premises (`about: "building"` or `"plan"`, or `venue: true` for a room customers come into) is never
+  stated for a truck, a cart or a home kitchen (`premisesFact`, src/forms/kinds.ts). A new fact about a venue sets
+  `venue: true`.
+- An address that names a county and no town takes the county's steps and no city's, whatever city the county is named
+  for; a county named in Chinese is read as that county when no town is named beside it.
