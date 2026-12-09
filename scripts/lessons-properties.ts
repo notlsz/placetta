@@ -19,7 +19,7 @@ import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
-import { KIND_FACTS } from "../src/forms/kinds";
+import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
 import { US_STATE_CODES } from "../src/forms/usplace";
@@ -717,6 +717,21 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         forEvery("re-read: every proof a form or a kind's note carries was found by the reader (its day is in proofChecks.json)",
           [...FORMS.filter(f => f.proof).map(f => ({ id: f.id, ...f.proof! })), ...KIND_FACTS.map(k => ({ id: `kind:${k.id}`, ...k.proof }))],
           e => !!(PROOF_CHECKS as Record<string, string>)[e.read + "\n" + e.quote] || `${e.id}: no reading of "${e.quote.slice(0, 60)}" at ${e.read}; read it with scripts/eval/proof-read.py and merge the reading before the commit`);
+        // Dec 9: the same pass filed its notes for a foreign factory (CTPAT for a foreign importer of record, CFIUS, Florida's
+        // and Texas's land laws) under "furniture" and "china", the kind for goods made in China. While they had no
+        // reading they showed nowhere; the day the re-read found them, a US brand importing Chinese bedroom furniture
+        // was told about buying land near a military base, and the accuracy test failed in CI on main. A note for a
+        // company formed or owned abroad shows only to one.
+        {
+          const ABROAD = ["us-foreign-ior-ctpat", "us-cfius-land", "fl-land-china", "tx-land-sb17"];
+          const ids = (have: Record<string, boolean>) => kindFactsAt(["furniture", "china"], ["US", "FL", "TX"], have).map(k => k.id);
+          forEvery("kinds: a note for a foreign factory or a foreign buyer of land shows only to a company formed or owned abroad", [
+            [{ imports: true }, false], [{ imports: true, employees: true, newEntity: true }, false], [{}, false],
+            [{ imports: true, foreignOwned: true }, true], [{ imports: true, foreignEntity: true }, true],
+          ] as [Record<string, boolean>, boolean][], ([have, shown]) => { const got = ids(have); return ABROAD.every(id => got.includes(id) === shown) || `${JSON.stringify(have)}: ${ABROAD.filter(id => got.includes(id)).join(", ") || "none"} shown, want ${shown ? "all four" : "none"}`; });
+          forEvery("kinds: every note written for a foreign importer, a foreign-owned company or a foreign buyer is marked for one", KIND_FACTS.filter(k => /foreign importer|foreign-owned|foreign owned|bars companies based in|headquartered in a designated country/i.test(k.title.en + " " + k.text.en)),
+            k => k.ownedAbroad === true || `${k.id}: its words are about a company from abroad, and it shows to every ${k.kinds.join("/")} business; mark it ownedAbroad`);
+        }
         // (a gone page answers 404 one run and 403 the next, so "still gone" is: still carried on its last-seen day)
         forEvery("moved pages: the named list only holds pages not read again since", KNOWN_MOVED, id =>
           log.some(e => e.id === id && /last seen/.test(e.note ?? "")) || `${id}: read again in scripts/eval/proof-log.json; take it off KNOWN_MOVED`);
