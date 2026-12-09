@@ -6883,3 +6883,37 @@ hands the plan its own reading. The greeting's pattern had no word boundary.
 - A place rule is tested at every reader a typed line passes through: sign-up's `readLine` and `readPart`, the agent's
   questions, and the plan engine.
 - A word read off the start of a line is matched as a whole word.
+
+## 2026-12-09: a burrito shop, a crab shack and a saloon got no health permit, and a wine rack store got an alcohol license
+
+**What happened.** A bug hunt typed 112 food places, as people name them (Yelp's food categories and the words US health
+codes use), into the first screen ("burrito shop in Houston, TX"). On main 72 were read wrong, 65 of them as a shop that
+serves no food: a burrito, bento, sub or cheesesteak shop, a crab or seafood shack, a smokehouse, a cantina, a pupusería,
+a breakfast spot, a supper club, a frozen yogurt shop, a paletería, a concession stand and a lemonade stand started no
+plan or one with no health permit, plan review or food handler step; a saloon, a taproom, a cidery and a meadery sold no
+alcohol; a burrito truck, a halal cart and a grilled cheese truck were storefronts with a Certificate of Occupancy and no
+mobile food permit; and none of them had a NAICS code on its forms. The other way, a waffle iron store got a
+restaurant's health permit, and a store for wine racks, wine glasses, cocktail shakers, bar furniture or beer making
+kits, and a wine tour company, got a Texas alcohol license and an alcohol dealer registration. On the forms an ice cream
+truck, a coffee cart and a shaved ice truck were snack bars (722515), not mobile food services, and a pie shop, a
+panadería and a boulangerie had no code.
+
+**Why.** The morning's fix (the pizza shop entry above) gave the chips, the plan's food test and the form's kind one
+set of meal words, but the words were the food itself (pizza, tacos, pho); the names a food place calls itself (shack,
+smokehouse, cantina, saloon, taproom, concession stand) and many foods (burritos, bento, kolaches) were in no list. The
+alcohol test read any drink word in a name as alcohol sold, with nothing that reads out goods for drinking. And the
+form's dessert row came before its truck row, so a dessert on wheels was a snack bar.
+
+**Rules.**
+- The food place words live once, in src/forms/registry.ts (`EATS` for meals, `SWEETS` for sweets, `BAKES` for
+  bakeries, `POURS` for drinking places), and the plan's food test, the chips (`MEALS`, `DRINKS`, src/plan/line.ts),
+  the form's kind (src/plan/prefill.ts) and the alcohol test (src/plan/preview.ts) are built from them. A new food word
+  goes there, never into one reader.
+- Goods for drinking or cooking (wine racks, glasses, shakers, homebrew kits, waffle irons, pie tins, bakeware) are
+  read out before the alcohol and food tests (`DRINKWARE`, `HOUSEWARES`).
+- A truck or a cart is read before what it sells, on the plan and on the forms.
+- A list of names is tested by typing every name into every reader together: the plan's segment, the chip, the start,
+  the food steps, the alcohol steps and the form's code.
+- Not covered yet: a bar that serves no alcohol (a milkshake, ramen, poke or yogurt bar) still gets an alcohol step,
+  and a raw bar or a tapas bar is a drinking place on its forms; a "food stand" and a "hookah lounge with food" get no
+  form code; a brewery tour company still gets food steps (as on main).

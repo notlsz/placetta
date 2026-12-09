@@ -15,7 +15,7 @@ import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
 import { countyOf, stateCode } from "../counties";
 import { addressProblems } from "../forms/addressCheck";
-import { formById, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
+import { BAKES, SWEETS, formById, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
 import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
@@ -58,15 +58,18 @@ type Kind = { key: string; activity: string; sells: string; naics?: [string, str
 const KINDS: [RegExp, Kind][] = [
   // furniture first: a "coffee table" or "bar stool" brand isn't a food business (src/forms/furniture.ts)
   [new RegExp(`^(?![\\s\\S]*(warehouse|3pl|fulfil|仓库|物流))[\\s\\S]*(?:${FURNITURE.source})`, "i"), { key: "furniture", activity: "Furniture store", sells: "Furniture", naics: ["449110", "Furniture Retailers"], irs: "Retail", food: false, prepares: false }],
-  [/milk ?tea|bubble tea|boba|tea (shop|house|bar)|奶茶|茶饮|珍珠|茶/i, { key: "tea", activity: "Milk tea shop", sells: "Milk tea and other tea drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
-  [/coffee|caf[eé]|espresso|咖啡/i, { key: "coffee", activity: "Coffee shop", sells: "Coffee and espresso drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
-  [/bakery|bake|bread|pastr|cake|烘焙|面包|蛋糕/i, { key: "bakery", activity: "Bakery", sells: "Baked goods", naics: ["311811", "Retail Bakeries"], irs: "Accommodation & food service", food: true, prepares: true }],
-  [/dessert|ice cream|gelato|frozen yogurt|juice|甜品|冰淇淋|果汁/i, { key: "dessert", activity: "Dessert shop", sells: "Desserts and drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
-  [/hot ?pot|火锅/i, { key: "restaurant", activity: "Hot pot restaurant", sells: "Hot pot meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],
   // a truck or a cart that serves food is a mobile food service, not a restaurant or a shop (NAICS 722330: "preparing and
   // serving meals and snacks for immediate consumption from motorized vehicles or nonmotorized carts"); until Dec 9 a food
-  // truck went on the forms as a retail store and a taco truck as a full-service restaurant
+  // truck went on the forms as a retail store and a taco truck as a full-service restaurant. First of the food rows, so
+  // a coffee cart, an ice cream truck or a shaved ice truck is one too (until 2026-12-09 each was a snack bar, 722515)
   [MOBILE, { key: "mobile", activity: "Mobile food service", sells: "Prepared meals and snacks", naics: ["722330", "Mobile Food Services"], irs: "Accommodation & food service", food: true, prepares: true }],
+  [/milk ?tea|bubble tea|boba|tea (shop|house|bar)|奶茶|茶饮|珍珠|茶/i, { key: "tea", activity: "Milk tea shop", sells: "Milk tea and other tea drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  [/coffee|caf[eé]|espresso|咖啡/i, { key: "coffee", activity: "Coffee shop", sells: "Coffee and espresso drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  // with the bakeries BAKES names: a pie shop, a panadería, a pastelería, a boulangerie (src/forms/registry.ts)
+  [new RegExp(`bakery|bake|bread|pastr|(?<!pan)cake|烘焙|面包|蛋糕|${BAKES.source}`, "i"), { key: "bakery", activity: "Bakery", sells: "Baked goods", naics: ["311811", "Retail Bakeries"], irs: "Accommodation & food service", food: true, prepares: true }],
+  // and the snacks NAICS 722515 names ("cookies, or popcorn"; its index: bagel, doughnut and pretzel shops) and SWEETS
+  [new RegExp(`dessert|ice cream|gelato|frozen yogurt|juice|cookies?|bagels?|donuts?|doughnuts?|pretzels?|cr[eê]pes?|churros?|甜品|冰淇淋|果汁|${SWEETS.source}`, "i"), { key: "dessert", activity: "Dessert shop", sells: "Desserts and drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  [/hot ?pot|火锅/i, { key: "restaurant", activity: "Hot pot restaurant", sells: "Hot pot meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],
   // the meals a place says it serves (MEALS, the first screen's Restaurant chip): until Dec 9 a taco shop, a taqueria or a
   // steakhouse went on the forms as a retail store with no NAICS code
   [new RegExp(`${MEALS.source}|malatang|麻辣烫|餐`, "i"), { key: "restaurant", activity: "Restaurant", sells: "Prepared meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],

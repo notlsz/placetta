@@ -279,6 +279,25 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a burrito shop, a crab shack, a saloon and a burrito truck start as food places; a wine rack store sells no alcohol
+
+A bug hunt typed 112 food places, named as people name them (Yelp's food categories and the words US health codes
+use), and 42 businesses with a food word that serve none, into the first screen in Houston. On main 40 of the 112 were
+read right (a food place, a food chip or none, a plan, and its food steps); 65 of the rest were read as shops that serve
+no food ("Crab shack", "Smokehouse", "Burrito shop", "Saloon", "Taproom", "Frozen yogurt shop", "Concession stand"), so
+36 started no plan and 32 one with no food step. Now 112 of 112, and 42 of 42 look-alikes (a waffle iron store and a
+restaurant interior designer got food steps on main). The words now live once in src/forms/registry.ts (`EATS`,
+`SWEETS`, `BAKES`, `POURS`) and feed the plan, the chips, the forms and the alcohol test. On the forms, a burrito, halal,
+lobster roll or grilled cheese truck carries NAICS 722330 (none on main), as do an ice cream truck, a coffee cart and a
+shaved ice truck (722515 on main); a saloon, a taproom, a cidery and a meadery 722410 and an alcohol step; a pie shop, a
+panadería and a boulangerie 311811; a cantina or a crab shack 722511. A store for wine racks, glasses, shakers, bar
+furniture or beer making kits, and a wine tour company, no longer get the state's alcohol license (7 of 10 such
+businesses did on main; a wine shop, a wine cooler store and a liquor store keep it). Of 669 business lines read before
+and after, 63 change and every change is one of these; 18 suites give the same results; the line reader takes a few µs
+more a line. Not covered: a bar that serves no alcohol (milkshake, ramen, poke bar) still gets an alcohol step, a raw
+bar or a tapas bar is a drinking place on its forms, "food stand" gets no form code, and a brewery tour company still
+gets food steps (as on main).
+
 ### 2026-12-09: "Bakery in Portland, ME" starts in Maine: the place a first line states wins over a city the box knows
 
 A bug hunt typed first lines for the 582 towns the town list knows, with and without a ZIP, and for the 41 cities the

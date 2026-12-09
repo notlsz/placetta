@@ -1858,6 +1858,59 @@ forEvery("documents: an employer registration is about staff, the employer ident
     const pours = code === "722410" ? drinks : /nail|hydration/i.test(w) ? !drinks : true;
     return (got === code && pours) || `${w}: NAICS ${got || "none"}${drinks ? ", sells alcohol" : ", sells no alcohol"}, want ${code || "none"}`;
   });
+  // A burrito, po'boy, bento or frozen yogurt shop and a halal cart started a plan with no food step, and a crab shack, a
+  // smokehouse, a cantina or a breakfast spot started none (LESSONS 2026-12-09 "a burrito shop got no health permit"):
+  // the names a food place goes by, read the same way by the plan, the chip and the form.
+  forEvery("food words: a burrito, po'boy, bento or frozen yogurt shop, a crab shack, a smokehouse, a cantina or a breakfast spot starts a plan with food steps, no other trade's chip and a food code on its forms", [
+    "Seafood shack", "Crab shack", "Lobster shack", "Clam shack", "Rib shack", "Chicken shack", "Fish and chips shop", "Fish fry", "Po boy shop", "Po'boy shop", "Smokehouse",
+    "Chophouse", "Steak house", "Cantina", "Pupuseria", "Cevicheria", "Creamery", "Frozen yogurt shop", "Froyo shop", "Yogurt shop", "Concession stand", "Pancake house", "Waffle house",
+    "Breakfast spot", "Brunch spot", "Lunch counter", "Bento shop", "Onigiri shop", "Burrito shop", "Soul food spot", "Brasserie", "Rotisserie", "Pierogi shop", "Bao shop",
+    "Lemonade stand", "Shave ice stand", "Snow cone stand", "Kettle corn stand", "Poutine shop", "Teriyaki shop", "Chicken and waffles spot", "Torta shop", "Paleta shop", "Nevería",
+    "Cinnamon roll shop", "Pie shop", "Kolache shop", "Mochi shop", "Grain bowl shop", "Hoagie shop", "Sub shop", "Cheesesteak shop", "Supper club", "Dinner theater", "Shake shack",
+    "Cookie shop", "Bagel shop", "Pretzel stand", "Crepe stand"], w => {
+    const line = lineOf(w), r = readLine(line), st = readStart(line), code = kindOf(w).naics?.[0] ?? "";
+    const food = st ? firstWorkspace({ what: st.what, city: "Houston", state: "TX", lang: st.lang, notFormed: true, months: 3 }).state.apps.some(a => /food/i.test(a.name.en)) : false;
+    return (segmentOf(w) === "restaurant" && (FOOD_CHIP.has(r.sell) || !r.sell) && !!st && food && /^(72|311)/.test(code)) ||
+      `${w}: ${segmentOf(w)}, chip ${r.sell || "none"}, ${st ? (food ? "food steps" : "no food step") : "no plan"}, NAICS ${code || "none"}`;
+  });
+  forEvery("food words: a burrito, birria, halal, elote, lobster roll, ice cream or coffee truck or cart is a vehicle that serves food, with a mobile food code on its forms", [
+    "Burrito truck", "Birria truck", "Halal cart", "Elote cart", "Lobster roll truck", "Po'boy truck", "Pupusa truck", "Shaved ice truck", "Kettle corn cart", "Lemonade cart",
+    "Gyro cart", "Arepa truck", "Tamale cart", "Empanada truck", "Poke truck", "Grilled cheese truck", "Ice cream truck", "Coffee cart", "Boba truck"], w => {
+    const code = kindOf(w).naics?.[0] ?? "";
+    return (mobileFood(w) && segmentOf(w) === "restaurant" && code === "722330") || `${w}: ${mobileFood(w) ? "a vehicle" : "a building"}, ${segmentOf(w)}, NAICS ${code || "none"}`;
+  });
+  // and a saloon, a taproom or a cidery sold no alcohol on the plan
+  forEvery("food words: a saloon, a taproom, a biergarten, a cidery or a meadery is a drinking place that sells alcohol; a hair saloon is neither", [
+    ["Saloon", true], ["Taproom", true], ["Tap room", true], ["Brewpub", true], ["Beer garden", true], ["Biergarten", true], ["Beer hall", true], ["Cider house", true], ["Cidery", true],
+    ["Meadery", true], ["Wine tasting room", true], ["Cocktail lounge", true], ["Hair saloon", false], ["Nail saloon", false], ["Taproom furniture maker", false]] as const, ([w, yes]) => {
+    const seg = segmentOf(w), drinks = sellsAlcohol(w), code = kindOf(w).naics?.[0] ?? "";
+    return (yes ? seg === "restaurant" && drinks && code === "722410" && !!readStart(lineOf(w)) : seg !== "restaurant" && !drinks) ||
+      `${w}: ${seg}, ${drinks ? "sells alcohol" : "sells no alcohol"}, NAICS ${code || "none"}`;
+  });
+  // A wine rack, wine glass, cocktail shaker or homebrew supply store got a state alcohol license and an alcohol dealer
+  // registration, as "taproom furniture" would have with the drinking places above: goods for drinking sell no alcohol
+  forEvery("alcohol: a store for wine racks, glasses, shakers or homebrew supplies, bar furniture and a wine tour sell no alcohol; a wine shop, a wine bar that sells glasses and a liquor store do", [
+    ["Wine rack store", false], ["Wine glass shop", false], ["Cocktail shaker store", false], ["Beer brewing supply store", false], ["Homebrew supply shop", false],
+    ["Taproom furniture maker", false], ["Bar cart boutique", false], ["Wine tour company", false], ["Whiskey decanter shop", false], ["Beer sign maker", false],
+    ["Wine shop", true], ["Liquor store", true], ["Wine bar that also sells wine glasses", true], ["Brewery", true], ["Taproom", true], ["Beer and wine store", true]] as const, ([w, yes]) => {
+    const p = previewPlan(w, "Houston, TX"), steps = p.apps.filter(a => /alcohol/i.test(a.name.en)).map(a => a.name.en);
+    return (sellsAlcohol(w) === yes && (steps.length > 0) === yes) || `${w}: ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}; ${steps.join(", ") || "no alcohol step"}`;
+  });
+  forEvery("food words: a waffle iron store, a bento box brand, a hair saloon, a surf shack, a smoke shop, a car wrap shop and a party rental get no food chip, no food steps and no food code", [
+    "Waffle iron store", "Kettle corn machine rental", "Shave ice machine supplier", "Bento box brand", "Bento box online store", "Burrito blanket shop", "Surf shack", "Smoke shop",
+    "Car wrap shop", "Vehicle wrap shop", "Hair saloon", "Breakfast nook furniture store", "Pancake makeup shop", "Steak knife store", "Chophouse interior designer",
+    "Restaurant interior designer", "Beer garden tent rental", "Party rental company", "Pie chart software", "Crab trap supply store", "Fish tank store"], w => {
+    const r = readLine(lineOf(w)), seg = segmentOf(w), code = kindOf(w).naics?.[0] ?? "";
+    return (seg !== "restaurant" && !FOOD_CHIP.has(r.sell) && !/^(72|311)/.test(code)) || `${w}: ${seg}, chip ${r.sell || "none"}, NAICS ${code || "none"}`;
+  });
+  // A pie shop, a panadería, a pastelería and a boulangerie bake what they sell, so a form calls each a retail bakery; a
+  // pizza pie or a pot pie place serves meals, and a store for pie tins or bakeware sells no food
+  forEvery("food words: a pie shop, a panadería, a pastelería or a boulangerie is a retail bakery on its forms; a pot pie place is a restaurant; a pie tin or bakeware store is no food place", [
+    ["Pie shop", "311811"], ["Apple pie bakery", "311811"], ["Panaderia", "311811"], ["Panadería mexicana", "311811"], ["Pastelería", "311811"], ["Boulangerie", "311811"],
+    ["Chicken pot pie shop", "722511"], ["Pizza pie shop", "722511"], ["Pie tin store", ""], ["Pie plate shop", ""], ["Bakeware store", ""], ["Pie chart software", ""]] as const, ([w, want]) => {
+    const seg = segmentOf(w), code = kindOf(w).naics?.[0] ?? "", st = readStart(lineOf(w));
+    return (want ? seg === "restaurant" && code === want && !!st : seg !== "restaurant" && !/^(72|311)/.test(code)) || `${w}: ${seg}, NAICS ${code || "none"}, ${st ? "a plan" : "no plan"}`;
+  });
   forEvery("home kitchen: a US restaurant named for a home kitchen keeps its building and health steps", [["The Cottage Kitchen restaurant", "Houston, TX"], ["Mama's Home Kitchen restaurant", "Los Angeles, CA"], ["私房菜馆", "Alhambra, CA"]] as const,
     ([what, where]) => { const h = ids(what, where); return (!h.includes("pv-g-home-food") && !h.includes("pv-g-home-occupation") && h.some(x => /health|food-permit|-fse$|food-dealer/.test(x))) || `${what} in ${where}: ${h.join(" ")}`; });
 }

@@ -6,7 +6,7 @@
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { simp } from "../zhFold";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
-import { segmentOf } from "../forms/registry";
+import { EATS, POURS, SWEETS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS } from "../forms/usplace";
 import { cityAlias, cityAliasAt, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
 
@@ -89,11 +89,15 @@ export function abroadIn(t: string): (typeof ABROAD)[number] | null {
 }
 
 /** A place that pours drinks: a bar, a pub, a tavern (not a "candy bar", a "bar stool" or the "bar exam"). */
-export const DRINKS = /(?<!\b(?:candy|granola|protein|energy|snack|chocolate|cereal|breakfast|fruit|nut|oat|date|soap|shampoo)\s)\bbars?\b(?!\s+(?:exams?|stools?|cabinets?|carts?|suppl\w*|equipment|association))|\bpubs?\b|\btaverns?\b|酒吧/i;
+const BAR_WORDS = /(?<!\b(?:candy|granola|protein|energy|snack|chocolate|cereal|breakfast|fruit|nut|oat|date|soap|shampoo)\s)\bbars?\b(?!\s+(?:exams?|stools?|cabinets?|carts?|suppl\w*|equipment|association))|\bpubs?\b|\btaverns?\b|酒吧/i;
+/** And the drinking places the plan's own food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a biergarten. */
+export const DRINKS = new RegExp(`${BAR_WORDS.source}|${POURS.source}`, "i");
 /** What a place that serves meals says it serves (the form prefill's restaurant reads it too, src/plan/prefill.ts): until
  *  Dec 9 a pizza, taco, ramen or sandwich "shop" was a retail store here, and a pizzeria, taqueria, steakhouse or grill
  *  named no kind at all. */
-export const MEALS = /restaurant|hot ?pot|noodle|dumpling|bbq|barbecue|kitchen|pizza|pizzeria|\btacos?\b|taqueria|sushi|ramen|\bpho\b|banh mi|sandwich|\bdeli\b|burger|\bgrill\b|\bbar (?:and|&) grille\b|steakhouse|gastropub|\bdiner\b|bistro|trattoria|osteria|izakaya|eatery|cafeteria|canteen|catering|\bpoke\b|\bacai\b|kebab|shawarma|falafel|\bgyros?\b|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (shop|joint|spot|stop|bar|place|house)\b|(fried|hot|rotisserie) chicken|chicken (wings?|shop|joint|spot|place|restaurant|house)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|tamales?|\barepas?\b|\boysters?\b|dim sum|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|biryani|tandoori|\bsoups?\b|(?:juice|smoothie)s? (?:bars?|shops?|stands?|places?|spots?|cafes?|kiosks?|trucks?|carts?)\b|food hall|餐厅|火锅|面馆|饭店|饺子|烧烤|餐馆|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|寿司|拉面|烤鸭|烧腊|料理|小吃|菜馆|饭馆|酒楼|快餐|食堂|串串|麻辣烫|卤味|粥/i;
+const MEAL_WORDS = /restaurant|hot ?pot|noodle|dumpling|bbq|barbecue|kitchen|pizza|pizzeria|\btacos?\b|taqueria|sushi|ramen|\bpho\b|banh mi|sandwich|\bdeli\b|burger|\bgrill\b|\bbar (?:and|&) grille\b|steakhouse|gastropub|\bdiner\b|bistro|trattoria|osteria|izakaya|eatery|cafeteria|canteen|catering|\bpoke\b|\bacai\b|kebab|shawarma|falafel|\bgyros?\b|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (shop|joint|spot|stop|bar|place|house)\b|(fried|hot|rotisserie) chicken|chicken (wings?|shop|joint|spot|place|restaurant|house)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|tamales?|\barepas?\b|\boysters?\b|dim sum|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|biryani|tandoori|\bsoups?\b|(?:juice|smoothie)s? (?:bars?|shops?|stands?|places?|spots?|cafes?|kiosks?|trucks?|carts?)\b|food hall|餐厅|火锅|面馆|饭店|饺子|烧烤|餐馆|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|寿司|拉面|烤鸭|烧腊|料理|小吃|菜馆|饭馆|酒楼|快餐|食堂|串串|麻辣烫|卤味|粥/i;
+/** And the meals and eating places the plan's own food test reads (EATS, src/forms/registry.ts): a burrito shop, a crab shack, a taproom. */
+export const MEALS = new RegExp(`${MEAL_WORDS.source}|${EATS.source}`, "i");
 /** The kinds of business the chips stand for, from the words people use for them. */
 export const KINDS: [RegExp, string][] = [
   // products first: a "coffee table" is furniture, and a food importer isn't a restaurant
@@ -103,7 +107,8 @@ export const KINDS: [RegExp, string][] = [
   // a store for a cook's or a bartender's tools sells them: "BBQ grill shop", "pizza oven store", "bar supply store" (until Dec 9 a restaurant)
   [/kitchen ?wares?|cookware|\b(kitchen|restaurant) (supply|supplies|equipment)\b|\b(grills?|smokers?|ovens?|kettles?|griddles?) (stores?|shops?|supply|supplies|dealers?|showrooms?|retailers?|outlets?)\b|pizza ovens?|tea ?kettles?|\bbar ?(supply|supplies|equipment|tools|ware)\b|厨具|厨房用品/i, "Retail"],
   [/milk ?tea|bubble tea|boba|tea ?(shop|house|room)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆/i, "Milk tea"], [/coffee|caf[eé]|咖啡/i, "Coffee"],
-  [/bakery|bake|dessert|cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋/i, "Bakery and desserts"],
+  // and the sweets a frozen yogurt shop, a paletería, a pie shop or a creamery is named for (SWEETS, src/forms/registry.ts)
+  [new RegExp(`bakery|bake|dessert|(?<!pan)cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋|${SWEETS.source}`, "i"), "Bakery and desserts"],
   [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [/grocery|supermarket|market|超市|生鲜/i, "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
   [/warehouse|3pl|fulfil|仓库|物流/i, "Warehouse or 3PL"], [/retail|boutique|store|shop|零售|门店|商店/i, "Retail"]];
 
