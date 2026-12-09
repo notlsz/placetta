@@ -4,7 +4,7 @@
 // person presses Start, so the first screen already shows the plan. Each row is marked preview; Odelia verifies it
 // against the agency's current source when the plan starts (src/live.ts), keeping the ids.
 // Pure functions: Root.tsx writes the result into the new workspace; the tests call it directly.
-import { usTerritory, worldPlaces } from "../forms/world";
+import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/world";
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
@@ -143,7 +143,9 @@ export const stateName = (code: string): { en: string; zh: string } | undefined 
 
 /** The two-letter state in "Flushing, NY", "Columbus, Ohio 43215" or "俄亥俄州哥伦布". */
 export function stateOf(where: string): string | undefined {
-  const t = where.trim();
+  // a state's name inside a business's name isn't where it is: "Texas BBQ restaurant in Los Angeles" is in California
+  // (src/forms/world.ts, businessNamesOut)
+  const t = businessNamesOut(unaccent(where)).trim();
   // a US territory is in no state: "Florida, Puerto Rico" is a town there (src/forms/world.ts, usTerritory)
   if (usTerritory(t)) return undefined;
   const m = /,\s*([A-Za-z]{2})\.?(\s+\d{5}(-\d{4})?)?\s*$/.exec(t);

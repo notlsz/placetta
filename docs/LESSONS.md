@@ -6713,6 +6713,35 @@ the chips and the form's kind never asked the plan whether the line names a food
 - Not covered yet: "diner booth manufacturer" and "taco seasoning brand" are still read as food places by the plan (as
   on main), so they take the Restaurant chip; a "dumpling factory" goes on forms as a restaurant (as on main).
 
+## 2026-12-09: "China Garden, Los Angeles" was told to ask China, and "Chicago pizza shop in Houston" started in Chicago
+
+**What happened.** A place's name inside a business's name was read as where the business is whenever the place it
+stood in wasn't on the registry's list of cities or came with no state. "China Garden, Los Angeles" was planned in
+China and Odelia sent it to "the licensing authority in China"; "Mexico Lindo, Houston", "Korea BBQ", "Japan Sushi",
+"Vietnam Pho", "Osaka Sushi, Brooklyn" and "Rio de Janeiro Steakhouse, Houston" were planned in their name's country,
+and 在洛杉矶开台湾奶茶店 in Taiwan, 在纽约开北京烤鸭店 in Beijing. "Texas BBQ restaurant in Los Angeles" got Texas's
+steps beside California's, "Chicago Pizza, Los Angeles" Illinois's and Chicago's, "Hawaiian BBQ, Houston" Hawaii's,
+and the start line read "Chicago pizza shop in Houston" as Chicago, Illinois. Of 30 such businesses, 0 were planned
+right; 22 were planned in another country.
+
+**Why.** Every reader (the plan's places, the state reader, the start line, Odelia's answers) looked for names in the
+whole text and took the first it trusted. A country's name won over a US city it didn't know, and a state's name was
+added to the city's. Nothing told the business's own name apart from where it stands.
+
+**Rules.**
+- Where the text says where the business stands (the last parts after a comma, or the words after "in", "at" or
+  "near"; in Chinese after 在, or a place alone at the end), a place named in the words before it is the business's
+  name, and it is read out unless that place holds the one that stands (`businessNamesOut`, `src/forms/world.ts`).
+  Every reader goes through it: `worldPlaces`, `placesOf`, `stateOf` and the start line.
+- A place written whole stays as it is: beside its state or country ("Kansas City, MO", "Paris, Texas", 中国香港,
+  日本大阪), in brackets (圣地亚哥（智利）), and after "in" when the last part doesn't hold it ("Bakery in Macau, MO",
+  "Restaurant in Shanghai, WV"). A town Odelia doesn't know stays too ("Shanghai noodle shop in Dayton, OH" is in Dayton).
+- A state's name isn't its people's word: "Hawaiian BBQ" and "Hawaiian Gardens, CA" aren't in Hawaii, as "Georgian"
+  already wasn't Georgia.
+- A reader that runs on every place stays as fast as before, measured against main: each text and each part is read
+  once, and the names are looked up word by word, not with one pattern of every name.
+- Not covered yet: a business named for a place, at a US town no list holds and with no state ("Kabul Kabob House,
+  Fairfax", "Recife Grill, Framingham"), is still planned in its name's country; the town needs its state.
 ## 2026-12-09: memory recall scored 100% on the cases it was tuned on and 80% on the first held-out set
 
 **What happened.** Building multi-hop, point-in-time and abstention recall (`src/odeliaMemory/retrieve.ts`,

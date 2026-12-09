@@ -5,7 +5,7 @@
 // Pure functions and lists; the tests call them directly. A place abroad is read with the plan engine's own reader of
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { simp } from "../zhFold";
-import { worldPlaces, unaccent } from "../forms/world";
+import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
 import { segmentOf } from "../forms/registry";
 import { cityAlias, cityAliasAt, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
 
@@ -199,8 +199,10 @@ export const zipIn = (t: string) => /\b(\d{5})(?:-\d{4})?\s*$/.exec(t.trim())?.[
 
 /** What a line says: the city and state ("Flushing, NY", or the words as typed after "in"), what it sells (one of the
  *  chips' English names, or "" when it names none) and whether it's already open. */
-export function readLine(t: string): { place: string; sell: string; open: boolean; said?: string; placeZh?: string } {
-  const low = t.toLowerCase();
+export function readLine(line: string): { place: string; sell: string; open: boolean; said?: string; placeZh?: string } {
+  // the place is read with a place's name inside the business's name read out: "Chicago pizza shop in Houston" is in
+  // Houston (until 2026-12-09 it started an account in Chicago), and what it sells from the whole line
+  const t = businessNamesOut(line), low = t.toLowerCase();
   // a place abroad is read last and only where the line says the business is there (abroadIn): 上海菜馆 is a cuisine
   let place = ZH_CITIES.find(([re, en]) => !ABROAD_PLACES.has(en) && re.test(t))?.[1] ?? "";
   if (!place) place = CITIES.find(c => low.includes(c.toLowerCase())) ?? CITIES.find(c => new RegExp(`\\b${c.split(",")[0].toLowerCase()}\\b`).test(low)) ?? "";
@@ -212,9 +214,9 @@ export function readLine(t: string): { place: string; sell: string; open: boolea
   if (!place) { const far = farIn(t); if (far) { place = `${far.city}, ${far.state}`; said = far.said; placeZh = far.name; } }
   // a food chip only for a place the plan reads as food (segmentOf): "restaurant consulting", "nail bar", "coffee table
   // store" and "pizza delivery app developer" name a food word in another trade (until Dec 9 some got the Restaurant chip)
-  const food = segmentOf(t) === "restaurant";
-  const sell = KINDS.find(([re, k]) => re.test(simp(t)) && (food || !FOOD_CHIPS.has(k)))?.[1] ?? "";
-  return { place, sell, open: /already open|we'?re open|已开业|已经开业|已营业/i.test(t), ...(said ? { said } : {}), ...(placeZh ? { placeZh } : {}) };
+  const food = segmentOf(line) === "restaurant";
+  const sell = KINDS.find(([re, k]) => re.test(simp(line)) && (food || !FOOD_CHIPS.has(k)))?.[1] ?? "";
+  return { place, sell, open: /already open|we'?re open|已开业|已经开业|已营业/i.test(line), ...(said ? { said } : {}), ...(placeZh ? { placeZh } : {}) };
 }
 
 /** The first screen's reading of what the business is, in the person's own words: the line up to "in" or the first

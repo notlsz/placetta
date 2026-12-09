@@ -81,6 +81,9 @@ const NYC_GREASE = "https://ht.nyc-business.nyc.gov/nycbusiness/description/grea
 const SF_FOG = "https://www.sfpuc.gov/programs/pretreatment-program/fats-oils-grease-fog-control";
 const SF_FOG_QUOTE = "establishments that cook food, and therefore have grease in their wastewater discharges, to install grease capturing equipment (i.e. traps or interceptors).";
 const P9 = (read: string, quote: string) => ({ quote, read, checked: "2026-12-09" });
+/** The LAPD's pages for the Board of Police Commissioners' permits (la-police-*), read 2026-12-09. */
+const LAPD_PPS = "https://www.lapdonline.org/police-commission/cid/permit-processing-section/";
+const LAPD_VALET = "https://www.lapdonline.org/newsroom/valet-permits-in-los-angeles-mandatory-on-february-1-2014/";
 // Los Angeles County's retail food plan check page, which now holds its construction guide (read in a browser on 2026-12-09)
 const LAC_PLAN_CHECK = "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm";
 
@@ -457,6 +460,27 @@ export const KIND_FACTS: KindFact[] = [
       "旧金山要求烹饪食物的餐饮企业安装油脂收集设备，因为其污水含有油脂。您的店是否需要，取决于后厨是否烹饪；由公用事业委员会的污水检查员评定类别并告知须安装什么。"),
     agency: B("San Francisco Public Utilities Commission", "旧金山公用事业委员会"),
     proof: P9(SF_FOG, SF_FOG_QUOTE),
+  },
+
+  /* ------------------------------------------------ Los Angeles ------------------------------------------------ */
+  // entertainment and valet (docs/AUTONOMY.md item 1, its Police Commission part): the LAPD's own pages for the Board of
+  // Police Commissioners' permits, read through curl and again word for word by proof-read.py on 2026-12-09. Each names
+  // its condition (entertainment or shows; valet parking) and never claims the shop has it.
+  {
+    id: "la-police-entertainment", kinds: ["restaurant", "tea", "coffee", "bakery"], where: "LA", about: "license", level: "city",
+    title: B("Entertainment or shows take a Police Commission permit", "提供娱乐或表演须取得警察委员会许可"),
+    text: B("If you plan entertainment or shows, the City of Los Angeles's Board of Police Commissioners issues a café entertainment permit. Its Permit Processing Section sends the application packet, an investigator inspects, and the Police Permit Review Panel decides.",
+      "如计划提供娱乐或表演，洛杉矶市警察委员会负责签发咖啡馆娱乐许可（café entertainment）。其许可处理科寄发申请材料，调查员上门检查，由警察许可审查小组作出决定。"),
+    agency: B("Los Angeles Board of Police Commissioners", "洛杉矶市警察委员会"),
+    proof: P9(LAPD_PPS, "The Board issues over 60 various permits for businesses requiring regulation; such as massage therapists and establishments, café entertainment establishments"),
+  },
+  {
+    id: "la-police-valet", kinds: ["restaurant"], where: "LA", about: "license", level: "city",
+    title: B("Valet parking takes a Police Commission permit", "代客泊车须取得警察委员会许可"),
+    text: B("If you offer valet parking, the City of Los Angeles requires every valet company operating in the city to hold the Police Commission's permits. Ask the valet company for its permit before it starts at your door.",
+      "如提供代客泊车，洛杉矶市要求在市内经营的每家代客泊车公司都须持有警察委员会的许可。请在其开始服务前向代客泊车公司索取许可。"),
+    agency: B("Los Angeles Board of Police Commissioners", "洛杉矶市警察委员会"),
+    proof: P9(LAPD_VALET, "It is imperative that all valet companies that operate within the City of Los Angeles obtain all necessary Police Commission Permits."),
   },
 
   /* ------------------------------------------------ California ------------------------------------------------ */
