@@ -1041,6 +1041,9 @@ html[lang^="zh"] .tsx .tsl .tswm{font-family:var(--zhserif)}
 .tsbar.hold .tstab i b{animation-play-state:paused}
 @keyframes tsfill{to{width:100%}}
 @media (prefers-reduced-motion:reduce){.tstab[aria-selected="true"] i b{animation:none;width:100%}}
+/* /more.html's case tabs on a phone (Dec 9): two to a row, every tab the same width; when their count is odd, the last
+   (the example plans) takes its row alone, at full width, rather than half a row beside nothing */
+@media (max-width:520px){#caseTabs .tstab{flex:1 1 calc(50% - 4px);min-width:0}#caseTabs .tstab:last-child:nth-child(odd){flex-basis:100%}}
 .tsx .tsp .tsctl{display:flex;flex-direction:row;align-items:center;gap:6px;margin-left:auto}
 .tsx .tsp .tsw span{font-size:13px;color:var(--muted)}
 .tsx .tsp .tsn{display:inline;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:4px}
