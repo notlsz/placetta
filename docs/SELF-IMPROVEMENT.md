@@ -69,6 +69,50 @@ Each is the project's method written in this repo's code, never its code (2026-1
 | FormWright, Browser Use (read the field back) | Each typed value is read back from the box: one the page emptied or cut short is the step's error at once, not a mismatch on the review page at the end | `worker/filer/src/heal.ts` `keptAfterTyping`, `run.ts` |
 | GEPA | Rewrites a prompt addendum from the failing checks' own words; learns from one set of scenarios and chooses on another it never read; refuses a rewrite that loosens a safety rule; never applies anything | `scripts/eval/optimize.ts` |
 
+## Memory and context: the projects, and what was taken
+
+Checked 2026-12-09 for the founder's question "are we missing anything on agent memory, context, storage and
+retrieval?". Odelia's memory (`src/odeliaMemory/`) already had, before this pass: Mem0's add, merge, supersede or
+delete; Zep's valid-from and valid-to dates; Generative Agents' recency, importance and relevance; hybrid BM25 and
+vector recall with a compliance glossary across English and Chinese; Claude Code's briefs and the flush before
+folding; deterministic context processors (provenance, redaction, tool-output filtering, dedupe, cache-stable
+summaries). Single-fact recall was at 100% on its own bench, the saturation MemoryArena warns about: memory that
+aces one-fact questions still fails when the answer takes two steps.
+
+| Project | License | Taken |
+|---|---|---|
+| Graphiti (Zep's engine) | Apache-2.0 | Point-in-time recall: `recall(..., { asOf })` and `memory_recall`'s `as_of`, what was true on a date, replaced facts included, later ones left out. Its graph traversal as one hop over shared names |
+| HippoRAG | MIT | Multi-hop retrieval: a name in a match leads to the memories about that name (`names`, `nameParts`, the hop in `recall`) |
+| A-Mem | MIT | Linked notes: the same idea of links between memories, kept here as names, not model-written links |
+| Mem0 | Apache-2.0 | Already in (the update rules). Its benchmark categories set what this pass measures |
+| Letta (MemGPT) | Apache-2.0 | Already in as briefs (its memory blocks). Sleep-time compute: not added (below) |
+| LongMemEval, LoCoMo, BEAM, MemoryArena | benchmarks | The four categories of `scripts/memory-longmem-bench.ts`: multi-hop, knowledge update, point in time, abstention |
+| Qwen3-Embedding | Apache-2.0 | Not added (below) |
+| BGE-M3 | MIT | Not added (below) |
+
+**Measured** (`npm run bench:memory`, and every run of `npm run test:agent`): 59 cases over four sets, 33.9% with
+origin/main's recall, 100% after. The sets in the order they were written: the tuned cases 33.3% to 100%; the first
+held-out set scored 80.0% before any fix for it and 100% after; the second 83.3% before its two bug fixes and 100%
+after; the third, never tuned on, 45.5% with origin/main's recall and 100% after. Single-fact recall stays at 100%
+(held-out MRR 0.863). docs/LESSONS.md (2026-12-09, memory recall) says why only the third is the untouched number.
+
+**What recall does now.** A fact kept for the Houston store doesn't answer a question about Phoenix, and a question
+about a place memory never heard of gets nothing but the pinned lines (abstention: "Say you don't know rather than
+guess, and ask."). "Who handles paperwork at our Houston landlord?" brings the landlord (Bayou Realty) and the memory
+about Bayou Realty's tenant-files contact, which shares no word with the question. A filing's facts can be read as of
+its date: the address, owner or broker it was filed under, even if they have changed since.
+
+**Not added, and when to add them.**
+1. *An embedding model* (Qwen3-Embedding-0.6B, BGE-M3). `recall` takes one through `embed` already. Today's vector is
+   hashed character trigrams plus the glossary: free, the same every time, and at 100% on both benches. Add a model
+   when a real question in a language the glossary doesn't cover misses, and add that question to the bench first.
+   Running one costs a server or a provider call on every recall, against a $200-a-month budget.
+2. *Sleep-time compute* (Letta). A nightly pass that rereads a workspace's memories and precomputes what the next run
+   will need. The nightly walk (`docs/FLOW-RUNS.md`) is where it would go; it needs model calls per workspace, so add
+   it once real workspaces have enough memories for recall to cost more than the pass.
+3. *A graph database* (Graphiti's Neo4j or FalkorDB). The names are computed at recall time over at most a few hundred
+   memories a workspace (the cap is 300), which takes milliseconds. A database is for millions of nodes.
+
 ## The gaps
 
 1. **Real filings as the eval set.** Waiting on real filings, not on code: none has been sent yet (`FILER_DRY_RUN` is
@@ -121,4 +165,6 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
   in one process; all 443 are listed, and the lessons property checks every command that runs them.
 - 2026-12-09: the one-process test run made sandbox.test.ts's popup test fail in CI. The filer's tests now run through
   `worker/filer/test-files.mjs`: a process per file, each file's tests inside it, every report whole (443 of 443).
-
+- 2026-12-09: memory and context (the section above). Multi-hop, point-in-time and abstention recall
+  (`src/odeliaMemory/retrieve.ts`), `as_of` on `memory_recall` (`src/odeliaMemory/context.ts`), and the LongMemEval-style
+  bench (`scripts/memory-longmem-bench.ts`, in `npm run test:agent`; `npm run bench:memory` prints it). No dependency.
