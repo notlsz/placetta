@@ -8,7 +8,7 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { BAR_NOT_PLACE, DISH_BAR, POURS, SERVICE_BAR, SOFT_BAR, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, DISH_BAR, POURS, SERVICE_BAR, SOFT_BAR, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -413,7 +413,8 @@ export function dealsInFood(what: string, segment: Segment = segmentOf(what)): b
   return foodWords(what, segment);
 }
 function foodWords(what: string, segment: Segment): boolean {
-  return segment === "restaurant" || FOOD_GOODS.test(what) || (/\bmarkets?\b/i.test(what) && !OTHER_MARKET.test(what))
+  // and a plant that makes food or a wholesaler that sells it: a tortilla factory, a produce wholesaler (foodTrade)
+  return segment === "restaurant" || !!foodTrade(what) || FOOD_GOODS.test(what) || (/\bmarkets?\b/i.test(what) && !OTHER_MARKET.test(what))
     || (!FURNITURE.test(what) && /\b(teas?|coffees?|beverages?|drinks?|juices?|candy|candies|confectionery|spices?|sauces?|seasonings?|noodles?)\b|茶|咖啡|饮料|饮品|糖果|调料|酱/i.test(what));
 }
 /** Food a shop sells packaged or by weight: a butcher, a cheese shop, a chocolate shop, a convenience store, 豆腐 or 泡菜. */
@@ -473,7 +474,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...productNeeds(what),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(what),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F

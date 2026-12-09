@@ -60,7 +60,7 @@ const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
-import { kindOf } from "../src/plan/prefill";
+import { kindOf, prefill } from "../src/plan/prefill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
@@ -2068,6 +2068,53 @@ forEvery("documents: an employer registration is about staff, the employer ident
     (!sellsAlcohol(w) && !steps(w).length && segmentOf(w) !== "restaurant" && !/^72/.test(kindOf(w).naics?.[0] ?? "")) || read(w));
   forEvery("bars: a bar, a wine, sports or tiki bar, a pub, a speakeasy and an izakaya are food places that pour alcohol, with the state's alcohol step on the plan", DRINK, w =>
     (sellsAlcohol(w) && steps(w).length > 0 && segmentOf(w) === "restaurant") || read(w));
+}
+
+// 2026-12-09: a food plant or a food wholesaler was read as the food it handles: "Cookie factory" in Austin got the city's
+// food enterprise permit and a certified food manager, a Boston one the Common Victualler License, "Food distributor" a
+// health permit in Milwaukee, and none of them the state's food manufacturer or wholesale license; on its forms a noodle
+// factory was a full-service restaurant (NAICS 722511). foodTrade (src/forms/registry.ts) reads the trade first.
+{
+  const MAKERS = ["Cookie factory", "Food manufacturer", "Snack manufacturer", "Hot sauce manufacturer", "Wholesale bakery", "Bakery wholesaler", "Tortilla factory",
+    "Noodle factory", "Tofu factory", "Chocolate factory", "Ice cream manufacturer", "Meat processing plant", "Food processor", "Food co-packer", "Kombucha bottling company",
+    "Frozen food manufacturer", "Coffee roaster that sells wholesale", "食品厂", "饺子厂", "冷冻食品加工厂"];
+  const SELLERS = ["Food distributor", "Food wholesaler", "Produce wholesaler", "Seafood wholesaler", "Beverage distributor", "Spice wholesaler", "Coffee distributor",
+    "食品批发", "海鲜批发"];
+  const PLACES = ["The Cheesecake Factory", "Cheesecake factory", "Pizza Factory", "Cookie Factory", "Bakery cafe with wholesale accounts", "Wholesale and retail bakery",
+    "Coffee shop and roaster", "Dumpling restaurant", "饺子馆", "面包店", "Bakery", "Taco truck", "Noodle shop", "Seafood restaurant", "Cafe that also sells wholesale pastries"];
+  const NOT_FOOD = ["Food packaging manufacturer", "Coffee machine distributor", "Restaurant equipment wholesaler", "Cotton candy machine rental", "IT consulting for food manufacturers",
+    "Recruiting agency for food distributors", "Accounting for wholesale bakeries", "Kitchen cabinet factory", "Candle factory"];
+  const CITIES = ["Austin, TX", "Milwaukee, WI", "Boston, MA", "Chicago, IL", "Atlanta, GA", "Seattle, WA", "Brooklyn, NY", "Los Angeles, CA"];
+  const pairs = (lines: string[]) => lines.flatMap(w => CITIES.map(c => [w, c] as const));
+  // a restaurant's own step: a form for food places that no plant or warehouse takes (a health permit, a food manager)
+  const restaurantStep = (id?: string) => { const f = FORMS.find(x => x.id === id); return !!f && f.level !== "federal" && f.segments.includes("restaurant") && !f.segments.includes("warehouse") && !f.segments.includes("seller"); };
+  const stateFood = (seg: string, st: string) => FORMS.filter(f => f.where === st && f.needs?.food && f.segments.includes(seg as never) && !f.segments.includes("restaurant")).map(f => f.id);
+  const check = (w: string, c: string, irs: string) => {
+    const seg = segmentOf(w), ids = previewPlan(w, c).apps.map(a => a.official), st = c.split(", ")[1], want = stateFood(seg, st), k = kindOf(w);
+    const wrong = [seg !== "warehouse" && seg, want.length && !want.some(id => ids.includes(id)) && `none of ${want.join("/")}`, ids.filter(restaurantStep).join(","),
+      k.irs !== irs && `${k.irs} on the IRS's line 16`, /^72/.test(k.naics?.[0] ?? "") && `NAICS ${k.naics![0]}`].filter(Boolean);
+    return !wrong.length || `${w} @ ${c}: ${wrong.join("; ")}`;
+  };
+  forEvery("food plants: a cookie, noodle or tofu factory, a food manufacturer, a co-packer, a wholesale bakery and a 食品厂 are no restaurant: the state's food manufacturer license, no health permit, manufacturing on the forms", pairs(MAKERS), ([w, c]) => check(w, c, "Manufacturing"));
+  forEvery("food plants: a food, produce or seafood wholesaler, a beverage distributor and a 食品批发 are no restaurant: the state's food wholesale license, no health permit, wholesale on the forms", pairs(SELLERS), ([w, c]) => check(w, c, "Wholesale-other"));
+  forEvery("food plants: The Cheesecake Factory, a bakery cafe with wholesale accounts, a coffee shop and roaster and a 饺子馆 stay food places", PLACES, w =>
+    (segmentOf(w) === "restaurant" && dealsInFood(w, segmentOf(w))) || `${w}: ${segmentOf(w)}`);
+  forEvery("food plants: a maker or distributor of food packaging or coffee machines and a firm that serves food plants handle no food", NOT_FOOD, w =>
+    (segmentOf(w) !== "restaurant" && !dealsInFood(w, segmentOf(w)) && !kindOf(w).food) || `${w}: ${segmentOf(w)}, ${dealsInFood(w, segmentOf(w)) ? "food" : "no food"}, ${kindOf(w).activity}`);
+  // the line of the IRS's SS-4 that says what the business does, filled from the signup
+  forEvery("food plants: the IRS's SS-4 says Manufacturing for a food plant and Wholesale-other for a food wholesaler", [["Cookie factory", "Manufacturing"], ["Food distributor", "Wholesale-other"], ["食品厂", "Manufacturing"]] as const, ([w, want]) => {
+    const p = prefill(previewPlan(w, "Austin, TX", undefined, { entity: "Sunrise Foods LLC", today: "2026-12-09" }).apps, { what: w, where: "Austin, TX", legal: "Sunrise Foods LLC", owner: "Ana Lopez", today: "2026-12-09" });
+    const got = p.apps.find(a => a.official === "irs-ss4")?.fields.find(f => f.id === "l16")?.value;
+    return got === want || `${w}: line 16 "${got}"`;
+  });
+  // the state licenses that tell a plant from a warehouse: Texas's manufacturer license goes to a warehouse only when it
+  // makes food there, Wisconsin's food processing plant license to a plant as to a seller's own brand
+  const has = (w: string, c: string, id: string) => previewPlan(w, c).apps.some(a => a.official === id);
+  forEvery("food plants: Texas's food manufacturer license and Wisconsin's food processing plant license go to the plant, not to a food warehouse or distributor", [
+    ["Cookie factory", "Houston, TX", "tx-dshs-food-mfr", true], ["Food warehouse", "Houston, TX", "tx-dshs-food-mfr", false], ["Food distributor", "Houston, TX", "tx-dshs-food-mfr", false],
+    ["Food distributor", "Houston, TX", "tx-dshs-food-wholesale", true], ["Cheese factory", "Madison, WI", "wi-datcp-plant", true], ["Food distributor", "Madison, WI", "wi-datcp-plant", false],
+    ["Hot sauce brand selling on Amazon", "Madison, WI", "wi-datcp-plant", true], ["Food distributor", "Madison, WI", "wi-datcp-warehouse", true]] as const, ([w, c, id, want]) =>
+    has(w, c, id) === want || `${w} @ ${c}: ${id} ${want ? "missing" : "on the plan"}`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

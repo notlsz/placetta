@@ -7013,3 +7013,33 @@ NOT_FOOD_PLACE). Each knew a few counters the others didn't, and none knew most 
 - Four properties check every kind of counter, and the drinking places, through the plan a store in Houston gets.
 - Not covered yet: a protein, granola or candy bar maker is still read as a food place, and a hookah, cigar or vape bar
   as a drinking place that sells alcohol, which many don't.
+
+## 2026-12-09: a cookie factory got a restaurant's health permit, and no state food manufacturer license
+
+**What happened.** A sweep asked what Odelia plans for 38 food makers and wholesalers in 15 cities. On main 107 of 570
+plans were right. "Cookie factory" in Austin got the city's food enterprise permit, a certified food manager and food
+handler cards; in Boston the Common Victualler License; "Food distributor" in Milwaukee a food establishment health
+permit. None got the state's food manufacturer or wholesale license, and on the IRS's SS-4 a cookie factory said
+"Accommodation & food service", with a snack bar's NAICS code on Texas's sales tax form. A tortilla factory was a
+warehouse but handled no food, so it got no food license at all.
+
+**Why.** The segment was read from the food it named before the trade: "cookie" made it a food place, and only then
+would "factory" have made it a plant. The food test (dealsInFood) didn't know that a plant makes food unless the food
+word was one of its goods, and the forms' kind (kindOf) had no plant or wholesaler at all, so it fell back on the food
+it named. And Texas's food manufacturer license went to any food warehouse, Wisconsin's plant license to no plant.
+
+**Rules.**
+- What a business does to its goods (makes them, sells them on to stores) is read before what the goods are
+  (foodTrade): a food plant or a food wholesaler is no restaurant, however the food it handles is named.
+- A name is not a trade: "factory" counts in lower case and not after "the", and The Cheesecake Factory, a Pizza
+  Factory and "Cheesecake factory" stay restaurants. A business that also serves on site (a bakery cafe with wholesale
+  accounts, a coffee shop and roaster) stays a food place.
+- A state license that tells a plant from a warehouse says so in its data (needsBy: Texas's manufacturer license for a
+  warehouse that manufactures; Wisconsin's plant license for a plant), so the plan follows the agency's own split.
+- A firm that makes food packaging or coffee machines, or serves food plants, handles no food (NOT_FOOD_PLACE).
+- Six properties check 20 makers and 9 wholesalers in 8 cities, 15 food places, 9 non-food firms, the SS-4's line 16
+  and the Texas and Wisconsin licenses.
+- Not covered yet: whether a Wisconsin or New York food plant also needs the state's food warehouse license (the
+  statute's page turned our reader away), and whether a Texas food plant also needs the wholesale license; both stay on
+  the plan, as for a food warehouse before. "Kitchen factory" and "Grill factory" still read as restaurants, as before.
+

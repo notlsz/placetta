@@ -75,6 +75,7 @@ export type OfficialForm = {
   needs?: Needs;              // only when the business does this
   unless?: (keyof Needs)[];   // not when the business does any of these (an importer's license covers California's retail one)
   anyOf?: (keyof Needs)[];    // and at least one of these (a state's bedding law covers mattresses and upholstered furniture alike)
+  needsBy?: Partial<Record<Segment, Needs>>;   // and, for a business of that segment, these too: a state's food manufacturer license goes to a warehouse only when it makes food there (a seller's own brand still takes it)
   method: Method;
   how: Bi;                    // how it's filed, in one line
   url: string;                // where it's filed: the portal, or the official PDF
@@ -987,7 +988,7 @@ const servesFood = (t: string) => FOOD_PLACE.test(t) || SWEETS.test(t) || EATS.t
 /** A business whose words name food but which doesn't make, serve or sell it: software, an agency, a consultant, a
  *  photographer, a tutor, a cleaner, a repair or remodeling trade, a salon "bar", the bar exam, food for pets. Until
  *  Dec 9 a marketing agency, a team building company and a 面部护理 (facial) salon were each given a health permit. */
-export const NOT_FOOD_PLACE = new RegExp(String.raw`\b(?:software|saas|apps?|platforms?|pos (?:system|software)|consult(?:ing|ancy|ants?)|marketing|advertising|(?:staffing|recruit\w*|talent|design|creative|travel|insurance) agenc(?:y|ies)|photograph\w*|videograph\w*|tutor\w*|recruit\w*|staffing|repair\w*|remodel\w*|renovat\w*|restor(?:e|es|ed|ing|ation|ations)\b|(?:general|building|construction|kitchen|renovation) contractors?|cleaning (?:services?|company|companies|business)|equipment (?:rental|repair|sales|leasing)|interior design\w*|(?:tent|party|event) rentals?|team ?building|blog\w*|vlog\w*|influencers?|food critics?)\b|\b(?:${SERVICE_BAR}) bars?\b|\bbar (?:${BAR_NOT_PLACE})\b|\b(?:pet|dog|doggie|doggy|puppy|cat|kitty|animal|bird|fish|horse)s? (?:food|treats?|bakery|bakeries|biscuits?|chews?)\b|\b(?:consultori[ao]s?|asesori[ao]s?|fotografia|publicidad|mercadotecnia|conseil|photographie|publicite|logiciel)\b|软件|咨询|培训|招聘|装修|面试|面部|面膜|茶几|茶具|营销|广告|设计公司|设计工作室|摄影|策划|博主|自媒体|检测|清洁公司|保洁|维修`);
+export const NOT_FOOD_PLACE = new RegExp(String.raw`\b(?:software|saas|apps?|platforms?|pos (?:system|software)|consult(?:ing|ancy|ants?)|marketing|advertising|(?:staffing|recruit\w*|talent|design|creative|travel|insurance) agenc(?:y|ies)|photograph\w*|videograph\w*|tutor\w*|recruit\w*|staffing|repair\w*|remodel\w*|renovat\w*|restor(?:e|es|ed|ing|ation|ations)\b|(?:general|building|construction|kitchen|renovation) contractors?|cleaning (?:services?|company|companies|business)|equipment (?:rental|repair|sales|leasing)|interior design\w*|(?:tent|party|event) rentals?|team ?building|blog\w*|vlog\w*|influencers?|food critics?|(?:food(?:[- ]?service)?|restaurant|bakery|coffee|espresso|tea|beverage|drinks?|ice cream|pizza|juice|candy|meat|dairy) (?:packaging|equipment|machines?|machinery|containers?|labels?|appliances?|utensils?|displays?))\b|\b(?:${SERVICE_BAR}) bars?\b|\bbar (?:${BAR_NOT_PLACE})\b|\b(?:pet|dog|doggie|doggy|puppy|cat|kitty|animal|bird|fish|horse)s? (?:food|treats?|bakery|bakeries|biscuits?|chews?)\b|\b(?:consultori[ao]s?|asesori[ao]s?|fotografia|publicidad|mercadotecnia|conseil|photographie|publicite|logiciel)\b|软件|咨询|培训|招聘|装修|面试|面部|面膜|茶几|茶具|营销|广告|设计公司|设计工作室|摄影|策划|博主|自媒体|检测|清洁公司|保洁|维修`);
 /** Whether a food word in these words only names what another business serves (NOT_FOOD_PLACE), read part by part. A
  *  business that names two trades ("catering and event staffing", "coffee shop with a mobile app", 奶茶店和美甲) still
  *  makes or serves food: until Dec 9 one service word anywhere took the food steps away from a caterer, a coffee shop
@@ -1006,10 +1007,48 @@ export function onlyNamesFood(text: string, food: (part: string) => boolean): bo
   }
   return true;
 }
+/** The words of a business read the way segmentOf reads them: lower case, accents off, in Simplified, a service firm's
+ *  clients left out. */
+const segmentWords = (text: string) => ownWords(simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
+/** A plant that makes or packs food: a food manufacturer, a food processor, a co-packer, a bottling or packing plant,
+ *  食品厂. "Factory" counts written in lower case and not after "the": "Cookie factory" makes cookies, "The Cheesecake
+ *  Factory" and "Pizza Factory" are restaurants by name. */
+const FOOD_PLANT = /\bmanufactur(?:er|ers|ing)\b|\bfood processors?\b|\bprocessing (?:plants?|facilit(?:y|ies)|compan(?:y|ies))\b|\bproduction (?:facilit(?:y|ies)|plants?)\b|\b(?:food|processing|packing|meat|poultry|bottling) plants?\b|\bco-?pack(?:er|ers|ing)\b|\bbottl(?:ing|ers?)\b|\bpacking ?house\b|厂|加工|制造|生产基地/;
+const PLANT_FACTORY = /(?<!\b[Tt]he )\bfactor(?:y|ies)\b/;
+/** A business that sells food on to stores and restaurants: a food wholesaler or distributor, 食品批发. A bakery, a roaster
+ *  or a creamery that sells wholesale makes what it sells. */
+const FOOD_WHOLESALE = /\bwholesal(?:e|er|ers|ing)\b|批发/;
+const FOOD_DISTRIBUTOR = /\bdistribut(?:or|ors|ion compan(?:y|ies)|ion business|ing compan(?:y|ies))\b|经销|分销/;
+const MAKES_WHAT_IT_SELLS = /\b(?:bakery|bakeries|bakehouse|roaster(?:y|ies|s)?|creamer(?:y|ies)|canner(?:y|ies))\b|面包|烘焙/;
+/** A place that serves or sells food to the people who eat it, which a food plant or a wholesaler isn't: a bakery café
+ *  with wholesale accounts, a wholesale and retail bakery and a coffee shop that roasts stay food places. */
+const TRADE_NOT_FOOD = /\b(?:kitchens?|grills?)\b/g;
+// restaurants by name, however they're written: "cheesecake factory", "pizza factory in Fresno"
+const FACTORY_BY_NAME = /\b(?:cheesecake|spaghetti|pizza) factor(?:y|ies)\b/;
+const SERVES_HERE = /\b(?:caf[eé]s?|cafeterias?|coffee ?shops?|restaurants?|bistros?|diners?|delis?|eater(?:y|ies)|pubs?|taverns?|(?<!\b(?:candy|granola|protein|energy|chocolate|cereal|snack|fruit|nut|soap)\s)bars?|shops?|stores?|storefronts?|trucks?|carts?|stands?|kiosks?|counters?|tasting rooms?|taprooms?|brewpubs?|food halls?|retail|dine[- ]in|take-?out|catering|caterers?)\b|店|馆|餐厅|铺|摊|食堂/;
+/** The food a plant makes or a wholesaler sells, beyond what a food place serves: a tortilla, tofu or spice plant, a
+ *  produce or seafood wholesaler. */
+const FOOD_GOODS_MADE = /\b(?:foods?|snacks?|beverages?|drinks?|juices?|tortillas?|tofu|pasta|noodles?|breads?|cand(?:y|ies)|confection\w*|chocolates?|granola|spices?|sauces?|seasonings?|condiments?|produce|seafood|meats?|poultry|dairy|cheeses?|jerky|coffees?|teas?|honey|jams?|pickles?|kimchi|kombucha|popcorn|butcher\w*|ice cream|frozen (?:foods?|meals?|desserts?))\b|食品|零食|饮料|饮品|饺子|面条|豆腐|海鲜|冷冻|肉/;
+/** Whether the words say the business makes food at a plant ("plant") or sells it at wholesale ("wholesale"), and name no
+ *  place that serves it. Either sells to stores and restaurants: the state's food manufacturer or wholesale license and
+ *  FDA's food facility registration apply (the warehouse path), not a restaurant's health permit. Until 2026-12-09 a
+ *  "Food manufacturer" in Austin got the city's food enterprise permit and a certified food manager and none of Texas's
+ *  food manufacturer license, and a cookie factory in Boston a Common Victualler License. */
+export function foodTrade(text: string): "plant" | "wholesale" | undefined {
+  const t = segmentWords(text), own = ownWords(text);
+  // what it makes or sells has to be food: a kitchen cabinet or grill factory makes no food (TRADE_NOT_FOOD)
+  const food = (x: string) => { const y = x.replace(TRADE_NOT_FOOD, " "); return servesFood(y) || FOOD_GOODS_MADE.test(y); };
+  if (SERVES_HERE.test(t) || !food(t) || onlyNamesFood(t, food)) return undefined;
+  if (FOOD_PLANT.test(t) || (PLANT_FACTORY.test(own) && !FACTORY_BY_NAME.test(t))) return "plant";
+  // a wholesale bakery or a coffee roaster that sells wholesale makes what it sells; a bakery distributor only carries it
+  if (FOOD_WHOLESALE.test(t)) return MAKES_WHAT_IT_SELLS.test(t) ? "plant" : "wholesale";
+  if (FOOD_DISTRIBUTOR.test(t)) return "wholesale";
+  return undefined;
+}
 export function segmentOf(text: string): Segment {
   // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
   // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
-  const t = ownWords(simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
+  const t = segmentWords(text);
   if (/warehouse|3pl|fulfil|logistic|freight|仓|物流|货代/.test(t)) return "warehouse";
   // furniture before food: a "coffee table", a "bar stool", a "kitchen cabinet" or "teak" isn't a food business. A
   // showroom or store is retail; a brand that only imports is a seller; a furniture warehouse took the warehouse path above
@@ -1021,12 +1060,14 @@ export function segmentOf(text: string): Segment {
   if ((FURNITURE.test(t) || HOUSEWARES.test(t)) && /\bfactor(y|ies)\b|\bproduction facility\b|\bmanufacturing (plant|facility|site)\b|\bplant\b|\bmill\b|工厂|生产基地/.test(t) && !/showroom|门店|展厅/.test(t)) return "warehouse";
   if (FURNITURE.test(t) || HOUSEWARES.test(t)) return /showroom|store|retail|gallery|shop|门店|展厅/.test(t) || !/import|e-?commerce|online|amazon|seller|wholesal|跨境|电商|进口|批发/.test(t) ? "retail" : "seller";
   if (/import|e-?commerce|amazon|seller|shein|temu|tiktok shop|跨境|电商|卖家|进口/.test(t)) return "seller";
+  // a food plant or a food wholesaler sells to stores and restaurants, not to the people who eat it (foodTrade)
+  if (foodTrade(text)) return "warehouse";
   // what a food place says it serves. Whole words where a food word sits inside another ("tea" in "team", "steam" and
   // "teacher"; "bubble" in "bubble soccer"; 面 "noodles" in 面部 "face" and 面试 "interview"), and the baked goods a cake
   // shop, a pastry shop or a 蛋糕店 sells (until Dec 9 each was a retail shop with no food permit)
   if (servesFood(t) && !onlyNamesFood(t, servesFood)) return "restaurant";
   // a factory is an industrial site, not a store: the stormwater, air and hazardous materials filings sit on that path
-  // (src/forms/sectors.ts). A food maker took the restaurant path above, a furniture maker the furniture one
+  // (src/forms/sectors.ts). A food plant took the same path above, a furniture maker the furniture one
   if (/\bfactory\b|\bmanufactur(er|ers|ing)\b|\bproduction facility\b|工厂|制造|生产基地/.test(t)) return "warehouse";
   return "retail";
 }
@@ -1139,7 +1180,7 @@ const usFormAbroad = (f: OfficialForm, places: Where[]) => !places.includes("US"
 export function formsFor(o: { segment: Segment; where: string; needs?: Needs }): OfficialForm[] {
   const places = placesOf(o.where), have = o.needs ?? {};
   return FORMS.filter(f => places.includes(f.where) && !(f.except ?? []).some(x => places.includes(x)) && !usFormAbroad(f, places) && f.segments.includes(o.segment)
-    && Object.keys(f.needs ?? {}).every(k => needMet(f, k as keyof Needs, have)) && (!f.anyOf?.length || f.anyOf.some(k => needMet(f, k, have))) && !(f.unless ?? []).some(k => have[k]))
+    && Object.keys({ ...f.needs, ...f.needsBy?.[o.segment] }).every(k => needMet(f, k as keyof Needs, have)) && (!f.anyOf?.length || f.anyOf.some(k => needMet(f, k, have))) && !(f.unless ?? []).some(k => have[k]))
     .sort((a, b) => (formsEntity(a) ? 5 : a.order) - (formsEntity(b) ? 5 : b.order));
 }
 

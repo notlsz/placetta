@@ -279,6 +279,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a cookie factory or a food distributor gets the state's food license, not a restaurant's health permit
+
+A sweep asked what Odelia plans for 38 food makers and wholesalers (a cookie, noodle or tortilla factory, a food
+manufacturer, a co-packer, a wholesale bakery, a produce or seafood wholesaler, a 食品厂 or 食品批发) in 15 cities.
+On main 107 of 570 plans were right: a cookie factory in Austin got the city's food enterprise permit and a certified
+food manager, one in Boston the Common Victualler License, a food distributor a Milwaukee health permit, and none got
+the state's food manufacturer or wholesale license; on its forms a noodle factory was a full-service restaurant (NAICS
+722511). Now 570 of 570, and 24 of 24 food places stay food places (The Cheesecake Factory, a bakery cafe with wholesale
+accounts, a coffee shop and roaster). foodTrade (src/forms/registry.ts) reads the trade before the food: a plant is a
+warehouse that manufactures (the state's processor license, the plant's stormwater filing) and goes on the IRS's line 16
+as Manufacturing; a wholesaler goes as Wholesale-other. Texas's food manufacturer license now goes to a food warehouse
+only when it makes food there, and Wisconsin's food processing plant license to a plant as to a seller's own brand.
+Across 6,854 business lines in 6 cities, 145 changed, each a food maker or wholesaler, and a food warehouse in Texas
+lost the manufacturer license; 18 suites give the same results.
+
 ### 2026-12-09: a juice, taco or blowout bar gets no alcohol license, a makeup bar no health permit
 
 A bug hunt asked what Odelia makes of 135 businesses called a bar (a juice, kava or mocktail bar; a taco, ramen or açaí

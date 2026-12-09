@@ -15,7 +15,7 @@ import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
 import { countyOf, stateCode } from "../counties";
 import { addressProblems } from "../forms/addressCheck";
-import { BAKES, SOFT_BAR, SWEETS, formById, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
+import { BAKES, SOFT_BAR, SWEETS, foodTrade, formById, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
 import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
@@ -86,13 +86,20 @@ const KINDS: [RegExp, Kind][] = [
 export const BUSINESS_KINDS: readonly (readonly [RegExp, Kind])[] = KINDS;
 const CONDIMENT = /\b(?:sauces?|seasonings?|spices?|marinades?|condiments?|dressings?|dry rubs?)\b|底料|调料|酱料/i, MEAL_KEYS = new Set(["restaurant", "bar", "mobile"]);
 const RETAIL: Kind = { key: "retail", activity: "Retail store", sells: "Retail goods", irs: "Retail", food: false, prepares: false };
+// a plant that makes food and a wholesaler that sells it (foodTrade, src/forms/registry.ts): manufacturing and wholesale on
+// the IRS's line 16, with no NAICS code until the owner says what it makes (until 2026-12-09 a cookie factory went on the
+// forms as a snack bar, NAICS 722515, and a noodle factory as a full-service restaurant)
+const FOOD_PLANT_KIND: Kind = { key: "foodplant", activity: "Food manufacturing", sells: "Packaged food", irs: "Manufacturing", food: true, prepares: true };
+const FOOD_WHOLESALE_KIND: Kind = { key: "foodwholesale", activity: "Food wholesale", sells: "Food sold to stores and restaurants", irs: "Wholesale-other", food: true, prepares: false };
 export function kindOf(what: string): Kind {
   // a food kind only for a place the plan reads as food: "restaurant consulting" and "grill cleaning service" aren't
   // restaurants on a form (until Dec 9 each was, with the restaurants' NAICS code); a grocery is food and a shop both
   // and a sauce, a seasoning or a spice is a product, not a meal: a "BBQ sauce brand", "taco seasoning" or 火锅底料 isn't a
   // restaurant, a bar or a food truck on a form (until Dec 9 the first and the last went on as full-service restaurants)
   const food = segmentOf(what) === "restaurant", product = CONDIMENT.test(what);
-  const k = KINDS.find(([re, x]) => re.test(what) && (food || !x.food || x.key === "grocery") && !(product && MEAL_KEYS.has(x.key)))?.[1] ?? RETAIL;
+  const trade = foodTrade(what);
+  const k = trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND
+    : KINDS.find(([re, x]) => re.test(what) && (food || !x.food || x.key === "grocery") && !(product && MEAL_KEYS.has(x.key)))?.[1] ?? RETAIL;
   // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise
   const own = what.trim().replace(/\s+/g, " ");
   return own && !CJK.test(own) && own.length <= 80 ? { ...k, activity: own.charAt(0).toUpperCase() + own.slice(1) } : k;
@@ -232,7 +239,7 @@ function line(f: FormField, c: Ctx): Answer {
     return /what you sell/.test(l) ? { v: `${n[0]} ${n[1]}; ${c.kind.sells.toLowerCase()}` } : /6-digit|^naics code$/.test(l) ? { v: n[0] } : { v: `${n[0]} ${n[1]}` };
   }
   if (/^principal activity/.test(l) && f.options) {
-    const want = c.kind.key === "warehouse" ? /wareh|transport/i : c.kind.irs === "Retail" ? /^retail/i : /food/i;
+    const want = c.kind.key === "warehouse" ? /wareh|transport/i : c.kind.irs === "Retail" ? /^retail/i : c.kind.irs === "Manufacturing" ? /manufactur/i : /^wholesale/i.test(c.kind.irs) ? /wholesale/i : /food/i;
     const o = f.options.find(x => want.test(x));
     return o ? { v: o } : null;
   }

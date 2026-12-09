@@ -133,7 +133,7 @@ import { sectorNeeds } from "./forms/sectors";
 import { productNeeds } from "./forms/states/products";
 import type { Lang } from "./i18n";
 import { anthropicMessage } from "../supabase/functions/_shared/stream.ts";
-import { FORMS, METHOD, formById, formsFor, placeInfo, placesOf, searchForms, segmentOf, selfStep, type OfficialForm } from "./forms/registry";
+import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, searchForms, segmentOf, selfStep, type OfficialForm } from "./forms/registry";
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { atHome, dealsInFood, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, servicesOnly } from "./plan/preview";
@@ -687,6 +687,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           ...furnitureNeeds(str(i.business) || get().business.en),
           // the landing page's other sectors: a salon, an auto repair shop, a medical device importer, a factory, an office (src/forms/sectors.ts)
           ...sectorNeeds(str(i.business) || get().business.en), ...(i.manufactures ? { manufactures: true } : {}),
+          // a plant that makes food is a factory too: the state's food processor license and the plant's stormwater filings
+          ...(foodTrade(str(i.business) || get().business.en) === "plant" ? { manufactures: true } : {}),
           // what it makes, imports or sells: bedding, cleaning products and germ-killing claims, meat, canned food (src/forms/states/products.ts)
           ...productNeeds(str(i.business) || get().business.en), ...(i.sells_bedding ? { bedding: true } : {}), ...(i.sells_cleaning_products ? { cleaning: true } : {}),
           ...(i.claims_to_kill_germs ? { antimicrobial: true } : {}), ...(i.imports_meat ? { meat: true } : {}), ...(i.canned_food ? { canned: true } : {}) };
