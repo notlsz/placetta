@@ -19,6 +19,8 @@ import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
 import { DEST } from "../supabase/functions/file/destinations";
+import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
+import { US_STATE_CODES } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
@@ -993,6 +995,35 @@ forEvery("documents: an employer registration is about staff, the employer ident
   });
 }
 
+// Foreign good standing, 2026-12-09: only 5 of the 102 state foreign registrations named the paper from the home
+// jurisdiction, so the checklist never asked for the one thing that takes days to order from another state; and the
+// default description claimed a good standing certificate for Pennsylvania, Nevada, Colorado and Minnesota, which ask for
+// none (Virginia wants authenticated articles instead). Each state's own form, instructions or statute was read
+{
+  const STATE = (w: string) => US_STATE_CODES.has(w) || w === "DC" || w === "LOU";
+  const foreign = FORMS.filter(f => f.needs?.foreignEntity && f.level === "state" && STATE(f.where));
+  const PAPER = /existence|good standing|standing|status|articles|organizational documents/i;
+  const named = (f: (typeof FORMS)[number]) => (f.attach ?? []).some(a => PAPER.test(a.en));
+  forEvery("standing: every state foreign registration names its home-state paper, or was read as needing none, or says why it is unread", foreign,
+    f => named(f) !== (f.id in STANDING_NONE || f.id in STANDING_UNREAD) || `${f.id}: paper named ${named(f)}; none ${f.id in STANDING_NONE}; unread ${f.id in STANDING_UNREAD}`);
+  forEvery("standing: every row in the standing lists is a state foreign registration, in one list only", [...Object.keys(STANDING), ...Object.keys(STANDING_NONE), ...Object.keys(STANDING_UNREAD)],
+    id => (foreign.some(f => f.id === id) && [STANDING, STANDING_NONE, STANDING_UNREAD].filter(m => id in m).length === 1) || `${id}: not a state foreign registration, or in more than one list`);
+  forEvery("standing: every home-state paper is on its form's checklist and on its filer's sheet, in both languages", Object.entries(STANDING).flatMap(([id, s]) => s.paper.map(p => ({ id, p }))),
+    ({ id, p }) => ((FORMS.find(f => f.id === id)?.attach ?? []).some(a => a.en === p.en && a.zh === p.zh) && !!p.zh.trim() && p.zh !== p.en && (!DEST[id] || (DEST[id].attach ?? []).includes(p.en)))
+      || `${id}: "${p.en}" checklist ${JSON.stringify(FORMS.find(f => f.id === id)?.attach?.map(a => a.en))}; sheet ${JSON.stringify(DEST[id]?.attach)}`);
+  const words = (q: string) => q.trim().split(/\s+/).length;
+  const gov = (u: string) => { try { const h = new URL(u); return h.protocol === "https:" && /\.gov$|\.state\.[a-z]{2}\.us$|(^|\.)sunbiz\.org$/.test(h.hostname); } catch { return false; } };
+  forEvery("standing: every paper's quote is 25 words or fewer and was read on a state's own https page (.gov, state.xx.us or Florida's sunbiz.org)", [...Object.entries(STANDING), ...Object.entries(STANDING_NONE)],
+    ([id, s]) => ((!s.quote || (words(s.quote) <= 25 && s.quote.trim().length > 0)) && gov(s.read) && (!("also" in s) || !s.also || gov(s.also))) || `${id}: ${s.read} "${s.quote}"`);
+  const CLAIM = /certificate of (good standing|existence)|good standing certificate|存续证明/i;
+  forEvery("standing: no description names a home-state certificate where the state asks for none or is unread", foreign.filter(f => f.id in STANDING_NONE || f.id in STANDING_UNREAD),
+    f => !CLAIM.test(f.how?.en ?? "") || `${f.id}: ${f.how?.en}`);
+  forEvery("standing: a paper is never claimed for Pennsylvania, Nevada, Colorado or Minnesota by the default description", ["pa-foreign-registration", "co-foreign-registration", "mn-foreign-registration", "nv-foreign-registration"],
+    id => !CLAIM.test(FORMS.find(f => f.id === id)?.how?.en ?? "x") || `${id}: ${FORMS.find(f => f.id === id)?.how?.en}`);
+  forEvery("standing: Arizona's corporation registration names the state's form, C018", FORMS.filter(f => f.id === "az-corp-qualify"),
+    f => /Form C018\)$/.test(f.form) || f.form);
+}
+
 // The bug hunt, 2026-12-07 18:40: Arkansas's benefit corporation quoted its fee schedule's "N/A $50.00" (no ONLINE link)
 // while routed to the portal, because the paper pattern read only "NO"; and formation rows written in FORMATION_DEST
 // cited a page for another kind (Arkansas's corporation and Connecticut's corporation, LP and LLP the LLC's forms page,
@@ -1089,6 +1120,20 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const fits = m.length <= LOB_NAME || [...m].some((c, i) => c === " " && i <= LOB_NAME && m.length - i - 1 <= LOB_NAME);
       return e === null ? (!m || !fits || `"${n}" fits and was refused`) : whole(n, e) || `"${n}" became ${JSON.stringify(e)}`;
     });
+}
+
+// The filer job hung, 2026-12-09: a test's Chromium that didn't start in 20 seconds was never killed, held its test
+// file's process open, and the whole filer job waited 28 minutes until CI cancelled it, with no test named. Every
+// command that runs the filer's tests on a push fails a test that hangs by name and exits once the tests are done.
+{
+  const pkg = JSON.parse(readFileSync("worker/filer/package.json", "utf8")) as { scripts: Record<string, string> };
+  const ci = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => /node --experimental-strip-types --test\b/.test(l));
+  const cmds: (readonly [string, string])[] = [["worker/filer npm test", pkg.scripts.test ?? ""], ...ci.map(l => ["ci.yml, the app job's filer tests", l.trim()] as const)];
+  if (!ci.length) cmds.push(["ci.yml, the app job's filer tests", ""]);
+  forEvery("filer: every command that runs the filer's tests on a push fails a hung test by name and exits once they're done", cmds, ([where, c]) => {
+    const t = Number(/--test-timeout=(\d+)\b/.exec(c)?.[1] ?? NaN);
+    return t > 0 && t <= 10 * 60_000 && /--test-force-exit\b/.test(c) || `${where}: ${c.slice(0, 90)}`;
+  });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
