@@ -27,7 +27,8 @@ import { KNOWN_TOWNS, US_STATE_CODES, countyFor } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
-import { renewalCycle, nextRenewal } from "../src/renewal";
+import { cycleOf, renewalCycle, nextRenewal } from "../src/renewal";
+import { buildReport } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { simp } from "../src/zhFold";
@@ -747,6 +748,26 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       forEvery("renewal rule: every form's English and Chinese lines read the same rule", FORMS.filter(f => f.renews?.en), f => {
         const en = JSON.stringify(renewalCycle(f.renews!.en)), zh = JSON.stringify(renewalCycle(f.renews!.zh));
         return en === zh || `${f.id}: ${f.renews!.en} ${en} / ${f.renews!.zh} ${zh}`; });
+      // Dec 9 (bug hunt): a term written bare, as Hong Kong's and Macau's pages give it, read as no rule: "1 year" on ten
+      // FEHD and customs licences, "Every year (licence valid one year)" on five Macau licences, "3 years; renewal $180",
+      // "Valid two years from issue". The report and the instant plan read the English line alone, so those licences
+      // never showed a next renewal there. Each reads the same in both languages, and a term that changes on renewal or
+      // gives two lengths is still no date.
+      forEvery("renewal rule: a bare term reads the same in English and Chinese", [
+        ["1 year", "有效期1年", 1], ["1 year.", "有效期一年。", 1], ["3 years; renewal $180", "有效期3年；续期费180港元", 3], ["1 year; renew 1 to 2 months before expiry", "有效期1年；须在届满前1至2个月续期", 1],
+        ["1 year, renewable for 1 year", "有效期1年，可续期1年", 1], ["Every year (licence valid one year)", "每年（准照有效期一年）", 1], ["Valid two years from issue", "自签发日起有效两年", 2],
+        ["Every 12 months; apply within 3 months before expiry", "每12个月；届满前3个月内申请续期", 1], ["Every year, online.", "每年在线续期。", 1], ["Every year, before the permit expires.", "每年在许可证到期前续期。", 1],
+        ["2 years", "有效期两年", 2], ["5 years", "有效期 5 年", 5],
+      ] as [string, string, number][], ([en, zh, n]) => same(en, zh, JSON.stringify({ months: n * 12 })));
+      forEvery("renewal rule: a term that changes on renewal, or two lengths, is no date in either language", [["1 year, renewable for 2 years", "有效期1年，可续期2年"], ["1 year or 2 years", "有效期1年或2年"], ["11 years", "有效期11年"], ["0 years", "有效期0年"]], ([en, zh]) => same(en, zh, "null"));
+      forEvery("renewal rule: every form's cycle is read from either line, so the calendar, the report and the plan agree", FORMS.filter(f => f.renews), f => JSON.stringify(cycleOf(f.renews)) === JSON.stringify(renewalCycle(f.renews!.en) ?? renewalCycle(f.renews!.zh)) || f.id);
+      // the report's next renewal for an approved licence whose cycle only its Chinese line states
+      {
+        const ws = firstWorkspace({ what: "Milk tea shop", city: "Hong Kong", state: "", lang: "en", months: 3 } as never).state;
+        const a0 = ws.apps[0];
+        const w2 = { ...ws, deadlines: [], apps: [{ ...a0, status: "approved", renews: { en: "As printed on the licence.", zh: "有效期1年" }, filed: { ...(a0.filed ?? {}), status: "accepted", decided: "2026-03-10T12:00:00Z" } }] } as never;
+        forEvery("report: an approved licence whose cycle only its Chinese line states shows its next renewal", [buildReport(w2, "2026-12-09")], r => r.rows.find(x => x.id === a0.id)?.nextRenewal === "2027-03-10" || JSON.stringify(r.rows.find(x => x.id === a0.id)?.nextRenewal));
+      }
     }
     // Dec 3: "make it also work in hong kong, macau, shenzhen, shanghai". Sign-up read a place only when it ended in a US
     // state, so the four could not start an account, "Macau, MO" was planned as a town in Missouri, and a 火鍋店 written

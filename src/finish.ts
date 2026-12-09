@@ -66,7 +66,7 @@ export function stampFilings<W extends Workspace>(w: W, rows: FilingRow[]): W {
 /* ------------------------------------------------------------------ renewals */
 
 export { renewalCycle, nextRenewal, PROJECTED_RENEWAL, type Cycle } from "./renewal";
-import { renewalCycle, nextRenewal, PROJECTED_RENEWAL } from "./renewal";
+import { cycleOf, nextRenewal, PROJECTED_RENEWAL } from "./renewal";
 
 const lower = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+ [A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
@@ -80,7 +80,7 @@ export function scheduleRenewals<W extends Workspace>(w: W, today: string): W {
   for (const a of w.apps) {
     const decided = a.filed?.status === "accepted" ? a.filed.decided : undefined;
     if (!decided) continue;
-    const c = renewalCycle(a.renews?.en) ?? renewalCycle(a.renews?.zh);
+    const c = cycleOf(a.renews);
     if (!c) {
       // The agency says it renews, but the date hangs on something only the licence shows (the month the business
       // started, a term the owner chose, "valid up to 10 years"). No date is made up: she asks for the one printed on

@@ -19,7 +19,7 @@ import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace }
 import { publishedDays } from "../plan";
 import { openingPath } from "../smart";
 import { daysFromNow } from "../time";
-import { nextRenewal, PROJECTED_RENEWAL, renewalCycle } from "../renewal";
+import { cycleOf, nextRenewal, PROJECTED_RENEWAL } from "../renewal";
 import { alsoFor, haveOf, type AlsoRow } from "./also";
 import type { Have } from "../forms/lifecycle";
 
@@ -825,7 +825,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // scheduleRenewals then replaces it with the date counted from that day)
     for (const r of rows) {
       if (r.a.abstain) continue;
-      const c = renewalCycle(r.a.renews?.en);
+      const c = cycleOf(r.a.renews);
       if (!c) continue;
       const name = r.a.name.en.replace(/^Application for (Registration as a |)/, "");
       deadlines.push({ id: PROJECTED_RENEWAL + (r.f?.id ?? r.a.id), date: nextRenewal(opening, c), kind: "renewal", app: r.a.id, agency: r.a.agency,

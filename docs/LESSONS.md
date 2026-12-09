@@ -6409,3 +6409,27 @@ needs the business to import or hire".
 
 **Rules.**
 - A note whose words say who it is for (an employer, an importer, a wholesaler) carries that as a need, not only a kind.
+## 2026-12-09: a licence's term written bare ("1 year") read as no renewal, and two readers saw only the English line (bug hunt)
+
+**What happened.** The renewal reader knew "Every year." and "Valid for 2 years." but not the shapes Hong Kong's and
+Macau's pages use: "1 year" on ten FEHD and customs licences, "Every year (licence valid one year)" on five Macau
+licences, "3 years; renewal $180", "1 year; renew 1 to 2 months before expiry", "Valid two years from issue", "Every
+12 months; apply within 3 months before expiry", and the same in Chinese ("每年（准照有效期一年）", "自签发日起有效两年").
+And while the renewal calendar fell back to the Chinese line, the report and the instant plan read only the English
+one: an approved FEHD milk permit, whose Chinese line "有效期1年" did read, had no next renewal in the report.
+
+**The mistake.** The 2026-12-09 fix behind 74f2f8a's widening, one step on: a reader taught one phrasing of a rule
+reads a plainer phrasing as no rule, and three readers of the same field each chose for themselves which line to read.
+
+**The guards.** `renewalCycle` reads the bare term, with a renewal note, "renewable for" the same length, and the
+Macau and Hong Kong shapes, in both languages; a term that changes on renewal or gives two lengths is still no date.
+`cycleOf` (src/renewal.ts) reads either line, and the calendar, the report and the plan all use it. `test:lessons`:
+"renewal rule: a bare term reads the same in English and Chinese", "renewal rule: a term that changes on renewal, or
+two lengths, is no date in either language", "renewal rule: every form's cycle is read from either line, so the
+calendar, the report and the plan agree" and "report: an approved licence whose cycle only its Chinese line states
+shows its next renewal". Main had meanwhile reworded those forms' lines as their agencies' sentences ("Valid for 1
+year."), so every form's two lines already read the same; the reader now also reads a bare term on a form added later.
+
+**Rules.**
+- When a field is stated in two languages, every reader of it goes through one function that reads both.
+- After teaching a parser a shape, list every value it still reads as nothing, grouped by wording, and read the list.
