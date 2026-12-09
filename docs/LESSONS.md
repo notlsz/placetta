@@ -5557,3 +5557,34 @@ before the push.
 
 **Rule.** After `npm run guides`, run `npm run seo` (or `npm run seo:all`, which does both) and
 `node scripts/seo/build.mjs --check` before the commit; commit the sitemaps with scripts/guides-dates.json.
+
+## 2026-12-09: 97 of 102 foreign registrations never asked for the home state's paper, and some descriptions named one the state doesn't want
+
+**What happened.** A company registering in another state usually needs a certificate of existence or good standing
+from its home state, dated within 30 days to a year, and it takes days to order. Only 5 of the 102 state foreign
+registrations (New Jersey's, California's and Washington's) put it on the checklist, so the owner was first asked for it
+when the filing was ready to go, or never. Reading each state's own form, instructions or statute found 73 more that
+ask for a paper: most a certificate with an age limit (Delaware's within 6 months, Massachusetts's under 90 days,
+South Carolina's and New Mexico's within 30), Virginia an authenticated copy of the articles instead, Illinois's
+corporation its authenticated articles, Arizona's both, Oregon's only from a state that doesn't show status online.
+Sixteen ask for none: Texas, Kansas, Kentucky, New Hampshire's LLC and Nevada's corporation have the application
+itself state it; Pennsylvania's guide answers "No"; Georgia's LLC rule says it "does not have to file" one; Colorado's and Minnesota's statutes and Wisconsin's LLC form
+name none. Yet the
+default description of a foreign registration (src/forms/finish.ts, FOREIGN) said "with a certificate of good standing
+from its home jurisdiction" for Pennsylvania, Nevada, Colorado and Minnesota, which ask for none, and for Virginia,
+which wants the articles; Texas's LLC row said "with a certificate of existence". Arizona's corporation row named Form
+C030; the state's form is C018.
+
+**Why.** The foreign rows were written from each state's fee page and filing portal, which say what it costs and
+where to file, not what goes with it; the description was a default written once for all states; and nothing checked
+that a foreign registration said what it needs.
+
+**Fix.** src/forms/foreignStanding.ts gives each state's paper in English and Chinese with its age limit, the page it
+was read on and a quote of 25 words or fewer; the registry adds it to the form's list, and the filer's sheet names it
+for the seven rows that have one (Virginia, Maryland, DC, Delaware's two, New York's and Washington's corporations).
+STANDING_NONE records the sixteen with the page that says none; STANDING_UNREAD the eight whose page couldn't be read
+or doesn't say (Alabama, Montana, Ohio's LLC, Alaska's and New Hampshire's corporations, Nevada's LLC), with why.
+The default description names no paper; Texas's says the application states it; Arizona's names Form C018.
+
+**Rule.** A foreign registration names the paper its state's own page asks for, with its age limit, or is recorded as
+needing none or as unread with why. A description never names a paper the state's own page doesn't ask for.
