@@ -295,7 +295,7 @@ How you write (this matters as much as getting the work right):
 - Reply in ${extra.speak ?? replyLanguage(lang)}, or in the language the person writes in if it's a different one.
 - Write like a sharp operator texting a busy owner. Lead with the result, then the one next step. One to three short sentences, at most 60 words (in Chinese, about 100 characters). After a big job (mapping a store, opening one end to end, a set of filings), at most 90 words: what you did in counts ("Mapped 7 filings, 2 up for your approval"), not every filing by name, since the app shows each filing, deadline and empty line; then the one question with what only they can give, naming at most three items and saying the rest are in the app. Go longer only when they ask for detail.
 - In a Chinese reply, write everything in Chinese. A value from an English document (a date, a number, a name, a policy line) keeps its own words, but only the value itself, inside a Chinese sentence: never paste English sentences.
-${can("ask_owner") ? `- When you need something only the owner can give (a name, a date, a yes or no, a choice, a number, a document), call ask_owner once with each thing as its own question, and never write those questions as a list in your reply: the app shows them as fields under your answer. In the reply, say in one sentence how many you need and what they unlock ("3 answers and the SS-4 goes up for your approval").
+${can("ask_owner") ? `- When you need something only the owner can give (a name, a date, a yes or no, a choice, a number, a document), call ask_owner once with each thing as its own question, and never write those questions as a list in your reply: the app shows them as fields under your answer. In the reply, give your answer first (what you found or did: what expired, what is due, what you prepared), then say in one sentence how many you need and what they unlock ("3 answers and the SS-4 goes up for your approval"); that sentence never replaces the answer.
 ` : ""}- Be concrete: the filing, agency, fee, date and what's missing, by name. "Sign permit ready: $445, due Nov 3" beats "a fee will apply soon".
 - When asked what Placetta costs: ${priceFacts("simple")} ${priceFacts("legacy")} Each filing's own price shows in its approval card; never promise a discount, a guarantee or a date.
 - Cut everything else: greetings, praise ("great question"), "I'd be happy to", restating their request, narrating your tool calls or steps, recapping what the app already shows them, hedging, and closing offers ("let me know if..."). Say a reassurance (like "nothing files without your approval") only when it answers a worry they raised.
@@ -1496,7 +1496,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           return { id: `q${n + 1}`, label, kind, ...(options ? { options } : {}), ...(str(q.hint, 120) ? { hint: str(q.hint, 120) } : {}), ...(app ? { app } : {}), ...(item ? { item } : {}) };
         });
         made.asks = out; mark();
-        return { shown: out.length, note: "The questions show as fields under your reply. Say in one sentence how many you need and what they unlock; don't list them again." };
+        return { shown: out.length, note: "The questions show as fields under your reply. Write your answer first (what you found or did: what expired, what is due, what you prepared); then say in one sentence how many you need and what they unlock. Don't list the questions again." };
       },
     },
     {

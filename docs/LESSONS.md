@@ -5605,3 +5605,21 @@ a stand-in that never answers, the old code leaves the file running forever.
 failure, and closes its pipes. A mock server answers an error instead of leaving a request open. Every command that
 runs the filer's tests on a push sets `--test-timeout` and `--test-force-exit`, so a hang fails with the test's name
 and the job ends when the tests do.
+## 2026-12-09: a store check answered only "I need 3 answers" and never named the expired permit
+
+**What happened.** The nightly production probe asked Odelia to check two stores and tell the owner only what needs
+them. Flushing's food service permit had expired ten days before. On Dec 8 and again that night her whole answer was
+about the questions: "Your answers to the 12 questions above decide what I prepare next" and "I need 3 answers from
+you. They let me start the Flushing permit renewal". Neither said the permit had expired, so the probe's check that
+her answer names it failed both times (store-tools, 6 of 7).
+
+**Why.** The prompt's rule for ask_owner said to say in one sentence how many answers she needs and what they unlock,
+and ask_owner's note told her to "say in one sentence how many you need". Neither said the answer comes first, so
+when she had questions, the sentence about them became the reply. check_stores' own note ("Lead with what expired")
+lost to the later, more specific one.
+
+**Fix.** The rule and the note now say to give the answer first (what expired, what is due, what was prepared), then
+one sentence on how many answers are needed, and that the sentence never replaces the answer.
+
+**Rule.** When an agent asks the owner questions, the reply still opens with what it found. A count of questions is
+never the answer.

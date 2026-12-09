@@ -1114,6 +1114,21 @@ forEvery("documents: an employer registration is about staff, the employer ident
   });
 }
 
+// The store check that said only "I need 3 answers", 2026-12-09: asked to check every store and say what needs the
+// owner, Odelia read the Flushing food service permit as expired ten days, asked whether the stores held the rest, and
+// replied only "I need 3 answers from you..." (the production probe's store-tools, Dec 8, twice). ask_owner's note and
+// the prompt's rule both said "say in one sentence how many you need", the last words she read before writing, and
+// that sentence became the whole reply. Both now put her answer first, and the count sentence after it.
+{
+  const live = readFileSync("src/live.ts", "utf8");
+  const rule = live.split("\n").find(l => l.includes("call ask_owner once")) ?? "";
+  const note = live.split("\n").find(l => l.includes("The questions show as fields under your reply.")) ?? "";
+  forEvery("asks: ask_owner's rule and its note put the answer before the sentence on how many answers are needed", [["the prompt's rule", rule], ["ask_owner's note", note]] as const, ([where, l]) => {
+    const first = l.search(/answer first/i), count = l.search(/how many you need/i);
+    return first >= 0 && count > first || `${where}: ${l ? l.trim().slice(0, 140) : "not found"}`;
+  });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

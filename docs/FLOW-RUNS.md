@@ -221,6 +221,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: the store check names what expired before it asks anything
+
+The production probe's store-tools scenario failed on Dec 8 and again that night (6 of 7): asked to check two stores
+and say only what needs the owner, Odelia answered "I need 3 answers from you" and never said Flushing's food service
+permit had expired ten days before. The prompt's ask_owner rule and the tool's note both said to state how many answers
+she needs and never said the answer comes first. Both now say to give what she found first, then one sentence on the
+questions (docs/LESSONS.md, 2026-12-09). A new `test:lessons` property checks both; the next scheduled probe confirms
+her reply.
+
 ### 2026-12-07: Maryland's LP and LLP are filed on paper; 32 of 50 borrowed formations now cite their own kind's page
 
 Maryland Business Express answers "What types of businesses can I register online?" with sole proprietorships, general
