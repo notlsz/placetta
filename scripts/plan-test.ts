@@ -133,6 +133,8 @@ import { FORMS as LIBRARY } from "../src/forms/registry";
 import { KIND_FACTS as FACTS } from "../src/forms/kinds";
 import { alsoText } from "../src/plan/also";
 import { intakeQuestions } from "../src/plan/intake";
+import { ASSEMBLY_AT, seatsFact, seatsSaid } from "../src/plan/seats";
+import { readStart } from "../src/plan/line";
 import { officialSource } from "./eval/official";
 {
   const T = "2026-10-23";
@@ -263,6 +265,48 @@ import { officialSource } from "./eval/official";
   eq(previewPlan("Retail store", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("sf-grease")), false, "a shop isn't told about a kitchen's grease");
   const sfLate = previewPlan("Restaurant", "San Francisco, CA", "2027-04-01", { today: "2027-06-01" });
   eq([sfLate.facts.some(f => f.id === "sf-grease-restaurant"), sfLate.withheld.includes("sf-grease-restaurant")], [false, true], "past 90 days unread, the grease line is withheld (fail closed)");
+  // San Francisco's place of assembly permit (docs/AUTONOMY.md item 12, Dec 9): a condition with its count, no longer a step
+  // every restaurant is given; a step once the words say enough seats, here and in New York City
+  const SF = "San Francisco, CA", NY = "New York, NY";
+  const assembly = (what: string, where: string, o: { seats?: number; today?: string } = {}) => {
+    const p = previewPlan(what, where, "2027-04-01", { today: "2026-12-09", ...o });
+    return { step: p.apps.some(x => x.official === "sf-fire-assembly" || x.official === "nyc-paco"), line: p.also.find(a => a.id === "life-assembly"), p };
+  };
+  for (const what of ["Restaurant", "12-seat coffee shop", "Restaurant with 49 seats", "Restaurant with 60 seats on the patio"]) {
+    const a = assembly(what, SF);
+    eq([a.step, a.line?.registry, a.line?.verified], [false, "sf-fire-assembly", true], `San Francisco, "${what}": the place of assembly permit is a claimed condition, not a step`);
+  }
+  eq(assembly("Restaurant", SF).line?.line.en, "Place of Assembly permit ($446), if 50 or more people will gather in your business at any time.", "San Francisco: said with the City's own count and the Fire Department's fee");
+  for (const [what, where] of [["60-seat restaurant", SF], ["Restaurant that seats 50", SF], ["80座火锅店", SF], ["80座火鍋店", NY], ["75-seat restaurant", NY]]) {
+    const a = assembly(what, where), row = a.p.apps.find(x => x.official === "sf-fire-assembly" || x.official === "nyc-paco");
+    eq([a.step, !!row?.abstain, a.line], [true, false, undefined], `${where}, "${what}": enough seats said, so the permit is a claimed step and the condition is gone`);
+  }
+  eq([assembly("60-seat restaurant", NY).step, assembly("60-seat restaurant", NY).line?.registry], [false, "nyc-paco"], "New York City: 60 seats is under its 75, so it stays a condition");
+  eq([assembly("Restaurant", SF, { seats: 80 }).step, assembly("120-seat restaurant", "Oakland, CA").step], [true, false], "seats on file count too; a city whose page we haven't read gets no step");
+  eq(assembly("60-seat restaurant", SF, { today: "2027-06-01" }).p.apps.find(x => x.official === "sf-fire-assembly")?.abstain !== undefined, true, "past 90 days unread, the step abstains (fail closed)");
+  for (const [where, a] of Object.entries(ASSEMBLY_AT)) eq(new RegExp(`\\b${a.people} (people )?or more\\b`).test(LIBRARY.find(f => f.id === a.form)?.proof?.quote ?? ""), true, `${where}: the count ${a.people} is the one its form's own quote states`);
+  for (const [said, n] of [["60-seat diner", 60], ["seats 60", 60], ["seating for up to 120 people", 120], ["50-60 seats", 50], ["capacity of 1,200", 1200], ["可容纳60人的餐厅", 60], ["80個座位", 80], ["seating 40 inside, 60 seats outside", 40],
+    ["patio seating for 60", undefined], ["外摆60座", undefined], ["Pizza shop, 1500 sq ft", undefined], ["seats $60 each", undefined], ["Restaurant", undefined]] as const) eq(seatsSaid(said), n, `seats said: "${said}"`);
+  const seatFact = (v: string) => [{ label: { en: "Seats" }, value: { en: v } }];
+  eq([seatsFact(seatFact("80"), 1), seatsFact(seatFact("80"), 2), seatsFact(seatFact("30 inside, 50 outside"), 1), seatsFact([], 1)], [80, undefined, undefined, undefined], "the Seats fact counts for a business with one location, and only as a plain number");
+  eq(readStart("Can you help me open a restaurant that seats 80 people with a full bar in San Francisco, CA")?.what, "80-seat restaurant serving alcohol", "a long first line keeps its seats");
+  // a space that wasn't a restaurant, and live music, in San Francisco (item 1, Dec 9)
+  const ids = (what: string, where: string, today = "2026-12-09") => previewPlan(what, where, "2027-04-01", { today }).facts.map(f => f.id);
+  eq(["sf-change-of-use", "sf-live-performance"].map(id => [ids("Restaurant", SF), ids("Coffee shop", SF), ids("Bakery", SF), ids("Retail store", SF), ids("Restaurant", "Oakland, CA"), ids("Restaurant", SF, "2027-06-01")].map(x => x.includes(id))),
+    [[true, true, false, false, false, false], [true, true, false, false, false, false]], "San Francisco restaurants and cafés hear of the change of use and the live performance permit; nobody else does, nor past 90 days unread");
+  // entertainment and valet in Los Angeles (docs/AUTONOMY.md item 1, Dec 9): the Board of Police Commissioners' permits,
+  // each with its condition, quoted from the LAPD's own pages; never in Louisiana, never for a shop; withheld past 90 days
+  const laR = previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" });
+  const laEnt = laR.facts.find(f => f.id === "la-police-entertainment"), laValet = laR.facts.find(f => f.id === "la-police-valet");
+  eq([laEnt?.agency.en, laEnt?.source.url, laEnt?.source.quote.includes("café entertainment establishments"), laEnt?.text.en.startsWith("If you plan entertainment")], ["Los Angeles Board of Police Commissioners", "https://www.lapdonline.org/police-commission/cid/permit-processing-section/", true, true], "Los Angeles restaurant: entertainment takes a Police Commission permit, said with its condition and quoted");
+  eq([laValet?.source.quote.includes("all valet companies"), laValet?.text.en.startsWith("If you offer valet parking")], [true, true], "Los Angeles restaurant: valet parking takes a Police Commission permit, said with its condition");
+  const laCafe = previewPlan("Coffee shop", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" });
+  eq([laCafe.facts.some(f => f.id === "la-police-entertainment"), laCafe.facts.some(f => f.id === "la-police-valet")], [true, false], "Los Angeles coffee shop: the café entertainment permit, not valet");
+  eq(previewPlan("Restaurant", "New Orleans, LA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("la-police")), false, "never in Louisiana, whose postal code is LA");
+  eq(previewPlan("Restaurant", "Pasadena, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("la-police")), false, "not said outside the City of Los Angeles");
+  eq(previewPlan("Retail store", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("la-police")), false, "a shop isn't told about a restaurant's entertainment or valet");
+  const laLate = previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: "2027-06-01" });
+  eq([laLate.facts.some(f => f.id.startsWith("la-police")), laLate.withheld.includes("la-police-valet")], [false, true], "past 90 days unread, the Police Commission lines are withheld (fail closed)");
   // the kinds' facts are plain data in src/forms/kindFacts.ts (so the server packs them); its copies of seven links
   // still equal their originals
   eq(Object.entries(KF_LINKS).filter(([k, v]) => ({ ...FURN, ...SECT } as Record<string, unknown>)[k] !== v).map(([k]) => k), [], "kindFacts.ts's links equal furniture.ts's and sectors.ts's");

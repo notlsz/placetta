@@ -63,7 +63,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   government pages a run and add its steps, each value quoted from its page.
   A region written without a city the reader knows is read as the US ("Palermo, Sicily", "Funchal, Madeira"): a
   region's name places a text only in Canada and Australia (`REGIONS`, src/geo/allCountries.ts). A big city abroad
-  that a US town also goes by ("Moscow", "Lima", "Delhi") is read as the US unless its country is named. The visa
+  that a US town also goes by ("Moscow", "Lima", "Delhi") is read as the US unless its country is named. Seven big
+  cities abroad aren't in `ABROAD_CITIES` only because no one has checked the US's towns for their names yet ("Linz",
+  "Salzburg", "Basel", "Lausanne", "Cork", "Adelaide", "Puebla"): check each against the Census Bureau's list of
+  places and add those no US town goes by. The visa
   reader asks which country for "Inner Mongolia" (China) rather than answer for it.
 - Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
   permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
@@ -276,6 +279,170 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a cookie factory or a food distributor gets the state's food license, not a restaurant's health permit
+
+A sweep asked what Odelia plans for 38 food makers and wholesalers (a cookie, noodle or tortilla factory, a food
+manufacturer, a co-packer, a wholesale bakery, a produce or seafood wholesaler, a 食品厂 or 食品批发) in 15 cities.
+On main 107 of 570 plans were right: a cookie factory in Austin got the city's food enterprise permit and a certified
+food manager, one in Boston the Common Victualler License, a food distributor a Milwaukee health permit, and none got
+the state's food manufacturer or wholesale license; on its forms a noodle factory was a full-service restaurant (NAICS
+722511). Now 570 of 570, and 24 of 24 food places stay food places (The Cheesecake Factory, a bakery cafe with wholesale
+accounts, a coffee shop and roaster). foodTrade (src/forms/registry.ts) reads the trade before the food: a plant is a
+warehouse that manufactures (the state's processor license, the plant's stormwater filing) and goes on the IRS's line 16
+as Manufacturing; a wholesaler goes as Wholesale-other. Texas's food manufacturer license now goes to a food warehouse
+only when it makes food there, and Wisconsin's food processing plant license to a plant as to a seller's own brand.
+Across 6,854 business lines in 6 cities, 145 changed, each a food maker or wholesaler, and a food warehouse in Texas
+lost the manufacturer license; 18 suites give the same results.
+
+### 2026-12-09: a juice, taco or blowout bar gets no alcohol license, a makeup bar no health permit
+
+A bug hunt asked what Odelia makes of 135 businesses called a bar (a juice, kava or mocktail bar; a taco, ramen or açaí
+bar; a blowout, brow or salt bar; a bar exam course; and 36 drinking places from a dive bar to a speakeasy, an izakaya
+and 酒吧). On main 58 were read right: 72 of the 99 counters got the state's alcohol license step, 45 went on their forms
+as a drinking place, 23 of 35 beauty and craft bars got a health permit, and a speakeasy and an izakaya poured nothing.
+Now 135 of 135: the alcohol test, the form's kind and the food test take their counters from one set of lists in the
+registry (src/forms/registry.ts, SOFT_BAR, DISH_BAR, SERVICE_BAR, BAR_NOT_PLACE), and a bar that pours no alcohol is a
+nonalcoholic beverage bar on its forms (NAICS 722515). Across 744 business lines, 34 changed, each to the right reading
+("Bar cart boutique" is a shop, an izakaya pours); none changed the other way. 18 suites give the same results.
+
+### 2026-12-09: Odelia answers "in Santa Monica, CA?" as for a store there, and a seller's permit with the sales tax form
+
+A bug hunt asked Odelia's grounded answers the questions people type, with the town named at the end ("Do I need a
+health permit for my restaurant in Santa Monica, CA?"). On main 1,972 of 2,328 (582 towns, four asks) answered as they
+do for a store there; the rest were "not sure" or named another country's forms ("register an LLC in Dublin, CA" was
+Ireland's, "Valencia, CA" Spain's, "Westminster, CA" the UK's, "Ontario, CA" Canada's). Now 2,328 of 2,328: the place a
+question states at its end is read on its own (src/answer.ts, placeSaid). On the way: "Do I need a seller's permit?"
+named the out-of-state company registration in 24 states and the payroll tax in Mexico City; now 45 of 51 (the states
+and DC) name the state's sales tax registration, was 21, and none names a wrong form; the other six are the five states
+with no sales tax and DC, which the library doesn't hold. Of 3,888 questions across 344 places and nine asks, the
+answers that changed all changed from wrong or unsure to the place's own forms, or from a wrong form to "not sure"
+(Baton Rouge's business license had been the City of Los Angeles's). 18 suites give the same results.
+
+### 2026-12-09: "Salon in Hollywood, LA" is planned in Los Angeles, not Louisiana
+
+A bug hunt typed Los Angeles places the way people write them, with "LA". Every reader took "LA" as Louisiana:
+"Hollywood, LA", "Echo Park, LA", "Santa Monica, LA", "Pasadena, LA" and "Los Angeles, LA" got Louisiana's plan and none
+of California's or the city's, sign-up started them in "Hollywood, LA", and "Hollywood, LA 90028" stayed Louisiana
+with a California ZIP. "Bakery in LA", "L.A." and "DTLA" started no account. Of 400 ways of writing the 200 LA County
+towns and City of Los Angeles neighbourhoods with "LA" or "L.A.", none read as they do with CA on main; now 400 of 400,
+at every reader (the registry, the plan's state, the world reader, the address reader, sign-up and an answer), through
+one shared reading (`losAngelesSaid`, src/forms/usplace.ts). Louisiana keeps its own: 569 Louisiana municipalities,
+census places, parishes and New Orleans and Baton Rouge neighbourhoods, written with "LA", with a Louisiana ZIP and with
+"Louisiana", and the 582 towns the town list knows in their own states, read exactly as before (2,881 lines);
+Arcadia, Westlake and Venice, which both have, stay Louisiana unless a California ZIP follows. Of 691 first lines, the
+10 written with LA change and no other. 18 suites give the same results; the reading adds about 0.4 µs a call.
+
+### 2026-12-09: "New York style deli" keeps its "New", and "So we're opening a bakery" is a Bakery
+
+A bug hunt typed 51 first lines whose business starts with "New" or whose sentence starts with a word like "So", "Ok"
+or "Well". On main 19 were named right: "New York style deli in Austin, TX" was "York style deli", "New China
+restaurant" "China restaurant", "New York pizza in Brooklyn, NY" "Pizza", "So we're opening a bakery in Austin, TX" "So
+we're opening a bakery", and "Ok so I'm opening a nail salon" started nothing. Now 51 of 51 (`LEAD`, `NEW` and
+`keepsNew` in src/plan/line.ts). Of 4,585 lines (655 businesses, each alone and after six lead-ins), 955 change: 901
+lose a lead-in ("So we're opening a", "Well,"), 26 keep a "New" that starts a name ("New World bakery", "New Star nail
+salon"), and the other 28 are lead-ins read out of made-up lines; a business named with a lead word ("So Good Bakery",
+"Okay Kitchen", "Well Being spa") keeps it. Of the 582 towns the town list knows, in four forms each, the place read is
+the same in every line, and only "<town> bakery in <town>, <state>" changes, to keep the town in its name. The
+server's first-text test lines read the same; 18 suites give the same results; reading a line takes the same time.
+
+### 2026-12-09: a burrito shop, a crab shack, a saloon and a burrito truck start as food places; a wine rack store sells no alcohol
+
+A bug hunt typed 112 food places, named as people name them (Yelp's food categories and the words US health codes
+use), and 42 businesses with a food word that serve none, into the first screen in Houston. On main 40 of the 112 were
+read right (a food place, a food chip or none, a plan, and its food steps); 65 of the rest were read as shops that serve
+no food ("Crab shack", "Smokehouse", "Burrito shop", "Saloon", "Taproom", "Frozen yogurt shop", "Concession stand"), so
+36 started no plan and 32 one with no food step. Now 112 of 112, and 42 of 42 look-alikes (a waffle iron store and a
+restaurant interior designer got food steps on main). The words now live once in src/forms/registry.ts (`EATS`,
+`SWEETS`, `BAKES`, `POURS`) and feed the plan, the chips, the forms and the alcohol test. On the forms, a burrito, halal,
+lobster roll or grilled cheese truck carries NAICS 722330 (none on main), as do an ice cream truck, a coffee cart and a
+shaved ice truck (722515 on main); a saloon, a taproom, a cidery and a meadery 722410 and an alcohol step; a pie shop, a
+panadería and a boulangerie 311811; a cantina or a crab shack 722511. A store for wine racks, glasses, shakers, bar
+furniture or beer making kits, and a wine tour company, no longer get the state's alcohol license (7 of 10 such
+businesses did on main; a wine shop, a wine cooler store and a liquor store keep it). Of 669 business lines read before
+and after, 63 change and every change is one of these; 18 suites give the same results; the line reader takes a few µs
+more a line. Not covered: a bar that serves no alcohol (milkshake, ramen, poke bar) still gets an alcohol step, a raw
+bar or a tapas bar is a drinking place on its forms, "food stand" gets no form code, and a brewery tour company still
+gets food steps (as on main).
+
+### 2026-12-09: "Bakery in Portland, ME" starts in Maine: the place a first line states wins over a city the box knows
+
+A bug hunt typed first lines for the 582 towns the town list knows, with and without a ZIP, and for the 41 cities the
+city box suggests named with every other state. Sign-up read the box's city by name before the place the line stated,
+so every such pair started in the box's city: "Portland, ME" in Oregon, "Columbus, GA" in Ohio, "Manhattan, KS" and
+"Manhattan Beach, CA" in New York, "Miami Beach, FL" in Miami (0 of 1,950 pairs right on main). A ZIP after the state
+left the line with no place unless the city was a box city (26 of 582 towns started). Now the place the line states
+wins (`statedPlace` in src/plan/line.ts), with its ZIP or without, its state as a code or a name, with no comma before
+a code and ZIP, and with a question mark after it; a box city wins only where the line merely wraps its name in its own
+state ("the heart of Austin, TX", "Brooklyn Heights, NY"). An answer that is a place in full is that place
+(`readPart`), and Hawaii reads as the state writes it ("Kona, Hawaiʻi"). Measured: 1,950 of 1,950 pairs and 582 of 582
+towns in every form now; 106 of 108 real towns that share a box city's name; the 50 lines of a guard list
+that should not change read as before; sign-up's reading of a line is as fast as before (about 80 µs). Also fixed: a
+greeting was read off the start of any word ("Yogurt shop" was "Gurt shop", "Hiking gear store" "King gear store",
+"Hilo, HI" "lo, HI"). Not covered: a village the town list doesn't know whose name holds a box city in its own state
+("New York Mills, NY", "Columbus Grove, OH") starts in that city, and a ZIP alone ("Restaurant in 94110") names no place.
+
+### 2026-12-09: "Ramen shop in Tokyo" starts in Japan: the registry's own big cities abroad, named alone, no longer ask for their country
+
+A bug hunt typed first lines for the 155 cities abroad the registry holds. 107 named alone started nothing, and the
+first screen asked for the country again, while "Osaka" (from `ABROAD_CITIES`) started in Japan and the plan already
+read "Tokyo" as Japan. Now 39 more cities read alone where no US town goes by the name, by 52 names in all (`BARE_NAMES`
+in src/plan/line.ts: "Tokyo", "Shibuya", "Mexico City", "CDMX", "São Paulo", "Buenos Aires", "Bangkok", "Saigon",
+"Nairobi", "Istanbul", "Riyadh", "Doha", "Tel Aviv" and the rest), and a neighbourhood with its city starts there
+("Kreuzberg, Berlin", "Soho, London", "Ikeja, Lagos", "Makati, Manila"). Measured on a list of 74 such lines: 0 started
+on main, 74 now, each with the plan it gets with its country named; 95 lines that must not change (US addresses with
+the same names, "Little Tokyo, Los Angeles", names a US town goes by) and 12 businesses named for these cities at a US
+address read as before. Of the 155 registry cities, 87 now start alone (48 on main). The other 68 wait on purpose: a US
+town goes by the name ("London", "Paris", "Berlin", "Toronto", "Manila", "Lima", "Toluca", "Medina", "Johannesburg",
+"Bogota", "Turin", "Gothenburg"), it is a letter from one ("Monterrey", "Puebla", "Casablanca"), or two countries share
+it ("Lagos", "Santiago"). Not covered: a neighbourhood the registry doesn't list ("Montmartre, Paris", "Scarborough,
+Toronto") still asks for the country.
+### 2026-12-09: a pizza shop, a taco stand and a 披萨店 start as food places, with food steps and a restaurant's code
+
+A bug hunt typed 68 food places into the first screen in Houston. On main 55 got the wrong kind chip, 17 started no
+plan, 12 weren't read as food and 8 started one with no food step ("pho shop", "wing shop", "fried chicken shop", "hot
+dog stand", "salad shop", "empanada shop", "falafel shop", "chicken wings shop"); 0 of 16 Chinese food lines were read
+right, and 4 of 16 stores and trades with a food word were read as food ("BBQ grill shop", "pizza oven store", "kitchen
+supply store", "tea kettle store"). Now 68 of 68 start with the right chip and their food steps, 16 of 16 Chinese lines,
+and 0 of 16 non-food lines read as food. On the forms, a bar, a pub and a tavern carry NAICS 722410, a food or taco
+truck and a hot dog cart 722330, and a taco shop, a taqueria or a 寿司店 722511 (none on main); a BBQ sauce brand, a
+restaurant consultant and a grill store carry none (722511 on main). Of 209 businesses read before and after, every
+change is one of these; 18 suites give the same results; the line reader takes 3 to 10 µs more a line.
+### 2026-12-09: a place's name inside a business's name isn't where it is: "China Garden, Los Angeles" isn't in China
+
+The start line, the plan's places, the state reader and Odelia's answers all took a place named inside a business's
+name as where it is. Measured on 30 businesses named for a country, a state, a US city or a city abroad, in English
+and Chinese: on main 0 were planned right (22 in another country, among them "China Garden, Los Angeles", "Mexico
+Lindo, Houston", 在洛杉矶开台湾奶茶店 and 在纽约开北京烤鸭店; 8 with another state's or city's steps, such as "Texas
+BBQ restaurant in Los Angeles" and "Chicago Pizza, Los Angeles"); now 30. Odelia's answers for four of them named
+China, Mexico, Taiwan and Chicago's license; now none does. The start line reads "Chicago pizza shop in Houston" as
+Houston (4 of 4 lines, 3 on main). Unchanged: every guide's place (1,045 names), 38 places written whole ("Kansas City,
+MO", "Paris, Texas", 中国香港, 圣地亚哥（智利）, "Bakery in Macau, MO"), the sweep (483 places, 5,313 plans) and all 18
+suites; a place is read as fast as before (two-part places, median of six runs: 709 µs the first time, 667 on main;
+211 µs again, 242 on main). Still planned in its name's country: a business at a US town no list holds, with no state
+("Kabul Kabob House, Fairfax"); with its state it is right.
+### 2026-12-09: Home's approve and Settings on a phone walk end to end again
+
+Run by hand on the sample (English and Chinese, 390 and 1280), the QA walk's Home flow had been failing since Home
+became one card at a time on Dec 3: it looked for "See all" and a list of cards. It now brings the sign permit's card up
+with Later and Skip, confirms the line Odelia estimated (the sheet's Approve waits on it), approves, undoes on the
+countdown, approves again, sends now, and uploads from a document's card; all eight runs pass. On a phone, Settings'
+"Plan first" scrolled to just under the tab bar and the tap opened Odelia; the page's scroll area now stops what it
+scrolls to above the tab bar and the docked composer (docs/LESSONS.md, 2026-12-09). The walk's `--only` takes several
+flow names and fails when it walks none.
+
+### 2026-12-09: 17 more big cities abroad named alone are planned in their country: "Brno" and "Sarajevo" aren't the US
+
+A spot check of the morning's fix, run for 114 big-city names abroad without their country, found 46 still read as a
+US address. "Brno", "Ostrava", "Katowice", "Debrecen", "Cluj-Napoca", "Timișoara", "Novi Sad", "Sarajevo", "Skopje",
+"Tirana", "Chișinău", "Kaunas", "Tartu", "Tampere", "Eindhoven", "Mombasa" and "Kumasi" now place a text in their
+country, in English and Chinese (35 names), and are the city sign-up keeps: `ABROAD_CITIES` holds 131 cities in 70
+countries, and 29 of the 114 still read as the US. Those wait for their country on purpose: a US town goes by the name
+("Belgrade" Montana, "Montevideo" Minnesota, "Brisbane" California, "Malmö" Nebraska, "Ghent" New York, "Málaga" New
+Jersey, "Dresden", "Hanover", "Nuremberg", "Genoa", "Venice", "Leeds", "Cardiff", "Belfast", "Galway", "Algiers",
+"Wellington", "Gold Coast"), two countries share it ("Lagos", "Santiago"), or it is a word ("Nice", "Bordeaux"). Not
+checked against US towns yet, so left out too: "Linz", "Salzburg", "Basel", "Lausanne", "Cork", "Adelaide", "Puebla"
+(see Open work). "Brno Bakery, Chicago, IL" stays in Illinois and "Novi, MI" in Michigan.
+
 ### 2026-12-09: a big city abroad named alone is planned in its country: "Osaka", "Busan" and 新北市 aren't the US
 
 Run for big cities abroad named without their country, Odelia read each one the registry's list of cities doesn't
@@ -407,8 +574,9 @@ The founder's own plan (a hot pot restaurant, 19 licenses, in Chinese): the EIN 
 had filled it in. Its one open row was "Company formed", a step waiting on the Articles of Organization (California
 LLC), which were not started and listed last of eleven under "Not started". Now the drawer says "The step before it:
 waits on the Articles of Organization (California LLC), not started yet" with a button to that step, the list shows the
-EIN as waiting, and the Licenses page opens on one step at a time, ranked by date, then what the opening needs, then a
-quick yes, then how many steps wait on each: the Articles come first ("5 steps wait on it"). Once the agency approves
+EIN as waiting, and the Licenses page lists every license on one line (its name, the time left, the next step), the
+owner's steps first, ranked by date, then what the opening needs, then a quick yes, then how many steps wait on each:
+the Articles come first ("5 steps wait on it"), and the EIN reads "Waits on the Articles of Organization". Once the agency approves
 the Articles, the next morning Odelia checks the EIN against the IRS's current requirements and puts it up for the
 owner's approval herself (the monitor's "unblocked" move, claimed once a week; nothing filed or paid). Held by
 `test:turn`, `test:agent` and `monitor/initiative_test.ts` (docs/LESSONS.md, 2026-12-09).

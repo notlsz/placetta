@@ -6698,4 +6698,434 @@ windows open between steps (not measured).
   opens itself opens no more than 2 new windows a run.
 - Before calling a failing browser test deterministic, run it many times (16 here) and count. Two failures and one pass
   is a flaky test, and its cause is a race to find, not a line to revert.
+## 2026-12-09: running the filer's tests in one process made a browser test fail in CI (red on one push)
+
+**What happened.** The fix in the entry above ran every filer test file in one process, so no report was cut short.
+On the next push, CI failed `sandbox.test.ts` "alerts and confirms are dismissed, popups closed": the popup run handed
+back instead of filing. It had passed on 25 CI runs with a process per file, and 12 times out of 12 run alone.
+
+**Why.** In one process, every file shares the browser setup, the timers and the globals the files before it left
+behind; the popup test is sensitive to what is open around it. The fix traded one fault for another because it was
+checked by counting reports, not by asking whether each file still ran alone.
+
+**Rules.**
+- The filer's tests run through `worker/filer/test-files.mjs`: each file in its own process and process group, its tests
+  inside that process (`--experimental-test-isolation=none`), with `--test-timeout` and `--test-force-exit`. A report is
+  whole, a hang fails by name, a leftover browser is stopped with its file, and no file reaches another.
+- A change to how tests run is checked against the CI history of the tests it runs, not only against one local run.
+
+## 2026-12-09: a pizza shop was a retail store, a wing shop got no food steps, and a BBQ grill shop got a health permit
+
+**What happened.** A bug hunt typed 68 food places into the first screen ("pizza shop in Houston, TX"). On main, 55 got
+the wrong kind chip (a pizza, taco, ramen or sandwich "shop" was Retail; a pizzeria, taqueria, steakhouse or grill named
+no kind), 17 started no plan, and 8 started one with no food step (a pho shop, a wing shop, a fried chicken shop, a hot
+dog stand, a salad shop, an empanada shop, a falafel shop). None of 16 Chinese food lines (披萨店, 炸鸡店, 汉堡店, 河粉店)
+was read right. The other way, a BBQ grill shop, a pizza oven store and a tea kettle store got a restaurant's health
+steps, "restaurant consulting" got the Restaurant chip, a "coffee table store" the Coffee chip, an IV hydration bar a
+liquor permit and a soap bar maker food steps. On the forms, a taco shop, a taqueria and a bar went on as a retail
+store with no NAICS code, a taco truck as a full-service restaurant, and a BBQ sauce brand as one too.
+
+**Why.** Three lists read what a business is, and each was written for the first kinds Placetta served: the chips
+(`KINDS`, src/plan/line.ts), the plan's food test (`FOOD_PLACE`, src/forms/registry.ts) and the form's kind
+(`kindOf`, src/plan/prefill.ts). Each grew on its own, so a word added to one (pizza) was missing from the others, and
+the chips and the form's kind never asked the plan whether the line names a food place at all.
+
+**Rules.**
+- One list of meal words (`MEALS`) and one of drinking places (`DRINKS`) in src/plan/line.ts feed the chip and the
+  form's kind; the plan's `FOOD_PLACE` holds the same words. A new food word goes in both places, and the property
+  checks the chip, the plan and the food steps together.
+- A food chip and a food kind on a form are given only where the plan reads the line as food (`segmentOf` is
+  "restaurant"), so a trade that names a food ("restaurant consulting", "nail bar") can't be dressed as one.
+- A word that names a food and a thing ("grill", "oven", "kettle", "bar", "curry", "salad", "hot dog", "wings", 汉堡
+  for Hamburg, 比萨 for Pisa) is matched with the words that make it a place to eat, and the stores that sell the
+  thing are read first (`HOUSEWARES`).
+- A bar, a pub or a tavern is a drinking place on a form (NAICS 722410), a food truck or cart a mobile food service
+  (722330, the plan's own `MOBILE` words), and a sauce, a seasoning or a spice a product, not a meal.
+- Not covered yet: "diner booth manufacturer" and "taco seasoning brand" are still read as food places by the plan (as
+  on main), so they take the Restaurant chip; a "dumpling factory" goes on forms as a restaurant (as on main).
+
+## 2026-12-09: "China Garden, Los Angeles" was told to ask China, and "Chicago pizza shop in Houston" started in Chicago
+
+**What happened.** A place's name inside a business's name was read as where the business is whenever the place it
+stood in wasn't on the registry's list of cities or came with no state. "China Garden, Los Angeles" was planned in
+China and Odelia sent it to "the licensing authority in China"; "Mexico Lindo, Houston", "Korea BBQ", "Japan Sushi",
+"Vietnam Pho", "Osaka Sushi, Brooklyn" and "Rio de Janeiro Steakhouse, Houston" were planned in their name's country,
+and 在洛杉矶开台湾奶茶店 in Taiwan, 在纽约开北京烤鸭店 in Beijing. "Texas BBQ restaurant in Los Angeles" got Texas's
+steps beside California's, "Chicago Pizza, Los Angeles" Illinois's and Chicago's, "Hawaiian BBQ, Houston" Hawaii's,
+and the start line read "Chicago pizza shop in Houston" as Chicago, Illinois. Of 30 such businesses, 0 were planned
+right; 22 were planned in another country.
+
+**Why.** Every reader (the plan's places, the state reader, the start line, Odelia's answers) looked for names in the
+whole text and took the first it trusted. A country's name won over a US city it didn't know, and a state's name was
+added to the city's. Nothing told the business's own name apart from where it stands.
+
+**Rules.**
+- Where the text says where the business stands (the last parts after a comma, or the words after "in", "at" or
+  "near"; in Chinese after 在, or a place alone at the end), a place named in the words before it is the business's
+  name, and it is read out unless that place holds the one that stands (`businessNamesOut`, `src/forms/world.ts`).
+  Every reader goes through it: `worldPlaces`, `placesOf`, `stateOf` and the start line.
+- A place written whole stays as it is: beside its state or country ("Kansas City, MO", "Paris, Texas", 中国香港,
+  日本大阪), in brackets (圣地亚哥（智利）), and after "in" when the last part doesn't hold it ("Bakery in Macau, MO",
+  "Restaurant in Shanghai, WV"). A town Odelia doesn't know stays too ("Shanghai noodle shop in Dayton, OH" is in Dayton).
+- A state's name isn't its people's word: "Hawaiian BBQ" and "Hawaiian Gardens, CA" aren't in Hawaii, as "Georgian"
+  already wasn't Georgia.
+- A reader that runs on every place stays as fast as before, measured against main: each text and each part is read
+  once, and the names are looked up word by word, not with one pattern of every name.
+- Not covered yet: a business named for a place, at a US town no list holds and with no state ("Kabul Kabob House,
+  Fairfax", "Recife Grill, Framingham"), is still planned in its name's country; the town needs its state.
+## 2026-12-09: the learned rules first went after the workspace, outside the prompt cache (caught before any commit)
+
+**What happened.** The first `withLearned` (`src/prompt/learned.ts`) put the rules the prompt optimizer learns after
+everything `rules()` returns. `rules()` ends with the workspace as JSON and the person's memory, and
+`src/odeliaMemory/cache.ts` cuts the prompt at "Workspace:": only what comes before it is cached. The learned rules
+would have been read after the person's memory, as if part of it, and paid for in full on every call. The first
+`npm run test:learned` passed: it checked only that they came after "You are Odelia". Found by reading how
+`src/serverRun.ts` lays out the system prompt, before any commit; the test now fails 3 checks on that placement.
+
+**Why.** I took the string `rules()` returns as "the instructions" without reading what its end holds or where the
+cache splits it, and the test checked the order I had in mind instead of the prompt the model is sent.
+
+**Rules.**
+- Before adding text to Odelia's system prompt, read `src/odeliaMemory/cache.ts`. Instructions that hold for every run
+  go before `VOLATILE_AT`, in the cached rules; ones that change each run go in `systemFor`'s tail. Nothing is appended
+  to what `rules()` returns: its end is data.
+- A test of where text lands in the prompt reads what `send` is given (`system`, `cache_breaks`), and is run once
+  against the wrong placement to see it fail.
+
+## 2026-12-09: the live evaluation passed every pull request without ever running Odelia
+
+**What happened.** The Eval check has been green on every pull request and push to main, and Odelia has never been run
+on a real model: no model key is among the repository's Actions secrets, so each run that reached the evaluation wrote
+"Skipped: no model key is set" to its log and passed. The scoreboard (`docs/eval-history/SCOREBOARD.md`) still says
+"Live runs: None yet". The 12-06 entry on the nightly fixers made the rule (a job that needs a secret says on the run
+what didn't happen without it) and named this evaluation as the job that asks first; its skip said so only in the log.
+The prompt optimizer, added today, skipped the same way. Found while scoring the optimizer, which had never run either.
+
+**Why.** The 12-06 rule became a detector only for Claude's GitHub action (edge finder `model-key`, which looks for the
+action's `uses:` line). A skip written in a script has no such line, so nothing checked it, and a green check reads as a
+pass to anyone who doesn't open the log.
+
+**Rules.**
+- A script that skips for want of a key does it through `scripts/eval/skipped.ts`: a warning on the run and a section in
+  its summary saying Odelia was not run and which secret to add. `npm run test:eval` checks the evaluation's skip and
+  the optimizer's.
+- A green check is not evidence that something ran. Before scoring work that rests on a check, read what the check did.
+
+## 2026-12-09: memory recall scored 100% on the cases it was tuned on and 80% on the first held-out set
+
+**What happened.** Building multi-hop, point-in-time and abstention recall (`src/odeliaMemory/retrieve.ts`,
+`scripts/memory-longmem-bench.ts`), the tuned cases reached 21 of 21 while the first held-out set, written after,
+scored 12 of 15: a Houston health permit came back for "When is the Phoenix health permit due?". The fix for that led
+to a second held-out set at 83.3%, which found two bugs: three linked lines could push a direct match out of the first
+five, and a state ("Texas", in three memories) counted as a rare name and linked unrelated facts.
+
+**Why.** Rules written while looking at a set fit that set. A held-out set that led to a fix is a tuned set after it.
+
+**Rules.**
+- Quote a held-out number only from a set that no change was made against. Once a held-out set has led to a fix, write
+  a new one before quoting again, and say in the file which sets shaped the code (`HELD_OUT_3` is the untouched one).
+- A linked memory may push at most two direct matches down, and a single word links only when exactly two memories
+  share it; a name in three or more memories is a topic, not a link.
+- A fact kept for one store never answers a question about a place memory has never heard of.
+
+
+## 2026-12-09: "Ramen shop in Tokyo" asked for the country, though "Ramen shop in Osaka" didn't
+
+**What happened.** A bug hunt typed first lines for the cities the registry holds abroad. Tokyo, Mexico City, São Paulo,
+Nairobi, Istanbul, Riyadh and 33 more, named alone, started nothing: the first screen asked "Add the city and state, or
+the city and country", and a first text to Odelia got no plan. So did a neighbourhood with its city ("Kreuzberg,
+Berlin", "Soho, London", "Ikeja, Lagos"). The morning's fix had made "Osaka", "Busan" and "Accra" start in their
+country, and the plan itself already read "Tokyo" as Japan; only sign-up didn't. On main, 0 of 74 such lines started.
+
+**Why.** The morning's rule (a big city abroad named alone is in its country, unless a US town goes by its name) was
+written for the cities the registry doesn't hold (`ABROAD_CITIES`), and its property walked only that list. The
+registry's own cities kept the older rule in `farPlace`, read alone only in Greater China (`BARE_CITY_OK`), so the
+better-known a city, the more it asked.
+
+**Rules.**
+- A rule about how a place is read covers every list of places it is about: the registry's cities (src/forms/world.ts),
+  `ABROAD_CITIES` and the town table. Its property walks each list, not the one the fix started from.
+- Sign-up reads a city alone where the plan engine does and no US town goes by the name (`BARE_NAMES` in
+  src/plan/line.ts). A name a US town also goes by ("London", "Toronto", "Manila", "Toluca") still waits for its country.
+- A neighbourhood and its city, both names the registry gives the city, are that city: a US address ends in its state.
+## 2026-12-09: Los Angeles's Police Commission facts were quoted from a host the accuracy eval didn't know (red on one push)
+
+**What happened.** The autonomy builder added `la-police-entertainment` and `la-police-valet`
+(src/forms/kindFacts.ts), quoted from lapdonline.org, the LAPD's own site. Every suite the run's list names passed;
+CI's `test:accuracy` failed: "la-police-entertainment: not an official page", because `scripts/eval/official.ts` only
+counts .gov, .us and .mil hosts and a list of agencies' own domains, and lapdonline.org wasn't on it.
+
+**Why.** The run's list of suites leaves out `test:accuracy`, the one that checks where a fact's page lives, and no
+property in `test:lessons` held kind facts to an official host.
+
+**Rules.**
+- A fact, form or source on a host that isn't .gov, .us or .mil is added to `OFFICIAL_HOSTS` in the same change, with
+  the government's own page that names that host as the agency's (lapdonline.org: the City's own directory,
+  lacity.gov/directory, "Police Commissioners, Board of").
+- Any change to src/forms runs `npm run test:accuracy` before the push. `test:lessons` now holds every kind fact to an
+  official host.
+## 2026-12-09: Settings lost the space between its groups, and the type check said nothing
+
+**What happened.** After Settings began drawing every category ahead (earlier the same day), each category's groups ran
+into each other: "Add a Never rule" touched the "Business rules" heading under it. It shipped. Separately, the type
+check run before that push, `npx tsc --noEmit -p .`, printed nothing, and nothing meant nothing: the root tsconfig has
+`"files": []` and only points at the real ones, so it checked no file at all.
+
+**Why.** The spacing rule was written `.set-col > .sg ~ .sg`, for groups sitting directly in the column. Wrapping each
+category in its own `.set-cat` moved the groups one level down, and a child selector quietly stops matching. The fit
+check measures what fits and what lines up, not the space between two blocks, so it passed.
+
+**Rules.**
+- Before wrapping markup in a new element, search the styles for child selectors (`>`, `+`, `~`) on what moves, and
+  move them with it.
+- Type-check with `npx tsc -b` (what `npm run build` runs). A check that prints nothing has to be one that checks
+  something.
+- The same day the QA walk did it too: `--only "permits,settings"` matched no flow's name (it took one name), walked 0
+  flows and exited 0, and its log read like a clean run. It now takes several names and fails when it walks nothing.
+  Every check says how many things it checked, and zero is a failure, not a pass.
+
+## 2026-12-09: the Licenses page folded the list away, and the founder wanted to see every license
+
+**What happened.** The morning's focus card showed one step and hid the full list behind "See all". The founder asked
+for the opposite of folding: "show name of every license, time until deadline, next step for each concise, sharp,
+clear".
+
+**Why.** "Too overwhelming" was read as "show less". What overwhelmed was the old table's five columns of status
+chips, fees, processing times and long next-step sentences, not the number of licenses.
+
+**Rule.** Make a list calm by cutting what each row says, not by hiding rows: one row per license, three facts (its
+name, the time left, the next step in a few words) and one button where the owner can act, in the order to do them.
+
+**Then, reading every row aloud before it shipped** (the first build of that list):
+- Odelia's row said one thing twice, "Odelia is preparing it" over "Odelia is finishing it". The second line has to
+  add what the first doesn't; hers now says what comes to the owner after ("Then you approve it").
+- The tax certificate under review showed "Dec 7, 2027" in the Due column: next year's renewal, for a license not yet
+  issued. A filed license's deadline is met, so it says "Filed", and its line says when the agency should decide.
+- Every name's second line ended in "...": the store, the agency and the assignee in about 240 pixels. It keeps one
+  place (the store, or the agency when there is one store) and the assignee; the rest is in the title and the drawer.
+- A typical time too long for a line ("If you pay during registration, ...") is left out, not cut off.
+
+The test for a list: nothing ends in "...", no row repeats itself, and every date in a Due column is one the owner can
+still miss. `npm run test:turn` checks the first two in the rows' words; `scripts/fit-check.mjs` finds cut text.
+
+## 2026-12-09: on a phone, a tap on a setting the page had just scrolled to opened Odelia
+
+**What happened.** The QA walk, choosing "Plan first" in Settings on a 390-pixel phone, landed on the Odelia page.
+Scrolled into view, the option sat at the very bottom of the page's scroll area, which runs under the tab bar fixed over
+it, so the tap went to the tab bar's Odelia link. The same holds for anything a keyboard's focus, a link to a spot or a
+scroll brings into view near the bottom: it ends up under the tab bar, or under the composer docked above it. The walk's
+Home flow failed too, for a reason of its own: it still looked for the list Home had before Dec 3 ("See all", then a
+card per approval), where Home now shows one card at a time, and the sign permit's sheet now waits for its estimated
+line to be confirmed before Approve turns on. Nothing runs the QA walk on its own, so neither showed until a person ran
+it.
+
+**Why.** Bars fixed over a scroll area cover its bottom edge, and the scroll area didn't say so: a scroll into view
+stops at the scroll area's edge, not the bars'. The walk's flows are written against the screens of their day and
+nothing checks them against today's.
+
+**Rules.**
+- A scroll area with bars fixed over it carries `scroll-padding` the bars' height (`main.content`, src/styles.css: the
+  tab bar on a phone, the composer wherever it docks), so whatever is scrolled to stops above them.
+- When a screen changes how it works, change the QA walk's flow for it in the same commit, and run that flow.
+
+## 2026-12-09: "Bakery in Portland, ME" started in Oregon, and a ZIP after the state left the line with no place
+
+**What happened.** Sign-up's reader of a first line (`readLine`, src/plan/line.ts) looked for one of the 41 cities the
+city box suggests before it looked at the place the line named itself, and matched them by name alone. So a line that
+gave its own state was started in the box's city of that name: "Bakery in Portland, ME" in Portland, Oregon; "Columbus,
+GA" in Ohio; "Manhattan, KS" in New York; "Washington, PA" in DC; "San Jose, Costa Rica" in California (all 1,950 pairs
+of a box city and another state). A town of its own whose name holds a box city's was that city: "Manhattan Beach, CA"
+was Manhattan, New York, and "Miami Beach, FL", "North Las Vegas, NV" and "South San Francisco, CA" their big cities, so
+the morning's Miami Beach fix in the plan engine never reached a line typed at sign-up. And a ZIP after the state
+("Bakery in Alhambra, CA 91801") left the line with no place at all unless the city was a box city: 26 of the town
+list's 582 towns started that way. The bug hunt found a fourth while writing the property for answers: the greeting
+"hi", "hey" or "yo" was read off the start of any word, so "Yogurt shop" was named "Gurt shop", "Hiking gear store"
+"King gear store", and an answer of "Hilo, HI" was "lo, HI".
+
+**Why.** The place the line states and a city the app happens to know are two readings, and the code took the weaker
+one first. The Miami Beach fix was tested in the plan engine's reader only, though sign-up reads the line first and
+hands the plan its own reading. The greeting's pattern had no word boundary.
+
+**Rules.**
+- The place a line states, with its state or country, wins over a city found by name elsewhere in it; a known city wins
+  only where the stated place merely wraps its name in the same state ("the heart of Austin, TX").
+- A place rule is tested at every reader a typed line passes through: sign-up's `readLine` and `readPart`, the agent's
+  questions, and the plan engine.
+- A word read off the start of a line is matched as a whole word.
+
+## 2026-12-09: a burrito shop, a crab shack and a saloon got no health permit, and a wine rack store got an alcohol license
+
+**What happened.** A bug hunt typed 112 food places, as people name them (Yelp's food categories and the words US health
+codes use), into the first screen ("burrito shop in Houston, TX"). On main 72 were read wrong, 65 of them as a shop that
+serves no food: a burrito, bento, sub or cheesesteak shop, a crab or seafood shack, a smokehouse, a cantina, a pupusería,
+a breakfast spot, a supper club, a frozen yogurt shop, a paletería, a concession stand and a lemonade stand started no
+plan or one with no health permit, plan review or food handler step; a saloon, a taproom, a cidery and a meadery sold no
+alcohol; a burrito truck, a halal cart and a grilled cheese truck were storefronts with a Certificate of Occupancy and no
+mobile food permit; and none of them had a NAICS code on its forms. The other way, a waffle iron store got a
+restaurant's health permit, and a store for wine racks, wine glasses, cocktail shakers, bar furniture or beer making
+kits, and a wine tour company, got a Texas alcohol license and an alcohol dealer registration. On the forms an ice cream
+truck, a coffee cart and a shaved ice truck were snack bars (722515), not mobile food services, and a pie shop, a
+panadería and a boulangerie had no code.
+
+**Why.** The morning's fix (the pizza shop entry above) gave the chips, the plan's food test and the form's kind one
+set of meal words, but the words were the food itself (pizza, tacos, pho); the names a food place calls itself (shack,
+smokehouse, cantina, saloon, taproom, concession stand) and many foods (burritos, bento, kolaches) were in no list. The
+alcohol test read any drink word in a name as alcohol sold, with nothing that reads out goods for drinking. And the
+form's dessert row came before its truck row, so a dessert on wheels was a snack bar.
+
+**Rules.**
+- The food place words live once, in src/forms/registry.ts (`EATS` for meals, `SWEETS` for sweets, `BAKES` for
+  bakeries, `POURS` for drinking places), and the plan's food test, the chips (`MEALS`, `DRINKS`, src/plan/line.ts),
+  the form's kind (src/plan/prefill.ts) and the alcohol test (src/plan/preview.ts) are built from them. A new food word
+  goes there, never into one reader.
+- Goods for drinking or cooking (wine racks, glasses, shakers, homebrew kits, waffle irons, pie tins, bakeware) are
+  read out before the alcohol and food tests (`DRINKWARE`, `HOUSEWARES`).
+- A truck or a cart is read before what it sells, on the plan and on the forms.
+- A list of names is tested by typing every name into every reader together: the plan's segment, the chip, the start,
+  the food steps, the alcohol steps and the form's code.
+- Not covered yet: a bar that serves no alcohol (a milkshake, ramen, poke or yogurt bar) still gets an alcohol step,
+  and a raw bar or a tapas bar is a drinking place on its forms; a "food stand" and a "hookah lounge with food" get no
+  form code; a brewery tour company still gets food steps (as on main).
+
+## 2026-12-09: "New York style deli" was named "York style deli", and "So we're opening a bakery" was the business's name
+
+**What happened.** Sign-up names the workspace in the owner's own words, and it read "new" at the start of the business
+as the adjective wherever it stood: "New York style deli in Austin, TX" was named "York style deli", "New Orleans po'boy
+shop" "Orleans po'boy shop", "New Mexican restaurant" "Mexican restaurant" and "New China restaurant" "China
+restaurant". A place's name in the business was read out of it even where the line had put its place after "in": "New
+York style deli in New York, NY" was "Style deli", "New York pizza in Brooklyn, NY" "Pizza" and "Austin bakery in
+Austin, TX" "Bakery". And a word that only starts the sentence stayed in the name: "So we're opening a bakery in Austin,
+TX" was named "So we're opening a bakery", "Well, I'm opening a gym" "Well I'm opening a gym", "Ok so I'm opening a nail
+salon" started nothing and "Hey so I'm starting a coffee shop" was a "Coffee" business. Of 51 such lines, 19 were named
+right on main.
+
+**Why.** The name's reader stripped a fixed list of words at the start ("a", "my", "our", "new") as if each were always
+an article, and read the place out of the whole line, though the line had already cut its place off at "in". The
+morning's greeting fix read out greetings only, not the other words people start a text with.
+
+**Rules.**
+- A word is read out of a name only where it can't start one: "new" stays before a place ("New York", "New Orleans") and
+  before a capitalized word that isn't a kind of business ("New China", "New Star"); "a new bakery" is a Bakery.
+- Where the line names its place after "in", the words before it are the business's own, place names included.
+- A word that only starts the sentence (so, ok, well, um, yeah, anyway) is read out as a whole word, followed by its
+  comma or by the speaker ("So we're", "Ok so I'm"), so a business named with one ("So Good Bakery", "Okay Kitchen",
+  "Well Being spa") keeps it.
+
+## 2026-12-09: "Salon in Hollywood, LA" was planned in Louisiana
+
+**What happened.** "LA" is Louisiana's postal code and also how most people write Los Angeles. Every place reader took
+it as the state: "Hollywood, LA", "Echo Park, LA", "Koreatown, LA", "Santa Monica, LA", "Pasadena, LA" and even "Los
+Angeles, LA" were planned in Louisiana, with its revenue department and none of Los Angeles's or California's steps, and
+sign-up started the account in "Hollywood, LA". A California ZIP did not help ("Hollywood, LA 90028" was Louisiana).
+"Bakery in LA", "L.A." and "DTLA" started no account, though the registry already read "LA" alone as the city. Of 400
+ways of writing an LA County town or a City of Los Angeles neighbourhood with "LA" or "L.A.", none read as it does
+with CA.
+
+**Why.** Each reader matched a state's two letters on their own (usPlace, worldPlaces, the plan's stateOf, sign-up's
+parsePlace), and none asked whether the place before them was one Louisiana has. The registry's own rule for "LA"
+alone lived in one reader, so sign-up and the plan disagreed with it.
+
+**Rules.**
+- A two-letter code that is also a common name for a city is read with the place before it: a Los Angeles County town
+  or a City of Los Angeles neighbourhood before "LA" is California; a place Louisiana has (Baton Rouge, and Arcadia,
+  Westlake and Venice, which Los Angeles has too) stays Louisiana; a ZIP decides when there is one.
+- A reading that more than one reader needs is written once (src/forms/usplace.ts, losAngelesSaid) and called at the
+  entry of every reader, and its property checks every reader at once against the same place written plainly.
+- Not covered yet: "the heart of Hollywood, LA" (a place's name inside longer words) stays Louisiana, and the registry
+  read of a whole line ("Salon in Santa Monica, CA") misses the town's county steps, as it does with CA.
+
+## 2026-12-09: "Do I need a health permit for my restaurant in Santa Monica, CA?" was "not sure"
+
+**What happened.** Odelia's grounded answer (src/answer.ts) read a question that names its town and state as one place
+called "Do I need a health permit for my restaurant in Santa Monica", in no county. She said she wasn't sure, though
+for a store in Santa Monica she names LA County's health permit; "a building permit ... in Los Angeles, CA" missed the
+City's own. Of 2,328 such questions (582 towns, four asks), 356 were answered otherwise than for a store there. Worse,
+a town named for a place abroad took that country's forms: "register an LLC in Dublin, CA" was Ireland's, "Valencia,
+CA" Spain's, "Westminster, CA" the UK's, "Ontario, CA" Canada's. And "Do I need a seller's permit?" in 24 states
+(Georgia, Louisiana, Virginia, Wisconsin...) named the out-of-state company registration, because a state's
+"Certificate of Authority" matched the words New York uses for its sales tax certificate; in Mexico City it named the
+payroll tax. Arizona's transaction privilege tax, Hawaii's general excise tax, Rhode Island's retail sales permit and
+South Carolina's retail license weren't read as a seller's permit at all.
+
+**Why.** The answer took the whole question as its place when it named one, and the place readers are built for an
+address or a first line, not a sentence: the town's own words were never read on their own. The sales tax topic
+matched form names by words that mean something else in most states, and no check looked at what was answered.
+
+**Rules.**
+- A place stated at the end of a question ("in Santa Monica, CA?") is read on its own, as sign-up reads it; a question
+  answers as it would for a store there, and a property checks every known town that way with six asks.
+- A topic that matches forms by their names excludes the names that mean something else (an out-of-state company's
+  Certificate of Authority, a payroll-only registration), and a property checks what every state is answered with,
+  and that a state the library has a sales tax registration for gets it.
+- Not covered yet: a county named in a question ("in Los Angeles County, CA") is read as before, since the registry
+  still gives it the City of Los Angeles's forms; "Valencia, CA" is listed as unincorporated LA County, though most of
+  it has been part of the City of Santa Clarita since 1987.
+
+## 2026-12-09: a juice, taco or blowout bar got a state alcohol license, and a makeup bar a health permit
+
+**What happened.** A bug hunt asked what Odelia makes of 135 businesses called a bar. On main, 72 of the 99 that are
+counters for what they serve or do (a juice, kava, mocktail, taco, ramen, salad or açaí bar; a blowout, brow, makeup,
+salt or phone repair bar) sold alcohol on the plan and got the state's alcohol license step; 45 went on their forms as a
+drinking place (NAICS 722410), a kava bar and a mocktail bar among them; 23 of 35 beauty, wellness and craft bars, and
+a bar prep course, were food places with a health permit. And a speakeasy and an izakaya poured nothing. 58 of the 135
+were read right.
+
+**Why.** Three readers each kept their own list of what isn't a drinking place: the alcohol test (src/plan/preview.ts,
+ALCOHOL_WORDS), the form's kind (src/plan/line.ts, BAR_WORDS) and the food test (src/forms/registry.ts,
+NOT_FOOD_PLACE). Each knew a few counters the others didn't, and none knew most of them.
+
+**Rules.**
+- What a word means for a business is decided once, in the registry, and every reader takes it from there: the counters
+  called a bar for what they pour (SOFT_BAR), serve (DISH_BAR) or do (SERVICE_BAR), and what "bar" before a word isn't
+  (BAR_NOT_PLACE). A new kind of counter is one entry, and the alcohol step, the form's kind and the food test follow.
+- A bar that pours no alcohol is a nonalcoholic beverage bar on a form (NAICS 722515), not a drinking place.
+- Four properties check every kind of counter, and the drinking places, through the plan a store in Houston gets.
+- Not covered yet: a protein, granola or candy bar maker is still read as a food place, and a hookah, cigar or vape bar
+  as a drinking place that sells alcohol, which many don't.
+
+## 2026-12-09: a 12-seat café in San Francisco was told to get a place of assembly permit
+
+**What happened.** Every San Francisco restaurant's plan, a 12-seat coffee shop's included, listed the Fire
+Department's place of assembly permit as a step, with its $446. The City's own guide says who needs it: "If 50 people or
+more will gather in your business at any time".
+
+**Why.** The entry's own words said it was for "dining rooms above the assembly occupant load", but only in prose: no
+field held the condition, so the plan couldn't. Its proof was the Bureau's general sentence on where applications go,
+which is true of every fire permit and says nothing about who needs this one. The accuracy eval listed the row as
+conditional and not required, so a plan that claimed it still passed.
+
+**Rules.**
+- A permit that turns on a count (people, seats) carries it as a need (`needs.assembly`, src/plan/seats.ts ASSEMBLY_AT),
+  and its proof is the sentence that states the count, not one about the agency's forms in general.
+- A step for a business that meets the condition by its own words or records ("a 60-seat restaurant"); a line with its
+  condition for everyone else. Properties check each size at each city: once, as one or the other.
+- Seats below the count never drop the line: the agency counts people, and staff and people standing count too.
+## 2026-12-09: a cookie factory got a restaurant's health permit, and no state food manufacturer license
+
+**What happened.** A sweep asked what Odelia plans for 38 food makers and wholesalers in 15 cities. On main 107 of 570
+plans were right. "Cookie factory" in Austin got the city's food enterprise permit, a certified food manager and food
+handler cards; in Boston the Common Victualler License; "Food distributor" in Milwaukee a food establishment health
+permit. None got the state's food manufacturer or wholesale license, and on the IRS's SS-4 a cookie factory said
+"Accommodation & food service", with a snack bar's NAICS code on Texas's sales tax form. A tortilla factory was a
+warehouse but handled no food, so it got no food license at all.
+
+**Why.** The segment was read from the food it named before the trade: "cookie" made it a food place, and only then
+would "factory" have made it a plant. The food test (dealsInFood) didn't know that a plant makes food unless the food
+word was one of its goods, and the forms' kind (kindOf) had no plant or wholesaler at all, so it fell back on the food
+it named. And Texas's food manufacturer license went to any food warehouse, Wisconsin's plant license to no plant.
+
+**Rules.**
+- What a business does to its goods (makes them, sells them on to stores) is read before what the goods are
+  (foodTrade): a food plant or a food wholesaler is no restaurant, however the food it handles is named.
+- A name is not a trade: "factory" counts in lower case and not after "the", and The Cheesecake Factory, a Pizza
+  Factory and "Cheesecake factory" stay restaurants. A business that also serves on site (a bakery cafe with wholesale
+  accounts, a coffee shop and roaster) stays a food place.
+- A state license that tells a plant from a warehouse says so in its data (needsBy: Texas's manufacturer license for a
+  warehouse that manufactures; Wisconsin's plant license for a plant), so the plan follows the agency's own split.
+- A firm that makes food packaging or coffee machines, or serves food plants, handles no food (NOT_FOOD_PLACE).
+- Six properties check 20 makers and 9 wholesalers in 8 cities, 15 food places, 9 non-food firms, the SS-4's line 16
+  and the Texas and Wisconsin licenses.
+- Not covered yet: whether a Wisconsin or New York food plant also needs the state's food warehouse license (the
+  statute's page turned our reader away), and whether a Texas food plant also needs the wholesale license; both stay on
+  the plan, as for a food warehouse before. "Kitchen factory" and "Grill factory" still read as restaurants, as before.
 

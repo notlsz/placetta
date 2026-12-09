@@ -168,7 +168,7 @@ async function runCase(c, width) {
     if (!(await p.locator("#root").innerText()).trim()) problems.push("a blank page");
     // every licence opens: its drawer names an agency, links a government page with the sentence read there (a plan with
     // nothing confirmed links nothing and says so), asks for no US line, and fits the screen
-    const rowSel = "main .apps-t .tr.row, main button.row.arow";
+    const rowSel = "main .lg-open, main button.row.arow";   // Licenses is one list (src/LicenseLedger.tsx) since 2026-12-09
     const nRows = await p.locator(rowSel).filter({ visible: true }).count();
     if (!nRows) problems.push("Licenses has no rows to open");
     for (let k = 0; k < nRows; k++) {

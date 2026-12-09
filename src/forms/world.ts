@@ -1,7 +1,7 @@
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import type { FormField, Method, Needs, OfficialForm, Segment } from "./registry";
-import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, usLocality } from "./usplace";
+import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, ZH_STATE, losAngelesSaid, usLocality } from "./usplace";
 import { EUROPE_FORMS } from "./europe";
 import { MEXICO_FORMS } from "./mexico";
 
@@ -10,7 +10,7 @@ import { MEXICO_FORMS } from "./mexico";
    "known": the agent re-reads the agency's page before filing, and for any city not listed it researches the city's
    own requirements live and saves what it learns as a skill. */
 
-import { countryNamed, isCountryName, regionOf } from "../geo/allCountries";
+import { allCountries, cityAlias, countryNamed, isCountryName, regionOf } from "../geo/allCountries";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
 /** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
     pages built from the filings verified for it (national, state and any local ones the library holds) without that
@@ -321,7 +321,8 @@ export const STATES: { code: string; en: string; zh: string; names: RegExp }[] =
   { code: "OH", en: "Ohio", zh: "俄亥俄州", names: /\bohio\b|,\s*oh\b|俄亥俄/i },
   // the target markets' states (src/forms/markets.ts) the registry had no forms for until 2026-10-18
   { code: "MD", en: "Maryland", zh: "马里兰州", names: /maryland|,\s*md\b|马里兰/i },
-  { code: "HI", en: "Hawaii", zh: "夏威夷州", names: /hawaii|hawai'i|,\s*hi\b|夏威夷/i },
+  // "Hawaiian BBQ, Houston" and "Hawaiian Gardens, CA" aren't in Hawaii (until 2026-12-09 both got Hawaii's steps)
+  { code: "HI", en: "Hawaii", zh: "夏威夷州", names: /hawaii(?!an)|hawai'i|,\s*hi\b|夏威夷/i },
   { code: "UT", en: "Utah", zh: "犹他州", names: /\butah\b|,\s*ut\b|犹他/i },
   // ", or" and ", co" are ordinary words too, so only at the end of the address (or before the ZIP)
   { code: "OR", en: "Oregon", zh: "俄勒冈州", names: /oregon|,\s*or\.?\s*(\d{5}(-\d{4})?\s*)?$|俄勒冈/i },
@@ -713,10 +714,187 @@ const statePlace = (local: string) => {
  *  Kentucky", "Columbus Georgia USA"), as its postal code. Washington alone is the city as often as the state. */
 const STATE_TAIL = new RegExp(`(^|[^a-z])(${STATE_WORDS})\\.?\\s*(\\d{5}(-\\d{4})?)?(\\s*,?\\s*(usa|u\\.s\\.a?\\.?|united states( of america)?))?\\s*$`, "i");
 const tailState = (text: string) => { const n = STATE_TAIL.exec(text)?.[2]?.toLowerCase(); return n && n !== "washington" ? US_STATE_NAMES[n] : undefined; };
+/** Where a place stands in a text, and where a place's name only names a business there. A place's name inside a
+ *  business's name says what the business serves, not where it is: "China Garden, Los Angeles", "Chicago pizza shop in
+ *  Houston", "Texas BBQ restaurant in Los Angeles", 在洛杉矶开台湾奶茶店 and 在纽约开北京烤鸭店 are in Los Angeles, Houston
+ *  and New York. Until 2026-12-09 (bug hunt) each was read where its name pointed: Odelia told the owner of a China
+ *  Garden restaurant in Brooklyn to ask China's licensing authority, answered a Chicago pizza shop in Houston with
+ *  Chicago's business license, gave a Texas BBQ restaurant in Los Angeles Texas's steps beside California's, and sent a
+ *  Taiwanese milk tea shop in Los Angeles to Taiwan's authority.
+ *  A place stands where the text ends on it: its last parts, each a place's name alone ("…, Los Angeles", "…, Houston,
+ *  TX", "…, Valencia, Spain"), or "in", "at" or "near" one at the end ("… in Brooklyn"); in Chinese, a place after 在
+ *  (在洛杉矶开), a part of its own (…，洛杉矶), or else the place a text starts with (洛杉矶台湾奶茶店). Any other part, or
+ *  the words before "in", that names a place the standing one can't be in (a country, a state or a city elsewhere) is
+ *  blanked out, its length kept, and so is that name in Chinese. A place that can be there stays ("Downtown Los Angeles,
+ *  CA", "Shanghai Pudong, China"), and so does a part that is a place's name alone ("Brooklyn, New York", "Jamaica,
+ *  Queens"); two standing places that can't both be (我在纽约，想在上海开店) blank nothing. Read by worldPlaces, placesOf
+ *  (src/forms/registry.ts), stateOf (src/plan/preview.ts) and the start line (src/plan/line.ts). */
+type At = { country: string; state?: string; city?: string };
+/** China said alone holds Hong Kong, Macau and Taiwan written beside it (中国香港, "Taipei, Taiwan, China"). */
+const inCN = (a: At, b: At) => a.country === "CN" && !a.state && !a.city && ["HK", "MO", "TW"].includes(b.country);
+const fits = (a: At, b: At) => a.country === b.country ? (!a.state || !b.state || a.state === b.state) && (!a.city || !b.city || a.city === b.city) : inCN(a, b) || inCN(b, a);
+const fitsAny = (as: At[], bs: At[]) => as.some(a => bs.some(b => fits(a, b)));
+/** The more exact of two readings of one place that agree: "Los Angeles" in California, "Valencia" in Spain. */
+const narrow = (as: At[], bs: At[]) => { const out: At[] = []; for (const a of as) for (const b of bs) if (fits(a, b)) out.push(inCN(a, b) ? b : inCN(b, a) ? a : { country: a.country, state: a.state ?? b.state, city: a.city ?? b.city }); return out; };
+const NYC_WORDS = ["new york", "new york city", "nyc", "manhattan", "brooklyn", "queens", "bronx", "the bronx", "staten island", "flushing", "astoria", "long island city", "elmhurst", "纽约", "纽约市", "法拉盛", "曼哈顿", "皇后区", "布鲁克林"];
+const US_WORDS = ["usa", "u.s.", "u.s.a.", "u.s.a", "us", "united states", "united states of america", "america", "美国", "美國"];
+const cc = (code: string) => code === "MAC" ? "MO" : code === "LOU" ? "LA" : code;
+let NAMED: Map<string, At[]> | undefined, LATIN_LONGEST = 0, ZH_NAMED: string[] | undefined;
+const named = () => {
+  if (NAMED) return NAMED;
+  const m = new Map<string, At[]>();
+  const add = (n: string, a: At) => { const k = n.toLowerCase().trim(); if (!k) return; const l = m.get(k) ?? []; if (!l.some(x => x.country === a.country && x.state === a.state && x.city === a.city)) l.push(a); m.set(k, l); };
+  for (const t of KNOWN_TOWNS) for (const n of t.names) add(n, { country: "US", state: t.state, city: t.en.toLowerCase() });
+  // a city by its own names too, and by an alias's town without its state ("kansas city, mo" is "kansas city" in Missouri)
+  for (const x of CITIES) {
+    const at: At = x.country === "US" ? { country: "US", state: x.state, city: x.en.toLowerCase() } : { country: cc(x.country), city: x.en.toLowerCase() };
+    for (const a of [x.en, x.zh, ...plainAliases(x)]) { const n = unaccent(a.toLowerCase()).trim(); add(n, at); if (n.includes(",")) add(n.split(",")[0].trim(), at); }
+  }
+  for (const n of NYC_WORDS) add(n, { country: "US", state: "NY", city: "new york" });
+  for (const [n, code] of [...Object.entries(US_STATE_NAMES), ...Object.entries(ZH_STATE)]) add(n, { country: "US", state: code });
+  for (const n of US_WORDS) if (!/^us$/.test(n)) add(n, { country: "US" });
+  // a country's Chinese names, which have no word to end on (its Latin names are read by countryNamed)
+  for (const k of allCountries()) for (const n of k.names.source.split("|")) if (/^[㐀-鿿]+$/.test(n)) add(n, { country: cc(k.code) });
+  ZH_NAMED = [...m.keys()].filter(k => /^[㐀-鿿][㐀-鿿（）]*$/.test(k)).sort((a, b) => b.length - a.length);
+  return NAMED = m;
+};
+/** All the Latin names above in one pattern, built the first time a text has a business's part to read. */
+/** The Latin names in a text, leftmost and longest first, each between letters it isn't part of: a lookup of each stretch
+ *  from a word's start to a word's end, which a regular expression of every name took a third of a millisecond to do. */
+function latinNames(text: string): string[] {
+  const m = named(), out: string[] = [], letter = (c: string | undefined) => c !== undefined && c >= "a" && c <= "z";
+  if (!LATIN_LONGEST) for (const k of m.keys()) if (/[a-z]/.test(k)) LATIN_LONGEST = Math.max(LATIN_LONGEST, k.length);
+  for (let i = 0; i < text.length;) {
+    let hit = 0;
+    if (!letter(text[i - 1]) && text[i] !== " ") for (let j = Math.min(text.length, i + LATIN_LONGEST); j > i; j--) {
+      if (letter(text[j])) continue;
+      const k = text.slice(i, j);
+      if (/[a-z]/.test(k) && m.has(k)) { hit = j; break; }
+    }
+    if (hit) { out.push(text.slice(i, hit)); i = hit; } else i++;
+  }
+  return out;
+}
+/** What a Latin part names when it is a place's name and nothing else ("Los Angeles", "TX 77002", "Spain", "Ontario",
+ *  "Flushing NY"), else undefined. */
+const ALONE = new Map<string, At[] | undefined>();
+/** What one part of a place names on its own, or nothing when it isn't a place by itself: a part is read once. */
+function aloneAt(part: string): At[] | undefined {
+  if (ALONE.has(part)) return ALONE.get(part);
+  if (ALONE.size > 5000) ALONE.clear();
+  const at = readAlone(part);
+  ALONE.set(part, at);
+  return at;
+}
+function readAlone(part: string): At[] | undefined {
+  const s = part.replace(/[.!?。？！]+$/, "").replace(/\s+\d{5}(-\d{4})?$/, "").replace(/^the\s+/, "").trim();
+  if (!s) return undefined;
+  if (/^[a-z]{2}$/.test(s) && US_STATE_CODES.has(s.toUpperCase())) return [{ country: "US", state: s.toUpperCase() }];
+  if (/^(usa|u\.s\.a?\.?|united states( of america)?)$/.test(s)) return [{ country: "US" }];
+  const out = [...(named().get(s) ?? [])];
+  if (isCountryName(s)) { const k = countryNamed(s); if (k) out.push({ country: cc(k.code) }); }
+  const r = regionOf(s); if (r) out.push({ country: cc(r.code) });
+  const c = cityAlias(s); if (c) { const k = countryNamed(s); if (k) out.push({ country: cc(k.code), city: c.toLowerCase() }); }
+  if (out.length) return out;
+  // a town and its state with no comma between ("Flushing NY", "Houston Texas")
+  const m = /^(.+?)\s+([a-z]{2}|[a-z]+(?: [a-z]+)?)$/.exec(s), st = m ? (m[2].length === 2 ? (US_STATE_CODES.has(m[2].toUpperCase()) ? m[2].toUpperCase() : undefined) : US_STATE_NAMES[m[2]]) : undefined;
+  const town = m && st ? named().get(m[1]) : undefined;
+  const both = town ? narrow(town, [{ country: "US", state: st }]) : [];
+  return both.length ? both : undefined;
+}
+/** Every place a Latin text names: a country, a state, a town or city at home or abroad. */
+function latinAt(text: string): At[][] {
+  const out: At[][] = [];
+  for (const n of latinNames(text)) out.push(named().get(n)!);
+  const k = countryNamed(text); if (k) out.push([{ country: cc(k.code) }]);
+  return out;
+}
+const blankOut = (s: string, from: number, to: number) => s.slice(0, from) + " ".repeat(to - from) + s.slice(to);
+// 市, 省 or 区 between names, or a name with its country in brackets (圣地亚哥（智利）)
+const ZH_ADMIN_GAP = /^[\s市省州县縣区區（）()]*$/;
+export function businessNamesOut(text: string): string {
+  if (!text) return text;
+  // one place is read many times over (a plan reads it for every step), and placesOf hands worldPlaces what this returned
+  const seen = OUT_SEEN.get(text);
+  if (seen !== undefined) return seen;
+  if (OUT_SEEN.size > 5000) OUT_SEEN.clear();
+  const out = namesOut(text);
+  OUT_SEEN.set(text, out); OUT_SEEN.set(out, out);
+  return out;
+}
+const OUT_SEEN = new Map<string, string>();
+function namesOut(text: string): string {
+  const low = text.toLowerCase();
+  if (low.length !== text.length) return text;
+  if (/[㐀-鿿]/.test(low)) return zhNamesOut(text);
+  // the parts, each with where it starts
+  const parts: { at: number; s: string }[] = [];
+  { let at = 0; for (const p of low.split(/[,;，]/)) { parts.push({ at, s: p }); at += p.length + 1; } }
+  let i = parts.length - 1, stand: At[] | undefined;
+  // a question that ends on its verb: "What permits does China Garden, Los Angeles need?"
+  const asked = /^\s*(.*?\S)\s+(?:need|needs|require|requires)\s*[?.!]*\s*$/.exec(parts[i].s), last = asked ? aloneAt(asked[1]) : undefined;
+  if (last && i > 0) { stand = last; i--; }
+  for (; i >= 0; i--) {
+    const a = aloneAt(parts[i].s.trim());
+    if (!a) break;
+    const next = stand ? narrow(a, stand) : a;
+    if (!next.length) break;
+    stand = next;
+  }
+  const ranges: [number, number][] = [];
+  if (i >= 0 && !aloneAt(parts[i].s.trim())) {
+    // "… in Brooklyn": the words before "in" are the business
+    // A town Odelia doesn't know stays ("Shanghai noodle shop in Dayton, OH" is in Dayton), and a place after "in" that the
+    // last part doesn't hold leaves the line as it is ("Bakery in Macau, MO" is Macau's code, "Restaurant in Shanghai, WV")
+    const m = /^(.*?\S)\s+(?:in|at|near|en|em|à)\s+([^\s].*?)[.!?]*\s*$/.exec(parts[i].s), a = m ? aloneAt(m[2]) : undefined;
+    const next = a ? (stand ? narrow(a, stand) : a) : [];
+    if (a && !next.length) return text;
+    if (m && (next.length || stand)) { if (next.length) stand = next; ranges.push([parts[i].at, parts[i].at + parts[i].s.indexOf(m[1]) + m[1].length]); }
+    else if (stand) ranges.push([parts[i].at, parts[i].at + parts[i].s.length]);
+  }
+  if (!stand) return text;
+  for (let j = 0; j < i; j++) if (!aloneAt(parts[j].s.trim())) ranges.push([parts[j].at, parts[j].at + parts[j].s.length]);
+  let out = text;
+  for (const [from, to] of ranges) if (latinAt(low.slice(from, to)).some(a => !fitsAny(a, stand!))) out = blankOut(out, from, to);
+  return out;
+}
+/** The same in Chinese, where a place's name has no word to end on: each name is blanked on its own. */
+function zhNamesOut(text: string): string {
+  named();
+  const taken = new Uint8Array(text.length), occ: { i: number; n: string; at: At[] }[] = [];
+  for (const n of ZH_NAMED!) for (let j = text.indexOf(n); j >= 0; j = text.indexOf(n, j + 1)) {
+    if (taken.subarray(j, j + n.length).some(x => x)) continue;
+    taken.fill(1, j, j + n.length); occ.push({ i: j, n, at: NAMED!.get(n)! });
+  }
+  if (occ.length < 2) return text;
+  occ.sort((a, b) => a.i - b.i);
+  // runs of names that read as one place (美国加州洛杉矶, 日本大阪, 上海浦东): side by side, or with 市, 省 or 区 between
+  const runs: { from: number; to: number; at: At[]; occ: typeof occ }[] = [];
+  for (const o of occ) {
+    const r = runs[runs.length - 1];
+    const joined = r && ZH_ADMIN_GAP.test(text.slice(r.to, o.i)) ? narrow(o.at, r.at) : [];
+    if (r && joined.length) { r.to = o.i + o.n.length; r.at = joined; r.occ.push(o); }
+    else runs.push({ from: o.i, to: o.i + o.n.length, at: o.at, occ: [o] });
+  }
+  if (runs.length < 2) return text;
+  const parts = text.split(/[,，;；]/), last = parts[parts.length - 1], lastAt = text.length - last.length;
+  const ownPart = (r: (typeof runs)[number]) => r.from >= lastAt && parts.length > 1 && ZH_ADMIN_GAP.test(text.slice(lastAt, r.from) + text.slice(r.to));
+  const lastWord = (r: (typeof runs)[number]) => /\s/.test(text.slice(0, r.from)) && ZH_ADMIN_GAP.test(text.slice(r.to)) && /\s$/.test(text.slice(0, r.from));
+  let standing = runs.filter(r => /[在于於到]$/.test(text.slice(0, r.from)) || ownPart(r) || lastWord(r));
+  if (!standing.length && /^\s*$/.test(text.slice(0, runs[0].from))) standing = [runs[0]];
+  if (!standing.length) return text;
+  let stand = standing[0].at;
+  for (const r of standing.slice(1)) { stand = narrow(r.at, stand); if (!stand.length) return text; }
+  let out = text;
+  for (const r of runs) if (!standing.includes(r)) for (const o of r.occ) if (!fitsAny(o.at, stand)) out = blankOut(out, o.i, o.i + o.n.length);
+  return out;
+}
 /** The countries the registry holds no forms for, by code: their codes can be a US state's. */
 export const notHeld = (code: string) => !COUNTRIES.some(x => x.code === code);
 export function worldPlaces(place: string): Place {
-  const where = unaccent(place);
+  // a place's name inside a business's name isn't where it is ("China Garden, Los Angeles": businessNamesOut above), and
+  // "Hollywood, LA" is Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
+  const where = businessNamesOut(unaccent(losAngelesSaid(place)));
   // a US territory is in the US and in no state, so no listed city or state of the same name is the place. Until
   // 2026-12-09 "Charlotte Amalie, USVI" was planned as Charlotte, North Carolina, and "Florida, Puerto Rico" (a town
   // there) in Florida. The registry holds nothing for a territory yet: the federal steps alone.

@@ -17,20 +17,20 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, placesOf, segmentOf } from "../src/forms/registry";
-import { atHome, dealsInFood, mobileFood, previewPlan, servicesOnly, stateOf } from "../src/plan/preview";
+import { atHome, dealsInFood, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf } from "../src/plan/preview";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
-import { KNOWN_TOWNS, US_STATE_CODES, US_STATE_NAMES, countyFor } from "../src/forms/usplace";
+import { KNOWN_TOWNS, LOUISIANA_TOO, US_STATE_CODES, US_STATE_NAMES, countyFor, losAngelesNames } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
 import { cycleOf, renewalCycle, nextRenewal, reportOf, NEVER_RENEWS } from "../src/renewal";
 import { buildReport } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
-import { readLine, readStart, parsePlace, farPlace, CITIES, SELLS, KINDS } from "../src/plan/line";
+import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
 import { simp } from "../src/zhFold";
 import { idNumber, carriesIdentifier } from "../src/guard";
 import { houseCheck } from "../src/autonomy";
@@ -49,6 +49,7 @@ import { SAMPLE, type Workspace } from "../src/model";
 import { verified } from "../supabase/functions/stripe-webhook/logic.ts";
 import { stampName } from "../src/Approved.tsx";
 import { masked } from "../src/fieldMask";
+import { officialSource } from "./eval/official";
 import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
 import { daysLeft, choices as appealChoices } from "../src/appeals/index";
@@ -59,6 +60,7 @@ const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
+import { kindOf, prefill } from "../src/plan/prefill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
@@ -74,6 +76,7 @@ import type { Doc } from "../src/model";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
+import { ASSEMBLY_AT } from "../src/plan/seats";
 import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
@@ -208,6 +211,10 @@ await forAll("stripe: a signed event passes; any changed byte, wrong secret, old
 }, 300);
 
 // 2026-11-01: Odelia asked for the city and the business right after being told both
+// Dec 9: Los Angeles's Police Commission facts were quoted from lapdonline.org, the LAPD's own site, which the accuracy
+// eval's list of official hosts didn't hold; every suite the run ran passed and CI's test:accuracy went red. Every kind
+// fact is read on a page the eval counts as official, so a new agency host is added (with its evidence) in the same change.
+forEvery("kinds: every fact is quoted from a page the accuracy eval counts as official", KIND_FACTS, k => officialSource(k.proof.read) || `${k.id}: ${k.proof.read} is not on an official host (scripts/eval/official.ts)`);
 forEvery("intake: every city the first screen offers is read back from a sentence that names it", CITIES.flatMap(c => ["What do I need to open a shop in " + c + "?", "we're opening in " + c, c]), t => readLine(t).place !== "" || `no place read from "${t}"`);
 forEvery("intake: every kind of business the chips offer is read back from a sentence that names it", SELLS.flatMap(s => CITIES.slice(0, 6).map(c => `What do I need to open a ${s.en.toLowerCase()} shop in ${c}?`)), t => { const x = readLine(t); return (x.place !== "" && x.sell !== "") || `read ${show(x)} from "${t}"`; });
 forEvery("intake: every kind the reader knows names a chip", KINDS.map(k => k[1]), k => SELLS.some(s => s.en === k) || `"${k}" is not one of the chips`);
@@ -909,7 +916,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // note says so in the words the list above looks for; a wall (403, nothing, a page without the sentence) is not.
         {
           const cases: [string, string | null, boolean][] = [["404", null, true], ["410", null, true], ["403", null, false], ["000", null, false], ["406", null, false], ["200", "<p>another page</p>", false], ["404", "<p>a page</p>", false]];
-          const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([[m.listed_note(s,t,'2026-12-10','2026-12-09',h) for h in ('read in a browser','read with WebFetch')] for s,t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
+          const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([[m.listed_note(s,t,'2026-12-09','2026-12-09',h) for h in ('read in a browser','read with WebFetch')] for s,t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
           const notes = py.status === 0 ? JSON.parse(py.stdout) as string[][] : [];
           const isGone = (note: string) => /last seen/.test(note) && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(note);
           forEvery("moved pages: a page listed as read in a browser or with WebFetch that answers 404 or 410 is listed as gone, and a wall is not", cases.map((c, i) => [...c, i] as const), ([status, text, gone, i]) =>
@@ -1040,8 +1047,64 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           return far?.city === city || `${n}: sign-up keeps ${far ? far.city : "nothing"}, it is ${city}`; });
       forEvery("world: a business named for a big city abroad, at a US address, stays in its state; a name a US town also goes by waits for its country",
         [["Osaka Sushi, Houston, TX", "TX"], ["Mumbai Grill, Edison, NJ", "NJ"], ["Cebu Bakery, Daly City, CA", "CA"], ["Hanoi Pho, Westminster, CA", "CA"], ["Busan BBQ, Fort Lee, NJ", "NJ"],
-          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", undefined], ["Delhi", undefined], ["Riga", undefined], ["Palermo", undefined], ["Odessa", undefined]] as [string, string | undefined][],
+          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", undefined], ["Delhi", undefined], ["Riga", undefined], ["Palermo", undefined], ["Odessa", undefined],
+          // the afternoon's 17 more (Brno, Sarajevo, Mombasa ...) and the names a US town also goes by, which still wait
+          ["Sarajevo Grill, St. Louis, MO", "MO"], ["Brno Bakery, Chicago, IL", "IL"], ["Mombasa Cafe, Seattle, WA", "WA"], ["Novi, MI", "MI"],
+          ["Belgrade", undefined], ["Montevideo", undefined], ["Brisbane", undefined], ["Malmo", undefined]] as [string, string | undefined][],
         ([t, want]) => { const k = worldPlaces(t).country?.code; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
+      // Dec 9: "Ramen shop in Tokyo" asked for the country on the first screen and in a first text, though "Ramen shop in
+      // Osaka" didn't and the plan itself already read Tokyo as Japan: the biggest cities the registry holds (Tokyo, Mexico
+      // City, São Paulo, Nairobi, Istanbul) and a neighbourhood with its city ("Kreuzberg, Berlin") started nothing.
+      forEvery("world: a city the registry holds, said alone by a name no US town goes by, starts an account there and is planned as it is with its country named",
+        Object.entries(BARE_NAMES), ([n, city]) => {
+          const c = WORLD_CITIES.find(x => x.en === city && x.country !== "US"), k = c && WORLD_COUNTRIES.find(x => x.code === c.country);
+          const clash = usNames.find(u => new RegExp(`(^|[^a-z])${n}([^a-z]|$)`).test(u));
+          const ids = (p: string) => previewPlan("Restaurant", p, undefined, { today }).apps.map(a => a.id).sort().join(",");
+          if (!c || !k) return `${n}: ${city} is not a city the registry holds abroad`;
+          if (clash) return `${n}: a US town goes by it (${clash})`;
+          const s = readStart(`Restaurant in ${n}`), far = farPlace(n);
+          if (far?.city !== city || s?.city !== city) return `${n}: sign-up keeps ${far?.city ?? "nothing"} and starts ${s?.where ?? "nothing"}, it is ${city}`;
+          return ids(n) === ids(`${city}, ${k.en}`) || `${n}: planned apart from "${city}, ${k.en}"`; });
+      forEvery("world: a neighbourhood and its city abroad start there; the same names at a US address stay in its state, and a name a US town goes by still waits for its country",
+        [["Westminster, London", "London"], ["Soho, London", "London"], ["Canary Wharf, London", "London"], ["Kreuzberg, Berlin", "Berlin"], ["Mitte, Berlin", "Berlin"], ["Le Marais, Paris", "Paris"],
+          ["Shibuya, Tokyo", "Tokyo"], ["Polanco, Mexico City", "Mexico City"], ["Makati, Manila", "Manila"], ["Ikeja, Lagos", "Lagos"], ["Sandton, Johannesburg", "Johannesburg"], ["Giza, Cairo", "Cairo"],
+          ["Westminster, CA", "CA"], ["Camden, NJ", "NJ"], ["Kensington, MD", "MD"], ["Belleville, IL", "IL"], ["Paris, TX", "TX"], ["Toluca, IL", "IL"], ["Manila, AR", "AR"], ["Medina, OH", "OH"],
+          ["Little Tokyo, Los Angeles", "CA"], ["Tokyo Ramen in Houston, TX", "TX"], ["Saigon Pho in Westminster, CA", "CA"], ["Doha Grill in Dearborn, MI", "MI"],
+          ["London", undefined], ["Toronto", undefined], ["Manila", undefined], ["Toluca", undefined], ["Medina", undefined], ["Johannesburg", undefined], ["Bogota", undefined], ["Westminster", undefined], ["Soho", undefined]] as [string, string | undefined][],
+        ([t, want]) => {
+          const line = /\bin\b/.test(t) ? t : `Restaurant in ${t}`, s = readStart(line), place = parsePlace(readLine(line).place);
+          if (want === undefined) return !s || `${t}: started in ${s.where}, it waits for its country`;
+          if (/^[A-Z]{2}$/.test(want)) return place?.state === want || `${t}: read in ${place ? `${place.city}, ${place.state}` : "nothing"}, it is in ${want}`;
+          return (s?.city === want && !US_STATE_CODES.has(s.state)) || `${t}: started ${s?.where ?? "nothing"}, it is ${want}`; });
+      // Dec 9, the filing flows hunt: a place's name inside a business's name was read as the place whenever the place it
+      // stands in wasn't a listed city or came with no state. "China Garden, Los Angeles" was told to ask China's
+      // licensing authority, "Mexico Lindo, Houston" Mexico's, 在洛杉矶开台湾奶茶店 Taiwan's; "Texas BBQ restaurant in Los
+      // Angeles" got Texas's steps beside California's, and "Chicago pizza shop in Houston" started an account in Chicago.
+      forEvery("world: a place's name inside a business's name isn't where it is when another place stands (China Garden, Los Angeles; Chicago pizza shop in Houston; 在洛杉矶开台湾奶茶店)",
+        [["China Garden, Los Angeles", "LA", ["CN"]], ["Mexico Lindo, Houston", "HOU", ["MX"]], ["China King, Brooklyn", "NYC", ["CN"]], ["Korea BBQ, Los Angeles", "LA", ["KR"]],
+          ["Thailand Kitchen, Los Angeles", "LA", ["TH"]], ["Japan Sushi, Los Angeles", "LA", ["JP"]], ["Vietnam Pho, Houston", "HOU", ["VN"]], ["Little Tokyo, Los Angeles", "LA", ["JP", "JP-TYO"]],
+          ["Texas Roadhouse, Los Angeles", "LA", ["TX"]], ["Texas BBQ restaurant in Los Angeles", "LA", ["TX"]], ["Chicago Pizza, Los Angeles", "LA", ["IL", "CHI"]], ["Chicago pizza shop in Houston", "HOU", ["IL", "CHI"]],
+          ["Philly Cheesesteak, Houston", "HOU", ["PA", "PHL"]], ["Hawaiian BBQ, Houston", "HOU", ["HI"]], ["Kansas City BBQ, Los Angeles", "LA", ["MO", "KS", "US-KCMO"]], ["Mexico City Tacos, Chicago", "CHI", ["MX", "MX-CMX"]],
+          ["Rio de Janeiro Steakhouse, Houston", "HOU", ["BR"]], ["Osaka Sushi, Brooklyn", "NYC", ["JP"]], ["Penang Cuisine, Flushing", "NYC", ["MY"]], ["Medellin Bakery, Queens", "NYC", ["CO"]],
+          ["What permits does China Garden, Los Angeles need?", "LA", ["CN"]], ["Do I need a business license for my Chicago pizza shop in Houston?", "HOU", ["IL", "CHI"]],
+          ["在洛杉矶开一家台湾奶茶店", "LA", ["TW"]], ["在纽约开北京烤鸭店", "NY", ["CN", "CN-BJ"]], ["在洛杉矶开香港茶餐厅", "LA", ["HK", "HK-HKG"]], ["在西雅图开新加坡餐厅", "SEA", ["SG", "SG-SIN"]],
+          ["在旧金山开意大利面馆", "SF", ["IT", "EU"]], ["在洛杉矶开重庆小面", "LA", ["CN", "CN-CQ"]], ["釜山烤肉 洛杉矶", "LA", ["KR"]], ["孟买餐厅，纽约", "NY", ["IN"]]] as [string, string, string[]][],
+        ([t, want, not]) => {
+          const got = placesOf(t), k = worldPlaces(t).country?.code, st = stateOf(t), stray = got.filter(c => not.includes(c));
+          return (got.includes(want) && !stray.length && (!k || k === "US") && (!st || !not.includes(st))) || `${t}: planned in ${got.join(",") || k}${st ? `, state ${st}` : ""}`; });
+      forEvery("world: the start line and Odelia's answers take the place a business stands in, not the one in its name",
+        [["Chicago pizza shop in Houston", "Houston, TX"], ["Texas BBQ restaurant in Los Angeles", "Los Angeles, CA"], ["Shanghai noodle shop in Dayton, OH", "Dayton, OH"], ["Busan BBQ, Los Angeles", "Los Angeles, CA"]] as [string, string][],
+        ([l, want]) => (readStart(l)?.where === want) || `${l}: started in ${readStart(l)?.where ?? "nothing"}`);
+      forEvery("world: Odelia sends a business named for a place to the place it stands in, never the one in its name",
+        [["What permits does China Garden, Los Angeles need?", /China/], ["What licenses do I need for Mexico Lindo, Houston?", /Mexico/], ["我在洛杉矶开台湾奶茶店需要什么许可证？", /Taiwan/], ["Do I need a business license for my Chicago pizza shop in Houston?", /Chicago/]] as [string, RegExp][],
+        ([q, wrong]) => { const g: any = groundedAnswer(q, { today: "2026-12-09" }); const en = g ? (typeof g.text === "string" ? g.text : g.text?.en ?? "") : ""; return !wrong.test(en) || `${q}: ${en.slice(0, 160)}`; });
+      // what reads the business out must leave a place that is written whole alone: beside its state or country, in brackets,
+      // or after "in" when the last part doesn't hold it
+      forEvery("world: a place written with its state, its country or in brackets stays itself (Kansas City, MO; 圣地亚哥（智利）; 中国香港; Bakery in Macau, MO)",
+        [["Kansas City, MO", "US-KCMO"], ["Kansas City, Missouri", "MO"], ["Kansas City, Kansas", "KS"], ["Paris, Texas", "TX"], ["Paris, France", "FR"], ["a cafe in Osaka", "JP"], ["圣地亚哥（智利）", "CL"], ["Santiago (Chile)", "CL"],
+          ["中国香港", "HK"], ["澳门，中国", "MAC"], ["日本大阪", "JP"], ["上海浦东新区", "CN-SH"], ["Shanghai Pudong, China", "CN-SH"], ["Bakery in Macau, MO", "MAC"], ["Mexico, Missouri", "MO"], ["Lima, Ohio", "OH"],
+          ["Valencia, CA", "CA"], ["Brooklyn, New York", "NYC"], ["Pizza place, Plano, TX", "PLA"], ["Hilo, Hawaii", "HI"], ["Hawaiian Gardens, CA", "LAC"], ["Washington, DC", "DC"]] as [string, string][],
+        ([t, want]) => placesOf(t).includes(want) || `${t}: planned in ${placesOf(t).join(",")}`);
       forEvery("sign-up abroad: a business written in Traditional characters is the same business as in Simplified", [["火鍋店", "火锅店"], ["麵包店", "面包店"], ["餐廳", "餐厅"], ["茶飲店", "茶饮店"], ["進口食品", "进口食品"], ["傢俱店", "家具店"], ["倉庫", "仓库"], ["奶茶店", "奶茶店"]] as const, ([t, sm]) => {
         const ids = (what: string) => firstWorkspace({ what, city: "Hong Kong", state: "Hong Kong SAR", lang: "zh", months: 3 }).state.apps.map(a => a.official).join(",");
         return (simp(t) === sm && simp(sm) === sm && ids(t) === ids(sm)) || `${t}: ${simp(t)} gets ${ids(t)}, ${sm} gets ${ids(sm)}`; });
@@ -1455,20 +1518,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
 // The filer job hung, 2026-12-09: a test's Chromium that didn't start in 20 seconds was never killed, held its test
 // file's process open, and the whole filer job waited 28 minutes until CI cancelled it, with no test named. Every
 // command that runs the filer's tests on a push fails a test that hangs by name and exits once the tests are done.
-// The same day: that forced exit cut short the report each test file's own process sent back, so a run listed 29 to 81
-// of derive.test.ts's 81 tests, and a failing test could fail the job without its name. The tests run in one process
-// (--experimental-test-isolation=none), so the exit comes after every report is written.
+// The same day: --test-force-exit cut short the report each file's own process sent back (29 to 81 of derive.test.ts's
+// 81 listed), and running every file in one process instead let one file's browsers reach the next (sandbox.test.ts's
+// popup test failed in CI). The filer's runner (worker/filer/test-files.mjs) gives each file its own process and runs
+// its tests inside it, with the timeout and the forced exit, so every report is whole and no file reaches another.
 {
   const pkg = JSON.parse(readFileSync("worker/filer/package.json", "utf8")) as { scripts: Record<string, string> };
-  const ci = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => /node --experimental-strip-types --test\b/.test(l));
+  const ci = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => /cd worker\/filer && .*\btest\/[\w-]+\.test\.ts\b/.test(l));
+  const runner = readFileSync("worker/filer/test-files.mjs", "utf8");
   const cmds: (readonly [string, string])[] = [["worker/filer npm test", pkg.scripts.test ?? ""], ...ci.map(l => ["ci.yml, the app job's filer tests", l.trim()] as const)];
   if (!ci.length) cmds.push(["ci.yml, the app job's filer tests", ""]);
-  forEvery("filer: every command that runs the filer's tests on a push fails a hung test by name, exits once they're done, and reports every test", cmds, ([where, c]) => {
+  forEvery("filer: every command that runs the filer's tests on a push fails a hung test by name, exits once they're done, reports every test, and keeps each file to its own process", cmds, ([where, c]) => {
     const t = Number(/--test-timeout=(\d+)\b/.exec(c)?.[1] ?? NaN);
-    const files = (c.match(/test\/[\w-]+\.test\.ts/g) ?? []).length;
-    if (/--test-force-exit\b/.test(c) && files > 1 && !/--experimental-test-isolation=none\b/.test(c)) return `${where}: forced exit across ${files} files' own processes cuts their reports short (add --experimental-test-isolation=none)`;
-    return t > 0 && t <= 10 * 60_000 && /--test-force-exit\b/.test(c) || `${where}: ${c.slice(0, 90)}`;
+    if (!(t > 0 && t <= 10 * 60_000)) return `${where}: no --test-timeout of 10 minutes or less: ${c.slice(0, 90)}`;
+    if (/node --experimental-strip-types --test\b/.test(c)) return `${where}: runs node --test itself, not the filer's runner (test-files.mjs): reports get cut or files share a process`;
+    if (!/\bnode test-files\.mjs\b/.test(c)) return `${where}: doesn't run the filer's runner: ${c.slice(0, 90)}`;
+    return true;
   });
+  forEvery("filer: the runner gives each file its own process group and runs its tests inside it, with the forced exit", [runner], (r) =>
+    ["--experimental-test-isolation=none", "--test-force-exit", "detached: true", "process.kill(-"].every(x => r.includes(x)) || "worker/filer/test-files.mjs lost one of its guards");
 }
 
 // A food truck was told to get a building's certificate of occupancy, 2026-12-09: a truck's plan listed the steps
@@ -1554,7 +1622,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "Vancouver, Canada", "Montreal, Canada", "Mexico City, Mexico", "Guadalajara, Mexico", "Cancun, Mexico", "San Pedro Garza Garcia, Mexico", "Zapopan, Mexico", "Queretaro, Mexico",
     "Tijuana, Mexico", "Puebla, Mexico", "Lagos, Nigeria", "Bangkok, Thailand"];
   const rowIds = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
-  const reached = (places: string[]) => new Set(places.flatMap(where => ["Restaurant", "Bar serving cocktails"].flatMap(what => rowIds(what, where))).filter(id => FIXED_PREMISES.has(id)));
+  const reached = (places: string[]) => new Set(places.flatMap(where => ["Restaurant", "Bar serving cocktails", "200-seat restaurant"].flatMap(what => rowIds(what, where))).filter(id => FIXED_PREMISES.has(id)));
   const inUS = reached(US), inAbroad = reached(ABROAD);
   forEvery("home kitchen: HOME_LEFT_OUT is every US step of FIXED_PREMISES, read through the plans: in it exactly when a US restaurant or bar gets it", [...FIXED_PREMISES], id =>
     !(inUS.has(id) || inAbroad.has(id)) ? `${id} is in no restaurant's or bar's plan at the places read` :
@@ -1671,6 +1739,101 @@ forEvery("documents: an employer registration is about staff, the employer ident
     });
 }
 
+// Sign-up took a listed city's name over the state the line typed (LESSONS 2026-12-09 "Bakery in Portland, ME started
+// in Oregon"): "Portland, ME" started in Portland, OR, "Columbus, GA" in Ohio, "Manhattan, KS" and "Manhattan Beach, CA"
+// in New York, "Miami Beach, FL" in Miami, so the Miami Beach fix never reached a line typed at sign-up; and a ZIP after
+// the state ("Bakery in Alhambra, CA 91801") left the line with no place unless the city was one the box suggests.
+{
+  const cap = (s: string) => s.replace(/(^|[\s-])[a-z]/g, c => c.toUpperCase());
+  const NAME = Object.fromEntries(Object.entries(US_STATE_NAMES).map(([n, c]) => [c, cap(n)]));
+  const at = (p: { city: string; state: string } | null | undefined, city: string, state: string) => !!p && p.state === state && p.city.toLowerCase() === city.toLowerCase();
+  const towns = KNOWN_TOWNS.filter(t => /^[a-z .'-]+$/.test(t.en)).map(t => ({ city: cap(t.en), state: t.state }));
+  forEvery("start: every town the town list knows starts there and in its state, however the line gives it: with its state's code or name, with a ZIP or ZIP+4 after it, with no comma before a code and ZIP, at the end of an address, or asked as a question",
+    towns, ({ city, state }) => {
+      const lines = [`Bakery in ${city}, ${state}`, `Bakery in ${city}, ${state} 12345`, `Bakery in ${city}, ${state} 12345-6789`, `Bakery in ${city} ${state} 12345`,
+        ...(NAME[state] ? [`Bakery in ${city}, ${NAME[state]} 12345`] : []), `Bakery at 12 Elm St, ${city}, ${state} 12345`];
+      for (const l of lines) { const s = readStart(l); if (!at(s, city, state)) return `${l} -> ${s?.where ?? "no start"}`; }
+      const q = `What do I need to open a bakery in ${city}, ${state}?`, r = parsePlace(readLine(q).place);
+      return at(r, city, state) || `${q} -> ${readLine(q).place || "no place"}`;
+    });
+  forEvery("start: a city the box suggests, named with any other state, starts in the state the line names, never in the city the box knows (Portland, ME; Columbus, GA; Manhattan, KS; Washington, PA)",
+    // a Los Angeles County city written before "LA" is Los Angeles's ("San Gabriel, LA"): the property on "LA" below holds it
+    CITIES.flatMap(c => { const [city, own] = c.split(", "); return [...US_STATE_CODES].filter(st => st !== own && !(st === "LA" && losAngelesNames().concat("los angeles").includes(city.toLowerCase()))).map(st => [city, st] as const); }),
+    ([city, state]) => { const l = `Bakery in ${city}, ${state}`, s = readStart(l); return at(s, city, state) || `${l} -> ${s?.where ?? "no start"}`; });
+  forEvery("start: a town of its own whose name holds a city the box suggests starts as itself (Manhattan Beach, Miami Beach, North Las Vegas, New York Mills, MN), and what only wraps that city's name in its own state is still that city",
+    [["Manhattan Beach, CA", "Manhattan Beach, CA"], ["Miami Beach, FL", "Miami Beach, FL"], ["North Las Vegas, NV", "North Las Vegas, NV"], ["East Los Angeles, CA", "East Los Angeles, CA"],
+      ["South San Francisco, CA", "South San Francisco, CA"], ["West New York, NJ", "West New York, NJ"], ["Chicago Heights, IL", "Chicago Heights, IL"], ["New York Mills, MN", "New York Mills, MN"],
+      ["Dallas Center, IA", "Dallas Center, IA"], ["Boston Heights, OH", "Boston Heights, OH"], ["Brooklyn Park, MN", "Brooklyn Park, MN"], ["Oakland Park, FL", "Oakland Park, FL"],
+      ["Port Washington, NY", "Port Washington, NY"], ["San Jose, Costa Rica", "San Jose, Costa Rica"], ["Kona, Hawai\u02bbi", "Kona, HI"], ["Kona, Hawai'i", "Kona, HI"],
+      ["the heart of Austin, TX", "Austin, TX"], ["North Austin, TX", "Austin, TX"], ["downtown Seattle, WA", "Seattle, WA"], ["Brooklyn Heights, NY", "Brooklyn, NY"], ["Queens Village, NY", "Queens, NY"],
+      ["Flushing, NY 11354", "Flushing, NY"], ["Flushing, Queens, NY", "Queens, NY"]] as const,
+    ([said, want]) => { const l = `Bakery in ${said}`, s = readStart(l); return s?.where === want || `${l} -> ${s?.where ?? "no start"}, not ${want}`; });
+  forEvery("start: an answer that is a place in full is that place, with its ZIP or without, never a city the box suggests whose name it holds",
+    towns.flatMap(({ city, state }) => [`${city}, ${state}`, `${city}, ${state} 12345`].map(x => [x, city, state] as const)),
+    ([x, city, state]) => { const p = readPart(x).where; return p?.toLowerCase() === `${city}, ${state}`.toLowerCase() || `${x} -> ${p ?? "nothing"}`; });
+  forEvery("start: a greeting is read out only as a whole word, never the first letters of a business or a town (Hiking gear store, Yogurt shop, Hi-Fi audio store, Hello Kitty cafe, Hilo, Hialeah, Heyworth)",
+    [["Hiking gear store in Denver, CO", "Hiking gear store"], ["Yogurt shop in Austin, TX", "Yogurt shop"], ["Hi-Fi audio store in Austin, TX", "Hi-Fi audio store"], ["Yo-yo shop in Austin, TX", "Yo-yo shop"],
+      ["Hello Kitty cafe in Austin, TX", "Hello Kitty cafe"], ["Hibachi grill in Austin, TX", "Hibachi grill"], ["Hey, bakery in Austin, TX", "Bakery"], ["Hi I want to open a bakery in Austin, TX", "Bakery"],
+      ["Hey Odelia, bakery in Austin, TX", "Bakery"], ["Good morning! Bakery in Austin, TX", "Bakery"], ["hello we are opening a cafe in Brooklyn", "Cafe"], ["你好，我想在法拉盛开奶茶店", "奶茶店"]] as const,
+    ([l, what]) => readStart(l)?.what === what || `${l} -> ${readStart(l)?.what ?? "no start"}`);
+  forEvery("start: a town whose name starts with a greeting's letters is answered as itself",
+    towns.filter(t => /^(hi|hey|hello|yo|good)/i.test(t.city)).concat([{ city: "Hilo", state: "HI" }, { city: "Hialeah", state: "FL" }, { city: "Heyworth", state: "IL" }, { city: "Yorba Linda", state: "CA" }]),
+    ({ city, state }) => readPart(`${city}, ${state}`).where === `${city}, ${state}` || `${city}, ${state} -> ${readPart(`${city}, ${state}`).where ?? "nothing"}`);
+  // A word that only starts the sentence was kept in the business's name ("So we're opening a bakery" was the name), and
+  // "New" was read as the adjective wherever it started a line ("New York style deli" was "York style deli"), as was a
+  // place's name before "in" ("New York pizza in Brooklyn, NY" was "Pizza")
+  forEvery("start: a word that only starts the sentence (so, ok, well, um, yeah, anyway) is read out; a business named with one keeps it", [
+    ["So we're opening a bakery in Austin, TX", "Bakery"], ["So I'm opening a nail salon in Houston, TX", "Nail salon"], ["Ok so I'm opening a nail salon in Houston, TX", "Nail salon"],
+    ["Okay, we're starting a food truck in Los Angeles, CA", "Food truck"], ["Well, I'm opening a gym in Denver, CO", "Gym"], ["Um, opening a cafe in Portland, OR", "Cafe"],
+    ["Yeah we're opening a pub in Boston, MA", "Pub"], ["Alright, opening a barbershop in Atlanta, GA", "Barbershop"], ["Hi, so we're opening a bakery in Austin, TX", "Bakery"],
+    ["Hey so I'm starting a coffee shop in Seattle, WA", "Coffee shop"], ["Ok I want to open a taco truck in Austin, TX", "Taco truck"], ["Anyway, we're opening a deli in Brooklyn, NY", "Deli"],
+    ["So Good Bakery in Austin, TX", "So Good Bakery"], ["Okay Kitchen in Houston, TX", "Okay Kitchen"], ["Well Being spa in Austin, TX", "Well Being spa"], ["Ok Corral saloon in Tombstone, AZ", "Ok Corral saloon"],
+    ["Yeah Burger in Atlanta, GA", "Yeah Burger"], ["Ok So Good Bakery in Austin, TX", "So Good Bakery"], ["Wellness spa in Austin, TX", "Wellness spa"], ["Soul food restaurant in Austin, TX", "Soul food restaurant"]] as const,
+    ([l, what]) => readStart(l)?.what === what || `${l} -> ${readStart(l)?.what ?? "no start"}`);
+  forEvery("start: \"New\" that starts a place or a name stays in the business's name; \"a new bakery\" and \"New bakery\" are a Bakery", [
+    ["New York style deli in Austin, TX", "New York style deli"], ["New Orleans po'boy shop in Houston, TX", "New Orleans po'boy shop"], ["New Haven pizza place in Boston, MA", "New Haven pizza place"],
+    ["New Mexican restaurant in Denver, CO", "New Mexican restaurant"], ["A New York style pizzeria in Miami, FL", "New York style pizzeria"], ["We're opening a New England seafood shack in Austin, TX", "New England seafood shack"],
+    ["New Jersey bagel shop in Miami, FL", "New Jersey bagel shop"], ["New Zealand coffee shop in Seattle, WA", "New Zealand coffee shop"], ["New Delhi curry house in Houston, TX", "New Delhi curry house"],
+    ["New Age bookstore in Sedona, AZ", "New Age bookstore"], ["New China restaurant in Houston, TX", "New China restaurant"], ["New Star nail salon in Houston, TX", "New Star nail salon"],
+    ["New Golden Dragon restaurant in Houston, TX", "New Golden Dragon restaurant"], ["New bakery in Austin, TX", "Bakery"], ["New Bakery in Austin, TX", "Bakery"], ["new nail salon in Houston, TX", "Nail salon"],
+    ["Our new cafe in Seattle, WA", "Cafe"], ["My new restaurant in Austin, TX", "Restaurant"], ["Opening a new gym in Denver, CO", "Gym"], ["Opening a brand new gym in Denver, CO", "Gym"]] as const,
+    ([l, what]) => readStart(l)?.what === what || `${l} -> ${readStart(l)?.what ?? "no start"}`);
+  forEvery("start: a place's name the business carries before \"in\" stays in its name; a place said without \"in\" is read out of it", [
+    ["New York style deli in New York, NY", "New York style deli", "New York, NY"], ["New York pizza in Brooklyn, NY", "New York pizza", "Brooklyn, NY"], ["Brooklyn Bagel shop in Brooklyn, NY", "Brooklyn Bagel shop", "Brooklyn, NY"],
+    ["Texas BBQ restaurant in Austin, TX", "Texas BBQ restaurant", "Austin, TX"], ["Milk tea shop, Flushing, NY", "Milk tea shop", "Flushing, NY"], ["Flushing NY milk tea shop", "Milk tea shop", "Flushing, NY"],
+    ["Houston TX bakery", "Bakery", "Houston, TX"]] as const,
+    ([l, what, where]) => (readStart(l)?.what === what && readStart(l)?.where === where) || `${l} -> ${readStart(l)?.what ?? "no start"} | ${readStart(l)?.where ?? "-"}`);
+  forEvery("start: a town whose name starts with a lead word's letters (Southfield, Okemos, Wellesley, New Braunfels) is answered as itself, and an answer led by one is its town",
+    towns.filter(t => /^(so|ok|well|um|uh|yeah|alright|anyway|actually|basically|new)/i.test(t.city)).flatMap(({ city, state }) => [[`${city}, ${state}`, city, state], [`Okay, ${city}, ${state}`, city, state], [`So, ${city}, ${state}`, city, state]] as const),
+    ([x, city, state]) => readPart(x).where === `${city}, ${state}` || `${x} -> ${readPart(x).where ?? "nothing"}`);
+}
+
+// "LA" is Louisiana's postal code and how people write Los Angeles (LESSONS 2026-12-09 "Salon in Hollywood, LA was
+// planned in Louisiana"): every reader planned "Hollywood, LA", "Santa Monica, LA" and "Los Angeles, LA" in Louisiana,
+// and "Bakery in LA", "L.A." and "DTLA" started no account.
+{
+  const cap = (s: string) => s.replace(/(^|[\s-])[a-z]/g, c => c.toUpperCase());
+  const hood = (n: string) => !KNOWN_TOWNS.some(t => t.state === "CA" && t.names.includes(n));
+  const reads = (x: string) => JSON.stringify([placesOf(x).join(" "), stateOf(x) ?? "", readStart(`Salon in ${x}`)?.where ?? "", readPart(x).where ?? ""]);
+  forEvery("places: every Los Angeles County town and City of Los Angeles neighbourhood written before \"LA\" or \"L.A.\" reads as it does written with CA, in the registry, the plan's state, sign-up and an answer (Hollywood, Santa Monica, Echo Park, Koreatown)",
+    losAngelesNames().flatMap(n => { const N = cap(n), canon = hood(n) ? `${N}, Los Angeles, CA` : `${N}, CA`; return [[`${N}, LA`, canon], [`${N}, L.A.`, canon], [`${N}, LA 90001`, `${canon} 90001`]] as const; }),
+    ([x, canon]) => (reads(x) === reads(canon) && !placesOf(x).includes("LOU")) || `${x} -> ${reads(x)}, not ${reads(canon)}`);
+  forEvery("places: a place Louisiana has, written before \"LA\", stays in Louisiana at every reader, Los Angeles's names too (Arcadia, Westlake, Venice), unless a California ZIP follows",
+    [...LOUISIANA_TOO, "baton rouge", "new orleans", "lafayette", "monroe", "shreveport", "lake charles", "metairie", "kenner", "houma", "alexandria", "slidell", "ruston", "hammond", "bossier city", "natchitoches", "albany", "ashland", "central", "lakeview", "eastwood", "echo", "monterey", "westminster"].map(cap),
+    (N) => {
+      const l = `${N}, LA`, s = readStart(`Salon in ${l}`), p = placesOf(l);
+      if (!(p.includes("LOU") && !p.includes("CA") && stateOf(l) === "LA" && s?.state === "LA" && readPart(l).where === `${N}, LA` && readPart(`${N}, LA 70112`).where === `${N}, LA`)) return `${l} -> ${p.join(" ")} | ${stateOf(l)} | ${s?.where ?? "no start"}`;
+      return (stateOf(`${N}, LA 90291`) === "CA" && placesOf(`${N}, LA 90291`).includes("CA")) || `${N}, LA 90291 -> ${stateOf(`${N}, LA 90291`)}`;
+    });
+  forEvery("places: Los Angeles said alone (LA, L.A., DTLA, Downtown LA) is the City of Los Angeles in the registry and at sign-up", [
+    ["LA", ""], ["L.A.", ""], ["DTLA", ""], ["Downtown LA", ""], ["Bakery in LA", "Bakery"], ["We're opening a bakery in L.A.", "Bakery"], ["Food truck in DTLA", "Food truck"], ["Nail salon near LA", "Nail salon"],
+    ["Opening a taco truck in downtown LA", "Taco truck"]] as const,
+    ([l, what]) => {
+      const p = placesOf(l), s = what ? readStart(l) : null, part = what ? undefined : readPart(l).where;
+      return (p.includes("LA") && p.includes("LAC") && !p.includes("LOU") && (what ? s?.what === what && s?.where === "Los Angeles, CA" : part === "Los Angeles, CA")) || `${l} -> ${p.join(" ")} | ${s?.what ?? "-"} | ${s?.where ?? part ?? "-"}`;
+    });
+}
+
 // A count of days said at its edges, 2026-12-09: check_stores said "(0 days ago)" for a permit that expired today, the
 // due list said "1 days late" and "in 0 days", the risk note said "plans to open in 5." with no unit, and an appeal
 // said "0 days left to file" on its last day. A number of days is said as today or tomorrow at 0 and 1, and in the
@@ -1721,6 +1884,88 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("food words: a 川菜馆, a 饭馆, a 酒楼, a 大排档, a 寿司店 or a 日本料理 restaurant serves food, in Simplified and Traditional", [
     "川菜馆", "湘菜馆", "私房菜馆", "家常菜馆", "饭馆", "饭店", "酒楼", "海鲜酒家", "大排档", "烤鸭店", "烧腊店", "粥店", "寿司店", "日本料理", "韩式料理店", "東北菜館", "粵菜館", "飯館"], w =>
     segmentOf(w) === "restaurant" || `${w} read as ${segmentOf(w)}`);
+  // A pizza shop, a taco stand or a pho shop got the Retail chip, a wing shop or a 披萨店 no food steps, and a taco shop went
+  // on its forms as a retail store, while a BBQ grill shop and a pizza oven store were restaurants (LESSONS 2026-12-09 "a
+  // pizza shop was a retail store"): what a place serves decides the chip, the plan and the form's code, in one reading.
+  const FOOD_CHIP = new Set(["Restaurant", "Coffee", "Milk tea", "Bakery and desserts"]);
+  const lineOf = (w: string) => /[㐀-鿿]/.test(w) ? `在休斯顿开${w}` : `${w} in Houston, TX`;
+  forEvery("food words: a pizza, taco, pho, wing, salad, falafel or hot dog place starts a plan with food steps and a food chip, in English and Chinese", [
+    "Pizza shop", "Pizzeria", "Taco shop", "Taqueria", "Taco stand", "Pho shop", "Pho Hoa", "Ramen shop", "Sandwich shop", "Donut shop", "Ice cream shop", "Bagel shop",
+    "Burger joint", "Steakhouse", "Mediterranean grill", "Gastropub", "Wine bar", "Chicken wings shop", "Wing shop", "Fried chicken shop", "Hot chicken spot", "Gyro shop",
+    "Falafel shop", "Empanada shop", "Salad shop", "Banh mi shop", "Curry house", "Biryani place", "Soup shop", "Hot dog stand", "Hot dog cart", "Tea room", "Creperie",
+    "Trattoria", "Izakaya", "Food hall stall", "披萨店", "比萨店", "炸鸡店", "汉堡店", "河粉店", "越南粉店", "热狗摊", "沙拉店", "鸡翅店", "肠粉店", "麻辣烫", "茶馆"], w => {
+    const line = lineOf(w), r = readLine(line), st = readStart(line);
+    const food = st ? firstWorkspace({ what: st.what, city: "Houston", state: "TX", lang: st.lang, notFormed: true, months: 3 }).state.apps.some(a => /food/i.test(a.name.en)) : false;
+    return (segmentOf(w) === "restaurant" && FOOD_CHIP.has(r.sell) && !!st && food) || `${w}: ${segmentOf(w)}, chip ${r.sell || "none"}, ${st ? (food ? "food steps" : "no food step") : "no plan"}`;
+  });
+  forEvery("food words: a store for a cook's or a bartender's tools, and a trade that only names food, gets no food chip, no food steps and no restaurant code on its forms", [
+    "BBQ grill shop", "Pizza oven store", "Tea kettle store", "Kitchen supply store", "Restaurant supply store", "Bar supply store", "厨具店", "Restaurant consulting",
+    "Coffee table store", "Nail bar", "IV hydration bar", "Soap bar maker", "Grill cleaning service", "Pizza delivery app developer", "Steph Curry fan shop",
+    "Salad spinner online store", "Hot dog costume shop", "Wings and Things gift shop", "Bar exam tutoring", "Tavern restoration contractor"], w => {
+    const r = readLine(lineOf(w)), k = kindOf(w), seg = segmentOf(w);
+    return (seg !== "restaurant" && !FOOD_CHIP.has(r.sell) && !/^72/.test(k.naics?.[0] ?? "")) || `${w}: ${seg}, chip ${r.sell || "none"}, NAICS ${k.naics?.[0] ?? "none"}`;
+  });
+  forEvery("forms: a bar is a drinking place, a food truck a mobile food service and a taco shop a restaurant; a sauce brand and a nail bar are none of them", [
+    ["Bar", "722410"], ["Wine bar", "722410"], ["Pub", "722410"], ["Tavern", "722410"], ["Food truck", "722330"], ["Taco truck", "722330"], ["Hot dog cart", "722330"],
+    ["Taco shop", "722511"], ["Sushi bar", "722511"], ["Oyster bar", "722511"], ["Bar and grill", "722511"], ["披萨店", "722511"], ["Pizzeria", "722511"],
+    ["BBQ sauce brand", ""], ["Taco seasoning brand", ""], ["火锅底料", ""], ["Nail bar", ""], ["IV hydration bar", ""]] as const, ([w, code]) => {
+    const got = kindOf(w).naics?.[0] ?? "", drinks = sellsAlcohol(w);
+    const pours = code === "722410" ? drinks : /nail|hydration/i.test(w) ? !drinks : true;
+    return (got === code && pours) || `${w}: NAICS ${got || "none"}${drinks ? ", sells alcohol" : ", sells no alcohol"}, want ${code || "none"}`;
+  });
+  // A burrito, po'boy, bento or frozen yogurt shop and a halal cart started a plan with no food step, and a crab shack, a
+  // smokehouse, a cantina or a breakfast spot started none (LESSONS 2026-12-09 "a burrito shop got no health permit"):
+  // the names a food place goes by, read the same way by the plan, the chip and the form.
+  forEvery("food words: a burrito, po'boy, bento or frozen yogurt shop, a crab shack, a smokehouse, a cantina or a breakfast spot starts a plan with food steps, no other trade's chip and a food code on its forms", [
+    "Seafood shack", "Crab shack", "Lobster shack", "Clam shack", "Rib shack", "Chicken shack", "Fish and chips shop", "Fish fry", "Po boy shop", "Po'boy shop", "Smokehouse",
+    "Chophouse", "Steak house", "Cantina", "Pupuseria", "Cevicheria", "Creamery", "Frozen yogurt shop", "Froyo shop", "Yogurt shop", "Concession stand", "Pancake house", "Waffle house",
+    "Breakfast spot", "Brunch spot", "Lunch counter", "Bento shop", "Onigiri shop", "Burrito shop", "Soul food spot", "Brasserie", "Rotisserie", "Pierogi shop", "Bao shop",
+    "Lemonade stand", "Shave ice stand", "Snow cone stand", "Kettle corn stand", "Poutine shop", "Teriyaki shop", "Chicken and waffles spot", "Torta shop", "Paleta shop", "Nevería",
+    "Cinnamon roll shop", "Pie shop", "Kolache shop", "Mochi shop", "Grain bowl shop", "Hoagie shop", "Sub shop", "Cheesesteak shop", "Supper club", "Dinner theater", "Shake shack",
+    "Cookie shop", "Bagel shop", "Pretzel stand", "Crepe stand"], w => {
+    const line = lineOf(w), r = readLine(line), st = readStart(line), code = kindOf(w).naics?.[0] ?? "";
+    const food = st ? firstWorkspace({ what: st.what, city: "Houston", state: "TX", lang: st.lang, notFormed: true, months: 3 }).state.apps.some(a => /food/i.test(a.name.en)) : false;
+    return (segmentOf(w) === "restaurant" && (FOOD_CHIP.has(r.sell) || !r.sell) && !!st && food && /^(72|311)/.test(code)) ||
+      `${w}: ${segmentOf(w)}, chip ${r.sell || "none"}, ${st ? (food ? "food steps" : "no food step") : "no plan"}, NAICS ${code || "none"}`;
+  });
+  forEvery("food words: a burrito, birria, halal, elote, lobster roll, ice cream or coffee truck or cart is a vehicle that serves food, with a mobile food code on its forms", [
+    "Burrito truck", "Birria truck", "Halal cart", "Elote cart", "Lobster roll truck", "Po'boy truck", "Pupusa truck", "Shaved ice truck", "Kettle corn cart", "Lemonade cart",
+    "Gyro cart", "Arepa truck", "Tamale cart", "Empanada truck", "Poke truck", "Grilled cheese truck", "Ice cream truck", "Coffee cart", "Boba truck"], w => {
+    const code = kindOf(w).naics?.[0] ?? "";
+    return (mobileFood(w) && segmentOf(w) === "restaurant" && code === "722330") || `${w}: ${mobileFood(w) ? "a vehicle" : "a building"}, ${segmentOf(w)}, NAICS ${code || "none"}`;
+  });
+  // and a saloon, a taproom or a cidery sold no alcohol on the plan
+  forEvery("food words: a saloon, a taproom, a biergarten, a cidery or a meadery is a drinking place that sells alcohol; a hair saloon is neither", [
+    ["Saloon", true], ["Taproom", true], ["Tap room", true], ["Brewpub", true], ["Beer garden", true], ["Biergarten", true], ["Beer hall", true], ["Cider house", true], ["Cidery", true],
+    ["Meadery", true], ["Wine tasting room", true], ["Cocktail lounge", true], ["Hair saloon", false], ["Nail saloon", false], ["Taproom furniture maker", false]] as const, ([w, yes]) => {
+    const seg = segmentOf(w), drinks = sellsAlcohol(w), code = kindOf(w).naics?.[0] ?? "";
+    return (yes ? seg === "restaurant" && drinks && code === "722410" && !!readStart(lineOf(w)) : seg !== "restaurant" && !drinks) ||
+      `${w}: ${seg}, ${drinks ? "sells alcohol" : "sells no alcohol"}, NAICS ${code || "none"}`;
+  });
+  // A wine rack, wine glass, cocktail shaker or homebrew supply store got a state alcohol license and an alcohol dealer
+  // registration, as "taproom furniture" would have with the drinking places above: goods for drinking sell no alcohol
+  forEvery("alcohol: a store for wine racks, glasses, shakers or homebrew supplies, bar furniture and a wine tour sell no alcohol; a wine shop, a wine bar that sells glasses and a liquor store do", [
+    ["Wine rack store", false], ["Wine glass shop", false], ["Cocktail shaker store", false], ["Beer brewing supply store", false], ["Homebrew supply shop", false],
+    ["Taproom furniture maker", false], ["Bar cart boutique", false], ["Wine tour company", false], ["Whiskey decanter shop", false], ["Beer sign maker", false],
+    ["Wine shop", true], ["Liquor store", true], ["Wine bar that also sells wine glasses", true], ["Brewery", true], ["Taproom", true], ["Beer and wine store", true]] as const, ([w, yes]) => {
+    const p = previewPlan(w, "Houston, TX"), steps = p.apps.filter(a => /alcohol/i.test(a.name.en)).map(a => a.name.en);
+    return (sellsAlcohol(w) === yes && (steps.length > 0) === yes) || `${w}: ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}; ${steps.join(", ") || "no alcohol step"}`;
+  });
+  forEvery("food words: a waffle iron store, a bento box brand, a hair saloon, a surf shack, a smoke shop, a car wrap shop and a party rental get no food chip, no food steps and no food code", [
+    "Waffle iron store", "Kettle corn machine rental", "Shave ice machine supplier", "Bento box brand", "Bento box online store", "Burrito blanket shop", "Surf shack", "Smoke shop",
+    "Car wrap shop", "Vehicle wrap shop", "Hair saloon", "Breakfast nook furniture store", "Pancake makeup shop", "Steak knife store", "Chophouse interior designer",
+    "Restaurant interior designer", "Beer garden tent rental", "Party rental company", "Pie chart software", "Crab trap supply store", "Fish tank store"], w => {
+    const r = readLine(lineOf(w)), seg = segmentOf(w), code = kindOf(w).naics?.[0] ?? "";
+    return (seg !== "restaurant" && !FOOD_CHIP.has(r.sell) && !/^(72|311)/.test(code)) || `${w}: ${seg}, chip ${r.sell || "none"}, NAICS ${code || "none"}`;
+  });
+  // A pie shop, a panadería, a pastelería and a boulangerie bake what they sell, so a form calls each a retail bakery; a
+  // pizza pie or a pot pie place serves meals, and a store for pie tins or bakeware sells no food
+  forEvery("food words: a pie shop, a panadería, a pastelería or a boulangerie is a retail bakery on its forms; a pot pie place is a restaurant; a pie tin or bakeware store is no food place", [
+    ["Pie shop", "311811"], ["Apple pie bakery", "311811"], ["Panaderia", "311811"], ["Panadería mexicana", "311811"], ["Pastelería", "311811"], ["Boulangerie", "311811"],
+    ["Chicken pot pie shop", "722511"], ["Pizza pie shop", "722511"], ["Pie tin store", ""], ["Pie plate shop", ""], ["Bakeware store", ""], ["Pie chart software", ""]] as const, ([w, want]) => {
+    const seg = segmentOf(w), code = kindOf(w).naics?.[0] ?? "", st = readStart(lineOf(w));
+    return (want ? seg === "restaurant" && code === want && !!st : seg !== "restaurant" && !/^(72|311)/.test(code)) || `${w}: ${seg}, NAICS ${code || "none"}, ${st ? "a plan" : "no plan"}`;
+  });
   forEvery("home kitchen: a US restaurant named for a home kitchen keeps its building and health steps", [["The Cottage Kitchen restaurant", "Houston, TX"], ["Mama's Home Kitchen restaurant", "Los Angeles, CA"], ["私房菜馆", "Alhambra, CA"]] as const,
     ([what, where]) => { const h = ids(what, where); return (!h.includes("pv-g-home-food") && !h.includes("pv-g-home-occupation") && h.some(x => /health|food-permit|-fse$|food-dealer/.test(x))) || `${what} in ${where}: ${h.join(" ")}`; });
 }
@@ -1769,6 +2014,125 @@ forEvery("documents: an employer registration is about staff, the employer ident
     [...NAMES.flatMap(([n]) => ABROAD.map(([t, k]) => [t.replace("%s", cap(n)), k] as const)), ["Virginia Water, Surrey, UK", "GB"] as const, ["Virginia, Ireland", "IE"] as const,
       ...NAMES.filter(([n]) => n !== "illinois").map(([n]) => [`${cap(n)} Ave, Chicago`, "IL"] as const)],
     ([x, k]) => { const codes = placesOf(x), w = worldPlaces(x), got = stateCodes(codes); return (k === "IL" ? got.length === 1 && got[0] === "IL" : w.country?.code === k && !codes.includes("US") && !got.some(c => c !== k)) || `${x}: ${codes.join(",")} ${w.country?.code ?? "-"}`; });
+}
+
+// 2026-12-09: Odelia's grounded answer read a question that names its town and state ("Do I need a health permit for my
+// restaurant in Santa Monica, CA?") as one town called "Do I need ... in Santa Monica", in no county: "not sure" where a
+// store in Santa Monica got LA County's health permit (356 of 2,328 such questions answered otherwise than for a store there), and "in Dublin, CA", "Valencia, CA"
+// or "Westminster, CA" answered with Ireland's, Spain's or the UK's forms. And "a seller's permit" in 24 states named the
+// out-of-state company registration (a "Certificate of Authority"), in Mexico City the payroll tax.
+{
+  const today = "2026-12-09";
+  const cap = (s: string) => s.replace(/(^|[\s-])[a-z]/g, c => c.toUpperCase());
+  const towns = KNOWN_TOWNS.filter(t => /^[a-z .'-]+$/.test(t.en)).map(t => `${cap(t.en)}, ${t.state}`);
+  const ASKS: [string, string][] = [["Do I need a health permit for my restaurant", "?"], ["Do I need a business license for my salon", "?"], ["What permits do I need for my bakery", "?"], ["Do I need a building permit to open my cafe", ""], ["How do I register an LLC", "?"], ["Do I need a seller's permit to sell candles", "?"]];
+  const key = (g: ReturnType<typeof groundedAnswer>) => JSON.stringify([g?.forms ?? [], g?.sure ?? null]);
+  forEvery("answer: a question that names its town and state is answered as for a store there (\"...my restaurant in Santa Monica, CA?\" names LA County's health permit)",
+    towns.flatMap(t => ASKS.map(a => [t, a] as const)), ([t, [a, end]]) => {
+      const q = groundedAnswer(`${a} in ${t}${end}`, { today }), h = groundedAnswer(`${a}${end || "?"}`, { home: t, today });
+      return key(q) === key(h) || `${a} in ${t}${end}: ${key(q)}, for a store there ${key(h)}`; });
+  const SALES = /sales (and use )?tax|seller'?s permit|retail sales permit|retail license|general excise|transaction privilege/i;
+  const states = Object.keys(US_STATE_NAMES).map(n => cap(n));
+  forEvery("answer: a seller's permit or sales tax question is answered with the state's sales tax registration when the library has one, never an out-of-state company's or a payroll registration",
+    states.flatMap(st => ["Do I need a seller's permit?", "Do I need to register for sales tax?"].map(q => [st, q] as const)), ([st, q]) => {
+      const g = groundedAnswer(q, { home: st, today }), where = placesOf(st);
+      const has = FORMS.some(f => f.level === "state" && where.includes(f.where) && SALES.test(`${f.form} ${f.title.en}`) && !f.needs?.reference && f.proof && proofCurrent(f.proof, today));
+      const wrong = (g?.forms ?? []).map(id => FORMS.find(f => f.id === id)!).filter(f => /out-of-state|foreign/i.test(f.title.en) || (/certificate of authority/i.test(f.title.en) && !/sales/i.test(f.title.en)) || (/withholding|payroll|n[oó]minas/i.test(`${f.form} ${f.title.en}`) && !/sales|seller|retail|excise|privilege|gross receipts|combined/i.test(`${f.form} ${f.title.en}`)));
+      return (!wrong.length && (!has || !!g?.sure)) || `${st}: ${q} ${g?.sure ? g.forms.join(",") : "not sure"}${has ? " (the library has one)" : ""}`; });
+}
+
+// 2026-12-09: "X bar" was read by three lists that disagreed (ALCOHOL_WORDS in src/plan/preview.ts, BAR_WORDS in
+// src/plan/line.ts, NOT_FOOD_PLACE in src/forms/registry.ts): a juice, taco or blowout bar got a state alcohol license,
+// a kava or mocktail bar went on its forms as a drinking place, a makeup or glam bar got a health permit, and a speakeasy
+// and an izakaya poured nothing. Every reader now takes its counters from the same lists in the registry.
+{
+  const SOFT = ["Juice bar", "Smoothie bar", "Kava bar", "Kombucha bar", "Mocktail bar", "Sober bar", "Zero proof bar", "Non-alcoholic bar", "Matcha bar", "Chai bar", "Boba bar",
+    "Bubble tea bar", "Coffee bar", "Espresso bar", "Tea bar", "Milkshake bar", "Cocoa bar", "Hot chocolate bar", "Nonalcoholic beverage bar", "Joe's Juice Bar", "Kids juice bar"];
+  const DISH = ["Salad bar", "Cereal bar", "Poke bar", "Taco bar", "Burrito bar", "Nacho bar", "Ramen bar", "Noodle bar", "Pho bar", "Dumpling bar", "Crepe bar", "Waffle bar",
+    "Toast bar", "Breakfast bar", "Sandwich bar", "Soup bar", "Pasta bar", "Hummus bar", "Olive bar", "Oatmeal bar", "Bagel bar", "Acai bar", "Açaí bar", "Yogurt bar",
+    "Frozen yogurt bar", "Ice cream bar", "Gelato bar", "Cookie bar", "Donut bar", "Cupcake bar", "Pie bar", "Dessert bar", "Candy bar", "Popcorn bar", "Hot dog bar", "Sushi bar",
+    "Raw bar", "Baked potato bar", "Mac and cheese bar"];
+  const SERVICE = ["Blowout bar", "Makeup bar", "Glam bar", "Hair bar", "Braid bar", "Beard bar", "Brow bar", "Lash bar", "Nail bar", "Threading bar", "Spray tan bar",
+    "Piercing bar", "Massage bar", "Wellness bar", "Cryo bar", "Salt bar", "Oxygen bar", "IV bar", "Waxing bar", "Beauty bar", "Perfume bar", "Candle bar", "Lego bar",
+    "Slime bar", "Tech bar", "Phone repair bar", "Sound bar store", "Grab bar installer", "Light bar installer", "Bar Method fitness studio",
+    "Bar review course", "Bar exam tutoring", "Bar prep course"];
+  const DRINK = ["Bar", "Sports bar", "Wine bar", "Cocktail bar", "Dive bar", "Tiki bar", "Karaoke bar", "Piano bar", "Rooftop bar", "Hotel bar", "Whiskey bar", "Beer bar",
+    "Sake bar", "Oyster bar", "Tapas bar", "Bar and grill", "Jazz bar", "Speakeasy", "Pub", "Tavern", "Brewery", "Taproom", "Moe's Bar", "The Golden Bar", "Restaurant and bar",
+    "Juice and wine bar", "Salad bar and cocktail lounge", "Izakaya", "酒吧", "Lounge bar"];
+  const steps = (w: string) => previewPlan(w, "Houston, TX").apps.filter(a => /alcohol/i.test(a.name.en)).map(a => a.name.en);
+  const read = (w: string) => `${w}: ${sellsAlcohol(w) ? "sells alcohol" : "sells none"} (${steps(w).join(", ") || "no alcohol step"}), ${segmentOf(w)}, NAICS ${kindOf(w).naics?.[0] ?? "none"}`;
+  forEvery("bars: a juice, kava, mocktail or tea bar is a food place that pours no alcohol, a nonalcoholic beverage bar on its forms (NAICS 722515)", SOFT, w =>
+    (!sellsAlcohol(w) && !steps(w).length && segmentOf(w) === "restaurant" && kindOf(w).naics?.[0] === "722515") || read(w));
+  forEvery("bars: a salad, taco, ramen, açaí or dessert bar is a food place that pours no alcohol and is no drinking place on its forms", DISH, w =>
+    (!sellsAlcohol(w) && !steps(w).length && segmentOf(w) === "restaurant" && kindOf(w).naics?.[0] !== "722410") || read(w));
+  forEvery("bars: a blowout, brow, makeup, oxygen or phone repair bar and a bar exam course are no food place, pour no alcohol and are no drinking place on their forms", SERVICE, w =>
+    (!sellsAlcohol(w) && !steps(w).length && segmentOf(w) !== "restaurant" && !/^72/.test(kindOf(w).naics?.[0] ?? "")) || read(w));
+  forEvery("bars: a bar, a wine, sports or tiki bar, a pub, a speakeasy and an izakaya are food places that pour alcohol, with the state's alcohol step on the plan", DRINK, w =>
+    (sellsAlcohol(w) && steps(w).length > 0 && segmentOf(w) === "restaurant") || read(w));
+}
+
+// A 12-seat café in San Francisco was given the Fire Department's place of assembly permit as a step with its $446,
+// 2026-12-09: the row's own words said "above the assembly occupant load", but nothing in the registry held that
+// condition. A permit that turns on a count of people is gated by it, its count is its own page's, and a plan has it as
+// a step or as a condition, never both and never neither.
+{
+  const COUNTED = (f: (typeof FORMS)[number]) => /(?:place|places) of (?:public )?assembly/i.test(f.title.en) || /\b\d+ (?:people |persons )?or more (?:people|persons|members|seats|patrons|guests)\b|\b\d+ people or more\b/i.test(f.proof?.quote ?? "");
+  const held = FORMS.filter(f => f.segments.includes("restaurant") && f.level === "city" && COUNTED(f));
+  forEvery("assembly: every city permit for a restaurant that turns on a count of people is given only when the words or records say that many", held, f =>
+    (!!f.needs?.assembly && Object.values(ASSEMBLY_AT).some(a => a.form === f.id)) || !!f.needs?.reference || `${f.id}: "${f.title.en}" would be a step for a shop of any size`);
+  forEvery("assembly: at every city that asks, each size of dining room has the permit once: a step from the city's count up, a condition below it or when no size is said",
+    Object.entries(ASSEMBLY_AT).flatMap(([where, a]) => [undefined, 1, 12, a.people - 1, a.people, a.people + 1, 300].flatMap(n => ["restaurant", "coffee shop", "noodle bar"].map(kind => [where, a, n, kind] as const))), ([where, a, n, kind]) => {
+      const p = previewPlan(n ? `${n}-seat ${kind}` : kind, where === "NYC" ? "New York, NY" : "San Francisco, CA", undefined, { today: "2026-12-09" });
+      const step = p.apps.some(x => x.official === a.form), line = p.also.some(x => x.registry === a.form);
+      return (step === (n ?? 0) >= a.people && line === !step) || `${where}, ${n ?? "no"} seats, ${kind}: ${step ? "a step" : "no step"}, ${line ? "a condition" : "no condition"}`;
+    });
+}
+
+// 2026-12-09: a food plant or a food wholesaler was read as the food it handles: "Cookie factory" in Austin got the city's
+// food enterprise permit and a certified food manager, a Boston one the Common Victualler License, "Food distributor" a
+// health permit in Milwaukee, and none of them the state's food manufacturer or wholesale license; on its forms a noodle
+// factory was a full-service restaurant (NAICS 722511). foodTrade (src/forms/registry.ts) reads the trade first.
+{
+  const MAKERS = ["Cookie factory", "Food manufacturer", "Snack manufacturer", "Hot sauce manufacturer", "Wholesale bakery", "Bakery wholesaler", "Tortilla factory",
+    "Noodle factory", "Tofu factory", "Chocolate factory", "Ice cream manufacturer", "Meat processing plant", "Food processor", "Food co-packer", "Kombucha bottling company",
+    "Frozen food manufacturer", "Coffee roaster that sells wholesale", "食品厂", "饺子厂", "冷冻食品加工厂"];
+  const SELLERS = ["Food distributor", "Food wholesaler", "Produce wholesaler", "Seafood wholesaler", "Beverage distributor", "Spice wholesaler", "Coffee distributor",
+    "食品批发", "海鲜批发"];
+  const PLACES = ["The Cheesecake Factory", "Cheesecake factory", "Pizza Factory", "Cookie Factory", "Bakery cafe with wholesale accounts", "Wholesale and retail bakery",
+    "Coffee shop and roaster", "Dumpling restaurant", "饺子馆", "面包店", "Bakery", "Taco truck", "Noodle shop", "Seafood restaurant", "Cafe that also sells wholesale pastries"];
+  const NOT_FOOD = ["Food packaging manufacturer", "Coffee machine distributor", "Restaurant equipment wholesaler", "Cotton candy machine rental", "IT consulting for food manufacturers",
+    "Recruiting agency for food distributors", "Accounting for wholesale bakeries", "Kitchen cabinet factory", "Candle factory"];
+  const CITIES = ["Austin, TX", "Milwaukee, WI", "Boston, MA", "Chicago, IL", "Atlanta, GA", "Seattle, WA", "Brooklyn, NY", "Los Angeles, CA"];
+  const pairs = (lines: string[]) => lines.flatMap(w => CITIES.map(c => [w, c] as const));
+  // a restaurant's own step: a form for food places that no plant or warehouse takes (a health permit, a food manager)
+  const restaurantStep = (id?: string) => { const f = FORMS.find(x => x.id === id); return !!f && f.level !== "federal" && f.segments.includes("restaurant") && !f.segments.includes("warehouse") && !f.segments.includes("seller"); };
+  const stateFood = (seg: string, st: string) => FORMS.filter(f => f.where === st && f.needs?.food && f.segments.includes(seg as never) && !f.segments.includes("restaurant")).map(f => f.id);
+  const check = (w: string, c: string, irs: string) => {
+    const seg = segmentOf(w), ids = previewPlan(w, c).apps.map(a => a.official), st = c.split(", ")[1], want = stateFood(seg, st), k = kindOf(w);
+    const wrong = [seg !== "warehouse" && seg, want.length && !want.some(id => ids.includes(id)) && `none of ${want.join("/")}`, ids.filter(restaurantStep).join(","),
+      k.irs !== irs && `${k.irs} on the IRS's line 16`, /^72/.test(k.naics?.[0] ?? "") && `NAICS ${k.naics![0]}`].filter(Boolean);
+    return !wrong.length || `${w} @ ${c}: ${wrong.join("; ")}`;
+  };
+  forEvery("food plants: a cookie, noodle or tofu factory, a food manufacturer, a co-packer, a wholesale bakery and a 食品厂 are no restaurant: the state's food manufacturer license, no health permit, manufacturing on the forms", pairs(MAKERS), ([w, c]) => check(w, c, "Manufacturing"));
+  forEvery("food plants: a food, produce or seafood wholesaler, a beverage distributor and a 食品批发 are no restaurant: the state's food wholesale license, no health permit, wholesale on the forms", pairs(SELLERS), ([w, c]) => check(w, c, "Wholesale-other"));
+  forEvery("food plants: The Cheesecake Factory, a bakery cafe with wholesale accounts, a coffee shop and roaster and a 饺子馆 stay food places", PLACES, w =>
+    (segmentOf(w) === "restaurant" && dealsInFood(w, segmentOf(w))) || `${w}: ${segmentOf(w)}`);
+  forEvery("food plants: a maker or distributor of food packaging or coffee machines and a firm that serves food plants handle no food", NOT_FOOD, w =>
+    (segmentOf(w) !== "restaurant" && !dealsInFood(w, segmentOf(w)) && !kindOf(w).food) || `${w}: ${segmentOf(w)}, ${dealsInFood(w, segmentOf(w)) ? "food" : "no food"}, ${kindOf(w).activity}`);
+  // the line of the IRS's SS-4 that says what the business does, filled from the signup
+  forEvery("food plants: the IRS's SS-4 says Manufacturing for a food plant and Wholesale-other for a food wholesaler", [["Cookie factory", "Manufacturing"], ["Food distributor", "Wholesale-other"], ["食品厂", "Manufacturing"]] as const, ([w, want]) => {
+    const p = prefill(previewPlan(w, "Austin, TX", undefined, { entity: "Sunrise Foods LLC", today: "2026-12-09" }).apps, { what: w, where: "Austin, TX", legal: "Sunrise Foods LLC", owner: "Ana Lopez", today: "2026-12-09" });
+    const got = p.apps.find(a => a.official === "irs-ss4")?.fields.find(f => f.id === "l16")?.value;
+    return got === want || `${w}: line 16 "${got}"`;
+  });
+  // the state licenses that tell a plant from a warehouse: Texas's manufacturer license goes to a warehouse only when it
+  // makes food there, Wisconsin's food processing plant license to a plant as to a seller's own brand
+  const has = (w: string, c: string, id: string) => previewPlan(w, c).apps.some(a => a.official === id);
+  forEvery("food plants: Texas's food manufacturer license and Wisconsin's food processing plant license go to the plant, not to a food warehouse or distributor", [
+    ["Cookie factory", "Houston, TX", "tx-dshs-food-mfr", true], ["Food warehouse", "Houston, TX", "tx-dshs-food-mfr", false], ["Food distributor", "Houston, TX", "tx-dshs-food-mfr", false],
+    ["Food distributor", "Houston, TX", "tx-dshs-food-wholesale", true], ["Cheese factory", "Madison, WI", "wi-datcp-plant", true], ["Food distributor", "Madison, WI", "wi-datcp-plant", false],
+    ["Hot sauce brand selling on Amazon", "Madison, WI", "wi-datcp-plant", true], ["Food distributor", "Madison, WI", "wi-datcp-warehouse", true]] as const, ([w, c, id, want]) =>
+    has(w, c, id) === want || `${w} @ ${c}: ${id} ${want ? "missing" : "on the plan"}`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

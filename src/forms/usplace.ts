@@ -177,7 +177,7 @@ const ZH_CITY: Record<string, string> = {
   德卢斯: "Duluth, GA", 亨德森: "Henderson, NV", 拉斯维加斯: "Las Vegas, NV", 贝尔维尤: "Bellevue, WA", 西雅图: "Seattle, WA", 昆西: "Quincy, MA", 波士顿: "Boston, MA",
   罗克维尔: "Rockville, MD", 洛克维尔: "Rockville, MD", 费尔法克斯: "Fairfax, VA", 安嫩代尔: "Annandale, VA",
 };
-const ZH_STATE: Record<string, string> = { 加州: "CA", 加利福尼亚: "CA", 德州: "TX", 德克萨斯: "TX", 纽约州: "NY", 新泽西: "NJ", 华盛顿州: "WA", 内华达: "NV", 马萨诸塞: "MA", 麻省: "MA", 佐治亚: "GA", 乔治亚: "GA", 伊利诺伊: "IL", 宾夕法尼亚: "PA", 宾州: "PA", 佛罗里达: "FL", 佛州: "FL", 马里兰: "MD", 弗吉尼亚: "VA", 夏威夷: "HI", 犹他: "UT", 亚利桑那: "AZ",
+export const ZH_STATE: Record<string, string> = { 加州: "CA", 加利福尼亚: "CA", 德州: "TX", 德克萨斯: "TX", 纽约州: "NY", 新泽西: "NJ", 华盛顿州: "WA", 内华达: "NV", 马萨诸塞: "MA", 麻省: "MA", 佐治亚: "GA", 乔治亚: "GA", 伊利诺伊: "IL", 宾夕法尼亚: "PA", 宾州: "PA", 佛罗里达: "FL", 佛州: "FL", 马里兰: "MD", 弗吉尼亚: "VA", 夏威夷: "HI", 犹他: "UT", 亚利桑那: "AZ",
   // last, so each wins over the shorter name inside it: 弗吉尼亚 in 西弗吉尼亚, 加州 in 阿拉斯加州 and 内布拉斯加州 (until
   // 2026-12-09 West Virginia was read as Virginia, and Alaska and Nebraska as California)
   西弗吉尼亚: "WV", 阿拉斯加: "AK", 内布拉斯加: "NE" };
@@ -232,6 +232,52 @@ export const KNOWN_TOWNS: { en: string; state: string; names: string[] }[] = (()
   return [...byKey.values()];
 })();
 
+/** Neighbourhoods of the City of Los Angeles, as people write them before "LA" ("Hollywood, LA", "Echo Park, LA"). */
+const LA_HOODS = new Set(("hollywood,north hollywood,east hollywood,hollywood hills,echo park,silver lake,silverlake,koreatown,k-town," +
+  "ktown,los feliz,atwater village,eagle rock,highland park,glassell park,mount washington,cypress park,lincoln heights,el sereno," +
+  "boyle heights,chinatown,little tokyo,downtown los angeles,dtla,pico-union,mid-wilshire,hancock park,larchmont,miracle mile," +
+  "fairfax,beverly grove,westwood,brentwood,bel air,bel-air,pacific palisades,century city,west los angeles,sawtelle,palms," +
+  "mar vista,playa vista,playa del rey,del rey,westchester,san pedro,wilmington,harbor city,harbor gateway,watts,crenshaw," +
+  "leimert park,hyde park,baldwin hills,exposition park,university park,jefferson park,west adams,encino,sherman oaks,studio city," +
+  "van nuys,reseda,tarzana,woodland hills,canoga park,chatsworth,northridge,granada hills,porter ranch,west hills,winnetka," +
+  "lake balboa,north hills,valley village,valley glen,panorama city,arleta,mission hills,sylmar,pacoima,sun valley,sunland," +
+  "tujunga,sunland-tujunga,shadow hills,lake view terrace,toluca lake,thai town,little armenia,historic filipinotown," +
+  "cheviot hills,rancho park,south los angeles,south la,south central,montecito heights,harvard heights").split(","));
+/** Names Louisiana has too, where "LA" stays Louisiana: its municipalities, census places and parishes (read 2026-12-09
+ *  on Wikipedia's lists of them: Arcadia, Westlake and Venice; Vernon Parish) and New Orleans's and Baton Rouge's own
+ *  neighbourhoods (Mid-City, the Arts District). */
+export const LOUISIANA_TOO = new Set(["arcadia", "vernon", "venice", "westlake", "mid-city", "mid city", "arts district"]);
+let LA_COUNTY: Set<string> | undefined;
+const laCounty = () => LA_COUNTY ??= new Set(Object.entries(CITY).filter(([k, r]) => r.county === "LAC" && k.endsWith("|CA")).map(([k]) => k.split("|")[0]));
+/** The places "LA" stands for Los Angeles after: the county's towns and the city's neighbourhoods (property tests). */
+export const losAngelesNames = (): string[] => [...laCounty(), ...LA_HOODS].filter(n => !LOUISIANA_TOO.has(n));
+const LA_END = /,\s*(?:la|l\.\s?a\.?)(\s+\d{5}(?:-\d{4})?)?([\s?!.]*)$/i;
+const LA_ALONE = /^((?:.*?\b(?:in|at|near)\s+)?)(?:la|l\.\s?a\.?|dtla|downtown (?:la|l\.\s?a\.?|los angeles))([\s?!.]*)$/i;
+/** Los Angeles where people write it as "LA", Louisiana's postal code: "Hollywood, LA" and "Santa Monica, LA" are in
+ *  California ("Hollywood, Los Angeles, CA", "Santa Monica, CA"), and so are "Los Angeles, LA", "Bakery in LA", "L.A."
+ *  and "DTLA"; a town Louisiana has too ("Arcadia, LA", "Venice, LA") and every other town stays in Louisiana, unless
+ *  its ZIP is California's ("Venice, LA 90291"). Until 2026-12-09 every reader planned "Hollywood, LA" in Louisiana.
+ *  The registry, the plan, sign-up and the agent read places through here, so each reads it the same way. */
+export function losAngelesSaid(text: string): string {
+  if (!text || !/\bl\.?\s?a\b|dtla/i.test(text)) return text;
+  const end = LA_END.exec(text);
+  if (end) {
+    const before = text.slice(0, end.index), zip = end[1] ?? "", z3 = zip ? Number(zip.trim().slice(0, 3)) : 0;
+    // a ZIP decides: Louisiana's (700 to 714) or another state's stays as written, California's (900 to 961) is California
+    if (zip && !(z3 >= 900 && z3 <= 961)) return text;
+    const part = before.split(",").pop() ?? "";
+    const name = (/\b(?:in|at|near)\s+(.+)$/i.exec(part)?.[1] ?? part).trim().toLowerCase().replace(/\s+/g, " ");
+    const tail = `${zip}${end[2]}`;
+    if (!zip && LOUISIANA_TOO.has(name)) return text;
+    if (name === "los angeles" || laCounty().has(name)) return `${before}, CA${tail}`;
+    if (LA_HOODS.has(name)) return `${before}, Los Angeles, CA${tail}`;
+    return zip ? `${before}, CA${tail}` : text;
+  }
+  // in a line the city's name alone, which every reader knows ("Bakery in Los Angeles"); on its own, the city and state
+  const alone = LA_ALONE.exec(text);
+  return alone ? `${alone[1]}Los Angeles${alone[1] ? "" : ", CA"}${alone[2]}` : text;
+}
+
 /** The county row for a city the caller already knows ("San Jose", "CA"). */
 export function countyFor(city: string, state: string): { county?: County; unincorporated: boolean; ownHealth?: { en: string; zh: string } } {
   const row = CITY[`${city.toLowerCase().replace(/\s+/g, " ").trim()}|${state.toUpperCase()}`];
@@ -244,7 +290,8 @@ export type UsPlace = { city?: string; state?: string; county?: County; unincorp
 
 /** The city, state and county of a US place: "100 W Main St, Alhambra, CA 91801", "Alhambra, CA", "加州阿罕布拉". */
 export function usPlace(where: string): UsPlace {
-  let t = where.trim();
+  // "Hollywood, LA" is Los Angeles, not Louisiana (losAngelesSaid above)
+  let t = losAngelesSaid(where.trim());
   for (const [zh, en] of Object.entries(ZH_CITY)) if (t.includes(zh)) { t = en; break; }
   const locality = usLocality(t);
   const parts = locality.split(",").map(s => s.trim()).filter(Boolean);

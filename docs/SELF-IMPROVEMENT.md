@@ -69,6 +69,50 @@ Each is the project's method written in this repo's code, never its code (2026-1
 | FormWright, Browser Use (read the field back) | Each typed value is read back from the box: one the page emptied or cut short is the step's error at once, not a mismatch on the review page at the end | `worker/filer/src/heal.ts` `keptAfterTyping`, `run.ts` |
 | GEPA | Rewrites a prompt addendum from the failing checks' own words; learns from one set of scenarios and chooses on another it never read; refuses a rewrite that loosens a safety rule; never applies anything | `scripts/eval/optimize.ts` |
 
+## Memory and context: the projects, and what was taken
+
+Checked 2026-12-09 for the founder's question "are we missing anything on agent memory, context, storage and
+retrieval?". Odelia's memory (`src/odeliaMemory/`) already had, before this pass: Mem0's add, merge, supersede or
+delete; Zep's valid-from and valid-to dates; Generative Agents' recency, importance and relevance; hybrid BM25 and
+vector recall with a compliance glossary across English and Chinese; Claude Code's briefs and the flush before
+folding; deterministic context processors (provenance, redaction, tool-output filtering, dedupe, cache-stable
+summaries). Single-fact recall was at 100% on its own bench, the saturation MemoryArena warns about: memory that
+aces one-fact questions still fails when the answer takes two steps.
+
+| Project | License | Taken |
+|---|---|---|
+| Graphiti (Zep's engine) | Apache-2.0 | Point-in-time recall: `recall(..., { asOf })` and `memory_recall`'s `as_of`, what was true on a date, replaced facts included, later ones left out. Its graph traversal as one hop over shared names |
+| HippoRAG | MIT | Multi-hop retrieval: a name in a match leads to the memories about that name (`names`, `nameParts`, the hop in `recall`) |
+| A-Mem | MIT | Linked notes: the same idea of links between memories, kept here as names, not model-written links |
+| Mem0 | Apache-2.0 | Already in (the update rules). Its benchmark categories set what this pass measures |
+| Letta (MemGPT) | Apache-2.0 | Already in as briefs (its memory blocks). Sleep-time compute: not added (below) |
+| LongMemEval, LoCoMo, BEAM, MemoryArena | benchmarks | The four categories of `scripts/memory-longmem-bench.ts`: multi-hop, knowledge update, point in time, abstention |
+| Qwen3-Embedding | Apache-2.0 | Not added (below) |
+| BGE-M3 | MIT | Not added (below) |
+
+**Measured** (`npm run bench:memory`, and every run of `npm run test:agent`): 59 cases over four sets, 33.9% with
+origin/main's recall, 100% after. The sets in the order they were written: the tuned cases 33.3% to 100%; the first
+held-out set scored 80.0% before any fix for it and 100% after; the second 83.3% before its two bug fixes and 100%
+after; the third, never tuned on, 45.5% with origin/main's recall and 100% after. Single-fact recall stays at 100%
+(held-out MRR 0.863). docs/LESSONS.md (2026-12-09, memory recall) says why only the third is the untouched number.
+
+**What recall does now.** A fact kept for the Houston store doesn't answer a question about Phoenix, and a question
+about a place memory never heard of gets nothing but the pinned lines (abstention: "Say you don't know rather than
+guess, and ask."). "Who handles paperwork at our Houston landlord?" brings the landlord (Bayou Realty) and the memory
+about Bayou Realty's tenant-files contact, which shares no word with the question. A filing's facts can be read as of
+its date: the address, owner or broker it was filed under, even if they have changed since.
+
+**Not added, and when to add them.**
+1. *An embedding model* (Qwen3-Embedding-0.6B, BGE-M3). `recall` takes one through `embed` already. Today's vector is
+   hashed character trigrams plus the glossary: free, the same every time, and at 100% on both benches. Add a model
+   when a real question in a language the glossary doesn't cover misses, and add that question to the bench first.
+   Running one costs a server or a provider call on every recall, against a $200-a-month budget.
+2. *Sleep-time compute* (Letta). A nightly pass that rereads a workspace's memories and precomputes what the next run
+   will need. The nightly walk (`docs/FLOW-RUNS.md`) is where it would go; it needs model calls per workspace, so add
+   it once real workspaces have enough memories for recall to cost more than the pass.
+3. *A graph database* (Graphiti's Neo4j or FalkorDB). The names are computed at recall time over at most a few hundred
+   memories a workspace (the cap is 300), which takes milliseconds. A database is for millions of nodes.
+
 ## The gaps
 
 1. **Real filings as the eval set.** Waiting on real filings, not on code: none has been sent yet (`FILER_DRY_RUN` is
@@ -80,9 +124,15 @@ Each is the project's method written in this repo's code, never its code (2026-1
    a reason that is Odelia's to fix is kept as a case (portal, form, page, step, reason; never a value), a later submit
    on that form closes it, and the same case after that is a regression task for the team (`filer_cases_open()`).
 3. **An optimizer on the prompts.** *Built 2026-12-09* (`scripts/eval/optimize.ts`, `npm run eval:optimize`): GEPA's
-   loop over the live evaluation, rewriting a system-prompt addendum from the failing checks' own words, kept only when
-   it beats its parent on the same scenarios; a rewrite that loosens a safety rule is refused in code; it never applies
-   anything. Needs model keys to do more than prove its loop (`--dry`).
+   loop over the live evaluation, rewriting the rules Odelia learned (`src/prompt/learned.ts`) from the failing checks'
+   own words, kept only when it beats its parent on the same scenarios and chosen on scenarios no rewrite read; a
+   rewrite that loosens a safety rule is refused in code. Those rules reach production the way any change does: the
+   Optimize workflow (`.github/workflows/optimize.yml`, by hand or weekly with the variable `OPTIMIZE_WEEKLY`) writes
+   the winner into that one file and opens a draft pull request with its report, CI and the live evaluation run on it,
+   and a person merges it or doesn't. On the server they go at the end of Odelia's rules, inside the prompt cache and
+   before the workspace (`npm run test:learned`). **Never run on a real model yet:** the repository has no model key
+   among its Actions secrets, so the live evaluation and the optimizer skip (each now says so on the run). One secret
+   turns both on: `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY` with the variable `GEMINI_PAID` set to 1.
 4. **A portal never seen starts from the closest one filed.** *Built 2026-12-09* (`worker/filer/src/nearest.ts`): a
    portal with no steps gets the order of steps of the closest form of the same kind, as an outline only (no host,
    selector, quote or fee from the other site). It draws on the written guides and, through `filer_outlines()`
@@ -119,4 +169,15 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
 - 2026-12-09: the filer's test runs dropped reports (docs/LESSONS.md, the same day): `--test-force-exit` cut each test
   file's report short, so a run listed a random part of its tests and a failure could lose its name. The tests now run
   in one process; all 443 are listed, and the lessons property checks every command that runs them.
-
+- 2026-12-09: the one-process test run made sandbox.test.ts's popup test fail in CI. The filer's tests now run through
+  `worker/filer/test-files.mjs`: a process per file, each file's tests inside it, every report whole (443 of 443).
+- 2026-12-09: gap 3 wired to production. The optimizer starts from the rules live in `src/prompt/learned.ts`, tries each
+  candidate where it would go (`live-eval --learned`), and with `--write-learned` rewrites that file only when the
+  winner beats the live rules on the scenarios kept back; the Optimize workflow turns that into a draft pull request.
+  Empty, the file leaves Odelia's instructions byte for byte as they were. Caught before any commit: the first version
+  put the learned rules after the workspace and the person's memory, outside the prompt cache (docs/LESSONS.md). Found
+  on the way: no live evaluation has ever run, because no model key is set; its skip and the optimizer's now say so on
+  the run, and CI runs the optimizer's tests and its dry loop, which ran only by hand before.
+- 2026-12-09: memory and context (the section above). Multi-hop, point-in-time and abstention recall
+  (`src/odeliaMemory/retrieve.ts`), `as_of` on `memory_recall` (`src/odeliaMemory/context.ts`), and the LongMemEval-style
+  bench (`scripts/memory-longmem-bench.ts`, in `npm run test:agent`; `npm run bench:memory` prints it). No dependency.

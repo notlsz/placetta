@@ -133,9 +133,10 @@ import { sectorNeeds } from "./forms/sectors";
 import { productNeeds } from "./forms/states/products";
 import type { Lang } from "./i18n";
 import { anthropicMessage } from "../supabase/functions/_shared/stream.ts";
-import { FORMS, METHOD, formById, formsFor, placeInfo, placesOf, searchForms, segmentOf, selfStep, type OfficialForm } from "./forms/registry";
+import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, searchForms, segmentOf, selfStep, type OfficialForm } from "./forms/registry";
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
+import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
 import { atHome, dealsInFood, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
@@ -658,6 +659,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         hazmat_or_batteries: { type: "boolean" }, sells_cosmetics: { type: "boolean" }, food_warehouse: { type: "boolean" }, manhattan_below_96th: { type: "boolean" },
         serves_alcohol: { type: "boolean", description: "Sells or serves beer, wine or spirits" },
         outdoor_seating: { type: "boolean", description: "Puts tables and chairs outside on the street or pavement (a terrace)" },
+        people_inside: { type: "number", description: "A restaurant, café or bar: the seats or people inside at once, when they said or a floor plan says. Never a guess: leave it out and the plan says the count that matters" },
         manufactures: { type: "boolean", description: "Makes the products it sells (a furniture maker, a cosmetics or food manufacturer)" },
         sells_online: { type: "boolean", description: "Sells online (its own site or a marketplace like Amazon or Walmart)" },
         sells_upholstered: { type: "boolean", description: "Furniture: sells upholstered pieces (sofas, upholstered chairs)" },
@@ -671,6 +673,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       execute(i) {
         const segment = segmentOf(str(i.business) || get().business.en);
         const place = str(i.place) || get().locations.map(l => `${l.name.en}, ${l.county.en}`).join("; ");
+        const seats = typeof i.people_inside === "number" && i.people_inside > 0 ? i.people_inside : seatsSaid(str(i.business) || get().business.en) 
+          // the seats on file are the store's own, never another place's they ask about
+          ?? (get().locations.every(l => place.toLowerCase().includes(l.name.en.toLowerCase())) ? seatsFact(get().facts, get().locations.length) : undefined);
         const needs = { ...(i.hires_staff ? { employees: true } : {}), ...(i.imports_goods ? { imports: true } : {}), ...(i.new_us_company ? { newEntity: true } : {}), ...(i.foreign_company_registers ? { foreignEntity: true } : {}),
           // a US company with an owner outside the US (said, or in the words: "a Chinese parent's US LLC"); never as well as one formed abroad
           ...(!i.foreign_company_registers && (i.foreign_owned ?? ownedAbroadFact(get().facts) ?? ownedAbroad(str(i.business) || get().business.en)) ? { foreignOwned: true } : {}), ...(i.is_corporation || (i.is_corporation === undefined && isCorporation(get().facts)) ? { corp: true } : {}), ...kindNeeds(str(i.entity_kind), get().facts), ...(i.formed_in_another_us_state || placeState(place) && entityNeed(get().facts, placeState(place)) === "register" ? { outOfState: true } : {}),
@@ -683,10 +688,14 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // sells a professional service and no goods (a law firm, an accountant): no seller's permit for goods (California's)
           ...(!mobileFood(str(i.business) || get().business.en) && !dealsInFood(str(i.business) || get().business.en, segment) && servicesOnly(str(i.business) || get().business.en) ? { services: true } : {}),
           ...(i.food_warehouse || dealsInFood(str(i.business) || get().business.en, segment) ? { food: true } : {}), ...(i.manhattan_below_96th ? { manhattan: true } : {}), ...(i.serves_alcohol ? { alcohol: true } : {}), ...(i.outdoor_seating ? { terrace: true } : {}),
+          // enough seats for the city's place of assembly permit: said, in the words, or on file (a floor plan read)
+          ...(assemblyRoom(placesOf(place), seats) ? { assembly: true } : {}),
           // a furniture brand: wood goods, upholstered furniture, dressers and chests (src/forms/furniture.ts)
           ...furnitureNeeds(str(i.business) || get().business.en),
           // the landing page's other sectors: a salon, an auto repair shop, a medical device importer, a factory, an office (src/forms/sectors.ts)
           ...sectorNeeds(str(i.business) || get().business.en), ...(i.manufactures ? { manufactures: true } : {}),
+          // a plant that makes food is a factory too: the state's food processor license and the plant's stormwater filings
+          ...(foodTrade(str(i.business) || get().business.en) === "plant" ? { manufactures: true } : {}),
           // what it makes, imports or sells: bedding, cleaning products and germ-killing claims, meat, canned food (src/forms/states/products.ts)
           ...productNeeds(str(i.business) || get().business.en), ...(i.sells_bedding ? { bedding: true } : {}), ...(i.sells_cleaning_products ? { cleaning: true } : {}),
           ...(i.claims_to_kill_germs ? { antimicrobial: true } : {}), ...(i.imports_meat ? { meat: true } : {}), ...(i.canned_food ? { canned: true } : {}) };
@@ -696,7 +705,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const info = placeInfo(place);
         // fail closed: a form is claimed only with a current quote from its page and no conflicting source; the steps the
         // library has no form for come with who to ask (src/plan/ask.ts, the same rows the instant plan lists)
-        const known = !str(i.search) && info.country === "US" ? libraryAnswer(str(i.business) || get().business.en, place, { ...needs,
+        const known = !str(i.search) && info.country === "US" ? libraryAnswer(str(i.business) || get().business.en, place, { ...needs, seats,
           ...(typeof i.manufactures === "boolean" ? { manufactures: i.manufactures } : {}), ...(typeof i.sells_online === "boolean" ? { online: i.sells_online } : {}),
           ...(typeof i.sells_upholstered === "boolean" ? { upholstered: i.sells_upholstered } : {}), ...(typeof i.childrens_products === "boolean" ? { children: i.childrens_products } : {}) }) : undefined;
         const claimed = (f: OfficialForm) => known ? known.claim(f) : !!(f.proof && proofCurrent(f.proof, daysFromNow(0)));
