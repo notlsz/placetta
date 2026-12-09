@@ -1,5 +1,6 @@
 // npm run verify:sources: every official link the registry gives (each form's filing URL, its PDF, its agency page, the
-// page its proof quote was read on and the page its processing time came from, and the kind facts' sources) checked
+// page its proof quote was read on and the page its processing time came from, the kind facts' sources, and the page
+// each state's foreign-registration paper was read on, src/forms/foreignStanding.ts) checked
 // with HEAD, or a GET cut off at the headers when HEAD is refused. Polite: one request at a time per host, 2 s apart,
 // a named user agent (scripts/verify-sources-lib.mjs, which the nightly sweeper can import as is).
 //
@@ -15,9 +16,10 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { FORMS } from "../src/forms/registry";
 import { KIND_FACTS } from "../src/forms/kinds";
+import { STANDING, STANDING_NONE } from "../src/forms/foreignStanding";
 import { checkAll } from "./verify-sources-lib.mjs";
 
-type Link = { url: string; role: "url" | "pdf" | "info" | "proof" | "takes" | "fact"; id: string; where: string };
+type Link = { url: string; role: "url" | "pdf" | "info" | "proof" | "takes" | "fact" | "standing"; id: string; where: string };
 
 const arg = (k: string) => process.argv.find(a => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const only = arg("only")?.split(",").filter(Boolean);
@@ -31,6 +33,8 @@ export function registryLinks(): Link[] {
     if (where && !where.includes(f.where)) continue;
     const add = (url: string | undefined, role: Link["role"]) => { if (url && /^https?:\/\//.test(url)) out.push({ url, role, id: f.id, where: f.where }); };
     add(f.url, "url"); add(f.pdf, "pdf"); add(f.info, "info"); add(f.proof?.read, "proof"); add(firstUrl(f.takesSource), "takes");
+    const st = STANDING[f.id] ?? STANDING_NONE[f.id];
+    if (st) { add(st.read, "standing"); if ("also" in st) add(st.also, "standing"); }
   }
   for (const k of KIND_FACTS) {
     if (only && !only.some(p => k.id.startsWith(p))) continue;
