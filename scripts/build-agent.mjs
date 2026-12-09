@@ -197,3 +197,13 @@ for (const f of ["agent-run/agent.js", "_shared/opening.js", "_shared/start.js",
   // sat 7 KB under the budget and the next feature's 55 KB broke the build)
   if (n > 3_900_000) console.warn(`${f} is ${(n / 1e6).toFixed(2)} MB: ${Math.round((4_000_000 - n) / 1000)} KB left of the 4 MB budget. Data goes in a .json file (packed here), not in a .ts file.`);
 }
+
+// the screens' English catalog for the 33 other languages: what supabase/functions/i18n checks keys against, and what
+// site/locale.js reads (scripts/i18n-catalog.mjs)
+{
+  const { buildCatalog } = await import("./i18n-catalog.mjs");
+  const { mkdirSync: mk, writeFileSync: put } = await import("node:fs");
+  const c = buildCatalog(), t = JSON.stringify(c);
+  for (const f of ["site/i18n/catalog.json", "supabase/functions/i18n/catalog.json"]) { mk(f.replace(/\/[^/]+$/, ""), { recursive: true }); put(f, t); }
+  console.log(`built the i18n catalog: ${c.n} templates`);
+}

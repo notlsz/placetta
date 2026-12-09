@@ -470,7 +470,7 @@ function applyStatic(){
   applyPh();
   document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   document.querySelectorAll(".lgt [data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-  document.getElementById("lCur").textContent = lang === "zh" ? "中文" : "EN";
+  const lCur = document.getElementById("lCur"); if (lCur) lCur.textContent = lang === "zh" ? "中文" : "EN";
   document.querySelectorAll("a[data-legal]").forEach(a => { a.href = a.dataset.legal + "?lang=" + lang; });
 }
 const phS = matchMedia("(max-width:639px)");
@@ -501,7 +501,10 @@ function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang]
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
 function applyAll(){ if (typeof mnRender === "function") { mnRender(); mnReady(); } applyStatic(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
 function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
-document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); document.getElementById("lMenu").hidden = true; document.getElementById("lBtn").setAttribute("aria-expanded","false"); }));
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); const m = document.getElementById("lMenu"), lb = document.getElementById("lBtn"); if (m) m.hidden = true; if (lb) lb.setAttribute("aria-expanded","false"); }));
+// the footer's language picker (site/locale.js): English or Chinese switch the page's own words; the 33 others are
+// translated over the English, so the page goes to English under them
+document.addEventListener("placetta:lang", e => { const ui = e.detail && e.detail.ui; if (ui === "en" || ui === "zh") setLang(ui); });
 document.getElementById("lBtn")?.addEventListener("click", e => { const m = document.getElementById("lMenu"); m.hidden = !m.hidden; e.currentTarget.setAttribute("aria-expanded", String(!m.hidden)); });
 
 /* ============ video-style sample plan ============ */

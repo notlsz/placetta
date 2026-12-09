@@ -1,0 +1,199 @@
+/* The 35 languages, end to end (site/locale.js, src/locale.ts, scripts/i18n-catalog.mjs, supabase/functions/i18n).
+     node scripts/locale-test.mjs             the lists and the catalog, then the website and the app in Chromium
+     node scripts/locale-test.mjs --no-browser
+   The browser half builds the sample app, serves it beside the website and answers /i18n-api itself: each template
+   comes back as "[<code>] <the English>", placeholders kept, the way the real function answers with a translation. So
+   what's checked is everything but the model: the picker, what gets translated and what doesn't, the language carried
+   from the website into the app, Arabic right to left, Chinese and 繁 taking over, and English put back exactly. */
+import { readFileSync, mkdtempSync, mkdirSync, symlinkSync, readdirSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
+import { spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:net";
+import { fileURLToPath } from "node:url";
+import { buildCatalog, templatesOf, stringsIn } from "./i18n-catalog.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+let pass = 0, fail = 0;
+const ok = (c, what, detail) => { if (c) { pass++; console.log("ok   " + what); } else { fail++; console.log("FAIL " + what + (detail !== undefined ? "\n     " + JSON.stringify(detail).slice(0, 600) : "")); } };
+
+/* ------------------------------ the lists ------------------------------ */
+const appLangs = [...readFileSync(join(ROOT, "src/langs.ts"), "utf8").matchAll(/\{ code: "([^"]+)", native: "([^"]+)", en: "([^"]+)" \}/g)].map(m => m.slice(1, 4).join("|"));
+const siteLangs = [...readFileSync(join(ROOT, "site/locale.js"), "utf8").matchAll(/\["([\w-]+)", "([^"]+)", "([^"]+)"\]/g)].map(m => m.slice(1, 4).join("|"));
+ok(appLangs.length === 35, "the app offers 35 languages", appLangs.length);
+ok(JSON.stringify(appLangs) === JSON.stringify(siteLangs), "the website's picker offers the same 35, in the same order, with the same names", { appLangs, siteLangs });
+const serverLangs = Object.keys(Object.fromEntries([...readFileSync(join(ROOT, "supabase/functions/_shared/ui_i18n.ts"), "utf8").matchAll(/"?([a-zA-Z]{2,3}(?:-[A-Z0-9]{2,3})?)"?: "[^"]+"/g)].map(m => [m[1], 1])));
+const translated = appLangs.map(x => x.split("|")[0]).filter(c => !/^(en|zh)/.test(c));
+ok(translated.length === 32 && translated.every(c => serverLangs.includes(c)) && serverLangs.length === 32, "the server translates exactly the 32 that aren't English or Chinese", { translated, serverLangs });
+
+/* ------------------------------ the catalog ------------------------------ */
+const cat = buildCatalog(ROOT), texts = new Set(cat.s.map(x => x[1]));
+ok(cat.n > 5000, `the catalog holds the screens' English (${cat.n} templates)`);
+for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", "License report", "Choose a language", "Search languages", "{0} of {1} approved", "Not tied to a location", "Settings", "Get my plan", "Ask Odelia about permits and licenses"])
+  ok(texts.has(t), `the catalog has "${t}"`);
+ok(JSON.stringify(templatesOf('${n} answer${n === 1 ? "" : "s"} needed from you', "`")) === JSON.stringify(["{0} answer needed from you", "{0} answers needed from you"]), "a plural becomes one template per form");
+ok(JSON.stringify(templatesOf("Renews ${day(x, \"en\")}", "`")) === JSON.stringify(["Renews {0}"]), "a value becomes a numbered slot");
+ok(stringsIn('const a = zh ? "保存" : "Save"; B("Close", "关闭");', false).sort().join("|") === "Close|Save", "the English of a pair and of a zh ? : choice");
+ok(![...texts].some(t => /[一-鿿]/.test(t)), "nothing Chinese in the English catalog");
+ok(![...texts].some(t => /^(https?:|\/)|^[a-z]+(-[a-z]+)+$/.test(t)), "no addresses or class names in it");
+const keys = new Set(cat.s.map(x => x[0]));
+ok(keys.size === cat.s.length, "every template has its own key");
+
+/* ------------------------------ the browser ------------------------------ */
+if (process.argv.includes("--no-browser")) { console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
+  .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
+  .catch(() => import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
+
+const dir = mkdtempSync(join(tmpdir(), "placetta-locale-"));
+process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
+console.log("Building the sample app ...");
+const b = spawnSync("npx", ["vite", "build", "--mode", "sample", "--outDir", join(dir, "app"), "--emptyOutDir", "--logLevel", "error"], { stdio: "inherit", cwd: ROOT });
+if (b.status !== 0) { console.error("locale-test: the sample build failed"); process.exit(1); }
+// the website beside it, as production serves both from one origin
+for (const n of readdirSync(join(ROOT, "site"))) if (n !== "app" && n !== "i18n" && !existsSync(join(dir, n))) symlinkSync(join(ROOT, "site", n), join(dir, n));
+// the catalog as a build writes it (it's never committed)
+mkdirSync(join(dir, "i18n")); writeFileSync(join(dir, "i18n/catalog.json"), JSON.stringify(cat));
+const port = await new Promise(r => { const s = createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => r(p)); }); });
+const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", dir], { stdio: "ignore" });
+process.on("exit", () => server.kill());
+const BASE = `http://127.0.0.1:${port}`;
+for (let i = 0; i < 50; i++) { try { if ((await fetch(BASE + "/index.html")).ok) break; } catch { /* starting */ } await new Promise(r => setTimeout(r, 100)); }
+
+const SRC = new Map(cat.s);
+const exe = process.env.CHROMIUM_PATH || (!process.env.CI && existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : "");
+const browser = await chromium.launch(exe ? { executablePath: exe } : {});
+async function page(width = 1280, height = 900) {
+  const ctx = await browser.newContext({ viewport: { width, height } });
+  const p = await ctx.newPage();
+  p.errors = [];
+  p.on("pageerror", e => p.errors.push(String(e)));
+  p.asked = 0;
+  // the server, answering as the real one does: kept translations on GET, new ones on POST, catalog keys only
+  await p.route("**/i18n-api**", async route => {
+    const req = route.request();
+    if (req.method() === "GET") return route.fulfill({ json: { lang: new URL(req.url()).searchParams.get("lang"), t: {} } });
+    const body = JSON.parse(req.postData() || "{}");
+    p.asked += body.keys.length;
+    const t = Object.fromEntries(body.keys.filter(k => SRC.has(k)).map(k => [k, `[${body.lang}] ${SRC.get(k)}`]));
+    return route.fulfill({ json: { lang: body.lang, t } });
+  });
+  return p;
+}
+/** Visible text on the page: how much carries a translation marker, and how much is English left as it was. */
+const visible = p => p.evaluate(() => {
+  const out = { marked: 0, english: 0, samples: [] };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n.data.trim(), el = n.parentElement;
+    if (!t || !/[A-Za-z]{3}/.test(t) || !el || el.closest("script,style,noscript,.pl-locale,svg,code,pre,textarea")) continue;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (!r.width || !r.height || cs.visibility === "hidden" || cs.display === "none") continue;
+    if (/^\[[\w-]+\] /.test(t)) out.marked++; else { out.english++; if (out.samples.length < 30) out.samples.push(t.slice(0, 60)); }
+  }
+  return out;
+});
+const settle = p => p.waitForTimeout(900);
+
+// 1. the website: the picker at the foot, bottom right
+{
+  const p = await page();
+  await p.goto(BASE + "/index.html");
+  await p.waitForSelector(".pl-locale-btn");
+  const hero = await p.locator("h1").first().innerText();
+  const box = await p.evaluate(() => { const b = document.querySelector(".pl-locale-btn").getBoundingClientRect(), l = document.querySelector(".flinks").getBoundingClientRect(), m = document.querySelector(".fbase .fmade").getBoundingClientRect(); return { right: Math.round(l.right - b.right), mid: Math.round((b.top + b.bottom) / 2 - (m.top + m.bottom) / 2), last: document.documentElement.scrollHeight - (b.bottom + scrollY) }; });
+  ok(Math.abs(box.right) <= 1 && Math.abs(box.mid) <= 1, "the website's picker sits bottom right, flush with the footer's links, on one line with the small print", box);
+  ok((await p.locator(".pl-locale-btn").innerText()).replace(/\s+/g, " ").trim() === "English United States", "it says English, United States");
+  ok(!(await p.locator("#lBtn").count()), "the old EN / 中文 menu under the slogan is gone (one language control in the footer)");
+  await p.locator(".pl-locale-btn").click();
+  ok((await p.locator(".pl-locale-list li[data-code]").count()) === 35, "it lists all 35 languages");
+  ok(await p.locator(".pl-locale-q").evaluate(e => document.activeElement === e), "its search box has the focus");
+  await p.locator(".pl-locale-q").fill("esp");
+  ok((await p.locator(".pl-locale-list li[data-code]").count()) === 2, "searching \"esp\" finds the two Spanish");
+  await p.keyboard.press("Enter");
+  await settle(p);
+  ok(await p.evaluate(() => document.documentElement.lang) === "es-419", "Enter picks the first: <html lang> is es-419");
+  ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "the hero is translated", await p.locator("h1").first().innerText());
+  const v = await visible(p);
+  ok(v.marked > 40 && v.marked / (v.marked + v.english) > 0.85, `the page's visible text is translated (${v.marked} of ${v.marked + v.english} pieces)`, v);
+  ok(p.asked > 0 && p.asked <= 2000, `it asked the server only for catalog templates (${p.asked})`);
+  ok((await p.locator(".pl-locale-btn").innerText()).replace(/\s+/g, " ").trim() === "Español Latinoamérica", "the picker shows the language in its own words");
+  ok(await p.evaluate(() => [PlacettaLocale.translate("Dec 9, 2026"), PlacettaLocale.translate("December 2026"), PlacettaLocale.translate("Sat")].every(x => x && !/Dec|Sat/.test(x))), "dates and days are written as the language writes them", await p.evaluate(() => [PlacettaLocale.translate("Dec 9, 2026"), PlacettaLocale.translate("December 2026"), PlacettaLocale.translate("Sat")]));
+  ok(await p.locator("#fask").evaluate(e => e.value === ""), "what a person types is never touched");
+  await p.locator("#fask").fill("Need a permit");
+  await settle(p);
+  ok(await p.locator("#fask").inputValue() === "Need a permit", "and their words stay theirs");
+  // carried over a reload
+  await p.reload(); await settle(p);
+  ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "after a reload it's still Spanish");
+  // Arabic: right to left
+  await p.locator(".pl-locale-btn").click(); await p.locator(".pl-locale-q").fill("arab"); await p.keyboard.press("Enter"); await settle(p);
+  ok(await p.evaluate(() => document.documentElement.dir) === "rtl" && (await p.locator("h1").first().innerText()).startsWith("[ar]"), "Arabic reads right to left");
+  ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), "and nothing scrolls sideways");
+  // the header's 中文 wins
+  await p.locator("header [data-lang=zh], nav [data-lang=zh]").first().click(); await settle(p);
+  const zh = await p.locator("h1").first().innerText();
+  ok(/[一-鿿]/.test(zh) && !zh.startsWith("["), "the header's 中文 shows the page's own Chinese, nothing translated over it", zh);
+  ok(await p.evaluate(() => document.documentElement.dir) === "ltr" && (await p.locator(".pl-locale-btn").innerText()).includes("简体中文"), "left to right again, and the picker says 简体中文");
+  // English: exactly as it was
+  await p.locator(".pl-locale-btn").click(); await p.locator(".pl-locale-q").fill("english"); await p.keyboard.press("Enter"); await settle(p);
+  ok(await p.locator("h1").first().innerText() === hero, "English: the page exactly as it was", { hero, now: await p.locator("h1").first().innerText() });
+  const back = await visible(p);
+  ok(back.marked === 0, "nothing translated is left on screen", back);
+  // 繁
+  await p.locator(".pl-locale-btn").click(); await p.locator(".pl-locale-q").fill("繁"); await p.keyboard.press("Enter"); await p.waitForTimeout(2500);
+  ok(await p.evaluate(() => /^zh/.test(document.documentElement.lang) && localStorage.getItem("placetta-zh-script") === "hant"), "繁體中文 picks the page's Chinese in Traditional characters");
+  ok(!p.errors.length, "no error on the page", p.errors);
+  await p.context().close();
+}
+
+// 2. a phone: the picker fits, its list opens on screen
+{
+  const p = await page(375, 760);
+  await p.goto(BASE + "/index.html"); await p.waitForSelector(".pl-locale-btn");
+  await p.locator(".pl-locale-btn").scrollIntoViewIfNeeded(); await p.locator(".pl-locale-btn").click();
+  const r = await p.locator(".pl-locale-pop").boundingBox();
+  ok(r && r.x >= 0 && r.x + r.width <= 375 && r.y >= 0 && r.y + r.height <= 760, "on a phone the list opens fully on screen", r);
+  ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), "and nothing scrolls sideways");
+  await p.context().close();
+}
+
+// 3. the app: the language carried from the website, Settings > Language, and every view after it
+{
+  const p = await page();
+  await p.goto(BASE + "/index.html"); await p.waitForSelector(".pl-locale-btn");
+  await p.evaluate(() => window.PlacettaLocale.set("de-DE"));
+  await p.goto(BASE + "/app/"); await p.waitForSelector("#root > *"); await settle(p);
+  ok(await p.evaluate(() => document.documentElement.lang) === "de-DE", "the website's choice carries into the app");
+  let v = await visible(p);
+  ok(v.marked > 15 && v.marked / (v.marked + v.english) > 0.8, `the app's first screen is translated (${v.marked} of ${v.marked + v.english})`, v);
+  for (const path of ["permits", "settings", "deadlines", "documents", "stores"]) {
+    await p.evaluate(x => { history.pushState({}, "", location.pathname.replace(/\/?(permits|settings|deadlines|documents|stores)?$/, "/") + x); dispatchEvent(new PopStateEvent("popstate")); }, path);
+    await settle(p);
+    v = await visible(p);
+    ok(v.marked > 5 && v.marked / (v.marked + v.english) > 0.7, `${path}: what React draws next is translated too (${v.marked} of ${v.marked + v.english})`, v);
+    if (process.env.LOCALE_SHOW) console.log("     left in English:", JSON.stringify(v.samples));
+  }
+  // Settings > Language: Español (España)
+  await p.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/[^/]*$/, "/") + "settings"); dispatchEvent(new PopStateEvent("popstate")); }); await settle(p);
+  const change = p.locator("#set-language button.sg-link").first();
+  ok(await change.count() > 0, "Settings has its Language row");
+  if (await change.count()) {
+    await change.click(); await p.locator(".langpick input").fill("españa"); await p.locator(".langpick [role=option]").first().click(); await settle(p);
+    ok(await p.evaluate(() => document.documentElement.lang) === "es-ES" && (await visible(p)).marked > 10, "Settings > Language > Español (España): the whole app follows");
+    // 中文 from Settings
+    await p.locator("#set-language button.sg-link").first().click(); await p.locator(".langpick input").fill("简体"); await p.locator(".langpick [role=option]").first().click(); await settle(p);
+    const t = await p.evaluate(() => document.body.innerText.slice(0, 4000));
+    ok(/[一-鿿]{6}/.test(t) && !/\[[\w-]+\] /.test(t), "Settings > Language > 简体中文: the app's own Chinese, nothing translated over it");
+    // English from Settings
+    await p.locator("#set-language button.sg-link").first().click(); await p.locator(".langpick input").fill("english"); await p.locator(".langpick [role=option]").first().click(); await settle(p);
+    const e = await visible(p);
+    ok(e.marked === 0 && e.english > 20 && await p.evaluate(() => document.documentElement.lang) === "en", "Settings > Language > English: the app's English, every word back", e);
+  }
+  ok(!p.errors.length, "no error in the app", p.errors);
+  await p.context().close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
