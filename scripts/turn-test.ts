@@ -6,7 +6,7 @@
    npm run test:turn */
 import { B } from "../src/bi";
 import type { Application, Approval, Deadline } from "../src/model";
-import { docsMissing, focus, nextLine, shownStatus, stepSay, waitLine, waitsOn } from "../src/turn";
+import { docsMissing, focus, ledger, nextLine, shownStatus, stepRow, stepSay, waitLine, waitsOn } from "../src/turn";
 
 let pass = 0, fail = 0;
 const ok = (c: unknown, m: string, d?: unknown) => { if (c) { pass++; console.log("ok   " + m); } else { fail++; console.log("FAIL " + m + (d === undefined ? "" : " " + JSON.stringify(d))); } };
@@ -90,6 +90,51 @@ eq(nextLine(odd, [odd], "zh"), "还差 1 份文件：租约", "a line Odelia wro
 eq(nextLine(odd, [odd], "en"), "Call the city first", "and stays hers in English");
 const both = app("o2", "Sign permit", "招牌许可", "needs", { next: B("Upload the sign drawing", "上传招牌图纸") });
 eq(nextLine(both, [both], "zh"), "上传招牌图纸", "a line written in both languages is kept as written");
+
+console.log("\n# Every license on one line (Dec 9, round 2: name, time left, next step)");
+{
+  const rows = ledger(ws(), today);
+  eq(rows.map(r => r.app.id).sort(), apps.map(a => a.id).sort(), "every license is one row, none twice, none left out");
+  eq(rows[0].app.id, llc.id, "the first row is the step to do now: the LLC's articles");
+  ok(rows.every(r => r.now.en.trim() && r.now.zh.trim()), "every row says its next step in both languages", rows.filter(r => !r.now.zh.trim()).map(r => r.app.id));
+  const er = rows.find(r => r.app.id === ein.id)!;
+  eq([er.group, er.now.en, er.now.zh], ["waiting", "Waits on the Articles of Organization", "等组织章程完成"], "the EIN waits on the articles, said in a few words");
+  eq(er.why?.en, "That step isn't started yet", "and why: the articles aren't started");
+  const groups = rows.map(r => r.group);
+  ok(groups.every((g, i) => i === 0 || ["you", "waiting", "odelia", "agency", "done"].indexOf(g) >= ["you", "waiting", "odelia", "agency", "done"].indexOf(groups[i - 1])), "groups run in order: you, an earlier step, Odelia, the agency, done", groups);
+  ok(rows.filter(r => r.group === "you").every(r => r.act && r.step), "each of the owner's rows has its button");
+  ok(rows.filter(r => r.group !== "you").every(r => !r.act), "no button where the owner has nothing to do");
+  const hr = rows.find(r => r.app.id === handler.id)!;
+  ok(hr.now.zh && !/^[A-Za-z ]+$/.test(hr.now.zh), "a line Odelia wrote in English only reads in Chinese from the record", hr.now);
+  // dates: the days to a license's nearest date, past ones too; an approved license's date is its renewal
+  const lic = app("d1", "Business license", "营业执照", "approved");
+  const dl = (id: string, date: string, kind: Deadline["kind"], to: string): Deadline => ({ id, date, kind, app: to, title: B("x", "x") });
+  const dr = ledger(ws({ apps: [...apps, lic], deadlines: [dl("x1", "2026-12-04", "due", visa.id), dl("x2", "2027-03-01", "renewal", lic.id), dl("x3", "2026-12-20", "estimate", llc.id)] }), today);
+  eq(dr.find(r => r.app.id === visa.id)?.days, -5, "a date already past counts, as days late");
+  eq([dr.find(r => r.app.id === lic.id)?.group, dr.find(r => r.app.id === lic.id)?.date], ["done", "2027-03-01"], "an approved license shows its renewal");
+  eq(dr.find(r => r.app.id === llc.id)?.date, undefined, "an estimate is not a deadline");
+  const rk = (k: string) => stepRow({ key: "k", app: visa, kind: k as never, unblocks: [], opening: false, empty: 3, doc: { id: "c", label: B("Signed lease", "已签租约") } });
+  eq(rk("upload").now.en, "Upload the signed lease", "an upload names the document");
+  eq(rk("answer").now.en, "Answer 3 questions", "answers say how many");
+  ok(["approve", "pay", "upload", "answer", "go", "start", "specialist"].every(k => rk(k).now.en.length <= 44 && rk(k).act.en.length <= 14), "every step's line and button stay short");
+  // a row never says one thing twice: Odelia's row read "Odelia is preparing it" over "Odelia is finishing it" (Dec 9)
+  const busy = app("x-busy", "Employer payroll tax registration", "雇主工资税登记", "draft", { next: B("Odelia is finishing it. No fee", "Odelia 正在完成填写，无需费用") });
+  const or = ledger(ws({ apps: [...apps, busy] }), today).find(r => r.app.id === busy.id)!;
+  eq([or.group, or.now.en, or.why?.en], ["odelia", "Odelia is finishing it", "Then you approve it"], "Odelia's row: what she is doing, then what comes to the owner");
+  const twice = (r: { now: { en: string }; why?: { en: string } }) => !!r.why && /^odelia\b/i.test(r.now.en) && /^odelia\b/i.test(r.why.en);
+  ok(!ledger(ws({ apps: [...apps, busy] }), today).some(twice), "no row says what Odelia does twice");
+  const card = stepRow({ key: "k", app: handler, kind: "staff", unblocks: [], opening: false, empty: 0, person: true, doc: { id: "p1", label: B("C. Ortiz", "C. Ortiz") } });
+  eq([card.now.en, card.why?.en, card.act.en], ["C. Ortiz must get their own card", "Upload it once they have it", "Upload"], "a staff card names who gets it, and the owner's part");
+  // filed: next year's renewal is not its date (the sample's tax certificate under review read "Dec 7, 2027"), and the
+  // line under it says when the agency should decide; a long typical time is left out, not cut off
+  const btc = app("x-btc", "Business Tax Certificate", "营业税证书", "review", { est: B("If you pay during registration, the account activates in 2 to 3 business days; otherwise the invoice is mailed within 5 to 10 business days.", "登记时付款的，账户在 2 至 3 个工作日内激活；否则账单在 5 至 10 个工作日内寄出。") });
+  const filedRows = (dls: Deadline[]) => ledger(ws({ apps: [...apps, btc], deadlines: dls }), today).find(r => r.app.id === btc.id)!;
+  const fr = filedRows([dl("b1", "2026-12-21", "estimate", btc.id), dl("b2", "2027-12-07", "renewal", btc.id)]);
+  eq([fr.group, fr.date, fr.now.en, fr.why?.en, fr.why?.zh], ["agency", undefined, "The agency is reviewing it", "Decision expected Dec 21", "预计12月21日出结果"], "a filed license: no date of its own, and when the agency should decide");
+  eq(filedRows([dl("b1", "2026-12-01", "estimate", btc.id)]).why?.en, "Decision was expected Dec 1", "a decision past its expected date says so");
+  eq(filedRows([]).why, undefined, "with no expected date, a typical time too long for one line is left out");
+  ok(ledger(ws(), today).every(r => !r.why || r.why.en.length <= 60), "no row's second line runs past a short line", ledger(ws(), today).filter(r => r.why && r.why.en.length > 60).map(r => r.why!.en));
+}
 
 console.log(`\nturn: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
