@@ -735,6 +735,7 @@ Of the 371 forms filed on an agency portal, who makes the account when the busin
 | Los Angeles County | Air quality permit for equipment (Permit to Construct) (`scaqmd-permit-lac`) | Not researched yet. |  |
 | Orange County, CA | Air quality permit for equipment (Permit to Construct) (`scaqmd-permit-orc`) | Not researched yet. |  |
 | NC | Air quality permit for a plant's emitting equipment (`nc-air-permit`) | Not researched yet. |  |
+| NC | Stormwater permit for a furniture plant (NCG180000) (`nc-ncg18`) | Not researched yet. |  |
 | California | Hazardous materials business plan (`ca-hmbp`) | Not researched yet. |  |
 | City of Las Vegas | Building permit for the build-out (`lv-building`) | "Only a Nevada licensed contractor may obtain a building permit for commercial construction." | [page](https://www.lasvegasnevada.gov/Business/Permits-Licenses/Building-Permits) (2026-10-24) |
 | Arizona | Workers' compensation insurance (`az-workers-comp`) | Not researched yet. |  |
