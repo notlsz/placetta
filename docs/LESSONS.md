@@ -7071,3 +7071,22 @@ that the state licenses at retail other than alcohol. No need named tobacco or v
 - Not covered yet: New York City's electronic cigarette retail dealer licence, and the county and city tobacco permits
   of San Francisco, Los Angeles, Chicago and others; tobacco and vapor licences abroad; a convenience store or gas
   station, which may well sell cigarettes, isn't asked; a hookah or cigar lounge still gets a bar's alcohol steps.
+
+## 2026-12-09: the tobacco change added ten forms, and its guide dates, sitemaps and form counts weren't rebuilt
+
+**What happened.** PR 162 added ten state tobacco and vapor forms. They appear on the state hub and form pages, so the
+guides changed, and the library's form count went from 1,441 to 1,451. The PR's `app` check failed at "Generated site
+files": `scripts/guides-dates.json` was stale. `npm run test:seo` would have failed next on `site/llms.txt` and the
+pages that state the count. The same mistake is in this file twice already (2026-12-04 and the one beside it).
+
+**Why.** The session that made it has no `node_modules`, so `npm run guides` (esbuild) can't run there, and it pushed
+without the generated files rather than finding another way to build them.
+
+**Rules.**
+- Any change to a form, a need or a plan row can change a guide page. Rebuild before every push, not only when a guide's
+  words are the point of the change.
+- Without esbuild, the guides build runs under Node's type stripping: `GUIDES_PIN=1 node --experimental-transform-types
+  --import <a .ts loader> scripts/build-guides.mts`, then `node scripts/hant.mjs` and `node scripts/seo/build.mjs`. The
+  pages are about 800 MB, so build in a worktree on `/dev/shm` and copy back only the tracked files that changed
+  (`scripts/guides-dates.json`, `scripts/seo/dates.json`, the sitemaps, `site/llms.txt` and the pages that state the
+  form count). Built this way, `scripts/guides-dates.json` matched the one CI built byte for byte.
