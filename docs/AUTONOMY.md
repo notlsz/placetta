@@ -45,9 +45,12 @@ item in a row on one axis, one focus per screen).
 
 1. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
    with their condition. Tables outside are done in every city the library holds a form for (`life-outdoor`), and New
-   York City's Place of Assembly certificate at 75 or more inside (`life-assembly`, nyc-paco, 2026-12-09). Next: live
-   entertainment and valet (Los Angeles Police Commission), grease and wastewater (Los Angeles Sanitation, San Francisco
-   and San José), and San Francisco's change of use when the space wasn't a restaurant.
+   York City's Place of Assembly certificate at 75 or more inside (`life-assembly`, nyc-paco, 2026-12-09), and San
+   Francisco's grease capturing equipment for a kitchen that cooks (`sf-grease-*` in src/forms/kinds.ts, 2026-12-09).
+   Next: live entertainment and valet (Los Angeles Police Commission), San Francisco's change of use when the space
+   wasn't a restaurant, and grease in Los Angeles and San José: LA Sanitation's site refuses curl (403) and no FOG page
+   of its was found by search on Dec 9 (read it in a browser); San José's food service page (Environmental Services)
+   names records inspectors ask for but no equipment or permit requirement, so nothing is said there until a page does.
 2. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
 3. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
@@ -84,6 +87,17 @@ item in a row on one axis, one focus per screen).
     day and make it the same kind of condition.
 
 ## Log
+
+- 2026-12-09 09:00 UTC, autonomy builder: grease in San Francisco (item 1, its grease part). A restaurant there no
+  longer has to find out by itself that a kitchen that cooks must install a grease trap or interceptor under the FOG
+  Control Ordinance: its plan states it, quoted from the SFPUC's own page (read through curl and found again by
+  proof-read.py that day), and a tea shop, coffee shop or bakery hears it turns on whether its kitchen cooks
+  (`sf-grease-restaurant`, `sf-grease-drinks`, withheld past 90 days unread). Before: 0 grease lines in a San Francisco
+  food plan; after: 1. Tests: 5 checks in test:plan, which fail without it. The run's two-entry re-read shrank the proof
+  log by 363 entries (one of each pair quoting the same sentence; caught by git diff before any commit): proof-read.py
+  now hands the merge the log as read, with an end-to-end property in test:lessons and a lesson. Score 9.0 against
+  Harvey's and Legora's checklists (the rule, its condition and its source): Los Angeles and San José are still unsaid,
+  Los Angeles because its page couldn't be read today.
 
 - 2026-12-09 05:00 UTC, autonomy builder: a dining room for 75 in New York City (item 1, its assembly part). A
   restaurant there no longer has to find out by itself that a large room takes the Department of Buildings' own

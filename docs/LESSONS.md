@@ -5811,6 +5811,25 @@ entry in the log and the checks; a full read drops what left the library" (fails
 - After any re-read, look at `git diff --stat` on `proof-log.json` and `proofChecks.json`: a new proof adds about ten
   lines to one and one line to the other.
 - A quote is under 25 words (`test:invariants`); cut the sentence at its condition, not mid-clause.
+## 2026-12-09 (evening): the merged re-read still lost 363 entries, one of each pair quoting the same sentence (caught before any commit)
+
+**What happened.** The autonomy builder read its two new proofs (San Francisco's grease page, `kind:sf-grease-*`) with
+`proof-read.py` against the real files, as the lesson above says. `git diff --stat` showed the log 4,253 lines shorter:
+2,443 entries became 2,080. Committed, 363 ids (a form and a kind's note quoting one sentence, a form and its fee, a
+life item and the form it is) would have lost their entry in the log.
+
+**Why.** The morning's fix merged the right way but was handed the wrong list: `main` kept the old log as a dict keyed by
+page and sentence, so every pair sharing one sentence was already one entry before `merged` saw it. The property tested
+`merged` alone, with a log in which no two entries shared a sentence, so it held.
+
+**The guard.** `main` hands `merged` the old log as read from disk, and `merged` keys entries by id, page and sentence.
+`test:lessons`: "re-read: a read of one proof, run for real, keeps every entry of the log, two ids quoting one sentence
+included" runs the script end to end on a temporary log (fails at the morning's version: 11 entries of 12).
+
+**Rules.**
+- A property for a script's guard runs the script the way it is run, not only the function the fix touched.
+- The rule above stands, with a number: a new proof adds one entry; any other change in the entry count is a loss.
+
 ## 2026-12-09: Finances' foot row sat half under the chat bar on every desktop screen, and two cards were cut by 12px
 
 **What happened.** At 1280×800 and 1440×900 the three cards along the foot of Finances' start showed only a strip
@@ -6235,3 +6254,19 @@ Mongolia, the Indian Ocean, New Jersey). It read a nationality word before askin
 - A country's name written before the city it is in is a street's, and the city's country wins.
 - The visa reader and the place reader share one list of names that hold a country's (`HOLDS_A_COUNTRY`,
   `src/geo/allCountries.ts`), and a nationality word that opens the country's name the question names is that place.
+## 2026-12-09: Odelia's server function sat at its size limit while its bundle said 97 KB were left
+
+**What happened.** The states fix (PR 142) added about 5 KB to `agent-run/agent.js`, and CI's function-size check
+failed: agent-run measured over 4.6 MB, the line kept below Supabase's 5 MB. Main was already at 4.60 MB. The build's
+own warning read "3.90 MB: 97 KB left of the 4 MB budget", because that budget counts the bundle alone, and agent-run
+carries about 0.9 MB of its own files beside it. `src/licenses/major.ts` (66 KB) was the one large table left as code,
+for its 88 patterns alone.
+
+**Why.** The packer (2026-12-04) took only values JSON can carry, so a table with a single pattern in it stayed code,
+and nothing said so.
+
+**Rules.**
+- The build packs a table's patterns too: each as its source and flags, made again on load, checked to read back as
+  itself. A pattern used in two rows, or one that keeps state between matches (`g`, `y`), keeps the table as code.
+- Agent-run's room is the 4.6 MB of `scripts/function-size.mjs`, not the bundle's 4 MB: about 3.7 MB of bundle with
+  agent-run's own files beside it. Read the functions job's agent-run line before adding to the server copy.

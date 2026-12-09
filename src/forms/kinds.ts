@@ -69,6 +69,10 @@ const VA_MOU = "https://www.vdh.virginia.gov/content/uploads/sites/20/VDH-VDACS-
 const MDA = "https://www.mda.state.mn.us/food-feed/food-licenses";
 const MARICOPA = "https://listos.maricopa.gov/DocumentCenter/View/44074/Permit-Type-Class-and-Inspection-Frequency-PDF";
 const NYC_GREASE = "https://ht.nyc-business.nyc.gov/nycbusiness/description/grease-interceptor-information";
+/** The San Francisco Public Utilities Commission's FOG control page (sf-grease-*), read 2026-12-09. */
+const SF_FOG = "https://www.sfpuc.gov/programs/pretreatment-program/fats-oils-grease-fog-control";
+const SF_FOG_QUOTE = "establishments that cook food, and therefore have grease in their wastewater discharges, to install grease capturing equipment (i.e. traps or interceptors).";
+const P9 = (read: string, quote: string) => ({ quote, read, checked: "2026-12-09" });
 // Los Angeles County's retail food plan check page, which now holds its construction guide (read in a browser on 2026-12-09)
 const LAC_PLAN_CHECK = "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm";
 
@@ -425,6 +429,26 @@ export const KIND_FACTS: KindFact[] = [
       "纽约市要求产生并排放油脂的企业安装隔油器，列举的例子是餐厅和食品加工场所。您的店是否需要，取决于后厨制作什么；由持证水管工确定规格。"),
     agency: B("NYC Department of Environmental Protection", "纽约市环境保护局"),
     proof: P(NYC_GREASE, "like a restaurant, food processing establishment, hospital or day care and senior center, you need a grease interceptor."),
+  },
+
+  /* ------------------------------------------------ San Francisco ------------------------------------------------ */
+  // grease (docs/AUTONOMY.md item 1, its grease part): the Public Utilities Commission's FOG page, read through curl and
+  // again word for word by proof-read.py on 2026-12-09. The condition is the page's own: a kitchen that cooks food.
+  {
+    id: "sf-grease-restaurant", kinds: ["restaurant"], where: "SF", about: "building", level: "city",
+    title: B("A kitchen that cooks needs grease capturing equipment", "烹饪的后厨须安装油脂收集设备"),
+    text: B("San Francisco requires restaurants that cook food to install grease capturing equipment, a trap or an interceptor, under its FOG Control Ordinance. The Public Utilities Commission's wastewater inspector visits, assigns the kitchen a FOG discharger category (1, 2 or 3) and says what it must install.",
+      "旧金山依据其油脂控制条例，要求烹饪食物的餐厅安装油脂收集设备（隔油池或隔油器）。公用事业委员会的污水检查员会上门检查，为后厨评定油脂排放类别（1、2 或 3），并告知须安装什么设备。"),
+    agency: B("San Francisco Public Utilities Commission", "旧金山公用事业委员会"),
+    proof: P9(SF_FOG, SF_FOG_QUOTE),
+  },
+  {
+    id: "sf-grease-drinks", kinds: ["tea", "coffee", "bakery"], where: "SF", about: "building", level: "city",
+    title: B("Grease capturing equipment depends on whether the kitchen cooks", "是否须安装油脂收集设备取决于后厨是否烹饪"),
+    text: B("San Francisco requires grease capturing equipment of food businesses that cook food, since their wastewater carries grease. Whether your shop needs it turns on whether its kitchen cooks; the Public Utilities Commission's wastewater inspector assigns the category that says what to install.",
+      "旧金山要求烹饪食物的餐饮企业安装油脂收集设备，因为其污水含有油脂。您的店是否需要，取决于后厨是否烹饪；由公用事业委员会的污水检查员评定类别并告知须安装什么。"),
+    agency: B("San Francisco Public Utilities Commission", "旧金山公用事业委员会"),
+    proof: P9(SF_FOG, SF_FOG_QUOTE),
   },
 
   /* ------------------------------------------------ California ------------------------------------------------ */
