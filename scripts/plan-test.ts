@@ -249,4 +249,13 @@ import { officialSource } from "./eval/official";
   eq(previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" }).also.some(a => a.id === "life-assembly"), false, "not said where the library holds no such certificate");
   eq(previewPlan("Retail store", "New York, NY", "2027-04-01", { today: "2026-12-09" }).also.some(a => a.id === "life-assembly"), false, "a shop isn't told about a dining room's certificate");
   eq(previewPlan("Restaurant", "New York, NY", "2027-04-01", { today: "2027-06-01" }).also.find(a => a.id === "life-assembly")?.verified, false, "past 90 days unread, the line abstains (fail closed)");
+  // a furniture plant is a factory (Dec 9): until then "furniture factory" took the furniture brand's path and got none of
+  // a plant's air or stormwater filings, in North Carolina or Los Angeles; a furniture brand or "manufacturer" still doesn't
+  const plant = (where: string, what = "Furniture factory") => previewPlan(what, where, "2027-04-01", { today: "2026-12-09", imports: true, manufactures: true });
+  const ncPlant = plant("Charlotte, NC"), laPlant = plant("Los Angeles, CA");
+  eq(["nc-air-permit", "nc-ncg18"].map(id => ncPlant.apps.some(a => a.official === id)), [true, true], "a furniture factory in North Carolina: the air permit and NCG180000, the furniture plants' stormwater permit");
+  eq(["scaqmd-permit-lac", "ca-igp"].map(id => laPlant.apps.some(a => a.official === id)), [true, true], "a furniture factory in Los Angeles: South Coast AQMD's permit to construct and the industrial stormwater permit");
+  eq(["us-tsca-label", "ca-carb-composite", "ca-tb117-label"].map(id => laPlant.facts.some(f => f.id === id)), [true, true, true], "a furniture factory keeps its products' label facts (TSCA Title VI, CARB's composite wood label, TB 117-2013)");
+  eq(plant("Charlotte, NC", "Furniture brand").apps.some(a => a.official === "nc-ncg18" || a.official === "nc-air-permit"), false, "a furniture brand gets no plant permits");
+  eq(previewPlan("Factory", "Charlotte, NC", "2027-04-01", { today: "2026-12-09" }).apps.some(a => a.official === "nc-ncg18"), false, "NCG180000 is the furniture plants' permit, not every factory's");
 }

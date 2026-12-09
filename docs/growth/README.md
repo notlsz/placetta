@@ -12,6 +12,7 @@ then the doc.
 | [MARKETS.md](MARKETS.md) | All 100 markets in one table: wave, score, incumbent, who may file, status | A market moves wave or status |
 | [markets/](markets/) | One file per market we work on: incumbent, gate, channel, payment, moves, log | Anything is learned about that market |
 | [markets/_TEMPLATE.md](markets/_TEMPLATE.md) | The shape every market file follows | Never without updating every market file |
+| [FURNITURE.md](FURNITURE.md) | Selling to furniture makers entering the US: who buys, what the product covers, prospects and channels | Before any furniture outreach |
 | [VISIBILITY.md](VISIBILITY.md) | Where the site stands in search and in the assistants, how to re-measure, what waits on the founder | Monthly, and after any change to the guides' structure |
 | [research/](research/) | The founder's source research (cases, evidence, draft). Read-only | New research arrives (add a file, don't edit old ones) |
 

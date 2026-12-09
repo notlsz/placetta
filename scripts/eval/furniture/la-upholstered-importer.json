@@ -311,6 +311,15 @@
    "required": true
   },
   {
+   "key": "ca-carb-composite",
+   "match": "^ca-carb-composite$",
+   "source": "https://ww2.arb.ca.gov/sites/default/files/classic/toxics/compwood/fabricatorfacts.pdf",
+   "quote": "Fabricators must label all finished goods produced for the California market to indicate they are made with complying products.",
+   "read": "2026-12-08",
+   "required": true,
+   "why": "CARB applies the composite wood rule to importers and retailers of finished goods sold in California, as well as fabricators."
+  },
+  {
    "key": "ca-prop65-furniture",
    "match": "^ca-prop65-furniture$",
    "source": "https://www.p65warnings.ca.gov/sites/default/files/downloads/factsheets/furniture_products_fact_sheet.pdf",
