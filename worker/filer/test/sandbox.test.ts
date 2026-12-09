@@ -110,6 +110,19 @@ test("alerts and confirms are dismissed, popups closed, and each is in the filin
   }
 });
 
+// DIAGNOSTIC (draft PR only, never merged): the popup run ends needs_you now and then since 2026-12-09; run it many
+// times and print each run's log when it does, to find the step that stops it.
+test("DIAGNOSTIC: the popup run, many times", async () => {
+  let bad = 0;
+  for (let i = 0; i < 16; i++) {
+    const p = await portal({ hostile: "popup" }), store = new Mem(), w = watched();
+    const r = await worker(store, new Scripted(), p.url, { open: w.open }).run(store.f);
+    if (r?.kind !== "submitted") { bad++; console.log("POPUPRUN", i, r?.kind, JSON.stringify(store.f.agent_log.map((e) => [e.kind, e.en, e.ref]))); }
+  }
+  console.log("POPUPRUNS 16 bad", bad);
+  assert.equal(bad, 0);
+});
+
 test("a file: link the model asks to click is refused, and the run carries on", async () => {
   const p = await portal({ hostile: "fileLink" }), store = new Mem(), m = new Scripted();
   // after signing in, the model tries the file: link first
