@@ -4,7 +4,7 @@
 // person presses Start, so the first screen already shows the plan. Each row is marked preview; Odelia verifies it
 // against the agency's current source when the plan starts (src/live.ts), keeping the ids.
 // Pure functions: Root.tsx writes the result into the new workspace; the tests call it directly.
-import { worldPlaces } from "../forms/world";
+import { usTerritory, worldPlaces } from "../forms/world";
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
@@ -144,12 +144,17 @@ export const stateName = (code: string): { en: string; zh: string } | undefined 
 /** The two-letter state in "Flushing, NY", "Columbus, Ohio 43215" or "俄亥俄州哥伦布". */
 export function stateOf(where: string): string | undefined {
   const t = where.trim();
+  // a US territory is in no state: "Florida, Puerto Rico" is a town there (src/forms/world.ts, usTerritory)
+  if (usTerritory(t)) return undefined;
   const m = /,\s*([A-Za-z]{2})\.?(\s+\d{5}(-\d{4})?)?\s*$/.exec(t);
   if (m && STATES[m[1].toUpperCase()]) return m[1].toUpperCase();
   const w = t.toLowerCase();
   if (/district of columbia|washington,?\s*d\.?c\b|华盛顿特区/.test(w)) return "DC";
-  for (const [code, s] of Object.entries(STATES)) if (code !== "DC" && (new RegExp(`\\b${s.en.toLowerCase()}\\b`).test(w) || t.includes(s.zh))) return code;
-  return undefined;
+  const hits = Object.entries(STATES).filter(([code, s]) => code !== "DC" && (new RegExp(`\\b${s.en.toLowerCase()}\\b`).test(w) || t.includes(s.zh)));
+  // a state whose name is only part of another's named here isn't named: "West Virginia" holds Virginia, 阿拉斯加州 and
+  // 内布拉斯加州 hold 加州 (until 2026-12-09 each was read as the shorter one)
+  const own = hits.filter(([, s]) => !hits.some(([, o]) => o !== s && (o.en.toLowerCase().includes(s.en.toLowerCase()) || o.zh.includes(s.zh))));
+  return (own[0] ?? hits[0])?.[0];
 }
 /** The city in "Flushing, NY 11354" or "100 W Main St, Alhambra, CA 91801" (never the street). */
 const cityOf = (where: string) => { const c = usPlace(where).city; if (c) return c; const first = where.split(",")[0].replace(/\d{5}(-\d{4})?/g, "").trim(); return /^\d/.test(first) ? "" : first; };

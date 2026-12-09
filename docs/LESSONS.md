@@ -6538,3 +6538,112 @@ part, and `namedIn` reads a province's code only as a part beside another part (
   town of its own and stays the city's.
 - Taking a city's name out of a place leaves a part behind, so what follows it is still read as a part of its own.
 - A fix for how one country's places are read is checked abroad too, the same day.
+## 2026-12-09: Columbus, Georgia was given Columbus, Ohio's steps
+
+**What happened.** A US state written out in full was read only as the last part after a comma, and even then it didn't
+stop a listed city of the same name in another state. "Columbus, Georgia" got Ohio's LLC, vendor's license and
+unemployment account and Columbus, Ohio's plan review beside Georgia's; "Arlington, Texas" got Arlington, Virginia's
+steps, "Henderson, Kentucky" Henderson, Nevada's, "Miami, Oklahoma" the City of Miami's: every listed US city written
+with another state in full, 2,800 spellings. A state named any other way ("Kentucky", "a shop in Kentucky", "Kentucky,
+USA", "Louisville Kentucky") got none of its steps for 31 states, though the place suggestions offer every state alone.
+And a street named for a state took the state: "Calle Colorado 12, Mexico City" was planned in Colorado, "Avenida
+Florida 500, Buenos Aires" in Florida, "Virginia Water, Surrey, UK" and "Florida, Uruguay" in the United States. A state
+whose name holds another's was read as the shorter: "West Virginia" as Virginia in the plan's own state reader,
+西弗吉尼亚州 as Virginia, 阿拉斯加州 and 内布拉斯加州 (Alaska, Nebraska) as California, whose Chinese name 加州 is inside
+theirs.
+
+**Why.** Only 19 states had a name the place reader looked for; the rest were left to a reader that wants the state last
+after a comma. The city lookup checked the state only when it was written as a two-letter code, so the fix of
+2026-12-06 ("Phoenix, OR", "Miami, OK") never covered "Phoenix, Oregon". And a state's name counted wherever it stood,
+in a street or before another country's name.
+
+**Rules.**
+- Every state is read by its name, however it is written; a city named for a state is that city ("Kansas City",
+  "Michigan City", "Missouri City"), and Washington alone is read as neither until it says which.
+- The state a place says it is in, written out or as a code, rules out a listed city of the same name in another state.
+- A state's name in a street ("Calle Colorado", "Michigan Ave", "Avenue du Maine") or before another country's name
+  ("Florida, Uruguay") is not the state.
+- Where one place's name holds another's, in any language, the longer name is read first: the same rule as towns.
+- A place reader is checked against every way a person writes the same place (alone, after "in", with "USA", with and
+  without a comma), not only the way the test data writes it.
+
+## 2026-12-09: Jersey, Gibraltar and the BVI were planned as the United States, and a visa for New Mexico as Mexico's
+
+**What happened.** Thirteen places with their own company law, tax and licences were on no list: Jersey, Guernsey,
+the Isle of Man, Gibraltar, the British Virgin Islands, Turks and Caicos, Sint Maarten, the Caribbean Netherlands,
+the Faroe Islands, Greenland, the Falklands, French Polynesia and New Caledonia. Each was read as the United States, so
+a restaurant in St Helier was told to get an IRS employer number, and "Restaurant in Jersey" or 在泽西岛开餐厅 started
+no account. A street named for a country took the country: "Plaza Mexico, Madrid" was planned in Mexico, "Avenida
+Brasil, Lisboa" in Brazil, "Via Romania 5, Roma" in Romania, "Canada Water, London" in Canada. And the visa reader
+answered "a work visa for New Mexico" (or Albuquerque, New Mexico, or 新墨西哥州) with Mexico's routes, and "work in
+French Polynesia" or "the British Virgin Islands" with nothing: "French" and "British" were taken for the employee's
+nationality, which left "Polynesia" and "Virgin Islands", names of nowhere.
+
+**Why.** The country list was built from the countries the runtime and the visa library name, and territories are
+neither. The place reader looked for a country's name anywhere in the text before the city, and the visa reader kept
+its own copy of the country names without the place reader's list of names that hold a country's (New Mexico, Inner
+Mongolia, the Indian Ocean, New Jersey). It read a nationality word before asking whether that word began a place.
+
+**Rules.**
+- A place with its own laws is on the country list with its own currency, even when another country governs it.
+  Jersey's name inside New Jersey's (Jersey City, the Jersey Shore, North and South Jersey) is New Jersey, and
+  American Samoa is not Samoa (it was read as Samoa, a foreign country's rules for a US territory).
+- A country's name written before the city it is in is a street's, and the city's country wins.
+- The visa reader and the place reader share one list of names that hold a country's (`HOLDS_A_COUNTRY`,
+  `src/geo/allCountries.ts`), and a nationality word that opens the country's name the question names is that place.
+## 2026-12-09: "Charlotte Amalie, USVI" was planned in North Carolina, and "Florida, Puerto Rico" in Florida
+
+**What happened.** The US territories were read as the United States, which they are, but a town there took the first
+listed city or state its name held. Charlotte Amalie, the capital of the US Virgin Islands, was planned as Charlotte,
+North Carolina, with North Carolina's LLC form, sales tax and unemployment registration. Florida, a town in Puerto
+Rico, was given Florida's Sunbiz filing, sales tax, food manager and restaurant licence steps.
+
+**Why.** The place reader looks for a listed city, then a state's name, anywhere in the text. A territory is neither,
+so nothing told it that the last part of the address had already said where the place is.
+
+**Rules.**
+- A US territory written last ("…, Puerto Rico", "…, USVI", "…, PR 00731") or first in Chinese (波多黎各圣胡安)
+  settles the place: no listed city or state in the rest of the address is it (`usTerritory`, `src/forms/world.ts`).
+  Its plan holds the federal steps alone until the registry holds the territory's own.
+- A business named for a territory ("Guam Grill, Houston, TX", "Puerto Rico Bakery, Chicago, IL", 波多黎各餐厅, 纽约)
+  is where its address says.
+
+## 2026-12-09: "Osaka", "Busan", "New Delhi" and 新北市 were planned in the United States, and "Porto Alegre" in Portugal
+
+**What happened.** A big city abroad that the registry's list of cities doesn't hold, named without its country, was
+read as a US address. "Restaurant in Osaka", "Busan", "New Delhi", 新北市, "Pune", "Cebu", "Medellín", "Gdańsk" and
+"Accra" got the federal steps alone (an IRS EIN) and started no sign-up. "Porto Alegre" took Porto's steps, in
+Portugal, because the list holds Porto. With the country named ("Osaka, Japan") each was right. In Chinese, 日本大阪
+started an account in a city called 大阪, and 巴西利亚 (Brasília) in one called 利亚.
+
+**Why.** The reader knows a country by its names, and a city only from the registry's list of 155, one per market it
+holds forms for. A city it has never seen names nothing, and a place that names nothing is read as the US.
+
+**Rules.**
+- A big city abroad that no US town goes by places a text in its country and is the city sign-up keeps
+  (`ABROAD_CITIES`, `src/geo/allCountries.ts`). One that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga",
+  "Palermo", "Odessa") waits for its country, as "Paris" does at sign-up.
+- A name that is also a dish, a drink or a word stays out ("Kobe", "Kiev", "Bologna", "Sapporo", "Cali"), and so does
+  a Chinese name that sits inside everyday words (台中 in 平台中, 京都 in 北京都).
+- A city's Chinese name is read out before its country's (日本大阪 is Osaka, 巴西利亚 is Brasília), and what is left
+  beside it is a business word, not another city (日本大阪烧 is a dish).
+
+## 2026-12-09: Odelia's server function sat at its size limit while its bundle said 97 KB were left
+
+**What happened.** The states fix (PR 142) added about 5 KB to `agent-run/agent.js`, and CI's function-size check
+failed: agent-run measured over 4.6 MB, the line kept below Supabase's 5 MB. Main was already at 4.60 MB. The build's
+own warning read "3.90 MB: 97 KB left of the 4 MB budget", because that budget counts the bundle alone, and agent-run
+carries about 0.9 MB of its own files beside it. `src/licenses/major.ts` (66 KB) was the one large table left as code,
+for its 88 patterns alone.
+
+**Why.** The packer (2026-12-04) took only values JSON can carry, so a table with a single pattern in it stayed code,
+and nothing said so.
+
+**Rules.**
+- The build packs a table's patterns too: each as its source and flags, made again on load, checked to read back as
+  itself. A pattern used in two rows, or one that keeps state between matches (`g`, `y`), keeps the table as code.
+- Agent-run's room is the 4.6 MB of `scripts/function-size.mjs`, not the bundle's 4 MB: about 3.7 MB of bundle with
+  agent-run's own files beside it. Read the functions job's agent-run line before adding to the server copy.
+- A field a row doesn't have is left out, not written as `undefined`: one `renews: undefined` in
+  `src/forms/lifecycle.ts` (74 KB) kept the whole table as code until it came out (agent-run measured 4.56 MB with
+  the patterns packed, 40 KB from the line, the same morning).

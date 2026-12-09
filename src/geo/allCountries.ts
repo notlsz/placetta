@@ -13,14 +13,21 @@ import { WORLD_COUNTRIES } from "../visas/countries.ts";
 
 export type AnyCountry = { code: string; en: string; zh: string; currency: string; names: RegExp };
 
-/** ISO 3166-1 alpha-2, with its ISO 4217 currency. The United States is not here: it is the reader's own default. */
+/** ISO 3166-1 alpha-2, with its ISO 4217 currency. The United States is not here: it is the reader's own default.
+ *  The last line is the territories with their own registries, courts and taxes (Jersey, Guernsey, the Isle of Man,
+ *  Gibraltar, the British Virgin Islands, the Faroes, Greenland ...): until 2026-12-09 "St Helier, Jersey" and "Road
+ *  Town, BVI" were planned as the United States. The United States' own territories (Puerto Rico, Guam) are its places;
+ *  France's overseas departments are France, with their own tax rates, and wait for their own reading; St. Martin,
+ *  St. Helena and Montserrat are left out while their names are also places elsewhere (Saint-Martin-d'Hères, St. Helena
+ *  in Napa, Montserrat by Barcelona). */
 const LIST = `AD:EUR AE:AED AF:AFN AG:XCD AI:XCD AL:ALL AM:AMD AO:AOA AR:ARS AT:EUR AU:AUD AW:AWG AZ:AZN BA:BAM BB:BBD BD:BDT BE:EUR BF:XOF BG:EUR BH:BHD BI:BIF BJ:XOF BM:BMD BN:BND BO:BOB BR:BRL BS:BSD BT:BTN BW:BWP BY:BYN BZ:BZD
 CA:CAD CD:CDF CF:XAF CG:XAF CH:CHF CI:XOF CL:CLP CM:XAF CN:CNY CO:COP CR:CRC CU:CUP CV:CVE CW:XCG CY:EUR CZ:CZK DE:EUR DJ:DJF DK:DKK DM:XCD DO:DOP DZ:DZD EC:USD EE:EUR EG:EGP ER:ERN ES:EUR ET:ETB FI:EUR FJ:FJD FM:USD FR:EUR
 GA:XAF GB:GBP GD:XCD GE:GEL GH:GHS GM:GMD GN:GNF GQ:XAF GR:EUR GT:GTQ GW:XOF GY:GYD HK:HKD HN:HNL HR:EUR HT:HTG HU:HUF ID:IDR IE:EUR IL:ILS IN:INR IQ:IQD IR:IRR IS:ISK IT:EUR JM:JMD JO:JOD JP:JPY KE:KES KG:KGS KH:KHR KI:AUD
 KM:KMF KN:XCD KP:KPW KR:KRW KW:KWD KY:KYD KZ:KZT LA:LAK LB:LBP LC:XCD LI:CHF LK:LKR LR:LRD LS:LSL LT:EUR LU:EUR LV:EUR LY:LYD MA:MAD MC:EUR MD:MDL ME:EUR MG:MGA MH:USD MK:MKD ML:XOF MM:MMK MN:MNT MO:MOP MR:MRU MT:EUR MU:MUR
 MV:MVR MW:MWK MX:MXN MY:MYR MZ:MZN NA:NAD NE:XOF NG:NGN NI:NIO NL:EUR NO:NOK NP:NPR NR:AUD NZ:NZD OM:OMR PA:PAB PE:PEN PG:PGK PH:PHP PK:PKR PL:PLN PS:ILS PT:EUR PW:USD PY:PYG QA:QAR RO:RON RS:RSD RU:RUB RW:RWF SA:SAR
 SB:SBD SC:SCR SD:SDG SE:SEK SG:SGD SI:EUR SK:EUR SL:SLE SM:EUR SN:XOF SO:SOS SR:SRD SS:SSP ST:STN SV:USD SY:SYP SZ:SZL TD:XAF TG:XOF TH:THB TJ:TJS TL:USD TM:TMT TN:TND TO:TOP TR:TRY TT:TTD TV:AUD TW:TWD TZ:TZS UA:UAH
-UG:UGX UY:UYU UZ:UZS VA:EUR VC:XCD VE:VES VN:VND VU:VUV WS:WST XK:EUR YE:YER ZA:ZAR ZM:ZMW ZW:ZWG`.split(/\s+/).map(x => x.split(":") as [string, string]);
+UG:UGX UY:UYU UZ:UZS VA:EUR VC:XCD VE:VES VN:VND VU:VUV WS:WST XK:EUR YE:YER ZA:ZAR ZM:ZMW ZW:ZWG
+BQ:USD FK:FKP FO:DKK GG:GBP GI:GIP GL:DKK IM:GBP JE:GBP NC:XPF PF:XPF SX:XCG TC:USD VG:USD`.split(/\s+/).map(x => x.split(":") as [string, string]);
 
 /** The name shown where CLDR's is not the everyday one, and the other names people type. */
 const SHOWN: Record<string, string> = { HK: "Hong Kong", MO: "Macau", CD: "DR Congo", CG: "Republic of the Congo", MM: "Myanmar", BA: "Bosnia and Herzegovina", TT: "Trinidad and Tobago", AG: "Antigua and Barbuda",
@@ -34,6 +41,8 @@ const ALSO: Record<string, string[]> = {
   MD: ["moldova", "摩尔多瓦"], BN: ["brunei", "文莱"], VN: ["vietnam", "viet nam", "越南"], BA: ["bosnia and herzegovina", "bosnia & herzegovina", "bosnia", "波黑", "波斯尼亚"], TT: ["trinidad and tobago", "trinidad & tobago", "trinidad"],
   AG: ["antigua and barbuda", "antigua & barbuda", "antigua"], KN: ["saint kitts and nevis", "st. kitts and nevis", "st kitts and nevis", "st kitts", "saint kitts"], LC: ["saint lucia", "st. lucia", "st lucia"],
   VC: ["saint vincent and the grenadines", "st. vincent and the grenadines", "st vincent", "saint vincent"], ST: ["sao tome and principe", "sao tome"], FM: ["micronesia", "密克罗尼西亚"], GM: ["gambia", "the gambia", "冈比亚"], BS: ["bahamas", "the bahamas", "巴哈马"],
+  VG: ["british virgin islands", "bvi", "b.v.i.", "tortola"], TC: ["turks and caicos", "turks & caicos"], SX: ["sint maarten", "st maarten", "st. maarten", "saint maarten"], PF: ["french polynesia", "tahiti", "大溪地"],
+  BQ: ["caribbean netherlands", "bonaire", "sint eustatius"], FO: ["faroe islands", "faroes", "faroe"], FK: ["falkland islands", "falklands"], JE: ["jersey", "bailiwick of jersey"], GG: ["guernsey", "bailiwick of guernsey"],
   HK: ["hong kong", "香港", "kowloon", "九龙", "九龍"], MO: ["macau", "macao", "澳门", "澳門"], TW: ["taiwan", "台湾", "臺灣", "台灣", "taipei", "台北"], CN: ["china", "mainland china", "prc", "中国", "中國", "大陆", "内地"], XK: ["kosovo", "科索沃"],
   // Georgia is also a US state: the country only by its cities, its Chinese name, or said outright
   GE: ["tbilisi", "batumi", "kutaisi", "republic of georgia", "georgia (country)", "格鲁吉亚", "第比利斯"], JO: ["jordan", "amman", "约旦"], LB: ["lebanon", "beirut", "黎巴嫩"], NL: ["netherlands", "the netherlands", "holland", "荷兰"],
@@ -41,11 +50,51 @@ const ALSO: Record<string, string[]> = {
   GQ: ["equatorial guinea", "赤道几内亚"], PG: ["papua new guinea", "巴布亚新几内亚"], NE: ["niger", "尼日尔"], NG: ["nigeria", "尼日利亚"], IE: ["ireland", "republic of ireland", "爱尔兰"], IN: ["india", "印度"], ID: ["indonesia", "印度尼西亚", "印尼"],
   MX: ["mexico", "墨西哥"], SA: ["saudi arabia", "saudi", "ksa", "沙特阿拉伯", "沙特"], ZA: ["south africa", "南非"], NZ: ["new zealand", "新西兰", "纽西兰"], AU: ["australia", "澳大利亚", "澳洲"], JP: ["japan", "日本"], SG: ["singapore", "新加坡"], MY: ["malaysia", "马来西亚"],
 };
+/** Big cities abroad that the registry's list of cities (src/forms/world.ts) doesn't hold, by country: each places a
+ *  text in its country and is its city, as the names in CITY_ALIASES below do. Until 2026-12-09 "Osaka", "Busan", "New
+ *  Delhi", 新北市, "Medellín" and "Accra" were read as US addresses (the federal steps, an IRS EIN), and "Porto Alegre" as
+ *  Porto, Portugal. Only names no town in the United States goes by: a bare "Moscow" may be Idaho, "Lima" Ohio, "Delhi"
+ *  New York, "Riga" New York, "Palermo" Maine, "Odessa" Texas, "Calcutta" Ohio, "Bombay" New York and "Madras" Oregon,
+ *  so those wait for their country. Nor a name that is also a dish, a drink or a word ("Kobe", "Kiev", "Bologna",
+ *  "Bordeaux", "Sapporo", "Cali", "Sofia"), nor one that two countries share (Hyderabad, Cartagena, Córdoba, La Paz).
+ *  In Chinese, a name that sits inside everyday words is left out: 台中 (平台中), 京都 (北京都), 桃园, 里加, 塔林. */
+export const ABROAD_CITIES: Record<string, Record<string, string>> = {
+  JP: { osaka: "Osaka", "大阪": "Osaka", kyoto: "Kyoto", yokohama: "Yokohama", "横滨": "Yokohama", "横浜": "Yokohama", nagoya: "Nagoya", "名古屋": "Nagoya", fukuoka: "Fukuoka", "福冈": "Fukuoka" },
+  KR: { busan: "Busan", "釜山": "Busan", incheon: "Incheon", "仁川": "Incheon", daegu: "Daegu", "大邱": "Daegu" },
+  IN: { "new delhi": "New Delhi", "新德里": "New Delhi", mumbai: "Mumbai", "孟买": "Mumbai", bengaluru: "Bengaluru", bangalore: "Bengaluru", "班加罗尔": "Bengaluru", chennai: "Chennai", "金奈": "Chennai",
+    kolkata: "Kolkata", "加尔各答": "Kolkata", pune: "Pune", ahmedabad: "Ahmedabad", gurugram: "Gurugram", gurgaon: "Gurugram", noida: "Noida" },
+  PK: { karachi: "Karachi", "卡拉奇": "Karachi", lahore: "Lahore", "拉合尔": "Lahore", islamabad: "Islamabad", "伊斯兰堡": "Islamabad" },
+  BD: { dhaka: "Dhaka", "达卡": "Dhaka" }, NP: { kathmandu: "Kathmandu", "加德满都": "Kathmandu" }, LK: { colombo: "Colombo", "科伦坡": "Colombo" },
+  VN: { hanoi: "Hanoi", "河内": "Hanoi", "da nang": "Da Nang", "岘港": "Da Nang" },
+  TH: { "chiang mai": "Chiang Mai", "清迈": "Chiang Mai", phuket: "Phuket", "普吉": "Phuket", pattaya: "Pattaya", "芭提雅": "Pattaya" },
+  ID: { surabaya: "Surabaya", bandung: "Bandung", denpasar: "Denpasar" }, PH: { cebu: "Cebu", "宿务": "Cebu", "quezon city": "Quezon City", davao: "Davao" },
+  MY: { "johor bahru": "Johor Bahru", penang: "Penang", "槟城": "Penang" },
+  TW: { taichung: "Taichung", "台中市": "Taichung", tainan: "Tainan", "台南市": "Tainan", hsinchu: "Hsinchu", "新竹": "Hsinchu", taoyuan: "Taoyuan", "new taipei": "New Taipei", "新北市": "New Taipei" },
+  IR: { tehran: "Tehran", "德黑兰": "Tehran" }, IQ: { baghdad: "Baghdad", "巴格达": "Baghdad", erbil: "Erbil" }, AF: { kabul: "Kabul", "喀布尔": "Kabul" }, SY: { "大马士革": "Damascus" },
+  GH: { accra: "Accra", "阿克拉": "Accra" }, ET: { "addis ababa": "Addis Ababa", "亚的斯亚贝巴": "Addis Ababa" }, TZ: { "dar es salaam": "Dar es Salaam", "达累斯萨拉姆": "Dar es Salaam" },
+  UG: { kampala: "Kampala", "坎帕拉": "Kampala" }, RW: { kigali: "Kigali", "基加利": "Kigali" }, NG: { abuja: "Abuja", "阿布贾": "Abuja" }, SN: { dakar: "Dakar", "达喀尔": "Dakar" }, AO: { luanda: "Luanda", "罗安达": "Luanda" },
+  ZA: { "cape town": "Cape Town", "开普敦": "Cape Town", durban: "Durban", "德班": "Durban", pretoria: "Pretoria", "比勒陀利亚": "Pretoria" }, TN: { tunis: "Tunis" }, SD: { khartoum: "Khartoum", "喀土穆": "Khartoum" },
+  ZW: { harare: "Harare", "哈拉雷": "Harare" }, ZM: { lusaka: "Lusaka", "卢萨卡": "Lusaka" }, CI: { abidjan: "Abidjan", "阿比让": "Abidjan" },
+  MA: { marrakech: "Marrakech", marrakesh: "Marrakech", "马拉喀什": "Marrakech", rabat: "Rabat", "拉巴特": "Rabat" },
+  CO: { medellin: "Medellín", "麦德林": "Medellín", barranquilla: "Barranquilla" }, EC: { quito: "Quito", "基多": "Quito", guayaquil: "Guayaquil", "瓜亚基尔": "Guayaquil" }, VE: { caracas: "Caracas", "加拉加斯": "Caracas" },
+  PY: { asuncion: "Asunción", "亚松森": "Asunción" },
+  BR: { "rio de janeiro": "Rio de Janeiro", "里约热内卢": "Rio de Janeiro", brasilia: "Brasília", "巴西利亚": "Brasília", "belo horizonte": "Belo Horizonte", recife: "Recife", "porto alegre": "Porto Alegre",
+    curitiba: "Curitiba", fortaleza: "Fortaleza", manaus: "Manaus" },
+  HN: { tegucigalpa: "Tegucigalpa" }, NI: { managua: "Managua" }, HT: { "port-au-prince": "Port-au-Prince" },
+  CA: { calgary: "Calgary", "卡尔加里": "Calgary", winnipeg: "Winnipeg", "温尼伯": "Winnipeg", mississauga: "Mississauga" }, AU: { canberra: "Canberra", "堪培拉": "Canberra" },
+  PL: { gdansk: "Gdańsk", "格但斯克": "Gdańsk", wroclaw: "Wrocław", poznan: "Poznań", lodz: "Łódź" }, GR: { thessaloniki: "Thessaloniki", "塞萨洛尼基": "Thessaloniki" },
+  ES: { bilbao: "Bilbao", "毕尔巴鄂": "Bilbao", zaragoza: "Zaragoza" }, FR: { toulouse: "Toulouse", "图卢兹": "Toulouse", lille: "Lille", strasbourg: "Strasbourg", "斯特拉斯堡": "Strasbourg", nantes: "Nantes" },
+  DE: { leipzig: "Leipzig", "莱比锡": "Leipzig" }, RO: { bucharest: "Bucharest", "布加勒斯特": "Bucharest" }, HR: { zagreb: "Zagreb", "萨格勒布": "Zagreb" }, SI: { ljubljana: "Ljubljana" },
+  SK: { bratislava: "Bratislava", "布拉迪斯拉发": "Bratislava" }, EE: { tallinn: "Tallinn" }, LT: { vilnius: "Vilnius", "维尔纽斯": "Vilnius" }, BY: { minsk: "Minsk", "明斯克": "Minsk" },
+  UA: { kyiv: "Kyiv", "基辅": "Kyiv", kharkiv: "Kharkiv", lviv: "Lviv" }, AM: { yerevan: "Yerevan", "埃里温": "Yerevan" }, AZ: { baku: "Baku", "巴库": "Baku" },
+  KZ: { almaty: "Almaty", "阿拉木图": "Almaty" }, UZ: { tashkent: "Tashkent", "塔什干": "Tashkent" }, RU: { novosibirsk: "Novosibirsk", yekaterinburg: "Yekaterinburg", "莫斯科": "Moscow" },
+};
 /** The names above that are a city, not the country: they place a text in the country, and they are its city. */
 const CITY_ALIASES: Record<string, string> = { tbilisi: "Tbilisi", batumi: "Batumi", kutaisi: "Kutaisi", dubai: "Dubai", "abu dhabi": "Abu Dhabi", kinshasa: "Kinshasa", brazzaville: "Brazzaville", taipei: "Taipei", amman: "Amman",
   beirut: "Beirut", kowloon: "Kowloon", "台北": "Taipei", "迪拜": "Dubai", "第比利斯": "Tbilisi", "九龙": "Kowloon", "九龍": "Kowloon",
   // the cities the visa library's list names a country by (src/visas/countries.ts)
-  seoul: "Seoul", "首尔": "Seoul", kaohsiung: "Kaohsiung", "高雄": "Kaohsiung", "阿布扎比": "Abu Dhabi" };
+  seoul: "Seoul", "首尔": "Seoul", kaohsiung: "Kaohsiung", "高雄": "Kaohsiung", "阿布扎比": "Abu Dhabi",
+  ...Object.assign({}, ...Object.values(ABROAD_CITIES)) };
 /** First-level regions people write in place of the country: they place a text in the country and are not its name
  *  (isCountryName stays false for them). Dec 5, the jurisdiction sweep: "London, Ontario" was read as England and
  *  "Hamilton, ON" as a US address, and "Newcastle, New South Wales" took England's "wales". Victoria is left out: it is
@@ -67,14 +116,17 @@ export function regionOf(part: string): AnyCountry | undefined {
 }
 /** The city a name stands for when it is one of a country's city names here ("Tbilisi", 台北); undefined otherwise. */
 export const cityAlias = (name: string): string | undefined => CITY_ALIASES[plain(name ?? "").trim()];
-/** The city names in a text, longest first (for a Chinese place written without spaces: 台湾台北). */
-export const cityAliasIn = (text: string): string | undefined => { const t = plain(text ?? ""); const k = Object.keys(CITY_ALIASES).sort((a, b) => b.length - a.length).find(n => /[a-z]/.test(n) ? new RegExp(`(?<![a-z])${esc(n)}(?![a-z])`).test(t) : t.includes(n)); return k ? CITY_ALIASES[k] : undefined; };
+/** The city name in a text and the city it stands for, longest name first (for a Chinese place written without spaces:
+ *  台湾台北, 日本大阪). */
+export const cityAliasAt = (text: string): [name: string, city: string] | undefined => { const t = plain(text ?? ""); const k = Object.keys(CITY_ALIASES).sort((a, b) => b.length - a.length).find(n => /[a-z]/.test(n) ? new RegExp(`(?<![a-z])${esc(n)}(?![a-z])`).test(t) : t.includes(n)); return k ? [k, CITY_ALIASES[k]] : undefined; };
+/** The city a text names by one of the names here, or undefined. */
+export const cityAliasIn = (text: string): string | undefined => cityAliasAt(text)?.[1];
 /** A text that is a country's name and nothing else ("Iceland", "the Netherlands", "Côte d'Ivoire", 冰岛). */
 export const isCountryName = (text: string): boolean => { const t = plain(text ?? "").replace(/&/g, "and").replace(/\s*\(.*\)\s*$/, "").replace(/^the\s+/, "").trim(); const b = build(); return !!t && !CITY_ALIASES[t] && !b.regions.has(t) && b.names.some(([n]) => n === t || n === "the " + t); };
 /** Names that are only ever the country when said with these: a bare "Georgia" is the US state. */
 const NOT_BARE = new Set(["georgia"]);
 
-const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’‘]/g, "'").toLowerCase();
+const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[łŁ]/g, "l").replace(/[’‘]/g, "'").toLowerCase();
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const dn = (locale: string) => { try { return new Intl.DisplayNames([locale], { type: "region" }); } catch { return null; } };
 
@@ -91,7 +143,7 @@ function build() {
     // "Hong Kong SAR China" and "中国香港特别行政区" are the region's formal names: the everyday one is shown
     const shown = SHOWN[code] ?? (e.replace(/\s*\(.*\)$/, "").replace(/ & /g, " and ").replace(/^St\. /, "Saint ") || code);
     const zh = (ALSO[code] ?? []).find(a => /[㐀-鿿]/.test(a)) ?? (zs || shown);
-    const set = new Set<string>([shown, e, e.replace(/\s*\(.*\)$/, ""), e.replace(/ & /g, " and "), zs, zt, ...(ALSO[code] ?? [])].map(plain).filter(x => x && x !== plain(code) && !NOT_BARE.has(x)));
+    const set = new Set<string>([shown, e, e.replace(/\s*\(.*\)$/, ""), e.replace(/ & /g, " and "), zs, zt, ...(ALSO[code] ?? []), ...Object.keys(ABROAD_CITIES[code] ?? {})].map(plain).filter(x => x && x !== plain(code) && !NOT_BARE.has(x)));
     const latin = [...set].filter(x => /[a-z]/.test(x)).sort((a, b) => b.length - a.length), cjk = [...set].filter(x => !/[a-z]/.test(x)).sort((a, b) => b.length - a.length);
     // the visa library's own way of writing this country (src/visas/countries.ts, typed by hand the same afternoon:
     // "Seoul", 刚果金, and what a name must not sit inside, 印度洋, 阿曼达): taken in whole, so the two never disagree
@@ -114,11 +166,15 @@ function build() {
 /** Every country but the United States. */
 export const allCountries = (): AnyCountry[] => build().all;
 export const anyCountry = (code: string): AnyCountry | undefined => build().all.find(c => c.code === code);
+/** Names that hold a country's and are somewhere else: New Mexico is a US state, Inner Mongolia a region of China, the
+ *  Indian Ocean an ocean, American Samoa a US territory (not Samoa), and New Jersey's own names hold Jersey's (Jersey
+ *  City, the Jersey Shore, North and South Jersey). Taken out before a text is read for a country, here and by the visa
+ *  reader (src/visas/index.ts). */
+export const HOLDS_A_COUNTRY = /new mexico|新墨西哥|inner mongolia|内蒙古|indian ocean|印度洋|american samoa|美属萨摩亚|new jersey|jersey (city|shore|village)|(north|south|central) jersey/gi;
 /** The country a text names, by the longest name in it ("Papua New Guinea" is not Guinea; 印度尼西亚 is not 印度).
  *  A Latin name is a whole word; a text is read with its accents off. undefined when it names none. */
 export function countryNamed(text: string): AnyCountry | undefined {
-  // New Mexico is a US state, Inner Mongolia a region of China, the Indian Ocean an ocean: names that hold a country's
-  const t = plain(text ?? "").replace(/new mexico|新墨西哥|inner mongolia|内蒙古|indian ocean|印度洋/g, " ");
+  const t = plain(text ?? "").replace(HOLDS_A_COUNTRY, " ");
   if (!t.trim()) return undefined;
   const b = build();
   if (!b.any.test(t)) return undefined;

@@ -23,15 +23,18 @@ reading at a time. Nothing is ever stated for a place from another place's law, 
 | A visa could be taken as a job | 48 work, 41 visit | 203, both (59 and 124 verified) |
 | A licence could be taken as a job | every place, by research | the same, now with the job's steps handed to her |
 
+On 2026-12-09, 13 territories with their own company law, tax and licences joined the list (216 now): Jersey,
+Guernsey, the Isle of Man, Gibraltar, the British Virgin Islands, Turks and Caicos, Sint Maarten, the Caribbean
+Netherlands, the Faroe Islands, Greenland, the Falklands, French Polynesia and New Caledonia. Before, each was read
+as the United States (a restaurant in St Helier got an IRS employer number) and "Restaurant in Jersey" started nothing.
+
 ## What a country gets
 
 | The registry or library holds | Sign-up | The plan | A licence | A visa |
 |---|---|---|---|---|
 | Its forms (62 countries, the EU's common rules among them) | reads | its own forms, each quoted or else unclaimed | prepared, approved, sent or handed to the owner | verified routes where held |
-| Nothing yet (about 140) | reads | the steps a shop goes through there (company, tax, the local licence, food), each naming who Odelia confirms with and claiming no form, fee or time; no opening date | a research job: the agency's own page first, its sentence quoted and saved, then prepared for approval | a research job on that government's own immigration pages |
+| Nothing yet (about 150) | reads | the steps a shop goes through there (company, tax, the local licence, food), each naming who Odelia confirms with and claiming no form, fee or time; no opening date | a research job: the agency's own page first, its sentence quoted and saved, then prepared for approval | a research job on that government's own immigration pages |
 
-Verified today: work visa routes for 59 countries and visitor routes for 124 (`src/visas/routes.ts`, docs/VISAS.md);
-the licence library for the United States, Hong Kong, Macau, mainland China, the United Kingdom and Canada
 Verified today: work visa routes for 59 countries and visitor routes for 124 (`src/visas/routes.ts`, docs/VISAS.md);
 the licence library for the United States, Hong Kong, Macau, mainland China, the United Kingdom and Canada, and
 France's trademark (from 2026-12-04)
@@ -44,13 +47,31 @@ a change, are in the library but not in every plan. Everything else is the secon
 
 - `src/geo/allCountries.ts`: every country's name as people write it (the runtime's own names in English, Simplified
   and Traditional Chinese, the everyday ones, and the visa library's own list, `src/visas/countries.ts`, taken in
-  whole) and its currency. It claims nothing about any country's rules. Two sessions built a list of every country
+  whole) and its currency, and the territories that keep their own laws (Jersey, Gibraltar, the BVI and ten more, each
+  with its own currency; US territories, the French overseas departments, Saint Martin, Saint Helena and Montserrat
+  are not on it yet). It claims nothing about any country's rules. Two sessions built a list of every country
   the same afternoon; a property holds the two to name the same country for every name either knows.
 - `src/forms/world.ts` `worldPlaces`: a place abroad is that country even when the registry holds nothing there. A
   country's code never passes for a US state's (India is IN and so is Indiana); a US state named in the place wins.
+  A country's name written before the city it is in is a street's ("Plaza Mexico, Madrid", "Avenida Brasil, Lisboa"),
+  and the city's country wins; written as its own part ("Venezuela, Valencia") it is still the country. A US
+  territory written last ("Charlotte Amalie, USVI", "Florida, Puerto Rico") or first in Chinese (波多黎各圣胡安) is the
+  US and no state (`usTerritory`): no listed city or state inside the address is it, and its plan holds the federal
+  steps alone until the registry holds the territory's own.
+- `src/geo/allCountries.ts` `ABROAD_CITIES`: 114 big cities abroad that the registry's list of cities doesn't hold
+  (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Porto Alegre and the rest, in 60 countries, in English and Chinese)
+  place a text in their country and are the city sign-up keeps. None is a name a US town in the town table goes by;
+  one that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga", "Palermo", "Odessa") waits for its country.
+  Verified: each is planned as it is with its country named. Not verified: the cities' own steps (none is in the
+  registry; the plan holds the country's).
 - `src/forms/world.ts` towns: a US town of its own whose name holds another place's ("Miami Beach", "Manhattan Beach",
   "Hawaiian Gardens", "North Bergen", "West Jordan") is that town, read from the town table (`KNOWN_TOWNS`,
   src/forms/usplace.ts), never the city, state or country inside its name.
+- `src/forms/world.ts` states: every US state is read by its name however it is written, in English or Chinese ("Kentucky", "a shop in
+  Kentucky", "Louisville Kentucky", "Kentucky, USA"), and the state a place says it is in, written out or as a code,
+  rules out a listed city of the same name elsewhere ("Columbus, Georgia" isn't Columbus, Ohio). A state's name in a
+  street ("Calle Colorado 12", "Michigan Ave") or before another country's ("Florida, Uruguay") is not the state
+  (`statePlace`). "Washington" alone is neither the state nor the city until the place says which.
 - `src/plan/line.ts` `farPlace`, `farIn`: sign-up reads a place with the plan engine's own reader, so what starts an
   account is what the plan is made for. A cuisine is not a place ("Thai restaurant", 韩国料理店).
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
