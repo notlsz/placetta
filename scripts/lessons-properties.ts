@@ -638,7 +638,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       ], ([en, zh]) => same(en, zh, "null"));
       // the forms whose two lines still read differently (docs/FLOW-RUNS.md, open work): lower the number as shapes are taught
       const differ = FORMS.filter(f => f.renews?.en && JSON.stringify(renewalCycle(f.renews.en)) !== JSON.stringify(renewalCycle(f.renews.zh)));
-      forEvery("renewal rule: the forms whose English and Chinese lines read differently never grow past 11", [differ], d => d.length <= 11 || `${d.length}: ${d.map(f => f.id).join(", ")}`);
+      forEvery("renewal rule: the forms whose English and Chinese lines read differently never grow past 10", [differ], d => d.length <= 10 || `${d.length}: ${d.map(f => f.id).join(", ")}`);
     }
     // Dec 3: "make it also work in hong kong, macau, shenzhen, shanghai". Sign-up read a place only when it ended in a US
     // state, so the four could not start an account, "Macau, MO" was planned as a town in Missouri, and a 火鍋店 written

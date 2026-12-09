@@ -5737,8 +5737,11 @@ only after "runs", and the Chinese reader read any "M 月 D 日前" as the renew
 what goes with it, a day due after "每年续期，" in the words agencies use, a period, a window, the last day of February,
 a date every few years) and reads a dated Chinese line only when what follows the day is the renewal, its payment or
 its expiry. The English reader takes a period with no verb. Of every form's readings, 34 Chinese and 4 English
-changed, each from nothing to the reading of the other line; 11 forms' lines still differ (docs/FLOW-RUNS.md, Open
-work), and `test:lessons` fails if that rises.
+changed, each from nothing to the reading of the other line. One pair was wrong in both: South Carolina's pesticide
+registration said "Every year, before September 1." / "每年 9 月 1 日前。", so the Chinese line put an approved
+registration on the calendar a day after it lapses; its statute says "Registrations expire on August thirty-first each
+year.", which the line now says in both languages, with that sentence as its renewal proof. 10 forms' lines still
+differ (docs/FLOW-RUNS.md, Open work), and `test:lessons` fails if that rises.
 
 **Rules.**
 - A renewal shape is taught in both languages at once, with a pair for each: the same words in English and Chinese
@@ -5747,6 +5750,8 @@ work), and `test:lessons` fails if that rises.
   nothing to the other line's reading, never from one date to another.
 - A Chinese line reads a day only when what follows it is the renewal, its payment or its expiry; a day for a report
   or anything else is no renewal date.
+- A line that reads in one language only is read again at its source before either line is trusted: "before" a day
+  may mean the day before it, and the agency's own sentence says which.
 ## 2026-12-09: Finances' foot row sat half under the chat bar on every desktop screen, and two cards were cut by 12px
 
 **What happened.** At 1280×800 and 1440×900 the three cards along the foot of Finances' start showed only a strip

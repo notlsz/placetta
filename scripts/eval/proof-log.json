@@ -13626,6 +13626,15 @@
   "context": "icle 10 of law no. 5/2026 and chief executive writ of instruction no. 152/2026, the valid period of the license and registration certificate is two years from the date of issue, and renewal can be made every two years subsequently. t ime required for appro"
  },
  {
+  "id": "renews:sc-pesticide-reg",
+  "read": "https://www.scstatehouse.gov/code/t46c013.php",
+  "quote": "Registrations expire on August thirty-first each year.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.scstatehouse.gov; read with WebFetch on 2026-12-09"
+ },
+ {
   "id": "ny-dos-1336:expedite:0",
   "read": "https://dos.ny.gov/fee-schedules",
   "quote": "For processing within 24 hours $25",

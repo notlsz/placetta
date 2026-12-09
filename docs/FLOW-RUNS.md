@@ -98,20 +98,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
-- Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read the way it reads the English line: 11
+- Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read the way it reads the English line: 10
   forms on 2026-12-09, from 60 that morning and 41 at noon (taught that day: a term with its fee or verb, "每年续期（35
   美元）。", "每 12 个月一次。", "有效期 5 年。"; the day every licence runs out, "每年续期；执照于 3 月 31 日到期。"; a term from the
   issue date, "自签发之日起每年续期。", "自签发之日起两年后到期。"; a day due after "每年续期，", "3 月 1 日前缴费；逾期加收 25% 滞纳金。"; a
   period, "有效期为 7 月 1 日至次年 6 月 30 日。", and its English twin with no verb, "Every year, January 1 to December 31.").
   Little shows, because the plan and the report read the English line and the calendar after an approval reads it
   first (src/finish.ts falls back to the Chinese line only when the English one reads as nothing). `test:lessons`
-  fails if the count rises above 11; lower the number there as each is fixed. All 11 are English lines that read as
+  fails if the count rises above 10; lower the number there as each is fixed. All 10 are English lines that read as
   nothing while the Chinese reads: nine Hong Kong food permits and Customs' licensed warehouse licence say "1 year" /
   "有效期1年" (a bare term the English reader doesn't take; they are reference rows with no sentence from the FEHD or
   Customs yet, so give them the sentence first, then the line "Valid for 1 year."; since the Chinese line reads, an approved
-  one already gets its renewal on the calendar a year after the approval, while the plan projects none), and South
-  Carolina's pesticide registration says "Every year, before September 1." (not read in English: "before" a day isn't
-  "by" it; the statute, Title 46 Chapter 13, is the sentence to read before deciding which day it means).
+  one already gets its renewal on the calendar a year after the approval, while the plan projects none).
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
 - San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
@@ -268,22 +266,27 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
-### 2026-12-09: 30 more forms' Chinese renewal lines read as their English lines do
+### 2026-12-09: 31 more forms' renewal lines read the same rule in English and Chinese; South Carolina's pesticide registration lapses August 31
 
-At noon 41 forms' renewal lines read differently in English and Chinese; 11 do now. The Chinese reader in
+At noon 41 forms' renewal lines read differently in English and Chinese; 10 do now. The Chinese reader in
 src/renewal.ts had three shapes; it now takes the rest the registry uses: a term from the issue or exam date
-("自签发之日起每年续期。", "自签发之日起两年后到期。", "自考试之日起有效 3 年。"), a term with what goes with it ("每 3 年续期一次，须完成 4
-小时认可的继续教育。"), a day due after "每年续期，" in the words agencies use (缴费, 到期, 申报缴款, 寄出, 有效期至, a penalty after the day,
-the license year's first day), a period and a window ("有效期为 7 月 1 日至次年 6 月 30 日。", "10 月 1 日至 12 月 31 日之间。"), the last day
-of February and a date every few years ("于第五年 12 月 31 日到期。"). A line that leaves a choice ("每 2 年或 4 年") or dates
-something else ("日前提交生产报告") still reads as nothing. Four English lines name their period with no verb ("Every
-year, January 1 to December 31.") and read as nothing in both languages (Rhode Island's sales permit, Alabama's food
-permit, Utah's bedding registration, the District's pesticide registration); taught the Chinese period alone, they
-would have read in Chinese only, so the English reader takes that shape too.
-Of every form's two readings, 34 Chinese and 4 English changed, each from nothing to the reading of the other line;
-none changed from one date to another. Four new properties in `test:lessons` hold the shapes, every month and three
-days of each for the dated ones, and fail on main (628 of 634 cases; the six that pass are the lines that must read
-as nothing), and the cap on forms whose lines differ is 11, from 41. The 11 left are under Open work (docs/LESSONS.md, 2026-12-09).
+("自签发之日起每年续期。", "自签发之日起两年后到期。", "自考试之日起有效 3 年。"), a term with what goes with it ("每 3 年续期一次，须完成 4 小时认可的继续教育。"), a day
+due after "每年续期，" in the words agencies use (缴费, 到期, 申报缴款, 寄出, 有效期至, a penalty after the day, the license year's first
+day), a period and a window ("有效期为 7 月 1 日至次年 6 月 30 日。", "10 月 1 日至 12 月 31 日之间。"), the last day of February and a
+date every few years ("于第五年 12 月 31 日到期。"). A line that leaves a choice ("每 2 年或 4 年") or dates something else
+("日前提交生产报告") still reads as nothing. Four English lines name their period with no verb ("Every year, January 1 to
+December 31.") and read as nothing in both languages (Rhode Island's sales permit, Alabama's food permit, Utah's
+bedding registration, the District's pesticide registration); taught the Chinese period alone, they would have read in
+Chinese only, so the English reader takes that shape too. Of every form's two readings, 34 Chinese and 4 English
+changed, each from nothing to the reading of the other line; none changed from one date to another. South Carolina's
+pesticide registration said "Every year, before September 1." / "每年 9 月 1 日前。": the English line read as nothing and
+the Chinese as September 1, so an approved registration was put on the calendar a day after it lapses. The statute
+(S.C. Code § 46-13-40, read with WebFetch on Dec 9; the shell here can't reach scstatehouse.gov, the re-read's reader
+can) says "Registrations expire on August thirty-first each year."; the line now says so in both languages, carries
+that sentence as its renewal proof, and reads August 31. Four new properties in `test:lessons` hold the shapes, every
+month and three days of each for the dated ones, and fail on main (628 of 634 cases; the six that pass are the lines
+that must read as nothing), and the cap on forms whose lines differ is 10, from 41. The 10 left are under Open work
+(docs/LESSONS.md, 2026-12-09).
 
 ### 2026-12-09: the nightly re-read no longer calls a sentence only a browser can see changed
 
