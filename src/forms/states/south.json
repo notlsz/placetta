@@ -508,7 +508,7 @@
    "zh": "先向 food@msdh.ms.gov 索取图纸审查材料包，再将许可证申请和图纸审查连同平面图、菜单和食品经理证书通过电子邮件寄回。MSDH 会通过电子邮件发送 224.25 美元图纸审查费的付款链接，之后开具许可证费账单。"
   },
   "url": "https://msdh.ms.gov/Page/30,0,77,311.html",
-  "info": "https://msdh.ms.gov/Page/30,3432,77,311.html",
+  "info": "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/retail-food-permits-and-inspections-questions-and-answers",
   "fee": null,
   "feeNote": {
    "en": "A $224.25 plan review fee, then a yearly permit of $40 to $264.50 by risk level, paid online.",
@@ -519,7 +519,7 @@
    "zh": "完整申请的审核最多需 30 天。"
   },
   "takesDays": 30,
-  "takesSource": "https://msdh.ms.gov/Page/30,3432,77,311.html (2026-10-28)",
+  "takesSource": "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/food-permits (2026-12-09)",
   "renews": {
    "en": "Every year, after the permit inspection.",
    "zh": "每年在许可证检查后续期。"
@@ -533,8 +533,8 @@
   "order": 70,
   "proof": {
    "quote": "If you prepare, hold, transport and/or serve food for pay you are required by state law to have a food permit.",
-   "checked": "2026-10-28",
-   "read": "https://msdh.ms.gov/Page/30,3432,77,311.html"
+   "checked": "2026-12-09",
+   "read": "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/retail-food-permits-and-inspections-questions-and-answers"
   }
  },
  {

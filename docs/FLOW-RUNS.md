@@ -268,6 +268,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: the nightly re-read no longer calls a sentence only a browser can see changed
+
+The quality sweep of Dec 8 went red on Guangdong's portal: its quote is drawn by script, so the sweep's plain reader
+got a long page without it, though a browser had read it there on Dec 2. The same night listed four pages a browser or
+WebFetch had already read, as it does every night. The sweep now asks the proof log how each sentence was last seen: one
+seen only in a browser or by WebFetch is judged by that day, stays quiet on a scripted page and is flagged three weeks
+before it lapses (docs/LESSONS.md, 2026-12-09). Of the log's 56 such sentences, a long scripted page without them read
+as changed for 56 before and for none now. Read in a browser on Dec 9 and recorded: Guangdong's sentence, Minnesota's
+two food license pages and Mississippi's retail food permit, which moved to the health department's new questions and
+answers page (its 30 days now cites the new Food Permits page). Still listed each night: Shanghai's, Sweden's and
+Indiana's pages (the re-read finds them, the sweep's reader doesn't) and Japan's law translation site.
+
 ### 2026-12-07: Maryland's LP and LLP are filed on paper; 32 of 50 borrowed formations now cite their own kind's page
 
 Maryland Business Express answers "What types of businesses can I register online?" with sole proprietorships, general

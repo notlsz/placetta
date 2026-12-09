@@ -85,7 +85,8 @@ BROWSER_SEEN = {
     "https://www.nysenate.gov/legislation/laws/BNK/641": "2026-12-02",
     # mainland city and province portals (src/licenses/major.ts): drawn by script or closed to automated readers; read in
     # the founder's browser on 2026-12-02
-    "https://www.gdzwfw.gov.cn/": "2026-12-02",
+    # (Guangdong read again in a browser on 2026-12-09: the sentence stands on the 企业开办专区 card)
+    "https://www.gdzwfw.gov.cn/": "2026-12-09",
     # the verification pass (src/forms/verify.ts, PB): the county clerks' fictitious business name pages, the Illinois
     # LLC Act on ilga.gov, and the California Health and Safety Code on leginfo
     "https://www.lavote.gov/home/county-clerk/fictitious-business-names/general-info": "2026-10-24",
@@ -126,6 +127,14 @@ BROWSER_SEEN = {
     # 04.01.2023 copy with one dated 8.12.2025, linked from its "Gıda ve Yem işlemleri" page, with the same sentence. Read
     # in a browser on 2026-12-07 (this session's shell can't reach istanbul.tarimorman.gov.tr)
     "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf": "2026-12-07",
+    # Minnesota's food licenses (src/forms/states/midwest.json, mn-mda-food and mn-mda-retail-food): the pages draw their
+    # words by script, and a plain reader gets them without the sentences (the nightly sweep read 106 characters of words
+    # on 2026-12-08). Both sentences stand word for word, read in a browser on 2026-12-09
+    "https://www.mda.state.mn.us/food-feed/wholesale-food-handler-license": "2026-12-09",
+    "https://www.mda.state.mn.us/food-feed/food-licenses": "2026-12-09",
+    # Mississippi's retail food permit (src/forms/states/south.json, ms-msdh-retail): MSDH moved to a new site; the
+    # sentence stands word for word on its retail food permits questions and answers page, read in a browser on 2026-12-09
+    "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/retail-food-permits-and-inspections-questions-and-answers": "2026-12-09",
 }
 NOT_FOUND_NOTE = "the site's own not-found page"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"
