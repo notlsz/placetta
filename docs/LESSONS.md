@@ -6941,3 +6941,26 @@ morning's greeting fix read out greetings only, not the other words people start
 - A word that only starts the sentence (so, ok, well, um, yeah, anyway) is read out as a whole word, followed by its
   comma or by the speaker ("So we're", "Ok so I'm"), so a business named with one ("So Good Bakery", "Okay Kitchen",
   "Well Being spa") keeps it.
+
+## 2026-12-09: "Salon in Hollywood, LA" was planned in Louisiana
+
+**What happened.** "LA" is Louisiana's postal code and also how most people write Los Angeles. Every place reader took
+it as the state: "Hollywood, LA", "Echo Park, LA", "Koreatown, LA", "Santa Monica, LA", "Pasadena, LA" and even "Los
+Angeles, LA" were planned in Louisiana, with its revenue department and none of Los Angeles's or California's steps, and
+sign-up started the account in "Hollywood, LA". A California ZIP did not help ("Hollywood, LA 90028" was Louisiana).
+"Bakery in LA", "L.A." and "DTLA" started no account, though the registry already read "LA" alone as the city. Of 400
+ways of writing an LA County town or a City of Los Angeles neighbourhood with "LA" or "L.A.", none read as it does
+with CA.
+
+**Why.** Each reader matched a state's two letters on their own (usPlace, worldPlaces, the plan's stateOf, sign-up's
+parsePlace), and none asked whether the place before them was one Louisiana has. The registry's own rule for "LA"
+alone lived in one reader, so sign-up and the plan disagreed with it.
+
+**Rules.**
+- A two-letter code that is also a common name for a city is read with the place before it: a Los Angeles County town
+  or a City of Los Angeles neighbourhood before "LA" is California; a place Louisiana has (Baton Rouge, and Arcadia,
+  Westlake and Venice, which Los Angeles has too) stays Louisiana; a ZIP decides when there is one.
+- A reading that more than one reader needs is written once (src/forms/usplace.ts, losAngelesSaid) and called at the
+  entry of every reader, and its property checks every reader at once against the same place written plainly.
+- Not covered yet: "the heart of Hollywood, LA" (a place's name inside longer words) stays Louisiana, and the registry
+  read of a whole line ("Salon in Santa Monica, CA") misses the town's county steps, as it does with CA.

@@ -1,7 +1,7 @@
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import type { FormField, Method, Needs, OfficialForm, Segment } from "./registry";
-import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, ZH_STATE, usLocality } from "./usplace";
+import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, ZH_STATE, losAngelesSaid, usLocality } from "./usplace";
 import { EUROPE_FORMS } from "./europe";
 import { MEXICO_FORMS } from "./mexico";
 
@@ -892,8 +892,9 @@ function zhNamesOut(text: string): string {
 /** The countries the registry holds no forms for, by code: their codes can be a US state's. */
 export const notHeld = (code: string) => !COUNTRIES.some(x => x.code === code);
 export function worldPlaces(place: string): Place {
-  // a place's name inside a business's name isn't where it is ("China Garden, Los Angeles": businessNamesOut above)
-  const where = businessNamesOut(unaccent(place));
+  // a place's name inside a business's name isn't where it is ("China Garden, Los Angeles": businessNamesOut above), and
+  // "Hollywood, LA" is Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
+  const where = businessNamesOut(unaccent(losAngelesSaid(place)));
   // a US territory is in the US and in no state, so no listed city or state of the same name is the place. Until
   // 2026-12-09 "Charlotte Amalie, USVI" was planned as Charlotte, North Carolina, and "Florida, Puerto Rico" (a town
   // there) in Florida. The registry holds nothing for a territory yet: the federal steps alone.

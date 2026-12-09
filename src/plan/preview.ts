@@ -9,7 +9,7 @@ import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
 import { POURS, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
-import { usPlace } from "../forms/usplace";
+import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
 import { sectorNeeds } from "../forms/sectors";
@@ -144,8 +144,8 @@ export const stateName = (code: string): { en: string; zh: string } | undefined 
 /** The two-letter state in "Flushing, NY", "Columbus, Ohio 43215" or "俄亥俄州哥伦布". */
 export function stateOf(where: string): string | undefined {
   // a state's name inside a business's name isn't where it is: "Texas BBQ restaurant in Los Angeles" is in California
-  // (src/forms/world.ts, businessNamesOut)
-  const t = businessNamesOut(unaccent(where)).trim();
+  // (src/forms/world.ts, businessNamesOut); "Hollywood, LA" is in California (src/forms/usplace.ts, losAngelesSaid)
+  const t = businessNamesOut(unaccent(losAngelesSaid(where))).trim();
   // a US territory is in no state: "Florida, Puerto Rico" is a town there (src/forms/world.ts, usTerritory)
   if (usTerritory(t)) return undefined;
   const m = /,\s*([A-Za-z]{2})\.?(\s+\d{5}(-\d{4})?)?\s*$/.exec(t);

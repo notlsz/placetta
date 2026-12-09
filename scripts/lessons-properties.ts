@@ -23,7 +23,7 @@ import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
-import { KNOWN_TOWNS, US_STATE_CODES, US_STATE_NAMES, countyFor } from "../src/forms/usplace";
+import { KNOWN_TOWNS, LOUISIANA_TOO, US_STATE_CODES, US_STATE_NAMES, countyFor, losAngelesNames } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
@@ -1756,7 +1756,8 @@ forEvery("documents: an employer registration is about staff, the employer ident
       return at(r, city, state) || `${q} -> ${readLine(q).place || "no place"}`;
     });
   forEvery("start: a city the box suggests, named with any other state, starts in the state the line names, never in the city the box knows (Portland, ME; Columbus, GA; Manhattan, KS; Washington, PA)",
-    CITIES.flatMap(c => { const [city, own] = c.split(", "); return [...US_STATE_CODES].filter(st => st !== own).map(st => [city, st] as const); }),
+    // a Los Angeles County city written before "LA" is Los Angeles's ("San Gabriel, LA"): the property on "LA" below holds it
+    CITIES.flatMap(c => { const [city, own] = c.split(", "); return [...US_STATE_CODES].filter(st => st !== own && !(st === "LA" && losAngelesNames().concat("los angeles").includes(city.toLowerCase()))).map(st => [city, st] as const); }),
     ([city, state]) => { const l = `Bakery in ${city}, ${state}`, s = readStart(l); return at(s, city, state) || `${l} -> ${s?.where ?? "no start"}`; });
   forEvery("start: a town of its own whose name holds a city the box suggests starts as itself (Manhattan Beach, Miami Beach, North Las Vegas, New York Mills, MN), and what only wraps that city's name in its own state is still that city",
     [["Manhattan Beach, CA", "Manhattan Beach, CA"], ["Miami Beach, FL", "Miami Beach, FL"], ["North Las Vegas, NV", "North Las Vegas, NV"], ["East Los Angeles, CA", "East Los Angeles, CA"],
@@ -1804,6 +1805,32 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("start: a town whose name starts with a lead word's letters (Southfield, Okemos, Wellesley, New Braunfels) is answered as itself, and an answer led by one is its town",
     towns.filter(t => /^(so|ok|well|um|uh|yeah|alright|anyway|actually|basically|new)/i.test(t.city)).flatMap(({ city, state }) => [[`${city}, ${state}`, city, state], [`Okay, ${city}, ${state}`, city, state], [`So, ${city}, ${state}`, city, state]] as const),
     ([x, city, state]) => readPart(x).where === `${city}, ${state}` || `${x} -> ${readPart(x).where ?? "nothing"}`);
+}
+
+// "LA" is Louisiana's postal code and how people write Los Angeles (LESSONS 2026-12-09 "Salon in Hollywood, LA was
+// planned in Louisiana"): every reader planned "Hollywood, LA", "Santa Monica, LA" and "Los Angeles, LA" in Louisiana,
+// and "Bakery in LA", "L.A." and "DTLA" started no account.
+{
+  const cap = (s: string) => s.replace(/(^|[\s-])[a-z]/g, c => c.toUpperCase());
+  const hood = (n: string) => !KNOWN_TOWNS.some(t => t.state === "CA" && t.names.includes(n));
+  const reads = (x: string) => JSON.stringify([placesOf(x).join(" "), stateOf(x) ?? "", readStart(`Salon in ${x}`)?.where ?? "", readPart(x).where ?? ""]);
+  forEvery("places: every Los Angeles County town and City of Los Angeles neighbourhood written before \"LA\" or \"L.A.\" reads as it does written with CA, in the registry, the plan's state, sign-up and an answer (Hollywood, Santa Monica, Echo Park, Koreatown)",
+    losAngelesNames().flatMap(n => { const N = cap(n), canon = hood(n) ? `${N}, Los Angeles, CA` : `${N}, CA`; return [[`${N}, LA`, canon], [`${N}, L.A.`, canon], [`${N}, LA 90001`, `${canon} 90001`]] as const; }),
+    ([x, canon]) => (reads(x) === reads(canon) && !placesOf(x).includes("LOU")) || `${x} -> ${reads(x)}, not ${reads(canon)}`);
+  forEvery("places: a place Louisiana has, written before \"LA\", stays in Louisiana at every reader, Los Angeles's names too (Arcadia, Westlake, Venice), unless a California ZIP follows",
+    [...LOUISIANA_TOO, "baton rouge", "new orleans", "lafayette", "monroe", "shreveport", "lake charles", "metairie", "kenner", "houma", "alexandria", "slidell", "ruston", "hammond", "bossier city", "natchitoches", "albany", "ashland", "central", "lakeview", "eastwood", "echo", "monterey", "westminster"].map(cap),
+    (N) => {
+      const l = `${N}, LA`, s = readStart(`Salon in ${l}`), p = placesOf(l);
+      if (!(p.includes("LOU") && !p.includes("CA") && stateOf(l) === "LA" && s?.state === "LA" && readPart(l).where === `${N}, LA` && readPart(`${N}, LA 70112`).where === `${N}, LA`)) return `${l} -> ${p.join(" ")} | ${stateOf(l)} | ${s?.where ?? "no start"}`;
+      return (stateOf(`${N}, LA 90291`) === "CA" && placesOf(`${N}, LA 90291`).includes("CA")) || `${N}, LA 90291 -> ${stateOf(`${N}, LA 90291`)}`;
+    });
+  forEvery("places: Los Angeles said alone (LA, L.A., DTLA, Downtown LA) is the City of Los Angeles in the registry and at sign-up", [
+    ["LA", ""], ["L.A.", ""], ["DTLA", ""], ["Downtown LA", ""], ["Bakery in LA", "Bakery"], ["We're opening a bakery in L.A.", "Bakery"], ["Food truck in DTLA", "Food truck"], ["Nail salon near LA", "Nail salon"],
+    ["Opening a taco truck in downtown LA", "Taco truck"]] as const,
+    ([l, what]) => {
+      const p = placesOf(l), s = what ? readStart(l) : null, part = what ? undefined : readPart(l).where;
+      return (p.includes("LA") && p.includes("LAC") && !p.includes("LOU") && (what ? s?.what === what && s?.where === "Los Angeles, CA" : part === "Los Angeles, CA")) || `${l} -> ${p.join(" ")} | ${s?.what ?? "-"} | ${s?.where ?? part ?? "-"}`;
+    });
 }
 
 // A count of days said at its edges, 2026-12-09: check_stores said "(0 days ago)" for a permit that expired today, the

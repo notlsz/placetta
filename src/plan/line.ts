@@ -7,7 +7,7 @@
 import { simp } from "../zhFold";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
 import { EATS, POURS, SWEETS, segmentOf } from "../forms/registry";
-import { KNOWN_TOWNS } from "../forms/usplace";
+import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { cityAlias, cityAliasAt, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
@@ -211,6 +211,9 @@ export function farIn(t: string): Far | null {
 /** "Flushing, NY" or "Flushing, New York": the city and its two-letter state. One of the places abroad (ABROAD) reads on
  *  its own: "Hong Kong", "澳門", "Shenzhen, Guangdong". */
 export function parsePlace(v: string): { city: string; state: string } | null {
+  // "Hollywood, LA" is "Hollywood, Los Angeles, CA", read as its last two parts (src/forms/usplace.ts, losAngelesSaid)
+  const la = losAngelesSaid(v);
+  if (la !== v) v = la.split(",").slice(-2).join(",");
   const far = farPlace(v);
   if (far) return { city: far.city, state: far.state };
   // with its ZIP or without ("Alhambra, CA 91801"), and Hawaii as the state writes it ("Kona, Hawaiʻi", "Hawai'i")
@@ -259,7 +262,8 @@ function wraps(a: { city: string; state: string }, listed: string): boolean {
 export function readLine(line: string): { place: string; sell: string; open: boolean; said?: string; placeZh?: string } {
   // the place is read with a place's name inside the business's name read out: "Chicago pizza shop in Houston" is in
   // Houston (until 2026-12-09 it started an account in Chicago), and what it sells from the whole line
-  const t = businessNamesOut(line), low = t.toLowerCase();
+  // and "Hollywood, LA" is in Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
+  const t = businessNamesOut(losAngelesSaid(line)), low = t.toLowerCase();
   // a place abroad is read last and only where the line says the business is there (abroadIn): 上海菜馆 is a cuisine
   let place = ZH_CITIES.find(([re, en]) => !ABROAD_PLACES.has(en) && re.test(t))?.[1] ?? "";
   // the place the line names itself, with its state or country, wins over a listed city whose name only appears in it:
@@ -394,7 +398,7 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
  * 火锅店" all read; "hello", "is this the permit place" and "What's the weather in Flushing, NY?" don't. Deterministic.
  */
 export function readStart(text: string): StartLine | null {
-  const t = tidy(text);
+  const t = losAngelesSaid(tidy(text) ?? "");
   if (!t) return null;
   const lang: "en" | "zh" = CJK.test(t) ? "zh" : "en";
   const r = readLine(t);
@@ -409,7 +413,7 @@ export function readStart(text: string): StartLine | null {
 /** Half a line: the business ("I want to open a milk tea shop") or the place ("Flushing", "Springfield, IL"), for an
  *  answer to Odelia's one question that names only what was missing. Empty when it names neither. */
 export function readPart(text: string): { what?: string; where?: string } {
-  const t = tidy(text);
+  const t = losAngelesSaid(tidy(text) ?? "");
   if (!t) return {};
   const lang: "en" | "zh" = CJK.test(t) ? "zh" : "en";
   const r = readLine(t);

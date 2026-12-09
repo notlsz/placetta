@@ -279,6 +279,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: "Salon in Hollywood, LA" is planned in Los Angeles, not Louisiana
+
+A bug hunt typed Los Angeles places the way people write them, with "LA". Every reader took "LA" as Louisiana:
+"Hollywood, LA", "Echo Park, LA", "Santa Monica, LA", "Pasadena, LA" and "Los Angeles, LA" got Louisiana's plan and none
+of California's or the city's, sign-up started them in "Hollywood, LA", and "Hollywood, LA 90028" stayed Louisiana
+with a California ZIP. "Bakery in LA", "L.A." and "DTLA" started no account. Of 400 ways of writing the 200 LA County
+towns and City of Los Angeles neighbourhoods with "LA" or "L.A.", none read as they do with CA on main; now 400 of 400,
+at every reader (the registry, the plan's state, the world reader, the address reader, sign-up and an answer), through
+one shared reading (`losAngelesSaid`, src/forms/usplace.ts). Louisiana keeps its own: 569 Louisiana municipalities,
+census places, parishes and New Orleans and Baton Rouge neighbourhoods, written with "LA", with a Louisiana ZIP and with
+"Louisiana", and the 582 towns the town list knows in their own states, read exactly as before (2,881 lines);
+Arcadia, Westlake and Venice, which both have, stay Louisiana unless a California ZIP follows. Of 691 first lines, the
+10 written with LA change and no other. 18 suites give the same results; the reading adds about 0.4 µs a call.
+
 ### 2026-12-09: "New York style deli" keeps its "New", and "So we're opening a bakery" is a Bakery
 
 A bug hunt typed 51 first lines whose business starts with "New" or whose sentence starts with a word like "So", "Ok"

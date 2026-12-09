@@ -82,6 +82,10 @@ a change, are in the library but not in every plan. Everything else is the secon
   "San Jose, Costa Rica" is Costa Rica; with its ZIP or without ("Alhambra, CA 91801"), and Hawaii as the state writes
   it ("Kona, Hawaiʻi"). Verified for every town the town list knows and every box city with every other state
   (`test:lessons`).
+- `src/forms/usplace.ts` `losAngelesSaid`: "LA" after a Los Angeles County town or a City of Los Angeles neighbourhood
+  is Los Angeles ("Hollywood, LA", "Santa Monica, LA"), and so is "LA", "L.A." or "DTLA" said alone; after any other
+  place, and after one Louisiana has too (Arcadia, Westlake, Venice), it is Louisiana, unless a California ZIP follows.
+  Every reader calls it first. Verified for every name on both lists (`test:lessons`).
 - `src/plan/line.ts` `farPlace`, `farIn`: sign-up reads a place with the plan engine's own reader, so what starts an
   account is what the plan is made for. A cuisine is not a place ("Thai restaurant", 韩国料理店).
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in

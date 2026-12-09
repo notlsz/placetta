@@ -6,7 +6,7 @@ import { LOCAL_US } from "./local-us";
 import { BEACHHEAD } from "./beachhead";
 import { TOP_CITIES } from "./topcities";
 import { PROOF } from "./proof";
-import { countyFor, usPlace } from "./usplace";
+import { countyFor, losAngelesSaid, usPlace } from "./usplace";
 import { MORE_US } from "./more-us";
 import { MARKETS_US } from "./markets-us";
 import { LINES } from "./lines";
@@ -1035,8 +1035,8 @@ const CLARK_UNINCORPORATED = /\b(paradise|spring valley|enterprise|winchester|su
 /** Where it is: the jurisdictions whose forms apply, at home and abroad. */
 export function placesOf(place: string): Where[] {
   // a place's name inside a business's name isn't where it is: "Texas BBQ restaurant in Los Angeles" gets no Texas steps
-  // (src/forms/world.ts, businessNamesOut)
-  const where = businessNamesOut(unaccent(place));
+  // (src/forms/world.ts, businessNamesOut); "Hollywood, LA" is Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
+  const where = businessNamesOut(unaccent(losAngelesSaid(place)));
   const w = where.toLowerCase();
   const world = worldPlaces(where);
   const abroad = !!world.country && world.country.code !== "US";
@@ -1099,7 +1099,7 @@ export function placesOf(place: string): Where[] {
 /** Places whose government is also the city's: nothing is licensed by a level below it. */
 const TERRITORIES = new Set(["HK", "MAC", "SG", "MC"]);
 export function placeInfo(place: string) {
-  const where = unaccent(place);
+  const where = unaccent(losAngelesSaid(place));
   const p = worldPlaces(where);
   const us = !p.country || p.country.code === "US";
   const loc = us ? usPlace(where).locality : where;
