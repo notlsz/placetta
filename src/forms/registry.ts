@@ -55,6 +55,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   salon?: boolean; autoRepair?: boolean; devices?: boolean; manufactures?: boolean; office?: boolean;   // the landing page's sectors (src/forms/sectors.ts)
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
+  mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
   nonprofit?: boolean; partnership?: boolean; llp?: boolean; professional?: boolean; benefit?: boolean };   // the kind of company (src/forms/entityKinds.ts): a nonprofit corporation, a limited partnership, an LLP, a professional LLC or corporation, a benefit corporation   // foreignOwned: a US company (formed in a US state) that a person or company outside the US owns 25% or more of (Form 5472; foreignEntity is a company formed abroad)   // corp: the company is (or will be) a corporation, not an LLC (src/forms/entities.ts)   // terrace: tables and chairs outside on the street (a pavement licence, a terrasse, a Sondernutzung)   // furniture: wood goods, upholstered furniture, clothing storage units (src/forms/furniture.ts)   // reference: listed in the library and answers, never added to a plan
@@ -819,6 +820,28 @@ const COUNTY_OF_FORM: Record<string, string> = {
   "fulton-plan-review": "FULC", "fulton-food-permit": "FULC", "hc-business-tax": "HILL", "ocfl-business-tax": "ORFL", "mdc-btr": "MDC",
 };
 for (const f of FORMS) if (COUNTY_OF_FORM[f.id]) f.where = COUNTY_OF_FORM[f.id];
+/* A food truck or cart has no premises of its own (src/plan/preview.ts mobileFood): these steps are each issued for a
+   building, its use, its land use or its lease, in their own words (the title, how it's filed, or the agency's sentence),
+   so a truck's plan leaves them out and a restaurant's keeps them. Until Dec 9 a taco truck in Houston was told to get a
+   Certificate of Occupancy, one in Amsterdam a catering permit "for the premises", one in Hong Kong a restaurant licence
+   and a building safety certificate. Steps whose own words cover any business, or a vehicle too (a food business
+   registration, a city's business licence, Oakland's zoning clearance "every business" gets), stay. test:lessons
+   checks each one's words ("food truck:"). */
+export const FIXED_PREMISES = new Set([
+  // the United States: the certificate of occupancy or use for the space, and approvals tied to a fixed place
+  "nyc-co", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co", "pal-occupancy", "rock-occupancy", "phx-co",
+  "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup",
+  // Europe: a permit for the premises, a building permit or change of use, a planning permit for the use
+  "nl-exploitatie", "nl-brand", "gb-business-rates", "ie-dub-planning", "ie-ork-planning", "de-muc-bau", "de-ham-bau", "at-vie-betriebsanlage", "at-grz-betriebsanlage",
+  "ch-zrh-baubewilligung", "ch-brn-baubewilligung", "pt-lis-utilizacao", "be-bru-urbanisme", "be-bru-horeca", "dk-cph-byggetilladelse", "dk-aar-byggetilladelse",
+  "se-sto-bygglov", "se-got-bygglov", "fi-hel-build", "pl-waw-use", "tr-ist-imar-itfaiye",
+  // the Gulf, Asia, Australia and the Americas: the premises' zoning, lease, building, fire and restaurant licences
+  "ae-dxb-premises", "ae-auh-premises", "ae-shj-premises", "hk-ird-stamp-tenancy", "hk-bd-building-safety-ubw", "hk-fsd-fire-safety-certificate", "hk-fehd-restaurant",
+  "hk-fehd-provisional-licence", "hk-fire-service-installations-annual", "mac-dsf-lease-notification", "mac-food-beverage", "cn-fire", "my-kul-licence", "mel-food-registration",
+  "ca-tor-eating", "ca-mtl-occupation", "mx-cdmx-zonificacion", "mx-cdmx-vecinal", "mx-gdl-uso-suelo", "mx-cun-uso-suelo", "mx-spg-edificacion", "mx-zap-uso-suelo",
+  "mx-qro-uso-suelo", "mx-tij-uso-suelo", "mx-pue-uso-suelo",
+]);
+for (const f of FORMS) if (FIXED_PREMISES.has(f.id) && !f.unless?.includes("mobile")) f.unless = [...(f.unless ?? []), "mobile"];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
 {

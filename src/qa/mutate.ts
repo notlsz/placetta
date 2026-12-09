@@ -8,11 +8,13 @@
    The mutations and what must hold:
      same place, written differently (a suite, ZIP+4, capitals, "Street" for "St", extra spaces): the same forms
      a P.O. box as the premises: the check before approval refuses it
-     the same business as a food truck: none of a building's food permits
+     the same business as a food truck: none of a building's food permits, and none of its building, occupancy, land use
+       or lease steps (src/forms/registry.ts FIXED_PREMISES)
      the same business serving beer and wine: an alcohol license in the plan
      nonsense for an address: a plan with no crash, and nothing invented for a place it can't read */
 import { previewPlan } from "../plan/preview";
 import { premises } from "../validate";
+import { FIXED_PREMISES } from "../forms/registry";
 import type { Finding } from "./sweep";
 
 export type Fixture = { id: string; what: string; where: string };
@@ -57,6 +59,7 @@ export function checkFixture(f: Fixture): { ran: number; findings: Finding[] } {
     }
     if (m.expect === "po_box" && !premises(m.where)) fail(m, "a P.O. box isn't caught as the premises", "high");
     if (m.expect === "mobile" && got.some(x => /health-permit|food-permit|plan-check|plan-review|-fse$|food-license|food-dealer/.test(x) && !/mobile/.test(x))) fail(m, `a food truck got a building's food permits: ${got.filter(x => /health|food|plan/.test(x)).join(" ")}`);
+    if (m.expect === "mobile" && got.some(x => FIXED_PREMISES.has(x) || /-(building|occupancy|plan-review)$/.test(x))) fail(m, `a food truck got a building's own steps: ${got.filter(x => FIXED_PREMISES.has(x) || /-(building|occupancy|plan-review)$/.test(x)).join(" ")}`);
     if (m.expect === "alcohol" && !sellsAlcohol(m.what, m.where)) fail(m, "serving beer and wine added no alcohol license");
   }
   return { ran: muts.length, findings: out };

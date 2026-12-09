@@ -16,7 +16,8 @@ import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/gua
 import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
-import { FORMS } from "../src/forms/registry";
+import { FIXED_PREMISES, FORMS } from "../src/forms/registry";
+import { mobileFood, previewPlan } from "../src/plan/preview";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
@@ -1311,6 +1312,34 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("filer: every command that runs the filer's tests on a push fails a hung test by name and exits once they're done", cmds, ([where, c]) => {
     const t = Number(/--test-timeout=(\d+)\b/.exec(c)?.[1] ?? NaN);
     return t > 0 && t <= 10 * 60_000 && /--test-force-exit\b/.test(c) || `${where}: ${c.slice(0, 90)}`;
+  });
+}
+
+// A food truck was told to get a building's certificate of occupancy, 2026-12-09: a truck's plan listed the steps
+// issued for a building, its use or its lease (NYC's certificate of occupancy and place of assembly, Munich's building
+// permit, Hong Kong's restaurant licence, an outdoor dining permit), because nothing said a truck has no premises. Every
+// step left out of a truck's plan is a restaurant's whose own words tie it to a fixed place; a truck's plan holds none
+// of them, nor a generic building, occupancy or plan review row; a restaurant at the same place keeps them.
+{
+  const FIXED = /premises|building|land use|uso de suelo|zoning|\blease\b|tenancy|occupan|change of use|fixed (?:place|food)|non-domestic propert|dining rooms?|at the address|\bthe space\b|\bpredio\b|establecimiento|public gathering|dumpsters?|公众聚集场所/i;
+  forEvery("food truck: every step left out of a truck's plan is a restaurant's, and its own words tie it to a fixed place", [...FIXED_PREMISES], id => {
+    const f = FORMS.find(x => x.id === id);
+    if (!f) return `${id} is not in the library`;
+    const words = `${f.title.en} ${f.how.en} ${f.proof?.quote ?? ""} ${f.plain?.en ?? ""}`;
+    return (f.segments.includes("restaurant") && f.unless?.includes("mobile") && FIXED.test(words)) || `${id}: "${f.title.en}"`;
+  });
+  forEvery("food truck: a coffee cart, a taco truck or a 餐车 is a vehicle; a coffee shop, a food court stall or a truck rental is not", [
+    ...["food truck", "Food truck selling dumplings", "taco truck", "coffee cart", "hot dog cart", "ice cream van", "crêpe cart", "pizza trailer", "bubble tea truck", "mobile coffee", "catering truck", "street food van", "餐车", "餐車", "咖啡车", "流动摊位"].map(w => [w, true] as const),
+    ...["restaurant", "coffee shop", "catering company", "catering van hire", "truck stop diner", "golf cart dealer", "food court stall", "trucking company", "U-Haul truck rental", "tea house"].map(w => [w, false] as const),
+  ], ([w, yes]) => mobileFood(w) === yes || `"${w}" read as ${yes ? "a building" : "a vehicle"}`);
+  const BUILT = /(?:^|-)(?:building|occupancy|plan-review)$/, LIFE = new Set(["life-outdoor", "life-assembly"]);
+  const TRUCKS = ["Food truck selling tacos", "Coffee cart", "餐车"];
+  const PLACES = ["New York, NY", "Houston, TX", "Dallas, TX", "Boston, MA", "Washington, DC", "Miami, FL", "Denver, CO", "San Francisco, CA", "Amsterdam, Netherlands", "London, UK", "Dublin, Ireland", "Munich, Germany", "Vienna, Austria", "Zurich, Switzerland", "Lisbon, Portugal", "Brussels, Belgium", "Copenhagen, Denmark", "Stockholm, Sweden", "Helsinki, Finland", "Warsaw, Poland", "Istanbul, Turkey", "Dubai, UAE", "Hong Kong", "Macau", "Shanghai, China", "Kuala Lumpur, Malaysia", "Melbourne, Australia", "Toronto, Canada", "Montreal, Canada", "Mexico City, Mexico", "Guadalajara, Mexico"];
+  const ids = (what: string, where: string) => { const p = previewPlan(what, where, undefined, { today: "2026-12-09" }); return { rows: p.apps.map(a => a.official ?? a.id), also: p.also.map(a => a.id) }; };
+  forEvery("food truck: a truck's plan holds no step issued for a building, its use or its lease, and a restaurant at the same place keeps them", PLACES.map((where, i) => [where, TRUCKS[i % TRUCKS.length]] as const), ([where, truck]) => {
+    const t = ids(truck, where), keep = ids("Restaurant", where).rows.filter(x => FIXED_PREMISES.has(x));
+    const bad = [...t.rows.filter(x => FIXED_PREMISES.has(x) || BUILT.test(x)), ...t.also.filter(x => LIFE.has(x))];
+    return (!bad.length && keep.length > 0) || `${truck} in ${where}: ${bad.join(" ") || "-"}; a restaurant there keeps ${keep.join(" ") || "none"}`;
   });
 }
 
