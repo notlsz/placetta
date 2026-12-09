@@ -1100,6 +1100,20 @@ forEvery("documents: an employer registration is about staff, the employer ident
     });
 }
 
+// The filer job hung, 2026-12-09: a test's Chromium that didn't start in 20 seconds was never killed, held its test
+// file's process open, and the whole filer job waited 28 minutes until CI cancelled it, with no test named. Every
+// command that runs the filer's tests on a push fails a test that hangs by name and exits once the tests are done.
+{
+  const pkg = JSON.parse(readFileSync("worker/filer/package.json", "utf8")) as { scripts: Record<string, string> };
+  const ci = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => /node --experimental-strip-types --test\b/.test(l));
+  const cmds: (readonly [string, string])[] = [["worker/filer npm test", pkg.scripts.test ?? ""], ...ci.map(l => ["ci.yml, the app job's filer tests", l.trim()] as const)];
+  if (!ci.length) cmds.push(["ci.yml, the app job's filer tests", ""]);
+  forEvery("filer: every command that runs the filer's tests on a push fails a hung test by name and exits once they're done", cmds, ([where, c]) => {
+    const t = Number(/--test-timeout=(\d+)\b/.exec(c)?.[1] ?? NaN);
+    return t > 0 && t <= 10 * 60_000 && /--test-force-exit\b/.test(c) || `${where}: ${c.slice(0, 90)}`;
+  });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

@@ -5588,3 +5588,20 @@ The default description names no paper; Texas's says the application states it; 
 
 **Rule.** A foreign registration names the paper its state's own page asks for, with its age limit, or is recorded as
 needing none or as unread with why. A description never names a paper the state's own page doesn't ask for.
+## 2026-12-09: the filer's tests hung 28 minutes on a Chromium that never started, and CI named no test
+
+**What happened.** On the push of PR 117's merge to main, CI's filer job printed its 285th result and then nothing
+until its 30-minute limit cancelled it. The same commit passed on its pull request, and about 1 run in 40 hangs this
+way. The next file in order, test/providers.test.ts, never reported, and the runner's cleanup found a Chromium and a
+test process still running.
+
+**Why.** providers.test.ts starts a Chromium for each mock browser session and waits 20 seconds for it to listen. When
+one didn't, the wait failed but the Chromium was only recorded after it answered, so nothing killed it; its stderr pipe
+kept the file's process alive, and the mock server's request was never answered. `node --test` had no per-test limit
+and waited for every file's process to exit, so a slow start on a busy runner became a silent half-hour hang. Run with
+a stand-in that never answers, the old code leaves the file running forever.
+
+**Rule.** A test that starts a process keeps it from the moment it starts, kills it (with its process group) on every
+failure, and closes its pipes. A mock server answers an error instead of leaving a request open. Every command that
+runs the filer's tests on a push sets `--test-timeout` and `--test-force-exit`, so a hang fails with the test's name
+and the job ends when the tests do.
