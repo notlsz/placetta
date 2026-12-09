@@ -7090,6 +7090,10 @@ without the generated files rather than finding another way to build them.
   pages are about 800 MB, so build in a worktree on `/dev/shm` and copy back only the tracked files that changed
   (`scripts/guides-dates.json`, `scripts/seo/dates.json`, the sitemaps, `site/llms.txt` and the pages that state the
   form count). Built this way, `scripts/guides-dates.json` matched the one CI built byte for byte.
+- A new US form also changes what `node scripts/filing-coverage.mjs` writes (`docs/FILING_COVERAGE.md` and
+  `src/forms/filingRoutes.json`), and CI's "Filing coverage" step runs only after the guides step passes, so the first
+  failure hid this one. Its `build()` from esbuild only bundles TypeScript to import it: with esbuild missing, writing
+  the same stdin to the outfile and importing it under the type loader gives the same report.
 
 ## 2026-12-09: a pharmacy, a gun shop, a daycare or a funeral home got no licence for its trade
 
