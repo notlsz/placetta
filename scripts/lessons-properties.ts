@@ -908,6 +908,20 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           forEvery("kinds: every note written for a foreign importer, a foreign-owned company or a foreign buyer is marked for one", KIND_FACTS.filter(k => /foreign importer|foreign-owned|foreign owned|bars companies based in|headquartered in a designated country/i.test(k.title.en + " " + k.text.en)),
             k => k.ownedAbroad === true || `${k.id}: its words are about a company from abroad, and it shows to every ${k.kinds.join("/")} business; mark it ownedAbroad`);
         }
+        // Dec 9 (bug hunt): the same mistake as the foreign factory's notes, in the sectors' notes. A nail salon with no staff
+        // was told New York requires a wage bond "for wages due to" its nail workers, and a US maker of medical devices that
+        // imports nothing was told FDA's initial importer needs a staffed US address "for the imported devices". Each was
+        // filed by what the business is, not by whether it hires or imports. A note about an importer or an employer
+        // shows only to a business that imports or hires.
+        {
+          const ids = (kinds: string[], places: string[], have: Record<string, boolean>) => kindFactsAt(kinds as never, places, have).map(k => k.id);
+          forEvery("kinds: a note about an employer or an importer shows only to a business that hires or imports", [
+            [["nail"], ["US", "NY"], { employees: false }, "ny-nail-wage-bond", false], [["nail"], ["US", "NY"], { employees: true }, "ny-nail-wage-bond", true],
+            [["device"], ["US", "MA"], {}, "us-device-importer-address", false], [["device"], ["US", "NY"], { imports: true }, "us-device-importer-address", true],
+          ] as [string[], string[], Record<string, boolean>, string, boolean][], ([kinds, places, have, id, shown]) => ids(kinds, places, have).includes(id) === shown || `${id} for ${kinds} ${JSON.stringify(have)}: ${shown ? "missing" : "shown"}`);
+          forEvery("kinds: every note whose title is about imports, or whose words are about staff or wages, needs the business to import or hire", KIND_FACTS.filter(k => /\bimport(ed|er|ers|s|ing)?\b/i.test(k.title.en) || /\bemploy(s|ing|er|ees)?\b|\bhires?\b|\bwages?\b/i.test(k.title.en + " " + k.text.en)),
+            k => (/\bimport(ed|er|ers|s|ing)?\b/i.test(k.title.en) ? (k.needs ?? []).includes("imports") : (k.needs ?? []).includes("employees")) || `${k.id}: its words are about ${/\bimport/i.test(k.title.en) ? "an importer" : "staff"}, and it shows to every ${k.kinds.join("/")} business; add the need`);
+        }
         // (a gone page answers 404 one run and 403 the next, so "still gone" is: still carried on its last-seen day)
         forEvery("moved pages: the named list only holds pages not read again since", KNOWN_MOVED, id =>
           log.some(e => e.id === id && /last seen/.test(e.note ?? "")) || `${id}: read again in scripts/eval/proof-log.json; take it off KNOWN_MOVED`);

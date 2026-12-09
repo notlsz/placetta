@@ -6390,3 +6390,22 @@ forms shared it. test:seo checked duplicate titles only, and never what a page n
 - A title is cut inside the part that can lose words (the form's long name), never at its end, so the words that set
   pages apart stay whole. A description shared by two pages says where each applies, as the title does.
 - A uniqueness check covers every field engines index (title and description), and a Chinese page's title has Chinese.
+## 2026-12-09: a nail salon with no staff was told to keep a wage bond, and a US device maker to keep an address "for the imported devices" (bug hunt)
+
+**What happened.** The same mistake as the foreign factory's notes, in the landing page's sectors. A nail salon in
+New York that hires no one was told New York requires a wage bond "for wages due to" its nail workers, and a US
+company that makes medical devices and imports none was told FDA's initial importer needs a staffed US address "for
+the imported devices". The bug hunt found both by filing the notes' words against what a plan knows about the
+business.
+
+**Why.** `ny-nail-wage-bond` and `us-device-importer-address` were filed by what the business is (`nail`, `device`).
+Their own words say they bear on an employer and an importer, and the plan already knows both (`employees`,
+`imports`), but neither note asked.
+
+**The guards.** `ny-nail-wage-bond` needs `employees`, `us-device-importer-address` needs `imports`
+(src/forms/kinds.ts). `test:lessons`: "kinds: a note about an employer or an importer shows only to a business that
+hires or imports", and "kinds: every note whose title is about imports, or whose words are about staff or wages,
+needs the business to import or hire".
+
+**Rules.**
+- A note whose words say who it is for (an employer, an importer, a wholesaler) carries that as a need, not only a kind.

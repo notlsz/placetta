@@ -373,7 +373,7 @@ export const KIND_FACTS: KindFact[] = [
 
   /* ------------------------------------------------ The landing page's other sectors (src/forms/sectors.ts) ------------------------------------------------ */
   {
-    id: "ny-nail-wage-bond", kinds: ["nail"], where: "NY", form: ["ny-dos-aeb"], about: "license", level: "state",
+    id: "ny-nail-wage-bond", kinds: ["nail"], where: "NY", needs: ["employees"], form: ["ny-dos-aeb"], about: "license", level: "state",
     title: B("A nail salon keeps a wage bond", "美甲店须备有工资保证金"),
     text: B("New York requires an appearance enhancement business that employs nail specialty workers to keep a wage bond for wages due to them, sized by the number of full-time nail workers: at least $25,000 for two to five.",
       "纽约州要求雇用美甲从业人员的美容美甲经营者备有工资保证金，以保障其应得工资，金额按全职美甲人员数量确定：2 至 5 人至少 25,000 美元。"),
@@ -397,7 +397,7 @@ export const KIND_FACTS: KindFact[] = [
     proof: P23(BROWN_EMA, "The video-game industry’s voluntary rating system already accomplishes that to a large extent."),
   },
   {
-    id: "us-device-importer-address", kinds: ["device"], where: "US", form: ["fda-device-reg"], level: "federal",
+    id: "us-device-importer-address", kinds: ["device"], where: "US", needs: ["imports"], form: ["fda-device-reg"], level: "federal",
     title: B("A staffed US address for the imported devices", "须有配备人员的美国地址负责进口器械"),
     text: B("FDA's initial importer must be a company or individual in the United States, and identifies the foreign manufacturers it imports from when it registers.",
       "FDA 规定首次进口商须为美国境内的公司或个人；注册时须列明其进口的境外制造商。"),
