@@ -5811,6 +5811,25 @@ entry in the log and the checks; a full read drops what left the library" (fails
 - After any re-read, look at `git diff --stat` on `proof-log.json` and `proofChecks.json`: a new proof adds about ten
   lines to one and one line to the other.
 - A quote is under 25 words (`test:invariants`); cut the sentence at its condition, not mid-clause.
+## 2026-12-09 (evening): the merged re-read still lost 363 entries, one of each pair quoting the same sentence (caught before any commit)
+
+**What happened.** The autonomy builder read its two new proofs (San Francisco's grease page, `kind:sf-grease-*`) with
+`proof-read.py` against the real files, as the lesson above says. `git diff --stat` showed the log 4,253 lines shorter:
+2,443 entries became 2,080. Committed, 363 ids (a form and a kind's note quoting one sentence, a form and its fee, a
+life item and the form it is) would have lost their entry in the log.
+
+**Why.** The morning's fix merged the right way but was handed the wrong list: `main` kept the old log as a dict keyed by
+page and sentence, so every pair sharing one sentence was already one entry before `merged` saw it. The property tested
+`merged` alone, with a log in which no two entries shared a sentence, so it held.
+
+**The guard.** `main` hands `merged` the old log as read from disk, and `merged` keys entries by id, page and sentence.
+`test:lessons`: "re-read: a read of one proof, run for real, keeps every entry of the log, two ids quoting one sentence
+included" runs the script end to end on a temporary log (fails at the morning's version: 11 entries of 12).
+
+**Rules.**
+- A property for a script's guard runs the script the way it is run, not only the function the fix touched.
+- The rule above stands, with a number: a new proof adds one entry; any other change in the entry count is a loss.
+
 ## 2026-12-09: Finances' foot row sat half under the chat bar on every desktop screen, and two cards were cut by 12px
 
 **What happened.** At 1280×800 and 1440×900 the three cards along the foot of Finances' start showed only a strip

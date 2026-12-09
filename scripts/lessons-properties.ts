@@ -62,7 +62,9 @@ import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFin
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
 import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
@@ -367,11 +369,29 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ["one proof re-read", [fresh], true, out => out.length === 10 && out.filter(e => e.id === "f3").length === 1 && out.find(e => e.id === "f3")?.checked === "2026-12-09"],
     ["a full read without f9", before.slice(0, 9), false, out => out.length === 9 && !out.some(e => e.id === "f9")],
   ];
-  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([m.merged(c[0], d['before'], c[1]) for c in d['cases']]))"],
-    { input: JSON.stringify({ before, cases: cases.map(c => [c[1], c[2]]) }), encoding: "utf8" });
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([m.merged(c[0], c[2], c[1]) for c in d['cases']]))"],
+    { input: JSON.stringify({ before, cases: cases.map(c => [c[1], c[2], before]) }), encoding: "utf8" });
   const got: { id: string; checked: string }[][] = py.status === 0 ? JSON.parse(py.stdout) : [];
   forEvery("re-read: a read of a few proofs keeps every other entry in the log and the checks; a full read drops what left the library", cases.map((c, i) => [c[0], c[3], got[i]] as const),
     ([name, ok, out]) => (!!out && ok(out)) || `${name}: ${out ? out.length + " entries" : "no output " + py.stderr.slice(0, 200)}`);
+}
+
+// 2026-12-09 (evening): the autonomy builder read its two new proofs (San Francisco's grease page) and the script, run
+// for real, wrote a log 363 entries shorter: it kept the old log keyed by page and sentence, so every pair of proofs
+// quoting one sentence from one page (a form and a kind's note, a form and its fee) came back as one. Run end to end on
+// a log holding such a pair, a read of one new proof keeps every entry, both ids of the pair included.
+{
+  const dir = mkdtempSync(join(tmpdir(), "proof-read-"));
+  const old = Array.from({ length: 10 }, (_, i) => ({ id: `f${i}`, read: `https://agency.example.gov/${i}`, quote: `Sentence ${i}.`, checked: "2026-12-01", method: "curl", found: true }));
+  old.push({ ...old[0], id: "kind:f0" });
+  writeFileSync(join(dir, "log.json"), JSON.stringify(old));
+  writeFileSync(join(dir, "proofs.json"), JSON.stringify([{ id: "new", read: "file:///nonexistent/placetta-proof", quote: "A new sentence." }]));
+  const run = spawnSync("python3", ["-I", "-B", "scripts/eval/proof-read.py", join(dir, "proofs.json"), join(dir, "log.json"), join(dir, "checks.json")], { encoding: "utf8" });
+  const out = run.status === 0 ? JSON.parse(readFileSync(join(dir, "log.json"), "utf8")) as { id: string }[] : [];
+  const checks = run.status === 0 ? JSON.parse(readFileSync(join(dir, "checks.json"), "utf8")) as Record<string, string> : {};
+  rmSync(dir, { recursive: true, force: true });
+  forEvery("re-read: a read of one proof, run for real, keeps every entry of the log, two ids quoting one sentence included", [["one new proof", out, checks] as const],
+    ([, o, c]) => (o.length === 12 && ["f0", "kind:f0", "new"].every(id => o.some(e => e.id === id)) && Object.keys(c).length === 10) || `${o.length} entries, ${Object.keys(c).length} checks; ${run.stderr.slice(0, 200)}`);
 }
 
 // 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
