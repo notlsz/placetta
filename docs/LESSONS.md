@@ -6717,3 +6717,66 @@ property in `test:lessons` held kind facts to an official host.
   lacity.gov/directory, "Police Commissioners, Board of").
 - Any change to src/forms runs `npm run test:accuracy` before the push. `test:lessons` now holds every kind fact to an
   official host.
+## 2026-12-09: Settings lost the space between its groups, and the type check said nothing
+
+**What happened.** After Settings began drawing every category ahead (earlier the same day), each category's groups ran
+into each other: "Add a Never rule" touched the "Business rules" heading under it. It shipped. Separately, the type
+check run before that push, `npx tsc --noEmit -p .`, printed nothing, and nothing meant nothing: the root tsconfig has
+`"files": []` and only points at the real ones, so it checked no file at all.
+
+**Why.** The spacing rule was written `.set-col > .sg ~ .sg`, for groups sitting directly in the column. Wrapping each
+category in its own `.set-cat` moved the groups one level down, and a child selector quietly stops matching. The fit
+check measures what fits and what lines up, not the space between two blocks, so it passed.
+
+**Rules.**
+- Before wrapping markup in a new element, search the styles for child selectors (`>`, `+`, `~`) on what moves, and
+  move them with it.
+- Type-check with `npx tsc -b` (what `npm run build` runs). A check that prints nothing has to be one that checks
+  something.
+- The same day the QA walk did it too: `--only "permits,settings"` matched no flow's name (it took one name), walked 0
+  flows and exited 0, and its log read like a clean run. It now takes several names and fails when it walks nothing.
+  Every check says how many things it checked, and zero is a failure, not a pass.
+
+## 2026-12-09: the Licenses page folded the list away, and the founder wanted to see every license
+
+**What happened.** The morning's focus card showed one step and hid the full list behind "See all". The founder asked
+for the opposite of folding: "show name of every license, time until deadline, next step for each concise, sharp,
+clear".
+
+**Why.** "Too overwhelming" was read as "show less". What overwhelmed was the old table's five columns of status
+chips, fees, processing times and long next-step sentences, not the number of licenses.
+
+**Rule.** Make a list calm by cutting what each row says, not by hiding rows: one row per license, three facts (its
+name, the time left, the next step in a few words) and one button where the owner can act, in the order to do them.
+
+**Then, reading every row aloud before it shipped** (the first build of that list):
+- Odelia's row said one thing twice, "Odelia is preparing it" over "Odelia is finishing it". The second line has to
+  add what the first doesn't; hers now says what comes to the owner after ("Then you approve it").
+- The tax certificate under review showed "Dec 7, 2027" in the Due column: next year's renewal, for a license not yet
+  issued. A filed license's deadline is met, so it says "Filed", and its line says when the agency should decide.
+- Every name's second line ended in "...": the store, the agency and the assignee in about 240 pixels. It keeps one
+  place (the store, or the agency when there is one store) and the assignee; the rest is in the title and the drawer.
+- A typical time too long for a line ("If you pay during registration, ...") is left out, not cut off.
+
+The test for a list: nothing ends in "...", no row repeats itself, and every date in a Due column is one the owner can
+still miss. `npm run test:turn` checks the first two in the rows' words; `scripts/fit-check.mjs` finds cut text.
+
+## 2026-12-09: on a phone, a tap on a setting the page had just scrolled to opened Odelia
+
+**What happened.** The QA walk, choosing "Plan first" in Settings on a 390-pixel phone, landed on the Odelia page.
+Scrolled into view, the option sat at the very bottom of the page's scroll area, which runs under the tab bar fixed over
+it, so the tap went to the tab bar's Odelia link. The same holds for anything a keyboard's focus, a link to a spot or a
+scroll brings into view near the bottom: it ends up under the tab bar, or under the composer docked above it. The walk's
+Home flow failed too, for a reason of its own: it still looked for the list Home had before Dec 3 ("See all", then a
+card per approval), where Home now shows one card at a time, and the sign permit's sheet now waits for its estimated
+line to be confirmed before Approve turns on. Nothing runs the QA walk on its own, so neither showed until a person ran
+it.
+
+**Why.** Bars fixed over a scroll area cover its bottom edge, and the scroll area didn't say so: a scroll into view
+stops at the scroll area's edge, not the bars'. The walk's flows are written against the screens of their day and
+nothing checks them against today's.
+
+**Rules.**
+- A scroll area with bars fixed over it carries `scroll-padding` the bars' height (`main.content`, src/styles.css: the
+  tab bar on a phone, the composer wherever it docks), so whatever is scrolled to stops above them.
+- When a screen changes how it works, change the QA walk's flow for it in the same commit, and run that flow.

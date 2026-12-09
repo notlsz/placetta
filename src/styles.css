@@ -2148,6 +2148,14 @@ html[lang^="zh"] .sel { font-family: var(--zh); }
 .tabbar a .nav-bot { width: 24px; height: 24px; }
 .tabbar a[aria-current="page"] { color: var(--blue-ink); }
 .tabbar a[aria-current="page"] > span:not(.nav-bot) { color: var(--ink); }
+/* What a scroll brings into view (a keyboard's focus, a link to a spot, a tap after scrolling to it) stops above the bars
+   fixed over the page's bottom edge, not under them (Dec 9: on a phone, Settings' "Plan first" scrolled to just under
+   the tab bar, and the tap there opened Odelia) */
+main.content:has(~ .dockbar:not(.here-only)) { scroll-padding-bottom: 112px; }
+@media (max-width: 859px) {
+  main.content { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  main.content:has(~ .dockbar:not(.here-only)) { scroll-padding-bottom: calc(166px + env(safe-area-inset-bottom, 0px)); }
+}
 .tabbar a em { position: absolute; top: 3px; left: calc(50% + 12px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--warm); color: #fff; font: 600 10.5px/16px var(--sans); font-style: normal; text-align: center; font-variant-numeric: tabular-nums; }
 .phone .dockbar { bottom: calc(72px + env(safe-area-inset-bottom)); }
 .phone .dockbar::before { bottom: -12px; height: 70px; }
