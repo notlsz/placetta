@@ -6884,6 +6884,28 @@ hands the plan its own reading. The greeting's pattern had no word boundary.
   questions, and the plan engine.
 - A word read off the start of a line is matched as a whole word.
 
+## 2026-12-09: a chocolate tasting room got a liquor license
+
+**What happened.** The food words push (b018788bd) added "tasting room" and "taproom" to the drinking places, and the
+alcohol test reads every drinking place as alcohol sold. So a chocolate, olive oil, tea, coffee or cheese tasting room
+and a kombucha or coffee taproom got a Texas alcohol permit, an alcohol dealer registration and a bar's code (722410)
+on their forms; a massage saloon became a bar too. Older, and found while checking it: the alcohol test read a drink
+word without the word beside it, so "For Goodness Sake Bakery", "Kindred Spirits Bookstore", a "Free Spirits" yoga
+studio, a cocktail dress boutique, a root beer float shop, a ginger beer brand and a shrimp cocktail stand each got a
+state alcohol license. A "Bento box shop" (lunch boxes) got a restaurant's health steps. A cervecería, taberna,
+vinoteca or Weinstube started no plan and sold no alcohol.
+
+**Why.** A word that names a kind of place ("tasting room", "taproom", "saloon", "spirits", "sake", "cocktail") was
+read alone, as if it always meant the same thing. What a tasting room pours is the word before it.
+
+**Rules.**
+- A word that names a kind of place is read with the word beside it: `POURS` (src/forms/registry.ts) reads a tasting
+  room or taproom as a drinking place unless the word before it is a drink or food without alcohol, and `ALCOHOL_WORDS`
+  (src/plan/preview.ts) reads "beer", "spirits", "sake" and "cocktail" with their neighbours.
+- A new drinking-place word is tested with a non-alcoholic word in front of it before it ships.
+- Not covered yet: a "Wine & Design" painting studio still gets an alcohol step; "Cutie Pie Daycare" and "Sweetie Pie
+  Boutique" are read as food places (the pie words, as on main before b018788bd).
+
 ## 2026-12-09: a burrito shop, a crab shack and a saloon got no health permit, and a wine rack store got an alcohol license
 
 **What happened.** A bug hunt typed 112 food places, as people name them (Yelp's food categories and the words US health

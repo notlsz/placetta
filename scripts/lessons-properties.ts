@@ -2010,6 +2010,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
     const seg = segmentOf(w), code = kindOf(w).naics?.[0] ?? "", st = readStart(lineOf(w));
     return (want ? seg === "restaurant" && code === want && !!st : seg !== "restaurant" && !/^(72|311)/.test(code)) || `${w}: ${seg}, NAICS ${code || "none"}, ${st ? "a plan" : "no plan"}`;
   });
+  // b018788bd read a taproom or a tasting room as a bar whatever it pours: a chocolate, olive oil, tea or kombucha one got a
+  // state alcohol license and a bar's code, a massage saloon too; and older, a drink word was read without the word beside
+  // it ("For Goodness Sake Bakery", "Kindred Spirits Bookstore", a cocktail dress boutique, a root beer float shop)
+  // (LESSONS 2026-12-09 "a chocolate tasting room got a liquor license")
+  forEvery("alcohol: a tasting room or taproom for chocolate, olive oil, tea, coffee or kombucha, a massage saloon, a cocktail dress boutique, a root beer shop, \"for goodness sake\" and \"kindred spirits\" sell no alcohol; a wine tasting room, a brewery taproom, a sake bar, a craft spirits shop and a cervecería do", [
+    ["Chocolate tasting room", false], ["Olive oil tasting room", false], ["Tea tasting room", false], ["Coffee tasting room", false], ["Kombucha taproom", false], ["Coffee taproom", false],
+    ["Cheese tasting room", false], ["Massage saloon", false], ["Spa saloon", false], ["Cocktail dress boutique", false], ["Cocktail attire store", false], ["Root beer float shop", false],
+    ["Ginger beer brand", false], ["For Goodness Sake Bakery", false], ["For Pete's Sake Cafe", false], ["Kindred Spirits Bookstore", false], ["Free Spirits Yoga studio", false],
+    ["Shrimp cocktail stand", false],
+    ["Wine tasting room", true], ["Winery tasting room", true], ["Brewery taproom", true], ["Taproom", true], ["Saloon", true], ["Sake bar", true], ["Craft spirits shop", true],
+    ["Beer and wine store", true], ["Cocktail bar", true], ["Liquor and spirits store", true], ["Cervecería", true], ["Taberna", true], ["Vinoteca", true], ["Weinstube", true]] as const, ([w, yes]) => {
+    const p = previewPlan(w, "Houston, TX"), steps = p.apps.filter(a => /alcohol/i.test(a.name.en)).map(a => a.name.en), code = kindOf(w).naics?.[0] ?? "";
+    return (sellsAlcohol(w) === yes && (steps.length > 0) === yes && (yes || code !== "722410")) || `${w}: ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}; ${steps.join(", ") || "no alcohol step"}; NAICS ${code || "none"}`;
+  });
+  forEvery("food words: a bento box shop sells lunch boxes, no food; a cervecería, a taberna and a Weinstube are drinking places with a plan", [
+    ["Bento box shop", false], ["Cervecería", true], ["Taberna", true], ["Weinstube", true], ["Vinoteca", true]] as const, ([w, yes]) => {
+    const seg = segmentOf(w), code = kindOf(w).naics?.[0] ?? "";
+    return (yes ? seg === "restaurant" && code === "722410" && !!readStart(lineOf(w)) : seg !== "restaurant" && !/^(72|311)/.test(code)) || `${w}: ${seg}, NAICS ${code || "none"}`;
+  });
   forEvery("home kitchen: a US restaurant named for a home kitchen keeps its building and health steps", [["The Cottage Kitchen restaurant", "Houston, TX"], ["Mama's Home Kitchen restaurant", "Los Angeles, CA"], ["私房菜馆", "Alhambra, CA"]] as const,
     ([what, where]) => { const h = ids(what, where); return (!h.includes("pv-g-home-food") && !h.includes("pv-g-home-occupation") && h.some(x => /health|food-permit|-fse$|food-dealer/.test(x))) || `${what} in ${where}: ${h.join(" ")}`; });
 }

@@ -277,8 +277,10 @@ function rolesAll(f: OfficialForm | null, a: Application): Role[] {
 /** What it is says it sells alcohol: "restaurant serving beer and wine", "wine bar", "酒吧" (not "no alcohol"). */
 // a bar sells alcohol ("Bar in Hong Kong" had no liquor licence until 2026-12-03), and so does an izakaya;
 // a counter called a bar for what it serves or does (a juice, taco or blowout bar: SOFT_BAR, DISH_BAR, SERVICE_BAR in
-// src/forms/registry.ts) or a bar stool doesn't
-const ALCOHOL_WORDS = new RegExp(String.raw`\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar|izakayas?)\b|(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbars?\b(?!\s+(?:${BAR_NOT_PLACE}))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒`, "i");
+// src/forms/registry.ts) or a bar stool doesn't. A drink word is read with the word beside it (until 2026-12-09 "For
+// Goodness Sake Bakery", "Kindred Spirits Bookstore", a cocktail dress boutique and a root beer float shop each got a
+// state alcohol license)
+const ALCOHOL_WORDS = new RegExp(String.raw`\b(wine|liquor|alcohol(ic)?|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar|izakayas?)\b|(?<!\b(?:root|ginger|birch)\s)\bbeers?\b|(?<!\b(?:kindred|free|high|good|kind|bright|lifted|holy|team|school|wild|restless|twin|gentle|brave|creative|lost|sister|old|ancestral|happy|young|youthful|nature|forest|mountain|ocean)\s)\bspirits\b|(?<!\b(?:shrimp|prawn|fruit|seafood|crab|lobster)\s)\bcocktails?\b(?!\s+(?:dress(?:es)?|attire|wear|gowns?|rings?|napkins?|sauce|shrimp|wieners?|weiners?|sausages?|hats?|fascinators?|jewel(?:le)?ry))|(?<!\bfor\s(?:[\w'’]+\s)?)\bsake\b|(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbars?\b(?!\s+(?:${BAR_NOT_PLACE}))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒`, "i");
 // and the drinking places the plan's food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a cidery
 const ALCOHOL = new RegExp(`${ALCOHOL_WORDS.source}|${POURS.source}`, "i");
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;
