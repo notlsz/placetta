@@ -49,6 +49,7 @@
     "test:words": "node scripts/plain-words.mjs",
     "test:home": "vite build --ssr scripts/home-next-test.ts --outDir .home-test --emptyOutDir --logLevel error && node .home-test/home-next-test.js; s=$?; rm -rf .home-test; exit $s",
     "test:human": "VITE_SUPABASE_URL=https://test.supabase.co VITE_SUPABASE_KEY=sb_publishable_test VITE_TURNSTILE_SITE_KEY= vite build --ssr scripts/human-check-test.ts --outDir .human-test --emptyOutDir --logLevel error && node .human-test/human-check-test.js; s=$?; rm -rf .human-test; exit $s",
+    "test:sentinel": "esbuild scripts/sentinel-test.ts --bundle --platform=node --format=esm --outfile=.sentinel-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .sentinel-test.mjs; s=$?; rm -f .sentinel-test.mjs; exit $s",
     "test:risk": "esbuild scripts/risk-proof-test.ts --bundle --platform=node --format=esm --outfile=.risk-test.mjs '--external:*.pdf?inline' --log-level=error && node .risk-test.mjs; s=$?; rm -f .risk-test.mjs; exit $s",
     "test:asks": "esbuild scripts/ask-parse-test.ts --bundle --platform=node --format=esm --outfile=.ask-parse-test.mjs --log-level=error && node .ask-parse-test.mjs; s=$?; rm -f .ask-parse-test.mjs; exit $s",
     "test:bot": "esbuild scripts/bot-crash-test.ts --bundle --platform=node --format=esm --outfile=.bot-crash-test.mjs --external:bot-avatars --log-level=error && node .bot-crash-test.mjs; s=$?; rm -f .bot-crash-test.mjs; exit $s",

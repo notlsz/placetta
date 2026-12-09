@@ -112,6 +112,7 @@ import { xlsx } from "./xlsx";
 import { dayOf, queryEvents, queryTable, readCsv, readIcs, readXlsx } from "./records";
 import { attachFor, basisLine, hingeSay, openingLine, openingPath, preflight } from "./smart";
 import { autoFixes, withFixes } from "./risk";
+import { sentinelBrief } from "./sentinel";
 import { cityOf as recordsCity, cityRecords } from "./opendata";
 import { replyLanguage } from "./langs";
 import { agencyKey, lessonUsable, placeKey, type Lesson } from "./learning";
@@ -368,7 +369,10 @@ Skills:
 ${skillIndex(w) || "(none)"}${rulesBrief(w) ? `
 
 Rules from past mistakes (follow every one, on every filing and licence):
-${rulesBrief(w)}` : ""}
+${rulesBrief(w)}` : ""}${sentinelBrief(w, daysFromNow(0)) ? `
+
+Sentinel found (a second check of every application, filled form, filing and permit; work through these, errors first, before you call any job done, and never file one marked "holds filing" until it's fixed):
+${sentinelBrief(w, daysFromNow(0))}` : ""}
 
 Workspace:
 ${JSON.stringify(snapshot(w, lang))}${mem ? `

@@ -115,6 +115,7 @@ jobs:
       # permissions, budgets, payments and the tool registries over their whole finite domain (scripts/invariants.ts)
       - run: npm run test:invariants
       - run: npm run test:risk
+      - run: npm run test:sentinel
       - run: npm run test:flow
       - run: npm run test:channels
       # every filing destination cites its agency page and passes the host rules, every one names a registry form, and

@@ -85,8 +85,8 @@ export const CODE_ROOM: Record<string, Record<string, number>> = { cbp5106: { c2
 export { BY_HAND };
 /** The values by form field id: the application's fields carry the form's field ids. */
 // a value shown masked ("••-•••4471") is never written: the form would get the dots' leftovers, not the number
-const MASKED = /[•●*]{2,}/;
-export const valuesOf = (fields: Field[]) => Object.fromEntries(fields.filter(f => f.value && !BY_HAND.test(f.value.trim()) && !MASKED.test(f.value)).map(f => [f.id, f.value]));
+export { valuesOf } from "./answers";
+import { valuesOf } from "./answers";
 
 /** Placetta writes the answers into this form's own PDF (the agency's file, never a Placetta copy). */
 export const fillable = (formId: string) => !!formById(formId)?.fill || !!MAPS[formId];
