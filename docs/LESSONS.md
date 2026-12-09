@@ -5743,7 +5743,10 @@ registration on the calendar a day after it lapses; its statute says "Registrati
 year.", which the line now says in both languages, with that sentence as its renewal proof. The last 10, Hong Kong's
 restricted food permits and Customs' licensed warehouse licence, said "1 year" / "有效期1年" with no sentence from the
 agency; each now says "Valid for 1 year." with the FEHD's or Customs' own sentence as its renewal proof, and
-`test:lessons` fails if any form's two lines read different rules.
+`test:lessons` fails if any form's two lines read different rules. Later on Dec 9, six more Hong Kong lines that gave
+their term and then when to apply or the renewal fee ("Every 12 months; apply within 3 months before expiry") read as
+nothing in both languages; the reader now leaves the term as it is, in both, and the first try, taught in English
+only, split the money lender's licence until the comparison against main caught it.
 
 **Rules.**
 - A renewal shape is taught in both languages at once, with a pair for each: the same words in English and Chinese
@@ -5756,6 +5759,8 @@ agency; each now says "Valid for 1 year." with the FEHD's or Customs' own senten
   may mean the day before it, and the agency's own sentence says which.
 - A bare term ("1 year") is not a renewal line. A row gets its renewal line from the agency's own sentence, carried
   on `renewsProof`, and the line is a sentence both readers take.
+- What a line says after its term about when to apply or what renewal costs leaves the term as it is; timing or a fee
+  with no term is no date.
 ## 2026-12-09: a page listed as read in a browser hid a 404 for two days
 
 **What happened.** On 2026-12-07 Istanbul's food registration row was re-cited at a copy of the directorate's guide

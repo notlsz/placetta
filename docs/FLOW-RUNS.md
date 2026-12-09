@@ -255,6 +255,29 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: six Hong Kong licences' renewal terms read as a date, with each agency's sentence
+
+Six Hong Kong forms said their term and then when to apply or the renewal fee ("Every 12 months; apply within 3 months
+before expiry", "1 year; renew 1 to 2 months before expiry", "3 years; renewal $180", "Every year; apply at least 3
+months before expiry"), and both readers took the whole line as no rule, so neither the plan nor an approval put a
+renewal on the calendar: the money lender's licence, the composite food shop licence, Customs' dutiable commodities
+import and export licence, the Centre for Food Safety's importer registration, and the Office of the Licensing
+Authority's bedspace apartment licence and club certificate of compliance. src/renewal.ts now leaves a term as it is
+when what follows it is when to apply before expiry or the renewal fee, in English and in Chinese ("；须在届满前 1 至 2 个月续期",
+"；届满前3个月内申请续期", "；续期费 180 港元"); timing or a fee with no term is still no date. Each row carries its agency's
+sentence as its renewal proof, read on Dec 9 (WebFetch, and the bedspace page in a browser; the shell here can't reach
+these hosts): "A money lender's licence is valid for 12 months.", "A full Composite Food Shop Licence shall be valid for
+one year.", "A licence is valid for one year.", "The registration is effective for a period of 3 years, subject to
+renewal.", "Licences are subject to an annual renewal." and "Certificates of Compliance are subject to an annual
+renewal.". Three lines were reworded to the agency's term ("Valid for 1 year.", "Valid for 1 year; renew 1 to 2 months
+before it expires.", "Valid for 3 years; renewal HK$180."). Of every form's readings, these six changed, each from
+nothing to the agency's term in both languages, and none differ between the languages. The first try stripped the
+English timing only and split the money lender's licence (12 months in English, nothing in Chinese, whose line has no
+"须"); the comparison against main caught it before any commit. Left as no date: Macau's karaoke, sauna and massage,
+health club and travel agency licences ("Every year (licence valid one year)"), because the tourism office charges a
+full-year and a half-year fee, so its pages don't say how long a licence issued mid-year runs, and its decree page
+refused the browser.
+
 ### 2026-12-09: the sweep no longer lists a page the re-read reads, when it gets only a script shell
 
 Every night since Dec 2 the quality sweep listed Sweden's company registry page (se-verksamt) and Indiana's business

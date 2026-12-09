@@ -645,6 +645,18 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         [n === 1 ? "Every year ($35)." : `Every ${n} years ($10).`, n === 1 ? "每年续期（35 美元）。" : `每 ${n} 年续期一次（10 美元）。`, n],
         ...(n === 1 ? [["Certify every year.", "每年认证。", 1], ["Update every year.", "每年更新。", 1], ["Every 12 months.", "每 12 个月一次。", 1], ["Every 12 months.", "每 12 个月。", 1], ["Every year (registration).", "每年一次（登记）。", 1], ["Every year ($200).", "每年一次（200 美元）。", 1]] : []),
       ] as [string, string, number][]), ([en, zh, n]) => same(en, zh, JSON.stringify({ months: n * 12 })));
+      // Dec 9, Hong Kong: six licences' terms read as no date in both languages, because when to apply or the renewal fee
+      // was said after the term ("Every 12 months; apply within 3 months before expiry", "有效期 3 年；续期费 180 港元。"). A
+      // term reads as the term whatever follows it about timing or fee; timing or a fee alone is still no date.
+      forEvery("renewal rule: a term followed by when to apply or its fee reads as the term, in English and Chinese", [1, 2, 3, 5].flatMap(n => {
+        const yr = n === 1 ? "1 year" : `${n} years`, every = n === 1 ? "Every year" : `Every ${n} years`, mei = n === 1 ? "每年续期" : `每 ${n} 年续期一次`;
+        return [
+          [`Valid for ${yr}; renew 1 to 2 months before it expires.`, `有效期 ${n} 年；须在届满前 1 至 2 个月续期。`, n * 12], [`Valid for ${yr}; renewal HK$180.`, `有效期 ${n} 年；续期费 180 港元。`, n * 12],
+          [`Valid for ${yr}; renewal fee $1,240.`, `有效期 ${n} 年；续期费 1,240 美元。`, n * 12], [`${every}; apply at least 3 months before expiry`, `${mei}；须于届满前最少3个月申请`, n * 12],
+          ...(n === 1 ? [["Every 12 months; apply within 3 months before expiry", "每12个月；届满前3个月内申请续期", 12]] : []),
+        ] as [string, string, number | null][];
+      }).concat([["Renew 3 to 4 months before expiry", "须在届满前3至4个月申请续期", null], ["Renewal fee $1,240", "续期费1,240港元", null], ["Apply between 6 and 3 months before expiry", "届满前6个月至3个月期间申请续期", null]]),
+      ([en, zh, n]) => same(en, zh, JSON.stringify(n === null ? null : { months: n })));
       forEvery("renewal rule: the day every licence runs out reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].flatMap(d => [
         [`Every year; licenses expire ${mo} ${d}.`, `每年续期；执照于 ${i + 1} 月 ${d} 日到期。`, i + 1, d], [`Every year; the license expires ${mo} ${d}.`, `每年续期，执照于${i + 1}月${d}日到期。`, i + 1, d],
         [`Every year; all receipts expire ${mo} ${d}, with renewal from July 1.`, `每年续期；所有收据于 ${i + 1} 月 ${d} 日到期，7 月 1 日起可续期。`, i + 1, d],

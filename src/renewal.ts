@@ -69,7 +69,12 @@ const DEPENDS = /\bothers?\b|tax year|month (your|the) business|district|endorse
 export function renewalCycle(text: string | undefined): Cycle | null {
   const s = (text ?? "").trim().toLowerCase().replace(/[.。]+$/, "").replace(/\s+/g, " ").replace(/\s*\((?:\$[\d,]+|registration)\)$/, "")
     // the same note as written in Chinese ("每年续期（35 美元）", "每年一次（登记）")
-    .replace(/\s*（(?:\d[\d,]*\s*美元|登记)）$/, "");
+    .replace(/\s*（(?:\d[\d,]*\s*美元|登记)）$/, "")
+    // when to apply before it expires, or the renewal's fee, said after the term ("Valid for 1 year; renew 1 to 2 months
+    // before it expires.", "Every year; apply at least 3 months before expiry", "Valid for 3 years; renewal HK$180."), in
+    // English and in Chinese: they leave the term as it is. Until 2026-12-09 six Hong Kong licences read as no date.
+    .replace(/; (?:renew|apply)\b[^;]* before (?:it expires|expiry)$/, "").replace(/; renewal (?:fee )?(?:hk)?\$[\d,]+$/, "")
+    .replace(/[；;]\s*(?:须)?(?:在|于)?届满前[^；;。]*(?:续期|申请)$/, "").replace(/[；;]\s*续期费\s*[\d,]+\s*(?:港元|美元)$/, "");
   if (!s || /not expire|never expires|need to be renewed|永久/.test(s)) return null;
   // the first term is fixed even when later ones vary ("The first card is valid 2 years; renewals 3 years, or 5 ...")
   let m = new RegExp(`^the first [a-z]+ is valid ${N} years?;`).exec(s);
