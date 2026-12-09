@@ -5,6 +5,7 @@
 // Pure functions and lists; the tests call them directly. A place abroad is read with the plan engine's own reader of
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { simp } from "../zhFold";
+import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
 import { BAR_NOT_PLACE, DISH_BAR, EATS, POURS, SERVICE_BAR, SOFT_BAR, SWEETS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
@@ -387,9 +388,11 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
     const franchise = /\bfranchis(e|ed|ee|or|ing)\b|加盟/i.test(what);
     const alcohol = /\b(beer|wine|liquor|alcohol|spirits|cocktails?|sake|soju|bar)\b|啤酒|葡萄酒|酒吧|酒水|卖酒/i.test(what) && !/\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i.test(what);
     const outside = /\bterrace\b|outdoor (seating|tables)|sidewalk (cafe|café|seating|tables)|patio|露台|外摆/i.test(what);
+    // and how many it seats, which decides a place of assembly permit (src/plan/seats.ts): "120-seat restaurant"
+    const seats = seatsSaid(what), low = `${kind.charAt(0).toLowerCase()}${kind.slice(1)}`, sized = seats ? `${seats}-seat ${low}` : kind;
     what = lang === "en"
-      ? `${franchise && !/franchis/i.test(kind) ? `Franchise ${kind.charAt(0).toLowerCase()}${kind.slice(1)}` : kind}${alcohol ? " serving alcohol" : ""}${outside ? " with outdoor seating" : ""}`
-      : `${franchise && !kind.includes("加盟") ? "加盟" : ""}${kind}${alcohol ? "（供应酒水）" : ""}${outside ? "（设外摆）" : ""}`;
+      ? `${franchise && !/franchis/i.test(kind) ? `Franchise ${seats ? sized : low}` : sized}${alcohol ? " serving alcohol" : ""}${outside ? " with outdoor seating" : ""}`
+      : `${franchise && !kind.includes("加盟") ? "加盟" : ""}${kind}${alcohol ? "（供应酒水）" : ""}${outside ? "（设外摆）" : ""}${seats ? `（${seats}座）` : ""}`;
   }
   return lang === "en" ? what.charAt(0).toUpperCase() + what.slice(1) : what;
 }

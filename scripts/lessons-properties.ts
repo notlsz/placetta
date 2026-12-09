@@ -77,6 +77,7 @@ import type { Doc } from "../src/model";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
+import { ASSEMBLY_AT } from "../src/plan/seats";
 import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
@@ -1622,7 +1623,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "Vancouver, Canada", "Montreal, Canada", "Mexico City, Mexico", "Guadalajara, Mexico", "Cancun, Mexico", "San Pedro Garza Garcia, Mexico", "Zapopan, Mexico", "Queretaro, Mexico",
     "Tijuana, Mexico", "Puebla, Mexico", "Lagos, Nigeria", "Bangkok, Thailand"];
   const rowIds = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
-  const reached = (places: string[]) => new Set(places.flatMap(where => ["Restaurant", "Bar serving cocktails"].flatMap(what => rowIds(what, where))).filter(id => FIXED_PREMISES.has(id)));
+  const reached = (places: string[]) => new Set(places.flatMap(where => ["Restaurant", "Bar serving cocktails", "200-seat restaurant"].flatMap(what => rowIds(what, where))).filter(id => FIXED_PREMISES.has(id)));
   const inUS = reached(US), inAbroad = reached(ABROAD);
   forEvery("home kitchen: HOME_LEFT_OUT is every US step of FIXED_PREMISES, read through the plans: in it exactly when a US restaurant or bar gets it", [...FIXED_PREMISES], id =>
     !(inUS.has(id) || inAbroad.has(id)) ? `${id} is in no restaurant's or bar's plan at the places read` :
@@ -2069,6 +2070,23 @@ forEvery("documents: an employer registration is about staff, the employer ident
     (!sellsAlcohol(w) && !steps(w).length && segmentOf(w) !== "restaurant" && !/^72/.test(kindOf(w).naics?.[0] ?? "")) || read(w));
   forEvery("bars: a bar, a wine, sports or tiki bar, a pub, a speakeasy and an izakaya are food places that pour alcohol, with the state's alcohol step on the plan", DRINK, w =>
     (sellsAlcohol(w) && steps(w).length > 0 && segmentOf(w) === "restaurant") || read(w));
+}
+
+// A 12-seat café in San Francisco was given the Fire Department's place of assembly permit as a step with its $446,
+// 2026-12-09: the row's own words said "above the assembly occupant load", but nothing in the registry held that
+// condition. A permit that turns on a count of people is gated by it, its count is its own page's, and a plan has it as
+// a step or as a condition, never both and never neither.
+{
+  const COUNTED = (f: (typeof FORMS)[number]) => /(?:place|places) of (?:public )?assembly/i.test(f.title.en) || /\b\d+ (?:people |persons )?or more (?:people|persons|members|seats|patrons|guests)\b|\b\d+ people or more\b/i.test(f.proof?.quote ?? "");
+  const held = FORMS.filter(f => f.segments.includes("restaurant") && f.level === "city" && COUNTED(f));
+  forEvery("assembly: every city permit for a restaurant that turns on a count of people is given only when the words or records say that many", held, f =>
+    (!!f.needs?.assembly && Object.values(ASSEMBLY_AT).some(a => a.form === f.id)) || !!f.needs?.reference || `${f.id}: "${f.title.en}" would be a step for a shop of any size`);
+  forEvery("assembly: at every city that asks, each size of dining room has the permit once: a step from the city's count up, a condition below it or when no size is said",
+    Object.entries(ASSEMBLY_AT).flatMap(([where, a]) => [undefined, 1, 12, a.people - 1, a.people, a.people + 1, 300].flatMap(n => ["restaurant", "coffee shop", "noodle bar"].map(kind => [where, a, n, kind] as const))), ([where, a, n, kind]) => {
+      const p = previewPlan(n ? `${n}-seat ${kind}` : kind, where === "NYC" ? "New York, NY" : "San Francisco, CA", undefined, { today: "2026-12-09" });
+      const step = p.apps.some(x => x.official === a.form), line = p.also.some(x => x.registry === a.form);
+      return (step === (n ?? 0) >= a.people && line === !step) || `${where}, ${n ?? "no"} seats, ${kind}: ${step ? "a step" : "no step"}, ${line ? "a condition" : "no condition"}`;
+    });
 }
 
 // 2026-12-09: a food plant or a food wholesaler was read as the food it handles: "Cookie factory" in Austin got the city's

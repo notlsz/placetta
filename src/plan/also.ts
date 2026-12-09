@@ -47,7 +47,7 @@ export const childrensProducts = (what: string) => KIDS.test(what);
 /** A franchised location, in English or Chinese (加盟店). */
 const FRANCHISE = /\bfranchis(e|ed|ee|ees|or|ing)\b|加盟/i;
 /** What the business does for the lifecycle's triggers: the plan's needs, the words, and the intake's answers. */
-export function haveOf(what: string, segment: Segment, needs: { services?: boolean; food?: boolean; alcohol?: boolean; terrace?: boolean; employees?: boolean; imports?: boolean; newEntity?: boolean; foreignEntity?: boolean; foreignOwned?: boolean; corp?: boolean; upholstered?: boolean; clothingStorage?: boolean; children?: boolean; buildout?: boolean },
+export function haveOf(what: string, segment: Segment, needs: { services?: boolean; food?: boolean; alcohol?: boolean; terrace?: boolean; assembly?: boolean; employees?: boolean; imports?: boolean; newEntity?: boolean; foreignEntity?: boolean; foreignOwned?: boolean; corp?: boolean; upholstered?: boolean; clothingStorage?: boolean; children?: boolean; buildout?: boolean },
   o: { manufactures?: boolean; online?: boolean; mobile?: boolean; home?: boolean } = {}): Have {
   const furniture = isFurniture(what), cosmetics = !furniture && sellsCosmetics(what), food = !!needs.food && !cosmetics;
   const manufactures = o.manufactures ?? makesProducts(what), online = o.online ?? sellsOnline(what);
@@ -60,7 +60,7 @@ export function haveOf(what: string, segment: Segment, needs: { services?: boole
     employees: !!needs.employees, premises: segment !== "seller" && !o.mobile && !o.home, newEntity: !!needs.newEntity, foreignEntity: !!needs.foreignEntity,
     // a US company owned 25% or more from abroad (never also a company formed abroad: that one is foreignEntity)
     foreignOwned: !!needs.foreignOwned && !needs.foreignEntity, corp: !!needs.corp,
-    alcohol: !!needs.alcohol, terrace: !!needs.terrace, franchise: FRANCHISE.test(what),
+    alcohol: !!needs.alcohol, terrace: !!needs.terrace, assembly: !!needs.assembly, franchise: FRANCHISE.test(what),
   };
 }
 

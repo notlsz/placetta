@@ -2224,16 +2224,6 @@
   "context": "ps parking lot signs 2 2 determine if you need a permit for your sign or awning most exterior business signs and all awnings require a permit. if you aren't sure if you need a sign permit, check our list of signs that don'"
  },
  {
-  "id": "sf-fire-assembly",
-  "read": "https://sf-fire.org/permits",
-  "quote": "Applications for operational or temporary permits shall be submitted to the Bureau of Fire Prevention.",
-  "checked": "2026-12-08",
-  "method": "curl",
-  "found": true,
-  "sha256": "e495628517d0972d",
-  "context": "rmit shall not take the place of any license required by law. apply for permits applications for operational or temporary permits shall be submitted to the bureau of fire prevention. applications for fire department permit shall be accompanied by plans when requ"
- },
- {
   "id": "dal-co",
   "read": "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/certificate_occupancy.aspx",
   "quote": "shall not use or change the use of a building, a portion of a building, or land without obtaining a Certificate of Occupancy",
@@ -24449,5 +24439,35 @@
   "method": "webfetch",
   "found": true,
   "note": "this session's shell can't reach www.deadiversion.usdoj.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "sf-fire-assembly",
+  "read": "https://www.sf.gov/guide-opening-restaurant",
+  "quote": "Place of Assembly permit If 50 people or more will gather in your business at any time, you will need this permit.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "74779d8529c31aa1",
+  "context": "iene. prepare and pay your local, state, and federal taxes. more considerations place of assembly permit if 50 people or more will gather in your business at any time, you will need this permit. learn the rules for having tables and chairs on the sidewalk outside your busin"
+ },
+ {
+  "id": "kind:sf-change-of-use",
+  "read": "https://www.sf.gov/information--check-commercial-construction-requirements",
+  "quote": "Changing your business to a Limited Restaurant or Restaurant is considered a change of use.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "135abcd8146fd11a",
+  "context": "served on-site restaurants which allow alcoholic beverages to be served on-site changing your business to a limited restaurant or restaurant is considered a change of use. forms for restaurants preliminary screening for restaurants, mobile food facili"
+ },
+ {
+  "id": "kind:sf-live-performance",
+  "read": "https://www.sf.gov/get-limited-live-performance-permit/",
+  "quote": "You need a Limited Live Performance permit if you want to host entertainment on a regular basis as a secondary activity",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "62fb5dbaf30a0a7a",
+  "context": " hall permit center find contacts service get a limited live performance permit you need a limited live performance permit if you want to host entertainment on a regular basis as a secondary activity, like a restaurant with live music. entertainment commission what to know cost "
  }
 ]
