@@ -63,6 +63,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   assembly?: boolean;   // enough seats, by its own words or records, for the city's place of assembly permit (src/plan/seats.ts ASSEMBLY_AT)
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
   services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
+  untaxed?: boolean; untaxedNY?: boolean;   // and that service is one Texas and New York don't tax (a law firm, a consultant, a realtor, a tutor), or New York alone (an accounting office: Texas taxes the bookkeeping and payroll work such offices often do): their sales tax permit leaves its plan (untaxedNeeds, src/plan/preview.ts)
   home?: boolean;   // run from the owner's own home in the US (a home bakery, cottage food, a freelancer working from home): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
@@ -441,7 +442,7 @@ export const FORMS: OfficialForm[] = [
   },
   {
     id: "ny-dtf-17", form: "DTF-17", title: B("Application for Registration as a Sales Tax Vendor (Certificate of Authority)", "销售税经营者登记申请（授权证书）"),
-    agency: B("New York State Department of Taxation and Finance", "纽约州税务与财政局"), level: "state", where: "NY", segments: ALL, method: "online", order: 20,
+    agency: B("New York State Department of Taxation and Finance", "纽约州税务与财政局"), level: "state", where: "NY", segments: ALL, unless: ["untaxed", "untaxedNY"], method: "online", order: 20,
     how: B("Apply online through New York Business Express at least 20 days before your first sale. Display the certificate at each location.", "首笔销售前至少 20 天通过 New York Business Express 在线申请，并在每个门店张贴证书。"),
     url: "https://www.businessexpress.ny.gov/", info: "https://www.tax.ny.gov/bus/st/register.htm", pdf: "https://www.tax.ny.gov/pdf/current_forms/st/dtf17att_fill_in.pdf",
     fee: 0, takes: B("Usually about two weeks.", "通常约两周。"), checked: "page",
@@ -723,7 +724,7 @@ export const FORMS: OfficialForm[] = [
   },
   {
     id: "tx-ap201", form: "AP-201", title: B("Texas Sales and Use Tax Permit Application", "德州销售与使用税许可证申请"),
-    agency: B("Texas Comptroller of Public Accounts", "德州审计长办公室"), level: "state", where: "TX", segments: ALL, method: "online", order: 20,
+    agency: B("Texas Comptroller of Public Accounts", "德州审计长办公室"), level: "state", where: "TX", segments: ALL, unless: ["untaxed"], method: "online", order: 20,
     how: B("Apply online in eSystems before your first sale; one permit for each location.", "首笔销售前通过 eSystems 在线申请，每个门店一张。"),
     url: "https://comptroller.texas.gov/taxes/permit/", info: "https://comptroller.texas.gov/taxes/permit/", renews: B("Does not expire.", "永久有效，无需续期。"), takes: B("Permit arrives in about 2 to 3 weeks.", "约 2 至 3 周收到许可证。"), takesSource: "https://comptroller.texas.gov/taxes/permit/ (2026-10-09)", fee: 0, feeNote: B("Free. A security may be required.", "免费，可能需要缴纳担保金。"), checked: "page", fields: [],
   },
@@ -861,6 +862,26 @@ for (const f of FORMS) if (FIXED_PREMISES.has(f.id) && !f.unless?.includes("mobi
 export const HOME_LEFT_OUT = new Set(["nyc-co", "nyc-paco", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co",
   "pal-occupancy", "rock-occupancy", "phx-co", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
 for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("home")) f.unless = [...(f.unless ?? []), "home"];
+/** The states that issue their sales tax registration only to those who sell goods or a service they tax, and tax none
+ *  of the services untaxedNeeds reads (legal, consulting, real estate, financial planning, translation, tutoring, tax
+ *  returns, accounting), each on its revenue department's own page, read Dec 9: Indiana ("If you sell goods or tangible
+ *  personal property, you must register"), Kansas (Pub. 1510 names "accounting", "consulting" and "legal services" "NOT
+ *  TAXABLE"), Maine ("make regular sales of a tangible property or taxable services"), Michigan ("Individuals or
+ *  businesses that sell tangible personal property to the final consumer need a sales tax license"), Minnesota ("If you
+ *  sell only nontaxable items, you do not need to register for a sales tax account"), Missouri, Nebraska, Nevada
+ *  ("consulting services ... are not subject to Sales Tax"), North Dakota, Ohio (ORC 5739.01 lists the services it
+ *  taxes), Rhode Island, Tennessee and Wisconsin. Left as they were: the states whose one registration also opens the
+ *  withholding or unemployment account (Illinois's REG-1, Arizona's JT-1, South Carolina's Retail License, Florida's,
+ *  Georgia's, Massachusetts's ...), which a firm with staff still files, Connecticut and Iowa, which tax management consulting and investment counseling,
+ *  New Jersey and DC, and Oklahoma and Wyoming, whose pages don't settle it. */
+export const UNTAXED_STATES = new Set(["IN", "KS", "ME", "MI", "MN", "MO", "NE", "NV", "ND", "OH", "RI", "TN", "WI"]);
+/** Those states' sales tax registrations, left out of an untaxed service's plan, and no generic row stands in for
+ *  them (src/plan/preview.ts). Each registers sales tax alone: the state's withholding account is a step of its own
+ *  (Indiana's, Kansas's, Michigan's, Minnesota's, Wisconsin's ...). test:lessons checks that this is every sales tax registration a
+ *  retail plan in those states gets. */
+export const UNTAXED_LEFT_OUT = new Set(["in-sales", "ks-kdor-sales", "me-mrs-sales", "mi-sales", "mn-tax", "mo-sales", "ne-dor-sales", "nv-tax", "nd-tax-sales",
+  "oh-vendor", "oh-vendor-state", "ri-tax-permit", "tn-dor-sales", "wi-seller"]);
+for (const f of FORMS) if (UNTAXED_LEFT_OUT.has(f.id)) f.unless = [...new Set([...(f.unless ?? []), "untaxed" as const, "untaxedNY" as const])];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
 {
@@ -1021,7 +1042,12 @@ export function onlyNamesFood(text: string, food: (part: string) => boolean): bo
 }
 /** The words of a business read the way segmentOf reads them: lower case, accents off, in Simplified, a service firm's
  *  clients left out. */
-const segmentWords = (text: string) => ownWords(simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
+const segmentWords = (text: string) => {
+  if (wordsLast?.text === text) return wordsLast.words;
+  const words = ownWords(simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
+  wordsLast = { text, words };
+  return words;
+};
 /** A plant that makes or packs food: a food manufacturer, a food processor, a co-packer, a bottling or packing plant,
  *  食品厂. "Factory" counts written in lower case and not after "the": "Cookie factory" makes cookies, "The Cheesecake
  *  Factory" and "Pizza Factory" are restaurants by name. */
@@ -1049,6 +1075,12 @@ const FOOD_GOODS_MADE = /\b(?:foods?|snacks?|beverages?|drinks?|juices?|tortilla
  *  "Food manufacturer" in Austin got the city's food enterprise permit and a certified food manager and none of Texas's
  *  food manufacturer license, and a cookie factory in Boston a Common Victualler License. */
 export function foodTrade(text: string): "plant" | "wholesale" | undefined {
+  if (tradeLast?.text === text) return tradeLast.trade;
+  const trade = readFoodTrade(text);
+  tradeLast = { text, trade };
+  return trade;
+}
+function readFoodTrade(text: string): "plant" | "wholesale" | undefined {
   const t = segmentWords(text), own = ownWords(text);
   // what it makes or sells has to be food: a kitchen cabinet or grill factory makes no food (TRADE_NOT_FOOD)
   const food = (x: string) => { const y = x.replace(TRADE_NOT_FOOD, " "); return servesFood(y) || FOOD_GOODS_MADE.test(y); };
@@ -1061,7 +1093,17 @@ export function foodTrade(text: string): "plant" | "wholesale" | undefined {
   if (FOOD_DISTRIBUTOR.test(t)) return "wholesale";
   return undefined;
 }
+// The last line segmentOf, foodTrade and segmentWords read, and what each read it as: the plan, a form's kind and Odelia read one line
+// through both several times over, and a 200,000-character line took over a second (CI, Dec 9). Kept with var, which
+// holds before this module has finished loading.
+var segLast: { text: string; seg: Segment } | undefined, wordsLast: { text: string; words: string } | undefined, tradeLast: { text: string; trade: "plant" | "wholesale" | undefined } | undefined;
 export function segmentOf(text: string): Segment {
+  if (segLast?.text === text) return segLast.seg;
+  const seg = readSegment(text);
+  segLast = { text, seg };
+  return seg;
+}
+function readSegment(text: string): Segment {
   // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
   // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
   const t = segmentWords(text);

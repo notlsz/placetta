@@ -325,6 +325,58 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a law firm, a consultant or a tutor in 13 more states gets no sales tax registration
+
+Indiana, Kansas, Maine, Michigan, Minnesota, Missouri, Nebraska, Nevada, North Dakota, Ohio, Rhode Island, Tennessee
+and Wisconsin issue their sales tax registration only to those who sell goods or a service they tax, and tax none of
+legal, consulting, accounting, real estate, financial planning, translation, tutoring or tax return work (each state's
+own page, read Dec 9, quoted at UNTAXED_STATES). A firm that sells only those services no longer gets the step there:
+744 lines in 20 cities, 11 service lines change in each of the 14 cities of those states, and only that step leaves;
+Chicago, Houston, Brooklyn, Los Angeles, Boston and Atlanta are unchanged. Not yet: the states whose one registration
+also opens the withholding account (Illinois, Arizona, South Carolina, Florida, Georgia, Massachusetts and more) still
+list it under its sales tax name, Connecticut and Iowa tax some of these services, and Oklahoma's and Wyoming's pages
+didn't settle it.
+
+### 2026-12-09: a law firm, a consultant or a tutor in Texas or New York gets no sales tax permit
+
+Every service firm's plan in Texas and New York carried the state's sales tax permit (AP-201, DTF-17), which neither
+state issues for a service it doesn't tax (Texas Pub. 96-259 and 94-127; New York TB-ST-175, read 2026-12-09). Measured
+on 28 service lines in Houston, Dallas, Brooklyn, Manhattan, Buffalo, Los Angeles and Chicago: a law firm, tax
+preparer, consultant, realtor, financial adviser, translator and tutor (13 lines, English and Chinese) now have no
+sales tax step in Texas or New York; an accounting office has none in New York and keeps Texas's; IT consulting,
+bookkeeping, payroll, staffing, insurance, interior design, janitorial, a bookstore and restaurant consulting keep
+both. Illinois's REG-1 is unchanged. A law firm, accountant or tax preparer named for its clients ("Gun shop
+accounting", "Restaurant law firm") no longer keeps California's seller's permit (20 of 20 accounting lines and 12 of 20
+law firm lines had it). 744 lines in five cities and 6,180 in three plan as before except 11 and 16 of them (law,
+consulting, real estate and tutoring lines) that lose the permit, and 4 that name goods ("Tutoring supply") and gain
+California's. Not yet: consulting for a shop or a restaurant keeps the permit wherever its clients' goods might be sold,
+as it does in California; other states' registrations were not checked.
+### 2026-12-09: a business in Rhode Island or South Carolina gets the sales tax step once
+
+Every plan in Rhode Island and South Carolina listed the state's sales tax registration twice: the library's (Rhode
+Island's retail sales permit, South Carolina's retail license and withholding account) and a "We'll confirm" row for
+the same Department beside it, in 2,976 of 2,976 test plans (744 lines in Providence, Warwick, Charleston and
+Columbia). Now each is listed once, and the jurisdiction sweep catches a state's registration listed twice when the
+same agency files both rows (22 failures on the tree before, none after). Every other state's plans are unchanged.
+Not yet: Puerto Rico and the other territories list no sales tax step at all.
+
+### 2026-12-09: a law firm's EIN application says legal services, not retail, and a marketing agency is no supermarket
+
+The forms Odelia fills (the IRS's SS-4 and the states' registrations) put every service firm down as a shop. Measured on
+84 service lines (law firms, accountants, consultants, salons, gyms, cleaners, tutors, insurance agents, in English and
+Chinese) in Houston, Brooklyn, Los Angeles, Chicago and Miami: the SS-4 said Retail on line 16 for 415 of 420 plans and
+"Retail goods" on line 17, New York's DOL-100 "Retail trade", and a 律师事务所's DTF-17 and REG-1 "Retail store". "Marketing
+agency" was read as a grocery: NAICS 445110 on Texas's, New York's, Illinois's two and Florida's forms (15 fields) and
+"Groceries" as what it sells (27 fields). Now each of 30 service kinds says its service: line 16 Other with its own
+words (Legal services, Accounting services, Nail salon) or Finance & insurance, line 17 what it sells, and the 2022 NAICS
+code of its industry with its title where the line says which (96 fields, 6 before and all of them 445110): 541110 for a
+law firm, 541211 for a CPA but none for "Accounting firm", 812113 for a nail salon, 713940 for a gym. 0 of 420 say
+Retail, 0 fields carry 445110 or "Groceries". The 16 goods lines beside them (a store, a brand, a supply house) fill
+every field as before, a store, importer, factory or app named for a service keeps its kind, and 6,180 and 744 ordinary
+lines plan as before (145 and 70 of them now say their service on the forms, none other changed). Not yet: Texas's
+AP-201 "principal type of business" and California's DE 1 industry choice aren't filled for a service, and a personal
+trainer has no NAICS code (a gym does).
+
 ### 2026-12-09: a pharmacy consultant, a bar's accountant or a 药房咨询公司 no longer gets its clients' licences
 
 A firm named for whom it serves was planned as its clients' business: "Pharmacy consulting" got the pharmacy licence and

@@ -2,7 +2,7 @@ import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import type { FormField, Method, Needs, OfficialForm, Segment } from "./registry";
 import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, ZH_STATE, losAngelesSaid, usLocality } from "./usplace";
-import { EUROPE_FORMS } from "./europe";
+import { EUROPE_FORMS } from "./euEntry";
 import { MEXICO_FORMS } from "./mexico";
 
 /* Beyond the US forms library: the major cities in China, Europe, the Middle East and the US tier 1, with each
@@ -646,7 +646,7 @@ const heldNamed = (text: string) => (HELD_NAMED ??= anyNamed(holding()))(text);
  *  Sydney's food notification and Frankfurt (Oder) (Brandenburg, frankfurt-oder.de) Frankfurt am Main's building office.
  *  state: the province or state the town is in, for its own steps. A district inside the city ("North York", "Hamburg-
  *  Harburg", "North Shore, Auckland") isn't a town of its own and still reads as the city. */
-const TOWNS_ABROAD: { en: string; country: string; state?: string; names: string[] }[] = [
+export const TOWNS_ABROAD: { en: string; country: string; state?: string; names: string[] }[] = [
   { en: "North Vancouver", country: "CA", state: "CA-BC", names: ["north vancouver", "北温哥华", "北温"] },
   { en: "West Vancouver", country: "CA", state: "CA-BC", names: ["west vancouver", "西温哥华"] },
   { en: "North Sydney", country: "AU", state: "AU-NSW", names: ["north sydney", "北悉尼"] },
