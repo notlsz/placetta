@@ -6210,3 +6210,28 @@ in a street or before another country's name.
 - Where one place's name holds another's, in any language, the longer name is read first: the same rule as towns.
 - A place reader is checked against every way a person writes the same place (alone, after "in", with "USA", with and
   without a comma), not only the way the test data writes it.
+
+## 2026-12-09: Jersey, Gibraltar and the BVI were planned as the United States, and a visa for New Mexico as Mexico's
+
+**What happened.** Thirteen places with their own company law, tax and licences were on no list: Jersey, Guernsey,
+the Isle of Man, Gibraltar, the British Virgin Islands, Turks and Caicos, Sint Maarten, the Caribbean Netherlands,
+the Faroe Islands, Greenland, the Falklands, French Polynesia and New Caledonia. Each was read as the United States, so
+a restaurant in St Helier was told to get an IRS employer number, and "Restaurant in Jersey" or 在泽西岛开餐厅 started
+no account. A street named for a country took the country: "Plaza Mexico, Madrid" was planned in Mexico, "Avenida
+Brasil, Lisboa" in Brazil, "Via Romania 5, Roma" in Romania, "Canada Water, London" in Canada. And the visa reader
+answered "a work visa for New Mexico" (or Albuquerque, New Mexico, or 新墨西哥州) with Mexico's routes, and "work in
+French Polynesia" or "the British Virgin Islands" with nothing: "French" and "British" were taken for the employee's
+nationality, which left "Polynesia" and "Virgin Islands", names of nowhere.
+
+**Why.** The country list was built from the countries the runtime and the visa library name, and territories are
+neither. The place reader looked for a country's name anywhere in the text before the city, and the visa reader kept
+its own copy of the country names without the place reader's list of names that hold a country's (New Mexico, Inner
+Mongolia, the Indian Ocean, New Jersey). It read a nationality word before asking whether that word began a place.
+
+**Rules.**
+- A place with its own laws is on the country list with its own currency, even when another country governs it.
+  Jersey's name inside New Jersey's (Jersey City, the Jersey Shore, North and South Jersey) is New Jersey, and
+  American Samoa is not Samoa (it was read as Samoa, a foreign country's rules for a US territory).
+- A country's name written before the city it is in is a street's, and the city's country wins.
+- The visa reader and the place reader share one list of names that hold a country's (`HOLDS_A_COUNTRY`,
+  `src/geo/allCountries.ts`), and a nationality word that opens the country's name the question names is that place.

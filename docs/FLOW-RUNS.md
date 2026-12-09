@@ -55,9 +55,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Sacramento are read as towns of their own but carry no county, because no county or town page naming theirs was read
   this run. A neighborhood the town table doesn't know ("East LA", "North Hollywood") still reads as the bigger place or
   as none, and "Houston" alone gets no county while "Houston, TX" gets Harris County's wording.
-- Places named for a country (2026-12-09): "Plaza Mexico, Madrid" is planned in Mexico, because a street named for a
-  country is read as the country the way a street named for a state was; "St Helier, Jersey" is read as the United
-  States, because the place reader knows no country called Jersey.
+- Places a country governs (2026-12-09): the French overseas departments are read as the United States ("Saint-Denis,
+  Réunion", "Cayenne, French Guiana"; "Fort-de-France, Martinique" reads as France only through the city's name),
+  though each has its own VAT rate; Saint Martin likewise. US territories read as the US with no territory's steps
+  ("San Juan, Puerto Rico", "Pago Pago, American Samoa"), and "Charlotte Amalie, USVI" as Charlotte, North Carolina.
+  A region written without a city the reader knows is read as the US ("Bilbao, Basque Country", "Palermo, Sicily",
+  "Funchal, Madeira"), and a street named for a country before a city it doesn't know is still the country ("Avenida
+  Colombia, Quito"). The visa reader asks which country for "Inner Mongolia" (China) rather than answer for it.
 - Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
   permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
   (tax.ny.gov, read 2026-12-09) asks "Every person who sells taxable tangible personal property or taxable services" to
@@ -268,6 +272,32 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: Jersey, Gibraltar, the BVI and ten more territories are read as themselves, a street named for a country stays in its city, and a visa for New Mexico is the US's
+
+Run for places with their own company law, tax and licences that no list named, for streets named for a country, and
+for visa questions about places whose names hold a country's, Odelia read 13 territories as the United States: a
+restaurant in St Helier, Jersey was told to get an IRS employer number, and "Restaurant in Jersey", "Bakery in
+Gibraltar" and 在泽西岛开餐厅 started no account (Jersey, Guernsey, the Isle of Man, Gibraltar, the British Virgin
+Islands, Turks and Caicos, Sint Maarten, the Caribbean Netherlands, the Faroe Islands, Greenland, the Falklands, French
+Polynesia, New Caledonia). "Plaza Mexico, Madrid" was planned in Mexico, "Calle Argentina 3, Madrid" in Argentina,
+"Avenida Brasil, Lisboa" in Brazil, "Via Romania 5, Roma" in Romania and "Canada Water, London" in Canada. "Pago Pago,
+American Samoa" was planned as Samoa. A work visa for New Mexico (or Albuquerque, New Mexico, or 新墨西哥州) was answered
+with Mexico's routes, and one for French Polynesia or the British Virgin Islands with nothing at all.
+
+Each territory is now on the country list with its own currency (`src/geo/allCountries.ts`), so it plans as itself:
+4 steps that claim no form, fee or time, each naming who Odelia confirms with, and a licence or visa as a research job
+on its own government's pages. New Jersey's places stay New Jersey ("Jersey City", "Jersey Shore, PA", "a shop in
+South Jersey"), and business names stay where they are ("Jersey Mike's franchise in Dallas, TX", "Greenland
+Supermarket, Queens, NY"). A country's name before the city it is in is a street's (`fromCity` in src/forms/world.ts);
+"Venezuela, Valencia" is still Venezuela. The visa reader takes the place reader's list of names that hold a country's
+(`HOLDS_A_COUNTRY`) and reads "French" or "British" as the employee's nationality only when it doesn't open the place's
+name ("a French engineer to work in French Polynesia" is still a French employee). Measured: the 800 plans for 10 kinds
+at the 80 standard places, the 6,816 town plans, the 76 accuracy cases and every guide page (15,903 files, byte for
+byte) are identical, and reading a place is as fast as before. Tested: `test:lessons` (four properties, 37 of 50 cases
+fail on main; the "world:" properties now hold for 216 places, 1,677 checks), the visa suite (46,162 checks), the live
+bugs (65), the world map, the registry and plan suites, the edge finder (40 of 40), the mutation suite (527, none
+found) and the jurisdiction sweep (483 places, 5,313 plans, every property holds).
 
 ### 2026-12-09: every US state is read however it is written, and "Columbus, Georgia" is no longer Columbus, Ohio
 

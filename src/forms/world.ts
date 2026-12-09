@@ -10,7 +10,7 @@ import { MEXICO_FORMS } from "./mexico";
    "known": the agent re-reads the agency's page before filing, and for any city not listed it researches the city's
    own requirements live and saves what it learns as a skill. */
 
-import { countryNamed, regionOf } from "../geo/allCountries";
+import { countryNamed, isCountryName, regionOf } from "../geo/allCountries";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
 /** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
     pages built from the filings verified for it (national, state and any local ones the library holds) without that
@@ -734,9 +734,16 @@ export function worldPlaces(place: string): Place {
   // Dec 5, the jurisdiction sweep: "San José, Costa Rica" was planned as San Jose, California (a California seller's
   // permit, the City of San José's business tax), "Valencia, Venezuela" as Spain and "London, Ontario" as England.
   // 中国香港 and "Macau, China" keep their region: the region named beside the country is the place.
+  // what a place says from the city's own part on: a country named in a part before it is a street or a place in the
+  // city ("Plaza Mexico, Madrid", "Calle Argentina, Madrid", "Avenida Brasil, Lisboa", "Canada Water, London"; until
+  // 2026-12-09 each was planned in that country), unless the part is the country's name alone ("Venezuela, Valencia")
+  const fromCity = (x: City) => {
+    const parts = w.split(/[,，]/), at = parts.findIndex(p => plainAliases(x).some(a => has(p, a)));
+    return at > 0 ? [...parts.slice(0, at).filter(p => isCountryName(p)), ...parts.slice(at)].join(",") : w;
+  };
   const away = (x: City) => {
     if (usState) return false;
-    let rest = w;
+    let rest = fromCity(x);
     for (const a of plainAliases(x)) if (has(rest, a)) rest = rest.split(a).join(" ");
     const k = namedIn(rest);
     return !!k && k.code !== x.country && !(k.code === "MO" && x.country === "MAC") && !(k.code === "CN" && ["HK", "MAC", "TW"].includes(x.country));
@@ -746,8 +753,8 @@ export function worldPlaces(place: string): Place {
   // a city's name inside another country's (罗马 in 罗马尼亚, 尼日尔's 尼日 ... ) is that country, not the city: the same
   // rule as 柏林 in 都柏林, between the list of cities and the list of every country
   if (city && city.country !== "US" && !usState) {
-    const said = countryNamed(w), hit = said ? said.names.exec(w)?.[0] ?? "" : "";
-    if (said && said.code !== city.country && !(said.code === "MO" && city.country === "MAC") && plainAliases(city).some(a => has(w, a) && hit.includes(a) && hit.length > a.length)) city = undefined;
+    const own = fromCity(city), said = countryNamed(own), hit = said ? said.names.exec(own)?.[0] ?? "" : "";
+    if (said && said.code !== city.country && !(said.code === "MO" && city.country === "MAC") && plainAliases(city).some(a => has(own, a) && hit.includes(a) && hit.length > a.length)) city = undefined;
   }
   // a country the registry holds forms for, else any country at all (src/geo/allCountries.ts): a place abroad is never
   // read as the United States because the registry has nothing there. Until 2026-12-03 it was, in 151 countries.

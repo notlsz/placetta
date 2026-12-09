@@ -13,14 +13,21 @@ import { WORLD_COUNTRIES } from "../visas/countries.ts";
 
 export type AnyCountry = { code: string; en: string; zh: string; currency: string; names: RegExp };
 
-/** ISO 3166-1 alpha-2, with its ISO 4217 currency. The United States is not here: it is the reader's own default. */
+/** ISO 3166-1 alpha-2, with its ISO 4217 currency. The United States is not here: it is the reader's own default.
+ *  The last line is the territories with their own registries, courts and taxes (Jersey, Guernsey, the Isle of Man,
+ *  Gibraltar, the British Virgin Islands, the Faroes, Greenland ...): until 2026-12-09 "St Helier, Jersey" and "Road
+ *  Town, BVI" were planned as the United States. The United States' own territories (Puerto Rico, Guam) are its places;
+ *  France's overseas departments are France, with their own tax rates, and wait for their own reading; St. Martin,
+ *  St. Helena and Montserrat are left out while their names are also places elsewhere (Saint-Martin-d'Hères, St. Helena
+ *  in Napa, Montserrat by Barcelona). */
 const LIST = `AD:EUR AE:AED AF:AFN AG:XCD AI:XCD AL:ALL AM:AMD AO:AOA AR:ARS AT:EUR AU:AUD AW:AWG AZ:AZN BA:BAM BB:BBD BD:BDT BE:EUR BF:XOF BG:EUR BH:BHD BI:BIF BJ:XOF BM:BMD BN:BND BO:BOB BR:BRL BS:BSD BT:BTN BW:BWP BY:BYN BZ:BZD
 CA:CAD CD:CDF CF:XAF CG:XAF CH:CHF CI:XOF CL:CLP CM:XAF CN:CNY CO:COP CR:CRC CU:CUP CV:CVE CW:XCG CY:EUR CZ:CZK DE:EUR DJ:DJF DK:DKK DM:XCD DO:DOP DZ:DZD EC:USD EE:EUR EG:EGP ER:ERN ES:EUR ET:ETB FI:EUR FJ:FJD FM:USD FR:EUR
 GA:XAF GB:GBP GD:XCD GE:GEL GH:GHS GM:GMD GN:GNF GQ:XAF GR:EUR GT:GTQ GW:XOF GY:GYD HK:HKD HN:HNL HR:EUR HT:HTG HU:HUF ID:IDR IE:EUR IL:ILS IN:INR IQ:IQD IR:IRR IS:ISK IT:EUR JM:JMD JO:JOD JP:JPY KE:KES KG:KGS KH:KHR KI:AUD
 KM:KMF KN:XCD KP:KPW KR:KRW KW:KWD KY:KYD KZ:KZT LA:LAK LB:LBP LC:XCD LI:CHF LK:LKR LR:LRD LS:LSL LT:EUR LU:EUR LV:EUR LY:LYD MA:MAD MC:EUR MD:MDL ME:EUR MG:MGA MH:USD MK:MKD ML:XOF MM:MMK MN:MNT MO:MOP MR:MRU MT:EUR MU:MUR
 MV:MVR MW:MWK MX:MXN MY:MYR MZ:MZN NA:NAD NE:XOF NG:NGN NI:NIO NL:EUR NO:NOK NP:NPR NR:AUD NZ:NZD OM:OMR PA:PAB PE:PEN PG:PGK PH:PHP PK:PKR PL:PLN PS:ILS PT:EUR PW:USD PY:PYG QA:QAR RO:RON RS:RSD RU:RUB RW:RWF SA:SAR
 SB:SBD SC:SCR SD:SDG SE:SEK SG:SGD SI:EUR SK:EUR SL:SLE SM:EUR SN:XOF SO:SOS SR:SRD SS:SSP ST:STN SV:USD SY:SYP SZ:SZL TD:XAF TG:XOF TH:THB TJ:TJS TL:USD TM:TMT TN:TND TO:TOP TR:TRY TT:TTD TV:AUD TW:TWD TZ:TZS UA:UAH
-UG:UGX UY:UYU UZ:UZS VA:EUR VC:XCD VE:VES VN:VND VU:VUV WS:WST XK:EUR YE:YER ZA:ZAR ZM:ZMW ZW:ZWG`.split(/\s+/).map(x => x.split(":") as [string, string]);
+UG:UGX UY:UYU UZ:UZS VA:EUR VC:XCD VE:VES VN:VND VU:VUV WS:WST XK:EUR YE:YER ZA:ZAR ZM:ZMW ZW:ZWG
+BQ:USD FK:FKP FO:DKK GG:GBP GI:GIP GL:DKK IM:GBP JE:GBP NC:XPF PF:XPF SX:XCG TC:USD VG:USD`.split(/\s+/).map(x => x.split(":") as [string, string]);
 
 /** The name shown where CLDR's is not the everyday one, and the other names people type. */
 const SHOWN: Record<string, string> = { HK: "Hong Kong", MO: "Macau", CD: "DR Congo", CG: "Republic of the Congo", MM: "Myanmar", BA: "Bosnia and Herzegovina", TT: "Trinidad and Tobago", AG: "Antigua and Barbuda",
@@ -34,6 +41,8 @@ const ALSO: Record<string, string[]> = {
   MD: ["moldova", "摩尔多瓦"], BN: ["brunei", "文莱"], VN: ["vietnam", "viet nam", "越南"], BA: ["bosnia and herzegovina", "bosnia & herzegovina", "bosnia", "波黑", "波斯尼亚"], TT: ["trinidad and tobago", "trinidad & tobago", "trinidad"],
   AG: ["antigua and barbuda", "antigua & barbuda", "antigua"], KN: ["saint kitts and nevis", "st. kitts and nevis", "st kitts and nevis", "st kitts", "saint kitts"], LC: ["saint lucia", "st. lucia", "st lucia"],
   VC: ["saint vincent and the grenadines", "st. vincent and the grenadines", "st vincent", "saint vincent"], ST: ["sao tome and principe", "sao tome"], FM: ["micronesia", "密克罗尼西亚"], GM: ["gambia", "the gambia", "冈比亚"], BS: ["bahamas", "the bahamas", "巴哈马"],
+  VG: ["british virgin islands", "bvi", "b.v.i.", "tortola"], TC: ["turks and caicos", "turks & caicos"], SX: ["sint maarten", "st maarten", "st. maarten", "saint maarten"], PF: ["french polynesia", "tahiti", "大溪地"],
+  BQ: ["caribbean netherlands", "bonaire", "sint eustatius"], FO: ["faroe islands", "faroes", "faroe"], FK: ["falkland islands", "falklands"], JE: ["jersey", "bailiwick of jersey"], GG: ["guernsey", "bailiwick of guernsey"],
   HK: ["hong kong", "香港", "kowloon", "九龙", "九龍"], MO: ["macau", "macao", "澳门", "澳門"], TW: ["taiwan", "台湾", "臺灣", "台灣", "taipei", "台北"], CN: ["china", "mainland china", "prc", "中国", "中國", "大陆", "内地"], XK: ["kosovo", "科索沃"],
   // Georgia is also a US state: the country only by its cities, its Chinese name, or said outright
   GE: ["tbilisi", "batumi", "kutaisi", "republic of georgia", "georgia (country)", "格鲁吉亚", "第比利斯"], JO: ["jordan", "amman", "约旦"], LB: ["lebanon", "beirut", "黎巴嫩"], NL: ["netherlands", "the netherlands", "holland", "荷兰"],
@@ -114,11 +123,15 @@ function build() {
 /** Every country but the United States. */
 export const allCountries = (): AnyCountry[] => build().all;
 export const anyCountry = (code: string): AnyCountry | undefined => build().all.find(c => c.code === code);
+/** Names that hold a country's and are somewhere else: New Mexico is a US state, Inner Mongolia a region of China, the
+ *  Indian Ocean an ocean, American Samoa a US territory (not Samoa), and New Jersey's own names hold Jersey's (Jersey
+ *  City, the Jersey Shore, North and South Jersey). Taken out before a text is read for a country, here and by the visa
+ *  reader (src/visas/index.ts). */
+export const HOLDS_A_COUNTRY = /new mexico|新墨西哥|inner mongolia|内蒙古|indian ocean|印度洋|american samoa|美属萨摩亚|new jersey|jersey (city|shore|village)|(north|south|central) jersey/gi;
 /** The country a text names, by the longest name in it ("Papua New Guinea" is not Guinea; 印度尼西亚 is not 印度).
  *  A Latin name is a whole word; a text is read with its accents off. undefined when it names none. */
 export function countryNamed(text: string): AnyCountry | undefined {
-  // New Mexico is a US state, Inner Mongolia a region of China, the Indian Ocean an ocean: names that hold a country's
-  const t = plain(text ?? "").replace(/new mexico|新墨西哥|inner mongolia|内蒙古|indian ocean|印度洋/g, " ");
+  const t = plain(text ?? "").replace(HOLDS_A_COUNTRY, " ");
   if (!t.trim()) return undefined;
   const b = build();
   if (!b.any.test(t)) return undefined;
