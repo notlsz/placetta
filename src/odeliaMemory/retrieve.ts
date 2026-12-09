@@ -1,6 +1,8 @@
 import { isLive, norm, scopeKey, TOPIC_INFO, TOPICS, type AgentMemory, type Observation, type Scope, type Topic } from "./types";
 import { B, type Bi } from "../bi";
 import { conceptWord, concepts } from "./glossary";
+import { fold } from "./fold";
+import { citiesIn } from "../geo/places";
 
 /* Recall: the memories that matter for this request, within a token budget. Hybrid, the way dedicated memory layers do
    it, with no model in the loop so it costs nothing and gives the same answer twice:
@@ -16,18 +18,25 @@ import { conceptWord, concepts } from "./glossary";
  *  the compliance glossary the text mentions, which is what lets "房东" find "landlord" and "COI" find "certificate of
  *  insurance" (glossary.ts). */
 const tokens = (s: string): string[] => {
-  const t = norm(s);
+  const t = fold(norm(s));
   const en = t.match(/[a-z0-9][a-z0-9'-]*/g) ?? [];
   const cjk = [...t.replace(/[^一-鿿]/g, "")];
   const pairs = cjk.length > 1 ? cjk.slice(1).map((c, i) => cjk[i] + c) : cjk;
   return [...en.filter(w => w.length > 1 && !STOP.has(w)), ...pairs, ...concepts(t)];
 };
-const STOP = new Set(["the", "and", "for", "with", "our", "you", "your", "are", "was", "has", "have", "this", "that", "from", "what", "when", "who", "how", "did", "does", "about", "we", "of", "to", "in", "on", "is", "it", "a", "an", "at", "by", "be", "or"]);
+/* Words that carry no subject, in English and in the Latin-script languages Odelia's owners write (Spanish, French,
+   Portuguese, German, Italian), accents off as fold() leaves them. "el permiso de Monterrey" and "la empresa en el SAT"
+   share no word. */
+const STOP = new Set(["the", "and", "for", "with", "our", "you", "your", "are", "was", "has", "have", "this", "that", "from", "what", "when", "who", "how", "did", "does", "about", "we", "of", "to", "in", "on", "is", "it", "a", "an", "at", "by", "be", "or",
+  "el", "la", "los", "las", "lo", "le", "les", "un", "una", "unos", "unas", "de", "del", "al", "en", "y", "e", "o", "u", "que", "es", "son", "se", "su", "sus", "por", "para", "con", "sin", "como", "mas", "pero", "nuestro", "nuestra", "nuestros", "nuestras", "quien", "cuando", "donde", "cual", "esta", "este", "esto", "ese", "esa", "hay", "ya", "muy",
+  "du", "des", "et", "est", "une", "pour", "dans", "aux", "au", "avec", "sur", "qui", "quoi", "notre", "nos", "ou", "ce", "cette",
+  "da", "do", "das", "dos", "em", "um", "uma", "com", "nosso", "nossa", "na", "no", "nas", "os", "as",
+  "der", "die", "das", "und", "ist", "ein", "eine", "mit", "von", "zu", "fur", "il", "di", "che", "per", "nel", "della"]);
 const docText = (o: Observation) => `${o.text.en} ${o.text.zh} ${o.entity} ${o.attr} ${o.value} ${TOPIC_INFO[o.topic].name.en}`;
 
 /** A 256-dimension vector of hashed character trigrams, unit length. */
 export function sketch(s: string, dims = 256): number[] {
-  const v = new Array(dims).fill(0), t = ` ${norm(s)} `;
+  const v = new Array(dims).fill(0), t = ` ${fold(norm(s))} `;
   for (let i = 0; i < t.length - 2; i++) {
     let h = 2166136261;
     for (let k = 0; k < 3; k++) { h ^= t.charCodeAt(i + k); h = Math.imul(h, 16777619); }
@@ -115,12 +124,15 @@ const NAME_STOP = new Set(["the", "our", "we", "every", "any", "all", "for", "a"
   "eu", "us", "usa", "llc", "inc", "co", "ltd", "gmbh", "corp", "now"]);
 const LINK = /^(of|de|del|la|y|&)$/;
 export type Names = { all: string[]; strong: string[] };
-export function nameParts(text: string, record?: Observation["record"]): Names {
+const SURNAMES = new Set([..."王李张刘陈杨黄赵吴周徐孙朱胡郭林罗郑梁谢宋唐许韩冯邓曹彭曾肖董袁潘蒋蔡杜叶苏魏吕沈姚卢姜崔钟谭陆汪范廖贾韦邹孟熊秦邱尹薛闫段雷侯陶黎贺顾毛郝龚邵钱严覃戴莫汤欧麦冼邝"]);
+export function nameParts(raw: string, record?: Observation["record"]): Names {
   const all = new Set<string>(), strong = new Set<string>();
+  const text = fold(raw);
   for (const m of text.matchAll(/[A-Z][\p{L}\p{N}'’&-]*(?:\s+(?:[A-Z][\p{L}\p{N}'’&-]*|of|de|del|la|y|&))*/gu)) {
     // split at words that can't be part of a name ("Our Houston" is the name Houston)
     const runs: { words: string[]; first: boolean }[] = [];
-    let cur: string[] = [], at = m.index!, first = at === 0 || /[.!?。！？]\s*$/.test(text.slice(0, at));
+    // a sentence starts after . ! ? and after Spanish's opening ¿ and ¡ or a quote ("¿Cómo" is not a name)
+    let cur: string[] = [], at = m.index!, first = /(^|[.!?。！？])[\s¿¡"“'‘(«]*$/.test(text.slice(0, at));
     for (const w of m[0].split(/\s+/)) {
       if (NAME_STOP.has(w.toLowerCase().replace(/['’]s$/, ""))) { if (cur.length) runs.push({ words: cur, first }); cur = []; first = false; continue; }
       cur.push(w.replace(/['’]s$/, ""));
@@ -141,6 +153,15 @@ export function nameParts(text: string, record?: Observation["record"]): Names {
         all.add(sub); strong.add(sub);
       }
     }
+  }
+  // Chinese has no capitals: a person is a common surname and a two-character given name (陈美玲, 黄国强), read after
+  // fold() so 陳美玲 is the same person. Surnames that are also everyday words (方, 高, 金, 于, 万) are left out.
+  const cjk = text.replace(/[^一-鿿]/g, " ");
+  for (let i = 0; i + 2 < cjk.length; i++) {
+    if (!SURNAMES.has(cjk[i])) continue;
+    const n = cjk.slice(i, i + 3);
+    if (/\s/.test(n) || /[的是在了和与及或每年月日时]/.test(n.slice(1))) continue;
+    all.add(n); strong.add(n);
   }
   if (record) { const k = `${record.kind}:${record.id}`; all.add(k); strong.add(k); }
   return { all: [...all], strong: [...strong] };
@@ -241,10 +262,14 @@ export const relevant = (r: Ranked) => r.parts.keyword > 0 || (r.parts.cover ?? 
  *  capitalized name in it (past its first word) is missing from every memory, and no glossary concept covers it. A
  *  Chinese request with no concept and no character pair any memory has is the same. Then a word in common isn't
  *  enough ("inspection" in "the Denver elevator inspection"): a memory must share two of the request's words. */
-export function unknownSubject(query: string, vocab: Set<string>): boolean {
+export function unknownSubject(query: string, vocab: Set<string>, places?: Set<string>): boolean {
+  // a city the gazetteer knows (新加坡, Rotterdam is not one, 台北, Monterrey is not one) that no memory mentions
+  const cities = citiesIn(fold(query));
+  if (places && cities.length && cities.every(c => !places.has(c))) return true;
   const ns = nameParts(query).strong.filter(n => !n.includes(":"));
   if (ns.length && ns.every(n => !tokens(n).some(t => vocab.has(t)) && !concepts(n).length)) return true;
   if (/[一-鿿]/.test(query) && !/[a-z]{3}/i.test(query)) {
+    query = fold(query);
     const ts = tokens(query);
     if (!ts.some(t => t.startsWith("~")) && !ts.some(t => vocab.has(t))) return true;
     // a place in Chinese is its name and a suffix (芝加哥店, 凤凰城市, 安大略省): a name no memory has, no concept covers
@@ -267,7 +292,8 @@ export function recall(mem: AgentMemory, query: string, o: RecallOpts): Ranked[]
   const words = new Map(ranked.map(r => [r.item.id, new Set(tokens(docText(r.item)))]));
   const vocab = new Set<string>();
   for (const ws of words.values()) for (const w of ws) vocab.add(w);
-  const unknown = gate && unknownSubject(query, vocab);
+  const places = new Set(ranked.flatMap(r => citiesIn(fold(docText(r.item)))));
+  const unknown = gate && unknownSubject(query, vocab, places);
   // Chinese pairs with a particle in them ("的营") are not words in common
   const qw = [...new Set(tokens(query).filter(t => !t.startsWith("~") && !/[的是了吗么呢吧几]/.test(t)))];
   let spent = 0;
