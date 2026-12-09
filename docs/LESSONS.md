@@ -6250,3 +6250,24 @@ the process was still writing back to the runner. The tests ran; their lines wer
   ci.yml's).
 - After adding tests, check that the run's count went up by as many. A count that falls means reports are being lost.
 
+## 2026-12-09: a page that opens itself in a new window stalled the run, and I called a flaky test deterministic
+
+**What happened.** The filer's sandbox test "alerts and confirms are dismissed, popups closed" failed on PR 133's head
+and on the next branch, and passed on a third run of the same code. Main's filer check had been red on and off since
+PR 133 merged. Run 16 times, the popup page ended waiting on a person 2 times: once a review page was read as a fee
+page, once a Continue was pressed again and again. I had written that it failed every time, from two runs. With the
+fix, 16 runs in 16 filed, each with one new window refused.
+
+**Why.** The test portal's business page opens its own address in a new window. The sandbox closed each new window
+when it appeared, but by then it had loaded, and its own copy of the page opened the next: dozens of windows a run,
+each loading the whole page, until the browser closed. The run, starved, read pages before they finished loading.
+It began after PR 133, which reads every box back after filling it; a longer step on each fill likely let more
+windows open between steps (not measured).
+
+**Rules.**
+- A new window never loads in the run's browser: its first navigation gets an empty answer before any script runs,
+  and it is logged once and closed (`harden`, `worker/filer/src/sandbox.ts`). The test checks that a page that
+  opens itself opens no more than 2 new windows a run.
+- Before calling a failing browser test deterministic, run it many times (16 here) and count. Two failures and one pass
+  is a flaky test, and its cause is a race to find, not a line to revert.
+

@@ -266,6 +266,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a filing no longer stalls on a page that opens new windows
+
+Run for the filer's own checks: on a page that opens its own address in a new window, 2 runs in 16 of the test
+portal ended waiting on a person, once with the review page read as a fee page and once pressing Continue again and
+again. Each new window loaded the whole page before the sandbox closed it, and opened the next, dozens a run; the run,
+starved, read pages mid-load. A new window now never loads (`harden` in worker/filer/src/sandbox.ts): its first
+navigation gets an empty answer, and the sandbox logs and closes it as before. Tested: the filer's suite in CI, with the
+popup run 16 times: all 16 filed, each with one new window refused and only the run's own page open at the end (2
+in 16 stalled before), and the popup test now checks no more than 2 new windows open.
+
 ### 2026-12-09: a town named for another place is read as that town: Miami Beach isn't Miami, Manhattan Beach, CA isn't New York, West Jordan isn't Jordan
 
 Run for every town the town table knows (src/forms/usplace.ts), as "Town, ST" and alone, for six kinds, 6,762 plans,

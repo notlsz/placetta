@@ -112,19 +112,6 @@ test("alerts and confirms are dismissed, popups closed, and each is in the filin
   }
 });
 
-// DIAGNOSTIC (draft PR only, taken out before it merges): the popup run, 16 times, to measure the fix.
-test("DIAGNOSTIC: the popup run, many times", async () => {
-  let bad = 0, most = 0, least = 99, pages = 0;
-  for (let i = 0; i < 16; i++) {
-    const p = await portal({ hostile: "popup" }), store = new Mem(), w = watched();
-    const r = await worker(store, new Scripted(), p.url, { open: w.open }).run(store.f);
-    most = Math.max(most, refused(store, "new window").length); least = Math.min(least, refused(store, "new window").length); pages = Math.max(pages, w.seen.pages);
-    if (r?.kind !== "submitted") { bad++; console.log("POPUPRUN", i, r?.kind, JSON.stringify(store.f.agent_log.map((e) => [e.kind, e.en, e.ref]))); }
-  }
-  console.log("POPUPRUNS 16 bad", bad, "refused from", least, "to", most, "most pages open at the end", pages);
-  assert.equal(bad, 0);
-});
-
 test("a file: link the model asks to click is refused, and the run carries on", async () => {
   const p = await portal({ hostile: "fileLink" }), store = new Mem(), m = new Scripted();
   // after signing in, the model tries the file: link first
