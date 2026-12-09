@@ -7626,3 +7626,28 @@ scrolled under a still pointer never opens; one the pointer moves onto does"; th
 English, 1280 and 390) reaches the code box, and its Settings flow still opens a rested row and only the last of a sweep.
 
 **Rule.** Whatever selects on hover selects on the pointer's own movement, never on what the page puts under it.
+
+## 2026-12-09: every plan in Rhode Island and South Carolina listed the sales tax permit twice
+
+**What happened.** Every business planned in Rhode Island or South Carolina got the state's sales tax registration
+from the library (Rhode Island's "retail sales permit", South Carolina's "retail license and withholding account") and,
+beside it, "Rhode Island sales tax permit: We'll confirm with the Rhode Island Division of Taxation" (or South
+Carolina's, with its Department of Revenue): 2,976 of 2,976 test plans (744 lines in Providence, Warwick, Charleston
+and Columbia).
+
+**Why.** The plan adds a state's "We'll confirm" sales tax row unless a library form is the state's sales tax
+registration, read from a hand-kept list or from its title (sales tax, seller's permit, vendor's license). Neither
+title says sales tax, and neither form was on the list. The jurisdiction sweep's check for a step listed twice (P3)
+asked for two words in common besides the place, and "permit" is one it doesn't count, so "sales tax permit" and
+"retail sales permit" shared one word and passed. The Dec 5 fix for Nebraska and Delaware had the same cause.
+
+**The fix.** Both forms are on the list (TAX_FORMS, src/plan/preview.ts), and the plan lists each state's
+registration once; in 56 importers' plans it now stands where the state's sales tax step stands in every other state,
+after the federal import steps. P3 reads a retail, seller's or vendor's licence as a sales one, and one word in common
+besides "tax" is enough where the same agency files both rows: on the tree before, it fails 22 plans (11 kinds in
+Providence and Columbia), and it holds after.
+
+**Rules.**
+- A form is recognised by what it is, not by its title's words: a state's registration added to the library goes on
+  the list of what it registers for, in the same change.
+- A check for a step listed twice compares what the rows are (the same agency, the same step), not only their words.

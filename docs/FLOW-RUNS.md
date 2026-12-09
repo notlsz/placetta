@@ -294,6 +294,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a business in Rhode Island or South Carolina gets the sales tax step once
+
+Every plan in Rhode Island and South Carolina listed the state's sales tax registration twice: the library's (Rhode
+Island's retail sales permit, South Carolina's retail license and withholding account) and a "We'll confirm" row for
+the same Department beside it, in 2,976 of 2,976 test plans (744 lines in Providence, Warwick, Charleston and
+Columbia). Now each is listed once, and the jurisdiction sweep catches a state's registration listed twice when the
+same agency files both rows (22 failures on the tree before, none after). Every other state's plans are unchanged.
+Not yet: Puerto Rico and the other territories list no sales tax step at all.
+
 ### 2026-12-09: a law firm's EIN application says legal services, not retail, and a marketing agency is no supermarket
 
 The forms Odelia fills (the IRS's SS-4 and the states' registrations) put every service firm down as a shop. Measured on
