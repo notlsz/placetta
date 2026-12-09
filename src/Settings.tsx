@@ -14,6 +14,7 @@ import { RememberedList } from "./Remembered";
 import type { MemoryFile, MemoryKind, Skill, SkillSource } from "./model";
 import { allSkills, dropSkill, putSkill, toggleSkill } from "./skills";
 import { LANGUAGES, readSpeak, saveSpeak, speakOf, uiLangOf } from "./langs";
+import { pickLocale } from "./locale";
 import * as api from "./cloud/api";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, policyProblems, spentIn, suggestBudgets, type Budget, type Purchase, type SpendCategory, type SpendPolicy } from "./spend.ts";
 import type { IntegrationKind } from "./cloud/api";
@@ -1541,9 +1542,10 @@ function LanguageGroup() {
   const [q, setQ] = useState("");
   const cur = picked && uiLangOf(picked.code) === lang ? picked : speakOf(lang === "zh" ? "zh-CN" : "en-US")!;
   const list = LANGUAGES.filter(l => !q.trim() || `${l.native} ${l.en} ${l.code}`.toLowerCase().includes(q.trim().toLowerCase()));
-  const pick = (code: string) => { saveSpeak(code); setPicked(speakOf(code) ?? null); setLang(uiLangOf(code)); setOpen(false); setQ(""); };
+  // the screens follow (src/locale.ts): English and Chinese are the app's own words, the 32 others are translated
+  const pick = (code: string) => { saveSpeak(code); setPicked(speakOf(code) ?? null); setLang(uiLangOf(code)); pickLocale(code); setOpen(false); setQ(""); };
   return (
-    <Group id="language" title={B("Language", "语言")} note={B("Odelia writes to you in this language, and to agencies in theirs.", "Odelia 用这种语言与您交流，用机构的语言与机构沟通。")}
+    <Group id="language" title={B("Language", "语言")} note={B("Placetta's screens and Odelia use this language with you. Odelia writes to agencies in theirs.", "快哉的界面和 Odelia 都用这种语言与您交流。Odelia 用机构的语言与机构沟通。")}
       rows={[{ label: B(cur.native, cur.native), sub: cur.native !== cur.en ? cur.en : undefined, right: <button type="button" className="lnk sg-link" onClick={() => setOpen(true)}>{zh ? "更改" : "Change"}</button> }]}>
       {open && (
         <Modal label={zh ? "语言" : "Language"} onClose={() => { setOpen(false); setQ(""); }}>

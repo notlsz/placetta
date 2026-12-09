@@ -137,7 +137,7 @@ export function movePrompt(mv: Chase | RenewalPrep | Unblocked): { prompt: strin
   if (mv.kind === "renewal") {
     return {
       title: mv.title,
-      prompt: `The ${lower(mv.name.en)} renews on ${mv.date} (${mv.days} days from now). Get ahead of it without filing or paying anything: track it as a job with set_plan${mv.app ? ` for application ${mv.app}` : ""}; re-read the agency's current renewal requirements with find_official_forms and cite them; prepare the renewal application with prepare_application when there is a form, filled from the workspace; and ask whoever holds a document it needs with draft_message. Don't put it up for filing yet: the renewal job puts it up for approval 60 days before it expires. If a requirement or fee isn't on a current official page, don't guess: ask_specialist.`,
+      prompt: `The ${lower(mv.name.en)} renews on ${mv.date} (${mv.days} days from now). Get ahead of it without filing or paying anything: track it as a job with set_plan${mv.app ? ` for application ${mv.app}` : ""}; re-read the agency's current renewal requirements with find_official_forms and cite them; prepare the renewal application with prepare_application when there is a form${mv.app ? ` (renewal true and renews_application_id ${mv.app}: last time's answers come over)` : ""}, filled from the workspace; and ask whoever holds a document it needs with draft_message. Don't put it up for filing yet: the renewal job puts it up for approval 60 days before it expires. If a requirement or fee isn't on a current official page, don't guess: ask_specialist.`,
     };
   }
   const who = `${mv.to.name}${mv.to.role ? ` (${mv.to.role})` : ""}${mv.to.email ? `, ${mv.to.email}` : ""}`;
