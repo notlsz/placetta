@@ -18,6 +18,8 @@ import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
+import PROOF_CHECKS from "../src/forms/proofChecks.json";
+import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
 import { US_STATE_CODES } from "../src/forms/usplace";
@@ -55,7 +57,7 @@ import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
-import { dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
+import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -350,6 +352,27 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (gatePage(`<p>${t}</p>`) === want && pyOk && sweepOk) || `${t.slice(0, 50)}: gate ${gatePage(t)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
+// without the sentence a browser had read there on 2026-12-02, and called it a changed rule: the nightly went red. Every
+// night it also listed seven pages a browser had already read (Hong Kong's travel agent licence, Mississippi's food
+// permits, Los Angeles County's plan check) for a person to open again. A sentence the proof log last saw only in a
+// browser or by WebFetch is judged by that day: on a page drawn by script it is never reported as changed, and it is
+// flagged three weeks before it lapses. A page with no script that no longer says it is still a changed rule.
+{
+  const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as Parameters<typeof browserSeen>[0];
+  const seenBy = browserSeen(log);
+  const day = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const LONG = `<html><head><script>window.__APP__ = {};</script></head><body>${PAD()}</body></html>`, SHORT = "<html><body><div id=app></div><script src=/app.js></script></body></html>";
+  const latest = new Map<string, { read: string; quote: string; checked: string }>();
+  for (const e of log) if (e.found && /^(browser|webfetch)$/.test(e.method ?? "") && e.quote.length >= 10 && e.checked > (latest.get(`${e.read}\n${e.quote}`)?.checked ?? "")) latest.set(`${e.read}\n${e.quote}`, e);
+  forEvery("sweep: a sentence only a browser can read is never reported as changed; it is flagged three weeks before it lapses", [...latest.values()], e => {
+    const p = seenBy({ id: "x", url: e.read, quote: e.quote, checked: "2026-12-31" }), at = (n: number, text: string) => sweepFinding(p, { status: 200, text }, day(e.checked, n), 90);
+    const quiet = [at(1, LONG), at(1, SHORT), at(68, LONG)], soon = at(70, LONG), gone = at(95, SHORT), plain = at(1, PAD());
+    return (p.browser === true && p.checked === e.checked && quiet.every(f => f === null) && soon?.kind === "unreachable" && soon.severity === "medium" && /stops being stated in 20 days/.test(soon.repro)
+      && gone?.kind === "unreachable" && /no longer stated/.test(gone.repro) && plain?.kind === "drift") || `${e.read}: ${[...quiet, soon, gone, plain].map(f => f ? f.kind + "/" + f.severity : "none").join(", ")}`;
+  });
+}
+
 // 2026-12-05: Thailand's Revenue Department answered its VAT page's address with the page on some requests and its own
 // "404" page on others, seconds apart. One retry called it gone on one run in three, and the page went on and off the
 // moved list with each run. A sentence found before whose page now calls itself not found is asked a few more times
@@ -560,6 +583,28 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     forEvery("renewal rule: a yearly date reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].map(d => [mo, i + 1, d] as const)), ([mo, n, d]) => {
       const en = renewalCycle(`Every year by ${mo} ${d}.`), zh = renewalCycle(`每年 ${n} 月 ${d} 日前。`), zh2 = renewalCycle(`每年${n}月${d}日前续期`);
       return (JSON.stringify(en) === JSON.stringify({ month: n, day: d }) && JSON.stringify(zh) === JSON.stringify(en) && JSON.stringify(zh2) === JSON.stringify(en)) || `${mo} ${d}: ${JSON.stringify(en)} / ${JSON.stringify(zh)} / ${JSON.stringify(zh2)}`; });
+    // Dec 9: 60 forms' Chinese renewal lines read as no rule while their English lines read one ("每年续期（35 美元）。",
+    // "有效期 5 年。", "每年续期；执照于 3 月 31 日到期。"). Nothing showed, since the calendar reads the English line first, but a
+    // line that reads in one language only is one edit from a lost date. Three shapes read the same in both now.
+    {
+      const same = (en: string, zh: string, want?: string) => { const a = JSON.stringify(renewalCycle(en)), b = JSON.stringify(renewalCycle(zh)); return (a === b && (want === undefined || a === want)) || `${en} ${a} / ${zh} ${b}`; };
+      const ZH: Record<number, string> = { 2: "两", 3: "三", 4: "四", 5: "五", 10: "十" };
+      forEvery("renewal rule: a term reads the same in English and Chinese", [1, 2, 3, 4, 5, 10].flatMap(n => [
+        [n === 1 ? "Every year." : `Every ${n} years.`, n === 1 ? "每年续期。" : `每 ${n} 年续期一次。`, n],
+        ...(ZH[n] ? [[`Every ${n} years.`, `每${ZH[n]}年续期一次。`, n], [`Every ${n} years.`, `每${ZH[n]}年一次。`, n], [`Valid for ${n} years.`, `有效期${ZH[n]}年。`, n]] : []),
+        [`Valid for ${n} year${n === 1 ? "" : "s"}.`, `有效期 ${n} 年。`, n],
+        [n === 1 ? "Every year ($35)." : `Every ${n} years ($10).`, n === 1 ? "每年续期（35 美元）。" : `每 ${n} 年续期一次（10 美元）。`, n],
+        ...(n === 1 ? [["Certify every year.", "每年认证。", 1], ["Update every year.", "每年更新。", 1], ["Every 12 months.", "每 12 个月一次。", 1], ["Every 12 months.", "每 12 个月。", 1], ["Every year (registration).", "每年一次（登记）。", 1], ["Every year ($200).", "每年一次（200 美元）。", 1]] : []),
+      ] as [string, string, number][]), ([en, zh, n]) => same(en, zh, JSON.stringify({ months: n * 12 })));
+      forEvery("renewal rule: the day every licence runs out reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].flatMap(d => [
+        [`Every year; licenses expire ${mo} ${d}.`, `每年续期；执照于 ${i + 1} 月 ${d} 日到期。`, i + 1, d], [`Every year; the license expires ${mo} ${d}.`, `每年续期，执照于${i + 1}月${d}日到期。`, i + 1, d],
+        [`Every year; all receipts expire ${mo} ${d}, with renewal from July 1.`, `每年续期；所有收据于 ${i + 1} 月 ${d} 日到期，7 月 1 日起可续期。`, i + 1, d],
+      ] as [string, string, number, number][])), ([en, zh, n, d]) => same(en, zh, JSON.stringify({ month: n, day: d })));
+      forEvery("renewal rule: two days for two kinds of licence is no date, in either language", [["Every year: restaurant licenses expire December 31, others June 30.", "每年续期：餐厅执照于 12 月 31 日到期，其他执照于 6 月 30 日到期。"]], ([en, zh]) => same(en, zh, "null"));
+      // the forms whose two lines still read differently (docs/FLOW-RUNS.md, open work): lower the number as shapes are taught
+      const differ = FORMS.filter(f => f.renews?.en && JSON.stringify(renewalCycle(f.renews.en)) !== JSON.stringify(renewalCycle(f.renews.zh)));
+      forEvery("renewal rule: the forms whose English and Chinese lines read differently never grow past 41", [differ], d => d.length <= 41 || `${d.length}: ${d.map(f => f.id).join(", ")}`);
+    }
     // Dec 3: "make it also work in hong kong, macau, shenzhen, shanghai". Sign-up read a place only when it ended in a US
     // state, so the four could not start an account, "Macau, MO" was planned as a town in Missouri, and a 火鍋店 written
     // in Traditional characters was a shop with no food licence. Each place reads in English, Simplified and
@@ -675,7 +720,10 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       // line in a log. A page the committed re-read (scripts/eval/proof-log.json) found gone is either found at its new
       // address before the commit, or named here with its open work in docs/FLOW-RUNS.md. The list only shrinks.
       {
-        const KNOWN_MOVED = ["tx-msgp"];
+        // (2026-12-09: the Estate Agents Authority's two rows are here for a day. Its whole site answered 404 behind a
+        // notice, "under system maintenance. Services will be resumed at 04:00pm on 09 Dec 2026"; nothing moved, and the
+        // property below takes them off the list at the first re-read that finds them.)
+        const KNOWN_MOVED = ["tx-msgp", "hk-eaa-company-licence", "hk-eaa-statement-of-particulars"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
@@ -684,6 +732,27 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // "not found" and their rows went quiet until a run rewrote them. A sentence the re-read doesn't find is
         // re-read at its page and rewritten, or its row stops claiming, before the log is committed.
         forEvery("re-read: the committed log holds no sentence that wasn't found", (log as { id: string; found?: boolean }[]).filter(e => e.found === false), e => `${e.id}: not found at its page; re-read the page and update the sentence, or stop the row claiming`);
+        // Dec 9: a note went in on the 8th citing federalregister.gov, which answers the re-read's reader with a "Request
+        // Access" page; no reading stood behind it, and the next re-read stopped the walk. A sentence goes in only after
+        // the reader found it: every proof a form or a kind's note carries has its day in the checks.
+        forEvery("re-read: every proof a form or a kind's note carries was found by the reader (its day is in proofChecks.json)",
+          [...FORMS.filter(f => f.proof).map(f => ({ id: f.id, ...f.proof! })), ...KIND_FACTS.map(k => ({ id: `kind:${k.id}`, ...k.proof }))],
+          e => !!(PROOF_CHECKS as Record<string, string>)[e.read + "\n" + e.quote] || `${e.id}: no reading of "${e.quote.slice(0, 60)}" at ${e.read}; read it with scripts/eval/proof-read.py and merge the reading before the commit`);
+        // Dec 9: the same pass filed its notes for a foreign factory (CTPAT for a foreign importer of record, CFIUS, Florida's
+        // and Texas's land laws) under "furniture" and "china", the kind for goods made in China. While they had no
+        // reading they showed nowhere; the day the re-read found them, a US brand importing Chinese bedroom furniture
+        // was told about buying land near a military base, and the accuracy test failed in CI on main. A note for a
+        // company formed or owned abroad shows only to one.
+        {
+          const ABROAD = ["us-foreign-ior-ctpat", "us-cfius-land", "fl-land-china", "tx-land-sb17"];
+          const ids = (have: Record<string, boolean>) => kindFactsAt(["furniture", "china"], ["US", "FL", "TX"], have).map(k => k.id);
+          forEvery("kinds: a note for a foreign factory or a foreign buyer of land shows only to a company formed or owned abroad", [
+            [{ imports: true }, false], [{ imports: true, employees: true, newEntity: true }, false], [{}, false],
+            [{ imports: true, foreignOwned: true }, true], [{ imports: true, foreignEntity: true }, true],
+          ] as [Record<string, boolean>, boolean][], ([have, shown]) => { const got = ids(have); return ABROAD.every(id => got.includes(id) === shown) || `${JSON.stringify(have)}: ${ABROAD.filter(id => got.includes(id)).join(", ") || "none"} shown, want ${shown ? "all four" : "none"}`; });
+          forEvery("kinds: every note written for a foreign importer, a foreign-owned company or a foreign buyer is marked for one", KIND_FACTS.filter(k => /foreign importer|foreign-owned|foreign owned|bars companies based in|headquartered in a designated country/i.test(k.title.en + " " + k.text.en)),
+            k => k.ownedAbroad === true || `${k.id}: its words are about a company from abroad, and it shows to every ${k.kinds.join("/")} business; mark it ownedAbroad`);
+        }
         // (a gone page answers 404 one run and 403 the next, so "still gone" is: still carried on its last-seen day)
         forEvery("moved pages: the named list only holds pages not read again since", KNOWN_MOVED, id =>
           log.some(e => e.id === id && /last seen/.test(e.note ?? "")) || `${id}: read again in scripts/eval/proof-log.json; take it off KNOWN_MOVED`);

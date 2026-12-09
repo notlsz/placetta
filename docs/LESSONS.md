@@ -5558,6 +5558,33 @@ before the push.
 **Rule.** After `npm run guides`, run `npm run seo` (or `npm run seo:all`, which does both) and
 `node scripts/seo/build.mjs --check` before the commit; commit the sitemaps with scripts/guides-dates.json.
 
+## 2026-12-09: asked to check the stores, Odelia asked her questions and never said the permit had expired
+
+**What happened.** The production probe's store check failed twice running (December 8, 00:01 and 22:03 UTC). A
+two-store workspace whose Flushing food service permit expired ten days ago asks "Check every store we run against
+what its city requires, and tell me only what needs me." She ran check_stores, asked whether the business holds the
+items with no record (3 questions one night, 12 the other), and her whole reply was "I need 3 answers from you. They
+let me start the Flushing permit renewal..." The one thing that needed the owner, an expired permit, was never named
+or called expired.
+
+**Why.** Three instructions, each right alone. A reply is only the words after the last tool call (the working
+narration before a tool is dropped). ask_owner is a tool call, and what it answered with, the last thing she reads
+before writing, said only "Say in one sentence how many you need and what they unlock". So whatever she had found
+before asking was either written before the call and dropped, or never written, and the reply was the sentence about
+the questions. check_stores's "lead with what expired" was two tool calls back and lost to the nearer instruction.
+
+**The guards.** ask_owner's answer (`ASK_NOTE`, src/live.ts) now says the person reads only what is written from
+there: the finding first, by name, then the sentence about the questions; her standing instructions say asking never
+replaces the answer. check_stores hands back each expired item as one line ready to say ("Flushing: Food Service
+Establishment Permit expired on 2026-11-29 (10 days ago)") with the instruction to say it before anything else.
+`npm run test:agent` holds all three; the probe's own check, unchanged, is the proof on the production model.
+
+**Rules.**
+- The instruction a tool answers with is the nearest one to the reply. When a tool ends a turn's work (ask_owner, a
+  card going up), its answer must say what the reply still owes the person, never only its own part.
+- A question is never the whole answer when something was found: the finding is said first, by name and day.
+- When the probe fails on the same check twice, read the instructions the model had at that moment, in order, before
+  suspecting the model.
 ## 2026-12-09: the autonomy builder nearly added Hong Kong's outside seating approval a second time (caught before merge)
 
 **What happened.** docs/AUTONOMY.md's item 1 said to add Hong Kong's outside seating form to the outdoor dining line's
@@ -5620,3 +5647,76 @@ a stand-in that never answers, the old code leaves the file running forever.
 failure, and closes its pipes. A mock server answers an error instead of leaving a request open. Every command that
 runs the filer's tests on a push sets `--test-timeout` and `--test-force-exit`, so a hang fails with the test's name
 and the job ends when the tests do.
+## 2026-12-09: the nightly re-read called Guangdong's portal changed because only a browser can see its sentence
+
+**What happened.** The quality sweep of 2026-12-08 went red on one high finding: the sentence Placetta quotes for
+Guangdong's one-form company opening ("实现企业开办一表填报、一窗通取。") was "not on" www.gdzwfw.gov.cn. A browser had read
+it there on 2026-12-02 and read it again, word for word, on 2026-12-09. The same night listed four pages a browser or
+WebFetch had already read (Hong Kong's two travel agent pages, Mississippi's manufactured food page and Los Angeles
+County's plan check) as "draws itself by script" for a person to open, as it does every night. Three more, last seen
+by a plain reader on 2026-10-28, were listed too: Minnesota's two food license pages and Mississippi's retail food
+page, which had moved to the health department's new site.
+
+**Why.** The sweep fetches each page as a plain reader and never asked the proof log how the sentence was last seen. A
+page drawn by script with more than 1,200 characters of other words (a portal's menus) was read as a changed rule,
+and a shorter one was listed every night, however recently a browser had seen it. Of the 56 sentences the log holds as
+seen only in a browser or by WebFetch, a long scripted page without them reads as changed for all 56.
+
+**Fix.** src/qa/sweep.ts `browserSeen` marks each proof the log last saw in a browser or by WebFetch and judges it by
+that day; `sweepFinding` stays quiet on a scripted page until three weeks before the sentence lapses, then asks a
+person to read it again (the rule a page that refuses this reader already had). A page with no script that no longer
+says it is still a changed rule, and a not-found page still sends someone to find the new address. Guangdong,
+Minnesota's two pages and Mississippi's retail page were read in a browser on 2026-12-09 and recorded; the retail
+row's proof and link now cite the new questions and answers page, and its 30 days the new Food Permits page.
+
+**Rule.** The sweep judges a sentence by how the proof log last saw it. A sentence only a browser can read is never
+reported as changed by a reader that can't see it; it is flagged before it lapses, so a person reads it again in time.
+
+## 2026-12-09: a note cited a page the re-read can't read, and the next re-read stopped the walk (caught before any push)
+
+**What happened.** The factory pass of December 8 added a note for foreign-owned buyers of land near a military
+installation (kind:us-cfius-land), citing the rule at federalregister.gov with `checked: "2026-12-08"`. That site
+answers a reader that isn't a person with a "Request Access" page, so the re-read's reader never saw the sentence:
+no reading stood in `src/forms/proofChecks.json`, the note showed nothing, and the first full re-read after it
+logged "sentence not on the fetched page" and failed `test:lessons` ("the committed log holds no sentence that
+wasn't found").
+
+**Why.** The sentence was read some other way and the entry's own `checked` day was typed in. Nothing asked for a
+reading by the reader that keeps every claim current, so a page that reader can't open went in unnoticed. Three
+other notes of the same pass had no reading either; they were readable and the next re-read found them.
+
+**The guards.** `test:lessons`: "re-read: every proof a form or a kind's note carries was found by the reader (its
+day is in proofChecks.json)". The note now cites the Government Publishing Office's copy of the same document
+(govinfo.gov, 89 FR 88128), where the reader finds the sentence.
+
+**Rules.**
+- A new proof is read with `scripts/eval/proof-read.py` (a one-entry list is enough) and its reading merged into
+  `proofChecks.json` and `proof-log.json` in the same commit. A `checked` day typed by hand is not a reading.
+- A Federal Register document is cited at govinfo.gov, never at federalregister.gov. A page that refuses the reader
+  is not worked around: cite the office's other copy that answers, or leave the row unclaimed.
+
+## 2026-12-09: the re-read gave four notes their first reading, and a US furniture brand was told about buying land near a military base (CI on main red for one push)
+
+**What happened.** The fixing task's re-read found the sentences of four notes the factory pass had added the day
+before (CTPAT for a foreign importer of record, CFIUS's land review, Florida's and Texas's land laws). A note shows
+once its sentence has a reading, so all four began to show: to every furniture importer, and the land notes to any
+business whose words say its furniture is made in China. `npm run test:accuracy` failed in CI on main (fc867f4):
+"invented us-foreign-ior-ctpat" on five gold cases and "invented us-cfius-land" on the New Jersey importer of
+Chinese bedroom furniture. The run had passed every suite in its own list; the accuracy test wasn't in it.
+
+**Why.** The notes were filed under the kinds "furniture" and "china", which say what the goods are and where they
+are made, when their words are about who owns the company. With no reading they showed nowhere, so the pass's own
+accuracy run was green and the mistake waited for the first re-read. And the task's list of suites before a push
+left out the accuracy and registry tests, though a re-read is exactly what changes which rows claim.
+
+**The guards.** A note can be marked `ownedAbroad` (src/forms/kinds.ts): it shows only to a company formed abroad or
+owned from abroad. The four are marked. `test:lessons`: "kinds: a note for a foreign factory or a foreign buyer of
+land shows only to a company formed or owned abroad", and "kinds: every note written for a foreign importer, a
+foreign-owned company or a foreign buyer is marked for one".
+
+**Rules.**
+- A reading can turn a claim on. After the proof re-read, and before any push that changes `proofChecks.json`, run
+  `npm run test:accuracy` and `npm run test:registry` with the walk's suites.
+- A kind says what the business sells or makes. Who owns it, where it was formed and what it does (imports, builds)
+  are needs; a note about one of those is never filed under a kind alone.
+- A note is tested the day it is written as if its sentence were already read: an unread note hides its own mistakes.

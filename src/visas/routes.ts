@@ -62,7 +62,11 @@ const ES_WORK = "https://www.exteriores.gob.es/Consulados/londres/en/ServiciosCo
 const MX_LAW = "https://www.diputados.gob.mx/LeyesBiblio/pdf/LMigra.pdf", BR_LAW = "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13445.htm";
 const AR_LAW = "https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm", CL_TEMP = "https://serviciomigraciones.cl/residencia-temporal/";
 const ZA_VISAS = "https://www.dha.gov.za/index.php/immigration-services/types-of-visas", KE_D = "https://fns.immigration.go.ke/infopack/permits/classD/";
-const JP_LAW = "https://www.japaneselawtranslation.go.jp/en/laws/view/3624", IN_EV = "https://www.cgisf.gov.in/page/employment-visa/";
+// Japan's statuses of residence: the Immigration Services Agency's own page for each, which opens directly. Japan's law
+// translation site answers every link into it with "please start from the Home page" (from 2026-12-06), so a person who
+// followed the old link met that notice, and the nightly re-read could no longer see the sentence.
+const JP_ENGINEER = "https://www.moj.go.jp/isa/applications/status/gijinkoku.html", JP_VISITOR = "https://www.moj.go.jp/isa/applications/status/temporaryvisitor.html";
+const IN_EV = "https://www.cgisf.gov.in/page/employment-visa/";
 const MY_MIDA = "https://www.mida.gov.my/wp-content/uploads/2026/06/Guidelines-EP_1-June-2026.pdf", AU_REGS = "https://www.legislation.gov.au/F1996B03551/latest/text";
 const AU_ACT = "https://www.legislation.gov.au/C1958A00062/latest/text";
 const HK_ASMTP = "https://www.immd.gov.hk/eng/services/visas/ASMTP.html", CN_HMT = "https://www.gov.cn/zhengce/2018-08/30/content_5317707.htm";
@@ -292,9 +296,9 @@ export const VISAS: VisaRoute[] = [
   { id: "jp-engineer-humanities", country: "JP", short: "Engineer / Specialist in Humanities / International Services", name: B("Engineer / Specialist in Humanities / International Services status", "“技术·人文知识·国际业务”在留资格"), kind: "skilled",
     who: B("Work that needs skills or knowledge in the natural sciences or the humanities, or a way of thinking founded on a foreign culture.", "需要自然科学或人文科学领域的技术或知识，或需要以外国文化为基础的思维方式的工作。"),
     employer: B("The work rests on a contract with a public or private organization in Japan.", "该工作须以与日本公私机构订立的合同为依据。"),
-    agency: B("Immigration Services Agency of Japan, under the Immigration Control and Refugee Recognition Act", "日本出入国在留管理厅，依据《出入国管理及难民认定法》"), url: JP_LAW,
-    proof: { quote: "Activities to engage in duties which require skills or knowledge in the field of physical science, engineering, or other natural science fields, or in the field of jurisprudence, economics, sociology or other humanities fields", read: JP_LAW },
-    more: [{ text: B("It rests on a contract with an organization in Japan.", "须以与日本机构订立的合同为依据。"), proof: { quote: "based on a contract entered into with a public or private organization", read: JP_LAW } }] },
+    agency: B("Immigration Services Agency of Japan, under the Immigration Control and Refugee Recognition Act", "日本出入国在留管理厅，依据《出入国管理及难民认定法》"), url: JP_ENGINEER,
+    proof: { quote: "理学、工学その他の自然科学の分野若しくは法律学、経済学、社会学その他の人文科学の分野に属する技術若しくは知識を要する業務又は外国の文化に基盤を有する思考若しくは感受性を必要とする業務に従事する活動", read: JP_ENGINEER },
+    more: [{ text: B("It rests on a contract with an organization in Japan.", "须以与日本机构订立的合同为依据。"), proof: { quote: "本邦の公私の機関との契約に基づいて行う", read: JP_ENGINEER } }] },
   { id: "in-employment-visa", country: "IN", short: "Employment visa", name: B("Employment visa", "就业签证"), kind: "skilled",
     who: B("A highly skilled or qualified professional engaged by a company in India, drawing a gross salary above Rs 16.25 lakh a year.", "受印度企业聘用的高技能或高资质专业人士，税前年薪须超过 162.5 万卢比。"),
     employer: B("A company or organization in India engages the professional on contract or employment.", "由印度的公司或机构以合同或雇佣方式聘用。"),
@@ -381,8 +385,8 @@ export const VISAS: VisaRoute[] = [
   { id: "jp-temporary-visitor", country: "JP", short: "Temporary Visitor", name: B("Temporary Visitor status", "“短期滞在”在留资格"), kind: "visit",
     who: B("A short stay for sightseeing, visiting relatives, lectures or meetings, business liaison and similar activities.", "为观光、探亲、参加讲座或会议、商务联络等活动的短期停留。"),
     employer: B("It covers the short stay only.", "仅适用于短期停留。"),
-    agency: B("Immigration Services Agency of Japan, under the Immigration Control and Refugee Recognition Act", "日本出入国在留管理厅，依据《出入国管理及难民认定法》"), url: JP_LAW,
-    proof: { quote: "Activities for sightseeing, recreation, sports, visiting relatives, tour of facilities, participating in lectures or meetings, business liaison or other similar activities during a short stay in Japan.", read: JP_LAW } },
+    agency: B("Immigration Services Agency of Japan, under the Immigration Control and Refugee Recognition Act", "日本出入国在留管理厅，依据《出入国管理及难民认定法》"), url: JP_VISITOR,
+    proof: { quote: "本邦に短期間滞在して行う観光、保養、スポーツ、親族の訪問、見学、講習又は会合への参加、業務連絡その他これらに類似する活動", read: JP_VISITOR } },
   { id: "mx-visitor", country: "MX", short: "Visitor without permission to work", name: B("Visitor without permission to do paid work", "不得从事有偿活动的访客"), kind: "visit",
     who: B("A foreigner passing through or staying in Mexico for up to 180 days.", "在墨西哥过境或停留不超过 180 天的外国人。"),
     employer: B("It carries no permission to do paid work in the country.", "不得在该国从事有偿活动。"),
