@@ -105,7 +105,10 @@ add("OR", "CLACK", "lake oswego,milwaukie,happy valley,oregon city,west linn,wil
 add("OR", "CLACK", "oak grove,clackamas", { uninc: true });
 add("FL", "HILL", "tampa,plant city,temple terrace");
 add("FL", "ORFL", "orlando,winter park,apopka,ocoee,winter garden,maitland");
-add("FL", "MDC", "miami,miami beach,hialeah,doral,coral gables,north miami,homestead,aventura,sweetwater");
+// Miami-Dade County's 34 municipalities, as the county lists them (miamidade.gov/global/management/municipalities.page,
+// read 2026-12-09): the county's business tax receipt applies in every one, on top of the city's. Until Dec 9 only nine
+// were here, and the ones whose names hold "Miami" took the City of Miami's own steps (src/forms/world.ts, KNOWN_TOWNS).
+add("FL", "MDC", "miami,homestead,florida city,miami beach,coral gables,hialeah,north miami,opa-locka,opa locka,miami springs,south miami,golden beach,north miami beach,miami shores,biscayne park,surfside,el portal,indian creek,indian creek village,sweetwater,north bay village,west miami,bay harbor islands,bal harbour,virginia gardens,hialeah gardens,medley,key biscayne,aventura,pinecrest,sunny isles beach,miami lakes,palmetto bay,miami gardens,doral,cutler bay");
 // the counties whose cities run most of their own permits: named for the plan's wording
 add("TX", "HARRIS", "houston,pasadena,baytown,bellaire,katy,humble");
 add("TX", "FORTBEND", "sugar land,missouri city,stafford,richmond,rosenberg,fulshear");
@@ -117,7 +120,9 @@ add("NJ", "HUDSON", "jersey city,hoboken,union city,north bergen,bayonne,secaucu
 add("MA", "NORFOLK", "quincy,brookline,braintree,weymouth,milton,dedham,needham,wellesley");
 add("MA", "MIDDLESEXMA", "cambridge,somerville,newton,malden,medford,waltham,lexington,arlington,burlington,woburn");
 add("MA", "SUFFOLK", "boston,chelsea,revere,winthrop");
-add("IL", "COOK", "chicago,evanston,skokie,oak park,schaumburg,naperville");
+// Naperville isn't in Cook County: it lies in DuPage and Will (naperville.il.us/about-naperville/townships/, read
+// 2026-12-09). Until Dec 9 its food steps named "the Naperville or Cook County health department".
+add("IL", "COOK", "chicago,evanston,skokie,oak park,schaumburg");
 add("PA", "PHILA", "philadelphia");
 add("PA", "ALLEGHENY", "pittsburgh,mckeesport,bethel park,mount lebanon,monroeville,penn hills,ross township,wilkinsburg");
 add("PA", "BUCKSPA", "doylestown,bensalem,levittown,bristol,newtown,quakertown,warminster,langhorne");
@@ -161,6 +166,8 @@ const ZIP_STATE: Record<string, string> = { "30": "GA", "31": "GA", "97": "OR" }
 
 /** Chinese names for the places in the table (and the states they're in), so "加州罗兰岗" reads as Rowland Heights, CA. */
 const ZH_CITY: Record<string, string> = {
+  // a town whose Chinese name holds a bigger city's comes first, since the first name found wins (北拉斯维加斯 holds 拉斯维加斯)
+  迈阿密海滩: "Miami Beach, FL", 北拉斯维加斯: "North Las Vegas, NV", 南旧金山: "South San Francisco, CA",
   罗兰岗: "Rowland Heights, CA", 哈仙达岗: "Hacienda Heights, CA", 钻石吧: "Diamond Bar, CA", 核桃市: "Walnut, CA", 圣盖博: "San Gabriel, CA", 阿凯迪亚: "Arcadia, CA", 阿卡迪亚: "Arcadia, CA",
   阿罕布拉: "Alhambra, CA", 蒙特利公园: "Monterey Park, CA", 蒙市: "Monterey Park, CA", 柔斯密: "Rosemead, CA", 天普市: "Temple City, CA", 托伦斯: "Torrance, CA", 托伦斯市: "Torrance, CA",
   洛杉矶: "Los Angeles, CA", 尔湾: "Irvine, CA", 圣何塞: "San Jose, CA", 圣荷西: "San Jose, CA", 库比蒂诺: "Cupertino, CA", 苹果城: "Cupertino, CA", 米尔皮塔斯: "Milpitas, CA", 苗必达: "Milpitas, CA",
@@ -205,6 +212,22 @@ export function usLocality(where: string): string {
   if (parts.length === 2 && STREET_END.test(parts[0]) && !STREET.test(parts[1]) && !stateOrZip(parts[1])) parts.shift();
   return parts.join(", ");
 }
+
+/** Towns of their own whose county the table doesn't hold: each has its own government (its own business license,
+ *  building department or municipal code), read 2026-12-09 at yolocounty.gov (West Sacramento licenses its own
+ *  businesses), northchicago.org (its own building department), westchicago.org (its own business registration),
+ *  cookcountyil.gov's guide to municipal codes (Chicago Heights and Chicago Ridge have their own) and naperville.il.us. */
+const OWN_TOWNS: Record<string, string> = { CA: "west sacramento", IL: "chicago heights,chicago ridge,north chicago,west chicago,naperville" };
+/** Every town the table knows, with the names it is read by ("miami beach", "迈阿密海滩"): where one's name holds a listed
+ *  city's ("Miami Beach" holds "Miami"), the place is that town, not the city (src/forms/world.ts). */
+export const KNOWN_TOWNS: { en: string; state: string; names: string[] }[] = (() => {
+  const byKey = new Map<string, { en: string; state: string; names: string[] }>();
+  const put = (en: string, state: string, name = en) => { const k = `${en}|${state}`; const t = byKey.get(k) ?? { en, state, names: [] }; if (!t.names.includes(name)) t.names.push(name); byKey.set(k, t); };
+  for (const k of Object.keys(CITY)) { const [en, st] = k.split("|"); put(en, st); }
+  for (const [st, names] of Object.entries(OWN_TOWNS)) for (const n of names.split(",")) put(n.trim(), st);
+  for (const [zh, at] of Object.entries(ZH_CITY)) { const m = /^(.+), ([A-Z]{2})$/.exec(at); if (m) put(m[1].toLowerCase(), m[2], zh); }
+  return [...byKey.values()];
+})();
 
 /** The county row for a city the caller already knows ("San Jose", "CA"). */
 export function countyFor(city: string, state: string): { county?: County; unincorporated: boolean; ownHealth?: { en: string; zh: string } } {

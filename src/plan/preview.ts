@@ -248,6 +248,13 @@ const FOOD_REGISTRATION = /food business (health )?(notice|registration|declarat
 /** Licences whose application carries the plans, so no separate plan review is listed beside them: Pennsylvania's
  *  Department of Agriculture takes "the packet and plans" at RA-AGPLANREVIEW@pa.gov (its retail food page). */
 const PLANS_WITH_LICENCE = new Set(["pa-pda-retail"]);
+/** County licenses that come on top of a city's, never in place of it: inside a city the city's own receipt is needed
+ *  too. Miami-Dade's tax collector: "A business located within a municipality is required to obtain both a city receipt
+ *  and a County receipt." Orange County's: "you must first obtain a municipal Business Tax Receipt prior to obtaining an
+ *  Orange County Business Tax Receipt." Hillsborough's FAQ answers "Do I need a county business tax receipt if I have a
+ *  business in the City of Tampa?" with "Yes." (all read 2026-12-09). Until Dec 9 a business in Coral Gables, Hialeah,
+ *  Doral, Plant City or Winter Park was given the county's receipt and no word of its own city's. */
+const ON_TOP_OF_CITY = new Set(["mdc-btr", "ocfl-business-tax", "hc-business-tax"]);
 const isTaxForm = (f: OfficialForm) => TAX_FORMS.has(f.id) || (f.level === "state" && TAX_TITLE.test(f.title.en)) || (f.level === "federal" && f.where !== "US" && NATIONAL_TAX_TITLE.test(f.title.en));
 const isEmployerForm = (f: OfficialForm) => EMPLOYER_FORMS.has(f.id) || (f.level === "state" && EMPLOYER_TITLE.test(f.title.en));
 /** Every step a row stands for: its own role (roleOf) and what else its form does. A Brazilian company's opening
@@ -580,7 +587,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     }
     // the local license: named in the library for the cities it covers; Texas cities mostly have none; elsewhere the row
     // names the city (or, unincorporated, the county) Odelia confirms with, and the zoning or use sign-off many ask first
-    const localRow = !roles().has("license") && !local && code !== "TX";
+    // a Florida county's business tax receipt comes on top of the city's, so inside a city it doesn't stand in for the
+    // city's own receipt (ON_TOP_OF_CITY)
+    const localRow = !rows.some(r => rolesAll(r.f, r.a).includes("license") && !(r.f && ON_TOP_OF_CITY.has(r.f.id) && !up.unincorporated)) && !local && code !== "TX";
     if (localRow) rows.push({ order: ORDER.license, f: null, a: generic({
       id: "local-license", level: up.unincorporated ? "county" : "city",
       name: fromHome ? B("Local business license or tax registration, and any home occupation permit it needs", "当地营业执照或营业税登记，以及所需的居家经营许可")
