@@ -98,6 +98,12 @@ function licensesTests(ok: Ok) {
     ok(you > 0 && you < od && od < ag && ag < ap, `${lang}: your turn first, then Odelia, the agency, approved`, [you, od, ag, ap]);
     ok(count(h, /class="tr row/g) === SAMPLE_WS.apps.length, `${lang}: every license is on the one list`, count(h, /class="tr row/g));
     ok(!h.includes(S.nav_filed[lang] + "<") && renderP("filed", lang) === h, `${lang}: no Filed tab; its old address opens the same list`);
+    // one step at a time (Dec 9): the page leads with one card and one primary button, the rest follow in order, and the
+    // whole list is rendered but closed, one tap away
+    ok(count(h, /class="pill ink lf-go"/g) === 1 && h.indexOf("lf-card") < h.indexOf("apps-t"), `${lang}: Licenses leads with one step and one primary button`, count(h, /class="pill ink lf-go"/g));
+    ok(/class="lf-all" hidden=""/.test(h) && h.includes('aria-expanded="false"'), `${lang}: the whole list is closed under it, one tap away`);
+    ok(h.includes(lang === "en" ? "Next for you" : "下一步") && h.includes(lang === "en" ? "Then, in order" : "之后，按先后顺序"), `${lang}: the card and the steps after it are named`);
+    ok(!/[·•—]/.test(h.slice(h.indexOf('class="lf"'), h.indexOf("lf-all"))), `${lang}: no dot separators or em dashes in the focus`);
   }
   ok(ROLES.length >= 7 && new Set(ROLES.map(r => r.id)).size === ROLES.length, "seven jobs, each its own");
   for (const r of ROLES) for (const lang of ["en", "zh"] as Lang[]) {

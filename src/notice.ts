@@ -78,7 +78,7 @@ export function standingNotice(needs: Pick<Need, "key" | "title">[], started: Pi
   const days = dayNum(today.slice(0, 10)) - dayNum(o.first.slice(0, 10));
   return {
     dedupe: `needs:${key}:r${r}`,
-    title: B(`Still waiting on you: ${n} thing${n === 1 ? "" : "s"}, ${days} days now`, `仍在等您：${n} 项，已 ${days} 天`),
+    title: B(`Still waiting on you: ${n} thing${n === 1 ? "" : "s"}, ${days <= 0 ? "since today" : `${days} day${days === 1 ? "" : "s"} now`}`, `仍在等您：${n} 项，${days <= 0 ? "今天起" : `已 ${days} 天`}`),
     body: body(B("These have not moved since they were put to you:", "以下事项自提交给您以来没有进展：")),
   };
 }

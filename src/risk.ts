@@ -1,5 +1,6 @@
 import { B, type Bi } from "./bi.ts";
 import type { Application, Approval, Field, Workspace } from "./model.ts";
+import { nDays } from "./time.ts";
 import { legalName, nameKey, preflight, stepTiming, storeOfApp, type Check, type Evidence } from "./smart.ts";
 
 /* Rejection risk, before anything is filed. Copied, in substance, from drug discovery's habit of predicting a
@@ -106,7 +107,7 @@ export function rejectionRisk(w: Workspace, a: Approval, today: string, ev: Risk
     if (s?.plannedOpen && s.stage !== "open" && s.plannedOpen >= today) {
       const left = daysBetween(today, s.plannedOpen), usual = stepTiming(app, ev).days.typical;
       if (usual > left) issues.push({ id: "timing:", kind: "timing", severity: "medium", source: "timing", hard: false, label: B("Timing", "时间"),
-        note: B(`The agency usually takes about ${usual} days and ${s.name.en} plans to open in ${left}. File it today, and ask about an expedite if the agency offers one.`, `机构通常需要约 ${usual} 天，${s.name.zh}计划 ${left} 天后开业。请今天提交；如机构提供加急，可考虑申请。`) });
+        note: B(`The agency usually takes about ${nDays(usual)} and ${s.name.en} plans to open ${left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`}. File it today, and ask about an expedite if the agency offers one.`, `机构通常需要约 ${usual} 天，${s.name.zh}计划${left === 0 ? "今天" : left === 1 ? "明天" : ` ${left} 天后`}开业。请今天提交；如机构提供加急，可考虑申请。`) });
     }
   }
   const level = issues.reduce<RiskLevel>((l, x) => max(l, x.severity), "low");

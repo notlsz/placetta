@@ -1520,6 +1520,31 @@ async function finishing() {
   ok(scheduleRenewals(s1, "2027-11-01") === s1, "never a date already past");
   const neverExpires = stampFilings(base, [{ app_id: "a2", status: "accepted", decided_at: "2026-10-20T00:00:00Z" }]);
   ok(scheduleRenewals(neverExpires, T) === neverExpires, "a permit that doesn't expire gets no renewal");
+  // Dec 9 (bug hunt): 60 company formations say their recurring report before its rule ("Annual Report: Every year",
+  // "年度报告：每年"), so none read as a rule: an approved LLC got no report on Deadlines and was told its date "is on the
+  // licence itself". And five lines that say they never come back in other words ("No renewal is required.", "valid until
+  // canceled", "No annual report: Arizona LLCs file no annual report") were asked for an expiry date.
+  eq(["Annual Report: Every year", "年度报告：每年", "Annual Report (license tax): Every year", "年度报告（许可税）：每年", "Biennial report: Every two years", "双年报：每两年一次",
+    "Periodic Report: Every year", "定期报告：每年", "Annual Certificate: Every year", "年度证书：每年", "Annual renewal: Every year", "年度续期：每年", "Annual registration: Every year", "年度登记：每年"].map(renewalCycle),
+    [{ months: 12 }, { months: 12 }, { months: 12 }, { months: 12 }, { months: 24 }, { months: 24 }, { months: 12 }, { months: 12 }, { months: 12 }, { months: 12 }, { months: 12 }, { months: 12 }, { months: 12 }, { months: 12 }],
+    "a recurring report named before its rule reads as the rule, in English and Chinese");
+  eq(["Annual Report: Every year, by the corporation's due date", "年度报告：每年在公司指定的到期日前", "Biennial report: Odd-numbered years, January 1 to April 1", "Every year: restaurant licenses expire December 31, others June 30.",
+    "Statement of Information (Form LLC-12): Within 90 days of registering, then every two years", "No annual report: Arizona LLCs file no annual report"].map(renewalCycle),
+    [null, null, null, null, null, null], "a named report whose rule depends on the company's own dates is still no date, and a rule said after \"Every year:\" is still the whole rule");
+  {
+    const rep = stampFilings(workspace({ apps: [app("a1", "ready", { renews: B("Annual Report: Every year", "年度报告：每年") })] }), [{ app_id: "a1", status: "accepted", decided_at: "2026-10-20T00:00:00Z" }]);
+    const r = scheduleRenewals(rep, T), d = r.deadlines.find(x => x.app === "a1" && x.kind === "renewal");
+    ok(d?.date === "2027-10-20" && /^File the Annual Report\b/.test(d.title.en) && /年度报告/.test(d.title.zh) && /Annual Report/.test(d.prompt?.en ?? "") && !r.nudges.some(x => x.id === "renew-date-a1"),
+      "an approved formation puts its annual report on Deadlines, named as the report", { d, nudges: r.nudges });
+    const later = stampFilings(workspace({ apps: [app("a1", "ready", { renews: B("Annual Report: Every year, by the corporation's due date", "年度报告：每年在公司指定的到期日前") })] }), [{ app_id: "a1", status: "accepted", decided_at: "2026-10-20T00:00:00Z" }]);
+    const nu = scheduleRenewals(later, T).nudges.find(x => x.id === "renew-date-a1");
+    ok(!!nu && !/on the licen[cs]e itself/i.test(nu.text.en) && /Annual Report/.test(nu.text.en) && !/印在执照上/.test(nu.text.zh), "a report whose date isn't read asks for its due date, and never says it is printed on a licence", nu);
+    for (const [en, zh] of [["No renewal is required.", "无需续期。"], ["The registration certificate is valid until canceled.", "登记证在注销前一直有效。"], ["The certificate doesn't need yearly renewal.", "证书无需每年续期。"],
+      ["No annual report: Arizona LLCs file no annual report", "无需年度报告：亚利桑那州 LLC 无需提交年度报告"], ["No annual report: LLCs file no annual report in Arizona", "无需年度报告：LLC 在亚利桑那州无需提交年度报告"]]) {
+      const w0 = stampFilings(workspace({ apps: [app("a1", "ready", { renews: B(en, zh) })] }), [{ app_id: "a1", status: "accepted", decided_at: "2026-10-20T00:00:00Z" }]);
+      ok(scheduleRenewals(w0, T) === w0, `"${en}": nothing comes back, so nothing is put on Deadlines and no expiry date is asked for`);
+    }
+  }
 
   // a job runs to the agency's proof: the done report is written from the record, with the next renewal
   const job: Job = { id: "job-a1", title: B("File permit a1", "提交许可 a1"), status: "running", steps: [{ title: B("Fill it", "填写"), done: true }, { title: B("Ask for approval", "请求批准"), done: true }],
