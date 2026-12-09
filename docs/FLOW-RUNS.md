@@ -294,6 +294,30 @@ town goes by the name ("London", "Paris", "Berlin", "Toronto", "Manila", "Lima",
 "Bogota", "Turin", "Gothenburg"), it is a letter from one ("Monterrey", "Puebla", "Casablanca"), or two countries share
 it ("Lagos", "Santiago"). Not covered: a neighbourhood the registry doesn't list ("Montmartre, Paris", "Scarborough,
 Toronto") still asks for the country.
+### 2026-12-09: a pizza shop, a taco stand and a 披萨店 start as food places, with food steps and a restaurant's code
+
+A bug hunt typed 68 food places into the first screen in Houston. On main 55 got the wrong kind chip, 17 started no
+plan, 12 weren't read as food and 8 started one with no food step ("pho shop", "wing shop", "fried chicken shop", "hot
+dog stand", "salad shop", "empanada shop", "falafel shop", "chicken wings shop"); 0 of 16 Chinese food lines were read
+right, and 4 of 16 stores and trades with a food word were read as food ("BBQ grill shop", "pizza oven store", "kitchen
+supply store", "tea kettle store"). Now 68 of 68 start with the right chip and their food steps, 16 of 16 Chinese lines,
+and 0 of 16 non-food lines read as food. On the forms, a bar, a pub and a tavern carry NAICS 722410, a food or taco
+truck and a hot dog cart 722330, and a taco shop, a taqueria or a 寿司店 722511 (none on main); a BBQ sauce brand, a
+restaurant consultant and a grill store carry none (722511 on main). Of 209 businesses read before and after, every
+change is one of these; 18 suites give the same results; the line reader takes 3 to 10 µs more a line.
+### 2026-12-09: a place's name inside a business's name isn't where it is: "China Garden, Los Angeles" isn't in China
+
+The start line, the plan's places, the state reader and Odelia's answers all took a place named inside a business's
+name as where it is. Measured on 30 businesses named for a country, a state, a US city or a city abroad, in English
+and Chinese: on main 0 were planned right (22 in another country, among them "China Garden, Los Angeles", "Mexico
+Lindo, Houston", 在洛杉矶开台湾奶茶店 and 在纽约开北京烤鸭店; 8 with another state's or city's steps, such as "Texas
+BBQ restaurant in Los Angeles" and "Chicago Pizza, Los Angeles"); now 30. Odelia's answers for four of them named
+China, Mexico, Taiwan and Chicago's license; now none does. The start line reads "Chicago pizza shop in Houston" as
+Houston (4 of 4 lines, 3 on main). Unchanged: every guide's place (1,045 names), 38 places written whole ("Kansas City,
+MO", "Paris, Texas", 中国香港, 圣地亚哥（智利）, "Bakery in Macau, MO"), the sweep (483 places, 5,313 plans) and all 18
+suites; a place is read as fast as before (two-part places, median of six runs: 709 µs the first time, 667 on main;
+211 µs again, 242 on main). Still planned in its name's country: a business at a US town no list holds, with no state
+("Kabul Kabob House, Fairfax"); with its state it is right.
 
 ### 2026-12-09: 17 more big cities abroad named alone are planned in their country: "Brno" and "Sarajevo" aren't the US
 

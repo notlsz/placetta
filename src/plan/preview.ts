@@ -4,7 +4,7 @@
 // person presses Start, so the first screen already shows the plan. Each row is marked preview; Odelia verifies it
 // against the agency's current source when the plan starts (src/live.ts), keeping the ids.
 // Pure functions: Root.tsx writes the result into the new workspace; the tests call it directly.
-import { usTerritory, worldPlaces } from "../forms/world";
+import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/world";
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
@@ -143,7 +143,9 @@ export const stateName = (code: string): { en: string; zh: string } | undefined 
 
 /** The two-letter state in "Flushing, NY", "Columbus, Ohio 43215" or "俄亥俄州哥伦布". */
 export function stateOf(where: string): string | undefined {
-  const t = where.trim();
+  // a state's name inside a business's name isn't where it is: "Texas BBQ restaurant in Los Angeles" is in California
+  // (src/forms/world.ts, businessNamesOut)
+  const t = businessNamesOut(unaccent(where)).trim();
   // a US territory is in no state: "Florida, Puerto Rico" is a town there (src/forms/world.ts, usTerritory)
   if (usTerritory(t)) return undefined;
   const m = /,\s*([A-Za-z]{2})\.?(\s+\d{5}(-\d{4})?)?\s*$/.exec(t);
@@ -272,12 +274,12 @@ function rolesAll(f: OfficialForm | null, a: Application): Role[] {
 /** What it is says it sells alcohol: "restaurant serving beer and wine", "wine bar", "酒吧" (not "no alcohol"). */
 // a bar sells alcohol ("Bar in Hong Kong" had no liquor licence until 2026-12-03); a juice bar, a nail bar or a bar
 // stool doesn't
-const ALCOHOL = /\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar)\b|(?<!\b(?:salad|juice|nail|sushi|coffee|milk|snack|oxygen|brow|lash|tea|espresso|smoothie|raw|candy|dessert|noodle|protein|granola|energy|chocolate|soap|sand|handle|side|tool|light|sound|crow)\s)\bbars?\b(?!\s+(?:stools?|tables?|carts?|code|exam|association|soap|chart|graph))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒/i;
+const ALCOHOL = /\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar)\b|(?<!\b(?:salad|juice|nail|sushi|coffee|milk|snack|oxygen|brow|lash|tea|espresso|smoothie|raw|candy|dessert|noodle|protein|granola|energy|chocolate|soap|sand|handle|side|tool|light|sound|crow|iv|hydration|vitamin|drip|wax|waxing|tanning|beauty|blow[- ]?dry)\s)\bbars?\b(?!\s+(?:stools?|tables?|carts?|code|exam|association|soap|chart|graph))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒/i;
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;
 export const sellsAlcohol = (what: string) => ALCOHOL.test(what) && !NO_ALCOHOL.test(what);
 /** What it is says it sells food or drink from a vehicle or cart: "food truck", "taco truck", "coffee cart", "餐车". Until
  *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building. */
-const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
+export const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
 export const mobileFood = (what: string) => MOBILE.test(simp(what));
 /** What it is says it is run from the owner's own home: "home bakery", "cottage food", "cakes from my home", "home-based
  *  consulting", "graphic designer working from home", "家庭烘焙", "私房蛋糕", "在家办公". Until Dec 9 a home baker in Houston

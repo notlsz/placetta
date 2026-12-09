@@ -15,11 +15,13 @@ import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
 import { countyOf, stateCode } from "../counties";
 import { addressProblems } from "../forms/addressCheck";
-import { formById, type FormField, type OfficialForm } from "../forms/registry";
+import { formById, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
 import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { FURNITURE } from "../forms/furniture";
+import { DRINKS, MEALS } from "./line";
+import { MOBILE } from "./preview";
 import { daysFromNow, money } from "../time";
 
 /** What the person told us at sign-up. Everything but what and where is optional. */
@@ -61,16 +63,30 @@ const KINDS: [RegExp, Kind][] = [
   [/bakery|bake|bread|pastr|cake|烘焙|面包|蛋糕/i, { key: "bakery", activity: "Bakery", sells: "Baked goods", naics: ["311811", "Retail Bakeries"], irs: "Accommodation & food service", food: true, prepares: true }],
   [/dessert|ice cream|gelato|frozen yogurt|juice|甜品|冰淇淋|果汁/i, { key: "dessert", activity: "Dessert shop", sells: "Desserts and drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
   [/hot ?pot|火锅/i, { key: "restaurant", activity: "Hot pot restaurant", sells: "Hot pot meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],
-  [/restaurant|noodle|dumpling|bbq|kitchen|diner|bistro|grill|pizza|sushi|ramen|malatang|餐厅|面馆|饭店|饺子|烧烤|餐馆|麻辣烫|餐/i, { key: "restaurant", activity: "Restaurant", sells: "Prepared meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],
+  // a truck or a cart that serves food is a mobile food service, not a restaurant or a shop (NAICS 722330: "preparing and
+  // serving meals and snacks for immediate consumption from motorized vehicles or nonmotorized carts"); until Dec 9 a food
+  // truck went on the forms as a retail store and a taco truck as a full-service restaurant
+  [MOBILE, { key: "mobile", activity: "Mobile food service", sells: "Prepared meals and snacks", naics: ["722330", "Mobile Food Services"], irs: "Accommodation & food service", food: true, prepares: true }],
+  // the meals a place says it serves (MEALS, the first screen's Restaurant chip): until Dec 9 a taco shop, a taqueria or a
+  // steakhouse went on the forms as a retail store with no NAICS code
+  [new RegExp(`${MEALS.source}|malatang|麻辣烫|餐`, "i"), { key: "restaurant", activity: "Restaurant", sells: "Prepared meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],
+  // a bar, a pub or a tavern that serves no meals is a drinking place on a form, not a restaurant
+  [DRINKS, { key: "bar", activity: "Bar", sells: "Alcoholic drinks", naics: ["722410", "Drinking Places (Alcoholic Beverages)"], irs: "Accommodation & food service", food: true, prepares: true }],
   [/grocery|supermarket|market|超市|生鲜/i, { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, prepares: false }],
   [/warehouse|3pl|fulfil|仓库|物流/i, { key: "warehouse", activity: "Warehouse", sells: "Warehousing and storage", naics: ["493110", "General Warehousing and Storage"], irs: "Transportation & warehousing", food: false, prepares: false }],
   [/import|e-?commerce|online|amazon|进口|电商|跨境/i, { key: "seller", activity: "Online seller", sells: "Consumer goods", irs: "Retail", food: false, prepares: false }],
 ];
 /** The same table, for the fields that suggest a kind of business and its NAICS code as it's typed (src/suggestions.ts). */
 export const BUSINESS_KINDS: readonly (readonly [RegExp, Kind])[] = KINDS;
+const CONDIMENT = /\b(?:sauces?|seasonings?|spices?|marinades?|condiments?|dressings?|dry rubs?)\b|底料|调料|酱料/i, MEAL_KEYS = new Set(["restaurant", "bar", "mobile"]);
 const RETAIL: Kind = { key: "retail", activity: "Retail store", sells: "Retail goods", irs: "Retail", food: false, prepares: false };
 export function kindOf(what: string): Kind {
-  const k = KINDS.find(([re]) => re.test(what))?.[1] ?? RETAIL;
+  // a food kind only for a place the plan reads as food: "restaurant consulting" and "grill cleaning service" aren't
+  // restaurants on a form (until Dec 9 each was, with the restaurants' NAICS code); a grocery is food and a shop both
+  // and a sauce, a seasoning or a spice is a product, not a meal: a "BBQ sauce brand", "taco seasoning" or 火锅底料 isn't a
+  // restaurant, a bar or a food truck on a form (until Dec 9 the first and the last went on as full-service restaurants)
+  const food = segmentOf(what) === "restaurant", product = CONDIMENT.test(what);
+  const k = KINDS.find(([re, x]) => re.test(what) && (food || !x.food || x.key === "grocery") && !(product && MEAL_KEYS.has(x.key)))?.[1] ?? RETAIL;
   // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise
   const own = what.trim().replace(/\s+/g, " ");
   return own && !CJK.test(own) && own.length <= 80 ? { ...k, activity: own.charAt(0).toUpperCase() + own.slice(1) } : k;
