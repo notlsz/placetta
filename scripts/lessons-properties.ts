@@ -17,7 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS } from "../src/forms/registry";
-import { mobileFood, previewPlan } from "../src/plan/preview";
+import { dealsInFood, mobileFood, previewPlan } from "../src/plan/preview";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
@@ -1341,6 +1341,27 @@ forEvery("documents: an employer registration is about staff, the employer ident
     const bad = [...t.rows.filter(x => FIXED_PREMISES.has(x) || BUILT.test(x)), ...t.also.filter(x => LIFE.has(x))];
     return (!bad.length && keep.length > 0) || `${truck} in ${where}: ${bad.join(" ") || "-"}; a restaurant there keeps ${keep.join(" ") || "none"}`;
   });
+
+  // A cake shop was planned as a gift shop and a marketing agency got a health permit (LESSONS 2026-12-09 "a cake shop
+  // got no food permit and a marketing agency got a health permit"): what a business makes or serves decides, not a
+  // food word in a name for something else.
+  forEvery("food words: a place that makes or serves food reads as food; a business whose words only name food does not", [
+    ...["Cake shop", "Cupcake bakery", "Chocolate shop", "Cookie shop", "Pastry shop", "Bread bakery", "Pie shop", "Macaron shop", "蛋糕店", "月饼店", "饼干店",
+      "Tamale shop", "Kimchi maker", "Jam maker", "Butcher shop", "Meat market", "Popcorn shop", "Fudge shop", "Pretzel stand", "Churro stand", "Acai bowl shop",
+      "Poke shop", "Tofu shop", "Mooncake bakery", "Beef jerky maker", "Cheese shop", "Farmers market stand", "Bakeries", "拉面馆", "米线店", "烧烤店",
+      "Restaurant", "Bubble tea shop", "Coffee shop", "Commercial kitchen rental", "Ramen kitchen", "Gelatería", "Döner"].map(w => [w, true] as const),
+    ...["Marketing agency", "Digital marketing for restaurants", "Team building company", "Math tutoring", "Piano teacher", "Steam cleaning", "Software team",
+      "Kitchen remodeling contractor", "面部护理", "面试培训", "Bubble soccer", "Bar exam tutoring", "Cafeteria software", "Catering equipment rental",
+      "Food photography", "Pet food store", "Dog treats bakery", "Stock market course", "Market research firm", "Flea market clothes", "Nail bar",
+      "Kitchenware store", "Restaurant supply store", "Teak garden benches", "Coffee tables and sofas", "茶几店"].map(w => [w, false] as const),
+  ], ([w, yes]) => dealsInFood(w) === yes || `"${w}" read as ${yes ? "no food" : "food"}`);
+  const FOOD_ROW = /\bfood\b|health permit|食品/i;
+  const foodRows = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.filter(a => FOOD_ROW.test(a.name.en)).length;
+  forEvery("food words: a cake shop, a mooncake shop or a butcher gets the health department's steps, and a marketing agency, a facial salon or a team building company gets none",
+    ["San Jose, CA", "Houston, TX", "New York, NY", "Chicago, IL"].flatMap(where => [
+      ...["Cake shop", "月饼店", "Butcher shop"].map(w => [w, where, true] as const),
+      ...["Marketing agency", "面部护理", "Team building company"].map(w => [w, where, false] as const)]),
+    ([w, where, yes]) => (foodRows(w, where) > 0) === yes || `${w} in ${where}: ${yes ? "no food step" : `food steps: ${foodRows(w, where)}`}`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

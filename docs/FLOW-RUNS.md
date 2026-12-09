@@ -251,6 +251,30 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a cake shop, a butcher or a 月饼店 gets the health department's steps, and a marketing agency or a 面部护理 salon no longer does
+
+Run for nine food businesses the reader didn't know (a cake, chocolate, cookie, cheese, tamale or popcorn shop, a
+butcher, a 月饼店 and a 蛋糕店) at 80 places, each was planned as a gift shop at 79 of them: no health permit, no food handler
+cards, the EU's product safety regulation in place of its food hygiene rules, and California's product warning. Run for
+eight businesses whose words only name food (a marketing agency, a team building company, a 面部护理 (facial) salon, a
+kitchen remodeling contractor, food photography, a pet food store, a piano teacher, steam cleaning), each got a food
+permit, a food manager certificate or a plan review, because "team", "steam" and "teacher" hold "tea", "marketing" holds
+"market", and 面 (face) read as noodles. What makes or serves food is now one list (`FOOD_PLACE`, src/forms/registry.ts),
+with cakes, pastry, bread, pies, cookies, meat, cheese, tofu, kimchi, jam, mooncakes and the Chinese words for noodle
+shops, and a business whose words only name food is read first and left out (`NOT_FOOD_PLACE`: software, consulting,
+marketing, tutoring, repairs and remodeling, equipment rental, team building, a nail or brow bar, a bar exam, pet food,
+面部, 面试, 茶几); Odelia's own reading of what she sells (`dealsInFood`, src/plan/preview.ts) reads the same exceptions
+first, and a stock, flea or art market or market research is no food market. Measured: 711 of the 720 food plans changed
+(the food hygiene rules 180, the generic food permit rows 209, Mexico's COFEPRIS notice 72 and the Texas and California
+food manager and handler steps 150 came in; the EU product safety row 180 and California's product warning 261 left, as
+for a bakery); 632 of the 640 look-alike plans changed the other way (1,466 food rows left). The 560 plans for a
+restaurant, a café, a bubble tea shop, a bakery, a bar, a retail store and a furniture store, the 320 food truck plans,
+the 86 businesses in the accuracy cases and every guide page (15,855 files, byte for byte) are identical. Tested:
+`test:lessons` (two "food words:" properties; 46 of 64 and 24 of 24 cases fail on main), `scripts/live-bugs-test.ts` and
+`scripts/plan-test.ts` (a kitchenware store, a restaurant supply store and teak furniture stay shops), the whole edge
+finder, the mutation suite and the jurisdiction sweep with its baseline (5,170 plans, every property holds, no count
+lower).
+
 ### 2026-12-09: a food truck or cart no longer gets a building's certificate of occupancy, building permit, lease or premises licence
 
 Run for "food truck", "taco truck", "coffee cart" and "餐车" in 29 US and 51 world places (320 plans), a truck's plan

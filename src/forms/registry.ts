@@ -923,6 +923,12 @@ export const formById = (id: string) => FORMS.find(f => f.id === id);
 /** What kind of business it is, from what it sells. */
 /** Goods for a kitchen or a home that a food word sits inside of ("kitchen", "restaurant", "tea" in "teak"). */
 const HOUSEWARES = /kitchen\s*wares?\b|\bcookware\b|\b(kitchen|restaurant)\s+(suppl(y|ies)|equipment)\b|\bcabinet(s|ry)?\b|\bbench(es)?\b|\bteak\b|厨具|厨房用品|橱柜/;
+/** What a place that makes or serves food says it serves, read with accents off and in Simplified (segmentOf). */
+const FOOD_PLACE = /\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen|bakery|bakeries|hot ?pot|malatang|noodle|dessert|ice cream|bubble ?(?:tea|waffle)s?|boba|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味/;
+/** A business whose words name food but which doesn't make, serve or sell it: software, an agency, a consultant, a
+ *  photographer, a tutor, a cleaner, a repair or remodeling trade, a salon "bar", the bar exam, food for pets. Until
+ *  Dec 9 a marketing agency, a team building company and a 面部护理 (facial) salon were each given a health permit. */
+export const NOT_FOOD_PLACE = /\b(?:software|saas|apps?|platforms?|pos (?:system|software)|consult(?:ing|ancy|ants?)|marketing|advertising|(?:staffing|recruit\w*|talent|design|creative|travel|insurance) agenc(?:y|ies)|photograph\w*|videograph\w*|tutor\w*|recruit\w*|staffing|repair\w*|remodel\w*|renovat\w*|(?:general|building|construction|kitchen|renovation) contractors?|cleaning (?:services?|company|companies|business)|equipment (?:rental|repair|sales|leasing)|team ?building)\b|\b(?:nail|brow|lash|wax(?:ing)?|blow[- ]?dry|beauty|oxygen|tanning) bars?\b|\bbar (?:exams?|association|review|codes?)\b|\b(?:pet|dog|cat|animal|bird|fish|horse)s? (?:food|treats?|bakery|bakeries|biscuits?|chews?)\b|软件|咨询|培训|招聘|装修|面试|面部|面膜|茶几|茶具/;
 export function segmentOf(text: string): Segment {
   // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
   // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
@@ -938,7 +944,10 @@ export function segmentOf(text: string): Segment {
   if ((FURNITURE.test(t) || HOUSEWARES.test(t)) && /\bfactor(y|ies)\b|\bproduction facility\b|\bmanufacturing (plant|facility|site)\b|\bplant\b|\bmill\b|工厂|生产基地/.test(t) && !/showroom|门店|展厅/.test(t)) return "warehouse";
   if (FURNITURE.test(t) || HOUSEWARES.test(t)) return /showroom|store|retail|gallery|shop|门店|展厅/.test(t) || !/import|e-?commerce|online|amazon|seller|wholesal|跨境|电商|进口|批发/.test(t) ? "retail" : "seller";
   if (/import|e-?commerce|amazon|seller|shein|temu|tiktok shop|跨境|电商|卖家|进口/.test(t)) return "seller";
-  if (/tea|coffee|restaurant|food|kitchen|bakery|hot ?pot|malatang|noodle|dessert|ice cream|bubble|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|boba|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|奶茶|茶|咖啡|餐|火锅|麻辣烫|面|甜品|烘焙|食|酒吧/.test(t)) return "restaurant";
+  // what a food place says it serves. Whole words where a food word sits inside another ("tea" in "team", "steam" and
+  // "teacher"; "bubble" in "bubble soccer"; 面 "noodles" in 面部 "face" and 面试 "interview"), and the baked goods a cake
+  // shop, a pastry shop or a 蛋糕店 sells (until Dec 9 each was a retail shop with no food permit)
+  if (!NOT_FOOD_PLACE.test(t) && FOOD_PLACE.test(t)) return "restaurant";
   // a factory is an industrial site, not a store: the stormwater, air and hazardous materials filings sit on that path
   // (src/forms/sectors.ts). A food maker took the restaurant path above, a furniture maker the furniture one
   if (/\bfactory\b|\bmanufactur(er|ers|ing)\b|\bproduction facility\b|工厂|制造|生产基地/.test(t)) return "warehouse";

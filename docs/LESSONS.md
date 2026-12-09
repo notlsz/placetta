@@ -5951,3 +5951,25 @@ with a loader that maps `typescript` to it and stubs `fflate` and `pdf-lib`.
   adds.
 - An English word that may carry an accent ends without a `\b` after the accented letter (`(?:cafe\b|café)`), or
   under the u flag with `(?![\p{L}\p{N}])`, as the 2026-12-06 lesson says.
+
+## 2026-12-09: a cake shop got no food permit and a marketing agency got a health permit
+
+**What happened.** Planned for a cake, chocolate, cookie, cheese, tamale or popcorn shop, a butcher, a 月饼店 or a
+蛋糕店, Odelia listed a gift shop's steps at 79 of 80 places: no health permit, no food handler cards, and
+the EU's product safety regulation where its food hygiene rules apply. Planned for a marketing agency, a team building
+company, a piano teacher, steam cleaning or a 面部护理 (facial) salon, she listed a food permit, a food manager
+certificate and a food plan review.
+
+**Why.** What counts as food was one long pattern of words in `segmentOf` and another in `dealsInFood`, grown one kind
+at a time from the kinds that had come up (restaurant, café, bakery, tea). Nothing listed what a food business sells,
+so a cake or a sausage was never in it, and nothing read the words around a food word, so "team", "steam" and "teacher"
+(tea), "marketing" (market) and 面部 (face, beside the 面 of noodles) all matched.
+
+**Rules.**
+- What makes or serves food is one list (`FOOD_PLACE`, read by `segmentOf` with accents off and in Simplified), and
+  a business whose words only name food is one list too (`NOT_FOOD_PLACE`), which `segmentOf` and `dealsInFood` both
+  read first.
+- 面 is matched only in the words it forms (面馆, 拉面, 面包), since 面部 and 面试 are not food; a character that is food
+  in nearly every word it forms (茶, 食, 餐) is matched alone, with its exceptions (茶几, 茶具) in `NOT_FOOD_PLACE`.
+- A new food kind is checked both ways: the food it sells reads as food, and a business with the same word that sells
+  none reads as none (the "food words:" properties).

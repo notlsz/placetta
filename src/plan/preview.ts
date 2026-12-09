@@ -8,7 +8,7 @@ import { worldPlaces } from "../forms/world";
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { NOT_FOOD_PLACE, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -343,9 +343,14 @@ function generic(g: GenericRow, today: string): Application {
  *  food too (FDA registers it; CPSC's certificate isn't for it). Whole words, and never a furniture brand: "teak", a
  *  "coffee table" or a "tea cabinet" isn't food. The instant plan and find_official_forms read it the same way. */
 export function dealsInFood(what: string, segment: Segment = segmentOf(what)): boolean {
-  return segment === "restaurant" || /grocery|supermarket|market|food|snack|超市|生鲜|食品|零食/i.test(what)
+  if (NOT_FOOD_PLACE.test(simp(what).toLowerCase())) return false;
+  return segment === "restaurant" || FOOD_GOODS.test(what) || (/\bmarkets?\b/i.test(what) && !OTHER_MARKET.test(what))
     || (!FURNITURE.test(what) && /\b(teas?|coffees?|beverages?|drinks?|juices?|candy|candies|confectionery|spices?|sauces?|seasonings?|noodles?)\b|茶|咖啡|饮料|饮品|糖果|调料|酱/i.test(what));
 }
+/** Food a shop sells packaged or by weight: a butcher, a cheese shop, a chocolate shop, a convenience store, 豆腐 or 泡菜. */
+const FOOD_GOODS = /grocer|supermarket|food|snack|chocolate|fudge|popcorn|jerky|\bjams?\b|kimchi|tofu|cheese|butcher|\bmeats?\b|seafood|convenience store|bodega|超市|生鲜|食品|零食|巧克力|泡菜|豆腐|肉店|肉铺|鲜肉|海鲜|便利店/i;
+/** A market that isn't for food: until Dec 9 "market" anywhere in the words, "marketing" too, meant food. */
+const OTHER_MARKET = /\b(?:stock|flea|crypto|bond|money|capital|labou?r|housing|real estate|financial|forex|equity|commodit(?:y|ies)|art|antiques?|vintage|craft)\s+markets?\b|\bmarkets?\s+(?:research|maker|making|analysis|analytics|data|intelligence|strategy|entry)\b/i;
 
 /** Where an existing company was formed, against the store's state: "here" (nothing to register), "other" (another US
  *  state: it registers here as a foreign company), "abroad" (another country: the same registration, and the federal
