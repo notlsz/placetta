@@ -33,19 +33,29 @@ const BBKEY = "bb-live-key-0123456789";
 const procs = new Map<string, { p: ChildProcess; dir: string; ws: string }>();
 async function chromeFor(id: string): Promise<string> {
   const dir = mkdtempSync(join(tmpdir(), "cdp-"));
-  const p = spawn(chromium.executablePath(), ["--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
-  const ws = await new Promise<string>((ok, bad) => {
-    let b = "";
-    const t = setTimeout(() => bad(new Error("chromium didn't start")), 20_000);
-    p.stderr!.on("data", (d) => { b += d; const m = /DevTools listening on (ws:\S+)/.exec(b); if (m) { clearTimeout(t); ok(m[1]); } });
-  });
-  procs.set(id, { p, dir, ws });
-  return ws;
+  const p = spawn(chromium.executablePath(), ["--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"], detached: true });
+  // Kept from the moment it starts, so one that never answers is still killed: a Chromium left running holds this
+  // file's process open, and the whole filer job then waits until CI cancels it (2026-12-09, docs/LESSONS.md).
+  procs.set(id, { p, dir, ws: "" });
+  try {
+    const ws = await new Promise<string>((ok, bad) => {
+      let b = "";
+      const t = setTimeout(() => bad(new Error("chromium didn't start")), 20_000);
+      p.once("error", (e) => { clearTimeout(t); bad(e); });
+      p.once("exit", (code) => { clearTimeout(t); bad(new Error(`chromium exited (${code}) before it listened`)); });
+      p.stderr!.on("data", (d) => { b += d; const m = /DevTools listening on (ws:\S+)/.exec(b); if (m) { clearTimeout(t); ok(m[1]); } });
+    });
+    procs.get(id)!.ws = ws;
+    return ws;
+  } catch (e) { kill(id); throw e; }
 }
 function kill(id: string) {
   const c = procs.get(id);
   if (!c) return;
-  c.p.kill("SIGKILL"); procs.delete(id);
+  // its own process group, so its helpers go with it; and the pipe is closed, so one that outlives the kill can't hold
+  // this file's process open either
+  try { process.kill(-c.p.pid!, "SIGKILL"); } catch { c.p.kill("SIGKILL"); }
+  c.p.stderr?.destroy(); procs.delete(id);
   try { rmSync(c.dir, { recursive: true, force: true }); } catch { /* still closing */ }
 }
 
@@ -66,7 +76,9 @@ class Api {
       if (this.refuse) return send(this.refuse, { error: "nope" });
       if (req.method === "POST" && path === "/v1/sessions") {
         const id = `sess-${++this.n}-abcdef`;
-        const ws = await chromeFor(id);
+        // A Chromium that won't start answers 500 at once, so the test fails on it instead of waiting out the client.
+        const ws = await chromeFor(id).catch((e: Error) => { send(500, { error: e.message }); return null; });
+        if (!ws) return;
         return send(201, { id, debugUrl: this.debugUrl(id), sessionViewerUrl: `https://app.steel.dev/sessions/${id}`, websocketUrl: `wss://connect.steel.dev?sessionId=${id}`, connectUrl: ws });
       }
       let m = /^\/v1\/sessions\/([\w-]+)\/release$/.exec(path);
@@ -89,7 +101,7 @@ const apis: Api[] = [];
 const portals: Portal[] = [];
 after(async () => {
   for (const id of [...procs.keys()]) kill(id);
-  for (const a of apis) await new Promise((r) => a.srv.close(r));
+  for (const a of apis) { a.srv.closeAllConnections(); await new Promise((r) => a.srv.close(r)); }
   for (const p of portals) await p.close();
 });
 

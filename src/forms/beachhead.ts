@@ -26,8 +26,11 @@ const PAL_LICENSES = "https://www.paloalto.gov/Business/New-Business/Licenses-an
 const PAL_REGISTRY = "https://www.paloalto.gov/Business/Business-Registry-and-Tax";
 const PAL_BUILDING = "https://paloalto.gov/Departments/Planning-Development-Services/Development-Services/Apply-for-a-Permit/Apply-for-a-Building-Permit";
 const RBS_FAQ = "https://www.abc.ca.gov/education/rbs/frequently-asked-questions";
+const PAL_PARKLET = "https://www.paloalto.gov/Departments/Public-Works/Engineering-Services/Ongoing-Parklet-Program";
 /** A proof read on 2026-12-06 (the founder's six places: Palo Alto's own steps had been "We'll confirm"). */
 const P6 = (quote: string, read: string) => ({ quote, read, checked: "2026-12-06" });
+/** A proof read on 2026-12-09 (the autonomy builder: Palo Alto's parklets, docs/AUTONOMY.md item 1). */
+const P9 = (quote: string, read: string) => ({ quote, read, checked: "2026-12-09" });
 
 type Proof = { quote: string; read: string; checked: string };
 const f = (o: Omit<OfficialForm, "checked" | "fields"> & { proof: Proof }): OfficialForm => ({ ...o, checked: "page", fields: [] });
@@ -231,6 +234,15 @@ export const BEACHHEAD: OfficialForm[] = [
     url: PAL_LICENSES, info: PAL_LICENSES, fee: null,
     proof: P6("For new businesses occupying a commercial property, a one-time certificate of use and occupancy is likely also required.", PAL_LICENSES),
     plain: B("Palo Alto's one-time sign-off that a business may use its space.", "帕洛阿尔托市对企业使用其场所的一次性批准。") }),
+  // tables outside (life-outdoor): the city's page names one permit, for a parklet in the parking lane, and no
+  // sidewalk dining permit (read through WebFetch and again word for word by proof-read.py on 2026-12-09)
+  f({ id: "pal-parklet", form: "Parklet Encroachment Permit (Public Works, Accela Citizen Access)", title: B("Parklet permit (Parklet Encroachment Permit)", "停车道座位许可（Parklet Encroachment Permit）"),
+    agency: B("City of Palo Alto Public Works, Engineering Services", "帕洛阿尔托市公共工程局工程服务处"), level: "city", where: "PAL", segments: [R], needs: { terrace: true }, method: "portal", order: 73,
+    how: B("Seating in a parklet in the parking lane takes Public Works' Parklet Encroachment Permit, applied for in the city's Accela Citizen Access portal as a Public Works pre-application; heaters or special lighting take their own hazmat and electrical permits.", "在停车道上的小型座位区（parklet）设座，须申请公共工程局的 Parklet Encroachment Permit，在市政府 Accela Citizen Access 门户以公共工程预申请提交；使用取暖器或特殊照明还须另办危险品和电气许可。"),
+    url: "https://aca-prod.accela.com/PALOALTO/Default.aspx", info: PAL_PARKLET, fee: null,
+    feeNote: B("Set by the city's fee schedule and paid online in Accela when the city says they are due.", "按市政府收费表核定，市政府通知后在 Accela 在线缴纳。"),
+    proof: P9("restaurants to increase their economic vitality through expanded seating capacity with a Parklet Encroachment Permit issued by the Public Works Department", PAL_PARKLET),
+    plain: B("Palo Alto's permit for restaurant seating in a parklet.", "帕洛阿尔托市餐厅在停车道座位区设座的许可。") }),
   /* ------------------------------------------------ Los Angeles County cities ------------------------------------------------ */
   f({ id: "arc-license", form: "Business License Application", title: B("City of Arcadia business license", "阿凯迪亚市营业执照"),
     agency: B("City of Arcadia Development Services, Business License Division", "阿凯迪亚市发展服务局营业执照处"), level: "city", where: "ARC", segments: ALL, method: "online", order: 50,
