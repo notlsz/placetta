@@ -881,12 +881,28 @@
 /* ---- Home: four things to start, each one tap (HomeStart in src/pages.tsx): one quiet row of pills, no boxes. ---- */
 .hm-start { margin-top: 18px; }
 .hm-start-g { display: flex; flex-wrap: wrap; gap: 8px; }
-.hm-start-g > button { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 13px; border: 0; border-radius: 999px; background: var(--mist); font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; transition: background .15s; }
-.hm-start-g > button:hover:not(:disabled) { background: var(--mist2); }
-.hm-start-g > button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.hm-start-g > button:disabled { opacity: .5; cursor: default; }
-.hm-start-g > button svg { flex: none; width: 16px; height: 16px; color: var(--ink2); }
-@media (max-width: 640px) { .hm-start-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .hm-start-g > button { justify-content: center; } }
+.hm-start-g button { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 13px; border: 0; border-radius: 999px; background: var(--mist); font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; transition: background .15s; }
+.hm-start-g button:hover:not(:disabled) { background: var(--mist2); }
+.hm-start-g button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.hm-start-g button:disabled { opacity: .5; cursor: default; }
+.hm-start-g button svg { flex: none; width: 16px; height: 16px; color: var(--ink2); }
+/* Seven starts (the founder, 2026-12-09: licenses, permits, trademarks, patents, EIN, ITIN, and visas and renewals). One
+   line where they fit; where they don't, two lines of four and three, never six and one left alone (docs/LESSONS.md,
+   2026-12-09: a row drawn from a list has a rule for its last row). The two groups are one row until then. */
+.hm-start { container-type: inline-size; }
+.hm-start-r { display: contents; }
+@container (max-width: 800px) {
+  .hm-start-g { flex-direction: column; align-items: center; }
+  .hm-start-r { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+}
+/* on a phone: a license or permit, the one most come for, across the top; the other six two to a row under it, so none
+   sits alone at half width and its longer name never wraps inside its pill */
+@media (max-width: 640px) {
+  .hm-start-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-start-r { display: contents; }
+  .hm-start-g button { justify-content: center; white-space: nowrap; }
+  .hm-start-r:first-child > button:first-child { grid-column: 1 / -1; }
+}
 /* One thing at a time (Dec 3): under the one step, a single quiet line says how many are left and that Odelia does the
    rest. Icon, words and link share one center line. */
 .hm-after { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; padding: 0 4px; font-size: 14px; line-height: 20px; color: var(--ink2); }
@@ -915,3 +931,8 @@
 .pb.job .pb-m { margin-top: auto; padding-top: 12px; }
 /* where the world map will be while it loads (src/Stores.tsx): the same box, so the list under it doesn't jump */
 .wm-wait { aspect-ratio: 1000 / 446; margin: 126px 0 32px; border-radius: 20px; background: var(--mist); }
+/* Two rows the "lone" check found on a phone (scripts/fit-check.mjs --align, 2026-12-09), each with its last item alone:
+   Settings' accent grid is three to a row there, so "Your own", the seventh, takes its row and centers under the six
+   teas; Activity's four filters wrapped three and one inside their pill, so on a phone they sit two by two. */
+@media (max-width: 400px) { .settings .swatches .sw-item:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
+@media (max-width: 480px) { #set-activity .seg { display: grid; grid-template-columns: max-content max-content; justify-content: start; border-radius: 16px; } }

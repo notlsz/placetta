@@ -7907,3 +7907,46 @@ lines Odelia wrote in the owner's own words.
 **The rule.** A list that sorts the owner's lines is written for every language an owner writes in (Traditional and
 Simplified Chinese, Spanish, French, German, Japanese, Korean) and checked over every label in the library, before and
 after, so a wider word catches no lasting line (签署人姓名 is the signer's name, not the signature).
+
+## 2026-12-09: the patent form's card would have said a Placetta specialist files it (caught before any push)
+
+**What happened.** Adding the provisional patent application (`uspto-provisional`) for the founder's "licenses, permits,
+trademarks, patents, ein, itin we can all do", the regenerated routes gave it "specialist": its approval card would have
+said "A Placetta specialist files it for you". That is the one thing Placetta may not do with a patent: only registered
+practitioners may represent others in patent matters (37 CFR 11.10), a company applying in its own name must be
+represented by one (37 CFR 1.31), and 35 U.S.C. 33 fines anyone who holds themselves out as qualified to prepare or
+prosecute patent applications without being recognized. Seen in the diff of `src/forms/filingRoutes.json`.
+
+**Why.** A form with no destination is filed by hand by a Placetta specialist (white glove) unless
+`supabase/functions/file/destinations.ts` lists it in `TEAM_ONLY`, the owner's own to send. A new form gets the default,
+and nothing in the registry entry says who the law lets file it.
+
+**The guards.** `uspto-provisional` is in `TEAM_ONLY` with the rule's words, so its card says Odelia prepares it and the
+inventor sends it. `npm run test:start`: "its card says Odelia prepares it and the inventor sends it, never that a
+Placetta specialist files it"; the description is the inventor's own (a checklist item, never a line Odelia fills); the
+patent sheet, Odelia's instructions (src/live.ts) and the landing say the inventor files in their own name.
+
+**Rules.**
+- A filing the law keeps for the owner or for a licensed person goes in `TEAM_ONLY` with the sentence that says so, in the
+  same change that adds the form; read the regenerated route before it ships.
+- Placetta never writes, files or says it prepares a patent application.
+
+## 2026-12-09: Home's seventh start sat alone under the other six, the day's third lone item (caught before any push)
+
+**What happened.** With Patent, EIN and ITIN added, Home's starts were seven centered pills that wrap. From 641 to 1100
+pixels six sat on one line and "Get a visa" alone under them; on a phone "License or permit" wrapped inside its pill. The
+same shape as the sixth story's lone related tile and /more.html's seventh case tab, both this morning.
+
+**Why.** The rule was already written (a row drawn from a list needs a rule for its last row), but nothing checked it:
+all three were caught by eye, and only because someone looked at that width.
+
+**The guards.** The starts are a four and a three: one line where all seven fit, two even lines where they don't (a
+container query), and on a phone the license or permit start takes the top row so the six under it pair up
+(src/home-simple.css, src/pages.tsx). `scripts/fit-check.mjs --align` has a "lone" check: a row of like items (the same
+tag and classes) that wraps and leaves its last alone on its line under nine tenths of the row's width, while every line
+above holds two or more, unless the last item is placed across the row. On a test page it flags six and one and two, two
+and one, and passes a last item that takes its row. Its first run over the whole app (306 states at 375, 768 and 1280)
+found two more, both on a phone and both fixed in src/home-simple.css: Settings' seventh accent, "Your own", alone
+under the six teas (it now takes its row, centered), and Activity's fourth filter alone in its pill (two by two now).
+
+**Rule.** Adding to a row of items is a layout change: run `fit-check --align` at 375, 768 and 1280 before it ships.
