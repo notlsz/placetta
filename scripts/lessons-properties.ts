@@ -17,7 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, placesOf, segmentOf } from "../src/forms/registry";
-import { atHome, dealsInFood, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf } from "../src/plan/preview";
+import { atHome, dealsInFood, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
 import { servedOut } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
 import ROUTES from "../src/forms/filingRoutes.json";
@@ -2443,9 +2443,9 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["Brewery bookkeeping", "Bookkeeping", "Brewery"], ["Bakery insurance agency", "Insurance agency", "Bakery"], ["Food truck consulting", "Consulting", "Food truck"],
     ["Auto repair shop accounting", "Accounting firm", "Auto repair shop"], ["Liquor store consulting", "Consulting", "Liquor store"],
     ["药房咨询公司", "咨询公司", "药房"], ["餐厅会计事务所", "会计事务所", "餐厅"], ["Consultoría para restaurantes", "Consultoría", "Restaurante"], ["Apothekenberatung", "Beratung", "Apotheke"]];
-  // California's seller's permit stays where the line names a shop it may sell for (LESSONS 2026-12-09 "a law firm was told
-  // to get a seller's permit"), so it isn't compared
-  const plan = (w: string, where: string) => previewPlan(w, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id).filter(x => x !== "ca-cdtfa").sort().join(" ");
+  // California's seller's permit, and Texas's and New York's sales tax permits, stay where the line names a shop a
+  // consultant may sell for (LESSONS 2026-12-09 "a law firm was told to get a seller's permit"), so they aren't compared
+  const plan = (w: string, where: string) => previewPlan(w, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id).filter(x => !/^(?:ca-cdtfa|tx-ap201|ny-dtf-17)$/.test(x)).sort().join(" ");
   forEvery("served: a firm that serves a pharmacy, a gun shop, a bar, a brewery, a hotel, a salon or a restaurant plans as its service alone, with none of its clients' licences, food or liquor steps, in the US and in London",
     PAIRS.flatMap(p => ["Houston, TX", "Brooklyn, NY", "Los Angeles, CA", "London, UK"].map(where => [...p, where] as const)), ([line, svc, trade, where]) => {
       const a = plan(line, where), b = plan(svc, where);
@@ -2524,6 +2524,40 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("services: a long line is read in under a second",
     ["a".repeat(200000), "consulting ".repeat(20000), "pool ".repeat(40000) + "cleaning service", "web ".repeat(50000) + "design", "律师".repeat(100000), "Marketing agency for " + "law firms and ".repeat(15000)],
     w => { const t0 = performance.now(); kindOf(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
+}
+
+// A law firm, a consultant, a realtor or a tutor in Texas or New York was told to get the state's sales tax permit, which
+// neither issues for a service it doesn't tax (LESSONS 2026-12-09 "a law firm in Texas was told to get a sales tax
+// permit"): Texas Pub. 96-259 lists the services Texas taxes, and New York's TB-ST-175 says "Sales of services are
+// generally exempt from New York sales tax unless they are specifically taxable".
+{
+  const rows = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
+  const TAX = /^(?:tx-ap201|ny-dtf-17|pv-g-(?:tx|ny)-tax)$/, TX = ["Houston, TX", "Dallas, TX", "Austin, TX"], NY = ["Brooklyn, NY", "Manhattan, NY", "Buffalo, NY"];
+  const UNTAXED = ["Law firm", "Personal injury law firm", "Immigration lawyer", "Divorce attorney", "Tax preparation", "Management consulting", "Consulting firm", "HR consulting",
+    "Strategy consulting firm", "Real estate agency", "Real estate brokerage", "Realtor", "Financial advisor", "Translation agency", "Interpreting services", "Tutoring center",
+    "SAT tutoring", "Insurance law firm", "Restaurant law firm", "Brewery law firm", "律师事务所", "律所", "咨询公司", "管理咨询公司", "房产中介", "翻译公司", "补习班", "家教"];
+  forEvery("sales tax: a law firm, a consultant, a realtor, a translator or a tutor in Texas or New York gets no sales tax permit, and no row stands in for it",
+    UNTAXED.flatMap(w => [...TX, ...NY].map(c => [w, c] as const)), ([w, c]) => { const bad = rows(w, c).filter(x => TAX.test(x)); return !bad.length || `${w} in ${c}: ${bad.join(" ")}`; });
+  forEvery("sales tax: an accounting office gets none in New York (TB-ST-175 names it) and keeps Texas's, which taxes the bookkeeping and payroll work such offices often do",
+    ["Accounting firm", "CPA firm", "Accountant", "Law and accounting firm", "Accounting and tax preparation", "Gun shop accounting", "Auto repair shop accounting", "会计师事务所", "餐厅会计事务所"].flatMap(w => [...TX, ...NY].map(c => [w, c] as const)), ([w, c]) => {
+      const r = rows(w, c); return (c.endsWith("TX") ? r.includes("tx-ap201") : !r.some(x => TAX.test(x))) || `${w} in ${c}: ${r.filter(x => TAX.test(x)).join(" ") || "no permit"}`; });
+  forEvery("sales tax: a service Texas may tax, or a line that names one beside an untaxed service, keeps Texas's permit and New York's",
+    ["IT consulting", "Security consulting", "Bookkeeping services", "代理记账", "Payroll services", "Staffing agency", "Insurance agency", "Janitorial services",
+     "Interior design firm", "Web design consulting", "Law firm and bookkeeping", "Consulting and janitorial services", "Tax preparation and bookkeeping", "Massage and tutoring",
+     "IT咨询公司", "软件咨询公司", "Restaurant consulting", "Bookstore"].flatMap(w => ["Houston, TX", "Brooklyn, NY"].map(c => [w, c] as const)), ([w, c]) =>
+      rows(w, c).includes(c.endsWith("TX") ? "tx-ap201" : "ny-dtf-17") || `${w} in ${c}: no sales tax permit`);
+  forEvery("sales tax: the same firms elsewhere keep what they had (Illinois's and Washington's registrations; no seller's permit in California), and a tutoring or consulting line that names goods keeps California's",
+    [["Law firm", "Chicago, IL", "il-tax"], ["Tutoring center", "Chicago, IL", "il-tax"], ["Management consulting", "Seattle, WA", "wa-bls"], ["Realtor", "Seattle, WA", "wa-bls"],
+     ["Law firm", "Los Angeles, CA", ""], ["Tutoring center", "Los Angeles, CA", ""], ["Tutoring supply", "Los Angeles, CA", "ca-cdtfa"], ["Tutoring brand", "Los Angeles, CA", "ca-cdtfa"],
+     ["Consulting kits", "Los Angeles, CA", "ca-cdtfa"]] as const, ([w, c, id]) => { const r = rows(w, c);
+      return (id ? r.includes(id) : !r.some(x => /^(?:ca-cdtfa|pv-g-ca-tax)$/.test(x))) || `${w} in ${c}: ${r.filter(x => /tax|cdtfa|bls/.test(x)).join(" ") || "no registration"}`; });
+  forEvery("sales tax: what is untaxed is read the same in the server's copy (untaxedNeeds), only for a line that sells nothing but the service",
+    [["Law firm", { untaxed: true }], ["Accounting firm", { untaxedNY: true }], ["IT consulting", {}], ["Law firm and bookkeeping", {}], ["Consulting and janitorial services", {}],
+     ["会计师事务所", { untaxedNY: true }], ["律师事务所", { untaxed: true }], ["Insurance law firm", { untaxed: true }], ["Real estate agency", { untaxed: true }], ["Security consulting", {}]] as const,
+    ([w, want]) => JSON.stringify(untaxedNeeds(w)) === JSON.stringify(want) || `${w}: ${JSON.stringify(untaxedNeeds(w))}`);
+  forEvery("sales tax: a long line is read in under a second",
+    ["a".repeat(200000), "law firm ".repeat(20000), "consult".repeat(40000), "律师".repeat(100000), "tutor ".repeat(40000) + "and data"],
+    w => { const t0 = performance.now(); untaxedNeeds(w); servicesOnly(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

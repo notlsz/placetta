@@ -279,6 +279,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a law firm, a consultant or a tutor in Texas or New York gets no sales tax permit
+
+Every service firm's plan in Texas and New York carried the state's sales tax permit (AP-201, DTF-17), which neither
+state issues for a service it doesn't tax (Texas Pub. 96-259 and 94-127; New York TB-ST-175, read 2026-12-09). Measured
+on 28 service lines in Houston, Dallas, Brooklyn, Manhattan, Buffalo, Los Angeles and Chicago: a law firm, tax
+preparer, consultant, realtor, financial adviser, translator and tutor (13 lines, English and Chinese) now have no
+sales tax step in Texas or New York; an accounting office has none in New York and keeps Texas's; IT consulting,
+bookkeeping, payroll, staffing, insurance, interior design, janitorial, a bookstore and restaurant consulting keep
+both. Illinois's REG-1 is unchanged. A law firm, accountant or tax preparer named for its clients ("Gun shop
+accounting", "Restaurant law firm") no longer keeps California's seller's permit (20 of 20 accounting lines and 12 of 20
+law firm lines had it). 744 lines in five cities and 6,180 in three plan as before except 11 and 16 of them (law,
+consulting, real estate and tutoring lines) that lose the permit, and 4 that name goods ("Tutoring supply") and gain
+California's. Not yet: consulting for a shop or a restaurant keeps the permit wherever its clients' goods might be sold,
+as it does in California; other states' registrations were not checked.
+
 ### 2026-12-09: a law firm's EIN application says legal services, not retail, and a marketing agency is no supermarket
 
 The forms Odelia fills (the IRS's SS-4 and the states' registrations) put every service firm down as a shop. Measured on

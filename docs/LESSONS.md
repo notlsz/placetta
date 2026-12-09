@@ -7494,3 +7494,37 @@ fill every field as before, and 6,180 and 744 ordinary lines plan exactly as bef
   because the agency files the business under it.
 - A pattern that reads a word reads it as a word ("market" is not "marketing").
 - What a form says a business does is checked by property, line by line and state by state, not only which forms it gets.
+
+## 2026-12-09: a law firm in Texas was told to get a sales tax permit
+
+**What happened.** A law firm, a consultant, a realtor, a tax preparer, a translator or a tutor in Texas or New York
+was given the state's sales tax permit (Texas's AP-201, New York's DTF-17) as a step: 168 of 168 test plans (25 such
+lines in Houston, Dallas, Austin, Brooklyn, Manhattan and Buffalo, English and Chinese), and an accounting office in New
+York 27 of 27. Neither state issues one for a service it doesn't tax. Texas taxes only the services it lists (Pub.
+96-259: data processing, insurance services, real property services, security and 12 more), and Pub. 94-127 names
+consulting and tax returns nontaxable; New York's TB-ST-175 says "Sales of services are generally exempt from New York
+sales tax unless they are specifically taxable" and that someone who opens an office "and provide[s] accounting
+services ... [is] not required to register for sales tax". California's permit had already left a service firm's plan
+(2026-12-09, "a law firm was told to get a seller's permit"); Texas and New York were never asked the same question.
+And an accountant or lawyer who named whom it serves ("Gun shop accounting", "Restaurant law firm", 餐厅会计事务所) was
+read as possibly selling its clients' goods, so it kept California's permit as well.
+
+**Why.** "Sells only a service" was answered once, for one state's permit, and each other state's tax registration
+stayed a step for everyone. A tax registration depends on what that state taxes, not on whether the business sells
+goods.
+
+**The fix.** `untaxedNeeds` (`src/plan/preview.ts`): a line that sells only a service Texas and New York don't tax
+(legal, consulting other than IT, real estate, financial planning, translation, tutoring, tax returns) is `untaxed`, and
+an accounting office `untaxedNY` (Texas taxes the payables, billing and payroll work such offices often do). AP-201 and
+DTF-17 leave the plan, and no generic row stands in. A line that names a service either state may tax beside it (IT,
+data, security, insurance, payroll, bookkeeping, cleaning, design, staffing, printing) keeps both, and a law firm or
+accountant is read without the clients it names. Odelia's server copy reads the same (src/live.ts). After: 0 of 168
+untaxed plans and 0 of 27 New York accounting plans carry a permit; the 38 plans of services Texas may tax keep it;
+Illinois, Washington and California plans are unchanged except that a "Tutoring supply" or "Tutoring brand" now keeps
+California's seller's permit (it sells goods).
+
+**Rules.**
+- A state's tax registration is decided by what that state taxes, with its own page quoted, state by state. A rule
+  learned for one state's permit is checked against every state's registration.
+- Where a state taxes part of what a kind of firm often does (bookkeeping in Texas), the permit stays; a step left out
+  wrongly costs the owner a penalty, one kept costs them a free form.
