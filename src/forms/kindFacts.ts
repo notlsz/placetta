@@ -53,6 +53,7 @@ export type KindFact = {
   site?: true;                 // about buying or leasing the site itself, so it holds for a warehouse too
   ownedAbroad?: boolean;       // only for a company formed abroad or owned from abroad (a factory importing in its own name, a foreign buyer of land): never for a US brand because its goods are made in China
   about?: "food" | "plan" | "building" | "license";   // the plan row it bears on (src/plan/preview.ts roles)
+  venue?: true;                // about a room customers come into (shows, valet at the door): like a "building" or "plan" fact, never for a truck, a cart or a home kitchen
   form?: string[];             // the library forms it bears on, first found wins (before `about`)
   title: Bi;                   // one line
   text: Bi;                    // what it means for the shop, in plain words
@@ -490,7 +491,7 @@ export const KIND_FACTS: KindFact[] = [
   // Police Commissioners' permits, read through curl and again word for word by proof-read.py on 2026-12-09. Each names
   // its condition (entertainment or shows; valet parking) and never claims the shop has it.
   {
-    id: "la-police-entertainment", kinds: ["restaurant", "tea", "coffee", "bakery"], where: "LA", about: "license", level: "city",
+    id: "la-police-entertainment", kinds: ["restaurant", "tea", "coffee", "bakery"], where: "LA", about: "license", venue: true, level: "city",
     title: B("Entertainment or shows take a Police Commission permit", "提供娱乐或表演须取得警察委员会许可"),
     text: B("If you plan entertainment or shows, the City of Los Angeles's Board of Police Commissioners issues a café entertainment permit. Its Permit Processing Section sends the application packet, an investigator inspects, and the Police Permit Review Panel decides.",
       "如计划提供娱乐或表演，洛杉矶市警察委员会负责签发咖啡馆娱乐许可（café entertainment）。其许可处理科寄发申请材料，调查员上门检查，由警察许可审查小组作出决定。"),
@@ -498,7 +499,7 @@ export const KIND_FACTS: KindFact[] = [
     proof: P9(LAPD_PPS, "The Board issues over 60 various permits for businesses requiring regulation; such as massage therapists and establishments, café entertainment establishments"),
   },
   {
-    id: "la-police-valet", kinds: ["restaurant"], where: "LA", about: "license", level: "city",
+    id: "la-police-valet", kinds: ["restaurant"], where: "LA", about: "license", venue: true, level: "city",
     title: B("Valet parking takes a Police Commission permit", "代客泊车须取得警察委员会许可"),
     text: B("If you offer valet parking, the City of Los Angeles requires every valet company operating in the city to hold the Police Commission's permits. Ask the valet company for its permit before it starts at your door.",
       "如提供代客泊车，洛杉矶市要求在市内经营的每家代客泊车公司都须持有警察委员会的许可。请在其开始服务前向代客泊车公司索取许可。"),

@@ -24333,6 +24333,114 @@
   "context": "s angeles police commission investigators will enforce the new valet ordinance. it is imperative that all valet companies that operate within the city of los angeles obtain all necessary police commission permits. unpermitted businesses may be subject to the following: citation, arrest, or cr"
  },
  {
+  "id": "tx-cpa-tobacco-retailer",
+  "read": "https://comptroller.texas.gov/taxes/tobacco/tobacco-retailer-permit.php",
+  "quote": "Retailers who intend to sell, store, or make a delivery sale of cigarettes, cigars and/or tobacco products",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach comptroller.texas.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "tx-cpa-ecig-retailer",
+  "read": "https://comptroller.texas.gov/taxes/tobacco/e-cig-retailer-permit.php",
+  "quote": "Retailers who intend to sell, store, or make a delivery sale of e-cigarette products to consumers in Texas must apply",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach comptroller.texas.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "ca-cdtfa-tobacco-retailer",
+  "read": "https://cdtfa.ca.gov/taxes-and-fees/spctretailers.htm",
+  "quote": "every retailer who sells or will sell cigarettes or tobacco products in California is required to obtain",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach cdtfa.ca.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "ny-dtf-tobacco-retail-dealer",
+  "read": "https://www.tax.ny.gov/pdf/current_forms/cigarette/dtf716i.pdf",
+  "quote": "Every new retail dealer of cigarettes or tobacco products in New York State",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.tax.ny.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "ny-dtf-vapor-dealer",
+  "read": "https://www.tax.ny.gov/bus/vpt/",
+  "quote": "Any business currently selling vapor products at retail must be registered with the Tax Department",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.tax.ny.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "il-dor-tobacco-retailer",
+  "read": "https://tax.illinois.gov/research/taxinformation/excise/tobacco.html",
+  "quote": "the Cigarette Use Tax Act, or the Tobacco Products Tax Act must also obtain a Cigarette and Tobacco Products Retailer License.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach tax.illinois.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "fl-abt-tobacco-retailer",
+  "read": "https://www.flsenate.gov/Laws/Statutes/2024/Chapter569/All",
+  "quote": "Each person, firm, association, or corporation that seeks to deal, at retail, in tobacco products within this state",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.flsenate.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "fl-abt-nicotine-retailer",
+  "read": "https://www.flsenate.gov/Laws/Statutes/2024/Chapter569/All",
+  "quote": "Each person, firm, association, or corporation that seeks to deal, at retail, in nicotine products within the state",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.flsenate.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "wa-dor-tobacco-retailer",
+  "read": "https://dor.wa.gov/manage-business/state-endorsements/cigarette-tobacco-and-vapor",
+  "quote": "Required for each location where cigarettes are sold at retail.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach dor.wa.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "wa-dor-vapor-retailer",
+  "read": "https://dor.wa.gov/manage-business/state-endorsements/cigarette-tobacco-and-vapor",
+  "quote": "Required for each location of a business where vapor products are sold at retail to consumers.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach dor.wa.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "atf-ffl",
+  "read": "https://www.atf.gov/firearms/federal-firearms-licenses",
+  "quote": "you must apply for a federal firearms license (FFL) from ATF.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.atf.gov; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "dea-224",
+  "read": "https://www.deadiversion.usdoj.gov/GDP/(DEA-DC-046R1)(EO-DEA154R1)_Pharmacist's_Manual_DEA.pdf",
+  "quote": "Every pharmacy that dispenses a controlled substance must be registered with DEA.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.deadiversion.usdoj.gov; read with WebFetch on 2026-12-09"
+ },
+ {
   "id": "sf-fire-assembly",
   "read": "https://www.sf.gov/guide-opening-restaurant",
   "quote": "Place of Assembly permit If 50 people or more will gather in your business at any time, you will need this permit.",

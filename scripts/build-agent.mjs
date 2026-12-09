@@ -178,8 +178,11 @@ import { statSync } from "node:fs";
 console.log(`data in .ts packed like .json: ${[...tsPacked].sort().join(", ") || "none"}`);
 // The tables that pack keep packing (Dec 9: one `renews: undefined` had kept src/forms/lifecycle.ts, 74 KB, as code, with
 // agent-run 40 KB from its line, and nothing said so). One on this list the build left as code fails it, with the reason.
-const MUST_PACK = ["src/forms/beachhead.ts", "src/forms/citySites.ts", "src/forms/entity-data-3.ts", "src/forms/finish.ts", "src/forms/foreignStanding.ts", "src/forms/lifecycle.ts",
-  "src/forms/local-us.ts", "src/forms/more-us.ts", "src/forms/plain.ts", "src/forms/proof.ts", "src/forms/visaPortals.ts", "src/licenses/major.ts", "src/visas/world.ts"];
+// kindFacts.ts, sectorForms.ts and tradeData.ts joined it the evening of Dec 9, when the trades and tobacco tables,
+// written beside the code that reads them, put agent-run at 4.63 MB, over its line.
+const MUST_PACK = ["src/forms/beachhead.ts", "src/forms/citySites.ts", "src/forms/entity-data-3.ts", "src/forms/finish.ts", "src/forms/foreignStanding.ts", "src/forms/kindFacts.ts", "src/forms/lifecycle.ts",
+  "src/forms/local-us.ts", "src/forms/more-us.ts", "src/forms/plain.ts", "src/forms/proof.ts", "src/forms/sectorForms.ts", "src/forms/tradeData.ts", "src/forms/visaPortals.ts",
+  "src/licenses/major.ts", "src/visas/world.ts"];
 const asCode = MUST_PACK.filter(f => !tsPacked.has(f));
 if (asCode.length) {
   console.error(`${asCode.map(f => `${f} (${tsWhy.get(f) ?? "no longer a data table: under 16 KB, a run-time import other than ../bi, or an exported function"})`).join("; ")}: built as code, not packed, which adds tens of KB to agent-run. Write the value as data (leave out a field a row doesn't have, never undefined), or take the file off MUST_PACK in scripts/build-agent.mjs and say what it adds.`);

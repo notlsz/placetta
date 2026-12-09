@@ -13,6 +13,7 @@ import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
 import { sectorNeeds } from "../forms/sectors";
+import { TRADES } from "../forms/trades";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
 import { FOOD_PERMITTER, MUNICIPAL_BUILDING, proofCurrent, whoToAsk, type Src } from "./ask";
 import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace } from "../model";
@@ -276,8 +277,10 @@ function rolesAll(f: OfficialForm | null, a: Application): Role[] {
 /** What it is says it sells alcohol: "restaurant serving beer and wine", "wine bar", "酒吧" (not "no alcohol"). */
 // a bar sells alcohol ("Bar in Hong Kong" had no liquor licence until 2026-12-03), and so does an izakaya;
 // a counter called a bar for what it serves or does (a juice, taco or blowout bar: SOFT_BAR, DISH_BAR, SERVICE_BAR in
-// src/forms/registry.ts) or a bar stool doesn't
-const ALCOHOL_WORDS = new RegExp(String.raw`\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar|izakayas?)\b|(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbars?\b(?!\s+(?:${BAR_NOT_PLACE}))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒`, "i");
+// src/forms/registry.ts) or a bar stool doesn't. A drink word is read with the word beside it (until 2026-12-09 "For
+// Goodness Sake Bakery", "Kindred Spirits Bookstore", a cocktail dress boutique and a root beer float shop each got a
+// state alcohol license)
+const ALCOHOL_WORDS = new RegExp(String.raw`\b(wine|liquor|alcohol(ic)?|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar|izakayas?)\b|(?<!\b(?:root|ginger|birch)\s)\bbeers?\b|(?<!\b(?:kindred|free|high|good|kind|bright|lifted|holy|team|school|wild|restless|twin|gentle|brave|creative|lost|sister|old|ancestral|happy|young|youthful|nature|forest|mountain|ocean)\s)\bspirits\b|(?<!\b(?:shrimp|prawn|fruit|seafood|crab|lobster)\s)\bcocktails?\b(?!\s+(?:dress(?:es)?|attire|wear|gowns?|rings?|napkins?|sauce|shrimp|wieners?|weiners?|sausages?|hats?|fascinators?|jewel(?:le)?ry))|(?<!\bfor\s(?:[\w'’]+\s)?)\bsake\b|(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbars?\b(?!\s+(?:${BAR_NOT_PLACE}))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒`, "i");
 // and the drinking places the plan's food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a cidery
 const ALCOHOL = new RegExp(`${ALCOHOL_WORDS.source}|${POURS.source}`, "i");
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;
@@ -613,6 +616,19 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
         plain: B("Selling beer, wine or spirits takes a license, often from both the state and the city or county. Odelia confirms the agency and the license type for your place.", "销售啤酒、葡萄酒或烈酒须取得执照，通常须同时取得州和市或县的批准。Odelia 会核实您所在地的机构和执照类型。"),
       }, today) });
     }
+    // a store that sells cigarettes, other tobacco or vapes: most states license each location (src/forms/sectors.ts names
+    // Texas, California, New York, Illinois, Florida and Washington from their own pages); elsewhere the row names who to
+    // ask rather than leave the main licence out (Dec 9: a smoke shop or a vape shop got no tobacco licence anywhere)
+    const smokes = (["tobacco", "vapes"] as const).filter(k => needs[k]);
+    if (smokes.length && !forms.some(f => f.level === "state" && smokes.some(k => f.needs?.[k] || f.anyOf?.includes(k)))) {
+      const sold = smokes.length === 2 ? B("tobacco and vapor", "烟草和蒸气产品") : smokes[0] === "tobacco" ? B("tobacco", "烟草") : B("vapor product", "蒸气产品");
+      rows.push({ order: 73, f: null, a: generic({
+        id: "tobacco-retailer", level: "state", name: B(`${st ? stEn : "State"} ${sold.en} retailer license, if one is required`, `${stZh}${sold.zh}零售执照（如需）`),
+        ask: B(`${st ? `the ${stEn}` : "your state's"} agency that licenses ${sold.en} sellers (often the revenue department)`, `${stZh}负责${sold.zh}销售许可的机构（通常为税务部门）`),
+        agency: B(`${st ? stEn : "State"} ${sold.en} retailer licensing`, `${stZh}${sold.zh}零售许可机构`), source: SRC_SBA,
+        plain: B("Most states license each store that sells cigarettes, other tobacco or vapes, and many cities and counties add a permit of their own. Sales are to people 21 and older under federal law. Odelia confirms which apply at your address.", "多数州要求销售香烟、其他烟草或电子烟的每家商店取得执照，许多市县另有许可。根据联邦法律，只能向 21 岁及以上人士销售。Odelia 会核实您地址适用的要求。"),
+      }, today) });
+    }
     // the local license: named in the library for the cities it covers; Texas cities mostly have none; elsewhere the row
     // names the city (or, unincorporated, the county) Odelia confirms with, and the zoning or use sign-off many ask first
     // a Florida county's business tax receipt comes on top of the city's, so inside a city it doesn't stand in for the
@@ -760,6 +776,38 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
         agency: B(`${kn.en}'s financial regulator`, `${kn.zh}的金融监管机构`),
         plain: B(`A business that sends money or changes currency is licensed by ${kn.en}'s regulator before it starts.`, `汇款或货币兑换企业须在营业前取得${kn.zh}监管机构的牌照。`),
         source: NONE, ask: B(`${kn.en}'s financial regulator`, `${kn.zh}的金融监管机构`), feeNote: NOT_HELD, currency: info.currency }, today) });
+    }
+  }
+
+  // a trade licensed before the doors open (src/forms/trades.ts): a pharmacy, a gun shop, a car dealer, a child care
+  // centre, a funeral home, a hotel. The library's licence for the place where it holds one (ATF's and DEA's federally,
+  // Hong Kong's and Macau's); otherwise the row names who licenses the trade there, a US state's agency or another
+  // country's regulator, and claims nothing, as for money services (Dec 9: none of 19 licensed trades got its licence)
+  const trades = TRADES.filter(t => needs[t.key]);
+  if (trades.length) {
+    const covers = (lvl: Level[], k: (typeof trades)[number]["key"]) => forms.some(f => lvl.includes(f.level) && (f.needs?.[k] || f.anyOf?.includes(k)));
+    const NONE: Src = { label: "", url: "" };
+    const NOT_HELD = B("Not in Placetta's library yet for this place. Odelia reads the regulator's own page and confirms the licence, what it asks for and what it costs.", "快哉的资料库尚未收录此地的这项执照。Odelia 会查阅监管机构的官方页面，确认执照、所需材料和费用。");
+    const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+    if (us) {
+      const code = usPlace(where).state ?? stateOf(where), st = code ? STATES[code] : undefined;
+      for (const t of trades) {
+        if (covers(["state"], t.key)) continue;
+        const who = B(st ? t.us.en.replace("{st}", st.en) : t.us.en.replace(/^the \{st\} /, "your state's "), t.us.zh.replace("{st}", st ? st.zh : "所在州"));
+        rows.push({ order: 72, f: null, a: generic({ id: `trade-${t.key}`, level: "state",
+          name: B(`${st ? st.en : "State"} ${t.licence.en}`, `${st ? st.zh : "所在州"}${t.licence.zh}`),
+          ask: who, agency: B(cap(who.en.replace(/^the /, "")), who.zh), source: SRC_SBA, plain: t.plain }, today) });
+      }
+    } else {
+      const k = worldPlaces(where).country, kn = { en: k?.en ?? country, zh: k?.zh ?? country };
+      for (const t of trades) {
+        if (covers(["federal", "state", "county", "city"], t.key)) continue;
+        const who = B(t.abroad.en.replace("{c}", kn.en), t.abroad.zh.replace("{c}", kn.zh));
+        rows.push({ order: 72, f: null, a: generic({ id: `trade-${t.key}`, level: "federal", name: B(cap(t.licence.en), t.licence.zh),
+          ask: who, agency: who, source: NONE, feeNote: NOT_HELD, currency: info.currency,
+          plain: B(`Most countries license this trade before the business opens. Odelia confirms with ${who.en} whether it needs a licence in ${kn.en}, on which form and with what, from the regulator's own page.`,
+            `多数国家要求这类行业在开业前取得执照。Odelia 会通过${who.zh}的官方页面，核实在${kn.zh}是否需要执照、使用哪张表格以及所需材料。`) }, today) });
+      }
     }
   }
 

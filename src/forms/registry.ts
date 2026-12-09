@@ -19,6 +19,7 @@ import { US_GAPS } from "./us-gaps";
 import { INTL_FORMS } from "./intl";
 import { FINISH_FIXES, FINISH_FORMS } from "./finish";
 import { SECTOR_FORMS } from "./sectors";
+import { TRADE_FORMS, type TradeKey } from "./trades";
 import { WEST_FORMS } from "./states/west";
 import { EXPANSION_FIXES, EXPANSION_FORMS } from "./expansion";
 import { HKMO_FORMS } from "./hkmo";
@@ -49,10 +50,13 @@ export type Segment = "restaurant" | "retail" | "seller" | "warehouse";
 export type Where = string;
 export type Method = "online" | "pdf_mail" | "pdf_fax" | "portal" | "in_person" | "insurer" | "none";
 export type FormField = { id: string; line: string; label: Bi; hint?: Bi; options?: string[] };
+/** A licensed trade the line names (a pharmacy, a gun shop, a daycare): its licence (src/forms/trades.ts). */
+export type TradeNeeds = { [K in TradeKey]?: boolean };
 export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; alcohol?: boolean; hazmat?: boolean; signage?: boolean; buildout?: boolean; newEntity?: boolean; foreignEntity?: boolean; foreignOwned?: boolean; outOfState?: boolean; manhattan?: boolean; cosmetics?: boolean; children?: boolean; forwarder?: boolean; reference?: boolean;
   wood?: boolean; upholstered?: boolean; clothingStorage?: boolean;
   bedding?: boolean; cleaning?: boolean; antimicrobial?: boolean; meat?: boolean; canned?: boolean;   // what it makes, imports or sells (src/forms/states/products.ts)
   salon?: boolean; autoRepair?: boolean; devices?: boolean; manufactures?: boolean; office?: boolean;   // the landing page's sectors (src/forms/sectors.ts)
+  tobacco?: boolean; vapes?: boolean;   // sells cigarettes, cigars or other tobacco (a smoke shop, a cigar lounge, a hookah lounge), or e-cigarettes and vapor products (a vape shop): the state's tobacco or vapor retailer licence (src/forms/sectors.ts)
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
   assembly?: boolean;   // enough seats, by its own words or records, for the city's place of assembly permit (src/plan/seats.ts ASSEMBLY_AT)
@@ -61,7 +65,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   home?: boolean;   // run from the owner's own home in the US (a home bakery, cottage food, a freelancer working from home): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
-  nonprofit?: boolean; partnership?: boolean; llp?: boolean; professional?: boolean; benefit?: boolean };   // the kind of company (src/forms/entityKinds.ts): a nonprofit corporation, a limited partnership, an LLP, a professional LLC or corporation, a benefit corporation   // foreignOwned: a US company (formed in a US state) that a person or company outside the US owns 25% or more of (Form 5472; foreignEntity is a company formed abroad)   // corp: the company is (or will be) a corporation, not an LLC (src/forms/entities.ts)   // terrace: tables and chairs outside on the street (a pavement licence, a terrasse, a Sondernutzung)   // furniture: wood goods, upholstered furniture, clothing storage units (src/forms/furniture.ts)   // reference: listed in the library and answers, never added to a plan
+  nonprofit?: boolean; partnership?: boolean; llp?: boolean; professional?: boolean; benefit?: boolean } & TradeNeeds;   // the kind of company (src/forms/entityKinds.ts): a nonprofit corporation, a limited partnership, an LLP, a professional LLC or corporation, a benefit corporation   // foreignOwned: a US company (formed in a US state) that a person or company outside the US owns 25% or more of (Form 5472; foreignEntity is a company formed abroad)   // corp: the company is (or will be) a corporation, not an LLC (src/forms/entities.ts)   // terrace: tables and chairs outside on the street (a pavement licence, a terrasse, a Sondernutzung)   // furniture: wood goods, upholstered furniture, clothing storage units (src/forms/furniture.ts)   // reference: listed in the library and answers, never added to a plan
 
 export type SignSpot = { page: number; x: number; y: number; w: number; h: number; date?: { x: number; y: number; size: number } };
 
@@ -217,7 +221,7 @@ export const FORMS: OfficialForm[] = [
       F("l12", "12", "Closing month of accounting year", "会计年度结束月份"),
       F("l13", "13", "Highest number of employees expected in the next 12 months (other)", "未来 12 个月预计最多雇员人数（其他类）"),
       F("l15", "15", "First date wages or annuities were paid (month, day, year)", "首次支付工资日期（月、日、年）"),
-      F("l16", "16", "Principal activity of the business", "主要业务类别", ["Accommodation & food service", "Retail", "Transportation & warehousing", "Wholesale-other", "Wholesale-agent/broker", "Manufacturing", "Other"]),
+      F("l16", "16", "Principal activity of the business", "主要业务类别", ["Accommodation & food service", "Retail", "Transportation & warehousing", "Wholesale-other", "Wholesale-agent/broker", "Manufacturing", "Construction", "Health care & social assistance", "Real estate", "Rental & leasing", "Finance & insurance", "Other"]),
       F("l17", "17", "Principal line of merchandise sold or services provided", "主要销售商品或提供的服务"),
       F("l18", "18", "Has the entity on line 1 ever applied for and received an EIN?", "第 1 行实体是否曾申请并获得 EIN？", ["Yes", "No"]),
       F("sign", "Signature", "Name and title of the person signing", "签署人姓名与职务"),
@@ -791,7 +795,7 @@ export const FORMS: OfficialForm[] = [
   },
 ];
 
-FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
+FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...TRADE_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
 // each region's state filings (src/forms/states), one line each
 FORMS.push(...MIDATLANTIC_FORMS);
 FORMS.push(...VISA_FORMS, ...VISA_PORTAL_FORMS);   // the agency's own form for a visa route (src/forms/visa.ts): reference only, opened by picking a visa
@@ -963,7 +967,7 @@ export const SERVICE_BAR = String.raw`nail|brow|eyebrow|lash|wax(?:ing)?|blow[- 
 /** What follows "bar" when it is no place at all: the bar exam and its courses, the Bar Method, a bar stool or cart. */
 export const BAR_NOT_PLACE = String.raw`exams?|association|review|prep|course|method|codes?|stools?|tables?|cabinets?|carts?|suppl\w*|equipment|charts?|graphs?|soap`;
 /** What a place that makes or serves food says it serves, read with accents off and in Simplified (segmentOf). */
-const FOOD_PLACE = /\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen|bakery|bakeries|hot ?pot|malatang|noodle|dessert|ice cream|bubble ?(?:tea|waffle)s?|boba|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|\bpho\b|banh mi|\bgrill\b|\bbar (?:and|&) grille\b|gastropub|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (?:shop|joint|spot|stop|bar|place|house)\b|(?:fried|hot|rotisserie) chicken|chicken (?:wings?|shop|joint|spot|place|restaurant|house|tenders?)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|falafel|\bgyros?\b|\barepas?\b|\boysters?\b|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|\b(?:thai|indian|japanese|malaysian|katsu|green|red|yellow) curry\b|biryani|tandoori|\bsoup\b|food hall|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|快餐|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味|菜馆|饭馆|饭店|酒楼|酒家|排档|(?:川|湘|粤|鲁|闽|徽|东北|家常|私房|客家|潮州|潮汕|本帮|上海|西北|云南|台湾|江西|贵州|新疆|淮扬)菜|烤鸭|烧腊|粥|寿司|(?:日本|日式|韩国|韩式|泰国|泰式|越南|法式|意式|西班牙)料理|料理(?:店|馆)/;
+const FOOD_PLACE = /\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen|bakery|bakeries|hot ?pot|malatang|noodle|dessert|ice cream|bubble ?(?:tea|waffle)s?|boba|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|\bpho\b|banh mi|\bgrill\b|\bbar (?:and|&) grille\b|gastropub|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (?:shop|joint|spot|stop|bar|place|house)\b|(?:fried|hot|rotisserie) chicken|chicken (?:wings?|shop|joint|spot|place|restaurant|house|tenders?)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|falafel|\bgyros?\b|\barepas?\b|\boysters?\b|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|\b(?:thai|indian|japanese|malaysian|katsu|green|red|yellow) curry\b|biryani|tandoori|\bsoup\b|food hall|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|快餐|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味|菜馆|饭馆|饭店|酒楼|酒家|排档|(?:川|湘|粤|鲁|闽|徽|东北|家常|私房|客家|潮州|潮汕|本帮|上海|西北|云南|台湾|江西|贵州|新疆|淮扬)菜|烤鸭|烧腊|粥|寿司|(?:日本|日式|韩国|韩式|泰国|泰式|越南|法式|意式|西班牙)料理|料理(?:店|馆)|\bristorant[ei]\b|\bb(?:a|ae)ckerei(?:en)?\b|\btortillerias?\b|\bcarnicerias?\b|レストラン|カフェ|喫茶|居酒屋|ラーメン|식당|음식점|카페|레스토랑|베이커리|빵집|분식|치킨|횟집|고깃집/;
 /** The bakeries more places are named for, in English, Spanish and French: a pie shop, a panadería, a pastelería or a
  *  boulangerie bakes what it sells, so a form calls it a retail bakery (NAICS 311811, src/plan/prefill.ts). A pizza pie
  *  or a pot pie is a meal, not a bakery's. */
@@ -977,12 +981,15 @@ export const SWEETS = new RegExp(`${SWEET_WORDS.source}|${BAKES.source}`, "i");
  *  screen's Restaurant chip and a form's kind (MEALS, src/plan/line.ts), and a truck's or a cart's food (MOBILE,
  *  src/plan/preview.ts). Until 2026-12-09 a burrito, po'boy, bento or frozen yogurt shop and a halal cart started a plan
  *  with no food step, and a crab shack, a smokehouse, a cantina or a breakfast spot started none. */
-export const EATS = /\b(?:seafood|crab|lobster|clam|shrimp|oyster|fish|rib|chicken|taco|burger|bbq|barbecue|shake|hot ?dog|chowder|crawfish|snack) shacks?\b|smokehouses?|chophouses?|\bsteak ?houses?\b|\bcantinas?\b|pupuser[ií]as?|\bpupusas?\b|cevicher[ií]as?|\bceviche\b|\bsupper clubs?\b(?!\s+(?:bands?|musicians?))|\bdinner theat(?:er|re)s?\b|\b(?:breakfast|brunch|lunch) (?:spots?|places?|joints?|cafes?|restaurants?|diners?|counters?|bars?|shops?|trucks?|carts?|houses?|clubs?|kitchens?|stands?)\b|\bluncheonettes?\b|\bconcession (?:stands?|trailers?|carts?|trucks?|booths?)\b|\bsnack (?:stands?|carts?|trucks?|kiosks?|shops?|booths?)\b|\brotisserie\b(?!\s+(?:ovens?|grills?|motors?|kits?|spits?|equipment|machines?|baskets?))|\bburritos?\b(?!\s+(?:blankets?|costumes?|plush\w*|toys?|stickers?|socks?))|\bbirria\b|\bhalal (?:carts?|trucks?|stands?|grill|kitchen|guys)\b|\belotes?\b|\blobster rolls?\b|\bpo['’]?[- ]?boys?\b|\bpoutine\b|\bbao(?: buns?)?\b|\btortas?\b|\bkettle ?corn\b|\blemonade (?:stands?|carts?|trucks?|bars?|shops?|kiosks?)\b|\bpierogi(?:es|s)?\b|\bteriyaki\b|\bbento\b(?!\s+box(?:es)?\s+(?:stores?|brands?|retail\w*|online|wholesal\w*|suppl\w*|makers?))|\bonigiri\b|\bhoagies?\b|\bpot pies?\b|\bsubs? (?:shops?|shacks?|stands?|spots?|places?|joints?)\b|\bsoul food\b|brasser(?:ie|y)s?|\bgrilled cheese\b|\bmac (?:and|&|n['’]?) cheese\b|\bcheesesteaks?\b|\bfish (?:and|&|n['’]?) chips\b|\bfish fry\b|\b(?:grain|rice|burrito) bowls?\b|\b(?:crawfish|crab|seafood|shrimp|cajun) boils?\b|\bpancakes\b|\bpancake (?:house|shop|spot|place|cafe|restaurant|stand|truck|kitchen|parlou?r)s?\b|\bwaffles\b|\bwaffle (?:house|shop|spot|place|cafe|bar|stand|truck|cart|joint)s?\b|\bchicken (?:and|&|n['’]?) waffles\b/i;
+export const EATS = /\b(?:seafood|crab|lobster|clam|shrimp|oyster|fish|rib|chicken|taco|burger|bbq|barbecue|shake|hot ?dog|chowder|crawfish|snack) shacks?\b|smokehouses?|chophouses?|\bsteak ?houses?\b|\bcantinas?\b|pupuser[ií]as?|\bpupusas?\b|cevicher[ií]as?|\bceviche\b|\bsupper clubs?\b(?!\s+(?:bands?|musicians?))|\bdinner theat(?:er|re)s?\b|\b(?:breakfast|brunch|lunch) (?:spots?|places?|joints?|cafes?|restaurants?|diners?|counters?|bars?|shops?|trucks?|carts?|houses?|clubs?|kitchens?|stands?)\b|\bluncheonettes?\b|\bconcession (?:stands?|trailers?|carts?|trucks?|booths?)\b|\bsnack (?:stands?|carts?|trucks?|kiosks?|shops?|booths?)\b|\brotisserie\b(?!\s+(?:ovens?|grills?|motors?|kits?|spits?|equipment|machines?|baskets?))|\bburritos?\b(?!\s+(?:blankets?|costumes?|plush\w*|toys?|stickers?|socks?))|\bbirria\b|\bhalal (?:carts?|trucks?|stands?|grill|kitchen|guys)\b|\belotes?\b|\blobster rolls?\b|\bpo['’]?[- ]?boys?\b|\bpoutine\b|\bbao(?: buns?)?\b|\btortas?\b|\bkettle ?corn\b|\blemonade (?:stands?|carts?|trucks?|bars?|shops?|kiosks?)\b|\bpierogi(?:es|s)?\b|\bteriyaki\b|\bbento\b(?!\s+box(?:es)?\s+(?:stores?|shops?|brands?|retail\w*|online|wholesal\w*|suppl\w*|makers?))|\bonigiri\b|\bhoagies?\b|\bpot pies?\b|\bsubs? (?:shops?|shacks?|stands?|spots?|places?|joints?)\b|\bsoul food\b|brasser(?:ie|y)s?|\bgrilled cheese\b|\bmac (?:and|&|n['’]?) cheese\b|\bcheesesteaks?\b|\bfish (?:and|&|n['’]?) chips\b|\bfish fry\b|\b(?:grain|rice|burrito) bowls?\b|\b(?:crawfish|crab|seafood|shrimp|cajun) boils?\b|\bpancakes\b|\bpancake (?:house|shop|spot|place|cafe|restaurant|stand|truck|kitchen|parlou?r)s?\b|\bwaffles\b|\bwaffle (?:house|shop|spot|place|cafe|bar|stand|truck|cart|joint)s?\b|\bchicken (?:and|&|n['’]?) waffles\b/i;
 /** The drinking places the lists above lacked: a drinking place on a form (DRINKS, src/plan/line.ts), one that sells
  *  alcohol (ALCOHOL, src/plan/preview.ts), and a food establishment like any bar. Until 2026-12-09 a saloon, a taproom, a
  *  biergarten, a cidery or a meadery started no plan, and the first three sold no alcohol on the plan; a speakeasy did
- *  neither until 2026-12-09. */
-export const POURS = /(?<!\b(?:hair|nail|beauty|barber|tattoo|pet|dog|grooming)\s)\bsaloons?\b|\bspeakeas(?:y|ies)\b|\btap ?rooms?\b|\bbrew ?pubs?\b|\bbeer (?:gardens?|halls?)\b|biergartens?|\bcider ?houses?\b|\bcider(?:y|ies)\b|\bmeader(?:y|ies)\b|\btasting rooms?\b|\bcocktail (?:lounges?|bars?)\b/i;
+ *  neither until 2026-12-09.
+ *  A tasting room or a taproom pours what the word before it names: a chocolate, olive oil, tea, coffee or kombucha one
+ *  pours no alcohol (b018788bd gave each a state alcohol license and a bar's code on the forms), and a massage or spa
+ *  "saloon" is no bar. And the drinking places named in Spanish and German: a cervecería, a taberna, a Weinstube. */
+export const POURS = /(?<!\b(?:hair|nail|beauty|barber|tattoo|pet|dog|grooming|massage|spa|shoe|shoeshine|tanning|lash|brow|wax|waxing|piercing)\s)\bsaloons?\b|\bspeakeas(?:y|ies)\b|(?<!\b(?:chocolate|cacao|cocoa|olive oil|oils?|vinegars?|teas?|matcha|coffee|espresso|cold brew|kombucha|sodas?|root beer|ginger beer|water|juice|cheeses?|honey|maple|hot sauce|sauces?|spices?|salsa|jerky|perfume|fragrance|candles?)\s)\b(?:tap ?rooms?|tasting rooms?)\b|\bbrew ?pubs?\b|\bbeer (?:gardens?|halls?)\b|biergartens?|\bcider ?houses?\b|\bcider(?:y|ies)\b|\bmeader(?:y|ies)\b|\bcocktail (?:lounges?|bars?)\b|\bcervecer[ií]as?\b|\bsidrer[ií]as?\b|\btabernas?\b|\bvinotecas?\b|\benotecas?\b|\bweinstuben?\b|\bbierstuben?\b|\bbrauh[aä]us(?:er)?\b/i;
 /** Whether these words (lowercase, accents off) name a place that makes, serves or sells food or drink. */
 const servesFood = (t: string) => FOOD_PLACE.test(t) || SWEETS.test(t) || EATS.test(t) || POURS.test(t);
 
@@ -1014,22 +1021,24 @@ const segmentWords = (text: string) => ownWords(simp(text.toLowerCase()).normali
 /** A plant that makes or packs food: a food manufacturer, a food processor, a co-packer, a bottling or packing plant,
  *  食品厂. "Factory" counts written in lower case and not after "the": "Cookie factory" makes cookies, "The Cheesecake
  *  Factory" and "Pizza Factory" are restaurants by name. */
-const FOOD_PLANT = /\bmanufactur(?:er|ers|ing)\b|\bfood processors?\b|\bprocessing (?:plants?|facilit(?:y|ies)|compan(?:y|ies))\b|\bproduction (?:facilit(?:y|ies)|plants?)\b|\b(?:food|processing|packing|meat|poultry|bottling) plants?\b|\bco-?pack(?:er|ers|ing)\b|\bbottl(?:ing|ers?)\b|\bpacking ?house\b|厂|加工|制造|生产基地/;
+const FOOD_PLANT = /\bmanufactur(?:er|ers|ing)\b|\bfood processors?\b|\bprocessing (?:plants?|facilit(?:y|ies)|compan(?:y|ies))\b|\bproduction (?:facilit(?:y|ies)|plants?)\b|\b(?:food|processing|packing|meat|poultry|bottling) plants?\b|\bco-?pack(?:er|ers|ing)\b|\bbottl(?:ing|ers?)\b|\bpacking ?house\b|\b(?:seafood|fish|meat|poultry|beef|pork|dairy|produce|fruit|vegetable|nut|egg)s? (?:processors?|packers?|packing)\b|\bmeat ?packers?\b|\bfabric(?:a|as|ante|antes)\b|\bfabbric(?:a|he|ante|anti)\b|\bfabricants?\b|\busines?\b|\bprocesadoras?\b|\bempacadoras?\b|\bprodutt(?:ore|ori)\b|fabrik|hersteller|gro(?:ß|ss)b[aä]?ckerei|厂|加工|制造|生产基地|工场|공장|제조/;
 const PLANT_FACTORY = /(?<!\b[Tt]he )\bfactor(?:y|ies)\b/;
 /** A business that sells food on to stores and restaurants: a food wholesaler or distributor, 食品批发. A bakery, a roaster
  *  or a creamery that sells wholesale makes what it sells. */
-const FOOD_WHOLESALE = /\bwholesal(?:e|er|ers|ing)\b|批发/;
-const FOOD_DISTRIBUTOR = /\bdistribut(?:or|ors|ion compan(?:y|ies)|ion business|ing compan(?:y|ies))\b|经销|分销/;
+const FOOD_WHOLESALE = /\bwholesal(?:e|er|ers|ing)\b|\bmayoristas?\b|\bal por mayor\b|\bgrossistes?\b|\bgrossist[ai]\b|\bingrosso\b|\batacad(?:o|ista|istas)\b|gro(?:ß|ss)handel|批发|卸売|卸卖|도매/;
+const FOOD_DISTRIBUTOR = /\bdistribut(?:or|ors|ion compan(?:y|ies)|ion business|ing compan(?:y|ies))\b|\bdistribuid(?:or|ora|ores|oras)\b|\bdistributeurs?\b|\bdistributor[ei]\b|经销|分销|유통/;
 const MAKES_WHAT_IT_SELLS = /\b(?:bakery|bakeries|bakehouse|roaster(?:y|ies|s)?|creamer(?:y|ies)|canner(?:y|ies))\b|面包|烘焙/;
 /** A place that serves or sells food to the people who eat it, which a food plant or a wholesaler isn't: a bakery café
  *  with wholesale accounts, a wholesale and retail bakery and a coffee shop that roasts stay food places. */
 const TRADE_NOT_FOOD = /\b(?:kitchens?|grills?)\b/g;
 // restaurants by name, however they're written: "cheesecake factory", "pizza factory in Fresno"
 const FACTORY_BY_NAME = /\b(?:cheesecake|spaghetti|pizza) factor(?:y|ies)\b/;
-const SERVES_HERE = /\b(?:caf[eé]s?|cafeterias?|coffee ?shops?|restaurants?|bistros?|diners?|delis?|eater(?:y|ies)|pubs?|taverns?|(?<!\b(?:candy|granola|protein|energy|chocolate|cereal|snack|fruit|nut|soap)\s)bars?|shops?|stores?|storefronts?|trucks?|carts?|stands?|kiosks?|counters?|tasting rooms?|taprooms?|brewpubs?|food halls?|retail|dine[- ]in|take-?out|catering|caterers?)\b|店|馆|餐厅|铺|摊|食堂/;
+const SERVES_HERE = /\b(?:caf[eé]s?|cafeterias?|coffee ?shops?|restaurants?|bistros?|diners?|delis?|eater(?:y|ies)|pubs?|taverns?|(?<!\b(?:candy|granola|protein|energy|chocolate|cereal|snack|fruit|nut|soap)\s)bars?|shops?|stores?|storefronts?|trucks?|carts?|stands?|kiosks?|counters?|tasting rooms?|taprooms?|brewpubs?|food halls?|retail|dine[- ]in|take-?out|catering|caterers?|restaurantes?|ristoranti?|tiendas?|negozi[oe]?|lojas?|magasins?|boutiques?|laden|panader[ií]as?|boulangeries?|patisseries?|pastelerias?|taquerias?|tortillerias?)\b|店|馆|餐厅|铺|摊|食堂|レストラン|カフェ|식당|가게|카페|레스토랑|매장/;
 /** The food a plant makes or a wholesaler sells, beyond what a food place serves: a tortilla, tofu or spice plant, a
  *  produce or seafood wholesaler. */
-const FOOD_GOODS_MADE = /\b(?:foods?|snacks?|beverages?|drinks?|juices?|tortillas?|tofu|pasta|noodles?|breads?|cand(?:y|ies)|confection\w*|chocolates?|granola|spices?|sauces?|seasonings?|condiments?|produce|seafood|meats?|poultry|dairy|cheeses?|jerky|coffees?|teas?|honey|jams?|pickles?|kimchi|kombucha|popcorn|butcher\w*|ice cream|frozen (?:foods?|meals?|desserts?))\b|食品|零食|饮料|饮品|饺子|面条|豆腐|海鲜|冷冻|肉/;
+/** Food made for animals, in the languages the plant words read: a state's commercial feed license, not a food plant's. */
+const FOR_PETS = /\b(?:pets?|dogs?|cats?|animals?|mascotas?|perros?|gatos?|chiens?|chats?|animaux|cani|gatti|haustier\w*|hunde\w*|katzen\w*)\b|宠物|狗粮|猫粮|ペット|반려|애견/;
+const FOOD_GOODS_MADE = /\b(?:foods?|snacks?|beverages?|drinks?|juices?|tortillas?|tofu|pasta|noodles?|breads?|cand(?:y|ies)|confection\w*|chocolates?|granola|spices?|sauces?|seasonings?|condiments?|produce|seafood|meats?|poultry|dairy|cheeses?|jerky|coffees?|teas?|honey|jams?|pickles?|kimchi|kombucha|popcorn|butcher\w*|ice cream|frozen (?:foods?|meals?|desserts?)|eggs?|fruits?|vegetables?|alimentos?|alimentari|alimentaires?|agroalimentaires?|galletas?|mariscos?|carnes?|embutidos?|pescados?|biscuits?|biscotti|dolci|chocolats?|chocolates|lacteos|laticinios)\b|lebensmittel|nahrungsmittel|backwaren|b[aä]e?ckerei|s[uü]ssigkeiten|식품|과자|음료|김치|食品|零食|饮料|饮品|饺子|面条|豆腐|海鲜|冷冻|肉/;
 /** Whether the words say the business makes food at a plant ("plant") or sells it at wholesale ("wholesale"), and name no
  *  place that serves it. Either sells to stores and restaurants: the state's food manufacturer or wholesale license and
  *  FDA's food facility registration apply (the warehouse path), not a restaurant's health permit. Until 2026-12-09 a
@@ -1039,8 +1048,10 @@ export function foodTrade(text: string): "plant" | "wholesale" | undefined {
   const t = segmentWords(text), own = ownWords(text);
   // what it makes or sells has to be food: a kitchen cabinet or grill factory makes no food (TRADE_NOT_FOOD)
   const food = (x: string) => { const y = x.replace(TRADE_NOT_FOOD, " "); return servesFood(y) || FOOD_GOODS_MADE.test(y); };
-  if (SERVES_HERE.test(t) || !food(t) || onlyNamesFood(t, food)) return undefined;
-  if (FOOD_PLANT.test(t) || (PLANT_FACTORY.test(own) && !FACTORY_BY_NAME.test(t))) return "plant";
+  if (SERVES_HERE.test(t) || !food(t) || onlyNamesFood(t, food) || FOR_PETS.test(t)) return undefined;
+  // written all in capitals ("COOKIE FACTORY"), the words say nothing about a name: read them in lower case
+  const cased = own === own.toUpperCase() ? own.toLowerCase() : own;
+  if (FOOD_PLANT.test(t) || (PLANT_FACTORY.test(cased) && !FACTORY_BY_NAME.test(t))) return "plant";
   // a wholesale bakery or a coffee roaster that sells wholesale makes what it sells; a bakery distributor only carries it
   if (FOOD_WHOLESALE.test(t)) return MAKES_WHAT_IT_SELLS.test(t) ? "plant" : "wholesale";
   if (FOOD_DISTRIBUTOR.test(t)) return "wholesale";
@@ -1083,8 +1094,10 @@ function inNYC(w: string, ny: boolean): boolean {
   if (NYC.test(w) || /\bnew york,?\s*(ny|new york)\b/.test(w)) return true;
   return /\b(10[0-4]\d\d|11[1-4]\d\d|116\d\d|1100[45])(-\d{4})?\b/.test(w) || NYC_HOOD.test(w);
 }
-/** Los Angeles by name: "LA" alone, before a comma or one of the words said of the city ("LA County", "the LA area"). */
-const LA_SAID = /los angeles|洛杉矶|\bla\b(?![\s-]+(?!(county|area|based|metro|region)\b)[a-z\u00c0-\u024f])/;
+/** Los Angeles by name: "LA" alone, before a comma or one of the words said of the city ("LA County", "the LA area"). After
+ *  another name with no comma it is a state's code, not the city: until the 2026-12-09 16:40 bug hunt "Shreveport LA" and
+ *  "Metairie LA" took the City of Los Angeles's steps (src/forms/usplace.ts, losAngelesSaid, reads the Los Angeles ones). */
+const LA_SAID = /los angeles|洛杉矶|(?:^|[,(]\s*|\b(?:in|at|near|the|of|from|to|around|downtown|greater|metro)\s+)la\b(?![\s-]+(?!(county|area|based|metro|region)\b)[a-z\u00c0-\u024f])/;
 /** Places in unincorporated Clark County, Nevada (licensed by the county, not a city): the Strip and the towns around it. */
 const CLARK_UNINCORPORATED = /\b(paradise|spring valley|enterprise|winchester|sunrise manor|whitney|summerlin south|unincorporated clark|las vegas (blvd|boulevard) s(outh)?|the strip)\b|拉斯维加斯大道/;
 /** Where it is: the jurisdictions whose forms apply, at home and abroad. */
@@ -1099,6 +1112,11 @@ export function placesOf(place: string): Where[] {
   // the city as the address gives it (the street line dropped: "2140 Dallas Pkwy, Plano" is in Plano, not Dallas)
   const up = abroad ? undefined : usPlace(where);
   const loc = (up?.locality ?? where).toLowerCase(), city = up?.city?.toLowerCase();
+  // an address that names a county and no town ("Los Angeles County, CA") is in its unincorporated area: no city's steps,
+  // though the county bears a city's name. Until 2026-12-09 "Los Angeles County, CA" took the City of Los Angeles's
+  // business tax and Police Commission permits beside unincorporated LA County's steps, and "Sacramento County, CA",
+  // "San Diego County, CA", "Dallas County, TX" and "Miami-Dade County, FL" took their cities' steps
+  const countyOnly = !!up && !up.city && up.unincorporated && !!up.county;
   if (!abroad) {
     // the state the place says it is in, else its town's (src/forms/world.ts, holding): another place's name inside it
     // isn't that place. Until 2026-12-09 "Manhattan Beach, CA" and "Manhattan, KS" took New York's and New York City's
@@ -1112,7 +1130,7 @@ export function placesOf(place: string): Where[] {
     // steps. "LA" is the city only when no other word of the name follows it ("La Jolla" is San Diego's, "La Crosse" is in
     // Wisconsin), and the city is in California: until 2026-12-09 "a cafe in La Jolla" took the City of Los Angeles's
     // business tax, and "a restaurant in LA" got Los Angeles's steps without California's.
-    const la = (!said || said === "CA") && (city ? /^(los angeles|la)$/.test(city) : LA_SAID.test(at));
+    const la = !countyOnly && (!said || said === "CA") && (city ? /^(los angeles|la)$/.test(city) : LA_SAID.test(at));
     if (said ? said === "CA" : la || /,\s*ca\b|california|(?<!斯)加州|los angeles|洛杉矶|san francisco|\bsf\b|旧金山|san jose|圣何塞|irvine|arcadia|alhambra|san gabriel/.test(at)) out.push("CA");
     if (la) out.push("LA", "LAC");
     if (said ? said === "TX" : /texas|德州|houston|休斯顿|dallas|达拉斯|austin|奥斯汀/.test(at)) out.push("TX");
@@ -1121,7 +1139,7 @@ export function placesOf(place: string): Where[] {
   // an address whose ZIP lies outside the city it's mailed as (30341 "Atlanta" is Chamblee) doesn't take that city's own
   // steps (src/forms/usplace.ts, ZIP)
   const outside = up?.postal && world.city && world.city.en.toLowerCase() === up.postal ? world.city.code : undefined;
-  for (const code of world.codes) if (!out.includes(code) && code !== "US" && code !== outside) out.push(code);
+  for (const code of world.codes) if (!out.includes(code) && code !== "US" && code !== outside && !(countyOnly && code === world.city?.code)) out.push(code);
   if (!abroad) {
     // the county whose health department, business tax or building office applies (src/forms/usplace.ts); a city that
     // runs its own health department (Pasadena, Long Beach, Berkeley) doesn't take the county's food steps

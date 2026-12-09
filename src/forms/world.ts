@@ -871,9 +871,14 @@ function zhNamesOut(text: string): string {
   // runs of names that read as one place (美国加州洛杉矶, 日本大阪, 上海浦东): side by side, or with 市, 省 or 区 between
   const runs: { from: number; to: number; at: At[]; occ: typeof occ }[] = [];
   for (const o of occ) {
-    const r = runs[runs.length - 1];
-    const joined = r && ZH_ADMIN_GAP.test(text.slice(r.to, o.i)) ? narrow(o.at, r.at) : [];
-    if (r && joined.length) { r.to = o.i + o.n.length; r.at = joined; r.occ.push(o); }
+    const r = runs[runs.length - 1], gap = r && ZH_ADMIN_GAP.test(text.slice(r.to, o.i));
+    const joined = gap ? narrow(o.at, r.at) : [];
+    // a town after its county's or its area's city, as an address is written, big to small, with nothing after it
+    // (洛杉矶县阿罕布拉, 洛杉矶阿罕布拉: Alhambra in Los Angeles County) is where the place is. Until 2026-12-09 the town
+    // was read as a business's name and blanked, so the address took the City of Los Angeles's steps and not Alhambra's
+    const inArea = gap && !joined.length && ZH_ADMIN_GAP.test(text.slice(o.i + o.n.length))
+      ? o.at.filter(a => a.country === "US" && !!a.state && r.at.some(b => b.country === "US" && b.state === a.state)) : [];
+    if (r && (joined.length || inArea.length)) { r.to = o.i + o.n.length; r.at = joined.length ? joined : inArea; r.occ.push(o); }
     else runs.push({ from: o.i, to: o.i + o.n.length, at: o.at, occ: [o] });
   }
   if (runs.length < 2) return text;

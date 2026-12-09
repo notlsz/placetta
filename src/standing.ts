@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import type { Bi } from "./bi";
 import type { Store, Workspace } from "./model";
 import { COUNTRIES, US_STATE, locate, usStateOf } from "./geo/places";
@@ -137,8 +138,8 @@ export function placeLine(p: Place, lang: "en" | "zh"): string {
   const parts = STATES.filter(k => p.n[k]).map(k => (lang === "zh" ? `${p.n[k]} 家${STATE_WORD[k].zh}` : `${p.n[k]} ${en(k, p.n[k])}`));
   const only = STATES.find(x => p.n[x])!;
   if (total === 1) return lang === "zh" ? STATE_WORD[only].zh : STATE_WORD[only].en[0].toUpperCase() + STATE_WORD[only].en.slice(1);
-  if (parts.length === 1) return lang === "zh" ? `${total} 家，全部${STATE_WORD[only].zh}` : `${total} stores, ${total === 2 ? "both" : "all"} ${en(only, total)}`;
-  return lang === "zh" ? `${total} 家：${parts.join("，")}` : `${total} stores: ${parts.join(", ")}`;
+  if (parts.length === 1) return lang === "zh" ? `${total} 家，全部${STATE_WORD[only].zh}` : `${nOf(total, "store")}, ${total === 2 ? "both" : "all"} ${en(only, total)}`;
+  return lang === "zh" ? `${total} 家：${parts.join("，")}` : `${nOf(total, "store")}: ${parts.join(", ")}`;
 }
 
 /** The state a marker on the map takes for the stores it stands for: the one that asks the most of the owner. */

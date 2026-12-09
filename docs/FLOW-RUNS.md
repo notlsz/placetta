@@ -279,6 +279,74 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: the seven bug-hunt patches from 10:40 to 17:40 ship together, and 洛杉矶县阿罕布拉 is Alhambra again
+
+- **Shipped (Sir's word, 17:55 UTC):** 繁 後 after a count, a day or an amount (10:40); one license, one document said in
+  the singular (12:37); no premises facts for a truck, a cart or a home kitchen, and a county named alone takes no city's
+  steps (13:40); a line's first sentence and a fee in its own currency (14:40); tasting rooms, taprooms, a massage saloon
+  and "For Goodness Sake" (15:40); "Shreveport LA" and "LA County" (16:40); food plants and food places in other
+  languages (17:40). The 11:40 patch was covered by PR 151 and isn't in.
+- **Where they met today's main:** the 15:40 patch's drink words joined the bar lists main built since (SOFT_BAR,
+  DISH_BAR, SERVICE_BAR) and kept the speakeasy; the 13:40 patch's Chinese county reading took "Hollywood, LA"'s reader
+  first; the 12:37 patch's Licenses card was gone (cf211f508), so that line is dropped and its check reads every count
+  line that is left.
+- **Fixed with them:** a Chinese address with the town after its county (洛杉矶县阿罕布拉) lost the town to c62ff5021's
+  business-name reader; a913a8ab1's check of "LA County" now expects the county; the 17:40 lesson's row has its heading.
+- **Checks:** test:lessons 337 held, 0 failed (4 new); the 17 other suites pass.
+- **Size:** together with PRs 162, 163 and 165 they put agent-run at 4.63 MB in CI's functions job, over its 4.6 MB
+  line (main: 4.57 MB). The trades table and the sector forms (tobacco, vapes, money services, salons) were written
+  beside the code that reads them, so the build carried them as code. They moved to `src/forms/tradeData.ts` and
+  `src/forms/sectorForms.ts`, which import only ../bi and are on the build's MUST_PACK list; packed, they are 11.6 KB and
+  19.7 KB of gzipped JSON.
+
+### 2026-12-09: a daycare's EIN application says health care, a funeral home's says funeral services
+
+The same 19 licensed trades, read on the forms Odelia fills from the signup: every one went on as a retail store
+selling "Retail goods" with no NAICS code. In 8 US cities, all 528 plans checked Retail on line 16 of the IRS's SS-4
+and wrote "Retail goods" on line 17, so a daycare, a hotel, a mover and a funeral home applied for an EIN as shops,
+and New York's DOL-100 said "Retail trade" for each of the 66 New York plans. The SS-4's line 16 listed only 7 of the
+IRS's 12 boxes, so no right answer could be written for most of them. Now line 16 checks the box the IRS's
+instructions give each trade (read 2026-12-09: daycare is health care and social assistance, a special trade
+contractor construction, lodging accommodation and food services, a brokerage real estate, a mover transportation),
+and Other with the activity written beside it where the list names none (a funeral home, a vet, a staffing agency, a
+security company); line 17 says what it provides. 528 of 528 (112 had the right box before, and none the right line
+17). A NAICS code goes on Texas's, New York's, Illinois's (two forms) and Florida's registrations where the line says
+which industry it is, each with its 2022 title from SBA's 2022 list and 13 CFR 121.201: 210 lines filled, none
+before. "Car dealership", "General contractor" and "Medical clinic" get none, since each could be more than one.
+New York's DOL-100 now answers only where one of its four choices fits (18 of 66); the rest are left for the owner.
+
+### 2026-12-09: a pharmacy, a gun shop, a daycare or a funeral home gets the licence for its trade
+
+A sweep asked what Odelia plans for 19 licensed trades (a pharmacy, a gun shop, a pawn shop, a car dealer, a daycare, a
+massage spa, a tattoo studio, a contractor, a real estate brokerage, a funeral home, a mover, a security company, a
+home care agency, a care home, a vet, a clinic, a hotel, a travel agency and a staffing agency), 58 lines in English
+and Chinese, in 8 US cities and 8 abroad. None of the 1,056 plans had the trade's licence: a pharmacy in Houston had
+no pharmacy licence, a gun shop no federal firearms licence, a daycare in Brooklyn no child care licence, and Hong
+Kong's and Macau's licences for these trades were in the library but marked as references. Now 1,056 of 1,056.
+ATF's federal firearms licence and DEA's pharmacy registration are claimed from each agency's own page (read again
+on 2026-12-09) in 64 of 64 US plans; Hong Kong and Macau plan their own 21 licences; every US state gets a row naming
+the agency that licenses the trade, and every other country one naming its regulator, each claiming nothing. 928
+lines that only sound like a trade (pharmacy software, a dog daycare, a massage chair store, a glue gun store, a hotel
+bar, a plumbing supply store, 烟酒店) get none, as before. Across 6,854 business lines in 5 cities, 155 changed, each
+only by gaining its trade's licence. Not covered: each state's own named licence and form, a firearms maker's
+licence, cannabis, property management and each practitioner's own professional licence.
+
+### 2026-12-09: a smoke shop or a vape shop gets the state's tobacco or vapor retailer licence
+
+A sweep asked what Odelia plans for 24 tobacco and vape sellers (a smoke shop, a cigar shop, a hookah lounge, a vape
+shop, an e-cigarette store, a 烟草店, 雪茄吧 or 电子烟店) and 23 businesses that only sound like one (a BBQ smokehouse,
+a smoke-free bar, a vapor barrier installer, a cigar factory, a vape distributor) in 18 cities. On main 414 of 846
+plans were right, all of them the 414 that needed no licence: none of the 432 sellers got one. Now 846 of 846. Ten
+licences in six states, each read from the state's own page on 2026-12-09 (Texas's two Comptroller permits,
+California's CDTFA licence, New York's retail dealer and vapor dealer registrations, Illinois's retailer licence,
+Florida's two permits, Washington's two endorsements), and every other state a row that says who to ask; New York
+City's tobacco dealer licence, in the registry since November as a reference, now shows on a New York City tobacco
+plan, and says that the city caps it by community district (since February 24, 2018, from DCWP's page). On the forms a smoke shop or a vape shop is NAICS 459991, and New York's sales tax registration answers yes to
+selling tobacco. Across 6,854 business lines in 5 cities, 60 changed (each a cigar, hookah, vape or smoke business),
+only by gaining a tobacco or vapor licence; abroad nothing changed. Not covered: New York City's e-cigarette retail
+dealer licence, county and city tobacco permits (San Francisco, Los Angeles, Chicago), and a convenience store or gas
+station that sells cigarettes.
+
 ### 2026-12-09: a cookie factory or a food distributor gets the state's food license, not a restaurant's health permit
 
 A sweep asked what Odelia plans for 38 food makers and wholesalers (a cookie, noodle or tortilla factory, a food
