@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { openBrowser } from "../src/main.ts";
 import type { Model, StepInput, ToolCall } from "../src/model.ts";
 import { PLAYBOOKS, type Playbook } from "../src/playbooks.ts";
-import { nearestForm, type Want } from "../src/nearest.ts";
+import { nearestForm, outlineOfRow, type Want } from "../src/nearest.ts";
 import type { Case } from "../src/cases.ts";
 import { assertFresh, portalKey, type Session, Worker } from "../src/run.ts";
 import type { Store } from "../src/store.ts";
@@ -238,7 +238,7 @@ test("a portal with no steps starts from another LLC filing's outline, files as 
   const p = await portal(), store = new Mem(), m = new Scripted();
   const r = await worker(store, m, p.url, { analogOf: (w: Want) => nearestForm(w, PLAYBOOKS) }).run(store.f);
   assert.equal(r?.kind, "submitted");
-  assert.ok(m.guide[0]?.startsWith("Placetta has no steps for this portal yet"), "the model reads the outline");
+  assert.ok(m.guide[0]?.startsWith("Placetta has no steps for this form on this portal yet"), "the model reads the outline");
   assert.ok(store.f.agent_log.some((e) => e.kind === "analog" && e.zh.length > 0));
   assert.ok(!m.guide.join(" ").includes("sos.ca.gov") && !m.guide.join(" ").includes("button:"));
 });
@@ -269,6 +269,20 @@ test("a stop that is Odelia's to fix is kept as a case, a later submit closes it
   const c = new Kept();
   await worker(c, stuck(), p.url).run(c.f);
   assert.ok(c.tasks.includes("regression"), "the same stop after a submit goes to the team");
+});
+
+test("the outline can come from what Odelia filed on live portals (an async library), and a library that fails costs the run nothing", async () => {
+  const p = await portal(), store = new Mem(), m = new Scripted();
+  const learned = outlineOfRow({ host: "sos.tx.gov", official: "tx-llc", name: "Certificate of Formation on sos.tx.gov", source: "recorded", verified: true, uses: 5,
+    steps: [{ a: "fill", login: true }, { a: "fill" }, { a: "upload" }, { a: "click", submit: true }] })!;
+  const r = await worker(store, m, p.url, { analogOf: async (w: Want) => nearestForm(w, [], [learned]) }).run(store.f);
+  assert.equal(r?.kind, "submitted");
+  assert.ok(m.guide.some((l) => /upload the approved files/.test(l)), "the recorded run's order reaches the model");
+  assert.ok(!m.guide.join(" ").includes("sos.tx.gov"));
+  const p2 = await portal(), s2 = new Mem();
+  const r2 = await worker(s2, new Scripted(), p2.url, { analogOf: async () => { throw new Error("database down"); } }).run(s2.f);
+  assert.equal(r2?.kind, "submitted");
+  assert.ok(!s2.f.agent_log.some((e) => e.kind === "analog"));
 });
 
 test("a portal with its own playbook never gets an analog", async () => {

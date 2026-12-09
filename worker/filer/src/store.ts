@@ -1,5 +1,6 @@
 // Everything the worker reads or writes, behind one interface: Supabase in production, memory in tests.
 import type { Case } from "./cases.ts";
+import { outlineOfRow, type Outline } from "./nearest.ts";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { loginMatches } from "../../../supabase/functions/file/destinations.ts";
 import type { CardDetails, CardOutcome, FeeDecision } from "./card.ts";
@@ -73,6 +74,9 @@ export interface Store {
   saveCase?(f: Filing, c: Case): Promise<{ seen: number; regressed: boolean } | null>;
   /** A run on this portal and form submitted: its open cases are closed. Returns how many. */
   casesPassed?(f: Filing, host: string, official: string): Promise<number>;
+  /** Every form Odelia has filed or been taught on a live portal, as kinds of step only (nearest.ts;
+   *  20261209130000_filer_outlines.sql): the outlines a portal with no steps starts from. */
+  outlines?(): Promise<Outline[]>;
   /** The nightly re-check's drift, for the Quality tab (qa_report through filer_probe_report). */
   probeReport?(findings: unknown[]): Promise<number>;
   /** A visible CAPTCHA goes to the Placetta team first (20261102090200_human_checks.sql): a check with its team task and
@@ -286,6 +290,10 @@ export class SupabaseStore implements Store, StatusStore {
   }
   async casesPassed(f: Filing, host: string, official: string) {
     return (await this.call<number | null>("filer_cases_passed", { p_filing: f.id, p_host: host, p_official: official }, "cases passed")) ?? 0;
+  }
+  async outlines() {
+    const rows = await this.call<unknown[] | null>("filer_outlines", {}, "outlines");
+    return (rows ?? []).map((r) => outlineOfRow(r as Record<string, unknown>)).filter((o): o is Outline => !!o);
   }
   async heartbeat(info: Record<string, unknown>) {
     await this.call("filer_heartbeat", { p_info: info }, "heartbeat");

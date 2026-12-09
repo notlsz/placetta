@@ -117,7 +117,7 @@ export type Config = {
   routeOf?(official: string): Route | null;           // from the same destination
   playbookOf?(host: string, official: string): { playbook: Playbook; form: FormSteps } | null;
   /** With no playbook for the portal: the closest form of the same kind elsewhere, as an outline only (nearest.ts). */
-  analogOf?(want: Want): Analog | null;
+  analogOf?(want: Want): Analog | null | Promise<Analog | null>;
   allowUnverified?: boolean;                          // FILER_ALLOW_UNVERIFIED=1: staff are watching a playbook's first run
   startUrl?(host: string): string;
   dryRun: boolean; twoKey: number; maxSteps: number; maxMs: number; holdMs: number; pollMs: number;
@@ -464,7 +464,7 @@ export class Worker {
         ? log(`Following the steps taught on ${host}${taught.status === "approved" ? ", reviewed by the Placetta team" : " (not yet reviewed: you press submit)"}`, `按在 ${host} 上学到的步骤操作${taught.status === "approved" ? "（已经快哉团队核对）" : "（尚未核对：由您点击提交）"}`, "playbook", JSON.stringify(pageOutline(pb.form)).slice(0, 800))
         : log(`Following the published guide for ${pb.playbook.name}${pb.playbook.verified ? "" : " (first run, watched by the Placetta team)"}`, `按${pb.playbook.name}公布的指南操作${pb.playbook.verified ? "" : "（首次运行，由快哉团队监督）"}`, "playbook", JSON.stringify(pageOutline(pb.form)).slice(0, 800)));
       // No steps for this portal at all: start from how the same kind of filing goes elsewhere, as an outline only.
-      const analog = !pb && !teaching ? this.c.analogOf?.({ official, title: f.title.en, form: f.payload.form?.en, labels: (f.payload.fields ?? []).map((x) => x.label.en), host }) ?? null : null;
+      const analog = !pb && !teaching ? await Promise.resolve(this.c.analogOf?.({ official, title: f.title.en, form: f.payload.form?.en, labels: (f.payload.fields ?? []).map((x) => x.label.en), host }) ?? null).catch(() => null) : null;
       if (analog) f = await store.step(f, log(`No steps for ${host} yet: starting from how other ${analog.kind} filings go, and following this site's own pages`, `${host} 暂无操作步骤：参照其他同类申请的一般顺序，并以该网站自己的页面为准`, "analog", analog.official));
       // Teach mode: the recorder goes in before the first page, so every page of the portal has it.
       const events: RawEvent[] = [];

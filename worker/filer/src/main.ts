@@ -14,7 +14,7 @@ import { LiveViews, ancestorsOf } from "./live.ts";
 import { FilerLabeler, FilerModel } from "./model.ts";
 import { Router, usableSeats } from "./llm.ts";
 import { PLAYBOOKS, playbookFor } from "./playbooks.ts";
-import { nearestForm } from "./nearest.ts";
+import { nearestForm, type Outline } from "./nearest.ts";
 import { checkAll, findingsOf, probeDue, probesOf } from "./probe.ts";
 import { ParkLot, type Route, Worker, type Session } from "./run.ts";
 import { dbKey, SupabaseStore } from "./store.ts";
@@ -159,6 +159,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       await sleep(15 * 60_000);
     }
   })();
+  // What Odelia has filed or been taught on live portals, for the outlines a portal with no steps starts from
+  // (nearest.ts): read again every 15 minutes, and the last good read is kept when the database can't be reached.
+  let library = { at: 0, list: [] as Outline[] };
+  const learned = async () => {
+    if (Date.now() - library.at > 15 * 60_000) {
+      const list = await store0.outlines().catch((e) => { console.error("filer: outlines", e instanceof Error ? e.message : e); return null; });
+      library = { at: Date.now(), list: list ?? library.list };
+    }
+    return library.list;
+  };
   const lock = new KeyLock();
   // a run waiting on a person parks its browser here and frees its slot for the next filing (run.ts ParkLot)
   const park = new ParkLot(4, (p) => live.close(p.liveToken));
@@ -168,7 +178,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // one router per slot: its filing steps and teach mode's labels share the order and which seats are sitting out
     const router = new Router();
     const w = new Worker({ store, model: new FilerModel(router), open, portalOf: (id) => DEST[id]?.portal ?? null,
-      routeOf, altOf, playbookOf: playbookFor, analogOf: (w) => nearestForm(w, PLAYBOOKS), lock, park, labeler: new FilerLabeler(router).label, live, cards: cardsOn(process.env), ...settings() });
+      routeOf, altOf, playbookOf: playbookFor, analogOf: async (w) => nearestForm(w, PLAYBOOKS, await learned()), lock, park, labeler: new FilerLabeler(router).label, live, cards: cardsOn(process.env), ...settings() });
     for (;;) {
       try {
         health.running++;
