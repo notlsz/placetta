@@ -36,6 +36,7 @@ begin
   if old.resolved_at is not null and new.resolved_at is null then new.first_seen := now(); end if;
   return new;
 end $$;
+revoke execute on function public.sentinel_reopen() from public, anon, authenticated;
 drop trigger if exists sentinel_reopen on public.sentinel_findings;
 create trigger sentinel_reopen before update on public.sentinel_findings for each row execute function public.sentinel_reopen();
 
