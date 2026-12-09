@@ -10,7 +10,7 @@
 export type LegalDoc = { id: "terms" | "privacy" | "authorization" | "ai"; title: { en: string; zh: string }; updated: string; body: { en: string; zh: string } };
 
 /** The date of this version. Every document also says it takes effect on this date. */
-export const UPDATED = "2026-12-06";
+export const UPDATED = "2026-12-09";
 
 const TERMS_EN = `Effective date: ${UPDATED}. If you accepted an earlier version, this version applies to you from the day you accept it in the app, or from 30 days after we notify you of it by email or in the app if you keep using the service after then, whichever comes first. Until then, the previous version applies.
 
@@ -169,15 +169,18 @@ Placetta's fees are billed through Stripe. The prices below apply to every works
 
 - Store plan: $149 per store per month, billed yearly in advance ($1,788 per store per year), or $179 per store per month billed month to month, for each store in the workspace. It covers tracking every license and renewal date, renewal monitoring and rule-change alerts, your document vault, Odelia's chat for your team, and every renewal Odelia files on her own.
 - New license: $149 for each new license, permit or registration Placetta files, filed and tracked until the agency decides, and charged on the agency's decision as "Charged on the agency's decision" explains.
-- Complex license: $999, only for liquor licenses, building plan review and import permits. No other license costs $999. It is charged the same way as a new license.
+- Complex license: $999, for an import permit, a health plan check or plan review, an FDA drug or device registration, a TTB or FinCEN registration, and a massage, tattoo, lodging, veterinary or seller of travel license. It is charged the same way as a new license.
+- Major license: $2,500, for a liquor or other alcohol license, a building permit or building plan review, and a licensed trade (a firearms dealer, car dealer, pawnbroker, contractor, real estate broker, private security company, household goods mover, employment agency, funeral home or distilled spirits plant). It is charged when an owner approves the filing, as "Paid when you approve the filing" explains.
+- Health and care license: $5,000, for a pharmacy license, a DEA registration, a child care license, and a care home, home care or clinic license. It is charged the same way as a major license.
+- Regulated license: a state money transmitter, lending, gaming or other regulated license is quoted by our team before any work, from $10,000 for each state. Nothing is charged until you accept the quote.
 - Renewal the store plan doesn't include: $99. A renewal isn't included when it needs Placetta's team, for example because it needs a handwritten signature, can only be mailed, or has no route Odelia can file on her own, or when the store has no store plan.
-- 10 or more stores on the store plan: every new license is included too, with no charge per license.
+- 10 or more stores on the store plan: every new license, complex license and renewal is included too, with no charge per license. Major licenses and health and care licenses are still charged.
 - Never charged: inspections that are part of a permit, steps that belong to a license already priced, and certificates and training your staff earn themselves. Placetta tracks them for free.
 - The plan preview, which lists the licenses a store needs with their fees and timelines, is free.
 - Government fees are at cost, as "Government fees" explains.
-- Custom plans may be set out in an order form that both sides accept. "Order of precedence" under "General terms" explains which controls if they conflict.
+- Custom plans may be set out in an order form that both sides accept, such as one yearly agreement for every location of a brand or franchise, from $25,000 a year. "Order of precedence" under "General terms" explains which controls if they conflict.
 
-Every charge is shown before you approve it. The app shows each license, complex license or renewal fee, in English and Chinese, with the agency's own fee, before an owner approves that filing, and charges it at the price shown: a renewal when the owner approves it, and a new license or complex license as "Charged on the agency's decision" explains. A fee you paid is never charged twice for the same filing. If online payment isn't available for an item, our team sends you a quote, and nothing is charged until you accept it.
+Every charge is shown before you approve it. The app shows each license, complex license, major license, health and care license or renewal fee, in English and Chinese, with the agency's own fee, before an owner approves that filing, and charges it at the price shown: a renewal, major license or health and care license when the owner approves it, and a new license or complex license as "Charged on the agency's decision" explains. A fee you paid is never charged twice for the same filing. If online payment isn't available for an item, our team sends you a quote, and nothing is charged until you accept it.
 
 ## Charged on the agency's decision
 
@@ -202,19 +205,26 @@ Fees do not include taxes. You pay any sales, use or similar taxes that apply, o
 
 If a payment fails, we tell the owners. Until it is paid, the plan's Odelia allowance and included renewals pause; nothing in the workspace is deleted.
 
+## Paid when you approve the filing
+
+Major licenses and health and care licenses are charged when an owner approves the filing, not on the agency's decision. If the agency rejects one because of Placetta's fault, as defined in "Charged on the agency's decision", we refund the full fee. If it is rejected for a reason that is not Placetta's fault, the fee is not refunded. A protest or a hearing, if the agency calls one, is quoted separately, and nothing is charged for it until you accept the quote.
+
+These prices apply to licenses an owner approves from the effective date of these terms. Before then, a liquor license or building plan review was a $999 complex license; a fee paid before then keeps the terms it was paid under.
+
 ## Renewal and cancellation
 
 - The store plan renews automatically at the same price, every year on yearly billing or every month on monthly billing, until you cancel. Before you pay, the app shows these renewal terms next to the payment button and asks you to agree to them.
 - We email the owners 15 to 45 days before each renewal with what it will charge and how to cancel.
 - If the price will change at renewal, we will tell you at least 30 days before.
 - You can cancel online at any time in Settings, Billing, with one click and no call. Cancelling turns off the next renewal. It takes effect at the end of the current yearly or monthly term, and you keep the service until then.
-- Renewals are charged one at a time, when an owner approves them, and new licenses and complex licenses as "Charged on the agency's decision" explains, so there is nothing to cancel for them.
+- Renewals are charged one at a time, when an owner approves them, major licenses and health and care licenses when an owner approves the filing, and new licenses and complex licenses as "Charged on the agency's decision" explains, so there is nothing to cancel for them.
 
 ## Refunds
 
 - Store plan fees are paid in advance, for the year or the month. Cancelling stops the next renewal; it does not refund the current term, except as "Changes to these terms" says or where the law requires a refund.
 - A renewal fee pays for that one filing. Once Placetta has submitted it, the fee is earned, whatever the agency decides.
 - A new license or complex license fee is charged and refunded as "Charged on the agency's decision" explains: if the agency rejects the filing because of Placetta's fault, you pay nothing for it and anything paid is refunded; if it rejects it for a reason that is not Placetta's fault, the fee is charged and is not refunded.
+- A major license or health and care license fee is refunded in full if the agency rejects the filing because of Placetta's fault, and is not refunded if it rejects it for a reason that is not Placetta's fault, as "Paid when you approve the filing" explains.
 - If Placetta declines to submit a filing you paid for, or cannot submit it, and you don't want us to try again, we refund that filing's fee. Ask at support@placetta.com.
 - Government fees are paid to the agency, and any refund of them follows the agency's rules.
 
@@ -576,15 +586,18 @@ Odelia 是软件，不是真人。
 
 - 门店方案：每家门店每月 149 美元，按年预付（每家门店每年 1,788 美元），或按月付费每家门店每月 179 美元，按工作区中的每家门店收取。包括跟踪每一项执照与续期日期、续期监控与规则变化提醒、您的文件库、供全团队使用的 Odelia 聊天，以及 Odelia 自行提交的每一项续期。
 - 新执照：快哉提交的每一项新执照、许可或登记 149 美元，提交并跟踪至机构作出决定，并按“按机构决定收费”所述，在机构作出决定时收取。
-- 复杂执照：999 美元，仅限酒类执照、建筑图纸审查和进口许可。其他执照均不收 999 美元。其收费方式与新执照相同。
+- 复杂执照：999 美元，适用于进口许可、卫生图纸审查、FDA 药品或器械注册、TTB 或 FinCEN 注册，以及按摩、纹身、住宿、兽医或旅行社执照。其收费方式与新执照相同。
+- 重大执照：2,500 美元，适用于酒类执照、建筑许可或建筑图纸审查，以及持牌行业（枪支经销商、汽车经销商、当铺、承包商、房地产经纪、保安公司、搬家公司、职业介绍所、殡仪馆或蒸馏酒厂）。按“批准申报时收费”所述，在所有者批准申报时收取。
+- 医疗与护理执照：5,000 美元，适用于药房执照、DEA 注册、托儿执照，以及护理机构、居家护理或诊所执照。其收费方式与重大执照相同。
+- 受监管执照：州汇款、放贷、博彩或其他受监管执照，由我们的团队在开工前报价，每州 10,000 美元起。在您接受报价之前不收取任何费用。
 - 门店方案不包含的续期：99 美元。续期需要快哉团队处理（例如需要亲笔签名、只能邮寄，或没有 Odelia 可自行提交的渠道），或该门店未开通门店方案时，该续期不包含在方案中。
-- 门店方案内有 10 家及以上门店：每一项新执照也都包含在内，不再按执照收费。
+- 门店方案内有 10 家及以上门店：每一项新执照、复杂执照和续期也都包含在内，不再按执照收费。重大执照和医疗与护理执照仍然收费。
 - 永不收费：属于某项许可一部分的检查、已计价执照中的步骤，以及员工自行取得的证书和培训。快哉免费跟踪这些事项。
 - 计划预览免费，列出门店所需的执照及其费用和办理时间。
 - 政府规费按实际金额收取，详见“政府规费”。
-- 定制方案可另以双方接受的订单约定。如订单与本条款冲突，以何者为准，见“一般条款”中的“适用顺序”。
+- 定制方案可另以双方接受的订单约定，例如覆盖某一品牌或加盟体系所有门店的年度协议，每年 25,000 美元起。如订单与本条款冲突，以何者为准，见“一般条款”中的“适用顺序”。
 
-每笔费用在您批准前都会显示。应用会在所有者批准该项申报前，以中英文显示每项执照、复杂执照或续期的费用以及机构自身的规费，并按所显示的价格收费：续期在所有者批准时收取，新执照和复杂执照按“按机构决定收费”所述收取。同一项申报绝不重复收费。如某项暂不能在线支付，我们的团队会向您报价，在您接受之前不收取任何费用。
+每笔费用在您批准前都会显示。应用会在所有者批准该项申报前，以中英文显示每项执照、复杂执照、重大执照、医疗与护理执照或续期的费用以及机构自身的规费，并按所显示的价格收费：续期、重大执照和医疗与护理执照在所有者批准时收取，新执照和复杂执照按“按机构决定收费”所述收取。同一项申报绝不重复收费。如某项暂不能在线支付，我们的团队会向您报价，在您接受之前不收取任何费用。
 
 ## 按机构决定收费
 
@@ -609,19 +622,26 @@ Odelia 是软件，不是真人。
 
 如付款失败，我们会通知所有者。在付款完成前，方案包含的 Odelia 额度和续期将暂停；工作区中的任何内容都不会被删除。
 
+## 批准申报时收费
+
+重大执照和医疗与护理执照在所有者批准申报时收取，而不是按机构的决定收取。如机构因快哉失误（定义见“按机构决定收费”）拒绝该申报，我们全额退还该费用；如因非快哉失误的原因被拒绝，该费用不予退还。如机构要求听证或有人提出异议，另行报价，在您接受报价之前不收取任何费用。
+
+上述价格适用于所有者自本条款生效之日起批准的执照。在此之前，酒类执照或建筑图纸审查属于 999 美元的复杂执照；在此之前已支付的费用，仍按支付时的条款处理。
+
 ## 续费与取消
 
 - 门店方案按相同价格自动续费（按年付费每年续费，按月付费每月续费），直到您取消。付款前，应用会在付款按钮旁显示这些续费条款，并请您同意。
 - 每次续费前 15 至 45 天，我们会发邮件告知所有者续费金额和取消方式。
 - 如续费时价格有变，我们会至少提前 30 天告知您。
 - 您可以随时在“设置”的“账单”中在线取消：点一下即可，无需致电。取消会关闭下一次续费，在当前年度或月度期限结束时生效，在此之前您仍可使用本服务。
-- 续期按项收费，在所有者批准时收取；新执照和复杂执照按“按机构决定收费”所述收取，因此无需取消。
+- 续期按项收费，在所有者批准时收取；重大执照和医疗与护理执照在所有者批准申报时收取；新执照和复杂执照按“按机构决定收费”所述收取，因此无需取消。
 
 ## 退款
 
 - 门店方案费用按年或按月预付。取消会停止下一次续费，但不退还当期费用，除非“条款变更”另有规定或法律要求退款。
 - 每项续期费用对应该项申报。快哉提交该申报后，无论机构作出何种决定，该费用均不退还。
 - 新执照或复杂执照的费用按“按机构决定收费”所述收取和退还：如机构因快哉失误拒绝该申报，您无需付费，已付费用全额退还；如机构因非快哉失误的原因拒绝，则收取该费用且不予退还。
+- 重大执照或医疗与护理执照的费用，按“批准申报时收费”所述：如机构因快哉失误拒绝该申报，全额退还；如因非快哉失误的原因拒绝，不予退还。
 - 如快哉拒绝提交或无法提交您已付费的申报，且您不希望我们再次尝试，我们将退还该项申报的费用。请发邮件至 support@placetta.com 申请。
 - 政府规费支付给机构，是否退还按机构的规定办理。
 

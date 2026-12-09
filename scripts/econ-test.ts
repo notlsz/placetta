@@ -17,7 +17,10 @@ export function econTests(ok: Ok, eq: Eq) {
   ok(storeAiBudget().hard + run <= MAX_COST_PER_STORE_MONTH_USD && storeAiBudget().soft + run <= SOFT_COST_PER_STORE_MONTH_USD, "AI at the hard line plus running cost stays at or under $50; the soft line under $35");
   eq([num("ai_share_alert"), num("ai_no_revenue_alert_usd"), num("team_over_budget_factor")], [GUARDRAIL.aiShareOfRevenueAlert, GUARDRAIL.aiNoRevenueAlertUsd, GUARDRAIL.teamOverBudgetFactor], "the margin watch's lines are the same in the app and the database");
   ok(new RegExp(`'complex', ${ASSUME.teamMinutes.complex}`).test(sql) && new RegExp(`'renewal', ${ASSUME.teamMinutes.renewalTeam}`).test(sql), "team-minute budgets agree: complex 300, renewal 30");
-  ok(aiCostAlert(15.5, 149) && !aiCostAlert(14, 149) && aiCostAlert(5.01, 0) && !aiCostAlert(4.99, 0), "alert past 10% of revenue, or past $5 with none");
+  const ladder = readFileSync("supabase/migrations/20261209180000_price_ladder.sql", "utf8");
+  ok(new RegExp(`'major', ${ASSUME.teamMinutes.major}`).test(ladder) && new RegExp(`'care', ${ASSUME.teamMinutes.care}`).test(ladder) && new RegExp(`'complex', ${ASSUME.teamMinutes.complex}`).test(ladder),
+    "the price ladder's team-minute budgets agree: major 600, care 900, complex 300");
+  ok(aiCostAlert(15.5, 149) &&!aiCostAlert(14, 149) && aiCostAlert(5.01, 0) && !aiCostAlert(4.99, 0), "alert past 10% of revenue, or past $5 with none");
   ok(teamOverBudget(68, "team") && !teamOverBudget(67, "team") && !teamOverBudget(449, "complex") && teamOverBudget(451, "complex"), "team time alerts past 1.5x the budget");
   eq([stripeFee(299), stripeFee(1788, "subscription_card"), stripeFee(1788, "subscription_ach")], [8.97, 64.67, 17.52], "Stripe: a $299 card charge, a yearly plan by card and by ACH");
   ok((sql.match(/FOUNDER TO CONFIRM/g) ?? []).length >= 5, "every guardrail number in the database is marked for the founder");

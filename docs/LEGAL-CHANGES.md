@@ -1,3 +1,21 @@
+# Legal changes: version 2026-12-09 (the price ladder)
+
+> Drafted with the price ladder (the founder, 2026-12-09: "we cant just say all complex licenses are 999"), to publish
+> only on the founder's yes, without counsel review. Migration `20261209181000_terms_version_2026_12_09.sql` makes
+> `public.current_terms_version()` return `2026-12-09`, so everyone who accepted 2026-12-06 is asked to accept again in
+> the app, and the Terms' 30-day notice applies to existing customers.
+
+- Terms ("Plans and billing"): the complex license ($999) now lists what it covers (import permits, health plan checks,
+  federal registrations, massage, tattoo, lodging, veterinary and travel licenses) and no longer says "only for liquor
+  licenses, building plan review and import permits". New: a major license ($2,500: alcohol, building permits and
+  building plan review, licensed trades), a health and care license ($5,000: pharmacy, DEA, child care, care homes and
+  clinics), and regulated licenses quoted from $10,000 a state. With 10 or more stores, new licenses, complex licenses
+  and renewals are included; major and health and care licenses are still charged. Custom plans name the brand
+  agreement, from $25,000 a year.
+- Terms: a new section, "Paid when you approve the filing": the two upfront tiers are charged when an owner approves the
+  filing, refunded in full on a rejection through Placetta's fault, not refunded otherwise; protests and hearings are
+  quoted. "Renewal and cancellation" and "Refunds" say the same. In English and Chinese. Nothing else changed.
+
 # Legal changes: version 2026-12-06
 
 > Published on the founder's instruction (2026-12-06), without counsel review. Migration

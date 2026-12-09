@@ -67,9 +67,9 @@ export const ASSUME = {
   portalBrowserMinutes: 10,
   portalSteps: 30,
   /** FOUNDER TO CONFIRM. Team minutes per filing, by how it goes (docs/PRICING.md's estimates: half an hour on a new
-   *  license, five hours on a complex one, half an hour on a renewal the team sends). The first 10 filings of each form
+   *  license, five hours on a complex one, about ten on a major one and fifteen on a health or care one, half an hour on a renewal the team sends). The first 10 filings of each form
    *  wait for a two-key review (FILER_TWO_KEY). */
-  teamMinutes: { automated: 5, twoKeyReview: 10, team: 45, owner: 15, complex: 300, renewalAutomated: 5, renewalTeam: 30 },
+  teamMinutes: { automated: 5, twoKeyReview: 10, team: 45, owner: 15, complex: 300, major: 600, care: 900, renewalAutomated: 5, renewalTeam: 30 },
   /** FOUNDER TO CONFIRM. Renewals a store files a year, and the share Odelia can send on her own: both measured by
    *  scripts/econ/measure.ts from the registry and the destinations, so these are only the fallback when it can't. */
   renewalsPerStoreYear: 6,

@@ -1,6 +1,6 @@
 import { CATALOG } from "../supabase/functions/_shared/stripe_catalog.ts";
 import { B, type Bi } from "./bi";
-import { COMPLEX_LIST, licenseTierOf, PLAN_STORE_YEAR_USD, SIMPLE } from "./pricing";
+import { LADDER, licenseTierOf, PLAN_STORE_YEAR_USD, SIMPLE, UPFRONT_RULE, type LicenseTier } from "./pricing";
 import { formById } from "./forms/registry";
 import type { Store, Workspace } from "./model";
 import { basisLine, openingPath, workspaceOpening, type Evidence } from "./smart";
@@ -82,20 +82,30 @@ export function costToOpen(w: Workspace, o: { today: string; billing?: Billed; e
   if (b?.comped) placetta.push({ label: B("Placetta", "快哉"), amount: 0, note: B("Your account is comped: nothing to pay.", "您的账户已免费开通，无需付费。") });
   else if (b?.free) placetta.push({ label: B("Placetta", "快哉"), amount: 0, note: B("Payments aren't switched on yet: nothing to pay for now.", "目前尚未开通付费，暂时无需付费。") });
   else if (b?.model !== "legacy") {
-    // the simple model: each new license still to file at its list price (every one included with 10 or more stores on
+    // the simple model: each new license still to file at its tier's price (the $149 and $999 ones included with 10 or more stores on
     // the plan), and the store plan's first year when it isn't on yet
     const todo = w.apps.filter(a => a.status !== "approved");
     const onPlan = b?.plan === "monthly", stores = Math.max(1, (w.stores ?? []).length);
-    if (onPlan && (b?.paidLocations ?? 0) >= SIMPLE.chainMinStores) placetta.push({ label: B("Every new license", "每一项新执照"), amount: 0, note: B(`Included: ${SIMPLE.chainMinStores} or more stores are on your store plan.`, `已包含：您的门店方案内有 ${SIMPLE.chainMinStores} 家及以上门店。`) });
-    else {
-      const tiers = todo.map(a => licenseTierOf(a.name.en));
-      const n = (t: string) => tiers.filter(x => x === t).length;
-      if (n("license")) placetta.push({ label: B(`${n("license")} license${n("license") === 1 ? "" : "s"} at $${SIMPLE.licenseOnApprovalUsd}`, `${n("license")} 项执照，每项 $${SIMPLE.licenseOnApprovalUsd}`), amount: n("license") * SIMPLE.licenseOnApprovalUsd,
-        note: B("Each one filed and tracked, charged when it's approved. Turned down because of a mistake on our side: nothing.", "每项提交并跟踪，获批时收费。如因我们的失误被退回：不收费。") });
-      if (n("complex")) placetta.push({ label: B(`${n("complex")} complex license${n("complex") === 1 ? "" : "s"} at $${SIMPLE.complexOnApprovalUsd}`, `${n("complex")} 项复杂执照，每项 $${SIMPLE.complexOnApprovalUsd}`), amount: n("complex") * SIMPLE.complexOnApprovalUsd,
-        note: B(`${COMPLEX_LIST.map(c => c.name.en).join(", ")}. Each charged when it's approved; nothing if it's turned down because of a mistake on our side.`, `${COMPLEX_LIST.map(c => c.name.zh).join("、")}。每项获批时收费；如因我们的失误被退回，不收费。`) });
-      if (n("free")) placetta.push({ label: B(`${n("free")} tracked free`, `${n("free")} 项免费跟踪`), amount: 0, note: B("Certificates your staff earn and inspections inside a permit: Placetta tracks them at no charge.", "员工自行取得的证书和许可内的检查：快哉免费跟踪。") });
-    }
+    const chain = onPlan && (b?.paidLocations ?? 0) >= SIMPLE.chainMinStores;
+    const tiers = todo.map(a => licenseTierOf(a.name.en));
+    const n = (t: LicenseTier) => tiers.filter(x => x === t).length;
+    const names = (t: LicenseTier, l: "en" | "zh") => LADDER.filter(c => c.tier === t).map(c => c.name[l]).join(l === "en" ? ", " : "、");
+    const s_ = (k: number) => (k === 1 ? "" : "s");
+    if (chain && n("license") + n("complex")) placetta.push({ label: B(`Every $${SIMPLE.licenseOnApprovalUsd} and $${SIMPLE.complexOnApprovalUsd} license`, `每项 $${SIMPLE.licenseOnApprovalUsd} 和 $${SIMPLE.complexOnApprovalUsd} 的执照`), amount: 0,
+      note: B(`Included: ${SIMPLE.chainMinStores} or more stores are on your store plan, so these and every renewal are.`, `已包含：您的门店方案内有 ${SIMPLE.chainMinStores} 家及以上门店，这些执照及每项续期均已包含。`) });
+    if (!chain && n("license")) placetta.push({ label: B(`${n("license")} license${s_(n("license"))} at $${SIMPLE.licenseOnApprovalUsd}`, `${n("license")} 项执照，每项 $${SIMPLE.licenseOnApprovalUsd}`), amount: n("license") * SIMPLE.licenseOnApprovalUsd,
+      note: B("Each one filed and tracked, charged when it's approved. Turned down because of a mistake on our side: nothing.", "每项提交并跟踪，获批时收费。如因我们的失误被退回：不收费。") });
+    if (!chain && n("complex")) placetta.push({ label: B(`${n("complex")} complex license${s_(n("complex"))} at $${SIMPLE.complexOnApprovalUsd}`, `${n("complex")} 项复杂执照，每项 $${SIMPLE.complexOnApprovalUsd}`), amount: n("complex") * SIMPLE.complexOnApprovalUsd,
+      note: B(`${names("complex", "en")}. Each charged when it's approved; nothing if it's turned down because of a mistake on our side.`, `${names("complex", "zh")}。每项获批时收费；如因我们的失误被退回，不收费。`) });
+    const up = (t: "major" | "care", usd: number, en: string, zh: string) => {
+      if (n(t)) placetta.push({ label: B(`${n(t)} ${en}${s_(n(t))} at $${usd.toLocaleString("en-US")}`, `${n(t)} 项${zh}，每项 $${usd.toLocaleString("en-US")}`), amount: n(t) * usd,
+        note: B(`${names(t, "en")}. Paid ${UPFRONT_RULE.short.en} ${UPFRONT_RULE.other.en}`, `${names(t, "zh")}。${UPFRONT_RULE.short.zh}${UPFRONT_RULE.other.zh}`) });
+    };
+    up("major", SIMPLE.majorUsd, "major license", "重大执照");
+    up("care", SIMPLE.careUsd, "health or care license", "医疗与护理执照");
+    if (n("regulated")) placetta.push({ label: B(`${n("regulated")} regulated license${s_(n("regulated"))}`, `${n("regulated")} 项受监管执照`), amount: null,
+      note: B(`Quoted by the Placetta team before any work, from $${SIMPLE.regulatedFromUsd.toLocaleString("en-US")} a state. Nothing is charged until you accept the quote.`, `开工前由快哉团队报价，每州 $${SIMPLE.regulatedFromUsd.toLocaleString("en-US")} 起。接受报价前不收费。`) });
+    if (n("free")) placetta.push({ label: B(`${n("free")} tracked free`, `${n("free")} 项免费跟踪`), amount: 0, note: B("Certificates your staff earn and inspections inside a permit: Placetta tracks them at no charge.", "员工自行取得的证书和许可内的检查：快哉免费跟踪。") });
     if (onPlan) placetta.push({ label: B("Store plan", "门店方案"), amount: 0, paid: true, note: B("Your plan: tracking, renewal monitoring, alerts, the document vault, Odelia, and the renewals she files on her own.", "您的方案：跟踪、续期监控、提醒、文件库、Odelia，以及她自行提交的续期。") });
     else placetta.push({ label: B(`Store plan, first year${stores > 1 ? ` for ${stores} stores` : ""}`, `门店方案首年${stores > 1 ? `（${stores} 家门店）` : ""}`), amount: PLAN_STORE_YEAR_USD * stores,
       note: B(`$${SIMPLE.planStoreMonthUsd} a store a month, billed yearly: tracking, renewal monitoring, alerts, the document vault, Odelia, and the renewals she files on her own.`, `每家门店每月 $${SIMPLE.planStoreMonthUsd}，按年计费：跟踪、续期监控、提醒、文件库、Odelia，以及她自行提交的续期。`) });

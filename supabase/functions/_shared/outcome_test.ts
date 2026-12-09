@@ -109,7 +109,12 @@ Deno.test("the approval card: $149 when approved, nothing if it's our mistake, n
   ok(!/[–—]/.test(q.line.en + q.line.zh + OUTCOME_RULE.short.en + OUTCOME_RULE.other.en), "no dashes");
   const a = simpleQuote({ name: "Sign permit", govFeeUsd: null }, { ...base, authorized: { tier: "license", cents: 14900 } });
   ok(a.authorized && a.cents === 14900 && a.line.en.includes("nothing has been charged yet"));
-  eq(simpleQuote({ name: "Alcoholic beverage license", govFeeUsd: null }, base).cents, 99900);
+  eq(simpleQuote({ name: "Food facility plan check", govFeeUsd: null }, base).cents, 99900);
+  // the price ladder (2026-12-09): a liquor license is a major one, paid when the filing is approved, not on the outcome
+  const m = simpleQuote({ name: "Alcoholic beverage license", govFeeUsd: null }, base);
+  eq([m.tier, m.cents], ["major", 250000]);
+  ok(!chargedOnApproval(m.tier) && m.line.en.startsWith("$2,500 when you approve the filing.") && m.line.en.includes("refunded in full"), m.line.en);
+  ok(!/[–—]/.test(m.line.en + m.line.zh), "no dashes");
 });
 
 Deno.test("approval saves the card and charges nothing", async () => {

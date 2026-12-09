@@ -217,11 +217,12 @@ export async function journeyTests(ok: Ok, eq: Eq) {
     const ids = p.apps.map(a => a.official);
     ok(ids.includes("ny-sla-rw") && ids.includes("nyc-cb-notice") && ids.includes("ttb-dealer"), "beer and wine in Flushing: the SLA license, the community board notice and TTB's dealer registration", ids);
     const tiers = Object.fromEntries(p.apps.map(a => [a.official, licenseTierOf(a.name.en)]));
-    eq([tiers["ny-sla-rw"], tiers["nyc-cb-notice"], tiers["ttb-dealer"]], ["complex", "free", "license"], "the liquor license is the one $999 item; its community board notice isn't charged again");
+    eq([tiers["ny-sla-rw"], tiers["nyc-cb-notice"], tiers["ttb-dealer"]], ["major", "free", "license"], "the liquor license is a major one at $2,500; its community board notice isn't charged again");
     const w = normalizeState("Moonleaf", { business: B("Moonleaf Tea LLC", "月叶茶"), apps: p.apps, stores: [store("s1", "Flushing, NY", { stage: "opening", plannedOpen: "2027-03-01", apps: p.apps.map(a => a.id) })] });
     const c = costToOpen(w, { today: TODAY });
-    const complex = c.placetta.find(x => /complex/.test(x.label.en));
-    ok(complex && complex.amount === SIMPLE.complexOnApprovalUsd * p.apps.filter(a => licenseTierOf(a.name.en) === "complex").length && /^2 complex/.test(complex.label.en), "cost to open: the liquor license and the build-out permit at $999 each, nothing more", complex?.label.en);
+    const major = c.placetta.find(x => /major license/.test(x.label.en));
+    const nMajor = p.apps.filter(a => licenseTierOf(a.name.en) === "major").length;
+    ok(major && nMajor >= 2 && major.amount === SIMPLE.majorUsd * nMajor && major.label.en.startsWith(`${nMajor} major licenses`), "cost to open: the liquor license and the building permit at $2,500 each, paid when the filing is approved", major?.label.en);
   }
 
   /* ---------------------------------------------------------------- 6. an import permit */

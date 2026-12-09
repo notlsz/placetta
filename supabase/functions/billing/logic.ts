@@ -5,7 +5,7 @@ import { allowanceOf, approvalMatches, filingKindOf, filingModeOf, IN_PLAN, quot
 import { moduleById, moduleFactsOf, moduleQuantity, moduleQuote, type ModuleId, type ModuleQuote } from "../../../src/modules.ts";
 import { hqQuote, type BillTo } from "../../../src/hqPlan.ts";
 import { validTerm } from "../../../src/contract.ts";
-import { planNameOf, planTerms, type PlanInterval, PUBLISHED, storePlanItemOf, licenseQuoteLine, licenseTierOf, MODULE_PRICES, moduleStripeCents, moduleStripeInterval, OWNER_PRICE_ENV, SIMPLE, SIMPLE_PRICE_ENV, stripePriceMatches, TERM_PRICE_ENV, termYearCents, tierUsd,
+import { chainIncludes, planNameOf, planTerms, type PlanInterval, PUBLISHED, storePlanItemOf, licenseQuoteLine, licenseTierOf, MODULE_PRICES, moduleStripeCents, moduleStripeInterval, OWNER_PRICE_ENV, SIMPLE, SIMPLE_PRICE_ENV, stripePriceMatches, TERM_PRICE_ENV, termYearCents, tierUsd,
   type LicenseQuote, type LicenseTier, type SimpleItem } from "../../../src/pricing.ts";
 import { DEST } from "../file/destinations.ts";
 import { itemOf } from "../_shared/stripe_catalog.ts";
@@ -161,23 +161,28 @@ export function licenseFactsOf(apps: unknown, ref: unknown): LicenseFacts | null
   return { name: a.name.en.slice(0, 200), govFeeUsd: fees.length ? fees.reduce((s, n) => s + n, 0) : null };
 }
 
-/** The quote an owner sees before approving a filing on the simple model: everything included with 10 or more stores
- *  on the plan (the chain plan); a renewal Odelia files on her own included in the store plan; free for what staff
- *  complete themselves; else $149 or $999 charged on the agency's decision (outcome pricing, 2026-10-28), or a $99
- *  renewal, from its own Stripe price only. authorized: the owner already approved it with a saved card. */
-export function simpleQuote(f: LicenseFacts, x: { renewal: boolean; paid: { tier: string; cents: number } | null; authorized?: { tier: string; cents: number } | null; chain: boolean; onPlan: boolean; automated: boolean; priceOk: (item: SimpleItem) => boolean }): LicenseQuote {
+/** The quote an owner sees before approving a filing on the simple model, on the price ladder (2026-12-09): with 10
+ *  or more stores on the plan (the chain plan) every $149 and $999 license and every renewal is included, and a comp
+ *  includes everything; a renewal Odelia files on her own is included in the store plan; free for what staff complete
+ *  themselves; else $149 or $999 charged on the agency's decision (outcome pricing, 2026-10-28), $2,500 for a major
+ *  license or $5,000 for a health or care one paid when the owner approves the filing, or a $99 renewal, each from its
+ *  own Stripe price only. A regulated license is never priced online: the team quotes it. authorized: the owner
+ *  already approved it with a saved card. */
+export function simpleQuote(f: LicenseFacts, x: { renewal: boolean; paid: { tier: string; cents: number } | null; authorized?: { tier: string; cents: number } | null; chain: boolean; comped?: boolean; onPlan: boolean; automated: boolean; priceOk: (item: SimpleItem) => boolean }): LicenseQuote {
   const gov = f.govFeeUsd ? "$" + f.govFeeUsd.toLocaleString("en-US", { maximumFractionDigits: 2 }) : null;
-  if (x.chain) return { tier: "chain", cents: 0, priceOk: true, line: licenseQuoteLine("chain", true, false, gov) };
   const tier = licenseTierOf(f.name, x.renewal);
+  if (x.comped || (x.chain && chainIncludes(tier))) return { tier: "chain", cents: 0, priceOk: true, line: licenseQuoteLine("chain", true, false, gov) };
   if (tier === "renewal" && x.onPlan && x.automated && !x.paid) return { tier: "plan", cents: 0, priceOk: true, line: licenseQuoteLine("plan", true, false, gov) };
   if (x.paid) {
-    const t = (["license", "complex", "renewal", "free"].includes(x.paid.tier) ? x.paid.tier : tier) as LicenseTier;
+    const t = (["license", "complex", "major", "care", "renewal", "free"].includes(x.paid.tier) ? x.paid.tier : tier) as LicenseTier;
     return { tier: t, cents: x.paid.cents, priceOk: true, paid: true, line: licenseQuoteLine(t, true, true, gov) };
   }
   if (x.authorized && (x.authorized.tier === "license" || x.authorized.tier === "complex")) {
     const t = x.authorized.tier as LicenseTier;
     return { tier: t, cents: x.authorized.cents, priceOk: true, authorized: true, line: licenseQuoteLine(t, true, false, gov, true) };
   }
+  // a regulated license: quoted by the team before any work, never charged online
+  if (tier === "regulated") return { tier, cents: 0, priceOk: false, line: licenseQuoteLine(tier, false, false, gov) };
   const cents = tierUsd(tier) * 100;
   const ok = tier === "free" || x.priceOk(tier as SimpleItem);
   return { tier, cents, priceOk: ok, line: licenseQuoteLine(tier, ok, false, gov) };
@@ -191,7 +196,8 @@ export function simpleApproval(q: LicenseQuote, shown: { tier?: unknown; cents?:
 
 /** The store plan: every store in the workspace (at least one), billed yearly. */
 export const planQuantity = (stores: number): number => Math.min(Math.max(1, Math.floor(stores) || 0), 2000);
-/** 10 or more stores paid for on the plan: every new license is included too (the chain plan). */
+/** 10 or more stores paid for on the plan: every $149 and $999 license and every renewal is included too (the chain
+ *  plan). A major or health and care license is still charged. */
 export const isChain = (paidLocations: number): boolean => paidLocations >= SIMPLE.chainMinStores;
 
 /** Whether a simple-model Stripe price is exactly the approved one. */

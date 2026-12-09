@@ -134,7 +134,7 @@ export const PLAYBOOKS: Playbook[] = [
     steps: COMMON_STEPS, rejections: [R.jurisdiction, R.legal, R.premises, R.attach, R.expired, R.latin, R.twice],
     judgment: [B("Answers about the owners' history and the premises that only the owner can give", "只有负责人能回答的关于股东背景和场所的问题")],
     lookups: ["ca_abc_license", "ny_sla_license", "tx_tabc_license"],
-    fallback: B("A liquor license is complex: Placetta's team leads it with the owner (notices, hearings, the agency's questions), with Odelia preparing every form.", "酒类执照属于复杂执照：由快哉团队与负责人一起办理（公示、听证、机构问询），Odelia 准备全部表格。"),
+    fallback: B("A liquor license is a major license: Placetta's team leads it with the owner (notices, hearings, the agency's questions), with Odelia preparing every form.", "酒类执照属于重大执照：由快哉团队与负责人一起办理（公示、听证、机构问询），Odelia 准备全部表格。"),
   },
   {
     id: "entity_registration", name: B("Company formation or foreign registration", "公司设立或外州登记"), perStore: false,

@@ -12,7 +12,7 @@ import { cleanName } from "../upload";
 import { UPDATED } from "../legal.ts";
 import { moreRest, moreRpc, type PreviewKit } from "./previewMore";
 import { trustRpc } from "./previewTrust";
-import { chargedOnApproval, licenseQuoteLine, licenseTierOf, SIMPLE, tierUsd } from "../pricing";
+import { chainIncludes, chargedOnApproval, licenseQuoteLine, licenseTierOf, SIMPLE, tierUsd } from "../pricing";
 import { masked } from "../fieldMask";
 
 export const PREVIEW_CODE = "123456";
@@ -447,11 +447,12 @@ async function rest(req: Request, url: URL, c: { sub: string; aal: string } | nu
       const row: Row = { ...it, id: table === "audit_log" ? rows.length + 1 : uuid(), created_at: now() };
       if (table === "filings") {
         const b = t("billing").find(x => x.workspace_id === it.workspace_id);
-        // the database's can_file_app: a paid plan, or on the simple model this filing's own charge paid
+        // the database's can_file_app: a paid plan, or on the simple model this filing's own charge paid (an included
+        // $0 one for what the chain plan includes: the price ladder of 2026-12-09 took away the chain's bypass)
         const paidCharge = t("license_charges").find(x => x.workspace_id === it.workspace_id && x.ref === it.app_id && x.status === "paid");
         // outcome pricing: an authorized charge (card saved, nothing charged) lets its filing go in once
         const authCharge = t("license_charges").find(x => x.workspace_id === it.workspace_id && x.ref === it.app_id && x.status === "authorized" && !x.filing_id);
-        const allowed = b?.price_model === "simple" ? !!(b.comped || (b.subscription_status === "active" && Number(b.paid_locations) >= SIMPLE.chainMinStores) || paidCharge || authCharge) : !!(b?.comped || b?.subscription_status === "active");
+        const allowed = b?.price_model === "simple" ? !!(b.comped || paidCharge || authCharge) : !!(b?.comped || b?.subscription_status === "active");
         if (!isOwner(String(it.workspace_id), c) || !allowed) return pgErr("new row violates row-level security policy", "42501", 403);
         if (paidCharge) Object.assign(paidCharge, { status: "used" });
         else if (authCharge) Object.assign(authCharge, { filing_id: row.id });
@@ -512,29 +513,32 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
       const bl = t("billing").find(x => x.workspace_id === ws);
       // the simple model, as the billing function prices it; the preview never charges, so a paid filing is marked paid
       if (bl?.price_model === "simple") {
-        if (body.action === "prices") return json({ ok: true, model: "simple", simple: { prices: SIMPLE, online: { license: true, complex: true, renewal: true, plan: true, planMonthly: true, pack: true } } });
+        if (body.action === "prices") return json({ ok: true, model: "simple", simple: { prices: SIMPLE, online: { license: true, complex: true, major: true, care: true, renewal: true, plan: true, planMonthly: true, pack: true } } });
         if (body.action === "license_quote" || body.action === "license_pay") {
           const app = ((t("workspaces").find(x => x.id === ws)?.state as { apps?: { id: string; name: { en: string } }[] } | undefined)?.apps ?? []).find(a => a.id === body.ref);
           if (!app) return fnErr("not_found", "That filing isn't in this workspace. Nothing was charged.", 404);
-          const onPlan = bl.subscription_status === "active", covered = bl.comped || (onPlan && Number(bl.paid_locations) >= SIMPLE.chainMinStores);
+          const onPlan = bl.subscription_status === "active", chainOn = onPlan && Number(bl.paid_locations) >= SIMPLE.chainMinStores;
           const paid = t("license_charges").find(x => x.workspace_id === ws && x.ref === body.ref && x.status === "paid");
           // outcome pricing: a new or complex license approved with a saved card, charged on the agency's decision
           const authorized = t("license_charges").find(x => x.workspace_id === ws && x.ref === body.ref && x.status === "authorized");
           const renewal = t("license_charges").some(x => x.workspace_id === ws && x.ref === body.ref && x.status === "used");
           const base = licenseTierOf(app.name.en, renewal);
-          // the preview treats every renewal as one Odelia files on her own
-          const tier = covered ? "chain" as const : onPlan && base === "renewal" ? "plan" as const : base;
-          const cents = tier === "chain" || tier === "plan" ? 0 : tierUsd(tier) * 100;
-          const quote = { tier, cents, priceOk: true, ...(paid ? { paid: true } : {}), ...(authorized ? { authorized: true } : {}), line: licenseQuoteLine(tier, true, !!paid, null, !!authorized) };
+          // the preview treats every renewal as one Odelia files on her own; the chain includes the $149 and $999 licenses
+          // and renewals, a comp everything; a regulated license is quoted by the team, never priced online
+          const tier = bl.comped || (chainOn && chainIncludes(base)) ? "chain" as const : onPlan && base === "renewal" ? "plan" as const : base;
+          const cents = tier === "chain" || tier === "plan" || tier === "regulated" ? 0 : tierUsd(tier) * 100;
+          const priceOk = tier !== "regulated";
+          const quote = { tier, cents, priceOk, ...(paid ? { paid: true } : {}), ...(authorized ? { authorized: true } : {}), line: licenseQuoteLine(tier, priceOk, !!paid, null, !!authorized) };
           if (body.action === "license_quote") return json({ ok: true, quote });
           const no = needOwner(); if (no) return no;
           if (body.shown_tier !== tier || body.shown_cents !== cents) return fnErr("price_changed", "The price changed since it was shown. Nothing was charged.", 409);
+          if (!priceOk) return fnErr("quoted", "The team sends you a quote for this filing. Nothing was charged.", 409);
           if (chargedOnApproval(tier)) {
             if (!authorized && !paid) t("license_charges").push({ id: uuid(), workspace_id: ws, ref: body.ref, tier, cents, status: "authorized", collect: "on_approval", created_at: now() });
             audit(ws, c.sub, "you", "Approved a filing, card saved, nothing charged", "批准了申报，已保存银行卡，未收费", quote.line);
             save(); return json({ ok: true, paid: !!paid, authorized: !paid, cents });
           }
-          if (tier !== "chain" && !paid) t("license_charges").push({ id: uuid(), workspace_id: ws, ref: body.ref, tier, cents, status: "paid", created_at: now() });
+          if (!paid) t("license_charges").push({ id: uuid(), workspace_id: ws, ref: body.ref, tier: tier === "chain" ? "included" : tier, cents, status: "paid", created_at: now() });
           audit(ws, c.sub, "you", "Approved a filing charge", "批准了申报费用", quote.line);
           save(); return json({ ok: true, paid: true, ...(tier === "chain" ? { included: true } : {}) });
         }
@@ -545,7 +549,7 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
         }
       }
       // a customer from before keeps its plan; the old prices are never offered (the billing function says the same)
-      if (body.action === "prices") return json({ ok: true, model: "legacy", simple: { prices: SIMPLE, online: { license: true, complex: true, renewal: true, plan: true, planMonthly: true, pack: true } } });
+      if (body.action === "prices") return json({ ok: true, model: "legacy", simple: { prices: SIMPLE, online: { license: true, complex: true, major: true, care: true, renewal: true, plan: true, planMonthly: true, pack: true } } });
       if (body.action === "sync_locations") return json({ ok: true, synced: false });
       if (body.action === "checkout") return fnErr("plan_retired", "That plan isn't offered any more. Choose the store plan, or email support@placetta.com. Nothing was charged.", 409);
       const no = needOwner(); if (no) return no;

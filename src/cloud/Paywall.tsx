@@ -124,7 +124,7 @@ export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onH
         <p className="pay-plus">{L(B("Everything in your free plan, plus:", "免费计划的全部内容，另加："))}</p>
         <ul className="pay-in">{INCLUDED.map(([en, z], i) => <li key={i}><I.check />{zh ? z : en}</li>)}</ul>
         {owner ? <div className="pay-buy">
-          <p className="pay-terms">{L(planTerms(interval, n))}{chain ? L(B(" Every new license is included.", "每项新执照均包含在内。")) : ""}</p>
+          <p className="pay-terms">{L(planTerms(interval, n))}{chain ? L(B(` Every $${SIMPLE.licenseOnApprovalUsd} and $${SIMPLE.complexOnApprovalUsd} license is included.`, `每项 ${SIMPLE.licenseOnApprovalUsd} 美元和 ${SIMPLE.complexOnApprovalUsd} 美元的执照均包含在内。`)) : ""}</p>
           <label className="pay-agree"><input type="checkbox" checked={agreed} onChange={e => { setAgreed(e.target.checked); setErr(""); }} /><span>{L(consentLine)}</span></label>
           <button type="button" className="sbtn ink big pay-go" disabled={busy || pending} onClick={() => void start()} data-pay-start="">
             {busy ? "…" : monthly ? L(B(`Start for ${money(charge)} a month`, `开通，每月 ${charge.toLocaleString("en-US")} 美元`)) : L(B(`Start for ${money(charge)} a year`, `开通，每年 ${charge.toLocaleString("en-US")} 美元`))}
@@ -138,10 +138,10 @@ export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onH
       {/* ten or more stores, as Claude's and ChatGPT's team plans sit beside the personal one: a quiet row, its own button */}
       <div className="pay-team">
         <p className="pay-team-tx"><b>{L(B(`${SIMPLE.chainMinStores} or more stores`, `${SIMPLE.chainMinStores} 家及以上门店`))}</b>
-          <span>{L(B("Every new license is included. Write to ", "每项新执照全部包含。请写信至 "))}<span className="pay-mail">support@placetta.com</span></span></p>
+          <span>{L(B(`Every $${SIMPLE.licenseOnApprovalUsd} and $${SIMPLE.complexOnApprovalUsd} license is included, and brands can have one yearly agreement from $${SIMPLE.brandFromYearUsd.toLocaleString("en-US")}. Write to `, `每项 ${SIMPLE.licenseOnApprovalUsd} 美元和 ${SIMPLE.complexOnApprovalUsd} 美元的执照全部包含，品牌可签一份年度协议，${SIMPLE.brandFromYearUsd.toLocaleString("en-US")} 美元起。请写信至 `))}<span className="pay-mail">support@placetta.com</span></span></p>
         <a className="sbtn line pay-demo" href={demo}>{L(B("Book a demo", "预约演示"))}</a>
       </div>
-      <p className="pay-fine">{L(B(`On the plan, each new license is ${money(SIMPLE.licenseOnApprovalUsd)} (${money(SIMPLE.complexOnApprovalUsd)} for a liquor license, building plan review or import permit), charged only when the agency approves it. Government fees at cost.`, `开通方案后，每项新执照 ${SIMPLE.licenseOnApprovalUsd} 美元（酒类执照、建筑图纸审查或进口许可为 ${SIMPLE.complexOnApprovalUsd} 美元），仅在机构批准时收费。政府规费按实际金额。`))}</p>
+      <p className="pay-fine">{L(B(`On the plan, most licenses are ${money(SIMPLE.licenseOnApprovalUsd)} and a complex one ${money(SIMPLE.complexOnApprovalUsd)}, each charged only when the agency approves it. A major license (alcohol, a building permit, a licensed trade) is ${money(SIMPLE.majorUsd)} and a health or care license ${money(SIMPLE.careUsd)}, paid when you approve the filing and refunded in full if it's turned down because of a mistake on our side. Regulated licenses are quoted. Government fees at cost.`, `开通方案后，大多数执照 ${SIMPLE.licenseOnApprovalUsd} 美元，复杂执照 ${SIMPLE.complexOnApprovalUsd} 美元，均仅在机构批准时收费。重大执照（酒类、建筑许可、持牌行业）${SIMPLE.majorUsd.toLocaleString("en-US")} 美元，医疗与护理执照 ${SIMPLE.careUsd.toLocaleString("en-US")} 美元，在您批准申报时收取，如因我们的失误被退回则全额退款。受监管执照另行报价。政府规费按实际金额。`))}</p>
       <div className="pay-foot">
         <span>{L(B("Signed in as ", "当前账户："))}<b>{email}</b></span>
         {(rows.length > 1 || onHq) && <span className="pay-other">

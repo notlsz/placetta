@@ -172,7 +172,7 @@ async function journeys(): Promise<Journey[]> {
     must(prepared(r.outs).length === 1 && r.outs.get("request_filing_approval")?.length, "new license: prepared and put up for approval");
     out.push({ id: "new_license", what: "A new license: found, prepared, filled from the workspace, put up for approval", priced: price(r.ex) });
   }
-  // 3. a complex license: beer and wine in Flushing (the SLA license and its community board notice)
+  // 3. a major license: beer and wine in Flushing (the SLA license and its community board notice)
   {
     const ws = workspace("Moonleaf Hot Pot", { business: B("Moonleaf Hot Pot LLC", "月叶火锅有限公司"), stores: [store("s1", "136-20 Roosevelt Ave, Flushing, NY 11354")] });
     const r = await run(ws, "We want to serve beer and wine at the Flushing hot pot restaurant.", [
@@ -182,7 +182,7 @@ async function journeys(): Promise<Journey[]> {
       () => say("The liquor license, the community board notice and TTB's registration are prepared; two need your answers first."),
     ]);
     must(prepared(r.outs).length >= 2, "liquor: the SLA license and its notice prepared");
-    out.push({ id: "complex_license", what: "A complex license: beer and wine in Flushing (SLA license, community board notice, TTB registration)", priced: price(r.ex) });
+    out.push({ id: "major_license", what: "A major license: beer and wine in Flushing (SLA license, community board notice, TTB registration)", priced: price(r.ex) });
   }
   // 4. a renewal, started the way the monitor starts one
   {
@@ -260,7 +260,7 @@ async function filingKinds(): Promise<KindRow[]> {
     const off = formById(formId)!;
     const f = { payload: { official: formId }, fee_estimate: off.fee ?? null, agent_log: [] } as unknown as Filing;
     const route = pick(f, DEST[formId], ALL_ON, { hasLogin: true, mailConnected: true });
-    const teamMin = pb.id === "liquor" ? ASSUME.teamMinutes.complex : route === "team" ? ASSUME.teamMinutes.team : route === "owner" ? ASSUME.teamMinutes.owner : ASSUME.teamMinutes.automated + ASSUME.teamMinutes.twoKeyReview;
+    const teamMin = pb.id === "liquor" ? ASSUME.teamMinutes.major : route === "team" ? ASSUME.teamMinutes.team : route === "owner" ? ASSUME.teamMinutes.owner : ASSUME.teamMinutes.automated + ASSUME.teamMinutes.twoKeyReview;
     const count = (rs: { ex: Exchange[] }[]): FlowCount => ({ runs: rs.length, rounds: rs.reduce((n, r) => n + r.ex.filter(e => e.tools).length, 0),
       tools: rs.reduce((n, r) => n + r.ex.filter(e => e.tools).reduce((m, e) => m + e.resp.content.filter(c => c.type === "tool_use").length, 0), 0), priced: sum(rs.map(r => price(r.ex))) });
     must(String(asked.length) !== "" && (after2.outs.get("follow_playbook")?.[0]?.filings as { empty: number }[])?.[0]?.empty === 0, `${pb.id}: the answers fill every line`);
@@ -378,42 +378,46 @@ async function main() {
     line("Store plan, a store a month (abusive: at the allowance)", planMonth, allowanceMonth, sms + ownRenewalCost - ownRenewalsMonth * renewalAi, ownRenewalTeamMin, r2(planStripe), `the gate holds AI at the store plan's $${storeAiBudget().hard} allowance (the $50 ceiling less running cost)`),
     line("New license", SIMPLE.licenseOnApprovalUsd, aiOf(by.new_license), deliveryAuto, teamMinLicense, stripeFee(SIMPLE.licenseOnApprovalUsd), `route mix measured over ${mix.n} licenses`),
     line("New license, pessimistic AI and all by the team", SIMPLE.licenseOnApprovalUsd, aiOf(by.new_license, true), 0, ASSUME.teamMinutes.team, stripeFee(SIMPLE.licenseOnApprovalUsd), "worst route, the team files it"),
-    line("Complex license (liquor)", SIMPLE.complexOnApprovalUsd, aiOf(by.complex_license), 0, ASSUME.teamMinutes.complex, stripeFee(SIMPLE.complexOnApprovalUsd), "team-led: hearings, notices, corrections"),
+    // the harder tiers (src/pricing.ts LADDER): the AI is the liquor journey's, measured; the team's minutes are ASSUME's
+    line("Complex license (a health plan check)", SIMPLE.complexOnApprovalUsd, aiOf(by.major_license), 0, ASSUME.teamMinutes.complex, stripeFee(SIMPLE.complexOnApprovalUsd), "team checks the plans and answers corrections"),
+    line("Major license (liquor, a building permit)", SIMPLE.majorUsd, aiOf(by.major_license), 0, ASSUME.teamMinutes.major, stripeFee(SIMPLE.majorUsd), "team-led: hearings, notices, corrections"),
+    line("Health or care license", SIMPLE.careUsd, aiOf(by.major_license), 0, ASSUME.teamMinutes.care, stripeFee(SIMPLE.careUsd), "team-led: inspections, staff records, corrections"),
     line("Renewal the plan doesn't include ($99)", SIMPLE.renewalUsd, renewalAi, 0, ASSUME.teamMinutes.renewalTeam, stripeFee(SIMPLE.renewalUsd), "it needs the team by definition"),
     line("Four-city entry (plan_markets), the planning run", 0, aiOf(by.plan_markets_4), 0, 0, 0, "the plan preview is free; licenses are bought one by one"),
   ];
 
   // customers, a year
-  type Cust = { who: string; stores: number; opens: number; complexPerOpening: number; licensesPerOpening: number; chain: boolean };
+  type Cust = { who: string; stores: number; opens: number; complexPerOpening: number; majorPerOpening: number; licensesPerOpening: number; chain: boolean };
   const custs: Cust[] = [
-    { who: "One store, open", stores: 1, opens: 0, complexPerOpening: 0, licensesPerOpening: 0, chain: false },
-    { who: "One store, opening (the typical San José restaurant)", stores: 1, opens: 1, complexPerOpening: TYPICAL_OPENING.complex, licensesPerOpening: TYPICAL_OPENING.licenses, chain: false },
-    { who: "5-store chain, opens 1 a year", stores: 5, opens: 1, complexPerOpening: TYPICAL_OPENING.complex, licensesPerOpening: TYPICAL_OPENING.licenses, chain: false },
-    { who: "20-store chain, opens 1 a year", stores: 20, opens: 1, complexPerOpening: TYPICAL_OPENING.complex, licensesPerOpening: TYPICAL_OPENING.licenses, chain: true },
-    { who: "20-store chain, opens 5 a year (25% growth)", stores: 20, opens: 5, complexPerOpening: TYPICAL_OPENING.complex, licensesPerOpening: TYPICAL_OPENING.licenses, chain: true },
-    { who: "10-store chain, opens 3 a year (25% growth, just over the line)", stores: 10, opens: 3, complexPerOpening: TYPICAL_OPENING.complex, licensesPerOpening: TYPICAL_OPENING.licenses, chain: true },
+    { who: "One store, open", stores: 1, opens: 0, complexPerOpening: 0, majorPerOpening: 0, licensesPerOpening: 0, chain: false },
+    { who: "One store, opening (the typical San José restaurant)", stores: 1, opens: 1, complexPerOpening: TYPICAL_OPENING.complex, majorPerOpening: TYPICAL_OPENING.major, licensesPerOpening: TYPICAL_OPENING.licenses, chain: false },
+    { who: "5-store chain, opens 1 a year", stores: 5, opens: 1, complexPerOpening: TYPICAL_OPENING.complex, majorPerOpening: TYPICAL_OPENING.major, licensesPerOpening: TYPICAL_OPENING.licenses, chain: false },
+    { who: "20-store chain, opens 1 a year", stores: 20, opens: 1, complexPerOpening: TYPICAL_OPENING.complex, majorPerOpening: TYPICAL_OPENING.major, licensesPerOpening: TYPICAL_OPENING.licenses, chain: true },
+    { who: "20-store chain, opens 5 a year (25% growth)", stores: 20, opens: 5, complexPerOpening: TYPICAL_OPENING.complex, majorPerOpening: TYPICAL_OPENING.major, licensesPerOpening: TYPICAL_OPENING.licenses, chain: true },
+    { who: "10-store chain, opens 3 a year (25% growth, just over the line)", stores: 10, opens: 3, complexPerOpening: TYPICAL_OPENING.complex, majorPerOpening: TYPICAL_OPENING.major, licensesPerOpening: TYPICAL_OPENING.licenses, chain: true },
   ];
   const L = Object.fromEntries(items.map(i => [i.item, i])) as Record<string, Line>;
-  const typical = L["Store plan, a store a month (typical)"], newLic = L["New license"], cx = L["Complex license (liquor)"], rn = L["Renewal the plan doesn't include ($99)"];
+  const typical = L["Store plan, a store a month (typical)"], newLic = L["New license"], cx = L["Complex license (a health plan check)"], mj = L["Major license (liquor, a building permit)"], rn = L["Renewal the plan doesn't include ($99)"];
   const teamRenewalsPerStoreYear = renewalsPerStoreYear * renewalTeamShare;
   const fixedYear = fixedMonthUsd() * 12;
   const customers = custs.map(c => {
     const storeMonths = c.stores * 12 + c.opens * 6;   // a store opened mid-year pays half a year
     const planRev = storeMonths * planMonth;
     const planCost = storeMonths * typical.cost;
-    const lic = c.opens * c.licensesPerOpening, cmp = c.opens * c.complexPerOpening;
-    const licRev = c.chain ? 0 : lic * SIMPLE.licenseOnApprovalUsd + cmp * SIMPLE.complexOnApprovalUsd;
+    const lic = c.opens * c.licensesPerOpening, cmp = c.opens * c.complexPerOpening, maj = c.opens * c.majorPerOpening;
+    // a chain's $149 and $999 licenses are included; its major ones are still charged (src/pricing.ts chainIncludes)
+    const licRev = (c.chain ? 0 : lic * SIMPLE.licenseOnApprovalUsd + cmp * SIMPLE.complexOnApprovalUsd) + maj * SIMPLE.majorUsd;
     // a chain's included licenses cost the same to deliver, with no charge and no Stripe fee
-    const licCost = lic * (newLic.cost - (c.chain ? newLic.stripe : 0)) + cmp * (cx.cost - (c.chain ? cx.stripe : 0));
+    const licCost = lic * (newLic.cost - (c.chain ? newLic.stripe : 0)) + cmp * (cx.cost - (c.chain ? cx.stripe : 0)) + maj * mj.cost;
     // renewals the team sends are $99 on every plan (the chain plan includes new licenses, not renewals: src/pricing.ts)
     const rnCount = c.stores * teamRenewalsPerStoreYear;
     const rnRevAll = rnCount * SIMPLE.renewalUsd;
     const rnCost = rnCount * rn.cost;
     const revenue = r2(planRev + licRev + rnRevAll), cost = r2(planCost + licCost + rnCost);
     // the $50 ceiling counts AI and running cost a store-month; team minutes are shown apart, against the fees that pay them
-    const machine = (i: Line) => i.ai + i.delivery + (c.chain && i !== rn ? 0 : i.stripe);
-    const aiRunStoreMonth = r2((storeMonths * (typical.cost - typical.team) + lic * machine(newLic) + cmp * machine(cx) + rnCount * machine(rn)) / storeMonths);
-    const teamStoreMonth = r2((storeMonths * typical.team + lic * newLic.team + cmp * cx.team + rnCount * rn.team) / storeMonths);
+    const machine = (i: Line) => i.ai + i.delivery + (c.chain && i !== rn && i !== mj ? 0 : i.stripe);
+    const aiRunStoreMonth = r2((storeMonths * (typical.cost - typical.team) + lic * machine(newLic) + cmp * machine(cx) + maj * machine(mj) + rnCount * machine(rn)) / storeMonths);
+    const teamStoreMonth = r2((storeMonths * typical.team + lic * newLic.team + cmp * cx.team + maj * mj.team + rnCount * rn.team) / storeMonths);
     const feesStoreMonth = r2((licRev + rnRevAll) / storeMonths);
     return { who: c.who, stores: c.stores, opens: c.opens, revenue, cost, margin: revenue ? (revenue - cost) / revenue : 0, licensesIncluded: c.chain ? lic + cmp : 0,
       aiRunStoreMonth, teamStoreMonth, feesStoreMonth, fits: aiRunStoreMonth <= MAX_COST_PER_STORE_MONTH_USD, profitStoreMonth: r2((revenue - cost) / storeMonths) };
@@ -423,9 +427,9 @@ async function main() {
   // weekly checks, all on the dearest of the four routes, plus the store's running cost
   const heavy = {
     chats: 200, licenses: 5, complex: 1, teamRenewals: 2,
-    ai: r2(200 * aiOf(by.chat_turn, true) + 5 * aiOf(by.new_license, true) + aiOf(by.complex_license, true) + 2 * aiOf(by.renewal, true) + ASSUME.watchRunsPerStoreMonth * ASSUME.watchRunUsd),
+    ai: r2(200 * aiOf(by.chat_turn, true) + 5 * aiOf(by.new_license, true) + aiOf(by.major_license, true) + 2 * aiOf(by.renewal, true) + ASSUME.watchRunsPerStoreMonth * ASSUME.watchRunUsd),
     running: runningCostPerStoreMonth(),
-    licenseAi: r2(5 * aiOf(by.new_license, true) + aiOf(by.complex_license, true) + 2 * aiOf(by.renewal, true)),
+    licenseAi: r2(5 * aiOf(by.new_license, true) + aiOf(by.major_license, true) + 2 * aiOf(by.renewal, true)),
     fees: 5 * SIMPLE.licenseOnApprovalUsd + SIMPLE.complexOnApprovalUsd + 2 * SIMPLE.renewalUsd,
     team: r2(5 * newLic.team + cx.team + 2 * rn.team),
     feeStripe: r2(5 * newLic.stripe + cx.stripe + 2 * rn.stripe),

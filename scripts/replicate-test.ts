@@ -74,7 +74,7 @@ export function replicateTests(ok: Ok, eq: Eq) {
   const sum = kinds(dal, "new").reduce((t, x) => t + (x.fee ?? 0), 0);
   ok(dal.fees.published === sum && dal.fees.unknown === kinds(dal, "new").filter(x => x.fee == null).length && dal.fees.unknown > 0, "agency fees: the published ones added, the unpublished counted, never guessed", dal.fees);
   ok(!!dal.opening && dal.opening.days > 0 && /^\d{4}-\d{2}-\d{2}$/.test(dal.opening.date) && dal.opening.hinge.length > 0, "an opening estimate with its hinge, from the critical path", dal.opening);
-  eq(dal.placetta.usd, dal.placetta.licenses * SIMPLE.licenseOnApprovalUsd + dal.placetta.complex * SIMPLE.complexOnApprovalUsd, "Placetta's price at the current list: each new filing at its tier");
+  eq(dal.placetta.usd, dal.placetta.licenses * SIMPLE.licenseOnApprovalUsd + dal.placetta.complex * SIMPLE.complexOnApprovalUsd + dal.placetta.major * SIMPLE.majorUsd + dal.placetta.care * SIMPLE.careUsd, "Placetta's price at the current list: each new filing at its tier on the ladder");
   ok(dal.placetta.complex >= 1, "Dallas's plan review is priced as a complex license");
   ok(dal.touches >= 2 && /one approval/i.test(dal.touchWhy.en), "the owner's touches, said with why", dal.touchWhy);
   eq(dal.counts.licenses, dal.counts.same + dal.counts.covered + dal.counts.new, "total licenses: same, covered and new");

@@ -30,12 +30,48 @@ export const PUBLISHED_PRICES: PublishedPrice[] = [
       "149 美元/项，获批时"
     ],
     "terms": [
-      "$999 for a liquor license, building plan review or an import permit.",
-      "酒类执照、建筑图纸审查或进口许可每项 999 美元。"
+      "$999 for a complex one, such as a health plan check or an import permit.",
+      "复杂执照每项 999 美元，如卫生图纸审查或进口许可。"
     ],
     "note": [
       "Charged when the license is approved. If it's turned down because of a mistake on our side, you pay nothing.",
       "执照获批时收取。如因我们的失误被退回，您无需付费。"
+    ]
+  },
+  {
+    "name": [
+      "Major licenses",
+      "重大执照"
+    ],
+    "price": [
+      "$2,500/license, when you approve the filing",
+      "2,500 美元/项，批准申报时"
+    ],
+    "terms": [
+      "$5,000 for a health or care license, such as a pharmacy or child care.",
+      "医疗与护理执照每项 5,000 美元，如药房或托儿机构。"
+    ],
+    "note": [
+      "Such as a liquor license, a building permit or a licensed trade. Refunded in full if it's turned down because of a mistake on our side.",
+      "如酒类执照、建筑许可或持牌行业。如因我们的失误被退回，全额退款。"
+    ]
+  },
+  {
+    "name": [
+      "Regulated licenses",
+      "受监管执照"
+    ],
+    "price": [
+      "$10,000+/state",
+      "10,000 美元起/州"
+    ],
+    "terms": [
+      "Quoted by our team",
+      "由团队单独报价"
+    ],
+    "note": [
+      "Such as a money transmitter, lending or gaming license, priced for each state.",
+      "如汇款、放贷或博彩执照，按州报价。"
     ]
   },
   {
@@ -75,4 +111,4 @@ export const PUBLISHED_PRICES: PublishedPrice[] = [
     ]
   }
 ];
-export const PRICE_SUMMARY: [string, string] = ["$149 a store a month on the store plan, billed yearly, or $179 month to month, cancel anytime: tracking, renewal monitoring, alerts, your document vault, Odelia, and the renewals she files on her own. Each new license is $149, or $999 for a liquor license, building plan review or an import permit, charged when the license is approved. If it's turned down because of a mistake on our side, you pay nothing. Turned down for another reason, such as zoning or information it was given, it's charged too. A renewal the plan doesn't include is $99. With 10 or more stores on the plan, every new license is included. Your plan preview is free. Government fees are paid at cost, by you directly to each agency.","门店方案每家门店每月 149 美元，按年计费，或按月 179 美元，可随时取消：跟踪、续期监控、提醒、文件库、Odelia，以及她自行提交的续期。每项新执照 149 美元，酒类执照、建筑图纸审查或进口许可每项 999 美元，在执照获批时收取。如因我们的失误被退回，您无需付费；因分区规定或所提供的信息等其他原因被退回，同样收费。方案不包含的续期每次 99 美元。方案内有 10 家及以上门店时，每项新执照全部包含。计划预览免费。政府规费按实际金额，由您直接支付给各机构。"];
+export const PRICE_SUMMARY: [string, string] = ["$149 a store a month on the store plan, billed yearly, or $179 month to month, cancel anytime: tracking, renewal monitoring, alerts, your document vault, Odelia, and the renewals she files on her own. Each new license is priced by how hard it is. Most are $149, and a complex one, such as a health plan check or an import permit, is $999, charged when the license is approved. A major license, such as a liquor license, a building permit or a licensed trade, is $2,500, and a health or care license, such as a pharmacy or child care, is $5,000, paid when you approve the filing. Regulated licenses, such as money transmission, lending or gaming, are quoted, from $10,000 a state. If a license is turned down because of a mistake on our side, you pay nothing, and anything paid is refunded in full. Turned down for another reason, such as zoning or information it was given, it's charged too. A renewal the plan doesn't include is $99. With 10 or more stores on the plan, every $149 and $999 license is included, and a brand can cover every store under one agreement, from $25,000 a year. Your plan preview is free. Government fees are paid at cost, by you directly to each agency.","门店方案每家门店每月 149 美元，按年计费，或按月 179 美元，可随时取消：跟踪、续期监控、提醒、文件库、Odelia，以及她自行提交的续期。每项新执照按难度定价：大多数 149 美元，复杂执照（如卫生图纸审查或进口许可）999 美元，在执照获批时收取；重大执照（如酒类执照、建筑许可或持牌行业）2,500 美元，医疗与护理执照（如药房或托儿机构）5,000 美元，在您批准申报时收取；受监管的执照（如汇款、放贷或博彩）单独报价，每个州 10,000 美元起。如因我们的失误被退回，您无需付费，已付款项全额退款；因分区规定或所提供的信息等其他原因被退回，同样收费。方案不包含的续期每次 99 美元。方案内有 10 家及以上门店时，149 美元和 999 美元的执照全部包含；品牌可用一份协议覆盖所有门店，每年 25,000 美元起。计划预览免费。政府规费按实际金额，由您直接支付给各机构。"];

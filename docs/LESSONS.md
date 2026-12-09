@@ -7117,3 +7117,24 @@ that one, and Placetta's owners write in Chinese (both scripts), Spanish and Eng
 - A recall rule ships with a case in Traditional Chinese and one in Spanish, not just English
   (`scripts/memory-world-bench.ts`). A tokenizer, stop list, name reader or glossary written for English is checked
   against both before it counts as done.
+
+
+## 2026-12-09: the help article and the landing page kept totals from before the price changed
+
+**What happened.** Moving licenses onto the price ladder (src/pricing.ts LADDER: $149, $999, $2,500, $5,000, and
+regulated ones quoted from $10,000 a state) meant re-reading every page that quotes a price. The help article on plans
+(site/help/index.html, which builds all 18 help pages) still said $299 a new license and a $4,689 restaurant opening,
+six weeks after outcome pricing made the license $149. The landing page's worked example kept "$3,339" beside a
+sentence that added up to $4,840. Separately, `npm run legal` after `npm run seo` gave trust, privacy, ai and
+authorization the Terms page's canonical and title; `npm run seo` again put them right.
+
+**Why.** Each total was typed into the copy once, from the prices of the day. The sales playbook already had a check
+against the code's prices; the help article and landing.js had none, so nothing failed when the prices moved.
+
+**Rules.**
+- The site's copy is held to the code's numbers (scripts/lessons-properties.ts, "site copy"): landing.js and the help
+  source quote every rung of the ladder and the typical opening that typicalOpeningUsd() adds up, and none of the old
+  totals.
+- A price change greps site/landing.js, site/help/index.html, docs/SALES-PLAYBOOK.md, docs/PRICING.md and src/legal.ts
+  for every old figure, totals included, before it counts as done.
+- Run `npm run legal` before `npm run seo`, never after.

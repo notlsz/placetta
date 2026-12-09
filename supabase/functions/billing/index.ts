@@ -22,7 +22,7 @@ import { configStore, stripeDb } from "../_shared/stripe_db.ts";
 import { chargeStep, isChain, planQuantity, filingFactsOf, filingQuote, hqCheckout, licenseFactsOf, moduleApproval, moduleOf, QUOTE_TTL_S, modulePriceOk, moduleQuote, moduleUnits, ownerPriceOk, planCheckoutParams, planIntervalOf, prorationCents,
   returnOrigins, safeReturn, simpleApproval, simpleQuote, type Store, storesFrom, STRIPE_FAILED, LIVE_SUB, packCheckoutParams, SIMPLE_PACK_CREDIT_USD, syncStep } from "./logic.ts";
 import { moduleById } from "../../../src/modules.ts";
-import { chargedOnApproval, MODULE_PRICES, OWNER_PRICE_ENV, priceModelOf, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
+import { chainIncludes, chargedOnApproval, licenseTierOf, MODULE_PRICES, OWNER_PRICE_ENV, priceModelOf, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
 import { OUTCOME_NOTICE, stripeRaw, sweep, type Claimed, type Notice } from "../_shared/outcome.ts";
 // The simple model (src/pricing.ts SIMPLE, docs/PRICING.md), for every workspace that wasn't a customer before it shipped
 // (billing.price_model = 'simple'). Customers from before ('legacy') keep the plans above, and the old checkouts stay
@@ -31,8 +31,13 @@ import { OUTCOME_NOTICE, stripeRaw, sweep, type Claimed, type Notice } from "../
 //   STRIPE_PRICE_LICENSE_ON_APPROVAL  $149 one time, a new license, charged on the agency's decision (outcome pricing,
 //                                  the founder's decision of 2026-10-28; placetta_license_on_approval). The $299 price
 //                                  from before (STRIPE_PRICE_LICENSE, placetta_license) is never charged again.
-//   STRIPE_PRICE_LICENSE_COMPLEX   $999 one time, a license on the complex list (liquor, building plan review, import
-//                                  permits), charged the same way
+//   STRIPE_PRICE_LICENSE_COMPLEX   $999 one time, a complex license (a health or food plan check, an import
+//                                  permit), charged the same way
+//   STRIPE_PRICE_LICENSE_MAJOR     $2,500 one time, a major license (alcohol, a building permit, a licensed trade), paid
+//                                  when the owner approves the filing (placetta_license_major, the price ladder of
+//                                  2026-12-09), refunded in full if it's rejected through Placetta's fault
+//   STRIPE_PRICE_LICENSE_CARE      $5,000 one time, a health or care license (a pharmacy, child care, a care home or
+//                                  clinic, DEA), paid the same way (placetta_license_care)
 //   STRIPE_PRICE_RENEWAL           $99 one time, a renewal the plan doesn't include, after the owner's one-tap approval
 //   STRIPE_PRICE_STORE_PLAN        $1,788 a year: the store plan, $149 a store a month, billed yearly
 //   license_quote   what this filing costs, shown before approval: $299, $999, a $99 renewal, free, or included (a
@@ -179,13 +184,16 @@ async function licenseQuoteFor(ws: string, ref: unknown, bill: { subscription_st
   if (error) throw new Error(`license_state: ${error.code ?? ""}`);
   const s = st as { renewal: boolean; paid: { tier: string; cents: number } | null; authorized?: { tier: string; cents: number } | null };
   const onPlan = bill?.subscription_status === "active" || bill?.subscription_status === "trialing";
-  const chain = !!bill?.comped || (onPlan && isChain(Number(bill?.paid_locations) || 0));
+  const comped = !!bill?.comped, chain = onPlan && isChain(Number(bill?.paid_locations) || 0);
   // a renewal is included on the plan when Odelia can file it on her own (its verified destination, src/overage.ts)
   const automated = filingFactsOf((await wsState(ws))?.apps, ref)?.mode === "automated";
   const ids: Partial<Record<SimpleItem, string | null>> = {};
-  for (const i of ["license", "complex", "renewal"] as SimpleItem[]) ids[i] = chain || s.paid || s.authorized ? null : await simplePrice(i);
-  const q = simpleQuote(facts, { renewal: !!s.renewal, paid: s.paid, authorized: s.authorized ?? null, chain, onPlan, automated, priceOk: (i) => !!ids[i] });
-  return { q, facts, priceId: q.tier === "license" || q.tier === "complex" || q.tier === "renewal" ? ids[q.tier] ?? null : null };
+  // only the price this filing's tier needs is looked up (the chain includes the $149 and $999 ones and renewals)
+  const tier = licenseTierOf(facts.name, !!s.renewal);
+  const priced = ["license", "complex", "major", "care", "renewal"] as SimpleItem[];
+  for (const i of priced) ids[i] = comped || s.paid || s.authorized || i !== tier || (chain && chainIncludes(tier)) ? null : await simplePrice(i);
+  const q = simpleQuote(facts, { renewal: !!s.renewal, paid: s.paid, authorized: s.authorized ?? null, chain, comped, onPlan, automated, priceOk: (i) => !!ids[i] });
+  return { q, facts, priceId: (priced as string[]).includes(q.tier) ? ids[q.tier as SimpleItem] ?? null : null };
 }
 
 /** Outcome pricing's sweep: Stripe with its error codes kept, the approved price for each tier, the owner's notices
@@ -403,10 +411,9 @@ Deno.serve(async (req) => {
       const ok = simpleApproval(q, { tier: body.shown_tier, cents: body.shown_cents });
       if (!ok.ok) return fail(409, ok.code, ok.message, ok.message_zh);
       const ref = String(body.ref);
-      // with 10 or more stores on the plan (or comped) it's included: the database already lets it go in
-      if (q.tier === "chain") return json(200, { ok: true, paid: true, included: true });
-      // a renewal Odelia files on her own, on the store plan: recorded as included ($0), so the database lets it go in
-      if (q.tier === "plan") {
+      // included: with 10 or more stores on the plan (a $149 or $999 license, a renewal) or comped, or a renewal Odelia
+      // files on her own on the store plan. Recorded as an included charge ($0), so the database lets it go in.
+      if (q.tier === "chain" || q.tier === "plan") {
         const { data: inc, error: ie } = await admin.rpc("license_charge_open", { p_ws: ws, p_ref: String(body.ref), p_tier: "included", p_cents: 0, p_user: user.id });
         if (ie || !(inc as { ok?: boolean })?.ok) throw new Error(`license_charge_open included: ${ie?.code ?? ""}`);
         return json(200, { ok: true, paid: true, included: true });
@@ -489,7 +496,7 @@ Deno.serve(async (req) => {
       const p: Record<string, string> = {
         mode: "payment", "line_items[0][price]": pid!, "line_items[0][quantity]": "1",
         success_url: `${back}?billing=success&session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${back}?billing=cancel`, client_reference_id: ws,
-        "payment_intent_data[setup_future_usage]": "off_session", "payment_intent_data[description]": `${q.tier === "renewal" ? "Renewal" : "License"}: ${facts.name}`.slice(0, 200),
+        "payment_intent_data[setup_future_usage]": "off_session", "payment_intent_data[description]": `${q.tier === "renewal" ? "Renewal" : q.tier === "major" ? "Major license" : q.tier === "care" ? "Health or care license" : "License"}: ${facts.name}`.slice(0, 200),
         ...meta,
         // on the payment too, so a refund (charge.refunded names the payment, not the Checkout) lets the charge go
         "payment_intent_data[metadata][workspace_id]": ws, "payment_intent_data[metadata][kind]": "license",

@@ -1243,10 +1243,23 @@ forEvery("documents: an employer registration is about staff, the employer ident
 {
   const play = readPlaybook("docs/SALES-PLAYBOOK.md");
   const usd = (n: number) => "$" + n.toLocaleString("en-US");
-  const must = [`${usd(SIMPLE.licenseOnApprovalUsd)} a new license`, `${usd(SIMPLE.complexOnApprovalUsd)} a complex one`, `${usd(SIMPLE.renewalUsd)} a renewal`, `${usd(SIMPLE.planStoreMonthUsd)} a store a month`, `${usd(SIMPLE.planStoreMonthlyUsd)} month to month`,
+  const must = [`${usd(SIMPLE.licenseOnApprovalUsd)} a new license`, `${usd(SIMPLE.complexOnApprovalUsd)} a complex one`, `${usd(SIMPLE.majorUsd)} a major one`, `${usd(SIMPLE.careUsd)} a health or care one`, `from ${usd(SIMPLE.regulatedFromUsd)} a state`, `${usd(SIMPLE.renewalUsd)} a renewal`, `${usd(SIMPLE.planStoreMonthUsd)} a store a month`, `${usd(SIMPLE.planStoreMonthlyUsd)} month to month`,
     `${usd(typicalOpeningUsd())} to open`, `${TYPICAL_OPENING.licenses} licenses × ${usd(SIMPLE.licenseOnApprovalUsd)}`, `${usd(SIMPLE.planStoreMonthUsd * 12)}`, "when the agency decides"];
   forEvery("sales playbook: every price it quotes is the one the code charges", must, m => play.includes(m) || `the playbook doesn't say "${m}"`);
   forEvery("sales playbook: no price from before outcome pricing", ["$299 a new license", "$4,689", "Each is $299", "still $299", "Our $299"], old => !play.includes(old) || `the playbook still says "${old}"`);
+}
+// The price ladder, 2026-12-09: the landing page's worked example kept "$3,339" beside a sentence that added up to
+// $4,840, and the help article quoted $299 a new license and a $4,689 opening for six weeks after both changed. A total
+// typed into the copy outlives the prices it was added up from, so the site's copy is held to the code's numbers too.
+{
+  const usd = (n: number) => "$" + n.toLocaleString("en-US");
+  const site = ["site/landing.js", "site/help/index.html"].map(f => [f, readPlaybook(f)] as const);
+  const old = ["$299 a new license", "$4,689", "$3,339", "3,339 美元", "4,689 美元", "$999 for liquor"];
+  forEvery("site copy: no total or price from before the ladder", site.flatMap(([f, t]) => old.map(o => [f, t, o] as const)), ([f, t, o]) => !t.includes(o) || `${f} still says "${o}"`);
+  const typical = usd(typicalOpeningUsd());
+  forEvery("site copy: the typical opening is the total the code adds up", site, ([f, t]) => t.includes(typical) || `${f} doesn't say ${typical}`);
+  forEvery("site copy: every rung of the ladder is quoted", [usd(SIMPLE.licenseOnApprovalUsd), usd(SIMPLE.complexOnApprovalUsd), usd(SIMPLE.majorUsd), usd(SIMPLE.careUsd), usd(SIMPLE.regulatedFromUsd)],
+    m => site.every(([, t]) => t.includes(m)) || `${m} is missing from the site copy`);
 }
 
 // The bug hunt, 2026-12-07: every guard on ID numbers, bank details and passwords was written in Simplified words

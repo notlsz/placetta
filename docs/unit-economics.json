@@ -7,13 +7,13 @@
       "id": "chat_turn",
       "what": "One chat turn on an open store (the average of \"what's due\" and \"which licenses\")",
       "calls": 2,
-      "prompt": 29111.5,
-      "cached": 13639.5,
+      "prompt": 68814,
+      "cached": 33080.5,
       "output": 41.5,
-      "gemini": 0.0128,
-      "gemini2027": 0.0256,
-      "geminiNoCache": 0.022,
-      "anthropic": 0.0405,
+      "gemini": 0.0295,
+      "gemini2027": 0.0589,
+      "geminiNoCache": 0.0518,
+      "anthropic": 0.093,
       "thinkingPer1k": 0.0075,
       "thinkingPer1k2027": 0.015
     },
@@ -21,27 +21,27 @@
       "id": "new_license",
       "what": "A new license: found, prepared, filled from the workspace, put up for approval",
       "calls": 5,
-      "prompt": 56051,
-      "cached": 44208,
+      "prompt": 143684,
+      "cached": 114303,
       "output": 429,
-      "gemini": 0.0138,
-      "gemini2027": 0.0276,
-      "geminiNoCache": 0.0436,
-      "anthropic": 0.0383,
+      "gemini": 0.0322,
+      "gemini2027": 0.0644,
+      "geminiNoCache": 0.1094,
+      "anthropic": 0.0892,
       "thinkingPer1k": 0.0188,
       "thinkingPer1k2027": 0.0375
     },
     {
-      "id": "complex_license",
-      "what": "A complex license: beer and wine in Flushing (SLA license, community board notice, TTB registration)",
+      "id": "major_license",
+      "what": "A major license: beer and wine in Flushing (SLA license, community board notice, TTB registration)",
       "calls": 5,
-      "prompt": 57150,
-      "cached": 42476,
-      "output": 626,
-      "gemini": 0.0165,
-      "gemini2027": 0.0331,
-      "geminiNoCache": 0.0452,
-      "anthropic": 0.0472,
+      "prompt": 162231,
+      "cached": 121616,
+      "output": 1946,
+      "gemini": 0.0469,
+      "gemini2027": 0.0938,
+      "geminiNoCache": 0.129,
+      "anthropic": 0.1332,
       "thinkingPer1k": 0.0188,
       "thinkingPer1k2027": 0.0375
     },
@@ -49,13 +49,13 @@
       "id": "renewal",
       "what": "A renewal the monitor starts: found, prepared, filled, put up for approval",
       "calls": 5,
-      "prompt": 67426,
-      "cached": 53294,
-      "output": 282,
-      "gemini": 0.0157,
-      "gemini2027": 0.0313,
-      "geminiNoCache": 0.0516,
-      "anthropic": 0.0435,
+      "prompt": 160257,
+      "cached": 127816,
+      "output": 145,
+      "gemini": 0.0345,
+      "gemini2027": 0.0689,
+      "geminiNoCache": 0.1207,
+      "anthropic": 0.0953,
       "thinkingPer1k": 0.0188,
       "thinkingPer1k2027": 0.0375
     },
@@ -63,133 +63,156 @@
       "id": "plan_markets_4",
       "what": "A four-city entry: four stores added, one plan_markets packet",
       "calls": 3,
-      "prompt": 34133,
-      "cached": 15586,
+      "prompt": 87759,
+      "cached": 56312,
       "output": 219,
-      "gemini": 0.0159,
-      "gemini2027": 0.0318,
-      "geminiNoCache": 0.0264,
-      "anthropic": 0.0501,
+      "gemini": 0.0286,
+      "gemini2027": 0.0573,
+      "geminiNoCache": 0.0666,
+      "anthropic": 0.0864,
       "thinkingPer1k": 0.0113,
       "thinkingPer1k2027": 0.0225
     }
   ],
   "filer": {
-    "tokensPerStep": 1732,
-    "usdPerStep": 0.0041,
+    "tokensPerStep": 3190,
+    "usdPerStep": 0.007,
     "steps": 30,
     "maxSteps": 80,
-    "usdAtMax": 0.3251
+    "usdAtMax": 0.5584
   },
   "routeMix": {
-    "licenses": 580,
+    "licenses": 566,
     "stores": 63,
     "byRoute": {
-      "portal": 248,
+      "portal": 274,
       "email": 1,
       "fax": 0,
       "mail": 0,
-      "owner": 15,
-      "team": 316
+      "owner": 7,
+      "team": 284
     },
     "byTier": {
-      "license": 471,
-      "free": 66,
-      "complex": 109
+      "license": 457,
+      "free": 132,
+      "complex": 44,
+      "major": 65
     },
-    "automatedShare": 0.4293,
-    "renewalsPerStoreYear": 2.21,
-    "renewalTeamShare": 0.3853
+    "automatedShare": 0.4859,
+    "renewalsPerStoreYear": 2.41,
+    "renewalTeamShare": 0.3191
   },
-  "teamMinutesPerLicense": 31.34,
+  "teamMinutesPerLicense": 30.05,
   "fixedMonthUsd": 172,
   "fixedYearUsd": 2064,
   "items": [
     {
       "item": "Store plan, a store a month (typical)",
       "price": 149,
-      "ai": 0.7,
-      "delivery": 0.08,
-      "team": 0.57,
+      "ai": 1.03,
+      "delivery": 0.09,
+      "team": 0.68,
       "stripe": 5.39,
-      "cost": 6.74,
-      "margin": 0.9547651006711408,
-      "note": "20 chat turns, 4 weekly checks, 0.11 included renewals"
+      "cost": 7.19,
+      "margin": 0.951744966442953,
+      "note": "20 chat turns, 4 weekly checks, 0.14 included renewals"
     },
     {
       "item": "Store plan, a store a month (heavy chat)",
       "price": 149,
-      "ai": 3,
-      "delivery": 0.08,
-      "team": 0.57,
+      "ai": 6.34,
+      "delivery": 0.09,
+      "team": 0.68,
       "stripe": 5.39,
-      "cost": 9.04,
-      "margin": 0.9393288590604028,
+      "cost": 12.5,
+      "margin": 0.9161073825503355,
       "note": "200 chat turns"
     },
     {
       "item": "Store plan, a store a month (abusive: at the allowance)",
       "price": 149,
       "ai": 44,
-      "delivery": 0.08,
-      "team": 0.57,
+      "delivery": 0.09,
+      "team": 0.68,
       "stripe": 5.39,
-      "cost": 50.04,
-      "margin": 0.6641610738255034,
+      "cost": 50.16,
+      "margin": 0.6633557046979865,
       "note": "the gate holds AI at the store plan's $44 allowance (the $50 ceiling less running cost)"
     },
     {
       "item": "New license",
-      "price": 299,
-      "ai": 0.01,
-      "delivery": 0.06,
-      "team": 31.34,
-      "stripe": 8.97,
-      "cost": 40.38,
-      "margin": 0.8649498327759197,
-      "note": "route mix measured over 580 licenses"
+      "price": 149,
+      "ai": 0.03,
+      "delivery": 0.11,
+      "team": 30.05,
+      "stripe": 4.62,
+      "cost": 34.81,
+      "margin": 0.7663758389261744,
+      "note": "route mix measured over 566 licenses"
     },
     {
       "item": "New license, pessimistic AI and all by the team",
-      "price": 299,
-      "ai": 0.04,
+      "price": 149,
+      "ai": 0.11,
       "delivery": 0,
       "team": 45,
-      "stripe": 8.97,
-      "cost": 54.01,
-      "margin": 0.8193645484949833,
+      "stripe": 4.62,
+      "cost": 49.73,
+      "margin": 0.666241610738255,
       "note": "worst route, the team files it"
     },
     {
-      "item": "Complex license (liquor)",
+      "item": "Complex license (a health plan check)",
       "price": 999,
-      "ai": 0.02,
+      "ai": 0.05,
       "delivery": 0,
       "team": 300,
       "stripe": 29.27,
-      "cost": 329.29,
-      "margin": 0.6703803803803804,
+      "cost": 329.32,
+      "margin": 0.6703503503503504,
+      "note": "team checks the plans and answers corrections"
+    },
+    {
+      "item": "Major license (liquor, a building permit)",
+      "price": 2500,
+      "ai": 0.05,
+      "delivery": 0,
+      "team": 600,
+      "stripe": 72.8,
+      "cost": 672.85,
+      "margin": 0.7308600000000001,
       "note": "team-led: hearings, notices, corrections"
+    },
+    {
+      "item": "Health or care license",
+      "price": 5000,
+      "ai": 0.05,
+      "delivery": 0,
+      "team": 900,
+      "stripe": 145.3,
+      "cost": 1045.35,
+      "margin": 0.79093,
+      "note": "team-led: inspections, staff records, corrections"
     },
     {
       "item": "Renewal the plan doesn't include ($99)",
       "price": 99,
-      "ai": 0.02,
+      "ai": 0.03,
       "delivery": 0,
       "team": 30,
       "stripe": 3.17,
-      "cost": 33.19,
-      "margin": 0.6647474747474748,
+      "cost": 33.2,
+      "margin": 0.6646464646464646,
       "note": "it needs the team by definition"
     },
     {
       "item": "Four-city entry (plan_markets), the planning run",
       "price": 0,
-      "ai": 0.02,
+      "ai": 0.03,
       "delivery": 0,
       "team": 0,
       "stripe": 0,
-      "cost": 0.02,
+      "cost": 0.03,
       "margin": -1,
       "note": "the plan preview is free; licenses are bought one by one"
     }
@@ -199,85 +222,85 @@
       "who": "One store, open",
       "stores": 1,
       "opens": 0,
-      "revenue": 1872.23,
-      "cost": 109.12,
-      "margin": 0.9417165626018171,
+      "revenue": 1864.21,
+      "cost": 111.84,
+      "margin": 0.9400067588951889,
       "licensesIncluded": 0,
-      "aiRunStoreMonth": 6.4,
-      "teamStoreMonth": 2.7,
-      "feesStoreMonth": 7.02,
+      "aiRunStoreMonth": 6.72,
+      "teamStoreMonth": 2.6,
+      "feesStoreMonth": 6.35,
       "fits": true,
-      "profitStoreMonth": 146.93
+      "profitStoreMonth": 146.03
     },
     {
       "who": "One store, opening (the typical San José restaurant)",
       "stores": 1,
       "opens": 1,
-      "revenue": 7455.23,
-      "cost": 1171.56,
-      "margin": 0.8428539428025695,
+      "revenue": 7598.21,
+      "cost": 1470.44,
+      "margin": 0.806475472512605,
       "licensesIncluded": 0,
-      "aiRunStoreMonth": 14.1,
-      "teamStoreMonth": 50.99,
-      "feesStoreMonth": 265.18,
+      "aiRunStoreMonth": 14.7,
+      "teamStoreMonth": 66.99,
+      "feesStoreMonth": 273.12,
       "fits": true,
-      "profitStoreMonth": 349.09
+      "profitStoreMonth": 340.43
     },
     {
       "who": "5-store chain, opens 1 a year",
       "stores": 5,
       "opens": 1,
-      "revenue": 14944.14,
-      "cost": 1608.03,
-      "margin": 0.8923972874986449,
+      "revenue": 15055.07,
+      "cost": 1917.79,
+      "margin": 0.872615006107577,
       "licensesIncluded": 0,
-      "aiRunStoreMonth": 8.5,
-      "teamStoreMonth": 15.87,
-      "feesStoreMonth": 77.43,
+      "aiRunStoreMonth": 8.89,
+      "teamStoreMonth": 20.16,
+      "feesStoreMonth": 79.11,
       "fits": true,
-      "profitStoreMonth": 202.06
+      "profitStoreMonth": 199.05
     },
     {
       "who": "20-store chain, opens 1 a year",
       "stores": 20,
       "opens": 1,
-      "revenue": 38338.57,
-      "cost": 3105.53,
-      "margin": 0.9189972395944868,
-      "licensesIncluded": 11,
-      "aiRunStoreMonth": 6.39,
-      "teamStoreMonth": 6.23,
-      "feesStoreMonth": 6.85,
+      "revenue": 40678.29,
+      "cost": 3524.52,
+      "margin": 0.9133562399009398,
+      "licensesIncluded": 10,
+      "aiRunStoreMonth": 7.01,
+      "teamStoreMonth": 7.32,
+      "feesStoreMonth": 16.36,
       "fits": true,
-      "profitStoreMonth": 143.22
+      "profitStoreMonth": 151.03
     },
     {
       "who": "20-store chain, opens 5 a year (25% growth)",
       "stores": 20,
       "opens": 5,
-      "revenue": 41914.57,
-      "cost": 6798.21,
-      "margin": 0.8378079507913359,
-      "licensesIncluded": 55,
-      "aiRunStoreMonth": 6.38,
-      "teamStoreMonth": 18.8,
-      "feesStoreMonth": 6.24,
+      "revenue": 54254.29,
+      "cost": 8675.52,
+      "margin": 0.8400952256494372,
+      "licensesIncluded": 50,
+      "aiRunStoreMonth": 8.07,
+      "teamStoreMonth": 24.07,
+      "feesStoreMonth": 51.94,
       "fits": true,
-      "profitStoreMonth": 130.06
+      "profitStoreMonth": 168.81
     },
     {
       "who": "10-store chain, opens 3 a year (25% growth, just over the line)",
       "stores": 10,
       "opens": 3,
-      "revenue": 21404.29,
-      "cost": 3860.69,
-      "margin": 0.8196300835019522,
-      "licensesIncluded": 33,
-      "aiRunStoreMonth": 6.38,
-      "teamStoreMonth": 21.59,
-      "feesStoreMonth": 6.1,
+      "revenue": 28824.14,
+      "cost": 4981.64,
+      "margin": 0.8271712529844776,
+      "licensesIncluded": 30,
+      "aiRunStoreMonth": 8.3,
+      "teamStoreMonth": 27.8,
+      "feesStoreMonth": 59.87,
       "fits": true,
-      "profitStoreMonth": 127.13
+      "profitStoreMonth": 172.77
     }
   ],
   "guardrail": {
@@ -299,16 +322,16 @@
     "licenses": 5,
     "complex": 1,
     "teamRenewals": 2,
-    "ai": 8.91,
+    "ai": 19.96,
     "running": 5.48,
-    "licenseAi": 0.37,
-    "fees": 2692,
-    "team": 516.7,
-    "feeStripe": 80.46
+    "licenseAi": 0.92,
+    "fees": 1942,
+    "team": 510.25,
+    "feeStripe": 58.71
   },
   "perChatTurn": {
-    "typical": 0.0128,
-    "worst": 0.0405
+    "typical": 0.0295,
+    "worst": 0.093
   },
   "filingKinds": [
     {
@@ -319,20 +342,20 @@
         "runs": 2,
         "rounds": 7,
         "tools": 5,
-        "prompt": 81852,
-        "usd": 0.0253
+        "prompt": 212635,
+        "usd": 0.0614
       },
       "after": {
         "runs": 2,
         "rounds": 4,
         "tools": 2,
-        "prompt": 41977,
-        "usd": 0.0186
+        "prompt": 113018,
+        "usd": 0.0476
       },
       "profileComplete": {
         "runs": 1,
         "rounds": 2,
-        "usd": 0.0093
+        "usd": 0.0236
       },
       "teamMinutes": 45
     },
@@ -344,20 +367,20 @@
         "runs": 2,
         "rounds": 7,
         "tools": 5,
-        "prompt": 79557,
-        "usd": 0.0241
+        "prompt": 209308,
+        "usd": 0.0598
       },
       "after": {
         "runs": 2,
         "rounds": 4,
         "tools": 2,
-        "prompt": 42239,
-        "usd": 0.0184
+        "prompt": 113297,
+        "usd": 0.0475
       },
       "profileComplete": {
         "runs": 1,
         "rounds": 2,
-        "usd": 0.0095
+        "usd": 0.0238
       },
       "teamMinutes": 15
     },
@@ -369,20 +392,20 @@
         "runs": 2,
         "rounds": 7,
         "tools": 5,
-        "prompt": 85973,
-        "usd": 0.0265
+        "prompt": 212859,
+        "usd": 0.0617
       },
       "after": {
         "runs": 2,
         "rounds": 4,
         "tools": 2,
-        "prompt": 43851,
-        "usd": 0.0195
+        "prompt": 113030,
+        "usd": 0.048
       },
       "profileComplete": {
         "runs": 1,
         "rounds": 2,
-        "usd": 0.0101
+        "usd": 0.0235
       },
       "teamMinutes": 15
     },
@@ -394,20 +417,20 @@
         "runs": 2,
         "rounds": 7,
         "tools": 5,
-        "prompt": 81165,
-        "usd": 0.0243
+        "prompt": 215049,
+        "usd": 0.0638
       },
       "after": {
         "runs": 2,
         "rounds": 4,
         "tools": 2,
-        "prompt": 41484,
-        "usd": 0.0178
+        "prompt": 113883,
+        "usd": 0.0491
       },
       "profileComplete": {
         "runs": 1,
         "rounds": 2,
-        "usd": 0.0093
+        "usd": 0.0236
       },
       "teamMinutes": 15
     },
@@ -419,72 +442,47 @@
         "runs": 2,
         "rounds": 7,
         "tools": 5,
-        "prompt": 81650,
-        "usd": 0.0247
+        "prompt": 215796,
+        "usd": 0.0646
       },
       "after": {
         "runs": 2,
         "rounds": 4,
         "tools": 2,
-        "prompt": 41801,
-        "usd": 0.018
+        "prompt": 114279,
+        "usd": 0.0495
       },
       "profileComplete": {
         "runs": 1,
         "rounds": 2,
-        "usd": 0.0094
+        "usd": 0.0237
       },
       "teamMinutes": 15
     },
     {
       "kind": "liquor",
       "form": "ny-sla-rw",
-      "route": "portal",
+      "route": "team",
       "before": {
         "runs": 2,
         "rounds": 7,
         "tools": 5,
-        "prompt": 79722,
-        "usd": 0.0238
+        "prompt": 218293,
+        "usd": 0.0681
       },
       "after": {
         "runs": 2,
         "rounds": 4,
         "tools": 2,
-        "prompt": 41423,
-        "usd": 0.0178
+        "prompt": 114962,
+        "usd": 0.0502
       },
       "profileComplete": {
         "runs": 1,
         "rounds": 2,
-        "usd": 0.0093
+        "usd": 0.0239
       },
-      "teamMinutes": 300
-    },
-    {
-      "kind": "entity_registration",
-      "form": "ca-llc-1",
-      "route": "portal",
-      "before": {
-        "runs": 2,
-        "rounds": 7,
-        "tools": 5,
-        "prompt": 83600,
-        "usd": 0.0265
-      },
-      "after": {
-        "runs": 2,
-        "rounds": 4,
-        "tools": 2,
-        "prompt": 42275,
-        "usd": 0.0192
-      },
-      "profileComplete": {
-        "runs": 1,
-        "rounds": 2,
-        "usd": 0.0093
-      },
-      "teamMinutes": 15
+      "teamMinutes": 600
     }
   ]
 }

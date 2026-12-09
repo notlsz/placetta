@@ -23,7 +23,7 @@ import { CITIES, COUNTRIES } from "./forms/world";
 import { previewPlan, stateName, stateOf, ownedAbroadFact } from "./plan/preview";
 import { prefill } from "./plan/prefill";
 import { openingPath, type Hinge } from "./smart";
-import { licenseTierOf, PLAN_STORE_YEAR_USD, SIMPLE, tierUsd } from "./pricing";
+import { chainIncludes, ladderTotal, licenseTierOf, PLAN_STORE_YEAR_USD, SIMPLE, type LicenseTier } from "./pricing";
 import { autopilotOn } from "./autopilot";
 import { countyOf } from "./counties";
 
@@ -67,7 +67,7 @@ export type TargetPlan = {
   counts: Record<ReplicaKind, number> & { licenses: number };   // licenses: what this location holds once open (same + covered + new)
   fees: { currency: string; published: number; unknown: number };
   opening: { date: string; days: number; range: { fast: string; slow: string } | null; daysRange: { fast: number; slow: number } | null; hinge: Hinge[] } | null;
-  placetta: { licenses: number; complex: number; free: number; usd: number; planYearUsd: number; chain: boolean };
+  placetta: { licenses: number; complex: number; major: number; care: number; quoted: number; free: number; usd: number; planYearUsd: number; chain: boolean };
   touches: number;                 // the owner's touches for this location, counted as `touchWhy` says
   touchWhy: Bi;
   apps: Application[];             // the new location's own applications, prefilled, ready to be added
@@ -339,8 +339,8 @@ export function planTarget(w: Workspace, src: SourceFacts, place: string, o: { t
   const news = rows.filter(r => r.kind === "new");
   const count = (k: ReplicaKind) => rows.filter(r => r.kind === k).length;
   // Placetta's price for this location, as src/pricing.ts sets it: each new filing at its tier, plus the store plan
-  const tiers = news.map(r => (r.yours ? "free" : licenseTierOf(r.name.en)));
-  const n = (t: string) => tiers.filter(x => x === t).length;
+  const tiers: LicenseTier[] = news.map(r => (r.yours ? "free" : licenseTierOf(r.name.en)));
+  const n = (t: LicenseTier) => tiers.filter(x => x === t).length;
   const chain = (w.stores ?? []).length + 1 + (o.others ?? 0) >= SIMPLE.chainMinStores;
   const filings = news.filter(r => !r.yours).length, own = news.filter(r => r.yours).length;
   const auto = autopilotOn(w, today + "T12:00:00Z");
@@ -352,7 +352,9 @@ export function planTarget(w: Workspace, src: SourceFacts, place: string, o: { t
     counts: { same: count("same"), covered: count("covered"), new: news.length, not_needed: count("not_needed"), licenses: count("same") + count("covered") + news.length },
     fees: { currency: cur, published: Math.round(published * 100) / 100, unknown: news.filter(r => r.fee == null).length },
     opening,
-    placetta: { licenses: n("license"), complex: n("complex"), free: n("free"), usd: chain ? 0 : n("license") * tierUsd("license") + n("complex") * tierUsd("complex"), planYearUsd: PLAN_STORE_YEAR_USD, chain },
+    // with 10 or more stores on the plan the $149 and $999 licenses are included; a major or care license is still charged
+    placetta: { licenses: n("license"), complex: n("complex"), major: n("major"), care: n("care"), quoted: n("regulated"), free: n("free"),
+      usd: ladderTotal(chain ? tiers.filter(t => !chainIncludes(t)) : tiers).usd, planYearUsd: PLAN_STORE_YEAR_USD, chain },
     touches,
     touchWhy: B(`One form for the location's details, one approval to open it${own ? `, ${own} step${own === 1 ? "" : "s"} your team completes (certificates, insurance)` : ""}${auto ? ", and Autopilot files the rest within its caps" : `, and ${filings} filing approval${filings === 1 ? "" : "s"}`}.`,
       `填写一次门店信息，批准一次开店${own ? `，${own} 项由您的团队完成（证书、保险）` : ""}${auto ? "，其余由自动驾驶在限额内提交" : `，以及 ${filings} 次提交批准`}。`),
@@ -450,11 +452,15 @@ export function compareTable(r: Replication): { title: Bi; columns: Bi[]; rows: 
 export function priceSay(r: Replication): Bi {
   const lic = r.targets.reduce((t, x) => t + x.placetta.usd, 0), plan = r.targets.length * PLAN_STORE_YEAR_USD;
   const chain = r.targets.some(t => t.placetta.chain);
-  return chain
-    ? B(`With ${SIMPLE.chainMinStores} or more stores on the plan, every new license is included. The store plan is ${usd(plan)} a year for the ${r.targets.length} new location${r.targets.length === 1 ? "" : "s"}. Agency fees are passed through at cost.`,
-        `方案内门店达 ${SIMPLE.chainMinStores} 家及以上，所有新执照均已包含。${r.targets.length} 家新门店的门店方案每年 ${plan.toLocaleString("en-US")} 美元。机构规费按实际金额代付。`)
-    : B(`Placetta: ${usd(lic)} for the new filings (${usd(SIMPLE.licenseOnApprovalUsd)} each, ${usd(SIMPLE.complexOnApprovalUsd)} for a complex one, charged when the agency approves it, and nothing if it's turned down because of a mistake on our side), and the store plan at ${usd(plan)} a year for the ${r.targets.length} new location${r.targets.length === 1 ? "" : "s"}. Agency fees are passed through at cost.`,
-        `快哉：新申请共 ${lic.toLocaleString("en-US")} 美元（每项 ${SIMPLE.licenseOnApprovalUsd} 美元，复杂执照 ${SIMPLE.complexOnApprovalUsd} 美元，机构批准后才收费；如因我们的失误被驳回，不收费），${r.targets.length} 家新门店的门店方案每年 ${plan.toLocaleString("en-US")} 美元。机构规费按实际金额代付。`);
+  const big = r.targets.reduce((t, x) => t + x.placetta.major + x.placetta.care, 0);
+  const quoted = r.targets.reduce((t, x) => t + x.placetta.quoted, 0);
+  const locs = `${r.targets.length} new location${r.targets.length === 1 ? "" : "s"}`;
+  const q = quoted ? B(` ${quoted} regulated license${quoted === 1 ? " is" : "s are"} quoted by the Placetta team before any work, from ${usd(SIMPLE.regulatedFromUsd)} a state.`,
+    ` ${quoted} 项受监管执照由快哉团队在开工前报价，每州 ${SIMPLE.regulatedFromUsd.toLocaleString("en-US")} 美元起。`) : B("", "");
+  if (chain) return B(`With ${SIMPLE.chainMinStores} or more stores on the plan, every $${SIMPLE.licenseOnApprovalUsd} and $${SIMPLE.complexOnApprovalUsd} license and every renewal is included.${big ? ` The ${big} major or health and care license${big === 1 ? "" : "s"} come${big === 1 ? "s" : ""} to ${usd(lic)}, paid when you approve each filing.` : ""}${q.en} The store plan is ${usd(plan)} a year for the ${locs}. Agency fees are passed through at cost.`,
+    `方案内门店达 ${SIMPLE.chainMinStores} 家及以上，每项 ${SIMPLE.licenseOnApprovalUsd} 美元和 ${SIMPLE.complexOnApprovalUsd} 美元的执照及每项续期均已包含。${big ? `${big} 项重大或医疗与护理执照共 ${lic.toLocaleString("en-US")} 美元，在您批准每项申报时收取。` : ""}${q.zh}${r.targets.length} 家新门店的门店方案每年 ${plan.toLocaleString("en-US")} 美元。机构规费按实际金额代付。`);
+  return B(`Placetta: ${usd(lic)} for the new filings (${usd(SIMPLE.licenseOnApprovalUsd)} each and ${usd(SIMPLE.complexOnApprovalUsd)} for a complex one, charged when the agency approves it and nothing if it's turned down because of a mistake on our side; ${usd(SIMPLE.majorUsd)} for a major license and ${usd(SIMPLE.careUsd)} for a health or care one, paid when you approve the filing and refunded in full if it's turned down because of a mistake on our side).${q.en} The store plan is ${usd(plan)} a year for the ${locs}. Agency fees are passed through at cost.`,
+    `快哉：新申请共 ${lic.toLocaleString("en-US")} 美元（每项 ${SIMPLE.licenseOnApprovalUsd} 美元，复杂执照 ${SIMPLE.complexOnApprovalUsd} 美元，机构批准后才收费，如因我们的失误被驳回则不收费；重大执照 ${SIMPLE.majorUsd.toLocaleString("en-US")} 美元，医疗与护理执照 ${SIMPLE.careUsd.toLocaleString("en-US")} 美元，在您批准申报时收取，如因我们的失误被驳回则全额退款）。${q.zh}${r.targets.length} 家新门店的门店方案每年 ${plan.toLocaleString("en-US")} 美元。机构规费按实际金额代付。`);
 }
 
 /* ------------------------------------------------------------------ opening them */

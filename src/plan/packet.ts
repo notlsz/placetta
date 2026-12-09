@@ -6,7 +6,7 @@
 import { B, type Bi } from "../bi";
 import type { Application, Level } from "../model";
 import { formsFor, formById, segmentOf } from "../forms/registry";
-import { licenseTierOf, PLAN_STORE_YEAR_USD, SIMPLE, tierUsd } from "../pricing";
+import { LADDER_LINE, ladderTotal, licenseTierOf, PLAN_STORE_YEAR_USD, SIMPLE, type LicenseTier } from "../pricing";
 import { previewPlan, stateAgency, stateOf } from "./preview";
 import { proofCurrent } from "./ask";
 import { daysFromNow } from "../time";
@@ -19,7 +19,7 @@ export type PacketRow = {
   source: string;             // the agency's page
   read: string | null;        // the day that page was read
   claim: boolean;             // false: who to ask, not a stated requirement
-  tier: "license" | "complex" | "free";
+  tier: Exclude<LicenseTier, "renewal">;
 };
 export type PacketMarket = { place: string; country: string; opening: string | null; rows: PacketRow[]; foreign?: PacketRow };
 export type Packet = {
@@ -28,7 +28,7 @@ export type Packet = {
   shared: (PacketRow & { markets: string[] })[];   // filed once for the whole entry (an EIN, a federal registration)
   fees: { currency: string; published: number }[];
   unpublished: number;                              // rows whose fee the agency doesn't publish
-  placetta: { licenses: number; complex: number; free: number; usd: number; storePlanYearUsd: number };
+  placetta: { licenses: number; complex: number; major: number; care: number; quoted: number; free: number; usd: number; storePlanYearUsd: number };
   formedIn: string | null;                          // where the company is formed, when it's new
 };
 
@@ -77,7 +77,7 @@ export function entryPacket(what: string, places: string[], o: { opening?: strin
       // stated only with a current quote from its page, as find_official_forms does; otherwise who to ask
       const read = f ? proofCurrent(f.proof, o.today ?? daysFromNow(0)) ?? null : null;
       foreign = f
-        ? { id: f.id, name: f.title, agency: f.agency, level: "state", fee: f.fee ?? null, currency: "USD", source: f.info || f.url, read, claim: !!read, tier: licenseTierOf(f.title.en) === "complex" ? "complex" : "license" }
+        ? { id: f.id, name: f.title, agency: f.agency, level: "state", fee: f.fee ?? null, currency: "USD", source: f.info || f.url, read, claim: !!read, tier: (t => t === "renewal" ? "license" : t)(licenseTierOf(f.title.en)) }
         : { id: `foreign-${st.toLowerCase()}`, name: B(`Register the company to do business in ${ag?.state ?? st} (foreign qualification)`, `在${ag?.stateZh ?? st}登记为外州公司`), agency: B(ag?.en ?? `${st} Secretary of State`, ag?.zh ?? `${st}州务卿`), level: "state",
           fee: null, currency: "USD", source: ag?.url ?? "", read: null, claim: false, tier: "license" };
     }
@@ -87,12 +87,13 @@ export function entryPacket(what: string, places: string[], o: { opening?: strin
   const all = [...shared, ...markets.flatMap(m => [...m.rows, ...(m.foreign ? [m.foreign] : [])])];
   const fees = new Map<string, number>();
   for (const r of all) if (r.fee != null) fees.set(r.currency, Math.round(((fees.get(r.currency) ?? 0) + r.fee) * 100) / 100);
-  const n = (t: PacketRow["tier"]) => all.filter(r => r.tier === t).length;
+  const tot = ladderTotal(all.map(r => r.tier));
+  const n = tot.n;
   return {
     business: what, markets, shared,
     fees: [...fees].map(([currency, published]) => ({ currency, published })),
     unpublished: all.filter(r => r.fee == null).length,
-    placetta: { licenses: n("license"), complex: n("complex"), free: n("free"), usd: n("license") * tierUsd("license") + n("complex") * tierUsd("complex"), storePlanYearUsd: PLAN_STORE_YEAR_USD * markets.length },
+    placetta: { licenses: n("license"), complex: n("complex"), major: n("major"), care: n("care"), quoted: tot.quoted, free: n("free"), usd: tot.usd, storePlanYearUsd: PLAN_STORE_YEAR_USD * markets.length },
     formedIn: formState,
   };
 }
@@ -105,8 +106,8 @@ export function packetForModel(p: Packet, lang: "en" | "zh") {
     shared_once: p.shared.map(r => `${line(r)} | for ${r.markets.join("; ")}`),
     markets: p.markets.map(m => ({ place: m.place, country: m.country, permits_in_hand_around: m.opening, steps: m.rows.map(line), ...(m.foreign ? { register_as_foreign_company: line(m.foreign) } : {}) })),
     agency_fees_published: p.fees, fees_not_published: p.unpublished,
-    placetta_price: { new_licenses: p.placetta.licenses, complex: p.placetta.complex, tracked_free: p.placetta.free, licenses_usd: p.placetta.usd, store_plan_first_year_usd: p.placetta.storePlanYearUsd,
-      note: `$${SIMPLE.licenseOnApprovalUsd} a license, $${SIMPLE.complexOnApprovalUsd} a complex one, each charged on the agency's decision: when approved, or when turned down for a reason that isn't Placetta's mistake (nothing if Placetta made the mistake); $${SIMPLE.planStoreMonthUsd} a store a month on the store plan.` },
+    placetta_price: { new_licenses: p.placetta.licenses, complex: p.placetta.complex, major: p.placetta.major, health_and_care: p.placetta.care, regulated_quoted: p.placetta.quoted, tracked_free: p.placetta.free, licenses_usd: p.placetta.usd, store_plan_first_year_usd: p.placetta.storePlanYearUsd,
+      note: `${LADDER_LINE.en}; $${SIMPLE.planStoreMonthUsd} a store a month on the store plan. A regulated license is quoted by the team: never add it to the total.` },
     note: "Every step is from Placetta's registry with its agency page and the day it was read. A fee the agency doesn't publish stays open: never estimate it. Steps marked confirm aren't stated requirements: say who decides. Prepare each market's applications with prepare_application and that market's store_id.",
   };
 }

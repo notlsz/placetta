@@ -6,6 +6,11 @@ who charge per resolution), as he corrected it the same day: a new license is $1
 the agency's decision, never when the owner approves the filing (section "Outcome pricing" below). Every workspace that wasn't already a customer is on it. Customers from before keep
 their plans (grandfathered, at the end of this page).
 
+**The price ladder, the founder's decision of 2026-12-09:** "we cant just say all complex licenses are 999. some
+licenses cost thousands, some even more. maximize our business model / pricing to have repeatable demand." New licenses
+are priced by how hard they are, and the recurring parts are the store plan, the chain inclusion and a brand agreement
+(section "The price ladder" below). Terms version 2026-12-09 (`docs/LEGAL-CHANGES.md`).
+
 **Every cost and margin figure on this page is an estimate (est.).** The prices are the founder's. The code is the
 source of truth: `src/pricing.ts` (`SIMPLE`, `COMPLEX_LIST`, `SIMPLE_PRICE_ENV`), `supabase/functions/billing`
 (`license_quote`, `license_pay`, `plan_checkout`), migration `20261023120000_simple_pricing.sql`. The research behind
@@ -19,9 +24,14 @@ each number is in `docs/PRICING-RESEARCH.md`; how the team quotes it is in `docs
 | Store plan, monthly | $179 a store a month, month to month, cancel anytime (founder, 2026-10-23) | The same plan and inclusions. Charged monthly for every store, after the owner agrees to the renewal terms next to the button. Renews monthly at the same price; cancel anytime in Settings, Billing. Yearly saves $360 a store a year. No yearly renewal notice (the subscription is named `store_monthly`) |
 | What the store plan covers | Tracking every license and renewal date, renewal monitoring, rule-change alerts, the document vault, Odelia's chat, and every renewal Odelia files on her own | Included |
 | A new license, permit or registration | $149 (`SIMPLE.licenseOnApprovalUsd`), filed and tracked to a decision | On the agency's decision: when it's approved, or rejected for a reason that isn't Placetta's fault. Nothing if it's rejected because of Placetta's fault. The owner's approval only saves the card (outcome pricing, 2026-10-28; before it, $299 when the owner approved) |
-| A complex license | $999 (`SIMPLE.complexOnApprovalUsd`) | The same way. Only for the fixed list: liquor licenses, building plan review, import permits (`COMPLEX_LIST`) |
+| A complex license | $999 (`SIMPLE.complexOnApprovalUsd`) | The same way. Import permits, health plan checks, FDA, TTB and FinCEN registrations, massage, tattoo, lodging, veterinary and seller of travel licenses (`LADDER`, tier `complex`) |
+| A major license | $2,500 (`SIMPLE.majorUsd`) | When the owner approves the filing. Refunded in full if it's rejected because of Placetta's fault. Liquor and other alcohol licenses, building permits and building plan review, licensed trades (`LADDER`, tier `major`) |
+| A health or care license | $5,000 (`SIMPLE.careUsd`) | The same way as a major license. Pharmacy licenses, DEA registrations, child care, care home, home care and clinic licenses (tier `care`) |
+| A regulated license | Quoted by the team, from $10,000 a state (`SIMPLE.regulatedFromUsd`) | Never online: money transmitter, lending, gaming and cannabis licenses (tier `regulated`). Nothing is charged until the owner accepts the quote |
+| A protest or a hearing the agency calls | Quoted separately | Never part of a license's price |
 | A renewal the plan doesn't include | $99 | After a one-tap approval: on the saved card when there is one, else Stripe Checkout. "Doesn't include" means the renewal needs Placetta's team (a wet signature, mail only, or no route Odelia can use), or the store has no plan |
-| 10 or more stores on the store plan | Every new license included too | Nothing extra: the plan price only |
+| 10 or more stores on the store plan | Every $149 and $999 license included too | Nothing extra for those. A major or a health and care license is still charged (the database opens an `included` $0 charge for the others, migration `20261209180000_price_ladder.sql`) |
+| A brand agreement | From $25,000 a year (`SIMPLE.brandFromYearUsd`) | An order form both sides sign, by demo. The founder sets each one |
 | Never charged | Certificates staff earn themselves (food handler cards, food manager certificates) and inspections inside a permit | Tracked free (`NOT_CHARGED`) |
 | Plan preview | Free | Never |
 | Government, agency and notary fees | At cost, never marked up | Paid by the business to the agency, or passed through at cost |
@@ -100,6 +110,8 @@ invoice shows.
 | `STRIPE_PRICE_STORE_MONTHLY` | Placetta store plan, monthly, a store | $179.00 | monthly (interval count 1) |
 | `STRIPE_PRICE_LICENSE_ON_APPROVAL` | Placetta license, charged on the agency's decision | $149.00 | one time |
 | `STRIPE_PRICE_LICENSE_COMPLEX` | Placetta complex license, filed (the existing price, unchanged) | $999.00 | one time |
+| `STRIPE_PRICE_LICENSE_MAJOR` | Placetta major license (lookup key `placetta_license_major`, new 2026-12-09) | $2,500.00 | one time |
+| `STRIPE_PRICE_LICENSE_CARE` | Placetta health or care license (lookup key `placetta_license_care`, new 2026-12-09) | $5,000.00 | one time |
 
 The $149 price is new: lookup key `placetta_license_on_approval`. The $299 price from before (`placetta_license`,
 `STRIPE_PRICE_LICENSE`) is never charged again; archive it in Stripe once no Checkout for it is open. The complex
@@ -136,6 +148,8 @@ Inputs, as for the legacy plans below: team time $60 an hour loaded; Stripe 3.6%
 | Store plan monthly, a store for 12 months | $2,148 | $60 | $24 | 1.5 ($90) support and renewal review | $18, about 6 renewals Odelia files on her own at $3 each | $77.33 | $269 | 87% |
 | New license, each (outcome pricing) | $149 | $1 | $0.50 | the founder's estimate assumes Odelia files it on her own; team time is in the note below | $3 printing and postage | $5.36 | about $11 | about $138 profit, 93% |
 | Complex license, each | $999 | $5 | $1 | 5 ($300), plan check corrections, hearings, follow-ups | | $35.96 | $342 | 66% |
+| Major license, each (2026-12-09) | $2,500 | $10 | $2 | 10 ($600), `teamMinutes.major` | | $90 | $702 | 72% |
+| Health or care license, each (2026-12-09) | $5,000 | $15 | $2 | 15 ($900), `teamMinutes.care` | | $180 | $1,097 | 78% |
 | Renewal outside the plan, each | $99 | $0.50 | $0.50 | 0.5 ($30) | $3 | $3.56 | $38 | 62% |
 | Plan preview | $0 | under $0.10 (the registry, no model) | | | up to $5 a month of free Odelia allowance | | up to $5 a month | an acquisition cost |
 
@@ -326,3 +340,34 @@ A book weighted to plans sits above the target; one weighted to assisted filings
 module-heavy enterprise accounts sits below it. The levers, in order of effect (est.): fewer team hours an assisted
 filing (more portals automated), AI cost a location (saver mode and routing, `docs/AI_COSTS.md`), and ACH instead of
 cards on large yearly invoices.
+
+## The price ladder (2026-12-09)
+
+The founder's words: "we cant just say all complex licenses are 999. some licenses cost thousands, some even more.
+maximize our business model / pricing to have repeatable demand / business."
+
+| Step | Price | When it's charged | What's on it (`src/pricing.ts`, `LADDER`) |
+| --- | --- | --- | --- |
+| License | $149 | On the agency's decision (outcome pricing) | Everything not below |
+| Complex | $999 | On the agency's decision | Import permits, health plan checks, FDA, TTB and FinCEN registrations, massage, tattoo, lodging, veterinary and seller of travel licenses |
+| Major | $2,500 | When the owner approves the filing; refunded in full on Placetta's fault | Liquor and alcohol licenses, building permits and building plan review, licensed trades |
+| Health and care | $5,000 | The same as major | Pharmacy, DEA, child care, care home, home care and clinic licenses |
+| Regulated | Quoted, from $10,000 a state | Never online; the team quotes it | Money transmitter, lending, gaming, cannabis |
+
+Why the two top steps are paid when filed: the founder worried (2026-12-07) that pay-on-approval lets an owner walk away
+from a large charge; a refund on Placetta's fault keeps the outcome promise. Why the anchors: a permit expediter charges
+$2,000 to $7,500 to open one restaurant (PermitPlace), so a $2,500 liquor license or building permit sits at the low
+end of one opening's expediter fee. **The $5,000 health and care step and the $10,000 regulated floor have no public
+anchor yet (est.)**: no published fee for filing a pharmacy, child care or DEA application was found. The founder sets
+them; check them against the first quotes.
+
+Repeat revenue: the store plan is the subscription every store pays; at 10 stores the $149 and $999 licenses are
+included, which moves a chain's license spend into the plan; and a brand agreement (from $25,000 a year) puts every
+store of a brand or franchise on one yearly contract.
+
+The two new Stripe prices (`placetta_license_major`, `placetta_license_care`) are created by the founder in Stripe;
+until each exists, that step falls back to a team quote (`stripe_catalog.ts`).
+
+Typical opening, a restaurant in San José (`TYPICAL_OPENING`): 9 licenses × $149 + a food facility plan check at $999 +
+the building permit at $2,500 = $4,840, plus $1,788 for the first year of the store plan. Before the ladder it was
+$3,339 (9 × $149 + 2 × $999).

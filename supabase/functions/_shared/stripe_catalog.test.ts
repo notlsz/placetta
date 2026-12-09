@@ -159,8 +159,12 @@ Deno.test("billing health: today's live state, then after ensure", async () => {
   const none = await billingHealth(envOf({}), memStore(), URL_, { f: fakeStripe().f });
   assert(!none.ok && none.problems[0].includes("STRIPE_SECRET_KEY"));
 
-  // the live account today: payments on, prices there, no webhook, nothing stored
-  const s = fakeStripe({ prices: LIVE }), st = memStore(), env = envOf({ STRIPE_SECRET_KEY: "sk_live_x" });
+  // the live account today: payments on, prices there but the price ladder's two (2026-12-09), no webhook, nothing stored
+  const ladder = await billingHealth(envOf({ STRIPE_SECRET_KEY: "sk_live_x" }), memStore(), URL_, { f: fakeStripe({ prices: LIVE }).f });
+  assertEquals(ladder.prices.filter((p) => !p.ok).map((p) => p.lookup), ["placetta_license_major", "placetta_license_care"]);
+  assert(ladder.problems.some((p) => p.includes("placetta_license_major")) && ladder.problems.some((p) => p.includes("placetta_license_care")), ladder.problems.join("; "));
+  // once the founder makes them (one time, exactly $2,500 and $5,000)
+  const s = fakeStripe({ prices: [...LIVE, price("price_maj", "placetta_license_major", 250000), price("price_care", "placetta_license_care", 500000)] }), st = memStore(), env = envOf({ STRIPE_SECRET_KEY: "sk_live_x" });
   const before = await billingHealth(env, st, URL_, { f: s.f });
   assert(!before.ok);
   assertEquals(before.key, { set: true, mode: "live" });
