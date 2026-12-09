@@ -23983,5 +23983,25 @@
   "found": true,
   "sha256": "061bb6884a9830ec",
   "context": "ss team using code notes share print place of assembly certificate of operation a place of assembly certificate of operation (paco) is required for premises where 75 or more members of the public gather indoors or 200 or more gather outdoors, for religious, recreational, educational, political, or social purposes, or to"
+ },
+ {
+  "id": "nc-ncg18",
+  "read": "https://deq.nc.gov/energy-mineral-and-land-resources/stormwater/npdes-general-permits/ncg180000-fact-sheet-2024/open",
+  "quote": "establishments primarily engaged in the manufacture of Furniture and Fixtures",
+  "checked": "2026-12-08",
+  "method": "curl",
+  "found": true,
+  "sha256": "169d2ed7a8905a08",
+  "context": "o all owners or operators of stormwater point source discharges associated with establishments primarily engaged in the manufacture of furniture and fixtures [ standard industrial classification sic) major group 25] and wood kitchen cabi"
+ },
+ {
+  "id": "kind:ca-carb-composite",
+  "read": "https://ww2.arb.ca.gov/sites/default/files/classic/toxics/compwood/fabricatorfacts.pdf",
+  "quote": "Fabricators must label all finished goods produced for the California market to indicate they are made with complying products.",
+  "checked": "2026-12-08",
+  "method": "curl",
+  "found": true,
+  "sha256": "9d593fdf3ccd2a9e",
+  "context": "limits and to keep records. what are the labeling requirements for fabricators? fabricators must label all finished goods produced for the california market to indicate they are made with complying products. the label shall be applied as a stamp, tag, sticker, or bar code on every finis"
  }
 ]
