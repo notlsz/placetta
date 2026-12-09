@@ -51,10 +51,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
-- Home kitchens abroad (2026-12-09): a home bakery outside the US still gets a bakery's plan, premises steps
-  included, since each country registers food made at home its own way and none of their pages was read for it yet.
-  Read one country's own page a run and give its home food step with its sentence, as the US one does (`homeKitchen`,
-  src/plan/preview.ts).
+- Homes abroad (2026-12-09): a home bakery or a business run from home outside the US still gets the plan of one in
+  a shop or office, premises steps included (a freelancer in London gets business rates, fire safety, planning and
+  signage; in Berlin a building permit and a sign permit; in Toronto a building permit), since each country treats a
+  business at home its own way and none of their pages was read for it yet. Read one country's own page a run and give
+  its home step with its sentence, as the US ones do (`atHome`, src/plan/preview.ts).
 - Registry proposals from research (since 2026-12-07, src/licenses/propose.ts): when Odelia researches a licence in a
   place the library doesn't hold, each sentence she read on the agency's own page goes to the network as a proposal, and
   the nightly Quality run lists the ones the library doesn't cite yet in the issue "Registry proposals from research".
@@ -254,6 +255,41 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a freelancer or a consultant working from home in the US gets a home occupation step, not a commercial space's building permit, certificate of occupancy and sign permit
+
+Run for six ways to say a business run from the owner's own home ("Freelance graphic designer working from home",
+"Home-based consulting business", "Bookkeeping from home", "Online store run from my apartment", "Home daycare",
+"在家办公的设计工作室") at 29 US and 51 world places, every US plan was a storefront's: Houston's buildout permit, certificate of
+occupancy and sign permit, the District's building permit and certificate of occupancy, Denver's commercial zoning
+permit and a building permit, New York's alteration, certificate of occupancy and sign permits. Houston's own document
+(houstonpermittingcenter.org, read today) says "All commercial properties in the City of Houston are required to obtain
+and display a Certificate of Occupancy"; a home is not one. The home kitchen fix of the same day read only a home that
+makes food, so it now reads any business run from home (`atHome`, src/plan/preview.ts, which `homeKitchen` became:
+"working from home", "home-based", "run out of my house", 在家办公, 居家经营), and a business run from home in the US gets the
+home kitchen's plan without its food step: the commercial space's own steps leave (`HOME_LEFT_OUT`,
+src/forms/registry.ts, the need now named `home`) and so do the buildout, the sign and the "also" items a home has no
+use for (the ADA access review, the music licence). In their place comes one home occupation step. Four places' own
+pages name it, each read today and quoted on the row: Denver's zoning permit for a home occupation (a home office or a
+daycare alike), the City of Miami's accessory use for a home office ("If you will be using a home office, you will be
+applying for an "accessory of use" rather than a certificate of use"), Fairfax County's home-based business permit (PLUS
+portal, $140, a Board of Zoning Appeals special permit where customers come) and the District's Home Occupation Permit
+("A Home Occupation Permit (HOP) is required for operating a business from your home", before the business license).
+Elsewhere the row says that many cities set rules for a business in a home and some ask for a permit, and names the city
+Odelia confirms with; where the library has no city license (Detroit), the local license row names the home occupation
+permit instead of a second row. Home-based care or health services, in-home tutoring, a home cleaning or inspection
+company, Home Depot and "away from home" pet sitting stay as they were. Measured: all 174 US plans changed, 366 rows
+left (building and buildout permits 168, certificates of occupancy, use or zoning 150, sign permits 42, San Jose's fire
+systems review 6) and 168 came in (the home occupation step; Detroit's 6 carry it on the local license row); the ADA
+access review and the music licence left all 174 plans' "also" lists. The six home food wordings' 174 US plans gain only
+the home occupation step. The 306 plans abroad, 1,280 plans for 16 other kinds at the same 80 places, the 76 accuracy
+cases' whole plans and every guide page (15,855 files, byte for byte) are identical. Odelia's own search of the library
+(`find_official_forms`, src/live.ts) leaves out the same forms. Tested: `test:lessons` (three "home business:"
+properties: 8 of 24 wordings, 16 of 16 plans and 4 of 4 named permits fail on the home kitchen fix alone), the mutation
+suite's home check, now also for a shop or service "run from my own home" (`src/qa/mutate.ts`; the eval fixtures' 16
+non-food and 52 food home cases all fail without this fix), `scripts/live-bugs-test.ts`, `scripts/plan-test.ts`,
+`scripts/edge-test.ts`, `scripts/registry-test.ts`, `scripts/eval/accuracy.ts`, the whole edge finder and the
+jurisdiction sweep with its baseline (5,170 plans, every property holds). Abroad is open work.
 
 ### 2026-12-09: a home baker or a cottage food business in the US gets the state's home food step, not a restaurant's building, occupancy and food permits
 

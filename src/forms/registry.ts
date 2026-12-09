@@ -56,7 +56,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
-  homeKitchen?: boolean;   // food made in the owner's own home kitchen in the US (cottage food): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
+  home?: boolean;   // run from the owner's own home in the US (a home bakery, cottage food, a freelancer working from home): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
   nonprofit?: boolean; partnership?: boolean; llp?: boolean; professional?: boolean; benefit?: boolean };   // the kind of company (src/forms/entityKinds.ts): a nonprofit corporation, a limited partnership, an LLP, a professional LLC or corporation, a benefit corporation   // foreignOwned: a US company (formed in a US state) that a person or company outside the US owns 25% or more of (Form 5472; foreignEntity is a company formed abroad)   // corp: the company is (or will be) a corporation, not an LLC (src/forms/entities.ts)   // terrace: tables and chairs outside on the street (a pavement licence, a terrasse, a Sondernutzung)   // furniture: wood goods, upholstered furniture, clothing storage units (src/forms/furniture.ts)   // reference: listed in the library and answers, never added to a plan
@@ -843,14 +843,16 @@ export const FIXED_PREMISES = new Set([
   "mx-qro-uso-suelo", "mx-tij-uso-suelo", "mx-pue-uso-suelo",
 ]);
 for (const f of FORMS) if (FIXED_PREMISES.has(f.id) && !f.unless?.includes("mobile")) f.unless = [...(f.unless ?? []), "mobile"];
-/** The US steps of FIXED_PREMISES. A food business run from the owner's own home kitchen in the US is made and sold under
- *  the state's home food rules (a cottage food law): Texas's page says a local health department "may NOT regulate the
- *  production of food at a cottage food production operation", so a commercial building's certificate of occupancy, use
- *  and lease steps leave its plan. Abroad a home kitchen is registered by each country's own rules, so nothing there
- *  changes yet (docs/FLOW-RUNS.md, open work). test:lessons checks that this is every US step of FIXED_PREMISES. */
+/** The US steps of FIXED_PREMISES, left out of the plan of a business run from the owner's own home in the US. A home
+ *  kitchen's food is made and sold under the state's home food rules (a cottage food law): Texas's page says a local
+ *  health department "may NOT regulate the production of food at a cottage food production operation". A commercial
+ *  space's certificate of occupancy is for a commercial building: Houston's says "All commercial properties in the City
+ *  of Houston are required to obtain and display a Certificate of Occupancy". Abroad a business at home is registered by
+ *  each country's own rules, so nothing there changes yet (docs/FLOW-RUNS.md, open work). test:lessons checks that this
+ *  is every US step of FIXED_PREMISES. */
 export const HOME_LEFT_OUT = new Set(["nyc-co", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co",
   "pal-occupancy", "rock-occupancy", "phx-co", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
-for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("homeKitchen")) f.unless = [...(f.unless ?? []), "homeKitchen"];
+for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("home")) f.unless = [...(f.unless ?? []), "home"];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
 {

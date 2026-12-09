@@ -5988,9 +5988,33 @@ the plan that a vehicle has no premises; nothing said that a home kitchen isn't 
 
 **Rules.**
 - Where the food is made is read alongside what it is: food made in the owner's own home kitchen in the US
-  (`homeKitchen`) gets the state's home food step in place of a commercial kitchen's permits, and the building's own
+  (`atHome` with `dealsInFood`) gets the state's home food step in place of a commercial kitchen's permits, and the building's own
   steps leave its plan (`HOME_LEFT_OUT`, every US step of `FIXED_PREMISES`, read through the plans by `test:lessons`).
 - A word that names a home but not the owner's kitchen (a nursing or funeral home, home goods, a home kitchen supply
   store, "my home town") stays as it was, and each such word is a case in the "home kitchen:" properties.
 - Abroad nothing changes until a country's own page is read: a step left out of a plan needs the agency's own sentence,
   as the Texas one has.
+
+## 2026-12-09: a freelancer working from home was told to get a certificate of occupancy for a commercial space
+
+**What happened.** Planned for a freelance graphic designer working from home, a home-based consultant, bookkeeping
+from home or 在家办公的设计工作室, Odelia listed a storefront's steps at every one of 29 US places: Houston's buildout permit,
+certificate of occupancy and sign permit, the District's building permit and certificate of occupancy, New York's
+alteration and sign permits. Houston's own document says the certificate is for "All commercial properties in the City
+of Houston", and the District's page says a business run from a home takes a Home Occupation Permit instead. The home
+kitchen fix, shipped the same day, had read the same words for a home bakery only.
+
+**Why.** The home kitchen fix asked one question (is the food made at home?) where the plan needed two: where the
+business is run, and whether it makes food. A rule found for one kind of business was written as that kind's rule,
+so every other business in the same place kept the bug.
+
+**Rules.**
+- Where a business is run is read once, for every kind (`atHome`, src/plan/preview.ts): a business run from the
+  owner's own home in the US leaves out a commercial space's building, occupancy, use and sign steps (`HOME_LEFT_OUT`)
+  and gets a home occupation step, by name and with its page where the city's own page names it (`HOME_PERMIT`), and
+  food made there gets the home food step besides.
+- When a fix teaches the plan a fact about a place (a vehicle, a home), run it for kinds beyond the one that showed
+  the bug before calling it done: here six non-food wordings at 29 places, the run that found this.
+- A word that names a home but not the owner's place of business (home-based care, Home Depot, in-home tutoring, a
+  home cleaning or inspection company, "away from home") stays as it was, and each is a case in the "home business:"
+  properties.

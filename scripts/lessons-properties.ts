@@ -17,7 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT } from "../src/forms/registry";
-import { dealsInFood, homeKitchen, mobileFood, previewPlan } from "../src/plan/preview";
+import { atHome, dealsInFood, mobileFood, previewPlan } from "../src/plan/preview";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
@@ -1374,7 +1374,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
       "Homebakery", "Home-based cake business", "Microenterprise home kitchen operation"].map(w => [w, true] as const),
     ...["Home goods store", "Home decor shop", "Home health care", "Restaurant", "Bakery", "Southern home cooking restaurant", "Homemade pasta shop", "Nursing home kitchen",
       "Funeral home catering", "Home kitchen supply store", "Home kitchen remodeling", "Tiny home builder", "Bakery in my home town", "Home Depot", "Open home bakery tour"].map(w => [w, false] as const),
-  ], ([w, yes]) => (homeKitchen(w) && dealsInFood(w)) === yes || `"${w}" read as ${yes ? "not made at home" : "made at home"}`);
+  ], ([w, yes]) => (atHome(w) && dealsInFood(w)) === yes || `"${w}" read as ${yes ? "not made at home" : "made at home"}`);
 
   // HOME_LEFT_OUT is every US step of FIXED_PREMISES, read through the plans themselves: each of FIXED_PREMISES is in a
   // restaurant's or a bar's plan somewhere, and it's in HOME_LEFT_OUT exactly when that place is in the US.
@@ -1404,6 +1404,37 @@ forEvery("documents: an employer registration is about staff, the employer ident
     });
   forEvery("home kitchen: abroad, where each country registers a home kitchen its own way, a home bakery's plan gets no US home food step", ABROAD.slice(0, 12), where =>
     !rowIds("Home bakery", where).includes("pv-g-home-food") || `Home bakery in ${where} got the US home food step`);
+}
+
+// A freelancer working from home was told to get a buildout permit, a certificate of occupancy and a sign permit (LESSONS
+// 2026-12-09 "a freelancer working from home was told to get a certificate of occupancy for a commercial space"): a
+// business run from the owner's own home in the US has no commercial space; its city's home occupation rules apply.
+{
+  forEvery("home business: a freelancer working from home, a home-based consultant or 在家办公 is run from home; home-based care, Home Depot or in-home tutoring is not", [
+    ...["Freelance graphic designer working from home", "Online store run from my apartment", "Home-based consulting business", "Bookkeeping from home", "Home daycare",
+      "Home-based child care", "Tutoring out of my house", "在家办公的设计工作室", "居家经营网店", "Etsy shop run from home", "Photographer working out of my home"].map(w => [w, true] as const),
+    ...["Home-based care agency", "Home-based health services", "Home goods store", "Home health care", "Furniture from Home Depot", "Home improvement store",
+      "Home cleaning service", "Nursing home", "In-home tutoring", "Home inspection company", "Bakery in my home town", "Away from home pet sitting", "Consulting business"].map(w => [w, false] as const),
+  ], ([w, yes]) => atHome(w) === yes || `"${w}" read as ${yes ? "not run from home" : "run from home"}`);
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps;
+  const SPACE = /(?:^|-)(?:building|buildout|building-ti|building-final|occupancy|dob-alt|ladbs|construction|sign|co|cu|zoning|nonrup|formula-retail)$/;
+  forEvery("home business: a US business run from home has no commercial space's building, occupancy or sign step, and has a home occupation step; the same business in an office keeps them",
+    ["Houston, TX", "Dallas, TX", "New York, NY", "San Jose, CA", "Los Angeles, CA", "San Francisco, CA", "Chicago, IL", "Boston, MA", "Washington, DC", "Miami, FL", "Denver, CO",
+      "Phoenix, AZ", "Fairfax, VA", "Jersey City, NJ", "Seattle, WA", "Detroit, MI"].map((where, i) => [["Home-based consulting business", "Freelance graphic designer working from home", "在家办公的设计工作室"][i % 3], where] as const),
+    ([what, where]) => {
+      const plan = ids(what, where), h = plan.map(a => a.official ?? a.id), office = ids("Consulting business", where).map(a => a.official ?? a.id);
+      const bad = h.filter(x => HOME_LEFT_OUT.has(x) || SPACE.test(x));
+      // its own row, or (Detroit, where the library has no city license) the local license row that names it
+      const step = plan.some(a => a.id === "pv-g-home-occupation" || a.id === "pv-g-local-license" && /home occupation/.test(a.name.en));
+      return (!bad.length && step && office.some(x => HOME_LEFT_OUT.has(x) || SPACE.test(x))) ||
+        `${what} in ${where}: ${bad.join(" ") || (step ? "an office there keeps none" : "no home occupation step")}`;
+    });
+  // Denver's, Miami's, Fairfax County's and the District's own pages name the permit a business at home takes
+  forEvery("home business: where the city's page names its home permit (Denver, Miami, Fairfax County, DC), a business run from home gets it by name, with that page", [
+    ["Denver, CO", "denvergov.org"], ["Miami, FL", "miami.gov"], ["Fairfax, VA", "fairfaxcounty.gov"], ["Washington, DC", "dob.dc.gov"]] as const, ([where, host]) => {
+    const a = ids("Home-based consulting business", where).find(x => x.id === "pv-g-home-occupation");
+    return (!!a && !/if your city asks/.test(a.name.en) && JSON.stringify(a).includes(host)) || `${where}: ${a ? a.name.en : "no home occupation step"}`;
+  });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
