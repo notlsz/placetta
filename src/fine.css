@@ -475,11 +475,8 @@ dl.hq-tot small::before { content: "("; } dl.hq-tot small::after { content: ")";
 @media (pointer: coarse) {
   :where(main) :where(button.lnk, a.lnk) { position: relative; }
   main button.lnk::after, main a.lnk::after { content: ""; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
-  /* Two places stack targets closer than that, so a thumb's square is shared: Work's four links (21px apart, one per
-     line on a phone) and Home's two status lines (the permit that came in, what she's working on: 25px apart). Each
-     is a 44px row there. */
-  .wk-trust { row-gap: 0; }
-  .wk-trust .lnk { min-height: 44px; }
+  /* Home's two status lines (the permit that came in, what she's working on: 25px apart) stack targets closer than
+     that, so a thumb's square is shared: each is a 44px row there. */
   .page.home.simple-home > .win, .page.home.simple-home > .hm-now { min-height: 44px; align-items: center; }
 }
 @media (max-width: 700px) {
@@ -615,8 +612,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 
 /* Work's overview (Dec 5, after the Claude app's task list): the filters, then one row per task with where it stands
    on the right, on the same line as its title; a row opens to the task's own card */
-.page.odelia .work .wv-views { margin: 4px 0 18px; }
-.page.odelia .work .wv-views + .sec { margin-top: 6px; }
 .page.odelia .work .wv-list { padding: 0; gap: 0; border-radius: 0; background: none; box-shadow: none; }
 .wv-row + .wv-row, .wv-list > .row + .row { box-shadow: inset 0 1px 0 var(--line); }
 .page.odelia .work .wv-list > li.row { padding-inline: 0; border-radius: 0; }
@@ -651,7 +646,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .fin-float { position: absolute; inset: 0; pointer-events: none; }
 /* eight small screens around the start, as Claude's finances opens: white cards, a little turned, some running off the
    edge; each is an illustration and says so under the button */
-.page.fin.fin-intro { max-width: none; padding-left: 0; padding-right: 0; min-height: max(900px, 92vh); }
+.page.fin.fin-intro { max-width: none; padding-left: 0; padding-right: 0; min-height: max(700px, 100dvh); }
+/* The start fills the screen above the chat bar, and the cards keep out of the bar's room (the page's own 170px at its
+   foot), so none of them sits half under it at any height. Every card is whole: one 12px past the sidebar or the
+   window's edge read as a clipping fault, not as a card running off (Dec 9). */
+.fin-intro .fin-float { bottom: 170px; }
 .fin-intro .fin-hero { margin-top: 110px; }
 @media (max-width: 860px) { .fin-intro .fin-hero { margin-top: 0; } }
 .fin-c { position: absolute; display: flex; flex-direction: column; gap: 8px; width: 236px; padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .06), 0 10px 32px rgba(var(--e), .08); font-size: 13px; color: var(--ink2); }
@@ -700,12 +699,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .fin-c1 { top: 26px; left: 3%; width: 262px; transform: rotate(-3deg); }
 .fin-c2 { top: 10px; left: 50%; width: 224px; gap: 6px; transform: translateX(-50%) rotate(2deg); }
 .fin-c3 { top: 14px; right: 2%; width: 276px; transform: rotate(3deg); }
-.fin-c4 { top: 300px; left: -1.5%; width: 246px; transform: rotate(-3deg); }
-.fin-c5 { top: 352px; right: -2%; width: 214px; transform: rotate(4deg); }
+/* the two at the sides sit level with the start, wherever the screen's height puts it (its middle is 83px below the
+   cards' layer's: the page's 56px top and the start's 110px margin, halved) */
+.fin-c4 { top: calc(50% - 54px); left: 1.5%; width: 246px; transform: rotate(-3deg); }
+.fin-c5 { top: calc(50% + 3px); right: 1.5%; width: 214px; transform: rotate(4deg); }
 .fin-c6 { bottom: 22px; left: 4%; transform: rotate(-2deg); }
 .fin-c7 { bottom: 8px; left: 50%; width: 228px; transform: translateX(-50%) rotate(-1.5deg); }
 .fin-c8 { bottom: 34px; right: 3%; width: 222px; transform: rotate(4deg); }
 @media (max-width: 1240px) { .fin-c4, .fin-c5 { display: none; } }
+/* the three along the foot only where they clear the two at the sides and the start's last line */
+@media (max-height: 1149px) { .fin-c6, .fin-c7, .fin-c8 { display: none; } }
 @media (max-width: 1060px) { .fin-c2, .fin-c7 { display: none; } }
 /* narrow: two of the cards sit under the start, straight, so a phone sees what Odelia reads too */
 @media (max-width: 860px) {

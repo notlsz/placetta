@@ -297,6 +297,14 @@
     "source": "https://nyc-business.nyc.gov/nycbusiness/business-services/initiatives/outdoor-dining",
     "quote": "Eligible food service establishments may apply for outdoor dining in the roadway, sidewalk, or both.",
     "note": "Added 2026-12-06: a restaurant's plan names New York's Dining Out NYC permit as something it may also need, with its condition (\"if you seat customers outside\"), since 68bc1e897. The case was written before that line existed."
+   },
+   {
+    "id": "life-assembly",
+    "group": "also",
+    "verified": true,
+    "source": "https://www.nyc.gov/site/buildings/property-or-business-owner/place-of-assembly-certificate-of-operation.page",
+    "quote": "A Place of Assembly Certificate of Operation (PACO) is required for premises where 75 or more members of the public gather indoors",
+    "note": "Added 2026-12-09: a restaurant's plan in New York City names DOB's Place of Assembly Certificate of Operation as something it may also need, with its count (\"if 75 or more people can eat or drink inside at once\"). The case was written before that line existed."
    }
   ],
   "mustNot": [
