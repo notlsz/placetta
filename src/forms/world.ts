@@ -600,6 +600,20 @@ const holdsCountry = (n: string) => { const k = countryNamed(n), hit = k && k.co
 const holding = () => HOLDING ??= KNOWN_TOWNS.filter(t => t.names.some(n => (MAIN_CITY_WORDS.test(n) && MAIN_SELF[n] !== t.state) || STATES.some(s => s.code !== t.state && s.names.test(n)) || holdsCountry(n))
   || [...insideAll().values()].some(l => l.includes(t))).sort((a, b) => longest(b) - longest(a));
 const heldNamed = (text: string) => (HELD_NAMED ??= anyNamed(holding()))(text);
+/** Towns of their own abroad whose names hold a listed city's: each has its own council and its own licences, so none of
+ *  the bigger city's steps apply. Until 2026-12-09 (bug hunt) the Miami Beach fix above read towns out only in the US:
+ *  North Vancouver and West Vancouver (their own district and city councils, cnv.org, dnv.org, westvancouver.ca) took
+ *  the City of Vancouver's business licence, North Sydney (its own council, northsydney.nsw.gov.au) the City of
+ *  Sydney's food notification and Frankfurt (Oder) (Brandenburg, frankfurt-oder.de) Frankfurt am Main's building office.
+ *  state: the province or state the town is in, for its own steps. A district inside the city ("North York", "Hamburg-
+ *  Harburg", "North Shore, Auckland") isn't a town of its own and still reads as the city. */
+const TOWNS_ABROAD: { en: string; country: string; state?: string; names: string[] }[] = [
+  { en: "North Vancouver", country: "CA", state: "CA-BC", names: ["north vancouver", "北温哥华", "北温"] },
+  { en: "West Vancouver", country: "CA", state: "CA-BC", names: ["west vancouver", "西温哥华"] },
+  { en: "North Sydney", country: "AU", state: "AU-NSW", names: ["north sydney", "北悉尼"] },
+  { en: "Frankfurt (Oder)", country: "DE", names: ["frankfurt (oder)", "frankfurt an der oder", "frankfurt/oder", "frankfurt / oder", "frankfurt oder", "奥得河畔法兰克福"] },
+];
+const ABROAD_NAMED = anyNamed(TOWNS_ABROAD.map(t => ({ en: t.en, state: t.country, names: t.names })));
 /** Georgia the country, which shares its name with a US state: by its cities, its Chinese name, or said outright. */
 const GEORGIA_THE_COUNTRY = /\btbilisi\b|\bbatumi\b|\bkutaisi\b|republic of georgia|georgia \(country\)|格鲁吉亚|第比利斯/i;
 /** A country the registry has no forms for, as the registry names countries. Its code never joins the place's codes
@@ -652,9 +666,10 @@ export function worldPlaces(place: string): Place {
   // "München" and "Århus" matched nothing and were planned as US addresses.) Where one name sits inside another
   // (柏林 in 都柏林, 尼斯 in 威尼斯), the longest name that matches wins; ties keep the list's order.
   // a town of its own whose name holds the city's is read out first ("Miami Beach" isn't Miami: KNOWN_TOWNS above)
-  const townIn = insideNamed(w);
+  const townIn = insideNamed(w), abroadIn = !usState && ABROAD_NAMED(w);
   const reach = (x: City) => {
     let v = w; if (townIn) for (const t of insideOf(x)) if (!saidSt || t.state === saidSt) for (const nm of [...t.names].sort((a, b) => b.length - a.length)) v = drop(v, nm);
+    if (abroadIn && x.country !== "US") for (const t of TOWNS_ABROAD) if (t.country === x.country) for (const nm of [...t.names].sort((a, b) => b.length - a.length)) v = drop(v, nm);
     let n = 0; for (const a of plainAliases(x)) if (a.length > n && has(v, a)) n = a.length; return n;
   };
   const hits = CITIES.filter(x => !usState || x.country === "US").map(x => [x, reach(x)] as const).filter(h => h[1] > 0).sort((a, b) => b[1] - a[1]).map(h => h[0]);
@@ -665,7 +680,9 @@ export function worldPlaces(place: string): Place {
   const away = (x: City) => {
     if (usState) return false;
     let rest = w;
-    for (const a of plainAliases(x)) if (has(rest, a)) rest = rest.split(a).join(" ");
+    // the city's name leaves a part behind, so a province's code after it is still a part of its own: until 2026-12-09
+    // (bug hunt) "London, ON" was planned in England, "Paris, ON" in France and "Sydney, NS" in New South Wales
+    for (const a of plainAliases(x)) if (has(rest, a)) rest = rest.split(a).join(" \u0001 ");
     const k = namedIn(rest);
     return !!k && k.code !== x.country && !(k.code === "MO" && x.country === "MAC") && !(k.code === "CN" && ["HK", "MAC", "TW"].includes(x.country));
   };
@@ -684,7 +701,10 @@ export function worldPlaces(place: string): Place {
   // before the country is: until 2026-12-09 "a business in West Jordan" (Utah) was planned in Jordan.
   const held = city || !heldNamed(w) ? undefined : holding().find(t => (!saidSt || t.state === saidSt) && t.names.some(n => has(w, n)));
   const cw = held ? held.names.reduce((v, n) => drop(v, n), w) : w;
-  const country = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : namedIn(cw) ?? COUNTRIES.find(x => x.code !== "US" && x.names.test(cw)) ?? elsewhere(cw));
+  const country0 = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : namedIn(cw) ?? COUNTRIES.find(x => x.code !== "US" && x.names.test(cw)) ?? elsewhere(cw));
+  // with no city read, a town abroad (TOWNS_ABROAD) is in its own country, unless the place names another one
+  const abroad = city || !abroadIn ? undefined : TOWNS_ABROAD.find(t => (!country0 || country0.code === t.country) && t.names.some(n => has(w, n)));
+  const country = country0 ?? (abroad ? COUNTRIES.find(x => x.code === abroad.country) ?? elsewhere(abroad.en) : undefined);
   const town = country && country.code !== "US" ? undefined : held;
   // a state's name inside a town's ("Hawaiian Gardens", "Virginia, MN", "Nevada City, CA") isn't that state: where the
   // place says its state, no other state's name counts, and the town's own name is read out first
@@ -694,6 +714,7 @@ export function worldPlaces(place: string): Place {
   if (country && !notHeld(country.code)) codes.push(country.code);
   if (country && EU_MEMBERS.includes(country.code)) codes.push("EU");
   if (city?.state) codes.push(city.state);
+  if (abroad?.state && country?.code === abroad.country && !codes.includes(abroad.state)) codes.push(abroad.state);
   for (const s of STATES) if ((!saidSt || s.code === saidSt) && s.names.test(stateText) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
   if (town && !codes.includes(town.state)) codes.push(town.state);
   if (city) codes.push(city.code);

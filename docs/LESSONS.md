@@ -6516,3 +6516,25 @@ fact about the premises even where the words name a restaurant or a shop.
   home only when the words name no premises; "from my home", "working from home" and 在家 count always.
 - A food word list is read against how Chinese restaurants name themselves (菜馆, 饭馆, 酒楼, 酒家, 大排档), not only
   against 餐 and 食. Open: 饭店 also means a hotel in mainland usage; in the US it is read as a restaurant.
+
+## 2026-12-09: North Vancouver was given the City of Vancouver's steps, and "London, ON" was planned in England (bug hunt)
+
+**What happened.** The bug hunt took the Miami Beach fix (a913a8ab1) and looked for the same mistake abroad. The fix
+read towns out of a city's name only from the US town table, so a town abroad whose name holds a listed city's was still
+planned as that city: North Vancouver and West Vancouver (their own councils) got the City of Vancouver's business
+licence and Vancouver Coastal Health's plan review, North Sydney (its own council) the City of Sydney's food
+notification, and Frankfurt (Oder), in Brandenburg, Frankfurt am Main's Ordnungsamt and building office. Separately, a
+province's code after a listed city's name was never read: "London, ON" was planned in England, "Paris, ON" in France
+and "Sydney, NS" in New South Wales, though "London, Ontario" already read as Canada.
+
+**Why.** `insideOf` is built from `KNOWN_TOWNS`, which holds US towns only, so nothing abroad was ever read out of a
+city's name. And `away` took the city's name out of the place with a space, which left the province's code as the only
+part, and `namedIn` reads a province's code only as a part beside another part (so "ON" inside a word never counts).
+
+**Rules.**
+- A town of its own abroad whose name holds a listed city's is listed in `TOWNS_ABROAD` (src/forms/world.ts) with its
+  country and province, and read out of the place before any city is: it gets its country's and province's steps and
+  none of the city's. A district inside the city ("North York", "Hamburg-Harburg", "North Shore, Auckland") is not a
+  town of its own and stays the city's.
+- Taking a city's name out of a place leaves a part behind, so what follows it is still read as a part of its own.
+- A fix for how one country's places are read is checked abroad too, the same day.

@@ -1668,6 +1668,27 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([what, where]) => { const h = ids(what, where); return (!h.includes("pv-g-home-food") && !h.includes("pv-g-home-occupation") && h.some(x => /health|food-permit|-fse$|food-dealer/.test(x))) || `${what} in ${where}: ${h.join(" ")}`; });
 }
 
+// The same mistake abroad (bug hunt 2026-12-09, LESSONS "North Vancouver was given the City of Vancouver's steps"): the
+// Miami Beach fix read towns out of a city's name only in the US, so North Vancouver and West Vancouver took the City of
+// Vancouver's business licence, North Sydney the City of Sydney's food notification and Frankfurt (Oder) Frankfurt am
+// Main's building office; and a province's code after a city's name was never read, so "London, ON" was planned in
+// England, "Paris, ON" in France and "Sydney, NS" in New South Wales.
+{
+  forEvery("towns abroad: a town of its own whose name holds a listed city's is read in its own country and province, never as that city",
+    [["North Vancouver", "CA", "CA-BC"], ["North Vancouver, BC", "CA", "CA-BC"], ["West Vancouver", "CA", "CA-BC"], ["West Vancouver, British Columbia", "CA", "CA-BC"], ["北温哥华", "CA", "CA-BC"], ["西温哥华", "CA", "CA-BC"], ["北温", "CA", "CA-BC"],
+      ["North Sydney", "AU", "AU-NSW"], ["North Sydney, NSW", "AU", "AU-NSW"], ["北悉尼", "AU", "AU-NSW"], ["Frankfurt (Oder)", "DE", "EU"], ["Frankfurt an der Oder", "DE", "EU"], ["Frankfurt/Oder", "DE", "EU"]] as const,
+    ([x, k, st]) => { const w = worldPlaces(x), codes = placesOf(x); return (!w.city && w.country?.code === k && codes.includes(k) && codes.includes(st)) || `${x}: ${codes.join(",")}${w.city ? " read as " + w.city.en : ""}`; });
+  forEvery("towns abroad: the city itself and its own districts still read as the city",
+    [["Vancouver", "CA-VAN"], ["Vancouver, BC", "CA-VAN"], ["温哥华", "CA-VAN"], ["Sydney", "AU-SYD"], ["Sydney, NSW", "AU-SYD"], ["Frankfurt", "DE-FRA"], ["Frankfurt am Main", "DE-FRA"], ["Frankfurt (Main)", "DE-FRA"], ["North York", "CA-TOR"], ["Hamburg-Harburg", "DE-HAM"], ["North Shore, Auckland", "NZ-AKL"]] as const,
+    ([x, code]) => placesOf(x).includes(code) || `${x}: ${placesOf(x).join(",")}`);
+  forEvery("towns abroad: a province's or state's code after a city's name is that province's country, not the city of that name elsewhere",
+    [["London, ON", "CA"], ["Paris, ON", "CA"], ["Sydney, NS", "CA"], ["Cambridge, ON", "CA"], ["London, Ontario", "CA"], ["Melbourne, VIC", "AU"], ["Toronto, ON", "CA"], ["Sydney, NSW", "AU"], ["London", "GB"], ["Paris", "FR"]] as const,
+    ([x, k]) => { const w = worldPlaces(x); return (w.country?.code === k && placesOf(x).includes(k)) || `${x}: ${w.country?.code ?? "-"} ${placesOf(x).join(",")}`; });
+  forEvery("towns abroad: a US address with a state's code is still in that state",
+    ["London, KY", "Paris, TX", "Perth, WA", "Valencia, CA", "Dublin, OH", "Melbourne, FL", "Sydney, OH", "Vancouver, WA", "North Vancouver, WA"] as const,
+    x => { const w = worldPlaces(x); return ((!w.country || w.country.code === "US") && !w.city?.country?.match(/^(GB|FR|AU|CA|IE|ES)$/)) || `${x}: ${w.country?.code} ${w.city?.en}`; });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
