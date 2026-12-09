@@ -98,9 +98,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
-- Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read: 58 forms on 2026-12-05 ("每年更新。",
-  "有效期 5 年。", "每年续期；所有证书于 12 月 31 日到期。" and the like). Nothing shows, because the calendar reads the English
-  line first; teach the reader each shape with its property, a few shapes a run, until every form's two lines agree.
+- Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read the way it reads the English line: 41
+  forms on 2026-12-09, from 60 (three shapes taught that day: a term with its fee or verb, "每年续期（35 美元）。", "每年认证。",
+  "每两年续期一次（10 美元）。", "每 12 个月一次。"; "有效期 5 年。"; and the day every licence runs out, "每年续期；执照于 3 月 31 日
+  到期。"). Little shows, because the plan and the report read the English line and the calendar after an approval
+  reads it first (src/finish.ts falls back to the Chinese line only when the English one reads as nothing); teach the reader each shape with its
+  property, a few shapes a run, until every form's two lines agree. `test:lessons` fails if the count rises above 41;
+  lower the number there as shapes are taught. Left: "自签发之日起…" (from the issue date), "…日前缴费/续期" after "每年续期，"
+  (due by a day), "有效期为 1 月 1 日至 12 月 31 日" (runs to a day), and the single lines the property's failure would
+  list. Two of the 41 are English lines that read as nothing while the Chinese reads: ten Hong Kong food permits say
+  "1 year" / "有效期1年" (a bare term the English reader doesn't take; they are reference rows with no sentence from the
+  FEHD yet, so give them the sentence first, then the line "Valid for 1 year."; since the Chinese line reads now,
+  an approved one gets its renewal on the calendar a year after the approval, as South Carolina's below already did
+  by its Chinese line, while the plan projects none), and South Carolina's pesticide
+  registration says "Every year, before September 1." (not read: "before" a day isn't "by" it).
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
 - San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
@@ -122,7 +133,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- One page answers "not found" and is named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
+- Hong Kong's Estate Agents Authority (2026-12-09): eaa.org.hk answered 404 on every page behind a notice on its home
+  page, "The EAA's website is currently under system maintenance. Services will be resumed at 04:00pm on 09 Dec 2026
+  (Wednesday)" (08:00 UTC). Its two rows (hk-eaa-company-licence, hk-eaa-statement-of-particulars) are carried on
+  2026-12-06, the day they were last read, and named in `KNOWN_MOVED`. The next re-read after that hour finds them at
+  the same address; take both off the list then (`test:lessons` fails until they are off).
+- The land review note for foreign-owned buyers (kind:us-cfius-land, added 2026-12-08) cited federalregister.gov, which
+  answers a reader that isn't a person with a "Request Access" page: not read there. The same document (89 FR 88128)
+  is on the Government Publishing Office's site, where the sentence was read on 2026-12-09, and the note cites that.
+  A Federal Register rule is cited at govinfo.gov from now on (docs/LESSONS.md, 2026-12-09).
+- Three pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
   found at its new address, one or two a run, and taken off the list. Open the site's home page first. Texas's
   stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
@@ -172,6 +192,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
+  `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
+  accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
+  the two names to its Step 4 list (the scheduled task's settings in Claude).
 - The Edge finder's fixer has not run since at least November 29: every night the finder passes Odelia's new and
   losing lessons from production to it (7 on December 4) and the job stops at "ANTHROPIC_API_KEY ... is required"
   (.github/workflows/edges.yml, `fix`). Add the repository secret `ANTHROPIC_API_KEY` (GitHub, Settings, Secrets and
@@ -204,6 +228,29 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-09, the fixing task, first run of the day (00:49 UTC): no watch or walk issue open; CI on main was still
+  running on d9788fc (the run before it cancelled by the next push); 2 of 11 schedules late (the jurisdiction watch and
+  the log export, each last started 7.8 hours before; their checks ran here). The sweep held (470 places, 11 kinds,
+  5,170 plans, baseline met) and every suite of the walk passed. "Production probe failing" is open: its store check
+  failed twice on December 8 (00:01 and 22:03 UTC). Fixed: asked to check every store, Odelia asked whether the
+  business holds the items with no record and never said the Flushing food service permit had expired, because a
+  reply is only the words after the last tool call and ask_owner's answer told her only to say how many answers she
+  needs. ask_owner now says the finding comes first, check_stores hands back each expired item as a line to say, and
+  her instructions say asking never replaces the answer (docs/LESSONS.md, 2026-12-09; `test:agent` holds it; the
+  proof on the production model is tonight's probe, which this run cannot start). The proof re-read: 2,406 sources,
+  2,301 found with curl, none lost; 46 carried on their last-seen day, 3 of them behind a not-found page: Texas's
+  stormwater page still, and the Estate Agents Authority's two rows, whose whole site is down for maintenance until
+  08:00 UTC (named under open work for the next run). One sentence was not found: the land review note added on the
+  8th cited federalregister.gov, which refuses the reader; it now cites the Government Publishing Office's copy,
+  read today, and a new property fails any proof that goes in without a reading (docs/LESSONS.md, 2026-12-09). Four
+  notes of that pass got their first reading, and that is where this run broke main for one push: with a reading
+  they began to show to every furniture importer, the accuracy test (not in this task's list before a push) failed
+  in CI on fc867f4, and the next commit marks the four as notes for a company formed or owned abroad, with two
+  properties (docs/LESSONS.md, 2026-12-09). The accuracy and registry tests are run before every push from now on.
+  Widened: Chinese renewal lines. Three shapes read as their English lines do (a term with its fee or verb, a
+  validity term, the day every licence runs out): 60 forms' two lines read differently, 41 now, held by
+  `test:lessons`. `npm run test:seo` runs out of memory at Node's default 2 GB heap in this session (10,444 guide
+  pages); it passes with 6 GB, as on CI's runner. One step waits on the founder (the task's own list of suites).
 - 2026-12-07, the fixing task, first run of the day (00:49 UTC): no watch or walk issue open; CI on main green
   (6b1dfbc); 1 of 11 schedules late (the heartbeat, last started 3.4 hours before; already under "Waiting on the
   founder"). "Production probe failing" is open from the 18:51 UTC probe (22 of 23): its check for "Odelia asks
@@ -220,6 +267,45 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: the nightly re-read no longer calls a sentence only a browser can see changed
+
+The quality sweep of Dec 8 went red on Guangdong's portal: its quote is drawn by script, so the sweep's plain reader
+got a long page without it, though a browser had read it there on Dec 2. The same night listed four pages a browser or
+WebFetch had already read, as it does every night. The sweep now asks the proof log how each sentence was last seen: one
+seen only in a browser or by WebFetch is judged by that day, stays quiet on a scripted page and is flagged three weeks
+before it lapses (docs/LESSONS.md, 2026-12-09). Of the log's 56 such sentences, a long scripted page without them read
+as changed for 56 before and for none now. Read in a browser on Dec 9 and recorded: Guangdong's sentence, Minnesota's
+two food license pages and Mississippi's retail food permit, which moved to the health department's new questions and
+answers page (its 30 days now cites the new Food Permits page). Still listed each night: Shanghai's, Sweden's and
+Indiana's pages (the re-read finds them, the sweep's reader doesn't) and Japan's law translation site.
+
+Japan's two visa rows (visa:jp-engineer-humanities and visa:jp-temporary-visitor) cited that law translation site,
+which since Dec 6 answers every link into it with "please start from the Home page", so a person who followed
+Placetta's link met the notice too (docs/LESSONS.md, 2026-12-06). They now cite the Immigration Services Agency's own
+page for each status of residence on moj.go.jp, reached from its menu (在留手続, then 在留資格から探す), which opens
+directly and states the activities in its HTML in Japanese: 「技術・人文知識・国際業務」 (the work, and that it rests on a
+contract with a public or private organization in Japan) and 「短期滞在」. Each sentence was read there in a browser on
+Dec 9 and copied from the page's Japanese, not from the site's machine translation. The English pages are only that
+machine translation, so the quotes are Japanese, as Mexico's and Brazil's are Spanish and Portuguese.
+
+Los Angeles County's construction guide for retail food facilities (construction-requirements-retail-food-facilities.htm)
+now answers "could not be found". Three rows quoted it, all last read by WebFetch on Oct 21 and due to lapse in January:
+LA's plan check (lac-plan-check), the California note that seats bring customer restrooms (kind:ca-takeout-restrooms)
+and the statewide plan review row for California places the library doesn't cover. The county's menu (Inspections &
+Permits, Find Plan Check Guidance, Retail Food Facility Plan Check) leads to its new Retail Food Facility Plan Check
+page, which holds the construction guide in panels, its nine plan check steps and the review times. Read there in a
+browser on Dec 9 (WebFetch's copy of Dec 7 agreed): the restroom sentence, word for word, in its Toilet Facilities
+panel, and the plan check's own line, "submission steps needed to get approval before building, opening, or remodeling
+a restaurant, market, or food facility". The page no longer quotes Health and Safety Code 114380, so the statewide row
+now cites Alameda County's plan check guide, which quotes it word for word and which the nightly re-read finds with
+curl. LA's permit time now says what the page says: the first review within 20 business days (10 expedited),
+corrected plans within 10, the permit issued once its fee is paid after the final inspection; the "3 working days'
+notice" for the final inspection is no longer published there or on the Plan Check Program page, so it was taken out.
+The build-out checklist (src/inspections/data/LAC.json) cites the new page, where WebFetch found each of its items. The
+strict LA bubble tea case and the San Gabriel bakery case cite the new page too. Left open: the re-read can't tell a
+page that moved from a page whose sentence only a browser can see, when the sentence was last seen by WebFetch or a
+browser; this one was caught by reading its row by hand, weeks before the January flag.
 
 ### 2026-12-07: Maryland's LP and LLP are filed on paper; 32 of 50 borrowed formations now cite their own kind's page
 

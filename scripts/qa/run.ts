@@ -9,13 +9,14 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { PROOF } from "../../src/forms/proof";
 import { FORMS } from "../../src/forms/registry";
-import { applySafeFee, sweepFinding, type Finding, type Proofed } from "../../src/qa/sweep";
+import { applySafeFee, browserSeen, sweepFinding, type Finding, type Proofed } from "../../src/qa/sweep";
 import { checkFixture } from "../../src/qa/mutate";
 import { GUARDRAIL } from "../../src/economics";
 import { speedSources } from "../../src/forms/speed";
 import { VISA_SOURCES } from "../../src/visas/routes";
 import { MAJOR_SOURCES } from "../../src/licenses/major";
 import CHECKS from "../../src/forms/proofChecks.json";
+import PROOF_LOG from "../eval/proof-log.json";
 
 const arg = (k: string) => process.argv.includes(k);
 const num = (k: string, d: number) => { const i = process.argv.indexOf(k); return i >= 0 ? Number(process.argv[i + 1]) || d : d; };
@@ -45,6 +46,8 @@ async function pool<T>(items: T[], n: number, f: (x: T) => Promise<void>) {
 
 const SEEN = CHECKS as Record<string, string>;
 const lastSeen = (url: string, quote: string) => SEEN[`${url}\n${quote}`] ?? today;
+// a sentence the proof log saw only in a browser is judged by that day, never read as changed (src/qa/sweep.ts)
+const byBrowser = browserSeen(PROOF_LOG as Parameters<typeof browserSeen>[0]);
 
 if (all || arg("--sweep")) {
   const limit = num("--limit", 100000);
@@ -63,7 +66,7 @@ if (all || arg("--sweep")) {
     // checked: the day the proof log last saw the sentence, so a page only a browser can read is flagged before it lapses
     ...VISA_SOURCES.map(x => ({ id: x.id, url: x.read, quote: x.quote, checked: lastSeen(x.read, x.quote) })),
     ...MAJOR_SOURCES.map(x => ({ id: x.id, url: x.read, quote: x.quote, checked: lastSeen(x.read, x.quote) })),
-  ].filter(once).slice(0, limit);
+  ].filter(once).map(byBrowser).slice(0, limit);
   // Each form's own page with its published fee, when no quote already states that fee: a fee its own proof or its fee
   // source quotes ("$75;") is checked above, as words on the page they were read from.
   const quoted = (f: (typeof FORMS)[number]) => [f.proof?.quote, f.entity?.feeSource?.quote].some(q => q && new RegExp(`\\$\\s?${String(f.fee).replace(".", "\\.")}(?![\\d])`).test(q.replace(/,/g, "")));
