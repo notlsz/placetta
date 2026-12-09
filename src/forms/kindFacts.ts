@@ -81,6 +81,9 @@ const NYC_GREASE = "https://ht.nyc-business.nyc.gov/nycbusiness/description/grea
 const SF_FOG = "https://www.sfpuc.gov/programs/pretreatment-program/fats-oils-grease-fog-control";
 const SF_FOG_QUOTE = "establishments that cook food, and therefore have grease in their wastewater discharges, to install grease capturing equipment (i.e. traps or interceptors).";
 const P9 = (read: string, quote: string) => ({ quote, read, checked: "2026-12-09" });
+/** San Francisco's own pages on a new restaurant's building permit and on live entertainment, read 2026-12-09. */
+const SF_COMMERCIAL = "https://www.sf.gov/information--check-commercial-construction-requirements";
+const SF_LIVE = "https://www.sf.gov/get-limited-live-performance-permit/";
 /** The LAPD's pages for the Board of Police Commissioners' permits (la-police-*), read 2026-12-09. */
 const LAPD_PPS = "https://www.lapdonline.org/police-commission/cid/permit-processing-section/";
 const LAPD_VALET = "https://www.lapdonline.org/newsroom/valet-permits-in-los-angeles-mandatory-on-february-1-2014/";
@@ -460,6 +463,26 @@ export const KIND_FACTS: KindFact[] = [
       "旧金山要求烹饪食物的餐饮企业安装油脂收集设备，因为其污水含有油脂。您的店是否需要，取决于后厨是否烹饪；由公用事业委员会的污水检查员评定类别并告知须安装什么。"),
     agency: B("San Francisco Public Utilities Commission", "旧金山公用事业委员会"),
     proof: P9(SF_FOG, SF_FOG_QUOTE),
+  },
+
+  // a space that wasn't a restaurant, and live music (docs/AUTONOMY.md item 1): the City's own pages, read through curl
+  // and again word for word by proof-read.py on 2026-12-09. A bakery isn't told: the page names only its two kinds of
+  // restaurant, and a bakery without tables may be neither.
+  {
+    id: "sf-change-of-use", kinds: ["restaurant", "tea", "coffee"], where: "SF", about: "building", level: "city",
+    title: B("A space that wasn't a restaurant takes a change of use", "原本不是餐厅的场所须办理用途变更"),
+    text: B("If the space wasn't a restaurant before, San Francisco treats making it one as a change of use, a place that serves no alcohol (a Limited Restaurant) included. The zoning decides how long it takes: some are approved over the counter, others need neighborhood notification or a Planning Commission hearing. Check it before you sign the lease.",
+      "如果该场所原本不是餐厅，旧金山将其改为餐厅视为用途变更，不供应酒类的餐饮店（Limited Restaurant）也包括在内。所需时间取决于分区：有的可当场批准，有的须通知邻里或经规划委员会听证。请在签租约前核实。"),
+    agency: B("San Francisco Planning Department", "旧金山规划局"),
+    proof: P9(SF_COMMERCIAL, "Changing your business to a Limited Restaurant or Restaurant is considered a change of use."),
+  },
+  {
+    id: "sf-live-performance", kinds: ["restaurant", "tea", "coffee"], where: "SF", about: "license", level: "city",
+    title: B("Regular live entertainment takes a Limited Live Performance permit", "定期现场演出须取得小型现场表演许可"),
+    text: B("If you plan live music, a DJ, karaoke or other entertainment on a regular basis, San Francisco's Entertainment Commission issues a Limited Live Performance permit. Recorded music needs none, nor does an unamplified solo performer indoors before 10 p.m.",
+      "如计划定期提供现场音乐、DJ、卡拉 OK 或其他娱乐，旧金山娱乐委员会负责签发小型现场表演许可（Limited Live Performance）。播放录制音乐无需许可；晚上 10 点前在室内不使用扩音设备的单人表演也无需许可。"),
+    agency: B("San Francisco Entertainment Commission", "旧金山娱乐委员会"),
+    proof: P9(SF_LIVE, "You need a Limited Live Performance permit if you want to host entertainment on a regular basis as a secondary activity"),
   },
 
   /* ------------------------------------------------ Los Angeles ------------------------------------------------ */

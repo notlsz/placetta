@@ -21,6 +21,7 @@ import { openingPath } from "../smart";
 import { daysFromNow } from "../time";
 import { cycleOf, nextRenewal, PROJECTED_RENEWAL, reportOf } from "../renewal";
 import { alsoFor, haveOf, type AlsoRow } from "./also";
+import { assemblyRoom, seatsSaid } from "./seats";
 import type { Have } from "../forms/lifecycle";
 
 export type PreviewOptions = {
@@ -40,6 +41,7 @@ export type PreviewOptions = {
   imports?: boolean;        // imports the goods it sells (default: read from what it is, "importer", "进口")
   alcohol?: boolean;        // sells beer, wine or spirits (default: read from what it is)
   terrace?: boolean;        // puts tables outside (default: read from what it is)
+  seats?: number;           // people inside at once (default: read from what it is, "60-seat", "60座")
   // the intake's answers (src/plan/intake.ts), each one only when asked; otherwise read from what it is
   manufactures?: boolean;   // makes what it sells
   online?: boolean;         // sells online
@@ -474,7 +476,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(what),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true } : {}), ...(bakes(what) ? { bakes: true } : {}), ...furnitureNeeds(what), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(what),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -886,9 +888,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     the steps the library has no form for, as the instant plan lists them (claims with their quote, or abstentions that
     name who to ask with that office's own link). One source of truth with the instant plan. */
 export function libraryAnswer(what: string, where: string, needs: { employees?: boolean; buildout?: boolean; signage?: boolean; newEntity?: boolean; imports?: boolean; alcohol?: boolean; manufactures?: boolean; online?: boolean; upholstered?: boolean; children?: boolean;
-  foreignEntity?: boolean; foreignOwned?: boolean; corp?: boolean }, today = daysFromNow(0)) {
+  foreignEntity?: boolean; foreignOwned?: boolean; corp?: boolean; seats?: number }, today = daysFromNow(0)) {
   const p = previewPlan(what, where, undefined, { entity: needs.newEntity ? undefined : "existing", employees: !!needs.employees, buildout: !!needs.buildout, signage: !!needs.signage, imports: !!needs.imports, alcohol: !!needs.alcohol,
-    manufactures: needs.manufactures, online: needs.online, upholstered: needs.upholstered, children: needs.children, today,
+    manufactures: needs.manufactures, online: needs.online, upholstered: needs.upholstered, children: needs.children, seats: needs.seats, today,
     // who owns the company and where it was formed: the yearly federal returns (Form 5472, 1120-F, the pro forma 1120)
     ...(needs.foreignEntity && !needs.newEntity ? { formedIn: "abroad" } : {}), ...(needs.foreignOwned !== undefined ? { foreignOwned: needs.foreignOwned } : {}), ...(needs.corp ? { corp: true } : {}) });
   const byForm = new Map(p.apps.filter(a => a.official).map(a => [a.official!, a]));

@@ -7014,6 +7014,23 @@ NOT_FOOD_PLACE). Each knew a few counters the others didn't, and none knew most 
 - Not covered yet: a protein, granola or candy bar maker is still read as a food place, and a hookah, cigar or vape bar
   as a drinking place that sells alcohol, which many don't.
 
+## 2026-12-09: a 12-seat café in San Francisco was told to get a place of assembly permit
+
+**What happened.** Every San Francisco restaurant's plan, a 12-seat coffee shop's included, listed the Fire
+Department's place of assembly permit as a step, with its $446. The City's own guide says who needs it: "If 50 people or
+more will gather in your business at any time".
+
+**Why.** The entry's own words said it was for "dining rooms above the assembly occupant load", but only in prose: no
+field held the condition, so the plan couldn't. Its proof was the Bureau's general sentence on where applications go,
+which is true of every fire permit and says nothing about who needs this one. The accuracy eval listed the row as
+conditional and not required, so a plan that claimed it still passed.
+
+**Rules.**
+- A permit that turns on a count (people, seats) carries it as a need (`needs.assembly`, src/plan/seats.ts ASSEMBLY_AT),
+  and its proof is the sentence that states the count, not one about the agency's forms in general.
+- A step for a business that meets the condition by its own words or records ("a 60-seat restaurant"); a line with its
+  condition for everyone else. Properties check each size at each city: once, as one or the other.
+- Seats below the count never drop the line: the agency counts people, and staff and people standing count too.
 ## 2026-12-09: a cookie factory got a restaurant's health permit, and no state food manufacturer license
 
 **What happened.** A sweep asked what Odelia plans for 38 food makers and wholesalers in 15 cities. On main 107 of 570
