@@ -6320,6 +6320,27 @@ so nothing told it that the last part of the address had already said where the 
   Its plan holds the federal steps alone until the registry holds the territory's own.
 - A business named for a territory ("Guam Grill, Houston, TX", "Puerto Rico Bakery, Chicago, IL", 波多黎各餐厅, 纽约)
   is where its address says.
+
+## 2026-12-09: "Osaka", "Busan", "New Delhi" and 新北市 were planned in the United States, and "Porto Alegre" in Portugal
+
+**What happened.** A big city abroad that the registry's list of cities doesn't hold, named without its country, was
+read as a US address. "Restaurant in Osaka", "Busan", "New Delhi", 新北市, "Pune", "Cebu", "Medellín", "Gdańsk" and
+"Accra" got the federal steps alone (an IRS EIN) and started no sign-up. "Porto Alegre" took Porto's steps, in
+Portugal, because the list holds Porto. With the country named ("Osaka, Japan") each was right. In Chinese, 日本大阪
+started an account in a city called 大阪, and 巴西利亚 (Brasília) in one called 利亚.
+
+**Why.** The reader knows a country by its names, and a city only from the registry's list of 155, one per market it
+holds forms for. A city it has never seen names nothing, and a place that names nothing is read as the US.
+
+**Rules.**
+- A big city abroad that no US town goes by places a text in its country and is the city sign-up keeps
+  (`ABROAD_CITIES`, `src/geo/allCountries.ts`). One that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga",
+  "Palermo", "Odessa") waits for its country, as "Paris" does at sign-up.
+- A name that is also a dish, a drink or a word stays out ("Kobe", "Kiev", "Bologna", "Sapporo", "Cali"), and so does
+  a Chinese name that sits inside everyday words (台中 in 平台中, 京都 in 北京都).
+- A city's Chinese name is read out before its country's (日本大阪 is Osaka, 巴西利亚 is Brasília), and what is left
+  beside it is a business word, not another city (日本大阪烧 is a dish).
+
 ## 2026-12-09: Odelia's server function sat at its size limit while its bundle said 97 KB were left
 
 **What happened.** The states fix (PR 142) added about 5 KB to `agent-run/agent.js`, and CI's function-size check

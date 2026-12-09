@@ -29,7 +29,7 @@ import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route 
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
 import { renewalCycle, nextRenewal } from "../src/renewal";
 import { agencyUrlOk } from "../src/security/registry";
-import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
+import { readLine, readStart, parsePlace, farPlace, CITIES, SELLS, KINDS } from "../src/plan/line";
 import { simp } from "../src/zhFold";
 import { idNumber, carriesIdentifier } from "../src/guard";
 import { houseCheck } from "../src/autonomy";
@@ -38,7 +38,8 @@ import { masked as recordMasked } from "../src/records";
 import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
 import { hantDoc } from "../src/hantText";
-import { allCountries, countryNamed, regionOf } from "../src/geo/allCountries";
+import { ABROAD_CITIES, allCountries, anyCountry, countryNamed, regionOf } from "../src/geo/allCountries";
+import { CITY_SITES } from "../src/forms/citySites";
 import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
 import { todos } from "../src/doNext";
@@ -977,6 +978,23 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           const states = [...new Set(ids.map(id => id.split("-")[1]?.toUpperCase()).filter(c => c && US_STATE_CODES.has(c)))];
           const ok = want ? stateOf(t) === want && states.every(c => c === want) : stateOf(t) === undefined && !worldPlaces(t).city && states.length === 0 && ids.includes("pv-irs-ss4");
           return ok || `${t}: read in ${stateOf(t) ?? worldPlaces(t).city?.en ?? "no state"}, steps of ${states.join(", ") || "no state"}; it is ${want ?? "a territory"}`; });
+      // The same hunt: "Osaka", "Busan", "New Delhi", 新北市 and "Accra" were read as US addresses (the federal steps, an
+      // IRS EIN), and "Porto Alegre" as Porto, Portugal. A big city abroad named alone is in its country, and can start
+      // an account there; no US town the lists know goes by its name, and a business named for one stays where it is.
+      const usNames = [...new Set([...KNOWN_TOWNS.flatMap(t => t.names), ...Object.keys(CITY_SITES).map(k => k.split("|")[0]), ...WORLD_CITIES.filter(c => c.country === "US").flatMap(c => c.aliases)].map(n => unaccent(n.toLowerCase())))];
+      forEvery("world: a big city abroad named alone is planned as it is with its country named, starts an account there, and no US town the lists know goes by its name",
+        Object.entries(ABROAD_CITIES).flatMap(([code, names]) => Object.entries(names).map(([n, city]) => [code, n, city] as const)), ([code, n, city]) => {
+          const k = anyCountry(code)!, ids = (p: string) => previewPlan("Restaurant", p, undefined, { today }).apps.map(a => a.id).sort().join(",");
+          const clash = usNames.find(u => /[a-z]/.test(n) ? new RegExp(`(^|[^a-z])${n}([^a-z]|$)`).test(u) : u.includes(n));
+          const got = worldPlaces(n).country?.code, far = farPlace(n);
+          if (clash) return `${n}: a US town goes by it (${clash})`;
+          if ((got === "MAC" ? "MO" : got) !== code) return `${n}: read in ${got ?? "the US"}, it is in ${k.en}`;
+          if (ids(n) !== ids(`${n}, ${k.en}`)) return `${n}: planned apart from "${n}, ${k.en}"`;
+          return far?.city === city || `${n}: sign-up keeps ${far ? far.city : "nothing"}, it is ${city}`; });
+      forEvery("world: a business named for a big city abroad, at a US address, stays in its state; a name a US town also goes by waits for its country",
+        [["Osaka Sushi, Houston, TX", "TX"], ["Mumbai Grill, Edison, NJ", "NJ"], ["Cebu Bakery, Daly City, CA", "CA"], ["Hanoi Pho, Westminster, CA", "CA"], ["Busan BBQ, Fort Lee, NJ", "NJ"],
+          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", undefined], ["Delhi", undefined], ["Riga", undefined], ["Palermo", undefined], ["Odessa", undefined]] as [string, string | undefined][],
+        ([t, want]) => { const k = worldPlaces(t).country?.code; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
       forEvery("sign-up abroad: a business written in Traditional characters is the same business as in Simplified", [["火鍋店", "火锅店"], ["麵包店", "面包店"], ["餐廳", "餐厅"], ["茶飲店", "茶饮店"], ["進口食品", "进口食品"], ["傢俱店", "家具店"], ["倉庫", "仓库"], ["奶茶店", "奶茶店"]] as const, ([t, sm]) => {
         const ids = (what: string) => firstWorkspace({ what, city: "Hong Kong", state: "Hong Kong SAR", lang: "zh", months: 3 }).state.apps.map(a => a.official).join(",");
         return (simp(t) === sm && simp(sm) === sm && ids(t) === ids(sm)) || `${t}: ${simp(t)} gets ${ids(t)}, ${sm} gets ${ids(sm)}`; });

@@ -61,9 +61,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   ("San Juan, Puerto Rico", "Pago Pago, American Samoa"): no territory's own registration, tax or licence step is in
   the registry yet, and no sign-up starts for "Restaurant in San Juan, Puerto Rico". Read one territory's own
   government pages a run and add its steps, each value quoted from its page.
-  A region written without a city the reader knows is read as the US ("Bilbao, Basque Country", "Palermo, Sicily",
-  "Funchal, Madeira"), and a street named for a country before a city it doesn't know is still the country ("Avenida
-  Colombia, Quito"). The visa reader asks which country for "Inner Mongolia" (China) rather than answer for it.
+  A region written without a city the reader knows is read as the US ("Palermo, Sicily", "Funchal, Madeira"): a
+  region's name places a text only in Canada and Australia (`REGIONS`, src/geo/allCountries.ts). A big city abroad
+  that a US town also goes by ("Moscow", "Lima", "Delhi") is read as the US unless its country is named. The visa
+  reader asks which country for "Inner Mongolia" (China) rather than answer for it.
 - Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
   permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
   (tax.ny.gov, read 2026-12-09) asks "Every person who sells taxable tangible personal property or taxable services" to
@@ -274,6 +275,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a big city abroad named alone is planned in its country: "Osaka", "Busan" and 新北市 aren't the US
+
+Run for big cities abroad named without their country, Odelia read each one the registry's list of cities doesn't
+hold as a US address: "Restaurant in Osaka", "Busan", "New Delhi", 新北市, "Pune", "Cebu", "Medellín", "Gdańsk" and
+"Accra" got the federal steps alone and started no sign-up, and "Porto Alegre" was planned as Porto, Portugal. 114
+big cities in 60 countries, by 193 names in English and Chinese, now place a text in their country and are the city
+sign-up keeps (`ABROAD_CITIES` in src/geo/allCountries.ts). None is a name a US town in the town table goes by, and
+names that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga", "Palermo", "Odessa") still wait for their
+country. A city's Chinese name is read out before the country's at sign-up, so 日本大阪 is Osaka and 巴西利亚 Brasília,
+not 利亚 (src/plan/line.ts `farPlace`). "Bilbao, Basque Country" and "Avenida Colombia, Quito", from the open work
+below, now read as Spain and Ecuador. Measured: all 193 names failed before and none after; each is planned exactly
+as it is with its country named. The 800 plans for 10 kinds at the 80 standard places, the 6,816 town plans and the
+76 accuracy cases are identical. Tested: `test:lessons` (two properties), the "world:" properties for 216 places, the
+visa suite, the live bugs (65), the plan, banking, smart, asks, next-path and entity-kinds suites, the edge finder (40
+of 40), the mutation suite (527, none found) and the jurisdiction sweep (483 places, 5,313 plans, every property
+holds).
 
 ### 2026-12-09: a town in a US territory is no longer planned in the state its name holds: "Charlotte Amalie, USVI" isn't Charlotte, North Carolina
 

@@ -58,6 +58,12 @@ a change, are in the library but not in every plan. Everything else is the secon
   territory written last ("Charlotte Amalie, USVI", "Florida, Puerto Rico") or first in Chinese (波多黎各圣胡安) is the
   US and no state (`usTerritory`): no listed city or state inside the address is it, and its plan holds the federal
   steps alone until the registry holds the territory's own.
+- `src/geo/allCountries.ts` `ABROAD_CITIES`: 114 big cities abroad that the registry's list of cities doesn't hold
+  (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Porto Alegre and the rest, in 60 countries, in English and Chinese)
+  place a text in their country and are the city sign-up keeps. None is a name a US town in the town table goes by;
+  one that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga", "Palermo", "Odessa") waits for its country.
+  Verified: each is planned as it is with its country named. Not verified: the cities' own steps (none is in the
+  registry; the plan holds the country's).
 - `src/forms/world.ts` towns: a US town of its own whose name holds another place's ("Miami Beach", "Manhattan Beach",
   "Hawaiian Gardens", "North Bergen", "West Jordan") is that town, read from the town table (`KNOWN_TOWNS`,
   src/forms/usplace.ts), never the city, state or country inside its name.
