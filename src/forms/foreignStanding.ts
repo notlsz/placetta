@@ -195,15 +195,15 @@ export const STANDING_NONE: Record<string, { read: string; quote?: string; why: 
   "ky-corp-qualify": { read: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=40424", quote: "a representation by that person that the foreign entity validly exists under the laws of its jurisdiction of organization", why: "the signer represents it" },
   "nh-llc-qualify": { read: "https://gc.nh.gov/rsa/html/XXVIII/304-C/304-C-175.htm", quote: "An affirmation that the entity is in good standing with the agency where its certificate of formation is filed in its home jurisdiction", why: "the application affirms it" },
   "wi-llc-qualify": { read: "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/CORP521.pdf", why: "the form asks only for itself, the fee and a signature" },
+  "al-llc-qualify": { read: "https://www.sos.alabama.gov/sites/default/files/2022-09/ForeignLLCRegistration.pdf", quote: "The undersigned certifies that the foreign entity exists as a valid Limited Liability Company", why: "the signer certifies it, and the form's list of what to mail names no certificate" },
+  "al-corp-qualify": { read: "https://www.sos.alabama.gov/sites/default/files/2022-09/ForeignCorporationRegistration.pdf", quote: "The undersigned certifies that the foreign entity currently exists as a valid entity of the type stated above", why: "the signer certifies it, and the form's list of what to mail names no certificate" },
+  "ak-corp-qualify": { read: "https://www.commerce.alaska.gov/web/Portals/5/pub/08-414.pdf", quote: "This foreign entity is active and in good standing in the state/country of domicile.", why: "the form's box states it, and the form says to mail only itself and the fee" },
 };
 
 /** States whose paper couldn't be settled from an official page, and why: the checklist asks for nothing until one is read. */
 export const STANDING_UNREAD: Record<string, string> = {
   "nv-foreign-registration": "NRS 86.544 couldn't be read whole (the chapter page cuts off before it); the 2013 amendment asks for a declaration of existence, not a certificate",
   "oh-foreign-registration": "Form 617 couldn't be read (ohiosos.gov refuses automated reads); R.C. 1706.511 names no certificate",
-  "al-llc-qualify": "Alabama's form names no certificate, and no page says none is needed",
-  "al-corp-qualify": "Alabama's form names no certificate, and no page says none is needed",
-  "ak-corp-qualify": "Form 08-414 has only a checkbox; no page says what goes with it",
   "mt-llc-qualify": "Montana's online form refuses automated reads; the statute asks only for a statement",
   "mt-corp-qualify": "Montana's online form refuses automated reads; the statute asks only for a statement",
   "nh-corp-qualify": "Form 40 refused the read; RSA 293-A:15.03 asks for an affirmation, and the form may still ask for a certificate",
