@@ -1,4 +1,7 @@
 import { parseStoreList, planStores, publishedDays, renewMonths, toWorkspace, planCsv } from "../src/plan";
+import { KF_LINKS } from "../src/forms/kindFacts";
+import * as FURN from "../src/forms/furniture";
+import * as SECT from "../src/forms/sectors";
 import { B } from "../src/model";
 const eq = (a: unknown, b: unknown, m: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) { console.error("FAIL", m, JSON.stringify(a), "!=", JSON.stringify(b)); process.exitCode = 1; } else console.log("ok  ", m); };
 const rows = parseStoreList("Name\tAddress\tOpening\nFlushing\t136-20 Roosevelt Ave, Flushing, NY 11354\t2026-12-15\nIrvine; 4250 Barranca Pkwy, Irvine, CA 92604; 1/20/2027\n500 Main St, Houston, TX 77002");
@@ -260,6 +263,9 @@ import { officialSource } from "./eval/official";
   eq(previewPlan("Retail store", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("sf-grease")), false, "a shop isn't told about a kitchen's grease");
   const sfLate = previewPlan("Restaurant", "San Francisco, CA", "2027-04-01", { today: "2027-06-01" });
   eq([sfLate.facts.some(f => f.id === "sf-grease-restaurant"), sfLate.withheld.includes("sf-grease-restaurant")], [false, true], "past 90 days unread, the grease line is withheld (fail closed)");
+  // the kinds' facts are plain data in src/forms/kindFacts.ts (so the server packs them); its copies of seven links
+  // still equal their originals
+  eq(Object.entries(KF_LINKS).filter(([k, v]) => ({ ...FURN, ...SECT } as Record<string, unknown>)[k] !== v).map(([k]) => k), [], "kindFacts.ts's links equal furniture.ts's and sectors.ts's");
   // a furniture plant is a factory (Dec 9): until then "furniture factory" took the furniture brand's path and got none of
   // a plant's air or stormwater filings, in North Carolina or Los Angeles; a furniture brand or "manufacturer" still doesn't
   const plant = (where: string, what = "Furniture factory") => previewPlan(what, where, "2027-04-01", { today: "2026-12-09", imports: true, manufactures: true });

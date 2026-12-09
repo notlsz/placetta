@@ -97,7 +97,8 @@ item in a row on one axis, one focus per screen).
   log by 363 entries (one of each pair quoting the same sentence; caught by git diff before any commit): proof-read.py
   now hands the merge the log as read, with an end-to-end property in test:lessons and a lesson. Score 9.0 against
   Harvey's and Legora's checklists (the rule, its condition and its source): Los Angeles and San José are still unsaid,
-  Los Angeles because its page couldn't be read today.
+  Los Angeles because its page couldn't be read today. CI then found agent-run 900 bytes over its 4.6 MB line: the kind
+  facts moved to src/forms/kindFacts.ts, which the build packs as data (4.56 MB, 40 KB back), with a lesson.
 
 - 2026-12-09 05:00 UTC, autonomy builder: a dining room for 75 in New York City (item 1, its assembly part). A
   restaurant there no longer has to find out by itself that a large room takes the Department of Buildings' own

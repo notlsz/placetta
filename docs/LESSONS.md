@@ -5830,6 +5830,26 @@ included" runs the script end to end on a temporary log (fails at the morning's 
 - A property for a script's guard runs the script the way it is run, not only the function the fix touched.
 - The rule above stands, with a number: a new proof adds one entry; any other change in the entry count is a loss.
 
+## 2026-12-09 (evening): two kind facts put agent-run 900 bytes over its 4.6 MB line (CI red on main for one push)
+
+**What happened.** 73278f502 added San Francisco's two grease facts to src/forms/kinds.ts. CI's functions job
+(`scripts/function-size.mjs`) found agent-run at 4.60 MB, over its 4.6 MB line, by about 900 bytes. The deploy itself
+went through (Supabase refuses at 5 MB). `scripts/push.sh` had passed: `test:ci-local` runs CI's `npm run test:*` steps,
+and the size check is a `node` step in the functions job that needs deno, so it never ran before the push.
+
+**Why.** kinds.ts held 70 KB of facts as code: it imported two link constants from sectors.ts and furniture.ts and
+held kindsOf beside the data, so the build's ts-data packer (2026-12-04) never packed it, and every fact added its full
+text to the server copy.
+
+**The fix.** The facts moved to src/forms/kindFacts.ts, which imports only ../bi (its seven shared links copied, with a
+test:plan check that each still equals its original); kinds.ts keeps kindsOf and kindFactsAt. The build packs it:
+agent-run is 4.56 MB.
+
+**Rules.**
+- A change that adds data reachable from Odelia's server runs `npm run build:agent` and `node scripts/function-size.mjs`
+  (deno needed) before the push; push.sh's checks don't include it.
+- A table of facts lives in a file whose only run-time import is ../bi; code that reads it lives beside it, not in it.
+
 ## 2026-12-09: Finances' foot row sat half under the chat bar on every desktop screen, and two cards were cut by 12px
 
 **What happened.** At 1280×800 and 1440×900 the three cards along the foot of Finances' start showed only a strip
