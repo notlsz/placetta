@@ -267,13 +267,14 @@ marketing, tutoring, repairs and remodeling, equipment rental, team building, a 
 first, and a stock, flea or art market or market research is no food market. Measured: 711 of the 720 food plans changed
 (the food hygiene rules 180, the generic food permit rows 209, Mexico's COFEPRIS notice 72 and the Texas and California
 food manager and handler steps 150 came in; the EU product safety row 180 and California's product warning 261 left, as
-for a bakery); 632 of the 640 look-alike plans changed the other way (1,466 food rows left). The 560 plans for a
-restaurant, a café, a bubble tea shop, a bakery, a bar, a retail store and a furniture store, the 320 food truck plans,
-the 86 businesses in the accuracy cases and every guide page (15,855 files, byte for byte) are identical. Tested:
-`test:lessons` (two "food words:" properties; 46 of 64 and 24 of 24 cases fail on main), `scripts/live-bugs-test.ts` and
-`scripts/plan-test.ts` (a kitchenware store, a restaurant supply store and teak furniture stay shops), the whole edge
-finder, the mutation suite and the jurisdiction sweep with its baseline (5,170 plans, every property holds, no count
-lower).
+for a bakery); 632 of the 640 look-alike plans changed the other way (1,466 food rows left). A convenience store and a
+bodega, read as gift shops at 79 of 80 places too, now get the food steps (New York's retail food store licence among
+them). The 560 plans for a restaurant, a café, a bubble tea shop, a bakery, a bar, a retail store and a furniture store,
+the 320 food truck plans, the 86 businesses in the accuracy cases and every guide page (15,855 files, byte for byte) are
+identical. Tested: `test:lessons` (two "food words:" properties; 46 of 64 and 24 of 24 cases fail on main),
+`scripts/live-bugs-test.ts` and `scripts/plan-test.ts` (a kitchenware store, a restaurant supply store and teak
+furniture stay shops), the whole edge finder, the mutation suite and the jurisdiction sweep with its baseline (5,170
+plans, every property holds, no count lower).
 
 ### 2026-12-09: a food truck or cart no longer gets a building's certificate of occupancy, building permit, lease or premises licence
 
