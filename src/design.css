@@ -146,12 +146,18 @@ html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 20px; line-height
 /* on its first line's center when the words wrap */
 .sr-she-dot { flex: none; width: 6px; height: 6px; margin-top: calc(.5lh - 3px); border-radius: 50%; background: var(--accent); animation: dsn-breathe 1.8s ease-in-out infinite; }
 /* ------------------------------------------------------------------ Odelia's Work */
-/* what she did and what she may do: a quiet line of words, not a row of blue links with arrows, and not a second row
-   of pills over the filter's */
-.wk-trust { display: flex; flex-wrap: wrap; gap: 4px 22px; }
-.wk-trust .lnk { display: inline-flex; align-items: center; min-height: 32px; padding: 0; color: var(--ink2); font-size: 13.5px; text-decoration: none; }
-.wk-trust .lnk:hover { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(var(--e), .35); text-underline-offset: 3px; }
-.wk-trust .lnk > svg { display: none; }
+/* what she did, what she may do, her ideas and the customers she found: one quiet More at the end of the views' row
+   (src/Work.tsx), as Codex and Linear end a list's filter row, not a line of four links over the filters */
+.page.odelia .work .wk-bar { flex-wrap: nowrap; gap: 12px; margin: 4px 0 18px; }
+.page.odelia .work .wk-bar > .wv-views { margin: 0; }
+.page.odelia .work .wk-bar + .sec { margin-top: 6px; }
+.wk-more { flex: none; }
+.wk-more-b { display: inline-flex; align-items: center; gap: 4px; height: 34px; margin-right: -6px; padding: 0 6px 0 10px; border-radius: 10px; color: var(--ink2); font-size: 14px; transition: color .15s, background-color .15s; }
+.wk-more-b:hover, .wk-more-b:focus-visible, .wk-more-b[aria-expanded="true"] { color: var(--ink); background: var(--mist); }
+.wk-more-b > svg { flex: none; width: 14px; height: 14px; }
+.wk-more-b[aria-expanded="true"] > svg { rotate: 180deg; }
+/* it opens under its own right edge, not off the page's */
+.wk-more .menu { left: auto; right: 0; min-width: 240px; }
 .work-now { color: var(--ink2); }
 .work-now svg { color: var(--accent); }
 
@@ -214,24 +220,23 @@ html[lang^="zh"] .fmeta .finfo em + em { margin-left: 0; }
 @media (max-width: 639px) {
   /* a tab's filters stay on one line and scroll sideways, as ChatGPT's and Claude's chips do, instead of wrapping into
      three rows of pills (Documents: All, From you, Prepared by Placetta, From agencies) */
-  .tab-bar > .seg { flex-wrap: nowrap; max-width: calc(100% + 20px); margin: 0 -20px 0 0; padding: 1px 20px 1px 1px; overflow-x: auto; scrollbar-width: none;
+  /* it runs to the screen's edge through the page's own 18px, not 2px past it (Documents scrolled sideways by 2px) */
+  .tab-bar > .seg { flex-wrap: nowrap; max-width: calc(100% + 18px); margin: 0 -18px 0 0; padding: 1px 18px 1px 1px; overflow-x: auto; scrollbar-width: none;
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
   .tab-bar > .seg::-webkit-scrollbar { display: none; }
   .tab-bar > .seg > * { flex: none; }
   /* Work's views (All, In progress, Needs you, Scheduled, Completed) the same way: chips on one line, not a box of two */
-  .seg.wv-views { display: flex; flex-wrap: nowrap; gap: 6px; max-width: calc(100% + 20px); margin-right: -20px; padding: 1px 20px 1px 1px; border-radius: 0;
+  .seg.wv-views { display: flex; flex-wrap: nowrap; gap: 6px; max-width: calc(100% + 18px); margin-right: -18px; padding: 1px 18px 1px 1px; border-radius: 0;
     background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none;
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
   .seg.wv-views::-webkit-scrollbar { display: none; }
   .seg.wv-views > button { flex: none; box-shadow: var(--hair); background: var(--card); }
   .seg.wv-views > button[aria-pressed="true"] { background: rgba(var(--e), .07); box-shadow: none; }
-  /* Work's four links ("Everything she's done", "What she may do without asking", ...) on one line that scrolls, not
-     three uneven lines */
-  .wk-trust { flex-wrap: nowrap; margin-right: -20px; padding-right: 20px; overflow-x: auto; scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
-  .wk-trust::-webkit-scrollbar { display: none; }
-  /* a row that scrolls clips the 44px tap layer drawn round each link (fine.css), so each link is 44px tall itself */
-  .wk-trust .lnk { flex: none; min-height: 44px; white-space: nowrap; }
+  /* the views scroll in what's left of the row, and More stays put at its end, a full 44px tap */
+  .page.odelia .work .wk-bar { gap: 2px; }
+  .page.odelia .work .wk-bar > .seg.wv-views { flex: 1 1 auto; min-width: 0; max-width: none; margin: 0; padding: 1px 16px 1px 1px; }
+  .wk-more-b { height: 44px; margin-right: 0; padding: 0 0 0 8px; }
+  .wk-more-b:hover, .wk-more-b[aria-expanded="true"] { background: none; }
   /* a file's name is what it is: on a phone it takes two lines before it gives way to an ellipsis */
   .file .fmeta > b { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
@@ -356,3 +361,36 @@ html[lang^="zh"] .fmeta .finfo em + em { margin-left: 0; }
   .part { grid-template-columns: 190px minmax(96px, 1fr) 224px; }
   .part-n { white-space: nowrap; }
 }
+
+/* A store under one of Odelia's cross-store jobs, on a phone: the store's name keeps its own line, and where it stands
+   sits on the steps' line at the right, instead of squeezing "Flushing, Main St" onto two lines beside it (Dec 7) */
+@media (max-width: 520px) {
+  .cos:not(.compact) .cos-kid { grid-template-rows: auto auto; row-gap: 2px; align-items: center; }
+  .cos:not(.compact) .cos-kid > .kid-bot { grid-row: 1 / span 2; align-self: center; }
+  .cos:not(.compact) .cos-kid > .kid-tx { display: contents; }
+  .cos:not(.compact) .cos-kid > .kid-tx > b { grid-column: 2 / 4; grid-row: 1; }
+  .cos:not(.compact) .cos-kid > .kid-tx > small { grid-column: 2; grid-row: 2; }
+  .cos:not(.compact) .cos-kid > .kid-s { grid-column: 3; grid-row: 2; }
+}
+
+/* a job's Details sits on the last line of its actions, so on a phone, where three uploads wrap onto three lines, it
+   ends the card instead of hanging beside the first one */
+.page.odelia .work .bot-group > .job > .job-more { align-self: flex-end; margin-bottom: 1px; }
+/* a routine on a phone: its name and schedule take the row, and Run now, Pause and Remove go under them, instead of
+   folding "Check every filing that's with an agency" onto three lines beside them */
+@media (max-width: 520px) {
+  .rt-row { flex-wrap: wrap; row-gap: 2px; }
+  .rt-row .lr-tx { flex: 1 0 100%; }
+  .rt-act { gap: 22px; }
+}
+
+/* ------------------------------------------------------------------ the review table (Headquarters, By store) */
+/* A column's name and its count start on the same left edge as the words in its cells, and a group's name on the same
+   edge again: the column's pick box (shown on hover, as every box in the table is) moves to the head's top right, where
+   each cell keeps its own, instead of pushing the name 22px in from everything under it (Dec 7) */
+.rv-t .rv-cols th.rv-h { padding-left: var(--rv-in, 10px); padding-right: 30px; }
+.rv-t .rv-cols th.rv-h > label { display: block; min-width: 0; max-width: none; }
+.rv-t .rv-cols th.rv-h > label > input { position: absolute; top: 9px; right: 15px; margin: 0; }
+.rv-t .rv-cols th.rv-h .rv-h-t { margin-left: 0; }
+.rv-t .rv-groups th.rv-g { padding-left: var(--rv-in, 10px); padding-right: 14px; }
+.rv.compact { --rv-in: 13px; }

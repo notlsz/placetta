@@ -44,10 +44,10 @@ item in a row on one axis, one focus per screen).
 ## Open items (first is next)
 
 1. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
-   with their condition. Tables outside are done in every city the library holds a form for (`life-outdoor`, Palo Alto
-   and Hong Kong added 2026-12-09). Next: live entertainment and valet (Los Angeles Police Commission), grease and
-   wastewater (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75
-   or more indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
+   with their condition. Tables outside are done in every city the library holds a form for (`life-outdoor`), and New
+   York City's Place of Assembly certificate at 75 or more inside (`life-assembly`, nyc-paco, 2026-12-09). Next: live
+   entertainment and valet (Los Angeles Police Commission), grease and wastewater (Los Angeles Sanitation, San Francisco
+   and San José), and San Francisco's change of use when the space wasn't a restaurant.
 2. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
 3. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
@@ -77,8 +77,24 @@ item in a row on one axis, one focus per screen).
 11. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
     that city who asks about it gets the proposal from license_rules as the page to re-read that day (never a claim), so
     her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
+12. Seats decide the assembly certificate: a plan that knows its seats (the intake, or the floor plan the plan check
+    reads) makes New York City's Place of Assembly certificate a step at 75 or more inside and drops the line below
+    that, so the owner never has to judge the condition. San Francisco's sf-fire-assembly is a step in every San
+    Francisco restaurant plan today, a 12-seat café included: read the Fire Code's own occupant count on sf-fire.org that
+    day and make it the same kind of condition.
 
 ## Log
+
+- 2026-12-09 05:00 UTC, autonomy builder: a dining room for 75 in New York City (item 1, its assembly part). A
+  restaurant there no longer has to find out by itself that a large room takes the Department of Buildings' own
+  certificate: its plan says "Place of Assembly certificate, if 75 or more people can eat or drink inside at once"
+  (nyc-paco in src/forms/registry.ts, DOB's sentence read on its page that day and found again by proof-read.py,
+  reference only so it is never a step for a small shop). Before: a New York City restaurant plan never named it (0
+  lines). After: every one names it with its count (1 line, claimed). Tests: 7 checks in test:plan and
+  the nyc-tea-shop gold case, which fail without it. The run's one-entry re-read overwrote the whole proof log and
+  checks file (caught by git diff before any commit); proof-read.py now merges a partial read, with a property in
+  test:lessons and a lesson. Score 9.0 against Harvey's and Legora's checklists (each condition named with its source):
+  the same shape, but the owner still judges the count; item 12 lets the seat count decide.
 
 - 2026-12-09 01:00 UTC, autonomy builder: tables outside in Palo Alto and Hong Kong (item 1, its outdoor half). A
   restaurant there no longer has to find out by itself that seating outside takes a permit: its plan says "Parklet

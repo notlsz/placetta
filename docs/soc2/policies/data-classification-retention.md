@@ -41,7 +41,7 @@ What the Privacy Policy ([legal/privacy.md](../../../legal/privacy.md), "Retenti
 | Billing records | As the law requires | Stripe, and `billing` rows | In place |
 | Backups | None exist yet | | The Privacy Policy must say how long deleted data stays in backups before backups start ([backup-disaster-recovery.md](backup-disaster-recovery.md)) |
 
-`purge_expired()` is defined in `20261016114500_security_hardening.sql` and extended in `20261017140000_mcp_connectors.sql`, and runs daily at 09:23 UTC as the `placetta-purge` pg_cron job. Neither migration is applied to the live database yet, so none of the "Written, not live" rows happen today. The trust page already marks them "Rolling out".
+`purge_expired()` is defined in `20261016114500_security_hardening.sql` and extended in `20261017140000_mcp_connectors.sql`, and runs daily at 09:23 UTC as the `placetta-purge` pg_cron job. Both migrations are applied (checked live on 2026-12-08), but the `placetta-purge` job is inactive and has never run, so none of the "Written, not live" rows happen today. The trust page already marks them "Rolling out".
 
 ## Deleting on request
 
