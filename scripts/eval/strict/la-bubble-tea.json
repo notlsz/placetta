@@ -127,9 +127,9 @@
       "required": true,
       "verified": true,
       "fee": null,
-      "source": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
-      "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food",
-      "read": "2026-10-21",
+      "source": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
+      "quote": "submission steps needed to get approval before building, opening, or remodeling a restaurant, market, or food facility",
+      "read": "2026-12-09",
       "match": "\\blac-plan-check\\b|plan check",
       "agencyMatch": "los angeles county"
     },
@@ -195,9 +195,9 @@
     {
       "before": "lac-plan-check",
       "after": "lac-health-permit",
-      "source": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
-      "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food",
-      "read": "2026-10-21",
+      "source": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
+      "quote": "submission steps needed to get approval before building, opening, or remodeling a restaurant, market, or food facility",
+      "read": "2026-12-09",
       "why": "Plans are approved before construction; the permit comes after the final inspection.",
       "verified": true
     }

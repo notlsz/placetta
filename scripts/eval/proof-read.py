@@ -30,7 +30,6 @@ WEBFETCH_SEEN = {
     "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque": "2026-12-04",
     # Los Angeles County's yearly health permit renewal (registry.ts, lac-health-permit renewsProof): the host gives curl no connection
     "https://publichealth.lacounty.gov/eh/posts/2021/07/29/annual-invoicing-deferred-sept-30-2021.htm": "2026-12-05",
-    "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm": "2026-10-21",
     "https://permits.lacounty.gov/?p=315": "2026-10-21",
     "https://publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm": "2026-10-21",
     "https://atlantaga.gov/government/departments/finance/office-of-revenue/frequently-asked-questions": "2026-10-21",
@@ -85,7 +84,8 @@ BROWSER_SEEN = {
     "https://www.nysenate.gov/legislation/laws/BNK/641": "2026-12-02",
     # mainland city and province portals (src/licenses/major.ts): drawn by script or closed to automated readers; read in
     # the founder's browser on 2026-12-02
-    "https://www.gdzwfw.gov.cn/": "2026-12-02",
+    # (Guangdong read again in a browser on 2026-12-09: the sentence stands on the 企业开办专区 card)
+    "https://www.gdzwfw.gov.cn/": "2026-12-09",
     # the verification pass (src/forms/verify.ts, PB): the county clerks' fictitious business name pages, the Illinois
     # LLC Act on ilga.gov, and the California Health and Safety Code on leginfo
     "https://www.lavote.gov/home/county-clerk/fictitious-business-names/general-info": "2026-10-24",
@@ -126,6 +126,26 @@ BROWSER_SEEN = {
     # 04.01.2023 copy with one dated 8.12.2025, linked from its "Gıda ve Yem işlemleri" page, with the same sentence. Read
     # in a browser on 2026-12-07 (this session's shell can't reach istanbul.tarimorman.gov.tr)
     "https://istanbul.tarimorman.gov.tr/Belgeler/Depo,%20Perakende%20ve%20Toplu%20T%C3%BCketim%20Yerleri%20Kay%C4%B1t%20%C4%B0%C5%9Flemleri%20(8.12.2025).pdf": "2026-12-07",
+    # Minnesota's food licenses (src/forms/states/midwest.json, mn-mda-food and mn-mda-retail-food): the pages draw their
+    # words by script, and a plain reader gets them without the sentences (the nightly sweep read 106 characters of words
+    # on 2026-12-08). Both sentences stand word for word, read in a browser on 2026-12-09
+    "https://www.mda.state.mn.us/food-feed/wholesale-food-handler-license": "2026-12-09",
+    "https://www.mda.state.mn.us/food-feed/food-licenses": "2026-12-09",
+    # Mississippi's retail food permit (src/forms/states/south.json, ms-msdh-retail): MSDH moved to a new site; the
+    # sentence stands word for word on its retail food permits questions and answers page, read in a browser on 2026-12-09
+    "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/retail-food-permits-and-inspections-questions-and-answers": "2026-12-09",
+    # Japan's statuses of residence (src/visas/routes.ts): the Immigration Services Agency's own pages, reached from its
+    # menu (在留手続, then 在留資格から探す) and read in a browser on 2026-12-09, each sentence copied from the page's
+    # Japanese text and not from the site's machine translation. This session's shell and WebFetch got no page from
+    # moj.go.jp; the nightly re-read's curl reads moj.go.jp (jp-company-registration), and a day it finds them stands.
+    "https://www.moj.go.jp/isa/applications/status/gijinkoku.html": "2026-12-09",
+    "https://www.moj.go.jp/isa/applications/status/temporaryvisitor.html": "2026-12-09",
+    # Los Angeles County's retail food plan check page (src/forms/proof.ts lac-plan-check, src/forms/kinds.ts
+    # ca-takeout-restrooms), which took over its construction guide when construction-requirements-retail-food-facilities.htm
+    # began answering "could not be found": reached from the county's menu (Inspections & Permits, Find Plan Check
+    # Guidance, Retail Food Facility Plan Check) and read in a browser on 2026-12-09, the restroom sentence inside its
+    # Toilet Facilities panel. This session's shell gets no connection to the host; WebFetch's copy of 2026-12-07 agreed.
+    "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm": "2026-12-09",
 }
 NOT_FOUND_NOTE = "the site's own not-found page"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36"
@@ -223,6 +243,18 @@ def norm(s):
     return s.strip().lower()
 
 
+def merged(log, before, partial):
+    """A read of a few proofs (fewer than half the log: a run checking the ones it just added) keeps every other entry
+    the log already holds, so the checks file written from it still lets the app claim them. A full read (npm run
+    proof:read) writes only what it read, so a proof taken out of the library leaves the log. Until 2026-12-09 a read of
+    one new proof against the real files wrote a log of one and a checks file of one: every other claim in the app
+    would have abstained (docs/LESSONS.md)."""
+    if not partial:
+        return log
+    read = {(e["read"], e["quote"]) for e in log}
+    return [e for e in before if (e["read"], e["quote"]) not in read] + log
+
+
 def main():
     proofs = json.load(open(sys.argv[1]))
     here = os.path.dirname(os.path.abspath(__file__))
@@ -283,6 +315,7 @@ def main():
             entry.update(method="curl", found=False, note=f"HTTP {status}" if text is None else "sentence not on the fetched page")
             bad.append(p["id"])
         log.append(entry)
+    log = merged(log, list(before.values()), len(proofs) < len(before) / 2)
     json.dump(log, open(out_path, "w"), indent=1, ensure_ascii=False)
     checks = {}
     for e in log:

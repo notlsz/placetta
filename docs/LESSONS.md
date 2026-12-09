@@ -5678,6 +5678,30 @@ a stand-in that never answers, the old code leaves the file running forever.
 failure, and closes its pipes. A mock server answers an error instead of leaving a request open. Every command that
 runs the filer's tests on a push sets `--test-timeout` and `--test-force-exit`, so a hang fails with the test's name
 and the job ends when the tests do.
+## 2026-12-09: the nightly re-read called Guangdong's portal changed because only a browser can see its sentence
+
+**What happened.** The quality sweep of 2026-12-08 went red on one high finding: the sentence Placetta quotes for
+Guangdong's one-form company opening ("实现企业开办一表填报、一窗通取。") was "not on" www.gdzwfw.gov.cn. A browser had read
+it there on 2026-12-02 and read it again, word for word, on 2026-12-09. The same night listed four pages a browser or
+WebFetch had already read (Hong Kong's two travel agent pages, Mississippi's manufactured food page and Los Angeles
+County's plan check) as "draws itself by script" for a person to open, as it does every night. Three more, last seen
+by a plain reader on 2026-10-28, were listed too: Minnesota's two food license pages and Mississippi's retail food
+page, which had moved to the health department's new site.
+
+**Why.** The sweep fetches each page as a plain reader and never asked the proof log how the sentence was last seen. A
+page drawn by script with more than 1,200 characters of other words (a portal's menus) was read as a changed rule,
+and a shorter one was listed every night, however recently a browser had seen it. Of the 56 sentences the log holds as
+seen only in a browser or by WebFetch, a long scripted page without them reads as changed for all 56.
+
+**Fix.** src/qa/sweep.ts `browserSeen` marks each proof the log last saw in a browser or by WebFetch and judges it by
+that day; `sweepFinding` stays quiet on a scripted page until three weeks before the sentence lapses, then asks a
+person to read it again (the rule a page that refuses this reader already had). A page with no script that no longer
+says it is still a changed rule, and a not-found page still sends someone to find the new address. Guangdong,
+Minnesota's two pages and Mississippi's retail page were read in a browser on 2026-12-09 and recorded; the retail
+row's proof and link now cite the new questions and answers page, and its 30 days the new Food Permits page.
+
+**Rule.** The sweep judges a sentence by how the proof log last saw it. A sentence only a browser can read is never
+reported as changed by a reader that can't see it; it is flagged before it lapses, so a person reads it again in time.
 
 ## 2026-12-09: a note cited a page the re-read can't read, and the next re-read stopped the walk (caught before any push)
 
@@ -5701,3 +5725,97 @@ day is in proofChecks.json)". The note now cites the Government Publishing Offic
   `proofChecks.json` and `proof-log.json` in the same commit. A `checked` day typed by hand is not a reading.
 - A Federal Register document is cited at govinfo.gov, never at federalregister.gov. A page that refuses the reader
   is not worked around: cite the office's other copy that answers, or leave the row unclaimed.
+
+## 2026-12-09: the re-read gave four notes their first reading, and a US furniture brand was told about buying land near a military base (CI on main red for one push)
+
+**What happened.** The fixing task's re-read found the sentences of four notes the factory pass had added the day
+before (CTPAT for a foreign importer of record, CFIUS's land review, Florida's and Texas's land laws). A note shows
+once its sentence has a reading, so all four began to show: to every furniture importer, and the land notes to any
+business whose words say its furniture is made in China. `npm run test:accuracy` failed in CI on main (fc867f4):
+"invented us-foreign-ior-ctpat" on five gold cases and "invented us-cfius-land" on the New Jersey importer of
+Chinese bedroom furniture. The run had passed every suite in its own list; the accuracy test wasn't in it.
+
+**Why.** The notes were filed under the kinds "furniture" and "china", which say what the goods are and where they
+are made, when their words are about who owns the company. With no reading they showed nowhere, so the pass's own
+accuracy run was green and the mistake waited for the first re-read. And the task's list of suites before a push
+left out the accuracy and registry tests, though a re-read is exactly what changes which rows claim.
+
+**The guards.** A note can be marked `ownedAbroad` (src/forms/kinds.ts): it shows only to a company formed abroad or
+owned from abroad. The four are marked. `test:lessons`: "kinds: a note for a foreign factory or a foreign buyer of
+land shows only to a company formed or owned abroad", and "kinds: every note written for a foreign importer, a
+foreign-owned company or a foreign buyer is marked for one".
+
+**Rules.**
+- A reading can turn a claim on. After the proof re-read, and before any push that changes `proofChecks.json`, run
+  `npm run test:accuracy` and `npm run test:registry` with the walk's suites.
+- A kind says what the business sells or makes. Who owns it, where it was formed and what it does (imports, builds)
+  are needs; a note about one of those is never filed under a kind alone.
+- A note is tested the day it is written as if its sentence were already read: an unread note hides its own mistakes.
+
+## 2026-12-09: a one-entry re-read wrote a log of one and a checks file of one (caught before any commit)
+
+**What happened.** The autonomy builder added New York City's Place of Assembly certificate (nyc-paco) and read its
+sentence as the lesson above says: a one-entry list given to `scripts/eval/proof-read.py`, with the real
+`proof-log.json` and `proofChecks.json` as its second and third arguments. The script wrote what it had read and
+nothing else: a log of one entry (26,000 lines gone) and a checks file of one claim. Committed, every other claim in
+the app would have lost its reading and abstained. `git diff --stat` showed it before anything was committed.
+
+**Why.** The script was written for the full re-read (`npm run proof:read`), where writing only what was read is right:
+a proof taken out of the library leaves the log. The lesson above asked for a one-entry read without saying the
+script would replace the files.
+
+**The guard.** `proof-read.py` merges: a read of fewer than half the log keeps every entry it didn't read (`merged`),
+and a full read still drops what left the library. `test:lessons`: "re-read: a read of a few proofs keeps every other
+entry in the log and the checks; a full read drops what left the library" (fails without the merge).
+
+**Rules.**
+- After any re-read, look at `git diff --stat` on `proof-log.json` and `proofChecks.json`: a new proof adds about ten
+  lines to one and one line to the other.
+- A quote is under 25 words (`test:invariants`); cut the sentence at its condition, not mid-clause.
+## 2026-12-09: Finances' foot row sat half under the chat bar on every desktop screen, and two cards were cut by 12px
+
+**What happened.** At 1280×800 and 1440×900 the three cards along the foot of Finances' start showed only a strip
+above the chat bar, and scrolled to the end they were still half under it. The donut card ran 12px under the sidebar
+and the money in and out card 15px past the window's edge, both through their own words and dots. It looked like a
+page that didn't fit, not cards running off on purpose. The fit check passed it on every run since December 5.
+
+**Why.** The cards' layer was `inset: 0` on the page, so it covered the page's 170px foot, which is the chat bar's
+room, and the page was taller than the screen (`max(900px, 92vh)`), which put the foot row exactly under the bar. Two
+exemptions written so the tilted cards wouldn't fail the alignment check hid both faults: the chat-bar check skipped
+any tilted card ("may run under the chatbar"), and the layer was marked `data-bleed`, so a card past an edge was
+allowed by any amount, 12px as much as half the card.
+
+**The guards.** `node scripts/fit-check.mjs --align` checks tilted cards for the chat bar over the end of the page:
+run on the old page it flags "the chatbar covers it at the end of the page" on the foot row; on the new one it finds
+nothing (375, 768, 1280, 1920 at heights 800 and 1200). Finances' layer is no longer marked `data-bleed`, so a card
+past an edge is flagged too.
+
+**Rules.**
+- An exemption says what may differ (how a tilted card's insides line up), never whether the thing may be covered or
+  cut. Covered and cut are checked for decoration as for anything else.
+- An absolute layer on a page with the chat bar stops at the page's foot room (`bottom: 170px`), never `inset: 0`.
+- A card runs off an edge by a clear share of itself or stays whole. A few pixels off reads as a fault.
+- Cards that frame a centered start are placed from the start's middle, and a row that can't clear it at a screen's
+  height is hidden there rather than squeezed under the bar.
+
+## 2026-12-09: Documents scrolled sideways by 2px on every phone for two days, and only the fit pass sees that
+
+**What happened.** b46d41401 (December 7) put Documents' filters (All, From you, Prepared by Placetta, From agencies)
+on one line that scrolls, running to the screen's edge through the page's padding: `margin-right: -20px`. On a phone
+the page's padding is 18px, so the row ran 2px past it and the whole page moved sideways under a thumb. The push
+was checked with `fit-check.mjs --align` at 375, 768 and 1280: 0 offenders. Run without `--align` on December 9, the
+check flagged it at once: `main.content` scrollWidth 357 > clientWidth 355, on main as on the branch.
+
+**Why.** The fit check has two passes. `--align` measures how things line up; the plain pass measures whether they
+fit (the page scrolling sideways, a box clipped, text running out of its box). The workflow's step names `--align`,
+so only that pass was run, and a fault only the other pass can see shipped. The 20px was a number picked near the
+padding, not the padding.
+
+**The guards.** `node scripts/fit-check.mjs --only documents --widths 375,414,768` (the fit pass): flags the old rule,
+passes the new one. The bleed is the phone page's own 18px. Documents' and Work's chip rows are marked
+`data-hscroll`, so the check knows their sideways scroll is meant and still flags anything else that scrolls.
+
+**Rules.**
+- Before a push that changes how a page looks, run both passes: `node scripts/fit-check.mjs` and `--align`.
+- A row that runs to the screen's edge through the page's padding uses that padding's own value (18px on a phone).
+- A row that is meant to scroll sideways says so with `data-hscroll`; one that doesn't is a fault.

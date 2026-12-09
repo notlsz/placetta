@@ -19,7 +19,7 @@ import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
-import { KIND_FACTS } from "../src/forms/kinds";
+import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
 import { US_STATE_CODES } from "../src/forms/usplace";
@@ -57,7 +57,7 @@ import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
-import { dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
+import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -350,6 +350,47 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     // that proof-read calls it unread by length (its own older rule); only the sweep's verdict is asked of it
     const pyOk = t === "The program has ended." ? true : is === want;
     return (gatePage(`<p>${t}</p>`) === want && pyOk && sweepOk) || `${t.slice(0, 50)}: gate ${gatePage(t)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
+// 2026-12-09: the autonomy builder read its one new proof (New York City's Place of Assembly page) with proof-read.py
+// against the real log and checks files, and the script wrote a log of one entry and a checks file of one claim: every
+// other claim in the app would have abstained. A read of fewer than half the log keeps every entry it didn't read; a
+// full read still drops a proof the library no longer holds.
+{
+  const before = Array.from({ length: 10 }, (_, i) => ({ id: `f${i}`, read: `https://agency.example.gov/${i}`, quote: `Sentence ${i}.`, checked: "2026-12-01", method: "curl", found: true }));
+  const fresh = { id: "f3", read: "https://agency.example.gov/3", quote: "Sentence 3.", checked: "2026-12-09", method: "curl", found: true };
+  const added = { id: "new", read: "https://agency.example.gov/new", quote: "A new sentence.", checked: "2026-12-09", method: "curl", found: true };
+  const cases: [string, unknown[], boolean, (out: { id: string; checked: string }[]) => boolean][] = [
+    ["one new proof", [added], true, out => out.length === 11 && out.some(e => e.id === "new") && before.every(b => out.some(e => e.id === b.id))],
+    ["one proof re-read", [fresh], true, out => out.length === 10 && out.filter(e => e.id === "f3").length === 1 && out.find(e => e.id === "f3")?.checked === "2026-12-09"],
+    ["a full read without f9", before.slice(0, 9), false, out => out.length === 9 && !out.some(e => e.id === "f9")],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([m.merged(c[0], d['before'], c[1]) for c in d['cases']]))"],
+    { input: JSON.stringify({ before, cases: cases.map(c => [c[1], c[2]]) }), encoding: "utf8" });
+  const got: { id: string; checked: string }[][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a read of a few proofs keeps every other entry in the log and the checks; a full read drops what left the library", cases.map((c, i) => [c[0], c[3], got[i]] as const),
+    ([name, ok, out]) => (!!out && ok(out)) || `${name}: ${out ? out.length + " entries" : "no output " + py.stderr.slice(0, 200)}`);
+}
+
+// 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
+// without the sentence a browser had read there on 2026-12-02, and called it a changed rule: the nightly went red. Every
+// night it also listed seven pages a browser had already read (Hong Kong's travel agent licence, Mississippi's food
+// permits, Los Angeles County's plan check) for a person to open again. A sentence the proof log last saw only in a
+// browser or by WebFetch is judged by that day: on a page drawn by script it is never reported as changed, and it is
+// flagged three weeks before it lapses. A page with no script that no longer says it is still a changed rule.
+{
+  const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as Parameters<typeof browserSeen>[0];
+  const seenBy = browserSeen(log);
+  const day = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const LONG = `<html><head><script>window.__APP__ = {};</script></head><body>${PAD()}</body></html>`, SHORT = "<html><body><div id=app></div><script src=/app.js></script></body></html>";
+  const latest = new Map<string, { read: string; quote: string; checked: string }>();
+  for (const e of log) if (e.found && /^(browser|webfetch)$/.test(e.method ?? "") && e.quote.length >= 10 && e.checked > (latest.get(`${e.read}\n${e.quote}`)?.checked ?? "")) latest.set(`${e.read}\n${e.quote}`, e);
+  forEvery("sweep: a sentence only a browser can read is never reported as changed; it is flagged three weeks before it lapses", [...latest.values()], e => {
+    const p = seenBy({ id: "x", url: e.read, quote: e.quote, checked: "2026-12-31" }), at = (n: number, text: string) => sweepFinding(p, { status: 200, text }, day(e.checked, n), 90);
+    const quiet = [at(1, LONG), at(1, SHORT), at(68, LONG)], soon = at(70, LONG), gone = at(95, SHORT), plain = at(1, PAD());
+    return (p.browser === true && p.checked === e.checked && quiet.every(f => f === null) && soon?.kind === "unreachable" && soon.severity === "medium" && /stops being stated in 20 days/.test(soon.repro)
+      && gone?.kind === "unreachable" && /no longer stated/.test(gone.repro) && plain?.kind === "drift") || `${e.read}: ${[...quiet, soon, gone, plain].map(f => f ? f.kind + "/" + f.severity : "none").join(", ")}`;
+  });
 }
 
 // 2026-12-05: Thailand's Revenue Department answered its VAT page's address with the page on some requests and its own
@@ -717,6 +758,21 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         forEvery("re-read: every proof a form or a kind's note carries was found by the reader (its day is in proofChecks.json)",
           [...FORMS.filter(f => f.proof).map(f => ({ id: f.id, ...f.proof! })), ...KIND_FACTS.map(k => ({ id: `kind:${k.id}`, ...k.proof }))],
           e => !!(PROOF_CHECKS as Record<string, string>)[e.read + "\n" + e.quote] || `${e.id}: no reading of "${e.quote.slice(0, 60)}" at ${e.read}; read it with scripts/eval/proof-read.py and merge the reading before the commit`);
+        // Dec 9: the same pass filed its notes for a foreign factory (CTPAT for a foreign importer of record, CFIUS, Florida's
+        // and Texas's land laws) under "furniture" and "china", the kind for goods made in China. While they had no
+        // reading they showed nowhere; the day the re-read found them, a US brand importing Chinese bedroom furniture
+        // was told about buying land near a military base, and the accuracy test failed in CI on main. A note for a
+        // company formed or owned abroad shows only to one.
+        {
+          const ABROAD = ["us-foreign-ior-ctpat", "us-cfius-land", "fl-land-china", "tx-land-sb17"];
+          const ids = (have: Record<string, boolean>) => kindFactsAt(["furniture", "china"], ["US", "FL", "TX"], have).map(k => k.id);
+          forEvery("kinds: a note for a foreign factory or a foreign buyer of land shows only to a company formed or owned abroad", [
+            [{ imports: true }, false], [{ imports: true, employees: true, newEntity: true }, false], [{}, false],
+            [{ imports: true, foreignOwned: true }, true], [{ imports: true, foreignEntity: true }, true],
+          ] as [Record<string, boolean>, boolean][], ([have, shown]) => { const got = ids(have); return ABROAD.every(id => got.includes(id) === shown) || `${JSON.stringify(have)}: ${ABROAD.filter(id => got.includes(id)).join(", ") || "none"} shown, want ${shown ? "all four" : "none"}`; });
+          forEvery("kinds: every note written for a foreign importer, a foreign-owned company or a foreign buyer is marked for one", KIND_FACTS.filter(k => /foreign importer|foreign-owned|foreign owned|bars companies based in|headquartered in a designated country/i.test(k.title.en + " " + k.text.en)),
+            k => k.ownedAbroad === true || `${k.id}: its words are about a company from abroad, and it shows to every ${k.kinds.join("/")} business; mark it ownedAbroad`);
+        }
         // (a gone page answers 404 one run and 403 the next, so "still gone" is: still carried on its last-seen day)
         forEvery("moved pages: the named list only holds pages not read again since", KNOWN_MOVED, id =>
           log.some(e => e.id === id && /last seen/.test(e.note ?? "")) || `${id}: read again in scripts/eval/proof-log.json; take it off KNOWN_MOVED`);

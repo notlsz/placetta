@@ -211,7 +211,7 @@ function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="page fin fin-intro">
       {/* illustrations, as Claude's finances opens: eight small screens of what Odelia reads, around the start */}
-      <div className="fin-float" aria-hidden="true" data-bleed>
+      <div className="fin-float" aria-hidden="true">
         <div className="fin-c fin-c1"><small>{zh ? "即将到期" : "Coming up"}</small>
           <p><em>DEC<b>18</b></em><span>{zh ? "销售税申报" : "Sales tax return"}</span><b>$2,140</b></p>
           <p><em>JAN<b>2</b></em><span>{zh ? "卫生许可续期" : "Health permit renewal"}</span><b>$750</b></p>

@@ -370,12 +370,12 @@
  },
  {
   "id": "lac-plan-check",
-  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
-  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food",
-  "checked": "2026-10-21",
-  "method": "webfetch",
+  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
+  "quote": "submission steps needed to get approval before building, opening, or remodeling a restaurant, market, or food facility",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "curl got the page without the sentence; read with WebFetch on 2026-10-21"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "lac-health-permit",
@@ -9793,19 +9793,19 @@
   "id": "mn-mda-food",
   "read": "https://www.mda.state.mn.us/food-feed/wholesale-food-handler-license",
   "quote": "If you would like to operate as a wholesale food handler or manufacturer, you will need a Food Handler License.",
-  "checked": "2026-10-28",
-  "method": "curl",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-08; last seen 2026-10-28"
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-09"
  },
  {
   "id": "mn-mda-retail-food",
   "read": "https://www.mda.state.mn.us/food-feed/food-licenses",
   "quote": "I want to operate a grocery store, convenience store, meat market, bakery, vending machine, or food warehouse.",
-  "checked": "2026-10-28",
-  "method": "curl",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-08; last seen 2026-10-28"
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-09"
  },
  {
   "id": "ia-sales",
@@ -10218,12 +10218,12 @@
  },
  {
   "id": "ms-msdh-retail",
-  "read": "https://msdh.ms.gov/Page/30,3432,77,311.html",
+  "read": "https://msdh.ms.gov/safe-food-water-and-housing/food-safety/retail-food-permits-and-inspections-questions-and-answers",
   "quote": "If you prepare, hold, transport and/or serve food for pay you are required by state law to have a food permit.",
-  "checked": "2026-10-28",
-  "method": "curl",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-08; last seen 2026-10-28"
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-09"
  },
  {
   "id": "ms-msdh-manufactured",
@@ -18777,12 +18777,12 @@
  },
  {
   "id": "kind:ca-takeout-restrooms",
-  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
+  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm",
   "quote": "that provides space for the consumption of food on the premises shall provide clean toilet facilities in good repair for consumers",
-  "checked": "2026-10-21",
-  "method": "webfetch",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "curl got the page without the sentence; read with WebFetch on 2026-10-21"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "kind:ca-wholesale-bakery",
@@ -20070,21 +20070,21 @@
  },
  {
   "id": "visa:jp-engineer-humanities",
-  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
-  "quote": "Activities to engage in duties which require skills or knowledge in the field of physical science, engineering, or other natural science fields, or in the field of jurisprudence, economics, sociology or other humanities fields",
-  "checked": "2026-12-01",
-  "method": "curl",
+  "read": "https://www.moj.go.jp/isa/applications/status/gijinkoku.html",
+  "quote": "理学、工学その他の自然科学の分野若しくは法律学、経済学、社会学その他の人文科学の分野に属する技術若しくは知識を要する業務又は外国の文化に基盤を有する思考若しくは感受性を必要とする業務に従事する活動",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 403 on 2026-12-08; last seen 2026-12-01"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "visa:jp-engineer-humanities:more1",
-  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
-  "quote": "based on a contract entered into with a public or private organization",
-  "checked": "2026-12-01",
-  "method": "curl",
+  "read": "https://www.moj.go.jp/isa/applications/status/gijinkoku.html",
+  "quote": "本邦の公私の機関との契約に基づいて行う",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 403 on 2026-12-08; last seen 2026-12-01"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "visa:in-employment-visa",
@@ -20287,12 +20287,12 @@
  },
  {
   "id": "visa:jp-temporary-visitor",
-  "read": "https://www.japaneselawtranslation.go.jp/en/laws/view/3624",
-  "quote": "Activities for sightseeing, recreation, sports, visiting relatives, tour of facilities, participating in lectures or meetings, business liaison or other similar activities during a short stay in Japan.",
-  "checked": "2026-12-01",
-  "method": "curl",
+  "read": "https://www.moj.go.jp/isa/applications/status/temporaryvisitor.html",
+  "quote": "本邦に短期間滞在して行う観光、保養、スポーツ、親族の訪問、見学、講習又は会合への参加、業務連絡その他これらに類似する活動",
+  "checked": "2026-12-09",
+  "method": "browser",
   "found": true,
-  "note": "HTTP 403 on 2026-12-08; last seen 2026-12-01"
+  "note": "curl got 000; read in a browser on 2026-12-09"
  },
  {
   "id": "visa:mx-visitor",
@@ -23600,10 +23600,10 @@
   "id": "major:cn-gd-portal",
   "read": "https://www.gdzwfw.gov.cn/",
   "quote": "实现企业开办一表填报、一窗通取。",
-  "checked": "2026-12-02",
+  "checked": "2026-12-09",
   "method": "browser",
   "found": true,
-  "note": "curl got the page without the sentence; read in a browser on 2026-12-02"
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-09"
  },
  {
   "id": "major:cn-wh-amr",
@@ -23896,13 +23896,14 @@
   "context": "se to start your business in. research the best place to locate your business + you'll need to register your business, pay taxes, and get licenses and permits in the place you choose to locate your business. where you locate your business depends in part on the location of your target m"
  },
  {
-  "id": "generic:publichealth.lacounty.gov:https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
-  "read": "https://admin.publichealth.lacounty.gov/eh/inspection/construction-requirements-retail-food-facilities.htm",
-  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food",
-  "checked": "2026-10-21",
-  "method": "webfetch",
+  "id": "generic:health.alamedacountyca.gov:https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
+  "read": "https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
+  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility.",
+  "checked": "2026-12-08",
+  "method": "curl",
   "found": true,
-  "note": "curl got the page without the sentence; read with WebFetch on 2026-10-21"
+  "sha256": "620dde2a3522613f",
+  "context": "ns drawn to scale, and specifications to the enforcement agency for review, and shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility. (b) plans and specifications may also be required by the enforcement agency if "
  },
  {
   "id": "generic:health.alamedacountyca.gov:https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
@@ -23963,5 +23964,15 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "nyc-paco",
+  "read": "https://www.nyc.gov/site/buildings/property-or-business-owner/place-of-assembly-certificate-of-operation.page",
+  "quote": "A Place of Assembly Certificate of Operation (PACO) is required for premises where 75 or more members of the public gather indoors",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "061bb6884a9830ec",
+  "context": "ss team using code notes share print place of assembly certificate of operation a place of assembly certificate of operation (paco) is required for premises where 75 or more members of the public gather indoors or 200 or more gather outdoors, for religious, recreational, educational, political, or social purposes, or to"
  }
 ]

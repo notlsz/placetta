@@ -259,6 +259,15 @@ export const LIFECYCLE: LifeItem[] = [
     why: L("Tables on the sidewalk or the street need the city's own approval, apart from the restaurant's permits.", "在人行道或街道上摆放桌椅，需另取市政府的批准，与餐厅本身的许可分开。"),
     agency: L("The city", "市政府"),
   },
+  {
+    // a dining room big enough to be a place of assembly: the city's own certificate, said with its count (New York City's
+    // Department of Buildings: 75 or more members of the public indoors). San Francisco's place of assembly permit is
+    // already a step in every San Francisco restaurant plan (sf-fire-assembly), so it isn't named here.
+    id: "life-assembly", stage: "open", kind: "filing", level: "city", refs: ["nyc-paco"], segments: ["restaurant"],
+    title: L("Place of Assembly certificate", "公共集会场所运营证"), when: L("if 75 or more people can eat or drink inside at once", "如果室内可同时容纳 75 人或以上用餐或饮酒"),
+    why: L("A large dining room is inspected for exits and fire safety before it opens, apart from the health permit.", "大型用餐区在开业前须另行检查出口和消防安全，与卫生许可分开。"),
+    agency: L("NYC Department of Buildings", "纽约市建筑局"),
+  },
   /* a franchised location: what the franchise rules give the owner before signing (the franchisor files; the owner checks) */
   {
     id: "life-fdd", stage: "start", kind: "advisory", level: "federal", where: "US", needs: ["franchise"],
