@@ -7645,3 +7645,24 @@ machine and varies from run to run, so a limit met at a seventh of its time here
 - A function that reads a line reads it once: a second reading of the same words is kept, not redone.
 - A time limit in a test is set for CI, not for this machine: a case that takes more than a tenth of its limit here is
   made faster before it ships.
+
+## 2026-12-09: the trades in eight more languages put Odelia's server function over its line again
+
+**What happened.** PR 172 (the trades and tobacco sellers read in Traditional Chinese, Spanish, French, German,
+Italian, Portuguese, Japanese and Korean) failed CI's functions job: agent-run 4.60 MB, over its 4.6 MB line. The same
+evening's fix (0cc0514be, 4.63 MB to 4.58 MB) had left about 10 KB, and these patterns are about 6 KB of code, with the
+next fixes adding more.
+
+**Why.** Packing frees room only for the tables it can pack, and src/forms/europe.ts, 94 KB of Europe's entries, was
+built as code because it also exported E, the function that makes each entry a library form: a module that exports a
+function isn't a table to the packer.
+
+**The fix.** E, its entry type and the forms it makes (EUROPE_FORMS) move to src/forms/euEntry.ts, which the nine
+modules that build forms with E import; europe.ts is its entries alone (EUROPE_ENTRIES) and is on MUST_PACK. Packed, its
+79,640 characters are 37,020; the 95 forms it makes and the library's 1,461 are the same, value for value (their JSON's
+hash before and after).
+
+**Rules.**
+- A table holds its rows and nothing that builds them: the function that turns rows into forms lives in its own file,
+  so the table packs.
+- A fix that lands within a few KB of a size line looks for the next table to pack in the same change.
