@@ -6700,3 +6700,24 @@ five, and a state ("Texas", in three memories) counted as a rare name and linked
 - A linked memory may push at most two direct matches down, and a single word links only when exactly two memories
   share it; a name in three or more memories is a topic, not a link.
 - A fact kept for one store never answers a question about a place memory has never heard of.
+
+
+## 2026-12-09: "Ramen shop in Tokyo" asked for the country, though "Ramen shop in Osaka" didn't
+
+**What happened.** A bug hunt typed first lines for the cities the registry holds abroad. Tokyo, Mexico City, São Paulo,
+Nairobi, Istanbul, Riyadh and 33 more, named alone, started nothing: the first screen asked "Add the city and state, or
+the city and country", and a first text to Odelia got no plan. So did a neighbourhood with its city ("Kreuzberg,
+Berlin", "Soho, London", "Ikeja, Lagos"). The morning's fix had made "Osaka", "Busan" and "Accra" start in their
+country, and the plan itself already read "Tokyo" as Japan; only sign-up didn't. On main, 0 of 74 such lines started.
+
+**Why.** The morning's rule (a big city abroad named alone is in its country, unless a US town goes by its name) was
+written for the cities the registry doesn't hold (`ABROAD_CITIES`), and its property walked only that list. The
+registry's own cities kept the older rule in `farPlace`, read alone only in Greater China (`BARE_CITY_OK`), so the
+better-known a city, the more it asked.
+
+**Rules.**
+- A rule about how a place is read covers every list of places it is about: the registry's cities (src/forms/world.ts),
+  `ABROAD_CITIES` and the town table. Its property walks each list, not the one the fix started from.
+- Sign-up reads a city alone where the plan engine does and no US town goes by the name (`BARE_NAMES` in
+  src/plan/line.ts). A name a US town also goes by ("London", "Toronto", "Manila", "Toluca") still waits for its country.
+- A neighbourhood and its city, both names the registry gives the city, are that city: a US address ends in its state.

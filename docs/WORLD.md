@@ -65,6 +65,10 @@ a change, are in the library but not in every plan. Everything else is the secon
   "Belgrade", "Montevideo", "Brisbane") waits for its country.
   Verified: each is planned as it is with its country named. Not verified: the cities' own steps (none is in the
   registry; the plan holds the country's).
+- `src/plan/line.ts` `BARE_NAMES`: 39 of the registry's own cities abroad (Tokyo, Mexico City, São Paulo, Nairobi,
+  Istanbul, Riyadh and the rest, by 52 names) start an account named alone, and a neighbourhood with its city does
+  ("Kreuzberg, Berlin", "Soho, London"), as the plan already read them. None is a name a US town goes by.
+  Verified: each is planned as it is with its country named (`test:lessons`).
 - `src/forms/world.ts` towns: a US town of its own whose name holds another place's ("Miami Beach", "Manhattan Beach",
   "Hawaiian Gardens", "North Bergen", "West Jordan") is that town, read from the town table (`KNOWN_TOWNS`,
   src/forms/usplace.ts), never the city, state or country inside its name.
@@ -87,8 +91,9 @@ a change, are in the library but not in every plan. Everything else is the secon
   country isn't verified and offers the job; she never answers from memory.
 - No filing connection to any agency abroad: she prepares, the owner approves, and the owner or a local agent or
   adviser submits. Where a country reserves filing to a licensed professional, the job says so once the page is read.
-- A bare city in Latin letters outside Greater China is not read without its country ("Paris" may be Texas): the
-  first screen asks for the city and country.
+- A bare city in Latin letters that a US town also goes by is not read without its country ("Paris" may be Texas,
+  "Toronto" Ohio), nor is a neighbourhood the registry doesn't list ("Montmartre, Paris"): the first screen asks for
+  the city and country.
 - "Georgia" alone is the US state; the country reads by its cities ("Tbilisi, Georgia") or its Chinese name.
 - The 140 countries' unclaimed steps are the same four everywhere. Which office, form, fee and time is exactly what
   is not known until she reads it.

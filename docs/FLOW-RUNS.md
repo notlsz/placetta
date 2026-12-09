@@ -279,6 +279,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: "Ramen shop in Tokyo" starts in Japan: the registry's own big cities abroad, named alone, no longer ask for their country
+
+A bug hunt typed first lines for the 155 cities abroad the registry holds. 107 named alone started nothing, and the
+first screen asked for the country again, while "Osaka" (from `ABROAD_CITIES`) started in Japan and the plan already
+read "Tokyo" as Japan. Now 39 more cities read alone where no US town goes by the name, by 52 names in all (`BARE_NAMES`
+in src/plan/line.ts: "Tokyo", "Shibuya", "Mexico City", "CDMX", "São Paulo", "Buenos Aires", "Bangkok", "Saigon",
+"Nairobi", "Istanbul", "Riyadh", "Doha", "Tel Aviv" and the rest), and a neighbourhood with its city starts there
+("Kreuzberg, Berlin", "Soho, London", "Ikeja, Lagos", "Makati, Manila"). Measured on a list of 74 such lines: 0 started
+on main, 74 now, each with the plan it gets with its country named; 95 lines that must not change (US addresses with
+the same names, "Little Tokyo, Los Angeles", names a US town goes by) and 12 businesses named for these cities at a US
+address read as before. Of the 155 registry cities, 87 now start alone (48 on main). The other 68 wait on purpose: a US
+town goes by the name ("London", "Paris", "Berlin", "Toronto", "Manila", "Lima", "Toluca", "Medina", "Johannesburg",
+"Bogota", "Turin", "Gothenburg"), it is a letter from one ("Monterrey", "Puebla", "Casablanca"), or two countries share
+it ("Lagos", "Santiago"). Not covered: a neighbourhood the registry doesn't list ("Montmartre, Paris", "Scarborough,
+Toronto") still asks for the country.
+
 ### 2026-12-09: 17 more big cities abroad named alone are planned in their country: "Brno" and "Sarajevo" aren't the US
 
 A spot check of the morning's fix, run for 114 big-city names abroad without their country, found 46 still read as a

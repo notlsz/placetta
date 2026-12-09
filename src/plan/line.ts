@@ -104,6 +104,27 @@ export type Far = { city: string; state: string; name: string; said?: string };
 /** Latin-written cities read without their country: only where the name can't be a town in the United States (the
  *  mainland's, Hong Kong's, Macau's and Taiwan's, in pinyin). "Paris" alone may be Texas; "Paris, France" is not. */
 const BARE_CITY_OK = new Set(["CN", "HK", "MAC", "TW"]);
+/** More of the registry's cities (src/forms/world.ts) read without their country, by these names: no town in the United
+ *  States goes by them, so "Ramen shop in Tokyo" starts in Japan as "Ramen shop in Osaka" does (ABROAD_CITIES in
+ *  src/geo/allCountries.ts), and as the plan's own reading already had it. Until 2026-12-09 the biggest cities the
+ *  registry holds (Tokyo, Mexico City, São Paulo, Nairobi, Istanbul) asked for their country again on the first screen
+ *  and in a first text, though "Osaka", "Busan" and "Accra" didn't. A name a US town also goes by still waits for its
+ *  country: "London" (Kentucky), "Toronto" (Ohio), "Manila" (Arkansas), "Toluca" (Illinois), "Medina" (Ohio), "Mecca"
+ *  (California), "Johannesburg" (California), "Bogota" (New Jersey), "Turin" (Georgia), "Gothenburg" (Nebraska); so do
+ *  "Monterrey" and "Puebla", a letter from Monterey and Pueblo, and "Casablanca", Casa Blanca in New Mexico. */
+export const BARE_NAMES: Record<string, string> = {
+  tokyo: "Tokyo", shibuya: "Tokyo", shinjuku: "Tokyo", ginza: "Tokyo",
+  "mexico city": "Mexico City", "ciudad de mexico": "Mexico City", cdmx: "Mexico City", polanco: "Mexico City", condesa: "Mexico City", "roma norte": "Mexico City", coyoacan: "Mexico City",
+  guadalajara: "Guadalajara", cancun: "Cancún", zapopan: "Zapopan", tijuana: "Tijuana", queretaro: "Querétaro", "san pedro garza garcia": "San Pedro Garza García",
+  "sao paulo": "São Paulo", "buenos aires": "Buenos Aires", "kuala lumpur": "Kuala Lumpur", "bukit bintang": "Kuala Lumpur", bangkok: "Bangkok",
+  "ho chi minh city": "Ho Chi Minh City", "ho chi minh": "Ho Chi Minh City", saigon: "Ho Chi Minh City", jakarta: "Jakarta", nairobi: "Nairobi", auckland: "Auckland",
+  helsinki: "Helsinki", graz: "Graz", aarhus: "Aarhus", dusseldorf: "Düsseldorf", "the hague": "The Hague", utrecht: "Utrecht",
+  riyadh: "Riyadh", jeddah: "Jeddah", jidda: "Jeddah", dammam: "Dammam", doha: "Doha", "kuwait city": "Kuwait City", manama: "Manama", muscat: "Muscat",
+  sharjah: "Sharjah", ajman: "Ajman", "ras al khaimah": "Ras Al Khaimah", "al ain": "Al Ain", istanbul: "Istanbul", ankara: "Ankara", izmir: "Izmir", antalya: "Antalya",
+  "tel aviv": "Tel Aviv", haifa: "Haifa",
+};
+/** A city the registry knows, said by one of BARE_NAMES ("Tokyo", "Saigon", "CDMX"); undefined for any other name. */
+export const bareCity = (name: string): string | undefined => BARE_NAMES[unaccent(name ?? "").toLowerCase().replace(/\s+/g, " ").trim()];
 const ZH_ADMIN = /^(?:[省市区區县縣州郡都府道]|特别行政区|特別行政區|共和国|共和國|王国|王國|中国|中國|[\s,，.·])*$/;
 const titled = (x: string) => x.replace(/(^|[\s-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
 /** A place anywhere outside the United States, as typed in the place box or named after "in": "Reykjavik, Iceland",
@@ -146,7 +167,11 @@ export function farPlace(v: string): Far | null {
     const other = parts.find(x => x !== countryPart && !isCountryName(x));
     return { city: p.city?.en ?? (aliasPart ? cityAlias(aliasPart)! : other ? titled(other) : k.en), state, name: p.city?.zh ?? k.zh };
   }
-  if (p.city && knownPart && BARE_CITY_OK.has(k.code)) return { city: p.city.en, state, name: p.city.zh };
+  if (p.city && knownPart && (BARE_CITY_OK.has(k.code) || bareCity(knownPart) === p.city.en)) return { city: p.city.en, state, name: p.city.zh };
+  // a neighbourhood and its city, each a name the registry gives that city ("Kreuzberg, Berlin", "Soho, London", "Ikeja,
+  // Lagos"): a US address ends in its state, never in a city abroad. Until 2026-12-09 these asked for the country too.
+  const names = (x: string) => !!p.city && (same(x, p.city.en) || p.city.aliases.some(a => same(a, x)));
+  if (p.city && parts.length > 1 && parts.every(names)) return { city: p.city.en, state, name: p.city.zh };
   return null;
 }
 /** The place abroad a whole line says the business is in: what follows "in", "at" or "near", or the last parts of an
