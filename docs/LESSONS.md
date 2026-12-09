@@ -7283,3 +7283,22 @@ else people write.
 - Only "LA" in capitals is a code without a comma: "Ooh La La" is a name.
 - Not covered yet: "Bakery in Shreveport LA" with no ZIP names no state (as "Boise ID" doesn't); a list of Louisiana's
   towns would let it read as Louisiana.
+
+## 2026-12-09: food plants and food places in other languages (bug hunt)
+
+**What happened.** The food plant fix read its trade words in English and Chinese only. A 食品工場 and a 食品卸売 in
+Austin got the city's restaurant health permit and food manager; a fábrica de tortillas, a distribuidora de alimentos, a
+grossiste alimentaire, a Lebensmittelfabrik, a Großbäckerei, a 식품 공장, a seafood processor and a meat packer got no
+food step at all; "COOKIE FACTORY" in capitals went on the forms as a snack bar. Older: a ristorante, a レストラン, a
+식당, a 카페, a Bäckerei, a tortillería and a carnicería were plain shops with no health permit.
+
+**Why.** A word list that decides a business's kind was written in the languages its author tested, and the case rule
+for "factory" ("a name in capitals") took text written all in capitals as a name.
+
+**Rules.**
+- A list that reads a trade (makes, sells wholesale, distributes) carries the languages the food list carries: Spanish,
+  Portuguese, French, Italian, German (compounds read as part of a word), Japanese and Korean.
+- Text written all in capitals says nothing about a name; read it in lower case.
+- Food for pets is no food plant in any of those languages (FOR_PETS).
+- Not covered yet: a ristorante or 식당 is a food place on the plan, but its forms' kind (kindOf) still says Retail;
+  "Distribuidora de máquinas de café" is still read as a food place, as before.

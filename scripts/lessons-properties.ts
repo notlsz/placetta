@@ -2216,6 +2216,29 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["Hot sauce brand selling on Amazon", "Madison, WI", "wi-datcp-plant", true], ["Food distributor", "Madison, WI", "wi-datcp-warehouse", true]] as const, ([w, c, id, want]) =>
     has(w, c, id) === want || `${w} @ ${c}: ${id} ${want ? "missing" : "on the plan"}`);
 }
+// 2026-12-09 (bug hunt): the food plant fix read its words in English and Chinese only. 食品工場 and 食品卸売 got Austin's
+// restaurant health permit, and a fábrica de tortillas, a distribuidora de alimentos, a grossiste alimentaire, a
+// Lebensmittelfabrik, a 식품 공장 and a seafood processor no food step at all; "COOKIE FACTORY" in capitals was a snack bar.
+// A ristorante, a レストラン, a 식당, a Bäckerei and a carnicería got no food step either (foodTrade, FOOD_PLACE).
+{
+  const PLANTS = ["食品工場", "식품 공장", "Fábrica de tortillas", "Fabrica de galletas", "Fabricante de alimentos", "Usine agroalimentaire", "Lebensmittelfabrik",
+    "Großbäckerei", "Seafood processor", "Meat packer", "Fruit packing house", "Egg processor", "COOKIE FACTORY"];
+  const WHOLESALE = ["食品卸売", "식품 도매", "Distribuidora de alimentos", "Mayorista de alimentos", "Grossiste alimentaire", "Lebensmittelgroßhandel", "Atacadista de alimentos"];
+  const PLACES = ["Ristorante italiano", "レストラン", "식당", "카페", "Bäckerei", "Carnicería", "Tortillería", "Restaurante y distribuidora de mariscos", "Panadería y fábrica de galletas"];
+  const NOT_FOOD = ["Fábrica de muebles", "Usine de meubles", "Möbelfabrik", "Distribuidora de autopartes", "Mayorista de ropa", "Usine de biscuits pour chiens", "Fabric store", "Business consulting"];
+  const restaurantStep = (id?: string) => { const f = FORMS.find(x => x.id === id); return !!f && f.level !== "federal" && f.segments.includes("restaurant") && !f.segments.includes("warehouse") && !f.segments.includes("seller"); };
+  const plan = (w: string) => previewPlan(w, "Austin, TX").apps.map(a => a.official);
+  forEvery("food plants abroad: a food factory or processor in Japanese, Korean, Spanish, French or German, a seafood processor and a COOKIE FACTORY make food at a plant: Texas's food manufacturer license, no health permit", PLANTS, w => {
+    const ids = plan(w), wrong = [segmentOf(w) !== "warehouse" && segmentOf(w), !ids.includes("tx-dshs-food-mfr") && "no tx-dshs-food-mfr", ids.filter(restaurantStep).join(","), kindOf(w).irs !== "Manufacturing" && kindOf(w).irs].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  forEvery("food plants abroad: a food wholesaler or distributor in Japanese, Korean, Spanish, French, German or Portuguese gets Texas's food wholesale license, no health permit", WHOLESALE, w => {
+    const ids = plan(w), wrong = [segmentOf(w) !== "warehouse" && segmentOf(w), !ids.includes("tx-dshs-food-wholesale") && "no tx-dshs-food-wholesale", ids.filter(restaurantStep).join(","), kindOf(w).irs !== "Wholesale-other" && kindOf(w).irs].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  forEvery("food places abroad: a ristorante, a レストラン, a 식당, a Bäckerei and a carnicería are food places", PLACES, w => (segmentOf(w) === "restaurant" && dealsInFood(w, segmentOf(w))) || `${w}: ${segmentOf(w)}`);
+  forEvery("food plants abroad: a furniture factory, an auto parts or clothing wholesaler and a dog biscuit plant handle no food", NOT_FOOD, w => (!dealsInFood(w, segmentOf(w)) && !kindOf(w).food) || `${w}: ${segmentOf(w)}, ${kindOf(w).activity}`);
+}
 
 // 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432
 // such plans across 18 cities). Texas, California, New York, Illinois, Florida and Washington now name theirs, read from
