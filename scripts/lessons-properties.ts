@@ -1754,8 +1754,10 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("towns: a town named alone, by a name no other place goes by, is never read as another place whose name its own holds (a business in Miami Beach, 迈阿密海滩, La Puente, North Bergen)",
     KNOWN_TOWNS.flatMap(t => t.names.filter(n => !shared(t, n)).map(n => [t, n] as const)), ([t, n]) => itself(t, n, /[a-z]/.test(n) ? `a business in ${cap(n)}` : n, false));
   forEvery("towns: the City of Los Angeles's own steps go to Los Angeles by name, always with California's, and never to a place whose name only starts with La",
-    [...["LA", "a restaurant in LA", "downtown LA", "LA, CA", "LA County", "the LA area", "West LA", "LA 90012", "Los Angeles", "洛杉矶"].map(x => [x, true] as const),
-      ...["La Jolla", "La Crosse", "La Quinta, CA", "La Puente", "a cafe in La Mesa", "La Habra, CA", "New Orleans, LA", "Las Vegas", "Lake Tahoe"].map(x => [x, false] as const)],
+    [...["LA", "a restaurant in LA", "downtown LA", "LA, CA", "the LA area", "West LA", "LA 90012", "Los Angeles", "洛杉矶"].map(x => [x, true] as const),
+      // LA County is the county, not the city (LESSONS 2026-12-09 "a coffee cart was told about café entertainment, and
+      // \"Los Angeles County\" took the City's steps")
+      ...["LA County", "La Jolla", "La Crosse", "La Quinta, CA", "La Puente", "a cafe in La Mesa", "La Habra, CA", "New Orleans, LA", "Las Vegas", "Lake Tahoe"].map(x => [x, false] as const)],
     ([x, yes]) => { const codes = placesOf(x); return (codes.includes("LA") === yes && (!yes || codes.includes("CA"))) || `${x}: ${codes.join(",")}`; });
   const RECEIPT: Record<string, string> = { MDC: "mdc-btr", ORFL: "ocfl-business-tax", HILL: "hc-business-tax" };
   forEvery("towns: a Florida city in Miami-Dade, Orange or Hillsborough County is told to get its own city's business tax receipt as well as the county's, and only one of each",
@@ -2396,6 +2398,23 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("ledger: Odelia's row keeps her whole first sentence in English and only the first in Chinese",
     [["Odelia is filling the U.S. return for the foreign owner. No fee", "Odelia 正在填写美国申报表。无需费用", "Odelia is filling the U.S. return for the foreign owner", "Odelia 正在填写美国申报表"]] as const,
     ([en, zh, wen, wzh]) => { const r = ledger({ apps: [od(en, zh)], approvals: [], deadlines: [] }, "2026-12-09")[0]; return (r.now.en === wen && r.now.zh === wzh) || JSON.stringify(r.now); });
+}
+
+
+// 2026-12-09: a Chinese address written big to small, a county or its area's city before the town (洛杉矶县阿罕布拉,
+// 洛杉矶阿罕布拉: Alhambra in Los Angeles County), lost its town: c62ff5021 read the town as a business's name and blanked
+// it, so the address took the City of Los Angeles's steps and none of Alhambra's. A town after its area, with nothing
+// after it, is where the place is; a name followed by more words is still a business's ("洛杉矶上海饭店" is in LA).
+{
+  const IN_AREA: [string, string, string][] = [["洛杉矶县阿罕布拉", "ALH", "LA"], ["洛杉矶阿罕布拉", "ALH", "LA"], ["洛杉矶县阿罕布拉市", "ALH", "LA"], ["加州洛杉矶县阿罕布拉", "ALH", "LA"]];
+  forEvery("places: a Chinese address that names its county or area before the town is that town, never the area's city", IN_AREA, ([x, yes, no]) => {
+    const codes = placesOf(x); return (codes.includes(yes) && !codes.includes(no) && codes.includes("CA") && codes.includes("LAC")) || `${x}: ${codes.join(",")}`; });
+  const NAMED_FOR: [string, string, string][] = [["洛杉矶上海饭店", "LA", "CN"], ["上海北京饭店", "CN-SH", "CN-BJ"], ["纽约北京烤鸭", "NY", "CN"]];
+  forEvery("places: a place's name with more words after it is still a business's name, in Chinese as in English", NAMED_FOR, ([x, yes, no]) => {
+    const codes = placesOf(x); return (codes.includes(yes) && !codes.includes(no)) || `${x}: ${codes.join(",")}`; });
+  forEvery("places: a county named alone (LA County, Los Angeles County, CA, 洛杉矶县) is the county with California's steps, never the City of Los Angeles",
+    ["LA County", "Los Angeles County, CA", "Unincorporated Los Angeles County, CA", "洛杉矶县"], x => {
+      const codes = placesOf(x); return (codes.includes("LAC") && codes.includes("CA") && !codes.includes("LA")) || `${x}: ${codes.join(",")}`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

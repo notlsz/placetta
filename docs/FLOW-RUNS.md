@@ -279,6 +279,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: the seven bug-hunt patches from 10:40 to 17:40 ship together, and 洛杉矶县阿罕布拉 is Alhambra again
+
+- **Shipped (Sir's word, 17:55 UTC):** 繁 後 after a count, a day or an amount (10:40); one license, one document said in
+  the singular (12:37); no premises facts for a truck, a cart or a home kitchen, and a county named alone takes no city's
+  steps (13:40); a line's first sentence and a fee in its own currency (14:40); tasting rooms, taprooms, a massage saloon
+  and "For Goodness Sake" (15:40); "Shreveport LA" and "LA County" (16:40); food plants and food places in other
+  languages (17:40). The 11:40 patch was covered by PR 151 and isn't in.
+- **Where they met today's main:** the 15:40 patch's drink words joined the bar lists main built since (SOFT_BAR,
+  DISH_BAR, SERVICE_BAR) and kept the speakeasy; the 13:40 patch's Chinese county reading took "Hollywood, LA"'s reader
+  first; the 12:37 patch's Licenses card was gone (cf211f508), so that line is dropped and its check reads every count
+  line that is left.
+- **Fixed with them:** a Chinese address with the town after its county (洛杉矶县阿罕布拉) lost the town to c62ff5021's
+  business-name reader; a913a8ab1's check of "LA County" now expects the county; the 17:40 lesson's row has its heading.
+- **Checks:** test:lessons 337 held, 0 failed (4 new); the 17 other suites pass.
+
 ### 2026-12-09: a daycare's EIN application says health care, a funeral home's says funeral services
 
 The same 19 licensed trades, read on the forms Odelia fills from the signup: every one went on as a retail store

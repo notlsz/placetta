@@ -7302,3 +7302,23 @@ for "factory" ("a name in capitals") took text written all in capitals as a name
 - Food for pets is no food plant in any of those languages (FOR_PETS).
 - Not covered yet: a ristorante or 식당 is a food place on the plan, but its forms' kind (kindOf) still says Retail;
   "Distribuidora de máquinas de café" is still read as a food place, as before.
+
+## 2026-12-09: 洛杉矶县阿罕布拉 took the City of Los Angeles's steps, and two checks held on one patch and failed on seven
+
+**What happened.** A Chinese address written big to small, a county or its area's city before the town (洛杉矶县阿罕布拉,
+洛杉矶阿罕布拉: Alhambra in Los Angeles County), lost its town: c62ff5021 (a place's name inside a business's name isn't
+where it is) read 阿罕布拉 as a business named for a place and blanked it, so the address took the City of Los
+Angeles's business tax and none of Alhambra's steps. The 13:40 bug-hunt patch's own check caught it only when the seven
+patches went out together on today's main. In the same bundle, a913a8ab1's check still said "LA County" takes the City
+of Los Angeles's steps, which the 13:40 and 16:40 patches each fixed (it held on each alone), and the 17:40 patch's row
+in LESSONS-TESTS.md didn't carry its lesson's heading.
+
+**Why.** The business-name reader joined two Chinese names only when one holds the other (加州洛杉矶); a county's town
+and the county's city are siblings, so the town read as a second, standing-apart name. And a check written for one
+reading of a place is true until another fix changes that reading on purpose.
+
+**Rules.**
+- In Chinese, a US town after its area's name in the same state, with nothing after it, is where the place is; a name
+  with more words after it ("洛杉矶上海饭店") is still a business's. Abroad, as before.
+- Patch pages that ship together are run together, every suite, on the main they land on, and a check that a shipped
+  fix proves wrong is corrected in the same change, with the lesson that proved it named beside it.
