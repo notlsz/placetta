@@ -286,7 +286,9 @@ import { officialSource } from "./eval/official";
   eq(assembly("60-seat restaurant", SF, { today: "2027-06-01" }).p.apps.find(x => x.official === "sf-fire-assembly")?.abstain !== undefined, true, "past 90 days unread, the step abstains (fail closed)");
   for (const [where, a] of Object.entries(ASSEMBLY_AT)) eq(new RegExp(`\\b${a.people} (people )?or more\\b`).test(LIBRARY.find(f => f.id === a.form)?.proof?.quote ?? ""), true, `${where}: the count ${a.people} is the one its form's own quote states`);
   for (const [said, n] of [["60-seat diner", 60], ["seats 60", 60], ["seating for up to 120 people", 120], ["50-60 seats", 50], ["capacity of 1,200", 1200], ["可容纳60人的餐厅", 60], ["80個座位", 80], ["seating 40 inside, 60 seats outside", 40],
-    ["patio seating for 60", undefined], ["外摆60座", undefined], ["Pizza shop, 1500 sq ft", undefined], ["seats $60 each", undefined], ["Restaurant", undefined]] as const) eq(seatsSaid(said), n, `seats said: "${said}"`);
+    ["patio seating for 60", undefined], ["外摆60座", undefined], ["Pizza shop, 1500 sq ft", undefined], ["seats $60 each", undefined], ["Restaurant", undefined],
+    ["120席", 120], ["80석", 80], ["90 asientos", 90], ["80 couverts", 80], ["80 Sitzplätze", 80], ["80 coperti", 80], ["a 100-cover bistro", 100], ["Seats: 80", 80], ["max occupancy 120", 120], ["a 200-person venue", 200],
+    ["80 asientos en la terraza", undefined], ["seating for 4 tables", undefined], ["100 lugares de estacionamiento", undefined]] as const) eq(seatsSaid(said), n, `seats said: "${said}"`);
   const seatFact = (v: string) => [{ label: { en: "Seats" }, value: { en: v } }];
   eq([seatsFact(seatFact("80"), 1), seatsFact(seatFact("80"), 2), seatsFact(seatFact("30 inside, 50 outside"), 1), seatsFact([], 1)], [80, undefined, undefined, undefined], "the Seats fact counts for a business with one location, and only as a plain number");
   eq(readStart("Can you help me open a restaurant that seats 80 people with a full bar in San Francisco, CA")?.what, "80-seat restaurant serving alcohol", "a long first line keeps its seats");
@@ -337,13 +339,19 @@ import { officialSource } from "./eval/official";
   eq(plant("Charlotte, NC", "Furniture brand").apps.some(a => a.official === "nc-ncg18" || a.official === "nc-air-permit"), false, "a furniture brand gets no plant permits");
   eq(previewPlan("Factory", "Charlotte, NC", "2027-04-01", { today: "2026-12-09" }).apps.some(a => a.official === "nc-ncg18"), false, "NCG180000 is the furniture plants' permit, not every factory's");
   // the plant's permits in the furniture states beyond California, Texas and North Carolina, and OSHA's two (Dec 9)
-  for (const [where, ids] of [["Tupelo, MS", ["ms-air-permit", "ms-isw"]], ["Jasper, IN", ["in-air-permit", "in-isw"]], ["Dalton, GA", ["ga-air-permit", "ga-igp"]], ["Morristown, TN", ["tn-air-permit", "tn-tmsp"]]] as const) {
+  // and Virginia, Pennsylvania, Ohio and Michigan (Dec 9, later): before them a plant there had no such row at all
+  for (const [where, ids] of [["Tupelo, MS", ["ms-air-permit", "ms-isw"]], ["Jasper, IN", ["in-air-permit", "in-isw"]], ["Dalton, GA", ["ga-air-permit", "ga-igp"]], ["Morristown, TN", ["tn-air-permit", "tn-tmsp"]],
+    ["Martinsville, VA", ["va-air-permit", "va-isw"]], ["Lancaster, PA", ["pa-plan-approval", "pa-pag03"]], ["Archbold, OH", ["oh-ptio", "oh-isw"]], ["Grand Rapids, MI", ["mi-pti", "mi-isw"]]] as const) {
     const f = previewPlan("Furniture factory", where, "2027-04-01", { today: "2026-12-09", imports: true, manufactures: true, employees: true });
     eq(ids.map(id => f.apps.some(a => a.official === id)), [true, true], `a furniture factory in ${where}: the state's air and stormwater permits`);
     eq(["osha-injury-records", "osha-wood-dust"].map(id => (f.also ?? []).some(a => a.id === id)), [true, true], `a furniture factory in ${where}: OSHA's injury records and wood dust rules`);
   }
   const shop = previewPlan("Furniture store", "Atlanta, GA", "2027-04-01", { today: "2026-12-09", employees: true });
   eq([shop.apps.some(a => a.official === "ga-air-permit"), (shop.also ?? []).some(a => a.id.startsWith("osha-"))], [false, false], "a furniture store gets no plant permits and no plant's OSHA items");
+  for (const where of ["Richmond, VA", "Philadelphia, PA", "Columbus, OH", "Detroit, MI"]) {
+    const st = previewPlan("Furniture store", where, "2027-04-01", { today: "2026-12-09", employees: true });
+    eq(st.apps.filter(a => /^(va-air-permit|va-isw|pa-plan-approval|pa-pag03|oh-ptio|oh-isw|mi-pti|mi-isw)$/.test(a.official ?? "")).map(a => a.official), [], `a furniture store in ${where} gets no plant permits`);
+  }
 }
 // The factory pass's land rules (2026-12-08) are about who owns the company, never where the furniture is made: a US
 // company selling sofas made in China is not barred from Florida land, and CFIUS reviews a foreign buyer of any furniture

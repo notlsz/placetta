@@ -70,6 +70,16 @@ const GA_AIR = "https://epd.georgia.gov/air-protection-branch/air-branch-program
 const GA_ISW = "https://epd.georgia.gov/node/95";
 const TN_AIR = "https://www.tn.gov/environment/permits/air/construction/non-title5.html";
 const TN_ISW = "https://www.tn.gov/environment/permits/water/npdes-permits1/npdes-stormwater-permitting-program/npdes-industrial-stormwater-general-permit.html";
+/** Plant permits in Virginia, Pennsylvania, Ohio and Michigan (each read 2026-12-09): the state's own code where the
+ *  agency's site refuses automated reads (Virginia's DEQ answers 403), else the agency's page or its published guide. */
+const VA_AIR = "https://law.lis.virginia.gov/admincode/title9/agency5/chapter80/section1120/";
+const VA_ISW = "https://law.lis.virginia.gov/admincode/title9/agency25/chapter151/section60/";
+const PA_AIR = "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/025/chapter127/s127.11.html";
+const PA_ISW = "https://www.pa.gov/agencies/dep/programs-and-services/water/clean-water/stormwater-management/industrial-stormwater";
+const OH_AIR = "https://dam.assets.ohio.gov/image/upload/epa.ohio.gov/Portals/41/sb/publications/permitguide.pdf";
+const OH_ISW = "https://dam.assets.ohio.gov/image/upload/epa.ohio.gov/Portals/35/documents/IndustrialSW-NOI-Instruct-EPA.pdf";
+const MI_AIR = "https://www.michigan.gov/egle/about/organization/air-quality/air-permits/new-source-review";
+const MI_ISW = "https://www.michigan.gov/egle/about/organization/water-resources/stormwater/industrial";
 /** North Carolina DEQ, the furniture and fixtures stormwater general permit NCG180000: its fact sheet (read 2026-12-08). */
 const NC_NCG18 = "https://deq.nc.gov/energy-mineral-and-land-resources/stormwater/npdes-general-permits/ncg180000-fact-sheet-2024/open";
 const CA_HMBP = "https://calepa.ca.gov/hazardous-materials-business-plan-program/";
@@ -401,6 +411,72 @@ export const SECTOR_FORMS: OfficialForm[] = [
     url: TN_ISW, info: TN_ISW, fee: null, checked: "page", fields: [],
     plain: B("Tennessee's permit for rain running off a factory site.", "田纳西州针对工厂场地雨水径流的许可。"),
     proof: { quote: "a Notice of Intent (NOI) shall be submitted 30 days before any discharge.", read: TN_ISW, checked: "2026-12-09" },
+  },
+  // Virginia, Pennsylvania, Ohio and Michigan (Dec 9): until then a plant's plan there had no air or stormwater row at
+  // all, so the gap didn't show (docs/growth/FURNITURE.md)
+  {
+    id: "va-air-permit", form: "Minor New Source Review permit (9VAC5-80-1120)", title: B("Air permit before a plant is built", "工厂建设前的空气许可"),
+    agency: B("Virginia Department of Environmental Quality", "弗吉尼亚州环境质量部"), level: "state", where: "VA", segments: ["warehouse"], needs: { manufactures: true }, method: "pdf_mail", order: 50,
+    how: B("Before a plant is built or run, Virginia requires a minor New Source Review permit for its emitting equipment (finishing lines, spray booths, boilers), unless its emissions fall under the exemption levels.", "工厂建设或运营前，弗吉尼亚州要求为排放设备（涂装线、喷漆房、锅炉）申请小型新源审查许可，除非排放量低于豁免标准。"),
+    url: VA_AIR, info: VA_AIR, fee: null, checked: "page", fields: [],
+    plain: B("Virginia's permit for factory equipment that puts pollutants in the air.", "弗吉尼亚州针对排放污染物的工厂设备的许可。"),
+    proof: { quote: "No owner or other person shall begin actual construction of, or operate, any new stationary source", read: VA_AIR, checked: "2026-12-09" },
+  },
+  {
+    id: "va-isw", form: "VPDES industrial stormwater general permit registration statement (VAR05)", title: B("Industrial stormwater permit, 60 days ahead", "工业雨水排放许可（提前 60 天）"),
+    agency: B("Virginia Department of Environmental Quality", "弗吉尼亚州环境质量部"), level: "state", where: "VA", segments: ["warehouse"], needs: { manufactures: true }, method: "pdf_mail", order: 77,
+    how: B("A registration statement goes to DEQ at least 60 days before the plant starts work, for coverage under the industrial stormwater general permit; the plant then keeps a written stormwater pollution prevention plan.", "开工前至少 60 天向环境质量部提交登记表，申请工业雨水通用许可；之后工厂须执行书面的雨水污染防治计划。"),
+    url: VA_ISW, info: VA_ISW, fee: null, checked: "page", fields: [],
+    plain: B("Virginia's permit for rain running off a factory site.", "弗吉尼亚州针对工厂场地雨水径流的许可。"),
+    proof: { quote: "shall submit a complete registration statement at least 60 days before the date planned for the beginning of the industrial activity", read: VA_ISW, checked: "2026-12-09" },
+  },
+  {
+    id: "pa-plan-approval", form: "Plan approval application (25 Pa. Code § 127.11)", title: B("Air plan approval before a plant is built", "工厂建设前的空气计划批准"),
+    agency: B("Pennsylvania Department of Environmental Protection, Bureau of Air Quality", "宾夕法尼亚州环境保护部空气质量局"), level: "state", where: "PA", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 50,
+    how: B("Pennsylvania requires the department's plan approval before an air contamination source (a finishing line, a spray booth, a boiler) is built or modified, unless the source is exempt.", "宾夕法尼亚州要求在建设或改建空气污染源（涂装线、喷漆房、锅炉）前取得环保部的计划批准，豁免的除外。"),
+    url: PA_AIR, info: PA_AIR, fee: null, checked: "page", fields: [],
+    plain: B("Pennsylvania's approval for factory equipment that puts pollutants in the air.", "宾夕法尼亚州针对排放污染物的工厂设备的批准。"),
+    proof: { quote: "a person may not cause or permit the construction or modification of an air contamination source", read: PA_AIR, checked: "2026-12-09" },
+  },
+  {
+    id: "pa-pag03", form: "PAG-03 general permit Notice of Intent", title: B("Industrial stormwater permit (PAG-03)", "工业雨水排放许可（PAG-03）"),
+    agency: B("Pennsylvania Department of Environmental Protection, Bureau of Clean Water", "宾夕法尼亚州环境保护部清洁水局"), level: "state", where: "PA", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 77,
+    how: B("A Notice of Intent puts the site under the PAG-03 general permit for industrial stormwater; a plant with all its materials and work indoors or under roof may certify no exposure instead.", "提交意向通知，将场地纳入 PAG-03 工业雨水通用许可；如所有物料和作业都在室内或有顶棚下，可改为申报无暴露认证。"),
+    url: PA_ISW, info: PA_ISW, fee: null, checked: "page", fields: [],
+    plain: B("Pennsylvania's permit for rain running off a factory site.", "宾夕法尼亚州针对工厂场地雨水径流的许可。"),
+    proof: { quote: "The federal regulations at 40 CFR 122.26 identify specific classes of industrial facilities that must apply for NPDES permit coverage.", read: PA_ISW, checked: "2026-12-09" },
+  },
+  {
+    id: "oh-ptio", form: "Permit-to-install and operate (PTIO) application (Ohio EPA)", title: B("Air permit before a plant is built", "工厂建设前的空气许可"),
+    agency: B("Ohio Environmental Protection Agency, Division of Air Pollution Control", "俄亥俄州环境保护局空气污染控制处"), level: "state", where: "OH", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 50,
+    how: B("A plant emitting under 100 tons a year needs a permit-to-install-and-operate (PTIO) before its finishing line, dust collector or boiler goes in, unless the source is de minimis (under 10 pounds a day).", "年排放量低于 100 吨的工厂，须在安装涂装线、集尘器或锅炉前取得安装与运营许可（PTIO），排放微量（每天低于 10 磅）的源除外。"),
+    url: OH_AIR, info: OH_AIR, fee: null, checked: "page", fields: [],
+    plain: B("Ohio's permit for factory equipment that puts pollutants in the air.", "俄亥俄州针对排放污染物的工厂设备的许可。"),
+    proof: { quote: "need only a permit-to-install-and-operate (PTIO), which covers both the installation and continued operation of an air contaminant source", read: OH_AIR, checked: "2026-12-09" },
+  },
+  {
+    id: "oh-isw", form: "Industrial storm water general permit Notice of Intent (Ohio EPA)", title: B("Industrial stormwater permit", "工业雨水排放许可"),
+    agency: B("Ohio Environmental Protection Agency, Division of Surface Water", "俄亥俄州环境保护局地表水处"), level: "state", where: "OH", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 77,
+    how: B("A Notice of Intent puts the site under Ohio's industrial storm water general permit; furniture plants are Sector W, and a site with no exposure certifies that instead.", "提交意向通知，将场地纳入俄亥俄州工业雨水通用许可；家具工厂属 W 类，无暴露的场地可改为申报无暴露认证。"),
+    url: OH_ISW, info: OH_ISW, fee: null, checked: "page", fields: [],
+    plain: B("Ohio's permit for rain running off a factory site.", "俄亥俄州针对工厂场地雨水径流的许可。"),
+    proof: { quote: "Subject facilities are required to obtain NPDES permit coverage or certify a condition of no exposure.", read: OH_ISW, checked: "2026-12-09" },
+  },
+  {
+    id: "mi-pti", form: "Permit to Install (PTI) application, Rule 201 (MiEnviro)", title: B("Air permit to install", "空气安装许可"),
+    agency: B("Michigan Department of Environment, Great Lakes, and Energy, Air Quality Division", "密歇根州环境、五大湖与能源部空气质量处"), level: "state", where: "MI", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 50,
+    how: B("Rule 201 requires a Permit to Install for any potential source of air pollution (a coating booth, a boiler, an oven) unless the source is exempt; the application goes in through MiEnviro.", "依据第 201 条规则，凡可能排放空气污染物的设备（涂装房、锅炉、烘箱）都须取得安装许可，豁免的除外；通过 MiEnviro 申请。"),
+    url: MI_AIR, info: MI_AIR, fee: null, checked: "page", fields: [],
+    plain: B("Michigan's permit for factory equipment that puts pollutants in the air.", "密歇根州针对排放污染物的工厂设备的许可。"),
+    proof: { quote: "requires a person to obtain an approved Permit to Install for any potential source of air pollution unless the source is exempt", read: MI_AIR, checked: "2026-12-09" },
+  },
+  {
+    id: "mi-isw", form: "Industrial stormwater general permit Notice of Intent (MiEnviro)", title: B("Industrial stormwater permit", "工业雨水排放许可"),
+    agency: B("Michigan Department of Environment, Great Lakes, and Energy, Water Resources Division", "密歇根州环境、五大湖与能源部水资源处"), level: "state", where: "MI", segments: ["warehouse"], needs: { manufactures: true }, method: "portal", order: 77,
+    how: B("Coverage under Michigan's industrial stormwater permit needs an industrial stormwater certified operator at the plant and a stormwater pollution prevention plan; a site with no exposure certifies that instead.", "申请密歇根州工业雨水许可，工厂须有一名持证的工业雨水操作员并制定雨水污染防治计划；无暴露的场地可改为申报无暴露认证。"),
+    url: MI_ISW, info: MI_ISW, fee: null, checked: "page", fields: [],
+    plain: B("Michigan's permit for rain running off a factory site.", "密歇根州针对工厂场地雨水径流的许可。"),
+    proof: { quote: "Michigan's industrial stormwater permit authorization requires facilities to have an industrial stormwater certified operator", read: MI_ISW, checked: "2026-12-09" },
   },
   {
     id: "ca-hmbp", form: "Hazardous Materials Business Plan (CERS)", title: B("Hazardous materials business plan", "危险品业务计划"),

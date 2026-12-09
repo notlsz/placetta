@@ -34,6 +34,7 @@ import { buildReport } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
 import { simp } from "../src/zhFold";
+import { smokes } from "../src/forms/sectors";
 import { idNumber, carriesIdentifier } from "../src/guard";
 import { houseCheck } from "../src/autonomy";
 import { asksFromText } from "../src/askParse";
@@ -42,6 +43,8 @@ import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
 import { hantDoc } from "../src/hantText";
 import { ABROAD_CITIES, allCountries, anyCountry, countryNamed, regionOf } from "../src/geo/allCountries";
+import { cityName } from "../src/geo/places";
+import { movedHere } from "../src/pointerMoved";
 import { CITY_SITES } from "../src/forms/citySites";
 import { licenseResearchCase } from "../src/licenses/research";
 import { standing } from "../src/feed";
@@ -86,7 +89,7 @@ import { ledger, stepRow, type FocusStep } from "../src/turn";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
-import { ASSEMBLY_AT } from "../src/plan/seats";
+import { ASSEMBLY_AT, seatsSaid } from "../src/plan/seats";
 import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
@@ -1857,6 +1860,20 @@ forEvery("documents: an employer registration is about staff, the employer ident
       if (!(p.includes("LOU") && !p.includes("CA") && stateOf(l) === "LA" && s?.state === "LA" && readPart(l).where === `${N}, LA` && readPart(`${N}, LA 70112`).where === `${N}, LA`)) return `${l} -> ${p.join(" ")} | ${stateOf(l)} | ${s?.where ?? "no start"}`;
       return (stateOf(`${N}, LA 90291`) === "CA" && placesOf(`${N}, LA 90291`).includes("CA")) || `${N}, LA 90291 -> ${stateOf(`${N}, LA 90291`)}`;
     });
+  // Dec 9 (LESSONS, "Settings opened the category under a still pointer"): a row that selects on hover opens only when
+  // the pointer moved onto it; one drawn or scrolled under a pointer that hasn't moved never does
+  forEvery("hover: a row drawn or scrolled under a still pointer never opens; one the pointer moves onto does",
+    [[3, 7], [0, 0], [412.5, 96], [1279, 799]] as const,
+    ([x, y]) => {
+      const at = { x, y }, away = { x: x + 40, y: y + 12 };
+      const still = !movedHere("pointerenter", x, y, null, at) && !movedHere("pointermove", x, y, at, at) && !movedHere("pointerenter", x, y, null, null) && !movedHere("pointermove", x, y, null, at);
+      const moved = movedHere("pointerenter", x, y, away, away) && movedHere("pointermove", x, y, away, at);
+      return (still && moved) || `(${x}, ${y}): still ${still}, moved ${moved}`;
+    });
+  // Dec 9 (LESSONS, "the QA walk looked for ..."): the map's store markers said "New York" on the Chinese page
+  forEvery("places: a city the map's table names in Chinese is shown in Chinese on the Chinese page, as written in English, and a city it doesn't hold as written",
+    [["New York", "纽约"], ["Hong Kong", "香港"], ["San Jose", "圣何塞"], ["Macau", "澳门"], ["Sacramento", "Sacramento"], ["Springfield", "Springfield"]] as const,
+    ([city, zh]) => (cityName(city, true) === zh && cityName(city, false) === city) || `${city} -> ${cityName(city, true)} / ${cityName(city, false)}`);
   forEvery("places: Los Angeles said alone (LA, L.A., DTLA, Downtown LA) is the City of Los Angeles in the registry and at sign-up", [
     ["LA", ""], ["L.A.", ""], ["DTLA", ""], ["Downtown LA", ""], ["Bakery in LA", "Bakery"], ["We're opening a bakery in L.A.", "Bakery"], ["Food truck in DTLA", "Food truck"], ["Nail salon near LA", "Nail salon"],
     ["Opening a taco truck in downtown LA", "Taco truck"]] as const,
@@ -2174,6 +2191,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
     });
 }
 
+// 2026-12-09 (bug hunt): the seat count that decides the place of assembly permit was read only in English and Chinese,
+// and only as "N seats" or "seats N": 120席, 80석, 90 asientos, 80 couverts, 80 Sitzplätze, 80 coperti, "a 100-cover
+// restaurant", "Seats: 80", "max occupancy 120", "a 200-person event space" and "banquet hall for 300 guests" read as no
+// count, so a large San Francisco or New York dining room was told the permit only applied "if 50 or more".
+{
+  const SAID: [string, number | undefined][] = [["120席のラーメン店", 120], ["식당 80석", 80], ["좌석 80석 식당", 80], ["Restaurante con 90 asientos", 90], ["Restaurante para 90 comensales", 90], ["Brasserie, 80 couverts", 80],
+    ["Restaurant mit 80 Sitzplätzen", 80], ["Ristorante con 80 coperti", 80], ["Restaurante com 80 assentos", 80], ["a 100-cover restaurant", 100], ["Restaurant. Seats: 80", 80], ["Seating: 80", 80], ["capacity: 150", 150],
+    ["Restaurant, max occupancy 120", 120], ["occupant load of 99", 99], ["a 200-person event space", 200], ["200 capacity venue", 200], ["banquet hall for 300 guests", 300], ["holds 100 people", 100], ["200人宴会厅", 200],
+    ["80 asientos en la terraza", undefined], ["テラス40席", undefined], ["야외 40석", undefined], ["Terrasse 40 Sitzplätze", undefined], ["seating for 4 tables", undefined], ["100 lugares de estacionamiento", undefined],
+    ["Staff of 30 people", undefined], ["catering for 300 guests", undefined], ["a 5-person team", undefined], ["10人团队", undefined], ["出席率80%", undefined]];
+  forEvery("assembly: a count of seats or people is read in Japanese, Korean, Spanish, French, German, Italian and Portuguese, as covers, occupancy or capacity; one of tables, parking, staff or seats outside is not", SAID,
+    ([said, n]) => seatsSaid(said) === n || `"${said}": read ${seatsSaid(said) ?? "no count"}, not ${n ?? "no count"}`);
+  forEvery("assembly: a San Francisco restaurant that says 50 or more seats in any of those shapes gets the permit as a step",
+    ["Restaurante con 90 asientos", "Brasserie, 80 couverts", "Restaurant, max occupancy 120", "a 100-cover restaurant", "Restaurant. Seats: 80"], what => {
+      const p = previewPlan(what, "San Francisco, CA", undefined, { today: "2026-12-09" });
+      return (p.apps.some(x => x.official === "sf-fire-assembly") && !p.also.some(x => x.registry === "sf-fire-assembly")) || `"${what}": the permit stays a condition`;
+    });
+}
+
 // 2026-12-09: a food plant or a food wholesaler was read as the food it handles: "Cookie factory" in Austin got the city's
 // food enterprise permit and a certified food manager, a Boston one the Common Victualler License, "Food distributor" a
 // health permit in Milwaukee, and none of them the state's food manufacturer or wholesale license; on its forms a noodle
@@ -2334,6 +2370,40 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, c, id]) => { const ids = previewPlan(w, c).apps.map(a => a.official ?? a.id); return (ids.includes(id) && !ids.some(x => x.startsWith("pv-g-trade-"))) || `${w} @ ${c}: ${ids.filter(x => x === id || x.startsWith("pv-g-trade-")).join(",") || "neither"}`; });
   forEvery("trades: a supplier, maker, wholesaler, school, app or a namesake (pharmacy software, a dog daycare, a massage chair store, a glue gun store, a hotel bar, 烟酒店) gets no trade licence",
     NOT.flatMap(w => CITIES.map(c => [w, c] as const)), ([w, c]) => { const got = tradesIn(w, c); return !got.length || `${w} @ ${c}: ${[...new Set(got)].join(",")}`; });
+}
+
+// 2026-12-09 (bug hunt): the tobacco and trades pushes read their words in English and Simplified Chinese only. A 藥房 or
+// 煙草店 in Hong Kong, a farmacia in Madrid, a 薬局 in Tokyo, a 약국 in Seoul, a tabaquería, a Tabakladen and a 전자담배 매장
+// got no licence for the trade; a "boutique de cigarette électronique" was a cigarette shop, a cigarette boat rental a
+// tobacco seller (src/forms/trades.ts ABROAD, src/forms/sectors.ts smokes)
+{
+  const T: [string, string][] = [["pharmacy", "藥房"], ["pharmacy", "藥局"], ["pharmacy", "Farmacia"], ["pharmacy", "Apotheke"], ["pharmacy", "Pharmacie"], ["pharmacy", "薬局"], ["pharmacy", "약국"],
+    ["childCare", "托兒所"], ["childCare", "幼兒園"], ["childCare", "Guardería"], ["childCare", "Crèche"], ["childCare", "保育園"], ["childCare", "어린이집"], ["childCare", "Escuela infantil"],
+    ["pawn", "當舖"], ["pawn", "Casa de empeño"], ["pawn", "質屋"], ["pawn", "전당포"], ["firearms", "Armería"], ["firearms", "Waffenladen"], ["firearms", "槍店"],
+    ["carDealer", "二手車行"], ["carDealer", "Autohaus"], ["carDealer", "Concesionario de autos"], ["tattoo", "紋身店"], ["tattoo", "Estudio de tatuajes"], ["tattoo", "Tattoostudio"], ["tattoo", "타투샵"],
+    ["realEstate", "地產代理"], ["realEstate", "Inmobiliaria"], ["realEstate", "Agence immobilière"], ["realEstate", "不動産会社"], ["realEstate", "부동산"],
+    ["funeral", "殯儀館"], ["funeral", "Funeraria"], ["funeral", "Pompes funèbres"], ["funeral", "Bestattungsinstitut"], ["funeral", "葬儀社"], ["funeral", "장례식장"],
+    ["mover", "Mudanzas"], ["mover", "Umzugsfirma"], ["mover", "引越し業者"], ["careHome", "養老院"], ["careHome", "Residencia de ancianos"], ["careHome", "Pflegeheim"], ["careHome", "老人ホーム"], ["careHome", "요양원"],
+    ["vet", "獸醫診所"], ["vet", "Clínica veterinaria"], ["vet", "Tierarztpraxis"], ["vet", "動物病院"], ["vet", "동물병원"], ["clinic", "診所"], ["clinic", "Clínica dental"], ["clinic", "Zahnarztpraxis"], ["clinic", "歯科クリニック"], ["clinic", "치과"],
+    ["lodging", "賓館"], ["lodging", "Hostal"], ["lodging", "Gasthaus"], ["lodging", "旅館"], ["lodging", "게스트하우스"], ["massage", "Centro de masajes"], ["massage", "マッサージ店"], ["massage", "마사지샵"],
+    ["travelAgency", "Agencia de viajes"], ["travelAgency", "Reisebüro"], ["travelAgency", "旅行代理店"], ["travelAgency", "여행사"],
+    ["employmentAgency", "職業介紹所"], ["employmentAgency", "Agencia de empleo"], ["employmentAgency", "Personalvermittlung"], ["employmentAgency", "人材紹介会社"], ["employmentAgency", "직업소개소"],
+    ["security", "Empresa de seguridad"], ["security", "Sicherheitsdienst"], ["security", "警備会社"], ["homeCare", "Pflegedienst"], ["homeCare", "訪問介護"]];
+  forEvery("trades abroad: a licensed trade named in Traditional Chinese, Spanish, French, German, Japanese or Korean is that trade, and no other", T, ([k, w]) => {
+    const got = tradesOf(w); return (got.length === 1 && got[0] === k) || `${w}: ${got.join(",") || "nothing"}`; });
+  forEvery("trades abroad: Hong Kong plans its own licence for a 藥房, a 地產代理, a 當舖 or a 托兒所 written in Traditional", [["藥房", "hk-ppb-authorized-seller-of-poisons"], ["地產代理", "hk-eaa-company-licence"], ["當舖", "hk-hkpf-pawnbrokers-licence"], ["托兒所", "hk-swd-child-care-centre"], ["職業介紹所", "hk-employment-agency"]] as const,
+    ([w, id]) => { const ids = previewPlan(w, "Hong Kong").apps.map(a => a.official ?? a.id); return ids.includes(id) || `${w}: ${ids.join(",")}`; });
+  const NOT_T = ["Fábrica de muebles para farmacias", "Escuela de tatuajes", "Software inmobiliario", "Tienda de mascotas", "Großhandel für Apothekenbedarf", "Kita Sushi", "国会議員事務所", "국회의원 사무소", "ペットクリニック"];
+  forEvery("trades abroad: a maker, wholesaler, school or software firm for a trade, or a namesake, in another language is not the trade", NOT_T, w => {
+    const got = tradesOf(w); return !got.length || `${w}: ${got.join(",")}`; });
+  const SM: [string, boolean, boolean][] = [["煙草店", true, false], ["香煙店", true, false], ["電子煙店", false, true], ["Tabaquería", true, false], ["Estanco", true, false], ["Tienda de vapeo", false, true],
+    ["Bureau de tabac", true, false], ["Boutique de cigarette électronique", false, true], ["Tabakladen", true, false], ["E-Zigaretten Shop", false, true], ["Tabaccheria", true, false],
+    ["Tabacaria", true, false], ["タバコ屋", true, false], ["電子タバコ専門店", false, true], ["담배 가게", true, false], ["전자담배 매장", false, true],
+    ["Cigarette boat rentals", false, false], ["Vapor sauna spa", false, false], ["Fábrica de tabaco", false, false], ["Tabak-Großhandel", false, false], ["タバコ工場", false, false]];
+  forEvery("tobacco abroad: a tobacco or vape seller named in Traditional Chinese, Spanish, French, German, Italian, Portuguese, Japanese or Korean sells what its name says; an e-cigarette is a vape in every language, and a cigarette boat or a vapor sauna sells neither", SM, ([w, tob, vape]) => {
+    const g = smokes(w); return (g.tobacco === tob && g.vapes === vape) || `${w}: ${JSON.stringify(g)}`; });
+  forEvery("tobacco abroad: a 煙草店 or a tabaquería in Houston gets Texas's tobacco retailer permit, a 電子煙店 its e-cigarette permit", [["煙草店", "tx-cpa-tobacco-retailer"], ["Tabaquería", "tx-cpa-tobacco-retailer"], ["電子煙店", "tx-cpa-ecig-retailer"], ["Tienda de vapeo", "tx-cpa-ecig-retailer"]] as const,
+    ([w, id]) => { const ids = previewPlan(w, "Houston, TX").apps.map(a => a.official ?? a.id); return ids.includes(id) || `${w}: missing ${id}`; });
 }
 
 // 2026-12-09: a pharmacy, a daycare or a funeral home went on the IRS's SS-4 and the states' forms as a retail store

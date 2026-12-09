@@ -24469,5 +24469,85 @@
   "found": true,
   "sha256": "62fb5dbaf30a0a7a",
   "context": " hall permit center find contacts service get a limited live performance permit you need a limited live performance permit if you want to host entertainment on a regular basis as a secondary activity, like a restaurant with live music. entertainment commission what to know cost "
+ },
+ {
+  "id": "va-air-permit",
+  "read": "https://law.lis.virginia.gov/admincode/title9/agency5/chapter80/section1120/",
+  "quote": "No owner or other person shall begin actual construction of, or operate, any new stationary source",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "77a3b3b24793f0f9",
+  "context": "chapter 80. permits for stationary sources 12/9/2026 9vac5-80-1120. general. a. no owner or other person shall begin actual construction of, or operate, any new stationary source or any project subject to this article without first obtaining from the departm"
+ },
+ {
+  "id": "va-isw",
+  "read": "https://law.lis.virginia.gov/admincode/title9/agency25/chapter151/section60/",
+  "quote": "shall submit a complete registration statement at least 60 days before the date planned for the beginning of the industrial activity",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "1614bd5c883b1012",
+  "context": "ner proposing a new discharge of stormwater associated with industrial activity shall submit a complete registration statement at least 60 days before the date planned for the beginning of the industrial activity at the facility. 3. new owners of existing facilities. where the owner of an ex"
+ },
+ {
+  "id": "pa-plan-approval",
+  "read": "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/025/chapter127/s127.11.html",
+  "quote": "a person may not cause or permit the construction or modification of an air contamination source",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "6503572e90b74e4c",
+  "context": " § 127.11a and 127.215 (relating to reactivation of sources; and reactivation), a person may not cause or permit the construction or modification of an air contamination source, the reactivation of an air contamination source after the source has been out "
+ },
+ {
+  "id": "pa-pag03",
+  "read": "https://www.pa.gov/agencies/dep/programs-and-services/water/clean-water/stormwater-management/industrial-stormwater",
+  "quote": "The federal regulations at 40 CFR 122.26 identify specific classes of industrial facilities that must apply for NPDES permit coverage.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "7e32bcb502dc25ca",
+  "context": "er management industrial stormwater stormwater management industrial stormwater the federal regulations at 40 cfr 122.26 identify specific classes of industrial facilities that must apply for npdes permit coverage. in addition, dep may require any other facility not identified in the federal r"
+ },
+ {
+  "id": "oh-ptio",
+  "read": "https://dam.assets.ohio.gov/image/upload/epa.ohio.gov/Portals/41/sb/publications/permitguide.pdf",
+  "quote": "need only a permit-to-install-and-operate (PTIO), which covers both the installation and continued operation of an air contaminant source",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "96a159d5cf0fdb5e",
+  "context": " application. continual operation. small emitters (less than 100 tons per year) need only a permit-to-install-and-operate (ptio), which covers both the installation and continued operation of an air contaminant source. a pti or ptio is also required before expanding or modifying an existing sourc"
+ },
+ {
+  "id": "oh-isw",
+  "read": "https://dam.assets.ohio.gov/image/upload/epa.ohio.gov/Portals/35/documents/IndustrialSW-NOI-Instruct-EPA.pdf",
+  "quote": "Subject facilities are required to obtain NPDES permit coverage or certify a condition of no exposure.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "c19f09049eed6047",
+  "context": "ated with industrial activity that are subject to npdes storm water permitting. subject facilities are required to obtain npdes permit coverage or certify a condition of no exposure. there are two types of npdes permits; 1) individual permits and 2) general perm"
+ },
+ {
+  "id": "mi-pti",
+  "read": "https://www.michigan.gov/egle/about/organization/air-quality/air-permits/new-source-review",
+  "quote": "requires a person to obtain an approved Permit to Install for any potential source of air pollution unless the source is exempt",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "30f989a2907b55fe",
+  "context": " / new source review (nsr) rule 201 of the michigan air pollution control rules requires a person to obtain an approved permit to install for any potential source of air pollution unless the source is exempt from the permitting process. does your business have paint or other coating app"
+ },
+ {
+  "id": "mi-isw",
+  "read": "https://www.michigan.gov/egle/about/organization/water-resources/stormwater/industrial",
+  "quote": "Michigan's industrial stormwater permit authorization requires facilities to have an industrial stormwater certified operator",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "88c90e63c3780534",
+  "context": "ities operating in michigan with industrial stormwater discharge authorization. michigan's industrial stormwater permit authorization requires facilities to have an industrial stormwater certified operator who has supervision over the stormwater treatment and control measures at the f"
  }
 ]
