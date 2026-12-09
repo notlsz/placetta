@@ -1,5 +1,6 @@
-/* The languages Placetta talks in. The agent writes and speaks in any of them; menus and pages show in English, or
-   in Chinese for the two Chinese options. Saved in this browser. */
+/* The languages Placetta talks in. The agent writes and speaks in any of them, and the screens show in it: English and
+   Chinese are the app's own words; the other 32 are translated on screen by /locale.js (src/locale.ts, site/locale.js,
+   which keeps the same list: scripts/locale-test.mjs checks they match). Saved in this browser. */
 
 export type Speak = { code: string; native: string; en: string };
 

@@ -112,6 +112,7 @@ en:{
  "sec.k":"Security","sec.d":"Details","sec.a":"Open the Trust Center",
  "sec.n":"Our database and hosting providers each hold a SOC 2 Type 2 report and ISO 27001 certification.",
  "ft.k":"Product","ft.h":"Every license, handled in one place.",
+ "ft.sub":"Licenses, permits, trademarks, EIN and ITIN: Odelia fills each on the agency's own form. For a patent, she lays out every step and fee, and the inventor files it in their own name.",
  "ft.1h":"Today's one thing","ft.1p":"Open the dashboard and see what needs you now, with the day it is due.",
  "ft.2h":"The agency's own form, filled","ft.2p":"Odelia opens the agency's form with your records already on it, and asks only for what is missing.",
  "ft.3h":"Every license and renewal","ft.3p":"One list for every store, with who has it and what happens next.",
@@ -133,7 +134,7 @@ en:{
  "how.h":"Mapped by Odelia. Filed by Odelia.",
  "lm.plan":"Plan", "lm.wallet":"Renewal calendar",
  "st.label":"Where are you opening?", "st.ph":"Where are you opening? e.g. Los Angeles", "st.btn":"Get my plan",
- "q.step":"Step {n} of 3", "q.0t":"Where are you opening?", "q.0s":"A city and state, or a country. Three quick questions, under a minute.", "q.0ph":"e.g. Los Angeles, CA", "q.1t":"What are you opening?", "q.1a":"Industry", "q.1b":"Headquarters", "q.1ph":"Which country?", "q.2t":"When, and how many?", "q.2a":"Target opening", "q.2b":"Locations in the next 12 months", "q.3t":"Where should we send your plan?", "q.prev":"Your {m} plan will cover", "q.prevn":"The final list depends on your address and build-out.", "q.email":"Email", "q.wechat":"WeChat", "q.emailph":"name@company.com", "q.wechatph":"Your WeChat ID", "q.plang":"Plan language", "q.opt":"Add company details (optional)", "q.company":"Company", "q.site":"Website", "q.next":"Continue", "q.send":"Send me my plan", "q.errEmail":"Enter an email like name@company.com.", "q.errWechat":"Enter your WeChat ID (at least 5 characters).", "q.leaveT":"Leave before you get your plan?", "q.leaveP":"Your answers are saved on this device. You're {n} away from your plan.", "q.one":"one step", "q.many":"{n} steps", "q.keep":"Keep going", "q.leave":"Leave", "q.n3":"Walk through it with us if you'd like. No obligation.", "q.sample":"See a sample plan while you wait",
+ "q.step":"Step {n} of {t}", "q.0t":"Where are you opening?", "q.0s":"A city and state, or a country. Three quick questions, under a minute.", "q.0ph":"e.g. Los Angeles, CA", "q.1t":"What are you opening?", "q.1a":"Industry", "q.1b":"Headquarters", "q.1ph":"Which country?", "q.2t":"When, and how many?", "q.2a":"Target opening", "q.2b":"Locations in the next 12 months", "q.3t":"Where should we send your plan?", "q.prev":"Your {m} plan will cover", "q.prevn":"The final list depends on your address and build-out.", "q.email":"Email", "q.wechat":"WeChat", "q.emailph":"name@company.com", "q.wechatph":"Your WeChat ID", "q.plang":"Plan language", "q.opt":"Add company details (optional)", "q.company":"Company", "q.site":"Website", "q.next":"Continue", "q.send":"Send me my plan", "q.errEmail":"Enter an email like name@company.com.", "q.errWechat":"Enter your WeChat ID (at least 5 characters).", "q.leaveT":"Leave before you get your plan?", "q.leaveP":"Your answers are saved on this device. You're {n} away from your plan.", "q.one":"one step", "q.many":"{n} steps", "q.keep":"Keep going", "q.leave":"Leave", "q.n3":"Walk through it with us if you'd like. No obligation.", "q.sample":"See a sample plan while you wait",
  "resume":"Finish your {m} plan",
  "mbar.r":"Finish your plan, step {n} of 4", "mbar.b":"Get my plan", "mbar.rb":"Continue",
  "map.h":"Where we work", "map.sub":"From São Paulo to Nairobi to Kuala Lumpur, one team files the paperwork. Pick a market to see what opening there takes.", "map.us":"United States", "map.world":"Worldwide", "map.s1":"US states covered", "map.s2":"countries covered", "map.desc":"Map of markets where Placetta handles compliance", "map.pick":"Choose a market", "map.prompt":"Pick a state or country to start a plan there.", "map.go":"Get your free plan for {m}", "map.t1":"Deepest coverage", "map.t2":"Full coverage", "map.t3":"Growing coverage", "map.t4":"Covered",
@@ -219,6 +220,7 @@ zh:{
   "sec.k":"安全","sec.d":"详情","sec.a":"打开信任中心",
   "sec.n":"我们的数据库和托管服务商均持有 SOC 2 Type 2 报告和 ISO 27001 认证。",
   "ft.k":"产品","ft.h":"每一张执照，一处办妥。",
+  "ft.sub":"执照、许可证、商标、EIN 和 ITIN：Odelia 用各机构自己的表格逐项填好。专利则由她列出每一步和每项费用，由发明人以本人名义提交。",
   "ft.1h":"今天要办的一件事","ft.1p":"打开首页，就能看到现在需要您处理的事，以及它的截止日期。",
   "ft.2h":"机构的原表，已经填好","ft.2p":"Odelia 打开机构的官方表格，填入您已有的资料，只问还缺的内容。",
   "ft.3h":"每一张执照和续期","ft.3p":"所有门店一张清单：谁在办，下一步是什么。",
@@ -240,7 +242,7 @@ zh:{
  "how.h":"由 Odelia 梳理，由 Odelia 申报。",
  "lm.plan":"开店计划", "lm.wallet":"续期日历",
  "st.label":"您要在哪里开店？", "st.ph":"您要在哪里开店？例如：洛杉矶", "st.btn":"获取计划",
- "q.step":"第 {n} 步，共 3 步", "q.0t":"您要在哪里开店？", "q.0s":"城市和州，或国家。共 3 个简单问题，不到一分钟。", "q.0ph":"例如：加州洛杉矶", "q.1t":"您要开什么店？", "q.1a":"行业", "q.1b":"总部所在地", "q.1ph":"哪个国家？", "q.2t":"什么时候开？开几家？", "q.2a":"目标开业时间", "q.2b":"未来 12 个月门店数", "q.3t":"计划发到哪里？", "q.prev":"您的{m}开店计划将包括", "q.prevn":"最终清单取决于具体地址和装修情况。", "q.email":"邮箱", "q.wechat":"微信", "q.emailph":"name@company.com", "q.wechatph":"您的微信号", "q.plang":"计划语言", "q.opt":"补充公司信息（选填）", "q.company":"公司名称", "q.site":"网站", "q.next":"继续", "q.send":"把计划发给我", "q.errEmail":"请输入有效邮箱，例如 name@company.com。", "q.errWechat":"请输入微信号（至少 5 个字符）。", "q.leaveT":"还没拿到计划，确定要离开吗？", "q.leaveP":"您的回答已保存在本设备上。距离拿到计划只差 {n}。", "q.one":"1 步", "q.many":"{n} 步", "q.keep":"继续填写", "q.leave":"离开", "q.n3":"如有需要，我们可以和您一起逐项讲解，不附带任何义务。", "q.sample":"等待期间，先看看示例计划",
+ "q.step":"第 {n} 步，共 {t} 步", "q.0t":"您要在哪里开店？", "q.0s":"城市和州，或国家。共 3 个简单问题，不到一分钟。", "q.0ph":"例如：加州洛杉矶", "q.1t":"您要开什么店？", "q.1a":"行业", "q.1b":"总部所在地", "q.1ph":"哪个国家？", "q.2t":"什么时候开？开几家？", "q.2a":"目标开业时间", "q.2b":"未来 12 个月门店数", "q.3t":"计划发到哪里？", "q.prev":"您的{m}开店计划将包括", "q.prevn":"最终清单取决于具体地址和装修情况。", "q.email":"邮箱", "q.wechat":"微信", "q.emailph":"name@company.com", "q.wechatph":"您的微信号", "q.plang":"计划语言", "q.opt":"补充公司信息（选填）", "q.company":"公司名称", "q.site":"网站", "q.next":"继续", "q.send":"把计划发给我", "q.errEmail":"请输入有效邮箱，例如 name@company.com。", "q.errWechat":"请输入微信号（至少 5 个字符）。", "q.leaveT":"还没拿到计划，确定要离开吗？", "q.leaveP":"您的回答已保存在本设备上。距离拿到计划只差 {n}。", "q.one":"1 步", "q.many":"{n} 步", "q.keep":"继续填写", "q.leave":"离开", "q.n3":"如有需要，我们可以和您一起逐项讲解，不附带任何义务。", "q.sample":"等待期间，先看看示例计划",
  "resume":"完成您的{m}开店计划",
  "mbar.r":"完成您的计划（第 {n}/4 步）", "mbar.b":"获取计划", "mbar.rb":"继续",
  "map.h":"业务覆盖", "map.sub":"从圣保罗到内罗毕，再到吉隆坡，同一支团队为您办妥所有手续。选择一个市场，看看在当地开业需要哪些手续。", "map.us":"美国", "map.world":"全球", "map.s1":"个美国州", "map.s2":"个国家和地区", "map.desc":"快哉提供合规服务的市场地图", "map.pick":"选择市场", "map.prompt":"点击任意州或国家，开始规划在当地开店。", "map.go":"获取{m}免费开店计划", "map.t1":"覆盖最深", "map.t2":"全面覆盖", "map.t3":"覆盖扩展中", "map.t4":"已覆盖",
@@ -436,6 +438,7 @@ const FAQ = [
  [["What's in the free plan preview?", "免费的计划预览包含什么？"],["Every license, permit and registration your store needs, from federal to city, in the order they run, with timelines and estimated agency fees. It's ready in minutes and costs nothing.", "您的门店所需的每一项执照、许可和登记，从联邦到市级，按办理顺序排列，附时间表和预估规费。几分钟即可生成，不收任何费用。"]],
  [["What happens after my store opens?","门店开业之后呢？"],["We keep it compliant. Renewal dates, inspections and rule changes are tracked for every location, and the policy monitor tells you what each change means for your stores and what to do next.","我们持续为您保持合规。每家门店的续期日期、检查和规则变化都会被跟踪，政策监测会告诉您每项变化对门店意味着什么、下一步该做什么。"]],
  [["Who files the applications?","申请由谁提交？"],["Odelia, Placetta's AI agent, prepares each application from your documents. You review and approve it, then Odelia files it and follows up until the agency decides. When an agency needs a person, in person or on the phone, our team steps in.","快哉的智能代理 Odelia 根据您的资料准备每一份申请。您审阅并确认后，由 Odelia 提交，并持续跟进直至机构作出决定。如机构需要专人到场或电话沟通，由我们的团队接手。"]],
+ [["Do you do trademarks, patents, EIN and ITIN?","商标、专利、EIN 和 ITIN 也能办吗？"],["Yes. Odelia fills the IRS's own forms for an EIN and an ITIN, and your US trademark application, which you file in your own USPTO account; an owner based outside the US needs a US attorney for a trademark, and we introduce one you engage directly. For a patent, she lays out every step, fee and deadline, and the inventor writes it and files it in their own name.","可以。Odelia 用 IRS 的官方表格为您填好 EIN 和 ITIN 申请，也填好美国商标申请，由您用自己的 USPTO 账户提交；住所在美国境外的所有人申请商标须委托美国律师，我们可以介绍，由您直接聘请。专利则由她列出每一步、每项费用和期限，由发明人自己撰写，并以本人名义提交。"]],
  [["What if a filing is rejected?","申请被退回怎么办？"],["Odelia reads the agency's reason, corrects the application with you and resubmits it, and our team steps in when the agency needs a person. Nothing is filed without your approval.","Odelia 会读取机构给出的原因，与您一起修正后重新提交；如机构需要专人处理，由我们的团队接手。未经您批准，不会提交任何申请。"]],
  [["Can I get a refund?", "可以退款吗？"],["Fees are non-refundable, except where the law requires a refund or under a guarantee bought before October 2026, as our <a href=\"terms.html\" data-legal=\"terms.html\">terms</a> say. You can turn auto-renew off at any time in Settings, Billing; the plan ends with your current billing period and you keep the service until then. Questions about a charge: email <a href=\"mailto:support@placetta.com\">support@placetta.com</a>.", "除法律要求退款，或 2026 年 10 月前购买的保障所涵盖的情形外，费用不予退还，详见我们的<a href=\"terms.html\" data-legal=\"terms.html\">服务条款</a>。您可以随时在“设置 → 账单”中关闭自动续费，方案在当前计费周期结束时终止，在此之前服务照常。对某笔费用有疑问，请发邮件至 <a href=\"mailto:support@placetta.com\">support@placetta.com</a>。"]],
  [["Is this legal advice?","这是法律意见吗？"],["No. Placetta is software and a managed service. Where a step requires a licensed attorney, we introduce an independent attorney you engage directly. Placetta takes no referral fee.","不是。快哉是软件和托管服务。如某一步骤需要持牌律师，我们会为您介绍独立执业的律师，由您直接聘请。快哉不收取介绍费。"]],
@@ -470,7 +473,7 @@ function applyStatic(){
   applyPh();
   document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   document.querySelectorAll(".lgt [data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-  document.getElementById("lCur").textContent = lang === "zh" ? "中文" : "EN";
+  const lCur = document.getElementById("lCur"); if (lCur) lCur.textContent = lang === "zh" ? "中文" : "EN";
   document.querySelectorAll("a[data-legal]").forEach(a => { a.href = a.dataset.legal + "?lang=" + lang; });
 }
 const phS = matchMedia("(max-width:639px)");
@@ -501,7 +504,10 @@ function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang]
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
 function applyAll(){ if (typeof mnRender === "function") { mnRender(); mnReady(); } applyStatic(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
 function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
-document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); document.getElementById("lMenu").hidden = true; document.getElementById("lBtn").setAttribute("aria-expanded","false"); }));
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); const m = document.getElementById("lMenu"), lb = document.getElementById("lBtn"); if (m) m.hidden = true; if (lb) lb.setAttribute("aria-expanded","false"); }));
+// the footer's language picker (site/locale.js): English or Chinese switch the page's own words; the 33 others are
+// translated over the English, so the page goes to English under them
+document.addEventListener("placetta:lang", e => { const ui = e.detail && e.detail.ui; if (ui === "en" || ui === "zh") setLang(ui); });
 document.getElementById("lBtn")?.addEventListener("click", e => { const m = document.getElementById("lMenu"); m.hidden = !m.hidden; e.currentTarget.setAttribute("aria-expanded", String(!m.hidden)); });
 
 /* ============ video-style sample plan ============ */
@@ -841,7 +847,7 @@ const OPENINGS = [["3m","Within 3 months","3 个月内"],["6m","3 to 6 months","
 const LOCS = ["1",["2–5","2 to 5","2 至 5"],["6–20","6 to 20","6 至 20"],"20+"];   // values stay as the lead form sends them
 const CHK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4D73A3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const blankQ = () => ({market:"", industry:"", hq:"", hqOther:"", opening:"", locations:"", contact:"", email:"", wechat:"", company:"", website:"", plang:""});
-let Q = blankQ(), qStep = 0, submitted = false, source = "unknown", lastFocus = null, leaveShown = false, errShown = false;
+let Q = blankQ(), qStep = 0, presetWhere = false, submitted = false, source = "unknown", lastFocus = null, leaveShown = false, errShown = false;
 const modal = document.getElementById("modal");
 const audienceOf = s => s === "cn" ? "chinese_brands" : "general";
 const marketLabel = () => { const m = MARKETS.find(x => x[0] === Q.market); return m ? m[L()] : Q.market; };
@@ -862,11 +868,13 @@ function contactOk(){
 }
 function chips(key, arr){ return `<div class="qchips" role="group">${arr.map(a => { const v = Array.isArray(a) ? a[0] : a; const lab = Array.isArray(a) ? (a.length === 2 ? a[L()] : a[1 + L()]) : a; return `<button type="button" data-k="${key}" data-v="${esc(v)}" aria-pressed="${Q[key] === v}">${lab}</button>`; }).join("")}</div>`; }
 
-// what the plan covers, from the answers so far: shown before the email, and again as the plan itself after it
+// what the plan covers, from the answers so far: shown before the email, and again as the plan itself after it. Worded
+// for any country: until 2026-12-04 a Hong Kong plan "covered" state registration and a certificate of occupancy
+// (Placetta QA). scripts/prevention-test.ts checks every item reads true outside the US.
 function planItems(){
-  const items = [["State registration and tax accounts","州注册与税务账户"],["City business license","市营业执照"]];
+  const items = [["Business and tax registration","企业与税务登记"],["Local business license","当地营业执照"]];
   if (Q.industry === "fb") items.push(["Health permit","卫生许可"],["Liquor license, if you serve alcohol","酒类执照（如供应酒精饮料）"]);
-  items.push(["Fire and building permits","消防与建筑许可"],["Sign permit","招牌许可"],["Zoning and certificate of occupancy","区划与使用许可证"]);
+  items.push(["Fire and building permits","消防与建筑许可"],["Sign permit","招牌许可"],["Zoning and occupancy approval","区划与使用审批"]);
   if (Q.hq && Q.hq !== "us") items.push(["Foreign-ownership checks on your lease","外资租赁限制核查"]);
   items.push(["Timeline, order and government fees","时间表、顺序和政府规费"]);
   return items;
@@ -928,12 +936,19 @@ function qHTML(){
       <div class="qfoot"><a class="btn b-soft" href="/sample-plan" data-sec="sample" data-close>${t("q.sample")}</a><button type="button" class="btn b-ink" data-close>${t("done.btn")}</button></div></div>`;
 }
 
+/** The step a person sees, counted over the screens they will actually see: 3 (where, what, where to send), or 2 when
+ *  a market button already answered "where". Until 2026-12-04 a market button opened the form at "Step 2 of 3", so
+ *  step 1 looked skipped (Placetta QA). scripts/prevention-test.ts runs this function. */
+function stepNumber(step, presetWhere){
+  const n = step >= 3 ? 3 : step + 1;
+  return presetWhere && step >= 1 ? { n: n - 1, of: 2 } : { n, of: 3 };
+}
 function renderStep(){
   const done = qStep > 3;
   document.getElementById("qBody").innerHTML = qHTML();
-  const shown = qStep >= 3 ? 3 : qStep + 1;   // 3 steps: where, what, where to send
-  document.getElementById("qBar").style.width = (done ? 100 : ((shown - 1) / 3) * 100 + 6) + "%";
-  document.getElementById("qStep").textContent = done ? "" : t("q.step").replace("{n}", shown);
+  const { n: shown, of } = stepNumber(qStep, presetWhere);
+  document.getElementById("qBar").style.width = (done ? 100 : ((shown - 1) / of) * 100 + 6) + "%";
+  document.getElementById("qStep").textContent = done ? "" : t("q.step").replace("{n}", shown).replace("{t}", of);
   document.getElementById("qBack").disabled = qStep === 0 || done;
   const f = document.querySelector('#qBody input:not([type=hidden])');
   if (qStep === 0 || (qStep === 3)) setTimeout(() => { const el = qStep === 0 ? document.getElementById("q-market") : document.getElementById("q-contact"); if (el && innerWidth >= 640) el.focus(); }, 60);
@@ -942,6 +957,7 @@ function refreshNext(){ const b = document.querySelector("#qBody [data-next]"); 
 function go(n){
   if (n === 2) n = n > qStep ? 3 : 1;   // "When, and how many?" moved into the optional details (founder, 2026-11-01)
   if (n > qStep) track("form_step_complete", {step: qStep + 1, source});
+  if (n === 0) presetWhere = false;
   qStep = n; errShown = false; save(); renderStep();
   track("form_step_view", {step: Math.min(qStep + 1, 5), source});
 }
@@ -1043,7 +1059,8 @@ function openForm(src, preset){
   if (submitted && qStep > 3){ Q = blankQ(); qStep = 0; submitted = false; try { localStorage.removeItem("placetta-sent"); } catch(e){} }
   if (qStep <= 3) submitted = false;
   const resumed = qStep > 0 && !preset;
-  if (preset){ Q.market = preset; if (qStep < 1) qStep = 1; save(); }
+  presetWhere = false;
+  if (preset){ Q.market = preset; if (qStep < 1){ qStep = 1; presetWhere = true; } save(); }
   document.getElementById("qLeave").hidden = true;
   modal.hidden = false; document.body.style.overflow = "hidden";
   renderStep(); updateMbar();

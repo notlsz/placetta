@@ -1,5 +1,6 @@
 import { nOf } from "./count.ts";
 import { ApprovedMoment } from "./Approved";
+import { sampleScope } from "./sampleScope";
 import { FILLABLE } from "./docFill";
 import { HomeNow } from "./HomeNow";
 import { odeliaNow, type Now } from "./now";
@@ -55,7 +56,7 @@ import { factSource, kindSource, placeSource, remember } from "./suggestions";
 import { ReportButton } from "./LicenseReport";
 import { RenewalRunway } from "./RenewalRunway";
 import { runway } from "./runway";
-import { renewable } from "./start";
+import { renewable, startEin } from "./start";
 import { StartSheet, type StartKind } from "./StartSheet";
 import { DoneScreen } from "./DoneScreen";
 import { LicenseLedger } from "./LicenseLedger";
@@ -723,26 +724,41 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
 }
 
 /** Ideas to ask Odelia, the way Muse's Ideas and Instinct's example tasks show what an agent can do: one tap asks. */
-/** The four things an owner comes here to start, each one tap from Home. Renewals, a visa and a trademark go to Odelia
- *  as a task in the owner's own words: she asks the two or three things she needs, prepares it and puts it up for
- *  approval. A new license opens Find licenses, where what and where are the only two questions. */
+/** What an owner comes here to start, each one tap from Home (the founder, 2026-12-09: "licenses, permits, trademarks,
+ *  patents, ein, itin we can all do"). A renewal, a visa, a trademark, a patent and an ITIN open a short pick
+ *  (src/StartSheet.tsx) and then the agency's own form, filled from the records; an EIN opens its form at once; a license
+ *  or permit opens Find licenses, where what and where are the only two questions. */
 function HomeStart() {
-  const { b, lang, go, ws } = useApp();
+  const { b, lang, go, ws, editWs, openApp, say } = useApp();
   const zh = lang === "zh";
   const [open, setOpen] = useState<StartKind | null>(null);
   const due = useMemo(() => renewable(ws, nowIso().slice(0, 10)).length, [ws]);
+  // the EIN application the plan already holds, or a new one filled from the records: no question decides which form it is
+  const ein = () => {
+    const r = startEin(ws, nowIso().slice(0, 10));
+    if (!r) return;
+    if (!r.existing) editWs(() => r.ws);
+    openApp(r.app, "form", true);
+    if (!r.existing) say(zh ? `已填好 ${r.filled} 项，还有 ${r.open} 项需要您提供。` : `${r.filled} lines filled. ${r.open} left for you.`);
+  };
   // each opens a pick, not a chat (src/StartSheet.tsx): the application is there the moment the person chooses
   const items: { k: string; icon: ReactNode; label: Bi; sub: Bi; run: () => void }[] = [
+    { k: "new", icon: <I.plus />, label: B("License or permit", "执照或许可"), sub: B("Say what and where", "说明办什么、在哪办"), run: () => go("find") },
     { k: "renew", icon: <I.renew />, label: B("Renew", "续期"), sub: due ? B(`${due} due in 90 days`, `90 天内 ${due} 项到期`) : B("Nothing due in 90 days", "90 天内没有到期"), run: () => setOpen("renew") },
-    { k: "new", icon: <I.plus />, label: B("New license", "新执照"), sub: B("Say what and where", "说明办什么、在哪办"), run: () => go("find") },
-    { k: "visa", icon: <I.globe />, label: B("Get a visa", "办签证"), sub: B("Pick the type", "选择类型"), run: () => setOpen("visa") },
     { k: "tm", icon: <I.shield />, label: B("Trademark", "注册商标"), sub: B("Your name or logo", "名称或标志"), run: () => setOpen("tm") },
+    { k: "patent", icon: <I.bulb />, label: B("Patent", "专利"), sub: B("Your invention's filing date", "为发明取得申请日"), run: () => setOpen("patent") },
+    { k: "ein", icon: <I.hq />, label: B("EIN", "EIN 税号"), sub: B("Your business's federal tax number", "企业的联邦税号"), run: ein },
+    { k: "itin", icon: <I.user />, label: B("ITIN", "ITIN 税号"), sub: B("A tax number without a Social Security number", "无社会安全号者的税号"), run: () => setOpen("itin") },
+    { k: "visa", icon: <I.globe />, label: B("Get a visa", "办签证"), sub: B("Pick the type", "选择类型"), run: () => setOpen("visa") },
   ];
   return (
     <section className="sec hm-start" aria-label={zh ? "开始办理" : "Start something"}>
+      {/* four and three: one line where all seven fit, two even lines where they don't (src/home-simple.css) */}
       <div className="hm-start-g">
-        {items.map(x => (
-          <button key={x.k} type="button" onClick={x.run} title={b(x.sub)}>{x.icon}<span>{b(x.label)}</span></button>
+        {[items.slice(0, 4), items.slice(4)].map((row, r) => (
+          <div key={r} className="hm-start-r">
+            {row.map(x => <button key={x.k} type="button" onClick={x.run} title={b(x.sub)}>{x.icon}<span>{b(x.label)}</span></button>)}
+          </div>
         ))}
       </div>
       {open && <StartSheet kind={open} onClose={() => setOpen(null)} />}
@@ -1511,7 +1527,7 @@ export function FindLicenses({ result, live }: { result: { what: string; where: 
   const whereSrc = useMemo(() => placeSource(lang), [lang]);
   const go = (w = what, p = where) => { const W = w.trim() || b({ en: "Milk tea shop", zh: "奶茶店" }), P = p.trim() || b({ en: "San Jose, CA", zh: "加州圣何塞" }); setWhat(W); setWhere(P); remember("find-what", W); remember("find-where", P); run({ match: { what: W, where: P } }, lang === "zh" ? `查找许可：${W}，${P}` : `Find licenses: ${W} in ${P}`); };
   const examples: [string, string][] = lang === "zh" ? [["奶茶店", "加州圣何塞"], ["奶茶店", "加州弗里蒙特"], ["美发店", "加州奥克兰"]] : [["Milk tea shop", "San Jose, CA"], ["Milk tea shop", "Fremont, CA"], ["Hair salon", "Oakland, CA"]];
-  const isFremont = !!result && /fremont|弗里蒙特/i.test(result.where);
+  const isFremont = !!result && result.hits.length > 0 && sampleScope(result.where) === "fremont";
   return (
     <div className="page find">
       <a className="back" href={hrefOf("permits")} onClick={e => { if (!plainClick(e)) return; e.preventDefault(); nav("permits"); }}><I.chevR />{t("nav_apps")}</a>
@@ -1544,7 +1560,7 @@ export function FindLicenses({ result, live }: { result: { what: string; where: 
       {result && !live && (
         <section className="results">
           <div className="sec-h">
-            <h2>{t("fd_found", { n: result.hits.length })}<span className="for">{result.what}, {result.where}</span></h2>
+            <h2>{result.hits.length ? t("fd_found", { n: result.hits.length }) : t("fd_none")}<span className="for">{result.what}, {result.where}</span></h2>
             {isFremont && <Pill disabled={busy} onClick={() => ask(lang === "zh" ? "在弗里蒙特开第二家店" : "Add a second shop in Fremont")}>{t("fd_addAll")}</Pill>}
           </div>
           {LEVELS.map(l => {
@@ -1572,7 +1588,7 @@ export function FindLicenses({ result, live }: { result: { what: string; where: 
               </div>
             );
           })}
-          <p className="note">{t("estimates")}</p>
+          {result.hits.length > 0 && <p className="note">{t("estimates")}</p>}
         </section>
       )}
     </div>

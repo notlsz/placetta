@@ -57,3 +57,6 @@ verify_jwt = false
 # workspace, rate-limits each token and logs every call.
 [functions.mcp]
 verify_jwt = false
+
+[functions.i18n]
+verify_jwt = false

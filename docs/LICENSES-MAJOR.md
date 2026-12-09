@@ -79,6 +79,29 @@ Malaysia, the UAE, Saudi Arabia, Spain, Japan and Korea, and France for anything
 names one of them gets no answer from the library, where before it was answered with the United States' rule (lesson
 of 2026-12-03).
 
+## Patents (added 2026-12-09)
+
+The founder, 2026-12-09: "licenses, permits, trademarks, patents, ein, itin we can all do". Who may file comes first,
+and it decides what Placetta does. An applicant may file and prosecute their own case, and a company applying in its own
+name must be represented by a registered patent practitioner (37 CFR 1.31, quoted from MPEP 401); only registered
+practitioners may represent others in patent matters (37 CFR 11.10). Placetta isn't one, and 35 U.S.C. 33 fines anyone
+who holds themselves out as qualified to prepare or prosecute patent applications without being recognized. So:
+
+- Odelia never writes or edits a patent application's description or claims, and nothing says Placetta prepares or
+  files patents (the landing says she "lays out every step and fee, and the inventor files it in their own name").
+- The library holds the provisional application (`uspto-provisional`, Form PTO/SB/16 (01-25)): no formal claims, not
+  examined, and "The 12-month pendency period cannot be extended."; $325, or $130 small entity and $65 micro entity
+  (37 CFR 1.16(d), the USPTO's fee schedule, effective January 19, 2025). Odelia fills the cover sheet with what the
+  inventor tells her; the inventor files it on Patent Center. Its route is the owner's own (`TEAM_ONLY` in
+  `supabase/functions/file/destinations.ts`), never a Placetta specialist.
+- `major:us-patent` answers who may file and what the first filing costs. Not read yet: the nonprovisional
+  application's parts and fees, design and plant patents, and filing abroad.
+
+For trademarks the same rule decides who files (the founder, 2026-12-09): an owner based in the US files in their own
+USPTO account; one based abroad must be represented by a US attorney (37 CFR 2.11), their own or one the team
+introduces. Preparing a trademark application for someone is itself trademark practice under 37 CFR 11.5(b)(2), which
+11.14 keeps for attorneys: Odelia fills it from the owner's own answers and the owner signs and files it.
+
 ## What is not in, said plainly
 
 - **Most of the state layer.** A money transmitter needs a license in each state it serves. Eight states are in, each
