@@ -72,7 +72,32 @@ function chinese(s: string): Cycle | null | undefined {
  *  year or start month, a district, endorsements, or a choice. */
 const DEPENDS = /\bothers?\b|tax year|month (your|the) business|district|endorsement|as chosen|\bor \d|\d or \d|\bor (two|four)\b|certifying body|commercial registration/;
 
+/** A recurring report named before its rule ("Annual Report: Every year", "Biennial report: Every two years", "年度报告：每年",
+ *  "双年报：每两年一次"): the report's name and the rule, as written; null for any other line. Every company formation says
+ *  its report this way (src/forms/entities.ts), and until 2026-12-09 the name in front kept all 60 from reading as a rule.
+ *  A line whose words before the colon are the rule itself ("Every year: restaurant licenses expire ...") isn't one. */
+const REPORT_EN = /^(?!(?:every|valid|renew|issued|no)\b)([^:;.]{0,60}\b(?:report|statement|registration|renewal|certificate|list of [a-z ]+|tax)\b[^:;.]{0,40}?): (\S.*)$/i;
+const REPORT_ZH = /^(?![每有无])([^：:；;。]{0,24}(?:报告|年报|声明|登记|续期|证书|名单|税)[^：:；;。]{0,16}?)[：:]\s*(\S.*)$/;
+export function reportOf(text: string | undefined): { name: string; rule: string } | null {
+  const t = (text ?? "").trim(), m = REPORT_EN.exec(t) ?? REPORT_ZH.exec(t);
+  return m ? { name: m[1].trim(), rule: m[2].trim() } : null;
+}
+
+/** The agency's own words for "this one never comes back", however worded ("Does not expire.", "No renewal is required.",
+ *  "valid until canceled", "No annual report: Arizona LLCs file no annual report", "永久有效", "无需续期"). Until 2026-12-09
+ *  five of these were asked for an expiry date after their approval. */
+export const NEVER_RENEWS = /not expire|never expires|need to be renewed|永久|不需要续|无需(?:每年)?续期|^no renewal (?:is )?(?:required|needed)|valid until cancel|doesn['\u2019]t need (?:yearly |annual )?renewal|^no annual report\b|^无需(?:提交)?年度报告|(?:注销|撤销)前(?:一直)?有效/i;
+
 export function renewalCycle(text: string | undefined): Cycle | null {
+  const rep = reportOf(text);
+  if (!rep) return ruleCycle(text);
+  // a named report's term counts from the approval; a day it fixes each year isn't given, since a company's first report
+  // usually falls in the year after it forms ("By June 30 each year" in Kentucky, "每年 6 月 1 日前" for Delaware's LLC tax)
+  const c = ruleCycle(rep.rule);
+  return c && "months" in c ? c : null;
+}
+
+function ruleCycle(text: string | undefined): Cycle | null {
   const s = (text ?? "").trim().toLowerCase().replace(/[.。]+$/, "").replace(/\s+/g, " ").replace(/\s*\((?:\$[\d,]+|registration)\)$/, "")
     // the same note as written in Chinese ("每年续期（35 美元）", "每年一次（登记）")
     .replace(/\s*（(?:\d[\d,]*\s*美元|登记)）$/, "")
@@ -81,7 +106,7 @@ export function renewalCycle(text: string | undefined): Cycle | null {
     // English and in Chinese: they leave the term as it is. Until 2026-12-09 six Hong Kong licences read as no date.
     .replace(/; (?:renew|apply)\b[^;]* before (?:it expires|expiry)$/, "").replace(/; renewal (?:fee )?(?:hk)?\$[\d,]+$/, "")
     .replace(/[；;]\s*(?:须)?(?:在|于)?届满前[^；;。]*(?:续期|申请)$/, "").replace(/[；;]\s*续期费\s*[\d,]+\s*(?:港元|美元)$/, "");
-  if (!s || /not expire|never expires|need to be renewed|永久/.test(s)) return null;
+  if (!s || NEVER_RENEWS.test(s)) return null;
   // the first term is fixed even when later ones vary ("The first card is valid 2 years; renewals 3 years, or 5 ...")
   let m = new RegExp(`^the first [a-z]+ is valid ${N} years?;`).exec(s);
   if (m) return term(num(m[1]));

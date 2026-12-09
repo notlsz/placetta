@@ -27,7 +27,7 @@ import { KNOWN_TOWNS, US_STATE_CODES, countyFor } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
-import { cycleOf, renewalCycle, nextRenewal } from "../src/renewal";
+import { cycleOf, renewalCycle, nextRenewal, reportOf, NEVER_RENEWS } from "../src/renewal";
 import { buildReport } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, parsePlace, CITIES, SELLS, KINDS } from "../src/plan/line";
@@ -733,6 +733,16 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         [`Every year, for the period July 1 to ${mo} ${d}.`, `每年续期，有效期为 7 月 1 日至次年 ${i + 1} 月 ${d} 日。`], [`Every year; receipts run October 1 to ${mo} ${d}.`, `每年续期；收据有效期为 10 月 1 日至次年 ${i + 1} 月 ${d} 日。`],
         [`Every year: the permit runs January 1 to ${mo} ${d}, and the renewal bill comes around the second week of November.`, `每年续期：许可有效期为 1 月 1 日至 ${i + 1} 月 ${d} 日，续期账单约在 11 月第二周寄出。`],
       ].map(([en, zh]) => [en, zh, i + 1, d] as [string, string, number, number]))), ([en, zh, n, d]) => same(en, zh, JSON.stringify({ month: n, day: d })));
+      // Dec 9 (bug hunt): every company formation names its recurring report before the rule ("Annual Report: Every year",
+      // "年度报告：每年"), and the name in front kept all 60 from reading as a rule, so an approved company got no report on
+      // Deadlines. A named report reads as its rule's term in both languages; a day it fixes each year is no date, since
+      // the first report usually falls in the year after forming; a line that says nothing comes back is no rule.
+      forEvery("renewal rule: a recurring report named before its rule reads as the rule's term, in English and Chinese", FORMS.filter(f => f.renews && reportOf(f.renews.en)), f => {
+        const r = reportOf(f.renews!.en)!, z = reportOf(f.renews!.zh), alone = renewalCycle(r.rule), want = alone && "months" in alone ? alone : null;
+        const a = JSON.stringify(renewalCycle(f.renews!.en)), b = JSON.stringify(renewalCycle(f.renews!.zh));
+        return (!!z && a === JSON.stringify(want) && b === a) || `${f.id}: "${f.renews!.en}" ${a} / "${f.renews!.zh}" ${b}, the rule alone ${JSON.stringify(alone)}`; });
+      forEvery("renewal rule: a line that says nothing comes back gives no date and asks for none", FORMS.filter(f => f.renews && /^no |until cancel|need (?:yearly )?renewal|need to be renewed|not expire|无需/i.test(f.renews.en + f.renews.zh) && !reportOf(f.renews.en)), f =>
+        (renewalCycle(f.renews!.en) === null && NEVER_RENEWS.test(f.renews!.en.trim()) && NEVER_RENEWS.test(f.renews!.zh.trim())) || `${f.id}: "${f.renews!.en}" / "${f.renews!.zh}"`);
       forEvery("renewal rule: the last day of February, a window and a date every few years read the same in English and Chinese", [
         ["Every year, by the last day of February.", "每年 2 月最后一天前续期。", { month: 2, day: 29 }], ["Every year, between October 1 and December 31.", "每年 10 月 1 日至 12 月 31 日之间。", { month: 12, day: 31, opens: { month: 10, day: 1 } }],
         ["Every five years; registrations expire December 31 of the fifth year.", "每五年一次，于第五年 12 月 31 日到期。", { month: 12, day: 31, years: 5 }],

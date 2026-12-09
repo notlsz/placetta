@@ -19,7 +19,7 @@ import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace }
 import { publishedDays } from "../plan";
 import { openingPath } from "../smart";
 import { daysFromNow } from "../time";
-import { cycleOf, nextRenewal, PROJECTED_RENEWAL } from "../renewal";
+import { cycleOf, nextRenewal, PROJECTED_RENEWAL, reportOf } from "../renewal";
 import { alsoFor, haveOf, type AlsoRow } from "./also";
 import type { Have } from "../forms/lifecycle";
 
@@ -828,8 +828,11 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       const c = cycleOf(r.a.renews);
       if (!c) continue;
       const name = r.a.name.en.replace(/^Application for (Registration as a |)/, "");
+      // a company's recurring report is filed, not renewed ("Annual Report: Every year"): named as itself
+      const rep = reportOf(r.a.renews?.en), repZh = reportOf(r.a.renews?.zh);
       deadlines.push({ id: PROJECTED_RENEWAL + (r.f?.id ?? r.a.id), date: nextRenewal(opening, c), kind: "renewal", app: r.a.id, agency: r.a.agency,
-        title: B(`Renew: ${name} (counted from the target opening)`, `续办：${r.a.name.zh}（按目标开业日推算）`) });
+        title: rep ? B(`File: ${rep.name}, ${name} (counted from the target opening)`, `提交：${repZh?.name ?? rep.name}，${r.a.name.zh}（按目标开业日推算）`)
+          : B(`Renew: ${name} (counted from the target opening)`, `续办：${r.a.name.zh}（按目标开业日推算）`) });
     }
   }
 

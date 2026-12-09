@@ -6449,3 +6449,28 @@ The rule:
 - A count of days is said through `nDays` (src/time.ts) or with its own singular guard on the same line.
 - At 0 a date is "today", at 1 "tomorrow" (今天, 明天), never "0 days" or "in 1 days".
 - Test a count's sentence at -1, 0 and 1 as well as at a typical value.
+
+## 2026-12-09: an approved company got no annual report on Deadlines, and was told its date was on a licence
+
+**What happened.** In production since company formations got their report rule (src/forms/entities.ts). Every
+formation's renewal line names its recurring report before the rule ("Annual Report: Every year", "年度报告：每年",
+"Biennial report: Every two years"). The renewal reader knew only lines that start with the rule, so all 60 read as no
+rule: an approved LLC or corporation got no report on Deadlines, and the nudge said "It renews, and the date is on the
+licence itself", which no Annual Report is. Five lines that say nothing comes back, in words the reader didn't list
+("No renewal is required.", "valid until canceled", "doesn't need yearly renewal", "No annual report: Arizona LLCs file
+no annual report"), were asked for an expiry date after their approval. Found by the bug hunt reading every renewal
+line in the library through the reader.
+
+**Why.** The same mistake as the Dec 9 Hong Kong and Macau fixes: a reader that matches whole known shapes reads any
+other wording of the same rule as nothing, and a line that reads as nothing falls to a message written for a
+licence.
+
+**Fix.** src/renewal.ts `reportOf` splits a named report from its rule in English and Chinese, and the rule is read as
+any other line; a day the report fixes each year is no date, since a company's first report usually falls in the year
+after it forms. `NEVER_RENEWS` holds every wording of "nothing comes back". src/finish.ts names the deadline as the
+report ("File the Annual Report"), and asks for a report's due date without mentioning a licence; the instant plan's
+projected row says "File:" for a report.
+
+**Rule.** When a reader of the agency's own words gains a shape, run every line in the library through it and list
+what still reads as nothing; a fallback message is written for every kind of thing that can reach it, not only the
+licence it was first written for.
