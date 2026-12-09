@@ -8031,3 +8031,34 @@ locale.js and i18n/ as vite.config.ts serves them; the sample walk's Home and Se
 - A change to Home, Licenses or anything every workspace shows runs `npm run test:abroad` before the push: it isn't in
   CI.
 - A start, a step or a line that is one country's filing is offered by that country's rule, never to everyone.
+
+## 2026-12-09: the six put agent-run 172 bytes over its line, the day's fourth time, and push.sh still didn't measure it
+
+**What happened.** 2ff7810f5 (licenses, permits, trademarks, patents, EIN and ITIN, each started from Home) passed
+push.sh's 62 suites and failed CI's functions job: `scripts/function-size.mjs` measured agent-run at 4.60 MB, 172 bytes
+over its 4.6 MB line. Main stayed red through the next push, until another session packed Europe's forms (bb6a4d3f6)
+and brought agent-run 40 KB under. The deploy itself went through (Supabase refuses at 5 MB).
+
+**Why.** Three lessons the same day said to measure agent-run (`npm run build:agent`, `node scripts/function-size.mjs`)
+before a push that adds what Odelia's server reads. I measured 4.59 MB before rebasing onto main's 35 languages, not after:
+push.sh rebases, and what lands on main is the rebased tree. Nothing in push.sh measured it, because CI's functions job
+has no `npm run test:*` step, and those steps are all `test:ci-local` read. Under it, the server copy wrote every
+character outside ASCII as `\uXXXX`: 86,486 of them in agent.js, about 260 KB, six bytes for each Chinese character
+UTF-8 writes in three.
+
+**The fix.**
+- `scripts/build-agent.mjs` writes the five server bundles as UTF-8 (esbuild's `charset: "utf8"`). The code is the same:
+  with every escape decoded, the old and new agent.js are identical, character for character. On main with Europe's
+  forms packed, agent-run is 4.56 MB escaped and 4.33 MB as UTF-8: 284 KB of room instead of 40. Chat-events, mcp,
+  monitor and odelia-mail are each 0.15 to 0.17 MB smaller. The 845 function tests pass and every function type-checks.
+- `npm run test:ci-local`, which push.sh runs, now runs CI's functions job before the suites: build:agent,
+  function-size, deno check on every function, deno test. Where deno isn't installed it says it skipped them. On the
+  tree that failed it fails on agent-run's line; with the fix it passes in 41 seconds.
+- The first push of this fix failed on two timing checks (test:human's 270-second token, and test:lessons' "a long line
+  is read in under a second"): the machine had come back from a restart with 2 CPUs, and four suites at once put its
+  load at 9.8. Both passed alone. `test:ci-local` now runs as many suites at once as there are CPUs, up to four.
+
+**Rules.**
+- A check CI runs that `test:ci-local` doesn't is a gap to close in ci-local, not a rule to remember: three written
+  rules didn't stop the fourth time.
+- Measure the tree that will be pushed, after the rebase, not the one before it.
