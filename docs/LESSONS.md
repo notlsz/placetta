@@ -7849,6 +7849,27 @@ New Jersey and DC; Oklahoma and Wyoming, whose pages didn't settle it.
 - A fix that rests on what an agency's page says is made for every agency whose page says the same, in the same change:
   read the other states' pages before calling it done.
 - A state is left out of such a fix only with its reason written beside the list.
+## 2026-12-09: the re-read called two sentences gone that hadn't left (caught before any push)
+
+**What happened.** The fixing task's re-read of 2,469 sources ended with two sentences "not on the fetched page", and
+each would have stopped being claimed. Neither had left. Macau's dance hall licence page (gov.mo, which the shell could
+not reach until today, so the sentence had been read in a browser) says "准照有效期：" in one element and
+"自簽發日起為期兩年。" in the next, and the reader, which puts a space where a tag closes, looked for the sentence without
+one. French customs answered 200 with its "Portail de secours", the stand-in it serves while the site is down, where
+the EORI page stands: 2,669 characters, long enough not to count as an empty page.
+
+**Why.** The reader's `norm` closed the space before Latin punctuation only, and `walled` knew bot walls and not-found
+pages, not a site's own stand-in during an outage. A page read for the first time by curl after a browser reading had
+never been through `norm` at all.
+
+**The guard.** `norm` closes the space either side of Chinese punctuation, on the quote and the page alike; `WALL`
+knows the stand-in's words on a short page, so the last reading stands and the claim ages from it. Both were re-read:
+Macau's sentence found by curl today, the customs sentence carried on its reading of the 8th. `test:lessons`
+"re-read: a Chinese sentence a tag splits is found, and a site's stand-in page while it is down keeps the last
+reading" runs the reader's own functions on both pages, and on a Chinese sentence and a page that must not pass.
+
+**Rule.** Before a sentence is recorded as gone, open what was fetched: a page that isn't the agency's page, or one
+that says the sentence with different spacing, is a fault in the reader, and is fixed there.
 ## 2026-12-09: Settings offered 35 languages, and picking one changed only the language Odelia wrote in
 
 **What happened.** Settings > Language listed 35 languages. Picking Español, Deutsch or 日本語 changed Odelia's replies
@@ -7908,6 +7929,29 @@ lines Odelia wrote in the owner's own words.
 Simplified Chinese, Spanish, French, German, Japanese, Korean) and checked over every label in the library, before and
 after, so a wider word catches no lasting line (签署人姓名 is the signer's name, not the signature).
 
+## 2026-12-09: the catalog for 35 languages published 147 lines from the server-only modules for six hours
+
+**What happened.** The catalog of the screens' English (`scripts/i18n-catalog.mjs`, served to anyone at
+placetta.com/i18n/catalog.json) read every file under `src/`, the server-only ones included. From the deploy of
+"35 languages" until this fix, the public file held 147 lines that exist only in those modules: 57 from `src/live.ts`,
+59 from the filing playbooks (what a playbook asks for, why an agency rejects a filing, which filings the team does
+by hand), 18 from the run loop, 9 from the harness, 4 from `src/held.ts`. Read one by one they are what Odelia says or
+shows to a customer; none is her instructions, a tool definition, a model id or a secret. docs/SECURITY.md still says
+none of those modules' text ships, and nobody had decided otherwise.
+
+**Why.** `npm run test:leak` passed in CI: CI's build step is `npx vite build`, which doesn't write the catalog, so
+the `dist/` it scanned had no catalog in it. The deploy's build does write it. The fixing task's own run, which had
+built the catalog for the language test, failed the leak check on 23 markers.
+
+**The guard.** The catalog leaves out the server-only modules (`SERVER_ONLY_PATH`, the leak test's own list), in the
+browser's copy and the server's alike; 9,895 templates, not 10,042. `test:leak` now builds the catalog itself, as a
+build writes it, and holds it to the same markers whatever is in `dist/`, and fails if reading the server-only modules
+would add nothing (the exclusion gone).
+
+**Rules.**
+- A check that reads what a build made is run on what the deploy's build makes. A file one build path writes and
+  another doesn't is built inside the test.
+- A new public file made from source text names which source it may read; `src/` whole is never the answer.
 ## 2026-12-09: the patent form's card would have said a Placetta specialist files it (caught before any push)
 
 **What happened.** Adding the provisional patent application (`uspto-provisional`) for the founder's "licenses, permits,
