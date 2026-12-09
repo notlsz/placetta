@@ -5720,3 +5720,24 @@ foreign-owned company or a foreign buyer is marked for one".
 - A kind says what the business sells or makes. Who owns it, where it was formed and what it does (imports, builds)
   are needs; a note about one of those is never filed under a kind alone.
 - A note is tested the day it is written as if its sentence were already read: an unread note hides its own mistakes.
+
+## 2026-12-09: a one-entry re-read wrote a log of one and a checks file of one (caught before any commit)
+
+**What happened.** The autonomy builder added New York City's Place of Assembly certificate (nyc-paco) and read its
+sentence as the lesson above says: a one-entry list given to `scripts/eval/proof-read.py`, with the real
+`proof-log.json` and `proofChecks.json` as its second and third arguments. The script wrote what it had read and
+nothing else: a log of one entry (26,000 lines gone) and a checks file of one claim. Committed, every other claim in
+the app would have lost its reading and abstained. `git diff --stat` showed it before anything was committed.
+
+**Why.** The script was written for the full re-read (`npm run proof:read`), where writing only what was read is right:
+a proof taken out of the library leaves the log. The lesson above asked for a one-entry read without saying the
+script would replace the files.
+
+**The guard.** `proof-read.py` merges: a read of fewer than half the log keeps every entry it didn't read (`merged`),
+and a full read still drops what left the library. `test:lessons`: "re-read: a read of a few proofs keeps every other
+entry in the log and the checks; a full read drops what left the library" (fails without the merge).
+
+**Rules.**
+- After any re-read, look at `git diff --stat` on `proof-log.json` and `proofChecks.json`: a new proof adds about ten
+  lines to one and one line to the other.
+- A quote is under 25 words (`test:invariants`); cut the sentence at its condition, not mid-clause.
