@@ -100,7 +100,7 @@ export const MORE_STATES: StateData[] = [
         url: "https://www.azcc.gov/docs/default-source/corps-files/instructions/c010i-instructions-articles-of-inc-for-profit.pdf?sfvrsn=f3206078_4", proof: [AZ_CORP_FEES, "Articles of Incorporation $60.00 $95.00 For-profit"] },
       "llc-qualify": { id: "az-acc-foreign", fee: 150, replaceProof: true, proof: [AZ_LLC_FEES, "Foreign Registration Statement $150.00 $185.00"],
         report: { name: ["No annual report", "无需年度报告"], fee: 0, due: ["LLCs file no annual report in Arizona", "LLC 在亚利桑那州无需提交年度报告"], q: [AZ_FAQ, "No, LLCs are not required to file annual reports."] } },
-      "corp-qualify": { doc: ["Application for Authority to Transact Business", "营业授权申请"], form: "Application for Authority to Transact Business in Arizona (Form C030)", fee: 175,
+      "corp-qualify": { doc: ["Application for Authority to Transact Business", "营业授权申请"], form: "Application for Authority to Transact Business or Conduct Affairs in Arizona (Form C018)", fee: 175,
         feeNote: ["$175; $210 with expedited processing.", "175 美元；加急处理 210 美元。"], proof: [AZ_CORP_FEES, "Application for Authority $175.00 $210.00 to Transact Business in Arizona"] },
     },
   },

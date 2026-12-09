@@ -914,6 +914,7 @@ export const DEST: Record<string, Dest> = {
   "wa-corp-qualify": {
     portal: "ccfs.sos.wa.gov", portalUrl: "https://ccfs.sos.wa.gov/",
     signature: "typed", payment: "portal", onBehalf: "unstated",
+    attach: ["Certificate of Existence or Good Standing, or a document of similar import, from the home jurisdiction, issued within 60 days"],
     checked: "2026-10-27", source: "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/register-foreign-non-wa-profit-corporation-online",
   },
   // New York: the certificate and the application "should be forwarded to the New York Department of State, Division of
@@ -926,6 +927,7 @@ export const DEST: Record<string, Dest> = {
   "ny-corp-qualify": {
     mail: { name: "New York Department of State, Division of Corporations", line1: "One Commerce Plaza, 99 Washington Avenue", city: "Albany", state: "NY", zip: "12231" },
     signature: "wet", payment: "with_filing",
+    attach: ["Certificate of Existence from the home jurisdiction, dated within the past year"],
     checked: "2026-10-27", source: "https://dos.ny.gov/application-authority-foreign-business-corporation",
   },
   // Texas: "Mail filings to: P.O. Box 13697, Austin, TX 78711-3697" (the 201 and 301 instructions); "A wet ink signature
@@ -947,6 +949,9 @@ export const DEST: Record<string, Dest> = {
   ...Object.fromEntries(["de-llc-form", "de-corp-form", "de-llc-qualify", "de-corp-qualify"].map((id) => [id, {
     mail: { name: "Delaware Division of Corporations", line1: "John G. Townsend Building", line2: "401 Federal Street, Suite 4", city: "Dover", state: "DE", zip: "19901" },
     signature: "wet", payment: "with_filing",
+    // a foreign registration's Certificate of Existence: "must be accompanied by a Certificate of Existence, dated
+    // within 6 months prior to the filing" (the Foreign LLC and Foreign Corporation forms, src/forms/foreignStanding.ts)
+    ...(id.endsWith("-qualify") ? { attach: ["Certificate of Existence from the home jurisdiction, dated within 6 months before filing"] } : {}),
     checked: "2026-10-27", source: "https://corp.delaware.gov/howtoform/",
   } satisfies Dest])),
   "az-tpt": {
@@ -1902,6 +1907,7 @@ export const DEST: Record<string, Dest> = {
     // "Register a new Foreign LLC (LLC1052)": "$100", "File Online" (cis.scc.virginia.gov).
     portal: "cis.scc.virginia.gov", portalUrl: "https://cis.scc.virginia.gov/",
     signature: "typed", payment: "portal", onBehalf: "unstated",
+    attach: ["Authenticated copy of the articles of organization with all amendments and corrections, authenticated within the past 12 months"],
     checked: "2026-10-24", source: "https://www.scc.virginia.gov/businesses/forms-and-fees/foreign-limited-liability-companies/",
     also: ["https://www.scc.virginia.gov/businesses/cis-help/foreign-registration-checklist/"],
   },
@@ -1910,6 +1916,7 @@ export const DEST: Record<string, Dest> = {
     // and Filings Portal (egov.maryland.gov/BusinessExpress) to register your business".
     portal: "egov.maryland.gov", portalUrl: "https://egov.maryland.gov/businessexpress",
     signature: "typed", payment: "portal", onBehalf: "unstated",
+    attach: ["Written proof of existence from the home state, equivalent to a Certificate of Good Standing, issued within the last 60 days"],
     checked: "2026-10-24", source: "https://dat.maryland.gov/businesses/Pages/default.aspx",
   },
   "dc-formation": {
@@ -1924,6 +1931,7 @@ export const DEST: Record<string, Dest> = {
     // filings "domestic or foreign".
     portal: "corponline.dlcp.dc.gov", portalUrl: "https://corponline.dlcp.dc.gov/",
     signature: "typed", payment: "portal", onBehalf: "unstated",
+    attach: ["Original Certificate of Good Standing (Certificate of Existence) from the home jurisdiction's registration authority, not over 90 days old"],
     checked: "2026-10-24", source: "https://dlcp.dc.gov/service/domestic-limited-liability-company",
   },
   "mn-sos-llc": {
