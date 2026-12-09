@@ -403,14 +403,16 @@ const keepOg = (() => { try { return readFileSync("scripts/guides-og.png"); } ca
 rmSync("site/guides", { recursive: true, force: true });
 
 // facts: what an official page says differs for this kind of business here (src/forms/kinds.ts), each with the day its
-// quote was last seen; only facts whose quote is current are printed (fail closed, as in the plans)
+// quote was last seen; only facts whose quote is current are printed (fail closed, as in the plans). A guide speaks to
+// every owner, so a note written for a company owned from abroad stays, in its own conditional words ("If your factory
+// abroad imports in its own name"); a plan states it only when the business is owned or formed abroad.
 type Fact = KindFact & { seen: string };
 type Guide = { place: Place; biz: Biz; forms: OfficialForm[]; facts: Fact[] };
 const guides: Guide[] = [];
 const topicPages: { place: Place; topic: Topic; forms: OfficialForm[] }[] = [];
 const usedBy = new Map<string, Guide[]>();
 const factsFor = (biz: Biz, place: Place): Fact[] => !biz.kinds?.length || place.country !== "US" ? []
-  : kindFactsAt(biz.kinds, placesOf(place.where), biz.needs).flatMap(k => { const seen = proofCurrent(k.proof, TODAY); return seen ? [{ ...k, seen }] : []; });
+  : kindFactsAt(biz.kinds, placesOf(place.where), { ...biz.needs, foreignOwned: true }).flatMap(k => { const seen = proofCurrent(k.proof, TODAY); return seen ? [{ ...k, seen }] : []; });
 for (const place of PLACES) {
   for (const biz of BUSINESSES) {
     const forms = formsFor({ segment: biz.seg, where: place.where, needs: { ...biz.needs, ...(place.country !== "US" ? { foreignEntity: true } : {}) } });

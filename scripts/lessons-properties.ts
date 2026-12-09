@@ -19,7 +19,7 @@ import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
-import { KIND_FACTS } from "../src/forms/kinds";
+import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
 import { US_STATE_CODES } from "../src/forms/usplace";
@@ -1144,6 +1144,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("filer: every command that runs the filer's tests on a push fails a hung test by name and exits once they're done", cmds, ([where, c]) => {
     const t = Number(/--test-timeout=(\d+)\b/.exec(c)?.[1] ?? NaN);
     return t > 0 && t <= 10 * 60_000 && /--test-force-exit\b/.test(c) || `${where}: ${c.slice(0, 90)}`;
+  });
+}
+
+// The factory pass's notes for a foreign maker, 2026-12-09: the foreign importer of record's CTPAT rule was keyed to any
+// furniture importer, and CFIUS's land review and Florida's and Texas's land laws to furniture the words say is made in
+// China. Once their proofs got a reading, every US brand importing furniture was told its "factory abroad" needs CTPAT, and
+// one importing Chinese bedroom furniture that its land comes under CFIUS. A note written for a company owned or based
+// abroad is stated for one (formed abroad, or a US company owned from abroad) and never for a US-owned business.
+{
+  const ABROAD_TEXT = /\bforeign[- ]owned\b|\bowned (from )?abroad\b|\bfactory abroad\b|\bforeign (IOR|importer of record)s?\b|\bcompan(y|ies) (based|organized|headquartered) in\b|\b(based|headquartered) in (China|a designated country)\b|\bunder the laws of China\b|外资|境外工厂|境外进口商/i;
+  const owners = KIND_FACTS.filter(k => ABROAD_TEXT.test(`${k.title.en} ${k.text.en} ${k.title.zh} ${k.text.zh}`));
+  // everything a note can ask for, with the owner at home and then abroad
+  const every = Object.fromEntries(KIND_FACTS.flatMap(k => [...(k.needs ?? []), ...(k.anyOf ?? [])]).map(n => [n, true]));
+  const home = { ...every, foreignEntity: false, foreignOwned: false }, ownedAbroad = { ...every, foreignEntity: false, foreignOwned: true }, formedAbroad = { ...every, foreignEntity: true, foreignOwned: false };
+  forEvery("kinds: a note written for a company owned or based abroad is stated for one, and never for a US-owned business", owners.length ? owners : [null], k => {
+    if (!k) return "no note names a company owned or based abroad: the pattern found nothing to check";
+    const places = ["US", ...(Array.isArray(k.where) ? k.where : [k.where])];
+    const states = (have: Record<string, boolean>) => kindFactsAt(k.kinds, places, have).some(x => x.id === k.id);
+    return !states(home) && states(ownedAbroad) && states(formedAbroad) || `${k.id}: US-owned ${states(home)}, owned abroad ${states(ownedAbroad)}, formed abroad ${states(formedAbroad)}`;
   });
 }
 

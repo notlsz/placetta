@@ -224,6 +224,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-09, a fix to main's accuracy check (another session, on fix/factory-facts-owner-1209): CI's app job
+  failed on main (fc867f4) and on every branch from it. Once the factory pass's four notes had their first reading,
+  plans for US brands importing furniture said their "factory abroad" needs CTPAT, and one importing Chinese bedroom
+  furniture that CFIUS reviews its land: the kinds' precision fell to 89.1% (98 of 110). The four notes now ask for a
+  company formed or owned abroad (`anyOf`), and a new property holds every note written for one (docs/LESSONS.md,
+  2026-12-09). Measured on the furniture cases, both paths: 0 notes invented (12 before), recall unchanged; a US
+  subsidiary of a Chinese maker in Houston and a Chinese-owned brand in Miami still get the CTPAT, CFIUS and state
+  land notes. The furniture importer guides are unchanged: a guide speaks to every owner, and the note says its
+  condition.
 - 2026-12-09, the fixing task, first run of the day (00:49 UTC): no watch or walk issue open; CI on main was still
   running on d9788fc (the run before it cancelled by the next push); 2 of 11 schedules late (the jurisdiction watch and
   the log export, each last started 7.8 hours before; their checks ran here). The sweep held (470 places, 11 kinds,

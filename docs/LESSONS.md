@@ -5670,3 +5670,32 @@ day is in proofChecks.json)". The note now cites the Government Publishing Offic
   `proofChecks.json` and `proof-log.json` in the same commit. A `checked` day typed by hand is not a reading.
 - A Federal Register document is cited at govinfo.gov, never at federalregister.gov. A page that refuses the reader
   is not worked around: cite the office's other copy that answers, or leave the row unclaimed.
+
+## 2026-12-09: plans told every US furniture importer that its "factory abroad" needs CTPAT, once the note had a reading
+
+**What happened.** The factory pass of December 8 added four notes for a foreign maker coming to the US: a foreign
+importer of record needs CTPAT from January 5, 2027 (kind:us-foreign-ior-ctpat), CFIUS reviews land near a military
+installation (us-cfius-land), and Florida's and Texas's land laws for companies based in China (fl-land-china,
+tx-land-sb17). They were keyed to the goods, not to who owns the company: the first to any furniture importer, the
+other three to furniture the words say is made in China. With no reading their proofs showed nothing; the re-read of
+December 9 gave them one, and every plan for a US brand importing furniture began stating them. CI's test:accuracy
+failed on main (fc867f4) and on every branch from it: the kinds' precision fell from 100% to 89.1% (98 of 110), with
+us-foreign-ior-ctpat invented in five furniture cases and us-cfius-land in New Jersey's Chinese bedroom case.
+
+**Why.** Each note's condition was in its words ("If your factory abroad", "Before a foreign-owned company") and not in
+its keys. A note could ask only for what the business does (`needs`, all of them), not for who owns it, though the
+plan already knows: foreignOwned from the words or the intake's answer, foreignEntity for a company formed abroad. The
+accuracy cases see a note only once it has a reading, so the gap showed the day the readings arrived, not the day the
+notes were written.
+
+**The guards.** `test:lessons`: "kinds: a note written for a company owned or based abroad is stated for one, and never
+for a US-owned business" (fails on main: 4 of 4). The four notes take `anyOf: OWNER_ABROAD` (formed abroad, or a US
+company owned from abroad). A guide speaks to every owner, so the furniture importer guides keep the CTPAT note in its
+own conditional words, unchanged.
+
+**Rules.**
+- A note whose words open with a condition on the business (who owns it, where it was formed, what it does) carries
+  that condition in its keys (`needs`, `anyOf`), so a plan states it only where the condition holds. Where the goods
+  are made never stands in for who owns the company.
+- A note or form that gets its first reading changes what plans say: run `npm run test:accuracy` before that reading
+  goes to main, as for any other change to a plan.
