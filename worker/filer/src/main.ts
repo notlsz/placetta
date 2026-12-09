@@ -14,6 +14,7 @@ import { LiveViews, ancestorsOf } from "./live.ts";
 import { FilerLabeler, FilerModel } from "./model.ts";
 import { Router, usableSeats } from "./llm.ts";
 import { PLAYBOOKS, playbookFor } from "./playbooks.ts";
+import { nearestForm } from "./nearest.ts";
 import { checkAll, findingsOf, probeDue, probesOf } from "./probe.ts";
 import { ParkLot, type Route, Worker, type Session } from "./run.ts";
 import { dbKey, SupabaseStore } from "./store.ts";
@@ -167,7 +168,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // one router per slot: its filing steps and teach mode's labels share the order and which seats are sitting out
     const router = new Router();
     const w = new Worker({ store, model: new FilerModel(router), open, portalOf: (id) => DEST[id]?.portal ?? null,
-      routeOf, altOf, playbookOf: playbookFor, lock, park, labeler: new FilerLabeler(router).label, live, cards: cardsOn(process.env), ...settings() });
+      routeOf, altOf, playbookOf: playbookFor, analogOf: (w) => nearestForm(w, PLAYBOOKS), lock, park, labeler: new FilerLabeler(router).label, live, cards: cardsOn(process.env), ...settings() });
     for (;;) {
       try {
         health.running++;

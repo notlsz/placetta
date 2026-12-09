@@ -6,7 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openBrowser } from "../src/main.ts";
 import type { Model, StepInput, ToolCall } from "../src/model.ts";
-import type { Playbook } from "../src/playbooks.ts";
+import { PLAYBOOKS, type Playbook } from "../src/playbooks.ts";
+import { nearestForm, type Want } from "../src/nearest.ts";
+import type { Case } from "../src/cases.ts";
 import { assertFresh, portalKey, type Session, Worker } from "../src/run.ts";
 import type { Store } from "../src/store.ts";
 import type { Filing, LogEntry, Skill } from "../src/types.ts";
@@ -229,6 +231,54 @@ const playbook = (over: Partial<Playbook> = {}): Playbook => ({
 });
 const withPlaybook = (pb: Playbook) => ({ playbookOf: (_h: string, official: string) => (pb.forms[official] ? { playbook: pb, form: pb.forms[official] } : null) });
 const VERIFIED = { on: "2026-10-20", by: "staff@placetta", filing: "f0" };
+
+/* ---------------- a portal with no steps: the closest form of the same kind, as an outline (nearest.ts) ---------------- */
+
+test("a portal with no steps starts from another LLC filing's outline, files as usual, and the outline names nothing of the other site", async () => {
+  const p = await portal(), store = new Mem(), m = new Scripted();
+  const r = await worker(store, m, p.url, { analogOf: (w: Want) => nearestForm(w, PLAYBOOKS) }).run(store.f);
+  assert.equal(r?.kind, "submitted");
+  assert.ok(m.guide[0]?.startsWith("Placetta has no steps for this portal yet"), "the model reads the outline");
+  assert.ok(store.f.agent_log.some((e) => e.kind === "analog" && e.zh.length > 0));
+  assert.ok(!m.guide.join(" ").includes("sos.ca.gov") && !m.guide.join(" ").includes("button:"));
+});
+
+test("a stop that is Odelia's to fix is kept as a case, a later submit closes it, and the same stop after that is a regression for the team", async () => {
+  const p = await portal();
+  const cases = new Map<string, { seen: number; closed: boolean }>();
+  class Kept extends Mem {
+    async saveCase(_f: Filing, c: Case) {
+      const was = cases.get(c.key);
+      cases.set(c.key, { seen: (was?.seen ?? 0) + 1, closed: false });
+      return { seen: (was?.seen ?? 0) + 1, regressed: !!was?.closed };
+    }
+    async casesPassed(_f: Filing, host: string, official: string) {
+      let n = 0;
+      for (const [k, v] of cases) if (k.startsWith(`${host}|${official}|`) && !v.closed) { v.closed = true; n++; }
+      return n;
+    }
+  }
+  const stuck = () => { const m = new Scripted(); m.first = [{ name: "need_person", input: { reason: "unanswered question", message: "The form asks something the values don't cover." } }]; return m; };
+  const a = new Kept();
+  assert.equal((await worker(a, stuck(), p.url).run(a.f))?.kind, "needs_you");
+  assert.equal(cases.size, 1);
+  assert.ok(!JSON.stringify([...cases.keys()]).includes("Acme"));
+  const b = new Kept();
+  assert.equal((await worker(b, new Scripted(), p.url).run(b.f))?.kind, "submitted");
+  assert.ok([...cases.values()].every((v) => v.closed), "the submit closed it");
+  const c = new Kept();
+  await worker(c, stuck(), p.url).run(c.f);
+  assert.ok(c.tasks.includes("regression"), "the same stop after a submit goes to the team");
+});
+
+test("a portal with its own playbook never gets an analog", async () => {
+  const p = await portal(), store = new Mem(), m = new Scripted();
+  let asked = false;
+  await worker(store, m, p.url, { ...withPlaybook(playbook({ verified: VERIFIED })), analogOf: () => { asked = true; return null; } }).run(store.f);
+  assert.equal(asked, false);
+  assert.ok(!store.f.agent_log.some((e) => e.kind === "analog"));
+});
+
 
 test("a playbook that hasn't had its supervised first run is refused unless FILER_ALLOW_UNVERIFIED=1", async () => {
   const p = await portal(), store = new Mem();

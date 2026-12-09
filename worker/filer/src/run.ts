@@ -23,6 +23,8 @@ import { CAPTCHA_ASK_REF, CAPTCHA_PARKED_MSG, CAPTCHA_ROUTE_MSG, captchaQuestion
 import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick } from "./page.ts";
 import { spotOf, type Spot } from "./spot.ts";
 import { finalOn, type FormSteps, guideLines, navOn, pageOutline, payOn, type Playbook } from "./playbooks.ts";
+import { analogLines, type Analog, type Want } from "./nearest.ts";
+import { caseOf, leaks } from "./cases.ts";
 import { backoffMinutes, heal, type KeyLock, portalDown, receiptCheck, receiptLine } from "./heal.ts";
 import type { HumanCheck, Store, Taught } from "./store.ts";
 import { harden, linkAllowed, safeConfirm, wipe, withTimeout, type Blocked } from "./sandbox.ts";
@@ -114,6 +116,8 @@ export type Config = {
   portalOf(official: string): string | null;          // the server-side destination host
   routeOf?(official: string): Route | null;           // from the same destination
   playbookOf?(host: string, official: string): { playbook: Playbook; form: FormSteps } | null;
+  /** With no playbook for the portal: the closest form of the same kind elsewhere, as an outline only (nearest.ts). */
+  analogOf?(want: Want): Analog | null;
   allowUnverified?: boolean;                          // FILER_ALLOW_UNVERIFIED=1: staff are watching a playbook's first run
   startUrl?(host: string): string;
   dryRun: boolean; twoKey: number; maxSteps: number; maxMs: number; holdMs: number; pollMs: number;
@@ -290,6 +294,7 @@ type Ctx = {
   pb: { playbook: Playbook; form: FormSteps } | null; seen?: string; pages?: number;
   drift?: string[];                                    // recorded selectors found again by their words this run
   taught?: Taught | null;                              // the portal's taught playbook this run follows
+  analog?: Analog | null;                              // no steps for this portal: another portal's same kind of form, as an outline
   assist?: boolean;                                    // its draft isn't reviewed: Odelia fills, a person presses submit
   replayFailed?: boolean;
   /** The hand-back the person just finished, and the page it was on (handBack, waived). */
@@ -458,6 +463,9 @@ export class Worker {
       if (pb && !teaching) f = await store.step(f, taught
         ? log(`Following the steps taught on ${host}${taught.status === "approved" ? ", reviewed by the Placetta team" : " (not yet reviewed: you press submit)"}`, `按在 ${host} 上学到的步骤操作${taught.status === "approved" ? "（已经快哉团队核对）" : "（尚未核对：由您点击提交）"}`, "playbook", JSON.stringify(pageOutline(pb.form)).slice(0, 800))
         : log(`Following the published guide for ${pb.playbook.name}${pb.playbook.verified ? "" : " (first run, watched by the Placetta team)"}`, `按${pb.playbook.name}公布的指南操作${pb.playbook.verified ? "" : "（首次运行，由快哉团队监督）"}`, "playbook", JSON.stringify(pageOutline(pb.form)).slice(0, 800)));
+      // No steps for this portal at all: start from how the same kind of filing goes elsewhere, as an outline only.
+      const analog = !pb && !teaching ? this.c.analogOf?.({ official, title: f.title.en, form: f.payload.form?.en, labels: (f.payload.fields ?? []).map((x) => x.label.en), host }) ?? null : null;
+      if (analog) f = await store.step(f, log(`No steps for ${host} yet: starting from how other ${analog.kind} filings go, and following this site's own pages`, `${host} 暂无操作步骤：参照其他同类申请的一般顺序，并以该网站自己的页面为准`, "analog", analog.official));
       // Teach mode: the recorder goes in before the first page, so every page of the portal has it.
       const events: RawEvent[] = [];
       // Each page is read the moment it reports itself, not when the next poll comes round: a person who moves on
@@ -488,7 +496,7 @@ export class Worker {
         await this.finish(f, res);
         return res;
       }
-      const ctx: Ctx = { f, host, hosts, login, page, session, trace: resumed?.trace ?? [], waive: resumed?.waive, t0: Date.now(), files: new Map(), pb, dir, taught, assist: !!taught && taught.status !== "approved", blocked, cardSels: [], privacy, ai: [], replayed: 0, sess };
+      const ctx: Ctx = { f, host, hosts, login, page, session, trace: resumed?.trace ?? [], waive: resumed?.waive, t0: Date.now(), files: new Map(), pb, analog, dir, taught, assist: !!taught && taught.status !== "approved", blocked, cardSels: [], privacy, ai: [], replayed: 0, sess };
       ctxRef = ctx;
       if (setup) {
         const end = await this.makeAccount(ctx, setup, route?.tenant, entry);
@@ -522,6 +530,7 @@ export class Worker {
       await this.settleCard(ctx);
       for (const b of blocked.slice(0, 10)) ctx.f = await store.step(ctx.f, log(`Refused ${b.kind === "navigation" ? "to leave the agency's site" : b.kind === "scheme" ? "a local or script address" : b.kind === "download" ? "a download" : b.kind === "dialog" ? "a pop-up dialog" : "a new window"}`, `已拒绝${b.kind === "download" ? "下载" : b.kind === "dialog" ? "弹出对话框" : b.kind === "popup" ? "新窗口" : "离开机构网站或打开本地地址"}`, "refused", b.detail));
       await this.finish(ctx.f, res, ctx);
+      await this.keepCase(ctx.f, res, host, ctx.drift);
       // selector drift goes to the team once per run, whatever the run's end: the recorded skill needs a look
       if (ctx.drift?.length) await store.teamTask(ctx.f, "selector_drift", `${key}: ${ctx.drift.length} recorded step${ctx.drift.length === 1 ? "" : "s"} found again by their words; check the skill`, { key, drift: ctx.drift });
       if (taught) {
@@ -1474,7 +1483,7 @@ export class Worker {
       const pattern = ctx.f.submit_clicked_at && ctx.pb?.playbook.confirm ? new RegExp(ctx.pb.playbook.confirm, "i").exec(st.text) : null;
       if (pattern?.[1]) return await this.done(ctx, pattern[1], `Submitted following the published guide for ${ctx.pb!.playbook.name}`, false);
       // what the model reads never holds the card: the page, the steps and the note are redacted against it
-      const input = redactDeep({ filing: ctx.f, agency: ctx.host, state: st, recent, note, guide: ctx.pb && !ctx.account ? guideLines(ctx.pb) : undefined,
+      const input = redactDeep({ filing: ctx.f, agency: ctx.host, state: st, recent, note, guide: ctx.account ? undefined : ctx.pb ? guideLines(ctx.pb) : ctx.analog ? analogLines(ctx.analog) : undefined,
         ...(ctx.account ? { account: accountNote(ctx.account.email, ctx.host) } : {}) }, this.secrets);
       // the page as the repeat check knows it: its address, heading and the controls on it
       const here = `${urlKey(st.url)}|${headingOf(st)}|${st.controls.map((c) => c.selector).join(",")}`;
@@ -1723,6 +1732,21 @@ export class Worker {
       // (and text aimed at an AI on an agency's page, which Placetta always looks at)
       if ((res.task && res.task !== "handoff") || res.reason === "page_injection") await store.teamTask(g, res.task ?? "handoff", res.message.en);
     }
+  }
+
+  /** The run's end as a case (cases.ts): a stop that is Odelia's to fix is kept, and the same one coming back after the
+   *  form was filed there goes to the team as a regression; a submit closes the portal's open cases for the form. Never
+   *  fails the run: the filing is already settled. */
+  private async keepCase(f: Filing, res: Result, host: string, drift?: string[]) {
+    const { store } = this.c;
+    try {
+      const c = caseOf(f, res, host, drift);
+      if (c && !leaks(c, f).length && store.saveCase) {
+        const kept = await store.saveCase(f, c);
+        if (kept?.regressed) await store.teamTask(f, "regression", `Same slip again on ${host} for ${c.official} after it had been filed there: ${c.reason} on "${c.heading || c.path}"`.slice(0, 300), c);
+      }
+      if (res.kind === "submitted" && f.payload.official) await store.casesPassed?.(f, host, f.payload.official);
+    } catch (e) { console.error("filer: case", e instanceof Error ? e.message : e); }
   }
 
   private async learn(key: string, f: Filing, res: Extract<Result, { kind: "submitted" }>, old: Skill | null, hosts: string[] = []) {
