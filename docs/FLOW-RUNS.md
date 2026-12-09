@@ -279,6 +279,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a juice, taco or blowout bar gets no alcohol license, a makeup bar no health permit
+
+A bug hunt asked what Odelia makes of 135 businesses called a bar (a juice, kava or mocktail bar; a taco, ramen or açaí
+bar; a blowout, brow or salt bar; a bar exam course; and 36 drinking places from a dive bar to a speakeasy, an izakaya
+and 酒吧). On main 58 were read right: 72 of the 99 counters got the state's alcohol license step, 45 went on their forms
+as a drinking place, 23 of 35 beauty and craft bars got a health permit, and a speakeasy and an izakaya poured nothing.
+Now 135 of 135: the alcohol test, the form's kind and the food test take their counters from one set of lists in the
+registry (src/forms/registry.ts, SOFT_BAR, DISH_BAR, SERVICE_BAR, BAR_NOT_PLACE), and a bar that pours no alcohol is a
+nonalcoholic beverage bar on its forms (NAICS 722515). Across 744 business lines, 34 changed, each to the right reading
+("Bar cart boutique" is a shop, an izakaya pours); none changed the other way. 18 suites give the same results.
+
 ### 2026-12-09: Odelia answers "in Santa Monica, CA?" as for a store there, and a seller's permit with the sales tax form
 
 A bug hunt asked Odelia's grounded answers the questions people type, with the town named at the end ("Do I need a

@@ -8,7 +8,7 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { POURS, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, DISH_BAR, POURS, SERVICE_BAR, SOFT_BAR, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -272,9 +272,10 @@ function rolesAll(f: OfficialForm | null, a: Application): Role[] {
   return [own, ...(isTaxForm(f) ? ["tax" as const] : []), ...(isEmployerForm(f) ? ["employer" as const] : []), ...(FOOD_REGISTRATION.test(f.title.en) ? ["food" as const] : []), ...(PLANS_WITH_LICENCE.has(f.id) ? ["plan" as const] : [])];
 }
 /** What it is says it sells alcohol: "restaurant serving beer and wine", "wine bar", "酒吧" (not "no alcohol"). */
-// a bar sells alcohol ("Bar in Hong Kong" had no liquor licence until 2026-12-03); a juice bar, a nail bar or a bar
-// stool doesn't
-const ALCOHOL_WORDS = /\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar)\b|(?<!\b(?:salad|juice|nail|sushi|coffee|milk|snack|oxygen|brow|lash|tea|espresso|smoothie|raw|candy|dessert|noodle|protein|granola|energy|chocolate|soap|sand|handle|side|tool|light|sound|crow|iv|hydration|vitamin|drip|wax|waxing|tanning|beauty|blow[- ]?dry)\s)\bbars?\b(?!\s+(?:stools?|tables?|carts?|code|exam|association|soap|chart|graph))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒/i;
+// a bar sells alcohol ("Bar in Hong Kong" had no liquor licence until 2026-12-03), and so does an izakaya;
+// a counter called a bar for what it serves or does (a juice, taco or blowout bar: SOFT_BAR, DISH_BAR, SERVICE_BAR in
+// src/forms/registry.ts) or a bar stool doesn't
+const ALCOHOL_WORDS = new RegExp(String.raw`\b(beer|wine|liquor|alcohol(ic)?|spirits|cocktails?|sake|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar|izakayas?)\b|(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbars?\b(?!\s+(?:${BAR_NOT_PLACE}))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒`, "i");
 // and the drinking places the plan's food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a cidery
 const ALCOHOL = new RegExp(`${ALCOHOL_WORDS.source}|${POURS.source}`, "i");
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;

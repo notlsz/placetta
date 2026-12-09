@@ -6991,3 +6991,25 @@ matched form names by words that mean something else in most states, and no chec
 - Not covered yet: a county named in a question ("in Los Angeles County, CA") is read as before, since the registry
   still gives it the City of Los Angeles's forms; "Valencia, CA" is listed as unincorporated LA County, though most of
   it has been part of the City of Santa Clarita since 1987.
+
+## 2026-12-09: a juice, taco or blowout bar got a state alcohol license, and a makeup bar a health permit
+
+**What happened.** A bug hunt asked what Odelia makes of 135 businesses called a bar. On main, 72 of the 99 that are
+counters for what they serve or do (a juice, kava, mocktail, taco, ramen, salad or açaí bar; a blowout, brow, makeup,
+salt or phone repair bar) sold alcohol on the plan and got the state's alcohol license step; 45 went on their forms as a
+drinking place (NAICS 722410), a kava bar and a mocktail bar among them; 23 of 35 beauty, wellness and craft bars, and
+a bar prep course, were food places with a health permit. And a speakeasy and an izakaya poured nothing. 58 of the 135
+were read right.
+
+**Why.** Three readers each kept their own list of what isn't a drinking place: the alcohol test (src/plan/preview.ts,
+ALCOHOL_WORDS), the form's kind (src/plan/line.ts, BAR_WORDS) and the food test (src/forms/registry.ts,
+NOT_FOOD_PLACE). Each knew a few counters the others didn't, and none knew most of them.
+
+**Rules.**
+- What a word means for a business is decided once, in the registry, and every reader takes it from there: the counters
+  called a bar for what they pour (SOFT_BAR), serve (DISH_BAR) or do (SERVICE_BAR), and what "bar" before a word isn't
+  (BAR_NOT_PLACE). A new kind of counter is one entry, and the alcohol step, the form's kind and the food test follow.
+- A bar that pours no alcohol is a nonalcoholic beverage bar on a form (NAICS 722515), not a drinking place.
+- Four properties check every kind of counter, and the drinking places, through the plan a store in Houston gets.
+- Not covered yet: a protein, granola or candy bar maker is still read as a food place, and a hookah, cigar or vape bar
+  as a drinking place that sells alcohol, which many don't.

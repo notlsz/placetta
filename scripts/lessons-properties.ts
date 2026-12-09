@@ -2040,6 +2040,36 @@ forEvery("documents: an employer registration is about staff, the employer ident
       return (!wrong.length && (!has || !!g?.sure)) || `${st}: ${q} ${g?.sure ? g.forms.join(",") : "not sure"}${has ? " (the library has one)" : ""}`; });
 }
 
+// 2026-12-09: "X bar" was read by three lists that disagreed (ALCOHOL_WORDS in src/plan/preview.ts, BAR_WORDS in
+// src/plan/line.ts, NOT_FOOD_PLACE in src/forms/registry.ts): a juice, taco or blowout bar got a state alcohol license,
+// a kava or mocktail bar went on its forms as a drinking place, a makeup or glam bar got a health permit, and a speakeasy
+// and an izakaya poured nothing. Every reader now takes its counters from the same lists in the registry.
+{
+  const SOFT = ["Juice bar", "Smoothie bar", "Kava bar", "Kombucha bar", "Mocktail bar", "Sober bar", "Zero proof bar", "Non-alcoholic bar", "Matcha bar", "Chai bar", "Boba bar",
+    "Bubble tea bar", "Coffee bar", "Espresso bar", "Tea bar", "Milkshake bar", "Cocoa bar", "Hot chocolate bar", "Joe's Juice Bar", "Kids juice bar"];
+  const DISH = ["Salad bar", "Cereal bar", "Poke bar", "Taco bar", "Burrito bar", "Nacho bar", "Ramen bar", "Noodle bar", "Pho bar", "Dumpling bar", "Crepe bar", "Waffle bar",
+    "Toast bar", "Breakfast bar", "Sandwich bar", "Soup bar", "Pasta bar", "Hummus bar", "Olive bar", "Oatmeal bar", "Bagel bar", "Acai bar", "Açaí bar", "Yogurt bar",
+    "Frozen yogurt bar", "Ice cream bar", "Gelato bar", "Cookie bar", "Donut bar", "Cupcake bar", "Dessert bar", "Candy bar", "Popcorn bar", "Hot dog bar", "Sushi bar",
+    "Raw bar", "Baked potato bar", "Mac and cheese bar"];
+  const SERVICE = ["Blowout bar", "Makeup bar", "Glam bar", "Hair bar", "Braid bar", "Beard bar", "Brow bar", "Lash bar", "Nail bar", "Threading bar", "Spray tan bar",
+    "Piercing bar", "Massage bar", "Wellness bar", "Cryo bar", "Salt bar", "Oxygen bar", "IV bar", "Waxing bar", "Beauty bar", "Perfume bar", "Candle bar", "Lego bar",
+    "Slime bar", "Tech bar", "Phone repair bar", "Sound bar store", "Grab bar installer", "Light bar installer", "Bar Method fitness studio",
+    "Bar review course", "Bar exam tutoring", "Bar prep course"];
+  const DRINK = ["Bar", "Sports bar", "Wine bar", "Cocktail bar", "Dive bar", "Tiki bar", "Karaoke bar", "Piano bar", "Rooftop bar", "Hotel bar", "Whiskey bar", "Beer bar",
+    "Sake bar", "Oyster bar", "Tapas bar", "Bar and grill", "Jazz bar", "Speakeasy", "Pub", "Tavern", "Brewery", "Taproom", "Moe's Bar", "The Golden Bar", "Restaurant and bar",
+    "Juice and wine bar", "Salad bar and cocktail lounge", "Izakaya", "酒吧", "Lounge bar"];
+  const steps = (w: string) => previewPlan(w, "Houston, TX").apps.filter(a => /alcohol/i.test(a.name.en)).map(a => a.name.en);
+  const read = (w: string) => `${w}: ${sellsAlcohol(w) ? "sells alcohol" : "sells none"} (${steps(w).join(", ") || "no alcohol step"}), ${segmentOf(w)}, NAICS ${kindOf(w).naics?.[0] ?? "none"}`;
+  forEvery("bars: a juice, kava, mocktail or tea bar is a food place that pours no alcohol, a nonalcoholic beverage bar on its forms (NAICS 722515)", SOFT, w =>
+    (!sellsAlcohol(w) && !steps(w).length && segmentOf(w) === "restaurant" && kindOf(w).naics?.[0] === "722515") || read(w));
+  forEvery("bars: a salad, taco, ramen, açaí or dessert bar is a food place that pours no alcohol and is no drinking place on its forms", DISH, w =>
+    (!sellsAlcohol(w) && !steps(w).length && segmentOf(w) === "restaurant" && kindOf(w).naics?.[0] !== "722410") || read(w));
+  forEvery("bars: a blowout, brow, makeup, oxygen or phone repair bar and a bar exam course are no food place, pour no alcohol and are no drinking place on their forms", SERVICE, w =>
+    (!sellsAlcohol(w) && !steps(w).length && segmentOf(w) !== "restaurant" && !/^72/.test(kindOf(w).naics?.[0] ?? "")) || read(w));
+  forEvery("bars: a bar, a wine, sports or tiki bar, a pub, a speakeasy and an izakaya are food places that pour alcohol, with the state's alcohol step on the plan", DRINK, w =>
+    (sellsAlcohol(w) && steps(w).length > 0 && segmentOf(w) === "restaurant") || read(w));
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

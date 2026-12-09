@@ -6,7 +6,7 @@
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { simp } from "../zhFold";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
-import { EATS, POURS, SWEETS, segmentOf } from "../forms/registry";
+import { BAR_NOT_PLACE, DISH_BAR, EATS, POURS, SERVICE_BAR, SOFT_BAR, SWEETS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { cityAlias, cityAliasAt, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
 
@@ -89,7 +89,9 @@ export function abroadIn(t: string): (typeof ABROAD)[number] | null {
 }
 
 /** A place that pours drinks: a bar, a pub, a tavern (not a "candy bar", a "bar stool" or the "bar exam"). */
-const BAR_WORDS = /(?<!\b(?:candy|granola|protein|energy|snack|chocolate|cereal|breakfast|fruit|nut|oat|date|soap|shampoo)\s)\bbars?\b(?!\s+(?:exams?|stools?|cabinets?|carts?|suppl\w*|equipment|association))|\bpubs?\b|\btaverns?\b|酒吧/i;
+// a counter called a bar for what it serves or does (a juice, taco or blowout bar) is no drinking place on a form, nor a
+// bar exam or a bar stool (src/forms/registry.ts)
+const BAR_WORDS = new RegExp(String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbars?\b(?!\s+(?:${BAR_NOT_PLACE}))|\bpubs?\b|\btaverns?\b|酒吧`, "i");
 /** And the drinking places the plan's own food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a biergarten. */
 export const DRINKS = new RegExp(`${BAR_WORDS.source}|${POURS.source}`, "i");
 /** What a place that serves meals says it serves (the form prefill's restaurant reads it too, src/plan/prefill.ts): until
