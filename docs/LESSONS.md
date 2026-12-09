@@ -5558,6 +5558,21 @@ before the push.
 **Rule.** After `npm run guides`, run `npm run seo` (or `npm run seo:all`, which does both) and
 `node scripts/seo/build.mjs --check` before the commit; commit the sitemaps with scripts/guides-dates.json.
 
+## 2026-12-09: the autonomy builder nearly added Hong Kong's outside seating approval a second time (caught before merge)
+
+**What happened.** docs/AUTONOMY.md's item 1 said to add Hong Kong's outside seating form to the outdoor dining line's
+refs. The run read FEHD's guide that day and wrote a new library entry (hk-fehd-osa) for form FEHB 197. The library
+already held it as hk-fehd-outside-seating (src/forms/hkmo.json, the same guide and the same sentence, read
+2026-12-06); only the outdoor line's refs had missed it. test:invariants failed on the new entry's quote length, and the
+fix of its proofChecks.json row found the older entry's row by its page.
+
+**Why.** The run searched the TypeScript entries for Hong Kong (expansion.ts, hkmo.ts) and not the JSON ones
+(hkmo.json), and the open item described the form as missing when only the reference to it was.
+
+**Rule.** Before adding a filing, search the whole library, .ts and .json, for its form number and its page's address
+(`grep -rn "FEHB 197\|OSA_Guide" src/forms`). When it is there, point the line at it instead of adding another. No
+property holds this: one form number is shared by real sibling entries in nine places (Hong Kong's FEHB 95 restricted
+food permits, Vermont's BR-400 sales and withholding), so a duplicate can't be told from a sibling by its fields.
 ## 2026-12-09: 97 of 102 foreign registrations never asked for the home state's paper, and some descriptions named one the state doesn't want
 
 **What happened.** A company registering in another state usually needs a certificate of existence or good standing
@@ -5588,3 +5603,20 @@ The default description names no paper; Texas's says the application states it; 
 
 **Rule.** A foreign registration names the paper its state's own page asks for, with its age limit, or is recorded as
 needing none or as unread with why. A description never names a paper the state's own page doesn't ask for.
+## 2026-12-09: the filer's tests hung 28 minutes on a Chromium that never started, and CI named no test
+
+**What happened.** On the push of PR 117's merge to main, CI's filer job printed its 285th result and then nothing
+until its 30-minute limit cancelled it. The same commit passed on its pull request, and about 1 run in 40 hangs this
+way. The next file in order, test/providers.test.ts, never reported, and the runner's cleanup found a Chromium and a
+test process still running.
+
+**Why.** providers.test.ts starts a Chromium for each mock browser session and waits 20 seconds for it to listen. When
+one didn't, the wait failed but the Chromium was only recorded after it answered, so nothing killed it; its stderr pipe
+kept the file's process alive, and the mock server's request was never answered. `node --test` had no per-test limit
+and waited for every file's process to exit, so a slow start on a busy runner became a silent half-hour hang. Run with
+a stand-in that never answers, the old code leaves the file running forever.
+
+**Rule.** A test that starts a process keeps it from the moment it starts, kills it (with its process group) on every
+failure, and closes its pipes. A mock server answers an error instead of leaving a request open. Every command that
+runs the filer's tests on a push sets `--test-timeout` and `--test-force-exit`, so a hang fails with the test's name
+and the job ends when the tests do.
