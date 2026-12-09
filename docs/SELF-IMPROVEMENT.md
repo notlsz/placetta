@@ -119,4 +119,6 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
 - 2026-12-09: the filer's test runs dropped reports (docs/LESSONS.md, the same day): `--test-force-exit` cut each test
   file's report short, so a run listed a random part of its tests and a failure could lose its name. The tests now run
   in one process; all 443 are listed, and the lessons property checks every command that runs them.
+- 2026-12-09: the one-process test run made sandbox.test.ts's popup test fail in CI. The filer's tests now run through
+  `worker/filer/test-files.mjs`: a process per file, each file's tests inside it, every report whole (443 of 443).
 

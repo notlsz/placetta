@@ -1458,20 +1458,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
 // The filer job hung, 2026-12-09: a test's Chromium that didn't start in 20 seconds was never killed, held its test
 // file's process open, and the whole filer job waited 28 minutes until CI cancelled it, with no test named. Every
 // command that runs the filer's tests on a push fails a test that hangs by name and exits once the tests are done.
-// The same day: that forced exit cut short the report each test file's own process sent back, so a run listed 29 to 81
-// of derive.test.ts's 81 tests, and a failing test could fail the job without its name. The tests run in one process
-// (--experimental-test-isolation=none), so the exit comes after every report is written.
+// The same day: --test-force-exit cut short the report each file's own process sent back (29 to 81 of derive.test.ts's
+// 81 listed), and running every file in one process instead let one file's browsers reach the next (sandbox.test.ts's
+// popup test failed in CI). The filer's runner (worker/filer/test-files.mjs) gives each file its own process and runs
+// its tests inside it, with the timeout and the forced exit, so every report is whole and no file reaches another.
 {
   const pkg = JSON.parse(readFileSync("worker/filer/package.json", "utf8")) as { scripts: Record<string, string> };
-  const ci = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => /node --experimental-strip-types --test\b/.test(l));
+  const ci = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => /cd worker\/filer && .*\btest\/[\w-]+\.test\.ts\b/.test(l));
+  const runner = readFileSync("worker/filer/test-files.mjs", "utf8");
   const cmds: (readonly [string, string])[] = [["worker/filer npm test", pkg.scripts.test ?? ""], ...ci.map(l => ["ci.yml, the app job's filer tests", l.trim()] as const)];
   if (!ci.length) cmds.push(["ci.yml, the app job's filer tests", ""]);
-  forEvery("filer: every command that runs the filer's tests on a push fails a hung test by name, exits once they're done, and reports every test", cmds, ([where, c]) => {
+  forEvery("filer: every command that runs the filer's tests on a push fails a hung test by name, exits once they're done, reports every test, and keeps each file to its own process", cmds, ([where, c]) => {
     const t = Number(/--test-timeout=(\d+)\b/.exec(c)?.[1] ?? NaN);
-    const files = (c.match(/test\/[\w-]+\.test\.ts/g) ?? []).length;
-    if (/--test-force-exit\b/.test(c) && files > 1 && !/--experimental-test-isolation=none\b/.test(c)) return `${where}: forced exit across ${files} files' own processes cuts their reports short (add --experimental-test-isolation=none)`;
-    return t > 0 && t <= 10 * 60_000 && /--test-force-exit\b/.test(c) || `${where}: ${c.slice(0, 90)}`;
+    if (!(t > 0 && t <= 10 * 60_000)) return `${where}: no --test-timeout of 10 minutes or less: ${c.slice(0, 90)}`;
+    if (/node --experimental-strip-types --test\b/.test(c)) return `${where}: runs node --test itself, not the filer's runner (test-files.mjs): reports get cut or files share a process`;
+    if (!/\bnode test-files\.mjs\b/.test(c)) return `${where}: doesn't run the filer's runner: ${c.slice(0, 90)}`;
+    return true;
   });
+  forEvery("filer: the runner gives each file its own process group and runs its tests inside it, with the forced exit", [runner], (r) =>
+    ["--experimental-test-isolation=none", "--test-force-exit", "detached: true", "process.kill(-"].every(x => r.includes(x)) || "worker/filer/test-files.mjs lost one of its guards");
 }
 
 // A food truck was told to get a building's certificate of occupancy, 2026-12-09: a truck's plan listed the steps
