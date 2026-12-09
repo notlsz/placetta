@@ -13626,6 +13626,96 @@
   "context": "icle 10 of law no. 5/2026 and chief executive writ of instruction no. 152/2026, the valid period of the license and registration certificate is two years from the date of issue, and renewal can be made every two years subsequently. t ime required for appro"
  },
  {
+  "id": "renews:hk-fehd-rfp-non-bottled-drinks",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-frozen-confections",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-milk",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-cut-fruit",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-sushi-sashimi",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-raw-oysters-meat",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-live-seafood",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-rfp-vending-machine",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-fehd-composite-restricted-foods-permit",
+  "read": "https://www.fehd.gov.hk/english/howtoseries/forms/new/RestrictedFood_CompositeRestrictedFoodPermit_Guide.pdf",
+  "quote": "Both \"Composite Permit\" and \"Permit\" have a one-year validity.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.fehd.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "renews:hk-ced-licensed-warehouse-licence",
+  "read": "https://www.customs.gov.hk/hcms/filemanager/en/share/pdf/User_Guidebook_for_Dutiable_Commodities_en.pdf",
+  "quote": "A licence is valid for one year.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "this session's shell can't reach www.customs.gov.hk; read with WebFetch on 2026-12-09"
+ },
+ {
   "id": "renews:sc-pesticide-reg",
   "read": "https://www.scstatehouse.gov/code/t46c013.php",
   "quote": "Registrations expire on August thirty-first each year.",
@@ -23907,12 +23997,12 @@
  {
   "id": "generic:health.alamedacountyca.gov:https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
   "read": "https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",
-  "quote": "shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility.",
+  "quote": "Other agencies including local building, fire, zoning and sanitation districts may have jurisdiction over various aspects of a project.",
   "checked": "2026-12-08",
   "method": "curl",
   "found": true,
   "sha256": "620dde2a3522613f",
-  "context": "ns drawn to scale, and specifications to the enforcement agency for review, and shall receive plan approval before starting any new construction or remodeling of any facility for use as a retail food facility. (b) plans and specifications may also be required by the enforcement agency if "
+  "context": "ironmental health director's plan check guide for retail food facilities, 2019. other agencies including local building, fire, zoning and sanitation districts may have jurisdiction over various aspects of a project. please consult with them or any other relevant agency for requirements or permi"
  },
  {
   "id": "generic:health.alamedacountyca.gov:https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/",

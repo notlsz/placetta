@@ -636,9 +636,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         ["Production report every year by March 1.", "每年 3 月 1 日前提交生产报告。"], ["Every 2 or 4 years, as chosen.", "每 2 年或 4 年续期一次。"], ["Doesn't need to be renewed.", "无需每年续期。"],
         ["Doesn't need to be renewed.", "不必每年续期。"], ["Every year, by the tax return due date.", "每年续期，报税截止日前缴费。"], ["Every year, before the date printed on the license, when it carries endorsements.", "每年续期，以执照所印日期为准。"],
       ], ([en, zh]) => same(en, zh, "null"));
-      // the forms whose two lines still read differently (docs/FLOW-RUNS.md, open work): lower the number as shapes are taught
-      const differ = FORMS.filter(f => f.renews?.en && JSON.stringify(renewalCycle(f.renews.en)) !== JSON.stringify(renewalCycle(f.renews.zh)));
-      forEvery("renewal rule: the forms whose English and Chinese lines read differently never grow past 10", [differ], d => d.length <= 10 || `${d.length}: ${d.map(f => f.id).join(", ")}`);
+      // Dec 9, last: the ten that were left were Hong Kong's restricted food permits and Customs' licensed warehouse
+      // licence, "1 year" / "有效期1年" with no sentence from the agency; each now carries its agency's sentence and reads
+      // "Valid for 1 year." in English. Every form's two lines read the same rule.
+      forEvery("renewal rule: every form's English and Chinese lines read the same rule", FORMS.filter(f => f.renews?.en), f => {
+        const en = JSON.stringify(renewalCycle(f.renews!.en)), zh = JSON.stringify(renewalCycle(f.renews!.zh));
+        return en === zh || `${f.id}: ${f.renews!.en} ${en} / ${f.renews!.zh} ${zh}`; });
     }
     // Dec 3: "make it also work in hong kong, macau, shenzhen, shanghai". Sign-up read a place only when it ended in a US
     // state, so the four could not start an account, "Macau, MO" was planned as a town in Missouri, and a 火鍋店 written

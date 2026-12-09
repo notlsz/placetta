@@ -98,18 +98,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
-- Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read the way it reads the English line: 10
-  forms on 2026-12-09, from 60 that morning and 41 at noon (taught that day: a term with its fee or verb, "每年续期（35
-  美元）。", "每 12 个月一次。", "有效期 5 年。"; the day every licence runs out, "每年续期；执照于 3 月 31 日到期。"; a term from the
-  issue date, "自签发之日起每年续期。", "自签发之日起两年后到期。"; a day due after "每年续期，", "3 月 1 日前缴费；逾期加收 25% 滞纳金。"; a
-  period, "有效期为 7 月 1 日至次年 6 月 30 日。", and its English twin with no verb, "Every year, January 1 to December 31.").
-  Little shows, because the plan and the report read the English line and the calendar after an approval reads it
-  first (src/finish.ts falls back to the Chinese line only when the English one reads as nothing). `test:lessons`
-  fails if the count rises above 10; lower the number there as each is fixed. All 10 are English lines that read as
-  nothing while the Chinese reads: nine Hong Kong food permits and Customs' licensed warehouse licence say "1 year" /
-  "有效期1年" (a bare term the English reader doesn't take; they are reference rows with no sentence from the FEHD or
-  Customs yet, so give them the sentence first, then the line "Valid for 1 year."; since the Chinese line reads, an approved
-  one already gets its renewal on the calendar a year after the approval, while the plan projects none).
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
 - San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
@@ -265,6 +253,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: every form's renewal lines read the same rule in English and Chinese; Hong Kong's restricted food permits and Customs' warehouse licence carry their agency's sentence
+
+The 10 forms left after noon were nine Hong Kong restricted food permits (the composite permit and the eight for
+milk, frozen confections, non-bottled drinks, cut fruit, sushi and sashimi, raw oysters and meat, live seafood and
+vending machines) and Customs' licensed warehouse licence. Each said "1 year" / "有效期1年": the English reader takes no
+bare term, so the plan projected no renewal while an approval put one on the calendar from the Chinese line, and
+neither line had a sentence from the agency. Read with WebFetch on Dec 9 (the shell here can't reach fehd.gov.hk or
+customs.gov.hk): the FEHD's guide to the composite restricted foods permit, "Both "Composite Permit" and "Permit"
+have a one-year validity.", and Customs' guidebook for dutiable commodities, "A licence is valid for one year.".
+Each row now says "Valid for 1 year." / "有效期 1 年。", carries its agency's sentence as its renewal proof (src/forms/hkmo.json
+takes `renewsProof` as Europe's rows do), and reads one year in both languages. The cap in `test:lessons` is now a
+property that every form's two lines read the same rule: 376 forms, 41 fail on main and none here. Only the ten
+forms' pages change (docs/LESSONS.md, 2026-12-09).
 
 ### 2026-12-09: 31 more forms' renewal lines read the same rule in English and Chinese; South Carolina's pesticide registration lapses August 31
 

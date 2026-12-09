@@ -5740,8 +5740,10 @@ its expiry. The English reader takes a period with no verb. Of every form's read
 changed, each from nothing to the reading of the other line. One pair was wrong in both: South Carolina's pesticide
 registration said "Every year, before September 1." / "每年 9 月 1 日前。", so the Chinese line put an approved
 registration on the calendar a day after it lapses; its statute says "Registrations expire on August thirty-first each
-year.", which the line now says in both languages, with that sentence as its renewal proof. 10 forms' lines still
-differ (docs/FLOW-RUNS.md, Open work), and `test:lessons` fails if that rises.
+year.", which the line now says in both languages, with that sentence as its renewal proof. The last 10, Hong Kong's
+restricted food permits and Customs' licensed warehouse licence, said "1 year" / "有效期1年" with no sentence from the
+agency; each now says "Valid for 1 year." with the FEHD's or Customs' own sentence as its renewal proof, and
+`test:lessons` fails if any form's two lines read different rules.
 
 **Rules.**
 - A renewal shape is taught in both languages at once, with a pair for each: the same words in English and Chinese
@@ -5752,6 +5754,8 @@ differ (docs/FLOW-RUNS.md, Open work), and `test:lessons` fails if that rises.
   or anything else is no renewal date.
 - A line that reads in one language only is read again at its source before either line is trusted: "before" a day
   may mean the day before it, and the agency's own sentence says which.
+- A bare term ("1 year") is not a renewal line. A row gets its renewal line from the agency's own sentence, carried
+  on `renewsProof`, and the line is a sentence both readers take.
 ## 2026-12-09: Finances' foot row sat half under the chat bar on every desktop screen, and two cards were cut by 12px
 
 **What happened.** At 1280×800 and 1440×900 the three cards along the foot of Finances' start showed only a strip
