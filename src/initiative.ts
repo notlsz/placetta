@@ -39,7 +39,12 @@ export type Chase = { kind: "chase"; key: string; app: string; appName: Bi; item
   /** The language the employee reads, as set on their staff contact (src/staff.ts). */
   lang?: StaffLang };
 export type RenewalPrep = { kind: "renewal"; key: string; deadline: string; app?: string; name: Bi; date: string; days: number; title: Bi };
-export type Move = Chase | RenewalPrep;
+/** A step whose earlier steps the agency just approved, with every answer and document in: Odelia puts it up for the
+ *  owner's approval on her own (Dec 9: the founder's EIN, filled in full, would otherwise sit until someone pressed a
+ *  button after the company was formed). date: the week it was started in, so a run that couldn't finish tries again
+ *  next week, never twice in one. */
+export type Unblocked = { kind: "unblocked"; key: string; app: string; name: Bi; after: Bi[]; date: string; title: Bi };
+export type Move = Chase | RenewalPrep | Unblocked;
 export type NeedWhy = "signature" | "payment" | "approval" | "document" | "contact" | "no_answer" | "code" | "late";
 export type Need = { key: string; why: NeedWhy; title: Bi; app?: string };
 export type Morning = { moves: Move[]; needs: Need[] };
@@ -128,17 +133,22 @@ export function businessDays(from: string, to: string): number {
   return n;
 }
 export const weekday = (day: string) => { const wd = new Date(dayNum(day) * 864e5).getUTCDay(); return wd !== 0 && wd !== 6; };
+/** The Monday of a day's week (YYYY-MM-DD): a claim that holds for the week. */
+export const weekOf = (day: string) => { const n = dayNum(day), wd = (new Date(n * 864e5).getUTCDay() + 6) % 7; return new Date((n - wd) * 864e5).toISOString().slice(0, 10); };
 
 /* ------------------------------------------------------------------ the morning */
 
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^[A-Z][a-z]+ [A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+/** A form's name mid-sentence: "the seller's permit", but a name in Title Case ("Articles of Organization") keeps its
+ *  capitals (src/turn.ts, src/live.ts). */
+const nameMid = (s: string) => (/^[A-Z][a-z]/.test(s) && s.split(/\s+/).filter(w => /^[A-Z]/.test(w)).length <= 1 ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 // a staff certificate the business doesn't file (src/forms/registry.ts selfStep: food handler cards) is still a list of
 // people on their own clocks: its clocked rows are followed like any other list's, and nothing else on it is asked
 const staffList = (a: Application) => a.yours === "certificate" && a.checklist.some(c => !!c.clock);
 const open = (a: Application) => !["approved", "review", "filing"].includes(a.status) && !a.preview && !a.abstain && (!a.yours || staffList(a));
 
 /** The morning's work for one workspace: what Odelia starts on her own, and what only a person can do. */
-export function morning(w: Workspace, today: string, o: { contacts: Contact[]; chased?: ChaseLog; filings?: { app_id: string; status: string; agent_state?: string | null }[]; maxChases?: number; maxPreps?: number }): Morning {
+export function morning(w: Workspace, today: string, o: { contacts: Contact[]; chased?: ChaseLog; filings?: { app_id: string; status: string; agent_state?: string | null }[]; maxChases?: number; maxPreps?: number; maxNext?: number }): Morning {
   const moves: Move[] = [], needs: Need[] = [], chased = o.chased ?? {};
   const declined = new Set((w.declined ?? []).map(d => d.official).filter(Boolean));
   const covered = new Set(w.approvals.map(a => a.app).filter(Boolean));
@@ -221,10 +231,26 @@ export function morning(w: Workspace, today: string, o: { contacts: Contact[]; c
     const a = w.apps.find(x => x.id === f.app_id);
     needs.push({ key: "code:" + f.app_id, why: "code", app: f.app_id, title: B(`The agency's site wants a code or a check only a person can do, for the ${lowerFirst(a?.name.en ?? "filing")}. Open it in Placetta`, `机构网站需要只有本人才能完成的验证码或核验（${a?.name.zh ?? "申请"}）。请在快哉中打开`) });
   }
+  // a step whose earlier steps are done (each dependency row resolved by the agency's approval, src/core.ts resolveDeps)
+  // and whose answers and documents are all in: Odelia carries it on to the owner's approval herself. Never one with an
+  // approval up already or a filing open, never one Odelia hasn't prepared (a library row, a step not started).
+  const filed = new Set((o.filings ?? []).filter(f => f.status !== "canceled").map(f => f.app_id));
+  const week = weekOf(today);
+  for (const a of apps) {
+    // "ready" too: a step made complete while it waited (src/live.ts) is ready with no approval card up
+    if (a.yours || covered.has(a.id) || filed.has(a.id) || !["needs", "waiting", "draft", "ready"].includes(a.status)) continue;
+    const deps = a.checklist.filter(c => c.dep);
+    if (!deps.length || deps.some(c => c.state !== "done")) continue;
+    if (a.checklist.some(c => c.state === "missing") || a.fields.some(f => !String(f.value ?? "").trim())) continue;
+    const after = deps.map(c => w.apps.find(x => x.id === c.dep)?.name ?? c.label);
+    moves.push({ kind: "unblocked", key: `next:${a.id}`, app: a.id, name: a.name, after, date: week,
+      title: B(`Putting the ${nameMid(a.name.en)} up for your approval: the ${nameMid(after[0].en)} it waited on is done`, `正在把${a.name.zh}交您批准：它等待的${after[0].zh}已完成`) });
+  }
   const byNeed = (x: Move) => (x.kind === "chase" ? (x.critical ? 0 : 1) : 2);
   moves.sort((x, y) => byNeed(x) - byNeed(y));
   const chases = moves.filter(m => m.kind === "chase").slice(0, o.maxChases ?? 5), preps = moves.filter(m => m.kind === "renewal").slice(0, o.maxPreps ?? 2);
-  return { moves: [...chases, ...preps], needs: dedupe(needs) };
+  const nexts = moves.filter(m => m.kind === "unblocked").slice(0, o.maxNext ?? 3);
+  return { moves: [...chases, ...preps, ...nexts], needs: dedupe(needs) };
 }
 const dedupe = (xs: Need[]) => { const s = new Set<string>(); return xs.filter(x => (s.has(x.key) ? false : (s.add(x.key), true))); };
 

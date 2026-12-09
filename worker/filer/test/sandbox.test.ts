@@ -105,6 +105,9 @@ test("alerts and confirms are dismissed, popups closed, and each is in the filin
     const r = await worker(store, new Scripted(), p.url, { open: w.open }).run(store.f);
     assert.equal(r?.kind, "submitted", hostile);
     assert.ok(refused(store, hostile === "dialog" ? "dialog" : "new window").length > 0, `${hostile}: ${JSON.stringify(store.f.agent_log.map((e) => e.en))}`);
+    // a new window never loads, so the page it would show can't open another: one per visit to the page that opens it.
+    // Until 2026-12-09 each copy opened the next, dozens a run, and 2 runs in 16 ended waiting on a person.
+    if (hostile === "popup") assert.ok(refused(store, "new window").length <= 2, `popup: ${refused(store, "new window").length} new windows refused`);
     assert.equal(w.seen.pages, 1, `${hostile}: only the run's own page is open at the end`);
   }
 });

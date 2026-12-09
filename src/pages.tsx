@@ -58,6 +58,8 @@ import { runway } from "./runway";
 import { renewable } from "./start";
 import { StartSheet, type StartKind } from "./StartSheet";
 import { DoneScreen } from "./DoneScreen";
+import { nextLine as turnLine, shownStatus } from "./turn";
+import { LIST_KEY, LicenseFocus } from "./LicenseFocus";
 
 /** What the Mine filter keeps: an application or job assigned to this person, or a job about one that is. */
 const mineApp = (team: Collab, id?: string) => !!id && team.isMine({ kind: "app", id });
@@ -898,6 +900,9 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
   const all = ws.apps.filter(keep);
   const soon = ws.deadlines.filter(d => { const k = daysUntil(d.date); return k >= 0 && k <= 30; }).length;
   const zh = lang === "zh";
+  // the whole list under the focus: closed until this person opens it, and kept the way they left it (Dec 9)
+  const [listOpen, setListOpenRaw] = useState(() => { try { return localStorage.getItem(LIST_KEY) === "1"; } catch { return false; } });
+  const setListOpen = (v: boolean) => { setListOpenRaw(v); try { localStorage.setItem(LIST_KEY, v ? "1" : "0"); } catch { /* storage off */ } };
   const tabs = [
     { id: "todo", label: zh ? "全部执照" : "All licenses", count: all.length },
     ...(review ? [{ id: "review", label: zh ? "按门店" : "By store" }] : []),
@@ -920,7 +925,12 @@ export function Permits({ tab: asked }: { tab: PermitsTab }) {
           </div>
         )}
       </div>
-      {tab === "todo" && <PermitTable rows={all} who empty={mine ? (zh ? "没有分配给您的执照。" : "No license is assigned to you.") : t("empty")} />}
+      {tab === "todo" && all.length > 0 && <LicenseFocus rows={all} open={listOpen} setOpen={setListOpen} />}
+      {/* the whole list, one tap away: rendered either way, so opening it is instant */}
+      <div className="lf-all" hidden={tab === "todo" && all.length > 0 && !listOpen}>
+        {tab === "todo" && <PermitTable rows={all} who empty={mine ? (zh ? "没有分配给您的执照。" : "No license is assigned to you.") : t("empty")} />}
+      </div>
+      {/* what the licenses cost and the report of all of them belong to the page, open list or not */}
       {tab === "todo" && all.length > 0 && (
         <div className="pm-bar pm-foot">
           <CostLine page />
@@ -940,16 +950,18 @@ const WHO: { id: string; label: Bi; has: Status[] }[] = [
   { id: "you", label: B("Needs you", "需要您处理"), has: ["needs", "ready"] },
   { id: "odelia", label: B("Odelia is on it", "Odelia 正在办理"), has: ["draft"] },
   { id: "agency", label: B("With the agency", "机构审核中"), has: ["review", "filing"] },
-  { id: "later", label: B("Not started yet", "尚未开始"), has: ["waiting", "todo"] },
+  { id: "later", label: B("Waiting or not started", "等待中或尚未开始"), has: ["waiting", "todo"] },
   { id: "approved", label: B("Approved", "已批准"), has: ["approved"] },
 ];
 
 function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: string; who?: boolean }) {
-  const { t, b, lang, openApp } = useApp();
+  const { t, b, lang, openApp, ws } = useApp();
   /* the next step as one sentence; when the agency said no, the status already says "Denied", so the line says what
-     to do about it ("Appeal or fix and file again") instead of repeating the no */
+     to do about it ("Appeal or fix and file again") instead of repeating the no. A step waiting on another says which
+     (Dec 9: the EIN read "Needs you" while it waited on the company being formed), and a line Odelia wrote in one
+     language only is said from the record in the other (src/turn.ts). */
   const nextLine = (a: Application) => {
-    const n = a.next ? b(a.next) : "";
+    const n = turnLine(a, ws.apps, lang);
     if (a.filed?.status !== "rejected" || !/denied|rejected|turned down|驳回|拒绝|拒絕|退回/i.test(firstSentence(n))) return n ? firstSentence(n) : "";
     const rest = n.replace(/^[^.。：:]*(?:[.。]\s*|[：:])/, "").trim();
     return firstSentence(rest || n);
@@ -960,7 +972,7 @@ function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: s
       {list.some(isPreview) && <p className="prev-note"><I.spark />{t("hm_preview")}</p>}
       <div className="table apps-t" role="table">
         <div className="tr th" role="row"><span>{t("th_app")}</span><span>{t("th_status")}</span><span>{t("th_fee")}</span><span>{t("th_takes")}</span><span>{t("th_next")}</span></div>
-        {(who ? WHO.map(g => ({ id: g.id, label: b(g.label), rows: list.filter(a => g.has.includes(a.status)) })) : LEVELS.map(l => ({ id: l as string, label: t(("lv_" + l) as Key), rows: list.filter(a => a.level === l) }))).map(g => {
+        {(who ? WHO.map(g => ({ id: g.id, label: b(g.label), rows: list.filter(a => g.has.includes(shownStatus(a, ws.apps))) })) : LEVELS.map(l => ({ id: l as string, label: t(("lv_" + l) as Key), rows: list.filter(a => a.level === l) }))).map(g => {
           const l = g.id, rows = g.rows;
           if (!rows.length) return null;
           return (
@@ -978,12 +990,12 @@ function PermitTable({ rows: list, empty, who }: { rows: Application[]; empty: s
                         {a.source.url && <a className="c-src" href={a.source.url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
                           title={a.source.quote ? `“${a.source.quote}”${a.source.checked ? ` (${t("src_checked")} ${a.source.checked})` : ""}` : t("source")}>{a.source.label}<I.ext /></a>}
                         <TeamLine id={a.id} /></span>
-                      <span className="c-st"><StatusChip s={a.status} a={a} />{a.critical && <small className="c-crit-st">{lang === "zh" ? "决定开业日" : "Sets opening date"}</small>}</span>
+                      <span className="c-st"><StatusChip s={shownStatus(a, ws.apps)} a={a} />{a.critical && <small className="c-crit-st">{lang === "zh" ? "决定开业日" : "Sets opening date"}</small>}</span>
                       {/* one phrase for one thing (Dec 4): where the agency sets the fee by size, risk or sales, the cell says so, as the sheet and the phone row do; "Not published" read as a gap in our data, and often the schedule is published */}
                       <span className={"c-fee" + (!feeTotal(a) ? " tbd" : "")}>{feeText(a, t)}</span>
                       {/* one line a cell: the first sentence, a whole phrase ("Fax: about 4 business days"); all of it on hover and in the sheet */}
                       <span className="c-est" title={b(a.est)}>{firstSentence(b(a.est))}</span>
-                      <span className="c-next" title={a.next ? b(a.next) : undefined}>{nextLine(a)}</span>
+                      <span className="c-next" title={turnLine(a, ws.apps, lang) || undefined}>{nextLine(a)}</span>
                       {/* a phone reads the fee and the next step as one sentence */}
                       <span className="c-mob">{[feeText(a, t), nextLine(a)].filter(Boolean).map(x => x.replace(/[.。]\s*$/, "")).join(lang === "zh" ? "。" : ". ") + (lang === "zh" ? "。" : ".")}</span>
                     </div>

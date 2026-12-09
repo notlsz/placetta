@@ -1,7 +1,7 @@
 import { B, type Bi } from "./bi.ts";
 import type { Application, Level, Status, Store, Workspace } from "./model.ts";
 import { formById, METHOD } from "./forms/registry.ts";
-import { renewalCycle, nextRenewal } from "./renewal.ts";
+import { cycleOf, nextRenewal } from "./renewal.ts";
 import { runway, type RunwayItem } from "./runway.ts";
 
 /* The license report: one location's licenses and permits as the document incumbents sell, built from the workspace in
@@ -117,7 +117,7 @@ function rowOf(a: Application, ws: Pick<Workspace, "deadlines" | "docs">, shared
   // the next renewal: the reminder on Deadlines, else counted from the approval day by the agency's own cycle
   let next = renewDl?.date;
   const decided = a.filed?.decided?.slice(0, 10);
-  if (!next && a.status === "approved" && decided && a.renews) { const c = renewalCycle(a.renews.en); if (c) next = nextRenewal(decided, c); }
+  if (!next && a.status === "approved" && decided && a.renews) { const c = cycleOf(a.renews); if (c) next = nextRenewal(decided, c); }
   const receipt = a.receipt ?? a.filed?.receipt;
   const doc = receipt ? ws.docs.find(d => d.id === receipt) : undefined;
   return {

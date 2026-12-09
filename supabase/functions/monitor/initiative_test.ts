@@ -110,6 +110,34 @@ Deno.test("weekends, Plan first and a workspace with no state start nothing", as
   assertEquals((await initiative("ws1", "Acme", null, "2026-11-02", p.x, { canStart: true })).update, null);
 });
 
+Deno.test("a step whose earlier step the agency approved, every answer in, is claimed once for the week and carried on to the owner's approval: never filed", async () => {
+  // Dec 9: the founder's EIN was filled in full and still sat, waiting on the company being formed
+  const ein = { id: "ein", name: { en: "Application for Employer Identification Number (EIN)", zh: "雇主识别号（EIN）申请" }, agency: { en: "IRS", zh: "美国国税局" }, level: "federal", status: "needs", fees: [], est: { en: "", zh: "" },
+    source: { label: "irs.gov", url: "https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number" },
+    fields: [{ id: "l1", label: { en: "Legal name", zh: "法定名称" }, value: "Lucky Leaf Tea LLC" }], checklist: [{ id: "dep-entity", label: { en: "Company formed", zh: "公司已成立" }, state: "missing", dep: "llc" }] };
+  const llc = (status: string) => ({ ...ein, id: "llc", name: { en: "Articles of Organization (California LLC)", zh: "组织章程（加州 LLC）" }, agency: { en: "California Secretary of State", zh: "加州州务卿" }, level: "state", status, fields: [], checklist: [] });
+  const st = (status: string, autonomy = "usual") => ({ apps: [llc(status), ein], controls: { autonomy }, deadlines: [] });
+  const claims: string[] = [];
+  const t = io();
+  const x: InitIO = { ...t.x, claimPrep: async (_ws, key, date) => { claims.push(`${key}@${date}`); return true; } };
+  const r = await initiative("ws1", "Lucky Leaf Tea", st("approved"), "2026-12-09", x, { canStart: true });
+  assertEquals(claims, ["next:ein@2026-12-07"], "claimed for the week of Monday Dec 7, so two runs never start it twice");
+  assertEquals(r.later.map((m) => m.kind), ["unblocked"]);
+  assertMatch(r.update!.body!.en, /Putting the Application for Employer Identification Number \(EIN\) up for your approval/);
+  const p = movePrompt(r.later[0]);
+  assertMatch(p.prompt, /waited on the Articles of Organization \(California LLC\), which is now done/);
+  assertMatch(p.prompt, /request_filing_approval/);
+  assertMatch(p.prompt, /File, pay and send nothing yourself/);
+  // still with the agency: nothing; no model to run it: nothing claimed, so a later run can start it; Plan first: nothing
+  const q = io();
+  assertEquals((await initiative("ws1", "Lucky Leaf Tea", st("review"), "2026-12-09", q.x, { canStart: true })).later.length, 0);
+  assertEquals([(await initiative("ws1", "Lucky Leaf Tea", st("approved"), "2026-12-09", q.x, { canStart: false })).later.length, q.preps.length], [0, 0]);
+  assertEquals((await initiative("ws1", "Lucky Leaf Tea", st("approved", "plan"), "2026-12-09", q.x, { canStart: true })).later.length, 0);
+  // claimed already this week (another monitor run): not started again
+  const taken: InitIO = { ...t.x, claimPrep: async () => false };
+  assertEquals((await initiative("ws1", "Lucky Leaf Tea", st("approved"), "2026-12-10", taken, { canStart: true })).later.length, 0);
+});
+
 Deno.test("the prompts: drafting an ask never files, a renewal is prepared and not put up, a specialist's answer is fenced", () => {
   const ch = { kind: "chase" as const, key: "hp:lease", app: "hp", appName: app.name, item: "lease", label: lease.label, holder: "landlord" as const, to: { name: "Lena Park", role: "landlord", email: "lena@westfieldprops.com" }, ask: 2, since: "2026-10-28", critical: true, title: { en: "", zh: "" } };
   const c = movePrompt(ch);

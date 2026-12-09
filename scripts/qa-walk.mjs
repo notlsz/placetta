@@ -758,13 +758,31 @@ async function replay(w) {
 }
 
 /* ---------- Permits ---------- */
+/** Licenses leads with one step and keeps the whole list a tap away (Dec 9, src/LicenseFocus.tsx): open it. */
+async function openList(w) {
+  const t = w.p.locator('main .lf-list[aria-expanded="false"]').filter({ visible: true });
+  if (await t.count()) { await t.first().click(); await w.p.waitForTimeout(250); }
+}
 flow("permits", ["sample", "preview"], async w => {
   const p = w.p;
   for (const tab of ["", "filed", "documents", "deadlines"]) {
     await w.go("permits" + (tab ? "/" + tab : ""));
     await w.look(`permits ${tab || "to do"}`);
+    if (tab === "" || tab === "filed") {
+      // the step it leads with opens its license, and its button is there to press
+      const card = p.locator("main .lf-card").filter({ visible: true });
+      if (await card.count() && await card.locator(".lf-go").count()) {
+        await w.expect(await card.locator(".lf-go").isEnabled(), "the licenses page's next step has no button to press");
+        const det = card.locator(".lf-lnk").filter({ hasText: new RegExp(w.L("^Details$", "^详情$")) });
+        if (await det.count()) { await det.first().click(); await p.waitForTimeout(500); await w.expect(await w.dialogOpen(), "the next step's Details didn't open its license"); await w.close(); }
+      }
+      await openList(w);
+    }
     // an application drawer on every tab
-    const row = p.locator("main .apps-t .tr.row, main button.row.arow, main .dl-row button, main .pill.quiet.sm").filter({ visible: true }).first();
+    // a license row; on Dates, a date's Open, not the renewal runway's Start it (the same row and button classes), which
+    // asks Odelia and opens no drawer
+    const rows = p.locator("main .apps-t .tr.row, main button.row.arow").or(p.locator("main li.row.tl .tl-act .pill.quiet.sm").filter({ hasText: new RegExp("^" + w.L("Open", "打开") + "$") })).filter({ visible: true });
+    const row = (await rows.count()) ? rows.first() : p.locator("main .pill.quiet.sm").filter({ visible: true }).first();
     if (tab !== "documents") {
       // a new account (the preview's) has nothing filed yet, and maybe no deadlines
       if (await w.expect(await row.count() || (w.combo.build === "preview" && tab !== ""), `no application rows on Permits ${tab || "to do"}`) && await row.count()) {
@@ -827,10 +845,12 @@ flow("permits-every-drawer", ["sample"], async w => {
   const p = w.p;
   for (const tab of ["", "filed"]) {
     await w.go("permits" + (tab ? "/" + tab : ""));
+    await openList(w);
     const rows = p.locator("main .apps-t .tr.row, main button.row.arow").filter({ visible: true });
     const n = await rows.count();
     for (let i = 0; i < n; i++) {
       await w.go("permits" + (tab ? "/" + tab : ""));
+      await openList(w);
       const r = p.locator("main .apps-t .tr.row, main button.row.arow").filter({ visible: true }).nth(i);
       const name = (await r.innerText().catch(() => "")).split("\n")[0].slice(0, 40);
       await r.scrollIntoViewIfNeeded().catch(() => {}); await r.click(); await p.waitForTimeout(500);
@@ -1086,6 +1106,23 @@ flow("odelia-playbooks-updates", ["sample", "preview"], async w => {
   }
 });
 
+/* A dropdown is Placetta's own picker since Dec 3 (src/Picker.tsx): a button that opens a listbox, with the native
+   <select> kept hidden for the form. Choose the first option through what a person sees; a visible native one directly. */
+async function pickFirst(p, scope, o = {}) {
+  const btns = await scope.locator("[aria-haspopup=listbox]").filter({ visible: true }).all();
+  for (const b of o.all ? btns : btns.slice(0, 1)) {
+    await b.click().catch(() => {});
+    const opt = p.locator("[role=listbox] [role=option]:not([aria-disabled=true])").filter({ visible: true }).first();
+    if (await opt.count()) await opt.click().catch(() => {}); else await p.keyboard.press("Escape").catch(() => {});
+  }
+  if (btns.length) return;
+  for (const s of await scope.locator("select").filter({ visible: true }).all()) {
+    const v = await s.locator("option").evaluateAll(os => os.map(x => x.value).filter(Boolean));
+    if (v.length) await s.selectOption(v[0]).catch(() => {});
+    if (!o.all) break;
+  }
+}
+
 /* ---------- Settings ---------- */
 const SETTINGS = ["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "help"];
 flow("settings", ["sample", "preview"], async w => {
@@ -1093,6 +1130,25 @@ flow("settings", ["sample", "preview"], async w => {
   for (const c of SETTINGS) {
     await w.go("settings/" + c);
     await w.look(`settings ${c}`);
+  }
+  // wide, the category the pointer rests on opens, and a sweep down the list opens only the one it stops on (Dec 9,
+  // the founder: "hover to select, real time no lag"; src/Settings.tsx HOVER_REST)
+  await w.go("settings/general");
+  const tabs = p.locator(".page.settings .set-tab");
+  const side = await p.evaluate(() => { const n = document.querySelector(".page.settings .set-nav"), c = document.querySelector(".page.settings .set-col"); return !!n && !!c && n.offsetWidth > 0 && c.offsetWidth > 0 && n.getBoundingClientRect().right <= c.getBoundingClientRect().left + 1; });
+  if (side && (await tabs.count()) > 3) {
+    const mid = async i => { const r = await tabs.nth(i).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+    const opened = () => p.evaluate(() => [...document.querySelectorAll(".page.settings .set-tab")].findIndex(a => a.getAttribute("aria-current") === "page"));
+    await p.evaluate(() => { window.__seen = []; window.addEventListener("placetta:settings-at", e => window.__seen.push(e.detail)); });
+    const [x1, y1] = await mid(1);
+    await p.mouse.move(x1, y1, { steps: 4 }); await p.waitForTimeout(220);
+    await w.expect((await opened()) === 1, "resting the pointer on a Settings category didn't open it");
+    const last = (await tabs.count()) - 1, [x2, y2] = await mid(last);
+    await p.evaluate(() => { window.__seen = []; });
+    await p.mouse.move(x2, y2, { steps: 20 }); await p.waitForTimeout(220);
+    const seen = await p.evaluate(() => window.__seen);
+    await w.expect((await opened()) === last && seen.length === 1, `a sweep down Settings opened ${seen.length} categories on the way (${seen.join(", ")}), where only the last should open`);
+    await w.look("settings opened by hover");
   }
   // the language switch
   await w.go("settings/general");
@@ -1117,8 +1173,9 @@ flow("settings-odelia-controls", ["sample", "preview"], async w => {
   const p = w.p;
   await w.go("settings/odelia");
   // permission modes
-  for (const m of [w.L("Ask me first", "先问我"), w.L("Plan first", "先做计划"), w.L("Usual", "常规")]) {
-    const r = p.locator("main").getByLabel(m, { exact: false }).filter({ visible: true }).first();
+  for (const m of [w.L("Ask me first", "先问我"), w.L("Plan first", "先做计划"), w.L("Ask me each time", "每次都问我")]) {
+    // the dial's three are buttons with role radio (src/OwnerRules.tsx), the two under it radio inputs: both are radios
+    const r = p.locator("main").getByRole("radio", { name: m }).filter({ visible: true }).first();
     if (await r.count()) { await r.check({ force: true }).catch(() => r.click().catch(() => {})); await p.waitForTimeout(300); await w.look(`mode ${m}`); }
     else await w.record("step", `no "${m}" permission mode in Settings, Odelia`);
   }
@@ -1126,8 +1183,7 @@ flow("settings-odelia-controls", ["sample", "preview"], async w => {
   if (await w.tap(new RegExp(w.L("Add a Never rule", "添加“绝不”规则")), { what: "Add a Never rule" })) {
     await w.look("never rule sheet");
     const sh = p.locator("[role=dialog]").filter({ visible: true }).last();
-    const sel = sh.locator("select").first();
-    if (await sel.count()) { const o = await sel.locator("option").evaluateAll(os => os.map(x => x.value).filter(Boolean)); if (o.length) await sel.selectOption(o[0]); }
+    await pickFirst(p, sh);
     const inp = sh.locator("input:not([type=checkbox]):not([type=radio])").filter({ visible: true }).first();
     if (await inp.count()) await inp.fill(w.L("landlord", "房东"));
     await w.tap(sh.locator("button[type=submit]").first(), { what: "Add (Never rule)" });
@@ -1139,7 +1195,7 @@ flow("settings-odelia-controls", ["sample", "preview"], async w => {
   if (await w.tap(new RegExp(w.L("Add a business rule", "添加业务规则")), { what: "Add a business rule" })) {
     await w.look("business rule sheet");
     const sh = p.locator("[role=dialog]").filter({ visible: true }).last();
-    for (const s of await sh.locator("select").all()) { const o = await s.locator("option").evaluateAll(os => os.map(x => x.value).filter(Boolean)); if (o.length) await s.selectOption(o[0]).catch(() => {}); }
+    await pickFirst(p, sh, { all: true });
     const to = sh.locator("input[placeholder*='@'], input[type=email]").filter({ visible: true }).first();
     if (await to.count()) await to.fill("kevin@contractor.com");
     await w.look("business rule filled");
@@ -1174,7 +1230,8 @@ flow("settings-integrations", ["sample", "preview"], async w => {
   // the bot set-up forms (WeChat, Slack, Lark)
   for (const bot of ["WeChat", "Slack", "Lark"]) {
     await w.go("settings/connections");
-    const row = p.locator(".sg-row").filter({ hasText: new RegExp(`Odelia in ${bot}|${bot}.*Odelia|${bot === "WeChat" ? "微信" : bot === "Lark" ? "飞书" : "Slack"} ?中的 Odelia`) }).first();
+    const zhName = bot === "WeChat" ? "微信" : bot === "Lark" ? "飞书" : "Slack";
+    const row = p.locator(".set-cat:not([hidden]) .sg-row").filter({ hasText: new RegExp(`Odelia in ${bot}|${bot}.*Odelia|${zhName}.*Odelia`) }).first();
     if (!(await row.count())) { await w.record("step", `no Odelia in ${bot} row in Connections`); continue; }
     await row.getByRole("button").first().click().catch(() => {}); await p.waitForTimeout(600);
     await w.look(`${bot} bot form`);
@@ -1182,10 +1239,10 @@ flow("settings-integrations", ["sample", "preview"], async w => {
   }
   // Square and Toast: "Opens soon"
   for (const app of ["Square", "Toast"]) {
-    const row = p.locator(".sg-row").filter({ hasText: app }).first();
+    const row = p.locator(".set-cat:not([hidden]) .sg-row").filter({ hasText: app }).first();
     if (!(await row.count())) { await w.record("step", `no ${app} row in Connections`); continue; }
     const t = await row.innerText();
-    if (w.combo.build === "sample" || !/Connect|连接/.test(t)) await w.expect(/Opens soon|即将开放/.test(t) || /Connect|连接/.test(t), `${app}'s row says neither Opens soon nor Connect: ${t.replace(/\s+/g, " ").slice(0, 120)}`);
+    if (w.combo.build === "sample" || !/Connect|连接/.test(t)) await w.expect(/Opens soon|即将开放|Connect|连接|Set up|设置/.test(t), `${app}'s row says neither Opens soon, Connect nor Set up: ${t.replace(/\s+/g, " ").slice(0, 120)}`);
   }
   // connect any app (MCP): the form and the catalog
   await w.go("settings/connections");

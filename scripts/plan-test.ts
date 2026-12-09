@@ -1,4 +1,7 @@
 import { parseStoreList, planStores, publishedDays, renewMonths, toWorkspace, planCsv } from "../src/plan";
+import { KF_LINKS } from "../src/forms/kindFacts";
+import * as FURN from "../src/forms/furniture";
+import * as SECT from "../src/forms/sectors";
 import { B } from "../src/model";
 const eq = (a: unknown, b: unknown, m: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) { console.error("FAIL", m, JSON.stringify(a), "!=", JSON.stringify(b)); process.exitCode = 1; } else console.log("ok  ", m); };
 const rows = parseStoreList("Name\tAddress\tOpening\nFlushing\t136-20 Roosevelt Ave, Flushing, NY 11354\t2026-12-15\nIrvine; 4250 Barranca Pkwy, Irvine, CA 92604; 1/20/2027\n500 Main St, Houston, TX 77002");
@@ -249,6 +252,20 @@ import { officialSource } from "./eval/official";
   eq(previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" }).also.some(a => a.id === "life-assembly"), false, "not said where the library holds no such certificate");
   eq(previewPlan("Retail store", "New York, NY", "2027-04-01", { today: "2026-12-09" }).also.some(a => a.id === "life-assembly"), false, "a shop isn't told about a dining room's certificate");
   eq(previewPlan("Restaurant", "New York, NY", "2027-04-01", { today: "2027-06-01" }).also.find(a => a.id === "life-assembly")?.verified, false, "past 90 days unread, the line abstains (fail closed)");
+  // grease in San Francisco (docs/AUTONOMY.md item 1, Dec 9): the Public Utilities Commission's FOG page, said for a
+  // kitchen that cooks; a tea shop hears it turns on whether it cooks; quoted, and withheld past 90 days unread
+  const sfR = previewPlan("Restaurant", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" });
+  const sfFog = sfR.facts.find(f => f.id === "sf-grease-restaurant");
+  eq([sfFog?.agency.en, sfFog?.source.url, sfFog?.source.quote.includes("cook food")], ["San Francisco Public Utilities Commission", "https://www.sfpuc.gov/programs/pretreatment-program/fats-oils-grease-fog-control", true], "San Francisco restaurant: grease capturing equipment, quoted from the SFPUC's page");
+  const sfTea = previewPlan("Bubble tea shop", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" });
+  eq([sfTea.facts.some(f => f.id === "sf-grease-drinks"), sfTea.facts.some(f => f.id === "sf-grease-restaurant")], [true, false], "San Francisco tea shop: grease equipment depends on whether the kitchen cooks");
+  eq(previewPlan("Restaurant", "Oakland, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("sf-grease")), false, "not said outside San Francisco");
+  eq(previewPlan("Retail store", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("sf-grease")), false, "a shop isn't told about a kitchen's grease");
+  const sfLate = previewPlan("Restaurant", "San Francisco, CA", "2027-04-01", { today: "2027-06-01" });
+  eq([sfLate.facts.some(f => f.id === "sf-grease-restaurant"), sfLate.withheld.includes("sf-grease-restaurant")], [false, true], "past 90 days unread, the grease line is withheld (fail closed)");
+  // the kinds' facts are plain data in src/forms/kindFacts.ts (so the server packs them); its copies of seven links
+  // still equal their originals
+  eq(Object.entries(KF_LINKS).filter(([k, v]) => ({ ...FURN, ...SECT } as Record<string, unknown>)[k] !== v).map(([k]) => k), [], "kindFacts.ts's links equal furniture.ts's and sectors.ts's");
   // a furniture plant is a factory (Dec 9): until then "furniture factory" took the furniture brand's path and got none of
   // a plant's air or stormwater filings, in North Carolina or Los Angeles; a furniture brand or "manufacturer" still doesn't
   const plant = (where: string, what = "Furniture factory") => previewPlan(what, where, "2027-04-01", { today: "2026-12-09", imports: true, manufactures: true });
@@ -266,4 +283,21 @@ import { officialSource } from "./eval/official";
   }
   const shop = previewPlan("Furniture store", "Atlanta, GA", "2027-04-01", { today: "2026-12-09", employees: true });
   eq([shop.apps.some(a => a.official === "ga-air-permit"), (shop.also ?? []).some(a => a.id.startsWith("osha-"))], [false, false], "a furniture store gets no plant permits and no plant's OSHA items");
+}
+// The factory pass's land rules (2026-12-08) are about who owns the company, never where the furniture is made: a US
+// company selling sofas made in China is not barred from Florida land, and CFIUS reviews a foreign buyer of any furniture
+// business, a warehouse included. Read through kindFactsAt, which picks the facts for a business and its places.
+import { kindFactsAt, kindsOf } from "../src/forms/kinds";
+{
+  const land = ["us-cfius-land", "fl-land-china", "tx-land-sb17"];
+  const at = (what: string, places: string[], have: Record<string, boolean> = {}) => kindFactsAt(kindsOf(what), places, have).map(k => k.id).filter(id => land.includes(id));
+  eq(at("Furniture showroom selling sofas made in China", ["US", "FL"]), [], "a US-owned showroom selling China-made sofas in Florida gets no land ban or CFIUS review");
+  eq(at("Chinese-style furniture store", ["US", "TX"]), [], "a US-owned Chinese-style furniture store in Texas gets no land restriction");
+  eq(at("国产家具门店", ["US", "FL"]), [], "a US-owned store of 国产 furniture gets no land ban");
+  eq(at("Furniture importer, China-made beds", ["US", "FL"], { foreignOwned: true }), ["us-cfius-land", "fl-land-china"], "a foreign-owned importer of China-made beds in Florida gets CFIUS and Florida's ban");
+  eq(at("Furniture importer, China-made beds", ["US", "TX"], { foreignEntity: true }), ["us-cfius-land", "tx-land-sb17"], "a company formed abroad importing China-made beds in Texas gets CFIUS and S.B. 17");
+  eq(at("Furniture importer", ["US", "TX"], { foreignOwned: true }), ["us-cfius-land"], "CFIUS reviews any foreign buyer near a base, not only one selling China-made furniture");
+  const wh = previewPlan("Furniture warehouse for China-made sofas", "Houston, TX", "2027-04-01", { today: "2026-12-08", foreignOwned: true });
+  const whFacts = kindFactsAt(kindsOf("Furniture warehouse for China-made sofas"), ["US", "TX"], { foreignOwned: true }).filter(k => k.site).map(k => k.id);
+  eq([whFacts, wh.facts.some(f => !["us-cfius-land", "tx-land-sb17"].includes(f.id) && f.kinds.includes("furniture"))], [["us-cfius-land", "tx-land-sb17"], false], "a foreign-owned furniture warehouse gets the land rules and no labelling facts");
 }

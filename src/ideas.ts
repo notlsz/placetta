@@ -3,7 +3,7 @@ import type { Workspace } from "./model.ts";
 import { runway } from "./runway.ts";
 import { choices } from "./expedite.ts";
 import { costToOpen } from "./cost.ts";
-import { fmtDay } from "./time.ts";
+import { fmtDay, nDays } from "./time.ts";
 import { leadsDue, leadStats } from "./leadgen/leads.ts";
 
 /* What Odelia can take on next, each with the reason from the business's own records (Muse's "Ideas": "I can follow up
@@ -33,8 +33,8 @@ export function ideas(w: Workspace, today: string, o: { unpublished?: number } =
       out.push({
         id: "renew:" + r.id, icon: "renew", rank: r.days,
         title: B(`I can renew the ${lower(r.name.en)}${at.en}`, `我可以续期${at.zh}${r.name.zh}`),
-        why: B(`Renewal due ${day(r.date)}, ${r.days} days from now. I'll prepare it and you approve it.`,
-          `${day(r.date, true)}前要续期，还有 ${r.days} 天。我来准备，您批准即可。`),
+        why: B(`Renewal due ${day(r.date)}, ${r.days <= 0 ? "today" : `${nDays(r.days)} from now`}. I'll prepare it and you approve it.`,
+          `${day(r.date, true)}前要续期，${r.days <= 0 ? "就在今天" : `还有 ${r.days} 天`}。我来准备，您批准即可。`),
         ask: B(`Start the renewal of the ${r.name.en}${at.en}, which expires on ${r.date}.`, `开始续期${at.zh}${r.name.zh}，${r.date} 到期。`),
       });
     } else if (r.holder) {

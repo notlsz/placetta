@@ -276,7 +276,7 @@ export function planTarget(w: Workspace, src: SourceFacts, place: string, o: { t
   const today = o.today;
   const info = placeInfo(place);
   const country = info.country ?? "US";
-  const tState = country === "US" ? stateOf(place) ?? info.city?.state : undefined;
+  const tState = country === "US" ? stateOf(place) ?? info.city?.state ?? info.town?.state : undefined;
   const storeId = o.storeId ?? `new-${slug(place)}`;
   // the company as it stands: it exists when its name is on record (else it's the one being formed for the source store)
   const entity = src.legal ?? (w.apps.some(a => role(a) === "formation") ? "the company formed for the first store" : "");
