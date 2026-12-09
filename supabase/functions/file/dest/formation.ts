@@ -19,7 +19,7 @@
 import type { Dest } from "../destinations.ts";
 
 const READ = "2026-12-04";
-const formation = (ids: string[], d: Pick<Dest, "portal" | "portalUrl" | "alsoOn" | "signature" | "source">): Record<string, Dest> =>
+const formation = (ids: string[], d: Pick<Dest, "portal" | "portalUrl" | "alsoOn" | "signature" | "source" | "namesOnPaper">): Record<string, Dest> =>
   Object.fromEntries(ids.map((id) => [id, { payment: "portal", onBehalf: "unstated", checked: READ, ...d } satisfies Dest]));
 
 export const FORMATION_DEST: Record<string, Dest> = {
@@ -205,8 +205,12 @@ export const FORMATION_DEST: Record<string, Dest> = {
   ...formation(["tn-llc-form", "tn-corp-form", "tn-np-form"], { portal: "tncab.tnsos.gov", portalUrl: "https://tncab.tnsos.gov/portal", signature: "typed", source: "https://sos.tn.gov/businesses" }),
   // VT: "Online Business Service Center - Quick Links Online Business Service Center Business Name Search" (https://sos.vermont.gov/business-services/fees-statutes)
   ...formation(["vt-llc-form", "vt-corp-form", "vt-lp-form"], { portal: "bizfilings.vermont.gov", portalUrl: "https://bizfilings.vermont.gov/homepage", signature: "typed", source: "https://sos.vermont.gov/business-services/fees-statutes" }),
-  // WY: "Business E-Filing" (https://sos.wyo.gov/Business/Default.aspx)
-  ...formation(["wy-llc-form", "wy-corp-form"], { portal: "wyobiz.wyo.gov", portalUrl: "https://wyobiz.wyo.gov/Business/Default.aspx", signature: "typed", source: "https://sos.wyo.gov/Business/Default.aspx" }),
+  // WY: "Business E-Filing" (https://sos.wyo.gov/Business/Default.aspx). Its online registration turns away a name that
+  // starts with "A" ("A Red Wagon LLC; A J Construction LLC; A & J Construction LLC; A.J. Construction LLC"), which the
+  // office reviews on paper: a specialist files those by hand (logic.ts nameOnPaper); its nonprofit and LP rows borrow this.
+  ...formation(["wy-llc-form", "wy-corp-form"], { portal: "wyobiz.wyo.gov", portalUrl: "https://wyobiz.wyo.gov/Business/Default.aspx", signature: "typed", source: "https://sos.wyo.gov/Business/Default.aspx",
+    namesOnPaper: { first: ["A"], source: "https://wyobiz.wyo.gov/Business/RegistrationInstr.aspx", checked: "2026-12-09",
+      quote: "Due to the complexity of name availability requirements any entity beginning with the letter \u201cA\u201d will be required to file via paper for manual review in the Secretary of State\u2019s Office." } }),
 };
 
 /** A sibling row's own page that says its kind is filed on the parent's portal (FORMATION_SIBLINGS). */

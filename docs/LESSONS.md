@@ -5721,6 +5721,76 @@ foreign-owned company or a foreign buyer is marked for one".
   are needs; a note about one of those is never filed under a kind alone.
 - A note is tested the day it is written as if its sentence were already read: an unread note hides its own mistakes.
 
+## 2026-12-09: half the Chinese renewal lines read as nothing, and teaching them split four forms the English reader missed (caught before any push)
+
+**What happened.** After the morning's three shapes, 41 forms still had renewal lines that read differently in
+English and Chinese, nearly all of them a Chinese line read as no rule beside an English line read as a term or a
+day. Teaching the Chinese reader those shapes (a period, "有效期为 7 月 1 日至次年 6 月 30 日。", and a day due) made five forms
+worse before it made them better: four English lines that name a period with no verb ("Every year, January 1 to December 31.",
+"Every year: valid July 1 to June 30.") read as nothing, so their Chinese lines read a day their English lines
+didn't; and "每年 3 月 1 日前提交生产报告。" (a production report, not the renewal) read as a renewal day.
+
+**Why.** Each shape had been taught from the lines in front of it, in one language. The English reader knew a period
+only after "runs", and the Chinese reader read any "M 月 D 日前" as the renewal's day, whatever came after it.
+
+**Fix.** src/renewal.ts reads the Chinese shapes the registry uses (a term from the issue or exam date, a term with
+what goes with it, a day due after "每年续期，" in the words agencies use, a period, a window, the last day of February,
+a date every few years) and reads a dated Chinese line only when what follows the day is the renewal, its payment or
+its expiry. The English reader takes a period with no verb. Of every form's readings, 34 Chinese and 4 English
+changed, each from nothing to the reading of the other line. One pair was wrong in both: South Carolina's pesticide
+registration said "Every year, before September 1." / "每年 9 月 1 日前。", so the Chinese line put an approved
+registration on the calendar a day after it lapses; its statute says "Registrations expire on August thirty-first each
+year.", which the line now says in both languages, with that sentence as its renewal proof. The last 10, Hong Kong's
+restricted food permits and Customs' licensed warehouse licence, said "1 year" / "有效期1年" with no sentence from the
+agency; each now says "Valid for 1 year." with the FEHD's or Customs' own sentence as its renewal proof, and
+`test:lessons` fails if any form's two lines read different rules. Later on Dec 9, six more Hong Kong lines that gave
+their term and then when to apply or the renewal fee ("Every 12 months; apply within 3 months before expiry") read as
+nothing in both languages; the reader now leaves the term as it is, in both, and the first try, taught in English
+only, split the money lender's licence until the comparison against main caught it. Then six Macau lines that said the year-end
+their licence runs to ("有效期至每年12月31日", "Valid until 31 December of the year after issue") read as nothing in both;
+the reader now takes a year-end the agency states, this year's or the year after issue's, in both languages at once.
+
+**Rules.**
+- A renewal shape is taught in both languages at once, with a pair for each: the same words in English and Chinese
+  read the same rule or both read none. A shape taught in one language only is a new mismatch.
+- Before keeping a change to the reader, compare every form's two readings against main's: every change is from
+  nothing to the other line's reading, never from one date to another.
+- A Chinese line reads a day only when what follows it is the renewal, its payment or its expiry; a day for a report
+  or anything else is no renewal date.
+- A line that reads in one language only is read again at its source before either line is trusted: "before" a day
+  may mean the day before it, and the agency's own sentence says which.
+- A bare term ("1 year") is not a renewal line. A row gets its renewal line from the agency's own sentence, carried
+  on `renewsProof`, and the line is a sentence both readers take.
+- What a line says after its term about when to apply or what renewal costs leaves the term as it is; timing or a fee
+  with no term is no date.
+- A licence that runs to a stated year-end comes due on that day after the approval: this year's, or the next year's
+  when it runs to the end of the year after issue. When the day depends on something the calendar doesn't see (when
+  the application arrived, a part-year fee), the line stays no date.
+## 2026-12-09: a page listed as read in a browser hid a 404 for two days
+
+**What happened.** On 2026-12-07 Istanbul's food registration row was re-cited at a copy of the directorate's guide
+under /Belgeler/, and the address was listed in the re-read as read in a browser. The re-read's reader got a 404 there
+from its first run. Because the address was listed, the note said "curl got 404; read in a browser on 2026-12-07", and
+the list of moved pages, which looks for a note that starts "HTTP 404" and says "last seen", never named it. On
+2026-12-09 the address opened the directorate's own not-found page in a browser too; the directorate's page links its
+copy under /BelgelerArsiv/, behind a sign-in. The row now cites the ministry's own registration page.
+
+**Why.** A browser or WebFetch listing says "curl can't read this page; a person did". That is right for a wall, a
+refusal or a page drawn by script, and wrong for a 404 or a 410, where the server says the page is gone. The re-read
+treated every answer of a listed page alike. And the address cited on the 7th was not the one the directorate's page
+links, so the browser read that day stood behind an address nobody could open.
+
+**The guard.** `scripts/eval/proof-read.py` (`listed_note`) writes a 404 or a 410 on a listed page as "HTTP 404 on (day);
+read in a browser on (day), last seen (day)", so it is on the moved list and in `KNOWN_MOVED`'s check. `test:lessons`:
+"moved pages: a page listed as read in a browser or with WebFetch that answers 404 or 410 is listed as gone, and a wall
+is not".
+
+**Rules.**
+- A listing (read in a browser, read with WebFetch) stands in for a reader that is refused, never for a page that is
+  gone. A 404 or a 410 is gone, whoever read the page before.
+- A page read in a browser is cited at the address the browser showed after following the agency's own link, copied
+  from the address bar, never typed from the link's text or another copy's path.
+- After re-citing a row, read the next re-read's note for it. "curl got 404" is a moved page, whatever follows it.
 ## 2026-12-09: a one-entry re-read wrote a log of one and a checks file of one (caught before any commit)
 
 **What happened.** The autonomy builder added New York City's Place of Assembly certificate (nyc-paco) and read its
@@ -5788,6 +5858,25 @@ passes the new one. The bleed is the phone page's own 18px. Documents' and Work'
 - Before a push that changes how a page looks, run both passes: `node scripts/fit-check.mjs` and `--align`.
 - A row that runs to the screen's edge through the page's padding uses that padding's own value (18px on a phone).
 - A row that is meant to scroll sideways says so with `data-hscroll`; one that doesn't is a fault.
+
+## 2026-12-09: the sweep listed five pages each night that the re-read reads
+
+**What happened.** From 2026-12-02 every nightly quality sweep listed Sweden's company registry page and Indiana's
+business code PDF (four rows) as "the page draws itself by script" for a person to open. Each night the proof re-read
+found every one of those sentences on the same page (scripts/eval/proof-log.json, method curl). A person was asked to
+open five pages that were fine, every night, and a listing that never changes teaches its reader to skip it.
+
+**Why.** The two readers are served differently: the sweep's reader gets a short page with only a script (310 and 71
+characters of words), the re-read's gets the page. The sweep took the proof log's day only for a sentence a browser
+or WebFetch had read (2026-12-09, Guangdong), not for one the re-read's own reader had found.
+
+**Fix.** src/qa/sweep.ts `browserSeen` carries the re-read's day for every sentence it found (`reread`); on a page
+that gives this reader only a script, `sweepFinding` judges the sentence by that day: quiet, then listed three weeks
+before it would lapse, with the day. A long page without the sentence, and a page with no script that no longer says
+it, are still changed rules, and a sentence the re-read never found is still listed.
+
+**Rule.** When one of Placetta's readers finds a sentence and another gets only a script shell from the same page,
+the failure is about the reader, not the rule; the sentence is judged by the day it was found. A nightly listing names only what needs a person.
 ## 2026-12-09: a furniture factory got none of a factory's permits
 
 **What happened.** In production since the sectors pass (Oct 23). A plan for a "furniture factory" in Los Angeles or
@@ -5804,4 +5893,265 @@ furniture business to retail or seller. Nothing told a brand from a plant, and n
   goods are; a word that names a role (manufacturer, brand) does not (`PLANT` in `src/forms/sectors.ts`, `segmentOf`).
 - When a pass adds a filing for a kind of business, it runs the plan for that business by name and checks the filing
   is in it.
+
+## 2026-12-09: a food truck was told to get a building's certificate of occupancy
+
+**What happened.** In production at least since Dec 4, when trucks got their own mobile food permit. A plan for a
+food truck listed the steps issued for a building, its use or its lease: New York's certificate of occupancy and place
+of assembly certificate, the certificate of occupancy in 16 US cities, building permits in 11 European cities, zoning
+and land use certificates in Denver, Miami and Mexico, Hong Kong's restaurant licence and tenancy stamping, and an
+outdoor dining permit for every truck. A coffee cart or a hot dog cart was planned as a building outright. Found on
+Dec 9 by the bug hunt running the same kinds in 80 places.
+
+**Why.** A truck dropped only the build-out and the sign. Every other form a restaurant gets has no word for "this
+needs premises", so each city's certificate of occupancy, building permit or premises licence reached the truck as a
+restaurant's step, and the outdoor dining and place of assembly steps needed only the restaurant segment. And only
+"food" and four kinds of truck read as a vehicle.
+
+**Rules.**
+- A step issued for a building, its use or its lease names that in its own words, and is left out of a truck's plan
+  (`FIXED_PREMISES` in `src/forms/registry.ts`, which sets `unless: ["mobile"]`). A step whose words cover any business
+  at its address, or a vehicle too, stays, with the reason in the edge finder's `KEPT`.
+- A new form a restaurant can get whose title names a building, its use, its zoning or its lease goes into one list
+  or the other the day it is added; `test:edges` fails until it does.
+- A kind of business is run by name in every place before a pass says it is planned, the same as the furniture rule.
+
+## 2026-12-09: the food truck fix would have turned the hourly watch red on 112 counts (caught before any push)
+
+**What happened.** The fix left a building's steps out of 112 food truck plans in the jurisdiction sweep, so each of
+those place and kind pairs now lists fewer rows from an official page than `scripts/eval/jurisdiction-baseline.json`
+records. CI runs the sweep without its baseline, so the pull request would have passed and the hourly watch on main
+would have opened its issue with 112 P8 lines an hour after the merge. The same run showed the new trading row beside
+the UAE's food establishment approval in six emirates, which CI's sweep does check (P3).
+
+**Why.** The baseline is read only by the hourly watch (`--baseline`), and the checks run before the push were the
+plan's own, not the sweep's.
+
+**Rules.**
+- A change that takes rows out of a plan on purpose runs `scripts/jurisdiction-sweep.ts --baseline` before the push,
+  and lowers the baseline for exactly the place and kind pairs it changed, each checked against main's count, never
+  the whole file with `--write-baseline` (that would also hide a quote that aged out).
+- A row that names who to ask is left out where the plan already lists the step it stands for (`VEHICLE_STEP` in
+  `src/plan/preview.ts`, as for alcohol).
+
+
+
+## 2026-12-09: the food truck fix wrote a "café" no \b can end, and CI's edge finder turned its pull request red
+
+**What happened.** The new vehicle words in `src/plan/preview.ts` read `\bmobile (?:food|coffee|kitchen|caf[eé])\b`.
+A `\b` never holds after é, so "mobile café" never matched, and `npm run test:edges` (`dead-boundary`) failed the app
+job on pull request 136. Nothing merged.
+
+**Why.** Before the push only the new detector (`truck-premises`) was run on its own, because the edge finder imports
+`typescript` and the box has no `node_modules`. The machine's own TypeScript (`/opt/node22`) runs the whole finder
+with a loader that maps `typescript` to it and stubs `fflate` and `pdf-lib`.
+
+**Rules.**
+- A change to any regular expression in `src` runs the whole edge finder before the push, not only the detector it
+  adds.
+- An English word that may carry an accent ends without a `\b` after the accented letter (`(?:cafe\b|café)`), or
+  under the u flag with `(?![\p{L}\p{N}])`, as the 2026-12-06 lesson says.
+
+## 2026-12-09: a cake shop got no food permit and a marketing agency got a health permit
+
+**What happened.** Planned for a cake, chocolate, cookie, cheese, tamale or popcorn shop, a butcher, a 月饼店 or a
+蛋糕店, Odelia listed a gift shop's steps at 79 of 80 places: no health permit, no food handler cards, and
+the EU's product safety regulation where its food hygiene rules apply. Planned for a marketing agency, a team building
+company, a piano teacher, steam cleaning or a 面部护理 (facial) salon, she listed a food permit, a food manager
+certificate and a food plan review.
+
+**Why.** What counts as food was one long pattern of words in `segmentOf` and another in `dealsInFood`, grown one kind
+at a time from the kinds that had come up (restaurant, café, bakery, tea). Nothing listed what a food business sells,
+so a cake or a sausage was never in it, and nothing read the words around a food word, so "team", "steam" and "teacher"
+(tea), "marketing" (market) and 面部 (face, beside the 面 of noodles) all matched.
+
+**Rules.**
+- What makes or serves food is one list (`FOOD_PLACE`, read by `segmentOf` with accents off and in Simplified), and
+  a business whose words only name food is one list too (`NOT_FOOD_PLACE`), which `segmentOf` and `dealsInFood` both
+  read first.
+- 面 is matched only in the words it forms (面馆, 拉面, 面包), since 面部 and 面试 are not food; a character that is food
+  in nearly every word it forms (茶, 食, 餐) is matched alone, with its exceptions (茶几, 茶具) in `NOT_FOOD_PLACE`.
+- A new food kind is checked both ways: the food it sells reads as food, and a business with the same word that sells
+  none reads as none (the "food words:" properties).
+
+## 2026-12-09: a home baker in Houston was told to get a buildout permit and a certificate of occupancy
+
+**What happened.** Planned for a home bakery, a cottage food business, a 私房蛋糕 or "I sell tamales out of my house",
+Odelia listed a bakery's steps at every one of 29 US places: a commercial food permit, a food plan review, a food manager
+certificate, a building or buildout permit, a certificate of occupancy and a sign permit. In Texas, whose cottage food
+law says a local health department "may NOT regulate the production of food at a cottage food production operation",
+she sent a home baker to the city for a food dealer's permit.
+
+**Why.** A plan was built from what a business sells, never from where it is made. The food truck fix had just taught
+the plan that a vehicle has no premises; nothing said that a home kitchen isn't a commercial one either, so the words
+"home" and "cottage" were read as no more than part of a bakery's name.
+
+**Rules.**
+- Where the food is made is read alongside what it is: food made in the owner's own home kitchen in the US
+  (`atHome` with `dealsInFood`) gets the state's home food step in place of a commercial kitchen's permits, and the building's own
+  steps leave its plan (`HOME_LEFT_OUT`, every US step of `FIXED_PREMISES`, read through the plans by `test:lessons`).
+- A word that names a home but not the owner's kitchen (a nursing or funeral home, home goods, a home kitchen supply
+  store, "my home town") stays as it was, and each such word is a case in the "home kitchen:" properties.
+- Abroad nothing changes until a country's own page is read: a step left out of a plan needs the agency's own sentence,
+  as the Texas one has.
+
+## 2026-12-09: a freelancer working from home was told to get a certificate of occupancy for a commercial space
+
+**What happened.** Planned for a freelance graphic designer working from home, a home-based consultant, bookkeeping
+from home or 在家办公的设计工作室, Odelia listed a storefront's steps at every one of 29 US places: Houston's buildout permit,
+certificate of occupancy and sign permit, the District's building permit and certificate of occupancy, New York's
+alteration and sign permits. Houston's own document says the certificate is for "All commercial properties in the City
+of Houston", and the District's page says a business run from a home takes a Home Occupation Permit instead. The home
+kitchen fix, shipped the same day, had read the same words for a home bakery only.
+
+**Why.** The home kitchen fix asked one question (is the food made at home?) where the plan needed two: where the
+business is run, and whether it makes food. A rule found for one kind of business was written as that kind's rule,
+so every other business in the same place kept the bug.
+
+**Rules.**
+- Where a business is run is read once, for every kind (`atHome`, src/plan/preview.ts): a business run from the
+  owner's own home in the US leaves out a commercial space's building, occupancy, use and sign steps (`HOME_LEFT_OUT`)
+  and gets a home occupation step, by name and with its page where the city's own page names it (`HOME_PERMIT`), and
+  food made there gets the home food step besides.
+- When a fix teaches the plan a fact about a place (a vehicle, a home), run it for kinds beyond the one that showed
+  the bug before calling it done: here six non-food wordings at 29 places, the run that found this.
+- A word that names a home but not the owner's place of business (home-based care, Home Depot, in-home tutoring, a
+  home cleaning or inspection company, "away from home") stays as it was, and each is a case in the "home business:"
+  properties.
+
+## 2026-12-09: a law firm was told to get a seller's permit
+
+**What happened.** Planned for a law firm, an accounting firm, a management consultant, an insurance agency, a
+translation agency or a 律师事务所, Odelia listed a shop's steps: in California CDTFA's seller's permit, at every US place
+a Proposition 65 warning for products and the certificates a retailer asks a product's maker for, and in each EU city the
+product safety regulation's responsible operator. CDTFA gives the permit to those who "sell or lease tangible personal
+property", and a law firm sells none.
+
+**Why.** A business is read as one of four kinds (a restaurant, a shop, a seller, a warehouse), and whatever is none of
+the others falls to "retail", so every service was a shop that sells consumer products. The home business fix of the
+same day found the consultant's storefront permits; nothing had read what a consultant sells.
+
+**Rules.**
+- What a business sells is read as well as what it is called: a professional service and no goods (`servicesOnly`)
+  leaves out the steps that exist for goods, each only where the agency's own page says the step is for goods
+  (California's seller's permit, the EU's product safety operator, the plan's consumer product items).
+- A service that may sell something taxable or a product (software, graphic design, marketing, "consulting and
+  equipment sales") keeps its steps, and each such wording is a case in the "services:" properties.
+- A state that taxes services (New York, Texas) keeps its permit on a services plan until that state's own list is
+  read: leaving a step out needs the agency's sentence, as California's has.
+## 2026-12-07: every "Read the case study" on the Customers page opened the top of /more.html
+
+**What happened.** The five case study cards on /customers (Wakimasu, Blank Robotics, Tor Labs, Yeesy Capital, Qiaomu
+Foods) all linked to /more.html#studies. On load, site/landing.js drops any # from the address bar ("an old link with a
+# still lands in the right place") but scrolls only for the home page's own sections (SEC_PATH). #studies isn't one, so
+the # was gone before the browser could scroll to it: every card opened "More about Placetta" at the top, on the first
+case, whichever card was clicked. Eleven other links into /more.html (#trust, #experts, #numbers, #plans and the rest)
+did the same. /more.html#cmp, the home page's "Compare with an attorney and a permit expediter", pointed at a block that
+`#cmp{display:none!important}` hid on every page, though it was meant for the home page's pricing only, and the whole
+"Your numbers" section on /more.html sat inside it.
+
+**Why.** Each part worked on its own: the card had an href, the page had the id, the script did what its comment said.
+Nothing ever followed a link to where it lands. And the case studies had no page of their own: a story that lives in a
+tab of another page can only be linked to as "somewhere on /more.html".
+
+**Rules.**
+- A link to a part of a page lands on that part. The landing script keeps a # that names an element on the page and
+  scrolls to it once loaded, its fold opened first; it drops only the home page's own section #s, which become paths.
+- A rule that hides something on one page names that page's section (`#pricing #cmp`), never a bare id another page
+  shares.
+- Every customer story has a page of its own (/customers/<slug>/, written by `npm run seo` from the case's data in
+  scripts/seo/stories.mjs), and its card links there, never into another page's tabs.
+- A page that borrows another page's look reads every stylesheet that page carries: the first story pages took only
+  /customers' first `<style>` and drew every button as a bare link. The generator throws if the header's or the
+  buttons' rules aren't in what it read.
+- A browser check that opens /page#a and then /page#b in the same tab tests a hash change, not a page load: it opens
+  about:blank between them.
+- A logo loads with its page: lazy loading left two related stories' logos blank at 768 until scrolled to.
+- `npm run test:site-links` follows every /page#part link on the site and every case study card in a real browser at
+  1280 and 375 (and `--dir dist` the built site under the CSP). It fails on a part that isn't drawn, isn't near the
+  top, sits in a closed fold or lost its #, and on a card that doesn't open a page naming its company.
+
+## 2026-12-07: the first customer story pages were boxes, not stories
+
+**What happened.** Asked for case study pages "like Anthropic and OpenAI", the first version put everything in grey
+rounded cards: the company's facts, each number, each of the ten steps, a side panel and every related story. The
+founder called it what it was. Anthropic's and OpenAI's story pages have almost no boxes: a centered headline, one cover
+with the logo on its own colour, one row of facts between hairlines, and the story as text in a reading column of about
+560 to 590px.
+
+**Why.** The first design was made from a text summary of their pages, which lists the parts (a headline, facts,
+results, sections) and leaves out the look. Every part listed became a card.
+
+**Rules.**
+- Before copying a page, open the live page at 1280 and 375 and measure it: what is boxed and what isn't, the
+  headline's size, the reading column's width, where the colour sits. The numbers read off Anthropic's and OpenAI's
+  story pages are in scripts/seo/stories.mjs's header.
+- Text that is read goes in a reading column, not in cards. Colour goes on one surface per idea (a cover, a tile), not
+  on a box around each paragraph.
+
+## 2026-12-07: the Customers hero copied claude.com's last frame, not its motion
+
+**What happened.** The Customers page's hero had Anthropic's layout: a photo with "Over 17,000 students count on
+Stanford" over a sky with "counts on Placetta". It drew all of it at once, faded its words in and closed the page with a
+navy card ("Count on Odelia."). The founder: "make it animated like anthropic's for customers", and "at the bottom add
+animated count on placetta like count on claude". Theirs is motion first: each line inks in heavy and thins to its
+weight as it rises, the block lifts while the sky comes up past the name and settles on its baseline (the name turns
+from light to medium while the sky covers it), the photo eases out of a 1.3x zoom, the wipe to the next panel is 1.2s
+on cubic-bezier(.9,0,0,1), a push during an arrival first finishes the sentence, and "Count on Claude" arrives heavy and
+tight (weight 800, -0.16em, 1.22 tall) and opens up when its band scrolls in.
+
+**Why.** I copied a still: the layout, the sizes and the colours of their resting frame. A screenshot shows only the
+last frame, and the browser pane I read their page in was hidden, so its animation never ran in front of me. I didn't
+read the code that drives it.
+
+**Rules.**
+- When copying a page, copy its motion too: read the code that drives it (timings, eases, order, what triggers what)
+  or capture frames at set times, never one still. Its numbers go in our code with where they came from
+  (site/count-on.js's header: CountOnHero and CountOnCloser, read off claude.com/customers' live code).
+- A motion gets a test that draws it at set times and checks each beat, not just the end: `npm run test:count-on`.
+- Motion is an ornament on a page that must read without it: with reduced motion, or with the script missing, the
+  stylesheet alone draws the finished panel and the finished band.
+
+## 2026-12-07: the Customers page's footer stayed English in Chinese
+
+**What happened.** Adding a question box to the footer, I opened /customers in Chinese: the page was Chinese and its
+footer was English ("The world, one yes away.", "How it works", "Privacy policy" and the two disclaimers), while each
+customer story under it, built from the same footer, read Chinese.
+
+**Why.** /customers carries the landing page's footer as markup but not the landing's script, and the footer's words
+live in the landing's dictionary (site/landing.js). The story generator read that dictionary; the page it copied the
+footer from never did. No check opened /customers in Chinese and read its footer.
+
+**Rules.**
+- A page that copies a shared block takes the block's words from the same source. /customers' footer words are written
+  into the page by `npm run seo` (`footI18n`, from the landing's own strings) and the page's script puts them in.
+- Every footer is read in Chinese in a real browser: `npm run test:site-links` fails on English left in a Chinese
+  footer (it failed on the old /customers and passes now).
+
+## 2026-12-07: a changed landing.css took two runs of npm run seo to settle
+
+**What happened.** After a change to site/landing.css, `npm run seo` and then `npm run test:seo` failed "seo --check on
+a later day" until seo ran a second time.
+
+**Why.** The build dated /, /zh and /more.html before writing the new version of their stylesheet and script into them
+(`landing.css?v=`), so the date's fingerprint was of a page with the old version, and the next run saw a changed page.
+
+**Rule.** A page is dated as it will be written: `dated(path, versioned(page))`. One run of `npm run seo` settles; the
+later-day check in `npm run test:seo` is what caught it.
+
+## 2026-12-09: Dec 7's footer and customer stories sat finished on a branch for two days
+
+**What happened.** The footer's "Ask Odelia about permits" box, the Chinese slogan in Su Shi's words and the new
+customer story pages were built and committed on Dec 7 on `customer-stories-v4`, and never reached placetta.com. The
+founder found them missing on Dec 9. Four growth runs (Nov 2 to Dec 7) were in the same state: clean, mergeable pull
+requests nobody merged.
+
+**Why.** The session that built the footer pushed a branch and stopped: no pull request, no merge, nothing that
+showed the work was still waiting. The stop hook asks for pushes, and a pushed branch satisfies it. The growth runs open
+pull requests for a person to review, and nothing told anyone they were waiting.
+
+**Rules.**
+- Work the founder asked for ships to main (through `scripts/push.sh`) or ends in an open pull request whose first line
+  says what it waits on. A pushed branch alone is not shipped.
+- A session's final report names anything it left on a branch, by branch name.
 

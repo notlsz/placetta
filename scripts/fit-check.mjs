@@ -16,6 +16,9 @@
    Options: --widths 375,414,768,1024,1280  --height 800  --only <name substring>  --shots-all (screenshot every state)
             --touch (widths under 1024 as touch screens, as a phone opens them)
             --scrollbars (show classic scrollbars, which headless Chromium hides)
+   --site <origin> --paths /a/,/b/: website pages (site/, served as production serves it, e.g. by
+            scripts/site-links-test.mjs's router or vercel dev) in place of the app's states, each opened as it loads,
+            with the same checks at the same widths (Dec 7: the customer stories, /customers/<slug>/)
    Playwright: set PLAYWRIGHT to its index.mjs if `import("playwright")` can't find it.
 
    On each page it flags:
@@ -62,7 +65,8 @@ import { join } from "node:path";
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
 const flag = k => args.includes("--" + k);
-const URL_ = opt("url", "http://localhost:4920/app/").replace(/\/?$/, "/");
+const SITE = opt("site", "").replace(/\/$/, ""), SITE_PATHS = opt("paths", "").split(",").filter(Boolean);
+const URL_ = SITE ? SITE + "/" : opt("url", "http://localhost:4920/app/").replace(/\/?$/, "/");
 const ALIGN = flag("align");
 const OUT = opt("out", ALIGN ? "align-out" : "fit-out");
 /* --touch: phone and tablet widths (under 1024) as touch screens, the way a phone opens them: (pointer: coarse) holds,
@@ -912,6 +916,9 @@ async function toPlan(p, re) {
 
 /** Signed-out steps the walk couldn't reach, by width: each fails the run. */
 const unreached = [];
+/* the website mode: each page as it loads, then its fonts and pictures settled */
+const RUN = SITE ? SITE_PATHS.map(path => ({ name: path, go: async p => { await p.goto(SITE + path, { waitUntil: "networkidle" }); await settle(p); return true; } })) : STATES;
+if (SITE && !RUN.length) { console.error("--site needs --paths, the pages to open (/customers/wakimasu/,/customers/tor-labs/)"); process.exit(1); }
 /** Signed out (with --signin): the sign-in screens and onboarding, step by step, in a fresh browser. */
 async function gate(W) {
   const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W) });
@@ -972,11 +979,11 @@ const skipped = new Map();
 for (const W of WIDTHS) {
   if (SIGNIN) await gate(W);
   const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", permissions: ["microphone"], ...touchAt(W), ...(storage ? { storageState: storage } : {}) });
-  await spa(ctx);
+  if (!SITE) await spa(ctx);   // the website routes its own pages; the app's fallback would answer every one with /app/
   const p = await ctx.newPage();
   p.setDefaultTimeout(6000);
   p.on("pageerror", e => console.error(`  [${W}] page error: ${e.message}`));
-  for (const st of STATES) {
+  for (const st of RUN) {
     if (ONLY && !st.name.includes(ONLY)) continue;
     const ok = await st.go(p).catch(e => { console.error(`  [${W}] ${st.name}: ${e.message.split("\n")[0]}`); return false; });
     if (ok === false) { console.log(`  [${W}] ${st.name}: nothing to open, skipped`); skipped.set(st.name, (skipped.get(st.name) ?? 0) + 1); continue; }

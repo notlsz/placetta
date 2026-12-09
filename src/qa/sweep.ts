@@ -24,7 +24,7 @@ export type Finding = {
 /** noted: the registry explains the fee (a note), so a different amount on the page is never a fix to make unread.
  *  browser: the proof log (scripts/eval/proof-log.json) last saw the sentence in a browser or by WebFetch, because a
  *  plain reader gets the page without it; checked is then that day. */
-export type Proofed = { id: string; url: string; quote: string; checked: string; fee?: number | null; noted?: boolean; browser?: boolean };
+export type Proofed = { id: string; url: string; quote: string; checked: string; fee?: number | null; noted?: boolean; browser?: boolean; reread?: string };
 export type Page = { status: number; text: string };
 
 const ENTITIES: Record<string, string> = { ndash: "-", mdash: "-", minus: "-", hellip: "...", sect: "§", para: "¶", euro: "€", pound: "£", cent: "¢", copy: "©", reg: "®", trade: "™", deg: "°", middot: "·", bull: "•", laquo: "«", raquo: "»", lt: "<", gt: ">", sbquo: "'", bdquo: "\"", prime: "'", times: "×", frac12: "½", shy: "", zwnj: "", zwj: "", ensp: " ", emsp: " ", thinsp: " ",
@@ -103,11 +103,19 @@ export function gatePage(html: string): boolean {
 
 /** The proof log's verdict on each sentence (scripts/eval/proof-log.json, npm run proof:read): one it last saw only in a
  *  browser or by WebFetch, because a plain reader gets the page without it, is marked browser and judged by that day
- *  (the earlier of it and the proof's own), so sweepFinding never reads it as changed and flags it before it lapses. */
+ *  (the earlier of it and the proof's own), so sweepFinding never reads it as changed and flags it before it lapses.
+ *  One the re-read's own reader (curl) found carries that day as reread: when this reader gets only a page drawn by
+ *  script there, the two readers were served differently, and the sentence is judged by the re-read's day. */
 export function browserSeen(log: { read: string; quote: string; checked: string; method?: string; found?: boolean }[]): (p: Proofed) => Proofed {
-  const seen = new Map<string, string>();
-  for (const e of log) if (e.found && /^(browser|webfetch)$/.test(e.method ?? "")) { const k = `${e.read}\n${e.quote}`; if (e.checked > (seen.get(k) ?? "")) seen.set(k, e.checked); }
-  return p => { const d = seen.get(`${p.url}\n${p.quote}`); return d ? { ...p, browser: true, checked: d < p.checked ? d : p.checked } : p; };
+  const seen = new Map<string, string>(), reread = new Map<string, string>();
+  const latest = (m: Map<string, string>, k: string, d: string) => { if (d > (m.get(k) ?? "")) m.set(k, d); };
+  for (const e of log) if (e.found && /^(browser|webfetch)$/.test(e.method ?? "")) latest(seen, `${e.read}\n${e.quote}`, e.checked);
+  else if (e.found && e.method === "curl") latest(reread, `${e.read}\n${e.quote}`, e.checked);
+  return p => {
+    const k = `${p.url}\n${p.quote}`, d = seen.get(k), r = reread.get(k);
+    const q = d ? { ...p, browser: true, checked: d < p.checked ? d : p.checked } : p;
+    return r ? { ...q, reread: r } : q;
+  };
 }
 
 /** One rule against its page today. null: it holds, and was read recently enough. */
@@ -150,7 +158,12 @@ export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 
       // a page that hands a plain reader almost nothing and carries scripts draws itself in the browser: it can't be
       // judged from here, so it is unreachable, not changed. Medium, so the nightly issue lists it for a person to open.
       // (A short page with no script that no longer says it, "The program has ended.", is a changed rule.)
-      if (words.length < 1200 && /<script[\s>]/i.test(page.text)) return { kind: "unreachable", severity: "medium", source: p.url, subject: p.id, repro: `GET ${p.url} gave ${words.length} characters of words on ${today}: the page draws itself by script.`,
+      // The re-read's own reader found the sentence there when this one got only the script (Sweden's company registry
+      // and Indiana's code PDF, each night from 2026-12-02): the two readers are served differently, so the sentence is
+      // judged by the re-read's day, like a browser's: quiet, and flagged three weeks before it lapses.
+      const rereadAge = p.reread && p.reread <= today ? daysBetween(p.reread, today) : Infinity;
+      if (words.length < 1200 && /<script[\s>]/i.test(page.text) && rereadAge < staleDays - 21) return null;
+      if (words.length < 1200 && /<script[\s>]/i.test(page.text)) return { kind: "unreachable", severity: "medium", source: p.url, subject: p.id, repro: `GET ${p.url} gave ${words.length} characters of words on ${today}: the page draws itself by script.${p.reread ? ` The re-read last found the sentence ${p.reread}: ${staleDays - daysBetween(p.reread, today) > 0 ? `it stops being stated in ${staleDays - daysBetween(p.reread, today)} days` : "it is no longer stated"}.` : ""}`,
         fix: "Read it in a browser. If a plain reader will never see it, point the proof at a page that states the rule in its HTML." };
       else return { kind: "drift", severity: "high", source: p.url, subject: p.id,
         repro: `The words Placetta quotes for ${p.id} ("${p.quote.slice(0, 120)}") are not on ${p.url} as read ${today}.`,
