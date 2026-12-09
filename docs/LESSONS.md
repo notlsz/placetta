@@ -7261,3 +7261,25 @@ any mark with no space needed. The fee line copied the old demo filings' "$" pat
   end, never after an abbreviation or before a word in lower case; 。！？ end one wherever they stand. Don't write
   another.
 - Every amount shown to an owner goes through `money(amount, app.currency)`, a new row included.
+## 2026-12-09: "Shreveport LA" took the City of Los Angeles's steps
+
+**What happened.** The "Hollywood, LA" fix read "LA" only after a comma. Written without one, the registry's own rule
+for "LA" alone still won: "Shreveport LA", "Metairie LA" and "Bakery in New Orleans LA" were planned as the City of Los
+Angeles, with California's seller's permit and LA County's health permit; "Santa Monica LA" got the City of Los
+Angeles's business tax instead of Santa Monica's own steps; and "Hollywood LA 90028" was Louisiana. "LA, CA" and
+"L.A., California" started an account in a city called "LA", "L.A., California" got none of Los Angeles's steps, and
+"East LA", "West LA", "South LA" and "LA County" read as no place at all.
+
+**Why.** The registry read "la" as Los Angeles wherever no word followed it, so a state's code after any town's name
+counted as the city. The shared reading (losAngelesSaid) handled the comma form, the city alone and DTLA, and nothing
+else people write.
+
+**Rules.**
+- A code that is also a city's name means the city only where the city would stand on its own: at the start, after a
+  comma, or after "in", "at", "near", "the", "downtown" and the like. After another name it is a state's code.
+- Without a comma, a Los Angeles name before "LA" is Los Angeles (as with the comma); any other name is read by its ZIP,
+  and with none it is no city, since a neighbourhood the list lacks and a Louisiana town are written alike. Guessing
+  either way plans someone in the wrong state.
+- Only "LA" in capitals is a code without a comma: "Ooh La La" is a name.
+- Not covered yet: "Bakery in Shreveport LA" with no ZIP names no state (as "Boise ID" doesn't); a list of Louisiana's
+  towns would let it read as Louisiana.

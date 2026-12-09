@@ -1860,6 +1860,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const p = placesOf(l), s = what ? readStart(l) : null, part = what ? undefined : readPart(l).where;
       return (p.includes("LA") && p.includes("LAC") && !p.includes("LOU") && (what ? s?.what === what && s?.where === "Los Angeles, CA" : part === "Los Angeles, CA")) || `${l} -> ${p.join(" ")} | ${s?.what ?? "-"} | ${s?.where ?? part ?? "-"}`;
     });
+  // Written without the comma (LESSONS 2026-12-09 "Shreveport LA took the City of Los Angeles's steps"): "Shreveport LA" and
+  // "Bakery in New Orleans LA" were planned in Los Angeles, "Santa Monica LA" as the City of Los Angeles, and "East LA",
+  // "LA County" and "L.A., California" read as no city.
+  forEvery("places: a Los Angeles name written before \"LA\" with no comma reads as it does with CA (Santa Monica LA, Echo Park LA)",
+    losAngelesNames().flatMap(n => { const N = cap(n), canon = hood(n) ? `${N}, Los Angeles, CA` : `${N}, CA`; return [[`${N} LA`, canon], [`${N} L.A.`, canon], [`${N} LA 90001`, `${canon} 90001`]] as const; }),
+    ([x, canon]) => (reads(x) === reads(canon) && !placesOf(x).includes("LOU")) || `${x} -> ${reads(x)}, not ${reads(canon)}`);
+  forEvery("places: a Louisiana town written before \"LA\" with no comma never takes the City of Los Angeles's or California's steps, and its ZIP makes it Louisiana's (Shreveport LA, Bakery in New Orleans LA 70112)",
+    [...LOUISIANA_TOO, "baton rouge", "new orleans", "lafayette", "monroe", "shreveport", "lake charles", "metairie", "kenner", "houma", "slidell", "ruston", "bossier city", "fashion district"].map(cap).flatMap(N => [`${N} LA`, `Bakery in ${N} LA`, `${N} LA 70112`]),
+    (l) => {
+      const p = placesOf(l), zip = /\d{5}$/.test(l);
+      if (p.includes("LA") || p.includes("LAC") || (p.includes("CA") && !placesOf(l.replace(/^Bakery in | LA( \d{5})?$/g, "")).includes("CA")) || stateOf(l) === "CA") return `${l} -> ${p.join(" ")} | ${stateOf(l)}`;
+      return !zip || (p.includes("LOU") && stateOf(l) === "LA" && readStart(`Bakery in ${l}`)?.state === "LA") || `${l} -> ${p.join(" ")} | ${stateOf(l)} | ${readStart(`Bakery in ${l}`)?.where ?? "no start"}`;
+    });
+  forEvery("places: LA written as the city before California, and East LA, West LA, South LA and LA County, read as their names written out", [
+    ["LA, CA", "Los Angeles, CA"], ["L.A., California", "Los Angeles, CA"], ["LA, California 90012", "Los Angeles, CA 90012"], ["East LA", "East Los Angeles, CA"], ["East L.A.", "East Los Angeles, CA"],
+    ["West LA", "West Los Angeles, Los Angeles, CA"], ["South LA", "South Los Angeles, Los Angeles, CA"], ["LA County", "Los Angeles County, CA"], ["East LA, CA", "East Los Angeles, CA"]] as const,
+    ([x, canon]) => (reads(x) === reads(canon) && !placesOf(x).includes("LOU")) || `${x} -> ${reads(x)}, not ${reads(canon)}`);
+  forEvery("places: a name with \"La\" in it is no state and no city (Ooh La La, Cafe Ole La)", ["Ooh La La", "Cafe Ole La", "Tra La La Bakery"],
+    (l) => (!placesOf(l).includes("LOU") && !placesOf(l).includes("LA") && stateOf(l) === undefined) || `${l} -> ${placesOf(l).join(" ")} | ${stateOf(l)}`);
 }
 
 // A count of days said at its edges, 2026-12-09: check_stores said "(0 days ago)" for a permit that expired today, the

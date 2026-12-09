@@ -1090,8 +1090,10 @@ function inNYC(w: string, ny: boolean): boolean {
   if (NYC.test(w) || /\bnew york,?\s*(ny|new york)\b/.test(w)) return true;
   return /\b(10[0-4]\d\d|11[1-4]\d\d|116\d\d|1100[45])(-\d{4})?\b/.test(w) || NYC_HOOD.test(w);
 }
-/** Los Angeles by name: "LA" alone, before a comma or one of the words said of the city ("LA County", "the LA area"). */
-const LA_SAID = /los angeles|洛杉矶|\bla\b(?![\s-]+(?!(county|area|based|metro|region)\b)[a-z\u00c0-\u024f])/;
+/** Los Angeles by name: "LA" alone, before a comma or one of the words said of the city ("LA County", "the LA area"). After
+ *  another name with no comma it is a state's code, not the city: until the 2026-12-09 16:40 bug hunt "Shreveport LA" and
+ *  "Metairie LA" took the City of Los Angeles's steps (src/forms/usplace.ts, losAngelesSaid, reads the Los Angeles ones). */
+const LA_SAID = /los angeles|洛杉矶|(?:^|[,(]\s*|\b(?:in|at|near|the|of|from|to|around|downtown|greater|metro)\s+)la\b(?![\s-]+(?!(county|area|based|metro|region)\b)[a-z\u00c0-\u024f])/;
 /** Places in unincorporated Clark County, Nevada (licensed by the county, not a city): the Strip and the towns around it. */
 const CLARK_UNINCORPORATED = /\b(paradise|spring valley|enterprise|winchester|sunrise manor|whitney|summerlin south|unincorporated clark|las vegas (blvd|boulevard) s(outh)?|the strip)\b|拉斯维加斯大道/;
 /** Where it is: the jurisdictions whose forms apply, at home and abroad. */
