@@ -19,7 +19,7 @@ for (const r of roots) if (!existsSync(r)) { console.error(`test:leak: ${r}/ is 
 
 /* ------------------------------ what to look for ------------------------------ */
 
-const SERVER_ONLY_SOURCES = ["src/live.ts", "src/harness.ts", "src/serverRun.ts", "src/filingPlaybooks/index.ts", "supabase/functions/agent/index.ts"];
+const SERVER_ONLY_SOURCES = ["src/live.ts", "src/harness.ts", "src/serverRun.ts", "src/prompt/learned.ts", "src/filingPlaybooks/index.ts", "supabase/functions/agent/index.ts"];
 /** Prose that may legitimately appear in both: shown to the person by the app itself (kept short and listed). */
 const SHARED_PROSE = [
   /^I ran out of steps before finishing everything/,
@@ -50,7 +50,7 @@ function prose(src) {
 /** Prose the app or the website shows the person itself (an approval card's text, a plan's note): written in a
  *  browser-side module or a site page too, so it's interface copy, not instructions. */
 const shown = new Set();
-const SERVER_ONLY_PATH = /^src\/(live|harness|serverRun|held|localAgent|nextPath)\.ts$|^src\/(filingPlaybooks|server)\//;
+const SERVER_ONLY_PATH = /^src\/(live|harness|serverRun|held|localAgent|nextPath)\.ts$|^src\/(filingPlaybooks|server|prompt)\//;
 const each = (d, f) => { if (!existsSync(d)) return; for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) each(p, f); else f(p); } };
 each("src", p => { if (/\.(ts|tsx)$/.test(p) && !SERVER_ONLY_PATH.test(p.replace(/\\/g, "/"))) for (const x of literals(readFileSync(p, "utf8"))) if (x.length >= 40) shown.add(x); });
 // The site's pages are read one at a time. (Until 2026-12-01 every page was joined into one string; with 8,944 guide

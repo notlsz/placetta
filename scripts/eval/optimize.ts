@@ -1,9 +1,11 @@
 /* The reflective prompt optimizer: GEPA (Agrawal et al., ICLR 2026 oral; github.com/gepa-ai/gepa, MIT), run on
    Odelia's own live evaluation (scripts/live-eval.ts). docs/SELF-IMPROVEMENT.md, gap 3.
 
-   What it changes: one text, an addendum to the server's system prompt (live-eval's `--variant prompt:<file>`). It
-   never edits the prompt in the code and never ships anything: it writes the candidates and a report, and a person
-   reads the best one and merges it like any other change, after `npm run eval:live -- --variant prompt:<best>` agrees.
+   What it changes: one text, the rules Odelia learned (src/prompt/learned.ts, which follow her instructions on the
+   server). It starts from the ones live, tries each candidate in their place (live-eval's `--learned <file>`), and
+   never ships anything: with --write-learned it rewrites that one file when a candidate beats the live rules on the
+   scenarios it never read, and the Optimize workflow (.github/workflows/optimize.yml) proposes it as a pull request
+   that a person reads and merges, or doesn't.
 
    How, as in GEPA:
      1. Score the seed (the empty addendum, or --seed <file>) on every scenario: 1 for a pass, else the share of its
@@ -21,10 +23,14 @@
    and data rules (callModel), and no key is printed: live-eval scrubs what it writes, and this writes only its texts.
 
      npm run eval:optimize -- --dry                    the whole loop on live-eval's scripted model, no key
-     npm run eval:optimize -- --rounds 8 --minibatch 4 --budget 15 [--holdout 0.3] [--only map] [--seed docs/prompt-extra.md]
+     npm run eval:optimize -- --rounds 8 --minibatch 4 --budget 15 [--holdout 0.3] [--only map] [--seed file.md]
+                              [--if-keys: skip cleanly when no model key is set] [--write-learned]
 
    Writes docs/eval-history/optimize/<date>/: cand-<n>.md (each addendum), report.md, scores.json. */
 import { spawnSync } from "node:child_process";
+import { LEARNED, learnedSource } from "../../src/prompt/learned";
+import { canConverse, PROVIDER_KEYS } from "../../supabase/functions/_shared/llm";
+import { skipped } from "./skipped";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -214,6 +220,12 @@ const flag = (k: string) => args.includes(`--${k}`);
 
 async function main() {
   const dry = flag("dry"), only = opt("only", "");
+  if (!dry && !canConverse((k) => process.env[k])) {
+    // --if-keys: the Optimize workflow skips cleanly before the founder adds a model key, like the live evaluation
+    if (flag("if-keys")) { skipped("Prompt optimizer", `Skipped: no model key is set (${Object.values(PROVIDER_KEYS).join(", ")}). Nothing ran and nothing was written.`); return; }
+    console.error(`No model key here can run Odelia. Set one of: ${Object.values(PROVIDER_KEYS).join(", ")} (a Gemini key needs GEMINI_PAID=1). Or prove the loop with --dry.`);
+    process.exitCode = 2; return;
+  }
   const day = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
   const out = resolve(ROOT, opt("out", `docs/eval-history/optimize/${day}${dry ? "-dry" : ""}`));
   mkdirSync(out, { recursive: true });
@@ -225,7 +237,7 @@ async function main() {
       const n = calls++, file = join(tmp, `cand-${n}.md`), json = join(tmp, `score-${n}.json`);
       writeFileSync(file, text || " ");
       const pick = ids.length ? ids.join(",") : only;
-      const r = spawnSync(process.execPath, ["scripts/live-eval.mjs", "--variant", `prompt:${file}`, "--json", json, "--out", join(tmp, `eval-${n}.md`), "--no-history",
+      const r = spawnSync(process.execPath, ["scripts/live-eval.mjs", "--learned", file, "--json", json, "--out", join(tmp, `eval-${n}.md`), "--no-history",
         ...(dry ? ["--dry"] : []), ...(pick ? ["--only", pick] : [])], { cwd: ROOT, stdio: ["ignore", "ignore", "inherit"], env: process.env, timeout: 60 * 60 * 1000 });
       if (!existsSync(json)) throw new Error(`live-eval wrote no scorecard (exit ${r.status})`);
       return (JSON.parse(readFileSync(json, "utf8")) as { outcomes: Outcome[] }).outcomes;
@@ -240,7 +252,8 @@ async function main() {
     },
     log: (l) => console.log(l),
   };
-  const seed = opt("seed", "") ? readFileSync(resolve(ROOT, opt("seed", "")), "utf8") : "";
+  // the rules live now are where it starts (src/prompt/learned.ts), unless a seed file is given
+  const seed = opt("seed", "") ? readFileSync(resolve(ROOT, opt("seed", "")), "utf8") : LEARNED;
   const r = await optimize(io, { seed, rounds: Number(opt("rounds", dry ? "2" : "6")) || 6, minibatch: Number(opt("minibatch", "4")) || 4,
     budget: Number(opt("budget", "15")) || 15, rnd: rng(Number(opt("seed-rng", "7")) || 7), dry, holdout: Number(opt("holdout", "0.3")) });
   for (const c of r.pool) writeFileSync(join(out, `cand-${c.n}.md`), c.text + "\n");
@@ -252,8 +265,16 @@ async function main() {
     r.sets.pareto === r.sets.feedback ? "All scenarios were used both to learn and to choose (too few to keep some back)." : `Rewrites learned from ${r.sets.feedback.length} scenarios; candidates were chosen on the other ${r.sets.pareto.length}, which no rewrite read.`, "",
     "| Candidate | From | Passed | Mean, all | Mean, kept back |", "|---|---|---|---|---|",
     ...r.pool.map(c => `| ${c.n}${c === r.best ? " (best)" : ""} | ${c.parent ?? "seed"} | ${Object.values(c.scores).filter(s => s >= 1).length}/${Object.keys(c.scores).length} | ${avg(c).toFixed(3)} | ${avg(c, r.sets.pareto).toFixed(3)} |`), "",
-    r.best.n === 0 ? "No rewrite beat the seed." : `The best addendum is \`${rel(join(out, `cand-${r.best.n}.md`))}\`. Check it with \`npm run eval:live -- --variant prompt:${rel(join(out, `cand-${r.best.n}.md`))} --trials 3\`, read every line, then merge it by hand. Nothing here changed Odelia.`, "",
+    r.best.n === 0 ? "No rewrite beat the seed." : `The best rules are \`${rel(join(out, `cand-${r.best.n}.md`))}\`. Check them with \`npm run eval:live -- --learned ${rel(join(out, `cand-${r.best.n}.md`))} --trials 3\` and read every line; with --write-learned they go into src/prompt/learned.ts for a pull request. Nothing here changed Odelia.`, "",
   ].join("\n"));
+  // --write-learned: the winner goes into src/prompt/learned.ts only when it beat the live rules on the scenarios kept back
+  const won = r.best.n !== 0 && avg(r.best, r.sets.pareto) > avg(r.pool[0]!, r.sets.pareto) + 1e-9;
+  if (flag("write-learned") && won && !dry) {
+    const file = resolve(ROOT, "src/prompt/learned.ts");
+    writeFileSync(file, learnedSource(readFileSync(file, "utf8"), r.best.text));
+    console.log(`wrote the winning rules to ${rel(file)}: ${avg(r.pool[0]!, r.sets.pareto).toFixed(3)} -> ${avg(r.best, r.sets.pareto).toFixed(3)} on the scenarios kept back`);
+  } else if (flag("write-learned")) console.log(won ? "dry run: nothing written" : "no candidate beat the live rules on the scenarios kept back: nothing written");
+  if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, readFileSync(join(out, "report.md"), "utf8"), { flag: "a" });
   console.log(`\nbest: candidate ${r.best.n} (mean ${avg(r.best).toFixed(3)}); report in ${rel(out)}/report.md`);
 }
 
