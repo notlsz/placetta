@@ -9,7 +9,7 @@ import { useApp } from "./ctx";
 import { I } from "./ui";
 import { daysFromNow, fmtDay } from "./time";
 import type { Store, TradeItem } from "./model";
-import { BOX, COUNTRIES, cluster, locate, type Point } from "./geo/places";
+import { BOX, COUNTRIES, cityName, cluster, locate, type Point } from "./geo/places";
 import { CONFLICTS, EMBARGO } from "./geo/world";
 import "./worldmap.css";
 
@@ -208,13 +208,13 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
           <button key={r.t.id} type="button" className={"wm-m m-ship" + (sel?.kind === "trade" && sel.item.id === r.t.id ? " on" : "")} style={spot(p)} onClick={() => setSel({ kind: "trade", at: { ...p, cc: "" }, item: r.t })} aria-label={b(r.t.name)}><i aria-hidden="true" /></button>
         ); })}
         {on.stores && marks.filter(m => inFrame(m.at)).map(m => {
-          const opening = m.items.some(x => x.s.stage !== "open"), label = m.items.length === 1 ? b(m.items[0].s.name) : `${m.at.city ?? cname(m.at.cc, "")}: ${m.items.length}`;
+          const opening = m.items.some(x => x.s.stage !== "open"), city = m.at.city ? cityName(m.at.city, zh) : undefined, label = m.items.length === 1 ? b(m.items[0].s.name) : `${city ?? cname(m.at.cc, "")}: ${m.items.length}`;
           // the marker in the state that asks the most of the owner (src/standing.ts): amber when something waits on them
           const state = worstOf(m.items.map(x => storeState(x.s, ws, today)));
           return (
             <button key={`${m.at.lat},${m.at.lng}`} type="button" className={"wm-m m-store" + (opening ? " opening" : "") + " s-" + state + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
               onClick={() => setSel({ kind: "stores", at: m.at, stores: m.items.map(x => x.s) })} aria-label={label}>
-              <i aria-hidden="true" />{m.items.length > 1 && <b>{m.items.length}</b>}{view.k > 2.2 && <span>{m.at.city ?? label}</span>}
+              <i aria-hidden="true" />{m.items.length > 1 && <b>{m.items.length}</b>}{view.k > 2.2 && <span>{city ?? label}</span>}
             </button>
           );
         })}
@@ -225,7 +225,7 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
         <aside ref={card} className={"wm-card" + (cardLeft ? " left" : "")} aria-live="polite">
           <button type="button" className="wm-x" onClick={() => setSel(null)} aria-label={zh ? "关闭" : "Close"}><I.x /></button>
           {sel.kind === "stores" && <>
-            <p className="wm-k">{sel.at.city ?? cname(sel.at.cc, "")}</p>
+            <p className="wm-k">{sel.at.city ? cityName(sel.at.city, zh) : cname(sel.at.cc, "")}</p>
             <ul className="wm-list">{sel.stores.map(s => (
               <li key={s.id}>
                 <span><b>{b(s.name)}</b><small>{s.stage === "open" ? (zh ? "已开业" : "Open") : s.projectedOpen || s.plannedOpen ? (zh ? `筹备中，预计 ${day(s.projectedOpen ?? s.plannedOpen!)}` : `Opening ${day(s.projectedOpen ?? s.plannedOpen!)}`) : zh ? "筹备中" : "Opening"}</small></span>

@@ -8,7 +8,9 @@
      (cd site && python3 -m http.server 5205)
    Then:
      npm run test:qa -- --sample http://localhost:5203/app/ --preview http://localhost:5204/app/ --site http://localhost:5205/
-   Leave out any of the three to skip it. Not in CI: it needs the servers above.
+   Leave out any of the three to skip it. Or --serve-sample, which builds the sample app and serves it itself:
+     npm run test:qa:sample   (the sample's flows, English and Chinese, 1280 and 390, without the click-everything pass;
+                               run every night in the flow walk, .github/workflows/flows-nightly.yml)
 
    Options: --out <dir> (screenshots and findings.json; default qa-out)  --widths 1280,390  --langs en,zh
             --only <flow name substrings, comma-separated>  --jobs 4 (browsers at once)  --no-crawl (skip the click-everything pass)
@@ -27,7 +29,10 @@
      step      a step of a flow that couldn't be done (the control wasn't there, or did nothing)
    Exits 1 when anything is found. */
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,7 +40,8 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
 const flag = k => args.includes("--" + k);
 const slash = u => (u ? u.replace(/\/?$/, "/") : u);
-const SAMPLE = slash(opt("sample", "")), PREVIEW = slash(opt("preview", "")), SITE = slash(opt("site", ""));
+let SAMPLE = slash(opt("sample", ""));
+const PREVIEW = slash(opt("preview", "")), SITE = slash(opt("site", ""));
 const OUT = resolve(opt("out", "qa-out"));
 const WIDTHS = opt("widths", "1280,390").split(",").map(Number);
 const LANGS = opt("langs", "en,zh").split(",");
@@ -44,10 +50,29 @@ const JOBS = Number(opt("jobs", "4"));
 const CRAWL = !flag("no-crawl");
 const SHOTS = flag("shots");
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
-if (!SAMPLE && !PREVIEW && !SITE) { console.error("Give at least one of --sample, --preview, --site (see the top of this file)."); process.exit(2); }
 
-const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(() =>
-  import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
+/* --serve-sample: build the sample app and serve it here, with the site's fonts, scripts and vendor files beside it as
+   production serves them, so the walk needs nothing started first (npm run test:qa:sample, in the nightly flow walk:
+   Dec 9, the walk had looked for a Stores list, a Home section and a first-visit tour that had all changed, for days,
+   because nothing ran it on its own). */
+if (flag("serve-sample") && !SAMPLE) {
+  const dir = mkdtempSync(join(tmpdir(), "placetta-qa-"));
+  console.log("Building the sample app ...");
+  const b = spawnSync("npx", ["vite", "build", "--mode", "sample", "--outDir", join(dir, "app"), "--emptyOutDir", "--logLevel", "error"], { stdio: "inherit", cwd: ROOT });
+  if (b.status !== 0 || !existsSync(join(dir, "app", "index.html"))) { console.error("qa-walk: the sample build failed"); process.exit(1); }
+  for (const f of ["fonts", "hant.js", "vendor"]) if (existsSync(join(ROOT, "site", f))) symlinkSync(join(ROOT, "site", f), join(dir, f));
+  const port = await new Promise(ok => { const s = createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
+  const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", dir], { stdio: "ignore" });
+  process.on("exit", () => { server.kill(); rmSync(dir, { recursive: true, force: true }); });
+  SAMPLE = `http://127.0.0.1:${port}/app/`;
+  for (let i = 0; i < 100; i++) { try { if ((await fetch(SAMPLE)).ok) break; } catch { /* not up yet */ } await new Promise(r => setTimeout(r, 100)); }
+}
+if (!SAMPLE && !PREVIEW && !SITE) { console.error("Give at least one of --sample, --preview, --site, or --serve-sample (see the top of this file)."); process.exit(2); }
+
+// Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core (what CI installs), then a global copy
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
+  .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
+  .catch(() => import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
 
 mkdirSync(OUT, { recursive: true });
 const FILES = join(OUT, "files");
@@ -83,7 +108,8 @@ function scan(o) {
   // the text on screen
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const CJK = /[㐀-鿿＀-￯　-〿]/;
-  const PEOPLE = ".cmt-b, .upd.k-mention .upd-b, .kv.data dd, dd > span, .langpick";
+  // a staff member's language is named in its own script too (src/StaffLang.tsx: "Español"), Dec 9
+  const PEOPLE = ".cmt-b, .upd.k-mention .upd-b, .kv.data dd, dd > span, .langpick, .staff-lang";
   const okEnglish = new RegExp(o.okEnglish || "^$", "i");
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const t = n.nodeValue.replace(/\s+/g, " ").trim();
@@ -99,10 +125,14 @@ function scan(o) {
     if (/[·•]/.test(t.replace(/•{2,}/g, ""))) add("dot", `separator dot in: ${t}`, el);
     // what people wrote (comments, a teammate's mention), the values a form carries to a US agency, and languages
     // named in their own script are theirs, not the interface's
-    if (zh && !CJK.test(t) && !el.closest(PEOPLE)) {
+    // and what the page itself marks as English (lang="en"): the agency's own sentence, quoted as it reads on its page
+    // (src/Drawer.tsx SourceQuote, Dec 9)
+    const marked = el.closest("[lang]");
+    const english = !!marked && marked !== document.documentElement && /^en\b/i.test(marked.getAttribute("lang") || "");
+    if (zh && !CJK.test(t) && !el.closest(PEOPLE) && !english) {
       // a whole English sentence (four or more words) where Chinese was expected; names, addresses, agencies, form
       // titles, file names and the like are allowed by okEnglish
-      const words = t.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+      const words = t.match(/\p{L}[\p{L}'’-]*/gu) || [];   // a word with an accent (Español) is one word
       if (words.length >= 4 && /[a-z]{3}/.test(t) && !/@|https?:|\.(pdf|png|jpe?g|zip|xlsx|docx|csv|txt|ics)\b/i.test(t) && !okEnglish.test(t)) add("english", t, el);
     }
   }
@@ -111,7 +141,7 @@ function scan(o) {
     if (!shown(el) || el.closest("[data-qa-skip]") || el.closest(PEOPLE)) continue;
     const t = (el.innerText || "").replace(/\s+/g, " ").trim();
     if (!t || CJK.test(t) || t.length < 3) continue;
-    const words = t.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+    const words = t.match(/\p{L}[\p{L}'’-]*/gu) || [];   // a word with an accent (Español) is one word
     if (words.length >= 2 && /[a-z]{3}/.test(t) && !okEnglish.test(t)) add("english", `control: ${t}`, el);
   }
   // aria labels and placeholders: undefined and friends, and English in Chinese
@@ -266,13 +296,16 @@ async function contextFor(combo, { tour = false, storage } = {}) {
 /** Errors the page raises, as findings of the flow. */
 function listen(page, w, combo) {
   const own = u => { try { return new URL(u).origin === w.origin; } catch { return false; } };
-  page.on("console", m => { if (m.type() === "error") void w.record("console", m.text().slice(0, 300), { shot: false }); });
+  // Vercel's own scripts (/_vercel/insights) exist only on Vercel: served from a folder they 404 on every page, and a
+  // finding on every page teaches its reader to skip findings (Dec 9)
+  const vercelOnly = u => /\/_vercel\//.test(u ?? "");
+  page.on("console", m => { if (m.type() === "error" && !vercelOnly(m.location()?.url)) void w.record("console", m.text().slice(0, 300), { shot: false }); });
   page.on("pageerror", e => void w.record("page", (e.message || String(e)).split("\n")[0].slice(0, 300), { where: (e.stack || "").split("\n").slice(1, 4).map(s => s.trim().replace(/https?:\/\/[^/]+/, "")).join(" ") }));
   page.on("requestfailed", r => {
     const err = r.failure()?.errorText ?? "";
     if (own(r.url()) && !/ERR_ABORTED/.test(err)) void w.record("network", `${r.method()} ${r.url().replace(w.origin, "")} failed: ${err}`, { shot: false });
   });
-  page.on("response", r => { if (own(r.url()) && r.status() >= 400) void w.record("network", `${r.request().method()} ${r.url().replace(w.origin, "")} answered ${r.status()}`, { shot: false }); });
+  page.on("response", r => { if (own(r.url()) && r.status() >= 400 && !vercelOnly(r.url())) void w.record("network", `${r.request().method()} ${r.url().replace(w.origin, "")} answered ${r.status()}`, { shot: false }); });
   page.on("dialog", d => { void d.dismiss().catch(() => {}); });
   page.on("popup", pop => { void pop.close().catch(() => {}); });
   if (combo.build !== "site") page.context().route(LIVE, route => { void w.record("live", `${route.request().method()} ${route.request().url().slice(0, 140)}`, { shot: false }); return route.abort(); }).catch(() => {});
@@ -480,8 +513,14 @@ flow("signup-one-line", ["preview"], async w => {
   const approve = p.locator("[role=dialog] .m-f .pill.ink, [role=dialog] footer .pill.ink").filter({ visible: true }).first();
   if (!(await w.expect(await approve.count(), "no Approve button in the EIN approval sheet"))) return;
   await approve.click(); await p.waitForTimeout(900);
-  await w.look("plans sheet");
-  await w.expect(await p.locator("[role=dialog].plans, .plans [role=dialog], [role=dialog]", { hasText: /plan|方案/i }).count(), "Approve didn't open the plans sheet");
+  await w.look("after Approve");
+  // The preview opens every workspace as paid (src/cloud/preview.ts paywall_status; /app/?paywall shows the paywall
+  // instead), so approving the first win files it, its card saved for the agency's decision (outcome pricing,
+  // docs/PRICING.md). The walk asked for the plans sheet here until Dec 9; an unpaid workspace meets the paywall first.
+  const started = await p.getByText(new RegExp(w.L("^Approved: |Filing now|Starting", "^已批准：|正在提交|即将开始"))).filter({ visible: true }).first()
+    .or(p.locator("[role=dialog]", { hasText: /plan|方案/i }).filter({ visible: true }).first()).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+  await w.look("filing started");
+  await w.expect(started, "Approve neither started the filing nor opened the plans sheet");
 });
 
 flow("signup-skip", ["preview"], async w => {
@@ -695,8 +734,9 @@ flow("home-sections", ["sample", "preview"], async w => {
   // one doesn't
   const chips = p.locator(".dock-chips button").filter({ visible: true });
   const nc = await chips.count();
-  if (w.combo.build === "preview") await w.expect(nc > 0, "no starter chips by the message box on a new workspace's Home");
-  else await w.expect(nc === 0, "starter chips on the sample's Home, which isn't new");
+  // a new workspace's first run has its one action on Home already, so no chips float over it (src/Composer.tsx, Dec 9:
+  // the walk still asked for them); the sample's busy workspace has none either. Any that show must answer.
+  if (w.combo.build === "sample") await w.expect(nc === 0, "starter chips on the sample's Home, which isn't new");
   for (let i = 0; i < nc; i++) {
     await w.go("");
     const fc = p.waitForEvent("filechooser", { timeout: 1500 }).catch(() => null);
@@ -708,6 +748,10 @@ flow("home-sections", ["sample", "preview"], async w => {
     await w.close();
   }
   await w.go("");
+  // Home is the simple Home (src/pages.tsx CLASSIC_HOME is off): the hello, the win, the one card, Next up and the cards
+  // beside it. Its More section (the replay, the plan's rows, the monthly numbers) is gone with the classic Home, and
+  // the walk looked for it from Dec 3 to Dec 9 and reported it missing on every run. With More back, the classic walk runs.
+  if (!(await p.locator("main .hm-more-b").filter({ visible: true }).count())) return simpleHome(w);
   if (w.combo.build === "sample") {
     // Odelia working: Watch how she did it (the replay)
     if (await w.tap(p.locator("main .lnk.watch"), { what: "Watch how she did it on Home" })) { await replay(w); }
@@ -759,6 +803,45 @@ flow("home-sections", ["sample", "preview"], async w => {
   }
 });
 
+/** The simple Home (Dec 9): the win's link opens the license it's about, "See the full list" goes to Licenses, the
+ *  working line lists what Odelia is doing and each row opens where it's kept, and each quick start (Renew, New license,
+ *  Get a visa, Trademark) opens its sheet or page. */
+async function simpleHome(w) {
+  const p = w.p;
+  await w.expect(await p.locator("main .hm-hello h1").filter({ visible: true }).count(), "Home has no headline");
+  if (await w.tap(p.locator("main .win-see"), { optional: true, what: "the win's link" })) {
+    await w.look("the win's license");
+    await w.expect(await w.dialogOpen(), "the win's link opened nothing");
+    await w.close();
+  }
+  await w.go("");
+  if (await w.tap(p.locator("main .hm-after .lnk"), { optional: true, what: "See the full list" })) {
+    await p.waitForTimeout(400); await w.look("the full list");
+    await w.expect(/\/permits\/?$/.test(new URL(p.url()).pathname), `"See the full list" went to ${new URL(p.url()).pathname}`);
+  }
+  await w.go("");
+  if (await w.tap(p.locator("main .hm-now-b"), { optional: true, what: "what Odelia is doing" })) {
+    await w.look("what Odelia is doing");
+    const items = p.locator("#hm-now-list li > button").filter({ visible: true });
+    const ni = await items.count();
+    if (w.combo.build === "sample") await w.expect(ni > 0, "the working line opened no list");
+    if (ni) { const before = p.url(); await items.first().click(); await p.waitForTimeout(500); await w.look("a working row opened");
+      await w.expect(p.url() !== before || (await w.dialogOpen()), "the working line's first row opened nothing"); await w.close(); }
+  }
+  await w.go("");
+  const starts = () => p.locator("main .hm-start button").filter({ visible: true });
+  const ns = await starts().count();
+  await w.expect(ns >= 4, `Home has ${ns} quick starts`);
+  for (let i = 0; i < ns; i++) {
+    await w.go("");
+    const b = starts().nth(i), label = (await b.innerText().catch(() => "")).trim(), before = p.url();
+    await b.scrollIntoViewIfNeeded().catch(() => {}); await b.click(); await p.waitForTimeout(600);
+    await w.look(`quick start: ${label}`);
+    await w.expect(p.url() !== before || (await w.dialogOpen()), `the quick start "${label}" opened nothing`);
+    await w.close();
+  }
+}
+
 async function replay(w) {
   const p = w.p;
   await p.waitForTimeout(500);
@@ -788,12 +871,12 @@ flow("permits", ["sample", "preview"], async w => {
     await w.go("permits" + (tab ? "/" + tab : ""));
     await w.look(`permits ${tab || "to do"}`);
     if (tab === "" || tab === "filed") {
-      // every license is one row with its name, time left and next step; the first row's button is there to press
-      // (Dec 9, round 2, src/LicenseLedger.tsx)
+      // every license is one row of the overview with its name, status, fee and next step; the first row's button is
+      // there to press (Dec 9, src/LicenseLedger.tsx)
       const rows = p.locator("main .lg-row").filter({ visible: true });
       await w.expect((await rows.count()) > 0, "the licenses page lists no license");
-      const bad = await rows.evaluateAll(rs => rs.filter(r => !r.querySelector(".lg-name b")?.textContent?.trim() || !r.querySelector(".lg-due")?.textContent?.trim() || !r.querySelector(".lg-next span")?.textContent?.trim()).length);
-      await w.expect(!bad, `${bad} license rows lack a name, a time left or a next step`);
+      const bad = await rows.evaluateAll(rs => rs.filter(r => !r.querySelector(".lg-name b")?.textContent?.trim() || !r.querySelector(".lg-st .st")?.textContent?.trim() || !r.querySelector(".lg-fee")?.textContent?.trim() || !r.querySelector(".lg-next span")?.textContent?.trim()).length);
+      await w.expect(!bad, `${bad} license rows lack a name, a status, a fee or a next step`);
       const go = p.locator("main .lg-lead .lg-go");
       if (await go.count()) await w.expect(await go.isEnabled(), "the licenses page's first step has no button to press");
     }
@@ -881,11 +964,11 @@ flow("stores", ["sample", "preview"], async w => {
   const p = w.p;
   await w.go("stores");
   await w.look("stores");
-  const n = await p.locator("main button.store").filter({ visible: true }).count();
+  const n = await p.locator("main button.store-row").filter({ visible: true }).count();
   if (w.combo.build === "sample") await w.expect(n >= 2, `Stores lists ${n} stores`);
   const openStore = async i => {
     await w.go("stores");
-    const s = p.locator("main button.store").filter({ visible: true }).nth(i);
+    const s = p.locator("main button.store-row").filter({ visible: true }).nth(i);
     await s.click(); await p.waitForTimeout(600);
   };
   for (let i = 0; i < n; i++) {
@@ -921,7 +1004,7 @@ flow("stores", ["sample", "preview"], async w => {
     await storeCheck(w, ".sc-body");
     if (await w.tap(new RegExp(w.L("Add these stores and gaps to my plan", "把这些门店和缺口加入计划")), { what: "Add these stores and gaps to my plan", wait: 900 })) {
       await w.look("stores added from the check");
-      await w.expect((await p.locator("main button.store").filter({ visible: true }).count()) > n, "the store check added no stores");
+      await w.expect((await p.locator("main button.store-row").filter({ visible: true }).count()) > n, "the store check added no stores");
     }
   }
   await w.go("stores");
@@ -1275,7 +1358,8 @@ flow("navigation", ["sample", "preview"], async w => {
   const p = w.p;
   await w.go("");
   if (!w.phone) {
-    if (await w.tap(".moreb", { what: "More" })) {
+    // the sidebar's More is off (src/App.tsx SIDE_MORE): its pages are in the list itself; with it on, it must open
+    if (await w.tap(".moreb", { optional: true, what: "More" })) {
       await w.look("more open");
       const rows = await p.locator(".nav .moreb ~ li a, .nav li.more-row a, .nav a.more-a").count();
       void rows;
@@ -1316,14 +1400,13 @@ flow("tour", ["sample", "preview"], async w => {
   const p = w.p;
   await p.evaluate(() => { try { localStorage.removeItem("placetta-tour-1"); } catch { /* blocked */ } }).catch(() => {});
   await w.go("", { tourOff: false });
-  // a new account's tour waits while the application filled at sign-up waits, so the first tap is Approve
-  if (w.combo.build === "preview" && await p.locator(".dtn, .appr", { hasText: /EIN|Employer Identification|雇主识别/ }).count()) {
-    await p.waitForTimeout(1500);
-    await w.expect(!(await p.locator(".tour").filter({ visible: true }).count()), "the tour opened over the first win waiting for approval");
-    await w.go("settings/help", { tourOff: false });
-    await w.tap(new RegExp("^" + w.L("Start", "开始") + "$"), { what: "Take the tour (Start)" });
-  }
-  if (!(await w.see(".tour", "the tour didn't start on a first visit", { timeout: 10000 }))) return;
+  // the tour no longer opens on its own (the founder, 2026-11-01, src/Walkthrough.tsx): a first visit shows the page,
+  // and Settings, Help, Take the tour opens it
+  await p.waitForTimeout(1500);
+  await w.expect(!(await p.locator(".tour").filter({ visible: true }).count()), "the tour opened by itself on a first visit");
+  await w.go("settings/help", { tourOff: false });
+  await w.tap(new RegExp("^" + w.L("Start", "开始") + "$"), { what: "Take the tour (Start)" });
+  if (!(await w.see(".tour", "Take the tour didn't start the tour", { timeout: 10000 }))) return;
   for (let i = 0; i < 6; i++) {
     await w.look(`tour step ${i + 1}`);
     const next = p.locator(".tour .sbtn.ink").filter({ visible: true });

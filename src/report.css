@@ -5,15 +5,22 @@
   --lr-ok-bg: #E4ECDB; --lr-ok: #3D5A27; --lr-mv-bg: #DCE7F3; --lr-mv: #2C5282; --lr-need-bg: #F7E1D6; --lr-need: #9C4221; --lr-td-bg: #EDEBE3; --lr-td: #5E5D59;
   --lr-head: "Newsreader", "Iowan Old Style", Georgia, "Noto Serif SC", "Songti SC", serif; --lr-head-w: 500; --lr-head-ls: -.02em;
   position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: var(--lr-bg); color: var(--lr-ink); outline: none; -webkit-overflow-scrolling: touch; }
-.lr-bar { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--lr-bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); }
-.lr-bar-in { max-width: 1040px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 10px; }
-.lr-bar-t { font-size: 15px; font-weight: 600; margin-right: 6px; color: var(--lr-ink); white-space: nowrap; }
+/* The bar: one line, every control 38px tall (the house field height) on the same centre line (the founder's alignment rule). Nearly opaque, so
+   the paper scrolling under it never reads through as ghost text. Nothing in it wraps. */
+.lr-bar { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--lr-bg) 94%, transparent); backdrop-filter: saturate(1.4) blur(20px); -webkit-backdrop-filter: saturate(1.4) blur(20px); }
+.lr-bar-in { max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; }
+.lr-bar-t { flex: none; font-size: 15px; font-weight: 600; margin-right: 4px; color: var(--lr-ink); white-space: nowrap; line-height: 38px; }
+.lr-loc { flex: 0 1 320px; min-width: 160px; }
+.lr-loc .sel.pk { height: 38px; font-size: 14px; }
+.lr-bar .seg.lr-langs { flex: none; flex-wrap: nowrap; overflow: visible; height: 38px; box-sizing: border-box; align-items: center; border-radius: 999px; }
+.lr-bar .seg.lr-langs button { height: 32px; padding: 0 13px; font-size: 13.5px; }
+.lr-root .lr-bar .pill.sm, .lr-dock .pill.sm { height: 38px; padding: 0 16px; font-size: 14px; }
+.lr-bar .icbtn.close { width: 38px; height: 38px; }
 .lr-gap { flex: 1 1 auto; }
 .lr-acts { display: inline-flex; align-items: center; gap: 8px; }
 .lr-langs button { white-space: nowrap; }
 .lr-bar .icbtn.close { margin-left: 2px; }
 .lr-bar .seg { margin: 0; padding: 3px; background: var(--lr-fill); box-shadow: none; }
-.lr-bar .seg button { padding: 5px 12px; font-size: 13px; }
 .lr-root .pill.quiet { background: var(--lr-fill); color: var(--lr-ink); box-shadow: none; }
 .lr-root .pill.ink { background: var(--lr-ink); }
 /* the two downloads: the same height, icon and words centered on one line */
@@ -33,7 +40,10 @@
 .lr-brand b { font-family: var(--lr-head); font-size: 22px; font-weight: var(--lr-head-w); color: var(--lr-ink); letter-spacing: -.01em; }
 .lr-brand .lr-zh { display: inline; margin-left: 8px; font-size: 1em; color: inherit; }
 .lr-brand > span { text-align: right; }
-.lr-head h1 { margin: 0; font-family: var(--lr-head); font-size: 68px; line-height: 1.02; font-weight: var(--lr-head-w); letter-spacing: -.025em; text-wrap: balance; }
+/* whose company, above a location's name: quiet, one line */
+.lr-co { margin: 0 0 14px; font-size: 15px; line-height: 1.4; color: var(--lr-ink3); }
+.lr-co .lr-zh { display: inline; margin-left: 8px; font-size: 1em; color: inherit; }
+.lr-head h1 { margin: 0; font-family: var(--lr-head); font-size: 60px; line-height: 1.02; font-weight: var(--lr-head-w); letter-spacing: -.025em; text-wrap: balance; }
 .lr-head h1 .lr-zh { font-family: var(--lr-head); font-size: .48em; margin-top: 12px; letter-spacing: 0; }
 .lr-meta { margin: 26px 0 0; display: flex; flex-wrap: wrap; gap: 6px 36px; }
 .lr-meta > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
@@ -58,6 +68,12 @@
 .lr-both .lr-figs dt { align-items: flex-start; } .lr-both .lr-figs dt .lr-sw { margin-top: 5px; }
 .lr-sw { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--lr-ink3); }
 .lr-sw.ok { background: var(--lr-ok); } .lr-sw.mv { background: var(--lr-mv); } .lr-sw.td { background: #C9C6B9; }
+/* every location's count, taken apart: name on the left, "approved of total" on the right, no rules between */
+.lr-parts { margin: 36px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.lr-parts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.lr-parts dt { min-width: 0; font-size: 16px; line-height: 1.45; color: var(--lr-ink); }
+.lr-parts dd { margin: 0; flex: none; font-size: 15px; line-height: 1.45; color: var(--lr-ink2); text-align: right; }
+.lr-parts .lr-zh { font-size: .9em; }
 .lr-lede { margin: 32px 0 0; font-size: 16px; line-height: 1.55; color: var(--lr-ink2); text-wrap: pretty; }
 
 /* each level: a serif heading with its count in the same face, then its licenses on the bare paper. A license is its
@@ -66,6 +82,8 @@
 .lr-lv { margin-top: 80px; }
 .lr-lv > h2 { display: flex; align-items: baseline; gap: 12px; margin: 0; font-family: var(--lr-head); font-size: 30px; line-height: 1.15; font-weight: var(--lr-head-w); letter-spacing: var(--lr-head-ls); color: var(--lr-ink); }
 .lr-lv > h2 > span { font-family: var(--lr-head); font-size: 22px; font-weight: 400; letter-spacing: 0; color: var(--lr-ink3); }
+.lr-sec-note { margin: 10px 0 0; max-width: 560px; font-size: 15px; line-height: 1.5; color: var(--lr-ink3); text-wrap: pretty; }
+.lr-sec-note .lr-zh { margin-top: 2px; }
 .lr-list { display: flex; flex-direction: column; gap: 34px; margin-top: 30px; }
 .lr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main chip" "main fee"; grid-template-rows: auto 1fr; gap: 8px 32px; align-items: start; break-inside: avoid; page-break-inside: avoid; }
 .lr-main { grid-area: main; min-width: 0; }
@@ -86,24 +104,32 @@
 .lr-foot p { margin: 0 0 8px; }
 
 /* a tablet's bar: the title and Close on the first line, the controls on the second */
-@media (max-width: 899px) {
-  .lr-bar-in { position: relative; flex-wrap: wrap; padding: 10px 20px; }
-  .lr-bar-t { flex: 1 1 100%; order: -2; line-height: 32px; }
-  .lr-bar .icbtn.close { position: absolute; top: 9px; right: 14px; }
+/* a tablet's bar: what this is, the downloads and Close on the first line; which location and which language on the
+   second (the gap breaks the line) */
+@media (max-width: 1023px) {
+  .lr-bar-in { flex-wrap: wrap; padding: 10px 20px 12px; row-gap: 10px; }
+  .lr-bar-t { order: -3; flex: 1 1 auto; }
+  .lr-acts { order: -2; }
+  .lr-bar .icbtn.close { order: -1; }
+  .lr-gap { order: 0; flex: 0 0 100%; height: 0; }
+  .lr-loc { order: 1; flex: 1 1 240px; }
+  .lr-bar .seg.lr-langs { order: 2; }
 }
 
 /* a phone: the bar is two lines (what this is, then which store and which language); the downloads sit at the thumb */
 @media (max-width: 720px) {
   .lr-bar-in { padding: 8px 16px 10px; gap: 8px; }
-  .lr-bar .icbtn.close { right: 10px; top: 7px; }
-  .lr-gap, .lr-acts { display: none; }
-  .lr-bar .select, .lr-bar select { flex: 1 1 0; min-width: 0; }
-  .lr-bar .seg button { padding: 5px 10px; }
+  .lr-acts { display: none; }
+  .lr-parts dt { font-size: 15px; } .lr-parts dd { font-size: 14px; }
+  .lr-loc { flex: 1 1 100%; min-width: 0; }
+  .lr-bar .seg.lr-langs { flex: 1 1 100%; justify-content: stretch; }
+  .lr-bar .seg.lr-langs button { flex: 1 1 0; justify-content: center; padding: 0 8px; }
   .lr-dock { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--lr-bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); }
-  .lr-dock .lr-dl { flex: 1 1 0; min-height: 44px; font-size: 15px; }
+  .lr-dock .lr-dl { flex: 1 1 0; min-height: 44px; height: 44px; font-size: 15px; }
   .lr-paper { padding: 28px 16px 48px; }
   .lr-brand { margin-bottom: 44px; }
-  .lr-head h1 { font-size: 44px; }
+  .lr-head h1 { font-size: 40px; }
+  .lr-co { font-size: 14px; margin-bottom: 10px; }
   .lr-meta { margin-top: 18px; }
   .lr-sum { margin-top: 44px; }
   .lr-big { font-size: 30px; }

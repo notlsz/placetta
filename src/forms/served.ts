@@ -1,0 +1,37 @@
+// Who a service firm serves, when its line names them beside the service: "Pharmacy consulting", "Restaurant accounting",
+// "Hotel cleaning service", "Bar law firm", "Daycare bookkeeping", 药房咨询, 餐厅代账, and, in the languages that put the
+// service first, "Consultoría para restaurantes", "Nettoyage d'hôtels", "Beratung für Apotheken", "Apothekenberatung".
+// Those words name its clients, not its own trade: a consultancy for pharmacies needs no pharmacy licence and an
+// accountant for restaurants no food manager. Until 2026-12-09 the plan read them as the firm's own (1,422 of 1,872 such
+// lines about a licensed trade took that trade's licence, and 141 of 238 about a food or drink business took its food or
+// liquor steps), since only "X for Y" and a few words before "consulting" were read as clients (CLIENTS,
+// src/forms/registry.ts). A line that joins two businesses keeps both: "Pharmacy and consulting", "Pharmacy with
+// consulting services", "Hotel, event planning". No imports: the trades, the sectors and the segment all read through it.
+
+/** The services whose clients a line can name before them (English, and the German words that read the same way). */
+const HEAD = String.raw`(?:consult(?:ing|ancy|ancies|ants?)|accounting|accountants?|bookkeep(?:ing|ers?)|billing|payroll|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|cpas?|law (?:firms?|offices?|practices?|group)|lawyers?|attorneys?|legal (?:services|counsel)|insurance|(?<!\b(?:dental|teeth|tooth|ear|facial|skin|colon|deep|dry)\s)cleaning|janitorial|web(?:site)? (?:design|development)|(?:it|tech|technology|computer) (?:services|support|solutions)|(?:software|app) development|marketing|advertising|seo|branding|public relations|pr (?:firms?|agency|agencies)|copywriting|social media(?: management)?|photograph(?:y|ers?)|videograph(?:y|ers?)|video production|graphic design|interior design|design (?:studios?|agency|agencies|firms?)|training|coaching|tutoring|recruit(?:ing|ment|ers?)|staffing|headhunt\w*|translation|interpret(?:ing|ers?)|compliance|licensing|audit(?:ing|ors?|s)?|apprais(?:als?|ers?|ing)|software|apps?|saas|beratung|buchhaltung|reinigung|schulung(?:en)?|versicherung(?:en)?|werbung|fotografie|kanzlei)`;
+/** What may follow the service and still be its name: "firm", "services", "agency", "LLC". */
+const TAIL = String.raw`(?:\s+(?:firms?|services?|company|companies|co\.?|agency|agencies|group|solutions|studios?|partners|associates|practice|office|center|centre|llc|l\.l\.c\.|inc\.?|ltd\.?|business|specialists?|experts?|professionals?|team|network|consultants?|programs?|academy|school|courses?))*`;
+const BEFORE = new RegExp(String.raw`^(.+?)\s+(${HEAD}${TAIL})[\s.,;:!]*$`, "i");
+/** The same in Chinese, where the service ends the line with no space: 药房咨询, 餐厅代账, 酒店保洁公司, 美甲培训. */
+const BEFORE_ZH = /^(.+?)(管理咨询(?:公司)?|咨询(?:公司|服务|顾问|机构)?|顾问(?:公司)?|会计(?:师事务所|事务所|公司|服务)?|代账(?:公司)?|代理记账(?:公司)?|记账(?:公司)?|财税(?:公司|服务)?|律师(?:事务所)?|律所|法律服务|保险(?:代理|经纪)?(?:公司)?|保洁(?:公司|服务)?|清洁(?:公司|服务)|营销(?:公司|策划)?|广告(?:公司)?|摄影(?:工作室)?|网站(?:设计|建设|开发)(?:公司)?|软件开发(?:公司)?|培训(?:机构|中心|学校|班)?|猎头(?:公司)?|翻译(?:公司)?)[\s。.]*$/;
+/** A German compound that ends on the service: "Apothekenberatung", "Hotelreinigung", "Gastronomieberatung". */
+const COMPOUND = /^(\p{L}{3,}?)(beratung|buchhaltung|reinigung|schulung|versicherung|werbung|fotografie)$/iu;
+/** The languages that name the service first and its clients after a word for "for" or "of": "Consultoría para
+ *  restaurantes", "Limpieza de hoteles", "Nettoyage d'hôtels", "Consulenza per ristoranti", "Beratung für Apotheken". */
+const AFTER = /^((?:consultor[ií]a|consultores|asesor[ií]a|asesores|contabilidad|contadores|limpieza|formaci[oó]n|capacitaci[oó]n|seguros|abogados?|marketing|publicidad|fotograf[ií]a|conseil|cabinet (?:de conseil|comptable|d'avocats)|comptabilit[eé]|expert-comptable|nettoyage|formation|assurances?|avocats?|publicit[eé]|consulenza|consulenti|contabilit[aà]|pulizi[ae]|formazione|assicurazioni|avvocat[oi]|studio legale|consultoria|contabilidade|limpeza|forma[cç][aã]o|advogados?|beratung|buchhaltung|reinigung|schulung(?:en)?|versicherung(?:en)?|werbung)(?:\s+[\p{L}-]+)?)\s+(?:para|de|del|de la|de los|de las|pour|des|du|d'|en|per|dei|delle|degli|da|dos|das|em|f[uü]r|von)\s*\S.*$/iu;
+/** Words that join two businesses, so that both are the firm's own. */
+const JOIN = /\b(?:and|with|plus|also|or|as well as|und|et|avec|mit|con|y)\b|[&+\/,;|]|和|及|与|兼|并|、|，|；/i;
+
+/** The service alone when the line names who it serves beside it; the line as it is otherwise. A business line is short:
+ *  a longer text (a question, a description) is left as it is, which also keeps the patterns' work small. */
+export function servedOut(what: string): string {
+  const w = (what || "").trim().replace(/\s+/g, " ");
+  if (w.length > 120 || /[?？]/.test(w)) return what;
+  // where it is, after the business ("in Houston, TX", ", Miami"), stays as it is
+  const at = w.search(/\s(?:in|at|near)\s|[,，(（]/i), core = at > 0 ? w.slice(0, at) : w, rest = at > 0 ? w.slice(at) : "";
+  const m = BEFORE.exec(core) ?? BEFORE_ZH.exec(core) ?? COMPOUND.exec(core);
+  if (m && !JOIN.test(m[1])) return m[2] + core.slice(core.trimEnd().length) + rest;
+  const a = AFTER.exec(w);
+  return a ? a[1] : what;
+}

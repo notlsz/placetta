@@ -454,8 +454,10 @@ function Fees({ a }: { a: Application }) {
         <div><dt>{t("th_takes")}</dt><dd>{b(a.est)}</dd></div>
         {a.renews && <div><dt>{t("k_renewal")}</dt><dd>{b(a.renews)}</dd></div>}
         {a.source.url && <div><dt>{t("source")}</dt><dd><a href={a.source.url} target="_blank" rel="noopener noreferrer">{a.source.label}<I.ext /></a></dd></div>}
-        {a.source.quote && <div><dt>{t("src_quote")}</dt><dd className="src-q">“{a.source.quote}”</dd></div>}
-        {a.source.quoteEn && <div><dt>{t("src_quote_en")}</dt><dd className="src-q">“{a.source.quoteEn}”</dd></div>}
+        {/* the agency's sentence as its page reads, marked in its language as SourceQuote marks it: a screen reader says
+            an English quote in English on the Chinese page (Dec 9) */}
+        {a.source.quote && <div><dt>{t("src_quote")}</dt><dd className="src-q" lang={a.source.quoteEn ? undefined : "en"}>“{a.source.quote}”</dd></div>}
+        {a.source.quoteEn && <div><dt>{t("src_quote_en")}</dt><dd className="src-q" lang="en">“{a.source.quoteEn}”</dd></div>}
         {a.specialist && <div><dt>{t("specialist")}</dt><dd>{b(a.specialist)}</dd></div>}
         {a.source.checked && <div><dt>{t("src_checked")}</dt><dd>{a.source.checked}</dd></div>}
       </dl>
