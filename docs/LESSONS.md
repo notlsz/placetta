@@ -6964,3 +6964,30 @@ alone lived in one reader, so sign-up and the plan disagreed with it.
   entry of every reader, and its property checks every reader at once against the same place written plainly.
 - Not covered yet: "the heart of Hollywood, LA" (a place's name inside longer words) stays Louisiana, and the registry
   read of a whole line ("Salon in Santa Monica, CA") misses the town's county steps, as it does with CA.
+
+## 2026-12-09: "Do I need a health permit for my restaurant in Santa Monica, CA?" was "not sure"
+
+**What happened.** Odelia's grounded answer (src/answer.ts) read a question that names its town and state as one place
+called "Do I need a health permit for my restaurant in Santa Monica", in no county. She said she wasn't sure, though
+for a store in Santa Monica she names LA County's health permit; "a building permit ... in Los Angeles, CA" missed the
+City's own. Of 2,328 such questions (582 towns, four asks), 356 were answered otherwise than for a store there. Worse,
+a town named for a place abroad took that country's forms: "register an LLC in Dublin, CA" was Ireland's, "Valencia,
+CA" Spain's, "Westminster, CA" the UK's, "Ontario, CA" Canada's. And "Do I need a seller's permit?" in 24 states
+(Georgia, Louisiana, Virginia, Wisconsin...) named the out-of-state company registration, because a state's
+"Certificate of Authority" matched the words New York uses for its sales tax certificate; in Mexico City it named the
+payroll tax. Arizona's transaction privilege tax, Hawaii's general excise tax, Rhode Island's retail sales permit and
+South Carolina's retail license weren't read as a seller's permit at all.
+
+**Why.** The answer took the whole question as its place when it named one, and the place readers are built for an
+address or a first line, not a sentence: the town's own words were never read on their own. The sales tax topic
+matched form names by words that mean something else in most states, and no check looked at what was answered.
+
+**Rules.**
+- A place stated at the end of a question ("in Santa Monica, CA?") is read on its own, as sign-up reads it; a question
+  answers as it would for a store there, and a property checks every known town that way with six asks.
+- A topic that matches forms by their names excludes the names that mean something else (an out-of-state company's
+  Certificate of Authority, a payroll-only registration), and a property checks what every state is answered with,
+  and that a state the library has a sales tax registration for gets it.
+- Not covered yet: a county named in a question ("in Los Angeles County, CA") is read as before, since the registry
+  still gives it the City of Los Angeles's forms; "Valencia, CA" is listed as unincorporated LA County, though most of
+  it has been part of the City of Santa Clarita since 1987.

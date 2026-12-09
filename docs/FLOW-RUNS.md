@@ -279,6 +279,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: Odelia answers "in Santa Monica, CA?" as for a store there, and a seller's permit with the sales tax form
+
+A bug hunt asked Odelia's grounded answers the questions people type, with the town named at the end ("Do I need a
+health permit for my restaurant in Santa Monica, CA?"). On main 1,972 of 2,328 (582 towns, four asks) answered as they
+do for a store there; the rest were "not sure" or named another country's forms ("register an LLC in Dublin, CA" was
+Ireland's, "Valencia, CA" Spain's, "Westminster, CA" the UK's, "Ontario, CA" Canada's). Now 2,328 of 2,328: the place a
+question states at its end is read on its own (src/answer.ts, placeSaid). On the way: "Do I need a seller's permit?"
+named the out-of-state company registration in 24 states and the payroll tax in Mexico City; now 45 of 51 (the states
+and DC) name the state's sales tax registration, was 21, and none names a wrong form; the other six are the five states
+with no sales tax and DC, which the library doesn't hold. Of 3,888 questions across 344 places and nine asks, the
+answers that changed all changed from wrong or unsure to the place's own forms, or from a wrong form to "not sure"
+(Baton Rouge's business license had been the City of Los Angeles's). 18 suites give the same results.
+
 ### 2026-12-09: "Salon in Hollywood, LA" is planned in Los Angeles, not Louisiana
 
 A bug hunt typed Los Angeles places the way people write them, with "LA". Every reader took "LA" as Louisiana:

@@ -2015,6 +2015,31 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([x, k]) => { const codes = placesOf(x), w = worldPlaces(x), got = stateCodes(codes); return (k === "IL" ? got.length === 1 && got[0] === "IL" : w.country?.code === k && !codes.includes("US") && !got.some(c => c !== k)) || `${x}: ${codes.join(",")} ${w.country?.code ?? "-"}`; });
 }
 
+// 2026-12-09: Odelia's grounded answer read a question that names its town and state ("Do I need a health permit for my
+// restaurant in Santa Monica, CA?") as one town called "Do I need ... in Santa Monica", in no county: "not sure" where a
+// store in Santa Monica got LA County's health permit (356 of 2,328 such questions answered otherwise than for a store there), and "in Dublin, CA", "Valencia, CA"
+// or "Westminster, CA" answered with Ireland's, Spain's or the UK's forms. And "a seller's permit" in 24 states named the
+// out-of-state company registration (a "Certificate of Authority"), in Mexico City the payroll tax.
+{
+  const today = "2026-12-09";
+  const cap = (s: string) => s.replace(/(^|[\s-])[a-z]/g, c => c.toUpperCase());
+  const towns = KNOWN_TOWNS.filter(t => /^[a-z .'-]+$/.test(t.en)).map(t => `${cap(t.en)}, ${t.state}`);
+  const ASKS: [string, string][] = [["Do I need a health permit for my restaurant", "?"], ["Do I need a business license for my salon", "?"], ["What permits do I need for my bakery", "?"], ["Do I need a building permit to open my cafe", ""], ["How do I register an LLC", "?"], ["Do I need a seller's permit to sell candles", "?"]];
+  const key = (g: ReturnType<typeof groundedAnswer>) => JSON.stringify([g?.forms ?? [], g?.sure ?? null]);
+  forEvery("answer: a question that names its town and state is answered as for a store there (\"...my restaurant in Santa Monica, CA?\" names LA County's health permit)",
+    towns.flatMap(t => ASKS.map(a => [t, a] as const)), ([t, [a, end]]) => {
+      const q = groundedAnswer(`${a} in ${t}${end}`, { today }), h = groundedAnswer(`${a}${end || "?"}`, { home: t, today });
+      return key(q) === key(h) || `${a} in ${t}${end}: ${key(q)}, for a store there ${key(h)}`; });
+  const SALES = /sales (and use )?tax|seller'?s permit|retail sales permit|retail license|general excise|transaction privilege/i;
+  const states = Object.keys(US_STATE_NAMES).map(n => cap(n));
+  forEvery("answer: a seller's permit or sales tax question is answered with the state's sales tax registration when the library has one, never an out-of-state company's or a payroll registration",
+    states.flatMap(st => ["Do I need a seller's permit?", "Do I need to register for sales tax?"].map(q => [st, q] as const)), ([st, q]) => {
+      const g = groundedAnswer(q, { home: st, today }), where = placesOf(st);
+      const has = FORMS.some(f => f.level === "state" && where.includes(f.where) && SALES.test(`${f.form} ${f.title.en}`) && !f.needs?.reference && f.proof && proofCurrent(f.proof, today));
+      const wrong = (g?.forms ?? []).map(id => FORMS.find(f => f.id === id)!).filter(f => /out-of-state|foreign/i.test(f.title.en) || (/certificate of authority/i.test(f.title.en) && !/sales/i.test(f.title.en)) || (/withholding|payroll|n[oó]minas/i.test(`${f.form} ${f.title.en}`) && !/sales|seller|retail|excise|privilege|gross receipts|combined/i.test(`${f.form} ${f.title.en}`)));
+      return (!wrong.length && (!has || !!g?.sure)) || `${st}: ${q} ${g?.sure ? g.forms.join(",") : "not sure"}${has ? " (the library has one)" : ""}`; });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
