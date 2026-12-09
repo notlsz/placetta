@@ -98,9 +98,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
-- Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read: 58 forms on 2026-12-05 ("每年更新。",
-  "有效期 5 年。", "每年续期；所有证书于 12 月 31 日到期。" and the like). Nothing shows, because the calendar reads the English
-  line first; teach the reader each shape with its property, a few shapes a run, until every form's two lines agree.
+- Renewal lines in Chinese that `renewalCycle` (src/renewal.ts) doesn't read the way it reads the English line: 41
+  forms on 2026-12-09, from 60 (three shapes taught that day: a term with its fee or verb, "每年续期（35 美元）。", "每年认证。",
+  "每两年续期一次（10 美元）。", "每 12 个月一次。"; "有效期 5 年。"; and the day every licence runs out, "每年续期；执照于 3 月 31 日
+  到期。"). Little shows, because the plan and the report read the English line and the calendar after an approval
+  reads it first (src/finish.ts falls back to the Chinese line only when the English one reads as nothing); teach the reader each shape with its
+  property, a few shapes a run, until every form's two lines agree. `test:lessons` fails if the count rises above 41;
+  lower the number there as shapes are taught. Left: "自签发之日起…" (from the issue date), "…日前缴费/续期" after "每年续期，"
+  (due by a day), "有效期为 1 月 1 日至 12 月 31 日" (runs to a day), and the single lines the property's failure would
+  list. Two of the 41 are English lines that read as nothing while the Chinese reads: ten Hong Kong food permits say
+  "1 year" / "有效期1年" (a bare term the English reader doesn't take; they are reference rows with no sentence from the
+  FEHD yet, so give them the sentence first, then the line "Valid for 1 year."; since the Chinese line reads now,
+  an approved one gets its renewal on the calendar a year after the approval, as South Carolina's below already did
+  by its Chinese line, while the plan projects none), and South Carolina's pesticide
+  registration says "Every year, before September 1." (not read: "before" a day isn't "by" it).
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
 - San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).

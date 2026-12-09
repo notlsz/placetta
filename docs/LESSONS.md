@@ -5557,3 +5557,31 @@ before the push.
 
 **Rule.** After `npm run guides`, run `npm run seo` (or `npm run seo:all`, which does both) and
 `node scripts/seo/build.mjs --check` before the commit; commit the sitemaps with scripts/guides-dates.json.
+
+## 2026-12-09: asked to check the stores, Odelia asked her questions and never said the permit had expired
+
+**What happened.** The production probe's store check failed twice running (December 8, 00:01 and 22:03 UTC). A
+two-store workspace whose Flushing food service permit expired ten days ago asks "Check every store we run against
+what its city requires, and tell me only what needs me." She ran check_stores, asked whether the business holds the
+items with no record (3 questions one night, 12 the other), and her whole reply was "I need 3 answers from you. They
+let me start the Flushing permit renewal..." The one thing that needed the owner, an expired permit, was never named
+or called expired.
+
+**Why.** Three instructions, each right alone. A reply is only the words after the last tool call (the working
+narration before a tool is dropped). ask_owner is a tool call, and what it answered with, the last thing she reads
+before writing, said only "Say in one sentence how many you need and what they unlock". So whatever she had found
+before asking was either written before the call and dropped, or never written, and the reply was the sentence about
+the questions. check_stores's "lead with what expired" was two tool calls back and lost to the nearer instruction.
+
+**The guards.** ask_owner's answer (`ASK_NOTE`, src/live.ts) now says the person reads only what is written from
+there: the finding first, by name, then the sentence about the questions; her standing instructions say asking never
+replaces the answer. check_stores hands back each expired item as one line ready to say ("Flushing: Food Service
+Establishment Permit expired on 2026-11-29 (10 days ago)") with the instruction to say it before anything else.
+`npm run test:agent` holds all three; the probe's own check, unchanged, is the proof on the production model.
+
+**Rules.**
+- The instruction a tool answers with is the nearest one to the reply. When a tool ends a turn's work (ask_owner, a
+  card going up), its answer must say what the reply still owes the person, never only its own part.
+- A question is never the whole answer when something was found: the finding is said first, by name and day.
+- When the probe fails on the same check twice, read the instructions the model had at that moment, in order, before
+  suspecting the model.

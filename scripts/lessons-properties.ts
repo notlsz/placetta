@@ -558,6 +558,28 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     forEvery("renewal rule: a yearly date reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].map(d => [mo, i + 1, d] as const)), ([mo, n, d]) => {
       const en = renewalCycle(`Every year by ${mo} ${d}.`), zh = renewalCycle(`每年 ${n} 月 ${d} 日前。`), zh2 = renewalCycle(`每年${n}月${d}日前续期`);
       return (JSON.stringify(en) === JSON.stringify({ month: n, day: d }) && JSON.stringify(zh) === JSON.stringify(en) && JSON.stringify(zh2) === JSON.stringify(en)) || `${mo} ${d}: ${JSON.stringify(en)} / ${JSON.stringify(zh)} / ${JSON.stringify(zh2)}`; });
+    // Dec 9: 60 forms' Chinese renewal lines read as no rule while their English lines read one ("每年续期（35 美元）。",
+    // "有效期 5 年。", "每年续期；执照于 3 月 31 日到期。"). Nothing showed, since the calendar reads the English line first, but a
+    // line that reads in one language only is one edit from a lost date. Three shapes read the same in both now.
+    {
+      const same = (en: string, zh: string, want?: string) => { const a = JSON.stringify(renewalCycle(en)), b = JSON.stringify(renewalCycle(zh)); return (a === b && (want === undefined || a === want)) || `${en} ${a} / ${zh} ${b}`; };
+      const ZH: Record<number, string> = { 2: "两", 3: "三", 4: "四", 5: "五", 10: "十" };
+      forEvery("renewal rule: a term reads the same in English and Chinese", [1, 2, 3, 4, 5, 10].flatMap(n => [
+        [n === 1 ? "Every year." : `Every ${n} years.`, n === 1 ? "每年续期。" : `每 ${n} 年续期一次。`, n],
+        ...(ZH[n] ? [[`Every ${n} years.`, `每${ZH[n]}年续期一次。`, n], [`Every ${n} years.`, `每${ZH[n]}年一次。`, n], [`Valid for ${n} years.`, `有效期${ZH[n]}年。`, n]] : []),
+        [`Valid for ${n} year${n === 1 ? "" : "s"}.`, `有效期 ${n} 年。`, n],
+        [n === 1 ? "Every year ($35)." : `Every ${n} years ($10).`, n === 1 ? "每年续期（35 美元）。" : `每 ${n} 年续期一次（10 美元）。`, n],
+        ...(n === 1 ? [["Certify every year.", "每年认证。", 1], ["Update every year.", "每年更新。", 1], ["Every 12 months.", "每 12 个月一次。", 1], ["Every 12 months.", "每 12 个月。", 1], ["Every year (registration).", "每年一次（登记）。", 1], ["Every year ($200).", "每年一次（200 美元）。", 1]] : []),
+      ] as [string, string, number][]), ([en, zh, n]) => same(en, zh, JSON.stringify({ months: n * 12 })));
+      forEvery("renewal rule: the day every licence runs out reads the same in English and Chinese", ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].flatMap((mo, i) => [1, 15, 28, 30, 31].flatMap(d => [
+        [`Every year; licenses expire ${mo} ${d}.`, `每年续期；执照于 ${i + 1} 月 ${d} 日到期。`, i + 1, d], [`Every year; the license expires ${mo} ${d}.`, `每年续期，执照于${i + 1}月${d}日到期。`, i + 1, d],
+        [`Every year; all receipts expire ${mo} ${d}, with renewal from July 1.`, `每年续期；所有收据于 ${i + 1} 月 ${d} 日到期，7 月 1 日起可续期。`, i + 1, d],
+      ] as [string, string, number, number][])), ([en, zh, n, d]) => same(en, zh, JSON.stringify({ month: n, day: d })));
+      forEvery("renewal rule: two days for two kinds of licence is no date, in either language", [["Every year: restaurant licenses expire December 31, others June 30.", "每年续期：餐厅执照于 12 月 31 日到期，其他执照于 6 月 30 日到期。"]], ([en, zh]) => same(en, zh, "null"));
+      // the forms whose two lines still read differently (docs/FLOW-RUNS.md, open work): lower the number as shapes are taught
+      const differ = FORMS.filter(f => f.renews?.en && JSON.stringify(renewalCycle(f.renews.en)) !== JSON.stringify(renewalCycle(f.renews.zh)));
+      forEvery("renewal rule: the forms whose English and Chinese lines read differently never grow past 41", [differ], d => d.length <= 41 || `${d.length}: ${d.map(f => f.id).join(", ")}`);
+    }
     // Dec 3: "make it also work in hong kong, macau, shenzhen, shanghai". Sign-up read a place only when it ended in a US
     // state, so the four could not start an account, "Macau, MO" was planned as a town in Missouri, and a 火鍋店 written
     // in Traditional characters was a shop with no food licence. Each place reads in English, Simplified and

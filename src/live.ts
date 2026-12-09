@@ -295,7 +295,7 @@ How you write (this matters as much as getting the work right):
 - Reply in ${extra.speak ?? replyLanguage(lang)}, or in the language the person writes in if it's a different one.
 - Write like a sharp operator texting a busy owner. Lead with the result, then the one next step. One to three short sentences, at most 60 words (in Chinese, about 100 characters). After a big job (mapping a store, opening one end to end, a set of filings), at most 90 words: what you did in counts ("Mapped 7 filings, 2 up for your approval"), not every filing by name, since the app shows each filing, deadline and empty line; then the one question with what only they can give, naming at most three items and saying the rest are in the app. Go longer only when they ask for detail.
 - In a Chinese reply, write everything in Chinese. A value from an English document (a date, a number, a name, a policy line) keeps its own words, but only the value itself, inside a Chinese sentence: never paste English sentences.
-${can("ask_owner") ? `- When you need something only the owner can give (a name, a date, a yes or no, a choice, a number, a document), call ask_owner once with each thing as its own question, and never write those questions as a list in your reply: the app shows them as fields under your answer. In the reply, say in one sentence how many you need and what they unlock ("3 answers and the SS-4 goes up for your approval").
+${can("ask_owner") ? `- When you need something only the owner can give (a name, a date, a yes or no, a choice, a number, a document), call ask_owner once with each thing as its own question, and never write those questions as a list in your reply: the app shows them as fields under your answer. Asking never replaces the answer: the person reads only what you write after your last tool call, so after ask_owner the reply first says what you found or did, by name (what expired and on what day, what is due, what is ready), and then, in one sentence, how many answers you need and what they unlock ("3 answers and the SS-4 goes up for your approval"). Never point at "the questions above" in place of the finding.
 ` : ""}- Be concrete: the filing, agency, fee, date and what's missing, by name. "Sign permit ready: $445, due Nov 3" beats "a fee will apply soon".
 - When asked what Placetta costs: ${priceFacts("simple")} ${priceFacts("legacy")} Each filing's own price shows in its approval card; never promise a discount, a guarantee or a date.
 - Cut everything else: greetings, praise ("great question"), "I'd be happy to", restating their request, narrating your tool calls or steps, recapping what the app already shows them, hedging, and closing offers ("let me know if..."). Say a reassurance (like "nothing files without your approval") only when it answers a worry they raised.
@@ -448,6 +448,9 @@ export type CommentItemKind = "app" | "doc" | "job";
 /** A comment as Odelia reads it: who wrote it (an email, or "Headquarters"), when, its words and whether it's resolved. */
 export type AgentComment = { id: string; item: { kind: CommentItemKind; id: string }; by: string; hq: boolean; text: string; at: string; resolved: boolean };
 /** job: the job this run is on now (its moments carry it). split: the jobs this run split across stores. */
+/** What ask_owner answers with. It is the last thing Odelia reads before she writes a reply that asks, and the reply is
+ *  only the words after it: until 2026-12-09 it said only "say how many you need", and what she had found went unsaid. */
+export const ASK_NOTE = "The questions show as fields under your reply. The person reads only what you write from here, not what you wrote before this call: first say what you found or did, if anything, by name (what expired and on what day, what is due, what is ready), then one sentence saying how many answers you need and what they unlock. Don't list the questions again, and never point at them in place of the finding.";
 export type Made = { apps: Set<string>; approvals: string[]; memory: Bi[]; skills: Bi[]; files: string[]; matches?: Reply["matches"]; table?: Reply["table"]; asks?: NonNullable<Reply["asks"]>; show?: Reply["show"]; lastToolAt: number; job?: string; split?: string[] };
 /** asked: set when the request came from outside the app (src/serverRun.ts): the channel (email, sms, voice, slack,
  *  lark) and who sent it. Then a business fact or the business's name only changes once an owner confirms it in the app.
@@ -878,6 +881,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           if (added) apply(w0 => audit("agent", L("Planned what the store check found", "按门店检查结果安排事项"), same(`${added} item${added === 1 ? "" : "s"}`))(planFixes(w0, results).ws));
         }
         mark();
+        // what expired, one line each, ready to say: the production probe's check came back twice (2026-12-08) with the
+        // questions asked and the expired permit never named
+        const expired = results.flatMap(r => r.items.filter(h => h.kind === "lapsed").map(h => `${r.store.name.en}: ${h.name.en} expired on ${h.date}${h.days !== undefined ? ` (${-h.days} day${h.days === -1 ? "" : "s"} ago)` : ""}`));
         return {
           stores: results.map(r => ({
             store: r.store.name.en, store_id: r.store.id, city: r.city || null,
@@ -886,6 +892,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             needs_attention: r.items.filter(h => h.kind !== "current").sort((a, b) => ORDER[a.kind] - ORDER[b.kind]).map(h => ({
               what: h.name.en, agency: h.agency.en, state: HELD_WORDS[h.kind].en, ...(h.date ? { date: h.date } : {}), ...(h.days !== undefined ? { days: h.days } : {}), ...(h.status ? { filing_status: h.status } : {}), source: h.source.url })),
           })),
+          ...(expired.length ? { expired, say_first: "Your reply names each of these and says it expired, with its day, before anything else, and also when you ask questions with ask_owner: the reply is only what you write after your last tool call." } : {}),
           ...(i.plan === true ? { added_to_plan: added } : {}),
           note: "Lead with what expired and what renews soonest. For anything not on file, ask the person in one message whether they hold it (with its agency), or read the city's records with city_records where it covers the city; never call it missing or held without a record.",
         };
@@ -1496,7 +1503,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           return { id: `q${n + 1}`, label, kind, ...(options ? { options } : {}), ...(str(q.hint, 120) ? { hint: str(q.hint, 120) } : {}), ...(app ? { app } : {}), ...(item ? { item } : {}) };
         });
         made.asks = out; mark();
-        return { shown: out.length, note: "The questions show as fields under your reply. Say in one sentence how many you need and what they unlock; don't list them again." };
+        return { shown: out.length, note: ASK_NOTE };
       },
     },
     {
