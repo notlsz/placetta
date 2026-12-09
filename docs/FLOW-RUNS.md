@@ -303,6 +303,15 @@ MO", "Paris, Texas", 中国香港, 圣地亚哥（智利）, "Bakery in Macau, M
 suites; a place is read as fast as before (two-part places, median of six runs: 709 µs the first time, 667 on main;
 211 µs again, 242 on main). Still planned in its name's country: a business at a US town no list holds, with no state
 ("Kabul Kabob House, Fairfax"); with its state it is right.
+### 2026-12-09: Home's approve and Settings on a phone walk end to end again
+
+Run by hand on the sample (English and Chinese, 390 and 1280), the QA walk's Home flow had been failing since Home
+became one card at a time on Dec 3: it looked for "See all" and a list of cards. It now brings the sign permit's card up
+with Later and Skip, confirms the line Odelia estimated (the sheet's Approve waits on it), approves, undoes on the
+countdown, approves again, sends now, and uploads from a document's card; all eight runs pass. On a phone, Settings'
+"Plan first" scrolled to just under the tab bar and the tap opened Odelia; the page's scroll area now stops what it
+scrolls to above the tab bar and the docked composer (docs/LESSONS.md, 2026-12-09). The walk's `--only` takes several
+flow names and fails when it walks none.
 
 ### 2026-12-09: 17 more big cities abroad named alone are planned in their country: "Brno" and "Sarajevo" aren't the US
 
@@ -448,8 +457,9 @@ The founder's own plan (a hot pot restaurant, 19 licenses, in Chinese): the EIN 
 had filled it in. Its one open row was "Company formed", a step waiting on the Articles of Organization (California
 LLC), which were not started and listed last of eleven under "Not started". Now the drawer says "The step before it:
 waits on the Articles of Organization (California LLC), not started yet" with a button to that step, the list shows the
-EIN as waiting, and the Licenses page opens on one step at a time, ranked by date, then what the opening needs, then a
-quick yes, then how many steps wait on each: the Articles come first ("5 steps wait on it"). Once the agency approves
+EIN as waiting, and the Licenses page lists every license on one line (its name, the time left, the next step), the
+owner's steps first, ranked by date, then what the opening needs, then a quick yes, then how many steps wait on each:
+the Articles come first ("5 steps wait on it"), and the EIN reads "Waits on the Articles of Organization". Once the agency approves
 the Articles, the next morning Odelia checks the EIN against the IRS's current requirements and puts it up for the
 owner's approval herself (the monitor's "unblocked" move, claimed once a week; nothing filed or paid). Held by
 `test:turn`, `test:agent` and `monitor/initiative_test.ts` (docs/LESSONS.md, 2026-12-09).
