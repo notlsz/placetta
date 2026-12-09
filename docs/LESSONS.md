@@ -5573,3 +5573,50 @@ fix of its proofChecks.json row found the older entry's row by its page.
 (`grep -rn "FEHB 197\|OSA_Guide" src/forms`). When it is there, point the line at it instead of adding another. No
 property holds this: one form number is shared by real sibling entries in nine places (Hong Kong's FEHB 95 restricted
 food permits, Vermont's BR-400 sales and withholding), so a duplicate can't be told from a sibling by its fields.
+## 2026-12-09: 97 of 102 foreign registrations never asked for the home state's paper, and some descriptions named one the state doesn't want
+
+**What happened.** A company registering in another state usually needs a certificate of existence or good standing
+from its home state, dated within 30 days to a year, and it takes days to order. Only 5 of the 102 state foreign
+registrations (New Jersey's, California's and Washington's) put it on the checklist, so the owner was first asked for it
+when the filing was ready to go, or never. Reading each state's own form, instructions or statute found 73 more that
+ask for a paper: most a certificate with an age limit (Delaware's within 6 months, Massachusetts's under 90 days,
+South Carolina's and New Mexico's within 30), Virginia an authenticated copy of the articles instead, Illinois's
+corporation its authenticated articles, Arizona's both, Oregon's only from a state that doesn't show status online.
+Sixteen ask for none: Texas, Kansas, Kentucky, New Hampshire's LLC and Nevada's corporation have the application
+itself state it; Pennsylvania's guide answers "No"; Georgia's LLC rule says it "does not have to file" one; Colorado's and Minnesota's statutes and Wisconsin's LLC form
+name none. Yet the
+default description of a foreign registration (src/forms/finish.ts, FOREIGN) said "with a certificate of good standing
+from its home jurisdiction" for Pennsylvania, Nevada, Colorado and Minnesota, which ask for none, and for Virginia,
+which wants the articles; Texas's LLC row said "with a certificate of existence". Arizona's corporation row named Form
+C030; the state's form is C018.
+
+**Why.** The foreign rows were written from each state's fee page and filing portal, which say what it costs and
+where to file, not what goes with it; the description was a default written once for all states; and nothing checked
+that a foreign registration said what it needs.
+
+**Fix.** src/forms/foreignStanding.ts gives each state's paper in English and Chinese with its age limit, the page it
+was read on and a quote of 25 words or fewer; the registry adds it to the form's list, and the filer's sheet names it
+for the seven rows that have one (Virginia, Maryland, DC, Delaware's two, New York's and Washington's corporations).
+STANDING_NONE records the sixteen with the page that says none; STANDING_UNREAD the eight whose page couldn't be read
+or doesn't say (Alabama, Montana, Ohio's LLC, Alaska's and New Hampshire's corporations, Nevada's LLC), with why.
+The default description names no paper; Texas's says the application states it; Arizona's names Form C018.
+
+**Rule.** A foreign registration names the paper its state's own page asks for, with its age limit, or is recorded as
+needing none or as unread with why. A description never names a paper the state's own page doesn't ask for.
+## 2026-12-09: the filer's tests hung 28 minutes on a Chromium that never started, and CI named no test
+
+**What happened.** On the push of PR 117's merge to main, CI's filer job printed its 285th result and then nothing
+until its 30-minute limit cancelled it. The same commit passed on its pull request, and about 1 run in 40 hangs this
+way. The next file in order, test/providers.test.ts, never reported, and the runner's cleanup found a Chromium and a
+test process still running.
+
+**Why.** providers.test.ts starts a Chromium for each mock browser session and waits 20 seconds for it to listen. When
+one didn't, the wait failed but the Chromium was only recorded after it answered, so nothing killed it; its stderr pipe
+kept the file's process alive, and the mock server's request was never answered. `node --test` had no per-test limit
+and waited for every file's process to exit, so a slow start on a busy runner became a silent half-hour hang. Run with
+a stand-in that never answers, the old code leaves the file running forever.
+
+**Rule.** A test that starts a process keeps it from the moment it starts, kills it (with its process group) on every
+failure, and closes its pipes. A mock server answers an error instead of leaving a request open. Every command that
+runs the filer's tests on a push sets `--test-timeout` and `--test-force-exit`, so a hang fails with the test's name
+and the job ends when the tests do.
