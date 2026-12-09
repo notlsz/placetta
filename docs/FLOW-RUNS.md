@@ -308,6 +308,14 @@ law firm lines had it). 744 lines in five cities and 6,180 in three plan as befo
 consulting, real estate and tutoring lines) that lose the permit, and 4 that name goods ("Tutoring supply") and gain
 California's. Not yet: consulting for a shop or a restaurant keeps the permit wherever its clients' goods might be sold,
 as it does in California; other states' registrations were not checked.
+### 2026-12-09: a business in Rhode Island or South Carolina gets the sales tax step once
+
+Every plan in Rhode Island and South Carolina listed the state's sales tax registration twice: the library's (Rhode
+Island's retail sales permit, South Carolina's retail license and withholding account) and a "We'll confirm" row for
+the same Department beside it, in 2,976 of 2,976 test plans (744 lines in Providence, Warwick, Charleston and
+Columbia). Now each is listed once, and the jurisdiction sweep catches a state's registration listed twice when the
+same agency files both rows (22 failures on the tree before, none after). Every other state's plans are unchanged.
+Not yet: Puerto Rico and the other territories list no sales tax step at all.
 
 ### 2026-12-09: a law firm's EIN application says legal services, not retail, and a marketing agency is no supermarket
 

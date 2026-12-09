@@ -241,7 +241,7 @@ const EU = new Set(["FR", "DE", "ES", "IT", "NL", "IE", "BE", "PT", "AT", "SE", 
 
 /** The registry forms that register the business for state sales tax, and those that also register it as an employer. */
 const TAX_FORMS = new Set(["md-cra", "hi-bb1", "ut-tax", "ny-dtf-17", "ca-cdtfa", "tx-ap201", "az-tpt", "il-tax", "ma-tax", "fl-dor", "dc-otr", "ga-tax", "pa-tax", "wa-bls", "nj-formation",
-  "nj-reg", "nv-tax", "va-tax", "co-tax", "mn-tax", "oh-vendor"]);
+  "nj-reg", "nv-tax", "va-tax", "co-tax", "mn-tax", "oh-vendor", "ri-tax-permit", "sc-dor-retail"]);
 // Colorado's sales tax registration doesn't open the unemployment account (CDLE does, co-ui); Washington's business
 // license does (ESD and L&I open theirs from it), as do Arizona's joint application and Pennsylvania's myPATH.
 const EMPLOYER_FORMS = new Set(["md-cra", "hi-ui", "ut-ui", "ny-dol-100", "ca-edd-de1", "tx-twc", "az-tpt", "wa-bls", "nj-formation",
@@ -251,6 +251,9 @@ const EMPLOYER_FORMS = new Set(["md-cra", "hi-ui", "ut-ui", "ny-dol-100", "ca-ed
 // Nebraska Department of Revenue"; the same for its unemployment account (Dec 5, the jurisdiction sweep). A form also
 // counts by what it is: a state's sales tax, seller's or business licence registration, a state's unemployment account,
 // a country's tax number, a food business's registration where the EU asks for one.
+// Rhode Island's "retail sales permit" and South Carolina's "retail license" are each state's sales tax registration in
+// other words; neither title says sales tax, so until Dec 9 every plan there listed it and, beside it, "Sales tax
+// permit: We'll confirm with" the same Department (jurisdiction sweep P3).
 const TAX_TITLE = /sales (and use )?tax|seller'?s permit|transaction privilege|general excise|vendor'?s licen[cs]e|business licen[cs]e and withholding|combined (business )?(tax )?registration|business tax registration/i;
 const NATIONAL_TAX_TITLE = /\btax (registration|number|id|identification|file number)|\bvat (number|registration)|\bgst registration|\bruc\b|\bcnpj\b|\brfc\b|partita iva|business number|\babn\b|\bnif\b|\bsiret\b|steuernummer|\butr\b/i;
 const EMPLOYER_TITLE = /unemployment|reemployment|employer (account|registration)/i;

@@ -113,7 +113,11 @@ const STOP = new Set(["the", "a", "an", "of", "for", "and", "or", "to", "with", 
   "licenses", "licences", "registration", "application", "form", "certificate", "local", "state", "city", "county", "national", "federal", "new", "business", "use", "account", "number"]);
 const words = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 2);
 /** A row's own words: no stop words, and none of the place's (two rows that both say "South Dakota" are not one step). */
-const core = (s: string, place: Set<string>) => words(s.replace(/:\s*We'll confirm with .*$/, "")).filter(w => !STOP.has(w) && !place.has(w));
+// a retail, seller's or vendor's licence is a sales tax licence in other words: Rhode Island's "retail sales permit" and
+// South Carolina's "retail license" are each state's sales tax registration (until Dec 9 each stood beside "Sales tax
+// permit: We'll confirm with" the same Department, and one shared word was too few to see it)
+const SALES = /^(?:retail|retailers?|sellers?|vendors?)$/;
+const core = (s: string, place: Set<string>) => words(s.replace(/:\s*We'll confirm with .*$/, "")).filter(w => !STOP.has(w) && !place.has(w)).map(w => SALES.test(w) ? "sales" : w);
 /** A plan review, a course or card, and a permit are three steps even where their words agree ("Food establishment plan
  *  review" and "Retail food establishment license"). */
 const stepKind = (name: string) => /plan (review|check)/i.test(name) ? "plan" : /manager|handler|training|course|card/i.test(name) ? "course" : "permit";
@@ -145,7 +149,9 @@ for (const p of todo) {
     const lib = f.hits.filter(h => h.id && !/^pv-g-/.test(h.id)), gen = f.hits.filter(h => !h.id || /^pv-g-/.test(h.id));
     for (const g of gen) for (const r of lib) {
       const a = core(g.name.en, placeWords), b = new Set(core(r.name.en, placeWords)), both = [...new Set(a.filter(w => b.has(w)))];
-      if (both.length >= 2 && stepKind(g.name.en) === stepKind(r.name.en)) fail("P3 twice", p.where, `"${g.name.en}" beside ${r.id} "${r.name.en}" (${both.join(", ")})`, k.what);
+      // two words in common, or one besides "tax" where the same agency files both (a Department of Revenue's
+      // withholding registration isn't its sales tax permit)
+      if ((both.length >= 2 || both.some(w => w !== "tax") && g.agency.en === r.agency.en) && stepKind(g.name.en) === stepKind(r.name.en)) fail("P3 twice", p.where, `"${g.name.en}" beside ${r.id} "${r.name.en}" (${both.join(", ")})`, k.what);
     }
     // P4: the sentence counts the list; claimed rows carry their page and quote; abstentions state no fee and no quote
     const claimed = f.hits.filter(h => !h.abstain), abst = f.hits.filter(h => h.abstain);
