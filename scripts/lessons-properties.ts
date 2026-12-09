@@ -49,6 +49,7 @@ import { SAMPLE, type Workspace } from "../src/model";
 import { verified } from "../supabase/functions/stripe-webhook/logic.ts";
 import { stampName } from "../src/Approved.tsx";
 import { masked } from "../src/fieldMask";
+import { officialSource } from "./eval/official";
 import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
 import { daysLeft, choices as appealChoices } from "../src/appeals/index";
@@ -209,6 +210,10 @@ await forAll("stripe: a signed event passes; any changed byte, wrong secret, old
 }, 300);
 
 // 2026-11-01: Odelia asked for the city and the business right after being told both
+// Dec 9: Los Angeles's Police Commission facts were quoted from lapdonline.org, the LAPD's own site, which the accuracy
+// eval's list of official hosts didn't hold; every suite the run ran passed and CI's test:accuracy went red. Every kind
+// fact is read on a page the eval counts as official, so a new agency host is added (with its evidence) in the same change.
+forEvery("kinds: every fact is quoted from a page the accuracy eval counts as official", KIND_FACTS, k => officialSource(k.proof.read) || `${k.id}: ${k.proof.read} is not on an official host (scripts/eval/official.ts)`);
 forEvery("intake: every city the first screen offers is read back from a sentence that names it", CITIES.flatMap(c => ["What do I need to open a shop in " + c + "?", "we're opening in " + c, c]), t => readLine(t).place !== "" || `no place read from "${t}"`);
 forEvery("intake: every kind of business the chips offer is read back from a sentence that names it", SELLS.flatMap(s => CITIES.slice(0, 6).map(c => `What do I need to open a ${s.en.toLowerCase()} shop in ${c}?`)), t => { const x = readLine(t); return (x.place !== "" && x.sell !== "") || `read ${show(x)} from "${t}"`; });
 forEvery("intake: every kind the reader knows names a chip", KINDS.map(k => k[1]), k => SELLS.some(s => s.en === k) || `"${k}" is not one of the chips`);
