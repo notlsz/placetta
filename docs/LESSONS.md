@@ -5632,3 +5632,26 @@ a stand-in that never answers, the old code leaves the file running forever.
 failure, and closes its pipes. A mock server answers an error instead of leaving a request open. Every command that
 runs the filer's tests on a push sets `--test-timeout` and `--test-force-exit`, so a hang fails with the test's name
 and the job ends when the tests do.
+
+## 2026-12-09: a note cited a page the re-read can't read, and the next re-read stopped the walk (caught before any push)
+
+**What happened.** The factory pass of December 8 added a note for foreign-owned buyers of land near a military
+installation (kind:us-cfius-land), citing the rule at federalregister.gov with `checked: "2026-12-08"`. That site
+answers a reader that isn't a person with a "Request Access" page, so the re-read's reader never saw the sentence:
+no reading stood in `src/forms/proofChecks.json`, the note showed nothing, and the first full re-read after it
+logged "sentence not on the fetched page" and failed `test:lessons` ("the committed log holds no sentence that
+wasn't found").
+
+**Why.** The sentence was read some other way and the entry's own `checked` day was typed in. Nothing asked for a
+reading by the reader that keeps every claim current, so a page that reader can't open went in unnoticed. Three
+other notes of the same pass had no reading either; they were readable and the next re-read found them.
+
+**The guards.** `test:lessons`: "re-read: every proof a form or a kind's note carries was found by the reader (its
+day is in proofChecks.json)". The note now cites the Government Publishing Office's copy of the same document
+(govinfo.gov, 89 FR 88128), where the reader finds the sentence.
+
+**Rules.**
+- A new proof is read with `scripts/eval/proof-read.py` (a one-entry list is enough) and its reading merged into
+  `proofChecks.json` and `proof-log.json` in the same commit. A `checked` day typed by hand is not a reading.
+- A Federal Register document is cited at govinfo.gov, never at federalregister.gov. A page that refuses the reader
+  is not worked around: cite the office's other copy that answers, or leave the row unclaimed.

@@ -18,6 +18,8 @@ import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FORMS } from "../src/forms/registry";
 import ROUTES from "../src/forms/filingRoutes.json";
+import PROOF_CHECKS from "../src/forms/proofChecks.json";
+import { KIND_FACTS } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
 import { US_STATE_CODES } from "../src/forms/usplace";
@@ -697,7 +699,10 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       // line in a log. A page the committed re-read (scripts/eval/proof-log.json) found gone is either found at its new
       // address before the commit, or named here with its open work in docs/FLOW-RUNS.md. The list only shrinks.
       {
-        const KNOWN_MOVED = ["tx-msgp"];
+        // (2026-12-09: the Estate Agents Authority's two rows are here for a day. Its whole site answered 404 behind a
+        // notice, "under system maintenance. Services will be resumed at 04:00pm on 09 Dec 2026"; nothing moved, and the
+        // property below takes them off the list at the first re-read that finds them.)
+        const KNOWN_MOVED = ["tx-msgp", "hk-eaa-company-licence", "hk-eaa-statement-of-particulars"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
@@ -706,6 +711,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // "not found" and their rows went quiet until a run rewrote them. A sentence the re-read doesn't find is
         // re-read at its page and rewritten, or its row stops claiming, before the log is committed.
         forEvery("re-read: the committed log holds no sentence that wasn't found", (log as { id: string; found?: boolean }[]).filter(e => e.found === false), e => `${e.id}: not found at its page; re-read the page and update the sentence, or stop the row claiming`);
+        // Dec 9: a note went in on the 8th citing federalregister.gov, which answers the re-read's reader with a "Request
+        // Access" page; no reading stood behind it, and the next re-read stopped the walk. A sentence goes in only after
+        // the reader found it: every proof a form or a kind's note carries has its day in the checks.
+        forEvery("re-read: every proof a form or a kind's note carries was found by the reader (its day is in proofChecks.json)",
+          [...FORMS.filter(f => f.proof).map(f => ({ id: f.id, ...f.proof! })), ...KIND_FACTS.map(k => ({ id: `kind:${k.id}`, ...k.proof }))],
+          e => !!(PROOF_CHECKS as Record<string, string>)[e.read + "\n" + e.quote] || `${e.id}: no reading of "${e.quote.slice(0, 60)}" at ${e.read}; read it with scripts/eval/proof-read.py and merge the reading before the commit`);
         // (a gone page answers 404 one run and 403 the next, so "still gone" is: still carried on its last-seen day)
         forEvery("moved pages: the named list only holds pages not read again since", KNOWN_MOVED, id =>
           log.some(e => e.id === id && /last seen/.test(e.note ?? "")) || `${id}: read again in scripts/eval/proof-log.json; take it off KNOWN_MOVED`);

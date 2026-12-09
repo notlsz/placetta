@@ -133,7 +133,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- One page answers "not found" and is named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
+- Hong Kong's Estate Agents Authority (2026-12-09): eaa.org.hk answered 404 on every page behind a notice on its home
+  page, "The EAA's website is currently under system maintenance. Services will be resumed at 04:00pm on 09 Dec 2026
+  (Wednesday)" (08:00 UTC). Its two rows (hk-eaa-company-licence, hk-eaa-statement-of-particulars) are carried on
+  2026-12-06, the day they were last read, and named in `KNOWN_MOVED`. The next re-read after that hour finds them at
+  the same address; take both off the list then (`test:lessons` fails until they are off).
+- The land review note for foreign-owned buyers (kind:us-cfius-land, added 2026-12-08) cited federalregister.gov, which
+  answers a reader that isn't a person with a "Request Access" page: not read there. The same document (89 FR 88128)
+  is on the Government Publishing Office's site, where the sentence was read on 2026-12-09, and the note cites that.
+  A Federal Register rule is cited at govinfo.gov from now on (docs/LESSONS.md, 2026-12-09).
+- Three pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
   found at its new address, one or two a run, and taken off the list. Open the site's home page first. Texas's
   stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
@@ -215,6 +224,26 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-09, the fixing task, first run of the day (00:49 UTC): no watch or walk issue open; CI on main was still
+  running on d9788fc (the run before it cancelled by the next push); 2 of 11 schedules late (the jurisdiction watch and
+  the log export, each last started 7.8 hours before; their checks ran here). The sweep held (470 places, 11 kinds,
+  5,170 plans, baseline met) and every suite of the walk passed. "Production probe failing" is open: its store check
+  failed twice on December 8 (00:01 and 22:03 UTC). Fixed: asked to check every store, Odelia asked whether the
+  business holds the items with no record and never said the Flushing food service permit had expired, because a
+  reply is only the words after the last tool call and ask_owner's answer told her only to say how many answers she
+  needs. ask_owner now says the finding comes first, check_stores hands back each expired item as a line to say, and
+  her instructions say asking never replaces the answer (docs/LESSONS.md, 2026-12-09; `test:agent` holds it; the
+  proof on the production model is tonight's probe, which this run cannot start). The proof re-read: 2,406 sources,
+  2,301 found with curl, none lost; 46 carried on their last-seen day, 3 of them behind a not-found page: Texas's
+  stormwater page still, and the Estate Agents Authority's two rows, whose whole site is down for maintenance until
+  08:00 UTC (named under open work for the next run). One sentence was not found: the land review note added on the
+  8th cited federalregister.gov, which refuses the reader; it now cites the Government Publishing Office's copy,
+  read today, and a new property fails any proof that goes in without a reading (docs/LESSONS.md, 2026-12-09). Four
+  notes of that pass got their first reading, so the furniture importer guides say them and 146 pages are re-dated.
+  Widened: Chinese renewal lines. Three shapes read as their English lines do (a term with its fee or verb, a
+  validity term, the day every licence runs out): 60 forms' two lines read differently, 41 now, held by
+  `test:lessons`. `npm run test:seo` runs out of memory at Node's default 2 GB heap in this session (10,444 guide
+  pages); it passes with 6 GB, as on CI's runner. Nothing new waits on the founder.
 - 2026-12-07, the fixing task, first run of the day (00:49 UTC): no watch or walk issue open; CI on main green
   (6b1dfbc); 1 of 11 schedules late (the heartbeat, last started 3.4 hours before; already under "Waiting on the
   founder"). "Production probe failing" is open from the 18:51 UTC probe (22 of 23): its check for "Odelia asks
