@@ -7818,3 +7818,21 @@ New Jersey and DC; Oklahoma and Wyoming, whose pages didn't settle it.
 - A fix that rests on what an agency's page says is made for every agency whose page says the same, in the same change:
   read the other states' pages before calling it done.
 - A state is left out of such a fix only with its reason written beside the list.
+## 2026-12-09: Settings offered 35 languages, and picking one changed only the language Odelia wrote in
+
+**What happened.** Settings > Language listed 35 languages. Picking Español, Deutsch or 日本語 changed Odelia's replies
+and kept every menu, page and button in English (src/langs.ts said so in a comment: "menus and pages show in English,
+or in Chinese"). To the founder, and to anyone who picks a language, a language picker that leaves the screens in
+English is broken. The website had only EN / 中文.
+
+**Why.** "Language" meant the agent's language to the code and the screens' language to the person. Nothing tested what
+a person sees after picking.
+
+**Rules.**
+- A choice is tested by what the person sees after it, not by the value it stores: `npm run test:locale` picks
+  languages on the website and in Settings and checks the screen.
+- The screens' words reach the other 32 languages through one path: the catalog of their English
+  (`scripts/i18n-catalog.mjs`), translated once per template and language and kept (`supabase/functions/i18n`), and
+  painted on screen by `site/locale.js`. A screen's English written outside B(en, zh), a `zh ? "…" : "…"` choice or JSX
+  text isn't in the catalog and stays English.
+- What a customer typed is never sent to be translated: the server takes catalog keys only.
