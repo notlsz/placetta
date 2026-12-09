@@ -7573,3 +7573,27 @@ wrap pretty.
 - A title or lede never ends on one word alone at 375, 768 or 1280. When a pass adds a title, it reads the last line at
   all three.
 - A number and the word it counts stay on one line: "8 requirements", "$240 million".
+## 2026-12-09: the seats fix turned the jurisdiction watch red on five counts, the mistake the food truck lesson named that morning
+
+**What happened.** "Seats decide the place of assembly permit" took the Fire Department's permit out of every San
+Francisco restaurant, tea shop, bar, bakery and café plan that doesn't say 50 people, on purpose and rightly (sf.gov
+asks for it "If 50 people or more will gather in your business at any time"). It did not lower those five counts in
+`scripts/eval/jurisdiction-baseline.json`, so the watch's coverage check failed on main from 17:48 UTC: 14 rows from
+an official page where 15 were recorded (17 for 18 for a bar). GitHub had not started the hourly watch since 17:09, so
+no issue opened; the fixing task's own run of the check found it three hours later. No plan was wrong.
+
+**Why.** The food truck lesson of the same morning wrote the rule ("a change that takes rows out of a plan on purpose
+runs the sweep with `--baseline` before the push") and gave it no check: its row in LESSONS-TESTS.md named the hourly
+watch, which runs after the merge. A rule that depends on someone remembering it was broken within twelve hours. CI
+could not simply run `--baseline`, since plans are made for today and a quote aging past 90 days would then fail an
+unrelated pull request.
+
+**The guard.** `scripts/jurisdiction-sweep.ts --removed` makes the plans for the day the baseline was recorded, so no
+quote has aged since and the only thing that can lower a count is the change itself. `npm run test:jurisdictions`
+runs it after the sweep, in CI and before every push; run against the baseline as it stood, it fails on exactly these
+five lines and names the file to lower. The five counts were lowered, each checked (a "120-seat restaurant" in San
+Francisco still lists 15, the permit among them), and thirteen territories the sweep has walked since the 7th were
+recorded at the 0 they list.
+
+**Rule.** A rule written into a lesson gets a check that runs before the merge, the same day. "The watch would catch
+it after" is a detector for production, never the test for a rule about what to do before a push.

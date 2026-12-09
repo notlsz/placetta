@@ -111,7 +111,7 @@
     "test:hero": "node scripts/hero-check.mjs",
     "test:invite": "node scripts/invite-link-check.mjs",
     "test:functions": "deno test -A supabase/functions",
-    "test:jurisdictions": "esbuild scripts/jurisdiction-sweep.ts --bundle --platform=node --format=esm --outfile=.jurisdiction-sweep.mjs '--external:*.pdf?inline' --log-level=error && node .jurisdiction-sweep.mjs; s=$?; rm -f .jurisdiction-sweep.mjs; exit $s",
+    "test:jurisdictions": "esbuild scripts/jurisdiction-sweep.ts --bundle --platform=node --format=esm --outfile=.jurisdiction-sweep.mjs '--external:*.pdf?inline' --log-level=error && node .jurisdiction-sweep.mjs && node .jurisdiction-sweep.mjs --removed; s=$?; rm -f .jurisdiction-sweep.mjs; exit $s",
     "test:edges": "esbuild scripts/edge-finder.ts --bundle --platform=node --format=esm --outfile=.edge-finder.mjs '--external:*.pdf?inline' --packages=external --jsx=automatic --log-level=error && node .edge-finder.mjs; s=$?; rm -f .edge-finder.mjs; exit $s"
   },
   "dependencies": {
