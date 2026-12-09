@@ -1701,7 +1701,16 @@ function renderCl(){
   fitCl();
   const pt = document.getElementById("partners"); if (pt) pt.hidden = !PROOF.partners;
   const ptg = document.getElementById("ptG"); if (ptg) ptg.hidden = !PROOF.partners;
+  // three partners show; TikTok, bp and Siemens open under See more (the founder, Dec 9)
+  const ptx = document.getElementById("ptX"); if (ptx) ptx.hidden = !PROOF.partners;
 }
+document.addEventListener("click", e => {
+  const b = e.target.closest("#ptMore"); if (!b) return;
+  const m = document.getElementById("ptM"); if (!m) return;
+  const open = m.hidden; m.hidden = !open; b.setAttribute("aria-expanded", String(open));
+  const l = b.querySelector("span"); l.dataset.i18n = open ? "pt97.less" : "pt97.more"; l.textContent = t(l.dataset.i18n);
+  if (!open) b.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
+});
 let tsK = 0, tsHold = false, tsVis = true;
 document.addEventListener("click", e => { const b = e.target.closest(".tsx"); if (!b) return; const t2 = document.querySelector(`.tstab[data-ts="${b.dataset.ts}"]`); if (t2) { t2.click(); document.getElementById("tsBar").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); } });
 function renderTsStrip(){
@@ -2591,8 +2600,8 @@ if (document.getElementById("mnApp")) {
   ["st-hero", "st-final"].forEach(id => document.getElementById(id)?.addEventListener("focus", () => mnIndex(), {once: true}));
 }
 // land10d: each partner card says what the partner does, once; the shared second sentence is gone
-Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people."});
-Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。"});
+Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people.", "pt97.th": "Partnered with TikTok.", "pt97.tp": "Odelia prepares the company, licenses and FDA filings a brand needs before its first sale on TikTok.", "pt97.bh": "Partnered with BP.", "pt97.bp": "bp supplies energy to homes, businesses and cities around the world.", "pt97.sh": "Partnered with Siemens.", "pt97.sp": "Siemens' technology runs factories, power grids, trains and hospitals around the world.", "pt97.more": "See more partners", "pt97.less": "See fewer partners"});
+Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。", "pt97.th": "携手 TikTok。", "pt97.tp": "品牌在 TikTok 卖出第一件商品之前所需的公司、执照和 FDA 申报，Odelia 都会准备好。", "pt97.bh": "携手英国石油。", "pt97.bp": "英国石油为世界各地的家庭、企业和城市供应能源。", "pt97.sh": "携手西门子。", "pt97.sp": "西门子的技术驱动着世界各地的工厂、电网、列车和医院。", "pt97.more": "查看更多合作伙伴", "pt97.less": "收起"});
 Object.assign(T.en, {"app.fin": "All 8 are approved. Your projected opening is March 2027. I track every renewal from here."});
 Object.assign(T.zh, {"app.fin": "8 项全部获批。预计 2027 年 3 月开业。此后的每一次续期，都由我来跟进。"});
 /* land15 (2026-12-03, the founder: "you should sell the dream to the buyer. buyers buy because they believe in the dream"):
