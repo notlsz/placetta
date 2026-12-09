@@ -59,6 +59,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   tobacco?: boolean; vapes?: boolean;   // sells cigarettes, cigars or other tobacco (a smoke shop, a cigar lounge, a hookah lounge), or e-cigarettes and vapor products (a vape shop): the state's tobacco or vapor retailer licence (src/forms/sectors.ts)
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
+  assembly?: boolean;   // enough seats, by its own words or records, for the city's place of assembly permit (src/plan/seats.ts ASSEMBLY_AT)
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
   services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
   home?: boolean;   // run from the owner's own home in the US (a home bakery, cottage food, a freelancer working from home): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
@@ -489,11 +490,11 @@ export const FORMS: OfficialForm[] = [
     url: "https://www.nyc.gov/site/buildings/property-or-business-owner/certificate-of-occupancy.page", info: "https://www.nyc.gov/site/buildings/property-or-business-owner/certificate-of-occupancy.page", fee: null, checked: "page", fields: [],
   },
   // a dining room for 75 or more (life-assembly): the Department of Buildings' own page, read through curl and again word
-  // for word by proof-read.py on 2026-12-09 (the autonomy builder, docs/AUTONOMY.md item 1). Reference only: a plan
-  // doesn't know the seat count, so it is said as a condition, never added as a step.
+  // for word by proof-read.py on 2026-12-09 (the autonomy builder, docs/AUTONOMY.md item 1). A step only when the words or
+  // the records say 75 seats or more (needs.assembly, src/plan/seats.ts); otherwise said as a condition.
   {
     id: "nyc-paco", form: "Place of Assembly Certificate of Operation (PACO, DOB NOW: Build)", title: B("Place of Assembly Certificate of Operation", "公共集会场所运营证（PACO）"),
-    agency: B("NYC Department of Buildings", "纽约市建筑局"), level: "city", where: "NYC", segments: ["restaurant"], needs: { reference: true }, method: "portal", order: 84,
+    agency: B("NYC Department of Buildings", "纽约市建筑局"), level: "city", where: "NYC", segments: ["restaurant"], needs: { assembly: true }, method: "portal", order: 84,
     how: B("A room where 75 or more members of the public gather indoors to eat or drink needs this certificate, applied for in DOB NOW: Build; the Department inspects before the first one, and within a year the Fire Department's annual Place of Assembly Permit follows.", "室内有 75 人或以上公众聚集用餐或饮酒的场所须取得此证书，在 DOB NOW: Build 申请；建筑局在首次签发前检查，一年内还须取得消防局每年一次的公共集会场所许可。"),
     url: "https://www.nyc.gov/site/buildings/industry/dob-now-build-resources-laa.page", info: NYC_PACO,
     fee: null, feeNote: B("Set by the Department of Buildings' fees for the filing.", "按建筑局的申请收费标准计算。"), checked: "page", fields: [],
@@ -836,7 +837,7 @@ for (const f of FORMS) if (COUNTY_OF_FORM[f.id]) f.where = COUNTY_OF_FORM[f.id];
    checks each one's words ("food truck:"). */
 export const FIXED_PREMISES = new Set([
   // the United States: the certificate of occupancy or use for the space, and approvals tied to a fixed place
-  "nyc-co", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co", "pal-occupancy", "rock-occupancy", "phx-co",
+  "nyc-co", "nyc-paco", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co", "pal-occupancy", "rock-occupancy", "phx-co",
   "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup",
   // Europe: a permit for the premises, a building permit or change of use, a planning permit for the use
   "nl-exploitatie", "nl-brand", "gb-business-rates", "ie-dub-planning", "ie-ork-planning", "de-muc-bau", "de-ham-bau", "at-vie-betriebsanlage", "at-grz-betriebsanlage",
@@ -856,7 +857,7 @@ for (const f of FORMS) if (FIXED_PREMISES.has(f.id) && !f.unless?.includes("mobi
  *  of Houston are required to obtain and display a Certificate of Occupancy". Abroad a business at home is registered by
  *  each country's own rules, so nothing there changes yet (docs/FLOW-RUNS.md, open work). test:lessons checks that this
  *  is every US step of FIXED_PREMISES. */
-export const HOME_LEFT_OUT = new Set(["nyc-co", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co",
+export const HOME_LEFT_OUT = new Set(["nyc-co", "nyc-paco", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co",
   "pal-occupancy", "rock-occupancy", "phx-co", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
 for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("home")) f.unless = [...(f.unless ?? []), "home"];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
