@@ -279,6 +279,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a daycare's EIN application says health care, a funeral home's says funeral services
+
+The same 19 licensed trades, read on the forms Odelia fills from the signup: every one went on as a retail store
+selling "Retail goods" with no NAICS code. In 8 US cities, all 528 plans checked Retail on line 16 of the IRS's SS-4
+and wrote "Retail goods" on line 17, so a daycare, a hotel, a mover and a funeral home applied for an EIN as shops,
+and New York's DOL-100 said "Retail trade" for each of the 66 New York plans. The SS-4's line 16 listed only 7 of the
+IRS's 12 boxes, so no right answer could be written for most of them. Now line 16 checks the box the IRS's
+instructions give each trade (read 2026-12-09: daycare is health care and social assistance, a special trade
+contractor construction, lodging accommodation and food services, a brokerage real estate, a mover transportation),
+and Other with the activity written beside it where the list names none (a funeral home, a vet, a staffing agency, a
+security company); line 17 says what it provides. 528 of 528 (112 had the right box before, and none the right line
+17). A NAICS code goes on Texas's, New York's, Illinois's (two forms) and Florida's registrations where the line says
+which industry it is, each with its 2022 title from SBA's 2022 list and 13 CFR 121.201: 210 lines filled, none
+before. "Car dealership", "General contractor" and "Medical clinic" get none, since each could be more than one.
+New York's DOL-100 now answers only where one of its four choices fits (18 of 66); the rest are left for the owner.
+
 ### 2026-12-09: a pharmacy, a gun shop, a daycare or a funeral home gets the licence for its trade
 
 A sweep asked what Odelia plans for 19 licensed trades (a pharmacy, a gun shop, a pawn shop, a car dealer, a daycare, a

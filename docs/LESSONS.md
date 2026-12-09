@@ -7123,3 +7123,26 @@ licences for a trade had no need to hang on.
 - Not covered yet: each state's own licence and form for each trade (read from its board's page), a firearms or
   ammunition maker's licence, cannabis, property management, each practitioner's own professional licence, and a
   trade's NAICS code and kind on the forms (each still reads as a retail store).
+
+## 2026-12-09: a daycare, a hotel or a funeral home applied for its EIN as a retail store
+
+**What happened.** The trades change (PR 163) gave 19 licensed trades their licences, and its own notes said what it
+left: each trade still went on the forms as a retail store. On the IRS's SS-4, all 528 trade plans in 8 US cities
+checked Retail on line 16 and wrote "Retail goods" on line 17; no state form got a NAICS code; New York's DOL-100
+said "Retail trade" for a daycare and a mover.
+
+**Why.** `kindOf` (src/plan/prefill.ts) knows food places, a few shops and the food plants, and gives everything else
+`RETAIL`, a kind that asserts things: Retail on the SS-4, "Retail goods" as what it sells, "Retail trade" on state
+forms. And the SS-4's line 16 listed 7 of the IRS's 12 boxes, so even a right kind had nothing to land on: a value
+not on a line's list is dropped (`prefill`), and the boxes the PDF fill already knew (src/forms/fill.ts) were
+unreachable.
+
+**Rules.**
+- A line with a fixed list carries the form's whole list, read from the form or its instructions, not the choices the
+  first business it was built for needed.
+- A fallback kind is a guess, so every value it writes is a guess too. When a new kind of business gets its steps,
+  check what the forms say it is, not only which forms it gets.
+- "Other" on the SS-4 takes the activity beside it (`Other: Funeral services`); a portal line whose Other has no place
+  for the activity is left for the owner.
+- Not covered yet: a services business that isn't one of the trades (a law firm, a consultancy) still reads as
+  retail on these forms; a gunsmith, a med spa and a hospice get the box but no NAICS code.

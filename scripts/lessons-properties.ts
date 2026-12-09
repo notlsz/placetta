@@ -61,6 +61,7 @@ import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { kindOf, prefill } from "../src/plan/prefill";
+import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
@@ -2207,6 +2208,45 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, c, id]) => { const ids = previewPlan(w, c).apps.map(a => a.official ?? a.id); return (ids.includes(id) && !ids.some(x => x.startsWith("pv-g-trade-"))) || `${w} @ ${c}: ${ids.filter(x => x === id || x.startsWith("pv-g-trade-")).join(",") || "neither"}`; });
   forEvery("trades: a supplier, maker, wholesaler, school, app or a namesake (pharmacy software, a dog daycare, a massage chair store, a glue gun store, a hotel bar, 烟酒店) gets no trade licence",
     NOT.flatMap(w => CITIES.map(c => [w, c] as const)), ([w, c]) => { const got = tradesIn(w, c); return !got.length || `${w} @ ${c}: ${[...new Set(got)].join(",")}`; });
+}
+
+// 2026-12-09: a pharmacy, a daycare or a funeral home went on the IRS's SS-4 and the states' forms as a retail store
+// selling "Retail goods", with no NAICS code. Each licensed trade now takes the IRS's own box for it (Other with the
+// activity written beside it where the IRS's list doesn't name it), and a NAICS code where the line says which industry
+// (src/plan/prefill.ts TRADE_KIND)
+{
+  const ss4 = (w: string, c = "Houston, TX") => prefill(previewPlan(w, c, undefined, { entity: "Sunrise Group LLC", today: "2026-12-09" }).apps,
+    { what: w, where: c, legal: "Sunrise Group LLC", owner: "Ana Lopez", today: "2026-12-09" }).apps;
+  const BOX: Record<string, number> = { health: 0, construction: 2, transport: 4, accommodation: 5, retail: 7, "real estate": 8, other: 11 };
+  forEvery("trade kinds: the IRS's SS-4 checks each licensed trade's own box on line 16 (a daycare health care and social assistance, a contractor construction, a funeral home Other with its activity beside it) and says what it provides on line 17",
+    [["Pharmacy", "Retail", "Prescription drugs"], ["Daycare center", "Health care & social assistance", "Child care"], ["托儿所", "Health care & social assistance", "Child care"],
+     ["Dental clinic", "Health care & social assistance", "Dental care"], ["Nursing home", "Health care & social assistance", "Residential care"], ["Plumbing contractor", "Construction", "Construction work"],
+     ["装修公司", "Construction", "Construction work"], ["Real estate brokerage", "Real estate", "Real estate brokerage"], ["Moving company", "Transportation & warehousing", "Household and office moving"],
+     ["Boutique hotel", "Accommodation & food service", "Lodging"], ["Funeral home", "Other: Funeral services", "Funeral services"], ["Veterinary clinic", "Other: Veterinary services", "Veterinary care"],
+     ["Staffing agency", "Other: Staffing services", "Temporary staffing"], ["Security guard company", "Other: Security guard services", "Security guard services"],
+     ["Tattoo studio", "Other: Tattooing and body piercing", "Tattooing"], ["Travel agency", "Other: Travel agency", "Travel arrangements"]] as const,
+    ([w, l16, l17]) => {
+      const f = ss4(w).find(a => a.official === "irs-ss4")?.fields, v = (id: string) => f?.find(x => x.id === id)?.value ?? "";
+      const box = Object.entries(BOX).find(([k]) => l16.toLowerCase().startsWith(k))?.[1];
+      const wrote = linesOf("irs-ss4", { l16: v("l16") }).filter(x => x.id === "l16").map(x => x.kind === "text" ? `text:${x.v}` : x.name);
+      const want = [`topmostSubform[0].Page1[0].c1_6[${box}]`, ...(l16.startsWith("Other: ") ? [`text:${l16.slice(7)}`] : [])];
+      return (v("l16") === l16 && v("l17").startsWith(l17) && JSON.stringify(wrote) === JSON.stringify(want)) || `${w}: line 16 "${v("l16")}" (${wrote.join(", ")}), line 17 "${v("l17")}"`;
+    });
+  forEvery("trade kinds: a licensed trade gets the NAICS code of its industry, with its 2022 title, only where the line says which (a car dealership may sell new cars or used, a medical clinic may be a doctor's office or an outpatient centre)",
+    [["Pharmacy", "456110"], ["药房", "456110"], ["Daycare center", "624410"], ["After-school program", "624410"], ["Funeral home", "812210"], ["Crematory", "812220"], ["Moving company", "484210"],
+     ["Security guard company", "561612"], ["Private investigator", "561611"], ["Veterinary clinic", "541940"], ["Dental clinic", "621210"], ["Boutique hotel", "721110"], ["Bed and breakfast", "721191"],
+     ["Travel agency", "561510"], ["Tour operator", "561520"], ["Staffing agency", "561320"], ["Employment agency", "561311"], ["Real estate brokerage", "531210"], ["Plumbing contractor", "238220"],
+     ["Electrical contractor", "238210"], ["Used car dealership", "441120"], ["New car dealership", "441110"], ["Motorcycle dealer", "441227"], ["Nursing home", "623110"], ["Home health agency", "621610"],
+     ["Car dealership", ""], ["General contractor", ""], ["Medical clinic", ""], ["Assisted living facility", ""], ["Home care agency", ""], ["Gun shop", ""], ["Pawn shop", ""], ["Massage spa", ""],
+     ["Landscaping contractor", ""]] as const,
+    ([w, code]) => (kindOf(w).naics?.[0] ?? "") === code || `${w}: NAICS ${kindOf(w).naics?.join(" ") ?? "none"}`);
+  forEvery("trade kinds: a state form's principal activity takes only a choice the trade is (New York's DOL-100: a pharmacy retail trade, a hotel accommodations, a daycare, a mover or a funeral home none of its four)",
+    [["Pharmacy", "Retail trade"], ["Boutique hotel", "Food service, drinking & accommodations"], ["Daycare center", ""], ["Moving company", ""], ["Funeral home", ""], ["Real estate brokerage", ""]] as const,
+    ([w, want]) => { const got = ss4(w, "Brooklyn, NY").find(a => a.official === "ny-dol-100")?.fields.find(x => x.id === "activity")?.value ?? ""; return got === want || `${w}: "${got}"`; });
+  forEvery("trade kinds: a food place, a grocery and the look-alikes keep their own kind; a trade sold online is still the trade",
+    [["Coffee shop and tattoo studio", "coffee"], ["Pharmacy and grocery", "grocery"], ["Hotel with restaurant", "restaurant"], ["Bakery and daycare", "bakery"], ["Pharmacy software", "retail"],
+     ["Dog daycare", "retail"], ["Plumbing supply store", "retail"], ["Hotel booking app", "retail"], ["Online travel agency", "travelAgency"], ["Smoke shop", "tobacco"], ["Cookie factory", "foodplant"]] as const,
+    ([w, key]) => kindOf(w).key === key || `${w}: ${kindOf(w).key}`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

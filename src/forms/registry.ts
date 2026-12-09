@@ -220,7 +220,7 @@ export const FORMS: OfficialForm[] = [
       F("l12", "12", "Closing month of accounting year", "会计年度结束月份"),
       F("l13", "13", "Highest number of employees expected in the next 12 months (other)", "未来 12 个月预计最多雇员人数（其他类）"),
       F("l15", "15", "First date wages or annuities were paid (month, day, year)", "首次支付工资日期（月、日、年）"),
-      F("l16", "16", "Principal activity of the business", "主要业务类别", ["Accommodation & food service", "Retail", "Transportation & warehousing", "Wholesale-other", "Wholesale-agent/broker", "Manufacturing", "Other"]),
+      F("l16", "16", "Principal activity of the business", "主要业务类别", ["Accommodation & food service", "Retail", "Transportation & warehousing", "Wholesale-other", "Wholesale-agent/broker", "Manufacturing", "Construction", "Health care & social assistance", "Real estate", "Rental & leasing", "Finance & insurance", "Other"]),
       F("l17", "17", "Principal line of merchandise sold or services provided", "主要销售商品或提供的服务"),
       F("l18", "18", "Has the entity on line 1 ever applied for and received an EIN?", "第 1 行实体是否曾申请并获得 EIN？", ["Yes", "No"]),
       F("sign", "Signature", "Name and title of the person signing", "签署人姓名与职务"),
