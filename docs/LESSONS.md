@@ -7666,3 +7666,24 @@ hash before and after).
 - A table holds its rows and nothing that builds them: the function that turns rows into forms lives in its own file,
   so the table packs.
 - A fix that lands within a few KB of a size line looks for the next table to pack in the same change.
+## 2026-12-09: the Blankspace card ended on one word on a phone, and so did two press headlines and a lede on /customers
+
+**What happened.** Live after round 3 (5c23741de), the Blankspace card on /customers read "...in California: 8" with
+"requirements." alone on the next line, at 375 and at 768 pixels. Two press headlines ("...in Asia Pacific.",
+"...Nevada and Texas.") and the press section's lede ("...as the press reported them.") ended on one word at 768 or
+1280. Found by looking at the live page on a phone after the deploy.
+
+**Why.** The case study titles had `text-wrap: pretty`, which Chromium applies only when moving words keeps the lines
+even, and it left a line ending on the number. The press headlines and the ledes had no `text-wrap` at all. Nothing
+measured the last line of a title: test:site-links opened every card, and the fit check looks at what overflows and
+what lines up, not at where a line breaks.
+
+**The guards.** `npm run test:site-links` "no title or lede on /customers ends on one word alone", at 375, 768 and 1280,
+in English (it fails on 5c23741de's page with eight findings). site/customers.html keeps a number with the word after
+it (`glue()`, a no-break space) in the case study titles and the press headlines, and its ledes and press headlines
+wrap pretty.
+
+**Rules.**
+- A title or lede never ends on one word alone at 375, 768 or 1280. When a pass adds a title, it reads the last line at
+  all three.
+- A number and the word it counts stay on one line: "8 requirements", "$240 million".

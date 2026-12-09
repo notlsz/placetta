@@ -147,7 +147,7 @@ nav a[aria-current="page"]{color:var(--ink)}
 .sec{margin-top:clamp(88px,11vw,152px)}
 .kick{margin:0 0 14px;font-size:14px;line-height:1.4;color:var(--ink2)}
 .h2{margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(34px,4.2vw,52px);line-height:1.08;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
-.lede{margin:16px 0 0;max-width:640px;font-size:18px;line-height:1.5;color:var(--ink2)}
+.lede{margin:16px 0 0;max-width:640px;font-size:18px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
 html[lang^="zh"] .h2{font-family:var(--zhserif);font-weight:500;letter-spacing:0;line-height:1.25}
 .ink{filter:brightness(0);opacity:.78}
 /* hero (claude.com/customers, its CountOnHero read off the live page on Dec 7): a stack of panels, each a photo with
@@ -329,7 +329,7 @@ html[lang^="zh"] .sg .card h3{font-family:var(--zhserif);font-weight:500;letter-
 .nw a{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:20px;background:#EDEFF3;text-decoration:none;color:inherit}
 .nw .lgb{display:flex;align-items:center;height:44px}
 .nw .lgb img{height:var(--h,28px);width:auto}
-.nw h3{flex:1;margin:8px 0 0;font-family:var(--serif);font-weight:300;font-size:24px;line-height:1.25;color:var(--ink)}
+.nw h3{flex:1;margin:8px 0 0;font-family:var(--serif);font-weight:300;font-size:24px;line-height:1.25;color:var(--ink);text-wrap:pretty}
 html[lang^="zh"] .nw h3{font-family:var(--zhserif);font-weight:500;font-size:20px;line-height:1.5}
 .nw p{margin:0;font-size:13px;color:var(--ink2)}
 .nw .src{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}
@@ -725,6 +725,9 @@ function quoteCard(key, extra){
   return '<figure class="card"' + (extra || "") + '><span class="lgb"><img class="ink" src="' + x.logo + '" alt="' + esc(x.co) + '" style="--h:' + x.h + 'px" decoding="async"></span><p class="fmt">' + t("story") + '</p><blockquote>“' + esc(x.q[i]) + '”</blockquote><figcaption class="who">' + (x.ph ? '<span class="av" style="background-image:url(' + "'" + x.ph + "'" + ')"></span>' : "") + '<span><b>' + esc(x.n) + '</b><small>' + esc(x.rl[i]) + '</small></span></figcaption></figure>';
 }
 var PLINES = '<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"><circle cx="1010" cy="-150" r="430"/><circle cx="150" cy="700" r="410"/><path d="M-60 330C210 210 470 470 760 330S1110 170 1270 250"/></g></svg>';
+// a number keeps the word after it on its line ("8 requirements", "$240 million"), so a title never ends on its noun
+// alone under the number; text-wrap: pretty leaves that line as it is (docs/LESSONS.md, 2026-12-09)
+function glue(s){ return String(s).replace(/(\d) (?=[^\s\d])/g, "$1\u00a0"); }
 function plate(bg, line, logo, hgt, alt, ink){ return '<span class="plate" style="--cbg:' + bg + (line ? ';--cline:' + line : '') + '">' + PLINES + '<img' + (ink ? ' class="ink"' : '') + ' src="' + logo + '" alt="' + esc(alt) + '" style="--h:' + hgt + 'px" decoding="async"></span>'; }
 function renderBody(){
   var i = L();
@@ -743,7 +746,7 @@ function renderBody(){
   $("sg").innerHTML = list.map(function(s){
     if (s.q) { var x = Q[s.q];
       return '<figure class="card" id="' + s.id + '">' + plate(s.pl, "", x.logo, s.lh, x.co, true) + '<p class="fmt">' + t("story") + '</p><p class="res"><b>' + esc(s.res[0].replace("months", i ? "个月" : "months").replace("weeks", i ? "周" : "weeks").replace("filings", i ? "项申报" : "filings")) + '</b> <span>' + esc(i ? s.res[2] : s.res[1]) + '</span></p><blockquote>“' + esc(x.q[i]) + '”</blockquote><figcaption class="who">' + (x.ph ? '<span class="av" style="background-image:url(' + "'" + x.ph + "'" + ')"></span>' : "") + '<span><b>' + esc(x.n) + '</b><small>' + esc(x.rl[i]) + '</small></span></figcaption></figure>'; }
-    return '<a class="card" id="' + s.id + '" href="' + s.href + '">' + plate(s.pl, s.pline, s.plogo || s.logo, s.lh, s.co, false) + '<p class="fmt">' + t(s.fmt === "story" ? "story" : "case") + '</p><h3>' + esc(s.t[i]) + '</h3><span class="more"><span>' + t(s.fmt === "story" ? "reads" : "readc") + '</span><i aria-hidden="true">→</i></span></a>';
+    return '<a class="card" id="' + s.id + '" href="' + s.href + '">' + plate(s.pl, s.pline, s.plogo || s.logo, s.lh, s.co, false) + '<p class="fmt">' + t(s.fmt === "story" ? "story" : "case") + '</p><h3>' + esc(glue(s.t[i])) + '</h3><span class="more"><span>' + t(s.fmt === "story" ? "reads" : "readc") + '</span><i aria-hidden="true">→</i></span></a>';
   }).join("");
   var bl = brOpen ? BR : BR.slice(0, matchMedia("(max-width:767px)").matches ? 24 : matchMedia("(max-width:1023px)").matches ? 76 : 75);
   function brLi(b){ if (!b[1]) return '<li><span class="txt">' + esc(b[3][i]) + '</span></li>'; return '<li><span' + (b[3] ? ' class="lbl"' : '') + '><img' + (b[4] ? ' class="inv"' : '') + ' src="' + b[1] + '" alt="' + (b[3] ? "" : esc(b[0])) + '" style="--h:' + b[2] + 'px" decoding="async" draggable="false">' + (b[3] ? '<em>' + esc(b[3][i]) + '</em>' : '') + '</span></li>'; }
@@ -759,7 +762,7 @@ function renderBody(){
   function siRow(r){ var o = i ? 5 : 0, c = STC[r[0]]; return '<li><span class="sst">' + (c ? '<img class="sti" src="/img/states/' + c + '.svg" alt="" width="44" height="44" decoding="async">' : '') + '<b>' + esc(r[o]) + '</b><small>' + esc(r[o+1]) + '</small></span><span>' + esc(r[o+2]) + '</span><span class="pay">' + esc(r[o+3]) + '</span><span>' + esc(r[o+4]) + '</span></li>'; }
   $("si").innerHTML = SI.map(siRow).join("");
   $("sv").innerHTML = SV.map(siRow).join("");
-  $("nw").innerHTML = NEWS.map(function(n){ return '<a href="' + n.url + '" target="_blank" rel="noopener"><span class="lgb"><img class="ink" src="' + n.logo + '" alt="" style="--h:' + n.h + 'px" decoding="async"></span><h3>' + esc(n.t[i]) + '</h3><span class="src"><span>' + esc(n.src) + '</span><span>' + esc(n.d[i]) + '</span></span></a>'; }).join("");
+  $("nw").innerHTML = NEWS.map(function(n){ return '<a href="' + n.url + '" target="_blank" rel="noopener"><span class="lgb"><img class="ink" src="' + n.logo + '" alt="" style="--h:' + n.h + 'px" decoding="async"></span><h3>' + esc(glue(n.t[i])) + '</h3><span class="src"><span>' + esc(n.src) + '</span><span>' + esc(n.d[i]) + '</span></span></a>'; }).join("");
 }
 var NAV = {"/how-it-works":["How it works","运作方式"],"/customers":["Customers","客户案例"],"/pricing":["Pricing","价格"],"/#top":["Get my plan","获取开店计划"]};
 function fitRow(){
