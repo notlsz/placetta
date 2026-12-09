@@ -7791,3 +7791,30 @@ recorded at the 0 they list.
 
 **Rule.** A rule written into a lesson gets a check that runs before the merge, the same day. "The watch would catch
 it after" is a detector for production, never the test for a rule about what to do before a push.
+
+## 2026-12-09: a law firm in Michigan or Ohio was told to get a sales tax license
+
+**What happened.** The fix for Texas and New York earlier the same day ("a law firm in Texas was told to get a sales
+tax permit") left the other states as they were. In 13 of them a law firm, a consultant, an accountant, a realtor, a
+translator or a tutor still got the state's sales tax registration as a step: Indiana's Registered Retail Merchant
+Certificate, Michigan's sales tax license, Ohio's vendor's license, Nevada's sales tax permit and nine more. 11 of 744
+test lines, in every one of those states.
+
+**Why.** The rule was written for the two states whose pages were read that morning, not for what the pages said. Each
+of these states issues its registration only to those who sell goods or a service it taxes, in nearly the same words
+(Michigan: "Individuals or businesses that sell tangible personal property to the final consumer need a sales tax
+license"; Minnesota: "If you sell only nontaxable items, you do not need to register for a sales tax account"; South
+Carolina: "If the service you are providing is not one of the specifically taxed services ... then you would not need
+a Retail License"), and none of them taxes those services.
+
+**The fix.** UNTAXED_STATES and UNTAXED_LEFT_OUT (src/forms/registry.ts), with each state's page quoted there: the
+state's sales tax registration leaves an untaxed service's plan, and no generic row stands in for it. The withholding
+step stays (each is a form of its own there). Left as they were, and why: the states whose one registration also opens
+the withholding or unemployment account (Illinois, Arizona, South Carolina, Florida, Georgia, Massachusetts and more),
+which a firm with staff still files; Connecticut and Iowa, which tax management consulting and investment counseling;
+New Jersey and DC; Oklahoma and Wyoming, whose pages didn't settle it.
+
+**Rules.**
+- A fix that rests on what an agency's page says is made for every agency whose page says the same, in the same change:
+  read the other states' pages before calling it done.
+- A state is left out of such a fix only with its reason written beside the list.

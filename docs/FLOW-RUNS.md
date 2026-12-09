@@ -294,6 +294,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a law firm, a consultant or a tutor in 13 more states gets no sales tax registration
+
+Indiana, Kansas, Maine, Michigan, Minnesota, Missouri, Nebraska, Nevada, North Dakota, Ohio, Rhode Island, Tennessee
+and Wisconsin issue their sales tax registration only to those who sell goods or a service they tax, and tax none of
+legal, consulting, accounting, real estate, financial planning, translation, tutoring or tax return work (each state's
+own page, read Dec 9, quoted at UNTAXED_STATES). A firm that sells only those services no longer gets the step there:
+744 lines in 20 cities, 11 service lines change in each of the 14 cities of those states, and only that step leaves;
+Chicago, Houston, Brooklyn, Los Angeles, Boston and Atlanta are unchanged. Not yet: the states whose one registration
+also opens the withholding account (Illinois, Arizona, South Carolina, Florida, Georgia, Massachusetts and more) still
+list it under its sales tax name, Connecticut and Iowa tax some of these services, and Oklahoma's and Wyoming's pages
+didn't settle it.
+
 ### 2026-12-09: a law firm, a consultant or a tutor in Texas or New York gets no sales tax permit
 
 Every service firm's plan in Texas and New York carried the state's sales tax permit (AP-201, DTF-17), which neither

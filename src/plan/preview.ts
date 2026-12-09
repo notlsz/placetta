@@ -8,7 +8,7 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { BAR_NOT_PLACE, DISH_BAR, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, DISH_BAR, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -553,8 +553,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // page on record the row abstains (src/plan/ask.ts) and names that agency as who to ask
     // a business that sells only a service: California issues its seller's permit only to those who sell or lease goods
     // (CDTFA's Publication 73), so the library's permit left its plan (`services`) and no row stands in for it
-    // (and Texas and New York issue theirs only to those who sell goods or a service they tax: untaxedNeeds)
-    if (st?.tax && !forms.some(isTaxForm) && !(code === "CA" ? services : code === "TX" ? needs.untaxed : code === "NY" && (needs.untaxed || needs.untaxedNY))) rows.push({ order: ORDER.tax, f: null, a: generic({
+    // (and Texas, New York and the states of UNTAXED_STATES issue theirs only to those who sell goods or a service
+    // they tax: untaxedNeeds)
+    if (st?.tax && !forms.some(isTaxForm) && !(code === "CA" ? services : code === "TX" ? needs.untaxed : (code === "NY" || UNTAXED_STATES.has(code!)) && (needs.untaxed || needs.untaxedNY))) rows.push({ order: ORDER.tax, f: null, a: generic({
       id: `${code!.toLowerCase()}-tax`, level: "state", name: st.taxName ? B(st.taxName[0], st.taxName[1]) : B(`${st.en} sales tax permit`, `${st.zh}销售税许可证`), agency: B(st.tax[0], st.tax[1]),
       source: { label: host(st.tax[2]), url: st.tax[2] }, ask: B(`the ${st.tax[0]}`, st.tax[1]),
       plain: code === "DE" ? B("Delaware has no sales tax, but every business there holds a state business license from the Division of Revenue.", "特拉华州没有销售税，但每家企业都要向州税务处取得营业执照。")

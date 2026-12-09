@@ -862,6 +862,26 @@ for (const f of FORMS) if (FIXED_PREMISES.has(f.id) && !f.unless?.includes("mobi
 export const HOME_LEFT_OUT = new Set(["nyc-co", "nyc-paco", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co",
   "pal-occupancy", "rock-occupancy", "phx-co", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
 for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("home")) f.unless = [...(f.unless ?? []), "home"];
+/** The states that issue their sales tax registration only to those who sell goods or a service they tax, and tax none
+ *  of the services untaxedNeeds reads (legal, consulting, real estate, financial planning, translation, tutoring, tax
+ *  returns, accounting), each on its revenue department's own page, read Dec 9: Indiana ("If you sell goods or tangible
+ *  personal property, you must register"), Kansas (Pub. 1510 names "accounting", "consulting" and "legal services" "NOT
+ *  TAXABLE"), Maine ("make regular sales of a tangible property or taxable services"), Michigan ("Individuals or
+ *  businesses that sell tangible personal property to the final consumer need a sales tax license"), Minnesota ("If you
+ *  sell only nontaxable items, you do not need to register for a sales tax account"), Missouri, Nebraska, Nevada
+ *  ("consulting services ... are not subject to Sales Tax"), North Dakota, Ohio (ORC 5739.01 lists the services it
+ *  taxes), Rhode Island, Tennessee and Wisconsin. Left as they were: the states whose one registration also opens the
+ *  withholding or unemployment account (Illinois's REG-1, Arizona's JT-1, South Carolina's Retail License, Florida's,
+ *  Georgia's, Massachusetts's ...), which a firm with staff still files, Connecticut and Iowa, which tax management consulting and investment counseling,
+ *  New Jersey and DC, and Oklahoma and Wyoming, whose pages don't settle it. */
+export const UNTAXED_STATES = new Set(["IN", "KS", "ME", "MI", "MN", "MO", "NE", "NV", "ND", "OH", "RI", "TN", "WI"]);
+/** Those states' sales tax registrations, left out of an untaxed service's plan, and no generic row stands in for
+ *  them (src/plan/preview.ts). Each registers sales tax alone: the state's withholding account is a step of its own
+ *  (Indiana's, Kansas's, Michigan's, Minnesota's, Wisconsin's ...). test:lessons checks that this is every sales tax registration a
+ *  retail plan in those states gets. */
+export const UNTAXED_LEFT_OUT = new Set(["in-sales", "ks-kdor-sales", "me-mrs-sales", "mi-sales", "mn-tax", "mo-sales", "ne-dor-sales", "nv-tax", "nd-tax-sales",
+  "oh-vendor", "oh-vendor-state", "ri-tax-permit", "tn-dor-sales", "wi-seller"]);
+for (const f of FORMS) if (UNTAXED_LEFT_OUT.has(f.id)) f.unless = [...new Set([...(f.unless ?? []), "untaxed" as const, "untaxedNY" as const])];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
 {
