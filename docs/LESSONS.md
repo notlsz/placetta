@@ -7626,3 +7626,22 @@ scrolled under a still pointer never opens; one the pointer moves onto does"; th
 English, 1280 and 390) reaches the code box, and its Settings flow still opens a rested row and only the last of a sweep.
 
 **Rule.** Whatever selects on hover selects on the pointer's own movement, never on what the page puts under it.
+
+## 2026-12-09: a timing property that held in 0.15 s here took 1.3 s on CI
+
+**What happened.** "services: a long line is read in under a second" (test:lessons) held at about 150 ms on this
+machine and on CI's first run of PR 170, then failed on CI at 1,276 ms for a line of 律师 written 100,000 times, after
+main was merged in and with the same code reading it.
+
+**Why.** kindOf read the one line through segmentOf twice and foodTrade twice, and each pass lowercased, folded to
+Simplified and cut the clients out of all 200,000 characters again. CI's runner is several times slower than this
+machine and varies from run to run, so a limit met at a seventh of its time here had little to spare there.
+
+**The fix.** segmentOf, foodTrade and segmentWords keep the last line they read and what they read it as
+(src/forms/registry.ts), so kindOf reads a line once. On the property's six long lines, kindOf's median time fell from
+89 to 131 ms to 43 to 53 ms here, 2 to 2.7 times faster; short lines plan as before.
+
+**Rules.**
+- A function that reads a line reads it once: a second reading of the same words is kept, not redone.
+- A time limit in a test is set for CI, not for this machine: a case that takes more than a tenth of its limit here is
+  made faster before it ships.
