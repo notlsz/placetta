@@ -13,6 +13,10 @@
   },
   "rewrites": [
     {
+      "source": "/i18n-api",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/i18n"
+    },
+    {
       "source": "/mcp",
       "has": [
         {

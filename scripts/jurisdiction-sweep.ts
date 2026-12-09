@@ -33,7 +33,11 @@
 
    Options: --only <text>  places containing this text   --json <file>  write the failures for the watch (or SWEEP_JSON)
             --quick  one place per country and state; the default is every place   --today <YYYY-MM-DD>  the plans' day
-            --baseline  check P8   --write-baseline  record today's coverage */
+            --baseline  check P8   --write-baseline  record today's coverage
+            --removed  check P8 with the plans made for the day the baseline was recorded, so no quote has aged since:
+                       what fails is a change that took rows out and didn't lower its own counts. `npm run
+                       test:jurisdictions` runs it after the sweep, so CI stops that change before the hourly watch
+                       opens its issue on main (docs/LESSONS.md, 2026-12-09, twice in one day) */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import RELEASE from "./eval/release-set.json";
@@ -48,9 +52,11 @@ const args = process.argv.slice(2);
 const opt = (k: string) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 const only = opt("--only")?.toLowerCase(), jsonOut = opt("--json") ?? process.env.SWEEP_JSON, quick = args.includes("--quick");
 // the day the plans are made for: today, so a quote that has aged past its 90 days shows as it would to a person
-const today = opt("--today") ?? new Date().toISOString().slice(0, 10);
 const BASELINE = "scripts/eval/jurisdiction-baseline.json";
-const baseline = args.includes("--baseline"), writeBaseline = args.includes("--write-baseline");
+const removed = args.includes("--removed");
+const baseline = args.includes("--baseline") || removed, writeBaseline = args.includes("--write-baseline");
+const recorded = removed && existsSync(BASELINE) ? (JSON.parse(readFileSync(BASELINE, "utf8")) as { day?: string }).day : undefined;
+const today = opt("--today") ?? recorded ?? new Date().toISOString().slice(0, 10);
 
 /** Each state's capital: a real place in every state, so a state the city list doesn't reach is still checked. */
 const CAPITALS: Record<string, string> = { AL: "Montgomery", AK: "Juneau", AZ: "Phoenix", AR: "Little Rock", CA: "Sacramento", CO: "Denver", CT: "Hartford", DE: "Dover", DC: "Washington", FL: "Tallahassee",
@@ -193,7 +199,7 @@ if (baseline || writeBaseline) {
   if (writeBaseline) writeFileSync(BASELINE, JSON.stringify({ day: today, claimed: now }, null, 0).replace(/,"/g, ',\n"') + "\n");
   else if (existsSync(BASELINE)) {
     const was = (JSON.parse(readFileSync(BASELINE, "utf8")) as { claimed: Record<string, number> }).claimed;
-    for (const [key, n] of Object.entries(was)) if (key in now && now[key] < n) { const [place, kind] = key.split(" | "); fail("P8 coverage", place, `lists ${now[key]} rows from an official page, ${n} before: a quote aged out or a form left`, kind); }
+    for (const [key, n] of Object.entries(was)) if (key in now && now[key] < n) { const [place, kind] = key.split(" | "); fail("P8 coverage", place, removed ? `lists ${now[key]} rows from an official page, ${n} in the baseline of ${today}, read as of that same day: this change took a row out. If it meant to, lower this pair's count in ${BASELINE}` : `lists ${now[key]} rows from an official page, ${n} before: a quote aged out or a form left`, kind); }
   }
 }
 

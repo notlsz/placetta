@@ -1,0 +1,369 @@
+/* Placetta in 35 languages, on the website and in the app (src/locale.ts loads this file; site/hant.js is its sibling
+   for 繁體中文). English and Chinese are written by hand; for the other 32, what's on screen is read against the catalog
+   of the screens' English (scripts/i18n-catalog.mjs, /i18n/catalog.json) and each template's translation is put in
+   its place, numbers and names kept where they were. A template not yet translated is asked of the server
+   (/i18n-api, supabase/functions/i18n), which translates only catalog templates, once per language, for everyone.
+   What people type (inputs, text areas, editable text) and code are never touched, nothing is replaced but text, so
+   React and the page's own scripts keep working, and going back to English puts every original back.
+
+   The choice is the same key the app's Settings > Language uses (localStorage "placetta-speak"), so picking a language
+   on the website carries into the app. Chinese picks the page's own Chinese (placetta-lang "zh"; 繁 with hant.js),
+   English the page's English.
+
+   PlacettaLocale.mount(el)  draws the picker (the website's footer, bottom right)
+   PlacettaLocale.set(code)  picks a language        PlacettaLocale.current()  the picked code, "en-US" by default */
+(function () {
+  "use strict";
+  if (window.PlacettaLocale) return;
+
+  var LANGS = [
+    ["am", "አማርኛ", "Amharic"], ["ar", "العربية", "Arabic"], ["bn", "বাংলা", "Bangla"], ["bho", "भोजपुरी", "Bhojpuri"],
+    ["zh-CN", "简体中文", "Chinese (Simplified)"], ["zh-TW", "繁體中文", "Chinese (Traditional)"], ["da", "Dansk", "Danish"],
+    ["nl", "Nederlands", "Dutch"], ["en-US", "English (United States)", "English (United States)"], ["fil", "Filipino", "Filipino"],
+    ["fi", "Suomi", "Finnish"], ["fr-FR", "Français (France)", "French (France)"], ["de-DE", "Deutsch (Deutschland)", "German (Germany)"],
+    ["gu", "ગુજરાતી", "Gujarati"], ["ha", "Hausa", "Hausa"], ["hi-IN", "हिन्दी (भारत)", "Hindi (India)"],
+    ["id-ID", "Bahasa Indonesia (Indonesia)", "Indonesian (Indonesia)"], ["it-IT", "Italiano (Italia)", "Italian (Italy)"],
+    ["ja-JP", "日本語 (日本)", "Japanese (Japan)"], ["kn", "ಕನ್ನಡ", "Kannada"], ["ko-KR", "한국어 (대한민국)", "Korean (South Korea)"],
+    ["ml", "മലയാളം", "Malayalam"], ["mr", "मराठी", "Marathi"], ["nb", "Norsk bokmål", "Norwegian Bokmål"],
+    ["pt-BR", "Português (Brasil)", "Portuguese (Brazil)"], ["ru", "Русский", "Russian"], ["es-419", "Español (Latinoamérica)", "Spanish (Latin America)"],
+    ["es-ES", "Español (España)", "Spanish (Spain)"], ["sw", "Kiswahili", "Swahili"], ["sv", "Svenska", "Swedish"], ["ta", "தமிழ்", "Tamil"],
+    ["te", "తెలుగు", "Telugu"], ["th", "ไทย", "Thai"], ["tr", "Türkçe", "Turkish"], ["vi", "Tiếng Việt", "Vietnamese"],
+  ].map(function (x) { return { code: x[0], native: x[1], en: x[2] }; });
+  var KEY = "placetta-speak", RTL = { ar: 1 };
+  var API = window.PLACETTA_I18N_API || "/i18n-api", CATALOG = window.PLACETTA_I18N_CATALOG || "/i18n/catalog.json";
+  var root = document.documentElement;
+
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var put = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* storage off */ } };
+  var byCode = function (c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === c) return LANGS[i]; return null; };
+  /** The picked language, else the page's: Chinese when the page is in Chinese, English otherwise. */
+  function current() {
+    var c = get(KEY);
+    if (byCode(c)) return c;
+    return /^zh/i.test(get("placetta-lang") || root.lang || "") ? (get("placetta-zh-script") === "hant" ? "zh-TW" : "zh-CN") : "en-US";
+  }
+  /** Translated by this file: every language but English and Chinese. */
+  var ours = function (c) { return !!c && !/^(en|zh)/.test(c); };
+
+  /* ------------------------------ the catalog ------------------------------ */
+  var norm = function (s) { return String(s).replace(/\s+/g, " ").trim(); };
+  var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+  var exact = null, slotted = null, catalogLoading = null;
+  /** The catalog as two indexes: a template with no slot by its words, and the slotted ones as patterns, each with its
+   *  longest fixed piece so a text that doesn't hold it is passed over without a pattern being tried. */
+  function index(c) {
+    exact = new Map(); slotted = [];
+    for (var i = 0; i < c.s.length; i++) {
+      var k = c.s[i][0], t = c.s[i][1];
+      if (!/\{\d+\}/.test(t)) { exact.set(t, k); continue; }
+      var pieces = t.split(/\{\d+\}/), order = (t.match(/\{(\d+)\}/g) || []).map(function (x) { return +x.slice(1, -1); });
+      var fixed = pieces.join("").replace(/[^A-Za-z]/g, "");
+      if (fixed.length < 3) continue;                     // "{0} {1}": nothing to know it by
+      var chunk = pieces.slice().sort(function (a, b) { return b.length - a.length; })[0];
+      slotted.push({ k: k, chunk: chunk, order: order, re: new RegExp("^" + pieces.map(esc).join("(.+?)") + "$") });
+    }
+    // the most specific pattern first: longer fixed words win over a shorter one that also matches
+    slotted.sort(function (a, b) { return b.chunk.length - a.chunk.length; });
+  }
+  function loadCatalog() {
+    if (exact) return Promise.resolve();
+    return catalogLoading || (catalogLoading = fetch(CATALOG, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error("catalog " + r.status); return r.json(); }).then(index));
+  }
+
+  /* ---------------------------- the translations ---------------------------- */
+  var lang = null, dict = {}, cache = new Map(), missing = new Set();
+  var DKEY = function (c) { return "placetta-i18n:" + c; };
+  function loadDict(c) {
+    dict = {}; cache = new Map();
+    try { var saved = JSON.parse(get(DKEY(c)) || "null"); if (saved && saved.t) dict = saved.t; } catch (e) { /* none yet */ }
+    // what the server has kept for everyone, then what's still missing is asked as the screens show it
+    return fetch(API + "?lang=" + encodeURIComponent(c)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.t && lang === c) { merge(j.t); }
+    }).catch(function () { /* offline: what's saved, and English for the rest */ });
+  }
+  function merge(t) {
+    var n = 0;
+    for (var k in t) if (Object.prototype.hasOwnProperty.call(t, k) && dict[k] !== t[k]) { dict[k] = t[k]; missing.delete(k); n++; }
+    if (!n) return;
+    cache = new Map();
+    // only the current language is kept, so the browser's storage holds one dictionary
+    try { for (var i = localStorage.length - 1; i >= 0; i--) { var key = localStorage.key(i); if (key && key.indexOf("placetta-i18n:") === 0 && key !== DKEY(lang)) localStorage.removeItem(key); } } catch (e) { /* storage off */ }
+    put(DKEY(lang), JSON.stringify({ t: dict }));
+    paint(document.body);
+  }
+  var asking = null, waitMs = 250, failures = 0;
+  function ask() {
+    if (asking || !missing.size || !lang) return;
+    asking = setTimeout(function () {
+      var keys = Array.from(missing).slice(0, 240), c = lang;
+      fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang: c, keys: keys }) })
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then(function (j) {
+          failures = 0;
+          // a key the server couldn't translate this time isn't asked again until the page loads again
+          keys.forEach(function (k) { missing.delete(k); asked.add(k); });
+          if (lang === c && j && j.t) merge(j.t);
+        })
+        .catch(function () { failures++; })
+        .then(function () { asking = null; if (failures < 4 && missing.size) { waitMs = failures ? 2000 * failures : 250; ask(); } });
+    }, waitMs);
+  }
+  var asked = new Set();
+  var want = function (k) { if (!asked.has(k)) { missing.add(k); ask(); } };
+
+  /* Dates and days as the language writes them ("Dec 9, 2026" is "9 dic 2026", "9. Dez. 2026", "2026年12月9日"), by the
+     browser's own Intl: the app writes them in US English, the way its catalog does */
+  var MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+  var DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+  var mon = function (w) { w = w.toLowerCase().replace(/\.$/, ""); for (var i = 0; i < 12; i++) if (MONTHS[i] === w || (w.length >= 3 && MONTHS[i].indexOf(w) === 0 && (w.length === 3 || w === "sept"))) return i; return -1; };
+  var day = function (w) { w = w.toLowerCase().replace(/\.$/, ""); for (var i = 0; i < 7; i++) if (DAYS[i] === w || (w.length === 3 && DAYS[i].indexOf(w) === 0)) return i; return -1; };
+  var fmt = function (opts, d) { try { return new Intl.DateTimeFormat(lang, opts).format(d); } catch (e) { return null; } };
+  function dateIn(n) {
+    var m;
+    // Dec 9, 2026 / December 9, 2026
+    if ((m = /^([A-Z][a-z]{2,8}\.?) (\d{1,2}), (\d{4})$/.exec(n)) && mon(m[1]) >= 0) return fmt({ year: "numeric", month: m[1].length > 4 ? "long" : "short", day: "numeric" }, new Date(+m[3], mon(m[1]), +m[2], 12));
+    // December 2026
+    if ((m = /^([A-Z][a-z]{2,8}) (\d{4})$/.exec(n)) && mon(m[1]) >= 0) return fmt({ year: "numeric", month: m[1].length > 4 ? "long" : "short" }, new Date(+m[2], mon(m[1]), 1, 12));
+    // Dec 9 / December 9
+    if ((m = /^([A-Z][a-z]{2,8}\.?) (\d{1,2})$/.exec(n)) && mon(m[1]) >= 0) return fmt({ month: m[1].length > 4 ? "long" : "short", day: "numeric" }, new Date(2026, mon(m[1]), +m[2], 12));
+    // Sat / Saturday (4 Jan 2026 was a Sunday)
+    if ((m = /^([A-Z][a-z]{2,8})$/.exec(n)) && day(m[1]) >= 0) return fmt({ weekday: m[1].length > 3 ? "long" : "short" }, new Date(2026, 0, 4 + day(m[1]), 12));
+    return null;
+  }
+
+  /** A text in the picked language, or null: its words found in the catalog and translated. A slot's value (a number, a
+   *  date, a name) stays as it is, unless it's itself a catalog phrase ("Approved"), which is translated too. */
+  function translate(s) {
+    var n = norm(s);
+    if (!n || !exact || !/[A-Za-z]{2}/.test(n)) return null;
+    if (n.length > 1200) return null;
+    if (cache.has(n)) return cache.get(n);
+    var out = dateIn(n), k = out ? null : exact.get(n);
+    if (out) { /* a date: written as the language writes it */ }
+    else if (k) { if (dict[k]) out = dict[k]; else want(k); }
+    else for (var i = 0; i < slotted.length; i++) {
+      var t = slotted[i];
+      if (n.indexOf(t.chunk) < 0) continue;
+      var m = t.re.exec(n);
+      if (!m) continue;
+      if (!dict[t.k]) { want(t.k); break; }
+      var vals = {};
+      t.order.forEach(function (slot, j) { vals[slot] = m[j + 1]; });
+      out = dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var ek = exact.get(norm(v)); return ek && dict[ek] ? dict[ek] : (dateIn(norm(v)) || v); });
+      break;
+    }
+    cache.set(n, out);
+    return out;
+  }
+
+  /* ---------------------------- the screen ---------------------------- */
+  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1, KBD: 1, SAMP: 1, SELECT: 0 };
+  var ATTRS = ["placeholder", "title", "aria-label", "alt", "aria-description", "aria-roledescription", "aria-placeholder", "data-tip"];
+  var texts = [], attrs = [];        // what was translated, so English can be put back: [node, english, translation]
+  var mine = new WeakMap();          // node: its translation, so a change of ours isn't read as the page's
+  function skipped(el) {
+    for (var e = el; e && e !== document.body; e = e.parentElement) {
+      if (SKIP[String(e.nodeName).toUpperCase()] === 1 || e.isContentEditable || e.getAttribute("translate") === "no" || (e.classList && (e.classList.contains("notranslate") || e.classList.contains("pl-locale"))) || e.hasAttribute("data-no-i18n")) return true;
+    }
+    return false;
+  }
+  function paintText(node) {
+    var now = node.data, was = mine.get(node);
+    if (was !== undefined && was === now) return;                     // ours, still on screen
+    if (!/[A-Za-z]{2}/.test(now)) return;
+    var out = translate(now);
+    if (out == null) return;
+    var lead = now.match(/^\s*/)[0], trail = now.match(/\s*$/)[0], text = lead + out + trail;
+    if (text === now) return;
+    texts.push([node, now, text]); mine.set(node, text); node.data = text;
+  }
+  function paintAttrs(el) {
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i], v = el.getAttribute(a);
+      if (!v || !/[A-Za-z]{2}/.test(v)) continue;
+      var had = mine.get(el) || {};
+      if (had[a] === v) continue;
+      var out = translate(v);
+      if (out == null || out === v) continue;
+      attrs.push([el, a, v, out]); had[a] = out; mine.set(el, had); el.setAttribute(a, out);
+    }
+  }
+  function paint(scope) {
+    if (!lang || !exact || !scope) return;
+    if (scope.nodeType === 3) { if (!skipped(scope.parentElement)) paintText(scope); return; }
+    if (scope.nodeType !== 1 || skipped(scope)) return;
+    if (scope.hasAttribute) paintAttrs(scope);
+    var w = document.createTreeWalker(scope, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) { if (n.nodeType === 1 && skipped(n)) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; },
+    });
+    for (var n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) paintText(n); else paintAttrs(n); }
+  }
+  function restore() {
+    for (var i = texts.length - 1; i >= 0; i--) { var t = texts[i]; if (t[0].data === t[2]) t[0].data = t[1]; mine.delete(t[0]); }
+    for (var j = attrs.length - 1; j >= 0; j--) { var a = attrs[j]; if (a[0].getAttribute(a[1]) === a[3]) a[0].setAttribute(a[1], a[2]); mine.delete(a[0]); }
+    texts = []; attrs = [];
+  }
+  // the page draws again (React, the landing's own scripts): what's new is translated before the next frame
+  var queue = [], frame = 0, observer = null;
+  function watch() {
+    if (observer) return;
+    observer = new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        if (m.type === "childList") for (var j = 0; j < m.addedNodes.length; j++) queue.push(m.addedNodes[j]);
+        else if (m.type === "characterData") queue.push(m.target);
+        else if (m.type === "attributes") queue.push(m.target);
+      }
+      if (!frame) frame = requestAnimationFrame(function () { frame = 0; var q = queue; queue = []; for (var k = 0; k < q.length; k++) if (q[k].isConnected) paint(q[k]); });
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  }
+  function unwatch() { if (observer) { observer.disconnect(); observer = null; } queue = []; }
+
+  // <html lang> and its direction say the picked language, even when the page sets its own (the app writes "en")
+  var htmlWatch = new MutationObserver(function () { if (lang && root.lang !== lang) root.lang = lang; var d = RTL[lang] ? "rtl" : "ltr"; if (lang && root.dir !== d) root.dir = d; });
+
+  function start(c) {
+    lang = c; missing = new Set(); asked = new Set();
+    root.lang = c; root.dir = RTL[c] ? "rtl" : "ltr";
+    htmlWatch.observe(root, { attributes: true, attributeFilter: ["lang", "dir"] });
+    root.classList.add("pl-translated");
+    return loadCatalog().then(function () { return loadDict(c); }).then(function () { if (lang === c) { paint(document.body); watch(); } }).catch(function (e) { console.warn("Placetta: translations unavailable", e); });
+  }
+  function stop() {
+    lang = null; unwatch(); htmlWatch.disconnect(); restore();
+    root.dir = "ltr"; root.classList.remove("pl-translated");
+  }
+
+  /** Picks a language: the page's own English or Chinese, or one of the 32 translated here. Says so to the page
+   *  ("placetta:lang", with the screens' language, en or zh), which switches its words (the landing's setLang, the app's). */
+  function set(code) {
+    if (!byCode(code)) return;
+    put(KEY, code);
+    var ui = /^zh/.test(code) ? "zh" : "en";
+    put("placetta-lang", ui);
+    if (ui === "zh") put("placetta-zh-script", code === "zh-TW" ? "hant" : "hans");
+    if (ours(code)) { if (lang !== code) { if (lang) stop(); start(code); } }
+    else if (lang) stop();
+    document.dispatchEvent(new CustomEvent("placetta:lang", { detail: { code: code, ui: ui } }));
+    if (ui === "zh") { var H = window.PlacettaHant; if (code === "zh-TW" && H && H.apply) H.apply(); }
+    pickers.forEach(function (p) { p.update(); });
+  }
+  /** The page's own English, 中文, 简 or 繁 button was pressed: that wins over a translated language. */
+  function fromPage(ui, script) {
+    if (lang) stop();
+    put(KEY, ui === "zh" ? ((script || get("placetta-zh-script")) === "hant" ? "zh-TW" : "zh-CN") : "en-US");
+    pickers.forEach(function (p) { p.update(); });
+  }
+  // every page's EN / 中文 / 简 / 繁 buttons carry data-lang (the website's header, the app's sign-in, Partner, Trust):
+  // heard before the page's own handler, so the page switches with nothing translated over it
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("[data-lang]");
+    if (!b || b.closest(".pl-locale")) return;
+    var ui = b.getAttribute("data-lang");
+    if (ui === "en" || ui === "zh") fromPage(ui, b.getAttribute("data-script") || (ui === "zh" ? "hans" : ""));
+  }, true);
+
+  /* ------------------------------ the picker ------------------------------ */
+  var pickers = [];
+  var GLOBE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg>';
+  var CHECK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+  /** "English (United States)" as its name and its region, the way the button shows them. */
+  var parts = function (l) { var m = /^(.*?)\s*[(（](.*)[)）]$/.exec(l.native); return m ? [m[1], m[2]] : [l.native, ""]; };
+  var h = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+  function mount(el) {
+    if (!el || el.__plLocale) return;
+    el.__plLocale = true;
+    el.classList.add("pl-locale");
+    el.setAttribute("translate", "no");
+    el.innerHTML = '<button type="button" class="pl-locale-btn" aria-haspopup="listbox" aria-expanded="false">' + GLOBE + '<span class="pl-locale-n"></span><span class="pl-locale-r"></span></button>' +
+      '<div class="pl-locale-pop" hidden><input type="search" class="pl-locale-q" autocomplete="off" spellcheck="false"><ul role="listbox" class="pl-locale-list"></ul></div>';
+    var btn = el.querySelector(".pl-locale-btn"), pop = el.querySelector(".pl-locale-pop"), q = el.querySelector(".pl-locale-q"), list = el.querySelector(".pl-locale-list");
+    var hi = 0, shown = LANGS;
+    var zhUi = function () { return /^zh/.test(current()); };
+    function update() {
+      var l = byCode(current()) || byCode("en-US"), p = parts(l);
+      el.querySelector(".pl-locale-n").textContent = p[0];
+      el.querySelector(".pl-locale-r").textContent = p[1];
+      btn.setAttribute("aria-label", (zhUi() ? "语言：" : "Language: ") + l.native);
+      q.placeholder = zhUi() ? "搜索语言" : "Search languages";
+      q.setAttribute("aria-label", q.placeholder);
+      list.setAttribute("aria-label", zhUi() ? "语言" : "Languages");
+    }
+    function draw() {
+      var term = q.value.trim().toLowerCase(), cur = current();
+      shown = LANGS.filter(function (l) { return !term || (l.native + " " + l.en + " " + l.code).toLowerCase().indexOf(term) >= 0; });
+      if (hi >= shown.length) hi = Math.max(0, shown.length - 1);
+      list.innerHTML = shown.map(function (l, i) {
+        var p = parts(l);
+        return '<li role="option" id="pl-l-' + h(l.code) + '" data-code="' + h(l.code) + '" aria-selected="' + (l.code === cur) + '"' + (i === hi ? ' class="hi"' : "") + ' lang="' + h(l.code) + '" dir="auto">' +
+          '<span class="pl-locale-ln"><b>' + h(p[0]) + "</b>" + (p[1] ? "<span>" + h(p[1]) + "</span>" : "") + (l.native !== l.en ? '<small lang="en">' + h(l.en) + "</small>" : "") + "</span>" + (l.code === cur ? CHECK : "") + "</li>";
+      }).join("") || '<li class="pl-locale-none" role="presentation">' + (zhUi() ? "没有匹配的语言" : "No language matches") + "</li>";
+      var on = list.querySelector(".hi");
+      if (!on) return;
+      q.setAttribute("aria-activedescendant", on.id);
+      // the list scrolls to the highlighted language, never the page (scrollIntoView would move the window too)
+      if (on.offsetTop < list.scrollTop) list.scrollTop = on.offsetTop;
+      else if (on.offsetTop + on.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = on.offsetTop + on.offsetHeight - list.clientHeight;
+    }
+    function open() {
+      pop.hidden = false; btn.setAttribute("aria-expanded", "true"); q.value = "";
+      hi = Math.max(0, LANGS.findIndex(function (l) { return l.code === current(); }));
+      draw(); q.focus({ preventScroll: true });
+      var keep = scrollY; pop.__y = scrollY;
+      place();
+      draw();
+      if (scrollY !== keep) scrollTo(scrollX, keep);
+      setTimeout(function () { document.addEventListener("pointerdown", outside, true); }, 0);
+    }
+    /** The list floats over the page (position: fixed), so a footer that clips what overflows it can't cut it: under
+     *  the button, or above it when there's more room there, its right edge on the button's, and as tall as that room
+     *  allows (a phone). */
+    function place() {
+      list.style.maxHeight = "";
+      var r = btn.getBoundingClientRect(), gap = 8, edge = 12;
+      var below = innerHeight - r.bottom - gap - edge, above = r.top - gap - edge, need = pop.offsetHeight;
+      var up = below < need && above > below, room = up ? above : below;
+      if (room < need) list.style.maxHeight = Math.max(140, room - (pop.offsetHeight - list.offsetHeight)) + "px";
+      var w = pop.offsetWidth, rtl = document.documentElement.dir === "rtl";
+      var left = rtl ? r.left : r.right - w;
+      left = Math.max(edge, Math.min(left, innerWidth - w - edge));
+      pop.style.left = left + "px";
+      pop.style.top = up ? "" : (r.bottom + gap) + "px";
+      pop.style.bottom = up ? (innerHeight - r.top + gap) + "px" : "";
+      el.classList.toggle("up", up);
+    }
+    function close(back) { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", outside, true); if (back) btn.focus(); }
+    function outside(e) { if (!el.contains(e.target)) close(false); }
+    // the page moves under a floating list: it closes, as a menu does
+    addEventListener("scroll", function () { if (!pop.hidden && Math.abs(scrollY - pop.__y) > 40) close(false); }, { passive: true });
+    addEventListener("resize", function () { if (!pop.hidden) place(); });
+    function choose(code) { close(true); if (code !== current()) set(code); }
+    btn.addEventListener("click", function () { if (pop.hidden) open(); else close(true); });
+    q.addEventListener("input", function () { hi = 0; draw(); });
+    q.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); hi = Math.min(shown.length - 1, hi + 1); draw(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); hi = Math.max(0, hi - 1); draw(); }
+      else if (e.key === "Home") { e.preventDefault(); hi = 0; draw(); }
+      else if (e.key === "End") { e.preventDefault(); hi = shown.length - 1; draw(); }
+      else if (e.key === "Enter") { e.preventDefault(); if (shown[hi]) choose(shown[hi].code); }
+      else if (e.key === "Escape") { e.preventDefault(); close(true); }
+    });
+    list.addEventListener("click", function (e) { var li = e.target.closest && e.target.closest("li[data-code]"); if (li) choose(li.getAttribute("data-code")); });
+    var p = { update: update };
+    pickers.push(p);
+    update();
+    return p;
+  }
+
+  window.PlacettaLocale = { LANGS: LANGS, current: current, set: set, fromPage: fromPage, mount: mount, translate: function (s) { return translate(s); }, ready: function () { return loadCatalog(); }, active: function () { return lang; } };
+
+  // the picked language, from the first paint
+  function boot() {
+    var c = current();
+    if (ours(c)) start(c);
+    var els = document.querySelectorAll("[data-locale-picker]");
+    for (var i = 0; i < els.length; i++) mount(els[i]);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();

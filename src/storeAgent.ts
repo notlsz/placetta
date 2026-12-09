@@ -16,6 +16,7 @@ import type { Application, Deadline, Store, Workspace } from "./model";
 import { cityName, stateCode } from "./counties";
 import { US_STATE } from "./geo/places";
 import { DUE_SOON_DAYS, requiredFor, type Required } from "./plan/existing";
+import { carryForward, openRenewal } from "./renewCarry";
 import { fmtDay } from "./time";
 import { STATE_WORD, nextIn, standing, storeState, type Place, type StoreState } from "./standing.ts";
 
@@ -56,7 +57,9 @@ function heldOf(ws: Workspace, s: Store, r: Required, today: string): Held {
   const mine = new Set(s.apps ?? []);
   const others = new Set((ws.stores ?? []).filter(o => o.id !== s.id).flatMap(o => o.apps ?? []));
   // the business's own row (an EIN) is held once, wherever it sits; a store's row is this store's, or no store's
-  const app = ws.apps.find((a: Application) => (a.official === r.key || a.id === r.key || a.id.endsWith("-" + r.key) || sameName(a.name.en, r.name.en))
+  // a licence renewed since is the renewal's record, not the first one's
+  const renewed = new Set(ws.apps.filter(a => a.renewalOf && a.status === "approved").map(a => a.renewalOf));
+  const app = ws.apps.find((a: Application) => !renewed.has(a.id) && (a.official === r.key || a.id === r.key || a.id.endsWith("-" + r.key) || sameName(a.name.en, r.name.en))
     && (r.whole || mine.has(a.id) || !others.has(a.id)));
   const renewal = (id?: string) => ws.deadlines.find((d: Deadline) => d.kind === "renewal" && ((id && d.app === id) || sameName(d.title.en, r.name.en) && d.title.en.includes(s.name.en)))?.date;
   const permit = (s.permits ?? []).find(p => sameName(p.name.en, r.name.en));
@@ -94,11 +97,14 @@ export function planFixes(ws: Workspace, results: StoreCheck[]): { ws: Workspace
   const renewals: Bi[] = [], dates: Bi[] = [];
   for (const r of results) for (const h of r.items) {
     const id = `rn-${r.store.id}-${h.key}`.slice(0, 120);
-    if (h.kind === "lapsed" && !n.apps.some(a => a.id === id)) {
+    if (h.kind === "lapsed" && !n.apps.some(a => a.id === id) && !(h.app && openRenewal(n, h.app))) {
       const req = requiredFor({ id: r.store.id, city: r.city, what: whatOf(n) }).find(q => q.key === h.key);
       if (!req) continue;
-      n = { ...n, apps: [...n.apps, { ...req.app, id, status: "todo", preview: false, critical: true,
-        next: B(`Renew: it expired on ${fmtDay(h.date!, "en", true)}`, `续期：已于${fmtDay(h.date!, "zh", true)}过期`), fields: req.app.fields.map(f => ({ ...f })), checklist: req.app.checklist.map(c => ({ ...c })) }],
+      // the licence it renews, when it's on file: last time's answers come over (src/renewCarry.ts)
+      const old = h.app ? n.apps.find(a => a.id === h.app) : undefined;
+      const blank = req.app.fields.map(f => ({ ...f })), c = old ? carryForward(old, blank, { official: req.app.official }) : undefined;
+      n = { ...n, apps: [...n.apps, { ...req.app, id, ...(old ? { renewalOf: old.id } : {}), status: "todo", preview: false, critical: true,
+        next: B(`Renew: it expired on ${fmtDay(h.date!, "en", true)}`, `续期：已于${fmtDay(h.date!, "zh", true)}过期`), fields: c ? c.fields.map(f => (!f.value.trim() && c.store.get(f.id)) || f) : blank, checklist: req.app.checklist.map(c => ({ ...c })) }],
         stores: (n.stores ?? []).map(st => st.id === r.store.id ? { ...st, apps: [...(st.apps ?? []), id] } : st) };
       added++; renewals.push(h.name);
     }
