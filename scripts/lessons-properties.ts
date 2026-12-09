@@ -1975,7 +1975,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("forms: a bar is a drinking place, a food truck a mobile food service and a taco shop a restaurant; a sauce brand and a nail bar are none of them", [
     ["Bar", "722410"], ["Wine bar", "722410"], ["Pub", "722410"], ["Tavern", "722410"], ["Food truck", "722330"], ["Taco truck", "722330"], ["Hot dog cart", "722330"],
     ["Taco shop", "722511"], ["Sushi bar", "722511"], ["Oyster bar", "722511"], ["Bar and grill", "722511"], ["披萨店", "722511"], ["Pizzeria", "722511"],
-    ["BBQ sauce brand", ""], ["Taco seasoning brand", ""], ["火锅底料", ""], ["Nail bar", ""], ["IV hydration bar", ""]] as const, ([w, code]) => {
+    ["BBQ sauce brand", ""], ["Taco seasoning brand", ""], ["火锅底料", ""], ["Nail bar", "812113"], ["IV hydration bar", ""]] as const, ([w, code]) => {
     const got = kindOf(w).naics?.[0] ?? "", drinks = sellsAlcohol(w);
     const pours = code === "722410" ? drinks : /nail|hydration/i.test(w) ? !drinks : true;
     return (got === code && pours) || `${w}: NAICS ${got || "none"}${drinks ? ", sells alcohol" : ", sells no alcohol"}, want ${code || "none"}`;
@@ -2371,7 +2371,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, want]) => { const got = ss4(w, "Brooklyn, NY").find(a => a.official === "ny-dol-100")?.fields.find(x => x.id === "activity")?.value ?? ""; return got === want || `${w}: "${got}"`; });
   forEvery("trade kinds: a food place, a grocery and the look-alikes keep their own kind; a trade sold online is still the trade",
     [["Coffee shop and tattoo studio", "coffee"], ["Pharmacy and grocery", "grocery"], ["Hotel with restaurant", "restaurant"], ["Bakery and daycare", "bakery"], ["Pharmacy software", "retail"],
-     ["Dog daycare", "retail"], ["Plumbing supply store", "retail"], ["Hotel booking app", "retail"], ["Online travel agency", "travelAgency"], ["Smoke shop", "tobacco"], ["Cookie factory", "foodplant"]] as const,
+     ["Dog daycare", "petcare"], ["Plumbing supply store", "retail"], ["Hotel booking app", "retail"], ["Online travel agency", "travelAgency"], ["Smoke shop", "tobacco"], ["Cookie factory", "foodplant"]] as const,
     ([w, key]) => kindOf(w).key === key || `${w}: ${kindOf(w).key}`);
 }
 
@@ -2456,6 +2456,74 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["pharmacy" + "a".repeat(200000) + " consulting", null], ["pharmacy" + " ".repeat(200000) + "consulting", "consulting"]] as const, ([w, want]) => {
     const t0 = performance.now(), r = servedOut(w), ms = performance.now() - t0;
     return (r === (want ?? w) && ms < 1000) || `${w.slice(0, 40).trim()}…: read as "${r.slice(0, 40)}", ${Math.round(ms)} ms`; });
+}
+
+// 2026-12-09: a service firm went on every form as a shop. The EIN form's line 16 said Retail and line 17 "Retail goods"
+// for 415 of 420 service plans (a law firm, a nail salon, a CPA, 律师事务所), New York's DOL-100 said "Retail trade", and a
+// marketing agency was read as a grocery ("markets"): a supermarket's NAICS code, 445110, on Texas's, New York's, Illinois's
+// two and Florida's forms and "Groceries" as what it sells on California's. A firm that sells a service is that service
+// (serviceKind, src/plan/prefill.ts), with its industry's 2022 NAICS code only where the line says which.
+{
+  const fields = (w: string, c: string) => prefill(previewPlan(w, c, undefined, { entity: "Sunrise Group LLC", today: "2026-12-09" }).apps,
+    { what: w, where: c, legal: "Sunrise Group LLC", owner: "Ana Lopez", today: "2026-12-09" }).apps.flatMap(a => (a.fields ?? []).map(f => ({ form: a.official ?? a.id, id: f.id, value: f.value ?? "" })));
+  const EIN: [string, string, string][] = [
+    ["Law firm", "Other: Legal services", "Legal services"], ["律师事务所", "Other: Legal services", "Legal services"], ["CPA firm", "Other: Accounting services", "Accounting services"],
+    ["代理记账", "Other: Accounting services", "Accounting services"], ["Management consulting", "Other: Consulting services", "Consulting services"],
+    ["IT consulting", "Other: Software and IT services", "Software development and IT services"], ["Marketing agency", "Other: Marketing and advertising", "Marketing and advertising"],
+    ["Architecture firm", "Other: Architectural services", "Architectural services"], ["Wedding photographer", "Other: Photography", "Photography"],
+    ["House cleaning", "Other: Cleaning services", "Cleaning services"], ["Insurance agency", "Finance & insurance", "Insurance sales"],
+    ["Financial advisor", "Finance & insurance", "Financial planning and investment advice"], ["Translation agency", "Other: Translation services", "Translation and interpretation"],
+    ["补习班", "Other: Educational services", "Instruction and tutoring"], ["Nail salon", "Other: Nail salon", "Nail care"], ["理发店", "Other: Barber shop", "Haircuts"],
+    ["Dry cleaner", "Other: Dry cleaning and laundry", "Dry cleaning and laundry"], ["Pet grooming", "Other: Pet care", "Pet care"], ["Gym", "Other: Fitness and training", "Fitness classes and training"],
+    ["Personal trainer", "Other: Fitness and training", "Fitness classes and training"], ["Auto repair shop", "Other: Automotive repair", "Automotive repair"],
+    ["Phone repair shop", "Other: Electronics repair", "Electronics repair"], ["Wedding planner", "Other: Event planning", "Event planning"], ["Law firm marketing", "Other: Marketing and advertising", "Marketing and advertising"],
+    ["Marketing agency for law firms", "Other: Marketing and advertising", "Marketing and advertising"], ["Pool cleaning service", "Other: Cleaning services", "Cleaning services"]];
+  forEvery("services: a service firm's EIN form says the service it sells (line 16 Other or Finance & insurance, line 17 its service), in English and Chinese, never Retail",
+    EIN, ([w, l16, l17]) => { const f = fields(w, "Houston, TX").filter(x => x.form === "irs-ss4"), a = f.find(x => x.id === "l16")?.value, b = f.find(x => x.id === "l17")?.value;
+      return (a === l16 && b === l17) || `${w}: line 16 "${a}", line 17 "${b}"`; });
+  // 87 FR 69060 (Nov 17, 2022), the 2022 NAICS titles; no code where the line doesn't say which ("Accounting firm" may be a
+  // CPA office or a bookkeeper, a photography studio portrait or commercial, a marketing agency an ad agency or a consultancy)
+  const TITLE: Record<string, string> = { "541110": "Offices of Lawyers", "541211": "Offices of Certified Public Accountants", "541213": "Tax Preparation Services",
+    "541214": "Payroll Services", "541219": "Other Accounting Services", "541310": "Architectural Services", "541330": "Engineering Services", "541511": "Custom Computer Programming Services",
+    "541611": "Administrative Management and General Management Consulting Services", "541612": "Human Resources Consulting Services", "541613": "Marketing Consulting Services",
+    "541810": "Advertising Agencies", "541820": "Public Relations Agencies", "541921": "Photography Studios, Portrait", "541922": "Commercial Photography",
+    "541930": "Translation and Interpretation Services", "524210": "Insurance Agencies and Brokerages", "523940": "Portfolio Management and Investment Advice",
+    "561720": "Janitorial Services", "561740": "Carpet and Upholstery Cleaning Services", "512110": "Motion Picture and Video Production", "713940": "Fitness and Recreational Sports Centers",
+    "811210": "Electronic and Precision Equipment Repair and Maintenance", "811412": "Appliance Repair and Maintenance", "811430": "Footwear and Leather Goods Repair",
+    "812111": "Barber Shops", "812112": "Beauty Salons", "812113": "Nail Salons", "812310": "Coin-Operated Laundries and Drycleaners",
+    "812320": "Drycleaning and Laundry Services (except Coin-Operated)", "812910": "Pet Care (except Veterinary) Services" };
+  forEvery("services: a service firm gets its industry's NAICS code, with its 2022 title, only where the line says which",
+    [["Law firm", "541110"], ["律师事务所", "541110"], ["CPA firm", "541211"], ["Tax preparation", "541213"], ["Payroll services", "541214"], ["Bookkeeping services", "541219"], ["代理记账", "541219"],
+     ["Architecture firm", "541310"], ["Engineering firm", "541330"], ["Software development agency", "541511"], ["Web design studio", "541511"], ["Management consulting", "541611"],
+     ["HR consulting", "541612"], ["Marketing consulting", "541613"], ["Advertising agency", "541810"], ["PR firm", "541820"], ["Wedding photographer", "541921"], ["Portrait studio", "541921"],
+     ["Product photography", "541922"], ["Translation agency", "541930"], ["翻译公司", "541930"], ["Insurance agency", "524210"], ["Financial advisor", "523940"], ["House cleaning", "561720"],
+     ["Janitorial services", "561720"], ["Carpet cleaning", "561740"], ["Video production company", "512110"], ["Gym", "713940"], ["健身房", "713940"], ["Computer repair", "811210"],
+     ["Appliance repair", "811412"], ["Shoe repair", "811430"], ["Barber shop", "812111"], ["Hair salon", "812112"], ["Nail salon", "812113"], ["美甲店", "812113"], ["Laundromat", "812310"],
+     ["自助洗衣店", "812310"], ["Dry cleaner", "812320"], ["洗衣店", "812320"], ["Pet grooming", "812910"], ["Dog daycare", "812910"],
+     ["Accounting firm", ""], ["会计师事务所", ""], ["Marketing agency", ""], ["Photography studio", ""], ["IT consulting", ""], ["Software company", ""], ["Cleaning service", ""],
+     ["Pool cleaning service", ""], ["Tutoring center", ""], ["Auto repair shop", ""], ["Car wash", ""], ["Day spa", ""], ["咨询公司", ""], ["Restaurant consulting", ""], ["Personal trainer", ""]] as const,
+    ([w, code]) => { const n = kindOf(w).naics; return ((n?.[0] ?? "") === code && (!n || n[1] === TITLE[n[0]])) || `${w}: NAICS ${n?.join(" ") ?? "none"}`; });
+  const GOODS = /\b445110\b|Supermarket|Grocer|Retail store|Retail trade|Retail goods/;
+  forEvery("services: no state's form gives a service firm a shop's or a grocery's code, activity or goods (a marketing agency was 445110 on five states' forms and sold \"Groceries\" on California's)",
+    ["Marketing agency", "Digital marketing agency", "Market research firm", "Law firm", "律师事务所", "Accounting firm", "会计师事务所", "Nail salon", "美甲店", "Gym", "Tutoring center",
+     "补习班", "Insurance agency", "Wedding photographer", "Cleaning service", "Dog walking service", "Translation agency", "Event planning company"]
+      .flatMap(w => ["Houston, TX", "Brooklyn, NY", "Los Angeles, CA", "Chicago, IL", "Miami, FL"].map(c => [w, c] as const)), ([w, c]) => {
+      const bad = fields(w, c).filter(x => GOODS.test(x.value) || x.form === "irs-ss4" && x.id === "l16" && x.value === "Retail");
+      return !bad.length || `${w} in ${c}: ` + bad.map(x => `${x.form} ${x.id} "${x.value}"`).join(", "); });
+  forEvery("services: a line that names goods it sells, makes or ships, or an app named for a service, keeps the kind it had (a store, an importer, a factory, an app)",
+    [["Cleaning supplies store", "retail"], ["Nail salon and beauty supply store", "retail"], ["Bookstore and tutoring center", "retail"], ["Barber chair importer", "seller"],
+     ["Gym equipment factory", "retail"], ["Hair product distributor", "retail"], ["Barber app", "retail"], ["Gym booking app", "retail"], ["Furniture app", "furniture"],
+     ["Pet supply store", "retail"], ["Fitness apparel brand", "retail"], ["Photo printing store", "retail"], ["Car wash supplies", "retail"], ["Wedding dress boutique", "retail"],
+     ["Accounting software", "retail"], ["Dental cleaning", "retail"], ["Teeth cleaning service", "retail"], ["Grocery store", "grocery"], ["Farmers market stall", "grocery"], ["Flea market booth", "retail"]] as const,
+    ([w, key]) => kindOf(w).key === key || `${w}: ${kindOf(w).key}`);
+  forEvery("services: every \"Other: ...\" activity ticks the EIN form's Other box and writes its words, whatever words it holds (\"Other: Food safety consulting\" isn't food service)",
+    ["Other: Legal services", "Other: Food safety consulting", "Other: Real estate photography", "Other: Insurance claims software", "Other: Wholesale club consulting", "Other: Retail marketing",
+     "Other: Construction cleanup", "Other: Fitness and training", "Other: Car rental app"], irs => {
+      const w = linesOf("irs-ss4", { l16: irs }), boxes = w.flatMap(x => x.kind === "check" ? [x.name] : []), text = w.flatMap(x => x.kind === "text" ? [x.v] : []);
+      return (boxes.length === 1 && boxes[0].endsWith("c1_6[11]") && text.join() === irs.replace(/^Other: /, "")) || `${irs}: ticked ${boxes.join(",")}, wrote ${text.join(",")}`; });
+  forEvery("services: a long line is read in under a second",
+    ["a".repeat(200000), "consulting ".repeat(20000), "pool ".repeat(40000) + "cleaning service", "web ".repeat(50000) + "design", "律师".repeat(100000), "Marketing agency for " + "law firms and ".repeat(15000)],
+    w => { const t0 = performance.now(); kindOf(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

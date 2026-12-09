@@ -7458,3 +7458,39 @@ take a liquor licence.
 - A reader of what a business is, a new one included, reads `ownWords(what)`, not the line as written.
 - A pattern run on what a person typed is bounded: `servedOut` collapses spaces, reads 120 characters at most and skips a
   question; its property reads 200,000 characters in under a second (the first version took 1.6 s on 64,000 spaces).
+
+## 2026-12-09: a law firm's EIN application said it sold retail goods, and a marketing agency was a supermarket
+
+**What happened.** Every business the plan didn't read as food or a licensed trade went on the forms as a shop. The EIN
+application (SS-4) ticked Retail on line 16 and wrote "Retail goods" on line 17 for a law firm, a CPA, a nail salon, a
+gym, a 律师事务所 or a 补习班: 415 of 420 service plans (84 service lines in Houston, Brooklyn, Los Angeles, Chicago and
+Miami). New York's DOL-100 gave them "Retail trade" and its DTF-17 and Illinois's REG-1 "Retail store" for a line in
+Chinese. Worse, "Marketing agency" was read as a grocery: a supermarket's NAICS code, 445110, on Texas's AP-201, New
+York's DTF-17, Illinois's REG-1 and UI-1 and Florida's DR-1, "Groceries" as what it sells on California's seller's permit
+and "Groceries" on the SS-4.
+
+**Why.** `kindOf` knew food places, grocers and (since PR 163) 19 licensed trades; everything else fell to its retail
+default, which carries the Retail box and retail goods. The grocery pattern matched "market" anywhere, so "marketing" and
+"market research" were markets. Nothing checked what the forms say a service firm does, only which forms it gets.
+
+**The fix.** `serviceKind` (`src/plan/prefill.ts`, `SERVICE_KINDS`): 30 service kinds (legal, accounting, consulting,
+software and IT, marketing, market research, architecture, engineering, translation, photography, video, cleaning,
+laundromat, dry cleaning, nails, barber, beauty salon, day spa, pet care, fitness, education, repairs, car wash, events,
+design, insurance, financial advice), each with its SS-4 line 16 (Other with its own words, or Finance & insurance as the
+SS-4 instructions place an insurance agent) and line 17. The service named last wins ("Law firm marketing" is
+marketing), and whom it serves is cut first ("Marketing agency for law firms"). A NAICS code only where the line says
+which, with its 2022 title as 87 FR 69060 prints it: an accounting firm may be a CPA office (541211) or a bookkeeper
+(541219), so "Accounting firm" gets none and its owner says. The grocery pattern reads "market" only as a word, not
+before "research" and not after "flea". The SS-4 fill ticks Other for any "Other: ..." activity, whatever words it holds.
+After: 0 of 420 service EIN forms say Retail, no service form carries 445110 or "Groceries" (15 and 27 before), and 96
+NAICS fields carry the service's own code (6 before, all 445110). The 16 goods lines (a store, a brand, a supply house)
+fill every field as before, and 6,180 and 744 ordinary lines plan exactly as before.
+
+**Rules.**
+- A line that names goods it sells, makes or ships, or an app or software named for a service, is not that service
+  ("Cleaning supplies store", "Barber chair importer", "Gym equipment factory", "Barber app"): `NAMES_GOODS` and
+  `NAMES_SOFTWARE` come first.
+- A NAICS code goes on a form only where the line says which industry; a code that might be wrong is worse than none,
+  because the agency files the business under it.
+- A pattern that reads a word reads it as a word ("market" is not "marketing").
+- What a form says a business does is checked by property, line by line and state by state, not only which forms it gets.

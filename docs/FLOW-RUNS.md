@@ -279,6 +279,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-09: a law firm's EIN application says legal services, not retail, and a marketing agency is no supermarket
+
+The forms Odelia fills (the IRS's SS-4 and the states' registrations) put every service firm down as a shop. Measured on
+84 service lines (law firms, accountants, consultants, salons, gyms, cleaners, tutors, insurance agents, in English and
+Chinese) in Houston, Brooklyn, Los Angeles, Chicago and Miami: the SS-4 said Retail on line 16 for 415 of 420 plans and
+"Retail goods" on line 17, New York's DOL-100 "Retail trade", and a 律师事务所's DTF-17 and REG-1 "Retail store". "Marketing
+agency" was read as a grocery: NAICS 445110 on Texas's, New York's, Illinois's two and Florida's forms (15 fields) and
+"Groceries" as what it sells (27 fields). Now each of 30 service kinds says its service: line 16 Other with its own
+words (Legal services, Accounting services, Nail salon) or Finance & insurance, line 17 what it sells, and the 2022 NAICS
+code of its industry with its title where the line says which (96 fields, 6 before and all of them 445110): 541110 for a
+law firm, 541211 for a CPA but none for "Accounting firm", 812113 for a nail salon, 713940 for a gym. 0 of 420 say
+Retail, 0 fields carry 445110 or "Groceries". The 16 goods lines beside them (a store, a brand, a supply house) fill
+every field as before, a store, importer, factory or app named for a service keeps its kind, and 6,180 and 744 ordinary
+lines plan as before (145 and 70 of them now say their service on the forms, none other changed). Not yet: Texas's
+AP-201 "principal type of business" and California's DE 1 industry choice aren't filled for a service, and a personal
+trainer has no NAICS code (a gym does).
+
 ### 2026-12-09: a pharmacy consultant, a bar's accountant or a 药房咨询公司 no longer gets its clients' licences
 
 A firm named for whom it serves was planned as its clients' business: "Pharmacy consulting" got the pharmacy licence and
