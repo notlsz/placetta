@@ -499,6 +499,23 @@ group("every footer asks Odelia about permits, and /customers' footer speaks Chi
   check("/customers' script puts them in", /footer \[data-i18n\]"\)\.forEach\(function\(e\)\{ var v = FOOT\[/.test(cust) && /footer \[data-i18n-ph\]/.test(cust));
 });
 
+// One template for every customer story (the founder, 2026-12-09: "use same layout/style for all case studies pages.
+// like anthropic"): each page under site/customers/ has the cover, the facts row, the two parts and the related row,
+// and the related row holds four stories, so it never leaves one tile alone (a sixth story left five, Dec 9). A story
+// about a company tied to Placetta says so under its lead, and its card on /customers says so too (LESSONS, 2026-12-09).
+group("every customer story is on one template, with a full related row", () => {
+  const dirs = readdirSync("site/customers").filter(d => existsSync(`site/customers/${d}/index.html`));
+  check("six or more customer stories", dirs.length >= 6, dirs.join(", "));
+  for (const d of dirs) {
+    const h = read(`site/customers/${d}/index.html`), n = re => (h.match(re) || []).length;
+    check(`${d}: cover, facts, the challenge and the plan, in that order`, ["class=\"st-cv\"", "class=\"st-fact\"", "aria-labelledby=\"nH\"", "aria-labelledby=\"pH\"", "class=\"st-rel "].map(x => h.indexOf(x)).every((x, k, a) => x > 0 && (!k || x > a[k - 1])));
+    check(`${d}: the related row holds four stories`, n(/class="st-card"/g) === 4, n(/class="st-card"/g));
+  }
+  const bs = read("site/customers/blankspace/index.html"), cust = read("site/customers.html");
+  check("Blankspace's story says whose company it is, under its lead", /<p class="st-lead"[^>]*>[^<]*<\/p><p class="st-note" data-k="note">Blankspace is the furniture company of Placetta's founder\.<\/p>/.test(bs));
+  check("so does its card on /customers", /id:"s-blankspace"[^\n]*t:\["What Blankspace, the furniture company of Placetta's founder,/.test(cust));
+});
+
 for (const r of results) console.log("  " + r);
 console.log(`\ntest:seo: ${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

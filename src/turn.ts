@@ -254,12 +254,15 @@ export function stepRow(s: FocusStep): { now: Bi; why?: Bi; act: Bi } {
     case "upload": return { now: doc ? B(`Upload the ${lower(doc.en)}`, `上传${doc.zh}`) : s.approval ? B(firstOf(s.approval.title.en), firstOf(s.approval.title.zh)) : B("Upload a document", "上传文件"),
       why: waits ?? B("Odelia reads it and fills the rest", "Odelia 读取后填好其余部分"), act: B("Upload", "上传") };
     case "answer": return { now: B(`Answer ${s.empty} question${s.empty === 1 ? "" : "s"}`, `回答 ${s.empty} 个问题`), why: waits ?? B("Only you can answer these", "只有您能回答"), act: B("Answer", "填写") };
-    case "go": return { now: B("Your answers are in", "资料已齐"), why: waits ?? B("Odelia checks them, then you approve", "Odelia 核对后交您批准"), act: B("Send to Odelia", "交给 Odelia") };
-    case "start": return { now: B("Not started", "尚未开始"), why: waits ?? B("Odelia fills what she already knows", "Odelia 先填好已知的部分"), act: B("Start", "开始") };
+    case "go": return { now: B("Your answers are in", "资料已齐"), why: waits ?? B("Odelia checks, then you approve", "Odelia 核对后交您批准"), act: B("Send to Odelia", "交给 Odelia") };
+    // what starting does, not "Not started" again beside a "Not started" status (Dec 9, the overview)
+    case "start": return { now: B("Odelia checks the rules and fills it", "Odelia 核实要求并填写"), why: waits ?? B("You start it; she asks only what's missing", "您开始后，她只问缺的部分"), act: B("Start", "开始") };
     case "specialist": return { now: B("A licensed professional files it", "须由持证专业人士办理"), why: waits ?? B("Placetta prepares it", "快哉负责准备"), act: B("See who", "查看") };
     case "staff": return s.person && doc
       ? { now: B(`${doc.en} must get their own card`, `${doc.zh} 须自行取得此证`), why: B("Upload it once they have it", "拿到后上传即可"), act: B("Upload", "上传") }
-      : { now: said(s.app.next, B("Each employee gets their own", "由员工自行取得"))!, why: B("Keep it on site", "请留存于店内"), act: doc ? B("Upload", "上传") : B("Open", "查看") };
+      // a few words, whatever the license's own long line says ("Your staff earn this themselves with an approved course
+      // or exam; Placetta doesn't file it" was a whole paragraph in a cell)
+      : { now: B("Each employee gets their own", "由员工自行取得"), why: B("Keep a copy of each on site", "每张都在店内留存一份"), act: doc ? B("Upload", "上传") : B("Open", "查看") };
   }
 }
 
@@ -271,7 +274,15 @@ export function ledger(ws: Ws, today: string, skip: string[] = []): LedgerRow[] 
     const d = ws.deadlines.filter(x => x.app === a.id && kinds.includes(x.kind)).map(x => x.date).sort()[0];
     return d ? { date: d, days: dayNum(d) - t0 } : {};
   };
-  const rows: LedgerRow[] = f.steps.map(s => ({ key: s.key, app: s.app, group: "you" as const, step: s, ...dated(s.app, ["due", "renewal"]), ...stepRow(s) }));
+  // a license the agency turned down: its status says "Denied", so its line says what to do about it and who said no,
+  // not "Your answers are in" beside "Denied" (Dec 9, the overview)
+  const denied = (a: Application): Pick<LedgerRow, "now" | "why"> | undefined => {
+    if (a.filed?.status !== "rejected") return undefined;
+    const said1 = a.next ? firstOf(a.next.en) : "";
+    const by = /denied|rejected|turned down/i.test(said1) && said1.length <= 48 ? B(said1, a.next!.zh.split(/[：:。，]/)[0].trim()) : B("The agency turned it down", "机构驳回了申请");
+    return { now: B("Fix and file again, or appeal", "修改后重新提交，或提出上诉"), why: by };
+  };
+  const rows: LedgerRow[] = f.steps.map(s => ({ key: s.key, app: s.app, group: "you" as const, step: s, ...dated(s.app, ["due", "renewal"]), ...stepRow(s), ...denied(s.app) }));
   const more: LedgerRow[] = [];
   for (const a of f.waiting) {
     const d = waitsOn(a, apps)[0];
@@ -294,8 +305,19 @@ export function ledger(ws: Ws, today: string, skip: string[] = []): LedgerRow[] 
       : est && est.en.length <= 44 ? est : undefined;
     more.push({ key: `${a.id}:agency`, app: a, group: "agency", ...dated(a, ["due"]), now: B("The agency is reviewing it", "机构正在审核"), ...(why ? { why } : {}) });
   }
-  // an approved license's date is its renewal; the page says "Renews" with it in the reader's own date format
-  for (const a of f.done) { const r = dated(a, ["renewal"]); more.push({ key: `${a.id}:done`, app: a, group: "done", ...r, now: B("Approved", "已批准"), ...(r.date ? { why: B("Renew it by that date", "请在该日期前续期") } : {}) }); }
+  // an approved license's date is its renewal, said in its status cell ("Renew by ..."); its line is what comes after
+  // the approval in its own words ("Issued. First sales tax return later this year" reads "First sales tax return later
+  // this year"), else "Nothing to do now", not "Approved" again beside an "Approved" status (Dec 9, the overview)
+  const after = (n?: Bi): Bi | undefined => {
+    if (!n?.en.trim()) return undefined;
+    const en = n.en.replace(/^(Issued|Approved|Granted|Registered)\.\s*/i, ""), zh = n.zh.replace(/^(已签发|已批准|已核发|已登记)[，。,；]\s*/, "");
+    if (en === n.en || !en.trim()) return undefined;
+    return B(firstOf(en), oneLanguage(n) ? "" : (zh.split("。")[0] ?? zh).trim());
+  };
+  for (const a of f.done) {
+    const r = dated(a, ["renewal"]), line = after(a.next);
+    more.push({ key: `${a.id}:done`, app: a, group: "done", ...r, now: line ? B(line.en, line.zh || "目前无需操作") : B("Nothing to do now", "目前无需操作") });
+  }
   const g = (r: LedgerRow) => GROUP_ORDER.indexOf(r.group);
   more.sort((x, y) => g(x) - g(y) || (x.days ?? Infinity) - (y.days ?? Infinity) || (order.get(x.app.id) ?? 0) - (order.get(y.app.id) ?? 0));
   return [...rows, ...more];
