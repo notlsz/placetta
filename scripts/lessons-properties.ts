@@ -68,6 +68,7 @@ import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent, STATES as WORLD_STATES } from "../src/forms/world";
@@ -501,9 +502,29 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   const want: [string, string][] = [["p", "這裡"], ["svgTitle", "美國"], ["svgText", "開業執照"], ["tspan", "衛生許可"], ["svgLabel", "門店地圖"], ["valuetext", "提交營業執照"],
     ["roledescription", "可拖動的卡片"], ["optionLabel", "營業執照"], ["placeholder", "這裡寫"], ["typed", "我们的门店"], ["svgStyle", ".a::after{content:'这里'}"], ["code", "这里"],
     // Dec 9: "5 天后到期" kept its Simplified 后 (OpenCC reads 天后, the goddess, as a word); 天后站 (Tin Hau) is still hers
-    ["due", "5 天後到期。"], ["tinHau", "天后站"]];
+    ["due", "5 天後到期。"], ["tinHau", "天后站"],
+    // Dec 9, bug hunt: 今天后, 几十天后, a full-width １０ and 100 美元后 (OpenCC's 元后, an empress) kept 后; 天后宫 is still hers
+    ["today", "今天後到期"], ["tens", "幾十天後"], ["wide", "１０天後"], ["wage", "支付工資超過 100 美元後 15 天內"], ["temple", "天后宮"]];
   forEvery("script: 繁 reaches every word on screen (an SVG's, a slider's value, an option's label) and never what people type or code", want, ([k, w]) =>
     got[k] === w || `${k} reads ${JSON.stringify(got[k])}, not ${w}${run.status ? " (" + run.stderr.slice(0, 160) + ")" : ""}`);
+}
+
+// 2026-12-09 (bug hunt): 0049300be read only an ASCII digit before OpenCC's 天后, and only in the browser: the search
+// pages (scripts/hant.mjs) said "提交申請 22 天后即可開業" and "超過 100 美元后" (OpenCC's 元后, an empress), and the
+// dictation converter's fallback (forHantReader) stored OpenCC's bare converter. One rule in three places; all agree.
+{
+  const cases: [string, string][] = [["提交申请 22 天后即可开业", "提交申請 22 天後即可開業"], ["支付工资超过 100 美元后 15 天内", "支付工資超過 100 美元後 15 天內"],
+    ["超过 1 万美元后才须缴纳", "超過 1 萬美元後才須繳納"], ["今天后到期", "今天後到期"], ["几十天后", "幾十天後"], ["１０天后", "１０天後"], ["5 千元后", "5 千元後"],
+    ["半天后", "半天後"], ["星期天后", "星期天後"], ["天后宫", "天后宮"], ["天后站", "天后站"], ["歌坛天后", "歌壇天后"], ["皇后区", "皇后區"]];
+  const run = spawnSync("node", ["--input-type=module", "-e", `const {toHant}=await import(${JSON.stringify(pathToFileURL("scripts/hant.mjs").href)});console.log(JSON.stringify(${JSON.stringify(cases.map(c => c[0]))}.map(toHant)))`], { encoding: "utf8" });
+  const pages: string[] = run.status === 0 ? JSON.parse(run.stdout) : [];
+  forEvery("script: the search pages' 繁 says 後 after a count, a day or an amount, and keeps 天后宫 hers", cases.map((c, i) => [...c, pages[i]] as const), ([hans, want, is]) =>
+    is === want || `${hans} became ${is}, not ${want}${run.status ? " (" + run.stderr.slice(0, 160) + ")" : ""}`);
+  const js = readFileSync("site/hant.js", "utf8"), mjs = readFileSync("scripts/hant.mjs", "utf8"), ts = readFileSync("src/hantText.ts", "utf8");
+  const rule = (s: string) => (s.match(/\[[^\]]+\]\\s\*\)天后\(\?!\[[^\]]+\]\)/) || [""])[0] + (s.match(/\[[^\]]+\]\\s\*\)元后/) || [""])[0];
+  forEvery("script: site/hant.js, scripts/hant.mjs and src/hantText.ts carry the same 后 rule", [["hant.js", js], ["hant.mjs", mjs]] as const, ([f, s]) =>
+    (rule(s) !== "" && rule(s) === rule(ts)) || `${f}'s 后 rule differs from src/hantText.ts hantAfter`);
+  forEvery("script: forHantReader's converter goes through hantAfter", [ts], (s) => !/made\.tw = w\.OpenCC\.Converter/.test(s) || "forHantReader stores OpenCC's bare converter");
 }
 
 // 2026-12-07 (bug hunt): the storefront sign and the value report open in a window (or a file) /hant.js never runs in,

@@ -7163,3 +7163,19 @@ unreachable.
   for the activity is left for the owner.
 - Not covered yet: a services business that isn't one of the trades (a law firm, a consultancy) still reads as
   retail on these forms; a gunsmith, a med spa and a hospice get the box but no NAICS code.
+
+## 2026-12-09 (bug hunt): the 天后 fix read only a digit, and only in the browser
+
+**What happened.** After 0049300be, 繁 still kept Simplified 后 in "今天后", "半天后", "几十天后", "星期天后" and "１０天后"
+(a full-width digit), and in every amount: "支付工资超过 100 美元后 15 天内" and "超过 1 万美元后才须缴纳" (four lines in the
+registry and the local forms, and anything Odelia writes). The search pages' Traditional guides (`scripts/hant.mjs`)
+said "提交申請 22 天后即可開業", because the fix went into the two browser converters only, and `forHantReader`'s
+fallback stored OpenCC's bare converter, so a 繁 reader's sign and report, and every later take, skipped it too.
+
+**Why.** The fix was written for the one sentence that was seen ("5 天后到期") instead of for the cause: OpenCC keeps
+any dictionary phrase ending in 后 whole. A sweep of every character before 后 finds the ones that can mean "after":
+天后 (the goddess) and 元后 (an empress); the rest (皇后, 影后, 歌后) are titles.
+
+**Rule.** One rule, run on OpenCC's output wherever it runs (`site/hant.js` after(), `src/hantText.ts` hantAfter,
+`scripts/hant.mjs` toHant): after a count, a day word or an amount, 天后 and 元后 are 後; 天后宫, 天后站 and 歌坛天后 stay.
+A fix to a converter goes to every place that converts, and is tried on a sweep of inputs, not on the sentence seen.
