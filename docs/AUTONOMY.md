@@ -44,12 +44,10 @@ item in a row on one axis, one focus per screen).
 ## Open items (first is next)
 
 1. Restaurants' conditional permits beyond alcohol, each from the agency's own page, as "you may also need these" lines
-   with their condition. Tables outside are a condition now (`life-outdoor` in src/forms/lifecycle.ts: New York, Chicago,
-   Los Angeles, San Francisco, San José and fifteen places abroad); add each remaining city's own form to its refs:
-   Palo Alto (parklets), Hong Kong (the Food and Environmental Hygiene Department's outside seating accommodation,
-   streamlined in April 2026). Then live entertainment and valet (Los Angeles Police Commission), grease and wastewater
-   (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75 or more
-   indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
+   with their condition. Tables outside are done in every city the library holds a form for (`life-outdoor`, Palo Alto
+   and Hong Kong added 2026-12-09). Next: live entertainment and valet (Los Angeles Police Commission), grease and
+   wastewater (Los Angeles Sanitation, San Francisco and San José), New York City's Place of Assembly certificate at 75
+   or more indoor seats, and San Francisco's change of use when the space wasn't a restaurant.
 2. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
    filed within the owner's limits, and the owner hears only that it was approved.
 3. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
@@ -81,6 +79,18 @@ item in a row on one axis, one focus per screen).
     her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
 
 ## Log
+
+- 2026-12-09 01:00 UTC, autonomy builder: tables outside in Palo Alto and Hong Kong (item 1, its outdoor half). A
+  restaurant there no longer has to find out by itself that seating outside takes a permit: its plan says "Parklet
+  permit, if you seat customers in a parklet in the parking lane" (Public Works' Parklet Encroachment Permit, new as
+  pal-parklet in src/forms/beachhead.ts, the city's sentence read on its page that day and found again by
+  scripts/eval/proof-read.py) and, in Hong Kong, "Outside seating approval, if you seat customers outside" (FEHD's FEHB
+  197, already in the library as hk-fehd-outside-seating but missing from the line's refs). Both claimed, not "we'll
+  confirm"; a plan that already holds a patio gets the permit as a step instead. Before: 20 of the 22 places with an
+  outdoor seating form said so (Palo Alto and Hong Kong were silent). After: 22 of 22. Tests: 5 checks in test:plan
+  that fail without it. The run first added Hong Kong's form a second time; caught by test:invariants, and a lesson
+  (search the .json library too). Score 9.5 against Harvey's and Legora's checklists (each condition named with its
+  source, nothing claimed unread): same shape, and every line cites the agency's own page.
 
 - 2026-12-07 17:00 UTC, autonomy builder: a city with no filings in the library (item 1). A licence Odelia researches
   in a place the library doesn't hold no longer stays in one workspace: after the run, each sentence she read that day
