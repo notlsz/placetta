@@ -405,3 +405,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | 2026-12-07: a changed landing.css took two runs of npm run seo to settle | Detector | `npm run test:seo` ("seo --check on a later day": it failed after one run before this fix; a probe edit to landing.css now settles in one run) |
 | 2026-12-09: Dec 7's footer and customer stories sat finished on a branch for two days | None | Whether a branch is waiting is a fact about GitHub, not the repo, so no suite can see it; the rule is in how a session ends (ship to main or open a pull request that says what it waits on) |
 
+| 2026-12-09: Odelia's server function sat at its size limit while its bundle said 97 KB were left | Suite | `npm run build:agent` (packs a table's patterns as their source and flags and stops if a packed module doesn't read back as itself, patterns included; names what it packed); the functions job's `scripts/function-size.mjs` (fails agent-run over 4.6 MB) |

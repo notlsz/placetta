@@ -6181,3 +6181,19 @@ own, and the town table itself held 14 of Miami-Dade's 34 cities.
 - A check of every town against every city is built once, from an index, not on the first read of a place (it had
   added 36 ms to the first plan after load).
 
+## 2026-12-09: Odelia's server function sat at its size limit while its bundle said 97 KB were left
+
+**What happened.** The states fix (PR 142) added about 5 KB to `agent-run/agent.js`, and CI's function-size check
+failed: agent-run measured over 4.6 MB, the line kept below Supabase's 5 MB. Main was already at 4.60 MB. The build's
+own warning read "3.90 MB: 97 KB left of the 4 MB budget", because that budget counts the bundle alone, and agent-run
+carries about 0.9 MB of its own files beside it. `src/licenses/major.ts` (66 KB) was the one large table left as code,
+for its 88 patterns alone.
+
+**Why.** The packer (2026-12-04) took only values JSON can carry, so a table with a single pattern in it stayed code,
+and nothing said so.
+
+**Rules.**
+- The build packs a table's patterns too: each as its source and flags, made again on load, checked to read back as
+  itself. A pattern used in two rows, or one that keeps state between matches (`g`, `y`), keeps the table as code.
+- Agent-run's room is the 4.6 MB of `scripts/function-size.mjs`, not the bundle's 4 MB: about 3.7 MB of bundle with
+  agent-run's own files beside it. Read the functions job's agent-run line before adding to the server copy.
