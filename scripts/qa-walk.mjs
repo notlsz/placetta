@@ -60,7 +60,10 @@ if (flag("serve-sample") && !SAMPLE) {
   console.log("Building the sample app ...");
   const b = spawnSync("npx", ["vite", "build", "--mode", "sample", "--outDir", join(dir, "app"), "--emptyOutDir", "--logLevel", "error"], { stdio: "inherit", cwd: ROOT });
   if (b.status !== 0 || !existsSync(join(dir, "app", "index.html"))) { console.error("qa-walk: the sample build failed"); process.exit(1); }
-  for (const f of ["fonts", "hant.js", "vendor"]) if (existsSync(join(ROOT, "site", f))) symlinkSync(join(ROOT, "site", f), join(dir, f));
+  // what production serves beside the app (vite.config.ts serves the same in dev): the fonts, hant.js and its
+  // dictionary, and locale.js and its catalog (2026-12-09: the 35 languages load /locale.js on every page, and the nightly
+  // walk counted its 404 on every Chinese flow)
+  for (const f of ["fonts", "hant.js", "vendor", "locale.js", "i18n"]) if (existsSync(join(ROOT, "site", f))) symlinkSync(join(ROOT, "site", f), join(dir, f));
   const port = await new Promise(ok => { const s = createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", dir], { stdio: "ignore" });
   process.on("exit", () => { server.kill(); rmSync(dir, { recursive: true, force: true }); });

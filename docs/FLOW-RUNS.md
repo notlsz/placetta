@@ -274,6 +274,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   characters (0.18 s alone; each pattern's first pass over such text is slow late in a long process). The kind is now
   read from a line's first 2,000 characters, with a property for the time and the answer (a fifth lesson). No widening:
   the first run did today's.
+  languages until the server translates what it says itself (open work). No widening: the first run did today's.
+- 2026-12-09, night: the walk failed at 2ff7810f5, the six starts on Home (licenses, permits, trademarks, patents, EIN
+  and ITIN). `test:abroad`: 38 of 38 sign-ups abroad showed "EIN" on Home, the new start offered to every business; the
+  trademark, patent, EIN and ITIN starts now go only to a business with a place in the US (`usBusiness`, src/start.ts),
+  and the walk passes 38 of 38. `test:qa:sample`: /locale.js answered 404 on every Chinese flow, since the 35 languages
+  load it on every page and the walk's sample server didn't serve it; it now serves locale.js and i18n/ as
+  vite.config.ts does, and the Home and Settings flows have 0 findings (the "Never rule" step that failed once at 390 in
+  Chinese passed on the re-walk). docs/LESSONS.md, 2026-12-09, "the six's first night".
 - 2026-12-09, round 3 of the founder's UX pass (afternoon, ET): Odelia checked end to end. `test:bot` (25,069 checks),
   `test:turn`, `test:agent` (3,299), `test:crash` (every screen, the holidays too) and `test:lessons` passed; production
   answered all 2,819 requests of the last 24 hours with 1xx or 2xx, and the functions logged only pdf-lib's XFA notice
