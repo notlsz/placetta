@@ -192,8 +192,9 @@ export const MODEL_PRICE = { sonnet: { in: 2, out: 10 }, haiku: { in: 0.1, out: 
 /** The seconds and cents of each route, beyond any person's minutes. */
 const ROUTE_USD = {
   team: 0,
-  // the filer's browser, 10 minutes at Browserbase's $0.10 an hour, plus its 30 model steps (scripts/econ/measure.ts)
-  browser: (10 / 60) * 0.10 + 30 * 0.0041,
+  // the filer's browser, 10 minutes at Browserbase's $0.10 an hour, plus its 30 model steps at $0.0070 each
+  // (scripts/econ/measure.ts, 2026-12-10: 3,190 tokens a step, up from 1,732 on 2026-10-31)
+  browser: (10 / 60) * 0.10 + 30 * 0.0070,
   // the same portal answered by its own requests, recorded once from the browser run: about 5 seconds of an edge function
   direct: 0.00002,
   // one message on Resend Pro ($20 for 50,000)
@@ -236,14 +237,22 @@ export const LICENSE_10000X_USD = LICENSE_BASELINE_USD / 10_000;
 export function licenseLadder() {
   const sonnet = runUsd(PROD_RUN, MODEL_PRICE.sonnet);
   const haikuWarm = runUsd({ write: 0, read: PROD_RUN.write + PROD_RUN.read, out: PROD_RUN.out }, MODEL_PRICE.haiku);
+  // the route mix measured over 566 licenses (scripts/econ/measure.ts, 2026-12-10): 24.2% with the team at 45 minutes,
+  // 11.5% handed over as an owner's or a professional's packet at 15, 64.3% sent by Placetta at 5. Before 2026-12-10 it
+  // counted forms signed in ink as the team's (55% with the team, 31.3 minutes) and the ladder added the form checks
+  // on top of minutes that already held them: $43.51 then, both corrected here
+  const teamMin = 0.242 * ASSUME.teamMinutes.team + 0.115 * ASSUME.teamMinutes.owner + 0.643 * ASSUME.teamMinutes.automated;
+  // Placetta's check of a form's first filings, for the 64.3% it sends: each of a form's first ten checked, at ten minutes
+  const checkMin = 0.643 * 10 * ASSUME.teamMinutes.twoKeyReview;
   const today: LicenseInputs = {
-    // the route mix measured over 580 licenses: 55% to the team at 45 minutes, the rest about 5 (docs/UNIT-ECONOMICS.md)
-    teamMinutes: 31.3, formReviewMinutes: 100, licensesPerFormYear: 10, modelRuns: 2, runUsd: sonnet,
+    teamMinutes: Math.round(teamMin * 10) / 10, formReviewMinutes: checkMin, licensesPerFormYear: 10, modelRuns: 2, runUsd: sonnet,
     route: "browser", licensesPerMonth: 100,
   };
   const steps: { lever: string; inputs: LicenseInputs }[] = [{ lever: "today (estimate, 100 licenses a month)", inputs: today }];
   const add = (lever: string, change: Partial<LicenseInputs>) =>
     steps.push({ lever, inputs: { ...steps[steps.length - 1].inputs, ...change } });
+  // built 2026-12-10: a form leaves Placetta's check after three clean checks in a row (file/logic.ts reviewDue)
+  add("Placetta's check ends after a form's third clean check in a row, not its tenth (built)", { formReviewMinutes: checkMin * 0.3 });
   add("no person on a routine license: a form that has passed its two-key review goes out on its own", { teamMinutes: 0 });
   add("the portal answered by its own requests, recorded once from the browser run, not a browser each time", { route: "direct" });
   add("the playbook fills and checks in code; a model only for what it has never seen (1 run in 10), on Haiku with the cache warm", { modelRuns: 0.1, runUsd: haikuWarm });

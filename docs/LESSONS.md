@@ -8896,6 +8896,31 @@ what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.
 - Don't run browser measurements while `scripts/push.sh` is checking: the shared CPU slows fonts, and the push's own
   layout-shift step failed on the Chinese landing while this was being measured.
 
+## 2026-12-10: the overhead per license counted the owner's signature as the team's work, and the checks twice
+
+**What happened.** Asked to cut the overhead per license, I broke the $43.51 into what each part physically is. The
+team's share (55% of licenses, 45 minutes each) was mostly not the team's: 92 of the 566 licenses in the test plans were
+forms the agency wants signed in ink, counted as the team's because the measurement never gave them the owner's signed
+copy (once signed, Placetta faxes or emails them itself), and 65 more are forms only a licensed architect, engineer or
+contractor, an agency counter, an insurer or a broker handles, which no one at Placetta files either. And my own ladder
+added the form checks ($10) on top of team minutes that already held them. Corrected: $24.53, of which the team $15.80
+and the form checks $6.43.
+
+**Why.** The measurement asked "where would this go right now?" of a filing with an empty log, so every form waiting on
+the owner's ink looked like the team's; and two numbers with the same minutes in them were added without reading what
+each held.
+
+**The fix.** scripts/econ/measure.ts gives an ink-signature form its signed copy, and counts a form only a professional,
+a counter, an insurer or a broker handles as a handed-over packet; the ladder in src/economics.ts takes the team's and
+the checks' minutes apart, from the measured mix. The first cut is built: a form leaves Placetta's check after three
+clean checks in a row (file/logic.ts `reviewDue`, SQL `filer_review_due`), $6.43 to $1.93.
+
+**Rules.**
+- A cost measured from a simulated filing is measured from the filing as it really goes out, owner's steps done.
+- Before adding two costs, say what minutes each holds.
+- `scripts/econ-test.ts` pins today's estimate between $15 and $73 and the check cut at 70%; the database test
+  `supabase/tests/review_due.sql` and the Deno test hold the two copies of the rule to the same cases.
+
 ## 2026-12-10: 64 agency forms were handed to the owner blank
 
 **What happened.** The founder: "make sure when filling out documents, permits, any documents, trademarks, patents,

@@ -928,6 +928,20 @@ function wrap(s: string, width = 90): string[] {
 /** True once the team approved this filing's review (two-key period), recorded in its log. */
 export const teamApproved = (f: Filing) => f.agent_log.some((e) => e.kind === "two_key_ok");
 
+/** A form leaves Placetta's check (the two-key period) after its first FILER_TWO_KEY self-filings, or sooner: once the
+    team's last TWO_KEY_CLEAN checks of it passed as they were (two_key_ok, no take_over). The founder, Dec 10: "cut ... as
+    ruthlessly as elon musk ... without breaking anything": three clean checks in a row say the form is filled and sent
+    right; the machine's own check (the agency's review page against what the owner approved, the read-back of a filled
+    PDF) runs on every filing either way, and a take-over among the last three keeps the form in Placetta's check.
+    recent: this form's filings, newest first. The SQL twin is public.filer_review_due (the filing worker's copy). */
+export const TWO_KEY_CLEAN = 3;
+export function reviewDue(selfFiled: number, cap: number, recent: Pick<Filing, "agent_log">[]): boolean {
+  if (selfFiled >= cap) return false;
+  const last = recent.filter((f) => f.agent_log.some((e) => e.kind === "two_key_ok" || e.kind === "take_over")).slice(0, TWO_KEY_CLEAN);
+  const clean = (f: Pick<Filing, "agent_log">) => f.agent_log.some((e) => e.kind === "two_key_ok") && !f.agent_log.some((e) => e.kind === "take_over");
+  return !(last.length === TWO_KEY_CLEAN && last.every(clean));
+}
+
 /** The email the agency receives: plain, bilingual only in the customer's own copy. */
 export function emailFor(f: Filing): { subject: string; body: string } {
   const form = f.payload.form?.en || f.title.en;

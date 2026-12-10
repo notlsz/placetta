@@ -26,8 +26,9 @@ export function econTests(ok: Ok, eq: Eq) {
   const ladder = licenseLadder();
   ok(Math.abs(runUsd(PROD_RUN, MODEL_PRICE.sonnet) - 0.169) < 0.01, "a filing run from production's tokens prices at about the $0.169 measured", runUsd(PROD_RUN, MODEL_PRICE.sonnet));
   ok(ladder.every((s, i) => i === 0 || s.total < ladder[i - 1].total), "every lever on the ladder lowers the cost per license", ladder.map((s) => s.total));
-  ok(ladder[0].total > 30 && ladder[0].total < 73, "today's estimate sits under the founder's $73 conservative baseline and above $30", ladder[0].total);
-  ok(ladder[1].total < ladder[0].total / 3, "taking the person off a routine license is the biggest single lever", [ladder[0].total, ladder[1].total]);
+  ok(ladder[0].total > 15 && ladder[0].total < 73, "today's estimate (the corrected route mix: ink signatures are the owner's, a professional's filings aren't the team's) sits under the founder's $73 and above $15", ladder[0].total);
+  ok(Math.abs(ladder[1].parts.review - ladder[0].parts.review * 0.3) < 0.01, "Placetta's check ending at a form's third clean check cuts that line by 70%", [ladder[0].parts.review, ladder[1].parts.review]);
+  ok(ladder[2].total < ladder[1].total / 3, "taking the person off a routine license is the biggest single lever", [ladder[1].total, ladder[2].total]);
   const floor = ladder.at(-1)!;
   ok(floor.total < 0.01 && floor.total > LICENSE_10000X_USD, "the floor is under a cent, and short of 10,000x until a form carries enough licenses", floor.total);
   ok(formVolumeFor10000x() > 1_500 && formVolumeFor10000x() < 2_500, "10,000x ($0.0073) needs about 2,000 licenses a form a year", formVolumeFor10000x());

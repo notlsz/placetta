@@ -43,6 +43,15 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
+1. Research the route to the agency for the 27 forms that have none, so their filings stop going to Placetta's team
+   (the founder, 2026-12-10: cut the overhead per license; the route mix in scripts/econ/measure.ts). By licenses in
+   the test plans: nv-sbl (6); bel-building, cup-building, hen-license, rock-occupancy, rock-building, lacpw-building
+   (2 each); ny-sla-rw, cbp-5106, fda-fsvp, alh-co, alh-building, arc-building, dly-building, gw-plan-review,
+   gw-food-permit, va-abc, ftl-plan-review, ftl-construction, ftl-food-license, fre-business-tax, mil-building,
+   qcy-food-permit, md-trader, moco-cfsm, sl-co (1 each). Each gets a destination in supabase/functions/file/
+   destinations.ts from the agency's own page (portal, email, fax or mailing address, fee and signature), or a
+   TEAM_ONLY entry with the agency's own sentence when none exists. Measure: the team's share in npm run econ (24.2% on
+   2026-12-10).
 1. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
    takes it back through undoHold, the Undo button's own call, and Odelia says what she took back.
 2. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
