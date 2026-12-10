@@ -16,8 +16,8 @@ import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/gua
 import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
-import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, formById, placesOf, segmentOf } from "../src/forms/registry";
-import { atHome, dealsInFood, eventStall, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
+import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, MAKERS_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, formById, placesOf, segmentOf } from "../src/forms/registry";
+import { atHome, dealsInFood, eventStall, imports, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
 import { servedOut } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
 import ROUTES from "../src/forms/filingRoutes.json";
@@ -40,8 +40,8 @@ import { stillWaiting } from "../src/renewalNews";
 import { toldOf } from "../src/notice";
 import SIGN from "../src/forms/filingSign.json";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
-import { simp } from "../src/zhFold";
-import { smokes } from "../src/forms/sectors";
+import { simp, simpPlace } from "../src/zhFold";
+import { sectorNeeds, smokes } from "../src/forms/sectors";
 import { idNumber, carriesIdentifier } from "../src/guard";
 import { houseCheck } from "../src/autonomy";
 import { asksFromText } from "../src/askParse";
@@ -73,7 +73,9 @@ const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
-import { kindOf, prefill } from "../src/plan/prefill";
+import { kindOf, parseAddress, prefill } from "../src/plan/prefill";
+import { latin as latinLine } from "../src/validate";
+import { newRound, notEnglish } from "../src/corrections";
 import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
@@ -84,7 +86,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "n
 import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent, STATES as WORLD_STATES } from "../src/forms/world";
+import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent, STATES as WORLD_STATES, TOWNS_ABROAD } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
 import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
 import type { Doc } from "../src/model";
@@ -2297,12 +2299,16 @@ forEvery("documents: an employer registration is about staff, the employer ident
     const code = kindOf(w).naics?.[0] ?? "";
     return (mobileFood(w) && segmentOf(w) === "restaurant" && code === "722330") || `${w}: ${mobileFood(w) ? "a vehicle" : "a building"}, ${segmentOf(w)}, NAICS ${code || "none"}`;
   });
-  // and a saloon, a taproom or a cidery sold no alcohol on the plan
-  forEvery("food words: a saloon, a taproom, a biergarten, a cidery or a meadery is a drinking place that sells alcohol; a hair saloon is neither", [
-    ["Saloon", true], ["Taproom", true], ["Tap room", true], ["Brewpub", true], ["Beer garden", true], ["Biergarten", true], ["Beer hall", true], ["Cider house", true], ["Cidery", true],
-    ["Meadery", true], ["Wine tasting room", true], ["Cocktail lounge", true], ["Hair saloon", false], ["Nail saloon", false], ["Taproom furniture maker", false]] as const, ([w, yes]) => {
+  // and a saloon, a taproom or a cidery sold no alcohol on the plan. A cidery and a meadery are where cider and mead are
+  // made ("a place where cider is made", Merriam-Webster; "a dedicated winery which is a producer of mead"), so since
+  // 2026-12-10 their SS-4 code is the wineries' (312130: the NAICS index puts "Cider, alcoholic, manufacturing" there)
+  // and they still sell alcohol (makers of alcohol, below)
+  forEvery("food words: a saloon, a taproom, a biergarten, a cidery or a meadery sells alcohol (a drinking place, or a maker with the wineries' code); a hair saloon is neither", [
+    ["Saloon", "722410"], ["Taproom", "722410"], ["Tap room", "722410"], ["Brewpub", "722410"], ["Beer garden", "722410"], ["Biergarten", "722410"], ["Beer hall", "722410"],
+    ["Cider house", "722410"], ["Cidery", "312130"], ["Meadery", "312130"], ["Wine tasting room", "722410"], ["Cocktail lounge", "722410"], ["Hair saloon", ""], ["Nail saloon", ""],
+    ["Taproom furniture maker", ""]] as const, ([w, want]) => {
     const seg = segmentOf(w), drinks = sellsAlcohol(w), code = kindOf(w).naics?.[0] ?? "";
-    return (yes ? seg === "restaurant" && drinks && code === "722410" && !!readStart(lineOf(w)) : seg !== "restaurant" && !drinks) ||
+    return (want ? seg === "restaurant" && drinks && code === want && !!readStart(lineOf(w)) : seg !== "restaurant" && !drinks) ||
       `${w}: ${seg}, ${drinks ? "sells alcohol" : "sells no alcohol"}, NAICS ${code || "none"}`;
   });
   // A wine rack, wine glass, cocktail shaker or homebrew supply store got a state alcohol license and an alcohol dealer
@@ -2371,6 +2377,868 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("towns abroad: a US address with a state's code is still in that state",
     ["London, KY", "Paris, TX", "Perth, WA", "Valencia, CA", "Dublin, OH", "Melbourne, FL", "Sydney, OH", "Vancouver, WA", "North Vancouver, WA"] as const,
     x => { const w = worldPlaces(x); return ((!w.country || w.country.code === "US") && !w.city?.country?.match(/^(GB|FR|AU|CA|IE|ES)$/)) || `${x}: ${w.country?.code} ${w.city?.en}`; });
+}
+
+// A province or state abroad written beside its city (bug hunt 2026-12-10, LESSONS "Bakery in Toronto, ON started no
+// account, and a restaurant in Ottawa, Laval or Burnaby got none of its province's steps"): sign-up read "City, ON" only
+// for a city it knew alone (Calgary, Mississauga), so 2,971 of 2,976 first lines "... in Toronto, ON" started no account
+// and "Toronto, ON, Canada" read as a city named "ON"; and the plan took a province's code only from a listed city, so
+// Ottawa, Laval or Burnaby got none of Ontario's, Quebec's or British Columbia's steps, and "Newcastle, NSW" was planned
+// in the United States.
+{
+  const ON = ["Ottawa", "Mississauga", "Hamilton", "London", "Kingston", "Brampton", "Waterloo", "Windsor", "Barrie", "Sudbury", "Toronto"];
+  const BC = ["Burnaby", "Surrey", "Victoria", "Kelowna", "Richmond", "Coquitlam", "Abbotsford", "Nanaimo", "Vancouver"];
+  const QC = ["Laval", "Quebec City", "Gatineau", "Longueuil", "Sherbrooke", "Trois-Rivières", "Montréal"];
+  const NSW = ["Newcastle", "Wollongong", "Parramatta", "Penrith"], VIC = ["Geelong", "Ballarat", "Bendigo"];
+  const same = (a: string, b: string) => unaccent(a).toLowerCase() === unaccent(b).toLowerCase();
+  const PLACES: [city: string, place: string, country: string, region: string][] = [
+    ...ON.flatMap(c => [[c, `${c}, ON`, "CA", "CA-ON"], [c, `${c}, Ontario`, "CA", "CA-ON"], [c, `${c}, ON, Canada`, "CA", "CA-ON"]] as [string, string, string, string][]),
+    ...BC.flatMap(c => [[c, `${c}, BC`, "CA", "CA-BC"], [c, `${c}, British Columbia`, "CA", "CA-BC"]] as [string, string, string, string][]),
+    ...QC.flatMap(c => [[c, `${c}, QC`, "CA", "CA-QC"], [c, `${c}, Québec`, "CA", "CA-QC"]] as [string, string, string, string][]),
+    ...NSW.map(c => [c, `${c}, NSW`, "AU", "AU-NSW"] as [string, string, string, string]), ...VIC.map(c => [c, `${c}, VIC`, "AU", "AU-VIC"] as [string, string, string, string]),
+    ["Ottawa", "Ottawa, ON K1P 1J1", "CA", "CA-ON"], ["Victoria", "Victoria, BC V8W 1P6", "CA", "CA-BC"], ["Geelong", "Geelong, VIC 3220", "AU", "AU-VIC"],
+  ];
+  forEvery("provinces: a city written with its province or state abroad is in that country, and the plan holds the province's code",
+    PLACES, ([, x, k, r]) => { const w = worldPlaces(x), codes = placesOf(x); return (w.country?.code === k && codes.includes(k) && codes.includes(r) && !codes.includes("US")) || `${x}: ${w.country?.code ?? "-"} ${codes.join(",")}`; });
+  forEvery("provinces: a first line naming such a place starts an account in that city, and its plan holds the province",
+    PLACES.flatMap(([c, x, , r]) => [`Bakery in ${x}`, `Opening a nail salon in ${x}`, `Restaurant at 12 Main St, ${x}`].map(t => [t, c, r] as const)),
+    ([t, c, r]) => { const s = readStart(t); return (!!s && same(s.city, c) && placesOf(s.where).includes(r)) || `${t}: ${s ? s.where : "no account"}`; });
+  // the province's own steps, from src/forms/intl.ts and finish.ts: Ontario's food handler and WSIB, Quebec's enterprise
+  // registration and MAPAQ, British Columbia's PST and WorkSafeBC
+  const OWN: Record<string, string[]> = { "CA-ON": ["pv-ca-on-food-handler", "pv-ca-on-wsib"], "CA-QC": ["pv-ca-qc-req", "pv-ca-qc-mapaq"], "CA-BC": ["pv-ca-bc-pst", "pv-ca-bc-worksafe"] };
+  forEvery("provinces: a restaurant there gets its province's own steps",
+    PLACES.filter(([, , , r]) => OWN[r]), ([, x, , r]) => { const h = previewPlan("Restaurant", x).apps.map(a => a.id); return OWN[r].every(i => h.includes(i)) || `${x}: ${h.join(" ")}`; });
+  forEvery("provinces: an address that ends in its province reads the city before it, never the province or a word before the city",
+    [["Bakery in Ottawa, Ontario, Canada", "Ottawa"], ["Coffee shop, Toronto, ON, Canada", "Toronto"], ["Coffee shop, Toronto, ON", "Toronto"], ["Restaurant at 200 Rideau St, Ottawa, ON", "Ottawa"],
+      ["Westboro, Ottawa, ON", "Ottawa"], ["Bar in Hong Kong, Lima, Peru", "Lima"], ["Milk tea shop in Richmond, BC", "Richmond"], ["Laval, QC, Canada", "Laval"]] as const,
+    ([t, c]) => { const s = readStart(t), p = readPart(t); return ((s ? same(s.city, c) : true) && !!p.where && p.where.startsWith(`${c},`)) || `${t}: start ${s?.where ?? "-"}, part ${p.where ?? "-"}`; });
+  forEvery("provinces: the business keeps its own name, a province's or country's word in it included",
+    [["Canada Goose outlet, Toronto, ON", "Canada Goose outlet"], ["Ontario Bakery, Ottawa, ON", "Ontario Bakery"], ["Coffee shop, Toronto, ON", "Coffee shop"], ["Café à Montréal, QC", "Café"], ["Panadería en Toronto, ON", "Panadería"]] as const,
+    ([t, what]) => readStart(t)?.what === what || `${t}: ${readStart(t)?.what ?? "no account"}`);
+  // a region's code that is also a US state's or another country's (WA, NT, SA, ACT, NL, PE) is read only before the
+  // country's name: "Perth, WA, Australia" was planned in Washington, with its nine US steps
+  const NAMED: [city: string, place: string, country: string][] = [["Perth", "Perth, WA, Australia", "AU"], ["Darwin", "Darwin, NT, Australia", "AU"], ["Adelaide", "Adelaide, SA, Australia", "AU"],
+    ["Canberra", "Canberra, ACT, Australia", "AU"], ["St. John's", "St. John's, NL, Canada", "CA"], ["Charlottetown", "Charlottetown, PE, Canada", "CA"], ["Yellowknife", "Yellowknife, NT, Canada", "CA"]];
+  forEvery("provinces: a region's code a US state or another country shares, before its own country's name, is in that country: no US state's code or step, and a first line there starts in that city",
+    NAMED, ([c, x, k]) => { const w = worldPlaces(x), codes = placesOf(x), s = readStart(`Bakery in ${x}`), h = previewPlan("Cafe", x).apps.map(a => a.id);
+      return (w.country?.code === k && codes.includes(k) && !codes.some(z => z !== k && US_STATE_CODES.has(z)) && !h.includes("pv-irs-ss4") && !!s && same(s.city, c) && s.where.startsWith(`${c}, `)) || `${x}: ${w.country?.code ?? "-"} ${codes.join(",")}, start ${s?.where ?? "-"}, ${h.join(" ")}`; });
+  // the City of Toronto holds the cities it took in in 1998, and none of the cities around it: "Markham, ON" took Toronto's
+  // eating establishment licence and building permit, and "Richmond Hill, ON" was read as a business named for Richmond
+  forEvery("provinces: a city of its own beside Toronto is planned and started as itself, with Ontario's steps and none of the City of Toronto's",
+    ["Markham, ON", "Markham, Ontario", "Vaughan, ON", "Richmond Hill, ON", "Richmond Hill, ON, Canada", "Mississauga, ON", "Brampton, ON", "Pickering, ON", "Oakville, ON"] as const,
+    x => { const codes = placesOf(x), c = x.split(",")[0], s = readStart(`Restaurant in ${x}`), h = previewPlan("Restaurant", x).apps.map(a => a.id);
+      return (codes.includes("CA-ON") && !codes.includes("CA-TOR") && !h.some(i => i.startsWith("pv-ca-tor-")) && h.includes("pv-ca-on-wsib") && !!s && same(s.city, c)) || `${x}: ${codes.join(",")}, start ${s?.where ?? "-"}, ${h.join(" ")}`; });
+  forEvery("provinces: the cities the City of Toronto took in are Toronto, with its own steps",
+    ["Scarborough, ON", "North York, ON", "Etobicoke, ON", "East York, ON", "Etobicoke"] as const,
+    x => { const h = previewPlan("Restaurant", x).apps.map(a => a.id); return (placesOf(x).includes("CA-TOR") && h.includes("pv-ca-tor-eating")) || `${x}: ${placesOf(x).join(",")}, ${h.join(" ")}`; });
+  forEvery("provinces: a US town of the same name, with its state, is still that town, and a province's name alone starts nothing",
+    [["Bakery in Ontario, CA", "Ontario, CA"], ["Bakery in Richmond, VA", "Richmond, VA"], ["Bakery in London, KY", "London, KY"], ["Bakery in Perth, WA", "Perth, WA"], ["Bakery in Victoria, TX", "Victoria, TX"],
+      ["Bakery in Windsor, CT", "Windsor, CT"], ["Bakery in Waterloo, IA", "Waterloo, IA"], ["Bakery in Kingston, NY", "Kingston, NY"], ["Bakery in Hamilton, OH", "Hamilton, OH"], ["Bakery in Vancouver, WA", "Vancouver, WA"],
+      ["Bakery in Ottawa, IL", "Ottawa, IL"], ["Bakery in Halifax, VA", "Halifax, VA"], ["Bakery in Seattle, WA, USA", "Seattle, WA"], ["Restaurant at 12 Main St, Seattle, WA, USA", "Seattle, WA"],
+      ["Bakery in Richmond Hill, NY", "Richmond Hill, NY"], ["Bakery in Scarborough, ME", "Scarborough, ME"], ["Bakery in East York, PA", "East York, PA"],
+      ["Bakery in Ontario", null], ["Bakery in Burnaby", null]] as const,
+    ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
+}
+
+// A province or state named in Chinese before its city, the way an address there runs (bug hunt 2026-12-10, LESSONS
+// "在安大略省多伦多开奶茶店 started no account, and a café in 昆士兰州布里斯班 was planned in Lanzhou, China"): sign-up read
+// none of them, while the city alone started (多伦多); 昆士兰州 holds 兰州, so Brisbane, Queensland took China's business
+// licence, taxes and fire check; a city written after its province in Chinese got none of the province's steps; and
+// 渥太华, 万锦, 本拿比, 密西沙加, 埃德蒙顿, 布里斯班 and 阿德莱德 alone were planned in the United States.
+{
+  const ZP: [place: string, city: string, country: string, region: string][] = [
+    ["安大略省多伦多", "Toronto", "CA", "CA-ON"], ["安大略省渥太华", "Ottawa", "CA", "CA-ON"], ["安大略省万锦", "Markham", "CA", "CA-ON"], ["安大略省密西沙加", "Mississauga", "CA", "CA-ON"],
+    ["加拿大安大略省渥太华", "Ottawa", "CA", "CA-ON"], ["卑诗省温哥华", "Vancouver", "CA", "CA-BC"], ["不列颠哥伦比亚省温哥华", "Vancouver", "CA", "CA-BC"], ["卑诗省本拿比", "Burnaby", "CA", "CA-BC"],
+    ["魁北克省蒙特利尔", "Montréal", "CA", "CA-QC"], ["新南威尔士州悉尼", "Sydney", "AU", "AU-NSW"], ["澳大利亚新南威尔士州悉尼", "Sydney", "AU", "AU-NSW"],
+  ];
+  const same = (a: string, b: string) => unaccent(a).toLowerCase() === unaccent(b).toLowerCase();
+  forEvery("provinces in Chinese: a city written after its province is in that country, and the plan holds the province's code",
+    [...ZP, ["卑诗省列治文", "", "CA", "CA-BC"], ["魁北克省拉瓦尔", "", "CA", "CA-QC"], ["新南威尔士州纽卡斯尔", "", "AU", "AU-NSW"], ["安大略省", "", "CA", "CA-ON"]] as [string, string, string, string][],
+    ([x, , k, r]) => { const w = worldPlaces(x), codes = placesOf(x); return (w.country?.code === k && codes.includes(k) && codes.includes(r) && !codes.includes("US")) || `${x}: ${w.country?.code ?? "-"} ${codes.join(",")}`; });
+  forEvery("provinces in Chinese: a first line naming such a place starts an account in that city, the province kept in the place and its plan",
+    ZP.flatMap(([x, c, , r]) => [`在${x}开奶茶店`, `我想在${x}开一家餐厅`, `我们准备在${x}开咖啡店`, `面包店，${x}`].map(t => [t, c, r] as const)),
+    ([t, c, r]) => { const s = readStart(t); return (!!s && same(s.city, c) && s.where.split(", ").length === 3 && placesOf(s.where).includes(r)) || `${t}: ${s ? s.where : "no account"}`; });
+  forEvery("provinces in Chinese: a restaurant there gets its province's own steps",
+    [["安大略省渥太华", ["pv-ca-on-food-handler", "pv-ca-on-wsib"]], ["安大略省万锦", ["pv-ca-on-food-handler", "pv-ca-on-wsib"]], ["安大略省", ["pv-ca-on-wsib"]], ["卑诗省本拿比", ["pv-ca-bc-pst", "pv-ca-bc-worksafe"]],
+      ["卑诗省列治文", ["pv-ca-bc-pst", "pv-ca-bc-worksafe"]], ["魁北克省拉瓦尔", ["pv-ca-qc-req", "pv-ca-qc-mapaq"]]] as [string, string[]][],
+    ([x, own]) => { const h = previewPlan("餐厅", x).apps.map(a => a.id); return own.every(i => h.includes(i)) || `${x}: ${h.join(" ")}`; });
+  // a province's Chinese name holds another place's: 兰州 (Lanzhou) in 昆士兰州, 哥伦比亚 (Colombia) in 不列颠哥伦比亚, 芬兰
+  // (Finland) in 纽芬兰, 威尔士 (Wales) in 新南威尔士. The province is read first, so the place is never the other one.
+  forEvery("provinces in Chinese: a province's name is read before another place's name inside it",
+    [["昆士兰州布里斯班", "AU", "Brisbane"], ["昆士兰州", "AU", "Queensland"], ["澳洲昆士兰州布里斯班", "AU", "Brisbane"], ["不列颠哥伦比亚省温哥华", "CA", "Vancouver"], ["纽芬兰省圣约翰斯", "CA", "圣约翰斯"],
+      ["新南威尔士州纽卡斯尔", "AU", "纽卡斯尔"]] as const,
+    ([x, k, c]) => { const w = worldPlaces(x), s = readStart(`在${x}开咖啡店`), h = previewPlan("咖啡店", x).apps.map(a => a.id);
+      return (w.country?.code === k && !h.some(i => /^pv-(cn|co|fi|gb|irs)-/.test(i)) && !!s && same(s.city, c) && s.where.endsWith(k === "AU" ? "Australia" : "Canada")) || `${x}: ${w.country?.code ?? "-"} ${w.city?.en ?? ""}, start ${s?.where ?? "-"}, ${h.join(" ")}`; });
+  forEvery("provinces in Chinese: a city of a province's, written in Chinese alone, is in its country, never the United States",
+    [["渥太华", "CA", "Ottawa"], ["万锦", "CA", "Markham"], ["本拿比", "CA", "Burnaby"], ["密西沙加", "CA", "Mississauga"], ["埃德蒙顿", "CA", "Edmonton"], ["布里斯班", "AU", "Brisbane"], ["阿德莱德", "AU", "Adelaide"]] as const,
+    ([x, k, c]) => { const codes = placesOf(x), s = readStart(`在${x}开餐厅`), h = previewPlan("餐厅", x).apps.map(a => a.id);
+      return (codes.includes(k) && !codes.includes("US") && !h.includes("pv-irs-ss4") && !!s && s.city === c && !!s.whereZh?.includes(x)) || `${x}: ${codes.join(",")}, start ${s?.where ?? "-"} ${s?.whereZh ?? ""}, ${h.join(" ")}`; });
+  // and in China, where the same order holds: until 2026-12-10 only 广东省深圳 read, and 浙江省杭州, 四川省成都 started nothing
+  forEvery("provinces in Chinese: a city in China written after its province starts there, as the city alone does",
+    [["浙江省", "杭州", "奶茶店"], ["浙江", "杭州", "奶茶店"], ["中国浙江省", "杭州", "奶茶店"], ["甘肃省", "兰州", "面馆"], ["江苏省", "南京", "咖啡店"], ["四川省", "成都", "火锅店"], ["福建省", "福州", "餐厅"],
+      ["广西", "南宁", "奶茶店"], ["湖北省", "武汉", "餐厅"], ["吉林省", "长春", "奶茶店"], ["内蒙古", "呼和浩特", "奶茶店"], ["新疆", "乌鲁木齐", "餐厅"],
+      ["广东省", "深圳", "奶茶店"]] as const,
+    ([pr, c, k]) => { const s = readStart(`在${pr}${c}开${k}`), alone = readStart(`在${c}开${k}`); return (!!s && !!alone && s.where === alone.where && s.what === k) || `在${pr}${c}开${k}: ${s?.where ?? "no account"} (alone: ${alone?.where ?? "none"})`; });
+  forEvery("provinces in Chinese: 安大略 alone, Ontario, California's name too, asks where; places in the US and in China read as before",
+    [["在安大略开餐厅", null], ["在加州安大略开餐厅", null], ["在兰州开面馆", "Lanzhou, China"], ["在纽约法拉盛开奶茶店", "Flushing, NY"], ["在加州尔湾开奶茶店", "Irvine, CA"], ["在旧金山开奶茶店", "San Francisco, CA"],
+      ["在多伦多开奶茶店", "Toronto, Canada"], ["在温哥华开奶茶店", "Vancouver, Canada"], ["在悉尼开奶茶店", "Sydney, Australia"], ["Bakery in Ontario", null], ["Bakery in Ontario, CA", "Ontario, CA"]] as const,
+    ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
+}
+
+// Other scripts on US forms (bug hunt 2026-12-10, LESSONS ""케이터링 in Los Angeles" went onto the SS-4 in Korean"): a
+// business named in Korean, Japanese kana, Cyrillic, Arabic, Thai or an Indian script went onto the SS-4's line 10 and
+// the state's and city's activity lines as typed, and the check before approval let it through; only Chinese
+// characters were caught.
+{
+  const WORDS = ["레스토랑", "카페", "빵집", "치킨집", "도시락 가게", "김밥 가게", "케이터링", "출장뷔페", "レストラン", "カフェ", "ケータリング", "Ресторан", "Кафе",
+    "Пекарня", "Бар", "مطعم", "مقهى", "مخبز", "ร้านอาหาร", "ร้านกาแฟ", "रेस्टोरेंट", "बेकरी", "ढाबा", "বেকারি", "உணவகம்", "ምግብ ቤት"];
+  const CITIES = ["Los Angeles, CA", "Houston, TX", "Brooklyn, NY", "Chicago, IL", "Seattle, WA", "Miami, FL", "Austin, TX", "Denver, CO", "Boston, MA", "Phoenix, AZ"];
+  // a letter of a script that isn't the Latin alphabet, written out here rather than taken from the code under test
+  const OTHER = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
+  const filled = (l: string) => { const s = readStart(l)!; return prefill(previewPlan(s.what, s.where, undefined, { entity: "Sunrise Group LLC", today: "2026-12-10" }).apps,
+    { what: s.what, where: s.where, legal: "Sunrise Group LLC", owner: "Ana Lopez", today: "2026-12-10" }).apps; };
+  const l10 = (l: string) => filled(l).find(a => a.official === "irs-ss4")?.fields.find(f => f.id === "l10")?.value ?? "";
+  forEvery("other scripts: a business named in Korean, Japanese, Russian, Arabic, Thai, Hindi, Bengali, Tamil or Amharic, in any of 10 US cities, starts an account, puts no letter of another script on any US agency's form, and the SS-4's line 10 names it in English",
+    WORDS.flatMap(w => CITIES.map(c => `${w} in ${c}`)), l => { if (!readStart(l)) return `${l}: no account`;
+      const bad = filled(l).flatMap(a => a.fields.filter(f => f.value && OTHER.test(String(f.value))).map(f => `${a.official}.${f.id}=${f.value}`)), ten = l10(l);
+      return (!bad.length && !!ten && !OTHER.test(ten)) || `${l}: ${bad.join(" ")} line 10 "${ten}"`; });
+  forEvery("other scripts: a line in English or another language written in Latin letters keeps its own words on the SS-4's line 10",
+    [["Hot pot and skewers restaurant in Houston, TX", "Hot pot and skewers restaurant"], ["Panadería in Houston, TX", "Panadería"], ["Café au lait shop in Boston, MA", "Café au lait shop"],
+      ["Nhà hàng in Houston, TX", "Nhà hàng"], ["Bäckerei in Chicago, IL", "Bäckerei"]] as const, ([l, want]) => { const got = l10(l); return got === want || `${l}: "${got}"`; });
+  forEvery("other scripts: the check before approval refuses a line on a US form with Chinese, Korean, Japanese, Cyrillic, Arabic, Thai, Hindi, Greek or Hebrew letters in it, even in parentheses, and takes English, accented Latin letters, digits and punctuation",
+    [["Moonleaf Tea LLC", true], ["Panadería La Esperanza LLC", true], ["Zoë & Søren's Café, Inc.", true], ["136-20 Roosevelt Ave, Suite 2B, Flushing, NY 11354", true],
+      ["Sunrise Group LLC — “Sunrise”", true], ["月叶茶饮有限公司", false], ["Moonleaf Tea LLC (月叶)", false], ["케이터링 LLC", false], ["Sunrise (서울) LLC", false],
+      ["カフェ LLC", false], ["Кафе LLC", false], ["مطعم LLC", false], ["ร้านอาหาร LLC", false], ["रेस्टोरेंट LLC", false], ["Ταβέρνα LLC", false], ["מאפייה LLC", false]] as const,
+    ([v, ok]) => (latinLine(v) === null) === ok || `${v}: ${ok ? "refused" : "taken"}`);
+  forEvery("other scripts: an address written in Korean, Russian, Arabic or Chinese isn't read for a US form, and one in English letters is",
+    [["서울 강남구 테헤란로 152", false], ["ул. Тверская, 7, Москва", false], ["شارع الملك فهد، الرياض", false], ["纽约法拉盛缅街 136 号", false],
+      ["136-20 Roosevelt Ave, Flushing, NY 11354", true], ["3500 W 6th St, Los Angeles, CA 90020", true]] as const,
+    ([t, ok]) => (!!parseAddress(t, "Los Angeles, CA")) === ok || `${t}: ${ok ? "not read" : "read"}`);
+  forEvery("other scripts: a plan review response in Korean, Japanese, Russian, Arabic or Thai is flagged for English before the letter goes to the agency, as one in Chinese is, and one in English or Spanish isn't",
+    [["已提供规格书", true], ["사양서를 제출했습니다", true], ["仕様書を追加しました", true], ["Спецификация добавлена", true], ["تمت إضافة المواصفات", true], ["เพิ่มข้อมูลแล้ว", true],
+      ["Hand sink added at the bar, dimensioned.", false], ["Se agregó el lavamanos en la barra.", false]] as const,
+    ([resp, flagged]) => { const r = newRound("plancheck", "1. Show the hand sink on A-2", "2026-12-10")!; r.items[0].response = resp;
+      return (notEnglish(r).length === 1) === flagged || `${resp}: ${flagged ? "not flagged" : "flagged"}`; });
+}
+// Letters a US form can't print (bug hunt 2026-12-10, LESSONS ""Phở restaurant in Houston" went onto the SS-4 as "Ph
+// restaurant""): Vietnamese, Polish, Turkish, Romanian, Czech and Hungarian letters outside Latin-1 went onto the SS-4
+// and the state's and city's lines as typed; the fill leaves them out, and the read-back kept the application from
+// being ready to file. The check before approval said nothing about them.
+{
+  const WORDS = ["Phở restaurant", "Phở", "Bánh mì shop", "Cà phê sữa đá", "Nhà hàng Việt", "Quán ăn", "Tiệm bánh", "Tiệm phở", "Đà Nẵng kitchen", "Kebapçı",
+    "Fırın", "Lokanta İstanbul", "Kőbánya bakery", "Café Łazienki"];
+  const CITIES = ["Houston, TX", "Los Angeles, CA", "San Jose, CA", "Chicago, IL", "Brooklyn, NY", "Seattle, WA", "Boston, MA", "Austin, TX", "Miami, FL", "Phoenix, AZ"];
+  // what an agency's PDF prints (Latin-1, curly quotes and dashes), written out here rather than taken from the code
+  const UNPRINT = /[^\t\n\r\x20-\x7E\xA0-\xFF‘’“”–—]/;
+  const filled = (l: string, legal = "Sunrise Group LLC", owner = "Ana Lopez") => { const s = readStart(l)!; return prefill(previewPlan(s.what, s.where, undefined,
+    { entity: legal, today: "2026-12-10" }).apps, { what: s.what, where: s.where, legal, owner, today: "2026-12-10" }).apps; };
+  const ss4 = (l: string, id: string, legal?: string, owner?: string) => filled(l, legal, owner).find(a => a.official === "irs-ss4")?.fields.find(f => f.id === id)?.value ?? "";
+  forEvery("printable letters: a business named in Vietnamese, Turkish, Hungarian or Polish words, in any of 10 US cities, starts an account and puts nothing a US agency's form can't print on it",
+    WORDS.flatMap(w => CITIES.map(c => `${w} in ${c}`)), l => { if (!readStart(l)) return `${l}: no account`;
+      const bad = filled(l).filter(a => a.official).flatMap(a => a.fields.filter(f => f.value && UNPRINT.test(String(f.value))).map(f => `${a.official}.${f.id}=${f.value}`));
+      return !bad.length || `${l}: ${bad.join(" ")}`; });
+  forEvery("printable letters: the SS-4's line 10 keeps their own words, without the marks it can't print, and a line it prints keeps every accent",
+    [["Phở restaurant in Houston, TX", "Pho restaurant"], ["Nhà hàng Việt in Houston, TX", "Nha hang Viet"], ["Fırın in Chicago, IL", "Firin"], ["Kőbánya bakery in Chicago, IL", "Kobanya bakery"],
+      ["Café Łazienki in Chicago, IL", "Cafe Lazienki"], ["Bánh mì shop in San Jose, CA", "Bánh mì shop"], ["Panadería in Houston, TX", "Panadería"],
+      ["Café au lait shop in Boston, MA", "Café au lait shop"]] as const, ([l, want]) => { const got = ss4(l, "l10"); return got === want || `${l}: "${got}"`; });
+  forEvery("printable letters: the business's and the owner's names go on the SS-4 the way US records write them when the form can't print a letter, and as typed when it can",
+    [["Phở Hòa LLC", "Nguyễn Văn An", "Pho Hoa LLC", "Nguyen Van An"], ["Łódź Bakery LLC", "Łukasz Wójcik", "Lodz Bakery LLC", "Lukasz Wojcik"],
+      ["Fırın Ekmek LLC", "Ayşe Yılmaz", "Firin Ekmek LLC", "Ayse Yilmaz"], ["Panadería La Esperanza LLC", "José Peña", "Panadería La Esperanza LLC", "José Peña"],
+      ["Zoë & Søren's Café, Inc.", "Zoë Müller", "Zoë & Søren's Café, Inc.", "Zoë Müller"]] as const,
+    ([legal, owner, l1, l7a]) => { const a = ss4("Restaurant in Houston, TX", "l1", legal, owner), b = ss4("Restaurant in Houston, TX", "l7a", legal, owner);
+      return (a === l1 && b === l7a) || `${legal} / ${owner}: "${a}" / "${b}"`; });
+  forEvery("printable letters: the check before approval refuses a line on a US form with ở, ł, ı, ă or ő in it, names the letter, and takes é, ñ, ü, ø, ß and curly quotes",
+    [["Phở Hòa LLC", "ở"], ["Łódź Bakery LLC", "Ł"], ["Fırın Ekmek LLC", "ı"], ["Brutăria Ana LLC", "ă"], ["Kőbánya Bakery LLC", "ő"], ["Panadería La Esperanza LLC", ""],
+      ["Zoë & Søren's Café, Inc.", ""], ["Straße Grill LLC", ""], ["Sunrise Group LLC — “Sunrise”", ""]] as const,
+    ([v, letter]) => { const p = latinLine(v); return (letter ? !!p && p.level === "error" && p.note.en.includes(letter) : p === null) || `${v}: ${p ? p.note.en : "taken"}`; });
+}
+// Caterers (bug hunt 2026-12-10, LESSONS ""Caterer in Austin, TX" started no account"): a caterer, a catering company
+// or a servicio de banquetes started no account or got no food permit, a catering company went on the forms as a
+// full-service restaurant and a caterer as a store with no NAICS code, and Florida's and Austin's caterer boxes stayed
+// empty.
+{
+  const WORDS = ["Caterer", "Caterers", "Catering company", "Catering business", "Catering service", "Wedding caterer", "Event catering", "Corporate catering",
+    "Taco catering", "BBQ catering", "Kosher caterer", "Halal catering", "Servicio de catering", "Banquetes", "Banquetes y eventos", "Servicio de banquetes",
+    "Bufê para festas", "Serviço de bufê", "Traiteur", "Partyservice", "Cateringservice", "케이터링", "출장뷔페", "仕出し", "ケータリング"];
+  const ZH = ["外烩公司", "外燴公司", "宴会承办公司", "到会服务公司", "酒席承办公司", "上门宴席公司"];
+  const CITIES: [string, string][] = [["Austin, TX", "奥斯汀"], ["Houston, TX", "休斯顿"], ["Brooklyn, NY", "纽约"], ["Los Angeles, CA", "洛杉矶"], ["Chicago, IL", "芝加哥"],
+    ["Miami, FL", "迈阿密"], ["Seattle, WA", "西雅图"], ["Denver, CO", ""], ["Boston, MA", "波士顿"], ["Phoenix, AZ", ""]];
+  const lines = [...WORDS.flatMap(w => CITIES.map(([c]) => `${w} in ${c}`)), ...ZH.flatMap(w => CITIES.filter(([, z]) => z).map(([, z]) => `在${z}开一家${w}`))];
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  // a food step: one a restaurant in the same city gets and a clothing store doesn't
+  const FOOD = new Map<string, Set<string>>();
+  const foodIn = (where: string) => { if (!FOOD.has(where)) { const shop = new Set(ids(`Clothing store in ${where}`));
+    FOOD.set(where, new Set(ids(`Restaurant in ${where}`).filter(i => !shop.has(i)))); } return FOOD.get(where)!; };
+  forEvery("caterers: a caterer, a catering company or a party service, in any of 10 cities and English, Spanish, Portuguese, French, German, Korean, Japanese or Chinese, starts an account and gets the city's food steps",
+    lines, l => { const s = readStart(l); if (!s) return `${l}: no account`; const food = foodIn(s.where);
+      return ids(l).some(i => food.has(i)) || `${l}: no food step`; });
+  forEvery("caterers: the SS-4 and the state's forms call a caterer food service with NAICS 722320 (caterers), never a full-service restaurant or a store",
+    lines, l => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what);
+      return (k.key === "caterer" && k.naics?.[0] === "722320" && k.irs === "Accommodation & food service" && k.food) || `${l}: ${k.key} ${k.irs} ${k.naics?.[0] ?? ""}`; });
+  forEvery("caterers: what a caterer buys, rents or uses (supplies, equipment, vans, software, staff, a consultant), a banquet hall or salón de banquetes that may only rent the room, a party rental and a Caterpillar dealer are no caterer and get no food step",
+    ["Catering supplies store in Austin, TX", "Catering equipment rental in Austin, TX", "Catering van rental in Austin, TX", "Catering software company in Austin, TX",
+      "Catering staffing agency in Austin, TX", "Catering consultant in Austin, TX", "Caterpillar equipment dealer in Austin, TX", "Salón de banquetes en Houston, TX",
+      "Banquet hall in Houston, TX", "Traiteur equipment supplier in Brooklyn, NY", "Party service rentals in Austin, TX"],
+    l => { const s = readStart(l); if (!s) return true; const k = kindOf(s.what).key, food = foodIn(s.where), got = ids(l).filter(i => food.has(i));
+      return (k !== "caterer" && !got.length) || `${l}: ${k} ${got.join(" ")}`; });
+  // the form's own box for a caterer: Florida's food service license type (DBPR HR-7035, line 1) and the service type on
+  // Austin's Food Enterprise Plan Review
+  const box = (w: string, c: string, id: string, field: string) => prefill(previewPlan(w, c, undefined, { entity: "Sunrise Foods LLC", today: "2026-12-10" }).apps,
+    { what: w, where: c, legal: "Sunrise Foods LLC", owner: "Ana Lopez", today: "2026-12-10" }).apps.find(a => a.official === id)?.fields.find(f => f.id === field)?.value;
+  forEvery("caterers: Florida's food service license and plan review say Caterer, and Austin's plan review service type says Caterer, for a caterer",
+    [["Caterer", "Miami, FL", "fl-dbpr", "license_type"], ["Catering company", "Miami, FL", "fl-dbpr-plan", "license_type"], ["Wedding caterer", "Miami, FL", "fl-dbpr", "license_type"],
+      ["Caterer", "Austin, TX", "aus-food-plan-review", "service_type"], ["Catering company", "Austin, TX", "aus-food-plan-review", "service_type"]] as const,
+    ([w, c, id, field]) => { const got = box(w, c, id, field); return got === "Caterer" || `${w} @ ${c}: ${id} ${field} "${got ?? ""}"`; });
+  forEvery("caterers: a restaurant, a taquería, a pizzeria, a café, a bakery or a food truck that also caters keeps its own kind",
+    [["Restaurant and catering", "restaurant"], ["Catering and restaurant", "restaurant"], ["Restaurante y banquetes", "restaurant"], ["Taquería y catering", "restaurant"],
+      ["Pizzeria with catering", "restaurant"], ["餐厅和外烩", "restaurant"], ["Café and catering", "coffee"], ["Bakery and catering", "bakery"],
+      ["Food truck catering", "mobile"]] as const, ([w, want]) => { const k = kindOf(w).key; return k === want || `${w}: ${k}`; });
+}
+// Markets, mezcal bars and brewing gear (bug hunt 2026-12-10, LESSONS ""Mercado mexicano" in Los Angeles got no food
+// permit"): a mercado, a mercadinho or a market named for its country in Chinese (韩国市场, 亚洲市场) got no food permit or
+// started no account, a mezcalería, tequilería or pulquería started no account, and a brewery equipment supplier, a
+// brewery tour company or a pub crawl got a restaurant's food licence or the state's alcohol permit.
+{
+  const MARKET = ["Mercado mexicano", "Mercado latino", "Mercado hispano", "Mercado salvadoreño", "Mercado guatemalteco", "Mercado La Esperanza", "Mercadito latino",
+    "Mercado y carnicería", "Mercado de frutas y verduras", "Mercadinho brasileiro", "Mercado brasileiro"];
+  const ZH = ["韩国市场", "亚洲市场", "墨西哥市场", "华人超级市场", "越南市场", "泰国市场", "印度市场", "菲律宾市场", "日本市场", "清真市场", "拉丁市场", "东方市场",
+    "韓國市場", "亞洲市場"];
+  const MEAT_FISH: [string, string][] = [["Mercado de carnes", "meat"], ["Mercadito de carne", "meat"], ["Mercado de mariscos", "fish"], ["Mercado de pescados", "fish"],
+    ["Mercadinho de peixes", "fish"]];
+  const POUR = ["Mezcalería", "Mezcaleria", "Tequilería", "Tequileria", "Pulquería", "Pulqueria"];
+  const GEAR = ["Brewery equipment supplier", "Brewery equipment company", "Brewing equipment manufacturer", "Winery equipment supplier", "Winemaking equipment store",
+    "Distillery equipment company", "Distilling equipment manufacturer", "Brewery packaging company", "Beer labels company", "Wine packaging company",
+    "Brewery tours company", "Brewery tours", "Winery tours", "Wine tours company", "Distillery tours", "Pub crawl company", "Bar crawl tours", "Beer tours company"];
+  const CITIES: [string, string][] = [["Austin, TX", "奥斯汀"], ["Houston, TX", "休斯顿"], ["Brooklyn, NY", "纽约"], ["Los Angeles, CA", "洛杉矶"], ["Chicago, IL", "芝加哥"],
+    ["Miami, FL", "迈阿密"], ["Seattle, WA", "西雅图"], ["Denver, CO", ""], ["Boston, MA", "波士顿"], ["Phoenix, AZ", ""]];
+  const at = (ws: string[], word: string) => ws.flatMap(w => CITIES.map(([c]) => `${w} ${word} ${c}`));
+  const zh = ZH.flatMap(w => CITIES.filter(([, z]) => z).map(([, z]) => `在${z}开一家${w}`));
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  // a food step: one a restaurant or a grocery store in the same city gets and a clothing store doesn't (a grocery in New
+  // York City gets the state's Article 28 licence, a restaurant the city's food service permit)
+  const FOOD = new Map<string, Set<string>>();
+  const foodIn = (where: string) => { if (!FOOD.has(where)) { const shop = new Set(ids(`Clothing store in ${where}`));
+    FOOD.set(where, new Set([...ids(`Restaurant in ${where}`), ...ids(`Grocery store in ${where}`)].filter(i => !shop.has(i)))); } return FOOD.get(where)!; };
+  forEvery("markets: a mercado or mercadinho in Spanish or Portuguese, or a market named for its country or people in Chinese, in any of 10 cities, starts an account, is a grocery on the SS-4 and gets the city's food steps",
+    [...at(MARKET, "en"), ...zh], l => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what).key, food = foodIn(s.where);
+      return (k === "grocery" && ids(l).some(i => food.has(i))) || `${l}: ${k} ${ids(l).filter(i => food.has(i)).join(" ")}`; });
+  forEvery("markets: a mercado de carnes is a butcher and a mercado de mariscos, de pescados or de peixes a fishmonger, with the city's food steps",
+    MEAT_FISH.flatMap(([w, k]) => at([w], "en").map(l => [l, k] as const)), ([l, want]) => { const s = readStart(l); if (!s) return `${l}: no account`;
+      const k = kindOf(s.what).key, food = foodIn(s.where); return (k === want && ids(l).some(i => food.has(i))) || `${l}: ${k}`; });
+  forEvery("markets: a mezcalería, a tequilería or a pulquería, with its accent or without, starts an account, pours alcohol and is a bar with the city's food steps",
+    at(POUR, "en"), l => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what).key, food = foodIn(s.where);
+      return (k === "bar" && sellsAlcohol(s.what) && ids(l).some(i => food.has(i))) || `${l}: ${k} ${sellsAlcohol(s.what)}`; });
+  forEvery("markets: a business that sells a brewery's, winery's or distillery's equipment, packaging or labels, or runs tours of them or a pub or bar crawl, gets no food step and pours no alcohol",
+    at(GEAR, "in"), l => { const s = readStart(l); if (!s) return `${l}: no account`; const food = foodIn(s.where), got = ids(l).filter(i => food.has(i));
+      return (!got.length && !sellsAlcohol(s.what)) || `${l}: ${got.join(" ")} ${sellsAlcohol(s.what) ? "alcohol" : ""}`; });
+  forEvery("markets: a flea, stock, job, property or digital market, a study or analysis of a market (in Spanish, Portuguese, Chinese or Japanese), and Mercado Libre are no grocery and get no food step",
+    ["Mercado de pulgas en Houston, TX", "Mercado de valores firm in Miami, FL", "Estudio de mercado en Miami, FL", "Agencia de investigación de mercado en Miami, FL",
+      "Mercado Libre seller in Miami, FL", "Mercado financiero firm in Miami, FL", "Consultoria de mercado imobiliário em Newark, NJ", "Mercado digital agency in Miami, FL",
+      "Pesquisa de mercado empresa em Newark, NJ", "Análisis de mercado en Houston, TX", "Mercado de trabajo agencia en Houston, TX", "在纽约开一家中国市场营销公司",
+      "在纽约开一家韩国市场调查公司", "在纽约开一家中国市场咨询公司", "在纽约开一家日本市场分析公司", "在纽约开一家跳蚤市场", "在纽约开一家人才市场"],
+    l => { const s = readStart(l); if (!s) return true; const k = kindOf(s.what).key, food = foodIn(s.where), got = ids(l).filter(i => food.has(i));
+      return (k !== "grocery" && !got.length) || `${l}: ${k} ${got.join(" ")}`; });
+  forEvery("markets: a brewery, a brewpub, a winery, a distillery with a tasting room, a brewery that gives tours and a taquería beside a mercado still pour or serve as before",
+    ["Brewery with tours in Denver, CO", "Brewpub in the Brewery District, Columbus, OH", "Distillery and tasting room in Austin, TX", "Mercado mexicano y taquería en Los Angeles, CA",
+      "Brewery and taproom in Austin, TX"], l => { const s = readStart(l); if (!s) return `${l}: no account`; const food = foodIn(s.where);
+      return ids(l).some(i => food.has(i)) || `${l}: no food step`; });
+}
+// Meal prep (bug hunt 2026-12-10, LESSONS ""Meal prep company in Austin, TX" got no food permit"): a business that
+// cooks meals ahead to sell or deliver got no food permit, food manager or plan review, went on the SS-4 as a retail
+// store, and "Prepared meals delivery", "Comidas preparadas", 备餐公司 or 도시락 가게 started no account.
+{
+  const EN = ["Meal prep company", "Meal prep service", "Meal prep business", "Meal prep kitchen", "Healthy meal prep", "Keto meal prep", "Meal prep delivery",
+    "Meal delivery service", "Prepared meals delivery", "Healthy meals delivery", "Fresh meals service", "Vegan meal delivery", "Senior meals service", "Meals on Wheels",
+    "Ready-to-eat meals company", "Home-cooked meals delivery", "Meal kit company", "Meal kit delivery", "Comidas preparadas", "Servicio de comidas a domicilio",
+    "Viandas saludables", "Marmitas fitness", "Refeições prontas", "Portage de repas", "Essen auf Rädern", "Pasti pronti a domicilio", "宅配弁当", "配食サービス",
+    "도시락 가게", "밀키트 가게"];
+  const ZH = ["备餐公司", "健康餐店", "减脂餐外卖", "营养餐配送", "盒饭店", "月子餐公司"];
+  const CITIES: [string, string][] = [["Austin, TX", "奥斯汀"], ["Houston, TX", "休斯顿"], ["Brooklyn, NY", "纽约"], ["Los Angeles, CA", "洛杉矶"], ["Chicago, IL", "芝加哥"],
+    ["Miami, FL", "迈阿密"], ["Seattle, WA", "西雅图"], ["Denver, CO", ""], ["Boston, MA", "波士顿"], ["Phoenix, AZ", ""]];
+  const lines = [...EN.flatMap(w => CITIES.map(([c]) => `${w} in ${c}`)), ...ZH.flatMap(w => CITIES.filter(([, z]) => z).map(([, z]) => `在${z}开一家${w}`))];
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  // a food step: one a restaurant in the same city gets and a clothing store doesn't
+  const FOOD = new Map<string, Set<string>>();
+  const foodIn = (where: string) => { if (!FOOD.has(where)) { const shop = new Set(ids(`Clothing store in ${where}`));
+    FOOD.set(where, new Set(ids(`Restaurant in ${where}`).filter(i => !shop.has(i)))); } return FOOD.get(where)!; };
+  forEvery("meal prep: a business that cooks meals ahead to sell or deliver, or packs meal kits, in any of 10 cities and English, Spanish, Portuguese, French, German, Italian, Chinese, Japanese or Korean, starts an account and gets the city's food steps",
+    lines, l => { const s = readStart(l); if (!s) return `${l}: no account`; const food = foodIn(s.where);
+      return ids(l).some(i => food.has(i)) || `${l}: no food step`; });
+  forEvery("meal prep: the SS-4 calls a meal prep business food service with no NAICS code, and a meal kit business a retailer, never a full-service restaurant or a store with no food",
+    lines, l => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what), kit = /\bkits?\b|밀키트/i.test(l);
+      return (k.key === (kit ? "mealkit" : "mealprep") && k.irs === (kit ? "Retail" : "Accommodation & food service") && !k.naics && k.food) || `${l}: ${k.key} ${k.irs} ${k.naics?.[0] ?? ""}`; });
+  forEvery("meal prep: what a meal business buys or sells that is no meal (containers, packaging, software, an app, a coach, a meal plan, a driver), bone meal, cornmeal and a meal replacement shake are no meal service",
+    ["Meal prep containers store in Austin, TX", "Meal planning app in Austin, TX", "Meal delivery app in Austin, TX", "Meal prep coaching in Austin, TX",
+      "Dietitian meal planning in Austin, TX", "Bone meal fertilizer company in Austin, TX", "Meal replacement shake store in Austin, TX", "Meal delivery driver in Austin, TX",
+      "Marmitas industriales en Houston, TX", "도시락통 가게 in Los Angeles, CA", "Meal kit packaging supplier in Austin, TX", "Meal prep software company in Austin, TX",
+      "Cornmeal mill in Austin, TX"], l => { const s = readStart(l); if (!s) return true; const k = kindOf(s.what).key, food = foodIn(s.where), got = ids(l).filter(i => food.has(i));
+      return (k !== "mealprep" && k !== "mealkit" && !got.length) || `${l}: ${k} ${got.join(" ")}`; });
+}
+// Makers of alcohol (bug hunt 2026-12-10, LESSONS ""Distillery in Brooklyn, NY" got no alcohol step at all"): a
+// distillery or a winery got no alcohol step, a brewery only a store's dealer registration (in Texas a bar's permit, in
+// New York a restaurant's wine licence and a community board notice), a kombucha or root beer brewery a liquor licence,
+// a maker's SS-4 said Retail, and "Craft spirits producer" or "Microcervecería" started no account.
+{
+  const MAKERS: [string, "brewer" | "winery" | "dsp" | "producer"][] = [["Brewery", "brewer"], ["Microbrewery", "brewer"], ["Nanobrewery", "brewer"],
+    ["Craft brewery", "brewer"], ["Brewing company", "brewer"], ["Sake brewery", "brewer"], ["Brewpub", "brewer"], ["Microcervecería", "brewer"],
+    ["Cervecería artesanal", "brewer"], ["Brauerei", "brewer"], ["Birrificio", "brewer"], ["Winery", "winery"], ["Urban winery", "winery"], ["Cidery", "winery"],
+    ["Meadery", "winery"], ["Hard cider company", "winery"], ["Weingut", "winery"], ["Distillery", "dsp"], ["Craft distillery", "dsp"], ["Distilling company", "dsp"],
+    ["Craft spirits producer", "dsp"], ["Destilería", "dsp"], ["Liquor producer", "producer"]];
+  const ZH_MAKERS: [string, "brewer" | "winery" | "dsp" | "producer"][] = [["啤酒厂", "brewer"], ["啤酒廠", "brewer"], ["精酿啤酒厂", "brewer"], ["精釀啤酒廠", "brewer"],
+    ["清酒厂", "brewer"], ["葡萄酒厂", "winery"], ["葡萄酒庄", "winery"], ["酒庄", "winery"], ["酒莊", "winery"], ["苹果酒厂", "winery"], ["白酒厂", "dsp"],
+    ["威士忌酒厂", "dsp"], ["蒸馏酒厂", "dsp"], ["蒸餾酒廠", "dsp"], ["酿酒厂", "producer"], ["釀酒廠", "producer"], ["黄酒厂", "producer"], ["米酒厂", "producer"]];
+  const CITIES: [string, string, string][] = [["Denver, CO", "", ""], ["Austin, TX", "奥斯汀", "奧斯汀"], ["Brooklyn, NY", "纽约", "紐約"], ["Los Angeles, CA", "洛杉矶", "洛杉磯"],
+    ["San Francisco, CA", "旧金山", "舊金山"], ["Seattle, WA", "西雅图", "西雅圖"], ["Atlanta, GA", "亚特兰大", "亞特蘭大"], ["Philadelphia, PA", "费城", "費城"],
+    ["Miami, FL", "迈阿密", "邁阿密"], ["Boston, MA", "波士顿", "波士頓"]];
+  const lines: [string, string][] = [...MAKERS.flatMap(([w, k]) => CITIES.map(([c]) => [`${w} in ${c}`, k] as [string, string])),
+    ...ZH_MAKERS.flatMap(([w, k]) => CITIES.filter(([, z]) => z).map(([, z, t]) => (/[廠莊釀餾]/.test(w) ? [`在${t}開一家${w}`, k] : [`在${z}开一家${w}`, k]) as [string, string]))];
+  const LEFT = new Set([...MAKERS_LEFT_OUT].map(i => "pv-" + i)), POURS_AT = /sla|abc|tabc|lcb|plcb|abt|ut-alcohol|ga-alcohol|ma-alcohol|ttb|cb-notice|liquor|alcohol/;
+  const plan = (s: { what: string; where: string }) => previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps;
+  forEvery("makers of alcohol: a brewery (sake too), a winery (cider and mead too) or a distillery, in any of 10 cities and English, Spanish, German, Italian or Chinese, gets TTB's approval for what it makes, never a bar's, restaurant's or store's licence or the dealer registration its approval already makes",
+    lines, ([l, k]) => { const s = readStart(l); if (!s) return `${l}: no account`;
+      const ids = plan(s).map(a => a.id), want = k === "producer" ? "pv-g-ttb-producer" : `pv-ttb-${k}`, left = ids.filter(i => LEFT.has(i));
+      return (ids.includes(want) && !left.length) || `${l}: ${ids.includes(want) ? "" : `no ${want} `}${left.join(" ")}`; });
+  forEvery("makers of alcohol: the state's step is a maker's licence (\"alcohol manufacturer's license\"), even beside a city's permit to sell (Los Angeles) or the state's training for pourers (California's RBS)",
+    lines, ([l]) => { const s = readStart(l); if (!s) return `${l}: no account`;
+      const g = plan(s).find(a => a.id === "pv-g-alcohol"); return (!!g && /manufacturer's license/.test(g.name.en) && /酒类生产执照/.test(g.name.zh)) || `${l}: ${g ? g.name.en : "no state row"}`; });
+  forEvery("makers of alcohol: the SS-4 says Manufacturing with the maker's own NAICS code (312120 breweries, 312130 wineries with cider and mead, 312140 distilleries; none where the words don't say which), unless the words name a bar, taproom, tasting room or restaurant",
+    [["Brewery", "312120"], ["Microbrewery", "312120"], ["Sake brewery", "312120"], ["Brauerei", "312120"], ["啤酒厂", "312120"], ["精釀啤酒廠", "312120"], ["Winery", "312130"],
+      ["Cidery", "312130"], ["Meadery", "312130"], ["葡萄酒庄", "312130"], ["Distillery", "312140"], ["Craft distillery", "312140"], ["白酒厂", "312140"], ["酿酒厂", ""],
+      ["Brewery and distillery", ""], ["Liquor producer", ""], ["Brewpub", "bar"], ["Brewery and taproom", "bar"], ["Winery and tasting room", "bar"],
+      ["Distillery and cocktail bar", "bar"], ["Brewery with a restaurant", "restaurant"], ["精酿酒吧", "bar"]] as const, ([w, want]) => {
+      const k = kindOf(w); return (/^\d*$/.test(want) ? k.irs === "Manufacturing" && (k.naics?.[0] ?? "") === want : k.key === want) || `${w}: ${k.key} ${k.irs} ${k.naics?.[0] ?? ""}`; });
+  forEvery("makers of alcohol: a brew or a still that makes no alcohol, or a business that serves makers or is named for a district of them, pours nothing and needs nothing from TTB",
+    ["Kombucha brewery in Austin, TX", "Root beer brewery in Austin, TX", "Coffee brewing company in Denver, CO", "Non-alcoholic brewery in Denver, CO", "Lavender distillery in Seattle, WA",
+      "Essential oil distillery in Austin, TX", "Brewery equipment supplier in Denver, CO", "Brewery law firm in Denver, CO", "Winery consulting in Napa, CA",
+      "Brewery District apartments in Columbus, OH", "Brewing supply store in Denver, CO", "Home brewing supply store in Austin, TX", "Vineyard in Napa, CA",
+      "在纽约开一家酱油酿造厂", "在纽约开一家醋厂"], l => { const s = readStart(l); if (!s) return true;
+      const ids = plan(s).map(a => a.id).filter(i => POURS_AT.test(i)); return !ids.length || `${l}: ${ids.join(" ")}`; });
+  forEvery("makers of alcohol: a bar, a restaurant that pours, a liquor store and a 精酿酒吧 keep the seller's licence and the dealer registration",
+    [["Wine bar in Austin, TX", "pv-tx-tabc"], ["Restaurant serving beer and wine in Brooklyn, NY", "pv-ny-sla-rw"], ["Wine bar in Los Angeles, CA", "pv-ca-abc"],
+      ["Liquor store in Austin, TX", "pv-ttb-dealer"], ["在纽约开一家精酿酒吧", "pv-ny-sla-rw"], ["Craft beer bar in Seattle, WA", "pv-wa-lcb"]] as const, ([l, want]) => {
+      const s = readStart(l); if (!s) return `${l}: no account`; const ids = plan(s).map(a => a.id);
+      return (ids.includes(want) && ids.includes("pv-ttb-dealer") && !ids.some(i => /ttb-(?:brewer|winery|dsp)|ttb-producer/.test(i))) || `${l}: ${ids.filter(i => POURS_AT.test(i)).join(" ")}`; });
+  forEvery("makers of alcohol: each TTB approval quotes TTB's own page, read on 2026-12-10 and in the proof checks",
+    ["ttb-brewer", "ttb-winery", "ttb-dsp"], id => { const f = formById(id); const p = f?.proof;
+      return (!!p && f!.agency.en.includes("TTB") && f!.fee === 0 && (PROOF_CHECKS as Record<string, string>)[`${p.read}\n${p.quote}`] === "2026-12-10") || `${id}: ${p ? p.read : "no proof"}`; });
+}
+// Chinese dishes (bug hunt 2026-12-10, LESSONS ""在纽约开一家宵夜店" got a liquor licence"): a shop named for a dish
+// (小笼包店, 肉夹馍店, 日料店, 牛排馆, 蛋挞店) got no food permit, a dish alone (开一家牛肉面, 开一家自助餐) started no
+// account, a 宵夜店 was a nightclub with a liquor licence, a 酸菜鱼店 or 烤鱼店 a fish market, a 菜市场 a store with no
+// food licence and a 上海菜市场 a restaurant.
+{
+  const DISHES: [string, string][] = [["小笼包店", "小籠包店"], ["汤包店", "湯包店"], ["生煎包店", "生煎包店"], ["肉夹馍店", "肉夾饃店"], ["驴肉火烧店", "驢肉火燒店"],
+    ["手抓饼店", "手抓餅店"], ["油条豆浆店", "油條豆漿店"], ["夜宵店", "夜宵店"], ["宵夜店", "宵夜店"], ["胡辣汤店", "胡辣湯店"], ["关东煮店", "關東煮店"],
+    ["寿喜烧店", "壽喜燒店"], ["天妇罗店", "天婦羅店"], ["刺身店", "刺身店"], ["章鱼烧店", "章魚燒店"], ["铁板烧", "鐵板燒"], ["日料店", "日料店"],
+    ["韩料店", "韓料店"], ["部队锅店", "部隊鍋店"], ["石锅拌饭店", "石鍋拌飯店"], ["牛肉面店", "牛肉麵店"], ["重庆小面店", "重慶小麵店"], ["云南米线店", "雲南米線店"],
+    ["螺蛳粉店", "螺螄粉店"], ["卤肉饭店", "滷肉飯店"], ["鲁肉饭", "魯肉飯"], ["煲仔饭店", "煲仔飯店"], ["黄焖鸡米饭", "黃燜雞米飯"], ["钵钵鸡店", "缽缽雞店"],
+    ["咸酥鸡店", "鹹酥雞店"], ["烧鹅店", "燒鵝店"], ["叉烧店", "叉燒店"], ["烧卖店", "燒賣店"], ["冒菜店", "冒菜店"], ["羊肉串店", "羊肉串店"], ["小龙虾店", "小龍蝦店"],
+    ["酸菜鱼店", "酸菜魚店"], ["烤鱼店", "烤魚店"], ["臭豆腐店", "臭豆腐店"], ["蚵仔煎店", "蚵仔煎店"], ["私房菜店", "私房菜店"], ["斋菜馆", "齋菜館"], ["素食店", "素食店"],
+    ["农家乐", "農家樂"], ["自助餐", "自助餐"], ["韩餐店", "韓餐店"], ["墨西哥卷饼店", "墨西哥捲餅店"], ["塔可店", "塔可店"], ["咖喱店", "咖哩店"], ["牛排馆", "牛排館"],
+    ["外卖店", "外賣店"], ["早茶店", "早茶店"], ["茶点店", "茶點店"], ["蛋挞店", "蛋撻店"], ["菠萝包店", "菠蘿包店"], ["西点店", "西點店"], ["糕点店", "糕點店"],
+    ["和果子店", "和果子店"], ["鸡蛋仔店", "雞蛋仔店"], ["豆腐花店", "豆腐花店"], ["双皮奶店", "雙皮奶店"], ["龟苓膏店", "龜苓膏店"], ["水果捞店", "水果撈店"],
+    ["冰粉店", "冰粉店"], ["甜点店", "甜點店"], ["酸奶店", "優格店"], ["鲜榨果汁店", "鮮榨果汁店"], ["芋圆店", "芋圓店"]];
+  const CITY: [string, string, string][] = [["纽约", "紐約", "New York, NY"], ["洛杉矶", "洛杉磯", "Los Angeles, CA"], ["旧金山", "舊金山", "San Francisco, CA"]];
+  const FOOD_STEP = /food|health|fse|fpc|dohmh|sfdph|-ehs-/i, POUR_STEP = /sla|abc|ttb|cb-notice|liquor|alcohol/i;
+  const ids = (s: { what: string; where: string }) => previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const food = (s: { what: string; where: string }) => ids(s).some(i => FOOD_STEP.test(i));
+  forEvery("Chinese dishes: a shop named for a dish starts an account there with the city's food steps, in either script (小笼包店, 肉夹馍店, 日料店, 牛排馆, 蛋挞店)",
+    DISHES.flatMap(([s, t]) => CITY.flatMap(([cs, ct, p]) => [[`在${cs}开一家${s}`, p], [`在${ct}開一家${t}`, p]] as const)), ([l, p]) => {
+      const s = readStart(l); return !s ? `${l}: no account` : s.where !== p ? `${l}: ${s.where}` : s.what !== l.replace(/^在.+?[开開]一家/, "") ? `${l}: named ${s.what}`
+        : food(s) || `${l}: no food steps`; });
+  forEvery("Chinese dishes: a dish alone starts an account as its shop does (开一家牛肉面, 开一家自助餐, 開一家魯肉飯)",
+    ["牛肉面", "牛肉麵", "自助餐", "鲁肉饭", "魯肉飯", "小笼包", "小籠包", "肉夹馍", "日料", "韩餐", "泰餐", "私房菜", "农家乐", "農家樂", "铁板烧", "鐵板燒", "酸菜鱼",
+      "麻辣小龙虾", "螺蛳粉", "宵夜", "早茶", "茶点", "鸡蛋仔", "西点", "果茶"], w => { const s = readStart(`在纽约开一家${w}`);
+      return (!!s && s.where === "New York, NY" && s.what === w && food(s)) || `${w}: ${s ? `${s.what}${food(s) ? "" : ", no food steps"}` : "no account"}`; });
+  forEvery("Chinese dishes: the SS-4's kind is what the shop serves, the same in both scripts (蛋挞 a bakery, 鸡蛋仔 a dessert, 早茶 and 酸菜鱼 a restaurant)",
+    [["小笼包店", "restaurant"], ["小籠包店", "restaurant"], ["酸菜鱼店", "restaurant"], ["酸菜魚店", "restaurant"], ["烤鱼店", "restaurant"], ["宵夜店", "restaurant"],
+      ["早茶店", "restaurant"], ["茶点店", "restaurant"], ["茶點店", "restaurant"], ["牛排馆", "restaurant"], ["私房菜店", "restaurant"], ["外卖店", "restaurant"],
+      ["蛋挞店", "bakery"], ["蛋撻店", "bakery"], ["西点店", "bakery"], ["菠萝包店", "bakery"], ["和果子店", "bakery"], ["鸡蛋仔店", "dessert"], ["雞蛋仔店", "dessert"],
+      ["酸奶店", "dessert"], ["果汁店", "dessert"], ["冰粉店", "dessert"], ["甜点店", "dessert"], ["果茶店", "tea"], ["奶茶店", "tea"], ["茶馆", "tea"], ["鱼店", "fish"],
+      ["海鲜店", "fish"]] as const, ([w, k]) => kindOf(w).key === k || `${w}: ${kindOf(w).key}`);
+  forEvery("Chinese dishes: a 宵夜店 serves food late and pours nothing (no liquor licence, no community board notice); a 夜店 and a 通宵夜店 still pour",
+    [["宵夜店", false], ["夜宵店", false], ["宵夜烧烤店", false], ["夜店", true], ["通宵夜店", true], ["酒吧", true]] as const, ([w, pours]) => {
+      const s = readStart(`在纽约开一家${w}`); if (!s) return `${w}: no account`;
+      const p = ids(s).some(i => POUR_STEP.test(i)); return (p === pours && food(s)) || `${w}: ${p ? "pours" : "pours nothing"}${food(s) ? "" : ", no food steps"}`; });
+  forEvery("Chinese dishes: a shop for a dish's tools is a shop with no food steps (豆浆机, 章鱼烧机, 烤鱼炉, 铁板烧设备, 砂锅批发, 蛋挞模具, 牛排刀, 菜刀)",
+    ["豆浆机店", "豆漿機店", "果汁机专卖店", "酸奶机店", "章鱼烧机店", "鸡蛋仔机批发店", "铁板烧设备公司", "关东煮机店", "烤鱼炉店", "烤串机店", "砂锅批发店", "烤鸡炉店",
+      "蛋挞模具店", "牛排刀专卖店", "菜刀店", "外卖配送公司", "小面积服装店", "做鱼生意的公司", "家私店"], w => {
+      const s = readStart(`在纽约开一家${w}`); if (!s) return `${w}: no account`;
+      const k = kindOf(s.what); return (k.irs === "Retail" && !food(s)) || `${w}: ${k.key}/${k.irs}${food(s) ? ", food steps" : ""}`; });
+  forEvery("Chinese dishes: a wet market (菜市场, 农贸市场) is a grocery with the state's food store licence, never a restaurant, whatever cuisine it names",
+    [["菜市场", "纽约"], ["菜市場", "紐約"], ["上海菜市场", "纽约"], ["川菜市场", "纽约"], ["农贸市场", "纽约"], ["菜市场", "洛杉矶"]] as const, ([w, c]) => {
+      const s = readStart(`在${c}开一家${w}`.replace(/^在紐約开/, "在紐約開")); if (!s) return `${w}: no account`;
+      const i = ids(s), k = kindOf(s.what); return (k.key === "grocery" && !i.some(x => /fse|fpc/.test(x)) && i.some(x => /agm-28a|health/.test(x))) || `${w}: ${k.key} ${i.join(" ")}`; });
+  forEvery("Chinese dishes: the sample's license map reads a country before a dish as the cuisine, mapped for the business's own city (印度咖喱店, 韩国部队锅店)",
+    ["印度咖喱店", "韩国部队锅店", "韓國部隊鍋店", "日本刺身店", "台湾卤肉饭店", "日本关东煮店"], b => {
+      const m = __plansForRecording.plan({ text: `梳理${b}需要的全部执照` }, { lang: "zh", current: SAMPLE }).reply?.matches;
+      return (m?.where === "San Jose, CA" && m?.what === b) || `${b}: ${m?.where} | ${m?.what}`; });
+}
+// The sample's place-first read (bug hunt 2026-12-10, LESSONS ""梳理日本拉面店需要的全部执照" was a 面店 in a town named
+// 拉""): a request to map licenses for a place written before the business took the business's first character for a
+// town's name (台湾奶茶店 was a 茶店 in 奶, 英国酒吧 a 吧 in 酒), a country before what it serves was the place, not the
+// cuisine (泰国餐厅 was a 厅 in a town named 餐 in Thailand), and a Chinese request with no place said "San Jose, CA的".
+{
+  const said = (q: string) => { const r = __plansForRecording.plan({ text: q }, { lang: "zh", current: SAMPLE }).reply;
+    return { m: r?.matches, zh: (r?.text ?? []).map(t => t.zh).join(" ") }; };
+  forEvery("sample map: a place written before the business takes none of its characters (台湾奶茶店 is a 奶茶店 in Taiwan, 英国酒吧 a 酒吧 in the UK)",
+    [["台湾奶茶店", "TW", "Taiwan, Taiwan", "奶茶店"], ["臺灣奶茶店", "TW", "Taiwan, Taiwan", "奶茶店"], ["英国酒吧", "GB", "United Kingdom, United Kingdom", "酒吧"],
+      ["法国面包店", "FR", "France, France", "面包店"], ["加拿大奶茶店", "CA", "Canada, Canada", "奶茶店"], ["日本美甲店", "JP", "Japan, Japan", "美甲店"],
+      ["泰国奶茶店", "TH", "Thailand, Thailand", "奶茶店"], ["泰国华欣奶茶店", "TH", "Thailand, Thailand", "华欣奶茶店"],
+      ["韩国首尔烤肉店", "KR", "Seoul, South Korea", "烤肉店"], ["东京拉面店", "JP", "Tokyo, Japan", "拉面店"], ["巴黎面包店", "FR", "Paris, France", "面包店"]] as const,
+    ([b, c, w, what]) => { const { m } = said(`梳理${b}需要的全部执照`);
+      return (m?.country === c && m?.where === w && m?.what === what) || `${b}: ${m?.country} ${m?.where} | ${m?.what}`; });
+  forEvery("sample map: a country alone before what it serves names the cuisine and is mapped for the business's own city; a city-state is the city",
+    [["泰国餐厅", "San Jose, CA"], ["日本料理店", "San Jose, CA"], ["韩国烤肉店", "San Jose, CA"], ["越南河粉店", "San Jose, CA"], ["墨西哥餐馆", "San Jose, CA"],
+      ["意大利餐厅", "San Jose, CA"], ["日本拉面店", "San Jose, CA"], ["日本拉麵店", "San Jose, CA"], ["新加坡餐厅", "Singapore, Singapore", "餐厅"],
+      ["香港茶餐厅", "Hong Kong, Hong Kong SAR", "茶餐厅"], ["澳門奶茶店", "Macau, Macau SAR", "奶茶店"]] as [string, string, string?][],
+    ([b, w, what]) => { const { m } = said(`梳理${b}需要的全部执照`); return (m?.where === w && m?.what === (what ?? b)) || `${b}: ${m?.where} | ${m?.what}`; });
+  forEvery("sample map: a Chinese request with no place names the business's own city in Chinese (加州圣何塞的奶茶店, never San Jose, CA的)",
+    ["梳理奶茶店需要的全部执照", "梳理泰国餐厅需要的全部执照", "列出餐厅需要的全部许可"], q => {
+      const { zh } = said(q); return (zh.includes("加州圣何塞的") && !/San Jose|, CA/.test(zh)) || `${q}: ${zh.slice(0, 60)}`; });
+}
+// Chinese food words (bug hunt 2026-12-10, LESSONS ""在纽约开一家粤菜酒家" started no account"): a Cantonese 酒家, a 茶楼,
+// a 大排档, a 车仔面 or 盐酥鸡 stand and a 饭堂 started no account; a 烧味, 便当, 凉皮, 煎饼, 牛杂, 豆花 or 鸡排 shop got no
+// food permit; and a 火鍋店, 餃子館 or 酒樓 written in Traditional went on the SS-4 as Retail.
+{
+  const FOODS: [string, string][] = [["酒家", "酒家"], ["粤菜酒家", "粵菜酒家"], ["海鲜酒家", "海鮮酒家"], ["茶楼", "茶樓"], ["大排档", "大排檔"],
+    ["车仔面", "車仔麵"], ["云吞面店", "雲吞麵店"], ["盐酥鸡", "鹽酥雞"], ["饭堂", "飯堂"], ["烧味店", "燒味店"], ["便当店", "便當店"],
+    ["凉皮店", "涼皮店"], ["煎饼摊", "煎餅攤"], ["牛杂店", "牛雜店"], ["豆花店", "豆花店"], ["鸡排店", "雞排店"], ["火锅店", "火鍋店"],
+    ["麻辣烫", "麻辣燙"], ["饺子馆", "餃子館"], ["卤味店", "滷味店"], ["酒楼", "酒樓"], ["烤肉店", "烤肉店"], ["糖水铺", "糖水鋪"],
+    ["点心店", "點心店"], ["包子铺", "包子鋪"], ["馄饨面店", "餛飩麵店"], ["面店", "麵店"], ["冰室", "冰室"]];
+  const CITY: [string, string, string][] = [["纽约", "紐約", "New York, NY"], ["洛杉矶", "洛杉磯", "Los Angeles, CA"], ["旧金山", "舊金山", "San Francisco, CA"]];
+  const FOOD_STEP = /food|health|fse|fpc|dohmh|sfdph|-ehs-/i;
+  const food = (s: { what: string; where: string }) => previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.some(a => FOOD_STEP.test(a.id));
+  forEvery("Chinese food words: a place named by what it serves starts an account there and gets the city's food steps, in either script (酒家, 茶楼, 便当, 鸡排, 车仔面)",
+    FOODS.flatMap(([s, t]) => CITY.flatMap(([cs, ct, p]) => [[`在${cs}开一家${s}`, p], [`在${ct}開一家${t}`, p]] as const)), ([l, p]) => {
+      const s = readStart(l); return !s ? `${l}: no account` : s.where !== p ? `${l}: ${s.where}` : food(s) || `${l}: no food steps`; });
+  forEvery("Chinese food words: the SS-4's kind is a restaurant or a dessert shop, the same in Traditional as in Simplified (火鍋店, 餃子館, 酒樓 are no Retail)",
+    FOODS, ([s, t]) => { const a = kindOf(s), b = kindOf(t); return (a.irs !== "Retail" && a.key === b.key) || `${s}: ${a.key}/${a.irs}, ${t}: ${b.key}/${b.irs}`; });
+  forEvery("Chinese food words: a 茶楼 is a dim sum restaurant and 豆花 or 糖水 a dessert shop; a milk tea shop, a tea house and a tea leaf shop are as before",
+    [["茶楼", "restaurant"], ["茶樓", "restaurant"], ["早茶餐厅", "restaurant"], ["茶餐厅", "restaurant"], ["奶茶店", "tea"], ["茶馆", "tea"], ["茶館", "tea"],
+      ["豆花店", "dessert"], ["糖水铺", "dessert"], ["糖水鋪", "dessert"], ["茶叶店", "specialtyfood"], ["喫茶店", "coffee"]] as const,
+    ([w, k]) => kindOf(w).key === k || `${w}: ${kindOf(w).key}`);
+  forEvery("Chinese food words: a shop for a food's tools or boxes is a shop with no food steps (便当盒, 烧烤架, 烤肉炉, 包子机, 煎饼锅, 餐具)",
+    ["便当盒批发店", "便當盒批發店", "烤肉架专卖店", "烧烤架店", "燒烤架店", "烧烤用品店", "烤肉炉店", "烤肉爐店", "包子机销售公司", "包子機銷售公司",
+      "煎饼锅店", "豆花机店", "点心盒包装公司", "点心架店", "餐具店", "烤鸭炉店"], w => {
+      const s = readStart(`在纽约开一家${w}`); if (!s) return `${w}: no account`;
+      const k = kindOf(s.what); return (k.irs === "Retail" && !food(s)) || `${w}: ${k.key}/${k.irs}${food(s) ? ", food steps" : ""}`; });
+  forEvery("Chinese food words: food named beside a box or a machine is still food (便当机场店 is at an airport, 烤肉夹馍, 盒饭, 点心盒外卖)",
+    ["便当机场店", "烤肉夹馍店", "盒饭店", "快餐盒饭店", "点心盒外卖", "便当店和便当盒店", "包子店和咖啡店"], w => {
+      const s = readStart(`在纽约开一家${w}`); if (!s) return `${w}: no account`;
+      const k = kindOf(s.what); return (k.irs !== "Retail" && food(s)) || `${w}: ${k.key}/${k.irs}${food(s) ? "" : ", no food steps"}`; });
+}
+// Places abroad written in Traditional Chinese (bug hunt 2026-12-10, LESSONS ""在多倫多開設奶茶店" started no account"):
+// a place abroad was read in Simplified only, so 299 of the 625 Chinese names of places abroad, written in Traditional
+// (多倫多, 溫哥華, 臺北, 倫敦, 廣州), started no account; Taiwan's own names (雪梨, 杜拜, 蒙特婁) started none in either
+// script; 在肯亞開設奶茶店 was in a city named 肯亞, and 在沙特阿拉伯开设奶茶店 started no account.
+{
+  const HAN = /[㐀-鿿]/, names = new Set<string>();
+  for (const x of WORLD_CITIES) if (x.country !== "US") for (const n of [x.zh, ...x.aliases]) if (n && HAN.test(n)) names.add(n);
+  for (const x of TOWNS_ABROAD) for (const n of x.names) if (HAN.test(n)) names.add(n);
+  for (const k of Object.values(ABROAD_CITIES)) for (const n of Object.keys(k)) if (HAN.test(n)) names.add(n);
+  for (const c of allCountries()) for (const n of (c.zh ?? "").split("|")) if (n && HAN.test(n)) names.add(n);
+  const zs = [...names].sort().map(p => `在${p}开设奶茶店`);
+  const run = spawnSync("node", ["--input-type=module", "-e", `const {toHant}=await import(${JSON.stringify(pathToFileURL("scripts/hant.mjs").href)});console.log(JSON.stringify(${JSON.stringify(zs)}.map(toHant)))`], { encoding: "utf8", maxBuffer: 1 << 24 });
+  const zt: string[] = run.status === 0 ? JSON.parse(run.stdout) : [];
+  const said = (l: string) => { const s = readStart(l); return s ? `${s.where} | ${simp(s.what)}` : "no account"; };
+  forEvery("abroad in Traditional: every place abroad the registry names in Chinese starts the same account written in Traditional (在多倫多開設奶茶店 is Toronto, as 在多伦多开设奶茶店 is)",
+    zs.map((l, i) => [l, zt[i]] as const).filter(([l, t]) => t !== l), ([l, t]) => t === undefined ? `the converter did not run: ${run.stderr.slice(0, 120)}`
+      : said(l) === said(t) || `${l}: ${said(l)} / ${t}: ${said(t)}`);
+  const TWN: [string, string][] = [["雪梨", "Sydney, Australia"], ["澳洲雪梨", "Sydney, Australia"], ["布里斯本", "Brisbane, Australia"], ["阿得雷德", "Adelaide, Australia"],
+    ["坎培拉", "Canberra, Australia"], ["杜拜", "Dubai, United Arab Emirates"], ["阿布達比", "Abu Dhabi, United Arab Emirates"], ["利雅德", "Riyadh, Saudi Arabia"],
+    ["巴塞隆納", "Barcelona, Spain"], ["伊斯坦堡", "Istanbul, Türkiye"], ["約翰尼斯堡", "Johannesburg, South Africa"], ["奈洛比", "Nairobi, Kenya"], ["拉哥斯", "Lagos, Nigeria"],
+    ["墨西哥市", "Mexico City, Mexico"], ["蒙特婁", "Montréal, Canada"], ["加拿大蒙特婁", "Montréal, Canada"], ["卡加利", "Calgary, Canada"], ["愛德蒙頓", "Edmonton, Canada"],
+    ["宿霧", "Cebu, Philippines"], ["清奈", "Chennai, India"], ["喀拉蚩", "Karachi, Pakistan"], ["可倫坡", "Colombo, Sri Lanka"], ["伯明罕", "Birmingham, United Kingdom"],
+    ["杜林", "Turin, Italy"], ["星加坡", "Singapore, Singapore"], ["多倫多", "Toronto, Canada"], ["臺北", "Taipei, Taiwan"], ["倫敦", "London, United Kingdom"]];
+  forEvery("abroad in Traditional: a place abroad by the name Taiwan or Hong Kong gives it is that place, in either script (在雪梨開設奶茶店 is Sydney, 在杜拜开设奶茶店 Dubai, 在墨西哥市開設奶茶店 Mexico City)",
+    TWN.flatMap(([n, p]) => [[`在${n}開設奶茶店`, p], [`在${n}开设奶茶店`, p]] as const), ([l, p]) => { const s = readStart(l); return (!!s && s.where === p && s.what === "奶茶店") || `${l}: ${s ? s.where + " | " + s.what : "no account"}`; });
+  forEvery("abroad in Traditional: a country by the name Taiwan gives it is the country, not a city named after it (在肯亞開設奶茶店 is Kenya; 在沙特阿拉伯开设奶茶店 starts there)", [
+    ["肯亞", "Kenya"], ["奈及利亞", "Nigeria"], ["卡達", "Qatar"], ["義大利", "Italy"], ["沙烏地阿拉伯", "Saudi Arabia"], ["沙烏地", "Saudi Arabia"], ["沙特阿拉伯", "Saudi Arabia"],
+    ["阿拉伯聯合大公國", "United Arab Emirates"], ["紐西蘭", "New Zealand"], ["多明尼加", "Dominican Republic"], ["史瓦濟蘭", "Eswatini"], ["聖文森", "Saint Vincent and the Grenadines"]]
+    .flatMap(([n, c]) => [[`在${n}開設奶茶店`, c], [`在${n}开设奶茶店`, c]] as const), ([l, c]) => { const s = readStart(l); return (!!s && s.where === `${c}, ${c}` && s.what === "奶茶店") || `${l}: ${s ? s.where + " | " + s.what : "no account"}`; });
+  forEvery("abroad in Traditional: the place fold and Taiwan's names change no business and move no US line (冰糖雪梨店 starts nothing, 在洛杉矶开冰糖雪梨店 stays in Los Angeles, 長壽麵館 keeps its 長)", [
+    ["在洛杉矶开冰糖雪梨店", "Los Angeles, CA | 冰糖雪梨店"], ["在洛杉磯開冰糖雪梨店", "Los Angeles, CA | 冰糖雪梨店"], ["在纽约开雪梨糖水铺", "New York, NY | 雪梨糖水铺"],
+    ["冰糖雪梨店", "no account"], ["在法拉盛开桃园餐厅", "Flushing, NY | 桃园餐厅"], ["在紐約開桃園餐廳", "New York, NY | 桃園餐廳"], ["在休斯顿开杜林咖啡", "Houston, TX | 杜林咖啡"],
+    ["在纽约开长寿面馆", "New York, NY | 长寿面馆"], ["在法拉盛開長壽麵館", "Flushing, NY | 長壽麵館"], ["在紐約開銀器店", "New York, NY | 銀器店"], ["在洛杉磯開時裝店", "Los Angeles, CA | 時裝店"],
+    ["在纽约开云吞面店", "New York, NY | 云吞面店"], ["在法拉盛開黃記燒臘", "Flushing, NY | 黃記燒臘"], ["在迈阿密开多明尼加理发店", "Miami, FL | 多明尼加理发店"],
+    ["在洛杉矶开墨西哥餐厅", "Los Angeles, CA | 墨西哥餐厅"], ["在多倫多開香港茶餐廳", "Toronto, Canada | 香港茶餐廳"]],
+    ([l, w]) => { const s = readStart(l), got = s ? `${s.where} | ${s.what}` : "no account"; return got === w || `${l}: ${got}`; });
+  forEvery("abroad in Traditional: a character Japanese writes too folds only inside a place, never in the fold that reads a whole line (時, 長, 銀, 愛)",
+    [..."時長銀愛陽錦漢貴無錫義陸衛幾韓湯貝熱剛緬"], ch => (simp(ch) === ch && simpPlace(ch) !== ch) || `${ch}: the line's fold makes it ${simp(ch)}, the place's ${simpPlace(ch)}`);
+}
+// US cities written in Traditional Chinese (bug hunt 2026-12-10, LESSONS ""在洛杉磯開設奶茶店" started no account"): the
+// cities a Chinese line names were read in Simplified only, so 26 of 32 written in Traditional (洛杉磯, 紐約, 休士頓, 舊金山)
+// started no account, 1,392 of 1,680 Traditional twins of Simplified lines; and 新西兰奥克兰 was Oakland, 智利圣地亚哥 San Diego.
+{
+  const TC: [string, string][] = [["洛杉磯", "Los Angeles, CA"], ["紐約", "New York, NY"], ["休斯頓", "Houston, TX"], ["休士頓", "Houston, TX"], ["舊金山", "San Francisco, CA"],
+    ["三藩市", "San Francisco, CA"], ["聖荷西", "San Jose, CA"], ["聖何塞", "San Jose, CA"], ["聖地牙哥", "San Diego, CA"], ["聖地亞哥", "San Diego, CA"], ["爾灣", "Irvine, CA"],
+    ["西雅圖", "Seattle, WA"], ["波士頓", "Boston, MA"], ["鳳凰城", "Phoenix, AZ"], ["拉斯維加斯", "Las Vegas, NV"], ["費城", "Philadelphia, PA"], ["亞特蘭大", "Atlanta, GA"],
+    ["邁阿密", "Miami, FL"], ["波特蘭", "Portland, OR"], ["達拉斯", "Dallas, TX"], ["奧斯汀", "Austin, TX"], ["聖安東尼奧", "San Antonio, TX"], ["奧克蘭", "Oakland, CA"],
+    ["聖蓋博", "San Gabriel, CA"], ["庫比蒂諾", "Cupertino, CA"], ["佛利蒙", "Fremont, CA"], ["布魯克林", "Brooklyn, NY"], ["曼哈頓", "Manhattan, NY"], ["皇后區", "Queens, NY"],
+    ["紐約法拉盛", "Flushing, NY"], ["芝加哥", "Chicago, IL"], ["丹佛", "Denver, CO"]];
+  forEvery("Traditional cities: a US city written in Traditional starts an account there, with Taiwan's names too (在洛杉磯開設奶茶店, 休士頓奶茶店, 在聖地牙哥開一家餐廳)",
+    TC.flatMap(([c, p]) => ["在{c}開設奶茶店", "{c}奶茶店", "我想在{c}開一間咖啡店"].map(v => [v.replace("{c}", c), p] as const)), ([l, p]) => {
+      const s = readStart(l); return (!!s && s.where === p) || `${l}: ${s ? s.where : "no account"}`; });
+  const TW: Record<string, string> = { 矶: "磯", 约: "約", 顿: "頓", 纽: "紐", 图: "圖", 圣: "聖", 迈: "邁", 达: "達", 尔: "爾", 凤: "鳳", 兰: "蘭", 亚: "亞", 奥: "奧",
+    旧: "舊", 区: "區", 费: "費", 维: "維", 开: "開", 设: "設", 罗: "羅", 烧: "燒", 腊: "臘", 会: "會", 计: "計", 师: "師", 务: "務", 鲁: "魯", 库: "庫", 盖: "蓋" };
+  const tw = (x: string) => [...x].map(c => TW[c] ?? c).join("");
+  forEvery("Traditional cities: a line in Traditional starts the same account with the same plan as its Simplified twin (在洛杉磯開設燒臘店 has 在洛杉矶开设烧腊店's food steps)",
+    ["洛杉矶", "纽约", "休斯顿", "旧金山", "圣地亚哥", "西雅图", "波士顿", "亚特兰大", "迈阿密", "拉斯维加斯", "奥克兰", "布鲁克林", "纽约法拉盛", "美国加州洛杉矶", "德州休斯顿"]
+      .flatMap(c => ["奶茶店", "烧腊店", "会计师事务所"].map(b => `在${c}开设${b}`)), zs => {
+      const row = (l: string) => { const s = readStart(l); return s ? `${s.where} | ${previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ")}` : "no account"; };
+      const a = row(zs), b = row(tw(zs)); return (a !== "no account" && a === b) || `${zs}: ${a.slice(0, 60)} / ${tw(zs)}: ${b.slice(0, 60)}`; });
+  forEvery("Traditional cities: the state or country before a city is no part of the business's name, in either script and Taiwan's names (在麻州波士頓開餐廳 is 餐廳)", [
+    ["在美國加州洛杉磯開奶茶店", "奶茶店"], ["在麻州波士頓開餐廳", "餐廳"], ["在麻州波士顿开餐厅", "餐厅"], ["在伊利諾州芝加哥開餐廳", "餐廳"], ["在伊利诺州芝加哥开餐厅", "餐厅"],
+    ["在喬治亞州亞特蘭大開奶茶店", "奶茶店"], ["在乔治亚州亚特兰大开奶茶店", "奶茶店"], ["在奧勒岡州波特蘭開咖啡店", "咖啡店"], ["在奥勒冈州波特兰开咖啡店", "咖啡店"],
+    ["在德州休士頓開餐廳", "餐廳"], ["在紐約州紐約開奶茶店", "奶茶店"], ["在華盛頓州西雅圖開咖啡店", "咖啡店"], ["在佛州邁阿密開餐廳", "餐廳"], ["在美國紐約開奶茶店", "奶茶店"]],
+    ([l, w]) => { const s = readStart(l); return (!!s && s.what === w) || `${l}: ${s ? s.what : "no account"}`; });
+  forEvery("Traditional cities: a country written before a city's name two countries share is that country's city, and the name alone stays the US city (新西兰奥克兰奶茶店 is Auckland)", [
+    ["新西兰奥克兰奶茶店", "Auckland, New Zealand"], ["紐西蘭奧克蘭奶茶店", "Auckland, New Zealand"], ["在新西兰奥克兰开奶茶店", "Auckland, New Zealand"],
+    ["在紐西蘭奧克蘭開奶茶店", "Auckland, New Zealand"], ["在纽西兰奥克兰开奶茶店", "Auckland, New Zealand"], ["智利圣地亚哥餐厅", "Santiago, Chile"],
+    ["在智利圣地亚哥开餐厅", "Santiago, Chile"], ["智利聖地亞哥餐廳", "Santiago, Chile"], ["奥克兰奶茶店", "Oakland, CA"], ["奧克蘭奶茶店", "Oakland, CA"],
+    ["加州奥克兰奶茶店", "Oakland, CA"], ["美国加州奥克兰奶茶店", "Oakland, CA"], ["在圣地亚哥开餐厅", "San Diego, CA"], ["加州圣地亚哥餐厅", "San Diego, CA"]],
+    ([l, p]) => { const s = readStart(l); return (!!s && s.where === p) || `${l}: ${s ? s.where : "no account"}`; });
+  forEvery("Traditional cities: a country before a US city's name that is no city there leaves the line where it was (日本洛杉矶拉面店 is not in Japan)",
+    ["日本洛杉矶拉面店", "泰国纽约餐厅", "韩国洛杉矶炸鸡店", "法国巴黎面包店在洛杉矶"], l => { const s = readStart(l); return !s || /, (CA|NY)$/.test(s.where) || `${l}: ${s.where}`; });
+}
+// Services the state licenses, the second hunt (2026-12-10, LESSONS ""Tax preparer in Austin, TX" started no
+// account"): a tax preparer, a bail bond agency, an auctioneer, a real estate appraiser, a land surveyor, an optician,
+// a hearing aid dispenser, a notary, a well driller, a septic service, an elevator and a fire protection contractor
+// got nothing for the trade, 15 of 33 ways to name them started no account, and 25 went on the EIN form as Retail,
+// as did a pool, a tree or a yard service (an optician or a hearing aid store is rightly Retail).
+{
+  const LIC2: [string, string, string][] = [["Tax preparation", "taxPreparer", "Other: Tax preparation services"], ["Tax preparer", "taxPreparer", "Other: Tax preparation services"],
+    ["Tax preparation service", "taxPreparer", "Other: Tax preparation services"], ["Income tax service", "taxPreparer", "Other: Tax preparation services"], ["Bail bonds", "bailBonds", "Other: Bail bonds"],
+    ["Bail bond agency", "bailBonds", "Other: Bail bonds"], ["Bail bondsman", "bailBonds", "Other: Bail bonds"], ["Auctioneer", "auctioneer", "Other: Auction services"],
+    ["Auction company", "auctioneer", "Other: Auction services"], ["Estate auctions", "auctioneer", "Other: Auction services"], ["Real estate appraisal", "appraiser", "Real estate"],
+    ["Appraisal company", "appraiser", "Real estate"], ["Home appraiser", "appraiser", "Real estate"], ["Land surveying", "surveyor", "Other: Surveying services"],
+    ["Land surveyor", "surveyor", "Other: Surveying services"], ["Surveying company", "surveyor", "Other: Surveying services"], ["Optician", "optician", "Retail"], ["Optical shop", "optician", "Retail"],
+    ["Eyeglass store", "optician", "Retail"], ["Hearing aid store", "hearingAid", "Retail"], ["Hearing aid center", "hearingAid", "Retail"], ["Notary public", "notary", "Other: Notary services"],
+    ["Mobile notary", "notary", "Other: Notary services"], ["Loan signing agent", "notary", "Other: Notary services"], ["Water well drilling", "wellDriller", "Construction"],
+    ["Well driller", "wellDriller", "Construction"], ["Septic service", "septic", "Other: Septic services"], ["Septic tank pumping", "septic", "Other: Septic services"],
+    ["Elevator repair", "elevator", "Construction"], ["Elevator company", "elevator", "Construction"], ["Fire sprinkler installation", "fireProtection", "Construction"],
+    ["Fire protection company", "fireProtection", "Other: Fire protection services"], ["Fire extinguisher service", "fireProtection", "Other: Fire protection services"]];
+  const AT = ["Austin, TX", "Brooklyn, NY", "Los Angeles, CA"];
+  forEvery("licensed services 2: a tax preparer, a notary or a land surveyor starts an account, and its plan names who licenses the trade in the state (Tax preparer, Bail bonds, Notary public)",
+    LIC2.flatMap(([w, k]) => AT.map(p => [w, k, p] as const)), ([w, k, p]) => {
+      const s = readStart(`${w} in ${p}`); if (!s) return `${w} in ${p}: no account`;
+      const ids = previewPlan(s.what, p, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+      return (tradesOf(w).join(",") === k && ids.some(i => i.endsWith(`trade-${k}`))) || `${w} in ${p}: trades ${tradesOf(w).join(",") || "none"}; ${ids.join(" ")}`; });
+  forEvery("licensed services 2: on the SS-4 each is its trade, on the line the IRS gives it (an appraiser Real estate, a well driller Construction, an optician Retail)", LIC2,
+    ([w, k, irs]) => { const x = kindOf(w); return (x.key === k && x.irs === irs) || `${w}: ${x.key}, ${x.irs}`; });
+  forEvery("licensed services 2: what such a trade sells, uses or serves, and other appraisals, surveys and auctions, is not the trade (Jewelry appraisal, Market survey company, Online auction store)", [
+    "Sales tax software", "Property tax consulting", "Tax attorney", "Tax relief company", "Payroll tax services", "Tax-free shop", "Bailey's Bakery", "Online auction store", "Car auction",
+    "Auction software", "Auto auction", "Jewelry appraisal", "Art appraiser", "Antique appraisal", "Car appraisal", "Business valuation", "Insurance appraiser", "Market survey company",
+    "Customer survey software", "Online surveys", "Quantity surveyor", "Marine surveyor", "Survey equipment store", "Optical fiber installation", "Optical illusion art", "Optical drive repair",
+    "Hearing aid batteries", "Hearing protection store", "Notary stamp shop", "Notary supplies", "Oil well drilling", "Gas well services", "Well drilling equipment", "Wellness center",
+    "Septic tank additives", "Septic treatment products", "Elevator pitch coaching", "Elevator music", "Fire extinguisher store", "Fire safety training", "Fireplace store", "Fire pit store",
+    "Tax preparation software", "Fire department", "Lawn sprinkler installation", "Irrigation sprinkler repair"], w => { const t = tradesOf(w); return !t.length || `${w}: ${t.join(",")}`; });
+  forEvery("licensed services 2: abroad none of them gets a US-style trade row (Notary public in London, Land surveyor in Toronto)", ["Tax preparer", "Bail bonds", "Auctioneer", "Home appraiser",
+    "Land surveyor", "Optician", "Hearing aid store", "Notary public", "Well driller", "Septic service", "Elevator repair", "Fire sprinkler installation"].flatMap(w =>
+    ["Toronto, ON, Canada", "London, UK", "Sydney, Australia"].map(p => [w, p] as const)), ([w, p]) =>
+      !previewPlan(w, p, undefined, { today: "2026-12-10" }).apps.some(a => a.id.includes("trade-")) || `${w} in ${p}: a trade row`);
+  forEvery("licensed services 2: named in Chinese, Simplified or Traditional, each is that trade (报税公司, 報稅公司, 眼鏡店, 化糞池公司)", [["在纽约开报税公司", "taxPreparer"],
+    ["在纽约開設報稅公司", "taxPreparer"], ["在洛杉矶开保释担保公司", "bailBonds"], ["在洛杉矶開設保釋擔保公司", "bailBonds"], ["在休斯顿开拍卖行", "auctioneer"], ["在纽约开眼镜店", "optician"],
+    ["在纽约開設眼鏡店", "optician"], ["在洛杉矶开助听器店", "hearingAid"], ["在洛杉矶開設助聽器店", "hearingAid"], ["在纽约开公证服务公司", "notary"], ["在休斯顿开电梯维修公司", "elevator"],
+    ["在纽约开消防工程公司", "fireProtection"], ["在休斯顿开化粪池清理公司", "septic"], ["在休斯顿開設化糞池公司", "septic"], ["在休斯顿开打井公司", "wellDriller"],
+    ["在洛杉矶开房产评估公司", "appraiser"], ["在洛杉矶開設房產評估公司", "appraiser"], ["在休斯顿开测绘公司", "surveyor"], ["在休斯顿開設測繪公司", "surveyor"]], ([line, k]) => {
+      const s = readStart(line); return (!!s && tradesOf(s.what).join(",") === k) || `${line}: ${s ? `${s.what}, trades ${tradesOf(s.what).join(",") || "none"}` : "no account"}`; });
+  forEvery("licensed services 2: yard, pool and tree work is a service on the SS-4, not a store, and what it buys stays a store (Landscaping, Pool cleaning, Tree service; Pool supply store)", [
+    ["Landscaping", "Other: Landscaping services"], ["Lawn care", "Other: Landscaping services"], ["Pool cleaning", "Other: Pool services"], ["Pool service", "Other: Pool services"],
+    ["Tree service", "Other: Tree services"], ["Arborist", "Other: Tree services"], ["Pool supply store", "Retail"], ["Pool table store", "Retail"], ["Lawn mower shop", "Retail"]],
+    ([w, irs]) => kindOf(w).irs === irs || `${w}: ${kindOf(w).key}, ${kindOf(w).irs}`);
+}
+
+// Services the state licenses (bug hunt 2026-12-10, LESSONS ""Pest control in Austin, TX" got no pest control
+// licence"): of 60 licensed services in Austin, Los Angeles and Brooklyn, a pest control firm, a locksmith, an alarm
+// installer, a property manager, a home inspector, an insurance agency, a lender, a collection agency, a driving
+// school, a tow company, a mold or asbestos remover and an ambulance service got nothing for the trade, and went on the
+// EIN form as Retail.
+{
+  const LIC: [string, string][] = [["Pest control", "pestControl"], ["Exterminator", "pestControl"], ["Termite control", "pestControl"], ["Mosquito control", "pestControl"],
+    ["Locksmith", "locksmith"], ["Locksmithing", "locksmith"], ["Lock and key service", "locksmith"], ["Alarm company", "alarm"], ["Security system installation", "alarm"],
+    ["Fire alarm installation", "alarm"], ["Property management", "propertyManager"], ["Property management company", "propertyManager"], ["Vacation rental management", "propertyManager"],
+    ["Home inspection", "homeInspector"], ["Home inspector", "homeInspector"], ["Insurance agency", "insurance"], ["Insurance agent", "insurance"], ["Insurance brokerage", "insurance"],
+    ["Mortgage broker", "lending"], ["Mortgage company", "lending"], ["Payday loans", "lending"], ["Title loans", "lending"], ["Debt collection agency", "collection"],
+    ["Collection agency", "collection"], ["Driving school", "drivingSchool"], ["Truck driving school", "drivingSchool"], ["Towing service", "towing"], ["Tow truck company", "towing"],
+    ["Mold remediation", "mold"], ["Mold inspection", "mold"], ["Asbestos abatement", "abatement"], ["Lead paint removal", "abatement"], ["Ambulance service", "ambulance"]];
+  const AT = ["Austin, TX", "Brooklyn, NY", "Los Angeles, CA"];
+  forEvery("licensed services: a service the state licenses starts an account, and its plan names who licenses the trade there (Pest control, Locksmith, Property management, Mortgage broker)",
+    LIC.flatMap(([w, k]) => AT.map(p => [w, k, p] as const)), ([w, k, p]) => {
+      const s = readStart(`${w} in ${p}`); if (!s) return `${w} in ${p}: no account`;
+      const ids = previewPlan(s.what, p, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+      return (tradesOf(w).join(",") === k && ids.some(i => i.endsWith(`trade-${k}`))) || `${w} in ${p}: trades ${tradesOf(w).join(",") || "none"}; ${ids.join(" ")}`; });
+  forEvery("licensed services: on the forms a licensed service is its trade, not a retail store (Pest control is Other: Pest control services on the SS-4)", LIC,
+    ([w, k]) => { const x = kindOf(w); return (x.key === k && x.irs !== "Retail") || `${w}: ${x.key}, ${x.irs}`; });
+  forEvery("licensed services: a truck driving school sells commercial driver training on the forms, and a school for cars driving lessons (Truck driving school, CDL school, Driving school)",
+    [["Truck driving school", "Commercial driver training"], ["CDL school", "Commercial driver training"], ["Driving school", "Driving lessons"], ["Driver education", "Driving lessons"],
+      ["Truckee driving school", "Driving lessons"]], ([w, sells]) => kindOf(w).sells === sells || `${w}: ${kindOf(w).key}, ${kindOf(w).sells}`);
+  forEvery("licensed services: what a trade buys, uses, sells or makes, or another collection, is not the trade (Pest control products store, Waste collection services, Property management software)", [
+    "Pest control products store", "Locksmith tools", "Waste collection services", "Garbage collection agency", "Data collection services", "Coin collection shop", "Property management software",
+    "Home inspection software", "Mortgage leads", "Ambulance billing", "Security camera store", "Alarm clock shop", "Tow truck parts", "Mold making supplies", "Driving simulator games",
+    "Insurance claims adjuster", "Lawn mower shop", "Mould injection factory"], w => { const t = tradesOf(w); return !t.length || `${w}: ${t.join(",")}`; });
+  forEvery("licensed services: a trade few countries license gets no row abroad, and one most do gets the regulator (Locksmith in Toronto none, Insurance agency in Toronto one)", [
+    ["Locksmith", false], ["Towing service", false], ["Mold remediation", false], ["Home inspection", false], ["Property management", false], ["Collection agency", false], ["Alarm company", false],
+    ["Insurance agency", true], ["Mortgage broker", true], ["Pest control", true], ["Driving school", true], ["Ambulance service", true]].flatMap(([w, row]) =>
+    ["Toronto, ON, Canada", "London, UK", "Sydney, Australia"].map(p => [w as string, row as boolean, p] as const)), ([w, row, p]) => {
+      const has = previewPlan(w, p, undefined, { today: "2026-12-10" }).apps.some(a => a.id.includes("trade-"));
+      return has === row || `${w} in ${p}: ${has ? "a trade row" : "no trade row"}`; });
+  forEvery("licensed services: a brokerage that also manages property holds one licence, the broker's", ["Real estate brokerage and property management", "Real estate agency and property management"],
+    w => tradesOf(w).join(",") === "realEstate" || `${w}: ${tradesOf(w).join(",")}`);
+  forEvery("licensed services: a licensed service named in Chinese is that trade (除虫公司, 开锁公司, 物业管理公司, 驾校)", [["在纽约开一家除虫公司", "pestControl"], ["在洛杉矶开开锁公司", "locksmith"],
+    ["在休斯顿成立物业管理公司", "propertyManager"], ["在纽约开保险代理公司", "insurance"], ["在洛杉矶开贷款公司", "lending"], ["在纽约开驾校", "drivingSchool"], ["在休斯顿开拖车公司", "towing"],
+    ["在洛杉矶开救护车服务公司", "ambulance"], ["在纽约開設除蟲公司", "pestControl"]], ([line, k]) => {
+      const s = readStart(line); return (!!s && tradesOf(s.what).join(",") === k) || `${line}: ${s ? `${s.what}, trades ${tradesOf(s.what).join(",") || "none"}` : "no account"}`; });
+}
+
+// Services named by what they do (bug hunt 2026-12-10, LESSONS ""Pest control in Austin, TX" started no account"): of
+// 144 common small businesses, 75 started none: a service said as the work it does (Dog walking, Pressure washing,
+// Graphic design, Candle making, Property management) and not as a firm, a shop or a service.
+{
+  const SAID = ["Mobile bartending", "Dog walking", "Pet sitting", "Event planning", "Pressure washing", "Lawn mowing", "Snow plowing", "Tree trimming", "Junk removal",
+    "Home staging", "Interior painting", "House painting", "Personal training", "Yoga instruction", "Music lessons", "Piano lessons", "Babysitting", "Nannying", "Meal prep",
+    "Meal prepping", "Personal chef", "Videography", "Mobile DJ", "Test prep", "Resume writing", "Copywriting", "Graphic design", "Web design", "App development",
+    "Software development", "IT support", "Tailoring", "Embroidery", "Sign making", "Candle making", "Soap making", "Jewelry making", "Woodworking", "Locksmithing",
+    "Electrical work", "Drywall", "Concrete work", "Fencing", "Deck building", "Pest control", "Mold remediation", "Bookkeeping", "Tax preparation", "Virtual assistant",
+    "Social media management", "Digital marketing", "SEO consulting", "Makeup artistry", "Dog training", "Horse boarding", "Beekeeping", "Farming", "Cottage food",
+    "Vending machines", "Airbnb hosting", "Property management", "Dropshipping", "eBay reselling",
+    // and ones the bug hunt didn't try, to keep the fix from fitting its list
+    "Wedding planning", "Power washing", "Snow removal", "Swim lessons", "Grant writing", "Interior design", "Furniture restoration", "Asbestos abatement",
+    "Termite control", "Masonry work", "Nail artist", "House sitting", "Ghostwriting", "Metalworking", "Vending routes"];
+  const AT = ["Austin, TX", "Brooklyn, NY", "Los Angeles, CA"];
+  forEvery("service words: a service named by what it does starts an account there, named as it was said (Pest control, Dog walking, Bookkeeping)",
+    SAID.flatMap(k => AT.map(p => [k, p] as const)),
+    ([k, p]) => { const s = readStart(`${k} in ${p}`); return (!!s && s.what === k && s.where === p) || `${k} in ${p}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ");
+  forEvery("service words: a service said as its work gets the steps it gets said as a business (Pest control and Pest control business)",
+    SAID.flatMap(k => AT.map(p => [k, p] as const)),
+    ([k, p]) => { const s = readStart(`${k} in ${p}`); if (!s) return `${k} in ${p}: no account`; const a = ids(s.what, p), b = ids(`${k} business`, p); return a === b || `${k}: ${a} / ${b}`; });
+  forEvery("service words: an activity, a skill, a job or a search is no business (Weight training, Time management, Team building, Executive chef)",
+    ["Weather", "Jobs", "Traffic", "Parking", "Hiking", "Fishing", "Remote work", "Volunteer work", "Hard work", "Time management", "Anger management", "Weight training",
+      "Potty training", "Family planning", "Hand washing", "Life lessons", "Executive chef", "Creative writing", "Child development", "Decision making", "Team building",
+      "Muscle building", "Snowboarding", "Disaster preparation", "Customer support", "Child support", "Marketing", "Training", "Painting", "Management", "Consulting",
+      "Building", "Development", "A building", "Looking for dog walking", "Where is the best pest control"].map(k => `${k} in Austin, TX`).concat(["Pet sitting near me"]),
+    t => { const s = readStart(t); return !s || `${t}: ${s.what} in ${s.where}`; });
+  forEvery("service words: a trade said as its work gets the trade's steps (Electrical work as an Electrician, Concrete work as a Concrete contractor, Drywall)",
+    [["Electrical work", "Electrician"], ["Concrete work", "Concrete contractor"], ["Drywall", "Drywall contractor"], ["Deck building", "Home builder"], ["Masonry work", "General contractor"],
+      ["Plumbing work", "Plumber"], ["Tile work", "General contractor"], ["Drywall supply", "Building supply store"]].flatMap(([a, b]) => AT.map(p => [a, b, p] as const)),
+    ([a, b, p]) => { const w = readStart(`${a} in ${p}`)?.what ?? a, x = ids(w, p), y = ids(b, p); return x === y || `${a} in ${p}: ${x} / ${b}: ${y}`; });
+  forEvery("service words: a name that begins with a brand written in lower case keeps it (eBay reselling, iPhone repair), and others begin with a capital",
+    [["eBay reselling in Austin, TX", "eBay reselling"], ["iPhone repair in Austin, TX", "iPhone repair"], ["an iPad repair store in Brooklyn, NY", "iPad repair store"],
+      ["eBike shop in Los Angeles, CA", "eBike shop"], ["bakery in Austin, TX", "Bakery"], ["pest control in Austin, TX", "Pest control"]] as const,
+    ([t, k]) => readStart(t)?.what === k || `${t}: ${readStart(t)?.what ?? "no account"}`);
+}
+
+// Founding verbs and legal forms (bug hunt 2026-12-10, LESSONS "在纽约注册公司 was named 注册公司, and "Consulting LLC in
+// Austin, TX" started no account"): 成立, 注册, 设立 and 创建 weren't read as opening a business, so the verb stayed in its
+// name (成立一家奶茶店) or no account started (在多伦多设立贸易公司); a name ending in its legal form (LLC, Inc., Corp,
+// PLLC) started none, and once one did, "Smith Law PLLC" got the sales tax permit a law firm doesn't and "Bright Dental
+// PC" no clinic step.
+{
+  const AT: [string, string][] = [["纽约", "New York"], ["洛杉矶", "Los Angeles"], ["休斯顿", "Houston"], ["多伦多", "Toronto"]];
+  const KIND = ["奶茶店", "公司", "贸易公司", "咨询公司", "餐厅", "律师事务所", "有限责任公司", "物流公司"];
+  forEvery("founding verbs: 成立, 注册, 註冊, 设立, 設立, 创建 and 創建 open a business there, and its name leaves the verb out",
+    AT.flatMap(([c, en]) => KIND.flatMap(k => ["成立", "注册", "註冊", "设立", "設立", "创建", "創建"].flatMap(v =>
+      [`在${c}${v}${k}`, `我想在${c}${v}一家${k}`, `我在${c}${v}了一家${k}`].map(t => [t, k, en] as const)))),
+    ([t, k, en]) => { const s = readStart(t); return (!!s && s.what === k && s.where.startsWith(en)) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  forEvery("founding verbs: 注册 before a licence stays in the name, and 注册 of a mark, a nurse or an address opens nothing (注册会计师事务所, 注册商标)",
+    [["在纽约开一家注册会计师事务所", "注册会计师事务所"], ["在纽约开注册会计师事务所", "注册会计师事务所"], ["在纽约开一家注册建筑师事务所", "注册建筑师事务所"],
+      ["在纽约注册商标", null], ["注册商标", null], ["在纽约注册护士", null], ["在纽约注册营养师", null], ["注册地址在纽约", null], ["在纽约注册地址", null],
+      ["成立于2020年的奶茶店", null], ["公司成立于纽约", null]] as const,
+    ([t, k]) => (readStart(t)?.what ?? null) === k || `${t}: ${readStart(t)?.what ?? "no account"}`);
+  const PLACES = ["Austin, TX", "Brooklyn, NY", "Los Angeles, CA", "Miami, FL", "Chicago, IL"];
+  const NAMED = ["Acme Consulting", "Smith Law", "Blue Sky Trading", "Bright Dental", "Cleaning", "Landscaping", "Trucking", "Mobile bartending"]
+    .flatMap(n => ["LLC", "L.L.C.", "PLLC", "Inc.", "Inc", "Corp", "Corporation", "Ltd", "LLP", "Co."].map(f => `${n} ${f}`))
+    .concat(["Smith Law PC", "Smith Law P.C.", "Bright Dental PC", "Bright Dental P.C.", "Elder Law Group, P.C.", "Lakeside Pediatrics, P.A."]);
+  forEvery("legal forms: a business named with its legal form starts an account where it's said (Consulting LLC, Trucking Inc., Bright Dental PC)",
+    PLACES.flatMap(p => NAMED.map(n => [n, p] as const)),
+    ([n, p]) => { const s = readStart(`${n} in ${p}`); return (!!s && s.where === p && s.what === n.replace(",", "")) || `${n} in ${p}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  forEvery("legal forms: the form alone, a want or a computer is no business (an LLC in New York, I own an LLC, Gaming PC)",
+    ["LLC in New York, NY", "I own an LLC in Austin, TX", "Want to form an LLC in Austin, TX", "Looking for an LLC in Austin, TX", "Gaming PC in Austin, TX",
+      "Family PC in Austin, TX", "Medical supply PC in Austin, TX", "Inc. in Chicago, IL", "Need a PLLC in Miami, FL"],
+    t => { const s = readStart(t); return !s || `${t}: ${s.what} in ${s.where}`; });
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ");
+  forEvery("legal forms: a firm named with its legal form gets its kind's steps (Smith Law PLLC a law firm's, Bright Dental PC a dental practice's)",
+    [["Smith Law PLLC", "Law firm"], ["Injury Law LLC", "Law firm"], ["Elder Law Group, P.C.", "Law firm"], ["Smith Legal LLC", "Law firm"], ["Bright Dental PC", "Dental practice"],
+      ["Bright Dental PLLC", "Dental practice"], ["Lakeside Pediatrics, P.A.", "Pediatric clinic"], ["Acme Consulting LLC", "Consulting firm"], ["Sunrise Bakery LLC", "Bakery"],
+      ["Golden Dragon Restaurant Inc.", "Restaurant"], ["Trucking LLC", "Trucking company"], ["Cleaning LLC", "Cleaning service"], ["Landscaping LLC", "Landscaping company"]]
+      .flatMap(([n, k]) => ["Austin, TX", "Brooklyn, NY", "Los Angeles, CA"].map(p => [n, k, p] as const)),
+    ([n, k, p]) => { const s = readStart(`${n} in ${p}`); if (!s) return `${n} in ${p}: no account`; const a = ids(s.what, p), b = ids(k, p); return a === b || `${n} in ${p}: ${a} / ${k}: ${b}`; });
+  forEvery("legal forms: a name that only holds the word law, or a mother-in-law, isn't a law firm (Law books LLC, Mother-in-law LLC)",
+    ["Law books LLC", "Mother-in-law LLC", "Law books store"], n => !servicesOnly(n) || `${n}: read as a service with no goods`);
+}
+
+// Cities abroad named in Chinese (bug hunt 2026-12-10, LESSONS "在札幌开奶茶店 started no account, and 在开罗开奶茶店 named
+// the business 罗奶茶店"): a city whose Chinese name the lists didn't hold read no place (札幌, 惠灵顿, 汉堡, 墨西哥城), and a
+// place whose name begins with 开 lost it to the word for opening (开罗, 开普敦, 开曼群岛), as did 开心果 and 开锁 in a name.
+{
+  const CITY: [string, string][] = [["札幌", "JP"], ["神户", "JP"], ["广岛", "JP"], ["仙台", "JP"], ["那霸", "JP"], ["奈良", "JP"], ["京都", "JP"], ["济州", "KR"], ["水原", "KR"], ["台南", "TW"], ["基隆", "TW"], ["嘉义", "TW"], ["花莲", "TW"], ["台中", "TW"], ["登巴萨", "ID"], ["新山", "MY"], ["达沃", "PH"], ["浦那", "IN"], ["开罗", "EG"], ["开普敦", "ZA"], ["里尔", "FR"], ["南特", "FR"], ["汉堡", "DE"], ["萨拉戈萨", "ES"], ["弗罗茨瓦夫", "PL"], ["波兹南", "PL"], ["新西伯利亚", "RU"], ["叶卡捷琳堡", "RU"], ["哈尔科夫", "UA"], ["利沃夫", "UA"], ["墨西哥城", "MX"], ["巴兰基亚", "CO"], ["贝洛奥里藏特", "BR"], ["累西腓", "BR"], ["阿雷格里港", "BR"], ["库里蒂巴", "BR"], ["福塔莱萨", "BR"], ["马瑙斯", "BR"], ["哈瓦那", "CU"], ["霍巴特", "AU"], ["黄金海岸", "AU"], ["达尔文", "AU"], ["惠灵顿", "NZ"], ["基督城", "NZ"], ["皇后镇", "NZ"], ["埃尔比勒", "IQ"], ["巴士拉", "IQ"], ["卡诺", "NG"], ["利马索尔", "CY"], ["阿达纳", "TR"], ["加济安泰普", "TR"], ["奎松城", "PH"]];
+  forEvery("Chinese city names: a city abroad named in Chinese starts an account in its country, said 在X开, 我在X开了一家 or X开",
+    CITY.flatMap(([c, cc]) => [`在${c}开奶茶店`, `我在${c}开了一家奶茶店`, `${c}开奶茶店`].map(t => [t, cc] as const)),
+    ([t, cc]) => { const s = readStart(t); return (!!s && s.what === "奶茶店" && countryOf(s.where) === cc) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}, want ${cc}`; });
+  forEvery("Chinese city names: after its own country's name, with 市, or in Latin letters, the city keeps its name in both languages",
+    [["在日本札幌开奶茶店", "Sapporo, Japan", "日本札幌"], ["在札幌市开奶茶店", "Sapporo, Japan", "日本札幌"], ["在新西兰惠灵顿开奶茶店", "Wellington, New Zealand", "新西兰惠灵顿"],
+      ["在德国汉堡开奶茶店", "Hamburg, Germany", "汉堡"], ["在南非开普敦开奶茶店", "Cape Town, South Africa", "南非开普敦"], ["在埃及开罗开奶茶店", "Cairo, Egypt", "开罗"],
+      ["在澳大利亚霍巴特开奶茶店", "Hobart, Australia", "澳大利亚霍巴特"], ["在巴西累西腓开奶茶店", "Recife, Brazil", "巴西累西腓"], ["在日本京都开奶茶店", "Kyoto, Japan", "日本京都"],
+      ["Milk tea shop in Sapporo, Japan", "Sapporo, Japan", "日本札幌"], ["Milk tea shop in Wellington, New Zealand", "Wellington, New Zealand", "新西兰惠灵顿"]] as const,
+    ([t, where, zh]) => { const s = readStart(t); return (!!s && s.where === where && s.whereZh === zh) || `${t}: ${s ? `${s.where} (${s.whereZh})` : "no account"}`; });
+  forEvery("Chinese city names: a name that is also a word names no place inside a line (汉堡店, 神户牛肉, 惠灵顿牛排, 江南特色)",
+    [["在纽约开汉堡店", "汉堡店", "New York, NY"], ["在纽约开神户牛肉餐厅", "神户牛肉餐厅", "New York, NY"], ["在旧金山开哈瓦那雪茄店", "哈瓦那雪茄店", "San Francisco, CA"],
+      ["在纽约开惠灵顿牛排馆", "惠灵顿牛排馆", "New York, NY"], ["在洛杉矶开京都茶室", "京都茶室", "Los Angeles, CA"], ["在纽约开台南小吃店", "台南小吃店", "New York, NY"],
+      ["在纽约开札幌拉面店", "札幌拉面店", "New York, NY"], ["在休斯顿开阿达纳烤肉店", "阿达纳烤肉店", "Houston, TX"], ["在纽约开江南特色小吃店", "江南特色小吃店", "New York, NY"]] as const,
+    ([t, k, where]) => { const s = readStart(t); return (!!s && s.what === k && s.where === where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  forEvery("Chinese city names: those words name no country in a text (北京都有, 污水原料, 卡诺拉油, 札幌啤酒)",
+    [["汉堡店", "DE"], ["北京都有", "JP"], ["平台中", "TW"], ["江南特色", "FR"], ["污水原料", "KR"], ["卡诺拉油", "NG"], ["神户牛肉", "JP"], ["札幌啤酒", "JP"], ["惠灵顿牛排", "NZ"],
+      ["哈瓦那雪茄", "CU"], ["阿达纳烤肉", "TR"], ["黄金海岸线", "AU"], ["达尔文进化论", "AU"]] as const,
+    ([t, cc]) => countryNamed(t)?.code !== cc || `${t}: read as ${cc}`);
+  forEvery("Chinese city names: a name two places share starts no account, and is asked about (珀斯, 圣彼得堡, 敖德萨, 哈利法克斯)",
+    ["珀斯", "圣彼得堡", "敖德萨", "哈利法克斯", "维多利亚", "泗水", "万隆"].map(c => `在${c}开奶茶店`),
+    t => { const s = readStart(t); return !s || `${t}: ${s.what} in ${s.where}`; });
+  forEvery("Chinese city names: a place whose name holds 开 is read through it, and the business is named without the place (开罗, 开普敦, 开曼群岛)",
+    [["在开罗开奶茶店", "奶茶店", "Cairo, Egypt"], ["我们正在开罗开奶茶店", "奶茶店", "Cairo, Egypt"], ["我在开罗开了一家奶茶店", "奶茶店", "Cairo, Egypt"],
+      ["在开普敦开了一家奶茶店", "奶茶店", "Cape Town, South Africa"], ["在南非开普敦开奶茶店", "奶茶店", "Cape Town, South Africa"], ["开普敦开奶茶店", "奶茶店", "Cape Town, South Africa"],
+      ["在开曼群岛开公司", "公司", "Cayman Islands, Cayman Islands"]] as const,
+    ([t, k, where]) => { const s = readStart(t); return (!!s && s.what === k && s.where === where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  forEvery("Chinese city names: a word that begins with 开 stays in the business's name (开心果, 开锁, 开放式, 开封), and 开 before a name is still opening it",
+    [["在纽约开开心果专卖店", "开心果专卖店"], ["在纽约开锁店", "开锁店"], ["在纽约开开锁店", "开锁店"], ["在日本开设开放式厨房餐厅", "开放式厨房餐厅"], ["在中国开封开奶茶店", "开封奶茶店"],
+      ["在加拿大开开心果店", "开心果店"], ["开罗的奶茶店", "开罗奶茶店"], ["在开封开奶茶店", "开封奶茶店"], ["在开发区开奶茶店", "开发区奶茶店"],
+      ["在纽约开罗马披萨店", "罗马披萨店"], ["在纽约开发廊", "发廊"], ["在洛杉矶开曼谷餐厅", "曼谷餐厅"], ["在纽约开心理诊所", "心理诊所"]] as const,
+    ([t, k]) => readPart(t).what === k || `${t}: ${readPart(t).what ?? "nothing"}`);
+  // typed into the place box (bug hunt 2026-12-10, LESSONS "札幌 typed into the place box was planned as the United
+  // States"): a city the first line reads is the same city on its own, with 市, or after its country
+  forEvery("Chinese city names: typed alone into the place box, with 市 or after its country, the city is in its own country and gets no US steps",
+    CITY.flatMap(([c, cc]) => [c, `${c}市`, `${anyCountry(cc)?.zh ?? ""}${c}`].map(p => [p, cc] as const)),
+    ([p, cc]) => { const w = worldPlaces(p), at = placesOf(p), co = countryOf(p); return (w.country?.code === cc && !at.includes("US") && co === cc) || `${p}: ${w.country?.code ?? "no country"}, ${at.join("+")}, ${co ?? "none"}; want ${cc}`; });
+  forEvery("Chinese city names: a place box that holds a city's name inside other words isn't that city (汉堡店, 北京都, 平台中, 江南特色)",
+    [["汉堡店", "DE"], ["北京都", "JP"], ["平台中", "TW"], ["江南特色", "FR"], ["污水原料", "KR"], ["卡诺拉油", "NG"], ["札幌啤酒", "JP"], ["神户牛肉", "JP"],
+      ["惠灵顿牛排", "NZ"], ["哈瓦那雪茄", "CU"], ["纽约汉堡", "DE"], ["Hamburg, NY", "DE"]] as const,
+    ([p, cc]) => { const w = worldPlaces(p); return w.country?.code !== cc || `${p}: read as ${w.country?.code} ${w.city?.en ?? ""}`; });
+}
+
+// The same business said in Chinese and in English (bug hunt 2026-12-10, LESSONS "海鲜店 in New York got a store's
+// licence and "Seafood market" a restaurant's"): of 120 kinds said both ways at 纽约, 洛杉矶, 休斯顿 and 多伦多, 17 got
+// different steps. The "food" read anywhere in a line made a seafood market, a health food store and a food co-op a
+// restaurant; 冰淇淋店 and a "Bun shop" read as no food place; an "Internet cafe" as one; a 修车行 sold cars, a
+// 宠物美容店 needed a cosmetology licence, a 进出口公司 imported nothing, and a "Renovation contractor", an "Acupuncture
+// clinic" and 人力资源公司 were no trade.
+{
+  const AT = ["New York, NY", "Los Angeles, CA", "Houston, TX", "Toronto, ON, Canada"];
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort();
+  const PAIRS = [["装修公司", "Renovation contractor"], ["装修公司", "Renovation company"], ["中医诊所", "Traditional Chinese medicine clinic"], ["中医馆", "Chinese medicine clinic"],
+    ["针灸诊所", "Acupuncture clinic"], ["培训机构", "Tutoring center"], ["宠物美容店", "Pet grooming salon"], ["宠物美容店", "Dog grooming salon"], ["修车行", "Auto repair shop"],
+    ["自行车行", "Bike shop"], ["海鲜店", "Seafood market"], ["海鲜店", "Seafood store"], ["食品店", "Food store"], ["冰淇淋店", "Ice cream shop"], ["冰激凌店", "Ice cream shop"],
+    ["雪糕店", "Ice cream shop"], ["糖水铺", "Dessert shop"], ["包子铺", "Bun shop"], ["包子铺", "Steamed bun shop"], ["网吧", "Internet cafe"], ["进出口公司", "Import export company"],
+    ["人力资源公司", "Staffing agency"], ["猎头公司", "Headhunting firm"], ["干洗店", "Dry cleaner"]] as const;
+  forEvery("plan parity: a business said in Chinese gets the steps it gets said in English, at four places (海鲜店 and \"Seafood market\", 修车行 and \"Auto repair shop\")",
+    PAIRS.flatMap(([zh, en]) => AT.map(p => [zh, en, p] as const)),
+    ([zh, en, p]) => { const z = ids(zh, p), e = ids(en, p), onlyZ = z.filter(x => !e.includes(x)), onlyE = e.filter(x => !z.includes(x));
+      return (!onlyZ.length && !onlyE.length) || `${zh} / ${en} in ${p}: only ${zh} ${onlyZ.join(" ") || "-"}; only ${en} ${onlyE.join(" ") || "-"}`; });
+  forEvery("plan parity: a store named for the food it sells is a food store, not a restaurant (\"Seafood market\", \"Health food store\", 食品店)",
+    ["Seafood market", "Seafood store", "Fish and seafood market", "Health food store", "Food market", "Asian food market", "Specialty food store", "Natural foods store",
+      "Food co-op", "Frozen food store", "Whole foods market", "Korean food store", "食品店", "食杂店"],
+    k => (segmentOf(k) === "retail" && dealsInFood(k)) || `${k}: ${segmentOf(k)}${dealsInFood(k) ? "" : ", no food"}`);
+  forEvery("plan parity: a store that also serves food, and a place named for what it serves, is still a food place (\"Fish market and grill\", 包子铺)",
+    ["Fish market and grill", "Seafood market and restaurant", "Butcher shop and deli", "Deli and grocery", "Candy store and ice cream parlor", "Bakery", "Food truck", "Food hall",
+      "Halal food cart", "Cat cafe", "Internet cafe and bubble tea", "奶茶店", "包子铺", "冰淇淋和咖啡店", "烤肉店", "焼肉店", "Carnicería", "Soul food restaurant"],
+    k => segmentOf(k) === "restaurant" || `${k}: ${segmentOf(k)}`);
+  forEvery("plan parity: ice cream, cold sweets and buns are food places in Chinese and English (冰淇淋店, 糖水铺, \"Bun shop\")",
+    ["冰淇淋店", "冰激凌店", "雪糕店", "冷饮店", "冰室", "糖水铺", "刨冰店", "冻酸奶店", "Bun shop", "Steamed bun shop", "Pork bun shop", "Baozi shop"],
+    k => (segmentOf(k) === "restaurant" && dealsInFood(k)) || `${k}: ${segmentOf(k)}`);
+  forEvery("plan parity: an internet café and a machine that makes food or drink serve none (\"Internet cafe\", 网吧, 咖啡机)",
+    ["Internet cafe", "Cyber cafe", "Net cafe", "PC cafe", "Computer cafe", "网吧", "咖啡机", "冰淇淋机", "奶茶机"],
+    k => (segmentOf(k) !== "restaurant" && !dealsInFood(k)) || `${k}: ${segmentOf(k)}${dealsInFood(k) ? ", food" : ""}`);
+  forEvery("plan parity: the trade the words name, in either language (\"Renovation contractor\", \"Acupuncture clinic\", 人力资源公司; a 修车行 sells no cars)",
+    [["Renovation contractor", "contractor"], ["Renovation company", "contractor"], ["Restoration contractor", "contractor"], ["Traditional Chinese medicine clinic", "clinic"],
+      ["TCM clinic", "clinic"], ["Acupuncture clinic", "clinic"], ["Acupuncturist", "clinic"], ["人力资源公司", "employmentAgency"], ["猎头公司", "employmentAgency"],
+      ["Headhunting firm", "employmentAgency"], ["修车行", ""], ["自行车行", ""], ["二手车行", "carDealer"], ["摩托车行", "carDealer"], ["Acupuncture supply store", ""]] as const,
+    ([k, want]) => tradesOf(k).join(",") === want || `${k}: ${tradesOf(k).join(",") || "no trade"}, want ${want || "none"}`);
+  forEvery("plan parity: a salon for pets holds no cosmetology licence, and a salon for people still does (宠物美容店, \"Dog beauty salon\")",
+    [["宠物美容店", false], ["Dog beauty salon", false], ["ペット美容室", false], ["애견미용실", false], ["Pet grooming salon", false],
+      ["Hair salon", true], ["美容店", true], ["理发店", true], ["Cat's Nail Salon", true]] as const,
+    ([k, want]) => !!sectorNeeds(k).salon === want || `${k}: ${want ? "no" : "a"} salon licence`);
+  forEvery("plan parity: a training school and an HR firm sell a service, and a 进出口公司 imports (培训机构, 人力资源公司, 進出口公司)",
+    ["培训机构", "英语培训中心", "人力资源公司", "进出口公司", "進出口公司"],
+    k => (/进出口|進出口/.test(k) ? imports(k) && segmentOf(k) === "seller" : servicesOnly(k)) || `${k}: ${segmentOf(k)}, imports ${imports(k)}, services only ${servicesOnly(k)}`);
+}
+// A business named by the word for one (bug hunt 2026-12-10, LESSONS "Law firm in Houston, TX started no account"): the
+// words read were shops, restaurants, salons and a few trades, so 630 of 1,212 English first lines for 202 kinds started
+// no account (a law firm, gas station, florist, funeral home, general contractor, B&B, dental practice) and 29 of 120
+// kinds in Chinese none (家政公司, 旅行社, 健身房, 驾校, 补习班, 加油站): a texter got one question, then 90 days of silence.
+// "Looking for a coffee shop in Houston, TX" started an account named so, and 我在找纽约的律师事务所 one named 找 律师事务所.
+{
+  const SAID = ("accounting firm|adult day care|airbnb|alterations|app startup|appliance repair|arcade|architecture firm|" +
+    "bed and breakfast|bookkeeping service|bowling alley|car dealership|cemetery|child care center|" +
+    "chiropractic practice|cleaning service|coding bootcamp|comedy club|consulting firm|courier service|" +
+    "craft fair vendor|crematory|day camp|delivery service|dental practice|distribution center|driving range|" +
+    "dry cleaner|dry cleaning|electrical contractor|engineering firm|escape room|eyelash extensions|farm|florist|food bank|" +
+    "food delivery service|freelance designer|freelance writer|freight broker|funeral home|garden center|" +
+    "gas station|general contractor|golf course|guesthouse|handyman|horse boarding stable|hostel|" +
+    "house cleaning service|hvac contractor|hydroponic farm|inn|insurance broker|janitorial service|kennel|" +
+    "laser tag arena|law firm|lawn care service|learning center|life coach|locksmith|marketing firm|" +
+    "martial arts dojo|medical practice|mini golf|mobile car detailing|mortgage broker|moving service|nonprofit|" +
+    "notary service|nursery|optometry practice|parking garage|parking lot|payday lender|personal trainer|" +
+    "pest control service|phone repair|physical therapy practice|plumbing contractor|postpartum care center|" +
+    "private investigator|real estate brokerage|renovation contractor|roofing contractor|screen printing|" +
+    "seamstress|self storage|senior care center|shoe repair|software startup|storage facility|street vendor|" +
+    "summer camp|tailor|tax preparation service|towing service|trampoline park|translation service|" +
+    "used car dealer|vacation rental|veterinary practice|watch repair|wedding planner").split("|");
+  const AT = ["Houston, TX", "Brooklyn, NY", "Los Angeles, CA"];
+  forEvery("business words: a first line that names a business by its word for one starts an account named as said (\"Law firm in Houston, TX\")",
+    SAID.flatMap(k => AT.flatMap(p => [`${k[0].toUpperCase()}${k.slice(1)} in ${p}`, `Opening ${/^[aeiou]/.test(k) ? "an" : "a"} ${k} in ${p}`].map(t => [t, k, p] as const))),
+    ([t, k, p]) => { const s = readStart(t); return (!!s && s.what.toLowerCase() === k && s.where === p) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  const ZH = "人力资源公司|保安公司|保险代理|停车场|健身房|加油站|卡拉OK|咨询公司|培训机构|家政公司|广告公司|快递公司|房地产中介|搬家公司|旅行社|月子中心|民宿|清洁公司|画廊|科技公司|翻译公司|补习班|装修公司|贸易公司|软件公司|进出口公司|酒庄|餐车|驾校".split("|");
+  forEvery("business words: a business named in Chinese by the word that ends it starts an account named as said, where 在X开奶茶店 does (在纽约开家政公司)",
+    ZH.flatMap(k => ["纽约", "洛杉矶", "休斯顿", "多伦多"].map(x => [k, x] as const)),
+    ([k, x]) => { const t = `在${x}开${k}`, s = readStart(t), plain = readStart(`在${x}开奶茶店`);
+      return (!!s && !!plain && s.what === k && s.where === plain.where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"} (在${x}开奶茶店: ${plain?.where ?? "none"})`; });
+  forEvery("business words: a business alone, the answer to Odelia's one question, is read as that business (\"Law firm\", 家政公司)",
+    [["Law firm", "Law firm"], ["Gas station", "Gas station"], ["Florist", "Florist"], ["Funeral home", "Funeral home"], ["Opening a law firm", "Law firm"], ["家政公司", "家政公司"], ["我想开一家旅行社", "旅行社"]] as const,
+    ([t, k]) => readPart(t).what === k || `${t}: ${readPart(t).what ?? "nothing"}`);
+  forEvery("business words: a line that names no business of one's own, or one being looked for, starts no account and reads no business (\"I bought a lot\", \"Looking for a coffee shop\", 我在找…)",
+    ["I bought a lot in Houston, TX", "Lot in Houston, TX", "Service in Houston, TX", "Room in Brooklyn, NY", "Center in Houston, TX", "Golf in Houston, TX", "Customer service in Houston, TX",
+      "Church service in Brooklyn, NY", "City center in Houston, TX", "Police station in Houston, TX", "Train station in Brooklyn, NY", "State park in Austin, TX", "Vacant lot in Houston, TX",
+      "Book club in Brooklyn, NY", "Choir practice in Brooklyn, NY", "Living room in Brooklyn, NY", "Mobile home in Houston, TX", "Chase bank in Houston, TX", "My home in Houston, TX",
+      "Looking for a coffee shop in Houston, TX", "Find me a plumber in Houston, TX", "Car repair near me in Houston, TX", "I work at a law firm in Houston, TX",
+      "Where is the closest gas station in Houston, TX", "我在找纽约的律师事务所", "我想找一家纽约的奶茶店", "纽约附近的奶茶店", "在纽约开中心", "在纽约开代理", "纽约市中心"],
+    t => { const s = readStart(t), p = readPart(t); return (!s && !p.what) || `${t}: ${s ? `${s.what} in ${s.where}` : `reads ${p.what}`}`; });
+  // a trade is read where it ends what the line names: before an address or a place no list holds, the words are no name
+  forEvery("business words: a trade named before an address or a place that isn't read gives no business named for the address (\"Chiropractor at 12 Elm St Jaipur\", 药店 安大略)",
+    ["Hi! We're starting a Chiropractor at 12 Elm St, Jaipur", "Hi! We're starting a Electrician at 12 Elm St, Tokyo", "药店，加州安大略", "药店，威尔士加的夫"],
+    t => { const p = readPart(t); return !p.what || `${t}: reads ${p.what}`; });
+  forEvery("business words: lines that read before read as before (a business at a station, a center or a lot keeps its own name)",
+    [["Bakery in Houston, TX", "Bakery", "Houston, TX"], ["Coffee cart at the train station in Brooklyn, NY", "Coffee cart", "Brooklyn, NY"], ["Hair salon in the shopping center in Houston, TX", "Hair salon", "Houston, TX"],
+      ["Sushi bar near the city center in Houston, TX", "Sushi bar", "Houston, TX"], ["在纽约开奶茶店", "奶茶店", "New York, NY"], ["Milk tea shop in Flushing, NY", "Milk tea shop", "Flushing, NY"]] as const,
+    ([t, k, p]) => { const s = readStart(t); return (!!s && s.what === k && s.where === p) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+}
+
+// The words for opening a business in Chinese (bug hunt 2026-12-10, LESSONS "在杭州开了一家奶茶店 started an account named
+// 杭州了一家奶茶店"): only 开 and 開 with a few measure words were read, so 开了一家, 开了个, 开一间, 開咗間 and 开着 stayed in
+// the business's name, 经营, 开设 and 开办 did too, 新开 and 创办 read no place abroad and started no account, 我們 kept
+// 們在, 家具店 lost its 家, and 纽约州纽约 left 州 in the name.
+{
+  const AT = ["杭州", "纽约", "台北", "香港", "加州尔湾", "浙江省杭州", "安大略省多伦多", "纽约州纽约"];
+  const SAID = ["新开了一家", "开设了一家", "创办了一家", "开办一家", "開咗間", "开一间", "开了个", "开着一家", "开了一家", "开了家", "经营", "经营一家", "開了一間", "開設一間", "开"];
+  forEvery("Chinese opening words: a first line names the business without the word for opening it, in the place 在X开 reads",
+    AT.flatMap(x => SAID.flatMap(v => ["奶茶店", "咖啡店", "餐厅"].map(k => [x, v, k] as const))),
+    ([x, v, k]) => { const t = `在${x}${v}${k}`, s = readStart(t), plain = readStart(`在${x}开${k}`);
+      return (!!s && !!plain && s.what === k && s.where === plain.where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"} (在${x}开${k}: ${plain?.where ?? "none"})`; });
+  forEvery("Chinese opening words: the lead-in in traditional characters is read as in simplified (我們, 準備)",
+    [["我們在台北經營一家咖啡店", "咖啡店", "Taipei, Taiwan"], ["我們準備在香港開一間茶餐廳", "茶餐廳", "Hong Kong, Hong Kong SAR"], ["我們在澳門開咗間奶茶店", "奶茶店", "Macau, Macau SAR"],
+      ["我们准备在香港开一间茶餐厅", "茶餐厅", "Hong Kong, Hong Kong SAR"]] as const,
+    ([t, k, where]) => { const s = readStart(t); return (!!s && s.what === k && s.where === where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  forEvery("Chinese opening words: a 家 that begins the business's own name stays with it (家具店, 家居店, 家电行, 家常菜馆)",
+    [["在杭州开家具店", "家具店"], ["在杭州开家居店", "家居店"], ["在杭州开家电行", "家电行"], ["在杭州开一家家常菜馆", "家常菜馆"], ["在杭州经营一家家具店", "家具店"], ["开家具店，杭州", "家具店"],
+      ["我想在纽约开家具店", "家具店"]] as const,
+    ([t, k]) => readStart(t)?.what === k || `${t}: ${readStart(t)?.what ?? "no account"}`);
+  forEvery("Chinese opening words: a 设 or 办 that begins the business's own word stays after 开 (设计工作室, 办公用品店)",
+    [["在纽约开设计工作室", "设计工作室"], ["在纽约开設計工作室", "設計工作室"], ["在纽约开办公用品店", "办公用品店"], ["在纽约开设备租赁店", "设备租赁店"], ["在纽约开设了一家设计工作室", "设计工作室"],
+      ["在纽约开办一家办公用品店", "办公用品店"]] as const,
+    ([t, k]) => readStart(t)?.what === k || `${t}: ${readStart(t)?.what ?? "no account"}`);
+  forEvery("Chinese opening words: lines that read before read as before",
+    [["上海菜馆，纽约法拉盛", "上海菜馆", "Flushing, NY"], ["港式茶餐厅，纽约法拉盛", "港式茶餐厅", "Flushing, NY"], ["在澳門開奶茶店", "奶茶店", "Macau, Macau SAR"], ["我想在加州尔湾开火锅店", "火锅店", "Irvine, CA"],
+      ["奶茶店，纽约法拉盛", "奶茶店", "Flushing, NY"], ["我在杭州开的奶茶店", "奶茶店", "Hangzhou, China"], ["在纽约法拉盛开奶茶店", "奶茶店", "Flushing, NY"], ["香港开茶餐厅", "茶餐厅", "Hong Kong, Hong Kong SAR"]] as const,
+    ([t, k, where]) => { const s = readStart(t); return (!!s && s.what === k && s.where === where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
 }
 
 // A US state written out was read only as the last part after a comma, and not always then (LESSONS 2026-12-09 "Columbus,
@@ -2603,11 +3471,13 @@ forEvery("documents: an employer registration is about staff, the employer ident
 // step), and an English "bake shop" or "bakehouse" none either. A pâtisserie, a taquería, a ristorante, a Bäckerei, a
 // 레스토랑 or a カフェ got the steps but went on its forms as a retail store (2 of 128 had a food kind), with no chip.
 {
+  // a traiteur is a caterer ("traiteur [qui livre]: caterer", Larousse's French-English dictionary, read 2026-12-10);
+  // until the caterer kind came on 2026-12-10 this list expected a full-service restaurant
   const WORDS: [string, string][] = [
     ["Bake shop", "bakery"], ["Bakehouse", "bakery"], ["Pâtisserie", "bakery"], ["Taquería", "restaurant"], ["Pizzería", "restaurant"], ["Heladería", "dessert"],
     ["Ristorante italiano", "restaurant"], ["Bäckerei", "bakery"], ["레스토랑", "restaurant"], ["빵집", "bakery"], ["카페", "coffee"], ["レストラン", "restaurant"], ["カフェ", "coffee"],
     ["Padaria", "bakery"], ["Lanchonete", "restaurant"], ["Pizzaria", "restaurant"], ["Churrascaria", "restaurant"], ["Sorveteria", "dessert"], ["Boteco", "bar"],
-    ["Lonchería", "restaurant"], ["Marisquería", "restaurant"], ["Juguería", "dessert"], ["Repostería", "bakery"], ["Traiteur", "restaurant"], ["Salon de thé", "tea"],
+    ["Lonchería", "restaurant"], ["Marisquería", "restaurant"], ["Juguería", "dessert"], ["Repostería", "bakery"], ["Traiteur", "caterer"], ["Salon de thé", "tea"],
     ["Panetteria", "bakery"], ["Pasticceria", "bakery"], ["Rosticceria", "restaurant"], ["Konditorei", "bakery"], ["Imbiss", "restaurant"], ["Gaststätte", "restaurant"],
     ["Kneipe", "bar"], ["Eisdiele", "dessert"], ["Kaffeehaus", "coffee"], ["Bakkerij", "bakery"], ["Snackbar", "restaurant"], ["IJssalon", "dessert"], ["Kroeg", "bar"],
     ["Restaurang", "restaurant"], ["Bageri", "bakery"], ["Kafé", "coffee"], ["Gatekjøkken", "restaurant"], ["Ravintola", "restaurant"], ["Kahvila", "coffee"], ["Leipomo", "bakery"],
@@ -2820,6 +3690,333 @@ forEvery("documents: an employer registration is about staff, the employer ident
     POS, w => { const got = ids(w); return (segmentOf(w) === "restaurant" && /^(bar|restaurant)$/.test(kindOf(w)?.key ?? "") && got.includes("pv-tx-tabc") && got.includes("pv-hou-food-dealer")) || read(w); });
   forEvery("bars: gold, steel, pull-up, lemon or granola bars, a juice or nail bar, a golf club, a nightclub promoter, 网吧 and バーベキュー pour no alcohol and are no drinking place",
     CTL, w => { const got = ids(w); return (!sellsAlcohol(w) && !got.includes("pv-tx-tabc") && !got.includes("pv-g-alcohol") && kindOf(w)?.key !== "bar") || read(w); });
+}
+
+// 2026-12-10 (bug hunt): a factory got a factory's air and stormwater filings (South Coast AQMD's permit to operate and
+// California's industrial stormwater permit in Los Angeles, Texas's multi-sector stormwater permit, Georgia's air permit
+// and stormwater permit) by its English and Chinese names only. A Fábrica de muebles, a Maquiladora, an Usine textile, a
+// Möbelfabrik, a Fabryka mebli, a Швейная фабрика, a Mobilya fabrikası, a مصنع ملابس, a कपड़ा कारखाना, a Nhà máy may mặc,
+// a โรงงานเสื้อผ้า, a Pabrik garmen, a 縫製工場, a 가구 공장 or a 家具工廠 got none (76 of these 78), and 74 started no account
+// from the first line; a "Factory outlet", a "Nike factory store", "Factory direct mattresses", a "Furniture factory
+// outlet" or a 工厂直销店 got the air permit, and a 汽车修理工厂 lost the repair shop's registration to it. Now the factory
+// words of every language Placetta speaks are in FACTORY_WORDS and the store words for what a factory made in
+// FACTORY_STORE (src/forms/sectors.ts), a repair shop is none (autoShop), the plan's path reads them (segmentOf,
+// src/forms/registry.ts), and the first line reads the factory words (src/plan/line.ts)
+{
+  const FACTORY = [
+    "Fábrica de muebles", "Fábrica de ropa", "Fábrica de zapatos", "Fábrica de jabones", "Fábrica de plásticos", "Fábrica de velas", "Planta de producción", "Planta procesadora de metales", "Maquiladora", "Planta de manufactura",
+    "Fábrica de móveis", "Fábrica de calçados", "Fábrica de roupas", "Usine de meubles", "Usine textile", "Usine de cosmétiques", "Atelier de fabrication", "Unité de production", "Fabbrica di mobili", "Fabbrica di scarpe",
+    "Stabilimento produttivo", "Manifattura tessile", "Möbelfabrik", "Textilfabrik", "Kerzenfabrik", "Produktionsstätte", "Meubelfabriek", "Kaarsenfabriek", "Tekstilfabrik", "Møbelfabrikk",
+    "Huonekalutehdas", "Fabryka mebli", "Zakład produkcyjny", "Wytwórnia świec", "Мебельная фабрика", "Швейная фабрика", "Завод пластмасс", "Производственный цех", "Швейный цех", "Меблева фабрика",
+    "Mobilya fabrikası", "Tekstil fabrikası", "İmalathane", "Üretim tesisi", "Εργοστάσιο επίπλων", "Βιοτεχνία ρούχων", "مصنع أثاث", "مصنع ملابس", "کارخانه مبلمان", "کارگاه تولیدی پوشاک",
+    "گارمنٹس فیکٹری", "מפעל רהיטים", "फर्नीचर फैक्ट्री", "कपड़ा कारखाना", "গার্মেন্টস কারখানা", "ફર્નિચર ફેક્ટરી", "ஆடை தொழிற்சாலை", "ఫర్నిచర్ ఫ్యాక్టరీ", "ಪೀಠೋಪಕರಣ ಕಾರ್ಖಾನೆ", "ഫർണിച്ചർ ഫാക്ടറി",
+    "Nhà máy may mặc", "Xưởng sản xuất đồ gỗ", "Xưởng may", "โรงงานเฟอร์นิเจอร์", "โรงงานเสื้อผ้า", "Pabrik garmen", "Pabrik mebel", "Konveksi", "Kilang perabot", "Pabrika ng damit",
+    "Kiwanda cha samani", "የልብስ ፋብሪካ", "家具工場", "縫製工場", "가구 공장", "의류 제조공장", "家具工廠", "服裝工廠"];
+  const NOT = [
+    "Tienda de fábrica", "Outlet de fábrica", "Muebles a precio de fábrica", "Venta directa de fábrica", "Fabrikverkauf", "Magasin d'usine", "Spaccio aziendale", "Loja de fábrica", "Fabrika satış mağazası", "Factory outlet",
+    "Nike factory store", "Factory direct mattresses", "Furniture factory outlet", "工厂直销店", "厂家直销", "Plantas y flores", "Vivero de plantas", "Plantas medicinales", "Xưởng sửa xe", "Tehdasmyymälä",
+    "Fabriekswinkel", "Fabrikant Beratung", "Fabricio's Barbershop", "Usinage Café", "Werkstatt Bar", "Kilang Café", "Planta baja boutique", "Fabric store", "Fabrics and textiles", "自動車整備工場", "汽车修理工厂", "Авторемонтный завод", "자동차 정비공장"];
+  const ids = (w: string, at = "Los Angeles, CA") => previewPlan(w, at, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string, at = "Los Angeles, CA") => `${w} in ${at}: ${segmentOf(w)}, ${ids(w, at).filter(id => /aqmd|igp|msgp|air-permit/.test(id)).join(",") || "no plant filings"}`;
+  forEvery("factories everywhere: a factory named in any language Placetta speaks takes the plant's path and gets South Coast AQMD's permit to operate and California's industrial stormwater permit in Los Angeles",
+    FACTORY, w => (segmentOf(w) === "warehouse" && ids(w).includes("pv-scaqmd-permit-lac") && ids(w).includes("pv-ca-igp")) || read(w));
+  forEvery("factories everywhere: the same factories get Texas's multi-sector stormwater permit in Houston and Georgia's air and stormwater permits in Atlanta",
+    FACTORY, w => (ids(w, "Houston, TX").includes("pv-tx-msgp") && ids(w, "Atlanta, GA").includes("pv-ga-air-permit") && ids(w, "Atlanta, GA").includes("pv-ga-igp")) || `${read(w, "Houston, TX")}; ${read(w, "Atlanta, GA")}`);
+  forEvery("factories everywhere: a factory named in any language Placetta speaks, then \"in Los Angeles, CA\", starts an account there under the name as written",
+    FACTORY, w => { const r = readStart(`${w} in Los Angeles, CA`); return (r?.city === "Los Angeles" && r?.state === "CA" && r.what === w) || `${w} in Los Angeles, CA: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("factories everywhere: a factory outlet or store, a tienda de fábrica, a Fabrikverkauf, a 厂家直销, a plant nursery, a car repair xưởng, 工場 or завод, a fabric store or a café named Kilang takes no plant's path and gets no air permit",
+    NOT, w => (segmentOf(w) !== "warehouse" && !ids(w).includes("pv-scaqmd-permit-lac")) || read(w));
+}
+
+// 2026-12-10 (bug hunt): a factory went on its forms as a store. Line 16 of the IRS's SS-4 said Retail for a "Clothing
+// factory", a Möbelfabrik, a 服装工厂 or a "Plastics manufacturer", and a "Furniture factory" or a 家具工廠 was a furniture
+// store (NAICS 449110), though the plan took the plant's path. And a plant named for what it does, a "Machine shop", a
+// "Sawmill", a "Textile mill", a "Printing plant" or a 服装厂, 鞋厂 or 五金厂, took no plant's path at all, nor did six in
+// ten of their first lines start an account. Now a factory is a manufacturer on its forms (kindOf, src/plan/prefill.ts),
+// with a code only where the line says which, and the plant words in English and Chinese are in PLANT_WORDS
+// (src/forms/sectors.ts), read by the plan, its path and the first line
+{
+  const OTHER = [
+    "Fábrica de muebles", "Fábrica de ropa", "Maquiladora", "Fábrica de móveis", "Usine textile", "Fabbrica di scarpe", "Möbelfabrik", "Meubelfabriek", "Fabryka mebli", "Швейная фабрика",
+    "Завод пластмасс", "Mobilya fabrikası", "Εργοστάσιο επίπλων", "مصنع ملابس", "کارخانه مبلمان", "מפעל רהיטים", "कपड़ा कारखाना", "Nhà máy may mặc", "โรงงานเสื้อผ้า", "Pabrik garmen",
+    "Kiwanda cha samani", "家具工場", "縫製工場", "가구 공장", "家具工廠", "服裝工廠"];
+  const ENGLISH = ["Clothing factory", "Garment factory", "Furniture factory", "Toy factory", "Factory", "Gym equipment factory", "Plastics manufacturer", "Candle manufacturer",
+    "Soap manufacturing", "Apparel manufacturing", "Contract manufacturer", "Manufacturing plant", "Production facility", "服装工厂", "家具工厂", "电子工厂"];
+  const PLANTS = ["Machine shop", "CNC machine shop", "Precision machine shop", "Metal fabrication shop", "Metal fabrication plant", "Steel fabricator", "Metal stamping", "Iron foundry",
+    "Bronze foundry", "Art foundry", "Sawmill", "Saw mill", "Textile mill", "Lumber mill", "Woolen mill", "Assembly plant", "Printing plant", "Chemical plant", "Plastics plant",
+    "Concrete plant", "Asphalt plant", "Glass plant", "Bottling plant", "服装厂", "制衣厂", "家具厂", "鞋厂", "纺织厂", "印刷厂", "塑料厂", "五金厂", "电子厂", "玩具厂", "包装厂", "模具厂",
+    "服裝廠", "家具廠", "紡織廠", "印刷廠"];
+  const NOT = ["Sewing machine shop", "Espresso machine shop", "Slot machine shop", "Vending machine shop", "Tattoo machine shop", "Machine shop supply", "Foundry Church", "The Foundry",
+    "Sawmill Lofts", "Paper Mill Playhouse", "The Paper Mill", "Woolen mill store", "Cotton Mill Antiques", "Textile Mill Apartments", "Print shop", "Copy and print center",
+    "Concrete contractor", "Asphalt paving company", "Bottle shop", "Assembly hall", "Chemical supply store", "Plastic surgery clinic", "Plant nursery", "Lumber yard", "Welding supply store",
+    "修理厂", "汽修厂", "维修厂", "修车厂", "厂家直销", "厂房出租", "服装店", "鞋店", "印刷店", "五金店", "电子产品店", "玩具店", "服装批发", "家具城"];
+  const FOOD = ["Sawmill Grill", "Sawmill Tavern", "Pizza Factory", "The Cheesecake Factory", "Kilang Café"];
+  const l16 = (w: string) => prefill(previewPlan(w, "Houston, TX", undefined, { entity: "Sunrise Group LLC", today: "2026-12-10" }).apps,
+    { what: w, where: "Houston, TX", legal: "Sunrise Group LLC", owner: "Ana Lopez", today: "2026-12-10" }).apps.find(a => a.official === "irs-ss4")?.fields.find(f => f.id === "l16")?.value;
+  const ids = (w: string, at = "Los Angeles, CA") => previewPlan(w, at, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const CODE: Record<string, [string, string]> = { "Machine shop": ["332710", "Machine Shops"], "CNC machine shop": ["332710", "Machine Shops"], "Precision machine shop": ["332710", "Machine Shops"],
+    "Sawmill": ["321113", "Sawmills"], "Saw mill": ["321113", "Sawmills"] };
+  forEvery("factory forms: a factory named in any language Placetta speaks, in English and Chinese too, or a plant named for what it does says Manufacturing on line 16 of the IRS's SS-4",
+    [...OTHER, ...ENGLISH, ...PLANTS], w => { const k = kindOf(w), v = l16(w); return (k.key === "plant" && k.irs === "Manufacturing" && v === "Manufacturing") || `${w}: ${k.key}, line 16 "${v}"`; });
+  // 87 FR 69060 (Nov 17, 2022), the 2022 NAICS titles
+  forEvery("factory forms: a machine shop is NAICS 332710 (Machine Shops) and a sawmill 321113 (Sawmills); any other factory gets no code, and no store's (a furniture factory was 449110, Furniture Retailers)",
+    [...OTHER, ...ENGLISH, ...PLANTS], w => { const n = kindOf(w).naics, want = CODE[w]; return (want ? n?.[0] === want[0] && n?.[1] === want[1] : !n) || `${w}: NAICS ${n?.join(" ") ?? "none"}`; });
+  forEvery("factory forms: a machine shop, a metal fabrication shop, a foundry, a sawmill, a textile or lumber mill, an assembly, printing, chemical, concrete or bottling plant and a 服装厂, 鞋厂 or 五金厂 take the plant's path and get South Coast AQMD's permit to operate and California's industrial stormwater permit in Los Angeles",
+    PLANTS, w => (segmentOf(w) === "warehouse" && ids(w).includes("pv-scaqmd-permit-lac") && ids(w).includes("pv-ca-igp")) || `${w}: ${segmentOf(w)}, ${ids(w).filter(id => /aqmd|igp/.test(id)).join(",") || "no plant filings"}`);
+  forEvery("factory forms: those factories and plants, then \"in Los Angeles, CA\", start an account there under the name as written",
+    [...ENGLISH, ...PLANTS], w => { const r = readStart(`${w} in Los Angeles, CA`); return (r?.city === "Los Angeles" && r?.state === "CA" && r.what === w) || `${w}: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("factory forms: a sewing, espresso or slot machine shop, a machine shop supply, a Foundry church, an old mill's lofts or antiques, a print shop, a paving contractor, a 修理厂 or 汽修厂, a 厂家直销 or a 服装店 takes no plant's path, gets no air permit and is no manufacturer on its forms",
+    NOT, w => (segmentOf(w) !== "warehouse" && !ids(w).includes("pv-scaqmd-permit-lac") && kindOf(w).key !== "plant") || `${w}: ${segmentOf(w)}, ${kindOf(w).key}`);
+  forEvery("factory forms: a restaurant or bar named for a sawmill or a factory stays a food place on its forms, with no plant filings",
+    FOOD, w => (segmentOf(w) === "restaurant" && kindOf(w).key !== "plant" && kindOf(w).food && !ids(w).includes("pv-scaqmd-permit-lac")) || `${w}: ${segmentOf(w)}, ${kindOf(w).key}`);
+}
+
+// 2026-12-10 (bug hunt): a business that sends money, changes currency or cashes cheques got FinCEN's money services
+// business registration and the state's money transmitter licence (New York's DFS licence, Hong Kong's money service
+// operator licence, another country's regulator) by its English and Chinese names only. An Envíos de dinero, a Casa de
+// cambio, a Remessas para o Brasil, a Transfert d'argent, a Geldtransfer, a Kantor wymiany walut, Денежные переводы, a
+// Döviz bürosu, a صرافة, a मनी ट्रांसफर, a Chuyển tiền, a รับแลกเงิน, a Pengiriman uang, a Pera padala, a 해외송금, a
+// 両替所 or a 侨汇 got none (90 of these 91), and none of them, nor "Money transfer service", "Remittance center",
+// "Currency exchange" or "Check cashing" in English, started an account from the first line. Now the money words of
+// every language Placetta speaks are in MONEY_WORDS, read on careFold's line, each beside its money word so a cambio de
+// aceite, a câmbio automático, a kantor pos or an обмен квартир is none (src/forms/sectors.ts), and the first line reads
+// them (src/plan/line.ts)
+{
+  const MONEY = [
+    "Envíos de dinero", "Envío de dinero a México", "Envios de Dinero La Guadalupana", "Casa de cambio", "Casa de Cambio La Esperanza", "Remesas Guatemala", "Agencia de remesas", "Transferencias de dinero", "Cambio de cheques", "Cambio de divisas",
+    "Multiservicios envíos de dinero", "Remessas para o Brasil", "Casa de câmbio", "Envio de dinheiro", "Transferência de dinheiro", "Câmbio e turismo", "Transfert d'argent", "Envoi d'argent", "Agence de transfert d'argent", "Change de devises",
+    "Bureau de change Paris", "Trasferimento di denaro", "Invio di denaro", "Cambiavalute", "Agenzia cambio valuta", "Geldtransfer", "Wechselstube", "Geldwechsel", "Geldwechselstube", "Geldüberweisungen",
+    "Wisselkantoor", "Geldwisselkantoor", "Kantor wymiany walut", "Przekazy pieniężne", "Денежные переводы", "Обмен валют", "Пункт обмена валюты", "Обменный пункт", "Грошові перекази", "Обмін валют",
+    "Döviz bürosu", "Para transferi", "Ανταλλακτήριο συναλλάγματος", "Μεταφορά χρημάτων", "صرافة", "تحويل أموال", "تحويل الأموال", "حوالات مالية", "صرافة وتحويل", "صرافی",
+    "انتقال پول", "मनी ट्रांसफर", "मुद्रा विनिमय", "টাকা পাঠানো", "মানি ট্রান্সফার", "منی ٹرانسفر", "Chuyển tiền", "Chuyển tiền về Việt Nam", "Đổi tiền", "Đổi ngoại tệ",
+    "รับแลกเงิน", "แลกเปลี่ยนเงินตรา", "โอนเงินต่างประเทศ", "Pengiriman uang", "Penukaran uang", "Pengurup wang", "Kiriman wang", "Padala center", "Pera padala", "Palitan ng pera",
+    "Kutuma pesa", "Ubadilishaji fedha", "የገንዘብ ማስተላለፊያ", "የውጭ ምንዛሪ", "해외송금", "송금 서비스", "환전소", "両替所", "海外送金", "外貨両替",
+    "换汇", "外币兑换", "外幣兌換", "匯兌", "侨汇", "Xawaalad", "Hawala office", "חלפן כספים", "העברת כספים", "Transfè lajan",
+    "Voye lajan"];
+  const EN = ["Money transfer service", "Remittance center", "Currency exchange", "Check cashing", "Bureau de change", "汇款公司"];
+  const NOT = [
+    "Cambio de aceite", "Cambio de llantas", "Casa de Campo", "Envíos a domicilio", "Paquetería", "Envíos y paquetería", "Cambios y arreglos de ropa", "Transferencia de calor", "Câmbio automático", "Oficina de câmbio automático",
+    "Remessa de encomendas", "Cambio gomme", "Cambio olio", "Kantor pos", "Kantor notaris", "Kantor", "Obmen knigami", "Обмен книгами", "Обмен квартир", "Обменный фонд",
+    "Change management consulting", "Exchange student agency", "Book exchange", "The Phone Exchange", "Stock Exchange Bar", "Corn Exchange", "Heat transfer printing", "Money Tree Salon", "Transfer station", "Change machine sales",
+    "両替機販売", "积分兑换", "Döviz kuru danışmanlık", "Havale kapı", "Tiệm vàng Kim Hưng", "Gửi xe", "Chuyển nhà", "Đổi trả hàng", "Padala express parcels", "LBC padala",
+    "Palitan ng gulong", "Penukaran barang", "Pengiriman barang", "Kiriman pos", "Envoi de colis", "Transfert aéroport", "Transferimento aeroporto", "Flughafentransfer", "Geldautomaten Service", "Wechselrichter",
+    "Wechselstrom Elektrik", "تحويل الصور", "صراف آلي", "انتقال بار", "Mudra yoga studio", "विनिमय योग", "Wisselstukken", "Geldbeugel Shop", "Change Coffee", "Remedy Bar",
+    "Remesas de productos agrícolas", "Casa del Cambio Climático", "Cambio de imagen salón", "Cambio de look barbería", "Envío de flores", "Transferencia de tecnología consultoría", "Geldbörsen Shop", "Wechselbad Spa", "Geldanlage Beratung", "Wisselgeld bakkerij",
+    "Kantor Hukum Jakarta", "Kantor akuntan", "Обмен опытом клуб", "Пункт выдачи заказов", "Döviz kuru app", "Para transferir archivos", "Ανταλλακτικά αυτοκινήτων", "حوالات الشحن", "مكتب تحويل الملفات", "Chuyển phát nhanh",
+    "Đổi mới sáng tạo", "โอนรถ", "แลกของรางวัล", "Transfer bandara", "Kiriman kilat", "Padala cargo", "Kutuma vifurushi", "환전 수수료 계산기", "송금", "両替機",
+    "国際送金比較サイト", "汇兑损益咨询", "Hawaii shave ice", "Hawala Grill"];
+  const ids = (w: string, at = "Los Angeles, CA") => previewPlan(w, at, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string, at = "Los Angeles, CA") => `${w} in ${at}: ${ids(w, at).filter(id => /fincen|money|dfs/.test(id)).join(",") || "no money licence"}`;
+  forEvery("money services everywhere: a money transfer, remittance or currency exchange shop named in any language Placetta speaks gets FinCEN's money services business registration and the state's money transmitter licence in Los Angeles",
+    MONEY, w => (ids(w).includes("pv-fincen-msb") && ids(w).includes("pv-g-money-transmitter")) || read(w));
+  forEvery("money services everywhere: the same shops get New York's money transmitter licence in Brooklyn, Hong Kong's money service operator licence there and a money services licence row in Mexico City",
+    MONEY, w => (ids(w, "Brooklyn, NY").includes("pv-ny-dfs-money-transmitter") && ids(w, "Hong Kong").includes("pv-hk-ced-money-service-operator") && ids(w, "Mexico City, Mexico").includes("pv-g-money-services"))
+      || `${read(w, "Brooklyn, NY")}; ${read(w, "Hong Kong")}; ${read(w, "Mexico City, Mexico")}`);
+  forEvery("money services everywhere: a money business named in any language Placetta speaks, English and Chinese too, then \"in Los Angeles, CA\", starts an account there under the name as written",
+    [...EN, ...MONEY], w => { const r = readStart(`${w} in Los Angeles, CA`); return (r?.city === "Los Angeles" && r?.state === "CA" && r.what === w) || `${w} in Los Angeles, CA: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("money services everywhere: an oil, tyre or look change, a gearbox, a parcel, flower or airport transfer, a post or law office, a book, flat or points swap, a stock or corn exchange, a cash machine or a comparison site is no money business",
+    NOT, w => (!ids(w).includes("pv-fincen-msb") && !sectorNeeds(w).moneyServices) || read(w));
+}
+
+// 2026-12-10 (bug hunt): an auto repair shop got the state's repair registration (California's Bureau of Automotive
+// Repair, New York's DMV, Florida's FDACS) by its English and Simplified Chinese names only. A Taller mecánico, an
+// Oficina mecânica, a Garage automobile, an Autowerkstatt, an Autofficina, a Bilverkstad, a Warsztat samochodowy, an
+// Автосервис, an Oto tamir, a ورشة سيارات, a Tiệm sửa xe, an อู่ซ่อมรถ, a Bengkel mobil, a 自動車整備工場, a 카센터 or a
+// 修車廠 got none (67 of these 75), 70 were a retail store on the forms, 61 started no account from the first line (nor
+// did "Curry Auto Repair" in English), and a body shop had no body work code; an "Auto repair school", a "Mechanic
+// school", an "Auto body supply" and The Body Shop (a cosmetics chain) got the registration, and Mechanics Bank was a
+// repair shop on the forms. Now the repair words of every language Placetta speaks are in AUTO_WORDS, read on
+// careFold's line, a school, a supplier or a wholesaler is none (NOT_CARE, both src/forms/sectors.ts), the forms read the
+// same words and code body work apart (SERVICE_KINDS, src/plan/prefill.ts), and the first line reads them
+// (src/plan/line.ts)
+{
+  const AUTO = [
+    "Auto repair shop", "Auto body shop", "Collision center", "Car mechanic", "Auto mechanic shop", "Taller mecánico", "Taller de autos", "Taller automotriz", "Taller de hojalatería y pintura", "Taller de chapa y pintura",
+    "Reparación de autos", "Mecánica automotriz", "Oficina mecânica", "Funilaria e pintura", "Oficina de carros", "Garage automobile", "Garage auto", "Carrosserie automobile", "Réparation automobile", "Mécanique auto",
+    "Autowerkstatt", "Kfz-Werkstatt", "Karosseriewerkstatt", "Autoreparatur", "Officina meccanica", "Autofficina", "Carrozzeria", "Riparazione auto", "Autogarage", "Garagebedrijf",
+    "Autoreparatie", "Bilverkstad", "Bilverksted", "Autoværksted", "Autokorjaamo", "Warsztat samochodowy", "Mechanik samochodowy", "Автосервис", "Автомастерская", "Ремонт автомобилей",
+    "Кузовной ремонт", "Автосервіс", "Oto tamir", "Oto servis", "Oto kaporta", "Araba tamircisi", "Συνεργείο αυτοκινήτων", "ورشة سيارات", "ورشة تصليح سيارات", "صيانة سيارات",
+    "تعمیرگاه خودرو", "कार रिपेयर", "ऑटो गैराज", "মোটর গ্যারেজ", "ગેરેજ", "கார் பழுது பார்க்கும் கடை", "Gara ô tô", "Tiệm sửa xe", "Sửa chữa ô tô", "อู่ซ่อมรถ",
+    "ซ่อมรถยนต์", "Bengkel mobil", "Bengkel kereta", "Talyer", "Gereji ya magari", "自動車整備工場", "自動車修理", "板金塗装", "카센터", "자동차 정비소",
+    "자동차 공업사", "修車廠", "汽車維修", "汽车修理厂", "汽修店"];
+  const BODY = [
+    "Auto body shop", "Collision center", "Taller de hojalatería y pintura", "Taller de chapa y pintura", "Funilaria e pintura", "Carrosserie automobile", "Karosseriewerkstatt", "Carrozzeria", "Кузовной ремонт", "Oto kaporta",
+    "板金塗装"];
+  const NOT = [
+    "Taller de cerámica", "Taller de costura", "Taller de bicicletas", "Garage sale", "Garage door repair", "Parking garage", "Garage Bar", "The Garage restaurant", "Fahrradwerkstatt", "Holzwerkstatt",
+    "Officina del gusto", "Oficina de abogados", "Auto parts store", "Car dealership", "Concesionario de autos", "Car wash", "Lavado de autos", "Autowaschanlage", "Auto repair school", "Escuela de mecánica automotriz",
+    "Auto body supply", "Car rental", "The Body Shop franchise", "Mecánica de suelos", "Autoteile Großhandel", "Mechanic school", "Bike repair shop", "Bengkel las", "Korjaamo kenkä", "Phone repair shop",
+    "Auto repair software", "Сто рублей магазин", "汽车用品店", "汽车美容学校", "Garaje", "Tiefgarage", "Garage", "Taller de arte", "Taller literario", "Oficina de turismo",
+    "Atelier de couture", "Werkstatt für Menschen mit Behinderung", "Sửa xe đạp", "Sửa điện thoại", "ซ่อมรถจักรยาน", "อู่รถเมล์", "Bengkel motor", "自転車修理", "자전거 정비소", "Ремонт швейных машинок",
+    "Ремонт машинок", "Ремонт стиральных машин", "تاسیسات مکانیکی", "Mechanics Bank", "Quantum mechanics tutoring", "Car insurance agency", "Auto loans", "Truck driving school", "Motorcycle dealership", "Sua casa imóveis",
+    "Oto müzik", "Bil og båd", "Autolack Großhandel", "Karosseriebau Schule", "Taller mecánico escuela", "Car audio store", "Tire shop"];
+  const ids = (w: string, at = "Los Angeles, CA") => previewPlan(w, at, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string, at = "Los Angeles, CA") => `${w} in ${at}: kind ${kindOf(w).key} ${kindOf(w).naics?.[0] ?? ""}, ${ids(w, at).filter(id => /bar-ard|repair/.test(id)).join(",") || "no repair registration"}`;
+  forEvery("auto repair everywhere: a repair shop named in any language Placetta speaks gets California's Automotive Repair Dealer registration in Los Angeles and is an auto repair shop on the forms",
+    AUTO, w => (ids(w).includes("pv-ca-bar-ard") && kindOf(w).key === "autoRepair") || read(w));
+  forEvery("auto repair everywhere: a body shop or collision center named in any language is coded for body, paint and interior repair (NAICS 811121), and a repair shop that doesn't say which repair it does gets no code",
+    AUTO, w => (kindOf(w).naics?.[0] ?? "") === (BODY.includes(w) ? "811121" : "") || read(w));
+  forEvery("auto repair everywhere: the same shops get New York's repair shop registration in Brooklyn and Florida's in Miami",
+    AUTO, w => (ids(w, "Brooklyn, NY").includes("pv-ny-dmv-repair") && ids(w, "Miami, FL").includes("pv-fl-fdacs-repair")) || `${read(w, "Brooklyn, NY")}; ${read(w, "Miami, FL")}`);
+  forEvery("auto repair everywhere: a repair shop named in any language Placetta speaks, then \"in Los Angeles, CA\", starts an account there under the name as written",
+    AUTO, w => { const r = readStart(`${w} in Los Angeles, CA`); return (r?.city === "Los Angeles" && r?.state === "CA" && r.what === w) || `${w} in Los Angeles, CA: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("auto repair everywhere: a workshop of another trade (a taller de cerámica, a Fahrradwerkstatt, a bicycle or sewing machine repair), a garage sale or a parking garage, a school, a supplier, a wholesaler, a parts store, a dealer, a car wash, The Body Shop and Mechanics Bank get no repair registration and are no repair shop on the forms",
+    NOT, w => (!ids(w).includes("pv-ca-bar-ard") && kindOf(w).key !== "autoRepair") || read(w));
+}
+
+// 2026-12-10 (bug hunt): a barber shop, a hair, nail or beauty salon got the state board's establishment licence in
+// English and Chinese only. A Peluquería, a Friseursalon, a Парикмахерская, a Kuaför, a صالون تجميل, a ब्यूटी पार्लर, a
+// Nagelstudio, a ネイルサロン, a 네일샵, a Barbearia or a Berber dükkanı got none and was a retail store on its forms; a
+// Barbería had the barber's code but no licence. A massage or tattoo parlour got its licence in seven languages, so a
+// Массажный салон, a Masaj salonu, a Тату-салон or a Dövme stüdyosu got none, and a Tattoostudio, a Nagelstudio or a 타투샵
+// in the first line started no account. A shoe, bridal, furniture, pet, event, billiard or hookah "salon", a salon de thé,
+// de jeux or de l'auto got the cosmetology establishment licence. Now the barber, nail and beauty words of every language
+// Placetta speaks are in BARBER_WORDS, NAIL_WORDS and BEAUTY_WORDS, a bare "salon" is one only when nothing else names
+// what it is (BARE_SALON), a school, course or supplier is none (NOT_CARE, all src/forms/sectors.ts), the forms read the
+// same words (SERVICE_KINDS, src/plan/prefill.ts), the massage and tattoo words are in every language (ABROAD,
+// src/forms/trades.ts), and the first line reads them all (src/plan/line.ts)
+{
+  const BARBER = [
+    "Barber shop", "Barbería", "Barbearia", "Barbier", "Barbiere", "Herrenfriseur", "Barbershop", "Barbersalong", "Barberare", "Parturi",
+    "Parturiliike", "Барбершоп", "Мужская парикмахерская", "Berber", "Erkek kuaförü", "صالون حلاقة", "حلاق رجالي", "नाई की दुकान", "न्हावी दुकान", "নাপিতের দোকান",
+    "বার্বার শপ", "વાળંદની દુકાન", "முடி திருத்தும் நிலையம்", "మంగలి షాపు", "ಕ್ಷೌರದ ಅಂಗಡಿ", "ബാർബർ ഷോപ്പ്", "ร้านตัดผมชาย", "Tiệm hớt tóc", "Tiệm cắt tóc nam", "Tukang cukur",
+    "Pangkas rambut", "Barberya", "Gupitan", "Kinyozi", "Shagon wanzami", "የፀጉር ቤት", "理容室", "床屋", "이발소", "바버샵",
+    "理髮店", "剃头店"];
+  const NAIL = [
+    "Nail salon", "Salón de uñas", "Esmalteria", "Onglerie", "Bar à ongles", "Onicotecnica", "Centro unghie", "Nagelstudio", "Neglesalong", "Neglesalon",
+    "Nagelsalong", "Kynsistudio", "Маникюрный салон", "Ногтевая студия", "Tırnak salonu", "صالون أظافر", "नेल सैलून", "নেইল সেলুন", "નેઇલ સલૂન", "நெயில் சலூன்",
+    "నెయిల్ సెలూన్", "ನೇಲ್ ಸಲೂನ್", "നെയിൽ സലൂൺ", "ร้านทำเล็บ", "Tiệm nail", "Salon kuku", "Nail spa", "Saluni ya kucha", "የጥፍር ሳሎን", "ネイルサロン",
+    "네일샵", "美甲店", "Bar à ongles", "Nail lounge"];
+  const BEAUTY = [
+    "Hair salon", "Peluquería", "Salón de belleza", "Salão de beleza", "Cabeleireiro", "Salon de coiffure", "Institut de beauté", "Parrucchiere", "Centro estetico", "Friseursalon",
+    "Kosmetikstudio", "Kapsalon", "Schoonheidssalon", "Frisørsalon", "Frisør", "Frisörsalong", "Skønhedssalon", "Kampaamo", "Parturi-kampaamo", "Kauneushoitola", "Парикмахерская",
+    "Салон красоты", "Kuaför", "Güzellik salonu", "صالون تجميل", "كوافير", "ब्यूटी पार्लर", "হেয়ার সেলুন", "বিউটি পার্লার", "બ્યુટી પાર્લર", "அழகு நிலையம்",
+    "బ్యూటీ పార్లర్", "ಬ್ಯೂಟಿ ಪಾರ್ಲರ್", "ബ്യൂട്ടി പാർലർ", "ร้านเสริมสวย", "Salon tóc", "Tiệm làm tóc", "Salon kecantikan", "Beauty parlor", "Saluni ya urembo", "የውበት ሳሎን",
+    "美容室", "ヘアサロン", "미용실", "헤어샵", "美髮沙龍", "發廊", "Luxe Salon", "Bar à sourcils", "Estudio de pestañas", "Salon làm đẹp",
+    "Blow dry bar", "Lash bar", "Waxing studio", "Braiding salon"];
+  const MASSAGE = [
+    "Massage parlor", "Massagesalon", "Massagesalong", "Massasjestudio", "Hierontapalvelu", "Hieroja", "Массажный салон", "Masaj salonu", "مركز مساج", "मसाज पार्लर",
+    "मालिश केंद्र", "মাসাজ পার্লার", "મસાજ પાર્લર", "மசாஜ் மையம்", "మసాజ్ సెంటర్", "ಮಸಾಜ್ ಕೇಂದ್ರ", "മസാജ് സെന്റർ", "ร้านนวดแผนไทย", "Tiệm mát xa", "Panti pijat",
+    "Masahe", "Kituo cha masaji", "ማሳጅ ቤት", "Tiệm mát xa"];
+  const TATTOO = [
+    "Tattoostudio", "Tatoveringsstudio", "Tatueringsstudio", "Tatuointistudio", "Tatoeagestudio", "Tätowierstudio", "Тату-салон", "Dövme stüdyosu", "استوديو وشم", "टैटू स्टूडियो",
+    "ট্যাটু স্টুডিও", "ટેટૂ સ્ટુડિયો", "டாட்டூ ஸ்டுடியோ", "టాటూ స్టూడియో", "ಟ್ಯಾಟೂ ಸ್ಟುಡಿಯೋ", "ടാറ്റൂ സ്റ്റുഡിയോ", "ร้านสัก", "Tiệm xăm hình", "Studio tato", "የንቅሳት ስቱዲዮ",
+    "타투샵"];
+  const NOT = [
+    "Barber school", "Beauty school", "Cosmetology school", "Barber supply", "Beauty supply store", "Nail salon equipment", "Escuela de peluquería", "Academia de barbería", "École de coiffure", "Friseurschule",
+    "Школа парикмахеров", "Курсы маникюра", "美容学校", "美发培训", "ネイルスクール", "네일 학원", "Berber carpet store", "Berber Grill", "Berber rugs", "Salón de eventos",
+    "Salón de fiestas", "Salon de jeux", "Salon de l'auto", "Shoe salon", "Bridal salon", "Furniture salon", "Dog salon", "Billiard salon", "Hookah salon", "Salon de thé",
+    "Massage chairs store", "Massage oil brand", "Школа массажа", "Masaj kursu", "Kursus pijat", "Tattoo removal clinic", "Tattoo supply", "Tacos El Tato", "Duka la tatu", "Nail polish brand",
+    "Hair products wholesale", "Barber chair importer", "Night club", "Khóa học làm móng"];
+  const EST = "pv-tx-tdlr-establishment";
+  const ids = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string) => `${w}: kind ${kindOf(w).key} ${kindOf(w).naics?.[0] ?? ""}, ${ids(w).filter(id => /tdlr|trade/.test(id)).join(",") || "no establishment or trade licence"}`;
+  const care = (key: string, naics: string) => (w: string) => { const k = kindOf(w); return (ids(w).includes(EST) && k.key === key && k.naics?.[0] === naics) || read(w); };
+  forEvery("salons everywhere: a barber shop named in any language Placetta speaks gets Texas's barbering or cosmetology establishment licence and is a barber shop on the forms (NAICS 812111)",
+    BARBER, care("barber", "812111"));
+  forEvery("salons everywhere: a nail salon named in any language Placetta speaks gets Texas's establishment licence and is a nail salon on the forms (NAICS 812113)",
+    NAIL, care("nails", "812113"));
+  forEvery("salons everywhere: a hair or beauty salon named in any language Placetta speaks gets Texas's establishment licence and is a beauty salon on the forms (NAICS 812112)",
+    BEAUTY, care("salon", "812112"));
+  forEvery("salons everywhere: a massage parlour named in any language Placetta speaks gets the massage establishment licence and no cosmetology licence, and is a massage business on the forms",
+    MASSAGE, w => { const h = ids(w); return (h.includes("pv-g-trade-massage") && !h.includes(EST) && kindOf(w).key === "massage") || read(w); });
+  forEvery("salons everywhere: a tattoo studio named in any language Placetta speaks gets the tattoo studio licence and no cosmetology licence, and is a tattoo studio on the forms",
+    TATTOO, w => { const h = ids(w); return (h.includes("pv-g-trade-tattoo") && !h.includes(EST) && kindOf(w).key === "tattoo") || read(w); });
+  forEvery("salons everywhere: a barber, nail, beauty, massage or tattoo business named in any language Placetta speaks, then \"in Houston, TX\", starts an account there under the name as written",
+    [...BARBER, ...NAIL, ...BEAUTY, ...MASSAGE, ...TATTOO], w => { const r = readStart(`${w} in Houston, TX`); return (r?.city === "Houston" && r?.state === "TX" && r.what === w) || `${w} in Houston, TX: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("salons everywhere: a barber or beauty school or course in eight languages, a supplier, a chair importer, a shoe, bridal, furniture, dog, event, billiard or hookah salon, a salon de thé, de jeux or de l'auto, Berber rugs or a Berber grill, a massage chair store or a massage course, a tattoo removal clinic, Tacos El Tato and a Duka la tatu get no establishment, massage or tattoo licence, and none of those kinds",
+    NOT, w => { const h = ids(w); return (!h.includes(EST) && !h.some(id => /trade-(?:massage|tattoo)/.test(id)) && !["barber", "nails", "salon", "massage", "tattoo"].includes(kindOf(w).key)) || read(w); });
+}
+
+// 2026-12-10 (bug hunt): a tobacco shop got the state's tobacco retailer licence in English, Chinese and seven other
+// languages, and a hookah lounge only by its English, Chinese and Korean names. A Табачный магазин, a Tütün dükkanı, an
+// محل تبغ, a तंबाकू की दुकान, a Tiệm thuốc lá, a Toko rokok, a Sklep tytoniowy, a Sigarenwinkel, a Tobaksaffär or a
+// Καπνοπωλείο got none (39 of these 39), and was a retail store with no code; a Кальянная, a Nargile salonu, a Bar à
+// chicha, a Narguilería, a シーシャバー, an مقهى شيشة or a हुक्का बार none either (28 of 28); a Магазин электронных
+// сигарет or a Sklep z e-papierosami no vapor licence (15 of 15). Even a Tabaquería or a タバコ屋 named in the first line
+// started no account (65 of 91), and a name in Chinese or Japanese in an English line kept the words around it ("奶茶店
+// in", "Opening a 面包店", "串串店 at 12 Elm St"). A Zigarrenfabrik (a cigar factory) got the retailer licence. Now the
+// tobacco, hookah and e-cigarette words of every language Placetta speaks are in TOBACCO_ABROAD and E_CIG_ABROAD
+// (src/forms/sectors.ts), read with a Cyrillic letter's mark kept (smokes), the first line reads them (SMOKE_WORDS,
+// src/plan/line.ts), and a hookah lounge keeps its own kind as in English (SERVED_HERE, src/plan/prefill.ts)
+{
+  const SHOPS = [
+    "Табачный магазин", "Табачная лавка", "Магазин табака", "Магазин сигар", "Тютюновий магазин", "Tütün dükkanı", "Tütüncü", "محل تبغ", "محل سجائر", "محل دخان",
+    "तंबाकू की दुकान", "सिगरेट की दुकान", "সিগারেটের দোকান", "புகையிலை கடை", "Cửa hàng thuốc lá", "Tiệm thuốc lá", "Tiệm xì gà", "ร้านขายบุหรี่", "ร้านยาสูบ", "Toko tembakau",
+    "Toko rokok", "Kedai rokok", "Toko cerutu", "Sklep tytoniowy", "Sklep z papierosami", "Sklep z cygarami", "Sigarenwinkel", "Sigarenzaak", "Tobaksaffär", "Tobakshandel",
+    "Tobaksforretning", "Tobakksbutikk", "Tupakkakauppa", "Καπνοπωλείο", "Duka la sigara", "Duka la tumbaku", "የሲጋራ ሱቅ", "Snusbutik", "Cigarrbutik"];
+  const HOOKAH = [
+    "Кальянная", "Кальян-бар", "Кальянный бар", "Nargile salonu", "Nargile kafe", "Nargileh lounge", "Bar à chicha", "Chicha lounge", "Narguilería", "Narguileria",
+    "Cachimbería", "Shishabar", "Wasserpfeifen-Lounge", "Waterpijpcafé", "シーシャバー", "シーシャカフェ", "مقهى شيشة", "مقهى أرجيلة", "مقهى نرجيلة", "قلیان سرا", "हुक्का बार",
+    "हुक्का लाउंज", "บาร์ชิชา", "Hukka bar", "Arghileh lounge", "Ναργιλέ μπαρ", "물담배 바", "Quán shisha"];
+  const VAPE = [
+    "Магазин электронных сигарет", "Вейп шоп", "Вейп-шоп", "Вэйп шоп", "Elektronik sigara dükkanı", "Cửa hàng thuốc lá điện tử", "ร้านบุหรี่ไฟฟ้า", "Toko rokok elektrik", "Sklep z e-papierosami",
+    "E-sigarettenwinkel", "E-cigarettbutik", "Sähkötupakkakauppa", "Κατάστημα ηλεκτρονικού τσιγάρου", "ई-सिगरेट की दुकान", "متجر سجائر إلكترونية"];
+  const OLD = ["Tabaquería", "Estanco", "Bureau de tabac", "Tabakladen", "Tabaccheria", "Tabacaria", "タバコ屋", "담배 가게", "煙草店"];
+  const CJK = ["奶茶店", "火锅店", "面包店", "中餐馆", "咖啡店", "烟酒店", "ラーメン屋", "居酒屋", "寿司屋", "煙草店"];
+  const NOT = [
+    "Sigara böreği", "Sigara böreği dükkanı", "Τσιγαριστό", "La Cigarra", "Chichería", "Chicha morada stand", "Tiệm thuốc bắc", "Nhà thuốc", "Табачная фабрика",
+    "Оптовая продажа табака", "Tütün fabrikası", "Toptan sigara", "Fabryka papierosów", "Sigarenfabriek", "Zigarrenfabrik", "Shishamo sushi", "Argila studio", "Argile atelier",
+    "Чайная", "Кафе"];
+  const TOB = "pv-tx-cpa-tobacco-retailer", ECIG = "pv-tx-cpa-ecig-retailer";
+  const ids = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string) => `${w}: kind ${kindOf(w).key} ${kindOf(w).naics?.[0] ?? ""}, ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, ${ids(w).filter(id => /tobacco|ecig|food|tabc|alcohol/.test(id)).join(",") || "no tobacco, vapor, food or alcohol step"}`;
+  forEvery("tobacco everywhere: a tobacco or cigar shop named in any language Placetta speaks gets Texas's tobacco retailer permit and no vapor permit, and is a tobacco shop on the forms (NAICS 459991) that sells no food or alcohol",
+    SHOPS, w => { const h = ids(w), k = kindOf(w); return (h.includes(TOB) && !h.includes(ECIG) && k.key === "tobacco" && k.naics?.[0] === "459991" && !sellsAlcohol(w) && !h.some(id => /food/.test(id))) || read(w); });
+  forEvery("tobacco everywhere: a hookah lounge, bar or café named in any language Placetta speaks gets Texas's tobacco retailer permit and no vapor permit, and keeps its own kind (it serves), as a \"Hookah lounge\" does",
+    HOOKAH, w => { const h = ids(w); return (h.includes(TOB) && !h.includes(ECIG) && kindOf(w).key !== "tobacco") || read(w); });
+  forEvery("tobacco everywhere: an e-cigarette or vape shop named in any language Placetta speaks gets Texas's vapor retailer permit and no tobacco permit, and is NAICS 459991 on the forms",
+    VAPE, w => { const h = ids(w); return (h.includes(ECIG) && !h.includes(TOB) && kindOf(w).key === "tobacco") || read(w); });
+  forEvery("tobacco everywhere: a tobacco, hookah or vape seller named in any language Placetta speaks, then \"in Houston, TX\", starts an account there under the name as written",
+    [...SHOPS, ...HOOKAH, ...VAPE, ...OLD], w => { const r = readStart(`${w} in Houston, TX`); return (r?.city === "Houston" && r?.state === "TX" && r.what === w) || `${w} in Houston, TX: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("first line: a business named in Chinese or Japanese in an English line (\"X in Houston, TX\", \"Opening a X in Houston, TX\", \"We're opening a X in Houston, TX\", \"Hi! We're starting a X at 12 Elm St, Houston, TX\") starts an account under the name as written, not with \"in\", \"Opening a\" or the street in it",
+    CJK.flatMap(w => [[w, `${w} in Houston, TX`], [w, `Opening a ${w} in Houston, TX`], [w, `We're opening a ${w} in Houston, TX`], [w, `Hi! We're starting a ${w} at 12 Elm St, Houston, TX`]]), ([w, line]) => { const r = readStart(line); return (r?.city === "Houston" && r.what === w) || `${line}: ${r ? `"${r.what}"` : "not read"}`; });
+  forEvery("tobacco everywhere: a sigara böreği (a pastry), a τσιγαριστό (a sauté), a La Cigarra, a chichería or chicha stand (a corn drink), a thuốc bắc or nhà thuốc (herbs, a pharmacy), a tobacco factory or wholesaler in six languages, a shishamo sushi bar and a clay studio get no tobacco or vapor permit",
+    NOT, w => !ids(w).some(id => /tobacco|ecig/.test(id)) || read(w));
+  forEvery("tobacco everywhere: a tekel bayi and a 烟酒店 sell liquor and tobacco: a liquor store on the forms (NAICS 445320) with Texas's tobacco retailer permit",
+    ["Tekel bayi", "烟酒店"], w => (kindOf(w).key === "liquor" && sellsAlcohol(w) && ids(w).includes(TOB)) || read(w));
+}
+
+// 2026-12-10 (bug hunt): a tea house was a food place in English, Chinese and six other languages, and a dairy store in
+// none. A Чайная, a Tetería, a "Salón de té", a Teehaus, a "Kedai teh", a चाय की दुकान, a ร้านน้ำชา or a 찻집 got no food
+// permit (28 of these 29), and a "Dairy store", a "Milk shop", a lechería, a crémerie, a latteria, a Milchladen, a
+// молочный магазин, a 乳品店 or a 牛乳屋 none either (41 of 42). A "Dairy bar" (soft serve) got Texas's liquor permit. And
+// the food place test took the marks off every letter, so a й became an и and no Russian word with a й in its lists
+// matched: a шашлычная, a рюмочная or a чайная was a shop. Now a Cyrillic letter keeps its mark (foldMarks), the tea
+// houses go in WORLD_TEAS, and the dairy stores in DAIRY_STORES (NAICS 445298, src/forms/registry.ts)
+{
+  const TEA = [
+    "Чайная", "Чайхана", "Salón de té", "Salones de té", "Tetería", "Teterías", "Salão de chá", "Teehaus", "Teehuone", "Tehus", "Tesalong", "Tiệm trà", "Kedai teh",
+    "Rumah teh", "Warung teh", "चाय की दुकान", "चाय की टपरी", "ચાની દુકાન", "டீ கடை", "தேநீர் கடை", "టీ కొట్టు", "ಟೀ ಅಂಗಡಿ", "ചായക്കട", "ร้านน้ำชา", "ሻይ ቤት", "찻집",
+    "전통찻집", "ティールーム", "ティーハウス"];
+  const DAIRY = [
+    "Dairy store", "Dairy stores", "Dairy shop", "Dairy market", "Milk shop", "Milk store", "Lechería", "Lecherías", "Crémerie", "Crèmerie", "Latteria", "Latterie",
+    "Milchladen", "Milchgeschäft", "Zuivelwinkel", "Melkwinkel", "Leiteria", "Loja de laticínios", "Tienda de lácteos", "Mejeributik", "Meieributikk", "Maitokauppa",
+    "Süt dükkanı", "Süt ürünleri dükkanı", "Молочный магазин", "Молочная лавка", "Магазин молочной продукции", "Cửa hàng sữa", "Toko susu", "Duka la maziwa",
+    "محل ألبان", "متجر الألبان", "दूध की दुकान", "দুধের দোকান", "ร้านขายนม", "乳品店", "奶制品店", "乳製品店", "牛乳屋", "牛奶店", "유제품 가게", "우유 가게"];
+  const RU = [
+    ["Шашлычная", "restaurant"], ["Пышечная", "restaurant"], ["Пончиковая", "restaurant"], ["Вареничная", "restaurant"], ["Хинкальная", "restaurant"],
+    ["Пирожковая", "restaurant"], ["Кулинария", "restaurant"], ["Трактир", "restaurant"], ["Корчма", "restaurant"], ["Харчевня", "restaurant"], ["Рюмочная", "bar"],
+    ["Пивнушка", "bar"], ["Чайный магазин", "specialtyfood"], ["Конфетная лавка", "candy"], ["Пивной магазин", "liquor"], ["Магазин разливного пива", "liquor"]] as const;
+  const NOT_FOOD = [
+    "Cửa hàng sửa xe", "Cửa hàng sửa chữa điện thoại", "Dairy farm", "Dairy consulting", "Dairy equipment store", "Milk paint store", "Milk crate supplier",
+    "Salón de tatuajes", "Salón de belleza", "Teatro", "Teatro infantil", "Школа кулинарии", "Магазин буфетов", "Магазин шашлычных мангалов", "Магазин чайников",
+    "Чайная посуда", "Чайная церемония", "Пивная кружка", "Пивные кружки оптом", "Tea towel shop", "Tea light candle store", "Teacher training",
+    "Crème brûlée kit brand", "Latte art class", "Tetris arcade"];
+  const ids = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string) => `${w}: ${segmentOf(w)}, kind ${kindOf(w).key} ${kindOf(w).naics?.[0] ?? ""}, ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, ${ids(w).filter(id => /alcohol|tabc|ttb|food/.test(id)).join(",") || "no food or alcohol step"}`;
+  forEvery("tea houses: a tea house, tea room or tea stall in any language Placetta speaks is a food place that serves tea and no alcohol, with Houston's food dealer's permit and Texas's food manager on its plan",
+    TEA, w => { const h = ids(w); return (segmentOf(w) === "restaurant" && kindOf(w).key === "tea" && !sellsAlcohol(w) && h.includes("pv-hou-food-dealer") && h.includes("pv-tx-food-manager")) || read(w); });
+  forEvery("dairy stores: a dairy or milk store in any language Placetta speaks is a specialty food store (NAICS 445298) that sells no alcohol, with Houston's food dealer's permit",
+    DAIRY, w => (kindOf(w).key === "specialtyfood" && kindOf(w).naics?.[0] === "445298" && !sellsAlcohol(w) && ids(w).includes("pv-hou-food-dealer")) || read(w));
+  forEvery("tea houses and dairy stores: one named in any language Placetta speaks, then \"in Houston, TX\", starts an account there",
+    [...TEA, ...DAIRY], w => { const r = readStart(`${w} in Houston, TX`); return (r?.city === "Houston" && r?.state === "TX") || `${w} in Houston, TX: ${r ? `${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("Russian: a word with a й reads as written, so a шашлычная, a пышечная, a трактир or a харчевня is a restaurant, a рюмочная a bar, a чайный магазин a tea store, a конфетная лавка a candy store and a пивной магазин a liquor store",
+    RU, ([w, k]) => (kindOf(w).key === k && (k === "restaurant" || k === "bar" ? segmentOf(w) === "restaurant" && ids(w).includes("pv-hou-food-dealer") : true) && (k === "bar" || k === "liquor") === sellsAlcohol(w)) || read(w));
+  forEvery("tea houses and dairy stores: a motorbike or phone repair shop (cửa hàng sửa), a dairy farm or consultant, a dairy equipment or milk paint store, a tattoo or beauty salon, a theater, a cooking school, a kettle or tea ware shop and a beer mug are no food place and pour nothing",
+    NOT_FOOD, w => (segmentOf(w) !== "restaurant" && !["tea", "specialtyfood", "restaurant", "bar"].includes(kindOf(w).key) && !sellsAlcohol(w) && !ids(w).some(id => /food|alcohol|tabc/.test(id))) || read(w));
+  forEvery("tea houses and dairy stores: a dairy bar, a milk bar, a milkshake bar and an ice cream bar serve food and pour no alcohol",
+    ["Dairy bar", "Milk bar", "Milkshake bar", "Ice cream bar"], w => (segmentOf(w) === "restaurant" && kindOf(w).key !== "bar" && !sellsAlcohol(w) && !ids(w).some(id => /alcohol|tabc/.test(id))) || read(w));
 }
 
 // 2026-12-10 (bug hunt): a liquor store sold alcohol on the plan only when it named a drink in English beside "store" or
@@ -3137,7 +4334,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "541810": "Advertising Agencies", "541820": "Public Relations Agencies", "541921": "Photography Studios, Portrait", "541922": "Commercial Photography",
     "541930": "Translation and Interpretation Services", "524210": "Insurance Agencies and Brokerages", "523940": "Portfolio Management and Investment Advice",
     "561720": "Janitorial Services", "561740": "Carpet and Upholstery Cleaning Services", "512110": "Motion Picture and Video Production", "713940": "Fitness and Recreational Sports Centers",
-    "811210": "Electronic and Precision Equipment Repair and Maintenance", "811412": "Appliance Repair and Maintenance", "811430": "Footwear and Leather Goods Repair",
+    "811121": "Automotive Body, Paint, and Interior Repair and Maintenance", "811210": "Electronic and Precision Equipment Repair and Maintenance", "811412": "Appliance Repair and Maintenance", "811430": "Footwear and Leather Goods Repair",
     "812111": "Barber Shops", "812112": "Beauty Salons", "812113": "Nail Salons", "812310": "Coin-Operated Laundries and Drycleaners",
     "812320": "Drycleaning and Laundry Services (except Coin-Operated)", "812910": "Pet Care (except Veterinary) Services" };
   forEvery("services: a service firm gets its industry's NAICS code, with its 2022 title, only where the line says which",
@@ -3146,7 +4343,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
      ["HR consulting", "541612"], ["Marketing consulting", "541613"], ["Advertising agency", "541810"], ["PR firm", "541820"], ["Wedding photographer", "541921"], ["Portrait studio", "541921"],
      ["Product photography", "541922"], ["Translation agency", "541930"], ["翻译公司", "541930"], ["Insurance agency", "524210"], ["Financial advisor", "523940"], ["House cleaning", "561720"],
      ["Janitorial services", "561720"], ["Carpet cleaning", "561740"], ["Video production company", "512110"], ["Gym", "713940"], ["健身房", "713940"], ["Computer repair", "811210"],
-     ["Appliance repair", "811412"], ["Shoe repair", "811430"], ["Barber shop", "812111"], ["Hair salon", "812112"], ["Nail salon", "812113"], ["美甲店", "812113"], ["Laundromat", "812310"],
+     ["Appliance repair", "811412"], ["Shoe repair", "811430"], ["Auto body shop", "811121"], ["Carrosserie", "811121"], ["Barber shop", "812111"], ["Hair salon", "812112"], ["Nail salon", "812113"], ["美甲店", "812113"], ["Laundromat", "812310"],
      ["自助洗衣店", "812310"], ["Dry cleaner", "812320"], ["洗衣店", "812320"], ["Pet grooming", "812910"], ["Dog daycare", "812910"],
      ["Accounting firm", ""], ["会计师事务所", ""], ["Marketing agency", ""], ["Photography studio", ""], ["IT consulting", ""], ["Software company", ""], ["Cleaning service", ""],
      ["Pool cleaning service", ""], ["Tutoring center", ""], ["Auto repair shop", ""], ["Car wash", ""], ["Day spa", ""], ["咨询公司", ""], ["Restaurant consulting", ""], ["Personal trainer", ""]] as const,
@@ -3160,7 +4357,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
       return !bad.length || `${w} in ${c}: ` + bad.map(x => `${x.form} ${x.id} "${x.value}"`).join(", "); });
   forEvery("services: a line that names goods it sells, makes or ships, or an app named for a service, keeps the kind it had (a store, an importer, a factory, an app)",
     [["Cleaning supplies store", "retail"], ["Nail salon and beauty supply store", "retail"], ["Bookstore and tutoring center", "retail"], ["Barber chair importer", "seller"],
-     ["Gym equipment factory", "retail"], ["Hair product distributor", "retail"], ["Barber app", "retail"], ["Gym booking app", "retail"], ["Furniture app", "furniture"],
+     ["Gym equipment factory", "plant"], ["Hair product distributor", "retail"], ["Barber app", "retail"], ["Gym booking app", "retail"], ["Furniture app", "furniture"],
      ["Pet supply store", "retail"], ["Fitness apparel brand", "retail"], ["Photo printing store", "retail"], ["Car wash supplies", "retail"], ["Wedding dress boutique", "retail"],
      ["Accounting software", "retail"], ["Dental cleaning", "retail"], ["Teeth cleaning service", "retail"], ["Grocery store", "grocery"], ["Farmers market stall", "grocery"], ["Flea market booth", "retail"]] as const,
     ([w, key]) => kindOf(w).key === key || `${w}: ${kindOf(w).key}`);

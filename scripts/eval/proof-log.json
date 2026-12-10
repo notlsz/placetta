@@ -24884,5 +24884,32 @@
   "found": true,
   "sha256": "4df7e383d56ea765",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "ttb-brewer",
+  "read": "https://www.ttb.gov/regulated-commodities/beverage-alcohol/beer/ttb-beer-brewers-notice",
+  "quote": "you must first qualify with TTB by submitting a Brewer's Notice application",
+  "checked": "2026-12-10",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-10"
+ },
+ {
+  "id": "ttb-winery",
+  "read": "https://www.ttb.gov/regulated-commodities/beverage-alcohol/wine/permits",
+  "quote": "Winery, bonded wine cellar and/or taxpaid wine bottling house operations may not begin until approval is given.",
+  "checked": "2026-12-10",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-10"
+ },
+ {
+  "id": "ttb-dsp",
+  "read": "https://www.ttb.gov/regulated-commodities/beverage-alcohol/distilled-spirits/permits",
+  "quote": "you must first qualify with TTB by applying for a permit to operate",
+  "checked": "2026-12-10",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-10"
  }
 ]

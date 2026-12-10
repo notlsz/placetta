@@ -89,7 +89,10 @@ export const ABROAD_CITIES: Record<string, Record<string, string>> = {
   BR: { "rio de janeiro": "Rio de Janeiro", "里约热内卢": "Rio de Janeiro", brasilia: "Brasília", "巴西利亚": "Brasília", "belo horizonte": "Belo Horizonte", recife: "Recife", "porto alegre": "Porto Alegre",
     curitiba: "Curitiba", fortaleza: "Fortaleza", manaus: "Manaus" },
   HN: { tegucigalpa: "Tegucigalpa" }, NI: { managua: "Managua" }, HT: { "port-au-prince": "Port-au-Prince" },
-  CA: { calgary: "Calgary", "卡尔加里": "Calgary", winnipeg: "Winnipeg", "温尼伯": "Winnipeg", mississauga: "Mississauga" }, AU: { canberra: "Canberra", "堪培拉": "Canberra" },
+  // in Chinese only, where the name in Latin letters is also a US town's (Ottawa, Illinois; Brisbane, California)
+  CA: { calgary: "Calgary", "卡尔加里": "Calgary", winnipeg: "Winnipeg", "温尼伯": "Winnipeg", mississauga: "Mississauga", "密西沙加": "Mississauga", "渥太华": "Ottawa", "埃德蒙顿": "Edmonton",
+    "本拿比": "Burnaby", "万锦": "Markham" },
+  AU: { canberra: "Canberra", "堪培拉": "Canberra", "布里斯班": "Brisbane", "阿德莱德": "Adelaide" },
   PL: { gdansk: "Gdańsk", "格但斯克": "Gdańsk", wroclaw: "Wrocław", poznan: "Poznań", lodz: "Łódź", katowice: "Katowice", "卡托维兹": "Katowice" }, GR: { thessaloniki: "Thessaloniki", "塞萨洛尼基": "Thessaloniki", heraklion: "Heraklion", iraklion: "Heraklion", patras: "Patras", "帕特雷": "Patras" },
   ES: { bilbao: "Bilbao", "毕尔巴鄂": "Bilbao", zaragoza: "Zaragoza" }, FR: { toulouse: "Toulouse", "图卢兹": "Toulouse", lille: "Lille", strasbourg: "Strasbourg", "斯特拉斯堡": "Strasbourg", nantes: "Nantes" },
   DE: { leipzig: "Leipzig", "莱比锡": "Leipzig" }, NL: { eindhoven: "Eindhoven", "埃因霍温": "Eindhoven" }, RO: { bucharest: "Bucharest", "布加勒斯特": "Bucharest", cluj: "Cluj-Napoca", "克卢日-纳波卡": "Cluj-Napoca", timisoara: "Timișoara", "蒂米什瓦拉": "Timișoara" }, HR: { zagreb: "Zagreb", "萨格勒布": "Zagreb", dubrovnik: "Dubrovnik", "杜布罗夫尼克": "Dubrovnik" }, SI: { ljubljana: "Ljubljana" },
@@ -135,21 +138,91 @@ const CITY_ALIASES: Record<string, string> = { tbilisi: "Tbilisi", batumi: "Batu
 /** First-level regions people write in place of the country: they place a text in the country and are not its name
  *  (isCountryName stays false for them). Dec 5, the jurisdiction sweep: "London, Ontario" was read as England and
  *  "Hamilton, ON" as a US address, and "Newcastle, New South Wales" took England's "wales". Victoria is left out: it is
- *  also a city in British Columbia and the Seychelles. */
-const REGIONS: Record<string, string[]> = {
-  CA: ["ontario", "quebec", "british columbia", "alberta", "manitoba", "saskatchewan", "nova scotia", "new brunswick", "newfoundland", "newfoundland and labrador", "prince edward island", "yukon", "northwest territories", "nunavut",
-    "安大略", "魁北克", "不列颠哥伦比亚", "卑诗", "阿尔伯塔", "曼尼托巴", "萨斯喀彻温", "新斯科舍", "新不伦瑞克", "纽芬兰", "爱德华王子岛", "育空", "努纳武特"],
-  AU: ["new south wales", "queensland", "tasmania", "western australia", "south australia", "northern territory", "australian capital territory", "新南威尔士", "昆士兰", "塔斯马尼亚"],
-};
+ *  also a city in British Columbia and the Seychelles. Each carries the code the registry gives it ("CA-ON", "AU-NSW":
+ *  src/forms/world.ts), for its own steps. */
+const REGION_LIST: [code: string, names: string[]][] = [
+  ["CA-ON", ["ontario", "安大略"]], ["CA-QC", ["quebec", "魁北克"]], ["CA-BC", ["british columbia", "不列颠哥伦比亚", "卑诗"]], ["CA-AB", ["alberta", "阿尔伯塔"]],
+  ["CA-MB", ["manitoba", "曼尼托巴"]], ["CA-SK", ["saskatchewan", "萨斯喀彻温"]], ["CA-NS", ["nova scotia", "新斯科舍"]], ["CA-NB", ["new brunswick", "新不伦瑞克"]],
+  ["CA-NL", ["newfoundland", "newfoundland and labrador", "纽芬兰"]], ["CA-PE", ["prince edward island", "爱德华王子岛"]], ["CA-YT", ["yukon", "育空"]],
+  ["CA-NT", ["northwest territories"]], ["CA-NU", ["nunavut", "努纳武特"]],
+  ["AU-NSW", ["new south wales", "新南威尔士"]], ["AU-QLD", ["queensland", "昆士兰"]], ["AU-TAS", ["tasmania", "塔斯马尼亚"]], ["AU-WA", ["western australia"]],
+  ["AU-SA", ["south australia"]], ["AU-NT", ["northern territory"]], ["AU-ACT", ["australian capital territory"]],
+];
+const REGIONS: Record<string, string[]> = {};
+for (const [code, names] of REGION_LIST) (REGIONS[code.slice(0, 2)] ??= []).push(...names);
 /** A Canadian province's postal code, as the last part of an address ("Hamilton, ON", "Victoria, BC V8W 1P6"). NL, PE
  *  and NT are left out: they are also the Netherlands', Peru's and Australia's Northern Territory's. */
 const PROVINCE_CODE = /^(on|bc|qc|ab|mb|sk|ns|nb|yt|nu)\.?(\s+[a-z]\d[a-z]\s?\d[a-z]\d)?$/i;
-/** The country a part of an address is a region of, by its name or (Canada's) postal code: "Ontario", "BC", 昆士兰. */
+/** An Australian state's own short name, as the last part of an address, with its postcode or without ("Newcastle,
+ *  NSW", "Geelong, VIC 3220"). WA, SA, NT and ACT are left out: they are also Washington's, South Africa's or Saudi
+ *  Arabia's, the Northwest Territories' and a word. */
+const STATE_CODE_AU = /^(nsw|qld|vic|tas)\.?(\s+\d{4})?$/i;
+/** The codes left out above, read only where the address names its country: "Perth, WA, Australia", "Darwin, NT,
+ *  Australia", "St. John's, NL, Canada", "Charlottetown, PE, Canada". */
+const NAMED_CODE: Record<string, RegExp> = { AU: /^(wa|sa|nt|act)\.?(\s+\d{4})?$/i, CA: /^(nl|pe|nt)\.?(\s+[a-z]\d[a-z]\s?\d[a-z]\d)?$/i };
+/** The region a part of an address names, by the code the registry gives it: "Ontario", "ON" and "ON K1P 1J1" are
+ *  "CA-ON", "NSW" and 新南威尔士 "AU-NSW". With the country the address names ("AU", "CA"), its other codes too ("WA" is
+ *  "AU-WA" beside "Australia"). undefined for any other part. */
+export function provinceOf(part: string, country?: string): string | undefined {
+  const t = plain(part ?? "").trim(), ca = PROVINCE_CODE.exec(t)?.[1], au = STATE_CODE_AU.exec(t)?.[1], more = country ? NAMED_CODE[country]?.exec(t)?.[1] : undefined;
+  if (ca) return `CA-${ca.toUpperCase()}`;
+  if (au) return `AU-${au.toUpperCase()}`;
+  if (more) return `${country}-${more.toUpperCase()}`;
+  return REGION_LIST.find(([, names]) => names.includes(t))?.[0];
+}
+/** The country a part of an address is a region of, by its name or its postal code: "Ontario", "BC", "NSW", 昆士兰. */
 export function regionOf(part: string): AnyCountry | undefined {
-  const t = plain(part ?? "").trim();
-  if (PROVINCE_CODE.test(t)) return anyCountry("CA");
-  const code = Object.keys(REGIONS).find(k => REGIONS[k].includes(t));
-  return code ? anyCountry(code) : undefined;
+  const code = provinceOf(part);
+  return code ? anyCountry(code.slice(0, 2)) : undefined;
+}
+/** A city's Chinese name here, by its country and its English name ("CA", "Calgary": 卡尔加里); undefined where it has none. */
+export const cityZh = (country: string, en: string): string | undefined =>
+  Object.entries(ABROAD_CITIES[country] ?? {}).find(([n, c]) => c === en && /[^\x00-\x7f]/.test(n))?.[0] ?? Object.entries(WHOLE_ZH[country] ?? {}).find(([, c]) => c === en)?.[0];
+/** Chinese names of cities abroad read only as the whole place a line gives, never inside other words, so they name no
+ *  country inside a line: 京都 sits in 北京都, 台中 in 平台中, 南特 in 江南特色, 水原 in 污水原料 and 卡诺 in 卡诺拉油, and 汉堡
+ *  is a burger, 札幌 a beer, 神户 a beef, 惠灵顿 a steak, 哈瓦那 a cigar, 阿达纳 a kebab, 黄金海岸 and 达尔文 a coast and a man.
+ *  Until 2026-12-10 none of these started an account (在札幌开奶茶店), while 东京 and 大阪 did. Names two places share are
+ *  left to ask: 奥克兰 (Auckland and Oakland), 珀斯 (Perth in Australia and in Scotland), 圣彼得堡 (and Florida's), 敖德萨
+ *  (and Texas's), 哈利法克斯 (and England's), 维多利亚, and 泗水 and 万隆 (and towns in China). */
+const WHOLE_ZH: Record<string, Record<string, string>> = {
+  JP: { "札幌": "Sapporo", "神户": "Kobe", "神戶": "Kobe", "广岛": "Hiroshima", "廣島": "Hiroshima", "仙台": "Sendai", "那霸": "Naha", "奈良": "Nara", "京都": "Kyoto" },
+  KR: { "济州": "Jeju", "濟州": "Jeju", "水原": "Suwon" },
+  TW: { "台中": "Taichung", "臺中": "Taichung", "台南": "Tainan", "臺南": "Tainan", "基隆": "Keelung", "嘉义": "Chiayi", "嘉義": "Chiayi", "花莲": "Hualien", "花蓮": "Hualien" },
+  ID: { "登巴萨": "Denpasar", "登巴薩": "Denpasar" }, MY: { "新山": "Johor Bahru" }, PH: { "达沃": "Davao", "達沃": "Davao", "奎松城": "Quezon City", "奎松": "Quezon City" },
+  IN: { "浦那": "Pune" }, FR: { "里尔": "Lille", "里爾": "Lille", "南特": "Nantes" }, DE: { "汉堡": "Hamburg", "漢堡": "Hamburg" }, ES: { "萨拉戈萨": "Zaragoza", "薩拉戈薩": "Zaragoza" },
+  PL: { "弗罗茨瓦夫": "Wrocław", "波兹南": "Poznań", "波茲南": "Poznań" }, RU: { "新西伯利亚": "Novosibirsk", "叶卡捷琳堡": "Yekaterinburg", "葉卡捷琳堡": "Yekaterinburg" },
+  UA: { "哈尔科夫": "Kharkiv", "哈爾科夫": "Kharkiv", "利沃夫": "Lviv" }, CO: { "巴兰基亚": "Barranquilla", "巴蘭基亞": "Barranquilla" },
+  BR: { "贝洛奥里藏特": "Belo Horizonte", "累西腓": "Recife", "阿雷格里港": "Porto Alegre", "愉港": "Porto Alegre", "库里蒂巴": "Curitiba", "库里提巴": "Curitiba", "福塔莱萨": "Fortaleza", "福塔雷萨": "Fortaleza", "马瑙斯": "Manaus", "瑪瑙斯": "Manaus" },
+  CU: { "哈瓦那": "Havana" }, AU: { "霍巴特": "Hobart", "荷伯特": "Hobart", "黄金海岸": "Gold Coast", "黃金海岸": "Gold Coast", "达尔文": "Darwin", "達爾文": "Darwin" },
+  NZ: { "惠灵顿": "Wellington", "威灵顿": "Wellington", "威靈頓": "Wellington", "基督城": "Christchurch", "皇后镇": "Queenstown", "皇后鎮": "Queenstown" },
+  IQ: { "埃尔比勒": "Erbil", "巴士拉": "Basra" }, NG: { "卡诺": "Kano" }, CY: { "利马索尔": "Limassol" }, TR: { "阿达纳": "Adana", "加济安泰普": "Gaziantep" },
+};
+/** The city abroad a place written in Chinese is, where the whole place is one of the names above, alone, with 市 after
+ *  it, or after its own country's name (札幌, 札幌市, 日本札幌): its country's code, its English name and its name as
+ *  written. undefined for any other place, and for one after another country's name (日本汉堡). */
+export function cityWhole(place: string): { code: string; en: string; said: string } | undefined {
+  const all = (place ?? "").replace(/\s+/g, ""), city = /市$/.test(all), t = city ? all.slice(0, -1) : all;
+  for (const [code, names] of Object.entries(WHOLE_ZH)) for (const [n, en] of Object.entries(names)) {
+    if (!t.endsWith(n)) continue;
+    const before = t.slice(0, -n.length);
+    if (!before || (isCountryName(before) && countryNamed(before)?.code === code)) return { code, en, said: city ? `${n}市` : n };
+  }
+  return undefined;
+}
+/** A province's or state's Chinese name here, by its English name ("Ontario": 安大略省, "Queensland": 昆士兰州). */
+export const regionZh = (en: string): string | undefined => {
+  const r = REGION_LIST.find(([, names]) => names.includes(plain(en ?? "").trim())), zh = r?.[1].find(n => /[^\x00-\x7f]/.test(n));
+  return zh ? zh + (/^CA-(YT|NT|NU)$/.test(r![0]) ? "" : r![0].startsWith("AU-") ? "州" : "省") : undefined;
+};
+/** A province or state named in Chinese inside a place written with no commas, the way an address there runs from the
+ *  largest place down ("安大略省多伦多", "昆士兰州布里斯班"): its code, the name as written with 省 or 州 after it, and its
+ *  English name ("Ontario"). The longest name wins, so 不列颠哥伦比亚 is British Columbia, not Colombia (哥伦比亚). */
+export function regionWritten(s: string): { code: string; said: string; en: string } | undefined {
+  let best: { code: string; said: string; en: string } | undefined, size = 0;
+  for (const [code, names] of REGION_LIST) for (const n of names) if (/[^\x00-\x7f]/.test(n) && n.length > size && (s ?? "").includes(n)) {
+    size = n.length; best = { code, said: new RegExp(`${n}[省州]?`).exec(s)![0], en: names[0].replace(/\b[a-z]/g, c => c.toUpperCase()) };
+  }
+  return best;
 }
 /** The city a name stands for when it is one of a country's city names here ("Tbilisi", 台北); undefined otherwise. */
 export const cityAlias = (name: string): string | undefined => CITY_ALIASES[plain(name ?? "").trim()];
@@ -194,6 +267,7 @@ const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const dn = (locale: string) => { try { return new Intl.DisplayNames([locale], { type: "region" }); } catch { return null; } };
 
+const OWN_ZH = new Map<string, string[]>();
 let built: { all: AnyCountry[]; names: [string, AnyCountry, RegExp | null][]; regions: Set<string>; extra: [AnyCountry, RegExp][]; any: RegExp } | null = null;
 function build() {
   if (built) return built;
@@ -217,6 +291,7 @@ function build() {
     const c: AnyCountry = { code, en: shown, zh, currency,
       names: new RegExp([theirs ?? "", latin.length || rl.length ? `(?<![a-z])(?:${[...latin, ...rl].sort((a, b) => b.length - a.length).map(esc).join("|")})(?![a-z])` : "", ...[...cjk, ...rc].map(esc)].filter(Boolean).join("|") || "(?!)", "i") };
     all.push(c);
+    OWN_ZH.set(code, [...new Set([zs, zt, ...(ALSO[code] ?? [])].map(plain))].filter(x => /[㐀-鿿]/.test(x)).sort((a, b) => b.length - a.length));
     for (const n of [...set, ...regions]) names.push([n, c, /[a-z]/.test(n) ? new RegExp(`(?<![a-z])${esc(n)}(?![a-z])`) : null]);
     if (theirs) extra.push([c, new RegExp(theirs, "i")]);
   }
@@ -229,6 +304,10 @@ function build() {
 
 /** Every country but the United States. */
 export const allCountries = (): AnyCountry[] => build().all;
+/** A country's own names in Chinese, in both scripts and as Taiwan and Hong Kong write them (CLDR's zh-Hans and
+ *  zh-Hant, and the ones added by hand), the longest first: never a region's or a city's name, which its names pattern
+ *  holds too. */
+export const countryZhNames = (code: string): string[] => (build(), OWN_ZH.get(code) ?? []);
 export const anyCountry = (code: string): AnyCountry | undefined => build().all.find(c => c.code === code);
 /** Names that hold a country's and are somewhere else: New Mexico is a US state, Inner Mongolia a region of China, the
  *  Indian Ocean an ocean, American Samoa a US territory (not Samoa), and New Jersey's own names hold Jersey's (Jersey

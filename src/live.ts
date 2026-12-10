@@ -113,6 +113,7 @@ import { FILLABLE, blindLabel, fillDocument, filledName, formOf as docForm, grid
 import { xlsx } from "./xlsx";
 import { dayOf, queryEvents, queryTable, readCsv, readIcs, readXlsx } from "./records";
 import { attachFor, basisLine, hingeSay, openingLine, openingPath, preflight } from "./smart";
+import { latin } from "./validate";
 import { autoFixes, withFixes } from "./risk";
 import { cityOf as recordsCity, cityRecords } from "./opendata";
 import { replyLanguage } from "./langs";
@@ -1335,10 +1336,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         });
         made.apps.add(a.id); touch(a.id); mark();
         const now = get().apps.find(x => x.id === a.id)!;
-        // a US agency's form prints English letters only: say so now, not first at approval
-        const cjk = off && (!off.currency || off.currency === "USD") ? given.filter(f => /[㐀-鿿豈-﫿]/.test(f.value)).map(f => f.label) : [];
+        // a US agency's form prints English letters only: say so now, not first at approval (Chinese characters, and
+        // since 2026-12-10 any other script that isn't the Latin alphabet, or a Latin letter its PDF can't print, such
+        // as ở or ł: src/validate.ts latin)
+        const cjk = off && (!off.currency || off.currency === "USD") ? given.filter(f => latin(f.value)).map(f => f.label) : [];
         return { status: now.status, still_empty: now.fields.filter(f => isBlank(f.value)).map(f => f.label.en), ...kept, ...notChoice,
-          ...(cjk.length ? { not_in_english: cjk, fix_now: "A US agency's form takes English letters only: fill these lines again in English, with no Chinese characters (not even in parentheses), or approval refuses them." } : {}), ...(refused.length ? { address_not_filled: refused.map(x => addrOut(off!.id, x.id!, x.f.value, x.c!)), do_next: ADDR_NEXT } : {}), ...notPlaced, ...(added.length ? { added_as_new_fields: added, ...(off ? { note: "These matched no line on the official form. If you meant an existing line, fill it by its label or line number." } : {}) } : {}),
+          ...(cjk.length ? { not_in_english: cjk, fix_now: "A US agency's form takes English letters only: fill these lines again in English, with no Chinese characters or letters of another script such as Korean, Japanese, Cyrillic, Arabic or Thai (not even in parentheses), and without marks the form can't print, such as ở, ł or ı (Pho, not Phở), or approval refuses them." } : {}), ...(refused.length ? { address_not_filled: refused.map(x => addrOut(off!.id, x.id!, x.f.value, x.c!)), do_next: ADDR_NEXT } : {}), ...notPlaced, ...(added.length ? { added_as_new_fields: added, ...(off ? { note: "These matched no line on the official form. If you meant an existing line, fill it by its label or line number." } : {}) } : {}),
           ...(also ? { also_filled_on: `${also} other open application${also === 1 ? "" : "s"}${x.asked ? "" : ", and saved to Context"}` } : {}),
           ...(x.asked && wide.length ? { not_saved_to_context: `This came from outside the app, so Context (the business facts) didn't change. To keep ${wide.map(f => SHARED[f.id][0].en).join(", ")} there, use remember: it asks an owner to confirm in the app.` } : {}) };
       },

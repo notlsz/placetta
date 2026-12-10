@@ -7,12 +7,14 @@ import { simp } from "../zhFold";
 export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tradeData";
 
 /** A maker, a brand, a supplier, a wholesaler, a school, a software firm or a marketing agency for a trade is not the trade. */
-const NOT_TRADE = /(?<!\b(?:nursery|after) |\b(?:pre|after)-)\bschools?\b|\b(?:manufactur\w*|factor(?:y|ies)|makers?|brands?|suppl(?:y|ies)|equipment|kits?|box(?:es)?|subscriptions?|wholesal\w*|distribut\w*|importers?|exporters?|apps?|software|saas|platform|marketing|advertising|seo|photograph\w*|videograph\w*|recruit\w* for|consult\w* for|repairs? for|cleaning for|janitorial|accounting for|insurance for|law firm for|staffing for|school of|academy|academies|courses?|classes|training (?:center|school|program|academy)|bootcamp|podcast|magazine|blog|youtube|tiktok)\b|工厂|批发|经销|软件|培训/i;
+const NOT_TRADE = /(?<!\b(?:nursery|after|driving|cdl) |\b(?:pre|after)-)\bschools?\b|\b(?:manufactur\w*|factor(?:y|ies)|makers?|brands?|suppl(?:y|ies)|equipment|kits?|box(?:es)?|subscriptions?|wholesal\w*|distribut\w*|importers?|exporters?|apps?|software|saas|platform|marketing|advertising|seo|photograph\w*|videograph\w*|recruit\w* for|consult\w* for|repairs? for|cleaning for|janitorial|accounting for|insurance for|law firm for|staffing for|school of|academy|academies|courses?|classes|training (?:center|school|program|academy)|bootcamp|podcast|magazine|blog|youtube|tiktok)\b|工厂|批发|经销|软件|培训/i;
 
 /** The same mistake in other languages: a maker, wholesaler, school or software firm for a trade. */
-const NOT_TRADE_ABROAD = /\b(?:fabric(?:a|as|ante|antes)|fabrique|usines?|fabrik\w*|hersteller\w*|gro(?:ss|ß)handel\w*|mayoristas?|grossistes?|ingrosso|atacad\w*|distribuidor\w*|distributeurs?|escuelas?(?! infantil)|ecoles?(?! maternelle)|schulen?|scuola|escola|cursos?|formation|ausbildung|software|logiciels?)\b|工場|工场|卸売|卸卖|専門学校|学校|공장|도매|학원|학교/;
+const NOT_TRADE_ABROAD = /\b(?:fabric(?:a|as|ante|antes)|fabrique|usines?|fabrik\w*|hersteller\w*|gro(?:ss|ß)handel\w*|mayoristas?|grossistes?|ingrosso|atacad\w*|distribuidor\w*|distributeurs?|escuelas?(?! infantil)|ecoles?(?! maternelle)|schulen?|scuola|escola|cursos?|formation|ausbildung|software|logiciels?|okul\w*|kurs\w*|sekolah|kursus|pelatihan|paaralan|shule|skoler?|skola|koulu\w*|opleiding\w*|truong day|khoa hoc)\b|工場|工场|卸売|卸卖|専門学校|学校|공장|도매|학원|학교|(?<![а-я])(?:школ|курс|академи|обучени)|مدرسة|معهد|أكاديمية|دورات|(?<![ऀ-ൿ])(?:स्कूल|अकादमी|प्रशिक्षण)(?![ऀ-ൿ])|โรงเรียน|หลักสูตร/;
 
-/** Each trade in Spanish, Portuguese, French, Italian, German, Japanese and Korean, read with accents off and
+/** Each trade in Spanish, Portuguese, French, Italian, German, Japanese and Korean (and a massage or tattoo parlour in
+ *  every language Placetta speaks: until 2026-12-10 a Массажный салон, a Masaj salonu, a Tattoostudio, a Тату-салон, a
+ *  Dövme stüdyosu or a ร้านนวด got no state licence for it), read with accents off and
  *  Traditional Chinese folded to Simplified (the trades' own words are English and Simplified Chinese only, so until
  *  2026-12-09 a 藥房 in Hong Kong, a farmacia in Madrid and a 약국 in Seoul got no pharmacy licence). */
 const ABROAD: Partial<Record<TradeKey, RegExp>> = {
@@ -21,8 +23,8 @@ const ABROAD: Partial<Record<TradeKey, RegExp>> = {
   pawn: /\b(?:casas? de empeno|montes? de piedad|pfandhaus|pfandleih\w*|preteurs? sur gages|casas? de penhores?|monte dei pegni|banco dei pegni)\b|質屋|전당포/,
   carDealer: /\b(?:concesionarios? (?:de )?(?:autos|coches|carros|automoviles|vehiculos|motos)|agencias? de (?:autos|coches|carros)|autohaus|autohandler|autohandel|gebrauchtwagen\w*|concessionnaires? (?:automobiles?|autos?)|concessionari[oa]? (?:auto|d'auto)|concessionarias? de veiculos)\b|中古車販売|중고차|자동차 판매/,
   childCare: /\b(?:guarderias?|escuelas? infantil(?:es)?|ecoles? maternelles?|estancias? infantil(?:es)?|jardin(?:es)? (?:de ninos|infantil(?:es)?)|creches?|garderies?|asil[oi] nido|kinderkrippen?|kindertagesst\w*|kinderg(?:a|ae)rten)\b|保育園|保育所|幼稚園|託児所|어린이집|유치원/,
-  massage: /\b(?:masajes?|massages|massag(?:en|epraxis|estudio|estudio|esalon|ist(?:a|as|in|en)?)|massaggi|massagens?|centro de masajes)\b|マッサージ|指圧|마사지/,
-  tattoo: /\b(?:tatuajes?|tatouages?|tatoueurs?|tatuaggi|tatuagens?|tatuadores?|tattoo(?:studio|stube|studios))\b|タトゥー|彫り[師师]|타투|문신/,
+  massage: /\b(?:masajes?|massages|massag(?:en|epraxis|estudio|estudio|esalon|esalong|eklinik|einstitut|epraktijk|ist(?:a|as|in|en|e)?)|massaggi|massagens?|centro de masajes|massasje\w*|hieron\w*|hieroja\w*|masaj\w*|mat[- ]?xa|(?:panti |rumah |spa )?pijat|masahe|hilot|masaji|tausa)\b|マッサージ|指圧|마사지|(?<![а-я])массаж|مساج|تدليك|(?<![ऀ-ൿ])(?:मसाज|मालिश|মাসাজ|ম্যাসাজ|મસાજ|માલિશ|மசாஜ்|మసాజ్|ಮಸಾಜ್|മസാജ്)(?![ऀ-ൿ])|ร้านนวด|นวดแผนไทย|นวดไทย|นวดเท้า|นวดน้ำมัน|นวดสปา|สปานวด|ማሳጅ/,
+  tattoo: /\b(?:tatuajes?|tatouages?|tatoueurs?|tatuaggi|tatuagens?|tatuadores?|tattoo(?:studio|stube|studios|salon|salong|shop|butik)|tatowier\w*|tatoe\w*|tatover\w*|tatovor\w*|tatuer\w*|tatuoi\w*|dovme\w*|xam hinh|tiem xam|(?:studio|toko|jasa|salon) tato|tato (?:studio|shop))\b|タトゥー|彫り[師师]|타투|문신|(?<![а-я])тату|وشم|تاتو|(?<![ऀ-ൿ])(?:टैटू|टॅटू|ট্যাটু|ટેટૂ|ટેટુ|டாட்டூ|టాటూ|ಟ್ಯಾಟೂ|ടാറ്റൂ)(?![ऀ-ൿ])|ร้านสัก|สักลาย|แทททู|แทตทู|ንቅሳት/,
   contractor: /\b(?:constructoras?|contratistas?|plomer(?:o|os|ia)|fontaner(?:o|os|ia)|electricistas?|plombiers?|electriciens?|klempner\w*|elektriker\w*|bauunternehm\w*|idraulic[oi]|elettricist[ai]|impresa edile|encanador(?:es)?|eletricistas?|empreiteiras?)\b|工務店|建設会社|건설회사|인테리어 시공/,
   realEstate: /\b(?:inmobiliarias?|bienes raices|agences? immobilieres?|agents? immobiliers?|immobilienmakler\w*|maklerburo|immobilienburo|agenzi[ae] immobiliar[ei]|imobiliarias?|corretor(?:a|es)? de imoveis)\b|不動産|부동산|공인중개사/,
   funeral: /\b(?:funerari(?:a|as|o)|pompes funebres|bestatt(?:ung\w*|er)|onoranze funebri|agenzia funebre)\b|葬儀社|葬儀場|장례식장/,
@@ -51,10 +53,16 @@ export function tradesOf(what: string): TradeKey[] {
   // the trade a firm serves isn't its own: "Pharmacy consulting", "Hotel cleaning service" (servedOut)
   const w = servedOut(raw), f = fold(w), lower = strip(w);
   const names = (t: (typeof TRADES)[number]) => t.re.test(w) || t.re.test(f) || !!ABROAD[t.key]?.test(f) || !!ABROAD[t.key]?.test(lower);
-  const not = (t: (typeof TRADES)[number]) => !!t.not && (t.not.test(w) || t.not.test(f));
+  // a trade's own not reads the whole line, the words servedOut took off included: "Jewelry appraisal" is no real estate
+  // appraiser, "Payroll tax services" no tax preparer, though "jewelry" and "payroll" name whom a firm serves
+  const not = (t: (typeof TRADES)[number]) => !!t.not && (t.not.test(w) || t.not.test(f) || t.not.test(raw) || t.not.test(fr));
   const keys = TRADES.filter(t => names(t) && !not(t)).map(t => t.key);
-  // a vet's clinic is the vet's (獸醫診所, 兽医诊所), as "veterinary clinic" is (the clinic row's own not)
-  return keys.includes("vet") ? keys.filter(k => k !== "clinic") : keys;
+  // a vet's clinic is the vet's (獸醫診所, 兽医诊所), as "veterinary clinic" is (the clinic row's own not), and a
+  // brokerage that manages property too holds the broker's licence that managing it asks for, and a firm that manages
+  // vacation rentals for their owners is a property manager, not a hotel ("Vacation rental management")
+  const own = keys.includes("vet") ? keys.filter(k => k !== "clinic") : keys;
+  return own.includes("realEstate") ? own.filter(k => k !== "propertyManager")
+    : own.includes("propertyManager") ? own.filter(k => k !== "lodging") : own;
 }
 
 /** The needs a line's trades set: one each (src/forms/registry.ts Needs). */
