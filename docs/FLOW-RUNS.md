@@ -383,6 +383,28 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: the same business said in Chinese and in English gets the same steps
+
+Run for 120 kinds said both ways (在{city}开{kind} and "{Kind} in {city}") at 纽约, 洛杉矶, 休斯顿 and 多伦多, comparing the plan's
+steps, then 24 pairs and 56 single lines around what differed. 17 of the 120 kinds got different steps. A "Seafood
+market", a "Health food store", a "Food co-op" and 9 more food stores were restaurants (New York City's food service
+establishment permit, Los Angeles's plan check) by the "food" read anywhere in the line, where 海鲜店 got New York's
+Article 28 retail food store licence; 食品店 and 食杂店 were restaurants by 食. 冰淇淋店, 雪糕店, 冷饮店, 冰室 and 糖水铺 got no food step,
+nor a "Bun shop"; an "Internet cafe" got a restaurant's, and 咖啡机 was one. A 修车行 got a car dealer's licence, a 宠物美容店 a
+cosmetology establishment licence, a 进出口公司 a shop's building steps and no importer's; a "Renovation contractor", an
+"Acupuncture clinic" and 人力资源公司 no trade; 培训机构 and 人力资源公司 California's seller's permit. Now a store named for the food
+it sells is a food store when only the bare "food" or 食 made it a food place and the rest of its words serve none
+(`FOOD_STORE`, src/forms/registry.ts); ice cream and cold sweets (Chinese) and buns (English) are food places; an
+internet café and a food or drink machine are none (`NOT_FOOD_PLACE`); the contractor, clinic, car dealer and employment
+agency trades read renovation, acupuncture, Chinese medicine, 修车行 and 人力资源公司 (src/forms/tradeData.ts); a salon for pets
+is no salon (`careSalon`, src/forms/sectors.ts); 培训 and 人力资源 are services and 进出口 imports, in Traditional too
+(src/plan/preview.ts, src/plan/prefill.ts). Measured: all 24 pairs get the same steps at all four places (19 of 96
+before); `test:lessons` holds eight new properties (178 cases; 130 fail before). Not fixed: alcohol makers. A "Brewery"
+gets a bar's steps and TTB's dealer registration, 酿酒厂 none, and neither gets TTB's Brewer's Notice or a state
+manufacturer's licence, which the registry doesn't hold (nor a winery's or a distillery's). 卡拉OK and "Karaoke bar", 印刷厂
+and "Printing company" differ as their words do (a bar, a plant), and 烟酒店 sells tobacco where a "Liquor store" doesn't.
+A "Food pantry" or a "Food bank" is still a restaurant; what a charity that hands out food needs is left to ask.
+
 ### 2026-12-10: a first line that names a firm, a practice, a service or a 公司 starts an account
 
 Run for 1,212 English first lines (202 kinds of business, said "X in Houston, TX" and "Opening a x in …" at Houston,

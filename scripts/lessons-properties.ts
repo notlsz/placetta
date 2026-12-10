@@ -17,7 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, formById, placesOf, segmentOf } from "../src/forms/registry";
-import { atHome, dealsInFood, eventStall, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
+import { atHome, dealsInFood, eventStall, imports, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
 import { servedOut } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
 import ROUTES from "../src/forms/filingRoutes.json";
@@ -2477,6 +2477,51 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// The same business said in Chinese and in English (bug hunt 2026-12-10, LESSONS "海鲜店 in New York got a store's
+// licence and "Seafood market" a restaurant's"): of 120 kinds said both ways at 纽约, 洛杉矶, 休斯顿 and 多伦多, 17 got
+// different steps. The "food" read anywhere in a line made a seafood market, a health food store and a food co-op a
+// restaurant; 冰淇淋店 and a "Bun shop" read as no food place; an "Internet cafe" as one; a 修车行 sold cars, a
+// 宠物美容店 needed a cosmetology licence, a 进出口公司 imported nothing, and a "Renovation contractor", an "Acupuncture
+// clinic" and 人力资源公司 were no trade.
+{
+  const AT = ["New York, NY", "Los Angeles, CA", "Houston, TX", "Toronto, ON, Canada"];
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort();
+  const PAIRS = [["装修公司", "Renovation contractor"], ["装修公司", "Renovation company"], ["中医诊所", "Traditional Chinese medicine clinic"], ["中医馆", "Chinese medicine clinic"],
+    ["针灸诊所", "Acupuncture clinic"], ["培训机构", "Tutoring center"], ["宠物美容店", "Pet grooming salon"], ["宠物美容店", "Dog grooming salon"], ["修车行", "Auto repair shop"],
+    ["自行车行", "Bike shop"], ["海鲜店", "Seafood market"], ["海鲜店", "Seafood store"], ["食品店", "Food store"], ["冰淇淋店", "Ice cream shop"], ["冰激凌店", "Ice cream shop"],
+    ["雪糕店", "Ice cream shop"], ["糖水铺", "Dessert shop"], ["包子铺", "Bun shop"], ["包子铺", "Steamed bun shop"], ["网吧", "Internet cafe"], ["进出口公司", "Import export company"],
+    ["人力资源公司", "Staffing agency"], ["猎头公司", "Headhunting firm"], ["干洗店", "Dry cleaner"]] as const;
+  forEvery("plan parity: a business said in Chinese gets the steps it gets said in English, at four places (海鲜店 and \"Seafood market\", 修车行 and \"Auto repair shop\")",
+    PAIRS.flatMap(([zh, en]) => AT.map(p => [zh, en, p] as const)),
+    ([zh, en, p]) => { const z = ids(zh, p), e = ids(en, p), onlyZ = z.filter(x => !e.includes(x)), onlyE = e.filter(x => !z.includes(x));
+      return (!onlyZ.length && !onlyE.length) || `${zh} / ${en} in ${p}: only ${zh} ${onlyZ.join(" ") || "-"}; only ${en} ${onlyE.join(" ") || "-"}`; });
+  forEvery("plan parity: a store named for the food it sells is a food store, not a restaurant (\"Seafood market\", \"Health food store\", 食品店)",
+    ["Seafood market", "Seafood store", "Fish and seafood market", "Health food store", "Food market", "Asian food market", "Specialty food store", "Natural foods store",
+      "Food co-op", "Frozen food store", "Whole foods market", "Korean food store", "食品店", "食杂店"],
+    k => (segmentOf(k) === "retail" && dealsInFood(k)) || `${k}: ${segmentOf(k)}${dealsInFood(k) ? "" : ", no food"}`);
+  forEvery("plan parity: a store that also serves food, and a place named for what it serves, is still a food place (\"Fish market and grill\", 包子铺)",
+    ["Fish market and grill", "Seafood market and restaurant", "Butcher shop and deli", "Deli and grocery", "Candy store and ice cream parlor", "Bakery", "Food truck", "Food hall",
+      "Halal food cart", "Cat cafe", "Internet cafe and bubble tea", "奶茶店", "包子铺", "冰淇淋和咖啡店", "烤肉店", "焼肉店", "Carnicería", "Soul food restaurant"],
+    k => segmentOf(k) === "restaurant" || `${k}: ${segmentOf(k)}`);
+  forEvery("plan parity: ice cream, cold sweets and buns are food places in Chinese and English (冰淇淋店, 糖水铺, \"Bun shop\")",
+    ["冰淇淋店", "冰激凌店", "雪糕店", "冷饮店", "冰室", "糖水铺", "刨冰店", "冻酸奶店", "Bun shop", "Steamed bun shop", "Pork bun shop", "Baozi shop"],
+    k => (segmentOf(k) === "restaurant" && dealsInFood(k)) || `${k}: ${segmentOf(k)}`);
+  forEvery("plan parity: an internet café and a machine that makes food or drink serve none (\"Internet cafe\", 网吧, 咖啡机)",
+    ["Internet cafe", "Cyber cafe", "Net cafe", "PC cafe", "Computer cafe", "网吧", "咖啡机", "冰淇淋机", "奶茶机"],
+    k => (segmentOf(k) !== "restaurant" && !dealsInFood(k)) || `${k}: ${segmentOf(k)}${dealsInFood(k) ? ", food" : ""}`);
+  forEvery("plan parity: the trade the words name, in either language (\"Renovation contractor\", \"Acupuncture clinic\", 人力资源公司; a 修车行 sells no cars)",
+    [["Renovation contractor", "contractor"], ["Renovation company", "contractor"], ["Restoration contractor", "contractor"], ["Traditional Chinese medicine clinic", "clinic"],
+      ["TCM clinic", "clinic"], ["Acupuncture clinic", "clinic"], ["Acupuncturist", "clinic"], ["人力资源公司", "employmentAgency"], ["猎头公司", "employmentAgency"],
+      ["Headhunting firm", "employmentAgency"], ["修车行", ""], ["自行车行", ""], ["二手车行", "carDealer"], ["摩托车行", "carDealer"], ["Acupuncture supply store", ""]] as const,
+    ([k, want]) => tradesOf(k).join(",") === want || `${k}: ${tradesOf(k).join(",") || "no trade"}, want ${want || "none"}`);
+  forEvery("plan parity: a salon for pets holds no cosmetology licence, and a salon for people still does (宠物美容店, \"Dog beauty salon\")",
+    [["宠物美容店", false], ["Dog beauty salon", false], ["ペット美容室", false], ["애견미용실", false], ["Pet grooming salon", false],
+      ["Hair salon", true], ["美容店", true], ["理发店", true], ["Cat's Nail Salon", true]] as const,
+    ([k, want]) => !!sectorNeeds(k).salon === want || `${k}: ${want ? "no" : "a"} salon licence`);
+  forEvery("plan parity: a training school and an HR firm sell a service, and a 进出口公司 imports (培训机构, 人力资源公司, 進出口公司)",
+    ["培训机构", "英语培训中心", "人力资源公司", "进出口公司", "進出口公司"],
+    k => (/进出口|進出口/.test(k) ? imports(k) && segmentOf(k) === "seller" : servicesOnly(k)) || `${k}: ${segmentOf(k)}, imports ${imports(k)}, services only ${servicesOnly(k)}`);
+}
 // A business named by the word for one (bug hunt 2026-12-10, LESSONS "Law firm in Houston, TX started no account"): the
 // words read were shops, restaurants, salons and a few trades, so 630 of 1,212 English first lines for 202 kinds started
 // no account (a law firm, gas station, florist, funeral home, general contractor, B&B, dental practice) and 29 of 120

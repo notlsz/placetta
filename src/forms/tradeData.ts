@@ -62,7 +62,7 @@ export const TRADES: Trade[] = [
     plain: ["Most states, or their cities and counties, license a pawnshop and set its loan rates and record-keeping; one that sells guns also needs ATF's federal firearms licence for pawnbrokers. Odelia confirms which apply at your address.",
       "多数州或其市县要求当铺取得执照，并规定利率和记录要求；出售枪支的当铺还须取得 ATF 的典当商联邦枪支执照。Odelia 会核实您地址适用的要求。"] }),
   T("carDealer", /\b(?:used |new |pre-?owned )?(?:car|auto|automobile|vehicle|motorcycle|motor ?bike|rv|truck|boat) (?:dealers?(?:hips?)?|lots?|sales)\b|\b(?:car|auto|vehicle) dealerships?\b|\bdealerships?\b|二手车|车行|汽车销售|4S店/i, {
-    not: /\b(?:parts?|wash|rental|repair|detailing|insurance|loans?|finance|software|marketing|wrap|audio|stereo|tint)\b.*\bdealers?|自行车|单车|电动车/i,
+    not: /\b(?:parts?|wash|rental|repair|detailing|insurance|loans?|finance|software|marketing|wrap|audio|stereo|tint)\b.*\bdealers?|自行车|单车|电动车|修车行/i,
     licence: ["motor vehicle dealer license", "机动车经销商执照"], us: ["the {st} agency that licenses vehicle dealers (often the motor vehicle department)", "{st}负责车辆经销商执照的机构（通常为车管部门）"],
     abroad: ["{c}'s authority for vehicle dealers", "{c}的车辆经销主管机构"], every: true,
     plain: ["Every state licenses a business that sells vehicles before it sells one, usually with a bond, an established lot and a sign; many cities add zoning rules for the lot. Odelia confirms the license type and what it asks for at your address.",
@@ -83,7 +83,7 @@ export const TRADES: Trade[] = [
     abroad: ["{c}'s health authority for tattoo studios", "{c}负责纹身店的卫生主管机构"],
     plain: ["Most states or counties license a tattoo or piercing studio and its artists, and inspect it for hygiene and sterilization. Odelia confirms which apply at your address.",
       "多数州或县要求纹身或穿孔工作室及其纹身师取得执照，并检查卫生和消毒。Odelia 会核实您地址适用的要求。"] }),
-  T("contractor", /\b(?:general|building|plumbing|electrical|hvac|roofing|remodel(?:l?ing)?|construction|paving|concrete|framing|drywall|flooring|fencing|solar|siding|insulation|mechanical|landscaping|pool) contractors?\b|\bplumb(?:er|ers|ing)(?: (?:company|services?|business))?\b|\belectricians?\b|\bhvac\b|\broof(?:er|ers|ing)\b|\bhome builders?\b|\bremodel(?:l?ers?|ing) (?:company|business|services?)\b|\bconstruction (?:company|firm|business)\b|装修公司|建筑公司|水电工|水管工|电工/i, {
+  T("contractor", /\b(?:general|building|plumbing|electrical|hvac|roofing|remodel(?:l?ing)?|construction|paving|concrete|framing|drywall|flooring|fencing|solar|siding|insulation|mechanical|landscaping|pool|renovation|restoration) contractors?\b|\brenovations? (?:company|companies|business|services?|firm)\b|\bplumb(?:er|ers|ing)(?: (?:company|services?|business))?\b|\belectricians?\b|\bhvac\b|\broof(?:er|ers|ing)\b|\bhome builders?\b|\bremodel(?:l?ers?|ing) (?:company|business|services?)\b|\bconstruction (?:company|firm|business)\b|装修公司|建筑公司|水电工|水管工|电工/i, {
     not: /\b(?:supply|supplies|store|shop|wholesal\w*|distribut\w*|parts|equipment rental|staffing|school|training|software|marketing|consult\w*|inspector|inspection|insurance)\b|供应|批发|建材|工具|商店|店$/i,
     licence: ["contractor license, if one is required", "承包商执照（如需）"], us: ["the {st} contractor licensing board, or your city or county", "{st}承包商执照委员会，或所在市县"],
     abroad: ["{c}'s authority that registers builders and tradespeople", "{c}负责登记建筑商和技工的机构"],
@@ -129,7 +129,7 @@ export const TRADES: Trade[] = [
     abroad: ["{c}'s veterinary regulator", "{c}的兽医监管机构"],
     plain: ["Each veterinarian holds the state's licence, some states register the clinic too, and controlled drugs take a DEA registration. Odelia confirms which apply at your address.",
       "每位兽医须持有州执照，部分州还要求诊所登记，使用受管制药物须向 DEA 登记。Odelia 会核实您地址适用的要求。"] }),
-  T("clinic", /\b(?:dental|medical|chiropractic|physical therapy|urgent care|family|walk-in|eye|optometry|dermatology|pediatric|fertility|dialysis|surgery|surgical)\s+(?:clinics?|offices?|practices?|centers?|centres?)\b|\bdentists?\b|\bdoctor'?s'? offices?\b|\bchiropractors?\b|\burgent care\b|\bmed ?spas?\b|\bmedical spas?\b|诊所|牙科|医疗中心|中医馆/i, {
+  T("clinic", /\b(?:dental|medical|chiropractic|physical therapy|urgent care|family|walk-in|eye|optometry|dermatology|pediatric|fertility|dialysis|surgery|surgical|acupuncture|(?:traditional )?chinese medicine|tcm|oriental medicine)\s+(?:clinics?|offices?|practices?|centers?|centres?)\b|\bacupuncturists?\b|\bdentists?\b|\bdoctor'?s'? offices?\b|\bchiropractors?\b|\burgent care\b|\bmed ?spas?\b|\bmedical spas?\b|诊所|牙科|医疗中心|中医馆/i, {
     not: /\b(?:supply|supplies|equipment|software|marketing|billing|staffing|consult\w*|school|cleaning|janitorial|furniture|lab(?:oratory)?|veterinar\w*|animal|pet)\b|宠物|动物/i,
     licence: ["health care facility license, if one is required", "医疗机构执照（如需）"], us: ["the {st} health department, and the board that licenses each practitioner", "{st}卫生部门，以及为每位从业人员发证的委员会"],
     abroad: ["{c}'s health regulator", "{c}的卫生监管机构"],
@@ -147,7 +147,7 @@ export const TRADES: Trade[] = [
     abroad: ["{c}'s regulator for travel agents", "{c}的旅行代理商监管机构"],
     plain: ["A few states (California, Florida, Washington and Hawaii among them) register a business that sells travel and may require a bond or a trust account; most have no such rule. Odelia confirms whether yours does.",
       "少数州（包括加州、佛罗里达州、华盛顿州和夏威夷州）要求销售旅游产品的企业登记，并可能要求保证金或信托账户；多数州没有此类规定。Odelia 会核实您所在州是否需要。"] }),
-  T("employmentAgency", /\b(?:employment|staffing|recruit(?:ing|ment)|temp(?:orary)?|domestic helper|maid|nanny|caregiver) agen(?:cy|cies)\b|\bstaffing (?:company|firm)\b|职业介绍所|劳务派遣|家政中介|佣工介绍/i, {
+  T("employmentAgency", /\b(?:employment|staffing|recruit(?:ing|ment)|temp(?:orary)?|domestic helper|maid|nanny|caregiver) agen(?:cy|cies)\b|\bstaffing (?:company|firm)\b|\bheadhunt(?:ing|ers?) (?:firms?|agen(?:cy|cies)|compan(?:y|ies))\b|职业介绍所|劳务派遣|家政中介|佣工介绍|人力资源(?:公司|服务|外包)|猎头公司|人才中介|职业中介/i, {
     not: /\b(?:software|marketing)\b/i,
     licence: ["employment agency license, if one is required", "职业介绍所执照（如需）"], us: ["the {st} labor department, where the state licenses employment agencies", "{st}劳工部门（如该州要求职业介绍所持证）"],
     abroad: ["{c}'s labour department", "{c}的劳工部门"],

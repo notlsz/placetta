@@ -8582,6 +8582,44 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: 海鲜店 in New York got a food store's licence, and "Seafood market" a restaurant's
+
+**What happened.** The same business said in Chinese and in English should get the same steps. A probe said 120 kinds
+both ways at 纽约, 洛杉矶, 休斯顿 and 多伦多, and 17 got different ones. A "Seafood market", a "Health food store", a "Food
+co-op" or an "Asian food market" got New York City's food service establishment permit and food protection
+certificate, and a restaurant's plan check in Los Angeles; 海鲜店 got New York's Article 28 retail food store licence, and
+食品店 and 食杂店 were restaurants too. 冰淇淋店, 雪糕店, 冷饮店 and 糖水铺 got no food step at all, and neither did a "Bun shop",
+where an "Ice cream shop" and 包子铺 got a restaurant's. An "Internet cafe" got a restaurant's steps, and 网吧 none; 咖啡机
+was a restaurant. A 修车行 got a car dealer's licence (车行), a 宠物美容店 a cosmetology establishment licence in three
+states (美容店), and a 进出口公司 a shop's building and sign steps where an "Import export company" got CBP's importer number
+and bond. A "Renovation contractor", an "Acupuncture clinic" and a "Traditional Chinese medicine clinic" were no trade
+where 装修公司, 针灸诊所 and 中医诊所 were, and 人力资源公司 no employment agency where a "Staffing agency" was; 培训机构
+and 人力资源公司 got California's seller's permit, a "Tutoring center" and a "Staffing agency" none.
+
+**Why.** Each list was written in one language and copied to the other by the words its first customers used. "food" in
+the food test is read anywhere in a line, so it reads inside "seafood" and before "store"; the store lists that make a
+butcher or a fish market a store never reached it. The Chinese food words had 甜品 and no ice cream, the English ones
+包子 and no bun. 车行 sells cars and 修车行 repairs them; 美容 is a person's beauty and a pet's grooming. 进口 was read and
+进出口 not.
+
+**The fix.** A store named for the food it sells (the store lists, and "food store", "food market", "food co-op") is a
+food store when only the bare "food" or 食 made it a food place and the rest of its words serve none ("Fish market and
+grill", 烤肉店 and a carnicería stay food places). Ice cream, cold sweets and buns are food places in both languages; an
+internet café and a machine that makes food or drink are none. A renovation or restoration contractor is a contractor,
+acupuncture and Chinese medicine clinics are clinics, 人力资源公司 and 猎头公司 are employment agencies, a 修车行 sells no cars, a
+salon for pets is no cosmetology establishment (in English, Chinese, Japanese and Korean), 培训机构 and 人力资源公司 sell a
+service, and a 进出口公司 imports, in Simplified and Traditional. All 24 pairs the probe and its follow-ups tried now get the
+same steps at all four places (19 of 96 before). A brewery's steps differ in both languages for another reason, written
+in FLOW-RUNS.
+
+**Rules.**
+- A business is tried in Chinese and in English, at the same places, and the steps compared: a list in one language
+  is a list for both.
+- A food word read anywhere in a line is checked against the store words around it: a store that sells a food serves
+  none.
+- A rule that takes a reading away is narrowed to the word that made the reading wrong, and the properties for names a
+  list holds on purpose run before it ships: its first version made a carnicería and a 焼肉店 stores.
+
 ## 2026-12-10: "Law firm in Houston, TX" started no account, and "Looking for a coffee shop in Houston, TX" started one
 
 **What happened.** A first line names the business and the place, and the sign-up reader starts an account only when the

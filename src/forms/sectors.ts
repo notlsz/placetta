@@ -66,9 +66,13 @@ export const BARE_SALON = /(?<!\b(?:shoe|bridal|wedding|gown|dress|prom|furnitur
 export const NOT_CARE = /\b(?:academ(?:y|ies)|colleges?|institutes? of|training|courses?|classes|supply|supplies|equipment|chairs?|furniture|products?|wholesal\w*|grosshandel\w*|groothandel\w*|ingrosso|atacad\w*|toptan\w*|hurtowni\w*|engros\w*|grosir|distribut\w*|manufactur\w*|apps?|software|brands?|escuelas?|academias?|escolas?|ecoles?|scuola|akademie|cursos?|formations?|suministros?|fornitur\w*|bedarf|grossistes?|mayoristas?|kurs\w*|okul\w*|sekolah|pelatihan|paaralan|shule|opleiding\w*|truong day|khoa hoc|dao tao)\b|(?:schools?|schulen?|skoler?|skola|koulu)\b|школ|учебн|(?<![а-яё])(?:курс|академи|обучени)|مدرسة|معهد|أكاديمية|دورة|دورات|(?<![\u0900-\u0d7f])(?:स्कूल|अकादमी|प्रशिक्षण|कोर्स)|โรงเรียน|หลักสูตร|学校|学院|培训|用品|供应|批发|スクール|専門学校|教室|講座|학원|아카데미|교육|용품/i;
 /** A barber shop, a hair, nail or beauty salon, in any language Placetta speaks: the state board's establishment licence
  *  (`salon`, src/forms/sectorForms.ts). */
+/** A salon for pets: a pet grooming salon, a dog beauty salon, a 宠物美容店, a ペット美容室, an 애견미용실. A groomer holds
+ *  no cosmetology establishment licence: until 2026-12-10 a 宠物美容店 got one in New York, California and Texas (美容店),
+ *  where "Pet grooming salon" got none. */
+const FOR_PETS = /\b(?:pets?|dogs?|doggy|doggie|pupp(?:y|ies)|canine|feline|animals?|mascotas?|perros?|chiens?|animaux|haustier\w*|hunde\w*)\b|宠物|寵物|狗|猫咪|犬|ペット|トリミング|애견|반려/;
 export const careSalon = (what: string): boolean => {
   const f = careFold(what);
-  if (NOT_CARE.test(f)) return false;
+  if (NOT_CARE.test(f) || FOR_PETS.test(f)) return false;
   return BARBER_WORDS.test(f) || NAIL_WORDS.test(f) || BEAUTY_WORDS.test(f) || BARE_SALON.test((what || "").toLowerCase());
 };
 /** A shop paid to repair, service or paint other people's cars, in any language Placetta speaks: the state's repair

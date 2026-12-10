@@ -103,7 +103,7 @@ const KINDS: [RegExp, Kind][] = [
   [new RegExp(`^(?![\\s\\S]*(?:\\b(?:no|without|non-?)\\s*(?:alcohol|beer|wine|liquor)|alcohol-free))[\\s\\S]*(?:${LIQUOR_STORES})`, "i"), { key: "liquor", activity: "Liquor store", sells: "Beer, wine and spirits", naics: ["445320", "Beer, Wine, and Liquor Retailers"], irs: "Retail", food: false, prepares: false }],
   [new RegExp(MARKET_WORDS, "i"), { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, store: true, prepares: false }],
   [/warehouse|3pl|fulfil|仓库|物流/i, { key: "warehouse", activity: "Warehouse", sells: "Warehousing and storage", naics: ["493110", "General Warehousing and Storage"], irs: "Transportation & warehousing", food: false, prepares: false }],
-  [/import|e-?commerce|online|amazon|进口|电商|跨境/i, { key: "seller", activity: "Online seller", sells: "Consumer goods", irs: "Retail", food: false, prepares: false }],
+  [/import|e-?commerce|online|amazon|进口|进出口|电商|跨境/i, { key: "seller", activity: "Online seller", sells: "Consumer goods", irs: "Retail", food: false, prepares: false }],
 ];
 /** The same table, for the fields that suggest a kind of business and its NAICS code as it's typed (src/suggestions.ts). */
 export const BUSINESS_KINDS: readonly (readonly [RegExp, Kind])[] = KINDS;
