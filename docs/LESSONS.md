@@ -8304,3 +8304,22 @@ sentence is in the generic sources that `npm run proof:read` re-reads (WebFetch'
 - A fee note says what the source says each tier covers, in its words, with no examples of our own: the first draft
   called prepackaged ice cream Type I, which the page's own definitions put in Type II (it needs temperature control).
 
+## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
+
+**What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,
+"Back" arrows still pointed left, and About scrolled sideways by 8 pixels on a phone. The local suite was green.
+
+**Why.** Four gaps. The catalog left out `src/forms/`, where every filing's name, agency, renewal and processing time
+lives, so a business guide stayed about two thirds English in every language. The local test fills every key with a
+stand-in, so it can't see the server refusing keys: the
+server's catalog was a deploy behind the site's (a `workflow_run` deploy is labelled with main's newest commit but
+checks out the commit whose CI finished, here the one before the merge). RTLCSS mirrors stylesheets, not SVG drawings
+or text arrows. And page types were checked only at 1280 wide.
+
+**The guards.** The catalog reads `src/forms/` (its `B()` and `L()` pairs and the `en` of its data files): 19,041
+templates, 427 KB compressed. `site/locale.js` turns arrow icons by their drawing (`scale:-1 1`) and → ← in translated words on a
+right-to-left page; `site/legal.css` lets the back label shorten before the header spills. `test:locale` checks each
+page type in Arabic at 1280 and 375, and that its arrow icons are turned.
+
+**Rule.** A language release is confirmed on the live site, in the browser, after the server-functions run whose log
+says the new catalog's count, not after the merge. Read a `workflow_run` deploy's checkout, not its label.
