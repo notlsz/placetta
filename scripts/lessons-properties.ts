@@ -3044,6 +3044,12 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("sales tax: a long line is read in under a second",
     ["a".repeat(200000), "law firm ".repeat(20000), "consult".repeat(40000), "律师".repeat(100000), "tutor ".repeat(40000) + "and data"],
     w => { const t0 = performance.now(); untaxedNeeds(w); servicesOnly(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
+  // 2026-12-10: that property failed CI at 1,018 ms on 200,000 Chinese characters, as the services one had the night
+  // before: the two readers read the whole line. They read its first 2,000 characters now, as kindOf does
+  forEvery("sales tax: a long line is read from its first 2,000 characters, in a tenth of the property's second, and is untaxed or not as its first words say",
+    [["律师事务所", "律师".repeat(100000)], ["Law firm", " and more".repeat(30000)], ["Tutoring center", " 家教".repeat(60000)], ["IT consulting", " x".repeat(100000)], ["会计师事务所", "，上海".repeat(60000)], ["Grocery store", " and deli".repeat(25000)]] as const,
+    ([first, tail]) => { const t0 = performance.now(), u = JSON.stringify(untaxedNeeds(first + tail)), s = servicesOnly(first + tail), ms = performance.now() - t0;
+      return (u === JSON.stringify(untaxedNeeds(first)) && s === servicesOnly(first) && ms < 100) || `${first}…: ${u} ${s}, ${first} alone ${JSON.stringify(untaxedNeeds(first))} ${servicesOnly(first)}; ${Math.round(ms)} ms`; });
 }
 
 // The same firms in the states of UNTAXED_STATES were told to get the state's sales tax registration, which each

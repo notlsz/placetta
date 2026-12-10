@@ -119,8 +119,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   form's mail address, read from its own PDF, so the specialist's paper filing becomes a route Odelia sends herself.
 
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
-  Known to renew and missing: City of San Gabriel business license, the fire protection system permit. The walk
-  prints the full list. Done: California retail furniture dealer's license
+  Known to renew and missing: City of San Gabriel business license. The walk prints the list for its seventeen
+  accounts; across the whole library 79 licences of kinds that usually renew carry no rule (2026-12-10: health permits
+  in San Francisco, San Mateo, Alameda and San Diego counties and San Antonio; business licences and tax certificates
+  in Las Vegas, Clark County, Henderson, Bellevue, Tampa, Miami, San Diego, Cupertino, Milpitas and Alhambra; the
+  states' alcohol licences), one a run. San José's fire protection system permit is a construction permit for the
+  build-out, not a licence that renews: off this list. Done: Nevada's state business license (2026-12-10, NRS
+  76.130(1): yearly, by the last day of the anniversary month, or with the annual list); California retail furniture dealer's license
   (2026-12-03, every two years, `renewsProof` on the form); Los Angeles County's public health permit (2026-12-05:
   "Every year by June 30", the county's own sentence on `renewsProof`, read with WebFetch because the host gives curl
   no connection); Orange County's food facility health permit (2026-12-06: yearly, on the county's payment page, "pay
@@ -249,6 +254,24 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-10, the fixing task, first run of the day (00:48 UTC): "Nightly flow walk failing" was open from the walk of
+  22:45 UTC on 2ff7810f5: `test:abroad`, 38 of 38 sign-ups abroad with "EIN" on Home. That was fixed at 67744d9 the
+  same night (2026-12-09, night, below); here on main the abroad walk passes 38 of 38 in a real browser, and the next nightly
+  walk closes the issue. No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313
+  plans, baseline met, nothing removed). 3 of 12 schedules late: the heartbeat 12.9 h, the watch and the log export
+  7.7 h each (the watch's two checks ran here; the heartbeat's cannot, see "Waiting on the founder"). Every suite of
+  the walk passed (sectors, agent at 3,328, lessons at 375 properties, home, smart, edges, invariants, jurisdictions,
+  accuracy, registry; 845 deno tests, the build, the leak check, test:seo at 203). The proof re-read: 2,475 sources,
+  2,319 found with curl today, 46 by WebFetch and 16 in a browser on their listed days, 94 not readable today and
+  carried on their last-seen day, one behind a not-found page (Texas's stormwater page, still); none lost, none set
+  back, 30 sentences' days moved forward. Nothing to fix. Widened: Nevada's state business license now carries its
+  renewal rule, from NRS 76.130(1) on the Legislature's own page (read by curl: "on the last day of the month in which
+  the anniversary date of issuance of the state business license occurs in each year"; a company that files an annual
+  list renews when it files the list). No one day follows from the approval alone, so Odelia asks for the date printed
+  on the license. Tried first and not done: San Gabriel's § 110.07 (a search still returns only the chapter's contents
+  page). The library holds 79 more licences of kinds that usually renew (health permits, business licences and tax
+  certificates, alcohol licences) with no rule read yet: named under open work. This session had no deno; it installs
+  from the npm registry (`npm install deno@2` in a folder outside the repo), and the functions' tests ran with it.
 - 2026-12-09, the fixing task (20:48 UTC): no watch or walk issue open, but the watch's coverage check failed here on
   main: San Francisco restaurants, tea shops, bars, bakeries and cafés listed one row fewer from an official page than
   recorded (14 for 15; a bar 17 for 18). GitHub had not started the hourly watch since 17:09, so no issue had opened
@@ -283,7 +306,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Home); on main as it stands after "Home offers the US filings only in the US" the same walk passes here, 38 of 38,
   so tonight's walk should close it. No widening:
   the first run did today's.
-  languages until the server translates what it says itself (open work). No widening: the first run did today's.
 - 2026-12-09, night: the walk failed at 2ff7810f5, the six starts on Home (licenses, permits, trademarks, patents, EIN
   and ITIN). `test:abroad`: 38 of 38 sign-ups abroad showed "EIN" on Home, the new start offered to every business; the
   trademark, patent, EIN and ITIN starts now go only to a business with a place in the US (`usBusiness`, src/start.ts),
