@@ -286,7 +286,9 @@ import { officialSource } from "./eval/official";
   eq(assembly("60-seat restaurant", SF, { today: "2027-06-01" }).p.apps.find(x => x.official === "sf-fire-assembly")?.abstain !== undefined, true, "past 90 days unread, the step abstains (fail closed)");
   for (const [where, a] of Object.entries(ASSEMBLY_AT)) eq(new RegExp(`\\b${a.people} (people )?or more\\b`).test(LIBRARY.find(f => f.id === a.form)?.proof?.quote ?? ""), true, `${where}: the count ${a.people} is the one its form's own quote states`);
   for (const [said, n] of [["60-seat diner", 60], ["seats 60", 60], ["seating for up to 120 people", 120], ["50-60 seats", 50], ["capacity of 1,200", 1200], ["可容纳60人的餐厅", 60], ["80個座位", 80], ["seating 40 inside, 60 seats outside", 40],
-    ["patio seating for 60", undefined], ["外摆60座", undefined], ["Pizza shop, 1500 sq ft", undefined], ["seats $60 each", undefined], ["Restaurant", undefined]] as const) eq(seatsSaid(said), n, `seats said: "${said}"`);
+    ["patio seating for 60", undefined], ["外摆60座", undefined], ["Pizza shop, 1500 sq ft", undefined], ["seats $60 each", undefined], ["Restaurant", undefined],
+    ["120席", 120], ["80석", 80], ["90 asientos", 90], ["80 couverts", 80], ["80 Sitzplätze", 80], ["80 coperti", 80], ["a 100-cover bistro", 100], ["Seats: 80", 80], ["max occupancy 120", 120], ["a 200-person venue", 200],
+    ["80 asientos en la terraza", undefined], ["seating for 4 tables", undefined], ["100 lugares de estacionamiento", undefined]] as const) eq(seatsSaid(said), n, `seats said: "${said}"`);
   const seatFact = (v: string) => [{ label: { en: "Seats" }, value: { en: v } }];
   eq([seatsFact(seatFact("80"), 1), seatsFact(seatFact("80"), 2), seatsFact(seatFact("30 inside, 50 outside"), 1), seatsFact([], 1)], [80, undefined, undefined, undefined], "the Seats fact counts for a business with one location, and only as a plain number");
   eq(readStart("Can you help me open a restaurant that seats 80 people with a full bar in San Francisco, CA")?.what, "80-seat restaurant serving alcohol", "a long first line keeps its seats");

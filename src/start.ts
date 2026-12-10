@@ -243,6 +243,17 @@ export function startTrademark(w: Workspace, o: { mark: string; kind: "words" | 
   return { ws: audit("agent", B("Prepared application", "准备申请"), app.name, same(`${c.filled}/${fields.length}`))(addApp(app)(w)), app: id, ...c };
 }
 
+/** Whether the business is in the United States, where the EIN, the ITIN and the USPTO's trademark and patent
+ *  applications are filed: any place on record there, or no place on record at all (the app's default). A business
+ *  whose every place is abroad (a tea shop in Macau, a restaurant in Shanghai) is offered none of them: they are US
+ *  filings, and a plan abroad names none (scripts/abroad-walk.mjs; main, 2026-12-09: "hold every license answer to the
+ *  place's country"). */
+export function usBusiness(w: Workspace): boolean {
+  const places = [...w.facts.filter(f => /storefront|address|location/i.test(f.label.en)).map(f => f.value.en), ...(w.stores ?? []).map(s => s.address)]
+    .map(p => (p ?? "").trim()).filter(p => p && !/•/.test(p));
+  return !places.length || places.some(p => (countryOf(p) ?? "US") === "US");
+}
+
 /** What a trademark's application says comes next, by where the owner is based (37 CFR 2.11). */
 export const TM_OWNER: Bi = B("You file it in your own USPTO account once it's ready.", "准备好后，由您用自己的 USPTO 账户提交。");
 export const TM_ATTORNEY: Bi = B("A US attorney must file it for an owner based outside the US: once you approve, it goes to your own attorney or one our team introduces.", "住所在美国境外的所有人，须由美国律师代为提交：经您批准后，交给您自己的律师或我们团队介绍的律师。");

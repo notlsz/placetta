@@ -144,16 +144,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- Hong Kong's Estate Agents Authority (2026-12-09): eaa.org.hk answered 404 on every page behind a notice on its home
-  page, "The EAA's website is currently under system maintenance. Services will be resumed at 04:00pm on 09 Dec 2026
-  (Wednesday)" (08:00 UTC). Its two rows (hk-eaa-company-licence, hk-eaa-statement-of-particulars) are carried on
-  2026-12-06, the day they were last read, and named in `KNOWN_MOVED`. The next re-read after that hour finds them at
-  the same address; take both off the list then (`test:lessons` fails until they are off).
 - The land review note for foreign-owned buyers (kind:us-cfius-land, added 2026-12-08) cited federalregister.gov, which
   answers a reader that isn't a person with a "Request Access" page: not read there. The same document (89 FR 88128)
   is on the Government Publishing Office's site, where the sentence was read on 2026-12-09, and the note cites that.
   A Federal Register rule is cited at govinfo.gov from now on (docs/LESSONS.md, 2026-12-09).
-- Three pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
+- One page answers "not found" and is named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
   found at its new address, one or two a run, and taken off the list. Open the site's home page first. Texas's
   stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
@@ -201,6 +196,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Renewal rules that can't be dated from the approval (San José's business tax, Irvine's business license, a Texas
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
+- Odelia's server function has 43 KB left under its 4.6 MB line (2026-12-09, after the patent row moved out of
+  `src/forms/registry.ts` and Europe's table packed). Move registry.ts's remaining 59 rows, a block a run, to data files that pack (import only
+  ../bi, on MUST_PACK in scripts/build-agent.mjs), measuring agent-run with `node scripts/function-size.mjs deno`
+  each time; `test:lessons` holds the count from rising.
+- What the server says in the 32 other languages (2026-12-09): the catalog no longer reads the server-only modules
+  (docs/LESSONS.md), so the 147 fixed lines Odelia's server sends (an approval's wording, a playbook's note, a run's
+  status) are shown in English there. Translate them on the server, where they are written, before they are sent,
+  and keep them out of the public catalog.
+
 ## Waiting on the founder
 
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
@@ -239,6 +243,45 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-09, the fixing task (20:48 UTC): no watch or walk issue open, but the watch's coverage check failed here on
+  main: San Francisco restaurants, tea shops, bars, bakeries and cafés listed one row fewer from an official page than
+  recorded (14 for 15; a bar 17 for 18). GitHub had not started the hourly watch since 17:09, so no issue had opened
+  (3 of 12 schedules late: the heartbeat 8.9 h, the watch and the log export 3.7 h each; their checks ran here). The
+  row left on purpose at 17:48, with "Seats decide the place of assembly permit", and its counts weren't lowered: the
+  mistake the food truck lesson named that morning, which had a rule and no check. Fixed: the five counts lowered,
+  each checked (a 120-seat restaurant still lists the permit), and `npm run test:jurisdictions` now runs the sweep
+  again with `--removed`, the plans made for the baseline's own day, so CI fails a change that takes a row out
+  without lowering its counts (pushed as 7430555, CI passed). The walk passed whole (sectors, agent, lessons, home,
+  smart, edges, invariants, jurisdictions at 483 places, 11 kinds, 5,313 plans; accuracy, registry, the deno tests,
+  the build, the leak check, test:seo). The proof re-read: 2,469 sources, 2,272 found with curl today, 46 by WebFetch
+  and 16 in a browser on their listed days, 135 not readable today and carried on their last-seen day (37 refused
+  with 403, 32 gave no connection, 16 timed out at the proxy), one behind a not-found page (Texas's stormwater page,
+  still). The reader called two sentences gone that hadn't left, both fixed in the reader with a property: Macau's
+  dance hall licence, whose page sets the sentence across two elements (found by curl now, gov.mo being reachable
+  today), and the French customs EORI page, standing behind the site's "Portail de secours" (carried on the 8th). The
+  Estate Agents Authority's site is back and both its rows read again: off `KNOWN_MOVED` and out of open work. Two
+  lessons. Found on the way to the push: the leak check failed on main's own build. The public catalog for the 35
+  languages (placetta.com/i18n/catalog.json) had carried 147 lines from the server-only modules since that deploy, 59
+  of them from the filing playbooks: what Odelia says and shows, none of her instructions, no tool, model or secret.
+  CI had passed because its build doesn't write the catalog. The catalog now leaves those modules out and
+  `test:leak` builds and checks it itself (a third lesson). Those 147 lines stay in English in the 32 other
+  languages until the server translates what it says itself (open work). Then CI: main had been red since 22:21
+  UTC, before this run's pushes, on the functions job (agent-run 171 bytes over its deploy line, from the provisional
+  patent row written in registry.ts), so nothing had deployed, the catalog fix included. The row moved to
+  src/forms/more-us.ts, which packs (with Europe's table packed by another push, 43 KB under the line now), with a
+  property that counts registry.ts's rows (a fourth lesson). Last, main went red again at 00:20 UTC on a
+  property new that evening, "services: a long line is read in under a second": 1,006 ms in CI for 200,000 Chinese
+  characters (0.18 s alone; each pattern's first pass over such text is slow late in a long process). The kind is now
+  read from a line's first 2,000 characters, with a property for the time and the answer (a fifth lesson). No widening:
+  the first run did today's.
+  languages until the server translates what it says itself (open work). No widening: the first run did today's.
+- 2026-12-09, night: the walk failed at 2ff7810f5, the six starts on Home (licenses, permits, trademarks, patents, EIN
+  and ITIN). `test:abroad`: 38 of 38 sign-ups abroad showed "EIN" on Home, the new start offered to every business; the
+  trademark, patent, EIN and ITIN starts now go only to a business with a place in the US (`usBusiness`, src/start.ts),
+  and the walk passes 38 of 38. `test:qa:sample`: /locale.js answered 404 on every Chinese flow, since the 35 languages
+  load it on every page and the walk's sample server didn't serve it; it now serves locale.js and i18n/ as
+  vite.config.ts does, and the Home and Settings flows have 0 findings (the "Never rule" step that failed once at 390 in
+  Chinese passed on the re-walk). docs/LESSONS.md, 2026-12-09, "the six's first night".
 - 2026-12-09, round 3 of the founder's UX pass (afternoon, ET): Odelia checked end to end. `test:bot` (25,069 checks),
   `test:turn`, `test:agent` (3,299), `test:crash` (every screen, the holidays too) and `test:lessons` passed; production
   answered all 2,819 requests of the last 24 hours with 1xx or 2xx, and the functions logged only pdf-lib's XFA notice
@@ -293,6 +336,58 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-09: a law firm, a consultant or a tutor in 13 more states gets no sales tax registration
+
+Indiana, Kansas, Maine, Michigan, Minnesota, Missouri, Nebraska, Nevada, North Dakota, Ohio, Rhode Island, Tennessee
+and Wisconsin issue their sales tax registration only to those who sell goods or a service they tax, and tax none of
+legal, consulting, accounting, real estate, financial planning, translation, tutoring or tax return work (each state's
+own page, read Dec 9, quoted at UNTAXED_STATES). A firm that sells only those services no longer gets the step there:
+744 lines in 20 cities, 11 service lines change in each of the 14 cities of those states, and only that step leaves;
+Chicago, Houston, Brooklyn, Los Angeles, Boston and Atlanta are unchanged. Not yet: the states whose one registration
+also opens the withholding account (Illinois, Arizona, South Carolina, Florida, Georgia, Massachusetts and more) still
+list it under its sales tax name, Connecticut and Iowa tax some of these services, and Oklahoma's and Wyoming's pages
+didn't settle it.
+
+### 2026-12-09: a law firm, a consultant or a tutor in Texas or New York gets no sales tax permit
+
+Every service firm's plan in Texas and New York carried the state's sales tax permit (AP-201, DTF-17), which neither
+state issues for a service it doesn't tax (Texas Pub. 96-259 and 94-127; New York TB-ST-175, read 2026-12-09). Measured
+on 28 service lines in Houston, Dallas, Brooklyn, Manhattan, Buffalo, Los Angeles and Chicago: a law firm, tax
+preparer, consultant, realtor, financial adviser, translator and tutor (13 lines, English and Chinese) now have no
+sales tax step in Texas or New York; an accounting office has none in New York and keeps Texas's; IT consulting,
+bookkeeping, payroll, staffing, insurance, interior design, janitorial, a bookstore and restaurant consulting keep
+both. Illinois's REG-1 is unchanged. A law firm, accountant or tax preparer named for its clients ("Gun shop
+accounting", "Restaurant law firm") no longer keeps California's seller's permit (20 of 20 accounting lines and 12 of 20
+law firm lines had it). 744 lines in five cities and 6,180 in three plan as before except 11 and 16 of them (law,
+consulting, real estate and tutoring lines) that lose the permit, and 4 that name goods ("Tutoring supply") and gain
+California's. Not yet: consulting for a shop or a restaurant keeps the permit wherever its clients' goods might be sold,
+as it does in California; other states' registrations were not checked.
+### 2026-12-09: a business in Rhode Island or South Carolina gets the sales tax step once
+
+Every plan in Rhode Island and South Carolina listed the state's sales tax registration twice: the library's (Rhode
+Island's retail sales permit, South Carolina's retail license and withholding account) and a "We'll confirm" row for
+the same Department beside it, in 2,976 of 2,976 test plans (744 lines in Providence, Warwick, Charleston and
+Columbia). Now each is listed once, and the jurisdiction sweep catches a state's registration listed twice when the
+same agency files both rows (22 failures on the tree before, none after). Every other state's plans are unchanged.
+Not yet: Puerto Rico and the other territories list no sales tax step at all.
+
+### 2026-12-09: a law firm's EIN application says legal services, not retail, and a marketing agency is no supermarket
+
+The forms Odelia fills (the IRS's SS-4 and the states' registrations) put every service firm down as a shop. Measured on
+84 service lines (law firms, accountants, consultants, salons, gyms, cleaners, tutors, insurance agents, in English and
+Chinese) in Houston, Brooklyn, Los Angeles, Chicago and Miami: the SS-4 said Retail on line 16 for 415 of 420 plans and
+"Retail goods" on line 17, New York's DOL-100 "Retail trade", and a 律师事务所's DTF-17 and REG-1 "Retail store". "Marketing
+agency" was read as a grocery: NAICS 445110 on Texas's, New York's, Illinois's two and Florida's forms (15 fields) and
+"Groceries" as what it sells (27 fields). Now each of 30 service kinds says its service: line 16 Other with its own
+words (Legal services, Accounting services, Nail salon) or Finance & insurance, line 17 what it sells, and the 2022 NAICS
+code of its industry with its title where the line says which (96 fields, 6 before and all of them 445110): 541110 for a
+law firm, 541211 for a CPA but none for "Accounting firm", 812113 for a nail salon, 713940 for a gym. 0 of 420 say
+Retail, 0 fields carry 445110 or "Groceries". The 16 goods lines beside them (a store, a brand, a supply house) fill
+every field as before, a store, importer, factory or app named for a service keeps its kind, and 6,180 and 744 ordinary
+lines plan as before (145 and 70 of them now say their service on the forms, none other changed). Not yet: Texas's
+AP-201 "principal type of business" and California's DE 1 industry choice aren't filled for a service, and a personal
+trainer has no NAICS code (a gym does).
 
 ### 2026-12-09: a pharmacy consultant, a bar's accountant or a 药房咨询公司 no longer gets its clients' licences
 

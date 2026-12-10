@@ -141,10 +141,17 @@ export function siteStrings(js, html) {
 
 const walk = (d) => readdirSync(d).flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
-export function buildCatalog(root = ROOT) {
+/** Modules that never ship to the browser (docs/SECURITY.md; the same list as scripts/leak-test.mjs SERVER_ONLY_PATH and
+ *  vite.config.ts SERVER_ONLY): Odelia's instructions, her tools, the run loop and the filing playbooks. The catalog is
+ *  a public file (placetta.com/i18n/catalog.json), so their strings are never read into it. Until 2026-12-09 every
+ *  file under src/ was, and 407 lines of them were published for six hours (docs/LESSONS.md). */
+export const SERVER_ONLY_PATH = /^src\/(live|harness|serverRun|held|localAgent|nextPath)\.ts$|^src\/(filingPlaybooks|server|prompt)\//;
+
+export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
   const all = [];
   for (const f of walk(join(root, "src"))) {
     if (!/\.tsx?$/.test(f) || /\.(test|spec)\.tsx?$|\.generated\.ts$|\/forms\/|\/site\/|\.d\.ts$/.test(f)) continue;
+    if (!serverToo && SERVER_ONLY_PATH.test(f.slice(root.length + 1).replace(/\\/g, "/"))) continue;
     all.push(...stringsIn(readFileSync(f, "utf8"), f.endsWith(".tsx")));
   }
   for (const page of ["index.html", "more.html", "about.html", "customers.html", "ai.html", "partners.html"]) {

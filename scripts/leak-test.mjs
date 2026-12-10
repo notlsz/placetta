@@ -124,6 +124,19 @@ for (const f of files) {
   for (const [name, re, real] of SECRETS) for (const m of body.matchAll(re)) if (!real || real(m)) fail(f, `possible ${name}`, redact(m[0]));
 }
 
+// The screens' catalog for the 32 other languages is a public file a build writes (site/i18n/catalog.json, served at
+// /i18n/catalog.json), and CI's build step doesn't write it: on 2026-12-09 it was published with 147 lines from the
+// server-only modules and this test, reading CI's dist/, passed. So the catalog is built here too, as a build would
+// write it, and held to the same markers, and no template in it may come from a server-only module alone.
+{
+  const { buildCatalog } = await import("./i18n-catalog.mjs");
+  const pub = buildCatalog(), withServer = buildCatalog(undefined, { serverToo: true });
+  const body = JSON.stringify(pub), name = "site/i18n/catalog.json (as a build writes it)";
+  for (const [m, from] of promptMarkers) if (body.includes(m)) fail(name, `prompt or playbook text from ${from}`, JSON.stringify(m.slice(0, 40)));
+  if (withServer.n <= pub.n) fail(name, "the catalog no longer leaves the server-only modules out", `${pub.n} templates with them left out, ${withServer.n} with them read`);
+  scanned++;
+}
+
 if (!scanned) { console.error("test:leak: nothing to scan."); process.exit(2); }
 console.log(`test:leak: ${scanned} files in ${roots.join(", ")}; ${promptMarkers.size} prompt and playbook markers, ${toolNames.length} tools, ${MODEL_IDS.length} model patterns, ${SECRETS.length} secret patterns.`);
 if (fails.length) {
