@@ -188,7 +188,8 @@ function offers() {
   return o;
 }
 /* The serif headings of /more.html and the customer stories wrap differently in the fallback face, so the text under
-   them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded on every width there. */
+   them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded there, on the info pages, and
+   on the landing at every width (its headline moved 3px on a phone when Newsreader arrived late). */
 const SERIF_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>`;
 /* The Chinese headline's own font files, preloaded: Noto Serif SC comes in about 100 slices by character
    (site/fonts/fonts.css unicode-range), so the browser finds the ones the headline needs only after it has the CSS and
@@ -203,7 +204,7 @@ const cjkPreload = (text, fam = "Noto Serif SC", w = 500) => {
   return [...files].sort().map(f => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}" crossorigin>`).join("\n");
 };
 const H1_ZH = (html) => /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
-const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
+const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin>`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
@@ -410,7 +411,7 @@ function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, ty
   let html = shellHead.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} | Placetta</title>`).replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "")
     + `<main class="lw">\n<article data-block="en" lang="en" data-title="${esc(title)} | Placetta" class="trust">\n<h1>${esc(title)}</h1>\n${enBody}\n</article>\n<article data-block="zh" lang="zh-CN" data-title="${esc(titleZh)} | 快哉" class="trust" hidden>\n<h1>${esc(titleZh)}</h1>\n${zhBody}\n</article>\n` + shellFoot;
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
+  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, extra: SERIF_PRELOAD, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
   put(file, html);
 }
 /* Who Placetta is, in the founder's words (Dec 4, 2026): the tagline, the mission and the manifesto, and the paragraph

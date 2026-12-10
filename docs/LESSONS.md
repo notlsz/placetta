@@ -8864,7 +8864,7 @@ with a header about 0.0001. The founder then asked for 0.0000.
 **The fix.** The sky is placed with `translate` (the same percentages: its box is the panel's height). `--top`'s
 fallback is the arithmetic the header and padding make, and the script writes the unrounded value, so it matches. Each
 hero line spans the lockup and is centred by `translate: -50%` from the row's middle, so its letters move and its box
-doesn't. Newsreader is preloaded on /customers, /more.html, /about.html and every story; the build reads which Noto
+doesn't. Newsreader is preloaded on /customers, /more.html, the info pages, every story and the landing at every width (its headline moved 3px on a phone when the face came late); the build reads which Noto
 Serif SC slices the Chinese headline's characters fall in and preloads those, for each script. The build writes the
 简 / 繁 switch into every page in the markup hant.js would make (scripts/hant.mjs `hantSwitches`), and hant.js wires
 what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.00000 on every page and width checked.
