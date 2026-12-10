@@ -416,6 +416,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: markets, mezcal bars and brewing gear
+
+Run for 512 lines in 10 cities, read for the account, the city's food steps, the alcohol test and the SS-4's kind: 222
+markets (mercado, mercadito, mercadinho; 14 markets named for a country or a people in Chinese), 50 meat and fish
+markets, 60 mezcalerías, tequilerías and pulquerías, and 180 businesses that sell a brewery's, winery's or distillery's
+equipment, packaging or labels, run tours of them or run a pub crawl; and 47 controls. 402 were wrong: 212 markets and
+50 meat or fish markets started no account or got no food step, the 60 bars started no account, 70 gear or tour
+businesses got a food licence and 40 an alcohol permit. Now a mercado is a grocery (a mercado de carnes a butcher, de
+mariscos a fishmonger), a country's market in Chinese a grocery, the three bars drinking places, and brewing gear,
+tours and crawls neither food nor alcohol. Measured: 0 of 512 wrong, the 47 controls' plans as before. This fixes two
+of the makers of alcohol run's open items ("Brewery equipment supplier", "Mezcalería"). Not fixed: "Brewery District
+apartments" still gets a food licence, as the place's name holds a food word; "Wine tours in Napa, CA" starts no
+account (no business word); 夜市摊位 starts no account; a food pantry gets no food step.
+
 ### 2026-12-10: meal prep and meal delivery
 
 Run for businesses that cook meals ahead to sell or deliver: 30 ways of saying it (meal prep, prepared and healthy

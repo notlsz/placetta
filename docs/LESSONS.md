@@ -8582,6 +8582,41 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Mercado mexicano" in Los Angeles got no food permit
+
+**What happened.** The bug hunt went on to markets, mezcal bars and what is sold to breweries, 512 lines in 10 cities.
+Of 222 markets (a mercado, mercadito or mercadinho in Spanish or Portuguese, and 14 markets named for a country or a
+people in Chinese, such as 韩国市场, 亚洲市场 or 墨西哥市场), 132 started no account (every Chinese one, "Mercadito latino",
+"Mercadinho brasileiro") and 80 were a shop with no food permit, so "Mercado mexicano en Los Angeles" got no health
+permit or plan check. 50 meat and fish markets (mercado de carnes, de mariscos, de pescados, de peixes) were all a shop
+with no food step or started no account. 60 mezcalerías, tequilerías and pulquerías started no account. And of 180
+businesses that sell a brewery's, winery's or distillery's equipment, packaging or labels, run tours of them or run a
+pub crawl, 70 got a restaurant's food licence and 40 the state's alcohol permit ("Pub crawl company in Austin, TX" got
+Texas's permit and TTB's dealer registration).
+
+**Why.** The grocery words (GROCERY_STORES, src/forms/registry.ts) held supermercado and mercearia but not the plain
+mercado, and in Chinese 菜市场 and 农贸市场 but no market named for whose food it sells; the drinking places held
+cervecería and cantina but not a bar named for mezcal, tequila or pulque. The food test's list of what only serves a
+food place (NOT_FOOD_PLACE) named a bakery's or a coffee shop's equipment but not a brewery's, and the alcohol test's
+list of what sells none (DRINKWARE, src/plan/preview.ts) named a brewery's tours but not its packaging or a pub crawl.
+
+**The fix.** A mercado, mercadito or mercadinho is a grocery, unless it is a flea, stock, job, property, financial or
+digital market, or a study or analysis of one; a mercado de carnes is a butcher and a mercado de mariscos, pescados or
+peixes a fishmonger. A market in Chinese named for a country, a region or a people (亚洲, 华人, 韩国 or 韓国, 墨西哥,
+清真, 生鲜, and others) is a grocery, unless market research, marketing, a market's share or a department follows it
+(中国市场营销, 韩国市场调查). A mezcalería, tequilería or pulquería is a drinking place. A brewery's, brewing, winery's,
+winemaking, distillery's or distilling equipment, packaging, labels or machines, a beer, wine or pub tour and a pub or
+bar crawl are no food place and pour nothing. Measured: of the 512 lines, 0 are wrong; 47 controls (a brewery, a brewpub
+in the Brewery District, a distillery with a tasting room, a supermercado, a taquería, a mercado de pulgas, Mercado
+Libre, 跳蚤市场, 人才市场, Japanese market research) get the same plan as before. "Mercado y carnicería" was a butcher and is
+now a grocery with a meat counter; both get the food steps.
+
+**Rules.**
+- A word for a market reads as food only with what follows it in mind: a mercado de pulgas or 中国市场营销 sells no food,
+  a mercado de carnes is a butcher's.
+- What a business sells to a food or drink maker, or the tour that visits one, is read out of both the food test and the
+  alcohol test, in the same words, so the two never disagree about the same line.
+
 ## 2026-12-10: "Meal prep company in Austin, TX" got no food permit
 
 **What happened.** The bug hunt went on to businesses that cook meals ahead to sell or deliver: 30 ways of saying it

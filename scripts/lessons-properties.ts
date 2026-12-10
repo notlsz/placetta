@@ -2483,6 +2483,55 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Markets, mezcal bars and brewing gear (bug hunt 2026-12-10, LESSONS ""Mercado mexicano" in Los Angeles got no food
+// permit"): a mercado, a mercadinho or a market named for its country in Chinese (韩国市场, 亚洲市场) got no food permit or
+// started no account, a mezcalería, tequilería or pulquería started no account, and a brewery equipment supplier, a
+// brewery tour company or a pub crawl got a restaurant's food licence or the state's alcohol permit.
+{
+  const MARKET = ["Mercado mexicano", "Mercado latino", "Mercado hispano", "Mercado salvadoreño", "Mercado guatemalteco", "Mercado La Esperanza", "Mercadito latino",
+    "Mercado y carnicería", "Mercado de frutas y verduras", "Mercadinho brasileiro", "Mercado brasileiro"];
+  const ZH = ["韩国市场", "亚洲市场", "墨西哥市场", "华人超级市场", "越南市场", "泰国市场", "印度市场", "菲律宾市场", "日本市场", "清真市场", "拉丁市场", "东方市场",
+    "韓國市場", "亞洲市場"];
+  const MEAT_FISH: [string, string][] = [["Mercado de carnes", "meat"], ["Mercadito de carne", "meat"], ["Mercado de mariscos", "fish"], ["Mercado de pescados", "fish"],
+    ["Mercadinho de peixes", "fish"]];
+  const POUR = ["Mezcalería", "Mezcaleria", "Tequilería", "Tequileria", "Pulquería", "Pulqueria"];
+  const GEAR = ["Brewery equipment supplier", "Brewery equipment company", "Brewing equipment manufacturer", "Winery equipment supplier", "Winemaking equipment store",
+    "Distillery equipment company", "Distilling equipment manufacturer", "Brewery packaging company", "Beer labels company", "Wine packaging company",
+    "Brewery tours company", "Brewery tours", "Winery tours", "Wine tours company", "Distillery tours", "Pub crawl company", "Bar crawl tours", "Beer tours company"];
+  const CITIES: [string, string][] = [["Austin, TX", "奥斯汀"], ["Houston, TX", "休斯顿"], ["Brooklyn, NY", "纽约"], ["Los Angeles, CA", "洛杉矶"], ["Chicago, IL", "芝加哥"],
+    ["Miami, FL", "迈阿密"], ["Seattle, WA", "西雅图"], ["Denver, CO", ""], ["Boston, MA", "波士顿"], ["Phoenix, AZ", ""]];
+  const at = (ws: string[], word: string) => ws.flatMap(w => CITIES.map(([c]) => `${w} ${word} ${c}`));
+  const zh = ZH.flatMap(w => CITIES.filter(([, z]) => z).map(([, z]) => `在${z}开一家${w}`));
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  // a food step: one a restaurant or a grocery store in the same city gets and a clothing store doesn't (a grocery in New
+  // York City gets the state's Article 28 licence, a restaurant the city's food service permit)
+  const FOOD = new Map<string, Set<string>>();
+  const foodIn = (where: string) => { if (!FOOD.has(where)) { const shop = new Set(ids(`Clothing store in ${where}`));
+    FOOD.set(where, new Set([...ids(`Restaurant in ${where}`), ...ids(`Grocery store in ${where}`)].filter(i => !shop.has(i)))); } return FOOD.get(where)!; };
+  forEvery("markets: a mercado or mercadinho in Spanish or Portuguese, or a market named for its country or people in Chinese, in any of 10 cities, starts an account, is a grocery on the SS-4 and gets the city's food steps",
+    [...at(MARKET, "en"), ...zh], l => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what).key, food = foodIn(s.where);
+      return (k === "grocery" && ids(l).some(i => food.has(i))) || `${l}: ${k} ${ids(l).filter(i => food.has(i)).join(" ")}`; });
+  forEvery("markets: a mercado de carnes is a butcher and a mercado de mariscos, de pescados or de peixes a fishmonger, with the city's food steps",
+    MEAT_FISH.flatMap(([w, k]) => at([w], "en").map(l => [l, k] as const)), ([l, want]) => { const s = readStart(l); if (!s) return `${l}: no account`;
+      const k = kindOf(s.what).key, food = foodIn(s.where); return (k === want && ids(l).some(i => food.has(i))) || `${l}: ${k}`; });
+  forEvery("markets: a mezcalería, a tequilería or a pulquería, with its accent or without, starts an account, pours alcohol and is a bar with the city's food steps",
+    at(POUR, "en"), l => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what).key, food = foodIn(s.where);
+      return (k === "bar" && sellsAlcohol(s.what) && ids(l).some(i => food.has(i))) || `${l}: ${k} ${sellsAlcohol(s.what)}`; });
+  forEvery("markets: a business that sells a brewery's, winery's or distillery's equipment, packaging or labels, or runs tours of them or a pub or bar crawl, gets no food step and pours no alcohol",
+    at(GEAR, "in"), l => { const s = readStart(l); if (!s) return `${l}: no account`; const food = foodIn(s.where), got = ids(l).filter(i => food.has(i));
+      return (!got.length && !sellsAlcohol(s.what)) || `${l}: ${got.join(" ")} ${sellsAlcohol(s.what) ? "alcohol" : ""}`; });
+  forEvery("markets: a flea, stock, job, property or digital market, a study or analysis of a market (in Spanish, Portuguese, Chinese or Japanese), and Mercado Libre are no grocery and get no food step",
+    ["Mercado de pulgas en Houston, TX", "Mercado de valores firm in Miami, FL", "Estudio de mercado en Miami, FL", "Agencia de investigación de mercado en Miami, FL",
+      "Mercado Libre seller in Miami, FL", "Mercado financiero firm in Miami, FL", "Consultoria de mercado imobiliário em Newark, NJ", "Mercado digital agency in Miami, FL",
+      "Pesquisa de mercado empresa em Newark, NJ", "Análisis de mercado en Houston, TX", "Mercado de trabajo agencia en Houston, TX", "在纽约开一家中国市场营销公司",
+      "在纽约开一家韩国市场调查公司", "在纽约开一家中国市场咨询公司", "在纽约开一家日本市场分析公司", "在纽约开一家跳蚤市场", "在纽约开一家人才市场"],
+    l => { const s = readStart(l); if (!s) return true; const k = kindOf(s.what).key, food = foodIn(s.where), got = ids(l).filter(i => food.has(i));
+      return (k !== "grocery" && !got.length) || `${l}: ${k} ${got.join(" ")}`; });
+  forEvery("markets: a brewery, a brewpub, a winery, a distillery with a tasting room, a brewery that gives tours and a taquería beside a mercado still pour or serve as before",
+    ["Brewery with tours in Denver, CO", "Brewpub in the Brewery District, Columbus, OH", "Distillery and tasting room in Austin, TX", "Mercado mexicano y taquería en Los Angeles, CA",
+      "Brewery and taproom in Austin, TX"], l => { const s = readStart(l); if (!s) return `${l}: no account`; const food = foodIn(s.where);
+      return ids(l).some(i => food.has(i)) || `${l}: no food step`; });
+}
 // Meal prep (bug hunt 2026-12-10, LESSONS ""Meal prep company in Austin, TX" got no food permit"): a business that
 // cooks meals ahead to sell or deliver got no food permit, food manager or plan review, went on the SS-4 as a retail
 // store, and "Prepared meals delivery", "Comidas preparadas", 备餐公司 or 도시락 가게 started no account.

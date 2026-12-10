@@ -307,9 +307,11 @@ const ALCOHOL = new RegExp(`${ALCOHOL_WORDS.source}|${POURS.source}|${LIQUOR_STO
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;
 /** Goods for drinking, and the furniture and tours a drinking word names, which sell no alcohol: a wine rack, wine glass,
  *  cocktail shaker or homebrew supply store, "taproom furniture", a wine tour (until 2026-12-09 each got a state alcohol
- *  license and an alcohol dealer registration). Read out before the alcohol words, so a wine bar that also sells glasses
+ *  license and an alcohol dealer registration), a pub or bar crawl, whose bars pour, and a brewery's, winery's or
+ *  distillery's packaging or machines (until 2026-12-10 a "Pub crawl company in Austin, TX" and a "Brewery packaging
+ *  company" got the state's alcohol permit). Read out before the alcohol words, so a wine bar that also sells glasses
  *  still pours. */
-const DRINKWARE = /\b(?:wine|beer|cocktail|bar|whiske?y|liquor|spirits?|sake|taproom|saloon|pub|brewery)\s+(?:racks?|glass(?:es|ware)?|stemware|shakers?|stools?|cabinets?|carts?|furniture|tables?|signs?|openers?|fridges?|chillers?|decanters?|aerators?|labels?|accessories|tours?)\b|\b(?:wine|beer|cider|mead)[- ]?(?:making|brewing) (?:kits?|suppl(?:y|ies)|equipment)\b|\b(?:cocktail|bar|taproom|saloon|pub|brewery) (?:suppl(?:y|ies)|equipment|tools)\b|\bhome ?brew(?:ing)? (?:suppl(?:y|ies)|shops?|stores?|equipment|kits?)\b/gi;
+const DRINKWARE = /\b(?:wine|beer|cocktail|bar|whiske?y|liquor|spirits?|sake|taproom|saloon|pub|brewery|brewing|winery|winemaking|distillery|distilling)\s+(?:packaging|containers?|equipment|machines?|machinery|racks?|glass(?:es|ware)?|stemware|shakers?|stools?|cabinets?|carts?|furniture|tables?|signs?|openers?|fridges?|chillers?|decanters?|aerators?|labels?|accessories|tours?|crawls?)\b|\b(?:wine|beer|cider|mead)[- ]?(?:making|brewing) (?:kits?|suppl(?:y|ies)|equipment)\b|\b(?:cocktail|bar|taproom|saloon|pub|brewery) (?:suppl(?:y|ies)|equipment|tools)\b|\bhome ?brew(?:ing)? (?:suppl(?:y|ies)|shops?|stores?|equipment|kits?)\b/gi;
 // a firm that serves a bar or a brewery pours nothing itself: "Bar accounting", "Brewery law firm" (ownWords)
 // and a kombucha, root beer or coffee brewery brews no alcohol (notAMaker, src/forms/sectors.ts): until 2026-12-10 each got
 // Texas's alcohol permit and TTB's dealer registration
