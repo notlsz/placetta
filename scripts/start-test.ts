@@ -111,8 +111,12 @@ console.log("\nTrademark");
   // a US town named for a country is in the US, and an address read as no country isn't taken for the US (bug hunt, Dec 9)
   const at = (address: string) => { const x = ws(); x.stores = []; x.facts = x.facts.filter(f => !/address|storefront|location/i.test(f.label.en)); x.facts.push({ id: "f-addr", group: "business", label: { en: "Mailing address", zh: "邮寄地址" }, value: { en: address, zh: address } } as never); const r = startTrademark(x, { mark: "Moonleaf", kind: "words", goods: "Tea" })!; return r.ws.apps.find(a => a.id === r.app)!; };
   for (const a of ["12 River Ave, Holland, MI 49423", "1 Elm St, Lebanon, PA 17042", "100 Main St, Mexico, MO 65265", "8 Harbor Dr, Panama City, FL 32401"]) ok(at(a).next === TM_OWNER && !at(a).specialist, `${a}: an owner based in the US files it themselves`, at(a).next?.en);
+  // Seoul in Korean was read as no country until the open places database (docs/PLACES.md, 2026-12-10): it is Korea now,
+  // so a US attorney files it; an address that still reads as no country says who files either way
   const kr = at("서울특별시 강남구 테헤란로 152");
-  ok(kr.next === TM_EITHER && !kr.specialist, "an address read as no country says who files either way, never that the owner files it", kr.next?.en);
+  ok(kr.next === TM_ATTORNEY && kr.specialist === TM_ATTORNEY, "an address in Seoul, in Korean, is abroad: a US attorney files it", kr.next?.en);
+  const none = at("Room 1203, Tower B, 88 Harbour Road");
+  ok(none.next === TM_EITHER && !none.specialist, "an address read as no country says who files either way, never that the owner files it", none.next?.en);
   const pk = startPatent((() => { const x = ws(); x.stores = []; x.facts = x.facts.filter(f => !/address|storefront|location/i.test(f.label.en)); x.facts.push({ id: "f-addr", group: "business", label: { en: "Mailing address", zh: "邮寄地址" }, value: { en: "152 Teheran-ro, Gangnam-gu, Seoul 06236", zh: "152 Teheran-ro, Gangnam-gu, Seoul 06236" } } as never); return x; })(), { title: "Tea press", entity: "small" }, TODAY)!;
   ok(val(pk.ws, pk.app, "corr_country")?.value !== "United States", "a Seoul address isn't written as the United States on the patent cover sheet", val(pk.ws, pk.app, "corr_country"));
   ok(startTrademark(ws(), { mark: "  ", kind: "words", goods: "x" }) === null, "no mark, nothing started");
