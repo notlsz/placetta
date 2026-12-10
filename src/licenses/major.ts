@@ -22,6 +22,13 @@ export type MajorLicense = {
   cite?: string;
   /** The words a question uses for it. */
   asks: RegExp;
+  /** What Odelia does, when it isn't "I prepare the application": a patent's application is the inventor's to write
+   *  and file (35 U.S.C. 33), so its answer and its job say what she does instead. */
+  tail?: Bi;
+  job?: { steps: string[]; done: string[]; handled_by: string };
+  /** The library form Odelia fills for it, when its job has one (a provisional's cover sheet). An entry with a job and
+   *  no form has nothing for her to prepare: she tracks its dates and fees. */
+  form?: string;
 };
 
 const R = "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current";
@@ -269,7 +276,7 @@ export const MAJOR: MajorLicense[] = [
   // we can all do"). Who may file comes first: an inventor may file their own, a company must use a practitioner.
   // Placetta never writes a patent application (35 U.S.C. 33): src/forms/registry.ts, uspto-provisional.
   { id: "us-patent", country: "US", short: "US patent application", name: B("Patent application (USPTO)", "美国专利申请（美国专利商标局）"),
-    who: B("An inventor may file and prosecute their own application. A company applying in its own name must be represented by a registered patent attorney or agent.", "发明人可以自行提交并办理自己的申请。以公司名义申请的，必须由在 USPTO 注册的专利律师或专利代理人代理。"),
+    who: B("A company applying in its own name must be represented by a registered patent attorney or agent.", "以公司名义申请的，必须由在 USPTO 注册的专利律师或专利代理人代理。"),
     agency: B("United States Patent and Trademark Office (USPTO)", "美国专利商标局（USPTO）"), url: "https://www.uspto.gov/patents/basics/apply/provisional-application",
     proof: { quote: "An applicant who is a juristic entity must be represented by a patent practitioner.", read: "https://www.uspto.gov/web/offices/pac/mpep/s401.html" },
     more: [
@@ -277,8 +284,68 @@ export const MAJOR: MajorLicense[] = [
       { text: B("The usual first filing is a provisional application: it needs no formal claims, isn't examined, and holds its filing date for 12 months, which can't be extended.", "通常的第一步是临时申请：无需正式的权利要求，不进行审查，申请日保留 12 个月，且不可延长。"), proof: { quote: "The 12-month pendency period cannot be extended.", read: "https://www.uspto.gov/patents/basics/apply/provisional-application" } },
       { text: B("Its filing fee is $325, or $130 for a small entity and $65 for a micro entity.", "其申请费为 325 美元；小实体 130 美元，微实体 65 美元。"), proof: { quote: "Provisional application filing fee 325.00 130.00 65.00", read: "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule" } },
     ],
-    notYet: B("Not verified here yet: the nonprovisional application's parts and fees, design and plant patents, and filing abroad.", "这里尚未核实：正式（非临时）申请的组成部分和费用、外观设计与植物专利，以及在境外申请。"),
-    cite: "37 CFR 1.31", asks: /\bpatent(?:s|ed|ing)?\b(?!\s+(?:and|&)\s+trademark)|专利(?!商标)|專利(?!商標)/i },
+    notYet: B("Not verified here yet: plant patents, the fees that keep a granted patent in force, and filing abroad.", "这里尚未核实：植物专利、专利授权后维持有效的费用，以及在境外申请。"),
+    tail: B("I can fill the provisional's cover sheet from what you tell me and track its 12 months. I don't write or file patent applications: the inventor files in their own name, and a company needs a registered patent attorney or agent. I am not a lawyer.",
+      "我可以根据您告诉我的内容填写临时申请的封面页，并跟踪它的 12 个月期限。我不撰写、也不提交专利申请：由发明人以本人名义提交；以公司名义申请的，须由注册专利律师或专利代理人代理。我不是律师。"),
+    job: {
+      steps: ["Confirm who files: the inventor, in their own name; a company applying in its own name needs a registered patent attorney or agent (37 CFR 1.31)",
+        "Fill the provisional's cover sheet (Form PTO/SB/16) from what the inventor says; never write or edit the description, the claims or the drawings (35 U.S.C. 33)",
+        "Put the cover sheet up for the inventor's approval", "The inventor files it on the USPTO's Patent Center with the description and any drawings",
+        "Record the filing date, and put the nonprovisional's last day, 12 months later, on the business's dates"],
+      done: ["Who files is confirmed against 37 CFR 1.31", "The cover sheet holds only what the inventor gave", "The inventor approved the cover sheet", "The filing date and the 12-month deadline are recorded"],
+      handled_by: "Odelia fills the cover sheet and tracks the 12 months; the inventor files",
+    },
+    form: "uspto-provisional", cite: "37 CFR 1.31", asks: /(?<!design\s)\bpatent(?:s|ed|ing)?\b(?!\s+(?:and|&)\s+trademark)|(?<!外观设计|外觀設計|外观|外觀)专利(?!商标)|(?<!外观设计|外觀設計|外观|外觀)專利(?!商標)/i },
+  // The application the USPTO examines, read 2026-12-09 on its own pages and fee schedule: the inventor's or a registered
+  // practitioner's to write and file; Odelia lays out its deadline and fees and tracks them.
+  { id: "us-patent-nonprovisional", country: "US", short: "Nonprovisional patent application", name: B("Nonprovisional (utility) patent application (USPTO)", "正式（非临时）发明专利申请（美国专利商标局）"),
+    who: B("The application the USPTO examines. To keep a provisional's filing date, it must be filed within the provisional's 12 months.", "这是 USPTO 进行审查的申请。要保留临时申请的申请日，须在临时申请的 12 个月内提交。"),
+    agency: B("United States Patent and Trademark Office (USPTO)", "美国专利商标局（USPTO）"), url: "https://www.uspto.gov/patents/basics/apply/utility-patent",
+    proof: { quote: "must file a corresponding nonprovisional application for patent (nonprovisional application) during the 12-month pendency period of the provisional application", read: "https://www.uspto.gov/patents/basics/apply/provisional-application" },
+    more: [
+      { text: B("It needs a specification with a description and at least one claim, drawings where they're needed, and an oath or declaration.", "它须包括说明书（含说明和至少一项权利要求）、必要时的附图，以及誓言或声明。"), proof: { quote: "must include a specification, including a description and a claim or claims; drawings, when necessary; an oath or declaration", read: "https://www.uspto.gov/patents/basics/apply/utility-patent" } },
+      { text: B("Its basic filing fee is $350, or $140 for a small entity and $70 for a micro entity.", "其基本申请费为 350 美元；小实体 140 美元，微实体 70 美元。"), proof: { quote: "Basic filing fee - Utility (paper filing also requires non-electronic filing fee under 1.16(t)) 350.00 140.00 70.00", read: "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule" } },
+      { text: B("A small entity filing online pays $70 instead.", "小实体在线提交的，改为 70 美元。"), proof: { quote: "Basic filing fee - Utility (electronic filing for small entities) n/a 70.00 n/a", read: "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule" } },
+      { text: B("The search fee is $770, or $308 for a small entity and $154 for a micro entity.", "检索费为 770 美元；小实体 308 美元，微实体 154 美元。"), proof: { quote: "Utility search fee 770.00 308.00 154.00", read: "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule" } },
+      { text: B("The examination fee is $880, or $352 for a small entity and $176 for a micro entity.", "审查费为 880 美元；小实体 352 美元，微实体 176 美元。"), proof: { quote: "Utility examination fee 880.00 352.00 176.00", read: "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule" } },
+      { text: B("A specification not filed as a DOCX file adds $430, or $172 for a small entity and $86 for a micro entity.", "说明书不以 DOCX 格式提交的，另加 430 美元；小实体 172 美元，微实体 86 美元。"), proof: { quote: "The current non-DOCX surcharge is $430, which is reduced to $172 for small entity applicants and $86 for micro entity applicants.", read: "https://www.uspto.gov/patents/basics/apply/utility-patent" } },
+    ],
+    tail: B("I track its deadline and its fees. I don't write or file patent applications: the description and the claims are the inventor's, or a registered patent attorney's or agent's, to write, and they file it. I am not a lawyer.",
+      "我负责跟踪它的期限和费用。我不撰写、也不提交专利申请：说明书和权利要求由发明人或注册专利律师、专利代理人撰写，并由他们提交。我不是律师。"),
+    job: {
+      steps: ["Confirm who files: the inventor in their own name, or a registered patent attorney or agent; a company applying in its own name needs one (37 CFR 1.31)",
+        "Put the last day to file, 12 months after the provisional, on the business's dates, with reminders before it",
+        "Lay out the filing, search and examination fees for the entity's size, from the USPTO's fee schedule",
+        "Never write or edit the description, the claims or the drawings (35 U.S.C. 33)",
+        "Record the filing date and the application number the inventor or their practitioner gives"],
+      done: ["Who files is confirmed against 37 CFR 1.31", "The deadline is on the business's dates", "The fees are the schedule's for the entity's size", "The filing is recorded"],
+      handled_by: "The inventor or a registered practitioner writes and files it; Odelia tracks the deadline and the fees",
+    },
+    cite: "37 CFR 1.16", asks: /(?<!design\s)\bpatent(?:s|ed|ing)?\b(?!\s+(?:and|&)\s+trademark)|(?<!外观设计|外觀設計|外观|外觀)专利(?!商标)|(?<!外观设计|外觀設計|外观|外觀)專利(?!商標)|non-?provisional|正式专利申请|正式專利申請/i },
+  // A design patent: how an article looks. No provisional, one claim, its own fees (read 2026-12-09).
+  { id: "us-design-patent", country: "US", short: "US design patent application", name: B("Design patent application (USPTO)", "外观设计专利申请（美国专利商标局）"),
+    who: B("Whoever invents a new, original and ornamental design for an article of manufacture.", "为制品发明新颖、原创且具装饰性外观设计的人。"),
+    agency: B("United States Patent and Trademark Office (USPTO)", "美国专利商标局（USPTO）"), url: "https://www.uspto.gov/patents/basics/apply/design-patent",
+    proof: { quote: "The patent law provides for the granting of design patents to whomever invents any new, original and ornamental design for an article of manufacture.", read: "https://www.uspto.gov/patents/basics/apply/design-patent" },
+    more: [
+      { text: B("Its application has a single claim.", "其申请只能有一项权利要求。"), proof: { quote: "A design patent application must only include a single claim", read: "https://www.uspto.gov/patents/basics/apply/design-patent" } },
+      { text: B("There is no provisional application for a design.", "外观设计不能提交临时申请。"), proof: { quote: "Provisional applications for patent may not be filed for design inventions.", read: "https://www.uspto.gov/patents/basics/apply/provisional-application" } },
+      { text: B("Its filing fee is $300, or $120 for a small entity and $60 for a micro entity.", "其申请费为 300 美元；小实体 120 美元，微实体 60 美元。"), proof: { quote: "Basic filing fee - Design 300.00 120.00 60.00", read: "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule" } },
+      { text: B("The search fee is $300, or $120 for a small entity and $60 for a micro entity.", "检索费为 300 美元；小实体 120 美元，微实体 60 美元。"), proof: { quote: "Design search fee or Design CPA search fee 300.00 120.00 60.00", read: "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule" } },
+      { text: B("The examination fee is $700, or $280 for a small entity and $140 for a micro entity.", "审查费为 700 美元；小实体 280 美元，微实体 140 美元。"), proof: { quote: "Design examination fee or Design CPA examination fee 700.00 280.00 140.00", read: "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule" } },
+    ],
+    notYet: B("Not verified here yet: filing a design abroad.", "这里尚未核实：在境外申请外观设计。"),
+    tail: B("I track its dates and fees. I don't draw, write or file patent applications: the inventor files the design application in their own name, and a company needs a registered patent attorney or agent. I am not a lawyer.",
+      "我负责跟踪它的日期和费用。我不绘制、不撰写、也不提交专利申请：外观设计申请由发明人以本人名义提交；以公司名义申请的，须由注册专利律师或专利代理人代理。我不是律师。"),
+    job: {
+      steps: ["Confirm who files: the inventor, in their own name; a company applying in its own name needs a registered patent attorney or agent (37 CFR 1.31)",
+        "Lay out the filing, search and examination fees for the entity's size, from the USPTO's fee schedule",
+        "Never draw, write or edit the drawings, the description or the claim (35 U.S.C. 33)",
+        "Record the filing date and the application number the inventor or their practitioner gives, and track the USPTO's replies"],
+      done: ["Who files is confirmed against 37 CFR 1.31", "The fees are the schedule's for the entity's size", "The filing is recorded"],
+      handled_by: "The inventor or a registered practitioner files it; Odelia tracks the dates and the fees",
+    },
+    cite: "USPTO design patent guide", asks: /design patents?|外观设计专利|外觀設計專利|外观专利|外觀專利/i },
   { id: "us-incorporation", country: "US", short: "US incorporation (forming a company)", name: B("Forming a company in the United States (state registration)", "在美国成立公司（州级登记）"),
     who: B("An LLC, corporation, partnership or nonprofit. A company is formed with a state, not with the federal government, and registers in each state where it does business.", "有限责任公司、股份公司、合伙企业或非营利机构。在美国，公司是向州政府而不是联邦政府登记成立的，并须在每个开展业务的州办理登记。"),
     agency: B("Secretary of State (or its equivalent) of the state chosen", "所选州的州务卿办公室（或同类机构）"), url: "https://www.sba.gov/business-guide/launch-your-business/register-your-business",

@@ -49,6 +49,7 @@ import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./
 import { connectAsk, openIntegrations, Settings } from "./Settings";
 import { showPlace } from "./showPlace";
 import { navAsk, placeName, plainZh } from "./appPlaces";
+import { firstAsk } from "./storeAsk";
 import { Stores } from "./Stores";
 import { WorkPage } from "./Work";
 import { ReplayDrawer } from "./Watch";
@@ -842,13 +843,21 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         : (zh ? "已准备续期，沿用上次的答案。请核对后批准。" : "Renewal prepared with last time's answers. Check what changed, then approve."));
       return;
     }
+    // A store tool whose job starts with a question: the question, at once, and her answers go to Odelia with the job
+    // (src/storeAsk.ts firstAsk). Only in an account, where the chat's history goes with the next run.
+    const first = cloud && modelRef.current && !busyRef.current ? firstAsk(q, wsRef.current.stores ?? [], lang === "zh") : null;
+    if (first) {
+      pushTurn(q, { text: [first.say], asks: first.asks });
+      history.current.push({ role: "user", content: q }, { role: "assistant", content: lang === "zh" ? first.say.zh : first.say.en });
+      return;
+    }
     if (busyRef.current) {
       // In an account she starts it now, beside the job she's on (up to three at once); otherwise it waits its turn.
       if (cloud && !api.PREVIEW && modelRef.current) { void alongsideRef.current(q); return; }
       setQueued(l => [...l, { id: String(nid()), text: q }]); say(lang === "zh" ? "已排队，当前任务完成后开始。" : "Queued. Odelia starts it when she finishes the current job."); return;
     }
     run({ text: q }, q, voice);
-  }, [run, say, lang, cloud, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [run, say, lang, cloud, plan, pushTurn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const voiceRef = useRef<(v: Said, shown: string) => void>(() => undefined);
   askRef.current = ask;   // an @mention of Odelia in a comment (Team review)
 

@@ -3,7 +3,7 @@ import { B, same, type Bi } from "./bi";
 import { audit, isBlank } from "./core";
 import { formById } from "./forms/registry";
 import { routeOf } from "./approvalRoute";
-import { ownerOnly, paymentOf, signPath, siteOf, SIGN_WHY, type SignPath } from "./forms/esign";
+import { ownerOnly, paymentOf, signPath, siteOf, SIGN_WHY, tapWhy, type SignPath } from "./forms/esign";
 import { detectInjection } from "./security/detect";
 import { takesRenewal } from "./renewCarry";
 import { preflight } from "./smart";
@@ -243,7 +243,7 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
     if (!ownerLater.length && (pre || contractor || !(ag.row?.owner ?? []).length)) passed.push("signature");
     else if (!ownerLater.length) needs.push({ kind: "wet", why: B("Your signature from the signup session isn't on file for it. Sign it once and Placetta carries on.", "注册时的签名尚未存档。签署一次后快哉即可继续。") });
   } else {
-    if (sign === "tap") needs.push({ kind: "law", why: SIGN_WHY.tap });
+    if (sign === "tap") needs.push({ kind: "law", why: tapWhy(form) });
     if (sign === "wet" || route === "faxSigned" || route === "emailSigned" || route === "kitReturn") { if (!needs.some(n => n.kind === "wet")) needs.push({ kind: "wet", why: SIGN_WHY.wet }); }
     if (sign === "adopted" || sign === "none") passed.push("signature");
   }

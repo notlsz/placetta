@@ -76,10 +76,12 @@ import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
 import { instantLane, preloadGazetteer } from "./agent.js";
+import { jobCarries, renewalNews, renewalStuck, stillWaiting } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
 import { storageName } from "../../../src/storageKey.ts";
+import { workspaceToday } from "../../../src/localDay.ts";
 
 type Workspace = ReturnType<typeof normalizeState>;
 type Patch = (w: Workspace) => Workspace;
@@ -1040,6 +1042,7 @@ export async function work(runId: string, token: string | null, ticket: string |
       if (failed && run.channel === "email") await mailBack(run, SAY.failed[run.lang], []).catch((x) => console.error("mail back", String(x).slice(0, 120)));
       if (failed && CHATS.has(run.channel ?? "")) await chatBack(run, SAY.failed[run.lang], []).catch(() => undefined);
       if (failed && counting) bg(toolCounts(runId, counting));
+      if (failed) await renewalFailed(run, cur).catch((x) => console.error("renewal failed", String(x).slice(0, 120)));
     }
   } finally {
     clearInterval(watchStop); clearTimeout(flushT); await flushing;
@@ -1273,6 +1276,39 @@ async function textInstead(run: Run, ids: string[], title: { en: string; zh: str
   if (rows.length) await admin.from("odelia_outbox").upsert(rows, { onConflict: "user_id,dedupe", ignoreDuplicates: true });
 }
 
+/** The renewal this run was started for by the monitor (its claim in routine_runs carries the run), or null. */
+async function renewalOf(run: Run): Promise<{ key: string; expires: string } | null> {
+  if (run.kind !== "watch" || !run.title) return null;
+  const { data } = await admin.from("routine_runs").select("routine_id, day").eq("workspace_id", run.workspace_id).eq("run_id", run.id).like("routine_id", "renewal:%").limit(1);
+  return data?.[0] ? { key: String(data[0].routine_id), expires: String(data[0].day).slice(0, 10) } : null;
+}
+/** How each owner who isn't skipped hears about finished work: by email, or by text when they asked for that. */
+async function ownersBy(run: Run, w: Workspace | undefined, owners: { user_id: string }[], skip = new Set<string>()): Promise<{ emails: string[]; texts: string[] }> {
+  const emails: string[] = [], texts: string[] = [];
+  for (const o of owners) {
+    if (skip.has(o.user_id)) continue;
+    // how each owner asked to be reached (src/recall.ts): never by email when they said so; by text when they asked
+    if (!mayEmail(w, o.user_id)) { if (wantsTexts(w, o.user_id)) texts.push(o.user_id); continue; }
+    const { data } = await admin.auth.admin.getUserById(o.user_id); if (data?.user?.email && data.user.email_confirmed_at) emails.push(data.user.email);
+  }
+  return { emails, texts };
+}
+/** A renewal's run that failed: its claim is given back, so the monitor starts it again tomorrow, unless its job is
+ *  already hers to pick up. After three failures the owner hears it (src/renewalNews.ts renewalStuck). */
+async function renewalFailed(run: Run, w: Workspace) {
+  const rn = await renewalOf(run);
+  if (!rn || jobCarries((w as { jobs?: unknown }).jobs, run.id)) return;
+  const { count } = await admin.from("agent_runs").select("id", { count: "exact", head: true }).eq("workspace_id", run.workspace_id).eq("kind", "watch").eq("status", "failed").eq("title->>en", run.title!.en);
+  const stuck = renewalStuck(run.title!, rn.expires, count ?? 1);
+  if (!stuck) { await admin.from("routine_runs").delete().eq("workspace_id", run.workspace_id).eq("run_id", run.id).eq("routine_id", rn.key); return; }
+  const { data: fresh } = await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "renewal", title: stuck.title, body: stuck.body, dedupe: `renewal-stuck:${rn.key}:${rn.expires}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true }).select("dedupe");
+  if (!fresh?.length) return;
+  const { data: owners } = await admin.from("workspace_members").select("user_id").eq("workspace_id", run.workspace_id).eq("role", "owner");
+  const by = await ownersBy(run, w, (owners ?? []) as { user_id: string }[]), app = appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "";
+  await sendMail(by.emails, stuck.title.en, `${stuck.body.en}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
+  await textInstead(run, by.texts, stuck.title, stuck.body);
+}
+
 async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: Workspace) {
   const now = new Date().toISOString();
   // The answer goes out only from the instance that marked the run done: not when it was stopped meanwhile, and not
@@ -1281,6 +1317,8 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   // A store's bot answers the run that split the work, not the person: its one summary is the update they get.
   if (run.parent_run) return;
   const said = reply.text.map((t) => t.en).join(" ").trim();
+  // the cards that still need a person: one Autopilot just filed, or one taken back, is never announced as waiting
+  const up = stillWaiting(w, reply.approvals);
   // The agency's forms this run filled again (src/forms/versions.ts): attached to an email; by text or in a chat, a
   // short link that opens the filled PDF in the app for a member of the workspace, for seven days.
   const forms = (reply.forms ?? []) as FilledForm[];
@@ -1289,7 +1327,7 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   const formLine = linked.length ? filledLines(linked, run.lang) : "";
   // Asked by text or on a call: the answer goes back by text, which is where they're watching.
   if (run.channel === "sms" || run.channel === "voice") {
-    await textBack(run, reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim() || SAY.ack[run.lang], reply.approvals ?? [], formLine, w).catch((e) => console.error("text back", String(e).slice(0, 120)));
+    await textBack(run, reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim() || SAY.ack[run.lang], up, formLine, w).catch((e) => console.error("text back", String(e).slice(0, 120)));
     // Email for documents: filled forms also go to the address they sign in with, attached, unless they said not to email
     if (forms.length && run.created_by && mayEmail(w, run.created_by)) await mailForms(run, forms).catch((e) => console.error("mail forms", String(e).slice(0, 120)));
     return;
@@ -1297,13 +1335,13 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   // Asked by email: the answer goes back by email, in their thread, with the filled forms attached.
   if (run.channel === "email") {
     const files = forms.length ? await formAttachments(admin, run.workspace_id, forms).catch(() => []) : [];
-    await mailBack(run, [reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim(), formLine].filter(Boolean).join("\n\n"), reply.approvals ?? [], files).catch((e) => console.error("mail back", String(e).slice(0, 120)));
+    await mailBack(run, [reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim(), formLine].filter(Boolean).join("\n\n"), up, files).catch((e) => console.error("mail back", String(e).slice(0, 120)));
     return;
   }
   // Asked in Slack, Lark or WeChat: the answer goes back to the same thread or chat, with the link to anything waiting
   // for approval.
   if (CHATS.has(run.channel ?? "")) {
-    await chatBack(run, reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim(), reply.approvals ?? [], formLine).catch((e) => console.error("chat back", String(e).slice(0, 120)));
+    await chatBack(run, reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim(), up, formLine).catch((e) => console.error("chat back", String(e).slice(0, 120)));
     return;
   }
   if (run.kind === "watch" && /^no changes\.?$/i.test(said)) return;
@@ -1324,28 +1362,27 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   // Someone watching in the app already sees it; otherwise it becomes an Update and an email.
   const { data: seen } = await admin.from("agent_runs").select("seen_at").eq("id", run.id).maybeSingle();
   if (run.kind === "task" && seen?.seen_at && Date.now() - Date.parse(seen.seen_at) < 20_000) return;
-  const title = run.title ? run.title
+  // A renewal she started on her own ends with what it came to: waiting for the owner, by when and why, filed, or not
+  // ready (src/renewalNews.ts). Nothing was said when it started.
+  const zh = reply.text.map((t) => t.zh).join(" ").trim();
+  const rn = await renewalOf(run);
+  const news = rn && w && run.title ? renewalNews(w, rn.key, rn.expires, workspaceToday(w.stores, new Date()), { title: run.title, said: { en: said, zh }, cards: up }) : null;
+  const title = news ? news.title : run.title ? run.title
     : run.kind === "watch" ? { en: "Weekly check: something changed", zh: "每周检查：有变化" }
     : { en: `Placetta finished: ${short(run.prompt)}`, zh: `快哉已完成：${short(run.prompt)}` };
-  const zh = reply.text.map((t) => t.zh).join(" ").trim();
-  await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "agent", title, body: { en: short(said, 600), zh: short(zh, 600) }, dedupe: `run:${run.id}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
+  const words = news ? news.body : { en: said, zh };
+  await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "agent", title, body: { en: short(words.en, 600), zh: short(words.zh, 600) }, dedupe: `run:${run.id}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
   const { data: owners } = await admin.from("workspace_members").select("user_id").eq("workspace_id", run.workspace_id).eq("role", "owner");
-  const waiting = (reply.approvals ?? []).length;
+  const waiting = up.length;
   // One channel per owner (_shared/deliver.ts): an approval waiting goes by text to an owner who takes texts, and they
   // don't also get the email; everyone else gets the email, unless they said not to (then a text if they asked for one).
   const texters = waiting ? await approvalTexters(run.workspace_id, w, (owners ?? []).map((o) => o.user_id as string)).catch(() => []) : [];
   const byText = new Set(texters.map((t) => t.user_id));
-  const emails: string[] = [], texts: string[] = [];
-  for (const o of owners ?? []) {
-    if (byText.has(o.user_id)) continue;
-    // how each owner asked to be reached (src/recall.ts): never by email when they said so; by text when they asked
-    if (!mayEmail(w, o.user_id)) { if (wantsTexts(w, o.user_id)) texts.push(o.user_id); continue; }
-    const { data } = await admin.auth.admin.getUserById(o.user_id); if (data?.user?.email && data.user.email_confirmed_at) emails.push(data.user.email);
-  }
+  const { emails, texts } = await ownersBy(run, w, (owners ?? []) as { user_id: string }[], byText);
   const app = appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "";
-  await sendMail(emails, title.en, `${said}${waiting ? `\n\n${waiting} item${waiting === 1 ? "" : "s"} waiting for your approval.` : ""}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
-  await textInstead(run, texts, title, { en: said, zh }).catch((e) => console.error("text instead", String(e).slice(0, 120)));
-  await queueApprovalTexts(run, reply.approvals ?? [], texters, w).catch((e) => console.error("approval texts", String(e).slice(0, 120)));
+  await sendMail(emails, title.en, `${words.en}${waiting ? `\n\n${waiting} item${waiting === 1 ? "" : "s"} waiting for your approval.` : ""}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
+  await textInstead(run, texts, title, words).catch((e) => console.error("text instead", String(e).slice(0, 120)));
+  await queueApprovalTexts(run, up, texters, w).catch((e) => console.error("approval texts", String(e).slice(0, 120)));
 }
 
 /** The forms a text or call filled, emailed to the person who asked, from Odelia's address: documents go by email, the

@@ -1,3 +1,28 @@
+# Legal changes: version 2026-12-09
+
+> Published on the founder's instruction (2026-12-09), without counsel review. Migration
+> `20261209230000_terms_version_2026_12_09.sql` makes `public.current_terms_version()` return `2026-12-09`, so everyone
+> who accepted 2026-12-06 is asked to accept again in the app, and the Terms' 30-day notice applies to existing customers.
+
+Why: the site promised "Turned down because of a mistake on our side, you pay nothing" while the landing's FAQ said
+"Fees are non-refundable", and the Terms said Placetta never refunds agency fees. The founder: "those clash", and
+Placetta should "pay real money back for your own mistakes".
+
+- Terms, "Charged on the agency's decision": when an agency rejects a filing because of Placetta's fault, Placetta
+  refunds what was paid to it for that filing (as before) and now also pays back the agency's fee for that filing if
+  the agency keeps it or charges it again when the corrected filing goes back in. Both in money, never as a credit. A
+  dispute Placetta upholds gets the same. "Placetta never refunds them" is removed: the agency's rules decide whether
+  the agency refunds its fee, and Placetta pays one back itself only when its own fault cost it.
+- Terms, "Government fees" and "Refunds": say the same. A renewal fee, earned once submitted, is now refunded when the
+  agency rejects the renewal because of Placetta's fault, with the agency fee paid back the same way.
+- Terms, "Limitation of liability": the caps don't reduce what "Charged on the agency's decision" promises when a
+  rejection is Placetta's fault.
+- The same in Chinese. Nothing else changed in any document; the Privacy Policy, the Filing Authorization and the AI
+  page change only their date.
+- Outside the legal pages: the landing's FAQ "Can I get a refund?" now leads with the refund and payback for our
+  mistakes (English and Chinese), the owner's note on a rejected filing says the agency fee is paid back, and the Team
+  view reminds the team to pay it. The payback is done by hand; nothing automates it yet (docs/PRICING.md).
+
 # Legal changes: version 2026-12-06
 
 > Published on the founder's instruction (2026-12-06), without counsel review. Migration

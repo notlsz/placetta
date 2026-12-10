@@ -107,9 +107,10 @@ export function storyInputs({ customersHtml, landingJs, more, T }) {
   const ANON = run(cutDecl(landingJs, "CASE_ANON").code);
   // every stylesheet the page carries, in order: the site's base (header, footer, type) and the page's own (buttons, cards)
   const css = [...customersHtml.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n");
-  if (!css.includes(".btn{") || !css.includes(".top")) throw new Error("stories: site/customers.html's styles have no .btn or header");
+  if (!css.includes(".btn{")) throw new Error("stories: site/customers.html's styles have no .btn");
   const cut = (open, close) => { const i = customersHtml.indexOf(open), j = customersHtml.indexOf(close, i); if (i < 0 || j < 0) throw new Error(`stories: site/customers.html has no ${open}`); return customersHtml.slice(i, j + close.length); };
-  const header = cut('<header class="top">', "</header>");
+  // the site's shared header (site/nav.css, site/nav.js), as /customers wears it
+  const header = cut('<div class="snw">', "</div><!-- /snw -->");
   const footer = cut("<footer>", "</footer>");
   const navM = customersHtml.match(/var NAV = (\{[^;]*\});/); if (!navM) throw new Error("stories: site/customers.html has no NAV");
   const sM = customersHtml.match(/var S = (\{[\s\S]*?\n\});/); if (!sM) throw new Error("stories: site/customers.html has no S");
@@ -279,7 +280,6 @@ const SCRIPT = `(function(){
     all("footer [data-i18n]").forEach(function(e){ var v = D.f[e.getAttribute("data-i18n")]; if (v) e.textContent = v[i]; });
     all("footer [data-i18n-ph]").forEach(function(e){ var v = D.f[e.getAttribute("data-i18n-ph")]; if (v) e.placeholder = v[i]; });
     all("footer [data-i18n-aria]").forEach(function(e){ var v = D.f[e.getAttribute("data-i18n-aria")]; if (v) e.setAttribute("aria-label", v[i]); });
-    all("header.top nav a").forEach(function(a){ var v = D.nav[a.getAttribute("href")]; if (v) a.textContent = v[i]; });
     all(".lang [data-lang]").forEach(function(b){ if (!b.hasAttribute("data-script")) b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === (i ? "zh" : "en"))); });
   }
   document.addEventListener("click", function(e){

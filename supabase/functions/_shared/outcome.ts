@@ -2,7 +2,8 @@
 // founder's decision of 2026-10-28, after Sierra and Decagon (pay per resolution), as he corrected it the same day: a
 // new license ($149, or $999 for a complex one) is charged when the agency decides it.
 //   approved, with the agency's confirmation or the license        charged
-//   rejected through Placetta's fault                               not charged; anything paid is refunded
+//   rejected through Placetta's fault                               not charged; anything paid is refunded (and the
+//                                                                   team pays back an agency fee it cost: Terms 2026-12-09)
 //   rejected, not Placetta's fault (zoning, ineligible by law,      charged, when the team marks the reason
 //   the owner's wrong or incomplete information, owner withdrew)
 // The database decides when a charge is due (the filings trigger); this file collects it, off session, and undoes one.

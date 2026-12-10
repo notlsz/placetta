@@ -2,7 +2,7 @@
    instead of boxes and rules, the brand navy only where you act. The filing order is the one line on the page. */
 :root{
   --paper:#F5F5F4; --white:#FFFFFF; --ink:#1A1816; --ink2:#57534E; --muted:#8F8A84; --rule:#E7E5E2; --rule2:#D6D3CF;
-  --blue:#2E5A8E; --tint:#EEF0F3; --navy:#0F1B33;
+  --blue:#2E5A8E; --tint:#EEF0F3; --navy:#0F0E0D; /* the landing's ink, as on every page's Get my plan (2026-12-09) */
   --serif:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Noto Sans SC",system-ui,sans-serif;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Noto Sans SC",system-ui,sans-serif;
   color-scheme:light;

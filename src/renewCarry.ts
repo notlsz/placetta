@@ -1,5 +1,6 @@
 import { B, type Bi } from "./bi";
 import { isBlank } from "./core";
+import { DECLARES } from "./forms/esign";
 import { formById, type OfficialForm } from "./forms/registry";
 import type { Application, CheckItem, Doc, Field, Workspace } from "./model";
 
@@ -49,9 +50,10 @@ const headcount = (l: Bi) => said(l).some(x => HEADCOUNT.test(x));
  *  "Renewal applicant"): only a line that offers both, so "Urban Renewal" among site conditions isn't one. */
 const renewChoice = (options?: string[]) => (options && options.length <= 8 && options.some(o => /^(apply for a )?new\b/i.test(o)) ? options.find(o => /^renew(al)?\b/i.test(o)) : undefined);
 /** The library shows this form is how a renewal is made: it asks "new or renewal", is named for it, or the agency says
- *  a renewal goes on a new copy of it. Most forms are the first application only, and the agency renews another way. */
+ *  a renewal goes on a new copy of it, or on the same form every time (DECLARES, src/forms/esign.ts). Most forms are the
+ *  first application only, and the agency renews another way. */
 export function takesRenewal(form: OfficialForm | undefined): boolean {
-  return !!form && (form.fields.some(f => renewChoice(f.options)) || /\brenew/i.test(`${form.title.en} ${form.form}`) || /\bon a new\b/i.test(form.renews?.en ?? ""));
+  return !!form && (form.fields.some(f => renewChoice(f.options)) || /\brenew/i.test(`${form.title.en} ${form.form}`) || /\bon a new\b/i.test(form.renews?.en ?? "") || Object.prototype.hasOwnProperty.call(DECLARES, form.id));
 }
 
 const STORE = /^From (Stores|Square|Toast|Clover|Shopify|Google\b.*)$/i;

@@ -1124,6 +1124,25 @@ async function renewalCarries() {
     Array(7).fill(false), "what stays true of the business comes over");
   // only a form the agency renews on goes alone
   eq(["bos-cert", "nj-doh-f29", "nyc-fse", "ca-llc-1", "nyc-dob-alt"].map(id => takesRenewal(formById(id))), [true, true, false, false, false], "a first application isn't a renewal form");
+  // what the owner hears when a renewal she started by herself ends (src/renewalNews.ts), never before
+  const { renewalNews, renewalStuck, stillWaiting, jobCarries } = await import("../src/renewalNews.ts");
+  const said = B("The renewal of the sign permit is filled in.", "招牌许可的续期已填好。"), urgent = B("Urgent renewal started: Sign permit", "已开始紧急续办：招牌许可");
+  const rnw = (status: string, o: Record<string, unknown> = {}) => [app("sign", "approved"), { ...app("sign-r", status as Application["status"], { renewalOf: "sign" }), ...o }];
+  const cap = B("The fee ($900) is over your $500 per-filing cap.", "费用（$900）超过您的单项上限 $500。");
+  const tell = (apps: unknown, approvals: unknown[], exp = "2026-12-22", key = "renewal:app:sign", cards: string[] = []) => renewalNews({ apps, approvals }, key, exp, "2026-12-10", { title: urgent, said, cards });
+  const n1 = tell(rnw("ready"), [{ id: "a1", kind: "file", app: "sign-r", autopilotWhy: [cap] }]);
+  eq([n1.stage, n1.title.en, n1.title.zh], ["waiting", "Approve by Dec 22: Sign permit, renewal", "请在12月22日前批准：招牌许可续期"], "its card stayed with the owner: by when");
+  ok(n1.body.en === `It expires 2026-12-22, in 12 days. Why it waits for you: ${cap.en} ${said.en}` && n1.body.zh.includes(cap.zh) && n1.body.zh.includes(said.zh), "and why", n1.body);
+  ok(/goes to the agency once you approve/.test(tell(rnw("ready"), [{ id: "a1", kind: "file", app: "sign-r" }]).body.en), "without Autopilot there's no reason to give beyond that");
+  const n2 = tell(rnw("filing"), []);
+  ok(n2.stage === "filed" && n2.title.en === "Filed for you: Sign permit, renewal" && !/waits|before|soon/i.test(n2.title.en + n2.body.en), "filed under Autopilot: nobody is asked to approve it", n2);
+  const n3 = tell(rnw("needs"), []);
+  ok(n3.stage === "preparing" && n3.title.en === "Sign permit: expires Dec 22" && n3.body.en.endsWith(said.en), "nothing to approve yet: her own words say what's left", n3);
+  ok(tell(rnw("ready"), [{ id: "a1", kind: "file", app: "sign-r" }], "2026-12-01").title.en === "Approve the renewal now: Sign permit", "lapsed and waiting says now");
+  eq([tell([], [{ id: "a9", kind: "file", app: "new" }], "2026-12-22", "renewal:store:s1:sign permit", ["a9"]).stage, tell([], [{ id: "a9", kind: "file", app: "new" }], "2026-12-22", "renewal:store:s1:sign permit").stage], ["waiting", "none"], "a permit with no application on file: the run's own card, never someone else's");
+  eq([stillWaiting({ approvals: [{ id: "a" }, { id: "b", autopilot: { grant: "g" } }] }, ["a", "a", "b", "gone"]), stillWaiting(undefined, ["a"]), stillWaiting({ approvals: [] }, undefined)], [["a"], ["a"], []], "a card Autopilot filed, or one taken back, isn't announced as waiting");
+  eq([renewalStuck(urgent, "2026-12-22", 2), renewalStuck(urgent, "2026-12-22", 3)?.title.en], [null, "Not renewed yet: Sign permit"], "a failed run is tried again twice before the owner hears it");
+  eq([jobCarries([{ status: "running", runs: ["r1"] }], "r1"), jobCarries([{ status: "done", runs: ["r1"] }], "r1"), jobCarries(undefined, "r1")], [true, false, false], "and never beside a job that picks itself up");
   // in hand: with the agency or approved for this expiry; sent back, or approved a round ago, it isn't
   const R = (o: Record<string, unknown>) => renewalInHand([{ id: "r", renewalOf: "x", ...o }], "x", "2027-01-31");
   eq([R({ status: "review" }), R({ status: "filing" }), R({ status: "approved", filed: { status: "accepted", decided: "2026-12-20" } }), R({ status: "approved", filed: { status: "accepted", decided: "2026-01-20" } }), R({ status: "review", filed: { status: "rejected" } }), R({ status: "draft" }), renewalInHand([{ id: "r", status: "review" }], "x", "2027-01-31")],
@@ -2877,7 +2896,9 @@ async function addresses() {
     type Lc = { id: string; agency: string; apply_at: string; currency: string; prepare_with: { license_id: string }; case: { steps: string[]; done: string[] } };
     const failed: string[] = [];
     const stage = (m: { id: string }, name: string, cond: unknown, detail?: unknown) => { if (!cond) failed.push(`${m.id}: ${name}${detail === undefined ? "" : " " + JSON.stringify(detail).slice(0, 260)}`); };
-    for (const m of MAJOR_ALL) {
+    // a patent isn't a licence she prepares: the inventor or a registered practitioner writes and files it (below)
+    const LIFECYCLE = MAJOR_ALL.filter(x => !x.job);
+    for (const m of LIFECYCLE) {
       const place = m.state ? STATE[m.state] : PLACE[m.country];
       stage(m, "the test knows its place", place !== undefined, m.state ?? m.country);
       let lic: Lc | undefined, appId = "", jobId = "";
@@ -2942,8 +2963,31 @@ async function addresses() {
       stage(m, "8 closed: the job is done and proven, and its report carries the confirmation, the receipt and the decision", j8.status === "done" && proven(j8) && j8.report?.filed[0]?.confirmation === "CN-" + m.id && !!j8.report.filed[0].receipt && j8.report.filed[0].stage === "issued",
         { status: j8.status, on: j8.on, report: j8.report, done: (j8.done ?? []).map(d => d.ok) });
     }
-    ok(failed.length === 0, `all ${MAJOR_ALL.length} licences in ${new Set(MAJOR_ALL.map(m => m.state ?? m.country)).size} places pass every stage`, failed.slice(0, 12));
+    ok(failed.length === 0, `all ${LIFECYCLE.length} licences in ${new Set(LIFECYCLE.map(m => m.state ?? m.country)).size} places pass every stage`, failed.slice(0, 12));
     if (failed.length) console.log(`  ${failed.length} stage failures:\n  ` + failed.slice(0, 40).join("\n  "));
+  }
+
+  console.log("\n# Patents: the inventor or a registered practitioner writes and files; she fills only the provisional's cover sheet");
+  {
+    // 2026-12-09: every library entry ran the licence lifecycle above, so a patent became an application with the
+    // business's lines that she prepared and put up for approval. Placetta never prepares one (35 U.S.C. 33).
+    type Lp = { id: string; prepare_with?: { official_form_id?: string; license_id?: string }; case: { steps: string[]; handled_by: string } };
+    const wsP = workspace({ stores: [{ id: "st1", name: same("Main St"), address: "1 Main St, San Jose, CA 95112", stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }] });
+    const rp = await agent({ ws: wsP, prompt: "We invented a cup that keeps tea hot, and designed a new bottle. Can you file the patents?", script: [
+      () => ask(["license_rules", { question: "a patent for our cup", place: "San Jose, CA" }], ["license_rules", { question: "a design patent for our bottle", place: "San Jose, CA" }]),
+      c => { const prov = c.outs("license_rules").flatMap(o => (o.licenses ?? []) as Lp[]).find(x => x.id === "us-patent");
+        return ask(["prepare_application", { ...prov?.prepare_with }], ["prepare_application", { license_id: "us-patent-nonprovisional" }], ["prepare_application", { license_id: "us-design-patent" }]); },
+      () => say("I filled the provisional's cover sheet for the inventor to file; the full and the design application are the inventor's or a registered patent attorney's to write and file."),
+    ] });
+    const ls = callNamed(rp, "license_rules").flatMap(c => (c.parsed?.licenses ?? []) as Lp[]), byId = (id: string) => ls.find(x => x.id === id);
+    const [prov, full, design] = callNamed(rp, "prepare_application");
+    ok(["us-patent", "us-patent-nonprovisional", "us-design-patent"].every(id => !!byId(id) && byId(id)!.case.steps.every(x => !/^Prepare the application/.test(x)) && /inventor/i.test(byId(id)!.case.handled_by)),
+      "each patent entry's job says the inventor or a practitioner files it, and none says she prepares the application", ls.map(x => x.id));
+    ok(byId("us-patent")?.prepare_with?.official_form_id === "uspto-provisional" && !byId("us-patent-nonprovisional")?.prepare_with && !byId("us-design-patent")?.prepare_with,
+      "only the provisional has something for her to fill: its cover sheet");
+    ok(!!prov?.ok && rp.w.apps.some(a => a.official === "uspto-provisional"), "the cover sheet opens on the USPTO's own form", prov?.out?.slice(0, 200));
+    ok(!full?.ok && !design?.ok && /isn't prepared here/.test(String(full?.out)) && /isn't prepared here/.test(String(design?.out)) && rp.w.apps.length === 1,
+      "the full and the design application are refused, and nothing else is made", `${full?.out?.slice(0, 160)} | ${design?.out?.slice(0, 160)}`);
   }
 
   console.log("\n# She learns: a licence she researched comes back next time, and a mistake becomes a rule every run reads");
@@ -4383,6 +4427,14 @@ console.log("\n# Odelia takes the person to a place in the app (src/appPlaces.ts
   ok(navAsk("change my business address to 12 Main St") === null, "a change with a value in it is hers to make");
   ok(navAsk("how do I get a liquor license in Austin") === null, "a license question is hers, not a page");
   ok(navAsk("") === null && navAsk("hi") === null, "nothing to go to: nothing");
+  // a bare imperative about a setting is a place too (production, 2026-12-09: "change password" took 9.3 s, twice)
+  for (const [ask, id] of [["change password", "settings.password"], ["Change password", "settings.password"], ["reset my password", "settings.password"], ["update billing", "settings.billing"],
+    ["cancel my subscription", "settings.billing"], ["export my data", "settings.data"], ["turn on two-factor", "settings.two-step"], ["改密码", "settings.password"], ["修改密码", "settings.password"],
+    ["取消订阅", "settings.billing"], ["导出数据", "settings.data"]] as const)
+    ok(navAsk(ask)?.id === id, `${ask}: ${id}, at once`, navAsk(ask)?.id);
+  for (const ask of ["change irvine ca store to newport beach", "cancel that", "remove it", "cancel", "change the language to Chinese", "update the EIN application", "update my store address",
+    "change our legal name to Lucky Leaf Tea LLC", "delete the irvine store", "cancel the san jose filing", "edit the health permit", "change the plan for irvine", "修改申请", "取消门店"])
+    ok(navAsk(ask) === null, `${ask}: a job, or nothing named, hers`, navAsk(ask)?.id);
   ok(navAsk("怎么换成深色模式")?.id === "settings.appearance" && navAsk("where can I see Odelia's playbooks")?.id === "playbooks", "怎么换成深色模式, where can I see her playbooks: at once");
   // the founder: "work across chinese, cantonese, english": Traditional characters and Cantonese wording find the same place
   for (const [ask, id] of [["點樣改密碼", "settings.password"], ["喺邊度改密碼", "settings.password"], ["密碼喺邊度改", "settings.password"], ["重設密碼喺邊", "settings.password"],
@@ -4530,6 +4582,26 @@ console.log("\n# The Raptor pass: the reply welded into the last call, and a pla
   ok(weldedReply([{ ...good, content: JSON.stringify({ approval: { approval_requested: false, why: "missing documents" } }) }]) === null, "a request refused by its checks: the model writes the reply");
   ok(weldedReply([{ ...good, content: JSON.stringify({ approval: { approval_id: "ap1", worth_mentioning: ["Line 9"] } }) }]) === null, "a warning the person should hear: the model writes the reply");
   ok(weldedReply([{ ...good, error: true }]) === null && weldedReply([{ ...good, name: "remember" }]) === null, "an error, or a tool that isn't a filing's last step: the model writes the reply");
+  // a store tool whose job starts with a question asks it at once, with no model (2026-12-09: the tap took 7.5 s)
+  {
+    const { askFor, firstAsk } = await import("../src/storeAsk");
+    const two = [{ name: { en: "Irvine", zh: "尔湾" } }, { name: { en: "Flushing", zh: "法拉盛" } }], one = [two[0]];
+    const c2 = firstAsk(askFor("copy", two, false), two, false), c1 = firstAsk(askFor("copy", one, false), one, false), z = firstAsk(askFor("share", two, true), two, true);
+    ok(!!c2 && c2.asks[0].kind === "choice" && JSON.stringify(c2.asks[0].options) === JSON.stringify(["Irvine", "Flushing"]) && c2.asks[1].label === "Where to"
+      && !!c1 && c1.asks.length === 1 && c1.asks[0].label === "Where to" && !!z && z.asks[0].label === "哪家门店" && /给谁看/.test(z.say.zh),
+      "copy and share: which store (a pick, or skipped with one store) and the rest, at once, in the tap's language");
+    ok(!!firstAsk(askFor("hq", two, false), two, false) && !!firstAsk(askFor("plan", two, false), two, false)
+      && firstAsk(askFor("check", two, false), two, false) === null && firstAsk("Copy our Irvine store to Austin", two, false) === null && firstAsk(askFor("copy", two, false) + " Now.", two, false) === null,
+      "only a tap's own words that start with a question: a job that asks nothing, or words typed, go to the model");
+  }
+  // a question or a place says itself (2026-12-09): the round that only asks, or only shows, ends on its words
+  const asked = { name: "ask_owner", input: { questions: [{ label: "Which store?", kind: "choice" }], then_say: "Which store, and where to?" }, content: JSON.stringify({ shown: 1, note: "The questions show as fields" }), error: false };
+  const shown = { name: "show_in_app", input: { place: "settings.password", open: true, then_say: "Here's Password: type the new one there." }, content: JSON.stringify({ shown: "settings.password", where: "Password", opened: true }), error: false };
+  ok(weldedReply([asked]) === "Which store, and where to?" && weldedReply([shown]) === "Here's Password: type the new one there.", "a question shown, a place shown: they end the run on their words");
+  ok(weldedReply([shown, asked]) === "Here's Password: type the new one there.\n\nWhich store, and where to?" && weldedReply([good, asked]) === "Up for approval.\n\nWhich store, and where to?", "a place and a question, or a filing put up and a question: both words, in order");
+  ok(weldedReply([{ ...asked, input: { questions: asked.input.questions } }]) === null && weldedReply([{ ...asked, content: JSON.stringify({ shown: 0 }) }]) === null, "a question without then_say, or nothing shown: the model writes the reply");
+  ok(weldedReply([{ ...shown, content: JSON.stringify({ shown: "settings.password", note: "Only in an account: the sample workspace has none." }) }]) === null, "a place whose result says something the words couldn't know: the model writes the reply");
+  ok(weldedReply([asked, { name: "check_progress", input: { then_say: "x" }, content: "{}", error: false }]) === null, "a question beside a read the model hasn't seen: the model reads it and writes the reply");
   ok(weldedReply([{ name: "request_filing_approval", input: { then_say: "It's up." }, content: { approval_id: "ap2" }, error: false }, good]) === "It's up.\n\nUp for approval.", "several filings up: each call's words, in order");
 
   // the umbilical: a whole plan lists each form's open lines, and preparing a form with them leaves nothing empty
@@ -4658,6 +4730,17 @@ console.log("\n# The instant lane: the library's own answer, with no model call 
   const about = await agent({ ws: workspace(), prompt: "What can u do", script: never, instant: true });
   ok(about.bodies.length === 0 && /Nothing is filed, paid or sent without you/.test(textOf(about)), "\"What can u do\" is answered at once, with the rule that nothing goes out without you");
   ok(instantLane("你能做什么？") !== null && instantLane("hi") !== null && instantLane("What can you do about my permit?") === null, "the same in Chinese and for hello; a real question about a permit is the model's");
+  // "what else can you do?" and "how many languages does odelia offer rn?" (production, 2026-12-09: 5.1 s and 6.5 s)
+  {
+    const { LANGUAGES } = await import("../src/langs");
+    const more = instantLane("what else can you do?"), zhMore = instantLane("你还能做什么");
+    ok(!!more && /EIN or ITIN/.test(more.text.en) && /Nothing is filed, paid or sent without you/.test(more.text.en) && !!zhMore && /商标/.test(zhMore.text.zh), "what else can you do: the other jobs, at once, with the rule");
+    const langs = instantLane("how many languages does odelia offer rn?"), zh = instantLane("你会说几种语言");
+    ok(!!langs && langs.text.en.startsWith(`${LANGUAGES.length} languages:`) && LANGUAGES.every(l => langs.text.en.includes(l.en)) && !!zh && zh.text.zh.startsWith(`${LANGUAGES.length} 种语言`),
+      "how many languages: counted from the list Settings offers, every one named", langs?.text.en.slice(0, 60));
+    ok(/^Yes: Spanish/.test(instantLane("do you speak spanish?")?.text.en ?? "") && instantLane("do you speak klingon?") === null && instantLane("translate this into french") === null,
+      "a language on the list: yes, at once; one that isn't, or a job, goes to the model");
+  }
   // and it is fast: the whole lane in a few milliseconds, against 9.4 s to first words in production (Nov 2026)
   const t0 = performance.now(); for (let k = 0; k < 50; k++) instantLane("Do I need a seller's permit in California?"); const each = (performance.now() - t0) / 50;
   ok(each < 20, `one answer takes ${each.toFixed(2)} ms`);
