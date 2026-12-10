@@ -8954,6 +8954,9 @@ on the same slow phone: first paint 2.6s to 1.9s, largest paint 3.1s to 1.9s.
 - A preload is a cost on every visit: preload only what the first screen draws at that width.
 - `npm run test:seo` keeps fonts.css under 40 KB with no Chinese face, and checks every page that opens in Chinese
   links fonts-zh.css.
+- Code that measures text waits for the face it measures. The Customers hero measured its seam before the Chinese sheet
+  existed and put it 4px off the name's baseline (test:count-on caught it); site/count-on.js now waits for the sheet,
+  then the face.
 
 ## 2026-12-10: a language filled in only after its first visitor, and three ways the code writes English were unread
 
