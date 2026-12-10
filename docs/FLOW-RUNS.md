@@ -383,6 +383,29 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a city written after its province in Chinese starts an account there, in China too, and 昆士兰州 is never Lanzhou
+
+Run for 5,544 Chinese first lines (12 kinds, 6 ways of saying it, 77 places in Canada, Australia, the US, China and
+elsewhere) and every first line of the English probe (26,784). "在安大略省多伦多开奶茶店" started no account though
+"在多伦多开奶茶店" did; a café in 昆士兰州布里斯班 (Brisbane, Queensland) was planned in Lanzhou, China, with China's five
+steps, because 兰州 is inside 昆士兰州; a restaurant in 安大略省渥太华, 卑诗省本拿比 or 魁北克省拉瓦尔 got none of its
+province's steps; and 渥太华, 万锦, 本拿比, 密西沙加, 埃德蒙顿, 布里斯班 and 阿德莱德 alone were planned in the United States,
+with the IRS's SS-4. In China too, "在浙江省杭州开奶茶店" and "在甘肃省兰州开奶茶店" started no account though
+"在杭州开奶茶店" did. Now a province named in Chinese is read out before any city's name inside it (`regionWritten` in
+src/geo/allCountries.ts, `worldPlaces`), adds its code, and stays in the place sign-up keeps ("Toronto, Ontario,
+Canada"; `farPlace`); those seven cities' Chinese names are city names; and in China a province's name before a city
+the lists know is passed over (`CN_PROVINCE`). Measured: 2,040 of the 5,544 Chinese lines start an account that
+started none (4,582 start, from 2,602), all a city after its province or one of these cities, 180 of them 浙江省杭州,
+甘肃兰州 and 甘肃省兰州; 480 read the place better
+(渥太华 is Ottawa, 安大略省 Ontario, a city's Chinese name kept: 加拿大卡尔加里, not 加拿大); 60 ask where that read a city
+named 安大略 in Canada, since 安大略 alone is also Ontario, California's name. A restaurant in 安大略省渥太华 gets six steps
+(Ontario's food handler and WSIB added), in 魁北克省拉瓦尔 seven (Quebec's four), in 卑诗省本拿比 British Columbia's PST and
+WorkSafeBC; the café in 昆士兰州布里斯班 gets Australia's four steps and none of China's. No US place changed, no
+Chinese place that read before, and of the English lines only the Chinese name of "X in Jaipur" (1,564 lines, 印度 to
+印度斋浦尔). Still unread: 962 lines, 780 of them a kind and a place with no 在 or 开 (as before), and 安大略 alone, 加州安大略
+(Ontario, California) and 威尔士加的夫 (Cardiff, Wales) with 在...开. Seven properties in `npm run test:lessons`
+("provinces in Chinese: ...", 102 cases, 85 failing before).
+
 ### 2026-12-10: a city written with its province abroad starts an account there, and its plan holds the province's steps
 
 Run for 2,976 first lines "X in Toronto, ON" (744 kinds, four ways each): 2,971 read as no place, where the same lines in

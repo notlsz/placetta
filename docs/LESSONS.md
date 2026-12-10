@@ -8582,6 +8582,50 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: 在安大略省多伦多开奶茶店 and 在浙江省杭州开奶茶店 started no account, and a café in 昆士兰州布里斯班 was planned in Lanzhou, China
+
+**What happened.** In Chinese an address runs from the largest place down, so the province comes before the city with
+no comma: 安大略省多伦多 (Toronto, Ontario), 卑诗省温哥华 (Vancouver, British Columbia), 昆士兰州布里斯班 (Brisbane,
+Queensland). A first line "在安大略省多伦多开奶茶店" started no account, though "在多伦多开奶茶店" did: of 5,544 Chinese
+first lines (12 kinds, 6 ways of saying it, 77 places), 2,040 more start an account now, all of them a city after its
+province or one of the province's cities written in Chinese alone. China's own provinces were no better read:
+"在浙江省杭州开奶茶店", "在甘肃省兰州开奶茶店" and "在四川省成都开火锅店" started no account though "在杭州开奶茶店" did; of
+13 such places in 11 provinces, only 广东省深圳 read. A café in 昆士兰州布里斯班 was planned in Lanzhou,
+China, with China's business licence, tax and social insurance registrations, food licence and fire check, because
+兰州 (Lanzhou) is inside 昆士兰州. A restaurant in 安大略省渥太华, 卑诗省本拿比 or 魁北克省拉瓦尔 got none of Ontario's,
+British Columbia's or Quebec's steps; and 渥太华, 万锦, 本拿比, 密西沙加, 埃德蒙顿, 布里斯班 and 阿德莱德 written alone (Ottawa,
+Markham, Burnaby, Mississauga, Edmonton, Brisbane, Adelaide) were planned in the United States, with the IRS's EIN form.
+The day's provinces fix (below) read the province after the city in Latin letters only.
+
+**Why.** The provinces' Chinese names were in the list of each country's names, so the plan read the country, but no
+reader took the province out of what it read next: the sign-up reader left 安大略省 beside the city and called it a
+business word, the plan engine matched a city's Chinese name anywhere in the place (兰州 in 昆士兰州) before it looked for
+a province, and it added a province's code only from a part between commas. The cities' Chinese names were not in the
+list of city names, and a Chinese place that names nothing the lists hold falls to the United States. In China, where
+the plan is the country's and no province is a place the plan reads, the province left beside a city the lists know
+(浙江省 beside 杭州) was a word the reader did not know, so it read no place at all.
+
+**The fix.** A province or state named in Chinese inside a place (`regionWritten`, src/geo/allCountries.ts; the longest
+name wins, so 不列颠哥伦比亚 is British Columbia and not 哥伦比亚, Colombia) is read out before any city's name is matched
+(`worldPlaces`, src/forms/world.ts), adds its code to the plan, names the country, and stays in the place sign-up keeps
+("Toronto, Ontario, Canada"; `farPlace`, src/plan/line.ts). The province written alone with 省 or 州 is where it is, as
+"Ontario, Canada" is; 安大略 alone, which is also Ontario, California's Chinese name, asks where, as "Bakery in Ontario"
+does (it read as a city named 安大略 in Canada before). Ottawa's, Edmonton's, Burnaby's, Markham's, Mississauga's,
+Brisbane's and Adelaide's Chinese names are in the list of city names, in Chinese only, since a US town has each Latin
+name. And a place abroad keeps its Chinese name in Chinese, the city's where it has one: "Ottawa, Canada" is 加拿大渥太华,
+not 加拿大 (1,564 English lines "X in Jaipur" now name 印度斋浦尔). In China a province's name before a city the lists
+know (`CN_PROVINCE`, src/plan/line.ts: the 27 provinces and autonomous regions, with or without 省 or 自治区) is passed
+over as 市 is, so 浙江省杭州 is Hangzhou, China, as 杭州 is; a province alone, or before a city no list holds, still asks
+where.
+
+**Rules.**
+- Read a place in every language in the order its people write it. In Chinese that is country, province, city, with no
+  commas, so every name inside it is read longest first and the larger place first: a short name (兰州, 芬兰, 威尔士) can sit
+  inside a longer one (昆士兰州, 纽芬兰, 新南威尔士).
+- A fix for one way of writing a place is tried in each script the product reads before it ships: the day's provinces
+  fix covered "Toronto, ON" and left 安大略省多伦多.
+- A fix for places abroad is tried at home too: the probe that found 安大略省多伦多 found 浙江省杭州 unread the same way.
+
 ## 2026-12-10: "Bakery in Toronto, ON" started no account, and a restaurant in Ottawa, Laval or Burnaby got none of its province's steps
 
 **What happened.** Canadians write the province's code after the city. A first line "Bakery in Toronto, ON", "Café à

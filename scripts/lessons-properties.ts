@@ -2432,6 +2432,51 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// A province or state named in Chinese before its city, the way an address there runs (bug hunt 2026-12-10, LESSONS
+// "在安大略省多伦多开奶茶店 started no account, and a café in 昆士兰州布里斯班 was planned in Lanzhou, China"): sign-up read
+// none of them, while the city alone started (多伦多); 昆士兰州 holds 兰州, so Brisbane, Queensland took China's business
+// licence, taxes and fire check; a city written after its province in Chinese got none of the province's steps; and
+// 渥太华, 万锦, 本拿比, 密西沙加, 埃德蒙顿, 布里斯班 and 阿德莱德 alone were planned in the United States.
+{
+  const ZP: [place: string, city: string, country: string, region: string][] = [
+    ["安大略省多伦多", "Toronto", "CA", "CA-ON"], ["安大略省渥太华", "Ottawa", "CA", "CA-ON"], ["安大略省万锦", "Markham", "CA", "CA-ON"], ["安大略省密西沙加", "Mississauga", "CA", "CA-ON"],
+    ["加拿大安大略省渥太华", "Ottawa", "CA", "CA-ON"], ["卑诗省温哥华", "Vancouver", "CA", "CA-BC"], ["不列颠哥伦比亚省温哥华", "Vancouver", "CA", "CA-BC"], ["卑诗省本拿比", "Burnaby", "CA", "CA-BC"],
+    ["魁北克省蒙特利尔", "Montréal", "CA", "CA-QC"], ["新南威尔士州悉尼", "Sydney", "AU", "AU-NSW"], ["澳大利亚新南威尔士州悉尼", "Sydney", "AU", "AU-NSW"],
+  ];
+  const same = (a: string, b: string) => unaccent(a).toLowerCase() === unaccent(b).toLowerCase();
+  forEvery("provinces in Chinese: a city written after its province is in that country, and the plan holds the province's code",
+    [...ZP, ["卑诗省列治文", "", "CA", "CA-BC"], ["魁北克省拉瓦尔", "", "CA", "CA-QC"], ["新南威尔士州纽卡斯尔", "", "AU", "AU-NSW"], ["安大略省", "", "CA", "CA-ON"]] as [string, string, string, string][],
+    ([x, , k, r]) => { const w = worldPlaces(x), codes = placesOf(x); return (w.country?.code === k && codes.includes(k) && codes.includes(r) && !codes.includes("US")) || `${x}: ${w.country?.code ?? "-"} ${codes.join(",")}`; });
+  forEvery("provinces in Chinese: a first line naming such a place starts an account in that city, the province kept in the place and its plan",
+    ZP.flatMap(([x, c, , r]) => [`在${x}开奶茶店`, `我想在${x}开一家餐厅`, `我们准备在${x}开咖啡店`, `面包店，${x}`].map(t => [t, c, r] as const)),
+    ([t, c, r]) => { const s = readStart(t); return (!!s && same(s.city, c) && s.where.split(", ").length === 3 && placesOf(s.where).includes(r)) || `${t}: ${s ? s.where : "no account"}`; });
+  forEvery("provinces in Chinese: a restaurant there gets its province's own steps",
+    [["安大略省渥太华", ["pv-ca-on-food-handler", "pv-ca-on-wsib"]], ["安大略省万锦", ["pv-ca-on-food-handler", "pv-ca-on-wsib"]], ["安大略省", ["pv-ca-on-wsib"]], ["卑诗省本拿比", ["pv-ca-bc-pst", "pv-ca-bc-worksafe"]],
+      ["卑诗省列治文", ["pv-ca-bc-pst", "pv-ca-bc-worksafe"]], ["魁北克省拉瓦尔", ["pv-ca-qc-req", "pv-ca-qc-mapaq"]]] as [string, string[]][],
+    ([x, own]) => { const h = previewPlan("餐厅", x).apps.map(a => a.id); return own.every(i => h.includes(i)) || `${x}: ${h.join(" ")}`; });
+  // a province's Chinese name holds another place's: 兰州 (Lanzhou) in 昆士兰州, 哥伦比亚 (Colombia) in 不列颠哥伦比亚, 芬兰
+  // (Finland) in 纽芬兰, 威尔士 (Wales) in 新南威尔士. The province is read first, so the place is never the other one.
+  forEvery("provinces in Chinese: a province's name is read before another place's name inside it",
+    [["昆士兰州布里斯班", "AU", "Brisbane"], ["昆士兰州", "AU", "Queensland"], ["澳洲昆士兰州布里斯班", "AU", "Brisbane"], ["不列颠哥伦比亚省温哥华", "CA", "Vancouver"], ["纽芬兰省圣约翰斯", "CA", "圣约翰斯"],
+      ["新南威尔士州纽卡斯尔", "AU", "纽卡斯尔"]] as const,
+    ([x, k, c]) => { const w = worldPlaces(x), s = readStart(`在${x}开咖啡店`), h = previewPlan("咖啡店", x).apps.map(a => a.id);
+      return (w.country?.code === k && !h.some(i => /^pv-(cn|co|fi|gb|irs)-/.test(i)) && !!s && same(s.city, c) && s.where.endsWith(k === "AU" ? "Australia" : "Canada")) || `${x}: ${w.country?.code ?? "-"} ${w.city?.en ?? ""}, start ${s?.where ?? "-"}, ${h.join(" ")}`; });
+  forEvery("provinces in Chinese: a city of a province's, written in Chinese alone, is in its country, never the United States",
+    [["渥太华", "CA", "Ottawa"], ["万锦", "CA", "Markham"], ["本拿比", "CA", "Burnaby"], ["密西沙加", "CA", "Mississauga"], ["埃德蒙顿", "CA", "Edmonton"], ["布里斯班", "AU", "Brisbane"], ["阿德莱德", "AU", "Adelaide"]] as const,
+    ([x, k, c]) => { const codes = placesOf(x), s = readStart(`在${x}开餐厅`), h = previewPlan("餐厅", x).apps.map(a => a.id);
+      return (codes.includes(k) && !codes.includes("US") && !h.includes("pv-irs-ss4") && !!s && s.city === c && !!s.whereZh?.includes(x)) || `${x}: ${codes.join(",")}, start ${s?.where ?? "-"} ${s?.whereZh ?? ""}, ${h.join(" ")}`; });
+  // and in China, where the same order holds: until 2026-12-10 only 广东省深圳 read, and 浙江省杭州, 四川省成都 started nothing
+  forEvery("provinces in Chinese: a city in China written after its province starts there, as the city alone does",
+    [["浙江省", "杭州", "奶茶店"], ["浙江", "杭州", "奶茶店"], ["中国浙江省", "杭州", "奶茶店"], ["甘肃省", "兰州", "面馆"], ["江苏省", "南京", "咖啡店"], ["四川省", "成都", "火锅店"], ["福建省", "福州", "餐厅"],
+      ["广西", "南宁", "奶茶店"], ["湖北省", "武汉", "餐厅"], ["吉林省", "长春", "奶茶店"], ["内蒙古", "呼和浩特", "奶茶店"], ["新疆", "乌鲁木齐", "餐厅"],
+      ["广东省", "深圳", "奶茶店"]] as const,
+    ([pr, c, k]) => { const s = readStart(`在${pr}${c}开${k}`), alone = readStart(`在${c}开${k}`); return (!!s && !!alone && s.where === alone.where && s.what === k) || `在${pr}${c}开${k}: ${s?.where ?? "no account"} (alone: ${alone?.where ?? "none"})`; });
+  forEvery("provinces in Chinese: 安大略 alone, Ontario, California's name too, asks where; places in the US and in China read as before",
+    [["在安大略开餐厅", null], ["在加州安大略开餐厅", null], ["在兰州开面馆", "Lanzhou, China"], ["在纽约法拉盛开奶茶店", "Flushing, NY"], ["在加州尔湾开奶茶店", "Irvine, CA"], ["在旧金山开奶茶店", "San Francisco, CA"],
+      ["在多伦多开奶茶店", "Toronto, Canada"], ["在温哥华开奶茶店", "Vancouver, Canada"], ["在悉尼开奶茶店", "Sydney, Australia"], ["Bakery in Ontario", null], ["Bakery in Ontario, CA", "Ontario, CA"]] as const,
+    ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
+}
+
 // A US state written out was read only as the last part after a comma, and not always then (LESSONS 2026-12-09 "Columbus,
 // Georgia was given Columbus, Ohio's steps"): "a shop in Kentucky" and 30 more states got none of the state's steps,
 // "Columbus, Georgia" took Ohio's and "Calle Colorado 12, Mexico City" Colorado's. Every state is read the same however

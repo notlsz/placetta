@@ -11,7 +11,7 @@ import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_S
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
-import { cityAlias, cityAliasAt, cityAliasIn, countryInOtherWords, countryNamed, isCountryName, provinceOf, regionOf } from "../geo/allCountries";
+import { cityAlias, cityAliasAt, cityAliasIn, cityZh, countryInOtherWords, countryNamed, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
 export const STATES: [string, string][] = [["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"], ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"], ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"], ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"], ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"], ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"], ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"], ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"], ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"]];
@@ -155,6 +155,11 @@ export const BARE_NAMES: Record<string, string> = {
 };
 /** A city the registry knows, said by one of BARE_NAMES ("Tokyo", "Saigon", "CDMX"); undefined for any other name. */
 export const bareCity = (name: string): string | undefined => BARE_NAMES[unaccent(name ?? "").toLowerCase().replace(/\s+/g, " ").trim()];
+/** China's provinces and autonomous regions, as an address there names one before the city (浙江省杭州, 广西南宁): with
+ *  the city read, the province is part of the address, not of the business. Until 2026-12-10 only 广东 was read. */
+const CN_PROVINCE = /^(?:河北|山西|辽宁|吉林|黑龙江|江苏|浙江|安徽|福建|江西|山东|河南|湖北|湖南|广东|海南|四川|贵州|云南|陕西|甘肃|青海|内蒙古|广西|西藏|宁夏|新疆)(?:省|(?:壮族|回族|维吾尔)?自治区)?$/;
+/** A province's Chinese name that a US city's is too: 安大略 is Ontario, California, as well. */
+const SHARED_ZH = new Set(["安大略"]);
 const ZH_ADMIN = /^(?:[省市区區县縣州郡都府道]|特别行政区|特別行政區|共和国|共和國|王国|王國|中国|中國|[\s,，.·])*$/;
 const titled = (x: string) => x.replace(/(^|[\s-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
 /** A place anywhere outside the United States, as typed in the place box or named after "in": "Reykjavik, Iceland",
@@ -174,12 +179,20 @@ export function farPlace(v: string): Far | null {
   // Österreich", "Manila, Pilipinas" read as "Madrid, Spain" (until 2026-12-10, as no place); never beside a US state
   const own = !cjk && parts.length > 1 && !isCountryName(parts[parts.length - 1]) ? countryInOtherWords(parts[parts.length - 1]) : undefined;
   if (own && !parts.some(x => STATES.some(([c, n]) => c === x.toUpperCase() || n.toLowerCase() === x.toLowerCase()))) return farPlace([...parts.slice(0, -1), own.en].join(", "));
-  if (cjk && s.replace(/[\s,，]/g, "").length > 14) return null;
+  // (a country's or a province's name in Latin letters as a part of its own isn't counted: "北温哥华, British Columbia, Canada")
+  if (cjk && parts.filter(x => !isCountryName(x) && !provinceOf(x)).join("").replace(/\s/g, "").length > 14) return null;
   const p = worldPlaces(s), k = p.country;
   if (!k || k.code === "US") return null;
   const state = k.code === "CN" ? "China" : k.code === "HK" ? "Hong Kong SAR" : k.code === "MAC" ? "Macau SAR" : k.en;
   const named = !!countryNamed(s) || k.names.test(unaccent(s));
   if (cjk) {
+    // a province or state named before the city, as an address there runs ("安大略省多伦多", "卑诗省温哥华", "昆士兰州布里斯班"),
+    // names the country and stays in the place, so the plan holds its steps. Until 2026-12-10 none of these started an
+    // account, while the city alone did (多伦多).
+    // (or in Latin letters as a part of its own, once read: "渥太华, Ontario, Canada")
+    const latin = parts.length > 1 ? parts.find(x => !CJK.test(x) && provinceOf(x, k.code)?.startsWith(`${k.code}-`)) : undefined;
+    const zr = regionWritten(s) ?? (latin ? { code: provinceOf(latin, k.code)!, said: latin, en: /^[a-z]{2,3}\.?$/i.test(latin) ? latin.replace(/\.$/, "").toUpperCase() : titled(latin) } : undefined);
+    const region = zr?.code.startsWith(`${k.code}-`) && (!p.city?.state || p.city.state === zr.code) ? zr : undefined, at = region ? `${region.en}, ${state}` : state;
     // what is left once the country's and the city's own names are out: nothing, an administrative word (市, 省), or,
     // with the country named, a short city name the registry doesn't know (首尔 in 韩国首尔). A business word is neither.
     // a city's Chinese name the registry's list doesn't hold (大阪, 釜山) is read out first, so 日本大阪 is Osaka, and 巴西利亚
@@ -187,11 +200,15 @@ export function farPlace(v: string): Far | null {
     // (what is left beside such a name is then a business word, not another city: 日本大阪烧 is a dish)
     const alias = p.city ? undefined : cityAliasAt(s), own = !!alias && !/[a-z]/.test(alias[0]) && !new RegExp(`^(?:${k.names.source})$`, "i").test(alias[0]);
     let rest = (own ? s.split(alias![0]).join("") : s).replace(new RegExp(k.names.source, "gi"), "");
+    if (region) rest = rest.split(region.said).join("");
     for (const a of p.city?.aliases ?? []) if (/[^\x00-\x7f]/.test(a)) rest = rest.split(a).join("");
     rest = rest.replace(/[\s,，]/g, "");
-    if (ZH_ADMIN.test(rest)) return p.city || named ? { city: p.city?.en ?? cityAliasIn(s) ?? k.en, state, name: p.city?.zh ?? k.zh } : null;
-    if (!named || p.city || own || rest.length > 5 || KINDS.some(([re]) => re.test(simp(rest))) || BUSINESS.test(simp(rest)) || /[开開店铺舖馆館厅廳]/.test(rest)) return null;
-    return { city: rest.replace(/[市]$/, ""), state, name: `${k.zh}${rest}` };
+    // the province alone is where it is, as "Ontario, Canada" is (until 2026-12-10, a city named 安大略省); but 安大略 alone,
+    // without 省, is also Ontario, California's name, so it is asked about, as "Bakery in Ontario" is
+    if (region && !p.city && !own && ZH_ADMIN.test(rest)) return /[省州]$/.test(region.said) || !SHARED_ZH.has(region.said) ? { city: region.en, state, name: `${k.zh}${region.said}` } : null;
+    if (ZH_ADMIN.test(rest) || (k.code === "CN" && !!p.city && CN_PROVINCE.test(rest))) return p.city || named ? { city: p.city?.en ?? cityAliasIn(s) ?? k.en, state: at, name: p.city?.zh ?? (own ? `${k.zh}${alias![0]}` : k.zh) } : null;
+    if (!(named || region) || p.city || own || rest.length > 5 || KINDS.some(([re]) => re.test(simp(rest))) || BUSINESS.test(simp(rest)) || /[开開店铺舖馆館厅廳]/.test(rest)) return null;
+    return { city: rest.replace(/[市]$/, ""), state: at, name: `${k.zh}${rest}` };
   }
   // in Latin letters, between commas: one part is the country itself ("Iceland"), or one of its city names here
   // ("Tbilisi", "Dubai"), or a city the registry knows written without its country where that can't be a US town
@@ -206,9 +223,11 @@ export function farPlace(v: string): Far | null {
   if (countryPart || aliasPart || regionPart) {
     // the city is the last part before them: "Westboro, Ottawa, ON" is in Ottawa
     const other = [...parts].reverse().find(x => x !== countryPart && x !== regionPart && !isCountryName(x));
-    if (regionPart && !other && !p.city && !aliasPart) return /^[a-z]{2,3}\.?$/i.test(regionPart) ? null : { city: titled(regionPart), state, name: k.zh };
+    if (regionPart && !other && !p.city && !aliasPart) return /^[a-z]{2,3}\.?$/i.test(regionPart) ? null : { city: titled(regionPart), state, name: `${k.zh}${regionZh(regionPart) ?? ""}` };
     const region = regionPart ? (/^[a-z]{2,3}\.?$/i.test(regionPart) ? regionPart.replace(/\.$/, "").toUpperCase() : titled(regionPart)) + ", " : "";
-    return { city: p.city?.en ?? (aliasPart ? cityAlias(aliasPart)! : other ? titled(other) : k.en), state: region + state, name: p.city?.zh ?? k.zh };
+    // its Chinese name where the city has one here ("Ottawa, Canada" is 加拿大渥太华, as 渥太华 is), not the country's alone
+    const city = p.city?.en ?? (aliasPart ? cityAlias(aliasPart)! : other ? titled(other) : k.en), zh = cityZh(k.code, city) ?? (regionOf(city)?.code === k.code ? regionZh(city) : undefined);
+    return { city, state: region + state, name: p.city?.zh ?? (zh ? `${k.zh}${zh}` : k.zh) };
   }
   if (p.city && knownPart && (BARE_CITY_OK.has(k.code) || bareCity(knownPart) === p.city.en)) return { city: p.city.en, state, name: p.city.zh };
   // a neighbourhood and its city, each a name the registry gives that city ("Kreuzberg, Berlin", "Soho, London", "Ikeja,

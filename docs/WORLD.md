@@ -111,6 +111,17 @@ a change, are in the library but not in every plan. Everything else is the secon
   code, three ways each as a first line, 14 towns around and inside Toronto, and 17 US towns and addresses of the same
   names (`test:lessons`). Not
   verified: the other provinces' and states' own steps (none is in the registry; the plan holds the country's).
+- `src/geo/allCountries.ts` `regionWritten`, with `worldPlaces` and `farPlace`: a province or state named in Chinese
+  before its city, with no comma, as an address there runs (安大略省多伦多, 卑诗省本拿比, 魁北克省拉瓦尔, 昆士兰州布里斯班),
+  is read out before any city's name inside it (兰州 in 昆士兰州, 哥伦比亚 in 不列颠哥伦比亚, 芬兰 in 纽芬兰), adds its code
+  to the plan, and stays in the place sign-up keeps ("Toronto, Ontario, Canada"). The province alone with 省 or 州 starts
+  there; 安大略 alone, which is also Ontario, California's name, asks where. 渥太华, 万锦, 本拿比, 密西沙加, 埃德蒙顿, 布里斯班 and
+  阿德莱德 are city names in Chinese only. In China a province's name before a city the lists know (浙江省杭州, 甘肃兰州,
+  内蒙古呼和浩特) is passed over (`CN_PROVINCE`, src/plan/line.ts), as 市 is. Verified: 5,544 Chinese first lines at 77 places (2,040 more start, 60 of
+  安大略 alone ask) and the 26,784 English ones (none moved), and 102 cases in `test:lessons`. Not verified: other
+  cities written in Chinese that no list holds (霍巴特, 哈利法克斯) still start under their Chinese name, and with no
+  province before them they are still read as the United States; a UK nation before its city (威尔士加的夫) and a
+  province before a Chinese city no list holds read no place.
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
   which nothing is confirmed.
 - `src/visas/index.ts` `openCase`, `src/licenses/research.ts` `licenseResearchCase`: the job for a country or a

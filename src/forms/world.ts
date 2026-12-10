@@ -10,7 +10,7 @@ import { MEXICO_FORMS } from "./mexico";
    "known": the agent re-reads the agency's page before filing, and for any city not listed it researches the city's
    own requirements live and saves what it learns as a skill. */
 
-import { ABROAD_CITIES, allCountries, cityAlias, countryNamed, isCountryName, provinceOf, regionOf } from "../geo/allCountries";
+import { ABROAD_CITIES, allCountries, cityAlias, countryNamed, isCountryName, provinceOf, regionOf, regionWritten } from "../geo/allCountries";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
 /** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
     pages built from the filings verified for it (national, state and any local ones the library holds) without that
@@ -965,8 +965,11 @@ export function worldPlaces(place: string): Place {
   // (柏林 in 都柏林, 尼斯 in 威尼斯), the longest name that matches wins; ties keep the list's order.
   // a town of its own whose name holds the city's is read out first ("Miami Beach" isn't Miami: KNOWN_TOWNS above)
   const townIn = insideNamed(w), abroadIn = !usState && ABROAD_NAMED(w);
+  // a province or state named in Chinese is read out before a city's name inside it is: until 2026-12-10 昆士兰州布里斯班
+  // (Brisbane, Queensland) was planned in Lanzhou, China (兰州 in 昆士兰州), with China's business licence and taxes
+  const zr = usState ? undefined : regionWritten(w);
   const reach = (x: City) => {
-    let v = w; if (townIn) for (const t of insideOf(x)) if (!saidSt || t.state === saidSt) for (const nm of [...t.names].sort((a, b) => b.length - a.length)) v = drop(v, nm);
+    let v = zr ? drop(w, zr.said) : w; if (townIn) for (const t of insideOf(x)) if (!saidSt || t.state === saidSt) for (const nm of [...t.names].sort((a, b) => b.length - a.length)) v = drop(v, nm);
     if (abroadIn && x.country !== "US") for (const t of TOWNS_ABROAD) if (t.country === x.country) for (const nm of [...t.names].sort((a, b) => b.length - a.length)) v = drop(v, nm);
     let n = 0; for (const a of plainAliases(x)) if (a.length > n && has(v, a)) n = a.length; return n;
   };
@@ -1026,7 +1029,8 @@ export function worldPlaces(place: string): Place {
   // Burnaby got none of Ontario's, Quebec's or British Columbia's steps (the workplace insurance, the sales tax, the
   // enterprise registration, the food handler).
   if (country && !city?.state && !(abroad?.state && country.code === abroad.country)) {
-    const r = w.split(/[,，]/).map(x => provinceOf(x, countryNamed(w)?.code)).find(x => x?.startsWith(`${country.code}-`));
+    // and one named in Chinese before its city ("安大略省渥太华", "卑诗省本拿比")
+    const r = w.split(/[,，]/).map(x => provinceOf(x, countryNamed(w)?.code)).find(x => x?.startsWith(`${country.code}-`)) ?? (zr?.code.startsWith(`${country.code}-`) ? zr.code : undefined);
     if (r && REGION_CODES.has(r) && !codes.includes(r)) codes.push(r);
   }
   if (ANY_STATE.test(stateText) && !stateAbroad) for (const s of STATES) if ((!saidSt || s.code === (saidSt === "LA" ? "LOU" : saidSt)) && s.names.test(stateText) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
