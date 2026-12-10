@@ -421,13 +421,16 @@ function line(f: FormField, c: Ctx): Answer {
     const o = want && f.options.find(x => want.test(x));
     return o ? { v: o } : null;
   }
+  if (/business type|type of food establishment|establishment type/.test(l) && f.options) {
+    // a food store's own box where the form has one: Dallas's "Grocery", Austin's "Supermarket" and "Convenience Store".
+    // Read before the food types: a list of boxes takes one of its own, never what the place sells (Dallas's "Type of
+    // Food Establishment" read as food types until 2026-12-10, and its box stayed empty for a restaurant too)
+    const o = f.options.find(x => (c.kind.food && /^food facility$/i.test(x)) || (c.kind.key === "bakery" && /^bakery$/i.test(x)) || (c.kind.key === "restaurant" && /^restaurant$/i.test(x)) || (c.kind.key === "grocery" && /^(grocery|supermarket)$/i.test(x)) || (c.kind.key === "convenience" && /^convenience store$/i.test(x)));
+    return o ? { v: o } : null;
+  }
   if (/food types|types? of food/.test(l)) return c.kind.food ? { v: c.kind.sells } : null;
   if (/principal line of merchandise|products (to be )?sold|products\/services|what you sell/.test(l)) return { v: c.kind.sells };
   if (/business activities|brief business description|type of business|intended use|usage of the building|proposed use/.test(l)) return { v: c.kind.activity };
-  if (/business type|type of food establishment|establishment type/.test(l) && f.options) {
-    const o = f.options.find(x => (c.kind.food && /^food facility$/i.test(x)) || (c.kind.key === "bakery" && /^bakery$/i.test(x)) || (c.kind.key === "restaurant" && /^restaurant$/i.test(x)) || (c.kind.key === "grocery" && /^grocery$/i.test(x)));
-    return o ? { v: o } : null;
-  }
   // the kind of company, from the legal name's own ending (LLC, Inc.)
   if (/type of entity|entity type|ownership type|type of ownership|org(anization)? type|type of company|^legal entity$|taxpayer type/.test(l)) {
     if (!c.llc && !c.corp) return null;

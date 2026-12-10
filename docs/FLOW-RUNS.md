@@ -368,6 +368,33 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a grocery, a butcher or a convenience store gets the food permit its city or county issues
+
+Run for a restaurant and a grocery store at the 82 US places the plans cover: in 16, the restaurant got a named food
+permit and the grocery only the generic row ("We'll confirm with the Houston or Harris County health department") or
+none. Of the 744 kinds of business at 12 cities (17,856 plans), 20 kinds of food store (a grocery, a 超市, a butcher, a
+cheese, candy, chocolate, spice or popcorn shop, a convenience store, a hot sauce brand among them) got the generic row in
+Houston, San Antonio, Fort Worth, Dallas, Austin, Los Angeles, Arcadia, Irvine, San Diego and Phoenix, and no plan review
+where they built out. Dallas's food permit application left its "Type of Food Establishment" box empty for every kind.
+Each of those permits and plan reviews (Houston's Food Dealer's Permit and plan review, San Antonio's, Fort Worth's,
+Dallas's and Austin's food permits, Austin's pre-opening inspection and plan review, and Los Angeles, Orange, San Diego
+and Maricopa counties' health permits and plan checks) was entered for restaurants only; each agency's own page says a
+food store needs it too (quoted in docs/LESSONS.md). Now each goes to a store that sells food. Measured: 400 of the
+17,856 plans change, all of them those 20 kinds at those 10 cities, each swapping the generic row for the named permit,
+and the named plan review where it builds out; nothing else changes. The grocery gap is 5 of 82 places, down from 16:
+Atlanta and Portland are right (Georgia's and Oregon's agriculture departments license food stores, and the plan has
+that row), and Minneapolis, South Dakota and Vermont still give a grocery the generic row (Minneapolis licenses a
+grocery under its own license, which the library doesn't hold). Dallas's box says Grocery for a grocery and Restaurant
+for a restaurant, Austin's Supermarket and Convenience Store. The guides: the retail store guide in 13 cities said "The
+same filings apply to grocery stores", which left out the health permit; now each of those 13 (Los Angeles, Houston,
+Dallas, Austin, San Antonio, San Diego, Irvine, Fort Worth, Arcadia, Alhambra, Torrance, Glendale, San Gabriel) has its
+own grocery store guide, in English and Chinese. Tested: the 18 suites, `test:lessons` (three new
+properties; 104 of their 155 cases fail before the fix, the 50 controls hold before and after), the prevention cases
+(22) and the jurisdiction sweep (483 places, 5,313 plans). Noted, not fixed: Dallas's plan review is still for
+restaurants only (its page reviews "food service establishments", and the row asks for a menu); "Popcorn machine
+rental" and "Next on the market step" read as food places and now get the named permit where they had the generic one;
+plural "bars" ("Wine bars", "Sports bars") read as retail.
+
 ### 2026-12-10: a 喫茶店 is a coffee shop, a tea leaf store a food store, and a tea towel shop no food place
 
 Run for 56 lines named for tea or coffee, in 11 languages, at eight US cities. A 喫茶店 and a 茶餐厅 went on the forms

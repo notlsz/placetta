@@ -617,7 +617,7 @@ export const FORMS: OfficialForm[] = [
   },
   {
     id: "lac-plan-check", form: "Retail Food Facility Plan Review Service Request (Rev 11/2025)", title: B("Food facility plan check", "食品设施图纸审查"),
-    agency: B("Los Angeles County Department of Public Health, Environmental Health", "洛杉矶县公共卫生局环境卫生处"), level: "county", where: "LAC", segments: ["restaurant"], needs: { buildout: true }, method: "portal", order: 50,
+    agency: B("Los Angeles County Department of Public Health, Environmental Health", "洛杉矶县公共卫生局环境卫生处"), level: "county", where: "LAC", segments: ["restaurant", "retail"], needs: { buildout: true }, needsBy: { retail: { food: true } }, method: "portal", order: 50,
     how: B("Submit plans before building out; approval comes before the public health permit.", "装修施工前提交图纸，获批后才能申请公共卫生许可证。"),
     url: "http://publichealth.lacounty.gov/eh/i-want-to/submit-electronic-plan.htm", pdf: "http://publichealth.lacounty.gov/eh/docs/inspection/retail-food-facility-plan-review-service-request.pdf", info: "http://publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm", takes: B("Plan review within 20 working days.", "图纸审核在 20 个工作日内完成。"), takesSource: "http://publichealth.lacounty.gov/eh/docs/retailplanchecknew.pdf (2026-10-09)", fee: null, checked: "page",
     fields: [
@@ -647,7 +647,7 @@ export const FORMS: OfficialForm[] = [
   },
   {
     id: "lac-health-permit", form: "Public Health Permit/License Application", title: B("Public health permit (food facility)", "公共卫生许可证（食品设施）"),
-    agency: B("Los Angeles County Department of Public Health, Environmental Health", "洛杉矶县公共卫生局环境卫生处"), level: "county", where: "LAC", segments: ["restaurant"], method: "pdf_mail", order: 76,
+    agency: B("Los Angeles County Department of Public Health, Environmental Health", "洛杉矶县公共卫生局环境卫生处"), level: "county", where: "LAC", segments: ["restaurant", "retail"], needsBy: { retail: { food: true } }, method: "pdf_mail", order: 76,
     how: B("Apply after plan approval and before opening; an inspector visits first.", "图纸获批后、开业前申请，需先通过现场检查。"),
     url: "http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", pdf: "http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", info: "http://publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm", fee: null, renews: B("Every year by June 30.", "每年 6 月 30 日前。"),
     // the county's own notice (2021, on deferring that year's invoices) states the standing rule; its payments page bills each fiscal year the same way
@@ -781,13 +781,13 @@ export const FORMS: OfficialForm[] = [
   },
   {
     id: "hou-plan-review", form: "Food establishment plan review", title: B("Food establishment plan review", "食品场所图纸审查"),
-    agency: B("Houston Health Department", "休斯顿卫生局"), level: "city", where: "HOU", segments: ["restaurant"], needs: { buildout: true }, method: "portal", order: 50,
+    agency: B("Houston Health Department", "休斯顿卫生局"), level: "city", where: "HOU", segments: ["restaurant", "retail"], needs: { buildout: true }, needsBy: { retail: { food: true } }, method: "portal", order: 50,
     how: B("Submit plans before building or remodeling a food establishment.", "新建或改建食品场所前提交图纸。"),
     url: "https://www.houstonhealth.org/food-permits/opening-food-establishment", info: "https://www.houstonhealth.org/food-permits/opening-food-establishment", takes: B("No standard time published; expedited review in 1 to 2 business days.", "未公布标准处理时间；加急审核需 1 至 2 个工作日。"), takesSource: "https://www.houstonhealth.org/media/4206/download (2026-10-09)", fee: null, checked: "page", fields: [],
   },
   {
     id: "hou-food-dealer", form: "Food Dealer permit (HHD1003)", title: B("Food dealer permit", "食品经营许可证"),
-    agency: B("Houston Health Department", "休斯顿卫生局"), level: "city", where: "HOU", segments: ["restaurant"], method: "pdf_mail", order: 76,
+    agency: B("Houston Health Department", "休斯顿卫生局"), level: "city", where: "HOU", segments: ["restaurant", "retail"], needsBy: { retail: { food: true } }, method: "pdf_mail", order: 76,
     how: B("The operating permit, issued after plan review and inspection. The application is emailed to Food-COO@houstontx.gov.", "经营许可证，图纸审查和检查合格后发放。申请表电邮至 Food-COO@houstontx.gov。"),
     url: "https://www.houstonpermittingcenter.org/hhd1003", pdf: "https://www.houstonhealth.org/media/14901/download", info: "https://www.houstonpermittingcenter.org/hhd1003", takes: B("Up to 15 business days.", "最多 15 个工作日。"), takesSource: "https://www.houstonpermittingcenter.org/hhd1003 (2026-10-09)", fee: null, renews: B("Every year.", "每年。"), checked: "page", fields: [],
   },

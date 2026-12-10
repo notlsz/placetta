@@ -8527,6 +8527,34 @@ beside the property that failed, which is unchanged.
 
 **Rule.** When a lesson's rule names a kind of code ("a reader of what a person typed"), every reader of that kind is
 checked the same day, not only the one that failed.
+## 2026-12-10: a grocery in Houston was told Odelia would confirm who issues its food permit, though the library held it
+
+**What happened.** In 11 of the 82 US places the plans cover (Houston, San Antonio, Fort Worth, Dallas and Austin, and
+the cities of Los Angeles, Orange, San Diego and Maricopa counties), a restaurant got the city's or county's own food
+permit, and a grocery, a butcher, a cheese shop, a convenience store or a 超市 got a row that said "We'll confirm with the
+Houston or Harris County health department". Where it built out, it got no plan review at all. Dallas's food permit application also left
+its "Type of Food Establishment" box empty, for a restaurant as for a grocery.
+
+**Why.** Each permit was entered for the restaurant segment only, the first kind of business the library was built for,
+and never read again against its own page. Each agency's page says a food store needs it too: Houston's permit is for a
+"food establishment", which "includes ... packaged-food-only food establishments"; Dallas's page, "Food establishment
+permits are required for restaurants, bars, grocery stores, schools, and other retail food establishments"; Fort Worth's
+ordinance, "Any place where food is manufactured, packaged, produced, processed, transported, stored, sold"; Austin's fee
+schedule, "Food Service, Retail Food, Food Processing Plant or Warehouse"; San Antonio's plan review bulletin, any
+business that sells or serves food; Los Angeles County's, "Restaurants and Retail Food Stores ... you are require to hold
+a Public Health Permit/License", with Food Market lines on its plan review form; Orange County's, "restaurants, bars,
+markets"; San Diego County's fee schedule, a retail market beside a restaurant; Maricopa County's permit classes, a
+"Retail Food Establishment". The Dallas box: the prefill read its label as the food types line first, and what the place
+sells is none of the form's boxes.
+
+**The fix.** Each of those permits and plan reviews goes to a store that sells food too (a store that sells none still
+gets none). A form's list of establishment types is read before the food types line, and a grocery takes Dallas's
+"Grocery" and Austin's "Supermarket", a convenience store Austin's "Convenience Store".
+
+**Rules.**
+- A permit row's segments say who the agency's own page says needs it, read when the row is written, not who the
+  library was first built for.
+- A line with a list of boxes takes one of its boxes or none, never a value that can't be one of them.
 ## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
 
 **What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,

@@ -2686,6 +2686,47 @@ forEvery("documents: an employer registration is about staff, the employer ident
   });
 }
 
+// 2026-12-10 (bug hunt): a food store got "we'll confirm with the health department" in nine places whose own food permit
+// the library holds. Houston's food dealer's permit, San Antonio's, Fort Worth's, Dallas's and Austin's food permits, and
+// Los Angeles, Orange, San Diego and Maricopa counties' health permits went to restaurants alone, though each agency's own
+// page says a grocery, a market or any place that sells food needs one too (Dallas: "Food establishment permits are
+// required for restaurants, bars, grocery stores, schools, and other retail food establishments"). Each now goes to a store
+// that sells food, with the plan review where the store builds out; a store that sells no food still gets none. And
+// Dallas's application left its "Type of Food Establishment" box empty for a restaurant as for a grocery: the label was
+// read as the food types line first, and what the place sells is none of the form's boxes
+{
+  const WHERE: [string, string[], string[]][] = [
+    ["Houston, TX", ["hou-food-dealer"], ["hou-plan-review"]], ["San Antonio, TX", ["sat-food"], []], ["Fort Worth, TX", ["ftw-food-permit"], ["ftw-plan-review"]],
+    ["Dallas, TX", ["dal-food-permit"], []], ["Austin, TX", ["aus-food-preopening", "aus-food-permit"], ["aus-food-plan-review"]],
+    ["Los Angeles, CA", ["lac-health-permit"], ["lac-plan-check"]], ["Arcadia, CA", ["lac-health-permit"], ["lac-plan-check"]], ["Irvine, CA", ["oc-health-permit"], ["oc-plan-check"]],
+    ["San Diego, CA", ["sdc-health-permit"], ["sdc-plan-check"]], ["Phoenix, AZ", ["mc-food-permit"], ["mc-plan-review"]],
+  ];
+  const STORES = ["Grocery store", "超市", "Asian grocery store", "Butcher shop", "Cheese shop", "Convenience store", "Spice shop", "Candy store", "Loose leaf tea shop", "Supermercado"];
+  const NOT = ["Clothing store", "Hardware store", "Phone repair shop", "Bookstore", "Kitchen supply store"];
+  const ids = (w: string, c: string, buildout: boolean) => previewPlan(w, c, undefined, { today: "2026-12-10", buildout }).apps.map(a => a.official ?? a.id);
+  const ALL = new Set(WHERE.flatMap(([, p, r]) => [...p, ...r]));
+  forEvery("food stores: in Houston, San Antonio, Fort Worth, Dallas, Austin and Los Angeles, Orange, San Diego and Maricopa counties, a grocery, a 超市, a butcher, a cheese shop or a convenience store gets the agency's own food permit, and its plan review where it builds out, as a restaurant does, never a row that says Odelia will confirm who issues it",
+    WHERE.flatMap(([c, permit, plan]) => STORES.map(w => [w, c, permit, plan] as const)), ([w, c, permit, plan]) => {
+      const got = ids(w, c, true), bare = ids(w, c, false), miss = [...permit, ...plan].filter(id => !got.includes(id));
+      const wrong = [miss.length && `missing ${miss.join(",")}`, got.some(id => /^pv-g-(food-permit|plan-review)$/.test(id)) && "a we'll-confirm food row",
+        plan.some(id => bare.includes(id)) && "plan review with no build-out", !permit.every(id => bare.includes(id)) && "no permit without a build-out"].filter(Boolean);
+      return !wrong.length || `${w} @ ${c}: ${wrong.join("; ")}`;
+    });
+  forEvery("food stores: a clothing store, a hardware store, a phone repair shop, a bookstore or a kitchen supply store in those places gets none of their food permits or plan reviews",
+    WHERE.flatMap(([c]) => NOT.map(w => [w, c] as const)), ([w, c]) => {
+      const extra = ids(w, c, true).filter(id => ALL.has(id) || /^pv-g-(food-permit|plan-review)$/.test(id));
+      return !extra.length || `${w} @ ${c}: ${extra.join(",")}`;
+    });
+  // the form's own box for a food store: Dallas's "Grocery", Austin's "Supermarket" and "Convenience Store"
+  const box = (w: string, c: string, id: string, field: string) => prefill(previewPlan(w, c, undefined, { entity: "Sunrise Foods LLC", today: "2026-12-10" }).apps,
+    { what: w, where: c, legal: "Sunrise Foods LLC", owner: "Ana Lopez", today: "2026-12-10" }).apps.find(a => a.official === id)?.fields.find(f => f.id === field)?.value;
+  forEvery("food stores: Dallas's food permit application says Grocery for a grocery and Restaurant for a restaurant, Austin's says Supermarket for a grocery and Convenience Store for a convenience store",
+    [["Grocery store", "Dallas, TX", "dal-food-permit", "type_of_food_establishment", "Grocery"], ["Grocery store", "Austin, TX", "aus-food-permit", "type", "Supermarket"],
+      ["Convenience store", "Austin, TX", "aus-food-permit", "type", "Convenience Store"], ["Restaurant", "Austin, TX", "aus-food-permit", "type", "Restaurant"],
+      ["Restaurant", "Dallas, TX", "dal-food-permit", "type_of_food_establishment", "Restaurant"]] as const,
+    ([w, c, id, field, want]) => { const got = box(w, c, id, field); return got === want || `${w} @ ${c}: ${id} ${field} "${got ?? ""}"`; });
+}
+
 // 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432
 // such plans across 18 cities). Texas, California, New York, Illinois, Florida and Washington now name theirs, read from
 // each state's own page; every other state gets a row that says who to ask. A maker, a wholesaler, a school or a
