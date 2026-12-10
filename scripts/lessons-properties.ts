@@ -2483,6 +2483,37 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Meal prep (bug hunt 2026-12-10, LESSONS ""Meal prep company in Austin, TX" got no food permit"): a business that
+// cooks meals ahead to sell or deliver got no food permit, food manager or plan review, went on the SS-4 as a retail
+// store, and "Prepared meals delivery", "Comidas preparadas", 备餐公司 or 도시락 가게 started no account.
+{
+  const EN = ["Meal prep company", "Meal prep service", "Meal prep business", "Meal prep kitchen", "Healthy meal prep", "Keto meal prep", "Meal prep delivery",
+    "Meal delivery service", "Prepared meals delivery", "Healthy meals delivery", "Fresh meals service", "Vegan meal delivery", "Senior meals service", "Meals on Wheels",
+    "Ready-to-eat meals company", "Home-cooked meals delivery", "Meal kit company", "Meal kit delivery", "Comidas preparadas", "Servicio de comidas a domicilio",
+    "Viandas saludables", "Marmitas fitness", "Refeições prontas", "Portage de repas", "Essen auf Rädern", "Pasti pronti a domicilio", "宅配弁当", "配食サービス",
+    "도시락 가게", "밀키트 가게"];
+  const ZH = ["备餐公司", "健康餐店", "减脂餐外卖", "营养餐配送", "盒饭店", "月子餐公司"];
+  const CITIES: [string, string][] = [["Austin, TX", "奥斯汀"], ["Houston, TX", "休斯顿"], ["Brooklyn, NY", "纽约"], ["Los Angeles, CA", "洛杉矶"], ["Chicago, IL", "芝加哥"],
+    ["Miami, FL", "迈阿密"], ["Seattle, WA", "西雅图"], ["Denver, CO", ""], ["Boston, MA", "波士顿"], ["Phoenix, AZ", ""]];
+  const lines = [...EN.flatMap(w => CITIES.map(([c]) => `${w} in ${c}`)), ...ZH.flatMap(w => CITIES.filter(([, z]) => z).map(([, z]) => `在${z}开一家${w}`))];
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  // a food step: one a restaurant in the same city gets and a clothing store doesn't
+  const FOOD = new Map<string, Set<string>>();
+  const foodIn = (where: string) => { if (!FOOD.has(where)) { const shop = new Set(ids(`Clothing store in ${where}`));
+    FOOD.set(where, new Set(ids(`Restaurant in ${where}`).filter(i => !shop.has(i)))); } return FOOD.get(where)!; };
+  forEvery("meal prep: a business that cooks meals ahead to sell or deliver, or packs meal kits, in any of 10 cities and English, Spanish, Portuguese, French, German, Italian, Chinese, Japanese or Korean, starts an account and gets the city's food steps",
+    lines, l => { const s = readStart(l); if (!s) return `${l}: no account`; const food = foodIn(s.where);
+      return ids(l).some(i => food.has(i)) || `${l}: no food step`; });
+  forEvery("meal prep: the SS-4 calls a meal prep business food service with no NAICS code, and a meal kit business a retailer, never a full-service restaurant or a store with no food",
+    lines, l => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what), kit = /\bkits?\b|밀키트/i.test(l);
+      return (k.key === (kit ? "mealkit" : "mealprep") && k.irs === (kit ? "Retail" : "Accommodation & food service") && !k.naics && k.food) || `${l}: ${k.key} ${k.irs} ${k.naics?.[0] ?? ""}`; });
+  forEvery("meal prep: what a meal business buys or sells that is no meal (containers, packaging, software, an app, a coach, a meal plan, a driver), bone meal, cornmeal and a meal replacement shake are no meal service",
+    ["Meal prep containers store in Austin, TX", "Meal planning app in Austin, TX", "Meal delivery app in Austin, TX", "Meal prep coaching in Austin, TX",
+      "Dietitian meal planning in Austin, TX", "Bone meal fertilizer company in Austin, TX", "Meal replacement shake store in Austin, TX", "Meal delivery driver in Austin, TX",
+      "Marmitas industriales en Houston, TX", "도시락통 가게 in Los Angeles, CA", "Meal kit packaging supplier in Austin, TX", "Meal prep software company in Austin, TX",
+      "Cornmeal mill in Austin, TX"], l => { const s = readStart(l); if (!s) return true; const k = kindOf(s.what).key, food = foodIn(s.where), got = ids(l).filter(i => food.has(i));
+      return (k !== "mealprep" && k !== "mealkit" && !got.length) || `${l}: ${k} ${got.join(" ")}`; });
+}
 // Makers of alcohol (bug hunt 2026-12-10, LESSONS ""Distillery in Brooklyn, NY" got no alcohol step at all"): a
 // distillery or a winery got no alcohol step, a brewery only a store's dealer registration (in Texas a bar's permit, in
 // New York a restaurant's wine licence and a community board notice), a kombucha or root beer brewery a liquor licence,

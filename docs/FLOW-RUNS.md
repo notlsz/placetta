@@ -416,6 +416,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: meal prep and meal delivery
+
+Run for businesses that cook meals ahead to sell or deliver: 30 ways of saying it (meal prep, prepared and healthy
+meals, Meals on Wheels, meal kits; Spanish, Portuguese, French, German, Italian, Japanese and Korean) in 10 cities and 6
+in Chinese (348 lines), read for the account, the city's food steps and the SS-4's kind; and 13 lines that only name
+meals (containers, an app, a coach, a driver, bone meal, cornmeal). All 348 were wrong: 196 started no account, 110 of
+the rest got no food step, and every one that started was a retail store on the SS-4. Now the food test reads a meal
+business in nine languages, and its kind is a meal preparation service (food service, no NAICS code) or a meal kit
+service (retail). Measured: 0 of 348 wrong, 0 of 13 controls read as a meal service, before or after. Not fixed: a
+personal chef, who may cook in the client's kitchen, is still a shop with no food step; "Meal prep truck" gets a
+kitchen's steps, not a truck's; a caterer's SS-4 kind is a full-service restaurant (722511), not a caterer (722320).
+
 ### 2026-12-10: makers of alcohol
 
 Run for businesses that make alcohol: 23 words for a brewery, a winery, a cidery, a meadery or a distillery (English,

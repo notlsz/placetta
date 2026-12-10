@@ -8582,6 +8582,35 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Meal prep company in Austin, TX" got no food permit
+
+**What happened.** The bug hunt went on to businesses that cook meals ahead to sell or deliver: 30 ways of saying it
+(meal prep, prepared or healthy meals, Meals on Wheels, meal kits, and comidas preparadas, viandas, marmitas, refeições
+prontas, portage de repas, Essen auf Rädern, pasti pronti, 宅配弁当, 配食, 도시락, 밀키트) in 10 cities and 6 in Chinese, 348 lines.
+All 348 were wrong. 196 started no account ("Prepared meals delivery", "Comidas preparadas", 备餐公司, 도시락 가게); 110 of the
+rest got no food permit, no food manager and no plan review, so a meal prep company in Austin was planned as a shop; and
+every one that started went on the SS-4 as a retail store.
+
+**Why.** The food test (servesFood, src/forms/registry.ts) reads the words a restaurant, a café, a bakery, a caterer or
+a dish shop is named for, and "meal" was none of them. A meal prep business names what it makes (meals), not where they
+are eaten, so nothing matched; the eateries in other languages held marmitarias but not marmitas.
+
+**The fix.** MEAL_PREP and MEAL_KITS (src/forms/registry.ts) name a meal business in English, Spanish, Portuguese,
+French, German, Italian, Chinese, Japanese and Korean, and are part of EATS, so the plan's food test, the first screen's
+chip and the account read it as food: the city's food permit, food manager and plan review, as a caterer gets. What such
+a business buys or sells that is no meal (meal prep containers, a meal planning app, a meal prep coach, a delivery
+driver, marmitas industriales, 도시락통) is read as none, and bone meal and cornmeal never match. Its SS-4 kind
+(src/plan/prefill.ts) is a meal preparation service on the food service line, with no NAICS code until the owner says
+which fits (a full-service restaurant's 722511 serves seated guests, a caterer's 722320 serves events, 311991 packs
+perishable prepared meals for resale), or a meal kit service on the retail line. Measured: of the 348 lines, 0 are
+wrong; of 13 lines that only name meals, none is read as a meal service or gets a food step, before or after.
+
+**Rules.**
+- A food test reads what a business makes and sells, not only where people eat: "meals", "comidas", 餐 and 도시락 are food
+  as much as "restaurant" is.
+- When more than one NAICS code may fit a kind, leave the code for the owner to choose rather than borrow the nearest
+  one; a full-service restaurant's code says the business seats its guests.
+
 ## 2026-12-10: "Distillery in Brooklyn, NY" got no alcohol step at all
 
 **What happened.** The bug hunt went on to businesses that make alcohol: 23 words for a brewery, a winery, a cidery, a
