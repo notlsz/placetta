@@ -142,6 +142,21 @@
 
   /** A text in the picked language, or null: its words found in the catalog and translated. A slot's value (a number, a
    *  date, a name) stays as it is, unless it's itself a catalog phrase ("Approved"), which is translated too. */
+  // the catalog keys this page has shown (scripts/i18n-warm.mjs reads them, to translate a page before anyone asks)
+  var used = new Set();
+  function byParts(n) {
+    var parts = null, glue = " ";
+    var c = n.indexOf(": ");
+    if (c > 2 && c < n.length - 3) { parts = [n.slice(0, c), n.slice(c + 2)]; glue = ": "; }
+    else { var ss = n.split(/(?<=[.!?])\s+(?=[A-Z“"])/); if (ss.length > 1 && ss.length <= 12) parts = ss; }
+    if (!parts) return null;
+    var outs = [], all = true;
+    for (var i = 0; i < parts.length; i++) { var o = /[A-Za-z]{2}/.test(parts[i]) ? translate(parts[i]) : parts[i]; if (o == null) all = false; outs.push(o); }
+    if (!all) return null;
+    // Japanese, Thai and the like put no space between sentences
+    if (glue === " " && /^(ja|th)/.test(lang || "")) glue = "";
+    return outs.join(glue);
+  }
   function translate(s) {
     var n = norm(s);
     if (!n || !exact || !/[A-Za-z]{2}/.test(n)) return null;
@@ -149,18 +164,24 @@
     if (cache.has(n)) return cache.get(n);
     var out = dateIn(n), k = out ? null : exact.get(n);
     if (out) { /* a date: written as the language writes it */ }
-    else if (k) { if (dict[k]) out = dict[k]; else want(k); }
+    else if (k) { used.add(k); if (dict[k]) out = dict[k]; else want(k); }
     else for (var i = 0; i < slotted.length; i++) {
       var t = slotted[i];
       if (n.indexOf(t.chunk) < 0) continue;
       var m = t.re.exec(n);
       if (!m) continue;
+      used.add(t.k);
       if (!dict[t.k]) { want(t.k); break; }
       var vals = {};
       t.order.forEach(function (slot, j) { vals[slot] = m[j + 1]; });
       out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var ek = exact.get(norm(v)); return ek && dict[ek] ? dict[ek] : (dateIn(norm(v)) || v); }));
       break;
     }
+    // a quotation as the page sets it (a customer's words in “ ”): the words inside, in the page's own marks
+    if (out == null) { var q = /^([“"«「‘])([\s\S]+?)([”"»」’])$/.exec(n); if (q) { var inner = translate(q[2]); if (inner != null) out = q[1] + inner + q[3]; } }
+    // a line the page puts together from two of the catalog's own ("Statement of Information (Form LLC-12): Within 90
+    // days of registering, then every two years"), or a paragraph of its sentences: each part, only if every part is
+    if (out == null) out = byParts(n);
     cache.set(n, out);
     return out;
   }
@@ -248,7 +269,14 @@
   }
 
   /* the picker's look, here so it's the same on every page that shows it (the landing's footer, every other page's) */
+  /* Arrows point the way a line is read: in Arabic, Hebrew, Persian and Urdu "back" points right and "next" left. The
+     text arrows in translated words turn here; the icons by their drawing, in BASE_CSS below (RTLCSS mirrors a
+     stylesheet, not an SVG). */
+  function turnArrows(t) { return /[←→]/.test(t) ? t.replace(/[←→]/g, function (a) { return a === "→" ? "←" : "→"; }) : t; }
+  var ARROWS = ["M15 18l-6-6 6-6", "M9 18l6-6-6-6", "M9 5l7 7-7 7", "M15 5l-7 7 7 7", "M4 10h11m-4-4 4 4-4 4", "M5 12h14M13 6l6 6-6 6",
+    "M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3", "M4 9h10.5a5.5 5.5 0 0 1 0 11H11"];
   var BASE_CSS = [
+    "html[dir=rtl] svg:has(" + ARROWS.map(function (d) { return 'path[d="' + d + '"]'; }).join(",") + "){scale:-1 1}",
     "html.pl-rtl-wait body{opacity:0!important}",
     ".pl-locale{position:relative;font-family:inherit}",
     ".pl-locale-btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 16px;border:0;border-radius:999px;background:var(--card,#EDEFF3);color:var(--ink,#0F1B33);font:inherit;font-size:15px;line-height:1;cursor:pointer;transition:background .15s}",
@@ -289,6 +317,7 @@
     if (!/[A-Za-z]{2}/.test(now)) return;
     var out = translate(now);
     if (out == null) { if (rtlOn) keepLtr(node); return; }
+    if (rtlOn) out = turnArrows(out);
     var lead = now.match(/^\s*/)[0], trail = now.match(/\s*$/)[0], text = lead + out + trail;
     if (text === now) return;
     texts.push([node, now, text]); mine.set(node, text); node.data = text;
@@ -483,7 +512,7 @@
     return p;
   }
 
-  window.PlacettaLocale = { LANGS: LANGS, current: current, set: set, fromPage: fromPage, mount: mount, translate: function (s) { return translate(s); }, ready: function () { return loadCatalog(); }, active: function () { return lang; } };
+  window.PlacettaLocale = { LANGS: LANGS, current: current, set: set, fromPage: fromPage, mount: mount, translate: function (s) { return translate(s); }, ready: function () { return loadCatalog(); }, active: function () { return lang; }, used: function () { return Array.from(used); } };
 
   // the picked language, from the first paint
   function boot() {

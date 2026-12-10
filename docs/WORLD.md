@@ -58,11 +58,13 @@ a change, are in the library but not in every plan. Everything else is the secon
   territory written last ("Charlotte Amalie, USVI", "Florida, Puerto Rico") or first in Chinese (波多黎各圣胡安) is the
   US and no state (`usTerritory`): no listed city or state inside the address is it, and its plan holds the federal
   steps alone until the registry holds the territory's own.
-- `src/geo/allCountries.ts` `ABROAD_CITIES`: 131 big cities abroad that the registry's list of cities doesn't hold
-  (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Porto Alegre, Brno, Sarajevo and the rest, in 70 countries, in
-  English and Chinese) place a text in their country and are the city sign-up keeps. None is a name a US town in the
-  town table goes by; one that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga", "Palermo", "Odessa",
-  "Belgrade", "Montevideo", "Brisbane") waits for its country.
+- `src/geo/allCountries.ts` `ABROAD_CITIES`: 261 capitals and big cities abroad that the registry's list of cities
+  doesn't hold (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Reykjavik, Ulaanbaatar, Bamako, Nuuk and the rest, in
+  155 countries, by 458 names in English and Chinese) place a text in their country and are the city sign-up keeps.
+  None is a name a US town in the town table goes by; one that a US town also goes by ("Moscow", "Lima", "Delhi",
+  "Riga", "Palermo", "Odessa", "Belgrade", "Montevideo", "Brisbane", "Havana", "Kingston", "Monrovia") waits for its
+  country. Every one of the 215 countries the reader knows by name reads a city of its own named alone, or the test
+  names the capital that waits and why (26 countries, from Antigua's St. John's to Sint Maarten's Philipsburg).
   Verified: each is planned as it is with its country named. Not verified: the cities' own steps (none is in the
   registry; the plan holds the country's).
 - `src/plan/line.ts` `BARE_NAMES`: 39 of the registry's own cities abroad (Tokyo, Mexico City, São Paulo, Nairobi,
@@ -88,6 +90,15 @@ a change, are in the library but not in every plan. Everything else is the secon
   Every reader calls it first. Verified for every name on both lists (`test:lessons`).
 - `src/plan/line.ts` `farPlace`, `farIn`: sign-up reads a place with the plan engine's own reader, so what starts an
   account is what the plan is made for. A cuisine is not a place ("Thai restaurant", 韩国料理店).
+- `src/plan/line.ts` `stated`, `farIn`, `businessOf`, and `countryInOtherWords` (src/geo/allCountries.ts): a first line
+  in another language Placetta speaks reads its place after that language's word for "in" or "at" (en, em, no, à,
+  au, dans, a, nel, te, i, ở, tại, di, sa, katika) and its business before it ("Panadería en Pasadena, TX",
+  "Restaurante en Madrid, España", "Kafe di Jakarta, Indonesia"); a city the reader knows before its country with no
+  such word ("Mgahawa Nairobi, Kenya") or after the last comma ("Coffee shop, Jaipur") reads too. A country written in
+  one of those languages or its own ("España", "Deutschland", "Österreich", "Pilipinas", "Việt Nam") reads after its
+  city, never alone and never beside a US state; a name two countries share, a name of four letters or fewer and the
+  French "Maurice" are left out. Verified: 38 lines in 16 languages (`test:lessons`), and 744 kinds of business at
+  nine places, four ways each, read as before but for "X, Jaipur" and "X, Tokyo", which now read as "X in Jaipur" does.
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
   which nothing is confirmed.
 - `src/visas/index.ts` `openCase`, `src/licenses/research.ts` `licenseResearchCase`: the job for a country or a

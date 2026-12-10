@@ -52,7 +52,8 @@ export function majorAnswer(q: string, o: { today?: string } = {}): MajorAnswer 
       : [m, ...others].filter(x => x.notYet).map(x => x.notYet!)),
     // a mainland province whose own portal no reader could open: say so, rather than let the national rules look complete
     ...(m.country === "CN" && !st.length && UNREAD_CN.test(q) ? [B("Zhejiang's own government service portal (Zhejiang Government Service Network and the Zheliban app) could not be read, so Hangzhou's and Zhejiang's local steps are not stated here; the national rules above apply across mainland China.", "浙江本地的政务服务平台（浙江政务服务网、浙里办）暂时无法读取，因此这里不陈述杭州和浙江的本地步骤；以上全国性规定适用于整个中国大陆。")] : []),
-    TAIL,
+    // a patent's application is the inventor's to write and file (35 U.S.C. 33): its own line says what Odelia does
+    m.tail ?? TAIL,
   ];
   const cite = (x: MajorLicense, p: { read: string; quote: string }): Cite => ({ title: `${x.short}: ${x.cite ?? x.agency.en}`, url: x.url, quote: p.quote, read: proofCurrent(p, today) });
   return { license: m, texts, text: B(texts.map(t => t.en).join("\n\n"), texts.map(t => t.zh).join("\n\n")),
@@ -70,6 +71,8 @@ const LANG_OF: Record<string, string> = { CN: "Chinese", MO: "Chinese or Portugu
  *  tracks; the owner approves; the application goes to the agency from the owner or a local agent, because Placetta
  *  has no filing connection to these agencies yet. */
 export function licenseSteps(m: MajorLicense): { steps: string[]; done: string[]; handled_by: string } {
+  // an entry whose application isn't Odelia's to prepare (a patent) carries its own job
+  if (m.job) return m.job;
   const lang = LANG_OF[m.country] ?? "the agency's language";
   return {
     steps: [

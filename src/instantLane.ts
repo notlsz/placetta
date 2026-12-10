@@ -18,6 +18,7 @@ import { asksOwnStatus, ownStatus } from "./ownStatus";
 import { asksVisa, visaAnswer } from "./visas";
 import { asksMajor, majorAnswer } from "./licenses";
 import { MAJOR_PLACE } from "./licenses/major";
+import { LANGUAGES } from "./langs";
 
 /** kind: "about" her own description, "lookup" the library's answer, "status" the business's own standing. texts: the
  *  answer's paragraphs when it has more than one (text is the same words joined). */
@@ -37,11 +38,38 @@ const oneQuestion = (q: string) => !/[.!?。！？；;]\s*\S/.test(q.replace(INT
 
 /** "What can you do?", "help", a bare hello: her own description of the job, which never changes. (In production
  *  "What can u do" cost a 36,000-token model call for five sentences.) */
-const ABOUT = /^(hi|hello|hey|yo|help|what can (you|u) do( for (me|us))?|what do (you|u) do|how (do|can) (you|u) help( (me|us))?|who are (you|u)|what are (you|u)|what is (this|odelia)|你好|您好|嗨|在吗|帮助|你(能|可以|会)(做|干|帮我做)(什么|些什么|啥)|你是谁|怎么用|能帮我什么)[\s?？!！.。]*$/i;
+const ABOUT = /^(hi|hello|hey|yo|help|what (else )?can (you|u) do( for (me|us))?( else)?|what else (do|can) (you|u) (do|help with)|what do (you|u) do|how (do|can) (you|u) help( (me|us))?|who are (you|u)|what are (you|u)|what is (this|odelia)|你好|您好|嗨|在吗|帮助|你还?(能|可以|会)(做|干|帮我做)(什么|些什么|啥)|你还?能做(什么|些什么|啥)|你是谁|怎么用|还?能帮我(做)?什么)[\s?？!！.。]*$/i;
 const ABOUT_SAY: Bi = {
   en: "I get your stores' licenses, permits and registrations, and keep them current. I map what each store needs from the agencies' own pages, fill their forms from your documents, file after you approve, follow up with the agency, and track every renewal. Nothing is filed, paid or sent without you.\n\nTry \"What do I still need to open?\" or \"Prepare the next application.\"",
   zh: "我负责办好并维护门店的执照、许可和登记：根据各机构官网梳理每家门店需要办什么，用您的资料填好官方表格，经您批准后提交，跟进机构进度，并跟踪每一次续期。未经您同意，绝不提交、付款或发送。\n\n可以试试“开业还需要办什么？”或“准备下一份申请。”",
 };
+
+/** "What else can you do?" (production, 2026-12-09: 5.1 s for the model to say it): the other jobs she does in every
+ *  workspace, none that needs a connection set up first. */
+const ABOUT_MORE: Bi = {
+  en: "Beyond licenses and permits: an EIN or ITIN on the IRS's own forms, a US trademark application you file in your own USPTO account, visa options for you or your staff, letters and answers to an agency, a status link that shows a landlord or an insurer your licenses are in order, a compliance questionnaire answered from your records, and customers found for the business, with the messages drafted for your approval. Nothing is filed, paid or sent without you.",
+  zh: "除了执照和许可，我还能：用 IRS 官方表格办 EIN 或 ITIN；填好美国商标申请，由您用自己的 USPTO 账户提交；为您或员工梳理签证选项；起草给机构的信函和答复；准备状态链接，向房东或保险公司证明执照齐全；根据您的记录回答合规问卷；为您找客户，并起草消息供您批准。未经您同意，绝不提交、付款或发送。",
+};
+
+/* "How many languages does Odelia offer rn?" (production, 2026-12-09: 6.5 s to the first word, a model round and a
+   show_in_app call to say it). The answer is the list she speaks (src/langs.ts), counted from it, so it can't drift
+   from what Settings, Language offers. A language not on the list goes to the model, which says what it can. */
+const LANGS_Q = /\b(how many|which|what) languages?\b|\blanguages? (do|does|can) (you|u|odelia|she|placetta)\b|\b(do|can|does) (you|u|odelia|she) (speak|write in|talk in|reply in|understand)\b|几种语言|多少种语言|哪些语言|什么语言|支持.{0,6}语言|会说.{0,6}(语|话)|会讲.{0,6}(语|话)/i;
+const SPEAKS = /\b(?:speak|write in|talk in|reply in|understand)\s+([a-z][a-z ()-]{2,30}?)\s*[?.!]*$/i;
+function languagesAnswer(q: string): Bi | null {
+  const own = LANGUAGES.filter(l => /^(en|zh)/.test(l.code)).length, n = LANGUAGES.length;
+  const named = SPEAKS.exec(q)?.[1]?.trim().toLowerCase();
+  if (named && !/^(chinese|english|mandarin|cantonese)$/.test(named)) {
+    const hits = LANGUAGES.filter(l => l.en.toLowerCase().startsWith(named) || l.native.toLowerCase().startsWith(named));
+    if (!hits.length) return null;   // not on the list: the model says what it can
+    return { en: `Yes: ${hits.map(h => h.en).join(" and ")}, ${hits.length === 1 ? "one" : hits.length === 2 ? "two" : hits.length} of the ${n} languages I write and speak. Pick ${hits.length === 1 ? "it" : "one"} in Settings, Language, and the app's screens switch to it too.`,
+      zh: `可以：${hits.map(h => h.native).join("、")}是我能读写和交谈的 ${n} 种语言之一。在“设置 → 语言”中选择后，应用界面也会切换。` };
+  }
+  return {
+    en: `${n} languages: ${LANGUAGES.map(l => l.en).join(", ")}. I write and speak all of them. The app's screens are written in English and Chinese and translated on the page into the other ${n - own}. Pick yours in Settings, Language.`,
+    zh: `${n} 种语言：${LANGUAGES.map(l => l.native).join("、")}。我都能读写和交谈。应用界面以英文和中文编写，其余 ${n - own} 种在页面上翻译显示。在“设置 → 语言”中选择。`,
+  };
+}
 
 /* "What do I still need to open?", "When do we open?", "还需要办什么": the most asked question of all, and its answer is
    already in the workspace. Home shows it; src/ownStatus.ts says it from the same functions (the to-do list, the
@@ -85,7 +113,8 @@ export function instantLane(text: string, o: { home?: string; today?: string; fi
   const q = (text ?? "").trim();
   if (!q || q.length > 220 || /\n/.test(q)) return null;         // one short question
   if ((o.files ?? 0) > 0) return null;                            // something attached is for the model to read
-  if (ABOUT.test(q)) return { kind: "about", text: ABOUT_SAY, sources: [], forms: [] };
+  if (ABOUT.test(q)) return { kind: "about", text: /\belse\b|还/.test(q) ? ABOUT_MORE : ABOUT_SAY, sources: [], forms: [] };
+  if (LANGS_Q.test(q) && oneQuestion(q) && !WORK.test(q)) { const said = languagesAnswer(q); if (said) return { kind: "about", text: said, sources: [], forms: [] }; }
   // "Do I need a licence to open a milk tea shop in Shenzhen?" names opening a shop, which in a US city is a plan for the
   // model to build; abroad it is a licence question the library answers in a millisecond instead of about 13 seconds.
   // Only "open a" is let through: "prepare", "file" or "apply for" still go to the model, which does the work.

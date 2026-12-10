@@ -139,7 +139,7 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
-import { atHome, dealsInFood, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
+import { atHome, dealsInFood, eventStall, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
 import { alsoText, heading } from "./plan/also";
@@ -157,7 +157,7 @@ import { UNTRUSTED_RULE, wrapUntrusted } from "./security/untrusted";
 import { detectInjection } from "./security/detect";
 import { agencyUrlOk, hostOf, hostsIn } from "./security/registry";
 import { sanitizeOutput } from "./security/output";
-import { chainApproval, REQUEST_APPROVAL, THEN_SAY } from "./oneRound";
+import { ASK_THEN_SAY, chainApproval, REQUEST_APPROVAL, SHOW_THEN_SAY, THEN_SAY } from "./oneRound";
 import { mcpReads } from "./mcp";
 
 /* ------------------------------------------------------------------ *
@@ -685,6 +685,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           ...(i.builds_out ? { buildout: true } : {}), ...(i.exterior_sign ? { signage: true } : {}), ...(i.hazmat_or_batteries ? { hazmat: true } : {}), ...(i.sells_cosmetics ? { cosmetics: true } : {}),
           // a food truck or cart: no premises, so the steps issued for a building or its lease are left out (src/forms/registry.ts FIXED_PREMISES)
           ...(mobileFood(str(i.business) || get().business.en) ? { mobile: true } : {}),
+          // a stall or booth at a market or an event in the US (not a home kitchen's): no premises either (eventStall)
+          ...(placeInfo(place).country === "US" && eventStall(str(i.business) || get().business.en) && !atHome(str(i.business) || get().business.en) ? { mobile: true } : {}),
           // run from the owner's own home in the US (a home bakery, a freelancer working from home): a commercial building's
           // occupancy and use steps are left out (HOME_LEFT_OUT)
           ...(placeInfo(place).country === "US" && !mobileFood(str(i.business) || get().business.en) && atHome(str(i.business) || get().business.en) ? { home: true } : {}),
@@ -1086,6 +1088,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // application starts with that place's lines. Found Dec 3: a Hong Kong trade mark made without a currency was
         // given "Federal tax ID (EIN)" and "state formed", and could never be put up for approval.
         const lib = MAJOR.find(m => m.id === str(i.license_id));
+        // a patent's application is the inventor's, or a registered practitioner's, to write and file (35 U.S.C. 33): the
+        // provisional's cover sheet is the one form here, and an entry with nothing to prepare says so
+        if (lib?.job && !lib.form) throw new Error(`${lib.short} isn't prepared here: ${lib.job.handled_by}. Track its deadline and fees with the owner instead.`);
+        if (lib?.form && !str(i.official_form_id)) i = { ...i, official_form_id: lib.form };
         if (lib) i = { ...i, name: str(i.name) || lib.name.en, agency: str(i.agency) || lib.agency.en, agency_url: str(i.agency_url) || lib.url, currency: /^[A-Z]{3}$/.test(str(i.currency)) ? i.currency : LICENSE_CURRENCY[lib.country] };
         // a form named by its number without its id ("CCS-FRM-424") is the library's form: Dallas's food permit used to go
         // in as a bare row with no lines, so the probe's plan never had the official form (2026-10-30)
@@ -1522,7 +1528,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         options: { type: "array", items: { type: "string" }, maxItems: 8, description: "For choice: the answers to pick from" },
         hint: { type: "string", description: "An example or what it's for, a few words: 'e.g. Lucky Leaf Tea LLC'" },
         app: { type: "string", description: "The application id it is for, when it is for one" },
-        item: { type: "string", description: "For file: the checklist item id on that application the upload goes to" } }, required: ["label", "kind"] } } }, required: ["questions"] },
+        item: { type: "string", description: "For file: the checklist item id on that application the upload goes to" } }, required: ["label", "kind"] } }, then_say: ASK_THEN_SAY }, required: ["questions"] },
       execute(i) {
         const qs = Array.isArray(i.questions) ? (i.questions as Record<string, unknown>[]).slice(0, 12) : [];
         if (!qs.length) throw new Error("questions is required: at least one");
@@ -2259,7 +2265,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "show_in_app",
       description: `Take the person to a place in Placetta and point at it: a page, a tab, or a setting, opening its form when they want to change something there themselves. Use it when they want to do something in the app (change their password, invite someone, see invoices, turn on dark mode, connect QuickBooks) or ask where something is, however they put it: a vague or wrong word still means the place that does what they want ("my login thing" is the password, "where do I pay" is billing, "add my brother to the account" is the team). Pick the closest place below. open: true opens the form there (opening changes nothing); never type a password, code or card for them, and never press sign out, delete or turn off. Say in one line where you took them.\nPlaces:\n${placeList()}`,
-      inputSchema: { type: "object", properties: { place: { type: "string", enum: APP_PLACES.map(p => p.id) }, open: { type: "boolean", description: "Open the form there for them, when they want to change it" } }, required: ["place"] },
+      inputSchema: { type: "object", properties: { place: { type: "string", enum: APP_PLACES.map(p => p.id) }, open: { type: "boolean", description: "Open the form there for them, when they want to change it" }, then_say: SHOW_THEN_SAY }, required: ["place"] },
       execute(i) {
         const p = placeById(str(i?.place, 60));
         if (!p) throw new Error(`Pick one of the places: ${APP_PLACES.map(x => x.id).join(", ")}.`);
@@ -2755,7 +2761,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "license_rules",
-      description: "Licences from Placetta's licence library, each stated by a sentence quoted from the agency's own page or the law, with the day it was last seen: high-cost US licences (a money transmitter federally and in 8 states, FDA drug, device and food registration, DEA, firearms, alcohol, tobacco, defense trade) and licences in Hong Kong, Macau and mainland China (the business licence, the food business licence, Shanghai's, Beijing's, Shenzhen's and Guangdong's opening portals, Wuhan's registration and food licence services, Hong Kong's liquor, food factory, bakery and dutiable commodities licences, Macau's company registration, business tax and food and beverage licence); trademark registration in the US, mainland China, Hong Kong, Macau, the UK and Canada, including where a business abroad must apply through a local attorney or agent; a US patent (who may file one, the provisional application, its fee and its 12 months); and forming a company in the US (state registration, Delaware), Hong Kong, the UK and Canada (federal). A country named and not held (the EU, Singapore, Japan and others) returns nothing: say it isn't covered yet, never another country's rule. Each comes with the steps to get it as a job; to track one, call prepare_application with its prepare_with. Read it before answering about any of these, and answer only from what it returns.",
+      description: "Licences from Placetta's licence library, each stated by a sentence quoted from the agency's own page or the law, with the day it was last seen: high-cost US licences (a money transmitter federally and in 8 states, FDA drug, device and food registration, DEA, firearms, alcohol, tobacco, defense trade) and licences in Hong Kong, Macau and mainland China (the business licence, the food business licence, Shanghai's, Beijing's, Shenzhen's and Guangdong's opening portals, Wuhan's registration and food licence services, Hong Kong's liquor, food factory, bakery and dutiable commodities licences, Macau's company registration, business tax and food and beverage licence); trademark registration in the US, mainland China, Hong Kong, Macau, the UK and Canada, including where a business abroad must apply through a local attorney or agent; a US patent (who may file one; the provisional, nonprovisional and design applications, their fees and the provisional's 12 months); and forming a company in the US (state registration, Delaware), Hong Kong, the UK and Canada (federal). A country named and not held (the EU, Singapore, Japan and others) returns nothing: say it isn't covered yet, never another country's rule. Each comes with the steps to get it as a job; to track one, call prepare_application with its prepare_with. Read it before answering about any of these, and answer only from what it returns.",
       inputSchema: { type: "object", properties: { question: { type: "string", description: "What the business does and what it needs, in the person's words, e.g. 'open a milk tea shop' or 'sell wine'" }, place: { type: "string", description: "Where: a country, state, region or city, e.g. 'Shenzhen', 'Hong Kong', 'Texas'" } }, required: ["question"] },
       execute(i) {
         const q = `${str(i.question)} ${str(i.place)}`.trim();
@@ -2768,11 +2774,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const savedNote = "saved_research is what you researched here before on the agencies' own pages: follow its steps instead of researching again, re-read any source marked reread_first before relying on it, and say it comes from your research of that page, not Placetta's verified library.";
         if (!hits.length && saved.length) return { covered: false, saved_research: saved, note: savedNote, places_covered: LICENSE_PLACES };
         if (!hits.length) return { covered: false, research_case: licenseResearchCase(q), note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the forms library, or take it as a job from research_case: read the agency's own pages, then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
-        return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], prepare_with: { license_id: m.id }, who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
+        return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], ...(m.job ? (m.form ? { prepare_with: { official_form_id: m.form } } : {}) : { prepare_with: { license_id: m.id } }), who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
             facts: (m.more ?? []).filter(x => proofCurrent(x.proof, today)).map(x => ({ fact: x.text.en, says: x.proof.quote, source: x.proof.read })),
             not_covered_yet: m.notYet?.en, case: licenseSteps(m) })),
           ...(saved.length ? { saved_research: saved } : {}),
-          note: (saved.length ? savedNote + " " : "") + "These are the licences verified at their source for this question, not every licence the place may require. To get one, start a job per licence with set_plan using its case steps and done list. You prepare and track; nothing is submitted without the owner's approval, and the owner or a local agent submits it. Not legal advice." };
+          note: (saved.length ? savedNote + " " : "") + "These are the licences verified at their source for this question, not every licence the place may require. To get one, start a job per licence with set_plan using its case steps and done list. You prepare and track; nothing is submitted without the owner's approval, and the owner or a local agent submits it. A licence whose case says who writes and files it (a patent) is done as its case says: you never prepare or file it. Not legal advice." };
       },
     },
     {

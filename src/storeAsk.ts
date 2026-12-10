@@ -24,3 +24,28 @@ export function askFor(k: ToolKey, stores: { name: { en: string; zh: string } }[
   return zh ? ASK[k][1] : ASK[k][0];
 }
 
+
+/* A tap whose job starts with a question is asked at once (2026-12-09, the founder: "As soon as user sends or finishes
+   odelia is already done or almost within 1 seconds"). In production "Copy one of our stores to new places. Ask me
+   which store and where." took 7.5 s: a model round only to call ask_owner with what the tap already says it needs.
+   The same fields show the moment it's tapped, and the answers go to Odelia with the job (the chat's history carries
+   the tap's words and her question), so nothing about the work changes. Only these words, exactly as the tap sends them. */
+export type Asked = { say: { en: string; zh: string }; asks: { id: string; label: string; kind: "text" | "choice"; options?: string[]; hint?: string }[] };
+const STARTS: ToolKey[] = ["plan", "copy", "share", "hq"];
+export function firstAsk(text: string, stores: { name: { en: string; zh: string } }[], zh: boolean): Asked | null {
+  const k = STARTS.find(x => askFor(x, stores, zh) === text.trim());
+  if (!k) return null;
+  const many = stores.length > 1, names = stores.map(s => (zh ? s.name.zh : s.name.en)).filter(Boolean);
+  const which = many ? [names.length <= 8 ? { id: "q1", label: zh ? "哪家门店" : "Which store", kind: "choice" as const, options: names } : { id: "q1", label: zh ? "哪家门店" : "Which store", kind: "text" as const, hint: names.slice(0, 3).join(", ") }] : [];
+  switch (k) {
+    case "plan": return { say: { en: "Which addresses? I'll give you every license, fee and file-by date for each.", zh: "开在哪些地址？我会列出每家店的执照、规费和提交日期。" },
+      asks: [{ id: "q1", label: zh ? "新门店地址" : "The new stores' addresses", kind: "text", hint: zh ? "每行一个：街道、城市、州" : "One a line: street, city, state" }] };
+    case "copy": return { say: many ? { en: "Which store, and where to? I'll map what each new place needs from it.", zh: "复制哪家店，开到哪里？我会据此梳理每个新地点需要办的事项。" } : { en: "Where to? I'll map what each new place needs from it.", zh: "开到哪里？我会据此梳理每个新地点需要办的事项。" },
+      asks: [...which, { id: many ? "q2" : "q1", label: zh ? "开到哪里" : "Where to", kind: "text", hint: zh ? "城市，或完整地址" : "Cities, or full addresses" }] };
+    case "share": return { say: many ? { en: "Which store, and who is it for? I'll get the link ready to show them.", zh: "哪家门店，给谁看？我会准备好链接。" } : { en: "Who is it for? I'll get the link ready to show them.", zh: "给谁看？我会准备好链接。" },
+      asks: [...which, { id: many ? "q2" : "q1", label: zh ? "给谁看" : "Who it's for", kind: "text", hint: zh ? "例如：房东、保险公司" : "e.g. our landlord, our insurer" }] };
+    case "hq": return { say: { en: "What's headquarters' email? I'll share the stores' status with them.", zh: "总部的邮箱是什么？我会把门店状态共享给他们。" },
+      asks: [{ id: "q1", label: zh ? "总部邮箱" : "Headquarters' email", kind: "text", hint: "name@company.com" }] };
+    default: return null;
+  }
+}

@@ -2,7 +2,7 @@
 // The vectors are WeChat's own, from its safe-mode guide (https://developers.weixin.qq.com/doc/service/guide/dev/push/encryption.html):
 // Token "AAAAA", EncodingAESKey "A" x 43, AppID wxba5fad812f8e6fb9.
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { cdata, parseXml, textXml, type WechatBot, WX_SAY, wxAccessToken, wxCredsWork, wxDecrypt, type WxDeps, wxEncrypt, wxForget, wxHandle, wxKeyBytes, wxLinkCode, wxNewSecrets, wxOpen, wxReply, wxSendText, wxSign, wxSplit, wxTokenProblem, wxUrlCheck, wxWords } from "./wechat.ts";
+import { cdata, parseXml, textXml, type WechatBot, WX_SAY, wxAccessToken, wxCredsWork, wxDecrypt, type WxDeps, wxEncrypt, wxForget, wxHandle, wxKeyBytes, wxLinkCode, wxMediaBytes, wxNewSecrets, wxOpen, wxReply, wxSendText, wxSign, wxSplit, wxTokenProblem, wxUrlCheck, wxWords } from "./wechat.ts";
 import { NOT_TEAMMATE } from "./bots.ts";
 
 const TOKEN = "AAAAA", KEY = "A".repeat(43), APPID = "wxba5fad812f8e6fb9";
@@ -125,9 +125,9 @@ Deno.test("a pushed message: safe mode, with WeChat's sealed example and a seale
 });
 
 /** A follower's message as WeChat pushes it in safe mode: sealed for the account, signed, with a fresh timestamp. */
-async function push(o: { from: string; content?: string; msgId?: string; type?: string; event?: string; now: number; nonce?: string }) {
+async function push(o: { from: string; content?: string; msgId?: string; type?: string; event?: string; media?: string; now: number; nonce?: string }) {
   const inner = `<xml><ToUserName><![CDATA[gh_97417a04a28d]]></ToUserName><FromUserName>${cdata(o.from)}</FromUserName><CreateTime>${Math.floor(o.now / 1000)}</CreateTime><MsgType>${cdata(o.type ?? "text")}</MsgType>` +
-    (o.content !== undefined ? `<Content>${cdata(o.content)}</Content>` : "") + (o.event ? `<Event>${cdata(o.event)}</Event>` : "") + (o.msgId ? `<MsgId>${o.msgId}</MsgId>` : "") + "</xml>";
+    (o.content !== undefined ? `<Content>${cdata(o.content)}</Content>` : "") + (o.event ? `<Event>${cdata(o.event)}</Event>` : "") + (o.media ? `<PicUrl>${cdata("http://mmbiz.qpic.cn/x/0")}</PicUrl><MediaId>${cdata(o.media)}</MediaId>` : "") + (o.msgId ? `<MsgId>${o.msgId}</MsgId>` : "") + "</xml>";
   const sealed = await wxEncrypt(KEY, inner, APPID), ts = String(Math.floor(o.now / 1000)), nonce = o.nonce ?? "1320562132";
   return { q: new URLSearchParams({ signature: await wxSign(TOKEN, ts, nonce), timestamp: ts, nonce, openid: o.from, encrypt_type: "aes", msg_signature: await wxSign(TOKEN, ts, nonce, sealed) }), body: `<xml><ToUserName><![CDATA[gh_97417a04a28d]]></ToUserName><Encrypt>${cdata(sealed)}</Encrypt></xml>` };
 }
@@ -177,10 +177,17 @@ Deno.test("a whole conversation: unknown follower, wrong code, linking, a job, r
   assertEquals([(await replied(r.body)).Content, (started[1] as string[])[3]], [WX_SAY.ack.en, "en"]);
   r = await send({ from: MEI, type: "image", msgId: "1006", now });
   assertEquals((await replied(r.body)).Content, WX_SAY.textOnly);
+  // a photo (2026-12-09): the job starts with it, by its media id, and the reply says it's being read
+  r = await send({ from: MEI, type: "image", media: "MEDIA_abc-123", msgId: "1006b", now });
+  assertEquals([(await replied(r.body)).Content, started.at(-1)], [WX_SAY.photoAck, ["u-mei", MEI, "", "zh", { media: "MEDIA_abc-123" }]]);
+  // a photo from someone not linked is never fetched: no job
+  const before = started.length;
+  r = await send({ from: STRANGER, type: "image", media: "MEDIA_xyz", msgId: "1006c", now });
+  assertEquals([(await replied(r.body)).Content, started.length], [WX_SAY.unknown, before]);
   // Mei leaves the workspace: her WeChat is known, but she can't give jobs any more
   members.delete("u-mei");
   r = await send({ from: MEI, content: "Renew the permit", msgId: "1007", now });
-  assertEquals([(await replied(r.body)).Content, started.length], [NOT_TEAMMATE, 2]);
+  assertEquals([(await replied(r.body)).Content, started.length], [NOT_TEAMMATE, 3]);   // two jobs and the photo
   // other events need no answer
   r = await send({ from: MEI, type: "event", event: "unsubscribe", now: now + 1000 });
   assertEquals(r.body, "success");
@@ -281,4 +288,23 @@ Deno.test("suggested Token and EncodingAESKey are the shapes WeChat takes", () =
   const s = wxNewSecrets();
   assert(/^[A-Za-z0-9]{32}$/.test(s.token));
   assert(wxKeyBytes(s.aes_key)?.length === 32);
+});
+
+Deno.test("a photo is read from WeChat's temporary media with the account's token, and nothing else is taken", async () => {
+  const bot: WechatBot = { kind: "wechat_bot", app_id: "wxphoto0000000001", app_secret: "s", token: "t" };
+  const calls: string[] = [];
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+  const fake = (media: Response) => (async (url: string | URL | Request) => {
+    const u = String(url); calls.push(u.replace(/access_token=[^&]+/, "access_token=T"));
+    if (u.endsWith("/cgi-bin/stable_token")) return new Response(JSON.stringify({ access_token: "TOK", expires_in: 7200 }), { headers: { "Content-Type": "application/json" } });
+    return media;
+  }) as typeof fetch;
+  const got = await wxMediaBytes(bot, "MEDIA_1", { f: fake(new Response(jpeg, { headers: { "Content-Type": "image/jpeg" } })), max: 1024 });
+  assertEquals([got ? [...got] : null, calls.at(-1)], [[...jpeg], "https://api.weixin.qq.com/cgi-bin/media/get?access_token=T&media_id=MEDIA_1"]);
+  // WeChat's JSON error, anything that isn't an image, a photo over the limit, a media id that isn't one: nothing
+  assertEquals(await wxMediaBytes(bot, "MEDIA_2", { f: fake(new Response(JSON.stringify({ errcode: 40007, errmsg: "invalid media_id" }), { headers: { "Content-Type": "application/json" } })), max: 1024 }), null);
+  assertEquals(await wxMediaBytes(bot, "MEDIA_3", { f: fake(new Response("<html>", { headers: { "Content-Type": "text/html" } })), max: 1024 }), null);
+  assertEquals(await wxMediaBytes(bot, "MEDIA_4", { f: fake(new Response(jpeg, { headers: { "Content-Type": "image/jpeg" } })), max: 3 }), null);
+  const n = calls.length;
+  assertEquals([await wxMediaBytes(bot, "../etc/passwd", { f: fake(new Response(jpeg)), max: 1024 }), calls.length], [null, n]);
 });

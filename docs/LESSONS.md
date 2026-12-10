@@ -8255,3 +8255,578 @@ placeholder, title and label translated; their values never.
 
 **Rule.** A language change is checked on every page type, in one left-to-right and one right-to-left language, by
 measuring the layout (overlaps no more than English, logo on the reading side, clean restore), not by reading text.
+
+## 2026-12-10: a tea stall at a farmers market was planned as a restaurant
+
+**What happened.** "Tea stall at the farmers market" in Los Angeles was told to get the county's plan check, a building
+permit and a fixed food facility's health permit; in Austin, a certificate of occupancy, a building permit, a plan
+review, a pre-opening inspection, a food enterprise permit and a sign permit. So was a kettle corn stall, a pop-up booth
+at street fairs and a craft fair vendor, in every US city read. A stall has no building: it stands on the market's or
+the event's ground for the event's days.
+
+**Why.** Only a truck or a cart (`mobileFood`) counted as having no premises. Nothing read a stall, stand or booth at a
+market or an event, so the plan took the words for a tea shop. Austin's pre-opening inspection also stayed in a truck's
+and a home baker's plan: it is the fixed food establishment program's, and only the steps in `FIXED_PREMISES` left.
+
+**The fix.** `eventStall` (src/plan/preview.ts) reads a stall, stand, booth or vendor at a farmers market, flea market,
+swap meet, night market, fair or festival, in English and Chinese, and not a food court stall, a bare "tea stand", a
+shop at the market or a tent rental for events. In the US it plans like a truck (no build-out, sign or `FIXED_PREMISES`
+step), and its food step is a temporary food facility row naming the health office, after California's HSC 113930 and
+Austin's temporary food page. A home baker selling at the market keeps the home food row. aus-food-preopening is in
+`FIXED_PREMISES` and `HOME_LEFT_OUT`, with its own text naming the fixed food establishment program.
+
+**Rules.**
+- A business with no building of its own is not only a vehicle: read every way a business trades from someone else's
+  ground (a stall, a booth, a pitch) before planning it as premises.
+- A step from a program for fixed places (its page says so) is a fixed premises step, even when its title only says
+  "inspection".
+
+## 2026-12-10: a Texas food truck was sent to its city's health department after the state took over
+
+**What happened.** A taco truck, a coffee cart or a 餐车 anywhere in Texas got a row telling it to ask its city's or
+county's health department for a mobile food permit, with nothing claimed. Since July 1, 2026 those offices no longer
+license trucks: the state does.
+
+**Why.** The truck row (src/plan/preview.ts) was written once for every state and named the local health office.
+Texas's HB 2844 moved the license to DSHS ("Beginning July 1, 2026, all MFVs must be licensed with the Texas
+Department of State Health Services"), and no step in the plan was read again after the law took effect. Austin's own
+mobile food vendor page, read while fixing market stalls, said so; the plan didn't.
+
+**The fix.** In Texas a truck's or cart's plan has "Mobile food vendor license (Texas DSHS)", a state row claimed from
+DSHS's page, with the fees by type and a note that the city's fire, location and zoning rules still apply. The page's
+sentence is in the generic sources that `npm run proof:read` re-reads (WebFetch's copy, as the shell can't reach it).
+
+**Rules.**
+- A law with a start date changes which office a step names: when a state takes over a license from cities or
+  counties, every plan row for it moves to the state on that day, read from the state's own page.
+- When a city's page says the state now licenses something, read the state's page and fix every city's plan, not only
+  that city's.
+- A fee note says what the source says each tier covers, in its words, with no examples of our own: the first draft
+  called prepackaged ice cream Type I, which the page's own definitions put in Type II (it needs temperature control).
+
+## 2026-12-10: Florida's food trucks and market stalls were sent to a county health department
+
+**What happened.** A taco truck, a hot dog cart or a food stall at a farmers market in Miami, Orlando, Tampa,
+Jacksonville or Gainesville was told to confirm its permit with the city's or county's health department. In Florida
+neither licenses them: DBPR's Division of Hotels and Restaurants does, and section 509.102 bars a city or county from
+requiring its own license or permit for a truck.
+
+**Why.** The truck and stall rows (src/plan/preview.ts) drop a restaurant's food rows and add one that names the local
+health office, for every state. In Florida the plan already knew the restaurant's license was DBPR's, and threw that
+away for a truck or a stall. The Texas fix the same day changed one state and didn't ask which other states license
+food places themselves.
+
+**The fix.** In Florida a truck's or cart's plan has "Mobile food vehicle license (Florida DBPR)" and a food stall's
+"Temporary food service event license (Florida DBPR)", each claimed from DBPR's page.
+
+**Rules.**
+- When a step moves from a local office to the state in one state, list every state whose food places the state
+  licenses (a restaurant's food row at level "state") and check the truck and stall rows there too.
+- A row that replaces a restaurant's food license keeps the agency the plan knew issued it, unless that agency's own
+  page says another office decides.
+
+## 2026-12-10: a truck in Kansas was told to ask "the Wichita health department", and a tax license was a food permit
+
+**What happened.** In 17 states whose food places the state itself permits, a food truck's or a market stall's row
+said to confirm with "the <city> health department", an office that may not exist there. In New Hampshire, every food
+place's plan review said to confirm with the Department of Revenue Administration.
+
+**Why.** On Dec 5 the plan review row learned to ask the state's own food agency where the plan's food permit is a state
+agency's ("the Dover health department"). The truck and stall rows, written later, copied the old local default and
+not that lesson. And the test for "the permit that lets a food place open" read any license only restaurants file as
+the food permit, so New Hampshire's meals and rentals tax license won over the state's food establishment license.
+
+**The fix.** The truck and stall rows ask the same state agency the plan review does, unless that permit's own text
+says the city runs its own program (Anchorage). A license named for a tax is not a food permit.
+
+**Rules.**
+- When a lesson changes which office one row asks, every row that replaces it for another kind of the same business
+  (a truck, a stall, a home kitchen) asks the same way; search for the old default before closing the fix.
+- A license only restaurants need is not the food permit when its name says what it is for: a tax, liquor, a sign.
+
+
+## 2026-12-10: "Reykjavik", "Ulaanbaatar", "Bamako" and 127 more capitals and big cities were planned in the United States
+
+**What happened.** A restaurant, coffee shop or store in "Reykjavik", "Ulaanbaatar", "Phnom Penh", "Bamako", "Jaipur",
+"Nuuk" and 124 more cities abroad, named without their country, was planned as a US business: an IRS EIN, the state
+steps of no state, and no sign-up abroad. 223 of the 230 names got the IRS EIN, and "Port of Spain" was planned in
+Spain. With the country named ("Reykjavik, Iceland") each was right, and "Restaurant in Reykjavik, Iceland" was the
+reader's own first example.
+
+**Why.** The Dec 9 fix listed the biggest cities of the 70 countries someone had happened to try. The reader knows 216
+countries by name, and nothing checked that each one had a city it knew: 117 had none, among them most capitals of
+Africa, Central Asia, the Pacific and the Caribbean.
+
+**The fix.** 130 capitals and big cities in 85 more countries, by 230 names in English and Chinese, join
+`ABROAD_CITIES` (src/geo/allCountries.ts). The ones a US town also goes by still wait for their country ("Havana",
+"Kingston", "Nassau", "Panama City", "San José", "Freetown", "Monrovia", "Victoria", "Moroni", "Roseau", "Algiers"),
+and so do names that are words ("Shiraz", "Bursa", "Kazan", "Praia", "Male"). A test now names, for each of the 215
+countries, a city it reads alone or the capital that waits and why.
+
+**Rules.**
+- A country the reader knows by name has a city of its own known too, or a stated reason its capital waits; when a
+  country is added, its capital and biggest cities come with it.
+- A Chinese city name that holds its country's name plus a suffix (危地马拉城) is left out: the reader strips the
+  country and keeps the suffix (城) as the city.
+## 2026-12-10: "Panadería en Pasadena, TX" and "Restaurante en Madrid, España" started no account
+
+**What happened.** A first line written in another language Placetta speaks read as no place unless its city was one
+the place box suggests. "Panadería en Houston, TX" started an account; "Panadería en Pasadena, TX", "Taquería en Santa
+Ana, CA", "Restaurante en Madrid, España", "Bäckerei in Berlin, Deutschland", "Kafe di Jakarta, Indonesia", "Mgahawa
+Nairobi, Kenya" and "Coffee shop, Jaipur" got nothing. Of 48 such lines, 16 read, and "Pastelería en Miami Beach, FL"
+became a "Pastelería en Beach" in Miami. The site speaks 35 languages, so a person who reads it in Spanish types in
+Spanish.
+
+**Why.** The place reader looked for a place after the English "in" or "at", or after a comma, and the country reader
+knew countries by their English and Chinese names. A line with a box city ("Houston") read only because the city's
+name was found anywhere in it, which hid the gap from every test written with those cities.
+
+**The fix.** The place reader also reads a place after the word for "in" or "at" in the other Latin-letter languages
+Placetta speaks, the last one first and only where what follows is a place written as names ("Rio de Janeiro", not "a
+full kitchen, Paris"), and the business is what comes before that word. A city the reader knows before its country
+with no such word, or after the last comma, reads too. A country written in those languages or its own ("España",
+"Österreich", "Pilipinas") reads after its city (`countryInOtherWords`, built from the runtime's own country names).
+"Hà Nội" and "Sài Gòn" read as Hanoi and Ho Chi Minh City; "tienda", "loja", "salón" and the like name a business.
+
+**Rules.**
+- A reader of what people type is tested with lines in every language the site speaks, with places the box doesn't
+  suggest: a box city found anywhere in the line hides whether the line was read.
+- A word in another language that could be part of an English name ("en", "a", "di", "i") marks a place only where
+  what follows it reads as one; its English neighbours are checked to read as before.
+
+## 2026-12-10: a padaria, a nhà hàng, a restoran and a パン屋 got no food step, and an English "bake shop" none either
+
+**What happened.** Placetta speaks 35 languages, and the food test read about eight of them. A padaria in Newark, a
+nhà hàng in Houston, a restoran in Jakarta, a ravintola, a ресторан, a مطعم, a ढाबा, a ร้านอาหาร, a パン屋 or a 커피숍
+got no health permit, plan review or food handler step: of 128 food places named in 25 languages, 17 read as food, and
+57 of 384 plans (Houston, Newark, Jakarta) had a food step. An English "bake shop" or "bakehouse" had none either. A
+pâtisserie, a taquería, a ristorante, a Bäckerei, a 레스토랑 or a カフェ got the steps but went on its forms as a retail
+store with no NAICS code (2 of 128 had a food kind), and the first screen showed no food chip (4 of 128).
+
+**Why.** Each food fix added the words of the language someone had just tried, in one place. The plan reads accents
+off (`segmentOf`), but the form's kind (`kindOf`) and the first screen's chip (`readLine`) read the line as typed, so a
+word written with its accent matched one reader and not the others; and the cafés and tea houses had words for the
+kind but none for the plan.
+
+**The fix.** One list per kind of food place, in the languages Placetta speaks (`WORLD_BAKES`, `WORLD_SWEETS`,
+`WORLD_CAFES`, `WORLD_TEAS`, `WORLD_EATS`, `WORLD_POURS`, src/forms/registry.ts), feeds the plan, the form's kind and
+the chip alike, and the kind and the chip read the line with its accents off too. Words that are also something else
+stay out or are guarded: a warung kelontong is a grocery stall, a кафедра a university department, "fonda" a name,
+そば also "near", パン part of フライパン; Turkish and Russian words end where the word ends, not at `\b`, which those
+scripts don't have.
+
+**Rules.**
+- A word for a kind of business goes in one list that every reader of that kind uses (the plan, the form's kind, the
+  first screen), never into one reader alone.
+- Every reader of a business line reads it with accents off as well as as typed.
+- A food word in another language is checked against what else it means in that language before it goes in.
+
+## 2026-12-10: a "Consulente per ristoranti", "Equipos para panadería" and 식당 컨설팅 got a restaurant's health permit
+
+**What happened.** A business that only works for food places (a consultant, a software maker, an equipment seller, a
+cleaner, a bookkeeper, an interior designer) should get no food steps. Of 46 such lines in 11 languages, 16 got a
+restaurant's health permit, plan review and food handler steps in Houston: "Consulente per ristoranti", "Equipos para
+panadería", "Venta de equipo para restaurantes", "Restaurantsoftware", "Konsultan restoran", "Tư vấn nhà hàng",
+飲食店コンサルティング, レストラン向けソフトウェア, 식당 컨설팅, 음식점 마케팅 대행 and six more. Four of them read as food only since
+the food words in 25 languages (the entry above) made "restoran" and "nhà hàng" food, and four more got a restaurant's
+kind and chip from it; the words for "this business isn't one" were English, Chinese and a few Spanish and French. Separately, the first screen showed the
+Grocery chip for "Marketing agency", "Market research firm" and "Flea market booth", because its pattern read "market"
+inside any word. The entry above also said "Consultoría para restaurantes" read as food; it didn't, and nobody had run it.
+
+**Why.** Adding food words in a language widens what reads as food in that language, and the list that takes things
+back out (`NOT_FOOD_PLACE`) wasn't widened with it. The chip's patterns are plain substrings, written for the words
+someone had tried.
+
+**The fix.** `WORLD_NOT_FOOD` (src/forms/registry.ts) names consulting, accounting, cleaning, maintenance, repair,
+equipment, software, marketing, interior design and training in the languages Placetta speaks, and `NOT_FOOD_PLACE`
+includes it. Words that are also something else are guarded: "Tú Vân" is a name as well as tư vấn (consulting) when
+accents are off, sửa chữa (repair) is sữa chua (yogurt), アプリ starts アプリコット, 機器人 is a robot, 수리취떡 a rice cake,
+and "equipo" is also a team. A yogurt shop (sữa chua) is now a sweet shop. The Grocery chip reads "market" as a whole
+word, not after flea, stock, art or similar, and not before research or analysis (src/plan/line.ts).
+
+**Rules.**
+- When a list of words widens what a business reads as, the list that narrows it is widened in the same languages, in
+  the same change, and both are measured on lines from each side.
+- A chip or kind pattern matches whole words, never a substring of another word.
+- A "noted, not fixed" line names a line that was run, with what it read as.
+
+## 2026-12-10: a fishmonger, a corner store, an açougue and a 八百屋 got no food permit, and a butcher no NAICS code
+
+**What happened.** A store that sells food to take home needs the health department's or the state's retail food
+permit. Of 91 such stores named in 25 languages (butchers, fishmongers, produce stands, candy and chocolate shops,
+cheese and spice shops, corner stores, groceries, tortillerías), 29 got one in Houston and 232 of 728 plans across
+eight US cities did: a fishmonger, a produce stand, a corner store, a minisuper, an açougue, a Metzgerei, a 八百屋 or a
+편의점 got none. A butcher, a candy store, a cheese shop or a convenience store went on the forms as a "Retail store"
+with no NAICS code (6 of the 91 had a food kind). Meanwhile "Butcher block countertops", "Butcher paper supplier",
+"Meat smoker store", "Cheese grater store" and "Chocolate Labrador breeder" got a food permit, and "Stock market
+newsletter" went on the forms as a supermarket, NAICS 445110.
+
+**Why.** The food permit read a dozen English and Chinese words as substrings (`FOOD_GOODS`), the form's kind knew one
+food store, the grocery, and the first screen's chip only "grocery" and "market". Each reader had its own list.
+
+**The fix.** One list per kind of food store, in the languages Placetta speaks (`GROCERY_STORES`, `MEAT_STORES`,
+`FISH_STORES`, `PRODUCE_STORES`, `CANDY_STORES`, `SPECIALTY_STORES`, `CONVENIENCE_STORES`, `TORTILLA_STORES` and
+`MARKET_WORDS`, src/forms/registry.ts), feeds the food permit (src/plan/preview.ts), the form's kind with the NAICS
+code the 2022 manual gives it (445240 meat, 445250 fish, 445230 produce, 445292 candy, 445298 other specialty food,
+445131 convenience, 311830 tortillas; src/plan/prefill.ts) and the Grocery chip (src/plan/line.ts). A butcher block, a
+meat smoker, a cheese grater, a chocolate Labrador, an aquarium fish and a stock market are guarded. Chinese and
+Japanese words are listed in the Simplified form the readers fold to as well (魚屋 is read as 鱼屋), and a Turkish or
+French word that starts with Ş or É is bounded without `\b`, which sees no word there.
+
+**Rules.**
+- A store that sells food is a food store on every reader: its permit, its kind and NAICS code, and its chip come
+  from the same list.
+- A word list that a folded reader uses holds the folded form too (Simplified for Traditional and Japanese kanji,
+  accents off).
+- Never begin a pattern with `\b` before a letter outside a to z.
+
+## 2026-12-10: a 喫茶店 was a milk tea shop, a tea leaf store got a restaurant's steps, and tea towels a food permit
+
+**What happened.** A 喫茶店 (a Japanese coffee shop) and a 茶餐厅 (a Hong Kong diner) went on the forms as a "Milk tea
+shop", and a tea room, a tea garden, a teahouse, an afternoon tea or a Turkish çay bahçesi as a "Retail store" with no
+NAICS code (0 of 13 such places had their kind). A store that sells tea leaves or coffee beans to take home ("Loose
+leaf tea shop", "Coffee bean store", 茶叶店, 咖啡豆店) was planned as a café, with a restaurant's food manager and plan
+review in Houston (21 of 31), or got no food permit at all (a Teeladen, a "Tienda de té", a コーヒー豆専門店: 10 of
+31). And "Tea towel shop", "Tea light candle maker", "Tea tree oil soap", "Coffee mug printing", "Tea ceremony
+classes", 茶道教室 and "Café racer garage" each got a restaurant's food steps in all eight cities measured (96 of 96
+plans), as did a tea kettle store's food permit in the 744 kinds.
+
+**Why.** The form's tea row read 茶 anywhere, so the 茶 in 喫茶 and in 茶餐 won over the café and restaurant rows after
+it, and it named only a tea shop, house or bar. The food test reads "tea", "coffee" and "café" as whole words, with no
+list of what is only named for tea or coffee (a towel, a mug, a motorcycle) and no notion of a store that sells the
+leaves or the beans without pouring them.
+
+**The fix.** The tea row skips the 茶 of 喫茶, 吃茶 and 茶餐 and names a tea room, garden, parlor, salon, store and an
+afternoon or high tea (src/plan/prefill.ts); çay bahçesi and çay evi join the tea houses, 吃茶 the cafés. Goods and
+classes named for tea or coffee, and a café racer followed by a motorcycle word, are not food places (`NOT_FOOD_PLACE`),
+unless a café's words follow them ("Coffee Cup Cafe"). A store that sells tea leaves or coffee beans, in the languages
+Placetta speaks (`TEA_COFFEE_STORES`, src/forms/registry.ts), is a specialty food store, NAICS 445298, read as a store
+and not a café unless the rest of its words serve ("Tea store and tea bar").
+
+**Rules.**
+- A one-character word (茶, 餐, 食) is read with the words it sits in: 喫茶 is coffee, 茶餐 a meal, 茶几 a table.
+- A store that sells a drink's leaves or beans is a food store, not a place that pours the drink.
+- A goods word that names a food ("coffee mug", "tea towel") is a guard only when no café word follows it.
+
+## 2026-12-10: the sales tax readers read a 200,000-character line whole, a day after the kind reader stopped doing so
+
+**What happened.** "sales tax: a long line is read in under a second" (`test:lessons`) failed CI on the food kinds pull
+request at 1,018 ms for `"律师"` written 100,000 times. Alone, `untaxedNeeds` and `servicesOnly` take 15 to 75 ms on
+that line; inside the suite they took a second, as `kindOf` had the night before.
+
+**Why.** The 2026-12-09 lesson bounded `kindOf` to a line's first 2,000 characters and wrote the rule ("a reader of what a
+person typed bounds how much it reads"), but checked only the reader that failed. `untaxedNeeds` and `servicesOnly` still
+ran the whole line through the food, trade and service patterns, and each pull request that adds patterns (the food
+words in many languages, the food kinds) adds to the time of their first pass over two-byte text.
+
+**The fix.** Both read the line's first 2,000 characters (`LINE_READS`, src/plan/preview.ts), as `kindOf` does.
+
+**The guard.** `test:lessons` "sales tax: a long line is read from its first 2,000 characters, in a tenth of the
+property's second, and is untaxed or not as its first words say" (six lines, English and Chinese; 4 of 6 failed before),
+beside the property that failed, which is unchanged.
+
+**Rule.** When a lesson's rule names a kind of code ("a reader of what a person typed"), every reader of that kind is
+checked the same day, not only the one that failed.
+## 2026-12-10: a grocery in Houston was told Odelia would confirm who issues its food permit, though the library held it
+
+**What happened.** In 11 of the 82 US places the plans cover (Houston, San Antonio, Fort Worth, Dallas and Austin, and
+the cities of Los Angeles, Orange, San Diego and Maricopa counties), a restaurant got the city's or county's own food
+permit, and a grocery, a butcher, a cheese shop, a convenience store or a 超市 got a row that said "We'll confirm with the
+Houston or Harris County health department". Where it built out, it got no plan review at all. Dallas's food permit application also left
+its "Type of Food Establishment" box empty, for a restaurant as for a grocery.
+
+**Why.** Each permit was entered for the restaurant segment only, the first kind of business the library was built for,
+and never read again against its own page. Each agency's page says a food store needs it too: Houston's permit is for a
+"food establishment", which "includes ... packaged-food-only food establishments"; Dallas's page, "Food establishment
+permits are required for restaurants, bars, grocery stores, schools, and other retail food establishments"; Fort Worth's
+ordinance, "Any place where food is manufactured, packaged, produced, processed, transported, stored, sold"; Austin's fee
+schedule, "Food Service, Retail Food, Food Processing Plant or Warehouse"; San Antonio's plan review bulletin, any
+business that sells or serves food; Los Angeles County's, "Restaurants and Retail Food Stores ... you are require to hold
+a Public Health Permit/License", with Food Market lines on its plan review form; Orange County's, "restaurants, bars,
+markets"; San Diego County's fee schedule, a retail market beside a restaurant; Maricopa County's permit classes, a
+"Retail Food Establishment". The Dallas box: the prefill read its label as the food types line first, and what the place
+sells is none of the form's boxes.
+
+**The fix.** Each of those permits and plan reviews goes to a store that sells food too (a store that sells none still
+gets none). A form's list of establishment types is read before the food types line, and a grocery takes Dallas's
+"Grocery" and Austin's "Supermarket", a convenience store Austin's "Convenience Store".
+
+**Rules.**
+- A permit row's segments say who the agency's own page says needs it, read when the row is written, not who the
+  library was first built for.
+- A line with a list of boxes takes one of its boxes or none, never a value that can't be one of them.
+
+## 2026-12-10: a wine bar was a shop in its plural, and a nightclub in any language poured nothing
+
+**What happened.** "Wine bar" got Texas's TABC permit and Houston's food dealer's permit, but 87 of 88 other ways to
+name a drinking place got neither: "Wine bars", "Sports bars", "Pubs", "Nightclub", "Drinking places (alcoholic
+beverages)", "Bares", "Discoteca", "Boîte de nuit", "Nachtclub", "Gece kulübü", "Ночной клуб", "ملهى ليلي", "नाइट क्लब",
+"ナイトクラブ", "夜店", "清吧", "나이트클럽", "포차". Each went on the forms as a shop; 62 got no alcohol step at all and 23 only
+"we'll confirm". The plural the readers did take sold alcohol for "Gold bars", "Steel bars", "Pull-up bars", "Lemon
+bars", "Monkey bars", "Roll bars" and "Tow bars".
+
+**Why.** The bar fix of 12-09 was written from a list of English "X bar" names, in the singular, and tried on nothing
+else. Two readers (the alcohol test and the kind list) took "bars" as well as "bar", one (the food place test) only
+"bar", so a plural was a shop that might pour; and the word every agency uses for the place (NAICS 722410: "bars,
+taverns, nightclubs, or drinking places") was in none of them, in English or any other language. Nothing read out the
+goods that are sold as "bars".
+
+**The fix.** One list in the registry (`DRINKING_PLACES`) names drinking places in the plural, as nightclubs, pubs and
+drinking places, and in every language Placetta speaks; every reader takes it from there, and a plural "bars" after gold,
+steel, pull-up, granola, lemon and other goods (`GOODS_BAR`) is none. A "snack and nonalcoholic beverage bars" line is now
+a food place that pours nothing, as "Juice bar" was.
+
+**Rules.**
+- A word read for a kind of place is read in the plural and in every language Placetta speaks, from one list that every
+  reader shares, with the goods that share its name read out.
+- A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
+  ships.
+
+## 2026-12-10: a package store, a licorería or a 酒屋 sold no alcohol, and no liquor store had its own code
+
+**What happened.** A liquor store sold alcohol on the plan only when it named a drink in English beside "store" or
+"shop" ("Liquor store", "Wine shop"; of the other languages, only 洋酒行). 69 of 82 other ways to name a store that sells beer, wine or spirits to take home got no
+alcohol step at all: "Package store" (Texas's TABC issues a Package Store Permit), "Bottle shop", "Off-licence",
+"Licorería", "Caviste", "Weinhandlung", "Slijterij", "Tekel bayi", "Винный магазин", "酒屋", "酒类专卖店", "주류 판매점".
+None of the 82 went on the forms as a liquor store: each was a retail store with no code. 104 of their 164 first lines
+started no account, and a 居酒屋 or a 이자카야 poured nothing where an "Izakaya" did.
+
+**Why.** The alcohol test read the drink's name in English, not the store's: a store named for what it is names no drink.
+The kind list had no row for a liquor store at all, though NAICS has one (445320, "Beer, Wine, and Liquor Retailers"), so
+even "Liquor store" went on the forms with no code. The first line took a shop by "store" or "shop" in English and
+Chinese only. And the Chinese fold had no 專, so 酒類專賣店 never became the simplified word the readers know.
+
+**The fix.** One list in the registry (`LIQUOR_STORES`) names liquor stores by their trade's own names and in every
+language Placetta speaks, with the bottle shops that sell baby or water bottles read out. The alcohol test, the kind list
+(NAICS 445320, after the food stores, so a grocery or a convenience store that sells beer keeps its kind; a non-alcoholic
+wine shop is none) and the first line all read it. The fold reads 專 as 专, and 居酒屋 and 이자카야 are drinking places.
+
+**Rules.**
+- Every kind of business that decides a filing (an alcohol step, a food permit, a code on the forms) has its own row in
+  the kind list, read by the names its trade and its agencies use and in every language Placetta speaks, not only by
+  what it sells in English.
+- A fix for one kind of place is tried on the places that share its words (a bar and a liquor store, a 居酒屋 and a 酒屋)
+  before it ships.
+
+## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
+
+**What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,
+"Back" arrows still pointed left, and About scrolled sideways by 8 pixels on a phone. The local suite was green.
+
+**Why.** Four gaps. The catalog left out `src/forms/`, where every filing's name, agency, renewal and processing time
+lives, so a business guide stayed about two thirds English in every language. The local test fills every key with a
+stand-in, so it can't see the server refusing keys: the
+**Why.** Three gaps. The local test fills every key with a stand-in, so it can't see the server refusing keys: the
+server's catalog was a deploy behind the site's (a `workflow_run` deploy is labelled with main's newest commit but
+checks out the commit whose CI finished, here the one before the merge). RTLCSS mirrors stylesheets, not SVG drawings
+or text arrows. And page types were checked only at 1280 wide.
+
+**The guards.** The catalog reads `src/forms/` (its `B()` and `L()` pairs and the `en` of its data files): 19,041
+templates, 427 KB compressed. `site/locale.js` turns arrow icons by their drawing (`scale:-1 1`) and → ← in translated words on a
+**The guards.** `site/locale.js` turns arrow icons by their drawing (`scale:-1 1`) and → ← in translated words on a
+right-to-left page; `site/legal.css` lets the back label shorten before the header spills. `test:locale` checks each
+page type in Arabic at 1280 and 375, and that its arrow icons are turned.
+
+**Rule.** A language release is confirmed on the live site, in the browser, after the server-functions run whose log
+says the new catalog's count, not after the merge. Read a `workflow_run` deploy's checkout, not its label.
+## 2026-12-09: a patent question was told "I prepare the application", and a design patent got the provisional
+
+**What happened.** For about two hours after the six went live, a patent question answered without the model (the
+instant lane, the app's quick replies, the MCP tool) ended with the library's line for every licence: "I prepare the
+application from your business facts and track it", and its job began "Prepare the application". Placetta never
+prepares a patent application (35 U.S.C. 33). A design patent question got the same answer, provisional included,
+though a design can't use a provisional application. Found by reading the answers through every path, not by a report.
+
+**Why.** The rule was in Odelia's instructions (src/live.ts), which only the model reads. The answer's last line and
+the job's steps live in src/licenses/index.ts and were written when every entry was a licence Odelia prepares. And the
+patent entry's words matched "design patent" too.
+
+**The fix.**
+- An entry can carry its own last line (`tail`), its own job (`job`) and the one form Odelia fills (`form`). The three
+  patent entries say what she does: fill the provisional's cover sheet and track its 12 months; for the nonprovisional
+  and a design, track the deadline and the fees. The inventor or a registered practitioner writes and files.
+- The nonprovisional (its deadline, parts and fees) and the design application (one claim, no provisional, its fees)
+  are entries of their own, each fact quoted from the USPTO's pages and fee schedule, all 13 seen there today.
+- `prepare_application` refuses a patent entry with nothing to prepare, and uses the cover sheet for the provisional.
+  The agent test ran every library entry through the licence lifecycle (prepared, approved, filed, renewed), which is
+  how the patent passed as one: patents now have their own block there.
+
+**Rules.**
+- A rule about what Odelia may say goes into the data every path reads, not only into her instructions: the instant
+  lane, the quick replies and the MCP tool never see them.
+- A new kind of entry is read through every path that shows it (instant answer, tool, job) before it ships.
+
+## 2026-12-09: the website wore three headers and two palettes, six days after the landing changed
+
+**What happened.** The founder: "Make everything a 9.5 like anthropic and openai." Side by side with their sites, ours
+had three headers: the landing's bar; a shorter one on /customers and the six stories, in another order, without FAQ
+or Log in, and no menu at all on a phone; and on the nine info pages (trust, about, terms, privacy, the AI page,
+authorization, editorial, partners, stats) "Back to Home" with a centred logo and no links. Those pages also kept the
+navy palette the landing left on Dec 3 ("forget the blue color"), and the info pages set their titles in a sans the
+rest of the site doesn't use.
+
+**Why.** The landing's restyle (land13, Dec 3) was scoped to the landing's own stylesheet, and the pages that share its
+look were never named in it. Each page family keeps its own header, so nothing made them meet; no test compared them.
+
+**The fix.**
+- One header for every page but the landing family, the 404, the help center and the guides (each has its own, as
+  Anthropic's and OpenAI's help and docs do): site/nav.css and site/nav.js, the landing's own bar past its hero. The
+  info pages get it from terms.html's shell (npm run legal, then npm run seo), the stories from /customers'.
+- The info and customer pages take the landing's warm palette: the same tokens, the navy written out by hand made
+  the landing's ink, every cool grey the warm grey of the same lightness. A story's tint and a slide's colours stay.
+- The info pages' titles are set in the landing's serif.
+
+**Rules.**
+- A restyle of one page names every page that shares its look, and changes them in the same commit.
+- One header, one palette: `npm run test:site-links` step 6 holds every page to them.
+
+## 2026-12-09: the landing drew in quirks mode since it was written, and its muted text read at 3.3:1
+
+**What happened.** Scored with Lighthouse beside anthropic.com and openai.com, the landing's accessibility was 92
+(Anthropic's 100). Its muted grey (#8C8982) read at 3.3:1 on the page and 3.1:1 on its cards, under WCAG AA's 4.5:1,
+on every eyebrow, note and footer line; the info and customer pages shared it. The crew row was a list marked
+role="img", so its bots were list items outside any list. And site/index.html, /zh and /zh-hant had no doctype, so
+browsers drew the landing in quirks mode: every check and screenshot since it was written measured quirks layout.
+
+**Why.** Nothing checked contrast, roles or the doctype; the fit check reads layout, not semantics or colour.
+
+**The fix.** Muted is #6D6B65 in the landing's light scopes, the info pages, /customers and the header: 5.1:1 on the
+page, at least 4.5:1 on every card (the dark scopes keep #8C8982, 5.5:1 on #0F0E0D). The crew row is a labelled list.
+The landing starts `<!doctype html>`: rendered both ways, the fit and alignment checks found the same 11 and 10
+things (none new), and the only shift is about 2px more in each requirement row of the hero's demo. Lighthouse,
+locally: the landing, /zh, /trust, /about, /customers and the stories at 100 for accessibility and SEO.
+
+**Rules.**
+- A colour for text is held to 4.5:1 against every surface it sits on, when it is chosen.
+- Every page starts `<!doctype html>`: `npm run test:site-links` step 6 checks both.
+
+## 2026-12-09: the site promised "you pay nothing" for our mistakes while its FAQ said fees are non-refundable
+
+**What happened.** The founder: "your site promises 'mistake on our side = you pay nothing' but also says fees are
+non-refundable. those clash." The pricing on the landing, /pricing and every plan card said "Turned down because of a
+mistake on our side, you pay nothing." The FAQ's "Can I get a refund?" answered "Fees are non-refundable, except where
+the law requires a refund or under a guarantee bought before October 2026", and the Terms said agency fees are ones
+"Placetta never refunds", so a mistake of ours could still cost the owner the agency's fee. A renewal fee was earned on
+submission even when our mistake got it rejected.
+
+**Why.** The promise was added to the pricing copy (2026-10-28, outcome pricing) and the Terms' outcome section, but the
+FAQ answer and the Terms' agency-fee sentence were older and never re-read against it. Nothing compared what the pricing
+promises with what the FAQ and the Terms say.
+
+**The fix.** Terms of 2026-12-09 (docs/LEGAL-CHANGES.md): a rejection because of Placetta's fault costs the owner
+nothing, a renewal included; Placetta refunds its own fee and pays back the agency's fee when the agency keeps it or
+charges it again, in money, never as a credit; the caps don't reduce it. The FAQ leads with that, in English and
+Chinese; the owner's note on a rejected filing and the team's controls say the same.
+
+**Rules.**
+- A promise about money is written once, in the Terms, and every page that repeats it is read against the Terms before
+  it ships. A "non-refundable" anywhere on the site comes after what we do refund for our mistakes, in the same answer.
+- `npm run test:site-links` step 7 checks the pages, the FAQ, the Terms and the owner's note.
+
+## 2026-12-09: "change password" took 9.3 seconds, and every question Odelia asked cost a second model round
+
+**What happened.** The founder: "As soon as user sends or finishes odelia is already done or almost within 1 seconds."
+Read from production (agent_runs, the last 30 days): "change password" took 9.3 s and 8.7 s, "how many languages does
+odelia offer rn?" 6.5 s, "what else can you do?" 5.1 s, and a tap on "Copy one of our stores" 7.5 s, each a model
+round to call show_in_app or ask_owner and a second, about 2 s, to write one sentence the first already knew.
+
+**Why.** The instant answers only knew "where do I ..." and "how do I ...", not the bare "change password"; facts the
+app holds (the languages it speaks) went to the model; and the weld that ends a run on the words written with the call
+(2026-12-06) covered only filings put up for approval.
+
+**The fix.** A bare imperative whose object names a place in Settings ("change password", "update billing", "改密码")
+is taken there at once, never one that names a filing, a store or a license, or sets a value. "What else can you do?"
+and language questions are answered from the app's own lists, with no model. ask_owner and show_in_app take then_say,
+and a round made only of them (or of filings put up) ends on those words.
+
+**Rules.**
+- Before a request goes to the model, ask whether the app already holds the answer; production's slowest simple asks
+  are read from agent_runs each time the speed is worked on.
+- A tool whose whole result the model already knows ends its round on words written with the call.
+- `npm run test:agent` checks each case, and that a job, a value or nothing named still goes to the model.
+
+## 2026-12-10: 57 Arabic translations were Chinese, and quotes, sentences cut by links and guide questions stayed English
+
+**What happened.** Measuring the live Arabic pages after the catalog fix: Customers' screen-reader lines read in
+Chinese ("超过17,000名学生依赖 Stanford"), Chinese place names and grant names were stored as Arabic in Chinese
+characters (57 of 993), customer quotes stayed English, About's paragraph stayed English, and a guide's questions did.
+
+**Why.** Nothing checked that a translation is in the language asked for: the prompt names 快哉, a batch held Wuhan and
+Hubei, and the model answered in Chinese. The page reads a quote with its “ ” marks, the catalog has it without. The
+catalog's code filter dropped any text ending in ";", which is how a sentence a link cuts ends. And a guide's questions
+are plain English template strings in its builder, which the catalog didn't read.
+
+**The guards.** `acceptable(src, out, lang)` refuses Chinese characters the English didn't have (Japanese aside) and,
+for a language with its own script, an answer with none of it unless it's the source kept as a name; the prompt says
+to write place names in the language. A migration deletes the stored rows in the wrong script so they're asked again.
+`locale.js` translates a quotation inside its own marks; the catalog keeps a sentence piece ending in ";" and reads a
+builder's English sentence templates (`sentencesIn`).
+
+**Rule.** A model's translation is checked for the language and script asked for, not only its placeholders; a
+language release is measured on the live pages until what's left in English is names.
+## 2026-12-10: "nothing to sign" was read as "nothing declared", and owners were told to approve what was already filed
+
+**What happened.** Found by reading the code and two agencies' pages, before any owner reported it.
+- Autopilot treated a filing with no signature line as one the owner has no part in. The FDA's food facility
+  registration and Texas's franchise tax report have none on Placetta's record, so a first one inside an owner's limits
+  could have gone with no approval. 21 CFR 1.232(a)(10) asks for "a statement in which the owner, operator, or agent in
+  charge certifies that the information submitted is true and accurate", and the Comptroller says the report "must be
+  completed and signed by an officer, director or other authorized person".
+- An urgent renewal wrote "Approve it soon so it doesn't lapse" the moment its job started, with nothing to approve yet.
+  The 60, 30, 14, 7 and 1 day notices said "Ask Placetta to start the renewal" while she had it filled in. And a run
+  whose card Autopilot had just filed still told its owners, by email and by text, that 1 item was waiting for them: it
+  counted the cards the run had made, not the ones still up.
+- A renewal job that failed kept its claim, so it was never started again for that date, and nothing said so.
+
+**The fix.** `DECLARES` (src/forms/esign.ts) holds filings that carry a statement without a signature line, each with
+the agency's sentence, re-read nightly; they wait for the owner, with that reason. `src/renewalNews.ts` says what a
+renewal came to when its run ends, and the date notices read the same stage. `stillWaiting` announces only cards still
+up. A failed renewal run gives its claim back, three tries in all, then the owner hears it once.
+
+**Rules.**
+- How a form is signed and what it declares are two questions. "No signature" answers only the first; until the agency's
+  page answers the second, don't call a filing one the owner has no part in.
+- Tell the owner what happened when it's known, not what is expected to happen when a job starts.
+- Count what is waiting from the workspace as it is now, never from what a run made along the way.
+- A claim that stops a second start must be given back when the first one fails.
+## 2026-12-09: the landing jumped 35px a moment after it drew, and Lighthouse scored its layout shift 0.138 on a desktop
+
+**What happened.** Scored beside Anthropic and OpenAI (Lighthouse, desktop): the landing's performance was 92 with a
+cumulative layout shift of 0.138 (Anthropic 0.001, OpenAI 0.000; Google calls anything over 0.1 "needs improvement").
+Recorded in a browser: the demo under the hero dropped 35px about 0.3 s after the page drew, and again when the example
+plans arrived.
+
+**Why.** Three things the script writes in after the first paint, with no room kept for them: the brand logos
+(#mqt, an empty row 12px tall that became 54px), the line under the box (#hTrust, empty until the script fills it) and
+the example plans (#hx, hidden until plan/index.json answers). At 1280px the headline also took an extra line in the
+fallback serif until Newsreader arrived.
+
+**The fix.** Each keeps its final height while it waits (#mqt and an empty #hTrust by CSS; #hx visible but hidden from
+view until its plans come, its height only while it waits, so the drawn page is the same as before), and the
+headline's two Newsreader files are preloaded on screens 1024px and wider. Layout shift with the plans held back 800ms:
+under 0.03 at every width from 375 to 1440, English and Chinese.
+
+**Rules.**
+- Anything a script puts into the first screen keeps its place before it arrives: a height in CSS, or the content in
+  the HTML.
+- `npm run test:site-links` step 8 sums the layout shift at 375, 1024 and 1280 (and /zh at 1280) with the plans' index
+  held back, and fails over 0.05.
+
+## 2026-12-10: a language filled in only after its first visitor, and three ways the code writes English were unread
+
+**What happened.** With Arabic fixed, a guide still had about five English lines and About its opening sentence; and
+in the 31 other languages a first visitor read English for several seconds while the server translated the page.
+
+**Why.** The catalog read `B()`, `L()`, `{ en, zh }` and Chinese choices, but `src/forms` also writes `["English",
+"中文"]` pairs into helpers (`WC_AGENCY(…)`, `p: [5, "…", "…"]`); a builder's HTML template has words between its tags;
+an English sentence that names 快哉 was dropped as Chinese; and a guide joins two catalog strings with ": ". Separately,
+translation was only on demand: nothing translated a page before its first reader.
+
+**The guards.** The catalog reads those pairs, the words between a template's tags, and English that only names
+something in Chinese (21,493 templates). `locale.js` translates a line part by part ("Name: detail", sentence by
+sentence) when every part is in the catalog, and records the keys a page shows (`PlacettaLocale.used()`).
+`scripts/i18n-warm.mjs` opens the main pages and a sample of guides, reads their keys, and has the function
+translate them into all 32 languages before anyone visits.
+
+**Rule.** A language is ready when its pages are translated before the first visitor, measured live in several
+languages and scripts, not only the one that was reported.
