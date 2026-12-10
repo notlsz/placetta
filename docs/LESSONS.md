@@ -8796,23 +8796,31 @@ Electric", "Lone Star Dental", "Garcia & Sons Insurance", "Bay Area Staffing", "
 112 more went on the SS-4 as a shop with no licence step: "Smith Electric LLC", "Smith Construction Co", "Smith Security
 Inc", "Smith Remodeling". Only 84 planned as their twin did. "Smith Insurance", "Smith Staffing" and "Smith Law Group"
 would also have taken California's seller's permit, which an insurance agency, a staffing agency and a law firm don't.
+The same words after the business a firm serves fared no better: of 338 lines in Sacramento ("Restaurant electrical",
+"Hotel security", "Bar staffing", "Hair salon cleaning", "Restaurant insurance"), 149 went on the SS-4 as a shop or
+their client with no licence step, 6 ("Hospital electrical") started no account, and "Restaurant insurance" took the
+seller's permit.
 
 **Why.** Each trade was read by its own name ("electrician", "dentist", "insurance agency", "staffing agency"), not by
 the shorter word a firm's name ends in ("Electric", "Dental", "Insurance", "Staffing"). The words that make a line a
 business after a name (`MORE_HEAD`) held only a few kinds. And `servedOut` took the name before "Insurance" or
-"Staffing" for a client, as it rightly does in "Restaurant insurance".
+"Staffing" for a client, as it rightly does in "Restaurant insurance", and then read "insurance" alone as no trade.
 
 **The fix.** A trade can carry `named`: its word as the end of a firm's own name, after a name and before a legal form
 or "Group" (`src/forms/tradeData.ts` firmNamed), for contractors, security firms, clinics, staffing and insurance
-agencies. `tradesOf` reads it on the whole line (`namedTrades`), never after a business the firm could serve
-("Restaurant construction", "Hotel security": `startsWithClient`), and never for a word that names another thing
+agencies. `tradesOf` reads it on the whole line (`namedTrades`), and after a business the firm serves only where
+`servedOut` reads the line as that service for those clients ("Restaurant electrical", "Hotel security"), not where
+the words can be the client's own work ("Restaurant construction"), and never for a word that names another thing
 ("Social security", "Health insurance", "Smith Electric Supply"). `MORE_HEAD` reads hardware, events, jewelers,
 trucking, logistics, freight, tires, yoga, dance, martial arts, law group, accounting, signs, glass, cabinets and
 garage doors after a name, and `NOT_A_BUSINESS` keeps "Upcoming events", "Warning signs", "Broken glass" and "Flat
 tires" out. The service kinds read "Smith Yoga", "Smith Dance" and "Smith Events" as a fitness studio, lessons and an
-event planner. `servicesOnly` reads a firm named for insurance or staffing, and a law group. Measured: 1,288 of 1,288
-plan as their twin, the 26 lines that name another thing read as before, and of the 7,080 probe lines only the 40
-"Kavanagh Insurance" lines moved: each now starts as an insurance agency.
+event planner, and "Smith Cleaning" or "Restaurant cleaning" as a cleaning service. `servicesOnly` reads a firm named
+for insurance or staffing, and a law group, and leaves an insurance or staffing agency's clients out, as a law firm's
+are. Measured: 1,288 of 1,288 plan as their twin; of the 338 client lines 328 do, and the other 10 are "Nursing home
+insurance" (read as home insurance) and 9 consulting lines that keep a shop's steps by design; the 26 lines that name
+another thing read as before; and of the 7,080 probe lines only the 40 "Kavanagh Insurance" lines moved: each now
+starts as an insurance agency.
 
 **Not fixed.** A name before Auto, Motors, Pools, Fence, Tire, Transmission, Music, Media, Solutions, Technologies,
 Trading, Supply, Wholesale, Learning or Windows still starts no account (225 of 1,455 lines in a wider run), since each
@@ -8820,13 +8828,15 @@ word alone could be many trades. A trucking firm is planned as a shop, with a sa
 as "Trucking company" is. "Restaurant construction" goes on the SS-4 as a restaurant, as it did before.
 
 **The guard.** `test:lessons` "named firms: a firm named for its trade after a name of its own ..." (276 lines: 46
-words after 3 names in Houston and Sacramento, 258 failing on the code as it was) and "named firms: a trade word after
-a business a firm could serve or a word that makes it another thing ..." (26 lines).
+words after 3 names in Houston and Sacramento, 258 failing on the code as it was), "named firms: a trade's word after
+the business it serves ..." (60 lines, 59 failing before) and "named firms: a business's own work ... or a trade word
+that names another thing ..." (26 lines).
 
 **Rules.**
 - A trade is read by the word a firm's name ends in, not only by the trade's own name: every trade's words are run as
   "<Name> <word>" against the plain twin before they ship, for the account, the kind, the licence and the sales tax.
-- A firm's own name before its trade word is no client; a business it could serve before that word still is.
+- A firm's own name before its trade word is no client. Where a line names a firm's clients before its service, every
+  reader that follows (trade, kind, sales tax) reads the service's words, as `servedOut` does.
 
 ## 2026-12-10: "Immigration lawyer in Chicago, IL" started no account
 

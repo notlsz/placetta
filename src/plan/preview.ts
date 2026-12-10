@@ -433,7 +433,10 @@ const sellsGoods = (w: string) => SELLS_GOODS.test(w) || SELLS_GOODS_ABROAD.test
  *  "Insurance agency" and "Staffing agency" don't get. */
 const NAMED_SERVICES = new Set(["insurance", "employmentAgency"]);
 const namedService = (w: string) => namedTrades(w).some(k => NAMED_SERVICES.has(k));
-export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && (SERVICES_ONLY.test(w) || LAW_NAMED.test(w) || SERVICES_ONLY_ABROAD.test(w) || namedService(w)) && !sellsGoods(lawAccounts(own) ? own : clientsOut(w)); };
+/** An insurance or staffing agency sells no goods either, whoever it serves ("Restaurant insurance", "Bar staffing"),
+ *  as a law firm or an accountant doesn't (LAW_ACCOUNTS), so its clients are left out first. */
+const AGENCY_ONLY = /^(?:insurance|staffing)(?: (?:agency|agencies|agents?|brokers?|brokerage|services?|solutions|group))?$/i;
+export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && (SERVICES_ONLY.test(w) || LAW_NAMED.test(w) || SERVICES_ONLY_ABROAD.test(w) || namedService(w)) && !sellsGoods(lawAccounts(own) || AGENCY_ONLY.test(own.trim()) ? own : clientsOut(w)); };
 /** A service Texas and New York don't tax: neither state taxes legal, consulting, real estate, financial planning,
  *  translation or tutoring work (Texas Pub. 96-259 lists the services it taxes, and Pub. 94-127 calls consulting and
  *  tax returns nontaxable; New York's TB-ST-175: "Sales of services are generally exempt ... unless they are

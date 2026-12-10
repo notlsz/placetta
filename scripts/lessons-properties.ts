@@ -4967,12 +4967,24 @@ forEvery("documents: an employer registration is about staff, the employer ident
       salesTax(w, at) !== salesTax(twin, at) && `sales tax permit ${salesTax(w, at)}, its twin's ${salesTax(twin, at)}`].filter(Boolean);
     return !wrong.length || `${w} in ${at}: ${wrong.join("; ")}`;
   });
-  // the trade words that name another thing, and a business the firm could serve before them, stay as they read
-  const NOT_NAMED = ["Restaurant insurance", "Hotel security", "Health insurance", "Life insurance", "Car insurance", "Social security", "Social Security office",
+  // and after a business the firm serves (served.ts CLIENT) the trade's word names the firm as it does after a name:
+  // until 2026-12-10 "Restaurant electrical", "Hotel security", "Bar staffing" and "Hair salon cleaning" were each a
+  // shop with no licence step, and "Restaurant insurance" took California's seller's permit
+  const FOR_CLIENTS: [string, string][] = ["Restaurant", "Bar", "Hotel", "Pharmacy", "Hair salon", "Dental office", "Gym", "Hospital", "Coffee shop", "Grocery store"]
+    .flatMap(c => [["electrical", "Electrical contractor"], ["flooring", "Flooring contractor"], ["security", "Security company"], ["insurance", "Insurance agency"],
+      ["staffing", "Staffing agency"], ["cleaning", "Cleaning company"]].map(([n, twin]) => [`${c} ${n}`, twin] as [string, string]));
+  forEvery("named firms: a trade's word after the business it serves (Restaurant electrical, Hotel security, Restaurant insurance, Bar staffing, Hair salon cleaning) starts an account in Sacramento, CA and plans as its twin (Electrical contractor, Security company, Insurance agency, Staffing agency, Cleaning company) does", FOR_CLIENTS, ([w, twin]) => {
+    const at = "Sacramento, CA", wrong = [!readStart(`${w} in ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`,
+      salesTax(w, at) !== salesTax(twin, at) && `sales tax permit ${salesTax(w, at)}, its twin's ${salesTax(twin, at)}`].filter(Boolean);
+    return !wrong.length || `${w} in ${at}: ${wrong.join("; ")}`;
+  });
+  // the trade words that name another thing, and the client's own work ("Restaurant construction"), stay as they read
+  const NOT_NAMED = ["Restaurant construction", "Restaurant remodeling", "Health insurance", "Life insurance", "Car insurance", "Social security", "Social Security office",
     "Cyber security", "Home security", "Food security", "Smith Electric Supply", "Smith Electric Supply Co", "Construction supply store", "Dental supply company",
     "Electric bike shop", "Staffing software", "Upcoming events", "Local events", "Warning signs", "Street signs", "Broken glass", "Sea glass", "Flat tires",
     "School dance", "Free yoga", "Chair yoga"];
-  forEvery("named firms: a trade word after a business a firm could serve or a word that makes it another thing (Hotel security, Health insurance, Social security, Smith Electric Supply, Upcoming events, Warning signs, Free yoga) reads no trade, no class or event kind and no service-only firm", NOT_NAMED, w => {
+  forEvery("named firms: a business's own work (Restaurant construction, Restaurant remodeling) or a trade word that names another thing (Health insurance, Social security, Smith Electric Supply, Upcoming events, Warning signs, Free yoga) reads no trade, no class or event kind and no service-only firm", NOT_NAMED, w => {
     const k = kindOf(w).key, wrong = [tradesOf(w).length && `trades ${tradesOf(w).join("+")}`, ["fitness", "education", "events"].includes(k) && `kind ${k}`,
       servicesOnly(w) && "services only"].filter(Boolean);
     return !wrong.length || `${w}: ${wrong.join("; ")}`;

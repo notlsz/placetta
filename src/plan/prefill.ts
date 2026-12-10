@@ -274,9 +274,9 @@ const AUTO_KIND_WORDS = new RegExp(`${AUTO_WORDS.source}|\\b(?:auto|car) detaili
 /** Body, paint and collision work, on careFold's line: a body shop, a carrosserie, a Karosseriewerkstatt, a 板金塗装. */
 const AUTO_BODY = /\b(?:auto|car|truck|vehicle)(?:motive)? body\b|\bbody (?:shop|work|repair)s?\b|\bcollision\b|\bpaint (?:and|&) body\b|hojalateria|chapa y pintura|carroceria|enderezado|funilaria|lanternagem|carrosser|carrozzer|karosserie|schadeherstel|bil(?:plat|skade)|peltikorjaamo|automaalaamo|blachar|кузовн|kaporta|φανοποιει|سمكر|صافکاری|板金|钣金|판금/;
 const SALON_KIND: ServiceKind = { key: "salon", activity: "Beauty salon", sells: "Hair and beauty services", irs: "Other: Beauty salon", naics: [[/./, "812112", "Beauty Salons"]] };
-/** A service's words, or a firm named for that service after a name of its own ("Smith Yoga", "Lone Star Dance",
- *  "Golden Gate Events"): until 2026-12-10 each went on the SS-4 as a shop, while "Yoga studio" was a fitness
- *  studio. */
+/** A service's words, or a firm named for that service after a name of its own or the business it serves ("Smith Yoga",
+ *  "Lone Star Dance", "Golden Gate Events", "Restaurant cleaning"): until 2026-12-10 each went on the SS-4 as a shop,
+ *  while "Yoga studio" was a fitness studio. */
 const orNamed = (re: RegExp, words: string) => new RegExp(`${re.source}|${firmNamed(words)}`, re.flags);
 const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [/\binsurance (?:agenc\w*|agents?|brokers?|brokerage|services)\b|保险(?:代理|经纪)/i, { key: "insurance", activity: "Insurance agency", sells: "Insurance sales", irs: "Finance & insurance", naics: [[/./, "524210", "Insurance Agencies and Brokerages"]] }],
@@ -297,7 +297,7 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [/\b(?:video|film) production\b|\bvideograph\w*|影视制作|视频制作/i, { key: "video", activity: "Video production", sells: "Video production", irs: "Other: Video production", naics: [[/\b(?:video|film) production|影视制作|视频制作/i, "512110", "Motion Picture and Video Production"]] }],
   [/\bphotograph\w*|\b(?:photo|portrait) studios?\b|摄影/i, { key: "photo", activity: "Photography", sells: "Photography", irs: "Other: Photography", naics: [
     [/\b(?:wedding|portrait|family|newborn|baby|senior|headshot|pet) photograph|\bportrait studio/i, "541921", "Photography Studios, Portrait"], [/\b(?:commercial|product|food|real estate|architectural) photograph/i, "541922", "Commercial Photography"]] }],
-  [/(?<!\b(?:dental|teeth|tooth|ear|facial|skin|colon|dry)\s)\bcleaning (?:services?|company|companies|business)\b|\b(?:house|home|office|commercial|residential|carpet|upholstery|window|maid) cleaning\b|\bjanitorial\b|\bmaid services?\b|保洁|清洁服务|家政/i, { key: "cleaning", activity: "Cleaning service", sells: "Cleaning services", irs: "Other: Cleaning services", naics: [
+  [orNamed(/(?<!\b(?:dental|teeth|tooth|ear|facial|skin|colon|dry)\s)\bcleaning (?:services?|company|companies|business)\b|\b(?:house|home|office|commercial|residential|carpet|upholstery|window|maid) cleaning\b|\bjanitorial\b|\bmaid services?\b|保洁|清洁服务|家政/i, String.raw`(?<!\b(?:dental|teeth|tooth|ear|facial|skin|colon|dry|car|auto|vehicle|boat|pool|gun|jewelry|shoe)\s)cleaning`), { key: "cleaning", activity: "Cleaning service", sells: "Cleaning services", irs: "Other: Cleaning services", naics: [
     [/\b(?:carpet|upholstery) cleaning/i, "561740", "Carpet and Upholstery Cleaning Services"], [/\b(?:house|home|office|commercial|residential|window|maid) cleaning|\bjanitorial|\bmaid services?|保洁/i, "561720", "Janitorial Services"]] }],
   [/\blaundromats?\b|\bcoin(?:-operated)? laundr\w*|\bself-service laundr\w*|自助洗衣店?/i, { key: "laundromat", activity: "Laundromat", sells: "Self-service laundry", irs: "Other: Laundromat", naics: [[/./, "812310", "Coin-Operated Laundries and Drycleaners"]] }],
   [/\bdry ?clean\w*|\blaundry (?:service|pickup|delivery)s?\b|干洗|洗衣店/i, { key: "drycleaning", activity: "Dry cleaner", sells: "Dry cleaning and laundry", irs: "Other: Dry cleaning and laundry", naics: [[/./, "812320", "Drycleaning and Laundry Services (except Coin-Operated)"]] }],
