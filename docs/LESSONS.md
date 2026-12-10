@@ -8582,6 +8582,32 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: a package store, a licorería or a 酒屋 sold no alcohol, and no liquor store had its own code
+
+**What happened.** A liquor store sold alcohol on the plan only when it named a drink in English beside "store" or
+"shop" ("Liquor store", "Wine shop"; of the other languages, only 洋酒行). 69 of 82 other ways to name a store that sells beer, wine or spirits to take home got no
+alcohol step at all: "Package store" (Texas's TABC issues a Package Store Permit), "Bottle shop", "Off-licence",
+"Licorería", "Caviste", "Weinhandlung", "Slijterij", "Tekel bayi", "Винный магазин", "酒屋", "酒类专卖店", "주류 판매점".
+None of the 82 went on the forms as a liquor store: each was a retail store with no code. 104 of their 164 first lines
+started no account, and a 居酒屋 or a 이자카야 poured nothing where an "Izakaya" did.
+
+**Why.** The alcohol test read the drink's name in English, not the store's: a store named for what it is names no drink.
+The kind list had no row for a liquor store at all, though NAICS has one (445320, "Beer, Wine, and Liquor Retailers"), so
+even "Liquor store" went on the forms with no code. The first line took a shop by "store" or "shop" in English and
+Chinese only. And the Chinese fold had no 專, so 酒類專賣店 never became the simplified word the readers know.
+
+**The fix.** One list in the registry (`LIQUOR_STORES`) names liquor stores by their trade's own names and in every
+language Placetta speaks, with the bottle shops that sell baby or water bottles read out. The alcohol test, the kind list
+(NAICS 445320, after the food stores, so a grocery or a convenience store that sells beer keeps its kind; a non-alcoholic
+wine shop is none) and the first line all read it. The fold reads 專 as 专, and 居酒屋 and 이자카야 are drinking places.
+
+**Rules.**
+- Every kind of business that decides a filing (an alcohol step, a food permit, a code on the forms) has its own row in
+  the kind list, read by the names its trade and its agencies use and in every language Placetta speaks, not only by
+  what it sells in English.
+- A fix for one kind of place is tried on the places that share its words (a bar and a liquor store, a 居酒屋 and a 酒屋)
+  before it ships.
+
 ## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
 
 **What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,

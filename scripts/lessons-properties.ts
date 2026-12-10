@@ -2747,7 +2747,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "Candy bars", "Granola bars", "Protein bars", "Chocolate bars", "Gold bars", "Silver bars", "Steel bars", "Pull-up bars", "Towel bars", "Grab bars", "Light bars",
     "Sound bars", "Lemon bars", "Soap bars", "Bar exams", "Nail bars", "Brow bars", "Blow dry bars", "Oxygen bars", "Bar stools", "Monkey bars", "Roll bars", "Tow bars",
     "Juice bars", "Salad bars", "Golf club", "Book club", "Country club", "Fan club", "Lounge chairs", "Night shift cleaning", "Disco ball rental", "Bar code scanners",
-    "Barbershops", "サーバー保守", "ハンバーガー", "バーバー", "バーベキュー", "网吧", "书吧", "水吧", "酒店", "酒行", "골프 클럽", "북클럽", "펍지 대회", "บาร์บีคิว", "บาร์เบอร์", "पब्लिक स्कूल",
+    "Barbershops", "サーバー保守", "ハンバーガー", "バーバー", "バーベキュー", "网吧", "书吧", "水吧", "酒店", "골프 클럽", "북클럽", "펍지 대회", "บาร์บีคิว", "บาร์เบอร์", "पब्लिक स्कूल",
     "Public relations", "Publishing house", "Pubic hair waxing", "Nightclub promoter", "Nightclub DJ services", "Bar consulting"];
   const ids = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id);
   const read = (w: string) => `${w}: ${segmentOf(w)}, kind ${kindOf(w)?.key ?? "none"}, ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, ${ids(w).filter(id => /alcohol|tabc|food/.test(id)).join(",") || "no alcohol or food step"}`;
@@ -2755,6 +2755,42 @@ forEvery("documents: an employer registration is about staff, the employer ident
     POS, w => { const got = ids(w); return (segmentOf(w) === "restaurant" && /^(bar|restaurant)$/.test(kindOf(w)?.key ?? "") && got.includes("pv-tx-tabc") && got.includes("pv-hou-food-dealer")) || read(w); });
   forEvery("bars: gold, steel, pull-up, lemon or granola bars, a juice or nail bar, a golf club, a nightclub promoter, 网吧 and バーベキュー pour no alcohol and are no drinking place",
     CTL, w => { const got = ids(w); return (!sellsAlcohol(w) && !got.includes("pv-tx-tabc") && !got.includes("pv-g-alcohol") && kindOf(w)?.key !== "bar") || read(w); });
+}
+
+// 2026-12-10 (bug hunt): a liquor store sold alcohol on the plan only when it named a drink in English beside "store" or
+// "shop" (of the other languages, only 洋酒行 did):
+// a "Package store" (Texas's TABC issues a Package Store Permit), a "Bottle shop", a "Whiskey shop", an
+// "Off-licence", a licorería, a caviste, a Weinhandlung, a slijterij, a tekel bayi, a винный магазин, a 酒屋, a 酒类专卖店
+// or a 주류 판매점 got no alcohol step (69 of these 82), none went on the forms as a liquor store (NAICS 445320), and 104
+// of their 164 first lines started no account. A 居酒屋 or a 이자카야 poured nothing where an "Izakaya" did. One list
+// (LIQUOR_STORES in src/forms/registry.ts) now names liquor stores for the alcohol test, the kind and the first screen
+{
+  const LIQ = [
+    "Liquor store", "Liquor stores", "Liquor mart", "Package store", "Package liquor store", "Bottle shop", "Bottle store", "Off-licence", "Off-license", "Wine shop",
+    "Wine store", "Wine merchant", "Wine and spirits store", "Beer store", "Beer and wine store", "Craft beer shop", "Whiskey shop", "Sake shop", "Licorería",
+    "Licorerías", "Tienda de vinos", "Tienda de licores", "Vinatería", "Expendio de cerveza", "Depósito de cerveza", "Loja de vinhos", "Garrafeira", "Cave à vin",
+    "Cave à vins", "Caviste", "Magasin de vins", "Negozio di vini", "Weinhandlung", "Weinhändler", "Spirituosenhandlung", "Spirituosengeschäft", "Getränkemarkt",
+    "Slijterij", "Wijnhandel", "Drankenhandel", "Vinhandel", "Vinbutik", "Viinikauppa", "Tekel bayi", "Tekel bayii", "İçki dükkanı", "Şarap dükkanı", "Винный магазин",
+    "Алкомаркет", "Магазин алкоголя", "Магазин вина", "Cửa hàng rượu", "Tiệm rượu", "Toko minuman keras", "Toko miras", "Kedai arak", "متجر خمور", "محل خمور",
+    "محل مشروبات كحولية", "शराब की दुकान", "वाइन शॉप", "মদের দোকান", "ร้านขายเหล้า", "ร้านขายไวน์", "酒屋", "酒販店", "リカーショップ", "ワインショップ", "酒行", "酒类专卖店", "红酒专卖店", "洋酒行",
+    "烟酒店", "酒铺", "酒類專賣店", "紅酒專賣店", "주류 판매점", "주류 전문점", "와인샵", "와인 가게", "술 가게", "보틀샵"];
+  const NOT = [
+    "Wine rack store", "Wine glass shop", "Homebrew supply store", "Packaging store", "Package delivery store", "Package shipping store", "Baby bottle shop",
+    "Water bottle store", "Bottle recycling center", "Liquor license consultant", "Wine tours", "Cave tours", "Caving gear shop", "Off-road shop", "Vintage store",
+    "Vinyl record store", "Garrafas de água", "Tienda de ropa", "Cave diving school", "Weinberg tours", "Hotel", "酒店", "酒店用品", "酒精消毒液", "Bottled water delivery",
+    "Packaged ice store", "Kombucha shop", "Root beer stand", "Ginger beer brand", "Non-alcoholic wine shop", "Alcohol-free bottle shop", "酒行业协会"];
+  const ids = (w: string, c = "Houston, TX") => previewPlan(w, c, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string) => `${w}: ${segmentOf(w)}, kind ${kindOf(w)?.key ?? "none"} ${kindOf(w)?.naics?.[0] ?? ""}, ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, ${ids(w).filter(id => /alcohol|tabc|ttb|food/.test(id)).join(",") || "no alcohol or food step"}`;
+  forEvery("liquor stores: a liquor, package, bottle or wine store in any language Placetta speaks sells alcohol and no food, with the state's alcohol step and TTB's dealer registration, and is a liquor store on the forms (NAICS 445320)",
+    LIQ, w => { const h = ids(w), la = ids(w, "Los Angeles, CA");
+      return (segmentOf(w) === "retail" && kindOf(w)?.naics?.[0] === "445320" && sellsAlcohol(w) && h.includes("pv-g-alcohol") && h.includes("pv-ttb-dealer") && !h.some(id => /food/.test(id)) && la.includes("pv-ca-abc")) || read(w); });
+  forEvery("liquor stores: a liquor store named in any language Placetta speaks, then \"in Houston, TX\", starts an account there",
+    LIQ, w => { const r = readStart(`${w} in Houston, TX`); return (r?.city === "Houston" && r?.state === "TX") || `${w} in Houston, TX: ${r ? `${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("liquor stores: a wine rack, wine glass, baby bottle or packaging store, a liquor license consultant, a wine tour, a non-alcoholic wine shop, a 酒店 and 酒精消毒液 sell no alcohol and are no liquor store",
+    NOT, w => (!sellsAlcohol(w) && kindOf(w)?.key !== "liquor" && !ids(w).some(id => /alcohol|tabc|ttb/.test(id))) || read(w));
+  forEvery("liquor stores: a bar, a soju bar, an izakaya, a 居酒屋 and a 이자카야 pour alcohol and are no liquor store; a grocery and a convenience store keep their kind",
+    [["Bar", "bar"], ["Wine bar", "bar"], ["Soju bar", "bar"], ["술집", "bar"], ["와인바", "bar"], ["Izakaya", ""], ["居酒屋", ""], ["이자카야", ""], ["Grocery store", "grocery"], ["Convenience store", "convenience"]] as const,
+    ([w, k]) => (k === "grocery" || k === "convenience" ? kindOf(w)?.key === k : sellsAlcohol(w) && ids(w).includes("pv-tx-tabc") && kindOf(w)?.key !== "liquor" && (!k || kindOf(w)?.key === k)) || read(w));
 }
 
 // 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432

@@ -7,7 +7,7 @@
 import { simp } from "../zhFold";
 import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
-import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
+import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { cityAlias, cityAliasAt, cityAliasIn, countryInOtherWords, countryNamed, isCountryName } from "../geo/allCountries";
 
@@ -115,7 +115,9 @@ export const KINDS: [RegExp, string][] = [
   // and the sweets a frozen yogurt shop, a paletería, a pie shop or a creamery is named for (SWEETS, src/forms/registry.ts)
   [new RegExp(`bakery|bake|dessert|(?<!pan)cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋|${SWEETS.source}`, "i"), "Bakery and desserts"],
   [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [new RegExp(`grocery|groceries|supermarket|超市|生鲜|${GROCERY_STORES}|${MEAT_STORES}|${FISH_STORES}|${PRODUCE_STORES}|${CANDY_STORES}|${SPECIALTY_STORES}|${CONVENIENCE_STORES}|${TORTILLA_STORES}|${MARKET_WORDS}`, "i"), "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
-  [/warehouse|3pl|fulfil|仓库|物流/i, "Warehouse or 3PL"], [/retail|boutique|store|shop|零售|门店|商店/i, "Retail"]];
+  // and a liquor store named in another language (LIQUOR_STORES, src/forms/registry.ts): until 2026-12-10 "Licorería en
+  // Houston, TX", "Slijterij in Houston, TX" or "주류 판매점 in Houston, TX" started no account
+  [/warehouse|3pl|fulfil|仓库|物流/i, "Warehouse or 3PL"], [new RegExp(`retail|boutique|store|shop|零售|门店|商店|${LIQUOR_STORES}`, "i"), "Retail"]];
 
 /** The chips for a place that serves food: given only where the plan reads the line as one (readLine). */
 const FOOD_CHIPS = new Set(["Restaurant", "Coffee", "Milk tea", "Bakery and desserts"]);

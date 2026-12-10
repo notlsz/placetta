@@ -368,6 +368,31 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a liquor store in any language sells alcohol, with its own code on the forms
+
+Run for 82 ways to name a store that sells beer, wine or spirits to take home (NAICS 445320's title, package stores,
+bottle shops, off-licences, whiskey and sake shops, and the word in Spanish, Portuguese, French, Italian, German, Dutch,
+the Nordic languages, Finnish, Turkish, Russian, Vietnamese, Malay, Indonesian, Arabic, Hindi, Bengali, Thai, Japanese,
+Chinese and Korean) in Houston and Los Angeles: 13 sold alcohol on the plan and 69 got no alcohol step at all; none went
+on the forms as a liquor store, each as a retail store with no code; and 104 of their 164 first lines ("X in Houston,
+TX", "X, Houston, TX") started no account. A 居酒屋 and a 이자카야 poured nothing where "Izakaya" did. The alcohol test read
+the drink's name in English, the kind list had no liquor store, the first line took "store" and "shop" in English and
+Chinese only, and the Chinese fold lacked 專. Now one list (`LIQUOR_STORES`) names liquor stores for the alcohol test, the
+kind list (NAICS 445320, "Beer, Wine, and Liquor Retailers", read after the food stores so a grocery or a convenience
+store that sells beer keeps its kind) and the first line. Measured: 82 of 82 sell alcohol with the state's alcohol row
+and TTB's dealer registration in Houston and California's ABC license in Los Angeles, with no food step and NAICS 445320
+on the forms (13 sold alcohol before, none had the code); 164 of 164 first lines start an account (60 before); the 32
+controls (a wine rack, wine glass, baby bottle or packaging store, a liquor license consultant, a wine tour, a
+non-alcoholic wine shop, 酒店, 酒精消毒液, a kombucha shop, a root beer stand) sell no alcohol, as before. Of the 744 kinds
+at 12 cities (17,856 plans), no plan changes and 3 ("Liquor store", "liquor store", "wine shop") gain NAICS 445320 on the
+forms; of the 6,241 generated lines, 10 change (beer, liquor, sake, whiskey and wine shops and stores gain the code, and
+"Whiskey shop" and "Whiskey store" now sell alcohol); of 26,784 first lines, none change. Tested: the 18 suites,
+`test:lessons` (four new properties; 141 of their 206 cases fail before the fix), the prevention cases (22) and the
+jurisdiction sweep (483 places, 5,313 plans). Noted, not fixed: New Jersey's ABC row for a liquor store names a
+consumption license; a Texas liquor store gets "we'll confirm" for its permit, as the library holds no off-premise
+permit; "Drink coaster shop" and "Drink shop" get Houston's food dealer's permit; a Чайная, a Молочный магазин and other
+dairy stores (Lechería, Crémerie, Latteria, Molkerei, 乳品店) read as no food place.
+
 ### 2026-12-10: wine bars, pubs and a nightclub in any language are planned as drinking places
 
 Run for 88 ways to name a drinking place (plurals, pubs, nightclubs, NAICS 722410's own title, and the word in Spanish,
@@ -384,7 +409,8 @@ nail bars, a golf club, a nightclub promoter, 网吧, バーベキュー, 펍지
 the 744 kinds at 12 cities (17,856 plans), 96 change: "Nightclub" now gets the state's alcohol permit, the TTB dealer
 registration and the food permits as "Bar" does, and the three "Snack and nonalcoholic beverage bars" lines are a food
 place that pours nothing, as "Juice bar" is. Of 26,784 first lines, the 36 "Nightclub" lines change, each now starting an
-account; of 6,241 lines with a bar in them, only those 3 snack-bar lines change. Tested: the 18 suites, `test:lessons`
+account; of 6,241 lines (a food, drink or good with bar, shop, store and 24 other place words, and the lines in the
+repo that name a bar), only those 3 snack-bar lines change. Tested: the 18 suites, `test:lessons`
 (two new properties; 95 of their 143 cases fail before the fix), the prevention cases (22) and the jurisdiction sweep (483
 places, 5,313 plans). Noted, not fixed: "Bars and restaurants consulting" still gets the general alcohol row (it did
 before); "포차" is planned as a restaurant that pours alcohol, not as a bar.
