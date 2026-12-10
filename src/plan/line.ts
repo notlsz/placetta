@@ -12,6 +12,7 @@ import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
 import { SERVES, servedOut } from "../forms/served";
+import { animalBusiness } from "../forms/animals";
 import { anyCountry, cityAlias, cityAliasAt, cityAliasIn, cityWhole, cityZh, countryInOtherWords, countryNamed, countryZhNames, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
@@ -670,7 +671,9 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // nor a business that sends money or changes it, in English too: "Money transfer service in Los Angeles, CA", "Casa de
   // cambio in Houston, TX", "Денежные переводы in Brooklyn, NY"; nor a factory: "Fábrica de muebles", "Möbelfabrik", "공장",
   // "Plastics manufacturer", "Sawmill"; nor a maker of alcohol: "Craft spirits producer", "Microcervecería", "Brauerei")
-  if (!sell && !namesBusiness(what) && !clientsNamed(what).some(namesBusiness)) return null;
+  // (or a business that cares for animals, named as one that cares for people is: until 2026-12-10 "Pet hospital",
+  // "Animal shelter", "Kennel for dogs" and "Taxi for pets" started none, src/forms/animals.ts)
+  if (!sell && !namesBusiness(what) && !clientsNamed(what).some(namesBusiness) && !animalBusiness(what)) return null;
   // (a firm that says whom it serves takes more words to say it: until 2026-12-10 "Real estate broker that serves
   // liquor stores" read as a sentence, so as its clients' kind, and took a liquor licence; "... serves food trucks"
   // started none)

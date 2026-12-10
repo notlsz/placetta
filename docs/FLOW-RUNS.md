@@ -447,6 +447,23 @@ podcast" and "Podcast" alone start no account; "Delivery service for restaurants
 "Brewery serving restaurants" are read as restaurants; a pet business named "for dogs" takes its human twin's trade
 ("Daycare for dogs" a child care licence, "Hotel for dogs" lodging, "Nursing home for dogs" a care home's).
 
+### 2026-12-10: businesses that care for animals
+
+Run for 53 services that a business for people offers too (daycare, hotel, boarding, kennel, nursing home, hospice, home
+care, massage, spa, salon, gym, school, training, dentist, clinic, hospital, physical therapy, rehab, acupuncture,
+chiropractor, sitter, walker, taxi, ambulance, funeral home, cemetery, crematory, photographer, camp, shelter, insurance
+and more) for dogs, cats, pets, puppies and horses, named both ways ("Daycare for dogs", "Dog daycare"), in Chicago (530
+lines), read for the account, the trades, the kind and the steps. 176 took a licence for the care of people (a hotel's,
+a funeral director's, a care home's, a clinic's, a massage therapist's, home health's, a child care centre's), 37 more
+went on the SS-4 as a business for people, and 203 started no account. Now one reader says whether a business serves
+animals; such a business takes none of the people's licences, its medical care is a vet's (541940), its cemetery or
+crematory a pet cemetery (812220) and the rest pet care (812910), and its account starts. Measured: 0, 0 and 10 (all pet
+insurance, as "Insurance" alone starts none); 19 businesses for people that name animals (a pet friendly hotel, a hotel
+for dog lovers, a cat cafe, a horse riding school, a daycare for kids and dogs) keep their trade and kind, 77 such lines
+read as before, and none of the 7,080 probe lines moved. This fixes the service firms run's open item on pet businesses.
+Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
+"Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
+
 ### 2026-12-10: food stores in more languages
 
 Run for 61 words for a grocery, a butcher, a fishmonger, a greengrocer, a corner store or a liquor store in the

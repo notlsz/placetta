@@ -2600,6 +2600,36 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Liquor store for wholesale buyers", "liquor"], ["Bar that serves food", "bar"], ["Hotel that serves breakfast", "lodging"], ["Gym for women", "fitness"]] as const,
     ([w, kind]) => { const r = read(`${w} in Chicago, IL`); return r?.kind === kind || `${w}: ${r ? r.kind : "no account"}`; });
 }
+// A business that cares for animals (bug hunt 2026-12-10, LESSONS ""Daycare for dogs in Chicago, IL" needed a child
+// care licence"): named with the words a business that cares for people uses, either way round ("Daycare for dogs",
+// "Dog massage", "Pet hospice"), 176 of 530 such lines in Chicago took a people's licence (a child care centre's, a
+// hotel's, a care home's, home health's, a massage therapist's, a clinic's, a funeral director's), 37 more went on the
+// SS-4 as a people's business (a salon, a gym, a child care centre), and 203 started no account ("Pet hospital").
+{
+  const people = ["childCare", "careHome", "homeCare", "lodging", "massage", "clinic", "funeral", "ambulance"];
+  const services = ["daycare", "day care", "hotel", "motel", "resort", "boarding", "kennel", "nursing home", "assisted living", "hospice", "home care", "massage",
+    "massage therapy", "spa", "salon", "barber", "grooming", "gym", "fitness center", "school", "training", "trainer", "dentist", "dental clinic", "clinic",
+    "hospital", "physical therapy", "rehab", "acupuncture", "chiropractor", "sitting", "sitter", "walker", "walking service", "taxi", "ambulance",
+    "funeral home", "cemetery", "crematory", "cremation service", "photographer", "camp", "daycare center", "bed and breakfast", "hostel", "shelter",
+    "rescue", "psychologist", "nanny", "babysitter", "retirement home"];
+  const animals = [["dogs", "Dog"], ["cats", "Cat"], ["pets", "Pet"], ["puppies", "Puppy"], ["horses", "Horse"]] as const;
+  const named = (s: string) => animals.flatMap(([pl, sg]) => [`${s[0].toUpperCase()}${s.slice(1)} for ${pl}`, `${sg} ${s}`]);
+  const lines = services.flatMap(named);
+  forEvery("animal care: a daycare, hotel, hospice, massage, clinic or funeral home for dogs, cats, pets, puppies or horses, named either way (\"Daycare for dogs\", \"Dog massage\"), starts an account and takes none of the licences for the care of people",
+    lines, w => { if (!readStart(`${w} in Chicago, IL`)) return `${w}: no account`; const t = tradesOf(w).filter(k => people.includes(k)); return !t.length || `${w}: ${t.join(",")}`; });
+  forEvery("animal care: and goes on the EIN form as pet care, a vet or a pet photographer, never as a child care centre, a hotel, a salon, a gym or a clinic",
+    lines, w => { const k = kindOf(w).key; return ["petcare", "vet", "photo"].includes(k) || `${w}: ${k}`; });
+  forEvery("animal care: an animal's hospital, clinic, dentist, physical therapy, rehab, acupuncture, chiropractor or hospice is a vet's",
+    ["hospital", "clinic", "dentist", "dental clinic", "physical therapy", "rehab", "acupuncture", "chiropractor", "hospice"].flatMap(named),
+    w => (tradesOf(w).includes("vet") && kindOf(w).key === "vet") || `${w}: ${tradesOf(w).join(",") || "no trade"} ${kindOf(w).key}`);
+  forEvery("animal care: a business for people that names animals keeps its own trade and kind (a pet friendly hotel, a hotel for dog lovers or for horses and riders, a cat cafe, a horse riding school, a daycare for kids and dogs, a pet grooming podcast, a pet pharmacy)",
+    [["Pet friendly hotel", "lodging"], ["Hotel for dog lovers", "lodging"], ["Hotel for dogs and their owners", "lodging"], ["Hotel for horses and riders", "lodging"],
+      ["Cat cafe", ""], ["Cafe for cat lovers", ""], ["Horse riding school", ""], ["Hot dog stand", ""], ["Daycare for kids", "childCare"],
+      ["Daycare for kids and dogs", "childCare"], ["Pet grooming podcast", ""], ["Podcast for dogs", ""], ["Spa for pets and people", ""],
+      ["Massage for athletes", "massage"], ["Assisted living for seniors", "careHome"], ["Funeral home", "funeral"], ["Crematory", "funeral"],
+      ["Pet pharmacy", "pharmacy"], ["Pharmacy for pets", "pharmacy"]] as const,
+    ([w, trade]) => { const t = tradesOf(w), k = kindOf(w).key; return ((!trade || t.includes(trade)) && k !== "petcare") || `${w}: ${t.join(",") || "no trade"} ${k}`; });
+}
 // Food stores in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Sklep spożywczy in
 // Chicago, IL" started no account"): a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in
 // Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian,

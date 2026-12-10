@@ -8631,6 +8631,49 @@ all five joining words, and a business that says whom it serves keeping its own 
 - A reader that falls back to the whole line falls back only to words that reach the part it kept.
 - A list of words that two readers both need lives in one place and is imported (SERVES); a copy drifts.
 
+## 2026-12-10: "Daycare for dogs in Chicago, IL" needed a child care licence
+
+**What happened.** The service firms run left one item open: a pet business named "for dogs" took its human twin's
+trade. The bug hunt ran 53 services that a business for people offers too (a daycare, a hotel, a boarding kennel, a
+nursing home, hospice, home care, massage, a spa, a salon, a gym, a school, training, a dentist, a clinic, a hospital,
+physical therapy, rehab, acupuncture, a chiropractor, a sitter, a walker, a taxi, an ambulance, a funeral home, a
+cemetery, a crematory, a photographer, a camp, a shelter, insurance and more) for dogs, cats, pets, puppies and horses,
+named both ways ("Daycare for dogs", "Dog daycare"), in Chicago: 530 lines. 176 took a licence for the care of people (a
+hotel's 31, a funeral director's 30, a care home's 30, a clinic's 27, a massage therapist's 20, home health's 20, a
+child care centre's 18), 37 more went on the SS-4 as a business for people (a salon, a gym, a child care centre), and
+203 started no account ("Pet hospital", "Animal shelter", "Kennel for dogs", "Taxi for pets").
+
+**Why.** The trades read their own words wherever they stood: "daycare" was a child care centre's, "hotel" a hotel's,
+"nursing home" a care home's, "dentist" a clinic's, and nothing said whom the business cared for. The kind followed the
+trades and the service kinds the same way, and the first screen knew a business by its kind's words, which an animal's
+hospital, shelter, kennel or taxi didn't have. Only "pet" before a few words ("Pet grooming", "Pet sitting") reached pet
+care.
+
+**The fix.** One reader (src/forms/animals.ts) says whether a line's business serves animals: the animals after "for",
+"serving" or "that serves" as the last of the words, or first in the firm's own words; not people named for them ("Hotel
+for dog lovers"), people beside them ("Spa for pets and people", "Hotel for horses and riders"), a place for people that
+lets them in ("Pet friendly hotel"), lessons for riders ("Horse riding school") or therapy with animals for people ("Pet
+therapy"). Such a business takes none of the licences for the care of people; its hospital, clinic, dentist, physical
+therapy, rehab, acupuncture, chiropractor or hospice is a vet's (the trade, and NAICS 541940 on the SS-4); its cemetery,
+crematory or funeral home is a pet cemetery (812220); the rest is pet care (812910); and the first screen starts its
+account. The first draft read "Pet grooming podcast" as pet care (now the firm's own words decide), then lost "Training
+for dogs" (now "for" is read on the whole line), and read "Cat training" as a shop (servedOut takes "Cat" as its
+clients; a line that names only animals before the service serves them). Measured on the 530 lines: 0 take a licence for
+the care of people (176), 0 go on the SS-4 as a business for people (37), and 10 start no account (203), all pet
+insurance, as "Insurance" alone starts none ("Pet insurance agency" starts one as an insurance agency). 19 businesses
+for people that name animals keep their trade and kind, 77 such lines read as before, and none of the 7,080 probe lines
+moved.
+
+**The guard.** `test:lessons` "animal care: ..." (four properties: 510 of the lines start an account and take no licence
+for the care of people, and go on the SS-4 as pet care, a vet or a pet photographer; the 90 hospitals, clinics, dentists
+and other care only a vet gives are a vet's; and 19 businesses for people that name animals keep their own trade and
+kind).
+
+**Rules.**
+- A word for a service that people and animals both get ("daycare", "hotel", "dentist", "hospice") is checked with "for
+  dogs" after it and "Dog" before it, and the guard holds both.
+- A licence for the care of people is read with whom the business cares for, not from the word for the care alone.
+
 ## 2026-12-10: a race test failed main's CI once in a thousand runs, and the deploy was skipped
 
 **What happened.** PRs 201 to 234 went to main in one push at 15:55 UTC with every check green on their head. On main,

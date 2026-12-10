@@ -3,6 +3,7 @@
 // 2026-12-09 "the seven bug-hunt fixes put Odelia's server function over its size line").
 import { TRADES, type TradeKey } from "./tradeData";
 import { servedOut } from "./served";
+import { ANIMAL_MEDICINE, PEOPLE_TRADES, servesAnimals } from "./animals";
 import { simp } from "../zhFold";
 export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tradeData";
 
@@ -56,7 +57,13 @@ export function tradesOf(what: string): TradeKey[] {
   // a trade's own not reads the whole line, the words servedOut took off included: "Jewelry appraisal" is no real estate
   // appraiser, "Payroll tax services" no tax preparer, though "jewelry" and "payroll" name whom a firm serves
   const not = (t: (typeof TRADES)[number]) => !!t.not && (t.not.test(w) || t.not.test(f) || t.not.test(raw) || t.not.test(fr));
-  const keys = TRADES.filter(t => names(t) && !not(t)).map(t => t.key);
+  const found = TRADES.filter(t => names(t) && !not(t)).map(t => t.key);
+  // an animal's daycare, hotel, hospice, massage or funeral home takes none of the licences for the care of people, and
+  // its doctor, dentist or chiropractor is a vet: until 2026-12-10 "Daycare for dogs" took a child care centre's
+  // licence, "Hotel for cats" a hotel's, "Nursing home for cats" a care home's and "Dentist for pets" a clinic's
+  // (src/forms/animals.ts)
+  const pets = servesAnimals(raw), keys = pets ? found.filter(k => !PEOPLE_TRADES.has(k)) : found;
+  if (pets && ANIMAL_MEDICINE.test(raw) && !keys.includes("vet") && !keys.includes("pharmacy")) keys.push("vet");
   // a vet's clinic is the vet's (獸醫診所, 兽医诊所), as "veterinary clinic" is (the clinic row's own not), and a
   // brokerage that manages property too holds the broker's licence that managing it asks for, and a firm that manages
   // vacation rentals for their owners is a property manager, not a hotel ("Vacation rental management")

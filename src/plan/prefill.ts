@@ -22,6 +22,7 @@ import { preflight } from "../smart";
 import { OTHER_SCRIPT } from "../validate";
 import { printable } from "../forms/printable";
 import { SERVES, servedOut } from "../forms/served";
+import { ANIMAL_CARE, ANIMAL_MEDICINE, ANIMAL_REST, servesAnimals } from "../forms/animals";
 import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
 import { simp } from "../zhFold";
@@ -359,6 +360,20 @@ function serviceKind(what: string): Kind | null {
   const t = k.care && k.care !== "raw" ? careFold(w) : w, n = k.naics?.find(([re]) => re.test(t));
   return { key: k.key, activity: k.activity, sells: k.sells, irs: k.irs, ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), food: false, prepares: false };
 }
+/** The kinds of a business that cares for people, which an animal's business is not ("Salon for dogs", "Hotel for
+ *  cats"), and the plain shop or seller a line falls back to. */
+const FOR_PEOPLE = new Set(["retail", "seller", "salon", "barber", "spa", "nails", "fitness", "education", "childCare", "careHome", "homeCare", "lodging",
+  "massage", "clinic", "funeral", "ambulance"]);
+/** A resting place for animals: a pet cemetery or crematory (NAICS counts pet cemeteries and crematories with people's,
+ *  and keeps them out of pet care). */
+const PET_REST: Kind = { key: "petcare", activity: "Pet cemetery and crematory", sells: "Pet burial and cremation", irs: "Other: Pet burial and cremation",
+  naics: ["812220", "Cemeteries and Crematories"], food: false, prepares: false };
+/** The kind of a business that cares for animals: a vet's where the trades read one, a resting place, or pet care. */
+function animalKind(what: string): Kind | null {
+  if (ANIMAL_MEDICINE.test(what) && tradesOf(what).includes("vet")) return tradeKind(what) ?? serviceKind("Pet care");
+  if (ANIMAL_REST.test(what)) return PET_REST;
+  return ANIMAL_CARE.test(what) ? serviceKind("Pet care") : null;
+}
 /** The kind for a line that reads as one licensed trade, and no other. */
 function tradeKind(what: string): Kind | null {
   const ts = tradesOf(what);
@@ -410,8 +425,12 @@ export function kindOf(line: string): Kind {
   // a factory takes the place of the store its goods would sell in ("Furniture factory" makes furniture, it sells none to
   // the people who use it), on the plan's own path
   const plant = !food && segmentOf(what) === "warehouse" && sectorNeeds(what).manufactures;
-  const k0 = makerKind(what) ?? (trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
+  const k00 = makerKind(what) ?? (trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
     : plant ? plantKind(what, listed) : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL);
+  // an animal's daycare, hotel, spa, salon, gym or school is pet care, and its hospital, dentist or chiropractor a
+  // vet's, as "Dog daycare" and "Animal hospital" are (src/forms/animals.ts): until 2026-12-10 "Daycare for dogs" went
+  // on the SS-4 as a child care centre, "Salon for dogs" as a beauty salon and "Gym for dogs" as a fitness centre
+  const k0 = !k00.food && FOR_PEOPLE.has(k00.key) && servesAnimals(what) ? animalKind(what) ?? k00 : k00;
   const k = sm.tobacco ? { ...k0, tobacco: true } : k0;
   // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise, for
   // Chinese and for any other script that isn't the Latin alphabet (until 2026-12-10 "케이터링", "Кафе" or "مطعم" went
