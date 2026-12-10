@@ -53,7 +53,7 @@ const renewChoice = (options?: string[]) => (options && options.length <= 8 && o
  *  a renewal goes on a new copy of it, or on the same form every time (DECLARES, src/forms/esign.ts). Most forms are the
  *  first application only, and the agency renews another way. */
 export function takesRenewal(form: OfficialForm | undefined): boolean {
-  return !!form && (form.fields.some(f => renewChoice(f.options)) || /\brenew/i.test(`${form.title.en} ${form.form}`) || /\bon a new\b/i.test(form.renews?.en ?? "") || Object.prototype.hasOwnProperty.call(DECLARES, form.id));
+  return !!form && (form.fields.some(f => renewChoice(f.options)) || /\brenew/i.test(`${form.title.en} ${form.form}`) || /\bon a new\b/i.test(form.renews?.en ?? "") || (Object.prototype.hasOwnProperty.call(DECLARES, form.id) && !!DECLARES[form.id].renews));
 }
 
 const STORE = /^From (Stores|Square|Toast|Clover|Shopify|Google\b.*)$/i;
