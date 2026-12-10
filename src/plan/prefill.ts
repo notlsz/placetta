@@ -78,7 +78,7 @@ const KINDS: [RegExp, Kind][] = [
   // with the bakeries BAKES names: a pie shop, a panadería, a pastelería, a boulangerie (src/forms/registry.ts)
   [new RegExp(`bakery|bake|bread|pastr|(?<!pan)cake|烘焙|面包|蛋糕|${BAKES.source}`, "i"), { key: "bakery", activity: "Bakery", sells: "Baked goods", naics: ["311811", "Retail Bakeries"], irs: "Accommodation & food service", food: true, prepares: true }],
   // and the snacks NAICS 722515 names ("cookies, or popcorn"; its index: bagel, doughnut and pretzel shops) and SWEETS
-  [new RegExp(`dessert|ice cream|gelato|frozen yogurt|juice|cookies?|bagels?|donuts?|doughnuts?|pretzels?|cr[eê]pes?|churros?|甜品|冰淇淋|果汁|${SWEETS.source}`, "i"), { key: "dessert", activity: "Dessert shop", sells: "Desserts and drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  [new RegExp(`dessert|ice cream|dairy bars?|gelato|frozen yogurt|juice|cookies?|bagels?|donuts?|doughnuts?|pretzels?|cr[eê]pes?|churros?|甜品|冰淇淋|果汁|${SWEETS.source}`, "i"), { key: "dessert", activity: "Dessert shop", sells: "Desserts and drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
   [/hot ?pot|火锅/i, { key: "restaurant", activity: "Hot pot restaurant", sells: "Hot pot meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],
   // the meals a place says it serves (MEALS, the first screen's Restaurant chip): until Dec 9 a taco shop, a taqueria or a
   // steakhouse went on the forms as a retail store with no NAICS code

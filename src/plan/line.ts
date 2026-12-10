@@ -113,7 +113,7 @@ export const KINDS: [RegExp, string][] = [
   // and the tea houses and cafés named in the other languages Placetta speaks (WORLD_TEAS, WORLD_CAFES, src/forms/registry.ts)
   [new RegExp(`milk ?tea|bubble tea|boba|tea ?(shop|store|house|room|garden|parlou?r|salon)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆|茶室|${WORLD_TEAS}`, "i"), "Milk tea"], [new RegExp(`coffee|caf[eé]|咖啡|${WORLD_CAFES}`, "i"), "Coffee"],
   // and the sweets a frozen yogurt shop, a paletería, a pie shop or a creamery is named for (SWEETS, src/forms/registry.ts)
-  [new RegExp(`bakery|bake|dessert|(?<!pan)cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋|${SWEETS.source}`, "i"), "Bakery and desserts"],
+  [new RegExp(`bakery|bake|dessert|dairy bars?|(?<!pan)cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋|${SWEETS.source}`, "i"), "Bakery and desserts"],
   [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [new RegExp(`grocery|groceries|supermarket|超市|生鲜|${GROCERY_STORES}|${MEAT_STORES}|${FISH_STORES}|${PRODUCE_STORES}|${CANDY_STORES}|${SPECIALTY_STORES}|${CONVENIENCE_STORES}|${TORTILLA_STORES}|${MARKET_WORDS}`, "i"), "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
   // and a liquor store named in another language (LIQUOR_STORES, src/forms/registry.ts): until 2026-12-10 "Licorería en
   // Houston, TX", "Slijterij in Houston, TX" or "주류 판매점 in Houston, TX" started no account

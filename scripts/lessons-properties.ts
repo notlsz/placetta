@@ -2757,6 +2757,48 @@ forEvery("documents: an employer registration is about staff, the employer ident
     CTL, w => { const got = ids(w); return (!sellsAlcohol(w) && !got.includes("pv-tx-tabc") && !got.includes("pv-g-alcohol") && kindOf(w)?.key !== "bar") || read(w); });
 }
 
+// 2026-12-10 (bug hunt): a tea house was a food place in English, Chinese and six other languages, and a dairy store in
+// none. A Чайная, a Tetería, a "Salón de té", a Teehaus, a "Kedai teh", a चाय की दुकान, a ร้านน้ำชา or a 찻집 got no food
+// permit (28 of these 29), and a "Dairy store", a "Milk shop", a lechería, a crémerie, a latteria, a Milchladen, a
+// молочный магазин, a 乳品店 or a 牛乳屋 none either (41 of 42). A "Dairy bar" (soft serve) got Texas's liquor permit. And
+// the food place test took the marks off every letter, so a й became an и and no Russian word with a й in its lists
+// matched: a шашлычная, a рюмочная or a чайная was a shop. Now a Cyrillic letter keeps its mark (foldMarks), the tea
+// houses go in WORLD_TEAS, and the dairy stores in DAIRY_STORES (NAICS 445298, src/forms/registry.ts)
+{
+  const TEA = [
+    "Чайная", "Чайхана", "Salón de té", "Salones de té", "Tetería", "Teterías", "Salão de chá", "Teehaus", "Teehuone", "Tehus", "Tesalong", "Tiệm trà", "Kedai teh",
+    "Rumah teh", "Warung teh", "चाय की दुकान", "चाय की टपरी", "ચાની દુકાન", "டீ கடை", "தேநீர் கடை", "టీ కొట్టు", "ಟೀ ಅಂಗಡಿ", "ചായക്കട", "ร้านน้ำชา", "ሻይ ቤት", "찻집",
+    "전통찻집", "ティールーム", "ティーハウス"];
+  const DAIRY = [
+    "Dairy store", "Dairy stores", "Dairy shop", "Dairy market", "Milk shop", "Milk store", "Lechería", "Lecherías", "Crémerie", "Crèmerie", "Latteria", "Latterie",
+    "Milchladen", "Milchgeschäft", "Zuivelwinkel", "Melkwinkel", "Leiteria", "Loja de laticínios", "Tienda de lácteos", "Mejeributik", "Meieributikk", "Maitokauppa",
+    "Süt dükkanı", "Süt ürünleri dükkanı", "Молочный магазин", "Молочная лавка", "Магазин молочной продукции", "Cửa hàng sữa", "Toko susu", "Duka la maziwa",
+    "محل ألبان", "متجر الألبان", "दूध की दुकान", "দুধের দোকান", "ร้านขายนม", "乳品店", "奶制品店", "乳製品店", "牛乳屋", "牛奶店", "유제품 가게", "우유 가게"];
+  const RU = [
+    ["Шашлычная", "restaurant"], ["Пышечная", "restaurant"], ["Пончиковая", "restaurant"], ["Вареничная", "restaurant"], ["Хинкальная", "restaurant"],
+    ["Пирожковая", "restaurant"], ["Кулинария", "restaurant"], ["Трактир", "restaurant"], ["Корчма", "restaurant"], ["Харчевня", "restaurant"], ["Рюмочная", "bar"],
+    ["Пивнушка", "bar"], ["Чайный магазин", "specialtyfood"], ["Конфетная лавка", "candy"], ["Пивной магазин", "liquor"], ["Магазин разливного пива", "liquor"]] as const;
+  const NOT_FOOD = [
+    "Cửa hàng sửa xe", "Cửa hàng sửa chữa điện thoại", "Dairy farm", "Dairy consulting", "Dairy equipment store", "Milk paint store", "Milk crate supplier",
+    "Salón de tatuajes", "Salón de belleza", "Teatro", "Teatro infantil", "Школа кулинарии", "Магазин буфетов", "Магазин шашлычных мангалов", "Магазин чайников",
+    "Чайная посуда", "Чайная церемония", "Пивная кружка", "Пивные кружки оптом", "Tea towel shop", "Tea light candle store", "Teacher training",
+    "Crème brûlée kit brand", "Latte art class", "Tetris arcade"];
+  const ids = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string) => `${w}: ${segmentOf(w)}, kind ${kindOf(w).key} ${kindOf(w).naics?.[0] ?? ""}, ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, ${ids(w).filter(id => /alcohol|tabc|ttb|food/.test(id)).join(",") || "no food or alcohol step"}`;
+  forEvery("tea houses: a tea house, tea room or tea stall in any language Placetta speaks is a food place that serves tea and no alcohol, with Houston's food dealer's permit and Texas's food manager on its plan",
+    TEA, w => { const h = ids(w); return (segmentOf(w) === "restaurant" && kindOf(w).key === "tea" && !sellsAlcohol(w) && h.includes("pv-hou-food-dealer") && h.includes("pv-tx-food-manager")) || read(w); });
+  forEvery("dairy stores: a dairy or milk store in any language Placetta speaks is a specialty food store (NAICS 445298) that sells no alcohol, with Houston's food dealer's permit",
+    DAIRY, w => (kindOf(w).key === "specialtyfood" && kindOf(w).naics?.[0] === "445298" && !sellsAlcohol(w) && ids(w).includes("pv-hou-food-dealer")) || read(w));
+  forEvery("tea houses and dairy stores: one named in any language Placetta speaks, then \"in Houston, TX\", starts an account there",
+    [...TEA, ...DAIRY], w => { const r = readStart(`${w} in Houston, TX`); return (r?.city === "Houston" && r?.state === "TX") || `${w} in Houston, TX: ${r ? `${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("Russian: a word with a й reads as written, so a шашлычная, a пышечная, a трактир or a харчевня is a restaurant, a рюмочная a bar, a чайный магазин a tea store, a конфетная лавка a candy store and a пивной магазин a liquor store",
+    RU, ([w, k]) => (kindOf(w).key === k && (k === "restaurant" || k === "bar" ? segmentOf(w) === "restaurant" && ids(w).includes("pv-hou-food-dealer") : true) && (k === "bar" || k === "liquor") === sellsAlcohol(w)) || read(w));
+  forEvery("tea houses and dairy stores: a motorbike or phone repair shop (cửa hàng sửa), a dairy farm or consultant, a dairy equipment or milk paint store, a tattoo or beauty salon, a theater, a cooking school, a kettle or tea ware shop and a beer mug are no food place and pour nothing",
+    NOT_FOOD, w => (segmentOf(w) !== "restaurant" && !["tea", "specialtyfood", "restaurant", "bar"].includes(kindOf(w).key) && !sellsAlcohol(w) && !ids(w).some(id => /food|alcohol|tabc/.test(id))) || read(w));
+  forEvery("tea houses and dairy stores: a dairy bar, a milk bar, a milkshake bar and an ice cream bar serve food and pour no alcohol",
+    ["Dairy bar", "Milk bar", "Milkshake bar", "Ice cream bar"], w => (segmentOf(w) === "restaurant" && kindOf(w).key !== "bar" && !sellsAlcohol(w) && !ids(w).some(id => /alcohol|tabc/.test(id))) || read(w));
+}
+
 // 2026-12-10 (bug hunt): a liquor store sold alcohol on the plan only when it named a drink in English beside "store" or
 // "shop" (of the other languages, only 洋酒行 did):
 // a "Package store" (Texas's TABC issues a Package Store Permit), a "Bottle shop", a "Whiskey shop", an

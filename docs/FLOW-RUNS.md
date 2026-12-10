@@ -368,6 +368,28 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a tea house and a dairy store in any language get their food permit
+
+Run for 29 names of a tea house, tea room or tea stall and 42 of a dairy store, in English and the other languages
+Placetta speaks, in Houston: one tea house ("Warung teh", read as a warung) and one dairy store ("Dairy market", read as a
+market) got the food dealer's permit; none was a tea house or a specialty food store on the forms; and 55 of their 71
+first lines ("X in Houston, TX") started no account. A "Dairy bar" got Texas's TABC permit. 16 Russian names (a
+шашлычная, пышечная, вареничная, хинкальная, пирожковая, кулинария, трактир, корчма, харчевня, рюмочная, пивнушка, чайный
+магазин, конфетная лавка, пивной магазин and магазин разливного пива) were shops with no step, as the food place test read
+й as и. Now the test keeps a Cyrillic letter's mark (`foldMarks`), `WORLD_TEAS` holds the other names for a tea house,
+`DAIRY_STORES` (NAICS 445298) the dairy stores, and dairy is a dish a bar can be named for. Measured: 29 of 29 tea houses
+get the food dealer's permit and Texas's food manager as a tea shop (722515); 42 of 42 dairy stores the food dealer's permit
+as a specialty food store (445298); 71 of 71 first lines start an account (16 before); 16 of 16 Russian names read as their
+kind; a "Dairy bar" is a dessert place that pours nothing; and the 25 controls (cửa hàng sửa xe, a motorbike repair shop; a
+dairy farm, dairy consultant, dairy equipment or milk paint store; a tattoo or beauty salon; a theater; a cooking school; a
+kettle or tea ware shop) are no food place, where a beer mug ("Пивная кружка") poured before. Of the 744 kinds at 12 cities
+(17,856 plans), the 26,784 first lines, the 744 kinds' codes and the 6,241 generated lines, none change. Tested: the 18
+suites, `test:lessons` (six new properties; 144 of their 187 cases fail before the fix), the prevention cases (22) and the
+jurisdiction sweep. Noted, not fixed: "Sütçü", "Mandıra", "Laticínios", "Molkerei", "Сыроварня" and a bare "Dairy" name a
+dairy plant or farm as often as a store, so they stay unread; a "Кальянная" (a hookah lounge) reads as no business; the
+trade and tobacco readers (src/forms/trades.ts, src/forms/sectors.ts) still take the marks off Cyrillic letters, though no
+word in their lists has a й today.
+
 ### 2026-12-10: a liquor store in any language sells alcohol, with its own code on the forms
 
 Run for 82 ways to name a store that sells beer, wine or spirits to take home (NAICS 445320's title, package stores,

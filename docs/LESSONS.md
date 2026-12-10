@@ -8582,6 +8582,34 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: a tea house in Russian, Spanish or Korean, and a dairy store in any language, got no food permit
+
+**What happened.** A tea house was a food place only by the few names the world list held. 28 of 29 other ways to name
+one ("Чайная", "Чайхана", "Salón de té", "Tetería", "Teehaus", "Tehus", "Kedai teh", "चाय की दुकान", "டீ கடை", "ร้านน้ำชา",
+"ሻይ ቤት", "찻집", "ティールーム") got no food permit. No dairy store did, in any language: 41 of 42 ("Dairy store", "Milk
+shop", "Lechería", "Crémerie", "Latteria", "Milchladen", "Zuivelwinkel", "Süt dükkanı", "Молочный магазин", "Toko susu",
+"दूध की दुकान", "乳品店", "牛乳屋", "우유 가게") got none and went on the forms as a retail store with no code. A "Dairy bar",
+which serves soft serve, got Texas's liquor permit. And a шашлычная, a пышечная, a трактир, a рюмочная, a чайный магазин
+and a пивной магазин were shops.
+
+**Why.** The world lists were written from one name per language, so the other names for the same place (Spanish's
+tetería beside its casa de té, German's Teehaus beside its Teestube) were missing. No list named a dairy store, though
+NAICS puts it with the specialty food stores (445298, "dairy product retailers"). "Dairy" was not among the dishes a bar
+can be named for. And the food place test took the marks off every letter, to read "café" as "cafe", which also turned
+the Russian й into и: no Russian word with a й in its lists could match, not even the list's own чайная.
+
+**The fix.** `foldMarks` (src/forms/registry.ts) keeps a Cyrillic letter's mark and reads ё as е, as before.
+`WORLD_TEAS` adds the other names for a tea house and the tea stalls of the Indian languages; `DAIRY_STORES` names dairy
+stores and is read with the specialty food stores (NAICS 445298); dairy is a dish a bar can be named for; and the Russian
+eateries and drinking places named for what they serve (шашлычная, вареничная, рюмочная) are in the world lists.
+
+**Rules.**
+- A step that changes letters to compare them (taking accents off, folding Traditional to Simplified) is tried on a word
+  from every list it reads, in every script those lists use. A fold that turns one letter into another (й into и) is a
+  bug, not an accent.
+- A kind of place is listed by every name each language uses for it, not one name per language, and a store NAICS names
+  (dairy product retailers) has a row.
+
 ## 2026-12-10: a package store, a licorería or a 酒屋 sold no alcohol, and no liquor store had its own code
 
 **What happened.** A liquor store sold alcohol on the plan only when it named a drink in English beside "store" or
