@@ -45,7 +45,7 @@ article{padding:56px 0 72px}
 @media (min-width:1024px){article{padding:80px 0 96px}}
 /* the title in the landing's serif (land13's headings and About's tagline: Newsreader, light), as Anthropic and OpenAI
    set every page's title in their display face */
-h1{margin:0;font-family:"Newsreader","Iowan Old Style",Georgia,"Noto Serif SC","Songti SC",serif;font-weight:300;font-size:40px;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h1{margin:0;font-family:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style",Georgia,"Noto Serif SC","Songti SC",serif;font-weight:300;font-size:40px;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
 @media (min-width:1024px){h1{font-size:52px}}
 html[lang^="zh"] h1{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-weight:400;letter-spacing:0;line-height:1.25}
 .upd{margin:12px 0 0;font-size:14px;color:var(--muted)}
@@ -123,7 +123,7 @@ table.subs{width:100%;margin-top:12px;border-collapse:collapse;font-size:14px;li
    steps back to a label above them */
 article:has(> .co) > h1{font-family:var(--sans);font-size:15px;font-weight:500;line-height:1.4;letter-spacing:.02em;color:var(--muted)}
 .co{margin:20px 0 0}
-.co-tag{margin:0;font-family:"Newsreader","Iowan Old Style",Georgia,"Noto Serif SC","Songti SC",serif;font-weight:300;font-size:46px;line-height:1.06;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+.co-tag{margin:0;font-family:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style",Georgia,"Noto Serif SC","Songti SC",serif;font-weight:300;font-size:46px;line-height:1.06;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
 @media (min-width:1024px){.co-tag{font-size:68px}}
 .co-mis{margin:28px 0 0;font-size:20px;line-height:1.45;color:var(--ink);text-wrap:balance}
 .co-mis span{display:block;margin-bottom:6px;font-size:13px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}

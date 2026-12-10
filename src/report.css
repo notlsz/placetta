@@ -3,7 +3,7 @@
 /* The paper's own palette: warm ivory, near-black ink, a serif for the title, the headings and the large numbers. */
 .lr-root { --lr-bg: #FAF9F5; --lr-card: #FFFFFF; --lr-fill: #F0EEE6; --lr-line: #E8E6DC; --lr-ink: #141413; --lr-ink2: #5E5D59; --lr-ink3: #87867F;
   --lr-ok-bg: #E4ECDB; --lr-ok: #3D5A27; --lr-mv-bg: #DCE7F3; --lr-mv: #2C5282; --lr-need-bg: #F7E1D6; --lr-need: #9C4221; --lr-td-bg: #EDEBE3; --lr-td: #5E5D59;
-  --lr-head: "Newsreader", "Iowan Old Style", Georgia, "Noto Serif SC", "Songti SC", serif; --lr-head-w: 500; --lr-head-ls: -.02em;
+  --lr-head: "Newsreader", "Newsreader Georgia", "Newsreader Times", "Newsreader Noto", "Newsreader DejaVu", "Iowan Old Style", Georgia, "Noto Serif SC", "Songti SC", serif; --lr-head-w: 500; --lr-head-ls: -.02em;
   position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: var(--lr-bg); color: var(--lr-ink); outline: none; -webkit-overflow-scrolling: touch; }
 /* The bar: one line, every control 38px tall (the house field height) on the same centre line (the founder's alignment rule). Nearly opaque, so
    the paper scrolling under it never reads through as ghost text. Nothing in it wraps. */

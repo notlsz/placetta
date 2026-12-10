@@ -418,8 +418,10 @@ stays; 我們 and 準備 lead in as 我们 and 准备 do; 纽约州纽约 leaves
 as said, none wrongly; the 496 that start none are 安大略 alone, 加州安大略, 威尔士加的夫 and 家政公司, which started none
 before. Of the 5,544, 1,896 changed: 1,752 with 了一家 or 经营 taken out, 72 with 州 taken out (two of them, 药店 and
 洗衣店，纽约州纽约, now start an account in New York, NY that started none) and 72 unread lines' leftover words; no
-place moved. The English and provinces probes did not move. `test:lessons` holds four new properties (379 cases; 349 fail
-before). Not fixed: 开心果专卖店 still reads 开 as opening (心果专卖店), and 家政公司 is no business the reader knows.
+place moved. The English and provinces probes did not move. `test:lessons` holds five new properties (385 cases; 349 fail
+before). The fix's first version read 开设 and 开办 inside 开设计工作室 and 开办公用品店 (a 计工作室, a 公用品店); 设 and 办
+that begin 设计, 设备, 设施 or 办公 now stay with the business. Not fixed: 开心果专卖店 still reads 开 as opening
+(心果专卖店), and 家政公司 is no business the reader knows.
 
 ### 2026-12-10: a city written after its province in Chinese starts an account there, in China too, and 昆士兰州 is never Lanzhou
 

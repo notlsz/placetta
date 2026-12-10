@@ -8635,8 +8635,10 @@ of those businesses' names.
 **The fix.** One list of the words for opening or running a business (`ZH_VERB`, src/plan/line.ts: 开, 新开, 开设, 开办,
 创办, 创立, 经营, 运营, in simplified and traditional) and one pattern for what may follow (`ZH_OPEN`: 了, 咗, 着 or 著,
 then a measure word with or without 一), shared by the readers of the place (`farIn`, `abroadIn`) and of the business
-(`businessOf`). A 家 followed by 具, 居, 电, 政, 纺, 私 or 常 begins the business's name and stays. The lead-in is read in
-traditional characters too (我們, 準備, 計劃), and a city whose state has its name (纽约州纽约) leaves no 州 behind. Of the
+(`businessOf`). A 家 followed by 具, 居, 电, 政, 纺, 私 or 常 begins the business's name and stays, and so do 设计, 设备,
+设施 and 办公 after 开 (开设计工作室 opens a design studio, not a 计工作室; the fix's first version read 开设 there, found
+by a probe of 120 kinds before it shipped). The lead-in is read in traditional characters too (我們, 準備, 計劃), and
+a city whose state has its name (纽约州纽约) leaves no 州 behind. Of the
 8,932 lines, 8,436 now name the business as said and none wrongly; the 496 that start none name a place or a business
 no list holds (安大略 alone, 加州安大略, 威尔士加的夫, 家政公司), as before. No place, plan, English line or provinces line
 moved.
@@ -8644,7 +8646,7 @@ moved.
 **Rules.**
 - A word read in Chinese is read with what grammar adds to it (了, 咗, 着, a measure word) and with the other words
   people use for it, in simplified, traditional and Cantonese, from one list every reader shares.
-- A character taken out of a name as grammar is kept where it begins a word of its own: 家 in 家具店.
+- A character taken out of a name as grammar is kept where it begins a word of its own: 家 in 家具店, 设 in 设计工作室.
 
 ## 2026-12-10: 在安大略省多伦多开奶茶店 and 在浙江省杭州开奶茶店 started no account, and a café in 昆士兰州布里斯班 was planned in Lanzhou, China
 
@@ -9269,8 +9271,80 @@ what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.
 - A row whose height must not change sits in a column (flex), not a line: a line box takes the page font's ascent, so
   the demo's status labels grew a pixel when Noto Sans SC arrived and moved every row under them.
 - step 8 and 8b run with the CPU throttled 4x, so late fonts show up on every run, not only on a busy machine.
+- **Live, after all that, the phone landing still moved 0.0059**: over a real network Newsreader came after the first
+  paint, and Latin fell first to Noto Serif SC's own Latin chunk (a web font in the stack, swapping in itself), then
+  to Newsreader. Each serif stack now lists Newsreader's stand-ins right after it (scripts/fonts.mjs
+  `NEWSREADER_FALLBACKS`): Georgia, Times New Roman or Liberation Serif, Noto Serif and DejaVu Serif, each scaled to
+  Newsreader's width by weight band and given its ascent and descent, as next/font does. The swap now changes glyphs,
+  not layout. Widths set in `ch` became `em` (a ch is the "0" of whatever font has loaded). With Newsreader held back
+  600ms on a 4x-slow CPU: 0.00000 on the landing, Customers, More, About, Terms and the news pages. The stories'
+  balanced headlines can still re-break by a word (about 0.001, only when the font is late), because Newsreader's
+  optical sizes change its width with size and a stand-in can't follow that exactly.
+- step 8b also holds the landing and four pages under 0.0005 with Newsreader late.
 - Don't run browser measurements while `scripts/push.sh` is checking: the shared CPU slows fonts, and the push's own
   layout-shift step failed on the Chinese landing while this was being measured.
+
+## 2026-12-10: 64 agency forms were handed to the owner blank
+
+**What happened.** The founder: "make sure when filling out documents, permits, any documents, trademarks, patents,
+licenses whatever worldwide odelia fills out the actual document gov document." Counted over the registry's 1,462
+forms: 104 are written into the agency's own PDF by a box map, 978 are filed on the agency's own site (the site is the
+form, and Placetta fills it there), and 64 have an agency PDF with no box map. For those 64 the app offered the agency's
+blank PDF to download and fill by hand.
+
+**Why.** Filling an agency's PDF meant a box map written for that form, and nothing filled a form until its map existed.
+Odelia already filled any PDF the owner brought (fill_document: its boxes by name, by tooltip, or by the label printed
+beside them; a form with no boxes on the page), but nothing put the agency's own form in front of her.
+
+**The fix.** `get_official_form` fetches the agency's PDF from the registry's link (the app through the forms function,
+the server directly, government hosts only), saves it to Documents attached to the filing, and lists its boxes;
+prepare_application does it at once for such a form, so her next call is fill_document with the answers on file. The
+filled copy is attached to the same filing; a Social Security or ID number box stays for the signer. A PDF that can't be
+had is said with its link and goes to the team: never a blank to the owner. Over the 64 real PDFs: 29 have named boxes,
+4 have boxes named by code (their labels are read off the page), 18 have none (written on the page, then checked once),
+5 are locked by their makers and 8 links answer with a bot wall or a 404 (those 13 go to the team). Three agencies' own
+non-.gov hosts were added to the fetch allowlist.
+
+**Rules.**
+- An agency's own form is what gets filled. A summary or a blank is never the deliverable.
+- `npm run test:agent` ("get_official_form") holds it: fetched, attached, filled box by box, the SSN box left, a
+  failed fetch sent to the team.
+
+## 2026-12-10: I edited the worktree a push was checking, twice
+
+**What happened.** While `scripts/push.sh` ran CI's checks in this worktree, I wrote new code into it. The checks read
+my half-done files: test:invariants failed on a tool I'd added a minute earlier, and the push of finished work stopped.
+The same day I had written the rule down after the first time, and broke it.
+
+**Why.** A rule in prose is read before a task, not in the middle of one; nothing stopped the edit.
+
+**Rule.** While a push runs, new work goes in a second worktree (`git worktree add`), never the one being checked. Before
+editing, `pgrep -f scripts/push.sh` says whether one runs.
+
+## 2026-12-10: on a phone the landing drew at 3.4 seconds, because five things raced its stylesheet
+
+**What happened.** Lighthouse on a phone scored the live landing 75 to 80 (LCP 4.4 to 5.6s, FCP 2.0s). Recorded on a
+slow 4G phone (1.6 Mbps, 150ms, CPU 4x): landing.css, which blocks the first paint, took from 0.4s to 3.1s to arrive.
+
+**Why.** Everything the head asked for shared the line: the hero film (467 KB, `autoplay preload="auto"`), both
+Newsreader faces (280 KB, preloaded at every width that morning to stop a 3px jump), the 118 KB JPEG poster, and a
+500 KB font sheet that blocks rendering though 96% of it is Chinese faces an English page never uses.
+
+**The fix.** The film loads when landing.js starts it (`preload="none"`, no `autoplay`; it still plays on its own, and
+the poster shows first); the poster is WebP (68 KB); Newsreader is preloaded from 768px only, since its stand-ins keep
+the phone's lines still without it; the Chinese faces moved to /fonts/fonts-zh.css, linked by the pages that open in
+Chinese and added by site/hant.js when a page turns to another language, so an English page blocks on 17 KB. Measured
+on the same slow phone: first paint 2.6s to 1.9s, largest paint 3.1s to 1.9s.
+
+**Rules.**
+- What blocks the first paint, or is the largest thing in it, gets the line to itself: no preload, film or image that
+  the first screen doesn't need starts before it.
+- A preload is a cost on every visit: preload only what the first screen draws at that width.
+- `npm run test:seo` keeps fonts.css under 40 KB with no Chinese face, and checks every page that opens in Chinese
+  links fonts-zh.css.
+- Code that measures text waits for the face it measures. The Customers hero measured its seam before the Chinese sheet
+  existed and put it 4px off the name's baseline (test:count-on caught it); site/count-on.js now waits for the sheet,
+  then the face.
 
 ## 2026-12-10: a language filled in only after its first visitor, and three ways the code writes English were unread
 

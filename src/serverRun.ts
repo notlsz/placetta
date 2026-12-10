@@ -189,6 +189,8 @@ const PLAIN_SMS_MAY = new Set([
   "draft_message", "send_email", "draft_document",
   // pulls up a document, and fills the owner's own form as a new copy in Documents; nothing is sent (src/docFill.ts)
   "find_documents", "fill_document", "draft_sheet", "read_records",
+  // the agency's own PDF of a filing's form, saved to Documents for fill_document; nothing is sent
+  "get_official_form",
   // plans new locations and puts up one card; the stores open only when an owner approves it in the app
   "replicate_store",
   // the store tools (src/storeAgent.ts): planning, checking and reporting read; a saved document stays in Documents;

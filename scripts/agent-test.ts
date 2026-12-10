@@ -78,6 +78,7 @@ import type { AgentComment } from "../src/live";
 import { agentComments, mentionsIn, odeliaAsk, odeliaMayStart, postLocal, SAMPLE_PEOPLE } from "../src/collab";
 import { buildGrid, preparePrompt, storesOfWorkspace, toPrepare } from "../src/review";
 import { formById } from "../src/forms/registry";
+import { canFill } from "../src/forms/canFill";
 import { answersHash, fileable, highlighted, needsForm, refreshForms } from "../src/forms/versions";
 import { answersPdf } from "../src/forms/summary";
 import { fillForm } from "../src/forms/fill";
@@ -866,6 +867,60 @@ async function ownDocuments() {
   const sx = strFromU8(unzipSync(new Uint8Array(await stored.get("ws/vendor-payments-2027.xlsx")!.arrayBuffer()))["xl/worksheets/sheet1.xml"]);
   ok(sheets[0].ok && /Sunrise Packaging/.test(sx) && /<v>1200\.5<\/v>/.test(sx) && r.w.docs.some(d => d.name === "vendor-payments-2027.xlsx" && d.kind === "xlsx" && d.by === "agent"), "draft_sheet writes the schedule as an Excel file in Documents, amounts as numbers", sx.slice(0, 400));
   ok(!sheets[1].ok && /at least one row/.test(sheets[1].out), "a sheet with no rows is refused");
+}
+
+async function agencyForms() {
+  console.log("\n# get_official_form: the agency's own PDF, filled, for a form Placetta has no box map for (the founder, Dec 10)");
+  const { svc, stored } = account();
+  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  // a state food license in miniature: the agency's own boxes, named as its maker named them
+  const gov = await PDFDocument.create();
+  const pg = gov.addPage([612, 792]);
+  const font = await gov.embedFont(StandardFonts.Helvetica);
+  for (const [t, y] of [["Name of establishment", 740], ["Owner", 690], ["Owner SSN", 640]] as const) pg.drawText(t, { x: 50, y, size: 9, font });
+  const gf = gov.getForm();
+  gf.createTextField("Name of establishment").addToPage(pg, { x: 50, y: 715, width: 400, height: 18 });
+  gf.createTextField("Owner").addToPage(pg, { x: 50, y: 665, width: 300, height: 18 });
+  gf.createTextField("Owner SSN").addToPage(pg, { x: 50, y: 615, width: 200, height: 18 });
+  const govBytes = await gov.save();
+  const asked: string[] = [];
+  svc.officialPdf = async url => { asked.push(url); return url === formById("ok-osdh-food-establishment")!.pdf ? govBytes : null; };
+  const OK = "ok-osdh-food-establishment", off = formById(OK)!;
+  ok(!!off?.pdf && !canFill(off), "the form in the test is one Placetta has no box map for, with an agency PDF", off?.pdf);
+  const r = await agent({
+    ws: workspace({ apps: [app("okf", "todo", { official: OK, name: off.title, agency: off.agency }), app("ein", "todo", { official: "irs-ss4" }), app("gone", "todo", { official: "ne-nda-food-establishment" })] }), svc,
+    prompt: "Fill out the Oklahoma food license.",
+    script: [
+      () => ask(["get_official_form", { application_id: "okf" }], ["get_official_form", { application_id: "ein" }], ["get_official_form", { application_id: "gone" }]),
+      () => ask(["fill_document", { document: `${off.form.replace(/[^\w .()-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80)} (agency form).pdf`, fields: [
+        { box: "Name of establishment", label: "Name of establishment", value: "Lucky Leaf Tea" },
+        { box: "Owner", label: "Owner", value: "Mei Chen" },
+        { box: "Owner SSN", label: "Owner SSN", value: "123-45-6789" },
+      ] }]),
+      () => say("Filled Oklahoma's own food establishment form; the SSN line is yours to write by hand."),
+    ],
+  });
+  const got = callNamed(r, "get_official_form");
+  const g0 = got[0].parsed!;
+  ok(asked[0] === off.pdf && g0.attached_to_application === true && (g0.to_fill as { label: string }[]).map(x => x.label).join() === "Name of establishment,Owner,Owner SSN", "the agency's own PDF is fetched from its link and listed box by box", g0);
+  const blank = r.w.docs.find(d => d.app === "okf" && d.tag.en === "Agency form");
+  ok(!!blank && blank.kind === "pdf" && blank.by === "agent", "it is in Documents, attached to the filing, labelled Agency form", r.w.docs.map(d => [d.name, d.app, d.tag.en]));
+  ok((g0.answers_on_file as { label: string }[]).some(a => a.label === "Business name") && /fill_document/.test(String(g0.do_next)), "with the answers already on file and the next step: fill it");
+  ok(got[1].parsed!.filled_by_placetta === true && asked.length === 2, "a form Placetta already fills by its own map isn't fetched again");
+  ok(got[2].parsed!.fetched === false && /never hand the owner a blank/.test(String(got[2].parsed!.note)) && got[2].parsed!.link === formById("ne-nda-food-establishment")!.pdf, "a PDF that can't be had is said, with its link, and the team is asked: never a blank to the owner");
+  const filled = callNamed(r, "fill_document")[0].parsed!;
+  const copy = r.w.docs.find(d => d.name === filled.document);
+  ok(!!copy && copy.app === "okf" && copy.tag.en === "Filled", "the filled copy is attached to the same filing", copy);
+  const out = await PDFDocument.load(new Uint8Array(await stored.get(copy!.path!)!.arrayBuffer()));
+  const v = (n: string) => out.getForm().getTextField(n).getText() ?? "";
+  ok(v("Name of establishment") === "Lucky Leaf Tea" && v("Owner") === "Mei Chen" && v("Owner SSN") === "", "the government's own boxes hold the answers, and the SSN box stays for the signer", [v("Name of establishment"), v("Owner"), v("Owner SSN")]);
+  // prepare_application says so, for every form like it
+  const p = await agent({ ws: workspace(), svc, prompt: "Prepare the Oklahoma food license.", script: [() => ask(["prepare_application", { official_form_id: OK }]), () => say("Prepared.")] });
+  const prep = callNamed(p, "prepare_application")[0].parsed!;
+  const af = prep.agency_form as { document?: string; to_fill?: { label: string }[]; do_next: string };
+  ok(af?.document?.endsWith("(agency form).pdf") && af.to_fill?.map(x => x.label).join() === "Name of establishment,Owner,Owner SSN" && /fill_document/.test(af.do_next), "prepare_application fetches the agency's own form and lists its boxes, so the next call fills it (one round fewer)", af);
+  const noSvc = await agent({ ws: workspace(), prompt: "Prepare the Oklahoma food license.", script: [() => ask(["prepare_application", { official_form_id: OK }]), () => say("Prepared.")] });
+  ok(/get_official_form, then fill_document/.test(String((callNamed(noSvc, "prepare_application")[0].parsed!.agency_form as { do_next: string }).do_next)), "with no way to fetch it here, it says to get it, then fill it");
 }
 
 async function ownForms() {
@@ -3862,6 +3917,7 @@ await writing();
 await pointOfSale();
 await ownDocuments();
 await ownForms();
+await agencyForms();
 await bigBlindForm();
 await ownFlatForms();
 await ownRecords();
