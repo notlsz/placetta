@@ -8582,6 +8582,40 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Pest control in Austin, TX" started no account
+
+**What happened.** Of 144 common small businesses tried as "{business} in Austin, TX", 75 started no account. Each was a
+service said as the work it does: "Pest control", "Dog walking", "Pet sitting", "Pressure washing", "Event planning",
+"Bookkeeping", "Tax preparation", "Graphic design", "Web design", "Software development", "IT support", "Candle making",
+"Electrical work", "Mold remediation", "Property management", "Personal training", "Music lessons", "Makeup artistry"
+and "Airbnb hosting". Several are trades a state licenses (pest control, electrical work, mold remediation, property
+management, locksmithing in Texas), so the owner who most needs the steps got none. "eBay reselling" and "iPhone repair"
+were named "EBay reselling" and "IPhone repair".
+
+**Why.** A first line starts an account when its last words name a business: a shop, a firm, a service, a contractor, or
+a trade the plan knows. The lists were built from kinds of place and of firm ("Law firm", "Cleaning service", "Gas
+station"), and a service that people name by its work, as most one-person services are, was none of them.
+
+**The fix.** The words for a service's work count after the word that says which work (`MORE_HEAD`, src/plan/line.ts):
+bartending, planning, washing, mowing, removal, staging, painting, training, lessons, prep, chef, writing, design,
+development, making, building, remediation, restoration, preparation, management, marketing, consulting, boarding and
+reselling. A few count alone or with the one word that says which (`MORE_ONE`): dog walking, pet sitting, babysitting,
+bookkeeping, copywriting, tailoring, embroidery, woodworking, locksmithing, beekeeping, farming, dropshipping, drywall,
+fencing, IT support, pest or termite control, electrical or concrete work, a makeup artist, vending machines, cottage
+food and Airbnb hosting. What is an activity, a skill, a job or a search still starts none ("Weight training", "Time
+management", "Team building", "Executive chef", "Customer support", "Looking for dog walking"). A name that begins with
+a brand in lower case keeps it, and trade work ("Electrical work", "Concrete work", "Drywall") is the contractor trade
+(src/forms/tradeData.ts), as "Electrician" is. 132 of the 144 now start an account, each with the steps it gets said as
+"{business} business"; the 12 left start none on purpose: started as said, each would get a shop's steps it does not
+need (day trading, real estate investing, house flipping, a YouTube channel, a podcast, driving for Uber or for
+delivery), would be planned wrong (a church, a food pantry), or needs words of its own (storage units, a go-kart track).
+They are left for their own fix.
+
+**Rules.**
+- A reader of what a business is, is tried on a list of the businesses people start, said the way they say them,
+  as well as on the kinds of place and of firm the code already knows.
+- A line that now starts an account gets the steps its explicit form gets: its property compares the two.
+
 ## 2026-12-10: 在纽约注册公司 was named 注册公司, and "Consulting LLC in Austin, TX" started no account
 
 **What happened.** A first line names the business by what it is, and often by how it is founded. In Chinese, 成立,

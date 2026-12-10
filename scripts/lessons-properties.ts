@@ -2477,6 +2477,44 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Services named by what they do (bug hunt 2026-12-10, LESSONS ""Pest control in Austin, TX" started no account"): of
+// 144 common small businesses, 75 started none: a service said as the work it does (Dog walking, Pressure washing,
+// Graphic design, Candle making, Property management) and not as a firm, a shop or a service.
+{
+  const SAID = ["Mobile bartending", "Dog walking", "Pet sitting", "Event planning", "Pressure washing", "Lawn mowing", "Snow plowing", "Tree trimming", "Junk removal",
+    "Home staging", "Interior painting", "House painting", "Personal training", "Yoga instruction", "Music lessons", "Piano lessons", "Babysitting", "Nannying", "Meal prep",
+    "Meal prepping", "Personal chef", "Videography", "Mobile DJ", "Test prep", "Resume writing", "Copywriting", "Graphic design", "Web design", "App development",
+    "Software development", "IT support", "Tailoring", "Embroidery", "Sign making", "Candle making", "Soap making", "Jewelry making", "Woodworking", "Locksmithing",
+    "Electrical work", "Drywall", "Concrete work", "Fencing", "Deck building", "Pest control", "Mold remediation", "Bookkeeping", "Tax preparation", "Virtual assistant",
+    "Social media management", "Digital marketing", "SEO consulting", "Makeup artistry", "Dog training", "Horse boarding", "Beekeeping", "Farming", "Cottage food",
+    "Vending machines", "Airbnb hosting", "Property management", "Dropshipping", "eBay reselling",
+    // and ones the bug hunt didn't try, to keep the fix from fitting its list
+    "Wedding planning", "Power washing", "Snow removal", "Swim lessons", "Grant writing", "Interior design", "Furniture restoration", "Asbestos abatement",
+    "Termite control", "Masonry work", "Nail artist", "House sitting", "Ghostwriting", "Metalworking", "Vending routes"];
+  const AT = ["Austin, TX", "Brooklyn, NY", "Los Angeles, CA"];
+  forEvery("service words: a service named by what it does starts an account there, named as it was said (Pest control, Dog walking, Bookkeeping)",
+    SAID.flatMap(k => AT.map(p => [k, p] as const)),
+    ([k, p]) => { const s = readStart(`${k} in ${p}`); return (!!s && s.what === k && s.where === p) || `${k} in ${p}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ");
+  forEvery("service words: a service said as its work gets the steps it gets said as a business (Pest control and Pest control business)",
+    SAID.flatMap(k => AT.map(p => [k, p] as const)),
+    ([k, p]) => { const s = readStart(`${k} in ${p}`); if (!s) return `${k} in ${p}: no account`; const a = ids(s.what, p), b = ids(`${k} business`, p); return a === b || `${k}: ${a} / ${b}`; });
+  forEvery("service words: an activity, a skill, a job or a search is no business (Weight training, Time management, Team building, Executive chef)",
+    ["Weather", "Jobs", "Traffic", "Parking", "Hiking", "Fishing", "Remote work", "Volunteer work", "Hard work", "Time management", "Anger management", "Weight training",
+      "Potty training", "Family planning", "Hand washing", "Life lessons", "Executive chef", "Creative writing", "Child development", "Decision making", "Team building",
+      "Muscle building", "Snowboarding", "Disaster preparation", "Customer support", "Child support", "Marketing", "Training", "Painting", "Management", "Consulting",
+      "Building", "Development", "A building", "Looking for dog walking", "Where is the best pest control"].map(k => `${k} in Austin, TX`).concat(["Pet sitting near me"]),
+    t => { const s = readStart(t); return !s || `${t}: ${s.what} in ${s.where}`; });
+  forEvery("service words: a trade said as its work gets the trade's steps (Electrical work as an Electrician, Concrete work as a Concrete contractor, Drywall)",
+    [["Electrical work", "Electrician"], ["Concrete work", "Concrete contractor"], ["Drywall", "Drywall contractor"], ["Deck building", "Home builder"], ["Masonry work", "General contractor"],
+      ["Plumbing work", "Plumber"], ["Tile work", "General contractor"], ["Drywall supply", "Building supply store"]].flatMap(([a, b]) => AT.map(p => [a, b, p] as const)),
+    ([a, b, p]) => { const w = readStart(`${a} in ${p}`)?.what ?? a, x = ids(w, p), y = ids(b, p); return x === y || `${a} in ${p}: ${x} / ${b}: ${y}`; });
+  forEvery("service words: a name that begins with a brand written in lower case keeps it (eBay reselling, iPhone repair), and others begin with a capital",
+    [["eBay reselling in Austin, TX", "eBay reselling"], ["iPhone repair in Austin, TX", "iPhone repair"], ["an iPad repair store in Brooklyn, NY", "iPad repair store"],
+      ["eBike shop in Los Angeles, CA", "eBike shop"], ["bakery in Austin, TX", "Bakery"], ["pest control in Austin, TX", "Pest control"]] as const,
+    ([t, k]) => readStart(t)?.what === k || `${t}: ${readStart(t)?.what ?? "no account"}`);
+}
+
 // Founding verbs and legal forms (bug hunt 2026-12-10, LESSONS "在纽约注册公司 was named 注册公司, and "Consulting LLC in
 // Austin, TX" started no account"): 成立, 注册, 设立 and 创建 weren't read as opening a business, so the verb stayed in its
 // name (成立一家奶茶店) or no account started (在多伦多设立贸易公司); a name ending in its legal form (LLC, Inc., Corp,

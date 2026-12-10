@@ -383,6 +383,25 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a service named by its work starts an account
+
+Run for 144 common small businesses as "{business} in Austin, TX" (a dog walker, a bookkeeper, a pest control firm, a
+web designer, a candle maker, a property manager, a vending route, an Airbnb host), each again at Brooklyn and Los
+Angeles with its plan compared with "{business} business", 15 more services the run did not start from, 37 activities,
+skills, jobs and searches that must start nothing, 8 kinds of trade work compared with the trade, and the 5,544, 26,784
+and 918 lines of the Chinese, English and provinces probes. 75 of the 144 started no account: each was a service said as
+its work, and several are trades Texas licenses (pest control, electrical work, mold remediation, property management,
+locksmithing). "Electrical work" would have had no contractor step that "Electrician" has, and "eBay reselling" was
+named "EBay reselling". Now the words for a service's work count after the word that says which work, and a few alone
+(`MORE_HEAD`, `MORE_ONE`, src/plan/line.ts), trade work is the contractor trade (src/forms/tradeData.ts), and a name
+that begins with a brand in lower case keeps it. Measured: 132 of the 144 start an account, each with the steps of its
+"business" form (396 of 396); the 37 still start none; 24 of 24 trade-work plans match the trade (6 before); of the
+English probe's 26,784 lines, 170 now start an account (Pest control, Beekeeping, IT consulting, Personal chef, Private
+chef, 34 each) and none else moved. Not fixed: the 12 left on purpose (day trading, real estate investing, house
+flipping, a YouTube channel, a podcast, driving for Uber or for delivery, storage units, a go-kart track, a church, a
+food pantry); and once started, pest control, mold remediation, property management, locksmithing and interior design
+get no step for the state licence each needs in Texas.
+
 ### 2026-12-10: a company founded in Chinese, or named by its legal form, starts an account
 
 Run for 1,080 Chinese first lines (5 cities, 12 kinds, 6 founding verbs, 3 ways of saying it: 在纽约注册公司, 我想在纽约成立一家奶茶店,

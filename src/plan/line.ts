@@ -464,8 +464,22 @@ const OTHER_BUSINESS = /\b(tienda|loja|magasin|negozio|laden|geschaft|winkel|but
  *  after the word that says what it does ("Law firm", "Dental practice", "Cleaning service", "Learning center", "Used
  *  car dealer"), so "Service in Houston, TX", "Lot in Houston, TX" or "Room in Brooklyn, NY" still start nothing; a word
  *  in MORE_ONE is a business alone too ("Florist", "Inn", "Farm"). In Chinese, the word that ends the business's name. */
-const MORE_HEAD = "firms?|golf|stables?|practices?|services?|cent(?:er|re)s?|contractors?|contracting|brokers?|lenders?|lending|dealers?|stations?|lots?|garages?|parks?|courses?|ranges?|arenas?|alleys?|clubs?|camps?|rentals?|startups?|repairs?|cleaning|cleaners?|detailing|printing|storage|facilit(?:y|ies)|vendors?|planners?|trainers?|coach(?:es|ing)?|labs?|laborator(?:y|ies)|lodges?|extensions|designers?|photograph(?:ers?|y)|videograph(?:ers?|y)|consultants?|therapists?|technicians?|distributors?|wholesalers?|suppliers?|importers?|exporters?|providers?|co-?ops?|cooperatives?|operators?|caterers?|catering|movers?|haulers?|hauling|towing|plumbers?|plumbing|electricians?|roofers?|roofing|landscap(?:ers?|ing)|painters?|builders?|remodel(?:ers?|ing)|install(?:ers?|ation)";
-const MORE_ONE = "florists?|tailors?|seamstress(?:es)?|locksmiths?|handym[ae]n|inns?|hostels?|guest ?houses?|bed and breakfasts?|b ?& ?b|airbnbs?|kennels?|catter(?:y|ies)|nurser(?:y|ies)|farms?|ranch(?:es)?|vineyards?|orchards?|arcades?|cemeter(?:y|ies)|cremator(?:y|ies|iums?)|nonprofits?|non-profits?|alterations|notar(?:y|ies)|dealerships?|brokerages?|bootcamps?|dojos?|taprooms?|brewpubs?|cider(?:y|ies)|mead(?:ery|eries)|(?:escape|rage|tasting|karaoke|party|banquet) rooms?|(?:funeral|nursing|group|care|retirement|boarding|rest) homes?|(?:food|blood|milk|diaper|clothing|seed) banks?";
+const MORE_HEAD = "firms?|golf|stables?|practices?|services?|cent(?:er|re)s?|contractors?|contracting|brokers?|lenders?|lending|dealers?|stations?|lots?|garages?|parks?|courses?|ranges?|arenas?|alleys?|clubs?|camps?|rentals?|startups?|repairs?|cleaning|cleaners?|detailing|printing|storage|facilit(?:y|ies)|vendors?|planners?|trainers?|coach(?:es|ing)?|labs?|laborator(?:y|ies)|lodges?|extensions|designers?|photograph(?:ers?|y)|videograph(?:ers?|y)|consultants?|therapists?|technicians?|distributors?|wholesalers?|suppliers?|importers?|exporters?|providers?|co-?ops?|cooperatives?|operators?|caterers?|catering|movers?|haulers?|hauling|towing|plumbers?|plumbing|electricians?|roofers?|roofing|landscap(?:ers?|ing)|painters?|builders?|remodel(?:ers?|ing)|install(?:ers?|ation)"
+  // a service named by what it does (bug hunt 2026-12-10, after the legal forms): "Mobile bartending", "Event
+  // planning", "Pressure washing", "Graphic design", "Software development", "Candle making", "Property management",
+  // "Dog training"
+  + "|bartending|planning|washing|mowing|plowing|trimming|pruning|removal|staging|painting|training|instruction|lessons?|prep|prepping|chefs?|writing|design"
+  + "|development|making|building|remediation|restoration|abatement|mitigation|preparation|management|marketing|consulting|boarding|reselling";
+const MORE_ONE = "florists?|tailors?|seamstress(?:es)?|locksmiths?|handym[ae]n|inns?|hostels?|guest ?houses?|bed and breakfasts?|b ?& ?b|airbnbs?|kennels?|catter(?:y|ies)|nurser(?:y|ies)|farms?|ranch(?:es)?|vineyards?|orchards?|arcades?|cemeter(?:y|ies)|cremator(?:y|ies|iums?)|nonprofits?|non-profits?|alterations|notar(?:y|ies)|dealerships?|brokerages?|bootcamps?|dojos?|taprooms?|brewpubs?|cider(?:y|ies)|mead(?:ery|eries)|(?:escape|rage|tasting|karaoke|party|banquet) rooms?|(?:funeral|nursing|group|care|retirement|boarding|rest) homes?|(?:food|blood|milk|diaper|clothing|seed) banks?"
+  // and alone, or with the one word that says which: "Dog walking", "Pet sitting", "Bookkeeping", "Tailoring", "IT
+  // support", "Pest control", "Electrical work", "Makeup artist", "Vending machines", "Airbnb hosting" (until
+  // 2026-12-10 each started none)
+  + "|(?:dog|pet) walk(?:ing|ers?)|(?:pet|house|cat|dog|baby|plant) ?sitt(?:ing|ers?)|babysitt(?:ing|ers?)|nann(?:ying|ies)|bookkeep(?:ing|ers?)|copywrit(?:ing|ers?)"
+  + "|ghostwrit(?:ing|ers?)|videography|photography|tailoring|embroidery|upholstery|woodworking|metalworking|locksmithing|beekeeping|farming|drop ?shipping"
+  + "|drywall|fencing|landscaping|catering|(?:it|i\\.t\\.|tech|computer|network) support|virtual assistants?|(?:pest|termite|mosquito|rodent|weed|wildlife|erosion"
+  + "|odor|bed ?bug|insect) control|(?:electrical|concrete|masonry|tile|stone|metal|iron|sheet metal|body|plaster|stucco|foundation|demolition|excavation"
+  + "|carpentry|framing|trim|duct|welding) work|(?:makeup|make-up|nail|hair|lash|brow|henna|balloon) artist(?:s|ry)?|vending (?:machines?|routes?)|cottage foods?"
+  + "|(?:airbnb|vrbo|short[- ]term rental) host(?:s|ing)?|djs?";
 // (the word before it says what the business does, never "a", "my" or "bought": "I bought a lot in Houston, TX" is no
 // parking lot)
 const MORE_BUSINESS = new RegExp(`(?:^|\\s)(?:${MORE_ONE})$|(?:^|\\s)(?!(?:a|an|the|my|our|your|his|her|their|this|that|some|any|one|bought|got|have|has|own|need|want|rent|sold)\\s)\\S+\\s+(?:${MORE_HEAD})$|^freelanc\\w*\\s+\\S`, "i");
@@ -478,7 +492,7 @@ const LEGAL_FORM = /(?:^|\s)(?!(?:a|an|the|my|our|your|his|her|their|this|that|s
 const LEGAL_PC = /(?:^|\s)(?:law|legal|dental|dentistry|medical|medicine|accounting|cpas?|engineering|architects?|architecture|psychology|counseling|therapy|chiropractic|orthodontics|pediatrics|dermatology|surgery|podiatry|optometry|veterinary|associates|partners|group|offices?)\s+p\.?c\.?$/i;
 /** What those words name that is no business of one's own: "Customer service in Houston, TX", "Church service", "City
  *  center", "Police station", "State park", "Vacant lot", "Book club", "Choir practice", "Vacuum cleaner". */
-const NOT_A_BUSINESS = /\b(?:(?:customer|church|room|public|military|civil|secret|memorial|worship|religious|national|jury|community) service|(?:city|town|downtown|civic|visitor) cent(?:er|re)|(?:police|fire|train|bus|subway|metro|polling|ranger|space) station|(?:national|state|city|county|public) park|(?:vacant|empty) lot|(?:book|fan) club|(?:price|mountain|age) range|(?:back|dark) alley|(?:choir|band|team|soccer|football|basketball|baseball|hockey|tennis) practice|(?:vacuum|glass|oven|toilet|all[- ]purpose) cleaners?)$/i;
+const NOT_A_BUSINESS = /\b(?:(?:customer|church|room|public|military|civil|secret|memorial|worship|religious|national|jury|community) service|(?:city|town|downtown|civic|visitor) cent(?:er|re)|(?:police|fire|train|bus|subway|metro|polling|ranger|space) station|(?:national|state|city|county|public) park|(?:vacant|empty) lot|(?:book|fan) club|(?:price|mountain|age) range|(?:back|dark) alley|(?:choir|band|team|soccer|football|basketball|baseball|hockey|tennis) practice|(?:vacuum|glass|oven|toilet|all[- ]purpose) cleaners?|family planning|(?:hand|brain|money|white|green) ?washing|(?:weight|strength|potty|toilet|sleep|crate|leash|military|basic|job|cross|interval|circuit|brain|memory|endurance|sensitivity|diversity) training|(?:life|history|valuable|hard|important) lessons?|(?:executive|head|sous|line|celebrity|master) chefs?|(?:creative|hand|cursive|letter) writing|(?:business|child|personal|professional|economic|community|workforce|leadership|career|self) development|(?:decision|money|merry|love|policy|rule|law|peace|trouble|noise) making|(?:team|muscle|body|community|nation|world|relationship|brand|character|confidence|skill|bridge|consensus|coalition|capacity) building|(?:time|anger|stress|weight|self|pain|classroom|change) management|(?:snow|skate|body) ?boarding|(?:disaster|emergency|hurricane) preparation)$/i;
 /** The same in Chinese, after the name in simplified characters (with the traditional ones the fold leaves): a 公司, a
  *  集团, a 中心 (with what it is before it, and not 市中心), a 机构, a 旅行社, a 健身房, a 画廊, a 驾校, a 补习班, a 餐车,
  *  a 酒庄, a 农场, a 停车场, a 加油站, a 中介, a 代理 (with what it sells before it), a 民宿. */
@@ -606,7 +620,9 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
       ? `${franchise && !/franchis/i.test(kind) ? `Franchise ${seats ? sized : low}` : sized}${alcohol ? " serving alcohol" : ""}${outside ? " with outdoor seating" : ""}`
       : `${franchise && !kind.includes("加盟") ? "加盟" : ""}${kind}${alcohol ? "（供应酒水）" : ""}${outside ? "（设外摆）" : ""}${seats ? `（${seats}座）` : ""}`;
   }
-  return lang === "en" ? what.charAt(0).toUpperCase() + what.slice(1) : what;
+  // a name that begins in lower case with a capital inside keeps it: "eBay reselling", "iPhone repair" (until
+  // 2026-12-10 "EBay reselling" and "IPhone repair")
+  return lang === "en" && !/^[a-z]+[A-Z]/.test(what) ? what.charAt(0).toUpperCase() + what.slice(1) : what;
 }
 
 /**
