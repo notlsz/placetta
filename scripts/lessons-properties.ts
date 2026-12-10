@@ -2477,6 +2477,58 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Chinese dishes (bug hunt 2026-12-10, LESSONS ""在纽约开一家宵夜店" got a liquor licence"): a shop named for a dish
+// (小笼包店, 肉夹馍店, 日料店, 牛排馆, 蛋挞店) got no food permit, a dish alone (开一家牛肉面, 开一家自助餐) started no
+// account, a 宵夜店 was a nightclub with a liquor licence, a 酸菜鱼店 or 烤鱼店 a fish market, a 菜市场 a store with no
+// food licence and a 上海菜市场 a restaurant.
+{
+  const DISHES: [string, string][] = [["小笼包店", "小籠包店"], ["汤包店", "湯包店"], ["生煎包店", "生煎包店"], ["肉夹馍店", "肉夾饃店"], ["驴肉火烧店", "驢肉火燒店"],
+    ["手抓饼店", "手抓餅店"], ["油条豆浆店", "油條豆漿店"], ["夜宵店", "夜宵店"], ["宵夜店", "宵夜店"], ["胡辣汤店", "胡辣湯店"], ["关东煮店", "關東煮店"],
+    ["寿喜烧店", "壽喜燒店"], ["天妇罗店", "天婦羅店"], ["刺身店", "刺身店"], ["章鱼烧店", "章魚燒店"], ["铁板烧", "鐵板燒"], ["日料店", "日料店"],
+    ["韩料店", "韓料店"], ["部队锅店", "部隊鍋店"], ["石锅拌饭店", "石鍋拌飯店"], ["牛肉面店", "牛肉麵店"], ["重庆小面店", "重慶小麵店"], ["云南米线店", "雲南米線店"],
+    ["螺蛳粉店", "螺螄粉店"], ["卤肉饭店", "滷肉飯店"], ["鲁肉饭", "魯肉飯"], ["煲仔饭店", "煲仔飯店"], ["黄焖鸡米饭", "黃燜雞米飯"], ["钵钵鸡店", "缽缽雞店"],
+    ["咸酥鸡店", "鹹酥雞店"], ["烧鹅店", "燒鵝店"], ["叉烧店", "叉燒店"], ["烧卖店", "燒賣店"], ["冒菜店", "冒菜店"], ["羊肉串店", "羊肉串店"], ["小龙虾店", "小龍蝦店"],
+    ["酸菜鱼店", "酸菜魚店"], ["烤鱼店", "烤魚店"], ["臭豆腐店", "臭豆腐店"], ["蚵仔煎店", "蚵仔煎店"], ["私房菜店", "私房菜店"], ["斋菜馆", "齋菜館"], ["素食店", "素食店"],
+    ["农家乐", "農家樂"], ["自助餐", "自助餐"], ["韩餐店", "韓餐店"], ["墨西哥卷饼店", "墨西哥捲餅店"], ["塔可店", "塔可店"], ["咖喱店", "咖哩店"], ["牛排馆", "牛排館"],
+    ["外卖店", "外賣店"], ["早茶店", "早茶店"], ["茶点店", "茶點店"], ["蛋挞店", "蛋撻店"], ["菠萝包店", "菠蘿包店"], ["西点店", "西點店"], ["糕点店", "糕點店"],
+    ["和果子店", "和果子店"], ["鸡蛋仔店", "雞蛋仔店"], ["豆腐花店", "豆腐花店"], ["双皮奶店", "雙皮奶店"], ["龟苓膏店", "龜苓膏店"], ["水果捞店", "水果撈店"],
+    ["冰粉店", "冰粉店"], ["甜点店", "甜點店"], ["酸奶店", "優格店"], ["鲜榨果汁店", "鮮榨果汁店"], ["芋圆店", "芋圓店"]];
+  const CITY: [string, string, string][] = [["纽约", "紐約", "New York, NY"], ["洛杉矶", "洛杉磯", "Los Angeles, CA"], ["旧金山", "舊金山", "San Francisco, CA"]];
+  const FOOD_STEP = /food|health|fse|fpc|dohmh|sfdph|-ehs-/i, POUR_STEP = /sla|abc|ttb|cb-notice|liquor|alcohol/i;
+  const ids = (s: { what: string; where: string }) => previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const food = (s: { what: string; where: string }) => ids(s).some(i => FOOD_STEP.test(i));
+  forEvery("Chinese dishes: a shop named for a dish starts an account there with the city's food steps, in either script (小笼包店, 肉夹馍店, 日料店, 牛排馆, 蛋挞店)",
+    DISHES.flatMap(([s, t]) => CITY.flatMap(([cs, ct, p]) => [[`在${cs}开一家${s}`, p], [`在${ct}開一家${t}`, p]] as const)), ([l, p]) => {
+      const s = readStart(l); return !s ? `${l}: no account` : s.where !== p ? `${l}: ${s.where}` : s.what !== l.replace(/^在.+?[开開]一家/, "") ? `${l}: named ${s.what}`
+        : food(s) || `${l}: no food steps`; });
+  forEvery("Chinese dishes: a dish alone starts an account as its shop does (开一家牛肉面, 开一家自助餐, 開一家魯肉飯)",
+    ["牛肉面", "牛肉麵", "自助餐", "鲁肉饭", "魯肉飯", "小笼包", "小籠包", "肉夹馍", "日料", "韩餐", "泰餐", "私房菜", "农家乐", "農家樂", "铁板烧", "鐵板燒", "酸菜鱼",
+      "麻辣小龙虾", "螺蛳粉", "宵夜", "早茶", "茶点", "鸡蛋仔", "西点", "果茶"], w => { const s = readStart(`在纽约开一家${w}`);
+      return (!!s && s.where === "New York, NY" && s.what === w && food(s)) || `${w}: ${s ? `${s.what}${food(s) ? "" : ", no food steps"}` : "no account"}`; });
+  forEvery("Chinese dishes: the SS-4's kind is what the shop serves, the same in both scripts (蛋挞 a bakery, 鸡蛋仔 a dessert, 早茶 and 酸菜鱼 a restaurant)",
+    [["小笼包店", "restaurant"], ["小籠包店", "restaurant"], ["酸菜鱼店", "restaurant"], ["酸菜魚店", "restaurant"], ["烤鱼店", "restaurant"], ["宵夜店", "restaurant"],
+      ["早茶店", "restaurant"], ["茶点店", "restaurant"], ["茶點店", "restaurant"], ["牛排馆", "restaurant"], ["私房菜店", "restaurant"], ["外卖店", "restaurant"],
+      ["蛋挞店", "bakery"], ["蛋撻店", "bakery"], ["西点店", "bakery"], ["菠萝包店", "bakery"], ["和果子店", "bakery"], ["鸡蛋仔店", "dessert"], ["雞蛋仔店", "dessert"],
+      ["酸奶店", "dessert"], ["果汁店", "dessert"], ["冰粉店", "dessert"], ["甜点店", "dessert"], ["果茶店", "tea"], ["奶茶店", "tea"], ["茶馆", "tea"], ["鱼店", "fish"],
+      ["海鲜店", "fish"]] as const, ([w, k]) => kindOf(w).key === k || `${w}: ${kindOf(w).key}`);
+  forEvery("Chinese dishes: a 宵夜店 serves food late and pours nothing (no liquor licence, no community board notice); a 夜店 and a 通宵夜店 still pour",
+    [["宵夜店", false], ["夜宵店", false], ["宵夜烧烤店", false], ["夜店", true], ["通宵夜店", true], ["酒吧", true]] as const, ([w, pours]) => {
+      const s = readStart(`在纽约开一家${w}`); if (!s) return `${w}: no account`;
+      const p = ids(s).some(i => POUR_STEP.test(i)); return (p === pours && food(s)) || `${w}: ${p ? "pours" : "pours nothing"}${food(s) ? "" : ", no food steps"}`; });
+  forEvery("Chinese dishes: a shop for a dish's tools is a shop with no food steps (豆浆机, 章鱼烧机, 烤鱼炉, 铁板烧设备, 砂锅批发, 蛋挞模具, 牛排刀, 菜刀)",
+    ["豆浆机店", "豆漿機店", "果汁机专卖店", "酸奶机店", "章鱼烧机店", "鸡蛋仔机批发店", "铁板烧设备公司", "关东煮机店", "烤鱼炉店", "烤串机店", "砂锅批发店", "烤鸡炉店",
+      "蛋挞模具店", "牛排刀专卖店", "菜刀店", "外卖配送公司", "小面积服装店", "做鱼生意的公司", "家私店"], w => {
+      const s = readStart(`在纽约开一家${w}`); if (!s) return `${w}: no account`;
+      const k = kindOf(s.what); return (k.irs === "Retail" && !food(s)) || `${w}: ${k.key}/${k.irs}${food(s) ? ", food steps" : ""}`; });
+  forEvery("Chinese dishes: a wet market (菜市场, 农贸市场) is a grocery with the state's food store licence, never a restaurant, whatever cuisine it names",
+    [["菜市场", "纽约"], ["菜市場", "紐約"], ["上海菜市场", "纽约"], ["川菜市场", "纽约"], ["农贸市场", "纽约"], ["菜市场", "洛杉矶"]] as const, ([w, c]) => {
+      const s = readStart(`在${c}开一家${w}`.replace(/^在紐約开/, "在紐約開")); if (!s) return `${w}: no account`;
+      const i = ids(s), k = kindOf(s.what); return (k.key === "grocery" && !i.some(x => /fse|fpc/.test(x)) && i.some(x => /agm-28a|health/.test(x))) || `${w}: ${k.key} ${i.join(" ")}`; });
+  forEvery("Chinese dishes: the sample's license map reads a country before a dish as the cuisine, mapped for the business's own city (印度咖喱店, 韩国部队锅店)",
+    ["印度咖喱店", "韩国部队锅店", "韓國部隊鍋店", "日本刺身店", "台湾卤肉饭店", "日本关东煮店"], b => {
+      const m = __plansForRecording.plan({ text: `梳理${b}需要的全部执照` }, { lang: "zh", current: SAMPLE }).reply?.matches;
+      return (m?.where === "San Jose, CA" && m?.what === b) || `${b}: ${m?.where} | ${m?.what}`; });
+}
 // The sample's place-first read (bug hunt 2026-12-10, LESSONS ""梳理日本拉面店需要的全部执照" was a 面店 in a town named
 // 拉""): a request to map licenses for a place written before the business took the business's first character for a
 // town's name (台湾奶茶店 was a 茶店 in 奶, 英国酒吧 a 吧 in 酒), a country before what it serves was the place, not the

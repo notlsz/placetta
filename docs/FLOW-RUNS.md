@@ -410,6 +410,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: Chinese dishes, a second batch
+
+Run for 115 more Chinese food words (dishes, cuisines, sweets, bakeries: 小笼包, 肉夹馍, 牛肉面, 日料, 自助餐, 宵夜, 酸菜鱼, 蛋挞, 鸡蛋仔) in
+New York and Los Angeles, alone and as a shop, read for the account, the food steps and the SS-4's kind; the same shops
+in Traditional in three cities; 19 tool shops and other controls (豆浆机, 烤鱼炉, 牛排刀, 外卖配送公司, 小面积服装店, 家私店); and the
+nightclub, fish market and wet market lines. Of 230 lines, 136 started no account, 25 got no food permit and 30 went on
+the SS-4 as Retail; a 宵夜店 got a liquor licence, a 酸菜鱼店 was a fish market and a 菜市场 got no food licence. Now the plan,
+the chip and the SS-4 read one list of Chinese dishes, sweets and bakeries in both scripts. Measured: 2 of the 230 start
+no account (清真, left as it is), none lacks food steps or is Retail, and the controls are as before. Not fixed: a 点茶教室 (a
+tea ceremony class) is read as a tea shop.
+
 ### 2026-12-10: the sample's mapping answer, with the place written first
 
 Run for the sample's answer to a request to map licenses, written in Chinese with the place right before the business:

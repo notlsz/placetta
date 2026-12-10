@@ -8582,6 +8582,37 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "在纽约开一家宵夜店" got a liquor licence
+
+**What happened.** The bug hunt went on to a second batch of Chinese food words: 115 dishes and eating places (小笼包, 肉夹馍,
+牛肉面, 日料, 自助餐, 宵夜, 酸菜鱼, 蛋挞, 鸡蛋仔) in New York and Los Angeles, 230 lines. 136 started no account, 25 of the rest got no
+food permit and 30 went on the SS-4 as Retail. Worse, a 宵夜店 (a late-night food shop) in New York got the State Liquor
+Authority's licence, TTB's dealer registration and a community board notice, because 宵夜店 holds 夜店, a nightclub; a 酸菜鱼店
+or 烤鱼店 (a fish restaurant) was planned as a fish market, with New York's Article 28 food store licence in place of a
+food service permit; a 菜市场 (a wet market) got no food licence at all, and a 上海菜市场 got a restaurant's permit; and 开一家私房菜店
+named the business 一家私房菜店.
+
+**Why.** The plan's food test (FOOD_PLACE, src/forms/registry.ts) reads a food place by a few Chinese words (餐, 食, 茶,
+面馆, 粉店, a list of cuisines), and the first screen's chip and the SS-4's kind by fewer (MEALS, src/plan/line.ts). A shop
+named for its dish holds none of them, so it read as a shop or as nothing. 夜店 was read anywhere in a line; 鱼店 is a fish
+market's word and 酸菜鱼店 holds it; 菜市场 was in no store list, while 上海菜 was a cuisine wherever it stood. 私 after 家 was kept
+for 家私 (furniture).
+
+**The fix.** One list of Chinese dishes and eating places (ZH_EATS), one of sweets and drinks (ZH_SWEETS) and one of
+bakeries (ZH_BAKES), in Simplified and in Traditional where the fold keeps a character as typed, read by the plan's food
+test, the chip and the SS-4's kind as EATS, SWEETS and BAKES are; a dish stops before the tool that makes it (豆浆机, 烤鸡炉,
+砂锅批发, 蛋挞模具, 铁板烧设备). 宵夜 is no 夜店, a cuisine stops before a market, a wet market is a grocery, and 私房菜 keeps its 私.
+Measured: of the 230 lines, 2 start no account (清真, left: a halal shop may be a butcher or a restaurant), none lacks
+food steps and none is Retail; 408 lines for 68 dish shops in three cities in both scripts, 293 wrong before, all right
+now; 19 tool shops and controls are as before. The sample's license map now reads 印度咖喱店 and 韩国部队锅店 as cuisines (PR 227's
+rule), mapped for the business's own city.
+
+**Rules.**
+- A word read anywhere in a line is checked against the words it hides inside: 夜店 in 宵夜店, 鱼店 in 酸菜鱼店, 上海菜 in 上海菜市场, 小面
+  in 小面积.
+- A food place is read by what it serves, as people name it; a list of a few generic words misses most of them, so probe
+  the dishes, not only the words for "restaurant".
+
 ## 2026-12-10: "梳理日本拉面店需要的全部执照" was a 面店 in a town named 拉
 
 **What happened.** The bug hunt went on to the sample's answer to a request to map licenses, where Chinese writes the

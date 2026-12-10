@@ -71,8 +71,9 @@ const ZH_VERB = "新开|新開|开设(?![计計备備施])|開設(?![计計备�
   + "[注註][册冊](?![会會][计計]|[护護]士|[营營][养養]|建[筑築]|商[标標]|地|[资資]本)|开|開";
 /** That word with what may follow it before the business: 了, 咗 or 着, then a measure word with or without 一 (开了一家,
  *  開咗間, 开个, 经营一家). A 家 that starts the business's own name stays with it: 家具店, 家居店, 家电行, 家政公司,
- *  家常菜馆 (until 2026-12-10 开家具店 named the business 具店). */
-const ZH_OPEN = `(?:${ZH_VERB})(?:了|咗|着|著)?(?:一?(?:家(?!具|居|电|電|政|纺|紡|私|俬|常)|间|間|个|個))?`;
+ *  家常菜馆, a 家私 (furniture) shop (until 2026-12-10 开家具店 named the business 具店), but not before 私房菜: until
+ *  2026-12-10 开一家私房菜店 named it 一家私房菜店. */
+const ZH_OPEN = `(?:${ZH_VERB})(?:了|咗|着|著)?(?:一?(?:家(?!具|居|电|電|政|纺|紡|私(?!房)|俬|常)|间|間|个|個))?`;
 /** Words that begin with 开 or 開 and aren't the word for opening, kept in the business's name: a place (开罗, 开普敦, 开封,
  *  开曼群岛), a pistachio (开心果), a development zone (开发区), open-plan (开放式), a locksmith (开锁). Until 2026-12-10
  *  the name lost each 开: 在纽约开开心果专卖店 was named 心果专卖店, and 在开封开奶茶店 封奶茶店. 开罗马 is still opening a
@@ -137,7 +138,7 @@ export const KINDS: [RegExp, string][] = [
   // a store for a cook's or a bartender's tools sells them: "BBQ grill shop", "pizza oven store", "bar supply store" (until Dec 9 a restaurant)
   [/kitchen ?wares?|cookware|\b(kitchen|restaurant) (supply|supplies|equipment)\b|\b(grills?|smokers?|ovens?|kettles?|griddles?) (stores?|shops?|supply|supplies|dealers?|showrooms?|retailers?|outlets?)\b|pizza ovens?|tea ?kettles?|\bbar ?(supply|supplies|equipment|tools|ware)\b|厨具|厨房用品/i, "Retail"],
   // and the tea houses and cafés named in the other languages Placetta speaks (WORLD_TEAS, WORLD_CAFES, src/forms/registry.ts)
-  [new RegExp(`milk ?tea|bubble tea|boba|tea ?(shop|store|house|room|garden|parlou?r|salon)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆|茶室|${WORLD_TEAS}`, "i"), "Milk tea"], [new RegExp(`coffee|caf[eé]|咖啡|${WORLD_CAFES}`, "i"), "Coffee"],
+  [new RegExp(`milk ?tea|bubble tea|boba|tea ?(shop|store|house|room|garden|parlou?r|salon)|teahouse|tearoom|奶茶|茶饮|果茶|珍珠|茶馆|茶室|${WORLD_TEAS}`, "i"), "Milk tea"], [new RegExp(`coffee|caf[eé]|咖啡|${WORLD_CAFES}`, "i"), "Coffee"],
   // and the sweets a frozen yogurt shop, a paletería, a pie shop or a creamery is named for (SWEETS, src/forms/registry.ts)
   [new RegExp(`bakery|bake|dessert|dairy bars?|(?<!pan)cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋|${SWEETS.source}`, "i"), "Bakery and desserts"],
   [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [new RegExp(`grocery|groceries|supermarket|超市|生鲜|${GROCERY_STORES}|${MEAT_STORES}|${FISH_STORES}|${PRODUCE_STORES}|${CANDY_STORES}|${SPECIALTY_STORES}|${CONVENIENCE_STORES}|${TORTILLA_STORES}|${MARKET_WORDS}`, "i"), "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
