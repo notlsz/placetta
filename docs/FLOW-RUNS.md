@@ -337,6 +337,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a service firm with no staff in five states, and every service firm in Maryland, sheds a registration it doesn't need
+
+Colorado, Illinois, Massachusetts, Maryland and South Carolina open the sales tax and the withholding account with one
+registration, so it stayed for every firm. A law firm, a consultant, an accountant, a realtor, a translator or a tutor
+that hires no one now gets none (each state's own page says an untaxed service needs no sales tax license), and with
+staff keeps it. Maryland's trader's license, which is for "selling goods" (Bus. Reg. § 17-101(h)), no longer goes to a
+firm that sells only a service. 744 lines with no staff in 10 cities: 11 change in each of Denver, Chicago, Boston and
+Charleston and 14 in each of Baltimore, Rockville and Annapolis, and only the registration or the trader's license
+leaves; with staff, only the trader's license leaves, in the three Maryland cities. Atlanta, Houston and Salt Lake City
+are unchanged.
+
 ### 2026-12-10: in Connecticut and Iowa the service decides whether a firm gets the sales tax permit
 
 Connecticut taxes management consulting and "Lobbying or consulting services" by name, Iowa "Investment counseling"

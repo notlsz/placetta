@@ -8170,6 +8170,45 @@ the withholding steps stay.
 **Rules.**
 - A state that taxes one of a group of services is split by service, not kept whole for all of them.
 
+## 2026-12-10: a law firm with no staff was told to get a sales tax registration
+
+**What happened.** A law firm, a consultant, an accountant, a realtor, a translator or a tutor that hires no one was
+told to get Colorado's, Illinois's, Massachusetts's, Maryland's or South Carolina's business tax registration. 11 of
+744 test lines in each of Denver, Chicago, Boston, Baltimore and Charleston, with no staff.
+
+**Why.** These states were kept in the sales tax plan because one registration there opens both the sales tax and the
+withholding account, so a firm with staff needs it. A firm that sells a service the state doesn't tax and pays no
+wages opens neither account: Colorado's CR 0100 says "A license is not required for persons engaged exclusively in the
+business of selling commodities or services which are exempt from taxation", Illinois "does not tax sales of service",
+Massachusetts lists "Accounting, Insurance, Legal and medical services" as not taxed, and South Carolina says "If the
+service you are providing is not one of the specifically taxed services under Sales and Use Tax, then you would not
+need a Retail License".
+
+**The fix.** serviceNeeds (src/plan/preview.ts) marks a firm that sells only an untaxed service and hires no one
+(`soloUntaxed`), and co-tax, il-tax, ma-tax, md-cra and sc-dor-retail leave its plan, with no generic row in their place
+(SOLO_STATES, SOLO_LEFT_OUT, src/forms/registry.ts). The same firm with staff keeps the registration; so does a
+bookstore, IT consulting or a firm that also keeps books. Georgia, Utah and Louisiana stay as they were until their
+own pages settle it.
+
+**Rules.**
+- A registration that opens two accounts is needed when either account is; leave it out only when neither is.
+
+## 2026-12-10: a law firm in Maryland was told to get a trader's license
+
+**What happened.** Every law firm, consultant, accountant, realtor, translator and tutor in Baltimore, Rockville and
+Annapolis was told to get Maryland's trader's license from the Circuit Court clerk, with or without staff. 14 of 744
+test lines in each city.
+
+**Why.** md-trader (src/forms/beachhead.ts) was tied to the retail and seller segments, and a service firm reads as the
+retail segment. The license is for goods: "'Trader' means a person who operates a room or other place of business for
+selling goods", and goods are "tangible personal property" (Md. Code, Bus. Reg. § 17-101(c), (h)).
+
+**The fix.** md-trader leaves a plan that sells only a service (`unless: ["services"]`), as California's seller's
+permit already did. A bookstore, a boutique, a hair salon and a law firm that also runs a bookstore keep it.
+
+**Rules.**
+- A license for selling goods goes to a plan that sells goods, whatever segment the plan is filed under.
+
 ## 2026-12-09: Arabic flipped the words but not the page, and most pages never changed language at all
 
 **What happened.** Picking Arabic set `dir="rtl"` and translated the words, but the stylesheets placed things with

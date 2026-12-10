@@ -2777,6 +2777,27 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, c, sales, emp]) => { const r = rows(w, c); return (!r.includes(sales) && !r.includes(`pv-g-${c.slice(-2).toLowerCase()}-tax`) && r.includes(emp)) || `${w} in ${c}: ${r.join(" ")}`; });
   forEvery("sales tax: in Connecticut and Iowa a service the state taxes by name, or a line that sells goods, keeps the permit",
     BY.flatMap(([c, sales, , ws]) => ws.map(w => [w, c, sales] as const)), ([w, c, sales]) => rows(w, c).includes(sales) || `${w} in ${c}: no ${sales}`);
+  // 2026-12-10: where one registration opens both the sales tax and the withholding account, a law firm, a consultant
+  // or a tutor that hires no one was told to get it, though it opens neither account that firm needs (SOLO_LEFT_OUT;
+  // LESSONS 2026-12-10 "a law firm with no staff was told to get a sales tax registration").
+  const solo = (what: string, where: string, employees: boolean) => previewPlan(what, where, undefined, { today: "2026-12-10", employees }).apps.map(a => a.official ?? a.id);
+  const ONE = [["Denver, CO", "co-tax"], ["Colorado Springs, CO", "co-tax"], ["Chicago, IL", "il-tax"], ["Springfield, IL", "il-tax"], ["Boston, MA", "ma-tax"], ["Worcester, MA", "ma-tax"],
+    ["Baltimore, MD", "md-cra"], ["Rockville, MD", "md-cra"], ["Charleston, SC", "sc-dor-retail"], ["Columbia, SC", "sc-dor-retail"]] as const;
+  forEvery("sales tax: there, a firm that sells only a service the state doesn't tax and hires no one gets neither that registration nor a row in its place, and with staff keeps it",
+    ["Law firm", "Management consulting", "Accounting firm", "Real estate agency", "Tutoring center", "Translation agency", "律师事务所"].flatMap(w => ONE.map(([c, id]) => [w, c, id] as const)),
+    ([w, c, id]) => { const alone = solo(w, c, false), staff = solo(w, c, true), g = `pv-g-${c.slice(-2).toLowerCase()}-tax`;
+      return (!alone.includes(id) && !alone.includes(g) && staff.includes(id)) || `${w} in ${c}: alone ${alone.join(" ")}; with staff ${staff.join(" ")}`; });
+  forEvery("sales tax: there, a line that sells goods or a service the state may tax keeps that registration with no staff, and Georgia's and Utah's stay for a solo law firm",
+    [...["Bookstore", "IT consulting", "Law firm and bookkeeping", "Janitorial services"].flatMap(w => ONE.map(([c, id]) => [w, c, id] as const)),
+     ["Law firm", "Atlanta, GA", "ga-tax"], ["Law firm", "Salt Lake City, UT", "ut-tax"]],
+    ([w, c, id]) => solo(w, c, false).includes(id) || `${w} in ${c}: no ${id}: ${solo(w, c, false).join(" ")}`);
+  // 2026-12-10: Maryland's trader's license, which is for "selling goods" (Bus. Reg. § 17-101(h)), went to every law firm,
+  // consultant and tutor in Baltimore, Rockville and Annapolis (LESSONS 2026-12-10 "a law firm in Maryland was told to
+  // get a trader's license").
+  forEvery("Maryland: a firm that sells only a service gets no trader's license, with or without staff, and a line that sells goods keeps it",
+    ["Baltimore, MD", "Rockville, MD", "Annapolis, MD"].flatMap(c => [...["Law firm", "Management consulting", "Accounting firm", "Tutoring center", "Translation agency", "律师事务所", "Real estate agency"].flatMap(w => [false, true].map(e => [w, c, e, false] as const)),
+      ...["Bookstore", "Clothing boutique", "Law firm and bookstore", "Hair salon"].flatMap(w => [false, true].map(e => [w, c, e, true] as const))]),
+    ([w, c, e, keep]) => solo(w, c, e).includes("md-trader") === keep || `${w} in ${c} (staff ${e}): trader's license ${keep ? "missing" : "given"}`);
 }
 
 // 2026-12-09: the license report put a permit in the store whose city its agency names, read by the map's gazetteer:

@@ -65,6 +65,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
   untaxed?: boolean; untaxedNY?: boolean;   // and that service is one Texas and New York don't tax (a law firm, a consultant, a realtor, a tutor), or New York alone (an accounting office: Texas taxes the bookkeeping and payroll work such offices often do): their sales tax permit leaves its plan (untaxedNeeds, src/plan/preview.ts)
   untaxedCT?: boolean; untaxedIA?: boolean;   // or one Connecticut doesn't tax (not consulting, tax returns, accounting or investment advice), or Iowa (not investment counseling): ct-drs-sales or ia-sales leaves its plan
+  soloUntaxed?: boolean;   // and, selling only such a service, hires no one: where one tax registration opens both the sales tax and the withholding account, it then opens neither that the business needs, and it leaves its plan (SOLO_LEFT_OUT)
   home?: boolean;   // run from the owner's own home in the US (a home bakery, cottage food, a freelancer working from home): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
@@ -898,6 +899,21 @@ for (const f of FORMS) if (UNTAXED_LEFT_OUT.has(f.id)) f.unless = [...new Set([.
  *  registers sales tax alone: ct-drs-withholding and ia-withholding are steps of their own. */
 export const UNTAXED_BY_SERVICE: Record<string, "untaxedCT" | "untaxedIA"> = { "ct-drs-sales": "untaxedCT", "ia-sales": "untaxedIA" };
 for (const f of FORMS) if (UNTAXED_BY_SERVICE[f.id]) f.unless = [...new Set([...(f.unless ?? []), UNTAXED_BY_SERVICE[f.id]])];
+/** The states whose one tax registration opens both the sales tax and the withholding account, and which issue the
+ *  sales tax part only to those who sell goods or a service they tax, each on its own page, read Dec 10: Colorado ("A
+ *  license is not required for persons engaged exclusively in the business of selling commodities or services which are
+ *  exempt from taxation", CR 0100; "In general, the tax does not apply to sales of services"), Illinois ("Illinois does
+ *  not tax sales of service"), Massachusetts (its exempt services: "Accounting, Insurance, Legal and medical services"),
+ *  Maryland ("You will need a sales and use tax license if you are required to collect sales and use tax on your sales
+ *  of tangible personal property and taxable services", Form CRA) and South Carolina ("If the service you are providing
+ *  is not one of the specifically taxed services under Sales and Use Tax, then you would not need a Retail License").
+ *  A law firm, a consultant or a tutor there that hires no one needs neither part, so the registration leaves its
+ *  plan; with staff it keeps it for the withholding account. Not yet: Georgia, whose FAQ has a dealer register "regardless
+ *  of whether all sales will be ... exempt", Utah, whose Pub 25 names "professional firms" among those that usually need
+ *  a license, and Louisiana, which taxes some information services. */
+export const SOLO_STATES = new Set(["CO", "IL", "MA", "MD", "SC"]);
+export const SOLO_LEFT_OUT = new Set(["co-tax", "il-tax", "ma-tax", "md-cra", "sc-dor-retail"]);
+for (const f of FORMS) if (SOLO_LEFT_OUT.has(f.id)) f.unless = [...new Set([...(f.unless ?? []), "soloUntaxed" as const])];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
 {
