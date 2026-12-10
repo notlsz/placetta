@@ -3,8 +3,9 @@
 // still hold (the owner's own login, the fee on the agency's page, a hand signature first), and the by-state routing the
 // IRS's service centers need.
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { DEST, destFor, destinationProblems, stateOf, TEAM_ONLY } from "./destinations.ts";
-import { canFaxSignedFor, check, envFrom, fallback, type Filing, pick } from "./logic.ts";
+import { DEST, destFor, destinationProblems, stateOf, TEAM_ONLY, TO_VERIFY } from "./destinations.ts";
+import { accountOf } from "./accounts.ts";
+import { canFaxSignedFor, check, envFrom, fallback, type Filing, gloveUntilOn, pick, whiteGlove } from "./logic.ts";
 
 const WS = "11111111-1111-1111-1111-111111111111";
 const b = (s: string) => ({ en: s, zh: s });
@@ -128,4 +129,46 @@ Deno.test("a by-state route covers every state once and checks its addresses", (
   assert(destinationProblems({ x: entry([], []) }).some((p) => p.includes("lines a by-state route reads")));
   assert(destinationProblems({ x: { ...entry([["CA"]]), mail } }).some((p) => p.includes("keeps its addresses in its groups")));
   assert(destinationProblems({ x: entry([["XX"]]) }).some((p) => p.includes("XX isn't a state code")));
+});
+
+// docs/AUTONOMY.md, 2026-12-10: forms that had no route and waited for a specialist, each now on its city's or county's site
+const ROUTED: Record<string, string> = {
+  "bel-building": "mybuildingpermit.com", "rock-building": "mgoconnect.org", "rock-occupancy": "mgoconnect.org",
+  "lacpw-building": "epicla.lacounty.gov", "alh-building": "alhambraca-energovpub.tylerhost.net",
+  "arc-building": "arcadiaca-energovpub.tylerhost.net", "sl-co": "energovweb.sugarlandtx.gov",
+};
+
+Deno.test("a building or occupancy permit with a route files on the agency's own site, and Odelia may make the account", () => {
+  for (const [id, host] of Object.entries(ROUTED)) {
+    const d = DEST[id];
+    assertEquals(d?.portal, host, id);
+    assert(d.checked >= "2026-12-10", `${id}: read that day`);
+    assertEquals(pick(filing({ official: id }, { fee_estimate: 300 }), d, ENV, facts), "portal", id);
+    assertEquals(accountOf(d), "business", `${id}: no one is asked whose account it is`);
+    assertEquals(TO_VERIFY[id], undefined, id);
+  }
+});
+
+Deno.test("a route found while Odelia can't open agency sites leaves the form with the specialist, never the owner", () => {
+  const off = { ...ENV, portalWorker: false }, noPortal = { ...ENV, channels: ENV.channels.filter((c) => c !== "portal") };
+  for (const id of Object.keys(ROUTED)) {
+    const d = DEST[id];
+    assert(gloveUntilOn(d, off, true), `${id}: worker off`);
+    assert(gloveUntilOn(d, noPortal, true), `${id}: agency sites off`);
+    assert(gloveUntilOn(d, ENV, false), `${id}: self-filing off for this agency`);
+    assert(!gloveUntilOn(d, ENV, true), `${id}: on, Odelia files it`);
+  }
+  assert(!gloveUntilOn(DEST["tx-205"], off, true), "a form that always had its route keeps its own path");
+  assert(!gloveUntilOn(undefined, off, true));
+});
+
+Deno.test("a form whose route couldn't be copied stays with the specialist; one only its applicant may bring is the owner's", () => {
+  // Nevada's portal refuses automated visits; Daly City takes an email that carries a card form
+  for (const id of ["nv-sbl", "dly-building", "mil-building", "gw-plan-review", "ftl-food-license"]) {
+    assert(TO_VERIFY[id], `${id}: says what is missing`);
+    assert(whiteGlove(filing({ official: id }), DEST[id]), `${id}: a specialist files it`);
+  }
+  assertEquals(pick(filing({ official: "moco-cfsm" }), DEST["moco-cfsm"], ENV, facts), "owner");
+  assert(/presented in person by the applicant/.test(DEST["moco-cfsm"].owner!.why));
+  assert(/Nothing is filed/.test(TEAM_ONLY["fda-fsvp"].why));
 });

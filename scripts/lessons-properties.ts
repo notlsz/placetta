@@ -24,6 +24,8 @@ import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
+import { gloveUntilOn } from "../supabase/functions/file/logic";
+import FILING_ROUTES from "../src/forms/filingRoutes.json";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
 import { KNOWN_TOWNS, LOUISIANA_TOO, US_STATE_CODES, US_STATE_NAMES, countyFor, losAngelesNames } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
@@ -3378,6 +3380,20 @@ forEvery("documents: an employer registration is about staff, the employer ident
     [[NY, MHB], "City of Manhattan Beach", "MHB"], [[NY, MHB], "NYC Department of Consumer and Worker Protection", "NY"],
     [[VA, NV], "City of North Vancouver", "NV"], [[VA, NV], "City of Vancouver", "VA"], [[DA, PL], "City of Dallas", "DA"]] as [Store[], string, string][],
     ([stores, agency, want]) => { const got = reportPartOf(ap(agency), stores); return got === want || `${agency} with ${stores.map(s => s.id).join("+")}: in ${got}`; });
+}
+
+// 2026-12-10: a form with no route goes to a specialist; one with a portal goes to the owner's packet while agency sites
+// are off. So each form whose route was found after a specialist had it (Dest.gloveUntilOn) is the specialist's in every
+// state but fully on, and its card names a route Odelia files on, never one that ends with the owner sending it.
+{
+  const glove = Object.entries(DEST).filter(([, d]) => d.gloveUntilOn).map(([id]) => id);
+  const states = [true, false].flatMap(worker => [true, false].flatMap(portal => [true, false].map(scope => ({ worker, portal, scope }))));
+  forEvery("a route found for a form a specialist files never hands the owner a step", glove.flatMap(id => states.map(x => [id, x] as const)), ([id, x]) => {
+    const r = (FILING_ROUTES as Record<string, string>)[id];
+    if (!["portal", "email", "fax", "mail"].includes(r)) return `${id}: its card says ${r}`;
+    const got = gloveUntilOn(DEST[id], { portalWorker: x.worker, channels: x.portal ? ["portal"] : ["email"] }, x.scope);
+    return got === !(x.worker && x.portal && x.scope) || `${id}: ${JSON.stringify(x)} gave ${got}`;
+  });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
