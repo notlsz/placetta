@@ -55,6 +55,9 @@ const ROWS: [string, string, Want?][] = [
   ["Toronto, ON M5V 2T6, Canada", "CA"], ["Vancouver, BC V6B 1A1", "CA"], ["Montréal (Québec) H2X 1Y4", "CA"], ["10115 Berlin, Deutschland", "DE"], ["75001 Paris, France", "FR"],
   ["Calle Mayor 1, 28013 Madrid, España", "ES"], ["Shibuya, Tokyo, Japan", "JP"], ["大阪", "JP"], ["釜山", "KR"], ["深圳", "CN"], ["香港", "HK"], ["台北市", "TW"],
   ["São Paulo, SP, Brasil", "BR"], ["Ciudad de México", "MX"], ["Lagos, Nigeria", "NG"], ["Nairobi", "KE"], ["Sydney NSW 2000, Australia", "AU"], ["Auckland, New Zealand", "NZ"],
+  // a US store whose street or name names a country or a city abroad stays in the US (bug hunt 20261210-0040)
+  ["1660 India St, San Diego, CA 92101", "US", { state: "CA" }], ["Hong Kong Supermarket, 6400 Bellaire Blvd, Houston, TX 77036", "US", { state: "TX" }],
+  ["Singapore Ave, Cleveland, OH", "US", { state: "OH" }], ["Macau Street, Los Angeles, CA", "US", { state: "CA" }], ["Macau Street, Los Angeles, CA 90012", "US", { state: "CA" }],
 ];
 
 const bad: string[] = [];
@@ -73,6 +76,8 @@ const OTHERS: [string, string | undefined, string | undefined, string][] = [
   ["Toronto, ON, CA", undefined, "CA", "abroad"], ["Fes, MA", undefined, "MA", "abroad"], ["Vientiane, LA", undefined, "LA", "abroad"],
   ["Shreveport LA", "LA", "US", "US"], ["San Jose, CA", "CA", "US", "US"], ["Holland, MI 49423", "MI", "US", "US"], ["Lebanon, PA 17042", "PA", "US", "US"],
   ["Mexico, MO", "MO", "US", "US"], ["Jamaica, New York 11432", "NY", "US", "US"], ["서울", undefined, "KR", "abroad"],
+  ["1660 India St, San Diego, CA 92101", "CA", "US", "US"], ["Hong Kong Supermarket, 6400 Bellaire Blvd, Houston, TX 77036", "TX", "US", "US"],
+  ["Singapore Ave, Cleveland, OH", "OH", "US", "US"], ["Macau Street, Los Angeles, CA", "CA", "US", "US"], ["Macau, MO", undefined, "MAC", "abroad"],
 ];
 for (const [t, st, cc, addr] of OTHERS) {
   const a = stateOf(t), b = countryOf(t), c = placeOfAddress(t).country;
