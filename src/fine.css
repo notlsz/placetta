@@ -33,7 +33,7 @@
   --warm-soft: #F7EFDC;
   --lift: 0 0 0 1px rgba(20, 20, 19, .06), 0 28px 60px -32px rgba(20, 20, 19, .28), 0 4px 14px rgba(20, 20, 19, .04);
   --frost: 0 0 0 1px rgba(20, 20, 19, .07), 0 14px 32px -22px rgba(20, 20, 19, .22);
-  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --serif: "Newsreader", "Newsreader Georgia", "Newsreader Times", "Newsreader Noto", "Newsreader DejaVu", "Iowan Old Style", Georgia, serif;
   --hair: inset 0 0 0 1px var(--line);
 }
 

@@ -232,10 +232,12 @@ export function startTrademark(w: Workspace, o: { mark: string; kind: "words" | 
   // nothing else is allowed): an owner based in the US files in their own USPTO account; one based abroad must be
   // represented by a US attorney (37 CFR 2.11), so the packet goes to theirs or to one the team introduces
   const domicile = fields.find(f => f.id === "core-address")?.value ?? "";
-  const abroad = !!domicile && (countryOf(domicile) ?? "US") !== "US";
+  // an address read as no country (a Korean one, or none given) isn't taken for the US: until 2026-12-09 "서울시 강남구"
+  // was told to file it in their own USPTO account. Either way is said, for the owner to say which
+  const home = domicile ? countryOf(domicile) : undefined, abroad = !!home && home !== "US";
   const app: Application = {
     id, name: B(`Trademark: ${mark}`, `商标：${mark}`), agency: form.agency, level: "federal", status: statusOf(fields, checklist),
-    next: abroad ? TM_ATTORNEY : TM_OWNER, fees: [{ label: B("Government fee", "政府规费"), amount: 0, tbd: true }], feeNote: form.feeNote, est: form.takes ?? B("To be confirmed", "待确认"),
+    next: abroad ? TM_ATTORNEY : home ? TM_OWNER : TM_EITHER, fees: [{ label: B("Government fee", "政府规费"), amount: 0, tbd: true }], feeNote: form.feeNote, est: form.takes ?? B("To be confirmed", "待确认"),
     source: { label: domainOf(form.info), url: form.info }, form: same(form.form), official: form.id, plain: form.plain, fields, checklist,
     ...(abroad ? { specialist: TM_ATTORNEY } : {}),
   };
@@ -254,9 +256,12 @@ export function usBusiness(w: Workspace): boolean {
   return !places.length || places.some(p => (countryOf(p) ?? "US") === "US");
 }
 
+const US_CODE = /^(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)$/i;
 /** What a trademark's application says comes next, by where the owner is based (37 CFR 2.11). */
 export const TM_OWNER: Bi = B("You file it in your own USPTO account once it's ready.", "准备好后，由您用自己的 USPTO 账户提交。");
 export const TM_ATTORNEY: Bi = B("A US attorney must file it for an owner based outside the US: once you approve, it goes to your own attorney or one our team introduces.", "住所在美国境外的所有人，须由美国律师代为提交：经您批准后，交给您自己的律师或我们团队介绍的律师。");
+
+export const TM_EITHER: Bi = B("Who files it depends on where you're based: in the US, you file it in your own USPTO account; outside the US, a US attorney must file it, your own or one our team introduces.", "由谁提交取决于您的住所：在美国，由您用自己的 USPTO 账户提交；在美国境外，须由美国律师代为提交（您自己的律师或我们团队介绍的律师）。");
 
 /* ------------------------------------------------------------------ EIN, ITIN and patents
    The founder, 2026-12-09: "licenses, permits, trademarks, patents, ein, itin we can all do". Each is a pick on Home,
@@ -360,7 +365,10 @@ export function startPatent(w: Workspace, o: { title: string; inventors?: string
   const addr = parseAddress(addressOf(w), signupOf(w, today).where);
   put("corr_name", named(w, LEGAL_NAME)?.value.en ?? w.business?.en, FROM_FACTS);
   if (addr?.street) { put("corr_address", addr.street, FROM_FACTS); put("corr_city", [addr.city, [addr.state, addr.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "), FROM_FACTS); }
-  if (addr && (countryOf(addressOf(w)) ?? "US") === "US") put("corr_country", "United States", FROM_FACTS);
+  // the US only when the address reads as the US, or names a US state and reads as no other country: an address read as
+  // no country ("서울시 강남구 테헤란로 1") isn't written as the United States
+  const corrHome = countryOf(addressOf(w));
+  if (addr && (corrHome === "US" || (!corrHome && !!addr.state && US_CODE.test(addr.state)))) put("corr_country", "United States", FROM_FACTS);
   put("corr_phone", named(w, PHONE)?.value.en, FROM_FACTS);
   put("corr_email", named(w, EMAIL)?.value.en, FROM_FACTS);
   put("entity", ENTITY_LINE[o.entity], FROM_PICK);

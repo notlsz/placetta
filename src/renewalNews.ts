@@ -24,6 +24,13 @@ export function stillWaiting(w: { approvals?: unknown } | undefined, ids: string
   return [...new Set(ids)].filter(id => up.has(id));
 }
 
+/** The waiting cards every owner was emailed about when a run ended, as the morning's keys ("a:<approval>",
+ *  src/initiative.ts). Empty when the email didn't go, or when any owner is reached by text: a text is queued, and the
+ *  three-a-day limit may still drop it. An ask told twice is better than one never told. */
+export function announced(up: string[], sent: { emails: number; mailed: boolean; texted: number }): string[] {
+  return sent.emails && sent.mailed && !sent.texted ? up.map(id => `a:${id}`) : [];
+}
+
 export type RenewalStage = { stage: "waiting"; card: string; why?: Bi } | { stage: "filed" | "preparing" | "none" };
 /** Where the renewal of the licence `app` stands for the expiry `expires`. `cards`: the run's own cards, for a permit
  *  that has no application on file to be the renewal of. */
@@ -68,6 +75,17 @@ export const RENEWAL_TRIES = 3;
  *  isn't started a second time beside it. */
 export const jobCarries = (jobs: unknown, run: string): boolean => Array.isArray(jobs)
   && (jobs as { status?: string; runs?: string[] }[]).some(j => (j?.status === "running" || j?.status === "waiting") && !!j.runs?.includes(run));
+/** Which failed runs count as tries at this renewal: the job's title in each of its three wordings (it turns from
+ *  "Renewal started" to "Urgent" to "Lapsed" as the date nears, and stays the same renewal), started no earlier than
+ *  RENEW_AHEAD days before this expiry, when the monitor first starts one. Until 2026-12-10 every failed run with the
+ *  same title counted, ever, so a permit whose renewal failed twice last year was given up on at this year's first
+ *  failure, and one that turned urgent started its count again. */
+export const RENEW_AHEAD_DAYS = 60;
+export function renewalTries(title: Bi, expires: string): { titles: string[]; since: string } {
+  const w = whatOf(title).en;
+  const since = new Date((dayNum(expires) - RENEW_AHEAD_DAYS) * 864e5).toISOString();
+  return { titles: [`Renewal started: ${w}`, `Urgent renewal started: ${w}`, `Lapsed permit, renewal started: ${w}`], since };
+}
 export function renewalStuck(title: Bi, expires: string, tries: number): { title: Bi; body: Bi } | null {
   if (tries < RENEWAL_TRIES) return null;
   const w = whatOf(title);

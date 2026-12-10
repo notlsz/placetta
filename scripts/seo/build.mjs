@@ -15,8 +15,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
-import { cutDecl, helpData, landingData } from "./extract.mjs";
-import { hantAlternates, hantPage } from "../hant.mjs";
+import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
+import { hantAlternates, hantPage, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 
 const CHECK = process.argv.includes("--check");
@@ -59,7 +59,7 @@ const DATES_FILE = "scripts/seo/dates.json";
 const DATES = existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, "utf8")) : {};
 const NEXT = {};
 const dated = (path, html) => {
-  const h = createHash("sha256").update(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, "")).digest("hex").slice(0, 16);
+  const h = createHash("sha256").update(hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, ""))).digest("hex").slice(0, 16);
   const prev = DATES[path], d = prev && prev.h === h ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
 };
 
@@ -133,10 +133,38 @@ function provenForms(log) { return new Set(log.filter(r => r.found !== false && 
   });
 }
 const en = k => T.en[k];
+/* The sample plan's card, as the page's script draws it before the plan moves (renderApp, then paintApp at vt = -INTRO:
+   every license queued but the last, which is blocked, none approved, Odelia's steps waiting). In the markup, the card
+   has its whole height from the first paint, so the reply box at its foot no longer drops when the script runs
+   (LESSONS 2026-12-10: the landing's layout shift, 0.018 on a desktop to 0.000). The script then draws the same. */
+const { PLAN, W0 } = landingDemo(landingJs);
+function demoFill(html, i, get) {
+  const esc1 = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const wk = w => { const a = new Date(W0 + (w[0] - 1) * 6048e5), b = new Date(W0 + (w[1] * 7 - 1) * 864e5);
+    if (i) return `${a.getUTCMonth() + 1}月${a.getUTCDate()}日至${b.getUTCMonth() !== a.getUTCMonth() ? (b.getUTCMonth() + 1) + "月" : ""}${b.getUTCDate()}日`;
+    const m = d => d.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+    return `${m(a)} ${a.getUTCDate()} to ${b.getUTCMonth() !== a.getUTCMonth() ? m(b) + " " : ""}${b.getUTCDate()}`; };
+  const st = r => (r.blk ? "b" : "q");
+  const rows = PLAN.map((r, k) => `<div class="sp-row" id="ar${k}"><div class="sp-rn"><b>${r.n[i]}</b><small>${r.a[i]}</small></div><div class="sp-rs"><span class="sp-sx ${st(r)}" id="ap${k}" data-s="${st(r)}">${get("st." + st(r))}</span><small>${wk(r.w)}</small></div></div>`).join("");
+  const steps = `<ol>${[1, 2, 3, 4].map(n => `<li data-n="${n}" class="q"><i></i><span>${get("vs." + n)}</span></li>`).join("")}</ol><div class="sp-pk"><span class="sp-pf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span class="sp-pt"><b>${get("itl.f1")}</b><small>${get("itl.m1")}</small></span><span class="sp-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>${get("f2.ok")}</span></span></div>`;
+  html = html.replace('<div class="sp-win" id="spCard">', '<div class="sp-win asked go" id="spCard">')
+    .replace(/<span id="appAsk">[^<]*<\/span>/, `<span id="appAsk">${esc1(get("app.ask"))}</span>`)
+    .replace(/<em id="appCount">[^<]*<\/em>/, `<em id="appCount">${i ? `${get("app.done")} 0/8` : `0 of 8 ${get("app.done")}`}</em>`);
+  // the line under the box (renderHeroTrust): the forms count from the proof band's own attributes, then the approval
+  // line; phones show only the second, so both are written, as the script writes them
+  const pf = /<div class="pfrow" id="pfRow"[^>]*>/.exec(html)?.[0] ?? "", forms = +(/data-forms="(\d+)"/.exec(pf)?.[1] ?? 0), read = /data-read="([^"]*)"/.exec(pf)?.[1] ?? "";
+  const day = read ? (x => (i ? `${x.getUTCMonth() + 1} 月 ${x.getUTCDate()} 日` : x.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })))(new Date(read + "T12:00:00Z")) : "";
+  const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+  const items = [forms && [get("htr.forms").replace("{n}", forms.toLocaleString("en-US")).replace("{d}", day), null], [get("htr.appr"), "/trust"]].filter(Boolean);
+  html = html.replace(/(<ul class="htr" id="hTrust"[^>]*>)[\s\S]*?(<\/ul>)/, (_, open, close) => open + items.map(([x, href]) => `<li>${ck}${href ? `<a href="${href}">${esc1(x)}</a>` : `<span>${esc1(x)}</span>`}</li>`).join("") + close);
+  html = fillDiv(html, '<div class="sp-rows" id="appRows">', rows);
+  return fillDiv(html, '<div class="sp-steps" id="vSteps">', steps);
+}
 {
   const bodyAt = landing.indexOf("<main>");
   // the English copy the script sets, in the markup
   landing = fillCopy(landing, bodyAt, landing.indexOf("<script", bodyAt), en);
+  landing = demoFill(landing, 0, en);
   // the FAQ, as renderFaq() draws it with the first question open
   const faqHtml = FAQ.map((f, k) => `<div class="fq ${k === 0 ? "on" : ""}"><button type="button" data-f="${k}" aria-expanded="${k === 0}"><span class="fqt">${f[0][0]}</span><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></button><div class="tg"><div><p>${f[1][0]}</p></div></div></div>`).join("");
   // the price cards (on /more.html since land9; here only if the page has them again)
@@ -159,7 +187,28 @@ function offers() {
   const entry = strip(FAQ[0][1][0]).match(/\$(\d[\d,]*) one-time per market/); if (entry) add("Entry plan", price("$" + entry[1]), "one-time per market", strip(FAQ.find(f => /entry plan/i.test(f[0][0]))?.[1][0] ?? ""));
   return o;
 }
-const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:1024px)">`).join("\n");
+/* The serif headings of /more.html and the customer stories wrap differently in the fallback face, so the text under
+   them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded there and on the info pages.
+   The landing preloads its two faces from 768px only: on a phone their 280 KB took the bandwidth landing.css needed
+   (first paint at 3.5s on a slow 4G), and Newsreader's stand-ins (scripts/fonts.mjs) keep its lines still without them. */
+const SERIF_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>`;
+/* The Chinese headline's own font files, preloaded: Noto Serif SC comes in about 100 slices by character
+   (site/fonts/fonts.css unicode-range), so the browser finds the ones the headline needs only after it has the CSS and
+   the text; on a busy phone the headline drew in Songti first and moved 10px when its face arrived. The build reads which
+   slices the headline's characters fall in, for each script (docs/LESSONS.md, 2026-12-10). */
+const FACES = [...(readFileSync("site/fonts/fonts.css", "utf8") + readFileSync("site/fonts/fonts-zh.css", "utf8")).matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]).map(b => ({
+  fam: /font-family:\s*'([^']+)'/.exec(b)?.[1], w: +(/font-weight:\s*(\d+)/.exec(b)?.[1] ?? 0), st: /font-style:\s*(\w+)/.exec(b)?.[1], src: /url\(([^)]+)\)/.exec(b)?.[1],
+  ranges: (/unicode-range:\s*([^;]+)/.exec(b)?.[1] ?? "").split(",").map(r => r.trim().replace(/^U\+/i, "")).filter(Boolean).map(r => { const [a, c] = r.split("-"); return [parseInt(a, 16), parseInt(c ?? a, 16)]; }) }));
+// what the first screen draws in Chinese, and in which face: the headline in Noto Serif SC 400 (its <em> asks for 300,
+// which falls to the 400 face; measured with CSS.getPlatformFontsForNode, Dec 10), the line under it in Noto Sans SC 400
+const HERO_ZH = (html) => [[H1_ZH(html), "Noto Serif SC", 400], [/<p class="hsubm"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "", "Noto Sans SC", 400]];
+const cjkPreload = (parts) => {
+  const files = new Set();
+  for (const [text, fam, w] of parts) for (const ch of strip(text)) { const cp = ch.codePointAt(0); if (cp < 0x2e80) continue; for (const f of FACES) if (f.fam === fam && f.w === w && f.st === "normal" && f.ranges.some(([a, b]) => cp >= a && cp <= b)) files.add(f.src); }
+  return [...files].sort().map(f => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}" crossorigin>`).join("\n");
+};
+const H1_ZH = (html) => /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
+const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
@@ -172,9 +221,9 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
     hasOfferCatalog: { "@type": "OfferCatalog", name: "Placetta plans", itemListElement: offers() } };
   const page = webPageLd({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } });
   landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
-    // the headline's fonts, on wide screens: in the fallback serif the headline took an extra line at 1280px and the demo
+    // the headline's fonts, on tablets and wider: in the fallback serif the headline took an extra line at 1280px and the demo
     // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">` }), "</title>");
   landing = versioned(landing.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.en)}</title>`));
   // crawlable links to the content for anything that doesn't run the page's script (people with it see the page as before)
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
@@ -193,6 +242,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   let page = landing.replace(/<html lang="[^"]*"/, '<html lang="zh-CN"');
   const bodyAt = page.indexOf("<main>");
   page = fillCopy(page, bodyAt, page.indexOf("<script", bodyAt), zh);
+  page = demoFill(page, 1, zh);
   page = fillDiv(page, '<div class="plans" id="tiers">', tiersHtml(1, zh("price.risk")));
   const faqHtml = FAQ.map((f, k) => `<div class="fq ${k === 0 ? "on" : ""}"><button type="button" data-f="${k}" aria-expanded="${k === 0}"><span class="fqt">${f[0][1]}</span><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></button><div class="tg"><div><p>${f[1][1]}</p></div></div></div>`).join("");
   const fs = page.indexOf('<div class="faq" id="faqList">') + '<div class="faq" id="faqList">'.length;
@@ -201,14 +251,19 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
   const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${HREFLANG}` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${cjkPreload(HERO_ZH(page))}\n${HREFLANG}` }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.zh)}</title>`));
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
   const zlinks = [["/guides/zh/", "开店许可指南"], ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, "").replace("/guides/", "/guides/zh/"), `${c.city} 开店许可指南`]), ["/help/", "帮助中心"], ["/trust", "信任中心"], ["/about.html", "关于快哉"], ["/stats.html", "实测结果"]];
   page = block(page, "links", `<noscript><nav class="ctr" aria-label="网站" style="display:flex;flex-wrap:wrap;gap:8px 20px;padding:24px 0;font-size:14px">${zlinks.map(([h, n]) => `<a href="${h}">${esc(n)}</a>`).join("")}</nav></noscript>`, "<footer>");
   put(ZH, page);
   // the same page in Traditional characters, at /zh-hant, so search engines and assistants have one to show (scripts/hant.mjs)
-  put("site/zh-hant.html", hantPage(page, { zhPath: "/zh", origin: ORIGIN }));
+  {
+    // the Traditional headline's characters fall in other slices than the Simplified one's: its own preloads
+    let hant = hantPage(hantUnswitch(page), { zhPath: "/zh", origin: ORIGIN });
+    hant = hant.replace(/(<link rel="preload" as="font" type="font\/woff2" href="\/fonts\/files\/noto-(?:sans|serif)-sc-[^"]+" crossorigin>\n?)+/, cjkPreload(HERO_ZH(hant)) + "\n");
+    put("site/zh-hant.html", hant);
+  }
 }
 
 /* ------------------------------------------------------------ /more.html (land9, Oct 29)
@@ -228,7 +283,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   page = page.slice(0, ms) + "\n" + hwrap + "\n" + main + "\n" + page.slice(me);
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
-  page = block(page, "head", head({ path: "/more.html", title, desc, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
+  page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`));
   put(MORE, page);
 }
@@ -276,7 +331,7 @@ ${p.bodyHtml}
     const art = { "@context": "https://schema.org", "@type": "Article", "@id": ORIGIN + p.path + "#article", headline: p.headline, description: p.desc, url: ORIGIN + p.path, mainEntityOfPage: ORIGIN + p.path, inLanguage: "en",
       isPartOf: { "@id": ORIGIN + "/customers#page" }, about: { "@type": "Organization", name: p.name[0] }, author: PUB, publisher: { ...PUB, logo: { "@type": "ImageObject", url: ORIGIN + "/icon-512.png" } },
       datePublished: d.p, dateModified: d.d, image: OG_IMAGE, articleSection: "Customer stories" };
-    html = block(html, "head", head({ path: p.path, title: p.title, desc: p.desc, type: "article", ld: [art, crumbsLd([["Placetta", "/"], ["Customer stories", "/customers"], [p.name[0], p.path]])] }), "</title>");
+    html = block(html, "head", head({ path: p.path, title: p.title, desc: p.desc, type: "article", extra: SERIF_PRELOAD, ld: [art, crumbsLd([["Placetta", "/"], ["Customer stories", "/customers"], [p.name[0], p.path]])] }), "</title>");
     put("site" + p.path + "index.html", html);
     STORY_PATHS.push(p.path);
   }
@@ -360,7 +415,7 @@ function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, ty
   let html = shellHead.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} | Placetta</title>`).replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "")
     + `<main class="lw">\n<article data-block="en" lang="en" data-title="${esc(title)} | Placetta" class="trust">\n<h1>${esc(title)}</h1>\n${enBody}\n</article>\n<article data-block="zh" lang="zh-CN" data-title="${esc(titleZh)} | 快哉" class="trust" hidden>\n<h1>${esc(titleZh)}</h1>\n${zhBody}\n</article>\n` + shellFoot;
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
+  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, extra: SERIF_PRELOAD, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
   put(file, html);
 }
 /* Who Placetta is, in the founder's words (Dec 4, 2026): the tagline, the mission and the manifesto, and the paragraph
@@ -377,7 +432,6 @@ const COMPANY = {
 <p>A new city can mean months of forms you can't read.</p>
 <p>Odelia reads them. Fills them. Files them when you say yes.</p>
 <p>From one wagyu restaurant to 27 warehouses across America.</p>
-<p>Our mistake costs you nothing.</p>
 <p>Nine in ten companies on Earth count as small.<sup><a href="#co-1" id="co-1-ref">1</a></sup> We're opening the world to every one of them.</p>
 <p class="co-sign">Placetta. The world, one yes away.</p>
 </div>
@@ -391,7 +445,6 @@ const COMPANY = {
 <p>去一座新城市，可能意味着几个月看不懂的表格。</p>
 <p>Odelia 替你读懂，替你填好，你点头，她就提交。</p>
 <p>从一家和牛餐厅，到遍布美国的 27 座仓库。</p>
-<p>我们出错，你不花一分钱。</p>
 <p>地球上十家公司里，有九家是小企业。<sup><a href="#co-1z" id="co-1z-ref">1</a></sup>我们要为每一家打开世界。</p>
 <p class="co-sign">一点浩然气，千里快哉风。</p>
 </div>
@@ -641,6 +694,17 @@ export const PUBLISHED_PRICES: PublishedPrice[] = ${JSON.stringify(TIERS.map(x =
 export const PRICE_SUMMARY: [string, string] = ${JSON.stringify([0, 1].map(i => strip(FAQ[0][1][i]).replace(/ See pricing$/, "").replace(/\s*查看价格$/, "")))};
 `);
 put(DATES_FILE, JSON.stringify(Object.fromEntries(Object.entries({ ...NEXT }).sort()), null, 0).replace(/},"/g, '},\n"') + "\n");
+
+/* ------------------------------------------------------------ the 简 / 繁 switch, written into every page
+   site/hant.js used to add the 繁 button after the page drew, widening the header (docs/LESSONS.md, 2026-12-10). The
+   build writes it, in the same markup; hant.js wires what it finds. The guides have their own switch (links). */
+for (const f of readdirSync("site", { recursive: true }).map(String).filter(f => f.endsWith(".html") && !f.startsWith("guides/")).map(f => "site/" + f)) {
+  const cur = out.has(f) ? out.get(f) : readFileSync(f, "utf8");
+  let next = hantSwitches(cur);
+  // a page that opens in Chinese links the Chinese faces' sheet next to the Latin one (scripts/fonts.mjs, 2026-12-10)
+  if (/<html[^>]*\slang="zh/.test(next) && !next.includes('href="/fonts/fonts-zh.css"')) next = next.replace('<link rel="stylesheet" href="/fonts/fonts.css">', '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/fonts/fonts-zh.css">');
+  if (next !== cur) put(f, next);
+}
 
 /* ------------------------------------------------------------ write, or check */
 let stale = [];

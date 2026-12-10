@@ -10,7 +10,7 @@ import { MEXICO_FORMS } from "./mexico";
    "known": the agent re-reads the agency's page before filing, and for any city not listed it researches the city's
    own requirements live and saves what it learns as a skill. */
 
-import { ABROAD_CITIES, allCountries, cityAlias, countryNamed, isCountryName, regionOf } from "../geo/allCountries";
+import { ABROAD_CITIES, allCountries, anyCountry, cityAlias, cityWhole, countryNamed, isCountryName, provinceOf, regionOf, regionWritten } from "../geo/allCountries";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
 /** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
     pages built from the filings verified for it (national, state and any local ones the library holds) without that
@@ -77,7 +77,7 @@ export const COUNTRIES: Country[] = [
   // one: a shop in Macau was planned with Missouri's sales tax license until then.
   { code: "MAC", en: "Macau", zh: "中国澳门", currency: "MOP", names: MACAU },
   { code: "AU", en: "Australia", zh: "澳大利亚", currency: "AUD", names: /\baustralia\b|澳大利亚|澳洲/i },
-  { code: "NZ", en: "New Zealand", zh: "新西兰", currency: "NZD", names: /new zealand|新西兰/i },
+  { code: "NZ", en: "New Zealand", zh: "新西兰", currency: "NZD", names: /new zealand|新西兰|纽西兰/i },
   { code: "JP", en: "Japan", zh: "日本", currency: "JPY", names: /\bjapan\b|日本/i },
   { code: "MX", en: "Mexico", zh: "墨西哥", currency: "MXN", names: /(?<!new )\bmexico\b|(?<!新)墨西哥|\bcdmx\b|quintana roo|nuevo leon|\bjalisco\b/i },
 ];
@@ -104,7 +104,10 @@ export const CITIES: City[] = [
   c("MX-TLC", "MX", "Toluca", "托卢卡", ["toluca", "托卢卡"], false, "MEX"),
 
   /* Canada: each city's province is its state code ("CA-ON" Ontario, "CA-BC" British Columbia), for the province's own steps */
-  c("CA-TOR", "CA", "Toronto", "多伦多", ["toronto", "多伦多", "scarborough, on", "north york", "markham, on"], true, "CA-ON"),
+  // the City of Toronto holds the cities it took in on 1998-01-01 (Scarborough, North York, Etobicoke, East York, York);
+  // Markham, Vaughan and Richmond Hill are cities of their own in York Region, with their own licences (until
+  // 2026-12-10 "Markham, ON" took the City of Toronto's eating establishment licence and building permit)
+  c("CA-TOR", "CA", "Toronto", "多伦多", ["toronto", "多伦多", "scarborough, on", "north york", "etobicoke", "east york, on"], true, "CA-ON"),
   c("CA-VAN", "CA", "Vancouver", "温哥华", ["vancouver, bc", "vancouver, british columbia", "vancouver", "温哥华"], true, "CA-BC"),
   // Québec and Montréal, added in the finishing pass of 2026-10-22 (src/forms/finish.ts)
   c("CA-MTL", "CA", "Montréal", "蒙特利尔", ["montreal", "montréal", "蒙特利尔", "montreal, qc", "montreal, quebec"], true, "CA-QC"),
@@ -856,7 +859,9 @@ function namesOut(text: string): string {
     const next = a ? (stand ? narrow(a, stand) : a) : [];
     if (a && !next.length) return text;
     if (m && (next.length || stand)) { if (next.length) stand = next; ranges.push([parts[i].at, parts[i].at + parts[i].s.indexOf(m[1]) + m[1].length]); }
-    else if (stand) ranges.push([parts[i].at, parts[i].at + parts[i].s.length]);
+    // the part right before a province or state abroad is the town it is in, not a business's name: "Richmond Hill, ON"
+    // was blanked as a business named for Richmond, so it read as nowhere (until 2026-12-10)
+    else if (stand && !(i === parts.length - 2 && regionOf(parts[i + 1].s.trim()) && !isCountryName(parts[i + 1].s.trim()))) ranges.push([parts[i].at, parts[i].at + parts[i].s.length]);
   }
   if (!stand) return text;
   for (let j = 0; j < i; j++) if (!aloneAt(parts[j].s.trim())) ranges.push([parts[j].at, parts[j].at + parts[j].s.length]);
@@ -902,6 +907,10 @@ function zhNamesOut(text: string): string {
 }
 /** The countries the registry holds no forms for, by code: their codes can be a US state's. */
 export const notHeld = (code: string) => !COUNTRIES.some(x => x.code === code);
+/** The provinces and states abroad the registry has steps for, by the codes its cities and towns carry ("CA-ON",
+ *  "AU-NSW"): a province named in a place adds its code only when the registry holds it. A city or town in a new region
+ *  brings the region in. */
+const REGION_CODES = new Set([...CITIES.map(x => x.state), ...TOWNS_ABROAD.map(x => x.state)].filter((x): x is string => !!x && x.includes("-")));
 /** The codes a country's provinces or states go by in an address, where that country's own code is also a US state's. */
 const PROVINCE_CODES: Record<string, string[]> = {
   CA: ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"],
@@ -912,6 +921,11 @@ export function worldPlaces(place: string): Place {
   // a place's name inside a business's name isn't where it is ("China Garden, Los Angeles": businessNamesOut above), and
   // "Hollywood, LA" is Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
   const where = businessNamesOut(unaccent(losAngelesSaid(place)));
+  // a city abroad whose Chinese name is read only as the whole place (src/geo/allCountries.ts, cityWhole), typed alone,
+  // with 市 or after its country, is that city in its country. Until 2026-12-10 札幌, 汉堡 and 霍巴特 typed into the place
+  // box were planned as the United States, and 利马索尔 (Limassol, Cyprus) as Lima, Peru (利马 inside it)
+  const whole = /[^\x00-\x7f]/.test(where) ? cityWhole(where.trim()) : undefined, wk = whole ? anyCountry(whole.code) : undefined;
+  if (whole && wk) return worldPlaces(`${whole.en}, ${wk.en}`);
   // a US territory is in the US and in no state, so no listed city or state of the same name is the place. Until
   // 2026-12-09 "Charlotte Amalie, USVI" was planned as Charlotte, North Carolina, and "Florida, Puerto Rico" (a town
   // there) in Florida. The registry holds nothing for a territory yet: the federal steps alone.
@@ -940,10 +954,14 @@ export function worldPlaces(place: string): Place {
   // only a province's own code: "SF, CA" is San Francisco
   const regionBefore = parts.length >= 3 && (PROVINCE_CODES[lastSt ?? ""] ?? []).includes(named.toUpperCase()) && !US_STATE_CODES.has(named.toUpperCase());
   const abroadByCode = !!lastSt && (parts.slice(0, -1).some(cityAbroad) || (abroadCode && regionBefore));
+  // and a state of the country the place ends in, before that country's name: "Perth, WA, Australia" is in Western
+  // Australia, not Washington (until 2026-12-10 it was planned in the US)
+  const endCountry = parts.length >= 3 && isCountryName(parts[parts.length - 1]) ? countryNamed(parts[parts.length - 1]) : undefined;
+  const stateAbroad = !!endCountry && endCountry.code !== "US" && !!provinceOf(named, endCountry.code)?.startsWith(`${endCountry.code}-`);
   // and so does any state written out at the end: "Jamaica, New York 11432" is in Queens, not Jamaica the country
   // (a street named for a state, or a state's name before another country's, isn't the state: statePlace above)
   const stLocal = statePlace(local);
-  const usState = MACAU.test(where) || GEORGIA_THE_COUNTRY.test(where) || abroadByCode ? false : ANY_STATE.test(stLocal) || US_STATE_CODE.test(where) || STATE_NAME_END.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$/i.test(local) || /\b(california|texas)\b/i.test(stLocal);
+  const usState = MACAU.test(where) || GEORGIA_THE_COUNTRY.test(where) || abroadByCode || stateAbroad ? false : ANY_STATE.test(stLocal) || US_STATE_CODE.test(where) || STATE_NAME_END.test(where) || /,\s*(ca|tx|ny)\.?(\s+\d{5}(-\d{4})?)?\s*$/i.test(local) || /\b(california|texas)\b/i.test(stLocal);
   // a full US address names its city second to last ("…, Arcadia, CA 91007"): that city first, then any alias
   // the state the place says it is in: a city of the same name in another state isn't it ("Phoenix, OR", "Miami, OK" and
   // "Austin, MN" aren't Phoenix, Miami or Austin; until 2026-12-06 they took Arizona's, Florida's and Texas's steps)
@@ -958,8 +976,11 @@ export function worldPlaces(place: string): Place {
   // (柏林 in 都柏林, 尼斯 in 威尼斯), the longest name that matches wins; ties keep the list's order.
   // a town of its own whose name holds the city's is read out first ("Miami Beach" isn't Miami: KNOWN_TOWNS above)
   const townIn = insideNamed(w), abroadIn = !usState && ABROAD_NAMED(w);
+  // a province or state named in Chinese is read out before a city's name inside it is: until 2026-12-10 昆士兰州布里斯班
+  // (Brisbane, Queensland) was planned in Lanzhou, China (兰州 in 昆士兰州), with China's business licence and taxes
+  const zr = usState ? undefined : regionWritten(w);
   const reach = (x: City) => {
-    let v = w; if (townIn) for (const t of insideOf(x)) if (!saidSt || t.state === saidSt) for (const nm of [...t.names].sort((a, b) => b.length - a.length)) v = drop(v, nm);
+    let v = zr ? drop(w, zr.said) : w; if (townIn) for (const t of insideOf(x)) if (!saidSt || t.state === saidSt) for (const nm of [...t.names].sort((a, b) => b.length - a.length)) v = drop(v, nm);
     if (abroadIn && x.country !== "US") for (const t of TOWNS_ABROAD) if (t.country === x.country) for (const nm of [...t.names].sort((a, b) => b.length - a.length)) v = drop(v, nm);
     let n = 0; for (const a of plainAliases(x)) if (a.length > n && has(v, a)) n = a.length; return n;
   };
@@ -1013,7 +1034,17 @@ export function worldPlaces(place: string): Place {
   if (country && EU_MEMBERS.includes(country.code)) codes.push("EU");
   if (city?.state) codes.push(city.state);
   if (abroad?.state && country?.code === abroad.country && !codes.includes(abroad.state)) codes.push(abroad.state);
-  if (ANY_STATE.test(stateText)) for (const s of STATES) if ((!saidSt || s.code === (saidSt === "LA" ? "LOU" : saidSt)) && s.names.test(stateText) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
+  // a province or state abroad that the place names as a part of its own ("Ottawa, ON", "Laval, Québec", "Burnaby, BC
+  // V5H 4N2", "Newcastle, NSW") is that region's, for its own steps (src/forms/intl.ts, finish.ts), where the city
+  // brings none. Until 2026-12-10 only a listed city or town brought its province, so a restaurant in Ottawa, Laval or
+  // Burnaby got none of Ontario's, Quebec's or British Columbia's steps (the workplace insurance, the sales tax, the
+  // enterprise registration, the food handler).
+  if (country && !city?.state && !(abroad?.state && country.code === abroad.country)) {
+    // and one named in Chinese before its city ("安大略省渥太华", "卑诗省本拿比")
+    const r = w.split(/[,，]/).map(x => provinceOf(x, countryNamed(w)?.code)).find(x => x?.startsWith(`${country.code}-`)) ?? (zr?.code.startsWith(`${country.code}-`) ? zr.code : undefined);
+    if (r && REGION_CODES.has(r) && !codes.includes(r)) codes.push(r);
+  }
+  if (ANY_STATE.test(stateText) && !stateAbroad) for (const s of STATES) if ((!saidSt || s.code === (saidSt === "LA" ? "LOU" : saidSt)) && s.names.test(stateText) && !codes.includes(s.code) && !(s.code === "MO" && country?.code === "MAC")) codes.push(s.code);
   if (town && !codes.includes(town.state)) codes.push(town.state);
   if (city) codes.push(city.code);
   return { codes, country, city, known: !!city?.guide, ...(town ? { town: { en: town.en, state: town.state, names: town.names } } : {}), ...(saidSt && !(country && country.code !== "US") ? { state: saidSt } : {}) };

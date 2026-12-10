@@ -189,6 +189,8 @@ const PLAIN_SMS_MAY = new Set([
   "draft_message", "send_email", "draft_document",
   // pulls up a document, and fills the owner's own form as a new copy in Documents; nothing is sent (src/docFill.ts)
   "find_documents", "fill_document", "draft_sheet", "read_records",
+  // the agency's own PDF of a filing's form, saved to Documents for fill_document; nothing is sent
+  "get_official_form",
   // plans new locations and puts up one card; the stores open only when an owner approves it in the app
   "replicate_store",
   // the store tools (src/storeAgent.ts): planning, checking and reporting read; a saved document stays in Documents;
@@ -368,11 +370,15 @@ async function roundsLoop(o: {
    *  search, and the processors' settings (src/odeliaMemory/). Without it the run still gets the pinned facts from the
    *  records, the cache-ordered prompt and the processors. */
   memory?: RunMemory;
-  /** Tools by intent (src/toolIntent.ts). By default every one of Placetta's own groups is offered from the first call
-   *  (one stable tool list, so the prompt cache's prefix holds across runs) and only connected apps' groups wait for the
-   *  request to be about them; "intent" loads Placetta's own groups by intent too (the 2026-10-22 behaviour, kept for
-   *  the A/B in scripts/live-eval.ts --tools); false offers every tool, connected apps' included. */
-  toolLoading?: boolean | "intent";
+  /** Tools by intent (src/toolIntent.ts). By default (and "intent") the core tools are offered, plus the groups the
+   *  request is about; the rest load when asked for, when called, or when a tool's result names them. "stable" offers
+   *  every one of Placetta's own groups from the first call (one tool list, so the prompt cache's prefix holds across
+   *  runs: the default from the 9 pass until 2026-12-10, kept for the A/B in scripts/live-eval.ts --tools); false
+   *  offers every tool, connected apps' included.
+   *  Why intent again: production's runs are rarely within the cache's five minutes of each other (12 of 51 in the 30
+   *  days to 2026-12-09), so most runs write the whole prefix cold, and a run costs what its prefix weighs: 20,100
+   *  tokens of tools with every group, about 8,200 with the core. */
+  toolLoading?: boolean | "intent" | "stable";
   /** Every tool the run may use, as definitions (the live evaluation checks calls against these). */
   onTools?: (defs: { name: string; description: string; input_schema: unknown }[]) => void;
 }, landed: () => Promise<void> = async () => undefined): Promise<RoundsResult> {
@@ -488,7 +494,7 @@ async function roundsLoop(o: {
     { files: o.files?.size ?? 0, child: !!o.child, apps: groupsAll.filter(g => g.startsWith("app:")).map(g => ({ id: g.slice(4), text: tools.filter(t => groupOf(t.name) === g).map(t => `${t.name} ${t.description}`).join(" ") })),
       // a stable prefix: measured on the 60 fixtures, Placetta's own groups offered every time take the cache hit rate
       // from 76% to 85% and a run's mean cost down 8% (docs/COMPETITIVE.md, the 9 pass)
-      own: o.toolLoading === "intent" ? [] : groupsAll.filter(g => !g.startsWith("app:")) });
+      own: o.toolLoading === "stable" ? groupsAll.filter(g => !g.startsWith("app:")) : [] });
   const loader = toolLoader(tools, st.toolGroups, t => secureTools([t], shield, { get: o.ws, apply })[0]);
   const defsOf = (list: Tool[]) => list.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
   o.onTools?.(defsOf(loader.all));
@@ -697,7 +703,7 @@ async function roundsLoop(o: {
         } else {
           // prepare or fill and put it up for approval in the same call, through the same rules (src/oneRound.ts)
           const r = await runTool(chainApproval(loader.all, (n, inp) => channelRefuses(from, n, inp) ?? childRefuses(o.child, n)), u);
-          loader.used(name); st.toolGroups = loader.loaded();
+          loader.used(name, r.is_error ? undefined : String(r.content ?? "")); st.toolGroups = loader.loaded();
           // the first answer, from the registry, while the model still works (src/plan/instant.ts): only before the
           // model has written anything, once a run, and replaced by the model's own words when it writes
           if (name === "find_official_forms" && !r.is_error && !instantShown && !st.text.trim() && o.draft) {

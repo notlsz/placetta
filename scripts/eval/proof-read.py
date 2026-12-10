@@ -26,6 +26,11 @@ WEBFETCH_SEEN = {
     # San José's outdoor dining guide (src/forms/finish.ts, sj-sidewalk-seating): the city's site gives curl a 403; the
     # sentence was read in two halves through WebFetch, whose quotes stop at 125 characters
     "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/planning-guides/conversion-of-parking-to-outdoor-uses-dining": "2026-12-06",
+    # a maker of alcohol's TTB approval (src/forms/us-gaps.ts, ttb-brewer, ttb-winery, ttb-dsp): the session's shell can't
+    # reach ttb.gov; each sentence was read word for word with WebFetch
+    "https://www.ttb.gov/regulated-commodities/beverage-alcohol/beer/ttb-beer-brewers-notice": "2026-12-10",
+    "https://www.ttb.gov/regulated-commodities/beverage-alcohol/wine/permits": "2026-12-10",
+    "https://www.ttb.gov/regulated-commodities/beverage-alcohol/distilled-spirits/permits": "2026-12-10",
     # France's trade mark office (src/licenses/major.ts, fr-trademark): the session's shell can't reach inpi.fr
     "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque": "2026-12-04",
     # Los Angeles County's yearly health permit renewal (registry.ts, lac-health-permit renewsProof): the host gives curl no connection
@@ -286,6 +291,14 @@ def norm(s):
     return s.strip().lower()
 
 
+def states(text, lacks):
+    """The words of `lacks` (a pattern) found on the page, or None: a page with a wall or nothing on it says nothing."""
+    if not lacks or text is None or walled(text):
+        return None
+    m = re.search(lacks, norm(text), re.I)
+    return m.group(0) if m else None
+
+
 def merged(log, before, partial):
     """A read of a few proofs (fewer than half the log: a run checking the ones it just added) keeps every other entry
     the log already holds, so the checks file written from it still lets the app claim them. A full read (npm run
@@ -337,6 +350,12 @@ def main():
             if got:
                 cache[url] = got; text, status = got
         entry = {"id": p["id"], "read": url, "quote": p["quote"], "checked": today}
+        # a page recorded for what it doesn't ask (esign.ts SILENT): the day it starts asking, the record no longer holds
+        added = states(text, p.get("lacks"))
+        if added:
+            entry.update(method="curl", found=False, note=f"the page now says \"{added}\"")
+            bad.append(p["id"]); log.append(entry)
+            continue
         if text is not None and norm(p["quote"]) in norm(text):
             n = norm(text); k = n.index(norm(p["quote"]))
             entry.update(method="curl", found=True, sha256=hashlib.sha256(n.encode()).hexdigest()[:16], context=n[max(0, k - 80):k + len(norm(p["quote"])) + 80])

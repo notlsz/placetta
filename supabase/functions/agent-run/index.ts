@@ -36,6 +36,7 @@
 // Every run keeps its moments on steps (src/replay.ts): the job's replay in the app.
 // The app polls a run with the poll_agent_run RPC and stops one with stop_agent_run. When nobody is watching as it
 // finishes, the result becomes an Update and the owners get an email (with an email provider and MAIL_FROM set).
+import { allowed as allowedForm, fetchForm } from "../forms/fetch.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { appealTurn, callModel, canConverse, type Role } from "../_shared/llm.ts";
 import { accessRpc, WORKS } from "../_shared/access.ts";
@@ -76,7 +77,7 @@ import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
 import { instantLane } from "./agent.js";
-import { jobCarries, renewalNews, renewalStuck, stillWaiting } from "./agent.js";
+import { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
@@ -440,6 +441,14 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
     // The agencies' PDFs for filling a form here (src/forms/fill.ts): the two kept with the code are inside agent.js; the
     // rest are the site's own copies under /app/forms/, or the "forms" storage bucket when the site can't be reached.
     formPdf: (file: string) => sitePdf(file),
+    // the agency's own PDF of a form Placetta has no box map for (get_official_form): government hosts only, every hop,
+    // at most 15 MB, the same rules as the forms function
+    async officialPdf(url: string) {
+      const u = allowedForm(url);
+      if (!u) return null;
+      const got = await fetchForm(u);
+      return got.ok ? got.bytes : null;
+    },
     async readFile(path: string) {
       if (!path.startsWith(ws + "/")) throw new Error("That file belongs to another workspace.");
       const { data, error } = await admin.storage.from("documents").download(path);
@@ -932,6 +941,10 @@ export async function work(runId: string, token: string | null, ticket: string |
     const memory = await memP;
     const out = await runRounds({
       state, ws: () => cur, lang: run.lang, deep: run.deep, account: true, svc, signal: ctl.signal, until, maxTokens: TASK_TOKENS,
+      // tools by intent is the default (a cold run costs what its prefix weighs, and most runs start cold); set
+      // ODELIA_TOOLS=stable to offer every group every time once runs come minutes apart around the clock (above about
+      // 80% of runs finding a warm cache, one stable tool list is cheaper again: docs/UNIT-ECONOMICS.md)
+      ...(Deno.env.get("ODELIA_TOOLS") === "stable" ? { toolLoading: "stable" as const } : {}),
       apply: (p) => { cur = p(cur); pending.push(p); },
       step: (s) => { steps.push(s); flush(); },
       // after each round: save the work and where the conversation is (with what it has cost), so a fresh instance can carry on
@@ -1298,7 +1311,9 @@ async function ownersBy(run: Run, w: Workspace | undefined, owners: { user_id: s
 async function renewalFailed(run: Run, w: Workspace) {
   const rn = await renewalOf(run);
   if (!rn || jobCarries((w as { jobs?: unknown }).jobs, run.id)) return;
-  const { count } = await admin.from("agent_runs").select("id", { count: "exact", head: true }).eq("workspace_id", run.workspace_id).eq("kind", "watch").eq("status", "failed").eq("title->>en", run.title!.en);
+  // this renewal's tries only: its three wordings, since this expiry's window opened (src/renewalNews.ts renewalTries)
+  const tries = renewalTries(run.title!, rn.expires);
+  const { count } = await admin.from("agent_runs").select("id", { count: "exact", head: true }).eq("workspace_id", run.workspace_id).eq("kind", "watch").eq("status", "failed").in("title->>en", tries.titles).gte("created_at", tries.since);
   const stuck = renewalStuck(run.title!, rn.expires, count ?? 1);
   if (!stuck) { await admin.from("routine_runs").delete().eq("workspace_id", run.workspace_id).eq("run_id", run.id).eq("routine_id", rn.key); return; }
   const { data: fresh } = await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "renewal", title: stuck.title, body: stuck.body, dedupe: `renewal-stuck:${rn.key}:${rn.expires}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true }).select("dedupe");
@@ -1371,7 +1386,8 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
     : run.kind === "watch" ? { en: "Weekly check: something changed", zh: "每周检查：有变化" }
     : { en: `Placetta finished: ${short(run.prompt)}`, zh: `快哉已完成：${short(run.prompt)}` };
   const words = news ? news.body : { en: said, zh };
-  await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "agent", title, body: { en: short(words.en, 600), zh: short(words.zh, 600) }, dedupe: `run:${run.id}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
+  const body = { en: short(words.en, 600), zh: short(words.zh, 600) };
+  await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "agent", title, body, dedupe: `run:${run.id}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
   const { data: owners } = await admin.from("workspace_members").select("user_id").eq("workspace_id", run.workspace_id).eq("role", "owner");
   const waiting = up.length;
   // One channel per owner (_shared/deliver.ts): an approval waiting goes by text to an owner who takes texts, and they
@@ -1380,9 +1396,13 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   const byText = new Set(texters.map((t) => t.user_id));
   const { emails, texts } = await ownersBy(run, w, (owners ?? []) as { user_id: string }[], byText);
   const app = appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "";
-  await sendMail(emails, title.en, `${words.en}${waiting ? `\n\n${waiting} item${waiting === 1 ? "" : "s"} waiting for your approval.` : ""}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
+  const mailed = await sendMail(emails, title.en, `${words.en}${waiting ? `\n\n${waiting} item${waiting === 1 ? "" : "s"} waiting for your approval.` : ""}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
   await textInstead(run, texts, title, words).catch((e) => console.error("text instead", String(e).slice(0, 120)));
   await queueApprovalTexts(run, up, texters, w).catch((e) => console.error("approval texts", String(e).slice(0, 120)));
+  // the cards every owner was just emailed about, kept on the Update once the email went: the next morning tells only
+  // what they haven't heard (src/notice.ts toldOf)
+  const keys = announced(up, { emails: emails.length, mailed, texted: texters.length + texts.length });
+  if (keys.length) await admin.from("updates").update({ body: { ...body, keys } }).eq("workspace_id", run.workspace_id).eq("dedupe", `run:${run.id}`);
 }
 
 /** The forms a text or call filled, emailed to the person who asked, from Odelia's address: documents go by email, the
