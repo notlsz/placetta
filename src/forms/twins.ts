@@ -1,15 +1,18 @@
-/* A firm named for its trade before a name of its own, in French or Portuguese: "Électricité Dupont", "Assurances
-   Tremblay et Fils", "Contabilidade Silva", "Guincho Oliveira e Filhos". Each is read as its English twin
-   ("Electrician", "Insurance agency", "Accounting firm", "Towing company") wherever the line is read for an account
-   (namesBusiness, src/plan/line.ts), a kind (kindOf, src/plan/prefill.ts), its trades (tradesOf, ./trades.ts) and its
-   plan (previewPlan, src/plan/preview.ts). Until 2026-12-10, 270 of 408 French and 234 of 378 Portuguese such names
-   planned unlike their twin, and nearly all of them started no account (LESSONS 2026-12-10 "Électricité Dupont").
+/* A firm named for its trade before a name of its own, in French, Portuguese, Italian or German: "Électricité Dupont",
+   "Assurances Tremblay et Fils", "Contabilidade Silva", "Studio Legale Rossi", "Elektro Müller". Each is read as its
+   English twin ("Electrician", "Insurance agency", "Accounting firm", "Towing company") wherever the line is read for
+   an account (namesBusiness, src/plan/line.ts), a kind (kindOf, src/plan/prefill.ts), its trades (tradesOf,
+   ./trades.ts) and its plan (previewPlan, src/plan/preview.ts). Until 2026-12-10, 270 of 408 French and 234 of 378
+   Portuguese such names planned unlike their twin, and nearly all of them started no account (LESSONS 2026-12-10
+   "Électricité Dupont"), as did 207 of 324 Italian and 240 of 342 German (LESSONS 2026-12-10 "Elektro Müller").
 
-   A row reads the words a firm's name starts with, without accents, and the twin it plans as. What follows them has
-   to be a name: capitalized words ("Dupont", "Tremblay et Fils", "Silva & Filhos", "SARL"), so "Sécurité informatique"
-   and "Construction Supply Co" stay as they were. A word that also names another business carries what it isn't after
-   it ("pressing" isn't "Pressing Matters"). A new language or trade is one row. Words that name another thing as often
-   stay out: "Crédit" (a bank), "Pintura" (paint), "Buffet", "Bebidas", and "Garage", a bar, gym or band in English. */
+   A row reads the words a firm's name starts with, without accents, and the twin it plans as. What follows them has to
+   be a name: capitalized words ("Dupont", "Tremblay et Fils", "Silva & Filhos", "SARL"), so "Sécurité informatique" and
+   "Construction Supply Co" stay as they were. A word that also names another business carries what it isn't after it
+   ("pressing" isn't "Pressing Matters"). A new language or trade is one row. Words that name another thing as often
+   stay out: "Crédit" (a bank), "Pintura" (paint), "Buffet", "Bebidas", and "Garage", a bar, gym or band in English;
+   "Enoteca" (a wine bar as often), "Fabbro" (a smith), and "Installateur", "Kosmetik" and "Reinigung", each two
+   trades. */
 
 import { TRADES } from "./tradeData";
 
@@ -74,6 +77,62 @@ const ROWS: [string, string][] = [
   ["tatuagem", "Tattoo shop"],
   ["auto ?escola", "Driving school"],
   ["adega", "Wine shop"],
+  // Italian
+  ["idraulic[ao]|termoidraulica|impianti idraulici", "Plumber"],
+  ["elettricista|impianti elettrici", "Electrician"],
+  ["impresa edile|impresa di costruzioni|edilizia|costruzioni", "Construction company"],
+  ["ristrutturazioni", "Remodeling company"],
+  ["imbianchino|tinteggiature", "Painting contractor"],
+  ["coperture", "Roofing contractor"],
+  ["falegnameria", "Carpentry contractor"],
+  ["climatizzazione|condizionatori", "HVAC contractor"],
+  ["assicurazioni|agenzia (?:di )?assicurazioni|agenzia assicurativa", "Insurance agency"],
+  ["studio legale(?: associato)?|avvocat[oi]", "Law firm"],
+  ["(?:studio )?commercialista|studio contabile|contabilita", "Accounting firm"],
+  ["soccorso stradale|carro attrezzi", "Towing company"],
+  ["ottica|ottico", "Optician"],
+  ["impresa di pulizie|pulizie", "Cleaning company"],
+  ["tintoria|lavasecco", "Dry cleaner"],
+  ["giardinaggio", "Landscaping company"],
+  ["agenzia (?:di )?viaggi", "Travel agency"],
+  ["agenzia immobiliare|immobiliare", "Real estate agency"],
+  ["fioraio|fioreria", "Florist"],
+  ["gioielleria", "Jewelry store"],
+  ["ferramenta", "Hardware store"],
+  ["libreria", "Bookstore"],
+  ["istituto di vigilanza|vigilanza", "Security company"],
+  ["autoscuola", "Driving school"],
+  ["toelettatura", "Pet grooming"],
+  // German, without umlauts (Sanitär is "sanitar")
+  ["sanitar(?:technik)?", "Plumber"],
+  ["heizung(?: und sanitar)?|heizungsbau|klimatechnik", "HVAC contractor"],
+  ["elektro(?:technik|installation(?:en)?)?", "Electrician"],
+  ["bauunternehmen|bau", "Construction company"],
+  ["renovierung(?:en)?|sanierung(?:en)?", "Remodeling company"],
+  ["malerbetrieb|malermeister|maler", "Painting contractor"],
+  ["dachdeckerei|dachdecker|bedachungen", "Roofing contractor"],
+  ["schreinerei|tischlerei|zimmerei", "Carpentry contractor"],
+  ["versicherungen|versicherungsburo|versicherungsagentur", "Insurance agency"],
+  ["rechtsanwalte|rechtsanwaltskanzlei|anwaltskanzlei|kanzlei", "Law firm"],
+  ["steuerberatung|steuerburo|steuerkanzlei", "Tax preparation service"],
+  ["buchhaltung(?:sburo)?", "Accounting firm"],
+  ["kosmetikstudio|kosmetikinstitut", "Beauty salon"],
+  ["abschleppdienst", "Towing company"],
+  ["augenoptik|optik|optiker", "Optician"],
+  ["gebaudereinigung", "Cleaning company"],
+  ["textilreinigung|chemische reinigung", "Dry cleaner"],
+  ["wascherei", "Laundromat"],
+  ["garten- und landschaftsbau|landschaftsbau|gartenbau|galabau", "Landscaping company"],
+  ["umzuge|umzugsunternehmen|umzugsservice", "Moving company"],
+  ["immobilien", "Real estate agency"],
+  ["blumenhaus|blumen", "Florist"],
+  ["juwelier|goldschmiede?", "Jewelry store"],
+  ["eisenwaren", "Hardware store"],
+  ["buchhandlung", "Bookstore"],
+  ["schlusseldienst", "Locksmith"],
+  ["sicherheitsdienst", "Security company"],
+  ["hundesalon|hundefriseur", "Pet grooming"],
+  ["fahrschule", "Driving school"],
 ];
 
 // the rows in order: a dry cleaner's "nettoyage a sec" is read before a cleaner's "nettoyage"
@@ -98,9 +157,16 @@ const NOT_A_NAME = new RegExp(`^(?:${[
   "farms?|foundation|freight|gardens?|golf|graphics|hauling|holdings|housing|laundry|limos?|limousines?|living|lofts?",
   "logistics|mahal|martial|ministr(?:y|ies)|nursery|plants|podcasts?|press|printing|prints|radio|rideshare|signs",
   "suites|tech|theory|tv|videos?|bookstores?|cleaners?|cleaning|janitorial|maids?|lighting|lights|lamps?",
+  // German capitalizes every noun, so a field or a shop after the trade word looks like a name: "Elektro Großhandel"
+  "großhandel|grosshandel|fachhandel|handel|fachmarkt|markt|versand|zubehor|bedarf|komponenten|ersatzteile|museum",
+  "verein|messe|magazin|zeitung|verlag|verband|akademie|schule|festival|party|musik|klub|kultur|vergleich|portal",
+  "fahrrad|fahrrader|roller|maschinen|gerate|stoffe|baustoffe",
+  // and an Italian firm's other words: "Costruzioni Meccaniche" builds machines, "Coperture Assicurative" is insurance
+  "meccaniche|meccanica|navali|elettriche|elettroniche|metalliche|ferroviarie|aeronautiche|assicurative",
+  "industrial[ei]?|fibre|fibra|fiber",
 ].join("|")})$`, "i");
 // a name's own words: capitalized ("Dupont", "SARL"), or the few small words between them ("et Fils", "e Filhos")
-const JOIN = /^(?:et|e|y|&|and|de|da|do|dos|das|du|des|del|di|van|von|le|la|les)$/i;
+const JOIN = /^(?:et|e|y|&|and|und|de|da|do|dos|das|du|des|del|di|van|von|le|la|les)$/i;
 
 const bare = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").toLowerCase().replace(/[’`]/g, "'");
@@ -112,7 +178,7 @@ export function firmTwin(line: string): string | undefined {
   if (!w || w.length > 80) return undefined;
   const b = bare(w), m = WORDS.exec(b);
   if (!m || b.length !== w.length) return undefined;
-  const rest = w.slice(m[0].length), at = rest.search(/\s(?:in|at|near|à|em|en|au|aux|dans)\s|[,，(（;:]/);
+  const rest = w.slice(m[0].length), at = rest.search(/\s(?:in|at|near|à|a|em|en|au|aux|dans|bei)\s|[,，(（;:]/);
   const name = (at >= 0 ? rest.slice(0, at) : rest).trim().split(" ");
   if (!name.length || name.length > 5 || !/^\p{Lu}/u.test(name[0])) return undefined;
   for (const t of name) {

@@ -11108,3 +11108,38 @@ Door Pros, ...), or a trade word alone, is read as no firm's twin" (58 lines; "G
   as a business of its own changes. Where it fills a gap, the twin has to be what the name says: "Construction Cleaners"
   clean up after builders and "Renovation Lighting" sells lamps, so neither is a contractor.
 - A word that names another thing as often as the trade stays out of the table until a line can tell them apart.
+
+## 2026-12-10: "Elektro Müller" and "Studio Legale Rossi" planned unlike "Electrician" and "Law firm"
+
+**What happened.** After the French and Portuguese fix, a bug hunt planned 54 Italian firm names with "Rossi" or
+"Bianchi e Figli" after them in Brooklyn, Providence and Milano (324 lines), and 57 German ones with "Müller" or
+"Schmidt & Söhne" after them in Milwaukee, Berlin and München (342 lines), each next to its English twin. 207 Italian
+and 240 German lines planned unlike their twin, and 189 and 240 of them started no account: "Idraulica Rossi", "Impresa
+Edile Bianchi e Figli", "Commercialista Rossi", "Soccorso Stradale Rossi", "Elektro Müller", "Dachdeckerei Müller",
+"Steuerberatung Müller", "Schlüsseldienst Müller". "Studio Legale Rossi" started one but planned as a shop.
+
+**Why.** The table that reads a firm named for its trade first (src/forms/twins.ts) had French and Portuguese rows only,
+and its place cut knew "à", "em" and "en" but not Italian "a" or German "bei", so "Idraulica Rossi a Brooklyn" read "a
+Brooklyn" as part of the name.
+
+**The fix.** Italian and German rows in the same table, "a" and "bei" in the place cut, "und" among the words that join
+a name, and the words that make what follows a field or a shop rather than a name: German capitalizes every noun, so
+"Elektro Großhandel" (a wholesaler), "Bau Maschinen" (machines), "Optik Komponenten" (parts) and "Elektro Musik
+Festival" looked like names, and Italian firms capitalize their other words too ("Costruzioni Meccaniche" builds
+machines, "Coperture Assicurative" is insurance cover, "Ottica Fibre" is fibre optics). Left out: "Enoteca" (a wine bar
+as often as a shop), "Fabbro" (a smith), "Installateur" (a plumber or an electrician), "Kosmetik" (a shop or a salon)
+and "Reinigung" (a dry cleaner or a cleaning company). Two draft rows were wrong: "renovierungen?" makes only the last
+"n" optional, so it read "Renovierungen" but not "Renovierung", and "industriali?" missed "Industriale"; the twin run
+showed both before anything shipped.
+
+**The guard.** `test:lessons` "Italian and German names: a firm named for its trade before a name of its own (Idraulica
+Rossi, Studio Legale Bianchi e Figli, ...) starts an account and plans every step as its English twin ..." (636 lines;
+on the code before, 195 of 312 Italian and 222 of 324 German lines fail) and "Italian and German names: the same words
+naming another thing (Ottica Fibre, Costruzioni Meccaniche Rossi, Coperture Assicurative, Elektro Großhandel Müller,
+...), or a trade word alone, is read as no firm's twin" (41 lines).
+
+**Rules.**
+- An optional ending is a group: "renovierung(?:en)?", never "renovierungen?", which makes only its last letter
+  optional. Every row's own word, as people write it, is a line of the property, so a wrong ending fails it.
+- In a language that capitalizes nouns, a capital letter doesn't make a word a name: list the words that make what
+  follows a field, a shop or an event, and put each look-alike in the property.

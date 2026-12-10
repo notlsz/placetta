@@ -490,6 +490,23 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: Italian and German firm names, trade first
+
+Run for 54 Italian firm names with "Rossi" or "Bianchi e Figli" after them in Brooklyn, Providence and Milano (324
+lines) and 57 German ones with "Müller" or "Schmidt & Söhne" after them in Milwaukee, Berlin and München (342 lines),
+each against its English twin ("Idraulica Rossi" and "Plumber", "Studio Legale Rossi" and "Law firm", "Elektro Müller"
+and "Electrician", "Steuerberatung Müller" and "Tax preparation service"), comparing the account, the kind, the licensed
+trades and the full sorted list of the plan's steps. 207 Italian and 240 German lines differed, 189 and 240 of them with
+no account; now 12 Italian differ, all "Enoteca" or "Fabbro", and 18 German, all "Installateur", "Kosmetik" or
+"Reinigung", words left out because each names two trades or a wine bar as often. The rows go in the same table as the
+French and Portuguese ones (src/forms/twins.ts). Two draft rows were wrong in a way only the run showed:
+"renovierungen?" reads "Renovierunge" or "Renovierungen" but not "Renovierung", and "industriali?" missed "Industriale"
+in "Ottica Industriale Rossi". German capitalizes every noun, so "Elektro Großhandel Müller", "Bau Maschinen Müller" and
+"Optik Komponenten GmbH" looked like names; 41 look-alikes in Houston and Montréal (82 lines) now read as before, but
+"Taxi Museum", which the French row made a taxi company, now starts no account. The French, Portuguese and Spanish
+twins, their 49 look-alikes, the 1,504 English look-alikes, the 7,080 probe lines and the 680 English firm names didn't
+move. Not fixed: the five left-out words; Dutch, Polish and other languages that name a firm for its trade first.
+
 ### 2026-12-10: French and Portuguese firm names, trade first
 
 Run for 68 French firm names with "Dupont" or "Tremblay et Fils" after them in New Orleans, Montréal and Paris (408

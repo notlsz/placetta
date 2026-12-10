@@ -5216,6 +5216,70 @@ forEvery("documents: an employer registration is about staff, the employer ident
     w => { const t = firmTwin(w); return !t || `${w}: read as its twin ${t}`; });
 }
 
+// 2026-12-10: "Idraulica Rossi", "Studio Legale Bianchi e Figli", "Elektro Müller" and "Steuerberatung Schmidt & Söhne"
+// started no account: 207 of 324 Italian and 240 of 342 German such lines planned unlike their English twin. The same
+// table now reads them. Enoteca (a wine bar as often), Fabbro (a smith), Installateur, Kosmetik and Reinigung (each
+// two trades) stay out. German capitalizes every noun, so "Elektro Großhandel" must not read as a name.
+{
+  const appsOf = (w: string, at: string) => previewPlan(w, at).apps.map(a => a.official ?? a.id).sort().join(",");
+  const IT: [string, string][] = [
+    ["Idraulica", "Plumber"], ["Idraulico", "Plumber"], ["Impianti Elettrici", "Electrician"], ["Elettricista", "Electrician"],
+    ["Impresa Edile", "Construction company"], ["Edilizia", "Construction company"], ["Costruzioni", "Construction company"],
+    ["Ristrutturazioni", "Remodeling company"], ["Imbianchino", "Painting contractor"], ["Tinteggiature", "Painting contractor"],
+    ["Coperture", "Roofing contractor"], ["Falegnameria", "Carpentry contractor"], ["Climatizzazione", "HVAC contractor"],
+    ["Assicurazioni", "Insurance agency"], ["Agenzia Assicurativa", "Insurance agency"], ["Studio Legale", "Law firm"], ["Avvocato", "Law firm"],
+    ["Studio Commercialista", "Accounting firm"], ["Commercialista", "Accounting firm"], ["Contabilità", "Accounting firm"],
+    ["Parrucchiere", "Hair salon"], ["Barbiere", "Barber shop"], ["Estetica", "Beauty salon"], ["Centro Estetico", "Beauty salon"],
+    ["Autofficina", "Auto repair shop"], ["Officina Meccanica", "Auto repair shop"], ["Carrozzeria", "Auto body shop"],
+    ["Soccorso Stradale", "Towing company"], ["Panetteria", "Bakery"], ["Pasticceria", "Bakery"], ["Macelleria", "Butcher shop"],
+    ["Pizzeria", "Pizzeria"], ["Gelateria", "Ice cream shop"], ["Farmacia", "Pharmacy"], ["Ottica", "Optician"],
+    ["Impresa di Pulizie", "Cleaning company"], ["Pulizie", "Cleaning company"], ["Lavanderia", "Laundromat"], ["Tintoria", "Dry cleaner"],
+    ["Giardinaggio", "Landscaping company"], ["Traslochi", "Moving company"], ["Agenzia Viaggi", "Travel agency"],
+    ["Agenzia Immobiliare", "Real estate agency"], ["Immobiliare", "Real estate agency"], ["Fioraio", "Florist"], ["Gioielleria", "Jewelry store"],
+    ["Ferramenta", "Hardware store"], ["Libreria", "Bookstore"], ["Vigilanza", "Security company"], ["Tatuaggi", "Tattoo parlor"],
+    ["Autoscuola", "Driving school"], ["Toelettatura", "Pet grooming"]];
+  const DE: [string, string][] = [
+    ["Sanitär", "Plumber"], ["Elektro", "Electrician"], ["Elektrotechnik", "Electrician"], ["Bauunternehmen", "Construction company"],
+    ["Bau", "Construction company"], ["Renovierung", "Remodeling company"], ["Malerbetrieb", "Painting contractor"],
+    ["Malermeister", "Painting contractor"], ["Dachdeckerei", "Roofing contractor"], ["Bedachungen", "Roofing contractor"],
+    ["Schreinerei", "Carpentry contractor"], ["Tischlerei", "Carpentry contractor"], ["Heizung und Sanitär", "HVAC contractor"],
+    ["Klimatechnik", "HVAC contractor"], ["Versicherungen", "Insurance agency"], ["Versicherungsbüro", "Insurance agency"],
+    ["Rechtsanwälte", "Law firm"], ["Anwaltskanzlei", "Law firm"], ["Kanzlei", "Law firm"], ["Steuerberatung", "Tax preparation service"],
+    ["Steuerbüro", "Tax preparation service"], ["Buchhaltung", "Accounting firm"], ["Friseur", "Hair salon"], ["Friseursalon", "Hair salon"],
+    ["Kosmetikstudio", "Beauty salon"], ["Nagelstudio", "Nail salon"], ["Kfz-Werkstatt", "Auto repair shop"], ["Autowerkstatt", "Auto repair shop"],
+    ["Karosseriebau", "Auto body shop"], ["Abschleppdienst", "Towing company"], ["Bäckerei", "Bakery"], ["Metzgerei", "Butcher shop"],
+    ["Konditorei", "Bakery"], ["Apotheke", "Pharmacy"], ["Optik", "Optician"], ["Augenoptik", "Optician"], ["Gebäudereinigung", "Cleaning company"],
+    ["Wäscherei", "Laundromat"], ["Gartenbau", "Landscaping company"], ["Garten- und Landschaftsbau", "Landscaping company"],
+    ["Umzüge", "Moving company"], ["Umzugsunternehmen", "Moving company"], ["Taxi", "Taxi company"], ["Reisebüro", "Travel agency"],
+    ["Immobilien", "Real estate agency"], ["Blumen", "Florist"], ["Juwelier", "Jewelry store"], ["Eisenwaren", "Hardware store"],
+    ["Buchhandlung", "Bookstore"], ["Schlüsseldienst", "Locksmith"], ["Sicherheitsdienst", "Security company"], ["Tattoostudio", "Tattoo parlor"],
+    ["Fahrschule", "Driving school"], ["Hundesalon", "Pet grooming"]];
+  const twinApps = new Map<string, string>(), twinOf = (t: string, at: string) => twinApps.get(`${t}|${at}`) ?? (twinApps.set(`${t}|${at}`, appsOf(t, at)), twinApps.get(`${t}|${at}`)!);
+  const named = (rows: [string, string][], names: string[], places: string[], prep: string) => rows.flatMap(([word, twin]) =>
+    names.flatMap(n => places.map(at => [`${word} ${n}`, twin, at, prep] as [string, string, string, string])));
+  const NAMED = [...named(IT, ["Rossi", "Bianchi e Figli"], ["Brooklyn, NY", "Providence, RI", "Milano, Italy"], "a"),
+    ...named(DE, ["Müller", "Schmidt & Söhne"], ["Milwaukee, WI", "Berlin, Germany", "München, Germany"], "in")];
+  forEvery("Italian and German names: a firm named for its trade before a name of its own (Idraulica Rossi, Studio Legale Bianchi e Figli, Commercialista Rossi, Soccorso Stradale Rossi, Elektro Müller, Steuerberatung Schmidt & Söhne, Dachdeckerei Müller, Schlüsseldienst Müller) starts an account and plans every step as its English twin (Plumber, Law firm, Accounting firm, Towing company, Electrician, Tax preparation service, Roofing contractor, Locksmith) in Brooklyn, Providence, Milano, Milwaukee, Berlin and München", NAMED, ([w, twin, at, prep]) => {
+    const wrong = [!readStart(`${w} ${prep} ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`];
+    const A = appsOf(w, at).split(","), B = twinOf(twin, at).split(",");
+    if (A.join() !== B.join()) wrong.push(`steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`);
+    return !wrong.filter(Boolean).length || `${w} ${prep} ${at}: ${wrong.filter(Boolean).join("; ")}`;
+  });
+  // the same words naming another thing are no firm: fibre or industrial optics, a magazine, a machine or ship builder,
+  // insurance cover, software, tools, a wholesaler, a store, music, e-bikes, appliances, a museum, or a trade word alone
+  const NOT_FIRMS = [
+    "Ottica Fibre", "Ottica Fibre Supply", "Ottica Industriale Rossi", "Immobiliare Magazine", "Costruzioni Meccaniche Rossi",
+    "Costruzioni Navali Bianchi", "Costruzioni Elettriche Rossi", "Coperture Assicurative", "Coperture Assicurative Rossi", "Libreria Software",
+    "Studio Legale Software", "Agenzia Viaggi Magazine", "Ferramentas Silva", "Elektro Großhandel", "Elektro Großhandel Müller",
+    "Elektro Fachmarkt Müller", "Elektro Musik Festival", "Elektro Party Berlin", "Elektro Fahrrad Müller", "Elektro Geräte Müller",
+    "Elektro Auto Müller", "Bau Fachmarkt", "Bau Maschinen Müller", "Bau Stoffe Müller", "Bau Museum", "Bau Verlag", "Optik Komponenten GmbH",
+    "Blumen Großhandel Müller", "Blumen Versand Müller", "Immobilien Zeitung", "Immobilien Portal", "Versicherungen Vergleich", "Kanzlei Software",
+    "Maler Akademie", "Taxi Museum", "Elektro", "Bau", "Kanzlei", "Pulizie", "Ottica", "Immobiliare"];
+  forEvery("Italian and German names: the same words naming another thing (Ottica Fibre, Costruzioni Meccaniche Rossi, Coperture Assicurative, Elektro Großhandel Müller, Elektro Fachmarkt Müller, Elektro Musik Festival, Bau Maschinen Müller, Optik Komponenten GmbH, Immobilien Zeitung, Versicherungen Vergleich), or a trade word alone, is read as no firm's twin", NOT_FIRMS,
+    w => { const t = firmTwin(w); return !t || `${w}: read as its twin ${t}`; });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
