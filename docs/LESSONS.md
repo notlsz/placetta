@@ -8745,6 +8745,47 @@ mechanics, DJs, suppliers and repairs of a client's equipment take none of its s
 - A check that reads a whole line to rule a trade out ("store", "home") is tried with the words of the clients that
   line names.
 
+## 2026-12-10: "Sacramento Plumbing" needed a food permit
+
+**What happened.** The food readers matched a food word anywhere, inside other words and inside place names. The bug
+hunt ran 133 lines: 81 businesses that serve no food, each named for its town or holding a food word inside another
+word, and 52 food places as controls. 68 of the 81 read as restaurants and took a food permit step, and a maker FDA's
+food facility registration: "Sacramento Plumbing" and "Ferramenta" (ramen), "Kitchener Dental" and "Hell's Kitchen
+Plumbing" (kitchen), "Oyster Bay Dental" (oyster), "Augsburger Malerbetrieb", "Hamburger Spedition" and
+"Bürgerenergie" (burger), "Sandwich panel supplier", "Sushil Dental Clinic", "McAfee reseller", "Pizzazz Events" and
+"Tavernier Dive Shop". "Diamond Bar Plumbing" and "Bar Harbor Gift Shop" sold alcohol too. A word scan of the repo's
+own text found the same in "faturamento", "encerramento", "meramente" and "framenote".
+
+**Why.** The words were written for food places ("ramen", "sushi", "burger", "kitchen", "cafe", "tavern") with no
+edge of a word on one side, so that "Tonkotsuramen" or "Cheeseburger" would read. That reads them inside other words
+too, and a town's or a district's own name was read as what the business sells.
+
+**The fix.** The food words in `segmentOf` (FOOD_PLACE), the first screen's Restaurant chip (MEAL_WORDS) and the
+kind's restaurant fallback start or end at the edge of a word, or carry what may not follow them ("kitchen" not
+"Kitchener" or "kitchenware", "sushi" not "Sushil", "pizza" not "Pizzazz", "cafe" not "McAfee", "tavern" not
+"Tavernier"). A burger is its own word, the food it's made of ("Cheeseburger"), or a word for its place after it
+("Burgerladen"); a "Hamburger" is food except before a German firm's word; a German Bürger is a citizen. A sandwich
+panel is no sandwich. A business named for Hell's Kitchen, Oyster Bay, Diamond Bar or Bar Harbor with words of its own
+after it is read without the place's name (`placeNamesOut`), for food and for alcohol; the name alone stays what it
+says. Measured: 2 of the 81 still read as food, both in Sandwich, MA (below), all 52 food controls read as before (50
+food, and "Diners and drive-ins" and "Internetcafé" none, as before), and none of the 7,080 probe lines moved. Of the
+698 words in the repo's text that read as food, 13 no longer do, and none newly does.
+
+**Not fixed.** A town named for a food: Sandwich, MA ("Sandwich Plumbing"), Tea, SD and Coffeeville, MS. Kitchen
+fitters named "X Kitchens" stay restaurants, as "Kitchens" alone can be one. Many of the 81 now start no account at all,
+which is a separate gap (a name and a trade word: "Sacramento Electric", "Smith Dental", "Ferramenta", "Spedition",
+"Malerbetrieb"); they started none on the base either when read without the food word.
+
+**The guard.** `test:lessons` "food words: a shop named for a town or holding a food word inside another word ..." (79
+lines with their places, 68 failing before) and "food words: a ramen, sushi, pizza, burger, sandwich, boba or dessert
+place, one named for a town ... stay food places" (55 lines, with "Hamburger Hamlet", "Hamburger Mary's" and the place
+names alone).
+
+**Rules.**
+- A word list that reads a word inside other words is run over every word in the repo's own text, and over the place
+  names Placetta knows, before it ships.
+- A business's name is not what it sells: a word in the name of its town or district is read as the place.
+
 ## 2026-12-10: "Immigration lawyer in Chicago, IL" started no account
 
 **What happened.** A one-person practice is named by its profession and its field: "Math tutor", "Spanish translator",

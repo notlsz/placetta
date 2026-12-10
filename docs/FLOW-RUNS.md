@@ -490,6 +490,18 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: food words inside other words and place names
+
+Run for 81 businesses that serve no food, named for their town or district (Sacramento, Kitchener, Hell's Kitchen,
+Oyster Bay, Diamond Bar, Bar Harbor, Tavernier, Augsburg, Salzburg, Freiburg, Pittsburgh) or holding a food word inside
+another word ("Ferramenta", "Faturamento", "Sushil", "Pizzazz", "McAfee", "Bürger", "Sandwich panel"), and 52 food
+places as controls, in 17 places from Sacramento to Rome, São Paulo and Hamburg, with a scan of all 269,283 words in
+the repo's own text. 68 of the 81 read as restaurants; now 2 do (Sandwich, MA), all 52 controls read as before, 13 of
+698 scanned words no longer read as food and none newly does, and none of the 7,080 probe lines moved. Not fixed: towns
+named for a food (Sandwich, Tea, Coffeeville); "X Kitchens" fitters; and many of the 81 start no account at all, as a
+name before a trade word ("Sacramento Electric", "Smith Dental", "X Hardware", "X Events") or a bare German or Italian
+trade noun ("Spedition", "Malerbetrieb", "Umzüge", "Ferramenta") reads as no business, with or without the food word.
+
 ### 2026-12-10: trades named before their clients in other languages
 
 Run for trades, movers, security firms, installers and suppliers in Spanish, French, Italian, Portuguese and German (121

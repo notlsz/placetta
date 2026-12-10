@@ -4896,6 +4896,51 @@ forEvery("documents: an employer registration is about staff, the employer ident
   });
 }
 
+// 2026-12-10 (bug hunt): the food readers matched a food word inside other words and place names, so 68 of 81 shops
+// that serve no food read as restaurants: "Sacramento Plumbing" (ramen), "Kitchener Dental" and "Hell's Kitchen
+// Plumbing" (kitchen), "Oyster Bay Dental", "Ferramenta" (ramen), "Augsburger Malerbetrieb" and "Bürgerenergie"
+// (burger), "Sandwich panel supplier", "Sushil Dental Clinic", "McAfee reseller", and "Diamond Bar Plumbing" and
+// "Bar Harbor Gift Shop" sold alcohol too. Each got a food permit step, and a maker FDA's food facility registration.
+{
+  const FOOD_CHIP = new Set(["Restaurant", "Coffee", "Milk tea", "Bakery and desserts"]);
+  const NOT_FOOD: [string, string][] = [
+    ...["Sacramento Plumbing", "Sacramento Plumbing Co", "Sacramento Electric", "Sacramento Dental", "Sacramento hardware store", "Sacramento Roofing", "Sacramento Auto Repair",
+      "Sacramento Law Firm", "West Sacramento Movers", "Sacramento Cleaning Services", "Sacramento Hair Salon", "Sacramento Pet Grooming"].map(w => [w, "Sacramento, CA"] as [string, string]),
+    ...["Kitchener Plumbing", "Kitchener Electric", "Kitchener Dental"].flatMap(w => [[w, "Kitchener, ON"], [w, "Toronto, ON"]] as [string, string][]),
+    ...["Hell's Kitchen Plumbing", "Hells Kitchen Dental", "Hell's Kitchen Laundromat", "Hell's Kitchen Hair Salon"].map(w => [w, "New York, NY"] as [string, string]),
+    ["Oyster Bay Plumbing", "Oyster Bay, NY"], ["Oyster Bay Dental", "Oyster Bay, NY"], ["Oyster Bay Hardware", "Oyster Bay, NY"],
+    ["Diamond Bar Plumbing", "Diamond Bar, CA"], ["Diamond Bar Dental", "Diamond Bar, CA"], ["Diamond Bar Nail Salon", "Diamond Bar, CA"],
+    ["Bar Harbor Plumbing", "Bar Harbor, ME"], ["Bar Harbor Gift Shop", "Bar Harbor, ME"], ["Tavernier Plumbing", "Tavernier, FL"], ["Tavernier Dive Shop", "Tavernier, FL"],
+    ...["Sandwich panel supplier", "Sandwich panel manufacturer", "Sandwich panel installer", "Bobath therapy clinic", "Pizzazz Hair Salon", "Pizzazz Events", "McAfee reseller",
+      "Grille guard installer", "Grille repair shop", "Dinero Express money transfer"].map(w => [w, "Houston, TX"] as [string, string]),
+    ["Sushil Dental Clinic", "Edison, NJ"], ["Sushila Beauty Parlour", "Edison, NJ"],
+    ...["Ferramenta", "Ferramenta Rossi", "Negozio di ferramenta", "Addestramento cani", "Tesseramento sportivo"].flatMap(w => [[w, "Rome, Italy"], [w, "Milan, Italy"]] as [string, string][]),
+    ...["Loja de ferramentas", "Ferramentaria", "Encerramento de empresas", "Serviço de faturamento"].flatMap(w => [[w, "São Paulo, Brazil"], [w, "Lisbon, Portugal"]] as [string, string][]),
+    ["Service de desserte aéroport", "Paris, France"], ["Grillagiste", "Paris, France"], ["Pose de grillage", "Paris, France"],
+    ...["Hamburger Spedition", "Hamburger Malerbetrieb", "Hamburger Elektro GmbH", "Bürgerenergie Genossenschaft", "Bürgerbüro Service", "Bürger Service GmbH"].map(w => [w, "Hamburg, Germany"] as [string, string]),
+    ["Augsburger Malerbetrieb", "Augsburg, Germany"], ["Augsburger Elektro", "Augsburg, Germany"], ["Salzburger Reisebüro", "Salzburg, Austria"], ["Freiburger Umzüge", "Freiburg, Germany"],
+    ["Burgerzaken advies", "Amsterdam, Netherlands"], ["Pittsburgher Plumbing", "Pittsburgh, PA"], ["Gaithersburger Electric", "Gaithersburg, MD"], ["Casa de cambio Dinero Rápido", "Mexico City, Mexico"]];
+  forEvery("food words: a shop named for a town or holding a food word inside another word (Sacramento, Kitchener, Hell's Kitchen, Oyster Bay, Diamond Bar, Ferramenta, Augsburger, Bürger, a sandwich panel) is no food place, sells no alcohol and gets no food chip", NOT_FOOD, ([w, at]) => {
+    const line = `${w} in ${at}`, chip = readLine(line).sell;
+    const wrong = [segmentOf(w) === "restaurant" && "food", segmentOf(line) === "restaurant" && "food with its place", FOOD_CHIP.has(chip) && `chip ${chip}`, sellsAlcohol(w) && "alcohol", kindOf(w).food && `kind ${kindOf(w).key}`].filter(Boolean);
+    return !wrong.length || `${line}: ${wrong.join("; ")}`;
+  });
+  const FOOD: [string, string][] = [
+    ...["Ramen shop", "Ramen bar", "Sushi bar", "Sushi restaurant", "Pizza place", "Pizzeria", "Burger joint", "Hamburger stand", "Hamburger restaurant", "Hamburgers and fries",
+      "Hamburger Hamlet", "Hamburger Mary's", "Hamburger Heaven", "Cheeseburger restaurant", "Smashburger restaurant", "Veggie burger truck", "Boba shop", "Boba tea shop",
+      "Sandwich shop", "Sandwich bar", "Dessert shop", "Desserts café", "Soul food kitchen", "Grill house", "Bar and grille", "Diner", "Hot pot restaurant", "Korean BBQ",
+      "BBQ joint", "Tavern", "Bistro", "Oyster Bay", "Diamond Bar", "Hell's Kitchen", "Bar Harbor"].map(w => [w, "Houston, TX"] as [string, string]),
+    ["Sacramento Pizza", "Sacramento, CA"], ["Sacramento Burger Bar", "Sacramento, CA"], ["Hell's Kitchen Bar & Grill", "New York, NY"], ["Hell's Kitchen Diner", "New York, NY"],
+    ["Oyster Bay Seafood", "Oyster Bay, NY"], ["Oyster bar", "Oyster Bay, NY"], ["Diamond Bar Sushi", "Diamond Bar, CA"], ["Kitchener Ramen House", "Kitchener, ON"],
+    ["Burgerladen", "Hamburg, Germany"], ["Burgerbude", "Hamburg, Germany"], ["Burger Restaurant", "Hamburg, Germany"], ["Eiscafé", "Berlin, Germany"], ["Eetcafé", "Amsterdam, Netherlands"],
+    ["Hamburgueria", "São Paulo, Brazil"], ["Hamburgueria artesanal", "São Paulo, Brazil"], ["Pizzaria", "São Paulo, Brazil"], ["Sandwichería", "Buenos Aires, Argentina"],
+    ["Pizzeria Ferramenta", "Rome, Italy"], ["Ramen-ya", "Tokyo, Japan"], ["Grill", "Paris, France"]];
+  forEvery("food words: a ramen, sushi, pizza, burger, sandwich, boba or dessert place, one named for a town (Sacramento Pizza, Diamond Bar Sushi) and a place's name alone (Oyster Bay, Hell's Kitchen) stay food places", FOOD, ([w, at]) => {
+    const line = `${w} in ${at}`;
+    return (segmentOf(w) === "restaurant" && segmentOf(line) === "restaurant") || `${line}: ${segmentOf(w)}, with its place ${segmentOf(line)}`;
+  });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
