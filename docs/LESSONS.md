@@ -8905,6 +8905,35 @@ supplier stay the firm's).
 - A list of words that marks where a firm's clients begin is checked with every kind of firm before it, not only the
   services it was written for: trades, makers and suppliers too.
 - A test that reads part of a line (its last four words) reads the firm's own words as well.
+## 2026-12-10: "Guardería para perros" needed a child care licence
+
+**What happened.** The animal care push (6e107bc) read whom a business cares for from English words only ("for dogs",
+"Pet", "Cat"). The 18:40 bug hunt ran the same businesses as owners write them in other languages, in Chicago:
+"Guardería para perros", "Guardería canina", "Crèche pour chiens", "Creche para cães" and 강아지 유치원 still took a
+child care centre's licence; "Hotel para gatos", "Hotel para perros", "Hôtel pour chats", "Albergo per cani", "Hotel
+dla psów", 宠物酒店, 寵物旅館, ペットホテル and 애견호텔 a hotel's; "Peluquería canina" went on the SS-4 as a beauty salon;
+and "Hundepension", "Katzenhotel", "Hundetagesstätte", 狗狗日托, 宠物美容, 宠物寄养, ペットサロン, 애견미용, "Asilo per
+cani", "Гостиница для собак", "Ветклиника", "Khách sạn thú cưng" and "Phòng khám thú y" started no account.
+
+**Why.** The same mistake as the earlier word-list bugs this week: a reader written and measured in English, with the
+other languages the product reads left to the old trade words, which say what the service is and not whom it serves.
+
+**The fix.** src/forms/animals.ts reads the animals in Spanish, French, German (and its compounds, "Hundepension",
+"Tierheim"), Italian, Portuguese, Polish, Russian, Vietnamese, Chinese, Japanese and Korean, after "para", "pour",
+"für", "per", "dla", "для" or "cho", as an adjective ("canina", "félin", "veterinaria") or as the pet words of the
+CJK languages (宠物, 寵物, 狗狗, ペット, 애견, 반려동물, 강아지), not 热狗 (hot dog), 熊猫 (panda), 犬山 (Inuyama) or 猫空
+(Maokong); and a line that names people beside them ("y sus dueños", "per famiglie"), lets pets in (宠物友好, 애견동반,
+ペット可) or is a cafe or bar keeps its own trade. The care, medicine and resting place words gained the same languages.
+No lookbehind: the file ships to the app (Safari before 16.4). ペットクリニック stays no trade, as the trades-abroad check
+holds it.
+
+**The guard.** `test:lessons` "animal care in other languages: ..." (two properties: 31 lines in 11 languages start an
+account, take no licence for people and go on the SS-4 as pet care or a vet; 14 places for people that name pets keep
+their trade).
+
+**Rules.**
+- A reader that decides whom a business serves is written for every language the plan reads, not only the one its first
+  bug came in; its guard names lines in each.
 
 ## 2026-12-10: "Sklep spożywczy in Chicago, IL" started no account
 

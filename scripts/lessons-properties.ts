@@ -2801,6 +2801,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["Hire A Pro cleaning service", "Find A Way tutoring", "Recommend A Friend staffing agency"],
     k => { const s = readStart(`${k} in Chicago, IL`); return s?.what === k || `${k}: ${s ? s.what : "no account"}`; });
 }
+// Animal care in the other languages owners write in (bug hunt 2026-12-10 18:40, LESSONS ""Guardería para perros"
+// needed a child care licence"): 6e107bc read only English animal words, so the same businesses in Spanish, French,
+// German, Italian, Portuguese, Polish, Russian, Vietnamese, Chinese, Japanese and Korean still took a people's licence
+// or kind, or started no account.
+{
+  const people = ["childCare", "careHome", "homeCare", "lodging", "massage", "clinic", "funeral", "ambulance"];
+  forEvery("animal care in other languages: a daycare, hotel, salon or clinic for pets, in any language Placetta reads, starts an account, takes no people's licence and goes on the EIN form as pet care or a vet",
+    ["Guardería para perros", "Guardería canina", "Hotel para gatos", "Hotel para perros", "Peluquería canina", "Spa para perros", "Hundepension",
+      "Hundetagesstätte", "Katzenhotel", "Pension pour chiens", "Hôtel pour chats", "Crèche pour chiens", "Albergo per cani", "Asilo per cani",
+      "Hotel para cães", "Creche para cães", "Hotel dla psów", "Гостиница для собак", "Ветклиника", "Khách sạn thú cưng", "Phòng khám thú y",
+      "宠物酒店", "寵物旅館", "狗狗日托", "宠物美容", "宠物寄养", "ペットホテル", "ペットサロン", "애견호텔", "애견미용", "강아지 유치원"],
+    w => { if (!readStart(`${w} in Chicago, IL`)) return `${w}: no account`; const t = tradesOf(w).filter(k => people.includes(k)), k = kindOf(w).key;
+      return (!t.length && ["petcare", "vet"].includes(k)) || `${w}: ${t.join(",") || "no people's trade"} ${k}`; });
+  forEvery("animal care in other languages: a place for people that names pets keeps its own trade (a hotel for dogs and their owners, a pet friendly hotel, a panda or Inuyama hotel, a hot dog stand, a cat cafe)",
+    [["Hotel para perros y sus dueños", "lodging"], ["Hotel que admite perros", "lodging"], ["Hotel para amantes de los gatos", "lodging"],
+      ["Hotel per famiglie con cani", "lodging"], ["宠物友好酒店", "lodging"], ["애견동반 호텔", "lodging"], ["熊猫酒店", "lodging"], ["犬山ホテル", "lodging"],
+      ["猫空民宿", "lodging"], ["Hotel Gato Negro", "lodging"], ["Guardería infantil", "childCare"], ["热狗店", ""], ["猫カフェ", ""], ["Bar para perros", ""]] as const,
+    ([w, trade]) => { const t = tradesOf(w), k = kindOf(w).key; return ((!trade || t.includes(trade)) && k !== "petcare") || `${w}: ${t.join(",") || "no trade"} ${k}`; });
+}
 // Food stores in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Sklep spożywczy in
 // Chicago, IL" started no account"): a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in
 // Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian,
