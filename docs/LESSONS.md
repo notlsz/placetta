@@ -8007,8 +8007,9 @@ escaped. The rule that a new table starts in a file that packs was written twice
 the size test, which needs deno and so ran only in CI, after the push. And a red CI on main was left: the push was
 not watched to its end.
 
-**The fix.** The row moved, unchanged, to `src/forms/more-us.ts`, which packs: agent-run is 2,815 bytes under its
-line. That is no margin. Most of registry.ts's 59 rows can move the same way (open work in docs/FLOW-RUNS.md).
+**The fix.** The row moved, unchanged, to `src/forms/more-us.ts`, which packs: 2,986 bytes less. Another change the
+same evening packed Europe's form table, and together agent-run is 43 KB under its line. registry.ts's 59 rows can
+move the same way when the room is needed (open work in docs/FLOW-RUNS.md).
 
 **The guard.** `test:lessons` "size: no new form is written in registry.ts, which is built as code; a new row goes in
 a file that packs" counts the rows there; the count only falls.
