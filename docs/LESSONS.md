@@ -11514,3 +11514,23 @@ group from the first call, as before the push. English and Chinese requests stay
 **Rule.** A switch that decides from a request's words what Placetta offers or does is checked in Traditional Chinese
 and in the other languages Odelia answers in before it ships. When its words can't cover them, the unknown language gets
 the behaviour that was safe before the switch, not the narrowest one.
+## 2026-12-10: a filing the agency returned counted as a clean check, and could end Placetta's check of its form
+
+**What happened.** On Dec 10 a form's filings began to leave Placetta's check (the two-key period) after the team's
+last three checks of that form passed as they were (`20261210120000_two_key_graduates.sql`, `filer_review_due`; its
+twin `reviewDue` in `supabase/functions/file/logic.ts`). A check counted as clean when the team approved the filing with
+no take-over, whatever the agency did next. A form whose three approved filings included one the agency rejected, or
+asked more about (`needs_info`), left the check, and its next filings went out with no person looking.
+
+**Why.** "Clean" was read from Placetta's own log alone (`two_key_ok`, `take_over`), the record of the round as the
+team saw it, and never from the outcome the check was there to predict: the agency keeping the filing. The same
+mistake as the renewal "in hand" fix (a record from the wrong round taken for this one): a count built from what was
+recorded, not from what happened.
+
+**The guards.** `20261210130000_two_key_clean_means_kept.sql` counts a filing the agency rejected or asked more about
+as a check that wasn't clean, the same as a take-over, and `reviewDue` does the same with the filing's status.
+`supabase/tests/review_due.sql` (two new cases fail on the Dec 10 function) and `file/logic_test.ts`.
+
+**Rule.** When a count of successes decides that a check can stop, a success is the outcome the check protects (the
+agency kept it), never only that our own step finished (the team approved it). Read the outcome into the count, and
+treat an outcome that says the step missed something as a failure.

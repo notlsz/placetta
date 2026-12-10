@@ -738,4 +738,7 @@ Deno.test("Placetta's check ends after three clean checks in a row, and a take-o
   assertEquals(reviewDue(4, 10, [ok, ok, ok, took]), false, "three clean checks after a take-over graduate it");
   assertEquals(reviewDue(10, 10, [took]), false, "the cap still ends it");
   assertEquals(reviewDue(0, 0, []), false, "a cap of 0 means no check");
+  assertEquals(reviewDue(3, 10, [{ ...ok, status: "accepted" }, { ...ok, status: "submitted" }, { ...ok, status: "rejected" }]), true, "an approved filing the agency rejected isn't a clean check");
+  assertEquals(reviewDue(3, 10, [{ ...ok, status: "needs_info" }, ok, ok]), true, "nor one the agency asked more about");
+  assertEquals(reviewDue(4, 10, [{ ...ok, status: "accepted" }, ok, { ...ok, status: "submitted" }, { ...ok, status: "rejected" }]), false, "three kept checks after a returned one graduate it");
 });

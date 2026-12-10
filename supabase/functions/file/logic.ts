@@ -936,16 +936,20 @@ function wrap(s: string, width = 90): string[] {
 export const teamApproved = (f: Filing) => f.agent_log.some((e) => e.kind === "two_key_ok");
 
 /** A form leaves Placetta's check (the two-key period) after its first FILER_TWO_KEY self-filings, or sooner: once the
-    team's last TWO_KEY_CLEAN checks of it passed as they were (two_key_ok, no take_over). The founder, Dec 10: "cut ... as
+    team's last TWO_KEY_CLEAN checks of it passed as they were (two_key_ok, no take_over, and the agency didn't return it). The founder, Dec 10: "cut ... as
     ruthlessly as elon musk ... without breaking anything": three clean checks in a row say the form is filled and sent
     right; the machine's own check (the agency's review page against what the owner approved, the read-back of a filled
     PDF) runs on every filing either way, and a take-over among the last three keeps the form in Placetta's check.
     recent: this form's filings, newest first. The SQL twin is public.filer_review_due (the filing worker's copy). */
 export const TWO_KEY_CLEAN = 3;
-export function reviewDue(selfFiled: number, cap: number, recent: Pick<Filing, "agent_log">[]): boolean {
+type Checked = Pick<Filing, "agent_log"> & { status?: string };
+/** A check the agency then refused (returned it, or asked for more) missed something, so it isn't clean
+    (20261210130000_two_key_clean_means_kept.sql; docs/LESSONS.md, "a clean check is one the agency kept"). */
+const AGENCY_REFUSED = new Set(["rejected", "needs_info"]);
+export function reviewDue(selfFiled: number, cap: number, recent: Checked[]): boolean {
   if (selfFiled >= cap) return false;
   const last = recent.filter((f) => f.agent_log.some((e) => e.kind === "two_key_ok" || e.kind === "take_over")).slice(0, TWO_KEY_CLEAN);
-  const clean = (f: Pick<Filing, "agent_log">) => f.agent_log.some((e) => e.kind === "two_key_ok") && !f.agent_log.some((e) => e.kind === "take_over");
+  const clean = (f: Checked) => f.agent_log.some((e) => e.kind === "two_key_ok") && !f.agent_log.some((e) => e.kind === "take_over") && !AGENCY_REFUSED.has(f.status ?? "");
   return !(last.length === TWO_KEY_CLEAN && last.every(clean));
 }
 
