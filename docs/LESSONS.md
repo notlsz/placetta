@@ -8582,6 +8582,37 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: an Envíos de dinero, a Casa de cambio or Денежные переводы got no money licence, and "Money transfer service" started no account
+
+**What happened.** A business that sends money, changes currency or cashes cheques gets FinCEN's money services business
+registration (Form 107) and the place's licence to operate: New York's money transmitter licence (DFS), a row naming the
+state's financial regulator elsewhere in the US, Hong Kong's money service operator licence, a row naming another
+country's regulator. It got them only when its name was in English or Chinese. Of 91 such names in the languages
+Placetta speaks ("Envíos de dinero", "Casa de cambio", "Remessas para o Brasil", "Transfert d'argent", "Geldtransfer",
+"Wechselstube", "Kantor wymiany walut", "Денежные переводы", "Döviz bürosu", "صرافة", "मनी ट्रांसफर", "Chuyển tiền",
+"รับแลกเงิน", "Pengiriman uang", "Pera padala", "해외송금", "両替所", "外幣兌換"), 90 got none, in Los Angeles, Brooklyn,
+Houston, Hong Kong and Mexico City. And 87 of their first lines ("X in Los Angeles, CA") started no account, nor did
+"Money transfer service", "Remittance center", "Currency exchange", "Check cashing", "Bureau de change" or "汇款公司".
+
+**Why.** The money words were one English pattern with a few Chinese words (`MONEY`), written before Placetta spoke 35
+languages. The first line took only words for a shop or a place of business ("shop", "agency", "tienda"), and a money
+business names neither: it names what it does.
+
+**The fix.** `MONEY_WORDS` (src/forms/sectors.ts) holds the money words of every language Placetta speaks, read on
+`careFold`, each beside its word for money or currency; `moneyShop` reads it with `MONEY`, and both the plan
+(`sectorNeeds`) and the first line (src/plan/line.ts) use it.
+
+**Rules.**
+- A money business's word is a shipping, change or swap word in most languages: a remesa is also a shipment, a cambio an
+  oil or tyre change (and a câmbio a gearbox), a kantor an office in Indonesian, a transfer an airport ride, an обмен a
+  swap of books or flats, a حوالة a shipping bill, a صراف آلي a cash machine. Read it only beside the word for money or
+  currency (envío de dinero, casa de cambio, kantor wymiany walut, обмен валют, تحويل أموال), and keep the controls in the
+  same languages.
+- A word that is also a name or a tool needs the word for the office or the service beside it: "Hawala Grill" is a
+  restaurant (hawala office), a 환전 수수료 계산기 a fee calculator (환전소), a 国際送金比較サイト a comparison site.
+- A business that names what it does, not where it does it, is still a business: the first line reads the same words
+  the plan reads, so a line the plan understands is never one that starts no account.
+
 ## 2026-12-10: a Taller mecánico, an Autowerkstatt or an Автосервис got no repair registration, and a repair school got one
 
 **What happened.** An auto repair shop gets its state's repair registration: California's Automotive Repair Dealer

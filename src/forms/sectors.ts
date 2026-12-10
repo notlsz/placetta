@@ -119,6 +119,32 @@ export const PLANT = /\bfactory\b|\bfactories\b|\bproduction facility\b|\bmanufa
 const OFFICE = /\b(office|startup|software|saas|tech(nology)? (company|office|startup)|game studio|gaming studio|video games?|r ?& ?d center|ai (company|lab))\b|科技公司|初创公司|初创企业|人工智能|软件|游戏工作室|办公室|研发中心/i;
 /** Sends money, changes currency or cashes cheques: a remittance shop, a money transfer service, a currency exchange. */
 export const MONEY = /\bmoney (transfer|transmi(t|tt?er|ssion)|services?|exchange|changer|remittance)s?\b|\bremittance\b|\bcurrency exchange\b|\bforeign exchange (bureau|office|shop)\b|\bbureau de change\b|\bche(ck|que) cashing\b|汇款|匯款|货币兑换|貨幣兌換|找换|找換|兑换店|兌換店|金钱服务|金錢服務/i;
+/** The same, in the other languages Placetta speaks (read on careFold): an envío de dinero or casa de cambio, a remessa,
+ *  a transfert d'argent, a cambiavalute, a Geldtransfer or Wechselstube, a wisselkantoor, a kantor wymiany walut, денежные
+ *  переводы or обмен валют, a döviz bürosu, an ανταλλακτήριο, a صرافة or تحويل أموال, a صرافی, a मनी ट्रांसफर, a dịch vụ
+ *  chuyển tiền, a รับแลกเงิน, a pengiriman uang, a pera padala, a kutuma pesa, a የገንዘብ ማስተላለፊያ, a 해외송금 or 환전소, a
+ *  両替所, a 侨汇, a xawaalad or hawala office, a חלפן. Each needs the money word beside it: a cambio de aceite is an oil change,
+ *  a câmbio automático a gearbox, a kantor pos a post office, an обмен квартир a flat swap, a صراف آلي a cash machine.
+ *  Until 2026-12-10 only English and Chinese, so none of 90 such shops got FinCEN's registration or a state's licence. */
+export const MONEY_WORDS = new RegExp([
+  // Spanish and Portuguese
+  String.raw`\benvios? de (?:dinero|dinheiro|remesas)\b|\bremesas\b(?! de (?!dinero|dolares))|\bremessas? (?:de dinheiro|internaciona\w*|para o)\b|\bcasas? de cambio\b|\bagencias? de cambio\b|\bcambio (?:de (?:divisas|monedas?|moedas?|dolares|cheques)|e turismo)\b|\btransferencias? de (?:dinero|dinheiro)\b|\bgiros? de dinero\b`,
+  // French, Italian, German, Dutch, Polish
+  String.raw`|\btransferts? d['’]argent\b|\benvois? d['’]argent\b|\bchange de devises\b|\b(?:agences?|comptoirs?) de change\b|\btrasferiment[oi] di denaro\b|\binvio (?:di )?denaro\b|\bcambiavalute\b|\bcambio valut[ae]\b`,
+  String.raw`|\bgeld(?:transfers?|wechsel\w*|uberweisung\w*|wissel\w*)\b|\bwechselstuben?\b|\bwisselkanto(?:or|ren)\b|\bkantor\w* (?:wymiany|walut)\w*|\bwymiana walut\b|\bprzekaz\w* pienie\w*`,
+  // Russian, Ukrainian, Turkish, Greek
+  String.raw`|денежн\S* перевод|обмен\S* валют|обменн\S* пункт|пункт\S* обмена валют|грошов\S* переказ|обмін\S* валют|обмінн\S* пункт|\bdoviz (?:burosu|ofisi|alim|bozdurma)\w*|\bpara (?:transferi|gonderme|gonderimi)\b|ανταλλακτηρι\S*(?: συναλλαγματ\S*)?|μεταφορ\S* χρηματ|εμβασματ`,
+  // Arabic, Persian, Urdu, Hebrew, Indian scripts
+  String.raw`|صراف[ةه]|صرافی|تحويل (?:ال)?(?:أموال|اموال|نقود|عملات)|حوالات (?:مالية|نقدية)|حوالة مالية|انتقال (?:پول|ارز|وجه)|حواله (?:ارزی|پول)|منی ٹرانسفر|کرنسی ایکسچینج|חלפן|חלפנות|העברת כספים|המרת (?:מטבע|מט"ח)`,
+  String.raw`|${IN}(?:मनी ट्रांसफर|मनी एक्सचेंज|मुद्रा विनिमय|पैसे भेजने|মানি ট্রান্সফার|টাকা পাঠানো|মুদ্রা বিনিময়)`,
+  // Vietnamese, Thai, Indonesian and Malay, Filipino, Swahili, Amharic, Somali, Haitian Creole
+  String.raw`|\bchuyen tien\b|\bdoi (?:tien|ngoai te)\b|\bgui tien ve\b|แลกเงิน|แลกเปลี่ยนเงินตรา|โอนเงิน|\b(?:pengiriman|transfer|kiriman) (?:uang|wang)\b|\bpenukaran (?:uang|wang|valuta asing|valas)\b|\bpengurup wang\b|\bvaluta asing\b`,
+  String.raw`|\bpera padala\b|\bpadala (?:center|centre)s?\b|\bpalitan ng (?:pera|dolyar)\b|\bkutuma (?:pesa|fedha)\b|\b(?:ubadilishaji|kubadilisha) (?:fedha|pesa)\b|የገንዘብ ማስተላለፊያ|የውጭ ምንዛሪ|\bxawaala\w*|\bxawilaad\w*|\bhawala (?:services?|offices?|agents?|transfers?)\b|\bhawaladars?\b|\btransfe lajan\b|\bvoye lajan\b`,
+  // Korean, Japanese, Chinese (folded: 匯兌 reads 汇兑, 外幣兌換 reads 外币兑換)
+  String.raw`|환전(?:소|센터|업| ?서비스)|해외 ?송금|국제 ?송금|송금 ?(?:서비스|센터|대행)|両替(?:所|商)|外[货貨]両替|(?:海外|国[际際])送金(?!比[较較])|送金サービス|换汇|外币兑[换換]|汇兑|侨汇`,
+].join(""), "i");
+/** Sends money, changes currency or cashes cheques, named in any language Placetta speaks. */
+export const moneyShop = (what: string): boolean => MONEY.test(what || "") || MONEY_WORDS.test(careFold(what));
 
 /** Sells e-cigarettes, vapes or e-liquid: a vape shop, a vapor lounge, an e-cigarette store, a smoke shop (which sells both).
  *  Not a vapor barrier, vapor blasting or a vapor recovery system. */
@@ -174,6 +200,6 @@ export function smokes(what: string): { tobacco: boolean; vapes: boolean } {
 export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices" | "tobacco" | "vapes" | TradeKey> {
   // the sector a firm serves isn't its own: "Nail salon consulting", "Auto repair shop accounting" (servedOut)
   const w = servedOut(what || ""), sm = smokes(w);
-  return { ...tradeNeeds(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
+  return { ...tradeNeeds(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(moneyShop(w) ? { moneyServices: true } : {}),
     ...(MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w)) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !careSalon(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

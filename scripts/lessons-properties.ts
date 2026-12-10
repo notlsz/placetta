@@ -39,7 +39,7 @@ import { toldOf } from "../src/notice";
 import SIGN from "../src/forms/filingSign.json";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
 import { simp } from "../src/zhFold";
-import { smokes } from "../src/forms/sectors";
+import { sectorNeeds, smokes } from "../src/forms/sectors";
 import { idNumber, carriesIdentifier } from "../src/guard";
 import { houseCheck } from "../src/autonomy";
 import { asksFromText } from "../src/askParse";
@@ -2818,6 +2818,53 @@ forEvery("documents: an employer registration is about staff, the employer ident
     POS, w => { const got = ids(w); return (segmentOf(w) === "restaurant" && /^(bar|restaurant)$/.test(kindOf(w)?.key ?? "") && got.includes("pv-tx-tabc") && got.includes("pv-hou-food-dealer")) || read(w); });
   forEvery("bars: gold, steel, pull-up, lemon or granola bars, a juice or nail bar, a golf club, a nightclub promoter, 网吧 and バーベキュー pour no alcohol and are no drinking place",
     CTL, w => { const got = ids(w); return (!sellsAlcohol(w) && !got.includes("pv-tx-tabc") && !got.includes("pv-g-alcohol") && kindOf(w)?.key !== "bar") || read(w); });
+}
+
+// 2026-12-10 (bug hunt): a business that sends money, changes currency or cashes cheques got FinCEN's money services
+// business registration and the state's money transmitter licence (New York's DFS licence, Hong Kong's money service
+// operator licence, another country's regulator) by its English and Chinese names only. An Envíos de dinero, a Casa de
+// cambio, a Remessas para o Brasil, a Transfert d'argent, a Geldtransfer, a Kantor wymiany walut, Денежные переводы, a
+// Döviz bürosu, a صرافة, a मनी ट्रांसफर, a Chuyển tiền, a รับแลกเงิน, a Pengiriman uang, a Pera padala, a 해외송금, a
+// 両替所 or a 侨汇 got none (90 of these 91), and none of them, nor "Money transfer service", "Remittance center",
+// "Currency exchange" or "Check cashing" in English, started an account from the first line. Now the money words of
+// every language Placetta speaks are in MONEY_WORDS, read on careFold's line, each beside its money word so a cambio de
+// aceite, a câmbio automático, a kantor pos or an обмен квартир is none (src/forms/sectors.ts), and the first line reads
+// them (src/plan/line.ts)
+{
+  const MONEY = [
+    "Envíos de dinero", "Envío de dinero a México", "Envios de Dinero La Guadalupana", "Casa de cambio", "Casa de Cambio La Esperanza", "Remesas Guatemala", "Agencia de remesas", "Transferencias de dinero", "Cambio de cheques", "Cambio de divisas",
+    "Multiservicios envíos de dinero", "Remessas para o Brasil", "Casa de câmbio", "Envio de dinheiro", "Transferência de dinheiro", "Câmbio e turismo", "Transfert d'argent", "Envoi d'argent", "Agence de transfert d'argent", "Change de devises",
+    "Bureau de change Paris", "Trasferimento di denaro", "Invio di denaro", "Cambiavalute", "Agenzia cambio valuta", "Geldtransfer", "Wechselstube", "Geldwechsel", "Geldwechselstube", "Geldüberweisungen",
+    "Wisselkantoor", "Geldwisselkantoor", "Kantor wymiany walut", "Przekazy pieniężne", "Денежные переводы", "Обмен валют", "Пункт обмена валюты", "Обменный пункт", "Грошові перекази", "Обмін валют",
+    "Döviz bürosu", "Para transferi", "Ανταλλακτήριο συναλλάγματος", "Μεταφορά χρημάτων", "صرافة", "تحويل أموال", "تحويل الأموال", "حوالات مالية", "صرافة وتحويل", "صرافی",
+    "انتقال پول", "मनी ट्रांसफर", "मुद्रा विनिमय", "টাকা পাঠানো", "মানি ট্রান্সফার", "منی ٹرانسفر", "Chuyển tiền", "Chuyển tiền về Việt Nam", "Đổi tiền", "Đổi ngoại tệ",
+    "รับแลกเงิน", "แลกเปลี่ยนเงินตรา", "โอนเงินต่างประเทศ", "Pengiriman uang", "Penukaran uang", "Pengurup wang", "Kiriman wang", "Padala center", "Pera padala", "Palitan ng pera",
+    "Kutuma pesa", "Ubadilishaji fedha", "የገንዘብ ማስተላለፊያ", "የውጭ ምንዛሪ", "해외송금", "송금 서비스", "환전소", "両替所", "海外送金", "外貨両替",
+    "换汇", "外币兑换", "外幣兌換", "匯兌", "侨汇", "Xawaalad", "Hawala office", "חלפן כספים", "העברת כספים", "Transfè lajan",
+    "Voye lajan"];
+  const EN = ["Money transfer service", "Remittance center", "Currency exchange", "Check cashing", "Bureau de change", "汇款公司"];
+  const NOT = [
+    "Cambio de aceite", "Cambio de llantas", "Casa de Campo", "Envíos a domicilio", "Paquetería", "Envíos y paquetería", "Cambios y arreglos de ropa", "Transferencia de calor", "Câmbio automático", "Oficina de câmbio automático",
+    "Remessa de encomendas", "Cambio gomme", "Cambio olio", "Kantor pos", "Kantor notaris", "Kantor", "Obmen knigami", "Обмен книгами", "Обмен квартир", "Обменный фонд",
+    "Change management consulting", "Exchange student agency", "Book exchange", "The Phone Exchange", "Stock Exchange Bar", "Corn Exchange", "Heat transfer printing", "Money Tree Salon", "Transfer station", "Change machine sales",
+    "両替機販売", "积分兑换", "Döviz kuru danışmanlık", "Havale kapı", "Tiệm vàng Kim Hưng", "Gửi xe", "Chuyển nhà", "Đổi trả hàng", "Padala express parcels", "LBC padala",
+    "Palitan ng gulong", "Penukaran barang", "Pengiriman barang", "Kiriman pos", "Envoi de colis", "Transfert aéroport", "Transferimento aeroporto", "Flughafentransfer", "Geldautomaten Service", "Wechselrichter",
+    "Wechselstrom Elektrik", "تحويل الصور", "صراف آلي", "انتقال بار", "Mudra yoga studio", "विनिमय योग", "Wisselstukken", "Geldbeugel Shop", "Change Coffee", "Remedy Bar",
+    "Remesas de productos agrícolas", "Casa del Cambio Climático", "Cambio de imagen salón", "Cambio de look barbería", "Envío de flores", "Transferencia de tecnología consultoría", "Geldbörsen Shop", "Wechselbad Spa", "Geldanlage Beratung", "Wisselgeld bakkerij",
+    "Kantor Hukum Jakarta", "Kantor akuntan", "Обмен опытом клуб", "Пункт выдачи заказов", "Döviz kuru app", "Para transferir archivos", "Ανταλλακτικά αυτοκινήτων", "حوالات الشحن", "مكتب تحويل الملفات", "Chuyển phát nhanh",
+    "Đổi mới sáng tạo", "โอนรถ", "แลกของรางวัล", "Transfer bandara", "Kiriman kilat", "Padala cargo", "Kutuma vifurushi", "환전 수수료 계산기", "송금", "両替機",
+    "国際送金比較サイト", "汇兑损益咨询", "Hawaii shave ice", "Hawala Grill"];
+  const ids = (w: string, at = "Los Angeles, CA") => previewPlan(w, at, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string, at = "Los Angeles, CA") => `${w} in ${at}: ${ids(w, at).filter(id => /fincen|money|dfs/.test(id)).join(",") || "no money licence"}`;
+  forEvery("money services everywhere: a money transfer, remittance or currency exchange shop named in any language Placetta speaks gets FinCEN's money services business registration and the state's money transmitter licence in Los Angeles",
+    MONEY, w => (ids(w).includes("pv-fincen-msb") && ids(w).includes("pv-g-money-transmitter")) || read(w));
+  forEvery("money services everywhere: the same shops get New York's money transmitter licence in Brooklyn, Hong Kong's money service operator licence there and a money services licence row in Mexico City",
+    MONEY, w => (ids(w, "Brooklyn, NY").includes("pv-ny-dfs-money-transmitter") && ids(w, "Hong Kong").includes("pv-hk-ced-money-service-operator") && ids(w, "Mexico City, Mexico").includes("pv-g-money-services"))
+      || `${read(w, "Brooklyn, NY")}; ${read(w, "Hong Kong")}; ${read(w, "Mexico City, Mexico")}`);
+  forEvery("money services everywhere: a money business named in any language Placetta speaks, English and Chinese too, then \"in Los Angeles, CA\", starts an account there under the name as written",
+    [...EN, ...MONEY], w => { const r = readStart(`${w} in Los Angeles, CA`); return (r?.city === "Los Angeles" && r?.state === "CA" && r.what === w) || `${w} in Los Angeles, CA: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("money services everywhere: an oil, tyre or look change, a gearbox, a parcel, flower or airport transfer, a post or law office, a book, flat or points swap, a stock or corn exchange, a cash machine or a comparison site is no money business",
+    NOT, w => (!ids(w).includes("pv-fincen-msb") && !sectorNeeds(w).moneyServices) || read(w));
 }
 
 // 2026-12-10 (bug hunt): an auto repair shop got the state's repair registration (California's Bureau of Automotive

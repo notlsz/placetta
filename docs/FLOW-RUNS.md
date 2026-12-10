@@ -383,6 +383,26 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a money transfer or currency exchange shop in any language gets its money licences, and its first line starts an account
+
+Run for 91 names of a business that sends money, changes currency or cashes cheques, in the languages Placetta speaks,
+in Los Angeles, Brooklyn, Houston, Hong Kong and Mexico City: 90 got neither FinCEN's money services business
+registration nor the place's licence (a state money transmitter licence, New York's DFS licence, Hong Kong's money service
+operator licence, another country's regulator), and 87 of their first lines ("X in Los Angeles, CA") started no account,
+nor did any of six in English or Chinese ("Money transfer service", "Remittance center", "Currency exchange", "Check
+cashing", "Bureau de change", "汇款公司"). Now `MONEY_WORDS` holds the money words of every language Placetta speaks, read
+on `careFold` beside the word for money or currency (`moneyShop`), and the first line reads the same words. Measured: 91
+of 91 get FinCEN's registration and the licence row at all five places, and 97 of 97 first lines start an account under
+the name as written; the 94 controls (an oil, tyre or look change, a câmbio automático, a parcel, flower, airport or heat
+transfer, a kantor pos or kantor notaris, an обмен книгами or квартир, a book, phone, stock or corn exchange, a change
+machine, a صراف آلي, a gold shop, Hawala Grill, a fee calculator, a comparison site) get none. Of the 744 kinds at 12
+cities (17,856 plans) none changes, nor do the 744 kinds' codes, the 6,241 generated lines or the 26,784 first lines.
+Tested: the 18 suites, `test:lessons` (four new properties; 273 of their 373 cases fail before the fix), the prevention
+cases (22) and the jurisdiction sweep. Noted, not fixed: a money transfer shop is a retail store on its forms, so it gets
+California's seller's permit and no industry code (money transmission is 522390), though a shop that only sends money
+sells nothing taxable; and a line longer than six words ("Dịch vụ chuyển tiền về Việt Nam in Los Angeles, CA") starts
+no account, as for any business.
+
 ### 2026-12-10: an auto repair shop in any language gets its state's repair registration, and a repair school none
 
 Run for 75 names of an auto repair or body shop in the languages Placetta speaks, in Los Angeles, Brooklyn and Miami: 67
