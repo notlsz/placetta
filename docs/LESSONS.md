@@ -9029,5 +9029,11 @@ catalog keeps text up to 1,500 characters and reads lowercase answer pieces; a p
 first. `scripts/i18n-live-check.mjs` measures each language on the live pages (share of English translated, wrong
 script, sideways, direction) and lists what's left.
 
+Warming all 32 languages then showed Amharic and Bengali stuck at the same 300 keys: a batch of 60 of the privacy
+policy's paragraphs, in a script that takes several times the tokens, ran past the answer's limit, the JSON was cut
+off and the whole batch was lost. Batches are now held to a length of English (2,500 characters for a language in its
+own script, 6,000 for one in Latin letters), the answer may be twice as long, and a batch that comes back unreadable is
+split in half and tried again.
+
 **Rule.** The live check lists the English left on each page; a line left is read and its cause fixed, never averaged
-away into a percentage.
+away into a percentage. A model's batch is sized by what it holds, not by a count.
