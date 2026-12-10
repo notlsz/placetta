@@ -383,6 +383,28 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a factory in any language takes the plant's path and its first line starts an account, and a factory outlet is a store
+
+Run for 78 names of a factory in the languages Placetta speaks, in Los Angeles, Houston and Atlanta: 76 got none of the
+plant's filings (South Coast AQMD's permit to operate and California's industrial stormwater permit, Texas's multi-sector
+stormwater permit, Georgia's air permit and industrial stormwater permit), and 74 of their first lines ("X in Los
+Angeles, CA") started no account; of 33 controls, a "Factory outlet", a "Nike factory store", "Factory direct
+mattresses", a "Furniture factory outlet" and a 工厂直销店 got the air and stormwater permits, and a 汽车修理工厂 got them
+in place of California's Automotive Repair Dealer registration. Now `FACTORY_WORDS` holds the factory words of every
+language Placetta speaks, read on `careFold`, `FACTORY_STORE` the words for a store that sells a factory's goods, and
+`factorySite` reads a factory word with no store word and no repair shop (`autoShop`); the plan, the plan's path
+(`segmentOf`) and the first line read them. Measured: 78 of 78 take the plant's path and get the plant's filings at all
+three places, and 78 of 78 first lines start an account under the name as written; the 33 controls (stores of a
+factory's goods in ten languages, plant nurseries, a fabric store, a Xưởng sửa xe, a 自動車整備工場, a 汽车修理工厂, an
+Авторемонтный завод, a 자동차 정비공장, a Kilang Café, an Usinage Café) get none, and the four repair shops keep their
+registration. Of the 744 kinds at 12 cities (17,856 plans) none changes, nor do the 744 kinds' codes, the 6,241
+generated lines or the 26,784 first lines. Tested: the 18 suites, `test:lessons` (four new properties; 232 of their 267
+cases fail before the fix), the prevention cases (22) and the jurisdiction sweep. Noted, not fixed: a factory, in English
+too ("Clothing factory", "Garment factory"), is a retail store on its forms (SS-4 line 16 says Retail, no industry code),
+and a "Furniture factory" is a furniture store (449110); "服装厂", "Machine shop" and "Metal fabrication plant" in
+English and Chinese take no plant's path; "Plastics manufacturer in Los Angeles, CA" starts no account; and "Factory Records
+shop" (a record store) takes the plant's path from the English word.
+
 ### 2026-12-10: a money transfer or currency exchange shop in any language gets its money licences, and its first line starts an account
 
 Run for 91 names of a business that sends money, changes currency or cashes cheques, in the languages Placetta speaks,

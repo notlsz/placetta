@@ -8582,6 +8582,38 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: a Fábrica de muebles, a Möbelfabrik or a 가구 공장 got no air or stormwater permit, and a "Factory outlet" got both
+
+**What happened.** A factory takes the plant's path: South Coast AQMD's permit to operate and California's industrial
+stormwater permit in Los Angeles, Texas's multi-sector stormwater permit in Houston, Georgia's air permit and industrial
+stormwater permit in Atlanta. It took it only when its name was in English or Simplified Chinese. Of 78 factories named
+in the languages Placetta speaks ("Fábrica de muebles", "Maquiladora", "Fábrica de móveis", "Usine textile", "Fabbrica di
+scarpe", "Möbelfabrik", "Fabryka mebli", "Швейная фабрика", "Mobilya fabrikası", "مصنع ملابس", "कपड़ा कारखाना", "Nhà máy
+may mặc", "โรงงานเสื้อผ้า", "Pabrik garmen", "縫製工場", "가구 공장"), 76 got none of them at the three places, and 74 of
+their first lines ("X in Los Angeles, CA") started no account. And six businesses that are no factory got the air and
+stormwater permits: a "Factory outlet", a "Nike factory store", "Factory direct mattresses", a "Furniture factory outlet"
+and a 工厂直销店 (stores that sell what a factory made), and a 汽车修理工厂 (a car repair shop), which lost California's
+Automotive Repair Dealer registration to them.
+
+**Why.** The factory words were English and Chinese ("factory", "manufacturer", 工厂, 制造), written before Placetta spoke
+35 languages, and they read "factory" wherever it stood, so a factory outlet was a factory. Chinese and Japanese name a
+repair shop 修理工厂 or 整備工場, with the factory word in it.
+
+**The fix.** `FACTORY_WORDS` (src/forms/sectors.ts) holds the factory words of every language Placetta speaks, read on
+`careFold`; `FACTORY_STORE` holds the words for a store that sells a factory's goods ("factory outlet", "tienda de
+fábrica", "Fabrikverkauf", "magasin d'usine", "厂家直销", "アウトレット"), and `factorySite` is a factory word with no store
+word and no repair shop (`autoShop`). The plan (`sectorNeeds`), the plan's path (`segmentOf`, src/forms/registry.ts) and
+the first line (src/plan/line.ts) read them.
+
+**Rules.**
+- A factory word is also a store word: an outlet, a factory store, factory-direct prices, a Fabrikverkauf sell what a
+  factory made and need a store's permits, not a plant's. Read the store words with the factory words, in every
+  language, and keep the controls in the same languages.
+- A factory word inside another trade's name is that trade: a 修理工厂, a 整備工場, a 정비공장, an авторемонтный завод and
+  a xưởng sửa xe repair cars, a plant nursery grows plants, a "kilang" café is a café. Read the trade first.
+- A word that names a business by what it makes ("Möbelfabrik", "Швейный цех", "Konveksi") is a factory though it
+  has no separate word for "factory": it takes the plant's path as "furniture factory" does.
+
 ## 2026-12-10: an Envíos de dinero, a Casa de cambio or Денежные переводы got no money licence, and "Money transfer service" started no account
 
 **What happened.** A business that sends money, changes currency or cashes cheques gets FinCEN's money services business

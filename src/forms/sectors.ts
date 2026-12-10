@@ -116,6 +116,32 @@ const MANUFACTURES = /\bmanufactur(er|ers|ing)\b|\bfactory\b|\bproduction facili
 /** A plant, not a brand: "furniture manufacturer" is often a brand that contracts its production, a "furniture factory"
     has spray booths and a finishing line (until Dec 8 it got none of a factory's air or stormwater filings). */
 export const PLANT = /\bfactory\b|\bfactories\b|\bproduction facility\b|\bmanufacturing (plant|facility|site)\b|\bplant\b|\bmill\b|工厂|生产基地|生产工厂/i;
+/** A factory or production plant, in the other languages Placetta speaks (read folded, careFold's line or segmentOf's): a
+ *  fábrica, a planta de producción, a maquiladora, an usine, a fabbrica, a Möbelfabrik, a fabriek, a tehdas, a fabryka, a
+ *  фабрика or завод, a fabrika or imalathane, an εργοστάσιο, a مصنع, a کارخانه, a מפעל, a कारखाना or फैक्ट्री, a nhà máy or
+ *  xưởng may, a โรงงาน, a pabrik or kilang, a kiwanda, a ፋብሪካ, a 工場, a 공장. A planta alone is a plant that grows, a
+ *  xưởng alone any workshop (a xưởng sửa xe repairs cars), a цех a bakery's kitchen as often as a plant's floor, and a
+ *  自動車整備工場 or a 정비공장 repairs cars (autoShop). Until
+ *  2026-12-10 only English and Chinese, so a Fábrica de muebles in Los Angeles got none of a factory's air and stormwater
+ *  filings. */
+export const FACTORY_WORDS = new RegExp([
+  String.raw`\bfabricas?\b|\bplantas? (?:de (?:produccion|procesamiento|fabricacion|manufactura|ensamblaje|ensamble)|industrial\w*|manufacturera\w*|procesadora\w*)\b|\bmaquiladoras?\b`,
+  String.raw`|\busines?\b|\batelier de fabrication\b|\bunites? de production\b|\bsites? de production\b|\bfabbrich?[ae]\b|\bstabiliment[oi] (?:produttiv[oi]|industrial[ei])\b|\bmanifattur[ae]\b`,
+  String.raw`|fabrik(?:en)?\b|fabriek(?:en)?\b|fabrikk(?:en)?\b|tehdas\b|\bproduktionsstatt\w*|\bproduktionswerk\w*|\bfertigungs(?:betrieb|werk|statt)\w*|\bfabry[kc]\w*|\bzak[lł]ad\w* produkcyjn\w*|\bwytworni\w*`,
+  String.raw`|\bfabrika|\bimalathane\w*|\bimalat (?:atolye|fabrika|tesis)\S*|\buretim tesis\S*`,
+  String.raw`|фабрик|завод(?:а|ы|ов|ом)?(?![а-яёіїє])|производственн\S* (?:цех|площадк|предприяти|комплекс)|(?:швейн|мебельн|столярн)\S* (?:цех|производств)|виробнич\S* (?:цех|підприємств)|εργοστασι|βιοτεχνι`,
+  String.raw`|مصنع|مصانع|کارخانه|کارخانہ|کارگاه تولیدی|فیکٹری|מפעל`,
+  String.raw`|${IN}(?:कारखाना|कारखाने|फैक्ट्री|फ़ैक्टरी|फैक्टरी|কারখানা|ফ্যাক্টরি|કારખાનું|કારખાના|ફેક્ટરી|தொழிற்சாலை|ஃபேக்டரி|కర్మాగారం|ఫ్యాక్టరీ|ಕಾರ್ಖಾನೆ|ಫ್ಯಾಕ್ಟರಿ|ഫാക്ടറി)`,
+  String.raw`|\bnha may\b|\bxuong (?:san xuat|may|det|go|che bien)\b|โรงงาน|\bpabri(?:k|ka)\b|\bkilang\b|\bkonveksi\b|\bkiwanda\b|\bviwanda\b|ፋብሪካ`,
+  String.raw`|(?<!整[备備]|修理|[维維]修)工[场場厂廠]|制造(?:所|厂|业|商)|(?<!정비 ?)공장|제조 ?(?:업체|회사|공장|시설)`,
+].join(""), "i");
+/** A store that sells what a factory made, which is no factory: a factory outlet or store, "factory direct" prices, a
+ *  tienda or outlet de fábrica, a Fabrikverkauf, a magasin d'usine, a spaccio aziendale, a fabrika satış mağazası, a 工厂店
+ *  or 厂家直销. Until 2026-12-10 "Nike factory store" and "Factory outlet" in Los Angeles got South Coast AQMD's permit to
+ *  operate, an air permit for the machines that make things. */
+export const FACTORY_STORE = /\bfactory (?:outlets?|stores?|shops?|direct|prices?|seconds|surplus)\b|\boutlets? (?:de|d['’]) ?(?:fabrica|usine)\b|\b(?:tiendas?|outlets?|precios?|ventas?|venta directa|saldos|lojas?|precos?) de fabrica\b|\b(?:directo|direto) de fabrica\b|\ba precio de fabrica\b|fabrikverkauf\w*|fabrieksverkoop|fabriekswinkel\w*|\bmagasins? d['’]usine\b|\bprix d['’]usine\b|\bspacci[oi] (?:aziendal[ei]|di fabbrica)\b|\bprezzi di fabbrica\b|\bfabrika sat\S*|\bfabrika (?:fiyat|outlet|magaza)\S*|(?:магазин|аутлет)\S* фабрик|фабричн\S* магазин|工厂(?:店|直销|直营)|厂家直销|アウトレット|팩토리 ?아울렛/i;
+/** A factory named in any language Placetta speaks, and not a store that sells what one made. */
+export const factorySite = (what: string): boolean => { const f = careFold(what); return FACTORY_WORDS.test(f) && !FACTORY_STORE.test(f) && !autoShop(what); };
 const OFFICE = /\b(office|startup|software|saas|tech(nology)? (company|office|startup)|game studio|gaming studio|video games?|r ?& ?d center|ai (company|lab))\b|科技公司|初创公司|初创企业|人工智能|软件|游戏工作室|办公室|研发中心/i;
 /** Sends money, changes currency or cashes cheques: a remittance shop, a money transfer service, a currency exchange. */
 export const MONEY = /\bmoney (transfer|transmi(t|tt?er|ssion)|services?|exchange|changer|remittance)s?\b|\bremittance\b|\bcurrency exchange\b|\bforeign exchange (bureau|office|shop)\b|\bbureau de change\b|\bche(ck|que) cashing\b|汇款|匯款|货币兑换|貨幣兌換|找换|找換|兑换店|兌換店|金钱服务|金錢服務/i;
@@ -201,5 +227,5 @@ export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | 
   // the sector a firm serves isn't its own: "Nail salon consulting", "Auto repair shop accounting" (servedOut)
   const w = servedOut(what || ""), sm = smokes(w);
   return { ...tradeNeeds(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(moneyShop(w) ? { moneyServices: true } : {}),
-    ...(MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w)) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !careSalon(w) && !FURNITURE.test(w) ? { office: true } : {}) };
+    ...(((MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w))) || factorySite(w)) && !FACTORY_STORE.test(careFold(w)) && !autoShop(w) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !careSalon(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

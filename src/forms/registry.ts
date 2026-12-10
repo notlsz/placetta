@@ -18,7 +18,7 @@ import { applyFixes } from "./audit";
 import { US_GAPS } from "./us-gaps";
 import { INTL_FORMS } from "./intl";
 import { FINISH_FIXES, FINISH_FORMS } from "./finish";
-import { SECTOR_FORMS } from "./sectors";
+import { FACTORY_STORE, FACTORY_WORDS, SECTOR_FORMS, autoShop } from "./sectors";
 import { TRADE_FORMS, type TradeKey } from "./trades";
 import { WEST_FORMS } from "./states/west";
 import { EXPANSION_FIXES, EXPANSION_FORMS } from "./expansion";
@@ -1245,7 +1245,7 @@ function readSegment(text: string): Segment {
   // "Teak garden benches" sells benches, not tea; "kitchen cabinet showroom" sells cabinets
   // a furniture plant is an industrial site like any factory (its air, stormwater and hazardous materials filings);
   // "furniture manufacturer" alone stays a brand, which often contracts its production
-  if ((FURNITURE.test(t) || HOUSEWARES.test(t)) && /\bfactor(y|ies)\b|\bproduction facility\b|\bmanufacturing (plant|facility|site)\b|\bplant\b|\bmill\b|工厂|生产基地/.test(t) && !/showroom|门店|展厅/.test(t)) return "warehouse";
+  if ((FURNITURE.test(t) || HOUSEWARES.test(t)) && (/\bfactor(y|ies)\b|\bproduction facility\b|\bmanufacturing (plant|facility|site)\b|\bplant\b|\bmill\b|工厂|生产基地/.test(t) || FACTORY_WORDS.test(t)) && !/showroom|门店|展厅/.test(t) && !FACTORY_STORE.test(t)) return "warehouse";
   if (FURNITURE.test(t) || HOUSEWARES.test(t)) return /showroom|store|retail|gallery|shop|门店|展厅/.test(t) || !/import|e-?commerce|online|amazon|seller|wholesal|跨境|电商|进口|批发/.test(t) ? "retail" : "seller";
   if (/import|e-?commerce|amazon|seller|shein|temu|tiktok shop|跨境|电商|卖家|进口/.test(t)) return "seller";
   // a food plant or a food wholesaler sells to stores and restaurants, not to the people who eat it (foodTrade)
@@ -1258,8 +1258,11 @@ function readSegment(text: string): Segment {
   if (TEA_COFFEE_STORE.test(t) && !servesFood(t.replace(TEA_COFFEE_STORES_ALL, " "))) return "retail";
   if (servesFood(t) && !onlyNamesFood(t, servesFood)) return "restaurant";
   // a factory is an industrial site, not a store: the stormwater, air and hazardous materials filings sit on that path
-  // (src/forms/sectors.ts). A food plant took the same path above, a furniture maker the furniture one
-  if (/\bfactory\b|\bmanufactur(er|ers|ing)\b|\bproduction facility\b|工厂|制造|生产基地/.test(t)) return "warehouse";
+  // (src/forms/sectors.ts). A food plant took the same path above, a furniture maker the furniture one. A factory named in
+  // any language Placetta speaks is one (FACTORY_WORDS); a factory outlet or a tienda de fábrica sells what a factory made
+  // (FACTORY_STORE): until 2026-12-10 "Nike factory store" got an air permit to operate. A 汽车修理工厂 or an
+  // Авторемонтный завод repairs cars (autoShop): it keeps the repair shop's registration
+  if ((/\bfactory\b|\bmanufactur(er|ers|ing)\b|\bproduction facility\b|工厂|制造|生产基地/.test(t) || FACTORY_WORDS.test(t)) && !FACTORY_STORE.test(t) && !autoShop(text)) return "warehouse";
   return "retail";
 }
 

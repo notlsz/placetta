@@ -2820,6 +2820,42 @@ forEvery("documents: an employer registration is about staff, the employer ident
     CTL, w => { const got = ids(w); return (!sellsAlcohol(w) && !got.includes("pv-tx-tabc") && !got.includes("pv-g-alcohol") && kindOf(w)?.key !== "bar") || read(w); });
 }
 
+// 2026-12-10 (bug hunt): a factory got a factory's air and stormwater filings (South Coast AQMD's permit to operate and
+// California's industrial stormwater permit in Los Angeles, Texas's multi-sector stormwater permit, Georgia's air permit
+// and stormwater permit) by its English and Chinese names only. A Fábrica de muebles, a Maquiladora, an Usine textile, a
+// Möbelfabrik, a Fabryka mebli, a Швейная фабрика, a Mobilya fabrikası, a مصنع ملابس, a कपड़ा कारखाना, a Nhà máy may mặc,
+// a โรงงานเสื้อผ้า, a Pabrik garmen, a 縫製工場, a 가구 공장 or a 家具工廠 got none (76 of these 78), and 74 started no account
+// from the first line; a "Factory outlet", a "Nike factory store", "Factory direct mattresses", a "Furniture factory
+// outlet" or a 工厂直销店 got the air permit, and a 汽车修理工厂 lost the repair shop's registration to it. Now the factory
+// words of every language Placetta speaks are in FACTORY_WORDS and the store words for what a factory made in
+// FACTORY_STORE (src/forms/sectors.ts), a repair shop is none (autoShop), the plan's path reads them (segmentOf,
+// src/forms/registry.ts), and the first line reads the factory words (src/plan/line.ts)
+{
+  const FACTORY = [
+    "Fábrica de muebles", "Fábrica de ropa", "Fábrica de zapatos", "Fábrica de jabones", "Fábrica de plásticos", "Fábrica de velas", "Planta de producción", "Planta procesadora de metales", "Maquiladora", "Planta de manufactura",
+    "Fábrica de móveis", "Fábrica de calçados", "Fábrica de roupas", "Usine de meubles", "Usine textile", "Usine de cosmétiques", "Atelier de fabrication", "Unité de production", "Fabbrica di mobili", "Fabbrica di scarpe",
+    "Stabilimento produttivo", "Manifattura tessile", "Möbelfabrik", "Textilfabrik", "Kerzenfabrik", "Produktionsstätte", "Meubelfabriek", "Kaarsenfabriek", "Tekstilfabrik", "Møbelfabrikk",
+    "Huonekalutehdas", "Fabryka mebli", "Zakład produkcyjny", "Wytwórnia świec", "Мебельная фабрика", "Швейная фабрика", "Завод пластмасс", "Производственный цех", "Швейный цех", "Меблева фабрика",
+    "Mobilya fabrikası", "Tekstil fabrikası", "İmalathane", "Üretim tesisi", "Εργοστάσιο επίπλων", "Βιοτεχνία ρούχων", "مصنع أثاث", "مصنع ملابس", "کارخانه مبلمان", "کارگاه تولیدی پوشاک",
+    "گارمنٹس فیکٹری", "מפעל רהיטים", "फर्नीचर फैक्ट्री", "कपड़ा कारखाना", "গার্মেন্টস কারখানা", "ફર્નિચર ફેક્ટરી", "ஆடை தொழிற்சாலை", "ఫర్నిచర్ ఫ్యాక్టరీ", "ಪೀಠೋಪಕರಣ ಕಾರ್ಖಾನೆ", "ഫർണിച്ചർ ഫാക്ടറി",
+    "Nhà máy may mặc", "Xưởng sản xuất đồ gỗ", "Xưởng may", "โรงงานเฟอร์นิเจอร์", "โรงงานเสื้อผ้า", "Pabrik garmen", "Pabrik mebel", "Konveksi", "Kilang perabot", "Pabrika ng damit",
+    "Kiwanda cha samani", "የልብስ ፋብሪካ", "家具工場", "縫製工場", "가구 공장", "의류 제조공장", "家具工廠", "服裝工廠"];
+  const NOT = [
+    "Tienda de fábrica", "Outlet de fábrica", "Muebles a precio de fábrica", "Venta directa de fábrica", "Fabrikverkauf", "Magasin d'usine", "Spaccio aziendale", "Loja de fábrica", "Fabrika satış mağazası", "Factory outlet",
+    "Nike factory store", "Factory direct mattresses", "Furniture factory outlet", "工厂直销店", "厂家直销", "Plantas y flores", "Vivero de plantas", "Plantas medicinales", "Xưởng sửa xe", "Tehdasmyymälä",
+    "Fabriekswinkel", "Fabrikant Beratung", "Fabricio's Barbershop", "Usinage Café", "Werkstatt Bar", "Kilang Café", "Planta baja boutique", "Fabric store", "Fabrics and textiles", "自動車整備工場", "汽车修理工厂", "Авторемонтный завод", "자동차 정비공장"];
+  const ids = (w: string, at = "Los Angeles, CA") => previewPlan(w, at, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string, at = "Los Angeles, CA") => `${w} in ${at}: ${segmentOf(w)}, ${ids(w, at).filter(id => /aqmd|igp|msgp|air-permit/.test(id)).join(",") || "no plant filings"}`;
+  forEvery("factories everywhere: a factory named in any language Placetta speaks takes the plant's path and gets South Coast AQMD's permit to operate and California's industrial stormwater permit in Los Angeles",
+    FACTORY, w => (segmentOf(w) === "warehouse" && ids(w).includes("pv-scaqmd-permit-lac") && ids(w).includes("pv-ca-igp")) || read(w));
+  forEvery("factories everywhere: the same factories get Texas's multi-sector stormwater permit in Houston and Georgia's air and stormwater permits in Atlanta",
+    FACTORY, w => (ids(w, "Houston, TX").includes("pv-tx-msgp") && ids(w, "Atlanta, GA").includes("pv-ga-air-permit") && ids(w, "Atlanta, GA").includes("pv-ga-igp")) || `${read(w, "Houston, TX")}; ${read(w, "Atlanta, GA")}`);
+  forEvery("factories everywhere: a factory named in any language Placetta speaks, then \"in Los Angeles, CA\", starts an account there under the name as written",
+    FACTORY, w => { const r = readStart(`${w} in Los Angeles, CA`); return (r?.city === "Los Angeles" && r?.state === "CA" && r.what === w) || `${w} in Los Angeles, CA: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("factories everywhere: a factory outlet or store, a tienda de fábrica, a Fabrikverkauf, a 厂家直销, a plant nursery, a car repair xưởng, 工場 or завод, a fabric store or a café named Kilang takes no plant's path and gets no air permit",
+    NOT, w => (segmentOf(w) !== "warehouse" && !ids(w).includes("pv-scaqmd-permit-lac")) || read(w));
+}
+
 // 2026-12-10 (bug hunt): a business that sends money, changes currency or cashes cheques got FinCEN's money services
 // business registration and the state's money transmitter licence (New York's DFS licence, Hong Kong's money service
 // operator licence, another country's regulator) by its English and Chinese names only. An Envíos de dinero, a Casa de
