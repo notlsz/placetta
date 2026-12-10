@@ -76,7 +76,7 @@ import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
 import { instantLane, preloadGazetteer } from "./agent.js";
-import { announced, jobCarries, renewalNews, renewalStuck, stillWaiting } from "./agent.js";
+import { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
@@ -1298,7 +1298,9 @@ async function ownersBy(run: Run, w: Workspace | undefined, owners: { user_id: s
 async function renewalFailed(run: Run, w: Workspace) {
   const rn = await renewalOf(run);
   if (!rn || jobCarries((w as { jobs?: unknown }).jobs, run.id)) return;
-  const { count } = await admin.from("agent_runs").select("id", { count: "exact", head: true }).eq("workspace_id", run.workspace_id).eq("kind", "watch").eq("status", "failed").eq("title->>en", run.title!.en);
+  // this renewal's tries only: its three wordings, since this expiry's window opened (src/renewalNews.ts renewalTries)
+  const tries = renewalTries(run.title!, rn.expires);
+  const { count } = await admin.from("agent_runs").select("id", { count: "exact", head: true }).eq("workspace_id", run.workspace_id).eq("kind", "watch").eq("status", "failed").in("title->>en", tries.titles).gte("created_at", tries.since);
   const stuck = renewalStuck(run.title!, rn.expires, count ?? 1);
   if (!stuck) { await admin.from("routine_runs").delete().eq("workspace_id", run.workspace_id).eq("run_id", run.id).eq("routine_id", rn.key); return; }
   const { data: fresh } = await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "renewal", title: stuck.title, body: stuck.body, dedupe: `renewal-stuck:${rn.key}:${rn.expires}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true }).select("dedupe");

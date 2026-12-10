@@ -77,7 +77,7 @@ const OTHERS: [string, string | undefined, string | undefined, string][] = [
   ["Shreveport LA", "LA", "US", "US"], ["San Jose, CA", "CA", "US", "US"], ["Holland, MI 49423", "MI", "US", "US"], ["Lebanon, PA 17042", "PA", "US", "US"],
   ["Mexico, MO", "MO", "US", "US"], ["Jamaica, New York 11432", "NY", "US", "US"], ["서울", undefined, "KR", "abroad"],
   ["1660 India St, San Diego, CA 92101", "CA", "US", "US"], ["Hong Kong Supermarket, 6400 Bellaire Blvd, Houston, TX 77036", "TX", "US", "US"],
-  ["Singapore Ave, Cleveland, OH", "OH", "US", "US"], ["Macau Street, Los Angeles, CA", "CA", "US", "US"], ["Macau, MO", undefined, "MAC", "abroad"],
+  ["Singapore Ave, Cleveland, OH", "OH", "US", "US"], ["Macau Street, Los Angeles, CA", "CA", "US", "US"], ["Macau, MO", undefined, "MAC", "abroad"], ["Panama, PA", undefined, "PA", "abroad"],
 ];
 for (const [t, st, cc, addr] of OTHERS) {
   const a = stateOf(t), b = countryOf(t), c = placeOfAddress(t).country;
