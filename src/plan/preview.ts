@@ -8,7 +8,7 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { BAR_NOT_PLACE, DISH_BAR, SOLO_STATES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, FISH_STORES, GROCERY_STORES, MARKET_WORDS, MEAT_STORES, PRODUCE_STORES, SOLO_STATES, SPECIALTY_STORES, TORTILLA_STORES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -481,13 +481,15 @@ export function dealsInFood(what: string, segment: Segment = segmentOf(what)): b
 }
 function foodWords(what: string, segment: Segment): boolean {
   // and a plant that makes food or a wholesaler that sells it: a tortilla factory, a produce wholesaler (foodTrade)
-  return segment === "restaurant" || !!foodTrade(what) || FOOD_GOODS.test(what) || (/\bmarkets?\b/i.test(what) && !OTHER_MARKET.test(what))
-    || (!FURNITURE.test(what) && /\b(teas?|coffees?|beverages?|drinks?|juices?|candy|candies|confectionery|spices?|sauces?|seasonings?|noodles?)\b|茶|咖啡|饮料|饮品|糖果|调料|酱/i.test(what));
+  return segment === "restaurant" || !!foodTrade(what) || FOOD_GOODS.test(what) || FOOD_STORES.test(what)
+    || (!FURNITURE.test(what) && /\b(teas?|coffees?|beverages?|drinks?|juices?|candy|candies|confectionery|spices?(?! girls\b)|sauces?|seasonings?|noodles?)\b|茶|咖啡|饮料|饮品|糖果|调料|酱/i.test(what));
 }
+/** A store for food to take home, in the languages Placetta speaks: the lists the form's kind and the Grocery chip read.
+ *  A market is for food, not a stock, flea or art market and not market research (MARKET_WORDS): until Dec 9 "market"
+ *  anywhere in the words, "marketing" too, meant food. */
+const FOOD_STORES = new RegExp([GROCERY_STORES, MEAT_STORES, FISH_STORES, PRODUCE_STORES, CANDY_STORES, SPECIALTY_STORES, CONVENIENCE_STORES, TORTILLA_STORES, MARKET_WORDS].join("|"), "i");
 /** Food a shop sells packaged or by weight: a butcher, a cheese shop, a chocolate shop, a convenience store, 豆腐 or 泡菜. */
-const FOOD_GOODS = /grocer|supermarket|food|snack|chocolate|fudge|popcorn|jerky|\bjams?\b|kimchi|tofu|cheese|butcher|\bmeats?\b|seafood|convenience store|bodega|超市|生鲜|食品|零食|巧克力|泡菜|豆腐|肉店|肉铺|鲜肉|海鲜|便利店/i;
-/** A market that isn't for food: until Dec 9 "market" anywhere in the words, "marketing" too, meant food. */
-const OTHER_MARKET = /\b(?:stock|flea|crypto|bond|money|capital|labou?r|housing|real estate|financial|forex|equity|commodit(?:y|ies)|art|antiques?|vintage|craft)\s+markets?\b|\bmarkets?\s+(?:research|maker|making|analysis|analytics|data|intelligence|strategy|entry)\b/i;
+const FOOD_GOODS = /grocer|supermarket|food|snack|chocolate(?! (?:labs?|labradors?|lab puppies)\b)|fudge|popcorn|jerky|\bjams?\b|kimchi|tofu|cheese(?! (?:graters?|knives?|boards?|slicers?|cloths?|planes?)\b)|butcher(?!['’]?s? (?:blocks?|paper|knives?|twine|aprons?|block countertops?)\b)|\bmeats?\b(?! (?:smokers?|grinders?|slicers?|thermometers?|hooks?|tenderizers?|probes?)\b)|seafood|convenience store|bodega|超市|生鲜|食品|零食|巧克力|泡菜|豆腐|肉店|肉铺|鲜肉|海鲜|便利店/i;
 
 /** Where an existing company was formed, against the store's state: "here" (nothing to register), "other" (another US
  *  state: it registers here as a foreign company), "abroad" (another country: the same registration, and the federal

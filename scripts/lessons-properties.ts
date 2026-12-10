@@ -2536,8 +2536,11 @@ forEvery("documents: an employer registration is about staff, the employer ident
       (key === "bar") !== sellsAlcohol(w) && `alcohol ${sellsAlcohol(w)}`].filter(Boolean);
     return !wrong.length || `${w}: ${wrong.join("; ")}`;
   });
-  forEvery("food words: a grocery stall, a phone credit stall, a university department, a barbershop or a firing range is no food place in any language", NOT_FOOD, w =>
-    (segmentOf(w) !== "restaurant" && !kindOf(w).food && !sellsAlcohol(w)) || `${w}: ${segmentOf(w)}, ${kindOf(w).key}, alcohol ${sellsAlcohol(w)}`);
+  // a grocery stall sells food to take home: since 2026-12-10 it goes on the forms as a convenience store (445131), with
+  // the food permit a shop that sells food gets, and is still no place that serves food
+  const STALLS = new Set(["Toko kelontong", "Warung kelontong", "Kedai runcit"]);
+  forEvery("food words: a phone credit stall, a university department, a barbershop or a firing range is no food place in any language, and a grocery stall is a convenience store", NOT_FOOD, w =>
+    (segmentOf(w) !== "restaurant" && !sellsAlcohol(w) && (STALLS.has(w) ? kindOf(w).key === "convenience" : !kindOf(w).food)) || `${w}: ${segmentOf(w)}, ${kindOf(w).key}, alcohol ${sellsAlcohol(w)}`);
 }
 
 // 2026-12-10 (bug hunt): the test for a business that only works for food places (a consultant, a software maker, an
@@ -2574,6 +2577,47 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("first screen: a grocery, a supermarket or a food market shows the Grocery chip", GROCERY, w => readLine(w).sell === "Grocery" || `${w}: ${readLine(w).sell || "no chip"}`);
   forEvery("first screen: a marketing agency, a market research firm, a flea or art market booth, a stock market newsletter or an online marketplace shows no Grocery chip", NOT_GROCERY, w =>
     readLine(w).sell !== "Grocery" || `${w}: Grocery`);
+}
+
+// 2026-12-10 (bug hunt): a store that sells food to take home read as one only in English and Chinese, and by a few
+// words. A fishmonger, a produce stand, a corner store, an açougue, a Metzgerei, a 八百屋 or a 편의점 got no food permit (29 of
+// 91 such stores had one in Houston), and a butcher, a candy store or a cheese shop went on the forms as a retail store
+// with no NAICS code (6 of 91 had a food kind). A butcher block maker, a cheese grater store and a chocolate Labrador
+// breeder got a food permit, and a stock market newsletter went on the forms as a supermarket.
+{
+  const STORES: [string, string][] = [
+    ["Butcher shop", "meat"], ["Butcher", "meat"], ["Meat market", "meat"], ["Halal butcher", "meat"], ["Carnicería", "meat"],
+    ["Carniceria La Michoacana", "meat"], ["Açougue", "meat"], ["Boucherie", "meat"], ["Macelleria", "meat"], ["Metzgerei", "meat"],
+    ["Fleischerei", "meat"], ["Slagerij", "meat"], ["Kasap", "meat"], ["Toko daging", "meat"], ["Tiệm thịt", "meat"], ["Мясная лавка", "meat"],
+    ["ملحمة", "meat"], ["精肉店", "meat"], ["肉屋", "meat"], ["肉铺", "meat"], ["정육점", "meat"], ["Fish market", "fish"], ["Fishmonger", "fish"],
+    ["Seafood market", "fish"], ["Pescadería", "fish"], ["Peixaria", "fish"], ["Poissonnerie", "fish"], ["Pescheria", "fish"],
+    ["Fischgeschäft", "fish"], ["Viswinkel", "fish"], ["Balıkçı", "fish"], ["Рыбный магазин", "fish"], ["魚屋", "fish"], ["鮮魚店", "fish"],
+    ["水产店", "fish"], ["생선가게", "fish"], ["Produce stand", "produce"], ["Fruit and vegetable store", "produce"], ["Fruit stand", "produce"],
+    ["Greengrocer", "produce"], ["Frutería", "produce"], ["Verdulería", "produce"], ["Hortifruti", "produce"], ["Primeur", "produce"],
+    ["Fruttivendolo", "produce"], ["Obst- und Gemüseladen", "produce"], ["Groenteboer", "produce"], ["Manav", "produce"], ["八百屋", "produce"],
+    ["青果店", "produce"], ["水果店", "produce"], ["과일가게", "produce"], ["Candy store", "candy"], ["Candy shop", "candy"], ["Chocolate shop", "candy"],
+    ["Chocolatier", "candy"], ["Confectionery", "candy"], ["Dulcería", "candy"], ["Chocolatería", "candy"], ["Confiserie", "candy"],
+    ["Chocolaterie", "candy"], ["Bombonería", "candy"], ["Süßwarenladen", "candy"], ["Şekerci", "candy"], ["駄菓子屋", "candy"], ["糖果店", "candy"],
+    ["Cheese shop", "specialtyfood"], ["Fromagerie", "specialtyfood"], ["Quesería", "specialtyfood"], ["Käseladen", "specialtyfood"],
+    ["Spice shop", "specialtyfood"], ["Specialty food store", "specialtyfood"], ["Gourmet food shop", "specialtyfood"],
+    ["Charcuterie shop", "specialtyfood"], ["Convenience store", "convenience"], ["Corner store", "convenience"], ["Bodega", "convenience"],
+    ["Minisuper", "convenience"], ["Tienda de abarrotes", "convenience"], ["Abarrotes", "convenience"], ["Toko kelontong", "convenience"],
+    ["Sari-sari store", "convenience"], ["Tạp hóa", "convenience"], ["コンビニ", "convenience"], ["便利店", "convenience"], ["편의점", "convenience"],
+    ["Supermarket", "grocery"], ["Grocery store", "grocery"], ["Asian grocery store", "grocery"], ["Tortillería", "tortilla"],
+    ["Tortilla shop", "tortilla"]];
+  const NOT_STORES = ["Fishing charter", "Fishing tackle shop", "Tropical fish store", "Aquarium fish shop", "Butcher block countertops", "Butcher paper supplier", "Deli slicer repair",
+    "Meat smoker store", "Chocolate Labrador breeder", "Fruit fly control", "Video production company", "Spice Girls tribute band", "Cheese grater store",
+    "Convenience store robbery lawyer", "Stock market newsletter", "Flea market booth", "Marketing agency"];
+  const FOOD_ROW = /\bfood\b|health permit|食品/i;
+  const foodRows = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.filter(a => FOOD_ROW.test(a.name.en)).length;
+  forEvery("food stores: a butcher, fishmonger, produce stand, candy store, cheese shop, corner store, grocery or tortillería named in any language Placetta speaks gets its own kind and NAICS code on the forms, Houston's food permit and the Grocery chip", STORES, ([w, key]) => {
+    const k = kindOf(w), wrong = [k.key !== key && `kind ${k.key}`, !k.naics && "no NAICS code", !foodRows(w) && "no food permit in Houston", readLine(w).sell !== "Grocery" && `chip ${readLine(w).sell || "none"}`].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  forEvery("food stores: a fishing charter, an aquarium fish shop, a butcher block maker, a meat smoker store, a chocolate Labrador breeder, a cheese grater store or a stock market newsletter gets no food kind, no food permit and no Grocery chip", NOT_STORES, w => {
+    const wrong = [kindOf(w).food && `kind ${kindOf(w).key}`, foodRows(w) > 0 && "a food permit in Houston", readLine(w).sell === "Grocery" && "the Grocery chip"].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
 }
 
 // 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432

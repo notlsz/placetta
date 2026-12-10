@@ -15,7 +15,7 @@ import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
 import { countyOf, stateCode } from "../counties";
 import { addressProblems } from "../forms/addressCheck";
-import { BAKES, SOFT_BAR, SWEETS, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
+import { BAKES, CANDY_STORES, CONVENIENCE_STORES, FISH_STORES, GROCERY_STORES, MARKET_WORDS, MEAT_STORES, PRODUCE_STORES, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
 import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
@@ -56,7 +56,8 @@ const CJK = /[㐀-鿿豈-﫿]/;
 
 /* --------------------------------------------------------------- the kind of business */
 
-type Kind = { key: string; activity: string; sells: string; naics?: [string, string]; irs: string; food: boolean; prepares: boolean; tobacco?: boolean };
+/** store: a shop that sells food to take home, a food kind on a shop's plan (a grocery, a butcher, a candy store) */
+type Kind = { key: string; activity: string; sells: string; naics?: [string, string]; irs: string; food: boolean; prepares: boolean; tobacco?: boolean; store?: boolean };
 /** What it is, in the words an official form wants (in English, whatever language the line was typed in). */
 const KINDS: [RegExp, Kind][] = [
   // furniture first: a "coffee table" or "bar stool" brand isn't a food business (src/forms/furniture.ts)
@@ -84,7 +85,17 @@ const KINDS: [RegExp, Kind][] = [
   [DRINKS, { key: "bar", activity: "Bar", sells: "Alcoholic drinks", naics: ["722410", "Drinking Places (Alcoholic Beverages)"], irs: "Accommodation & food service", food: true, prepares: true }],
   // a market, not "marketing", a "marketplace" or "market research" (until 2026-12-09 a marketing agency went on Texas's,
   // New York's, Illinois's and Florida's registrations with a supermarket's NAICS code, 445110, selling "Groceries")
-  [/grocery|supermarket|minimarket|(?<!\bflea )\bmarkets?\b(?!\s+research)|超市|生鲜/i, { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, prepares: false }],
+  [new RegExp(`grocery|groceries|supermarket|minimarket|超市|生鲜|${GROCERY_STORES}`, "i"), { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, store: true, prepares: false }],
+  // a store for one kind of food, by the NAICS code the 2022 manual gives it (445230 to 445298, 445131), and a tortillería,
+  // which makes what it sells (311830); until 2026-12-10 each went on the forms as a retail store with no code
+  [new RegExp(MEAT_STORES, "i"), { key: "meat", activity: "Meat market", sells: "Meat", naics: ["445240", "Meat Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(FISH_STORES, "i"), { key: "fish", activity: "Fish market", sells: "Fish and seafood", naics: ["445250", "Fish and Seafood Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(PRODUCE_STORES, "i"), { key: "produce", activity: "Produce market", sells: "Fruits and vegetables", naics: ["445230", "Fruit and Vegetable Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(CANDY_STORES, "i"), { key: "candy", activity: "Candy store", sells: "Candy and chocolate", naics: ["445292", "Confectionery and Nut Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(SPECIALTY_STORES, "i"), { key: "specialtyfood", activity: "Specialty food store", sells: "Specialty foods", naics: ["445298", "All Other Specialty Food Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(CONVENIENCE_STORES, "i"), { key: "convenience", activity: "Convenience store", sells: "Groceries and snacks", naics: ["445131", "Convenience Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(TORTILLA_STORES, "i"), { key: "tortilla", activity: "Tortillería", sells: "Tortillas", naics: ["311830", "Tortilla Manufacturing"], irs: "Manufacturing", food: true, store: true, prepares: true }],
+  [new RegExp(MARKET_WORDS, "i"), { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, store: true, prepares: false }],
   [/warehouse|3pl|fulfil|仓库|物流/i, { key: "warehouse", activity: "Warehouse", sells: "Warehousing and storage", naics: ["493110", "General Warehousing and Storage"], irs: "Transportation & warehousing", food: false, prepares: false }],
   [/import|e-?commerce|online|amazon|进口|电商|跨境/i, { key: "seller", activity: "Online seller", sells: "Consumer goods", irs: "Retail", food: false, prepares: false }],
 ];
@@ -253,7 +264,7 @@ export function kindOf(line: string): Kind {
   // a service firm is the service it sells, not the clients it names ("Restaurant consulting", "Furniture store consulting":
   // ownWords), and a service takes the place of a plain shop or an online seller as a trade does ("Online tutoring")
   // (and where it is no service, as written: a "Furniture app" still sells furniture)
-  const svc = serviceKind(what), on = (t: string) => KINDS.find(([re, x]) => (re.test(t) || re.test(unaccent(t))) && (food || !x.food || x.key === "grocery") && !(product && MEAL_KEYS.has(x.key)))?.[1];
+  const svc = serviceKind(what), on = (t: string) => KINDS.find(([re, x]) => (re.test(t) || re.test(unaccent(t))) && (food || !x.food || x.store) && !(product && MEAL_KEYS.has(x.key)))?.[1];
   const listed = on(ownWords(what)) ?? (svc ? undefined : on(what));
   const k0 = trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
     : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL;

@@ -7,7 +7,7 @@
 import { simp } from "../zhFold";
 import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
-import { BAR_NOT_PLACE, DISH_BAR, EATS, POURS, SERVICE_BAR, SOFT_BAR, SWEETS, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
+import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { cityAlias, cityAliasAt, cityAliasIn, countryInOtherWords, countryNamed, isCountryName } from "../geo/allCountries";
 
@@ -113,7 +113,7 @@ export const KINDS: [RegExp, string][] = [
   [new RegExp(`milk ?tea|bubble tea|boba|tea ?(shop|house|room)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆|${WORLD_TEAS}`, "i"), "Milk tea"], [new RegExp(`coffee|caf[eé]|咖啡|${WORLD_CAFES}`, "i"), "Coffee"],
   // and the sweets a frozen yogurt shop, a paletería, a pie shop or a creamery is named for (SWEETS, src/forms/registry.ts)
   [new RegExp(`bakery|bake|dessert|(?<!pan)cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋|${SWEETS.source}`, "i"), "Bakery and desserts"],
-  [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [/grocery|groceries|supermarket|(?<!\b(?:flea|stock|art|antique|craft|swap|black|capital|job|housing|financial|crypto) )\b(?:mini|hyper)?markets?\b(?! (?:research|analysis|analytics|data|maker|making|cap)\b)|超市|生鲜/i, "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
+  [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [new RegExp(`grocery|groceries|supermarket|超市|生鲜|${GROCERY_STORES}|${MEAT_STORES}|${FISH_STORES}|${PRODUCE_STORES}|${CANDY_STORES}|${SPECIALTY_STORES}|${CONVENIENCE_STORES}|${TORTILLA_STORES}|${MARKET_WORDS}`, "i"), "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
   [/warehouse|3pl|fulfil|仓库|物流/i, "Warehouse or 3PL"], [/retail|boutique|store|shop|零售|门店|商店/i, "Retail"]];
 
 /** The chips for a place that serves food: given only where the plan reads the line as one (readLine). */

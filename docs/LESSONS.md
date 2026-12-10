@@ -8450,6 +8450,36 @@ word, not after flea, stock, art or similar, and not before research or analysis
 - A chip or kind pattern matches whole words, never a substring of another word.
 - A "noted, not fixed" line names a line that was run, with what it read as.
 
+## 2026-12-10: a fishmonger, a corner store, an açougue and a 八百屋 got no food permit, and a butcher no NAICS code
+
+**What happened.** A store that sells food to take home needs the health department's or the state's retail food
+permit. Of 91 such stores named in 25 languages (butchers, fishmongers, produce stands, candy and chocolate shops,
+cheese and spice shops, corner stores, groceries, tortillerías), 29 got one in Houston and 232 of 728 plans across
+eight US cities did: a fishmonger, a produce stand, a corner store, a minisuper, an açougue, a Metzgerei, a 八百屋 or a
+편의점 got none. A butcher, a candy store, a cheese shop or a convenience store went on the forms as a "Retail store"
+with no NAICS code (6 of the 91 had a food kind). Meanwhile "Butcher block countertops", "Butcher paper supplier",
+"Meat smoker store", "Cheese grater store" and "Chocolate Labrador breeder" got a food permit, and "Stock market
+newsletter" went on the forms as a supermarket, NAICS 445110.
+
+**Why.** The food permit read a dozen English and Chinese words as substrings (`FOOD_GOODS`), the form's kind knew one
+food store, the grocery, and the first screen's chip only "grocery" and "market". Each reader had its own list.
+
+**The fix.** One list per kind of food store, in the languages Placetta speaks (`GROCERY_STORES`, `MEAT_STORES`,
+`FISH_STORES`, `PRODUCE_STORES`, `CANDY_STORES`, `SPECIALTY_STORES`, `CONVENIENCE_STORES`, `TORTILLA_STORES` and
+`MARKET_WORDS`, src/forms/registry.ts), feeds the food permit (src/plan/preview.ts), the form's kind with the NAICS
+code the 2022 manual gives it (445240 meat, 445250 fish, 445230 produce, 445292 candy, 445298 other specialty food,
+445131 convenience, 311830 tortillas; src/plan/prefill.ts) and the Grocery chip (src/plan/line.ts). A butcher block, a
+meat smoker, a cheese grater, a chocolate Labrador, an aquarium fish and a stock market are guarded. Chinese and
+Japanese words are listed in the Simplified form the readers fold to as well (魚屋 is read as 鱼屋), and a Turkish or
+French word that starts with Ş or É is bounded without `\b`, which sees no word there.
+
+**Rules.**
+- A store that sells food is a food store on every reader: its permit, its kind and NAICS code, and its chip come
+  from the same list.
+- A word list that a folded reader uses holds the folded form too (Simplified for Traditional and Japanese kanji,
+  accents off).
+- Never begin a pattern with `\b` before a letter outside a to z.
+
 ## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
 
 **What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,

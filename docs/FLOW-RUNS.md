@@ -346,6 +346,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a store that sells food, named in any language Placetta speaks, gets the food permit and its own kind
+
+Run for 91 stores that sell food to take home (butchers, fishmongers, produce stands, candy and chocolate shops, cheese
+and spice shops, corner stores, groceries, tortillerías), named in 25 of the languages Placetta speaks, at eight US
+cities: 232 of 728 plans had a food permit, 6 of the 91 went on the forms with a food kind and a NAICS code, and 6
+showed a food chip. Now one list per kind of food store (src/forms/registry.ts) feeds the permit, the kind and the
+chip. Measured: 728 of 728 plans have a food permit, and 91 of 91 have their kind (445240 meat, 445250 fish, 445230
+produce, 445292 candy, 445298 other specialty food, 445131 convenience, 445110 grocery, 311830 tortillas) and the
+Grocery chip. A butcher block maker, a meat smoker store, a cheese grater store, a chocolate Labrador breeder and a
+Spice Girls tribute band lose the food permit they had; a stock market newsletter is no longer a supermarket on the
+forms. The 744 kinds of business at six US cities (4,464 plans) plan exactly as before; seven of them (butcher,
+candy, cheese, chocolate, spice and convenience stores) now go on the forms with their kind and code and show the
+Grocery chip instead of Retail. Tested: the 18 suites, `test:lessons` (two new properties; 88 of the 91 stores fail
+before the fix; the grocery stall control now asks for a convenience store), the prevention cases (22) and the
+jurisdiction sweep (483 places, 5,313 plans).
+
 ### 2026-12-10: a consultant, software maker or equipment seller for food places gets no food steps in any language
 
 Run for 46 businesses that only work for food places (consulting, software, marketing, equipment, cleaning,
