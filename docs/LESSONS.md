@@ -11431,3 +11431,19 @@ lines in Node and that 6,000 lines put together from catalog pieces translate wh
 
 **Rule.** A text cut into pieces tries each way of cutting and keeps the one that works, never the first that cuts; a
 word dropped from a slot is dropped only where the template's shape says it is that word's own slot.
+## 2026-12-10: the holiday crew's name and the landing's re-read note were never in the catalog
+
+**What happened.** From December 1 the landing's crew row tells screen readers "Odelia in a maroon Christmas hat among
+her store bots: …, a nutcracker, …" (`site/crew.js`), and the proof row says "Dallas raised its sign permit fee from
+$281 to $296. We corrected it the same day." and "Read at the source {date}" (`site/landing.js`). None of the three was
+in `/i18n/catalog.json`, so in the 32 translated languages they stayed English.
+
+**Why.** `scripts/i18n-catalog.mjs` reads the app's code (`stringsIn`) for `{ en: "…", zh: "…" }` and for the English
+branch of `zh ? … : …`, but read the site's scripts (`siteStrings`) only for dictionary keys, `["English", "中文"]` pairs
+and short capitalised strings. A site script that wrote its words the app's way (`en: "…"`, `en: ["…", "…"]`,
+`L() ? "中文" : "English"`) was never read; the crew's off-season name was caught only because the HTML repeats it.
+
+**Rule.** Every shape the code uses to pair English with Chinese is read wherever it appears, the site's scripts
+included. A new way of writing a pair needs its reader in the catalog and a line in `test:locale` that names one string
+written that way. A slotted line that is mostly slots ("{0} for {1} {2}") stays out, since in the browser it would match
+unrelated sentences.

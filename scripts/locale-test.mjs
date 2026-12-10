@@ -38,6 +38,12 @@ for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", 
   "California Department of Industrial Relations, Division of Workers' Compensation", "5 days or less when filed online; 10 days or more on the PDF forms",
   "How we source and check these guides", "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Its Chinese name is 快哉. It works in English and Chinese."])
   ok(texts.has(t), `the catalog has "${t}"`);
+// a site script's { en: "…", zh: "…" } line and its en: ["…", "…"] list (the landing's re-read note, the holiday crew's
+// name for screen readers, site/crew.js) and its L() ? "中文" : "English" choice: read as the app's are, or the 32 languages show them in English (2026-12-10)
+for (const t of ["Dallas raised its sign permit fee from $281 to $296. We corrected it the same day.",
+  "Read at the source {0}", "Re-read {0}:",
+  "Odelia in a maroon Christmas hat among her store bots: a bao, a xiaolongbao, a milk tea, a quokka, a croissant, a red panda, a store's Odelia in a green Christmas hat, a reindeer with a red nose, a gingerbread man, a nutcracker, a panda, a highland cow, a little bucket bag, a longan, an egg tart, a bowl of matcha and the moon"])
+  ok(texts.has(t), `the catalog has a site script's en: line "${t.slice(0, 60)}…"`);
 ok(JSON.stringify(templatesOf('${n} answer${n === 1 ? "" : "s"} needed from you', "`")) === JSON.stringify(["{0} answer needed from you", "{0} answers needed from you"]), "a plural becomes one template per form");
 ok(JSON.stringify(templatesOf("Renews ${day(x, \"en\")}", "`")) === JSON.stringify(["Renews {0}"]), "a value becomes a numbered slot");
 ok(stringsIn('const a = zh ? "保存" : "Save"; B("Close", "关闭");', false).sort().join("|") === "Close|Save", "the English of a pair and of a zh ? : choice");
