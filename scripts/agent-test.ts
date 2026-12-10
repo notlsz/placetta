@@ -1124,6 +1124,25 @@ async function renewalCarries() {
     Array(7).fill(false), "what stays true of the business comes over");
   // only a form the agency renews on goes alone
   eq(["bos-cert", "nj-doh-f29", "nyc-fse", "ca-llc-1", "nyc-dob-alt"].map(id => takesRenewal(formById(id))), [true, true, false, false, false], "a first application isn't a renewal form");
+  // what the owner hears when a renewal she started by herself ends (src/renewalNews.ts), never before
+  const { renewalNews, renewalStuck, stillWaiting, jobCarries } = await import("../src/renewalNews.ts");
+  const said = B("The renewal of the sign permit is filled in.", "招牌许可的续期已填好。"), urgent = B("Urgent renewal started: Sign permit", "已开始紧急续办：招牌许可");
+  const rnw = (status: string, o: Record<string, unknown> = {}) => [app("sign", "approved"), { ...app("sign-r", status as Application["status"], { renewalOf: "sign" }), ...o }];
+  const cap = B("The fee ($900) is over your $500 per-filing cap.", "费用（$900）超过您的单项上限 $500。");
+  const tell = (apps: unknown, approvals: unknown[], exp = "2026-12-22", key = "renewal:app:sign", cards: string[] = []) => renewalNews({ apps, approvals }, key, exp, "2026-12-10", { title: urgent, said, cards });
+  const n1 = tell(rnw("ready"), [{ id: "a1", kind: "file", app: "sign-r", autopilotWhy: [cap] }]);
+  eq([n1.stage, n1.title.en, n1.title.zh], ["waiting", "Approve by Dec 22: Sign permit, renewal", "请在12月22日前批准：招牌许可续期"], "its card stayed with the owner: by when");
+  ok(n1.body.en === `It expires 2026-12-22, in 12 days. Why it waits for you: ${cap.en} ${said.en}` && n1.body.zh.includes(cap.zh) && n1.body.zh.includes(said.zh), "and why", n1.body);
+  ok(/goes to the agency once you approve/.test(tell(rnw("ready"), [{ id: "a1", kind: "file", app: "sign-r" }]).body.en), "without Autopilot there's no reason to give beyond that");
+  const n2 = tell(rnw("filing"), []);
+  ok(n2.stage === "filed" && n2.title.en === "Filed for you: Sign permit, renewal" && !/waits|before|soon/i.test(n2.title.en + n2.body.en), "filed under Autopilot: nobody is asked to approve it", n2);
+  const n3 = tell(rnw("needs"), []);
+  ok(n3.stage === "preparing" && n3.title.en === "Sign permit: expires Dec 22" && n3.body.en.endsWith(said.en), "nothing to approve yet: her own words say what's left", n3);
+  ok(tell(rnw("ready"), [{ id: "a1", kind: "file", app: "sign-r" }], "2026-12-01").title.en === "Approve the renewal now: Sign permit", "lapsed and waiting says now");
+  eq([tell([], [{ id: "a9", kind: "file", app: "new" }], "2026-12-22", "renewal:store:s1:sign permit", ["a9"]).stage, tell([], [{ id: "a9", kind: "file", app: "new" }], "2026-12-22", "renewal:store:s1:sign permit").stage], ["waiting", "none"], "a permit with no application on file: the run's own card, never someone else's");
+  eq([stillWaiting({ approvals: [{ id: "a" }, { id: "b", autopilot: { grant: "g" } }] }, ["a", "a", "b", "gone"]), stillWaiting(undefined, ["a"]), stillWaiting({ approvals: [] }, undefined)], [["a"], ["a"], []], "a card Autopilot filed, or one taken back, isn't announced as waiting");
+  eq([renewalStuck(urgent, "2026-12-22", 2), renewalStuck(urgent, "2026-12-22", 3)?.title.en], [null, "Not renewed yet: Sign permit"], "a failed run is tried again twice before the owner hears it");
+  eq([jobCarries([{ status: "running", runs: ["r1"] }], "r1"), jobCarries([{ status: "done", runs: ["r1"] }], "r1"), jobCarries(undefined, "r1")], [true, false, false], "and never beside a job that picks itself up");
   // in hand: with the agency or approved for this expiry; sent back, or approved a round ago, it isn't
   const R = (o: Record<string, unknown>) => renewalInHand([{ id: "r", renewalOf: "x", ...o }], "x", "2027-01-31");
   eq([R({ status: "review" }), R({ status: "filing" }), R({ status: "approved", filed: { status: "accepted", decided: "2026-12-20" } }), R({ status: "approved", filed: { status: "accepted", decided: "2026-01-20" } }), R({ status: "review", filed: { status: "rejected" } }), R({ status: "draft" }), renewalInHand([{ id: "r", status: "review" }], "x", "2027-01-31")],
