@@ -1697,6 +1697,19 @@ forEvery("documents: an employer registration is about staff, the employer ident
           || `${what} in ${where}: ${bad.join(" ") || (s.includes("pv-g-temporary-food") ? "a tea shop there keeps none" : "no temporary food step")}`;
       });
   }
+  // A Texas food truck was sent to its city's or county's health department, 2026-12-10: since July 1, 2026 the state
+  // licenses every truck and cart (HB 2844; DSHS's page: "Beginning July 1, 2026, all MFVs must be licensed with the
+  // Texas Department of State Health Services"). A truck or cart anywhere in Texas gets the state's license, claimed
+  // from that page; a truck in another state keeps its local health office's row.
+  forEvery("food truck: in Texas a truck or cart gets the state's mobile food vendor license from DSHS, claimed from its page, and no local health permit; elsewhere the local health office stays",
+    ["Austin, TX", "Houston, TX", "Dallas, TX", "San Antonio, TX", "Fort Worth, TX", "El Paso, TX", "Lubbock, TX", "Plano, TX", "Los Angeles, CA", "Denver, CO", "Miami, FL"]
+      .map((where, i) => [["Taco truck", "Coffee cart", "餐车"][i % 3], where] as const),
+    ([what, where]) => {
+      const apps = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps, tx = where.endsWith(", TX");
+      const st = apps.find(a => a.id === "pv-g-tx-mobile-food"), local = apps.find(a => a.id === "pv-g-mobile-food");
+      const claimed = !!st && st.level === "state" && /dshs\.texas\.gov/.test(st.source?.url ?? "") && !!st.source?.checked && !(st as { abstain?: unknown }).abstain;
+      return (tx ? claimed && !local : !st && !!local) || `${what} in ${where}: ${st ? `state row${claimed ? "" : " (not claimed)"}` : "no state row"}, ${local ? "a local health row" : "no local health row"}`;
+    });
   // Austin's pre-opening inspection is its fixed food establishment program's: a truck, a cart and a home baker don't get it
   forEvery("food truck: Austin's pre-opening inspection, a fixed food establishment's, is in a restaurant's plan and in no truck's, cart's, stall's or home baker's",
     ["Restaurant", "Food truck selling tacos", "Coffee cart", "Tea stall at the farmers market", "Home bakery"], what => {
