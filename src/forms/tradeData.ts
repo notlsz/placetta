@@ -168,7 +168,8 @@ export const TRADES: Trade[] = [
   // form as Retail. Each row names who licenses the trade and claims nothing, as above. Where few countries license it,
   // there is no row abroad (no `abroad`).
   T("pestControl", /\bpest (?:control|management|services?|exterminat\w*)\b|\bexterminat(?:ors?|ing|ion)\b|\b(?:termite|mosquito|rodent|bed ?bug|insect|weed|roach|cockroach) (?:control|treatment|extermination|removal|inspections?)\b|\bfumigat(?:ion|ors?|ing)\b|\blawn (?:spraying|pesticide application)\b|虫害防治|害虫防治|白蚁防治|(?:除虫|灭虫|灭鼠|杀虫|消杀)(?:公司|服务)/i, {
-    not: /\b(?:products?|sprays?|traps?|chemicals?|stores?|shops?|insurance)\b|用品|药剂|商店/i,
+    // a shop is one that sells for pests, not one a firm serves (until 2026-12-10 "Coffee shop pest control" was none)
+    not: /\b(?:products?|sprays?|traps?|chemicals?|insurance)\b|\b(?:pest|control|exterminat\w*|fumigat\w*)\s+(?:suppl(?:y|ies)\s+)?(?:stores?|shops?)\b|用品|药剂|商店/i,
     licence: ["pest control license, if one is required", "虫害防治执照（如需）"], us: ["the {st} agency that licenses pest control (often the agriculture department)", "{st}虫害防治发证机构（通常为农业部门）"],
     abroad: ["{c}'s authority for pesticide use", "{c}的农药使用主管机构"],
     plain: ["States license a business that applies pesticides for others and certify each applicator, usually after an exam; termites, weeds and lawn spraying are often licensed as separate categories. Odelia confirms which licence and categories your work needs at your address.",

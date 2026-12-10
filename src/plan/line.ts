@@ -11,6 +11,7 @@ import { BAR_NOT_PLACE, BAR_NO_DRINK, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
+import { servedOut } from "../forms/served";
 import { anyCountry, cityAlias, cityAliasAt, cityAliasIn, cityWhole, cityZh, countryInOtherWords, countryNamed, countryZhNames, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
@@ -593,6 +594,20 @@ function tidy(text: string): string | null {
   return t.replace(/[\s?!.。！？~]+$/u, "").replace(LEAD, "").trim() || null;
 }
 
+/** Whether words name a business: a word for a place of business, a trade, a kind of firm, a legal form ("Florist",
+ *  "Law firm", "Acme LLC", "Autowerkstatt", 加油站). */
+const namesBusiness = (what: string): boolean => !!what && !(!BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo"));
+/** The clients a service firm's line names before its service ("Funeral home" in "Funeral home podcast"), or "" when it
+ *  names none. A firm that serves a business is a business too: until 2026-12-10, once the trades read past the clients
+ *  (servedOut), "Funeral home podcast", "Nursing home newsletter" and "Auto repair software" in Chicago started none,
+ *  while "Restaurant podcast" started an account. */
+const clientsNamed = (what: string): string => {
+  const service = servedOut(what);
+  if (service === what) return "";
+  const at = what.toLowerCase().lastIndexOf(service.toLowerCase());
+  return (at > 0 ? what.slice(0, at) : what.replace(service, "")).trim();
+};
+
 /** The business in a line, in their words when those read as one: everything but the place, the lead-in ("I'm
  *  opening a") and the article. null when what's left doesn't name a business. */
 function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: string } | null, sell: string, said?: string): string | null {
@@ -650,7 +665,7 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // nor a business that sends money or changes it, in English too: "Money transfer service in Los Angeles, CA", "Casa de
   // cambio in Houston, TX", "Денежные переводы in Brooklyn, NY"; nor a factory: "Fábrica de muebles", "Möbelfabrik", "공장",
   // "Plastics manufacturer", "Sawmill"; nor a maker of alcohol: "Craft spirits producer", "Microcervecería", "Brauerei")
-  if (!sell && !BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo")) return null;
+  if (!sell && !namesBusiness(what) && !namesBusiness(clientsNamed(what))) return null;
   if (ASKING.test(what) || what.split(" ").length > 6 || what.length > 60) {
     // "Can you help with my restaurant in Houston": the kind, in the chips' words, keeping what the long line said that
     // changes the plan (Dec 6: "Restaurant with a bar serving beer, wine and cocktails in Los Angeles" was read as a

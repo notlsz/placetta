@@ -8582,6 +8582,43 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Liquor store podcast in Chicago, IL" needed a liquor licence
+
+**What happened.** A firm that serves a kind of business and names it before its service took that business's steps. The
+bug hunt ran 24 kinds of client (restaurants, bars, breweries, liquor stores, groceries, food trucks, pharmacies,
+daycares, salons, gyms, hotels, funeral homes, nursing homes, pawn shops and more) before 36 services (a podcast, a
+newsletter, a website, a directory, an association, a business or real estate broker, an investment fund, a permit
+expediter, pest control, a grease trap service, a sign maker, a loyalty program, consulting, accounting, a staffing
+agency, software and more) in Chicago, and compared each with "Small business <service>": 864 lines. 432 took 974 steps
+from their clients (a food permit's three Chicago steps 166 times, the state's alcohol licence 107, the TTB's dealer
+registration 53, a DEA registration and a pharmacy, daycare, clinic, funeral, tattoo, care home or pawn licence 23 times
+each). 138 more went on the SS-4 as their clients' kind (a "Grocery staffing agency" as a grocery), and 18 started no
+account.
+
+**Why.** servedOut (src/forms/served.ts), which takes a service firm's clients out of its line, knew consulting,
+accounting, legal, insurance, marketing, cleaning and a few dozen other services, but no media, trade bodies, brokers,
+funds, expediters, pest control or suppliers. Where it did cut the clients, the kind still read them: kindOf fell back
+to the whole line when no service kind matched ("Liquor store podcast" was a liquor store), serviceKind took the service
+named last even inside the clients' words ("Gym podcast" was a gym), pest control's own exclusion read "shop" anywhere
+in the line, and the first screen asked the trades whether a line named a business after the trades stopped reading the
+clients, so "Funeral home podcast" named none.
+
+**The fix.** servedOut knows those services. A kind or a service kind counts only where its words reach into the
+service's own ("Pool cleaning", "IT consulting", "Web design studio", "Coin laundry" keep theirs; "Gym podcast"
+doesn't), an app still sells what it names ("Grocery app"), pest control is excluded only by a shop that sells for
+pests, and the first screen reads the clients' words as a business too. The first draft cut too much: inspections,
+writers, a bare laundry and firearm magazines cut a home inspector's, a termite inspector's, a bail bond writer's, a
+laundromat's and a gun dealer's own trade; those words are out or held to their neighbours. Measured on the 864 lines: 0
+take their clients' steps (432), 2 keep their clients' kind, both apps (138), 0 start no account (18).
+
+**The guard.** `test:lessons` "service firms: ..." (five properties: the clients' steps and kind on 576 of the lines, a
+trade that runs into its service, laundries, and pest control for a shop).
+
+**Rules.**
+- A word that cuts a line in two is checked on lines where the two halves name one thing ("Home inspection"), and those
+  go in the guard.
+- A reader that falls back to the whole line falls back only to words that reach the part it kept.
+
 ## 2026-12-10: a race test failed main's CI once in a thousand runs, and the deploy was skipped
 
 **What happened.** PRs 201 to 234 went to main in one push at 15:55 UTC with every check green on their head. On main,

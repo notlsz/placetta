@@ -21,6 +21,7 @@ import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { OTHER_SCRIPT } from "../validate";
 import { printable } from "../forms/printable";
+import { servedOut } from "../forms/served";
 import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
 import { simp } from "../zhFold";
@@ -325,6 +326,8 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
 const NAMES_GOODS = /\b\w*stores?\b|\bboutiques?\b|\bsuppl(?:y|ies)\b|\bproducts?\b|\bbrands?\b|\bretail\w*|\bwholesal\w*|\be-?commerce\b|\bmerchandise\b|\bdistribut(?:ors?|ion)\b|\b(?:im|ex)port(?:ers?|ing)?\b|\bfactor(?:y|ies)\b|\bmanufactur\w*|\bmakers?\b|商店|零售|批发|超市|工厂|进口|出口/i;
 // and an app or a software product named for a service is software, not the service ("Barber app", "Gym booking app")
 const NAMES_SOFTWARE = /\b(?:apps?|software|platforms?|saas)\b|软件|应用程序/i;
+/** An app or a marketplace, which sells the goods it names to those who use it ("Furniture app", "Grocery app"). */
+const SELLS_IN_APP = /\b(?:apps?|platforms?|marketplaces?)\b|应用程序/i;
 const SERVICE_ALL = SERVICE_KINDS.map(([re, k]) => [new RegExp(re.source, re.flags + "g"), k] as const);
 /** The kind for a business that sells a service, when what it is (ownWords) names no goods: the service named last, as
  *  a line names its own business last ("Law firm marketing" is marketing, "Nail salon consulting" consulting), before
@@ -334,6 +337,11 @@ function serviceKind(what: string): Kind | null {
   const reads = (s: string) => { const f = careFold(s), care = !NOT_CARE.test(f); return (x: ServiceKind) => !x.care ? s : !care ? null : x.care === "raw" ? s : f; };
   const cut = what.replace(/\s+(?:for|serving|helping)\s[\s\S]*$/i, ""), inCut = reads(cut);
   const w = SERVICE_KINDS.some(([re, x]) => { const s = inCut(x); return s !== null && re.test(s); }) ? cut : what, inW = reads(w);
+  // where the line names its clients before its service (servedOut), the service named last must reach into the
+  // service's own words: a "Gym podcast" or a "Hair salon newsletter" sells no fitness classes or hair care (until
+  // 2026-12-10 each went on the SS-4 as its clients' trade), while "Pool cleaning", "IT consulting" and "Web design
+  // studio" are each the service their words name; an app or software named for a service is read whole, to be software
+  const served = servedOut(w), own = served !== w && !NAMES_SOFTWARE.test(served) && w.toLowerCase().endsWith(served.toLowerCase()) ? reads(served) : null;
   let k: ServiceKind | undefined, end = -1;
   for (const [re, x] of SERVICE_ALL) {
     const s = inW(x);
@@ -341,6 +349,7 @@ function serviceKind(what: string): Kind | null {
     re.lastIndex = 0;
     let e = -1;
     for (let m = re.exec(s); m; m = re.exec(s)) { e = m.index + m[0].length; if (!m[0]) re.lastIndex++; }
+    if (own && e <= s.length - (own(x) ?? "").length) continue;
     if (e > end) { end = e; k = x; }
   }
   if (!k || k.key !== "software" && NAMES_SOFTWARE.test(ownWords(what))) return null;
@@ -382,10 +391,18 @@ export function kindOf(line: string): Kind {
   // Simplified form), and only for a kind the line can be: late in a long process V8 reads Chinese text with its slower
   // regexp interpreter, and three tries of every kind took a 2,000-character line to 117 ms in CI (LESSONS 2026-12-10
   // "a long Chinese line took 117 ms to read late in the test run")
-  const svc = serviceKind(what), on = (t: string) => { const forms = [...new Set([t, unaccent(t), simp(t)])];
+  // nor where the line names a service its words don't list a kind for ("Liquor store podcast", "Grocery staffing
+  // agency", "Liquor store software", "Grocery sign maker"): until 2026-12-10 each took its clients' kind, a liquor
+  // store or a grocery, on the SS-4 and the state's activity line. A kind whose words run into the service's is the
+  // firm's own ("Coin laundry"), and an app sells what it names, as a shop does ("Grocery app")
+  const firm = ownWords(what), served = firm !== what && !SELLS_IN_APP.test(firm);
+  const from = !served ? -1 : what.toLowerCase().endsWith(firm.toLowerCase()) ? what.length - firm.length : Infinity;
+  const reaches = (re: RegExp, f: string) => { const g = new RegExp(re.source, re.flags.replace("g", "") + "g");
+    for (let m = g.exec(f); m; m = g.exec(f)) { if (m.index + m[0].length > from) return true; if (!m[0]) g.lastIndex++; } return false; };
+  const svc = serviceKind(what), on = (t: string, past = false) => { const forms = [...new Set([t, unaccent(t), simp(t)])];
     return KINDS.find(([re, x]) => (food || !x.food || x.store) && !(product && MEAL_KEYS.has(x.key))
-      && forms.some(f => re.test(f)))?.[1]; };
-  const listed = on(ownWords(what)) ?? (svc ? undefined : on(what));
+      && forms.some(f => past ? reaches(re, f) : re.test(f)))?.[1]; };
+  const listed = on(firm) ?? (svc ? undefined : on(what, served));
   // a factory takes the place of the store its goods would sell in ("Furniture factory" makes furniture, it sells none to
   // the people who use it), on the plan's own path
   const plant = !food && segmentOf(what) === "warehouse" && sectorNeeds(what).manufactures;

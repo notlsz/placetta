@@ -427,6 +427,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: service firms that name their clients
+
+Run for firms that serve a kind of business and name it before their service: 24 kinds of client (restaurants, bars,
+breweries, wineries, liquor stores, groceries, food trucks, pharmacies, daycares, salons, gyms, hotels, clinics, funeral
+homes, nursing homes, pawn shops and more) before 36 services (media, trade bodies, brokers, funds, expediters, pest
+control, grease traps, linen, signs, uniforms, loyalty programs, consulting, accounting, staffing, law, marketing,
+cleaning, software, apps) in Chicago (864 lines), each compared with "Small business <service>" for its steps and its
+kind. 432 took 974 of their clients' steps (food, alcohol, TTB, DEA and seven licensed trades), 138 more took their
+clients' kind on the SS-4 and 18 started no account. Now servedOut knows those services, a kind counts only where its
+words reach the service's own, pest control for a shop is pest control, and the first screen reads the clients as a
+business. Measured: 0, 2 (both apps, which sell what they name) and 0; 11 trades whose words run into the service (home,
+termite, mold, elevator and septic inspection, bail bonds, real estate, firearms) and laundromats keep theirs, and none
+of the 7,080 probe lines moved. Not fixed: "Coffee podcast" and "Podcast" alone start no account; "Pest control for
+coffee shops" still gets a restaurant's food steps.
+
 ### 2026-12-10: food stores in more languages
 
 Run for 61 words for a grocery, a butcher, a fishmonger, a greengrocer, a corner store or a liquor store in the

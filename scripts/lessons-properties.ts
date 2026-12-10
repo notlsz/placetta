@@ -2552,6 +2552,40 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Zoë & Søren's Café, Inc.", ""], ["Straße Grill LLC", ""], ["Sunrise Group LLC — “Sunrise”", ""]] as const,
     ([v, letter]) => { const p = latinLine(v); return (letter ? !!p && p.level === "error" && p.note.en.includes(letter) : p === null) || `${v}: ${p ? p.note.en : "taken"}`; });
 }
+// A firm that serves a business, named before its service (bug hunt 2026-12-10, LESSONS ""Liquor store podcast in
+// Chicago, IL" needed a liquor licence"): a podcast, newsletter, website, directory, association, broker, fund, pest
+// control or sign maker for restaurants, bars, groceries, pharmacies, salons or funeral homes took its clients' food,
+// alcohol or trade steps (432 of 864 lines in Chicago, 974 steps), or their kind on the EIN form (138), or started no
+// account (18), where "Small business <service>" took none of them. The firm's own trade is kept where its words run
+// into the service ("Home inspection", "Termite inspection", "Bail bond writer", "Coin laundry").
+{
+  const clients = ["Restaurant", "Coffee shop", "Grocery", "Bar", "Brewery", "Liquor store", "Food truck", "Pharmacy", "Daycare", "Hair salon", "Gym",
+    "Pet grooming", "Auto repair", "Funeral home", "Nursing home", "Pawn shop"];
+  const services = ["podcast", "newsletter", "magazine", "YouTube channel", "TikTok account", "Instagram page", "website", "review site", "radio show", "guide",
+    "directory", "association", "trade association", "business broker", "real estate broker", "real estate agent", "investment fund", "private equity firm",
+    "insurance broker", "permit expediter", "pest control", "exterminator", "grease trap service", "linen service", "signage company", "sign maker",
+    "uniform supplier", "loyalty program", "consulting", "accounting", "staffing agency", "law firm", "marketing agency", "cleaning service", "software", "app"];
+  const read = (l: string) => { const s = readStart(l); return s && { kind: kindOf(s.what).key, ids: previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ") }; };
+  const twins = new Map(services.map(t => [t, read(`Small business ${t} in Chicago, IL`)]));
+  const lines = services.flatMap(t => clients.map(c => [`${c} ${t} in Chicago, IL`, t] as const));
+  forEvery("service firms: a firm that names its clients before its service (a liquor store podcast, a pharmacy directory, a funeral home newsletter, a grocery staffing agency) gets the steps a small business's podcast, directory, newsletter or staffing agency gets in Chicago",
+    lines, ([l, t]) => { const r = read(l), b = twins.get(t); if (!r) return `${l}: no account`; return r.ids === b?.ids || `${l}: ${r.ids} | ${b?.ids}`; });
+  // an app sells what it names, as a shop does ("Grocery app", "Furniture app"): its kind stays its goods'
+  forEvery("service firms: and its kind on the EIN form, never its clients' (a liquor store, a grocery, a salon, a gym)",
+    lines.filter(([, t]) => t !== "app"), ([l, t]) => { const r = read(l), k = twins.get(t)?.kind; return r?.kind === k || `${l}: ${r?.kind} | ${k}`; });
+  forEvery("service firms: a firm whose own trade runs into its service keeps that trade (home, termite, mold, elevator or septic inspection, a bail bond writer, a real estate broker, a firearm magazine seller)",
+    [["Home inspection", "homeInspector"], ["Home inspector", "homeInspector"], ["Home inspection service", "homeInspector"], ["Termite inspection", "pestControl"],
+      ["Mold inspection", "mold"], ["Elevator inspection", "elevator"], ["Septic inspection", "septic"], ["Bail bond writer", "bailBonds"],
+      ["Real estate broker", "realEstate"], ["Commercial real estate broker", "realEstate"], ["Firearm magazines", "firearms"]] as const,
+    ([w, trade]) => { const s = readStart(`${w} in Chicago, IL`); if (!s) return `${w}: no account`; const t = tradesOf(s.what);
+      return t.includes(trade) || `${w}: ${t.join(",") || "no trade"}`; });
+  forEvery("service firms: a coin or self-service laundry is a laundromat, and a hotel's laundry service is no hotel",
+    [["Coin laundry", "laundromat"], ["Self-service laundry", "laundromat"], ["Hotel laundry service", "!lodging"]] as const,
+    ([w, want]) => { const k = kindOf(w).key; return (want.startsWith("!") ? k !== want.slice(1) : k === want) || `${w}: ${k}`; });
+  forEvery("service firms: pest control for a shop is pest control, and a shop that sells for pests is none",
+    [["Coffee shop pest control", true], ["Pest control for coffee shops", true], ["Barber shop exterminator", true], ["Pest control supply store", false], ["Pest control shop", false]] as const,
+    ([w, yes]) => tradesOf(w).includes("pestControl") === yes || `${w}: ${tradesOf(w).join(",") || "no trade"}`);
+}
 // Food stores in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Sklep spożywczy in
 // Chicago, IL" started no account"): a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in
 // Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian,
