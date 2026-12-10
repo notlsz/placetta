@@ -513,8 +513,6 @@ group("every customer story is on one template, with a full related row", () => 
     check(`${d}: the related row holds four stories`, n(/class="st-card"/g) === 4, n(/class="st-card"/g));
   }
   const bs = read("site/customers/blankspace/index.html"), cust = read("site/customers.html");
-  check("Blankspace's story says whose company it is, under its lead", /<p class="st-lead"[^>]*>[^<]*<\/p><p class="st-note" data-k="note">Blankspace is the furniture company of Placetta's founder\.<\/p>/.test(bs));
-  check("so does its card on /customers", /id:"s-blankspace"[^\n]*t:\["What Blankspace, the furniture company of Placetta's founder,/.test(cust));
 });
 
 for (const r of results) console.log("  " + r);

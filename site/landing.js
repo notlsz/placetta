@@ -38,7 +38,7 @@ const PROOF = {
   stanford: true,       // Stefan's quote, "9 filings" and "approved in 4 months". Evidence: his signed release and the approval records
   wakimasu: true,       // Wakimasu named as a case study with its logo. Evidence: Wakimasu's written permission and the engagement on file
   blank: true,          // Blank Robotics named among the customers with its US and EU launch plan (data/more.json, each requirement from an official page). The founder said on 2026-12-04 that SoftBank, Apollo and Amazon agreed to be named as investors with the unicorn valuation (Sequoia left off), and that Jonathan is its CEO. No quote or result is claimed
-  blankspace: true,     // Blankspace named as a case study with its California plan (data/more.json, each requirement from an official page). It is the founder's own furniture company, added at his ask on 2026-12-09 ("add one"), and says so beside the plan (CASE_ANON own), on its story and on its card. No quote or result is claimed
+  blankspace: true,     // Blankspace named as a case study with its California plan (data/more.json, each requirement from an official page). Added at the founder's ask on 2026-12-09 ("add one"); the line naming it as his company was taken off the plan, its story and its card at his ask the same evening. No quote or result is claimed
   partners: true,       // Partners section: Anthropic, NVIDIA and Google, and the IPO note. Evidence: the partnership agreements, and each company's OK to show its logo
   monthsSooner: true    // "Open months sooner" and "Brands open sooner". Evidence: before and after timelines from real openings, enough to show it is typical
 };
@@ -653,8 +653,7 @@ const CASE_ANON = [
  {flag: "blankspace", tab: ["Custom furniture", "定制家具"], n: ["A custom furniture company", "一家定制家具公司"], lab: ["Custom furniture company", "定制家具公司"],
   t: ["What a custom furniture company needs to sell in California.", "一家定制家具公司在加州销售，需要满足的每一项要求。"],
   p: ["Example: a company that makes sofas, sectionals, armchairs, beds and dining pieces to order, each in the size, covering and finish its client chooses. The plan lists every license, filing and rule between a custom order and a California home, in order, and what each one takes. California licenses the businesses behind upholstered furniture before they operate, so the license comes first; no upholstered piece is offered for sale until its labels are on.", "示例：一家按订单定制沙发、组合沙发、扶手椅、床和餐桌椅的公司，尺寸、面料或皮革、饰面均由客户选定。方案列出从定制订单到加州家庭之间的每一项执照、备案和合规要求，按顺序排列，并说明每一项需要什么。加州要求软体家具相关企业在营业前取得执照，所以执照最先办理；标签贴好之前，任何软体家具都不得对外销售。"],
-  win: ["Example California plan", "示例加州计划"], rep: [["Blankspace", "the company", "该公司"]],
-  own: ["Blankspace is the furniture company of Placetta's founder.", "Blankspace 是快哉创始人自己的家具公司。"]}
+  win: ["Example California plan", "示例加州计划"], rep: [["Blankspace", "the company", "该公司"]]}
 ];
 function anonCase(c, a){
   const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

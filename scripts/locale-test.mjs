@@ -33,12 +33,15 @@ for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", 
   // the filings' own words, which every guide page shows (src/forms: names, agencies, renewals, times)
   "Statement of Information (California LLC)", "California Franchise Tax Board", "Does not expire.", "Often issued the same day.",
   // a guide's questions written as plain sentences in its builder, and a sentence a link cuts after its ";"
-  "How much do the permits cost to open {0} {1} in {2}?", "Sources checked {0}"])
+  "How much do the permits cost to open {0} {1} in {2}?", "Sources checked {0}",
+  // the forms' ["English", "中文"] pairs, an HTML template's own words, and an English sentence that names 快哉
+  "California Department of Industrial Relations, Division of Workers' Compensation", "5 days or less when filed online; 10 days or more on the PDF forms",
+  "How we source and check these guides", "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Its Chinese name is 快哉. It works in English and Chinese."])
   ok(texts.has(t), `the catalog has "${t}"`);
 ok(JSON.stringify(templatesOf('${n} answer${n === 1 ? "" : "s"} needed from you', "`")) === JSON.stringify(["{0} answer needed from you", "{0} answers needed from you"]), "a plural becomes one template per form");
 ok(JSON.stringify(templatesOf("Renews ${day(x, \"en\")}", "`")) === JSON.stringify(["Renews {0}"]), "a value becomes a numbered slot");
 ok(stringsIn('const a = zh ? "保存" : "Save"; B("Close", "关闭");', false).sort().join("|") === "Close|Save", "the English of a pair and of a zh ? : choice");
-ok(![...texts].some(t => /[一-鿿]/.test(t)), "nothing Chinese in the English catalog");
+ok(![...texts].some(t => (t.match(/[一-鿿]/g) || []).length * 4 > (t.match(/[A-Za-z]/g) || []).length), "nothing Chinese in the English catalog (an English sentence may name 快哉)");
 ok(![...texts].some(t => /^(https?:|\/)|^[a-z]+(-[a-z]+)+$/.test(t)), "no addresses or class names in it");
 const keys = new Set(cat.s.map(x => x[0]));
 ok(keys.size === cat.s.length, "every template has its own key");
@@ -150,6 +153,10 @@ const overlaps = p => p.evaluate(() => {
   await p.evaluate(() => PlacettaLocale.translate("“Placetta got it done in 2 weeks instead of 4 months.”")); await p.waitForTimeout(1500);
   const quoted = await p.evaluate(() => PlacettaLocale.translate("“Placetta got it done in 2 weeks instead of 4 months.”"));
   ok(/^“\[es-419\].*”$/.test(quoted || ""), "a quotation in “ ” is translated inside its own marks", quoted);
+  const parts = ["Statement of Information (California LLC): Does not expire.", "Does not expire. Often issued the same day."];
+  await p.evaluate(ps => ps.forEach(x => PlacettaLocale.translate(x)), parts); await p.waitForTimeout(1500);
+  const joined = await p.evaluate(ps => ps.map(x => PlacettaLocale.translate(x)), parts);
+  ok(/^\[es-419\].*: \[es-419\]/.test(joined[0] || "") && /^\[es-419\].* \[es-419\]/.test(joined[1] || ""), "a line put together from two of the catalog's (\"Name: detail\", two sentences) is translated part by part", joined);
   ok(await p.locator("#fask").evaluate(e => e.value === ""), "what a person types is never touched");
   await p.locator("#fask").fill("Need a permit");
   await settle(p);
