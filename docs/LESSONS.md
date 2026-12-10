@@ -8959,3 +8959,18 @@ opened (60 days before it, as the monitor starts one); the count reads only thos
 - A count of tries belongs to one round. Key it on what names the round (the expiry), never on a label that repeats
   every round, or last round's records decide this one.
 - Where a label changes as the round goes on, count every wording of it.
+
+## 2026-12-10: a new fold for 會 turned a 夜總會 into a retail store
+
+**What broke.** Shipping the 01:40 bug hunt patch, its new Traditional folds (師, 會, 計) met main's nightclub words,
+written the same hour as both 夜总会 and 夜總會. The fold turned 夜總會 into 夜總会, half folded, which neither spelling
+matches, so a nightclub was planned as retail with no alcohol or food step. Two patches, each tested on its own base,
+broke only together. Caught by `test:lessons` before shipping, not in production. The merge also first put the new
+characters after main's new `.replace(/\s/g, "")`, inside its second string, where they folded nothing.
+
+**The fix.** 總 folds to 总 too (src/zhFold.ts), so the whole word folds to the spelling the list already has.
+
+**Rules.**
+- A fold character changes every word list that holds it. Before adding one, search src for it: a list that spells a
+  word in Traditional needs every character of that word folded, or none.
+- Patches written on different bases are tested again together, after the merge, before anything ships.
