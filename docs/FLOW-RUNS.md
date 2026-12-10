@@ -272,7 +272,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   property that counts registry.ts's rows (a fourth lesson). Last, main went red again at 00:20 UTC on a
   property new that evening, "services: a long line is read in under a second": 1,006 ms in CI for 200,000 Chinese
   characters (0.18 s alone; each pattern's first pass over such text is slow late in a long process). The kind is now
-  read from a line's first 2,000 characters, with a property for the time and the answer (a fifth lesson). No widening:
+  read from a line's first 2,000 characters, with a property for the time and the answer (a fifth lesson). CI passed
+  on 71067ca. "Nightly flow walk failing" opened at 23:09 UTC on 2ff7810 (`test:abroad`: 0 of 38 sign-ups reached
+  Home); on main as it stands after "Home offers the US filings only in the US" the same walk passes here, 38 of 38,
+  so tonight's walk should close it. No widening:
   the first run did today's.
   languages until the server translates what it says itself (open work). No widening: the first run did today's.
 - 2026-12-09, night: the walk failed at 2ff7810f5, the six starts on Home (licenses, permits, trademarks, patents, EIN
