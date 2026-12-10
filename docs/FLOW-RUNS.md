@@ -261,6 +261,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-10, the fixing task (12:48 UTC): "Nightly flow walk failing" is still open from the walk of 22:45 UTC on
+  2ff7810f5 (`test:abroad`, fixed at 67744d9); GitHub has not started a walk since (14 h), and here on main the
+  abroad walk passes 38 of 38 in a real browser, so the next walk closes it. No watch issue open; CI on main green
+  (403987012); the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met, nothing
+  removed). 3 of 12 schedules late: the heartbeat 9.9 h, the watch and the log export 5.8 h each (the watch's two
+  checks ran here; the heartbeat's cannot, see "Waiting on the founder"). Every suite of the walk passed (sectors,
+  agent at 3,430, lessons at 430 properties, home, smart, edges, invariants, jurisdictions, accuracy, registry; 852
+  deno tests, the build, the leak check). The proof re-read: 2,502 sources, 2,368 found with curl today, 46 by
+  WebFetch and 16 in a browser on their listed days, 72 not readable today and carried on their last-seen day, one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back, 15 sentences' days moved
+  forward. Nothing to fix. Not widened: today's widening was the first run's (Nevada's renewal rule).
 - 2026-12-10, the fixing task (08:48 UTC): CI on main was red, on fbc22bb40 and every push after it (over three
   hours; the server's deploy waits for a green CI): `test:site-links`, the layout shift check added that morning, the
   landing at 0.0171 on a phone, /terms and /about over the line. It had passed before each push because the machines
