@@ -11671,3 +11671,20 @@ and the first line (src/plan/line.ts) use it. A thing named for the trade ("Medi
 - Read an English noun in both numbers: `\bmedical device\b` never matches "medical devices".
 - A device or supply word needs its word for medical: a tıbbi bitki is a herb, a dispositivo de seguridad a safety
   device, y tế alone any health business.
+## 2026-12-10: undo said twice: "undo, undo" went to Odelia while the send counted down
+
+**What happened.** Undo by voice (608106379) took a held send back for "undo", "don't send it" or 撤销 said once.
+Said the way people say it in a hurry, twice, it didn't: "undo undo", "Undo. Undo.", "Cancel, cancel!", "Don't send!
+Don't send!", "Stop, undo!", 撤销撤销, 撤销，撤销, 别发别发 and 撤回撤回 each went to Odelia as an ordinary message,
+and the send went on counting down. "stop stop" and 停停 were undos, because their soft list spelled the repeat out.
+
+**Why.** The matcher read the whole utterance against one pattern each. A repeat was handled where someone had
+written it into a pattern (the soft "stop"), and nowhere else.
+
+**Fixed.** `saidUndo` (src/voiceUndo.ts) reads the same words said up to four times as once, and an utterance in two
+to four parts as an undo only when every part is one on its own, so "don't stop, undo", "undo, don't undo" and
+"approve, undo" stay messages. Checked in scripts/voice-undo-test.ts (run from test:agent; 21 checks fail on the code
+as it was).
+
+**Rules.** What is said under pressure is said twice. A command read from speech or typing in a hurry must read the
+same when repeated, and must be read part by part, with every part agreeing, when it comes in pieces.

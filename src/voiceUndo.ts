@@ -37,8 +37,31 @@ const SOFT_ZH = /^(停|停停|停下|停低|停下来|停止|停一下|先停|�
 const MORE: Record<string, string> = { 別: "别", 陣: "阵", 剛: "刚", 這: "这", 個: "个", 項: "项", 兩: "两", 將: "将", 煩: "烦", 幫: "帮", 給: "给", 請: "请", 來: "来", 遞: "递", 發: "发", 銷: "销" };
 const fold = (s: string) => simp(s).replace(/[別陣剛這個項兩將煩幫給請來遞發銷]/g, c => MORE[c]);
 
-/** What the whole utterance takes back, or null when it isn't an undo (it goes to Odelia as a message). */
+/** What the whole utterance takes back, or null when it isn't an undo (it goes to Odelia as a message). Said in a
+ *  hurry it comes twice: "undo, undo", "Don't send! Don't send!", "撤销撤销", "别发，别发" (until 2026-12-10 each went
+ *  to Odelia as a message while the send counted down, though "stop stop" was an undo). Each part must be an undo on
+ *  its own, so "don't stop, undo" and "undo, don't undo" stay messages. */
 export function saidUndo(text: string): SaidUndo | null {
+  const raw = text.normalize("NFKC").trim();
+  if (!raw || raw.length > 60) return null;
+  const once = oneUndo(raw) ?? oneUndo(unrepeated(raw));
+  if (once) return once;
+  const parts = raw.split(/[.,!;。，！；、]+/).map(x => x.trim()).filter(Boolean);
+  if (parts.length < 2 || parts.length > 4) return null;
+  const each = parts.map(x => oneUndo(x) ?? oneUndo(unrepeated(x)));
+  if (each.some(x => !x)) return null;
+  return { all: each.some(x => x!.all), firm: each.some(x => x!.firm) };
+}
+
+/** The same words said two or three times over, once: "undo undo" is "undo", "别发别发" is "别发". */
+function unrepeated(s: string): string {
+  const en = /^(.+?)(?:\s+\1){1,3}$/i.exec(s.replace(/\s+/g, " "));
+  if (en) return en[1];
+  const zh = /^(.+?)\1{1,3}$/.exec(s.replace(/\s+/g, ""));
+  return zh ? zh[1] : s;
+}
+
+function oneUndo(text: string): SaidUndo | null {
   const raw = text.normalize("NFKC").trim();
   if (!raw || raw.length > 60) return null;
   const low = raw.toLowerCase().replace(/[’']/g, " ");

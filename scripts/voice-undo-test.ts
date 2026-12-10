@@ -25,6 +25,13 @@ export async function voiceUndoTests(ok: Ok, eq: Eq) {
   for (const s of ["approve", "approve all", "批准", "全部批准", "yes, approve it"]) ok(!saidUndo(s) && saidApprove(s), `"${s}" is only ever an approval`);
   for (const s of ["undo", "stop", "don't send it", "撤销", "别发", "等一下"]) ok(!saidApprove(s), `"${s}" is never an approval`);
   eq(saidUndo("undo ".repeat(20)), null, "a long run of words is never one");
+  // said in a hurry it comes twice; each part must be an undo on its own (LESSONS 2026-12-10 "undo said twice")
+  for (const s of ["undo undo", "Undo. Undo.", "Undo! Undo that!", "cancel cancel", "Cancel, cancel!", "don't send it, don't send it", "Don't send! Don't send!", "Stop, undo!", "撤销撤销", "撤销，撤销", "撤銷撤銷", "别发别发", "别发，别发！", "撤回撤回", "唔好發唔好發", "undo undo undo undo"])
+    eq(kind(s), "firm", `"${s}" said twice still takes the last one back`);
+  for (const s of ["undo, undo all", "Undo all! Undo all!", "全部撤销，全部撤销"]) eq(kind(s), "firm all", `"${s}" takes all of them back`);
+  for (const s of ["停停停", "wait wait", "Wait, wait!", "hold on, hold on"]) eq(kind(s), "soft", `"${s}" counts only for what was just approved aloud`);
+  for (const s of ["don't stop, undo", "undo, don't undo", "approve, undo", "undo, approve", "Undo? Undo?", "stop by the county office, wait", "wait, I'll do it later", "不不不", "取消取消订阅", "cancel, cancel my subscription"])
+    eq(kind(s), null, `"${s}" is not an undo`);
 
   console.log("\n# Undo by voice: which one it means");
   const one = { all: false, firm: true }, all = { all: true, firm: true }, stop = { all: false, firm: false };
