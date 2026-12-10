@@ -58,11 +58,13 @@ a change, are in the library but not in every plan. Everything else is the secon
   territory written last ("Charlotte Amalie, USVI", "Florida, Puerto Rico") or first in Chinese (波多黎各圣胡安) is the
   US and no state (`usTerritory`): no listed city or state inside the address is it, and its plan holds the federal
   steps alone until the registry holds the territory's own.
-- `src/geo/allCountries.ts` `ABROAD_CITIES`: 131 big cities abroad that the registry's list of cities doesn't hold
-  (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Porto Alegre, Brno, Sarajevo and the rest, in 70 countries, in
-  English and Chinese) place a text in their country and are the city sign-up keeps. None is a name a US town in the
-  town table goes by; one that a US town also goes by ("Moscow", "Lima", "Delhi", "Riga", "Palermo", "Odessa",
-  "Belgrade", "Montevideo", "Brisbane") waits for its country.
+- `src/geo/allCountries.ts` `ABROAD_CITIES`: 261 capitals and big cities abroad that the registry's list of cities
+  doesn't hold (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Reykjavik, Ulaanbaatar, Bamako, Nuuk and the rest, in
+  155 countries, by 458 names in English and Chinese) place a text in their country and are the city sign-up keeps.
+  None is a name a US town in the town table goes by; one that a US town also goes by ("Moscow", "Lima", "Delhi",
+  "Riga", "Palermo", "Odessa", "Belgrade", "Montevideo", "Brisbane", "Havana", "Kingston", "Monrovia") waits for its
+  country. Every one of the 215 countries the reader knows by name reads a city of its own named alone, or the test
+  names the capital that waits and why (26 countries, from Antigua's St. John's to Sint Maarten's Philipsburg).
   Verified: each is planned as it is with its country named. Not verified: the cities' own steps (none is in the
   registry; the plan holds the country's).
 - `src/plan/line.ts` `BARE_NAMES`: 39 of the registry's own cities abroad (Tokyo, Mexico City, São Paulo, Nairobi,

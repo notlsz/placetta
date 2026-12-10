@@ -346,6 +346,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a capital abroad named alone is planned in its country: "Reykjavik", "Ulaanbaatar" and "Bamako" aren't the US
+
+Run for the capitals and big cities of every country the reader knows by name, without the country: 117 of the 215
+countries had no city the reader knew, so "Restaurant in Reykjavik", "Ulaanbaatar", "Phnom Penh", "Bamako", "Jaipur",
+"Nuuk" and the rest were planned as US businesses (an IRS EIN, no state, no sign-up abroad), and "Port of Spain" in
+Spain. 130 capitals and big cities in 85 more countries, by 230 names in English and Chinese, now read in their
+country (`ABROAD_CITIES`, src/geo/allCountries.ts). Measured: 223 of the 230 names' restaurant plans carried an IRS
+EIN before and none after; each is planned exactly as it is with its country named. The 744 kinds of business at six
+US cities (4,464 plans, Houston to Jersey City) are identical. Names a US town also goes by still wait ("Havana",
+"Kingston", "Monrovia", "Freetown"), and a new test names, for each of the 215 countries, a city it reads alone or the
+capital that waits and why (26 countries). Tested: the 18 suites, `test:lessons` (390 properties, two new or widened),
+the prevention cases (22) and the jurisdiction sweep (483 places, 5,313 plans, every property holds).
+
 ### 2026-12-10: in 17 states a truck or a market stall asks the state agency that permits food places
 
 In 17 states the plan's own food permit for a restaurant is a state agency's (AR, DE, HI, IA, KS, LA, ME, MS, MT, NH,

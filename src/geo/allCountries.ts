@@ -53,48 +53,78 @@ const ALSO: Record<string, string[]> = {
 /** Big cities abroad that the registry's list of cities (src/forms/world.ts) doesn't hold, by country: each places a
  *  text in its country and is its city, as the names in CITY_ALIASES below do. Until 2026-12-09 "Osaka", "Busan", "New
  *  Delhi", 新北市, "Medellín" and "Accra" were read as US addresses (the federal steps, an IRS EIN), and "Porto Alegre" as
- *  Porto, Portugal; until that afternoon "Brno", "Sarajevo", "Tirana", "Mombasa" and 13 more were too. Only names no
- *  town in the United States goes by: a bare "Moscow" may be Idaho, "Lima" Ohio, "Delhi" New York, "Riga" New York,
+ *  Porto, Portugal; until that afternoon "Brno", "Sarajevo", "Tirana", "Mombasa" and 13 more were too. Until Dec 10 so
+ *  were 130 capitals and big cities in 85 more countries ("Reykjavik", "Ulaanbaatar", "Phnom Penh", "Bamako", "Jaipur",
+ *  "Nuuk"), and "Port of Spain" was Spain. Only names no town in the United States goes by: a bare
+ *  "Moscow" may be Idaho, "Lima" Ohio, "Delhi" New York, "Riga" New York,
  *  "Palermo" Maine, "Odessa" Texas, "Calcutta" Ohio, "Bombay" New York, "Madras" Oregon, "Belgrade" Montana,
  *  "Montevideo" Minnesota, "Brisbane" California, "Malmö" Nebraska, "Ghent" New York and "Málaga" New Jersey, so those
  *  wait for their country, as "Dresden", "Genoa", "Venice", "Leeds", "Belfast" and "Wellington" do. Nor a name that is
  *  also a dish, a drink or a word ("Kobe", "Kiev", "Bologna", "Bordeaux", "Sapporo", "Cali", "Sofia"), nor one that two
- *  countries share (Hyderabad, Cartagena, Córdoba, La Paz, Lagos, Perth). In Chinese, a name that sits inside everyday
- *  words is left out: 台中 (平台中), 京都 (北京都), 桃园, 里加, 塔林. */
+ *  countries share (Hyderabad, Cartagena, Córdoba, La Paz, Lagos, Perth). So "Havana", "Kingston", "Nassau", "Panama
+ *  City", "San José", "Freetown", "Monrovia", "Victoria", "Moroni", "Roseau" and "Algiers" (a New Orleans neighbourhood)
+ *  wait too, and "Shiraz", "Bursa", "Kazan", "Praia" and "Male" are words. In Chinese, a name that sits inside everyday
+ *  words is left out: 台中 (平台中), 京都 (北京都), 桃园, 里加, 塔林, 金边 (金边眼镜), 万象 (包罗万象); and so is one that holds its
+ *  country's name and a suffix the reader would keep as the city (危地马拉城 would be 城). */
 export const ABROAD_CITIES: Record<string, Record<string, string>> = {
   JP: { osaka: "Osaka", "大阪": "Osaka", kyoto: "Kyoto", yokohama: "Yokohama", "横滨": "Yokohama", "横浜": "Yokohama", nagoya: "Nagoya", "名古屋": "Nagoya", fukuoka: "Fukuoka", "福冈": "Fukuoka" },
   KR: { busan: "Busan", "釜山": "Busan", incheon: "Incheon", "仁川": "Incheon", daegu: "Daegu", "大邱": "Daegu" },
   IN: { "new delhi": "New Delhi", "新德里": "New Delhi", mumbai: "Mumbai", "孟买": "Mumbai", bengaluru: "Bengaluru", bangalore: "Bengaluru", "班加罗尔": "Bengaluru", chennai: "Chennai", "金奈": "Chennai",
-    kolkata: "Kolkata", "加尔各答": "Kolkata", pune: "Pune", ahmedabad: "Ahmedabad", gurugram: "Gurugram", gurgaon: "Gurugram", noida: "Noida" },
-  PK: { karachi: "Karachi", "卡拉奇": "Karachi", lahore: "Lahore", "拉合尔": "Lahore", islamabad: "Islamabad", "伊斯兰堡": "Islamabad" },
-  BD: { dhaka: "Dhaka", "达卡": "Dhaka" }, NP: { kathmandu: "Kathmandu", "加德满都": "Kathmandu" }, LK: { colombo: "Colombo", "科伦坡": "Colombo" },
+    kolkata: "Kolkata", "加尔各答": "Kolkata", pune: "Pune", ahmedabad: "Ahmedabad", gurugram: "Gurugram", gurgaon: "Gurugram", noida: "Noida", jaipur: "Jaipur", "斋浦尔": "Jaipur", lucknow: "Lucknow", "勒克瑙": "Lucknow", chandigarh: "Chandigarh", "昌迪加尔": "Chandigarh", indore: "Indore", "印多尔": "Indore", surat: "Surat", nagpur: "Nagpur", "那格浦尔": "Nagpur" },
+  PK: { karachi: "Karachi", "卡拉奇": "Karachi", lahore: "Lahore", "拉合尔": "Lahore", islamabad: "Islamabad", "伊斯兰堡": "Islamabad", peshawar: "Peshawar", "白沙瓦": "Peshawar", faisalabad: "Faisalabad", "费萨拉巴德": "Faisalabad", rawalpindi: "Rawalpindi", "拉瓦尔品第": "Rawalpindi", multan: "Multan", "木尔坦": "Multan" },
+  BD: { dhaka: "Dhaka", "达卡": "Dhaka", chittagong: "Chattogram", chattogram: "Chattogram", "吉大港": "Chattogram" }, NP: { kathmandu: "Kathmandu", "加德满都": "Kathmandu" }, LK: { colombo: "Colombo", "科伦坡": "Colombo" },
   VN: { hanoi: "Hanoi", "河内": "Hanoi", "da nang": "Da Nang", "岘港": "Da Nang" },
   TH: { "chiang mai": "Chiang Mai", "清迈": "Chiang Mai", phuket: "Phuket", "普吉": "Phuket", pattaya: "Pattaya", "芭提雅": "Pattaya" },
-  ID: { surabaya: "Surabaya", bandung: "Bandung", denpasar: "Denpasar" }, PH: { cebu: "Cebu", "宿务": "Cebu", "quezon city": "Quezon City", davao: "Davao" },
-  MY: { "johor bahru": "Johor Bahru", penang: "Penang", "槟城": "Penang" },
+  ID: { surabaya: "Surabaya", bandung: "Bandung", denpasar: "Denpasar", yogyakarta: "Yogyakarta", "日惹": "Yogyakarta", medan: "Medan", "棉兰": "Medan" }, PH: { cebu: "Cebu", "宿务": "Cebu", "quezon city": "Quezon City", davao: "Davao" },
+  MY: { "johor bahru": "Johor Bahru", penang: "Penang", "槟城": "Penang", "kota kinabalu": "Kota Kinabalu", "亚庇": "Kota Kinabalu", kuching: "Kuching", "古晋": "Kuching", ipoh: "Ipoh", "怡保": "Ipoh" },
   TW: { taichung: "Taichung", "台中市": "Taichung", tainan: "Tainan", "台南市": "Tainan", hsinchu: "Hsinchu", "新竹": "Hsinchu", taoyuan: "Taoyuan", "new taipei": "New Taipei", "新北市": "New Taipei" },
-  IR: { tehran: "Tehran", "德黑兰": "Tehran" }, IQ: { baghdad: "Baghdad", "巴格达": "Baghdad", erbil: "Erbil" }, AF: { kabul: "Kabul", "喀布尔": "Kabul" }, SY: { "大马士革": "Damascus" },
+  IR: { tehran: "Tehran", "德黑兰": "Tehran", isfahan: "Isfahan", esfahan: "Isfahan", "伊斯法罕": "Isfahan", "设拉子": "Shiraz", mashhad: "Mashhad", "马什哈德": "Mashhad", tabriz: "Tabriz", "大不里士": "Tabriz" }, IQ: { baghdad: "Baghdad", "巴格达": "Baghdad", erbil: "Erbil", basra: "Basra", mosul: "Mosul", "摩苏尔": "Mosul" }, AF: { kabul: "Kabul", "喀布尔": "Kabul", herat: "Herat", "赫拉特": "Herat" }, SY: { "大马士革": "Damascus" },
   GH: { accra: "Accra", "阿克拉": "Accra", kumasi: "Kumasi", "库马西": "Kumasi" }, ET: { "addis ababa": "Addis Ababa", "亚的斯亚贝巴": "Addis Ababa" }, TZ: { "dar es salaam": "Dar es Salaam", "达累斯萨拉姆": "Dar es Salaam" },
-  UG: { kampala: "Kampala", "坎帕拉": "Kampala" }, RW: { kigali: "Kigali", "基加利": "Kigali" }, NG: { abuja: "Abuja", "阿布贾": "Abuja" }, SN: { dakar: "Dakar", "达喀尔": "Dakar" }, AO: { luanda: "Luanda", "罗安达": "Luanda" },
+  UG: { kampala: "Kampala", "坎帕拉": "Kampala" }, RW: { kigali: "Kigali", "基加利": "Kigali" }, NG: { abuja: "Abuja", "阿布贾": "Abuja", "port harcourt": "Port Harcourt", "哈科特港": "Port Harcourt", ibadan: "Ibadan", "伊巴丹": "Ibadan", kano: "Kano" }, SN: { dakar: "Dakar", "达喀尔": "Dakar" }, AO: { luanda: "Luanda", "罗安达": "Luanda" },
   ZA: { "cape town": "Cape Town", "开普敦": "Cape Town", durban: "Durban", "德班": "Durban", pretoria: "Pretoria", "比勒陀利亚": "Pretoria" }, TN: { tunis: "Tunis" }, SD: { khartoum: "Khartoum", "喀土穆": "Khartoum" },
   ZW: { harare: "Harare", "哈拉雷": "Harare" }, ZM: { lusaka: "Lusaka", "卢萨卡": "Lusaka" }, CI: { abidjan: "Abidjan", "阿比让": "Abidjan" },
   MA: { marrakech: "Marrakech", marrakesh: "Marrakech", "马拉喀什": "Marrakech", rabat: "Rabat", "拉巴特": "Rabat" },
-  CO: { medellin: "Medellín", "麦德林": "Medellín", barranquilla: "Barranquilla" }, EC: { quito: "Quito", "基多": "Quito", guayaquil: "Guayaquil", "瓜亚基尔": "Guayaquil" }, VE: { caracas: "Caracas", "加拉加斯": "Caracas" },
+  CO: { medellin: "Medellín", "麦德林": "Medellín", barranquilla: "Barranquilla" }, EC: { quito: "Quito", "基多": "Quito", guayaquil: "Guayaquil", "瓜亚基尔": "Guayaquil" }, VE: { caracas: "Caracas", "加拉加斯": "Caracas", maracaibo: "Maracaibo", "马拉开波": "Maracaibo" },
   PY: { asuncion: "Asunción", "亚松森": "Asunción" },
   BR: { "rio de janeiro": "Rio de Janeiro", "里约热内卢": "Rio de Janeiro", brasilia: "Brasília", "巴西利亚": "Brasília", "belo horizonte": "Belo Horizonte", recife: "Recife", "porto alegre": "Porto Alegre",
     curitiba: "Curitiba", fortaleza: "Fortaleza", manaus: "Manaus" },
   HN: { tegucigalpa: "Tegucigalpa" }, NI: { managua: "Managua" }, HT: { "port-au-prince": "Port-au-Prince" },
   CA: { calgary: "Calgary", "卡尔加里": "Calgary", winnipeg: "Winnipeg", "温尼伯": "Winnipeg", mississauga: "Mississauga" }, AU: { canberra: "Canberra", "堪培拉": "Canberra" },
-  PL: { gdansk: "Gdańsk", "格但斯克": "Gdańsk", wroclaw: "Wrocław", poznan: "Poznań", lodz: "Łódź", katowice: "Katowice", "卡托维兹": "Katowice" }, GR: { thessaloniki: "Thessaloniki", "塞萨洛尼基": "Thessaloniki" },
+  PL: { gdansk: "Gdańsk", "格但斯克": "Gdańsk", wroclaw: "Wrocław", poznan: "Poznań", lodz: "Łódź", katowice: "Katowice", "卡托维兹": "Katowice" }, GR: { thessaloniki: "Thessaloniki", "塞萨洛尼基": "Thessaloniki", heraklion: "Heraklion", iraklion: "Heraklion", patras: "Patras", "帕特雷": "Patras" },
   ES: { bilbao: "Bilbao", "毕尔巴鄂": "Bilbao", zaragoza: "Zaragoza" }, FR: { toulouse: "Toulouse", "图卢兹": "Toulouse", lille: "Lille", strasbourg: "Strasbourg", "斯特拉斯堡": "Strasbourg", nantes: "Nantes" },
-  DE: { leipzig: "Leipzig", "莱比锡": "Leipzig" }, NL: { eindhoven: "Eindhoven", "埃因霍温": "Eindhoven" }, RO: { bucharest: "Bucharest", "布加勒斯特": "Bucharest", cluj: "Cluj-Napoca", "克卢日-纳波卡": "Cluj-Napoca", timisoara: "Timișoara", "蒂米什瓦拉": "Timișoara" }, HR: { zagreb: "Zagreb", "萨格勒布": "Zagreb" }, SI: { ljubljana: "Ljubljana" },
-  SK: { bratislava: "Bratislava", "布拉迪斯拉发": "Bratislava" }, EE: { tallinn: "Tallinn", tartu: "Tartu", "塔尔图": "Tartu" }, LT: { vilnius: "Vilnius", "维尔纽斯": "Vilnius", kaunas: "Kaunas", "考纳斯": "Kaunas" }, BY: { minsk: "Minsk", "明斯克": "Minsk" },
-  UA: { kyiv: "Kyiv", "基辅": "Kyiv", kharkiv: "Kharkiv", lviv: "Lviv" }, AM: { yerevan: "Yerevan", "埃里温": "Yerevan" }, AZ: { baku: "Baku", "巴库": "Baku" },
-  KZ: { almaty: "Almaty", "阿拉木图": "Almaty" }, UZ: { tashkent: "Tashkent", "塔什干": "Tashkent" }, RU: { novosibirsk: "Novosibirsk", yekaterinburg: "Yekaterinburg", "莫斯科": "Moscow" },
+  DE: { leipzig: "Leipzig", "莱比锡": "Leipzig" }, NL: { eindhoven: "Eindhoven", "埃因霍温": "Eindhoven" }, RO: { bucharest: "Bucharest", "布加勒斯特": "Bucharest", cluj: "Cluj-Napoca", "克卢日-纳波卡": "Cluj-Napoca", timisoara: "Timișoara", "蒂米什瓦拉": "Timișoara" }, HR: { zagreb: "Zagreb", "萨格勒布": "Zagreb", dubrovnik: "Dubrovnik", "杜布罗夫尼克": "Dubrovnik" }, SI: { ljubljana: "Ljubljana" },
+  SK: { bratislava: "Bratislava", "布拉迪斯拉发": "Bratislava", kosice: "Košice", "科希策": "Košice" }, EE: { tallinn: "Tallinn", tartu: "Tartu", "塔尔图": "Tartu" }, LT: { vilnius: "Vilnius", "维尔纽斯": "Vilnius", kaunas: "Kaunas", "考纳斯": "Kaunas" }, BY: { minsk: "Minsk", "明斯克": "Minsk" },
+  UA: { kyiv: "Kyiv", "基辅": "Kyiv", kharkiv: "Kharkiv", lviv: "Lviv", odesa: "Odesa", dnipro: "Dnipro" }, AM: { yerevan: "Yerevan", "埃里温": "Yerevan" }, AZ: { baku: "Baku", "巴库": "Baku" },
+  KZ: { almaty: "Almaty", "阿拉木图": "Almaty", astana: "Astana", "阿斯塔纳": "Astana" }, UZ: { tashkent: "Tashkent", "塔什干": "Tashkent", samarkand: "Samarkand", samarqand: "Samarkand", "撒马尔罕": "Samarkand", bukhara: "Bukhara", "布哈拉": "Bukhara" }, RU: { novosibirsk: "Novosibirsk", yekaterinburg: "Yekaterinburg", "莫斯科": "Moscow", sochi: "Sochi", "索契": "Sochi", vladivostok: "Vladivostok", "符拉迪沃斯托克": "Vladivostok", "海参崴": "Vladivostok" },
   CZ: { brno: "Brno", "布尔诺": "Brno", ostrava: "Ostrava", "俄斯特拉发": "Ostrava" }, HU: { debrecen: "Debrecen", "德布勒森": "Debrecen" },
   RS: { "novi sad": "Novi Sad", "诺维萨德": "Novi Sad" },
-  BA: { sarajevo: "Sarajevo", "萨拉热窝": "Sarajevo" }, MK: { skopje: "Skopje", "斯科普里": "Skopje" }, AL: { tirana: "Tirana", tirane: "Tirana", "地拉那": "Tirana" },
+  BA: { sarajevo: "Sarajevo", "萨拉热窝": "Sarajevo", mostar: "Mostar", "莫斯塔尔": "Mostar" }, MK: { skopje: "Skopje", "斯科普里": "Skopje" }, AL: { tirana: "Tirana", tirane: "Tirana", "地拉那": "Tirana" },
   MD: { chisinau: "Chișinău", "基希讷乌": "Chișinău" }, FI: { tampere: "Tampere", "坦佩雷": "Tampere" }, KE: { mombasa: "Mombasa", "蒙巴萨": "Mombasa" },
+  IS: { reykjavik: "Reykjavik", "雷克雅未克": "Reykjavik" }, MN: { ulaanbaatar: "Ulaanbaatar", "ulan bator": "Ulaanbaatar", "乌兰巴托": "Ulaanbaatar" },
+  KH: { "phnom penh": "Phnom Penh", "siem reap": "Siem Reap", "暹粒": "Siem Reap" }, LA: { vientiane: "Vientiane" }, MM: { yangon: "Yangon", "仰光": "Yangon" },
+  BT: { thimphu: "Thimphu", "廷布": "Thimphu" }, KG: { bishkek: "Bishkek", "比什凯克": "Bishkek" }, TJ: { dushanbe: "Dushanbe", "杜尚别": "Dushanbe" }, TM: { ashgabat: "Ashgabat", "阿什哈巴德": "Ashgabat" },
+  MT: { valletta: "Valletta", "瓦莱塔": "Valletta" }, CY: { nicosia: "Nicosia", "尼科西亚": "Nicosia", limassol: "Limassol" }, LI: { vaduz: "Vaduz" }, ME: { podgorica: "Podgorica", "波德戈里察": "Podgorica" },
+  BG: { plovdiv: "Plovdiv", "普罗夫迪夫": "Plovdiv" }, TR: { adana: "Adana", gaziantep: "Gaziantep", bodrum: "Bodrum", "博德鲁姆": "Bodrum" }, LY: { benghazi: "Benghazi", "班加西": "Benghazi" },
+  SO: { mogadishu: "Mogadishu", "摩加迪沙": "Mogadishu" }, ER: { asmara: "Asmara", "阿斯马拉": "Asmara" }, BI: { bujumbura: "Bujumbura" }, CD: { lubumbashi: "Lubumbashi" },
+  GA: { libreville: "Libreville", "利伯维尔": "Libreville" }, CM: { yaounde: "Yaoundé", "雅温得": "Yaoundé", douala: "Douala", "杜阿拉": "Douala" }, CF: { bangui: "Bangui" },
+  TD: { "n'djamena": "N'Djamena", ndjamena: "N'Djamena", "恩贾梅纳": "N'Djamena" }, NE: { niamey: "Niamey", "尼亚美": "Niamey" }, BF: { ouagadougou: "Ouagadougou", "瓦加杜古": "Ouagadougou" },
+  ML: { bamako: "Bamako", "巴马科": "Bamako" }, MR: { nouakchott: "Nouakchott", "努瓦克肖特": "Nouakchott" }, GN: { conakry: "Conakry", "科纳克里": "Conakry" }, TG: { lome: "Lomé" },
+  BJ: { cotonou: "Cotonou", "科托努": "Cotonou" }, MZ: { maputo: "Maputo", "马普托": "Maputo" }, MW: { lilongwe: "Lilongwe", "利隆圭": "Lilongwe" }, BW: { gaborone: "Gaborone", "哈博罗内": "Gaborone" },
+  NA: { windhoek: "Windhoek", "温得和克": "Windhoek" }, LS: { maseru: "Maseru", "马塞卢": "Maseru" }, SZ: { mbabane: "Mbabane", "姆巴巴内": "Mbabane" },
+  MG: { antananarivo: "Antananarivo", "塔那那利佛": "Antananarivo" }, GW: { bissau: "Bissau" }, GM: { banjul: "Banjul", "班珠尔": "Banjul" }, GQ: { malabo: "Malabo", "马拉博": "Malabo" },
+  TT: { "port of spain": "Port of Spain" }, GT: { "guatemala city": "Guatemala City", "ciudad de guatemala": "Guatemala City" },
+  BZ: { "belize city": "Belize City" }, SR: { paramaribo: "Paramaribo", "帕拉马里博": "Paramaribo" },
+  PE: { arequipa: "Arequipa", "阿雷基帕": "Arequipa", cusco: "Cusco", "库斯科": "Cusco" }, BO: { "santa cruz de la sierra": "Santa Cruz de la Sierra" }, FJ: { suva: "Suva", "苏瓦": "Suva" },
+  PG: { "port moresby": "Port Moresby", "莫尔兹比港": "Port Moresby" }, WS: { apia: "Apia", "阿皮亚": "Apia" }, TO: { "nuku'alofa": "Nuku'alofa", nukualofa: "Nuku'alofa", "努库阿洛法": "Nuku'alofa" },
+  VU: { "port vila": "Port Vila", "维拉港": "Port Vila" }, SB: { honiara: "Honiara", "霍尼亚拉": "Honiara" }, OM: { salalah: "Salalah", "塞拉莱": "Salalah" }, YE: { "sana'a": "Sana'a", sanaa: "Sana'a" },
+  XK: { pristina: "Pristina", prishtina: "Pristina", "普里什蒂纳": "Pristina" },
+  BN: { "bandar seri begawan": "Bandar Seri Begawan", "斯里巴加湾": "Bandar Seri Begawan" }, TL: { dili: "Dili", "帝力": "Dili" }, KP: { pyongyang: "Pyongyang", "平壤": "Pyongyang" }, SS: { juba: "Juba" },
+  PS: { ramallah: "Ramallah", "拉姆安拉": "Ramallah" }, GL: { nuuk: "Nuuk", "努克": "Nuuk" }, FO: { torshavn: "Tórshavn" }, NC: { noumea: "Nouméa", "努美阿": "Nouméa" },
+  PF: { papeete: "Papeete", "帕皮提": "Papeete" }, JE: { "st helier": "St Helier", "st. helier": "St Helier", "saint helier": "St Helier" }, GG: { "st peter port": "St Peter Port", "st. peter port": "St Peter Port", "saint peter port": "St Peter Port" },
+  AW: { oranjestad: "Oranjestad" }, CW: { willemstad: "Willemstad" }, BQ: { kralendijk: "Kralendijk" }, LC: { castries: "Castries" }, KN: { basseterre: "Basseterre" },
+  AD: { "andorra la vella": "Andorra la Vella" }, UY: { "punta del este": "Punta del Este" }, CU: { "la habana": "Havana" }, JM: { "montego bay": "Montego Bay" }, DO: { "punta cana": "Punta Cana" },
+  MH: { majuro: "Majuro" }, FM: { palikir: "Palikir" }, TV: { funafuti: "Funafuti" }, DJ: { "djibouti city": "Djibouti City" },
+  PW: { ngerulmud: "Ngerulmud" }, NR: { yaren: "Yaren" }, TC: { "cockburn town": "Cockburn Town" }, VG: { "road town": "Road Town" },
 };
 /** The names above that are a city, not the country: they place a text in the country, and they are its city. */
 const CITY_ALIASES: Record<string, string> = { tbilisi: "Tbilisi", batumi: "Batumi", kutaisi: "Kutaisi", dubai: "Dubai", "abu dhabi": "Abu Dhabi", kinshasa: "Kinshasa", brazzaville: "Brazzaville", taipei: "Taipei", amman: "Amman",

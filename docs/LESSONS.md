@@ -8344,3 +8344,27 @@ says the city runs its own program (Anchorage). A license named for a tax is not
   (a truck, a stall, a home kitchen) asks the same way; search for the old default before closing the fix.
 - A license only restaurants need is not the food permit when its name says what it is for: a tax, liquor, a sign.
 
+
+## 2026-12-10: "Reykjavik", "Ulaanbaatar", "Bamako" and 127 more capitals and big cities were planned in the United States
+
+**What happened.** A restaurant, coffee shop or store in "Reykjavik", "Ulaanbaatar", "Phnom Penh", "Bamako", "Jaipur",
+"Nuuk" and 124 more cities abroad, named without their country, was planned as a US business: an IRS EIN, the state
+steps of no state, and no sign-up abroad. 223 of the 230 names got the IRS EIN, and "Port of Spain" was planned in
+Spain. With the country named ("Reykjavik, Iceland") each was right, and "Restaurant in Reykjavik, Iceland" was the
+reader's own first example.
+
+**Why.** The Dec 9 fix listed the biggest cities of the 70 countries someone had happened to try. The reader knows 216
+countries by name, and nothing checked that each one had a city it knew: 117 had none, among them most capitals of
+Africa, Central Asia, the Pacific and the Caribbean.
+
+**The fix.** 130 capitals and big cities in 85 more countries, by 230 names in English and Chinese, join
+`ABROAD_CITIES` (src/geo/allCountries.ts). The ones a US town also goes by still wait for their country ("Havana",
+"Kingston", "Nassau", "Panama City", "San José", "Freetown", "Monrovia", "Victoria", "Moroni", "Roseau", "Algiers"),
+and so do names that are words ("Shiraz", "Bursa", "Kazan", "Praia", "Male"). A test now names, for each of the 215
+countries, a city it reads alone or the capital that waits and why.
+
+**Rules.**
+- A country the reader knows by name has a city of its own known too, or a stated reason its capital waits; when a
+  country is added, its capital and biggest cities come with it.
+- A Chinese city name that holds its country's name plus a suffix (危地马拉城) is left out: the reader strips the
+  country and keeps the suffix (城) as the city.

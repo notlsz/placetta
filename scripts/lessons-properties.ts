@@ -1157,8 +1157,33 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", undefined], ["Delhi", undefined], ["Riga", undefined], ["Palermo", undefined], ["Odessa", undefined],
           // the afternoon's 17 more (Brno, Sarajevo, Mombasa ...) and the names a US town also goes by, which still wait
           ["Sarajevo Grill, St. Louis, MO", "MO"], ["Brno Bakery, Chicago, IL", "IL"], ["Mombasa Cafe, Seattle, WA", "WA"], ["Novi, MI", "MI"],
-          ["Belgrade", undefined], ["Montevideo", undefined], ["Brisbane", undefined], ["Malmo", undefined]] as [string, string | undefined][],
+          ["Belgrade", undefined], ["Montevideo", undefined], ["Brisbane", undefined], ["Malmo", undefined],
+          // Dec 10's capitals: a business named for one stays at its US address, and a capital a US town goes by waits
+          ["Samarkand Grill, Brooklyn, NY", "NY"], ["Bukhara Restaurant, Houston, TX", "TX"], ["Jaipur Palace, Chicago, IL", "IL"], ["Mogadishu Cafe, Minneapolis, MN", "MN"],
+          ["Havana", undefined], ["Kingston", undefined], ["Nassau", undefined], ["Monrovia", undefined], ["Freetown", undefined]] as [string, string | undefined][],
         ([t, want]) => { const k = worldPlaces(t).country?.code; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
+      // Dec 10: "Reykjavik", "Ulaanbaatar", "Bamako" and 123 more capitals and big cities were planned in the US. The Dec 9
+      // list held the biggest cities of the 70 countries someone had tried, and nothing checked the rest of the 216 the
+      // reader knows by name. Every one reads a city of its own named alone, or names the capital that waits, and why.
+      const CAPITAL_WAITS: Record<string, [capital: string, why: string]> = {
+        AG: ["St. John's", "US towns and Newfoundland's capital"], AI: ["The Valley", "a phrase"], BB: ["Bridgetown", "a town in Ohio"], BM: ["Hamilton", "US towns"],
+        BS: ["Nassau", "a county in New York"], CR: ["San José", "California"], CV: ["Praia", "a word"], DM: ["Roseau", "Minnesota"], DZ: ["Algiers", "a New Orleans neighbourhood"],
+        GD: ["St. George's", "Bermuda's St. George's and US towns"], GY: ["Georgetown", "US towns"], KI: ["Tarawa", "Tarawa Terrace, North Carolina"], KM: ["Moroni", "Utah"],
+        KY: ["George Town", "Penang's capital too"], LR: ["Monrovia", "California"], LV: ["Riga", "New York"], MU: ["Port Louis", "Port-Louis, Guadeloupe, too"], MV: ["Male", "a word"],
+        PA: ["Panama City", "Florida"], SC: ["Victoria", "Texas, and British Columbia's capital"], SL: ["Freetown", "Massachusetts"], SV: ["San Salvador", "an island in the Bahamas too"],
+        VC: ["Kingstown", "North and South Kingstown, Rhode Island"], FK: ["Stanley", "US towns"], IM: ["Douglas", "US towns"], SX: ["Philipsburg", "Montana and Pennsylvania"],
+      };
+      /** read by a name of its own the lists above don't hold: a city-state's name, or a city in CITY_ALIASES */
+      const READ_ALONE: Record<string, string> = { GE: "Tbilisi", LB: "Beirut", CG: "Brazzaville", MC: "Monaco", LU: "Luxembourg", SM: "San Marino", VA: "Vatican City", GI: "Gibraltar", ST: "São Tomé" };
+      forEvery("world: every country the reader knows by name reads a city of its own named alone, or names the capital that waits for its country and why",
+        allCountries().filter(k => k.code !== "US"), k => {
+          const code = k.code === "MO" ? "MAC" : k.code;
+          const own = Object.keys(ABROAD_CITIES[k.code] ?? {}).length > 0 || WORLD_CITIES.some(c => c.country === k.code || c.country === code)
+            || (!!READ_ALONE[k.code] && worldPlaces(READ_ALONE[k.code]).country?.code === k.code && !!farPlace(READ_ALONE[k.code]));
+          const waits = CAPITAL_WAITS[k.code];
+          if (own && waits) return `${k.en}: a city of its own is read, so ${waits[0]} no longer needs to be listed as waiting`;
+          if (waits) return !farPlace(waits[0]) || `${k.en}: ${waits[0]} is read now; take it off the waiting list`;
+          return own || `${k.en}: no city of its own is read named alone, and no capital is listed as waiting for it`; });
       // Dec 9: "Ramen shop in Tokyo" asked for the country on the first screen and in a first text, though "Ramen shop in
       // Osaka" didn't and the plan itself already read Tokyo as Japan: the biggest cities the registry holds (Tokyo, Mexico
       // City, São Paulo, Nairobi, Istanbul) and a neighbourhood with its city ("Kreuzberg, Berlin") started nothing.
