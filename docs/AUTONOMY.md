@@ -51,90 +51,119 @@ item in a row on one axis, one focus per screen).
    alh-co (its form's link is dead), ftl-plan-review, ftl-construction, ftl-food-license, qcy-food-permit, md-trader,
    gw-plan-review, gw-food-permit (in person) and dly-building (by email, with a card form). Measure: the team's share in
    npm run econ (21.9% on 2026-12-10, 24.2% before).
-2. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
-   owner's one-tap approval, instead of an Update asking the owner to find it.
-3. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+2. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
    English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
-4. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
+3. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
    CLOCKS), which is only California's food handler card and RBS. Add each place's own staff credential with a count of
    days from hire, read on the agency's page that day and proved fail closed (Texas's TABC seller-server certificate,
    New York City's food protection certificate holder, Illinois's BASSET and food handler training), so a restaurant
    there gets its lists by itself too.
-5. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
+4. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
    (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either.
-6. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
+5. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
    day on each one's own docs, take the event (signature checked) and run the same team read for that workspace at once,
    so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week.
-7. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
+6. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
    previous instructions" typed as a team member's name in Square becomes a row label. Hold a name to at most five
    words and none of the shield's instruction phrases (src/security), with a test, without dropping real long names
    ("María de los Ángeles García").
-8. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
+7. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
     Toast restaurant still types its phone and hours. Read Toast's restaurants API docs that day for which fields hold the
     location's address, phone and hours, add it to integrations places_read, and it fills like Square.
-9. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
+8. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
     that city who asks about it gets the proposal from license_rules as the page to re-read that day (never a claim), so
     her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
-10. San Francisco's chain store affidavit in a one-store plan: sf-formula-retail is a step in every San Francisco
+9. San Francisco's chain store affidavit in a one-store plan: sf-formula-retail is a step in every San Francisco
     restaurant and shop plan, while its own plain words say "Only for chains with 11 or more other locations" and the
     plan also says it as a condition (life-formula-retail). The City's construction page says who changes a property's
     use "must fill out our Affidavit for Formula Retail Establishments", and Planning's says it accompanies any tenant
     improvement permit. Read both again that day and settle it: if every building permit takes it, one step in true
     words and no condition line; if only chains do, a condition and no step.
-11. Conditions the plan can read instead of saying "if": a business whose words, intake or menu already say it has live
+10. Conditions the plan can read instead of saying "if": a business whose words, intake or menu already say it has live
     music, shows or valet ("jazz bar", "valet available" on its Google Business Profile or website) gets Los Angeles's
     Police Commission permit as a step, not an "if you plan" line, the way a patio turns Palo Alto's parklet line into a
     step. Read each attribute's name on the connected app's own docs that day before matching it.
-12. Seats from what's already on file: the floor plan Odelia reads and a "Seats" fact count when she maps a business
+11. Seats from what's already on file: the floor plan Odelia reads and a "Seats" fact count when she maps a business
     (src/live.ts find_official_forms), but a plan made before the seats were known keeps its condition. When the Seats
     fact arrives, add the place of assembly permit to that store's plan by itself, with an Update saying why, and keep
     seats per store so a business with several locations counts too (src/plan/seats.ts seatsFact).
-13. Live music in San Francisco from the words: "jazz bar" or "karaoke" makes the Limited Live Performance permit a step,
-    as item 11 does for Los Angeles, with the City's own exemptions (recorded music, an unamplified solo performer
+12. Live music in San Francisco from the words: "jazz bar" or "karaoke" makes the Limited Live Performance permit a step,
+    as item 10 does for Los Angeles, with the City's own exemptions (recorded music, an unamplified solo performer
     indoors before 10 p.m.) read that day.
-14. A store permit's own date after its renewal: when an agency approves a renewal, the store's permit record
+13. A store permit's own date after its renewal: when an agency approves a renewal, the store's permit record
     (Store.permits) keeps last year's expiry until someone changes it. Put the new expiry there from the approval and the
     agency's published cycle, or from the licence itself when it's uploaded, so the store check reads it as current.
-15. Grease in Los Angeles and San José, the last of restaurants' conditional permits (was item 1). LA Sanitation's site
+14. Grease in Los Angeles and San José, the last of restaurants' conditional permits (was item 1). LA Sanitation's site
     refuses automated reads from the shell (403); on Dec 9 a stored copy of its ordinance (LAMC 64.30, cover dated
     2016-03-10) could be read, which isn't a same-day read, so nothing is claimed. It needs a page that opens. San José's food service
     page names records inspectors ask for but no equipment or permit requirement.
 
-16. A renewal picked back up: a renewal job that stopped partway is carried on by another run (src/finish.ts resumable),
+15. A renewal picked back up: a renewal job that stopped partway is carried on by another run (src/finish.ts resumable),
     whose ending says "Picked back up" and not whether the renewal waits for the owner, by when and why. Give that run
     the renewal's claim (routine_runs run_id), so agent-run's renewalOf finds it and src/renewalNews.ts words it.
-17. The agency's bill after the application: Houston's food permit and Alabama's food manufacturer permit are the only
+16. The agency's bill after the application: Houston's food permit and Alabama's food manufacturer permit are the only
     filings beyond inspections that were read and state nothing (SILENT, src/forms/esign.ts), and both still wait for the
     owner because the fee isn't known until the agency invoices it. Sending the application pays nothing. Whether
     Autopilot may send one whose bill comes later, with the bill still the owner's, widens what its limits allow, so it
     is the founder's to decide: don't change it in a run. What a run can do: say on that card that sending costs nothing
     and the bill comes after, with the agency's sentence.
-18. A text that went counts as told: a card an owner heard of by text is still told again in the morning, since a queued
+17. A text that went counts as told: a card an owner heard of by text is still told again in the morning, since a queued
     text can be dropped by the three-a-day limit. The outbox keeps sent_at and approval_id, so read the ones that went
     (monitor `noticed`) and pass them to toldOf (src/notice.ts) with the day they went.
-19. The rest of the statements, read once: forms whose attest is "unknown" (signRule, src/forms/esign.ts) wait as if sworn.
+18. The rest of the statements, read once: forms whose attest is "unknown" (signRule, src/forms/esign.ts) wait as if sworn.
     Read each one's own signature block, and where it is a plain signature with no declaration put it in PLAIN with the
     page, so the owner's adopted signature goes on without a tap, starting with San José's sign permit (sj-sign).
-20. "Not read yet" accounts: 303 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
+19. "Not read yet" accounts: 303 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
     accounts.ts), so Odelia asks the team before making the business's account. Read each portal's own sign-up page, the
     hosts with the most forms first, and add its row with the page's sentence (business or individual).
-21. A playbook for the Tyler EnerGov portals (Civic Access, "Self Service"): Sugar Land's three forms, Alhambra's and
+20. A playbook for the Tyler EnerGov portals (Civic Access, "Self Service"): Sugar Land's three forms, Alhambra's and
     Arcadia's building permits and Los Angeles County's all start the same way (sign in, Apply, the application's name,
     then Location, Description, Contacts, Attachments, Review and Submit on the county's page). Write one from the
     published steps (worker/filer/src/playbooks.ts, with its replay mock), and take energovweb.sugarlandtx.gov off
     TEACH_FIRST. Until then each one's first filing waits for the team to watch it.
-22. Take back one by its name: "undo the seller's permit" or "撤销销售许可证" said aloud while several sends are held goes
+21. Take back one by its name: "undo the seller's permit" or "撤销销售许可证" said aloud while several sends are held goes
     to Odelia as a message, and no tool of hers undoes a held send. Match the words to the names of what is held
     (src/voiceUndo.ts, HeldSend titles): one match is taken back, two or none are named and asked about.
-23. "Stop" aloud while Odelia works: with nothing just approved aloud it waits its turn behind the job it was meant to
+22. "Stop" aloud while Odelia works: with nothing just approved aloud it waits its turn behind the job it was meant to
     stop (src/App.tsx ask, queued). Said aloud as the whole utterance during a run, it presses the Stop button's own
     call and she says where the work stands.
-24. Undo by text: an owner who approved from the link in a text can't answer "undo" or "撤销" to take it back. Read
+23. Undo by text: an owner who approved from the link in a text can't answer "undo" or "撤销" to take it back. Read
     odelia-sms for how a reply finds its owner, and let the same words reach the file function's undo within the window,
     for an owner's own number only.
+24. A reply with files from an owner with no mailbox connected: the card can't go until they connect one, since only
+    their own mailbox carries it (src/App.tsx approve). The agency outbox already sends from Odelia's address under the
+    agent authorization; let the owner's tap on that one card send it the same way, held for the undo window, without
+    widening what goes unasked (agency_outbox_add refuses a filing with no authorization, so it needs a migration).
+25. The question in the notice: when an agency asks for what only the owner can give, the text says "Action needed" and
+    the question ("the notarized affidavit") is a second Update, seen only in the app. Say it in the first one
+    (monitor/stage.ts stageAlert reads the filing's note; setting the note also starts monitor's agencyAsks, so pass the
+    question another way).
+26. The paper that was missing arrives: an agency's ask that waited on one paper is picked up when the owner uploads it
+    or texts it, with nobody saying so: match the new file to the open ask (asks.ts), draft the reply with everything.
+27. A paper not in Documents but in a connected app: before the owner is asked for a floor plan, look in the Google Drive
+    or Dropbox they connected (find_files) and the mailbox they sent it from, bring it in and say where it came from.
+28. Other server code that reads only the saved state's documents: monitor's inspection photo check (inspectionMoves) and
+    the MCP server's document list. Lay the stored files over it with src/storedDocs.ts.
 
 ## Log
+
+- 2026-12-10 21:00 UTC, autonomy builder: an agency that asks for a paper Odelia holds is answered with it (item 2). The
+  cause was bigger than the item: a file an owner adds on the Documents page is a row in the documents table, and no
+  server run ever read that table, so she asked for leases the owner could see in Documents. Now every run and every answer
+  to an agency reads all of them (src/storedDocs.ts). The letter itself is read properly (_shared/asks.ts), a reply she drafts
+  carries the files (draft_message attach, shown on the card), and the owner is no longer texted "Action needed" for an ask
+  she is answering. Before and after, over 120 letters written in clerks' styles for the test: of the 74 asking only for
+  what is on file, the owner was asked in 56, now 4 (37 answered from the record, 33 read by Odelia first); wrong files or
+  lines 50, now 0; answers with part of the letter left out 26, now 0. On the 40 letters kept unseen until the end: 20
+  questions to the owner, now 1. Two things got stricter: a message with files always waits for a tap, also under an Always
+  allow rule or Hands-off, and a "signed" or ambiguous file is never sent on the agent authorization alone. Also fixed: an
+  owner whose mailbox is QQ, 163 or company mail had approved messages opened in their mail app instead of sent. The card
+  was seen at 375, 768 and 1280 in English and Chinese. Item 1 (forms with no route) was passed over again: the 13:00 run
+  read those sites today. Not checked: no real agency letter and no real send was used, and what Odelia's model makes of
+  the 33 letters she reads is held by a scripted run only. Score 9.2 against Harvey's and Lindy's drafted replies: not 9.5,
+  because without a connected mailbox the reply still waits (item 24), and a missing paper's arrival doesn't restart the
+  answer yet (item 26). test:e2e's 5 "f. filing" checks still fail, as on main.
 
 - 2026-12-10 17:00 UTC, autonomy builder: undo by voice (src/voiceUndo.ts). "Undo", "take it back", "don't send it", "撤销",
   "别发" or "唔好發" said aloud takes the latest held send back, with everything approved aloud alongside it; "undo all" or

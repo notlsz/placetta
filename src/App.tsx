@@ -20,6 +20,7 @@ import { HOLD_MINUTES, holdOf, holdsNow, startHold, undoHold } from "./hold";
 import { saidApprove, voicePick, type Said } from "./voiceApprove";
 import { saidUndo, undoAloud, undoApplies, type HeldSend, type SaidUndo, type Took, type VoiceBatch } from "./voiceUndo";
 import { finishWork, stampFilings } from "./finish";
+import { cardFiles, SENDS_MAIL } from "./sendFiles";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Sending, type Signed, type Tab, type View } from "./ctx";
 import { formById } from "./forms/registry";
@@ -1267,15 +1268,19 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       return;
     }
     if (a.kind === "send") {
+      const mail = integrations.find(i => SENDS_MAIL.includes(i.kind) && i.status === "connected"), { files, gone } = cardFiles(a, wsRef.current);
+      if (gone) { say(lang === "zh" ? "要发送的文件已不在“文件”中。请让 Odelia 重新起草。尚未发送任何内容。" : "A file it sends is no longer in Documents. Ask Odelia to draft it again. Nothing was sent."); return; }
+      // only the owner's own mailbox can carry the files, and a reply that says "attached" must not go without them: said
+      // at the tap, before the undo window, and the card stays until one is connected
+      if (files.length && !mail) { say(lang === "zh" ? `这封邮件附有${files.map(d => d.name).join("、")}。请先在“设置”中连接邮箱，然后再批准。尚未发送任何内容。` : `This one carries ${files.map(d => d.name).join(", ")}. Connect your email in Settings, then approve it. Nothing was sent.`); return; }
       if (holdFirst(a, sig)) return;
       const to = a.data?.find(f => f.id === "to")?.value ?? "", body = a.data?.find(f => f.id === "msg")?.value ?? "";
       const subject = a.data?.find(f => f.id === "subject")?.value || a.title.en;
-      const mail = integrations.find(i => (i.kind === "gmail" || i.kind === "outlook_mail") && i.status === "connected");
       const email = to.match(/\S+@\S+\.\S+/)?.[0] ?? "";
       try {
         if (mail && email) {
           const emails = to.split(/[,;\s]+/).filter(x => /\S+@\S+\.\S+/.test(x));
-          await api.integration(cloud.wsId, "mail_send", { kind: mail.kind, to: emails.length > 1 ? emails : email, subject, body, approved: true, ...(a.app ? { app_id: a.app } : {}) });
+          await api.integration(cloud.wsId, "mail_send", { kind: mail.kind, to: emails.length > 1 ? emails : email, subject, body, approved: true, ...(files.length ? { attachments: files.map(d => ({ path: d.path })) } : {}), ...(a.app ? { app_id: a.app } : {}) });
           setWs(x => audit("you", B("Approved and sent", "批准并发送"), a.title, same(email))(dropApproval(id)(x)));
           say(lang === "zh" ? `已从 ${mail.account ?? "您的邮箱"} 发出。对方回复时，Odelia 会第一时间告诉您。` : `Sent from ${mail.account ?? "your mailbox"}. Odelia tells you as soon as they reply.`);
         } else {
