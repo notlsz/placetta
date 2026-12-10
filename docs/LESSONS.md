@@ -8106,3 +8106,25 @@ UTF-8 writes in three.
 - A check CI runs that `test:ci-local` doesn't is a gap to close in ci-local, not a rule to remember: three written
   rules didn't stop the fourth time.
 - Measure the tree that will be pushed, after the rebase, not the one before it.
+## 2026-12-09: Arabic flipped the words but not the page, and most pages never changed language at all
+
+**What happened.** Picking Arabic set `dir="rtl"` and translated the words, but the stylesheets placed things with
+physical left and right (margins, paddings, absolute offsets, text-align, transforms). Half of each layout mirrored
+and half didn't: the logo stayed left, arrows pointed the wrong way, footers overlapped, English punctuation in
+Arabic sentences jumped to the wrong end. Separately, only the landing page loaded the translation layer: About,
+Help, Customers, the guides and the legal pages stayed English in every language, and their placeholders, the
+customers hero's phrase arrays, the guides' `l === "zh"` choices and greetings built from nested choices were never
+in the catalog.
+
+**Why.** The first pass tested one page in one left-to-right language (Spanish) and called it done. Direction is a
+layout change, not a text change, and "every page" was never counted page by page.
+
+**The guards.** `site/locale.js` mirrors every stylesheet at runtime with RTLCSS 4.3.0 (MIT, `site/vendor/rtlcss.js`)
+while the page stays hidden, restores the originals exactly when switching back, and marks English left on an RTL
+page `dir="auto"`. `site/hant.js` loads `locale.js` on every site page and guide; any page without a picker gets one in
+its footer. `scripts/i18n-catalog.mjs` reads inline scripts, phrase arrays, every `=== "zh"` choice (expanding chains
+and nested templates) and the guide builders; the catalog went from 9,934 to 12,164 templates. Fields get their
+placeholder, title and label translated; their values never.
+
+**Rule.** A language change is checked on every page type, in one left-to-right and one right-to-left language, by
+measuring the layout (overlaps no more than English, logo on the reading side, clean restore), not by reading text.
