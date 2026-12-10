@@ -8034,21 +8034,6 @@ The sample, Find licenses and the plan all go by this reader, so each got the US
   province code right before it, makes the place that country, not the US state with the same code.
 - Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
 
-## 2026-12-10: a timing test read Odelia's new first line as the model's first word (caught before any push)
-
-**What happened.** Every message that is work now shows one line the moment it is sent (src/firstLine.ts), before
-any model call. test:agent's speed check times when the model's first word reaches the draft, and it took the first
-draft of any kind as that word. With the line in front, both of its runs showed words at 3 ms, so the check that
-streaming beats waiting failed, though nothing about streaming had changed.
-
-**Why.** "First word" meant two things: the first words the owner sees, and the model's first word. The check was
-written when they were the same.
-
-**Rules.**
-- A check that times a first word says whose word it times. The model's streaming is timed with the first line off
-  (instant: false); the first line is timed on its own, and must show before the model's first word with the same
-  answer at the end.
-- The first line says what Odelia is starting. It never says a filing, payment, booking or message is done.
 ## 2026-12-09: a 200,000-character Chinese line took a second to read, and main went red on its own new property
 
 **What happened.** "services: a long line is read in under a second" (`test:lessons`, new that evening) failed CI on
@@ -8121,3 +8106,19 @@ UTF-8 writes in three.
 - A check CI runs that `test:ci-local` doesn't is a gap to close in ci-local, not a rule to remember: three written
   rules didn't stop the fourth time.
 - Measure the tree that will be pushed, after the rebase, not the one before it.
+
+## 2026-12-10: a timing test read Odelia's new first line as the model's first word (caught before any push)
+
+**What happened.** Every message that is work now shows one line the moment it is sent (src/firstLine.ts), before
+any model call. test:agent's speed check times when the model's first word reaches the draft, and it took the first
+draft of any kind as that word. With the line in front, both of its runs showed words at 3 ms, so the check that
+streaming beats waiting failed, though nothing about streaming had changed.
+
+**Why.** "First word" meant two things: the first words the owner sees, and the model's first word. The check was
+written when they were the same.
+
+**Rules.**
+- A check that times a first word says whose word it times. The model's streaming is timed with the first line off
+  (instant: false); the first line is timed on its own, and must show before the model's first word with the same
+  answer at the end.
+- The first line says what Odelia is starting. It never says a filing, payment, booking or message is done.
