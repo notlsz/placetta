@@ -187,6 +187,8 @@ const BRAND = (priv.match(/<span class="wm">[\s\S]*?<\/svg><\/span>/) ?? [""])[0
 const FAVICON = (priv.match(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/g) ?? []).join("\n");
 // self-hosted (npm run fonts): no request to Google Fonts, so no third party sees each visit
 const FONTS = "/fonts/fonts.css";
+// the Chinese faces, for the pages in Chinese (an English guide gets them from site/hant.js if it turns Chinese)
+const FONTS_ZH = "/fonts/fonts-zh.css";
 const UI = {
   home: B("Home", "首页"), guides: B("Guides", "指南"), cities: B("Cities", "城市"), answers: B("Answers", "问答"), forms: B("Official forms", "官方表格"),
   plan: B("Get my plan", "获取我的方案"), privacy: B("Privacy Policy", "隐私政策"), terms: B("Terms and Conditions", "服务条款"),
@@ -258,7 +260,7 @@ ${hantAlternates(ORIGIN + hantPath(l === "zh" ? o.path : o.alt))}
 <meta name="twitter:description" content="${esc(o.desc)}">
 <meta name="twitter:image" content="${ORIGIN}/guides/og.png">
 ${FAVICON}
-<link rel="stylesheet" href="${FONTS}">
+<link rel="stylesheet" href="${FONTS}">${l === "zh" ? `\n<link rel="stylesheet" href="${FONTS_ZH}">` : ""}
 <link rel="stylesheet" href="/guides/guides.css">
 ${[crumbs, ...o.ld].map(ldTag).join("\n")}
 <script src="/guides/guides.js" defer></script>

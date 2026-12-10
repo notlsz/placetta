@@ -20,8 +20,8 @@ import { join } from "node:path";
 export const FAMILIES = [
   { name: "Inter", pkg: "@fontsource-variable/inter", css: ["index.css"], from: "Inter Variable" },                 // 400 to 600, one variable file
   { name: "Newsreader", pkg: "@fontsource-variable/newsreader", css: ["opsz.css", "opsz-italic.css"], from: "Newsreader Variable" }, // opsz 6 to 72, 300 to 500, roman and italic
-  { name: "Noto Sans SC", pkg: "@fontsource/noto-sans-sc", css: ["400.css", "500.css", "600.css"] },
-  { name: "Noto Serif SC", pkg: "@fontsource/noto-serif-sc", css: ["400.css", "500.css"] },
+  { name: "Noto Sans SC", pkg: "@fontsource/noto-sans-sc", css: ["400.css", "500.css", "600.css"], zh: true },
+  { name: "Noto Serif SC", pkg: "@fontsource/noto-serif-sc", css: ["400.css", "500.css"], zh: true },
   { name: "IBM Plex Mono", pkg: "@fontsource/ibm-plex-mono", css: ["400.css", "500.css"] },
 ];
 /** A face is kept when its subset is latin, latin-ext, or one of the numbered Chinese chunks ([0] to [119]). */
@@ -32,7 +32,12 @@ const CHECK = process.argv.includes("--check");
 
 export function build(root = "node_modules") {
   const files = new Map(); // file name -> source path
-  const css = [`/* Self-hosted fonts (npm run fonts, from the @fontsource packages). Licenses: /fonts/LICENSES/. */`];
+  const css = [`/* Self-hosted fonts (npm run fonts, from the @fontsource packages). Licenses: /fonts/LICENSES/. The Chinese faces
+   are in /fonts/fonts-zh.css. */`];
+  // the Chinese faces, about 96% of the faces: their own sheet, linked by the pages that open in Chinese and added by
+  // site/hant.js when a page turns to another language, so an English page's render-blocking sheet is 17 KB, not 500
+  // (docs/LESSONS.md, 2026-12-10)
+  const zh = [`/* Self-hosted Chinese fonts (npm run fonts): Noto Sans SC and Noto Serif SC in about 100 chunks each by character. */`];
   const licenses = new Map();
   for (const f of FAMILIES) {
     const faces = []; // { subset, text }, put in order below
@@ -67,16 +72,49 @@ export function build(root = "node_modules") {
     // a browser picks.
     const first = new Map(); faces.forEach((x, i) => { if (!first.has(x.subset)) first.set(x.subset, i); });
     faces.sort((a, b) => first.get(a.subset) - first.get(b.subset));
-    css.push(...faces.map(x => x.text));
+    (f.zh ? zh : css).push(...faces.map(x => x.text));
   }
-  return { css: css.join("\n") + "\n", files, licenses };
+  css.push(...fallbackFaces());
+  return { css: css.join("\n") + "\n", zhCss: zh.join("\n") + "\n", files, licenses };
+}
+
+/* Newsreader's stand-ins while it loads (docs/LESSONS.md, 2026-12-10). With font-display: swap a heading first draws in
+   the next font in the stack and moves when Newsreader arrives: the landing's headline moved 8px on a phone and a whole
+   line on a desktop (0.006 and 0.020 with the italic late). Each stand-in is a local serif scaled to Newsreader's width
+   (size-adjust) and given Newsreader's ascent and descent (0.735 and 0.265 of the em, divided by the scale, since the
+   overrides are scaled with it), so its lines are as tall and about as long: the swap changes the glyphs, not the
+   layout. This is what next/font does. Widths: Liberation Serif (Times New Roman's metrics) and DejaVu Serif measured
+   against Newsreader 300, 400 and 500 in Chromium on the hero's own words at 44 and 76px, averaged; Georgia and Noto Serif scaled
+   from Liberation by Capsize's xWidthAvg (Georgia 913/2048, Times 832/2048, Noto Serif 481/1000). The pages list them
+   right after "Newsreader", before Iowan Old Style, Georgia and the Chinese serif, so Latin never falls to Noto Serif
+   SC's own Latin chunk, a web font that itself swapped in. */
+/** Newsreader's width over Liberation Serif's on the hero's words (normal, italic), by weight: Newsreader widens with
+ *  weight, the stand-ins have one regular face, so each weight band gets its own scale. */
+const NEWSREADER_OVER_TIMES = { 300: [1.029, 0.937], 400: [1.064, 0.983], 500: [1.092, 1.024] };
+/** Each stand-in, and its width against Liberation Serif's (Times New Roman's). */
+export const NEWSREADER_FALLBACKS = [
+  { name: "Newsreader Georgia", normal: ["Georgia"], italic: ["Georgia Italic", "Georgia-Italic"], vsTimes: 0.9113 },
+  { name: "Newsreader Times", normal: ["Times New Roman", "TimesNewRomanPSMT", "Liberation Serif", "LiberationSerif"], italic: ["Times New Roman Italic", "TimesNewRomanPS-ItalicMT", "Liberation Serif Italic", "LiberationSerif-Italic"], vsTimes: 1 },
+  { name: "Newsreader Noto", normal: ["Noto Serif", "NotoSerif"], italic: ["Noto Serif Italic", "NotoSerif-Italic"], vsTimes: 0.8446 },
+  { name: "Newsreader DejaVu", normal: ["DejaVu Serif", "DejaVuSerif"], italic: ["DejaVu Serif Italic", "DejaVuSerif-Italic"], vsTimes: 0.788 },
+];
+// Newsreader's Latin chunks' range (its latin and latin-ext faces): a stand-in covers what Newsreader covers, and Chinese
+// still falls to Noto Serif SC
+const LATIN = "U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
+const BANDS = [[300, "200 349"], [400, "350 449"], [500, "450 800"]];
+const pct = (x) => `${(x * 100).toFixed(2)}%`;
+function fallbackFaces() {
+  return NEWSREADER_FALLBACKS.flatMap((f) => ["normal", "italic"].flatMap((style, i) => BANDS.map(([w, range]) => {
+    const k = NEWSREADER_OVER_TIMES[w][i] * f.vsTimes;
+    return `/* ${f.name} ${style} ${w}: Newsreader's stand-in while it loads */\n@font-face {\n  font-family: '${f.name}';\n  font-style: ${style};\n  font-weight: ${range};\n  font-display: swap;\n  src: ${f[style].map((n) => `local('${n}')`).join(", ")};\n  unicode-range: ${LATIN};\n  size-adjust: ${pct(k)};\n  ascent-override: ${pct(0.735 / k)};\n  descent-override: ${pct(0.265 / k)};\n  line-gap-override: 0%;\n}`;
+  })));
 }
 
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { css, files, licenses } = build();
-  const want = new Map([[join(OUT, "fonts.css"), Buffer.from(css)]]);
+  const { css, zhCss, files, licenses } = build();
+  const want = new Map([[join(OUT, "fonts.css"), Buffer.from(css)], [join(OUT, "fonts-zh.css"), Buffer.from(zhCss)]]);
   for (const [file, src] of files) want.set(join(FILES, file), readFileSync(src));
   for (const [name, text] of licenses) want.set(join(LIC, `${slug(name)}.txt`), Buffer.from(text));
   const have = dir => (existsSync(dir) ? readdirSync(dir).map(f => join(dir, f)) : []);
@@ -93,6 +131,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const f of stale) rmSync(f);
     for (const f of changed) writeFileSync(f, want.get(f));
     const bytes = [...files.keys()].reduce((n, f) => n + want.get(join(FILES, f)).length, 0);
-    console.log(`fonts: ${FAMILIES.length} families, ${files.size} woff2 files (${(bytes / 1048576).toFixed(1)} MB), fonts.css ${(css.length / 1024).toFixed(0)} KB, ${changed.length} written, ${stale.length} removed`);
+    console.log(`fonts: ${FAMILIES.length} families, ${files.size} woff2 files (${(bytes / 1048576).toFixed(1)} MB), fonts.css ${(css.length / 1024).toFixed(0)} KB, fonts-zh.css ${(zhCss.length / 1024).toFixed(0)} KB, ${changed.length} written, ${stale.length} removed`);
   }
 }
