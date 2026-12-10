@@ -8636,3 +8636,28 @@ builder's English sentence templates (`sentencesIn`).
 
 **Rule.** A model's translation is checked for the language and script asked for, not only its placeholders; a
 language release is measured on the live pages until what's left in English is names.
+## 2026-12-10: "nothing to sign" was read as "nothing declared", and owners were told to approve what was already filed
+
+**What happened.** Found by reading the code and two agencies' pages, before any owner reported it.
+- Autopilot treated a filing with no signature line as one the owner has no part in. The FDA's food facility
+  registration and Texas's franchise tax report have none on Placetta's record, so a first one inside an owner's limits
+  could have gone with no approval. 21 CFR 1.232(a)(10) asks for "a statement in which the owner, operator, or agent in
+  charge certifies that the information submitted is true and accurate", and the Comptroller says the report "must be
+  completed and signed by an officer, director or other authorized person".
+- An urgent renewal wrote "Approve it soon so it doesn't lapse" the moment its job started, with nothing to approve yet.
+  The 60, 30, 14, 7 and 1 day notices said "Ask Placetta to start the renewal" while she had it filled in. And a run
+  whose card Autopilot had just filed still told its owners, by email and by text, that 1 item was waiting for them: it
+  counted the cards the run had made, not the ones still up.
+- A renewal job that failed kept its claim, so it was never started again for that date, and nothing said so.
+
+**The fix.** `DECLARES` (src/forms/esign.ts) holds filings that carry a statement without a signature line, each with
+the agency's sentence, re-read nightly; they wait for the owner, with that reason. `src/renewalNews.ts` says what a
+renewal came to when its run ends, and the date notices read the same stage. `stillWaiting` announces only cards still
+up. A failed renewal run gives its claim back, three tries in all, then the owner hears it once.
+
+**Rules.**
+- How a form is signed and what it declares are two questions. "No signature" answers only the first; until the agency's
+  page answers the second, don't call a filing one the owner has no part in.
+- Tell the owner what happened when it's known, not what is expected to happen when a job starts.
+- Count what is waiting from the workspace as it is now, never from what a run made along the way.
+- A claim that stops a second start must be given back when the first one fails.
