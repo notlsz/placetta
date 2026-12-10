@@ -992,9 +992,12 @@ writeFileSync("site/guides/plan/index.json", JSON.stringify({ d: TODAY,
   ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) }));
 
 const indexed = (g: Guide) => !dupGuide.has(g);
+// dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed
+// wrote a new date here, and push.sh's unpinned build and CI's pinned one disagreed on the file (2026-12-09)
+const LAST_CHANGE = Object.values(NEXT_DATES).map(x => x.d).sort().pop() ?? TODAY;
 writeFileSync("site/llms-full.txt", `# Placetta license guides (full text)
 
-Updated ${TODAY}. Source: ${ORIGIN}/guides/. Publisher: Placetta (${ORIGIN}/about.html). Sourcing policy: ${ORIGIN}/editorial.html. General information, not legal advice; check each agency's page before filing.
+Updated ${LAST_CHANGE}. Source: ${ORIGIN}/guides/. Publisher: Placetta (${ORIGIN}/about.html). Sourcing policy: ${ORIGIN}/editorial.html. General information, not legal advice; check each agency's page before filing.
 
 ## Answers
 ${ANSWERS.map(a => {

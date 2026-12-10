@@ -30,7 +30,7 @@ import { DOC_MAX, storeDocs } from "../_shared/odelia_db.ts";
 import { ambientBlocks, ambientWorth, actionSaid, ephemeral, type Form, interactionOf, itemOf, SLASH_HELP, type SlackFile, slackEphemeral, slackFiles, slackForm, slackPostBlocks, slashOf, TASK_PROMPT, threadContext, threadOf } from "../_shared/slack.ts";
 import { telegramBot, telegramSender } from "../_shared/telegram_db.ts";
 import { HOOK_KINDS, postHook } from "../_shared/channels.ts";
-import { type WechatBot, WX_SAY, wxCredsWork, wxHandle, wxUrlCheck } from "../_shared/wechat.ts";
+import { type WechatBot, type WxPhoto, WX_SAY, wxCredsWork, wxHandle, wxMediaBytes, wxUrlCheck } from "../_shared/wechat.ts";
 import { wechatAccount, wechatSender } from "../_shared/wechat_db.ts";
 import { publicWechatWs, startForStranger, textStartOn } from "../_shared/text_start_db.ts";
 
@@ -355,9 +355,14 @@ async function wechatCheck(url: URL, ws: string) {
 }
 
 /** Starts a WeChat member's job in the background; a refusal (no plan, too many jobs) goes back to them in WeChat. */
-async function wechatJob(ws: string, bot: WechatBot, save: (b: WechatBot) => Promise<void>, uid: string, openid: string, prompt: string, lang: "en" | "zh") {
+async function wechatJob(ws: string, bot: WechatBot, save: (b: WechatBot) => Promise<void>, uid: string, openid: string, prompt: string, lang: "en" | "zh", photo?: WxPhoto) {
   const to: ChatTo = { kind: "wechat", openid };
-  const why = await startChat(ws, uid, to, prompt, lang);
+  // a photo goes into Documents first, read from WeChat's temporary media, and is named in the request (filesNote)
+  const files: Files | undefined = photo ? { chat: "WeChat", list: [{ name: "photo", mime: "image/jpeg" }], read: () => wxMediaBytes(bot, photo.media, { save, max: DOC_MAX }) } : undefined;
+  const got = await saveChatFiles(ws, uid, files);
+  if (!prompt && !got.saved.length) { await chatReply(bot, to, FILES_UNREAD[lang], { save }); return; }
+  const ask = (prompt || FILE_ONLY[lang]) + filesNote({ saved: got.saved, skipped: got.skipped, asked: !!prompt, chat: "WeChat", lang });
+  const why = await startChat(ws, uid, to, ask, lang);
   if (why) await chatReply(bot, to, why, { save });
 }
 
@@ -377,7 +382,7 @@ async function wechat(url: URL, ws: string, body: string) {
     },
     sender: (openid) => wechatSender(admin, ws, bot.app_id, openid),
     // the job starts after the answer has gone back (WeChat waits 5 seconds); its answer comes as a customer service message
-    start: (uid, openid, text, lang) => later(wechatJob(ws, bot, save, uid, openid, text, lang)),
+    start: (uid, openid, text, lang, photo) => later(wechatJob(ws, bot, save, uid, openid, text, lang, photo)),
     notTeammate: NOT_TEAMMATE,
     // Placetta's own public account (ODELIA_PUBLIC_WECHAT_WS): a follower who isn't on the team can text to start, and
     // gets the plan as the passive reply, from the registry, with no model

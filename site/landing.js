@@ -38,7 +38,7 @@ const PROOF = {
   stanford: true,       // Stefan's quote, "9 filings" and "approved in 4 months". Evidence: his signed release and the approval records
   wakimasu: true,       // Wakimasu named as a case study with its logo. Evidence: Wakimasu's written permission and the engagement on file
   blank: true,          // Blank Robotics named among the customers with its US and EU launch plan (data/more.json, each requirement from an official page). The founder said on 2026-12-04 that SoftBank, Apollo and Amazon agreed to be named as investors with the unicorn valuation (Sequoia left off), and that Jonathan is its CEO. No quote or result is claimed
-  blankspace: true,     // Blankspace named as a case study with its California plan (data/more.json, each requirement from an official page). It is the founder's own furniture company, added at his ask on 2026-12-09 ("add one"), and says so beside the plan (CASE_ANON own), on its story and on its card. No quote or result is claimed
+  blankspace: true,     // Blankspace named as a case study with its California plan (data/more.json, each requirement from an official page). Added at the founder's ask on 2026-12-09 ("add one"); the line naming it as his company was taken off the plan, its story and its card at his ask the same evening. No quote or result is claimed
   partners: true,       // Partners section: Anthropic, NVIDIA and Google, and the IPO note. Evidence: the partnership agreements, and each company's OK to show its logo
   monthsSooner: true    // "Open months sooner" and "Brands open sooner". Evidence: before and after timelines from real openings, enough to show it is typical
 };
@@ -124,7 +124,7 @@ en:{
  "cm.2p":"Nothing is filed, paid or sent until you say yes, and every action is on a record your team can export.",
  "cm.2l":"How approvals work",
  "cm.3h":"Our mistake, our cost.",
- "cm.3p":"If a license is turned down because of a mistake on our side, you pay nothing for it.",
+ "cm.3p":"If a filing is turned down because of a mistake on our side, you pay nothing for it, and we pay back the agency's fee it cost you, in money, not credit.",
  "cm.3l":"See pricing",
  "cm.4h":"Security, stated plainly.",
  "cm.4p":"Two-step sign-in, encryption in transit and at rest, and audit logs.",
@@ -232,7 +232,7 @@ zh:{
  "cm.2p":"在您同意之前，不申报、不付款、不发送；每一步都有记录，您的团队可以导出。",
  "cm.2l":"了解审批流程",
  "cm.3h":"我们的错，我们承担。",
- "cm.3p":"因我方失误导致执照被驳回的，这一项您无需付费。",
+ "cm.3p":"因我方失误导致申请被驳回的，这一项您无需付费，因此损失的机构规费也由我们赔付，不折算为抵用额。",
  "cm.3l":"查看价格",
  "cm.4h":"安全，如实说明。",
  "cm.4p":"两步验证登录、传输与存储加密、审计日志。",
@@ -440,7 +440,7 @@ const FAQ = [
  [["Who files the applications?","申请由谁提交？"],["Odelia, Placetta's AI agent, prepares each application from your documents. You review and approve it, then Odelia files it and follows up until the agency decides. When an agency needs a person, in person or on the phone, our team steps in.","快哉的智能代理 Odelia 根据您的资料准备每一份申请。您审阅并确认后，由 Odelia 提交，并持续跟进直至机构作出决定。如机构需要专人到场或电话沟通，由我们的团队接手。"]],
  [["Do you do trademarks, patents, EIN and ITIN?","商标、专利、EIN 和 ITIN 也能办吗？"],["Yes. Odelia fills the IRS's own forms for an EIN and an ITIN, and your US trademark application, which you file in your own USPTO account; an owner based outside the US needs a US attorney for a trademark, and we introduce one you engage directly. For a patent, she lays out every step, fee and deadline, and the inventor writes it and files it in their own name.","可以。Odelia 用 IRS 的官方表格为您填好 EIN 和 ITIN 申请，也填好美国商标申请，由您用自己的 USPTO 账户提交；住所在美国境外的所有人申请商标须委托美国律师，我们可以介绍，由您直接聘请。专利则由她列出每一步、每项费用和期限，由发明人自己撰写，并以本人名义提交。"]],
  [["What if a filing is rejected?","申请被退回怎么办？"],["Odelia reads the agency's reason, corrects the application with you and resubmits it, and our team steps in when the agency needs a person. Nothing is filed without your approval.","Odelia 会读取机构给出的原因，与您一起修正后重新提交；如机构需要专人处理，由我们的团队接手。未经您批准，不会提交任何申请。"]],
- [["Can I get a refund?", "可以退款吗？"],["Fees are non-refundable, except where the law requires a refund or under a guarantee bought before October 2026, as our <a href=\"terms.html\" data-legal=\"terms.html\">terms</a> say. You can turn auto-renew off at any time in Settings, Billing; the plan ends with your current billing period and you keep the service until then. Questions about a charge: email <a href=\"mailto:support@placetta.com\">support@placetta.com</a>.", "除法律要求退款，或 2026 年 10 月前购买的保障所涵盖的情形外，费用不予退还，详见我们的<a href=\"terms.html\" data-legal=\"terms.html\">服务条款</a>。您可以随时在“设置 → 账单”中关闭自动续费，方案在当前计费周期结束时终止，在此之前服务照常。对某笔费用有疑问，请发邮件至 <a href=\"mailto:support@placetta.com\">support@placetta.com</a>。"]],
+ [["Can I get a refund?", "可以退款吗？"],["Yes, when the mistake is ours. If an agency turns a filing down because of a mistake on our side, you pay nothing for it: we refund what you paid us for it and pay back any agency fee it cost you, in money, not credit. Other fees aren't refunded, except where the law requires it or under a guarantee bought before October 2026, as our <a href=\"terms.html\" data-legal=\"terms.html\">terms</a> say. You can turn auto-renew off at any time in Settings, Billing; the plan ends with your current billing period and you keep the service until then. Questions about a charge: email <a href=\"mailto:support@placetta.com\">support@placetta.com</a>.", "可以，只要是我们的失误。如因我们的失误导致机构退回申请，这一项您无需付费：您为此支付给我们的费用全额退还，因此损失的机构规费也由我们赔付，均实际支付给您，不折算为抵用额。其他费用不予退还，但法律要求退款、或 2026 年 10 月前购买的保障所涵盖的情形除外，详见我们的<a href=\"terms.html\" data-legal=\"terms.html\">服务条款</a>。您可以随时在“设置 → 账单”中关闭自动续费，方案在当前计费周期结束时终止，在此之前服务照常。对某笔费用有疑问，请发邮件至 <a href=\"mailto:support@placetta.com\">support@placetta.com</a>。"]],
  [["Is this legal advice?","这是法律意见吗？"],["No. Placetta is software and a managed service. Where a step requires a licensed attorney, we introduce an independent attorney you engage directly. Placetta takes no referral fee.","不是。快哉是软件和托管服务。如某一步骤需要持牌律师，我们会为您介绍独立执业的律师，由您直接聘请。快哉不收取介绍费。"]],
  [["Which markets do you cover?","覆盖哪些市场？"],["All 50 US states and 170+ countries. Tell us your target city and we'll map every license, permit and registration it requires.","美国全部 50 个州，以及全球 170 多个国家和地区。告诉我们您的目标城市，我们会列出当地所需的全部执照、许可和登记。"]],
  [["How fast can you open my location?", "多快能让我的门店开业？"],["It depends on the jurisdiction and your build-out. Your free plan preview includes a projected timeline before you commit. Timelines are estimates, not a promise.", "取决于所在辖区和装修工程。您的免费计划预览会在您决定前给出预计时间表。时间均为预估，并非承诺。"]],
@@ -653,8 +653,7 @@ const CASE_ANON = [
  {flag: "blankspace", tab: ["Custom furniture", "定制家具"], n: ["A custom furniture company", "一家定制家具公司"], lab: ["Custom furniture company", "定制家具公司"],
   t: ["What a custom furniture company needs to sell in California.", "一家定制家具公司在加州销售，需要满足的每一项要求。"],
   p: ["Example: a company that makes sofas, sectionals, armchairs, beds and dining pieces to order, each in the size, covering and finish its client chooses. The plan lists every license, filing and rule between a custom order and a California home, in order, and what each one takes. California licenses the businesses behind upholstered furniture before they operate, so the license comes first; no upholstered piece is offered for sale until its labels are on.", "示例：一家按订单定制沙发、组合沙发、扶手椅、床和餐桌椅的公司，尺寸、面料或皮革、饰面均由客户选定。方案列出从定制订单到加州家庭之间的每一项执照、备案和合规要求，按顺序排列，并说明每一项需要什么。加州要求软体家具相关企业在营业前取得执照，所以执照最先办理；标签贴好之前，任何软体家具都不得对外销售。"],
-  win: ["Example California plan", "示例加州计划"], rep: [["Blankspace", "the company", "该公司"]],
-  own: ["Blankspace is the furniture company of Placetta's founder.", "Blankspace 是快哉创始人自己的家具公司。"]}
+  win: ["Example California plan", "示例加州计划"], rep: [["Blankspace", "the company", "该公司"]]}
 ];
 function anonCase(c, a){
   const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -2602,7 +2601,7 @@ function mnReady(){
   const g = document.getElementById("rdG"), sec = document.getElementById("ready"); if (!g || !sec) return;
   if (!mnIdx) { if (!mnIdxP) mnIndex().then(j => { if (j) mnReady(); }); return; }
   const i = L(), items = (mnIdx.ready || []).slice(0, 6);
-  if (items.length < 3) { sec.hidden = true; return; }
+  if (items.length < 3) { sec.hidden = true; const hx = document.getElementById("hx"); if (hx) { hx.classList.remove("hx-wait"); hx.hidden = true; } return; }
   g.innerHTML = items.map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
     return `<a class="rd-c" href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}"><b>${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</b><span>${mnFill("rd.n", {n: r[2], k: r[3]})}</span><span>${r[4] ? mnFill("rd.f", {f: esc(r[4])}) : t("rd.fv")}</span><i>${t("rd.go")}<span aria-hidden="true">→</span></i></a>`; }).join("");
   sec.hidden = false;
@@ -2611,7 +2610,7 @@ function mnReady(){
   if (hx && hr) {
     hr.innerHTML = items.slice(0, 3).map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
       return `<a href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}">${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</a>`; }).join("");
-    hr.setAttribute("aria-label", t("hx.aria")); hx.hidden = !hr.children.length;
+    hr.setAttribute("aria-label", t("hx.aria")); hx.classList.remove("hx-wait"); hx.hidden = !hr.children.length;
   }
 }
 document.getElementById("hxR")?.addEventListener("click", e => {

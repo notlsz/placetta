@@ -267,11 +267,11 @@ function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: ()
           <Pill sm onClick={() => void act({ status: "accepted" }, lang === "zh" ? "已标记为批准" : "Marked approved")}>{lang === "zh" ? "机构已批准" : "Agency approved"}</Pill>
         </div>
         <form className="q-form" onSubmit={e => { e.preventDefault(); const r = rejectionReasonOf(reason); if (!r) { say(lang === "zh" ? "请选择退回原因" : "Choose why it was returned"); return; } if (!rnote.trim()) { say(lang === "zh" ? "请写一句说明（客户可见）" : "Add a note (the customer sees it)"); return; }
-          void act({ status: "rejected", note: rnote.trim(), rejection_reason: r.id, rejection_note: rnote.trim() }, r.ours ? (lang === "zh" ? "已标记为我们的失误：不收费，已付款项将退还" : "Marked our fault: no charge, anything paid is refunded") : (lang === "zh" ? "已标记：将收取执照费用" : "Marked: the license price is charged")); }}>
+          void act({ status: "rejected", note: rnote.trim(), rejection_reason: r.id, rejection_note: rnote.trim() }, r.ours ? (lang === "zh" ? "已标记为我们的失误：不收费，已付款项将退还。如机构不退规费或再次收费，请向客户赔付该规费（不以抵用额代替）" : "Marked our fault: no charge, anything paid is refunded. If the agency keeps its fee or charges it again, pay the owner that back, in money, not credit") : (lang === "zh" ? "已标记：将收取执照费用" : "Marked: the license price is charged")); }}>
           <b>{lang === "zh" ? "被机构退回" : "Agency returned it"}</b>
           <Select value={reason} onChange={e => setReason(e.target.value)} aria-label={lang === "zh" ? "退回原因" : "Why"}>
             <option value="">{lang === "zh" ? "选择原因" : "Choose why"}</option>
-            <optgroup label={lang === "zh" ? "快哉的失误：不收费，退还已付款项" : "Placetta's fault: no charge, refund anything paid"}>{REJECTION_REASONS.filter(r => r.ours).map(r => <option key={r.id} value={r.id}>{lang === "zh" ? r.label.zh : r.label.en}</option>)}</optgroup>
+            <optgroup label={lang === "zh" ? "快哉的失误：不收费，退还已付款项，赔付因此损失的机构规费" : "Placetta's fault: no charge, refund anything paid, pay back an agency fee it cost"}>{REJECTION_REASONS.filter(r => r.ours).map(r => <option key={r.id} value={r.id}>{lang === "zh" ? r.label.zh : r.label.en}</option>)}</optgroup>
             <optgroup label={lang === "zh" ? "非快哉的失误：收取执照费用" : "Not Placetta's fault: the license price is charged"}>{REJECTION_REASONS.filter(r => !r.ours).map(r => <option key={r.id} value={r.id}>{lang === "zh" ? r.label.zh : r.label.en}</option>)}</optgroup>
           </Select>
           <input value={rnote} onChange={e => setRnote(e.target.value)} placeholder={lang === "zh" ? "说明（客户可见）" : "Note (the customer sees it)"} aria-label={lang === "zh" ? "说明" : "Note"} />
@@ -285,7 +285,8 @@ function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: ()
 }
 
 /** A rejected filing's reason, as marked (outcome pricing): shown, with any dispute from the owner, and changeable. Changing
- *  it to Placetta's fault refunds anything paid; to another reason charges the license price (migration 20261105091200). */
+ *  it to Placetta's fault refunds anything paid (and the team pays back an agency fee it cost, by hand: the Terms of
+ *  2026-12-09); to another reason charges the license price (migration 20261105091200). */
 function RejectionFix({ f, act }: { f: api.QueueRow; act: (patch: Parameters<typeof api.updateFiling>[1], done?: string) => Promise<boolean> }) {
   const { lang } = useApp();
   const zh = lang === "zh";
@@ -303,7 +304,7 @@ function RejectionFix({ f, act }: { f: api.QueueRow; act: (patch: Parameters<typ
         <option value="">{zh ? "更改原因" : "Change the reason"}</option>
         {REJECTION_REASONS.map(x => <option key={x.id} value={x.id}>{(x.ours ? (zh ? "我们的失误：" : "Our fault: ") : (zh ? "非我们的失误：" : "Not ours: ")) + (zh ? x.label.zh : x.label.en)}</option>)}
       </Select>
-      <button type="button" className="more" disabled={!pick || pick === r?.reason} onClick={() => { const x = rejectionReasonOf(pick); if (x) void act({ rejection_reason: x.id }, x.ours ? (zh ? "已改为我们的失误：将退款" : "Changed to our fault: refunded") : (zh ? "已更改原因" : "Reason changed")).then(() => setN(k => k + 1)); }}>{zh ? "保存" : "Save"}</button>
+      <button type="button" className="more" disabled={!pick || pick === r?.reason} onClick={() => { const x = rejectionReasonOf(pick); if (x) void act({ rejection_reason: x.id }, x.ours ? (zh ? "已改为我们的失误：将退款。如机构不退规费或再次收费，请向客户赔付该规费" : "Changed to our fault: refunded. If the agency keeps its fee or charges it again, pay the owner that back") : (zh ? "已更改原因" : "Reason changed")).then(() => setN(k => k + 1)); }}>{zh ? "保存" : "Save"}</button>
     </span>
   );
 }

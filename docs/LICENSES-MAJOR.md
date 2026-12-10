@@ -94,8 +94,12 @@ who holds themselves out as qualified to prepare or prosecute patent application
   (37 CFR 1.16(d), the USPTO's fee schedule, effective January 19, 2025). Odelia fills the cover sheet with what the
   inventor tells her; the inventor files it on Patent Center. Its route is the owner's own (`TEAM_ONLY` in
   `supabase/functions/file/destinations.ts`), never a Placetta specialist.
-- `major:us-patent` answers who may file and what the first filing costs. Not read yet: the nonprovisional
-  application's parts and fees, design and plant patents, and filing abroad.
+- `major:us-patent` answers who may file and what the first filing costs. `major:us-patent-nonprovisional` (read the
+  same evening) gives the full application's last day (within the provisional's 12 months), its parts and its filing,
+  search and examination fees by entity size, with the non-DOCX surcharge; `major:us-design-patent` gives a design's
+  single claim, that no provisional exists for one, and its three fees. Each patent entry carries its own last line and
+  job, so no answer says Placetta prepares the application (LESSONS 2026-12-09). Not read yet: plant patents, the fees
+  that keep a granted patent in force, and filing abroad.
 
 For trademarks the same rule decides who files (the founder, 2026-12-09): an owner based in the US files in their own
 USPTO account; one based abroad must be represented by a US attorney (37 CFR 2.11), their own or one the team

@@ -22,15 +22,13 @@ Deno.test("first seen 31 to 60 days out: a normal job, and no extra Update", () 
   ok(!/urgent|lapsed/i.test(j.prompt));
 });
 
-Deno.test("first seen inside 30 days: an urgent job, and an Update for the owner in both languages", () => {
+// until 2026-12-10 it wrote "Approve it soon so it doesn't lapse" here, before anyone knew whether anything would wait
+Deno.test("first seen inside 30 days: an urgent job, and nothing said to the owner until it's known what waits for them", () => {
   const [j] = renewalJobs("w", { deadlines: [dl("d1", 12, "Sign permit renewal", "app-sign")] }, today);
   eq([j.urgency, j.days], ["urgent", 12]);
   ok(/^Start the renewal: Sign permit, expiring \d{4}-\d{2}-\d{2}, in 12 days\. This is urgent: do it today\./.test(j.prompt), j.prompt);
   eq(j.title, { en: "Urgent renewal started: Sign permit", zh: "已开始紧急续办：招牌许可" });
-  ok(j.update && j.update.kind === "renewal" && j.update.app_id === "app-sign" && j.update.dedupe === `renewal-job:app:app-sign:${add(12)}`);
-  ok(/^Urgent: Sign permit expires in 12 days$/.test(j.update!.title.en) && CJK.test(j.update!.title.zh) && /approval/.test(j.update!.body!.en) && CJK.test(j.update!.body!.zh), JSON.stringify(j.update));
-  // the Update stays in the app and email: the existing 7- and 1-day reminders are what reach the phone
-  eq(urgency(j.update!, new Set()), null);
+  eq(j.update, null);
   // today and tomorrow read as words
   ok(/expiring \S+, today\./.test(renewalJobs("w", { deadlines: [dl("d1", 0, "Sign permit renewal")] }, today)[0].prompt));
   ok(/, tomorrow\./.test(renewalJobs("w", { deadlines: [dl("d1", 1, "Sign permit renewal")] }, today)[0].prompt));
@@ -124,7 +122,7 @@ Deno.test("a job that couldn't start lets its claim go, so the next day tries ag
   eq(await startRenewals("w", jobs, today, f.io), 0);
   eq([f.claims.size, f.updates.length], [0, 0], "no claim kept and no Update about a job that didn't start");
   eq(await startRenewals("w", jobs, add(1), f.io), 1);
-  eq(f.updates, [`renewal-job:app:app-sign:${add(12)}`]);
+  eq([f.started.length, f.claims.size, f.updates], [1, 1, []]);
 });
 
 // 2026-12-09: a renewal started from Home at 80 days and filed was started again by the monitor at 60, and the owner was
@@ -153,4 +151,20 @@ Deno.test("a renewal already filed or approved: no second job, and nobody is tol
 Deno.test("the job names the licence it renews, so last time's answers come over", () => {
   const [j] = renewalJobs("w", { deadlines: [dl("d1", 45, "Renew the sign permit", "app-sign")] }, today);
   ok(/renewal true and renews_application_id app-sign/.test(j.prompt), j.prompt);
+});
+
+// 2026-12-10: the 60, 30, 14, 7 and 1 day notices said "Ask Placetta to start the renewal" while Odelia had it ready.
+Deno.test("a renewal Odelia has: the date notices say where it stands, not to ask for it", () => {
+  const apps = [{ id: "app-sign", name: { en: "Sign permit", zh: "招牌许可" }, status: "approved" }, { id: "app-sign-r", name: { en: "Sign permit: renewal", zh: "招牌许可：续期" }, renewalOf: "app-sign", status: "draft" }];
+  const why = { en: "The fee ($900) is over your $500 per-filing cap.", zh: "费用超过上限。" };
+  const card = (o: Record<string, unknown> = {}) => [{ id: "ap1", kind: "file", app: "app-sign-r", title: { en: "File the renewal", zh: "提交续期" }, ...o }];
+  const told = (n: number, approvals: unknown[]) => [...deadlineUpdates("w", [dl("d1", n, "Sign permit renewal", "app-sign")], today, apps, approvals), ...storeUpdates("w", [store([{ name: "Sign permit", zh: "招牌许可", n }], ["app-sign", "app-sign-r"])], today, apps, approvals)].map((u) => u.body!);
+  for (const n of [60, 30, 14, 7, 1]) {
+    const open = told(n, []), up = told(n, card()), kept = told(n, card({ autopilotWhy: [why] }));
+    eq([open.length, up.length, kept.length], [2, 2, 2], `${n} days`);
+    ok([...open, ...up, ...kept].every((b) => !/Ask Placetta|can start/.test(b.en) && !/可以让快哉|可以开始续办/.test(b.zh) && CJK.test(b.zh)), JSON.stringify(open));
+    ok(open.every((b) => /Odelia is preparing the renewal/.test(b.en)) && up.every((b) => /waits for your approval\.$/.test(b.en)) && kept.every((b) => b.en.endsWith(why.en) && b.zh.endsWith(why.zh)), JSON.stringify(kept));
+  }
+  // nothing started: the words stay as they were
+  ok(deadlineUpdates("w", [dl("d1", 30, "Sign permit renewal", "app-sign")], today, [apps[0]], [])[0].body!.en.endsWith("Ask Placetta to start the renewal."));
 });

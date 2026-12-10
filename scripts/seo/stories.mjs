@@ -14,8 +14,8 @@
    same data /more.html shows; the kinds of step and their marks are the landing page's copy (T). A case whose PROOF flag
    is off (site/landing.js: the company hasn't given its written OK to be named) gets no page: /more.html shows it
    unnamed, and a page at the company's own address would name it. No quote and no result is claimed here: none is on
-   file for these six. A story about a company tied to Placetta says so under its lead (note): Blankspace is the
-   founder's own furniture company, as the landing page's PROOF rules ask of a quote from one.
+   file for these six. A story can carry a note under its lead (note), for a tie a quote from the company would have
+   to disclose; none carries one now.
 
    Called by scripts/seo/build.mjs, which adds the head, the dates and the sitemap entries and checks the files with
    --check (npm run test:seo). The page's language switch, the footer and the styles are /customers' own, read from
@@ -67,8 +67,7 @@ export const STORIES = [
   { id: "s-blankspace", slug: "blankspace", k: 5, logo: "/logos/ink/blankspace.svg",
     cover: { bg: "#F1ECE1", line: "rgba(255,255,255,.85)", lh: 64, lhm: 36, th: 26 },
     h1: ["Blankspace maps the path from a custom order to a California home", "Blankspace 理清|从定制订单到|加州家庭的|每一步"],
-    ind: ["Custom furniture", "定制家具"], mk: ["California", "加州"],
-    note: ["Blankspace is the furniture company of Placetta's founder.", "Blankspace 是快哉创始人自己的家具公司。"] },
+    ind: ["Custom furniture", "定制家具"], mk: ["California", "加州"] },
 ];
 export const storyPath = s => `/customers/${s.slug}/`;
 /** How many related stories a story shows: a full row of four on a desktop, two rows of two on a tablet. */
@@ -107,9 +106,10 @@ export function storyInputs({ customersHtml, landingJs, more, T }) {
   const ANON = run(cutDecl(landingJs, "CASE_ANON").code);
   // every stylesheet the page carries, in order: the site's base (header, footer, type) and the page's own (buttons, cards)
   const css = [...customersHtml.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n");
-  if (!css.includes(".btn{") || !css.includes(".top")) throw new Error("stories: site/customers.html's styles have no .btn or header");
+  if (!css.includes(".btn{")) throw new Error("stories: site/customers.html's styles have no .btn");
   const cut = (open, close) => { const i = customersHtml.indexOf(open), j = customersHtml.indexOf(close, i); if (i < 0 || j < 0) throw new Error(`stories: site/customers.html has no ${open}`); return customersHtml.slice(i, j + close.length); };
-  const header = cut('<header class="top">', "</header>");
+  // the site's shared header (site/nav.css, site/nav.js), as /customers wears it
+  const header = cut('<div class="snw">', "</div><!-- /snw -->");
   const footer = cut("<footer>", "</footer>");
   const navM = customersHtml.match(/var NAV = (\{[^;]*\});/); if (!navM) throw new Error("stories: site/customers.html has no NAV");
   const sM = customersHtml.match(/var S = (\{[\s\S]*?\n\});/); if (!sM) throw new Error("stories: site/customers.html has no S");
@@ -279,7 +279,6 @@ const SCRIPT = `(function(){
     all("footer [data-i18n]").forEach(function(e){ var v = D.f[e.getAttribute("data-i18n")]; if (v) e.textContent = v[i]; });
     all("footer [data-i18n-ph]").forEach(function(e){ var v = D.f[e.getAttribute("data-i18n-ph")]; if (v) e.placeholder = v[i]; });
     all("footer [data-i18n-aria]").forEach(function(e){ var v = D.f[e.getAttribute("data-i18n-aria")]; if (v) e.setAttribute("aria-label", v[i]); });
-    all("header.top nav a").forEach(function(a){ var v = D.nav[a.getAttribute("href")]; if (v) a.textContent = v[i]; });
     all(".lang [data-lang]").forEach(function(b){ if (!b.hasAttribute("data-script")) b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === (i ? "zh" : "en"))); });
   }
   document.addEventListener("click", function(e){

@@ -43,16 +43,19 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. Renewals that change nothing, the last part. Last time's answers now come over and a renewal is never started twice
-   (2026-12-09); what still needs the owner is the approval. Autopilot files a renewal alone only on a form the library
-   shows takes one (src/renewCarry.ts takesRenewal: eight today, and a hand signature, the owner's or the team's sending, or a
-   fee in another currency keeps every one with a person). Read
-   each agency's own renewal page that day, proved fail closed, starting with the two the owner signs nothing for and
-   Placetta files on the agency's site (the FDA's food facility registration, Texas's franchise tax report), and record
-   how it renews (the same form, a renewal form, or paying online), so those go within the owner's limits and the owner
-   hears only that it was approved.
-2. Urgent and lapsed renewal notices under Autopilot: the Update sent when the job starts says "Approve it soon" before
-   anyone knows whether it needs the owner. Send it only once the card stays with the owner, with the reason it waits.
+1. "Nothing to sign" isn't "nothing declared": the library marks 37 filings as having no signature (filingSign.json,
+   `s` none), and Autopilot sends those inside its limits with no tap. Two of them turned out to carry the business's own
+   statement that its answers are true (the FDA's food facility registration, Texas's franchise tax report, 2026-12-10)
+   and now wait for the owner (DECLARES in src/forms/esign.ts). Of the other 35, 17 are the owner's to file and 12 are
+   inspections, which leaves six to read on each agency's own page: California's seller's permit (ca-cdtfa, the one most
+   owners meet), New York's sales tax registration (ny-dtf-17), FinCEN's ownership report (fincen-boir), the FDA's device
+   registration (fda-device-reg), Houston's food dealer permit (hou-food-dealer) and Alabama's food manufacturer permit
+   (al-adph-mfp). Put each that makes the filer state, certify or declare anything in DECLARES with its sentence. The ones shown to carry
+   no statement are the ones Autopilot may truly send alone: record that sentence or page too.
+2. One card, told once: when a run of hers ends with a card waiting, the owner gets that run's email or text, and the
+   next morning's notice ("1 thing needs you") tells them the same card again as new. Count the run's own notice as the
+   first (src/notice.ts noticeKey, monitor `noticed`), so the morning says only what they haven't heard, and the day 3,
+   10 and 24 reminders count from it.
 3. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
    takes it back through undoHold, the Undo button's own call, and Odelia says what she took back.
 4. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
@@ -105,7 +108,29 @@ item in a row on one axis, one focus per screen).
     2016-03-10) could be read, which isn't a same-day read, so nothing is claimed. It needs a page that opens. San José's food service
     page names records inspectors ask for but no equipment or permit requirement.
 
+18. A renewal picked back up: a renewal job that stopped partway is carried on by another run (src/finish.ts resumable),
+    whose ending says "Picked back up" and not whether the renewal waits for the owner, by when and why. Give that run
+    the renewal's claim (routine_runs run_id), so agent-run's renewalOf finds it and src/renewalNews.ts words it.
+
 ## Log
+
+- 2026-12-10 01:00 UTC, autonomy builder: a renewal is told once it's known what waits for the owner, and why (item 2),
+  and item 1 was wrong. Item 1 took the FDA's food facility registration and Texas's franchise tax report for filings
+  the owner signs nothing on. Read that day, both renew on the same form, and both carry the business's own statement
+  that it's true (21 CFR 1.232(a)(10); the Comptroller: "completed and signed by an officer, director or other
+  authorized person"), so Autopilot can't send either alone. It would have sent a first one: both now wait for the
+  owner's approval, with that reason (DECLARES, src/forms/esign.ts). Item 2: an urgent renewal wrote "Approve it soon"
+  when its job started; now nothing is said until the job ends, and then one of three things: "Approve by Dec 22", with
+  why it's theirs; "Filed for you"; or the date and what's left, in Odelia's words (src/renewalNews.ts). Before and after,
+  for one renewal Odelia has in hand: notices telling the owner to ask for it, up to 12, now 0; "approve it" said with
+  nothing to approve, 1, now 0. A run whose filing Autopilot had sent told its owners by email and text that 1 item was
+  waiting for them; now 0. A renewal job that failed was never started again; now it's tried on three mornings before the
+  owner hears of it. Tests: 18 checks in test:agent, two properties in test:lessons, one new and two changed in
+  monitor/renewals_test.ts, 4 in test:e2e (2 changed, 2 new; the real monitor and agent-run on a local database), and a lesson. No screen
+  changed. Score 9.4 against Harbor Compliance and Lindy, which
+  both say where a renewal stands and who it waits on: not 9.5, because every renewal in the library still ends with the
+  owner's approval, and six filings Autopilot could send alone are still to be read for a statement (item 1). test:e2e also
+  fails 5 checks in "f. filing" that fail on main too, about a specialist filing by hand; it isn't in CI.
 
 - 2026-12-09 21:00 UTC, autonomy builder: a renewal carries last time's answers, and is started once (item 2's first
   part; item 1's grease moved to 17, since no same-day read of the agency's page was possible). When Odelia starts a
