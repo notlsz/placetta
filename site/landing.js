@@ -2602,7 +2602,7 @@ function mnReady(){
   const g = document.getElementById("rdG"), sec = document.getElementById("ready"); if (!g || !sec) return;
   if (!mnIdx) { if (!mnIdxP) mnIndex().then(j => { if (j) mnReady(); }); return; }
   const i = L(), items = (mnIdx.ready || []).slice(0, 6);
-  if (items.length < 3) { sec.hidden = true; return; }
+  if (items.length < 3) { sec.hidden = true; const hx = document.getElementById("hx"); if (hx) { hx.classList.remove("hx-wait"); hx.hidden = true; } return; }
   g.innerHTML = items.map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
     return `<a class="rd-c" href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}"><b>${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</b><span>${mnFill("rd.n", {n: r[2], k: r[3]})}</span><span>${r[4] ? mnFill("rd.f", {f: esc(r[4])}) : t("rd.fv")}</span><i>${t("rd.go")}<span aria-hidden="true">→</span></i></a>`; }).join("");
   sec.hidden = false;
@@ -2611,7 +2611,7 @@ function mnReady(){
   if (hx && hr) {
     hr.innerHTML = items.slice(0, 3).map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
       return `<a href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}">${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</a>`; }).join("");
-    hr.setAttribute("aria-label", t("hx.aria")); hx.hidden = !hr.children.length;
+    hr.setAttribute("aria-label", t("hx.aria")); hx.classList.remove("hx-wait"); hx.hidden = !hr.children.length;
   }
 }
 document.getElementById("hxR")?.addEventListener("click", e => {
