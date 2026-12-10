@@ -11,6 +11,7 @@
    waiting to happen again. Run: npm run test:edges [-- --json out.json --md out.md] */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { dirname, relative, resolve } from "node:path";
 import { FORMS, formById } from "../src/forms/registry";
 import { LINES } from "../src/forms/lines";
 import { labelStart, placeOnForm } from "../src/live";
@@ -489,6 +490,39 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
         "if its own words tie it to a fixed place, add its id to FIXED_PREMISES in src/forms/registry.ts; if they cover a vehicle too, add it to KEPT here with why");
   }
   console.log(`truck-premises: ${read} restaurant forms read`);
+}
+
+/* 20. A file the portal worker imports that its image doesn't carry (LESSONS 2026-12-10 "main's filer check went
+      red"): every file outside worker/ that the worker reaches, through any chain of imports, is copied by its
+      Dockerfile, listed in render.yaml's buildFilter and in deploy-filer.yml's paths. The filer's own test checks the
+      first two only in its CI job, after a push; this runs with no packages, before one. */
+{
+  const L = "2026-12-10: main's filer check went red: the worker reached a new file its image didn't copy";
+  const seen = new Set<string>(), outside = new Set<string>();
+  const walk = (f: string) => {
+    if (seen.has(f)) return; seen.add(f);
+    for (const m of readFileSync(f, "utf8").matchAll(/(?:import|export)[^"']*?from\s+["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g)) {
+      const p = m[1] ?? m[2];
+      if (!p.startsWith(".")) continue;
+      const t = resolve(dirname(f), p), r = relative(process.cwd(), t);
+      if (!r.startsWith("worker/")) outside.add(r);
+      walk(t);
+    }
+  };
+  for (const f of readdirSync("worker/filer/src")) if (f.endsWith(".ts")) walk(resolve("worker/filer/src", f));
+  const docker = readFileSync("worker/filer/Dockerfile", "utf8"), render = readFileSync("render.yaml", "utf8");
+  const paths = [...readFileSync(".github/workflows/deploy-filer.yml", "utf8").matchAll(/^\s+- ([\w./*-]+)$/gm)].map((m) => m[1]);
+  const glob = (g: string) => new RegExp("^" + g.replace(/[.]/g, "\\.").replace(/\*\*/g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, ".*") + "$");
+  for (const f of outside) {
+    const missing = [
+      !docker.includes(`COPY ${f} ${f}`) && "worker/filer/Dockerfile (a COPY line)",
+      !render.includes(`- ${f}`) && "render.yaml's buildFilter",
+      !paths.some((g) => glob(g).test(f)) && ".github/workflows/deploy-filer.yml's paths",
+    ].filter(Boolean);
+    if (missing.length) add("filer-image", L, "error", f, `the portal worker imports it, and ${missing.join(", ")} ${missing.length > 1 ? "leave" : "leaves"} it out: the container crashes on start`,
+      `add ${f} to ${missing.join(" and ")}`);
+  }
+  console.log(`filer-image: ${seen.size} files the worker imports read, ${outside.size} outside worker/`);
 }
 
 /* report */

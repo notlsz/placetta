@@ -10996,3 +10996,30 @@ loan, a crane, ... starts no account" (11 lines).
 - A word that folding turns into another word ("uñas" into "unas", "some") is read on the line as written.
 - A reader that looks at a line's last words misses a name that comes first; a language that puts the trade first is
   read from the start too.
+## 2026-12-10: main's filer check went red: the worker reached a new file its image didn't copy
+
+**What happened.** Commit a52c4e1186 ("An agency that asks for a paper Odelia holds is answered with it") moved the
+code that reads an agency's asks into a new file, `supabase/functions/_shared/asks.ts`, and `carry.ts` now exports
+from it. The portal worker imports `carry.ts`, so it reached `asks.ts` too, but the worker's image
+(`worker/filer/Dockerfile`), Render's rebuild list (`render.yaml`'s buildFilter) and the deploy workflow's paths
+(`.github/workflows/deploy-filer.yml`) named only the files they named before. The commit went to main, and main's
+filer check failed: "Dockerfile copies supabase/functions/_shared/asks.ts (the worker imports it; without it the
+container crashes on start)". An image built from that commit would have crashed on start. Every pull request opened
+on main after it failed the same check, whatever it changed.
+
+**Why.** The filer's test that walks the worker's imports runs only in the filer CI job, which needs the worker's own
+packages. A session that runs the suites in CLAUDE.md locally (`test:lessons`, `test:edges`, the deno tests) never runs
+it, and a push straight to main meets it only after the push. A new file reached through an old one changes nothing a
+reviewer of the worker's own folder would see.
+
+**The fix.** `asks.ts` is copied by the Dockerfile and listed in render.yaml's buildFilter and the deploy workflow's
+paths.
+
+**The guard.** `npm run test:edges` detector `filer-image`: it walks every import the worker reaches, with no
+packages, and fails on any file outside `worker/` that the Dockerfile doesn't copy, render.yaml's buildFilter doesn't
+list or the deploy workflow's paths don't match. On main before the fix it reported `asks.ts` missing from all three.
+
+**Rules.**
+- A file that a file the worker imports starts to import joins the worker's image in the same commit: the Dockerfile,
+  render.yaml's buildFilter and deploy-filer.yml's paths.
+- Run `npm run test:edges` before every push that touches `supabase/functions/_shared/` or `supabase/functions/file/`.
