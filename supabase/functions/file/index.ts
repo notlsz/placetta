@@ -39,7 +39,7 @@ import {
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
 import { sendEmail as sendSystemEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
-import { asAgent, nameOnPaper, whiteGlove, whiteGloveDue, whiteGloveLine,
+import { reviewDue, asAgent, nameOnPaper, whiteGlove, whiteGloveDue, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
@@ -370,6 +370,16 @@ async function selfFiledCount(official: string): Promise<number> {
   return count ?? 0;
 }
 
+/** Whether this form's filings still wait for Placetta's check: logic.ts reviewDue, over its self-filings and its
+    latest checked filings. */
+async function reviewDueFor(official: string, cap: number): Promise<boolean> {
+  const n = await selfFiledCount(official);
+  if (n >= cap) return false;
+  const { data, error } = await admin.from("filings").select("agent_log").eq("payload->>official", official).order("updated_at", { ascending: false }).limit(40);
+  if (error) throw new Error(`recent filings failed: ${error.code ?? ""}`);
+  return reviewDue(n, cap, (data ?? []) as Pick<Filing, "agent_log">[]);
+}
+
 async function signedUrl(path: string): Promise<string> {
   const { data, error } = await admin.storage.from("documents").createSignedUrl(path, 3600);
   if (error || !data?.signedUrl) throw new Error("Couldn't make a link to the form.");
@@ -436,7 +446,7 @@ async function holdForTeam(f: Filing, d: Dest): Promise<ReturnType<typeof view> 
   if (e.dryRun) {
     return await toYou(f, bi("Placetta's sending is paused for testing, so nothing was sent.", "快哉的自动发送正处于测试暂停中，未实际发送。"));
   }
-  if (!teamApproved(f) && (await selfFiledCount(f.payload.official!)) < e.twoKey) {
+  if (!teamApproved(f) && (await reviewDueFor(f.payload.official!, e.twoKey))) {
     const g = await step(f, log("Placetta checks the first filings of each form before Odelia sends them on her own, and this one is in that check. Nothing for you to do: it goes once checked, usually within a business day. If it takes longer than a day, Odelia gives it to you to send.",
       "Odelia 自动提交每种表格的前几份时，快哉会先核对，这一份正在核对中。您无需操作：核对后即发送，通常在一个工作日内。若超过一天，Odelia 会把材料交给您自行提交。", "review_wait"), { agent_state: "handoff" });
     await teamTask(g, "review", `Two-key review before Placetta sends ${f.payload.official} (${f.channel}). Approve or take it over.`, { source: d.source });

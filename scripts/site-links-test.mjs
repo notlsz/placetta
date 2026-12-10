@@ -22,7 +22,8 @@
 
    Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core (what CI installs), then a global copy. */
 import { createServer } from "node:http";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -83,7 +84,33 @@ for (const f of walk(SITE)) for (const m of readFileSync(f, "utf8").matchAll(/hr
 for (const h of storyLinks) if (!route(h)) fail(`${h}: linked, but no page`);
 ok(`${storyLinks.size} links to customer stories have a page`);
 
-const browser = await chromium.launch();
+/* The browser draws as a visitor's does who has none of the site's fonts installed: on Linux the families site/fonts
+   ships are hidden from the system's list, so each page starts in a stand-in face and takes its real one from
+   /fonts/. A machine that has Inter installed (this repo's cloud sessions do) drew in Inter from the first frame, so
+   steps 8 and 8b passed there and failed on CI, where every line moved when Inter arrived (docs/LESSONS.md, 2026-12-10). */
+const SHIPPED = [...new Set(["fonts.css", "fonts-zh.css"].flatMap(f => [...readFileSync(join(ROOT, "site/fonts", f), "utf8").matchAll(/@font-face\s*\{([^}]*)\}/g)]).filter(m => /url\(/.test(m[1])).map(m => /font-family:\s*'([^']+)'/.exec(m[1])?.[1]).filter(Boolean))];
+const fontEnv = () => {
+  if (process.platform !== "linux") return {};
+  const dir = mkdtempSync(join(tmpdir(), "site-links-fonts-")), base = process.env.FONTCONFIG_FILE || "/etc/fonts/fonts.conf";
+  writeFileSync(join(dir, "fonts.conf"), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n<include ignore_missing="yes">${base}</include>\n<cachedir>${join(dir, "cache")}</cachedir>\n<selectfont><rejectfont>\n${SHIPPED.map(f => `<pattern><patelt name="family"><string>${f}</string></patelt></pattern>`).join("\n")}\n</rejectfont></selectfont>\n</fontconfig>\n`);
+  return { FONTCONFIG_FILE: join(dir, "fonts.conf") };
+};
+// and text laid out as browsers lay it out: the headless shell CI runs (Chromium 141, the filer's Playwright 1.56) hints
+// fonts fully by default and snaps each glyph's width to a whole pixel, which no visitor's browser does (subpixel
+// positioning on Mac, Windows and current Linux Chrome; newer headless builds default to none). Snapped, a stand-in
+// sized to Inter measured 3.6% narrow and wrapped a line short (docs/LESSONS.md, 2026-12-10, "snapped widths").
+const browser = await chromium.launch({ env: { ...process.env, ...fontEnv() }, args: ["--font-render-hinting=none"] });
+{
+  // and the hiding is checked, not assumed: a page that asks for each shipped family by name, with no @font-face, must not get it
+  const p = await browser.newPage();
+  await p.setContent(`<body>${SHIPPED.map(f => `<p style="font-family:'${f}',monospace">The quick brown fox 0123</p>`).join("")}</body>`);
+  const cdp = await p.context().newCDPSession(p); await cdp.send("DOM.enable"); await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument"), { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "p" });
+  const got = []; for (const [k, nodeId] of nodeIds.entries()) { const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId }); if (fonts.some(f => f.familyName === SHIPPED[k])) got.push(SHIPPED[k]); }
+  if (got.length) fail("the browser has the site's own fonts installed, so no page can be seen waiting for them", got.join(", "));
+  else ok(`the browser has none of the site's ${SHIPPED.length} font families installed: every page is drawn as on a machine without them`);
+  await p.close();
+}
 const WIDTHS = [1280, 375];
 const page = async (w, lang) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
@@ -338,7 +365,7 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
    Customers hero's tightening letters included (their lines are centred by translate). */
 {
   const bad = [];
-  for (const [w, path, max] of [[375, "/customers", 0.0005], [1280, "/customers", 0.0005], [1280, "/about.html", 0.0005], [1280, "/terms.html", 0.0005], [375, "/more.html", 0.0005], [1280, "/more.html", 0.0005], [1280, "/customers/blank-robotics/", 0.0005]]) {
+  for (const [w, path, max] of [[375, "/customers", 0.0005], [1280, "/customers", 0.0005], [1280, "/about.html", 0.0005], [1280, "/terms.html", 0.0005], [375, "/more.html", 0.0005], [1280, "/more.html", 0.0005], [1280, "/customers/blank-robotics/", 0.0005], [1280, "/news/funding/", 0.0005], [375, "/news/funding/", 0.0005]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
     const p = await ctx.newPage();
     await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
@@ -356,20 +383,21 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   }
   // and with Newsreader late (600ms): its stand-ins (scripts/fonts.mjs NEWSREADER_FALLBACKS) keep each line as tall and
   // about as long, so the swap moves nothing. The stories' balanced headlines can re-break by a word, so they're left out
-  for (const [w, path] of [[375, "/"], [1280, "/"], [375, "/customers"], [1280, "/more.html"], [1280, "/about.html"]]) {
+  for (const [w, path] of [[375, "/"], [768, "/"], [1280, "/"], [375, "/customers"], [1280, "/more.html"], [1280, "/about.html"], [375, "/terms.html"], [1280, "/terms.html"], [1280, "/news/funding/"]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
     const p = await ctx.newPage();
     await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    await p.route(/newsreader-latin-opsz/, async (r) => { await new Promise((x) => setTimeout(x, 600)); await r.continue(); });
+    // Inter held back with it (2026-12-10): its stand-ins (INTER_FALLBACKS) keep the sans text's lines and buttons too
+    await p.route(/newsreader-latin-opsz|inter-latin/, async (r) => { await new Promise((x) => setTimeout(x, 600)); await r.continue(); });
     await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
     await p.goto(BASE + path, { waitUntil: "load" });
     await p.waitForTimeout(3500);
     const cls = await p.evaluate(() => window.__ls);
-    if (cls >= 0.0005) bad.push(`${path} at ${w}px with Newsreader late: ${cls.toFixed(4)}`);
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px with Newsreader and Inter late: ${cls.toFixed(4)}`);
     await ctx.close();
   }
   if (bad.length) fail("a page moves while it loads", bad.join(", "));
-  else ok("Customers, More, About, Terms and a customer story hold still while they load (0.000), the landing and four pages also with Newsreader late, and every 简 / 繁 switch is in the page");
+  else ok("Customers, More, About, Terms, a customer story and a news story hold still while they load (0.000), the landing and five pages also with Newsreader and Inter late, and every 简 / 繁 switch is in the page");
 }
 
 await browser.close();

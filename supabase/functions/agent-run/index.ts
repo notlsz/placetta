@@ -941,6 +941,10 @@ export async function work(runId: string, token: string | null, ticket: string |
     const memory = await memP;
     const out = await runRounds({
       state, ws: () => cur, lang: run.lang, deep: run.deep, account: true, svc, signal: ctl.signal, until, maxTokens: TASK_TOKENS,
+      // tools by intent is the default (a cold run costs what its prefix weighs, and most runs start cold); set
+      // ODELIA_TOOLS=stable to offer every group every time once runs come minutes apart around the clock (above about
+      // 80% of runs finding a warm cache, one stable tool list is cheaper again: docs/UNIT-ECONOMICS.md)
+      ...(Deno.env.get("ODELIA_TOOLS") === "stable" ? { toolLoading: "stable" as const } : {}),
       apply: (p) => { cur = p(cur); pending.push(p); },
       step: (s) => { steps.push(s); flush(); },
       // after each round: save the work and where the conversation is (with what it has cost), so a fresh instance can carry on

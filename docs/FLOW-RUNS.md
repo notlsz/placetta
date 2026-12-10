@@ -51,6 +51,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Pages that still move while they load (2026-12-10): measured in a browser with none of the site's fonts installed,
+  the guide pages shift 0.008 to 0.02 at 1280px and 0.003 on a phone (their panels and counts are written in by
+  script, and scripts/guides.css lists no stand-ins for Inter: adding them changes every guide page's stylesheet, so
+  do it with `npm run seo:all` and the dates), a customer story 0.0005 to 0.0009 at 1280px with its fonts late, and
+  /pricing reads 0.59 at 375px while the landing scrolls itself to its pricing section (check whether a person sees
+  a jump or only the scroll). `npm run test:site-links` holds the landing, Customers, More, About, Terms, a story and
+  a news page at 0.000; add a guide page to its step 8b when the guides hold still.
 - Stalls and trucks (2026-12-10): a market stall abroad still gets the premises' steps (London's business rates and
   planning, Toronto's eating establishment licence), while a Hong Kong or Singapore market stall is a fixed stall in a
   public market, so abroad needs each place read before a stall is planned like a truck. Where the state permits food
@@ -254,6 +261,26 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-10, the fixing task (08:48 UTC): CI on main was red, on fbc22bb40 and every push after it (over three
+  hours; the server's deploy waits for a green CI): `test:site-links`, the layout shift check added that morning, the
+  landing at 0.0171 on a phone, /terms and /about over the line. It had passed before each push because the machines
+  that write this repo have Inter installed; a visitor's without it (Windows, Android, CI's runner) drew each page in
+  the system's sans and again when Inter arrived. Fixed: Inter has stand-ins as Newsreader does (Roboto, Arial and
+  DejaVu Sans scaled to Inter's widths, scripts/fonts.mjs), listed after "Inter" in every stack on the website; no
+  bytes fetched, and the loaded pages are the same to the pixel at 375, 768 and 1280 (no word, colour or size changed
+  on the landing or the legal pages). A preload was tried first and dropped: 0.4s later first paint on a slow phone.
+  The check now hides the site's own fonts from its browser, fails on the old pages here as in CI, and holds Inter
+  late with Newsreader; `test:seo` holds the stacks; lesson and row added. "Nightly flow walk failing" is still open
+  from the walk of 22:45 UTC on 2ff7810f5 (`test:abroad`, fixed at 67744d9); tonight's walk closes it. No watch issue
+  open; the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met, nothing removed).
+  1 of 12 schedules late: the heartbeat 5.9 h (see "Waiting on the founder"). Every suite of the walk passed
+  (sectors, agent, lessons, home, smart, edges, invariants, jurisdictions, accuracy, registry; the deno tests, the
+  build, the leak check, test:seo at 205, all of `test:ci-local` on the pushed tree). The proof re-read: 2,502
+  sources, 2,334 found with curl today, 46 by WebFetch and 16 in a browser on their listed days, 106 not readable
+  today and carried on their last-seen day, one behind a not-found page (Texas's stormwater page, still); none lost,
+  none set back, 15 sentences' days moved forward. Not widened: today's widening was the first run's (Nevada's
+  renewal rule). Still moving, outside the check: the guide pages, a story with late fonts, /pricing on a phone (open
+  work).
 - 2026-12-10, the fixing task (04:48 UTC): "Nightly flow walk failing" was still open from the walk of 22:45 UTC on
   2ff7810f5 (`test:abroad`, fixed at 67744d9 before it was read); here on main the abroad walk passes 38 of 38 again,
   and GitHub has not started a walk since, so the issue waits for tonight's to close it. No watch issue open; the

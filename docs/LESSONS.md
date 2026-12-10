@@ -9628,6 +9628,57 @@ what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.
 - Don't run browser measurements while `scripts/push.sh` is checking: the shared CPU slows fonts, and the push's own
   layout-shift step failed on the Chinese landing while this was being measured.
 
+## 2026-12-10: every request carried 2.6 times the instructions it did six weeks before, and nothing measured it
+
+**What happened.** Pricing a license from first principles, the measurement (npm run econ, last run 2026-10-31) showed
+a new license's journey reading 146,405 tokens where it had read 56,051. Each request carried 28,400 tokens before the
+conversation began: 20,100 for the definitions of 73 tools (the app guide alone 1,300) and 8,300 of rules.
+
+**Why.** Two things, both reasonable alone. The 9 pass made every one of Placetta's own tool groups go with every
+request, because one stable tool list is found in the prompt cache more often; that was measured on fixtures run back
+to back. Production's runs are minutes to hours apart (12 of 51 within the cache's five minutes), so most runs paid for
+the whole list cold. And every session added a tool or a rule; no test said what a request weighed.
+
+**The fix.** Tools by intent is the default again (`src/toolIntent.ts`): the core with every request, the groups a
+request's words are about, and a group loads when she asks, when she calls one of its tools, when the request names
+one, or when a tool's result names one ("then fill_document"). The app guide, appeals and visas became groups;
+skill_read joined the core, since her instructions send her to it before any job. A filing request: 16,500 tokens,
+42% fewer. `toolLoading: "stable"` (ODELIA_TOOLS=stable on the server) is the old default, for when runs come minutes
+apart. No rule was reworded: that needs a live evaluation, and the Eval workflow has never had a model key.
+
+**Rules.**
+- A measurement made on fixtures run back to back says nothing about a cache between runs that are hours apart: check
+  the assumption against production before making it the default.
+- What every request carries has a budget. `npm run test:agent` fails past 9,000 tokens of core tools or 9,000 of
+  instructions: cut something or move a tool to a group before adding, and raise a line only on purpose.
+- A change to how Odelia is prompted is proven on real models or said to be unproven. Until the repository has a model
+  key, say so in the commit.
+
+## 2026-12-10: the overhead per license counted the owner's signature as the team's work, and the checks twice
+
+**What happened.** Asked to cut the overhead per license, I broke the $43.51 into what each part physically is. The
+team's share (55% of licenses, 45 minutes each) was mostly not the team's: 92 of the 566 licenses in the test plans were
+forms the agency wants signed in ink, counted as the team's because the measurement never gave them the owner's signed
+copy (once signed, Placetta faxes or emails them itself), and 65 more are forms only a licensed architect, engineer or
+contractor, an agency counter, an insurer or a broker handles, which no one at Placetta files either. And my own ladder
+added the form checks ($10) on top of team minutes that already held them. Corrected: $24.53, of which the team $15.80
+and the form checks $6.43.
+
+**Why.** The measurement asked "where would this go right now?" of a filing with an empty log, so every form waiting on
+the owner's ink looked like the team's; and two numbers with the same minutes in them were added without reading what
+each held.
+
+**The fix.** scripts/econ/measure.ts gives an ink-signature form its signed copy, and counts a form only a professional,
+a counter, an insurer or a broker handles as a handed-over packet; the ladder in src/economics.ts takes the team's and
+the checks' minutes apart, from the measured mix. The first cut is built: a form leaves Placetta's check after three
+clean checks in a row (file/logic.ts `reviewDue`, SQL `filer_review_due`), $6.43 to $1.93.
+
+**Rules.**
+- A cost measured from a simulated filing is measured from the filing as it really goes out, owner's steps done.
+- Before adding two costs, say what minutes each holds.
+- `scripts/econ-test.ts` pins today's estimate between $15 and $73 and the check cut at 70%; the database test
+  `supabase/tests/review_due.sql` and the Deno test hold the two copies of the rule to the same cases.
+
 ## 2026-12-10: 64 agency forms were handed to the owner blank
 
 **What happened.** The founder: "make sure when filling out documents, permits, any documents, trademarks, patents,
@@ -9921,3 +9972,85 @@ search before the push found it.
 
 **Rule.** Deleting or changing copy means every language it is in: search for the translated line too (the page's own
 Chinese section, the generator, the language catalogs) and read the page in each language before pushing.
+
+## 2026-12-10: every page moved when Inter arrived, and the layout shift check passed wherever Inter was installed
+
+**What happened.** fbc22bb40 held the landing's layout shift to 0.000 (`npm run test:site-links`, steps 8 and 8b). It
+passed before the push and failed in CI, the same numbers on three runs: the landing 0.0171 at 375px and 0.0048 at
+768px, /terms.html 0.0025, /about.html 0.0011. Main stayed red through eight more pushes and over three hours, and the
+server's deploy, which waits for a green CI, waited with it. The fixing task found it on its next run.
+
+**Why.** The pages' sans is `-apple-system, ..., "Inter", ...`. A machine with no San Francisco and no Inter of its own
+(Windows, Android, Linux, CI's runner) drew the first frame in its system sans and again when /fonts/ delivered Inter:
+buttons narrowed by 17px, paragraphs rewrapped, and the demo card on a phone rose 25px. The cloud sessions that write
+this repo have Inter installed as a system font, so there the first frame was already Inter and nothing moved, in any
+run, throttled or not. Newsreader had been given stand-ins that morning for the same reason; the sans had nothing.
+
+**The fix.** Inter's stand-ins, as Newsreader's (`scripts/fonts.mjs`, `INTER_FALLBACKS`): Roboto, Arial (Liberation
+Sans) and DejaVu Sans, each scaled to Inter's width at 400, 500, 600 and 700 (measured in Chromium on the landing's
+first-screen words) and given Inter's ascent and descent, in /fonts/fonts.css, and listed right after "Inter" in every
+stack on the website (36 pages and stylesheets). No bytes are fetched for them, and once Inter is in, every page is the
+same to the pixel as before (compared at 375, 768 and 1280 on seven pages); no word, colour or size changed on the
+landing or the legal pages. With Inter and Newsreader held back 600ms on a 4x-slow CPU, with Arial's metrics and with
+DejaVu alone: 0.0000 to 0.0003 on the landing at 375, 768, 1024 and 1280, /zh, Customers, About, Terms, More, Help,
+Trust, Privacy and the news pages.
+
+**Tried first and dropped: a preload.** Preloading Inter on every page also gave 0.000, and was simpler. On a slow 4G
+phone it put the first paint 0.4s later (the font raced the stylesheet, which e143985bf had just cleared), and on an
+Apple device it fetched 48 KB the page never draws. Measured before it was pushed.
+
+**The guards.**
+- `test:site-links` hides the families site/fonts ships from the browser's system list on Linux (a fontconfig file
+  that rejects them), and first checks that the browser really has none of them. With it, the old pages fail on the
+  session's own machine with CI's numbers; before it, they passed there.
+- Step 8b holds Inter back with Newsreader, on the landing at three widths, Customers, More, About, Terms at two and a
+  news page.
+- `test:seo`: every stack that names Inter lists its stand-ins right after it, and fonts.css has each at four weights.
+
+**Rules.**
+- A check of how a page loads runs in a browser that has none of the page's own fonts on the machine already. Say what
+  the test machine has that a visitor's doesn't, and take it away.
+- A check that passes here and fails in CI with the same numbers twice is not flaky: find what differs between the two
+  machines before the next push, and don't push on top of a red main.
+- A fix for a page that moves is measured for what it costs the first paint before it is chosen.
+
+**Still open** (docs/FLOW-RUNS.md, open work): the guide pages move 0.008 to 0.02 at 1280px (their panels are written
+in by script, and scripts/guides.css has no stand-ins yet), a customer story 0.0005 to 0.0009 at 1280px with its fonts
+late (its balanced headline re-breaks by a word), and /pricing reads 0.59 at 375px as the landing scrolls itself to its
+pricing section, which may be the scroll and not a shift a person sees.
+## 2026-12-10: Settings' buttons hung 10px past the column after quiet buttons became outlines
+
+**What happened.** In Settings → Team, the Resend and Cancel buttons on an invite ended 10px right of the row's divider
+and of the Invite button under them (1176 against 1166 at 1280 wide); on a phone the first one started 10px left of the
+text. The same held for every quiet button ending a Settings row, the house rules and the remember actions.
+
+**Why.** On Dec 2 Settings pulled its text buttons 10px out (`margin-right: -10px`) so their words, with no box around
+them, ended on the column's edge. On Dec 3 the design system made every quiet button an outline (`src/fine.css`, 4:
+"one filled button, in ink; the rest are outlines or words"). The pull stayed, and now pulled a visible outline past
+the edge. The alignment check measures centers on a line, not where a row's last box ends.
+
+**The guards.** The pulls are gone from `src/settings.css`; the fit and alignment passes over every Settings state at
+375, 768 and 1280 are clean, and the measured edges of an invite's buttons, the rows and the form match.
+
+**Rule.** When a component's look changes everywhere (words become outlines, a fill becomes a ring), search for the
+rules written for its old look (optical offsets, negative margins, padding made up for a missing box) and remove them
+in the same change. A box's visible edge sits on the column's edge; only a box with nothing visible around it may be
+pulled out to set its words there.
+
+## 2026-12-10: snapped widths: CI's browser measured matched stand-ins narrow
+
+**What happened.** With Inter's and Newsreader's stand-ins in, CI stayed red on test:site-links: /about.html 0.0007,
+and the landing at 768 with both fonts late 0.2323, while the same pages held still in current Chromium.
+
+**Why.** CI's browser is the filer's Playwright 1.56: Chromium 141's headless shell, which hints fonts fully by
+default and snaps each glyph's width to a whole pixel. Measured there, a stand-in sized to Inter came out 3.6% narrow
+(fb 699.8px against Inter's 725.8 on the landing's subline at 21px); with `--font-render-hinting=none`, as current
+Chromium lays text out, it matches to 0.1% (724.2 against 723.5). A line under the hero wrapped short, and the demo
+card below it, the size of half the screen, moved when the font came. No visitor's browser snaps widths like this:
+Mac and Windows position glyphs at subpixels, and so does current Chrome on Linux.
+
+**The guards.** `test:site-links` launches its browser with `--font-render-hinting=none`; on CI's Chromium 141 here,
+with the site's fonts hidden, every case of steps 8 and 8b holds still, the late-font ones included.
+
+**Rule.** A check that measures how text lays out runs the browser as visitors' browsers render: unhinted. When a
+measured number differs between two Chromium builds, compare the text widths first: a snapped width is not a layout bug.
