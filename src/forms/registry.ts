@@ -905,14 +905,24 @@ for (const f of FORMS) if (UNTAXED_BY_SERVICE[f.id]) f.unless = [...new Set([...
  *  exempt from taxation", CR 0100; "In general, the tax does not apply to sales of services"), Illinois ("Illinois does
  *  not tax sales of service"), Massachusetts (its exempt services: "Accounting, Insurance, Legal and medical services"),
  *  Maryland ("You will need a sales and use tax license if you are required to collect sales and use tax on your sales
- *  of tangible personal property and taxable services", Form CRA) and South Carolina ("If the service you are providing
- *  is not one of the specifically taxed services under Sales and Use Tax, then you would not need a Retail License").
+ *  of tangible personal property and taxable services", Form CRA), South Carolina ("If the service you are providing
+ *  is not one of the specifically taxed services under Sales and Use Tax, then you would not need a Retail License"),
+ *  Alabama ("Businesses which sell tangible personal property to the end user must register for an Alabama Sales Tax
+ *  Account Number"; withholding: "If you are an employer with employees working in the state of Alabama, you must
+ *  register"), Florida (a professional service is "not subject to tax pursuant to s. 212.08(7)(v), F.S.", TAA 25A-011;
+ *  reemployment tax from a "Quarterly payroll of $1,500 or more", GT-300015) and Mississippi ("the law requires that a
+ *  person have a sales tax permit before beginning or operating a business" that collects sales tax, and its list of
+ *  taxed services, Miss. Code 27-65-23, names none of these).
  *  A law firm, a consultant or a tutor there that hires no one needs neither part, so the registration leaves its
  *  plan; with staff it keeps it for the withholding account. Not yet: Georgia, whose FAQ has a dealer register "regardless
  *  of whether all sales will be ... exempt", Utah, whose Pub 25 names "professional firms" among those that usually need
- *  a license, and Louisiana, which taxes some information services. */
-export const SOLO_STATES = new Set(["CO", "IL", "MA", "MD", "SC"]);
-export const SOLO_LEFT_OUT = new Set(["co-tax", "il-tax", "ma-tax", "md-cra", "sc-dor-retail"]);
+ *  a license, Louisiana, which taxes some information services, Kentucky, whose Form 10A100 also opens an LLC's or a
+ *  corporation's income tax account, North Carolina, whose NC-BR has "Every business that purchases taxable tangible
+ *  personal property" register to remit use tax, Pennsylvania, which takes a business's use tax through myPATH, West
+ *  Virginia, where "Any person who is engaging in any business activity in the state of West Virginia must register",
+ *  and Arkansas, whose list of taxed services wasn't read. */
+export const SOLO_STATES = new Set(["AL", "CO", "FL", "IL", "MA", "MD", "MS", "SC"]);
+export const SOLO_LEFT_OUT = new Set(["al-tax", "co-tax", "fl-dor", "il-tax", "ma-tax", "md-cra", "ms-dor-tax", "sc-dor-retail"]);
 for (const f of FORMS) if (SOLO_LEFT_OUT.has(f.id)) f.unless = [...new Set([...(f.unless ?? []), "soloUntaxed" as const])];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.

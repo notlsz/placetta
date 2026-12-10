@@ -8173,22 +8173,27 @@ the withholding steps stay.
 ## 2026-12-10: a law firm with no staff was told to get a sales tax registration
 
 **What happened.** A law firm, a consultant, an accountant, a realtor, a translator or a tutor that hires no one was
-told to get Colorado's, Illinois's, Massachusetts's, Maryland's or South Carolina's business tax registration. 11 of
-744 test lines in each of Denver, Chicago, Boston, Baltimore and Charleston, with no staff.
+told to get Alabama's, Colorado's, Florida's, Illinois's, Massachusetts's, Maryland's, Mississippi's or South
+Carolina's business tax registration. 11 of 744 test lines with no staff in each of Birmingham, Denver, Tampa, Miami,
+Chicago, Boston, Baltimore, Jackson and Charleston.
 
 **Why.** These states were kept in the sales tax plan because one registration there opens both the sales tax and the
 withholding account, so a firm with staff needs it. A firm that sells a service the state doesn't tax and pays no
 wages opens neither account: Colorado's CR 0100 says "A license is not required for persons engaged exclusively in the
 business of selling commodities or services which are exempt from taxation", Illinois "does not tax sales of service",
-Massachusetts lists "Accounting, Insurance, Legal and medical services" as not taxed, and South Carolina says "If the
+Massachusetts lists "Accounting, Insurance, Legal and medical services" as not taxed, South Carolina says "If the
 service you are providing is not one of the specifically taxed services under Sales and Use Tax, then you would not
-need a Retail License".
+need a Retail License", Alabama has "Businesses which sell tangible personal property to the end user" register,
+Florida's TAA 25A-011 calls a professional service "not subject to tax pursuant to s. 212.08(7)(v), F.S.", and
+Mississippi's list of taxed services (Miss. Code 27-65-23) names none of these.
 
 **The fix.** serviceNeeds (src/plan/preview.ts) marks a firm that sells only an untaxed service and hires no one
-(`soloUntaxed`), and co-tax, il-tax, ma-tax, md-cra and sc-dor-retail leave its plan, with no generic row in their place
-(SOLO_STATES, SOLO_LEFT_OUT, src/forms/registry.ts). The same firm with staff keeps the registration; so does a
-bookstore, IT consulting or a firm that also keeps books. Georgia, Utah and Louisiana stay as they were until their
-own pages settle it.
+(`soloUntaxed`), and al-tax, co-tax, fl-dor, il-tax, ma-tax, md-cra, ms-dor-tax and sc-dor-retail leave its plan, with
+no generic row in their place (SOLO_STATES, SOLO_LEFT_OUT, src/forms/registry.ts). The same firm with staff keeps the
+registration; so does a bookstore, IT consulting or a firm that also keeps books. Georgia, Utah, Louisiana, Kentucky,
+North Carolina, Pennsylvania, West Virginia and Arkansas stay as they were: each has a catch on its own page (a dealer
+registers regardless, every business registers, the same form opens an LLC's income tax account, use tax is remitted
+on the registration) or its list wasn't read.
 
 **Rules.**
 - A registration that opens two accounts is needed when either account is; leave it out only when neither is.
