@@ -8387,3 +8387,29 @@ page type in Arabic at 1280 and 375, and that its arrow icons are turned.
 
 **Rule.** A language release is confirmed on the live site, in the browser, after the server-functions run whose log
 says the new catalog's count, not after the merge. Read a `workflow_run` deploy's checkout, not its label.
+## 2026-12-09: a patent question was told "I prepare the application", and a design patent got the provisional
+
+**What happened.** For about two hours after the six went live, a patent question answered without the model (the
+instant lane, the app's quick replies, the MCP tool) ended with the library's line for every licence: "I prepare the
+application from your business facts and track it", and its job began "Prepare the application". Placetta never
+prepares a patent application (35 U.S.C. 33). A design patent question got the same answer, provisional included,
+though a design can't use a provisional application. Found by reading the answers through every path, not by a report.
+
+**Why.** The rule was in Odelia's instructions (src/live.ts), which only the model reads. The answer's last line and
+the job's steps live in src/licenses/index.ts and were written when every entry was a licence Odelia prepares. And the
+patent entry's words matched "design patent" too.
+
+**The fix.**
+- An entry can carry its own last line (`tail`), its own job (`job`) and the one form Odelia fills (`form`). The three
+  patent entries say what she does: fill the provisional's cover sheet and track its 12 months; for the nonprovisional
+  and a design, track the deadline and the fees. The inventor or a registered practitioner writes and files.
+- The nonprovisional (its deadline, parts and fees) and the design application (one claim, no provisional, its fees)
+  are entries of their own, each fact quoted from the USPTO's pages and fee schedule, all 13 seen there today.
+- `prepare_application` refuses a patent entry with nothing to prepare, and uses the cover sheet for the provisional.
+  The agent test ran every library entry through the licence lifecycle (prepared, approved, filed, renewed), which is
+  how the patent passed as one: patents now have their own block there.
+
+**Rules.**
+- A rule about what Odelia may say goes into the data every path reads, not only into her instructions: the instant
+  lane, the quick replies and the MCP tool never see them.
+- A new kind of entry is read through every path that shows it (instant answer, tool, job) before it ships.

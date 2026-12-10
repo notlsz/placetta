@@ -2877,7 +2877,9 @@ async function addresses() {
     type Lc = { id: string; agency: string; apply_at: string; currency: string; prepare_with: { license_id: string }; case: { steps: string[]; done: string[] } };
     const failed: string[] = [];
     const stage = (m: { id: string }, name: string, cond: unknown, detail?: unknown) => { if (!cond) failed.push(`${m.id}: ${name}${detail === undefined ? "" : " " + JSON.stringify(detail).slice(0, 260)}`); };
-    for (const m of MAJOR_ALL) {
+    // a patent isn't a licence she prepares: the inventor or a registered practitioner writes and files it (below)
+    const LIFECYCLE = MAJOR_ALL.filter(x => !x.job);
+    for (const m of LIFECYCLE) {
       const place = m.state ? STATE[m.state] : PLACE[m.country];
       stage(m, "the test knows its place", place !== undefined, m.state ?? m.country);
       let lic: Lc | undefined, appId = "", jobId = "";
@@ -2942,8 +2944,31 @@ async function addresses() {
       stage(m, "8 closed: the job is done and proven, and its report carries the confirmation, the receipt and the decision", j8.status === "done" && proven(j8) && j8.report?.filed[0]?.confirmation === "CN-" + m.id && !!j8.report.filed[0].receipt && j8.report.filed[0].stage === "issued",
         { status: j8.status, on: j8.on, report: j8.report, done: (j8.done ?? []).map(d => d.ok) });
     }
-    ok(failed.length === 0, `all ${MAJOR_ALL.length} licences in ${new Set(MAJOR_ALL.map(m => m.state ?? m.country)).size} places pass every stage`, failed.slice(0, 12));
+    ok(failed.length === 0, `all ${LIFECYCLE.length} licences in ${new Set(LIFECYCLE.map(m => m.state ?? m.country)).size} places pass every stage`, failed.slice(0, 12));
     if (failed.length) console.log(`  ${failed.length} stage failures:\n  ` + failed.slice(0, 40).join("\n  "));
+  }
+
+  console.log("\n# Patents: the inventor or a registered practitioner writes and files; she fills only the provisional's cover sheet");
+  {
+    // 2026-12-09: every library entry ran the licence lifecycle above, so a patent became an application with the
+    // business's lines that she prepared and put up for approval. Placetta never prepares one (35 U.S.C. 33).
+    type Lp = { id: string; prepare_with?: { official_form_id?: string; license_id?: string }; case: { steps: string[]; handled_by: string } };
+    const wsP = workspace({ stores: [{ id: "st1", name: same("Main St"), address: "1 Main St, San Jose, CA 95112", stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }] });
+    const rp = await agent({ ws: wsP, prompt: "We invented a cup that keeps tea hot, and designed a new bottle. Can you file the patents?", script: [
+      () => ask(["license_rules", { question: "a patent for our cup", place: "San Jose, CA" }], ["license_rules", { question: "a design patent for our bottle", place: "San Jose, CA" }]),
+      c => { const prov = c.outs("license_rules").flatMap(o => (o.licenses ?? []) as Lp[]).find(x => x.id === "us-patent");
+        return ask(["prepare_application", { ...prov?.prepare_with }], ["prepare_application", { license_id: "us-patent-nonprovisional" }], ["prepare_application", { license_id: "us-design-patent" }]); },
+      () => say("I filled the provisional's cover sheet for the inventor to file; the full and the design application are the inventor's or a registered patent attorney's to write and file."),
+    ] });
+    const ls = callNamed(rp, "license_rules").flatMap(c => (c.parsed?.licenses ?? []) as Lp[]), byId = (id: string) => ls.find(x => x.id === id);
+    const [prov, full, design] = callNamed(rp, "prepare_application");
+    ok(["us-patent", "us-patent-nonprovisional", "us-design-patent"].every(id => !!byId(id) && byId(id)!.case.steps.every(x => !/^Prepare the application/.test(x)) && /inventor/i.test(byId(id)!.case.handled_by)),
+      "each patent entry's job says the inventor or a practitioner files it, and none says she prepares the application", ls.map(x => x.id));
+    ok(byId("us-patent")?.prepare_with?.official_form_id === "uspto-provisional" && !byId("us-patent-nonprovisional")?.prepare_with && !byId("us-design-patent")?.prepare_with,
+      "only the provisional has something for her to fill: its cover sheet");
+    ok(!!prov?.ok && rp.w.apps.some(a => a.official === "uspto-provisional"), "the cover sheet opens on the USPTO's own form", prov?.out?.slice(0, 200));
+    ok(!full?.ok && !design?.ok && /isn't prepared here/.test(String(full?.out)) && /isn't prepared here/.test(String(design?.out)) && rp.w.apps.length === 1,
+      "the full and the design application are refused, and nothing else is made", `${full?.out?.slice(0, 160)} | ${design?.out?.slice(0, 160)}`);
   }
 
   console.log("\n# She learns: a licence she researched comes back next time, and a mistake becomes a rule every run reads");
