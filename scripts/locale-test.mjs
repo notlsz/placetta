@@ -47,6 +47,13 @@ const keys = new Set(cat.s.map(x => x[0]));
 ok(keys.size === cat.s.length, "every template has its own key");
 
 /* ------------------------------ the browser ------------------------------ */
+// docs/LESSONS.md, 2026-12-10: the website's scripts are read by every browser that opens the site, the old ones too. A
+// regex lookbehind ((?<= or (?<!) is a SyntaxError before Safari 16.4, and one in site/locale.js took the 35-language
+// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not.
+{
+  const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js")).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
+  ok(!bad.length, "no website script uses a regex lookbehind (older Safari can't parse it)", bad);
+}
 if (process.argv.includes("--no-browser")) { console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
   .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))

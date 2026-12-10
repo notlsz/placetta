@@ -11375,3 +11375,21 @@ gets its photos before load; the first panel's two are preloaded; no logo file i
   only, and the rest after the page has loaded.
 - A file is checked for what it weighs against how large it is drawn. Work a browser would repeat on every visit
   (a crop, a filter) is done once in the file.
+
+## 2026-12-10: one regex took the 35-language picker off the website on iOS 15
+
+**What happened.** Translating a line sentence by sentence (7ad30cf67) split it with a regex lookbehind,
+`/(?<=[.!?])\s+(?=[A-Z“"])/`. Safari before 16.4 (every iPhone on iOS 15, and iOS 16.0 to 16.3) can't parse a
+lookbehind, and the error is thrown when the file is read, not when the line runs: all of site/locale.js failed there,
+so the footer picker, every translation and the app's 32 languages (src/locale.ts loads the same file) were gone for
+those visitors, with nothing in our tests or on a current browser to show it.
+
+**The cause.** site/locale.js is written for old browsers (ES5, `var`, no build step), and the website's scripts go to
+the browser as written; one modern regex in it undid that.
+
+**The guards.** The split is a replace with a marker and a split, with the same result on every line tried.
+`test:locale` fails when any website script (site/*.js) holds `(?<=` or `(?<!`.
+
+**The rules.** A script under site/ is read by every browser that opens the site: use no syntax newer than what its
+oldest neighbours use, and above all nothing that fails at parse time (a lookbehind, a `v` flag), since one such line
+takes the whole file down. The app's own bundle may use them; the website's files may not.
