@@ -464,6 +464,21 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: trades, makers and suppliers that name their clients
+
+Run for 45 trades, makers and suppliers before 15 kinds of client, joined by "for", "serving", "that serves" or "who
+helps", in Chicago (2,700 lines), each compared with the trade alone for the account, the kind and the steps. Of the
+1,920 whose trade starts an account alone, 664 took their clients' steps (a restaurant's food licence, a bar's liquor
+licence, a pharmacy's DEA registration) and 538 started none; of 364 that started one though the trade alone doesn't,
+172 took their clients' steps; and a brewery, winery or distillery serving restaurants or bars was a restaurant or a bar
+on the SS-4. Now servedOut reads a trade, a maker or a supplier before "for" and the words like it, the first screen
+reads the firm's own words, and a maker's kind comes from its own words. Measured: 0 of the 1,920 differ from the trade
+alone, 0 of the 364 take their clients' steps, and none of the 7,080 probe lines moved. This fixes the service firms
+run's open items on "Delivery service for restaurants", "Equipment for restaurants" and "Brewery serving restaurants".
+Not fixed: 13 trades start no account alone or with clients that aren't a business ("Photographer", "Lawyer",
+"Accountant", "Architect", "Painter", "Tutor", "Courier"); "Food delivery for restaurants" keeps its food steps; and a
+brewery or a cidery gets Chicago's food licence, plan review and sanitation, while a winery or a distillery gets none.
+
 ### 2026-12-10: food stores in more languages
 
 Run for 61 words for a grocery, a butcher, a fishmonger, a greengrocer, a corner store or a liquor store in the

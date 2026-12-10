@@ -2630,6 +2630,47 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Pet pharmacy", "pharmacy"], ["Pharmacy for pets", "pharmacy"]] as const,
     ([w, trade]) => { const t = tradesOf(w), k = kindOf(w).key; return ((!trade || t.includes(trade)) && k !== "petcare") || `${w}: ${t.join(",") || "no trade"} ${k}`; });
 }
+// A trade, a maker or a supplier that names whom it serves after it (bug hunt 2026-12-10, LESSONS ""Plumber for
+// restaurants in Chicago, IL" needed a food permit"): 32 trades that start an account alone, before 15 kinds of client
+// joined by "for", "serving", "that serves" or "who helps" (1,920 lines in Chicago): 664 took their clients' steps (a
+// restaurant's food permit, a bar's liquor licence, a pharmacy's DEA registration) and 538 started no account.
+{
+  const read = (l: string) => { const s = readStart(l); return s && { kind: kindOf(s.what).key, ids: previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(",") }; };
+  const trades = ["plumber", "plumbing company", "electrician", "electrical contractor", "locksmith", "notary", "notary public", "tax preparer", "bookkeeper",
+    "land surveyor", "appraiser", "real estate agent", "insurance agent", "general contractor", "roofer", "HVAC contractor", "exterminator", "handyman", "moving company",
+    "security guard company", "private investigator", "interior designer", "personal trainer", "janitorial service", "IT support", "web designer", "graphic designer",
+    "DJ", "event planner", "home inspector", "mortgage broker", "travel agent"];
+  const licensed = ["restaurants", "bars", "liquor stores", "pharmacies", "daycares", "nursing homes", "hotels"];
+  const people = ["small businesses", "homeowners", "landlords", "immigrants", "seniors", "students", "weddings", "churches"];
+  const joins = ["for", "serving", "that serves", "who helps"];
+  const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+  const alone = new Map(trades.map(t => [t, read(`${cap(t)} in Chicago, IL`)]));
+  forEvery("trades that name their clients: a plumber, notary, roofer, security guard company or travel agent for, serving, that serves or who helps restaurants, bars, liquor stores, pharmacies, daycares, nursing homes or hotels gets the steps and the kind the trade alone gets in Chicago",
+    trades.flatMap((t, i) => licensed.map((c, j) => [`${cap(t)} ${joins[(i + j) % joins.length]} ${c} in Chicago, IL`, t] as const)),
+    ([l, t]) => { const r = read(l), b = alone.get(t); if (!r) return `${l}: no account`; return (r.ids === b?.ids && r.kind === b?.kind) || `${l}: ${r.kind} ${r.ids} | ${b?.kind} ${b?.ids}`; });
+  forEvery("trades that name their clients: and one that serves small businesses, homeowners, landlords, immigrants, seniors, students, weddings or churches starts an account, as the trade alone does (\"Tax preparer for small businesses\", \"Electrical contractor that serves homeowners\")",
+    trades.flatMap((t, i) => people.map((c, j) => `${cap(t)} ${joins[(i + j) % joins.length]} ${c} in Chicago, IL`)), l => !!readStart(l) || `${l}: no account`);
+  const CLIENT_STEPS = /^pv-(?:chi-(?:license|plan-review|sanitation)|g-alcohol|ttb-|dea-|g-trade-(?:pharmacy|childCare|careHome|lodging))/;
+  forEvery("trades that name their clients: a photographer, lawyer, accountant, architect, painter, tutor or courier for restaurants, bars, pharmacies, daycares, nursing homes or hotels takes none of their steps and not their kind",
+    ["photographer", "lawyer", "attorney", "accountant", "CPA", "architect", "engineer", "landscaper", "painter", "tutor", "translator", "courier", "videographer"]
+      .flatMap((t, i) => licensed.map((c, j) => `${cap(t)} ${joins[(i + j) % joins.length]} ${c} in Chicago, IL`)),
+    l => { const s = readStart(l); if (!s) return true; const k = kindOf(s.what).key, bad = previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).filter(i => CLIENT_STEPS.test(i));
+      return (!bad.length && !["restaurant", "bar", "liquor", "pharmacy", "childCare", "careHome", "lodging"].includes(k)) || `${l}: ${k} ${bad.join(" ")}`; });
+  forEvery("trades that name their clients: a brewery, winery, distillery, cidery or meadery that serves restaurants or bars gets the kind and the steps it gets alone",
+    [["Brewery serving restaurants", "Brewery"], ["Brewery for bars", "Brewery"], ["Brewing company that serves bars", "Brewing company"], ["Winery serving restaurants", "Winery"],
+      ["Distillery serving bars", "Distillery"], ["Cidery serving bars", "Cidery"], ["Meadery for restaurants", "Meadery"]] as const,
+    ([l, twin]) => { const r = read(`${l} in Chicago, IL`), b = read(`${twin} in Chicago, IL`); if (!r) return `${l}: no account`;
+      return (r.kind === b?.kind && r.ids === b?.ids) || `${l}: ${r.kind} ${r.ids} | ${twin}: ${b?.kind} ${b?.ids}`; });
+  forEvery("trades that name their clients: a supplier, printer or contractor for restaurants or bars is no food place and sells no alcohol (\"Equipment for restaurants\", \"Supplies for bars\")",
+    ["Equipment for restaurants", "Supplies for bars", "Printing for restaurants", "Contractor for restaurants", "Contractors serving restaurants", "Delivery service for restaurants",
+      "Security for bars", "Architect for restaurants"],
+    l => { const r = read(`${l} in Chicago, IL`); if (!r) return `${l}: no account`;
+      return (!["restaurant", "bar", "liquor"].includes(r.kind) && !/pv-chi-sanitation|pv-g-alcohol|pv-ttb-/.test(r.ids)) || `${l}: ${r.kind} ${r.ids}`; });
+  forEvery("trades that name their clients: words before the trade stay the trade's, and a business named before a supplier stays that business (a master plumber, a home inspector, a pharmacy delivery service, a beer distributor, a home care agency, a brewery and taproom)",
+    [["Master plumber for restaurants", "contractor"], ["Home inspector for landlords", "homeInspector"], ["Pharmacy delivery for seniors", "pharmacy"], ["Home care agency for seniors", "homeCare"],
+      ["Brewery and taproom", "bar"], ["Brewery with restaurant", "restaurant"], ["Catering for weddings", "caterer"], ["Locksmith for car dealers", "locksmith"]] as const,
+    ([w, kind]) => { const r = read(`${w} in Chicago, IL`); return r?.kind === kind || `${w}: ${r ? r.kind : "no account"}`; });
+}
 // Food stores in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Sklep spożywczy in
 // Chicago, IL" started no account"): a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in
 // Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian,

@@ -673,7 +673,10 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // "Plastics manufacturer", "Sawmill"; nor a maker of alcohol: "Craft spirits producer", "Microcervecería", "Brauerei")
   // (or a business that cares for animals, named as one that cares for people is: until 2026-12-10 "Pet hospital",
   // "Animal shelter", "Kennel for dogs" and "Taxi for pets" started none, src/forms/animals.ts)
-  if (!sell && !namesBusiness(what) && !clientsNamed(what).some(namesBusiness) && !animalBusiness(what)) return null;
+  // (or a firm whose own words name one before whom it serves: until 2026-12-10 "Tax preparer for small businesses" and
+  // "Electrical contractor that serves homeowners" started none, though "Tax preparer" and "Electrical contractor" did)
+  const own = servedOut(what).trim();
+  if (!sell && !namesBusiness(what) && !(own !== what && namesBusiness(own)) && !clientsNamed(what).some(namesBusiness) && !animalBusiness(what)) return null;
   // (a firm that says whom it serves takes more words to say it: until 2026-12-10 "Real estate broker that serves
   // liquor stores" read as a sentence, so as its clients' kind, and took a liquor licence; "... serves food trucks"
   // started none)

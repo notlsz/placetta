@@ -425,7 +425,9 @@ export function kindOf(line: string): Kind {
   // a factory takes the place of the store its goods would sell in ("Furniture factory" makes furniture, it sells none to
   // the people who use it), on the plan's own path
   const plant = !food && segmentOf(what) === "warehouse" && sectorNeeds(what).manufactures;
-  const k00 = makerKind(what) ?? (trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
+  // (a maker that serves a bar or a restaurant pours nothing itself: until 2026-12-10 "Brewery serving restaurants"
+  // went on the SS-4 as a restaurant, and "Distillery serving bars" as a bar)
+  const k00 = makerKind(firm) ?? (trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
     : plant ? plantKind(what, listed) : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL);
   // an animal's daycare, hotel, spa, salon, gym or school is pet care, and its hospital, dentist or chiropractor a
   // vet's, as "Dog daycare" and "Animal hospital" are (src/forms/animals.ts): until 2026-12-10 "Daycare for dogs" went

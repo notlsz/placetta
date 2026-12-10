@@ -19,7 +19,11 @@ const BEFORE = new RegExp(String.raw`^(.+?)\s+(${HEAD}${TAIL})[\s.,;:!]*$`, "i")
  *  business test (until 2026-12-10 the kind's own copy left out "that serves", so "Podcast that serves gyms" was a
  *  gym). */
 export const SERVES = String.raw`(?:for|serving|helping|that (?:serves?|helps?)|who (?:serves?|helps?))`;
-const FOR = new RegExp(String.raw`^((?:.*?\s)?${HEAD}${TAIL})\s+${SERVES}\s+\S`, "i");
+/** A trade, a maker or a supplier that names whom it serves after it: "Plumber for restaurants", "Notary for real
+ *  estate", "Equipment for restaurants", "Brewery serving restaurants". Read only before "for" and the words like it,
+ *  where the firm's own words come first: before a trade ("Master plumber", "Home inspector") a word is the trade's. */
+const FIRM = String.raw`(?:plumb(?:ers?|ing)|electricians?|electrical|contractors?|locksmiths?|notar(?:y|ies)(?: publics?)?|roof(?:ers?|ing)|hvac|surveyors?|investigators?|security(?: guards?)?|guards?|movers?|moving|inspectors?|brokers?|agen(?:ts?|cy|cies)|designers?|trainers?|djs?|planners?|painters?|landscap(?:ers?|ing)|handym[ae]n|tutors?|translators?|couriers?|architects?|architecture|engineers?|engineering|deliver(?:y|ies)|drivers?|equipment|suppl(?:y|ies|iers?)|distributors?|wholesal(?:e|ers?)|vendors?|caterers?|catering|printers?|printing|repair(?:s|men)?|technicians?|mechanics?|installers?|installation|maintenance|brew(?:er(?:y|ies|s)?|ing)|winer(?:y|ies)|cider(?:y|ies)|meader(?:y|ies)|distiller(?:y|ies|s)?|roaster(?:y|ies|s)?|manufactur(?:ers?|ing)|makers?|producers?)`;
+const FOR = new RegExp(String.raw`^((?:.*?\s)?(?:${HEAD}|${FIRM})${TAIL})\s+${SERVES}\s+\S`, "i");
 /** The same in Chinese, where the service ends the line with no space: 药房咨询, 餐厅代账, 酒店保洁公司, 美甲培训. */
 const BEFORE_ZH = /^(.+?)(管理咨询(?:公司)?|咨询(?:公司|服务|顾问|机构)?|顾问(?:公司)?|会计(?:师事务所|事务所|公司|服务)?|代账(?:公司)?|代理记账(?:公司)?|记账(?:公司)?|财税(?:公司|服务)?|律师(?:事务所)?|律所|法律服务|保险(?:代理|经纪)?(?:公司)?|保洁(?:公司|服务)?|清洁(?:公司|服务)|营销(?:公司|策划)?|广告(?:公司)?|摄影(?:工作室)?|网站(?:设计|建设|开发)(?:公司)?|软件开发(?:公司)?|培训(?:机构|中心|学校|班)?|猎头(?:公司)?|翻译(?:公司)?)[\s。.]*$/;
 /** A German compound that ends on the service: "Apothekenberatung", "Hotelreinigung", "Gastronomieberatung". */

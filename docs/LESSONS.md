@@ -8674,6 +8674,43 @@ kind).
   dogs" after it and "Dog" before it, and the guard holds both.
 - A licence for the care of people is read with whom the business cares for, not from the word for the care alone.
 
+## 2026-12-10: "Plumber for restaurants in Chicago, IL" needed a food permit
+
+**What happened.** The service firms fix read whom a firm serves after "for" only where the firm was a service servedOut
+knew (consulting, a podcast, a staffing agency). The bug hunt ran 45 trades, makers and suppliers (a plumber, an
+electrician, a locksmith, a notary, a roofer, an HVAC contractor, a security guard company, a travel agent, a
+photographer, a lawyer, a tutor and more) before 15 kinds of client (restaurants, bars, liquor stores, pharmacies,
+daycares, nursing homes, hotels, small businesses, homeowners, landlords, immigrants, seniors, students, weddings,
+churches), joined by "for", "serving", "that serves" or "who helps", in Chicago: 2,700 lines, each compared with the
+trade alone. Of the 1,920 whose trade starts an account alone, 664 took their clients' steps (Chicago's food licence,
+plan review and sanitation 180 times each, the state's alcohol licence and the TTB's dealer registration 192, a DEA
+registration and a pharmacy, daycare, care home or hotel licence about 96 each) and 538 started no account ("Tax
+preparer for small businesses"). Of 364 that started one though the trade alone doesn't (a photographer, a lawyer, an
+architect for restaurants), 172 took their clients' steps. A brewery, winery or distillery that serves restaurants or
+bars went on the SS-4 as a restaurant or a bar.
+
+**Why.** servedOut cut the clients after "for" only behind a service in its list (HEAD), which holds no trades, makers
+or suppliers, so the whole line was read and the clients' words were the firm's: its kind ("Plumber for restaurants" was
+a restaurant), the food test, alcohol and the trades. The first screen looked for a trade only in a line's last four
+words, which here held the clients ("contractor that serves homeowners"). And a maker's kind read a bar or a restaurant
+anywhere in the line as the place it pours.
+
+**The fix.** servedOut reads a trade, a maker or a supplier (FIRM) before "for" and the words like it, and only there:
+before a trade, a word is the trade's ("Master plumber", "Home inspector"). The first screen reads the firm's own words
+too, and a maker's kind comes from its own words. Measured: of the 1,920, 0 differ from the trade alone (1,202 did); of
+the 364, 0 take their clients' steps (172); seven makers that serve restaurants or bars get the kind and steps they get
+alone; and none of the 7,080 probe lines moved.
+
+**The guard.** `test:lessons` "trades that name their clients: ..." (six properties: 224 lines with a licensed client
+take the trade's steps and kind; 256 with other clients start an account; 91 lines whose trade starts none alone take
+none of their clients' steps or kind; seven makers; eight suppliers; and eight lines whose words before a trade or a
+supplier stay the firm's).
+
+**Rules.**
+- A list of words that marks where a firm's clients begin is checked with every kind of firm before it, not only the
+  services it was written for: trades, makers and suppliers too.
+- A test that reads part of a line (its last four words) reads the firm's own words as well.
+
 ## 2026-12-10: "Sklep spożywczy in Chicago, IL" started no account
 
 **What happened.** The food words run left grocery and butcher words open: a Sklep spożywczy, Potraviny, Řeznictví or
