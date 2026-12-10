@@ -95,7 +95,11 @@ const fontEnv = () => {
   writeFileSync(join(dir, "fonts.conf"), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n<include ignore_missing="yes">${base}</include>\n<cachedir>${join(dir, "cache")}</cachedir>\n<selectfont><rejectfont>\n${SHIPPED.map(f => `<pattern><patelt name="family"><string>${f}</string></patelt></pattern>`).join("\n")}\n</rejectfont></selectfont>\n</fontconfig>\n`);
   return { FONTCONFIG_FILE: join(dir, "fonts.conf") };
 };
-const browser = await chromium.launch({ env: { ...process.env, ...fontEnv() } });
+// and text laid out as browsers lay it out: the headless shell CI runs (Chromium 141, the filer's Playwright 1.56) hints
+// fonts fully by default and snaps each glyph's width to a whole pixel, which no visitor's browser does (subpixel
+// positioning on Mac, Windows and current Linux Chrome; newer headless builds default to none). Snapped, a stand-in
+// sized to Inter measured 3.6% narrow and wrapped a line short (docs/LESSONS.md, 2026-12-10, "snapped widths").
+const browser = await chromium.launch({ env: { ...process.env, ...fontEnv() }, args: ["--font-render-hinting=none"] });
 {
   // and the hiding is checked, not assumed: a page that asks for each shipped family by name, with no @font-face, must not get it
   const p = await browser.newPage();

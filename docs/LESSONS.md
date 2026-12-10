@@ -9304,3 +9304,21 @@ the edge. The alignment check measures centers on a line, not where a row's last
 rules written for its old look (optical offsets, negative margins, padding made up for a missing box) and remove them
 in the same change. A box's visible edge sits on the column's edge; only a box with nothing visible around it may be
 pulled out to set its words there.
+
+## 2026-12-10: snapped widths: CI's browser measured matched stand-ins narrow
+
+**What happened.** With Inter's and Newsreader's stand-ins in, CI stayed red on test:site-links: /about.html 0.0007,
+and the landing at 768 with both fonts late 0.2323, while the same pages held still in current Chromium.
+
+**Why.** CI's browser is the filer's Playwright 1.56: Chromium 141's headless shell, which hints fonts fully by
+default and snaps each glyph's width to a whole pixel. Measured there, a stand-in sized to Inter came out 3.6% narrow
+(fb 699.8px against Inter's 725.8 on the landing's subline at 21px); with `--font-render-hinting=none`, as current
+Chromium lays text out, it matches to 0.1% (724.2 against 723.5). A line under the hero wrapped short, and the demo
+card below it, the size of half the screen, moved when the font came. No visitor's browser snaps widths like this:
+Mac and Windows position glyphs at subpixels, and so does current Chrome on Linux.
+
+**The guards.** `test:site-links` launches its browser with `--font-render-hinting=none`; on CI's Chromium 141 here,
+with the site's fonts hidden, every case of steps 8 and 8b holds still, the late-font ones included.
+
+**Rule.** A check that measures how text lays out runs the browser as visitors' browsers render: unhinted. When a
+measured number differs between two Chromium builds, compare the text widths first: a snapped width is not a layout bug.
