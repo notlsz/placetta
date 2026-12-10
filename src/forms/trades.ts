@@ -7,7 +7,7 @@ import { simp } from "../zhFold";
 export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tradeData";
 
 /** A maker, a brand, a supplier, a wholesaler, a school, a software firm or a marketing agency for a trade is not the trade. */
-const NOT_TRADE = /(?<!\b(?:nursery|after) |\b(?:pre|after)-)\bschools?\b|\b(?:manufactur\w*|factor(?:y|ies)|makers?|brands?|suppl(?:y|ies)|equipment|kits?|box(?:es)?|subscriptions?|wholesal\w*|distribut\w*|importers?|exporters?|apps?|software|saas|platform|marketing|advertising|seo|photograph\w*|videograph\w*|recruit\w* for|consult\w* for|repairs? for|cleaning for|janitorial|accounting for|insurance for|law firm for|staffing for|school of|academy|academies|courses?|classes|training (?:center|school|program|academy)|bootcamp|podcast|magazine|blog|youtube|tiktok)\b|工厂|批发|经销|软件|培训/i;
+const NOT_TRADE = /(?<!\b(?:nursery|after|driving|cdl) |\b(?:pre|after)-)\bschools?\b|\b(?:manufactur\w*|factor(?:y|ies)|makers?|brands?|suppl(?:y|ies)|equipment|kits?|box(?:es)?|subscriptions?|wholesal\w*|distribut\w*|importers?|exporters?|apps?|software|saas|platform|marketing|advertising|seo|photograph\w*|videograph\w*|recruit\w* for|consult\w* for|repairs? for|cleaning for|janitorial|accounting for|insurance for|law firm for|staffing for|school of|academy|academies|courses?|classes|training (?:center|school|program|academy)|bootcamp|podcast|magazine|blog|youtube|tiktok)\b|工厂|批发|经销|软件|培训/i;
 
 /** The same mistake in other languages: a maker, wholesaler, school or software firm for a trade. */
 const NOT_TRADE_ABROAD = /\b(?:fabric(?:a|as|ante|antes)|fabrique|usines?|fabrik\w*|hersteller\w*|gro(?:ss|ß)handel\w*|mayoristas?|grossistes?|ingrosso|atacad\w*|distribuidor\w*|distributeurs?|escuelas?(?! infantil)|ecoles?(?! maternelle)|schulen?|scuola|escola|cursos?|formation|ausbildung|software|logiciels?|okul\w*|kurs\w*|sekolah|kursus|pelatihan|paaralan|shule|skoler?|skola|koulu\w*|opleiding\w*|truong day|khoa hoc)\b|工場|工场|卸売|卸卖|専門学校|学校|공장|도매|학원|학교|(?<![а-я])(?:школ|курс|академи|обучени)|مدرسة|معهد|أكاديمية|دورات|(?<![ऀ-ൿ])(?:स्कूल|अकादमी|प्रशिक्षण)(?![ऀ-ൿ])|โรงเรียน|หลักสูตร/;
@@ -55,8 +55,12 @@ export function tradesOf(what: string): TradeKey[] {
   const names = (t: (typeof TRADES)[number]) => t.re.test(w) || t.re.test(f) || !!ABROAD[t.key]?.test(f) || !!ABROAD[t.key]?.test(lower);
   const not = (t: (typeof TRADES)[number]) => !!t.not && (t.not.test(w) || t.not.test(f));
   const keys = TRADES.filter(t => names(t) && !not(t)).map(t => t.key);
-  // a vet's clinic is the vet's (獸醫診所, 兽医诊所), as "veterinary clinic" is (the clinic row's own not)
-  return keys.includes("vet") ? keys.filter(k => k !== "clinic") : keys;
+  // a vet's clinic is the vet's (獸醫診所, 兽医诊所), as "veterinary clinic" is (the clinic row's own not), and a
+  // brokerage that manages property too holds the broker's licence that managing it asks for, and a firm that manages
+  // vacation rentals for their owners is a property manager, not a hotel ("Vacation rental management")
+  const own = keys.includes("vet") ? keys.filter(k => k !== "clinic") : keys;
+  return own.includes("realEstate") ? own.filter(k => k !== "propertyManager")
+    : own.includes("propertyManager") ? own.filter(k => k !== "lodging") : own;
 }
 
 /** The needs a line's trades set: one each (src/forms/registry.ts Needs). */

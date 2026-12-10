@@ -383,6 +383,24 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a service the state licenses names who licenses it
+
+Run for 60 services a state often licenses (a pest control firm, a locksmith, an alarm installer, a property manager, a
+home inspector, an insurance agency, a mortgage broker, a tow company, an ambulance service, a tax preparer, an
+auctioneer, a land surveyor), each as "{service} in Austin, TX", in Los Angeles and in Brooklyn; 16 of them read for
+their kind on the SS-4; 12 at Toronto, London and Sydney; 9 lines in Chinese; 18 lines that name what a trade buys or
+uses, or another collection, that must read as no trade; and the 5,544, 26,784 and 918 lines of the Chinese, English and
+provinces probes. 14 of the 60 got a row for their trade's licence and 49 started an account; 14 of the 16 went on the
+SS-4 as Retail. Now 13 trades join the table (src/forms/tradeData.ts), each naming who licenses it in the state, with
+its own kind on the forms (src/plan/prefill.ts) and a row abroad only where most countries license it. Measured, in each
+place: 37 of the 60 get their trade's row and 54 start an account; 0 of the 16 go on as Retail; the controls still read
+as no trade, and none of the probes' lines moved. Not fixed: tax preparers (the IRS PTIN), bail bonds, auctioneers,
+appraisers, pool and tree services, interior designers, hearing aids, opticians, kennels, notaries, check cashing,
+septic, well drilling, elevators, fire sprinklers and land surveyors get no row, and "Bail bonds", "Auctioneer", "Real
+estate appraisal", "Optician", "Well drilling" and "Land surveying" start no account; an engineering, architecture,
+accounting or law firm gets no step for the registration the state asks of the firm; the new kinds carry no NAICS code
+until each is read from SBA's table.
+
 ### 2026-12-10: a service named by its work starts an account
 
 Run for 144 common small businesses as "{business} in Austin, TX" (a dog walker, a bookkeeper, a pest control firm, a

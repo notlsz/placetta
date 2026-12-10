@@ -988,7 +988,8 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     } else {
       const k = worldPlaces(where).country, kn = { en: k?.en ?? country, zh: k?.zh ?? country };
       for (const t of trades) {
-        if (covers(["federal", "state", "county", "city"], t.key)) continue;
+        // a trade few countries license (a locksmith, a tow company) gets no row abroad
+        if (!t.abroad || covers(["federal", "state", "county", "city"], t.key)) continue;
         const who = B(t.abroad.en.replace("{c}", kn.en), t.abroad.zh.replace("{c}", kn.zh));
         rows.push({ order: 72, f: null, a: generic({ id: `trade-${t.key}`, level: "federal", name: B(cap(t.licence.en), t.licence.zh),
           ask: who, agency: who, source: NONE, feeNote: NOT_HELD, currency: info.currency,

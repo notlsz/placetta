@@ -2477,6 +2477,48 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Services the state licenses (bug hunt 2026-12-10, LESSONS ""Pest control in Austin, TX" got no pest control
+// licence"): of 60 licensed services in Austin, Los Angeles and Brooklyn, a pest control firm, a locksmith, an alarm
+// installer, a property manager, a home inspector, an insurance agency, a lender, a collection agency, a driving
+// school, a tow company, a mold or asbestos remover and an ambulance service got nothing for the trade, and went on the
+// EIN form as Retail.
+{
+  const LIC: [string, string][] = [["Pest control", "pestControl"], ["Exterminator", "pestControl"], ["Termite control", "pestControl"], ["Mosquito control", "pestControl"],
+    ["Locksmith", "locksmith"], ["Locksmithing", "locksmith"], ["Lock and key service", "locksmith"], ["Alarm company", "alarm"], ["Security system installation", "alarm"],
+    ["Fire alarm installation", "alarm"], ["Property management", "propertyManager"], ["Property management company", "propertyManager"], ["Vacation rental management", "propertyManager"],
+    ["Home inspection", "homeInspector"], ["Home inspector", "homeInspector"], ["Insurance agency", "insurance"], ["Insurance agent", "insurance"], ["Insurance brokerage", "insurance"],
+    ["Mortgage broker", "lending"], ["Mortgage company", "lending"], ["Payday loans", "lending"], ["Title loans", "lending"], ["Debt collection agency", "collection"],
+    ["Collection agency", "collection"], ["Driving school", "drivingSchool"], ["Truck driving school", "drivingSchool"], ["Towing service", "towing"], ["Tow truck company", "towing"],
+    ["Mold remediation", "mold"], ["Mold inspection", "mold"], ["Asbestos abatement", "abatement"], ["Lead paint removal", "abatement"], ["Ambulance service", "ambulance"]];
+  const AT = ["Austin, TX", "Brooklyn, NY", "Los Angeles, CA"];
+  forEvery("licensed services: a service the state licenses starts an account, and its plan names who licenses the trade there (Pest control, Locksmith, Property management, Mortgage broker)",
+    LIC.flatMap(([w, k]) => AT.map(p => [w, k, p] as const)), ([w, k, p]) => {
+      const s = readStart(`${w} in ${p}`); if (!s) return `${w} in ${p}: no account`;
+      const ids = previewPlan(s.what, p, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+      return (tradesOf(w).join(",") === k && ids.some(i => i.endsWith(`trade-${k}`))) || `${w} in ${p}: trades ${tradesOf(w).join(",") || "none"}; ${ids.join(" ")}`; });
+  forEvery("licensed services: on the forms a licensed service is its trade, not a retail store (Pest control is Other: Pest control services on the SS-4)", LIC,
+    ([w, k]) => { const x = kindOf(w); return (x.key === k && x.irs !== "Retail") || `${w}: ${x.key}, ${x.irs}`; });
+  forEvery("licensed services: a truck driving school sells commercial driver training on the forms, and a school for cars driving lessons (Truck driving school, CDL school, Driving school)",
+    [["Truck driving school", "Commercial driver training"], ["CDL school", "Commercial driver training"], ["Driving school", "Driving lessons"], ["Driver education", "Driving lessons"],
+      ["Truckee driving school", "Driving lessons"]], ([w, sells]) => kindOf(w).sells === sells || `${w}: ${kindOf(w).key}, ${kindOf(w).sells}`);
+  forEvery("licensed services: what a trade buys, uses, sells or makes, or another collection, is not the trade (Pest control products store, Waste collection services, Property management software)", [
+    "Pest control products store", "Locksmith tools", "Waste collection services", "Garbage collection agency", "Data collection services", "Coin collection shop", "Property management software",
+    "Home inspection software", "Mortgage leads", "Ambulance billing", "Security camera store", "Alarm clock shop", "Tow truck parts", "Mold making supplies", "Driving simulator games",
+    "Insurance claims adjuster", "Lawn mower shop", "Mould injection factory"], w => { const t = tradesOf(w); return !t.length || `${w}: ${t.join(",")}`; });
+  forEvery("licensed services: a trade few countries license gets no row abroad, and one most do gets the regulator (Locksmith in Toronto none, Insurance agency in Toronto one)", [
+    ["Locksmith", false], ["Towing service", false], ["Mold remediation", false], ["Home inspection", false], ["Property management", false], ["Collection agency", false], ["Alarm company", false],
+    ["Insurance agency", true], ["Mortgage broker", true], ["Pest control", true], ["Driving school", true], ["Ambulance service", true]].flatMap(([w, row]) =>
+    ["Toronto, ON, Canada", "London, UK", "Sydney, Australia"].map(p => [w as string, row as boolean, p] as const)), ([w, row, p]) => {
+      const has = previewPlan(w, p, undefined, { today: "2026-12-10" }).apps.some(a => a.id.includes("trade-"));
+      return has === row || `${w} in ${p}: ${has ? "a trade row" : "no trade row"}`; });
+  forEvery("licensed services: a brokerage that also manages property holds one licence, the broker's", ["Real estate brokerage and property management", "Real estate agency and property management"],
+    w => tradesOf(w).join(",") === "realEstate" || `${w}: ${tradesOf(w).join(",")}`);
+  forEvery("licensed services: a licensed service named in Chinese is that trade (除虫公司, 开锁公司, 物业管理公司, 驾校)", [["在纽约开一家除虫公司", "pestControl"], ["在洛杉矶开开锁公司", "locksmith"],
+    ["在休斯顿成立物业管理公司", "propertyManager"], ["在纽约开保险代理公司", "insurance"], ["在洛杉矶开贷款公司", "lending"], ["在纽约开驾校", "drivingSchool"], ["在休斯顿开拖车公司", "towing"],
+    ["在洛杉矶开救护车服务公司", "ambulance"], ["在纽约開設除蟲公司", "pestControl"]], ([line, k]) => {
+      const s = readStart(line); return (!!s && tradesOf(s.what).join(",") === k) || `${line}: ${s ? `${s.what}, trades ${tradesOf(s.what).join(",") || "none"}` : "no account"}`; });
+}
+
 // Services named by what they do (bug hunt 2026-12-10, LESSONS ""Pest control in Austin, TX" started no account"): of
 // 144 common small businesses, 75 started none: a service said as the work it does (Dog walking, Pressure washing,
 // Graphic design, Candle making, Property management) and not as a firm, a shop or a service.

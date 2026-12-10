@@ -179,6 +179,26 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
   employmentAgency: w => /staffing|\btemp(?:orary)?\b|劳务派遣/i.test(w)
     ? { activity: "Staffing agency", sells: "Temporary staffing", irs: "Other: Staffing services", naics: [[/./, "561320", "Temporary Help Services"]] }
     : { activity: "Employment agency", sells: "Job placement", irs: "Other: Employment placement", naics: [[/./, "561311", "Employment Placement Agencies"]] },
+  // (Dec 10) licensed services that went on as a retail store: a lender is a financial transaction, as an insurance
+  // agency is ("Finance & insurance"); property managed for others is Real estate; a tow is transport; an ambulance is
+  // health care; the rest check Other with the service beside it. No NAICS code yet, until each is read from SBA's
+  // table.
+  pestControl: { activity: "Pest control", sells: "Pest control services", irs: "Other: Pest control services" },
+  locksmith: { activity: "Locksmith", sells: "Locksmith services", irs: "Other: Locksmith services" },
+  alarm: { activity: "Security systems installation", sells: "Alarm and security systems", irs: "Other: Security systems services" },
+  propertyManager: { activity: "Property management", sells: "Property management", irs: "Real estate" },
+  homeInspector: { activity: "Home inspection", sells: "Home inspections", irs: "Other: Home inspection" },
+  insurance: { activity: "Insurance agency", sells: "Insurance sales", irs: "Finance & insurance", naics: [[/./, "524210", "Insurance Agencies and Brokerages"]] },
+  lending: w => /mortgage|房贷|按揭/i.test(w)
+    ? { activity: /broker|经纪/i.test(w) ? "Mortgage brokerage" : "Mortgage lending", sells: "Mortgage loans", irs: "Finance & insurance" }
+    : { activity: /broker|中介|经纪/i.test(w) ? "Loan brokerage" : "Lending", sells: "Loans", irs: "Finance & insurance" },
+  collection: { activity: "Collection agency", sells: "Debt collection", irs: "Other: Debt collection" },
+  drivingSchool: w => /\btruck(?:s|ing)?\b|\bcdl\b|卡车|貨車|货车/i.test(w) ? { activity: "Truck driving school", sells: "Commercial driver training", irs: "Other: Educational services" }
+    : { activity: "Driving school", sells: "Driving lessons", irs: "Other: Educational services" },
+  towing: { activity: "Towing", sells: "Towing and roadside assistance", irs: "Transportation & warehousing" },
+  mold: { activity: "Mold remediation", sells: "Mold assessment and remediation", irs: "Other: Mold remediation" },
+  abatement: { activity: "Asbestos and lead abatement", sells: "Asbestos and lead abatement", irs: "Other: Abatement services" },
+  ambulance: { activity: "Ambulance service", sells: "Ambulance transport", irs: "Health care & social assistance" },
 };
 // a firm that sells a service (until 2026-12-09 each went on as a retail store selling "Retail goods": a law firm's and an
 // insurance agency's SS-4 said Retail on line 16, 83 of 84 such lines):

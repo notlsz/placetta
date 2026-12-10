@@ -8582,6 +8582,50 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Pest control in Austin, TX" got no pest control licence
+
+**What happened.** Once "Pest control in Austin, TX" started an account (the entry below), its plan had no step for the
+licence the state asks of the work, and the EIN form called it a retail store. Of 60 services a state often licenses,
+tried in Austin, Los Angeles and Brooklyn, 14 got a row for their trade's licence. A pest control firm, an exterminator,
+a locksmith, an alarm installer, a property manager, a home inspector, an insurance agency, a mortgage broker, a payday
+lender, a collection agency, a driving school, a tow company, a mold remover, an asbestos or lead abatement firm and an
+ambulance service got none, and four of them ("Exterminator", "Home inspection", "Insurance agent", "Payday loans")
+started no account at all. Of 16 of them read for the forms, 14 went on the SS-4 as Retail.
+
+**Why.** The trades table (src/forms/tradeData.ts) holds the trades the earlier bug hunts met: contractors, salons,
+pharmacies, child care, funeral homes. No row named these, so the plan gave the trade nothing and the forms fell back to
+a store. The fix that made a service named by its work start an account (the entry below) read the start and not the
+plan it led to.
+
+**The fix.** 13 trades join the table: pest control, locksmiths, alarm installers, property managers, home inspectors,
+insurance agencies, lenders and loan brokers, collection agencies, driving schools, tow companies, mold remediation,
+asbestos and lead abatement, and ambulance services. Each names who licenses it in the state by the kind of agency it is
+("the Texas agency that licenses pest control (often the agriculture department)", "the New York insurance department",
+"the California financial regulator, which licenses lenders and loan brokers through NMLS"), says "if one is required"
+for all but insurance, which every state licenses, and is read in Chinese too (除虫公司, 开锁公司, 物业管理公司, 驾校, and the
+Traditional forms through the fold). A trade few countries license (a locksmith, a tow company, a mold remover, a home
+inspector) gets no row abroad; one most do (insurance, lending, pest control, driving schools, ambulances) names the
+country's regulator. Each has its own kind on the forms (`TRADE_KIND`, src/plan/prefill.ts): "Other: Pest control
+services", "Finance & insurance", "Transportation & warehousing", and a truck driving school sells commercial driver
+training. What a trade buys, uses or sells (pest control products, locksmith tools, property management software, an
+alarm clock) and another collection (waste, data, coins) is not the trade. A brokerage that also manages property holds
+the broker's licence alone, and vacation rental management is a property manager, not a hotel. Measured, in each of the
+3 places: 37 of the 60 get their trade's row (14 before) and 54 start an account (49); 0 of the 16 go on the SS-4 as
+Retail (14). The new kinds carry no NAICS code yet: SBA's size table, where each would be read, could not be read from
+here; insurance keeps the 524210 it had. Not covered yet: tax preparers, bail bonds, auctioneers, appraisers, pool and
+tree services, interior designers, hearing aids, opticians, kennels, notaries, check cashing, septic and well drilling,
+elevators, fire sprinklers, land surveyors, and the registration a state asks of an engineering, architecture,
+accounting or law firm.
+
+**Rules.**
+- When a fix makes new lines start an account, the plan each now gets is read for what the trade needs, not only that it
+  starts.
+- A trade's row abroad names a regulator only where most countries have one; a row that names one a country doesn't have
+  sends the owner looking for it.
+- An edit made by a script writes a regular expression as a raw string: in a plain Python string `\b` is a backspace,
+  and edge-finder's control-char check is what caught it here. A word read from its start is read to its end too
+  (`\btruck` read "Truckee driving school" as a truck school).
+
 ## 2026-12-10: "Pest control in Austin, TX" started no account
 
 **What happened.** Of 144 common small businesses tried as "{business} in Austin, TX", 75 started no account. Each was a

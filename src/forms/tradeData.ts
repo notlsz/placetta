@@ -1,6 +1,8 @@
 // Trades licensed before the doors open: a pharmacy, a gun shop, a pawn shop, a car dealer, a child care centre, a
 // massage or tattoo studio, a contractor, a real estate brokerage, a funeral home, a mover, a security company, a home
-// care agency, a care home, a veterinary or health clinic, a hotel, a travel agency and an employment agency.
+// care agency, a care home, a veterinary or health clinic, a hotel, a travel agency, an employment agency; and (Dec 10)
+// a pest control firm, a locksmith, an alarm installer, a property manager, a home inspector, an insurance agency, a
+// lender, a collection agency, a driving school, a tow company, a mold or asbestos remover and an ambulance service.
 //
 // Dec 9, 2026: a sweep asked what Odelia plans for these trades in 6 US cities. Every plan had the company, tax,
 // employer and building steps and nothing for the trade: a pharmacy in Houston had no pharmacy licence, a gun shop in
@@ -18,7 +20,7 @@
 // A maker, a wholesaler, a school, a software or marketing firm, or a supplier of the trade is not the trade (NOT_TRADE):
 // "Pharmacy software", "Real estate photography", "Plumbing supply store" and "Gun cleaning kit brand" get none.
 // Not covered yet: a state's own named licence (each state's board and form, read from its page), a firearms or
-// ammunition maker's licence, cannabis, property management, and each practitioner's own professional licence.
+// ammunition maker's licence, cannabis, and each practitioner's own professional licence.
 //
 // The trades and their federal licences, as data: the only run-time import is ../bi, so Odelia's server copy carries
 // them packed (scripts/build-agent.mjs, MUST_PACK). Which trades a business line names is read in trades.ts.
@@ -26,22 +28,25 @@ import { B, type Bi } from "../bi";
 import type { Needs, OfficialForm, Segment } from "./registry";
 
 export const TRADE_KEYS = ["pharmacy", "firearms", "pawn", "carDealer", "childCare", "massage", "tattoo", "contractor", "realEstate", "funeral", "mover",
-  "security", "homeCare", "careHome", "vet", "clinic", "lodging", "travelAgency", "employmentAgency"] as const;
+  "security", "homeCare", "careHome", "vet", "clinic", "lodging", "travelAgency", "employmentAgency",
+  "pestControl", "locksmith", "alarm", "propertyManager", "homeInspector", "insurance", "lending", "collection", "drivingSchool", "towing", "mold", "abatement",
+  "ambulance"] as const;
 export type TradeKey = typeof TRADE_KEYS[number];
 
 export type Trade = {
   key: TradeKey; re: RegExp; not?: RegExp;
   /** The licence, without a place ("pharmacy license"). */
   licence: Bi;
-  /** Who licenses it in a US state, "{st}" standing for the state's name; and in another country, "{c}" for its name. */
-  us: Bi; abroad: Bi;
+  /** Who licenses it in a US state, "{st}" standing for the state's name; and in another country, "{c}" for its name (none
+   *  where few countries license the trade: a locksmith, a tow company, a home inspector abroad gets no row). */
+  us: Bi; abroad?: Bi;
   /** Every state licenses it: the row's title then says so, without "if one is required". */
   every?: boolean;
   plain: Bi;
 };
 
-const T = (key: TradeKey, re: RegExp, o: { not?: RegExp; licence: [string, string]; us: [string, string]; abroad: [string, string]; every?: boolean; plain: [string, string] }): Trade =>
-  ({ key, re, ...(o.not ? { not: o.not } : {}), licence: B(...o.licence), us: B(...o.us), abroad: B(...o.abroad), ...(o.every ? { every: true } : {}), plain: B(...o.plain) });
+const T = (key: TradeKey, re: RegExp, o: { not?: RegExp; licence: [string, string]; us: [string, string]; abroad?: [string, string]; every?: boolean; plain: [string, string] }): Trade =>
+  ({ key, re, ...(o.not ? { not: o.not } : {}), licence: B(...o.licence), us: B(...o.us), ...(o.abroad ? { abroad: B(...o.abroad) } : {}), ...(o.every ? { every: true } : {}), plain: B(...o.plain) });
 
 export const TRADES: Trade[] = [
   T("pharmacy", /\bpharmac(?:y|ies)\b|\bdrug ?stores?\b|\bapothecar(?:y|ies)\b|\bchemist(?:'s| shops?)\b|药店|药房|西药房/i, {
@@ -153,6 +158,84 @@ export const TRADES: Trade[] = [
     abroad: ["{c}'s labour department", "{c}的劳工部门"],
     plain: ["Some states, and some cities such as New York, license an agency that charges job seekers or places domestic workers; a staffing firm that charges only employers often needs none. Odelia confirms whether yours does.",
       "部分州和城市（例如纽约市）要求向求职者收费或安置家政人员的中介持证；只向雇主收费的人力派遣公司通常无须执照。Odelia 会核实您是否需要。"] }),
+  // Dec 10, 2026: services licensed by the state that no row named (a bug hunt of 60 licensed services in Austin, Los
+  // Angeles and Brooklyn): a pest control firm, a locksmith, an alarm installer, a property manager, a home inspector,
+  // an insurance agency, a lender, a collection agency, a driving school, a tow company, a mold or asbestos remover and
+  // an ambulance service each got the company, tax and building steps and nothing for the trade, and went on the EIN
+  // form as Retail. Each row names who licenses the trade and claims nothing, as above. Where few countries license it,
+  // there is no row abroad (no `abroad`).
+  T("pestControl", /\bpest (?:control|management|services?|exterminat\w*)\b|\bexterminat(?:ors?|ing|ion)\b|\b(?:termite|mosquito|rodent|bed ?bug|insect|weed|roach|cockroach) (?:control|treatment|extermination|removal|inspections?)\b|\bfumigat(?:ion|ors?|ing)\b|\blawn (?:spraying|pesticide application)\b|虫害防治|害虫防治|白蚁防治|(?:除虫|灭虫|灭鼠|杀虫|消杀)(?:公司|服务)/i, {
+    not: /\b(?:products?|sprays?|traps?|chemicals?|stores?|shops?|insurance)\b|用品|药剂|商店/i,
+    licence: ["pest control license, if one is required", "虫害防治执照（如需）"], us: ["the {st} agency that licenses pest control (often the agriculture department)", "{st}虫害防治发证机构（通常为农业部门）"],
+    abroad: ["{c}'s authority for pesticide use", "{c}的农药使用主管机构"],
+    plain: ["States license a business that applies pesticides for others and certify each applicator, usually after an exam; termites, weeds and lawn spraying are often licensed as separate categories. Odelia confirms which licence and categories your work needs at your address.",
+      "各州要求为他人施用农药的企业持证，并对每名施药人员进行认证（通常须通过考试）；白蚁、杂草和草坪喷洒往往属于不同的执照类别。Odelia 会核实您的业务在当地需要哪种执照和类别。"] }),
+  T("locksmith", /\blocksmith(?:s|ing)?\b|\block ?(?:and|&) ?key\b|开锁|锁匠|修锁|换锁/i, {
+    not: /\b(?:tools?|picks?)\b/i,
+    licence: ["locksmith license, if one is required", "锁匠执照（如需）"], us: ["the {st} agency that licenses locksmiths, where the state does", "{st}锁匠发证机构（如该州要求）"],
+    plain: ["Some states license a locksmith company and each locksmith, with a background check; in others a city may, or no one does. Odelia confirms whether yours needs one at your address.",
+      "部分州要求锁匠公司及每名锁匠持证，并须通过背景调查；其他州可能由城市发证，也可能无此要求。Odelia 会核实您在当地是否需要执照。"] }),
+  T("alarm", /\b(?:burglar |fire |security )?alarm (?:compan(?:y|ies)|install(?:ation|ers?)|monitoring|services?|contractors?|business|systems? install(?:ation|ers?))\b|\bsecurity (?:system|camera|cctv)s? install(?:ation|ers?|ing)\b|\b(?:cctv|camera|surveillance) (?:installation|installers?)\b|\bhome security (?:compan(?:y|ies)|install(?:ation|ers?)|systems?)\b|防盗报警|安防(?:工程|安装|公司)|监控安装/i, {
+    not: /\b(?:stores?|shops?|cyber|network|data)\b|商店|网络安全/i,
+    licence: ["alarm contractor license, if one is required", "安防报警承包商执照（如需）"],
+    us: ["the {st} agency that licenses alarm installers, where the state does (often the public safety department, the fire marshal or the electrical board)", "{st}安防报警安装发证机构（如该州要求，通常为公共安全部门、消防局或电气委员会）"],
+    plain: ["Many states license a company that installs or monitors alarm and security systems and register its technicians, with background checks; fire alarms often fall to the fire marshal, and some states treat the wiring as electrical work. Odelia confirms which apply at your address.",
+      "许多州要求安装或监控报警及安防系统的公司持证，并为其技术人员登记，须通过背景调查；火灾报警系统往往由消防局主管，部分州把相关布线视为电气工程。Odelia 会核实当地适用的要求。"] }),
+  T("propertyManager", /\bproperty manage(?:ment|rs?)\b|\b(?:rental|apartment|vacation rental|short[- ]term rental|airbnb) (?:property )?management\b|\bleasing (?:compan(?:y|ies)|agen(?:cy|cies))\b|房屋托管|租赁管理|物业管理|房产管理|代管房屋/i, {
+    not: /\b(?:software|apps?|platform|school|course|training)\b|软件|培训/i,
+    licence: ["real estate broker license to manage property, if one is required", "代管物业所需的房地产经纪执照（如需）"], us: ["the {st} real estate commission", "{st}房地产委员会"],
+    plain: ["Most states require a real estate broker's licence to lease or manage property for others for a fee; managing your own property, or working as an owner's employee, often needs none. Odelia confirms what the commission asks for at your address.",
+      "多数州要求收费为他人出租或管理物业须持有房地产经纪执照；管理自有物业或作为业主的雇员通常无须执照。Odelia 会核实当地委员会的具体要求。"] }),
+  T("homeInspector", /\bhome inspect(?:ion|ions|ors?|ing)\b|\b(?:house|residential|pre-purchase) inspect(?:ion|ions|ors?)\b|验房|房屋检测|房屋检查/i, {
+    not: /\b(?:software|apps?|tools?|course|training)\b|软件|培训/i,
+    licence: ["home inspector license, if one is required", "验房师执照（如需）"],
+    us: ["the {st} agency that licenses home inspectors, where the state does (often the real estate commission)", "{st}验房师发证机构（如该州要求，通常为房地产委员会）"],
+    plain: ["Most states license home inspectors, often after a course, an exam and insurance; a few leave it unlicensed. Odelia confirms what applies at your address.",
+      "多数州要求验房师持证，通常须完成课程、通过考试并投保；少数州无此要求。Odelia 会核实当地的要求。"] }),
+  T("insurance", /\binsurance (?:agenc\w*|agents?|brokers?|brokerages?|services|offices?)\b|保险(?:代理|经纪)/i, {
+    not: /\b(?:software|apps?|platform|leads?|course|training|claims?)\b|软件|培训/i,
+    licence: ["insurance license", "保险执照"], us: ["the {st} insurance department", "{st}保险监管部门"], abroad: ["{c}'s insurance regulator", "{c}的保险监管机构"], every: true,
+    plain: ["Every state requires a licence to sell insurance, from its insurance department: each agent holds one, and many states also license the agency itself. Odelia confirms what the department asks for at your address.",
+      "各州都要求销售保险须持有州保险监管部门核发的执照：每名代理人都须持证，许多州还要求代理机构本身持证。Odelia 会核实当地监管部门的具体要求。"] }),
+  T("lending", /\bmortgage (?:brokers?|brokerages?|lenders?|lending|compan(?:y|ies)|loan originators?|bankers?|banking|offices?)\b|\b(?:payday|title|car title|auto title|installment|personal|consumer|hard money|small business) (?:loans?|lend(?:ing|ers?))\b|\bloan (?:compan(?:y|ies)|shops?|stores?|brokers?|brokerages?|offices?)\b|\blending (?:compan(?:y|ies)|business)\b|\bcash advance (?:stores?|shops?)\b|贷款(?:公司|中介|经纪)|小额贷款|房贷经纪|按揭(?:公司|经纪)/i, {
+    not: /\b(?:software|apps?|platform|leads?|course|training|consult\w*)\b|软件|培训/i,
+    licence: ["lender or loan broker license, if one is required", "放贷或贷款经纪执照（如需）"],
+    us: ["the {st} financial regulator, which licenses lenders and loan brokers through NMLS", "{st}金融监管机构（通过 NMLS 系统发放放贷及贷款经纪执照）"], abroad: ["{c}'s financial regulator", "{c}的金融监管机构"],
+    plain: ["States license mortgage lenders and brokers, and each loan originator, through the national NMLS system; most also license consumer, payday and title lenders, and many cap their rates. Odelia confirms which licence your loans need at your address.",
+      "各州通过全国性的 NMLS 系统为房贷放贷机构、经纪公司及每名贷款发起人发证；多数州还要求消费贷款、发薪日贷款和汽车产权抵押贷款机构持证，许多州并设有利率上限。Odelia 会核实您的贷款业务在当地需要哪种执照。"] }),
+  T("collection", /\bcollection agen(?:cy|cies)\b|\bdebt (?:collect(?:ion|ors?|ing)|recovery)\b|\b(?:bill|accounts? receivable) collection\b|讨债|催收|追债|收账公司/i, {
+    not: /\b(?:waste|garbage|trash|refuse|junk|art|coins?|stamps?|data|samples?|blood|specimens?|software|apps?|course|training)\b|软件|培训/i,
+    licence: ["collection agency license, if one is required", "收账代理执照（如需）"],
+    us: ["the {st} agency that licenses collection agencies, where the state does (often the financial regulator)", "{st}收账代理发证机构（如该州要求，通常为金融监管机构）"],
+    plain: ["Many states license or bond a debt collection agency before it collects for others, and federal law governs how any collector may contact people. Odelia confirms what applies at your address.",
+      "许多州要求代他人收债的机构事先持证或缴纳保证金；联邦法律也规定了收债人联系债务人的方式。Odelia 会核实当地的要求。"] }),
+  T("drivingSchool", /\bdriv(?:ing|ers?|er's) (?:schools?|instruction|lessons|training|education)\b|\bdriver(?:'?s)? ed\b|\b(?:cdl|truck driving) (?:schools?|training)\b|驾校|驾驶学校/i, {
+    not: /\b(?:software|apps?|simulators?|games?)\b|软件/i,
+    licence: ["driving school license, if one is required", "驾校执照（如需）"], us: ["the {st} agency that licenses driving schools (often the motor vehicle department)", "{st}驾校发证机构（通常为机动车管理部门）"],
+    abroad: ["{c}'s authority for driving schools and instructors", "{c}负责驾校及教练的主管机构"],
+    plain: ["Most states license a driving school and each instructor and approve its courses; a school that trains truck drivers for a commercial licence also registers with FMCSA's training provider registry. Odelia confirms what applies at your address.",
+      "多数州要求驾校及每名教练持证，并审批其课程；培训商业驾照（卡车司机）的学校还须在联邦汽车运输安全管理局（FMCSA）的培训机构名册登记。Odelia 会核实当地的要求。"] }),
+  T("towing", /\btow(?:ing)? (?:services?|compan(?:y|ies)|business|trucks?|operators?)\b|\btowing\b|\bwrecker (?:services?|compan(?:y|ies))\b|\broadside assistance\b|拖车(?:公司|服务)|道路救援/i, {
+    not: /\b(?:software|apps?|parts|equipment|dealers?|sales|insurance)\b|软件/i,
+    licence: ["towing license, if one is required", "拖车执照（如需）"], us: ["the {st} agency that licenses towing companies, where the state does, or your city", "{st}拖车公司发证机构（如该州要求），或所在城市"],
+    plain: ["Some states license towing companies and their trucks, and many cities license tow operators, above all for towing without the owner's consent; a tow truck that crosses state lines for hire may also need a federal USDOT number. Odelia confirms what applies at your address.",
+      "部分州要求拖车公司及其车辆持证，许多城市也为拖车经营者发证，尤其是未经车主同意的拖车；跨州营运的拖车可能还需要联邦 USDOT 编号。Odelia 会核实当地的要求。"] }),
+  T("mold", /\bmou?ld (?:remediation|removal|abatement|assessment|assessors?|inspection|inspectors?|testing|remediators?)\b|除霉|霉菌(?:处理|检测|清除)/i, {
+    not: /\b(?:products?|sprays?|kits?|stores?|shops?)\b|用品|商店/i,
+    licence: ["mold remediation license, if one is required", "霉菌处理执照（如需）"], us: ["the {st} agency that licenses mold assessors and remediators, where the state does", "{st}霉菌评估及处理发证机构（如该州要求）"],
+    plain: ["A few states license mold assessment and remediation companies and workers, among them Texas, Florida, Louisiana and New York; most don't. Odelia confirms whether yours does.",
+      "少数州要求霉菌评估及处理公司和人员持证，包括得克萨斯州、佛罗里达州、路易斯安那州和纽约州；多数州没有此要求。Odelia 会核实您所在州是否需要。"] }),
+  T("abatement", /\basbestos (?:abatement|removal|remediation|inspection|surveys?|contractors?|compan(?:y|ies))\b|\blead(?:-based)? (?:paint )?(?:abatement|removal|remediation|inspection)\b|石棉(?:清除|拆除|处理)|铅漆(?:清除|处理)/i, {
+    licence: ["asbestos or lead abatement license, if one is required", "石棉或含铅涂料清除执照（如需）"],
+    us: ["the {st} health or environment department, which licenses asbestos and lead abatement", "{st}卫生或环境部门（负责石棉及含铅涂料清除的发证）"],
+    plain: ["States license or certify asbestos abatement contractors and workers; lead abatement firms are certified by the state or by EPA, and a firm whose work disturbs paint in a home built before 1978 needs EPA's Lead-Safe certification. Odelia confirms what your work needs at your address.",
+      "各州对石棉清除承包商及工人发证或认证；含铅涂料清除公司由州政府或美国环保署（EPA）认证，在 1978 年以前建成的住宅中从事会扰动油漆的工程的公司须取得 EPA 的 Lead-Safe 认证。Odelia 会核实您的工程在当地需要哪些执照。"] }),
+  T("ambulance", /\bambulance (?:services?|compan(?:y|ies)|business|providers?)\b|\bprivate ambulance\b|救护车(?:服务|公司)/i, {
+    not: /\b(?:software|apps?|billing|dealers?|sales|parts)\b|软件/i,
+    licence: ["ambulance service license, if one is required", "救护车服务执照（如需）"], us: ["the {st} EMS office (often in the health department)", "{st}紧急医疗服务（EMS）主管机构（通常隶属卫生部门）"],
+    abroad: ["{c}'s health authority", "{c}的卫生主管机构"],
+    plain: ["States license an ambulance service and inspect each ambulance through their EMS office, and certify every crew member; a county or city may also grant the right to answer its calls. Odelia confirms what applies at your address.",
+      "各州通过紧急医疗服务（EMS）主管机构为救护车服务发证并检查每辆救护车，同时认证每名随车人员；县或市也可能另行授予接听当地急救呼叫的经营权。Odelia 会核实当地的要求。"] }),
 ];
 
 /* ------------------------------------------------ the federal licences, quoted from the agency's own page ------------------------------------------------ */
