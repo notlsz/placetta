@@ -331,11 +331,11 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
 /* ------------------------------------------------------------ 8b. the other pages hold still too
    docs/LESSONS.md, 2026-12-10: /customers shifted 0.13 on a phone (its sky was placed by `top` from a measured
    variable, so every measurement moved it), /more.html 0.012 (its serif heading wrapped differently until Newsreader
-   arrived). The Customers hero's designed motion tightens the name's tracking and weight, which moves its centred
-   letters by a few pixels: that page is held under 0.003, the rest under 0.0005. */
+   arrived), and every page's header widened by the 繁 button site/hant.js added after it drew. All under 0.0005, the
+   Customers hero's tightening letters included (their lines are centred by translate). */
 {
   const bad = [];
-  for (const [w, path, max] of [[375, "/customers", 0.003], [1280, "/customers", 0.003], [375, "/more.html", 0.0005], [1280, "/more.html", 0.0005], [1280, "/customers/blank-robotics/", 0.0005]]) {
+  for (const [w, path, max] of [[375, "/customers", 0.0005], [1280, "/customers", 0.0005], [1280, "/about.html", 0.0005], [1280, "/terms.html", 0.0005], [375, "/more.html", 0.0005], [1280, "/more.html", 0.0005], [1280, "/customers/blank-robotics/", 0.0005]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
     const p = await ctx.newPage();
     await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
@@ -345,8 +345,13 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     if (cls >= max) bad.push(`${path} at ${w}px: ${cls.toFixed(4)} (most ${max})`);
     await ctx.close();
   }
+  // the 简 / 繁 switch is in the page as it arrives (scripts/hant.mjs hantSwitches), and hant.js adopts it rather than adding one
+  for (const f of ["index.html", "zh.html", "zh-hant.html", "more.html", "customers.html", "about.html", "terms.html"]) {
+    const h = readFileSync(join(SITE, f), "utf8");
+    if (/<button[^>]*data-lang="zh"(?![^>]*data-hant-done)[^>]*>/.test(h)) bad.push(`${f}: a 中文 button the build didn't pair with 繁`);
+  }
   if (bad.length) fail("a page moves while it loads", bad.join(", "));
-  else ok("Customers, More and a customer story hold still while they load (Customers under 0.003 with its motion, the others 0.000)");
+  else ok("Customers, More, About, Terms and a customer story hold still while they load (0.000), and every 简 / 繁 switch is in the page");
 }
 
 await browser.close();

@@ -16,7 +16,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
-import { hantAlternates, hantPage } from "../hant.mjs";
+import { hantAlternates, hantPage, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 
 const CHECK = process.argv.includes("--check");
@@ -59,7 +59,7 @@ const DATES_FILE = "scripts/seo/dates.json";
 const DATES = existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, "utf8")) : {};
 const NEXT = {};
 const dated = (path, html) => {
-  const h = createHash("sha256").update(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, "")).digest("hex").slice(0, 16);
+  const h = createHash("sha256").update(hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, ""))).digest("hex").slice(0, 16);
   const prev = DATES[path], d = prev && prev.h === h ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
 };
 
@@ -190,6 +190,19 @@ function offers() {
 /* The serif headings of /more.html and the customer stories wrap differently in the fallback face, so the text under
    them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded on every width there. */
 const SERIF_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>`;
+/* The Chinese headline's own font files, preloaded: Noto Serif SC comes in about 100 slices by character
+   (site/fonts/fonts.css unicode-range), so the browser finds the ones the headline needs only after it has the CSS and
+   the text; on a busy phone the headline drew in Songti first and moved 10px when its face arrived. The build reads which
+   slices the headline's characters fall in, for each script (docs/LESSONS.md, 2026-12-10). */
+const FACES = [...readFileSync("site/fonts/fonts.css", "utf8").matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]).map(b => ({
+  fam: /font-family:\s*'([^']+)'/.exec(b)?.[1], w: +(/font-weight:\s*(\d+)/.exec(b)?.[1] ?? 0), st: /font-style:\s*(\w+)/.exec(b)?.[1], src: /url\(([^)]+)\)/.exec(b)?.[1],
+  ranges: (/unicode-range:\s*([^;]+)/.exec(b)?.[1] ?? "").split(",").map(r => r.trim().replace(/^U\+/i, "")).filter(Boolean).map(r => { const [a, c] = r.split("-"); return [parseInt(a, 16), parseInt(c ?? a, 16)]; }) }));
+const cjkPreload = (text, fam = "Noto Serif SC", w = 500) => {
+  const files = new Set();
+  for (const ch of strip(text)) { const cp = ch.codePointAt(0); if (cp < 0x2e80) continue; for (const f of FACES) if (f.fam === fam && f.w === w && f.st === "normal" && f.ranges.some(([a, b]) => cp >= a && cp <= b)) files.add(f.src); }
+  return [...files].sort().map(f => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}" crossorigin>`).join("\n");
+};
+const H1_ZH = (html) => /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
 const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
@@ -233,14 +246,19 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
   const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${HREFLANG}` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${cjkPreload(H1_ZH(page))}\n${HREFLANG}` }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.zh)}</title>`));
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
   const zlinks = [["/guides/zh/", "开店许可指南"], ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, "").replace("/guides/", "/guides/zh/"), `${c.city} 开店许可指南`]), ["/help/", "帮助中心"], ["/trust", "信任中心"], ["/about.html", "关于快哉"], ["/stats.html", "实测结果"]];
   page = block(page, "links", `<noscript><nav class="ctr" aria-label="网站" style="display:flex;flex-wrap:wrap;gap:8px 20px;padding:24px 0;font-size:14px">${zlinks.map(([h, n]) => `<a href="${h}">${esc(n)}</a>`).join("")}</nav></noscript>`, "<footer>");
   put(ZH, page);
   // the same page in Traditional characters, at /zh-hant, so search engines and assistants have one to show (scripts/hant.mjs)
-  put("site/zh-hant.html", hantPage(page, { zhPath: "/zh", origin: ORIGIN }));
+  {
+    // the Traditional headline's characters fall in other slices than the Simplified one's: its own preloads
+    let hant = hantPage(hantUnswitch(page), { zhPath: "/zh", origin: ORIGIN });
+    hant = hant.replace(/(<link rel="preload" as="font" type="font\/woff2" href="\/fonts\/files\/noto-serif-sc-[^"]+" crossorigin>\n?)+/, cjkPreload(H1_ZH(hant)) + "\n");
+    put("site/zh-hant.html", hant);
+  }
 }
 
 /* ------------------------------------------------------------ /more.html (land9, Oct 29)
@@ -673,6 +691,14 @@ export const PUBLISHED_PRICES: PublishedPrice[] = ${JSON.stringify(TIERS.map(x =
 export const PRICE_SUMMARY: [string, string] = ${JSON.stringify([0, 1].map(i => strip(FAQ[0][1][i]).replace(/ See pricing$/, "").replace(/\s*查看价格$/, "")))};
 `);
 put(DATES_FILE, JSON.stringify(Object.fromEntries(Object.entries({ ...NEXT }).sort()), null, 0).replace(/},"/g, '},\n"') + "\n");
+
+/* ------------------------------------------------------------ the 简 / 繁 switch, written into every page
+   site/hant.js used to add the 繁 button after the page drew, widening the header (docs/LESSONS.md, 2026-12-10). The
+   build writes it, in the same markup; hant.js wires what it finds. The guides have their own switch (links). */
+for (const f of readdirSync("site", { recursive: true }).map(String).filter(f => f.endsWith(".html") && !f.startsWith("guides/")).map(f => "site/" + f)) {
+  const cur = out.has(f) ? out.get(f) : readFileSync(f, "utf8"), next = hantSwitches(cur);
+  if (next !== cur) put(f, next);
+}
 
 /* ------------------------------------------------------------ write, or check */
 let stale = [];
