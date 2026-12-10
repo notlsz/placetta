@@ -39,7 +39,7 @@ import {
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
 import { sendEmail as sendSystemEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
-import { reviewDue, asAgent, nameOnPaper, whiteGlove, whiteGloveDue, whiteGloveLine,
+import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, whiteGlove, whiteGloveDue, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
@@ -715,7 +715,7 @@ async function start(f: Filing, req: Request, by: string, resubmit = false) {
   const d = destFor(f.payload.official, f.payload);
   const scope = selfFileScope(f, e, d);
   if (!synth && asAgent(f) && (!scope || !d || d.owner || d.signature === "wet")) return await toTeamAsAgent(f);
-  if (!synth && whiteGlove(f, d)) return await toWhiteGlove(f);
+  if (!synth && (whiteGlove(f, d) || gloveUntilOn(d, e, !!scope))) return await toWhiteGlove(f);
   if (!synth && !scope) return await toYou(f, bi("Placetta doesn't send this form to the agency by itself yet.", "快哉暂时不会自动向机构提交这份表格。"));
   const ePick = synth ? { ...e, channels: ["email", "fax", "mail", "portal"] as typeof e.channels, portalWorker: true, fax: true, mail: true } : e;
   // Where it would go decides what is checked: the filled form and its signature only travel by email, fax and mail.

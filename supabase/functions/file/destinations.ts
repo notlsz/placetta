@@ -42,7 +42,7 @@ export const OWNER_KIND: Record<string, OwnerKind> = {
   "tx-food-manager": "exam", "tx-food-handler": "exam", "fl-food-manager": "exam", "chi-sanitation": "exam", "ga-food-manager": "exam",
   "mn-cfpm": "exam", "oh-pic": "exam", "ca-food-manager": "exam", "nyc-fpc": "exam", "ma-food-manager": "exam", "ma-allergen": "exam",
   "va-food-manager": "exam", "wa-food-worker": "exam", "snhd-food-handler": "exam", "ca-food-handler": "exam", "snhd-cfsm": "exam",
-  "phl-food-safety": "id", "dc-food-manager": "id",
+  "phl-food-safety": "id", "dc-food-manager": "id", "moco-cfsm": "id",
   "bos-cert": "notary",
   "ca-abc-217": "office", "ca-abc-258": "office", "ca-abc-247": "office", "ca-abc-243": "office", "ca-abc-256": "office", "ca-abc-244": "office",
   "ca-ftb-3522": "payment",
@@ -82,6 +82,9 @@ export type Dest = {
   notReady?: string;                                // why automatic filing must not be switched on yet (an unconfirmed
                                                     // sign-off or on-behalf rule): approval cards say the person sends it.
                                                     // Metadata only: activation is still FILER_AGENCIES
+  gloveUntilOn?: boolean;                           // a specialist filed this form until its portal was read (2026-12-10 on):
+                                                    // while Odelia can't open agency sites yet, one still does, so a
+                                                    // new route never hands the owner a step (logic.ts gloveUntilOn)
   signature: "none" | "typed" | "drawn" | "wet";    // what the agency accepts on this form
   payment?: Payment;                                // how its fee is paid; any fee sends email, fax and mail to the team
                                                     // (with Placetta paying fees on and the fee authorized, a
@@ -1895,6 +1898,81 @@ export const DEST: Record<string, Dest> = {
     checked: "2026-10-24", source: "https://www.sugarlandtx.gov/DocumentCenter/View/26923/Pre-Opening-New-Construction-Remodel-and-Change-of-Ownership-Requirements",
   },
 
+  // Sugar Land's certificate of occupancy starts as an application on the same portal: "Once you have registered, click on
+  // apply, and type the name or keyword of the application, i.e., "Occupancy" for "Tenant Change of Occupancy
+  // Application""; after Fire and Building approve, "the permits office will issue you a new Certificate of Occupancy via email".
+  "sl-co": {
+    portal: "energovweb.sugarlandtx.gov", portalUrl: "https://energovweb.sugarlandtx.gov/EnerGov_prod/SelfService#/home",
+    gloveUntilOn: true,
+    signature: "typed", payment: "portal", onBehalf: "unstated",
+    checked: "2026-12-10", source: "https://www.sugarlandtx.gov/DocumentCenter/View/26923/Pre-Opening-New-Construction-Remodel-and-Change-of-Ownership-Requirements",
+  },
+
+  // ---- Building and occupancy permits whose route nobody had read, each from the city's or county's own page on
+  // 2026-12-10 (docs/AUTONOMY.md). Plans and drawings go in as attachments; the fee is paid on the agency's site. ----
+  "bel-building": {
+    // "Apply for this permit online at MyBuildingPermit." "Application type : Building", "Project type : Nonresidential",
+    // "Activity type : Tenant Improvement or Tenant Improvement - Change of Use or Tenant Improvement - Initial Buildout".
+    portal: "mybuildingpermit.com", portalUrl: "https://mybuildingpermit.com/",
+    gloveUntilOn: true,
+    signature: "typed", payment: "portal", onBehalf: "unstated",
+    attach: ["Architectural Plan", "Site Plan A", "Value of Improvements Form"],
+    checked: "2026-12-10", source: "https://bellevuewa.gov/city-government/departments/development/permits/commercial-building-permits/tenant-improvement-permit",
+  },
+  // Rockville: "Building and development permit applications are now submitted and processed through MGO Connect." "When
+  // completing the application, the applicant is the one submitting the application." Each link is the city's own.
+  "rock-building": {
+    portal: "mgoconnect.org", portalUrl: "https://mgoconnect.org/cp?JID=261&PID=3&AID=5144&CPSectionID=1&AddToExisting=false",
+    gloveUntilOn: true,
+    signature: "typed", payment: "portal", onBehalf: "unstated",
+    attach: ["Building Design Checklist", "Architectural and Structural Drawings", "Approved Site Plan"],
+    checked: "2026-12-10", source: "https://www.rockvillemd.gov/services/apply-for-a-building-or-trade-permit/",
+  },
+  "rock-occupancy": {
+    portal: "mgoconnect.org", portalUrl: "https://mgoconnect.org/cp?JID=261&PID=3&AID=10129&CPSectionID=1&AddToExisting=false",
+    gloveUntilOn: true,
+    signature: "typed", payment: "portal", onBehalf: "unstated",
+    checked: "2026-12-10", source: "https://www.rockvillemd.gov/services/apply-for-a-building-or-trade-permit/",
+  },
+  "lacpw-building": {
+    // "Go to EPIC-LA and log in or create a new account." "Click on Apply and search for the type of permit you need."
+    // "Upload your plans to EPIC-LA as attachments"; "Pay all permit and inspection fees electronically".
+    portal: "epicla.lacounty.gov", portalUrl: "https://epicla.lacounty.gov/SelfService/#/home",
+    gloveUntilOn: true,
+    signature: "typed", payment: "portal", onBehalf: "unstated",
+    checked: "2026-12-10", source: "https://permits.lacounty.gov/permits/building-and-safety/",
+  },
+  "alh-building": {
+    // "Building & Safety is completely paperless. Applications and plans are submitted online, invoices are paid online as
+    // well." The application is "Commercial Building Alteration Permit: Tenant improvements" in the Permit Portal; the
+    // plans go to the city's Plan Check Portal once the plan check fee is paid.
+    portal: "alhambraca-energovpub.tylerhost.net", portalUrl: "https://alhambraca-energovpub.tylerhost.net/Apps/SelfService#/home",
+    alsoOn: ["gopost-transtech.eplansoftreview.com"],
+    gloveUntilOn: true,
+    signature: "typed", payment: "portal", onBehalf: "unstated",
+    checked: "2026-12-10", source: "https://www.alhambraca.gov/DocumentCenter/View/5053/STEPS-TO-PLAN-CHECK-PERMITS-AND-INSPECTIONS",
+    also: ["https://www.alhambraca.gov/DocumentCenter/View/4733/Building-Plan-Check-Process-FAQs"],
+  },
+  "arc-building": {
+    // "All plan submittals are accepted in digital format only. Plans may be submitted electronically through the EDGE
+    // Portal"; the plan review fee "must be paid to the City at the time of plan submittal".
+    portal: "arcadiaca-energovpub.tylerhost.net", portalUrl: "https://arcadiaca-energovpub.tylerhost.net/Apps/SelfService#/home",
+    gloveUntilOn: true,
+    signature: "typed", payment: "portal", onBehalf: "unstated",
+    checked: "2026-12-10", source: "https://www.arcadiaca.gov/government/development_services/building_services/plan_check_information.php",
+  },
+  "moco-cfsm": {
+    owner: {
+      why: "\"Application and Certified Food Manager Certification print-out MUST be presented in person by the applicant\": it's the manager's own photo card.",
+      mail: { name: "Licensure & Regulatory Services", line1: "2425 Reedie Drive, 9th Floor", city: "Wheaton", state: "MD", zip: "20902" },
+      url: "https://assets.montgomerycountymd.gov/files/2026-04/Certified%20Food%20Service%20Manager%20License%20App_April2026_0.pdf",
+    },
+    signature: "wet", payment: "with_filing",
+    attach: ["Certified Food Manager certification print-out"],
+    checked: "2026-12-10", source: "https://www.montgomerycountymd.gov/department-health-human-services/about-us/licensure-regulatory-services/environmental-health-unit/food-service-facility-license",
+    also: ["https://assets.montgomerycountymd.gov/files/2026-04/Certified%20Food%20Service%20Manager%20License%20App_April2026_0.pdf"],
+  },
+
   // ---- Out-of-state registrations and formations on the state portals that already file the domestic LLC, each read
   // from the Secretary's own page on 2026-10-24. ----
   "pa-foreign-registration": {
@@ -2046,6 +2124,24 @@ export const TO_VERIFY: Record<string, { source: string; note: string; partial?:
     source: "https://www.cbp.gov/newsroom/publications/forms",
     note: "Usually goes through the customs broker, and cbp.gov's pages refuse automated reads. Leave it to the team at first.",
   },
+  // 2026-12-10: looked for a route and none could be copied yet. Each stays with a Placetta specialist, and says what was
+  // read and what is missing, so the next look starts there.
+  "nv-sbl": { source: "https://tax.nv.gov/faqs/register-a-business/", note: "The Department of Taxation's \"Get a Business License Online\" link (tax.nv.gov/silverflume) and nvsilverflume.gov both lead to orion.nv.gov/portal/public/, which refuses automated visits (403), as nvsos.gov does. The worker would be turned away too, so a person files it there." },
+  "mil-building": { source: "https://www.milpitas.gov/DocumentCenter/View/165/Tenant-Improvement-PDF", note: "The checklist says to submit drawings \"electronically through the online submittal system\" and doesn't name it; the city's Online Permits page (trakit.ci.milpitas.ca.gov) says it is for single family or duplex residential properties. Ask BuildingPermitCenter@milpitas.gov which site takes a tenant improvement." },
+  "dly-building": { source: "https://www.dalycity.org/266/Permits-Involving-Plans", note: "\"To submit an application for new permits and plan check, email the Building Division the following\" (buildingdivision@dalycity.org): the Building Permit Application, a Credit Card Authorization and the plans. The form is signed under penalty of perjury and the card form goes with it, so as a destination it would hand the sending to the owner; a specialist sends it." },
+  "alh-co": { source: "https://secure.alhambraca.gov/BusinessLicenseApplication/", note: "\"Forms must be mailed or brought to City Hall, Development Services Department, 111 South First Street, Alhambra CA 91801\", but the page's link to the Occupancy Permit form returns \"not found\"." },
+  "gw-plan-review": { source: "https://www.gnrhealth.com/wp-content/uploads/2026/06/Food-Service-Application-Packet-Rev.-2026.06.12.pdf", note: "The June 2026 packet is handed to \"an application intake inspector\" in person (none in Gwinnett on Wednesdays) with the plan review fee; it names no email, fax or mailing route." },
+  "gw-food-permit": { source: "https://www.gnrhealth.com/wp-content/uploads/2026/06/Food-Service-Application-Packet-Rev.-2026.06.12.pdf", note: "The same packet as the plan review, handed in at the same meeting." },
+  "ftl-plan-review": { source: "https://www.fortleenj.org/DocumentCenter/View/7131/Document_240228_155014", note: "The license form asks a new establishment to \"submit intended menu and professionally designed floor plans\" for the Health Department's review, and doesn't say how they are sent." },
+  "ftl-construction": { source: "https://www.fortleenj.org/101/Departments", note: "The borough's departments page names the Building Department and no way to send it an application; its own page wasn't found." },
+  "ftl-food-license": { source: "https://www.fortleenj.org/DocumentCenter/View/7131/Document_240228_155014", note: "The form's letterhead gives 309 Main Street, Fort Lee, NJ 07024, a fax and health@fortleenj.org, but nothing says which of them takes the application; the fee goes by check." },
+  "qcy-food-permit": { source: "https://www.quincyma.gov/departments/health/health_department_forms___fees/index.php", note: "The Health Department's page lists mobile and temporary food applications only, no fixed food establishment application." },
+  "md-trader": { source: "https://www.marylandcomptroller.gov/businesses/new-business/business-licenses.html", note: "The Comptroller sends applicants to the Clerk of the Circuit Court; the courts' own page (mdcourts.gov) refused an automated read (403), so no online or mailing route was confirmed." },
+  "cup-building": { source: "https://www.cupertino.gov/Your-City/Departments/Community-Development/Building/Permits", note: "cupertino.gov refused an automated read (403), so the permit portal's address wasn't confirmed." },
+  "hen-license": { source: "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license", note: "cityofhenderson.com refused an automated read (403), so the online application's address wasn't confirmed." },
+  "fre-business-tax": { source: "https://fremont.gov/government/departments/finance/revenue/business-tax/apply-for-a-business-tax-account", note: "fremont.gov refused an automated read (403), so the online application's address wasn't confirmed." },
+  "va-abc": { source: "https://www.abc.virginia.gov/licenses", note: "abc.virginia.gov refused an automated read (403), so the online application's address wasn't confirmed." },
+  "ny-sla-rw": { source: "https://sla.ny.gov/restaurant-license-quick-reference-0", note: "sla.ny.gov refused an automated read (403), so where the application goes wasn't confirmed." },
   // 2026-10-24: each of these agencies files online, but its own page refused an automated read (a bot check), so the
   // route can't be copied from it yet. A person reads the page and moves the entry into DEST.
   "ny-dos-foreign-llc": { source: "https://dos.ny.gov/application-authority-foreign-limited-liability-companies", note: "dos.ny.gov refused an automated read (403), so the Department of State's online filing route wasn't confirmed." },
@@ -2053,8 +2149,6 @@ export const TO_VERIFY: Record<string, { source: string; note: string; partial?:
   "ga-sos-foreign": { source: "https://sos.ga.gov/how-to-guide/how-to-guide-register-foreign-entity", note: "sos.ga.gov refused an automated read (403); eCorp (ecorp.sos.ga.gov) files Georgia's domestic LLCs, but the foreign registration guide wasn't read." },
   "ma-sos-foreign-llc": { source: "https://www.sec.state.ma.us/divisions/corporations/download/c156cs48fllcregistration.pdf", note: "sec.state.ma.us answers automated reads with a bot check, so the online route for the foreign LLC registration wasn't confirmed." },
   "lac-fbn": { source: "https://lavote.gov/home/county-clerk/fictitious-business-names/frequently-asked-questions", note: "lavote.gov refused an automated read (403), so the Registrar-Recorder's online filing route wasn't confirmed." },
-  "hen-license": { source: "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license", note: "cityofhenderson.com refused an automated read (403), so the online application's address wasn't confirmed." },
-  "fre-business-tax": { source: "https://fremont.gov/government/departments/finance/revenue/business-tax/apply-for-a-business-tax-account", note: "fremont.gov refused an automated read (403), so the online application's address wasn't confirmed." },
 };
 
 /**
@@ -2068,6 +2162,7 @@ export const TEAM_ONLY: Record<string, { why: string; source: string; checked: s
   "irv-building": { why: "Plans go in through the IrvineReady! portal, whose address the city's page doesn't print, and are signed by the licensed architect, engineer, contractor or interior designer who prepared them.", source: "https://cityofirvine.gov/node/69516", checked: "2026-10-24" },
   "cbp-301": { why: "Bought from a CBP-approved surety, which files it electronically; the business doesn't file it.", source: "https://www.cbp.gov/trade/priority-issues/bonds", checked: "2026-10-09" },
   "cpsc-cert": { why: "There is no government application: the importer issues the certificate, and its data goes to CBP at entry or into a CPSC Product Registry account.", source: "https://www.cpsc.gov/eFiling", checked: "2026-10-18" },
+  "fda-fsvp": { why: "Nothing is filed to open it: \"Importers are required to develop, maintain and follow an FSVP for each food brought into the United States\", and the FDA inspects those records.", source: "https://www.fda.gov/food/food-safety-modernization-act-fsma/fsma-final-rule-foreign-supplier-verification-programs-fsvp-importers-food-humans-and-animals", checked: "2026-12-10" },
   "ca-prop65": { why: "Nothing is filed: businesses give a \"clear and reasonable\" warning.", source: "https://www.p65warnings.ca.gov/business-resources/frequently-asked-questions-businesses", checked: "2026-10-18" },
   "ny-wcb": { why: "The insurer reports the coverage to the Board; the business only buys the policy.", source: "https://www.wcb.ny.gov/content/main/coverage-requirements.jsp", checked: "2026-10-18" },
   "nyc-sign": { why: "Filed in DOB NOW by a registered design professional or licensed sign hanger; the owner attests in their own login.", source: "https://www.nyc.gov/assets/buildings/pdf/build_sign_filing_guided.pdf", checked: "2026-10-13" },

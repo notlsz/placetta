@@ -43,15 +43,14 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. Research the route to the agency for the 27 forms that have none, so their filings stop going to Placetta's team
-   (the founder, 2026-12-10: cut the overhead per license; the route mix in scripts/econ/measure.ts). By licenses in
-   the test plans: nv-sbl (6); bel-building, cup-building, hen-license, rock-occupancy, rock-building, lacpw-building
-   (2 each); ny-sla-rw, cbp-5106, fda-fsvp, alh-co, alh-building, arc-building, dly-building, gw-plan-review,
-   gw-food-permit, va-abc, ftl-plan-review, ftl-construction, ftl-food-license, fre-business-tax, mil-building,
-   qcy-food-permit, md-trader, moco-cfsm, sl-co (1 each). Each gets a destination in supabase/functions/file/
-   destinations.ts from the agency's own page (portal, email, fax or mailing address, fee and signature), or a
-   TEAM_ONLY entry with the agency's own sentence when none exists. Measure: the team's share in npm run econ (24.2% on
-   2026-12-10).
+1. The forms still with no route, now 17 (9 of the 26 listed were settled on 2026-12-10). What was read and what is missing is in
+   TO_VERIFY (supabase/functions/file/destinations.ts). By licenses in the test plans: nv-sbl (6) leads, and its portal
+   (orion.nv.gov) refuses automated visits, so it needs the founder to ask the Secretary of State for another way in or a
+   person to file it. A run can still look for: cup-building (2), hen-license (2), ny-sla-rw, va-abc and fre-business-tax
+   (each site refuses the reader), cbp-5106 (a broker's, usually), mil-building (the city's portal says residential only),
+   alh-co (its form's link is dead), ftl-plan-review, ftl-construction, ftl-food-license, qcy-food-permit, md-trader,
+   gw-plan-review, gw-food-permit (in person) and dly-building (by email, with a card form). Measure: the team's share in
+   npm run econ (21.9% on 2026-12-10, 24.2% before).
 1. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
    takes it back through undoHold, the Undo button's own call, and Odelia says what she took back.
 2. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
@@ -119,8 +118,32 @@ item in a row on one axis, one focus per screen).
 19. The rest of the statements, read once: forms whose attest is "unknown" (signRule, src/forms/esign.ts) wait as if sworn.
     Read each one's own signature block, and where it is a plain signature with no declaration put it in PLAIN with the
     page, so the owner's adopted signature goes on without a tap, starting with San José's sign permit (sj-sign).
+20. "Not read yet" accounts: 303 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
+    accounts.ts), so Odelia asks the team before making the business's account. Read each portal's own sign-up page, the
+    hosts with the most forms first, and add its row with the page's sentence (business or individual).
+21. A playbook for the Tyler EnerGov portals (Civic Access, "Self Service"): Sugar Land's three forms, Alhambra's and
+    Arcadia's building permits and Los Angeles County's all start the same way (sign in, Apply, the application's name,
+    then Location, Description, Contacts, Attachments, Review and Submit on the county's page). Write one from the
+    published steps (worker/filer/src/playbooks.ts, with its replay mock), and take energovweb.sugarlandtx.gov off
+    TEACH_FIRST. Until then each one's first filing waits for the team to watch it.
 
 ## Log
+
+- 2026-12-10 13:00 UTC, autonomy builder: nine forms settled, seven of them filed on the agency's own site (item 1).
+  Building permits in Bellevue, Rockville, unincorporated Los Angeles County, Alhambra and Arcadia, and the occupancy
+  permits of Rockville and Sugar Land, had no route, so a specialist filed each by hand. Each city's or county's page was
+  read that day, and Odelia now has the portal, the papers Bellevue and Rockville ask for, and who may make the account.
+  Montgomery County's food manager card "MUST be presented in person by the applicant", so its card now says so, and the
+  FDA's supplier program is nothing anyone files. Before and after over the 566 licenses in the test plans: with the team
+  137 (24.2%), now 124 (21.9%); on a portal 274, now 285; the owner's own 65, now 67 (the two that always were). These
+  count every channel as on. Agency sites aren't switched on yet, and a new route would have sent these seven back to the
+  owner until they are, so the specialist keeps them until then (gloveUntilOn, with a lesson): today those seven change nothing for the owner.
+  One step does move today: the Montgomery County card, which a specialist could never have handed in.
+  Daly City takes its permit by email with a card form, which would have made the owner send it, so it stays with the
+  specialist. Not found: 17, with what's missing written down; Nevada's state license (6 of the 566) is the largest, and its
+  portal refuses automated visits. Tests: 3 in file/moved_test.ts and a property in test:lessons. No screen's layout
+  changed; three cards list the papers they ask for. Score 8.8 against Harbor Compliance and Harvey: not 9.5, because 17
+  forms still have no route, no portal run has been made on these sites, and the gain waits for the portal worker.
 
 - 2026-12-10, the founder's ask ("odelia fills out the actual document gov document ... as few steps as possible"): the
   64 forms whose agency publishes a PDF Placetta had no box map for were handed to the owner blank. Now

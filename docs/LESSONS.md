@@ -10147,3 +10147,24 @@ with the site's fonts hidden, every case of steps 8 and 8b holds still, the late
 
 **Rule.** A check that measures how text lays out runs the browser as visitors' browsers render: unhinted. When a
 measured number differs between two Chromium builds, compare the text widths first: a snapped width is not a layout bug.
+
+## 2026-12-10: finding a form's route would have handed the owner a step (caught before it shipped)
+
+**What happened.** Seven building and occupancy permits had no route, so a Placetta specialist filed them by hand. With each
+city's portal read and added to `DEST`, the unit economics said the team's share fell from 24.2% to 21.9%. The filing
+function said something else: a form with no destination goes to a specialist, and a form with a portal goes to the
+owner, with a packet, whenever the portal worker is off. So until agency sites are switched on, every route found would have
+moved a filing from the specialist to the owner. Daly City was worse: its permit goes by email with a credit card form, so
+its "route" was "you sign and send it" for good.
+
+**The cause.** "Has a destination" was read as "Odelia can send it". The measure (`npm run econ`) counts with every
+channel on; the owner meets the function as it is switched on today.
+
+**The guards that now prevent it.** `Dest.gloveUntilOn` and `gloveUntilOn()` (`supabase/functions/file/logic.ts`): the seven
+stay with the specialist until the portal worker, the portal channel and the agency's switch are all on. A route that ends
+with the owner signing and sending, on a form a specialist files today, isn't a destination: Daly City's is a note in
+`TO_VERIFY`. `moved_test.ts` holds all three.
+
+**Rules.** When a form moves from "no route" to a route, diff `src/forms/filingRoutes.json` and read each line as the owner
+would: "specialist" may become "portal", "email", "fax" or "mail"; it may become "owner" or "ownerSigns" only when the agency
+itself says the applicant must bring it. Give the new entry `gloveUntilOn` while its channel isn't switched on.

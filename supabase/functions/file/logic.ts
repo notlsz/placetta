@@ -55,6 +55,13 @@ export function whiteGlove(f: Filing, d: Dest | undefined): boolean {
   return (!d || nameOnPaper(d, f.payload)) && !!id && !TEAM_ONLY[id] && !OWN_APPLICATION.test(id);
 }
 
+/** A form whose portal Placetta read only lately (Dest.gloveUntilOn), while Odelia can't open that site for it yet: the
+ *  portal worker is off, agency sites aren't a switched-on channel, or self-filing isn't on for this agency (inScope).
+ *  A specialist files it, as before the route was found. Without this, finding a route moved the form from the
+ *  specialist to the owner's own packet (docs/LESSONS.md, 2026-12-10). */
+export const gloveUntilOn = (d: Pick<Dest, "gloveUntilOn"> | undefined, env: Pick<Env, "portalWorker" | "channels">, inScope: boolean): boolean =>
+  !!d?.gloveUntilOn && !(inScope && env.portalWorker && env.channels.includes("portal"));
+
 /** The name the filing forms or registers: the business's legal name line (coreFields' "core-legal-name"), else the
  *  form's own line for the entity's name ("Name of the limited liability company"), never an agent's or a person's. */
 const ENTITY_NAME = /^(?:[^:]{1,40}: )?(?:legal (?:business )?name|(?:entity|company|corporation|llc|limited liability company|(?:limited )?partnership|nonprofit(?: corporation)?)(?:'s)? name|name of (?:the )?(?:entity|company|corporation|limited liability company|(?:limited )?partnership|nonprofit corporation))\b/i;
