@@ -89,7 +89,7 @@ const READ = new Set(["find_documents", "read_records", "find_official_forms", "
  *  works under these same controls, so under Ask me first its changes wait on its own card. */
 const PLANNING = new Set(["set_plan", "hand_off", "split_job", "ask_specialist"]);
 /** Drafting, or putting something in front of a person to approve or confirm: these ask already. */
-const DRAFTS = new Set(["draft_message", "send_email", "draft_document", "fill_document", "draft_sheet", "request_filing_approval", "request_purchase", "set_budgets", "remove_store", "remove_application", "replicate_store",
+const DRAFTS = new Set(["draft_message", "send_email", "draft_document", "fill_document", "get_official_form", "draft_sheet", "request_filing_approval", "request_purchase", "set_budgets", "remove_store", "remove_application", "replicate_store",
   // a document saved to Documents, or one approval card that only an owner can approve (src/storeAgent.ts)
   "answer_questionnaire", "value_report", "share_status_link", "share_with_headquarters"]);
 /** What a Plan first run may do: read, research and write the plan. */
@@ -111,7 +111,7 @@ export const ACTIONS: Record<ActionKind, { label: Bi; tools: string[]; allowable
   // sharing a store's status with someone outside (a link, headquarters) is contacting them; it waits for an owner anyway
   contact: { label: B("Contact people", "联系他人"), tools: ["draft_message", "send_email", "share_status_link", "share_with_headquarters"], allowable: true },
   // check_stores with plan: true adds renewal applications (and their dates) for what it found
-  applications: { label: B("Prepare and fill applications", "准备和填写申请"), tools: ["prepare_application", "fill_fields", "update_application", "remove_application", "import_file", "check_stores"], allowable: true },
+  applications: { label: B("Prepare and fill applications", "准备和填写申请"), tools: ["prepare_application", "fill_fields", "get_official_form", "update_application", "remove_application", "import_file", "check_stores"], allowable: true },
   filing: { label: B("Ask to file", "申请提交"), tools: ["request_filing_approval"], allowable: false },
   deadlines: { label: B("Add and change deadlines", "添加和修改截止日期"), tools: ["add_deadline", "edit_deadline"], allowable: true },
   calendar: { label: B("Put dates on your calendar", "把日期加入日历"), tools: ["add_calendar_event"], allowable: true },

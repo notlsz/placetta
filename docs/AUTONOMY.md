@@ -113,6 +113,12 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-10, the founder's ask ("odelia fills out the actual document gov document ... as few steps as possible"): the
+  64 forms whose agency publishes a PDF Placetta had no box map for were handed to the owner blank. Now
+  prepare_application fetches the agency's own PDF, attaches it to the filing and lists its boxes, and fill_document
+  fills it (get_official_form does the same on its own). Owner steps for such a form: 1 (approve) instead of downloading
+  a blank and filling it by hand; Odelia's rounds: one fewer than fetching it as a separate step. Of the 64 real PDFs,
+  51 are fillable this way; 5 locked by their makers and 8 unreachable links go to the team (docs/LESSONS.md).
 - 2026-12-10 05:00 UTC, autonomy builder: every filing marked "nothing to sign" is now read, and a card is told once
   (items 1 and 2). Item 1: four of the six left make the filer state the answers are true, in the agency's own words read
   that day, so they now wait for the owner: California's seller's permit (CDTFA's manual, 203.055), New York's sales tax

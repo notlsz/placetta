@@ -8896,6 +8896,43 @@ what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.
 - Don't run browser measurements while `scripts/push.sh` is checking: the shared CPU slows fonts, and the push's own
   layout-shift step failed on the Chinese landing while this was being measured.
 
+## 2026-12-10: 64 agency forms were handed to the owner blank
+
+**What happened.** The founder: "make sure when filling out documents, permits, any documents, trademarks, patents,
+licenses whatever worldwide odelia fills out the actual document gov document." Counted over the registry's 1,462
+forms: 104 are written into the agency's own PDF by a box map, 978 are filed on the agency's own site (the site is the
+form, and Placetta fills it there), and 64 have an agency PDF with no box map. For those 64 the app offered the agency's
+blank PDF to download and fill by hand.
+
+**Why.** Filling an agency's PDF meant a box map written for that form, and nothing filled a form until its map existed.
+Odelia already filled any PDF the owner brought (fill_document: its boxes by name, by tooltip, or by the label printed
+beside them; a form with no boxes on the page), but nothing put the agency's own form in front of her.
+
+**The fix.** `get_official_form` fetches the agency's PDF from the registry's link (the app through the forms function,
+the server directly, government hosts only), saves it to Documents attached to the filing, and lists its boxes;
+prepare_application does it at once for such a form, so her next call is fill_document with the answers on file. The
+filled copy is attached to the same filing; a Social Security or ID number box stays for the signer. A PDF that can't be
+had is said with its link and goes to the team: never a blank to the owner. Over the 64 real PDFs: 29 have named boxes,
+4 have boxes named by code (their labels are read off the page), 18 have none (written on the page, then checked once),
+5 are locked by their makers and 8 links answer with a bot wall or a 404 (those 13 go to the team). Three agencies' own
+non-.gov hosts were added to the fetch allowlist.
+
+**Rules.**
+- An agency's own form is what gets filled. A summary or a blank is never the deliverable.
+- `npm run test:agent` ("get_official_form") holds it: fetched, attached, filled box by box, the SSN box left, a
+  failed fetch sent to the team.
+
+## 2026-12-10: I edited the worktree a push was checking, twice
+
+**What happened.** While `scripts/push.sh` ran CI's checks in this worktree, I wrote new code into it. The checks read
+my half-done files: test:invariants failed on a tool I'd added a minute earlier, and the push of finished work stopped.
+The same day I had written the rule down after the first time, and broke it.
+
+**Why.** A rule in prose is read before a task, not in the middle of one; nothing stopped the edit.
+
+**Rule.** While a push runs, new work goes in a second worktree (`git worktree add`), never the one being checked. Before
+editing, `pgrep -f scripts/push.sh` says whether one runs.
+
 ## 2026-12-10: on a phone the landing drew at 3.4 seconds, because five things raced its stylesheet
 
 **What happened.** Lighthouse on a phone scored the live landing 75 to 80 (LCP 4.4 to 5.6s, FCP 2.0s). Recorded on a
