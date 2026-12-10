@@ -8590,9 +8590,9 @@ Hindi, Bengali, Tamil and Amharic, in 10 US cities: 260 lines. All 260 started a
 typed on a US agency's form: the SS-4's line 10 (the principal activity) and the city's and state's activity lines
 (Houston's certificate of occupancy, New York's DTF-17, Illinois's business registration, Washington's business
 licence). The check before approval took such a line: 9 of 16 sample lines in Korean, kana, Cyrillic, Arabic, Thai,
-Devanagari, Greek or Hebrew, or with Korean in parentheses, were taken. An address in Korean, Russian or Arabic was read for a US form (3 of
-6). And a plan review response in Korean, Russian, Arabic or Thai was not flagged for English before the response
-letter went to the agency (4 of 8).
+Devanagari, Greek or Hebrew, or with Korean in parentheses, were taken. An address in Korean, Russian or Arabic was
+read for a US form (3 of 6). And a plan review response in Korean, Russian, Arabic or Thai was not flagged for English
+before the response letter went to the agency (4 of 8).
 
 **Why.** Each place that keeps a line out of a US form unless it is in English letters tested for Chinese characters
 alone, with its own copy of the same range: the kind's own words (kindOf), the address reader (parseAddress), the US
