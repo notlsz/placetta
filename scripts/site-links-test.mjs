@@ -300,8 +300,41 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   }
 }
 
+/* ------------------------------------------------------------ 8. the landing holds still while it loads
+   docs/LESSONS.md, 2026-12-09: Lighthouse measured the landing's layout shift at 0.138 on a desktop, against
+   Anthropic's 0.001: the brand logos, the line under the box and the example plans were written in by the script a
+   moment after the page drew, and the demo below dropped 35px. The plans' index is held back 800ms here, as a slow
+   network would, and the shifts are summed for 2.5 seconds at a phone's, a tablet's and two desktops' widths. */
+{
+  const bad = [];
+  for (const [w, path] of [[375, "/"], [1024, "/"], [1280, "/"], [1280, "/zh"]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
+    const p = await ctx.newPage();
+    await p.route(/\/index\.json/, async (r) => { await new Promise((x) => setTimeout(x, 800)); await r.continue(); });
+    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.goto(BASE + path, { waitUntil: "load" });
+    await p.waitForTimeout(2500);
+    const cls = await p.evaluate(() => window.__ls);
+    if (cls > 0.05) bad.push(`${path} at ${w}px: ${cls.toFixed(3)}`);
+    await ctx.close();
+  }
+  if (bad.length) fail("the landing moves while it loads (layout shift over 0.05)", bad.join(", "));
+  else ok("the landing holds still while it loads: layout shift under 0.05 at 375, 1024 and 1280, English and Chinese");
+}
+
 await browser.close();
 server.close();
+/* ------------------------------------------------------------ 9. the short addresses people type
+   placetta.com/terms, /privacy and /about answered 404 (2026-12-09) while /trust and /pricing worked: each info page's
+   short address goes to its page, as anthropic.com/legal/privacy and openai.com/policies/privacy-policy do. */
+{
+  const cfg = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
+  const to = new Map([...(cfg.redirects ?? []), ...(cfg.rewrites ?? [])].map((r) => [r.source, r.destination]));
+  const missing = ["terms", "privacy", "about", "ai", "authorization", "editorial", "partners", "stats"].filter((p) => to.get(`/${p}`) !== `/${p}.html` || !existsSync(join(SITE, `${p}.html`)));
+  if (missing.length) fail("short addresses", missing.map((p) => `/${p} doesn't go to /${p}.html`).join(", "));
+  else ok("/terms, /privacy, /about and the other info pages' short addresses go to their pages");
+}
+
 /* ------------------------------------------------------------ 7. what we refund agrees everywhere
    docs/LESSONS.md, 2026-12-09: the pricing promised "Turned down because of a mistake on our side, you pay nothing"
    while the FAQ said "Fees are non-refundable" and the Terms said agency fees are ones "Placetta never refunds". The

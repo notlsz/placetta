@@ -3886,6 +3886,7 @@ console.log("\n# Terms version");
   const defs = readdirSync("supabase/migrations").filter(f => f.endsWith(".sql")).sort()
     .map(f => /function public\.current_terms_version\(\)[\s\S]*?select '([^']+)'/.exec(readFileSync(`supabase/migrations/${f}`, "utf8"))?.[1]).filter(Boolean);
   eq(defs.at(-1), UPDATED, "public.current_terms_version() in the newest migration equals UPDATED in src/legal.ts");
+  eq((await import("../src/termsNew")).WHATS_NEW.version, UPDATED, "the app's line on what the Terms changed is about this version (src/termsNew.ts)");
 }
 
 /* The audit trail an owner or admin exports (audit_export in the database, auditExportCsv in the app): every column,

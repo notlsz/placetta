@@ -8736,3 +8736,25 @@ up. A failed renewal run gives its claim back, three tries in all, then the owne
 - Tell the owner what happened when it's known, not what is expected to happen when a job starts.
 - Count what is waiting from the workspace as it is now, never from what a run made along the way.
 - A claim that stops a second start must be given back when the first one fails.
+## 2026-12-09: the landing jumped 35px a moment after it drew, and Lighthouse scored its layout shift 0.138 on a desktop
+
+**What happened.** Scored beside Anthropic and OpenAI (Lighthouse, desktop): the landing's performance was 92 with a
+cumulative layout shift of 0.138 (Anthropic 0.001, OpenAI 0.000; Google calls anything over 0.1 "needs improvement").
+Recorded in a browser: the demo under the hero dropped 35px about 0.3 s after the page drew, and again when the example
+plans arrived.
+
+**Why.** Three things the script writes in after the first paint, with no room kept for them: the brand logos
+(#mqt, an empty row 12px tall that became 54px), the line under the box (#hTrust, empty until the script fills it) and
+the example plans (#hx, hidden until plan/index.json answers). At 1280px the headline also took an extra line in the
+fallback serif until Newsreader arrived.
+
+**The fix.** Each keeps its final height while it waits (#mqt and an empty #hTrust by CSS; #hx visible but hidden from
+view until its plans come, its height only while it waits, so the drawn page is the same as before), and the
+headline's two Newsreader files are preloaded on screens 1024px and wider. Layout shift with the plans held back 800ms:
+under 0.03 at every width from 375 to 1440, English and Chinese.
+
+**Rules.**
+- Anything a script puts into the first screen keeps its place before it arrives: a height in CSS, or the content in
+  the HTML.
+- `npm run test:site-links` step 8 sums the layout shift at 375, 1024 and 1280 (and /zh at 1280) with the plans' index
+  held back, and fails over 0.05.
