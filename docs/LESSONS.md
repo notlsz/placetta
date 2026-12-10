@@ -8653,3 +8653,32 @@ Japanese word still matches after the fold.
 - A word list that removes a step is read in every language the app takes a business line in, in the same change.
 - A Simplified word added to a list that reads folded text has every one of its Traditional characters in zhFold, and
   a list that holds a Japanese word with one of the folded characters holds both forms.
+## 2026-12-10: a bakery that also sells at the farmers market lost its food permit (bug hunt)
+
+**What happened.** The stall push of 2026-12-10 (`eventStall`, "a tea stall at a farmers market was planned as a
+restaurant") read any line that named a market or a fair as a stall and nothing more. "Bakery that also sells at the
+farmers market", "Bakery and cafe with a booth at the farmers market", "Coffee roastery selling at farmers markets" and
+"Brewery pouring at festivals" were planned as a stall in Austin: no food permit, certificate of occupancy, building
+permit, plan review, pre-opening inspection or sign permit, only a temporary food step, though each has a shop or a
+plant of its own. And the stall itself was read in English and Chinese only: a "Puesto de tamales en el mercado de
+agricultores", "Tamales en el tianguis", a "Marktstand mit Crêpes", a "Stand de crêpes au marché", a "Chợ đêm quầy bánh
+mì", a 屋台 or a 노점 in Austin was still planned as a restaurant.
+
+**Why.** Two mistakes already in this file: a word read alone, without the words beside it (the food words of
+2026-12-09: a market named beside a bakery doesn't make the bakery a stall), and a word list that changes a plan
+written in the two languages its author pictured (the trades, seats, renewal and sales tax lists the same week).
+
+**The fix.** `src/plan/preview.ts`: `eventStall` is false when the line names a place of its own beside the stall
+(a shop, café or restaurant as before, and now a bakery, roastery, brewery, winery, distillery, creamery, taqueria,
+pizzeria, deli or tea house, and their words in Spanish, French, German, Italian, Portuguese, Turkish, Japanese and
+Korean), unless that word only says what the stall is or sells ("Bakery stall", "bakery goods", "puesto de panadería",
+"パン屋の屋台"). A stall noun beside a market or event word in those languages, or a word that is itself a market stall
+(tianguis, mercadillo, Marktstand, bancarella, 屋台, 露店, 노점, 야시장), reads as a stall. Not changed here: a
+ファーマーズマーケットの屋台, a 노점 or a "Banca de pastel na feira" names no food the food reader knows, so it gets no
+temporary food step either.
+
+**Rules.**
+- A word that moves a business out of premises is read with the rest of the line: a place of its own named beside it
+  keeps its building steps.
+- A reader added for one kind of business is written for every language the app takes a business line in, in the
+  same change.

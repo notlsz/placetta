@@ -1828,6 +1828,28 @@ forEvery("documents: an employer registration is about staff, the employer ident
         return ok || `${what} in ${where}: ${/truck|cart/.test(what) ? "no meals tax license" : `plan review asks ${review?.agency?.en ?? "no one"}`}`;
       });
   }
+  // 2026-12-10 (bug hunt): a bakery, café, roastery or brewery with a place of its own that also sells at a market was
+  // planned as a stall alone ("Bakery that also sells at the farmers market" lost Austin's food permit, occupancy,
+  // building, plan review and sign steps), and a stall written in another language was planned as a restaurant
+  // (LESSONS 2026-12-10 "a bakery that also sells at the farmers market lost its food permit").
+  forEvery("event stall: a place of its own named beside the market keeps its building; a stall named for its wares or its kind is still a stall", [
+    ...["Bakery that also sells at the farmers market", "Bakery and cafe with a booth at the farmers market", "Coffee roastery selling at farmers markets", "Brewery pouring at festivals",
+      "Restaurant with a stand at the county fair", "Winery with a booth at craft fairs", "Creamery selling at the Saturday market stall", "Panadería que también vende en el tianguis",
+      "Bäckerei mit Stand auf dem Wochenmarkt", "Café con puesto en el mercado de agricultores", "咖啡店在夜市摆摊", "パン屋 マルシェにも出店"].map(w => [w, false] as const),
+    ...["Bakery stall at the farmers market", "Cafe stall at the night market", "Farmers market stand selling bakery goods", "Coffee shop booth at street fairs", "Puesto de panadería en el mercadillo",
+      "パン屋の屋台", "Tea stall at the farmers market"].map(w => [w, true] as const),
+  ], ([w, yes]) => eventStall(w) === yes || `"${w}" read as ${yes ? "a building" : "a market stall"}`);
+  forEvery("event stall: a stall written in Spanish, French, German, Italian, Portuguese, Vietnamese, Japanese or Korean is one; a market word alone is not", [
+    ...["Puesto de tamales en el mercado de agricultores", "Tamales en el tianguis", "Puesto en el mercadillo", "Marktstand mit Crêpes", "Stand de crêpes au marché", "Étal au marché fermier",
+      "Bancarella di zucchero filato", "Banca de pastel na feira", "Barraca na feira livre", "Chợ đêm quầy bánh mì", "ファーマーズマーケットの屋台", "屋台のたこ焼き", "농산물 시장 노점", "야시장 떡볶이"].map(w => [w, true] as const),
+    ...["Feria de bodas planner", "Mercado Latino grocery", "Marché Franprix", "Restaurante", "Stand mixer store", "Puesto de trabajo agency", "Pazarlama ajansı", "Festival planning agency"].map(w => [w, false] as const),
+  ], ([w, yes]) => eventStall(w) === yes || `"${w}" read as ${yes ? "a building" : "a market stall"}`);
+  forEvery("event stall: in Austin a bakery that also sells at the market keeps the food permit and certificate of occupancy; a Spanish or German market stall gets the temporary food step and neither",
+    [["Bakery that also sells at the farmers market", false], ["Bakery and cafe with a booth at the farmers market", false], ["Brewery pouring at festivals", false],
+     ["Puesto de tamales en el mercado de agricultores", true], ["Marktstand mit Crêpes", true], ["Stand de crêpes au marché", true]] as const, ([w, stall]) => {
+      const r = previewPlan(w, "Austin, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.official ?? a.id), built = r.includes("aus-co") && r.includes("aus-food-permit");
+      return (stall ? !built && r.includes("pv-g-temporary-food") : built) || `${w} in Austin: ${r.filter(x => /aus-|temporary/.test(x)).join(" ")}`;
+    });
   // Austin's pre-opening inspection is its fixed food establishment program's: a truck, a cart and a home baker don't get it
   forEvery("food truck: Austin's pre-opening inspection, a fixed food establishment's, is in a restaurant's plan and in no truck's, cart's, stall's or home baker's",
     ["Restaurant", "Food truck selling tacos", "Coffee cart", "Tea stall at the farmers market", "Home bakery"], what => {
