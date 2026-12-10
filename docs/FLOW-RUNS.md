@@ -397,13 +397,16 @@ the region's only before its own country's name. Measured: of the 2,976 Toronto 
 in Paris and Lima (780 in Houston); a restaurant in Ottawa, ON gets six steps (Ontario's food handler and WSIB added),
 in Laval, QC seven (Quebec's enterprise registration, QST, CNESST and MAPAQ's permit), in Burnaby, BC British Columbia's
 PST and WorkSafeBC; the café in Newcastle, NSW and in Perth, WA, Australia gets Australia's four steps and no US one.
+"Markham, ON" took the City of Toronto's eating establishment licence and building permit, though Markham is a city of
+its own; now Markham, Vaughan, Richmond Hill (which read as nowhere) and six more towns around Toronto get Ontario's
+steps and none of Toronto's, and Etobicoke and East York, Toronto since 1998, get Toronto's.
 "Bakery in Ottawa, IL", "Perth, WA", "Seattle, WA, USA" and 11 more US towns of the same names keep their place, and a
 province's name alone starts nothing. Of the 744 kinds at 12 cities (17,856 plans) none changes, nor any of the 744
 kinds' codes or the 6,241 generated lines; of the 26,784 first lines 2,973 change: 2,972 in Toronto, ON, which now
 start there, and "Bar in Hong Kong, Lima, Peru", now in Lima (it read as "Bar In Hong Kong, Peru"). Tested: the 18
-suites, `test:lessons` (seven new properties, 403 cases, 372 failing before the fix), the prevention cases (22) and the
+suites, `test:lessons` (nine new properties, 420 cases, 384 failing before the fix), the prevention cases (22) and the
 jurisdiction sweep. Noted, not fixed: a city's province in Chinese before it (安大略省渥太华) brings no code; "Geelong,
-Victoria" isn't read (Victoria alone is a Canadian city's name too); "Markham, ON" reads as Toronto; the other provinces
+Victoria" isn't read (Victoria alone is a Canadian city's name too); the other provinces
 and states have no steps of their own in the registry, so their plan is the country's.
 
 ### 2026-12-10: a factory is a manufacturer on its forms, and a machine shop, a sawmill or a 服装厂 takes the plant's path

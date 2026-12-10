@@ -104,7 +104,10 @@ export const CITIES: City[] = [
   c("MX-TLC", "MX", "Toluca", "托卢卡", ["toluca", "托卢卡"], false, "MEX"),
 
   /* Canada: each city's province is its state code ("CA-ON" Ontario, "CA-BC" British Columbia), for the province's own steps */
-  c("CA-TOR", "CA", "Toronto", "多伦多", ["toronto", "多伦多", "scarborough, on", "north york", "markham, on"], true, "CA-ON"),
+  // the City of Toronto holds the cities it took in on 1998-01-01 (Scarborough, North York, Etobicoke, East York, York);
+  // Markham, Vaughan and Richmond Hill are cities of their own in York Region, with their own licences (until
+  // 2026-12-10 "Markham, ON" took the City of Toronto's eating establishment licence and building permit)
+  c("CA-TOR", "CA", "Toronto", "多伦多", ["toronto", "多伦多", "scarborough, on", "north york", "etobicoke", "east york, on"], true, "CA-ON"),
   c("CA-VAN", "CA", "Vancouver", "温哥华", ["vancouver, bc", "vancouver, british columbia", "vancouver", "温哥华"], true, "CA-BC"),
   // Québec and Montréal, added in the finishing pass of 2026-10-22 (src/forms/finish.ts)
   c("CA-MTL", "CA", "Montréal", "蒙特利尔", ["montreal", "montréal", "蒙特利尔", "montreal, qc", "montreal, quebec"], true, "CA-QC"),
@@ -850,7 +853,9 @@ function namesOut(text: string): string {
     const next = a ? (stand ? narrow(a, stand) : a) : [];
     if (a && !next.length) return text;
     if (m && (next.length || stand)) { if (next.length) stand = next; ranges.push([parts[i].at, parts[i].at + parts[i].s.indexOf(m[1]) + m[1].length]); }
-    else if (stand) ranges.push([parts[i].at, parts[i].at + parts[i].s.length]);
+    // the part right before a province or state abroad is the town it is in, not a business's name: "Richmond Hill, ON"
+    // was blanked as a business named for Richmond, so it read as nowhere (until 2026-12-10)
+    else if (stand && !(i === parts.length - 2 && regionOf(parts[i + 1].s.trim()) && !isCountryName(parts[i + 1].s.trim()))) ranges.push([parts[i].at, parts[i].at + parts[i].s.length]);
   }
   if (!stand) return text;
   for (let j = 0; j < i; j++) if (!aloneAt(parts[j].s.trim())) ranges.push([parts[j].at, parts[j].at + parts[j].s.length]);

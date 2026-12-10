@@ -2414,10 +2414,20 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("provinces: a region's code a US state or another country shares, before its own country's name, is in that country: no US state's code or step, and a first line there starts in that city",
     NAMED, ([c, x, k]) => { const w = worldPlaces(x), codes = placesOf(x), s = readStart(`Bakery in ${x}`), h = previewPlan("Cafe", x).apps.map(a => a.id);
       return (w.country?.code === k && codes.includes(k) && !codes.some(z => z !== k && US_STATE_CODES.has(z)) && !h.includes("pv-irs-ss4") && !!s && same(s.city, c) && s.where.startsWith(`${c}, `)) || `${x}: ${w.country?.code ?? "-"} ${codes.join(",")}, start ${s?.where ?? "-"}, ${h.join(" ")}`; });
+  // the City of Toronto holds the cities it took in in 1998, and none of the cities around it: "Markham, ON" took Toronto's
+  // eating establishment licence and building permit, and "Richmond Hill, ON" was read as a business named for Richmond
+  forEvery("provinces: a city of its own beside Toronto is planned and started as itself, with Ontario's steps and none of the City of Toronto's",
+    ["Markham, ON", "Markham, Ontario", "Vaughan, ON", "Richmond Hill, ON", "Richmond Hill, ON, Canada", "Mississauga, ON", "Brampton, ON", "Pickering, ON", "Oakville, ON"] as const,
+    x => { const codes = placesOf(x), c = x.split(",")[0], s = readStart(`Restaurant in ${x}`), h = previewPlan("Restaurant", x).apps.map(a => a.id);
+      return (codes.includes("CA-ON") && !codes.includes("CA-TOR") && !h.some(i => i.startsWith("pv-ca-tor-")) && h.includes("pv-ca-on-wsib") && !!s && same(s.city, c)) || `${x}: ${codes.join(",")}, start ${s?.where ?? "-"}, ${h.join(" ")}`; });
+  forEvery("provinces: the cities the City of Toronto took in are Toronto, with its own steps",
+    ["Scarborough, ON", "North York, ON", "Etobicoke, ON", "East York, ON", "Etobicoke"] as const,
+    x => { const h = previewPlan("Restaurant", x).apps.map(a => a.id); return (placesOf(x).includes("CA-TOR") && h.includes("pv-ca-tor-eating")) || `${x}: ${placesOf(x).join(",")}, ${h.join(" ")}`; });
   forEvery("provinces: a US town of the same name, with its state, is still that town, and a province's name alone starts nothing",
     [["Bakery in Ontario, CA", "Ontario, CA"], ["Bakery in Richmond, VA", "Richmond, VA"], ["Bakery in London, KY", "London, KY"], ["Bakery in Perth, WA", "Perth, WA"], ["Bakery in Victoria, TX", "Victoria, TX"],
       ["Bakery in Windsor, CT", "Windsor, CT"], ["Bakery in Waterloo, IA", "Waterloo, IA"], ["Bakery in Kingston, NY", "Kingston, NY"], ["Bakery in Hamilton, OH", "Hamilton, OH"], ["Bakery in Vancouver, WA", "Vancouver, WA"],
       ["Bakery in Ottawa, IL", "Ottawa, IL"], ["Bakery in Halifax, VA", "Halifax, VA"], ["Bakery in Seattle, WA, USA", "Seattle, WA"], ["Restaurant at 12 Main St, Seattle, WA, USA", "Seattle, WA"],
+      ["Bakery in Richmond Hill, NY", "Richmond Hill, NY"], ["Bakery in Scarborough, ME", "Scarborough, ME"], ["Bakery in East York, PA", "East York, PA"],
       ["Bakery in Ontario", null], ["Bakery in Burnaby", null]] as const,
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }

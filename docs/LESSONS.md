@@ -8592,14 +8592,18 @@ wrong too: a restaurant in Ottawa, Mississauga or Hamilton got none of Ontario's
 Laval or Gatineau none of Quebec's (the enterprise registration every business there makes, the QST, CNESST, MAPAQ's
 food permit), one in Burnaby, Surrey or Victoria none of British Columbia's (the PST, WorkSafeBC); and a café in
 "Newcastle, NSW" or "Geelong, VIC" was planned in the United States, with the IRS's EIN form and a US food permit, and
-one in "Perth, WA, Australia" in Washington State, with nine of its steps.
+one in "Perth, WA, Australia" in Washington State, with nine of its steps. "Markham, ON", a city of its own in York
+Region, took the City of Toronto's eating establishment licence and building permit; "Richmond Hill, ON" read as
+nowhere; Etobicoke and East York, which have been Toronto since 1998, got none of Toronto's steps.
 
 **Why.** Sign-up read a place abroad only by the country's name or a city it knew alone, and a province's code is
 neither; the bare city stays unread on purpose, since a US town shares it (Ottawa, Illinois; London, Kentucky). The plan
 engine read the code as Canada since 2026-12-09, but took a province's own code only from a city the registry lists
 (Toronto, Vancouver, Montréal), so every other town in the province was a town in Canada and nowhere in it. Australia's
 states were read by their names only, so "NSW" and "VIC" named no country, and a code a US state shares ("WA") was
-Washington's even with "Australia" after it.
+Washington's even with "Australia" after it. Toronto's list of names held "markham, on" and left out two of the cities
+it took in; and the reader that takes a place's name out of a business's ("China Garden, Los Angeles") took "Richmond
+Hill" for a business named for Richmond, leaving ", ON".
 
 **The fix.** A province or state abroad written as a part of its own beside the city ("Toronto, ON", "Ottawa, Ontario",
 "Laval, QC, Canada", "Newcastle, NSW", "Geelong, VIC 3220", "Ottawa, ON K1P 1J1") names the country as its name does
@@ -8610,7 +8614,9 @@ An address's last two parts are not its place when the first of them is a provin
 Ottawa; "at 12 Main St, Ottawa, ON, Canada" was in a city named Canada), and the city is the last part before the
 province ("Westboro, Ottawa, ON"). A code that a US state or another country shares (WA, SA, NT, ACT, NL, PE) is the
 region's only before its own country's name ("Perth, WA, Australia", "St. John's, NL, Canada"; `provinceOf`'s second
-argument), and then no US state's steps come with it.
+argument), and then no US state's steps come with it. Toronto is the City of Toronto as it has stood since 1998
+(Scarborough, North York, Etobicoke, East York), and the part right before a province is the town, never a business's
+name.
 
 **Rules.**
 - A place is read the way the people who live there write it: in Canada and Australia the province or state goes after
@@ -8621,6 +8627,8 @@ argument), and then no US state's steps come with it.
 - A region's code is read only as a part of its own. Where a US state or another country has it too (WA, SA, NT,
   ACT, NL, PE), only before its own country's name. A bare city a US town shares stays unread: keep those, and "Seattle,
   WA, USA", in the controls.
+- A city's list of names holds the city as its own council has it, never the towns around it: a town with its own
+  council has its own licences, and a city's steps there are wrong steps.
 
 ## 2026-12-10: a factory's EIN form said Retail, a furniture factory was a furniture store, and a "Machine shop" or a 服装厂 was no plant
 
