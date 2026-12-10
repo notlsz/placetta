@@ -8611,13 +8611,25 @@ writers, a bare laundry and firearm magazines cut a home inspector's, a termite 
 laundromat's and a gun dealer's own trade; those words are out or held to their neighbours. Measured on the 864 lines: 0
 take their clients' steps (432), 2 keep their clients' kind, both apps (138), 0 start no account (18).
 
-**The guard.** `test:lessons` "service firms: ..." (five properties: the clients' steps and kind on 576 of the lines, a
-trade that runs into its service, laundries, and pest control for a shop).
+**After "for".** The same firms name their clients after the service just as often: "Consulting for breweries",
+"Staffing agency for nursing homes", "Podcast that serves gyms". Run with 17 kinds of client after the 36 services,
+joined by "for", "serving", "helping", "that serves" or "who serves" (3,060 lines), 1,943 took 3,916 of their clients'
+steps, 258 more their kind, and 197 started no account. servedOut cut clients only before a service; the kind's own
+copy of the joining words had no "that serves"; the first screen looked for a business only before the service; and a
+line of seven words or more was read as a sentence, by its clients' kind, so "Real estate broker that serves liquor
+stores" took a liquor licence. Now one list of joining words (SERVES) serves servedOut, the kind and the first screen,
+the clients after it are never the firm's kind, an app for a kind of store sells none of its goods, and a firm that
+names its clients may take eight words. Measured: 0 of the 3,060 lines differ from "Small business <service>".
+
+**The guard.** `test:lessons` "service firms: ..." (seven properties: the clients' steps and kind on 576 of the lines,
+a trade that runs into its service, laundries, pest control for a shop, the clients after the service on 612 lines with
+all five joining words, and a business that says whom it serves keeping its own kind).
 
 **Rules.**
 - A word that cuts a line in two is checked on lines where the two halves name one thing ("Home inspection"), and those
   go in the guard.
 - A reader that falls back to the whole line falls back only to words that reach the part it kept.
+- A list of words that two readers both need lives in one place and is imported (SERVES); a copy drifts.
 
 ## 2026-12-10: a race test failed main's CI once in a thousand runs, and the deploy was skipped
 

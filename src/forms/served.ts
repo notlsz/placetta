@@ -13,6 +13,13 @@ const HEAD = String.raw`(?:consult(?:ing|ancy|ancies|ants?)|accounting|accountan
 /** What may follow the service and still be its name: "firm", "services", "agency", "LLC". */
 const TAIL = String.raw`(?:\s+(?:firms?|services?|company|companies|co\.?|agency|agencies|group|solutions|studios?|partners|associates|practice|office|center|centre|llc|l\.l\.c\.|inc\.?|ltd\.?|business|specialists?|experts?|professionals?|team|network|consultants?|programs?|academy|school|courses?|brok(?:ers?|erage)|agents?|publishing))*`;
 const BEFORE = new RegExp(String.raw`^(.+?)\s+(${HEAD}${TAIL})[\s.,;:!]*$`, "i");
+/** The service, then whom it serves: "Consulting for breweries", "Staffing agency for nursing homes", "Software for
+ *  bars", "Pest control serving restaurants". */
+/** The words that come between a service and whom it serves. One list, read the same way here, in the kind and in the
+ *  business test (until 2026-12-10 the kind's own copy left out "that serves", so "Podcast that serves gyms" was a
+ *  gym). */
+export const SERVES = String.raw`(?:for|serving|helping|that (?:serves?|helps?)|who (?:serves?|helps?))`;
+const FOR = new RegExp(String.raw`^((?:.*?\s)?${HEAD}${TAIL})\s+${SERVES}\s+\S`, "i");
 /** The same in Chinese, where the service ends the line with no space: 药房咨询, 餐厅代账, 酒店保洁公司, 美甲培训. */
 const BEFORE_ZH = /^(.+?)(管理咨询(?:公司)?|咨询(?:公司|服务|顾问|机构)?|顾问(?:公司)?|会计(?:师事务所|事务所|公司|服务)?|代账(?:公司)?|代理记账(?:公司)?|记账(?:公司)?|财税(?:公司|服务)?|律师(?:事务所)?|律所|法律服务|保险(?:代理|经纪)?(?:公司)?|保洁(?:公司|服务)?|清洁(?:公司|服务)|营销(?:公司|策划)?|广告(?:公司)?|摄影(?:工作室)?|网站(?:设计|建设|开发)(?:公司)?|软件开发(?:公司)?|培训(?:机构|中心|学校|班)?|猎头(?:公司)?|翻译(?:公司)?)[\s。.]*$/;
 /** A German compound that ends on the service: "Apothekenberatung", "Hotelreinigung", "Gastronomieberatung". */
@@ -30,6 +37,10 @@ export function servedOut(what: string): string {
   if (w.length > 120 || /[?？]/.test(w)) return what;
   // where it is, after the business ("in Houston, TX", ", Miami"), stays as it is
   const at = w.search(/\s(?:in|at|near)\s|[,，(（]/i), core = at > 0 ? w.slice(0, at) : w, rest = at > 0 ? w.slice(at) : "";
+  // and whom it serves after it: until 2026-12-10 "Consulting for breweries" needed a brewer's permit and a "Staffing
+  // agency for nursing homes" a care home's licence (378 of 612 such lines in Chicago took their clients' steps)
+  const f = FOR.exec(core);
+  if (f && !JOIN.test(f[1])) { const n = BEFORE.exec(f[1]); return (n && !JOIN.test(n[1]) ? n[2] : f[1]) + rest; }
   const m = BEFORE.exec(core) ?? BEFORE_ZH.exec(core) ?? COMPOUND.exec(core);
   if (m && !JOIN.test(m[1])) return m[2] + core.slice(core.trimEnd().length) + rest;
   const a = AFTER.exec(w);

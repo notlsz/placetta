@@ -2585,6 +2585,20 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("service firms: pest control for a shop is pest control, and a shop that sells for pests is none",
     [["Coffee shop pest control", true], ["Pest control for coffee shops", true], ["Barber shop exterminator", true], ["Pest control supply store", false], ["Pest control shop", false]] as const,
     ([w, yes]) => tradesOf(w).includes("pestControl") === yes || `${w}: ${tradesOf(w).join(",") || "no trade"}`);
+  // and whom it serves after it, after "for", "serving", "helping", "that serves" or "who serves": until 2026-12-10,
+  // 2,398 of 3,060 such lines in Chicago took their clients' steps or kind, or started no account ("Consulting for
+  // breweries" took a brewer's permit, "Real estate broker that serves liquor stores" a liquor licence)
+  const plural = ["restaurants", "coffee shops", "bars", "breweries", "liquor stores", "grocery stores", "food trucks", "pharmacies", "daycares", "hair salons",
+    "gyms", "funeral homes", "nursing homes", "hotels", "pawn shops", "dental clinics", "cannabis dispensaries"];
+  const joins = ["for", "serving", "helping", "that serves", "who serves"];
+  forEvery("service firms: a firm that names its clients after its service (consulting for breweries, a staffing agency for nursing homes, a podcast that serves gyms, a real estate broker that serves liquor stores) gets the steps and the kind a small business's consulting, staffing agency, podcast or real estate broker gets in Chicago",
+    services.flatMap((t, i) => plural.map((c, j) => [`${t[0].toUpperCase()}${t.slice(1)} ${joins[(i + j) % joins.length]} ${c} in Chicago, IL`, t] as const)),
+    ([l, t]) => { const r = read(l), b = twins.get(t); if (!r) return `${l}: no account`; return (r.ids === b?.ids && r.kind === b?.kind) || `${l}: ${r.kind} ${r.ids} | ${b?.kind} ${b?.ids}`; });
+  forEvery("service firms: a business that says whom it serves keeps its own kind (a coffee shop for students, a bakery serving restaurants, a daycare for infants, a liquor store for wholesale buyers)",
+    [["Coffee shop for students", "coffee"], ["Restaurant for kids", "restaurant"], ["Catering for weddings", "caterer"], ["Food truck for events", "mobile"],
+      ["Bakery serving restaurants", "bakery"], ["Daycare for infants", "childCare"], ["Nursing home for veterans", "careHome"], ["Pharmacy that serves seniors", "pharmacy"],
+      ["Liquor store for wholesale buyers", "liquor"], ["Bar that serves food", "bar"], ["Hotel that serves breakfast", "lodging"], ["Gym for women", "fitness"]] as const,
+    ([w, kind]) => { const r = read(`${w} in Chicago, IL`); return r?.kind === kind || `${w}: ${r ? r.kind : "no account"}`; });
 }
 // Food stores in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Sklep spożywczy in
 // Chicago, IL" started no account"): a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in

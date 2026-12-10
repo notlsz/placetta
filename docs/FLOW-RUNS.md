@@ -439,8 +439,13 @@ clients' kind on the SS-4 and 18 started no account. Now servedOut knows those s
 words reach the service's own, pest control for a shop is pest control, and the first screen reads the clients as a
 business. Measured: 0, 2 (both apps, which sell what they name) and 0; 11 trades whose words run into the service (home,
 termite, mold, elevator and septic inspection, bail bonds, real estate, firearms) and laundromats keep theirs, and none
-of the 7,080 probe lines moved. Not fixed: "Coffee podcast" and "Podcast" alone start no account; "Pest control for
-coffee shops" still gets a restaurant's food steps.
+of the 7,080 probe lines moved. Then the clients after the service: 17 kinds of client after the 36 services, joined by
+"for", "serving", "helping", "that serves" or "who serves" (3,060 lines): 1,943 took 3,916 of their clients' steps, 258
+their kind and 197 started no account; now 0 of them differ, and 14 of 32 longer lines that name their clients read
+better ("Pest control service for restaurants and food trucks" took a restaurant's food steps). Not fixed: "Coffee
+podcast" and "Podcast" alone start no account; "Delivery service for restaurants", "Equipment for restaurants" and
+"Brewery serving restaurants" are read as restaurants; a pet business named "for dogs" takes its human twin's trade
+("Daycare for dogs" a child care licence, "Hotel for dogs" lodging, "Nursing home for dogs" a care home's).
 
 ### 2026-12-10: food stores in more languages
 
