@@ -199,6 +199,25 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
   mold: { activity: "Mold remediation", sells: "Mold assessment and remediation", irs: "Other: Mold remediation" },
   abatement: { activity: "Asbestos and lead abatement", sells: "Asbestos and lead abatement", irs: "Other: Abatement services" },
   ambulance: { activity: "Ambulance service", sells: "Ambulance transport", irs: "Health care & social assistance" },
+  // (Dec 10, the second hunt) a tax preparer keeps an accounting firm's line and its codes; an appraiser is Real estate
+  // ("related real estate services (for example, appraisal services)", the SS-4's instructions, read 2026-12-10); an
+  // optician and a hearing aid dispenser sell goods and stay Retail; a well driller, an elevator or a sprinkler
+  // contractor is a special trade contractor (Construction); the rest check Other with the service beside it.
+  taxPreparer: w => ({ activity: "Tax preparation", sells: "Tax preparation services",
+    irs: /\baccount|\bcpas?\b|\bbookkeep|会计/i.test(w) ? "Other: Accounting services" : "Other: Tax preparation services", naics: [
+      [/\bcpas?\b|certified public accountant|注册会计师/i, "541211", "Offices of Certified Public Accountants"], [/\btax (?:prep|returns?)|报税/i, "541213", "Tax Preparation Services"]] }),
+  bailBonds: { activity: "Bail bonds", sells: "Bail bonds", irs: "Other: Bail bonds" },
+  auctioneer: { activity: "Auctioneer", sells: "Auction services", irs: "Other: Auction services" },
+  appraiser: { activity: "Real estate appraisal", sells: "Real estate appraisals", irs: "Real estate" },
+  surveyor: { activity: "Land surveying", sells: "Land surveying", irs: "Other: Surveying services" },
+  optician: { activity: "Optician", sells: "Eyeglasses and contact lenses", irs: "Retail" },
+  hearingAid: { activity: "Hearing aid dispenser", sells: "Hearing aids and fittings", irs: "Retail" },
+  notary: { activity: "Notary services", sells: "Notarizations", irs: "Other: Notary services" },
+  wellDriller: { activity: "Water well drilling", sells: "Water well drilling", irs: "Construction" },
+  septic: { activity: "Septic services", sells: "Septic system installation and pumping", irs: "Other: Septic services" },
+  elevator: { activity: "Elevator contractor", sells: "Elevator installation and repair", irs: "Construction" },
+  fireProtection: w => /sprinkler|suppression|消防工程/i.test(w) ? { activity: "Fire sprinkler contractor", sells: "Fire sprinkler installation", irs: "Construction" }
+    : { activity: "Fire protection services", sells: "Fire extinguisher and fire protection services", irs: "Other: Fire protection services" },
 };
 // a firm that sells a service (until 2026-12-09 each went on as a retail store selling "Retail goods": a law firm's and an
 // insurance agency's SS-4 said Retail on line 16, 83 of 84 such lines):
@@ -245,7 +264,7 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [BARBER_WORDS, { key: "barber", activity: "Barber shop", sells: "Haircuts", irs: "Other: Barber shop", naics: [[/./, "812111", "Barber Shops"]], care: true }],
   [/\bday spas?\b/i, { key: "spa", activity: "Day spa", sells: "Spa and personal care services", irs: "Other: Day spa" }],
   [BEAUTY_WORDS, { ...SALON_KIND, care: true }], [BARE_SALON, { ...SALON_KIND, care: "raw" }],
-  [/\bpet (?:grooming|groomers?|sitting|sitters?|boarding|care|daycare|hotel)\b|\bdog (?:grooming|groomers?|walk\w*|sitting|sitters?|boarding|daycare|training|trainers?)\b|\bgroomers?\b|宠物美容|宠物寄养/i, { key: "petcare", activity: "Pet care", sells: "Pet care", irs: "Other: Pet care", naics: [[/./, "812910", "Pet Care (except Veterinary) Services"]] }],
+  [/\bpet (?:grooming|groomers?|sitting|sitters?|boarding|care|daycare|hotel)\b|\bdog (?:grooming|groomers?|walk\w*|sitting|sitters?|boarding|daycare|training|trainers?)\b|\bgroomers?\b|\b(?:dog|pet|cat|boarding) kennels?\b|宠物美容|宠物寄养|狗舍/i, { key: "petcare", activity: "Pet care", sells: "Pet care", irs: "Other: Pet care", naics: [[/./, "812910", "Pet Care (except Veterinary) Services"]] }],
   [/\bgyms?\b|\bfitness (?:center|centre|studio|club|gym|classes|training)s?\b|\bhealth clubs?\b|\bpersonal trainers?\b|\b(?:yoga|pilates|spin|cycling|barre|boxing|crossfit) (?:studio|gym|box)s?\b|健身/i, { key: "fitness", activity: "Fitness center", sells: "Fitness classes and training", irs: "Other: Fitness and training", naics: [[/\bgyms?\b|\bfitness (?:center|centre|club|gym)|\bhealth club|健身房/i, "713940", "Fitness and Recreational Sports Centers"]] }],
   [/\btutor\w*|\b(?:test|exam) prep\w*|\blanguage (?:school|lessons|classes)\b|\bdriving school\b|\bmusic (?:lessons|school|studio)\b|\bmartial arts\b|\bdance (?:school|studio|classes)\b|\bcoding (?:school|bootcamp)\b|补习|家教|辅导|培训/i, { key: "education", activity: "Tutoring and lessons", sells: "Instruction and tutoring", irs: "Other: Educational services" }],
   [/\b(?:computer|laptop|phone|iphone|cell ?phone|electronics?|tv) repair\b|手机维修|电脑维修/i, { key: "electronicsRepair", activity: "Electronics repair", sells: "Electronics repair", irs: "Other: Electronics repair", naics: [[/./, "811210", "Electronic and Precision Equipment Repair and Maintenance"]] }],
@@ -256,6 +275,10 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   // and a body shop is coded for body work; a repair shop's line doesn't say general or specialized repair, so no code
   [AUTO_KIND_WORDS, { key: "autoRepair", activity: "Auto repair", sells: "Automotive repair", irs: "Other: Automotive repair", care: true, naics: [
     [AUTO_BODY, "811121", "Automotive Body, Paint, and Interior Repair and Maintenance"]] }],
+  // (Dec 10) yard, pool and tree work: until then a retail store on the SS-4
+  [/\blandscap\w*|\blawn (?:care|mowing|services?)\b|园林绿化|草坪(?:护理|养护)/i, { key: "landscaping", activity: "Landscaping", sells: "Landscaping services", irs: "Other: Landscaping services" }],
+  [/\b(?:swimming )?pool (?:services?|cleaning|maintenance|care|repair)\b|泳池(?:清洁|维护)/i, { key: "pool", activity: "Pool service", sells: "Pool cleaning and maintenance", irs: "Other: Pool services" }],
+  [/\btree (?:services?|removal|trimming|care|surgeons?|cutting)\b|\barborists?\b|树木修剪/i, { key: "tree", activity: "Tree service", sells: "Tree trimming and removal", irs: "Other: Tree services" }],
   [/\bcar ?wash(?:es)?\b|洗车/i, { key: "carWash", activity: "Car wash", sells: "Car washing", irs: "Other: Car wash" }],
   [/\bevent (?:planning|planners?|management)\b|\b(?:wedding|party) planners?\b|\bdj (?:services|company)\b|婚庆|活动策划/i, { key: "events", activity: "Event planning", sells: "Event planning", irs: "Other: Event planning" }],
   [/\bmarket(?:ing)? research\b|市场调研|市场调查/i, { key: "research", activity: "Market research", sells: "Market research", irs: "Other: Market research" }],

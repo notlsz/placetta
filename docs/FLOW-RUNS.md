@@ -383,6 +383,25 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a second run of services the state licenses
+
+Run for the services the entry below left without a row: 33 ways to name a tax preparer, a bail bond agency, an
+auctioneer, a real estate appraiser, a land surveyor, an optician, a hearing aid dispenser, a notary, a water well
+driller, a septic service, an elevator contractor and a fire protection contractor, each in Austin, Los Angeles and
+Brooklyn and read for its kind on the SS-4; 76 licensed services, these and the first run's, in each of 7 places
+(Austin, Los Angeles, Brooklyn, Miami, Chicago, Toronto, London) with each whole plan compared; 12 of them at Toronto,
+London and Sydney; 19 lines in Chinese, Simplified and Traditional; 47 lines that name what a trade sells, uses or
+serves, or another appraisal, survey or auction, that must read as no trade; 9 yard, pool and tree lines; and the 5,544,
+26,784 and 918 lines of the Chinese, English and provinces probes. 15 of the 33 started no account, none got its trade's
+row, and 30 went on the SS-4 as Retail, as did pool, tree and yard work. Now 12 trades join the table
+(src/forms/tradeData.ts), with no row abroad, each with its kind on the forms (src/plan/prefill.ts); a trade's "not
+this" list reads the whole line (src/forms/trades.ts); and pool, tree and yard work are services on the SS-4. Measured:
+76 of the 76 start an account in every place (64 before); 65 get their trade's row in each US place (37); Toronto and
+London gained no row; 7 go on the SS-4 as Retail (32): opticians, hearing aid stores, a pawn shop, a used car dealer and
+check cashing; no plan lost a step; the controls still read as no trade, and none of the probes' lines moved. Not fixed:
+interior designers, kennels, check cashing on the SS-4, a licence for pool, tree or yard work, firm registration for
+engineering, architecture, accounting and law, and NAICS codes for the new kinds.
+
 ### 2026-12-10: a service the state licenses names who licenses it
 
 Run for 60 services a state often licenses (a pest control firm, a locksmith, an alarm installer, a property manager, a

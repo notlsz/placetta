@@ -2,7 +2,9 @@
 // massage or tattoo studio, a contractor, a real estate brokerage, a funeral home, a mover, a security company, a home
 // care agency, a care home, a veterinary or health clinic, a hotel, a travel agency, an employment agency; and (Dec 10)
 // a pest control firm, a locksmith, an alarm installer, a property manager, a home inspector, an insurance agency, a
-// lender, a collection agency, a driving school, a tow company, a mold or asbestos remover and an ambulance service.
+// lender, a collection agency, a driving school, a tow company, a mold or asbestos remover and an ambulance service;
+// a tax preparer, a bail bond agency, an auctioneer, an appraiser, a land surveyor, an optician, a hearing aid
+// dispenser, a notary, a well driller, a septic service, an elevator contractor and a fire protection contractor.
 //
 // Dec 9, 2026: a sweep asked what Odelia plans for these trades in 6 US cities. Every plan had the company, tax,
 // employer and building steps and nothing for the trade: a pharmacy in Houston had no pharmacy licence, a gun shop in
@@ -30,7 +32,8 @@ import type { Needs, OfficialForm, Segment } from "./registry";
 export const TRADE_KEYS = ["pharmacy", "firearms", "pawn", "carDealer", "childCare", "massage", "tattoo", "contractor", "realEstate", "funeral", "mover",
   "security", "homeCare", "careHome", "vet", "clinic", "lodging", "travelAgency", "employmentAgency",
   "pestControl", "locksmith", "alarm", "propertyManager", "homeInspector", "insurance", "lending", "collection", "drivingSchool", "towing", "mold", "abatement",
-  "ambulance"] as const;
+  "ambulance", "taxPreparer", "bailBonds", "auctioneer", "appraiser", "surveyor", "optician", "hearingAid", "notary", "wellDriller", "septic",
+  "elevator", "fireProtection"] as const;
 export type TradeKey = typeof TRADE_KEYS[number];
 
 export type Trade = {
@@ -236,6 +239,82 @@ export const TRADES: Trade[] = [
     abroad: ["{c}'s health authority", "{c}的卫生主管机构"],
     plain: ["States license an ambulance service and inspect each ambulance through their EMS office, and certify every crew member; a county or city may also grant the right to answer its calls. Odelia confirms what applies at your address.",
       "各州通过紧急医疗服务（EMS）主管机构为救护车服务发证并检查每辆救护车，同时认证每名随车人员；县或市也可能另行授予接听当地急救呼叫的经营权。Odelia 会核实当地的要求。"] }),
+  // Dec 10, 2026, a second bug hunt of the same kind: a tax preparer, a bail bond agency, an auctioneer, a real estate
+  // appraiser, a land surveyor, an optician, a hearing aid dispenser, a notary, a water well driller, a septic service,
+  // an elevator contractor and a fire protection contractor got nothing for the trade, 15 of 33 ways to name them
+  // started no account ("Tax preparer", "Bail bonds", "Auctioneer", "Land surveyor", "Optician", "Notary public", "Well
+  // driller") and 25 went on the EIN form as Retail. None gets a row abroad: few countries license them as the US does.
+  T("taxPreparer", /\btax (?:prep(?:aration|arers?|arer's)?|return (?:prep\w*|services?)|filing services?)\b|\b(?:income )?tax (?:services?|offices?)\b|报税|代(?:理|办)?报税|税表代填/i, {
+    not: /\b(?:sales|property|payroll) tax\b|\b(?:attorneys?|lawyers?|law|relief|resolution|debt)\b|税务律师/i,
+    licence: ["tax preparer registration, if one is required", "报税员登记（如需）"],
+    us: ["the {st} agency that registers tax preparers, where the state does", "{st}报税员登记机构（如该州要求）"],
+    plain: ["Anyone who prepares or assists in preparing federal tax returns for pay must have a PTIN from the IRS, renewed each year, and a few states, among them California, Maryland and New York, also register their tax preparers, with exceptions for CPAs, enrolled agents and attorneys. Odelia confirms what applies at your address.",
+      "凡为报酬编制或协助编制联邦税表者，都须向美国国税局（IRS）取得每年更新的报税员税务识别号（PTIN）；加利福尼亚州、马里兰州和纽约州等少数州还要求报税员登记，注册会计师、注册税务代理人和律师可获豁免。Odelia 会核实当地的要求。"] }),
+  T("bailBonds", /\bbail ?bonds?(?:m[ae]n|persons?)?\b|\bbail (?:agen(?:cy|cies|ts?)|bonding)\b|保释(?:担保|金担保|保证)?(?:公司|服务)?/i, {
+    licence: ["bail bond license, if one is required", "保释担保执照（如需）"],
+    us: ["the {st} insurance department, which licenses bail agents where the state allows commercial bail", "{st}保险监管部门（在允许商业保释担保的州负责保释代理人执照）"],
+    plain: ["Most states license bail agents through the insurance department, after a course and an exam, and some license the agency too; a few states don't allow commercial bail bonds at all. Odelia confirms whether yours does and what it asks for.",
+      "多数州通过保险监管部门为保释代理人发证，须完成课程并通过考试，部分州还要求代理机构本身持证；少数州完全不允许商业保释担保。Odelia 会核实您所在州是否允许以及具体要求。"] }),
+  T("auctioneer", /\bauctioneers?\b|\bauction (?:compan(?:y|ies)|houses?|services?|business|firms?)\b|\b(?:estate|farm|livestock|real estate|equipment) auctions?\b|拍卖(?:行|公司)/i, {
+    not: /\b(?:online|software|apps?|platforms?|websites?|cars?|autos?|vehicles?|dealers?)\b|网上|网络|软件/i,
+    licence: ["auctioneer license, if one is required", "拍卖师执照（如需）"],
+    us: ["the {st} agency that licenses auctioneers, where the state does", "{st}拍卖师发证机构（如该州要求）"],
+    plain: ["Many states license auctioneers, and some the auction company too, often with an exam and a bond; others leave it to a county or a city, or license no one. Odelia confirms what applies at your address.",
+      "许多州要求拍卖师持证，部分州还要求拍卖公司持证，通常须通过考试并缴纳保证金；其他州可能交由县或市管理，或无此要求。Odelia 会核实当地的要求。"] }),
+  T("appraiser", /\b(?:real estate|home|house|property|residential|commercial|land|mortgage) apprais(?:als?|ers?|ing)\b|\bappraisal (?:compan(?:y|ies)|firms?|services?|offices?|management compan(?:y|ies)|business)\b|\bapprais(?:ers?|als?)\b|房地产评估|房产评估|房屋评估|不动产估价/i, {
+    not: /\b(?:jewel(?:le)?ry|art|antiques?|coins?|gems?|diamonds?|watches?|cars?|autos?|vehicles?|equipment|machinery|personal property|business valuation|insurance|course|training)\b|珠宝|古董/i,
+    licence: ["real estate appraiser license", "房地产估价师执照"],
+    us: ["the {st} board that licenses real estate appraisers", "{st}房地产估价师发证委员会"], every: true,
+    plain: ["Every state licenses or certifies real estate appraisers, and an appraisal for most mortgages must come from one; many states also register appraisal management companies. Odelia confirms which licence your work needs at your address.",
+      "每个州都为房地产估价师发证或认证，多数房贷所需的估价必须由持证估价师出具；许多州还要求估价管理公司登记。Odelia 会核实您的业务在当地需要哪种执照。"] }),
+  T("surveyor", /\bland survey\w*|\b(?:boundary|property|topographic(?:al)?|cadastral|construction|alta|mortgage) surveys?\b|\bsurveying\b|\bsurveyors?\b|土地测量|测绘(?:公司|服务)?/i, {
+    not: /\b(?:market|customer|online|opinion|satisfaction|marine|insurance|quantity|software|apps?|equipment|course|training)\b|市场调查/i,
+    licence: ["land surveyor license", "土地测量师执照"],
+    us: ["the {st} board that licenses land surveyors", "{st}土地测量师发证委员会"], every: true,
+    plain: ["Every state licenses professional land surveyors, and many also register a firm that offers surveying, which must have a licensed surveyor in charge. Odelia confirms what the board asks for at your address.",
+      "每个州都为专业土地测量师发证，许多州还要求提供测量服务的公司登记，并须由持证测量师负责。Odelia 会核实当地委员会的具体要求。"] }),
+  T("optician", /\bopticians?\b|\boptical (?:shops?|stores?|boutiques?|centers?|centres?|services?)\b|\beye ?glass(?:es)? (?:shops?|stores?|boutiques?)\b|\bopticals?\b|眼镜店|配镜/i, {
+    not: /\b(?:labs?|laborator(?:y|ies)|fiber|fibre|networks?|illusions?|drives?|mouse|instruments?)\b/i,
+    licence: ["optician license, if one is required", "配镜师执照（如需）"],
+    us: ["the {st} board that licenses opticians, where the state does", "{st}配镜师发证委员会（如该州要求）"],
+    plain: ["Some states license opticians who fit and dispense eyeglasses and contact lenses, and some register the shop; a prescription is filled only from an optometrist or an ophthalmologist. Odelia confirms what applies at your address.",
+      "部分州要求验配眼镜和隐形眼镜的配镜师持证，部分州还要求店铺登记；配镜只能依据验光师或眼科医生开具的处方。Odelia 会核实当地的要求。"] }),
+  T("hearingAid", /\bhearing aids?(?: (?:stores?|shops?|centers?|centres?|clinics?|dispens\w*|practices?|offices?|services?))?\b|\bhearing (?:centers?|centres?|clinics?)\b|助听器/i, {
+    not: /\b(?:batter(?:y|ies)|accessor(?:y|ies)|repair parts|wholesale|manufactur\w*)\b|电池|配件/i,
+    licence: ["hearing aid dispenser license, if one is required", "助听器验配师执照（如需）"],
+    us: ["the {st} board that licenses hearing aid dispensers (often in the health department)", "{st}助听器验配师发证委员会（通常隶属卫生部门）"],
+    plain: ["States license the people who test hearing and fit and sell hearing aids, unless they are licensed audiologists; over-the-counter hearing aids, sold without a fitting, need no dispenser. Odelia confirms what applies at your address.",
+      "各州要求为顾客测听、验配及销售助听器的人员持证（持证听力师除外）；无须验配的非处方助听器则不需要验配师。Odelia 会核实当地的要求。"] }),
+  T("notary", /\bnotar(?:y|ies)(?: publics?| services?| signing agents?| offices?)?\b|\b(?:mobile|traveling|travelling) notar(?:y|ies)\b|\bloan signing agents?\b|公证(?:服务|员)?/i, {
+    not: /\b(?:stamps?|seals?|supplies|journals?|course|classes|training|software|apps?)\b|用品/i,
+    licence: ["notary public commission", "公证员委任"],
+    us: ["the {st} office that commissions notaries (most often the secretary of state)", "{st}公证员委任机构（多为州务卿办公室）"], every: true,
+    plain: ["Every notary needs the state's commission, often with an application, a bond and a course or an exam, and most states set the most a notary may charge for each act. Odelia confirms what applies at your address.",
+      "每名公证员都须取得州政府的委任，通常须提交申请、缴纳保证金并完成课程或考试；多数州还规定了每项公证的收费上限。Odelia 会核实当地的要求。"] }),
+  T("wellDriller", /\b(?:water )?well drill(?:ing|ers?)\b|\bwater wells?\b|\bwell (?:pump|digging|services?) (?:compan(?:y|ies)|contractors?|services?)\b|打井|钻井/i, {
+    not: /\b(?:oil|gas|oilfield|petroleum|equipment|rigs?)\b|石油|油井|天然气/i,
+    licence: ["water well driller license, if one is required", "水井钻探执照（如需）"],
+    us: ["the {st} agency that licenses water well drillers (often the environment or water resources department)", "{st}水井钻探发证机构（通常为环境或水资源部门）"],
+    plain: ["Most states license water well drillers and pump installers, and many ask for a permit or a log for each well. Odelia confirms what applies at your address.",
+      "多数州要求水井钻探及水泵安装人员持证，许多州还要求每口井申请许可或提交钻井记录。Odelia 会核实当地的要求。"] }),
+  T("septic", /\bseptic (?:services?|tanks?|systems?|pumping|pumpers?|install\w*|contractors?|compan(?:y|ies)|cleaning|inspect\w*|design\w*|repair)\b|化粪池/i, {
+    not: /\b(?:products?|additives?|bacteria|treatments?)\b/i,
+    licence: ["septic system license, if one is required", "化粪池系统执照（如需）"],
+    us: ["the {st} agency that licenses septic installers and pumpers, where the state does (often the health or environment department), or your county", "{st}化粪池安装及清抽发证机构（如该州要求，通常为卫生或环境部门），或所在县"],
+    plain: ["Many states or counties license septic system installers, pumpers and inspectors, and a new or repaired system needs a permit before the work. Odelia confirms what applies at your address.",
+      "许多州或县要求化粪池系统的安装、清抽及检查人员持证，新建或维修系统须在施工前申请许可。Odelia 会核实当地的要求。"] }),
+  T("elevator", /\b(?:elevator|escalator)s? (?:repair|install\w*|maintenance|modernization|compan(?:y|ies)|contractors?|services?|mechanics?|inspect\w*)\b|电梯(?:维修|安装|公司|保养|工程)/i, {
+    not: /\bpitch\b|\bmusic\b|\b(?:software|apps?|course|training)\b/i,
+    licence: ["elevator contractor license, if one is required", "电梯承包商执照（如需）"],
+    us: ["the {st} agency that licenses elevator contractors and mechanics, where the state does (often the labor department)", "{st}电梯承包商及技工发证机构（如该州要求，通常为劳工部门）"],
+    plain: ["Many states license elevator contractors and the mechanics who install and repair elevators, and inspect each elevator before it runs and then on a schedule. Odelia confirms what applies at your address.",
+      "许多州要求电梯承包商及安装、维修电梯的技工持证，并在电梯投入使用前及之后定期检验。Odelia 会核实当地的要求。"] }),
+  T("fireProtection", /\bfire (?:sprinklers?|suppression|protection|extinguishers?)(?: (?:install\w*|compan(?:y|ies)|contractors?|services?|systems?|inspect\w*|business|repair|maintenance))?\b|\bsprinkler fitters?\b|消防(?:工程|设备|公司|检测)/i, {
+    not: /\b(?:stores?|shops?|supply|supplies|wholesale|training|course|classes|software|apps?|district|department)\b|商店/i,
+    licence: ["fire protection contractor license, if one is required", "消防工程承包商执照（如需）"],
+    us: ["the {st} agency that licenses fire sprinkler and extinguisher contractors, where the state does (often the fire marshal)", "{st}消防喷淋及灭火器承包商发证机构（如该州要求，通常为消防局）"],
+    plain: ["Many states license fire sprinkler and fire extinguisher contractors through the fire marshal, and the local fire department permits and inspects each system. Odelia confirms what applies at your address.",
+      "许多州通过消防局为消防喷淋及灭火器承包商发证，当地消防部门还会审批并检查每套系统。Odelia 会核实当地的要求。"] }),
 ];
 
 /* ------------------------------------------------ the federal licences, quoted from the agency's own page ------------------------------------------------ */

@@ -8582,6 +8582,44 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Tax preparer in Austin, TX" started no account
+
+**What happened.** The bug hunt went on through the trades the entry below left uncovered. A tax preparer, a bail bond
+agency, an auctioneer, a real estate appraiser, a land surveyor, an optician, a hearing aid dispenser, a notary, a water
+well driller, a septic service, an elevator contractor and a fire protection contractor got no row for their trade's
+licence in Austin, Los Angeles, Brooklyn, Miami or Chicago. Of 33 ways to name them, 15 started no account at all ("Tax
+preparer", "Bail bonds", "Auctioneer", "Home appraiser", "Land surveyor", "Optician", "Notary public", "Well driller",
+"Septic tank pumping"), and 30 went on the SS-4 as Retail, rightly only for the 5 opticians and hearing aid stores. A
+pool, tree or yard service went on it as Retail too.
+
+**Why.** Same as the entry below: no trade row named them, so nothing started and the forms fell back to a store. And
+a trade's own "not this" list read the line only after the words for whom a firm serves were taken off (`servedOut`),
+so the first draft of the fix read "Jewelry appraisal" as a real estate appraiser and "Payroll tax services" as a tax
+preparer: "jewelry" and "payroll" were gone before the list looked for them.
+
+**The fix.** 12 trades join the table, each with the agency that licenses it named by kind ("the Texas board that
+licenses real estate appraisers", "the New York office that commissions notaries (most often the secretary of state)",
+"the California insurance department, which licenses bail agents where the state allows commercial bail"). Real estate
+appraisers, land surveyors and notaries are licensed in every state, so their rows say so; the others say "if one is
+required". The tax preparer's row says what the IRS and the states' own pages say: anyone paid to prepare federal
+returns needs a PTIN (irs.gov), and California, Maryland and New York register preparers too, with CPAs, enrolled agents
+and attorneys exempt (ftb.ca.gov, labor.maryland.gov, tax.ny.gov, read 2026-12-10). None gets a row abroad. Each has its
+kind on the forms: an appraiser is Real estate and a well driller or an elevator contractor Construction, as the SS-4
+instructions place appraisal and special trade contractors; a sprinkler fitter is Construction and an extinguisher
+service "Other: Fire protection services"; a CPA's tax practice stays Accounting. Pool, tree and yard work are services
+on the SS-4 now, while a pool supply store, a tree nursery and a lawn mower shop stay stores. A trade's "not this" list
+reads the whole line. Measured over 76 licensed services in each of 7 places: 76 start an account (64 before); in each
+of the 5 US places 65 get their trade's row (37); in Toronto and London no row was added; 7 go on the SS-4 as Retail
+(32): opticians, hearing aid stores, a pawn shop, a used car dealer and check cashing. No plan lost a step; 140 trade
+rows were added. Not covered yet: interior designers, kennels, check cashing (it gets FinCEN's and the state's money
+transmitter rows but stays Retail on the SS-4), a licence for pool, tree or yard work, the registration a state asks of
+an engineering, architecture, accounting or law firm, and NAICS codes for the new kinds.
+
+**Rules.**
+- A trade's "not this" list reads the whole line, before any words are taken off for another reading.
+- A trade that every state licenses says so; one only some states license says "if one is required" and names the
+  agency by kind, never one state's agency for all.
+
 ## 2026-12-10: "Pest control in Austin, TX" got no pest control licence
 
 **What happened.** Once "Pest control in Austin, TX" started an account (the entry below), its plan had no step for the

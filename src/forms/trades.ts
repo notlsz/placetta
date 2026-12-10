@@ -53,7 +53,9 @@ export function tradesOf(what: string): TradeKey[] {
   // the trade a firm serves isn't its own: "Pharmacy consulting", "Hotel cleaning service" (servedOut)
   const w = servedOut(raw), f = fold(w), lower = strip(w);
   const names = (t: (typeof TRADES)[number]) => t.re.test(w) || t.re.test(f) || !!ABROAD[t.key]?.test(f) || !!ABROAD[t.key]?.test(lower);
-  const not = (t: (typeof TRADES)[number]) => !!t.not && (t.not.test(w) || t.not.test(f));
+  // a trade's own not reads the whole line, the words servedOut took off included: "Jewelry appraisal" is no real estate
+  // appraiser, "Payroll tax services" no tax preparer, though "jewelry" and "payroll" name whom a firm serves
+  const not = (t: (typeof TRADES)[number]) => !!t.not && (t.not.test(w) || t.not.test(f) || t.not.test(raw) || t.not.test(fr));
   const keys = TRADES.filter(t => names(t) && !not(t)).map(t => t.key);
   // a vet's clinic is the vet's (獸醫診所, 兽医诊所), as "veterinary clinic" is (the clinic row's own not), and a
   // brokerage that manages property too holds the broker's licence that managing it asks for, and a firm that manages

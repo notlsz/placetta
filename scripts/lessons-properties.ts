@@ -2477,6 +2477,54 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Services the state licenses, the second hunt (2026-12-10, LESSONS ""Tax preparer in Austin, TX" started no
+// account"): a tax preparer, a bail bond agency, an auctioneer, a real estate appraiser, a land surveyor, an optician,
+// a hearing aid dispenser, a notary, a well driller, a septic service, an elevator and a fire protection contractor
+// got nothing for the trade, 15 of 33 ways to name them started no account, and 25 went on the EIN form as Retail,
+// as did a pool, a tree or a yard service (an optician or a hearing aid store is rightly Retail).
+{
+  const LIC2: [string, string, string][] = [["Tax preparation", "taxPreparer", "Other: Tax preparation services"], ["Tax preparer", "taxPreparer", "Other: Tax preparation services"],
+    ["Tax preparation service", "taxPreparer", "Other: Tax preparation services"], ["Income tax service", "taxPreparer", "Other: Tax preparation services"], ["Bail bonds", "bailBonds", "Other: Bail bonds"],
+    ["Bail bond agency", "bailBonds", "Other: Bail bonds"], ["Bail bondsman", "bailBonds", "Other: Bail bonds"], ["Auctioneer", "auctioneer", "Other: Auction services"],
+    ["Auction company", "auctioneer", "Other: Auction services"], ["Estate auctions", "auctioneer", "Other: Auction services"], ["Real estate appraisal", "appraiser", "Real estate"],
+    ["Appraisal company", "appraiser", "Real estate"], ["Home appraiser", "appraiser", "Real estate"], ["Land surveying", "surveyor", "Other: Surveying services"],
+    ["Land surveyor", "surveyor", "Other: Surveying services"], ["Surveying company", "surveyor", "Other: Surveying services"], ["Optician", "optician", "Retail"], ["Optical shop", "optician", "Retail"],
+    ["Eyeglass store", "optician", "Retail"], ["Hearing aid store", "hearingAid", "Retail"], ["Hearing aid center", "hearingAid", "Retail"], ["Notary public", "notary", "Other: Notary services"],
+    ["Mobile notary", "notary", "Other: Notary services"], ["Loan signing agent", "notary", "Other: Notary services"], ["Water well drilling", "wellDriller", "Construction"],
+    ["Well driller", "wellDriller", "Construction"], ["Septic service", "septic", "Other: Septic services"], ["Septic tank pumping", "septic", "Other: Septic services"],
+    ["Elevator repair", "elevator", "Construction"], ["Elevator company", "elevator", "Construction"], ["Fire sprinkler installation", "fireProtection", "Construction"],
+    ["Fire protection company", "fireProtection", "Other: Fire protection services"], ["Fire extinguisher service", "fireProtection", "Other: Fire protection services"]];
+  const AT = ["Austin, TX", "Brooklyn, NY", "Los Angeles, CA"];
+  forEvery("licensed services 2: a tax preparer, a notary or a land surveyor starts an account, and its plan names who licenses the trade in the state (Tax preparer, Bail bonds, Notary public)",
+    LIC2.flatMap(([w, k]) => AT.map(p => [w, k, p] as const)), ([w, k, p]) => {
+      const s = readStart(`${w} in ${p}`); if (!s) return `${w} in ${p}: no account`;
+      const ids = previewPlan(s.what, p, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+      return (tradesOf(w).join(",") === k && ids.some(i => i.endsWith(`trade-${k}`))) || `${w} in ${p}: trades ${tradesOf(w).join(",") || "none"}; ${ids.join(" ")}`; });
+  forEvery("licensed services 2: on the SS-4 each is its trade, on the line the IRS gives it (an appraiser Real estate, a well driller Construction, an optician Retail)", LIC2,
+    ([w, k, irs]) => { const x = kindOf(w); return (x.key === k && x.irs === irs) || `${w}: ${x.key}, ${x.irs}`; });
+  forEvery("licensed services 2: what such a trade sells, uses or serves, and other appraisals, surveys and auctions, is not the trade (Jewelry appraisal, Market survey company, Online auction store)", [
+    "Sales tax software", "Property tax consulting", "Tax attorney", "Tax relief company", "Payroll tax services", "Tax-free shop", "Bailey's Bakery", "Online auction store", "Car auction",
+    "Auction software", "Auto auction", "Jewelry appraisal", "Art appraiser", "Antique appraisal", "Car appraisal", "Business valuation", "Insurance appraiser", "Market survey company",
+    "Customer survey software", "Online surveys", "Quantity surveyor", "Marine surveyor", "Survey equipment store", "Optical fiber installation", "Optical illusion art", "Optical drive repair",
+    "Hearing aid batteries", "Hearing protection store", "Notary stamp shop", "Notary supplies", "Oil well drilling", "Gas well services", "Well drilling equipment", "Wellness center",
+    "Septic tank additives", "Septic treatment products", "Elevator pitch coaching", "Elevator music", "Fire extinguisher store", "Fire safety training", "Fireplace store", "Fire pit store",
+    "Tax preparation software", "Fire department", "Lawn sprinkler installation", "Irrigation sprinkler repair"], w => { const t = tradesOf(w); return !t.length || `${w}: ${t.join(",")}`; });
+  forEvery("licensed services 2: abroad none of them gets a US-style trade row (Notary public in London, Land surveyor in Toronto)", ["Tax preparer", "Bail bonds", "Auctioneer", "Home appraiser",
+    "Land surveyor", "Optician", "Hearing aid store", "Notary public", "Well driller", "Septic service", "Elevator repair", "Fire sprinkler installation"].flatMap(w =>
+    ["Toronto, ON, Canada", "London, UK", "Sydney, Australia"].map(p => [w, p] as const)), ([w, p]) =>
+      !previewPlan(w, p, undefined, { today: "2026-12-10" }).apps.some(a => a.id.includes("trade-")) || `${w} in ${p}: a trade row`);
+  forEvery("licensed services 2: named in Chinese, Simplified or Traditional, each is that trade (报税公司, 報稅公司, 眼鏡店, 化糞池公司)", [["在纽约开报税公司", "taxPreparer"],
+    ["在纽约開設報稅公司", "taxPreparer"], ["在洛杉矶开保释担保公司", "bailBonds"], ["在洛杉矶開設保釋擔保公司", "bailBonds"], ["在休斯顿开拍卖行", "auctioneer"], ["在纽约开眼镜店", "optician"],
+    ["在纽约開設眼鏡店", "optician"], ["在洛杉矶开助听器店", "hearingAid"], ["在洛杉矶開設助聽器店", "hearingAid"], ["在纽约开公证服务公司", "notary"], ["在休斯顿开电梯维修公司", "elevator"],
+    ["在纽约开消防工程公司", "fireProtection"], ["在休斯顿开化粪池清理公司", "septic"], ["在休斯顿開設化糞池公司", "septic"], ["在休斯顿开打井公司", "wellDriller"],
+    ["在洛杉矶开房产评估公司", "appraiser"], ["在洛杉矶開設房產評估公司", "appraiser"], ["在休斯顿开测绘公司", "surveyor"], ["在休斯顿開設測繪公司", "surveyor"]], ([line, k]) => {
+      const s = readStart(line); return (!!s && tradesOf(s.what).join(",") === k) || `${line}: ${s ? `${s.what}, trades ${tradesOf(s.what).join(",") || "none"}` : "no account"}`; });
+  forEvery("licensed services 2: yard, pool and tree work is a service on the SS-4, not a store, and what it buys stays a store (Landscaping, Pool cleaning, Tree service; Pool supply store)", [
+    ["Landscaping", "Other: Landscaping services"], ["Lawn care", "Other: Landscaping services"], ["Pool cleaning", "Other: Pool services"], ["Pool service", "Other: Pool services"],
+    ["Tree service", "Other: Tree services"], ["Arborist", "Other: Tree services"], ["Pool supply store", "Retail"], ["Pool table store", "Retail"], ["Lawn mower shop", "Retail"]],
+    ([w, irs]) => kindOf(w).irs === irs || `${w}: ${kindOf(w).key}, ${kindOf(w).irs}`);
+}
+
 // Services the state licenses (bug hunt 2026-12-10, LESSONS ""Pest control in Austin, TX" got no pest control
 // licence"): of 60 licensed services in Austin, Los Angeles and Brooklyn, a pest control firm, a locksmith, an alarm
 // installer, a property manager, a home inspector, an insurance agency, a lender, a collection agency, a driving
