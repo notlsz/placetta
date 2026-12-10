@@ -38,6 +38,8 @@ export type TradeKey = typeof TRADE_KEYS[number];
 
 export type Trade = {
   key: TradeKey; re: RegExp; not?: RegExp;
+  /** The trade's word as the end of a firm's own name, after that name ("Smith Electric"): read on the whole line. */
+  named?: RegExp;
   /** The licence, without a place ("pharmacy license"). */
   licence: Bi;
   /** Who licenses it in a US state, "{st}" standing for the state's name; and in another country, "{c}" for its name (none
@@ -48,8 +50,16 @@ export type Trade = {
   plain: Bi;
 };
 
-const T = (key: TradeKey, re: RegExp, o: { not?: RegExp; licence: [string, string]; us: [string, string]; abroad?: [string, string]; every?: boolean; plain: [string, string] }): Trade =>
-  ({ key, re, ...(o.not ? { not: o.not } : {}), licence: B(...o.licence), us: B(...o.us), ...(o.abroad ? { abroad: B(...o.abroad) } : {}), ...(o.every ? { every: true } : {}), plain: B(...o.plain) });
+const T = (key: TradeKey, re: RegExp, o: { not?: RegExp; named?: RegExp; licence: [string, string]; us: [string, string]; abroad?: [string, string]; every?: boolean; plain: [string, string] }): Trade =>
+  ({ key, re, ...(o.not ? { not: o.not } : {}), ...(o.named ? { named: o.named } : {}), licence: B(...o.licence), us: B(...o.us), ...(o.abroad ? { abroad: B(...o.abroad) } : {}), ...(o.every ? { every: true } : {}), plain: B(...o.plain) });
+
+/** A firm named for its trade after a name of its own, with its legal form or "Group" after it or not: "Smith
+ *  Electric", "Lone Star Dental", "Garcia Insurance", "Bay Area Staffing", "Smith Electric LLC", "Smith Dental Group".
+ *  Until 2026-12-10 none was read as its trade: "Smith Electric in Houston, TX" started no account, and "Smith
+ *  Construction Co" went on the SS-4 as a store, with no contractor's licence step. Written as text with {words} for
+ *  the trade's words, since this file is packed as data for the server (firmNamed in trades.ts builds on it too). */
+export const FIRM_NAMED = String.raw`(?<=\S\s)(?:{words})(?:,?\s+(?:llc|l\.l\.c\.?|inc\.?|co\.?|corp\.?|company|ltd\.?|pllc|p\.?l\.?l\.?c\.?|p\.?c\.?|p\.?a\.?|group|(?:&|and) associates|associates))?\.?$`;
+const firmRe = (words: string) => new RegExp(FIRM_NAMED.replace("{words}", () => words), "i");
 
 export const TRADES: Trade[] = [
   T("pharmacy", /\bpharmac(?:y|ies)\b|\bdrug ?stores?\b|\bapothecar(?:y|ies)\b|\bchemist(?:'s| shops?)\b|药店|药房|西药房/i, {
@@ -59,17 +69,20 @@ export const TRADES: Trade[] = [
     plain: ["Every state licenses each pharmacy before it opens, with a licensed pharmacist in charge, and a pharmacy that dispenses controlled substances also registers with the DEA. Odelia confirms the board, the form and the inspection for your address.",
       "每个州都要求药房在开业前取得执照，并由持证药剂师负责；配发受管制药物的药房还须向 DEA 登记。Odelia 会核实您地址对应的委员会、表格和检查要求。"] }),
   T("firearms", /\bguns? (?:shops?|stores?|dealers?|counters?)\b|\bfirearms?\b|\bgunsmith(?:s|ing)?\b|\bammunition (?:shops?|stores?|dealers?)\b|\bammo (?:shops?|stores?)\b|枪店|枪支|枪械/i, {
+    named: firmRe(String.raw`(?<!\b(?:top|big|young|hired|smoking|loaded|son of|stun|toy|water|squirt|nerf|airsoft|paintball|glue|nail|heat|staple|spray|sticking|blazing)\s)guns(?: (?:&|and) (?:ammo|ammunition|range|pawn|gear))?|armou?ry`),
     not: /\b(?:glue|nail|massage|spray|water|paint ?ball|airsoft|nerf|toy|heat|staple|caulk(?:ing)?|grease|foam|bubble|squirt|tattoo|radar|label|price) guns?\b|\bfirearms? (?:training|safety|instruct\w*|course|class)/i,
     licence: ["firearms dealer license, if one is required", "枪支经销执照（如需）"], us: ["the {st} agency that licenses firearms dealers (often the state police)", "{st}负责枪支经销许可的机构（通常为州警察）"],
     abroad: ["{c}'s firearms licensing authority (often the police)", "{c}的枪支许可机关（通常为警察）"],
     plain: ["Dealing in firearms takes ATF's federal firearms licence before the first sale, and some states and cities add a dealer licence or permit of their own. Odelia confirms which apply at your address.",
       "经营枪支须在首次销售前取得 ATF 的联邦枪支执照，部分州和城市另有自己的经销执照或许可。Odelia 会核实您地址适用的要求。"] }),
   T("pawn", /\bpawn ?(?:shops?|stores?|brokers?)\b|\bpawnbrok\w*|\bpawnshops?\b|当铺|典当/i, {
+    named: firmRe(String.raw`(?<!\b(?:chess|queen'?s?|king'?s?)\s)pawn(?: (?:&|and) (?:jewelry|jewellery|gold|loans?|guns))?`),
     licence: ["pawnbroker license, if one is required", "典当执照（如需）"], us: ["the {st} agency that licenses pawnbrokers (often the financial regulator, or the city)", "{st}负责典当许可的机构（通常为金融监管机构或市政府）"],
     abroad: ["{c}'s pawnbroker licensing authority", "{c}的典当业发牌机关"],
     plain: ["Most states, or their cities and counties, license a pawnshop and set its loan rates and record-keeping; one that sells guns also needs ATF's federal firearms licence for pawnbrokers. Odelia confirms which apply at your address.",
       "多数州或其市县要求当铺取得执照，并规定利率和记录要求；出售枪支的当铺还须取得 ATF 的典当商联邦枪支执照。Odelia 会核实您地址适用的要求。"] }),
   T("carDealer", /\b(?:used |new |pre-?owned )?(?:car|auto|automobile|vehicle|motorcycle|motor ?bike|rv|truck|boat) (?:dealers?(?:hips?)?|lots?|sales)\b|\b(?:car|auto|vehicle) dealerships?\b|\bdealerships?\b|二手车|车行|汽车销售|4S店/i, {
+    named: firmRe(String.raw`(?<!\b(?:electric|small|marine|outboard|ac|dc|stepper|servo|induction|brushless|boat)\s)motors|motor ?cars|motor company|auto (?:group|mall)|automotive group|car sales|powersports|motorsports|(?<!\b(?:toy|slot|rc|model|matchbox|hot|bumper|race|racing|used car parts)\s)cars`),
     not: /\b(?:parts?|wash|rental|repair|detailing|insurance|loans?|finance|software|marketing|wrap|audio|stereo|tint)\b.*\bdealers?|自行车|单车|电动车|修车行/i,
     licence: ["motor vehicle dealer license", "机动车经销商执照"], us: ["the {st} agency that licenses vehicle dealers (often the motor vehicle department)", "{st}负责车辆经销商执照的机构（通常为车管部门）"],
     abroad: ["{c}'s authority for vehicle dealers", "{c}的车辆经销主管机构"], every: true,
@@ -91,7 +104,8 @@ export const TRADES: Trade[] = [
     abroad: ["{c}'s health authority for tattoo studios", "{c}负责纹身店的卫生主管机构"],
     plain: ["Most states or counties license a tattoo or piercing studio and its artists, and inspect it for hygiene and sterilization. Odelia confirms which apply at your address.",
       "多数州或县要求纹身或穿孔工作室及其纹身师取得执照，并检查卫生和消毒。Odelia 会核实您地址适用的要求。"] }),
-  T("contractor", /\b(?:general|building|plumbing|electrical|hvac|roofing|remodel(?:l?ing)?|construction|paving|concrete|framing|drywall|flooring|fencing|solar|siding|insulation|mechanical|landscaping|pool|renovation|restoration) contractors?\b|\brenovations? (?:company|companies|business|services?|firm)\b|\bplumb(?:er|ers|ing)(?: (?:company|services?|business))?\b|\belectricians?\b|\bhvac\b|\broof(?:er|ers|ing)\b|\bhome builders?\b|\b(?:electrical|concrete|masonry|drywall|framing|carpentry|stucco|plaster(?:ing)?|foundation|demolition|excavation|tile|roofing|plumbing) work\b|\bdrywall\b|\bdeck (?:build(?:ing|ers?)|construction)\b|\bremodel(?:l?ers?|ing) (?:company|business|services?)\b|\bconstruction (?:company|firm|business)\b|装修公司|建筑公司|水电工|水管工|电工/i, {
+  T("contractor", /\b(?:general|building|plumbing|electrical|hvac|roofing|remodel(?:l?ing)?|construction|paving|concrete|framing|drywall|flooring|fencing|solar|siding|insulation|mechanical|landscaping|pool|renovation|restoration) contractors?\b|\b(?:paint(?:ing)?|til(?:e|ing)|fence|masonry|brick|stone|glazing|glass|windows?|(?:garage )?doors?|cabinet(?:ry|s)?|countertops?|carpentry|millwork|demolition|excavation|excavating|grading|earthwork|earth ?moving|asphalt|sealcoating|gutters?|stucco|plaster(?:ing)?|lath(?:ing)?|waterproofing|sheet metal|welding|(?:structural |reinforcing )?steel|rebar|irrigation|carpet|hardwood floor(?:s|ing)?|decks?|decking|patios?|foundation|chimney|fireplace|sewer|trenching|underground utility|striping|awnings?|acoustical|ceilings?|scaffolding|skylights?|shower doors?|mirrors?|closets?|kitchens?|bath(?:room)?s?|kitchen (?:&|and) bath) (?:contractors?|contracting|subcontractors?)\b|\b(?:paint(?:ing)?|til(?:e|ing)|fenc(?:e|ing)|masonry|glazing|windows?|(?:garage )?doors?|cabinets?|countertops?|carpet|hardwood floor(?:s|ing)?|flooring|drywall|insulation|siding|gutters?|solar(?: panels?)?|decks?|fireplace|skylights?|shower doors?|mirrors?|closets?|irrigation) (?:installers?|installation)\b|\b(?:painting|fence|masonry|demolition|excavation|excavating|grading|earthwork|earth ?moving|sealcoating|asphalt paving|gutter|stucco|plastering|waterproofing|welding|drywall|framing|concrete|flooring|siding|insulation|carpentry|glazing|irrigation|deck building) (?:company|companies|services?|business|firm)\b|\b(?:house|commercial|residential|interior|exterior) painters?\b|\bpainters? (?:&|and) decorators?\b|\brenovations? (?:company|companies|business|services?|firm)\b|\bplumb(?:er|ers|ing)(?: (?:company|services?|business))?\b|\belectricians?\b|\bhvac\b|\broof(?:er|ers|ing)\b|\bhome builders?\b|\b(?:electrical|concrete|masonry|drywall|framing|carpentry|stucco|plaster(?:ing)?|foundation|demolition|excavation|tile|roofing|plumbing) work\b|\bdrywall\b|\bdeck (?:build(?:ing|ers?)|construction)\b|\bremodel(?:l?ers?|ing) (?:company|business|services?)\b|\bconstruction (?:company|firm|business)\b|装修公司|建筑公司|水电工|水管工|电工/i, {
+    named: firmRe(String.raw`electric|electrical|construction|concrete|flooring|heating,? (?:&|and) (?:air|cooling)(?: conditioning)?|air conditioning|mechanical|paving|remodel(?:l?ing)|solar|masonry|excavating|excavation|builders|framing|insulation|siding|(?<!\b(?:oil|watercolou?r|acrylic|face|body|nail|portrait|art|fine art|abstract|landscape|digital|finger|spray|car|auto|sip|canvas)\s)painting(?: (?:&|and) (?:decorating|drywall|remodel(?:l?ing)?))?|fences?|fence (?:&|and) (?:gates?|decks?)|fencing (?:&|and) gates?|(?<!\b(?:tide|car|gene|motor|typing|betting|office|mining|dark|liquidity|talent|swimming)\s)pools|pool builders|asphalt(?: paving)?|sealcoating|drywall|stucco|plastering|waterproofing|gutters|(?<!\b(?:mahjong|mah jong|scrabble|roof)\s)til(?:e|ing)(?: (?:&|and) (?:stone|marble|granite))?|demolition|carpentry|earth ?moving|earthworks?|grading (?:&|and) (?:excavating|excavation|paving)|irrigation|(?<!\b(?:microsoft|stained glass|stained)\s)windows (?:&|and) (?:doors|siding)|garage doors?`),
     not: /\b(?:supply|supplies|store|shop|wholesal\w*|distribut\w*|parts|equipment rental|staffing|school|training|software|marketing|consult\w*|inspector|inspection|insurance)\b|供应|批发|建材|工具|商店|店$/i,
     licence: ["contractor license, if one is required", "承包商执照（如需）"], us: ["the {st} contractor licensing board, or your city or county", "{st}承包商执照委员会，或所在市县"],
     abroad: ["{c}'s authority that registers builders and tradespeople", "{c}负责登记建筑商和技工的机构"],
@@ -109,12 +123,14 @@ export const TRADES: Trade[] = [
     plain: ["Nearly every state licenses a funeral home and the funeral director in charge, and a crematory on its own. Odelia confirms what the board asks for at your address.",
       "几乎每个州都要求殡仪馆及其负责的殡葬师持证，火葬场另需执照。Odelia 会核实委员会对您地址的要求。"] }),
   T("mover", /\bmov(?:ing|ers?) (?:company|companies|services?|business)\b|\bmovers\b|\bremovals? (?:company|firm|services?)\b|\bhousehold goods (?:carriers?|movers?)\b|搬家公司|搬家服务/i, {
+    named: firmRe(String.raw`(?<!\b(?:keep|stop|start|get|go|always|still|slow|fast|fine|earth|dirt|people|life|heaven|mountain|time|picture|light|art|car|body|feet|forward|moving)\s)moving(?: (?:&|and) (?:storage|delivery|hauling|transfer))?`),
     not: /\b(?:box(?:es)?|supplies|supply|store|shop|software|marketing|brokers?)\b/i,
     licence: ["household goods mover's permit, if one is required", "家居物品搬运许可（如需）"], us: ["the {st} agency that permits movers (often the transportation department or utilities commission)", "{st}负责搬家公司许可的机构（通常为交通部门或公用事业委员会）"],
     abroad: ["{c}'s road transport authority", "{c}的道路运输主管机构"],
     plain: ["Many states license movers that carry goods within the state, and a move across state lines takes a USDOT number and operating authority from FMCSA. Odelia confirms which apply to your moves.",
       "许多州要求在州内搬运物品的搬家公司持证，跨州搬家则须向 FMCSA 取得 USDOT 编号和经营许可。Odelia 会核实您的业务适用的要求。"] }),
   T("security", /\bsecurity (?:guards?|guard (?:company|services?)|patrol|officers?|company|firms?|services?|agency)\b|\bprivate (?:security|investigat\w*|detectives?)\b|\bbodyguards?\b|保安公司|保安服务|安保公司/i, {
+    named: firmRe(String.raw`(?<!\b(?:social|national|job|food|financial|homeland|border|water|energy|internet|computer|web|cloud|application|app|email|mobile|endpoint)\s)security`),
     not: /\b(?:cyber|it|information|network|data|software|systems?|alarm|cameras?|cctv|consult\w*|home security|camera|smart)\b|网络安全|信息安全/i,
     licence: ["private security license, if one is required", "私人保安执照（如需）"], us: ["the {st} private security licensing agency (often the state police or public safety department)", "{st}私人保安许可机构（通常为州警察或公共安全部门）"],
     abroad: ["{c}'s authority for private security companies", "{c}的私人保安业主管机构"],
@@ -138,6 +154,7 @@ export const TRADES: Trade[] = [
     plain: ["Each veterinarian holds the state's licence, some states register the clinic too, and controlled drugs take a DEA registration. Odelia confirms which apply at your address.",
       "每位兽医须持有州执照，部分州还要求诊所登记，使用受管制药物须向 DEA 登记。Odelia 会核实您地址适用的要求。"] }),
   T("clinic", /\b(?:dental|medical|chiropractic|physical therapy|urgent care|family|walk-in|eye|optometry|dermatology|pediatric|fertility|dialysis|surgery|surgical|acupuncture|(?:traditional )?chinese medicine|tcm|oriental medicine)\s+(?:clinics?|offices?|practices?|centers?|centres?)\b|\b(?:dental|dentistry|medical|chiropractic|dermatology|pediatrics?|orthodontics?|optometry|podiatry|surgery|surgical|acupuncture|physical therapy)(?: (?:group|associates|partners))?,? (?:pllc|p\.l\.l\.c\b|p\.?c\b|p\.?a\b)|\bacupuncturists?\b|\bdentists?\b|\bdoctor'?s'? offices?\b|\bchiropractors?\b|\burgent care\b|\bmed ?spas?\b|\bmedical spas?\b|诊所|牙科|医疗中心|中医馆/i, {
+    named: firmRe(String.raw`dental|dentistry|orthodontics|endodontics|periodontics|chiropractic|pediatrics|optometry|podiatry|dermatology|physical therapy|family medicine|internal medicine|acupuncture|eye care`),
     not: /\b(?:supply|supplies|equipment|software|marketing|billing|staffing|consult\w*|school|cleaning|janitorial|furniture|lab(?:oratory)?|veterinar\w*|animal|pet)\b|宠物|动物/i,
     licence: ["health care facility license, if one is required", "医疗机构执照（如需）"], us: ["the {st} health department, and the board that licenses each practitioner", "{st}卫生部门，以及为每位从业人员发证的委员会"],
     abroad: ["{c}'s health regulator", "{c}的卫生监管机构"],
@@ -156,6 +173,7 @@ export const TRADES: Trade[] = [
     plain: ["A few states (California, Florida, Washington and Hawaii among them) register a business that sells travel and may require a bond or a trust account; most have no such rule. Odelia confirms whether yours does.",
       "少数州（包括加州、佛罗里达州、华盛顿州和夏威夷州）要求销售旅游产品的企业登记，并可能要求保证金或信托账户；多数州没有此类规定。Odelia 会核实您所在州是否需要。"] }),
   T("employmentAgency", /\b(?:employment|staffing|recruit(?:ing|ment)|temp(?:orary)?|domestic helper|maid|nanny|caregiver) agen(?:cy|cies)\b|\bstaffing (?:company|firm)\b|\bheadhunt(?:ing|ers?) (?:firms?|agen(?:cy|cies)|compan(?:y|ies))\b|职业介绍所|劳务派遣|家政中介|佣工介绍|人力资源(?:公司|服务|外包)|猎头公司|人才中介|职业中介/i, {
+    named: firmRe(String.raw`staffing(?: (?:solutions|services))?`),
     not: /\b(?:software|marketing)\b/i,
     licence: ["employment agency license, if one is required", "职业介绍所执照（如需）"], us: ["the {st} labor department, where the state licenses employment agencies", "{st}劳工部门（如该州要求职业介绍所持证）"],
     abroad: ["{c}'s labour department", "{c}的劳工部门"],
@@ -180,6 +198,7 @@ export const TRADES: Trade[] = [
     plain: ["Some states license a locksmith company and each locksmith, with a background check; in others a city may, or no one does. Odelia confirms whether yours needs one at your address.",
       "部分州要求锁匠公司及每名锁匠持证，并须通过背景调查；其他州可能由城市发证，也可能无此要求。Odelia 会核实您在当地是否需要执照。"] }),
   T("alarm", /\b(?:burglar |fire |security )?alarm (?:compan(?:y|ies)|install(?:ation|ers?)|monitoring|services?|contractors?|business|systems? install(?:ation|ers?))\b|\bsecurity (?:system|camera|cctv)s? install(?:ation|ers?|ing)\b|\b(?:cctv|camera|surveillance) (?:installation|installers?)\b|\bhome security (?:compan(?:y|ies)|install(?:ation|ers?)|systems?)\b|防盗报警|安防(?:工程|安装|公司)|监控安装/i, {
+    named: firmRe(String.raw`(?<!\b(?:false|smoke|car|clock|wake|morning|silent|panic|alarm)\s)alarms?(?: (?:&|and) (?:security|cameras?|cctv))?|alarm systems?`),
     not: /\b(?:stores?|shops?|cyber|network|data)\b|商店|网络安全/i,
     licence: ["alarm contractor license, if one is required", "安防报警承包商执照（如需）"],
     us: ["the {st} agency that licenses alarm installers, where the state does (often the public safety department, the fire marshal or the electrical board)", "{st}安防报警安装发证机构（如该州要求，通常为公共安全部门、消防局或电气委员会）"],
@@ -197,6 +216,7 @@ export const TRADES: Trade[] = [
     plain: ["Most states license home inspectors, often after a course, an exam and insurance; a few leave it unlicensed. Odelia confirms what applies at your address.",
       "多数州要求验房师持证，通常须完成课程、通过考试并投保；少数州无此要求。Odelia 会核实当地的要求。"] }),
   T("insurance", /\binsurance (?:agenc\w*|agents?|brokers?|brokerages?|services|offices?)\b|保险(?:代理|经纪)/i, {
+    named: firmRe(String.raw`(?<!\b(?:health|life|car|auto|home|homeowners?|renters?|pet|travel|dental|vision|business|liability|flood|medical|disability|unemployment|crop|title|cyber|commercial|workers'? comp(?:ensation)?|cheap|affordable|best|get|buy|need)\s)insurance(?: agency)?`),
     not: /\b(?:software|apps?|platform|leads?|course|training|claims?)\b|软件|培训/i,
     licence: ["insurance license", "保险执照"], us: ["the {st} insurance department", "{st}保险监管部门"], abroad: ["{c}'s insurance regulator", "{c}的保险监管机构"], every: true,
     plain: ["Every state requires a licence to sell insurance, from its insurance department: each agent holds one, and many states also license the agency itself. Odelia confirms what the department asks for at your address.",
@@ -299,6 +319,7 @@ export const TRADES: Trade[] = [
     plain: ["Most states license water well drillers and pump installers, and many ask for a permit or a log for each well. Odelia confirms what applies at your address.",
       "多数州要求水井钻探及水泵安装人员持证，许多州还要求每口井申请许可或提交钻井记录。Odelia 会核实当地的要求。"] }),
   T("septic", /\bseptic (?:services?|tanks?|systems?|pumping|pumpers?|install\w*|contractors?|compan(?:y|ies)|cleaning|inspect\w*|design\w*|repair)\b|化粪池/i, {
+    named: firmRe(String.raw`septic(?: (?:&|and) (?:drain|sewer|plumbing|excavating|excavation))?`),
     not: /\b(?:products?|additives?|bacteria|treatments?)\b/i,
     licence: ["septic system license, if one is required", "化粪池系统执照（如需）"],
     us: ["the {st} agency that licenses septic installers and pumpers, where the state does (often the health or environment department), or your county", "{st}化粪池安装及清抽发证机构（如该州要求，通常为卫生或环境部门），或所在县"],

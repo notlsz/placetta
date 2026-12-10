@@ -490,6 +490,48 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: specialty contractors, and firms named for a licensed trade
+
+Run for 25 "<trade> contractor" lines and 17 installer, company and painter lines in Sacramento against "General
+contractor", for 28 trade words after 3 names in Houston, Sacramento and Chicago (252 lines) against their twins ("Gun
+shop", "Pawn shop", "Moving company", "Painting contractor"), and for 112 broad words after 5 names in 3 places (1,680
+lines). All 42 contractor lines took a shop's kind with no contractor's licence step (the fire sprinkler, elevator and
+swimming pool contractors, tried first, had theirs); now all 42 plan as a general contractor does. 234 of the 252 named
+firms differed from their twin; now none does. In the wide run 750 of 1,680 started no account; now 585 do, and every
+line that moved is one of 13 words (Guns, Pawn, Moving, Alarm, Septic, Motors, Motorsports, Fence, Pools, Asphalt, Tile,
+Painting, Garage Doors), each with its licence step. 27 lines whose words name a job, a store, a maker, art, a game or a
+toy read as before, and none of the 7,080 probe lines moved. Not fixed: "Fencing company" (a fence builder or a fencing
+club); a name before Glass, Carpet, Doors, Granite or Countertops; "Smith Nails", "Smith Liquors", "Smith Brewing",
+"Smith Lawn Care", "Smith Auto"; trucking's USDOT step.
+
+### 2026-12-10: firms named for their trade after a name of their own
+
+Run for 46 trade and service words after 7 names ("Smith Electric", "Lone Star Dental", "Garcia & Sons Insurance", "Bay
+Area Staffing", "Golden Gate Yoga", "ABC Law Group") in Houston, Sacramento, Chicago and Brooklyn (1,288 lines), each
+against its plain twin ("Electrician", "Dental office") for the account, the kind, the licence and the sales tax permit,
+and for 97 words after 5 names in 3 places (1,455 lines). 1,092 of the 1,288 started no account and 112 took a shop's
+kind with no licence step; now 1,288 plan as their twin, 26 lines whose words are the client's own work or name another
+thing ("Restaurant construction", "Social security", "Smith Electric Supply", "Upcoming events") read as before, and of
+the 7,080 probe lines only "Kavanagh Insurance" moved (it now starts, in all 40 places). In the wider run 690 of 1,455
+started none; now 225 do. The same trade words after 26 businesses a firm serves ("Restaurant electrical", "Hotel
+security", "Bar staffing", "Hair salon cleaning", "Restaurant insurance"; 338 lines in Sacramento): 164 differed from
+their twin, now 10 do: "Nursing home insurance", read as home insurance, and the same 9 consulting lines, which keep a
+shop's steps by design. Not fixed: a name before Auto, Motors, Pools, Fence, Tire, Transmission, Music, Media,
+Solutions, Technologies, Trading, Supply, Wholesale, Learning or Windows; a trucking firm gets a sales tax permit and no
+USDOT step, as "Trucking company" does; "Restaurant construction" is a restaurant on the SS-4, as before.
+
+### 2026-12-10: food words inside other words and place names
+
+Run for 81 businesses that serve no food, named for their town or district (Sacramento, Kitchener, Hell's Kitchen,
+Oyster Bay, Diamond Bar, Bar Harbor, Tavernier, Augsburg, Salzburg, Freiburg, Pittsburgh) or holding a food word inside
+another word ("Ferramenta", "Faturamento", "Sushil", "Pizzazz", "McAfee", "Bürger", "Sandwich panel"), and 52 food
+places as controls, in 17 places from Sacramento to Rome, São Paulo and Hamburg, with a scan of all 269,283 words in
+the repo's own text. 68 of the 81 read as restaurants; now 2 do (Sandwich, MA), all 52 controls read as before, 13 of
+698 scanned words no longer read as food and none newly does, and none of the 7,080 probe lines moved. Not fixed: towns
+named for a food (Sandwich, Tea, Coffeeville); "X Kitchens" fitters; and many of the 81 start no account at all, as a
+name before a trade word ("Sacramento Electric", "Smith Dental", "X Hardware", "X Events") or a bare German or Italian
+trade noun ("Spedition", "Malerbetrieb", "Umzüge", "Ferramenta") reads as no business, with or without the food word.
+
 ### 2026-12-10: trades named before their clients in other languages
 
 Run for trades, movers, security firms, installers and suppliers in Spanish, French, Italian, Portuguese and German (121

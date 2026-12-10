@@ -8,12 +8,12 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { BAR_NOT_PLACE, BAR_NO_DRINK, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, PRODUCE_STORES, SOLO_STATES, SPECIALTY_STORES, TORTILLA_STORES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, BAR_NO_DRINK, CANDY_STORES, placeNamesOut, CONVENIENCE_STORES, DISH_BAR, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, PRODUCE_STORES, SOLO_STATES, SPECIALTY_STORES, TORTILLA_STORES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
 import { sectorNeeds, alcoholMaker, notAMaker } from "../forms/sectors";
-import { TRADES } from "../forms/trades";
+import { TRADES, namedTrades } from "../forms/trades";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
 import { FOOD_PERMITTER, MUNICIPAL_BUILDING, proofCurrent, whoToAsk, type Src } from "./ask";
 import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace } from "../model";
@@ -317,8 +317,9 @@ const DRINKWARE = /\b(?:wine|beer|cocktail|bar|whiske?y|liquor|spirits?|sake|tap
 // Texas's alcohol permit and TTB's dealer registration
 // the drinking places named in other languages (POURS) are written with accents off, as the food test reads them: until
 // 2026-12-10 a Hungarian söröző poured nothing here, though the food test read it as a bar
+// and a town whose name holds "bar" names no bar: "Diamond Bar Plumbing", "Bar Harbor Gift Shop" (placeNamesOut)
 export const sellsAlcohol = (what: string) => {
-  const t = notAMaker(ownWords(what).replace(DRINKWARE, " ").toLowerCase());
+  const t = notAMaker(placeNamesOut(ownWords(what).replace(DRINKWARE, " ").toLowerCase()));
   return (ALCOHOL.test(t) || POURS.test(unaccent(t))) && !NO_ALCOHOL.test(t); };
 /** What it is says it sells food or drink from a vehicle or cart: "food truck", "taco truck", "coffee cart", "餐车". Until
  *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building; and
@@ -385,7 +386,7 @@ export const atHome = (what: string) => { const w = simp(what); return AT_HOME.t
  *  those who "sell or lease tangible personal property", Prop 65 product warnings, and the EU's product safety operator.
  *  A business that names goods besides ("consulting and equipment sales", "tutoring and books") still sells goods.
  *  A firm named for the law before its legal form is a law firm too (LAW_NAMED). */
-const SERVICES_ONLY = /\b(?:law (?:firm|office|practice)s?|attorneys?(?: at law)?|lawyers?|legal services|accounting(?: (?:firm|practice|services|office)s?)?|accountants?|cpa(?: firm)?|bookkeep(?:ing|ers?)|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|(?:management |business |strategy |hr |it )?consult(?:ing|ancy|ancies|ants?)\b|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm)|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|real estate (?:agency|agents?|brokerage|brokers?|office)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?\b)|律师事务所|律所|会计事务所|会计师事务所|代账|代理记账|咨询公司|咨询服务|管理咨询|猎头|保险代理|房产中介|地产中介|翻译公司|补习|家教|培训|辅导班|人力资源|劳务派遣|人才中介|职业介绍/i;
+const SERVICES_ONLY = /\b(?:law (?:firm|office|practice|group)s?|attorneys?(?: at law)?|lawyers?|legal services|accounting(?: (?:firm|practice|services|office)s?)?|accountants?|cpa(?: firm)?|bookkeep(?:ing|ers?)|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|(?:management |business |strategy |hr |it )?consult(?:ing|ancy|ancies|ants?)\b|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm)|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|real estate (?:agency|agents?|brokerage|brokers?|office)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?\b)|律师事务所|律所|会计事务所|会计师事务所|代账|代理记账|咨询公司|咨询服务|管理咨询|猎头|保险代理|房产中介|地产中介|翻译公司|补习|家教|培训|辅导班|人力资源|劳务派遣|人才中介|职业介绍/i;
 /** A firm named for the law before its legal form: "Smith Law PLLC", "Injury Law LLC", "Elder Law Group, P.C.". Until
  *  2026-12-10 such a line started no account (src/plan/line.ts, LEGAL_FORM), and once its legal form started one it was
  *  planned as a shop, with the sales tax permit a "Law firm" doesn't get. "Mother-in-law LLC" isn't one. */
@@ -427,7 +428,15 @@ const LAW_ACCOUNTS_ABROAD = ABROAD(`${LAW_ABROAD}|${ACCOUNTS_ABROAD}`, `${LAW_CJ
 const ACCOUNTS_ONLY_ABROAD = ABROAD(ACCOUNTS_ABROAD, ACCOUNTS_CJK);
 const lawAccounts = (w: string) => LAW_ACCOUNTS.test(w) || LAW_ACCOUNTS_ABROAD.test(w);
 const sellsGoods = (w: string) => SELLS_GOODS.test(w) || SELLS_GOODS_ABROAD.test(w);
-export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && (SERVICES_ONLY.test(w) || LAW_NAMED.test(w) || SERVICES_ONLY_ABROAD.test(w)) && !sellsGoods(lawAccounts(own) ? own : clientsOut(w)); };
+/** A firm named for the agency it is ("Smith Insurance", "Bay Area Staffing", "Garcia Insurance Group") sells that
+ *  service as the agency does: until 2026-12-10 each was planned as a shop, with California's seller's permit, which
+ *  "Insurance agency" and "Staffing agency" don't get. */
+const NAMED_SERVICES = new Set(["insurance", "employmentAgency"]);
+const namedService = (w: string) => namedTrades(w).some(k => NAMED_SERVICES.has(k));
+/** An insurance or staffing agency sells no goods either, whoever it serves ("Restaurant insurance", "Bar staffing"),
+ *  as a law firm or an accountant doesn't (LAW_ACCOUNTS), so its clients are left out first. */
+const AGENCY_ONLY = /^(?:insurance|staffing)(?: (?:agency|agencies|agents?|brokers?|brokerage|services?|solutions|group))?$/i;
+export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && (SERVICES_ONLY.test(w) || LAW_NAMED.test(w) || SERVICES_ONLY_ABROAD.test(w) || namedService(w)) && !sellsGoods(lawAccounts(own) || AGENCY_ONLY.test(own.trim()) ? own : clientsOut(w)); };
 /** A service Texas and New York don't tax: neither state taxes legal, consulting, real estate, financial planning,
  *  translation or tutoring work (Texas Pub. 96-259 lists the services it taxes, and Pub. 94-127 calls consulting and
  *  tax returns nontaxable; New York's TB-ST-175: "Sales of services are generally exempt ... unless they are

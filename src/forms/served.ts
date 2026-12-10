@@ -39,6 +39,9 @@ const WORK = String.raw`(?:construction|remodel(?:l?ing)|renovations?|maintenanc
  *  repair". */
 const WORKS_ON = String.raw`(?:${TRADE}|equipment|appliances?|hoods?|pos|ice machines?|coolers?|freezers?|ovens?|fryers?|(?:espresso|coffee) machines?)\s+(?:repairs?|rentals?|installations?|maintenance)`;
 const CLIENTS_FIRST = new RegExp(String.raw`^${CLIENT}\s+((?:.*?\s)?(?:${TRADE}${TAIL}|${WORKS_ON}${TAIL}|${WORK}${TAIL.replace(/\*$/, "+")}))[\s.,;:!]*$`, "i");
+/** Whether a line starts with one of those businesses: "Restaurant" in "Restaurant construction". */
+const CLIENT_START = new RegExp(String.raw`^${CLIENT}\s`, "i");
+export const startsWithClient = (line: string): boolean => CLIENT_START.test((line || "").trim());
 /** The same in Chinese, where the service ends the line with no space: 药房咨询, 餐厅代账, 酒店保洁公司, 美甲培训. */
 const BEFORE_ZH = /^(.+?)(管理咨询(?:公司)?|咨询(?:公司|服务|顾问|机构)?|顾问(?:公司)?|会计(?:师事务所|事务所|公司|服务)?|代账(?:公司)?|代理记账(?:公司)?|记账(?:公司)?|财税(?:公司|服务)?|律师(?:事务所)?|律所|法律服务|保险(?:代理|经纪)?(?:公司)?|保洁(?:公司|服务)?|清洁(?:公司|服务)|营销(?:公司|策划)?|广告(?:公司)?|摄影(?:工作室)?|网站(?:设计|建设|开发)(?:公司)?|软件开发(?:公司)?|培训(?:机构|中心|学校|班)?|猎头(?:公司)?|翻译(?:公司)?)[\s。.]*$/;
 /** A German compound that ends on the service: "Apothekenberatung", "Hotelreinigung", "Gastronomieberatung". */

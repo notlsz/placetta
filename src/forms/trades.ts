@@ -1,11 +1,16 @@
 // Which licensed trades a business line names (a pharmacy, a gun shop, a daycare and the rest). The trades and their
 // federal licences are data in tradeData.ts, kept apart so Odelia's server copy carries them packed (LESSONS
 // 2026-12-09 "the seven bug-hunt fixes put Odelia's server function over its size line").
-import { TRADES, type TradeKey } from "./tradeData";
-import { clientsFirst, servedOut } from "./served";
+import { FIRM_NAMED, TRADES, type TradeKey } from "./tradeData";
+import { clientsFirst, servedOut, startsWithClient } from "./served";
 import { ANIMAL_MEDICINE, PEOPLE_TRADES, servesAnimals } from "./animals";
 import { simp } from "../zhFold";
 export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tradeData";
+
+/** The text of a pattern that matches a firm named for its trade after a name of its own ("Smith Yoga", "Smith
+ *  Events"): the trade's words, then its legal form or "Group" or not, at the end of the line (FIRM_NAMED in
+ *  tradeData.ts). */
+export const firmNamed = (words: string) => FIRM_NAMED.replace("{words}", () => words);
 
 /** A maker, a brand, a supplier, a wholesaler, a school, a software firm or a marketing agency for a trade is not the trade. */
 const NOT_TRADE = /(?<!\b(?:nursery|after|driving|cdl) |\b(?:pre|after)-)\bschools?\b|\b(?:manufactur\w*|factor(?:y|ies)|makers?|brands?|suppl(?:y|ies)|equipment|kits?|box(?:es)?|subscriptions?|wholesal\w*|distribut\w*|importers?|exporters?|apps?|software|saas|platform|marketing|advertising|seo|photograph\w*|videograph\w*|recruit\w* for|consult\w* for|repairs? for|cleaning for|janitorial|accounting for|insurance for|law firm for|staffing for|school of|academy|academies|courses?|classes|training (?:center|school|program|academy)|bootcamp|podcast|magazine|blog|youtube|tiktok)\b|工厂|批发|经销|软件|培训/i;
@@ -53,7 +58,11 @@ export function tradesOf(what: string): TradeKey[] {
   if (NOT_TRADE.test(raw) || NOT_TRADE.test(fr) || NOT_TRADE_ABROAD.test(fr) || NOT_TRADE_ABROAD.test(lr)) return [];
   // the trade a firm serves isn't its own: "Pharmacy consulting", "Hotel cleaning service" (servedOut)
   const w = servedOut(raw), f = fold(w), lower = strip(w);
-  const names = (t: (typeof TRADES)[number]) => t.re.test(w) || t.re.test(f) || !!ABROAD[t.key]?.test(f) || !!ABROAD[t.key]?.test(lower);
+  // and a firm named for its trade after a name of its own, read on the whole line, where servedOut takes the name for
+  // a client ("Smith Insurance", "Bay Area Staffing"), or after the business it serves where servedOut reads the line
+  // so ("Restaurant electrical", "Hotel security"; not "Restaurant construction", the client's own work: namedTrades)
+  const byNames = namedTrades(raw), byName = (t: (typeof TRADES)[number]) => byNames.includes(t.key);
+  const names = (t: (typeof TRADES)[number]) => t.re.test(w) || t.re.test(f) || !!ABROAD[t.key]?.test(f) || !!ABROAD[t.key]?.test(lower) || byName(t);
   // a trade's own not reads the whole line, the words servedOut took off included: "Jewelry appraisal" is no real estate
   // appraiser, "Payroll tax services" no tax preparer, though "jewelry" and "payroll" name whom a firm serves
   // (but not the business a trade names first as its client: the "store" in "Liquor store plumber" names no plumbing
@@ -73,6 +82,19 @@ export function tradesOf(what: string): TradeKey[] {
   const own = keys.includes("vet") ? keys.filter(k => k !== "clinic") : keys;
   return own.includes("realEstate") ? own.filter(k => k !== "propertyManager")
     : own.includes("propertyManager") ? own.filter(k => k !== "lodging") : own;
+}
+
+/** The trades a firm's own name ends in ("Smith Insurance", "Bay Area Staffing", "Lone Star Dental, PLLC"), or the
+ *  business it serves before the trade's word ("Restaurant electrical", "Hotel security"), read on the whole line. */
+export function namedTrades(what: string): TradeKey[] {
+  const raw = (what || "").trim(), fr = fold(raw);
+  if (!raw) return [];
+  // after a business the firm could serve, its word names the firm only where servedOut reads the line as that service
+  // for those clients ("Restaurant electrical", "Hotel security", "Restaurant insurance", "Bar staffing"), not where
+  // the words can be the client's own work ("Restaurant construction", "Hotel remodeling")
+  const own = servedOut(raw).trim();
+  if (startsWithClient(raw) && (own === raw || !raw.toLowerCase().endsWith(` ${own.toLowerCase()}`))) return [];
+  return TRADES.filter(t => !!t.named && (t.named.test(raw) || t.named.test(fr))).map(t => t.key);
 }
 
 /** The needs a line's trades set: one each (src/forms/registry.ts Needs). */

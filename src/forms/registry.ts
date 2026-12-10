@@ -1050,8 +1050,17 @@ export const BAR_NOT_PLACE = String.raw`exams?|association|review|prep|course|me
 /** What follows "bar" when it names an eating place that pours nothing: a Polish bar mleczny is a milk bar, a cheap
  *  cafeteria (WORLD_EATS). Until 2026-12-10 it was a place that sold alcohol. */
 export const BAR_NO_DRINK = String.raw`mleczn(?:y|e|ych)`;
+/** A burger, as a word of its own ("Burger joint", "Burgers"), after the food it is made of ("Cheeseburger",
+ *  "Smashburger") or before a word for its place ("Burgerladen", "Burgerbar"); a "Hamburger" but before a German firm's
+ *  word. Not a citizen (a German Bürger, a Dutch burger: "Bürgerenergie", "Burgerzaken"), nor a town's own adjective
+ *  before a business ("Augsburger Malerbetrieb", "Salzburger Reisebüro", "Hamburger Spedition"): until 2026-12-10
+ *  "burger" read anywhere made each of them a restaurant with the EU's food hygiene registration. */
+export const BURGER_WORDS = String.raw`(?:\b|(?<=\b(?:cheese|veggie|vegan|veg|beef|bison|turkey|chicken|fish|smash|bacon|lamb|tofu|plant|bean|salmon|mushroom|double|mini|slider|steak|wagyu|angus|pork|shrimp|crab|jumbo|super|big)))burgers?(?:\b|(?=laden|bude|bar|haus|grill|house|joint|shop|truck|stube|imbiss|ville|fi\b))|\bhamburgers?\b(?!\s+(?:spedition(?:en)?|logisti[ck]|transporte?|umz(?:u|ue|ü)ge|maler\w*|elektro\w*|sanit(?:a|ae|ä)r\w*|heizung\w*|dachdecker\w*|bau\w*|immobilien\w*|hausverwaltung|(?:geb(?:a|ae|ä)ude)?reinigung|steuer\w*|kanzlei|rechtsanw(?:a|ae|ä)lt\w*|versicherung\w*|sparkasse|bank|hafen\w*|reederei|werft|kontor|handel\w*|dienst\w*|technik|werkstatt|autohaus|verlag|druckerei|agentur|beratung|gmbh|ag|kg|ohg|ug|verein|stiftung|hochbahn|verkehrs\w*|stadtwerke)\b)`;
+/** A sandwich, not a sandwich panel, board or sign: "Sandwich panel supplier" builds walls and roofs (until 2026-12-10
+ *  a restaurant, and its maker a food plant with FDA's food facility registration). */
+export const SANDWICH = String.raw`(?<!\b(?:panneaux?|pannell[io]|panel(?:es)?)\s)sandwich(?!\s*(?:pane(?:ls?|el|elen|ele|aux)|platten?|elements?|boards?|signs?|structures?|composites?|cladding|construction|walls?|roofs?)\b)`;
 /** What a place that makes or serves food says it serves, read with accents off and in Simplified (segmentOf). */
-const FOOD_PLACE = /\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen|bakery|bakeries|hot ?pot|malatang|noodle|dessert|ice cream|bubble ?(?:tea|waffle)s?|boba|cafe|\bbar\b|\bpub\b|tavern|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|ramen|sushi|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|burger|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|sandwich|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|\bpho\b|banh mi|\bgrill\b|\bbar (?:and|&) grille\b|gastropub|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (?:shop|joint|spot|stop|bar|place|house)\b|(?:fried|hot|rotisserie) chicken|chicken (?:wings?|shop|joint|spot|place|restaurant|house|tenders?)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|falafel|\bgyros?\b|\barepas?\b|\boysters?\b|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|\b(?:thai|indian|japanese|malaysian|katsu|green|red|yellow) curry\b|biryani|tandoori|\bsoup\b|food hall|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|快餐|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|冰淇淋|冰激凌|冰淇凌|冰激淋|雪糕|冷饮|冰室|糖水|刨冰|冰沙|冰粉|冻酸奶|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味|菜馆|饭馆|饭店|酒楼|酒家|排档|(?:川|湘|粤|鲁|闽|徽|东北|家常|私房|客家|潮州|潮汕|本帮|上海|西北|云南|台湾|江西|贵州|新疆|淮扬)菜(?![市场場篮刀板籽种园地苗])|烤鸭|烧腊|烧味|便当|[凉涼]皮|煎饼|牛杂|豆花|鸡排|盐酥鸡|[云雲]吞|馄饨|车仔面|饭堂|粥|寿司|(?:日本|日式|韩国|韩式|泰国|泰式|越南|法式|意式|西班牙)料理|料理(?:店|馆)|\bristorant[ei]\b|\bb(?:a|ae)ckerei(?:en)?\b|\btortillerias?\b|\bcarnicerias?\b|レストラン|カフェ|喫茶|居酒屋|ラーメン|식당|음식점|카페|레스토랑|베이커리|빵집|분식|치킨|횟집|고깃집/;
+const FOOD_PLACE = new RegExp(String.raw`\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen(?!er|ware)|bakery|bakeries|hot ?pot|malatang|noodle|dessert(?!e)|ice cream|bubble ?(?:tea|waffle)s?|boba(?!th)|cafe(?!e)|\bbar\b|\bpub\b|tavern(?!ier|y\b)|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza(?!zz)|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|\bramen|\bsushi(?!l)|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|${BURGER_WORDS}|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|${SANDWICH}|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|\bpho\b|banh mi|\bgrill\b|\bbar (?:and|&) grille\b|gastropub|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (?:shop|joint|spot|stop|bar|place|house)\b|(?:fried|hot|rotisserie) chicken|chicken (?:wings?|shop|joint|spot|place|restaurant|house|tenders?)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|falafel|\bgyros?\b|\barepas?\b|\boysters?\b|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|\b(?:thai|indian|japanese|malaysian|katsu|green|red|yellow) curry\b|biryani|tandoori|\bsoup\b|food hall|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|快餐|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|冰淇淋|冰激凌|冰淇凌|冰激淋|雪糕|冷饮|冰室|糖水|刨冰|冰沙|冰粉|冻酸奶|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味|菜馆|饭馆|饭店|酒楼|酒家|排档|(?:川|湘|粤|鲁|闽|徽|东北|家常|私房|客家|潮州|潮汕|本帮|上海|西北|云南|台湾|江西|贵州|新疆|淮扬)菜(?![市场場篮刀板籽种园地苗])|烤鸭|烧腊|烧味|便当|[凉涼]皮|煎饼|牛杂|豆花|鸡排|盐酥鸡|[云雲]吞|馄饨|车仔面|饭堂|粥|寿司|(?:日本|日式|韩国|韩式|泰国|泰式|越南|法式|意式|西班牙)料理|料理(?:店|馆)|\bristorant[ei]\b|\bb(?:a|ae)ckerei(?:en)?\b|\btortillerias?\b|\bcarnicerias?\b|レストラン|カフェ|喫茶|居酒屋|ラーメン|식당|음식점|카페|레스토랑|베이커리|빵집|분식|치킨|횟집|고깃집`);
 /** The bakeries, cafés, tea houses, eateries, sweet shops and bars named in the other languages Placetta speaks (35 of
  *  them, site/locale.js), written with accents off (segmentOf reads them so; the first screen's chips and a form's kind
  *  read the line both ways). Until 2026-12-10 the food test read English, Chinese, Spanish, French, Italian, German and
@@ -1224,7 +1233,7 @@ export const NOT_FOOD_PLACE = new RegExp(String.raw`\b(?:software|saas|apps?|pla
  *  or a bakery that also tutors. Who it serves ("for restaurants") is cut first, and a vetoed part with a food word
  *  of its own ("bar consulting") covers the parts before it ("restaurant and bar consulting"). */
 export function onlyNamesFood(text: string, food: (part: string) => boolean): boolean {
-  const t = foldMarks(simp(text.toLowerCase()));
+  const t = placeNamesOut(foldMarks(simp(text.toLowerCase())));
   if (!NOT_FOOD_PLACE.test(t)) return false;
   const parts = t.replace(/\b(?:for|serving|para|pour|fur)\b.*$/, "")
     .split(/\s*(?:[,;/+&]|\b(?:and|with|plus|that|which|y|et|und|con|avec|mit)\b|和|及|与|兼|、|，|；)\s*/).filter(Boolean);
@@ -1236,18 +1245,31 @@ export function onlyNamesFood(text: string, food: (part: string) => boolean): bo
   }
   return true;
 }
+/** Places whose own names hold a food word. A business named for one, with words of its own after it, is named for
+ *  where it is ("Hell's Kitchen Plumbing", "Oyster Bay Dental", "Diamond Bar Nail Salon", "Bar Harbor Gift Shop"):
+ *  until 2026-12-10 each was a restaurant, and the last two places that sell alcohol. Alone, the name stays what it
+ *  says. */
+const FOOD_NAMED_PLACES = /\bhell['’]?s kitchen\b|\boyster bay\b|\bdiamond bar\b|\bbar harbou?r\b/g;
+const NAME_FILLER = /\b(?:the|inc|llc|ltd|co|corp|corporation|company|group|of|and)\b|[^\p{L}]/gu;
+export function placeNamesOut(t: string): string {
+  const rest = t.replace(FOOD_NAMED_PLACES, " ");
+  // (alone before the line's own place too: "Oyster Bay in Houston, TX")
+  const own = rest.replace(/\s(?:in|at|near)\s[\s\S]*$|[,，][\s\S]*$/, "");
+  return rest !== t && own.replace(NAME_FILLER, "") ? rest.replace(/\s+/g, " ").trim() : t;
+}
 /** Accents off a line, the way segmentOf reads it: "café" is "cafe", "Tiệm trà" "tiem tra", "İçki" "icki". A Cyrillic
  *  letter keeps its mark, as й is a letter of its own and not an и with an accent: until 2026-12-10 a "Чайная" was read
  *  as "чаиная", and no Russian word with a й in the lists segmentOf reads could match. ё is read as е and ї as і, as
  *  before. */
 function foldMarks(s: string): string {
-  return s.normalize("NFD").replace(/(?<![\u0400-\u04ff])[\u0300-\u036f]+/g, "").normalize("NFC").replace(/ё/g, "е").replace(/ї/g, "і");
+  // a German Bürger (a citizen) is no burger: "Bürgerenergie", "Bürgerbüro" (BURGER_WORDS)
+  return s.normalize("NFC").replace(/b(?:ü|ue)rger/gi, "buerger").normalize("NFD").replace(/(?<![\u0400-\u04ff])[\u0300-\u036f]+/g, "").normalize("NFC").replace(/ё/g, "е").replace(/ї/g, "і");
 }
 /** The words of a business read the way segmentOf reads them: lower case, accents off, in Simplified, a service firm's
  *  clients left out. */
 const segmentWords = (text: string) => {
   if (wordsLast?.text === text) return wordsLast.words;
-  const words = ownWords(foldMarks(simp(text.toLowerCase())));
+  const words = placeNamesOut(ownWords(foldMarks(simp(text.toLowerCase()))));
   wordsLast = { text, words };
   return words;
 };

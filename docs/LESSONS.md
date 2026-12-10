@@ -8745,6 +8745,99 @@ mechanics, DJs, suppliers and repairs of a client's equipment take none of its s
 - A check that reads a whole line to rule a trade out ("store", "home") is tried with the words of the clients that
   line names.
 
+## 2026-12-10: "Sacramento Plumbing" needed a food permit
+
+**What happened.** The food readers matched a food word anywhere, inside other words and inside place names. The bug
+hunt ran 133 lines: 81 businesses that serve no food, each named for its town or holding a food word inside another
+word, and 52 food places as controls. 68 of the 81 read as restaurants and took a food permit step, and a maker FDA's
+food facility registration: "Sacramento Plumbing" and "Ferramenta" (ramen), "Kitchener Dental" and "Hell's Kitchen
+Plumbing" (kitchen), "Oyster Bay Dental" (oyster), "Augsburger Malerbetrieb", "Hamburger Spedition" and
+"Bürgerenergie" (burger), "Sandwich panel supplier", "Sushil Dental Clinic", "McAfee reseller", "Pizzazz Events" and
+"Tavernier Dive Shop". "Diamond Bar Plumbing" and "Bar Harbor Gift Shop" sold alcohol too. A word scan of the repo's
+own text found the same in "faturamento", "encerramento", "meramente" and "framenote".
+
+**Why.** The words were written for food places ("ramen", "sushi", "burger", "kitchen", "cafe", "tavern") with no
+edge of a word on one side, so that "Tonkotsuramen" or "Cheeseburger" would read. That reads them inside other words
+too, and a town's or a district's own name was read as what the business sells.
+
+**The fix.** The food words in `segmentOf` (FOOD_PLACE), the first screen's Restaurant chip (MEAL_WORDS) and the
+kind's restaurant fallback start or end at the edge of a word, or carry what may not follow them ("kitchen" not
+"Kitchener" or "kitchenware", "sushi" not "Sushil", "pizza" not "Pizzazz", "cafe" not "McAfee", "tavern" not
+"Tavernier"). A burger is its own word, the food it's made of ("Cheeseburger"), or a word for its place after it
+("Burgerladen"); a "Hamburger" is food except before a German firm's word; a German Bürger is a citizen. A sandwich
+panel is no sandwich. A business named for Hell's Kitchen, Oyster Bay, Diamond Bar or Bar Harbor with words of its own
+after it is read without the place's name (`placeNamesOut`), for food and for alcohol; the name alone stays what it
+says. Measured: 2 of the 81 still read as food, both in Sandwich, MA (below), all 52 food controls read as before (50
+food, and "Diners and drive-ins" and "Internetcafé" none, as before), and none of the 7,080 probe lines moved. Of the
+698 words in the repo's text that read as food, 13 no longer do, and none newly does.
+
+**Not fixed.** A town named for a food: Sandwich, MA ("Sandwich Plumbing"), Tea, SD and Coffeeville, MS. Kitchen
+fitters named "X Kitchens" stay restaurants, as "Kitchens" alone can be one. Many of the 81 now start no account at all,
+which is a separate gap (a name and a trade word: "Sacramento Electric", "Smith Dental", "Ferramenta", "Spedition",
+"Malerbetrieb"); they started none on the base either when read without the food word.
+
+**The guard.** `test:lessons` "food words: a shop named for a town or holding a food word inside another word ..." (79
+lines with their places, 68 failing before) and "food words: a ramen, sushi, pizza, burger, sandwich, boba or dessert
+place, one named for a town ... stay food places" (55 lines, with "Hamburger Hamlet", "Hamburger Mary's" and the place
+names alone).
+
+**Rules.**
+- A word list that reads a word inside other words is run over every word in the repo's own text, and over the place
+  names Placetta knows, before it ships.
+- A business's name is not what it sells: a word in the name of its town or district is read as the place.
+
+## 2026-12-10: "Smith Electric in Houston, TX" started no account
+
+**What happened.** A firm named for its trade after a name of its own was read as no business, or as a shop. The bug
+hunt ran 46 trade and service words after 7 names ("Smith", "Bay Area", "Lone Star", "Garcia & Sons", "Golden Gate",
+"Nguyen", "ABC") in Houston, Sacramento, Chicago and Brooklyn, 1,288 lines, each against its plain twin ("Smith
+Electric" against "Electrician", "Lone Star Dental" against "Dental office"). 1,092 started no account: "Smith
+Electric", "Lone Star Dental", "Garcia & Sons Insurance", "Bay Area Staffing", "Golden Gate Yoga", "Smith Law Group".
+112 more went on the SS-4 as a shop with no licence step: "Smith Electric LLC", "Smith Construction Co", "Smith Security
+Inc", "Smith Remodeling". Only 84 planned as their twin did. "Smith Insurance", "Smith Staffing" and "Smith Law Group"
+would also have taken California's seller's permit, which an insurance agency, a staffing agency and a law firm don't.
+The same words after the business a firm serves fared no better: of 338 lines in Sacramento ("Restaurant electrical",
+"Hotel security", "Bar staffing", "Hair salon cleaning", "Restaurant insurance"), 149 went on the SS-4 as a shop or
+their client with no licence step, 6 ("Hospital electrical") started no account, and "Restaurant insurance" took the
+seller's permit.
+
+**Why.** Each trade was read by its own name ("electrician", "dentist", "insurance agency", "staffing agency"), not by
+the shorter word a firm's name ends in ("Electric", "Dental", "Insurance", "Staffing"). The words that make a line a
+business after a name (`MORE_HEAD`) held only a few kinds. And `servedOut` took the name before "Insurance" or
+"Staffing" for a client, as it rightly does in "Restaurant insurance", and then read "insurance" alone as no trade.
+
+**The fix.** A trade can carry `named`: its word as the end of a firm's own name, after a name and before a legal form
+or "Group" (`src/forms/tradeData.ts` firmNamed), for contractors, security firms, clinics, staffing and insurance
+agencies. `tradesOf` reads it on the whole line (`namedTrades`), and after a business the firm serves only where
+`servedOut` reads the line as that service for those clients ("Restaurant electrical", "Hotel security"), not where
+the words can be the client's own work ("Restaurant construction"), and never for a word that names another thing
+("Social security", "Health insurance", "Smith Electric Supply"). `MORE_HEAD` reads hardware, events, jewelers,
+trucking, logistics, freight, tires, yoga, dance, martial arts, law group, accounting, signs, glass, cabinets and
+garage doors after a name, and `NOT_A_BUSINESS` keeps "Upcoming events", "Warning signs", "Broken glass" and "Flat
+tires" out. The service kinds read "Smith Yoga", "Smith Dance" and "Smith Events" as a fitness studio, lessons and an
+event planner, and "Smith Cleaning" or "Restaurant cleaning" as a cleaning service. `servicesOnly` reads a firm named
+for insurance or staffing, and a law group, and leaves an insurance or staffing agency's clients out, as a law firm's
+are. Measured: 1,288 of 1,288 plan as their twin; of the 338 client lines 328 do, and the other 10 are "Nursing home
+insurance" (read as home insurance) and 9 consulting lines that keep a shop's steps by design; the 26 lines that name
+another thing read as before; and of the 7,080 probe lines only the 40 "Kavanagh Insurance" lines moved: each now
+starts as an insurance agency.
+
+**Not fixed.** A name before Auto, Motors, Pools, Fence, Tire, Transmission, Music, Media, Solutions, Technologies,
+Trading, Supply, Wholesale, Learning or Windows still starts no account (225 of 1,455 lines in a wider run), since each
+word alone could be many trades. A trucking firm is planned as a shop, with a sales tax permit and no USDOT number step,
+as "Trucking company" is. "Restaurant construction" goes on the SS-4 as a restaurant, as it did before.
+
+**The guard.** `test:lessons` "named firms: a firm named for its trade after a name of its own ..." (276 lines: 46
+words after 3 names in Houston and Sacramento, 258 failing on the code as it was), "named firms: a trade's word after
+the business it serves ..." (60 lines, 59 failing before) and "named firms: a business's own work ... or a trade word
+that names another thing ..." (26 lines).
+
+**Rules.**
+- A trade is read by the word a firm's name ends in, not only by the trade's own name: every trade's words are run as
+  "<Name> <word>" against the plain twin before they ship, for the account, the kind, the licence and the sales tax.
+- A firm's own name before its trade word is no client. Where a line names a firm's clients before its service, every
+  reader that follows (trade, kind, sales tax) reads the service's words, as `servedOut` does.
+
 ## 2026-12-10: "Immigration lawyer in Chicago, IL" started no account
 
 **What happened.** A one-person practice is named by its profession and its field: "Math tutor", "Spanish translator",
@@ -10736,3 +10829,70 @@ are `scripts/eval/agency-letters.json`), four in `_shared/carry_run_test.ts`, tw
 3. Before a tool's prompt says "with the files attached", the tool has to take files.
 4. A reader of people's letters is scored on letters it has not been tuned on, and what it can't place goes to Odelia to
    read before it goes to the owner.
+## 2026-12-10: a helper exported from a packed table failed the server build (caught before it shipped)
+
+**What happened.** PR 245's second commit (4ba5a841ef) passed every local suite and failed CI's functions and tenancy
+jobs at `npm run build:agent`: "src/forms/tradeData.ts (firmNamed is function): built as code, not packed". Nothing
+was merged or deployed.
+
+**Why.** The commit's first half put `firmNamed`, the text of the pattern for a firm named for its trade, in
+`src/forms/tradeData.ts` beside the rows that use it, and exported it for `src/plan/prefill.ts`. tradeData.ts is on the
+build's MUST_PACK list: everything it exports must be plain data, and a function is not. The rule was already written
+(2026-12-09, "the seven bug-hunt fixes put Odelia's server function over its size line": "check the new file against
+the packer's test"), and I didn't run it, since esbuild isn't installed here and the build can't run.
+
+**The fix.** tradeData.ts exports the pattern as text, `FIRM_NAMED`, with `{words}` where the trade's words go, and
+builds its rows' patterns with a helper it doesn't export; `firmNamed` moved to `src/forms/trades.ts`, which is code.
+Every pattern is the same, character for character, and `npm run build:agent` packs tradeData.ts again.
+
+**Rules.** Where the build can't run, the packer's test is run another way before every push that touches a file on
+MUST_PACK: import each listed file and check what it exports as the build does (plain data or a pattern without g or
+y, nothing shared, no function). A helper a table needs stays unexported; code that other files share goes beside the
+readers.
+
+## 2026-12-10: "Painting contractor in Sacramento, CA" got no contractor's licence step
+
+**What happened.** A specialty contractor named by its own trade was planned as a shop. Of 25 "<trade> contractor" lines
+in Sacramento, 22 took a store's kind with no contractor's licence step: painting, tile, fence, masonry, window,
+glazing, cabinet, carpentry, demolition, excavation, grading, asphalt, gutter, stucco, plastering, waterproofing, sheet
+metal, welding, irrigation, earthwork, lathing and steel. So did every "Tile installer", "Window installer", "Fence
+installer", "Gutter installer", "Cabinet installer", "Countertop installer" and "Garage door installer", "Fence
+company", "Painting company", "Demolition company", "Welding services" and "House painter", while "Plumbing contractor"
+and "Swimming pool contractor" got the step. The next round of firm names after the first (PR 245) found the same in
+names: "Smith Guns", "Smith Pawn", "Smith Moving", "Smith Alarm", "Smith Septic", "Smith Motors", "Smith Motorsports",
+"Smith Fence", "Smith Pools", "Smith Asphalt" and "Smith Tile" started no account, and "Smith Painting" and "Smith
+Garage Doors" were shops, with none of the gun dealer's, pawnbroker's, mover's, alarm contractor's, septic, vehicle
+dealer's or contractor's steps their twins get ("Gun shop", "Pawn shop", "Moving company", "Car dealership", "Painting
+contractor").
+
+**Why.** The contractor trade read 22 trades before "contractor" and a few fixed phrases ("plumbing company",
+"construction company", "tile work"); a trade before "installer", "installation", "company" or "services", most
+specialty trades before "contractor", and "house painter" were in no reader. The firm-name words (`named`) covered 18
+contractor words and none of the other trades' words.
+
+**The fix.** `src/forms/tradeData.ts`: the contractor trade reads 55 more trades before "contractor", "contracting" or
+"subcontractor", 24 before "installer" or "installation", 26 activity words before "company", "services", "business" or
+"firm" (not "fencing", which is also a sport), and a house, commercial, residential, interior or exterior painter. Its
+`named` words add painting (not after oil, watercolour, face, body, art, spray or car), fence, pools (not tide or car),
+asphalt, sealcoating, drywall, stucco, plastering, waterproofing, gutters, tile, demolition, carpentry, earth moving,
+irrigation, windows and doors, and garage doors. The gun, pawn, mover, alarm, septic and vehicle dealer trades get
+`named` words of their own: guns and armory (not top, big, toy, water or nail guns), pawn (not chess, queen's or
+king's), moving and moving and storage (not keep, earth or fast moving), alarm (not smoke, car or clock), septic, and
+motors, motorsports, powersports, auto group and cars (not electric motors or toy cars).
+
+**Not fixed.** "Fencing company" and "Smith Fencing" (a fence builder or a fencing club); a name before Glass, Carpet,
+Doors, Granite or Countertops, which are as often shops; "Smith Nails", "Smith Liquors", "Smith Brewing", "Smith Lawn
+Care", "Smith Auto", "Smith Transmission" and "Smith Tires", which a kind reads, not a trade; and a trucking firm,
+which gets no USDOT step under any name.
+
+**The guard.** `test:lessons` "specialty contractors: a contractor named by its trade ..." (42 lines, all failing
+on the code before), "named firms: a firm named for a licensed trade after a name of its own ..." (252 lines: 28
+words after 3 names in Houston, Sacramento and Chicago; 234 failing before), and "specialty contractors: a trade's
+word that names another thing ..." (27 lines such as "Independent contractor", "Paint store", "Steel company", "Art
+installation", "Face Painting", "Top Guns", "Chess Pawn" and "Toy Cars", which read no licensed trade before or after).
+
+**Rules.**
+- A trade is read in every way a firm says it: "<trade> contractor", "<trade> installer", "<trade> company" and the
+  name it takes ("Smith Painting"), each checked against its twin in a state that licenses it.
+- A word that also names a sport, a game, an art or a product ("fencing", "tile", "painting", "guns", "pawn") is read
+  as the trade only where the words around it leave no other reading, and those other readings are kept as tests.
