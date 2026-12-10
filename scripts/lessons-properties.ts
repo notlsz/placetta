@@ -2477,6 +2477,53 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// A business named by the word for one (bug hunt 2026-12-10, LESSONS "Law firm in Houston, TX started no account"): the
+// words read were shops, restaurants, salons and a few trades, so 630 of 1,212 English first lines for 202 kinds started
+// no account (a law firm, gas station, florist, funeral home, general contractor, B&B, dental practice) and 29 of 120
+// kinds in Chinese none (家政公司, 旅行社, 健身房, 驾校, 补习班, 加油站): a texter got one question, then 90 days of silence.
+// "Looking for a coffee shop in Houston, TX" started an account named so, and 我在找纽约的律师事务所 one named 找 律师事务所.
+{
+  const SAID = ("accounting firm|adult day care|airbnb|alterations|app startup|appliance repair|arcade|architecture firm|" +
+    "bed and breakfast|bookkeeping service|bowling alley|car dealership|cemetery|child care center|" +
+    "chiropractic practice|cleaning service|coding bootcamp|comedy club|consulting firm|courier service|" +
+    "craft fair vendor|crematory|day camp|delivery service|dental practice|distribution center|driving range|" +
+    "dry cleaning|electrical contractor|engineering firm|escape room|eyelash extensions|farm|florist|food bank|" +
+    "food delivery service|freelance designer|freelance writer|freight broker|funeral home|garden center|" +
+    "gas station|general contractor|golf course|guesthouse|handyman|horse boarding stable|hostel|" +
+    "house cleaning service|hvac contractor|hydroponic farm|inn|insurance broker|janitorial service|kennel|" +
+    "laser tag arena|law firm|lawn care service|learning center|life coach|locksmith|marketing firm|" +
+    "martial arts dojo|medical practice|mini golf|mobile car detailing|mortgage broker|moving service|nonprofit|" +
+    "notary service|nursery|optometry practice|parking garage|parking lot|payday lender|personal trainer|" +
+    "pest control service|phone repair|physical therapy practice|plumbing contractor|postpartum care center|" +
+    "private investigator|real estate brokerage|renovation contractor|roofing contractor|screen printing|" +
+    "seamstress|self storage|senior care center|shoe repair|software startup|storage facility|street vendor|" +
+    "summer camp|tailor|tax preparation service|towing service|trampoline park|translation service|" +
+    "used car dealer|vacation rental|veterinary practice|watch repair|wedding planner").split("|");
+  const AT = ["Houston, TX", "Brooklyn, NY", "Los Angeles, CA"];
+  forEvery("business words: a first line that names a business by its word for one starts an account named as said (\"Law firm in Houston, TX\")",
+    SAID.flatMap(k => AT.flatMap(p => [`${k[0].toUpperCase()}${k.slice(1)} in ${p}`, `Opening ${/^[aeiou]/.test(k) ? "an" : "a"} ${k} in ${p}`].map(t => [t, k, p] as const))),
+    ([t, k, p]) => { const s = readStart(t); return (!!s && s.what.toLowerCase() === k && s.where === p) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  const ZH = "人力资源公司|保安公司|保险代理|停车场|健身房|加油站|卡拉OK|咨询公司|培训机构|家政公司|广告公司|快递公司|房地产中介|搬家公司|旅行社|月子中心|民宿|清洁公司|画廊|科技公司|翻译公司|补习班|装修公司|贸易公司|软件公司|进出口公司|酒庄|餐车|驾校".split("|");
+  forEvery("business words: a business named in Chinese by the word that ends it starts an account named as said, where 在X开奶茶店 does (在纽约开家政公司)",
+    ZH.flatMap(k => ["纽约", "洛杉矶", "休斯顿", "多伦多"].map(x => [k, x] as const)),
+    ([k, x]) => { const t = `在${x}开${k}`, s = readStart(t), plain = readStart(`在${x}开奶茶店`);
+      return (!!s && !!plain && s.what === k && s.where === plain.where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"} (在${x}开奶茶店: ${plain?.where ?? "none"})`; });
+  forEvery("business words: a business alone, the answer to Odelia's one question, is read as that business (\"Law firm\", 家政公司)",
+    [["Law firm", "Law firm"], ["Gas station", "Gas station"], ["Florist", "Florist"], ["Funeral home", "Funeral home"], ["Opening a law firm", "Law firm"], ["家政公司", "家政公司"], ["我想开一家旅行社", "旅行社"]] as const,
+    ([t, k]) => readPart(t).what === k || `${t}: ${readPart(t).what ?? "nothing"}`);
+  forEvery("business words: a line that names no business of one's own, or one being looked for, starts no account and reads no business (\"I bought a lot\", \"Looking for a coffee shop\", 我在找…)",
+    ["I bought a lot in Houston, TX", "Lot in Houston, TX", "Service in Houston, TX", "Room in Brooklyn, NY", "Center in Houston, TX", "Golf in Houston, TX", "Customer service in Houston, TX",
+      "Church service in Brooklyn, NY", "City center in Houston, TX", "Police station in Houston, TX", "Train station in Brooklyn, NY", "State park in Austin, TX", "Vacant lot in Houston, TX",
+      "Book club in Brooklyn, NY", "Choir practice in Brooklyn, NY", "Living room in Brooklyn, NY", "Mobile home in Houston, TX", "Chase bank in Houston, TX", "My home in Houston, TX",
+      "Looking for a coffee shop in Houston, TX", "Find me a plumber in Houston, TX", "Car repair near me in Houston, TX", "I work at a law firm in Houston, TX",
+      "Where is the closest gas station in Houston, TX", "我在找纽约的律师事务所", "我想找一家纽约的奶茶店", "纽约附近的奶茶店", "在纽约开中心", "在纽约开代理", "纽约市中心"],
+    t => { const s = readStart(t), p = readPart(t); return (!s && !p.what) || `${t}: ${s ? `${s.what} in ${s.where}` : `reads ${p.what}`}`; });
+  forEvery("business words: lines that read before read as before (a business at a station, a center or a lot keeps its own name)",
+    [["Bakery in Houston, TX", "Bakery", "Houston, TX"], ["Coffee cart at the train station in Brooklyn, NY", "Coffee cart", "Brooklyn, NY"], ["Hair salon in the shopping center in Houston, TX", "Hair salon", "Houston, TX"],
+      ["Sushi bar near the city center in Houston, TX", "Sushi bar", "Houston, TX"], ["在纽约开奶茶店", "奶茶店", "New York, NY"], ["Milk tea shop in Flushing, NY", "Milk tea shop", "Flushing, NY"]] as const,
+    ([t, k, p]) => { const s = readStart(t); return (!!s && s.what === k && s.where === p) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+}
+
 // The words for opening a business in Chinese (bug hunt 2026-12-10, LESSONS "在杭州开了一家奶茶店 started an account named
 // 杭州了一家奶茶店"): only 开 and 開 with a few measure words were read, so 开了一家, 开了个, 开一间, 開咗間 and 开着 stayed in
 // the business's name, 经营, 开设 and 开办 did too, 新开 and 创办 read no place abroad and started no account, 我們 kept

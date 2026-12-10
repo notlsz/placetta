@@ -8582,6 +8582,38 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Law firm in Houston, TX" started no account, and "Looking for a coffee shop in Houston, TX" started one
+
+**What happened.** A first line names the business and the place, and the sign-up reader starts an account only when
+the words read as a business. They did for shops, restaurants, salons, factories and a few trades, so of 1,212 first
+lines for 202 kinds of business at three places, 630 started no account: "Law firm in Houston, TX", "Gas station in
+Brooklyn, NY", "Florist", "Funeral home", "General contractor", "Bed and breakfast", "Dental practice",
+"Used car dealer" (105 of the 202 kinds). A texter got Odelia's one question, "What are you opening, and where?", and
+answering "Law firm" read nothing either, so the next 90 days were silence. In Chinese 29 of 120 kinds started none (家政公司, 旅行社, 健身房,
+驾校, 补习班, 培训机构, 加油站, 停车场, 民宿; 116 of 480 lines). And the other way, someone looking for a business got an
+account named for the search: "Looking for a coffee shop in Houston, TX", "Car repair near me", 我在找纽约的律师事务所
+(named 找 律师事务所), 纽约附近的奶茶店 (附近奶茶店).
+
+**Why.** The words that make a line a business were written from the kinds the first customers opened: a shop, a store,
+a café, a salon, a restaurant, in English, Chinese and a few other languages. Firms, practices, services, centers,
+contractors, dealers, stations, homes and the Chinese 公司, 中心, 机构, 房, 校, 班, 场 and 站 were never on it, and
+nothing told a search from an opening.
+
+**The fix.** More words for a business (`MORE_HEAD`, `MORE_ONE`, `ZH_MORE_BUSINESS`, src/plan/line.ts), and a trade the
+registry knows (`tradesOf`) counts as one. A word like "service", "center", "lot", "station" or "practice" names a
+business only after the word that says what it does, never after "a", "my" or "bought" ("I bought a lot in Houston,
+TX" is no parking lot), and not where the two name something that is no one's business ("Customer service", "City
+center", "Police station", "State park", "Book club", "Choir practice"); in Chinese a 中心 or a 代理 needs what it is
+before it, and 市中心 is a place. A line that looks for a business ("Looking for", "Find me", "near me", "I work at",
+我在找, 想找, 附近的) starts no account. Of the 1,212 English lines, 1,206 now start an account named as said (the six
+that don't are a church, left to ask); all 480 Chinese lines do. No line that read before reads otherwise, and no
+place, plan or provinces line moved.
+
+**Rules.**
+- A first line is read as a business by what it says it is, in every word people use for one: a firm, a practice, a
+  service, a center, a station, a 公司, a 中心, not only a shop; the list is tried against every kind the registry plans.
+- A line that names a business being looked for, or one that is no one's business, is told apart before a name is read.
+
 ## 2026-12-10: 在杭州开了一家药店 started an account named 杭州了一家药店, and 在杭州新开了一家奶茶店 started none
 
 **What happened.** People say they opened a business in Chinese in many ways: 开了一家, 开了个, 开一间, 新开了一家,

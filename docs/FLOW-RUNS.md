@@ -383,6 +383,28 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a first line that names a firm, a practice, a service or a 公司 starts an account
+
+Run for 1,212 English first lines (202 kinds of business, said "X in Houston, TX" and "Opening a x in …" at Houston,
+Brooklyn and Los Angeles), 480 Chinese ones (120 kinds, 在{city}开{kind} at 纽约, 洛杉矶, 休斯顿 and 多伦多, against the
+same kinds in English there), 66 lines that name no business or one being looked for, and the 5,544, 26,784 and 918
+lines of the Chinese, English and provinces probes. The sign-up reader started an account only for words it knew as a
+business (shops, restaurants, salons, factories, some trades), so 630 of the 1,212 started none ("Law firm in Houston,
+TX", "Gas station in Brooklyn, NY", "Florist", "Funeral home", "General contractor", "Dental practice"), nor 116 of the
+480 (家政公司, 旅行社, 健身房, 驾校, 补习班, 加油站, 民宿); answering Odelia's question with "Law firm" read nothing either.
+"Looking for a coffee shop in Houston, TX" and 我在找纽约的律师事务所 started accounts named for the search. Now
+`MORE_HEAD`, `MORE_ONE` and `ZH_MORE_BUSINESS` (src/plan/line.ts) read firms, practices, services, centers,
+contractors, dealers, stations and the Chinese 公司, 中心, 机构, 房, 校, 班, 场, 站 as businesses, a trade the registry
+knows counts as one, a head word needs the word before it that says what the business does ("Lot", "I bought a lot",
+"Customer service", "City center", "Police station" start none), and a search (`SEEKING`) starts none. Measured: 1,206
+of the 1,212 start an account named as said (the six left are "Church", left to ask) and all 480 Chinese lines do; of
+the 66, the five that started an account for a search now start none, the nine that name a farm, a 公司, a 购物中心, a
+停车场 or a 健身房 now start one, and none other moved; the Chinese, English and provinces probes did not move.
+`test:lessons` holds five new properties (783 cases; 752 fail before). Not fixed: the
+new kinds get the general plan with the trade's steps where the registry has a trade (funeral, contractor, lodging,
+clinic, car dealer, child care); a gas station, locksmith, towing or pest control business gets no state licence of
+its own yet.
+
 ### 2026-12-10: a Chinese first line names the business as said, whatever word it uses for opening it
 
 Run for 8,932 Chinese first lines at 77 places (12 kinds said 9 ways: 新开了一家, 开设了一家, 创办了一家, 开办一家,
