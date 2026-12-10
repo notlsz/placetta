@@ -431,14 +431,14 @@ const OTHER_BUSINESS = /\b(tienda|loja|magasin|negozio|laden|geschaft|winkel|but
  *  after the word that says what it does ("Law firm", "Dental practice", "Cleaning service", "Learning center", "Used
  *  car dealer"), so "Service in Houston, TX", "Lot in Houston, TX" or "Room in Brooklyn, NY" still start nothing; a word
  *  in MORE_ONE is a business alone too ("Florist", "Inn", "Farm"). In Chinese, the word that ends the business's name. */
-const MORE_HEAD = "firms?|golf|stables?|practices?|services?|cent(?:er|re)s?|contractors?|contracting|brokers?|lenders?|lending|dealers?|stations?|lots?|garages?|parks?|courses?|ranges?|arenas?|alleys?|clubs?|camps?|rentals?|startups?|repairs?|cleaning|cleaners|detailing|printing|storage|facilit(?:y|ies)|vendors?|planners?|trainers?|coach(?:es|ing)?|labs?|laborator(?:y|ies)|lodges?|extensions|designers?|photograph(?:ers?|y)|videograph(?:ers?|y)|consultants?|therapists?|technicians?|distributors?|wholesalers?|suppliers?|importers?|exporters?|providers?|co-?ops?|cooperatives?|operators?|caterers?|catering|movers?|haulers?|hauling|towing|plumbers?|plumbing|electricians?|roofers?|roofing|landscap(?:ers?|ing)|painters?|builders?|remodel(?:ers?|ing)|install(?:ers?|ation)";
+const MORE_HEAD = "firms?|golf|stables?|practices?|services?|cent(?:er|re)s?|contractors?|contracting|brokers?|lenders?|lending|dealers?|stations?|lots?|garages?|parks?|courses?|ranges?|arenas?|alleys?|clubs?|camps?|rentals?|startups?|repairs?|cleaning|cleaners?|detailing|printing|storage|facilit(?:y|ies)|vendors?|planners?|trainers?|coach(?:es|ing)?|labs?|laborator(?:y|ies)|lodges?|extensions|designers?|photograph(?:ers?|y)|videograph(?:ers?|y)|consultants?|therapists?|technicians?|distributors?|wholesalers?|suppliers?|importers?|exporters?|providers?|co-?ops?|cooperatives?|operators?|caterers?|catering|movers?|haulers?|hauling|towing|plumbers?|plumbing|electricians?|roofers?|roofing|landscap(?:ers?|ing)|painters?|builders?|remodel(?:ers?|ing)|install(?:ers?|ation)";
 const MORE_ONE = "florists?|tailors?|seamstress(?:es)?|locksmiths?|handym[ae]n|inns?|hostels?|guest ?houses?|bed and breakfasts?|b ?& ?b|airbnbs?|kennels?|catter(?:y|ies)|nurser(?:y|ies)|farms?|ranch(?:es)?|vineyards?|orchards?|arcades?|cemeter(?:y|ies)|cremator(?:y|ies|iums?)|nonprofits?|non-profits?|alterations|notar(?:y|ies)|dealerships?|brokerages?|bootcamps?|dojos?|taprooms?|brewpubs?|cider(?:y|ies)|mead(?:ery|eries)|(?:escape|rage|tasting|karaoke|party|banquet) rooms?|(?:funeral|nursing|group|care|retirement|boarding|rest) homes?|(?:food|blood|milk|diaper|clothing|seed) banks?";
 // (the word before it says what the business does, never "a", "my" or "bought": "I bought a lot in Houston, TX" is no
 // parking lot)
 const MORE_BUSINESS = new RegExp(`(?:^|\\s)(?:${MORE_ONE})$|(?:^|\\s)(?!(?:a|an|the|my|our|your|his|her|their|this|that|some|any|one|bought|got|have|has|own|need|want|rent|sold)\\s)\\S+\\s+(?:${MORE_HEAD})$|^freelanc\\w*\\s+\\S`, "i");
 /** What those words name that is no business of one's own: "Customer service in Houston, TX", "Church service", "City
- *  center", "Police station", "State park", "Vacant lot", "Book club", "Choir practice". */
-const NOT_A_BUSINESS = /\b(?:(?:customer|church|room|public|military|civil|secret|memorial|worship|religious|national|jury|community) service|(?:city|town|downtown|civic|visitor) cent(?:er|re)|(?:police|fire|train|bus|subway|metro|polling|ranger|space) station|(?:national|state|city|county|public) park|(?:vacant|empty) lot|(?:book|fan) club|(?:price|mountain|age) range|(?:back|dark) alley|(?:choir|band|team|soccer|football|basketball|baseball|hockey|tennis) practice)$/i;
+ *  center", "Police station", "State park", "Vacant lot", "Book club", "Choir practice", "Vacuum cleaner". */
+const NOT_A_BUSINESS = /\b(?:(?:customer|church|room|public|military|civil|secret|memorial|worship|religious|national|jury|community) service|(?:city|town|downtown|civic|visitor) cent(?:er|re)|(?:police|fire|train|bus|subway|metro|polling|ranger|space) station|(?:national|state|city|county|public) park|(?:vacant|empty) lot|(?:book|fan) club|(?:price|mountain|age) range|(?:back|dark) alley|(?:choir|band|team|soccer|football|basketball|baseball|hockey|tennis) practice|(?:vacuum|glass|oven|toilet|all[- ]purpose) cleaners?)$/i;
 /** The same in Chinese, after the name in simplified characters (with the traditional ones the fold leaves): a 公司, a
  *  集团, a 中心 (with what it is before it, and not 市中心), a 机构, a 旅行社, a 健身房, a 画廊, a 驾校, a 补习班, a 餐车,
  *  a 酒庄, a 农场, a 停车场, a 加油站, a 中介, a 代理 (with what it sells before it), a 民宿. */
@@ -447,6 +447,13 @@ const ZH_MORE_BUSINESS = /(?:公司|集[团團]|[^市城镇\s]中心|机[构構]
  *  Houston, TX", "Car repair near me", "I work at a law firm in Houston, TX" (until 2026-12-10 the first started an
  *  account named "Looking for a coffee shop"). */
 const SEEKING = /^(?:(?:i'?m|i am|we'?re|we are)\s+)?(?:looking for|searching for|search for|find(?:ing)? me|where (?:is|are|can i find))\b|\bnear me\b|^(?:i|we)\s+(?:work|worked|am working)\s+(?:at|for)\b|^我?(?:在找|找一?[家个間间]|想找)|附近(?:的|有)/i;
+/** The words that end what a line names, where the word for a business stands: the last four, or the last run of
+ *  Chinese. A trade named before an address or a place no list holds names no business ("Chiropractor at 12 Elm St
+ *  Jaipur", 药店 安大略): read whole, each would be named for the address. */
+function lastWords(what: string): string {
+  const w = what.trim().split(/\s+/);
+  return (CJK.test(w[w.length - 1]) ? w.slice(-1) : w.slice(-4)).join(" ");
+}
 /** Words that start a question or a request rather than name a business. */
 const ASKING = /^(can|could|would|will|how|what|when|where|why|who|is|are|do|does|did|should|please|help|need|tell|i need|we need)\b|^(帮|请|能(?!量|源|力)|可以|怎么|如何|什么|需要)/i;
 /** Greetings and lead-ins before the business: "Hi! We're opening a …", "我想在…开…". */
@@ -543,7 +550,7 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // nor a business that sends money or changes it, in English too: "Money transfer service in Los Angeles, CA", "Casa de
   // cambio in Houston, TX", "Денежные переводы in Brooklyn, NY"; nor a factory: "Fábrica de muebles", "Möbelfabrik", "공장",
   // "Plastics manufacturer", "Sawmill")
-  if (!sell && !BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(what).length === 0 && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !tradesOf(what).some(k => k === "massage" || k === "tattoo")) return null;
+  if (!sell && !BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !tradesOf(what).some(k => k === "massage" || k === "tattoo")) return null;
   if (ASKING.test(what) || what.split(" ").length > 6 || what.length > 60) {
     // "Can you help with my restaurant in Houston": the kind, in the chips' words, keeping what the long line said that
     // changes the plan (Dec 6: "Restaurant with a bar serving beer, wine and cocktails in Los Angeles" was read as a

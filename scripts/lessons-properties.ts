@@ -2487,7 +2487,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "bed and breakfast|bookkeeping service|bowling alley|car dealership|cemetery|child care center|" +
     "chiropractic practice|cleaning service|coding bootcamp|comedy club|consulting firm|courier service|" +
     "craft fair vendor|crematory|day camp|delivery service|dental practice|distribution center|driving range|" +
-    "dry cleaning|electrical contractor|engineering firm|escape room|eyelash extensions|farm|florist|food bank|" +
+    "dry cleaner|dry cleaning|electrical contractor|engineering firm|escape room|eyelash extensions|farm|florist|food bank|" +
     "food delivery service|freelance designer|freelance writer|freight broker|funeral home|garden center|" +
     "gas station|general contractor|golf course|guesthouse|handyman|horse boarding stable|hostel|" +
     "house cleaning service|hvac contractor|hydroponic farm|inn|insurance broker|janitorial service|kennel|" +
@@ -2518,6 +2518,10 @@ forEvery("documents: an employer registration is about staff, the employer ident
       "Looking for a coffee shop in Houston, TX", "Find me a plumber in Houston, TX", "Car repair near me in Houston, TX", "I work at a law firm in Houston, TX",
       "Where is the closest gas station in Houston, TX", "我在找纽约的律师事务所", "我想找一家纽约的奶茶店", "纽约附近的奶茶店", "在纽约开中心", "在纽约开代理", "纽约市中心"],
     t => { const s = readStart(t), p = readPart(t); return (!s && !p.what) || `${t}: ${s ? `${s.what} in ${s.where}` : `reads ${p.what}`}`; });
+  // a trade is read where it ends what the line names: before an address or a place no list holds, the words are no name
+  forEvery("business words: a trade named before an address or a place that isn't read gives no business named for the address (\"Chiropractor at 12 Elm St Jaipur\", 药店 安大略)",
+    ["Hi! We're starting a Chiropractor at 12 Elm St, Jaipur", "Hi! We're starting a Electrician at 12 Elm St, Tokyo", "药店，加州安大略", "药店，威尔士加的夫"],
+    t => { const p = readPart(t); return !p.what || `${t}: reads ${p.what}`; });
   forEvery("business words: lines that read before read as before (a business at a station, a center or a lot keeps its own name)",
     [["Bakery in Houston, TX", "Bakery", "Houston, TX"], ["Coffee cart at the train station in Brooklyn, NY", "Coffee cart", "Brooklyn, NY"], ["Hair salon in the shopping center in Houston, TX", "Hair salon", "Houston, TX"],
       ["Sushi bar near the city center in Houston, TX", "Sushi bar", "Houston, TX"], ["在纽约开奶茶店", "奶茶店", "New York, NY"], ["Milk tea shop in Flushing, NY", "Milk tea shop", "Flushing, NY"]] as const,

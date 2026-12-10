@@ -400,7 +400,7 @@ knows counts as one, a head word needs the word before it that says what the bus
 of the 1,212 start an account named as said (the six left are "Church", left to ask) and all 480 Chinese lines do; of
 the 66, the five that started an account for a search now start none, the nine that name a farm, a 公司, a 购物中心, a
 停车场 or a 健身房 now start one, and none other moved; the Chinese, English and provinces probes did not move.
-`test:lessons` holds five new properties (783 cases; 752 fail before). Not fixed: the
+`test:lessons` holds six new properties (793 cases; 758 fail before). Not fixed: the
 new kinds get the general plan with the trade's steps where the registry has a trade (funeral, contractor, lodging,
 clinic, car dealer, child care); a gas station, locksmith, towing or pest control business gets no state licence of
 its own yet.
