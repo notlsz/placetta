@@ -464,6 +464,20 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: professions named with their field
+
+Run for 63 professions said alone and after seven words that say which (private, mobile, independent, certified,
+professional, freelance, local) in Chicago (504 lines), then on the seven whose kind the plan already knows, said with
+their field, at four places (68 lines), each compared with the firm they name. "Math tutor", "Spanish translator",
+"Medical interpreter", "Tax accountant" and "Immigration lawyer" started no account (60 of 68), while "Tutoring",
+"Translation services", "Accounting firm" and "Law firm" did. Now they count after the word that says which, as a
+photographer does, and "Find a", "Hire a" and "Recommend a" read as a search. Measured: 68 of 68 start with their firm's
+steps and kind, no job title starts one, and none of the 7,080 probe lines moved. Not fixed: a profession the plan reads
+as a shop still starts none with its field, except after "Freelance": an instructor, teacher, nanny, caregiver, stylist,
+organizer, developer, writer, editor, illustrator, animator, programmer, inspector, counselor, doula, midwife,
+nutritionist, dietitian, officiant, musician, magician, bartender, baker, detailer, welder, carpenter, courier, driver,
+architect, engineer or agent. Each needs its own kind first, or it would get a shop's steps.
+
 ### 2026-12-10: trades, makers and suppliers that name their clients
 
 Run for 45 trades, makers and suppliers before 15 kinds of client, joined by "for", "serving", "that serves" or "who

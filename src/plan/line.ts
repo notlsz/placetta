@@ -516,7 +516,12 @@ const MORE_HEAD = "firms?|golf|stables?|practices?|services?|cent(?:er|re)s?|con
   // planning", "Pressure washing", "Graphic design", "Software development", "Candle making", "Property management",
   // "Dog training"
   + "|bartending|planning|washing|mowing|plowing|trimming|pruning|removal|staging|painting|training|instruction|lessons?|prep|prepping|chefs?|writing|design"
-  + "|development|making|building|remediation|restoration|abatement|mitigation|preparation|management|marketing|consulting|boarding|reselling";
+  + "|development|making|building|remediation|restoration|abatement|mitigation|preparation|management|marketing|consulting|boarding|reselling"
+  // and a profession whose practice is a firm of one, named with the word that says which, as a photographer or a
+  // therapist is: "Math tutor", "Spanish translator", "Medical interpreter", "Dog groomer", "Tax accountant",
+  // "Immigration lawyer" (until 2026-12-10 each started none, though "Tutoring", "Translation services" and "Law firm"
+  // did). Alone ("Lawyer", "Tutor") each is a job, as "Photographer" is
+  + "|tutors?|translators?|interpreters?|groomers?|accountants?|lawyers?|attorneys?";
 const MORE_ONE = "florists?|tailors?|seamstress(?:es)?|locksmiths?|handym[ae]n|inns?|hostels?|guest ?houses?|bed and breakfasts?|b ?& ?b|airbnbs?|kennels?|catter(?:y|ies)|nurser(?:y|ies)|farms?|ranch(?:es)?|vineyards?|orchards?|arcades?|cemeter(?:y|ies)|cremator(?:y|ies|iums?)|nonprofits?|non-profits?|alterations|notar(?:y|ies)|dealerships?|brokerages?|bootcamps?|dojos?|taprooms?|brewpubs?|cider(?:y|ies)|mead(?:ery|eries)|(?:escape|rage|tasting|karaoke|party|banquet) rooms?|(?:funeral|nursing|group|care|retirement|boarding|rest) homes?|(?:food|blood|milk|diaper|clothing|seed) banks?"
   // and alone, or with the one word that says which: "Dog walking", "Pet sitting", "Bookkeeping", "Tailoring", "IT
   // support", "Pest control", "Electrical work", "Makeup artist", "Vending machines", "Airbnb hosting" (until
@@ -539,7 +544,7 @@ const LEGAL_FORM = /(?:^|\s)(?!(?:a|an|the|my|our|your|his|her|their|this|that|s
 const LEGAL_PC = /(?:^|\s)(?:law|legal|dental|dentistry|medical|medicine|accounting|cpas?|engineering|architects?|architecture|psychology|counseling|therapy|chiropractic|orthodontics|pediatrics|dermatology|surgery|podiatry|optometry|veterinary|associates|partners|group|offices?)\s+p\.?c\.?$/i;
 /** What those words name that is no business of one's own: "Customer service in Houston, TX", "Church service", "City
  *  center", "Police station", "State park", "Vacant lot", "Book club", "Choir practice", "Vacuum cleaner". */
-const NOT_A_BUSINESS = /\b(?:(?:customer|church|room|public|military|civil|secret|memorial|worship|religious|national|jury|community) service|(?:city|town|downtown|civic|visitor) cent(?:er|re)|(?:police|fire|train|bus|subway|metro|polling|ranger|space) station|(?:national|state|city|county|public) park|(?:vacant|empty) lot|(?:book|fan) club|(?:price|mountain|age) range|(?:back|dark) alley|(?:choir|band|team|soccer|football|basketball|baseball|hockey|tennis) practice|(?:vacuum|glass|oven|toilet|all[- ]purpose) cleaners?|family planning|(?:hand|brain|money|white|green) ?washing|(?:weight|strength|potty|toilet|sleep|crate|leash|military|basic|job|cross|interval|circuit|brain|memory|endurance|sensitivity|diversity) training|(?:life|history|valuable|hard|important) lessons?|(?:executive|head|sous|line|celebrity|master) chefs?|(?:creative|hand|cursive|letter) writing|(?:business|child|personal|professional|economic|community|workforce|leadership|career|self) development|(?:decision|money|merry|love|policy|rule|law|peace|trouble|noise) making|(?:team|muscle|body|community|nation|world|relationship|brand|character|confidence|skill|bridge|consensus|coalition|capacity) building|(?:time|anger|stress|weight|self|pain|classroom|change) management|(?:snow|skate|body) ?boarding|(?:disaster|emergency|hurricane) preparation)$/i;
+const NOT_A_BUSINESS = /\b(?:(?:customer|church|room|public|military|civil|secret|memorial|worship|religious|national|jury|community) service|(?:city|town|downtown|civic|visitor) cent(?:er|re)|(?:police|fire|train|bus|subway|metro|polling|ranger|space) station|(?:national|state|city|county|public) park|(?:vacant|empty) lot|(?:book|fan) club|(?:price|mountain|age) range|(?:back|dark) alley|(?:choir|band|team|soccer|football|basketball|baseball|hockey|tennis) practice|(?:vacuum|glass|oven|toilet|all[- ]purpose) cleaners?|family planning|(?:hand|brain|money|white|green) ?washing|(?:weight|strength|potty|toilet|sleep|crate|leash|military|basic|job|cross|interval|circuit|brain|memory|endurance|sensitivity|diversity) training|(?:life|history|valuable|hard|important) lessons?|(?:executive|head|sous|line|celebrity|master) chefs?|(?:staff|senior|junior|chief|associate|assistant|district|city|county|state|general|managing|in-house|corporate|government|court-appointed|head|lead|peer) (?:accountants?|lawyers?|attorneys?|tutors?|interpreters?|translators?|groomers?)|(?:creative|hand|cursive|letter) writing|(?:business|child|personal|professional|economic|community|workforce|leadership|career|self) development|(?:decision|money|merry|love|policy|rule|law|peace|trouble|noise) making|(?:team|muscle|body|community|nation|world|relationship|brand|character|confidence|skill|bridge|consensus|coalition|capacity) building|(?:time|anger|stress|weight|self|pain|classroom|change) management|(?:snow|skate|body) ?boarding|(?:disaster|emergency|hurricane) preparation)$/i;
 /** The same in Chinese, after the name in simplified characters (with the traditional ones the fold leaves): a 公司, a
  *  集团, a 中心 (with what it is before it, and not 市中心), a 机构, a 旅行社, a 健身房, a 画廊, a 驾校, a 补习班, a 餐车,
  *  a 酒庄, a 农场, a 停车场, a 加油站, a 中介, a 代理 (with what it sells before it), a 民宿. */
@@ -548,6 +553,9 @@ const ZH_MORE_BUSINESS = /(?:公司|集[团團]|[^市城镇\s]中心|机[构構]
  *  Houston, TX", "Car repair near me", "I work at a law firm in Houston, TX" (until 2026-12-10 the first started an
  *  account named "Looking for a coffee shop"). */
 const SEEKING = /^(?:(?:i'?m|i am|we'?re|we are)\s+)?(?:looking for|searching for|search for|find(?:ing)? me|where (?:is|are|can i find))\b|\bnear me\b|^(?:i|we)\s+(?:work|worked|am working)\s+(?:at|for)\b|^我?(?:在找|找一?[家个間间]|想找)|附近(?:的|有)/i;
+/** And one asking for one, with "a" in lower case: "Find an immigration lawyer", "Hire a plumber" (until 2026-12-10 the
+ *  second started a contractor's account). A name that starts so writes its "A" as a name does ("Hire A Pro"). */
+const ASKING_FOR = /^(?:[Ff]ind|[Hh]ire|[Rr]ecommend)(?: me)? (?:a|an|the|some|good)\s/;
 /** The words that end what a line names, where the word for a business stands: the last four, or the last run of
  *  Chinese. A trade named before an address or a place no list holds names no business ("Chiropractor at 12 Elm St
  *  Jaipur", 药店 安大略): read whole, each would be named for the address. */
@@ -617,7 +625,7 @@ const clientsNamed = (what: string): string[] => {
 /** The business in a line, in their words when those read as one: everything but the place, the lead-in ("I'm
  *  opening a") and the article. null when what's left doesn't name a business. */
 function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: string } | null, sell: string, said?: string): string | null {
-  if (SEEKING.test(t.trim())) return null;
+  if (SEEKING.test(t.trim()) || ASKING_FOR.test(t.trim())) return null;
   let what = lang === "en" && place ? t.replace(/\s+(in|at|near|around)\s+.*$/i, "") : t;
   // the word for "in" in another language goes with the place: "Panadería en Pasadena, TX" is a "Panadería", not a
   // "Panadería en Pasadena" (until 2026-12-10 the line read no place) or a "Panadería en" (with a city the box suggests)

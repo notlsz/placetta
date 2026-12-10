@@ -2671,6 +2671,35 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Brewery and taproom", "bar"], ["Brewery with restaurant", "restaurant"], ["Catering for weddings", "caterer"], ["Locksmith for car dealers", "locksmith"]] as const,
     ([w, kind]) => { const r = read(`${w} in Chicago, IL`); return r?.kind === kind || `${w}: ${r ? r.kind : "no account"}`; });
 }
+// A profession named with its field (bug hunt 2026-12-10, LESSONS ""Immigration lawyer in Chicago, IL" started no
+// account"): "Math tutor", "Spanish translator", "Medical interpreter", "Tax accountant", "Immigration lawyer" and
+// "Estate planning attorney" started none (44 of 52 lines at four places), though "Tutoring", "Translation services",
+// "Accounting firm" and "Law firm" did, as "Wedding photographer" and "Marriage therapist" do.
+{
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ");
+  const AT = ["Chicago, IL", "Austin, TX", "Brooklyn, NY", "Los Angeles, CA"];
+  const FIRM: [string, string][] = [["Math tutor", "Tutoring"], ["SAT tutor", "Tutoring"], ["Private tutor", "Tutoring"], ["Reading tutors", "Tutoring"],
+    ["Spanish translator", "Translation services"], ["Medical interpreter", "Translation services"], ["Sign language interpreter", "Translation services"],
+    ["Certified translator", "Translation services"], ["Dog groomer", "Pet grooming"], ["Mobile groomer", "Pet grooming"], ["Tax accountant", "Accounting firm"],
+    ["Forensic accountant", "Accounting firm"], ["Immigration lawyer", "Law firm"], ["Divorce lawyer", "Law firm"], ["Estate planning attorney", "Law firm"],
+    ["Personal injury attorney", "Law firm"], ["Bankruptcy attorneys", "Law firm"]];
+  forEvery("professions named with their field: a tutor, translator, interpreter, groomer, accountant, lawyer or attorney named with its field starts an account there, named as said, with the steps and the kind of its firm (Math tutor as Tutoring, Immigration lawyer as a Law firm)",
+    FIRM.flatMap(([a, b]) => AT.map(p => [a, b, p] as const)),
+    ([a, b, p]) => { const s = readStart(`${a} in ${p}`); if (!s || s.what !== a || s.where !== p) return `${a} in ${p}: ${s ? `${s.what} in ${s.where}` : "no account"}`;
+      const x = ids(a, p), y = ids(b, p); return (x === y && kindOf(a).key === kindOf(b).key) || `${a} / ${b} in ${p}: ${kindOf(a).key} ${x} | ${kindOf(b).key} ${y}`; });
+  forEvery("professions named with their field: the profession alone, or a job title in one, is a job and starts none (Lawyer, Tutor, Staff accountant, District attorney, In-house lawyer)",
+    ["Lawyer", "Attorney", "Accountant", "Tutor", "Translator", "Interpreter", "Groomer", "Staff accountant", "Senior accountant", "Junior accountant", "Chief accountant",
+      "District attorney", "City attorney", "Associate attorney", "Assistant attorney", "Managing attorney", "In-house lawyer", "Corporate lawyer", "Government lawyer",
+      "Head tutor", "Lead groomer", "Peer tutor", "Court-appointed attorney"].map(k => `${k} in Chicago, IL`),
+    t => { const s = readStart(t); return !s || `${t}: ${s.what} in ${s.where}`; });
+  forEvery("professions named with their field: someone finding, hiring or asking for one is looking, not opening (Find an immigration lawyer, Hire a plumber)",
+    ["Find an immigration lawyer", "Find a good math tutor", "Hire a tax accountant", "Hire a plumber", "Hire an electrician", "Recommend a divorce lawyer",
+      "Recommend me a dog groomer", "Find the best estate planning attorney"].map(k => `${k} in Chicago, IL`),
+    t => { const s = readStart(t); return !s || `${t}: ${s.what} in ${s.where}`; });
+  forEvery("professions named with their field: a business whose name starts so writes its A as a name does, and keeps its account (Hire A Pro cleaning service)",
+    ["Hire A Pro cleaning service", "Find A Way tutoring", "Recommend A Friend staffing agency"],
+    k => { const s = readStart(`${k} in Chicago, IL`); return s?.what === k || `${k}: ${s ? s.what : "no account"}`; });
+}
 // Food stores in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Sklep spożywczy in
 // Chicago, IL" started no account"): a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in
 // Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian,

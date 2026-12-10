@@ -8674,6 +8674,37 @@ kind).
   dogs" after it and "Dog" before it, and the guard holds both.
 - A licence for the care of people is read with whom the business cares for, not from the word for the care alone.
 
+## 2026-12-10: "Immigration lawyer in Chicago, IL" started no account
+
+**What happened.** A one-person practice is named by its profession and its field: "Math tutor", "Spanish translator",
+"Medical interpreter", "Dog groomer", "Tax accountant", "Immigration lawyer", "Estate planning attorney". Of 68 such
+lines (17 at four places), 60 started no account, though "Tutoring", "Translation services", "Accounting firm" and "Law
+firm" did, and so did "Wedding photographer", "Marriage therapist" and "Freelance translator". And the other way, "Hire
+a plumber", "Hire an electrician" and "Find the best estate planning attorney" started accounts named for the search.
+
+**Why.** A profession counts as a business after the word that says which (`MORE_HEAD`, src/plan/line.ts), and alone it
+is a job: the list held photographers, therapists, designers, trainers, planners and consultants, but no tutor,
+translator, interpreter, groomer, accountant, lawyer or attorney. The reader of a search knew "Looking for" and "Find
+me", not "Find a", "Hire a" or "Recommend a".
+
+**The fix.** Those seven count after the word that says which, as a photographer does; alone, and in a job title ("Staff
+accountant", "District attorney", "In-house lawyer", "Peer tutor"), each is a job and starts none. "Find a", "Hire a"
+and "Recommend a" (with "an", "the", "some" or "good"), with the article in lower case, read as a search; a name that
+starts so writes its "A" as a name does, and keeps its account ("Hire A Pro cleaning service"). Measured: all 68 start
+an account named as said, with the steps and the kind of the firm they name; none of 23 job titles starts one; none of 8
+searches does (3 did); and none of the 7,080 probe lines moved. A name written with a lower-case "a" ("Hire a Hubby
+handyman service") now reads as a search, and gets Odelia's one question.
+
+**The guard.** `test:lessons` "professions named with their field: ..." (four properties: 68 lines take their firm's
+steps and kind, 60 failing before; 23 job titles start none; 8 searches start none, 3 failing before; and three names
+that start "Hire A", "Find A" and "Recommend A" keep their accounts).
+
+**Rules.**
+- A word list that reads a business by its last word is tried on the people who run one, as well as on the firm: the
+  profession, said with its field, alone and as a job title.
+- A word that makes a line a business makes a search for one a business too: each new word is tried after "Find a",
+  "Hire a" and "Recommend a".
+
 ## 2026-12-10: "Plumber for restaurants in Chicago, IL" needed a food permit
 
 **What happened.** The service firms fix read whom a firm serves after "for" only where the firm was a service servedOut
