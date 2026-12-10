@@ -383,6 +383,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: Chinese words for food places
+
+Run for the Chinese words for what a food place serves: 55 food places (酒家, 茶楼, 大排档, 车仔面, 便当, 鸡排, 豆花, 烧味) in
+New York, Los Angeles and San Francisco in both scripts, each read for its account, its food steps and its kind on the
+SS-4; 46 controls (a 便当盒 wholesaler, a 烤肉架 shop, a 包子机 seller, 餐具, 茶叶店, 喫茶店, 便当机场店, 烤肉夹馍) and the
+English twins; and the Chinese, English and provinces probes. 42 lines started no account, 33 got no food permit and 66
+went on the SS-4 as Retail. Now the chip, the plan's food test and the SS-4's kind read these words in both scripts, and
+a food's tools and boxes are no food place. Measured: 3 lines start no account (夜市摊位), none lacks the food steps and
+none is Retail; the 16 tool shops have no food steps (12 had them before). Not fixed: a 餐盒 shop, a 月饼礼盒 shop.
+
 ### 2026-12-10: places abroad written in Traditional Chinese
 
 Run for places abroad written in Traditional Chinese: every Chinese name of a place abroad the registry holds (625

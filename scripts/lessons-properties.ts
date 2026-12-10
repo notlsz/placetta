@@ -2477,6 +2477,37 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Chinese food words (bug hunt 2026-12-10, LESSONS ""在纽约开一家粤菜酒家" started no account"): a Cantonese 酒家, a 茶楼,
+// a 大排档, a 车仔面 or 盐酥鸡 stand and a 饭堂 started no account; a 烧味, 便当, 凉皮, 煎饼, 牛杂, 豆花 or 鸡排 shop got no
+// food permit; and a 火鍋店, 餃子館 or 酒樓 written in Traditional went on the SS-4 as Retail.
+{
+  const FOODS: [string, string][] = [["酒家", "酒家"], ["粤菜酒家", "粵菜酒家"], ["海鲜酒家", "海鮮酒家"], ["茶楼", "茶樓"], ["大排档", "大排檔"],
+    ["车仔面", "車仔麵"], ["云吞面店", "雲吞麵店"], ["盐酥鸡", "鹽酥雞"], ["饭堂", "飯堂"], ["烧味店", "燒味店"], ["便当店", "便當店"],
+    ["凉皮店", "涼皮店"], ["煎饼摊", "煎餅攤"], ["牛杂店", "牛雜店"], ["豆花店", "豆花店"], ["鸡排店", "雞排店"], ["火锅店", "火鍋店"],
+    ["麻辣烫", "麻辣燙"], ["饺子馆", "餃子館"], ["卤味店", "滷味店"], ["酒楼", "酒樓"], ["烤肉店", "烤肉店"], ["糖水铺", "糖水鋪"],
+    ["点心店", "點心店"], ["包子铺", "包子鋪"], ["馄饨面店", "餛飩麵店"], ["面店", "麵店"], ["冰室", "冰室"]];
+  const CITY: [string, string, string][] = [["纽约", "紐約", "New York, NY"], ["洛杉矶", "洛杉磯", "Los Angeles, CA"], ["旧金山", "舊金山", "San Francisco, CA"]];
+  const FOOD_STEP = /food|health|fse|fpc|dohmh|sfdph|-ehs-/i;
+  const food = (s: { what: string; where: string }) => previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.some(a => FOOD_STEP.test(a.id));
+  forEvery("Chinese food words: a place named by what it serves starts an account there and gets the city's food steps, in either script (酒家, 茶楼, 便当, 鸡排, 车仔面)",
+    FOODS.flatMap(([s, t]) => CITY.flatMap(([cs, ct, p]) => [[`在${cs}开一家${s}`, p], [`在${ct}開一家${t}`, p]] as const)), ([l, p]) => {
+      const s = readStart(l); return !s ? `${l}: no account` : s.where !== p ? `${l}: ${s.where}` : food(s) || `${l}: no food steps`; });
+  forEvery("Chinese food words: the SS-4's kind is a restaurant or a dessert shop, the same in Traditional as in Simplified (火鍋店, 餃子館, 酒樓 are no Retail)",
+    FOODS, ([s, t]) => { const a = kindOf(s), b = kindOf(t); return (a.irs !== "Retail" && a.key === b.key) || `${s}: ${a.key}/${a.irs}, ${t}: ${b.key}/${b.irs}`; });
+  forEvery("Chinese food words: a 茶楼 is a dim sum restaurant and 豆花 or 糖水 a dessert shop; a milk tea shop, a tea house and a tea leaf shop are as before",
+    [["茶楼", "restaurant"], ["茶樓", "restaurant"], ["早茶餐厅", "restaurant"], ["茶餐厅", "restaurant"], ["奶茶店", "tea"], ["茶馆", "tea"], ["茶館", "tea"],
+      ["豆花店", "dessert"], ["糖水铺", "dessert"], ["糖水鋪", "dessert"], ["茶叶店", "specialtyfood"], ["喫茶店", "coffee"]] as const,
+    ([w, k]) => kindOf(w).key === k || `${w}: ${kindOf(w).key}`);
+  forEvery("Chinese food words: a shop for a food's tools or boxes is a shop with no food steps (便当盒, 烧烤架, 烤肉炉, 包子机, 煎饼锅, 餐具)",
+    ["便当盒批发店", "便當盒批發店", "烤肉架专卖店", "烧烤架店", "燒烤架店", "烧烤用品店", "烤肉炉店", "烤肉爐店", "包子机销售公司", "包子機銷售公司",
+      "煎饼锅店", "豆花机店", "点心盒包装公司", "点心架店", "餐具店", "烤鸭炉店"], w => {
+      const s = readStart(`在纽约开一家${w}`); if (!s) return `${w}: no account`;
+      const k = kindOf(s.what); return (k.irs === "Retail" && !food(s)) || `${w}: ${k.key}/${k.irs}${food(s) ? ", food steps" : ""}`; });
+  forEvery("Chinese food words: food named beside a box or a machine is still food (便当机场店 is at an airport, 烤肉夹馍, 盒饭, 点心盒外卖)",
+    ["便当机场店", "烤肉夹馍店", "盒饭店", "快餐盒饭店", "点心盒外卖", "便当店和便当盒店", "包子店和咖啡店"], w => {
+      const s = readStart(`在纽约开一家${w}`); if (!s) return `${w}: no account`;
+      const k = kindOf(s.what); return (k.irs !== "Retail" && food(s)) || `${w}: ${k.key}/${k.irs}${food(s) ? "" : ", no food steps"}`; });
+}
 // Places abroad written in Traditional Chinese (bug hunt 2026-12-10, LESSONS ""在多倫多開設奶茶店" started no account"):
 // a place abroad was read in Simplified only, so 299 of the 625 Chinese names of places abroad, written in Traditional
 // (多倫多, 溫哥華, 臺北, 倫敦, 廣州), started no account; Taiwan's own names (雪梨, 杜拜, 蒙特婁) started none in either

@@ -8582,6 +8582,40 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "在纽约开一家粤菜酒家" started no account
+
+**What happened.** The bug hunt went on to the Chinese words for what a food place serves. Of 165 lines naming 55 food
+places in New York, Los Angeles and San Francisco, in both scripts, 42 started no account: a Cantonese 酒家 (粤菜酒家, 海鲜酒家),
+a 茶楼 (dim sum), a 大排档, a 车仔面, 云吞面 or 盐酥鸡 stand and a 饭堂 (and a 夜市摊位, left as it is). 33 more started one but got no food
+permit: a 烧味, 便当, 凉皮, 煎饼, 牛杂, 豆花 or 鸡排 shop was planned as a shop with no health permit, plan review or food handler
+step. On the SS-4, 66 went as Retail: a 火鍋店, 餃子館, 麻辣燙, 滷味店 or 酒樓 in Traditional while its Simplified twin was a
+restaurant, a 包子铺, 点心店 or 煎饼摊 in either script, and a 烤肉店 (a barbecue restaurant) was a meat market.
+
+**Why.** What a place serves is read from word lists (`MEAL_WORDS`, src/plan/line.ts; `FOOD_PLACE`,
+src/forms/registry.ts; `KINDS`, src/plan/prefill.ts) written in Simplified and in Mandarin; the Cantonese and Taiwanese
+words for the places Chinese owners open most were not in them. The sign-up's chip reads `MEAL_WORDS`, so a line whose
+only food word was missing there started nothing. The SS-4's kind (`kindOf`) read the line as typed and with accents
+off, never through the fold to Simplified (`simp`, src/zhFold.ts) that the plan's food test uses, so a Traditional line
+named the same restaurant and went on the form as a shop. And the tea row read 茶楼 as a milk tea shop.
+
+**The fix.** The three lists name 酒家, 茶楼, 大排档, 车仔面, 云吞, 馄饨, 盐酥鸡, 饭堂, 烧味, 便当, 凉皮, 煎饼, 牛杂, 豆花 and 鸡排
+(雲吞 and 涼皮 as Taiwan writes them, since 雲 and 涼 are Japanese too and stay out of the fold); the dessert row reads
+糖水, 豆花, 冰室, 刨冰, 双皮奶 and 龟苓膏; a 茶楼 is no tea shop; `kindOf` reads the fold too; and the fold reads 鹽, 餛, 飩 and
+粵. A first try read the tools beside the food as the food: a 便当盒 (lunch box) wholesaler, a 烤肉架 (grill) shop and a 包子机
+(bun machine) seller went on the SS-4 as restaurants with a health permit. The control probe caught it before it was
+committed, and the not-food list (`NOT_FOOD_PLACE`) now names a food's boxes, grills, stoves, machines, molds, supplies,
+packaging and tableware (餐具); 12 of 16 such shops had the food steps already before this fix (烧烤架店, 烤肉炉店, 点心盒包装公司).
+Measured: of the 165 lines 3 start no account (夜市摊位, a night market stall, which may sell anything), none lacks the
+food steps and none is Retail; the 16 tool shops are shops with no food steps; a 便当机场店 (at an airport), a 烤肉夹馍 and a
+盒饭 shop are still food. Not covered yet: a 餐盒 (takeout box) shop still gets the food steps, and a 月饼礼盒 (mooncake gift
+box) shop is Retail.
+
+**Rules.**
+- A food word is added to every list that reads food (the chip, the plan's food test, the SS-4's kind) in the same
+  change, and in both scripts.
+- A food word added to a list comes with its tools in the not-food list: a box, a grill or a machine for a food is no
+  place that serves it.
+
 ## 2026-12-10: "在多倫多開設奶茶店" started no account
 
 **What happened.** The bug hunt went on to places abroad written in Traditional Chinese. Of the 625 Chinese names of

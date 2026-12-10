@@ -21,6 +21,7 @@ import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
+import { simp } from "../zhFold";
 import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, careFold, sectorNeeds, smokes } from "../forms/sectors";
 import { tradesOf, type TradeKey } from "../forms/trades";
 import { DRINKS, MEALS } from "./line";
@@ -68,9 +69,10 @@ const KINDS: [RegExp, Kind][] = [
   // a coffee cart, an ice cream truck or a shaved ice truck is one too (until 2026-12-09 each was a snack bar, 722515)
   [MOBILE, { key: "mobile", activity: "Mobile food service", sells: "Prepared meals and snacks", naics: ["722330", "Mobile Food Services"], irs: "Accommodation & food service", food: true, prepares: true }],
   // and the tea houses and cafés named in the other languages Placetta speaks (WORLD_TEAS, WORLD_CAFES, src/forms/registry.ts).
-  // A 喫茶店 is a coffee shop and a 茶餐厅 a Hong Kong diner (the restaurant row): until 2026-12-10 both went on the forms
+  // A 喫茶店 is a coffee shop, and a 茶餐厅 a Hong Kong diner and a 茶楼 a dim sum restaurant (the restaurant row): until
+  // 2026-12-10 the first two went on the forms
   // as a milk tea shop, and a tea room, a teahouse or an afternoon tea as a retail store with no NAICS code
-  [new RegExp(`milk ?tea|bubble tea|boba|tea ?(?:shop|store|house|bar|room|garden|parlou?r|salon)s?|(?:afternoon|high) tea|奶茶|茶饮|珍珠|(?<![喫吃])茶(?!餐)|${WORLD_TEAS}`, "i"), { key: "tea", activity: "Milk tea shop", sells: "Milk tea and other tea drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  [new RegExp(`milk ?tea|bubble tea|boba|tea ?(?:shop|store|house|bar|room|garden|parlou?r|salon)s?|(?:afternoon|high) tea|奶茶|茶饮|珍珠|(?<![喫吃])茶(?![餐楼樓])|${WORLD_TEAS}`, "i"), { key: "tea", activity: "Milk tea shop", sells: "Milk tea and other tea drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
   [new RegExp(`coffee|caf[eé]|espresso|咖啡|${WORLD_CAFES}`, "i"), { key: "coffee", activity: "Coffee shop", sells: "Coffee and espresso drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
   // a juice, kava or mocktail bar pours no alcohol: NAICS 722515, "Snack and Nonalcoholic Beverage Bars" (until 2026-12-09
   // a kava bar or a sober bar went on the forms as a drinking place selling alcoholic drinks)
@@ -78,7 +80,7 @@ const KINDS: [RegExp, Kind][] = [
   // with the bakeries BAKES names: a pie shop, a panadería, a pastelería, a boulangerie (src/forms/registry.ts)
   [new RegExp(`bakery|bake|bread|pastr|(?<!pan)cake|烘焙|面包|蛋糕|${BAKES.source}`, "i"), { key: "bakery", activity: "Bakery", sells: "Baked goods", naics: ["311811", "Retail Bakeries"], irs: "Accommodation & food service", food: true, prepares: true }],
   // and the snacks NAICS 722515 names ("cookies, or popcorn"; its index: bagel, doughnut and pretzel shops) and SWEETS
-  [new RegExp(`dessert|ice cream|dairy bars?|gelato|frozen yogurt|juice|cookies?|bagels?|donuts?|doughnuts?|pretzels?|cr[eê]pes?|churros?|甜品|冰淇淋|果汁|${SWEETS.source}`, "i"), { key: "dessert", activity: "Dessert shop", sells: "Desserts and drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  [new RegExp(`dessert|ice cream|dairy bars?|gelato|frozen yogurt|juice|cookies?|bagels?|donuts?|doughnuts?|pretzels?|cr[eê]pes?|churros?|甜品|冰淇淋|果汁|糖水|豆花|冰室|刨冰|双皮奶|龟苓膏|${SWEETS.source}`, "i"), { key: "dessert", activity: "Dessert shop", sells: "Desserts and drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
   [/hot ?pot|火锅/i, { key: "restaurant", activity: "Hot pot restaurant", sells: "Hot pot meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],
   // the meals a place says it serves (MEALS, the first screen's Restaurant chip): until Dec 9 a taco shop, a taqueria or a
   // steakhouse went on the forms as a retail store with no NAICS code
@@ -341,7 +343,9 @@ export function kindOf(line: string): Kind {
   // a service firm is the service it sells, not the clients it names ("Restaurant consulting", "Furniture store consulting":
   // ownWords), and a service takes the place of a plain shop or an online seller as a trade does ("Online tutoring")
   // (and where it is no service, as written: a "Furniture app" still sells furniture)
-  const svc = serviceKind(what), on = (t: string) => KINDS.find(([re, x]) => (re.test(t) || re.test(unaccent(t))) && (food || !x.food || x.store) && !(product && MEAL_KEYS.has(x.key)))?.[1];
+  // and in Traditional as in Simplified (simp): until 2026-12-10 a 火鍋店, 餃子館 or 酒樓 went on the SS-4 as Retail, while
+  // its Simplified twin was a restaurant
+  const svc = serviceKind(what), on = (t: string) => KINDS.find(([re, x]) => (re.test(t) || re.test(unaccent(t)) || re.test(simp(t))) && (food || !x.food || x.store) && !(product && MEAL_KEYS.has(x.key)))?.[1];
   const listed = on(ownWords(what)) ?? (svc ? undefined : on(what));
   // a factory takes the place of the store its goods would sell in ("Furniture factory" makes furniture, it sells none to
   // the people who use it), on the plan's own path
