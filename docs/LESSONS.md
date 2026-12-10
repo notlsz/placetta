@@ -10365,3 +10365,26 @@ with the owner signing and sending, on a form a specialist files today, isn't a 
 **Rules.** When a form moves from "no route" to a route, diff `src/forms/filingRoutes.json` and read each line as the owner
 would: "specialist" may become "portal", "email", "fax" or "mail"; it may become "owner" or "ownerSigns" only when the agency
 itself says the applicant must bring it. Give the new entry `gloveUntilOn` while its channel isn't switched on.
+
+## 2026-12-10: the same stamp: two instances could both take one run, one time in a thousand
+
+**What happened.** CI went red on 191dbd724, a change to how names are written on US forms, on a test that change
+never touched: `agent-run/lease_test.ts`, "a new run is taken once", "exactly one of two racing instances gets the
+run". Both had it. The server's deploy waits for a green CI, so that push's server change waited too.
+
+**The cause.** A run's lease is its `heartbeat_at`: a claim succeeds only while the run still carries the ticket, and
+puts its own stamp there. A stamp is the millisecond plus three random digits. A claim made in the millisecond the
+ticket was made drew the ticket's own digits one time in a thousand, and then its update put back the value it found:
+the row hadn't changed, and the second instance's claim on the same ticket matched as well. Two instances working one
+run is what the lease exists to stop (two answers, two filings started). A renewal had the same gap: a write that
+left the held value in place let the instance that held it before write once more. In production a ticket and its
+claim are rarely in one millisecond, which is why it showed in a test first, as a failure nobody could reproduce.
+
+**The guards.** `stampAfter(prev)` (`supabase/functions/agent-run/lease.ts`): the stamp for a claim, a renewal or a
+hand-over is never the value it replaces. `lease_test.ts`, "a claim or a renewal never puts back the value it found,
+even when the random part repeats", pins `Math.random` so every stamp of a millisecond is equal, and fails on the
+code as it was.
+
+**Rules.** A compare-and-swap must change the value it compares, or it swapped nothing: when the new value is drawn
+at random, draw it against the old one. A test that fails once and passes on a re-run is a small probability, not
+noise: find the draw before running it again, and pin the randomness in a test so the rare case runs every time.
