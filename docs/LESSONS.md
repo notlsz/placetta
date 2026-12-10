@@ -8571,3 +8571,22 @@ under 0.03 at every width from 375 to 1440, English and Chinese.
   the HTML.
 - `npm run test:site-links` step 8 sums the layout shift at 375, 1024 and 1280 (and /zh at 1280) with the plans' index
   held back, and fails over 0.05.
+
+## 2026-12-10: a language filled in only after its first visitor, and three ways the code writes English were unread
+
+**What happened.** With Arabic fixed, a guide still had about five English lines and About its opening sentence; and
+in the 31 other languages a first visitor read English for several seconds while the server translated the page.
+
+**Why.** The catalog read `B()`, `L()`, `{ en, zh }` and Chinese choices, but `src/forms` also writes `["English",
+"中文"]` pairs into helpers (`WC_AGENCY(…)`, `p: [5, "…", "…"]`); a builder's HTML template has words between its tags;
+an English sentence that names 快哉 was dropped as Chinese; and a guide joins two catalog strings with ": ". Separately,
+translation was only on demand: nothing translated a page before its first reader.
+
+**The guards.** The catalog reads those pairs, the words between a template's tags, and English that only names
+something in Chinese (21,493 templates). `locale.js` translates a line part by part ("Name: detail", sentence by
+sentence) when every part is in the catalog, and records the keys a page shows (`PlacettaLocale.used()`).
+`scripts/i18n-warm.mjs` opens the main pages and a sample of guides, reads their keys, and has the function
+translate them into all 32 languages before anyone visits.
+
+**Rule.** A language is ready when its pages are translated before the first visitor, measured live in several
+languages and scripts, not only the one that was reported.
