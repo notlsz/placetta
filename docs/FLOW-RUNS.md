@@ -383,6 +383,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: places abroad written in Traditional Chinese
+
+Run for places abroad written in Traditional Chinese: every Chinese name of a place abroad the registry holds (625
+cities, towns and countries) in a Simplified line and its Traditional twin; 127 of Taiwan's and Hong Kong's names beside
+the mainland's; 138 lines naming 46 places in 3 ways to say it; controls with everyday words (冰糖雪梨, 桃园餐厅, 長壽麵館, 時裝店);
+and the Chinese, English, provinces and Traditional US city probes. 299 Traditional twins started no account and 24 more
+read otherwise; 雪梨, 杜拜 and 蒙特婁 started none in either script, 在肯亞開設奶茶店 was in a city named 肯亞. Now a place is read in
+Traditional through a fold of its own (`simpPlace`, src/zhFold.ts) and with Taiwan's names (`TW_NAMES`,
+src/plan/line.ts), only where a place is read. Measured: 624 of 625 twins start the same account, 125 of 127 of Taiwan's
+names read as the mainland's do, and no Simplified line changed. Not fixed: 在桃園開奶茶店, towns abroad by their Chinese names
+(北温哥华), and 圣地亚哥（智利）.
+
 ### 2026-12-10: US cities written in Traditional Chinese
 
 Run for sign-up lines in Traditional Chinese: 42 ways to write 32 US cities (with Taiwan's names) in 4 ways to say it;

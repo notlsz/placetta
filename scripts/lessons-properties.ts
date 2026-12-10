@@ -38,7 +38,7 @@ import { stillWaiting } from "../src/renewalNews";
 import { toldOf } from "../src/notice";
 import SIGN from "../src/forms/filingSign.json";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
-import { simp } from "../src/zhFold";
+import { simp, simpPlace } from "../src/zhFold";
 import { sectorNeeds, smokes } from "../src/forms/sectors";
 import { idNumber, carriesIdentifier } from "../src/guard";
 import { houseCheck } from "../src/autonomy";
@@ -82,7 +82,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "n
 import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent, STATES as WORLD_STATES } from "../src/forms/world";
+import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHeld, worldPlaces, unaccent, STATES as WORLD_STATES, TOWNS_ABROAD } from "../src/forms/world";
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
 import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
 import type { Doc } from "../src/model";
@@ -2477,6 +2477,45 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Places abroad written in Traditional Chinese (bug hunt 2026-12-10, LESSONS ""在多倫多開設奶茶店" started no account"):
+// a place abroad was read in Simplified only, so 299 of the 625 Chinese names of places abroad, written in Traditional
+// (多倫多, 溫哥華, 臺北, 倫敦, 廣州), started no account; Taiwan's own names (雪梨, 杜拜, 蒙特婁) started none in either
+// script; 在肯亞開設奶茶店 was in a city named 肯亞, and 在沙特阿拉伯开设奶茶店 started no account.
+{
+  const HAN = /[㐀-鿿]/, names = new Set<string>();
+  for (const x of WORLD_CITIES) if (x.country !== "US") for (const n of [x.zh, ...x.aliases]) if (n && HAN.test(n)) names.add(n);
+  for (const x of TOWNS_ABROAD) for (const n of x.names) if (HAN.test(n)) names.add(n);
+  for (const k of Object.values(ABROAD_CITIES)) for (const n of Object.keys(k)) if (HAN.test(n)) names.add(n);
+  for (const c of allCountries()) for (const n of (c.zh ?? "").split("|")) if (n && HAN.test(n)) names.add(n);
+  const zs = [...names].sort().map(p => `在${p}开设奶茶店`);
+  const run = spawnSync("node", ["--input-type=module", "-e", `const {toHant}=await import(${JSON.stringify(pathToFileURL("scripts/hant.mjs").href)});console.log(JSON.stringify(${JSON.stringify(zs)}.map(toHant)))`], { encoding: "utf8", maxBuffer: 1 << 24 });
+  const zt: string[] = run.status === 0 ? JSON.parse(run.stdout) : [];
+  const said = (l: string) => { const s = readStart(l); return s ? `${s.where} | ${simp(s.what)}` : "no account"; };
+  forEvery("abroad in Traditional: every place abroad the registry names in Chinese starts the same account written in Traditional (在多倫多開設奶茶店 is Toronto, as 在多伦多开设奶茶店 is)",
+    zs.map((l, i) => [l, zt[i]] as const).filter(([l, t]) => t !== l), ([l, t]) => t === undefined ? `the converter did not run: ${run.stderr.slice(0, 120)}`
+      : said(l) === said(t) || `${l}: ${said(l)} / ${t}: ${said(t)}`);
+  const TWN: [string, string][] = [["雪梨", "Sydney, Australia"], ["澳洲雪梨", "Sydney, Australia"], ["布里斯本", "Brisbane, Australia"], ["阿得雷德", "Adelaide, Australia"],
+    ["坎培拉", "Canberra, Australia"], ["杜拜", "Dubai, United Arab Emirates"], ["阿布達比", "Abu Dhabi, United Arab Emirates"], ["利雅德", "Riyadh, Saudi Arabia"],
+    ["巴塞隆納", "Barcelona, Spain"], ["伊斯坦堡", "Istanbul, Türkiye"], ["約翰尼斯堡", "Johannesburg, South Africa"], ["奈洛比", "Nairobi, Kenya"], ["拉哥斯", "Lagos, Nigeria"],
+    ["墨西哥市", "Mexico City, Mexico"], ["蒙特婁", "Montréal, Canada"], ["加拿大蒙特婁", "Montréal, Canada"], ["卡加利", "Calgary, Canada"], ["愛德蒙頓", "Edmonton, Canada"],
+    ["宿霧", "Cebu, Philippines"], ["清奈", "Chennai, India"], ["喀拉蚩", "Karachi, Pakistan"], ["可倫坡", "Colombo, Sri Lanka"], ["伯明罕", "Birmingham, United Kingdom"],
+    ["杜林", "Turin, Italy"], ["星加坡", "Singapore, Singapore"], ["多倫多", "Toronto, Canada"], ["臺北", "Taipei, Taiwan"], ["倫敦", "London, United Kingdom"]];
+  forEvery("abroad in Traditional: a place abroad by the name Taiwan or Hong Kong gives it is that place, in either script (在雪梨開設奶茶店 is Sydney, 在杜拜开设奶茶店 Dubai, 在墨西哥市開設奶茶店 Mexico City)",
+    TWN.flatMap(([n, p]) => [[`在${n}開設奶茶店`, p], [`在${n}开设奶茶店`, p]] as const), ([l, p]) => { const s = readStart(l); return (!!s && s.where === p && s.what === "奶茶店") || `${l}: ${s ? s.where + " | " + s.what : "no account"}`; });
+  forEvery("abroad in Traditional: a country by the name Taiwan gives it is the country, not a city named after it (在肯亞開設奶茶店 is Kenya; 在沙特阿拉伯开设奶茶店 starts there)", [
+    ["肯亞", "Kenya"], ["奈及利亞", "Nigeria"], ["卡達", "Qatar"], ["義大利", "Italy"], ["沙烏地阿拉伯", "Saudi Arabia"], ["沙烏地", "Saudi Arabia"], ["沙特阿拉伯", "Saudi Arabia"],
+    ["阿拉伯聯合大公國", "United Arab Emirates"], ["紐西蘭", "New Zealand"], ["多明尼加", "Dominican Republic"], ["史瓦濟蘭", "Eswatini"], ["聖文森", "Saint Vincent and the Grenadines"]]
+    .flatMap(([n, c]) => [[`在${n}開設奶茶店`, c], [`在${n}开设奶茶店`, c]] as const), ([l, c]) => { const s = readStart(l); return (!!s && s.where === `${c}, ${c}` && s.what === "奶茶店") || `${l}: ${s ? s.where + " | " + s.what : "no account"}`; });
+  forEvery("abroad in Traditional: the place fold and Taiwan's names change no business and move no US line (冰糖雪梨店 starts nothing, 在洛杉矶开冰糖雪梨店 stays in Los Angeles, 長壽麵館 keeps its 長)", [
+    ["在洛杉矶开冰糖雪梨店", "Los Angeles, CA | 冰糖雪梨店"], ["在洛杉磯開冰糖雪梨店", "Los Angeles, CA | 冰糖雪梨店"], ["在纽约开雪梨糖水铺", "New York, NY | 雪梨糖水铺"],
+    ["冰糖雪梨店", "no account"], ["在法拉盛开桃园餐厅", "Flushing, NY | 桃园餐厅"], ["在紐約開桃園餐廳", "New York, NY | 桃園餐廳"], ["在休斯顿开杜林咖啡", "Houston, TX | 杜林咖啡"],
+    ["在纽约开长寿面馆", "New York, NY | 长寿面馆"], ["在法拉盛開長壽麵館", "Flushing, NY | 長壽麵館"], ["在紐約開銀器店", "New York, NY | 銀器店"], ["在洛杉磯開時裝店", "Los Angeles, CA | 時裝店"],
+    ["在纽约开云吞面店", "New York, NY | 云吞面店"], ["在法拉盛開黃記燒臘", "Flushing, NY | 黃記燒臘"], ["在迈阿密开多明尼加理发店", "Miami, FL | 多明尼加理发店"],
+    ["在洛杉矶开墨西哥餐厅", "Los Angeles, CA | 墨西哥餐厅"], ["在多倫多開香港茶餐廳", "Toronto, Canada | 香港茶餐廳"]],
+    ([l, w]) => { const s = readStart(l), got = s ? `${s.where} | ${s.what}` : "no account"; return got === w || `${l}: ${got}`; });
+  forEvery("abroad in Traditional: a character Japanese writes too folds only inside a place, never in the fold that reads a whole line (時, 長, 銀, 愛)",
+    [..."時長銀愛陽錦漢貴無錫義陸衛幾韓湯貝熱剛緬"], ch => (simp(ch) === ch && simpPlace(ch) !== ch) || `${ch}: the line's fold makes it ${simp(ch)}, the place's ${simpPlace(ch)}`);
+}
 // US cities written in Traditional Chinese (bug hunt 2026-12-10, LESSONS ""在洛杉磯開設奶茶店" started no account"): the
 // cities a Chinese line names were read in Simplified only, so 26 of 32 written in Traditional (洛杉磯, 紐約, 休士頓, 舊金山)
 // started no account, 1,392 of 1,680 Traditional twins of Simplified lines; and 新西兰奥克兰 was Oakland, 智利圣地亚哥 San Diego.

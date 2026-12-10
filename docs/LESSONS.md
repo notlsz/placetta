@@ -8582,6 +8582,47 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "在多倫多開設奶茶店" started no account
+
+**What happened.** The bug hunt went on to places abroad written in Traditional Chinese. Of the 625 Chinese names of
+places abroad the registry holds (cities, towns and countries), written in Traditional in a line like 在多倫多開設奶茶店, 299
+started no account (多倫多, 溫哥華, 臺北, 倫敦, 廣州, 墨爾本, 首爾, 馬尼拉) and 24 more read otherwise than the Simplified line: a country
+by the name Taiwan gives it was the name of a city in it (在肯亞開設奶茶店 was in a city named 肯亞, Kenya; so were 卡達, 義大利 and
+奈及利亞). Taiwan's and Hong Kong's own names for 21 cities (雪梨 for Sydney, 杜拜, 蒙特婁, 伊斯坦堡, 約翰尼斯堡, 宿霧) started no account in
+either script, 墨西哥市 was Mexico and not Mexico City, and 在沙特阿拉伯开设奶茶店, the mainland's own name for Saudi Arabia, started
+no account.
+
+**Why.** A place abroad is read (`farPlace`, src/plan/line.ts) from the names the registry holds, written in Simplified.
+A line in Traditional reached it only through the fold that reads a whole line (`simp`, src/zhFold.ts), which leaves out
+the characters Japanese writes too (時, 長, 銀, 愛, 陽), so most places' names were never folded. A country's name was cut
+from the place by its registry row's names, which hold fewer than the names `countryNamed` knows (肯亞 is CLDR's name in
+Traditional), and the shorter name first: 沙特 out of 沙特阿拉伯 left 阿拉伯, which is no place.
+
+**The fix.** `farPlace` reads a place written in Traditional through a fold of its own (`simpPlace`, src/zhFold.ts, 79
+characters more, among them the ones Japanese shares), used only where a place is read, so the fold that reads a whole
+line is unchanged. Taiwan's and Hong Kong's names for 28 places (`TW_NAMES`, src/plan/line.ts) are read there too, never
+in what finds a place in a whole line (`countryNamed`, `worldPlaces`), because 雪梨 is also a pear and 杜林 a name. A place
+read as typed stays; only a place the fold makes a known city takes over, and a city the typed name read only as its
+country is the city (墨西哥市 is Mexico City). A country's own Chinese names (`countryZhNames`, src/geo/allCountries.ts) are
+cut from the place, the longest first. A first try cut with the country's names pattern, which holds its regions' and
+cities' names too, and read 卑诗省列治文 as a city named 省列治文; the Chinese probe caught it (420 lines) before it was
+committed. Measured: 624 of the 625 names start the same account in Traditional as in Simplified (301 before; the one
+left, 圣地亚哥（智利）, is San Diego in both scripts), 5 start none in either script (299 in Traditional before), 在沙特阿拉伯开设奶茶店
+starts in Saudi Arabia, and 125 of 127 of Taiwan's and Hong Kong's names read as the mainland's name does (紐澳 and 寮
+left). Of 183 lines naming 61 places in both scripts, 34 moved, each from no account to the right city; of the
+Simplified lines in the Chinese, English and provinces probes none changed, and 在智利聖地亞哥開餐廳 is in Santiago, no longer a
+city named 聖地亞哥. Not covered yet: 在桃園開奶茶店 (the registry leaves bare 桃园 out, a peach garden too); the Chinese names of
+towns abroad (北温哥华, 北悉尼) start none in either script; 圣地亚哥（智利） is San Diego; and the sample's place-first read takes
+泰国餐厅 as a city named 餐 in Thailand.
+
+**Rules.**
+- A place's name is read in both scripts where a place is read, through a fold of its own, so characters that other
+  languages write the same way are folded only there.
+- A name that is also an everyday word (雪梨, 杜林) is read only where a place is read, never where a place is looked for in
+  a whole line.
+- To cut a country's name from a place, use its own names (`countryZhNames`), never its names pattern, which holds its
+  regions and cities too.
+
 ## 2026-12-10: "在洛杉磯開設奶茶店" started no account
 
 **What happened.** The bug hunt read sign-up lines written in Traditional Chinese. 26 of the 32 US cities Placetta reads

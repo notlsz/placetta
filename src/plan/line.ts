@@ -4,14 +4,14 @@
 // iMessage, WhatsApp or WeChat (supabase/functions/_shared/start.js, bundled from src/server/start-entry.ts).
 // Pure functions and lists; the tests call them directly. A place abroad is read with the plan engine's own reader of
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
-import { eitherScript, simp } from "../zhFold";
+import { eitherScript, simp, simpPlace } from "../zhFold";
 import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
 import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
-import { anyCountry, cityAlias, cityAliasAt, cityAliasIn, cityWhole, cityZh, countryInOtherWords, countryNamed, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
+import { anyCountry, cityAlias, cityAliasAt, cityAliasIn, cityWhole, cityZh, countryInOtherWords, countryNamed, countryZhNames, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
 export const STATES: [string, string][] = [["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"], ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"], ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"], ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"], ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"], ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"], ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"], ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"], ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"]];
@@ -186,10 +186,30 @@ const CN_PROVINCE = /^(?:河北|山西|辽宁|吉林|黑龙江|江苏|浙江|安
 const SHARED_ZH = new Set(["安大略"]);
 const ZH_ADMIN = /^(?:[省市区區县縣州郡都府道]|特别行政区|特別行政區|共和国|共和國|王国|王國|中国|中國|[\s,，.·])*$/;
 const titled = (x: string) => x.replace(/(^|[\s-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
+/** The names Taiwan and Hong Kong give places that the mainland names otherwise (雪梨 is 悉尼, Sydney; 杜拜 is 迪拜,
+ *  Dubai; 蒙特婁 is 蒙特利尔, Montréal), as the place fold writes them. Read only where a place is read (farPlace), never
+ *  in what finds a place in a whole line (countryNamed, worldPlaces): some are everyday words too (雪梨 is a pear, 杜林
+ *  a name). Until 2026-12-10 a place written with one started no account. */
+const TW_NAMES: [RegExp, string][] = ([["雪梨", "悉尼"], ["布里斯本", "布里斯班"], ["阿得雷德", "阿德莱德"], ["坎培拉", "堪培拉"],
+  ["杜拜", "迪拜"], ["阿布达比", "阿布扎比"], ["利雅德", "利雅得"], ["巴塞隆纳", "巴塞罗那"], ["伊斯坦堡", "伊斯坦布尔"], ["约翰尼斯堡", "约翰内斯堡"],
+  ["奈洛比", "内罗毕"], ["拉哥斯", "拉各斯"], ["墨西哥市", "墨西哥城"], ["蒙特娄", "蒙特利尔"], ["卡加利", "卡尔加里"], ["爱德蒙顿", "埃德蒙顿"], ["宿雾", "宿务"],
+  ["清奈", "金奈"], ["喀拉蚩", "卡拉奇"], ["可伦坡", "科伦坡"], ["伯明罕", "伯明翰"], ["杜林", "都灵"], ["星加坡", "新加坡"],
+  ["沙乌地(?!阿拉伯)", "沙特阿拉伯"], ["多明尼加(?!共和)", "多米尼加"], ["寮国", "老挝"], ["圣文森(?!特)", "圣文森特和格林纳丁斯"], ["史瓦济兰", "斯威士兰"]] as [string, string][]).map(([t, c]) => [new RegExp(t, "g"), c]);
 /** A place anywhere outside the United States, as typed in the place box or named after "in": "Reykjavik, Iceland",
  *  "Seoul, South Korea", "Japan", "Wuhan", "武汉", "韩国首尔", "法国巴黎". Read by the plan engine's own reader, so what
  *  starts an account here is what the plan is made for. Not a sentence, and never a place that ends in a US state. */
 export function farPlace(v: string): Far | null {
+  const r = farPlaceAs(v);
+  // a place written in Traditional is read in Simplified too (simpPlace): 多倫多 is Toronto and 臺北 Taipei. Until
+  // 2026-12-10 one was read only where the line's fold held its characters, and 299 of 625 places abroad written in
+  // Traditional started no account. What reads as typed stays: only a place the fold makes a known city takes over.
+  if (!CJK.test(v ?? "")) return r;
+  const f = TW_NAMES.reduce((x, [re, cn]) => x.replace(re, cn), simpPlace(v)), g = f === v ? null : farPlaceAs(f);
+  if (!g || CJK.test(g.city)) return r;
+  // a city the typed name read only as its country is the city (墨西哥市 is Mexico City, not Mexico)
+  return !r || CJK.test(r.city) || (r.city === r.state && g.state === r.state && g.city !== g.state) ? g : r;
+}
+function farPlaceAs(v: string): Far | null {
   const four = abroadPlace(v);
   if (four) return { city: four.city, state: four.state, name: four.name };
   // a province's postal code after it is the address's, not a name: "Ottawa, ON K1P 1J1", "Geelong, VIC 3220"
@@ -230,6 +250,10 @@ export function farPlace(v: string): Far | null {
     // 在墨西哥城开餐厅 started no account)
     let rest = own ? s.split(alias![0]).join("") : s;
     for (const a of [...(p.city?.aliases ?? [])].sort((x, y) => y.length - x.length)) if (/[^\x00-\x7f]/.test(a)) rest = rest.split(a).join("");
+    // the country's own Chinese names first, the longest first, as Taiwan and Hong Kong write them too (肯亞, 奈及利亞,
+    // 卡達, 義大利; the registry's row may hold fewer): until 2026-12-10 在肯亞開設奶茶店 was in a city named 肯亞, and
+    // 沙特阿拉伯 lost 沙特 and left 阿拉伯, no place (no account)
+    for (const n of countryZhNames(k.code)) rest = rest.split(n).join("");
     rest = rest.replace(new RegExp(k.names.source, "gi"), "");
     if (region) rest = rest.split(region.said).join("");
     rest = rest.replace(/[\s,，]/g, "");

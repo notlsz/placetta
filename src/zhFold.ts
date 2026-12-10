@@ -9,6 +9,15 @@ const MAP = new Map<string, string>();
 for (let i = 0; i + 1 < PAIRS.length; i += 2) MAP.set(PAIRS[i], PAIRS[i + 1]);
 /** The text with its Traditional characters folded to Simplified, for matching against Simplified words. */
 export const simp = (s: string) => { let out = ""; for (const ch of s) out += MAP.get(ch) ?? ch; return out; };
+/** The characters the names of places abroad hold in Traditional (多倫多, 溫哥華, 臺北, 廣州, 瀋陽, 曼徹斯特), read only
+ *  where a place is read (farPlace, src/plan/line.ts). Many are Japanese too (時, 長, 銀, 愛), so the fold above, which
+ *  reads a whole line, keeps them as typed. Until 2026-12-10 a place abroad written in Traditional was read only where
+ *  the fold above happened to hold its characters, and 在多倫多開設奶茶店 started no account. */
+const PLACE_PAIRS = "納纳盧卢倫伦溫温畢毕銅铜鑼锣環环澀涩銀银陽阳靜静黃黄閔闵長长寧宁崗岗廣广雲云濱滨餘余錦锦慶庆漢汉鄴邺崑昆廈厦鄭郑瀋沈貴贵莊庄無无錫锡烏乌齊齐義义徹彻陸陆愛爱賽赛靈灵衛卫麥麦茲兹歷历橫横齋斋滿满峴岘檳槟晉晋臺台貝贝賈贾讓让熱热萊莱輔辅參参窩窝訥讷凱凯別别聯联時时剛刚幾几韓韩撾挝脫脱緬缅來来敘叙湯汤贊赞韋韦屬属婁娄霧雾";
+const PLACE_MAP = new Map(MAP);
+for (let i = 0; i + 1 < PLACE_PAIRS.length; i += 2) PLACE_MAP.set(PLACE_PAIRS[i], PLACE_PAIRS[i + 1]);
+/** A place's name with its Traditional characters folded to Simplified, for matching against the place names. */
+export const simpPlace = (s: string) => { let out = ""; for (const ch of s) out += PLACE_MAP.get(ch) ?? ch; return out; };
 const TRAD = new Map<string, string>();
 for (const [t, s] of MAP) TRAD.set(s, (TRAD.get(s) ?? "") + t);
 /** A pattern written in Simplified that reads each of its characters in Traditional too, on the text as typed: 洛杉矶

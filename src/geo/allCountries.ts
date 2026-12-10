@@ -267,6 +267,7 @@ const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const dn = (locale: string) => { try { return new Intl.DisplayNames([locale], { type: "region" }); } catch { return null; } };
 
+const OWN_ZH = new Map<string, string[]>();
 let built: { all: AnyCountry[]; names: [string, AnyCountry, RegExp | null][]; regions: Set<string>; extra: [AnyCountry, RegExp][]; any: RegExp } | null = null;
 function build() {
   if (built) return built;
@@ -290,6 +291,7 @@ function build() {
     const c: AnyCountry = { code, en: shown, zh, currency,
       names: new RegExp([theirs ?? "", latin.length || rl.length ? `(?<![a-z])(?:${[...latin, ...rl].sort((a, b) => b.length - a.length).map(esc).join("|")})(?![a-z])` : "", ...[...cjk, ...rc].map(esc)].filter(Boolean).join("|") || "(?!)", "i") };
     all.push(c);
+    OWN_ZH.set(code, [...new Set([zs, zt, ...(ALSO[code] ?? [])].map(plain))].filter(x => /[㐀-鿿]/.test(x)).sort((a, b) => b.length - a.length));
     for (const n of [...set, ...regions]) names.push([n, c, /[a-z]/.test(n) ? new RegExp(`(?<![a-z])${esc(n)}(?![a-z])`) : null]);
     if (theirs) extra.push([c, new RegExp(theirs, "i")]);
   }
@@ -302,6 +304,10 @@ function build() {
 
 /** Every country but the United States. */
 export const allCountries = (): AnyCountry[] => build().all;
+/** A country's own names in Chinese, in both scripts and as Taiwan and Hong Kong write them (CLDR's zh-Hans and
+ *  zh-Hant, and the ones added by hand), the longest first: never a region's or a city's name, which its names pattern
+ *  holds too. */
+export const countryZhNames = (code: string): string[] => (build(), OWN_ZH.get(code) ?? []);
 export const anyCountry = (code: string): AnyCountry | undefined => build().all.find(c => c.code === code);
 /** Names that hold a country's and are somewhere else: New Mexico is a US state, Inner Mongolia a region of China, the
  *  Indian Ocean an ocean, American Samoa a US territory (not Samoa), and New Jersey's own names hold Jersey's (Jersey
