@@ -8892,3 +8892,18 @@ translate them into all 32 languages before anyone visits.
 
 **Rule.** A language is ready when its pages are translated before the first visitor, measured live in several
 languages and scripts, not only the one that was reported.
+
+## 2026-12-10: main went red because a pull request was merged before its slowest check finished
+
+**What happened.** #199 was merged once CI's quick jobs passed, with the app job still running, to beat main moving
+again. The app job then failed on "Arabic reads right to left", main's CI went red, and the server deploy, which waits
+for a green CI, didn't run.
+
+**Why.** The test read the heading at a fixed moment after the switch; on CI's slower machine the Arabic words hadn't
+come back from the stand-in server yet. Merging early turned a slow-machine timing gap into a red main.
+
+**The guards.** `test:locale` waits for the translated heading (up to 10 seconds) before it checks the Spanish and
+Arabic text.
+
+**Rule.** Merge only when every check on the pull request has passed, the app job included; if main moves meanwhile,
+rebase and wait again. A check that reads text the server fills in waits for it, never for a fixed time.
