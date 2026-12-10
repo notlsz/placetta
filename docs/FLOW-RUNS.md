@@ -324,6 +324,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: in Connecticut and Iowa the service decides whether a firm gets the sales tax permit
+
+Connecticut taxes management consulting and "Lobbying or consulting services" by name, Iowa "Investment counseling"
+(Iowa Code 423.2(6)), and neither taxes legal, real estate, translation or tutoring work. A law firm, a realtor, a
+translator or a tutor no longer gets Connecticut's permit; any of the services but a financial advisor no longer gets
+Iowa's. 744 lines in Hartford, New Haven, Stamford, Des Moines and Cedar Rapids: 7 lines change in each Connecticut
+city and 11 in each Iowa city, and only the state's sales tax permit leaves (the withholding steps stay); a consultant
+or an accountant in Connecticut and a financial advisor in Iowa keep it; Boston and Chicago are unchanged.
+
 ### 2026-12-10: a law firm, a consultant or a tutor in Idaho or Wyoming gets no sales tax registration
 
 Idaho (IDAPA 35.01.02.011: the tax "does not apply to the sale of services except as stated in statute or rule") and

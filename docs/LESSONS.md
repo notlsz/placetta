@@ -8106,3 +8106,24 @@ give: lawyers and accountants collect sales tax on photocopying and fax (OAC 710
 **Rules.**
 - A state is kept only for a reason its own rule or revenue department gives. "The page doesn't settle it" sends you
   to the rule and the department's guidance, and is never written as the reason.
+
+## 2026-12-10: a law firm in Connecticut or Iowa was told to get a sales tax permit
+
+**What happened.** A law firm, a realtor, a translator or a tutor in Hartford, New Haven or Stamford was told to get
+Connecticut's sales and use tax permit, and the same firms plus a consultant, an accountant or a tax preparer in Des
+Moines or Cedar Rapids Iowa's sales tax permit. 7 of 744 test lines in each Connecticut city, 11 in each Iowa city.
+
+**Why.** Both states were kept whole because each taxes one of these services by name: Connecticut "Business analysis,
+management, management consulting" and "Lobbying or consulting services", Iowa "Investment counseling" (Iowa Code
+423.2(6)). One taxed service kept the permit for every service in the state, though neither taxes legal, real estate,
+translation or tutoring work, and Iowa taxes services "only when specified by Iowa law".
+
+**The fix.** The service decides in those two states: untaxedNeeds (src/plan/preview.ts) also says whether
+Connecticut and Iowa tax it, and ct-drs-sales and ia-sales leave the plan when they don't (UNTAXED_BY_SERVICE,
+src/forms/registry.ts). A consultant, an accountant, a tax preparer or a financial advisor keeps Connecticut's permit
+(tax preparation was taxed by SN 91(17), and its word on investment advice is archived), a financial advisor Iowa's;
+the withholding steps stay.
+
+**Rules.**
+- A state that taxes one of a group of services is split by service, not kept whole for all of them.
+
