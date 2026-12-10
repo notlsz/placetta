@@ -2470,6 +2470,44 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("food plants abroad: a furniture factory, an auto parts or clothing wholesaler and a dog biscuit plant handle no food", NOT_FOOD, w => (!dealsInFood(w, segmentOf(w)) && !kindOf(w).food) || `${w}: ${segmentOf(w)}, ${kindOf(w).activity}`);
 }
 
+// 2026-12-10 (bug hunt): a first line written in another language Placetta speaks read as no place unless its city was
+// one the place box suggests. "Panadería en Houston, TX" started an account and "Panadería en Pasadena, TX" didn't;
+// "Restaurante en Madrid, España", "Bäckerei in Berlin, Deutschland", "Kafe di Jakarta, Indonesia", "Mgahawa Nairobi,
+// Kenya" and "Coffee shop, Jaipur" got nothing (16 of 48 such lines read), and "Pastelería en Miami Beach, FL" became a
+// "Pastelería en Beach" in Miami.
+{
+  const START: [string, string, string][] = [
+    ["Panadería en Pasadena, TX", "Panadería", "Pasadena, TX"], ["Taquería en Santa Ana, CA", "Taquería", "Santa Ana, CA"], ["Abrir una panadería en Los Ángeles, CA", "Panadería", "Los Ángeles, CA"],
+    ["Salón de belleza en El Paso, TX", "Salón de belleza", "El Paso, TX"], ["Bodega en el Bronx, NY", "Bodega", "Bronx, NY"], ["Pastelería en Miami Beach, FL", "Pastelería", "Miami Beach, FL"],
+    ["Restaurant à Paris, TX", "Restaurant", "Paris, TX"], ["Loja de roupas em Newark, NJ", "Loja de roupas", "Newark, NJ"], ["Tiệm nail ở Garden Grove, CA", "Tiệm nail", "Garden Grove, CA"],
+    ["Panadería en Lima, Perú", "Panadería", "Lima, Peru"], ["Restaurante en Madrid, España", "Restaurante", "Madrid, Spain"], ["Restaurante en Ciudad de México, México", "Restaurante", "Mexico City, Mexico"],
+    ["Tienda de ropa en Buenos Aires, Argentina", "Tienda de ropa", "Buenos Aires, Argentina"], ["Cafetería en Bogotá, Colombia", "Cafetería", "Bogotá, Colombia"],
+    ["Boulangerie à Montréal, Canada", "Boulangerie", "Montréal, Canada"], ["Salon de coiffure à Abidjan, Côte d'Ivoire", "Salon de coiffure", "Abidjan, Côte d'Ivoire"],
+    ["Padaria em São Paulo, Brasil", "Padaria", "São Paulo, Brazil"], ["Padaria no Rio de Janeiro, Brasil", "Padaria", "Rio de Janeiro, Brazil"], ["Restaurante em Lisboa, Portugal", "Restaurante", "Lisbon, Portugal"],
+    ["Ristorante in Milano, Italia", "Ristorante", "Milan, Italy"], ["Pizzeria a Roma, Italia", "Pizzeria", "Rome, Italy"], ["Bäckerei in Berlin, Deutschland", "Bäckerei", "Berlin, Germany"],
+    ["Restaurant in Wien, Österreich", "Restaurant", "Vienna, Austria"], ["Bakkerij in Amsterdam, Nederland", "Bakkerij", "Amsterdam, Netherlands"], ["Restaurant te Rotterdam, Nederland", "Restaurant", "Rotterdam, Netherlands"],
+    ["Kafé i Stockholm, Sverige", "Kafé", "Stockholm, Sweden"], ["Bageri i København, Danmark", "Bageri", "Copenhagen, Denmark"], ["Ravintola Helsinki, Suomi", "Ravintola", "Helsinki, Finland"],
+    ["Quán cà phê tại Hà Nội, Việt Nam", "Quán cà phê", "Hanoi, Vietnam"], ["Nhà hàng ở Sài Gòn, Việt Nam", "Nhà hàng", "Ho Chi Minh City, Vietnam"], ["Kafe di Jakarta, Indonesia", "Kafe", "Jakarta, Indonesia"],
+    ["Restoran di Kuala Lumpur, Malaysia", "Restoran", "Kuala Lumpur, Malaysia"], ["Panaderya sa Manila, Pilipinas", "Panaderya", "Manila, Philippines"], ["Lokanta İstanbul, Türkiye", "Lokanta", "Istanbul, Türkiye"],
+    ["Mgahawa Nairobi, Kenya", "Mgahawa", "Nairobi, Kenya"], ["Mgahawa katika Dar es Salaam, Tanzania", "Mgahawa", "Dar es Salaam, Tanzania"], ["Gidan abinci a Kano, Nigeria", "Gidan abinci", "Kano, Nigeria"],
+    ["Coffee shop, Jaipur", "Coffee shop", "Jaipur, India"]];
+  // lines in English whose words only look like those: a name with "en", "a" or "di" in it, a place inside a sentence,
+  // and a country alone after a comma, read as they did
+  const SAME: [string, string | null][] = [["Una Pizza Napoletana in New York, NY", "Una Pizza Napoletana | New York, NY"], ["Studio A Dallas, TX", "Studio A | Dallas, TX"],
+    ["Casa en el Mar restaurant in Miami, FL", "Casa en el Mar restaurant | Miami, FL"], ["Pizzeria di Napoli in Brooklyn, NY", "Pizzeria di Napoli | Brooklyn, NY"], ["Café au lait shop, Boston, MA", "Café au lait shop | Boston, MA"],
+    ["Pain au chocolat bakery in Austin, TX", "Pain au chocolat bakery | Austin, TX"], ["Café chez Maurice in Lyon, France", "Café chez Maurice | Lyon, France"],
+    ["A dumpling restaurant with a full kitchen, Paris, France", "Dumpling restaurant with a full kitchen | Paris, France"], ["A tea shop (our company is a Delaware LLC), Lima, Peru", "Milk tea | Lima, Peru"],
+    ["Deli, Jordan", null], ["Pet grooming, Jersey", null], ["Turkey sandwich shop, Turkey", null], ["Bakery, Reading", null], ["Gift shop, Male", null], ["Restaurante en Maurice", null]];
+  forEvery("first line: a business and its place written in Spanish, Portuguese, French, Italian, German, Dutch, Nordic, Finnish, Vietnamese, Indonesian, Malay, Filipino, Turkish, Swahili or Hausa starts an account there, named in its own words", START, ([t, what, where]) => {
+    const r = readStart(t);
+    return (!!r && r.what === what && r.where === where) || `${t}: ${r ? `${r.what} | ${r.where}` : "not read"}`;
+  });
+  forEvery("first line: an English line whose words only look like another language's (Una Pizza, Casa en el Mar, Pizzeria di Napoli, a full kitchen, Paris) or ends in a country alone reads as it did", SAME, ([t, want]) => {
+    const r = readStart(t), got = r ? `${r.what} | ${r.where}` : null;
+    return got === want || `${t}: ${got ?? "not read"}`;
+  });
+}
+
 // 2026-12-10 (bug hunt): the food test read English, Chinese, Spanish, French, Italian, German and a few Japanese and
 // Korean words. A padaria in Newark, a nhà hàng in Houston, a restoran in Jakarta, a ravintola, a ресторан, a مطعم, a ढाबा,
 // a ร้านอาหาร, a パン屋 or a 커피숍 got no food step (17 of 128 such words were food places, 57 of 384 plans had a food

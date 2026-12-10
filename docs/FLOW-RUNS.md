@@ -346,6 +346,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a first line in another language starts an account where it says
+
+Run for 48 first lines written in 16 of the languages Placetta speaks, and 52 more beside them: 16 of the 48 read,
+because a place was read only after the English "in" or "at" or by a box city's name ("Panadería en Houston, TX" read,
+"Panadería en Pasadena, TX" didn't), and countries only by their English and Chinese names ("Madrid, España" was no
+place). Now the word for "in" in those languages marks the place and ends the business, a city before its country or
+after a comma reads with no such word, and a country reads in those languages or its own (src/plan/line.ts,
+`countryInOtherWords` in src/geo/allCountries.ts). Measured: 47 of the 48 read and 45 of 46 places are right ("Kafe
+İstanbul'da", with the place as a Turkish suffix, still doesn't). 744 kinds of business at nine places, four ways each
+(26,784 lines), read exactly as before except "X, Jaipur" and "X, Tokyo", which now read as "X in Jaipur" does.
+Tested: the 18 suites, `test:lessons` (two new properties, 38 lines that all fail before and 15 controls), the
+prevention cases (22) and the jurisdiction sweep (483 places, 5,313 plans).
+
 ### 2026-12-10: a food place named in any language Placetta speaks gets the food steps, its kind and its chip
 
 Run for 128 food places named in 25 of the languages Placetta speaks (restaurants, cafés, tea houses, bakeries, sweet

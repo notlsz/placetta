@@ -8368,6 +8368,32 @@ countries, a city it reads alone or the capital that waits and why.
   country is added, its capital and biggest cities come with it.
 - A Chinese city name that holds its country's name plus a suffix (危地马拉城) is left out: the reader strips the
   country and keeps the suffix (城) as the city.
+## 2026-12-10: "Panadería en Pasadena, TX" and "Restaurante en Madrid, España" started no account
+
+**What happened.** A first line written in another language Placetta speaks read as no place unless its city was one
+the place box suggests. "Panadería en Houston, TX" started an account; "Panadería en Pasadena, TX", "Taquería en Santa
+Ana, CA", "Restaurante en Madrid, España", "Bäckerei in Berlin, Deutschland", "Kafe di Jakarta, Indonesia", "Mgahawa
+Nairobi, Kenya" and "Coffee shop, Jaipur" got nothing. Of 48 such lines, 16 read, and "Pastelería en Miami Beach, FL"
+became a "Pastelería en Beach" in Miami. The site speaks 35 languages, so a person who reads it in Spanish types in
+Spanish.
+
+**Why.** The place reader looked for a place after the English "in" or "at", or after a comma, and the country reader
+knew countries by their English and Chinese names. A line with a box city ("Houston") read only because the city's
+name was found anywhere in it, which hid the gap from every test written with those cities.
+
+**The fix.** The place reader also reads a place after the word for "in" or "at" in the other Latin-letter languages
+Placetta speaks, the last one first and only where what follows is a place written as names ("Rio de Janeiro", not "a
+full kitchen, Paris"), and the business is what comes before that word. A city the reader knows before its country
+with no such word, or after the last comma, reads too. A country written in those languages or its own ("España",
+"Österreich", "Pilipinas") reads after its city (`countryInOtherWords`, built from the runtime's own country names).
+"Hà Nội" and "Sài Gòn" read as Hanoi and Ho Chi Minh City; "tienda", "loja", "salón" and the like name a business.
+
+**Rules.**
+- A reader of what people type is tested with lines in every language the site speaks, with places the box doesn't
+  suggest: a box city found anywhere in the line hides whether the line was read.
+- A word in another language that could be part of an English name ("en", "a", "di", "i") marks a place only where
+  what follows it reads as one; its English neighbours are checked to read as before.
+
 ## 2026-12-10: a padaria, a nhà hàng, a restoran and a パン屋 got no food step, and an English "bake shop" none either
 
 **What happened.** Placetta speaks 35 languages, and the food test read about eight of them. A padaria in Newark, a
