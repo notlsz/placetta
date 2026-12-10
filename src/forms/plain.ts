@@ -219,7 +219,7 @@ export const PLAIN: Record<string, Bi> = {
 
   /* Colorado and Denver */
   "co-tax": B("Lets you charge sales tax in Colorado and withhold tax from wages.", "让您可以在科罗拉多州收取销售税并预扣工资税。"),
-  "den-tax": B("Denver collects its own sales tax, so you register with the city too. Free.", "丹佛自行征收销售税，所以还要向市政府登记，免费。"),
+  "den-tax": B("Denver's own sales tax, and its $4 a month tax on each owner and worker (OPT), which every business there registers for. Free to register.", "丹佛自己的销售税，以及按每位业主和员工每月 4 美元征收的职业特权税（OPT），当地每家企业都须登记。登记免费。"),
   "den-zoning": B("Denver's zoning approval for your use. The food license won't issue without it.", "丹佛对您经营用途的分区批准。没有它食品执照不会发放。"),
   "den-plan-review": B("Denver's health department reviews a food place before it opens.", "丹佛卫生部门在餐饮场所开业前进行审查。"),
   "den-food-license": B("The license that lets a food place open in Denver, after the city's inspections.", "丹佛餐饮场所开业必须的执照，市政府检查通过后发放。"),
