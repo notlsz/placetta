@@ -5076,6 +5076,65 @@ forEvery("documents: an employer registration is about staff, the employer ident
     w => { const r = readStart(`${w} in Houston, TX`); return !r || `${w} in Houston, TX: starts an account as "${r.what}"`; });
 }
 
+// 2026-12-10 (bug hunt): a Spanish firm named for its trade before a name of its own planned unlike its English twin:
+// "Electricidad García", "Seguros López", "Abogados García", "Contadores López", "Limpieza Hernández" and "Transportes
+// Ruiz" started no account, "Uñas García" got no establishment licence, "Vinos y Licores García" no alcohol permit,
+// "Mecánica García" no repair registration, "Préstamos", "Grúas", "Óptica" and "Viajes" firms no licence step, and
+// "Servicios de Impuestos García" Texas's and California's sales tax permit. 264 of 432 such lines planned unlike
+// their twin. (A Tortillería plans a food handler step a "Tortilla shop" doesn't: a gap of the twin's, left out here.)
+{
+  const appsOf = (w: string, at: string) => previewPlan(w, at).apps.map(a => a.official ?? a.id).sort().join(",");
+  const TWINS: [string, string][] = [
+    ["Plomería", "Plumber"], ["Electricidad", "Electrician"], ["Electricistas", "Electrician"], ["Construcciones", "Construction company"],
+    ["Constructora", "Construction company"], ["Remodelaciones", "Remodeling company"], ["Pintores", "Painting contractor"],
+    ["Techos", "Roofing contractor"], ["Techados", "Roofing contractor"], ["Aire Acondicionado", "HVAC contractor"],
+    ["Calefacción y Aire", "HVAC contractor"], ["Carpintería", "Carpentry contractor"], ["Concreto", "Concrete contractor"], ["Cercas", "Fence contractor"],
+    ["Soldadura", "Welding contractor"], ["Seguros", "Insurance agency"], ["Agencia de Seguros", "Insurance agency"],
+    ["Bienes Raíces", "Real estate brokerage"], ["Inmobiliaria", "Real estate brokerage"], ["Uñas", "Nail salon"], ["Salón de Uñas", "Nail salon"],
+    ["Licorería", "Liquor store"], ["Vinos y Licores", "Liquor store"], ["Farmacia", "Pharmacy"], ["Agencia de Viajes", "Travel agency"],
+    ["Viajes", "Travel agency"], ["Taller Mecánico", "Auto repair shop"], ["Mecánica", "Auto repair shop"], ["Llantera", "Tire shop"],
+    ["Hojalatería y Pintura", "Auto body shop"], ["Abogados", "Law firm"], ["Bufete", "Law firm"], ["Despacho de Abogados", "Law firm"],
+    ["Contadores", "Accounting firm"], ["Contabilidad", "Accounting firm"], ["Servicios de Impuestos", "Tax preparation service"],
+    ["Peluquería", "Hair salon"], ["Barbería", "Barber shop"], ["Estética", "Hair salon"], ["Salón de Belleza", "Beauty salon"], ["Panadería", "Bakery"],
+    ["Taquería", "Taqueria"], ["Pupusería", "Restaurant"], ["Paletería", "Ice cream shop"], ["Mudanzas", "Moving company"],
+    ["Jardinería", "Landscaping company"], ["Limpieza", "Cleaning company"], ["Servicios de Limpieza", "Cleaning company"], ["Lavandería", "Laundromat"],
+    ["Tintorería", "Dry cleaner"], ["Joyería", "Jewelry store"], ["Mueblería", "Furniture store"], ["Ferretería", "Hardware store"],
+    ["Zapatería", "Shoe store"], ["Florería", "Florist"], ["Floristería", "Florist"], ["Papelería", "Stationery store"], ["Guardería", "Daycare"],
+    ["Envíos de Dinero", "Money transmitter"], ["Casa de Cambio", "Currency exchange"], ["Préstamos", "Mortgage broker"], ["Grúas", "Towing company"],
+    ["Transportes", "Trucking company"], ["Fletes", "Trucking company"], ["Clínica Dental", "Dental office"], ["Dentista", "Dentist"],
+    ["Clínica Médica", "Medical clinic"], ["Veterinaria", "Veterinary clinic"], ["Óptica", "Optical store"], ["Funeraria", "Funeral home"],
+    ["Seguridad Privada", "Security company"]];
+  const twinApps = new Map<string, string>(), twinOf = (t: string, at: string) => twinApps.get(`${t}|${at}`) ?? (twinApps.set(`${t}|${at}`, appsOf(t, at)), twinApps.get(`${t}|${at}`)!);
+  const NAMED: [string, string, string][] = TWINS.flatMap(([word, twin]) => ["García", "López Hermanos"].flatMap(n =>
+    ["Houston, TX", "Los Angeles, CA", "Chicago, IL"].map(at => [`${word} ${n}`, twin, at] as [string, string, string])));
+  forEvery("Spanish names: a firm named for its trade before a name of its own (Electricidad García, Seguros López Hermanos, Abogados García, Contadores García, Uñas García, Vinos y Licores García, Mecánica García, Préstamos García, Grúas García, Óptica García, Servicios de Impuestos García, Limpieza García, Transportes García, Ferretería García) starts an account and plans every step as its English twin (Electrician, Insurance agency, Law firm, Accounting firm, Nail salon, Liquor store, Auto repair shop, Mortgage broker, Towing company, Optical store, Tax preparation service, Cleaning company, Trucking company, Hardware store) in Houston, Los Angeles and Chicago", NAMED, ([w, twin, at]) => {
+    const wrong = [!readStart(`${w} en ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`];
+    const A = appsOf(w, at).split(","), B = twinOf(twin, at).split(",");
+    if (A.join() !== B.join()) wrong.push(`steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`);
+    return !wrong.filter(Boolean).length || `${w} en ${at}: ${wrong.filter(Boolean).join("; ")}`;
+  });
+  // the same words naming another thing stay as they read: some tortillas, a library's loans, a crane, a dog groomer,
+  // cosmetic surgery, cleaning products, a machine shop, an optics lab, a sales tax, a liqueur maker, a garden store,
+  // a school or a course, software for lawyers or accountants
+  const NOT_FIRMS = ["Unas tortillas", "Unas tortillas García", "Préstamos de libros", "Préstamos de herramientas García", "Grúas industriales",
+    "Grúas torre García", "Grúas para construcción", "Estética canina", "Estética canina García", "Cirugía estética", "Productos de limpieza",
+    "Tienda de productos de limpieza", "Limpieza facial García", "Mecánica industrial García", "Mecánica de precisión", "Óptica industrial",
+    "Impuestos sobre ventas", "Licores artesanales García", "Tienda de jardinería", "Artículos de jardinería", "Cursos de jardinería",
+    "Libros de contabilidad", "Software de contabilidad", "Escuela de mecánica", "Curso de uñas", "Escuela de estética", "Marketing para abogados",
+    "Software para abogados", "Concreto premezclado García", "Transportes públicos", "Tienda de aire acondicionado", "Venta de aire acondicionado"];
+  const FIRM_KINDS = new Set(["nails", "salon", "liquor", "autoRepair", "legal", "accounting", "cleaning", "landscaping", "laundromat", "drycleaning",
+    "insurance", "lending", "towing", "optician", "taxPreparer", "travelAgency", "contractor"]);
+  forEvery("Spanish names: the same words naming another thing (Unas tortillas, Préstamos de libros, Grúas industriales, Estética canina, Cirugía estética, Productos de limpieza, Mecánica industrial, Óptica industrial, Impuestos sobre ventas, Tienda de jardinería, Libros de contabilidad, Marketing para abogados) read no firm's kind and no licensed trade", NOT_FIRMS, w => {
+    const k = kindOf(w).key, t = tradesOf(w), wrong = [FIRM_KINDS.has(k) && `kind ${k}`, t.length && `trades ${t.join("+")}`].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  const NO_START = ["Unas tortillas", "Préstamos de libros", "Grúas industriales", "Mecánica de precisión", "Impuestos sobre ventas", "Productos de limpieza",
+    "Transportes públicos", "Contadores de agua García", "Necesito abogados", "Limpieza", "Transportes"];
+  forEvery("Spanish names: some tortillas, a book loan, a crane, a machine shop's work, a sales tax, cleaning products, public transport, water meters, a need for lawyers, or cleaning or transport alone starts no account in Houston, TX", NO_START,
+    w => { const r = readStart(`${w} en Houston, TX`); return !r || `${w} en Houston, TX: starts an account as "${r.what}"`; });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

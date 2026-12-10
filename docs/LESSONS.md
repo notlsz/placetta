@@ -10913,3 +10913,49 @@ accountant or a band's tours starts no account" (9 lines).
   for, and the cut line is never passed to another reader.
 - A word read on a line with its place ("in Houston, TX") is tested with the place there, or the place is taken off
   first; an end anchor (`$`) written for the bare name fails on the whole line.
+
+## 2026-12-10: "Seguros García" and "Abogados García" planned unlike "Insurance agency" and "Law firm"
+
+**What happened.** A bug hunt planned 72 Spanish firm names next to their English twins, in Houston, Los Angeles and
+Chicago, each with a name after the trade ("Electricidad García", "Seguros López Hermanos"): 264 of 432 lines planned
+unlike their twin. 41 of the 72 names started no account at all, among them "Electricidad García", "Seguros García",
+"Abogados García", "Contadores García", "Uñas García", "Vinos y Licores García", "Mecánica García", "Limpieza García",
+"Transportes García" and "Ferretería García". Of those that started one, "Agencia de Seguros García" got no insurance
+licence step and "Lavandería García" went on the SS-4 as a shop. The plans differed too: "Seguros García" in Los Angeles
+had California's seller's permit, which "Insurance agency" doesn't get, "Servicios de Impuestos García" Texas's and
+California's sales tax permits, "Uñas García" no cosmetology establishment licence and "Vinos y Licores García" no
+alcohol permit.
+
+**Why.** The trades' Spanish words (src/forms/trades.ts, ABROAD) had the trade's own noun ("electricista", "agencia de
+viajes") but not the firm's name for its work, which in Spanish comes first and names the trade by what it does
+("Electricidad", "Seguros", "Viajes", "Grúas"). The kind readers had the same gap ("Uñas" is careFold's "unas", Spanish
+for "some", so the nail words read "uñas" only after "salón de"), and the line reader (src/plan/line.ts) read a trade's
+words on the line's last four words, where a long Spanish name ("Calefacción y Aire López Hermanos") puts the name, and
+its Spanish shop nouns stopped at tienda, taller and lavandería.
+
+**The fix.** ABROAD reads, at the start of the line, the contractor's words (electricidad, construcciones,
+remodelaciones, pintores, techos, cercas, concreto, soldadura, carpintería, aire acondicionado) and "servicios de
+pintura" and the like anywhere, and new rows for insurance (seguros first, agencia de seguros, aseguranza; not "Viajes
+Seguros"), lending (préstamos, hipotecas; not a loan of books or tools), towing (grúas; not industrial or tower cranes),
+opticians (óptica; not industrial optics) and tax preparers (servicios or preparación de impuestos; not "impuestos sobre
+ventas"), and "Viajes" first for travel. `UNAS` (src/forms/sectors.ts) reads "Uñas" first with its tilde, a salon and a
+nail kind; "Estética" first is a beauty salon (not dental, médica, automotriz or canina); "Mecánica" or "Mecánico" first
+is a repair shop (not industrial or de precisión); `LIQUOR_STORES` reads "Licores" or "Vinos y Licores" first. The
+service kinds (src/plan/prefill.ts) read abogados, bufete, contadores, contabilidad, limpieza, jardinería, lavandería
+and tintorería, and the sales tax readers (src/plan/preview.ts) read Spanish tax preparers as untaxed and "Seguros"
+first as an agency that sells no goods in California. The line reader takes ferretería, joyería, zapatería, florería,
+papelería, mueblería, tintorería, llantera and three more as shops, a Spanish service firm first with a name after it
+(`FIRST_ES`), and a Spanish trade first on the whole line (`TRADE_FIRST_ES`).
+
+**The guard.** `test:lessons` "Spanish names: a firm named for its trade before a name of its own (Electricidad García,
+...) starts an account and plans every step as its English twin ..." (426 lines; the full sorted list of steps; it fails
+on the code before), "Spanish names: the same words naming another thing (Unas tortillas, Préstamos de libros, Grúas
+industriales, ...) read no firm's kind and no licensed trade" (32 lines) and "Spanish names: some tortillas, a book
+loan, a crane, ... starts no account" (11 lines).
+
+**Rules.**
+- A trade's words in another language include the name a firm gives itself there, not only the trade's noun. In
+  Spanish that name comes first and names the work ("Seguros", "Grúas"), so it is read at the start of the line.
+- A word that folding turns into another word ("uñas" into "unas", "some") is read on the line as written.
+- A reader that looks at a line's last words misses a name that comes first; a language that puts the trade first is
+  read from the start too.

@@ -490,6 +490,23 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: Spanish firm names, trade first
+
+Run for 72 Spanish firm names with "García" or "López Hermanos" after them in Houston, Los Angeles and Chicago (432
+lines), each against its English twin ("Seguros García" and "Insurance agency", "Abogados García" and "Law firm", "Uñas
+García" and "Nail salon", "Grúas García" and "Towing company", "Ferretería García" and "Hardware store"), comparing the
+account, the kind, the licensed trades and the full sorted list of the plan's steps. 264 of the 432 differed from their
+twin and 41 of the 72 names started no account; now 6 differ, all "Tortillería", which plans a food handler step that
+"Tortilla shop" doesn't (the twin's gap, not fixed here). The bare words (216 lines) went from 132 to 24 wrong:
+"Abogados", "Contadores", "Contabilidad", "Jardinería", "Limpieza", "Transportes" and "Fletes" alone start no account,
+as "Lawyers", "Accounting" and "Cleaning" alone don't. Of 44 lines whose words name another thing ("Unas tortillas",
+"Préstamos de libros", "Grúas industriales", "Estética canina", "Cirugía estética", "Productos de limpieza", "Mecánica
+de precisión", "Impuestos sobre ventas", "Marketing para abogados"), all read as before except "Viajes Seguros", now a
+travel agency, and "Contadores de agua García" (water meters), whose kind reads as accounting since servedOut cuts it to
+"Contadores"; it starts no account, and the sales tax readers already read it so. None of the 7,080 probe lines or the
+680 lines of English firm names moved. Not fixed: "Unas" typed without its tilde; "Vinos García"; Portuguese and French
+firm names.
+
 ### 2026-12-10: more firms named for their trade, checked step by step
 
 Run for 39 trade words after 3 names in Houston, Sacramento and Chicago (351 lines), each against its twin ("Smith

@@ -48,9 +48,13 @@ export const NAIL_WORDS = new RegExp([
  *  cabeleireiro, a salon de coiffure, an institut de beauté, a parrucchiere, a Friseur, a kapper, a frisør, a kampaamo,
  *  a парикмахерская, a салон красоты, a kuaför, a صالون تجميل, a ब्यूटी पार्लर, a ร้านเสริมสวย, a salon tóc, a salon
  *  kecantikan, a saluni, a የውበት ሳሎን, a 美容室, a 미용실, a 发廊. Until 2026-12-10 only English and Chinese. */
+/** A nail salon named "Uñas" before a name of its own ("Uñas García", "Uñas y Spa Lupita"), read on the line as
+ *  written, with its tilde: careFold reads it as "unas", Spanish for "some" ("Unas tortillas"). Until 2026-12-10 "Uñas
+ *  García" got no establishment licence, where "Nail salon" got one. */
+export const UNAS = /^\s*uñas(?![\p{L}\p{N}])/iu;
 export const BEAUTY_WORDS = new RegExp([
   String.raw`\b(?:hair|beauty) (?:salon|studio|parlou?r|bar|lounge)s?\b|\bhair ?stylists?\b|\bhairdress\w*|\besthetician\w*|\bblow ?dry bars?\b|\bhair braiding\b|\bbraiding (?:salon|shop|studio)s?\b|\b(?:lash|brow|waxing) (?:studio|bar|salon|lounge|center)s?\b`,
-  String.raw`|\bpeluquerias?\b|\bsalon(?:es)? de belleza\b|\bcentros? de estetica\b|\bestilistas?\b|\bsalao de beleza\b|\bsaloes de beleza\b|\bcabeleireir\w*|\bsalons? de coiffure\b|\bcoiffeu(?:r|rs|se|ses)\b|\bcoiffure\b|\binstituts? de beaute\b|\bsalons? de beaute\b|\bestheticienne\w*|\bbars? a (?:sourcils|cils)\b|\bextensions? de cils\b|\b(?:estudios?|salon(?:es)?|studios?|centros?) de (?:cejas|pestanas|sobrancelhas|cilios)\b`,
+  String.raw`|\bpeluquerias?\b|\bsalon(?:es)? de belleza\b|\b(?:centros?|salon(?:es)?) de estetica\b|^esteticas?\b(?! (?:dental|medica|automotriz|de autos|canina|felina|de mascotas|veterinaria))|\bestilistas?\b|\bsalao de beleza\b|\bsaloes de beleza\b|\bcabeleireir\w*|\bsalons? de coiffure\b|\bcoiffeu(?:r|rs|se|ses)\b|\bcoiffure\b|\binstituts? de beaute\b|\bsalons? de beaute\b|\bestheticienne\w*|\bbars? a (?:sourcils|cils)\b|\bextensions? de cils\b|\b(?:estudios?|salon(?:es)?|studios?|centros?) de (?:cejas|pestanas|sobrancelhas|cilios)\b`,
   String.raw`|\bparrucchier[eia]\b|\bsaloni? di bellezza\b|\bcentr[oi] estetic[oi]\b|\bestetista\b|\bfriseur\w*|\bkosmetik(?:studio|salon)\w*|\bschonheitssalon\w*|\bhaarstudio\w*|\bkapper\w*|\bkapsalon\w*|\bschoonheidssalon\w*`,
   String.raw`|\bfrisor\w*|\bskonhedssalon\w*|\bskjonnhetssalong\w*|\bskonhetssalong\w*|\bharsalong\w*|\bkampaamo\w*|\bkauneushoitola\w*|\bkauneussalon\w*`,
   String.raw`|парикмахер|салона? красоты|бьюти|(?<![а-яё])косметолог|\bkuafor\w*|\bguzellik (?:salonu|merkezi)\b|صالون تجميل|صالون (?:ال)?شعر|مركز تجميل|كوافير|صالون (?:نسائي|سيدات)`,
@@ -76,7 +80,7 @@ const FOR_PETS = /\b(?:pets?|dogs?|doggy|doggie|pupp(?:y|ies)|canine|feline|anim
 export const careSalon = (what: string): boolean => {
   const f = careFold(what);
   if (NOT_CARE.test(f) || FOR_PETS.test(f)) return false;
-  return BARBER_WORDS.test(f) || NAIL_WORDS.test(f) || BEAUTY_WORDS.test(f) || BARE_SALON.test((what || "").toLowerCase());
+  return BARBER_WORDS.test(f) || NAIL_WORDS.test(f) || UNAS.test(what || "") || BEAUTY_WORDS.test(f) || BARE_SALON.test((what || "").toLowerCase());
 };
 /** A shop paid to repair, service or paint other people's cars, in any language Placetta speaks: the state's repair
  *  dealer or shop registration (`autoRepair`, src/forms/sectorForms.ts). Read on careFold's line, so a Kfz-Werkstätte,
@@ -95,6 +99,9 @@ export const AUTO_WORDS = new RegExp([
   "|" + firmNamed(String.raw`automotive|auto ?(?:care|clinic|works|tech)|(?<!\b(?:power|electric|electrical|data|signal|radio|disease|wireless|fiber|fibre|heat|sound)\s)transmissions?|mufflers?|brakes? (?:&|and) (?:mufflers?|alignment|tires?)|mufflers? (?:&|and) brakes?|tires? (?:&|and) (?:auto(?:motive)?|brakes?|service)`),
   // Spanish and Portuguese
   String.raw`|\btaller(?:es)? (?:mecanicos?|automotri(?:z|ces)|de (?:autos|coches|carros|automoviles|vehiculos|mecanica|hojalateria|chapa|carroceria|enderezado|reparacion de (?:autos|coches|carros|automoviles|vehiculos)))\b|\breparacion(?:es)? de (?:autos|coches|carros|automoviles|vehiculos)\b|\bmecanica (?:automotriz|automotora|de (?:autos|coches|carros|automoviles))\b|\bmecanicos? (?:automotri(?:z|ces)|de (?:autos|coches|carros))\b|\bhojalateria y pintura\b|\bchapa y pintura\b|\bservicio automotriz\b`,
+  // and a shop named "Mecánica" or "Mecánico" before a name of its own ("Mecánica García"), as "Mechanic" names one in
+  // English: until 2026-12-10 it got no repair registration; a mecánica industrial or de precisión repairs no cars
+  String.raw`|^mecanic[oa]s?\b(?! (?:industrial(?:es)?|de precision|cuantica|clasica|de suelos|de fluidos|de bicicletas|de motos|dental))`,
   String.raw`|\boficinas? (?:mecanicas?|automotivas?|de (?:carros|automoveis|veiculos|funilaria|lanternagem))\b|\bfunilaria\w*|\blanternagem\b|\bmecanica (?:automotiva|de automoveis)\b|\breparacao (?:automovel|auto|de automoveis)\b`,
   // French, Italian, German and Dutch
   String.raw`|\bgarages? (?:automobiles?|autos?|mecaniques?)\b|\bgaragistes?\b|\bcarrosser(?:ie|ies|ier|iers)\b|\breparations? (?:automobiles?|autos?|de voitures?)\b|\bmecanique (?:automobiles?|autos?)\b`,

@@ -34,7 +34,7 @@ const ABROAD: Partial<Record<TradeKey, RegExp>> = {
   childCare: /\b(?:guarderias?|escuelas? infantil(?:es)?|ecoles? maternelles?|estancias? infantil(?:es)?|jardin(?:es)? (?:de ninos|infantil(?:es)?)|creches?|garderies?|asil[oi] nido|kinderkrippen?|kindertagesst\w*|kinderg(?:a|ae)rten)\b|保育園|保育所|幼稚園|託児所|어린이집|유치원/,
   massage: /\b(?:masajes?|massages|massag(?:en|epraxis|estudio|estudio|esalon|esalong|eklinik|einstitut|epraktijk|ist(?:a|as|in|en|e)?)|massaggi|massagens?|centro de masajes|massasje\w*|hieron\w*|hieroja\w*|masaj\w*|mat[- ]?xa|(?:panti |rumah |spa )?pijat|masahe|hilot|masaji|tausa)\b|マッサージ|指圧|마사지|(?<![а-я])массаж|مساج|تدليك|(?<![ऀ-ൿ])(?:मसाज|मालिश|মাসাজ|ম্যাসাজ|મસાજ|માલિશ|மசாஜ்|మసాజ్|ಮಸಾಜ್|മസാജ്)(?![ऀ-ൿ])|ร้านนวด|นวดแผนไทย|นวดไทย|นวดเท้า|นวดน้ำมัน|นวดสปา|สปานวด|ማሳጅ/,
   tattoo: /\b(?:tatuajes?|tatouages?|tatoueurs?|tatuaggi|tatuagens?|tatuadores?|tattoo(?:studio|stube|studios|salon|salong|shop|butik)|tatowier\w*|tatoe\w*|tatover\w*|tatovor\w*|tatuer\w*|tatuoi\w*|dovme\w*|xam hinh|tiem xam|(?:studio|toko|jasa|salon) tato|tato (?:studio|shop))\b|タトゥー|彫り[師师]|타투|문신|(?<![а-я])тату|وشم|تاتو|(?<![ऀ-ൿ])(?:टैटू|टॅटू|ট্যাটু|ટેટૂ|ટેટુ|டாட்டூ|టాటూ|ಟ್ಯಾಟೂ|ടാറ്റൂ)(?![ऀ-ൿ])|ร้านสัก|สักลาย|แทททู|แทตทู|ንቅሳት/,
-  contractor: /\b(?:constructoras?|contratistas?|plomer(?:o|os|ia)|fontaner(?:o|os|ia)|electricistas?|plombiers?|plomberie|electriciens?|klempner\w*|elektriker\w*|bauunternehm\w*|idraulic[oi]|elettricist[ai]|impresa edile|encanador(?:es)?|eletricistas?|empreiteiras?)\b|工務店|建設会社|건설회사|인테리어 시공/,
+  contractor: /\b(?:constructoras?|contratistas?|plomer(?:o|os|ia)|fontaner(?:o|os|ia)|electricistas?|plombiers?|plomberie|electriciens?|klempner\w*|elektriker\w*|bauunternehm\w*|idraulic[oi]|elettricist[ai]|impresa edile|encanador(?:es)?|eletricistas?|empreiteiras?)\b|工務店|建設会社|건설회사|인테리어 시공|^(?:electricidad|construcciones|remodelaciones|pintores|techos|techados|cercas|concretos?(?! premezclado)|soldaduras?|carpinteria|aire acondicionado|calefaccion y aire|aire y calefaccion)\b|\bservicios? de (?:pintura|remodelacion|construccion|techado|soldadura|electricidad|aire acondicionado)\b/,
   realEstate: /\b(?:inmobiliarias?|bienes raices|agences? immobilieres?|agents? immobiliers?|immobilienmakler\w*|maklerburo|immobilienburo|agenzi[ae] immobiliar[ei]|imobiliarias?|corretor(?:a|es)? de imoveis)\b|不動産|부동산|공인중개사/,
   funeral: /\b(?:funerari(?:a|as|o)|pompes funebres|bestatt(?:ung\w*|er)|onoranze funebri|agenzia funebre)\b|葬儀社|葬儀場|장례식장/,
   mover: /\b(?:mudanzas?|demenage(?:ment|ments|urs?)|umzug(?:sfirma|sunternehmen|sservice)?|traslochi|mudancas)\b|引越し|引っ越し|이삿짐|포장이사/,
@@ -44,7 +44,16 @@ const ABROAD: Partial<Record<TradeKey, RegExp>> = {
   vet: /\b(?:veterinari[ao]s?|clinicas? veterinarias?|cliniques? veterinaires?|veterinaires?|tierarzt\w*|tierklinik\w*|tierarztpraxis)\b|動物病院|동물병원/,
   clinic: /\b(?:clinicas? (?:dental(?:es)?|medicas?)|consultorios? (?:medicos?|dental(?:es)?)|dentistas?|cabinets? (?:medicaux|medical|dentaire)|dentistes?|arztpraxis|zahnarzt\w*|studio (?:medico|dentistico)|clinica dentale|clinica medica)\b|(?<!ペット|動物)クリニック|歯科(?!技工)|诊疗所|치과|(?<!국회)의원/,
   lodging: /\b(?:hoteles|hosterias?|pousadas?|posadas?|auberges?|chambres? d'hotes|gasthaus|gasthof|albergo|alberghi|ostell[oi]|hospedaje|hostal(?:es)?)\b|ホテル|旅館|ゲストハウス|호텔|모텔|게스트하우스|펜션/,
-  travelAgency: /\b(?:agencias? de viajes?|agences? de voyages?|reiseburo\w*|reiseagentur\w*|agenzi[ae] (?:di )?viaggi|agencias? de viagens?)\b|旅行代理店|旅行会社|여행사/,
+  travelAgency: /\b(?:agencias? de viajes?|agences? de voyages?|reiseburo\w*|reiseagentur\w*|agenzi[ae] (?:di )?viaggi|agencias? de viagens?)\b|旅行代理店|旅行会社|여행사|^viajes\b|\b(?:tours y viajes|viajes y tours)\b/,
+  // and the Spanish firms named for their trade before a name of their own ("Seguros García", "Préstamos López",
+  // "Grúas Hernández", "Óptica Ruiz", "Servicios de Impuestos"), read at the start of the line: until 2026-12-10 each
+  // got no licence step, where its English twin got one ("Seguros" alone is insurance only first: "Viajes Seguros" is
+  // a travel agency, a préstamo de libros a library's loan, a grúa industrial a crane)
+  insurance: /^seguros\b|\bagencias? de seguros\b|\baseguranzas?\b|\bseguros (?:de (?:autos?|vida|salud|casa|negocios)|comerciales)\b/,
+  lending: /^prestamos\b(?! de (?:libros|herramientas|juguetes|ropa|equipo))|\bprestamistas?\b|\bprestamos (?:hipotecarios|personales|de dinero)\b|^hipotecas\b/,
+  towing: /^gruas\b(?! (?:industriales|torre|de construccion|para))|\bservicios? de gruas?\b|\bgruas y arrastres?\b/,
+  optician: /^opticas?\b(?! (?:industrial|de precision|cuantica|fisica))/,
+  taxPreparer: /\b(?:servicios? de impuestos|preparacion de impuestos|preparadores? de impuestos|declaraciones de impuestos)\b|^impuestos\b(?! (?:sobre|a la|al|de ventas?|a las ventas))/,
   employmentAgency: /\b(?:agencias? de (?:empleo|colocacion|trabajo|emprego)|agences? (?:d'emploi|de placement|d'interim)|personalvermittlung\w*|arbeitsvermittlung\w*|zeitarbeit\w*|agenzi[ae] (?:per il lavoro|interinal[ei]))\b|人材紹介|人材派遣|職業紹介|직업소개소|인력사무소/,
 };
 

@@ -502,8 +502,20 @@ const CJK = /[㐀-鿿]/;
 /** Words that name a place of business, for kinds the chips don't cover ("nail salon", "pet grooming", "药店"). */
 const BUSINESS = /\b(shop|store|salon|spa|studio|restaurant|bar|pub|lounge|cafe|bistro|diner|deli|eatery|kitchen|bakery|market|mart|grocery|pharmacy|clinic|gym|fitness|daycare|laundromat|laundry|car ?wash|barber(shop)?|grooming|boutique|outlet|truck|stand|kiosk|cart|warehouse|franchise|tea house|teahouse|massage|nails?|beauty|tattoo|hotel|motel|dispensary|liquor|winery|brewery|distillery|factory|showroom|gallery|school|academy|tutoring|office|agency|business|company|brand|location|branch)s?\b|\bcafés?(?![a-z0-9_])|[店馆铺厅坊院所室吧摊行厂园屋]$/i;
 /** The same in the other languages Placetta speaks, read with accents off: a tienda, a loja, a magasin, a negozio, a
- *  Laden, a winkel, a toko, a tiệm, a kedai, a duka ("Tienda de ropa en Buenos Aires", "Salón de belleza en El Paso"). */
-const OTHER_BUSINESS = /\b(tienda|loja|magasin|negozio|laden|geschaft|winkel|butik|kauppa|liike|toko|tiem|cua hang|kedai|warung|tindahan|dukkan|magaza|duka|salon|salao|peluqueria|barberia|cabeleireir[oa]|coiffeur|coiffure|parrucchier[ea]|friseur|kapsalon|taller|oficina|atelier|clinica|clinique|farmacia|pharmacie|apotheke|escuela|escola|ecole|scuola|academia|academie|estudio|agencia|agence|empresa|entreprise|negocio|mercado|marche|supermercado|lavanderia|gimnasio|ginasio|palestra|hotel|pousada|hostal|pension|bodega)s?\b/i;
+ *  Laden, a winkel, a toko, a tiệm, a kedai, a duka ("Tienda de ropa en Buenos Aires", "Salón de belleza en El Paso"),
+ *  and a Spanish shop named for its goods (a ferretería, joyería, zapatería, florería, papelería, mueblería, llantera:
+ *  until 2026-12-10 "Ferretería García" started no account). */
+const OTHER_BUSINESS = /\b(tienda|loja|magasin|negozio|laden|geschaft|winkel|butik|kauppa|liike|toko|tiem|cua hang|kedai|warung|tindahan|dukkan|magaza|duka|salon|salao|peluqueria|barberia|cabeleireir[oa]|coiffeur|coiffure|parrucchier[ea]|friseur|kapsalon|taller|oficina|atelier|clinica|clinique|farmacia|pharmacie|apotheke|escuela|escola|ecole|scuola|academia|academie|estudio|agencia|agence|empresa|entreprise|negocio|mercado|marche|supermercado|lavanderia|gimnasio|ginasio|palestra|hotel|pousada|hostal|pension|bodega|joyeria|ferreteria|zapateria|floreria|floristeria|papeleria|muebleria|tintoreria|llantera|refaccionaria|vidrieria|tapiceria)s?\b/i;
+/** A Spanish firm named for its service before a name of its own, read with accents off at the start of the line:
+ *  "Abogados García", "Contadores López", "Limpieza Hernández", "Transportes Ruiz". Until 2026-12-10 none started an
+ *  account, where "Law firm", "Accounting firm", "Cleaning company" and "Trucking company" each start one. A word that
+ *  is first an activity needs a name after it, as "Cleaning" alone starts nothing; public transport and water meters
+ *  (contadores de agua) are none. */
+const FIRST_ES = /^(?:bufetes?|despachos? (?:de abogados|juridicos?|contables?)|servicios? de (?:limpieza|contabilidad|jardineria))\b|^(?:abogad[oa]s?|contador(?:es|as)(?! de (?:agua|luz|gas|electricidad))|contabilidad|limpieza(?! (?:dental|facial|de cutis|de dientes))|jardineria|transportes(?! publicos)|fletes)\s+\S/i;
+/** And one named for its licensed trade first ("Seguros García", "Calefacción y Aire López Hermanos", "Servicios de
+ *  Impuestos López Hermanos"), which the trade's own words read at the start of the line (src/forms/trades.ts, ABROAD),
+ *  where the trades of a longer line are read on its last words only. */
+const TRADE_FIRST_ES = /^(?:electricidad|construcciones|remodelaciones|pintores|techos|techados|cercas|concretos?|soldaduras?|carpinteria|aire acondicionado|calefaccion y aire|aire y calefaccion|servicios? de|agencias? de seguros|seguros|viajes|prestamos|hipotecas|gruas|opticas?|impuestos)\b/i;
 /** More words for a business, read at the end of what a first line names (bug hunt 2026-12-10: until then 630 of 1,212
  *  English first lines for 202 kinds of business started no account, "Law firm in Houston, TX", "Gas station in
  *  Brooklyn, NY", "Florist in Los Angeles, CA", "General contractor", "Funeral home", "Bed and breakfast"; and in Chinese
@@ -618,7 +630,7 @@ function tidy(text: string): string | null {
 // (and a liquor store named for what it sells after a name of its own, which the chips read only on the line without
 // its place: until 2026-12-10 "Smith Wine & Spirits in Houston, TX" and "Smith Beer & Wine" started none)
 const LIQUOR_STORE = new RegExp(LIQUOR_STORES, "i");
-const namesBusiness = (what: string): boolean => !!what && !(!BUSINESS.test(simp(what)) && !LIQUOR_STORE.test(what) && !OTHER_BUSINESS.test(unaccent(what)) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo"));
+const namesBusiness = (what: string): boolean => !!what && !(!BUSINESS.test(simp(what)) && !LIQUOR_STORE.test(what) && !OTHER_BUSINESS.test(unaccent(what)) && !FIRST_ES.test(unaccent(what).trim()) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !(TRADE_FIRST_ES.test(unaccent(what).trim()) && tradesOf(what).length > 0) && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo"));
 /** The clients a service firm's line names beside its service: before it ("Funeral home" in "Funeral home podcast") or
  *  after "for" ("breweries" in "Trade association for breweries"); none when it names none. A firm that serves a
  *  business is a business too: until 2026-12-10, once the trades read past the clients (servedOut), "Funeral home
