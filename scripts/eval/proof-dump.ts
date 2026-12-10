@@ -8,10 +8,13 @@ import { LIFECYCLE_SOURCES } from "../../src/forms/lifecycle";
 import { speedSources } from "../../src/forms/speed";
 import { VISA_SOURCES } from "../../src/visas/routes";
 import { MAJOR_SOURCES } from "../../src/licenses/major";
+import { DECLARES } from "../../src/forms/esign";
 const out: { id: string; read: string; quote: string }[] = [];
 for (const f of FORMS) if (f.proof) out.push({ id: f.id, read: f.proof.read, quote: f.proof.quote });
 // a renewal rule read on the agency's own page (OfficialForm.renewsProof)
 for (const f of FORMS) if (f.renewsProof) out.push({ id: `renews:${f.id}`, read: f.renewsProof.read, quote: f.renewsProof.quote });
+// what a filing with no signature line still declares, and that it renews on the same form (src/forms/esign.ts DECLARES)
+for (const [id, d] of Object.entries(DECLARES)) out.push({ id: `declares:${id}`, read: d.says.read, quote: d.says.quote }, { id: `renews-on:${id}`, read: d.renews.read, quote: d.renews.quote });
 // the company filings' processing times, expedite tiers, agent rules and reports (src/forms/entities.ts)
 out.push(...speedSources(FORMS));
 // what differs by kind of food business (src/forms/kinds.ts)

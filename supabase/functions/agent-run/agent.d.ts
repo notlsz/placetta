@@ -210,3 +210,9 @@ export declare function instantLane(text: string, o?: { home?: string; today?: s
 /** New hires with nobody asking (src/staffRoster.ts): the lists the weekly team read may fill, and the read onto them. */
 export declare function teamLists(w: Workspace): string[];
 export declare function teamOnto(w: Workspace, read: { source: string; people: { id: string; name: string; email?: string; jobs?: string[] }[]; books?: { name: string; email?: string; hired?: string }[] }): { ws: Workspace; changes: { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };
+/** What the owner hears when a renewal she started by herself ends, and which of a run's cards still wait (src/renewalNews.ts). */
+export declare function renewalNews(w: Workspace, key: string, expires: string, today: string, o: { title: Bi; said: Bi; cards?: string[] }): { stage: "waiting" | "filed" | "preparing" | "none"; title: Bi; body: Bi };
+export declare function renewalStuck(title: Bi, expires: string, tries: number): { title: Bi; body: Bi } | null;
+export declare function stillWaiting(w: Workspace | undefined, ids: string[] | undefined): string[];
+export declare function jobCarries(jobs: unknown, run: string): boolean;
+export declare const RENEWAL_TRIES: number;

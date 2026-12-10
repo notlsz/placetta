@@ -35,3 +35,5 @@ export { fromWatch } from "../lawWatch";
 export { instantLane } from "../instantLane";
 // New hires with nobody asking (src/staffRoster.ts): the weekly read of the team onto the staff-credential lists, for "team"
 export { teamLists, teamOnto } from "../staffRoster";
+// What the owner hears when a renewal she started by herself ends (src/renewalNews.ts), and which of a run's cards still wait
+export { jobCarries, renewalNews, renewalStuck, stillWaiting, RENEWAL_TRIES } from "../renewalNews";

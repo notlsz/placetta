@@ -57,6 +57,21 @@ export type SignRule = {
  *  applies (read 2026-10-27). */
 const HSC_19825 = "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=19825";
 const SWORN: Record<string, string> = { "sj-building-ti": HSC_19825, "la-ladbs": HSC_19825 };
+/** Filings the agency takes online with no signature line that still carry the business's own statement: read on
+ *  2026-12-10, when renewing these two under Autopilot was looked at (docs/AUTONOMY.md). "Nothing to sign" isn't "nothing
+ *  declared", so the owner approves each one. Both renew on the same form, which is also said here: `renews`. Each
+ *  sentence is re-read with the other proofs (scripts/eval/proof-dump.ts, `declares:` and `renews-on:` rows). */
+type Read = { quote: string; read: string; checked: string };
+const CFR = (n: string) => `https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=${n}`;
+export const DECLARES: Record<string, { says: Read; renews: Read }> = {
+  // 21 CFR 1.232(a)(10), and 1.230(b) and (c): a renewal carries what 1.232 asks for, this statement included
+  "fda-ffr": { says: { quote: "A statement in which the owner, operator, or agent in charge certifies that the information submitted is true and accurate.", read: CFR("1.232"), checked: "2026-12-10" },
+    renews: { quote: "You must register or renew a registration (including abbreviated registration renewals) using Form FDA 3537.", read: CFR("1.231"), checked: "2026-12-10" } },
+  "tx-franchise": { says: { quote: "The report must be completed and signed by an officer, director or other authorized person.", read: "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php", checked: "2026-12-10" },
+    renews: { quote: "Texas Franchise Tax Public Information Report (PIR) annually to satisfy their filing requirements.", read: "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php", checked: "2026-12-10" } },
+};
+const declares = (id: string) => (Object.prototype.hasOwnProperty.call(DECLARES, id) ? DECLARES[id] : undefined);
+
 /** Forms a person read and found signed with no declaration, certification or attestation, with the page that shows
  *  it. Empty until someone does: nothing is "plain" by default. */
 export const PLAIN: Record<string, string> = {};
@@ -67,6 +82,7 @@ const SWORN_WORDS = /perjury|under penalty|\b(i|we) (hereby )?(certify|declare|a
 function attestOf(id: string, plain: Record<string, string>): { attest: Attest; from?: string } {
   if (plain[id]) return { attest: "plain", from: plain[id] };
   if (SWORN[id]) return { attest: "sworn", from: SWORN[id] };
+  if (declares(id)) return { attest: "sworn", from: declares(id)!.says.read };
   const l = LINES[id];
   if (l) {
     const words = [l.submit.evidence, l.notes, ...l.fields.map(f => f.label.en)].join(" ");
@@ -86,14 +102,14 @@ export function signRule(formId: string | undefined, plain: Record<string, strin
   return { eSignOk: true, signs: "esign", attest: a.attest, ...base };
 }
 
-/** How the signature goes on under Autopilot: none needed, the adopted signature placed without a tap (e-signature
+/** How the signature goes on under Autopilot: none needed (and nothing declared), the adopted signature placed without a tap (e-signature
  *  accepted and nothing sworn), one tap by the owner on this filing (e-signature accepted but sworn, or not known),
  *  or a printed packet signed by hand (wet). "unknown": no verified destination, so Placetta doesn't send it and the
  *  business signs it however the agency asks when it sends it. */
 export type SignPath = "none" | "adopted" | "tap" | "wet" | "unknown";
 export function signPath(formId: string | undefined, plain: Record<string, string> = PLAIN): SignPath {
   const r = signRule(formId, plain);
-  if (r.signs === "none") return "none";
+  if (r.signs === "none") return formId && declares(formId) ? "tap" : "none";
   if (r.signs === "unknown") return "unknown";
   if (r.signs === "wet") return "wet";
   return r.attest === "plain" ? "adopted" : "tap";
@@ -105,6 +121,11 @@ export const SIGN_WHY: Record<Exclude<SignPath, "none" | "adopted" | "unknown">,
   wet: B("The agency needs a handwritten signature. With one tap Placetta mails you the page to sign. Where the agency takes a copy, you upload a photo and Placetta faxes or emails it; where it wants the original, you post it back in the return envelope, already addressed to the agency.",
     "该机构要求手写签名。点一下，快哉就会把要签的表格寄给您。机构接受复印件的，您上传照片，由快哉传真或通过邮件提交；机构要求原件的，您用已写好机构地址的回邮信封寄回即可。"),
 };
+
+/** Why a filing with no signature line still waits for the owner's approval. */
+export const DECLARE_WHY: Bi = B("The agency takes this one with a statement that everything in it is true, made by the business or someone it authorizes. Placetta never makes that statement for you: read it, then approve.",
+  "该机构要求企业本人或其授权的人声明所填内容属实。快哉从不代您作出这项声明：请阅读后批准。");
+export const tapWhy = (formId: string | undefined): Bi => (signRule(formId).signs === "none" ? DECLARE_WHY : SIGN_WHY.tap);
 
 /** How the agency takes its fee on this form, from the same verified destination. */
 export const paymentOf = (formId: string | undefined): string | undefined => (formId && Object.prototype.hasOwnProperty.call(ROWS, formId) ? ROWS[formId].p : undefined);
