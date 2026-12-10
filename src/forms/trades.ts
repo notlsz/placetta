@@ -7,8 +7,9 @@ import { ANIMAL_MEDICINE, PEOPLE_TRADES, servesAnimals } from "./animals";
 import { simp } from "../zhFold";
 export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tradeData";
 
-/** The text of a pattern that matches a firm named for its trade after a name of its own ("Smith Yoga", "Smith Events"):
- *  the trade's words, then its legal form or "Group" or not, at the end of the line (FIRM_NAMED in tradeData.ts). */
+/** The text of a pattern that matches a firm named for its trade after a name of its own ("Smith Yoga", "Smith
+ *  Events"): the trade's words, then its legal form or "Group" or not, at the end of the line (FIRM_NAMED in
+ *  tradeData.ts). */
 export const firmNamed = (words: string) => FIRM_NAMED.replace("{words}", () => words);
 
 /** A maker, a brand, a supplier, a wholesaler, a school, a software firm or a marketing agency for a trade is not the trade. */
