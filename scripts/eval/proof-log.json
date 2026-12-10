@@ -24540,46 +24540,6 @@
   "context": "用 首次檢查及發出准照：澳門元6,000元 (另加10%印花稅)；每一次補充檢查：澳門元1,000元。繳費地點：透過 一戶通 / 商社通 辦理 備註/申請須知 准照有效期：自簽發日起為期兩年。網上預約 澳門公共服務一戶通 / 商社通 領取服務結果 領取服務結果的方式：經網上平台自行下載及列印准照 (適用於已開通商社通的用戶)；列印本頁 資料提供：旅遊"
  },
  {
-  "id": "declares:fda-ffr",
-  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.232",
-  "quote": "A statement in which the owner, operator, or agent in charge certifies that the information submitted is true and accurate.",
-  "checked": "2026-12-10",
-  "method": "curl",
-  "found": true,
-  "sha256": "d6f1b362621351e9",
-  "context": " and in the manner permitted by the federal food, drug, and cosmetic act; ( 10) a statement in which the owner, operator, or agent in charge certifies that the information submitted is true and accurate. if the individual submitting the form is not the owner, operator, or agent in c"
- },
- {
-  "id": "renews-on:fda-ffr",
-  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.231",
-  "quote": "You must register or renew a registration (including abbreviated registration renewals) using Form FDA 3537.",
-  "checked": "2026-12-10",
-  "method": "curl",
-  "found": true,
-  "sha256": "6b9dd79dcdb45a59",
-  "context": "under § 1.245, you may register or renew a registration by mail or by fax. ( 1) you must register or renew a registration (including abbreviated registration renewals) using form fda 3537. you may obtain a copy of this form by writing to the u.s. food and drug adminis"
- },
- {
-  "id": "declares:tx-franchise",
-  "read": "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php",
-  "quote": "The report must be completed and signed by an officer, director or other authorized person.",
-  "checked": "2026-12-10",
-  "method": "curl",
-  "found": true,
-  "sha256": "cc9ba6bfb87b25d1",
-  "context": "iling requirements. the pir is due on the annual franchise tax report due date. the report must be completed and signed by an officer, director or other authorized person. pir information officer and director information on the comptroller's website i"
- },
- {
-  "id": "renews-on:tx-franchise",
-  "read": "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php",
-  "quote": "Texas Franchise Tax Public Information Report (PIR) annually to satisfy their filing requirements.",
-  "checked": "2026-12-10",
-  "method": "curl",
-  "found": true,
-  "sha256": "cc9ba6bfb87b25d1",
-  "context": "itution that is organized in texas or has nexus in texas must file form 05-102, texas franchise tax public information report (pir) annually to satisfy their filing requirements. the pir is due on the annual franchise tax report due date. the report must be "
- },
- {
   "id": "fr-eori",
   "read": "https://www.douane.gouv.fr/fiche/le-numero-eori-economic-operator-registration-and-identification",
   "quote": "La réglementation européenne prévoit l'attribution d'un numéro unique d'identifiant communautaire à utiliser par les opérateurs économiques à l'international.",
@@ -24794,5 +24754,115 @@
   "found": true,
   "sha256": "4cea989dcc77cd98",
   "context": "311 1.16(o) utility examination fee 880.00 352.00 176.00 1312/2312/3312 1.16(p) design examination fee or design cpa examination fee 700.00 280.00 140.00 1313/2313/3313 1.16(q) plant examination fee 725.00 290.00 145.00 1314/2314/331"
+ },
+ {
+  "id": "declares:fda-ffr",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.232",
+  "quote": "A statement in which the owner, operator, or agent in charge certifies that the information submitted is true and accurate.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f1b362621351e9",
+  "context": " and in the manner permitted by the federal food, drug, and cosmetic act; ( 10) a statement in which the owner, operator, or agent in charge certifies that the information submitted is true and accurate. if the individual submitting the form is not the owner, operator, or agent in c"
+ },
+ {
+  "id": "renews-on:fda-ffr",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.231",
+  "quote": "You must register or renew a registration (including abbreviated registration renewals) using Form FDA 3537.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "6b9dd79dcdb45a59",
+  "context": "under § 1.245, you may register or renew a registration by mail or by fax. ( 1) you must register or renew a registration (including abbreviated registration renewals) using form fda 3537. you may obtain a copy of this form by writing to the u.s. food and drug adminis"
+ },
+ {
+  "id": "declares:tx-franchise",
+  "read": "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php",
+  "quote": "The report must be completed and signed by an officer, director or other authorized person.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "cc9ba6bfb87b25d1",
+  "context": "iling requirements. the pir is due on the annual franchise tax report due date. the report must be completed and signed by an officer, director or other authorized person. pir information officer and director information on the comptroller's website i"
+ },
+ {
+  "id": "renews-on:tx-franchise",
+  "read": "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php",
+  "quote": "Texas Franchise Tax Public Information Report (PIR) annually to satisfy their filing requirements.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "cc9ba6bfb87b25d1",
+  "context": "itution that is organized in texas or has nexus in texas must file form 05-102, texas franchise tax public information report (pir) annually to satisfy their filing requirements. the pir is due on the annual franchise tax report due date. the report must be "
+ },
+ {
+  "id": "declares:ca-cdtfa",
+  "read": "https://cdtfa.ca.gov/taxes-and-fees/manuals/cpm-02.pdf",
+  "quote": "I declare that all the information I provide for this electronic application has been examined by me",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "0100906b06bbf043",
+  "context": "account with the california department of tax and fee administration (cdtfa). • i declare that all the information i provide for this electronic application has been examined by me and to the best of my knowledge and belief is a true, correct and complete appl"
+ },
+ {
+  "id": "declares:ny-dtf-17",
+  "read": "https://www.tax.ny.gov/pdf/current_forms/st/dtf17i.pdf",
+  "quote": "the responsible person certifying the information contained in this application.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "4265a3c7647db2a5",
+  "context": " name, ssn or itin, date, signature, title, and daytime contact phone number of the responsible person certifying the information contained in this application. the name and ssn or itin must match exactly the information provided for this r"
+ },
+ {
+  "id": "declares:fincen-boir",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-31?part=1010&section=1010.380",
+  "quote": "each person filing such report or application shall certify that the report or application is true, correct, and complete.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "b29c7db83c47f203",
+  "context": "all prescribe in the forms and instructions for such report or application, and each person filing such report or application shall certify that the report or application is true, correct, and complete. ( 1) initial report. an initial report of a reporting company shall include the"
+ },
+ {
+  "id": "declares:fda-device-reg",
+  "read": "https://www.accessdata.fda.gov/cdrh_docs/presentations/furls-initialregistration/story_content/external_files/Foreign_First_Reg_in_Account_9-15.pdf",
+  "quote": "If / when all information is correct, click the box next to the certification statement",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "9ff51472b2f53e67",
+  "context": "click the appropriate \"edit\" button and follow the prompts to make corrections. if / when all information is correct, click the box next to the certification statement, then click \"submit.\" proceed to step 15. step 15: on the enter payment confirm"
+ },
+ {
+  "id": "renews-on:fda-device-reg",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=807",
+  "quote": "Annual registration for each fiscal year is required for all establishments.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "191d4668d15730c4",
+  "context": "fda, documenting any changes that were not previously reported as follows: ( 1) annual registration for each fiscal year is required for all establishments. annual registration shall take place during the period beginning on october 1 a"
+ },
+ {
+  "id": "silent:hou-food-dealer",
+  "read": "https://www.houstonhealth.org/media/14901/download",
+  "quote": "Submit completed applications and supporting documentation to Food-COO@houstontx.gov",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "d086d81b00b59c1e",
+  "context": "ted 30 days prior to requesting a pre-opening/change of ownership inspection.** submit completed applications and supporting documentation to food-coo@houstontx.gov new application/preopening change of ownership extensive remodel permit amendme"
+ },
+ {
+  "id": "silent:al-adph-mfp",
+  "read": "https://www.alabamapublichealth.gov/foodsafety/mfp/permitting.html",
+  "quote": "Once the documentation is reviewed and approved, an application will be emailed to the applicant.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "223a85235f9b5590",
+  "context": "lts (if applicable) certificates from required training courses (if applicable) once the documentation is reviewed and approved, an application will be emailed to the applicant. the local county health department will be copied so that the permit applicatio"
  }
 ]

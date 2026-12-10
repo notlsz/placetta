@@ -33,8 +33,10 @@ import { cycleOf, renewalCycle, nextRenewal, renewalInHand, reportOf, NEVER_RENE
 import { carryDocs, carryForward, oneTime } from "../src/renewCarry";
 import { buildReport, partOf as reportPartOf } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
-import { DECLARES, signPath } from "../src/forms/esign";
+import { DECLARES, ownerOnly, signPath, SILENT, STATEMENT_WORDS } from "../src/forms/esign";
 import { stillWaiting } from "../src/renewalNews";
+import { toldOf } from "../src/notice";
+import SIGN from "../src/forms/filingSign.json";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
 import { simp } from "../src/zhFold";
 import { smokes } from "../src/forms/sectors";
@@ -719,7 +721,24 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
     // Dec 10: "nothing to sign" was read as "nothing declared", and a filing that states its answers are true passed Autopilot
     forEvery("declares: a filing with no signature line that states it's true waits for the owner, and its sentences are current at their source", Object.entries(DECLARES), ([id, d]) =>
-      (!!formById(id) && signPath(id) === "tap" && [d.says, d.renews].every(p => agencyUrlOk(p.read) && p.quote.trim().split(/\s+/).length < 25 && !!proofCurrent(p, today))) || id);
+      (!!formById(id) && signPath(id) === "tap" && [d.says, ...(d.renews ? [d.renews] : [])].every(p => agencyUrlOk(p.read) && p.quote.trim().split(/\s+/).length < 25 && !!proofCurrent(p, today))) || id);
+    // ...and every other filing marked "nothing to sign" was read: the seller's permit, New York's sales tax registration,
+    // FinCEN's report and FDA's device registration all carry one. One that goes alone was read and shown to state nothing.
+    forEvery("silent: a filing with nothing to sign goes alone only when it was read and states nothing, its page is current, and nobody filed it under both", Object.entries(SIGN as Record<string, { s: string }>).filter(([, r]) => r.s === "none").map(([id]) => id), id => {
+      const quiet = Object.prototype.hasOwnProperty.call(SILENT, id) ? SILENT[id] : undefined, says = Object.prototype.hasOwnProperty.call(DECLARES, id);
+      if (ownerOnly(id) || /^insp-|^sj-building-final$/.test(id)) return !quiet || id;   // the owner's own to send, or a booking
+      if (signPath(id) === "tap") return (!quiet && says) || `${id}: nobody has read it for a statement`;
+      return (!says && !!quiet && agencyUrlOk(quiet.says.read) && !!proofCurrent(quiet.says, today) && !new RegExp(quiet.lacks, "i").test(quiet.says.quote)) || id; });
+    // the words that would put one back with the owner, each caught, and a form's ordinary words not
+    forEvery("silent: a page that starts asking for a statement is caught, and ordinary words aren't", [["I hereby certify that the above is correct", true], ["Applicant Signature: ____", true], ["under penalty of perjury", true], ["We declare that", true], ["is true and correct", true], ["Signed by the owner", true],
+      ["Food Service Manager Certificate", false], ["Certificate of Occupancy", false], ["Design of the kitchen", false], ["Assumed Name Certificate", false], ["is this true?", false]] as const, ([t, want]) => new RegExp(STATEMENT_WORDS, "i").test(t.toLowerCase()) === want || t);
+    // Dec 10: a card the owner had just been emailed about was told again the next morning as new
+    await forAll("told once: what a notice named is never news the next morning, and what none named always is", r => { const all = ["a:1", "a:2", "doc:x", "late:y"]; return { waiting: all.filter(() => r() < 0.7), named: all.filter(() => r() < 0.5), ago: int(r, 0, 30) }; }, ({ waiting, named, ago }) => {
+      const now = "2026-12-10", at = new Date(Date.parse(now + "T12:00:00Z") - ago * 864e5).toISOString();
+      const t = toldOf([{ body: { en: "x", zh: "x", keys: named }, created_at: at }], waiting, now), fresh = waiting.filter(k => !named.includes(k));
+      if (!waiting.length) return t.first === null || "nothing waits";
+      if (!fresh.length) return t.first === at || JSON.stringify(t);
+      return (t.first === null && JSON.stringify(t.news ?? waiting) === JSON.stringify(fresh)) || JSON.stringify(t); });
     // Dec 10: a run whose filing Autopilot had sent told its owners one item was waiting, by email and by text
     forEvery("waiting: a run announces as waiting only cards still up and not Autopilot's", [0, 1, 2, 3, 4, 5, 6, 7], m => {
       const all = ["a", "b", "c"], approvals = all.filter((_, i) => m & (1 << i)).map((id, i) => ({ id, ...(i % 2 ? { autopilot: { grant: "g" } } : {}) }));

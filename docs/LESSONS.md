@@ -8789,6 +8789,30 @@ up. A failed renewal run gives its claim back, three tries in all, then the owne
 - Tell the owner what happened when it's known, not what is expected to happen when a job starts.
 - Count what is waiting from the workspace as it is now, never from what a run made along the way.
 - A claim that stops a second start must be given back when the first one fails.
+## 2026-12-10: the rest of "nothing to sign" was read: four more filings declare, and one card was told twice
+
+**What happened.** Found by reading each agency's page and the code, before any owner reported it.
+- The day's earlier fix put two filings back with the owner and left six marked "nothing to sign" unread. Four of the
+  six make the filer state that the answers are true: California's seller's permit (CDTFA's own manual: "I declare that
+  all the information I provide for this electronic application has been examined by me", which the applicant must accept
+  to get the permit), New York's sales tax registration, FinCEN's ownership report and the FDA's device registration.
+  The tests used the seller's permit as the example of a filing that may go alone.
+- A run that ended with a card waiting emailed the owner about it, and the next morning told them the same card again as
+  new. Answering one of two things told the other again as new too. A notice was keyed by the whole set waiting, so any
+  change to the set made everything in it news.
+
+**The fix.** The four are in `DECLARES`. The two read and found to state nothing are in `SILENT` (src/forms/esign.ts),
+and a filing in neither waits for the owner: `signPath` no longer takes "none" on trust. The nightly re-read drops a
+`SILENT` page the day a signature line or a declaration appears on it (`lacks`, scripts/eval/proof-read.py). Each notice
+and each run's email now records the things it named (`body.keys`), and the morning says only what none has named
+(`toldOf`, src/notice.ts).
+
+**Rules.**
+- When one row of a kind turns out wrong, read every row of that kind before calling it fixed, and make the unread ones
+  fail closed.
+- An example in a test is a claim too: "the seller's permit has nothing to sign" was asserted, never read.
+- Track what someone was told thing by thing, not by the set. Count it as told only once the email went: a queued text
+  can still be dropped.
 ## 2026-12-09: the landing jumped 35px a moment after it drew, and Lighthouse scored its layout shift 0.138 on a desktop
 
 **What happened.** Scored beside Anthropic and OpenAI (Lighthouse, desktop): the landing's performance was 92 with a
@@ -8974,3 +8998,18 @@ characters after main's new `.replace(/\s/g, "")`, inside its second string, whe
 - A fold character changes every word list that holds it. Before adding one, search src for it: a list that spells a
   word in Traditional needs every character of that word folded, or none.
 - Patches written on different bases are tested again together, after the merge, before anything ships.
+
+## 2026-12-10: main went red because a pull request was merged before its slowest check finished
+
+**What happened.** #199 was merged once CI's quick jobs passed, with the app job still running, to beat main moving
+again. The app job then failed on "Arabic reads right to left", main's CI went red, and the server deploy, which waits
+for a green CI, didn't run.
+
+**Why.** The test read the heading at a fixed moment after the switch; on CI's slower machine the Arabic words hadn't
+come back from the stand-in server yet. Merging early turned a slow-machine timing gap into a red main.
+
+**The guards.** `test:locale` waits for the translated heading (up to 10 seconds) before it checks the Spanish and
+Arabic text.
+
+**Rule.** Merge only when every check on the pull request has passed, the app job included; if main moves meanwhile,
+rebase and wait again. A check that reads text the server fills in waits for it, never for a fixed time.
