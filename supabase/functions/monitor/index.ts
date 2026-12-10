@@ -31,7 +31,7 @@ import { HOOK_KINDS, hookData, hookDigest, hookPlan, postHook, type HookKind, ty
 import { dbJobs, pollBatches } from "../_shared/batch.ts";
 import { deadlineRules } from "../_shared/business_rules.ts";
 // @deno-types="../_shared/opening.d.ts"
-import { appealFor, daysLeft, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, noticeKey, reminderNo, toldBefore, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
+import { appealFor, daysLeft, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, noticeKey, reminderNo, toldBefore, toldOf, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
 import { cityOf, cityRecords, type CityRecord } from "../../../src/opendata.ts";
 import { workspaceToday } from "../../../src/localDay.ts";
 import { renewalInHand } from "../../../src/renewal.ts";
@@ -758,11 +758,14 @@ Deno.serve(async (req) => {
   const laterMoves = new Map<string, Move[]>();
   let initiativeSent = 0;
   // the day the first notice for a set of things went (src/notice.ts): its own row in updates
-  const noticed = async (ws: string, key: string, titles: string[] = []): Promise<{ first: string | null; reminded: number }> => {
+  const noticed = async (ws: string, key: string, titles: string[] = [], keys: string[] = []): Promise<{ first: string | null; reminded: number; news?: string[]; mixed?: boolean }> => {
     const { data } = await admin.from("updates").select("dedupe, created_at").eq("workspace_id", ws).like("dedupe", `${key}%`).limit(40);
     const rows = (data ?? []) as { dedupe: string; created_at: string }[];
     const first = rows.find((r) => r.dedupe === key)?.created_at ?? null, written = Math.max(0, ...rows.map((r) => Number(/:r(\d+)$/.exec(r.dedupe)?.[1] ?? 0)));
-    if (first || !titles.length) return { first, reminded: written };
+    // what each notice named: the mornings', and a run's that ended with a card waiting (agent-run finish)
+    const { data: named } = keys.length ? await admin.from("updates").select("body, created_at").eq("workspace_id", ws).or("dedupe.like.needs:%,dedupe.like.run:%").order("created_at", { ascending: false }).limit(300) : { data: [] };
+    const told = toldOf((named ?? []) as { body?: unknown; created_at: string }[], keys, today, { first, reminded: written });
+    if (told.first || told.news || !titles.length) return told;
     // the changeover: the old notices went every morning, keyed by the day. A workspace they already told about exactly
     // these things is not told again as new; its reminders carry on from the day it first heard.
     const { data: old } = await admin.from("updates").select("body, created_at").eq("workspace_id", ws).or("dedupe.like.approvals:%,dedupe.like.morning:%").order("created_at", { ascending: true }).limit(200);
@@ -824,7 +827,7 @@ Deno.serve(async (req) => {
       const w = normalizeState(names.get(ws) ?? "", st as Record<string, unknown>) as { approvals?: { id: string; title: Bi; auto?: unknown }[] };
       const needs = (w.approvals ?? []).filter((x) => !x.auto).map((x) => ({ key: "a:" + x.id, title: x.title }));
       if (!needs.length) continue;
-      const told = await noticed(ws, `needs:${noticeKey(needs.map((x) => x.key))}`, needs.map((x) => x.title.en));
+      const told = await noticed(ws, `needs:${noticeKey(needs.map((x) => x.key))}`, needs.map((x) => x.title.en), needs.map((x) => x.key));
       const u = standingNotice(needs, [], today, told);
       if (u) list.push({ workspace_id: ws, kind: "agent", dedupe: u.dedupe, title: u.title, body: u.body });
     } catch (e) { console.error("needs notice", ws, String(e).slice(0, 120)); }
