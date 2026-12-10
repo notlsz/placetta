@@ -78,6 +78,8 @@ import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { kindOf, parseAddress, prefill } from "../src/plan/prefill";
 import { latin as latinLine } from "../src/validate";
+import { printable, UNPRINTABLE } from "../src/forms/printable";
+import { writeAnswers, type FormMap, type Writer } from "../src/forms/boxes";
 import { newRound, notEnglish } from "../src/corrections";
 import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
@@ -2879,6 +2881,28 @@ forEvery("documents: an employer registration is about staff, the employer ident
     [["Bar mleczny", false], ["Kawiarnia", false], ["Piekarnia", false], ["Kafana", false], ["Ταβέρνα", false], ["Pekárna", false],
       ["Hospoda", true], ["Pivnice", true], ["Piwiarnia", true], ["Söröző", true], ["Kocsma", true], ["פאב", true]] as const,
     ([w, yes]) => sellsAlcohol(w) === yes || `${w}: ${yes ? "no alcohol" : "alcohol"}`);
+}
+// What a keyboard types (bug hunt 2026-12-10 16:40, LESSONS "the check before approval took "１３６－２０ Roosevelt Ave",
+// "Tea™ LLC" and "🍔", and the read-back refused them"): the printable test asked about letters only, so a Chinese
+// keyboard's full-width digits and punctuation, …, ™, odd spaces, an emoji or € passed the check before approval, the
+// fill left them out and the read-back refused the application; a separate accent mark ("e" and ◌́) was refused by the
+// read-back though the form prints "é".
+{
+  const SINK = (out: string[]): Writer => ({ text: (_n, v) => { out.push(v); return true; }, check: () => true, radio: () => true, choice: () => true });
+  const MAP = { form: "t", rev: "t", pdf: "t", checked: "2026-12-10", boxes: { a: [{ text: "A" }] } } as unknown as FormMap;
+  const wrote = (v: string) => { const out: string[] = []; writeAnswers(MAP, { a: v }, SINK(out)); return out[0] ?? ""; };
+  forEvery("printable keyboard: what a Chinese keyboard or a phone types goes onto a US form the way the form prints it, is taken by the check before approval and the read-back, and the fill writes every digit",
+    [["１３６－２０ Roosevelt Ave", "136-20 Roosevelt Ave"], ["136-20 Roosevelt Ave，Flushing，NY １１３５４", "136-20 Roosevelt Ave, Flushing, NY 11354"],
+      ["Suite\u3000200", "Suite 200"], ["Open 7 days…", "Open 7 days..."], ["Tea\u200Bshop LLC", "Teashop LLC"], ["Joe’s Tea™ LLC", "Joe’s Tea LLC"],
+      ["136\u201120 Roosevelt Ave", "136-20 Roosevelt Ave"], ["Unit №5", "Unit No. 5"], ["Cafe\u0301 Ole\u0301 LLC", "Café Olé LLC"], ["(７１８) ５５５－０１２３", "(718) 555-0123"]] as const,
+    ([v, want]) => { const p = latinLine(v), got = printable(v), w = wrote(v);
+      return (p === null && !UNPRINTABLE.test(v) && got === want && w.replace(/'/g, "’") === want.replace(/'/g, "’")) || `${JSON.stringify(v)}: check ${p ? "refused" : "took"}, read-back ${UNPRINTABLE.test(v) ? "refused" : "took"}, printable "${got}", fill "${w}"`; });
+  forEvery("printable keyboard: the check before approval refuses and names a character a US form can't print at all, an emoji, €, or a symbol, as the read-back does",
+    [["Bobby 🍔 LLC", "🍔"], ["Fees €50", "€"], ["Star ★ Bakery LLC", "★"], ["Moon ☾ Tea LLC", "☾"], ["Arrow → Cafe", "→"]] as const,
+    ([v, ch]) => { const p = latinLine(v); return (!!p && p.level === "error" && p.note.en.includes(ch) && UNPRINTABLE.test(v) && printable(v) === undefined) || `${v}: ${p ? p.note.en : "taken"}`; });
+  forEvery("printable keyboard: an address a Chinese keyboard typed is read for a US form, street and ZIP included",
+    ["１３６－２０ Roosevelt Ave，Flushing，NY １１３５４", "136-20 Roosevelt Ave，Flushing，NY 11354", "136\u201120 Roosevelt Ave, Flushing, NY 11354"],
+    a => { const r = parseAddress(a, "Flushing, NY"); return (r?.street === "136-20 Roosevelt Ave" && r.zip === "11354") || `${a}: ${JSON.stringify(r)}`; });
 }
 // Caterers (bug hunt 2026-12-10, LESSONS ""Caterer in Austin, TX" started no account"): a caterer, a catering company
 // or a servicio de banquetes started no account or got no food permit, a catering company went on the forms as a

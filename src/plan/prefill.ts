@@ -20,7 +20,7 @@ import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { OTHER_SCRIPT } from "../validate";
-import { printable } from "../forms/printable";
+import { asPrinted, printable } from "../forms/printable";
 import { SERVES, servedOut } from "../forms/served";
 import { ANIMAL_CARE, ANIMAL_MEDICINE, ANIMAL_REST, servesAnimals } from "../forms/animals";
 import { FURNITURE } from "../forms/furniture";
@@ -476,7 +476,9 @@ export function kindOf(line: string): Kind {
 export function parseAddress(text: string | undefined, where: string): Addr | null {
   const [wCity = "", wState = ""] = where.split(",").map(s => s.trim());
   const base: Addr = { city: wCity, state: stateCode(wState) || wState.toUpperCase() };
-  const t = (text ?? "").trim().replace(/\s+/g, " ").replace(/,\s*(usa|us|united states)$/i, "");
+  // as the form prints it: a Chinese keyboard's "１３６－２０ Roosevelt Ave，Flushing，NY １１３５４" is read as typed in
+  // half-width (until the bug hunt of 2026-12-10 it read as no street and no ZIP: src/forms/printable.ts asPrinted)
+  const t = asPrinted(text ?? "").trim().replace(/\s+/g, " ").replace(/,\s*(usa|us|united states)$/i, "");
   if (!t || OTHER_SCRIPT.test(t)) return null;
   const parts = t.split(",").map(s => s.trim()).filter(Boolean);
   let zip: string | undefined, state: string | undefined, city: string | undefined;

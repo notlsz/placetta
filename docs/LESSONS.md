@@ -8996,6 +8996,36 @@ check before approval).
   checks before it must match.
 - A name a form can't print is written the way the agency's records write it, never with letters left out.
 
+## 2026-12-10: the check before approval took "１３６－２０ Roosevelt Ave", "Tea™ LLC" and "🍔", and the read-back refused them
+
+**What happened.** The bug hunt checked the "Phở" push (191dbd724) against what else a US form can't print. Its check
+before approval and the fill tool's warning named only letters and marks, so every other character the PDF can't draw
+passed them: a Chinese keyboard's full-width digits and punctuation ("１３６－２０ Roosevelt Ave，Flushing，NY １１３５４",
+its 　 space), a phone's … and narrow or zero-width spaces, a non-breaking hyphen, ™ and №, an emoji, € or ★. The fill
+left them out ("１３６－２０ Roosevelt Ave" went into the box as " Roosevelt Ave"), and the read-back then kept the
+application from being ready, the very order the push meant to end. The read-back also refused "Café" typed as "e" and a
+separate accent mark (a Mac, a pasted file name), which the form prints; prefill left a line blank for "Joe's Tea™ LLC";
+and the address reader read a full-width address as no street and no ZIP. 10 of 10 typed lines, 5 of 5 unprintable
+symbols and 3 of 3 addresses failed on main.
+
+**Why.** The push made one definition of what a form prints, then filtered the check before approval down to letters,
+so the two checks of the same thing still disagreed on everything that isn't a letter; and the fill and the read-back
+looked at the characters as typed, not as the keyboard meant them.
+
+**The fix.** src/forms/printable.ts asPrinted(): composed form (NFC), full-width ASCII to half-width (， ； ： with a
+space after), 、 and 。, … as "...", odd spaces as a space, zero-width characters dropped, other hyphens and quotes
+straightened, ™ and ℠ dropped and № as "No.". UNPRINTABLE, printable(), the fill (fill.ts, boxes.ts), the plain-text
+summary and the address reader all go through it, and the check before approval names any character the form still
+can't print (an emoji, €, ★), not only letters.
+
+**The guard.** `test:lessons` "printable keyboard: ..." (three properties: what a keyboard types, the characters no
+form prints, and a full-width address).
+
+**Rules.**
+- A filter added to a shared check ("letters only") makes it a second definition again: the check before the work
+  refuses exactly what the check after it refuses.
+- Read what a person typed the way they meant it (full-width digits are digits) before deciding it can't be used.
+
 ## 2026-12-10: "케이터링 in Los Angeles" went onto the SS-4 in Korean
 
 **What happened.** The caterers run left one item open: 케이터링 went onto the SS-4's line 10 as typed. The bug hunt then
