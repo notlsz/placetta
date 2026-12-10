@@ -30,11 +30,12 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=2488005911">
+<link rel="stylesheet" href="/landing.css?v=72c4221ba1">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
-.edge-h{font-family:var(--serif);font-weight:300;font-size:clamp(32px,4.2vw,52px);line-height:1.08;letter-spacing:-.02em;color:var(--ink);max-width:22ch;margin:0;text-wrap:balance}
+.edge-h{font-family:var(--serif);font-weight:300;font-size:clamp(32px,4.2vw,52px);line-height:1.08;letter-spacing:-.02em;color:var(--ink);max-width:12.39em;margin:0;text-wrap:balance}
+@media (min-width:1024px){.edge-h{max-width:12.79em}}
 .edge-p{margin:18px 0 0;font-size:18px;line-height:1.55;color:var(--ink2);max-width:58ch}
 .edge-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px}
 .edge-row b{display:block;font-family:var(--serif);font-weight:300;font-size:clamp(44px,5vw,64px);line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
@@ -49,7 +50,12 @@ body .edge + .vdemo{margin-top:56px!important}
 .vis-in{max-width:1280px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px))}
 @media (max-width:760px){.vis-in{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
 .vis-k{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gs);margin:0 0 20px}
-.vis-h{font-family:var(--serif);font-weight:300;font-size:clamp(36px,5.2vw,64px);line-height:1.04;letter-spacing:-.02em;margin:0;max-width:16ch;text-wrap:balance;color:#fff}
+/* widths in em, not ch: a ch is the width of "0" in the first font that has loaded, so while Newsreader was on its way the
+   heading was narrower, broke differently and moved the page 0.012 when it arrived (docs/LESSONS.md, 2026-12-10). The
+   em values are Newsreader's own 16ch and 22ch at these sizes (its "0" is 0.566em at 36px, 0.581em at 52, 0.593em at 64) */
+.vis-h{font-family:var(--serif);font-weight:300;font-size:clamp(36px,5.2vw,64px);line-height:1.04;letter-spacing:-.02em;margin:0;max-width:9.06em;text-wrap:balance;color:#fff}
+@media (min-width:600px){.vis-h{max-width:9.25em}}
+@media (min-width:1024px){.vis-h{max-width:9.48em}}
 .vis-p{font-size:18px;line-height:1.6;color:rgba(255,255,255,.78);max-width:62ch;margin:28px 0 0}
 .vis-ill{margin:56px 0 0;text-align:center;font-size:12.5px;color:rgba(255,255,255,.45)}
 .vis-src{margin:6px 0 0;text-align:center;font-size:12.5px}.vis-src a{color:rgba(255,255,255,.5);text-decoration:none}.vis-src a:hover{color:#fff}
@@ -914,4 +920,4 @@ body .edge + .vdemo{margin-top:56px!important}
 })();
 </script>
 <script defer src="/landing.js?v=e0d788ac0e"></script>
-<script defer src="/crew.js?v=0c8230288f"></script>
+<script defer src="/crew.js?v=5f42cf16d6"></script>

@@ -354,8 +354,22 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     const h = readFileSync(join(SITE, f), "utf8");
     if (/<button[^>]*data-lang="zh"(?![^>]*data-hant-done)[^>]*>/.test(h)) bad.push(`${f}: a 中文 button the build didn't pair with 繁`);
   }
+  // and with Newsreader late (600ms): its stand-ins (scripts/fonts.mjs NEWSREADER_FALLBACKS) keep each line as tall and
+  // about as long, so the swap moves nothing. The stories' balanced headlines can re-break by a word, so they're left out
+  for (const [w, path] of [[375, "/"], [1280, "/"], [375, "/customers"], [1280, "/more.html"], [1280, "/about.html"]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
+    const p = await ctx.newPage();
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.route(/newsreader-latin-opsz/, async (r) => { await new Promise((x) => setTimeout(x, 600)); await r.continue(); });
+    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.goto(BASE + path, { waitUntil: "load" });
+    await p.waitForTimeout(3500);
+    const cls = await p.evaluate(() => window.__ls);
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px with Newsreader late: ${cls.toFixed(4)}`);
+    await ctx.close();
+  }
   if (bad.length) fail("a page moves while it loads", bad.join(", "));
-  else ok("Customers, More, About, Terms and a customer story hold still while they load (0.000), and every 简 / 繁 switch is in the page");
+  else ok("Customers, More, About, Terms and a customer story hold still while they load (0.000), the landing and four pages also with Newsreader late, and every 简 / 繁 switch is in the page");
 }
 
 await browser.close();

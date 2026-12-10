@@ -4544,3 +4544,315 @@
   src: url(files/ibm-plex-mono-latin-500-normal.woff2) format('woff2');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
+/* Newsreader Georgia normal 300: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Georgia';
+  font-style: normal;
+  font-weight: 200 349;
+  font-display: swap;
+  src: local('Georgia');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 93.77%;
+  ascent-override: 78.38%;
+  descent-override: 28.26%;
+  line-gap-override: 0%;
+}
+/* Newsreader Georgia normal 400: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Georgia';
+  font-style: normal;
+  font-weight: 350 449;
+  font-display: swap;
+  src: local('Georgia');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 96.96%;
+  ascent-override: 75.80%;
+  descent-override: 27.33%;
+  line-gap-override: 0%;
+}
+/* Newsreader Georgia normal 500: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Georgia';
+  font-style: normal;
+  font-weight: 450 800;
+  font-display: swap;
+  src: local('Georgia');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 99.51%;
+  ascent-override: 73.86%;
+  descent-override: 26.63%;
+  line-gap-override: 0%;
+}
+/* Newsreader Georgia italic 300: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Georgia';
+  font-style: italic;
+  font-weight: 200 349;
+  font-display: swap;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 85.39%;
+  ascent-override: 86.08%;
+  descent-override: 31.03%;
+  line-gap-override: 0%;
+}
+/* Newsreader Georgia italic 400: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Georgia';
+  font-style: italic;
+  font-weight: 350 449;
+  font-display: swap;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 89.58%;
+  ascent-override: 82.05%;
+  descent-override: 29.58%;
+  line-gap-override: 0%;
+}
+/* Newsreader Georgia italic 500: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Georgia';
+  font-style: italic;
+  font-weight: 450 800;
+  font-display: swap;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 93.32%;
+  ascent-override: 78.76%;
+  descent-override: 28.40%;
+  line-gap-override: 0%;
+}
+/* Newsreader Times normal 300: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Times';
+  font-style: normal;
+  font-weight: 200 349;
+  font-display: swap;
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('LiberationSerif');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 102.90%;
+  ascent-override: 71.43%;
+  descent-override: 25.75%;
+  line-gap-override: 0%;
+}
+/* Newsreader Times normal 400: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Times';
+  font-style: normal;
+  font-weight: 350 449;
+  font-display: swap;
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('LiberationSerif');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 106.40%;
+  ascent-override: 69.08%;
+  descent-override: 24.91%;
+  line-gap-override: 0%;
+}
+/* Newsreader Times normal 500: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Times';
+  font-style: normal;
+  font-weight: 450 800;
+  font-display: swap;
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('LiberationSerif');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 109.20%;
+  ascent-override: 67.31%;
+  descent-override: 24.27%;
+  line-gap-override: 0%;
+}
+/* Newsreader Times italic 300: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Times';
+  font-style: italic;
+  font-weight: 200 349;
+  font-display: swap;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('LiberationSerif-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 93.70%;
+  ascent-override: 78.44%;
+  descent-override: 28.28%;
+  line-gap-override: 0%;
+}
+/* Newsreader Times italic 400: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Times';
+  font-style: italic;
+  font-weight: 350 449;
+  font-display: swap;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('LiberationSerif-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 98.30%;
+  ascent-override: 74.77%;
+  descent-override: 26.96%;
+  line-gap-override: 0%;
+}
+/* Newsreader Times italic 500: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Times';
+  font-style: italic;
+  font-weight: 450 800;
+  font-display: swap;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT'), local('Liberation Serif Italic'), local('LiberationSerif-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 102.40%;
+  ascent-override: 71.78%;
+  descent-override: 25.88%;
+  line-gap-override: 0%;
+}
+/* Newsreader Noto normal 300: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Noto';
+  font-style: normal;
+  font-weight: 200 349;
+  font-display: swap;
+  src: local('Noto Serif'), local('NotoSerif');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 86.91%;
+  ascent-override: 84.57%;
+  descent-override: 30.49%;
+  line-gap-override: 0%;
+}
+/* Newsreader Noto normal 400: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Noto';
+  font-style: normal;
+  font-weight: 350 449;
+  font-display: swap;
+  src: local('Noto Serif'), local('NotoSerif');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 89.87%;
+  ascent-override: 81.79%;
+  descent-override: 29.49%;
+  line-gap-override: 0%;
+}
+/* Newsreader Noto normal 500: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Noto';
+  font-style: normal;
+  font-weight: 450 800;
+  font-display: swap;
+  src: local('Noto Serif'), local('NotoSerif');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 92.23%;
+  ascent-override: 79.69%;
+  descent-override: 28.73%;
+  line-gap-override: 0%;
+}
+/* Newsreader Noto italic 300: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Noto';
+  font-style: italic;
+  font-weight: 200 349;
+  font-display: swap;
+  src: local('Noto Serif Italic'), local('NotoSerif-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 79.14%;
+  ascent-override: 92.87%;
+  descent-override: 33.49%;
+  line-gap-override: 0%;
+}
+/* Newsreader Noto italic 400: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Noto';
+  font-style: italic;
+  font-weight: 350 449;
+  font-display: swap;
+  src: local('Noto Serif Italic'), local('NotoSerif-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 83.02%;
+  ascent-override: 88.53%;
+  descent-override: 31.92%;
+  line-gap-override: 0%;
+}
+/* Newsreader Noto italic 500: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader Noto';
+  font-style: italic;
+  font-weight: 450 800;
+  font-display: swap;
+  src: local('Noto Serif Italic'), local('NotoSerif-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 86.49%;
+  ascent-override: 84.98%;
+  descent-override: 30.64%;
+  line-gap-override: 0%;
+}
+/* Newsreader DejaVu normal 300: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader DejaVu';
+  font-style: normal;
+  font-weight: 200 349;
+  font-display: swap;
+  src: local('DejaVu Serif'), local('DejaVuSerif');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 81.09%;
+  ascent-override: 90.65%;
+  descent-override: 32.68%;
+  line-gap-override: 0%;
+}
+/* Newsreader DejaVu normal 400: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader DejaVu';
+  font-style: normal;
+  font-weight: 350 449;
+  font-display: swap;
+  src: local('DejaVu Serif'), local('DejaVuSerif');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 83.84%;
+  ascent-override: 87.66%;
+  descent-override: 31.61%;
+  line-gap-override: 0%;
+}
+/* Newsreader DejaVu normal 500: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader DejaVu';
+  font-style: normal;
+  font-weight: 450 800;
+  font-display: swap;
+  src: local('DejaVu Serif'), local('DejaVuSerif');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 86.05%;
+  ascent-override: 85.42%;
+  descent-override: 30.80%;
+  line-gap-override: 0%;
+}
+/* Newsreader DejaVu italic 300: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader DejaVu';
+  font-style: italic;
+  font-weight: 200 349;
+  font-display: swap;
+  src: local('DejaVu Serif Italic'), local('DejaVuSerif-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 73.84%;
+  ascent-override: 99.55%;
+  descent-override: 35.89%;
+  line-gap-override: 0%;
+}
+/* Newsreader DejaVu italic 400: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader DejaVu';
+  font-style: italic;
+  font-weight: 350 449;
+  font-display: swap;
+  src: local('DejaVu Serif Italic'), local('DejaVuSerif-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 77.46%;
+  ascent-override: 94.89%;
+  descent-override: 34.21%;
+  line-gap-override: 0%;
+}
+/* Newsreader DejaVu italic 500: Newsreader's stand-in while it loads */
+@font-face {
+  font-family: 'Newsreader DejaVu';
+  font-style: italic;
+  font-weight: 450 800;
+  font-display: swap;
+  src: local('DejaVu Serif Italic'), local('DejaVuSerif-Italic');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 80.69%;
+  ascent-override: 91.09%;
+  descent-override: 32.84%;
+  line-gap-override: 0%;
+}

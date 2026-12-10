@@ -69,7 +69,40 @@ export function build(root = "node_modules") {
     faces.sort((a, b) => first.get(a.subset) - first.get(b.subset));
     css.push(...faces.map(x => x.text));
   }
+  css.push(...fallbackFaces());
   return { css: css.join("\n") + "\n", files, licenses };
+}
+
+/* Newsreader's stand-ins while it loads (docs/LESSONS.md, 2026-12-10). With font-display: swap a heading first draws in
+   the next font in the stack and moves when Newsreader arrives: the landing's headline moved 8px on a phone and a whole
+   line on a desktop (0.006 and 0.020 with the italic late). Each stand-in is a local serif scaled to Newsreader's width
+   (size-adjust) and given Newsreader's ascent and descent (0.735 and 0.265 of the em, divided by the scale, since the
+   overrides are scaled with it), so its lines are as tall and about as long: the swap changes the glyphs, not the
+   layout. This is what next/font does. Widths: Liberation Serif (Times New Roman's metrics) and DejaVu Serif measured
+   against Newsreader 300, 400 and 500 in Chromium on the hero's own words at 44 and 76px, averaged; Georgia and Noto Serif scaled
+   from Liberation by Capsize's xWidthAvg (Georgia 913/2048, Times 832/2048, Noto Serif 481/1000). The pages list them
+   right after "Newsreader", before Iowan Old Style, Georgia and the Chinese serif, so Latin never falls to Noto Serif
+   SC's own Latin chunk, a web font that itself swapped in. */
+/** Newsreader's width over Liberation Serif's on the hero's words (normal, italic), by weight: Newsreader widens with
+ *  weight, the stand-ins have one regular face, so each weight band gets its own scale. */
+const NEWSREADER_OVER_TIMES = { 300: [1.029, 0.937], 400: [1.064, 0.983], 500: [1.092, 1.024] };
+/** Each stand-in, and its width against Liberation Serif's (Times New Roman's). */
+export const NEWSREADER_FALLBACKS = [
+  { name: "Newsreader Georgia", normal: ["Georgia"], italic: ["Georgia Italic", "Georgia-Italic"], vsTimes: 0.9113 },
+  { name: "Newsreader Times", normal: ["Times New Roman", "TimesNewRomanPSMT", "Liberation Serif", "LiberationSerif"], italic: ["Times New Roman Italic", "TimesNewRomanPS-ItalicMT", "Liberation Serif Italic", "LiberationSerif-Italic"], vsTimes: 1 },
+  { name: "Newsreader Noto", normal: ["Noto Serif", "NotoSerif"], italic: ["Noto Serif Italic", "NotoSerif-Italic"], vsTimes: 0.8446 },
+  { name: "Newsreader DejaVu", normal: ["DejaVu Serif", "DejaVuSerif"], italic: ["DejaVu Serif Italic", "DejaVuSerif-Italic"], vsTimes: 0.788 },
+];
+// Newsreader's Latin chunks' range (its latin and latin-ext faces): a stand-in covers what Newsreader covers, and Chinese
+// still falls to Noto Serif SC
+const LATIN = "U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
+const BANDS = [[300, "200 349"], [400, "350 449"], [500, "450 800"]];
+const pct = (x) => `${(x * 100).toFixed(2)}%`;
+function fallbackFaces() {
+  return NEWSREADER_FALLBACKS.flatMap((f) => ["normal", "italic"].flatMap((style, i) => BANDS.map(([w, range]) => {
+    const k = NEWSREADER_OVER_TIMES[w][i] * f.vsTimes;
+    return `/* ${f.name} ${style} ${w}: Newsreader's stand-in while it loads */\n@font-face {\n  font-family: '${f.name}';\n  font-style: ${style};\n  font-weight: ${range};\n  font-display: swap;\n  src: ${f[style].map((n) => `local('${n}')`).join(", ")};\n  unicode-range: ${LATIN};\n  size-adjust: ${pct(k)};\n  ascent-override: ${pct(0.735 / k)};\n  descent-override: ${pct(0.265 / k)};\n  line-gap-override: 0%;\n}`;
+  })));
 }
 
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");

@@ -8883,6 +8883,16 @@ what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.
 - A row whose height must not change sits in a column (flex), not a line: a line box takes the page font's ascent, so
   the demo's status labels grew a pixel when Noto Sans SC arrived and moved every row under them.
 - step 8 and 8b run with the CPU throttled 4x, so late fonts show up on every run, not only on a busy machine.
+- **Live, after all that, the phone landing still moved 0.0059**: over a real network Newsreader came after the first
+  paint, and Latin fell first to Noto Serif SC's own Latin chunk (a web font in the stack, swapping in itself), then
+  to Newsreader. Each serif stack now lists Newsreader's stand-ins right after it (scripts/fonts.mjs
+  `NEWSREADER_FALLBACKS`): Georgia, Times New Roman or Liberation Serif, Noto Serif and DejaVu Serif, each scaled to
+  Newsreader's width by weight band and given its ascent and descent, as next/font does. The swap now changes glyphs,
+  not layout. Widths set in `ch` became `em` (a ch is the "0" of whatever font has loaded). With Newsreader held back
+  600ms on a 4x-slow CPU: 0.00000 on the landing, Customers, More, About, Terms and the news pages. The stories'
+  balanced headlines can still re-break by a word (about 0.001, only when the font is late), because Newsreader's
+  optical sizes change its width with size and a stand-in can't follow that exactly.
+- step 8b also holds the landing and four pages under 0.0005 with Newsreader late.
 - Don't run browser measurements while `scripts/push.sh` is checking: the shared CPU slows fonts, and the push's own
   layout-shift step failed on the Chinese landing while this was being measured.
 
