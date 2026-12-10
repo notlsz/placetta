@@ -12,8 +12,8 @@
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro","SF Pro Display","SF Pro Text","Inter","Inter Roboto","Inter Arial","Inter DejaVu","PingFang SC","Noto Sans SC",system-ui,sans-serif;
   --zh:"PingFang SC","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Inter","Inter Roboto","Inter Arial","Inter DejaVu",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --serif:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style","Georgia","Noto Serif SC","Songti SC",serif;
-  --zhserif:"Noto Serif SC","Songti SC","STSong",serif;
+  --serif:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style","Georgia","Noto Serif SC","Noto Serif SC Songti","Songti SC",serif;
+  --zhserif:"Noto Serif SC","Noto Serif SC Songti","Songti SC","STSong",serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -4918,7 +4918,7 @@ html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 .fask svg{display:block;width:16px;height:16px}
 /* the slogan in Chinese is Su Shi's own couplet, the one our name comes from (一点浩然气，千里快哉风, Dec 7): set in the
    Chinese serif, as the English is in Newsreader, not in the bold sans every other footer line uses */
-html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-weight:400;font-size:24px;line-height:1.3;letter-spacing:.06em}
+html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","Songti SC","STSong",serif;font-weight:400;font-size:24px;line-height:1.3;letter-spacing:.06em}
 
 /* The footer's foot: "Designed in USA" and the language picker (site/locale.js draws it and keeps its look), bottom
    right, the way OpenAI's and Anthropic's footers end. */

@@ -8,8 +8,10 @@
    openings and tables on the guides, and the landing page's copy, FAQ and definition readable without JavaScript.
    It also runs `node scripts/seo/build.mjs --check`, so a page that wasn't rebuilt fails here. */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { ORG_ID, ORIGIN } from "./seo/config.mjs";
+import { hantData, hantScript, toHant } from "./hant.mjs";
 
 let fails = 0, passes = 0;
 const results = [];
@@ -317,7 +319,7 @@ group("the lead sheet takes ordinary email addresses", () => {
 // site's own (site/fonts, npm run fonts), and nothing the site or the app ships may point at those hosts again.
 group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/", () => {
   const GOOGLE = /fonts\.(googleapis|gstatic)\.com/;
-  const walk = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : /\.(woff2|png|jpe?g|gif|webp|ico|pdf|mp4|webm|zip)$/i.test(p) ? [] : [p]; });
+  const walk = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : /\.(woff2|png|jpe?g|gif|webp|avif|ico|pdf|mp4|webm|zip)$/i.test(p) ? [] : [p]; });
   const files = [...walk("site"), "index.html", ...walk("src")];
   const bad = files.filter(f => GOOGLE.test(read(f)));
   check(`${files.length} files, none references a Google Fonts host`, files.length > 1000 && !bad.length, bad.slice(0, 10).join(", "));
@@ -346,6 +348,71 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   const stacked = sheets.filter(f => read(f).includes('"Inter Roboto","Inter Arial","Inter DejaVu",'));
   check(`${stacked.length} pages and stylesheets list Inter's stand-ins right after Inter, and none names Inter without them`, stacked.length >= 30 && !bare.length, bare.slice(0, 10).join(", "));
   check("fonts.css has each of Inter's stand-ins at four weights, sized and with its ascent and descent", ["Inter Roboto", "Inter Arial", "Inter DejaVu"].every(n => (latin.match(new RegExp(`font-family: '${n}';[^}]*local\\([^}]*size-adjust:[^}]*ascent-override:[^}]*descent-override:`, "g")) ?? []).length === 4));
+  // 2026-12-10: Chinese fonts come from the device first, and the Chinese landing preloads one 4 KB font, not ten slices
+  // (docs/LESSONS.md, "/zh waited for 2 MB of fonts")
+  {
+    const zhCss = read("site/fonts/fonts-zh.css"), faces = [...zhCss.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]);
+    const slices = faces.filter(b => /url\(files\//.test(b));
+    check(`each of the ${slices.length} Chinese faces names the device's own font before its file`, slices.length > 400 && slices.every(b => /src:\s*local\('[^']+'\)[^;]*,\s*url\(files\//.test(b)), slices.find(b => !/src:\s*local\(/.test(b))?.slice(0, 120));
+    const sans = slices.filter(b => b.includes("'Noto Sans SC'")), w = n => sans.filter(b => new RegExp(`font-weight:\\s*${n}\\b`).test(b));
+    check("the Chinese sans takes PingFang SC on Apple devices and Microsoft YaHei on Windows, at each weight they have", w(400).every(b => b.includes("local('PingFangSC-Regular')") && b.includes("local('Microsoft YaHei')")) && w(500).every(b => b.includes("local('PingFangSC-Medium')")) && w(600).every(b => b.includes("local('PingFangSC-Semibold')") && b.includes("local('Microsoft YaHei Bold')")));
+    check("the Chinese serif takes only its own design from the device (Noto or Source Han), never Songti or SimSun", faces.filter(b => b.includes("'Noto Serif SC'")).every(b => !/local\('(?!Noto Serif|NotoSerif|Source Han Serif|SourceHanSerif)/.test(b)));
+    check("each Chinese face carries its family's own ascent and descent, so a device font sets the same line", faces.every(b => b.includes("'Noto Sans SC'") ? /ascent-override:\s*116%;\s*descent-override:\s*28\.8%;\s*line-gap-override:\s*0%/.test(b) : /ascent-override:\s*115\.1%;\s*descent-override:\s*28\.6%;\s*line-gap-override:\s*0%/.test(b)));
+    check("a Traditional page keeps one form per character when the device's font draws it (locl off on every element, over the font shorthand)", /^:lang\(zh-Hant\) \{ font-feature-settings: "locl" 0 !important; \}$/m.test(zhCss));
+    const standIn = faces.find(b => b.includes("'Noto Serif SC Songti'")) ?? "";
+    check("the Chinese serif's stand-in is a device font under Noto Serif's metrics, and holds a space (the face a line is set by is the first that does)", /local\('Songti SC'\)/.test(standIn) && /local\('WenQuanYi Zen Hei'\)/.test(standIn) && /unicode-range:\s*U\+20,\s*U\+2E80-9FFF/.test(standIn) && !/url\(/.test(standIn));
+    const stacks = [...read("site/landing.css").matchAll(/"Noto Serif SC",([^;}]*)/g)].map(m => m[1]);
+    check("every stack in landing.css that names Noto Serif SC names its stand-in next", stacks.length >= 3 && stacks.every(x => x.startsWith('"Noto Serif SC Songti",')), stacks.filter(x => !x.startsWith('"Noto Serif SC Songti",')).join(" | "));
+    const hero = JSON.parse(read("site/fonts/hero/hero.json")), last = faces[faces.length - 1];
+    check("the headline font holds a space, so the headline's line is set by it and not by a slice fetched for its space", hero.chars.startsWith(" ") && /unicode-range:\s*U\+20,/.test(last));
+    check("the headline font is the Chinese sheet's last face (the last matching face draws a character), with no device name", last.includes(`url(${hero.file})`) && !/local\(/.test(last) && existsSync(`site/fonts/${hero.file}`) && statSync(`site/fonts/${hero.file}`).size < 12_000);
+    // /fonts/files/ and /fonts/hero/ are cached for a year, so a file there never changes under its name; the two
+    // sheets were cached for a year too, and a reader who had one kept yesterday's faces (found 2026-12-10)
+    const cache = Object.fromEntries(JSON.parse(read("vercel.json")).headers.filter(h => h.source.startsWith("/fonts/")).map(h => [h.source, h.headers.find(x => x.key === "Cache-Control")?.value ?? ""]));
+    check("the font sheets are not cached for a year (their faces change); the font files are", !cache["/fonts/(.*)"] && ["/fonts/fonts.css", "/fonts/fonts-zh.css"].every(u => cache[u] && !/immutable|max-age=\d{5,}/.test(cache[u])) && ["/fonts/files/(.*)", "/fonts/hero/(.*)"].every(u => /immutable/.test(cache[u] ?? "")), JSON.stringify(cache));
+    check("the headline font is named by its content, so a new headline is a new file", new RegExp(`^hero/noto-serif-sc-hero-400\\.${createHash("sha256").update(readFileSync(`site/fonts/${hero.file}`)).digest("hex").slice(0, 10)}\\.woff2$`).test(hero.file) && readdirSync("site/fonts/hero").filter(f => f.endsWith(".woff2")).length === 1, hero.file);
+    const inRange = new Set((/unicode-range:\s*([^;]+)/.exec(last)?.[1] ?? "").split(",").map(r => parseInt(r.trim().slice(2), 16)));
+    for (const f of ["site/zh.html", "site/zh-hant.html"]) {
+      const h = read(f), h1 = (/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(h)?.[1] ?? "").replace(/<[^>]+>/g, "");
+      const lacks = [...new Set([...h1].filter(c => c.codePointAt(0) >= 0x2e80 && !inRange.has(c.codePointAt(0))))];
+      check(`${f}: the headline font holds every character of the headline (else: npm run fonts:hero)`, h1.length > 4 && !lacks.length, lacks.join(""));
+      const pre = [...h.matchAll(/<link rel="preload" as="font"[^>]*href="([^"]+)"/g)].map(m => m[1]);
+      check(`${f} preloads the headline font and no other`, pre.length === 1 && pre[0] === `/fonts/${hero.file}`, pre.join(", "));
+    }
+  }
+  // 2026-12-10: the Customers page asked for ten 190 KB photos and a 488 KB logo before its first screen
+  // (docs/LESSONS.md, "ten photos ahead of the first screen")
+  {
+    const c = read("site/customers.html"), slides = [...c.matchAll(/(?:ph|sky):"(\/media\/customers-[a-z]+\.jpg)"/g)].map(m => m[1]);
+    check("each of the Customers hero's ten photos has its AVIF, a third of the JPEG or less on the whole", slides.length === 10 && slides.every(u => existsSync("site" + u.replace(/\.jpg$/, ".avif"))) && slides.reduce((n, u) => n + statSync("site" + u.replace(/\.jpg$/, ".avif")).size, 0) < slides.reduce((n, u) => n + statSync("site" + u).size, 0) / 3);
+    check("only the panel on screen asks for its photos while the page loads; the rest wait for the load event", c.includes("(picsIn || n === k ? 'style=\"' + bgCSS(src) : 'data-bg=\"' + src + '\" style=\"')") && /window\.addEventListener\("load", function\(\)\{ setTimeout\(latePics, 0\); \}\)/.test(c) && c.includes("SLIDES.map(panelHTML)"));
+    const first = /var SLIDES = \[\s*\{[^\n]*?ph:"([^"]+)\.jpg"[^\n]*?sky:"([^"]+)\.jpg"/.exec(c);
+    check("the Customers page preloads the first panel's two photos, as AVIF", !!first && [first[1], first[2]].every(u => c.includes(`<link rel="preload" as="image" href="${u}.avif" type="image/avif" fetchpriority="high">`)));
+    const walkAll = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walkAll(p) : [p]; });
+    const heavy = walkAll("site/logos").filter(f => statSync(f).size > 150_000);
+    check("no logo file is over 150 KB (one was 488 KB: a whole photo in an SVG, drawn 44px tall)", !heavy.length, heavy.join(", "));
+  }
+  // 2026-12-10: a page published in Traditional reads Traditional scripts and data, and converts nothing itself
+  // (docs/LESSONS.md, "佛羅里達 became 佛羅裡達")
+  {
+    const hant = read("site/zh-hant.html");
+    for (const n of ["landing", "crew"]) {
+      check(`/zh-hant loads ${n}.hant.js, the landing's ${n}.js with its Chinese in Traditional`, new RegExp(`<script defer src="/${n}\\.hant\\.js\\?v=[0-9a-f]{10}">`).test(hant) && !new RegExp(`src="/${n}\\.js`).test(hant) && read(`site/${n}.hant.js`) === hantScript(read(`site/${n}.js`)));
+    }
+    const js = read("site/landing.js"), hjs = read("site/landing.hant.js");
+    check("landing.hant.js says in Traditional what landing.js says (a line it changes holds Chinese)", js.split("\n").length === hjs.split("\n").length && js.split("\n").every((l, i) => l === hjs.split("\n")[i] || /[\u4e00-\u9fff]/.test(l)));
+    check("the landing reads typed Chinese in the page's script, and the Traditional page reads the Traditional plan files", /const typedZh = s => \(HANT_PAGE && window\.PlacettaHant/.test(js) && js.includes('fetch("/guides/plan/index" + MN_JSON)') && js.includes('fetch("/guides/plan/" + c[0] + MN_JSON)') && ["mnFold(typedZh(text))", "fold(typedZh(typed))", "fold(typedZh(q))"].every(x => js.includes(x)));
+    const alias = /const ALIAS = \{([\s\S]*?)\};/.exec(js)?.[1] ?? "", keys = [...alias.matchAll(/"([^"]*[\u4e00-\u9fff][^"]*)":/g)].map(m => m[1]);
+    check("every Chinese city name people type is in the table in both scripts", keys.length > 40 && keys.every(k => keys.includes(toHant(k))), keys.filter(k => !keys.includes(toHant(k))).join(", "));
+    const plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json") && !f.endsWith(".hant.json"));
+    const off = plans.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) !== hantData(read(`site/guides/plan/${f}`)));
+    check(`each of the ${plans.length} plan files has its Traditional twin (.hant.json), linking the Traditional guides`, plans.length > 100 && !off.length && read("site/guides/plan/los-angeles.hant.json").includes("/guides/zh-hant/") && !read("site/guides/plan/los-angeles.hant.json").includes('"/guides/zh/'), off.slice(0, 5).join(", "));
+    const g = read("site/guides/zh-hant/miami/restaurant.html");
+    check("a Traditional guide loads guides.hant.js, the guides' script in Traditional", g.includes('src="/guides/guides.hant.js"') && !g.includes('src="/guides/guides.js"') && read("site/guides/guides.hant.js") === hantScript(read("site/guides/guides.js")));
+    const hj = read("site/hant.js");
+    check("hant.js converts only a Simplified page whose reader chose 繁, never a page published in Traditional", /if \(read\(\) && isZh\(\)\) \{ langAttr\(\); if \(!PINNED\) load\(\)\.then\(start, warn\); \}/.test(hj));
+    check("converting twice is what broke it: 佛罗里达州 once is 佛羅里達州, twice is not", toHant("佛罗里达州") === "佛羅里達州" && toHant(toHant("佛罗里达州")) !== "佛羅里達州" && toHant("邻里") === "鄰里");
+  }
 });
 
 // The page's own plan (2026-12-03): the hero box answers on the page from site/guides/plan/. The landing pages carry

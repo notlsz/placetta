@@ -39,6 +39,9 @@
   /** The picked language, else the page's: Chinese when the page is in Chinese, English otherwise. */
   function current() {
     var c = get(KEY);
+    // a page published in Traditional Chinese (/zh-hant, /guides/zh-hant/…) is in 繁體中文 whatever Chinese was picked
+    // before: its picker said 简体中文 until site/hant.js rewrote the label (2026-12-10)
+    if (root.getAttribute("data-zh-script") === "hant" && /^zh/i.test(root.lang || "") && (!byCode(c) || /^zh/.test(c))) return "zh-TW";
     if (byCode(c)) return c;
     return /^zh/i.test(get("placetta-lang") || root.lang || "") ? (get("placetta-zh-script") === "hant" ? "zh-TW" : "zh-CN") : "en-US";
   }
@@ -435,19 +438,24 @@
     el.__plLocale = true;
     el.classList.add("pl-locale");
     el.setAttribute("translate", "no");
-    el.innerHTML = '<button type="button" class="pl-locale-btn" aria-haspopup="listbox" aria-expanded="false">' + GLOBE + '<span class="pl-locale-n"></span><span class="pl-locale-r"></span></button>' +
+    el.innerHTML = '<button type="button" class="pl-locale-btn" aria-haspopup="listbox" aria-expanded="false">' + GLOBE + '<span class="pl-locale-n"></span> <span class="pl-locale-r"></span></button>' +
       '<div class="pl-locale-pop" hidden><input type="search" class="pl-locale-q" autocomplete="off" spellcheck="false"><ul role="listbox" class="pl-locale-list"></ul></div>';
     var btn = el.querySelector(".pl-locale-btn"), pop = el.querySelector(".pl-locale-pop"), q = el.querySelector(".pl-locale-q"), list = el.querySelector(".pl-locale-list");
     var hi = 0, shown = LANGS;
     var zhUi = function () { return /^zh/.test(current()); };
+    // its own Chinese in the page's script: a page published in Traditional (data-zh-script="hant") converts nothing
+    // while it loads (site/hant.js), so these three labels are written in Traditional there
+    var tw = function () { return current() === "zh-TW" || root.getAttribute("data-zh-script") === "hant"; };
     function update() {
       var l = byCode(current()) || byCode("en-US"), p = parts(l);
       el.querySelector(".pl-locale-n").textContent = p[0];
       el.querySelector(".pl-locale-r").textContent = p[1];
-      btn.setAttribute("aria-label", (zhUi() ? "语言：" : "Language: ") + l.native);
-      q.placeholder = zhUi() ? "搜索语言" : "Search languages";
+      // the name starts with what the button shows ("English United States"), so someone who says what they see
+      // to voice control names it (WCAG 2.5.3; Lighthouse flagged "Language: English (United States)" on every page)
+      btn.setAttribute("aria-label", (zhUi() ? (tw() ? "語言：" : "语言：") : "Language: ") + p[0] + (p[1] ? " " + p[1] : ""));
+      q.placeholder = zhUi() ? (tw() ? "搜索語言" : "搜索语言") : "Search languages";
       q.setAttribute("aria-label", q.placeholder);
-      list.setAttribute("aria-label", zhUi() ? "语言" : "Languages");
+      list.setAttribute("aria-label", zhUi() ? (tw() ? "語言" : "语言") : "Languages");
     }
     function draw() {
       var term = q.value.trim().toLowerCase(), cur = current();
@@ -457,7 +465,7 @@
         var p = parts(l);
         return '<li role="option" id="pl-l-' + h(l.code) + '" data-code="' + h(l.code) + '" aria-selected="' + (l.code === cur) + '"' + (i === hi ? ' class="hi"' : "") + ' lang="' + h(l.code) + '" dir="auto">' +
           '<span class="pl-locale-ln"><b>' + h(p[0]) + "</b>" + (p[1] ? "<span>" + h(p[1]) + "</span>" : "") + (l.native !== l.en ? '<small lang="en">' + h(l.en) + "</small>" : "") + "</span>" + (l.code === cur ? CHECK : "") + "</li>";
-      }).join("") || '<li class="pl-locale-none" role="presentation">' + (zhUi() ? "没有匹配的语言" : "No language matches") + "</li>";
+      }).join("") || '<li class="pl-locale-none" role="presentation">' + (zhUi() ? (tw() ? "沒有匹配的語言" : "没有匹配的语言") : "No language matches") + "</li>";
       var on = list.querySelector(".hi");
       if (!on) return;
       q.setAttribute("aria-activedescendant", on.id);
