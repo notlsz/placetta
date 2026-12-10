@@ -11393,3 +11393,19 @@ the browser as written; one modern regex in it undid that.
 **The rules.** A script under site/ is read by every browser that opens the site: use no syntax newer than what its
 oldest neighbours use, and above all nothing that fails at parse time (a lookbehind, a `v` flag), since one such line
 takes the whole file down. The app's own bundle may use them; the website's files may not.
+## 2026-12-10: a mail and package store got a liquor license
+
+**What happened.** 1211d8305 made a list of liquor stores (LIQUOR_STORES) so a "Package store", a "Bottle shop" or a
+"Beer shop" sells alcohol. It read those words without the ones before them, and the test for a store that sells no
+alcohol read only English "no", "without", "non-" and "alcohol-free". So a "Mail and package store", a "UPS package
+store", a "Root beer shop", a "Perfume bottle shop", a "Vintage bottle shop", a "Zero-proof bottle shop", a "Sober bottle
+shop", a "Tienda de vinos sin alcohol", an "alkoholfreie Weinhandlung", a ノンアルコール ワインショップ or a 무알코올 와인샵
+got Texas's alcohol permit and TTB's dealer registration, and went on the forms as a liquor store (NAICS 445320).
+
+**Why.** A word that names a drink store in one trade ("package store" in Texas, "bottle shop" in Australia) names
+something else beside another word, and a list that widens what sells alcohol widens the no-alcohol test's reach too: the
+two have to speak the same languages.
+
+**Rule.** When a list of names starts selling something regulated, read the words before each short name as well as
+after, and keep one list of the words that say "none of it" (NO_ALCOHOL_WORDS, src/forms/registry.ts) shared by every
+test that reads the list (sellsAlcohol and the liquor kind). Test the near misses in the same languages as the names.

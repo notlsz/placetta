@@ -4371,6 +4371,23 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, k]) => (k === "grocery" || k === "convenience" ? kindOf(w)?.key === k : sellsAlcohol(w) && ids(w).includes("pv-tx-tabc") && kindOf(w)?.key !== "liquor" && (!k || kindOf(w)?.key === k)) || read(w));
 }
 
+// 2026-12-10 (bug hunt 06:40): 1211d8305's liquor store list read "package store", "bottle shop" and "beer shop" without
+// the words before them, and its no-alcohol test knew only English: a mail and package store, a root or ginger beer shop,
+// a perfume, antique or vintage bottle shop, a zero-proof or sober bottle shop and a non-alcoholic wine shop named in
+// Spanish, German, Japanese, Korean or Traditional Chinese got a state alcohol license and went on the forms as a liquor
+// store (LESSONS 2026-12-10 "a mail and package store got a liquor license")
+{
+  const NOT = ["Mail and package store", "Shipping and package store", "Pack and ship package store", "UPS package store", "Postal and package store", "Root beer shop",
+    "Ginger beer store", "Perfume bottle shop", "Antique bottle shop", "Vintage bottle shop", "Zero-proof bottle shop", "Zero proof liquor store", "Sober bottle shop",
+    "Alcohol free wine shop", "Dealcoholized wine shop", "Tienda de vinos sin alcohol", "alkoholfreie Weinhandlung", "ノンアルコール ワインショップ", "無酒精葡萄酒專賣", "무알코올 와인샵"];
+  const YES = ["Package store", "Package liquor store", "Bottle shop", "Beer store", "Wine shop", "Root beer and wine store", "Sober Sam's Liquor store"];
+  const alc = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id).filter(id => /alcohol|tabc|ttb/.test(id));
+  forEvery("liquor stores: a mail and package store, a root beer shop, a perfume or antique bottle shop and a zero-proof or non-alcoholic wine shop in any language sell no alcohol and are no liquor store",
+    NOT, w => (!sellsAlcohol(w) && kindOf(w)?.key !== "liquor" && alc(w).length === 0) || `${w}: ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, kind ${kindOf(w)?.key ?? "none"}, ${alc(w).join(",") || "no alcohol step"}`);
+  forEvery("liquor stores: a package store, a bottle shop and a liquor store with \"sober\" in its name still sell alcohol",
+    YES, w => (sellsAlcohol(w) && kindOf(w)?.key === "liquor" && alc(w).length > 0) || `${w}: ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, kind ${kindOf(w)?.key ?? "none"}`);
+}
+
 // 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432
 // such plans across 18 cities). Texas, California, New York, Illinois, Florida and Washington now name theirs, read from
 // each state's own page; every other state gets a row that says who to ask. A maker, a wholesaler, a school or a
