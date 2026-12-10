@@ -490,6 +490,20 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: trades named after their clients
+
+Run for 67 trades and services after 16 kinds of client ("Restaurant plumber", "Bar POS installer", "Pharmacy
+electrical contractor", "Brewery locksmith") in Chicago (1,072 lines), each compared with the trade alone for the
+account, the kind and the steps. Of the 800 whose trade starts an account alone, 351 differed: 335 took their client's
+kind and 322 their clients' licensed steps; a "Liquor store plumber" and a "Nursing home security company" read as no
+trade. Now servedOut reads a trade or a supplier after one of those clients at the start of a line, and a trade's own
+"not" reads the trade's words there. Measured: 784 of the 800 get the trade's own steps and kind (449 did), and none of
+the 7,080 probe lines moved. Not fixed: a delivery service named after its clients ("Pharmacy delivery service",
+"Restaurant delivery service") stays the business it names, since it may deliver its own goods (16 lines); a broker,
+distributor, inspector, printer, technician or remodeling named after its clients still takes the client's kind where
+the trade alone starts none (83 lines), since each can be a job title or the client's own work; and a line that joins
+two clients ("Restaurant and bar plumber") keeps both.
+
 ### 2026-12-10: professions named with their field
 
 Run for 63 professions said alone and after seven words that say which (private, mobile, independent, certified,

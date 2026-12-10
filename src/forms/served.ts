@@ -24,6 +24,21 @@ export const SERVES = String.raw`(?:for|serving|helping|that (?:serves?|helps?)|
  *  where the firm's own words come first: before a trade ("Master plumber", "Home inspector") a word is the trade's. */
 const FIRM = String.raw`(?:plumb(?:ers?|ing)|electricians?|electrical|contractors?|locksmiths?|notar(?:y|ies)(?: publics?)?|roof(?:ers?|ing)|hvac|surveyors?|investigators?|security(?: guards?)?|guards?|movers?|moving|inspectors?|brokers?|agen(?:ts?|cy|cies)|designers?|trainers?|djs?|planners?|painters?|landscap(?:ers?|ing)|handym[ae]n|tutors?|translators?|couriers?|architects?|architecture|engineers?|engineering|deliver(?:y|ies)|drivers?|equipment|suppl(?:y|ies|iers?)|distributors?|wholesal(?:e|ers?)|vendors?|caterers?|catering|printers?|printing|repair(?:s|men)?|technicians?|mechanics?|installers?|installation|maintenance|brew(?:er(?:y|ies|s)?|ing)|winer(?:y|ies)|cider(?:y|ies)|meader(?:y|ies)|distiller(?:y|ies|s)?|roaster(?:y|ies|s)?|manufactur(?:ers?|ing)|makers?|producers?)`;
 const FOR = new RegExp(String.raw`^((?:.*?\s)?(?:${HEAD}|${FIRM})${TAIL})\s+${SERVES}\s+\S`, "i");
+/** The businesses whose own licence a trade's line can name before the trade, as its clients: "Restaurant plumber",
+ *  "Bar POS installer", "Pharmacy electrical contractor", "Brewery locksmith". Only these, at the start of the line:
+ *  before a trade any other word is the trade's own ("Master plumber", "Home inspector", "Auto mechanic"). */
+const CLIENT = String.raw`(?:restaurants?|bars?|pubs?|taverns?|liquor stores?|pharmac(?:y|ies)|day ?cares?(?: cent(?:er|re)s?)?|child ?care(?: cent(?:er|re)s?)?|nursing homes?|hotels?|motels?|baker(?:y|ies)|coffee shops?|caf[eé]s?|brewer(?:y|ies)|winer(?:y|ies)|distiller(?:y|ies)|food trucks?|grocer(?:y|ies)(?: stores?)?|supermarkets?|convenience stores?|(?:hair |nail |beauty )?salons?|barber ?shops?|spas?|(?:dental|medical) (?:offices?|practices?|clinics?)|clinics?|gyms?|fitness (?:cent(?:er|re)s?|studios?)|(?:cannabis )?dispensar(?:y|ies)|hospitals?)`;
+/** The trades and suppliers that such a line names after its clients, the firm's own name for itself: "Restaurant
+ *  plumber", "Bar supplies", "Hotel landscaping", "Coffee shop web designer". */
+const TRADE = String.raw`(?:plumb(?:ers?|ing)|electricians?|electrical(?: contractors?)?|(?:general )?contractors?|locksmiths?|roof(?:ers?|ing)|hvac|refrigeration|flooring|painters?|painting|landscap(?:ers?|ing)|handym[ae]n|carpent(?:ers?|ry)|builders?|remodelers?|architects?|architecture|engineering|designers?|djs?|couriers?|movers|mechanics?|installers?|repairm[ae]n|suppl(?:y|ies|iers?)|haulers?|security(?: guards)?|(?:food|produce|meat|seafood|dairy) distributors?)`;
+/** And the work such a firm does, which names the firm only with a word for one after it ("Restaurant construction
+ *  company", "Hotel maintenance company"): alone ("Restaurant construction") it can be the client's own work. A
+ *  delivery service stays the business it names ("Pharmacy delivery service"), which may deliver its own goods. */
+const WORK = String.raw`(?:construction|remodel(?:l?ing)|renovations?|maintenance|installations?|repairs?|equipment|moving|hauling|inspections?)`;
+/** Or after the thing it works on: "Restaurant equipment repair", "Bar HVAC repair", "Coffee shop espresso machine
+ *  repair". */
+const WORKS_ON = String.raw`(?:${TRADE}|equipment|appliances?|hoods?|pos|ice machines?|coolers?|freezers?|ovens?|fryers?|(?:espresso|coffee) machines?)\s+(?:repairs?|rentals?|installations?|maintenance)`;
+const CLIENTS_FIRST = new RegExp(String.raw`^${CLIENT}\s+((?:.*?\s)?(?:${TRADE}${TAIL}|${WORKS_ON}${TAIL}|${WORK}${TAIL.replace(/\*$/, "+")}))[\s.,;:!]*$`, "i");
 /** The same in Chinese, where the service ends the line with no space: 药房咨询, 餐厅代账, 酒店保洁公司, 美甲培训. */
 const BEFORE_ZH = /^(.+?)(管理咨询(?:公司)?|咨询(?:公司|服务|顾问|机构)?|顾问(?:公司)?|会计(?:师事务所|事务所|公司|服务)?|代账(?:公司)?|代理记账(?:公司)?|记账(?:公司)?|财税(?:公司|服务)?|律师(?:事务所)?|律所|法律服务|保险(?:代理|经纪)?(?:公司)?|保洁(?:公司|服务)?|清洁(?:公司|服务)|营销(?:公司|策划)?|广告(?:公司)?|摄影(?:工作室)?|网站(?:设计|建设|开发)(?:公司)?|软件开发(?:公司)?|培训(?:机构|中心|学校|班)?|猎头(?:公司)?|翻译(?:公司)?)[\s。.]*$/;
 /** A German compound that ends on the service: "Apothekenberatung", "Hotelreinigung", "Gastronomieberatung". */
@@ -33,6 +48,13 @@ const COMPOUND = /^(\p{L}{3,}?)(beratung|buchhaltung|reinigung|schulung|versiche
 const AFTER = /^((?:consultor[ií]a|consultores|asesor[ií]a|asesores|contabilidad|contadores|limpieza|formaci[oó]n|capacitaci[oó]n|seguros|abogados?|marketing|publicidad|fotograf[ií]a|conseil|cabinet (?:de conseil|comptable|d'avocats)|comptabilit[eé]|expert-comptable|nettoyage|formation|assurances?|avocats?|publicit[eé]|consulenza|consulenti|contabilit[aà]|pulizi[ae]|formazione|assicurazioni|avvocat[oi]|studio legale|consultoria|contabilidade|limpeza|forma[cç][aã]o|advogados?|beratung|buchhaltung|reinigung|schulung(?:en)?|versicherung(?:en)?|werbung)(?:\s+[\p{L}-]+)?)\s+(?:para|de|del|de la|de los|de las|pour|des|du|d'|en|per|dei|delle|degli|da|dos|das|em|f[uü]r|von)\s*\S.*$/iu;
 /** Words that join two businesses, so that both are the firm's own. */
 const JOIN = /\b(?:and|with|plus|also|or|as well as|und|et|avec|mit|con|y)\b|[&+\/,;|]|和|及|与|兼|并|、|，|；/i;
+
+/** A trade's own words, where its line names first the business it serves ("plumber" in "Liquor store plumber"); null
+ *  where it names none so. */
+export function clientsFirst(line: string): string | null {
+  const c = CLIENTS_FIRST.exec(line);
+  return c && !JOIN.test(c[1]) ? c[1] : null;
+}
 
 /** The service alone when the line names who it serves beside it; the line as it is otherwise. A business line is short:
  *  a longer text (a question, a description) is left as it is, which also keeps the patterns' work small. */
@@ -47,6 +69,11 @@ export function servedOut(what: string): string {
   if (f && !JOIN.test(f[1])) { const n = BEFORE.exec(f[1]); return (n && !JOIN.test(n[1]) ? n[2] : f[1]) + rest; }
   const m = BEFORE.exec(core) ?? BEFORE_ZH.exec(core) ?? COMPOUND.exec(core);
   if (m && !JOIN.test(m[1])) return m[2] + core.slice(core.trimEnd().length) + rest;
+  // and a trade named after the business it serves: until 2026-12-10 a "Restaurant plumber" needed a food licence, a
+  // "Bar POS installer" a liquor licence and a "Pharmacy electrical contractor" a DEA registration (335 of 1,088 such
+  // lines in Chicago took their clients' kind), though "Plumber for restaurants" read as a plumber
+  const c = m ? null : clientsFirst(core);
+  if (c) return c + rest;
   const a = AFTER.exec(w);
   return a ? a[1] : what;
 }

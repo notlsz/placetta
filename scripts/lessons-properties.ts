@@ -2671,6 +2671,40 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Brewery and taproom", "bar"], ["Brewery with restaurant", "restaurant"], ["Catering for weddings", "caterer"], ["Locksmith for car dealers", "locksmith"]] as const,
     ([w, kind]) => { const r = read(`${w} in Chicago, IL`); return r?.kind === kind || `${w}: ${r ? r.kind : "no account"}`; });
 }
+// A trade named after the business it serves (bug hunt 2026-12-10, LESSONS ""Restaurant plumber in Chicago, IL" needed
+// a food licence"): 16 kinds of client before 67 trades and services (1,072 lines in Chicago): of the 800 whose trade
+// starts an account alone, 335 took their client's kind and 322 their clients' steps (a restaurant's food licence, a
+// bar's liquor licence, a pharmacy's DEA registration), though the same trade after "for" read as the trade.
+{
+  const read = (l: string) => { const s = readStart(l); return s && { kind: kindOf(s.what).key, ids: previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(",") }; };
+  const clients = ["Restaurant", "Bar", "Liquor store", "Pharmacy", "Daycare", "Nursing home", "Hotel", "Bakery", "Coffee shop", "Brewery", "Food truck",
+    "Grocery store", "Salon", "Dental office", "Medical office", "Gym"];
+  const trades = ["plumber", "plumbing", "electrician", "electrical contractor", "locksmith", "HVAC contractor", "HVAC repair", "roofer", "general contractor",
+    "construction company", "POS installer", "equipment installer", "equipment repair", "equipment rental", "equipment supplier", "mechanic", "security company",
+    "security guards", "movers", "moving company", "waste hauler", "web designer", "interior designer", "furniture supplier", "packaging supplier",
+    "wholesale supplier", "food distributor", "inspection service"];
+  const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+  const alone = new Map(trades.map(t => [t, read(`${cap(t)} in Chicago, IL`)]));
+  forEvery("trades named after their clients: a plumber, electrician, locksmith, roofer, POS installer, mover, security company, supplier or HVAC repair named after a restaurant, bar, liquor store, pharmacy, daycare, nursing home, hotel, bakery, coffee shop, brewery, food truck, grocery store, salon, dental or medical office or gym gets the steps and the kind the trade alone gets in Chicago",
+    trades.flatMap(t => clients.map(c => [`${c} ${t} in Chicago, IL`, t] as const)),
+    ([l, t]) => { const r = read(l), b = alone.get(t); if (!r) return `${l}: no account`; return (r.ids === b?.ids && r.kind === b?.kind) || `${l}: ${r.kind} ${r.ids} | ${b?.kind} ${b?.ids}`; });
+  forEvery("trades named after their clients: the store, shop or home a client's name holds hides no trade (a liquor store plumber is a contractor, a nursing home security company a security company, a coffee shop mover a mover)",
+    [["Liquor store plumber", "contractor"], ["Coffee shop electrician", "contractor"], ["Grocery store roofer", "contractor"], ["Nursing home security company", "security"],
+      ["Coffee shop movers", "mover"], ["Liquor store locksmith", "locksmith"], ["Grocery store HVAC contractor", "contractor"]] as const,
+    ([w, trade]) => tradesOf(w).includes(trade) || `${w}: ${tradesOf(w).join(",") || "no trade"}`);
+  forEvery("trades named after their clients: a word before a trade that names no licensed client stays the trade's, and a business that names its own work, goods or deliveries stays that business (a master plumber, a home inspector, an auto mechanic, a beer distributor, a restaurant that caters or delivers, a pharmacy delivery service, a food truck vendor, a brewpub, a liquor store plumbing supply)",
+    [["Master plumber", "contractor"], ["Home inspector", "homeInspector"], ["Commercial electrician", "contractor"], ["Auto mechanic", "autoRepair"],
+      ["Brewery distributor", "brewery"], ["Bakery manufacturer", "foodplant"], ["Restaurant catering", "restaurant"], ["Restaurant delivery", "restaurant"],
+      ["Restaurant delivery service", "restaurant"], ["Pharmacy delivery service", "pharmacy"], ["Food truck vendor", "mobile"], ["Restaurant construction", "restaurant"],
+      ["Restaurant brewery", "restaurant"], ["Bakery cafe", "coffee"], ["Restaurant and bar plumber", "restaurant"], ["Liquor store plumbing supply", "retail"]] as const,
+    ([w, kind]) => { const r = read(`${w} in Chicago, IL`); return r?.kind === kind || `${w}: ${r ? r.kind : "no account"}`; });
+  forEvery("trades named after their clients: a builder, mechanic, DJ, supplier, flooring firm or repair of a client's equipment takes none of the client's steps (a food truck builder, a bar mitzvah DJ, a bakery supply, a gym flooring firm, a coffee shop espresso machine repair)",
+    ["Food truck builder", "Food truck mechanic", "Bar mitzvah DJ", "Bar DJ", "Bakery supply", "Brewery supply", "Gym flooring", "Coffee shop espresso machine repair",
+      "Restaurant equipment repair", "Bar POS installer", "Pharmacy courier", "Hotel landscaping", "Restaurant refrigeration", "Brewery locksmith"],
+    l => { const s = readStart(`${l} in Chicago, IL`); if (!s) return true; const k = kindOf(s.what).key;
+      const bad = previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).filter(i => /^pv-(?:chi-(?:license|plan-review|sanitation)|g-alcohol|g-mobile-food|ttb-|dea-|g-trade-(?:pharmacy|childCare|careHome|lodging|clinic))/.test(i));
+      return (!bad.length && !["restaurant", "bar", "liquor", "pharmacy", "childCare", "careHome", "lodging", "mobile", "bakery", "brewery", "fitness", "coffee"].includes(k)) || `${l}: ${k} ${bad.join(" ")}`; });
+}
 // A profession named with its field (bug hunt 2026-12-10, LESSONS ""Immigration lawyer in Chicago, IL" started no
 // account"): "Math tutor", "Spanish translator", "Medical interpreter", "Tax accountant", "Immigration lawyer" and
 // "Estate planning attorney" started none (44 of 52 lines at four places), though "Tutoring", "Translation services",

@@ -8674,6 +8674,45 @@ kind).
   dogs" after it and "Dog" before it, and the guard holds both.
 - A licence for the care of people is read with whom the business cares for, not from the word for the care alone.
 
+## 2026-12-10: "Restaurant plumber in Chicago, IL" needed a food licence
+
+**What happened.** The trades fix read whom a trade serves after "for" ("Plumber for restaurants"), but a line can name
+its clients first: "Restaurant plumber", "Bar POS installer", "Pharmacy electrical contractor", "Brewery locksmith",
+"Nursing home security company". The bug hunt ran 67 trades and services after 16 kinds of client (a restaurant, a bar,
+a liquor store, a pharmacy, a daycare, a nursing home, a hotel, a bakery, a coffee shop, a brewery, a food truck, a
+grocery store, a salon, a dental or medical office, a gym) in Chicago: 1,072 lines, each compared with the trade alone.
+Of the 800 whose trade starts an account alone, 351 differed: 335 went on the SS-4 as their client (a restaurant, a
+bar, a pharmacy), and 322 took their clients' licensed steps (Chicago's food licence, plan review and sanitation, the
+state's alcohol licence and the TTB's dealer registration, a DEA registration, a pharmacy, daycare, care home, hotel or
+clinic licence). A "Liquor store plumber", a "Coffee shop electrician" and a "Nursing home security company" read as no
+trade at all.
+
+**Why.** servedOut cut clients named first only before a service in its list (HEAD: consulting, accounting, a podcast),
+which holds no trades or suppliers, so the client's words were read as the firm's. And a trade's own "not" read the
+whole line: the "store" in "Liquor store plumber" read as a plumbing supply store, the "home" in "Nursing home security
+company" as home security systems.
+
+**The fix.** servedOut reads a trade or a supplier (TRADE: a plumber, an electrician, a locksmith, a roofer, a mover, an
+installer, a mechanic, a designer, a supplier, a security company) after one of the businesses whose licence it could
+take (CLIENT), only at the start of the line, and the work such a firm does (construction, maintenance, repair, an
+installation) only with a word for a firm after it ("Restaurant construction company") or the thing it works on
+("Restaurant equipment repair", "Bar HVAC repair"). A trade's "not" reads the trade's words alone there. Left as they
+were: a job title ("Pharmacy technician", "Restaurant inspector"), a business that names its own work, goods or
+deliveries ("Restaurant catering", "Restaurant construction", "Pharmacy delivery service", "Brewery distributor",
+"Bakery manufacturer", "Food truck vendor") and a line that joins two businesses ("Restaurant and bar plumber").
+Measured: of the 800, 784 now get the trade's own steps and kind (449 did); the other 16 are delivery services, left as
+the business they name; none of the 7,080 probe lines moved.
+
+**The guard.** `test:lessons` "trades named after their clients: ..." (four properties: 448 lines with 28 trades after
+16 clients take the trade's steps and kind, 335 failing before; seven lines whose client names a store, a shop or a home
+read as the trade; 16 lines whose words before a trade, or whose own work, stay the business's; and 14 builders,
+mechanics, DJs, suppliers and repairs of a client's equipment take none of its steps).
+
+**Rules.**
+- A fix that reads a firm's clients after "for" is tried with the clients named first, as people write them more often.
+- A check that reads a whole line to rule a trade out ("store", "home") is tried with the words of the clients that
+  line names.
+
 ## 2026-12-10: "Immigration lawyer in Chicago, IL" started no account
 
 **What happened.** A one-person practice is named by its profession and its field: "Math tutor", "Spanish translator",
