@@ -200,9 +200,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   `src/forms/registry.ts` and Europe's table packed). Move registry.ts's remaining 59 rows, a block a run, to data files that pack (import only
   ../bi, on MUST_PACK in scripts/build-agent.mjs), measuring agent-run with `node scripts/function-size.mjs deno`
   each time; `test:lessons` holds the count from rising.
-- A long Chinese line (2026-12-09): `kindOf` reads 200,000 Chinese characters in 0.18 s alone and in 1.0 s inside
-  `test:lessons` (0.39 s the second time) on a two-core machine; Latin lines take the same either way. Why isn't
-  known yet. Profile that call inside the suite and fix what it finds; the property's second is not to be raised.
 - What the server says in the 32 other languages (2026-12-09): the catalog no longer reads the server-only modules
   (docs/LESSONS.md), so the 147 fixed lines Odelia's server sends (an approval's wording, a playbook's note, a run's
   status) are shown in English there. Translate them on the server, where they are written, before they are sent,
@@ -272,10 +269,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   UTC, before this run's pushes, on the functions job (agent-run 171 bytes over its deploy line, from the provisional
   patent row written in registry.ts), so nothing had deployed, the catalog fix included. The row moved to
   src/forms/more-us.ts, which packs (with Europe's table packed by another push, 43 KB under the line now), with a
-  property that counts registry.ts's rows (a fourth lesson). Not passing here: `test:lessons` "services: a long line
-  is read in under a second", new on main tonight, takes 1.0 s for its 200,000 Chinese characters inside the suite on
-  this run's two-core machine (0.18 s alone, and CI passed it on the same tree); pushed with that said, CI on the
-  commit being the judge (open work: find why a Chinese line is five times slower inside the suite). No widening:
+  property that counts registry.ts's rows (a fourth lesson). Last, main went red again at 00:20 UTC on a
+  property new that evening, "services: a long line is read in under a second": 1,006 ms in CI for 200,000 Chinese
+  characters (0.18 s alone; each pattern's first pass over such text is slow late in a long process). The kind is now
+  read from a line's first 2,000 characters, with a property for the time and the answer (a fifth lesson). No widening:
   the first run did today's.
 - 2026-12-09, round 3 of the founder's UX pass (afternoon, ET): Odelia checked end to end. `test:bot` (25,069 checks),
   `test:turn`, `test:agent` (3,299), `test:crash` (every screen, the holidays too) and `test:lessons` passed; production

@@ -2668,6 +2668,14 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("services: a long line is read in under a second",
     ["a".repeat(200000), "consulting ".repeat(20000), "pool ".repeat(40000) + "cleaning service", "web ".repeat(50000) + "design", "律师".repeat(100000), "Marketing agency for " + "law firms and ".repeat(15000)],
     w => { const t0 = performance.now(); kindOf(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
+  // 2026-12-09 (night): that property failed CI on main at 1,006 ms for the 200,000 Chinese characters, though the same
+  // call alone takes 0.18 s: late in a long process each pattern's first pass over two-byte text is slow. The kind is
+  // read from the line's first 2,000 characters, so the time no longer grows with the line: a tenth of the second, and
+  // a line that says its kind and then goes on is the kind it says.
+  forEvery("services: a long line is read from its first 2,000 characters, in a tenth of the property's second, and is the kind its first words say",
+    [["律师事务所", "律师".repeat(100000)], ["Law firm", " and more".repeat(30000)], ["Hair salon", " 理发".repeat(60000)], ["Grocery store", "x".repeat(200000)], ["会计师事务所", "，上海".repeat(60000)]] as const,
+    ([head, tail]) => { const t0 = performance.now(), k = kindOf(head + tail), ms = performance.now() - t0;
+      return (k.key === kindOf(head).key && ms < 100) || `${head}…: read as ${k.key}, ${head} alone is ${kindOf(head).key}; ${Math.round(ms)} ms`; });
 }
 
 // A law firm, a consultant, a realtor or a tutor in Texas or New York was told to get the state's sales tax permit, which

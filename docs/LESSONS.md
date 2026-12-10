@@ -8033,3 +8033,24 @@ The sample, Find licenses and the plan all go by this reader, so each got the US
   (the listed cities and src/geo/allCountries.ts's big cities no US town shares a name with), or that country's own
   province code right before it, makes the place that country, not the US state with the same code.
 - Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
+
+## 2026-12-09: a 200,000-character Chinese line took a second to read, and main went red on its own new property
+
+**What happened.** "services: a long line is read in under a second" (`test:lessons`, new that evening) failed CI on
+main at 1,006 ms for `"律师"` written 100,000 times, after passing its pull request. The fixing task's machine gave
+998 to 1,027 ms, every time. Deploys behind it were skipped.
+
+**Why.** `kindOf` runs a line through some hundreds of patterns (the food words, the trades, every kind), each over the
+whole line. Alone the call takes 0.18 s. Inside the suite, after those patterns have run on thousands of Latin lines,
+their first pass over two-byte text is five times slower (profiled: `readFoodTrade` 292 ms, `servesFood` 267 ms, the
+kinds 209 ms; the second call 388 ms). The time grew with the line, so the property's second was a matter of which
+machine ran it.
+
+**The fix.** `kindOf` reads a line's first 2,000 characters (`KIND_READS`, src/plan/prefill.ts): what kind of business
+it is is in its first words. The same call now takes a few milliseconds whatever the length.
+
+**The guard.** `test:lessons` "services: a long line is read from its first 2,000 characters, in a tenth of the
+property's second, and is the kind its first words say", beside the property that failed, which is unchanged.
+
+**Rule.** A reader of what a person typed bounds how much it reads; a time limit on an unbounded reader measures the
+machine. A property with a clock is run several times, on the slowest machine there is, before it is pushed.
