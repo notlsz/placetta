@@ -1142,6 +1142,13 @@ async function renewalCarries() {
   eq([tell([], [{ id: "a9", kind: "file", app: "new" }], "2026-12-22", "renewal:store:s1:sign permit", ["a9"]).stage, tell([], [{ id: "a9", kind: "file", app: "new" }], "2026-12-22", "renewal:store:s1:sign permit").stage], ["waiting", "none"], "a permit with no application on file: the run's own card, never someone else's");
   eq([stillWaiting({ approvals: [{ id: "a" }, { id: "b", autopilot: { grant: "g" } }] }, ["a", "a", "b", "gone"]), stillWaiting(undefined, ["a"]), stillWaiting({ approvals: [] }, undefined)], [["a"], ["a"], []], "a card Autopilot filed, or one taken back, isn't announced as waiting");
   eq([renewalStuck(urgent, "2026-12-22", 2), renewalStuck(urgent, "2026-12-22", 3)?.title.en], [null, "Not renewed yet: Sign permit"], "a failed run is tried again twice before the owner hears it");
+  // Dec 10: tries were counted by the title over all time, so last year's failures used up this year's
+  const { renewalTries, RENEW_AHEAD_DAYS } = await import("../src/renewalNews.ts");
+  const { RENEW_AHEAD: aheadRunway } = await import("../src/runway.ts");
+  const tr = renewalTries(urgent, "2026-12-22"), tl = renewalTries(B("Lapsed permit, renewal started: Sign permit at Main St", "许可已过期，已开始续办：Main St的招牌许可"), "2027-02-28");
+  eq([tr.titles, tr.since, tl.titles[0], tl.since, RENEW_AHEAD_DAYS === aheadRunway],
+    [["Renewal started: Sign permit", "Urgent renewal started: Sign permit", "Lapsed permit, renewal started: Sign permit"], "2026-10-23T00:00:00.000Z", "Renewal started: Sign permit at Main St", "2026-12-30T00:00:00.000Z", true],
+    "a renewal's tries are its own: every wording of its job, since this expiry's window opened, never last year's");
   eq([jobCarries([{ status: "running", runs: ["r1"] }], "r1"), jobCarries([{ status: "done", runs: ["r1"] }], "r1"), jobCarries(undefined, "r1")], [true, false, false], "and never beside a job that picks itself up");
   // in hand: with the agency or approved for this expiry; sent back, or approved a round ago, it isn't
   const R = (o: Record<string, unknown>) => renewalInHand([{ id: "r", renewalOf: "x", ...o }], "x", "2027-01-31");

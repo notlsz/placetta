@@ -8702,3 +8702,20 @@ speaks of languages or names one. Anything else goes to the model.
 - An instant answer that skips the model reads who the question is about, not only its words; before it ships, ask it
   the same words about the owner's own things and check that it stays silent.
 - `npm run test:agent` checks twelve such questions in English and Chinese, and seven put to her that still answer.
+
+## 2026-12-10: a renewal's failed tries were counted over every year and only in one wording
+
+**What broke.** The fix above gives a failed renewal run's claim back and tells the owner after three tries. The
+count of tries (agent-run `renewalFailed`) took every failed watch run whose English title matched, at any time. The
+title, "Renewal started: Sign permit", is the same every year, so a permit whose renewal failed twice last year was
+given up on at this year's first failure: no retry, and "Not renewed yet" the same morning. And the title changes as the
+date nears ("Renewal started", then "Urgent renewal started", then "Lapsed permit, renewal started"), so a renewal that
+turned urgent started counting again. Found by the bug hunt, not in production.
+
+**The fix.** `renewalTries` (src/renewalNews.ts) gives the job's three wordings and the moment this expiry's window
+opened (60 days before it, as the monitor starts one); the count reads only those.
+
+**Rules.**
+- A count of tries belongs to one round. Key it on what names the round (the expiry), never on a label that repeats
+  every round, or last round's records decide this one.
+- Where a label changes as the round goes on, count every wording of it.
