@@ -16,8 +16,8 @@ type Res = Record<string, any>;
 const LANGS = ["en", "zh"] as const;
 const shuffle = <T,>(r: R, xs: readonly T[]): T[] => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const cased = (r: R, s: string) => pick(r, [s, s.toLowerCase(), s.toUpperCase()]);
-/** Chinese, Japanese kanji and Korean hangul: letters a US agency's form can't print. */
-const CJK = /[\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/;
+/** A letter of a script other than Latin (Chinese, kana, hangul, Cyrillic): a US agency's form can't print it. */
+const OTHER_SCRIPT = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 /** A day n days from today on this machine's clock, as the tools read it. */
 const day = (n: number) => { const t = new Date(); return new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate(), 12) + n * 864e5).toISOString().slice(0, 10); };
 /** Month and year ends, leap days and ordinary days in the next few years (counted from this year, so they stay ahead). */
@@ -381,7 +381,7 @@ await forAll("follow_playbook: each filing's agency time and renewal read in the
 {
   const LINED = FORMS.filter(f => f.fields.some(o => !o.options?.length && `${o.line}: ${o.label.en}`.length < 150));
   const VALUES = (r: R) => pick(r, ["Mei Chen", "陈美", "Moonleaf Tea (月叶茶)", "月叶茶有限公司", "Café Olé", "한국어 가게", "ｶﾀｶﾅ", "１２３ Main St", "豈", "㐀", words(r, 3), junk(r), digits(r, 5)]);
-  await forAll("fill_fields: on a US agency's form, the lines written in Chinese or Korean characters are named when they're filled, exactly those; never on a form abroad", r => {
+  await forAll("fill_fields: on a US agency's form, the lines written in Chinese, Korean or any script other than the Latin alphabet are named when they're filled, exactly those; never on a form abroad", r => {
     const f = pick(r, LINED), lines = shuffle(r, f.fields.filter(o => !o.options?.length && `${o.line}: ${o.label.en}`.length < 150)).slice(0, int(r, 1, 4));
     return { lang: pick(r, LANGS), form: f.id, fills: lines.map(o => ({ label: r() < 0.5 ? o.label.en : `${o.line}: ${o.label.en}`, value: VALUES(r) })) };
   }, async c => {
@@ -391,7 +391,8 @@ await forAll("follow_playbook: each filing's agency time and renewal read in the
     const res = await k.call("fill_fields", { application_id: p.application_id, fields: c.fills });
     if (res.filled === 0) return true;   // nothing was written (every line refused): there is nothing to flag yet
     const got = ((res.not_in_english ?? []) as { en: string }[]).map(x => x.en).join(" | ");
-    const want = us ? c.fills.filter(x => CJK.test(x.value.trim())).map(x => x.label.trim()).join(" | ") : "";
+    // since 2026-12-10 (a44184732) any script that isn't the Latin alphabet is kept off a US form, kana and the rest too
+    const want = us ? c.fills.filter(x => OTHER_SCRIPT.test(x.value.trim())).map(x => x.label.trim()).join(" | ") : "";
     return got === want || `${f.id} (${f.currency ?? "USD"}): flagged [${got}], expected [${want}]`;
   }, Math.ceil(N * 5 / 6));
 }
