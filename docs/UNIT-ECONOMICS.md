@@ -81,8 +81,22 @@ registry marks for the team with a reason (TEAM_ONLY). Researching each form's r
 a form, never again a license.
 
 The prompt grew: a new license's journey read 56,051 tokens on 2026-10-31 and 146,405 on 2026-12-10 (2.6x), and the
-portal filer's step 1,732 to 3,190. Every model line above moved with it. Trimming Odelia's instructions and tool
-descriptions back is the next model cut; it waits on the evals, since a shorter prompt can change what she does.
+portal filer's step 1,732 to 3,190. Every model line above moved with it.
+
+Cut the same day (the founder: "cut the instructions ... by half without breaking anything"): a request carried 28,400
+tokens before a word of the conversation, 20,100 of them the definitions of all 73 tools. Now the core tools go with
+every request and the rest load when the request is about them, when she asks, or when a tool's result names them
+(`src/toolIntent.ts`): a filing request carries 16,500 tokens, 42% fewer (tools 8,100, 60% fewer; instructions 8,300,
+unchanged). Nothing was reworded and every tool still runs. What it's worth depends on the cache: a run that starts
+cold pays for its whole prefix (about $0.088 before, $0.051 now, at Sonnet 5.5's price and four rounds), a run that
+finds another run's prefix in the cache pays a tenth, and only an unchanged tool list is found. In production 24% of
+runs came within the cache's five minutes of another (12 of 51), so a run is about 35% cheaper now; past about 80%
+(a run every few minutes around the clock) one stable tool list is cheaper again, and `ODELIA_TOOLS=stable` on
+agent-run brings it back. The other half of the prompt is the instructions themselves: each rule came from something
+that went wrong, and shortening them changes what she does, which only a live evaluation can check. The Eval workflow
+has skipped every run for want of a model key in the repository's secrets (`GEMINI_API_KEY` or `ANTHROPIC_API_KEY`):
+with one, `npm run eval:live -- --tools own` against the default proves this cut on real models, and a reworded
+prompt can be gated the same way.
 
 What this says, plainly:
 

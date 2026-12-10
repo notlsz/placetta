@@ -80,6 +80,8 @@ export declare function runRounds(o: {
   classify?: (text: string) => Promise<boolean>;
   /** Agent memory (src/odeliaMemory/context.ts RunMemory). */
   memory?: RunMemory;
+  /** How tools are offered (src/serverRun.ts): by intent unless "stable" (every own group every time); false, all. */
+  toolLoading?: boolean | "intent" | "stable";
 }): Promise<{ reply: Reply } | { paused: RunState } | { waiting: RunState; reply?: Reply }>;
 
 // Agent memory (src/odeliaMemory/)

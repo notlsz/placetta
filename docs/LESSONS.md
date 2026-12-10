@@ -8896,6 +8896,32 @@ what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.
 - Don't run browser measurements while `scripts/push.sh` is checking: the shared CPU slows fonts, and the push's own
   layout-shift step failed on the Chinese landing while this was being measured.
 
+## 2026-12-10: every request carried 2.6 times the instructions it did six weeks before, and nothing measured it
+
+**What happened.** Pricing a license from first principles, the measurement (npm run econ, last run 2026-10-31) showed
+a new license's journey reading 146,405 tokens where it had read 56,051. Each request carried 28,400 tokens before the
+conversation began: 20,100 for the definitions of 73 tools (the app guide alone 1,300) and 8,300 of rules.
+
+**Why.** Two things, both reasonable alone. The 9 pass made every one of Placetta's own tool groups go with every
+request, because one stable tool list is found in the prompt cache more often; that was measured on fixtures run back
+to back. Production's runs are minutes to hours apart (12 of 51 within the cache's five minutes), so most runs paid for
+the whole list cold. And every session added a tool or a rule; no test said what a request weighed.
+
+**The fix.** Tools by intent is the default again (`src/toolIntent.ts`): the core with every request, the groups a
+request's words are about, and a group loads when she asks, when she calls one of its tools, when the request names
+one, or when a tool's result names one ("then fill_document"). The app guide, appeals and visas became groups;
+skill_read joined the core, since her instructions send her to it before any job. A filing request: 16,500 tokens,
+42% fewer. `toolLoading: "stable"` (ODELIA_TOOLS=stable on the server) is the old default, for when runs come minutes
+apart. No rule was reworded: that needs a live evaluation, and the Eval workflow has never had a model key.
+
+**Rules.**
+- A measurement made on fixtures run back to back says nothing about a cache between runs that are hours apart: check
+  the assumption against production before making it the default.
+- What every request carries has a budget. `npm run test:agent` fails past 9,000 tokens of core tools or 9,000 of
+  instructions: cut something or move a tool to a group before adding, and raise a line only on purpose.
+- A change to how Odelia is prompted is proven on real models or said to be unproven. Until the repository has a model
+  key, say so in the commit.
+
 ## 2026-12-10: the overhead per license counted the owner's signature as the team's work, and the checks twice
 
 **What happened.** Asked to cut the overhead per license, I broke the $43.51 into what each part physically is. The
