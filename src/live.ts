@@ -139,7 +139,7 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
-import { atHome, dealsInFood, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, servicesOnly } from "./plan/preview";
+import { atHome, dealsInFood, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, servicesOnly, untaxedNeeds } from "./plan/preview";
 import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
 import { alsoText, heading } from "./plan/also";
@@ -689,7 +689,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // occupancy and use steps are left out (HOME_LEFT_OUT)
           ...(placeInfo(place).country === "US" && !mobileFood(str(i.business) || get().business.en) && atHome(str(i.business) || get().business.en) ? { home: true } : {}),
           // sells a professional service and no goods (a law firm, an accountant): no seller's permit for goods (California's)
-          ...(!mobileFood(str(i.business) || get().business.en) && !dealsInFood(str(i.business) || get().business.en, segment) && servicesOnly(str(i.business) || get().business.en) ? { services: true } : {}),
+          ...(!mobileFood(str(i.business) || get().business.en) && !dealsInFood(str(i.business) || get().business.en, segment) && servicesOnly(str(i.business) || get().business.en) ? { services: true, ...untaxedNeeds(str(i.business) || get().business.en) } : {}),
           ...(i.food_warehouse || dealsInFood(str(i.business) || get().business.en, segment) ? { food: true } : {}), ...(i.manhattan_below_96th ? { manhattan: true } : {}), ...(i.serves_alcohol ? { alcohol: true } : {}), ...(i.outdoor_seating ? { terrace: true } : {}),
           // enough seats for the city's place of assembly permit: said, in the words, or on file (a floor plan read)
           ...(assemblyRoom(placesOf(place), seats) ? { assembly: true } : {}),

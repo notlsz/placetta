@@ -7490,6 +7490,115 @@ take a liquor licence.
 - A pattern run on what a person typed is bounded: `servedOut` collapses spaces, reads 120 characters at most and skips a
   question; its property reads 200,000 characters in under a second (the first version took 1.6 s on 64,000 spaces).
 
+## 2026-12-09: a law firm's EIN application said it sold retail goods, and a marketing agency was a supermarket
+
+**What happened.** Every business the plan didn't read as food or a licensed trade went on the forms as a shop. The EIN
+application (SS-4) ticked Retail on line 16 and wrote "Retail goods" on line 17 for a law firm, a CPA, a nail salon, a
+gym, a 律师事务所 or a 补习班: 415 of 420 service plans (84 service lines in Houston, Brooklyn, Los Angeles, Chicago and
+Miami). New York's DOL-100 gave them "Retail trade" and its DTF-17 and Illinois's REG-1 "Retail store" for a line in
+Chinese. Worse, "Marketing agency" was read as a grocery: a supermarket's NAICS code, 445110, on Texas's AP-201, New
+York's DTF-17, Illinois's REG-1 and UI-1 and Florida's DR-1, "Groceries" as what it sells on California's seller's permit
+and "Groceries" on the SS-4.
+
+**Why.** `kindOf` knew food places, grocers and (since PR 163) 19 licensed trades; everything else fell to its retail
+default, which carries the Retail box and retail goods. The grocery pattern matched "market" anywhere, so "marketing" and
+"market research" were markets. Nothing checked what the forms say a service firm does, only which forms it gets.
+
+**The fix.** `serviceKind` (`src/plan/prefill.ts`, `SERVICE_KINDS`): 30 service kinds (legal, accounting, consulting,
+software and IT, marketing, market research, architecture, engineering, translation, photography, video, cleaning,
+laundromat, dry cleaning, nails, barber, beauty salon, day spa, pet care, fitness, education, repairs, car wash, events,
+design, insurance, financial advice), each with its SS-4 line 16 (Other with its own words, or Finance & insurance as the
+SS-4 instructions place an insurance agent) and line 17. The service named last wins ("Law firm marketing" is
+marketing), and whom it serves is cut first ("Marketing agency for law firms"). A NAICS code only where the line says
+which, with its 2022 title as 87 FR 69060 prints it: an accounting firm may be a CPA office (541211) or a bookkeeper
+(541219), so "Accounting firm" gets none and its owner says. The grocery pattern reads "market" only as a word, not
+before "research" and not after "flea". The SS-4 fill ticks Other for any "Other: ..." activity, whatever words it holds.
+After: 0 of 420 service EIN forms say Retail, no service form carries 445110 or "Groceries" (15 and 27 before), and 96
+NAICS fields carry the service's own code (6 before, all 445110). The 16 goods lines (a store, a brand, a supply house)
+fill every field as before, and 6,180 and 744 ordinary lines plan exactly as before.
+
+**Rules.**
+- A line that names goods it sells, makes or ships, or an app or software named for a service, is not that service
+  ("Cleaning supplies store", "Barber chair importer", "Gym equipment factory", "Barber app"): `NAMES_GOODS` and
+  `NAMES_SOFTWARE` come first.
+- A NAICS code goes on a form only where the line says which industry; a code that might be wrong is worse than none,
+  because the agency files the business under it.
+- A pattern that reads a word reads it as a word ("market" is not "marketing").
+- What a form says a business does is checked by property, line by line and state by state, not only which forms it gets.
+
+## 2026-12-09: a law firm in Texas was told to get a sales tax permit
+
+**What happened.** A law firm, a consultant, a realtor, a tax preparer, a translator or a tutor in Texas or New York
+was given the state's sales tax permit (Texas's AP-201, New York's DTF-17) as a step: 168 of 168 test plans (25 such
+lines in Houston, Dallas, Austin, Brooklyn, Manhattan and Buffalo, English and Chinese), and an accounting office in New
+York 27 of 27. Neither state issues one for a service it doesn't tax. Texas taxes only the services it lists (Pub.
+96-259: data processing, insurance services, real property services, security and 12 more), and Pub. 94-127 names
+consulting and tax returns nontaxable; New York's TB-ST-175 says "Sales of services are generally exempt from New York
+sales tax unless they are specifically taxable" and that someone who opens an office "and provide[s] accounting
+services ... [is] not required to register for sales tax". California's permit had already left a service firm's plan
+(2026-12-09, "a law firm was told to get a seller's permit"); Texas and New York were never asked the same question.
+And an accountant or lawyer who named whom it serves ("Gun shop accounting", "Restaurant law firm", 餐厅会计事务所) was
+read as possibly selling its clients' goods, so it kept California's permit as well.
+
+**Why.** "Sells only a service" was answered once, for one state's permit, and each other state's tax registration
+stayed a step for everyone. A tax registration depends on what that state taxes, not on whether the business sells
+goods.
+
+**The fix.** `untaxedNeeds` (`src/plan/preview.ts`): a line that sells only a service Texas and New York don't tax
+(legal, consulting other than IT, real estate, financial planning, translation, tutoring, tax returns) is `untaxed`, and
+an accounting office `untaxedNY` (Texas taxes the payables, billing and payroll work such offices often do). AP-201 and
+DTF-17 leave the plan, and no generic row stands in. A line that names a service either state may tax beside it (IT,
+data, security, insurance, payroll, bookkeeping, cleaning, design, staffing, printing) keeps both, and a law firm or
+accountant is read without the clients it names. Odelia's server copy reads the same (src/live.ts). After: 0 of 168
+untaxed plans and 0 of 27 New York accounting plans carry a permit; the 38 plans of services Texas may tax keep it;
+Illinois, Washington and California plans are unchanged except that a "Tutoring supply" or "Tutoring brand" now keeps
+California's seller's permit (it sells goods).
+
+**Rules.**
+- A state's tax registration is decided by what that state taxes, with its own page quoted, state by state. A rule
+  learned for one state's permit is checked against every state's registration.
+- Where a state taxes part of what a kind of firm often does (bookkeeping in Texas), the permit stays; a step left out
+  wrongly costs the owner a penalty, one kept costs them a free form.
+## 2026-12-09: a 120席 or 90-asientos dining room was told the place of assembly permit only applied "if 50 or more"
+
+**What happened.** The seats that decide San Francisco's and New York City's place of assembly permit were read only
+as "N seats" or "seats N", in English and Chinese. 120席, 80석, 90 asientos, 80 couverts, 80 Sitzplätze, 80 coperti,
+"a 100-cover restaurant", "Seats: 80", "max occupancy 120", "a 200-person event space" and "banquet hall for 300 guests"
+read as no count, so those plans kept the permit as a condition instead of a step.
+
+**Why.** seatsSaid's patterns were written from the shapes its author pictured, the same mistake as a word list that
+decides "food" in one language (2026-12-09, food plants).
+
+**Rules.**
+- A count that changes a plan is read in every language the product plans in, and in the shapes people write it
+  (covers, occupancy, capacity, a colon after the label). Each shape ships with a test in at least one other language.
+- Counts of tables, parking places, staff, guests served over time ("catering for 300") and seats outside are not
+  people inside at once.
+## 2026-12-09: licensed trades and tobacco sellers in other languages (bug hunt)
+
+**What happened.** The tobacco and trades pushes (3f35983b4, db6e4cab0) read their words in English and Simplified
+Chinese only. A 藥房, 地產代理, 當舖, 托兒所 or 職業介紹所 in Hong Kong, written as Hong Kong writes it, got none of the
+library's own Hong Kong licences for the trade; a 煙草店 or 電子煙店 got no retailer licence. A farmacia, an Apotheke, a
+薬局, a 약국, a guardería, a 保育園, a funeraria, a 葬儀社, an Inmobiliaria, a 부동산, a Reisebüro, a 旅行代理店 and 70 more
+trade lines got no licence for their trade; a tabaquería, an estanco, a bureau de tabac, a Tabakladen, a tabaccheria, a
+タバコ屋, a 담배 가게 and their vape shops got no retailer licence. A "boutique de cigarette électronique" was read as a
+cigarette shop (French puts "électronique" after the noun), a cigarette boat rental as a tobacco seller, and a vapor
+sauna as a vape shop.
+
+**Why.** Each new word list was written in the two languages its author tested, and read the line as typed: no fold of
+Traditional characters to Simplified (zhFold's simp, which the food readers already used) and no accents off.
+
+**Rules.**
+- A reader of what a business is folds the line first (lower case, accents off, simp) and carries the languages the food
+  list carries: Spanish, Portuguese, French, Italian, German, Japanese and Korean (trades.ts ABROAD, sectors.ts
+  TOBACCO_ABROAD, VAPES_ABROAD).
+- Its "not this trade" list (a maker, a wholesaler, a school) carries the same languages (NOT_TRADE_ABROAD,
+  NOT_RETAIL_ABROAD). Folding turns 工場 into 工场, so a list read after folding names both.
+- An e-cigarette is a vape in every language, whichever side its adjective sits on.
+- simp now folds 當殯儀獸診職紹園紋賓槍險動勞傭僱導禮紀; a character still missing only means a word isn't read yet.
+- A vet's clinic (獸醫診所) is the vet's, as "veterinary clinic" already was.
+- Not covered yet: "Restaurante El Hotel" is read as a hotel (as "El Hotel restaurant" already was); Kita, 이사 and a
+  bare "clínica" are left unread, since each also means something else.
 ## 2026-12-09: the Licenses overview said a license's status twice (caught before any push)
 
 **What happened.** The overview the founder asked for (執照 狀態 費用 下一步: license, status, fee, next step), read row
@@ -7583,6 +7692,45 @@ English, 1280 and 390) reaches the code box, and its Settings flow still opens a
 
 **Rule.** Whatever selects on hover selects on the pointer's own movement, never on what the page puts under it.
 
+## 2026-12-09: a timing property that held in 0.15 s here took 1.3 s on CI
+
+**What happened.** "services: a long line is read in under a second" (test:lessons) held at about 150 ms on this
+machine and on CI's first run of PR 170, then failed on CI at 1,276 ms for a line of 律师 written 100,000 times, after
+main was merged in and with the same code reading it.
+
+**Why.** kindOf read the one line through segmentOf twice and foodTrade twice, and each pass lowercased, folded to
+Simplified and cut the clients out of all 200,000 characters again. CI's runner is several times slower than this
+machine and varies from run to run, so a limit met at a seventh of its time here had little to spare there.
+
+**The fix.** segmentOf, foodTrade and segmentWords keep the last line they read and what they read it as
+(src/forms/registry.ts), so kindOf reads a line once. On the property's six long lines, kindOf's median time fell from
+89 to 131 ms to 43 to 53 ms here, 2 to 2.7 times faster; short lines plan as before.
+
+**Rules.**
+- A function that reads a line reads it once: a second reading of the same words is kept, not redone.
+- A time limit in a test is set for CI, not for this machine: a case that takes more than a tenth of its limit here is
+  made faster before it ships.
+
+## 2026-12-09: the trades in eight more languages put Odelia's server function over its line again
+
+**What happened.** PR 172 (the trades and tobacco sellers read in Traditional Chinese, Spanish, French, German,
+Italian, Portuguese, Japanese and Korean) failed CI's functions job: agent-run 4.60 MB, over its 4.6 MB line. The same
+evening's fix (0cc0514be, 4.63 MB to 4.58 MB) had left about 10 KB, and these patterns are about 6 KB of code, with the
+next fixes adding more.
+
+**Why.** Packing frees room only for the tables it can pack, and src/forms/europe.ts, 94 KB of Europe's entries, was
+built as code because it also exported E, the function that makes each entry a library form: a module that exports a
+function isn't a table to the packer.
+
+**The fix.** E, its entry type and the forms it makes (EUROPE_FORMS) move to src/forms/euEntry.ts, which the nine
+modules that build forms with E import; europe.ts is its entries alone (EUROPE_ENTRIES) and is on MUST_PACK. Packed, its
+79,640 characters are 37,020; the 95 forms it makes and the library's 1,461 are the same, value for value (their JSON's
+hash before and after).
+
+**Rules.**
+- A table holds its rows and nothing that builds them: the function that turns rows into forms lives in its own file,
+  so the table packs.
+- A fix that lands within a few KB of a size line looks for the next table to pack in the same change.
 ## 2026-12-09: a renewal Odelia started asked for last year's answers again, and one already filed was started twice
 
 **What happened.** Found by the autonomy builder reading the code; no owner reported it. The monitor starts a renewal 60
@@ -7626,6 +7774,30 @@ wrap pretty.
 - A title or lede never ends on one word alone at 375, 768 or 1280. When a pass adds a title, it reads the last line at
   all three.
 - A number and the word it counts stay on one line: "8 requirements", "$240 million".
+## 2026-12-09: every plan in Rhode Island and South Carolina listed the sales tax permit twice
+
+**What happened.** Every business planned in Rhode Island or South Carolina got the state's sales tax registration
+from the library (Rhode Island's "retail sales permit", South Carolina's "retail license and withholding account") and,
+beside it, "Rhode Island sales tax permit: We'll confirm with the Rhode Island Division of Taxation" (or South
+Carolina's, with its Department of Revenue): 2,976 of 2,976 test plans (744 lines in Providence, Warwick, Charleston
+and Columbia).
+
+**Why.** The plan adds a state's "We'll confirm" sales tax row unless a library form is the state's sales tax
+registration, read from a hand-kept list or from its title (sales tax, seller's permit, vendor's license). Neither
+title says sales tax, and neither form was on the list. The jurisdiction sweep's check for a step listed twice (P3)
+asked for two words in common besides the place, and "permit" is one it doesn't count, so "sales tax permit" and
+"retail sales permit" shared one word and passed. The Dec 5 fix for Nebraska and Delaware had the same cause.
+
+**The fix.** Both forms are on the list (TAX_FORMS, src/plan/preview.ts), and the plan lists each state's
+registration once; in 56 importers' plans it now stands where the state's sales tax step stands in every other state,
+after the federal import steps. P3 reads a retail, seller's or vendor's licence as a sales one, and one word in common
+besides "tax" is enough where the same agency files both rows: on the tree before, it fails 22 plans (11 kinds in
+Providence and Columbia), and it holds after.
+
+**Rules.**
+- A form is recognised by what it is, not by its title's words: a state's registration added to the library goes on
+  the list of what it registers for, in the same change.
+- A check for a step listed twice compares what the rows are (the same agency, the same step), not only their words.
 ## 2026-12-09: the seats fix turned the jurisdiction watch red on five counts, the mistake the food truck lesson named that morning
 
 **What happened.** "Seats decide the place of assembly permit" took the Fire Department's permit out of every San
@@ -7650,6 +7822,54 @@ recorded at the 0 they list.
 
 **Rule.** A rule written into a lesson gets a check that runs before the merge, the same day. "The watch would catch
 it after" is a detector for production, never the test for a rule about what to do before a push.
+
+## 2026-12-09: a law firm in Michigan or Ohio was told to get a sales tax license
+
+**What happened.** The fix for Texas and New York earlier the same day ("a law firm in Texas was told to get a sales
+tax permit") left the other states as they were. In 13 of them a law firm, a consultant, an accountant, a realtor, a
+translator or a tutor still got the state's sales tax registration as a step: Indiana's Registered Retail Merchant
+Certificate, Michigan's sales tax license, Ohio's vendor's license, Nevada's sales tax permit and nine more. 11 of 744
+test lines, in every one of those states.
+
+**Why.** The rule was written for the two states whose pages were read that morning, not for what the pages said. Each
+of these states issues its registration only to those who sell goods or a service it taxes, in nearly the same words
+(Michigan: "Individuals or businesses that sell tangible personal property to the final consumer need a sales tax
+license"; Minnesota: "If you sell only nontaxable items, you do not need to register for a sales tax account"; South
+Carolina: "If the service you are providing is not one of the specifically taxed services ... then you would not need
+a Retail License"), and none of them taxes those services.
+
+**The fix.** UNTAXED_STATES and UNTAXED_LEFT_OUT (src/forms/registry.ts), with each state's page quoted there: the
+state's sales tax registration leaves an untaxed service's plan, and no generic row stands in for it. The withholding
+step stays (each is a form of its own there). Left as they were, and why: the states whose one registration also opens
+the withholding or unemployment account (Illinois, Arizona, South Carolina, Florida, Georgia, Massachusetts and more),
+which a firm with staff still files; Connecticut and Iowa, which tax management consulting and investment counseling;
+New Jersey and DC; Oklahoma and Wyoming, whose pages didn't settle it.
+
+**Rules.**
+- A fix that rests on what an agency's page says is made for every agency whose page says the same, in the same change:
+  read the other states' pages before calling it done.
+- A state is left out of such a fix only with its reason written beside the list.
+## 2026-12-09: the re-read called two sentences gone that hadn't left (caught before any push)
+
+**What happened.** The fixing task's re-read of 2,469 sources ended with two sentences "not on the fetched page", and
+each would have stopped being claimed. Neither had left. Macau's dance hall licence page (gov.mo, which the shell could
+not reach until today, so the sentence had been read in a browser) says "准照有效期：" in one element and
+"自簽發日起為期兩年。" in the next, and the reader, which puts a space where a tag closes, looked for the sentence without
+one. French customs answered 200 with its "Portail de secours", the stand-in it serves while the site is down, where
+the EORI page stands: 2,669 characters, long enough not to count as an empty page.
+
+**Why.** The reader's `norm` closed the space before Latin punctuation only, and `walled` knew bot walls and not-found
+pages, not a site's own stand-in during an outage. A page read for the first time by curl after a browser reading had
+never been through `norm` at all.
+
+**The guard.** `norm` closes the space either side of Chinese punctuation, on the quote and the page alike; `WALL`
+knows the stand-in's words on a short page, so the last reading stands and the claim ages from it. Both were re-read:
+Macau's sentence found by curl today, the customs sentence carried on its reading of the 8th. `test:lessons`
+"re-read: a Chinese sentence a tag splits is found, and a site's stand-in page while it is down keeps the last
+reading" runs the reader's own functions on both pages, and on a Chinese sentence and a page that must not pass.
+
+**Rule.** Before a sentence is recorded as gone, open what was fetched: a page that isn't the agency's page, or one
+that says the sentence with different spacing, is a fault in the reader, and is fixed there.
 ## 2026-12-09: Settings offered 35 languages, and picking one changed only the language Odelia wrote in
 
 **What happened.** Settings > Language listed 35 languages. Picking Español, Deutsch or 日本語 changed Odelia's replies
@@ -7668,7 +7888,70 @@ a person sees after picking.
   painted on screen by `site/locale.js`. A screen's English written outside B(en, zh), a `zh ? "…" : "…"` choice or JSX
   text isn't in the catalog and stays English.
 - What a customer typed is never sent to be translated: the server takes catalog keys only.
+## 2026-12-09: the license report put the City of South San Francisco's permit in no store (bug hunt)
 
+**What happened.** 36b9753e3 gave every license one place in the report: the store that lists it, else the company for
+federal and state filings, else the one store whose city its agency names. It read those cities with the map's gazetteer
+(`citiesIn`, src/geo/places.ts), which reads a listed city wherever its name stands as a word. So a business with stores
+in San Francisco and South San Francisco had both cities' permits put under "Not tied to a location": "City of South San
+Francisco" read as San Francisco, and so did the South San Francisco store. The same for Miami and Miami Beach, Las Vegas
+and North Las Vegas, New York and Manhattan Beach (Manhattan is a spelling of New York), Vancouver and North Vancouver,
+and 南旧金山. A store was also read by its street: "2250 Las Vegas Blvd N, North Las Vegas" and "2140 Dallas Pkwy, Plano"
+named Las Vegas and Dallas, so the City of Dallas's permit had two stores to choose from and went to none.
+
+**Why.** The Miami Beach fix (a913a8ab1) and its abroad twin taught the forms' place reader that a town whose name holds a
+listed city's is that town (KNOWN_TOWNS, TOWNS_ABROAD), and usLocality that the street line isn't the town. The report
+reads places through a second reader, the map's, which learned neither.
+
+**Rules.**
+- The report reads a place with `placesIn` (src/report.ts): every known town whose name holds a listed city's is read out
+  first as itself, then the gazetteer's cities; a store is read by its address without the street (usLocality).
+- A fix for how places are read is checked in every reader of places, the map's and memory's too, the same day.
+- Seen, not changed: Odelia's memory recall (src/odeliaMemory/retrieve.ts) still reads "South San Francisco" as San
+  Francisco when it asks whether a request's city is one memory knows.
+## 2026-12-09: a renewal carried last time's fee, signing date and check amount when the line wasn't in English or Simplified Chinese
+
+**What broke.** 915596232 ("A renewal carries last time's answers") decides which of last time's lines belong to that
+one filing (a figure, a fee, a filing's date, a declaration) by a word list, and which documents went out of date by
+another. Both read English and Simplified Chinese only. A Hong Kong owner's 牌照費用, 簽署日期, 申請日期 or 營業額, a
+Spanish "Fecha de solicitud", "Tarifa" or "Ingresos brutos", a French "Frais de dossier", a German "Gebühr", a Japanese
+申請日 or 手数料 and a Korean 수수료 came over from last time as if they were still true. So did a 保險證明, a "Certificado de
+seguro" or a 検査報告書 on the checklist, and a 員工人數 or "Número de empleados" with no ask to confirm; "無", "Ninguno"
+or "なし" under a fee line was dropped instead of kept. In English, four library lines slipped too: Florida's "Check
+enclosed for" (last year's check amount), Arizona's "Estimated tax liability for the first twelve months", IRS 7004's
+"Tentative total tax", IRS 5472's "Initial year of the reporting corporation?" and six forms' bare "Date".
+
+**Why.** The same mistake as the food words and the trades lists that morning: a word list that decides something,
+written for the words its author pictured, in the languages the library's labels use, when a renewal also carries
+lines Odelia wrote in the owner's own words.
+
+**The rule.** A list that sorts the owner's lines is written for every language an owner writes in (Traditional and
+Simplified Chinese, Spanish, French, German, Japanese, Korean) and checked over every label in the library, before and
+after, so a wider word catches no lasting line (签署人姓名 is the signer's name, not the signature).
+
+## 2026-12-09: the catalog for 35 languages published 147 lines from the server-only modules for six hours
+
+**What happened.** The catalog of the screens' English (`scripts/i18n-catalog.mjs`, served to anyone at
+placetta.com/i18n/catalog.json) read every file under `src/`, the server-only ones included. From the deploy of
+"35 languages" until this fix, the public file held 147 lines that exist only in those modules: 57 from `src/live.ts`,
+59 from the filing playbooks (what a playbook asks for, why an agency rejects a filing, which filings the team does
+by hand), 18 from the run loop, 9 from the harness, 4 from `src/held.ts`. Read one by one they are what Odelia says or
+shows to a customer; none is her instructions, a tool definition, a model id or a secret. docs/SECURITY.md still says
+none of those modules' text ships, and nobody had decided otherwise.
+
+**Why.** `npm run test:leak` passed in CI: CI's build step is `npx vite build`, which doesn't write the catalog, so
+the `dist/` it scanned had no catalog in it. The deploy's build does write it. The fixing task's own run, which had
+built the catalog for the language test, failed the leak check on 23 markers.
+
+**The guard.** The catalog leaves out the server-only modules (`SERVER_ONLY_PATH`, the leak test's own list), in the
+browser's copy and the server's alike; 9,895 templates, not 10,042. `test:leak` now builds the catalog itself, as a
+build writes it, and holds it to the same markers whatever is in `dist/`, and fails if reading the server-only modules
+would add nothing (the exclusion gone).
+
+**Rules.**
+- A check that reads what a build made is run on what the deploy's build makes. A file one build path writes and
+  another doesn't is built inside the test.
+- A new public file made from source text names which source it may read; `src/` whole is never the answer.
 ## 2026-12-09: the patent form's card would have said a Placetta specialist files it (caught before any push)
 
 **What happened.** Adding the provisional patent application (`uspto-provisional`) for the founder's "licenses, permits,
@@ -7711,3 +7994,115 @@ found two more, both on a phone and both fixed in src/home-simple.css: Settings'
 under the six teas (it now takes its row, centered), and Activity's fourth filter alone in its pill (two by two now).
 
 **Rule.** Adding to a row of items is a layout change: run `fit-check --align` at 375, 768 and 1280 before it ships.
+
+## 2026-12-09: one form row in registry.ts put Odelia's server function 171 bytes over its line, and main stayed red for three hours
+
+**What happened.** "Licenses, permits, trademarks, patents, EIN and ITIN, each started from Home" added the
+provisional patent application as a row in `src/forms/registry.ts`. CI's functions job measured agent-run at
+4,823,621 bytes, 171 over its 4.6 MB line, and failed. The push stayed on main; every deploy after it was skipped,
+this run's fix for the public language catalog among them, until the fixing task read the failed job.
+
+**Why.** `registry.ts` is built as code, so a row there goes into the server copy at full length with its Chinese
+escaped. The rule that a new table starts in a file that packs was written twice the same day, and its only check was
+the size test, which needs deno and so ran only in CI, after the push. And a red CI on main was left: the push was
+not watched to its end.
+
+**The fix.** The row moved, unchanged, to `src/forms/more-us.ts`, which packs: 2,986 bytes less. Another change the
+same evening packed Europe's form table, and together agent-run is 43 KB under its line. registry.ts's 59 rows can
+move the same way when the room is needed (open work in docs/FLOW-RUNS.md).
+
+**The guard.** `test:lessons` "size: no new form is written in registry.ts, which is built as code; a new row goes in
+a file that packs" counts the rows there; the count only falls.
+
+**Rules.**
+- A new form is never written in `src/forms/registry.ts`.
+- Whoever pushes to main watches that commit's CI to its end, and fixes or reverts on red; a red main blocks every
+  deploy behind it, a security fix included.
+## 2026-12-09: "Toronto, ON, CA" was planned in California, "Berlin, BE, DE" in Delaware and "Mumbai, IN" in Indiana
+
+**What happened.** 197366b5 taught the place reader that "Toronto, CA" is Canada: a city abroad named right before its
+country's two-letter code. It looked only at the part right before the code, so the usual way to write an address in
+Canada, the city, its province's code, then the country's ("Toronto, ON, CA", "Montréal, QC, CA", "Kingston, ON, CA"),
+still read as California, and so did "Berlin, BE, DE" as Delaware and "Mumbai, IN" or "Bengaluru, KA, IN" as Indiana.
+The sample, Find licenses and the plan all go by this reader, so each got the US federal steps and a state's.
+
+**Why.** The fix was checked with the one shape its author pictured, the city right before the code.
+
+**Rules.**
+- A country's code at the end of a place is read with every part before it: a city of that country anywhere there
+  (the listed cities and src/geo/allCountries.ts's big cities no US town shares a name with), or that country's own
+  province code right before it, makes the place that country, not the US state with the same code.
+- Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
+
+## 2026-12-09: a 200,000-character Chinese line took a second to read, and main went red on its own new property
+
+**What happened.** "services: a long line is read in under a second" (`test:lessons`, new that evening) failed CI on
+main at 1,006 ms for `"律师"` written 100,000 times, after passing its pull request. The fixing task's machine gave
+998 to 1,027 ms, every time. Deploys behind it were skipped.
+
+**Why.** `kindOf` runs a line through some hundreds of patterns (the food words, the trades, every kind), each over the
+whole line. Alone the call takes 0.18 s. Inside the suite, after those patterns have run on thousands of Latin lines,
+their first pass over two-byte text is five times slower (profiled: `readFoodTrade` 292 ms, `servesFood` 267 ms, the
+kinds 209 ms; the second call 388 ms). The time grew with the line, so the property's second was a matter of which
+machine ran it.
+
+**The fix.** `kindOf` reads a line's first 2,000 characters (`KIND_READS`, src/plan/prefill.ts): what kind of business
+it is is in its first words. The same call now takes a few milliseconds whatever the length.
+
+**The guard.** `test:lessons` "services: a long line is read from its first 2,000 characters, in a tenth of the
+property's second, and is the kind its first words say", beside the property that failed, which is unchanged.
+
+**Rule.** A reader of what a person typed bounds how much it reads; a time limit on an unbounded reader measures the
+machine. A property with a clock is run several times, on the slowest machine there is, before it is pushed.
+## 2026-12-09: the six's first night: "EIN" on a Macau shop's Home, and the sample walk without /locale.js
+
+**What happened.** The nightly flow walk at 2ff7810f5 failed twice over. `test:abroad` found "EIN" on Home for all 38
+sign-ups abroad (Macau, Shenzhen, Shanghai, Wuhan, Reykjavik, Seoul): the new EIN start, offered to every business, with
+the trademark, patent and ITIN starts beside it, all four US filings. And `test:qa:sample` counted a 404 for /locale.js
+on every Chinese flow: the 35 languages (05943d382) load /locale.js on every page, and the walk's sample server (round
+3's `--serve-sample`) linked only the fonts, hant.js and vendor/.
+
+**Why.** Neither walk is in `npm run test:ci-local`: they run at night, so the push's 62 suites passed. The starts were
+built and checked on the sample, a US tea shop; no Home abroad was opened. The sample server listed by hand what
+production serves beside the app, and the list went stale the day another change added a file to it.
+
+**The guards.** `usBusiness` (src/start.ts): the trademark, patent, EIN and ITIN starts are offered only to a business
+with a place in the US, or with none on record; `npm run test:start` "a business whose every place is abroad isn't:
+Macau, Shenzhen, Reykjavik, Shanghai and Wuhan"; `npm run test:abroad`, 38 of 38. The walk's sample server links
+locale.js and i18n/ as vite.config.ts serves them; the sample walk's Home and Settings flows have 0 findings.
+
+**Rules.**
+- A change to Home, Licenses or anything every workspace shows runs `npm run test:abroad` before the push: it isn't in
+  CI.
+- A start, a step or a line that is one country's filing is offered by that country's rule, never to everyone.
+
+## 2026-12-09: the six put agent-run 172 bytes over its line, the day's fourth time, and push.sh still didn't measure it
+
+**What happened.** 2ff7810f5 (licenses, permits, trademarks, patents, EIN and ITIN, each started from Home) passed
+push.sh's 62 suites and failed CI's functions job: `scripts/function-size.mjs` measured agent-run at 4.60 MB, 172 bytes
+over its 4.6 MB line. Main stayed red through the next push, until another session packed Europe's forms (bb6a4d3f6)
+and brought agent-run 40 KB under. The deploy itself went through (Supabase refuses at 5 MB).
+
+**Why.** Three lessons the same day said to measure agent-run (`npm run build:agent`, `node scripts/function-size.mjs`)
+before a push that adds what Odelia's server reads. I measured 4.59 MB before rebasing onto main's 35 languages, not after:
+push.sh rebases, and what lands on main is the rebased tree. Nothing in push.sh measured it, because CI's functions job
+has no `npm run test:*` step, and those steps are all `test:ci-local` read. Under it, the server copy wrote every
+character outside ASCII as `\uXXXX`: 86,486 of them in agent.js, about 260 KB, six bytes for each Chinese character
+UTF-8 writes in three.
+
+**The fix.**
+- `scripts/build-agent.mjs` writes the five server bundles as UTF-8 (esbuild's `charset: "utf8"`). The code is the same:
+  with every escape decoded, the old and new agent.js are identical, character for character. On main with Europe's
+  forms packed, agent-run is 4.56 MB escaped and 4.33 MB as UTF-8: 284 KB of room instead of 40. Chat-events, mcp,
+  monitor and odelia-mail are each 0.15 to 0.17 MB smaller. The 845 function tests pass and every function type-checks.
+- `npm run test:ci-local`, which push.sh runs, now runs CI's functions job before the suites: build:agent,
+  function-size, deno check on every function, deno test. Where deno isn't installed it says it skipped them. On the
+  tree that failed it fails on agent-run's line; with the fix it passes in 41 seconds.
+- The first push of this fix failed on two timing checks (test:human's 270-second token, and test:lessons' "a long line
+  is read in under a second"): the machine had come back from a restart with 2 CPUs, and four suites at once put its
+  load at 9.8. Both passed alone. `test:ci-local` now runs as many suites at once as there are CPUs, up to four.
+
+**Rules.**
+- A check CI runs that `test:ci-local` doesn't is a gap to close in ci-local, not a rule to remember: three written
+  rules didn't stop the fourth time.
+- Measure the tree that will be pushed, after the rebase, not the one before it.

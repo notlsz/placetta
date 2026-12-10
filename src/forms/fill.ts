@@ -44,7 +44,8 @@ function ss4(v: Record<string, string>, put: Put) {
   }
   const a = norm(v.l16 ?? "");
   const ACT: [RegExp, number][] = [[/health/, 0], [/agent|broker/, 1], [/construction/, 2], [/rental|leasing/, 3], [/transport|warehous/, 4], [/accommodation|food/, 5], [/wholesale/, 6], [/retail/, 7], [/real estate/, 8], [/manufactur/, 9], [/finance|insurance/, 10]];
-  const hit = ACT.find(([r]) => r.test(a));
+  // "Other: ..." is Other, whatever words its activity holds ("Other: Food safety consulting" isn't food service)
+  const hit = /^other\b/.test(a) ? undefined : ACT.find(([r]) => r.test(a));
   if (hit) put.check(P + `c1_6[${hit[1]}]`); else if (a) { put.check(P + "c1_6[11]"); put.text(P + "f1_37[0]", v.l16.replace(/^other\s*[:(-]?\s*/i, "")); }
   if (v.l18) { if (yes(v.l18)) put.check(P + "c1_7[0]"); else if (no(v.l18)) put.check(P + "c1_7[1]"); }
 }

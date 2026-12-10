@@ -63,6 +63,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   assembly?: boolean;   // enough seats, by its own words or records, for the city's place of assembly permit (src/plan/seats.ts ASSEMBLY_AT)
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
   services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
+  untaxed?: boolean; untaxedNY?: boolean;   // and that service is one Texas and New York don't tax (a law firm, a consultant, a realtor, a tutor), or New York alone (an accounting office: Texas taxes the bookkeeping and payroll work such offices often do): their sales tax permit leaves its plan (untaxedNeeds, src/plan/preview.ts)
   home?: boolean;   // run from the owner's own home in the US (a home bakery, cottage food, a freelancer working from home): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
@@ -374,45 +375,6 @@ export const FORMS: OfficialForm[] = [
     foreign: B("A foreign-domiciled applicant must have a US-licensed attorney represent it.", "住所在境外的申请人必须由持美国执照的律师代理。"),
     checked: "page", fields: [],
   },
-  /* A patent's first filing (the founder, 2026-12-09: "licenses, permits, trademarks, patents, ein, itin we can all do"):
-     the provisional application, the USPTO's lower-cost first filing, read on its own pages on 2026-12-09. Placetta isn't
-     registered to practice before the USPTO, so it never writes the description or the claims and never says it prepares
-     or files patent applications (35 U.S.C. 33). The inventor writes the description and files in their own name (37 CFR
-     1.31: an applicant may file and prosecute their own case; a company applying in its own name must be represented by
-     a registered patent practitioner). Odelia fills this cover sheet with what the inventor tells her. */
-  {
-    id: "uspto-provisional", form: "Form PTO/SB/16 (01-25)", title: B("Provisional application for patent", "临时专利申请"),
-    agency: B("United States Patent and Trademark Office", "美国专利商标局（USPTO）"), level: "federal", where: "US", segments: ALL, needs: { reference: true }, method: "online", order: 96,
-    how: B("The inventor files it in their own name on the USPTO's Patent Center, or by mail: a written description of the invention, any drawings needed to understand it, this cover sheet and the fee. It needs no formal claims and isn't examined, and its filing date holds for 12 months, which can't be extended. A company applying in its own name must be represented by a registered patent attorney or agent.",
-      "由发明人以本人名义在 USPTO 的 Patent Center 在线提交，或邮寄提交：发明的书面说明、理解发明所需的附图、本封面页和规费。无需正式的权利要求，也不进行审查；申请日保留 12 个月，且不可延长。以公司名义申请的，必须由在 USPTO 注册的专利律师或专利代理人代理。"),
-    url: "https://www.uspto.gov/sites/default/files/documents/sb0016.pdf", pdf: "https://www.uspto.gov/sites/default/files/documents/sb0016.pdf", info: "https://www.uspto.gov/patents/basics/apply/provisional-application",
-    fee: null, feeNote: B("$325, or $130 for a small entity and $65 for a micro entity (37 CFR 1.16(d), from January 19, 2025).", "325 美元；小实体 130 美元，微实体 65 美元（37 CFR 1.16(d)，自 2025 年 1 月 19 日起）。"),
-    takes: B("Not examined. The nonprovisional application that claims it is due within 12 months.", "不进行审查。主张其优先权的正式（非临时）申请须在 12 个月内提交。"),
-    proof: { quote: "The 12-month pendency period cannot be extended.", checked: "2026-12-09", read: "https://www.uspto.gov/patents/basics/apply/provisional-application" },
-    checked: "form",
-    // The lines of Form PTO/SB/16 (01-25) as printed; the inventor's description and drawings are their own pages.
-    fields: [
-      F("inv_given", "Inventor", "Given name (first and middle, if any)", "名（及中间名，如有）"),
-      F("inv_family", "Inventor", "Family name or surname", "姓"),
-      F("inv_residence", "Inventor", "Residence (city and either state or foreign country)", "居住地（城市及州，或外国国家）"),
-      F("inv_more", "Inventor", "Additional inventors, named on separately numbered sheets attached", "其他发明人（另附编号页列明）", undefined, B("Every inventor is named: a provisional application must name all of them.", "须列明全部发明人：临时申请必须写明所有发明人。")),
-      F("title", "Title", "Title of the invention (500 characters max)", "发明名称（最多 500 个字符）"),
-      F("corr_name", "Correspondence", "Firm or individual name", "公司或个人名称"),
-      F("corr_address", "Correspondence", "Address", "地址"),
-      F("corr_city", "Correspondence", "City, state and ZIP", "城市、州及邮编"),
-      F("corr_country", "Correspondence", "Country", "国家"),
-      F("corr_phone", "Correspondence", "Telephone", "电话"),
-      F("corr_email", "Correspondence", "Email", "电子邮箱"),
-      F("parts", "Enclosed parts", "Specification (number of pages), drawings (number of sheets), other", "说明书（页数）、附图（张数）、其他"),
-      F("entity", "Fees", "Entity status", "实体规模", ["Small entity (37 CFR 1.27)", "Micro entity (37 CFR 1.29)", "Neither (undiscounted fee)"], B("A micro entity attaches form PTO/SB/15A or B.", "微实体须附上 PTO/SB/15A 或 B 表。")),
-      F("gov", "Government interest", "Made by an agency of the U.S. Government, or under a contract with one?", "是否由美国政府机构完成，或在其合同下完成？", ["No", "Yes, by an agency of the U.S. Government", "Yes, under a contract with an agency of the U.S. Government"]),
-      F("gov_detail", "Government interest", "If yes: the agency's name, and the contract number", "如是：机构名称及合同编号"),
-      F("signer", "Signature", "Typed or printed name", "姓名（打印）"),
-      F("signer_phone", "Signature", "Telephone", "电话"),
-      F("docket", "Signature", "Docket number (optional)", "案卷编号（可选）"),
-    ],
-    attach: [B("The written description of the invention, in the inventor's own words (Placetta doesn't write it)", "发明的书面说明，由发明人自己撰写（快哉不代写）"), B("Drawings needed to understand the invention, if any", "理解发明所需的附图（如有）")],
-  },
   {
     id: "fda-prior-notice", form: "FDA Prior Notice of Imported Food", title: B("Prior Notice for imported food", "进口食品预先通报（Prior Notice）"),
     agency: B("U.S. Food and Drug Administration", "美国食品药品监督管理局（FDA）"), level: "federal", where: "US", segments: ["seller", "warehouse"], needs: { reference: true }, method: "online", order: 47,
@@ -480,7 +442,7 @@ export const FORMS: OfficialForm[] = [
   },
   {
     id: "ny-dtf-17", form: "DTF-17", title: B("Application for Registration as a Sales Tax Vendor (Certificate of Authority)", "销售税经营者登记申请（授权证书）"),
-    agency: B("New York State Department of Taxation and Finance", "纽约州税务与财政局"), level: "state", where: "NY", segments: ALL, method: "online", order: 20,
+    agency: B("New York State Department of Taxation and Finance", "纽约州税务与财政局"), level: "state", where: "NY", segments: ALL, unless: ["untaxed", "untaxedNY"], method: "online", order: 20,
     how: B("Apply online through New York Business Express at least 20 days before your first sale. Display the certificate at each location.", "首笔销售前至少 20 天通过 New York Business Express 在线申请，并在每个门店张贴证书。"),
     url: "https://www.businessexpress.ny.gov/", info: "https://www.tax.ny.gov/bus/st/register.htm", pdf: "https://www.tax.ny.gov/pdf/current_forms/st/dtf17att_fill_in.pdf",
     fee: 0, takes: B("Usually about two weeks.", "通常约两周。"), checked: "page",
@@ -762,7 +724,7 @@ export const FORMS: OfficialForm[] = [
   },
   {
     id: "tx-ap201", form: "AP-201", title: B("Texas Sales and Use Tax Permit Application", "德州销售与使用税许可证申请"),
-    agency: B("Texas Comptroller of Public Accounts", "德州审计长办公室"), level: "state", where: "TX", segments: ALL, method: "online", order: 20,
+    agency: B("Texas Comptroller of Public Accounts", "德州审计长办公室"), level: "state", where: "TX", segments: ALL, unless: ["untaxed"], method: "online", order: 20,
     how: B("Apply online in eSystems before your first sale; one permit for each location.", "首笔销售前通过 eSystems 在线申请，每个门店一张。"),
     url: "https://comptroller.texas.gov/taxes/permit/", info: "https://comptroller.texas.gov/taxes/permit/", renews: B("Does not expire.", "永久有效，无需续期。"), takes: B("Permit arrives in about 2 to 3 weeks.", "约 2 至 3 周收到许可证。"), takesSource: "https://comptroller.texas.gov/taxes/permit/ (2026-10-09)", fee: 0, feeNote: B("Free. A security may be required.", "免费，可能需要缴纳担保金。"), checked: "page", fields: [],
   },
@@ -900,6 +862,26 @@ for (const f of FORMS) if (FIXED_PREMISES.has(f.id) && !f.unless?.includes("mobi
 export const HOME_LEFT_OUT = new Set(["nyc-co", "nyc-paco", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co",
   "pal-occupancy", "rock-occupancy", "phx-co", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
 for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("home")) f.unless = [...(f.unless ?? []), "home"];
+/** The states that issue their sales tax registration only to those who sell goods or a service they tax, and tax none
+ *  of the services untaxedNeeds reads (legal, consulting, real estate, financial planning, translation, tutoring, tax
+ *  returns, accounting), each on its revenue department's own page, read Dec 9: Indiana ("If you sell goods or tangible
+ *  personal property, you must register"), Kansas (Pub. 1510 names "accounting", "consulting" and "legal services" "NOT
+ *  TAXABLE"), Maine ("make regular sales of a tangible property or taxable services"), Michigan ("Individuals or
+ *  businesses that sell tangible personal property to the final consumer need a sales tax license"), Minnesota ("If you
+ *  sell only nontaxable items, you do not need to register for a sales tax account"), Missouri, Nebraska, Nevada
+ *  ("consulting services ... are not subject to Sales Tax"), North Dakota, Ohio (ORC 5739.01 lists the services it
+ *  taxes), Rhode Island, Tennessee and Wisconsin. Left as they were: the states whose one registration also opens the
+ *  withholding or unemployment account (Illinois's REG-1, Arizona's JT-1, South Carolina's Retail License, Florida's,
+ *  Georgia's, Massachusetts's ...), which a firm with staff still files, Connecticut and Iowa, which tax management consulting and investment counseling,
+ *  New Jersey and DC, and Oklahoma and Wyoming, whose pages don't settle it. */
+export const UNTAXED_STATES = new Set(["IN", "KS", "ME", "MI", "MN", "MO", "NE", "NV", "ND", "OH", "RI", "TN", "WI"]);
+/** Those states' sales tax registrations, left out of an untaxed service's plan, and no generic row stands in for
+ *  them (src/plan/preview.ts). Each registers sales tax alone: the state's withholding account is a step of its own
+ *  (Indiana's, Kansas's, Michigan's, Minnesota's, Wisconsin's ...). test:lessons checks that this is every sales tax registration a
+ *  retail plan in those states gets. */
+export const UNTAXED_LEFT_OUT = new Set(["in-sales", "ks-kdor-sales", "me-mrs-sales", "mi-sales", "mn-tax", "mo-sales", "ne-dor-sales", "nv-tax", "nd-tax-sales",
+  "oh-vendor", "oh-vendor-state", "ri-tax-permit", "tn-dor-sales", "wi-seller"]);
+for (const f of FORMS) if (UNTAXED_LEFT_OUT.has(f.id)) f.unless = [...new Set([...(f.unless ?? []), "untaxed" as const, "untaxedNY" as const])];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
 {
@@ -1060,7 +1042,12 @@ export function onlyNamesFood(text: string, food: (part: string) => boolean): bo
 }
 /** The words of a business read the way segmentOf reads them: lower case, accents off, in Simplified, a service firm's
  *  clients left out. */
-const segmentWords = (text: string) => ownWords(simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
+const segmentWords = (text: string) => {
+  if (wordsLast?.text === text) return wordsLast.words;
+  const words = ownWords(simp(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"));
+  wordsLast = { text, words };
+  return words;
+};
 /** A plant that makes or packs food: a food manufacturer, a food processor, a co-packer, a bottling or packing plant,
  *  食品厂. "Factory" counts written in lower case and not after "the": "Cookie factory" makes cookies, "The Cheesecake
  *  Factory" and "Pizza Factory" are restaurants by name. */
@@ -1088,6 +1075,12 @@ const FOOD_GOODS_MADE = /\b(?:foods?|snacks?|beverages?|drinks?|juices?|tortilla
  *  "Food manufacturer" in Austin got the city's food enterprise permit and a certified food manager and none of Texas's
  *  food manufacturer license, and a cookie factory in Boston a Common Victualler License. */
 export function foodTrade(text: string): "plant" | "wholesale" | undefined {
+  if (tradeLast?.text === text) return tradeLast.trade;
+  const trade = readFoodTrade(text);
+  tradeLast = { text, trade };
+  return trade;
+}
+function readFoodTrade(text: string): "plant" | "wholesale" | undefined {
   const t = segmentWords(text), own = ownWords(text);
   // what it makes or sells has to be food: a kitchen cabinet or grill factory makes no food (TRADE_NOT_FOOD)
   const food = (x: string) => { const y = x.replace(TRADE_NOT_FOOD, " "); return servesFood(y) || FOOD_GOODS_MADE.test(y); };
@@ -1100,7 +1093,17 @@ export function foodTrade(text: string): "plant" | "wholesale" | undefined {
   if (FOOD_DISTRIBUTOR.test(t)) return "wholesale";
   return undefined;
 }
+// The last line segmentOf, foodTrade and segmentWords read, and what each read it as: the plan, a form's kind and Odelia read one line
+// through both several times over, and a 200,000-character line took over a second (CI, Dec 9). Kept with var, which
+// holds before this module has finished loading.
+var segLast: { text: string; seg: Segment } | undefined, wordsLast: { text: string; words: string } | undefined, tradeLast: { text: string; trade: "plant" | "wholesale" | undefined } | undefined;
 export function segmentOf(text: string): Segment {
+  if (segLast?.text === text) return segLast.seg;
+  const seg = readSegment(text);
+  segLast = { text, seg };
+  return seg;
+}
+function readSegment(text: string): Segment {
   // read with accents off: until Dec 5 a "Café", a "Pâtisserie" or a "Taquería" was a retail shop with no food steps,
   // in Seattle as in Paris (the jurisdiction sweep's café, scripts/jurisdiction-sweep.ts)
   const t = segmentWords(text);

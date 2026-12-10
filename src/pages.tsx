@@ -56,7 +56,7 @@ import { factSource, kindSource, placeSource, remember } from "./suggestions";
 import { ReportButton } from "./LicenseReport";
 import { RenewalRunway } from "./RenewalRunway";
 import { runway } from "./runway";
-import { renewable, startEin } from "./start";
+import { renewable, startEin, usBusiness } from "./start";
 import { StartSheet, type StartKind } from "./StartSheet";
 import { DoneScreen } from "./DoneScreen";
 import { LicenseLedger } from "./LicenseLedger";
@@ -728,11 +728,14 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
  *  patents, ein, itin we can all do"). A renewal, a visa, a trademark, a patent and an ITIN open a short pick
  *  (src/StartSheet.tsx) and then the agency's own form, filled from the records; an EIN opens its form at once; a license
  *  or permit opens Find licenses, where what and where are the only two questions. */
+const US_ONLY = new Set(["tm", "patent", "ein", "itin"]);
 function HomeStart() {
   const { b, lang, go, ws, editWs, openApp, say } = useApp();
   const zh = lang === "zh";
   const [open, setOpen] = useState<StartKind | null>(null);
   const due = useMemo(() => renewable(ws, nowIso().slice(0, 10)).length, [ws]);
+  // the trademark, patent, EIN and ITIN starts are US filings: a business whose every place is abroad isn't offered them
+  const us = useMemo(() => usBusiness(ws), [ws]);
   // the EIN application the plan already holds, or a new one filled from the records: no question decides which form it is
   const ein = () => {
     const r = startEin(ws, nowIso().slice(0, 10));
@@ -750,12 +753,12 @@ function HomeStart() {
     { k: "ein", icon: <I.hq />, label: B("EIN", "EIN 税号"), sub: B("Your business's federal tax number", "企业的联邦税号"), run: ein },
     { k: "itin", icon: <I.user />, label: B("ITIN", "ITIN 税号"), sub: B("A tax number without a Social Security number", "无社会安全号者的税号"), run: () => setOpen("itin") },
     { k: "visa", icon: <I.globe />, label: B("Get a visa", "办签证"), sub: B("Pick the type", "选择类型"), run: () => setOpen("visa") },
-  ];
+  ].filter(x => us || !US_ONLY.has(x.k));
   return (
     <section className="sec hm-start" aria-label={zh ? "开始办理" : "Start something"}>
       {/* four and three: one line where all seven fit, two even lines where they don't (src/home-simple.css) */}
       <div className="hm-start-g">
-        {[items.slice(0, 4), items.slice(4)].map((row, r) => (
+        {[items.slice(0, 4), items.slice(4)].filter(row => row.length).map((row, r) => (
           <div key={r} className="hm-start-r">
             {row.map(x => <button key={x.k} type="button" onClick={x.run} title={b(x.sub)}>{x.icon}<span>{b(x.label)}</span></button>)}
           </div>

@@ -10,7 +10,7 @@
 // issue, for the licence and the registration certificate alike, renewed in the 90 days before it ends.
 // Macau's other filings (taxes, Social Security Fund, works, signage and the rest) are in src/forms/hkmo.ts.
 import type { OfficialForm } from "./registry";
-import { E, type EuEntry } from "./europe";
+import { E, type EuEntry } from "./euEntry";
 
 export const READ_MACAU = "2026-12-03";
 const M = (o: EuEntry, renewsProof?: OfficialForm["renewsProof"]): OfficialForm => { const f = E(o); if (f.proof) f.proof.checked = READ_MACAU; if (renewsProof) f.renewsProof = renewsProof; return f; };
