@@ -31,7 +31,9 @@ const cat = buildCatalog(ROOT), texts = new Set(cat.s.map(x => x[1]));
 ok(cat.n > 5000, `the catalog holds the screens' English (${cat.n} templates)`);
 for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", "License report", "Choose a language", "Search languages", "{0} of {1} approved", "Not tied to a location", "Settings", "Get my plan", "Ask Odelia about permits and licenses",
   // the filings' own words, which every guide page shows (src/forms: names, agencies, renewals, times)
-  "Statement of Information (California LLC)", "California Franchise Tax Board", "Does not expire.", "Often issued the same day."])
+  "Statement of Information (California LLC)", "California Franchise Tax Board", "Does not expire.", "Often issued the same day.",
+  // a guide's questions written as plain sentences in its builder, and a sentence a link cuts after its ";"
+  "How much do the permits cost to open {0} {1} in {2}?", "Sources checked {0}"])
   ok(texts.has(t), `the catalog has "${t}"`);
 ok(JSON.stringify(templatesOf('${n} answer${n === 1 ? "" : "s"} needed from you', "`")) === JSON.stringify(["{0} answer needed from you", "{0} answers needed from you"]), "a plural becomes one template per form");
 ok(JSON.stringify(templatesOf("Renews ${day(x, \"en\")}", "`")) === JSON.stringify(["Renews {0}"]), "a value becomes a numbered slot");
@@ -145,6 +147,9 @@ const overlaps = p => p.evaluate(() => {
   ok(p.asked > 0 && p.asked <= 2000, `it asked the server only for catalog templates (${p.asked})`);
   ok((await p.locator(".pl-locale-btn").innerText()).replace(/\s+/g, " ").trim() === "Español Latinoamérica", "the picker shows the language in its own words");
   ok(await p.evaluate(() => [PlacettaLocale.translate("Dec 9, 2026"), PlacettaLocale.translate("December 2026"), PlacettaLocale.translate("Sat")].every(x => x && !/Dec|Sat/.test(x))), "dates and days are written as the language writes them", await p.evaluate(() => [PlacettaLocale.translate("Dec 9, 2026"), PlacettaLocale.translate("December 2026"), PlacettaLocale.translate("Sat")]));
+  await p.evaluate(() => PlacettaLocale.translate("“Placetta got it done in 2 weeks instead of 4 months.”")); await p.waitForTimeout(1500);
+  const quoted = await p.evaluate(() => PlacettaLocale.translate("“Placetta got it done in 2 weeks instead of 4 months.”"));
+  ok(/^“\[es-419\].*”$/.test(quoted || ""), "a quotation in “ ” is translated inside its own marks", quoted);
   ok(await p.locator("#fask").evaluate(e => e.value === ""), "what a person types is never touched");
   await p.locator("#fask").fill("Need a permit");
   await settle(p);

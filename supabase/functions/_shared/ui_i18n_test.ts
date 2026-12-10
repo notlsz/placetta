@@ -29,3 +29,22 @@ Deno.test("ui_i18n: the request names the language's variant and sends keys, not
   assertEquals(r.system.includes("Latin American Spanish"), true);
   assertEquals(JSON.parse(r.user), { a1: "Save" });
 });
+
+Deno.test("ui_i18n: a translation is in the language's own script (57 Arabic ones came back in Chinese)", () => {
+  assertEquals(acceptable("Wuhan", "武汉", "ar"), false);
+  assertEquals(acceptable("Cash grant", "现金补助", "ar"), false);
+  assertEquals(acceptable("Cash grant", "现金补助", "es-419"), false);
+  assertEquals(acceptable("Cash grant", "Cash grant", "es-419"), true);
+  assertEquals(acceptable("Wuhan", "ووهان", "ar"), true);
+  assertEquals(acceptable("Placetta", "Placetta", "ar"), true);
+  assertEquals(acceptable("Cash grant", "Cash grant subsidy", "ar"), false);
+  assertEquals(acceptable("Cash grant", "Денежный грант", "ko-KR"), false);
+  assertEquals(acceptable("Wuhan", "武漢", "ja-JP"), true);
+  assertEquals(acceptable("{0} days", "{0} يوم", "ar"), true);
+  assertEquals(acceptable("{0}", "{0}", "ar"), true);
+  assertEquals(readAnswer('{"a": "武汉", "b": "ووهان"}', [["a", "Wuhan"], ["b", "Wuhan"]], "ar"), { b: "ووهان" });
+});
+Deno.test("ui_i18n: the request says to write place names in the language, never in Chinese characters", () => {
+  const { system } = translateRequest("ar", [["k", "Wuhan"]]);
+  assertEquals(system.includes("never in Chinese characters"), true);
+});
