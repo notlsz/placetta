@@ -34,6 +34,7 @@ services:
         - src/renewal.ts
         - supabase/functions/_shared/agent_inbox.ts
         - supabase/functions/_shared/ai_cost.ts
+        - supabase/functions/_shared/asks.ts
         - supabase/functions/_shared/cache_rates.ts
         - supabase/functions/_shared/carry.ts
         - supabase/functions/_shared/injection.ts
