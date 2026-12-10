@@ -51,6 +51,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Stalls and trucks (2026-12-10): a market stall abroad still gets the premises' steps (London's business rates and
+  planning, Toronto's eating establishment licence), while a Hong Kong or Singapore market stall is a fixed stall in a
+  public market, so abroad needs each place read before a stall is planned like a truck. Where the state permits food
+  places, a truck's or stall's row asks that agency but abstains: each state's page on mobile and temporary food is still
+  to be read, and some cities run their own programs (Manchester and Nashua in New Hampshire, contracted counties in
+  Iowa, local programs in Wyoming).
 - Towns with no county (2026-12-09): Chicago Heights, Chicago Ridge, North Chicago, West Chicago, Naperville and West
   Sacramento are read as towns of their own but carry no county, because no county or town page naming theirs was read
   this run. A neighborhood the town table doesn't know ("East LA", "North Hollywood") still reads as the bigger place or
@@ -339,6 +345,99 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-10: a capital abroad named alone is planned in its country: "Reykjavik", "Ulaanbaatar" and "Bamako" aren't the US
+
+Run for the capitals and big cities of every country the reader knows by name, without the country: 117 of the 215
+countries had no city the reader knew, so "Restaurant in Reykjavik", "Ulaanbaatar", "Phnom Penh", "Bamako", "Jaipur",
+"Nuuk" and the rest were planned as US businesses (an IRS EIN, no state, no sign-up abroad), and "Port of Spain" in
+Spain. 130 capitals and big cities in 85 more countries, by 230 names in English and Chinese, now read in their
+country (`ABROAD_CITIES`, src/geo/allCountries.ts). Measured: 223 of the 230 names' restaurant plans carried an IRS
+EIN before and none after; each is planned exactly as it is with its country named. The 744 kinds of business at six
+US cities (4,464 plans, Houston to Jersey City) are identical. Names a US town also goes by still wait ("Havana",
+"Kingston", "Monrovia", "Freetown"), and a new test names, for each of the 215 countries, a city it reads alone or the
+capital that waits and why (26 countries). Tested: the 18 suites, `test:lessons` (390 properties, two new or widened),
+the prevention cases (22) and the jurisdiction sweep (483 places, 5,313 plans, every property holds).
+
+### 2026-12-10: in 17 states a truck or a market stall asks the state agency that permits food places
+
+In 17 states the plan's own food permit for a restaurant is a state agency's (AR, DE, HI, IA, KS, LA, ME, MS, MT, NH,
+OK, RI, SC, SD, VT, WY, and Alaska outside Anchorage), and since Dec 5 a restaurant's plan review there asks that agency
+rather than "the Dover health department". A truck's or a food stall's row didn't: it still asked "the Wichita health
+department", "the Columbia health department", "the Jackson health department", offices that may not exist (South
+Carolina's own permit text says "SCDA now permits restaurants, grocery stores and food trucks across the state"). Both
+rows now ask the state agency, still as a step Odelia confirms. Anchorage keeps the Anchorage Health Department, because
+DEC's permit says "In Anchorage, the Anchorage Health Department's food safety program applies instead."
+
+Found on the way and fixed: New Hampshire's meals and rentals tax license, which only restaurants file, was read as the
+food permit, so every New Hampshire food place's plan review said to confirm with the Department of Revenue
+Administration (572 plans in two cities), and a truck or a stall lost the meals tax license. A license named for a tax
+is no longer read as a food permit. 744 lines in 22 cities: 849 plans change, all in those states, and in Atlanta one
+farmers market stall whose food permit is the Georgia Department of Agriculture's.
+
+### 2026-12-10: a Florida food truck, cart or market stall is licensed by the state, not a county
+
+Florida's DBPR, Division of Hotels and Restaurants, licenses food trucks and carts ("There are three categories of
+mobile food vehicles licensed by the division": hot dog carts, mobile food dispensing vehicles and temporary commercial
+kitchens), and section 509.102 of the Florida Statutes bars a city or county from requiring its own license or permit
+for one. It also licenses each food vendor at a temporary event: "Temporary event licenses are food service licenses
+issued by the division to the participants for the duration of the event." A truck, cart or food stall in Miami,
+Orlando, Tampa, Jacksonville and Gainesville was told to confirm with the city's or county's health department, which
+licenses neither. A truck's or cart's plan now has "Mobile food vehicle license (Florida DBPR)" (plan review with it for
+a vehicle new to the division, remodeled or closed over 18 months) and a food stall's "Temporary food service event
+license (Florida DBPR)" ($91 for 1 to 3 days, $105 for 4 to 30, $456 for a year), each claimed from DBPR's page.
+myfloridalicense.com refuses this session's shell, so both sentences were confirmed on WebFetch's copies (2026-12-08
+and 2026-12-09) and recorded as such in scripts/eval/proof-read.py. 744 lines in seven cities: 80 plans change, all
+trucks, carts and food stalls in the five Florida cities.
+
+Found on the way: in 17 more states a restaurant's food license is a state agency's, but a truck's row still said to
+confirm with "the <city> health department" (fixed the same day, above).
+
+### 2026-12-10: a Texas food truck gets the state's license, not its city's health permit
+
+Since July 1, 2026, Texas licenses every food truck and cart itself (HB 2844). DSHS's mobile food vendor page:
+"Beginning July 1, 2026, all MFVs must be licensed with the Texas Department of State Health Services", and
+"Previously, MFVs had to get licenses from local health departments for each local jurisdiction they operated in." A
+truck or cart in every Texas city read (Austin, Houston, Dallas, San Antonio, Fort Worth, El Paso, Lubbock, Plano) was
+still sent to its city's or county's health department, with nothing claimed. Its plan now has "Mobile food vendor
+license (Texas DSHS)", claimed from that page, with the fees by type ($309; $618 plus a $400 inspection; $876 plus a
+$500 inspection) and the city's fire, location and zoning rules named as still applying. The page refuses this
+session's shell, so the sentence was confirmed on WebFetch's copy of 2026-12-08 and recorded as such in
+scripts/eval/proof-read.py. A truck in another state is unchanged. The same page says "A food vending vehicle is not a
+stand or a booth", which is why a market stall keeps the event's temporary food row.
+
+### 2026-12-10: a stall at a farmers market or a fair is planned as a stall, not a restaurant
+
+"Tea stall at the farmers market" was planned as a tea shop: Los Angeles's plan check, building permit and health
+permit, Austin's certificate of occupancy, building permit, plan review, pre-opening inspection, food enterprise permit
+and sign permit, and the same in 13 more US cities. Only a truck or a cart counted as having no premises. A stall, stand
+or booth at a market, fair, festival, swap meet or night market in the US (`eventStall`, src/plan/preview.ts) now has
+no building, occupancy, sign or fixed food step, and a food one gets a temporary food facility row that names the health
+office: California's Health and Safety Code 113930 calls it a "temporary food facility" that "operates at a fixed
+location for the duration of an approved community event or at a swap meet", and Austin's page says "The event
+organizer—not individual booth operators—is responsible for obtaining a TFE Permit for each food booth." A food court
+stall, a coffee shop at the market, a bare "tea stand" and a home baker selling at the market (home food rules) are
+unchanged. Austin's pre-opening inspection, its fixed food establishment program's ("restaurants, convenience stores,
+manufacturers"), also left the plans of a truck, a cart and a home baker. Not done: a market stall abroad (a London or
+Toronto stall still gets the premises' steps; a Hong Kong market stall is a fixed stall in a public market; see Open
+work).
+
+### 2026-12-10: Denver's tax step says every business registers for the OPT, not only an employer
+
+den-tax said to register for the Occupational Privilege Tax "With staff working in Denver". Denver's Tax Guide Topic 61:
+a business owes "a minimum of $4.00 per month" for any month with activity in Denver, with or without employees, and
+for each owner and partner. The step's text now says so in English and Chinese; which plans hold it is unchanged.
+
+### 2026-12-10: a service firm with no staff in eight states, and every service firm in Maryland, sheds a registration it doesn't need
+
+Alabama, Colorado, Florida, Illinois, Massachusetts, Maryland, Mississippi and South Carolina open the sales tax and the
+withholding (or reemployment) account with one registration, so it stayed for every firm. A law firm, a consultant, an accountant, a realtor, a translator or a tutor
+that hires no one now gets none (each state's own page says an untaxed service needs no sales tax license), and with
+staff keeps it. Maryland's trader's license, which is for "selling goods" (Bus. Reg. § 17-101(h)), no longer goes to a
+firm that sells only a service. 744 lines with no staff in 16 cities: 11 change in each of Birmingham, Denver, Tampa,
+Miami, Chicago, Boston, Jackson and Charleston and 14 in each of Baltimore, Rockville and Annapolis, and only the
+registration or the trader's license leaves; with staff, only the trader's license leaves, in the three Maryland
+cities. Atlanta, Houston, Salt Lake City, Louisville, Charlotte, Philadelphia and Little Rock are unchanged.
 
 ### 2026-12-10: in Connecticut and Iowa the service decides whether a firm gets the sales tax permit
 

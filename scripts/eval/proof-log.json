@@ -24541,5 +24541,32 @@
   "found": true,
   "sha256": "4cea989dcc77cd98",
   "context": "3013 1.16(c) basic filing fee - plant 240.00 96.00 48.00 1005/2005/3005 1.16(d) provisional application filing fee 325.00 130.00 65.00 1014/2014/3014 1.16(e) basic filing fee - reissue 350.00 140.00 70.00 1019/2019"
+ },
+ {
+  "id": "generic:dshs.texas.gov:https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors",
+  "read": "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors",
+  "quote": "Beginning July 1, 2026, all MFVs must be licensed with the Texas Department of State Health Services",
+  "checked": "2026-12-08",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-08"
+ },
+ {
+  "id": "generic:myfloridalicense.com:https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobilefood-guide/",
+  "read": "https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobilefood-guide/",
+  "quote": "There are three categories of mobile food vehicles licensed by the division",
+  "checked": "2026-12-08",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-08"
+ },
+ {
+  "id": "generic:myfloridalicense.com:https://www2.myfloridalicense.com/hotels-restaurants/licensing/temporaryevent-guide/",
+  "read": "https://www2.myfloridalicense.com/hotels-restaurants/licensing/temporaryevent-guide/",
+  "quote": "Temporary event licenses are food service licenses issued by the division to the participants for the duration of the event.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-09"
  }
 ]

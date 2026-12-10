@@ -8,7 +8,7 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { BAR_NOT_PLACE, DISH_BAR, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, DISH_BAR, SOLO_STATES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -219,7 +219,19 @@ const FOOD_PERMIT_NAME: Record<string, [string, string]> = {
   MA: ["Food establishment permit", "食品经营场所许可证"], TX: ["Retail food establishment permit", "零售食品经营场所许可证"], NJ: ["Retail food establishment license", "零售食品经营场所执照"],
 };
 /** The generic rows' sources, for the proof check (scripts/eval/proof.ts). */
-export const GENERIC_SOURCES = [SRC_DOL, SRC_SBA, SRC_CA_PLAN, SRC_CA_LOCAL, SRC_LAC_BUILDING];
+/** Texas licenses every food truck and cart itself since July 1, 2026 (HB 2844): DSHS's mobile food vendor page, read
+ *  through WebFetch (the shell can't reach dshs.texas.gov) as it stood on 2026-12-08. The page also says "Previously,
+ *  MFVs had to get licenses from local health departments for each local jurisdiction they operated in", that "A food
+ *  vending vehicle is not a stand or a booth", and lists the fees by type. */
+const SRC_TX_MFV = { label: "dshs.texas.gov", url: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors", quote: "Beginning July 1, 2026, all MFVs must be licensed with the Texas Department of State Health Services", checked: "2026-12-08" };
+/** Florida licenses food trucks, carts and event vendors itself: DBPR's Division of Hotels and Restaurants, whose pages
+ *  refuse this session's shell, read through WebFetch (the mobile food guide on 2026-12-08, the temporary event guide on
+ *  2026-12-09). Section 509.102, Florida Statutes, preempts to the state the "licenses, registrations, permits, and fees"
+ *  of mobile food dispensing vehicles, so a city or county may not require its own license or permit for one. */
+const SRC_FL_MOBILE = { label: "myfloridalicense.com", url: "https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobilefood-guide/", quote: "There are three categories of mobile food vehicles licensed by the division", checked: "2026-12-08" };
+const SRC_FL_EVENT = { label: "myfloridalicense.com", url: "https://www2.myfloridalicense.com/hotels-restaurants/licensing/temporaryevent-guide/", quote: "Temporary event licenses are food service licenses issued by the division to the participants for the duration of the event.", checked: "2026-12-09" };
+const FL_HR = B("Florida DBPR, Division of Hotels and Restaurants", "佛罗里达州商业与职业管理部酒店餐饮处");
+export const GENERIC_SOURCES = [SRC_DOL, SRC_SBA, SRC_CA_PLAN, SRC_CA_LOCAL, SRC_LAC_BUILDING, SRC_TX_MFV, SRC_FL_MOBILE, SRC_FL_EVENT];
 // the state's own pages on food made in a home kitchen (read Dec 9): Texas DSHS's cottage food page, and CDPH's, which
 // sends each cottage food operation to its local environmental health department
 const SRC_TX_COTTAGE = { label: "dshs.texas.gov", url: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/texas-cottage-food-production" };
@@ -305,6 +317,21 @@ export const sellsAlcohol = (what: string) => { const t = ownWords(what).replace
  *  the meals a truck is named for (EATS, src/forms/registry.ts): a burrito, birria or halal truck or cart got no food step. */
 export const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\b(?:burritos?|birria|halal|elotes?|lobster rolls?|po['’]?[- ]?boys?|pupusas?|poutine|bao|tortas?|paletas?|shaved? ice|snow ?cones?|kettle ?corn|lemonade|pierogi(?:es|s)?|teriyaki|bento|gyros?|falafel|tamales?|arepas?|empanadas?|seafood|fried chicken|chicken wings?|wings|ramen|sushi|poke|pho|grilled cheese|cheesesteaks?|frozen yogh?urt|fro-?yo|fish (?:and|&) chips|donuts?|doughnuts?|cupcakes?|cookies?|bagels?|sandwich(?:es)?|salads?|soups?|tacos|mac (?:and|&) cheese|kebab|shawarma|bubble waffles?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
 export const mobileFood = (what: string) => MOBILE.test(ownWords(simp(what)));
+/** What it is says it sells from a stall, stand or booth at a market or an event: "tea stall at the farmers market",
+ *  "farmers market stand", "pop-up booth at street fairs", "craft fair vendor", "夜市摊位". The stall stands on ground the
+ *  market or the event holds, for its days, so it has no building to build out, sign or occupy. California's Health and
+ *  Safety Code 113930 calls a food one a "temporary food facility" that "operates at a fixed location for the duration of
+ *  an approved community event or at a swap meet"; Texas permits a temporary food establishment that "operates for a
+ *  period of no more than 14 consecutive days in conjunction with a single event or celebration". Until Dec 10 each was
+ *  planned as a restaurant: Los Angeles's plan check and building permit, Austin's certificate of occupancy, building
+ *  permit and sign permit. A food court's or a hawker centre's stall, a bare "tea stand" and goods "sold at markets"
+ *  (which may mean shops) are not read as one. */
+const STALL_AT = "(?:farmers?['’]? ?markets?|flea markets?|swap ?meets?|night markets?|(?:craft|art|street|county|state|christmas|holiday|makers?['’]?|artisan|vintage|antique|weekend|sunday|saturday) (?:fairs?|markets?|shows?|festivals?)|street fairs?|festivals?|fairs|bazaars?)";
+const STALL_MOD = "(?:(?:the|a|local|our|weekend|weekly|sunday|saturday|community) )*";
+const STALL = new RegExp(`\\b(?:stalls?|stands?|booths?|kiosks?) (?:at|in|on) ${STALL_MOD}(?:[a-z]+ )?(?:${STALL_AT}|markets|events)\\b|\\b(?:vendors?|traders?|stallholders?|vending|trading) (?:at|in|on) ${STALL_MOD}(?:[a-z]+ )?${STALL_AT}\\b|\\b${STALL_AT} (?:[a-z]+ ){0,2}(?:stalls?|stands?|booths?|vendors?|traders?|stallholders?|pitch(?:es)?)\\b|\\b(?:market|pop-?up|bazaar) (?:stalls?|stands?|booths?|vendors?|traders?|stallholders?|pitch(?:es)?)\\b|\\bevent (?:stalls?|booths?)\\b|(?:市集|夜市|集市|庙会|展会|农夫市集|农贸市场|跳蚤市场|快闪)的?摊|摆摊`, "i");
+// "kettle corn at fairs and festivals", "tamales at the farmers market": the events themselves, where no shop is named
+const STALL_EVENTS = new RegExp(`\\b(?:at|in) ${STALL_MOD}(?:farmers?['’]? ?markets?|flea markets?|swap ?meets?|night markets?|(?:craft|street|county|state|art|christmas|holiday) fairs?|fairs|festivals)\\b`, "i");
+export const eventStall = (what: string) => { const w = ownWords(simp(what)); return STALL.test(w) || (STALL_EVENTS.test(w) && !STOREFRONT.test(w)); };
 /** What it is says it is run from the owner's own home: "home bakery", "cottage food", "cakes from my home", "home-based
  *  consulting", "graphic designer working from home", "家庭烘焙", "私房蛋糕", "在家办公". Until Dec 9 a home baker in Houston
  *  was told to get a buildout permit and a certificate of occupancy, and so was a freelancer working from home. A
@@ -350,6 +377,10 @@ const TAXED = /\b(?:it|i\.t\.|tech\w*|computers?|software|data|cyber\w*|security
  *  a financial advisor keeps Iowa's permit, the others get none. */
 const CT_TAXED = /\bconsult|\btax (?:preparation|preparers?|prep|advis)|\bfinancial|\baccount|\bcpas?\b|咨询|会计/i, IA_TAXED = /\bfinancial/i;
 export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { const own = ownWords(simp(what)), w = LAW_ACCOUNTS.test(own) ? own : simp(what); return !UNTAXED.test(w) || TAXED.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) ? {} : { untaxedIA: true }) } as const; };
+/** A business that sells only a service (servicesOnly): what its state doesn't tax (untaxedNeeds), and, when it hires no
+ *  one, that the one registration some states open for sales tax and withholding together covers nothing it does
+ *  (soloUntaxed, SOLO_LEFT_OUT in src/forms/registry.ts). */
+export const serviceNeeds = (what: string, employees: boolean) => { const u = untaxedNeeds(what); return { services: true as const, ...u, ...(!employees && (u.untaxed || u.untaxedNY) ? { soloUntaxed: true as const } : {}) }; };
 /** A step that already permits a vehicle or a pitch: where the library lists one, the row naming who to ask is left out. */
 const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;
 /** What it is says it bakes bread, cakes or pastry for sale. */
@@ -373,11 +404,12 @@ function roleOf(f: OfficialForm | null, a: Application): Role {
   if (/building permit|tenant improvement|finish-out|build-out/.test(k)) return "building";
   // the permit that lets a food place open: a food form (or one only restaurants file) that issues a permit or licence,
   // not a course, a plan review, a sign or the building. Chicago's business licence is its food licence. Boston's common
-  // victualler licence comes before the health permit, so it isn't the permit itself.
+  // victualler licence comes before the health permit, so it isn't the permit itself. A tax license only restaurants
+  // need (New Hampshire's meals and rentals tax license, from its Department of Revenue Administration) isn't either.
   // a general business license a county or city issues to restaurants among others (unincorporated Los Angeles County's)
   if (/business (tax|license|licence|registration|certificate)/.test(k) && !/food/.test(k) && (a.level === "city" || a.level === "county")) return "license";
   const foodForm = f ? !!f.needs?.food || f.id === "chi-license" || (f.level !== "federal" && f.segments.includes("restaurant") && !f.segments.includes("seller") && !f.segments.includes("warehouse")) : /food/.test(a.id);
-  if (foodForm && /permit|licen|approval|dealer|food business registration/.test(k) && !/manager|handler|protection certificate|pre-opening|\bplan\b|\bsign|occupancy|publication|building|fire|hazard|insurance|assembly|formula|premises|victualler|wine|liquor|alcohol|beer|community board|cleanliness/.test(k)) return "food";
+  if (foodForm && /permit|licen|approval|dealer|food business registration/.test(k) && !/manager|handler|protection certificate|pre-opening|\bplan\b|\bsign|occupancy|publication|building|fire|hazard|insurance|assembly|formula|premises|victualler|wine|liquor|alcohol|beer|community board|cleanliness|\btax\b/.test(k)) return "food";
   if (/business (tax|license|licence|registration|certificate)|certificate of use|commercial activity|occupational tax|municipal (trade )?licen[cs]e|trade licen[cs]e/.test(k) && (a.level === "city" || a.level === "county")) return "license";   // a county licenses businesses in its unincorporated towns; Riyadh's Balady and Doha's municipality license the premises
   return "other";
 }
@@ -508,16 +540,19 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // food from the owner's own home kitchen in the US: made under the state's home food rules, in a home that is no
   // commercial space to build out, sign or occupy (HOME_LEFT_OUT)
   const fromHome = us && !mobile && atHome(what), homeFood = fromHome && food;
+  // a stall or booth at a market or an event in the US: no premises of its own, like a truck (eventStall); its food is
+  // permitted for the event (TEMPORARY_FOOD)
+  const stall = us && !mobile && !fromHome && eventStall(what);
   // sells a professional service and no goods: no seller's permit for goods, and no product steps (SERVICES_ONLY)
   const services = !food && !mobile && servicesOnly(what);
-  const employees = o.employees ?? true, buildout = o.buildout ?? !(mobile || fromHome);
+  const employees = o.employees ?? true, buildout = o.buildout ?? !(mobile || stall || fromHome);
   const alcohol = o.alcohol ?? sellsAlcohol(what);
   // a furniture brand: wood goods, upholstered furniture and clothing storage units, read from what it is (src/forms/furniture.ts)
   // the company: none yet, it's formed here; one formed in another state or abroad registers here instead
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true, ...untaxedNeeds(what) } : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || stall || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile || stall ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? serviceNeeds(what, employees) : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -569,7 +604,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // (CDTFA's Publication 73), so the library's permit left its plan (`services`) and no row stands in for it
     // (and Texas, New York, Connecticut, Iowa and the states of UNTAXED_STATES issue theirs only to those who sell goods
     // or a service they tax: untaxedNeeds)
-    if (st?.tax && !forms.some(isTaxForm) && !(code === "CA" ? services : code === "TX" ? needs.untaxed : code === "CT" ? needs.untaxedCT : code === "IA" ? needs.untaxedIA : (code === "NY" || UNTAXED_STATES.has(code!)) && (needs.untaxed || needs.untaxedNY))) rows.push({ order: ORDER.tax, f: null, a: generic({
+    if (st?.tax && !forms.some(isTaxForm) && !(needs.soloUntaxed && SOLO_STATES.has(code!)) && !(code === "CA" ? services : code === "TX" ? needs.untaxed : code === "CT" ? needs.untaxedCT : code === "IA" ? needs.untaxedIA : (code === "NY" || UNTAXED_STATES.has(code!)) && (needs.untaxed || needs.untaxedNY))) rows.push({ order: ORDER.tax, f: null, a: generic({
       id: `${code!.toLowerCase()}-tax`, level: "state", name: st.taxName ? B(st.taxName[0], st.taxName[1]) : B(`${st.en} sales tax permit`, `${st.zh}销售税许可证`), agency: B(st.tax[0], st.tax[1]),
       source: { label: host(st.tax[2]), url: st.tax[2] }, ask: B(`the ${st.tax[0]}`, st.tax[1]),
       plain: code === "DE" ? B("Delaware has no sales tax, but every business there holds a state business license from the Division of Revenue.", "特拉华州没有销售税，但每家企业都要向州税务处取得营业执照。")
@@ -596,7 +631,13 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // California's plan approval rule is statewide, so the step is certain and only the county is named; elsewhere,
     // where the library has no plan review for the place, the row says whom Odelia confirms it with
     // the state's own food permit, where the library holds it (Delaware's, Iowa's): who reviews the plans too
-    const stateFood = rows.find(r => r.f && r.f.level === "state" && roleOf(r.f, r.a) === "food")?.a;
+    const stateFoodRow = rows.find(r => r.f && r.f.level === "state" && roleOf(r.f, r.a) === "food"), stateFood = stateFoodRow?.a;
+    // the same office for a truck's or a stall's permit, which replaces the food place's own (Kansas's Department of
+    // Agriculture, Rhode Island's Department of Health): never a city or county health department that may not exist
+    // ("the Wichita health department"), unless the state permit's own text says this city runs its own program (DEC's:
+    // "In Anchorage, the Anchorage Health Department's food safety program applies instead")
+    const cityOwn = (how: string) => !!city && new RegExp(`\\b${city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(how);
+    const stateFoodOffice = stateFood && !cityOwn(stateFoodRow?.f?.how?.en ?? "") ? stateFood : undefined;
     if (foodPlace && buildout && !local && !roles().has("plan")) rows.push({ order: ORDER.plan, f: null, a: generic(code === "CA" && named ? {
       id: "plan-review", level: healthLevel, name: B("Food facility plan check", "食品设施图纸审查"), agency: health, source: SRC_CA_PLAN,
       plain: B("California requires the health department's approval of your plans before any construction starts.", "加州要求在任何施工开始前取得卫生部门对图纸的批准。"),
@@ -625,9 +666,51 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // abstains and names who decides, instead of listing a restaurant's permits
     if (mobile && foodPlace) {
       for (let k = rows.length - 1; k >= 0; k--) if (["food", "plan"].includes(roleOf(rows[k].f, rows[k].a))) rows.splice(k, 1);
-      rows.push({ order: ORDER.food, f: null, a: generic({
+      // Texas: the state licenses every truck and cart since July 1, 2026, in place of each city's or county's health
+      // department (SRC_TX_MFV); the city's fire, location and zoning rules still apply (HB 2844, Sec. 437B.101)
+      if (code === "TX") rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "tx-mobile-food", level: "state", name: B("Mobile food vendor license (Texas DSHS)", "流动食品摊贩执照（德州州卫生服务部）"),
+        agency: B("Texas Department of State Health Services", "德州州卫生服务部"), source: SRC_TX_MFV,
+        feeNote: B("By what the truck or cart does with food: $309 if it sells no food that needs time or temperature control for safety (Type I); $618 plus a $400 pre-licensing inspection if it sells such food prepackaged with limited handling, or prepared to order and served at once (Type II); $876 plus a $500 pre-licensing inspection if it cooks, hot holds, cools or reheats food (Type III).", "按餐车或推车如何处理食品收费：不卖任何需控制时间和温度以保安全的食品的为 309 美元（第一类）；卖这类食品但为预包装、处理很少，或现点现做、即时食用的为 618 美元，另加 400 美元发证前检查费（第二类）；在车上烹饪、热保温、冷却或复热食品的为 876 美元，另加 500 美元发证前检查费（第三类）。"),
+        est: B("Issued after the pre-licensing inspection; good for a year from it", "发证前检查通过后发放；自检查之日起有效一年"),
+        plain: B("Since July 1, 2026, every food truck and cart in Texas is licensed by the state health department, once, instead of by each city's or county's. Apply on DSHS's Online Licensing Services. The city's fire, location and zoning rules still apply.", "自 2026 年 7 月 1 日起，德州所有餐车和食品推车统一由州卫生部门发证一次，不再由各市或县分别发证。在州卫生服务部的在线执照系统申请。所在城市的消防、经营地点和分区规定仍然适用。"),
+      }, today) });
+      // Florida: DBPR's Division of Hotels and Restaurants licenses trucks and carts, and section 509.102 bars a city or
+      // county from requiring its own license or permit for one (SRC_FL_MOBILE)
+      else if (code === "FL") rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "fl-mobile-food", level: "state", name: B("Mobile food vehicle license (Florida DBPR)", "流动食品车辆执照（佛罗里达州商业与职业管理部）"), agency: FL_HR, source: SRC_FL_MOBILE,
+        feeNote: B("Set by the county and the date of application; paid when applying.", "按所在县和申请日期计算；申请时缴纳。"),
+        plain: B("Florida's Division of Hotels and Restaurants licenses food trucks and carts (as a mobile food dispensing vehicle or a hot dog cart), and state law bars a city or county from requiring its own license or permit for one (section 509.102, Florida Statutes). A vehicle the division hasn't licensed before, one remodeled or one closed over 18 months needs plan review: apply for both together on DBPR Online, then pass the licensing inspection.", "佛罗里达州由商业与职业管理部酒店餐饮处为餐车和食品推车发证（按流动食品售卖车或热狗推车），州法律禁止市或县另行要求执照或许可（《佛罗里达州法规》第 509.102 条）。该处从未发证的车辆、改装过或停业超过 18 个月的车辆须做图纸审查：在 DBPR Online 一并申请，然后通过发证检查。"),
+      }, today) });
+      else if (stateFoodOffice) rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "mobile-food", level: "state", name: B("Mobile food facility permit (the vehicle, and its commissary)", "流动食品设施许可（车辆及其后勤厨房）"),
+        ask: theAgency(stateFoodOffice.agency), agency: stateFoodOffice.agency, source: { label: host(stateFoodOffice.source.url), url: stateFoodOffice.source.url },
+        plain: B("A food truck or cart is permitted as a vehicle, not a building. Here the state's office permits food places itself, so it is the one to ask; it inspects the vehicle and usually the commissary it works from. Odelia confirms the office and its forms.", "餐车或食品推车按车辆而非建筑发证。此地由州机构直接为餐饮场所发证，因此应向该机构申请；它检查车辆，通常还会检查其后勤厨房。Odelia 会核实办理机构及表格。"),
+      }, today) });
+      else rows.push({ order: ORDER.food, f: null, a: generic({
         id: "mobile-food", level: healthLevel, name: B("Mobile food facility permit (the vehicle, and its commissary)", "流动食品设施许可（车辆及其后勤厨房）"), ask: healthAsk, agency: health, source: ask.source,
         plain: B("A food truck or cart is permitted as a vehicle, not a building: the health office inspects it and usually the commissary it works from. Odelia confirms the office and its forms.", "餐车或食品推车按车辆而非建筑发证：卫生部门检查车辆，通常还会检查其后勤厨房。Odelia 会核实办理机构及表格。"),
+      }, today) });
+    }
+    // a stall or booth at a market or an event (TEMPORARY_FOOD): permitted for the event, not as a building. California's
+    // HSC 113930 names it a temporary food facility, Texas a temporary food establishment, and a weekly market's stall is
+    // often permitted for the year. The library has none of those forms yet, so the row names who decides.
+    if (stall && foodPlace) {
+      for (let k = rows.length - 1; k >= 0; k--) if (["food", "plan"].includes(roleOf(rows[k].f, rows[k].a))) rows.splice(k, 1);
+      // Florida: the state licenses each food vendor at a temporary event, for the event or the year (SRC_FL_EVENT)
+      if (code === "FL") rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "fl-temporary-food", level: "state", name: B("Temporary food service event license (Florida DBPR)", "临时食品服务活动执照（佛罗里达州商业与职业管理部）"), agency: FL_HR, source: SRC_FL_EVENT,
+        feeNote: B("$91 for a 1 to 3 day event, $105 for 4 to 30 days, or $456 for an annual license good for a year.", "1 至 3 天的活动 91 美元，4 至 30 天 105 美元，有效一年的年度执照 456 美元。"),
+        plain: B("In Florida the state's Division of Hotels and Restaurants licenses each food vendor at a market or event, for the event or for the year; the inspector issues it once the stall passes inspection, and the event's sponsor tells the division beforehand. A stall selling only popcorn, prepackaged food or drinks that need no preparation needs none.", "在佛罗里达州，市集或活动上的每个食品摊贩由州酒店餐饮处按活动或按年发证；摊位通过检查后由检查员当场发放，活动主办方须事先通知该处。只卖爆米花、预包装食品或无需加工的饮料的摊位无需此执照。"),
+      }, today) });
+      else if (stateFoodOffice) rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "temporary-food", level: "state", name: B("Temporary food facility permit (for each market or event)", "临时食品设施许可（每个市集或活动）"),
+        ask: theAgency(stateFoodOffice.agency), agency: stateFoodOffice.agency, source: { label: host(stateFoodOffice.source.url), url: stateFoodOffice.source.url },
+        plain: B("A market or event stall is permitted for the event, not as a building. Here the state's office permits food places itself, so it is the one to ask for the temporary food permit, for each event or for the year at a weekly market, often applied for through the organizer. Food not made at the stall comes from a permitted kitchen. Odelia confirms the office and its forms.", "市集或活动摊位按活动而非建筑发证。此地由州机构直接为餐饮场所发证，因此临时食品许可（每场活动一份，每周开放的市集通常按年发放，常经由主办方申请）应向该机构申请。不在摊位现做的食品须来自持证厨房。Odelia 会核实办理机构及表格。"),
+      }, today) });
+      else rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "temporary-food", level: healthLevel, name: B("Temporary food facility permit (for each market or event)", "临时食品设施许可（每个市集或活动）"), ask: healthAsk, agency: health, source: ask.source,
+        plain: B("A market or event stall is permitted for the event, not as a building: the health office issues a temporary food permit for each event, or for the year at a weekly market, often applied for through the organizer. Food not made at the stall comes from a permitted kitchen. Odelia confirms the office and its forms.", "市集或活动摊位按活动而非建筑发证：卫生部门为每场活动发放临时食品许可，每周开放的市集通常按年发放，常经由主办方申请。不在摊位现做的食品须来自持证厨房。Odelia 会核实办理机构及表格。"),
       }, today) });
     }
     // food from the owner's own home kitchen: the state's home food rules (a cottage food law) decide what may be made and
@@ -695,7 +778,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     }, today) });
     // the occupancy sign-off after a build-out: Texas cities license through the Certificate of Occupancy instead of a
     // business license (Houston, Dallas, Plano and Sugar Land all do); elsewhere the building office's final approval
-    if (code === "TX" && !info.local && segment !== "seller" && !mobile && !fromHome && !forms.some(f => /certificate of occupancy/i.test(f.title.en))) rows.push({ order: 62, f: null, a: generic({
+    if (code === "TX" && !info.local && segment !== "seller" && !mobile && !stall && !fromHome && !forms.some(f => /certificate of occupancy/i.test(f.title.en))) rows.push({ order: 62, f: null, a: generic({
       id: "occupancy", level: "city", name: B("Certificate of Occupancy", "占用证"), ask: B(localEn, localZh),
       agency: city ? B(localEn.replace(/^the /, ""), localZh) : B("Your city", "所在城市"), source: ask.source,
       plain: B("Texas cities rarely sell a business license, but most require a Certificate of Occupancy before a business moves in. Odelia confirms your city's.", "德州城市很少发放营业执照，但多数要求企业入驻前取得占用证。Odelia 会核实您所在城市的要求。"),

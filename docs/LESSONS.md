@@ -8195,6 +8195,69 @@ the withholding steps stay.
 **Rules.**
 - A state that taxes one of a group of services is split by service, not kept whole for all of them.
 
+## 2026-12-10: a law firm with no staff was told to get a sales tax registration
+
+**What happened.** A law firm, a consultant, an accountant, a realtor, a translator or a tutor that hires no one was
+told to get Alabama's, Colorado's, Florida's, Illinois's, Massachusetts's, Maryland's, Mississippi's or South
+Carolina's business tax registration. 11 of 744 test lines with no staff in each of Birmingham, Denver, Tampa, Miami,
+Chicago, Boston, Baltimore, Jackson and Charleston.
+
+**Why.** These states were kept in the sales tax plan because one registration there opens both the sales tax and the
+withholding account, so a firm with staff needs it. A firm that sells a service the state doesn't tax and pays no
+wages opens neither account: Colorado's CR 0100 says "A license is not required for persons engaged exclusively in the
+business of selling commodities or services which are exempt from taxation", Illinois "does not tax sales of service",
+Massachusetts lists "Accounting, Insurance, Legal and medical services" as not taxed, South Carolina says "If the
+service you are providing is not one of the specifically taxed services under Sales and Use Tax, then you would not
+need a Retail License", Alabama has "Businesses which sell tangible personal property to the end user" register,
+Florida's TAA 25A-011 calls a professional service "not subject to tax pursuant to s. 212.08(7)(v), F.S.", and
+Mississippi's list of taxed services (Miss. Code 27-65-23) names none of these.
+
+**The fix.** serviceNeeds (src/plan/preview.ts) marks a firm that sells only an untaxed service and hires no one
+(`soloUntaxed`), and al-tax, co-tax, fl-dor, il-tax, ma-tax, md-cra, ms-dor-tax and sc-dor-retail leave its plan, with
+no generic row in their place (SOLO_STATES, SOLO_LEFT_OUT, src/forms/registry.ts). The same firm with staff keeps the
+registration; so does a bookstore, IT consulting or a firm that also keeps books. Georgia, Utah, Louisiana, Kentucky,
+North Carolina, Pennsylvania, West Virginia and Arkansas stay as they were: each has a catch on its own page (a dealer
+registers regardless, every business registers, the same form opens an LLC's income tax account, use tax is remitted
+on the registration) or its list wasn't read.
+
+**Rules.**
+- A registration that opens two accounts is needed when either account is; leave it out only when neither is.
+
+## 2026-12-10: a Denver firm with no staff was told the city's head tax was only for employers
+
+**What happened.** Denver's tax step (den-tax, src/forms/local-us.ts) said "With staff working in Denver, also register
+for the Occupational Privilege Tax", and its plain line spoke only of sales tax. A law firm, a consultant or a tutor
+working alone in Denver read a step about retail sales and an employer's tax, neither of them its own, and could skip
+the one registration it does owe.
+
+**Why.** The text was written for a shop with staff. Denver's Tax Guide Topic 61 says a business "is liable for a
+minimum of $4.00 per month for each month in which that entity has any activity in Denver", gives the example of a
+company with "no taxable employees in the City" that "is still required to pay the $4.00 per month Business OPT", and
+says "The $500 earnings test does not apply to owners or partners since they are not employees."
+
+**The fix.** den-tax's text says both taxes are registered in the eBiz Tax Center: the sales tax license for retail
+sales, and the Business OPT for every business working in Denver, even with no staff, at $4 a month for each owner,
+partner and employee earning $500 or more a month there. The step stays in every Denver plan.
+
+**Rules.**
+- A step's text speaks to every plan it is in: when a solo service firm keeps a step, its words must say why.
+
+## 2026-12-10: a law firm in Maryland was told to get a trader's license
+
+**What happened.** Every law firm, consultant, accountant, realtor, translator and tutor in Baltimore, Rockville and
+Annapolis was told to get Maryland's trader's license from the Circuit Court clerk, with or without staff. 14 of 744
+test lines in each city.
+
+**Why.** md-trader (src/forms/beachhead.ts) was tied to the retail and seller segments, and a service firm reads as the
+retail segment. The license is for goods: "'Trader' means a person who operates a room or other place of business for
+selling goods", and goods are "tangible personal property" (Md. Code, Bus. Reg. § 17-101(c), (h)).
+
+**The fix.** md-trader leaves a plan that sells only a service (`unless: ["services"]`), as California's seller's
+permit already did. A bookstore, a boutique, a hair salon and a law firm that also runs a bookstore keep it.
+
+**Rules.**
+- A license for selling goods goes to a plan that sells goods, whatever segment the plan is filed under.
+
 ## 2026-12-09: Arabic flipped the words but not the page, and most pages never changed language at all
 
 **What happened.** Picking Arabic set `dir="rtl"` and translated the words, but the stylesheets placed things with
@@ -8217,3 +8280,135 @@ placeholder, title and label translated; their values never.
 
 **Rule.** A language change is checked on every page type, in one left-to-right and one right-to-left language, by
 measuring the layout (overlaps no more than English, logo on the reading side, clean restore), not by reading text.
+
+## 2026-12-10: a tea stall at a farmers market was planned as a restaurant
+
+**What happened.** "Tea stall at the farmers market" in Los Angeles was told to get the county's plan check, a building
+permit and a fixed food facility's health permit; in Austin, a certificate of occupancy, a building permit, a plan
+review, a pre-opening inspection, a food enterprise permit and a sign permit. So was a kettle corn stall, a pop-up booth
+at street fairs and a craft fair vendor, in every US city read. A stall has no building: it stands on the market's or
+the event's ground for the event's days.
+
+**Why.** Only a truck or a cart (`mobileFood`) counted as having no premises. Nothing read a stall, stand or booth at a
+market or an event, so the plan took the words for a tea shop. Austin's pre-opening inspection also stayed in a truck's
+and a home baker's plan: it is the fixed food establishment program's, and only the steps in `FIXED_PREMISES` left.
+
+**The fix.** `eventStall` (src/plan/preview.ts) reads a stall, stand, booth or vendor at a farmers market, flea market,
+swap meet, night market, fair or festival, in English and Chinese, and not a food court stall, a bare "tea stand", a
+shop at the market or a tent rental for events. In the US it plans like a truck (no build-out, sign or `FIXED_PREMISES`
+step), and its food step is a temporary food facility row naming the health office, after California's HSC 113930 and
+Austin's temporary food page. A home baker selling at the market keeps the home food row. aus-food-preopening is in
+`FIXED_PREMISES` and `HOME_LEFT_OUT`, with its own text naming the fixed food establishment program.
+
+**Rules.**
+- A business with no building of its own is not only a vehicle: read every way a business trades from someone else's
+  ground (a stall, a booth, a pitch) before planning it as premises.
+- A step from a program for fixed places (its page says so) is a fixed premises step, even when its title only says
+  "inspection".
+
+## 2026-12-10: a Texas food truck was sent to its city's health department after the state took over
+
+**What happened.** A taco truck, a coffee cart or a 餐车 anywhere in Texas got a row telling it to ask its city's or
+county's health department for a mobile food permit, with nothing claimed. Since July 1, 2026 those offices no longer
+license trucks: the state does.
+
+**Why.** The truck row (src/plan/preview.ts) was written once for every state and named the local health office.
+Texas's HB 2844 moved the license to DSHS ("Beginning July 1, 2026, all MFVs must be licensed with the Texas
+Department of State Health Services"), and no step in the plan was read again after the law took effect. Austin's own
+mobile food vendor page, read while fixing market stalls, said so; the plan didn't.
+
+**The fix.** In Texas a truck's or cart's plan has "Mobile food vendor license (Texas DSHS)", a state row claimed from
+DSHS's page, with the fees by type and a note that the city's fire, location and zoning rules still apply. The page's
+sentence is in the generic sources that `npm run proof:read` re-reads (WebFetch's copy, as the shell can't reach it).
+
+**Rules.**
+- A law with a start date changes which office a step names: when a state takes over a license from cities or
+  counties, every plan row for it moves to the state on that day, read from the state's own page.
+- When a city's page says the state now licenses something, read the state's page and fix every city's plan, not only
+  that city's.
+- A fee note says what the source says each tier covers, in its words, with no examples of our own: the first draft
+  called prepackaged ice cream Type I, which the page's own definitions put in Type II (it needs temperature control).
+
+## 2026-12-10: Florida's food trucks and market stalls were sent to a county health department
+
+**What happened.** A taco truck, a hot dog cart or a food stall at a farmers market in Miami, Orlando, Tampa,
+Jacksonville or Gainesville was told to confirm its permit with the city's or county's health department. In Florida
+neither licenses them: DBPR's Division of Hotels and Restaurants does, and section 509.102 bars a city or county from
+requiring its own license or permit for a truck.
+
+**Why.** The truck and stall rows (src/plan/preview.ts) drop a restaurant's food rows and add one that names the local
+health office, for every state. In Florida the plan already knew the restaurant's license was DBPR's, and threw that
+away for a truck or a stall. The Texas fix the same day changed one state and didn't ask which other states license
+food places themselves.
+
+**The fix.** In Florida a truck's or cart's plan has "Mobile food vehicle license (Florida DBPR)" and a food stall's
+"Temporary food service event license (Florida DBPR)", each claimed from DBPR's page.
+
+**Rules.**
+- When a step moves from a local office to the state in one state, list every state whose food places the state
+  licenses (a restaurant's food row at level "state") and check the truck and stall rows there too.
+- A row that replaces a restaurant's food license keeps the agency the plan knew issued it, unless that agency's own
+  page says another office decides.
+
+## 2026-12-10: a truck in Kansas was told to ask "the Wichita health department", and a tax license was a food permit
+
+**What happened.** In 17 states whose food places the state itself permits, a food truck's or a market stall's row
+said to confirm with "the <city> health department", an office that may not exist there. In New Hampshire, every food
+place's plan review said to confirm with the Department of Revenue Administration.
+
+**Why.** On Dec 5 the plan review row learned to ask the state's own food agency where the plan's food permit is a state
+agency's ("the Dover health department"). The truck and stall rows, written later, copied the old local default and
+not that lesson. And the test for "the permit that lets a food place open" read any license only restaurants file as
+the food permit, so New Hampshire's meals and rentals tax license won over the state's food establishment license.
+
+**The fix.** The truck and stall rows ask the same state agency the plan review does, unless that permit's own text
+says the city runs its own program (Anchorage). A license named for a tax is not a food permit.
+
+**Rules.**
+- When a lesson changes which office one row asks, every row that replaces it for another kind of the same business
+  (a truck, a stall, a home kitchen) asks the same way; search for the old default before closing the fix.
+- A license only restaurants need is not the food permit when its name says what it is for: a tax, liquor, a sign.
+
+
+## 2026-12-10: "Reykjavik", "Ulaanbaatar", "Bamako" and 127 more capitals and big cities were planned in the United States
+
+**What happened.** A restaurant, coffee shop or store in "Reykjavik", "Ulaanbaatar", "Phnom Penh", "Bamako", "Jaipur",
+"Nuuk" and 124 more cities abroad, named without their country, was planned as a US business: an IRS EIN, the state
+steps of no state, and no sign-up abroad. 223 of the 230 names got the IRS EIN, and "Port of Spain" was planned in
+Spain. With the country named ("Reykjavik, Iceland") each was right, and "Restaurant in Reykjavik, Iceland" was the
+reader's own first example.
+
+**Why.** The Dec 9 fix listed the biggest cities of the 70 countries someone had happened to try. The reader knows 216
+countries by name, and nothing checked that each one had a city it knew: 117 had none, among them most capitals of
+Africa, Central Asia, the Pacific and the Caribbean.
+
+**The fix.** 130 capitals and big cities in 85 more countries, by 230 names in English and Chinese, join
+`ABROAD_CITIES` (src/geo/allCountries.ts). The ones a US town also goes by still wait for their country ("Havana",
+"Kingston", "Nassau", "Panama City", "San José", "Freetown", "Monrovia", "Victoria", "Moroni", "Roseau", "Algiers"),
+and so do names that are words ("Shiraz", "Bursa", "Kazan", "Praia", "Male"). A test now names, for each of the 215
+countries, a city it reads alone or the capital that waits and why.
+
+**Rules.**
+- A country the reader knows by name has a city of its own known too, or a stated reason its capital waits; when a
+  country is added, its capital and biggest cities come with it.
+- A Chinese city name that holds its country's name plus a suffix (危地马拉城) is left out: the reader strips the
+  country and keeps the suffix (城) as the city.
+## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
+
+**What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,
+"Back" arrows still pointed left, and About scrolled sideways by 8 pixels on a phone. The local suite was green.
+
+**Why.** Four gaps. The catalog left out `src/forms/`, where every filing's name, agency, renewal and processing time
+lives, so a business guide stayed about two thirds English in every language. The local test fills every key with a
+stand-in, so it can't see the server refusing keys: the
+server's catalog was a deploy behind the site's (a `workflow_run` deploy is labelled with main's newest commit but
+checks out the commit whose CI finished, here the one before the merge). RTLCSS mirrors stylesheets, not SVG drawings
+or text arrows. And page types were checked only at 1280 wide.
+
+**The guards.** The catalog reads `src/forms/` (its `B()` and `L()` pairs and the `en` of its data files): 19,041
+templates, 427 KB compressed. `site/locale.js` turns arrow icons by their drawing (`scale:-1 1`) and → ← in translated words on a
+right-to-left page; `site/legal.css` lets the back label shorten before the header spills. `test:locale` checks each
+page type in Arabic at 1280 and 375, and that its arrow icons are turned.
+
+**Rule.** A language release is confirmed on the live site, in the browser, after the server-functions run whose log
+says the new catalog's count, not after the merge. Read a `workflow_run` deploy's checkout, not its label.

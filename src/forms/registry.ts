@@ -65,6 +65,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
   untaxed?: boolean; untaxedNY?: boolean;   // and that service is one Texas and New York don't tax (a law firm, a consultant, a realtor, a tutor), or New York alone (an accounting office: Texas taxes the bookkeeping and payroll work such offices often do): their sales tax permit leaves its plan (untaxedNeeds, src/plan/preview.ts)
   untaxedCT?: boolean; untaxedIA?: boolean;   // or one Connecticut doesn't tax (not consulting, tax returns, accounting or investment advice), or Iowa (not investment counseling): ct-drs-sales or ia-sales leaves its plan
+  soloUntaxed?: boolean;   // and, selling only such a service, hires no one: where one tax registration opens both the sales tax and the withholding account, it then opens neither that the business needs, and it leaves its plan (SOLO_LEFT_OUT)
   home?: boolean;   // run from the owner's own home in the US (a home bakery, cottage food, a freelancer working from home): a commercial building's occupancy, use and lease steps leave its plan (HOME_LEFT_OUT)
   bakes?: boolean;   // bakes bread or other bakery products for sale (Hong Kong licenses a bakery on its own: src/forms/expansion.ts)
   corp?: boolean;
@@ -841,6 +842,9 @@ for (const f of FORMS) if (COUNTY_OF_FORM[f.id]) f.where = COUNTY_OF_FORM[f.id];
 export const FIXED_PREMISES = new Set([
   // the United States: the certificate of occupancy or use for the space, and approvals tied to a fixed place
   "nyc-co", "nyc-paco", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co", "pal-occupancy", "rock-occupancy", "phx-co",
+  // Austin's pre-opening inspection is its fixed food establishment program's ("restaurants, convenience stores,
+  // manufacturers"); a truck holds the state's Mobile Food Vending Permit, a booth the event's temporary food permit
+  "aus-food-preopening",
   "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup",
   // Europe: a permit for the premises, a building permit or change of use, a planning permit for the use
   "nl-exploitatie", "nl-brand", "gb-business-rates", "ie-dub-planning", "ie-ork-planning", "de-muc-bau", "de-ham-bau", "at-vie-betriebsanlage", "at-grz-betriebsanlage",
@@ -861,7 +865,7 @@ for (const f of FORMS) if (FIXED_PREMISES.has(f.id) && !f.unless?.includes("mobi
  *  each country's own rules, so nothing there changes yet (docs/FLOW-RUNS.md, open work). test:lessons checks that this
  *  is every US step of FIXED_PREMISES. */
 export const HOME_LEFT_OUT = new Set(["nyc-co", "nyc-paco", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co",
-  "pal-occupancy", "rock-occupancy", "phx-co", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
+  "pal-occupancy", "rock-occupancy", "phx-co", "aus-food-preopening", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
 for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("home")) f.unless = [...(f.unless ?? []), "home"];
 /** The states that issue their sales tax registration only to those who sell goods or a service they tax, and tax none
  *  of the services untaxedNeeds reads (legal, consulting, real estate, financial planning, translation, tutoring, tax
@@ -898,6 +902,31 @@ for (const f of FORMS) if (UNTAXED_LEFT_OUT.has(f.id)) f.unless = [...new Set([.
  *  registers sales tax alone: ct-drs-withholding and ia-withholding are steps of their own. */
 export const UNTAXED_BY_SERVICE: Record<string, "untaxedCT" | "untaxedIA"> = { "ct-drs-sales": "untaxedCT", "ia-sales": "untaxedIA" };
 for (const f of FORMS) if (UNTAXED_BY_SERVICE[f.id]) f.unless = [...new Set([...(f.unless ?? []), UNTAXED_BY_SERVICE[f.id]])];
+/** The states whose one tax registration opens both the sales tax and the withholding account, and which issue the
+ *  sales tax part only to those who sell goods or a service they tax, each on its own page, read Dec 10: Colorado ("A
+ *  license is not required for persons engaged exclusively in the business of selling commodities or services which are
+ *  exempt from taxation", CR 0100; "In general, the tax does not apply to sales of services"), Illinois ("Illinois does
+ *  not tax sales of service"), Massachusetts (its exempt services: "Accounting, Insurance, Legal and medical services"),
+ *  Maryland ("You will need a sales and use tax license if you are required to collect sales and use tax on your sales
+ *  of tangible personal property and taxable services", Form CRA), South Carolina ("If the service you are providing
+ *  is not one of the specifically taxed services under Sales and Use Tax, then you would not need a Retail License"),
+ *  Alabama ("Businesses which sell tangible personal property to the end user must register for an Alabama Sales Tax
+ *  Account Number"; withholding: "If you are an employer with employees working in the state of Alabama, you must
+ *  register"), Florida (a professional service is "not subject to tax pursuant to s. 212.08(7)(v), F.S.", TAA 25A-011;
+ *  reemployment tax from a "Quarterly payroll of $1,500 or more", GT-300015) and Mississippi ("the law requires that a
+ *  person have a sales tax permit before beginning or operating a business" that collects sales tax, and its list of
+ *  taxed services, Miss. Code 27-65-23, names none of these).
+ *  A law firm, a consultant or a tutor there that hires no one needs neither part, so the registration leaves its
+ *  plan; with staff it keeps it for the withholding account. Not yet: Georgia, whose FAQ has a dealer register "regardless
+ *  of whether all sales will be ... exempt", Utah, whose Pub 25 names "professional firms" among those that usually need
+ *  a license, Louisiana, which taxes some information services, Kentucky, whose Form 10A100 also opens an LLC's or a
+ *  corporation's income tax account, North Carolina, whose NC-BR has "Every business that purchases taxable tangible
+ *  personal property" register to remit use tax, Pennsylvania, which takes a business's use tax through myPATH, West
+ *  Virginia, where "Any person who is engaging in any business activity in the state of West Virginia must register",
+ *  and Arkansas, whose list of taxed services wasn't read. */
+export const SOLO_STATES = new Set(["AL", "CO", "FL", "IL", "MA", "MD", "MS", "SC"]);
+export const SOLO_LEFT_OUT = new Set(["al-tax", "co-tax", "fl-dor", "il-tax", "ma-tax", "md-cra", "ms-dor-tax", "sc-dor-retail"]);
+for (const f of FORMS) if (SOLO_LEFT_OUT.has(f.id)) f.unless = [...new Set([...(f.unless ?? []), "soloUntaxed" as const])];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
 {
