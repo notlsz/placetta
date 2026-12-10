@@ -416,6 +416,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a long line's reading time, inside the suite
+
+Not a flow run: the markets pull request's CI failed `test:lessons` on a 2,000-character line read in 117 ms (the limit
+is 100). The five lines of that property were timed inside a full `test:lessons` run, three runs on each branch: 40 to
+57 ms on the meal prep and markets branches alike (4 to 15 ms alone). The cause is V8's regexp interpreter on two-byte
+text late in the process, and three tries of each kind's pattern; now 20 to 25 ms on first read and 7 to 9 after.
+What every line is read as is unchanged: the verbs, zh, en and pv probes, every property and the jurisdiction sweep.
+
 ### 2026-12-10: markets, mezcal bars and brewing gear
 
 Run for 512 lines in 10 cities, read for the account, the city's food steps, the alcohol test and the SS-4's kind: 222

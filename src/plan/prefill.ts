@@ -371,7 +371,13 @@ export function kindOf(line: string): Kind {
   // (and where it is no service, as written: a "Furniture app" still sells furniture)
   // and in Traditional as in Simplified (simp): until 2026-12-10 a 火鍋店, 餃子館 or 酒樓 went on the SS-4 as Retail, while
   // its Simplified twin was a restaurant
-  const svc = serviceKind(what), on = (t: string) => KINDS.find(([re, x]) => (re.test(t) || re.test(unaccent(t)) || re.test(simp(t))) && (food || !x.food || x.store) && !(product && MEAL_KEYS.has(x.key)))?.[1];
+  // each kind's words are tried once on each distinct form of the line (a Simplified line is its own unaccented and
+  // Simplified form), and only for a kind the line can be: late in a long process V8 reads Chinese text with its slower
+  // regexp interpreter, and three tries of every kind took a 2,000-character line to 117 ms in CI (LESSONS 2026-12-10
+  // "a long Chinese line took 117 ms to read late in the test run")
+  const svc = serviceKind(what), on = (t: string) => { const forms = [...new Set([t, unaccent(t), simp(t)])];
+    return KINDS.find(([re, x]) => (food || !x.food || x.store) && !(product && MEAL_KEYS.has(x.key))
+      && forms.some(f => re.test(f)))?.[1]; };
   const listed = on(ownWords(what)) ?? (svc ? undefined : on(what));
   // a factory takes the place of the store its goods would sell in ("Furniture factory" makes furniture, it sells none to
   // the people who use it), on the plan's own path
