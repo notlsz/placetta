@@ -9245,8 +9245,9 @@ Chinese section, the generator, the language catalogs) and read the page in each
 
 **What happened.** fbc22bb40 held the landing's layout shift to 0.000 (`npm run test:site-links`, steps 8 and 8b). It
 passed before the push and failed in CI, the same numbers on three runs: the landing 0.0171 at 375px and 0.0048 at
-768px, /terms.html 0.0025, /about.html 0.0011. Main stayed red through eight more pushes and over three hours, and the
-server's deploy, which waits for a green CI, waited with it. The fixing task found it on its next run.
+768px, /terms.html 0.0025, /about.html 0.0011. Main stayed red through ten more pushes and five hours (07:34 to 12:34
+UTC), and the server's deploy, which waits for a green CI, waited with it. The fixing task found it on its next run;
+its fix cleared the landing, and the last two lines were the test's own browser ("snapped widths", below).
 
 **Why.** The pages' sans is `-apple-system, ..., "Inter", ...`. A machine with no San Francisco and no Inter of its own
 (Windows, Android, Linux, CI's runner) drew the first frame in its system sans and again when /fonts/ delivered Inter:

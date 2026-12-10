@@ -270,7 +270,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   bytes fetched, and the loaded pages are the same to the pixel at 375, 768 and 1280 (no word, colour or size changed
   on the landing or the legal pages). A preload was tried first and dropped: 0.4s later first paint on a slow phone.
   The check now hides the site's own fonts from its browser, fails on the old pages here as in CI, and holds Inter
-  late with Newsreader; `test:seo` holds the stacks; lesson and row added. "Nightly flow walk failing" is still open
+  late with Newsreader; `test:seo` holds the stacks; lesson and row added. That push (51052eb1a, 11:07 UTC) cleared
+  the landing in CI and CI stayed red on two lines: /about 0.0007, and the landing at 768px with both fonts late.
+  Both were the test's browser: CI's Chromium 141 snaps glyph widths to whole pixels, so matched stand-ins measured
+  narrow. Another session made the check lay text out unhinted (403987010, "snapped widths" in docs/LESSONS.md), and
+  CI went green on it at 12:34 UTC, five hours after it went red; the site and the server deployed. A second fix of
+  this run's, preloading Inter from 768px, was checked and not pushed: with the check unhinted it isn't needed, and
+  it would have had every desktop Mac fetch a font it never draws. "Nightly flow walk failing" is still open
   from the walk of 22:45 UTC on 2ff7810f5 (`test:abroad`, fixed at 67744d9); tonight's walk closes it. No watch issue
   open; the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met, nothing removed).
   1 of 12 schedules late: the heartbeat 5.9 h (see "Waiting on the founder"). Every suite of the walk passed
