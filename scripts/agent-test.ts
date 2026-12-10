@@ -1142,6 +1142,13 @@ async function renewalCarries() {
   eq([tell([], [{ id: "a9", kind: "file", app: "new" }], "2026-12-22", "renewal:store:s1:sign permit", ["a9"]).stage, tell([], [{ id: "a9", kind: "file", app: "new" }], "2026-12-22", "renewal:store:s1:sign permit").stage], ["waiting", "none"], "a permit with no application on file: the run's own card, never someone else's");
   eq([stillWaiting({ approvals: [{ id: "a" }, { id: "b", autopilot: { grant: "g" } }] }, ["a", "a", "b", "gone"]), stillWaiting(undefined, ["a"]), stillWaiting({ approvals: [] }, undefined)], [["a"], ["a"], []], "a card Autopilot filed, or one taken back, isn't announced as waiting");
   eq([renewalStuck(urgent, "2026-12-22", 2), renewalStuck(urgent, "2026-12-22", 3)?.title.en], [null, "Not renewed yet: Sign permit"], "a failed run is tried again twice before the owner hears it");
+  // Dec 10: tries were counted by the title over all time, so last year's failures used up this year's
+  const { renewalTries, RENEW_AHEAD_DAYS } = await import("../src/renewalNews.ts");
+  const { RENEW_AHEAD: aheadRunway } = await import("../src/runway.ts");
+  const tr = renewalTries(urgent, "2026-12-22"), tl = renewalTries(B("Lapsed permit, renewal started: Sign permit at Main St", "许可已过期，已开始续办：Main St的招牌许可"), "2027-02-28");
+  eq([tr.titles, tr.since, tl.titles[0], tl.since, RENEW_AHEAD_DAYS === aheadRunway],
+    [["Renewal started: Sign permit", "Urgent renewal started: Sign permit", "Lapsed permit, renewal started: Sign permit"], "2026-10-23T00:00:00.000Z", "Renewal started: Sign permit at Main St", "2026-12-30T00:00:00.000Z", true],
+    "a renewal's tries are its own: every wording of its job, since this expiry's window opened, never last year's");
   eq([jobCarries([{ status: "running", runs: ["r1"] }], "r1"), jobCarries([{ status: "done", runs: ["r1"] }], "r1"), jobCarries(undefined, "r1")], [true, false, false], "and never beside a job that picks itself up");
   // in hand: with the agency or approved for this expiry; sent back, or approved a round ago, it isn't
   const R = (o: Record<string, unknown>) => renewalInHand([{ id: "r", renewalOf: "x", ...o }], "x", "2027-01-31");
@@ -4346,19 +4353,19 @@ replicateTests(ok, eq);
 }
 
 {
-  console.log("\n# Autopilot end to end: the server's loop files a complete seller's permit without a tap, and not a pricey one");
-  const off = formById("ca-cdtfa")!;
-  const sellerApp = (fee: number) => app("sp", "draft", { official: "ca-cdtfa", agency: off.agency, level: "state", fees: [{ label: same("Fee"), amount: fee }], source: { label: "cdtfa.ca.gov", url: off.info },
-    fields: [{ id: "n", label: same("Business name"), value: "Lucky Leaf Tea LLC" }, { id: "core-owner", label: same("Owner or responsible person"), value: "Mei Chen" }, { id: "core-address", label: same("Business location address"), value: "100 N First St, San Jose, CA 95113" }] });
-  const signed = (fee: number) => putGrant(autopilotGrant({ scope: { stores: ["business"], agencies: [off.agency.en], forms: ["ca-cdtfa"] } }))(workspace({ apps: [sellerApp(fee)] }));
-  const run = (fee: number) => agent({ ws: signed(fee), svc: account().svc, prompt: "File the seller's permit.", script: [() => ask(["request_filing_approval", { application_id: "sp" }]), () => say("Filed for you under Autopilot.")] });
+  console.log("\n# Autopilot end to end: the server's loop files a complete food permit application without a tap, and not a pricey one");
+  const off = formById("hou-food-dealer")!;
+  const foodApp = (fee: number) => app("sp", "draft", { official: "hou-food-dealer", agency: off.agency, level: "city", fees: [{ label: same("Fee"), amount: fee }], source: { label: "houstonpermittingcenter.org", url: off.info },
+    fields: [{ id: "n", label: same("Business name"), value: "Lucky Leaf Tea LLC" }, { id: "core-owner", label: same("Owner or responsible person"), value: "Mei Chen" }, { id: "core-address", label: same("Business location address"), value: "9750 Bellaire Blvd, Houston, TX 77036" }] });
+  const signed = (fee: number) => putGrant(autopilotGrant({ scope: { stores: ["business"], agencies: [off.agency.en], forms: ["hou-food-dealer"] } }))(workspace({ apps: [foodApp(fee)] }));
+  const run = (fee: number) => agent({ ws: signed(fee), svc: account().svc, prompt: "File the food permit.", script: [() => ask(["request_filing_approval", { application_id: "sp" }]), () => say("Filed for you under Autopilot.")] });
   const r = await run(0);
   const o = callNamed(r, "request_filing_approval")[0];
   ok(o?.parsed?.filed_under_autopilot === true && r.w.approvals.some(a => a.app === "sp" && a.autopilot?.grant === "g1"), "the card is marked to be filed under the grant, after the run (agent-run files it)", o?.out);
   const r2 = await run(900);
   const o2 = callNamed(r2, "request_filing_approval")[0];
   ok(Array.isArray(o2?.parsed?.waits_for_owner) && r2.w.approvals.some(a => a.app === "sp" && !a.autopilot && /per-filing cap/.test(a.autopilotWhy?.[0]?.en ?? "")), "a $900 fee waits for the owner, with why", o2?.out);
-  const sms = await agent({ ws: signed(0), svc: account().svc, channel: "sms", sender: "+14085550100", prompt: "File the seller's permit.", script: [() => ask(["request_filing_approval", { application_id: "sp" }]), () => say("It's on a card.")] });
+  const sms = await agent({ ws: signed(0), svc: account().svc, channel: "sms", sender: "+14085550100", prompt: "File the food permit.", script: [() => ask(["request_filing_approval", { application_id: "sp" }]), () => say("It's on a card.")] });
   ok(!sms.w.approvals.some(a => a.autopilot), "asked by text: never filed on its own");
 }
 
@@ -4741,6 +4748,15 @@ console.log("\n# The instant lane: the library's own answer, with no model call 
       "how many languages: counted from the list Settings offers, every one named", langs?.text.en.slice(0, 60));
     ok(/^Yes: Spanish/.test(instantLane("do you speak spanish?")?.text.en ?? "") && instantLane("do you speak klingon?") === null && instantLane("translate this into french") === null,
       "a language on the list: yes, at once; one that isn't, or a job, goes to the model");
+    // bug hunt, 2026-12-10: a question about the business's own languages, or with no language in it, is not hers to list
+    const theirs = ["What language should my menu be in?", "What language is the permit application in?", "Which languages does the health department accept?",
+      "Which languages must my signs be in?", "What languages do my staff need for food handler training?", "Do you understand me?", "Do you understand?",
+      "Can you speak up?", "Can you reply in 2 days?", "菜单需要用什么语言？", "执照申请表支持哪些语言？", "员工培训要用什么语言"];
+    const listed = theirs.filter(q => instantLane(q) !== null);
+    ok(listed.length === 0, "a language question about the menu, the signs, a form, an agency or the staff, or one with no language in it, goes to the model", listed);
+    const hers = ["How many languages do you speak?", "Which languages are available?", "What languages do you support?", "Do you understand Chinese?", "Can you understand Arabic?", "你支持哪些语言？", "你会说粤语吗"];
+    const missed = hers.filter(q => instantLane(q)?.kind !== "about");
+    ok(missed.length === 0, "a language question put to her is still answered at once", missed);
   }
   // and it is fast: the whole lane in a few milliseconds, against 9.4 s to first words in production (Nov 2026)
   const t0 = performance.now(); for (let k = 0; k < 50; k++) instantLane("Do I need a seller's permit in California?"); const each = (performance.now() - t0) / 50;

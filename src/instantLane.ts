@@ -56,9 +56,19 @@ const ABOUT_MORE: Bi = {
    from what Settings, Language offers. A language not on the list goes to the model, which says what it can. */
 const LANGS_Q = /\b(how many|which|what) languages?\b|\blanguages? (do|does|can) (you|u|odelia|she|placetta)\b|\b(do|can|does) (you|u|odelia|she) (speak|write in|talk in|reply in|understand)\b|几种语言|多少种语言|哪些语言|什么语言|支持.{0,6}语言|会说.{0,6}(语|话)|会讲.{0,6}(语|话)/i;
 const SPEAKS = /\b(?:speak|write in|talk in|reply in|understand)\s+([a-z][a-z ()-]{2,30}?)\s*[?.!]*$/i;
+/* Bug hunt, 2026-12-10: "what language" is also asked about the business's own things ("What language should my menu
+   be in?", "Which languages does the health department accept?", "菜单需要用什么语言？"), and "do you understand?" or "can
+   you reply in 2 days?" names no language at all; each got her list of 35. Her list answers only a question put to her
+   (you, Odelia, the app) or about what is available, that names no thing of the business's or an agency's, and that
+   speaks of languages or names one. */
+const TO_HER = /\b(you|u|odelia|she|placetta|the app)\b|(available|supported|offered)\b|你|您|odelia|placetta|应用|app|软件|界面|系统/i;
+const THEIRS = /\b(menus?|signs?|signage|labels?|packag\w*|applications?|forms?|permits?|licen[cs]es?|filings?|documents?|contracts?|leases?|notices?|postings?|posters?|receipts?|invoices?|website|staff|employees?|workers?|managers?|training|tests?|exams?|courses?|classes|inspect\w*|agenc\w*|departments?|city|county|state|irs|uscis|court|hearing|customers?|clients?|guests?|landlord|interpreter|translat\w*)\b|菜单|招牌|标识|标签|包装|申请|表格|许可|执照|牌照|证书|文件|合同|租约|通知|收据|发票|网站|员工|店员|培训|考试|课程|检查|机构|部门|政府|法院|听证|顾客|客人|客户|房东|翻译/i;
+const LANG_WORD = /\blanguages?\b|语言|(语|话|文)(吗|呢|[?？])?$/i;
 function languagesAnswer(q: string): Bi | null {
+  if (!TO_HER.test(q) || THEIRS.test(q)) return null;
   const own = LANGUAGES.filter(l => /^(en|zh)/.test(l.code)).length, n = LANGUAGES.length;
   const named = SPEAKS.exec(q)?.[1]?.trim().toLowerCase();
+  if (!LANG_WORD.test(q) && !(named && (/^(chinese|english|mandarin|cantonese)$/.test(named) || LANGUAGES.some(l => l.en.toLowerCase().startsWith(named) || l.native.toLowerCase().startsWith(named))))) return null;
   if (named && !/^(chinese|english|mandarin|cantonese)$/.test(named)) {
     const hits = LANGUAGES.filter(l => l.en.toLowerCase().startsWith(named) || l.native.toLowerCase().startsWith(named));
     if (!hits.length) return null;   // not on the list: the model says what it can
