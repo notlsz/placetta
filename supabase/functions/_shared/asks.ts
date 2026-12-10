@@ -99,6 +99,18 @@ const UNSIGNED = /\b(not|never|n't|un)[- ]?(been |yet )?(signed|notarized|execut
 const personal = (ask: string) => UNSIGNED.test(ask) || PERSON.test(ask.replace(SIGN_PAPER, " ").replace(TAX_ID, " ").replace(SIGNED, " "));
 const SIGN_PAPER = /\bsign(age)? (plans?|drawings?|elevations?|permit|program|details?)\b/gi;
 
+/* ------------------------------ whose paper, whose number ------------------------------ */
+
+/** Someone other than the business: what the letter asks of them is theirs, never the business's own number or paper. */
+const PARTY = /\b(landlords?|property owners?|building owners?|property manage(r|rs|ment)|lessors?|(general |sub-?)?contractors?|architects?|engineers?|(previous|prior|former|last) (tenants?|owners?|occupants?|operators?|business(es)?)|vendors?|suppliers?|haulers?|exterminators?|insurance (agents?|brokers?)|brokers?|registered agents?|emergency contacts?|neighbou?rs?|(landlord|owner) s)\b/gi;
+/** A part of the place or the staff: the patio's seats, the kitchen's floor area, the cooks on one shift. */
+const PART = /\b(outdoors?|outside|indoors?|inside|patio|sidewalk|terrace|rooftop|garden|courtyard|deck|bar|lounge|kitchen|prep(aration)? area|dining (area|room)|mezzanine|basement|cellar|storage|warehouse|per (shift|floor|day)|each (shift|floor|location|store)|seasonal|weekends?|holidays?|alcohol|liquor|delivery|drive[- ]?thr(u|ough)|after[- ]hours|cell|mobile|fax)\b/gi;
+const named = (re: RegExp, ask: string, label: string) => [...ask.matchAll(re)].map((m) => m[0].toLowerCase().replace(/s$/, "")).filter((w) => !label.toLowerCase().includes(w));
+/** The paper is named as the other party's: "the contractor's certificate of insurance", "insurance from your contractor". */
+const THEIRS = new RegExp(`(${PARTY.source})('s|s'|’s)|\\b(from|of|by) (the |your |a |each |all |any )?(\\w+ )?(${PARTY.source})`, "i");
+/** Papers a business holds of its own: another party's of the same kind is never in the workspace. */
+const OWN_KINDS = new Set(["insurance", "workers_comp", "business_license", "sellers_permit", "resale", "articles", "operating_agreement", "statement_of_information", "ein", "liquor", "health_permit", "food_handler", "food_manager"]);
+
 /* ------------------------------ reading the letter ------------------------------ */
 
 const ASKING = /\b(please|don't have|do not have|no record of|have [^.]{0,60} ready|provide|submit|send|upload|attach|email|forward|furnish|supply|missing|required?|requires|need(s|ed)?|include|copy of|copies of|proof of|lacks?|not (included|received|attached|provided)|did not (include|receive|find)|have not received|return|complete|sign|clarify|confirm|explain|what (is|are)|how many|let (me|us) know|outstanding|waiting (on|for)|still (need|missing|waiting)|hold(ing)? (up )?for|correct|revise)\b|请(提供|提交|补)/i;
@@ -259,14 +271,16 @@ export function answerAsks(asks: string[], p: Profile, appId?: string): { answer
       if (kind.id === "ein" && !revised && !PAPER.test(ask.replace(/\bcop(y|ies)\b/gi, " "))) {
         // the number itself is enough: from the letter when it's here, else the line on file, which the owner sees first
         const n = [...p.facts.map((f) => ({ label: f.label.en, value: f.value.en })), ...p.fields.map((f) => ({ label: f.label.en, value: f.value }))].find((f) => /\b(ein|employer identification)\b/i.test(f.label) && /^\d{2}-?\d{7}$/.test(f.value.trim()));
-        if (n && !paper(kind, p, appId, null)) { answers.push({ ask, fact: { label: n.label, value: n.value.trim() }, check: true }); continue; }
+        if (n && !paper(kind, p, appId, null) && !named(PARTY, ask, n.label).length) { answers.push({ ask, fact: { label: n.label, value: n.value.trim() }, check: true }); continue; }
       }
       // "a copy of the lease or the property owner's authorization": either will do
       const either = /\bor\b/i.test(ask) ? KINDS.filter((k) => k !== kind && k.ask.test(ask)) : [];
       const hit = revised && !p.submitted ? null : [kind, ...either].map((k) => paper(k, p, appId, revised ? p.submitted! : null)).find(Boolean) ?? null;
       if (!hit) { missing.push(ask); continue; }
       const signed = ask.replace(SIGNED, "") !== ask;
-      answers.push({ ask, doc: { name: hit.doc.name, path: hit.doc.path! }, ...(hit.check || signed || REVISED.test(ask) || DETAIL.test(ask) ? { check: true as const } : {}) });
+      // "the contractor's certificate of insurance": the business's own is the wrong paper, unless the file says it's theirs
+      const theirs = OWN_KINDS.has(kind.id) && THEIRS.test(ask) && named(PARTY, ask, plain(hit.doc.name)).length > 0;
+      answers.push({ ask, doc: { name: hit.doc.name, path: hit.doc.path! }, ...(hit.check || signed || theirs || REVISED.test(ask) || DETAIL.test(ask) ? { check: true as const } : {}) });
       continue;
     }
     if (PAPER.test(ask)) {
@@ -279,8 +293,10 @@ export function answerAsks(asks: string[], p: Profile, appId?: string): { answer
     const w = new Set(words(ask)), fk = FACTS.find((f) => f.ask.test(ask));
     const fits = (label: string) => { const l = words(label); return (!!fk && fk.label.test(label)) || (l.length > 0 && l.every((x) => w.has(x)) && l.length * 2 >= w.size); };
     const hit = [...p.facts.map((f) => ({ label: f.label.en, value: f.value.en })), ...p.fields.map((f) => ({ label: f.label.en, value: f.value }))].find((f) => fits(f.label) && f.value.trim());
-    if (!hit || DISPUTED.test(ask)) { missing.push(ask); continue; }
-    answers.push({ ask, fact: { label: hit.label, value: hit.value.trim() } });
+    // the landlord's phone is never the business's: what another party's line says only they (or the owner) can give
+    if (!hit || DISPUTED.test(ask) || named(PARTY, ask, hit.label).length) { missing.push(ask); continue; }
+    // the patio's seats or the kitchen's floor area may not be the whole place's: a person looks before it goes
+    answers.push({ ask, fact: { label: hit.label, value: hit.value.trim() }, ...(named(PART, ask, hit.label).length ? { check: true as const } : {}) });
   }
   return { answers, missing, unread: missing.filter((m) => !known(m)) };
 }

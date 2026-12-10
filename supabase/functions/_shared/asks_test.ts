@@ -59,3 +59,15 @@ Deno.test("120 letters in the styles clerks write in: no wrong file, nothing lef
   // before 2026-12-10, of the 74 whose every ask was on file: 2 answered, 56 asked of the owner, 50 wrong files or lines
   assert(r.asked <= 4 && r.answered >= 34, JSON.stringify({ ...r, notes: undefined }));
 });
+
+Deno.test("another party's number or paper is never answered with the business's own, and a part of the place is looked at", () => {
+  const p = prof([{ name: "Certificate of Insurance 2026.pdf" }, { name: "Seller's Permit.pdf" }], { facts: [{ label: b("Phone"), value: b("(408) 555-0142") }, { label: b("Seats"), value: b("32") },
+    { label: b("Square footage"), value: b("1,450 sq ft") }, { label: b("Hours of operation"), value: b("8am to 9pm daily") }, { label: b("Number of employees"), value: b("9") }] });
+  for (const ask of ["Please provide the property owner's phone number", "Phone number of your general contractor", "Landlord's contact number", "Emergency contact phone number", "the architect's phone number"])
+    assertEquals([ask, got(ask, p)], [ask, null]);
+  for (const ask of ["The contractor's certificate of insurance", "Certificate of insurance from your general contractor", "Copy of the landlord's insurance", "the previous tenant's seller's permit"])
+    assertEquals([ask, got(ask, p)?.endsWith("(look)")], [ask, true]);
+  for (const ask of ["Number of outdoor seats", "Square footage of the kitchen", "Hours of operation for the outdoor patio", "Number of employees per shift"]) assertEquals([ask, got(ask, p)?.endsWith("(look)")], [ask, true]);
+  // the business's own still goes on its own
+  for (const [ask, v] of [["Business phone number", "(408) 555-0142"], ["Number of seats", "32"], ["Certificate of insurance", "Certificate of Insurance 2026.pdf"], ["Hours of operation", "8am to 9pm daily"]]) assertEquals([ask, got(ask, p)], [ask, v]);
+});

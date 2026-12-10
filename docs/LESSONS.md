@@ -11739,3 +11739,32 @@ tax, permit, licence and file numbers in the same languages stay as written.
 
 Noted, not fixed: free wording with no code word ("el código para entrar es 482913", "код из СМС 482913", "kod SMS:
 482913") still passes.
+## 2026-12-10: the landlord's phone number was answered with the business's own
+
+**What happened.** The bug hunt read a52c4e1, which answers an agency's letter from what the workspace holds and, with a
+live agent packet, sends that answer as the business's agent with no one looking. A fact was matched on its kind alone:
+"Please provide the property owner's phone number", "Phone number of your general contractor", "Landlord's contact
+number" and "Emergency contact phone number" were each answered with the business's own phone, and "The contractor's
+certificate of insurance", "Certificate of insurance from your general contractor" and "Copy of the landlord's
+insurance" with the business's own certificate. None was marked for a look, so each could go to the agency on its own.
+"Number of outdoor seats", "Square footage of the kitchen", "Hours of operation for the outdoor patio" and "Number of
+employees per shift" were answered with the whole place's figure, also unseen.
+
+**The mistake.** The same as one store's lease answering for another's: the right kind of answer about the wrong
+subject. The reader asked what kind of thing was wanted and never whose, or which part.
+
+**The fix.** `supabase/functions/_shared/asks.ts`: an ask that names another party (a landlord, a property owner or
+manager, a contractor, an architect, an engineer, a previous tenant, a vendor, a supplier, a hauler, a broker, a
+registered agent, an emergency contact) is never answered by a fact whose label doesn't name that party; it is asked
+of the owner. A paper of a kind the business holds as its own (insurance, workers' comp, its licences and permits, its
+formation papers, its EIN letter, food certificates) asked for as another party's ("the contractor's", "from your
+contractor") goes as a draft the owner looks at. A fact asked of a part of the place or the staff (patio, kitchen, prep
+area, per shift, alcohol hours, a cell number) is answered for a look, never sent alone.
+
+**The guard.** `deno test` `_shared/asks_test.ts` "another party's number or paper is never answered with the business's
+own, and a part of the place is looked at" (fails on the code before). The 120 letters still score 0 wrong, 0 dropped,
+4 asked of the owner and 37 answered alone.
+
+**Rules.**
+- An answer matched by kind is checked for whose it is and what part it covers before it goes out unseen.
+- What goes to an agency in the business's name with no one looking is held to the narrowest reading of the ask.
