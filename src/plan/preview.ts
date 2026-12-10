@@ -372,8 +372,13 @@ export const atHome = (what: string) => { const w = simp(what); return AT_HOME.t
  *  a recruiter, an insurance or real estate agency, a financial adviser, a translator or a tutor ("律师事务所", "会计事务所",
  *  "代账", "咨询公司", "猎头"). Until Dec 9 each was planned as a shop: California's seller's permit, which CDTFA issues to
  *  those who "sell or lease tangible personal property", Prop 65 product warnings, and the EU's product safety operator.
- *  A business that names goods besides ("consulting and equipment sales", "tutoring and books") still sells goods. */
+ *  A business that names goods besides ("consulting and equipment sales", "tutoring and books") still sells goods.
+ *  A firm named for the law before its legal form is a law firm too (LAW_NAMED). */
 const SERVICES_ONLY = /\b(?:law (?:firm|office|practice)s?|attorneys?(?: at law)?|lawyers?|legal services|accounting(?: (?:firm|practice|services|office)s?)?|accountants?|cpa(?: firm)?|bookkeep(?:ing|ers?)|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|(?:management |business |strategy |hr |it )?consult(?:ing|ancy|ancies|ants?)\b|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm)|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|real estate (?:agency|agents?|brokerage|brokers?|office)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?\b)|律师事务所|律所|会计事务所|会计师事务所|代账|代理记账|咨询公司|咨询服务|管理咨询|猎头|保险代理|房产中介|地产中介|翻译公司|补习|家教|培训|辅导班|人力资源|劳务派遣|人才中介|职业介绍/i;
+/** A firm named for the law before its legal form: "Smith Law PLLC", "Injury Law LLC", "Elder Law Group, P.C.". Until
+ *  2026-12-10 such a line started no account (src/plan/line.ts, LEGAL_FORM), and once its legal form started one it was
+ *  planned as a shop, with the sales tax permit a "Law firm" doesn't get. "Mother-in-law LLC" isn't one. */
+const LAW_NAMED = /\b(?<!-)(?:law|legal)(?: (?:group|offices?|partners|associates))?,? (?:pllc|p\.l\.l\.c\b|llp|l\.l\.p\b|llc|l\.l\.c\b|p\.?c\b|p\.?a\b|inc\b|ltd\b)/i;
 const SELLS_GOODS = /\b(?:\w*(?<!work|photo)shops?|\w*stores?|retail\w*|boutiques?|sells?|selling|sales|products?|goods|suppl(?:y|ies)|brands?|makers?|kits?|boxe?s?|equipment|merchandise|(?:text|note|work|e|story|comic|cook|picture)?books?|software|apps?|e-?commerce|online store|import\w*|wholesal\w*|distribut\w*|manufactur\w*|food|restaurants?|cafe|bakery)\b|商店|门店|零售|销售|产品|商品|批发|进口|餐|店|卖|售/i;
 // what it sells keeps the clients named before the service: a "Restaurant consulting" firm may sell a kitchen's
 // equipment, so it keeps a shop's steps (LESSONS 2026-12-09 "a law firm was told to get a seller's permit": a service
@@ -411,7 +416,7 @@ const LAW_ACCOUNTS_ABROAD = ABROAD(`${LAW_ABROAD}|${ACCOUNTS_ABROAD}`, `${LAW_CJ
 const ACCOUNTS_ONLY_ABROAD = ABROAD(ACCOUNTS_ABROAD, ACCOUNTS_CJK);
 const lawAccounts = (w: string) => LAW_ACCOUNTS.test(w) || LAW_ACCOUNTS_ABROAD.test(w);
 const sellsGoods = (w: string) => SELLS_GOODS.test(w) || SELLS_GOODS_ABROAD.test(w);
-export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && (SERVICES_ONLY.test(w) || SERVICES_ONLY_ABROAD.test(w)) && !sellsGoods(lawAccounts(own) ? own : clientsOut(w)); };
+export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && (SERVICES_ONLY.test(w) || LAW_NAMED.test(w) || SERVICES_ONLY_ABROAD.test(w)) && !sellsGoods(lawAccounts(own) ? own : clientsOut(w)); };
 /** A service Texas and New York don't tax: neither state taxes legal, consulting, real estate, financial planning,
  *  translation or tutoring work (Texas Pub. 96-259 lists the services it taxes, and Pub. 94-127 calls consulting and
  *  tax returns nontaxable; New York's TB-ST-175: "Sales of services are generally exempt ... unless they are
@@ -432,7 +437,7 @@ const CT_TAXED = /\bconsult|\btax (?:preparation|preparers?|prep|advis)|\bfinanc
 // The same in the other languages read above: consulting, accounting or tax advice, and financial advice, keep Connecticut's
 // permit; financial advice keeps Iowa's.
 const CT_TAXED_ABROAD = ABROAD(`${CONSULT_ABROAD}|${ACCOUNTS_ABROAD}|${FIN_ABROAD}`, `${ACCOUNTS_CJK}|コンサルティング|経営コンサル|컨설팅`), IA_TAXED_ABROAD = ABROAD(FIN_ABROAD, "(?!)");
-export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { what = lineHead(what); const own = ownWords(simp(what)), w = lawAccounts(own) ? own : simp(what); return !(UNTAXED.test(w) || UNTAXED_ABROAD.test(w)) || TAXED.test(w) || TAXED_ABROAD_RE.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) || ACCOUNTS_ONLY_ABROAD.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) || CT_TAXED_ABROAD.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) || IA_TAXED_ABROAD.test(w) ? {} : { untaxedIA: true }) } as const; };
+export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { what = lineHead(what); const own = ownWords(simp(what)), w = lawAccounts(own) ? own : simp(what); return !(UNTAXED.test(w) || LAW_NAMED.test(w) || UNTAXED_ABROAD.test(w)) || TAXED.test(w) || TAXED_ABROAD_RE.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) || ACCOUNTS_ONLY_ABROAD.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) || CT_TAXED_ABROAD.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) || IA_TAXED_ABROAD.test(w) ? {} : { untaxedIA: true }) } as const; };
 /** A business that sells only a service (servicesOnly): what its state doesn't tax (untaxedNeeds), and, when it hires no
  *  one, that the one registration some states open for sales tax and withholding together covers nothing it does
  *  (soloUntaxed, SOLO_LEFT_OUT in src/forms/registry.ts). */

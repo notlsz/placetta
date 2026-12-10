@@ -383,6 +383,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a company founded in Chinese, or named by its legal form, starts an account
+
+Run for 1,080 Chinese first lines (5 cities, 12 kinds, 6 founding verbs, 3 ways of saying it: 在纽约注册公司, 我想在纽约成立一家奶茶店,
+我在多伦多设立了一家贸易公司), 720 English lines (12 names with 12 legal forms at 5 places: "Acme Consulting LLC in Austin, TX",
+"Trucking Inc. in Miami, FL"), 20 controls (a CPA firm, a trademark, an LLC on its own, a gaming PC), 13 legal names
+whose plans were compared with their kind's at 3 places, and the 5,544, 26,784 and 918 lines of the Chinese, English and
+provinces probes. None of the 1,080 was right: the verb stayed in the name (注册公司, 成立一家奶茶店) or no account started. 120 of
+the 720 started one, where another word was a business word. "Smith Law PLLC" got the sales tax permit a law firm
+doesn't and "Bright Dental PC" no clinic step. Now 成立, 设立, 创建 and 注册 open a business (`ZH_VERB`, src/plan/line.ts; 注册
+before a licence or a mark doesn't), a name ending in its legal form starts an account (`LEGAL_FORM`, `LEGAL_PC`), and a
+firm named for the law before its form is a law firm (`LAW_NAMED`, src/plan/preview.ts), and a dental or medical PC a
+clinic (src/forms/tradeData.ts). Measured: 1,070 of the 1,080 and 640 of the 720 right; 39 of 39 legal names get their
+kind's plan (6 before). Not fixed: 在多伦多注册会计师事务所 reads no business; "Real estate LLC" is planned as any company, since it
+may hold property rather than broker it.
+
 ### 2026-12-10: a city abroad named in Chinese is that city when it is given on its own
 
 Run for the 133 cities of the run below, each given on its own, with 市 and after its country (399 places), read by

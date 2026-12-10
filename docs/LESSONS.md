@@ -8582,6 +8582,36 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: 在纽约注册公司 was named 注册公司, and "Consulting LLC in Austin, TX" started no account
+
+**What happened.** A first line names the business by what it is, and often by how it is founded. In Chinese, 成立,
+注册, 设立 and 创建 (to found, register, set up, create) weren't read as opening a business: 在纽约注册公司 named the
+business 注册公司, 我想在纽约成立一家奶茶店 named it 成立一家奶茶店, and 在多伦多设立贸易公司 started no account. Of 1,080
+such lines (5 cities, 12 kinds, 6 verbs, 3 ways of saying it), none was read right. In English, a name that ends in its
+legal form started no account unless another word was a business word: "Acme Consulting LLC in Austin, TX", "Trucking
+Inc. in Miami, FL" and "Smith Law PLLC in Brooklyn, NY" started none, and 120 of 720 such lines started one. Once one
+did, "Smith Law PLLC" was planned as a shop, with the sales tax permit a law firm doesn't get, and "Bright Dental PC"
+got no clinic step.
+
+**Why.** The verbs list (`ZH_VERB`, src/plan/line.ts) held 开, 开设, 开办, 创办, 创立, 经营 and 运营, the words for opening or
+running a shop, and not the words for founding a company. The business words (`businessOf`) read the kind (a firm, a
+shop, a service), and a legal form says the line is a business without saying its kind. The plan reads the kind, so a
+name like "Smith Law" was no law firm to it.
+
+**The fix.** `ZH_VERB` adds 成立, 设立, 创建 and 注册, both scripts. 注册 is no verb where it begins a licence or a thing
+registered: 注册会计师事务所 (a CPA firm) keeps its name, and 注册商标, 注册护士, 注册地址 open nothing. A name ending in a
+legal form (LLC, Inc., Corp, Ltd, LLP, PLLC, Co., GmbH; `LEGAL_FORM`) starts an account; "PC" counts only after a
+profession (`LEGAL_PC`), so a "Gaming PC" is none, and the form alone ("LLC in New York, NY", "I own an LLC") is none.
+A firm named for the law before its form ("Smith Law PLLC", "Injury Law LLC", `LAW_NAMED` in src/plan/preview.ts) is a
+law firm, and a dental, medical or pediatric PC, PLLC or P.A. is a clinic. 1,070 of the 1,080 Chinese lines and 640 of
+the 720 English lines now start the right account; the rest are 注册会计师事务所 kept whole and names such as "Trucking
+PC", which no profession takes.
+
+**Rules.**
+- A reader of what a person says is tried on the words for founding a company as well as for opening a shop, and on
+  a business's legal name as well as its kind.
+- A line that starts an account for the first time gets the plan its kind gets: its property compares the two plans.
+
 ## 2026-12-10: 札幌 given on its own was planned as the United States, and 利马索尔 as Lima, Peru
 
 **What happened.** The fix the same day ("在札幌开奶茶店 started no account") read 49 cities abroad in a Chinese first

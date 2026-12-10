@@ -60,7 +60,12 @@ const ABROAD_PLACES = new Set(ABROAD.map(a => `${a.city}, ${a.state}`));
  *  in the business's name (纽约经营奶茶店). */
 // (开设 and 开办 only where 设 and 办 don't begin the business's own word: 开设计工作室 opens a 设计工作室, a design studio,
 // and 开办公用品店 a 办公用品店, an office supply store)
-const ZH_VERB = "新开|新開|开设(?![计計备備施])|開設(?![计計备備施])|开办(?!公)|開辦(?!公)|创办|創辦|创立|創立|经营|經營|运营|營運|开|開";
+// And the words for setting up or registering a company: 成立, 注册, 设立, 创建. Until 2026-12-10 none was read, so
+// 在纽约注册公司 started an account named 注册公司, 我想在纽约成立一家奶茶店 one named 成立一家奶茶店, and with a place abroad
+// (在多伦多设立贸易公司) none. 注册 stays with a registered profession or right: 注册会计师事务所 is a CPA firm, 注册商标 a
+// trademark.
+const ZH_VERB = "新开|新開|开设(?![计計备備施])|開設(?![计計备備施])|开办(?!公)|開辦(?!公)|创办|創辦|创立|創立|经营|經營|运营|營運|成立|设立|設立|创建|創建|"
+  + "[注註][册冊](?![会會][计計]|[护護]士|[营營][养養]|建[筑築]|商[标標]|地|[资資]本)|开|開";
 /** That word with what may follow it before the business: 了, 咗 or 着, then a measure word with or without 一 (开了一家,
  *  開咗間, 开个, 经营一家). A 家 that starts the business's own name stays with it: 家具店, 家居店, 家电行, 家政公司,
  *  家常菜馆 (until 2026-12-10 开家具店 named the business 具店). */
@@ -464,6 +469,13 @@ const MORE_ONE = "florists?|tailors?|seamstress(?:es)?|locksmiths?|handym[ae]n|i
 // (the word before it says what the business does, never "a", "my" or "bought": "I bought a lot in Houston, TX" is no
 // parking lot)
 const MORE_BUSINESS = new RegExp(`(?:^|\\s)(?:${MORE_ONE})$|(?:^|\\s)(?!(?:a|an|the|my|our|your|his|her|their|this|that|some|any|one|bought|got|have|has|own|need|want|rent|sold)\\s)\\S+\\s+(?:${MORE_HEAD})$|^freelanc\\w*\\s+\\S`, "i");
+/** A company's legal name: what it does, or its own name, then the form it is registered as ("Acme Consulting LLC",
+ *  "Smith Law PLLC", "Blue Sky Trading Corp", "Bright Dental P.C."). Until 2026-12-10 such a line started an account only
+ *  where the words before the form were a business already ("Sunrise Bakery LLC"), so "Consulting LLC in Austin, TX"
+ *  and "Trucking LLC in Houston, TX" started none. The form alone ("LLC in New York, NY", "I own an LLC") is no
+ *  business, and a professional corporation's "PC" counts only after a profession (LEGAL_PC), so a "Gaming PC" is none. */
+const LEGAL_FORM = /(?:^|\s)(?!(?:a|an|the|my|our|your|his|her|their|this|that|some|any|one|bought|got|have|has|own|need|want|rent|sold|form|forming|register|registering|start|starting|open|opening|set up|setting up)\s)\S+\s+(?:[Ll][Ll][Cc]|L\.L\.C\.?|[Pp][Ll][Ll][Cc]|P\.L\.L\.C\.?|[Ii][Nn][Cc]\.?|Incorporated|[Cc][Oo][Rr][Pp]\.?|Corporation|[Ll][Tt][Dd]\.?|Limited|[Ll][Ll][Pp]|L\.L\.P\.?|PLC|GmbH|Co\.?|& Co\.?)$/;
+const LEGAL_PC = /(?:^|\s)(?:law|legal|dental|dentistry|medical|medicine|accounting|cpas?|engineering|architects?|architecture|psychology|counseling|therapy|chiropractic|orthodontics|pediatrics|dermatology|surgery|podiatry|optometry|veterinary|associates|partners|group|offices?)\s+p\.?c\.?$/i;
 /** What those words name that is no business of one's own: "Customer service in Houston, TX", "Church service", "City
  *  center", "Police station", "State park", "Vacant lot", "Book club", "Choir practice", "Vacuum cleaner". */
 const NOT_A_BUSINESS = /\b(?:(?:customer|church|room|public|military|civil|secret|memorial|worship|religious|national|jury|community) service|(?:city|town|downtown|civic|visitor) cent(?:er|re)|(?:police|fire|train|bus|subway|metro|polling|ranger|space) station|(?:national|state|city|county|public) park|(?:vacant|empty) lot|(?:book|fan) club|(?:price|mountain|age) range|(?:back|dark) alley|(?:choir|band|team|soccer|football|basketball|baseball|hockey|tennis) practice|(?:vacuum|glass|oven|toilet|all[- ]purpose) cleaners?)$/i;
@@ -578,7 +590,7 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // nor a business that sends money or changes it, in English too: "Money transfer service in Los Angeles, CA", "Casa de
   // cambio in Houston, TX", "Денежные переводы in Brooklyn, NY"; nor a factory: "Fábrica de muebles", "Möbelfabrik", "공장",
   // "Plastics manufacturer", "Sawmill")
-  if (!sell && !BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !tradesOf(what).some(k => k === "massage" || k === "tattoo")) return null;
+  if (!sell && !BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !tradesOf(what).some(k => k === "massage" || k === "tattoo")) return null;
   if (ASKING.test(what) || what.split(" ").length > 6 || what.length > 60) {
     // "Can you help with my restaurant in Houston": the kind, in the chips' words, keeping what the long line said that
     // changes the plan (Dec 6: "Restaurant with a bar serving beer, wine and cocktails in Los Angeles" was read as a

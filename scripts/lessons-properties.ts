@@ -2477,6 +2477,45 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Founding verbs and legal forms (bug hunt 2026-12-10, LESSONS "在纽约注册公司 was named 注册公司, and "Consulting LLC in
+// Austin, TX" started no account"): 成立, 注册, 设立 and 创建 weren't read as opening a business, so the verb stayed in its
+// name (成立一家奶茶店) or no account started (在多伦多设立贸易公司); a name ending in its legal form (LLC, Inc., Corp,
+// PLLC) started none, and once one did, "Smith Law PLLC" got the sales tax permit a law firm doesn't and "Bright Dental
+// PC" no clinic step.
+{
+  const AT: [string, string][] = [["纽约", "New York"], ["洛杉矶", "Los Angeles"], ["休斯顿", "Houston"], ["多伦多", "Toronto"]];
+  const KIND = ["奶茶店", "公司", "贸易公司", "咨询公司", "餐厅", "律师事务所", "有限责任公司", "物流公司"];
+  forEvery("founding verbs: 成立, 注册, 註冊, 设立, 設立, 创建 and 創建 open a business there, and its name leaves the verb out",
+    AT.flatMap(([c, en]) => KIND.flatMap(k => ["成立", "注册", "註冊", "设立", "設立", "创建", "創建"].flatMap(v =>
+      [`在${c}${v}${k}`, `我想在${c}${v}一家${k}`, `我在${c}${v}了一家${k}`].map(t => [t, k, en] as const)))),
+    ([t, k, en]) => { const s = readStart(t); return (!!s && s.what === k && s.where.startsWith(en)) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  forEvery("founding verbs: 注册 before a licence stays in the name, and 注册 of a mark, a nurse or an address opens nothing (注册会计师事务所, 注册商标)",
+    [["在纽约开一家注册会计师事务所", "注册会计师事务所"], ["在纽约开注册会计师事务所", "注册会计师事务所"], ["在纽约开一家注册建筑师事务所", "注册建筑师事务所"],
+      ["在纽约注册商标", null], ["注册商标", null], ["在纽约注册护士", null], ["在纽约注册营养师", null], ["注册地址在纽约", null], ["在纽约注册地址", null],
+      ["成立于2020年的奶茶店", null], ["公司成立于纽约", null]] as const,
+    ([t, k]) => (readStart(t)?.what ?? null) === k || `${t}: ${readStart(t)?.what ?? "no account"}`);
+  const PLACES = ["Austin, TX", "Brooklyn, NY", "Los Angeles, CA", "Miami, FL", "Chicago, IL"];
+  const NAMED = ["Acme Consulting", "Smith Law", "Blue Sky Trading", "Bright Dental", "Cleaning", "Landscaping", "Trucking", "Mobile bartending"]
+    .flatMap(n => ["LLC", "L.L.C.", "PLLC", "Inc.", "Inc", "Corp", "Corporation", "Ltd", "LLP", "Co."].map(f => `${n} ${f}`))
+    .concat(["Smith Law PC", "Smith Law P.C.", "Bright Dental PC", "Bright Dental P.C.", "Elder Law Group, P.C.", "Lakeside Pediatrics, P.A."]);
+  forEvery("legal forms: a business named with its legal form starts an account where it's said (Consulting LLC, Trucking Inc., Bright Dental PC)",
+    PLACES.flatMap(p => NAMED.map(n => [n, p] as const)),
+    ([n, p]) => { const s = readStart(`${n} in ${p}`); return (!!s && s.where === p && s.what === n.replace(",", "")) || `${n} in ${p}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  forEvery("legal forms: the form alone, a want or a computer is no business (an LLC in New York, I own an LLC, Gaming PC)",
+    ["LLC in New York, NY", "I own an LLC in Austin, TX", "Want to form an LLC in Austin, TX", "Looking for an LLC in Austin, TX", "Gaming PC in Austin, TX",
+      "Family PC in Austin, TX", "Medical supply PC in Austin, TX", "Inc. in Chicago, IL", "Need a PLLC in Miami, FL"],
+    t => { const s = readStart(t); return !s || `${t}: ${s.what} in ${s.where}`; });
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ");
+  forEvery("legal forms: a firm named with its legal form gets its kind's steps (Smith Law PLLC a law firm's, Bright Dental PC a dental practice's)",
+    [["Smith Law PLLC", "Law firm"], ["Injury Law LLC", "Law firm"], ["Elder Law Group, P.C.", "Law firm"], ["Smith Legal LLC", "Law firm"], ["Bright Dental PC", "Dental practice"],
+      ["Bright Dental PLLC", "Dental practice"], ["Lakeside Pediatrics, P.A.", "Pediatric clinic"], ["Acme Consulting LLC", "Consulting firm"], ["Sunrise Bakery LLC", "Bakery"],
+      ["Golden Dragon Restaurant Inc.", "Restaurant"], ["Trucking LLC", "Trucking company"], ["Cleaning LLC", "Cleaning service"], ["Landscaping LLC", "Landscaping company"]]
+      .flatMap(([n, k]) => ["Austin, TX", "Brooklyn, NY", "Los Angeles, CA"].map(p => [n, k, p] as const)),
+    ([n, k, p]) => { const s = readStart(`${n} in ${p}`); if (!s) return `${n} in ${p}: no account`; const a = ids(s.what, p), b = ids(k, p); return a === b || `${n} in ${p}: ${a} / ${k}: ${b}`; });
+  forEvery("legal forms: a name that only holds the word law, or a mother-in-law, isn't a law firm (Law books LLC, Mother-in-law LLC)",
+    ["Law books LLC", "Mother-in-law LLC", "Law books store"], n => !servicesOnly(n) || `${n}: read as a service with no goods`);
+}
+
 // Cities abroad named in Chinese (bug hunt 2026-12-10, LESSONS "在札幌开奶茶店 started no account, and 在开罗开奶茶店 named
 // the business 罗奶茶店"): a city whose Chinese name the lists didn't hold read no place (札幌, 惠灵顿, 汉堡, 墨西哥城), and a
 // place whose name begins with 开 lost it to the word for opening (开罗, 开普敦, 开曼群岛), as did 开心果 and 开锁 in a name.
