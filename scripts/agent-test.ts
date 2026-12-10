@@ -4408,6 +4408,14 @@ console.log("\n# Odelia takes the person to a place in the app (src/appPlaces.ts
   ok(navAsk("change my business address to 12 Main St") === null, "a change with a value in it is hers to make");
   ok(navAsk("how do I get a liquor license in Austin") === null, "a license question is hers, not a page");
   ok(navAsk("") === null && navAsk("hi") === null, "nothing to go to: nothing");
+  // a bare imperative about a setting is a place too (production, 2026-12-09: "change password" took 9.3 s, twice)
+  for (const [ask, id] of [["change password", "settings.password"], ["Change password", "settings.password"], ["reset my password", "settings.password"], ["update billing", "settings.billing"],
+    ["cancel my subscription", "settings.billing"], ["export my data", "settings.data"], ["turn on two-factor", "settings.two-step"], ["改密码", "settings.password"], ["修改密码", "settings.password"],
+    ["取消订阅", "settings.billing"], ["导出数据", "settings.data"]] as const)
+    ok(navAsk(ask)?.id === id, `${ask}: ${id}, at once`, navAsk(ask)?.id);
+  for (const ask of ["change irvine ca store to newport beach", "cancel that", "remove it", "cancel", "change the language to Chinese", "update the EIN application", "update my store address",
+    "change our legal name to Lucky Leaf Tea LLC", "delete the irvine store", "cancel the san jose filing", "edit the health permit", "change the plan for irvine", "修改申请", "取消门店"])
+    ok(navAsk(ask) === null, `${ask}: a job, or nothing named, hers`, navAsk(ask)?.id);
   ok(navAsk("怎么换成深色模式")?.id === "settings.appearance" && navAsk("where can I see Odelia's playbooks")?.id === "playbooks", "怎么换成深色模式, where can I see her playbooks: at once");
   // the founder: "work across chinese, cantonese, english": Traditional characters and Cantonese wording find the same place
   for (const [ask, id] of [["點樣改密碼", "settings.password"], ["喺邊度改密碼", "settings.password"], ["密碼喺邊度改", "settings.password"], ["重設密碼喺邊", "settings.password"],
@@ -4555,6 +4563,14 @@ console.log("\n# The Raptor pass: the reply welded into the last call, and a pla
   ok(weldedReply([{ ...good, content: JSON.stringify({ approval: { approval_requested: false, why: "missing documents" } }) }]) === null, "a request refused by its checks: the model writes the reply");
   ok(weldedReply([{ ...good, content: JSON.stringify({ approval: { approval_id: "ap1", worth_mentioning: ["Line 9"] } }) }]) === null, "a warning the person should hear: the model writes the reply");
   ok(weldedReply([{ ...good, error: true }]) === null && weldedReply([{ ...good, name: "remember" }]) === null, "an error, or a tool that isn't a filing's last step: the model writes the reply");
+  // a question or a place says itself (2026-12-09): the round that only asks, or only shows, ends on its words
+  const asked = { name: "ask_owner", input: { questions: [{ label: "Which store?", kind: "choice" }], then_say: "Which store, and where to?" }, content: JSON.stringify({ shown: 1, note: "The questions show as fields" }), error: false };
+  const shown = { name: "show_in_app", input: { place: "settings.password", open: true, then_say: "Here's Password: type the new one there." }, content: JSON.stringify({ shown: "settings.password", where: "Password", opened: true }), error: false };
+  ok(weldedReply([asked]) === "Which store, and where to?" && weldedReply([shown]) === "Here's Password: type the new one there.", "a question shown, a place shown: they end the run on their words");
+  ok(weldedReply([shown, asked]) === "Here's Password: type the new one there.\n\nWhich store, and where to?" && weldedReply([good, asked]) === "Up for approval.\n\nWhich store, and where to?", "a place and a question, or a filing put up and a question: both words, in order");
+  ok(weldedReply([{ ...asked, input: { questions: asked.input.questions } }]) === null && weldedReply([{ ...asked, content: JSON.stringify({ shown: 0 }) }]) === null, "a question without then_say, or nothing shown: the model writes the reply");
+  ok(weldedReply([{ ...shown, content: JSON.stringify({ shown: "settings.password", note: "Only in an account: the sample workspace has none." }) }]) === null, "a place whose result says something the words couldn't know: the model writes the reply");
+  ok(weldedReply([asked, { name: "check_progress", input: { then_say: "x" }, content: "{}", error: false }]) === null, "a question beside a read the model hasn't seen: the model reads it and writes the reply");
   ok(weldedReply([{ name: "request_filing_approval", input: { then_say: "It's up." }, content: { approval_id: "ap2" }, error: false }, good]) === "It's up.\n\nUp for approval.", "several filings up: each call's words, in order");
 
   // the umbilical: a whole plan lists each form's open lines, and preparing a form with them leaves nothing empty
@@ -4683,6 +4699,17 @@ console.log("\n# The instant lane: the library's own answer, with no model call 
   const about = await agent({ ws: workspace(), prompt: "What can u do", script: never, instant: true });
   ok(about.bodies.length === 0 && /Nothing is filed, paid or sent without you/.test(textOf(about)), "\"What can u do\" is answered at once, with the rule that nothing goes out without you");
   ok(instantLane("你能做什么？") !== null && instantLane("hi") !== null && instantLane("What can you do about my permit?") === null, "the same in Chinese and for hello; a real question about a permit is the model's");
+  // "what else can you do?" and "how many languages does odelia offer rn?" (production, 2026-12-09: 5.1 s and 6.5 s)
+  {
+    const { LANGUAGES } = await import("../src/langs");
+    const more = instantLane("what else can you do?"), zhMore = instantLane("你还能做什么");
+    ok(!!more && /EIN or ITIN/.test(more.text.en) && /Nothing is filed, paid or sent without you/.test(more.text.en) && !!zhMore && /商标/.test(zhMore.text.zh), "what else can you do: the other jobs, at once, with the rule");
+    const langs = instantLane("how many languages does odelia offer rn?"), zh = instantLane("你会说几种语言");
+    ok(!!langs && langs.text.en.startsWith(`${LANGUAGES.length} languages:`) && LANGUAGES.every(l => langs.text.en.includes(l.en)) && !!zh && zh.text.zh.startsWith(`${LANGUAGES.length} 种语言`),
+      "how many languages: counted from the list Settings offers, every one named", langs?.text.en.slice(0, 60));
+    ok(/^Yes: Spanish/.test(instantLane("do you speak spanish?")?.text.en ?? "") && instantLane("do you speak klingon?") === null && instantLane("translate this into french") === null,
+      "a language on the list: yes, at once; one that isn't, or a job, goes to the model");
+  }
   // and it is fast: the whole lane in a few milliseconds, against 9.4 s to first words in production (Nov 2026)
   const t0 = performance.now(); for (let k = 0; k < 50; k++) instantLane("Do I need a seller's permit in California?"); const each = (performance.now() - t0) / 50;
   ok(each < 20, `one answer takes ${each.toFixed(2)} ms`);

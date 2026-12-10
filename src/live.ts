@@ -157,7 +157,7 @@ import { UNTRUSTED_RULE, wrapUntrusted } from "./security/untrusted";
 import { detectInjection } from "./security/detect";
 import { agencyUrlOk, hostOf, hostsIn } from "./security/registry";
 import { sanitizeOutput } from "./security/output";
-import { chainApproval, REQUEST_APPROVAL, THEN_SAY } from "./oneRound";
+import { ASK_THEN_SAY, chainApproval, REQUEST_APPROVAL, SHOW_THEN_SAY, THEN_SAY } from "./oneRound";
 import { mcpReads } from "./mcp";
 
 /* ------------------------------------------------------------------ *
@@ -1528,7 +1528,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         options: { type: "array", items: { type: "string" }, maxItems: 8, description: "For choice: the answers to pick from" },
         hint: { type: "string", description: "An example or what it's for, a few words: 'e.g. Lucky Leaf Tea LLC'" },
         app: { type: "string", description: "The application id it is for, when it is for one" },
-        item: { type: "string", description: "For file: the checklist item id on that application the upload goes to" } }, required: ["label", "kind"] } } }, required: ["questions"] },
+        item: { type: "string", description: "For file: the checklist item id on that application the upload goes to" } }, required: ["label", "kind"] } }, then_say: ASK_THEN_SAY }, required: ["questions"] },
       execute(i) {
         const qs = Array.isArray(i.questions) ? (i.questions as Record<string, unknown>[]).slice(0, 12) : [];
         if (!qs.length) throw new Error("questions is required: at least one");
@@ -2265,7 +2265,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "show_in_app",
       description: `Take the person to a place in Placetta and point at it: a page, a tab, or a setting, opening its form when they want to change something there themselves. Use it when they want to do something in the app (change their password, invite someone, see invoices, turn on dark mode, connect QuickBooks) or ask where something is, however they put it: a vague or wrong word still means the place that does what they want ("my login thing" is the password, "where do I pay" is billing, "add my brother to the account" is the team). Pick the closest place below. open: true opens the form there (opening changes nothing); never type a password, code or card for them, and never press sign out, delete or turn off. Say in one line where you took them.\nPlaces:\n${placeList()}`,
-      inputSchema: { type: "object", properties: { place: { type: "string", enum: APP_PLACES.map(p => p.id) }, open: { type: "boolean", description: "Open the form there for them, when they want to change it" } }, required: ["place"] },
+      inputSchema: { type: "object", properties: { place: { type: "string", enum: APP_PLACES.map(p => p.id) }, open: { type: "boolean", description: "Open the form there for them, when they want to change it" }, then_say: SHOW_THEN_SAY }, required: ["place"] },
       execute(i) {
         const p = placeById(str(i?.place, 60));
         if (!p) throw new Error(`Pick one of the places: ${APP_PLACES.map(x => x.id).join(", ")}.`);

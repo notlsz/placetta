@@ -8480,3 +8480,25 @@ Chinese; the owner's note on a rejected filing and the team's controls say the s
 - A promise about money is written once, in the Terms, and every page that repeats it is read against the Terms before
   it ships. A "non-refundable" anywhere on the site comes after what we do refund for our mistakes, in the same answer.
 - `npm run test:site-links` step 7 checks the pages, the FAQ, the Terms and the owner's note.
+
+## 2026-12-09: "change password" took 9.3 seconds, and every question Odelia asked cost a second model round
+
+**What happened.** The founder: "As soon as user sends or finishes odelia is already done or almost within 1 seconds."
+Read from production (agent_runs, the last 30 days): "change password" took 9.3 s and 8.7 s, "how many languages does
+odelia offer rn?" 6.5 s, "what else can you do?" 5.1 s, and a tap on "Copy one of our stores" 7.5 s, each a model
+round to call show_in_app or ask_owner and a second, about 2 s, to write one sentence the first already knew.
+
+**Why.** The instant answers only knew "where do I ..." and "how do I ...", not the bare "change password"; facts the
+app holds (the languages it speaks) went to the model; and the weld that ends a run on the words written with the call
+(2026-12-06) covered only filings put up for approval.
+
+**The fix.** A bare imperative whose object names a place in Settings ("change password", "update billing", "改密码")
+is taken there at once, never one that names a filing, a store or a license, or sets a value. "What else can you do?"
+and language questions are answered from the app's own lists, with no model. ask_owner and show_in_app take then_say,
+and a round made only of them (or of filings put up) ends on those words.
+
+**Rules.**
+- Before a request goes to the model, ask whether the app already holds the answer; production's slowest simple asks
+  are read from agent_runs each time the speed is worked on.
+- A tool whose whole result the model already knows ends its round on words written with the call.
+- `npm run test:agent` checks each case, and that a job, a value or nothing named still goes to the model.
