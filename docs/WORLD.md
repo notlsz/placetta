@@ -96,6 +96,15 @@ a change, are in the library but not in every plan. Everything else is the secon
   Every reader calls it first. Verified for every name on both lists (`test:lessons`).
 - `src/plan/line.ts` `farPlace`, `farIn`: sign-up reads a place with the plan engine's own reader, so what starts an
   account is what the plan is made for. A cuisine is not a place ("Thai restaurant", 韩国料理店).
+- `src/plan/line.ts` `stated`, `farIn`, `businessOf`, and `countryInOtherWords` (src/geo/allCountries.ts): a first line
+  in another language Placetta speaks reads its place after that language's word for "in" or "at" (en, em, no, à,
+  au, dans, a, nel, te, i, ở, tại, di, sa, katika) and its business before it ("Panadería en Pasadena, TX",
+  "Restaurante en Madrid, España", "Kafe di Jakarta, Indonesia"); a city the reader knows before its country with no
+  such word ("Mgahawa Nairobi, Kenya") or after the last comma ("Coffee shop, Jaipur") reads too. A country written in
+  one of those languages or its own ("España", "Deutschland", "Österreich", "Pilipinas", "Việt Nam") reads after its
+  city, never alone and never beside a US state; a name two countries share, a name of four letters or fewer and the
+  French "Maurice" are left out. Verified: 38 lines in 16 languages (`test:lessons`), and 744 kinds of business at
+  nine places, four ways each, read as before but for "X, Jaipur" and "X, Tokyo", which now read as "X in Jaipur" does.
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
   which nothing is confirmed.
 - `src/visas/index.ts` `openCase`, `src/licenses/research.ts` `licenseResearchCase`: the job for a country or a

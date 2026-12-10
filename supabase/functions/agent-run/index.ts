@@ -76,7 +76,7 @@ import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
 import { instantLane, preloadGazetteer } from "./agent.js";
-import { jobCarries, renewalNews, renewalStuck, stillWaiting } from "./agent.js";
+import { announced, jobCarries, renewalNews, renewalStuck, stillWaiting } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
@@ -1371,7 +1371,8 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
     : run.kind === "watch" ? { en: "Weekly check: something changed", zh: "每周检查：有变化" }
     : { en: `Placetta finished: ${short(run.prompt)}`, zh: `快哉已完成：${short(run.prompt)}` };
   const words = news ? news.body : { en: said, zh };
-  await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "agent", title, body: { en: short(words.en, 600), zh: short(words.zh, 600) }, dedupe: `run:${run.id}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
+  const body = { en: short(words.en, 600), zh: short(words.zh, 600) };
+  await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "agent", title, body, dedupe: `run:${run.id}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
   const { data: owners } = await admin.from("workspace_members").select("user_id").eq("workspace_id", run.workspace_id).eq("role", "owner");
   const waiting = up.length;
   // One channel per owner (_shared/deliver.ts): an approval waiting goes by text to an owner who takes texts, and they
@@ -1380,9 +1381,13 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   const byText = new Set(texters.map((t) => t.user_id));
   const { emails, texts } = await ownersBy(run, w, (owners ?? []) as { user_id: string }[], byText);
   const app = appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "";
-  await sendMail(emails, title.en, `${words.en}${waiting ? `\n\n${waiting} item${waiting === 1 ? "" : "s"} waiting for your approval.` : ""}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
+  const mailed = await sendMail(emails, title.en, `${words.en}${waiting ? `\n\n${waiting} item${waiting === 1 ? "" : "s"} waiting for your approval.` : ""}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
   await textInstead(run, texts, title, words).catch((e) => console.error("text instead", String(e).slice(0, 120)));
   await queueApprovalTexts(run, up, texters, w).catch((e) => console.error("approval texts", String(e).slice(0, 120)));
+  // the cards every owner was just emailed about, kept on the Update once the email went: the next morning tells only
+  // what they haven't heard (src/notice.ts toldOf)
+  const keys = announced(up, { emails: emails.length, mailed, texted: texters.length + texts.length });
+  if (keys.length) await admin.from("updates").update({ body: { ...body, keys } }).eq("workspace_id", run.workspace_id).eq("dedupe", `run:${run.id}`);
 }
 
 /** The forms a text or call filled, emailed to the person who asked, from Odelia's address: documents go by email, the

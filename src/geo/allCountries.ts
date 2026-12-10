@@ -75,7 +75,7 @@ export const ABROAD_CITIES: Record<string, Record<string, string>> = {
     kolkata: "Kolkata", "加尔各答": "Kolkata", pune: "Pune", ahmedabad: "Ahmedabad", gurugram: "Gurugram", gurgaon: "Gurugram", noida: "Noida", jaipur: "Jaipur", "斋浦尔": "Jaipur", lucknow: "Lucknow", "勒克瑙": "Lucknow", chandigarh: "Chandigarh", "昌迪加尔": "Chandigarh", indore: "Indore", "印多尔": "Indore", surat: "Surat", nagpur: "Nagpur", "那格浦尔": "Nagpur" },
   PK: { karachi: "Karachi", "卡拉奇": "Karachi", lahore: "Lahore", "拉合尔": "Lahore", islamabad: "Islamabad", "伊斯兰堡": "Islamabad", peshawar: "Peshawar", "白沙瓦": "Peshawar", faisalabad: "Faisalabad", "费萨拉巴德": "Faisalabad", rawalpindi: "Rawalpindi", "拉瓦尔品第": "Rawalpindi", multan: "Multan", "木尔坦": "Multan" },
   BD: { dhaka: "Dhaka", "达卡": "Dhaka", chittagong: "Chattogram", chattogram: "Chattogram", "吉大港": "Chattogram" }, NP: { kathmandu: "Kathmandu", "加德满都": "Kathmandu" }, LK: { colombo: "Colombo", "科伦坡": "Colombo" },
-  VN: { hanoi: "Hanoi", "河内": "Hanoi", "da nang": "Da Nang", "岘港": "Da Nang" },
+  VN: { hanoi: "Hanoi", "ha noi": "Hanoi", "河内": "Hanoi", "da nang": "Da Nang", "岘港": "Da Nang" },
   TH: { "chiang mai": "Chiang Mai", "清迈": "Chiang Mai", phuket: "Phuket", "普吉": "Phuket", pattaya: "Pattaya", "芭提雅": "Pattaya" },
   ID: { surabaya: "Surabaya", bandung: "Bandung", denpasar: "Denpasar", yogyakarta: "Yogyakarta", "日惹": "Yogyakarta", medan: "Medan", "棉兰": "Medan" }, PH: { cebu: "Cebu", "宿务": "Cebu", "quezon city": "Quezon City", davao: "Davao" },
   MY: { "johor bahru": "Johor Bahru", penang: "Penang", "槟城": "Penang", "kota kinabalu": "Kota Kinabalu", "亚庇": "Kota Kinabalu", kuching: "Kuching", "古晋": "Kuching", ipoh: "Ipoh", "怡保": "Ipoh" },
@@ -162,6 +162,33 @@ export const cityAliasAt = (text: string): [name: string, city: string] | undefi
 export const cityAliasIn = (text: string): string | undefined => cityAliasAt(text)?.[1];
 /** A text that is a country's name and nothing else ("Iceland", "the Netherlands", "Côte d'Ivoire", 冰岛). */
 export const isCountryName = (text: string): boolean => { const t = plain(text ?? "").replace(/&/g, "and").replace(/\s*\(.*\)\s*$/, "").replace(/^the\s+/, "").trim(); const b = build(); return !!t && !CITY_ALIASES[t] && !b.regions.has(t) && b.names.some(([n]) => n === t || n === "the " + t); };
+/** The languages Placetta speaks that are written in Latin letters (site/locale.js), besides English. */
+const OTHER_LATIN = ["da", "nl", "fil", "fi", "fr", "de", "ha", "id", "it", "nb", "pt", "sw", "sv", "es", "tr", "vi"];
+/** A first name that is also a country's French name (Maurice, Mauritius): read as the person, never as the country. */
+const NOT_OTHER = new Set(["maurice"]);
+let other: Map<string, AnyCountry> | null = null;
+/** A country as written in another language Placetta speaks, or in its own: "España", "Deutschland", "Italia",
+ *  "Österreich", "Nederland", "Pilipinas", "Việt Nam", "Alemania", "Allemagne", "Inggris". Read only as a whole part
+ *  of a place, after its city ("Madrid, España"). Until 2026-12-10 those read as no place at all, so "Restaurante en
+ *  Madrid, España" got no plan. Latin letters only; a name two countries share, one of four letters or fewer, and one
+ *  that is the English name of another place (Georgia) are left out. */
+export function countryInOtherWords(part: string): AnyCountry | undefined {
+  if (!other) {
+    const seen = new Map<string, Set<AnyCountry>>();
+    for (const c of build().all) {
+      if (!/^[A-Z]{2}$/.test(c.code) || c.code === "XK") continue;
+      let own = ""; try { own = new Intl.Locale(`und-${c.code}`).maximize().language; } catch { /* no likely language */ }
+      for (const l of [...OTHER_LATIN, own]) {
+        let n = ""; try { n = new Intl.DisplayNames([l], { type: "region" }).of(c.code) ?? ""; } catch { continue; }
+        const t = plain(n.replace(/\s*\(.*\)\s*$/, "")).trim();
+        if (t.length <= 4 || !/^[a-z' .-]+$/.test(t) || NOT_BARE.has(t) || NOT_OTHER.has(t) || CITY_ALIASES[t] || build().regions.has(t)) continue;
+        if (!seen.has(t)) seen.set(t, new Set()); seen.get(t)!.add(c);
+      }
+    }
+    other = new Map([...seen].filter(([t, cs]) => cs.size === 1 && !build().names.some(([n, k]) => n === t && k !== [...cs][0])).map(([t, cs]) => [t, [...cs][0]]));
+  }
+  return other.get(plain(part ?? "").replace(/^the\s+/, "").trim());
+}
 /** Names that are only ever the country when said with these: a bare "Georgia" is the US state. */
 const NOT_BARE = new Set(["georgia"]);
 

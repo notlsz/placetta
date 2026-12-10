@@ -22,6 +22,8 @@
 <meta name="twitter:description" content="Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current.">
 <meta name="twitter:image" content="https://www.placetta.com/media/og-home.png">
 <link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin media="(min-width:1024px)">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-italic.woff2" crossorigin media="(min-width:1024px)">
 <link rel="alternate" hreflang="en" href="https://www.placetta.com/">
 <link rel="alternate" hreflang="zh-CN" href="https://www.placetta.com/zh">
 <link rel="alternate" hreflang="x-default" href="https://www.placetta.com/">
@@ -40,7 +42,7 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=1644dd49d3">
+<link rel="stylesheet" href="/landing.css?v=55c9e32aee">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -174,7 +176,7 @@ body .edge + .vdemo{margin-top:56px!important}
             <input id="st-hero" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" data-i18n-ph="st.ph" data-i18n-ph-s="st.phs" placeholder="What are you opening, and where?">
             <button type="submit" class="btn b-white" data-i18n="cta.plan">Get my plan</button>
           </form>
-          <p class="hx" id="hx" hidden><span data-i18n="hx.l">Or open one</span><span class="hx-r" id="hxR"></span></p>
+          <p class="hx hx-wait" id="hx"><span data-i18n="hx.l">Or open one</span><span class="hx-r" id="hxR"></span></p>
           <p class="hcity" id="hCity" aria-live="polite"></p>
           <p class="hnote" data-i18n="hero.note">Three quick questions, under a minute. Nothing is filed or paid without your approval.</p>
           <p class="stalt"><a href="/app/sample" data-track="hero_sample"><span data-i18n="hero.see">See it working, no signup</span><i aria-hidden="true">→</i></a></p>
@@ -694,5 +696,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=338e95a249"></script>
+<script defer src="/landing.js?v=544cef018c"></script>
 <script defer src="/crew.js?v=5f42cf16d6"></script>

@@ -8,7 +8,7 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { BAR_NOT_PLACE, DISH_BAR, SOLO_STATES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, PRODUCE_STORES, SOLO_STATES, SPECIALTY_STORES, TORTILLA_STORES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -301,9 +301,12 @@ function rolesAll(f: OfficialForm | null, a: Application): Role[] {
 // src/forms/registry.ts) or a bar stool doesn't. A drink word is read with the word beside it (until 2026-12-09 "For
 // Goodness Sake Bakery", "Kindred Spirits Bookstore", a cocktail dress boutique and a root beer float shop each got a
 // state alcohol license)
-const ALCOHOL_WORDS = new RegExp(String.raw`\b(wine|liquor|alcohol(ic)?|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar|izakayas?)\b|(?<!\b(?:root|ginger|birch)\s)\bbeers?\b|(?<!\b(?:kindred|free|high|good|kind|bright|lifted|holy|team|school|wild|restless|twin|gentle|brave|creative|lost|sister|old|ancestral|happy|young|youthful|nature|forest|mountain|ocean)\s)\bspirits\b|(?<!\b(?:shrimp|prawn|fruit|seafood|crab|lobster)\s)\bcocktails?\b(?!\s+(?:dress(?:es)?|attire|wear|gowns?|rings?|napkins?|sauce|shrimp|wieners?|weiners?|sausages?|hats?|fascinators?|jewel(?:le)?ry))|(?<!\bfor\s(?:[\w'’]+\s)?)\bsake\b|(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbars?\b(?!\s+(?:${BAR_NOT_PLACE}))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒`, "i");
-// and the drinking places the plan's food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a cidery
-const ALCOHOL = new RegExp(`${ALCOHOL_WORDS.source}|${POURS.source}`, "i");
+const ALCOHOL_WORDS = new RegExp(String.raw`\b(wine|liquor|alcohol(ic)?|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar|izakayas?)\b|(?<!\b(?:root|ginger|birch)\s)\bbeers?\b|(?<!\b(?:kindred|free|high|good|kind|bright|lifted|holy|team|school|wild|restless|twin|gentle|brave|creative|lost|sister|old|ancestral|happy|young|youthful|nature|forest|mountain|ocean)\s)\bspirits\b|(?<!\b(?:shrimp|prawn|fruit|seafood|crab|lobster)\s)\bcocktails?\b(?!\s+(?:dress(?:es)?|attire|wear|gowns?|rings?|napkins?|sauce|shrimp|wieners?|weiners?|sausages?|hats?|fascinators?|jewel(?:le)?ry))|(?<!\bfor\s(?:[\w'’]+\s)?)\bsake\b|(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbar\b(?!\s+(?:${BAR_NOT_PLACE}))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒`, "i");
+// and the drinking places the plan's food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a cidery, and
+// a plural "bars" that isn't gold, steel, pull-up or granola bars (until 2026-12-10 each of those sold alcohol here); and
+// the stores that sell it to take home (LIQUOR_STORES): until 2026-12-10 a package store, a bottle shop, a licorería, a
+// slijterij, a 酒屋 or a 酒类专卖店 sold none here
+const ALCOHOL = new RegExp(`${ALCOHOL_WORDS.source}|${POURS.source}|${LIQUOR_STORES}`, "i");
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;
 /** Goods for drinking, and the furniture and tours a drinking word names, which sell no alcohol: a wine rack, wine glass,
  *  cocktail shaker or homebrew supply store, "taproom furniture", a wine tour (until 2026-12-09 each got a state alcohol
@@ -358,7 +361,12 @@ const SELLS_GOODS = /\b(?:\w*(?<!work|photo)shops?|\w*stores?|retail\w*|boutique
 // or an accountant sells none, whoever it serves ("Gun shop accounting", "Restaurant law firm", 餐厅会计事务所: until
 // Dec 9 each was told to get a seller's or a sales tax permit), so its clients are left out first.
 const LAW_ACCOUNTS = /\b(?:law|legal|attorneys?|lawyers?|accounting|accountants?|cpas?|tax)\b|会计|律师|律所/i;
-export const servicesOnly = (what: string) => { const w = simp(what), own = ownWords(w); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(LAW_ACCOUNTS.test(own) ? own : clientsOut(w)); };
+/** How much of a line the sales tax readers below read, as kindOf does (KIND_READS, src/plan/prefill.ts): what a person
+ *  wrote past this many characters isn't what the business sells. Until 2026-12-10 they read the whole line, and
+ *  "sales tax: a long line is read in under a second" failed CI at 1,018 ms on 200,000 Chinese characters. */
+const LINE_READS = 2000;
+const lineHead = (what: string) => what.length > LINE_READS ? what.slice(0, LINE_READS) : what;
+export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(LAW_ACCOUNTS.test(own) ? own : clientsOut(w)); };
 /** A service Texas and New York don't tax: neither state taxes legal, consulting, real estate, financial planning,
  *  translation or tutoring work (Texas Pub. 96-259 lists the services it taxes, and Pub. 94-127 calls consulting and
  *  tax returns nontaxable; New York's TB-ST-175: "Sales of services are generally exempt ... unless they are
@@ -376,7 +384,7 @@ const TAXED = /\b(?:it|i\.t\.|tech\w*|computers?|software|data|cyber\w*|security
  *  specified by Iowa law" (revenue.iowa.gov), and Iowa Code 423.2(6) names "Investment counseling" and none of the rest:
  *  a financial advisor keeps Iowa's permit, the others get none. */
 const CT_TAXED = /\bconsult|\btax (?:preparation|preparers?|prep|advis)|\bfinancial|\baccount|\bcpas?\b|咨询|会计/i, IA_TAXED = /\bfinancial/i;
-export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { const own = ownWords(simp(what)), w = LAW_ACCOUNTS.test(own) ? own : simp(what); return !UNTAXED.test(w) || TAXED.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) ? {} : { untaxedIA: true }) } as const; };
+export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { what = lineHead(what); const own = ownWords(simp(what)), w = LAW_ACCOUNTS.test(own) ? own : simp(what); return !UNTAXED.test(w) || TAXED.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) ? {} : { untaxedIA: true }) } as const; };
 /** A business that sells only a service (servicesOnly): what its state doesn't tax (untaxedNeeds), and, when it hires no
  *  one, that the one registration some states open for sales tax and withholding together covers nothing it does
  *  (soloUntaxed, SOLO_LEFT_OUT in src/forms/registry.ts). */
@@ -487,13 +495,15 @@ export function dealsInFood(what: string, segment: Segment = segmentOf(what)): b
 }
 function foodWords(what: string, segment: Segment): boolean {
   // and a plant that makes food or a wholesaler that sells it: a tortilla factory, a produce wholesaler (foodTrade)
-  return segment === "restaurant" || !!foodTrade(what) || FOOD_GOODS.test(what) || (/\bmarkets?\b/i.test(what) && !OTHER_MARKET.test(what))
-    || (!FURNITURE.test(what) && /\b(teas?|coffees?|beverages?|drinks?|juices?|candy|candies|confectionery|spices?|sauces?|seasonings?|noodles?)\b|茶|咖啡|饮料|饮品|糖果|调料|酱/i.test(what));
+  return segment === "restaurant" || !!foodTrade(what) || FOOD_GOODS.test(what) || FOOD_STORES.test(what)
+    || (!FURNITURE.test(what) && /\b(teas?|coffees?|beverages?|drinks?|juices?|candy|candies|confectionery|spices?(?! girls\b)|sauces?|seasonings?|noodles?)\b|茶|咖啡|饮料|饮品|糖果|调料|酱/i.test(what));
 }
+/** A store for food to take home, in the languages Placetta speaks: the lists the form's kind and the Grocery chip read.
+ *  A market is for food, not a stock, flea or art market and not market research (MARKET_WORDS): until Dec 9 "market"
+ *  anywhere in the words, "marketing" too, meant food. */
+const FOOD_STORES = new RegExp([GROCERY_STORES, MEAT_STORES, FISH_STORES, PRODUCE_STORES, CANDY_STORES, SPECIALTY_STORES, CONVENIENCE_STORES, TORTILLA_STORES, MARKET_WORDS].join("|"), "i");
 /** Food a shop sells packaged or by weight: a butcher, a cheese shop, a chocolate shop, a convenience store, 豆腐 or 泡菜. */
-const FOOD_GOODS = /grocer|supermarket|food|snack|chocolate|fudge|popcorn|jerky|\bjams?\b|kimchi|tofu|cheese|butcher|\bmeats?\b|seafood|convenience store|bodega|超市|生鲜|食品|零食|巧克力|泡菜|豆腐|肉店|肉铺|鲜肉|海鲜|便利店/i;
-/** A market that isn't for food: until Dec 9 "market" anywhere in the words, "marketing" too, meant food. */
-const OTHER_MARKET = /\b(?:stock|flea|crypto|bond|money|capital|labou?r|housing|real estate|financial|forex|equity|commodit(?:y|ies)|art|antiques?|vintage|craft)\s+markets?\b|\bmarkets?\s+(?:research|maker|making|analysis|analytics|data|intelligence|strategy|entry)\b/i;
+const FOOD_GOODS = /grocer|supermarket|food|snack|chocolate(?! (?:labs?|labradors?|lab puppies)\b)|fudge|popcorn|jerky|\bjams?\b|kimchi|tofu|cheese(?! (?:graters?|knives?|boards?|slicers?|cloths?|planes?)\b)|butcher(?!['’]?s? (?:blocks?|paper|knives?|twine|aprons?|block countertops?)\b)|\bmeats?\b(?! (?:smokers?|grinders?|slicers?|thermometers?|hooks?|tenderizers?|probes?)\b)|seafood|convenience store|bodega|超市|生鲜|食品|零食|巧克力|泡菜|豆腐|肉店|肉铺|鲜肉|海鲜|便利店/i;
 
 /** Where an existing company was formed, against the store's state: "here" (nothing to register), "other" (another US
  *  state: it registers here as a foreign company), "abroad" (another country: the same registration, and the federal

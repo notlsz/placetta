@@ -142,6 +142,21 @@
 
   /** A text in the picked language, or null: its words found in the catalog and translated. A slot's value (a number, a
    *  date, a name) stays as it is, unless it's itself a catalog phrase ("Approved"), which is translated too. */
+  // the catalog keys this page has shown (scripts/i18n-warm.mjs reads them, to translate a page before anyone asks)
+  var used = new Set();
+  function byParts(n) {
+    var parts = null, glue = " ";
+    var c = n.indexOf(": ");
+    if (c > 2 && c < n.length - 3) { parts = [n.slice(0, c), n.slice(c + 2)]; glue = ": "; }
+    else { var ss = n.split(/(?<=[.!?])\s+(?=[A-Z“"])/); if (ss.length > 1 && ss.length <= 12) parts = ss; }
+    if (!parts) return null;
+    var outs = [], all = true;
+    for (var i = 0; i < parts.length; i++) { var o = /[A-Za-z]{2}/.test(parts[i]) ? translate(parts[i]) : parts[i]; if (o == null) all = false; outs.push(o); }
+    if (!all) return null;
+    // Japanese, Thai and the like put no space between sentences
+    if (glue === " " && /^(ja|th)/.test(lang || "")) glue = "";
+    return outs.join(glue);
+  }
   function translate(s) {
     var n = norm(s);
     if (!n || !exact || !/[A-Za-z]{2}/.test(n)) return null;
@@ -149,12 +164,13 @@
     if (cache.has(n)) return cache.get(n);
     var out = dateIn(n), k = out ? null : exact.get(n);
     if (out) { /* a date: written as the language writes it */ }
-    else if (k) { if (dict[k]) out = dict[k]; else want(k); }
+    else if (k) { used.add(k); if (dict[k]) out = dict[k]; else want(k); }
     else for (var i = 0; i < slotted.length; i++) {
       var t = slotted[i];
       if (n.indexOf(t.chunk) < 0) continue;
       var m = t.re.exec(n);
       if (!m) continue;
+      used.add(t.k);
       if (!dict[t.k]) { want(t.k); break; }
       var vals = {};
       t.order.forEach(function (slot, j) { vals[slot] = m[j + 1]; });
@@ -163,6 +179,9 @@
     }
     // a quotation as the page sets it (a customer's words in “ ”): the words inside, in the page's own marks
     if (out == null) { var q = /^([“"«「‘])([\s\S]+?)([”"»」’])$/.exec(n); if (q) { var inner = translate(q[2]); if (inner != null) out = q[1] + inner + q[3]; } }
+    // a line the page puts together from two of the catalog's own ("Statement of Information (Form LLC-12): Within 90
+    // days of registering, then every two years"), or a paragraph of its sentences: each part, only if every part is
+    if (out == null) out = byParts(n);
     cache.set(n, out);
     return out;
   }
@@ -493,7 +512,7 @@
     return p;
   }
 
-  window.PlacettaLocale = { LANGS: LANGS, current: current, set: set, fromPage: fromPage, mount: mount, translate: function (s) { return translate(s); }, ready: function () { return loadCatalog(); }, active: function () { return lang; } };
+  window.PlacettaLocale = { LANGS: LANGS, current: current, set: set, fromPage: fromPage, mount: mount, translate: function (s) { return translate(s); }, ready: function () { return loadCatalog(); }, active: function () { return lang; }, used: function () { return Array.from(used); } };
 
   // the picked language, from the first paint
   function boot() {

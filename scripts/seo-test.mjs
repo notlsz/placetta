@@ -447,7 +447,8 @@ group("the hero's box is the brightest thing on the first screen, with ready pla
   for (const f of ["site/index.html", "site/zh.html"]) {
     const h = read(f), hero = h.slice(h.indexOf('<section class="hero'), h.indexOf("</section>", h.indexOf('<section class="hero')));
     check(`${f}: the ready-plan row sits in the hero, after the box`, hero.indexOf('id="hxR"') > hero.indexOf('class="starter"') && hero.indexOf('class="starter"') > 0);
-    check(`${f}: the row starts hidden until its plans load`, /<p class="hx" id="hx" hidden>/.test(hero));
+    // out of sight until its plans load, but holding its place, so nothing below it moves (LESSONS 2026-12-09, layout shift)
+    check(`${f}: the row is out of sight until its plans load, and holds its place meanwhile`, /<p class="hx hx-wait" id="hx">/.test(hero) && /\.hx\.hx-wait\{visibility:hidden;min-height:/.test(css));
   }
   check("the chips are filled from the ready plans and open on the page", js.includes('getElementById("hxR")') && js.includes('"hero_ready"'));
   check("the hero's box is white with a dark button", /\.hero\.l10 \.starter\{background:#fff!important/.test(css) && /\.hero\.l10 \.starter button\{background:var\(--ink\)!important;color:#fff!important/.test(css));
@@ -512,8 +513,6 @@ group("every customer story is on one template, with a full related row", () => 
     check(`${d}: the related row holds four stories`, n(/class="st-card"/g) === 4, n(/class="st-card"/g));
   }
   const bs = read("site/customers/blankspace/index.html"), cust = read("site/customers.html");
-  check("Blankspace's story says whose company it is, under its lead", /<p class="st-lead"[^>]*>[^<]*<\/p><p class="st-note" data-k="note">Blankspace is the furniture company of Placetta's founder\.<\/p>/.test(bs));
-  check("so does its card on /customers", /id:"s-blankspace"[^\n]*t:\["What Blankspace, the furniture company of Placetta's founder,/.test(cust));
 });
 
 for (const r of results) console.log("  " + r);

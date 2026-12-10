@@ -8,7 +8,7 @@ export { runsOn, overdue } from "../jobs";
 export { finishWork, resumable, stampFilings, MAX_RESUMES } from "../finish";
 export { approvalsLine, oneTap } from "../today";
 // What waits on the owner, told once and reminded rarely (src/notice.ts): the monitor's one notice a morning
-export { noticeKey, reminderNo, standingNotice, toldBefore, REMIND_AFTER, REMIND_EVERY } from "../notice";
+export { noticeKey, reminderNo, standingNotice, toldBefore, toldOf, REMIND_AFTER, REMIND_EVERY } from "../notice";
 // Appeals (src/appeals): the playbook and the deadline for a denied filing, for the monitor's Update and handoff
 export { appealFor, deadlineFor, daysLeft, NOT_A_LAW_FIRM, TIERS } from "../appeals";
 // Odelia goes first (src/initiative.ts): the morning's moves, the chase email and the Update, for monitor/initiative.ts

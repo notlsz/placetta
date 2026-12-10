@@ -121,7 +121,7 @@ export const CITIES: City[] = [
   c("SG-SIN", "SG", "Singapore", "新加坡", ["singapore", "新加坡"], true),
   c("MY-KUL", "MY", "Kuala Lumpur", "吉隆坡", ["kuala lumpur", "吉隆坡", "bukit bintang"], true),
   c("TH-BKK", "TH", "Bangkok", "曼谷", ["bangkok", "曼谷"], false),
-  c("VN-SGN", "VN", "Ho Chi Minh City", "胡志明市", ["ho chi minh", "saigon", "胡志明"], false),
+  c("VN-SGN", "VN", "Ho Chi Minh City", "胡志明市", ["ho chi minh", "saigon", "sai gon", "胡志明"], false),
   c("ID-JKT", "ID", "Jakarta", "雅加达", ["jakarta", "雅加达"], false),
   c("PH-MNL", "PH", "Manila", "马尼拉", ["manila", "makati", "马尼拉"], false),
   c("NG-LOS", "NG", "Lagos", "拉各斯", ["lagos, nigeria", "ikeja", "victoria island, lagos", "lekki", "拉各斯"], false),

@@ -4356,6 +4356,19 @@ html body .hero.l10 .starter:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,
 /* 2 ready plans under the box: one tap instead of typing (Grok Bot's "start with a Bot that knows the job", moved to
    the first screen). Filled by landing.js from the same list as the cards further down. */
 .hx{display:flex;align-items:center;gap:8px;margin:0;min-width:0;font-size:14px;line-height:20px;color:rgba(255,255,255,.78)}
+/* the example plans arrive from plan/index.json about a second after the page: their row holds its place meanwhile,
+   so nothing below it moves (Lighthouse desktop measured CLS 0.138 from this one row, 2026-12-09) */
+.hx.hx-wait{visibility:hidden;min-height:32px}
+@media (max-width:767px){.hx.hx-wait{min-height:60px}}
+/* the brand logos are put in the row by the script: the row is their height before they arrive, so the demo below
+   doesn't drop 35px a moment after the page draws (CLS 0.134 at 1350px, 2026-12-09) */
+#mqt{min-height:32px}
+@media (min-width:768px){#mqt{min-height:40px}}
+@media (min-width:1024px){#mqt{min-height:42px}}
+/* and the line under the box ("Nothing filed or paid without your approval"), which the script writes in: one line's
+   height while it's empty */
+html body .hero .htr:empty{min-height:20px}
+@media (max-width:1023px){html body .hero .htr:empty{min-height:19px}}
 .hx[hidden]{display:none!important}
 .hx>span:first-child{flex:none;white-space:nowrap}
 .hx-r{display:flex;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}

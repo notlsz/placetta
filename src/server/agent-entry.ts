@@ -39,4 +39,4 @@ export { teamLists, teamOnto } from "../staffRoster";
 // the app and the tests do. Without it the readers fall back on the lists typed by hand.
 export { preloadGazetteer } from "../geo/gazetteer";
 // What the owner hears when a renewal she started by herself ends (src/renewalNews.ts), and which of a run's cards still wait
-export { jobCarries, renewalNews, renewalStuck, stillWaiting, RENEWAL_TRIES } from "../renewalNews";
+export { announced, jobCarries, renewalNews, renewalStuck, stillWaiting, RENEWAL_TRIES } from "../renewalNews";
