@@ -10,7 +10,67 @@ import { servedOut } from "./served";
 export { SECTOR_FORMS, NY_AEB_APPLY, WA_FEES, FDA_DEVICE, FDA_DEVICE_WHO } from "./sectorForms";
 
 // What the words of a business say about the sector filings (the intake and the agent's tool can say it outright too).
-const SALON = /\bnail (salon|spa|bar|studio)s?\b|\bhair ?(salon|studio)s?\b|\bbeauty (salon|parlou?r)s?\b|\b(barber ?shop|barbershop|salon)s?\b|美甲|美发|理发|发廊|美容院/i;
+
+/** A line read for the salon words below: lower case, the marks off every letter but a Cyrillic one, ı ø ł ß æ as
+ *  plain letters (as unaccent does, src/forms/world.ts) and a Vietnamese đ as d, Traditional Chinese as Simplified. Never
+ *  shown. */
+export const careFold = (s: string): string => simp((s || "").toLowerCase()).normalize("NFD").replace(/(?<![\u0400-\u04ff])[\u0300-\u036f]+/g, "").normalize("NFC")
+  .replace(/ı/g, "i").replace(/ø/g, "o").replace(/ł/g, "l").replace(/ß/g, "ss").replace(/æ/g, "ae").replace(/đ/g, "d");
+// a word in an Indian script starts a word, and a short one ends one: नाई (a barber) is not the start of नाईट (night),
+// though নাপিতের and વાળંદની (a barber's, in Bengali and Gujarati) read as the word they start with
+const IN = String.raw`(?<![\u0900-\u0d7f])`, OUT = String.raw`(?![\u0900-\u0d7f])`;
+/** A barber shop, in every language Placetta speaks (read on careFold): a barbería, a barbearia, a barbier, a
+ *  Herrenfriseur, a parturi, a барбершоп, a berber, a حلاق, a नाई, a ร้านตัดผม, a tiệm hớt tóc, a tukang cukur, a
+ *  kinyozi, a wanzami, a ፀጉር ቤት, a 理容室 or 床屋, a 이발소, a 理发店 (理发 alone, a haircut, is any hair salon's, BEAUTY_WORDS).
+ *  Until 2026-12-10 only English and Chinese. */
+export const BARBER_WORDS = new RegExp([
+  String.raw`\bbarber(?:s|shops?| shops?|ias?|ya|iya|er|eren|are|aren|arna|salong?)?\b|\bbarbearias?\b|\bbarbiers?\b|\bbarbier[ei]\b|\bherrenfriseur\w*|\bparturi\w*`,
+  String.raw`|(?<![а-яё])барбер|мужская парикмахерская|\bberber\b(?! (?:carpets?|rugs?|tents?|jewel\w*|crafts?|cuisine|restaurants?|food|kitchen|grill|bistro|bakery|spices?|argan|oils?|imports?|arts?|house|cafes?|markets?|music|language|tea|villages?|tours?|camps?|pottery|style))|\berkek kuaforu\b|حلاق`,
+  String.raw`|${IN}(?:नाई|नाइ)${OUT}|${IN}(?:हजाम|न्हावी|बार्बर|নাপিত|বার্বার|વાળંદ|હજામ|மயிர் ?திருத்த|முடி ?திருத்த|మంగలి|బార్బర్|ಕ್ಷೌರ|ಬಾರ್ಬರ್|ബാർബർ|ക്ഷുരക)`,
+  String.raw`|ร้านตัดผม|ตัดผมชาย|บาร์เบอร์|\btiem (?:cat|hot) toc\b|\bhot toc\b|\bcat toc nam\b|\btukang cukur\b|\bpangkas rambut\b|\bgunting rambut\b|\b(?:pa)?gupitan\b|\bkinyozi\b|\bwanzami\b`,
+  String.raw`|[ፀጸ]ጉር ቤት|理容|理髪|床屋|バーバー|이발|바버|理[发髮](?:店|馆|館|铺|舖|厅|廳|室)|剃[头頭]`,
+].join(""), "i");
+/** A nail salon, in every language Placetta speaks (read on careFold): a salón de uñas, an esmalteria, an onglerie, an
+ *  onicotecnica, a Nagelstudio, a neglesalon, a kynsistudio, a маникюрный салон, a tırnak salonu, a صالون أظافر, a नेल
+ *  सैलून (the nail and the salon together, so the salon alone is not the beauty salon named last), a ร้านทำเล็บ, a tiệm nail, a
+ *  salon kuku, a ネイルサロン, a 네일샵, a 美甲店. Until 2026-12-10 only English and Chinese. */
+export const NAIL_WORDS = new RegExp([
+  String.raw`\bnail (?:salon|spa|studio|bar|parlou?r|lounge|art|care|tech)s?\b|\bnails? ?(?:&|and) ?spas?\b|\bmani[ck]ur\w*|\bmanucur\w*|\bmanikyur\w*|\bpedi[ck]ur(?:e|es|ist\w*)\b|\bpedikyur\w*`,
+  String.raw`|\b(?:salon(?:es)?|estudios?|spa) de unas\b|\bunas (?:acrilicas|de gel)\b|\bunhas\b|\besmalteri\w*|\bongleri\w*|\bbar a ongles\b|\bprothesistes? ongulaires?\b|\bongles\b|\bonicotecnic\w*|\bunghie\b`,
+  String.raw`|\bnagel(?:studio|salon|salong|design)\w*|\bnegle(?:salong?|studio|design)\b|\bkynsi\w*|маникюр|педикюр|ногтев|(?<![а-яё])нейл|\btirnak\w*|أظافر|اظافر|مانيكير|مناكير`,
+  String.raw`|${IN}(?:नेल|নেইল|নেল|નેઇલ|નેલ|நெயில்|నెయిల్|ನೇಲ್|ನೈಲ್|നെയിൽ)${OUT}(?: ?(?:सैलून|सलून|स्टूडियो|पार्लर|সেলুন|পার্লার|સલૂન|સ્ટુડિયો|சலூன்|ஸ்டுடியோ|సెలూన్|స్టూడియో|ಸಲೂನ್|ಸ್ಟುಡಿಯೋ|സലൂൺ|സ്റ്റുഡിയോ))?`,
+  String.raw`|ทำเล็บ|ร้านเล็บ|ต่อเล็บ|เพ้นท์เล็บ|สปาเล็บ|\btiem nail\b|\blam mong\b|\bmong tay\b|\bsalon kuku\b|\bmeni[kc]ur\w*|\bsaluni ya kucha\b|ጥፍር|ネイル|(?<![가-힣])네일|美甲`,
+].join(""), "i");
+/** A hair or beauty salon, in every language Placetta speaks (read on careFold): a peluquería, a salón de belleza, a
+ *  cabeleireiro, a salon de coiffure, an institut de beauté, a parrucchiere, a Friseur, a kapper, a frisør, a kampaamo,
+ *  a парикмахерская, a салон красоты, a kuaför, a صالون تجميل, a ब्यूटी पार्लर, a ร้านเสริมสวย, a salon tóc, a salon
+ *  kecantikan, a saluni, a የውበት ሳሎን, a 美容室, a 미용실, a 发廊. Until 2026-12-10 only English and Chinese. */
+export const BEAUTY_WORDS = new RegExp([
+  String.raw`\b(?:hair|beauty) (?:salon|studio|parlou?r|bar|lounge)s?\b|\bhair ?stylists?\b|\bhairdress\w*|\besthetician\w*|\bblow ?dry bars?\b|\bhair braiding\b|\bbraiding (?:salon|shop|studio)s?\b|\b(?:lash|brow|waxing) (?:studio|bar|salon|lounge|center)s?\b`,
+  String.raw`|\bpeluquerias?\b|\bsalon(?:es)? de belleza\b|\bcentros? de estetica\b|\bestilistas?\b|\bsalao de beleza\b|\bsaloes de beleza\b|\bcabeleireir\w*|\bsalons? de coiffure\b|\bcoiffeu(?:r|rs|se|ses)\b|\bcoiffure\b|\binstituts? de beaute\b|\bsalons? de beaute\b|\bestheticienne\w*|\bbars? a (?:sourcils|cils)\b|\bextensions? de cils\b|\b(?:estudios?|salon(?:es)?|studios?|centros?) de (?:cejas|pestanas|sobrancelhas|cilios)\b`,
+  String.raw`|\bparrucchier[eia]\b|\bsaloni? di bellezza\b|\bcentr[oi] estetic[oi]\b|\bestetista\b|\bfriseur\w*|\bkosmetik(?:studio|salon)\w*|\bschonheitssalon\w*|\bhaarstudio\w*|\bkapper\w*|\bkapsalon\w*|\bschoonheidssalon\w*`,
+  String.raw`|\bfrisor\w*|\bskonhedssalon\w*|\bskjonnhetssalong\w*|\bskonhetssalong\w*|\bharsalong\w*|\bkampaamo\w*|\bkauneushoitola\w*|\bkauneussalon\w*`,
+  String.raw`|парикмахер|салона? красоты|бьюти|(?<![а-яё])косметолог|\bkuafor\w*|\bguzellik (?:salonu|merkezi)\b|صالون تجميل|صالون (?:ال)?شعر|مركز تجميل|كوافير|صالون (?:نسائي|سيدات)`,
+  String.raw`|ब्यूटी पार्लर|ब्युटी पार्लर|ब्यूटी सैलून|हेयर सैलून|${IN}(?:सैलून|सलून|সেলুন|સલૂન|சலூன்|సెలూన్|ಸಲೂನ್|സലൂൺ)|বিউটি পার্লার|બ્યુટી પાર્લર|બ્યૂટી પાર્લર|அழகு நிலைய|பியூட்டி பார்லர்|బ్యూటీ పార్లర్|ಬ್ಯೂಟಿ ಪಾರ್ಲರ್|ബ്യൂട്ടി പാർലർ`,
+  String.raw`|ร้านเสริมสวย|ร้านทำผม|ซาลอน|\bsalon toc\b|\btiem (?:lam )?toc\b|\blam toc\b|\b(?:salon|tiem|cua hang) lam dep\b|\btham my vien\b|\bsalon (?:kecantikan|rambut)\b|\bsaluni\b|የውበት ሳሎን|ውበት ሳሎን|የ[ፀጸ]ጉር ሳሎን`,
+  String.raw`|美容室|美容院|ヘアサロン|美容サロン|エステサロン|미용실|헤어샵|헤어 ?살롱|뷰티샵|피부관리|美[发髮]|[发髮]廊|美容店|理[发髮]`,
+].join(""), "i");
+/** "Salon" alone, as a hair salon names itself ("Luxe Salon"), and not a shoe, bridal, furniture, pet, event, billiard,
+ *  hookah, tea, auto, tanning, massage or tattoo salon, or a salon de thé, de jeux or de l'auto: until 2026-12-10 each
+ *  of those got the state's cosmetology establishment licence. Read on the line in lower case, accents kept, so a
+ *  Spanish "salón" (a hall) is not one. */
+export const BARE_SALON = /(?<!\b(?:shoe|bridal|wedding|gown|dress|prom|furniture|kitchen|piano|art|pet|dog|cat|grooming|events?|party|banquet|reception|billiard|pool|games?|gaming|hookah|shisha|cigar|tea|wine|auto|car|motor|tanning|massage|tattoo|card|poker|dance|music|literary)s? )\bsalons?\b(?! (?:de |d'|du |des |di |of |for )(?!coiffure|beaut|belleza|beleza|bellezza|estetica|estética|esthetique|esthétique|unas|uñas|unhas|manucure|ongles))/i;
+/** A school, a course, a supplier, a maker or a chair for barbers and salons is not one: a "Barber school", "Beauty
+ *  school", "Barber supply", "Nail salon equipment", "Escuela de peluquería", a Friseurschule, Курсы маникюра or ネイル教室
+ *  holds no establishment licence. */
+export const NOT_CARE = /\b(?:academ(?:y|ies)|colleges?|institutes? of|training|courses?|classes|supply|supplies|equipment|chairs?|furniture|products?|wholesal\w*|distribut\w*|manufactur\w*|apps?|software|brands?|escuelas?|academias?|escolas?|ecoles?|scuola|akademie|cursos?|formations?|suministros?|fornitur\w*|bedarf|grossistes?|mayoristas?|kurs\w*|okul\w*|sekolah|pelatihan|paaralan|shule|opleiding\w*|truong day|khoa hoc|dao tao)\b|(?:schools?|schulen?|skoler?|skola|koulu)\b|школ|учебн|(?<![а-яё])(?:курс|академи|обучени)|مدرسة|معهد|أكاديمية|دورة|دورات|(?<![\u0900-\u0d7f])(?:स्कूल|अकादमी|प्रशिक्षण|कोर्स)|โรงเรียน|หลักสูตร|学校|学院|培训|用品|供应|批发|スクール|専門学校|教室|講座|학원|아카데미|교육|용품/i;
+/** A barber shop, a hair, nail or beauty salon, in any language Placetta speaks: the state board's establishment licence
+ *  (`salon`, src/forms/sectorForms.ts). */
+export const careSalon = (what: string): boolean => {
+  const f = careFold(what);
+  if (NOT_CARE.test(f)) return false;
+  return BARBER_WORDS.test(f) || NAIL_WORDS.test(f) || BEAUTY_WORDS.test(f) || BARE_SALON.test((what || "").toLowerCase());
+};
 const AUTO = /\bauto(motive)? (repair|service|body)\b|\bcar repair\b|\bbody shop\b|\bmechanic\b|\bcollision\b|汽修|修车|汽车维修/i;
 const DEVICES = /\bmedical (device|equipment|supplies)\b|\bdevices? (importer|distributor)\b|医疗器械|医疗设备/i;
 const MANUFACTURES = /\bmanufactur(er|ers|ing)\b|\bfactory\b|\bproduction facility\b|工厂|制造|生产基地/i;
@@ -75,6 +135,6 @@ export function smokes(what: string): { tobacco: boolean; vapes: boolean } {
 export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices" | "tobacco" | "vapes" | TradeKey> {
   // the sector a firm serves isn't its own: "Nail salon consulting", "Auto repair shop accounting" (servedOut)
   const w = servedOut(what || ""), sm = smokes(w);
-  return { ...tradeNeeds(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(SALON.test(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
-    ...(MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w)) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !SALON.test(w) && !FURNITURE.test(w) ? { office: true } : {}) };
+  return { ...tradeNeeds(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
+    ...(MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w)) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !careSalon(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

@@ -368,6 +368,35 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a barber, salon, massage or tattoo business in any language gets its licence, and a shoe salon none
+
+Run for 42 names of a barber shop, 34 of a nail salon, 55 of a hair or beauty salon, 24 of a massage parlour and 21 of a
+tattoo studio, in the languages Placetta speaks, in Houston: 40 barber shops, 31 nail salons and 53 hair and beauty salons
+got no barbering or cosmetology establishment licence or went on the forms as a retail store with no code (a Barbería had
+the code, not the licence); 22 massage and 19 tattoo names got no massage or tattoo licence; 132 of their 176 first lines
+("X in Houston, TX") started no account; and of 44 controls, a shoe, bridal, furniture, dog, event, billiard and hookah
+"salon", a salon de jeux and de l'auto and "Nail salon equipment" got the establishment licence, and a "Barber school" and
+an "Academia de barbería" were barber shops on their forms. Now `BARBER_WORDS`, `NAIL_WORDS` and `BEAUTY_WORDS` hold the
+barber, nail and beauty words of every language Placetta speaks, read on `careFold`; a bare "salon" counts only when no
+other word says what it is (`BARE_SALON`); a school, course, supplier or chair for one is none (`NOT_CARE`); the forms'
+kinds read the same words; the massage and tattoo words of every language are in the trades' `ABROAD`, with their schools
+and courses in `NOT_TRADE_ABROAD`; the first line reads them all; and a "bar à ongles" is a nail bar, not a drinking
+place. Measured: 42 of 42 barber shops get the establishment licence as a barber shop (812111), 34 of 34 nail salons as a
+nail salon (812113), 55 of 55 hair and beauty salons as a beauty salon (812112), 24 of 24 massage parlours and 21 of 21
+tattoo studios their licence and no cosmetology licence, 176 of 176 first lines start an account under the name as
+written, and the 44 controls (schools and courses in eight languages, suppliers, a chair importer, nine salons that aren't
+one, Berber rugs and a Berber grill, massage chairs and a massage course, a tattoo removal clinic, Tacos El Tato and a
+Duka la tatu) get no establishment, massage or tattoo licence and none of those kinds. Of the 744 kinds at 12 cities
+(17,856 plans), 60 change, all a blow dry, brow or lash bar now with its state's establishment licence in Texas,
+California and New York (Chicago and Phoenix have none listed); of the 744 kinds' codes, 6 change (three salons in
+Hollywood and Santa Monica and the three bars are now a beauty salon, 812112); of the 6,241 generated lines, 13 change (brow, lash, hair and nail bars, lounges, studios and centers now a
+salon or nail salon; a "Barber school" no longer a barber shop); of the 26,784 first lines, 6 change and none goes from
+read to unread ("理发店, Tokyo" and "美甲店, Tokyo" now name the business, with the city, as "奶茶店, Tokyo" already did).
+Tested: the 18 suites, `test:lessons` (seven new properties; 308 of their 396 cases fail before the fix), the prevention
+cases (22) and the jurisdiction sweep. Noted, not fixed: a "Barber school" or "Beauty school" is a retail store on its
+forms, not a school (611511); and a name in Chinese before an English city abroad ("理发店, Tokyo") keeps the city in the
+name, as every Chinese name does there.
+
 ### 2026-12-10: a tobacco shop, hookah lounge or vape shop in any language gets its Texas permit
 
 Run for 39 names of a tobacco or cigar shop, 28 of a hookah lounge, bar or café and 15 of a vape shop, in the languages

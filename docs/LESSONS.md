@@ -8582,6 +8582,46 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: a Peluquería, a Nagelstudio or a Парикмахерская got no salon licence, and a shoe salon got one
+
+**What happened.** A barber shop or a hair, nail or beauty salon got its state board's establishment licence (Texas's
+Barbering or Cosmetology Establishment License, and the same step in California, New York, Washington, Massachusetts,
+Georgia, Virginia, Oregon and Pennsylvania) only when its name was in English or Chinese. In Houston, 40 of 42 barber
+shops named in the other languages Placetta speaks ("Barbearia", "Herrenfriseur", "Барбершоп", "Berber", "حلاق رجالي",
+"नाई की दुकान", "Tiệm hớt tóc", "Kinyozi", "理容室", "이발소"), 31 of 34 nail salons ("Salón de uñas", "Nagelstudio",
+"Маникюрный салон", "Tırnak salonu", "ร้านทำเล็บ", "ネイルサロン", "네일샵") and 53 of 55 hair and beauty salons
+("Peluquería", "Salão de beleza", "Friseursalon", "Парикмахерская", "Kuaför", "صالون تجميل", "ब्यूटी पार्लर", "美容室",
+"미용실") got no licence or went on the forms as a retail store with no code; a Barbería had the barber's code but no
+licence. A massage or tattoo parlour got its licence in seven languages, so 22 of 24 massage and 19 of 21 tattoo names
+("Массажный салон", "Masaj salonu", "Hierontapalvelu", "Tattoostudio", "Тату-салон", "Dövme stüdyosu", "ร้านสัก") got
+none, and 132 of their 176 first lines ("X in Houston, TX") started no account. And a shoe, bridal, furniture, dog, event,
+billiard or hookah "salon", a salon de jeux or de l'auto got the cosmetology establishment licence, since any "salon" did,
+and a barber school was a barber shop on its forms.
+
+**Why.** The salon words were one English pattern with five Chinese words, written before Placetta spoke 35 languages,
+and the massage and tattoo words were added in the seven languages of the trades fix. The form's kinds read the same few
+English words. "Salon" alone was taken as a hair salon wherever it stood, though a salon is as often a shop, a hall or a
+show. And JS's `\b` treats an accented letter as a break, so "Barbería" matched "barber" by luck, and "Peluquería" matched
+nothing.
+
+**The fix.** `BARBER_WORDS`, `NAIL_WORDS` and `BEAUTY_WORDS` (src/forms/sectors.ts) hold the barber, nail and beauty words
+of every language Placetta speaks, read on `careFold` (lower case, a Cyrillic letter's mark kept, a Vietnamese đ as d,
+Traditional as Simplified); a bare "salon" counts only when no other word says what it is (`BARE_SALON`); a school, course,
+supplier or chair for one is none (`NOT_CARE`); the forms' kinds read the same words (`SERVICE_KINDS`,
+src/plan/prefill.ts); the massage and tattoo words of every language are in `ABROAD` with their schools and courses in
+`NOT_TRADE_ABROAD` (src/forms/trades.ts); the first line reads them all (src/plan/line.ts); and a French "bar à ongles" is
+a nail bar, not a drinking place (`BAR_NOT_PLACE`, src/forms/registry.ts).
+
+**Rules.**
+- A word that names a business is tried with everything else it names: "salon" is a hair salon, a shoe shop, a hall, a
+  tea room and a show; "Berber" a barber in Turkish and a rug in English; "tatu" three in Swahili. A list decides the
+  licence only for the words that mean the business.
+- A word in an Indian script carries its endings joined to it (নাপিতের, વાળંદની: a barber's), so it is guarded at its
+  start; only a short word that starts other words (नाई, नेल) is guarded at its end too.
+- Where two words of one phrase name two kinds ("नेल सैलून", a nail salon), the pattern reads the phrase whole, so the
+  last-named rule doesn't pick the second word; and a word a test uses as filler (理发, a haircut) is read for what it
+  means, not changed in the test.
+
 ## 2026-12-10: a tobacco shop or hookah lounge in Russian, Turkish, Arabic, Hindi or Vietnamese got no tobacco permit
 
 **What happened.** A tobacco shop got the state's tobacco retailer permit only when its name was in English, Chinese or

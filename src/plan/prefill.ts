@@ -21,7 +21,7 @@ import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
-import { smokes } from "../forms/sectors";
+import { BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, careFold, smokes } from "../forms/sectors";
 import { tradesOf, type TradeKey } from "../forms/trades";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
@@ -179,7 +179,11 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
 //   2026-12-09): an "accounting firm" may be CPAs' or bookkeepers', a "marketing agency" an advertising agency or
 //   marketing consultants, a "photography studio" portraits or products, so none of them gets one until the owner says.
 // Read on what the business is (ownWords: "Restaurant consulting" is consulting), only where it names no goods it sells.
-type ServiceKind = { key: string; activity: string; sells: string; irs: string; naics?: [RegExp, string, string][] };
+// (a barber shop or a hair, nail or beauty salon is read in every language Placetta speaks, on careFold, and not when it
+// is a school, a supplier or a chair for one, NOT_CARE (src/forms/sectors.ts): until 2026-12-10 a Peluquería, a Friseur,
+// a Парикмахерская, a Nagelstudio, a ネイルサロン or a 네일샵 was a retail shop on its forms, and a Barbería had no NAICS code)
+type ServiceKind = { key: string; activity: string; sells: string; irs: string; naics?: [RegExp, string, string][]; care?: true | "raw" };
+const SALON_KIND: ServiceKind = { key: "salon", activity: "Beauty salon", sells: "Hair and beauty services", irs: "Other: Beauty salon", naics: [[/./, "812112", "Beauty Salons"]] };
 const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [/\binsurance (?:agenc\w*|agents?|brokers?|brokerage|services)\b|保险(?:代理|经纪)/i, { key: "insurance", activity: "Insurance agency", sells: "Insurance sales", irs: "Finance & insurance", naics: [[/./, "524210", "Insurance Agencies and Brokerages"]] }],
   [/\bfinancial (?:advis[eo]rs?|advisory|planners?|planning)\b|\bwealth (?:management|advis\w*)\b|\binvestment (?:advis\w*|management)\b|理财顾问/i, { key: "finance", activity: "Financial planning", sells: "Financial planning and investment advice", irs: "Finance & insurance", naics: [[/./, "523940", "Portfolio Management and Investment Advice"]] }],
@@ -203,10 +207,10 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
     [/\b(?:carpet|upholstery) cleaning/i, "561740", "Carpet and Upholstery Cleaning Services"], [/\b(?:house|home|office|commercial|residential|window|maid) cleaning|\bjanitorial|\bmaid services?|保洁/i, "561720", "Janitorial Services"]] }],
   [/\blaundromats?\b|\bcoin(?:-operated)? laundr\w*|\bself-service laundr\w*|自助洗衣店?/i, { key: "laundromat", activity: "Laundromat", sells: "Self-service laundry", irs: "Other: Laundromat", naics: [[/./, "812310", "Coin-Operated Laundries and Drycleaners"]] }],
   [/\bdry ?clean\w*|\blaundry (?:service|pickup|delivery)s?\b|干洗|洗衣店/i, { key: "drycleaning", activity: "Dry cleaner", sells: "Dry cleaning and laundry", irs: "Other: Dry cleaning and laundry", naics: [[/./, "812320", "Drycleaning and Laundry Services (except Coin-Operated)"]] }],
-  [/\bnail (?:salon|spa|studio|bar|parlou?r)s?\b|美甲/i, { key: "nails", activity: "Nail salon", sells: "Nail care", irs: "Other: Nail salon", naics: [[/./, "812113", "Nail Salons"]] }],
-  [/\bbarber(?: ?shop)?s?\b|理发店/i, { key: "barber", activity: "Barber shop", sells: "Haircuts", irs: "Other: Barber shop", naics: [[/./, "812111", "Barber Shops"]] }],
+  [NAIL_WORDS, { key: "nails", activity: "Nail salon", sells: "Nail care", irs: "Other: Nail salon", naics: [[/./, "812113", "Nail Salons"]], care: true }],
+  [BARBER_WORDS, { key: "barber", activity: "Barber shop", sells: "Haircuts", irs: "Other: Barber shop", naics: [[/./, "812111", "Barber Shops"]], care: true }],
   [/\bday spas?\b/i, { key: "spa", activity: "Day spa", sells: "Spa and personal care services", irs: "Other: Day spa" }],
-  [/\b(?:hair|beauty) (?:salon|studio|parlou?r)s?\b|\bhair stylists?\b|美发|美容院/i, { key: "salon", activity: "Beauty salon", sells: "Hair and beauty services", irs: "Other: Beauty salon", naics: [[/./, "812112", "Beauty Salons"]] }],
+  [BEAUTY_WORDS, { ...SALON_KIND, care: true }], [BARE_SALON, { ...SALON_KIND, care: "raw" }],
   [/\bpet (?:grooming|groomers?|sitting|sitters?|boarding|care|daycare|hotel)\b|\bdog (?:grooming|groomers?|walk\w*|sitting|sitters?|boarding|daycare|training|trainers?)\b|\bgroomers?\b|宠物美容|宠物寄养/i, { key: "petcare", activity: "Pet care", sells: "Pet care", irs: "Other: Pet care", naics: [[/./, "812910", "Pet Care (except Veterinary) Services"]] }],
   [/\bgyms?\b|\bfitness (?:center|centre|studio|club|gym|classes|training)s?\b|\bhealth clubs?\b|\bpersonal trainers?\b|\b(?:yoga|pilates|spin|cycling|barre|boxing|crossfit) (?:studio|gym|box)s?\b|健身/i, { key: "fitness", activity: "Fitness center", sells: "Fitness classes and training", irs: "Other: Fitness and training", naics: [[/\bgyms?\b|\bfitness (?:center|centre|club|gym)|\bhealth club|健身房/i, "713940", "Fitness and Recreational Sports Centers"]] }],
   [/\btutor\w*|\b(?:test|exam) prep\w*|\blanguage (?:school|lessons|classes)\b|\bdriving school\b|\bmusic (?:lessons|school|studio)\b|\bmartial arts\b|\bdance (?:school|studio|classes)\b|\bcoding (?:school|bootcamp)\b|补习|家教|辅导|培训/i, { key: "education", activity: "Tutoring and lessons", sells: "Instruction and tutoring", irs: "Other: Educational services" }],
@@ -231,12 +235,16 @@ const SERVICE_ALL = SERVICE_KINDS.map(([re, k]) => [new RegExp(re.source, re.fla
  *  whom it serves ("Marketing agency for law firms"). */
 function serviceKind(what: string): Kind | null {
   if (NAMES_GOODS.test(ownWords(what))) return null;
-  const cut = what.replace(/\s+(?:for|serving|helping)\s[\s\S]*$/i, ""), w = SERVICE_KINDS.some(([re]) => re.test(cut)) ? cut : what;
+  const reads = (s: string) => { const f = careFold(s), care = !NOT_CARE.test(f); return (x: ServiceKind) => !x.care ? s : !care ? null : x.care === "raw" ? s : f; };
+  const cut = what.replace(/\s+(?:for|serving|helping)\s[\s\S]*$/i, ""), inCut = reads(cut);
+  const w = SERVICE_KINDS.some(([re, x]) => { const s = inCut(x); return s !== null && re.test(s); }) ? cut : what, inW = reads(w);
   let k: ServiceKind | undefined, end = -1;
   for (const [re, x] of SERVICE_ALL) {
+    const s = inW(x);
+    if (s === null) continue;
     re.lastIndex = 0;
     let e = -1;
-    for (let m = re.exec(w); m; m = re.exec(w)) { e = m.index + m[0].length; if (!m[0]) re.lastIndex++; }
+    for (let m = re.exec(s); m; m = re.exec(s)) { e = m.index + m[0].length; if (!m[0]) re.lastIndex++; }
     if (e > end) { end = e; k = x; }
   }
   if (!k || k.key !== "software" && NAMES_SOFTWARE.test(ownWords(what))) return null;

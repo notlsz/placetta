@@ -2757,6 +2757,70 @@ forEvery("documents: an employer registration is about staff, the employer ident
     CTL, w => { const got = ids(w); return (!sellsAlcohol(w) && !got.includes("pv-tx-tabc") && !got.includes("pv-g-alcohol") && kindOf(w)?.key !== "bar") || read(w); });
 }
 
+// 2026-12-10 (bug hunt): a barber shop, a hair, nail or beauty salon got the state board's establishment licence in
+// English and Chinese only. A Peluquería, a Friseursalon, a Парикмахерская, a Kuaför, a صالون تجميل, a ब्यूटी पार्लर, a
+// Nagelstudio, a ネイルサロン, a 네일샵, a Barbearia or a Berber dükkanı got none and was a retail store on its forms; a
+// Barbería had the barber's code but no licence. A massage or tattoo parlour got its licence in seven languages, so a
+// Массажный салон, a Masaj salonu, a Тату-салон or a Dövme stüdyosu got none, and a Tattoostudio, a Nagelstudio or a 타투샵
+// in the first line started no account. A shoe, bridal, furniture, pet, event, billiard or hookah "salon", a salon de thé,
+// de jeux or de l'auto got the cosmetology establishment licence. Now the barber, nail and beauty words of every language
+// Placetta speaks are in BARBER_WORDS, NAIL_WORDS and BEAUTY_WORDS, a bare "salon" is one only when nothing else names
+// what it is (BARE_SALON), a school, course or supplier is none (NOT_CARE, all src/forms/sectors.ts), the forms read the
+// same words (SERVICE_KINDS, src/plan/prefill.ts), the massage and tattoo words are in every language (ABROAD,
+// src/forms/trades.ts), and the first line reads them all (src/plan/line.ts)
+{
+  const BARBER = [
+    "Barber shop", "Barbería", "Barbearia", "Barbier", "Barbiere", "Herrenfriseur", "Barbershop", "Barbersalong", "Barberare", "Parturi",
+    "Parturiliike", "Барбершоп", "Мужская парикмахерская", "Berber", "Erkek kuaförü", "صالون حلاقة", "حلاق رجالي", "नाई की दुकान", "न्हावी दुकान", "নাপিতের দোকান",
+    "বার্বার শপ", "વાળંદની દુકાન", "முடி திருத்தும் நிலையம்", "మంగలి షాపు", "ಕ್ಷೌರದ ಅಂಗಡಿ", "ബാർബർ ഷോപ്പ്", "ร้านตัดผมชาย", "Tiệm hớt tóc", "Tiệm cắt tóc nam", "Tukang cukur",
+    "Pangkas rambut", "Barberya", "Gupitan", "Kinyozi", "Shagon wanzami", "የፀጉር ቤት", "理容室", "床屋", "이발소", "바버샵",
+    "理髮店", "剃头店"];
+  const NAIL = [
+    "Nail salon", "Salón de uñas", "Esmalteria", "Onglerie", "Bar à ongles", "Onicotecnica", "Centro unghie", "Nagelstudio", "Neglesalong", "Neglesalon",
+    "Nagelsalong", "Kynsistudio", "Маникюрный салон", "Ногтевая студия", "Tırnak salonu", "صالون أظافر", "नेल सैलून", "নেইল সেলুন", "નેઇલ સલૂન", "நெயில் சலூன்",
+    "నెయిల్ సెలూన్", "ನೇಲ್ ಸಲೂನ್", "നെയിൽ സലൂൺ", "ร้านทำเล็บ", "Tiệm nail", "Salon kuku", "Nail spa", "Saluni ya kucha", "የጥፍር ሳሎን", "ネイルサロン",
+    "네일샵", "美甲店", "Bar à ongles", "Nail lounge"];
+  const BEAUTY = [
+    "Hair salon", "Peluquería", "Salón de belleza", "Salão de beleza", "Cabeleireiro", "Salon de coiffure", "Institut de beauté", "Parrucchiere", "Centro estetico", "Friseursalon",
+    "Kosmetikstudio", "Kapsalon", "Schoonheidssalon", "Frisørsalon", "Frisør", "Frisörsalong", "Skønhedssalon", "Kampaamo", "Parturi-kampaamo", "Kauneushoitola", "Парикмахерская",
+    "Салон красоты", "Kuaför", "Güzellik salonu", "صالون تجميل", "كوافير", "ब्यूटी पार्लर", "হেয়ার সেলুন", "বিউটি পার্লার", "બ્યુટી પાર્લર", "அழகு நிலையம்",
+    "బ్యూటీ పార్లర్", "ಬ್ಯೂಟಿ ಪಾರ್ಲರ್", "ബ്യൂട്ടി പാർലർ", "ร้านเสริมสวย", "Salon tóc", "Tiệm làm tóc", "Salon kecantikan", "Beauty parlor", "Saluni ya urembo", "የውበት ሳሎን",
+    "美容室", "ヘアサロン", "미용실", "헤어샵", "美髮沙龍", "發廊", "Luxe Salon", "Bar à sourcils", "Estudio de pestañas", "Salon làm đẹp",
+    "Blow dry bar", "Lash bar", "Waxing studio", "Braiding salon"];
+  const MASSAGE = [
+    "Massage parlor", "Massagesalon", "Massagesalong", "Massasjestudio", "Hierontapalvelu", "Hieroja", "Массажный салон", "Masaj salonu", "مركز مساج", "मसाज पार्लर",
+    "मालिश केंद्र", "মাসাজ পার্লার", "મસાજ પાર્લર", "மசாஜ் மையம்", "మసాజ్ సెంటర్", "ಮಸಾಜ್ ಕೇಂದ್ರ", "മസാജ് സെന്റർ", "ร้านนวดแผนไทย", "Tiệm mát xa", "Panti pijat",
+    "Masahe", "Kituo cha masaji", "ማሳጅ ቤት", "Tiệm mát xa"];
+  const TATTOO = [
+    "Tattoostudio", "Tatoveringsstudio", "Tatueringsstudio", "Tatuointistudio", "Tatoeagestudio", "Tätowierstudio", "Тату-салон", "Dövme stüdyosu", "استوديو وشم", "टैटू स्टूडियो",
+    "ট্যাটু স্টুডিও", "ટેટૂ સ્ટુડિયો", "டாட்டூ ஸ்டுடியோ", "టాటూ స్టూడియో", "ಟ್ಯಾಟೂ ಸ್ಟುಡಿಯೋ", "ടാറ്റൂ സ്റ്റുഡിയോ", "ร้านสัก", "Tiệm xăm hình", "Studio tato", "የንቅሳት ስቱዲዮ",
+    "타투샵"];
+  const NOT = [
+    "Barber school", "Beauty school", "Cosmetology school", "Barber supply", "Beauty supply store", "Nail salon equipment", "Escuela de peluquería", "Academia de barbería", "École de coiffure", "Friseurschule",
+    "Школа парикмахеров", "Курсы маникюра", "美容学校", "美发培训", "ネイルスクール", "네일 학원", "Berber carpet store", "Berber Grill", "Berber rugs", "Salón de eventos",
+    "Salón de fiestas", "Salon de jeux", "Salon de l'auto", "Shoe salon", "Bridal salon", "Furniture salon", "Dog salon", "Billiard salon", "Hookah salon", "Salon de thé",
+    "Massage chairs store", "Massage oil brand", "Школа массажа", "Masaj kursu", "Kursus pijat", "Tattoo removal clinic", "Tattoo supply", "Tacos El Tato", "Duka la tatu", "Nail polish brand",
+    "Hair products wholesale", "Barber chair importer", "Night club", "Khóa học làm móng"];
+  const EST = "pv-tx-tdlr-establishment";
+  const ids = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string) => `${w}: kind ${kindOf(w).key} ${kindOf(w).naics?.[0] ?? ""}, ${ids(w).filter(id => /tdlr|trade/.test(id)).join(",") || "no establishment or trade licence"}`;
+  const care = (key: string, naics: string) => (w: string) => { const k = kindOf(w); return (ids(w).includes(EST) && k.key === key && k.naics?.[0] === naics) || read(w); };
+  forEvery("salons everywhere: a barber shop named in any language Placetta speaks gets Texas's barbering or cosmetology establishment licence and is a barber shop on the forms (NAICS 812111)",
+    BARBER, care("barber", "812111"));
+  forEvery("salons everywhere: a nail salon named in any language Placetta speaks gets Texas's establishment licence and is a nail salon on the forms (NAICS 812113)",
+    NAIL, care("nails", "812113"));
+  forEvery("salons everywhere: a hair or beauty salon named in any language Placetta speaks gets Texas's establishment licence and is a beauty salon on the forms (NAICS 812112)",
+    BEAUTY, care("salon", "812112"));
+  forEvery("salons everywhere: a massage parlour named in any language Placetta speaks gets the massage establishment licence and no cosmetology licence, and is a massage business on the forms",
+    MASSAGE, w => { const h = ids(w); return (h.includes("pv-g-trade-massage") && !h.includes(EST) && kindOf(w).key === "massage") || read(w); });
+  forEvery("salons everywhere: a tattoo studio named in any language Placetta speaks gets the tattoo studio licence and no cosmetology licence, and is a tattoo studio on the forms",
+    TATTOO, w => { const h = ids(w); return (h.includes("pv-g-trade-tattoo") && !h.includes(EST) && kindOf(w).key === "tattoo") || read(w); });
+  forEvery("salons everywhere: a barber, nail, beauty, massage or tattoo business named in any language Placetta speaks, then \"in Houston, TX\", starts an account there under the name as written",
+    [...BARBER, ...NAIL, ...BEAUTY, ...MASSAGE, ...TATTOO], w => { const r = readStart(`${w} in Houston, TX`); return (r?.city === "Houston" && r?.state === "TX" && r.what === w) || `${w} in Houston, TX: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("salons everywhere: a barber or beauty school or course in eight languages, a supplier, a chair importer, a shoe, bridal, furniture, dog, event, billiard or hookah salon, a salon de thé, de jeux or de l'auto, Berber rugs or a Berber grill, a massage chair store or a massage course, a tattoo removal clinic, Tacos El Tato and a Duka la tatu get no establishment, massage or tattoo licence, and none of those kinds",
+    NOT, w => { const h = ids(w); return (!h.includes(EST) && !h.some(id => /trade-(?:massage|tattoo)/.test(id)) && !["barber", "nails", "salon", "massage", "tattoo"].includes(kindOf(w).key)) || read(w); });
+}
+
 // 2026-12-10 (bug hunt): a tobacco shop got the state's tobacco retailer licence in English, Chinese and seven other
 // languages, and a hookah lounge only by its English, Chinese and Korean names. A Табачный магазин, a Tütün dükkanı, an
 // محل تبغ, a तंबाकू की दुकान, a Tiệm thuốc lá, a Toko rokok, a Sklep tytoniowy, a Sigarenwinkel, a Tobaksaffär or a
