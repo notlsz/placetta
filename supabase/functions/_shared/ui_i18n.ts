@@ -33,6 +33,22 @@ export function translateRequest(lang: string, batch: [string, string][]): { sys
   return { system, user: JSON.stringify(Object.fromEntries(batch)) };
 }
 
+export const BATCH = 60;
+// a batch is also held to a length of English: a language written in its own script takes several times the tokens,
+// and a batch of the privacy policy's paragraphs ran past the answer's limit, so its JSON was cut off and all 60 lost
+// (Amharic and Bengali, 2026-12-10)
+const LATIN = new Set(["da", "nl", "fil", "fi", "fr-FR", "de-DE", "ha", "id-ID", "it-IT", "nb", "pt-BR", "es-419", "es-ES", "sw", "sv", "tr", "vi"]);
+const budget = (lang: string) => LATIN.has(lang) ? 6000 : 2500;
+export function batchesOf(lang: string, items: [string, string][]): [string, string][][] {
+  const out: [string, string][][] = []; let cur: [string, string][] = [], len = 0;
+  for (const it of items) {
+    if (cur.length && (cur.length >= BATCH || len + it[1].length > budget(lang))) { out.push(cur); cur = []; len = 0; }
+    cur.push(it); len += it[1].length;
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+
 const slots = (s: string) => (s.match(/\{\d+\}/g) ?? []).sort().join(",");
 
 /** The script each language is written in, where it isn't the Latin alphabet: a translation into one of these with
