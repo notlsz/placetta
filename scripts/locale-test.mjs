@@ -144,6 +144,7 @@ const overlaps = p => p.evaluate(() => {
   await p.keyboard.press("Enter");
   await settle(p);
   ok(await p.evaluate(() => document.documentElement.lang) === "es-419", "Enter picks the first: <html lang> is es-419");
+  await p.waitForFunction(() => ((document.querySelector("h1") || {}).innerText || "").startsWith("[es-419]"), null, { timeout: 10000 }).catch(() => {});
   ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "the hero is translated", await p.locator("h1").first().innerText());
   const v = await visible(p);
   ok(v.marked > 40 && v.marked / (v.marked + v.english) > 0.85, `the page's visible text is translated (${v.marked} of ${v.marked + v.english} pieces)`, v);
@@ -163,9 +164,12 @@ const overlaps = p => p.evaluate(() => {
   ok(await p.locator("#fask").inputValue() === "Need a permit", "and their words stay theirs");
   // carried over a reload
   await p.reload(); await settle(p);
+  await p.waitForFunction(() => ((document.querySelector("h1") || {}).innerText || "").startsWith("[es-419]"), null, { timeout: 10000 }).catch(() => {});
   ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "after a reload it's still Spanish");
   // Arabic: right to left
   await p.locator(".pl-locale-btn").click(); await p.locator(".pl-locale-q").fill("arab"); await p.keyboard.press("Enter"); await settle(p);
+  // the direction turns at once; the words come from the server a moment later (on a slow CI machine, more than a settle)
+  await p.waitForFunction(() => /[\u0600-\u06FF]/.test((document.querySelector("h1") || {}).innerText || ""), null, { timeout: 10000 }).catch(() => {});
   ok(await p.evaluate(() => document.documentElement.dir) === "rtl" && /[\u0600-\u06FF]/.test(await p.locator("h1").first().innerText()), "Arabic reads right to left");
   ok(await p.evaluate(() => document.querySelectorAll("style[data-pl-rtl]").length > 1 && [...document.querySelectorAll('link[rel~=stylesheet]')].filter(l => new URL(l.href).origin === location.origin).every(l => l.media === "not all")), "every stylesheet is mirrored, the originals switched off");
   const logoAr = await p.evaluate(() => { const r = document.querySelector("header a, nav a").getBoundingClientRect(); return { l: r.left, r: innerWidth - r.right }; });
