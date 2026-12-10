@@ -50,6 +50,7 @@ import { connectAsk, openIntegrations, Settings } from "./Settings";
 import { showPlace } from "./showPlace";
 import { navAsk, placeName, plainZh } from "./appPlaces";
 import { firstAsk } from "./storeAsk";
+import { WHATS_NEW } from "./termsNew";
 import { Stores } from "./Stores";
 import { WorkPage } from "./Work";
 import { ReplayDrawer } from "./Watch";
@@ -1836,6 +1837,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
             <section className="terms-band" role="region" aria-label={b(B("Updated Terms", "条款更新"))}>
               <div>
                 <b>{terms?.version ? b(B("We've updated our Terms. Review and accept to keep filing.", "我们更新了条款。请审阅并接受，以便继续申报。")) : b(B("Review and accept our Terms to start filing.", "请审阅并接受我们的条款，以便开始申报。"))}</b>
+                {terms?.version && terms.current === WHATS_NEW.version && <p className="tb-new">{b(WHATS_NEW)}</p>}
                 <p>{b(B("Review the ", "请审阅"))}<button type="button" className="lnk" onClick={() => setLegal("terms")}>{b(B("Terms of Service", "《服务条款》"))}</button>{b(B(" and ", "和"))}<button type="button" className="lnk" onClick={() => setLegal("privacy")}>{b(B("Privacy Policy", "隐私政策"))}</button>{b(B(
                   ". Clicking Accept means you agree to them for your business, including individual arbitration of disputes (you can opt out within 30 days). Until then you can read everything, but not approve filings or messages.",
                   "。点击“接受”即表示您代表企业同意这些条款，包括以个别仲裁方式解决争议（可在 30 天内选择退出）。接受之前，您仍可查看所有内容，但不能批准申报或消息。"))}</p>

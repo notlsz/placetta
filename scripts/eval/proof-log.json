@@ -880,10 +880,11 @@
   "id": "eu-gpsr",
   "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32023R0988",
   "quote": "A product covered by this Regulation shall not be placed on the market unless there is an economic operator",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 202 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "b19fcc8857c1edfc",
+  "context": "leted. article 16 responsible person for products placed on the union market 1. a product covered by this regulation shall not be placed on the market unless there is an economic operator established in the union who is responsible for the tasks set out in article 4("
  },
  {
   "id": "eu-ppwr",
@@ -3899,10 +3900,11 @@
   "id": "smo-license",
   "read": "https://www.cityofsanmateo.org/3323/Starting-a-Business",
   "quote": "Obtain a business license through the city",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "271bf335d3c30318",
+  "context": "r's permit if applicable obtain an employer identification number if applicable obtain a business license through the city open & operate your business complete any construction and obtain a certificate"
  },
  {
   "id": "smc-plan-check",
@@ -4077,28 +4079,31 @@
   "id": "sl-plan-review",
   "read": "https://www.sugarlandtx.gov/DocumentCenter/View/26923/Pre-Opening-New-Construction-Remodel-and-Change-of-Ownership-Requirements",
   "quote": "Plan reviews are only accepted online through Citizen Self-Service (CSS) Portal.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "989d2fc445f60f38",
+  "context": "rmit approval, a citation and closure notice may be issued. plan review process plan reviews are only accepted online through citizen self-service (css) portal. submit your menu, floor plans, including equipment & finish schedules for your "
  },
  {
   "id": "sl-food-permit",
   "read": "https://www.sugarlandtx.gov/DocumentCenter/View/26923/Pre-Opening-New-Construction-Remodel-and-Change-of-Ownership-Requirements",
   "quote": "Food permit application must be completed prior to requesting a final food inspection.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "989d2fc445f60f38",
+  "context": " permit application will be sent to the email associated with your css account. food permit application must be completed prior to requesting a final food inspection. if for some reason you do not receive an automated email, please see steps belo"
  },
  {
   "id": "sl-co",
   "read": "https://www.sugarlandtx.gov/DocumentCenter/View/26923/Pre-Opening-New-Construction-Remodel-and-Change-of-Ownership-Requirements",
   "quote": "the permits office will issue you a new Certificate of Occupancy via email.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "989d2fc445f60f38",
+  "context": "please note: once you receive inspections from fire, building and are approved, the permits office will issue you a new certificate of occupancy via email. after you receive your new food permit and have obtained new certificate of occ"
  },
  {
   "id": "va-abc",
@@ -4557,6 +4562,16 @@
   "context": "pplication and fee for license; activities constituting conduct of business. 1. a person shall not conduct a business in this state unless and until the person obtains a state business license issued by the secretary of state. if the person is: (a) an entity required to f"
  },
  {
+  "id": "renews:nv-sbl",
+  "read": "https://www.leg.state.nv.us/nrs/nrs-076.html",
+  "quote": "on the last day of the month in which the anniversary date of issuance of the state business license occurs in each year",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "8cfe16f7dfb381f5",
+  "context": "ired to file an annual list with the secretary of state pursuant to this title, on the last day of the month in which the anniversary date of issuance of the state business license occurs in each year, unless the person submits a written statement to the secretary of state, at le"
+ },
+ {
   "id": "mc-cfpm",
   "read": "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF",
   "quote": "Each food establishment shall have at least one (1) Certified Food Protection Manager on staff.",
@@ -4930,10 +4945,11 @@
   "id": "az-acc-foreign",
   "read": "https://azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-llcs.pdf",
   "quote": "Foreign Registration Statement $150.00 $185.00",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "816faac7a4df678d",
+  "context": " of good standing $10.00 $45.00 certificate for any other purpose $10.00 $45.00 foreign registration statement $150.00 $185.00 llc statement of change $5.00 $40.00 of manager or member addresses llc stateme"
  },
  {
   "id": "il-sos-foreign-llc",
@@ -4948,10 +4964,11 @@
   "id": "ny-assumed-name",
   "read": "https://dos.ny.gov/certificate-assumed-name-domestic-and-foreign-business-corporations",
   "quote": "Indicate the county or counties in which the entity does business or intends to do business in this State.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 403 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "02028de4af8d4cfe",
+  "context": "ness in new york state, insert the principal out-of-state address. paragraph 5: indicate the county or counties in which the entity does business or intends to do business in this state. please note that new york city consists of five counties. paragraph 6: insert t"
  },
  {
   "id": "lac-fbn",
@@ -5550,28 +5567,31 @@
   "id": "dk-aar-byggetilladelse",
   "read": "https://aarhus.dk/borger/bolig-byggeri-og-miljoe/byggeri/vil-du-aendre-brugen-af-din-bygning",
   "quote": "Du må ikke begynde på byggeriet, og du må ikke ændre anvendelsen, før du har en byggetilladelse.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "8fd2cf837c949d1d",
+  "context": "planramme og lokalplan, der er gældende for dit område. du finder dem på ois.dk du må ikke begynde på byggeriet, og du må ikke ændre anvendelsen, før du har en byggetilladelse. vil du bruge carporten til bolig? du skal altid søge om tilladelse, hvis en gar"
  },
  {
   "id": "dk-aar-alkohol",
   "read": "https://aarhus.dk/virksomhed/tilladelser/alkoholbevilling",
   "quote": "Hvis du vil servere alkohol, med en alkoholvolumen på 2,8% eller højere, skal du have en alkoholbevilling.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 503 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "b6dd689fde07df1a",
+  "context": "en søg aarhus.dk / virksomhed / tilladelser / alkoholbevilling alkoholbevilling hvis du vil servere alkohol, med en alkoholvolumen på 2,8% eller højere, skal du have en alkoholbevilling. her på siden, kan du finde svar på en række spørgsmål omkring alkoholbevillinge"
  },
  {
   "id": "dk-aar-udeservering",
   "read": "https://aarhus.dk/virksomhed/tilladelser/soeg-til-udeservering",
   "quote": "Hvis du som restauratør i Aarhus Kommune vil bruge et offentligt areal foran din café eller restaurant til udeservering, skal du søge om tilladelse.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 503 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "0e112e59c6d5c3a4",
+  "context": "tilladelser / søg til udeservering skal du søge om tilladelse til udeservering? hvis du som restauratør i aarhus kommune vil bruge et offentligt areal foran din café eller restaurant til udeservering, skal du søge om tilladelse. print forstør tekst 75% 100% 125% 150% del link kopieret indhold begrebet udese"
  },
  {
   "id": "fi-vat",
@@ -10649,10 +10669,11 @@
   "id": "sc-dew-ui",
   "read": "https://uitax.dew.sc.gov/scuiprod/onlinehelp/NetHelp/Documents/faq2.htm",
   "quote": "Most* Employers must register for an Unemployment Insurance account.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "3401d46bb4a1b02e",
+  "context": "s. do all employers need to register with the unemployment agency in its state? most* employers must register for an unemployment insurance account. not all employers are liable to pay unemployment insurance taxes; however, all "
  },
  {
   "id": "sc-scda-retail",
@@ -11991,37 +12012,41 @@
   "id": "la-llc-form",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Articles of Organization-Louisiana Limited Liability Company $125",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "roﬁt $10 name reservation cancellation $25 domestic limited liability companies articles of organization-louisiana limited liability company $125 articles of organization-louisiana low-proﬁt limited liability company $125 cha"
  },
  {
   "id": "la-corp-form",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Articles of Incorporation Louisiana Business $95",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "nce with act 921 of the 2026 regular legislative session. domestic corporations articles of incorporation louisiana business $95 articles of incorporation-louisiana nonproﬁt $95 change of registered office or"
  },
  {
   "id": "la-llc-qualify",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Application of Foreign Limited Liability Company $185",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "ditional certiﬁcates $25 annual reports $35 foreign limited liability companies application of foreign limited liability company $185 statement of change-foreign corporation & limited liability company $30 applica"
  },
  {
   "id": "la-corp-qualify",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Application of Foreign Corporation for Certiﬁcate of Authority $155",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "35 domestic partnerships name reservation cancellation $25 foreign corporations application of foreign corporation for certiﬁcate of authority $155 statement of change-foreign corporation & limited liability company $30 stateme"
  },
  {
   "id": "me-llc-form",
@@ -13375,10 +13400,11 @@
   "id": "lou-llp-form",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Limited Liability Partnership-Registration $155",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "20 additional certiﬁcates $25 annual reports $35 limited liability partnerships limited liability partnership-registration $155 amendments, renewals, mergers and terminations $155 certiﬁed copies $2+$1/pg ad"
  },
  {
   "id": "md-lp-form",
@@ -14899,10 +14925,11 @@
   "id": "az-llc:fee",
   "read": "https://azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-llcs.pdf",
   "quote": "Articles of Organization $50.00 $85.00",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "816faac7a4df678d",
+  "context": "00 $60.00 articles of amendment to foreign $25.00 $60.00 registration statement articles of organization $50.00 $85.00 articles of termination $35.00 $70.00 certificate of cancellation $10.00 $45.00"
  },
  {
   "id": "irs-2553:report",
@@ -15687,19 +15714,21 @@
   "id": "de-llc-form:expedite:0",
   "read": "https://corp.delaware.gov/expserv/",
   "quote": "One Hour Service – $1,000.00 Processed within one hour of receipt.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "2926de00ffa50293",
+  "context": "at these fees are in addition to the fees that apply to fulfilling the request. one hour service – $1,000.00 processed within one hour of receipt. filing must be received by 9:00pm est or edt. two hour service – $500.00 proces"
  },
  {
   "id": "de-llc-form:expedite:1",
   "read": "https://corp.delaware.gov/expserv/",
   "quote": "Two Hour Service – $500.00 Processed within two hours of receipt.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "2926de00ffa50293",
+  "context": "essed within one hour of receipt. filing must be received by 9:00pm est or edt. two hour service – $500.00 processed within two hours of receipt. filing must be received by 7:00pm est or edt. same day service – ranges from $1"
  },
  {
   "id": "de-llc-form:expedite:2",
@@ -15725,37 +15754,41 @@
   "id": "de-llc-form:agent",
   "read": "https://corp.delaware.gov/howtoform/",
   "quote": "Delaware law requires that every business entity have and maintain a Registered Agent in the State of Delaware",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "7c744704bdb41f37",
+  "context": " one stop business registration and licensing system. obtain a registered agent delaware law requires that every business entity have and maintain a registered agent in the state of delaware who may be either an individual resident or business entity that is authorized "
  },
  {
   "id": "de-llc-form:report",
   "read": "https://corp.delaware.gov/howtoform/",
   "quote": "pay an annual tax of $300.00. Taxes for these entities are to be received no later than June 1st of each year.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "7c744704bdb41f37",
+  "context": "med in the state of delaware do not file an annual report, they are required to pay an annual tax of $300.00. taxes for these entities are to be received no later than june 1st of each year. about frequently asked questions contact information delaware laws newsroom age"
  },
  {
   "id": "de-corp-form:expedite:0",
   "read": "https://corp.delaware.gov/expserv/",
   "quote": "One Hour Service – $1,000.00 Processed within one hour of receipt.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "2926de00ffa50293",
+  "context": "at these fees are in addition to the fees that apply to fulfilling the request. one hour service – $1,000.00 processed within one hour of receipt. filing must be received by 9:00pm est or edt. two hour service – $500.00 proces"
  },
  {
   "id": "de-corp-form:expedite:1",
   "read": "https://corp.delaware.gov/expserv/",
   "quote": "Two Hour Service – $500.00 Processed within two hours of receipt.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "2926de00ffa50293",
+  "context": "essed within one hour of receipt. filing must be received by 9:00pm est or edt. two hour service – $500.00 processed within two hours of receipt. filing must be received by 7:00pm est or edt. same day service – ranges from $1"
  },
  {
   "id": "de-corp-form:expedite:2",
@@ -15781,46 +15814,51 @@
   "id": "de-corp-form:agent",
   "read": "https://corp.delaware.gov/howtoform/",
   "quote": "Delaware law requires that every business entity have and maintain a Registered Agent in the State of Delaware",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "7c744704bdb41f37",
+  "context": " one stop business registration and licensing system. obtain a registered agent delaware law requires that every business entity have and maintain a registered agent in the state of delaware who may be either an individual resident or business entity that is authorized "
  },
  {
   "id": "de-corp-form:report",
   "read": "https://corp.delaware.gov/howtoform/",
   "quote": "Taxes and Annual Reports are to be received no later than March 1st of each year.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "7c744704bdb41f37",
+  "context": "ended annual report for non-exempt domestic corporations the filing fee is $50. taxes and annual reports are to be received no later than march 1st of each year. the minimum tax is $175.00 with a maximum tax of $200,000.00. taxpayers owing $"
  },
  {
   "id": "de-corp-form:report-fee",
   "read": "https://corp.delaware.gov/howtoform/",
   "quote": "For an Annual Report or Amended Annual Report for non-exempt domestic corporations the filing fee is $50.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "7c744704bdb41f37",
+  "context": "annual report or amended annual report for exempt domestic corporations is $25. for an annual report or amended annual report for non-exempt domestic corporations the filing fee is $50. taxes and annual reports are to be received no later than march 1st of each yea"
  },
  {
   "id": "de-llc-qualify:expedite:0",
   "read": "https://corp.delaware.gov/expserv/",
   "quote": "One Hour Service – $1,000.00 Processed within one hour of receipt.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "2926de00ffa50293",
+  "context": "at these fees are in addition to the fees that apply to fulfilling the request. one hour service – $1,000.00 processed within one hour of receipt. filing must be received by 9:00pm est or edt. two hour service – $500.00 proces"
  },
  {
   "id": "de-llc-qualify:expedite:1",
   "read": "https://corp.delaware.gov/expserv/",
   "quote": "Two Hour Service – $500.00 Processed within two hours of receipt.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "2926de00ffa50293",
+  "context": "essed within one hour of receipt. filing must be received by 9:00pm est or edt. two hour service – $500.00 processed within two hours of receipt. filing must be received by 7:00pm est or edt. same day service – ranges from $1"
  },
  {
   "id": "de-llc-qualify:expedite:2",
@@ -15846,28 +15884,31 @@
   "id": "de-llc-qualify:agent",
   "read": "https://corp.delaware.gov/howtoform/",
   "quote": "Delaware law requires that every business entity have and maintain a Registered Agent in the State of Delaware",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "7c744704bdb41f37",
+  "context": " one stop business registration and licensing system. obtain a registered agent delaware law requires that every business entity have and maintain a registered agent in the state of delaware who may be either an individual resident or business entity that is authorized "
  },
  {
   "id": "de-corp-qualify:expedite:0",
   "read": "https://corp.delaware.gov/expserv/",
   "quote": "One Hour Service – $1,000.00 Processed within one hour of receipt.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "2926de00ffa50293",
+  "context": "at these fees are in addition to the fees that apply to fulfilling the request. one hour service – $1,000.00 processed within one hour of receipt. filing must be received by 9:00pm est or edt. two hour service – $500.00 proces"
  },
  {
   "id": "de-corp-qualify:expedite:1",
   "read": "https://corp.delaware.gov/expserv/",
   "quote": "Two Hour Service – $500.00 Processed within two hours of receipt.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "2926de00ffa50293",
+  "context": "essed within one hour of receipt. filing must be received by 9:00pm est or edt. two hour service – $500.00 processed within two hours of receipt. filing must be received by 7:00pm est or edt. same day service – ranges from $1"
  },
  {
   "id": "de-corp-qualify:expedite:2",
@@ -15893,10 +15934,11 @@
   "id": "de-corp-qualify:agent",
   "read": "https://corp.delaware.gov/howtoform/",
   "quote": "Delaware law requires that every business entity have and maintain a Registered Agent in the State of Delaware",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "7c744704bdb41f37",
+  "context": " one stop business registration and licensing system. obtain a registered agent delaware law requires that every business entity have and maintain a registered agent in the state of delaware who may be either an individual resident or business entity that is authorized "
  },
  {
   "id": "ca-corp-form:processing",
@@ -17456,91 +17498,101 @@
   "id": "la-llc-form:expedite:0",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Documents processed within 24 hours available for pick-up or mail. Referred to $35 as \"expedite.\"",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "ts processed while you wait. referred to as \"priority expedite or $60 waiting.\" documents processed within 24 hours available for pick-up or mail. referred to $35 as \"expedite.\" credit card payments are subject to an additional statutory convenience fee. $5"
  },
  {
   "id": "la-llc-form:expedite:1",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Documents processed while you wait. Referred to as \"priority expedite or waiting.\" $60",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "ervice provider application no fee renewal no fee special handling instructions documents processed while you wait. referred to as \"priority expedite or waiting.\" $60 documents processed within 24 hours available for pick-up or mail. referred to "
  },
  {
   "id": "la-llc-form:report",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Annual Reports $35 Name Reservation Cancellation $25",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "tiﬁed copies $20 certiﬁed copies with amendments $30 additional certiﬁcates $25 annual reports $35 name reservation cancellation $25 domestic partnerships partnership registration-louisiana $125 name reservation-"
  },
  {
   "id": "la-corp-form:expedite:0",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Documents processed within 24 hours available for pick-up or mail. Referred to $35 as \"expedite.\"",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "ts processed while you wait. referred to as \"priority expedite or $60 waiting.\" documents processed within 24 hours available for pick-up or mail. referred to $35 as \"expedite.\" credit card payments are subject to an additional statutory convenience fee. $5"
  },
  {
   "id": "la-corp-form:expedite:1",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Documents processed while you wait. Referred to as \"priority expedite or waiting.\" $60",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "ervice provider application no fee renewal no fee special handling instructions documents processed while you wait. referred to as \"priority expedite or waiting.\" $60 documents processed within 24 hours available for pick-up or mail. referred to "
  },
  {
   "id": "la-corp-form:report",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Annual Report $35 Annual Report for Nonproﬁt $10",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "tiﬁed copies $20 certiﬁed copies with amendments $30 additional certiﬁcates $25 annual report $35 annual report for nonproﬁt $10 name reservation cancellation $25 domestic limited liability companies articles"
  },
  {
   "id": "la-llc-qualify:expedite:0",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Documents processed within 24 hours available for pick-up or mail. Referred to $35 as \"expedite.\"",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "ts processed while you wait. referred to as \"priority expedite or $60 waiting.\" documents processed within 24 hours available for pick-up or mail. referred to $35 as \"expedite.\" credit card payments are subject to an additional statutory convenience fee. $5"
  },
  {
   "id": "la-llc-qualify:expedite:1",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Documents processed while you wait. Referred to as \"priority expedite or waiting.\" $60",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "ervice provider application no fee renewal no fee special handling instructions documents processed while you wait. referred to as \"priority expedite or waiting.\" $60 documents processed within 24 hours available for pick-up or mail. referred to "
  },
  {
   "id": "la-corp-qualify:expedite:0",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Documents processed within 24 hours available for pick-up or mail. Referred to $35 as \"expedite.\"",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "ts processed while you wait. referred to as \"priority expedite or $60 waiting.\" documents processed within 24 hours available for pick-up or mail. referred to $35 as \"expedite.\" credit card payments are subject to an additional statutory convenience fee. $5"
  },
  {
   "id": "la-corp-qualify:expedite:1",
   "read": "https://static.sos.la.gov/shared/fee_changes_2026.pdf",
   "quote": "Documents processed while you wait. Referred to as \"priority expedite or waiting.\" $60",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 504 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "daf70720009b4a77",
+  "context": "ervice provider application no fee renewal no fee special handling instructions documents processed while you wait. referred to as \"priority expedite or waiting.\" $60 documents processed within 24 hours available for pick-up or mail. referred to "
  },
  {
   "id": "me-llc-form:processing",
@@ -19068,10 +19120,11 @@
   "id": "kind:eu-gpsr-operator",
   "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32023R0988",
   "quote": "A product covered by this Regulation shall not be placed on the market unless there is an economic operator",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "HTTP 202 on 2026-12-09; last seen 2026-12-08"
+  "sha256": "b19fcc8857c1edfc",
+  "context": "leted. article 16 responsible person for products placed on the union market 1. a product covered by this regulation shall not be placed on the market unless there is an economic operator established in the union who is responsible for the tasks set out in article 4("
  },
  {
   "id": "kind:eu-eudr",
@@ -23602,10 +23655,11 @@
   "id": "visa:adviser:NZ",
   "read": "https://www.iaa.govt.nz/for-migrants/who-can-give-advice/",
   "quote": "By law, any person that gives you immigration advice about New Zealand must be licensed by the Immigration Advisers Authority, unless they are exempt.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "3f066c44b71eabfd",
+  "context": "legal advice make a complaint find an adviser for migrants who can give advice? by law, any person that gives you immigration advice about new zealand must be licensed by the immigration advisers authority, unless they are exempt. this includes people giving new zealand immigration advice from china, india or"
  },
  {
   "id": "major:us-msb",
@@ -24189,19 +24243,21 @@
   "id": "major:us-de-incorporation",
   "read": "https://corplaw.delaware.gov/forming-delaware-corporation/",
   "quote": "Delaware law requires every legal entity to maintain a registered agent",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "b5d4eb5b0dccd28d",
+  "context": "e division accept names that contain offensive words. select a registered agent delaware law requires every legal entity to maintain a registered agent —a person or business available during regular delaware business hours to recei"
  },
  {
   "id": "major:us-de-incorporation:more1",
   "read": "https://corplaw.delaware.gov/forming-delaware-corporation/",
   "quote": "Finally, file a Certificate of Incorporation.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-09; last seen 2026-12-08"
+  "sha256": "b5d4eb5b0dccd28d",
+  "context": ": choose a company name and entity type. select and contact a registered agent. finally, file a certificate of incorporation. the division of corporations offers professional customer service and expedited"
  },
  {
   "id": "major:hk-company",
@@ -24484,46 +24540,6 @@
   "context": "用 首次檢查及發出准照：澳門元6,000元 (另加10%印花稅)；每一次補充檢查：澳門元1,000元。繳費地點：透過 一戶通 / 商社通 辦理 備註/申請須知 准照有效期：自簽發日起為期兩年。網上預約 澳門公共服務一戶通 / 商社通 領取服務結果 領取服務結果的方式：經網上平台自行下載及列印准照 (適用於已開通商社通的用戶)；列印本頁 資料提供：旅遊"
  },
  {
-  "id": "declares:fda-ffr",
-  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.232",
-  "quote": "A statement in which the owner, operator, or agent in charge certifies that the information submitted is true and accurate.",
-  "checked": "2026-12-10",
-  "method": "curl",
-  "found": true,
-  "sha256": "d6f1b362621351e9",
-  "context": " and in the manner permitted by the federal food, drug, and cosmetic act; ( 10) a statement in which the owner, operator, or agent in charge certifies that the information submitted is true and accurate. if the individual submitting the form is not the owner, operator, or agent in c"
- },
- {
-  "id": "renews-on:fda-ffr",
-  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.231",
-  "quote": "You must register or renew a registration (including abbreviated registration renewals) using Form FDA 3537.",
-  "checked": "2026-12-10",
-  "method": "curl",
-  "found": true,
-  "sha256": "6b9dd79dcdb45a59",
-  "context": "under § 1.245, you may register or renew a registration by mail or by fax. ( 1) you must register or renew a registration (including abbreviated registration renewals) using form fda 3537. you may obtain a copy of this form by writing to the u.s. food and drug adminis"
- },
- {
-  "id": "declares:tx-franchise",
-  "read": "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php",
-  "quote": "The report must be completed and signed by an officer, director or other authorized person.",
-  "checked": "2026-12-10",
-  "method": "curl",
-  "found": true,
-  "sha256": "cc9ba6bfb87b25d1",
-  "context": "iling requirements. the pir is due on the annual franchise tax report due date. the report must be completed and signed by an officer, director or other authorized person. pir information officer and director information on the comptroller's website i"
- },
- {
-  "id": "renews-on:tx-franchise",
-  "read": "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php",
-  "quote": "Texas Franchise Tax Public Information Report (PIR) annually to satisfy their filing requirements.",
-  "checked": "2026-12-10",
-  "method": "curl",
-  "found": true,
-  "sha256": "cc9ba6bfb87b25d1",
-  "context": "itution that is organized in texas or has nexus in texas must file form 05-102, texas franchise tax public information report (pir) annually to satisfy their filing requirements. the pir is due on the annual franchise tax report due date. the report must be "
- },
- {
   "id": "fr-eori",
   "read": "https://www.douane.gouv.fr/fiche/le-numero-eori-economic-operator-registration-and-identification",
   "quote": "La réglementation européenne prévoit l'attribution d'un numéro unique d'identifiant communautaire à utiliser par les opérateurs économiques à l'international.",
@@ -24738,5 +24754,115 @@
   "found": true,
   "sha256": "4cea989dcc77cd98",
   "context": "311 1.16(o) utility examination fee 880.00 352.00 176.00 1312/2312/3312 1.16(p) design examination fee or design cpa examination fee 700.00 280.00 140.00 1313/2313/3313 1.16(q) plant examination fee 725.00 290.00 145.00 1314/2314/331"
+ },
+ {
+  "id": "declares:fda-ffr",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.232",
+  "quote": "A statement in which the owner, operator, or agent in charge certifies that the information submitted is true and accurate.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "d6f1b362621351e9",
+  "context": " and in the manner permitted by the federal food, drug, and cosmetic act; ( 10) a statement in which the owner, operator, or agent in charge certifies that the information submitted is true and accurate. if the individual submitting the form is not the owner, operator, or agent in c"
+ },
+ {
+  "id": "renews-on:fda-ffr",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=1&section=1.231",
+  "quote": "You must register or renew a registration (including abbreviated registration renewals) using Form FDA 3537.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "6b9dd79dcdb45a59",
+  "context": "under § 1.245, you may register or renew a registration by mail or by fax. ( 1) you must register or renew a registration (including abbreviated registration renewals) using form fda 3537. you may obtain a copy of this form by writing to the u.s. food and drug adminis"
+ },
+ {
+  "id": "declares:tx-franchise",
+  "read": "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php",
+  "quote": "The report must be completed and signed by an officer, director or other authorized person.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "cc9ba6bfb87b25d1",
+  "context": "iling requirements. the pir is due on the annual franchise tax report due date. the report must be completed and signed by an officer, director or other authorized person. pir information officer and director information on the comptroller's website i"
+ },
+ {
+  "id": "renews-on:tx-franchise",
+  "read": "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php",
+  "quote": "Texas Franchise Tax Public Information Report (PIR) annually to satisfy their filing requirements.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "cc9ba6bfb87b25d1",
+  "context": "itution that is organized in texas or has nexus in texas must file form 05-102, texas franchise tax public information report (pir) annually to satisfy their filing requirements. the pir is due on the annual franchise tax report due date. the report must be "
+ },
+ {
+  "id": "declares:ca-cdtfa",
+  "read": "https://cdtfa.ca.gov/taxes-and-fees/manuals/cpm-02.pdf",
+  "quote": "I declare that all the information I provide for this electronic application has been examined by me",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "0100906b06bbf043",
+  "context": "account with the california department of tax and fee administration (cdtfa). • i declare that all the information i provide for this electronic application has been examined by me and to the best of my knowledge and belief is a true, correct and complete appl"
+ },
+ {
+  "id": "declares:ny-dtf-17",
+  "read": "https://www.tax.ny.gov/pdf/current_forms/st/dtf17i.pdf",
+  "quote": "the responsible person certifying the information contained in this application.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "4265a3c7647db2a5",
+  "context": " name, ssn or itin, date, signature, title, and daytime contact phone number of the responsible person certifying the information contained in this application. the name and ssn or itin must match exactly the information provided for this r"
+ },
+ {
+  "id": "declares:fincen-boir",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-31?part=1010&section=1010.380",
+  "quote": "each person filing such report or application shall certify that the report or application is true, correct, and complete.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "b29c7db83c47f203",
+  "context": "all prescribe in the forms and instructions for such report or application, and each person filing such report or application shall certify that the report or application is true, correct, and complete. ( 1) initial report. an initial report of a reporting company shall include the"
+ },
+ {
+  "id": "declares:fda-device-reg",
+  "read": "https://www.accessdata.fda.gov/cdrh_docs/presentations/furls-initialregistration/story_content/external_files/Foreign_First_Reg_in_Account_9-15.pdf",
+  "quote": "If / when all information is correct, click the box next to the certification statement",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "9ff51472b2f53e67",
+  "context": "click the appropriate \"edit\" button and follow the prompts to make corrections. if / when all information is correct, click the box next to the certification statement, then click \"submit.\" proceed to step 15. step 15: on the enter payment confirm"
+ },
+ {
+  "id": "renews-on:fda-device-reg",
+  "read": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-21?part=807",
+  "quote": "Annual registration for each fiscal year is required for all establishments.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "191d4668d15730c4",
+  "context": "fda, documenting any changes that were not previously reported as follows: ( 1) annual registration for each fiscal year is required for all establishments. annual registration shall take place during the period beginning on october 1 a"
+ },
+ {
+  "id": "silent:hou-food-dealer",
+  "read": "https://www.houstonhealth.org/media/14901/download",
+  "quote": "Submit completed applications and supporting documentation to Food-COO@houstontx.gov",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "d086d81b00b59c1e",
+  "context": "ted 30 days prior to requesting a pre-opening/change of ownership inspection.** submit completed applications and supporting documentation to food-coo@houstontx.gov new application/preopening change of ownership extensive remodel permit amendme"
+ },
+ {
+  "id": "silent:al-adph-mfp",
+  "read": "https://www.alabamapublichealth.gov/foodsafety/mfp/permitting.html",
+  "quote": "Once the documentation is reviewed and approved, an application will be emailed to the applicant.",
+  "checked": "2026-12-10",
+  "method": "curl",
+  "found": true,
+  "sha256": "223a85235f9b5590",
+  "context": "lts (if applicable) certificates from required training courses (if applicable) once the documentation is reviewed and approved, an application will be emailed to the applicant. the local county health department will be copied so that the permit applicatio"
  }
 ]
