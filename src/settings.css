@@ -90,9 +90,8 @@
 .settings .sbtn.line { background: none; box-shadow: 0 0 0 1px rgba(var(--e), .14); }
 .settings .sbtn.line:hover:not(:disabled) { box-shadow: 0 0 0 1px rgba(var(--e), .28); }
 .settings .sbtn svg { width: 14px; height: 14px; flex: none; }
-/* text buttons end on the column's edge, like the switches and pills */
-.settings .sg-r > .sbtn.quiet:last-child { margin-right: -10px; }
-.settings .sg-act > .sbtn.quiet:first-child { margin-left: -10px; }
+/* a button's outline ends on the column's edge, like the switches, the pills and the form's Invite: since Dec 3 a quiet
+   button is an outline (src/fine.css, 4), so the old pull of its words out to the edge left the outline 10px past it */
 .settings .linkish { color: var(--blue-ink); }
 
 /* ------------------------------------------------------------------ fields on the page */
@@ -137,7 +136,6 @@
 .settings .mode-row.on .sg-tx b { color: var(--ink); }
 .settings .rule-list li { min-height: 56px; padding: 12px 0; gap: 16px; }
 .settings .rule-list li + li { border-top: 1px solid var(--line); }
-.settings .rule-list .rl-r > .sbtn.quiet:last-child { margin-right: -10px; }
 .settings .rule-empty { margin: 8px 0 0; font-size: 13.5px; color: var(--ink3); }
 .settings .house-peek { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink2) !important; }
 .settings .house-off { font-style: normal; color: var(--warm); }
@@ -145,7 +143,6 @@
 .settings .rmb-list > h3 { margin-bottom: 4px; }
 .settings .rmb-row { padding: 12px 0; }
 .settings .rmb-undo { padding: 8px 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line); }
-.settings .rmb-acts .sbtn.quiet:last-child { margin-right: -10px; }
 /* skills */
 .settings .sk-bar { margin-top: 24px; gap: 8px; }
 .settings .sk-q { height: 34px; border-radius: 12px; }
@@ -245,8 +242,6 @@
   .settings .sg-row:has(> .sg-r > :nth-child(2)) { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
   .settings .sg-row:has(> .sg-logo):has(> .sg-r > :nth-child(2)) { grid-template-columns: 24px minmax(0, 1fr); }
   .settings .sg-row:has(> .sg-r > :nth-child(2)) > .sg-r { grid-column: -2 / -1; justify-self: start; justify-content: flex-start; flex-wrap: wrap; }
-  .settings .sg-row:has(> .sg-r > :nth-child(2)) > .sg-r > .sbtn.quiet:first-child { margin-left: -10px; }
-  .settings .sg-row:has(> .sg-r > :nth-child(2)) > .sg-r > .sbtn.quiet:last-child { margin-right: 0; }
   .settings .sg-row:has(> .sg-logo) .sg-logo { align-self: start; height: 20px; margin-top: 0; }
   .settings .sg-form.invite { grid-template-columns: minmax(0, 1fr) auto; }
   .settings .sg-form.invite input { grid-column: 1 / -1; }

@@ -9286,3 +9286,21 @@ Apple device it fetched 48 KB the page never draws. Measured before it was pushe
 in by script, and scripts/guides.css has no stand-ins yet), a customer story 0.0005 to 0.0009 at 1280px with its fonts
 late (its balanced headline re-breaks by a word), and /pricing reads 0.59 at 375px as the landing scrolls itself to its
 pricing section, which may be the scroll and not a shift a person sees.
+## 2026-12-10: Settings' buttons hung 10px past the column after quiet buttons became outlines
+
+**What happened.** In Settings → Team, the Resend and Cancel buttons on an invite ended 10px right of the row's divider
+and of the Invite button under them (1176 against 1166 at 1280 wide); on a phone the first one started 10px left of the
+text. The same held for every quiet button ending a Settings row, the house rules and the remember actions.
+
+**Why.** On Dec 2 Settings pulled its text buttons 10px out (`margin-right: -10px`) so their words, with no box around
+them, ended on the column's edge. On Dec 3 the design system made every quiet button an outline (`src/fine.css`, 4:
+"one filled button, in ink; the rest are outlines or words"). The pull stayed, and now pulled a visible outline past
+the edge. The alignment check measures centers on a line, not where a row's last box ends.
+
+**The guards.** The pulls are gone from `src/settings.css`; the fit and alignment passes over every Settings state at
+375, 768 and 1280 are clean, and the measured edges of an invite's buttons, the rows and the form match.
+
+**Rule.** When a component's look changes everywhere (words become outlines, a fill becomes a ring), search for the
+rules written for its old look (optical offsets, negative margins, padding made up for a missing box) and remove them
+in the same change. A box's visible edge sits on the column's edge; only a box with nothing visible around it may be
+pulled out to set its words there.
