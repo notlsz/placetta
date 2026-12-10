@@ -10,7 +10,7 @@
 // pass); NATIONS_FORMS are the steps that were missing.
 import type { Fix } from "./audit";
 import type { OfficialForm, Segment } from "./registry";
-import { E, type EuEntry } from "./europe";
+import { E, type EuEntry } from "./euEntry";
 import { VERIFY_BLOCKED } from "./verify";
 
 export const READ_NAT = "2026-10-27";

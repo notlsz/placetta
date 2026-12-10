@@ -4,6 +4,8 @@ import { formById, METHOD } from "./forms/registry.ts";
 import { cycleOf, nextRenewal } from "./renewal.ts";
 import { runway, type RunwayItem } from "./runway.ts";
 import { citiesIn } from "./geo/places.ts";
+import { KNOWN_TOWNS, usLocality } from "./forms/usplace.ts";
+import { TOWNS_ABROAD } from "./forms/world.ts";
 
 /* The license report: one location's licenses and permits as the document incumbents sell, built from the workspace in
    the moment it's asked for.
@@ -172,13 +174,39 @@ const SECTION_WORDS = {
 /** Where an application belongs when there are several stores: the store that lists it; else the company, for a
  *  federal or state filing; else the one store whose city its agency names (the City of Irvine's permit, the Irvine
  *  store); else no location yet. One store, or none: everything is that store's. */
+/** The towns of their own whose name holds a listed city's ("South San Francisco", "Miami Beach", "North Las Vegas",
+ *  南旧金山, "North Vancouver"), longest first: each is its own place, never the city it holds (LESSONS 2026-12-09, "the
+ *  license report put the City of South San Francisco's permit in no store"). */
+let TOWNS_HOLDING: { n: string; key: string }[] | undefined;
+const townsHolding = () => TOWNS_HOLDING ??= [
+  ...KNOWN_TOWNS.flatMap(t => t.names.map(n => ({ n, key: `${t.en}|${t.state}` }))),
+  ...TOWNS_ABROAD.flatMap(t => t.names.map(n => ({ n, key: `${t.en}|${t.country}` }))),
+].map(x => ({ n: x.n.toLowerCase().normalize("NFKC"), key: x.key }))
+  .filter(x => citiesIn(x.n).length && !citiesIn(x.n).some(c => c.toLowerCase() === x.n)).sort((a, b) => b.n.length - a.n.length);
+const latinWord = (t: string, at: number, len: number) => !/\p{L}/u.test(t[at - 1] ?? " ") && !/\p{L}/u.test(t[at + len] ?? " ");
+/** The places a text names: the towns above first, each read out so the city inside its name isn't read too, then the
+ *  gazetteer's cities. */
+export function placesIn(text: string): string[] {
+  let t = (text || "").toLowerCase().normalize("NFKC");
+  const out: string[] = [];
+  for (const { n, key } of townsHolding()) {
+    let at = t.indexOf(n);
+    while (at >= 0 && !(/[\u0080-\uffff]/.test(n) && !/[a-z]/.test(n) || latinWord(t, at, n.length))) at = t.indexOf(n, at + 1);
+    if (at < 0) continue;
+    if (!out.includes(key)) out.push(key);
+    t = t.slice(0, at) + " ".repeat(n.length) + t.slice(at + n.length);
+  }
+  return [...out, ...citiesIn(t)];
+}
+
 export function partOf(a: Application, stores: Store[]): string {
   if (stores.length <= 1) return stores[0]?.id ?? COMPANY;
   const listed = stores.find(s => s.apps?.includes(a.id));
   if (listed) return listed.id;
   if (a.level === "federal" || a.level === "state") return COMPANY;
-  const cities = citiesIn(`${a.agency.en} ${a.name.en}`);
-  const at = stores.filter(s => citiesIn(`${s.address} ${s.name.en}`).some(c => cities.includes(c)));
+  const cities = placesIn(`${a.agency.en} ${a.name.en}`);
+  // a store is where its address's town is, not its street ("2250 Las Vegas Blvd N, North Las Vegas", "2140 Dallas Pkwy, Plano")
+  const at = stores.filter(s => placesIn(`${usLocality(s.address ?? "")} ${s.name.en}`).some(c => cities.includes(c)));
   return at.length === 1 ? at[0].id : UNPLACED;
 }
 

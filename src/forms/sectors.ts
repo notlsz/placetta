@@ -4,6 +4,7 @@
 // over its size line").
 import type { Needs } from "./registry";
 import { FURNITURE } from "./furniture";
+import { simp } from "../zhFold";
 import { tradeNeeds, type TradeKey } from "./trades";
 import { servedOut } from "./served";
 export { SECTOR_FORMS, NY_AEB_APPLY, WA_FEES, FDA_DEVICE, FDA_DEVICE_WHO } from "./sectorForms";
@@ -27,18 +28,31 @@ export const VAPES = /\bvap(?:e|es|ing|or|our)\b(?! (?:barriers?|blast\w*|deposi
  *  a 烟酒店. An e-cigarette is a vape, not a cigarette (VAPES). */
 export const TOBACCO = /\btobacco(?:nists?)?\b|\bcigars?\b|\bcigarettes?\b|\bsmoke(?: (?:and|&|n'?) vape)? ?shops?\b|\bhookahs?\b|\bshisha\b|\bnarghil(?:e|eh)s?\b|\bsnuff\b|烟草|香烟|卷烟|雪茄|水烟|烟酒|烟店|烟行|烟具/i;
 /** Names a smoking word without selling it: a smoke-free bar, a quit-smoking clinic, a cigar box guitar maker. */
-const NOT_SMOKES = /\b(?:tobacco|smoke|smoking|vape|vaping|nicotine|cigarette)[- ]free\b|\bno[- ](?:smoking|vaping|tobacco)\b|\banti[- ](?:smoking|vaping|tobacco)\b|\b(?:quit[- ](?:smoking|vaping)|(?:smoking|tobacco|vaping) cessation)\b|\bcigar[- ]box\b|\bcigar city\b|\btobacco road\b|\bcandy cigarettes?\b|\bcigarette (?:pants|jeans|trousers|skirts?)\b/gi;
+const NOT_SMOKES = /\b(?:tobacco|smoke|smoking|vape|vaping|nicotine|cigarette)[- ]free\b|\bno[- ](?:smoking|vaping|tobacco)\b|\banti[- ](?:smoking|vaping|tobacco)\b|\b(?:quit[- ](?:smoking|vaping)|(?:smoking|tobacco|vaping) cessation)\b|\bcigar[- ]box\b|\bcigar city\b|\btobacco road\b|\bcandy cigarettes?\b|\bcigarette (?:pants|jeans|trousers|skirts?|boats?|racing|racers?)\b|\bvapou?r (?:saunas?|steam|baths?|rooms?|spas?|wake)\b/gi;
 const E_CIG = /\be-?cig(?:arette)?s?\b|\belectronic cigarettes?\b|电子烟|雾化烟/gi;
 /** Makes, wholesales or works on them rather than selling to smokers: a cigar factory, a vape distributor, a hookah
  *  repair shop, a cigar school or tour, a vape app. Its licences are another kind (TTB's manufacturer permit, a state's
  *  distributor or wholesaler licence), not the store's. */
 const NOT_RETAIL = /\b(?:makers?|manufactur\w*|factor(?:y|ies)|plants?|farms?|growers?|distribut\w*|wholesal\w*|importers?|exporters?|brands?|repairs?|schools?|class(?:es)?|lessons|academ(?:y|ies)|tours?|apps?|software|consult\w*|marketing|agenc(?:y|ies)|photograph\w*|packaging|labels?|testing|labs?|laborator(?:y|ies)|law|lawyers?|attorneys?)\b|工厂|厂|批发|经销|分销|进口|出口|品牌|维修|培训|学校/i;
+/** E-cigarettes in Spanish, Portuguese, French, Italian, German, Japanese and Korean: a vape, never a cigarette. */
+const E_CIG_ABROAD = /\bcigarr(?:illo|o)s? electronicos?\b|\bcigarettes? electroniques?\b|\bsigarett[ae] elettronic[ah]e\b|\bcigarros? eletronicos?\b|\be-?zigarette?n?\b|\be-?zigis?\b|電子タバコ|电子タバコ|전자 ?담배/g;
+const VAPES_ABROAD = new RegExp(E_CIG_ABROAD.source + String.raw`|\bvapeo\b|\bvapers?\b|\bvapot\w*|\bdampfer ?(?:shops?|laden)\b|ベイプ|베이프`);
+/** Tobacco in the same languages: a tabaquería or estanco, a bureau de tabac, a Tabakladen, a tabaccheria, a tabacaria,
+ *  a タバコ屋, a 담배 가게. Folded first, so 煙草 reads as 烟草 (TOBACCO). */
+const TOBACCO_ABROAD = /\btabaquerias?\b|\bestancos?\b|\btabacos?\b|\bcigarr(?:os|erias?)\b|\bbureaux? de tabac\b|\btabacs?\b|\btabak\w*|\bzigarr\w*|\bzigarette?n?\b|\btabacch\w*|\btabaccai\b|\btabacarias?\b|\bcharutarias?\b|たばこ|タバコ|葉巻|담배/;
+/** NOT_RETAIL in the same languages: a fábrica, a Großhandel, a 工場, a 도매. */
+const NOT_RETAIL_ABROAD = /\b(?:fabric(?:a|as|ante|antes)|fabrique|usines?|fabrik\w*|hersteller\w*|gro(?:ss|ß)handel\w*|mayoristas?|grossistes?|ingrosso|atacad\w*|distribuidor\w*|distributeurs?|escuelas?|ecoles?|schulen?)\b|工場|工场|卸売|卸卖|공장|도매/;
 /** What a business says it sells to smokers of tobacco and vapes: a smoke shop both, a vape shop vapes, a cigar lounge
  *  tobacco; a maker, a wholesaler or a service neither (NOT_RETAIL). */
 export function smokes(what: string): { tobacco: boolean; vapes: boolean } {
-  const t = servedOut(what || "").replace(NOT_SMOKES, " ");
-  if (NOT_RETAIL.test(t)) return { tobacco: false, vapes: false };
-  return { tobacco: TOBACCO.test(t.replace(E_CIG, " ")), vapes: VAPES.test(t) };
+  // read with accents off and Traditional Chinese folded to Simplified (煙草 is 烟草, 電子煙 电子烟): until 2026-12-09
+  // a 煙草店 or 電子煙店 in Hong Kong, a tabaquería, a bureau de tabac, a Tabakladen, a タバコ屋 and a 전자담배 매장 got no
+  // retailer licence, and a "boutique de cigarette électronique" was read as a cigarette shop; and a firm that serves a
+  // smoke shop sells nothing to smokers itself (servedOut)
+  const t = simp(servedOut(what || "").toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").replace(NOT_SMOKES, " ");
+  if (NOT_RETAIL.test(t) || NOT_RETAIL_ABROAD.test(t)) return { tobacco: false, vapes: false };
+  const noVapes = t.replace(E_CIG, " ").replace(E_CIG_ABROAD, " ");
+  return { tobacco: TOBACCO.test(noVapes) || TOBACCO_ABROAD.test(noVapes), vapes: VAPES.test(t) || VAPES_ABROAD.test(t) };
 }
 
 /** The sector needs the words of a business name: a nail salon is `salon`, an auto body shop `autoRepair`, a medical

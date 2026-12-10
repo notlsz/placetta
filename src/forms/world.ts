@@ -2,7 +2,7 @@ import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import type { FormField, Method, Needs, OfficialForm, Segment } from "./registry";
 import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, ZH_STATE, losAngelesSaid, usLocality } from "./usplace";
-import { EUROPE_FORMS } from "./europe";
+import { EUROPE_FORMS } from "./euEntry";
 import { MEXICO_FORMS } from "./mexico";
 
 /* Beyond the US forms library: the major cities in China, Europe, the Middle East and the US tier 1, with each
@@ -10,7 +10,7 @@ import { MEXICO_FORMS } from "./mexico";
    "known": the agent re-reads the agency's page before filing, and for any city not listed it researches the city's
    own requirements live and saves what it learns as a skill. */
 
-import { allCountries, cityAlias, countryNamed, isCountryName, regionOf } from "../geo/allCountries";
+import { ABROAD_CITIES, allCountries, cityAlias, countryNamed, isCountryName, regionOf } from "../geo/allCountries";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
 /** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
     pages built from the filings verified for it (national, state and any local ones the library holds) without that
@@ -652,7 +652,7 @@ const heldNamed = (text: string) => (HELD_NAMED ??= anyNamed(holding()))(text);
  *  Sydney's food notification and Frankfurt (Oder) (Brandenburg, frankfurt-oder.de) Frankfurt am Main's building office.
  *  state: the province or state the town is in, for its own steps. A district inside the city ("North York", "Hamburg-
  *  Harburg", "North Shore, Auckland") isn't a town of its own and still reads as the city. */
-const TOWNS_ABROAD: { en: string; country: string; state?: string; names: string[] }[] = [
+export const TOWNS_ABROAD: { en: string; country: string; state?: string; names: string[] }[] = [
   { en: "North Vancouver", country: "CA", state: "CA-BC", names: ["north vancouver", "北温哥华", "北温"] },
   { en: "West Vancouver", country: "CA", state: "CA-BC", names: ["west vancouver", "西温哥华"] },
   { en: "North Sydney", country: "AU", state: "AU-NSW", names: ["north sydney", "北悉尼"] },
@@ -902,6 +902,12 @@ function zhNamesOut(text: string): string {
 }
 /** The countries the registry holds no forms for, by code: their codes can be a US state's. */
 export const notHeld = (code: string) => !COUNTRIES.some(x => x.code === code);
+/** The codes a country's provinces or states go by in an address, where that country's own code is also a US state's. */
+const PROVINCE_CODES: Record<string, string[]> = {
+  CA: ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"],
+  DE: ["BB", "BE", "BW", "BY", "HB", "HE", "HH", "MV", "NI", "NW", "RP", "SH", "SL", "SN", "ST", "TH"],
+  IN: ["AP", "AS", "BR", "CG", "DL", "GJ", "HP", "HR", "JH", "JK", "KA", "KL", "MH", "OR", "PB", "RJ", "TG", "TS", "UK", "UP", "WB"],
+};
 export function worldPlaces(place: string): Place {
   // a place's name inside a business's name isn't where it is ("China Garden, Los Angeles": businessNamesOut above), and
   // "Hollywood, LA" is Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
@@ -921,8 +927,19 @@ export function worldPlaces(place: string): Place {
   // carries the name, is not read as the US state with that code (California here). Until 2026-12-04 it was.
   const parts = w.split(",").map(s => s.trim()), named = parts.length >= 2 ? parts[parts.length - 2] : "";
   const lastSt = /^([a-z]{2})(\s+\d{5}(-\d{4})?)?$/.exec(parts[parts.length - 1] ?? "")?.[1]?.toUpperCase();
-  const abroadByCode = !!named && !!lastSt && CITIES.some(x => x.country === lastSt && x.country !== "US" && plainAliases(x).includes(named))
-    && !CITIES.some(x => x.country === "US" && (x.en.toLowerCase() === named || plainAliases(x).includes(named)));
+  // The city can stand further back, with a province between it and the country's code: "Toronto, ON, CA", "Montréal,
+  // QC, CA", "Toronto, Ontario, CA" and "Berlin, BE, DE" are Canada and Germany. And a part right before the code that is
+  // a two-letter code of no US state ("Kingston, ON, CA", "Halifax, NS, CA") isn't a US address, which names a state's
+  // code there. Until 2026-12-09 (bug hunt) each was planned in California or Delaware.
+  const abroadCode = !!lastSt && lastSt !== "US" && COUNTRIES.some(x => x.code === lastSt);
+  // A big city abroad that no US town shares a name with (src/geo/allCountries.ts) counts too: "Mumbai, IN" and
+  // "Bengaluru, KA, IN" were planned in Indiana.
+  const cityAbroad = (n: string) => !!n && !!lastSt && (CITIES.some(x => x.country === lastSt && x.country !== "US" && plainAliases(x).includes(n))
+    || Object.prototype.hasOwnProperty.call(ABROAD_CITIES[lastSt] ?? {}, n))
+    && !CITIES.some(x => x.country === "US" && (x.en.toLowerCase() === n || plainAliases(x).includes(n)));
+  // only a province's own code: "SF, CA" is San Francisco
+  const regionBefore = parts.length >= 3 && (PROVINCE_CODES[lastSt ?? ""] ?? []).includes(named.toUpperCase()) && !US_STATE_CODES.has(named.toUpperCase());
+  const abroadByCode = !!lastSt && (parts.slice(0, -1).some(cityAbroad) || (abroadCode && regionBefore));
   // and so does any state written out at the end: "Jamaica, New York 11432" is in Queens, not Jamaica the country
   // (a street named for a state, or a state's name before another country's, isn't the state: statePlace above)
   const stLocal = statePlace(local);
