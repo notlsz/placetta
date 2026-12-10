@@ -8319,3 +8319,248 @@ sentence is in the generic sources that `npm run proof:read` re-reads (WebFetch'
 - A fee note says what the source says each tier covers, in its words, with no examples of our own: the first draft
   called prepackaged ice cream Type I, which the page's own definitions put in Type II (it needs temperature control).
 
+## 2026-12-10: Florida's food trucks and market stalls were sent to a county health department
+
+**What happened.** A taco truck, a hot dog cart or a food stall at a farmers market in Miami, Orlando, Tampa,
+Jacksonville or Gainesville was told to confirm its permit with the city's or county's health department. In Florida
+neither licenses them: DBPR's Division of Hotels and Restaurants does, and section 509.102 bars a city or county from
+requiring its own license or permit for a truck.
+
+**Why.** The truck and stall rows (src/plan/preview.ts) drop a restaurant's food rows and add one that names the local
+health office, for every state. In Florida the plan already knew the restaurant's license was DBPR's, and threw that
+away for a truck or a stall. The Texas fix the same day changed one state and didn't ask which other states license
+food places themselves.
+
+**The fix.** In Florida a truck's or cart's plan has "Mobile food vehicle license (Florida DBPR)" and a food stall's
+"Temporary food service event license (Florida DBPR)", each claimed from DBPR's page.
+
+**Rules.**
+- When a step moves from a local office to the state in one state, list every state whose food places the state
+  licenses (a restaurant's food row at level "state") and check the truck and stall rows there too.
+- A row that replaces a restaurant's food license keeps the agency the plan knew issued it, unless that agency's own
+  page says another office decides.
+
+## 2026-12-10: a truck in Kansas was told to ask "the Wichita health department", and a tax license was a food permit
+
+**What happened.** In 17 states whose food places the state itself permits, a food truck's or a market stall's row
+said to confirm with "the <city> health department", an office that may not exist there. In New Hampshire, every food
+place's plan review said to confirm with the Department of Revenue Administration.
+
+**Why.** On Dec 5 the plan review row learned to ask the state's own food agency where the plan's food permit is a state
+agency's ("the Dover health department"). The truck and stall rows, written later, copied the old local default and
+not that lesson. And the test for "the permit that lets a food place open" read any license only restaurants file as
+the food permit, so New Hampshire's meals and rentals tax license won over the state's food establishment license.
+
+**The fix.** The truck and stall rows ask the same state agency the plan review does, unless that permit's own text
+says the city runs its own program (Anchorage). A license named for a tax is not a food permit.
+
+**Rules.**
+- When a lesson changes which office one row asks, every row that replaces it for another kind of the same business
+  (a truck, a stall, a home kitchen) asks the same way; search for the old default before closing the fix.
+- A license only restaurants need is not the food permit when its name says what it is for: a tax, liquor, a sign.
+
+
+## 2026-12-10: "Reykjavik", "Ulaanbaatar", "Bamako" and 127 more capitals and big cities were planned in the United States
+
+**What happened.** A restaurant, coffee shop or store in "Reykjavik", "Ulaanbaatar", "Phnom Penh", "Bamako", "Jaipur",
+"Nuuk" and 124 more cities abroad, named without their country, was planned as a US business: an IRS EIN, the state
+steps of no state, and no sign-up abroad. 223 of the 230 names got the IRS EIN, and "Port of Spain" was planned in
+Spain. With the country named ("Reykjavik, Iceland") each was right, and "Restaurant in Reykjavik, Iceland" was the
+reader's own first example.
+
+**Why.** The Dec 9 fix listed the biggest cities of the 70 countries someone had happened to try. The reader knows 216
+countries by name, and nothing checked that each one had a city it knew: 117 had none, among them most capitals of
+Africa, Central Asia, the Pacific and the Caribbean.
+
+**The fix.** 130 capitals and big cities in 85 more countries, by 230 names in English and Chinese, join
+`ABROAD_CITIES` (src/geo/allCountries.ts). The ones a US town also goes by still wait for their country ("Havana",
+"Kingston", "Nassau", "Panama City", "San José", "Freetown", "Monrovia", "Victoria", "Moroni", "Roseau", "Algiers"),
+and so do names that are words ("Shiraz", "Bursa", "Kazan", "Praia", "Male"). A test now names, for each of the 215
+countries, a city it reads alone or the capital that waits and why.
+
+**Rules.**
+- A country the reader knows by name has a city of its own known too, or a stated reason its capital waits; when a
+  country is added, its capital and biggest cities come with it.
+- A Chinese city name that holds its country's name plus a suffix (危地马拉城) is left out: the reader strips the
+  country and keeps the suffix (城) as the city.
+## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
+
+**What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,
+"Back" arrows still pointed left, and About scrolled sideways by 8 pixels on a phone. The local suite was green.
+
+**Why.** Four gaps. The catalog left out `src/forms/`, where every filing's name, agency, renewal and processing time
+lives, so a business guide stayed about two thirds English in every language. The local test fills every key with a
+stand-in, so it can't see the server refusing keys: the
+**Why.** Three gaps. The local test fills every key with a stand-in, so it can't see the server refusing keys: the
+server's catalog was a deploy behind the site's (a `workflow_run` deploy is labelled with main's newest commit but
+checks out the commit whose CI finished, here the one before the merge). RTLCSS mirrors stylesheets, not SVG drawings
+or text arrows. And page types were checked only at 1280 wide.
+
+**The guards.** The catalog reads `src/forms/` (its `B()` and `L()` pairs and the `en` of its data files): 19,041
+templates, 427 KB compressed. `site/locale.js` turns arrow icons by their drawing (`scale:-1 1`) and → ← in translated words on a
+**The guards.** `site/locale.js` turns arrow icons by their drawing (`scale:-1 1`) and → ← in translated words on a
+right-to-left page; `site/legal.css` lets the back label shorten before the header spills. `test:locale` checks each
+page type in Arabic at 1280 and 375, and that its arrow icons are turned.
+
+**Rule.** A language release is confirmed on the live site, in the browser, after the server-functions run whose log
+says the new catalog's count, not after the merge. Read a `workflow_run` deploy's checkout, not its label.
+## 2026-12-09: a patent question was told "I prepare the application", and a design patent got the provisional
+
+**What happened.** For about two hours after the six went live, a patent question answered without the model (the
+instant lane, the app's quick replies, the MCP tool) ended with the library's line for every licence: "I prepare the
+application from your business facts and track it", and its job began "Prepare the application". Placetta never
+prepares a patent application (35 U.S.C. 33). A design patent question got the same answer, provisional included,
+though a design can't use a provisional application. Found by reading the answers through every path, not by a report.
+
+**Why.** The rule was in Odelia's instructions (src/live.ts), which only the model reads. The answer's last line and
+the job's steps live in src/licenses/index.ts and were written when every entry was a licence Odelia prepares. And the
+patent entry's words matched "design patent" too.
+
+**The fix.**
+- An entry can carry its own last line (`tail`), its own job (`job`) and the one form Odelia fills (`form`). The three
+  patent entries say what she does: fill the provisional's cover sheet and track its 12 months; for the nonprovisional
+  and a design, track the deadline and the fees. The inventor or a registered practitioner writes and files.
+- The nonprovisional (its deadline, parts and fees) and the design application (one claim, no provisional, its fees)
+  are entries of their own, each fact quoted from the USPTO's pages and fee schedule, all 13 seen there today.
+- `prepare_application` refuses a patent entry with nothing to prepare, and uses the cover sheet for the provisional.
+  The agent test ran every library entry through the licence lifecycle (prepared, approved, filed, renewed), which is
+  how the patent passed as one: patents now have their own block there.
+
+**Rules.**
+- A rule about what Odelia may say goes into the data every path reads, not only into her instructions: the instant
+  lane, the quick replies and the MCP tool never see them.
+- A new kind of entry is read through every path that shows it (instant answer, tool, job) before it ships.
+
+## 2026-12-09: the website wore three headers and two palettes, six days after the landing changed
+
+**What happened.** The founder: "Make everything a 9.5 like anthropic and openai." Side by side with their sites, ours
+had three headers: the landing's bar; a shorter one on /customers and the six stories, in another order, without FAQ
+or Log in, and no menu at all on a phone; and on the nine info pages (trust, about, terms, privacy, the AI page,
+authorization, editorial, partners, stats) "Back to Home" with a centred logo and no links. Those pages also kept the
+navy palette the landing left on Dec 3 ("forget the blue color"), and the info pages set their titles in a sans the
+rest of the site doesn't use.
+
+**Why.** The landing's restyle (land13, Dec 3) was scoped to the landing's own stylesheet, and the pages that share its
+look were never named in it. Each page family keeps its own header, so nothing made them meet; no test compared them.
+
+**The fix.**
+- One header for every page but the landing family, the 404, the help center and the guides (each has its own, as
+  Anthropic's and OpenAI's help and docs do): site/nav.css and site/nav.js, the landing's own bar past its hero. The
+  info pages get it from terms.html's shell (npm run legal, then npm run seo), the stories from /customers'.
+- The info and customer pages take the landing's warm palette: the same tokens, the navy written out by hand made
+  the landing's ink, every cool grey the warm grey of the same lightness. A story's tint and a slide's colours stay.
+- The info pages' titles are set in the landing's serif.
+
+**Rules.**
+- A restyle of one page names every page that shares its look, and changes them in the same commit.
+- One header, one palette: `npm run test:site-links` step 6 holds every page to them.
+
+## 2026-12-09: the landing drew in quirks mode since it was written, and its muted text read at 3.3:1
+
+**What happened.** Scored with Lighthouse beside anthropic.com and openai.com, the landing's accessibility was 92
+(Anthropic's 100). Its muted grey (#8C8982) read at 3.3:1 on the page and 3.1:1 on its cards, under WCAG AA's 4.5:1,
+on every eyebrow, note and footer line; the info and customer pages shared it. The crew row was a list marked
+role="img", so its bots were list items outside any list. And site/index.html, /zh and /zh-hant had no doctype, so
+browsers drew the landing in quirks mode: every check and screenshot since it was written measured quirks layout.
+
+**Why.** Nothing checked contrast, roles or the doctype; the fit check reads layout, not semantics or colour.
+
+**The fix.** Muted is #6D6B65 in the landing's light scopes, the info pages, /customers and the header: 5.1:1 on the
+page, at least 4.5:1 on every card (the dark scopes keep #8C8982, 5.5:1 on #0F0E0D). The crew row is a labelled list.
+The landing starts `<!doctype html>`: rendered both ways, the fit and alignment checks found the same 11 and 10
+things (none new), and the only shift is about 2px more in each requirement row of the hero's demo. Lighthouse,
+locally: the landing, /zh, /trust, /about, /customers and the stories at 100 for accessibility and SEO.
+
+**Rules.**
+- A colour for text is held to 4.5:1 against every surface it sits on, when it is chosen.
+- Every page starts `<!doctype html>`: `npm run test:site-links` step 6 checks both.
+
+## 2026-12-09: the site promised "you pay nothing" for our mistakes while its FAQ said fees are non-refundable
+
+**What happened.** The founder: "your site promises 'mistake on our side = you pay nothing' but also says fees are
+non-refundable. those clash." The pricing on the landing, /pricing and every plan card said "Turned down because of a
+mistake on our side, you pay nothing." The FAQ's "Can I get a refund?" answered "Fees are non-refundable, except where
+the law requires a refund or under a guarantee bought before October 2026", and the Terms said agency fees are ones
+"Placetta never refunds", so a mistake of ours could still cost the owner the agency's fee. A renewal fee was earned on
+submission even when our mistake got it rejected.
+
+**Why.** The promise was added to the pricing copy (2026-10-28, outcome pricing) and the Terms' outcome section, but the
+FAQ answer and the Terms' agency-fee sentence were older and never re-read against it. Nothing compared what the pricing
+promises with what the FAQ and the Terms say.
+
+**The fix.** Terms of 2026-12-09 (docs/LEGAL-CHANGES.md): a rejection because of Placetta's fault costs the owner
+nothing, a renewal included; Placetta refunds its own fee and pays back the agency's fee when the agency keeps it or
+charges it again, in money, never as a credit; the caps don't reduce it. The FAQ leads with that, in English and
+Chinese; the owner's note on a rejected filing and the team's controls say the same.
+
+**Rules.**
+- A promise about money is written once, in the Terms, and every page that repeats it is read against the Terms before
+  it ships. A "non-refundable" anywhere on the site comes after what we do refund for our mistakes, in the same answer.
+- `npm run test:site-links` step 7 checks the pages, the FAQ, the Terms and the owner's note.
+
+## 2026-12-09: "change password" took 9.3 seconds, and every question Odelia asked cost a second model round
+
+**What happened.** The founder: "As soon as user sends or finishes odelia is already done or almost within 1 seconds."
+Read from production (agent_runs, the last 30 days): "change password" took 9.3 s and 8.7 s, "how many languages does
+odelia offer rn?" 6.5 s, "what else can you do?" 5.1 s, and a tap on "Copy one of our stores" 7.5 s, each a model
+round to call show_in_app or ask_owner and a second, about 2 s, to write one sentence the first already knew.
+
+**Why.** The instant answers only knew "where do I ..." and "how do I ...", not the bare "change password"; facts the
+app holds (the languages it speaks) went to the model; and the weld that ends a run on the words written with the call
+(2026-12-06) covered only filings put up for approval.
+
+**The fix.** A bare imperative whose object names a place in Settings ("change password", "update billing", "改密码")
+is taken there at once, never one that names a filing, a store or a license, or sets a value. "What else can you do?"
+and language questions are answered from the app's own lists, with no model. ask_owner and show_in_app take then_say,
+and a round made only of them (or of filings put up) ends on those words.
+
+**Rules.**
+- Before a request goes to the model, ask whether the app already holds the answer; production's slowest simple asks
+  are read from agent_runs each time the speed is worked on.
+- A tool whose whole result the model already knows ends its round on words written with the call.
+- `npm run test:agent` checks each case, and that a job, a value or nothing named still goes to the model.
+
+## 2026-12-10: 57 Arabic translations were Chinese, and quotes, sentences cut by links and guide questions stayed English
+
+**What happened.** Measuring the live Arabic pages after the catalog fix: Customers' screen-reader lines read in
+Chinese ("超过17,000名学生依赖 Stanford"), Chinese place names and grant names were stored as Arabic in Chinese
+characters (57 of 993), customer quotes stayed English, About's paragraph stayed English, and a guide's questions did.
+
+**Why.** Nothing checked that a translation is in the language asked for: the prompt names 快哉, a batch held Wuhan and
+Hubei, and the model answered in Chinese. The page reads a quote with its “ ” marks, the catalog has it without. The
+catalog's code filter dropped any text ending in ";", which is how a sentence a link cuts ends. And a guide's questions
+are plain English template strings in its builder, which the catalog didn't read.
+
+**The guards.** `acceptable(src, out, lang)` refuses Chinese characters the English didn't have (Japanese aside) and,
+for a language with its own script, an answer with none of it unless it's the source kept as a name; the prompt says
+to write place names in the language. A migration deletes the stored rows in the wrong script so they're asked again.
+`locale.js` translates a quotation inside its own marks; the catalog keeps a sentence piece ending in ";" and reads a
+builder's English sentence templates (`sentencesIn`).
+
+**Rule.** A model's translation is checked for the language and script asked for, not only its placeholders; a
+language release is measured on the live pages until what's left in English is names.
+## 2026-12-10: "nothing to sign" was read as "nothing declared", and owners were told to approve what was already filed
+
+**What happened.** Found by reading the code and two agencies' pages, before any owner reported it.
+- Autopilot treated a filing with no signature line as one the owner has no part in. The FDA's food facility
+  registration and Texas's franchise tax report have none on Placetta's record, so a first one inside an owner's limits
+  could have gone with no approval. 21 CFR 1.232(a)(10) asks for "a statement in which the owner, operator, or agent in
+  charge certifies that the information submitted is true and accurate", and the Comptroller says the report "must be
+  completed and signed by an officer, director or other authorized person".
+- An urgent renewal wrote "Approve it soon so it doesn't lapse" the moment its job started, with nothing to approve yet.
+  The 60, 30, 14, 7 and 1 day notices said "Ask Placetta to start the renewal" while she had it filled in. And a run
+  whose card Autopilot had just filed still told its owners, by email and by text, that 1 item was waiting for them: it
+  counted the cards the run had made, not the ones still up.
+- A renewal job that failed kept its claim, so it was never started again for that date, and nothing said so.
+
+**The fix.** `DECLARES` (src/forms/esign.ts) holds filings that carry a statement without a signature line, each with
+the agency's sentence, re-read nightly; they wait for the owner, with that reason. `src/renewalNews.ts` says what a
+renewal came to when its run ends, and the date notices read the same stage. `stillWaiting` announces only cards still
+up. A failed renewal run gives its claim back, three tries in all, then the owner hears it once.
+
+**Rules.**
+- How a form is signed and what it declares are two questions. "No signature" answers only the first; until the agency's
+  page answers the second, don't call a filing one the owner has no part in.
+- Tell the owner what happened when it's known, not what is expected to happen when a job starts.
+- Count what is waiting from the workspace as it is now, never from what a run made along the way.
+- A claim that stops a second start must be given back when the first one fails.

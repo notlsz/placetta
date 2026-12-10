@@ -126,10 +126,25 @@ const NAV = /^\s*(?:hey odelia[,\s]+)?(?:please\s+)?(?:(?:can you\s+)?(?:open|go
 /** Chinese that asks her to do a job, not to be shown where ("帮我申请执照", "你帮我续期", "去申请酒牌"): hers, even
  *  with 在哪 or 去 in it. */
 const ZH_JOB = /(?:帮|替|给)我.{0,6}(?:申请|办|提交|续|填|报|交)|你(?:帮|替)我|去(?:申请|办|提交|续|填|报|交)/;
+/** A bare imperative about a setting, the whole message (production, 2026-12-09: "change password" went to the model
+ *  and took 9.3 s, twice): the verb and what it's about, nothing else. No "to" or "as" (a value to set is hers: "change
+ *  the language to Chinese"), at most six words, and the words after the verb must name a place in Settings on their
+ *  own, so "cancel that" or "remove it" never lands anywhere. */
+const BARE = /^\s*(?:hey odelia[,\s]+)?(?:please\s+)?(?:change|reset|update|edit|manage|turn (?:on|off)|enable|disable|set up|cancel|connect|disconnect|invite|export|download|delete)\s+(?:(?:my|our|the|a|an)\s+)?(.{2,48}?)\s*(?:,?\s*please)?[.!?]?\s*$/i;
+const BARE_ZH = /^(?:请)?(?:改|修改|更改|重置|重设|开启|打开|关闭|取消|连接|邀请|导出|下载|删除)(?:一下)?(?:我的|我们的)?([^，,。.?？!！\s]{1,8})[。.!！]?$/;
+function bareAsk(t: string): Place | null {
+  if (/\s(to|as|into|for)\s|改成|换成|设为|设成|改为/i.test(t) || t.split(/\s+/).length > 6) return null;
+  const m = BARE.exec(t) ?? BARE_ZH.exec(t);
+  // a filing, a store or a license named is a job ("update the EIN application", "update my store address"): hers
+  if (!m || /\b(applications?|permits?|licen[cs]es?|filings?|stores?|locations?|shops?|renewals?|forms?|registrations?|certificates?|inspections?|deadlines?)\b|申请|许可|执照|牌照|门店|申报|表格|证书|续期/i.test(m[1])) return null;
+  const p = findPlace(m[1]);
+  return p && p.view === "settings" ? findPlace(t) ?? p : null;
+}
 export function navAsk(text: string): Place | null {
   const t = plainZh(String(text ?? "").trim());
   // a number or a quoted value is something to set, which is hers to do ("Odelia's" is a name, not a quote)
   if (!t || t.length > 90 || /\d|["“”]\w|(^|\s)'\w/.test(t.replace(/\b2fa\b/gi, ""))) return null;
+  if (!ZH_JOB.test(t)) { const bare = bareAsk(t); if (bare && bare.view === "settings") return bare; }
   if (!NAV.test(t) || ZH_JOB.test(t)) return null;
   const p = findPlace(t);
   if (!p) return null;

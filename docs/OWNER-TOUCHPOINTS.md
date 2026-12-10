@@ -17,7 +17,7 @@ it happens), the morning email `digest` in `monitor/index.ts`, and Odelia's rule
 | The agency asks for something (needs info) | At once | The agency's clock is running on the business |
 | The agency returns it (denied) | At once | The appeal deadline starts |
 | Approval of a filing, or one standing authorization (Autopilot) | In the app; the morning email lists what's waiting; or said aloud ("approve", "批准"): Odelia reads it back and approves what could go with one tap (src/voiceApprove.ts) | Nothing is filed without the owner's say |
-| A deadline or renewal within 7 days, an overdue item, a lapsed permit, an inspection result | Morning email; a text or call when urgent | A fine, a closure or a missed opening |
+| A deadline or renewal within 7 days, an overdue item, a lapsed permit, an inspection result | Morning email; a text or call when urgent. A renewal Odelia started says nothing when it starts; when it ends it says by when to approve it and why it's theirs, or that it's filed (src/renewalNews.ts) | A fine, a closure or a missed opening |
 | Approved by the agency, a license in hand | Morning email, after what needs them | The result they pay for |
 | The yearly plan's renewal notice | Email, 15 to 45 days before | Required by law (Cal. Bus. & Prof. Code § 17602) |
 

@@ -16,7 +16,7 @@ import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/gua
 import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
-import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, placesOf, segmentOf } from "../src/forms/registry";
+import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, formById, placesOf, segmentOf } from "../src/forms/registry";
 import { atHome, dealsInFood, eventStall, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
 import { servedOut } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
@@ -33,6 +33,8 @@ import { cycleOf, renewalCycle, nextRenewal, renewalInHand, reportOf, NEVER_RENE
 import { carryDocs, carryForward, oneTime } from "../src/renewCarry";
 import { buildReport, partOf as reportPartOf } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
+import { DECLARES, signPath } from "../src/forms/esign";
+import { stillWaiting } from "../src/renewalNews";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
 import { simp } from "../src/zhFold";
 import { smokes } from "../src/forms/sectors";
@@ -93,7 +95,7 @@ import { proofCurrent } from "../src/plan/ask";
 import { ASSEMBLY_AT, seatsSaid } from "../src/plan/seats";
 import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { __plansForRecording } from "../src/agent";
-import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
+import { MAJOR, MAJOR_SOURCES, licenseSteps, majorAnswer } from "../src/licenses";
 import { MAJOR_PLACE } from "../src/licenses/major";
 import { isStat, statRun, statTone } from "../src/statusList";
 
@@ -677,6 +679,20 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const a = majorAnswer(`How do I register a trademark${whereOf(m)}?`, { today }), z = majorAnswer(`注册商标${whereOf(m)}`, { today }), c = majorAnswer(`How do I register a company${whereOf(m)}?`, { today });
       return (!!a && a.license.id === m.id && a.sources.every(s => countryOfQuote.get(s.quote) === m.country) && !/company (registration|incorporation)/i.test(a.text.en.split("\n")[0])
         && !!z && z.license.id === m.id && (!c || !c.license.id.endsWith("-trademark"))) || m.id; });
+    // 2026-12-09: a patent question was answered "I prepare the application from your business facts" (the library's line
+    // for every licence) and given the job "Prepare the application", and a design patent question got the provisional,
+    // which a design can't use. A patent's answer and its job say the inventor or a registered practitioner writes and
+    // files it (35 U.S.C. 33); a design question gets the design entry.
+    forEvery("patents: no answer or job says Odelia prepares a patent application, and a design never gets the provisional",
+      ["How do I file a patent for my tea cup?", "Do I need a patent?", "Can you file a patent for us?", "Do I need a nonprovisional patent application?", "我想申请专利", "我想給我的茶杯申請專利",
+       "Can you file a design patent for our bottle?", "外观设计专利怎么申请", "外觀設計專利要多少錢"], q => {
+        const a = majorAnswer(q, { today });
+        if (!a) return `${q}: no answer`;
+        const design = /design|外观|外觀/i.test(q), jobs = [a.license, ...MAJOR.filter(m => m.id.includes("patent"))].map(licenseSteps);
+        const prepares = /\bI prepare the application\b|prepares? (?:the|your|a) patent application|Placetta (?:prepares|files)/i.test(a.text.en) || /根据您的企业资料准备申请/.test(a.text.zh)
+          || jobs.some(j => j.steps.some(x => /^Prepare the application/.test(x)));
+        return (!prepares && /I don't (?:draw, )?write or file patent applications/.test(a.text.en) && /我不(?:绘制、不)?撰写/.test(a.text.zh)
+          && (!design || (a.license.id === "us-design-patent" && !/provisional application: it needs no formal claims/.test(a.text.en)))) || `${q}: ${a.license.id}`; });
     forEvery("major license: New Mexico is a US state, Mexico is a country not held", ["Do I need a money transmitter license"], q =>
       (majorAnswer(`${q} in New Mexico?`, { today })?.license.country === "US" && majorAnswer(`${q} in Mexico?`, { today }) === null) || q);
     // Dec 2: Zhejiang's portals could not be read from anywhere; a Hangzhou question got the national rules as if they
@@ -701,6 +717,14 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const p = f.renewsProof!, c = renewalCycle(f.renews?.en), zh = renewalCycle(f.renews?.zh);
       return (!!f.renews?.en && !!f.renews.zh && agencyUrlOk(p.read) && /^https:\/\//.test(p.read) && p.quote.trim().split(/\s+/).length < 25 && /^\d{4}-\d{2}-\d{2}$/.test(p.checked)
         && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
+    // Dec 10: "nothing to sign" was read as "nothing declared", and a filing that states its answers are true passed Autopilot
+    forEvery("declares: a filing with no signature line that states it's true waits for the owner, and its sentences are current at their source", Object.entries(DECLARES), ([id, d]) =>
+      (!!formById(id) && signPath(id) === "tap" && [d.says, d.renews].every(p => agencyUrlOk(p.read) && p.quote.trim().split(/\s+/).length < 25 && !!proofCurrent(p, today))) || id);
+    // Dec 10: a run whose filing Autopilot had sent told its owners one item was waiting, by email and by text
+    forEvery("waiting: a run announces as waiting only cards still up and not Autopilot's", [0, 1, 2, 3, 4, 5, 6, 7], m => {
+      const all = ["a", "b", "c"], approvals = all.filter((_, i) => m & (1 << i)).map((id, i) => ({ id, ...(i % 2 ? { autopilot: { grant: "g" } } : {}) }));
+      const out = stillWaiting({ approvals }, all);
+      return JSON.stringify(out) === JSON.stringify(approvals.filter(a => !("autopilot" in a)).map(a => a.id)) || m; });
     // Dec 7: the day after the sources were re-read, every guide page was re-dated "Updated" today with nothing changed:
     // "Sources checked December 6" had been the same text as the page's own day on the 6th, and was masked with it. A
     // page keeps its day while what it says is the same, whatever day its sources were checked, and states both days truly.
@@ -1157,8 +1181,33 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", undefined], ["Delhi", undefined], ["Riga", undefined], ["Palermo", undefined], ["Odessa", undefined],
           // the afternoon's 17 more (Brno, Sarajevo, Mombasa ...) and the names a US town also goes by, which still wait
           ["Sarajevo Grill, St. Louis, MO", "MO"], ["Brno Bakery, Chicago, IL", "IL"], ["Mombasa Cafe, Seattle, WA", "WA"], ["Novi, MI", "MI"],
-          ["Belgrade", undefined], ["Montevideo", undefined], ["Brisbane", undefined], ["Malmo", undefined]] as [string, string | undefined][],
+          ["Belgrade", undefined], ["Montevideo", undefined], ["Brisbane", undefined], ["Malmo", undefined],
+          // Dec 10's capitals: a business named for one stays at its US address, and a capital a US town goes by waits
+          ["Samarkand Grill, Brooklyn, NY", "NY"], ["Bukhara Restaurant, Houston, TX", "TX"], ["Jaipur Palace, Chicago, IL", "IL"], ["Mogadishu Cafe, Minneapolis, MN", "MN"],
+          ["Havana", undefined], ["Kingston", undefined], ["Nassau", undefined], ["Monrovia", undefined], ["Freetown", undefined]] as [string, string | undefined][],
         ([t, want]) => { const k = worldPlaces(t).country?.code; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
+      // Dec 10: "Reykjavik", "Ulaanbaatar", "Bamako" and 123 more capitals and big cities were planned in the US. The Dec 9
+      // list held the biggest cities of the 70 countries someone had tried, and nothing checked the rest of the 216 the
+      // reader knows by name. Every one reads a city of its own named alone, or names the capital that waits, and why.
+      const CAPITAL_WAITS: Record<string, [capital: string, why: string]> = {
+        AG: ["St. John's", "US towns and Newfoundland's capital"], AI: ["The Valley", "a phrase"], BB: ["Bridgetown", "a town in Ohio"], BM: ["Hamilton", "US towns"],
+        BS: ["Nassau", "a county in New York"], CR: ["San José", "California"], CV: ["Praia", "a word"], DM: ["Roseau", "Minnesota"], DZ: ["Algiers", "a New Orleans neighbourhood"],
+        GD: ["St. George's", "Bermuda's St. George's and US towns"], GY: ["Georgetown", "US towns"], KI: ["Tarawa", "Tarawa Terrace, North Carolina"], KM: ["Moroni", "Utah"],
+        KY: ["George Town", "Penang's capital too"], LR: ["Monrovia", "California"], LV: ["Riga", "New York"], MU: ["Port Louis", "Port-Louis, Guadeloupe, too"], MV: ["Male", "a word"],
+        PA: ["Panama City", "Florida"], SC: ["Victoria", "Texas, and British Columbia's capital"], SL: ["Freetown", "Massachusetts"], SV: ["San Salvador", "an island in the Bahamas too"],
+        VC: ["Kingstown", "North and South Kingstown, Rhode Island"], FK: ["Stanley", "US towns"], IM: ["Douglas", "US towns"], SX: ["Philipsburg", "Montana and Pennsylvania"],
+      };
+      /** read by a name of its own the lists above don't hold: a city-state's name, or a city in CITY_ALIASES */
+      const READ_ALONE: Record<string, string> = { GE: "Tbilisi", LB: "Beirut", CG: "Brazzaville", MC: "Monaco", LU: "Luxembourg", SM: "San Marino", VA: "Vatican City", GI: "Gibraltar", ST: "São Tomé" };
+      forEvery("world: every country the reader knows by name reads a city of its own named alone, or names the capital that waits for its country and why",
+        allCountries().filter(k => k.code !== "US"), k => {
+          const code = k.code === "MO" ? "MAC" : k.code;
+          const own = Object.keys(ABROAD_CITIES[k.code] ?? {}).length > 0 || WORLD_CITIES.some(c => c.country === k.code || c.country === code)
+            || (!!READ_ALONE[k.code] && worldPlaces(READ_ALONE[k.code]).country?.code === k.code && !!farPlace(READ_ALONE[k.code]));
+          const waits = CAPITAL_WAITS[k.code];
+          if (own && waits) return `${k.en}: a city of its own is read, so ${waits[0]} no longer needs to be listed as waiting`;
+          if (waits) return !farPlace(waits[0]) || `${k.en}: ${waits[0]} is read now; take it off the waiting list`;
+          return own || `${k.en}: no city of its own is read named alone, and no capital is listed as waiting for it`; });
       // Dec 9: "Ramen shop in Tokyo" asked for the country on the first screen and in a first text, though "Ramen shop in
       // Osaka" didn't and the plan itself already read Tokyo as Japan: the biggest cities the registry holds (Tokyo, Mexico
       // City, São Paulo, Nairobi, Istanbul) and a neighbourhood with its city ("Kreuzberg, Berlin") started nothing.
@@ -1693,8 +1742,10 @@ forEvery("documents: an employer registration is about staff, the employer ident
         .map((where, i) => [STALLS[i % STALLS.length], where] as const),
       ([what, where]) => {
         const s = rowIds(what, where), shop = rowIds("Tea shop", where), bad = s.filter(x => FIXED_PREMISES.has(x) || BUILT.test(x));
-        return (!bad.length && s.includes("pv-g-temporary-food") && shop.some(x => FIXED_PREMISES.has(x) || BUILT.test(x)) && !shop.includes("pv-g-temporary-food"))
-          || `${what} in ${where}: ${bad.join(" ") || (s.includes("pv-g-temporary-food") ? "a tea shop there keeps none" : "no temporary food step")}`;
+        // the temporary food step is the health office's, or the state's own where the state licenses event vendors (Florida)
+        const temp = (ids: string[]) => ids.some(x => /^pv-g-(?:[a-z]{2}-)?temporary-food$/.test(x));
+        return (!bad.length && temp(s) && shop.some(x => FIXED_PREMISES.has(x) || BUILT.test(x)) && !temp(shop))
+          || `${what} in ${where}: ${bad.join(" ") || (temp(s) ? "a tea shop there keeps none" : "no temporary food step")}`;
       });
   }
   // A Texas food truck was sent to its city's or county's health department, 2026-12-10: since July 1, 2026 the state
@@ -1702,7 +1753,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // Texas Department of State Health Services"). A truck or cart anywhere in Texas gets the state's license, claimed
   // from that page; a truck in another state keeps its local health office's row.
   forEvery("food truck: in Texas a truck or cart gets the state's mobile food vendor license from DSHS, claimed from its page, and no local health permit; elsewhere the local health office stays",
-    ["Austin, TX", "Houston, TX", "Dallas, TX", "San Antonio, TX", "Fort Worth, TX", "El Paso, TX", "Lubbock, TX", "Plano, TX", "Los Angeles, CA", "Denver, CO", "Miami, FL"]
+    ["Austin, TX", "Houston, TX", "Dallas, TX", "San Antonio, TX", "Fort Worth, TX", "El Paso, TX", "Lubbock, TX", "Plano, TX", "Los Angeles, CA", "Denver, CO", "Seattle, WA"]
       .map((where, i) => [["Taco truck", "Coffee cart", "餐车"][i % 3], where] as const),
     ([what, where]) => {
       const apps = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps, tx = where.endsWith(", TX");
@@ -1710,6 +1761,51 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const claimed = !!st && st.level === "state" && /dshs\.texas\.gov/.test(st.source?.url ?? "") && !!st.source?.checked && !(st as { abstain?: unknown }).abstain;
       return (tx ? claimed && !local : !st && !!local) || `${what} in ${where}: ${st ? `state row${claimed ? "" : " (not claimed)"}` : "no state row"}, ${local ? "a local health row" : "no local health row"}`;
     });
+  // Florida's food trucks and market stalls were sent to a county or city health department, 2026-12-10: DBPR's Division
+  // of Hotels and Restaurants licenses them (its mobile food guide: "There are three categories of mobile food vehicles
+  // licensed by the division"; section 509.102 bars a city or county from requiring its own license or permit for one;
+  // its temporary event guide: licenses "issued by the division to the participants for the duration of the event").
+  // In Florida a truck or cart gets the state's mobile food license and a food stall the state's event license, each
+  // claimed from DBPR's page, with no local health row; in other states both keep the local health office's row.
+  {
+    const FL = ["Miami, FL", "Orlando, FL", "Tampa, FL", "Jacksonville, FL", "Gainesville, FL", "Tallahassee, FL"], ELSE = ["Atlanta, GA", "Seattle, WA", "Chicago, IL"];
+    const claimedBy = (a: { level?: string; source?: { url?: string; checked?: string } } | undefined) =>
+      !!a && a.level === "state" && /myfloridalicense\.com/.test(a.source?.url ?? "") && !!a.source?.checked && !(a as { abstain?: unknown }).abstain;
+    forEvery("food truck and stall: in Florida a truck or cart gets DBPR's mobile food vehicle license and a market food stall DBPR's temporary event license, claimed from its pages, and no local health permit; elsewhere the local health office stays",
+      [...FL, ...ELSE].flatMap((where, i) => [[["Taco truck", "Hot dog cart", "餐车"][i % 3], where], [["Tea stall at the farmers market", "Lemonade stand at the county fair", "Food booth at the festival"][i % 3], where]] as const),
+      ([what, where]) => {
+        const apps = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps, fl = where.endsWith(", FL");
+        const truck = /truck|cart|餐车/.test(what), stateId = truck ? "pv-g-fl-mobile-food" : "pv-g-fl-temporary-food", localId = truck ? "pv-g-mobile-food" : "pv-g-temporary-food";
+        const st = apps.find(a => a.id === stateId), local = apps.find(a => a.id === localId);
+        return (fl ? claimedBy(st) && !local : !st && !!local) || `${what} in ${where}: ${st ? `state row${claimedBy(st) ? "" : " (not claimed)"}` : "no state row"}, ${local ? "a local health row" : "no local health row"}`;
+      });
+  }
+  // A truck or a market stall was told to ask "the Wichita health department", 2026-12-10, in 17 states whose food places
+  // the state itself permits (the plan's own food permit is a state agency's): its row now asks that agency, as the food
+  // place's plan review already did, except in a city the permit's own text gives its own program (Anchorage). And New
+  // Hampshire's meals and rentals tax license, a tax license, was read as the food permit: a restaurant's plan review
+  // asked the Department of Revenue Administration, and a truck lost the meals tax license.
+  {
+    const STATE_FOOD: [string, RegExp][] = [["Wilmington, DE", /^Delaware Division of Public Health/], ["Honolulu, HI", /^Hawaii Department of Health/], ["Des Moines, IA", /^Iowa Department of Inspections/],
+      ["Wichita, KS", /^Kansas Department of Agriculture/], ["Billings, MT", /^Montana Department of Public Health/], ["Manchester, NH", /^New Hampshire Department of Health and Human Services/],
+      ["Oklahoma City, OK", /^Oklahoma State Department of Health/], ["Providence, RI", /^Rhode Island Department of Health/], ["Sioux Falls, SD", /^South Dakota Department of Health/],
+      ["Burlington, VT", /^Vermont Department of Health/], ["Cheyenne, WY", /^Wyoming Department of Agriculture/], ["Columbia, SC", /^South Carolina Department of Agriculture/],
+      ["New Orleans, LA", /^Louisiana Department of Health/], ["Jackson, MS", /^Mississippi State Department of Health/], ["Little Rock, AR", /^Arkansas Department of Health/],
+      ["Portland, ME", /^Maine Center for Disease Control/], ["Anchorage, AK", /^the Anchorage health department/], ["Atlanta, GA", /^Fulton County Board of Health/]];
+    forEvery("food truck and stall: where the state permits food places itself, a truck's and a food stall's permit row asks that state agency, never a city or county health department; Anchorage, which runs its own program, and a county-run place keep the local office",
+      STATE_FOOD.flatMap(([where, agency], i) => [["Taco truck", where, agency], [["Tea stall at the farmers market", "Food booth at the festival"][i % 2], where, agency]] as const),
+      ([what, where, agency]) => {
+        const a = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.find(x => x.id === (/truck/.test(what) ? "pv-g-mobile-food" : "pv-g-temporary-food"));
+        return (!!a && agency.test(a.agency?.en ?? "") && /confirm with/.test(a.name.en)) || `${what} in ${where}: ${a ? `asks ${a.agency?.en}` : "no permit row"}`;
+      });
+    forEvery("New Hampshire's meals and rentals tax license is a tax license, not the food permit: a restaurant's plan review asks the Food Protection Section, and a truck keeps the meals tax license",
+      [["Restaurant", "Manchester, NH"], ["Bakery cafe", "Concord, NH"], ["Taco truck", "Manchester, NH"], ["Coffee cart", "Nashua, NH"]] as const,
+      ([what, where]) => {
+        const apps = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps, review = apps.find(x => x.id === "pv-g-plan-review");
+        const ok = /truck|cart/.test(what) ? apps.some(x => x.id === "pv-nh-dra-meals") : !!review && /Food Protection Section/.test(review.agency?.en ?? "");
+        return ok || `${what} in ${where}: ${/truck|cart/.test(what) ? "no meals tax license" : `plan review asks ${review?.agency?.en ?? "no one"}`}`;
+      });
+  }
   // Austin's pre-opening inspection is its fixed food establishment program's: a truck, a cart and a home baker don't get it
   forEvery("food truck: Austin's pre-opening inspection, a fixed food establishment's, is in a restaurant's plan and in no truck's, cart's, stall's or home baker's",
     ["Restaurant", "Food truck selling tacos", "Coffee cart", "Tea stall at the farmers market", "Home bakery"], what => {

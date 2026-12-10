@@ -56,7 +56,7 @@ async function translate(lang: string, batch: [string, string][]): Promise<Recor
     role: "translate", research: false, beta: null, publicOnly: true,
   }, model, null, fetch);
   if (!r.ok) { console.error("i18n: model", r.model, r.status); return {}; }
-  const got = readAnswer(messageText(r.data), batch);
+  const got = readAnswer(messageText(r.data), batch, lang);
   const rows = Object.entries(got).map(([key, text]) => ({ lang, key, src: SOURCE.get(key)!, text, model: r.model }));
   if (rows.length) { const { error } = await admin.from("ui_translations").upsert(rows, { onConflict: "lang,key" }); if (error) console.error("i18n: keep", error.message); }
   return got;

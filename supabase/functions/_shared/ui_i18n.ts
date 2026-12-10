@@ -22,6 +22,7 @@ export function translateRequest(lang: string, batch: [string, string][]): { sys
   const name = UI_LANGS[lang];
   const system = [
     `You translate the user interface of Placetta, a compliance product that gets businesses their licenses, permits and filings with government agencies. Translate every value into ${name}.`,
+    `Write every value in ${name} only, in its own script. Place names (Chinese cities and provinces included) are written the way ${name} writes them, never in Chinese characters${lang === "ja-JP" ? " unless Japanese writes them so" : ""}.`,
     "These are buttons, menu items, labels, headings, short notes and sentences on screen. Write what a native product writer for that market would put there: short, plain, natural, polite and professional, the way the best local apps and government portals word it. Buttons and menu items stay short (a verb or a noun, as that language's apps do).",
     "Use the standard legal and government terms of that language for licenses, permits, filings, agencies, fees and renewals.",
     "Placeholders like {0}, {1} stand for a number, a date or a name: keep every one exactly as written, once each, placed where that language's grammar needs it.",
@@ -34,11 +35,25 @@ export function translateRequest(lang: string, batch: [string, string][]): { sys
 
 const slots = (s: string) => (s.match(/\{\d+\}/g) ?? []).sort().join(",");
 
+/** The script each language is written in, where it isn't the Latin alphabet: a translation into one of these with
+ *  letters but none of its script is in another language (on 2026-12-09, 57 Arabic translations came back in Chinese). */
+const SCRIPT: Record<string, RegExp> = {
+  ar: /[\u0600-\u06FF]/, am: /[\u1200-\u137F]/, bn: /[\u0980-\u09FF]/, bho: /[\u0900-\u097F]/, gu: /[\u0A80-\u0AFF]/,
+  "hi-IN": /[\u0900-\u097F]/, mr: /[\u0900-\u097F]/, "ja-JP": /[\u3040-\u30FF\u4E00-\u9FFF]/, kn: /[\u0C80-\u0CFF]/,
+  "ko-KR": /[\uAC00-\uD7AF\u1100-\u11FF]/, ml: /[\u0D00-\u0D7F]/, ru: /[\u0400-\u04FF]/, ta: /[\u0B80-\u0BFF]/,
+  te: /[\u0C00-\u0C7F]/, th: /[\u0E00-\u0E7F]/,
+};
+const HAN = /[\u4E00-\u9FFF]/;
+
 /** A translation is kept only when it is a string, isn't empty or far too long, has exactly the source's placeholders,
- *  and carries no markup or quoting the model added. */
-export function acceptable(src: string, out: unknown): out is string {
+ *  carries no markup or quoting the model added, and is written in the language's own script: no Chinese characters
+ *  the English didn't have (Japanese aside), and for a language with its own script, some of it unless the value is
+ *  the source kept as it is (a name). */
+export function acceptable(src: string, out: unknown, lang?: string): out is string {
   if (typeof out !== "string") return false;
   const t = out.trim();
+  if (lang && lang !== "ja-JP" && HAN.test(t) && !HAN.test(src)) return false;
+  if (lang && SCRIPT[lang] && t !== src.trim() && /\p{L}/u.test(t) && !SCRIPT[lang].test(t)) return false;
   if (!t || t.length > src.length * 4 + 40) return false;
   if (slots(t) !== slots(src)) return false;
   if (/[<>]/.test(t) && !/[<>]/.test(src)) return false;
@@ -47,13 +62,13 @@ export function acceptable(src: string, out: unknown): out is string {
 }
 
 /** The model's answer as key to translation, each checked against its source; anything else is dropped. */
-export function readAnswer(text: string, batch: [string, string][]): Record<string, string> {
+export function readAnswer(text: string, batch: [string, string][], lang?: string): Record<string, string> {
   const at = text.indexOf("{"), end = text.lastIndexOf("}");
   if (at < 0 || end <= at) return {};
   let got: Record<string, unknown>;
   try { got = JSON.parse(text.slice(at, end + 1)); } catch { return {}; }
   const out: Record<string, string> = {};
-  for (const [k, src] of batch) if (acceptable(src, got[k])) out[k] = (got[k] as string).trim();
+  for (const [k, src] of batch) if (acceptable(src, got[k], lang)) out[k] = (got[k] as string).trim();
   return out;
 }
 

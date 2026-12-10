@@ -29,7 +29,11 @@ ok(translated.length === 32 && translated.every(c => serverLangs.includes(c)) &&
 /* ------------------------------ the catalog ------------------------------ */
 const cat = buildCatalog(ROOT), texts = new Set(cat.s.map(x => x[1]));
 ok(cat.n > 5000, `the catalog holds the screens' English (${cat.n} templates)`);
-for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", "License report", "Choose a language", "Search languages", "{0} of {1} approved", "Not tied to a location", "Settings", "Get my plan", "Ask Odelia about permits and licenses"])
+for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", "License report", "Choose a language", "Search languages", "{0} of {1} approved", "Not tied to a location", "Settings", "Get my plan", "Ask Odelia about permits and licenses",
+  // the filings' own words, which every guide page shows (src/forms: names, agencies, renewals, times)
+  "Statement of Information (California LLC)", "California Franchise Tax Board", "Does not expire.", "Often issued the same day.",
+  // a guide's questions written as plain sentences in its builder, and a sentence a link cuts after its ";"
+  "How much do the permits cost to open {0} {1} in {2}?", "Sources checked {0}"])
   ok(texts.has(t), `the catalog has "${t}"`);
 ok(JSON.stringify(templatesOf('${n} answer${n === 1 ? "" : "s"} needed from you', "`")) === JSON.stringify(["{0} answer needed from you", "{0} answers needed from you"]), "a plural becomes one template per form");
 ok(JSON.stringify(templatesOf("Renews ${day(x, \"en\")}", "`")) === JSON.stringify(["Renews {0}"]), "a value becomes a numbered slot");
@@ -143,6 +147,9 @@ const overlaps = p => p.evaluate(() => {
   ok(p.asked > 0 && p.asked <= 2000, `it asked the server only for catalog templates (${p.asked})`);
   ok((await p.locator(".pl-locale-btn").innerText()).replace(/\s+/g, " ").trim() === "Español Latinoamérica", "the picker shows the language in its own words");
   ok(await p.evaluate(() => [PlacettaLocale.translate("Dec 9, 2026"), PlacettaLocale.translate("December 2026"), PlacettaLocale.translate("Sat")].every(x => x && !/Dec|Sat/.test(x))), "dates and days are written as the language writes them", await p.evaluate(() => [PlacettaLocale.translate("Dec 9, 2026"), PlacettaLocale.translate("December 2026"), PlacettaLocale.translate("Sat")]));
+  await p.evaluate(() => PlacettaLocale.translate("“Placetta got it done in 2 weeks instead of 4 months.”")); await p.waitForTimeout(1500);
+  const quoted = await p.evaluate(() => PlacettaLocale.translate("“Placetta got it done in 2 weeks instead of 4 months.”"));
+  ok(/^“\[es-419\].*”$/.test(quoted || ""), "a quotation in “ ” is translated inside its own marks", quoted);
   ok(await p.locator("#fask").evaluate(e => e.value === ""), "what a person types is never touched");
   await p.locator("#fask").fill("Need a permit");
   await settle(p);
@@ -192,16 +199,21 @@ const overlaps = p => p.evaluate(() => {
 // 3. every page: the website's other pages and a guide load the translator and show the picker at their foot
 for (const path of ["about.html", "help/index.html", "customers.html", "privacy.html", "guides/irvine/index.html"]) {
   if (!existsSync(join(dir, path)) && !existsSync(join(ROOT, "site", path))) { console.log(`skip ${path} (not built here)`); continue; }
-  for (const code of ["ja-JP", "ar"]) {
-    const p = await page(1280, 900);
+  for (const [code, w] of [["ja-JP", 1280], ["ar", 1280], ["ar", 375]]) {
+    const p = await page(w, 900);
     await p.goto(BASE + "/index.html"); await p.evaluate(c => { localStorage.setItem("placetta-speak", c); localStorage.setItem("placetta-lang", "en"); }, code);
     await p.goto(BASE + "/" + path); await p.waitForTimeout(1600);
     const v = await visible(p), ov = await overlaps(p);
     const st = await p.evaluate(() => ({ picker: !!document.querySelector(".pl-locale-btn"), lang: document.documentElement.lang, dir: document.documentElement.dir, sideways: document.documentElement.scrollWidth > innerWidth + 1 }));
     ok(st.picker, `${path}: the language picker is on the page`);
-    ok(st.lang === code && st.dir === (code === "ar" ? "rtl" : "ltr") && !st.sideways, `${path} in ${code}: the page's language and direction, nothing sideways`, st);
+    ok(st.lang === code && st.dir === (code === "ar" ? "rtl" : "ltr") && !st.sideways, `${path} in ${code} at ${w}: the page's language and direction, nothing sideways`, st);
     ok(v.marked > 3 && v.marked / (v.marked + v.english) > 0.6, `${path} in ${code}: translated (${v.marked} of ${v.marked + v.english})`, v);
-    if (code === "ar") ok(ov.n <= 2, `${path} in Arabic: no text drawn over other text (${ov.n})`, ov);
+    if (code === "ar") ok(ov.n <= 2, `${path} in Arabic at ${w}: no text drawn over other text (${ov.n})`, ov);
+    // arrows point the way the line reads: an arrow icon is turned, a text arrow in translated words is turned
+    if (code === "ar") {
+      const ar = await p.evaluate(() => { const s = [...document.querySelectorAll("svg")].filter(x => x.querySelector('path[d="M15 18l-6-6 6-6"],path[d="M5 12h14M13 6l6 6-6 6"],path[d="M4 10h11m-4-4 4 4-4 4"]')); return { n: s.length, turned: s.filter(x => getComputedStyle(x).scale === "-1 1").length, text: window.PlacettaLocale && PlacettaLocale.translate("Start here →") }; });
+      ok(ar.n === ar.turned, `${path} in Arabic: its ${ar.n} arrow icons point right to left`, ar);
+    }
     ok(!p.errors.length, `${path} in ${code}: no error`, p.errors);
     await p.context().close();
   }

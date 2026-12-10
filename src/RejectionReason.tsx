@@ -5,7 +5,8 @@ import { rejectionReasonOf, SIMPLE } from "./pricing";
 
 /* Outcome pricing (src/pricing.ts OUTCOME_RULE, migration 20261105091200): when an agency rejects a filing, the owner
    sees the reason the Placetta team marked, what it means for the license price, and one tap to dispute it. A dispute
-   goes to the team; if they agree it was Placetta's mistake, anything paid is refunded. */
+   goes to the team; if they agree it was Placetta's mistake, anything paid is refunded and an agency fee the mistake cost is
+   paid back (the Terms, "Charged on the agency's decision", 2026-12-09). */
 export function RejectionReason({ filing }: { filing: api.Filing }) {
   const { lang, cloud } = useApp();
   const zh = lang === "zh";
@@ -40,7 +41,7 @@ export function RejectionReason({ filing }: { filing: api.Filing }) {
       <p>{zh ? why.label.zh : why.label.en}</p>
       {r.note && <p className="quiet">{r.note}</p>}
       {price && <p className="note">{why.ours
-        ? (zh ? "这是我们的失误，您无需为这项执照付费；已付的费用会全额退还。机构规费按机构自身规定处理。" : "That was a mistake on our side, so you pay nothing for this license, and anything paid for it is refunded. Agency fees follow the agency's own rules.")
+        ? (zh ? "这是我们的失误，您无需为这项执照付费；已付的费用会全额退还。如机构不退还规费，或更正后重新提交时再次收费，这笔规费也由我们赔付给您，不折算为抵用额。" : "That was a mistake on our side, so you pay nothing for this license, and anything paid for it is refunded. If the agency keeps its fee or charges it again when the corrected filing goes back in, we pay you that back too, in money, not credit.")
         : (zh ? "这不是快哉的失误，因此按这项执照的价格收费，与获批时相同。如您认为原因不对，可以提出异议。" : `That wasn't a mistake on our side, so the license price is charged, the same as an approval (from $${SIMPLE.licenseOnApprovalUsd}). If the reason isn't right, dispute it.`)}</p>}
       {open
         ? <p className="quiet" role="status">{zh ? "您已提出异议，快哉团队正在核对。" : "You disputed this. Placetta's team is looking at it."}</p>

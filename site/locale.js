@@ -161,6 +161,8 @@
       out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var ek = exact.get(norm(v)); return ek && dict[ek] ? dict[ek] : (dateIn(norm(v)) || v); }));
       break;
     }
+    // a quotation as the page sets it (a customer's words in “ ”): the words inside, in the page's own marks
+    if (out == null) { var q = /^([“"«「‘])([\s\S]+?)([”"»」’])$/.exec(n); if (q) { var inner = translate(q[2]); if (inner != null) out = q[1] + inner + q[3]; } }
     cache.set(n, out);
     return out;
   }
@@ -248,7 +250,14 @@
   }
 
   /* the picker's look, here so it's the same on every page that shows it (the landing's footer, every other page's) */
+  /* Arrows point the way a line is read: in Arabic, Hebrew, Persian and Urdu "back" points right and "next" left. The
+     text arrows in translated words turn here; the icons by their drawing, in BASE_CSS below (RTLCSS mirrors a
+     stylesheet, not an SVG). */
+  function turnArrows(t) { return /[←→]/.test(t) ? t.replace(/[←→]/g, function (a) { return a === "→" ? "←" : "→"; }) : t; }
+  var ARROWS = ["M15 18l-6-6 6-6", "M9 18l6-6-6-6", "M9 5l7 7-7 7", "M15 5l-7 7 7 7", "M4 10h11m-4-4 4 4-4 4", "M5 12h14M13 6l6 6-6 6",
+    "M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3", "M4 9h10.5a5.5 5.5 0 0 1 0 11H11"];
   var BASE_CSS = [
+    "html[dir=rtl] svg:has(" + ARROWS.map(function (d) { return 'path[d="' + d + '"]'; }).join(",") + "){scale:-1 1}",
     "html.pl-rtl-wait body{opacity:0!important}",
     ".pl-locale{position:relative;font-family:inherit}",
     ".pl-locale-btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 16px;border:0;border-radius:999px;background:var(--card,#EDEFF3);color:var(--ink,#0F1B33);font:inherit;font-size:15px;line-height:1;cursor:pointer;transition:background .15s}",
@@ -289,6 +298,7 @@
     if (!/[A-Za-z]{2}/.test(now)) return;
     var out = translate(now);
     if (out == null) { if (rtlOn) keepLtr(node); return; }
+    if (rtlOn) out = turnArrows(out);
     var lead = now.match(/^\s*/)[0], trail = now.match(/\s*$/)[0], text = lead + out + trail;
     if (text === now) return;
     texts.push([node, now, text]); mine.set(node, text); node.data = text;

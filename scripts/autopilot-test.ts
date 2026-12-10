@@ -3,7 +3,7 @@
 // stand-ins, revoking, and the weekly summary. Run from scripts/agent-test.ts.
 import { autopilotCheck, autopilotPlan, defaultScope, grantState, markAutopilot, ownerTouches, putGrant, revokeGrant, type AutopilotGrant } from "../src/autopilot";
 import { autofile, autofileAll, dbWhy, type AutofileIO, type AutofileRow } from "../src/autopilotFile";
-import { signPath, signRule } from "../src/forms/esign";
+import { DECLARE_WHY, signPath, signRule } from "../src/forms/esign";
 import { controlsBrief, runMode, setAutonomy, withControls, AUTONOMY, DIAL, handsOff } from "../src/autonomy";
 import { weekDone, weekDoneUpdate, weekLines } from "../src/weekDone";
 import { formById } from "../src/forms/registry";
@@ -52,6 +52,13 @@ export async function autopilotTests(ok: Ok, eq: Eq) {
   ok(!signRule("ca-edd-de1").eSignOk && signRule("ca-edd-de1").attest === "sworn", "EDD's DE 1: wet, and sworn per its own research");
   eq(signPath("sj-sign", { "sj-sign": "https://example.gov/plain" }), "adopted", "only a form someone read and cited as plain takes the adopted signature without a tap");
   eq(signPath("sj-building-ti", { "x": "y" }), "tap", "a sworn form is never plain, whatever else is listed");
+  // 2026-12-10: read on eCFR and the Comptroller's page that day. Until then both passed as "nothing to sign"
+  for (const id of ["fda-ffr", "tx-franchise"]) {
+    const off = formById(id)!, a: Application = { ...seller(), id: "r-" + id, official: id, name: off.title, agency: off.agency, renewalOf: "last" };
+    const g = grant({ scope: { stores: ["business"], agencies: [off.agency.en], forms: [id] } }), w = ws([a], g), c = autopilotCheck(w, w.approvals[0], { now: NOW });
+    ok(signPath(id) === "tap" && !c.ok && !c.passed.includes("signature") && c.needs.some(n => n.kind === "law" && n.why === DECLARE_WHY), `${id}: no signature line, but the business states it's true, so the owner approves it`, c.needs);
+    ok(!c.needs.some(n => /Check how it's renewed/.test(n.why.en)), `${id}: and they aren't sent to find out how it's renewed: it's the same form`);
+  }
 
   console.log("\n# Autopilot: every check, and why a filing waits");
   const w0 = ws([seller()]);

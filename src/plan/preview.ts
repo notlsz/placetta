@@ -218,7 +218,14 @@ const FOOD_PERMIT_NAME: Record<string, [string, string]> = {
  *  MFVs had to get licenses from local health departments for each local jurisdiction they operated in", that "A food
  *  vending vehicle is not a stand or a booth", and lists the fees by type. */
 const SRC_TX_MFV = { label: "dshs.texas.gov", url: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors", quote: "Beginning July 1, 2026, all MFVs must be licensed with the Texas Department of State Health Services", checked: "2026-12-08" };
-export const GENERIC_SOURCES = [SRC_DOL, SRC_SBA, SRC_CA_PLAN, SRC_CA_LOCAL, SRC_LAC_BUILDING, SRC_TX_MFV];
+/** Florida licenses food trucks, carts and event vendors itself: DBPR's Division of Hotels and Restaurants, whose pages
+ *  refuse this session's shell, read through WebFetch (the mobile food guide on 2026-12-08, the temporary event guide on
+ *  2026-12-09). Section 509.102, Florida Statutes, preempts to the state the "licenses, registrations, permits, and fees"
+ *  of mobile food dispensing vehicles, so a city or county may not require its own license or permit for one. */
+const SRC_FL_MOBILE = { label: "myfloridalicense.com", url: "https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobilefood-guide/", quote: "There are three categories of mobile food vehicles licensed by the division", checked: "2026-12-08" };
+const SRC_FL_EVENT = { label: "myfloridalicense.com", url: "https://www2.myfloridalicense.com/hotels-restaurants/licensing/temporaryevent-guide/", quote: "Temporary event licenses are food service licenses issued by the division to the participants for the duration of the event.", checked: "2026-12-09" };
+const FL_HR = B("Florida DBPR, Division of Hotels and Restaurants", "佛罗里达州商业与职业管理部酒店餐饮处");
+export const GENERIC_SOURCES = [SRC_DOL, SRC_SBA, SRC_CA_PLAN, SRC_CA_LOCAL, SRC_LAC_BUILDING, SRC_TX_MFV, SRC_FL_MOBILE, SRC_FL_EVENT];
 // the state's own pages on food made in a home kitchen (read Dec 9): Texas DSHS's cottage food page, and CDPH's, which
 // sends each cottage food operation to its local environmental health department
 const SRC_TX_COTTAGE = { label: "dshs.texas.gov", url: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/texas-cottage-food-production" };
@@ -391,11 +398,12 @@ function roleOf(f: OfficialForm | null, a: Application): Role {
   if (/building permit|tenant improvement|finish-out|build-out/.test(k)) return "building";
   // the permit that lets a food place open: a food form (or one only restaurants file) that issues a permit or licence,
   // not a course, a plan review, a sign or the building. Chicago's business licence is its food licence. Boston's common
-  // victualler licence comes before the health permit, so it isn't the permit itself.
+  // victualler licence comes before the health permit, so it isn't the permit itself. A tax license only restaurants
+  // need (New Hampshire's meals and rentals tax license, from its Department of Revenue Administration) isn't either.
   // a general business license a county or city issues to restaurants among others (unincorporated Los Angeles County's)
   if (/business (tax|license|licence|registration|certificate)/.test(k) && !/food/.test(k) && (a.level === "city" || a.level === "county")) return "license";
   const foodForm = f ? !!f.needs?.food || f.id === "chi-license" || (f.level !== "federal" && f.segments.includes("restaurant") && !f.segments.includes("seller") && !f.segments.includes("warehouse")) : /food/.test(a.id);
-  if (foodForm && /permit|licen|approval|dealer|food business registration/.test(k) && !/manager|handler|protection certificate|pre-opening|\bplan\b|\bsign|occupancy|publication|building|fire|hazard|insurance|assembly|formula|premises|victualler|wine|liquor|alcohol|beer|community board|cleanliness/.test(k)) return "food";
+  if (foodForm && /permit|licen|approval|dealer|food business registration/.test(k) && !/manager|handler|protection certificate|pre-opening|\bplan\b|\bsign|occupancy|publication|building|fire|hazard|insurance|assembly|formula|premises|victualler|wine|liquor|alcohol|beer|community board|cleanliness|\btax\b/.test(k)) return "food";
   if (/business (tax|license|licence|registration|certificate)|certificate of use|commercial activity|occupational tax|municipal (trade )?licen[cs]e|trade licen[cs]e/.test(k) && (a.level === "city" || a.level === "county")) return "license";   // a county licenses businesses in its unincorporated towns; Riyadh's Balady and Doha's municipality license the premises
   return "other";
 }
@@ -617,7 +625,13 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // California's plan approval rule is statewide, so the step is certain and only the county is named; elsewhere,
     // where the library has no plan review for the place, the row says whom Odelia confirms it with
     // the state's own food permit, where the library holds it (Delaware's, Iowa's): who reviews the plans too
-    const stateFood = rows.find(r => r.f && r.f.level === "state" && roleOf(r.f, r.a) === "food")?.a;
+    const stateFoodRow = rows.find(r => r.f && r.f.level === "state" && roleOf(r.f, r.a) === "food"), stateFood = stateFoodRow?.a;
+    // the same office for a truck's or a stall's permit, which replaces the food place's own (Kansas's Department of
+    // Agriculture, Rhode Island's Department of Health): never a city or county health department that may not exist
+    // ("the Wichita health department"), unless the state permit's own text says this city runs its own program (DEC's:
+    // "In Anchorage, the Anchorage Health Department's food safety program applies instead")
+    const cityOwn = (how: string) => !!city && new RegExp(`\\b${city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(how);
+    const stateFoodOffice = stateFood && !cityOwn(stateFoodRow?.f?.how?.en ?? "") ? stateFood : undefined;
     if (foodPlace && buildout && !local && !roles().has("plan")) rows.push({ order: ORDER.plan, f: null, a: generic(code === "CA" && named ? {
       id: "plan-review", level: healthLevel, name: B("Food facility plan check", "食品设施图纸审查"), agency: health, source: SRC_CA_PLAN,
       plain: B("California requires the health department's approval of your plans before any construction starts.", "加州要求在任何施工开始前取得卫生部门对图纸的批准。"),
@@ -655,6 +669,18 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
         est: B("Issued after the pre-licensing inspection; good for a year from it", "发证前检查通过后发放；自检查之日起有效一年"),
         plain: B("Since July 1, 2026, every food truck and cart in Texas is licensed by the state health department, once, instead of by each city's or county's. Apply on DSHS's Online Licensing Services. The city's fire, location and zoning rules still apply.", "自 2026 年 7 月 1 日起，德州所有餐车和食品推车统一由州卫生部门发证一次，不再由各市或县分别发证。在州卫生服务部的在线执照系统申请。所在城市的消防、经营地点和分区规定仍然适用。"),
       }, today) });
+      // Florida: DBPR's Division of Hotels and Restaurants licenses trucks and carts, and section 509.102 bars a city or
+      // county from requiring its own license or permit for one (SRC_FL_MOBILE)
+      else if (code === "FL") rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "fl-mobile-food", level: "state", name: B("Mobile food vehicle license (Florida DBPR)", "流动食品车辆执照（佛罗里达州商业与职业管理部）"), agency: FL_HR, source: SRC_FL_MOBILE,
+        feeNote: B("Set by the county and the date of application; paid when applying.", "按所在县和申请日期计算；申请时缴纳。"),
+        plain: B("Florida's Division of Hotels and Restaurants licenses food trucks and carts (as a mobile food dispensing vehicle or a hot dog cart), and state law bars a city or county from requiring its own license or permit for one (section 509.102, Florida Statutes). A vehicle the division hasn't licensed before, one remodeled or one closed over 18 months needs plan review: apply for both together on DBPR Online, then pass the licensing inspection.", "佛罗里达州由商业与职业管理部酒店餐饮处为餐车和食品推车发证（按流动食品售卖车或热狗推车），州法律禁止市或县另行要求执照或许可（《佛罗里达州法规》第 509.102 条）。该处从未发证的车辆、改装过或停业超过 18 个月的车辆须做图纸审查：在 DBPR Online 一并申请，然后通过发证检查。"),
+      }, today) });
+      else if (stateFoodOffice) rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "mobile-food", level: "state", name: B("Mobile food facility permit (the vehicle, and its commissary)", "流动食品设施许可（车辆及其后勤厨房）"),
+        ask: theAgency(stateFoodOffice.agency), agency: stateFoodOffice.agency, source: { label: host(stateFoodOffice.source.url), url: stateFoodOffice.source.url },
+        plain: B("A food truck or cart is permitted as a vehicle, not a building. Here the state's office permits food places itself, so it is the one to ask; it inspects the vehicle and usually the commissary it works from. Odelia confirms the office and its forms.", "餐车或食品推车按车辆而非建筑发证。此地由州机构直接为餐饮场所发证，因此应向该机构申请；它检查车辆，通常还会检查其后勤厨房。Odelia 会核实办理机构及表格。"),
+      }, today) });
       else rows.push({ order: ORDER.food, f: null, a: generic({
         id: "mobile-food", level: healthLevel, name: B("Mobile food facility permit (the vehicle, and its commissary)", "流动食品设施许可（车辆及其后勤厨房）"), ask: healthAsk, agency: health, source: ask.source,
         plain: B("A food truck or cart is permitted as a vehicle, not a building: the health office inspects it and usually the commissary it works from. Odelia confirms the office and its forms.", "餐车或食品推车按车辆而非建筑发证：卫生部门检查车辆，通常还会检查其后勤厨房。Odelia 会核实办理机构及表格。"),
@@ -665,7 +691,18 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // often permitted for the year. The library has none of those forms yet, so the row names who decides.
     if (stall && foodPlace) {
       for (let k = rows.length - 1; k >= 0; k--) if (["food", "plan"].includes(roleOf(rows[k].f, rows[k].a))) rows.splice(k, 1);
-      rows.push({ order: ORDER.food, f: null, a: generic({
+      // Florida: the state licenses each food vendor at a temporary event, for the event or the year (SRC_FL_EVENT)
+      if (code === "FL") rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "fl-temporary-food", level: "state", name: B("Temporary food service event license (Florida DBPR)", "临时食品服务活动执照（佛罗里达州商业与职业管理部）"), agency: FL_HR, source: SRC_FL_EVENT,
+        feeNote: B("$91 for a 1 to 3 day event, $105 for 4 to 30 days, or $456 for an annual license good for a year.", "1 至 3 天的活动 91 美元，4 至 30 天 105 美元，有效一年的年度执照 456 美元。"),
+        plain: B("In Florida the state's Division of Hotels and Restaurants licenses each food vendor at a market or event, for the event or for the year; the inspector issues it once the stall passes inspection, and the event's sponsor tells the division beforehand. A stall selling only popcorn, prepackaged food or drinks that need no preparation needs none.", "在佛罗里达州，市集或活动上的每个食品摊贩由州酒店餐饮处按活动或按年发证；摊位通过检查后由检查员当场发放，活动主办方须事先通知该处。只卖爆米花、预包装食品或无需加工的饮料的摊位无需此执照。"),
+      }, today) });
+      else if (stateFoodOffice) rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "temporary-food", level: "state", name: B("Temporary food facility permit (for each market or event)", "临时食品设施许可（每个市集或活动）"),
+        ask: theAgency(stateFoodOffice.agency), agency: stateFoodOffice.agency, source: { label: host(stateFoodOffice.source.url), url: stateFoodOffice.source.url },
+        plain: B("A market or event stall is permitted for the event, not as a building. Here the state's office permits food places itself, so it is the one to ask for the temporary food permit, for each event or for the year at a weekly market, often applied for through the organizer. Food not made at the stall comes from a permitted kitchen. Odelia confirms the office and its forms.", "市集或活动摊位按活动而非建筑发证。此地由州机构直接为餐饮场所发证，因此临时食品许可（每场活动一份，每周开放的市集通常按年发放，常经由主办方申请）应向该机构申请。不在摊位现做的食品须来自持证厨房。Odelia 会核实办理机构及表格。"),
+      }, today) });
+      else rows.push({ order: ORDER.food, f: null, a: generic({
         id: "temporary-food", level: healthLevel, name: B("Temporary food facility permit (for each market or event)", "临时食品设施许可（每个市集或活动）"), ask: healthAsk, agency: health, source: ask.source,
         plain: B("A market or event stall is permitted for the event, not as a building: the health office issues a temporary food permit for each event, or for the year at a weekly market, often applied for through the organizer. Food not made at the stall comes from a permitted kitchen. Odelia confirms the office and its forms.", "市集或活动摊位按活动而非建筑发证：卫生部门为每场活动发放临时食品许可，每周开放的市集通常按年发放，常经由主办方申请。不在摊位现做的食品须来自持证厨房。Odelia 会核实办理机构及表格。"),
       }, today) });
