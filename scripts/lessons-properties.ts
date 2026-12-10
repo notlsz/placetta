@@ -16,8 +16,8 @@ import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/gua
 import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
-import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, placesOf, segmentOf } from "../src/forms/registry";
-import { atHome, dealsInFood, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf } from "../src/plan/preview";
+import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, placesOf, segmentOf } from "../src/forms/registry";
+import { atHome, dealsInFood, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
 import { servedOut } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
 import ROUTES from "../src/forms/filingRoutes.json";
@@ -30,11 +30,12 @@ import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/d
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
 import { cycleOf, renewalCycle, nextRenewal, renewalInHand, reportOf, NEVER_RENEWS } from "../src/renewal";
-import { carryForward, oneTime } from "../src/renewCarry";
-import { buildReport } from "../src/report";
+import { carryDocs, carryForward, oneTime } from "../src/renewCarry";
+import { buildReport, partOf as reportPartOf } from "../src/report";
 import { agencyUrlOk } from "../src/security/registry";
 import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
 import { simp } from "../src/zhFold";
+import { smokes } from "../src/forms/sectors";
 import { idNumber, carriesIdentifier } from "../src/guard";
 import { houseCheck } from "../src/autonomy";
 import { asksFromText } from "../src/askParse";
@@ -81,7 +82,7 @@ import { CITIES as WORLD_CITIES, COUNTRIES as WORLD_COUNTRIES, EU_MEMBERS, notHe
 import { VISAS, VISA_SOURCES } from "../src/visas/routes";
 import { catalog, groupDocs, purposeOf, titleOf, versionOf, type CatalogBy } from "../src/docGroups";
 import type { Doc } from "../src/model";
-import type { Application, Approval } from "../src/model";
+import type { Application, Approval, Store } from "../src/model";
 import { B } from "../src/bi";
 import { firstSentence } from "../src/phrase";
 import { chatCommand } from "../src/odeliaMemory/observe";
@@ -89,7 +90,7 @@ import { ledger, stepRow, type FocusStep } from "../src/turn";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 import { proofCurrent } from "../src/plan/ask";
-import { ASSEMBLY_AT } from "../src/plan/seats";
+import { ASSEMBLY_AT, seatsSaid } from "../src/plan/seats";
 import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
@@ -416,6 +417,36 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ([, o, c]) => (o.length === 12 && ["f0", "kind:f0", "new"].every(id => o.some(e => e.id === id)) && Object.keys(c).length === 10) || `${o.length} entries, ${Object.keys(c).length} checks; ${run.stderr.slice(0, 200)}`);
 }
 
+// 2026-12-09 (night): the provisional patent row was written in src/forms/registry.ts, which is built as code, and put
+// Odelia's server function 171 bytes over its deploy line: CI went red on main and nothing deployed for three hours, the
+// fix for a public leak included. The rule ("a new table of forms starts in a file that packs") had been written twice
+// that day and was checked only by a size test that needs deno. The rows written in registry.ts are counted: the count
+// only falls (move rows out to a packed file), and a new form goes in a file on the build's MUST_PACK list.
+{
+  const rows = (readFileSync("src/forms/registry.ts", "utf8").match(/^    id: "/gm) ?? []).length, MOST = 59;
+  forEvery("size: no new form is written in registry.ts, which is built as code; a new row goes in a file that packs", [rows], n =>
+    n <= MOST || `${n} form rows in src/forms/registry.ts, ${MOST} allowed: write the new row in a data file on MUST_PACK (scripts/build-agent.mjs), src/forms/more-us.ts for a federal form`);
+}
+
+// 2026-12-09 (the fixing task's re-read): two sentences were called gone that hadn't left. Macau's page sets "准照有效期："
+// in one element and "自簽發日起為期兩年。" in the next, so the text read with a space the quote doesn't have; French customs
+// answered 200 with its "Portail de secours" where the EORI page stands. The reader's own two functions, on those pages.
+{
+  const filler = "Les services en ligne de la douane restent accessibles depuis cette page pendant l'intervention. ".repeat(25);
+  const cases: [string, string, string, boolean][] = [
+    ["a Chinese sentence a tag splits is the same sentence", "norm", JSON.stringify(["准照有效期：自簽發日起為期兩年。", "備註/申請須知 准照有效期： 自簽發日起為期兩年。 網上預約"]), true],
+    ["a Chinese sentence with other words is not", "norm", JSON.stringify(["准照有效期：自簽發日起為期兩年。", "臨時准照的有效期為六個月， 不可續期；"]), false],
+    ["an English sentence still needs its own words", "norm", JSON.stringify(["The permit is valid for two years.", "The permit is valid for three years."]), false],
+    ["a site's stand-in page while it is down is not a reading", "walled", JSON.stringify("Portail de secours | Portail de secours de la Direction Générale des Douanes et Droits Indirects " + filler), true],
+    ["a real page of that length is a reading", "walled", JSON.stringify("Le numéro EORI " + filler), false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([(m.norm(a[0]) in m.norm(a[1])) if f=='norm' else bool(m.walled(a)) for f,a in d]))"],
+    { input: JSON.stringify(cases.map(c => [c[1], JSON.parse(c[2])])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a Chinese sentence a tag splits is found, and a site's stand-in page while it is down keeps the last reading", cases.map((c, i) => [c[0], c[3], got[i]] as const),
+    ([name, want, out]) => out === want || `${name}: ${out === undefined ? "no output " + py.stderr.slice(0, 200) : out}`);
+}
+
 // 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
 // without the sentence a browser had read there on 2026-12-02, and called it a changed rule: the nightly went red. Every
 // night it also listed seven pages a browser had already read (Hong Kong's travel agent licence, Mississippi's food
@@ -705,6 +736,38 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const got = carryForward(old, f.fields.map(x => line(x, "")), { official: f.id }).fields;
       const bad = f.fields.find((x, i) => { const v = got[i].value, o = x.options ?? []; return o.length <= 8 && o.some(y => /^new\b/i.test(y)) && o.some(y => /^renew/i.test(y)) ? !/^renew/i.test(v) : oneTime(x.label) ? v !== "" : v !== old.fields[i].value; });
       return !bad || `${f.id}: ${bad.label.en}`; });
+    // Dec 9 (bug hunt): the carry-over rule read its words in English and Simplified Chinese only, and missed a check's
+    // amount, a twelve-month tax estimate, a tax return's "initial year" and a bare "Date". A Hong Kong owner's 牌照費用,
+    // 簽署日期 or 營業額, a Spanish "Fecha de solicitud" or "Tarifa", a French "Frais", a Japanese 申請日 and a Korean 수수료
+    // came over from last time; so did a 保險證明, a "Certificado de seguro" or a 検査報告 on the checklist, and a 員工人數 with
+    // no ask to confirm.
+    forEvery("renewal: a figure, fee, date or declaration in any language the owner writes is left open, and what stays true still comes over", [
+      ...["Check enclosed for", "Estimated tax liability for the first twelve months of business", "Initial year of the reporting corporation?", "Date", "DATE", "Amount enclosed", "Money order amount",
+        "牌照費用", "簽署日期", "申請日期", "營業額", "總收入", "簽名", "有效期至", "本人聲明以上資料屬實", "支票金額", "随附支票金额", "开业首 12 个月的预估纳税额", "是否为申报公司首个年度？",
+        "Fecha de solicitud", "Fecha de la firma", "Tarifa de la licencia", "Cuota anual", "Ingresos brutos", "Ventas anuales", "Fecha de vencimiento", "Firma del solicitante", "Declaro que la información es verdadera",
+        "Date de la demande", "Frais de dossier", "Chiffre d'affaires", "Date d'expiration", "Je certifie l'exactitude des informations",
+        "Datum der Unterschrift", "Gebühr", "Umsatz", "Gültig bis",
+        "申請日", "署名", "手数料", "売上高", "有効期限", "신청일", "서명", "수수료", "매출액", "유효기간"].map(l => [l, true] as const),
+      ...["Business name", "Date of incorporation", "Fecha de constitución", "Nombre de la empresa", "Firma (razón social)", "Gründungsdatum", "Firma", "設立年月日", "生年月日", "營業地址", "負責人姓名", "Número de asientos", "Nombre de places assises", "商號名稱", "Contact person for this submission: first and last name"].map(l => [l, false] as const),
+    ], ([l, want]) => oneTime({ en: l, zh: l }) === want || `${l}: ${!want ? "left open" : "carried"}`);
+    forEvery("renewal: a head count in any language waits for the owner's yes, and a dated document is asked for again", [
+      ...["員工人數", "僱員人數", "Número de empleados", "Nombre d'employés", "Anzahl der Mitarbeiter", "従業員数", "직원 수"].map(l => ["count", l] as const),
+      ...["保險證明", "檢查報告", "營業執照", "Certificado de seguro", "Informe de inspección", "Licencia municipal", "Attestation d'assurance", "Versicherungsnachweis", "保険証券", "検査報告書", "보험 증명서"].map(l => ["doc", l] as const),
+    ], ([kind, l]) => {
+      const bi = { en: l, zh: l };
+      if (kind === "count") {
+        const old = { id: "o", name: bi, status: "approved", fields: [{ id: "n", label: bi, value: "8", from: { en: "You told me", zh: "你告诉我的" } }], checklist: [] } as unknown as Application;
+        const got = carryForward(old, [{ id: "n", label: bi, value: "" }]).fields[0];
+        return (got.value === "8" && got.confirm === true) || `${l}: ${JSON.stringify(got)}`;
+      }
+      const old = { id: "o", name: bi, status: "approved", fields: [], checklist: [{ id: "c0", label: bi, state: "done", doc: "d1" }] } as unknown as Application;
+      const got = carryDocs(old, [{ id: "c0", label: bi, state: "missing" }], [{ id: "d1" } as never])[0];
+      return got.state === "missing" || `${l}: carried`;
+    });
+    forEvery("renewal: \"None\" in any language under a one-time line is still the business's answer", ["None", "N/A", "無", "沒有", "没有", "Ninguno", "Ninguna", "No aplica", "Aucun", "Keine", "なし", "없음", "None."], v => {
+      const bi = { en: "License fee paid ($)", zh: "已付执照费（美元）" };
+      const old = { id: "o", name: bi, status: "approved", fields: [{ id: "f", label: bi, value: v }], checklist: [] } as unknown as Application;
+      return carryForward(old, [{ id: "f", label: bi, value: "" }]).fields[0].value === v || `${v}: left open`; });
     forEvery("renewal: one filed or approved for this expiry is in hand, any other isn't", ["filing", "review", "approved", "draft", "needs", "todo", "ready", "waiting"].flatMap(status => [undefined, "requested", "submitted", "accepted", "rejected", "needs_info"].flatMap(st => [-400, -181, -180, -1, 30].map(days => ({ status, st, days })))), ({ status, st, days }) => {
       const E = "2027-06-30", decided = new Date(Date.parse(E) + days * 864e5).toISOString().slice(0, 10);
       const got = renewalInHand([{ id: "r", renewalOf: "x", status, ...(st ? { filed: { status: st, ...(st === "accepted" ? { decided } : {}) } } : {}) }], "x", E);
@@ -947,10 +1010,9 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       // line in a log. A page the committed re-read (scripts/eval/proof-log.json) found gone is either found at its new
       // address before the commit, or named here with its open work in docs/FLOW-RUNS.md. The list only shrinks.
       {
-        // (2026-12-09: the Estate Agents Authority's two rows are here for a day. Its whole site answered 404 behind a
-        // notice, "under system maintenance. Services will be resumed at 04:00pm on 09 Dec 2026"; nothing moved, and the
-        // property below takes them off the list at the first re-read that finds them.)
-        const KNOWN_MOVED = ["tx-msgp", "hk-eaa-company-licence", "hk-eaa-statement-of-particulars"];
+        // (2026-12-09: the Estate Agents Authority's two rows were here for a day while its whole site answered 404 behind
+        // a maintenance notice; the re-read that evening found both at the same address, and they came off.)
+        const KNOWN_MOVED = ["tx-msgp"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
@@ -2004,7 +2066,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("forms: a bar is a drinking place, a food truck a mobile food service and a taco shop a restaurant; a sauce brand and a nail bar are none of them", [
     ["Bar", "722410"], ["Wine bar", "722410"], ["Pub", "722410"], ["Tavern", "722410"], ["Food truck", "722330"], ["Taco truck", "722330"], ["Hot dog cart", "722330"],
     ["Taco shop", "722511"], ["Sushi bar", "722511"], ["Oyster bar", "722511"], ["Bar and grill", "722511"], ["披萨店", "722511"], ["Pizzeria", "722511"],
-    ["BBQ sauce brand", ""], ["Taco seasoning brand", ""], ["火锅底料", ""], ["Nail bar", ""], ["IV hydration bar", ""]] as const, ([w, code]) => {
+    ["BBQ sauce brand", ""], ["Taco seasoning brand", ""], ["火锅底料", ""], ["Nail bar", "812113"], ["IV hydration bar", ""]] as const, ([w, code]) => {
     const got = kindOf(w).naics?.[0] ?? "", drinks = sellsAlcohol(w);
     const pours = code === "722410" ? drinks : /nail|hydration/i.test(w) ? !drinks : true;
     return (got === code && pours) || `${w}: NAICS ${got || "none"}${drinks ? ", sells alcohol" : ", sells no alcohol"}, want ${code || "none"}`;
@@ -2203,6 +2265,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
     });
 }
 
+// 2026-12-09 (bug hunt): the seat count that decides the place of assembly permit was read only in English and Chinese,
+// and only as "N seats" or "seats N": 120席, 80석, 90 asientos, 80 couverts, 80 Sitzplätze, 80 coperti, "a 100-cover
+// restaurant", "Seats: 80", "max occupancy 120", "a 200-person event space" and "banquet hall for 300 guests" read as no
+// count, so a large San Francisco or New York dining room was told the permit only applied "if 50 or more".
+{
+  const SAID: [string, number | undefined][] = [["120席のラーメン店", 120], ["식당 80석", 80], ["좌석 80석 식당", 80], ["Restaurante con 90 asientos", 90], ["Restaurante para 90 comensales", 90], ["Brasserie, 80 couverts", 80],
+    ["Restaurant mit 80 Sitzplätzen", 80], ["Ristorante con 80 coperti", 80], ["Restaurante com 80 assentos", 80], ["a 100-cover restaurant", 100], ["Restaurant. Seats: 80", 80], ["Seating: 80", 80], ["capacity: 150", 150],
+    ["Restaurant, max occupancy 120", 120], ["occupant load of 99", 99], ["a 200-person event space", 200], ["200 capacity venue", 200], ["banquet hall for 300 guests", 300], ["holds 100 people", 100], ["200人宴会厅", 200],
+    ["80 asientos en la terraza", undefined], ["テラス40席", undefined], ["야외 40석", undefined], ["Terrasse 40 Sitzplätze", undefined], ["seating for 4 tables", undefined], ["100 lugares de estacionamiento", undefined],
+    ["Staff of 30 people", undefined], ["catering for 300 guests", undefined], ["a 5-person team", undefined], ["10人团队", undefined], ["出席率80%", undefined]];
+  forEvery("assembly: a count of seats or people is read in Japanese, Korean, Spanish, French, German, Italian and Portuguese, as covers, occupancy or capacity; one of tables, parking, staff or seats outside is not", SAID,
+    ([said, n]) => seatsSaid(said) === n || `"${said}": read ${seatsSaid(said) ?? "no count"}, not ${n ?? "no count"}`);
+  forEvery("assembly: a San Francisco restaurant that says 50 or more seats in any of those shapes gets the permit as a step",
+    ["Restaurante con 90 asientos", "Brasserie, 80 couverts", "Restaurant, max occupancy 120", "a 100-cover restaurant", "Restaurant. Seats: 80"], what => {
+      const p = previewPlan(what, "San Francisco, CA", undefined, { today: "2026-12-09" });
+      return (p.apps.some(x => x.official === "sf-fire-assembly") && !p.also.some(x => x.registry === "sf-fire-assembly")) || `"${what}": the permit stays a condition`;
+    });
+}
+
 // 2026-12-09: a food plant or a food wholesaler was read as the food it handles: "Cookie factory" in Austin got the city's
 // food enterprise permit and a certified food manager, a Boston one the Common Victualler License, "Food distributor" a
 // health permit in Milwaukee, and none of them the state's food manufacturer or wholesale license; on its forms a noodle
@@ -2365,6 +2446,40 @@ forEvery("documents: an employer registration is about staff, the employer ident
     NOT.flatMap(w => CITIES.map(c => [w, c] as const)), ([w, c]) => { const got = tradesIn(w, c); return !got.length || `${w} @ ${c}: ${[...new Set(got)].join(",")}`; });
 }
 
+// 2026-12-09 (bug hunt): the tobacco and trades pushes read their words in English and Simplified Chinese only. A 藥房 or
+// 煙草店 in Hong Kong, a farmacia in Madrid, a 薬局 in Tokyo, a 약국 in Seoul, a tabaquería, a Tabakladen and a 전자담배 매장
+// got no licence for the trade; a "boutique de cigarette électronique" was a cigarette shop, a cigarette boat rental a
+// tobacco seller (src/forms/trades.ts ABROAD, src/forms/sectors.ts smokes)
+{
+  const T: [string, string][] = [["pharmacy", "藥房"], ["pharmacy", "藥局"], ["pharmacy", "Farmacia"], ["pharmacy", "Apotheke"], ["pharmacy", "Pharmacie"], ["pharmacy", "薬局"], ["pharmacy", "약국"],
+    ["childCare", "托兒所"], ["childCare", "幼兒園"], ["childCare", "Guardería"], ["childCare", "Crèche"], ["childCare", "保育園"], ["childCare", "어린이집"], ["childCare", "Escuela infantil"],
+    ["pawn", "當舖"], ["pawn", "Casa de empeño"], ["pawn", "質屋"], ["pawn", "전당포"], ["firearms", "Armería"], ["firearms", "Waffenladen"], ["firearms", "槍店"],
+    ["carDealer", "二手車行"], ["carDealer", "Autohaus"], ["carDealer", "Concesionario de autos"], ["tattoo", "紋身店"], ["tattoo", "Estudio de tatuajes"], ["tattoo", "Tattoostudio"], ["tattoo", "타투샵"],
+    ["realEstate", "地產代理"], ["realEstate", "Inmobiliaria"], ["realEstate", "Agence immobilière"], ["realEstate", "不動産会社"], ["realEstate", "부동산"],
+    ["funeral", "殯儀館"], ["funeral", "Funeraria"], ["funeral", "Pompes funèbres"], ["funeral", "Bestattungsinstitut"], ["funeral", "葬儀社"], ["funeral", "장례식장"],
+    ["mover", "Mudanzas"], ["mover", "Umzugsfirma"], ["mover", "引越し業者"], ["careHome", "養老院"], ["careHome", "Residencia de ancianos"], ["careHome", "Pflegeheim"], ["careHome", "老人ホーム"], ["careHome", "요양원"],
+    ["vet", "獸醫診所"], ["vet", "Clínica veterinaria"], ["vet", "Tierarztpraxis"], ["vet", "動物病院"], ["vet", "동물병원"], ["clinic", "診所"], ["clinic", "Clínica dental"], ["clinic", "Zahnarztpraxis"], ["clinic", "歯科クリニック"], ["clinic", "치과"],
+    ["lodging", "賓館"], ["lodging", "Hostal"], ["lodging", "Gasthaus"], ["lodging", "旅館"], ["lodging", "게스트하우스"], ["massage", "Centro de masajes"], ["massage", "マッサージ店"], ["massage", "마사지샵"],
+    ["travelAgency", "Agencia de viajes"], ["travelAgency", "Reisebüro"], ["travelAgency", "旅行代理店"], ["travelAgency", "여행사"],
+    ["employmentAgency", "職業介紹所"], ["employmentAgency", "Agencia de empleo"], ["employmentAgency", "Personalvermittlung"], ["employmentAgency", "人材紹介会社"], ["employmentAgency", "직업소개소"],
+    ["security", "Empresa de seguridad"], ["security", "Sicherheitsdienst"], ["security", "警備会社"], ["homeCare", "Pflegedienst"], ["homeCare", "訪問介護"]];
+  forEvery("trades abroad: a licensed trade named in Traditional Chinese, Spanish, French, German, Japanese or Korean is that trade, and no other", T, ([k, w]) => {
+    const got = tradesOf(w); return (got.length === 1 && got[0] === k) || `${w}: ${got.join(",") || "nothing"}`; });
+  forEvery("trades abroad: Hong Kong plans its own licence for a 藥房, a 地產代理, a 當舖 or a 托兒所 written in Traditional", [["藥房", "hk-ppb-authorized-seller-of-poisons"], ["地產代理", "hk-eaa-company-licence"], ["當舖", "hk-hkpf-pawnbrokers-licence"], ["托兒所", "hk-swd-child-care-centre"], ["職業介紹所", "hk-employment-agency"]] as const,
+    ([w, id]) => { const ids = previewPlan(w, "Hong Kong").apps.map(a => a.official ?? a.id); return ids.includes(id) || `${w}: ${ids.join(",")}`; });
+  const NOT_T = ["Fábrica de muebles para farmacias", "Escuela de tatuajes", "Software inmobiliario", "Tienda de mascotas", "Großhandel für Apothekenbedarf", "Kita Sushi", "国会議員事務所", "국회의원 사무소", "ペットクリニック"];
+  forEvery("trades abroad: a maker, wholesaler, school or software firm for a trade, or a namesake, in another language is not the trade", NOT_T, w => {
+    const got = tradesOf(w); return !got.length || `${w}: ${got.join(",")}`; });
+  const SM: [string, boolean, boolean][] = [["煙草店", true, false], ["香煙店", true, false], ["電子煙店", false, true], ["Tabaquería", true, false], ["Estanco", true, false], ["Tienda de vapeo", false, true],
+    ["Bureau de tabac", true, false], ["Boutique de cigarette électronique", false, true], ["Tabakladen", true, false], ["E-Zigaretten Shop", false, true], ["Tabaccheria", true, false],
+    ["Tabacaria", true, false], ["タバコ屋", true, false], ["電子タバコ専門店", false, true], ["담배 가게", true, false], ["전자담배 매장", false, true],
+    ["Cigarette boat rentals", false, false], ["Vapor sauna spa", false, false], ["Fábrica de tabaco", false, false], ["Tabak-Großhandel", false, false], ["タバコ工場", false, false]];
+  forEvery("tobacco abroad: a tobacco or vape seller named in Traditional Chinese, Spanish, French, German, Italian, Portuguese, Japanese or Korean sells what its name says; an e-cigarette is a vape in every language, and a cigarette boat or a vapor sauna sells neither", SM, ([w, tob, vape]) => {
+    const g = smokes(w); return (g.tobacco === tob && g.vapes === vape) || `${w}: ${JSON.stringify(g)}`; });
+  forEvery("tobacco abroad: a 煙草店 or a tabaquería in Houston gets Texas's tobacco retailer permit, a 電子煙店 its e-cigarette permit", [["煙草店", "tx-cpa-tobacco-retailer"], ["Tabaquería", "tx-cpa-tobacco-retailer"], ["電子煙店", "tx-cpa-ecig-retailer"], ["Tienda de vapeo", "tx-cpa-ecig-retailer"]] as const,
+    ([w, id]) => { const ids = previewPlan(w, "Houston, TX").apps.map(a => a.official ?? a.id); return ids.includes(id) || `${w}: missing ${id}`; });
+}
+
 // 2026-12-09: a pharmacy, a daycare or a funeral home went on the IRS's SS-4 and the states' forms as a retail store
 // selling "Retail goods", with no NAICS code. Each licensed trade now takes the IRS's own box for it (Other with the
 // activity written beside it where the IRS's list doesn't name it), and a NAICS code where the line says which industry
@@ -2400,7 +2515,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, want]) => { const got = ss4(w, "Brooklyn, NY").find(a => a.official === "ny-dol-100")?.fields.find(x => x.id === "activity")?.value ?? ""; return got === want || `${w}: "${got}"`; });
   forEvery("trade kinds: a food place, a grocery and the look-alikes keep their own kind; a trade sold online is still the trade",
     [["Coffee shop and tattoo studio", "coffee"], ["Pharmacy and grocery", "grocery"], ["Hotel with restaurant", "restaurant"], ["Bakery and daycare", "bakery"], ["Pharmacy software", "retail"],
-     ["Dog daycare", "retail"], ["Plumbing supply store", "retail"], ["Hotel booking app", "retail"], ["Online travel agency", "travelAgency"], ["Smoke shop", "tobacco"], ["Cookie factory", "foodplant"]] as const,
+     ["Dog daycare", "petcare"], ["Plumbing supply store", "retail"], ["Hotel booking app", "retail"], ["Online travel agency", "travelAgency"], ["Smoke shop", "tobacco"], ["Cookie factory", "foodplant"]] as const,
     ([w, key]) => kindOf(w).key === key || `${w}: ${kindOf(w).key}`);
 }
 
@@ -2472,9 +2587,9 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["Brewery bookkeeping", "Bookkeeping", "Brewery"], ["Bakery insurance agency", "Insurance agency", "Bakery"], ["Food truck consulting", "Consulting", "Food truck"],
     ["Auto repair shop accounting", "Accounting firm", "Auto repair shop"], ["Liquor store consulting", "Consulting", "Liquor store"],
     ["药房咨询公司", "咨询公司", "药房"], ["餐厅会计事务所", "会计事务所", "餐厅"], ["Consultoría para restaurantes", "Consultoría", "Restaurante"], ["Apothekenberatung", "Beratung", "Apotheke"]];
-  // California's seller's permit stays where the line names a shop it may sell for (LESSONS 2026-12-09 "a law firm was told
-  // to get a seller's permit"), so it isn't compared
-  const plan = (w: string, where: string) => previewPlan(w, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id).filter(x => x !== "ca-cdtfa").sort().join(" ");
+  // California's seller's permit, and Texas's and New York's sales tax permits, stay where the line names a shop a
+  // consultant may sell for (LESSONS 2026-12-09 "a law firm was told to get a seller's permit"), so they aren't compared
+  const plan = (w: string, where: string) => previewPlan(w, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id).filter(x => !/^(?:ca-cdtfa|tx-ap201|ny-dtf-17)$/.test(x)).sort().join(" ");
   forEvery("served: a firm that serves a pharmacy, a gun shop, a bar, a brewery, a hotel, a salon or a restaurant plans as its service alone, with none of its clients' licences, food or liquor steps, in the US and in London",
     PAIRS.flatMap(p => ["Houston, TX", "Brooklyn, NY", "Los Angeles, CA", "London, UK"].map(where => [...p, where] as const)), ([line, svc, trade, where]) => {
       const a = plan(line, where), b = plan(svc, where);
@@ -2485,6 +2600,165 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["pharmacy" + "a".repeat(200000) + " consulting", null], ["pharmacy" + " ".repeat(200000) + "consulting", "consulting"]] as const, ([w, want]) => {
     const t0 = performance.now(), r = servedOut(w), ms = performance.now() - t0;
     return (r === (want ?? w) && ms < 1000) || `${w.slice(0, 40).trim()}…: read as "${r.slice(0, 40)}", ${Math.round(ms)} ms`; });
+}
+
+// 2026-12-09: a service firm went on every form as a shop. The EIN form's line 16 said Retail and line 17 "Retail goods"
+// for 415 of 420 service plans (a law firm, a nail salon, a CPA, 律师事务所), New York's DOL-100 said "Retail trade", and a
+// marketing agency was read as a grocery ("markets"): a supermarket's NAICS code, 445110, on Texas's, New York's, Illinois's
+// two and Florida's forms and "Groceries" as what it sells on California's. A firm that sells a service is that service
+// (serviceKind, src/plan/prefill.ts), with its industry's 2022 NAICS code only where the line says which.
+{
+  const fields = (w: string, c: string) => prefill(previewPlan(w, c, undefined, { entity: "Sunrise Group LLC", today: "2026-12-09" }).apps,
+    { what: w, where: c, legal: "Sunrise Group LLC", owner: "Ana Lopez", today: "2026-12-09" }).apps.flatMap(a => (a.fields ?? []).map(f => ({ form: a.official ?? a.id, id: f.id, value: f.value ?? "" })));
+  const EIN: [string, string, string][] = [
+    ["Law firm", "Other: Legal services", "Legal services"], ["律师事务所", "Other: Legal services", "Legal services"], ["CPA firm", "Other: Accounting services", "Accounting services"],
+    ["代理记账", "Other: Accounting services", "Accounting services"], ["Management consulting", "Other: Consulting services", "Consulting services"],
+    ["IT consulting", "Other: Software and IT services", "Software development and IT services"], ["Marketing agency", "Other: Marketing and advertising", "Marketing and advertising"],
+    ["Architecture firm", "Other: Architectural services", "Architectural services"], ["Wedding photographer", "Other: Photography", "Photography"],
+    ["House cleaning", "Other: Cleaning services", "Cleaning services"], ["Insurance agency", "Finance & insurance", "Insurance sales"],
+    ["Financial advisor", "Finance & insurance", "Financial planning and investment advice"], ["Translation agency", "Other: Translation services", "Translation and interpretation"],
+    ["补习班", "Other: Educational services", "Instruction and tutoring"], ["Nail salon", "Other: Nail salon", "Nail care"], ["理发店", "Other: Barber shop", "Haircuts"],
+    ["Dry cleaner", "Other: Dry cleaning and laundry", "Dry cleaning and laundry"], ["Pet grooming", "Other: Pet care", "Pet care"], ["Gym", "Other: Fitness and training", "Fitness classes and training"],
+    ["Personal trainer", "Other: Fitness and training", "Fitness classes and training"], ["Auto repair shop", "Other: Automotive repair", "Automotive repair"],
+    ["Phone repair shop", "Other: Electronics repair", "Electronics repair"], ["Wedding planner", "Other: Event planning", "Event planning"], ["Law firm marketing", "Other: Marketing and advertising", "Marketing and advertising"],
+    ["Marketing agency for law firms", "Other: Marketing and advertising", "Marketing and advertising"], ["Pool cleaning service", "Other: Cleaning services", "Cleaning services"]];
+  forEvery("services: a service firm's EIN form says the service it sells (line 16 Other or Finance & insurance, line 17 its service), in English and Chinese, never Retail",
+    EIN, ([w, l16, l17]) => { const f = fields(w, "Houston, TX").filter(x => x.form === "irs-ss4"), a = f.find(x => x.id === "l16")?.value, b = f.find(x => x.id === "l17")?.value;
+      return (a === l16 && b === l17) || `${w}: line 16 "${a}", line 17 "${b}"`; });
+  // 87 FR 69060 (Nov 17, 2022), the 2022 NAICS titles; no code where the line doesn't say which ("Accounting firm" may be a
+  // CPA office or a bookkeeper, a photography studio portrait or commercial, a marketing agency an ad agency or a consultancy)
+  const TITLE: Record<string, string> = { "541110": "Offices of Lawyers", "541211": "Offices of Certified Public Accountants", "541213": "Tax Preparation Services",
+    "541214": "Payroll Services", "541219": "Other Accounting Services", "541310": "Architectural Services", "541330": "Engineering Services", "541511": "Custom Computer Programming Services",
+    "541611": "Administrative Management and General Management Consulting Services", "541612": "Human Resources Consulting Services", "541613": "Marketing Consulting Services",
+    "541810": "Advertising Agencies", "541820": "Public Relations Agencies", "541921": "Photography Studios, Portrait", "541922": "Commercial Photography",
+    "541930": "Translation and Interpretation Services", "524210": "Insurance Agencies and Brokerages", "523940": "Portfolio Management and Investment Advice",
+    "561720": "Janitorial Services", "561740": "Carpet and Upholstery Cleaning Services", "512110": "Motion Picture and Video Production", "713940": "Fitness and Recreational Sports Centers",
+    "811210": "Electronic and Precision Equipment Repair and Maintenance", "811412": "Appliance Repair and Maintenance", "811430": "Footwear and Leather Goods Repair",
+    "812111": "Barber Shops", "812112": "Beauty Salons", "812113": "Nail Salons", "812310": "Coin-Operated Laundries and Drycleaners",
+    "812320": "Drycleaning and Laundry Services (except Coin-Operated)", "812910": "Pet Care (except Veterinary) Services" };
+  forEvery("services: a service firm gets its industry's NAICS code, with its 2022 title, only where the line says which",
+    [["Law firm", "541110"], ["律师事务所", "541110"], ["CPA firm", "541211"], ["Tax preparation", "541213"], ["Payroll services", "541214"], ["Bookkeeping services", "541219"], ["代理记账", "541219"],
+     ["Architecture firm", "541310"], ["Engineering firm", "541330"], ["Software development agency", "541511"], ["Web design studio", "541511"], ["Management consulting", "541611"],
+     ["HR consulting", "541612"], ["Marketing consulting", "541613"], ["Advertising agency", "541810"], ["PR firm", "541820"], ["Wedding photographer", "541921"], ["Portrait studio", "541921"],
+     ["Product photography", "541922"], ["Translation agency", "541930"], ["翻译公司", "541930"], ["Insurance agency", "524210"], ["Financial advisor", "523940"], ["House cleaning", "561720"],
+     ["Janitorial services", "561720"], ["Carpet cleaning", "561740"], ["Video production company", "512110"], ["Gym", "713940"], ["健身房", "713940"], ["Computer repair", "811210"],
+     ["Appliance repair", "811412"], ["Shoe repair", "811430"], ["Barber shop", "812111"], ["Hair salon", "812112"], ["Nail salon", "812113"], ["美甲店", "812113"], ["Laundromat", "812310"],
+     ["自助洗衣店", "812310"], ["Dry cleaner", "812320"], ["洗衣店", "812320"], ["Pet grooming", "812910"], ["Dog daycare", "812910"],
+     ["Accounting firm", ""], ["会计师事务所", ""], ["Marketing agency", ""], ["Photography studio", ""], ["IT consulting", ""], ["Software company", ""], ["Cleaning service", ""],
+     ["Pool cleaning service", ""], ["Tutoring center", ""], ["Auto repair shop", ""], ["Car wash", ""], ["Day spa", ""], ["咨询公司", ""], ["Restaurant consulting", ""], ["Personal trainer", ""]] as const,
+    ([w, code]) => { const n = kindOf(w).naics; return ((n?.[0] ?? "") === code && (!n || n[1] === TITLE[n[0]])) || `${w}: NAICS ${n?.join(" ") ?? "none"}`; });
+  const GOODS = /\b445110\b|Supermarket|Grocer|Retail store|Retail trade|Retail goods/;
+  forEvery("services: no state's form gives a service firm a shop's or a grocery's code, activity or goods (a marketing agency was 445110 on five states' forms and sold \"Groceries\" on California's)",
+    ["Marketing agency", "Digital marketing agency", "Market research firm", "Law firm", "律师事务所", "Accounting firm", "会计师事务所", "Nail salon", "美甲店", "Gym", "Tutoring center",
+     "补习班", "Insurance agency", "Wedding photographer", "Cleaning service", "Dog walking service", "Translation agency", "Event planning company"]
+      .flatMap(w => ["Houston, TX", "Brooklyn, NY", "Los Angeles, CA", "Chicago, IL", "Miami, FL"].map(c => [w, c] as const)), ([w, c]) => {
+      const bad = fields(w, c).filter(x => GOODS.test(x.value) || x.form === "irs-ss4" && x.id === "l16" && x.value === "Retail");
+      return !bad.length || `${w} in ${c}: ` + bad.map(x => `${x.form} ${x.id} "${x.value}"`).join(", "); });
+  forEvery("services: a line that names goods it sells, makes or ships, or an app named for a service, keeps the kind it had (a store, an importer, a factory, an app)",
+    [["Cleaning supplies store", "retail"], ["Nail salon and beauty supply store", "retail"], ["Bookstore and tutoring center", "retail"], ["Barber chair importer", "seller"],
+     ["Gym equipment factory", "retail"], ["Hair product distributor", "retail"], ["Barber app", "retail"], ["Gym booking app", "retail"], ["Furniture app", "furniture"],
+     ["Pet supply store", "retail"], ["Fitness apparel brand", "retail"], ["Photo printing store", "retail"], ["Car wash supplies", "retail"], ["Wedding dress boutique", "retail"],
+     ["Accounting software", "retail"], ["Dental cleaning", "retail"], ["Teeth cleaning service", "retail"], ["Grocery store", "grocery"], ["Farmers market stall", "grocery"], ["Flea market booth", "retail"]] as const,
+    ([w, key]) => kindOf(w).key === key || `${w}: ${kindOf(w).key}`);
+  forEvery("services: every \"Other: ...\" activity ticks the EIN form's Other box and writes its words, whatever words it holds (\"Other: Food safety consulting\" isn't food service)",
+    ["Other: Legal services", "Other: Food safety consulting", "Other: Real estate photography", "Other: Insurance claims software", "Other: Wholesale club consulting", "Other: Retail marketing",
+     "Other: Construction cleanup", "Other: Fitness and training", "Other: Car rental app"], irs => {
+      const w = linesOf("irs-ss4", { l16: irs }), boxes = w.flatMap(x => x.kind === "check" ? [x.name] : []), text = w.flatMap(x => x.kind === "text" ? [x.v] : []);
+      return (boxes.length === 1 && boxes[0].endsWith("c1_6[11]") && text.join() === irs.replace(/^Other: /, "")) || `${irs}: ticked ${boxes.join(",")}, wrote ${text.join(",")}`; });
+  forEvery("services: a long line is read in under a second",
+    ["a".repeat(200000), "consulting ".repeat(20000), "pool ".repeat(40000) + "cleaning service", "web ".repeat(50000) + "design", "律师".repeat(100000), "Marketing agency for " + "law firms and ".repeat(15000)],
+    w => { const t0 = performance.now(); kindOf(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
+  // 2026-12-09 (night): that property failed CI on main at 1,006 ms for the 200,000 Chinese characters, though the same
+  // call alone takes 0.18 s: late in a long process each pattern's first pass over two-byte text is slow. The kind is
+  // read from the line's first 2,000 characters, so the time no longer grows with the line: a tenth of the second, and
+  // a line that says its kind and then goes on is the kind it says.
+  forEvery("services: a long line is read from its first 2,000 characters, in a tenth of the property's second, and is the kind its first words say",
+    [["律师事务所", "律师".repeat(100000)], ["Law firm", " and more".repeat(30000)], ["Hair salon", " 理发".repeat(60000)], ["Grocery store", "x".repeat(200000)], ["会计师事务所", "，上海".repeat(60000)]] as const,
+    ([head, tail]) => { const t0 = performance.now(), k = kindOf(head + tail), ms = performance.now() - t0;
+      return (k.key === kindOf(head).key && ms < 100) || `${head}…: read as ${k.key}, ${head} alone is ${kindOf(head).key}; ${Math.round(ms)} ms`; });
+}
+
+// A law firm, a consultant, a realtor or a tutor in Texas or New York was told to get the state's sales tax permit, which
+// neither issues for a service it doesn't tax (LESSONS 2026-12-09 "a law firm in Texas was told to get a sales tax
+// permit"): Texas Pub. 96-259 lists the services Texas taxes, and New York's TB-ST-175 says "Sales of services are
+// generally exempt from New York sales tax unless they are specifically taxable".
+{
+  const rows = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
+  const TAX = /^(?:tx-ap201|ny-dtf-17|pv-g-(?:tx|ny)-tax)$/, TX = ["Houston, TX", "Dallas, TX", "Austin, TX"], NY = ["Brooklyn, NY", "Manhattan, NY", "Buffalo, NY"];
+  const UNTAXED = ["Law firm", "Personal injury law firm", "Immigration lawyer", "Divorce attorney", "Tax preparation", "Management consulting", "Consulting firm", "HR consulting",
+    "Strategy consulting firm", "Real estate agency", "Real estate brokerage", "Realtor", "Financial advisor", "Translation agency", "Interpreting services", "Tutoring center",
+    "SAT tutoring", "Insurance law firm", "Restaurant law firm", "Brewery law firm", "律师事务所", "律所", "咨询公司", "管理咨询公司", "房产中介", "翻译公司", "补习班", "家教"];
+  forEvery("sales tax: a law firm, a consultant, a realtor, a translator or a tutor in Texas or New York gets no sales tax permit, and no row stands in for it",
+    UNTAXED.flatMap(w => [...TX, ...NY].map(c => [w, c] as const)), ([w, c]) => { const bad = rows(w, c).filter(x => TAX.test(x)); return !bad.length || `${w} in ${c}: ${bad.join(" ")}`; });
+  forEvery("sales tax: an accounting office gets none in New York (TB-ST-175 names it) and keeps Texas's, which taxes the bookkeeping and payroll work such offices often do",
+    ["Accounting firm", "CPA firm", "Accountant", "Law and accounting firm", "Accounting and tax preparation", "Gun shop accounting", "Auto repair shop accounting", "会计师事务所", "餐厅会计事务所"].flatMap(w => [...TX, ...NY].map(c => [w, c] as const)), ([w, c]) => {
+      const r = rows(w, c); return (c.endsWith("TX") ? r.includes("tx-ap201") : !r.some(x => TAX.test(x))) || `${w} in ${c}: ${r.filter(x => TAX.test(x)).join(" ") || "no permit"}`; });
+  forEvery("sales tax: a service Texas may tax, or a line that names one beside an untaxed service, keeps Texas's permit and New York's",
+    ["IT consulting", "Security consulting", "Bookkeeping services", "代理记账", "Payroll services", "Staffing agency", "Insurance agency", "Janitorial services",
+     "Interior design firm", "Web design consulting", "Law firm and bookkeeping", "Consulting and janitorial services", "Tax preparation and bookkeeping", "Massage and tutoring",
+     "IT咨询公司", "软件咨询公司", "Restaurant consulting", "Bookstore"].flatMap(w => ["Houston, TX", "Brooklyn, NY"].map(c => [w, c] as const)), ([w, c]) =>
+      rows(w, c).includes(c.endsWith("TX") ? "tx-ap201" : "ny-dtf-17") || `${w} in ${c}: no sales tax permit`);
+  forEvery("sales tax: the same firms elsewhere keep what they had (Illinois's and Washington's registrations; no seller's permit in California), and a tutoring or consulting line that names goods keeps California's",
+    [["Law firm", "Chicago, IL", "il-tax"], ["Tutoring center", "Chicago, IL", "il-tax"], ["Management consulting", "Seattle, WA", "wa-bls"], ["Realtor", "Seattle, WA", "wa-bls"],
+     ["Law firm", "Los Angeles, CA", ""], ["Tutoring center", "Los Angeles, CA", ""], ["Tutoring supply", "Los Angeles, CA", "ca-cdtfa"], ["Tutoring brand", "Los Angeles, CA", "ca-cdtfa"],
+     ["Consulting kits", "Los Angeles, CA", "ca-cdtfa"]] as const, ([w, c, id]) => { const r = rows(w, c);
+      return (id ? r.includes(id) : !r.some(x => /^(?:ca-cdtfa|pv-g-ca-tax)$/.test(x))) || `${w} in ${c}: ${r.filter(x => /tax|cdtfa|bls/.test(x)).join(" ") || "no registration"}`; });
+  forEvery("sales tax: what is untaxed is read the same in the server's copy (untaxedNeeds), only for a line that sells nothing but the service",
+    [["Law firm", { untaxed: true }], ["Accounting firm", { untaxedNY: true }], ["IT consulting", {}], ["Law firm and bookkeeping", {}], ["Consulting and janitorial services", {}],
+     ["会计师事务所", { untaxedNY: true }], ["律师事务所", { untaxed: true }], ["Insurance law firm", { untaxed: true }], ["Real estate agency", { untaxed: true }], ["Security consulting", {}]] as const,
+    ([w, want]) => JSON.stringify(untaxedNeeds(w)) === JSON.stringify(want) || `${w}: ${JSON.stringify(untaxedNeeds(w))}`);
+  forEvery("sales tax: a long line is read in under a second",
+    ["a".repeat(200000), "law firm ".repeat(20000), "consult".repeat(40000), "律师".repeat(100000), "tutor ".repeat(40000) + "and data"],
+    w => { const t0 = performance.now(); untaxedNeeds(w); servicesOnly(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
+}
+
+// The same firms in the 13 states of UNTAXED_STATES were told to get the state's sales tax registration, which each
+// issues only to those who sell goods or a service it taxes (LESSONS 2026-12-09 "a law firm in Michigan or Ohio was told
+// to get a sales tax license"; each state's own page is quoted at UNTAXED_STATES, src/forms/registry.ts).
+{
+  const rows = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
+  const CITIES = ["Indianapolis, IN", "Fort Wayne, IN", "Wichita, KS", "Topeka, KS", "Portland, ME", "Bangor, ME", "Detroit, MI", "Grand Rapids, MI", "Minneapolis, MN", "St. Paul, MN",
+    "Kansas City, MO", "St. Louis, MO", "Omaha, NE", "Lincoln, NE", "Las Vegas, NV", "Reno, NV", "Fargo, ND", "Bismarck, ND", "Columbus, OH", "Cleveland, OH", "Cincinnati, OH",
+    "Providence, RI", "Warwick, RI", "Nashville, TN", "Memphis, TN", "Milwaukee, WI", "Madison, WI"];
+  const SALES = new RegExp(`^(?:${[...UNTAXED_LEFT_OUT].join("|")}|pv-g-(?:${[...UNTAXED_STATES].join("|").toLowerCase()})-tax)$`);
+  const salesTitle = (id: string) => { const f = FORMS.find(g => g.id === id); return !!f && f.level === "state" && /sales (?:and use )?tax|seller'?s permit|vendor'?s licen[cs]e|retail (?:sales )?(?:permit|licen[cs]e)|retail merchant/i.test(f.title.en); };
+  forEvery("sales tax: the 13 states of UNTAXED_STATES are every place in CITIES, and UNTAXED_LEFT_OUT is every sales tax registration a bookstore there gets",
+    CITIES, c => { const r = rows("Bookstore", c), st = c.slice(-2), own = r.filter(x => SALES.test(x) || salesTitle(x));
+      return (UNTAXED_STATES.has(st) && own.length > 0 && own.every(x => SALES.test(x))) || `${c}: ${own.join(" ") || "no sales tax registration"}${UNTAXED_STATES.has(st) ? "" : ", not in UNTAXED_STATES"}`; });
+  forEvery("sales tax: a law firm, a consultant, an accountant, a realtor, a translator or a tutor there gets no sales tax registration, and no row stands in for it",
+    ["Law firm", "Divorce attorney", "Management consulting", "Accounting firm", "CPA firm", "Tax preparation", "Real estate agency", "Financial advisor", "Translation agency",
+     "Tutoring center", "Restaurant law firm", "律师事务所", "会计师事务所", "咨询公司", "补习班"].flatMap(w => CITIES.map(c => [w, c] as const)),
+    ([w, c]) => { const bad = rows(w, c).filter(x => SALES.test(x)); return !bad.length || `${w} in ${c}: ${bad.join(" ")}`; });
+  forEvery("sales tax: there, a service that may be taxed, or a line that names goods, keeps it; and a firm with staff keeps the state's withholding step",
+    ["IT consulting", "Bookkeeping services", "Payroll services", "Staffing agency", "Janitorial services", "Law firm and bookkeeping", "Tutoring supply", "Bookstore"].flatMap(w =>
+      ["Indianapolis, IN", "Detroit, MI", "Columbus, OH", "Milwaukee, WI", "Las Vegas, NV", "Providence, RI"].map(c => [w, c] as const)),
+    ([w, c]) => rows(w, c).some(x => SALES.test(x)) || `${w} in ${c}: no sales tax registration`);
+  forEvery("sales tax: a law firm with staff there keeps the state's own withholding or employer account",
+    [["Indianapolis, IN", "in-withholding"], ["Wichita, KS", "ks-kdor-withholding"], ["Detroit, MI", "mi-withholding"], ["Minneapolis, MN", "mn-withholding"], ["Omaha, NE", "ne-dor-withholding"],
+     ["Fargo, ND", "nd-tax-withholding"], ["Columbus, OH", "oh-withholding"], ["Providence, RI", "ri-tax-employer"], ["Milwaukee, WI", "wi-withholding"]] as const,
+    ([c, id]) => rows("Law firm", c).includes(id) || `Law firm in ${c}: no ${id}`);
+}
+
+// 2026-12-09: the license report put a permit in the store whose city its agency names, read by the map's gazetteer:
+// "City of South San Francisco", "City of Miami Beach", "City of North Las Vegas", "City of North Vancouver" and
+// 南旧金山 read as San Francisco, Miami, Las Vegas and Vancouver, and a store at "2250 Las Vegas Blvd N, North Las Vegas"
+// or "2140 Dallas Pkwy, Plano" read by its street, so a city's own permit went to no store. A town of its own whose name
+// holds a listed city's is that town (KNOWN_TOWNS, TOWNS_ABROAD), and a store is read by its town, not its street.
+{
+  const st = (id: string, address: string) => ({ id, address, name: { en: id, zh: id }, apps: [] }) as unknown as Store;
+  const ap = (agency: string) => ({ id: agency, level: "city", agency: { en: agency, zh: agency }, name: { en: "Business license", zh: "营业执照" } }) as unknown as Application;
+  const SF = st("SF", "1 Market St, San Francisco, CA 94105"), SSF = st("SSF", "123 Grand Ave, South San Francisco, CA 94080");
+  const MI = st("MI", "1 Flagler St, Miami, FL 33130"), MB = st("MB", "1700 Collins Ave, Miami Beach, FL 33139");
+  const LV = st("LV", "1 Fremont St, Las Vegas, NV 89101"), NLV = st("NLV", "2250 Las Vegas Blvd N, North Las Vegas, NV 89030");
+  const NY = st("NY", "1 Broadway, New York, NY 10004"), MHB = st("MHB", "1400 Highland Ave, Manhattan Beach, CA 90266");
+  const VA = st("VA", "1 Granville St, Vancouver, BC"), NV = st("NV", "141 W 14th St, North Vancouver, BC");
+  const DA = st("DA", "1500 Marilla St, Dallas, TX 75201"), PL = st("PL", "2140 Dallas Pkwy, Plano, TX 75093");
+  forEvery("report: a city's permit goes to the store in that city, and a town whose name holds a listed city's (South San Francisco, Miami Beach, North Las Vegas, Manhattan Beach, North Vancouver, 南旧金山) is its own place; a store is read by its town, not its street", [
+    [[SF, SSF], "City and County of San Francisco Office of the Treasurer", "SF"], [[SF, SSF], "City of South San Francisco", "SSF"], [[SF, SSF], "南旧金山市政府", "SSF"],
+    [[MI, MB], "City of Miami Beach", "MB"], [[MI, MB], "City of Miami", "MI"], [[LV, NLV], "City of North Las Vegas", "NLV"], [[LV, NLV], "City of Las Vegas Business Licensing", "LV"],
+    [[NY, MHB], "City of Manhattan Beach", "MHB"], [[NY, MHB], "NYC Department of Consumer and Worker Protection", "NY"],
+    [[VA, NV], "City of North Vancouver", "NV"], [[VA, NV], "City of Vancouver", "VA"], [[DA, PL], "City of Dallas", "DA"]] as [Store[], string, string][],
+    ([stores, agency, want]) => { const got = reportPartOf(ap(agency), stores); return got === want || `${agency} with ${stores.map(s => s.id).join("+")}: in ${got}`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

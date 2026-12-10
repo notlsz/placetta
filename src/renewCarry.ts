@@ -30,9 +30,15 @@ const ONE_TIME = [
   /\bwithin the (last|past)\b|\bvalid\b|\bfirst year\b(?!.*\bformed)|(过去|最近).{0,4}年内/i,
   /\bexpir(es?|ation|y)\b/i,
   /^(i|we) (understand|agree|certify|declare|attest|authorize)\b|^(agree|certify|declare|attest)\b/i,
-  /营业额|营业收入|总收入|毛收入|工资总额|费用|付款|应缴|申请日期|签署日期|签名|签字|到期|有效期至|生效日期|本人(声明|证明|同意)/,
+  // Chinese as Odelia or the owner may write it, Simplified or Traditional (a Hong Kong owner's 牌照費用, 簽署日期, 營業額)
+  /[营營]业?[业業]?额|[营營][业業](额|額|收入)|[总總]收入|毛收入|工[资資][总總][额額]|[费費]用|付款|[应應][缴繳]|申[请請]日期|[签簽]署日期|[签簽][名字]|到期|有效期至|生效日期|本人([声聲]明|[证證]明|同意)|支票金[额額]|[预預]估.{0,4}[纳納]?[税稅]|首[个個]年度/,
+  // what a check or money order carries, a tax estimated for a period, a tax return's first-year box, a line that is only "Date"
+  /\bcheck enclosed\b|\bamount enclosed\b|\bmoney order\b|\btax liability\b|\binitial year\b|^dated?:?$/i,
+  // Spanish, French, German, Japanese and Korean: a filing's date, its signature, a fee, a period's figures, an expiry, a declaration
+  /\bfecha de (la )?(solicitud|firma|presentaci[oó]n|pago|vencimiento)\b|\bfirma del?\b|\bfirma de la\b|\btarifas?\b|\bcuotas?\b|\bpagos?\b|\bingresos\b|\bventas (brutas|anuales|totales|mensuales)\b|\bvencimiento\b|^(declaro|certifico|juro)\b|\bdate de (la )?(demande|signature|d[ée]p[oô]t)\b|\bfrais\b|\bredevance\b|\bpaiement\b|\bchiffre d'affaires\b|\bexpiration\b|^je (certifie|d[ée]clare|soussign)|\bdatum der (unterschrift|antragstellung)\b|\bunterschrift\b|geb[üu]hr|zahlung|\bums[äa]tze?\b|g[üu]ltig bis|ablaufdatum|^ich (versichere|erkl[äa]re|best[äa]tige)\b/i,
+  /申請日|記入日|署名|手数料|支払|売上|有効期限|신청일|작성일|서명|수수료|납부|매출|유효기간|만료/,
 ];
-const HEADCOUNT = /\b(number of|how many|average number of|total)\b.*\b(employees|staff|workers|people you employ)\b|\bemployee count\b|^employees in total\b|(员工|雇员|从业人员)(人)?数/i;
+const HEADCOUNT = /\b(number of|how many|average number of|total)\b.*\b(employees|staff|workers|people you employ)\b|\bemployee count\b|^employees in total\b|([员員]工|[雇僱][员員]|[从從][业業]人[员員])(人)?[数數]|\bn[uú]mero de (empleados|trabajadores)\b|\bnombre d.(employ[ée]s|salari[ée]s)\b|\banzahl der (mitarbeiter|besch[äa]ftigten)\b|従業員数|(직원|종업원) ?수/i;
 const bare = (label: string) => label.replace(/^line [\w.()-]+:\s*/i, "").trim();
 const said = (l: Bi) => [bare(l.en), bare(l.zh)];
 /** A line that belongs to one filing: a figure, a fee, a date or a declaration. "None" under one is still an answer. */
@@ -50,6 +56,9 @@ export function takesRenewal(form: OfficialForm | undefined): boolean {
 
 const STORE = /^From (Stores|Square|Toast|Clover|Shopify|Google\b.*)$/i;
 const source = (f?: Bi) => (!f ? "" : STORE.test(f.en) ? "store" : f.en);
+
+// "None" or "N/A" in the words the owner wrote it in: about the business, not this filing's amount or day
+const NONE = /^(none|n\.?\/?a\.?|not applicable|by hand|无|無|没有|沒有|不适用|不適用|ningun[oa]|ning[uú]n|no aplica|aucune?|sans objet|keine?|nicht zutreffend|なし|該当なし|없음|해당 없음)\.?$/i;
 
 export type Carried = { fields: Field[]; carried: number; open: Bi[]; confirm: Bi[]; /** the store's own lines, for when the store record has nothing newer */ store: Map<string, Field> };
 /** Last time's answers onto the renewal's lines. `lines`: the new application's lines with what the records fill today
@@ -72,7 +81,7 @@ export function carryForward(old: Application, lines: Field[], o: { official?: s
     const x = was(f), v = x && !isBlank(x.value) ? x.value : "";
     if (!x || !v) return f;
     // "None" or "N/A" was about the business, not the amount or the day, so it holds
-    if (oneTime(f.label) && !/^(none|n\/?a|not applicable|by hand|无|不适用)$/i.test(v.trim())) { if (isBlank(f.value)) open.push(f.label); return f; }
+    if (oneTime(f.label) && !NONE.test(v.trim())) { if (isBlank(f.value)) open.push(f.label); return f; }
     const last: Field = { id: f.id, label: f.label, value: v, from };
     if (!isBlank(f.value)) {
       if (f.value.trim() === v.trim() || source(x.from) === source(f.from)) return f;   // the same, or the same record as it is today
@@ -88,7 +97,7 @@ export function carryForward(old: Application, lines: Field[], o: { official?: s
 }
 
 // a document that goes out of date, or was made for that one filing: asked for again
-const DATED = /insur|bond\b|inspect|\btest|report|letter|statement|photo|payment|\bfee\b|affidavit|notari|licen[cs]e|permit|certificate|expir|current|recent|保险|检查|检验|报告|证明|声明|付款|照片|许可|执照|证书/i;
+const DATED = /insur|bond\b|inspect|\btest|report|letter|statement|photo|payment|\bfee\b|affidavit|notari|licen[cs]e|permit|certificate|expir|current|recent|保[险險]|[检檢][查验驗]|[报報]告|[证證]明|[声聲]明|付款|照片|[许許]可|[执執]照|[证證][书書]|牌照|\bseguro\b|p[oó]liza|inspecci|informe|certificad|licencia|permiso|fianza|declaraci|assurance|attestation|certificat|\bpermis\b|rapport|versicherung|bescheinigung|genehmigung|zertifikat|nachweis|gutachten|保険|検査|証明|許可|免許|報告書|보험|검사|증명|허가|면허|보고서/i;
 /** The documents from last time that still hold (a lease, a floor plan, a menu), where the file is still kept: the new
  *  checklist's row takes it, matched by its exact words. Anything dated stays missing. */
 export function carryDocs(old: Application, checklist: CheckItem[], docs: Doc[]): CheckItem[] {

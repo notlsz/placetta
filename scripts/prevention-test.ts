@@ -109,6 +109,10 @@ const PLACES: [string, string, string?][] = [
   ["San Jose, CA", "US", "San Jose"], ["Los Angeles, CA", "US"], ["Paris, TX", "US"], ["Paris, France", "FR", "Paris"], ["Macau, MO", "MAC", "Macau"],
   ["香港", "HK", "Hong Kong"], ["Atlanta, Georgia", "US", "Atlanta"], ["Tbilisi, Georgia", "GE"], ["West Jordan, UT", "US"], ["Amman, Jordan", "JO", "Amman"],
   ["Vancouver, BC", "CA", "Vancouver"], ["Vancouver, WA", "US"], ["Buenos Aires, Argentina", "AR", "Buenos Aires"], ["Seattle, Washington", "US", "Seattle"],
+  // a province between the city and the country's code (bug hunt 2026-12-09: each was planned in California, Delaware or Indiana)
+  ["Toronto, ON, CA", "CA", "Toronto"], ["Montréal, QC, CA", "CA", "Montréal"], ["Toronto, Ontario, CA", "CA", "Toronto"], ["Kingston, ON, CA", "CA"],
+  ["Halifax, NS, CA", "CA"], ["Berlin, BE, DE", "DE", "Berlin"], ["Mumbai, IN", "IN"], ["Bengaluru, KA, IN", "IN"],
+  ["Mission District, SF, CA", "US", "San Francisco"], ["Indianapolis, IN", "US", "Indianapolis"], ["Hollywood, LA, CA", "US"],
 ];
 add("place-reader", "R2 R3", "The place reader puts each place in the right country (and city, where it knows one)", () =>
   fails(PLACES.flatMap(([p, cc, city]) => { const w = worldPlaces(p), got = w.country?.code ?? "US"; return got !== cc || (city && w.city?.en !== city) || (cc === "US" && !city && w.city?.code === "FRE") ? [`${p}: ${got}${w.city ? " " + w.city.en : ""}, want ${cc}${city ? " " + city : ""}`] : []; })));
