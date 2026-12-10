@@ -8,7 +8,7 @@
 // translate role's route (_shared/llm.ts), cheapest first; the text is public, so a free tier may take it (publicOnly).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { callModel } from "../_shared/llm.ts";
-import { messageText, readAnswer, translateRequest, UI_LANGS } from "../_shared/ui_i18n.ts";
+import { messageText, readAnswer, translateRequest, UI_LANGS, batchesOf } from "../_shared/ui_i18n.ts";
 import catalog from "./catalog.json" with { type: "json" };
 
 const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
@@ -24,7 +24,8 @@ const json = (status: number, body: unknown, cache = "no-store") =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": cache } });
 
 const SOURCE = new Map((catalog as unknown as { s: [string, string][] }).s);
-const MAX_KEYS = 240, BATCH = 60;
+const MAX_KEYS = 240;
+
 
 // a few calls a minute from one address: the catalog bounds the total, this keeps one visitor from taking it all at once
 const seen = new Map<string, number[]>();
@@ -48,15 +49,20 @@ async function kept(lang: string, keys?: string[]): Promise<Record<string, strin
   return out;
 }
 
-async function translate(lang: string, batch: [string, string][]): Promise<Record<string, string>> {
+async function translate(lang: string, batch: [string, string][], depth = 0): Promise<Record<string, string>> {
   const { system, user } = translateRequest(lang, batch);
   const model = env("AGENT_MODEL_FAST") ?? "claude-haiku-5-5";
   const r = await callModel(env, {
-    payload: { model, max_tokens: 8000, system, messages: [{ role: "user", content: user }] },
+    payload: { model, max_tokens: 16000, system, messages: [{ role: "user", content: user }] },
     role: "translate", research: false, beta: null, publicOnly: true,
   }, model, null, fetch);
   if (!r.ok) { console.error("i18n: model", r.model, r.status); return {}; }
   const got = readAnswer(messageText(r.data), batch, lang);
+  // an answer cut off or unreadable: the batch in halves, twice at most, so one long paragraph can't sink the rest
+  if (!Object.keys(got).length && batch.length > 1 && depth < 2) {
+    const half = Math.ceil(batch.length / 2), more = await Promise.all([translate(lang, batch.slice(0, half), depth + 1), translate(lang, batch.slice(half), depth + 1)]);
+    return Object.assign({}, ...more);
+  }
   const rows = Object.entries(got).map(([key, text]) => ({ lang, key, src: SOURCE.get(key)!, text, model: r.model }));
   if (rows.length) { const { error } = await admin.from("ui_translations").upsert(rows, { onConflict: "lang,key" }); if (error) console.error("i18n: keep", error.message); }
   return got;
@@ -84,7 +90,7 @@ Deno.serve(async (req) => {
     const missing = keys.filter(k => !have[k]).map(k => [k, SOURCE.get(k)!] as [string, string]);
     const made: Record<string, string> = {};
     // batches side by side, so a screen's words come back in one model call's time
-    await Promise.all(Array.from({ length: Math.ceil(missing.length / BATCH) }, (_, i) => translate(lang, missing.slice(i * BATCH, i * BATCH + BATCH)).then(t => Object.assign(made, t))));
+    await Promise.all(batchesOf(lang, missing).map(b => translate(lang, b).then(t => Object.assign(made, t))));
     return json(200, { lang, t: { ...have, ...made } });
   } catch (e) {
     console.error("i18n", String(e));
