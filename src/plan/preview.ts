@@ -8,7 +8,7 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { BAR_NOT_PLACE, DISH_BAR, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, DISH_BAR, SOLO_STATES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -335,7 +335,19 @@ export const servicesOnly = (what: string) => { const w = simp(what), own = ownW
  *  a law firm or an accountant is read without the clients it names ("Insurance law firm", "Auto repair shop accounting"). */
 const UNTAXED = /\b(?:law (?:firm|office|practice|group)s?|attorneys?(?: at law)?|lawyers?|legal services|(?:management |business |strategy |hr |human resources )?consult(?:ing|ancy|ancies|ants?)|real estate (?:agency|agencies|agents?|brokerage|brokers?|offices?)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?|tax (?:preparation|preparers?|prep|advis[eo]rs?)|accounting(?: (?:firm|practice|office)s?)?|accountants?|cpas?(?: firm)?)\b|律师事务所|律所|会计事务所|会计师事务所|咨询公司|管理咨询|房产中介|地产中介|翻译公司|补习|家教/i;
 const TAXED = /\b(?:it|i\.t\.|tech\w*|computers?|software|data|cyber\w*|security|network\w*|cloud|information|insurance|payroll|bookkeep\w*|billing|credit|collections?|debt|telecom\w*|telephone|answering|clean\w*|janitorial|landscap\w*|pest|repairs?|maintenance|parking|storage|interior|decorat\w*|design\w*|staffing|recruit\w*|headhunt\w*|temp\w*|investigat\w*|detective|amusement|entertainment|events?|hotels?|print\w*|photo\w*|video\w*|web\w*|hosting|massage|tattoo\w*|groom\w*|alarms?|lawns?|pools?|towing|moving|laundry|shipping|couriers?|delivery|spas?)\b|代账|记账|保险|猎头|派遣|软件|数据|信息|安保|保洁|装修|设计|印刷|摄影/i;
-export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true } => { const own = ownWords(simp(what)), w = LAW_ACCOUNTS.test(own) ? own : simp(what); return !UNTAXED.test(w) || TAXED.test(w) ? {} : /\baccount|\bcpas?\b|会计/i.test(w) ? { untaxedNY: true } : { untaxed: true }; };
+/** Connecticut and Iowa tax some of these services by name, so there the service decides. Connecticut's DRS lists
+ *  "Business analysis, management, management consulting, and public relations services" and "Lobbying or consulting
+ *  services" (portal.ct.gov, Services Subject to Sales and Use Taxes, read Dec 10), and SN 91(17) taxed tax
+ *  preparation, which an accounting office often does, and its 1992 word on investment advice is archived: a law firm,
+ *  a realtor, a translator or a tutor gets no sales tax permit there, the others keep it. Iowa taxes services "only when
+ *  specified by Iowa law" (revenue.iowa.gov), and Iowa Code 423.2(6) names "Investment counseling" and none of the rest:
+ *  a financial advisor keeps Iowa's permit, the others get none. */
+const CT_TAXED = /\bconsult|\btax (?:preparation|preparers?|prep|advis)|\bfinancial|\baccount|\bcpas?\b|咨询|会计/i, IA_TAXED = /\bfinancial/i;
+export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { const own = ownWords(simp(what)), w = LAW_ACCOUNTS.test(own) ? own : simp(what); return !UNTAXED.test(w) || TAXED.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) ? {} : { untaxedIA: true }) } as const; };
+/** A business that sells only a service (servicesOnly): what its state doesn't tax (untaxedNeeds), and, when it hires no
+ *  one, that the one registration some states open for sales tax and withholding together covers nothing it does
+ *  (soloUntaxed, SOLO_LEFT_OUT in src/forms/registry.ts). */
+export const serviceNeeds = (what: string, employees: boolean) => { const u = untaxedNeeds(what); return { services: true as const, ...u, ...(!employees && (u.untaxed || u.untaxedNY) ? { soloUntaxed: true as const } : {}) }; };
 /** A step that already permits a vehicle or a pitch: where the library lists one, the row naming who to ask is left out. */
 const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;
 /** What it is says it bakes bread, cakes or pastry for sale. */
@@ -503,7 +515,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true, ...untaxedNeeds(what) } : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? serviceNeeds(what, employees) : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -553,9 +565,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // page on record the row abstains (src/plan/ask.ts) and names that agency as who to ask
     // a business that sells only a service: California issues its seller's permit only to those who sell or lease goods
     // (CDTFA's Publication 73), so the library's permit left its plan (`services`) and no row stands in for it
-    // (and Texas, New York and the states of UNTAXED_STATES issue theirs only to those who sell goods or a service
-    // they tax: untaxedNeeds)
-    if (st?.tax && !forms.some(isTaxForm) && !(code === "CA" ? services : code === "TX" ? needs.untaxed : (code === "NY" || UNTAXED_STATES.has(code!)) && (needs.untaxed || needs.untaxedNY))) rows.push({ order: ORDER.tax, f: null, a: generic({
+    // (and Texas, New York, Connecticut, Iowa and the states of UNTAXED_STATES issue theirs only to those who sell goods
+    // or a service they tax: untaxedNeeds)
+    if (st?.tax && !forms.some(isTaxForm) && !(needs.soloUntaxed && SOLO_STATES.has(code!)) && !(code === "CA" ? services : code === "TX" ? needs.untaxed : code === "CT" ? needs.untaxedCT : code === "IA" ? needs.untaxedIA : (code === "NY" || UNTAXED_STATES.has(code!)) && (needs.untaxed || needs.untaxedNY))) rows.push({ order: ORDER.tax, f: null, a: generic({
       id: `${code!.toLowerCase()}-tax`, level: "state", name: st.taxName ? B(st.taxName[0], st.taxName[1]) : B(`${st.en} sales tax permit`, `${st.zh}销售税许可证`), agency: B(st.tax[0], st.tax[1]),
       source: { label: host(st.tax[2]), url: st.tax[2] }, ask: B(`the ${st.tax[0]}`, st.tax[1]),
       plain: code === "DE" ? B("Delaware has no sales tax, but every business there holds a state business license from the Division of Revenue.", "特拉华州没有销售税，但每家企业都要向州税务处取得营业执照。")
