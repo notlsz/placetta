@@ -1,11 +1,15 @@
 // Which licensed trades a business line names (a pharmacy, a gun shop, a daycare and the rest). The trades and their
 // federal licences are data in tradeData.ts, kept apart so Odelia's server copy carries them packed (LESSONS
 // 2026-12-09 "the seven bug-hunt fixes put Odelia's server function over its size line").
-import { TRADES, type TradeKey } from "./tradeData";
+import { FIRM_NAMED, TRADES, type TradeKey } from "./tradeData";
 import { clientsFirst, servedOut, startsWithClient } from "./served";
 import { ANIMAL_MEDICINE, PEOPLE_TRADES, servesAnimals } from "./animals";
 import { simp } from "../zhFold";
-export { TRADE_KEYS, TRADES, TRADE_FORMS, firmNamed, type Trade, type TradeKey } from "./tradeData";
+export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tradeData";
+
+/** The text of a pattern that matches a firm named for its trade after a name of its own ("Smith Yoga", "Smith Events"):
+ *  the trade's words, then its legal form or "Group" or not, at the end of the line (FIRM_NAMED in tradeData.ts). */
+export const firmNamed = (words: string) => FIRM_NAMED.replace("{words}", () => words);
 
 /** A maker, a brand, a supplier, a wholesaler, a school, a software firm or a marketing agency for a trade is not the trade. */
 const NOT_TRADE = /(?<!\b(?:nursery|after|driving|cdl) |\b(?:pre|after)-)\bschools?\b|\b(?:manufactur\w*|factor(?:y|ies)|makers?|brands?|suppl(?:y|ies)|equipment|kits?|box(?:es)?|subscriptions?|wholesal\w*|distribut\w*|importers?|exporters?|apps?|software|saas|platform|marketing|advertising|seo|photograph\w*|videograph\w*|recruit\w* for|consult\w* for|repairs? for|cleaning for|janitorial|accounting for|insurance for|law firm for|staffing for|school of|academy|academies|courses?|classes|training (?:center|school|program|academy)|bootcamp|podcast|magazine|blog|youtube|tiktok)\b|工厂|批发|经销|软件|培训/i;

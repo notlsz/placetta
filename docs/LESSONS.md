@@ -10791,3 +10791,24 @@ it is drawn on every page that wears the header. The first fails every time with
   named (`sources` on the layout-shift entry), before anyone runs it again.
 - When a timing decides whether a check sees a fault, add a check that sets the timing.
 - A box on the right edge that grows as its contents are read moves what is already in it. Draw it once it is whole.
+
+## 2026-12-10: a helper exported from a packed table failed the server build (caught before it shipped)
+
+**What happened.** PR 245's second commit (4ba5a841ef) passed every local suite and failed CI's functions and tenancy
+jobs at `npm run build:agent`: "src/forms/tradeData.ts (firmNamed is function): built as code, not packed". Nothing
+was merged or deployed.
+
+**Why.** The commit's first half put `firmNamed`, the text of the pattern for a firm named for its trade, in
+`src/forms/tradeData.ts` beside the rows that use it, and exported it for `src/plan/prefill.ts`. tradeData.ts is on the
+build's MUST_PACK list: everything it exports must be plain data, and a function is not. The rule was already written
+(2026-12-09, "the seven bug-hunt fixes put Odelia's server function over its size line": "check the new file against
+the packer's test"), and I didn't run it, since esbuild isn't installed here and the build can't run.
+
+**The fix.** tradeData.ts exports the pattern as text, `FIRM_NAMED`, with `{words}` where the trade's words go, and
+builds its rows' patterns with a helper it doesn't export; `firmNamed` moved to `src/forms/trades.ts`, which is code.
+Every pattern is the same, character for character, and `npm run build:agent` packs tradeData.ts again.
+
+**Rules.** Where the build can't run, the packer's test is run another way before every push that touches a file on
+MUST_PACK: import each listed file and check what it exports as the build does (plain data or a pattern without g or
+y, nothing shared, no function). A helper a table needs stays unexported; code that other files share goes beside the
+readers.
