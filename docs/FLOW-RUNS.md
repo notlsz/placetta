@@ -254,6 +254,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-10, the fixing task (04:48 UTC): "Nightly flow walk failing" was still open from the walk of 22:45 UTC on
+  2ff7810f5 (`test:abroad`, fixed at 67744d9 before it was read); here on main the abroad walk passes 38 of 38 again,
+  and GitHub has not started a walk since, so the issue waits for tonight's to close it. No watch issue open; the
+  sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met, nothing removed). 3 of 12
+  schedules late: the watch 13 h, the log export 13.1 h, the heartbeat 3.2 h (the watch's two checks ran here; the
+  heartbeat's cannot, see "Waiting on the founder"). CI on main went red once during the run, on 7ad30cf67
+  (`test:locale`, "Arabic reads right to left"); the test passed here on the same code, and another session made it
+  wait for the translated heading at ae1662733 (#202), green since 31c260bd0. Every suite of the walk passed on main
+  as merged (sectors, agent at 3,382, lessons at 416 properties, home, smart, edges, invariants, jurisdictions,
+  accuracy, registry; 849 deno tests, the build, the leak check, test:locale, test:seo at 201). The proof re-read:
+  2,495 sources (20 more than the last run, from the night's other work), 2,328 found with curl today, 46 by WebFetch
+  and 16 in a browser on their listed days, 105 not readable today and carried on their last-seen day, one behind a
+  not-found page (Texas's stormwater page, still); none lost, none set back, 1,977 sentences' days moved forward.
+  Nothing to fix. Not widened: today's widening was the first run's (Nevada's renewal rule).
 - 2026-12-10, the fixing task, first run of the day (00:48 UTC): "Nightly flow walk failing" was open from the walk of
   22:45 UTC on 2ff7810f5: `test:abroad`, 38 of 38 sign-ups abroad with "EIN" on Home. That was fixed at 67744d9 the
   same night (2026-12-09, night, below); here on main the abroad walk passes 38 of 38 in a real browser, and the next nightly
