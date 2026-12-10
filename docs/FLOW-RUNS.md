@@ -51,6 +51,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Stalls and trucks (2026-12-10): a market stall abroad still gets the premises' steps (London's business rates and
+  planning, Toronto's eating establishment licence), while a Hong Kong or Singapore market stall is a fixed stall in a
+  public market, so abroad needs each place read before a stall is planned like a truck. Texas trucks are told only of
+  the city's and county's steps; Austin's page says "Beginning July 1, 2026, mobile food vendors must hold a valid state
+  Mobile Food Vending Permit issued by DSHS", which no row names yet.
 - Towns with no county (2026-12-09): Chicago Heights, Chicago Ridge, North Chicago, West Chicago, Naperville and West
   Sacramento are read as towns of their own but carry no county, because no county or town page naming theirs was read
   this run. A neighborhood the town table doesn't know ("East LA", "North Hollywood") still reads as the bigger place or
@@ -339,6 +344,39 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-10: a stall at a farmers market or a fair is planned as a stall, not a restaurant
+
+"Tea stall at the farmers market" was planned as a tea shop: Los Angeles's plan check, building permit and health
+permit, Austin's certificate of occupancy, building permit, plan review, pre-opening inspection, food enterprise permit
+and sign permit, and the same in 13 more US cities. Only a truck or a cart counted as having no premises. A stall, stand
+or booth at a market, fair, festival, swap meet or night market in the US (`eventStall`, src/plan/preview.ts) now has
+no building, occupancy, sign or fixed food step, and a food one gets a temporary food facility row that names the health
+office: California's Health and Safety Code 113930 calls it a "temporary food facility" that "operates at a fixed
+location for the duration of an approved community event or at a swap meet", and Austin's page says "The event
+organizer—not individual booth operators—is responsible for obtaining a TFE Permit for each food booth." A food court
+stall, a coffee shop at the market, a bare "tea stand" and a home baker selling at the market (home food rules) are
+unchanged. Austin's pre-opening inspection, its fixed food establishment program's ("restaurants, convenience stores,
+manufacturers"), also left the plans of a truck, a cart and a home baker. Not done: a market stall abroad (a London or
+Toronto stall still gets the premises' steps; a Hong Kong market stall is a fixed stall in a public market), and Texas's
+state Mobile Food Vending Permit, which Austin's page says trucks must hold from July 1, 2026 (see Open work).
+
+### 2026-12-10: Denver's tax step says every business registers for the OPT, not only an employer
+
+den-tax said to register for the Occupational Privilege Tax "With staff working in Denver". Denver's Tax Guide Topic 61:
+a business owes "a minimum of $4.00 per month" for any month with activity in Denver, with or without employees, and
+for each owner and partner. The step's text now says so in English and Chinese; which plans hold it is unchanged.
+
+### 2026-12-10: a service firm with no staff in eight states, and every service firm in Maryland, sheds a registration it doesn't need
+
+Alabama, Colorado, Florida, Illinois, Massachusetts, Maryland, Mississippi and South Carolina open the sales tax and the
+withholding (or reemployment) account with one registration, so it stayed for every firm. A law firm, a consultant, an accountant, a realtor, a translator or a tutor
+that hires no one now gets none (each state's own page says an untaxed service needs no sales tax license), and with
+staff keeps it. Maryland's trader's license, which is for "selling goods" (Bus. Reg. § 17-101(h)), no longer goes to a
+firm that sells only a service. 744 lines with no staff in 16 cities: 11 change in each of Birmingham, Denver, Tampa,
+Miami, Chicago, Boston, Jackson and Charleston and 14 in each of Baltimore, Rockville and Annapolis, and only the
+registration or the trader's license leaves; with staff, only the trader's license leaves, in the three Maryland
+cities. Atlanta, Houston, Salt Lake City, Louisville, Charlotte, Philadelphia and Little Rock are unchanged.
 
 ### 2026-12-10: in Connecticut and Iowa the service decides whether a firm gets the sales tax permit
 

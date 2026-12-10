@@ -270,7 +270,7 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "aus-food-preopening", form: "Pre-Opening Inspection Application", title: B("Pre-opening health inspection", "开业前卫生检查"),
     agency: B("Austin Public Health, Environmental Health Services", "奥斯汀公共卫生局环境卫生服务处"), level: "city", where: "AUS", segments: [R], needs: { food: true }, method: "portal", order: 74,
-    how: B("Apply on the My Health Department portal (Retail and Wholesale Food Applications, Pre-Opening Inspection), in person at 1520 Rutherford Ln, or by mail. Needed for a new place, a remodel or a change of owner; the place must pass before the permit is issued.", "通过 My Health Department 门户（零售与批发食品申请 → 开业前检查）申请，或到 Rutherford Ln 1520 号现场办理，或邮寄。新场所、改建或变更业主时需要；通过后才会发放许可证。"),
+    how: B("Part of the fixed food establishment program (restaurants, convenience stores, food manufacturers). Apply on the My Health Department portal (Retail and Wholesale Food Applications, Pre-Opening Inspection), in person at 1520 Rutherford Ln, or by mail. Needed for a new place, a remodel or a change of owner; the place must pass before the permit is issued.", "属于固定食品场所项目（餐厅、便利店、食品生产商）。通过 My Health Department 门户（零售与批发食品申请 → 开业前检查）申请，或到 Rutherford Ln 1520 号现场办理，或邮寄。新场所、改建或变更业主时需要；通过后才会发放许可证。"),
     url: "https://www.austintexas.gov/health/programs/fixed-food-establishments", info: "https://www.austintexas.gov/health/programs/fixed-food-establishments",
     pdf: "https://austin.widen.net/content/lzcrvwjzpn/original/Food-Pre-Opening-Revise.pdf?download=true",
     fee: 178, feeNote: B("$178 in the City of Austin. A re-inspection is $134.", "奥斯汀市内 178 美元，复检 134 美元。"), checked: "page", fields: [],
@@ -1333,7 +1333,10 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "den-tax", form: "Retailer's sales and use tax license (eBiz Tax Center)", title: B("Denver sales tax license", "丹佛销售税执照"),
     agency: B("City and County of Denver, Department of Finance, Treasury", "丹佛市县财政局财务处"), level: "city", where: "DEN", segments: [R, T, S], method: "online", order: 50,
-    how: B("Denver collects its own sales tax: a Denver business making retail sales registers in the eBiz Tax Center. With staff working in Denver, also register for the Occupational Privilege Tax.", "丹佛自行征收销售税：在丹佛进行零售的企业须在 eBiz Tax Center 登记。有员工在丹佛工作的，还须登记职业特权税。"),
+    // Denver's Tax Guide Topic 61: a business "is liable for a minimum of $4.00 per month for each month in which that
+    // entity has any activity in Denver", "Even though ABC has no taxable employees", and owners and partners count
+    // without the $500 test (read Dec 10), so the OPT is every business's, not only an employer's.
+    how: B("Denver collects its own sales tax and Occupational Privilege Tax (OPT), both registered in the eBiz Tax Center. A Denver business making retail sales gets the sales tax license; every business working in Denver, even one with no staff, registers for the Business OPT: $4 a month for each owner, partner and employee earning $500 or more a month there.", "丹佛自行征收销售税和职业特权税（OPT），均在 eBiz Tax Center 登记。在丹佛进行零售的企业须办理销售税执照；在丹佛经营的每家企业，即使没有员工，也须登记企业职业特权税：每位业主、合伙人及在当地月收入 500 美元以上的员工，每月 4 美元。"),
     url: "https://www.denvergov.org/ebiztax", info: "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ",
     fee: 0, feeNote: B("Denver no longer charges a license fee.", "丹佛已不再收取执照费。"), renews: B("Every 2 years.", "每 2 年。"), checked: "page", fields: [],
   },

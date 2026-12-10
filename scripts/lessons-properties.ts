@@ -17,7 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, placesOf, segmentOf } from "../src/forms/registry";
-import { atHome, dealsInFood, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
+import { atHome, dealsInFood, eventStall, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
 import { servedOut } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
 import ROUTES from "../src/forms/filingRoutes.json";
@@ -1673,6 +1673,37 @@ forEvery("documents: an employer registration is about staff, the employer ident
     return (!bad.length && keep.length > 0) || `${truck} in ${where}: ${bad.join(" ") || "-"}; a restaurant there keeps ${keep.join(" ") || "none"}`;
   });
 
+  // A tea stall at a farmers market was planned as a restaurant, 2026-12-10: its plan listed Los Angeles's plan check,
+  // building permit and health permit, and Austin's certificate of occupancy, building permit, plan review, pre-opening
+  // inspection and sign permit, because only a truck or a cart counted as having no premises. A stall, stand or booth at
+  // a market or an event in the US has none of them and gets the event's temporary food step; a tea shop keeps them.
+  forEvery("event stall: a stall, stand or booth at a market or an event is one; a food court stall, a coffee shop at the market, a bare tea stand or a tent rental is not", [
+    ...["Tea stall at the farmers market", "Farmers market tea stall", "Farmers market stand selling tea", "Market stall selling kettle corn", "Kettle corn at fairs and festivals", "Pop-up booth at street fairs",
+      "Craft fair vendor selling candles", "Booth at craft fairs selling jewelry", "Sunday market tamale stand", "Christmas market mulled cider stall", "Honey sold at farmers markets", "Vendor at the flea market",
+      "Swap meet booth", "Night market dumpling stall", "夜市摊位卖奶茶", "农夫市集摊位", "周末摆摊卖手工饰品", "夜市攤位"].map(w => [w, true] as const),
+    ...["Tea stand", "Food court stall", "Coffee shop at the farmers market", "Market Street coffee stand", "Festival Foods grocery", "Party tent rental for events", "Stand mixer store",
+      "Vanity Fair boutique", "Bakery", "Hot sauce sold at markets", "Supermarket", "Marketing agency", "Fairfax tea shop", "美食广场摊位"].map(w => [w, false] as const),
+  ], ([w, yes]) => eventStall(w) === yes || `"${w}" read as ${yes ? "a building" : "a market stall"}`);
+  {
+    const BUILT = /(?:^|-)(?:building|buildout|occupancy|plan-review|plan-check|co|cu|sign|ladbs|preopening)$|health-permit|food-permit|food-license|food-dealer|-fse$|(?<!temporary)-food$/
+    const rowIds = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.official ?? a.id);
+    const STALLS = ["Tea stall at the farmers market", "Kettle corn at fairs and festivals", "Night market dumpling stall", "Farmers market stand selling lemonade"];
+    forEvery("event stall: a US market stall's plan has the temporary food step and no building, occupancy, plan check, sign or fixed food permit step; a tea shop at the same place keeps them",
+      ["New York, NY", "Los Angeles, CA", "San Francisco, CA", "Houston, TX", "Dallas, TX", "Austin, TX", "Chicago, IL", "Boston, MA", "Washington, DC", "Miami, FL", "Denver, CO", "Phoenix, AZ", "Seattle, WA", "Portland, OR", "Atlanta, GA"]
+        .map((where, i) => [STALLS[i % STALLS.length], where] as const),
+      ([what, where]) => {
+        const s = rowIds(what, where), shop = rowIds("Tea shop", where), bad = s.filter(x => FIXED_PREMISES.has(x) || BUILT.test(x));
+        return (!bad.length && s.includes("pv-g-temporary-food") && shop.some(x => FIXED_PREMISES.has(x) || BUILT.test(x)) && !shop.includes("pv-g-temporary-food"))
+          || `${what} in ${where}: ${bad.join(" ") || (s.includes("pv-g-temporary-food") ? "a tea shop there keeps none" : "no temporary food step")}`;
+      });
+  }
+  // Austin's pre-opening inspection is its fixed food establishment program's: a truck, a cart and a home baker don't get it
+  forEvery("food truck: Austin's pre-opening inspection, a fixed food establishment's, is in a restaurant's plan and in no truck's, cart's, stall's or home baker's",
+    ["Restaurant", "Food truck selling tacos", "Coffee cart", "Tea stall at the farmers market", "Home bakery"], what => {
+      const has = previewPlan(what, "Austin, TX", undefined, { today: "2026-12-10" }).apps.some(a => (a.official ?? a.id) === "aus-food-preopening");
+      return has === (what === "Restaurant") || `${what} in Austin: ${has ? "gets" : "lacks"} the pre-opening inspection`;
+    });
+
   // A cake shop was planned as a gift shop and a marketing agency got a health permit (LESSONS 2026-12-09 "a cake shop
   // got no food permit and a marketing agency got a health permit"): what a business makes or serves decides, not a
   // food word in a name for something else.
@@ -2777,6 +2808,37 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, c, sales, emp]) => { const r = rows(w, c); return (!r.includes(sales) && !r.includes(`pv-g-${c.slice(-2).toLowerCase()}-tax`) && r.includes(emp)) || `${w} in ${c}: ${r.join(" ")}`; });
   forEvery("sales tax: in Connecticut and Iowa a service the state taxes by name, or a line that sells goods, keeps the permit",
     BY.flatMap(([c, sales, , ws]) => ws.map(w => [w, c, sales] as const)), ([w, c, sales]) => rows(w, c).includes(sales) || `${w} in ${c}: no ${sales}`);
+  // 2026-12-10: where one registration opens both the sales tax and the withholding account, a law firm, a consultant
+  // or a tutor that hires no one was told to get it, though it opens neither account that firm needs (SOLO_LEFT_OUT;
+  // LESSONS 2026-12-10 "a law firm with no staff was told to get a sales tax registration").
+  const solo = (what: string, where: string, employees: boolean) => previewPlan(what, where, undefined, { today: "2026-12-10", employees }).apps.map(a => a.official ?? a.id);
+  const ONE = [["Denver, CO", "co-tax"], ["Colorado Springs, CO", "co-tax"], ["Chicago, IL", "il-tax"], ["Springfield, IL", "il-tax"], ["Boston, MA", "ma-tax"], ["Worcester, MA", "ma-tax"],
+    ["Baltimore, MD", "md-cra"], ["Rockville, MD", "md-cra"], ["Charleston, SC", "sc-dor-retail"], ["Columbia, SC", "sc-dor-retail"],
+    ["Birmingham, AL", "al-tax"], ["Montgomery, AL", "al-tax"], ["Tampa, FL", "fl-dor"], ["Orlando, FL", "fl-dor"], ["Jackson, MS", "ms-dor-tax"], ["Gulfport, MS", "ms-dor-tax"]] as const;
+  forEvery("sales tax: there, a firm that sells only a service the state doesn't tax and hires no one gets neither that registration nor a row in its place, and with staff keeps it",
+    ["Law firm", "Management consulting", "Accounting firm", "Real estate agency", "Tutoring center", "Translation agency", "律师事务所"].flatMap(w => ONE.map(([c, id]) => [w, c, id] as const)),
+    ([w, c, id]) => { const alone = solo(w, c, false), staff = solo(w, c, true), g = `pv-g-${c.slice(-2).toLowerCase()}-tax`;
+      return (!alone.includes(id) && !alone.includes(g) && staff.includes(id)) || `${w} in ${c}: alone ${alone.join(" ")}; with staff ${staff.join(" ")}`; });
+  forEvery("sales tax: there, a line that sells goods or a service the state may tax keeps that registration with no staff, and a solo law firm keeps it in the states not yet settled",
+    [...["Bookstore", "IT consulting", "Law firm and bookkeeping", "Janitorial services"].flatMap(w => ONE.map(([c, id]) => [w, c, id] as const)),
+     ["Law firm", "Atlanta, GA", "ga-tax"], ["Law firm", "Salt Lake City, UT", "ut-tax"], ["Law firm", "Louisville, KY", "ky-10a100"], ["Law firm", "Charlotte, NC", "nc-dor-br"],
+     ["Law firm", "Philadelphia, PA", "pa-tax"], ["Law firm", "Charleston, WV", "wv-tax"], ["Law firm", "Little Rock, AR", "ar-dfa-tax"]],
+    ([w, c, id]) => solo(w, c, false).includes(id) || `${w} in ${c}: no ${id}: ${solo(w, c, false).join(" ")}`);
+  // 2026-12-10: Denver's tax step told a firm to register for the Occupational Privilege Tax only "With staff working in
+  // Denver", but every business with activity there owes at least $4 a month, for each owner and partner too (Tax
+  // Guide Topic 61; LESSONS 2026-12-10 "a Denver firm with no staff was told the city's head tax was only for employers").
+  forEvery("Denver: every firm, with or without staff, keeps the city's tax step, and the step says every business registers for the OPT, owners included",
+    ["Law firm", "Management consulting", "Tutoring center", "Bookstore", "Coffee shop"].flatMap(w => [false, true].map(e => [w, e] as const)),
+    ([w, e]) => { const f = FORMS.find(x => x.id === "den-tax")!, r = solo(w, "Denver, CO", e);
+      return (r.includes("den-tax") && /every business working in Denver, even one with no staff, registers for the Business OPT/.test(f.how.en) && /each owner, partner/.test(f.how.en)
+        && /即使没有员工/.test(f.how.zh) && !/With staff/.test(f.how.en)) || `${w} in Denver (staff ${e}): ${r.includes("den-tax") ? f.how.en : "no den-tax"}`; });
+  // 2026-12-10: Maryland's trader's license, which is for "selling goods" (Bus. Reg. § 17-101(h)), went to every law firm,
+  // consultant and tutor in Baltimore, Rockville and Annapolis (LESSONS 2026-12-10 "a law firm in Maryland was told to
+  // get a trader's license").
+  forEvery("Maryland: a firm that sells only a service gets no trader's license, with or without staff, and a line that sells goods keeps it",
+    ["Baltimore, MD", "Rockville, MD", "Annapolis, MD"].flatMap(c => [...["Law firm", "Management consulting", "Accounting firm", "Tutoring center", "Translation agency", "律师事务所", "Real estate agency"].flatMap(w => [false, true].map(e => [w, c, e, false] as const)),
+      ...["Bookstore", "Clothing boutique", "Law firm and bookstore", "Hair salon"].flatMap(w => [false, true].map(e => [w, c, e, true] as const))]),
+    ([w, c, e, keep]) => solo(w, c, e).includes("md-trader") === keep || `${w} in ${c} (staff ${e}): trader's license ${keep ? "missing" : "given"}`);
 }
 
 // 2026-12-09: the license report put a permit in the store whose city its agency names, read by the map's gazetteer:

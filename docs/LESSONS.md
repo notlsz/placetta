@@ -8170,6 +8170,69 @@ the withholding steps stay.
 **Rules.**
 - A state that taxes one of a group of services is split by service, not kept whole for all of them.
 
+## 2026-12-10: a law firm with no staff was told to get a sales tax registration
+
+**What happened.** A law firm, a consultant, an accountant, a realtor, a translator or a tutor that hires no one was
+told to get Alabama's, Colorado's, Florida's, Illinois's, Massachusetts's, Maryland's, Mississippi's or South
+Carolina's business tax registration. 11 of 744 test lines with no staff in each of Birmingham, Denver, Tampa, Miami,
+Chicago, Boston, Baltimore, Jackson and Charleston.
+
+**Why.** These states were kept in the sales tax plan because one registration there opens both the sales tax and the
+withholding account, so a firm with staff needs it. A firm that sells a service the state doesn't tax and pays no
+wages opens neither account: Colorado's CR 0100 says "A license is not required for persons engaged exclusively in the
+business of selling commodities or services which are exempt from taxation", Illinois "does not tax sales of service",
+Massachusetts lists "Accounting, Insurance, Legal and medical services" as not taxed, South Carolina says "If the
+service you are providing is not one of the specifically taxed services under Sales and Use Tax, then you would not
+need a Retail License", Alabama has "Businesses which sell tangible personal property to the end user" register,
+Florida's TAA 25A-011 calls a professional service "not subject to tax pursuant to s. 212.08(7)(v), F.S.", and
+Mississippi's list of taxed services (Miss. Code 27-65-23) names none of these.
+
+**The fix.** serviceNeeds (src/plan/preview.ts) marks a firm that sells only an untaxed service and hires no one
+(`soloUntaxed`), and al-tax, co-tax, fl-dor, il-tax, ma-tax, md-cra, ms-dor-tax and sc-dor-retail leave its plan, with
+no generic row in their place (SOLO_STATES, SOLO_LEFT_OUT, src/forms/registry.ts). The same firm with staff keeps the
+registration; so does a bookstore, IT consulting or a firm that also keeps books. Georgia, Utah, Louisiana, Kentucky,
+North Carolina, Pennsylvania, West Virginia and Arkansas stay as they were: each has a catch on its own page (a dealer
+registers regardless, every business registers, the same form opens an LLC's income tax account, use tax is remitted
+on the registration) or its list wasn't read.
+
+**Rules.**
+- A registration that opens two accounts is needed when either account is; leave it out only when neither is.
+
+## 2026-12-10: a Denver firm with no staff was told the city's head tax was only for employers
+
+**What happened.** Denver's tax step (den-tax, src/forms/local-us.ts) said "With staff working in Denver, also register
+for the Occupational Privilege Tax", and its plain line spoke only of sales tax. A law firm, a consultant or a tutor
+working alone in Denver read a step about retail sales and an employer's tax, neither of them its own, and could skip
+the one registration it does owe.
+
+**Why.** The text was written for a shop with staff. Denver's Tax Guide Topic 61 says a business "is liable for a
+minimum of $4.00 per month for each month in which that entity has any activity in Denver", gives the example of a
+company with "no taxable employees in the City" that "is still required to pay the $4.00 per month Business OPT", and
+says "The $500 earnings test does not apply to owners or partners since they are not employees."
+
+**The fix.** den-tax's text says both taxes are registered in the eBiz Tax Center: the sales tax license for retail
+sales, and the Business OPT for every business working in Denver, even with no staff, at $4 a month for each owner,
+partner and employee earning $500 or more a month there. The step stays in every Denver plan.
+
+**Rules.**
+- A step's text speaks to every plan it is in: when a solo service firm keeps a step, its words must say why.
+
+## 2026-12-10: a law firm in Maryland was told to get a trader's license
+
+**What happened.** Every law firm, consultant, accountant, realtor, translator and tutor in Baltimore, Rockville and
+Annapolis was told to get Maryland's trader's license from the Circuit Court clerk, with or without staff. 14 of 744
+test lines in each city.
+
+**Why.** md-trader (src/forms/beachhead.ts) was tied to the retail and seller segments, and a service firm reads as the
+retail segment. The license is for goods: "'Trader' means a person who operates a room or other place of business for
+selling goods", and goods are "tangible personal property" (Md. Code, Bus. Reg. § 17-101(c), (h)).
+
+**The fix.** md-trader leaves a plan that sells only a service (`unless: ["services"]`), as California's seller's
+permit already did. A bookstore, a boutique, a hair salon and a law firm that also runs a bookstore keep it.
+
+**Rules.**
+- A license for selling goods goes to a plan that sells goods, whatever segment the plan is filed under.
+
 ## 2026-12-09: Arabic flipped the words but not the page, and most pages never changed language at all
 
 **What happened.** Picking Arabic set `dir="rtl"` and translated the words, but the stylesheets placed things with
@@ -8208,3 +8271,27 @@ written when they were the same.
   (instant: false); the first line is timed on its own, and must show before the model's first word with the same
   answer at the end.
 - The first line says what Odelia is starting. It never says a filing, payment, booking or message is done.
+## 2026-12-10: a tea stall at a farmers market was planned as a restaurant
+
+**What happened.** "Tea stall at the farmers market" in Los Angeles was told to get the county's plan check, a building
+permit and a fixed food facility's health permit; in Austin, a certificate of occupancy, a building permit, a plan
+review, a pre-opening inspection, a food enterprise permit and a sign permit. So was a kettle corn stall, a pop-up booth
+at street fairs and a craft fair vendor, in every US city read. A stall has no building: it stands on the market's or
+the event's ground for the event's days.
+
+**Why.** Only a truck or a cart (`mobileFood`) counted as having no premises. Nothing read a stall, stand or booth at a
+market or an event, so the plan took the words for a tea shop. Austin's pre-opening inspection also stayed in a truck's
+and a home baker's plan: it is the fixed food establishment program's, and only the steps in `FIXED_PREMISES` left.
+
+**The fix.** `eventStall` (src/plan/preview.ts) reads a stall, stand, booth or vendor at a farmers market, flea market,
+swap meet, night market, fair or festival, in English and Chinese, and not a food court stall, a bare "tea stand", a
+shop at the market or a tent rental for events. In the US it plans like a truck (no build-out, sign or `FIXED_PREMISES`
+step), and its food step is a temporary food facility row naming the health office, after California's HSC 113930 and
+Austin's temporary food page. A home baker selling at the market keeps the home food row. aus-food-preopening is in
+`FIXED_PREMISES` and `HOME_LEFT_OUT`, with its own text naming the fixed food establishment program.
+
+**Rules.**
+- A business with no building of its own is not only a vehicle: read every way a business trades from someone else's
+  ground (a stall, a booth, a pitch) before planning it as premises.
+- A step from a program for fixed places (its page says so) is a fixed premises step, even when its title only says
+  "inspection".

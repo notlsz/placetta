@@ -8,7 +8,7 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { BAR_NOT_PLACE, DISH_BAR, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, DISH_BAR, SOLO_STATES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -299,6 +299,21 @@ export const sellsAlcohol = (what: string) => { const t = ownWords(what).replace
  *  the meals a truck is named for (EATS, src/forms/registry.ts): a burrito, birria or halal truck or cart got no food step. */
 export const MOBILE = /\b(?:food|coffee|espresso|tea|boba|bubble tea|taco|ice[- ]?cream|hot[- ]?dogs?|pizza|burgers?|juice|smoothies?|cr[eê]pes?|waffles?|kebabs?|noodles?|dumplings?|bbq|barbecue|desserts?|pretzels?|churros?|street food|lunch|snacks?) (?:trucks?|carts?|trailers?|vans?)\b|\b(?:burritos?|birria|halal|elotes?|lobster rolls?|po['’]?[- ]?boys?|pupusas?|poutine|bao|tortas?|paletas?|shaved? ice|snow ?cones?|kettle ?corn|lemonade|pierogi(?:es|s)?|teriyaki|bento|gyros?|falafel|tamales?|arepas?|empanadas?|seafood|fried chicken|chicken wings?|wings|ramen|sushi|poke|pho|grilled cheese|cheesesteaks?|frozen yogh?urt|fro-?yo|fish (?:and|&) chips|donuts?|doughnuts?|cupcakes?|cookies?|bagels?|sandwich(?:es)?|salads?|soups?|tacos|mac (?:and|&) cheese|kebab|shawarma|bubble waffles?) (?:trucks?|carts?|trailers?|vans?)\b|\bcatering trucks?\b|\bmobile (?:(?:food|coffee|kitchen|cafe)\b|café)|餐车|流动餐|流动摊|(?:咖啡|奶茶|冰淇淋|小吃|美食|热狗)车/i;
 export const mobileFood = (what: string) => MOBILE.test(ownWords(simp(what)));
+/** What it is says it sells from a stall, stand or booth at a market or an event: "tea stall at the farmers market",
+ *  "farmers market stand", "pop-up booth at street fairs", "craft fair vendor", "夜市摊位". The stall stands on ground the
+ *  market or the event holds, for its days, so it has no building to build out, sign or occupy. California's Health and
+ *  Safety Code 113930 calls a food one a "temporary food facility" that "operates at a fixed location for the duration of
+ *  an approved community event or at a swap meet"; Texas permits a temporary food establishment that "operates for a
+ *  period of no more than 14 consecutive days in conjunction with a single event or celebration". Until Dec 10 each was
+ *  planned as a restaurant: Los Angeles's plan check and building permit, Austin's certificate of occupancy, building
+ *  permit and sign permit. A food court's or a hawker centre's stall, a bare "tea stand" and goods "sold at markets"
+ *  (which may mean shops) are not read as one. */
+const STALL_AT = "(?:farmers?['’]? ?markets?|flea markets?|swap ?meets?|night markets?|(?:craft|art|street|county|state|christmas|holiday|makers?['’]?|artisan|vintage|antique|weekend|sunday|saturday) (?:fairs?|markets?|shows?|festivals?)|street fairs?|festivals?|fairs|bazaars?)";
+const STALL_MOD = "(?:(?:the|a|local|our|weekend|weekly|sunday|saturday|community) )*";
+const STALL = new RegExp(`\\b(?:stalls?|stands?|booths?|kiosks?) (?:at|in|on) ${STALL_MOD}(?:[a-z]+ )?(?:${STALL_AT}|markets|events)\\b|\\b(?:vendors?|traders?|stallholders?|vending|trading) (?:at|in|on) ${STALL_MOD}(?:[a-z]+ )?${STALL_AT}\\b|\\b${STALL_AT} (?:[a-z]+ ){0,2}(?:stalls?|stands?|booths?|vendors?|traders?|stallholders?|pitch(?:es)?)\\b|\\b(?:market|pop-?up|bazaar) (?:stalls?|stands?|booths?|vendors?|traders?|stallholders?|pitch(?:es)?)\\b|\\bevent (?:stalls?|booths?)\\b|(?:市集|夜市|集市|庙会|展会|农夫市集|农贸市场|跳蚤市场|快闪)的?摊|摆摊`, "i");
+// "kettle corn at fairs and festivals", "tamales at the farmers market": the events themselves, where no shop is named
+const STALL_EVENTS = new RegExp(`\\b(?:at|in) ${STALL_MOD}(?:farmers?['’]? ?markets?|flea markets?|swap ?meets?|night markets?|(?:craft|street|county|state|art|christmas|holiday) fairs?|fairs|festivals)\\b`, "i");
+export const eventStall = (what: string) => { const w = ownWords(simp(what)); return STALL.test(w) || (STALL_EVENTS.test(w) && !STOREFRONT.test(w)); };
 /** What it is says it is run from the owner's own home: "home bakery", "cottage food", "cakes from my home", "home-based
  *  consulting", "graphic designer working from home", "家庭烘焙", "私房蛋糕", "在家办公". Until Dec 9 a home baker in Houston
  *  was told to get a buildout permit and a certificate of occupancy, and so was a freelancer working from home. A
@@ -344,6 +359,10 @@ const TAXED = /\b(?:it|i\.t\.|tech\w*|computers?|software|data|cyber\w*|security
  *  a financial advisor keeps Iowa's permit, the others get none. */
 const CT_TAXED = /\bconsult|\btax (?:preparation|preparers?|prep|advis)|\bfinancial|\baccount|\bcpas?\b|咨询|会计/i, IA_TAXED = /\bfinancial/i;
 export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { const own = ownWords(simp(what)), w = LAW_ACCOUNTS.test(own) ? own : simp(what); return !UNTAXED.test(w) || TAXED.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) ? {} : { untaxedIA: true }) } as const; };
+/** A business that sells only a service (servicesOnly): what its state doesn't tax (untaxedNeeds), and, when it hires no
+ *  one, that the one registration some states open for sales tax and withholding together covers nothing it does
+ *  (soloUntaxed, SOLO_LEFT_OUT in src/forms/registry.ts). */
+export const serviceNeeds = (what: string, employees: boolean) => { const u = untaxedNeeds(what); return { services: true as const, ...u, ...(!employees && (u.untaxed || u.untaxedNY) ? { soloUntaxed: true as const } : {}) }; };
 /** A step that already permits a vehicle or a pitch: where the library lists one, the row naming who to ask is left out. */
 const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;
 /** What it is says it bakes bread, cakes or pastry for sale. */
@@ -502,16 +521,19 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // food from the owner's own home kitchen in the US: made under the state's home food rules, in a home that is no
   // commercial space to build out, sign or occupy (HOME_LEFT_OUT)
   const fromHome = us && !mobile && atHome(what), homeFood = fromHome && food;
+  // a stall or booth at a market or an event in the US: no premises of its own, like a truck (eventStall); its food is
+  // permitted for the event (TEMPORARY_FOOD)
+  const stall = us && !mobile && !fromHome && eventStall(what);
   // sells a professional service and no goods: no seller's permit for goods, and no product steps (SERVICES_ONLY)
   const services = !food && !mobile && servicesOnly(what);
-  const employees = o.employees ?? true, buildout = o.buildout ?? !(mobile || fromHome);
+  const employees = o.employees ?? true, buildout = o.buildout ?? !(mobile || stall || fromHome);
   const alcohol = o.alcohol ?? sellsAlcohol(what);
   // a furniture brand: wood goods, upholstered furniture and clothing storage units, read from what it is (src/forms/furniture.ts)
   // the company: none yet, it's formed here; one formed in another state or abroad registers here instead
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? { services: true, ...untaxedNeeds(what) } : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || stall || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile || stall ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? serviceNeeds(what, employees) : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -563,7 +585,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // (CDTFA's Publication 73), so the library's permit left its plan (`services`) and no row stands in for it
     // (and Texas, New York, Connecticut, Iowa and the states of UNTAXED_STATES issue theirs only to those who sell goods
     // or a service they tax: untaxedNeeds)
-    if (st?.tax && !forms.some(isTaxForm) && !(code === "CA" ? services : code === "TX" ? needs.untaxed : code === "CT" ? needs.untaxedCT : code === "IA" ? needs.untaxedIA : (code === "NY" || UNTAXED_STATES.has(code!)) && (needs.untaxed || needs.untaxedNY))) rows.push({ order: ORDER.tax, f: null, a: generic({
+    if (st?.tax && !forms.some(isTaxForm) && !(needs.soloUntaxed && SOLO_STATES.has(code!)) && !(code === "CA" ? services : code === "TX" ? needs.untaxed : code === "CT" ? needs.untaxedCT : code === "IA" ? needs.untaxedIA : (code === "NY" || UNTAXED_STATES.has(code!)) && (needs.untaxed || needs.untaxedNY))) rows.push({ order: ORDER.tax, f: null, a: generic({
       id: `${code!.toLowerCase()}-tax`, level: "state", name: st.taxName ? B(st.taxName[0], st.taxName[1]) : B(`${st.en} sales tax permit`, `${st.zh}销售税许可证`), agency: B(st.tax[0], st.tax[1]),
       source: { label: host(st.tax[2]), url: st.tax[2] }, ask: B(`the ${st.tax[0]}`, st.tax[1]),
       plain: code === "DE" ? B("Delaware has no sales tax, but every business there holds a state business license from the Division of Revenue.", "特拉华州没有销售税，但每家企业都要向州税务处取得营业执照。")
@@ -622,6 +644,16 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       rows.push({ order: ORDER.food, f: null, a: generic({
         id: "mobile-food", level: healthLevel, name: B("Mobile food facility permit (the vehicle, and its commissary)", "流动食品设施许可（车辆及其后勤厨房）"), ask: healthAsk, agency: health, source: ask.source,
         plain: B("A food truck or cart is permitted as a vehicle, not a building: the health office inspects it and usually the commissary it works from. Odelia confirms the office and its forms.", "餐车或食品推车按车辆而非建筑发证：卫生部门检查车辆，通常还会检查其后勤厨房。Odelia 会核实办理机构及表格。"),
+      }, today) });
+    }
+    // a stall or booth at a market or an event (TEMPORARY_FOOD): permitted for the event, not as a building. California's
+    // HSC 113930 names it a temporary food facility, Texas a temporary food establishment, and a weekly market's stall is
+    // often permitted for the year. The library has none of those forms yet, so the row names who decides.
+    if (stall && foodPlace) {
+      for (let k = rows.length - 1; k >= 0; k--) if (["food", "plan"].includes(roleOf(rows[k].f, rows[k].a))) rows.splice(k, 1);
+      rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "temporary-food", level: healthLevel, name: B("Temporary food facility permit (for each market or event)", "临时食品设施许可（每个市集或活动）"), ask: healthAsk, agency: health, source: ask.source,
+        plain: B("A market or event stall is permitted for the event, not as a building: the health office issues a temporary food permit for each event, or for the year at a weekly market, often applied for through the organizer. Food not made at the stall comes from a permitted kitchen. Odelia confirms the office and its forms.", "市集或活动摊位按活动而非建筑发证：卫生部门为每场活动发放临时食品许可，每周开放的市集通常按年发放，常经由主办方申请。不在摊位现做的食品须来自持证厨房。Odelia 会核实办理机构及表格。"),
       }, today) });
     }
     // food from the owner's own home kitchen: the state's home food rules (a cottage food law) decide what may be made and
@@ -689,7 +721,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     }, today) });
     // the occupancy sign-off after a build-out: Texas cities license through the Certificate of Occupancy instead of a
     // business license (Houston, Dallas, Plano and Sugar Land all do); elsewhere the building office's final approval
-    if (code === "TX" && !info.local && segment !== "seller" && !mobile && !fromHome && !forms.some(f => /certificate of occupancy/i.test(f.title.en))) rows.push({ order: 62, f: null, a: generic({
+    if (code === "TX" && !info.local && segment !== "seller" && !mobile && !stall && !fromHome && !forms.some(f => /certificate of occupancy/i.test(f.title.en))) rows.push({ order: 62, f: null, a: generic({
       id: "occupancy", level: "city", name: B("Certificate of Occupancy", "占用证"), ask: B(localEn, localZh),
       agency: city ? B(localEn.replace(/^the /, ""), localZh) : B("Your city", "所在城市"), source: ask.source,
       plain: B("Texas cities rarely sell a business license, but most require a Certificate of Occupancy before a business moves in. Odelia confirms your city's.", "德州城市很少发放营业执照，但多数要求企业入驻前取得占用证。Odelia 会核实您所在城市的要求。"),
