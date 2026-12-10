@@ -11493,3 +11493,24 @@ line that asks for an ID number with other details, the ZIP+4 and phone are not 
 
 **Rule.** What the prompt promises never to keep, a plain check refuses too. When a commit or prompt says a kind of number
 "stays for the signer", find the check that holds it and probe it with that kind of number.
+
+## 2026-12-10: tools by intent went back on, and their words read English and Simplified Chinese only
+
+4216435fc made the core tools the default again and loaded the other groups (stores, inspections, documents, mail,
+routines, spending, customers, and the new app guide, appeals and visas) when the request's words were about them. Until
+that push every one of Placetta's own groups went with every request, so a request in any language had them. The words
+are English and Simplified Chinese, so 12 of 14 probes got none of the group they needed from the first call: 我們的許可證
+申請被駁回了 and 市政府開了罰款 no appeals tools (駁, 罰 are Traditional), 我要申請簽證 no visas, 幫我加一家門店 no store
+tools, 衛生檢查 no inspection tools, 我上傳了租約 no document tools, and "Me negaron la licencia", "Die Stadt hat unsere
+Genehmigung abgelehnt", 申請が却下されました, 허가가 거부되었습니다, "visto" in Portuguese and a Vietnamese store none either.
+Odelia could still ask with load_tools, a step and a guess the English request never needs.
+
+**Fix.** `groupsFor` reads the request with Traditional Chinese folded to Simplified (src/odeliaMemory/fold.ts) as well
+as as written, and a request in another language (`otherLanguage`: letters of another script, letters English never
+uses, or two or more everyday words of another Latin-script language outnumbering English ones) is offered every own
+group from the first call, as before the push. English and Chinese requests stay lean ("open a store in Los Angeles",
+"a café in San José" included).
+
+**Rule.** A switch that decides from a request's words what Placetta offers or does is checked in Traditional Chinese
+and in the other languages Odelia answers in before it ships. When its words can't cover them, the unknown language gets
+the behaviour that was safe before the switch, not the narrowest one.
