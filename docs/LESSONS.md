@@ -8621,6 +8621,31 @@ caterer ("traiteur [qui livre]: caterer", read 2026-12-10), so it now expects a 
   "catering" and never "caterer".
 - When a form offers a box for the kind of place, every kind Placetta reads that the box names is matched to it, so a
   new kind is checked against the forms' option lists the day it is added.
+## 2026-12-10: a long Chinese line took 117 ms to read late in the test run, and the markets pull request went red
+
+**What happened.** "services: a long line is read from its first 2,000 characters, in a tenth of the property's
+second, and is the kind its first words say" (`test:lessons`) failed CI on the markets pull request at 117 ms, for
+"Hair salon" followed by " 理发" 60,000 times. Alone, `kindOf` reads that line in 4 to 15 ms. Inside the suite it took
+40 to 57 ms on this machine, on the meal prep branch (which passed CI) as on the markets branch, so any pull request was
+one slow runner away from failing.
+
+**Why.** Run inside the suite with V8's `--no-regexp-tier-up`, the same call took 4 to 5 ms: late in a long process,
+which Odelia's server also is, the kind patterns run on Chinese (two-byte) text in V8's regexp interpreter, 3 to 8
+times slower than its compiled code. And `kindOf` tried every kind's pattern three times (the line, the line without
+accents, the line in Simplified), though a Simplified line is the same in all three; it tried the kinds of a food place
+for a line that isn't one, whose answer it then threw away; and it worked out the two other forms again for each kind.
+
+**The fix.** `kindOf` works out the line's distinct forms once, and tries a kind's pattern on each of them only when the
+line can be that kind (src/plan/prefill.ts). Inside the suite the hair salon line now takes 25 ms on its first read and
+9 ms after (51 and 36 before), and 律师事务所's 20 and 7 ms (41 and 28). What every line is read as is unchanged.
+
+**The guard.** The property that failed, unchanged.
+
+**Rules.**
+- A pattern tried on several forms of a line is tried once on each distinct form, after the cheap checks that decide
+  whether its answer can be used.
+- Time a reader where it runs: inside the suite, late in the process. Alone, the hair salon line read in a tenth of
+  the time it took there.
 
 ## 2026-12-10: "Mercado mexicano" in Los Angeles got no food permit
 

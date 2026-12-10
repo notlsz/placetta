@@ -261,6 +261,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-10, the fixing task (12:48 UTC): "Nightly flow walk failing" is still open from the walk of 22:45 UTC on
+  2ff7810f5 (`test:abroad`, fixed at 67744d9); GitHub has not started a walk since (14 h), and here on main the
+  abroad walk passes 38 of 38 in a real browser, so the next walk closes it. No watch issue open; CI on main green
+  (403987012); the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met, nothing
+  removed). 3 of 12 schedules late: the heartbeat 9.9 h, the watch and the log export 5.8 h each (the watch's two
+  checks ran here; the heartbeat's cannot, see "Waiting on the founder"). Every suite of the walk passed (sectors,
+  agent at 3,430, lessons at 430 properties, home, smart, edges, invariants, jurisdictions, accuracy, registry; 852
+  deno tests, the build, the leak check). The proof re-read: 2,502 sources, 2,368 found with curl today, 46 by
+  WebFetch and 16 in a browser on their listed days, 72 not readable today and carried on their last-seen day, one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back, 15 sentences' days moved
+  forward. Nothing to fix. Not widened: today's widening was the first run's (Nevada's renewal rule).
 - 2026-12-10, the fixing task (08:48 UTC): CI on main was red, on fbc22bb40 and every push after it (over three
   hours; the server's deploy waits for a green CI): `test:site-links`, the layout shift check added that morning, the
   landing at 0.0171 on a phone, /terms and /about over the line. It had passed before each push because the machines
@@ -430,6 +441,13 @@ the meal prep run's open item on a caterer's SS-4 kind. Not fixed: a catering tr
 truck's; a plain "Banquet hall" is not read as a caterer ("Banquet hall with catering" is); "Contract food service
 company" and "Food service contractor" (722310) are a retail store on the SS-4; 케이터링 and other words in a script
 that is not Latin or Chinese go onto the SS-4's line 10 as written.
+### 2026-12-10: a long line's reading time, inside the suite
+
+Not a flow run: the markets pull request's CI failed `test:lessons` on a 2,000-character line read in 117 ms (the limit
+is 100). The five lines of that property were timed inside a full `test:lessons` run, three runs on each branch: 40 to
+57 ms on the meal prep and markets branches alike (4 to 15 ms alone). The cause is V8's regexp interpreter on two-byte
+text late in the process, and three tries of each kind's pattern; now 20 to 25 ms on first read and 7 to 9 after.
+What every line is read as is unchanged: the verbs, zh, en and pv probes, every property and the jurisdiction sweep.
 
 ### 2026-12-10: markets, mezcal bars and brewing gear
 
