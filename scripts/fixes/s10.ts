@@ -39,9 +39,10 @@ await forAll("food: a hot, corn or chili dog cart, truck or trailer gets the mob
 
 // 2026-12-09: since 9e389b12b a wholesaler whose goods only carry a food's name ("Coffee table wholesaler", "kitchenware
 // wholesale") was read as a food wholesaler, with FDA's food facility registration and Ohio's food processing one
+// (a coffee mug, a tea towel and a tea light kept it until 570a32cde on Dec 10)
 await forAll("food: a furniture or kitchenware wholesaler or distributor is no food wholesaler, though its goods carry a food's name; a coffee, tea or snack wholesaler still is", r => {
   const goods = r() < 0.5;
-  const what = `${goods ? pick(r, ["Coffee table", "Coffee tables", "Dining table", "Bar stool", "Bar stools", "Kitchenware", "Kitchen supply", "Kitchen supplies", "Restaurant supply", "Cookware", "Bakeware", "Teak furniture"]) : pick(r, ["Coffee", "Tea", "Snack", "Spice", "Seafood", "Produce", "Candy", "Juice"])} ${pick(r, ["wholesaler", "wholesale", "wholesalers", "distributor", "importer (wholesale)", "wholesale distributor"])}`;
+  const what = `${goods ? pick(r, ["Coffee table", "Coffee tables", "Dining table", "Bar stool", "Bar stools", "Kitchenware", "Kitchen supply", "Kitchen supplies", "Restaurant supply", "Cookware", "Bakeware", "Teak furniture", "Coffee mug", "Tea towel", "Tea light"]) : pick(r, ["Coffee", "Tea", "Snack", "Spice", "Seafood", "Produce", "Candy", "Juice"])} ${pick(r, ["wholesaler", "wholesale", "wholesalers", "distributor", "importer (wholesale)", "wholesale distributor"])}`;
   return { goods, what, where: pick(r, ["Dayton, OH", "Newark, NJ", "Houston, TX", "Los Angeles, CA", "Flushing, NY", "Seattle, WA"]) };
 }, ({ goods, what, where }) => {
   const trade = foodTrade(what), p = previewPlan(what, where, undefined, T), ffr = p.apps.some(a => a.official === "fda-ffr");

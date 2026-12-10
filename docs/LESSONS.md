@@ -7173,10 +7173,11 @@ was written for, and the properties that would have caught all four weren't run 
 - A look-back on the same line uses `[ \t]`, never `\s`.
 - `npm run test:fixes` runs in CI's app job, so a property that once found a bug fails the push that brings it back.
 - Four properties in `scripts/fixes/s10.ts` check 29 job and place words after four kinds of line break, 7 hot, corn
-  and chili dog vehicles against 6 pet food businesses, 12 furniture and kitchenware goods against 8 foods sold
+  and chili dog vehicles against 6 pet food businesses, 15 furniture and kitchenware goods against 8 foods sold
   wholesale, and all 48 counties the registry knows, four ways each.
-- Not covered yet: "Coffee mug wholesale", "Tea towel wholesale" and "Tea light wholesale" still read as food
-  wholesalers, since making a mug a housewares word turns "The Coffee Mug" café into a shop.
+- "Coffee mug wholesale", "Tea towel wholesale" and "Tea light wholesale" read as food wholesalers until 570a32cde on
+  Dec 10 named them as goods only where no café word follows, so "The Coffee Mug" café stays a café; the goods
+  property holds them too.
 
 ## 2026-12-09: a smoke shop or a vape shop got no tobacco or vapor retailer licence anywhere
 
