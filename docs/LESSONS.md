@@ -10829,6 +10829,10 @@ are `scripts/eval/agency-letters.json`), four in `_shared/carry_run_test.ts`, tw
 3. Before a tool's prompt says "with the files attached", the tool has to take files.
 4. A reader of people's letters is scored on letters it has not been tuned on, and what it can't place goes to Odelia to
    read before it goes to the owner.
+5. A new file that a shared server file imports may also be imported by the filer worker, whose image copies each one by
+   name. This change's first push failed CI on it (`worker/filer/test/docker.test.ts` named `asks.ts`), and the deploy
+   waited until the Dockerfile and render.yaml listed it. Run the worker's `test/docker.test.ts` whenever a shared file
+   gains an import.
 ## 2026-12-10: a helper exported from a packed table failed the server build (caught before it shipped)
 
 **What happened.** PR 245's second commit (4ba5a841ef) passed every local suite and failed CI's functions and tenancy
