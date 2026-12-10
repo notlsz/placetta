@@ -5210,7 +5210,8 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "Renovation Hardware", "Fleurs séchées", "Prêt-à-porter Dupont", "Segurança do Trabalho", "Pintura Silva", "Pinturas Comex", "Buffet Silva",
     "Bebidas Silva", "Reboque de barcos", "Ótica Fibra Supply", "Taxi Driver Training School", "Garage", "Taxi", "Voyages", "Seguros", "Limpeza",
     "Garage Bar", "Garage Gym", "Garage Kitchen", "Construction Brewing Co", "Renovation Brewery", "Taxi Studio", "Pressing Records",
-    "Construction Movers", "Construction Moving", "Renovation Motorsports", "Construction Barbershop", "Voyages Tattoo", "Taxi Realty", "Construction Podcast"];
+    "Construction Movers", "Construction Moving", "Renovation Motorsports", "Construction Barbershop", "Voyages Tattoo", "Taxi Realty", "Construction Podcast",
+    "Construction Cleaners", "Renovation Lighting"];
   forEvery("French and Portuguese names: the same words naming another thing (Sécurité informatique, Sécurité Sociale, Garage Door Pros, Garage Band, Construction Supply Co, Crédit Agricole, Peinture à l'huile, Esthétique Dentaire Dupont, Dépannage informatique, Pressing Matters, Renovation Hardware, Segurança do Trabalho, Pintura Silva, Reboque de barcos, Taxi Driver Training School, Garage Bar, Renovation Brewery, Construction Movers, Construction Barbershop), or a trade word alone, is read as no firm's twin", NOT_FIRMS,
     w => { const t = firmTwin(w); return !t || `${w}: read as its twin ${t}`; });
 }

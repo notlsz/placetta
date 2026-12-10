@@ -11049,18 +11049,18 @@ business in a trade word followed by a family name. The Spanish fix had added it
 **The fix.** One table (src/forms/twins.ts) holds the words a French or Portuguese firm's name starts with, accents
 folded, and the English twin it plans as. `firmTwin` returns the twin when a name follows those words (one to five
 capitalized words, joined by et, e, de, da, do and the like, before a place), and no word of the name makes the line
-another business ("Door", "Supply", "Software", "informatique", "Sociale", "Bar", "Brewery", "Podcast") or names a
-licensed trade of its own (the trades' own words, src/forms/tradeData.ts: "Construction Movers", "Taxi Realty"). The
-line reader, the kind (kindOf, src/plan/prefill.ts), the trades (tradesOf, src/forms/trades.ts) and the plan
-(previewPlan, src/plan/preview.ts) each read the twin in the line's place. Words that name another thing as
-often stay out ("Crédit", "Pintura", "Buffet", "Bebidas", and "Garage", a bar, gym or band in English), and
-"Pressing" is no dry cleaner before "Matters".
+another business ("Door", "Supply", "Software", "informatique", "Sociale", "Bar", "Brewery", "Podcast", "Cleaners",
+"Lighting") or names a licensed trade of its own (the trades' own words, src/forms/tradeData.ts: "Construction Movers",
+"Taxi Realty"). The line reader, the kind (kindOf, src/plan/prefill.ts), the trades (tradesOf, src/forms/trades.ts) and
+the plan (previewPlan, src/plan/preview.ts) each read the twin in the line's place. Words that name another thing as
+often stay out ("Crédit", "Pintura", "Buffet", "Bebidas", and "Garage", a bar, gym or band in English), and "Pressing"
+is no dry cleaner before "Matters".
 
 **The guard.** `test:lessons` "French and Portuguese names: a firm named for its trade before a name of its own
 (Électricité Dupont, Assurances Tremblay et Fils, ...) starts an account and plans every step as its English twin ..."
 (750 lines; the full sorted list of steps; on the code before, 258 of 396 French and 210 of 354 Portuguese lines fail)
 and "French and Portuguese names: the same words naming another thing (Sécurité informatique, Sécurité Sociale, Garage
-Door Pros, ...), or a trade word alone, is read as no firm's twin" (56 lines; "Garage Bar" failed a first draft).
+Door Pros, ...), or a trade word alone, is read as no firm's twin" (58 lines; "Garage Bar" failed a first draft).
 
 **Rules.**
 - A language whose firms name their work first gets a row for each such name in one table that every reader reads,
@@ -11069,6 +11069,7 @@ Door Pros, ...), or a trade word alone, is read as no firm's twin" (56 lines; "G
   "Magazine") or by another business ("Bar", "Movers") it names something else, and the readers that know that
   business read it.
 - A table that fills a gap never overrides a reading: 1,504 English names that start with a word French shares with
-  English ("Construction Barbershop", "Renovation Motorsports") are checked against the code before, and none that
-  read as a business of its own changes.
+  English ("Construction Barbershop", "Renovation Motorsports") are checked against the code before, and none that read
+  as a business of its own changes. Where it fills a gap, the twin has to be what the name says: "Construction Cleaners"
+  clean up after builders and "Renovation Lighting" sells lamps, so neither is a contractor.
 - A word that names another thing as often as the trade stays out of the table until a line can tell them apart.

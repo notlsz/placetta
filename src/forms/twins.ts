@@ -80,7 +80,8 @@ const ROWS: [string, string][] = [
 const WORDS = new RegExp(`^(?:${ROWS.map(([w]) => w).join("|")})(?= )`, "i");
 const TWIN = ROWS.map(([w, twin]) => [new RegExp(`^(?:${w})$`, "i"), twin] as const);
 // what makes the words before it another business, or a field rather than a firm ("Sécurité informatique" is IT work,
-// "Garage Door Pros" hangs doors, "Construction Supply" sells materials, "Garage Bar" pours drinks): read as written
+// "Garage Door Pros" hangs doors, "Construction Supply" sells materials, "Garage Bar" pours drinks, "Construction
+// Cleaners" clean up after builders, "Renovation Lighting" sells lamps): read as written
 const NOT_A_NAME = new RegExp(`^(?:${[
   "doors?|floors?|flooring|storage|cabinets?|organi[sz]ers?|gyms?|bands?|sales?|parking|supply|supplies",
   "equipment|rentals?|materials?|stores?|shops?|software|consulting|consultants?|schools?|academy|training",
@@ -96,7 +97,7 @@ const NOT_A_NAME = new RegExp(`^(?:${[
   "apartments?|apps?|arcades?|arts|bowling|cabs?|capital|climbing|collective|comedy|couriers?|delivery|escape|express",
   "farms?|foundation|freight|gardens?|golf|graphics|hauling|holdings|housing|laundry|limos?|limousines?|living|lofts?",
   "logistics|mahal|martial|ministr(?:y|ies)|nursery|plants|podcasts?|press|printing|prints|radio|rideshare|signs",
-  "suites|tech|theory|tv|videos?|bookstores?",
+  "suites|tech|theory|tv|videos?|bookstores?|cleaners?|cleaning|janitorial|maids?|lighting|lights|lamps?",
 ].join("|")})$`, "i");
 // a name's own words: capitalized ("Dupont", "SARL"), or the few small words between them ("et Fils", "e Filhos")
 const JOIN = /^(?:et|e|y|&|and|de|da|do|dos|das|du|des|del|di|van|von|le|la|les)$/i;

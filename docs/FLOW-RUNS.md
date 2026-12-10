@@ -503,10 +503,11 @@ or drinks as often. 49 look-alikes in Houston and Montréal (98 lines: "Sécurit
 "Crédit Agricole", "Pressing Matters", "Renovation Hardware", "Segurança do Trabalho") read as before. Of 1,504 English
 names that start with "Construction", "Renovation", "Pressing", "Taxi", "Voyages" or "Couverture" (in Houston and
 Montréal), a first draft turned "Construction Barbershop", "Construction Moving" and "Renovation Motorsports" into
-contractors and "Garage Bar" into a repair shop; now none that read as a business of its own changes, and 212 lines that
-read as a bare shop now plan as the twin ("Construction Group", "Renovation Partners", "Pressing Cleaners"). None of the
-7,080 probe lines, the 680 lines of English firm names or the 432 Spanish ones moved. Not fixed: the five left-out
-words; Italian and German firm names.
+contractors and "Garage Bar" into a repair shop; now none that read as a business of its own changes, and 182 lines that
+read as a bare shop now plan as the twin ("Construction Group", "Renovation Partners", "Voyages Partners"). A second
+look kept "Construction Cleaners" and "Renovation Lighting" as written: a cleaner and a lamp shop are no contractors.
+None of the 7,080 probe lines, the 680 lines of English firm names or the 432 Spanish ones moved. Not fixed: the five
+left-out words; Italian and German firm names.
 
 ### 2026-12-10: Spanish firm names, trade first
 
