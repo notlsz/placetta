@@ -8817,6 +8817,30 @@ up. A failed renewal run gives its claim back, three tries in all, then the owne
 - Tell the owner what happened when it's known, not what is expected to happen when a job starts.
 - Count what is waiting from the workspace as it is now, never from what a run made along the way.
 - A claim that stops a second start must be given back when the first one fails.
+## 2026-12-10: the rest of "nothing to sign" was read: four more filings declare, and one card was told twice
+
+**What happened.** Found by reading each agency's page and the code, before any owner reported it.
+- The day's earlier fix put two filings back with the owner and left six marked "nothing to sign" unread. Four of the
+  six make the filer state that the answers are true: California's seller's permit (CDTFA's own manual: "I declare that
+  all the information I provide for this electronic application has been examined by me", which the applicant must accept
+  to get the permit), New York's sales tax registration, FinCEN's ownership report and the FDA's device registration.
+  The tests used the seller's permit as the example of a filing that may go alone.
+- A run that ended with a card waiting emailed the owner about it, and the next morning told them the same card again as
+  new. Answering one of two things told the other again as new too. A notice was keyed by the whole set waiting, so any
+  change to the set made everything in it news.
+
+**The fix.** The four are in `DECLARES`. The two read and found to state nothing are in `SILENT` (src/forms/esign.ts),
+and a filing in neither waits for the owner: `signPath` no longer takes "none" on trust. The nightly re-read drops a
+`SILENT` page the day a signature line or a declaration appears on it (`lacks`, scripts/eval/proof-read.py). Each notice
+and each run's email now records the things it named (`body.keys`), and the morning says only what none has named
+(`toldOf`, src/notice.ts).
+
+**Rules.**
+- When one row of a kind turns out wrong, read every row of that kind before calling it fixed, and make the unread ones
+  fail closed.
+- An example in a test is a claim too: "the seller's permit has nothing to sign" was asserted, never read.
+- Track what someone was told thing by thing, not by the set. Count it as told only once the email went: a queued text
+  can still be dropped.
 ## 2026-12-09: the landing jumped 35px a moment after it drew, and Lighthouse scored its layout shift 0.138 on a desktop
 
 **What happened.** Scored beside Anthropic and OpenAI (Lighthouse, desktop): the landing's performance was 92 with a
@@ -8837,8 +8861,181 @@ under 0.03 at every width from 375 to 1440, English and Chinese.
 **Rules.**
 - Anything a script puts into the first screen keeps its place before it arrives: a height in CSS, or the content in
   the HTML.
-- `npm run test:site-links` step 8 sums the layout shift at 375, 1024 and 1280 (and /zh at 1280) with the plans' index
-  held back, and fails over 0.05.
+- `npm run test:site-links` step 8 sums the layout shift at 375, 768, 1024 and 1280 (and /zh at 412 and 1280) with the
+  plans' index held back, and fails at 0.0005 or more (Lighthouse's 0.001).
+
+**2026-12-10, to 0.000** (the founder: "Hit 0.000 asap"). Reserving heights left 0.018 on a desktop: the logos, which
+had no size until each file arrived, and the sample plan's card, whose eight rows the script wrote in. Now each logo's
+<img> carries its file's width and height (LOGO_DIMS, checked against the files), the build writes the card's rows,
+steps, question and count and the line under the box into the page as the script draws them (scripts/seo/build.mjs
+demoFill), a status label keeps one width as the plan plays, and the headline's fonts are preloaded from 768px.
+Measured: 0.00000 at every width from 320 to 1920, English, Simplified and Traditional. Rule: what a script writes into
+the first screen is written into the HTML by the build, in the same words; a reserved height is the fallback.
+
+## 2026-12-10: the Customers page shifted 0.13 while it loaded, because its sky was placed by `top`
+
+**What happened.** After the landing reached 0.000, the other pages were measured the same way: /customers 0.132 on a
+phone and 0.098 on a desktop, /more.html 0.012 and 0.0075, a customer story 0.0024, /about.html 0.0004, and every page
+with a header about 0.0001. The founder then asked for 0.0000.
+
+**Why.** Five things moved layout after the first paint:
+- The Customers hero's sky panel sat at `top: var(--seam)`, a value its script measures once the name is drawn. Every
+  measurement moved the panel's layout box, and a moved layout box is a layout shift even while a transform animates it.
+- The band's height came from a `--top` the script measured and rounded, against a CSS fallback 12px off on a desktop.
+- The hero's lines tighten their tracking and thicken as they arrive, by design. Each line was centred in a row as
+  wide as its text, so every frame moved the line's left edge.
+- Serif headings (/more.html, the stories, /about.html) and the Chinese headline (/zh, /zh-hant) wrapped or sat
+  differently in the fallback face until their own font arrived. Noto Serif SC comes in about 100 slices by character,
+  so the browser finds the ones the headline needs only after it has both the CSS and the text.
+- site/hant.js added the 繁 button next to 中文 after the page drew, widening the header by 15px.
+
+**The fix.** The sky is placed with `translate` (the same percentages: its box is the panel's height). `--top`'s
+fallback is the arithmetic the header and padding make, and the script writes the unrounded value, so it matches. Each
+hero line spans the lockup and is centred by `translate: -50%` from the row's middle, so its letters move and its box
+doesn't. Newsreader is preloaded on /customers, /more.html, the info pages, every story and the landing at every width (its headline moved 3px on a phone when the face came late); the build reads which Noto
+Serif SC slices the Chinese headline's characters fall in and preloads those, for each script. The build writes the
+简 / 繁 switch into every page in the markup hant.js would make (scripts/hant.mjs `hantSwitches`), and hant.js wires
+what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.00000 on every page and width checked.
+
+**Rules.**
+- A position a script measures and sets, or an animation of a line's width, moves pixels (`translate`, `transform`),
+  never layout (`top`, `left`, `margin`, a width, a centred line's box).
+- A CSS fallback for a measured value is the same arithmetic, not a guess; the script then writes what CSS has.
+- Any face a first-screen heading uses is preloaded, slices included.
+- What a script adds to the first screen is written into the HTML by the build, in the same markup.
+- `npm run test:site-links` step 8b holds /customers, /more.html, /about.html, /terms.html and a story under 0.0005 and
+  checks every page's 中文 button is already paired with 繁.
+- Preload the face the page actually draws with, read from the browser (CSS.getPlatformFontsForNode), not the one a
+  rule seems to ask for: the Chinese headline asks for 500 but draws with the 400 face, so the first preloads fetched
+  files nothing used and /zh still moved 0.0011 in the push's own run.
+- A row whose height must not change sits in a column (flex), not a line: a line box takes the page font's ascent, so
+  the demo's status labels grew a pixel when Noto Sans SC arrived and moved every row under them.
+- step 8 and 8b run with the CPU throttled 4x, so late fonts show up on every run, not only on a busy machine.
+- **Live, after all that, the phone landing still moved 0.0059**: over a real network Newsreader came after the first
+  paint, and Latin fell first to Noto Serif SC's own Latin chunk (a web font in the stack, swapping in itself), then
+  to Newsreader. Each serif stack now lists Newsreader's stand-ins right after it (scripts/fonts.mjs
+  `NEWSREADER_FALLBACKS`): Georgia, Times New Roman or Liberation Serif, Noto Serif and DejaVu Serif, each scaled to
+  Newsreader's width by weight band and given its ascent and descent, as next/font does. The swap now changes glyphs,
+  not layout. Widths set in `ch` became `em` (a ch is the "0" of whatever font has loaded). With Newsreader held back
+  600ms on a 4x-slow CPU: 0.00000 on the landing, Customers, More, About, Terms and the news pages. The stories'
+  balanced headlines can still re-break by a word (about 0.001, only when the font is late), because Newsreader's
+  optical sizes change its width with size and a stand-in can't follow that exactly.
+- step 8b also holds the landing and four pages under 0.0005 with Newsreader late.
+- Don't run browser measurements while `scripts/push.sh` is checking: the shared CPU slows fonts, and the push's own
+  layout-shift step failed on the Chinese landing while this was being measured.
+
+## 2026-12-10: every request carried 2.6 times the instructions it did six weeks before, and nothing measured it
+
+**What happened.** Pricing a license from first principles, the measurement (npm run econ, last run 2026-10-31) showed
+a new license's journey reading 146,405 tokens where it had read 56,051. Each request carried 28,400 tokens before the
+conversation began: 20,100 for the definitions of 73 tools (the app guide alone 1,300) and 8,300 of rules.
+
+**Why.** Two things, both reasonable alone. The 9 pass made every one of Placetta's own tool groups go with every
+request, because one stable tool list is found in the prompt cache more often; that was measured on fixtures run back
+to back. Production's runs are minutes to hours apart (12 of 51 within the cache's five minutes), so most runs paid for
+the whole list cold. And every session added a tool or a rule; no test said what a request weighed.
+
+**The fix.** Tools by intent is the default again (`src/toolIntent.ts`): the core with every request, the groups a
+request's words are about, and a group loads when she asks, when she calls one of its tools, when the request names
+one, or when a tool's result names one ("then fill_document"). The app guide, appeals and visas became groups;
+skill_read joined the core, since her instructions send her to it before any job. A filing request: 16,500 tokens,
+42% fewer. `toolLoading: "stable"` (ODELIA_TOOLS=stable on the server) is the old default, for when runs come minutes
+apart. No rule was reworded: that needs a live evaluation, and the Eval workflow has never had a model key.
+
+**Rules.**
+- A measurement made on fixtures run back to back says nothing about a cache between runs that are hours apart: check
+  the assumption against production before making it the default.
+- What every request carries has a budget. `npm run test:agent` fails past 9,000 tokens of core tools or 9,000 of
+  instructions: cut something or move a tool to a group before adding, and raise a line only on purpose.
+- A change to how Odelia is prompted is proven on real models or said to be unproven. Until the repository has a model
+  key, say so in the commit.
+
+## 2026-12-10: the overhead per license counted the owner's signature as the team's work, and the checks twice
+
+**What happened.** Asked to cut the overhead per license, I broke the $43.51 into what each part physically is. The
+team's share (55% of licenses, 45 minutes each) was mostly not the team's: 92 of the 566 licenses in the test plans were
+forms the agency wants signed in ink, counted as the team's because the measurement never gave them the owner's signed
+copy (once signed, Placetta faxes or emails them itself), and 65 more are forms only a licensed architect, engineer or
+contractor, an agency counter, an insurer or a broker handles, which no one at Placetta files either. And my own ladder
+added the form checks ($10) on top of team minutes that already held them. Corrected: $24.53, of which the team $15.80
+and the form checks $6.43.
+
+**Why.** The measurement asked "where would this go right now?" of a filing with an empty log, so every form waiting on
+the owner's ink looked like the team's; and two numbers with the same minutes in them were added without reading what
+each held.
+
+**The fix.** scripts/econ/measure.ts gives an ink-signature form its signed copy, and counts a form only a professional,
+a counter, an insurer or a broker handles as a handed-over packet; the ladder in src/economics.ts takes the team's and
+the checks' minutes apart, from the measured mix. The first cut is built: a form leaves Placetta's check after three
+clean checks in a row (file/logic.ts `reviewDue`, SQL `filer_review_due`), $6.43 to $1.93.
+
+**Rules.**
+- A cost measured from a simulated filing is measured from the filing as it really goes out, owner's steps done.
+- Before adding two costs, say what minutes each holds.
+- `scripts/econ-test.ts` pins today's estimate between $15 and $73 and the check cut at 70%; the database test
+  `supabase/tests/review_due.sql` and the Deno test hold the two copies of the rule to the same cases.
+
+## 2026-12-10: 64 agency forms were handed to the owner blank
+
+**What happened.** The founder: "make sure when filling out documents, permits, any documents, trademarks, patents,
+licenses whatever worldwide odelia fills out the actual document gov document." Counted over the registry's 1,462
+forms: 104 are written into the agency's own PDF by a box map, 978 are filed on the agency's own site (the site is the
+form, and Placetta fills it there), and 64 have an agency PDF with no box map. For those 64 the app offered the agency's
+blank PDF to download and fill by hand.
+
+**Why.** Filling an agency's PDF meant a box map written for that form, and nothing filled a form until its map existed.
+Odelia already filled any PDF the owner brought (fill_document: its boxes by name, by tooltip, or by the label printed
+beside them; a form with no boxes on the page), but nothing put the agency's own form in front of her.
+
+**The fix.** `get_official_form` fetches the agency's PDF from the registry's link (the app through the forms function,
+the server directly, government hosts only), saves it to Documents attached to the filing, and lists its boxes;
+prepare_application does it at once for such a form, so her next call is fill_document with the answers on file. The
+filled copy is attached to the same filing; a Social Security or ID number box stays for the signer. A PDF that can't be
+had is said with its link and goes to the team: never a blank to the owner. Over the 64 real PDFs: 29 have named boxes,
+4 have boxes named by code (their labels are read off the page), 18 have none (written on the page, then checked once),
+5 are locked by their makers and 8 links answer with a bot wall or a 404 (those 13 go to the team). Three agencies' own
+non-.gov hosts were added to the fetch allowlist.
+
+**Rules.**
+- An agency's own form is what gets filled. A summary or a blank is never the deliverable.
+- `npm run test:agent` ("get_official_form") holds it: fetched, attached, filled box by box, the SSN box left, a
+  failed fetch sent to the team.
+
+## 2026-12-10: I edited the worktree a push was checking, twice
+
+**What happened.** While `scripts/push.sh` ran CI's checks in this worktree, I wrote new code into it. The checks read
+my half-done files: test:invariants failed on a tool I'd added a minute earlier, and the push of finished work stopped.
+The same day I had written the rule down after the first time, and broke it.
+
+**Why.** A rule in prose is read before a task, not in the middle of one; nothing stopped the edit.
+
+**Rule.** While a push runs, new work goes in a second worktree (`git worktree add`), never the one being checked. Before
+editing, `pgrep -f scripts/push.sh` says whether one runs.
+
+## 2026-12-10: on a phone the landing drew at 3.4 seconds, because five things raced its stylesheet
+
+**What happened.** Lighthouse on a phone scored the live landing 75 to 80 (LCP 4.4 to 5.6s, FCP 2.0s). Recorded on a
+slow 4G phone (1.6 Mbps, 150ms, CPU 4x): landing.css, which blocks the first paint, took from 0.4s to 3.1s to arrive.
+
+**Why.** Everything the head asked for shared the line: the hero film (467 KB, `autoplay preload="auto"`), both
+Newsreader faces (280 KB, preloaded at every width that morning to stop a 3px jump), the 118 KB JPEG poster, and a
+500 KB font sheet that blocks rendering though 96% of it is Chinese faces an English page never uses.
+
+**The fix.** The film loads when landing.js starts it (`preload="none"`, no `autoplay`; it still plays on its own, and
+the poster shows first); the poster is WebP (68 KB); Newsreader is preloaded from 768px only, since its stand-ins keep
+the phone's lines still without it; the Chinese faces moved to /fonts/fonts-zh.css, linked by the pages that open in
+Chinese and added by site/hant.js when a page turns to another language, so an English page blocks on 17 KB. Measured
+on the same slow phone: first paint 2.6s to 1.9s, largest paint 3.1s to 1.9s.
+
+**Rules.**
+- What blocks the first paint, or is the largest thing in it, gets the line to itself: no preload, film or image that
+  the first screen doesn't need starts before it.
+- A preload is a cost on every visit: preload only what the first screen draws at that width.
+- `npm run test:seo` keeps fonts.css under 40 KB with no Chinese face, and checks every page that opens in Chinese
+  links fonts-zh.css.
+- Code that measures text waits for the face it measures. The Customers hero measured its seam before the Chinese sheet
+  existed and put it 4px off the name's baseline (test:count-on caught it); site/count-on.js now waits for the sheet,
+  then the face.
 
 ## 2026-12-10: a language filled in only after its first visitor, and three ways the code writes English were unread
 
@@ -8858,3 +9055,320 @@ translate them into all 32 languages before anyone visits.
 
 **Rule.** A language is ready when its pages are translated before the first visitor, measured live in several
 languages and scripts, not only the one that was reported.
+### 2026-12-09: a US town named for a country was read as that country, and a trademark owner whose address read as no country was told to file it themselves
+
+**What happened.** The bug hunt took 2ff7810f5's new trademark rule (an owner based abroad must be represented by a US
+attorney, 37 CFR 2.11) and asked where its "abroad" comes from. `countryOf` (src/visas/index.ts) reads a country's name
+before it asks whether a US state follows, so "Holland, MI 49423", "1 Elm St, Lebanon, PA 17042", "100 Main St, Mexico,
+MO 65265", "Panama City, FL 32401", "China Grove, NC 28023", "Jamaica, New York 11432" and 15 more were the Netherlands,
+Lebanon, Mexico, Panama, China and Jamaica: a business there got that country's visa routes (the visa start reads its
+home with `countryOf`), and a trademark owner there was told a US attorney must file for them. The other way round,
+`startTrademark` and the patent cover sheet took an address read as no country for the US (`?? "US"`), so an owner at
+"서울특별시 강남구 테헤란로 152" was told to file in their own USPTO account, and its cover sheet said "United States".
+
+**Mistake.** A place read by the first name in it, and a reader's "don't know" taken as the answer the caller hoped for.
+
+**Rule.** A US state written last (its code or name, with or without a ZIP) places the town before it in the US, unless
+it is that country's own code or name ("Panama, PA", "Macau, MO", "Tbilisi, Georgia"). Where a reader can't tell, the
+caller says both ways and lets the owner say which, never the cheaper one.
+
+### 2026-12-10: a US store on India St, or named Hong Kong Supermarket, was read as abroad and lost the US filings on Home
+
+**What happened.** 67744d92f hid Home's EIN, ITIN, trademark and patent starts from a business whose every place is
+abroad (`usBusiness`, src/start.ts), and asks `countryOf` (src/visas/index.ts) where each place is. `countryOf` reads a
+country or a foreign city anywhere in the text, so a street or a shop's own name before the town decided:
+"1660 India St, San Diego, CA 92101" was India, "Canada Dr, Houston, TX" Canada, "Hong Kong Supermarket, 6400 Bellaire
+Blvd, Houston, TX 77036" Hong Kong, "Seoul Garden, 1234 Western Ave, Los Angeles, CA 90020" Korea, "Singapore Ave,
+Cleveland, OH" Singapore and "Macau Street, Los Angeles, California" Macau. Each lost the four US starts on Home, and
+the trademark rule told its owner a US attorney must file.
+
+**Mistake.** The same as 197366b5's, turned round: an address read by a part other than the one that places it. There,
+the code was read with only the part right before it; here, the parts before the town outvoted the town and state.
+
+**Rule.** In an address of three parts or more that ends in a US state, the town and the state decide; a street or a name
+before them never does. A state code that is also a country's code ("CA", "IN", "DE", "PA", "CO") counts only with its
+ZIP, Georgia only with its ZIP, and a town that is a two-letter code or a place abroad by itself keeps the country
+("Toronto, Ontario, CA", "Vancouver, BC, CA", "Mumbai, MH, IN", "Calle 10, Medellín, Antioquia, CO").
+## 2026-12-10: a Bufete de abogados in Houston was told to get a sales tax permit (bug hunt)
+
+**What happened.** The two sales tax fixes of 2026-12-09 ("a law firm in Texas was told to get a sales tax permit", "a
+law firm in Michigan or Ohio ...") read a service-only firm in English and Simplified Chinese only. A "Bufete de
+abogados" or "Despacho contable" in Houston, a 律師事務所 or 會計師事務所 in Flushing, an Anwaltskanzlei in Detroit, a
+"Cabinet d'avocats", a 法律事務所, 弁護士事務所 or 법률사무소, a "Consultoría de gestión", an "Agencia inmobiliaria", a
+translator, a tutor (clases particulares, Nachhilfe, 補習班, 学習塾, 과외) still got Texas's AP-201, New York's DTF-17,
+the 13 states' registrations and, in California, the seller's permit: 34 lines in six cities failed, every one. Even
+Traditional Chinese, which the fold is there for, failed: zhFold had no 師, 會, 計, 譯, 補, 習, 獵, 頭 or 賬, so 律師事務所
+read as 律師事务所 and matched nothing. A bare 律师 matched nothing in Simplified either.
+
+**Why.** The same mistake as the food, trades, seats and renewal word lists the same day: a word list that decides a
+plan, written in the two languages its author pictured. And the fold's own note says "a character missing here only
+means its word isn't recognised yet", so a new Simplified word in a list needs its Traditional characters added to the
+fold in the same change.
+
+**The fix.** `src/plan/preview.ts`: SERVICES_ONLY_ABROAD, TAXED_ABROAD, SELLS_GOODS_ABROAD and LAW_ACCOUNTS_ABROAD (law,
+accounting, management consulting, real estate agents, translation, tutoring and financial advice in Spanish, French,
+German, Italian, Portuguese, Japanese, Korean, Vietnamese, Turkish and Russian, with any script's letters as the word's
+edges), read beside the English lists by `servicesOnly` and `untaxedNeeds` (so Odelia's server copy reads the same). An
+accounting office abroad is `untaxedNY`, as in English. A service a state may tax (informática, seguridad, seguros,
+nóminas, limpieza, diseño, IT, システム, 보험 ...) or a line naming goods (tienda, venta, librería, 販売, 판매 ...) keeps
+the permit. `src/zhFold.ts` folds 師會計譯補習獵頭賬; `src/forms/trades.ts` reads 彫り[師师] so the tattoo trade's
+Japanese word still matches after the fold.
+
+**Rules.**
+- A word list that removes a step is read in every language the app takes a business line in, in the same change.
+- A Simplified word added to a list that reads folded text has every one of its Traditional characters in zhFold, and
+  a list that holds a Japanese word with one of the folded characters holds both forms.
+## 2026-12-10: a bakery that also sells at the farmers market lost its food permit (bug hunt)
+
+**What happened.** The stall push of 2026-12-10 (`eventStall`, "a tea stall at a farmers market was planned as a
+restaurant") read any line that named a market or a fair as a stall and nothing more. "Bakery that also sells at the
+farmers market", "Bakery and cafe with a booth at the farmers market", "Coffee roastery selling at farmers markets" and
+"Brewery pouring at festivals" were planned as a stall in Austin: no food permit, certificate of occupancy, building
+permit, plan review, pre-opening inspection or sign permit, only a temporary food step, though each has a shop or a
+plant of its own. And the stall itself was read in English and Chinese only: a "Puesto de tamales en el mercado de
+agricultores", "Tamales en el tianguis", a "Marktstand mit Crêpes", a "Stand de crêpes au marché", a "Chợ đêm quầy bánh
+mì", a 屋台 or a 노점 in Austin was still planned as a restaurant.
+
+**Why.** Two mistakes already in this file: a word read alone, without the words beside it (the food words of
+2026-12-09: a market named beside a bakery doesn't make the bakery a stall), and a word list that changes a plan
+written in the two languages its author pictured (the trades, seats, renewal and sales tax lists the same week).
+
+**The fix.** `src/plan/preview.ts`: `eventStall` is false when the line names a place of its own beside the stall
+(a shop, café or restaurant as before, and now a bakery, roastery, brewery, winery, distillery, creamery, taqueria,
+pizzeria, deli or tea house, and their words in Spanish, French, German, Italian, Portuguese, Turkish, Japanese and
+Korean), unless that word only says what the stall is or sells ("Bakery stall", "bakery goods", "puesto de panadería",
+"パン屋の屋台"). A stall noun beside a market or event word in those languages, or a word that is itself a market stall
+(tianguis, mercadillo, Marktstand, bancarella, 屋台, 露店, 노점, 야시장), reads as a stall. Not changed here: a
+ファーマーズマーケットの屋台, a 노점 or a "Banca de pastel na feira" names no food the food reader knows, so it gets no
+temporary food step either.
+
+**Rules.**
+- A word that moves a business out of premises is read with the rest of the line: a place of its own named beside it
+  keeps its building steps.
+- A reader added for one kind of business is written for every language the app takes a business line in, in the
+  same change.
+## 2026-12-10: "What language should my menu be in?" was answered with Odelia's own 35 languages
+
+**What happened.** Bug hunt, the night of 8fca1306b. The instant answer to "how many languages does Odelia offer?" took
+any question with "what language" or "which languages" in it, and any "do you understand / speak / reply in", as a
+question about her. "What language should my menu be in?", "Which languages does the health department accept?",
+"What language is the permit application in?", "What languages do my staff need for food handler training?",
+"菜单需要用什么语言？", "执照申请表支持哪些语言？", "Do you understand me?" and "Can you reply in 2 days?" each got her
+list of 35 at once, with no model, instead of an answer about the business.
+
+**Why.** The lane was written from the one production question it was for, and read the words that question has, not
+who it was put to. Owners ask about languages for their own signs, menus, forms and staff as often as about hers.
+
+**The fix.** Her list answers only a question put to her (you, Odelia, the app) or about what is available, that names
+no thing of the business's or an agency's (a menu, a sign, a form, a permit, a department, the staff, a test), and that
+speaks of languages or names one. Anything else goes to the model.
+
+**Rules.**
+- An instant answer that skips the model reads who the question is about, not only its words; before it ships, ask it
+  the same words about the owner's own things and check that it stays silent.
+- `npm run test:agent` checks twelve such questions in English and Chinese, and seven put to her that still answer.
+
+## 2026-12-10: a renewal's failed tries were counted over every year and only in one wording
+
+**What broke.** The fix above gives a failed renewal run's claim back and tells the owner after three tries. The
+count of tries (agent-run `renewalFailed`) took every failed watch run whose English title matched, at any time. The
+title, "Renewal started: Sign permit", is the same every year, so a permit whose renewal failed twice last year was
+given up on at this year's first failure: no retry, and "Not renewed yet" the same morning. And the title changes as the
+date nears ("Renewal started", then "Urgent renewal started", then "Lapsed permit, renewal started"), so a renewal that
+turned urgent started counting again. Found by the bug hunt, not in production.
+
+**The fix.** `renewalTries` (src/renewalNews.ts) gives the job's three wordings and the moment this expiry's window
+opened (60 days before it, as the monitor starts one); the count reads only those.
+
+**Rules.**
+- A count of tries belongs to one round. Key it on what names the round (the expiry), never on a label that repeats
+  every round, or last round's records decide this one.
+- Where a label changes as the round goes on, count every wording of it.
+
+## 2026-12-10: a new fold for 會 turned a 夜總會 into a retail store
+
+**What broke.** Shipping the 01:40 bug hunt patch, its new Traditional folds (師, 會, 計) met main's nightclub words,
+written the same hour as both 夜总会 and 夜總會. The fold turned 夜總會 into 夜總会, half folded, which neither spelling
+matches, so a nightclub was planned as retail with no alcohol or food step. Two patches, each tested on its own base,
+broke only together. Caught by `test:lessons` before shipping, not in production. The merge also first put the new
+characters after main's new `.replace(/\s/g, "")`, inside its second string, where they folded nothing.
+
+**The fix.** 總 folds to 总 too (src/zhFold.ts), so the whole word folds to the spelling the list already has.
+
+**Rules.**
+- A fold character changes every word list that holds it. Before adding one, search src for it: a list that spells a
+  word in Traditional needs every character of that word folded, or none.
+- Patches written on different bases are tested again together, after the merge, before anything ships.
+
+## 2026-12-10: main went red because a pull request was merged before its slowest check finished
+
+**What happened.** #199 was merged once CI's quick jobs passed, with the app job still running, to beat main moving
+again. The app job then failed on "Arabic reads right to left", main's CI went red, and the server deploy, which waits
+for a green CI, didn't run.
+
+**Why.** The test read the heading at a fixed moment after the switch; on CI's slower machine the Arabic words hadn't
+come back from the stand-in server yet. Merging early turned a slow-machine timing gap into a red main.
+
+**The guards.** `test:locale` waits for the translated heading (up to 10 seconds) before it checks the Spanish and
+Arabic text.
+
+**Rule.** Merge only when every check on the pull request has passed, the app job included; if main moves meanwhile,
+rebase and wait again. A check that reads text the server fills in waits for it, never for a fixed time.
+
+## 2026-12-10: a guide's headings kept "an auto repair shop" in English, and a long paragraph was never in the catalog
+
+**What happened.** The live check in Arabic showed guide headings and questions half translated ("…لفتح an auto
+repair shop في إيرفين"), "10 agencies" in English inside an Arabic sentence, and About's pricing paragraph in English.
+
+**Why.** A template's slots were filled from an exact lookup only, so a slot holding "10 agencies" (itself a template)
+or an English article stayed English; the catalog dropped any text over 600 characters (About's pricing paragraph is
+705); answers put together from lowercase pieces weren't read; and a paragraph was split at its first ": " before its
+sentences.
+
+**The guards.** A slot's value is translated the way any text is, and a bare "a", "an" or "the" is left out; the
+catalog keeps text up to 1,500 characters and reads lowercase answer pieces; a paragraph is split into sentences
+first. `scripts/i18n-live-check.mjs` measures each language on the live pages (share of English translated, wrong
+script, sideways, direction) and lists what's left.
+
+Warming all 32 languages then showed Amharic and Bengali stuck at the same 300 keys: a batch of 60 of the privacy
+policy's paragraphs, in a script that takes several times the tokens, ran past the answer's limit, the JSON was cut
+off and the whole batch was lost. Batches are now held to a length of English (2,500 characters for a language in its
+own script, 6,000 for one in Latin letters), the answer may be twice as long, and a batch that comes back unreadable is
+split in half and tried again.
+
+**Rule.** The live check lists the English left on each page; a line left is read and its cause fixed, never averaged
+away into a percentage. A model's batch is sized by what it holds, not by a count.
+
+## 2026-12-10: the holiday crew's first nutcracker looked cheap, and the founder saw it first
+
+**What happened.** A nutcracker joined the crew beside the gingerbread man from one draft: a narrow red body, a face
+squeezed under the hat, a mustache that read as a frown, smaller than every neighbour. It went to the push after one
+look at an enlarged crop. The founder: make it exceptional, royal blue and red.
+
+**Why.** A new character was drawn once and judged on its own, not beside the crew at the size people see it (about 49
+pixels wide at 1280) and not large, and nothing was redrawn after the first look.
+
+**The guards.** None in code: this is taste. The redraw took five rounds, each rendered beside the reindeer, Odelia,
+the gingerbread man and the panda at the row's size, at twice that and at 300 pixels: the beard that hid the blue coat
+went, the sideburns became the crew's cloud scallops, the gold braid that read as 吉 with the buckle became frog
+closures.
+
+**Rule.** A new crew member (or any drawn character) is rendered beside its neighbours at the size it is shown, at
+twice that and large, before anyone sees it; list what reads wrong (a colour that drowns the main one, a crowded face,
+shapes that read as something else), fix it and look again until it holds its own beside the best of them. Send the
+preview before the push.
+
+## 2026-12-10: "Our mistake costs you nothing." was deleted in English and stayed in Chinese
+
+**What happened.** Asked to delete the line from About, the English line went from `site/about.html` and from the page's
+generator (`scripts/seo/build.mjs`); the Chinese manifesto lower on the same page kept 我们出错，你不花一分钱。 until a
+search before the push found it.
+
+**Why.** The search was for the English words only.
+
+**Rule.** Deleting or changing copy means every language it is in: search for the translated line too (the page's own
+Chinese section, the generator, the language catalogs) and read the page in each language before pushing.
+
+## 2026-12-10: every page moved when Inter arrived, and the layout shift check passed wherever Inter was installed
+
+**What happened.** fbc22bb40 held the landing's layout shift to 0.000 (`npm run test:site-links`, steps 8 and 8b). It
+passed before the push and failed in CI, the same numbers on three runs: the landing 0.0171 at 375px and 0.0048 at
+768px, /terms.html 0.0025, /about.html 0.0011. Main stayed red through ten more pushes and five hours (07:34 to 12:34
+UTC), and the server's deploy, which waits for a green CI, waited with it. The fixing task found it on its next run;
+its fix cleared the landing, and the last two lines were the test's own browser ("snapped widths", below).
+
+**Why.** The pages' sans is `-apple-system, ..., "Inter", ...`. A machine with no San Francisco and no Inter of its own
+(Windows, Android, Linux, CI's runner) drew the first frame in its system sans and again when /fonts/ delivered Inter:
+buttons narrowed by 17px, paragraphs rewrapped, and the demo card on a phone rose 25px. The cloud sessions that write
+this repo have Inter installed as a system font, so there the first frame was already Inter and nothing moved, in any
+run, throttled or not. Newsreader had been given stand-ins that morning for the same reason; the sans had nothing.
+
+**The fix.** Inter's stand-ins, as Newsreader's (`scripts/fonts.mjs`, `INTER_FALLBACKS`): Roboto, Arial (Liberation
+Sans) and DejaVu Sans, each scaled to Inter's width at 400, 500, 600 and 700 (measured in Chromium on the landing's
+first-screen words) and given Inter's ascent and descent, in /fonts/fonts.css, and listed right after "Inter" in every
+stack on the website (36 pages and stylesheets). No bytes are fetched for them, and once Inter is in, every page is the
+same to the pixel as before (compared at 375, 768 and 1280 on seven pages); no word, colour or size changed on the
+landing or the legal pages. With Inter and Newsreader held back 600ms on a 4x-slow CPU, with Arial's metrics and with
+DejaVu alone: 0.0000 to 0.0003 on the landing at 375, 768, 1024 and 1280, /zh, Customers, About, Terms, More, Help,
+Trust, Privacy and the news pages.
+
+**Tried first and dropped: a preload.** Preloading Inter on every page also gave 0.000, and was simpler. On a slow 4G
+phone it put the first paint 0.4s later (the font raced the stylesheet, which e143985bf had just cleared), and on an
+Apple device it fetched 48 KB the page never draws. Measured before it was pushed.
+
+**The guards.**
+- `test:site-links` hides the families site/fonts ships from the browser's system list on Linux (a fontconfig file
+  that rejects them), and first checks that the browser really has none of them. With it, the old pages fail on the
+  session's own machine with CI's numbers; before it, they passed there.
+- Step 8b holds Inter back with Newsreader, on the landing at three widths, Customers, More, About, Terms at two and a
+  news page.
+- `test:seo`: every stack that names Inter lists its stand-ins right after it, and fonts.css has each at four weights.
+
+**Rules.**
+- A check of how a page loads runs in a browser that has none of the page's own fonts on the machine already. Say what
+  the test machine has that a visitor's doesn't, and take it away.
+- A check that passes here and fails in CI with the same numbers twice is not flaky: find what differs between the two
+  machines before the next push, and don't push on top of a red main.
+- A fix for a page that moves is measured for what it costs the first paint before it is chosen.
+
+**Still open** (docs/FLOW-RUNS.md, open work): the guide pages move 0.008 to 0.02 at 1280px (their panels are written
+in by script, and scripts/guides.css has no stand-ins yet), a customer story 0.0005 to 0.0009 at 1280px with its fonts
+late (its balanced headline re-breaks by a word), and /pricing reads 0.59 at 375px as the landing scrolls itself to its
+pricing section, which may be the scroll and not a shift a person sees.
+## 2026-12-10: Settings' buttons hung 10px past the column after quiet buttons became outlines
+
+**What happened.** In Settings → Team, the Resend and Cancel buttons on an invite ended 10px right of the row's divider
+and of the Invite button under them (1176 against 1166 at 1280 wide); on a phone the first one started 10px left of the
+text. The same held for every quiet button ending a Settings row, the house rules and the remember actions.
+
+**Why.** On Dec 2 Settings pulled its text buttons 10px out (`margin-right: -10px`) so their words, with no box around
+them, ended on the column's edge. On Dec 3 the design system made every quiet button an outline (`src/fine.css`, 4:
+"one filled button, in ink; the rest are outlines or words"). The pull stayed, and now pulled a visible outline past
+the edge. The alignment check measures centers on a line, not where a row's last box ends.
+
+**The guards.** The pulls are gone from `src/settings.css`; the fit and alignment passes over every Settings state at
+375, 768 and 1280 are clean, and the measured edges of an invite's buttons, the rows and the form match.
+
+**Rule.** When a component's look changes everywhere (words become outlines, a fill becomes a ring), search for the
+rules written for its old look (optical offsets, negative margins, padding made up for a missing box) and remove them
+in the same change. A box's visible edge sits on the column's edge; only a box with nothing visible around it may be
+pulled out to set its words there.
+
+## 2026-12-10: snapped widths: CI's browser measured matched stand-ins narrow
+
+**What happened.** With Inter's and Newsreader's stand-ins in, CI stayed red on test:site-links: /about.html 0.0007,
+and the landing at 768 with both fonts late 0.2323, while the same pages held still in current Chromium.
+
+**Why.** CI's browser is the filer's Playwright 1.56: Chromium 141's headless shell, which hints fonts fully by
+default and snaps each glyph's width to a whole pixel. Measured there, a stand-in sized to Inter came out 3.6% narrow
+(fb 699.8px against Inter's 725.8 on the landing's subline at 21px); with `--font-render-hinting=none`, as current
+Chromium lays text out, it matches to 0.1% (724.2 against 723.5). A line under the hero wrapped short, and the demo
+card below it, the size of half the screen, moved when the font came. No visitor's browser snaps widths like this:
+Mac and Windows position glyphs at subpixels, and so does current Chrome on Linux.
+
+**The guards.** `test:site-links` launches its browser with `--font-render-hinting=none`; on CI's Chromium 141 here,
+with the site's fonts hidden, every case of steps 8 and 8b holds still, the late-font ones included.
+
+**Rule.** A check that measures how text lays out runs the browser as visitors' browsers render: unhinted. When a
+measured number differs between two Chromium builds, compare the text widths first: a snapped width is not a layout bug.
+
+## 2026-12-10: finding a form's route would have handed the owner a step (caught before it shipped)
+
+**What happened.** Seven building and occupancy permits had no route, so a Placetta specialist filed them by hand. With each
+city's portal read and added to `DEST`, the unit economics said the team's share fell from 24.2% to 21.9%. The filing
+function said something else: a form with no destination goes to a specialist, and a form with a portal goes to the
+owner, with a packet, whenever the portal worker is off. So until agency sites are switched on, every route found would have
+moved a filing from the specialist to the owner. Daly City was worse: its permit goes by email with a credit card form, so
+its "route" was "you sign and send it" for good.
+
+**The cause.** "Has a destination" was read as "Odelia can send it". The measure (`npm run econ`) counts with every
+channel on; the owner meets the function as it is switched on today.
+
+**The guards that now prevent it.** `Dest.gloveUntilOn` and `gloveUntilOn()` (`supabase/functions/file/logic.ts`): the seven
+stay with the specialist until the portal worker, the portal channel and the agency's switch are all on. A route that ends
+with the owner signing and sending, on a form a specialist files today, isn't a destination: Daly City's is a note in
+`TO_VERIFY`. `moved_test.ts` holds all three.
+
+**Rules.** When a form moves from "no route" to a route, diff `src/forms/filingRoutes.json` and read each line as the owner
+would: "specialist" may become "portal", "email", "fax" or "mail"; it may become "owner" or "ownerSigns" only when the agency
+itself says the applicant must bring it. Give the new entry `gloveUntilOn` while its channel isn't switched on.

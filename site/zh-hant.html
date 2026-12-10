@@ -24,7 +24,25 @@
 <meta name="twitter:title" content="快哉：品牌出海開店，執照、許可和登記一次辦好">
 <meta name="twitter:description" content="快哉幫出海的中國品牌辦好海外開店所需的每一項執照、許可和登記：美國聯邦、州、市三級全覆蓋，每條要求都附政府官網原文，並持續保持有效。">
 <meta name="twitter:image" content="https://www.placetta.com/media/og-home.png">
-<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-103-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-105-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-116-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-117-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-118-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-119-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-26-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-32-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-33-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-36-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-50-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-sans-sc-77-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-serif-sc-105-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-serif-sc-114-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-serif-sc-116-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-serif-sc-117-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-serif-sc-118-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/noto-serif-sc-119-400-normal.woff2" crossorigin>
 <link rel="alternate" hreflang="en" href="https://www.placetta.com/">
 <link rel="alternate" hreflang="zh-CN" href="https://www.placetta.com/zh">
 <link rel="alternate" hreflang="x-default" href="https://www.placetta.com/">
@@ -39,13 +57,15 @@
 <!-- /seo:head -->
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/fonts/fonts-zh.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=55c9e32aee">
+<link rel="stylesheet" href="/landing.css?v=77fae89b91">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
-.edge-h{font-family:var(--serif);font-weight:300;font-size:clamp(32px,4.2vw,52px);line-height:1.08;letter-spacing:-.02em;color:var(--ink);max-width:22ch;margin:0;text-wrap:balance}
+.edge-h{font-family:var(--serif);font-weight:300;font-size:clamp(32px,4.2vw,52px);line-height:1.08;letter-spacing:-.02em;color:var(--ink);max-width:12.39em;margin:0;text-wrap:balance}
+@media (min-width:1024px){.edge-h{max-width:12.79em}}
 .edge-p{margin:18px 0 0;font-size:18px;line-height:1.55;color:var(--ink2);max-width:58ch}
 .edge-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px}
 .edge-row b{display:block;font-family:var(--serif);font-weight:300;font-size:clamp(44px,5vw,64px);line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
@@ -60,7 +80,12 @@ body .edge + .vdemo{margin-top:56px!important}
 .vis-in{max-width:1280px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px))}
 @media (max-width:760px){.vis-in{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
 .vis-k{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gs);margin:0 0 20px}
-.vis-h{font-family:var(--serif);font-weight:300;font-size:clamp(36px,5.2vw,64px);line-height:1.04;letter-spacing:-.02em;margin:0;max-width:16ch;text-wrap:balance;color:#fff}
+/* widths in em, not ch: a ch is the width of "0" in the first font that has loaded, so while Newsreader was on its way the
+   heading was narrower, broke differently and moved the page 0.012 when it arrived (docs/LESSONS.md, 2026-12-10). The
+   em values are Newsreader's own 16ch and 22ch at these sizes (its "0" is 0.566em at 36px, 0.581em at 52, 0.593em at 64) */
+.vis-h{font-family:var(--serif);font-weight:300;font-size:clamp(36px,5.2vw,64px);line-height:1.04;letter-spacing:-.02em;margin:0;max-width:9.06em;text-wrap:balance;color:#fff}
+@media (min-width:600px){.vis-h{max-width:9.25em}}
+@media (min-width:1024px){.vis-h{max-width:9.48em}}
 .vis-p{font-size:18px;line-height:1.6;color:rgba(255,255,255,.78);max-width:62ch;margin:28px 0 0}
 .vis-ill{margin:56px 0 0;text-align:center;font-size:12.5px;color:rgba(255,255,255,.45)}
 .vis-src{margin:6px 0 0;text-align:center;font-size:12.5px}.vis-src a{color:rgba(255,255,255,.5);text-decoration:none}.vis-src a:hover{color:#fff}
@@ -154,7 +179,7 @@ body .edge + .vdemo{margin-top:56px!important}
 <main>
 <!-- ======================= HERO ======================= -->
 <section class="hero l10" id="top">
-  <video class="hvid" id="hVid" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noremoteplayback" draggable="false" preload="auto" poster="media/hero-poster.jpg" aria-hidden="true" tabindex="-1"><source src="media/hero-open-m.mp4" type="video/mp4" media="(max-width:767px)"><source src="media/hero-open-m.webm" type="video/webm" media="(max-width:767px)"><source src="media/hero-open.mp4" type="video/mp4"><source src="media/hero-open.webm" type="video/webm"></video>
+  <video class="hvid" id="hVid" muted loop playsinline webkit-playsinline disablepictureinpicture controlslist="nodownload noremoteplayback" draggable="false" preload="none" poster="media/hero-poster.webp" aria-hidden="true" tabindex="-1"><source src="media/hero-open-m.mp4" type="video/mp4" media="(max-width:767px)"><source src="media/hero-open-m.webm" type="video/webm" media="(max-width:767px)"><source src="media/hero-open.mp4" type="video/mp4"><source src="media/hero-open.webm" type="video/webm"></video>
   <svg viewBox="0 0 1512 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <rect width="1512" height="900" fill="#5D86B3" opacity=".07"/>
     <rect width="1512" height="900" fill="url(#hGlow)" opacity=".1"/>
@@ -179,7 +204,7 @@ body .edge + .vdemo{margin-top:56px!important}
           <p class="hcity" id="hCity" aria-live="polite"></p>
           <p class="hnote" data-i18n="hero.note">4 個簡單問題，約一分鐘。未經您批准，不提交、不付款。</p>
           <p class="stalt"><a href="/app/sample" data-track="hero_sample"><span data-i18n="hero.see">免註冊，看看實際效果</span><i aria-hidden="true">→</i></a></p>
-          <ul class="htr" id="hTrust" aria-label="值得信賴的理由" data-i18n-aria="htr.aria"></ul>
+          <ul class="htr" id="hTrust" aria-label="值得信賴的理由" data-i18n-aria="htr.aria"><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>1,394 張官方表格，12 月 10 日已在政府官網逐一重讀</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><a href="/trust">未經您批准，不提交、不付款</a></li></ul>
         </div>
       </div>
     </div>
@@ -198,7 +223,7 @@ body .edge + .vdemo{margin-top:56px!important}
       <a href="/faq" data-sec="faq" data-i18n="nav.faq">常見問題</a>
     </nav>
     <div class="right">
-      <div class="lgt" role="group" aria-label="語言" data-i18n-aria="aria.lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+      <div class="lgt" role="group" aria-label="語言" data-i18n-aria="aria.lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" lang="zh-Hans">简</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" data-script="hant" lang="zh-Hant">繁</button></div>
       <a href="/app/" class="login" data-track="nav_login" data-i18n="nav.login">登錄</a>
       <button type="button" class="btn b-white" data-open="nav" data-i18n="cta.plan">獲取我的計劃</button>
       <button type="button" class="mnb" id="mnBtn" aria-expanded="false" aria-controls="mSheet" aria-label="菜單" data-i18n-aria="menu.open"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="mn1" d="M3 7h14"/><path class="mn2" d="M3 13h14"/></svg></button>
@@ -213,7 +238,7 @@ body .edge + .vdemo{margin-top:56px!important}
       <a href="/guides/" data-i18n="foot.guides">執照指南</a>
       <a href="/app/" data-track="menu_login" data-i18n="nav.login">登錄</a>
     </nav>
-    <div class="lgt mslang" role="group" aria-label="語言" data-i18n-aria="aria.lang"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+    <div class="lgt mslang" role="group" aria-label="語言" data-i18n-aria="aria.lang"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" lang="zh-Hans">简体中文</button><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" data-script="hant" lang="zh-Hant">繁體中文</button></div>
     <button type="button" class="btn b-ink" data-open="menu" data-i18n="cta.plan">獲取我的計劃</button>
   </div>
 </div>
@@ -225,22 +250,22 @@ body .edge + .vdemo{margin-top:56px!important}
   <div class="ctr">
     <div class="sh sph99"><h2 class="h2 sr" id="spsH" data-i18n="lp99.demo">看一家門店從想法走到開業。</h2></div>
     <div class="sp-stage" id="sample">
-      <div class="sp-win" id="spCard">
+      <div class="sp-win asked go" id="spCard">
         <div class="sp-app" role="img" aria-label="示例開店計劃" data-i18n-aria="aria.app">
           <div class="sp-top">
             <span class="sp-logo hplogo" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ts-qhav"/></svg></span>
             <div class="sp-id"><b><span data-i18n="demo.brand">清歡茶舍</span></b><small data-i18n="app.loc">武夷山天心村 → 加州聖何塞首家美國門店</small></div>
           </div>
           <div class="sp-body">
-            <div class="sp-ask"><span id="appAsk"></span><i class="sp-car"></i></div>
+            <div class="sp-ask"><span id="appAsk">我要在聖何塞開一家茶飲店，需要辦哪些手續？</span><i class="sp-car"></i></div>
             <div class="sp-rep"><p class="sp-who"><span class="orb"></span><b>Odelia</b></p><p class="sp-say" data-i18n="app.rep">您需要辦 8 項執照和許可，涉及州、縣、市三級。我已按申報順序排好。</p></div>
             <div class="sp-plan">
-              <div class="sp-ph"><b data-i18n="app.reqs">全部要求</b><em id="appCount">0 of 8 approved</em></div>
+              <div class="sp-ph"><b data-i18n="app.reqs">全部要求</b><em id="appCount">已批准 0/8</em></div>
               <div class="sp-pg"><i id="appProg"></i></div>
-              <div class="sp-rows" id="appRows"></div>
+              <div class="sp-rows" id="appRows"><div class="sp-row" id="ar0"><div class="sp-rn"><b>外州有限責任公司登記</b><small>加州州務卿</small></div><div class="sp-rs"><span class="sp-sx q" id="ap0" data-s="q">排隊中</span><small>11月16日至29日</small></div></div><div class="sp-row" id="ar1"><div class="sp-rn"><b>銷售許可證</b><small>加州稅費管理局</small></div><div class="sp-rs"><span class="sp-sx q" id="ap1" data-s="q">排隊中</span><small>11月23日至12月6日</small></div></div><div class="sp-row" id="ar2"><div class="sp-rn"><b>營業稅證書</b><small>聖何塞市</small></div><div class="sp-rs"><span class="sp-sx q" id="ap2" data-s="q">排隊中</span><small>11月23日至12月13日</small></div></div><div class="sp-row" id="ar3"><div class="sp-rn"><b>衛生許可圖紙審查</b><small>聖克拉拉縣環境衛生局</small></div><div class="sp-rs"><span class="sp-sx q" id="ap3" data-s="q">排隊中</span><small>11月30日至1月17日</small></div></div><div class="sp-row" id="ar4"><div class="sp-rn"><b>室內裝修建築許可</b><small>聖何塞建築部門</small></div><div class="sp-rs"><span class="sp-sx q" id="ap4" data-s="q">排隊中</span><small>11月30日至1月31日</small></div></div><div class="sp-row" id="ar5"><div class="sp-rn"><b>消防審批</b><small>聖何塞消防局</small></div><div class="sp-rs"><span class="sp-sx q" id="ap5" data-s="q">排隊中</span><small>12月21日至2月7日</small></div></div><div class="sp-row" id="ar6"><div class="sp-rn"><b>招牌許可</b><small>聖何塞市</small></div><div class="sp-rs"><span class="sp-sx q" id="ap6" data-s="q">排隊中</span><small>1月18日至2月7日</small></div></div><div class="sp-row" id="ar7"><div class="sp-rn"><b>使用許可證</b><small>最終驗收後簽發</small></div><div class="sp-rs"><span class="sp-sx b" id="ap7" data-s="b">受阻</span><small>2月8日至3月7日</small></div></div></div>
               <div class="sp-proj"><span><small data-i18n="app.proj">預計開業</small><em data-i18n="app.est">預估時間，非承諾</em></span><strong data-i18n="app.date">2027年3月</strong></div>
             </div>
-            <div class="sp-steps" id="vSteps"></div>
+            <div class="sp-steps" id="vSteps"><ol><li data-n="1" class="q"><i></i><span>梳理出 8 項執照和許可</span></li><li data-n="2" class="q"><i></i><span>備好衛生許可申請材料</span></li><li data-n="3" class="q"><i></i><span>等待您批准</span></li><li data-n="4" class="q"><i></i><span>已提交至聖克拉拉縣環境衛生局</span></li></ol><div class="sp-pk"><span class="sp-pf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span class="sp-pt"><b>圖紙審查材料</b><small>14 頁文件</small></span><span class="sp-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>確認提交</span></span></div></div>
             <div class="sp-rep sp-fin"><p class="sp-who"><span class="orb"></span><b>Odelia</b></p><p class="sp-say" data-i18n="app.fin">8 項全部獲批。預計 2027 年 3 月開業。此後的每一次續期，都由我來跟進。</p></div>
             <div class="sp-cmp"><span data-i18n="app.cmp">回覆 Odelia</span><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></i></div>
           </div>
@@ -370,9 +395,9 @@ body .edge + .vdemo{margin-top:56px!important}
       <h3 class="tsh3" data-i18n="ck.h">每項事實，您都可以自己核對。</h3>
       <p class="sub" data-i18n="ck.sub">Odelia 陳述的每項要求，都附有原文和出處頁面。這裡有三條，來自三個國家。打開出處讀一讀。</p>
       <div class="ck97g">
-        <figure class="ck97" data-proof="major:us-msb" data-read="2026-12-09"><figcaption data-i18n="ck.a1">匯款業務，美國</figcaption><blockquote>&ldquo;A money services business must be registered by filing such form as FinCEN may specify with FinCEN&rdquo;</blockquote><p class="ckmeta"><a href="https://www.ecfr.gov/current/title-31/section-1022.380" target="_blank" rel="noopener" data-i18n="ck.s1">31 CFR 1022.380，eCFR</a><span class="ckday"></span></p></figure>
-        <figure class="ck97" data-proof="visa:gb-skilled-worker" data-read="2026-12-09"><figcaption data-i18n="ck.a2">工作簽證，英國</figcaption><blockquote>&ldquo;A Skilled Worker visa allows you to come to or stay in the UK to do an eligible job with an approved employer.&rdquo;</blockquote><p class="ckmeta"><a href="https://www.gov.uk/skilled-worker-visa" target="_blank" rel="noopener" data-i18n="ck.s2">英國政府網 GOV.UK</a><span class="ckday"></span></p></figure>
-        <figure class="ck97" data-proof="major:hk-mso:more1" data-read="2026-12-09"><figcaption data-i18n="ck.a3">金錢服務，香港</figcaption><blockquote>&ldquo;Operating a money service without obtaining a money service operator licence from the CCE is an offence and liable to conviction of a fine of $100,000 and imprisonment for six months.&rdquo;</blockquote><p class="ckmeta"><a href="https://eservices.customs.gov.hk/MSOS/index?request_locale=en" target="_blank" rel="noopener" data-i18n="ck.s3">香港海關</a><span class="ckday"></span></p></figure>
+        <figure class="ck97" data-proof="major:us-msb" data-read="2026-12-10"><figcaption data-i18n="ck.a1">匯款業務，美國</figcaption><blockquote>&ldquo;A money services business must be registered by filing such form as FinCEN may specify with FinCEN&rdquo;</blockquote><p class="ckmeta"><a href="https://www.ecfr.gov/current/title-31/section-1022.380" target="_blank" rel="noopener" data-i18n="ck.s1">31 CFR 1022.380，eCFR</a><span class="ckday"></span></p></figure>
+        <figure class="ck97" data-proof="visa:gb-skilled-worker" data-read="2026-12-10"><figcaption data-i18n="ck.a2">工作簽證，英國</figcaption><blockquote>&ldquo;A Skilled Worker visa allows you to come to or stay in the UK to do an eligible job with an approved employer.&rdquo;</blockquote><p class="ckmeta"><a href="https://www.gov.uk/skilled-worker-visa" target="_blank" rel="noopener" data-i18n="ck.s2">英國政府網 GOV.UK</a><span class="ckday"></span></p></figure>
+        <figure class="ck97" data-proof="major:hk-mso:more1" data-read="2026-12-10"><figcaption data-i18n="ck.a3">金錢服務，香港</figcaption><blockquote>&ldquo;Operating a money service without obtaining a money service operator licence from the CCE is an offence and liable to conviction of a fine of $100,000 and imprisonment for six months.&rdquo;</blockquote><p class="ckmeta"><a href="https://eservices.customs.gov.hk/MSOS/index?request_locale=en" target="_blank" rel="noopener" data-i18n="ck.s3">香港海關</a><span class="ckday"></span></p></figure>
       </div>
       <p class="pfchg" id="pfChg"></p>
     </div>
@@ -629,7 +654,7 @@ body .edge + .vdemo{margin-top:56px!important}
       <p data-i18n="foot.disc2">快哉是一傢俬營公司，不是政府機構。產品界面與示例計劃使用示例數據。客戶成果描述的是其各自門店的開業經歷；您的時間線取決於所在城市、裝修工程和各機構的審批。</p>
       <p data-i18n="lp99.co">Placetta Inc.，地址：1881 Page Mill Rd, Palo Alto, CA 94304, United States；紐約辦公室：9 W 57th St, Fl 48, New York, NY 10019。</p>
     </div>
-    <div class="fbase"><p class="fmade"><svg class="ffr" viewBox="0 0 19 7.5" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0h19v7.5H0z"/><path fill="#B22234" d="M0 0h19v.58H0zM0 1.15h19v.58H0zM0 2.3h19v.58H0zM0 3.46h19v.58H0zM0 4.61h19v.58H0zM0 5.77h19v.58H0zM0 6.92h19v.58H0z"/><path fill="#3C3B6E" d="M0 0h7.6v4.04H0z"/></svg><span data-i18n="foot.made">美國設計</span></p><div class="flocale" data-locale-picker></div></div>
+    <div class="fbase"><p class="fmade"><svg class="ffr" viewBox="0 0 19 7.5" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0h19v7.5H0z"/><path fill="#B22234" d="M0 0h19v.58H0zM0 1.15h19v.58H0zM0 2.3h19v.58H0zM0 3.46h19v.58H0zM0 4.61h19v.58H0zM0 5.77h19v.58H0zM0 6.92h19v.58H0z"/><path fill="#3C3B6E" d="M0 0h7.6v4.04H0z"/></svg><span data-i18n="foot.made">美國設計</span></p><p class="fcp" data-i18n="foot.cp">快哉 © 2016–2026</p><div class="flocale" data-locale-picker></div></div>
   </div>
   <div class="fwm" aria-hidden="true"><p data-i18n="brand">快哉</p></div>
 </footer>
@@ -695,5 +720,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=544cef018c"></script>
-<script defer src="/crew.js?v=5f42cf16d6"></script>
+<script defer src="/landing.js?v=e0d788ac0e"></script>
+<script defer src="/crew.js?v=0c8230288f"></script>

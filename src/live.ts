@@ -436,6 +436,9 @@ export type Services = {
   /** An agency's PDF by its file name (src/forms/fill.ts pdfFile), for filling it where the app's own way can't reach
    *  it: the server fetches the site's /app/forms/, a test reads the disk. null to fall back to the app's way. */
   formPdf?(file: string): Promise<Uint8Array | null>;
+  /** An agency's own PDF of an official form, from its link (the registry's pdf): through the forms function in the app,
+   *  fetched directly on the server, government hosts only (supabase/functions/forms/fetch.ts). null when it can't be had. */
+  officialPdf?(url: string): Promise<Uint8Array | null>;
   /** Team review (src/collab.ts): the comments people left on an application, document or job, or every one in the
    *  workspace without an item. Notes people wrote for each other: read_comments hands them over as data. */
   comments?(item?: { kind: CommentItemKind; id: string }): Promise<AgentComment[]>;
@@ -1083,7 +1086,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         owner_changed_mind: { type: "boolean", description: "The owner now says a license they said didn't apply does" },
         request_approval: REQUEST_APPROVAL, then_say: THEN_SAY,
       }, required: [] },
-      execute(i) {
+      async execute(i) {
         // A licence from Placetta's library (license_rules): its name, agency, page and currency come from the entry, so the
         // application starts with that place's lines. Found Dec 3: a Hong Kong trade mark made without a currency was
         // given "Federal tax ID (EIN)" and "state formed", and could never be put up for approval.
@@ -1218,6 +1221,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // what the agency's own page says comes first, both ways: Miami's business tax receipt waits on its Certificate of Use
         if (off) apply(linkAfter(id, target?.id));
         made.apps.add(id); touch(id); mark();
+        // the agency's own PDF, for a form Placetta has no box map for: fetched and listed here, so the next call fills it
+        // (one round fewer than asking for it, Dec 10: "as few steps as possible")
+        const agencyForm = off?.pdf && !canFill(off) && !yours && x.svc?.officialPdf
+          ? await (all.find(t => t.name === "get_official_form")?.execute({ application_id: id }) as Promise<Record<string, unknown>> | undefined)?.catch(() => undefined)
+          : undefined;
         return { application_id: id, status: yours ? "todo" : status, ...(yours ? { not_a_filing: yours === "insurance" ? "Workers' compensation is insurance bought from an insurer, not a filing: don't put it up for approval. Tell the owner to buy it before the first employee starts and upload the policy." : "Staff earn this certificate themselves with an approved course or exam, not a filing: don't put it up for approval. Tell the owner who needs it and by when." } : {}), ...(twin ? { refined_preview: true, note: "This was a preview row from the instant plan; it's the same application, now verified and filled, not a new one." } : {}), ...(target ? { store_id: target.id, store: target.name.en } : stores.length > 1 ? { note: "Not filed under a store. Pass store_id when it's for one store." } : {}),
           fee: off?.fee ?? (off || !feeGiven ? null : fee), fee_note: app.feeNote?.en,
           ...(blocked.length ? { address_not_filled: blocked.map(p => addrOut(off!.id, p.field, p.value, p.check)), do_next: ADDR_NEXT } : {}),
@@ -1225,7 +1233,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           ...(renews && last ? { renews_application_id: renews.id, last_time: { answers_carried: last.carried, ...(last.open.length ? { look_up_again: last.open.map(x => x.en) } : {}), ...(last.confirm.length ? { owner_confirms: last.confirm.map(x => x.en) } : {}) } } : {}),
           empty_fields: (last ? get().apps.find(x => x.id === id)?.fields ?? fields : fields).filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: checklist.filter(c => c.state === "missing").map(c => ({ checklist_item: c.id, document: c.label.en })), ...(known.size ? { filled_from_skill: known.size } : {}),
           ...(!listed ? { fields_note: off ? "The library doesn't list this form's own lines yet: these are the lines every agency asks. Read the official link and fill_fields with every other line the form asks for." : "Add every line the agency's form asks for with fill_fields." } : {}),
-          ...(!off && !fee ? { fee_note_for_you: "No fee given. If the agency charges one, pass it: an estimate is shown as one." } : {}) };
+          ...(!off && !fee ? { fee_note_for_you: "No fee given. If the agency charges one, pass it: an estimate is shown as one." } : {}),
+          // the agency's own PDF, for a form Placetta has no box map for: filled, never handed over blank (Dec 10)
+          ...(off?.pdf && !canFill(off) && !yours ? { agency_form: agencyForm ?? { pdf: off.pdf, do_next: "This agency publishes its own form. Fill that document, not a summary: get_official_form, then fill_document." } } : {}) };
       },
     },
     {
@@ -2554,6 +2564,47 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       },
     },
     {
+      // Dec 10 (the founder: "make sure when filling out documents, permits, any documents, trademarks, patents, licenses
+      // whatever worldwide odelia fills out the actual document gov document"): a form whose agency publishes a PDF that
+      // Placetta has no box map for was handed over blank. Now its own PDF comes from the agency into Documents, attached to
+      // the filing, and fill_document fills it box by box (or on the page, for a form with no boxes): the government's
+      // document, never a Placetta copy.
+      name: "get_official_form",
+      description: "Get the agency's own PDF of an application's official form into Documents, attached to that application, and list what it asks, box by box: for a form Placetta doesn't already fill itself. Then fill it with fill_document (the same document name), every box from the application's answers and the business profile, asking the owner only for what neither holds. The filled copy is the filing's form. Call it whenever prepare_application returns agency_form.",
+      inputSchema: { type: "object", properties: { application_id: { type: "string" } }, required: ["application_id"] },
+      async execute(i) {
+        const a = get().apps.find(z => z.id === str(i.application_id, 80));
+        if (!a) throw new Error("No application with that id. prepare_application first.");
+        const off = a.official ? formById(a.official) : undefined;
+        if (!off) { mark(); return { application_id: a.id, no_official_form: true, note: "This filing has no agency form on record: fill_fields with every line the agency's page asks for." }; }
+        if (canFill(off)) { mark(); return { application_id: a.id, form: off.form, filled_by_placetta: true, note: "Placetta writes this form's own PDF itself from the application's answers: fill_fields, then request_filing_approval. Nothing to fetch." }; }
+        if (!off.pdf) { mark(); return { application_id: a.id, form: off.form, online: off.method === "online" || off.method === "portal", note: off.method === "online" || off.method === "portal" ? "The agency takes this form only on its own website: the website is the form, and Placetta fills it there from the application's answers. fill_fields with every answer." : "The agency publishes no PDF of this form. fill_fields with every line its page asks for." }; }
+        const name = `${off.form.replace(/[^\w .()-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || off.id} (agency form).pdf`;
+        let doc = get().docs.find(d => d.name === name && d.app === a.id);
+        if (!doc) {
+          S("shaping", L(`Getting ${off.agency.en}'s own form`, `获取${off.agency.zh}的官方表格`), "files");
+          const bytes = x.svc?.officialPdf ? await x.svc.officialPdf(off.pdf).catch(() => null) : null;
+          if (!bytes || bytes.length < 5 || String.fromCharCode(...bytes.slice(0, 4)) !== "%PDF") {
+            mark();
+            return { application_id: a.id, form: off.form, fetched: false, link: off.pdf, note: "The agency's PDF couldn't be fetched here (its link gave no PDF). Say so in one line with the link, fill_fields with every answer, and ask_specialist so the team fills the agency's form: never hand the owner a blank." };
+          }
+          const file = new File([bytes as BlobPart], name, { type: "application/pdf" });
+          const path = x.svc ? (await x.svc.saveFile(file, a.id)).path : undefined;
+          x.files.set(name, file);
+          const id = freshId(get(), "d-gov-" + slug(off.id));
+          apply(w => audit("agent", B("Got the agency's own form", "获取了机构的官方表格"), same(off.form), B(off.agency.en, off.agency.zh))(addDoc({ id, name, kind: "pdf", size: file.size, by: "agent", at: nowIso(), app: a.id, tag: B("Agency form", "机构表格"), path })(w)));
+          made.files.push(id); made.apps.add(a.id);
+          doc = get().docs.find(d => d.id === id);
+        }
+        // what it asks, box by box: fill_document's own listing (labels read off the page where a box has only a code)
+        const lister = all.find(t => t.name === "fill_document");
+        const listed = lister ? ((await lister.execute({ document: name })) as Record<string, unknown>) : {};
+        const known = a.fields.filter(f => !isBlank(f.value)).map(f => ({ label: f.label.en, value: f.value }));
+        return { ...listed, application_id: a.id, form: off.form, agency: off.agency.en, document: name, attached_to_application: true, answers_on_file: known,
+          do_next: "fill_document with this document: write every box you can from answers_on_file and the business profile (company_profile), each by its box id. Ask the owner once, together, only for what neither holds. Never write a Social Security number or an ID number: those boxes stay for the signer." };
+      },
+    },
+    {
       // Dec 4 (the founder: "pulling up ... salary documents ... vendor payment records, calender ... make each possible"):
       // with no app connected, the owner's own exports, read and added up by code (src/records.ts).
       name: "read_records",
@@ -3357,7 +3408,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             if (!approval.approval_id) problems.push(`${s.name.en}: ${str(approval.why, 300)}${detail.length ? " " + detail.join("; ").slice(0, 700) : ""}`);
           }
           out.push({ store: s.name.en, form: form.id, application_id: id, agency_time: form.takes?.[lang] ?? form.takes?.en ?? null, renews: form.renews?.[lang] ?? form.renews?.en ?? null,
-            fee: form.fee, empty: still.length, missing_documents: missing.length, approval_requested: !!approval?.approval_id, ...(approval?.approval_id ? { approval_id: approval.approval_id } : {}) });
+            fee: form.fee, empty: still.length, missing_documents: missing.length, approval_requested: !!approval?.approval_id, ...(approval?.approval_id ? { approval_id: approval.approval_id } : {}), ...(prep.agency_form ? { agency_form: prep.agency_form } : {}) });
           }
         }
         const list = (m: Map<string, Set<string>>) => [...m].map(([k, v]) => (chosen.length > 1 && v.size < chosen.length ? `${k} (${[...v].join(", ")})` : k));

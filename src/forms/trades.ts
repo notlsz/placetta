@@ -22,7 +22,7 @@ const ABROAD: Partial<Record<TradeKey, RegExp>> = {
   carDealer: /\b(?:concesionarios? (?:de )?(?:autos|coches|carros|automoviles|vehiculos|motos)|agencias? de (?:autos|coches|carros)|autohaus|autohandler|autohandel|gebrauchtwagen\w*|concessionnaires? (?:automobiles?|autos?)|concessionari[oa]? (?:auto|d'auto)|concessionarias? de veiculos)\b|中古車販売|중고차|자동차 판매/,
   childCare: /\b(?:guarderias?|escuelas? infantil(?:es)?|ecoles? maternelles?|estancias? infantil(?:es)?|jardin(?:es)? (?:de ninos|infantil(?:es)?)|creches?|garderies?|asil[oi] nido|kinderkrippen?|kindertagesst\w*|kinderg(?:a|ae)rten)\b|保育園|保育所|幼稚園|託児所|어린이집|유치원/,
   massage: /\b(?:masajes?|massages|massag(?:en|epraxis|estudio|estudio|esalon|ist(?:a|as|in|en)?)|massaggi|massagens?|centro de masajes)\b|マッサージ|指圧|마사지/,
-  tattoo: /\b(?:tatuajes?|tatouages?|tatoueurs?|tatuaggi|tatuagens?|tatuadores?|tattoo(?:studio|stube|studios))\b|タトゥー|彫り師|타투|문신/,
+  tattoo: /\b(?:tatuajes?|tatouages?|tatoueurs?|tatuaggi|tatuagens?|tatuadores?|tattoo(?:studio|stube|studios))\b|タトゥー|彫り[師师]|타투|문신/,
   contractor: /\b(?:constructoras?|contratistas?|plomer(?:o|os|ia)|fontaner(?:o|os|ia)|electricistas?|plombiers?|electriciens?|klempner\w*|elektriker\w*|bauunternehm\w*|idraulic[oi]|elettricist[ai]|impresa edile|encanador(?:es)?|eletricistas?|empreiteiras?)\b|工務店|建設会社|건설회사|인테리어 시공/,
   realEstate: /\b(?:inmobiliarias?|bienes raices|agences? immobilieres?|agents? immobiliers?|immobilienmakler\w*|maklerburo|immobilienburo|agenzi[ae] immobiliar[ei]|imobiliarias?|corretor(?:a|es)? de imoveis)\b|不動産|부동산|공인중개사/,
   funeral: /\b(?:funerari(?:a|as|o)|pompes funebres|bestatt(?:ung\w*|er)|onoranze funebri|agenzia funebre)\b|葬儀社|葬儀場|장례식장/,

@@ -84,6 +84,7 @@ const WORDS: Record<string, Bi> = {
   check_progress: B("Checked progress", "查看进度"),
   draft_document: B("Drafted a document", "起草文件"),
   fill_document: B("Filled in a document", "填写了文件"),
+  get_official_form: B("Got the agency's own form", "获取了机构的官方表格"),
   draft_sheet: B("Drafted a spreadsheet", "制作了表格"),
   find_documents: B("Looked through Documents", "查找文件"),
   read_records: B("Read records from a file", "读取文件中的记录"),
@@ -132,7 +133,7 @@ const STATE: Record<string, OrbState> = {
   check_progress: "searching", search_email: "searching", read_email: "searching", find_files: "searching", address_rules: "searching", inspection_guide: "searching", appeal_options: "searching", visa_options: "searching", license_rules: "searching", read_comments: "searching", connected_locations: "searching", company_profile: "searching", find_customers: "searching", save_leads: "composing", update_lead: "composing",
   ask_owner: "composing", draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
   set_plan: "weaving", split_job: "weaving", hand_off: "shaping", skill_save: "weaving", skill_read: "weaving",
-  review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping", fill_document: "shaping", find_documents: "searching", draft_sheet: "composing", read_records: "searching",
+  review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping", fill_document: "shaping", get_official_form: "searching", find_documents: "searching", draft_sheet: "composing", read_records: "searching",
   read_calendar: "searching", plan_stores: "searching", check_stores: "searching", store_checks: "searching", where_we_stand: "searching", answer_questionnaire: "composing", value_report: "composing", share_status_link: "composing", share_with_headquarters: "composing",
 };
 

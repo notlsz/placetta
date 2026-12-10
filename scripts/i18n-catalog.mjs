@@ -39,7 +39,7 @@ export function shown(s) {
   // code (a ";" inside a sentence is punctuation, and so is one that ends a piece of a sentence a link cuts:
   // "… in English and Chinese. Every filing links to the agency's own page; ")
   if (/[{}<>=]|=>|\(\)|^\s*[;:]/.test(t.replace(/\{\d+\}/g, "")) || (/;\s*$/.test(t) && !/[A-Za-z]+ [A-Za-z]+ [A-Za-z]+/.test(t))) return false;
-  if (t.length > 600) return false;
+  if (t.length > 1500) return false;
   return true;
 }
 
@@ -207,7 +207,8 @@ export function sentencesIn(src) {
     const s = strAt(src, i);
     if (!s) { i = src.indexOf("`", i + 1); continue; }
     for (const t of templatesOf(s.body, "`")) {
-      if (/^[A-Z][a-z’']*( [A-Za-z{][^ ]*){2,}/.test(t.trim()) && !/[一-鿿]/.test(t)) out.push(t);
+      // a sentence, or the piece of one an answer is put together from ("the fixed government fees add up to about {0}")
+      if ((/^[A-Z][a-z’']*( [A-Za-z{][^ ]*){2,}/.test(t.trim()) || /^[a-z][a-z’']+( [a-z{][^ ]*){3,}/.test(t.trim())) && !/[一-鿿]/.test(t)) out.push(t);
       // an HTML template's own words, between its tags: <a href="/editorial.html">How we source and check these guides</a>
       if (/<\w/.test(t)) for (const m of t.matchAll(/>([^<>]*[A-Za-z]{2}[^<>]*)</g)) if (/[A-Za-z]+ [A-Za-z]+/.test(m[1])) out.push(m[1]);
     }

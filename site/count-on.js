@@ -73,6 +73,16 @@
   function riseOf(n) { var s = Math.min(.6, ((1 + n) / 6 - .002 - (-.533 + n / 15)) / 2), c = E.own(s); return { s: s, c: c, y0: (1 - c) * 1.733 }; }
   function riseEase(R) { return function (e) { return (E.own(R.s + clamp01(e) * (1 - R.s)) - R.c) / (1 - R.c); }; }
 
+  /* the Chinese faces' sheet, when the page is in Chinese: added if site/hant.js hasn't yet (it checks the same way), and
+     resolved once it has loaded (or failed), so a font load() after it finds the faces */
+  function zhSheet() {
+    if (!/^zh/i.test(document.documentElement.lang || "")) return Promise.resolve();
+    var l = document.querySelector('link[href^="/fonts/fonts-zh.css"]');
+    if (!l) { l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/fonts/fonts-zh.css"; (document.head || document.documentElement).appendChild(l); }
+    if (l.sheet) return Promise.resolve();
+    return new Promise(function (r) { l.addEventListener("load", r, { once: true }); l.addEventListener("error", r, { once: true }); setTimeout(r, 3000); });
+  }
+
   /* ------------------------------------------------------------------ a timeline: values per element, at any time */
   var TF = { y: 1, scale: 1, scaleY: 1, rotate: 1 };
   var cache = new WeakMap();
@@ -528,9 +538,13 @@
     /* first paint waits for the serif (the baseline and the sizes depend on it) and the first photo, 4s at most */
     var ready = [];
     if (document.fonts) {
-      ready.push(document.fonts.ready);
       var nm = band.querySelector(".r-name .ln");
-      if (nm) ready.push(document.fonts.load("300 1em " + getComputedStyle(nm).fontFamily).catch(function () {}));
+      // the Chinese faces are in their own sheet (/fonts/fonts-zh.css, added by site/hant.js when the page turns
+      // Chinese): until it has loaded, the name's face isn't declared, its load() finds nothing, and the seam was measured
+      // on a stand-in 4px off the name's baseline (Dec 10). In Chinese, the sheet first, then the face, then the rest
+      ready.push(zhSheet().then(function () {
+        return Promise.all([document.fonts.ready, nm ? document.fonts.load("300 1em " + getComputedStyle(nm).fontFamily).catch(function () {}) : null]);
+      }));
     }
     if (live && !opt.settled) {
       P[k].pics.forEach(function (el) {
