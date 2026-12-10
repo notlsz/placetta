@@ -27,9 +27,11 @@ from production data, because there is none yet: every margin is an estimate (es
   licenses, a liquor license, two team renewals) costs $8.61 of AI on the dearest route, $14.09 with running cost. AI is
   never the cost that matters on a filing: a new license's whole model work is between a cent and eight cents, and its
   $299 fee pays for it; none of it comes out of the $50.
-- **Team time is the cost that matters.** 55% of new licenses go to Placetta's team, measured: the dispatcher sends
-  email, fax and mail only when no fee has to go with the filing, and most agencies charge one. A new license still
-  leaves about 86% at 31 team minutes on average; a complex one 67% at five hours; a $99 renewal 66% at half an hour.
+- **Team time is the cost that matters.** 24% of new licenses go to Placetta's team, measured 2026-12-10 (55% before
+  that day's correction, which counted forms signed in ink, and forms only a licensed professional or an agency counter
+  handles, as the team's): mostly forms whose route to the agency isn't researched yet. A new license leaves about 82%
+  of $149 at 22 team minutes on average (the form checks included); a complex one 67% at five hours; a $99 renewal 66%
+  at half an hour.
 - **Where we would lose money**, in order of exposure: a $99 renewal that takes more than 1.6 team hours; a complex
   license past about 16 hours; comped workspaces (up to $200 of AI a month with no revenue); free workspaces (up to $5
   a month each, with no limit on how many); and the fixed $172 a month of hosting before the second customer. Each has
@@ -38,6 +40,85 @@ from production data, because there is none yet: every margin is an estimate (es
   its list price, so every recorded cost, the allowance and the margin views read about half of what Google bills. And
   Gemini 3 always thinks, billed as output, which a vendor reporting it apart from `completion_tokens` would have left
   unpriced; it is now counted however it's reported.
+
+## First principles: the floor per license (added 2026-12-10)
+
+The founder: "Use first principles cut the cost per license end to end down by 10,000x. Calculate the fundamentals.
+That way we have more pricing and advantages on the pricing." His ledger baseline is $73 a license (the conservative
+count in `overhead_report()`), so 10,000x is **$0.0073**. A license is made of five physical things: a person's
+minutes, a model's tokens, a machine's seconds, a route to the agency (a browser session, a message, a sheet of paper)
+and a share of the fixed platform bill. Collecting the price is a sixth, kept apart: it scales with the price, not the
+work. `licenseLadder()` in `src/economics.ts` computes each step; `scripts/econ-test.ts` pins it.
+
+What each part costs at its floor, from vendor prices and production (agent_runs, 30 days to 2026-12-09, 51 runs).
+Corrected 2026-12-10: the route mix had counted every form signed in ink as the team's (the owner signs it; Placetta then
+faxes or emails it) and every form only a licensed professional, an agency counter, an insurer or a broker handles as
+the team's too; and the form checks were added on top of minutes that already held them. Today was $43.51 before those
+corrections and is $24.53 after them.
+
+| Part | Today (est.) | What it physically is | Floor |
+|---|---:|---|---:|
+| A person on the license | $15.80 | 15.8 minutes at $60 an hour: 24.2% of licenses with the team at 45 minutes, 11.5% handed over as an owner's or a professional's packet at 15, 64.3% sent by Placetta at 5 | $0: no person on a form that has passed its checks, once its route is researched |
+| Placetta's check of a form's first filings | $6.43 | 10 minutes on each of a form's first 10, for the 64.3% Placetta sends; **$1.93 since 2026-12-10**: a form leaves the check after three clean checks in a row (`reviewDue`) | $0.0067: 10 minutes once, over 1,500 licenses a form a year |
+| Model | $0.35 | two Sonnet 5.5 runs; a run writes 52K tokens to the cache cold (80% of its cost), reads 133K, writes 1,771 out: $0.17 a run, measured $0.169 | $0.0003: the playbook fills and checks in code, a model in 1 run of 10, Haiku 5.5 ($0.10 / $0.50, 20x cheaper) with the cache warm |
+| Route to the agency | $0.23 | the filer's browser, 10 minutes at $0.10 an hour, plus 30 model steps at 3,190 tokens each | $0.00002: the portal's own requests, recorded once, about 5 seconds of an edge function; email $0.0004; fax $0.028; paper $1.066 (Lob, print and first class postage) |
+| Fixed platform bill | $1.72 | $172 a month (Supabase, Vercel, Render, Resend, the fax number, Browserbase Startup $99) over 100 licenses; $93 on Browserbase's Developer plan ($20, 100 browser hours) | $0.0017 over 100,000 a month |
+| Machine time | $0.0003 | about 100 edge-function calls ($2 a million) and the rows they leave | $0.0003 |
+| **Delivery, total** | **$24.53** ($20.02 with the check built today) | | **$0.0089**, 8,200x |
+| Collecting $149 (apart) | $4.62 by card | Stripe 2.9% + $0.30 | $1.19 by ACH (0.8%, capped at $5); $0.74 as a share of a $5,000 monthly ACH invoice (Invoicing 0.4%) |
+
+The ladder, each step keeping the ones before it: today $24.53; the check ending at a form's third clean check $20.02
+(built); no person on a routine license $4.22; the portal's own requests instead of a browser $4.00; a model only for
+the unseen, on Haiku $3.65; 100,000 licenses a month $1.93; a form's check once, over 1,500 licenses a year
+**$0.0089**. Ten thousand times the founder's $73 ($0.0073) needs about **2,000 licenses a form a year**
+(`formVolumeFor10000x()`), true of the big forms (a city's business license, a state's seller's permit) and never of
+the long tail.
+
+Where the team's 24.2% goes (566 licenses, `scripts/econ/measure.ts`): forms with no researched route to the agency (36
+licenses that name no form, 37 on 27 forms not yet researched: research once, automatic after), 7 that need a check
+mailed with the form (Lob checks are built and wait on a Lob account with a bank account), and the rest the
+registry marks for the team with a reason (TEAM_ONLY). Researching each form's route once is the lever: it is paid once
+a form, never again a license.
+
+The prompt grew: a new license's journey read 56,051 tokens on 2026-10-31 and 146,405 on 2026-12-10 (2.6x), and the
+portal filer's step 1,732 to 3,190. Every model line above moved with it.
+
+Cut the same day (the founder: "cut the instructions ... by half without breaking anything"): a request carried 28,400
+tokens before a word of the conversation, 20,100 of them the definitions of all 73 tools. Now the core tools go with
+every request and the rest load when the request is about them, when she asks, or when a tool's result names them
+(`src/toolIntent.ts`): a filing request carries 16,500 tokens, 42% fewer (tools 8,100, 60% fewer; instructions 8,300,
+unchanged). Nothing was reworded and every tool still runs. What it's worth depends on the cache: a run that starts
+cold pays for its whole prefix (about $0.088 before, $0.051 now, at Sonnet 5.5's price and four rounds), a run that
+finds another run's prefix in the cache pays a tenth, and only an unchanged tool list is found. In production 24% of
+runs came within the cache's five minutes of another (12 of 51), so a run is about 35% cheaper now; past about 80%
+(a run every few minutes around the clock) one stable tool list is cheaper again, and `ODELIA_TOOLS=stable` on
+agent-run brings it back. The other half of the prompt is the instructions themselves: each rule came from something
+that went wrong, and shortening them changes what she does, which only a live evaluation can check. The Eval workflow
+has skipped every run for want of a model key in the repository's secrets (`GEMINI_API_KEY` or `ANTHROPIC_API_KEY`):
+with one, `npm run eval:live -- --tools own` against the default proves this cut on real models, and a reworded
+prompt can be gated the same way.
+
+What this says, plainly:
+
+- **People are 90% of the cost and the whole road to 10,000x.** Model, machine and route together are under 3%.
+  Making Odelia's model work cheaper first would save cents on a $24.53 license; taking the person off saves $15.80
+  and the form checks $6.43.
+- **The floor holds only on the routine path**: a form Odelia has filed cleanly before, sent electronically, for an
+  owner who approves in one tap. Paper an agency insists on is $1.07 a letter at its floor; a liquor license with a
+  hearing is hours of a person and stays at $999. The agency's own fee is the owner's and passes through.
+- **Collecting is a share of the price, not of the work.** No change to the work moves it; the rail does: a $149
+  charge costs $4.62 by card and $0.74 on a monthly ACH invoice.
+- **Built**: playbooks that fill and check a filing in code (`src/filingPlaybooks`), Placetta's check of a form's first
+  filings ending at its third clean check (2026-12-10), the filer's replay of recorded steps without the model, prompt
+  caching, the per-filing ledger that will measure all of this. **Not built**: answering a portal by its own requests
+  without a browser, a Haiku route for filing runs, a trimmed prompt, ACH on invoices (a Stripe setting the founder
+  turns on). Nothing here is measured on a real filing yet: production has none.
+
+What it means for pricing (options for the founder; no price changes here): at $149 a routine license leaves about 99.5%
+of its price once the person is off it (collected on an ACH invoice), against expediters' $2,000 to $7,500 an opening. That room can buy routine
+licenses at a lower price than the team-led ones, every renewal Odelia sends included in the plan, or simply a price a
+company with people in the loop can't follow. A license that needs a person costs about $30 an hour of it, so it keeps
+its price.
 
 ## Team minutes, apart from the $50
 
@@ -170,52 +251,52 @@ don't give a cycle Placetta reads.
 
 | Journey | Model calls | Prompt tokens | From cache | Output tokens | Gemini 3.8 Flash, 2026 | Same, 2027 price | Gemini, no cache hit | Anthropic only (Sonnet 5.5) | Per 1,000 thinking tokens a call |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| One chat turn on an open store (the average of "what's due" and "which licenses") | 2 | 29,111.5 | 46.9% | 41.5 | $0.0128 | $0.0256 | $0.0220 | $0.0405 | $0.0075 |
-| A new license: found, prepared, filled from the workspace, put up for approval | 5 | 56,051 | 78.9% | 429 | $0.0138 | $0.0276 | $0.0436 | $0.0383 | $0.0188 |
-| A complex license: beer and wine in Flushing (SLA license, community board notice, TTB registration) | 5 | 57,150 | 74.3% | 626 | $0.0165 | $0.0331 | $0.0452 | $0.0472 | $0.0188 |
-| A renewal the monitor starts: found, prepared, filled, put up for approval | 5 | 67,426 | 79% | 282 | $0.0157 | $0.0313 | $0.0516 | $0.0435 | $0.0188 |
-| A four-city entry: four stores added, one plan_markets packet | 3 | 34,133 | 45.7% | 219 | $0.0159 | $0.0318 | $0.0264 | $0.0501 | $0.0113 |
+| One chat turn on an open store (the average of "what's due" and "which licenses") | 2 | 48,922 | 47.3% | 41.5 | $0.0212 | $0.0425 | $0.0368 | $0.0672 | $0.0075 |
+| A new license: found, prepared, filled from the workspace, put up for approval | 5 | 101,220 | 79.4% | 429 | $0.0233 | $0.0466 | $0.0775 | $0.0645 | $0.0188 |
+| A complex license: beer and wine in Flushing (SLA license, community board notice, TTB registration) | 5 | 105,235 | 72.2% | 1,946 | $0.0349 | $0.0698 | $0.0862 | $0.1001 | $0.0188 |
+| A renewal the monitor starts: found, prepared, filled, put up for approval | 5 | 111,245 | 79.7% | 145 | $0.0242 | $0.0483 | $0.0840 | $0.0669 | $0.0188 |
+| A four-city entry: four stores added, one plan_markets packet | 3 | 59,289 | 46.1% | 219 | $0.0268 | $0.0537 | $0.0453 | $0.0848 | $0.0113 |
 
-The portal filer (worker/filer, Sonnet 5.5, no prompt cache): 1,732 tokens a step, $0.0041 a step, $0.12 for 30 steps (est.), $0.33 at its 80-step cap.
+The portal filer (worker/filer, Sonnet 5.5, no prompt cache): 3,190 tokens a step, $0.0070 a step, $0.21 for 30 steps (est.), $0.56 at its 80-step cap.
 
 ### How a license goes out, measured over the accuracy fixtures' plans
 
-580 chargeable licenses in 63 store plans (gold and held-out sets), routed by the dispatcher's own pick() with every channel on:
+566 chargeable licenses in 63 store plans (gold and held-out sets), routed by the dispatcher's own pick() with every channel on:
 
 | Route | Licenses | Share |
 |---|---:|---:|
-| portal | 248 | 42.8% |
-| email | 1 | 0.2% |
-| fax | 0 | 0% |
+| portal | 285 | 50.4% |
+| email | 25 | 4.4% |
+| fax | 65 | 11.5% |
 | mail | 0 | 0% |
-| owner | 15 | 2.6% |
-| team | 316 | 54.5% |
+| owner | 67 | 11.8% |
+| team | 124 | 21.9% |
 
-Renewals: 2.21 a store a year from the plans' own cycles; 38.5% of them go to the team or the owner (so they are the $99 kind), the rest Odelia can send on her own (included in the plan).
+Renewals: 2.51 a store a year from the plans' own cycles; 27.5% of them go to the team or the owner (so they are the $99 kind), the rest Odelia can send on her own (included in the plan).
 
 ### Contribution margin per thing sold (est.)
 
 | Item | Price | AI | Delivery | Team | Stripe | Cost | Margin | Basis |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Store plan, a store a month (typical) | $149.00 | $0.70 | $0.08 | $0.57 | $5.39 | $6.74 | 95.5% | 20 chat turns, 4 weekly checks, 0.11 included renewals |
-| Store plan, a store a month (heavy chat) | $149.00 | $3.00 | $0.08 | $0.57 | $5.39 | $9.04 | 93.9% | 200 chat turns |
-| Store plan, a store a month (abusive: at the allowance) | $149.00 | $44.00 | $0.08 | $0.57 | $5.39 | $50.04 | 66.4% | the gate holds AI at the store plan's $44 allowance (the $50 ceiling less running cost) |
-| New license | $299.00 | $0.01 | $0.06 | $31.34 | $8.97 | $40.38 | 86.5% | route mix measured over 580 licenses |
-| New license, pessimistic AI and all by the team | $299.00 | $0.04 | $0.00 | $45.00 | $8.97 | $54.01 | 81.9% | worst route, the team files it |
-| Complex license (liquor) | $999.00 | $0.02 | $0.00 | $300.00 | $29.27 | $329.29 | 67% | team-led: hearings, notices, corrections |
+| Store plan, a store a month (typical) | $149.00 | $0.86 | $0.09 | $0.76 | $5.39 | $7.10 | 95.2% | 20 chat turns, 4 weekly checks, 0.15 included renewals |
+| Store plan, a store a month (heavy chat) | $149.00 | $4.68 | $0.09 | $0.76 | $5.39 | $10.92 | 92.7% | 200 chat turns |
+| Store plan, a store a month (abusive: at the allowance) | $149.00 | $44.00 | $0.09 | $0.76 | $5.39 | $50.24 | 66.3% | the gate holds AI at the store plan's $44 allowance (the $50 ceiling less running cost) |
+| New license | $149.00 | $0.02 | $0.12 | $21.57 | $4.62 | $26.33 | 82.3% | route mix measured over 566 licenses |
+| New license, pessimistic AI and all by the team | $149.00 | $0.08 | $0.00 | $45.00 | $4.62 | $49.70 | 66.6% | worst route, the team files it |
+| Complex license (liquor) | $999.00 | $0.03 | $0.00 | $300.00 | $29.27 | $329.30 | 67% | team-led: hearings, notices, corrections |
 | Renewal the plan doesn't include ($99) | $99.00 | $0.02 | $0.00 | $30.00 | $3.17 | $33.19 | 66.5% | it needs the team by definition |
-| Four-city entry (plan_markets), the planning run | $0.00 | $0.02 | $0.00 | $0.00 | $0.00 | $0.02 | free | the plan preview is free; licenses are bought one by one |
+| Four-city entry (plan_markets), the planning run | $0.00 | $0.03 | $0.00 | $0.00 | $0.00 | $0.03 | free | the plan preview is free; licenses are bought one by one |
 
 ### Contribution margin per customer, a year (est.)
 
 | Customer | Stores | Opens | Revenue | Cost | Margin | Licenses included free |
 |---|---:|---:|---:|---:|---:|---:|
-| One store, open | 1 | 0 | $1,872 | $109 | 94.2% | 0 |
-| One store, opening (the typical San José restaurant) | 1 | 1 | $7,455 | $1,172 | 84.3% | 0 |
-| 5-store chain, opens 1 a year | 5 | 1 | $14,944 | $1,608 | 89.2% | 0 |
-| 20-store chain, opens 1 a year | 20 | 1 | $38,339 | $3,106 | 91.9% | 11 |
-| 20-store chain, opens 5 a year (25% growth) | 20 | 5 | $41,915 | $6,798 | 83.8% | 55 |
-| 10-store chain, opens 3 a year (25% growth, just over the line) | 10 | 3 | $21,404 | $3,861 | 82% | 33 |
+| One store, open | 1 | 0 | $1,856 | $108 | 94.2% | 0 |
+| One store, opening (the typical San José restaurant) | 1 | 1 | $6,089 | $1,046 | 82.8% | 0 |
+| 5-store chain, opens 1 a year | 5 | 1 | $13,515 | $1,479 | 89.1% | 0 |
+| 20-store chain, opens 1 a year | 20 | 1 | $38,021 | $3,000 | 92.1% | 11 |
+| 20-store chain, opens 5 a year (25% growth) | 20 | 5 | $41,597 | $6,353 | 84.7% | 55 |
+| 10-store chain, opens 3 a year (25% growth, just over the line) | 10 | 3 | $21,246 | $3,595 | 83.1% | 33 |
 
 ### The $50 ceiling a store a month
 
@@ -225,24 +306,24 @@ Each journey on the dearest of the four routes (with 1,000 thinking tokens a cal
 
 | Journey | AI, dearest route | Fits in $44 |
 |---|---:|---:|
-| One chat turn on an open store (the average of "what's due" and "which licenses") | $0.0555 | 792 |
-| A new license: found, prepared, filled from the workspace, put up for approval | $0.0811 | 542 |
-| A complex license: beer and wine in Flushing (SLA license, community board notice, TTB registration) | $0.0847 | 519 |
-| A renewal the monitor starts: found, prepared, filled, put up for approval | $0.0891 | 493 |
-| A four-city entry: four stores added, one plan_markets packet | $0.0726 | 606 |
+| One chat turn on an open store (the average of "what's due" and "which licenses") | $0.0822 | 535 |
+| A new license: found, prepared, filled from the workspace, put up for approval | $0.1150 | 382 |
+| A complex license: beer and wine in Flushing (SLA license, community board notice, TTB registration) | $0.1376 | 319 |
+| A renewal the monitor starts: found, prepared, filled, put up for approval | $0.1215 | 362 |
+| A four-city entry: four stores added, one plan_markets packet | $0.1073 | 410 |
 
 Each customer type, a store-month: AI and running cost against the ceiling, and team time apart, against the fees that pay it:
 
 | Customer | AI and running a store-month | Under $50 | Team a store-month | License and renewal fees a store-month | Profit a store-month |
 |---|---:|---|---:|---:|---:|
-| One store, open | $6.40 | yes | $2.70 | $7.02 | $146.93 |
-| One store, opening (the typical San José restaurant) | $14.10 | yes | $50.99 | $265.18 | $349.09 |
-| 5-store chain, opens 1 a year | $8.50 | yes | $15.87 | $77.43 | $202.06 |
-| 20-store chain, opens 1 a year | $6.39 | yes | $6.23 | $6.85 | $143.22 |
-| 20-store chain, opens 5 a year (25% growth) | $6.38 | yes | $18.80 | $6.24 | $130.06 |
-| 10-store chain, opens 3 a year (25% growth, just over the line) | $6.38 | yes | $21.59 | $6.10 | $127.13 |
+| One store, open | $6.52 | yes | $2.49 | $5.70 | $145.69 |
+| One store, opening (the typical San José restaurant) | $12.10 | yes | $46.03 | $189.30 | $280.17 |
+| 5-store chain, opens 1 a year | $8.04 | yes | $14.36 | $55.77 | $182.36 |
+| 20-store chain, opens 1 a year | $6.52 | yes | $5.67 | $5.56 | $142.36 |
+| 20-store chain, opens 5 a year (25% growth) | $6.53 | yes | $17.00 | $5.06 | $130.54 |
+| 10-store chain, opens 3 a year (25% growth, just over the line) | $6.53 | yes | $19.52 | $4.95 | $127.90 |
 
-A heavy month for one store, everything on the dearest route: 200 chat turns, 5 new licenses, 1 complex, 2 renewals the team sends and the weekly checks cost $8.91 of AI, $14.39 with running cost: under $50. The licenses' and renewals' own AI is $0.37; their fees ($2,692) pay it many times over, and pay their team time ($516.70) and Stripe ($80.46) too, so none of it has to come out of the $50. Their AI still counts against the store's allowance in the gate; at about $0.046 a filing it never decides whether one fits.
+A heavy month for one store, everything on the dearest route: 200 chat turns, 5 new licenses, 1 complex, 2 renewals the team sends and the weekly checks cost $14.54 of AI, $20.02 with running cost: under $50. The licenses' and renewals' own AI is $0.66; their fees ($1,942) pay it many times over, and pay their team time ($467.85) and Stripe ($58.71) too, so none of it has to come out of the $50. Their AI still counts against the store's allowance in the gate; at about $0.083 a filing it never decides whether one fits.
 
 ### Each filing type, first request to approval, before and after its playbook
 
@@ -250,15 +331,14 @@ Measured on one store whose profile lacks the form's own answers (the usual case
 
 | Filing | Form | Runs before / after | Model rounds before / after | Tool calls before / after | Prompt tokens before / after | AI before / after | Profile complete: runs, rounds, AI | Three stores: tool calls before / after | Route | Team minutes (est.) | Agency time | Renews |
 |---|---|---|---|---|---|---|---|---|---|---:|---|---|
-| Business license or tax certificate | sj-business-tax | 2 / 2 | 7 / 4 | 5 / 2 | 81,852 / 41,977 | $0.0253 / $0.0186 | 1, 2, $0.0093 | 13 / 2 | team | 45 | If you pay during registration, the account activates in 2 to 3 business days; otherwise the invoice is mailed within 5 to 10 business days. | Every year, due on the 15th of the month your business started in San José; a 25% penalty is added the day after it's due, and another 25% a month later. |
-| Health permit (food facility) | nyc-fse | 2 / 2 | 7 / 4 | 5 / 2 | 79,557 / 42,239 | $0.0241 / $0.0184 | 1, 2, $0.0095 | 13 / 2 | portal | 15 | You may open 22 days after applying, even before the pre-permit inspection. | Every year. |
-| Seller's permit or sales tax registration | ca-cdtfa | 2 / 2 | 7 / 4 | 5 / 2 | 85,973 / 43,851 | $0.0265 / $0.0195 | 1, 2, $0.0101 | 13 / 2 | portal | 15 | Often issued the same day. | Does not expire. |
-| Sign permit | sj-sign | 2 / 2 | 7 / 4 | 5 / 2 | 81,165 / 41,484 | $0.0243 / $0.0178 | 1, 2, $0.0093 | 13 / 2 | portal | 15 | Average: 2 weeks. | not stated |
-| Building permit for the build-out | sj-building-ti | 2 / 2 | 7 / 4 | 5 / 2 | 81,650 / 41,801 | $0.0247 / $0.0180 | 1, 2, $0.0094 | 13 / 2 | portal | 15 | San José's standard plan review for a commercial tenant improvement takes about 10 working days for the first round and 5 working days for each recheck. | not stated |
-| Liquor license | ny-sla-rw | 2 / 2 | 7 / 4 | 5 / 2 | 79,722 / 41,423 | $0.0238 / $0.0178 | 1, 2, $0.0093 | 13 / 2 | portal | 300 | not published | Every 2 years. |
-| Company formation or foreign registration | ca-llc-1 | 2 / 2 | 7 / 4 | 5 / 2 | 83,600 / 42,275 | $0.0265 / $0.0192 | 1, 2, $0.0093 | 13 / 2 | portal | 15 | Online filings are currently reviewed about 3 days after receipt (mail about 8 days), per the Oct 8, 2026 queue. | Statement of Information (LLC-12, $20) within 90 days, then every two years. |
+| Business license or tax certificate | sj-business-tax | 2 / 2 | 7 / 4 | 5 / 2 | 150,854 / 76,428 | $0.0445 / $0.0325 | 1, 2, $0.0179 | 13 / 2 | team | 45 | If you pay during registration, the account activates in 2 to 3 business days; otherwise the invoice is mailed within 5 to 10 business days. | Every year, due on the 15th of the month your business started in San José; a 25% penalty is added the day after it's due, and another 25% a month later. |
+| Health permit (food facility) | nyc-fse | 2 / 2 | 7 / 4 | 5 / 2 | 147,527 / 76,707 | $0.0428 / $0.0325 | 1, 2, $0.0181 | 13 / 2 | portal | 15 | You may open 22 days after applying, even before the pre-permit inspection. | Every year. |
+| Seller's permit or sales tax registration | ca-cdtfa | 2 / 2 | 7 / 4 | 5 / 2 | 159,801 / 80,803 | $0.0469 / $0.0347 | 1, 2, $0.0196 | 13 / 2 | portal | 15 | Often issued the same day. | Does not expire. |
+| Sign permit | sj-sign | 2 / 2 | 7 / 4 | 5 / 2 | 153,269 / 77,292 | $0.0468 / $0.0340 | 1, 2, $0.0179 | 13 / 2 | portal | 15 | Average: 2 weeks. | not stated |
+| Building permit for the build-out | sj-building-ti | 2 / 2 | 7 / 4 | 5 / 2 | 154,013 / 77,690 | $0.0476 / $0.0344 | 1, 2, $0.0180 | 13 / 2 | portal | 15 | San José's standard plan review for a commercial tenant improvement takes about 10 working days for the first round and 5 working days for each recheck. | not stated |
+| Liquor license | ny-sla-rw | 2 / 2 | 7 / 4 | 5 / 2 | 156,513 / 78,368 | $0.0512 / $0.0351 | 1, 2, $0.0182 | 13 / 2 | team | 300 | not published | Every 2 years. |
 
-Across the 7 kinds: model rounds down 42.9%, tool calls down 60%, AI cost down 26.2%. Runs stay at two when something must be asked (one question, one answer) and drop to one when the profile already has it. A rejection by the agency adds one run either way (read the reason, fix, approve again); the playbook's checks in code are there to make it rarer, and there is no production rejection rate yet to measure it against. Sales tax returns have no registry form yet, so their playbook hands them to the team (no row).
+Across the 6 kinds: model rounds down 42.9%, tool calls down 60%, AI cost down 27.4%. Runs stay at two when something must be asked (one question, one answer) and drop to one when the profile already has it. A rejection by the agency adds one run either way (read the reason, fix, approve again); the playbook's checks in code are there to make it rarer, and there is no production rejection rate yet to measure it against. Sales tax returns have no registry form yet, so their playbook hands them to the team (no row).
 
 Fixed platform cost before the first customer: $172 a month ($2,064 a year): Supabase Pro, Vercel Pro, the Render worker, Resend Pro, a Telnyx number and Browserbase Startup. It is left out of the per-customer margin above.
 <!-- econ:end -->

@@ -956,6 +956,13 @@ export class Worker {
     ctx.f = await this.c.store.step(ctx.f, log(`On “${heading}”`, `在“${heading}”页面`, "page", path ?? undefined));
   }
 
+  /** Placetta's check of this form's filings: graduated after three clean checks (store.reviewDue), else, where the
+   *  store can't say, its first `twoKey` self-filings as before. */
+  private async reviewDue(official: string): Promise<boolean> {
+    const said = this.c.store.reviewDue ? await this.c.store.reviewDue(official, this.c.twoKey) : null;
+    return said ?? (await this.c.store.selfFiled(official)) < this.c.twoKey;
+  }
+
   /** The final-submit guard: screenshot, compare with the payload, dry run and two-key, then write submit_clicked_at. */
   private async beforeSubmit(ctx: Ctx, st: PageState): Promise<Result | null> {
     const shot = await this.shot(ctx, { fullPage: true });
@@ -969,7 +976,7 @@ export class Worker {
     const approved = ctx.f.agent_log.some((e) => e.kind === "two_key_ok");
     // A playbook's supervised first run always stops here for the team, whatever the two-key count says.
     const firstRun = !!ctx.pb && !ctx.pb.playbook.verified;
-    if (this.c.dryRun || (!approved && (firstRun || (await this.c.store.selfFiled(official)) < this.c.twoKey))) {
+    if (this.c.dryRun || (!approved && (firstRun || (await this.reviewDue(official))))) {
       ctx.f = await this.c.store.step(ctx.f, log(this.c.dryRun ? "Dry run: stopped at the final submit" : "Placetta checks the agency's review page for the first filings of each form before Odelia submits on her own, and this one is in that check. Nothing for you to do: it goes once checked. If it takes longer than a day, Odelia gives it to you to send.",
         this.c.dryRun ? "演练：停在最终提交前" : "Odelia 自动提交每种表格的前几份时，快哉会先核对机构的核对页面，这一份正在核对中。您无需操作：核对后即提交。若超过一天，Odelia 会把材料交给您自行提交。", "review_page", path ?? undefined));
       return { kind: "review", trace: ctx.trace, message: { en: "Ready to submit once Placetta checks the agency's review page.", zh: "快哉核对机构的核对页面后即可提交。" } };

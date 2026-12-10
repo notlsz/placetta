@@ -105,6 +105,43 @@ a change, are in the library but not in every plan. Everything else is the secon
   city, never alone and never beside a US state; a name two countries share, a name of four letters or fewer and the
   French "Maurice" are left out. Verified: 38 lines in 16 languages (`test:lessons`), and 744 kinds of business at
   nine places, four ways each, read as before but for "X, Jaipur" and "X, Tokyo", which now read as "X in Jaipur" does.
+- `src/geo/allCountries.ts` `provinceOf`, with `worldPlaces` and `farPlace`: a province or state of Canada or
+  Australia written as a part of its own beside the city ("Toronto, ON", "Ottawa, Ontario", "Laval, QC, Canada",
+  "Newcastle, NSW", "Ottawa, ON K1P 1J1", "Geelong, VIC 3220") names the country and starts an account there, and the
+  plan holds the province's code (CA-ON, CA-QC, CA-BC, AU-NSW, AU-VIC) for its own steps wherever the place names it,
+  not only for a listed city. Codes a US state or another country shares (WA, SA, NT, ACT, NL, PE) are read only
+  before the country's name ("Perth, WA, Australia"). A province's name alone ("Ontario") and a city a US town shares
+  without its province ("Burnaby", "London") still start nothing. The City of Toronto is the city
+  as it has stood since 1998 (Scarborough, North York, Etobicoke, East York); Markham, Vaughan, Richmond Hill and the
+  other towns around it are their own. Verified: 75 places in three provinces and two states, seven with a shared
+  code, three ways each as a first line, 14 towns around and inside Toronto, and 17 US towns and addresses of the same
+  names (`test:lessons`). Not
+  verified: the other provinces' and states' own steps (none is in the registry; the plan holds the country's).
+- `src/geo/allCountries.ts` `regionWritten`, with `worldPlaces` and `farPlace`: a province or state named in Chinese
+  before its city, with no comma, as an address there runs (安大略省多伦多, 卑诗省本拿比, 魁北克省拉瓦尔, 昆士兰州布里斯班),
+  is read out before any city's name inside it (兰州 in 昆士兰州, 哥伦比亚 in 不列颠哥伦比亚, 芬兰 in 纽芬兰), adds its code
+  to the plan, and stays in the place sign-up keeps ("Toronto, Ontario, Canada"). The province alone with 省 or 州 starts
+  there; 安大略 alone, which is also Ontario, California's name, asks where. 渥太华, 万锦, 本拿比, 密西沙加, 埃德蒙顿, 布里斯班 and
+  阿德莱德 are city names in Chinese only. In China a province's name before a city the lists know (浙江省杭州, 甘肃兰州,
+  内蒙古呼和浩特) is passed over (`CN_PROVINCE`, src/plan/line.ts), as 市 is. The place before the word for opening
+  the business is read whichever word it is (`ZH_VERB`: 开, 新开, 开设, 开办, 创办, 经营 and their traditional forms, with
+  了, 咗 or 着 and a measure word after it; 8,436 of 8,932 such first lines name the business as said, none wrongly).
+  Verified: 5,544 Chinese first lines at 77 places (2,040 more start, 60 of 安大略 alone ask) and the 26,784 English ones
+  (none moved), and 102 cases in `test:lessons`. Not verified: a UK nation before its city (威尔士加的夫) and a province
+  before a Chinese city no list holds read no place.
+- `src/geo/allCountries.ts` `WHOLE_ZH` and `cityWhole`, with `farPlace` and `openSpans` (src/plan/line.ts): 49 cities
+  abroad in 22 countries whose Chinese names are also words or sit inside words (札幌, 京都, 汉堡, 台中, 南特, 惠灵顿,
+  黄金海岸, 76 names in Simplified and Traditional) are read only as the whole place a line gives: alone, with 市, or after
+  their own country (日本札幌). Inside a line they name no place and no country (在纽约开汉堡店, 北京都有). A place whose name
+  holds 开 (开罗, 开普敦, 开曼群岛, 开封) is read through it, and 墨西哥城 is Mexico City, not Mexico and a city named 城.
+  Verified: 125 of 133 cities abroad written in Chinese start an account there as 在X开奶茶店 (59 started none before), 52
+  of them in three forms, and 216 cases in `test:lessons`; the 5,544 Chinese, 26,784 English and 918 province lines are
+  unchanged. Not verified: the cities' own steps (the plan holds the country's). Names two places share (珀斯,
+  圣彼得堡, 敖德萨, 哈利法克斯, 维多利亚, 泗水, 万隆) start no account and ask where; 奥克兰 (Auckland and Oakland) is still
+  read as Oakland (given on its own, as Auckland). Given on its own, with 市 or after its country, as Odelia passes a
+  place to the license lookup and the visa answers (`worldPlaces`, src/forms/world.ts), each of the 49 is read as its
+  English name in its country ("Sapporo, Japan"): 385 of 399 such places read their country (290 before; 利马索尔 was
+  Lima, Peru), and the 14 left are the shared names.
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
   which nothing is confirmed.
 - `src/visas/index.ts` `openCase`, `src/licenses/research.ts` `licenseResearchCase`: the job for a country or a

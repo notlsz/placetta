@@ -52,20 +52,23 @@ for (const path of PAGE_LIST) {
 await browser.close();
 console.log(`${keys.size} keys across ${PAGE_LIST.length} pages; ${LANGS.length} languages`);
 
-// 2. each language: what it already has, then the rest, 240 keys a call, at most 11 calls a minute
-let calls = 0, made = 0;
+// 2. each language: what it already has, then the rest, 240 keys a call. The function allows 12 calls a minute from
+// one address and a call takes about as long as the model does, so six languages run side by side, sharing one limit
+// of 11 calls a minute.
+let calls = 0, made = 0, next = 0;
+const slot = async () => { const now = Date.now(), at = Math.max(now, next); next = at + 5600; await sleep(at - now); };
 const post = async (lang, batch) => {
   for (let tries = 0; tries < 6; tries++) {
-    await sleep(5600);
-    const r = await fetch(BASE + "/i18n-api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang, keys: batch }) });
+    await slot();
+    const r = await fetch(BASE + "/i18n-api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang, keys: batch }) }).catch(() => null);
     calls++;
-    if (r.status === 429) { await sleep(60000); continue; }
-    if (!r.ok) { console.log(`  ${lang}: ${r.status}`); await sleep(5000 * (tries + 1)); continue; }
+    if (r && r.status === 429) { next = Math.max(next, Date.now() + 60000); continue; }
+    if (!r || !r.ok) { console.log(`  ${lang}: ${r ? r.status : "no answer"}`); await sleep(5000 * (tries + 1)); continue; }
     return Object.keys((await r.json()).t || {});
   }
   return [];
 };
-for (const lang of LANGS) {
+const warm = async (lang) => {
   const have = new Set(Object.keys((await (await fetch(`${BASE}/i18n-api?lang=${encodeURIComponent(lang)}&warm=${Date.now()}`)).json()).t || {}));
   let missing = [...keys].filter(k => !have.has(k));
   const before = missing.length;
@@ -77,5 +80,8 @@ for (const lang of LANGS) {
     missing = missing.filter(k => !done.has(k));
   }
   console.log(`${lang}: had ${keys.size - before}, translated ${before - missing.length}, ${missing.length} left`);
-}
-console.log(`done: ${calls} calls, ${made} translations`);
+  return missing.length;
+};
+const queue = [...LANGS], left = {};
+await Promise.all(Array.from({ length: Math.min(6, queue.length) }, async () => { while (queue.length) { const l = queue.shift(); left[l] = await warm(l); } }));
+console.log(`done: ${calls} calls, ${made} translations; left: ${JSON.stringify(left)}`);

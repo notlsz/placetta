@@ -26,6 +26,11 @@ WEBFETCH_SEEN = {
     # San José's outdoor dining guide (src/forms/finish.ts, sj-sidewalk-seating): the city's site gives curl a 403; the
     # sentence was read in two halves through WebFetch, whose quotes stop at 125 characters
     "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/planning-guides/conversion-of-parking-to-outdoor-uses-dining": "2026-12-06",
+    # a maker of alcohol's TTB approval (src/forms/us-gaps.ts, ttb-brewer, ttb-winery, ttb-dsp): the session's shell can't
+    # reach ttb.gov; each sentence was read word for word with WebFetch
+    "https://www.ttb.gov/regulated-commodities/beverage-alcohol/beer/ttb-beer-brewers-notice": "2026-12-10",
+    "https://www.ttb.gov/regulated-commodities/beverage-alcohol/wine/permits": "2026-12-10",
+    "https://www.ttb.gov/regulated-commodities/beverage-alcohol/distilled-spirits/permits": "2026-12-10",
     # France's trade mark office (src/licenses/major.ts, fr-trademark): the session's shell can't reach inpi.fr
     "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque": "2026-12-04",
     # Los Angeles County's yearly health permit renewal (registry.ts, lac-health-permit renewsProof): the host gives curl no connection

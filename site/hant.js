@@ -123,6 +123,15 @@
 
   /* the switches: a 繁 next to each 中文, and the 中文 one named 简 */
   var LONG = /^(中文|简体中文|簡體中文)$/;
+  /* the 繁 the build already wrote next to a 简 (scripts/hant.mjs hantSwitches), so the header doesn't widen after it
+     draws (docs/LESSONS.md, 2026-12-10): in the next list item, or the next button past a "/" */
+  function partner(b) {
+    var wrap = b.parentNode && b.parentNode.nodeName === "LI" ? b.parentNode : null;
+    if (wrap) { var n = wrap.nextElementSibling; return n ? n.querySelector('[data-script="hant"]') : null; }
+    var x = b.nextElementSibling;
+    if (x && x.nodeName === "SPAN" && !x.hasAttribute("data-script")) x = x.nextElementSibling;
+    return x && x.getAttribute("data-script") === "hant" ? x : null;
+  }
   function mark() {
     var hant = read(), zh = isZh();
     var zhs = document.querySelectorAll('[data-lang="zh"]:not([data-script])');
@@ -130,11 +139,15 @@
       var b = zhs[i];
       var label = (b.textContent || "").trim();
       var long = label.length > 2 || /menuitem|option/.test(b.getAttribute("role") || "") || b.closest("[role=menu],[role=listbox],.mslang");
-      if (!b.hasAttribute("data-hant-done")) {
+      if (b.__hantWired) continue;
+      b.__hantWired = true;
+      var t = null;
+      if (b.hasAttribute("data-hant-done")) t = partner(b);
+      else {
         b.setAttribute("data-hant-done", "1");
         b.setAttribute("data-no-hant", "");
         if (LONG.test(label) || label === "中文") b.textContent = long ? "简体中文" : "简";
-        var t = b.cloneNode(true);
+        t = b.cloneNode(true);
         t.setAttribute("data-script", "hant");
         t.removeAttribute("id");
         t.textContent = long ? "繁體中文" : "繁";
@@ -147,6 +160,8 @@
           if (sep) { b.parentNode.insertBefore(sep, b.nextSibling); b.parentNode.insertBefore(t, sep.nextSibling); }
           else b.parentNode.insertBefore(t, b.nextSibling);
         }
+      }
+      if (t) {
         b.addEventListener("click", function (e) { if (viaHant) return; if (PINNED && HANS) { e.preventDefault(); e.stopPropagation(); write(false); location.href = HANS + location.search + location.hash; return; } if (read()) { write(false); if (isZh() || observer) location.reload(); } }, true);
         t.addEventListener("click", function (e) {
           e.preventDefault(); e.stopPropagation();
@@ -173,6 +188,16 @@
       x.classList.toggle("on", on);
     }
   }
+
+  /* the Chinese faces are in their own sheet (scripts/fonts.mjs, 2026-12-10): an English page doesn't block on 480 KB
+     of them; the moment it shows another language (Chinese here, or one of site/locale.js's), the sheet is added */
+  function zhFonts() {
+    if (/^en/i.test(root.lang || "en") || document.querySelector('link[href^="/fonts/fonts-zh.css"]')) return;
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/fonts/fonts-zh.css";
+    (document.head || root).appendChild(l);
+  }
+  zhFonts();
+  new MutationObserver(zhFonts).observe(root, { attributes: true, attributeFilter: ["lang"] });
 
   window.PlacettaHant = { on: read, set: function (on) { write(on); apply(); }, apply: apply, load: load, after: after };
   // the page switches language by changing <html lang>; follow it (and add switches drawn later, like the app's)

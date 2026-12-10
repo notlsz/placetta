@@ -36,6 +36,7 @@
 // Every run keeps its moments on steps (src/replay.ts): the job's replay in the app.
 // The app polls a run with the poll_agent_run RPC and stops one with stop_agent_run. When nobody is watching as it
 // finishes, the result becomes an Update and the owners get an email (with an email provider and MAIL_FROM set).
+import { allowed as allowedForm, fetchForm } from "../forms/fetch.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { appealTurn, callModel, canConverse, type Role } from "../_shared/llm.ts";
 import { accessRpc, WORKS } from "../_shared/access.ts";
@@ -440,6 +441,14 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
     // The agencies' PDFs for filling a form here (src/forms/fill.ts): the two kept with the code are inside agent.js; the
     // rest are the site's own copies under /app/forms/, or the "forms" storage bucket when the site can't be reached.
     formPdf: (file: string) => sitePdf(file),
+    // the agency's own PDF of a form Placetta has no box map for (get_official_form): government hosts only, every hop,
+    // at most 15 MB, the same rules as the forms function
+    async officialPdf(url: string) {
+      const u = allowedForm(url);
+      if (!u) return null;
+      const got = await fetchForm(u);
+      return got.ok ? got.bytes : null;
+    },
     async readFile(path: string) {
       if (!path.startsWith(ws + "/")) throw new Error("That file belongs to another workspace.");
       const { data, error } = await admin.storage.from("documents").download(path);
@@ -932,6 +941,10 @@ export async function work(runId: string, token: string | null, ticket: string |
     const memory = await memP;
     const out = await runRounds({
       state, ws: () => cur, lang: run.lang, deep: run.deep, account: true, svc, signal: ctl.signal, until, maxTokens: TASK_TOKENS,
+      // tools by intent is the default (a cold run costs what its prefix weighs, and most runs start cold); set
+      // ODELIA_TOOLS=stable to offer every group every time once runs come minutes apart around the clock (above about
+      // 80% of runs finding a warm cache, one stable tool list is cheaper again: docs/UNIT-ECONOMICS.md)
+      ...(Deno.env.get("ODELIA_TOOLS") === "stable" ? { toolLoading: "stable" as const } : {}),
       apply: (p) => { cur = p(cur); pending.push(p); },
       step: (s) => { steps.push(s); flush(); },
       // after each round: save the work and where the conversation is (with what it has cost), so a fresh instance can carry on

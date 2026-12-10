@@ -9,11 +9,14 @@
                     ITIN is never an EIN, and Placetta never keeps one (src/guard.ts)
      premises       a line that asks where the business is can't be a P.O. box: the agency inspects the premises
                     (src/forms/address-rules, each confirmed by three official sources)
-     latin          a line on a US agency's form takes English letters: Chinese characters don't print on its PDF and the
-                    name must match the state registration (src/forms/readback.ts "characters")
+     latin          a line on a US agency's form takes English letters: Chinese characters, or letters of any other script
+                    that isn't the Latin alphabet (Korean, Japanese kana, Cyrillic, Arabic, Thai), don't print on its PDF
+                    and the name must match the state registration (src/forms/readback.ts "characters"); nor do Latin
+                    letters outside Latin-1 (ở, ł, ı, ă: src/forms/printable.ts), which the fill leaves out
      date           a real calendar date (February 29 only in a leap year), src/smart.ts parseDate */
 import { B, type Bi } from "./bi";
 import { parseDate } from "./smart";
+import { printable, unprintableIn } from "./forms/printable";
 
 export type Problem = { level: "error" | "warn"; note: Bi };
 export type Validator = (value: string) => Problem | null;
@@ -41,9 +44,20 @@ export const PREMISES_LINE = /\b(premises|physical|business location|location of
 export const premises: Validator = (v) => (PO_BOX.test(v)
   ? { level: "error", note: B("A P.O. box can't be the premises: the agency inspects the place itself. Use the store's street address.", "邮政信箱不能作为经营场所：机构要实地检查。请填写门店的街道地址。") } : null);
 
-const CJK = /[㐀-鿿豈-﫿]/;
-export const latin: Validator = (v) => (CJK.test(v)
-  ? { level: "error", note: B("A US agency's form takes English letters only: write this line in English (a name exactly as it's registered with the state), with no Chinese characters, not even in parentheses.", "美国机构的表格只接受英文字母：请用英文填写这一行（名称须与州登记的英文名称一致），不要包含任何中文，括号里也不行。") } : null);
+/** A letter of a script other than the Latin alphabet: Chinese characters, Japanese kana, Korean, Cyrillic, Arabic,
+ *  Hebrew, Thai, Devanagari, Greek and the rest. Digits, punctuation, accents and Latin letters with them (é, ñ) are
+ *  fine. Until 2026-12-10 only Chinese characters were caught, so 케이터링, カフェ, Кафе or مطعم went onto a US
+ *  agency's form as typed (the SS-4's line 10 among them). */
+export const OTHER_SCRIPT = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
+export const latin: Validator = (v) => {
+  if (OTHER_SCRIPT.test(v)) return { level: "error", note: B("A US agency's form takes English letters only: write this line in English (a name exactly as it's registered with the state), with no Chinese characters or letters of another script (Korean, Japanese, Cyrillic, Arabic, Thai), not even in parentheses.", "美国机构的表格只接受英文字母：请用英文填写这一行（名称须与州登记的英文名称一致），不要包含任何中文或其他文字（韩文、日文、西里尔字母、阿拉伯文、泰文），括号里也不行。") };
+  // a Latin letter the form can't print (Vietnamese ở, Polish ł, Turkish ı): the fill leaves it out, so "Phở Hòa LLC"
+  // would print as "Ph Hòa LLC" (until 2026-12-10 this was said first when the read-back refused it)
+  const odd = unprintableIn(v).filter(c => /\p{L}|\p{M}/u.test(c));
+  if (!odd.length) return null;
+  const fix = printable(v), list = odd.join(" ");
+  return { level: "error", note: B(`A US agency's form can't print ${list}: write this line without those marks, exactly as it's registered with the state${fix ? ` ("${fix}")` : ""}.`, `美国机构的表格无法打印 ${list}：请去掉这些附加符号，按州登记的写法填写${fix ? `（"${fix}"）` : ""}。`) };
+};
 
 export const date: Validator = (v) => {
   if (!/\d/.test(v)) return null;
