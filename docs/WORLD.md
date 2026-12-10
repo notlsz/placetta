@@ -58,6 +58,12 @@ a change, are in the library but not in every plan. Everything else is the secon
   territory written last ("Charlotte Amalie, USVI", "Florida, Puerto Rico") or first in Chinese (波多黎各圣胡安) is the
   US and no state (`usTerritory`): no listed city or state inside the address is it, and its plan holds the federal
   steps alone until the registry holds the territory's own.
+- `src/geo/gazetteer.ts`: the open places database (docs/PLACES.md; GeoNames, CC BY 4.0, and ISO 3166-2): 38,316
+  places with their province and population, 3,940 provinces and states, 3,143 US counties. `worldPlaces` asks it what
+  the lists below leave open: a code at the end that is both a country's and a US state's ("Fes, MA", "Vientiane, LA",
+  "Jaipur, RJ, IN"), a town and its state's code with no comma ("Shreveport LA"), a city with its province ("Nagpur,
+  Maharashtra") and a city of 900,000 or more named alone that no US place goes by ("Ulsan").
+  Verified: `npm run test:places`, 149 addresses. Not verified: the places' own steps (the plan holds the country's).
 - `src/geo/allCountries.ts` `ABROAD_CITIES`: 131 big cities abroad that the registry's list of cities doesn't hold
   (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Porto Alegre, Brno, Sarajevo and the rest, in 70 countries, in
   English and Chinese) place a text in their country and are the city sign-up keeps. None is a name a US town in the

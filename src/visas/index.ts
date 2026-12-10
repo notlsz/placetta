@@ -37,6 +37,11 @@ export const visaCountryName = (code: string): Bi => {
 export function countryOf(place: string): string | undefined {
   const t = (place ?? "").trim();
   if (!t) return undefined;
+  // a US state the one place reader reads in the place (src/forms/world.ts, worldPlaces) makes it the US, whatever
+  // country's name a town there goes by: "Holland, MI 49423", "Lebanon, PA 17042", "Mexico, MO", "Jamaica, New York 11432"
+  // (until 2026-12-09, bug hunt, each was read as that country)
+  const said = worldPlaces(t);
+  if (said.state && !(said.country && said.country.code !== "US")) return "US";
   // "a work visa for New Mexico" asked about the US state, and was answered with Mexico's routes (2026-12-09): a name
   // that holds a country's and is somewhere else is no country's name here, as in the place reader
   const bare = t.replace(HOLDS_A_COUNTRY, " ");

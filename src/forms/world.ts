@@ -10,7 +10,9 @@ import { MEXICO_FORMS } from "./mexico";
    "known": the agent re-reads the agency's page before filing, and for any city not listed it researches the city's
    own requirements live and saves what it learns as a skill. */
 
-import { ABROAD_CITIES, allCountries, cityAlias, countryNamed, isCountryName, regionOf } from "../geo/allCountries";
+import { ABROAD_CITIES, allCountries, anyCountry, cityAlias, countryNamed, isCountryName, regionOf } from "../geo/allCountries";
+import { BIG_ALONE, cityAbroadAlone, cityInRegion, codeAbroad, placesNamed, regionsNamed, townThenCode, usPlaceNamed } from "../geo/gazetteer";
+import { CITY_SITES } from "./citySites";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
 /** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
     pages built from the filings verified for it (national, state and any local ones the library holds) without that
@@ -567,7 +569,8 @@ const has = (text: string, alias: string) => { let re = HAS.get(alias); if (re =
 /** The countries, states and cities in a place, as the codes the steps use. known: a city with its own local steps. */
 /** Accents dropped, so "San José" and "Querétaro" match the library's "san jose" and "queretaro" (Chinese is unchanged). */
 /** A place with its accents removed, and the letters that don't decompose folded too (ı, ø, ł, ß, æ), so "Kadıköy" and "kadikoy" read alike. */
-export const unaccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/ß/g, "ss").replace(/[æÆ]/g, "ae");
+// NFC at the end puts Korean (and Japanese kana with their marks) back together after NFD took them apart
+export const unaccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").normalize("NFC");
 const US_STATE_CODE = /,\s*(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.?(\s+\d{5}(-\d{4})?)?\s*$/;
 const PLAIN = new Map<City, string[]>();
 const plainAliases = (x: City) => { let a = PLAIN.get(x); if (!a) { a = x.aliases.map(y => unaccent(y.toLowerCase())); PLAIN.set(x, a); } return a; };
@@ -671,6 +674,51 @@ function elsewhere(w: string): Country | undefined {
   let k = ELSEWHERE.get(c.code);
   if (!k) { k = { code: c.code, en: c.en, zh: c.zh, currency: c.currency, names: c.names }; ELSEWHERE.set(c.code, k); }
   return k;
+}
+/** The US towns and cities the lists typed by hand know, by every name: a name of theirs is never read as a place abroad
+ *  by the database alone. */
+let US_LISTED: Set<string> | undefined;
+const usListed = () => US_LISTED ??= new Set([...KNOWN_TOWNS.flatMap(t => t.names), ...Object.keys(CITY_SITES).map(k => k.split("|")[0]), ...CITIES.filter(c => c.country === "US").flatMap(c => c.aliases)].map(n => unaccent(n.toLowerCase())));
+/** A US place in the database of 50,000 people or more by that name (Westminster, California and Colorado). */
+const bigUsPlace = (name: string) => placesNamed(name).some(x => x.country === "US" && x.pop >= 50);
+/** Any country by its ISO code: a held one, else the registry's way of naming one it holds no forms for. */
+function countryByCode(code: string): Country | undefined {
+  const held = COUNTRIES.find(x => x.code === code || (code === "MO" && x.code === "MAC"));
+  if (held) return held;
+  const c = anyCountry(code);
+  if (!c || c.code === "US") return undefined;
+  let k = ELSEWHERE.get(c.code);
+  if (!k) { k = { code: c.code, en: c.en, zh: c.zh, currency: c.currency, names: c.names }; ELSEWHERE.set(c.code, k); }
+  return k;
+}
+/** A town and its state's code written with no comma between ("Shreveport LA", "a bakery in Lafayette LA 70501") get
+ *  the comma, so the code is read as the state's: until 2026-12-09 neither was read as Louisiana. Only a place that the
+ *  places database has in that state (src/geo/gazetteer.ts, townThenCode); anything else is left as written. */
+function commaBeforeCode(text: string): string {
+  if (/[,，]\s*[a-z]{2}\.?(\s+\d{5}(-\d{4})?)?\s*$/i.test(text)) return text;
+  const t = townThenCode(text);
+  if (!t || t.at < 0) return text;
+  const end = t.at + t.town.length;
+  return `${text.slice(0, end)},${text.slice(end)}`;
+}
+/** The city abroad that a place names when no list typed by hand knows it and nothing else in the place says where it
+ *  is: a city followed by its own province ("Nagpur, Maharashtra"), or a big city that no US place shares a name with
+ *  ("Ulsan", "a restaurant in Nagpur"). From the open places database (src/geo/gazetteer.ts); undefined otherwise. */
+function placeAbroadAlone(w: string): string | undefined {
+  const parts = w.split(/[,，]/).map(p => p.trim()).filter(Boolean);
+  // a name a US town on the lists typed by hand goes by waits for its country ("Riga", "Cheltenham")
+  const tail = (p: string) => { const t = p.replace(/^.*\b(?:in|at|near)\s+/i, "").trim(); return usListed().has(t) ? "" : t; };
+  for (let i = 0; i + 1 < parts.length; i++) { const r = cityInRegion(tail(parts[i]), parts[i + 1]); if (r) return r.country; }
+  for (let i = parts.length - 1; i >= 0; i--) { const c = cityAbroadAlone(tail(parts[i])); if (c) return c.country; }
+  // a province or a city that is a province of its own ("Hai Phong", "Gyeonggi-do"), when only one country has a division
+  // of that name and no US place or state goes by it
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const t = tail(parts[i]), ks = new Set(regionsNamed(t).map(r => r.country));
+    // (a city of that name smaller than BIG_ALONE, as Riga and Kumamoto are, waits for its country: see cityAbroadAlone)
+    const k = [...ks][0];
+    if (ks.size === 1 && k !== "US" && t.length >= 4 && !usPlaceNamed(t) && !STATES.some(x => x.names.test(t)) && !placesNamed(t).some(x => x.country === k && x.pop < BIG_ALONE)) return k;
+  }
+  return undefined;
 }
 /** The country a place names, read from its last part back ("Calle Venezuela 12, Valencia, Spain" is in Spain): any
  *  country's name or region first, the longest name winning ("New South Wales" is Australia's, not England's "Wales"),
@@ -905,7 +953,7 @@ const PROVINCE_CODES: Record<string, string[]> = {
 export function worldPlaces(place: string): Place {
   // a place's name inside a business's name isn't where it is ("China Garden, Los Angeles": businessNamesOut above), and
   // "Hollywood, LA" is Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
-  const where = businessNamesOut(unaccent(losAngelesSaid(place)));
+  const where = businessNamesOut(unaccent(commaBeforeCode(losAngelesSaid(place))));
   // a US territory is in the US and in no state, so no listed city or state of the same name is the place. Until
   // 2026-12-09 "Charlotte Amalie, USVI" was planned as Charlotte, North Carolina, and "Florida, Puerto Rico" (a town
   // there) in Florida. The registry holds nothing for a territory yet: the federal steps alone.
@@ -933,7 +981,13 @@ export function worldPlaces(place: string): Place {
     && !CITIES.some(x => x.country === "US" && (x.en.toLowerCase() === n || plainAliases(x).includes(n)));
   // only a province's own code: "SF, CA" is San Francisco
   const regionBefore = parts.length >= 3 && (PROVINCE_CODES[lastSt ?? ""] ?? []).includes(named.toUpperCase()) && !US_STATE_CODES.has(named.toUpperCase());
-  const abroadByCode = !!lastSt && (parts.slice(0, -1).some(cityAbroad) || (abroadCode && regionBefore));
+  // and every code that is both a country's and a US state's is weighed whole by the open places database (src/geo/
+  // gazetteer.ts, codeAbroad): each part before it as a division or a city of that country, against a US place in that
+  // state. "Fes, MA", "Vientiane, LA", "Nagpur, IN" and "Jaipur, RJ, IN" were planned in Massachusetts, Louisiana and
+  // Indiana until 2026-12-09, because no list typed by hand had them.
+  const usPlace = (n: string, st: string) => CITIES.some(x => x.country === "US" && x.state === st && plainAliases(x).includes(n)) || KNOWN_TOWNS.some(t => t.state === st && t.names.includes(n));
+  const gazCode = lastSt ? codeAbroad(parts, usPlace) : undefined;
+  const abroadByCode = !!lastSt && (!!gazCode || parts.slice(0, -1).some(cityAbroad) || (abroadCode && regionBefore));
   // and so does any state written out at the end: "Jamaica, New York 11432" is in Queens, not Jamaica the country
   // (a street named for a state, or a state's name before another country's, isn't the state: statePlace above)
   const stLocal = statePlace(local);
@@ -957,7 +1011,15 @@ export function worldPlaces(place: string): Place {
     if (abroadIn && x.country !== "US") for (const t of TOWNS_ABROAD) if (t.country === x.country) for (const nm of [...t.names].sort((a, b) => b.length - a.length)) v = drop(v, nm);
     let n = 0; for (const a of plainAliases(x)) if (a.length > n && has(v, a)) n = a.length; return n;
   };
-  const hits = CITIES.filter(x => !usState || x.country === "US").map(x => [x, reach(x)] as const).filter(h => h[1] > 0).sort((a, b) => b[1] - a[1]).map(h => h[0]);
+  // a city abroad matched only by one of its parts' names that is also a US town ("Westminster" for London) isn't it,
+  // unless the place names the city or its country too: until 2026-12-09 "Hanoi Pho in Westminster" was planned in London
+  const onlyUsName = (x: City) => {
+    if (x.country === "US" || usState) return false;
+    const said = plainAliases(x).filter(a => has(w, a));
+    // (the name alone is still the city: "Westminster" by itself is London's, as every name a city goes by is)
+    return said.length > 0 && said.every(a => a !== unaccent(x.en.toLowerCase()) && a !== w.trim() && /[a-z]/.test(a) && bigUsPlace(a)) && !namedIn(w);
+  };
+  const hits = CITIES.filter(x => (!usState || x.country === "US") && !onlyUsName(x)).map(x => [x, reach(x)] as const).filter(h => h[1] > 0).sort((a, b) => b[1] - a[1]).map(h => h[0]);
   // a country the place names beside the city's own name, read from its end, wins over a city of that name elsewhere.
   // Dec 5, the jurisdiction sweep: "San José, Costa Rica" was planned as San Jose, California (a California seller's
   // permit, the City of San José's business tax), "Valencia, Venezuela" as Spain and "London, Ontario" as England.
@@ -993,10 +1055,13 @@ export function worldPlaces(place: string): Place {
   // before the country is: until 2026-12-09 "a business in West Jordan" (Utah) was planned in Jordan.
   const held = city || !heldNamed(w) ? undefined : holding().find(t => (!saidSt || t.state === saidSt) && t.names.some(n => has(w, n)));
   const cw = held ? held.names.reduce((v, n) => drop(v, n), w) : w;
-  const country0 = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : namedIn(cw) ?? COUNTRIES.find(x => x.code !== "US" && x.names.test(cw)) ?? elsewhere(cw));
+  const country0 = COUNTRIES.find(x => x.code === city?.country) ?? (usState ? undefined : (gazCode ? countryByCode(gazCode) : undefined) ?? namedIn(cw) ?? COUNTRIES.find(x => x.code !== "US" && x.names.test(cw)) ?? elsewhere(cw));
   // with no city read, a town abroad (TOWNS_ABROAD) is in its own country, unless the place names another one
   const abroad = city || !abroadIn ? undefined : TOWNS_ABROAD.find(t => (!country0 || country0.code === t.country) && t.names.some(n => has(w, n)));
-  const country = country0 ?? (abroad ? COUNTRIES.find(x => x.code === abroad.country) ?? elsewhere(abroad.en) : undefined);
+  // and with nothing else read, a city abroad that only the open places database knows (placeAbroadAlone above). Until
+  // 2026-12-09 "Ulsan", "Nagpur" and "Saskatoon" alone were read as US addresses.
+  const alone = country0 || abroad || city || held || usState ? undefined : placeAbroadAlone(cw);
+  const country = country0 ?? (abroad ? COUNTRIES.find(x => x.code === abroad.country) ?? elsewhere(abroad.en) : undefined) ?? (alone ? countryByCode(alone) : undefined);
   const town = country && country.code !== "US" ? undefined : held;
   // a state's name inside a town's ("Hawaiian Gardens", "Virginia, MN", "Nevada City, CA") isn't that state: where the
   // place says its state, no other state's name counts, and the town's own name is read out first

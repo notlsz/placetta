@@ -18,6 +18,11 @@ import { CloudRoot } from "./cloud/Root";
 import { applyTheme, readTheme } from "./hooks";
 import { TrustPage } from "./TrustPage";
 import { tokenFromPath } from "./trust";
+import { preloadGazetteer } from "./geo/gazetteer";
+
+// the open places database (src/geo/gazetteer.ts, 356 KB gzipped): fetched once in the background, so a place typed
+// later is read with every city and province in the world; until it arrives the lists typed by hand read it, as before
+void preloadGazetteer(`${import.meta.env.BASE_URL ?? "/app/"}data/places-v1.json`);
 import { ProofPage } from "./Proof";
 import { proofTokenFromPath } from "./proofFacts";
 import { loadHant } from "./hant";

@@ -210,3 +210,5 @@ export declare function instantLane(text: string, o?: { home?: string; today?: s
 /** New hires with nobody asking (src/staffRoster.ts): the lists the weekly team read may fill, and the read onto them. */
 export declare function teamLists(w: Workspace): string[];
 export declare function teamOnto(w: Workspace, read: { source: string; people: { id: string; name: string; email?: string; jobs?: string[] }[]; books?: { name: string; email?: string; hired?: string }[] }): { ws: Workspace; changes: { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };
+/** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
+export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;

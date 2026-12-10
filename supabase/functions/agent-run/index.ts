@@ -75,7 +75,7 @@ import { loadMemory, saveRun, type RunMemory } from "./agent.js";
 import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
-import { instantLane } from "./agent.js";
+import { instantLane, preloadGazetteer } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
@@ -1369,6 +1369,8 @@ async function mailForms(run: Run, forms: FilledForm[]) {
 export async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return fail(405, "bad_request", "Use POST.");
+  // the open places database, from the site, once per isolate (src/geo/gazetteer.ts): places are read as in the app
+  if (appOrigin(env)) await preloadGazetteer(`${appOrigin(env)}/app/data/places-v1.json`, 3000);
   // Messages are text and short; files go through Documents. Anything bigger is not a conversation.
   if (tooLarge(req.headers.get("content-length"))) return fail(413, "bad_request", "That request is too large. Upload files to Documents instead of pasting them.");
   let body: Record<string, unknown>;

@@ -1,0 +1,86 @@
+/* Addresses from every continent, in the ways people write them, read by the place reader every part of the product goes
+   through (worldPlaces, src/forms/world.ts) with the open places database loaded (src/geo/gazetteer.ts). Every place bug
+   of 2026-12-09 is a row here, and so are the US places that share a name or a code with a place abroad, so a fix for
+   one side can't break the other.
+   npm run test:places            (PLACETTA_NO_PLACES_DB=1 to see what the lists alone read) */
+import { worldPlaces } from "../src/forms/world";
+import { codeAbroad, gazetteerLoaded, placesNamed } from "../src/geo/gazetteer";
+import { stateOf } from "../src/plan/preview";
+import { countryOf } from "../src/visas/index";
+import { placeOfAddress } from "../src/forms/addressCheck";
+
+/** [place, country (ISO 3166-1, "US" for the United States), what else must hold] */
+type Want = { state?: string; city?: string; notCity?: string; noState?: boolean };
+const ROWS: [string, string, Want?][] = [
+  // 2026-12-09: a province or state between the city and the country's code, and big cities abroad before a code
+  ["Toronto, ON, CA", "CA", { city: "Toronto" }], ["Montréal, QC, CA", "CA"], ["Kingston, ON, CA", "CA"], ["Halifax, NS, CA", "CA"], ["Calgary, AB, CA", "CA"],
+  ["Toronto, Ontario, CA", "CA"], ["Berlin, BE, DE", "DE", { city: "Berlin" }], ["Mumbai, IN", "IN"], ["Mumbai, MH, IN", "IN"], ["Bengaluru, KA, IN", "IN"],
+  // the database's cities, with only the country's code after them (none of these is on a list typed by hand)
+  ["Nagpur, IN", "IN"], ["Jaipur, RJ, IN", "IN"], ["Hyderabad, TS, IN", "IN"], ["Lucknow, UP, IN", "IN"], ["Panaji, GA, IN", "IN"],
+  ["Saskatoon, SK, CA", "CA"], ["Kitchener, ON, CA", "CA"], ["Regina, SK, CA", "CA"], ["Stuttgart, BW, DE", "DE"], ["Munich, BY, DE", "DE"], ["Cologne, NW, DE", "DE"],
+  ["Haifa, IL", "IL"], ["Casablanca, MA", "MA"], ["Fes, MA", "MA"], ["Bandung, ID", "ID"], ["Medellín, CO", "CO"], ["Cali, CO", "CO"], ["Rosario, AR", "AR"],
+  ["Chisinau, MD", "MD"], ["Vientiane, LA", "LA"],
+  // ... and the US places with those codes stay in their states
+  ["Indianapolis, IN", "US", { state: "IN" }], ["Gary, IN", "US", { state: "IN" }], ["Dover, DE", "US", { state: "DE" }], ["Wilmington, DE 19801", "US", { state: "DE" }],
+  ["Springfield, IL", "US", { state: "IL" }], ["Boston, MA", "US", { state: "MA" }], ["Worcester, MA", "US", { state: "MA" }], ["Boise, ID", "US", { state: "ID" }],
+  ["Denver, CO", "US", { state: "CO" }], ["Little Rock, AR", "US", { state: "AR" }], ["Baltimore, MD", "US", { state: "MD" }], ["Shreveport, LA", "US", { state: "LA" }],
+  ["San Jose, CA", "US", { city: "San Jose" }], ["Fresno, CA 93721", "US"], ["Mission District, SF, CA", "US", { city: "San Francisco" }], ["Hollywood, LA, CA", "US"],
+  ["Ontario, CA", "US"], ["Kingston, NY", "US", { state: "NY" }], ["Toronto, OH", "US", { state: "OH" }], ["Berlin, CT", "US", { state: "CT" }], ["Delhi, NY", "US", { state: "NY" }],
+  ["Hamburg, NY", "US", { state: "NY" }], ["Cairo, IL", "US", { state: "IL" }], ["Lebanon, PA", "US", { state: "PA" }], ["Athens, GA", "US", { state: "GA" }],
+  ["Columbia, MD", "US", { state: "MD" }], ["Panama City, FL", "US", { state: "FL" }], ["Peru, IN", "US", { state: "IN" }], ["Mexico, MO", "US", { state: "MO" }],
+  // the town and its state with no comma between (2026-12-09: "Shreveport LA" named no state)
+  ["Shreveport LA", "US", { state: "LA" }], ["Metairie LA", "US", { state: "LA" }], ["Baton Rouge LA 70801", "US", { state: "LA" }], ["Bakery in Lafayette LA", "US", { state: "LA" }],
+  ["Bakery in Columbus GA", "US", { state: "GA" }], ["Boise ID", "US", { state: "ID" }], ["Bakery in Plano TX", "US", { state: "TX" }],
+  // a city abroad alone, or with its own division (2026-12-09: "Busan", "New Delhi" and 新北市 read as US addresses)
+  ["Busan", "KR"], ["New Delhi", "IN"], ["新北市", "TW"], ["Ulsan", "KR"], ["Nagpur", "IN"], ["Surat", "IN"], ["Changsha", "CN"], ["Hefei", "CN"], ["Saskatoon, Saskatchewan", "CA"], ["Riga", "US"], ["Malmo", "US"],
+  ["Ibadan", "NG"], ["Arequipa, Peru", "PE"], ["Ecatepec de Morelos", "MX"], ["Chittagong", "BD"], ["Hai Phong", "VN"], ["Kumamoto, Kumamoto", "JP"], ["Sendai", "JP"],
+  ["Bakery in Ulsan", "KR"], ["Tea shop in Hefei", "CN"], ["Restaurant in Nagpur", "IN"],
+  ["Pune, Maharashtra", "IN"], ["Chennai, Tamil Nadu", "IN"], ["Shenzhen, Guangdong", "CN"], ["Wuhan, Hubei", "CN"], ["Kingston, Ontario", "CA"], ["Kitchener, Ontario", "CA"],
+  ["Guadalajara, Jalisco", "MX"], ["Monterrey, Nuevo León", "MX"], ["Córdoba, Córdoba, Argentina", "AR"], ["Ulsan, South Korea", "KR"],
+  // ... and the US places that share a name with a city abroad, alone or with their state, stay in the US
+  ["Moscow, ID", "US", { state: "ID" }], ["Lima, OH", "US", { state: "OH" }], ["Paris, TX", "US", { state: "TX" }], ["Dublin, OH", "US", { state: "OH" }],
+  ["Florence, AL", "US", { state: "AL" }], ["Rome, GA", "US", { state: "GA" }], ["Birmingham, AL", "US", { state: "AL" }], ["Manchester, NH", "US", { state: "NH" }],
+  ["Vienna, VA", "US", { state: "VA" }], ["Naples, FL", "US", { state: "FL" }], ["Jamaica, NY", "US", { state: "NY" }], ["Georgia", "US"], ["Durango, CO", "US", { state: "CO" }],
+  // 2026-12-09: a place inside a business's name, and a district of London that is a US city too
+  ["Hanoi Pho in Westminster", "US"], ["Hanoi Pho, Westminster, CA", "US", { state: "CA" }], ["Pho shop in Westminster, CO", "US", { state: "CO" }], ["Westminster, London", "GB"],
+  ["China Garden, Los Angeles", "US", { notCity: "China" }], ["Chicago pizza shop in Houston", "US", { notCity: "Chicago" }], ["Busan BBQ in Houston, TX", "US", { state: "TX", notCity: "Busan" }],
+  // 2026-12-09 23:40 (bug hunt): US towns named for a country, and a place in Korean
+  ["Holland, MI 49423", "US", { state: "MI" }], ["Lebanon, PA 17042", "US", { state: "PA" }], ["Mexico, MO", "US", { state: "MO" }], ["Panama City, FL", "US", { state: "FL" }],
+  ["Jamaica, New York 11432", "US", { state: "NY" }], ["서울", "KR"], ["서울특별시 강남구", "KR"], ["부산", "KR"],
+  ["Shanghai noodle shop in Dayton, OH", "US", { state: "OH" }],
+  // 2026-12-09: a town whose name holds a bigger city's, and a store read by its street
+  ["South San Francisco, CA", "US", { notCity: "San Francisco" }], ["Miami Beach, FL", "US", { notCity: "Miami" }], ["North Las Vegas, NV", "US", { notCity: "Las Vegas" }],
+  ["2140 Dallas Pkwy, Plano, TX", "US", { state: "TX", notCity: "Dallas" }], ["100 E Colorado Blvd, Pasadena, CA", "US", { state: "CA" }],
+  // the same places written the way people abroad write them
+  ["Toronto, ON M5V 2T6, Canada", "CA"], ["Vancouver, BC V6B 1A1", "CA"], ["Montréal (Québec) H2X 1Y4", "CA"], ["10115 Berlin, Deutschland", "DE"], ["75001 Paris, France", "FR"],
+  ["Calle Mayor 1, 28013 Madrid, España", "ES"], ["Shibuya, Tokyo, Japan", "JP"], ["大阪", "JP"], ["釜山", "KR"], ["深圳", "CN"], ["香港", "HK"], ["台北市", "TW"],
+  ["São Paulo, SP, Brasil", "BR"], ["Ciudad de México", "MX"], ["Lagos, Nigeria", "NG"], ["Nairobi", "KE"], ["Sydney NSW 2000, Australia", "AU"], ["Auckland, New Zealand", "NZ"],
+];
+
+const bad: string[] = [];
+const say = (p: ReturnType<typeof worldPlaces>) => `${p.country?.code ?? "US"}${p.city ? " " + p.city.en : ""}${p.codes.length ? " [" + p.codes.join(" ") + "]" : ""}`;
+for (const [place, cc, want = {}] of ROWS) {
+  const p = worldPlaces(place), got = p.country?.code === "MAC" ? "MO" : p.country?.code ?? "US";
+  const wrong = got !== cc || (want.city && p.city?.en !== want.city) || (want.notCity && p.city?.en === want.notCity) || (want.state && !p.codes.includes(want.state) && p.state !== want.state);
+  if (wrong) bad.push(`${place}: ${say(p)}; want ${cc}${want.state ? " " + want.state : ""}${want.city ? " " + want.city : ""}${want.notCity ? " not " + want.notCity : ""}`);
+}
+// the reader of a code at the end, alone: each side's reasons
+const CODES: [string, string | undefined][] = [["Toronto, ON, CA", "CA"], ["San Jose, CA", undefined], ["Dover, DE", undefined], ["Berlin, BE, DE", "DE"], ["Panaji, GA, IN", "IN"], ["Athens, GA", undefined], ["Mission District, SF, CA", undefined]];
+for (const [t, want] of CODES) { const got = codeAbroad(t.toLowerCase().split(",")); if (got !== want) bad.push(`codeAbroad(${t}): ${got ?? "US"}, want ${want ?? "US"}`); }
+// the other readers go by the same one: the plan's state, the visa routes' country, a form's address check
+const OTHERS: [string, string | undefined, string | undefined, string][] = [
+  // [place, stateOf, countryOf, placeOfAddress]
+  ["Toronto, ON, CA", undefined, "CA", "abroad"], ["Fes, MA", undefined, "MA", "abroad"], ["Vientiane, LA", undefined, "LA", "abroad"],
+  ["Shreveport LA", "LA", "US", "US"], ["San Jose, CA", "CA", "US", "US"], ["Holland, MI 49423", "MI", "US", "US"], ["Lebanon, PA 17042", "PA", "US", "US"],
+  ["Mexico, MO", "MO", "US", "US"], ["Jamaica, New York 11432", "NY", "US", "US"], ["서울", undefined, "KR", "abroad"],
+];
+for (const [t, st, cc, addr] of OTHERS) {
+  const a = stateOf(t), b = countryOf(t), c = placeOfAddress(t).country;
+  if (a !== st || b !== cc || (addr !== "US" && c !== addr) || (addr === "US" && c === "abroad")) bad.push(`readers(${t}): state ${a ?? "-"}, country ${b ?? "-"}, address ${c}; want ${st ?? "-"}, ${cc ?? "-"}, ${addr}`);
+}
+if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
+  if (!gazetteerLoaded()) bad.push("the places database didn't load (public/data/places-v1.json)");
+  else if (!placesNamed("Ulsan").some(x => x.country === "KR")) bad.push("the places database has no Ulsan");
+}
+console.log(`test:places: ${ROWS.length - bad.filter(b => !b.startsWith("codeAbroad") && !b.startsWith("readers(") && !b.startsWith("the places")).length} of ${ROWS.length} places read right${gazetteerLoaded() ? "" : " (lists alone)"}`);
+if (bad.length) { for (const b of bad) console.log("  " + b); process.exit(1); }

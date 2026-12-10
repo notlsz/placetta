@@ -7,7 +7,7 @@ import { appOriginsSetting, publicFunctionsUrl } from "../_shared/public_url.ts"
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { type Audit, type Deps, handle, type Token } from "./logic.ts";
 // @ts-types="./tools.d.ts"
-import { checkArgs, getPrompt, listResources, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type EventRow, type FilingRow } from "./tools.js";
+import { checkArgs, preloadGazetteer, getPrompt, listResources, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type EventRow, type FilingRow } from "./tools.js";
 
 const URL_ = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
@@ -95,6 +95,8 @@ const deps: Deps = {
 
 Deno.serve(async (req) => {
   try {
+    // the open places database, from the site, once per isolate (src/geo/gazetteer.ts)
+    await preloadGazetteer(`${appOriginsSetting((k) => Deno.env.get(k)).split(",")[0]}/app/data/places-v1.json`, 3000);
     return await handle(req, deps);
   } catch (e) {
     console.error("mcp:", String((e as Error)?.message ?? e).slice(0, 200));

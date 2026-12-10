@@ -151,6 +151,12 @@ export function stateOf(where: string): string | undefined {
   const t = businessNamesOut(unaccent(losAngelesSaid(where))).trim();
   // a US territory is in no state: "Florida, Puerto Rico" is a town there (src/forms/world.ts, usTerritory)
   if (usTerritory(t)) return undefined;
+  // the one place reader decides first (src/forms/world.ts, worldPlaces, with the open places database): a place abroad
+  // is in no state ("Fes, MA" is Morocco, "Vientiane, LA" Laos), and a town and its code with no comma between is in that
+  // state ("Shreveport LA"). Until 2026-12-10 this function read the code at the end on its own.
+  const p = worldPlaces(where);
+  if (p.country && p.country.code !== "US") return undefined;
+  if (p.state && STATES[p.state]) return p.state;
   const m = /,\s*([A-Za-z]{2})\.?(\s+\d{5}(-\d{4})?)?\s*$/.exec(t);
   if (m && STATES[m[1].toUpperCase()]) return m[1].toUpperCase();
   const w = t.toLowerCase();
