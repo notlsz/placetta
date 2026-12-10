@@ -431,7 +431,6 @@ const COMPANY = {
 <p>A new city can mean months of forms you can't read.</p>
 <p>Odelia reads them. Fills them. Files them when you say yes.</p>
 <p>From one wagyu restaurant to 27 warehouses across America.</p>
-<p>Our mistake costs you nothing.</p>
 <p>Nine in ten companies on Earth count as small.<sup><a href="#co-1" id="co-1-ref">1</a></sup> We're opening the world to every one of them.</p>
 <p class="co-sign">Placetta. The world, one yes away.</p>
 </div>
@@ -445,7 +444,6 @@ const COMPANY = {
 <p>去一座新城市，可能意味着几个月看不懂的表格。</p>
 <p>Odelia 替你读懂，替你填好，你点头，她就提交。</p>
 <p>从一家和牛餐厅，到遍布美国的 27 座仓库。</p>
-<p>我们出错，你不花一分钱。</p>
 <p>地球上十家公司里，有九家是小企业。<sup><a href="#co-1z" id="co-1z-ref">1</a></sup>我们要为每一家打开世界。</p>
 <p class="co-sign">一点浩然气，千里快哉风。</p>
 </div>

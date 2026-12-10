@@ -9365,3 +9365,33 @@ split in half and tried again.
 
 **Rule.** The live check lists the English left on each page; a line left is read and its cause fixed, never averaged
 away into a percentage. A model's batch is sized by what it holds, not by a count.
+
+## 2026-12-10: the holiday crew's first nutcracker looked cheap, and the founder saw it first
+
+**What happened.** A nutcracker joined the crew beside the gingerbread man from one draft: a narrow red body, a face
+squeezed under the hat, a mustache that read as a frown, smaller than every neighbour. It went to the push after one
+look at an enlarged crop. The founder: make it exceptional, royal blue and red.
+
+**Why.** A new character was drawn once and judged on its own, not beside the crew at the size people see it (about 49
+pixels wide at 1280) and not large, and nothing was redrawn after the first look.
+
+**The guards.** None in code: this is taste. The redraw took five rounds, each rendered beside the reindeer, Odelia,
+the gingerbread man and the panda at the row's size, at twice that and at 300 pixels: the beard that hid the blue coat
+went, the sideburns became the crew's cloud scallops, the gold braid that read as 吉 with the buckle became frog
+closures.
+
+**Rule.** A new crew member (or any drawn character) is rendered beside its neighbours at the size it is shown, at
+twice that and large, before anyone sees it; list what reads wrong (a colour that drowns the main one, a crowded face,
+shapes that read as something else), fix it and look again until it holds its own beside the best of them. Send the
+preview before the push.
+
+## 2026-12-10: "Our mistake costs you nothing." was deleted in English and stayed in Chinese
+
+**What happened.** Asked to delete the line from About, the English line went from `site/about.html` and from the page's
+generator (`scripts/seo/build.mjs`); the Chinese manifesto lower on the same page kept 我们出错，你不花一分钱。 until a
+search before the push found it.
+
+**Why.** The search was for the English words only.
+
+**Rule.** Deleting or changing copy means every language it is in: search for the translated line too (the page's own
+Chinese section, the generator, the language catalogs) and read the page in each language before pushing.
