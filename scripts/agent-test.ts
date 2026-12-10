@@ -4563,6 +4563,18 @@ console.log("\n# The Raptor pass: the reply welded into the last call, and a pla
   ok(weldedReply([{ ...good, content: JSON.stringify({ approval: { approval_requested: false, why: "missing documents" } }) }]) === null, "a request refused by its checks: the model writes the reply");
   ok(weldedReply([{ ...good, content: JSON.stringify({ approval: { approval_id: "ap1", worth_mentioning: ["Line 9"] } }) }]) === null, "a warning the person should hear: the model writes the reply");
   ok(weldedReply([{ ...good, error: true }]) === null && weldedReply([{ ...good, name: "remember" }]) === null, "an error, or a tool that isn't a filing's last step: the model writes the reply");
+  // a store tool whose job starts with a question asks it at once, with no model (2026-12-09: the tap took 7.5 s)
+  {
+    const { askFor, firstAsk } = await import("../src/storeAsk");
+    const two = [{ name: { en: "Irvine", zh: "尔湾" } }, { name: { en: "Flushing", zh: "法拉盛" } }], one = [two[0]];
+    const c2 = firstAsk(askFor("copy", two, false), two, false), c1 = firstAsk(askFor("copy", one, false), one, false), z = firstAsk(askFor("share", two, true), two, true);
+    ok(!!c2 && c2.asks[0].kind === "choice" && JSON.stringify(c2.asks[0].options) === JSON.stringify(["Irvine", "Flushing"]) && c2.asks[1].label === "Where to"
+      && !!c1 && c1.asks.length === 1 && c1.asks[0].label === "Where to" && !!z && z.asks[0].label === "哪家门店" && /给谁看/.test(z.say.zh),
+      "copy and share: which store (a pick, or skipped with one store) and the rest, at once, in the tap's language");
+    ok(!!firstAsk(askFor("hq", two, false), two, false) && !!firstAsk(askFor("plan", two, false), two, false)
+      && firstAsk(askFor("check", two, false), two, false) === null && firstAsk("Copy our Irvine store to Austin", two, false) === null && firstAsk(askFor("copy", two, false) + " Now.", two, false) === null,
+      "only a tap's own words that start with a question: a job that asks nothing, or words typed, go to the model");
+  }
   // a question or a place says itself (2026-12-09): the round that only asks, or only shows, ends on its words
   const asked = { name: "ask_owner", input: { questions: [{ label: "Which store?", kind: "choice" }], then_say: "Which store, and where to?" }, content: JSON.stringify({ shown: 1, note: "The questions show as fields" }), error: false };
   const shown = { name: "show_in_app", input: { place: "settings.password", open: true, then_say: "Here's Password: type the new one there." }, content: JSON.stringify({ shown: "settings.password", where: "Password", opened: true }), error: false };
