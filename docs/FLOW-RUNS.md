@@ -410,6 +410,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: the sample's mapping answer, with the place written first
+
+Run for the sample's answer to a request to map licenses, written in Chinese with the place right before the business:
+25 requests (a country and a business, a country and a cuisine, a city-state, a city, a town the registry doesn't know,
+Traditional, and no place at all), read for the place, the business and the answer's words; and the first screen's read
+of the same lines after 在. 20 were answered wrong: 日本拉面店 was a 面店 in a town named 拉, 泰国餐厅 a 厅 in a town named 餐, and a
+request with no place said "San Jose, CA的". Now only a place the registry knows is read first, a country before what it
+serves is the cuisine, and the business's own city is named in Chinese. Measured: all 25 answer as they should. Not
+fixed: 印度咖喱店 is mapped in India.
+
 ### 2026-12-10: Chinese words for food places
 
 Run for the Chinese words for what a food place serves: 55 food places (酒家, 茶楼, 大排档, 车仔面, 便当, 鸡排, 豆花, 烧味) in

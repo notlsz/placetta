@@ -8582,6 +8582,34 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "梳理日本拉面店需要的全部执照" was a 面店 in a town named 拉
+
+**What happened.** The bug hunt went on to the sample's answer to a request to map licenses, where Chinese writes the
+place right before the business (梳理澳門奶茶店需要的全部执照). Of 25 such requests, 20 were answered wrong. The longest start that
+read as a place took the business's first character for the name of a town: 梳理日本拉面店需要的全部执照 was answered for "日本拉的面店",
+台湾奶茶店 was a 茶店 in a town named 奶, 英国酒吧 a 吧 in 酒 and 法国面包店 a 包店 in 面. A country before what it serves was taken for the
+place, not the cuisine: 泰国餐厅 was a 厅 in a town named 餐 in Thailand, and 日本料理店, 韩国烤肉店, 越南河粉店, 墨西哥餐馆 and 意大利餐厅 the same.
+And a Chinese request that named no place was answered for "San Jose, CA的奶茶店", in English.
+
+**Why.** The read of a place abroad (`farPlace`, src/plan/line.ts) keeps what is left after the country as the name of a
+town it doesn't know, written as typed, so every start of "日本拉面店" from "日本拉" down read as a place, and the loop in the
+sample's mapping answer (`mapLicenses`, src/agent.ts) took the longest. The first screen reads a place abroad only where
+the line says the business is there (`abroadIn`: after 在, or before 开 or a comma), and names 上海菜馆 a cuisine; the mapping
+answer had neither rule. Its fallback to the business's own city set the place in English only.
+
+**The fix.** The loop takes only a place the registry knows, so a town it doesn't know stays in the business's name
+(泰国华欣奶茶店 is 华欣奶茶店 in Thailand); a country alone before a meal or a cuisine (餐厅, 料理, 拉面, 烤肉, 菜) names the cuisine and is
+mapped for the business's own city, except a city-state, which is the city (新加坡餐厅 is in Singapore); and the business's
+own city is named in Chinese in a Chinese answer (加州圣何塞). Measured: the 25 requests all answer as they should (5 did
+before); 香港茶餐厅, 澳門奶茶店, 东京拉面店 and 巴黎面包店 are as before. Not covered yet: 印度咖喱店 is mapped in India, since 咖喱 is no meal
+word yet; and a request with no business ("列出需要的全部许可") still says "business" in a Chinese answer.
+
+**Rules.**
+- A place read from the start of a Chinese line is a place the registry knows; what it doesn't know stays in the
+  business's name, never as a town cut at a guessed character.
+- Every answer that reads a place first follows the first screen's rules for it: a country before what it serves names
+  the cuisine.
+
 ## 2026-12-10: "在纽约开一家粤菜酒家" started no account
 
 **What happened.** The bug hunt went on to the Chinese words for what a food place serves. Of 165 lines naming 55 food

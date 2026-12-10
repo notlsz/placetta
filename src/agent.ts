@@ -5,7 +5,9 @@ import { nextAction, progress, reconcile } from "./jobs";
 import { B, SRC, same, type Application, type Approval, type Bi, type Doc, type Fact, type Workspace } from "./model";
 import { fmtDay, inDays, money, nowIso } from "./time";
 import { groundedAnswer } from "./answer";
-import { farPlace, ownWords, readLine, readStart } from "./plan/line";
+import { farPlace, MEALS, ownWords, readLine, readStart } from "./plan/line";
+import { simp } from "./zhFold";
+import { CITIES as WORLD_CITIES } from "./forms/world";
 import { foundSay, licensesFor } from "./plan/find";
 import { appealFor, appealSay } from "./appeals";
 import { ownStatus } from "./ownStatus";
@@ -426,6 +428,10 @@ const theAgency = (name: string) => (/^(City|County|State|Department|Office|Bure
  *  "a café in San José, Costa Rica"; 梳理澳門奶茶店需要的全部执照 is 澳門奶茶店. */
 const MAP_EN = /^(please\s+)?(map|find|list|what are)\s+(every|all|the)?\s*(licen[cs]es?|permits?)(\s+and\s+(licen[cs]es?|permits?))?(\s+(i|we)\s+need\b)?\s*(for\s+)?/i;
 const MAP_ZH = /^(请|帮我|帮忙)?(梳理|列出|找出|查一下|查询|看看|整理)(一下)?|(需要|要)?的?(全部|所有|哪些)?(执照|许可证?|牌照|证照)((和|与|及)(执照|许可证?|牌照))?(有哪些)?[?？。！!]*$/g;
+/** A country alone, not a city-state, followed by a meal or a cuisine: 泰国 before 餐厅, 日本 before 拉面店. */
+const CUISINE_AT = new RegExp(`^(?:${MEALS.source}|菜|风味|口味)`, "i");
+const cuisineOf = (far: { city: string; state: string }, rest: string) =>
+  far.city === far.state && !WORLD_CITIES.some(c => c.en === far.city) && CUISINE_AT.test(simp(rest));
 function mapLicenses(ctx: Context, text: string): Plan {
   const core = text.replace(MAP_EN, "").replace(MAP_ZH, "").trim();
   const read = readLine(core);
@@ -433,12 +439,21 @@ function mapLicenses(ctx: Context, text: string): Plan {
   // a place written right before the business, as Chinese does ("澳門奶茶店", "上海奶茶店"): the longest start that reads
   // as a place. Dec 5: the sample answered 梳理澳門奶茶店需要的全部执照 for San Jose, its own city, with the whole line as
   // the business
+  // Only a place the registry knows: until 2026-12-10 the longest start took the business's first character for a
+  // town's name, so 梳理日本拉面店需要的全部执照 was a 面店 in a town named 拉 and 台湾奶茶店 a 茶店 in a town named 奶 (a town
+  // it doesn't know stays in the business's name: 泰国华欣奶茶店 is 华欣奶茶店 in Thailand). And a country alone before what
+  // it serves names the cuisine, as 上海菜馆 does on the first screen (readLine): 泰国餐厅, 日本料理店 and 韩国烤肉店 are
+  // no place, so they are mapped for the business's own city; a city-state is the city (新加坡餐厅 is in Singapore).
   if (!where && /[\u3400-\u9fff]/.test(core)) for (let i = core.length - 1; i > 1; i--) {
-    const far = farPlace(core.slice(0, i));
-    if (far) { where = `${far.city}, ${far.state}`; whereZh = far.name; what = core.slice(i).trim() || what; break; }
+    const far = farPlace(core.slice(0, i)), rest = core.slice(i).trim();
+    if (!far || /[\u3400-\u9fff]/.test(far.city)) continue;
+    if (cuisineOf(far, rest)) break;
+    where = `${far.city}, ${far.state}`; whereZh = far.name; what = rest || what; break;
   }
   // the sample's own store only when the request names no place at all
-  if (!where) where = ctx.current.locations[0] ? `${ctx.current.locations[0].name.en}, CA` : "";
+  // (named in Chinese in a Chinese reply: until 2026-12-10 梳理奶茶店需要的全部执照 was answered for "San Jose, CA的奶茶店")
+  const own = ctx.current.locations[0];
+  if (!where) { where = own ? `${own.name.en}, CA` : ""; if (own) whereZh = `加州${own.name.zh}`; }
   return match(ctx, what || "business", where, whereZh ?? (/[\u3400-\u9fff]/.test(text) ? readStart(core)?.whereZh : undefined));
 }
 

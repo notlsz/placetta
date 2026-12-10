@@ -2477,6 +2477,29 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// The sample's place-first read (bug hunt 2026-12-10, LESSONS ""梳理日本拉面店需要的全部执照" was a 面店 in a town named
+// 拉""): a request to map licenses for a place written before the business took the business's first character for a
+// town's name (台湾奶茶店 was a 茶店 in 奶, 英国酒吧 a 吧 in 酒), a country before what it serves was the place, not the
+// cuisine (泰国餐厅 was a 厅 in a town named 餐 in Thailand), and a Chinese request with no place said "San Jose, CA的".
+{
+  const said = (q: string) => { const r = __plansForRecording.plan({ text: q }, { lang: "zh", current: SAMPLE }).reply;
+    return { m: r?.matches, zh: (r?.text ?? []).map(t => t.zh).join(" ") }; };
+  forEvery("sample map: a place written before the business takes none of its characters (台湾奶茶店 is a 奶茶店 in Taiwan, 英国酒吧 a 酒吧 in the UK)",
+    [["台湾奶茶店", "TW", "Taiwan, Taiwan", "奶茶店"], ["臺灣奶茶店", "TW", "Taiwan, Taiwan", "奶茶店"], ["英国酒吧", "GB", "United Kingdom, United Kingdom", "酒吧"],
+      ["法国面包店", "FR", "France, France", "面包店"], ["加拿大奶茶店", "CA", "Canada, Canada", "奶茶店"], ["日本美甲店", "JP", "Japan, Japan", "美甲店"],
+      ["泰国奶茶店", "TH", "Thailand, Thailand", "奶茶店"], ["泰国华欣奶茶店", "TH", "Thailand, Thailand", "华欣奶茶店"],
+      ["韩国首尔烤肉店", "KR", "Seoul, South Korea", "烤肉店"], ["东京拉面店", "JP", "Tokyo, Japan", "拉面店"], ["巴黎面包店", "FR", "Paris, France", "面包店"]] as const,
+    ([b, c, w, what]) => { const { m } = said(`梳理${b}需要的全部执照`);
+      return (m?.country === c && m?.where === w && m?.what === what) || `${b}: ${m?.country} ${m?.where} | ${m?.what}`; });
+  forEvery("sample map: a country alone before what it serves names the cuisine and is mapped for the business's own city; a city-state is the city",
+    [["泰国餐厅", "San Jose, CA"], ["日本料理店", "San Jose, CA"], ["韩国烤肉店", "San Jose, CA"], ["越南河粉店", "San Jose, CA"], ["墨西哥餐馆", "San Jose, CA"],
+      ["意大利餐厅", "San Jose, CA"], ["日本拉面店", "San Jose, CA"], ["日本拉麵店", "San Jose, CA"], ["新加坡餐厅", "Singapore, Singapore", "餐厅"],
+      ["香港茶餐厅", "Hong Kong, Hong Kong SAR", "茶餐厅"], ["澳門奶茶店", "Macau, Macau SAR", "奶茶店"]] as [string, string, string?][],
+    ([b, w, what]) => { const { m } = said(`梳理${b}需要的全部执照`); return (m?.where === w && m?.what === (what ?? b)) || `${b}: ${m?.where} | ${m?.what}`; });
+  forEvery("sample map: a Chinese request with no place names the business's own city in Chinese (加州圣何塞的奶茶店, never San Jose, CA的)",
+    ["梳理奶茶店需要的全部执照", "梳理泰国餐厅需要的全部执照", "列出餐厅需要的全部许可"], q => {
+      const { zh } = said(q); return (zh.includes("加州圣何塞的") && !/San Jose|, CA/.test(zh)) || `${q}: ${zh.slice(0, 60)}`; });
+}
 // Chinese food words (bug hunt 2026-12-10, LESSONS ""在纽约开一家粤菜酒家" started no account"): a Cantonese 酒家, a 茶楼,
 // a 大排档, a 车仔面 or 盐酥鸡 stand and a 饭堂 started no account; a 烧味, 便当, 凉皮, 煎饼, 牛杂, 豆花 or 鸡排 shop got no
 // food permit; and a 火鍋店, 餃子館 or 酒樓 written in Traditional went on the SS-4 as Retail.
