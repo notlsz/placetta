@@ -146,9 +146,10 @@
   var used = new Set();
   function byParts(n) {
     var parts = null, glue = " ";
-    var c = n.indexOf(": ");
-    if (c > 2 && c < n.length - 3) { parts = [n.slice(0, c), n.slice(c + 2)]; glue = ": "; }
-    else { var ss = n.split(/(?<=[.!?])\s+(?=[A-Z“"])/); if (ss.length > 1 && ss.length <= 12) parts = ss; }
+    // sentences first (a paragraph whose second sentence is "Name: detail"), then "Name: detail"
+    var ss = n.split(/(?<=[.!?])\s+(?=[A-Z“"])/), c = n.indexOf(": ");
+    if (ss.length > 1 && ss.length <= 16) parts = ss;
+    else if (c > 2 && c < n.length - 3) { parts = [n.slice(0, c), n.slice(c + 2)]; glue = ": "; }
     if (!parts) return null;
     var outs = [], all = true;
     for (var i = 0; i < parts.length; i++) { var o = /[A-Za-z]{2}/.test(parts[i]) ? translate(parts[i]) : parts[i]; if (o == null) all = false; outs.push(o); }
@@ -160,7 +161,7 @@
   function translate(s) {
     var n = norm(s);
     if (!n || !exact || !/[A-Za-z]{2}/.test(n)) return null;
-    if (n.length > 1200) return null;
+    if (n.length > 2000) return null;
     if (cache.has(n)) return cache.get(n);
     var out = dateIn(n), k = out ? null : exact.get(n);
     if (out) { /* a date: written as the language writes it */ }
@@ -174,7 +175,9 @@
       if (!dict[t.k]) { want(t.k); break; }
       var vals = {};
       t.order.forEach(function (slot, j) { vals[slot] = m[j + 1]; });
-      out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var ek = exact.get(norm(v)); return ek && dict[ek] ? dict[ek] : (dateIn(norm(v)) || v); }));
+      // a slot's value is translated as any text is ("10 agencies", "auto repair shop"); an English article on its own
+      // ("an" before "auto repair shop") is left out, as most languages have none
+      out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var nv = norm(v); if (/^(a|an|the)$/i.test(nv)) return ""; var tv = nv.length < n.length && /[A-Za-z]{2}/.test(nv) ? translate(nv) : null; return tv != null ? tv : (dateIn(nv) || v); })).replace(/ {2,}/g, " ").replace(/^ | $/g, "");
       break;
     }
     // a quotation as the page sets it (a customer's words in “ ”): the words inside, in the page's own marks

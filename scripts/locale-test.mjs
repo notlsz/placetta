@@ -157,6 +157,11 @@ const overlaps = p => p.evaluate(() => {
   const parts = ["Statement of Information (California LLC): Does not expire.", "Does not expire. Often issued the same day."];
   await p.evaluate(ps => ps.forEach(x => PlacettaLocale.translate(x)), parts); await p.waitForTimeout(1500);
   const joined = await p.evaluate(ps => ps.map(x => PlacettaLocale.translate(x)), parts);
+  const slot = "Licenses and permits to open an auto repair shop in Irvine";
+  await p.evaluate(x => PlacettaLocale.translate(x), slot); await p.waitForTimeout(1500);
+  await p.evaluate(x => PlacettaLocale.translate(x), slot); await p.waitForTimeout(1500);
+  const slotted = await p.evaluate(x => PlacettaLocale.translate(x), slot);
+  ok(/^\[es-419\]/.test(slotted || "") && /\[es-419\] auto repair shop/.test(slotted) && !/\ban\b/.test(slotted), "a template's slot is translated too, and a bare English article dropped", slotted);
   ok(/^\[es-419\].*: \[es-419\]/.test(joined[0] || "") && /^\[es-419\].* \[es-419\]/.test(joined[1] || ""), "a line put together from two of the catalog's (\"Name: detail\", two sentences) is translated part by part", joined);
   ok(await p.locator("#fask").evaluate(e => e.value === ""), "what a person types is never touched");
   await p.locator("#fask").fill("Need a permit");
