@@ -83,6 +83,9 @@ WEBFETCH_SEEN = {
     # atf.gov or deadiversion.usdoj.gov
     "https://www.atf.gov/firearms/federal-firearms-licenses": "2026-12-09",
     "https://www.deadiversion.usdoj.gov/GDP/(DEA-DC-046R1)(EO-DEA154R1)_Pharmacist's_Manual_DEA.pdf": "2026-12-09",
+    # Texas's mobile food vendor license (src/plan/preview.ts, SRC_TX_MFV): the shell can't reach dshs.texas.gov; the
+    # sentence was confirmed on WebFetch's copy of the page, retrieved 2026-12-08
+    "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors": "2026-12-08",
 }
 # pages that refused curl and WebFetch alike (a 403, a Cloudflare wall, a page built in script), read by a person in a
 # real browser and the sentence copied as it appears there, by day

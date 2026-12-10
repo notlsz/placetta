@@ -8296,3 +8296,26 @@ written when they were the same.
   (instant: false); the first line is timed on its own, and must show before the model's first word with the same
   answer at the end.
 - The first line says what Odelia is starting. It never says a filing, payment, booking or message is done.
+## 2026-12-10: a Texas food truck was sent to its city's health department after the state took over
+
+**What happened.** A taco truck, a coffee cart or a 餐车 anywhere in Texas got a row telling it to ask its city's or
+county's health department for a mobile food permit, with nothing claimed. Since July 1, 2026 those offices no longer
+license trucks: the state does.
+
+**Why.** The truck row (src/plan/preview.ts) was written once for every state and named the local health office.
+Texas's HB 2844 moved the license to DSHS ("Beginning July 1, 2026, all MFVs must be licensed with the Texas
+Department of State Health Services"), and no step in the plan was read again after the law took effect. Austin's own
+mobile food vendor page, read while fixing market stalls, said so; the plan didn't.
+
+**The fix.** In Texas a truck's or cart's plan has "Mobile food vendor license (Texas DSHS)", a state row claimed from
+DSHS's page, with the fees by type and a note that the city's fire, location and zoning rules still apply. The page's
+sentence is in the generic sources that `npm run proof:read` re-reads (WebFetch's copy, as the shell can't reach it).
+
+**Rules.**
+- A law with a start date changes which office a step names: when a state takes over a license from cities or
+  counties, every plan row for it moves to the state on that day, read from the state's own page.
+- When a city's page says the state now licenses something, read the state's page and fix every city's plan, not only
+  that city's.
+- A fee note says what the source says each tier covers, in its words, with no examples of our own: the first draft
+  called prepackaged ice cream Type I, which the page's own definitions put in Type II (it needs temperature control).
+

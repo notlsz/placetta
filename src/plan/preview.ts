@@ -213,7 +213,12 @@ const FOOD_PERMIT_NAME: Record<string, [string, string]> = {
   MA: ["Food establishment permit", "食品经营场所许可证"], TX: ["Retail food establishment permit", "零售食品经营场所许可证"], NJ: ["Retail food establishment license", "零售食品经营场所执照"],
 };
 /** The generic rows' sources, for the proof check (scripts/eval/proof.ts). */
-export const GENERIC_SOURCES = [SRC_DOL, SRC_SBA, SRC_CA_PLAN, SRC_CA_LOCAL, SRC_LAC_BUILDING];
+/** Texas licenses every food truck and cart itself since July 1, 2026 (HB 2844): DSHS's mobile food vendor page, read
+ *  through WebFetch (the shell can't reach dshs.texas.gov) as it stood on 2026-12-08. The page also says "Previously,
+ *  MFVs had to get licenses from local health departments for each local jurisdiction they operated in", that "A food
+ *  vending vehicle is not a stand or a booth", and lists the fees by type. */
+const SRC_TX_MFV = { label: "dshs.texas.gov", url: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors", quote: "Beginning July 1, 2026, all MFVs must be licensed with the Texas Department of State Health Services", checked: "2026-12-08" };
+export const GENERIC_SOURCES = [SRC_DOL, SRC_SBA, SRC_CA_PLAN, SRC_CA_LOCAL, SRC_LAC_BUILDING, SRC_TX_MFV];
 // the state's own pages on food made in a home kitchen (read Dec 9): Texas DSHS's cottage food page, and CDPH's, which
 // sends each cottage food operation to its local environmental health department
 const SRC_TX_COTTAGE = { label: "dshs.texas.gov", url: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/texas-cottage-food-production" };
@@ -641,7 +646,16 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // abstains and names who decides, instead of listing a restaurant's permits
     if (mobile && foodPlace) {
       for (let k = rows.length - 1; k >= 0; k--) if (["food", "plan"].includes(roleOf(rows[k].f, rows[k].a))) rows.splice(k, 1);
-      rows.push({ order: ORDER.food, f: null, a: generic({
+      // Texas: the state licenses every truck and cart since July 1, 2026, in place of each city's or county's health
+      // department (SRC_TX_MFV); the city's fire, location and zoning rules still apply (HB 2844, Sec. 437B.101)
+      if (code === "TX") rows.push({ order: ORDER.food, f: null, a: generic({
+        id: "tx-mobile-food", level: "state", name: B("Mobile food vendor license (Texas DSHS)", "流动食品摊贩执照（德州州卫生服务部）"),
+        agency: B("Texas Department of State Health Services", "德州州卫生服务部"), source: SRC_TX_MFV,
+        feeNote: B("By what the truck or cart does with food: $309 if it sells no food that needs time or temperature control for safety (Type I); $618 plus a $400 pre-licensing inspection if it sells such food prepackaged with limited handling, or prepared to order and served at once (Type II); $876 plus a $500 pre-licensing inspection if it cooks, hot holds, cools or reheats food (Type III).", "按餐车或推车如何处理食品收费：不卖任何需控制时间和温度以保安全的食品的为 309 美元（第一类）；卖这类食品但为预包装、处理很少，或现点现做、即时食用的为 618 美元，另加 400 美元发证前检查费（第二类）；在车上烹饪、热保温、冷却或复热食品的为 876 美元，另加 500 美元发证前检查费（第三类）。"),
+        est: B("Issued after the pre-licensing inspection; good for a year from it", "发证前检查通过后发放；自检查之日起有效一年"),
+        plain: B("Since July 1, 2026, every food truck and cart in Texas is licensed by the state health department, once, instead of by each city's or county's. Apply on DSHS's Online Licensing Services. The city's fire, location and zoning rules still apply.", "自 2026 年 7 月 1 日起，德州所有餐车和食品推车统一由州卫生部门发证一次，不再由各市或县分别发证。在州卫生服务部的在线执照系统申请。所在城市的消防、经营地点和分区规定仍然适用。"),
+      }, today) });
+      else rows.push({ order: ORDER.food, f: null, a: generic({
         id: "mobile-food", level: healthLevel, name: B("Mobile food facility permit (the vehicle, and its commissary)", "流动食品设施许可（车辆及其后勤厨房）"), ask: healthAsk, agency: health, source: ask.source,
         plain: B("A food truck or cart is permitted as a vehicle, not a building: the health office inspects it and usually the commissary it works from. Odelia confirms the office and its forms.", "餐车或食品推车按车辆而非建筑发证：卫生部门检查车辆，通常还会检查其后勤厨房。Odelia 会核实办理机构及表格。"),
       }, today) });

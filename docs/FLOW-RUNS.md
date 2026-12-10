@@ -53,9 +53,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 - Stalls and trucks (2026-12-10): a market stall abroad still gets the premises' steps (London's business rates and
   planning, Toronto's eating establishment licence), while a Hong Kong or Singapore market stall is a fixed stall in a
-  public market, so abroad needs each place read before a stall is planned like a truck. Texas trucks are told only of
-  the city's and county's steps; Austin's page says "Beginning July 1, 2026, mobile food vendors must hold a valid state
-  Mobile Food Vending Permit issued by DSHS", which no row names yet.
+  public market, so abroad needs each place read before a stall is planned like a truck.
 - Towns with no county (2026-12-09): Chicago Heights, Chicago Ridge, North Chicago, West Chicago, Naperville and West
   Sacramento are read as towns of their own but carry no county, because no county or town page naming theirs was read
   this run. A neighborhood the town table doesn't know ("East LA", "North Hollywood") still reads as the bigger place or
@@ -345,6 +343,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a Texas food truck gets the state's license, not its city's health permit
+
+Since July 1, 2026, Texas licenses every food truck and cart itself (HB 2844). DSHS's mobile food vendor page:
+"Beginning July 1, 2026, all MFVs must be licensed with the Texas Department of State Health Services", and
+"Previously, MFVs had to get licenses from local health departments for each local jurisdiction they operated in." A
+truck or cart in every Texas city read (Austin, Houston, Dallas, San Antonio, Fort Worth, El Paso, Lubbock, Plano) was
+still sent to its city's or county's health department, with nothing claimed. Its plan now has "Mobile food vendor
+license (Texas DSHS)", claimed from that page, with the fees by type ($309; $618 plus a $400 inspection; $876 plus a
+$500 inspection) and the city's fire, location and zoning rules named as still applying. The page refuses this
+session's shell, so the sentence was confirmed on WebFetch's copy of 2026-12-08 and recorded as such in
+scripts/eval/proof-read.py. A truck in another state is unchanged. The same page says "A food vending vehicle is not a
+stand or a booth", which is why a market stall keeps the event's temporary food row.
+
 ### 2026-12-10: a stall at a farmers market or a fair is planned as a stall, not a restaurant
 
 "Tea stall at the farmers market" was planned as a tea shop: Los Angeles's plan check, building permit and health
@@ -358,8 +369,8 @@ organizer—not individual booth operators—is responsible for obtaining a TFE 
 stall, a coffee shop at the market, a bare "tea stand" and a home baker selling at the market (home food rules) are
 unchanged. Austin's pre-opening inspection, its fixed food establishment program's ("restaurants, convenience stores,
 manufacturers"), also left the plans of a truck, a cart and a home baker. Not done: a market stall abroad (a London or
-Toronto stall still gets the premises' steps; a Hong Kong market stall is a fixed stall in a public market), and Texas's
-state Mobile Food Vending Permit, which Austin's page says trucks must hold from July 1, 2026 (see Open work).
+Toronto stall still gets the premises' steps; a Hong Kong market stall is a fixed stall in a public market; see Open
+work).
 
 ### 2026-12-10: Denver's tax step says every business registers for the OPT, not only an employer
 
