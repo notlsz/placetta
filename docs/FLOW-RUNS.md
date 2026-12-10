@@ -53,7 +53,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 - Stalls and trucks (2026-12-10): a market stall abroad still gets the premises' steps (London's business rates and
   planning, Toronto's eating establishment licence), while a Hong Kong or Singapore market stall is a fixed stall in a
-  public market, so abroad needs each place read before a stall is planned like a truck.
+  public market, so abroad needs each place read before a stall is planned like a truck. In 12 states whose restaurant
+  license is a state agency's (AK, DE, HI, IA, KS, MT, NH, OK, RI, SD, VT, WY), a truck's or stall's row asks a city or
+  county health office instead; it should ask that state agency, after each state's page is read (some large cities,
+  such as Anchorage and Manchester, run their own food programs).
 - Towns with no county (2026-12-09): Chicago Heights, Chicago Ridge, North Chicago, West Chicago, Naperville and West
   Sacramento are read as towns of their own but carry no county, because no county or town page naming theirs was read
   this run. A neighborhood the town table doesn't know ("East LA", "North Hollywood") still reads as the bigger place or
@@ -342,6 +345,25 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-10: a Florida food truck, cart or market stall is licensed by the state, not a county
+
+Florida's DBPR, Division of Hotels and Restaurants, licenses food trucks and carts ("There are three categories of
+mobile food vehicles licensed by the division": hot dog carts, mobile food dispensing vehicles and temporary commercial
+kitchens), and section 509.102 of the Florida Statutes bars a city or county from requiring its own license or permit
+for one. It also licenses each food vendor at a temporary event: "Temporary event licenses are food service licenses
+issued by the division to the participants for the duration of the event." A truck, cart or food stall in Miami,
+Orlando, Tampa, Jacksonville and Gainesville was told to confirm with the city's or county's health department, which
+licenses neither. A truck's or cart's plan now has "Mobile food vehicle license (Florida DBPR)" (plan review with it for
+a vehicle new to the division, remodeled or closed over 18 months) and a food stall's "Temporary food service event
+license (Florida DBPR)" ($91 for 1 to 3 days, $105 for 4 to 30, $456 for a year), each claimed from DBPR's page.
+myfloridalicense.com refuses this session's shell, so both sentences were confirmed on WebFetch's copies (2026-12-08
+and 2026-12-09) and recorded as such in scripts/eval/proof-read.py. 744 lines in seven cities: 80 plans change, all
+trucks, carts and food stalls in the five Florida cities.
+
+Found on the way, not fixed: in 12 more states (Alaska, Delaware, Hawaii, Iowa, Kansas, Montana, New Hampshire,
+Oklahoma, Rhode Island, South Dakota, Vermont, Wyoming) a restaurant's food license is a state agency's, but a truck's
+row still says to confirm with "the <city> health department", an office that may not exist (see Open work).
 
 ### 2026-12-10: a Texas food truck gets the state's license, not its city's health permit
 

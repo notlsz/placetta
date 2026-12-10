@@ -86,6 +86,10 @@ WEBFETCH_SEEN = {
     # Texas's mobile food vendor license (src/plan/preview.ts, SRC_TX_MFV): the shell can't reach dshs.texas.gov; the
     # sentence was confirmed on WebFetch's copy of the page, retrieved 2026-12-08
     "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors": "2026-12-08",
+    # Florida's food trucks, carts and event vendors (src/plan/preview.ts, fl-mobile-food, fl-temporary-food): the
+    # session's shell can't reach myfloridalicense.com
+    "https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobilefood-guide/": "2026-12-08",
+    "https://www2.myfloridalicense.com/hotels-restaurants/licensing/temporaryevent-guide/": "2026-12-09",
 }
 # pages that refused curl and WebFetch alike (a 403, a Cloudflare wall, a page built in script), read by a person in a
 # real browser and the sentence copied as it appears there, by day

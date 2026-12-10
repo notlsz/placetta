@@ -24550,5 +24550,23 @@
   "method": "webfetch",
   "found": true,
   "note": "curl got 000; read with WebFetch on 2026-12-08"
+ },
+ {
+  "id": "generic:myfloridalicense.com:https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobilefood-guide/",
+  "read": "https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobilefood-guide/",
+  "quote": "There are three categories of mobile food vehicles licensed by the division",
+  "checked": "2026-12-08",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-08"
+ },
+ {
+  "id": "generic:myfloridalicense.com:https://www2.myfloridalicense.com/hotels-restaurants/licensing/temporaryevent-guide/",
+  "read": "https://www2.myfloridalicense.com/hotels-restaurants/licensing/temporaryevent-guide/",
+  "quote": "Temporary event licenses are food service licenses issued by the division to the participants for the duration of the event.",
+  "checked": "2026-12-09",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-09"
  }
 ]

@@ -1693,8 +1693,10 @@ forEvery("documents: an employer registration is about staff, the employer ident
         .map((where, i) => [STALLS[i % STALLS.length], where] as const),
       ([what, where]) => {
         const s = rowIds(what, where), shop = rowIds("Tea shop", where), bad = s.filter(x => FIXED_PREMISES.has(x) || BUILT.test(x));
-        return (!bad.length && s.includes("pv-g-temporary-food") && shop.some(x => FIXED_PREMISES.has(x) || BUILT.test(x)) && !shop.includes("pv-g-temporary-food"))
-          || `${what} in ${where}: ${bad.join(" ") || (s.includes("pv-g-temporary-food") ? "a tea shop there keeps none" : "no temporary food step")}`;
+        // the temporary food step is the health office's, or the state's own where the state licenses event vendors (Florida)
+        const temp = (ids: string[]) => ids.some(x => /^pv-g-(?:[a-z]{2}-)?temporary-food$/.test(x));
+        return (!bad.length && temp(s) && shop.some(x => FIXED_PREMISES.has(x) || BUILT.test(x)) && !temp(shop))
+          || `${what} in ${where}: ${bad.join(" ") || (temp(s) ? "a tea shop there keeps none" : "no temporary food step")}`;
       });
   }
   // A Texas food truck was sent to its city's or county's health department, 2026-12-10: since July 1, 2026 the state
@@ -1702,7 +1704,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // Texas Department of State Health Services"). A truck or cart anywhere in Texas gets the state's license, claimed
   // from that page; a truck in another state keeps its local health office's row.
   forEvery("food truck: in Texas a truck or cart gets the state's mobile food vendor license from DSHS, claimed from its page, and no local health permit; elsewhere the local health office stays",
-    ["Austin, TX", "Houston, TX", "Dallas, TX", "San Antonio, TX", "Fort Worth, TX", "El Paso, TX", "Lubbock, TX", "Plano, TX", "Los Angeles, CA", "Denver, CO", "Miami, FL"]
+    ["Austin, TX", "Houston, TX", "Dallas, TX", "San Antonio, TX", "Fort Worth, TX", "El Paso, TX", "Lubbock, TX", "Plano, TX", "Los Angeles, CA", "Denver, CO", "Seattle, WA"]
       .map((where, i) => [["Taco truck", "Coffee cart", "餐车"][i % 3], where] as const),
     ([what, where]) => {
       const apps = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps, tx = where.endsWith(", TX");
@@ -1710,6 +1712,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const claimed = !!st && st.level === "state" && /dshs\.texas\.gov/.test(st.source?.url ?? "") && !!st.source?.checked && !(st as { abstain?: unknown }).abstain;
       return (tx ? claimed && !local : !st && !!local) || `${what} in ${where}: ${st ? `state row${claimed ? "" : " (not claimed)"}` : "no state row"}, ${local ? "a local health row" : "no local health row"}`;
     });
+  // Florida's food trucks and market stalls were sent to a county or city health department, 2026-12-10: DBPR's Division
+  // of Hotels and Restaurants licenses them (its mobile food guide: "There are three categories of mobile food vehicles
+  // licensed by the division"; section 509.102 bars a city or county from requiring its own license or permit for one;
+  // its temporary event guide: licenses "issued by the division to the participants for the duration of the event").
+  // In Florida a truck or cart gets the state's mobile food license and a food stall the state's event license, each
+  // claimed from DBPR's page, with no local health row; in other states both keep the local health office's row.
+  {
+    const FL = ["Miami, FL", "Orlando, FL", "Tampa, FL", "Jacksonville, FL", "Gainesville, FL", "Tallahassee, FL"], ELSE = ["Atlanta, GA", "Seattle, WA", "Chicago, IL"];
+    const claimedBy = (a: { level?: string; source?: { url?: string; checked?: string } } | undefined) =>
+      !!a && a.level === "state" && /myfloridalicense\.com/.test(a.source?.url ?? "") && !!a.source?.checked && !(a as { abstain?: unknown }).abstain;
+    forEvery("food truck and stall: in Florida a truck or cart gets DBPR's mobile food vehicle license and a market food stall DBPR's temporary event license, claimed from its pages, and no local health permit; elsewhere the local health office stays",
+      [...FL, ...ELSE].flatMap((where, i) => [[["Taco truck", "Hot dog cart", "餐车"][i % 3], where], [["Tea stall at the farmers market", "Lemonade stand at the county fair", "Food booth at the festival"][i % 3], where]] as const),
+      ([what, where]) => {
+        const apps = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps, fl = where.endsWith(", FL");
+        const truck = /truck|cart|餐车/.test(what), stateId = truck ? "pv-g-fl-mobile-food" : "pv-g-fl-temporary-food", localId = truck ? "pv-g-mobile-food" : "pv-g-temporary-food";
+        const st = apps.find(a => a.id === stateId), local = apps.find(a => a.id === localId);
+        return (fl ? claimedBy(st) && !local : !st && !!local) || `${what} in ${where}: ${st ? `state row${claimedBy(st) ? "" : " (not claimed)"}` : "no state row"}, ${local ? "a local health row" : "no local health row"}`;
+      });
+  }
   // Austin's pre-opening inspection is its fixed food establishment program's: a truck, a cart and a home baker don't get it
   forEvery("food truck: Austin's pre-opening inspection, a fixed food establishment's, is in a restaurant's plan and in no truck's, cart's, stall's or home baker's",
     ["Restaurant", "Food truck selling tacos", "Coffee cart", "Tea stall at the farmers market", "Home bakery"], what => {

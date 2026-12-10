@@ -8304,3 +8304,24 @@ sentence is in the generic sources that `npm run proof:read` re-reads (WebFetch'
 - A fee note says what the source says each tier covers, in its words, with no examples of our own: the first draft
   called prepackaged ice cream Type I, which the page's own definitions put in Type II (it needs temperature control).
 
+## 2026-12-10: Florida's food trucks and market stalls were sent to a county health department
+
+**What happened.** A taco truck, a hot dog cart or a food stall at a farmers market in Miami, Orlando, Tampa,
+Jacksonville or Gainesville was told to confirm its permit with the city's or county's health department. In Florida
+neither licenses them: DBPR's Division of Hotels and Restaurants does, and section 509.102 bars a city or county from
+requiring its own license or permit for a truck.
+
+**Why.** The truck and stall rows (src/plan/preview.ts) drop a restaurant's food rows and add one that names the local
+health office, for every state. In Florida the plan already knew the restaurant's license was DBPR's, and threw that
+away for a truck or a stall. The Texas fix the same day changed one state and didn't ask which other states license
+food places themselves.
+
+**The fix.** In Florida a truck's or cart's plan has "Mobile food vehicle license (Florida DBPR)" and a food stall's
+"Temporary food service event license (Florida DBPR)", each claimed from DBPR's page.
+
+**Rules.**
+- When a step moves from a local office to the state in one state, list every state whose food places the state
+  licenses (a restaurant's food row at level "state") and check the truck and stall rows there too.
+- A row that replaces a restaurant's food license keeps the agency the plan knew issued it, unless that agency's own
+  page says another office decides.
+
