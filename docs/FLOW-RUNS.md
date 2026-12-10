@@ -490,6 +490,20 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: specialty contractors, and firms named for a licensed trade
+
+Run for 25 "<trade> contractor" lines and 17 installer, company and painter lines in Sacramento against "General
+contractor", for 28 trade words after 3 names in Houston, Sacramento and Chicago (252 lines) against their twins ("Gun
+shop", "Pawn shop", "Moving company", "Painting contractor"), and for 112 broad words after 5 names in 3 places (1,680
+lines). All 42 contractor lines took a shop's kind with no contractor's licence step (the fire sprinkler, elevator and
+swimming pool contractors, tried first, had theirs); now all 42 plan as a general contractor does. 234 of the 252 named
+firms differed from their twin; now none does. In the wide run 750 of 1,680 started no account; now 585 do, and every
+line that moved is one of 13 words (Guns, Pawn, Moving, Alarm, Septic, Motors, Motorsports, Fence, Pools, Asphalt, Tile,
+Painting, Garage Doors), each with its licence step. 27 lines whose words name a job, a store, a maker, art, a game or a
+toy read as before, and none of the 7,080 probe lines moved. Not fixed: "Fencing company" (a fence builder or a fencing
+club); a name before Glass, Carpet, Doors, Granite or Countertops; "Smith Nails", "Smith Liquors", "Smith Brewing",
+"Smith Lawn Care", "Smith Auto"; trucking's USDOT step.
+
 ### 2026-12-10: firms named for their trade after a name of their own
 
 Run for 46 trade and service words after 7 names ("Smith Electric", "Lone Star Dental", "Garcia & Sons Insurance", "Bay

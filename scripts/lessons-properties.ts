@@ -4991,6 +4991,46 @@ forEvery("documents: an employer registration is about staff, the employer ident
   });
 }
 
+// 2026-12-10 (bug hunt): a specialty contractor named by its own trade was read as a shop: 22 of 25 "<trade>
+// contractor" lines in Sacramento ("Painting contractor", "Tile contractor", "Fence contractor", "Welding contractor")
+// and every "Tile installer", "Fence company" or "House painter" got no contractor's licence step, while "Plumbing
+// contractor" did. And a firm named for a licensed trade after a name of its own started no account ("Smith Guns",
+// "Smith Pawn", "Smith Moving", "Smith Alarm", "Smith Septic", "Smith Motors", "Smith Fence", "Smith Pools") or
+// planned as a shop ("Smith Painting"), with no gun dealer's, pawnbroker's, mover's or contractor's step.
+{
+  const salesTax = (w: string, at: string) => previewPlan(w, at).apps.some(a => /^(?:tx-ap201|ca-cdtfa)$/.test(a.official ?? ""));
+  const asTwin = (w: string, twin: string, at: string) => {
+    const wrong = [!readStart(`${w} in ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`,
+      salesTax(w, at) !== salesTax(twin, at) && `sales tax permit ${salesTax(w, at)}, its twin's ${salesTax(twin, at)}`].filter(Boolean);
+    return !wrong.length || `${w} in ${at}: ${wrong.join("; ")}`;
+  };
+  const SPECIALTY = ["Painting", "Tile", "Fence", "Masonry", "Window", "Glazing", "Cabinet", "Carpentry", "Demolition", "Excavation", "Grading", "Asphalt",
+    "Gutter", "Stucco", "Plastering", "Waterproofing", "Sheet metal", "Welding", "Irrigation", "Earthwork", "Lathing", "Steel", "Carpet", "Countertop",
+    "Garage door"].map(t => `${t} contractor`).concat(["Tile installer", "Window installer", "Fence installer", "Gutter installer", "Cabinet installer",
+    "Countertop installer", "Garage door installer", "Carpet installation", "Solar installer", "Fence company", "Painting company", "Demolition company",
+    "Welding services", "Excavation company", "House painter", "Commercial painters", "Painters and decorators"]);
+  forEvery("specialty contractors: a contractor named by its trade (Painting contractor, Tile installer, Fence company, House painter, Welding contractor) starts an account in Sacramento, CA and plans as a General contractor does: the contractor's kind, its licence step and sales tax permit", SPECIALTY,
+    w => asTwin(w, "General contractor", "Sacramento, CA"));
+  const TWINS: [string, string][] = [["Guns", "Gun shop"], ["Armory", "Gun shop"], ["Pawn", "Pawn shop"], ["Pawn & Jewelry", "Pawn shop"], ["Moving", "Moving company"],
+    ["Moving & Storage", "Moving company"], ["Alarm", "Alarm company"], ["Alarms", "Alarm company"], ["Septic", "Septic company"], ["Septic & Drain", "Septic company"],
+    ["Motors", "Car dealership"], ["Motorsports", "Motorcycle dealer"], ["Auto Group", "Car dealership"], ["Cars", "Car dealership"], ["Painting", "Painting contractor"],
+    ["Fence", "Fence contractor"], ["Pools", "Pool contractor"], ["Asphalt", "Paving contractor"], ["Tile", "Tile contractor"], ["Drywall", "Drywall contractor"],
+    ["Stucco", "Stucco contractor"], ["Gutters", "Gutter contractor"], ["Windows & Doors", "Window installer"], ["Earth Moving", "Excavation contractor"],
+    ["Demolition", "Demolition contractor"], ["Irrigation", "Irrigation contractor"], ["Waterproofing", "Waterproofing contractor"], ["Carpentry", "Carpentry contractor"]];
+  const NAMED: [string, string, string][] = TWINS.flatMap(([word, twin]) => ["Smith", "Garcia & Sons", "Lone Star"]
+    .flatMap(n => ["Houston, TX", "Sacramento, CA", "Chicago, IL"].map(at => [`${n} ${word}`, twin, at] as [string, string, string])));
+  forEvery("named firms: a firm named for a licensed trade after a name of its own (Smith Guns, Smith Pawn, Smith Moving, Smith Alarm, Smith Septic, Smith Motors, Smith Painting, Smith Fence) starts an account and plans as its twin (Gun shop, Pawn shop, Moving company, Alarm company, Septic company, Car dealership, Painting contractor) does", NAMED,
+    ([w, twin, at]) => asTwin(w, twin, at));
+  // a contractor's word that names another thing stays as it read: a store, a maker, a job, art, a game or a toy
+  const NOT_TRADE_LINES = ["Independent contractor", "Government contractor", "Defense contractor", "IT contractor", "Federal contractor", "Software contractor",
+    "Paint store", "Carpet store", "Glass company", "Steel company", "Door company", "Art installation", "Oil Painting", "Face Painting", "Smith Face Painting",
+    "Tide Pools", "Top Guns", "Smith Nail Guns", "Queen's Pawn", "Chess Pawn", "Keep Moving", "Smoke Alarm", "Car Alarm", "Smith Electric Motors", "Toy Cars",
+    "Window cleaning company", "Mahjong Tile"];
+  forEvery("specialty contractors: a trade's word that names another thing (Independent contractor, Paint store, Steel company, Art installation, Face Painting, Top Guns, Chess Pawn, Keep Moving, Smoke Alarm, Toy Cars) reads no licensed trade", NOT_TRADE_LINES,
+    w => !tradesOf(w).length || `${w}: trades ${tradesOf(w).join("+")}`);
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

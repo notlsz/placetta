@@ -10812,3 +10812,50 @@ Every pattern is the same, character for character, and `npm run build:agent` pa
 MUST_PACK: import each listed file and check what it exports as the build does (plain data or a pattern without g or
 y, nothing shared, no function). A helper a table needs stays unexported; code that other files share goes beside the
 readers.
+
+## 2026-12-10: "Painting contractor in Sacramento, CA" got no contractor's licence step
+
+**What happened.** A specialty contractor named by its own trade was planned as a shop. Of 25 "<trade> contractor" lines
+in Sacramento, 22 took a store's kind with no contractor's licence step: painting, tile, fence, masonry, window,
+glazing, cabinet, carpentry, demolition, excavation, grading, asphalt, gutter, stucco, plastering, waterproofing, sheet
+metal, welding, irrigation, earthwork, lathing and steel. So did every "Tile installer", "Window installer", "Fence
+installer", "Gutter installer", "Cabinet installer", "Countertop installer" and "Garage door installer", "Fence
+company", "Painting company", "Demolition company", "Welding services" and "House painter", while "Plumbing contractor"
+and "Swimming pool contractor" got the step. The next round of firm names after the first (PR 245) found the same in
+names: "Smith Guns", "Smith Pawn", "Smith Moving", "Smith Alarm", "Smith Septic", "Smith Motors", "Smith Motorsports",
+"Smith Fence", "Smith Pools", "Smith Asphalt" and "Smith Tile" started no account, and "Smith Painting" and "Smith
+Garage Doors" were shops, with none of the gun dealer's, pawnbroker's, mover's, alarm contractor's, septic, vehicle
+dealer's or contractor's steps their twins get ("Gun shop", "Pawn shop", "Moving company", "Car dealership", "Painting
+contractor").
+
+**Why.** The contractor trade read 22 trades before "contractor" and a few fixed phrases ("plumbing company",
+"construction company", "tile work"); a trade before "installer", "installation", "company" or "services", most
+specialty trades before "contractor", and "house painter" were in no reader. The firm-name words (`named`) covered 18
+contractor words and none of the other trades' words.
+
+**The fix.** `src/forms/tradeData.ts`: the contractor trade reads 55 more trades before "contractor", "contracting" or
+"subcontractor", 24 before "installer" or "installation", 26 activity words before "company", "services", "business" or
+"firm" (not "fencing", which is also a sport), and a house, commercial, residential, interior or exterior painter. Its
+`named` words add painting (not after oil, watercolour, face, body, art, spray or car), fence, pools (not tide or car),
+asphalt, sealcoating, drywall, stucco, plastering, waterproofing, gutters, tile, demolition, carpentry, earth moving,
+irrigation, windows and doors, and garage doors. The gun, pawn, mover, alarm, septic and vehicle dealer trades get
+`named` words of their own: guns and armory (not top, big, toy, water or nail guns), pawn (not chess, queen's or
+king's), moving and moving and storage (not keep, earth or fast moving), alarm (not smoke, car or clock), septic, and
+motors, motorsports, powersports, auto group and cars (not electric motors or toy cars).
+
+**Not fixed.** "Fencing company" and "Smith Fencing" (a fence builder or a fencing club); a name before Glass, Carpet,
+Doors, Granite or Countertops, which are as often shops; "Smith Nails", "Smith Liquors", "Smith Brewing", "Smith Lawn
+Care", "Smith Auto", "Smith Transmission" and "Smith Tires", which a kind reads, not a trade; and a trucking firm,
+which gets no USDOT step under any name.
+
+**The guard.** `test:lessons` "specialty contractors: a contractor named by its trade ..." (42 lines, all failing
+on the code before), "named firms: a firm named for a licensed trade after a name of its own ..." (252 lines: 28
+words after 3 names in Houston, Sacramento and Chicago; 234 failing before), and "specialty contractors: a trade's
+word that names another thing ..." (27 lines such as "Independent contractor", "Paint store", "Steel company", "Art
+installation", "Face Painting", "Top Guns", "Chess Pawn" and "Toy Cars", which read no licensed trade before or after).
+
+**Rules.**
+- A trade is read in every way a firm says it: "<trade> contractor", "<trade> installer", "<trade> company" and the
+  name it takes ("Smith Painting"), each checked against its twin in a state that licenses it.
+- A word that also names a sport, a game, an art or a product ("fencing", "tile", "painting", "guns", "pawn") is read
+  as the trade only where the words around it leave no other reading, and those other readings are kept as tests.
