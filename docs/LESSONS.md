@@ -11715,3 +11715,27 @@ as it was).
 
 **Rules.** What is said under pressure is said twice. A command read from speech or typing in a hurry must read the
 same when repeated, and must be read part by part, with every part agreeing, when it comes in pieces.
+## 2026-12-10: sign-in codes in 14 more languages reached Odelia
+
+**What happened.** The mail filter that keeps one-time codes from Odelia (`supabase/functions/_shared/mail_secrets.ts`)
+read its code words in English, Chinese, Spanish, French, German, Japanese, Korean, Portuguese, Italian, Polish and
+Russian. Placetta speaks 35 languages. "Mã xác minh của bạn là 482913", "รหัสยืนยันของคุณคือ 482913", "رمز التحقق الخاص بك هو
+482913", "Ваш код підтвердження: 482913", "Doğrulama kodunuz: 482913", "Kode verifikasi Anda adalah 482913", "आपका सत्यापन
+कोड 482913 है", "Uw verificatiecode is 482913", "Ο κωδικός επαλήθευσής σας είναι 482913", "קוד האימות שלך הוא 482913", "کد
+تأیید شما: 482913", "Din verifieringskod är 482913" and "認証番号：482913" reached her whole, and none of those mails was
+withheld. A bare "Your code is 482913" (and "Tu código es", "Votre code est", "Ihr Code lautet") was not hidden either,
+though the sign-in subject check already named "your code is". A Russian or Polish code subject wasn't withheld. Found by
+the bug hunt, from the 2026-12-07 fixes that taught the filter "every language it claims".
+
+**The fix.** `CODE_WORD_ABROAD` adds the code words of those languages to the code reader and to the sign-in email check;
+"is" and "your" in each (là, của bạn, คือ, ของคุณ, هو, الخاص بك, adalah, Anda, είναι, σας, הוא, שלך, شما, är, er) may stand
+between the word and the code; "your code" in six languages is a code word. Confirmation words (bevestigingscode,
+bekräftelsekod) are left out, as English "confirmation" is: they name a filing's receipt as often as a code. An agency's
+tax, permit, licence and file numbers in the same languages stay as written.
+
+**Rules.**
+- A filter that guards a secret reads it in every language the product speaks, not the ones its author pictured.
+- When one list (the sign-in subjects) knows a phrase, the list that acts on it (the code reader) has to know it too.
+
+Noted, not fixed: free wording with no code word ("el código para entrar es 482913", "код из СМС 482913", "kod SMS:
+482913") still passes.
