@@ -8624,3 +8624,32 @@ the code was read with only the part right before it; here, the parts before the
 before them never does. A state code that is also a country's code ("CA", "IN", "DE", "PA", "CO") counts only with its
 ZIP, Georgia only with its ZIP, and a town that is a two-letter code or a place abroad by itself keeps the country
 ("Toronto, Ontario, CA", "Vancouver, BC, CA", "Mumbai, MH, IN", "Calle 10, Medellín, Antioquia, CO").
+## 2026-12-10: a Bufete de abogados in Houston was told to get a sales tax permit (bug hunt)
+
+**What happened.** The two sales tax fixes of 2026-12-09 ("a law firm in Texas was told to get a sales tax permit", "a
+law firm in Michigan or Ohio ...") read a service-only firm in English and Simplified Chinese only. A "Bufete de
+abogados" or "Despacho contable" in Houston, a 律師事務所 or 會計師事務所 in Flushing, an Anwaltskanzlei in Detroit, a
+"Cabinet d'avocats", a 法律事務所, 弁護士事務所 or 법률사무소, a "Consultoría de gestión", an "Agencia inmobiliaria", a
+translator, a tutor (clases particulares, Nachhilfe, 補習班, 学習塾, 과외) still got Texas's AP-201, New York's DTF-17,
+the 13 states' registrations and, in California, the seller's permit: 34 lines in six cities failed, every one. Even
+Traditional Chinese, which the fold is there for, failed: zhFold had no 師, 會, 計, 譯, 補, 習, 獵, 頭 or 賬, so 律師事務所
+read as 律師事务所 and matched nothing. A bare 律师 matched nothing in Simplified either.
+
+**Why.** The same mistake as the food, trades, seats and renewal word lists the same day: a word list that decides a
+plan, written in the two languages its author pictured. And the fold's own note says "a character missing here only
+means its word isn't recognised yet", so a new Simplified word in a list needs its Traditional characters added to the
+fold in the same change.
+
+**The fix.** `src/plan/preview.ts`: SERVICES_ONLY_ABROAD, TAXED_ABROAD, SELLS_GOODS_ABROAD and LAW_ACCOUNTS_ABROAD (law,
+accounting, management consulting, real estate agents, translation, tutoring and financial advice in Spanish, French,
+German, Italian, Portuguese, Japanese, Korean, Vietnamese, Turkish and Russian, with any script's letters as the word's
+edges), read beside the English lists by `servicesOnly` and `untaxedNeeds` (so Odelia's server copy reads the same). An
+accounting office abroad is `untaxedNY`, as in English. A service a state may tax (informática, seguridad, seguros,
+nóminas, limpieza, diseño, IT, システム, 보험 ...) or a line naming goods (tienda, venta, librería, 販売, 판매 ...) keeps
+the permit. `src/zhFold.ts` folds 師會計譯補習獵頭賬; `src/forms/trades.ts` reads 彫り[師师] so the tattoo trade's
+Japanese word still matches after the fold.
+
+**Rules.**
+- A word list that removes a step is read in every language the app takes a business line in, in the same change.
+- A Simplified word added to a list that reads folded text has every one of its Traditional characters in zhFold, and
+  a list that holds a Japanese word with one of the folded characters holds both forms.

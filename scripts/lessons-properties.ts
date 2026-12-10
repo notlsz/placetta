@@ -2972,6 +2972,37 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, c, e, keep]) => solo(w, c, e).includes("md-trader") === keep || `${w} in ${c} (staff ${e}): trader's license ${keep ? "missing" : "given"}`);
 }
 
+// 2026-12-10 (bug hunt): the same firms written in another language or in Traditional Chinese still got the permit:
+// a "Bufete de abogados" in Houston, a 律師事務所 or 會計師事務所 in Flushing, an Anwaltskanzlei in Detroit, a "Despacho
+// de abogados" in Los Angeles (a seller's permit), because SERVICES_ONLY and UNTAXED were English and Simplified only,
+// and the Traditional fold had no 師, 會 or 計 (LESSONS 2026-12-10 "a Bufete de abogados in Houston was told to get a
+// sales tax permit").
+{
+  const rows = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.official ?? a.id);
+  const TAX = new RegExp(`^(?:tx-ap201|ny-dtf-17|ca-cdtfa|pv-g-(?:tx|ny|ca|${[...UNTAXED_STATES].join("|").toLowerCase()})-tax|${[...UNTAXED_LEFT_OUT].join("|")})$`);
+  const LAW = ["律師事務所", "律師", "Bufete de abogados", "Despacho de abogados", "Abogados de inmigración", "Cabinet d'avocats", "Anwaltskanzlei", "Rechtsanwalt", "Studio legale",
+    "Escritório de advocacia", "法律事務所", "弁護士事務所", "법률사무소", "Văn phòng luật", "Hukuk bürosu", "Юридическая фирма", "Consultoría de gestión", "Unternehmensberatung",
+    "Agencia inmobiliaria", "Agence immobilière", "Immobilienmakler", "不動産仲介", "부동산 중개", "Agencia de traducción", "Traductora", "翻譯公司", "翻訳会社", "Clases particulares",
+    "Nachhilfe", "補習班", "学習塾", "과외", "Asesor financiero", "諮詢公司"];
+  const CITIES = ["Houston, TX", "Brooklyn, NY", "Flushing, NY", "Detroit, MI", "Columbus, OH", "Los Angeles, CA"];
+  forEvery("sales tax: the same untaxed firms written in Spanish, French, German, Italian, Portuguese, Japanese, Korean, Vietnamese, Turkish, Russian or Traditional Chinese get no sales tax permit",
+    LAW.flatMap(w => CITIES.map(c => [w, c] as const)), ([w, c]) => { const bad = rows(w, c).filter(x => TAX.test(x)); return !bad.length || `${w} in ${c}: ${bad.join(" ")}`; });
+  forEvery("sales tax: an accounting office in those languages gets none in New York or Michigan, and keeps Texas's",
+    ["會計師事務所", "會計師", "Despacho contable", "Contador público", "Expert-comptable", "Commercialista", "Contabilidade", "会計事務所", "税理士事務所", "회계사무소"].flatMap(w =>
+      ["Houston, TX", "Flushing, NY", "Detroit, MI"].map(c => [w, c] as const)), ([w, c]) => { const r = rows(w, c);
+      return (c.endsWith("TX") ? r.includes("tx-ap201") : !r.some(x => TAX.test(x))) || `${w} in ${c}: ${r.filter(x => TAX.test(x)).join(" ") || "no permit"}`; });
+  forEvery("sales tax: in those languages a service Texas may tax, or a line that names goods, keeps the permit",
+    ["Consultoría informática", "Consultor de seguridad", "Asesoría contable y nóminas", "Agencia de seguros", "Limpieza de oficinas", "Diseño web", "Abogados y tienda de regalos",
+     "Software de contabilidad", "Conseil en informatique", "IT-Beratung", "IT 컨설팅", "システム開発コンサルティング", "會計軟件", "Tienda de ropa", "Librería y clases particulares"].flatMap(w =>
+      ["Houston, TX", "Brooklyn, NY"].map(c => [w, c] as const)), ([w, c]) => rows(w, c).includes(c.endsWith("TX") ? "tx-ap201" : "ny-dtf-17") || `${w} in ${c}: no sales tax permit`);
+  forEvery("sales tax: the server's copy reads them the same (untaxedNeeds), and a word inside a longer word isn't read",
+    [["Bufete de abogados", { untaxed: true }], ["律師事務所", { untaxed: true }], ["會計師事務所", { untaxedNY: true }], ["Despacho contable", { untaxedNY: true }], ["Consultoría informática", {}],
+     ["Anwaltskanzlei", { untaxed: true }], ["Abogadolandia toys", {}], ["Ventas de avocados", {}], ["弁護士事務所", { untaxed: true }]] as const,
+    ([w, want]) => JSON.stringify(untaxedNeeds(w)) === JSON.stringify(want) || `${w}: ${JSON.stringify(untaxedNeeds(w))}`);
+  forEvery("sales tax: the folded characters leave the trades readers as they were (a 彫り師 is still a tattoo artist)",
+    ["彫り師", "タトゥー彫り師の店"], w => tradesOf(w).includes("tattoo") || `${w}: ${tradesOf(w).join(",") || "no trade"}`);
+}
+
 // 2026-12-09: the license report put a permit in the store whose city its agency names, read by the map's gazetteer:
 // "City of South San Francisco", "City of Miami Beach", "City of North Las Vegas", "City of North Vancouver" and
 // 南旧金山 read as San Francisco, Miami, Las Vegas and Vancouver, and a store at "2250 Las Vegas Blvd N, North Las Vegas"
