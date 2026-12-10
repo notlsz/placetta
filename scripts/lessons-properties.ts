@@ -2483,6 +2483,48 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Caterers (bug hunt 2026-12-10, LESSONS ""Caterer in Austin, TX" started no account"): a caterer, a catering company
+// or a servicio de banquetes started no account or got no food permit, a catering company went on the forms as a
+// full-service restaurant and a caterer as a store with no NAICS code, and Florida's and Austin's caterer boxes stayed
+// empty.
+{
+  const WORDS = ["Caterer", "Caterers", "Catering company", "Catering business", "Catering service", "Wedding caterer", "Event catering", "Corporate catering",
+    "Taco catering", "BBQ catering", "Kosher caterer", "Halal catering", "Servicio de catering", "Banquetes", "Banquetes y eventos", "Servicio de banquetes",
+    "Bufê para festas", "Serviço de bufê", "Traiteur", "Partyservice", "Cateringservice", "케이터링", "출장뷔페", "仕出し", "ケータリング"];
+  const ZH = ["外烩公司", "外燴公司", "宴会承办公司", "到会服务公司", "酒席承办公司", "上门宴席公司"];
+  const CITIES: [string, string][] = [["Austin, TX", "奥斯汀"], ["Houston, TX", "休斯顿"], ["Brooklyn, NY", "纽约"], ["Los Angeles, CA", "洛杉矶"], ["Chicago, IL", "芝加哥"],
+    ["Miami, FL", "迈阿密"], ["Seattle, WA", "西雅图"], ["Denver, CO", ""], ["Boston, MA", "波士顿"], ["Phoenix, AZ", ""]];
+  const lines = [...WORDS.flatMap(w => CITIES.map(([c]) => `${w} in ${c}`)), ...ZH.flatMap(w => CITIES.filter(([, z]) => z).map(([, z]) => `在${z}开一家${w}`))];
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  // a food step: one a restaurant in the same city gets and a clothing store doesn't
+  const FOOD = new Map<string, Set<string>>();
+  const foodIn = (where: string) => { if (!FOOD.has(where)) { const shop = new Set(ids(`Clothing store in ${where}`));
+    FOOD.set(where, new Set(ids(`Restaurant in ${where}`).filter(i => !shop.has(i)))); } return FOOD.get(where)!; };
+  forEvery("caterers: a caterer, a catering company or a party service, in any of 10 cities and English, Spanish, Portuguese, French, German, Korean, Japanese or Chinese, starts an account and gets the city's food steps",
+    lines, l => { const s = readStart(l); if (!s) return `${l}: no account`; const food = foodIn(s.where);
+      return ids(l).some(i => food.has(i)) || `${l}: no food step`; });
+  forEvery("caterers: the SS-4 and the state's forms call a caterer food service with NAICS 722320 (caterers), never a full-service restaurant or a store",
+    lines, l => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what);
+      return (k.key === "caterer" && k.naics?.[0] === "722320" && k.irs === "Accommodation & food service" && k.food) || `${l}: ${k.key} ${k.irs} ${k.naics?.[0] ?? ""}`; });
+  forEvery("caterers: what a caterer buys, rents or uses (supplies, equipment, vans, software, staff, a consultant), a banquet hall or salón de banquetes that may only rent the room, a party rental and a Caterpillar dealer are no caterer and get no food step",
+    ["Catering supplies store in Austin, TX", "Catering equipment rental in Austin, TX", "Catering van rental in Austin, TX", "Catering software company in Austin, TX",
+      "Catering staffing agency in Austin, TX", "Catering consultant in Austin, TX", "Caterpillar equipment dealer in Austin, TX", "Salón de banquetes en Houston, TX",
+      "Banquet hall in Houston, TX", "Traiteur equipment supplier in Brooklyn, NY", "Party service rentals in Austin, TX"],
+    l => { const s = readStart(l); if (!s) return true; const k = kindOf(s.what).key, food = foodIn(s.where), got = ids(l).filter(i => food.has(i));
+      return (k !== "caterer" && !got.length) || `${l}: ${k} ${got.join(" ")}`; });
+  // the form's own box for a caterer: Florida's food service license type (DBPR HR-7035, line 1) and the service type on
+  // Austin's Food Enterprise Plan Review
+  const box = (w: string, c: string, id: string, field: string) => prefill(previewPlan(w, c, undefined, { entity: "Sunrise Foods LLC", today: "2026-12-10" }).apps,
+    { what: w, where: c, legal: "Sunrise Foods LLC", owner: "Ana Lopez", today: "2026-12-10" }).apps.find(a => a.official === id)?.fields.find(f => f.id === field)?.value;
+  forEvery("caterers: Florida's food service license and plan review say Caterer, and Austin's plan review service type says Caterer, for a caterer",
+    [["Caterer", "Miami, FL", "fl-dbpr", "license_type"], ["Catering company", "Miami, FL", "fl-dbpr-plan", "license_type"], ["Wedding caterer", "Miami, FL", "fl-dbpr", "license_type"],
+      ["Caterer", "Austin, TX", "aus-food-plan-review", "service_type"], ["Catering company", "Austin, TX", "aus-food-plan-review", "service_type"]] as const,
+    ([w, c, id, field]) => { const got = box(w, c, id, field); return got === "Caterer" || `${w} @ ${c}: ${id} ${field} "${got ?? ""}"`; });
+  forEvery("caterers: a restaurant, a taquería, a pizzeria, a café, a bakery or a food truck that also caters keeps its own kind",
+    [["Restaurant and catering", "restaurant"], ["Catering and restaurant", "restaurant"], ["Restaurante y banquetes", "restaurant"], ["Taquería y catering", "restaurant"],
+      ["Pizzeria with catering", "restaurant"], ["餐厅和外烩", "restaurant"], ["Café and catering", "coffee"], ["Bakery and catering", "bakery"],
+      ["Food truck catering", "mobile"]] as const, ([w, want]) => { const k = kindOf(w).key; return k === want || `${w}: ${k}`; });
+}
 // Markets, mezcal bars and brewing gear (bug hunt 2026-12-10, LESSONS ""Mercado mexicano" in Los Angeles got no food
 // permit"): a mercado, a mercadinho or a market named for its country in Chinese (韩国市场, 亚洲市场) got no food permit or
 // started no account, a mezcalería, tequilería or pulquería started no account, and a brewery equipment supplier, a
@@ -3360,11 +3402,13 @@ forEvery("documents: an employer registration is about staff, the employer ident
 // step), and an English "bake shop" or "bakehouse" none either. A pâtisserie, a taquería, a ristorante, a Bäckerei, a
 // 레스토랑 or a カフェ got the steps but went on its forms as a retail store (2 of 128 had a food kind), with no chip.
 {
+  // a traiteur is a caterer ("traiteur [qui livre]: caterer", Larousse's French-English dictionary, read 2026-12-10);
+  // until the caterer kind came on 2026-12-10 this list expected a full-service restaurant
   const WORDS: [string, string][] = [
     ["Bake shop", "bakery"], ["Bakehouse", "bakery"], ["Pâtisserie", "bakery"], ["Taquería", "restaurant"], ["Pizzería", "restaurant"], ["Heladería", "dessert"],
     ["Ristorante italiano", "restaurant"], ["Bäckerei", "bakery"], ["레스토랑", "restaurant"], ["빵집", "bakery"], ["카페", "coffee"], ["レストラン", "restaurant"], ["カフェ", "coffee"],
     ["Padaria", "bakery"], ["Lanchonete", "restaurant"], ["Pizzaria", "restaurant"], ["Churrascaria", "restaurant"], ["Sorveteria", "dessert"], ["Boteco", "bar"],
-    ["Lonchería", "restaurant"], ["Marisquería", "restaurant"], ["Juguería", "dessert"], ["Repostería", "bakery"], ["Traiteur", "restaurant"], ["Salon de thé", "tea"],
+    ["Lonchería", "restaurant"], ["Marisquería", "restaurant"], ["Juguería", "dessert"], ["Repostería", "bakery"], ["Traiteur", "caterer"], ["Salon de thé", "tea"],
     ["Panetteria", "bakery"], ["Pasticceria", "bakery"], ["Rosticceria", "restaurant"], ["Konditorei", "bakery"], ["Imbiss", "restaurant"], ["Gaststätte", "restaurant"],
     ["Kneipe", "bar"], ["Eisdiele", "dessert"], ["Kaffeehaus", "coffee"], ["Bakkerij", "bakery"], ["Snackbar", "restaurant"], ["IJssalon", "dessert"], ["Kroeg", "bar"],
     ["Restaurang", "restaurant"], ["Bageri", "bakery"], ["Kafé", "coffee"], ["Gatekjøkken", "restaurant"], ["Ravintola", "restaurant"], ["Kahvila", "coffee"], ["Leipomo", "bakery"],

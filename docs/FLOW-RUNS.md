@@ -416,6 +416,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: caterers
+
+Run for caterers: 25 ways of saying it (English, Spanish, Portuguese, French, German, Korean, Japanese) in 10 cities
+and 6 in Chinese, 298 lines, read for the account, the city's food steps, the SS-4's kind and the caterer boxes on
+Florida's licence and Austin's plan review; 11 non-caterers (catering supplies, vans, software, staffing, a consultant,
+a banquet hall, a Caterpillar dealer); 8 controls. All 298 were wrong: 100 started no account ("Caterer in Austin, TX",
+"Banquetes", 케이터링, 仕出し), 68 got no food step ("Wedding caterer", every Chinese one), and the other 130 were a
+full-service restaurant (722511) on the SS-4; 3 non-caterers got a restaurant's food steps. Now a caterer is read in
+eight languages, is a caterer (722320) on the forms and fills Florida's and Austin's Caterer boxes. Measured: 0 of 298
+wrong, 0 of 11 non-caterers fed, 7 of 8 controls as before ("Catering trailer" is a caterer now, same plan). This fixes
+the meal prep run's open item on a caterer's SS-4 kind. Not fixed: a catering trailer gets a kitchen's steps, not a
+truck's; a plain "Banquet hall" is not read as a caterer ("Banquet hall with catering" is); "Contract food service
+company" and "Food service contractor" (722310) are a retail store on the SS-4; 케이터링 and other words in a script
+that is not Latin or Chinese go onto the SS-4's line 10 as written.
+
 ### 2026-12-10: markets, mezcal bars and brewing gear
 
 Run for 512 lines in 10 cities, read for the account, the city's food steps, the alcohol test and the SS-4's kind: 222

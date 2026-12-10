@@ -8582,6 +8582,46 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Caterer in Austin, TX" started no account
+
+**What happened.** The bug hunt went on to caterers, 25 ways of saying it (caterer, catering company, wedding, kosher,
+halal, taco, BBQ, corporate and event catering; servicio de catering, banquetes, servicio de banquetes, bufê para
+festas, serviço de bufê, traiteur, Partyservice, Cateringservice, 케이터링, 출장뷔페, 仕出し, ケータリング) in 10 cities and 6
+in Chinese (外烩, 外燴, 宴会承办, 到会服务, 酒席承办, 上门宴席), 298 lines. All 298 were wrong. 100 started no account
+("Caterer in Austin, TX", "Banquetes en Houston", "Partyservice", 케이터링, 仕出し). 68 got no food step: "Wedding caterer"
+and "Kosher caterer" were a retail store, and every Chinese one a store with no food permit. The other 130 ("Catering
+company", "Servicio de catering", "Traiteur") went on the SS-4 and the state's sales tax forms as a full-service
+restaurant (NAICS 722511), not a caterer (722320, "single event-based food services"). Florida's food service license
+(DBPR HR-7035), whose first line offers Caterer, and the service type on Austin's plan review, which offers Caterer,
+were left empty. And "Catering supplies store", "Catering van rental" and "Traiteur equipment supplier" got a
+restaurant's food steps.
+
+**Why.** The food test (FOOD_PLACE, src/forms/registry.ts) and the sign-up's business words (src/plan/line.ts) read
+"catering" but not "caterer", and a caterer in no other language. The SS-4's kinds (KINDS, src/plan/prefill.ts) had no
+caterer, so a catering business fell to the restaurant row and a caterer read as no food place to a store. The box for
+a food establishment's type took only a grocery, a bakery or a restaurant. And the list of what only serves a food
+place (NOT_FOOD_PLACE) named a restaurant's equipment but not a caterer's supplies or vans.
+
+**The fix.** A caterer is read in English, Spanish, Portuguese, French, German, Korean, Japanese and Chinese (CATERING,
+src/forms/registry.ts), which the food test and the sign-up both read, unless what follows names what a caterer buys,
+rents or uses (supplies, equipment, vans, software, staffing, a consultant, a class). A banquet hall or salón de
+banquetes is not read as one, as it may only rent the room. On the forms a caterer is food service with NAICS 722320
+and sells catered meals, and its own box takes Caterer on Florida's licence and Austin's plan review; a restaurant, a
+taquería, a pizzeria, a café, a bakery or a food truck that also caters stays what it is. Measured: of the 298 lines, 0
+are wrong; of 11 non-caterers (catering supplies, vans, software, staffing, a consultant, a banquet hall, a
+Caterpillar dealer, party rentals), 0 are read as one or get a food step, down from 3; 7 of 8 controls (a restaurant
+and a bakery that cater, a food truck caterer, a restaurant in Miami, a coffee shop, a meal prep company, 餐厅) get the
+same plan and kind.
+"Catering trailer" is now a caterer on the SS-4, not a restaurant, with the same plan. An older property (food words
+in every language) expected a "Traiteur" to be a restaurant; Larousse's French-English dictionary translates it as a
+caterer ("traiteur [qui livre]: caterer", read 2026-12-10), so it now expects a caterer.
+
+**Rules.**
+- A trade's own word is read with its agent noun and its other languages, not only its -ing form: the sign-up read
+  "catering" and never "caterer".
+- When a form offers a box for the kind of place, every kind Placetta reads that the box names is matched to it, so a
+  new kind is checked against the forms' option lists the day it is added.
+
 ## 2026-12-10: "Mercado mexicano" in Los Angeles got no food permit
 
 **What happened.** The bug hunt went on to markets, mezcal bars and what is sold to breweries, 512 lines in 10 cities.

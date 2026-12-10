@@ -15,7 +15,7 @@ import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
 import { countyOf, stateCode } from "../counties";
 import { addressProblems } from "../forms/addressCheck";
-import { BAKES, CANDY_STORES, CONVENIENCE_STORES, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAL_KITS, MEAL_PREP, MEAT_STORES, PRODUCE_STORES, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
+import { BAKES, CANDY_STORES, CATERING, CONVENIENCE_STORES, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAL_KITS, MEAL_PREP, MEAT_STORES, PRODUCE_STORES, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
 import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
@@ -86,6 +86,12 @@ const KINDS: [RegExp, Kind][] = [
   // restaurant (722511) serves guests who are seated, a caterer (722320) serves events, and a plant that packs
   // perishable prepared meals for resale is 311991. A meal kit company packs what a meal needs and sells it as a
   // retailer does. Until 2026-12-10 the first went on the forms as a retail store
+  // a caterer cooks for others' events (CATERING, src/forms/registry.ts): NAICS 722320, "establishments primarily
+  // engaged in providing single event-based food services" (banquet halls with catering staff are included). Until
+  // 2026-12-10 a catering company went on the forms as a full-service restaurant (722511), and a caterer or a wedding
+  // caterer as a retail store with no NAICS code. A restaurant, a café or a bakery that also caters stays one.
+  [new RegExp(String.raw`^(?![\s\S]*(?:restaurant|bistro|diner|eatery|pizzeria|taquer[ií]a|steak ?house|餐[厅廳馆館]|饭店|飯店|식당|레스토랑|レストラン|食堂))[\s\S]*(?:${CATERING})`, "i"),
+    { key: "caterer", activity: "Catering service", sells: "Catered meals", naics: ["722320", "Caterers"], irs: "Accommodation & food service", food: true, prepares: true }],
   [new RegExp(MEAL_KITS, "i"), { key: "mealkit", activity: "Meal kit service", sells: "Meal kits", irs: "Retail", food: true, prepares: true }],
   [new RegExp(MEAL_PREP, "i"), { key: "mealprep", activity: "Meal preparation service", sells: "Prepared meals", irs: "Accommodation & food service", food: true, prepares: true }],
   [/hot ?pot|火锅/i, { key: "restaurant", activity: "Hot pot restaurant", sells: "Hot pot meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],
@@ -529,11 +535,13 @@ function line(f: FormField, c: Ctx): Answer {
     const o = want && f.options.find(x => want.test(x));
     return o ? { v: o } : null;
   }
-  if (/business type|type of food establishment|establishment type/.test(l) && f.options) {
+  if (/business type|type of food establishment|establishment type|^service type$|food service license type/.test(l) && f.options) {
     // a food store's own box where the form has one: Dallas's "Grocery", Austin's "Supermarket" and "Convenience Store".
     // Read before the food types: a list of boxes takes one of its own, never what the place sells (Dallas's "Type of
-    // Food Establishment" read as food types until 2026-12-10, and its box stayed empty for a restaurant too)
-    const o = f.options.find(x => (c.kind.food && /^food facility$/i.test(x)) || (c.kind.key === "bakery" && /^bakery$/i.test(x)) || (c.kind.key === "restaurant" && /^restaurant$/i.test(x)) || (c.kind.key === "grocery" && /^(grocery|supermarket)$/i.test(x)) || (c.kind.key === "convenience" && /^convenience store$/i.test(x)));
+    // Food Establishment" read as food types until 2026-12-10, and its box stayed empty for a restaurant too); and a
+    // caterer's own box, Florida's "Caterer" food service license and the "Caterer" service type on Austin's Food
+    // Enterprise Plan Review (left empty until 2026-12-10)
+    const o = f.options.find(x => (c.kind.food && /^food facility$/i.test(x)) || (c.kind.key === "bakery" && /^bakery$/i.test(x)) || (c.kind.key === "restaurant" && /^restaurant$/i.test(x)) || (c.kind.key === "caterer" && /^caterers?$/i.test(x)) || (c.kind.key === "grocery" && /^(grocery|supermarket)$/i.test(x)) || (c.kind.key === "convenience" && /^convenience store$/i.test(x)));
     return o ? { v: o } : null;
   }
   if (/food types|types? of food/.test(l)) return c.kind.food ? { v: c.kind.sells } : null;
