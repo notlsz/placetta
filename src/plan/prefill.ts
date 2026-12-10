@@ -15,12 +15,16 @@ import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
 import { countyOf, stateCode } from "../counties";
 import { addressProblems } from "../forms/addressCheck";
-import { BAKES, SOFT_BAR, SWEETS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
+import { BAKES, CANDY_STORES, CATERING, CONVENIENCE_STORES, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAL_KITS, MEAL_PREP, MEAT_STORES, PRODUCE_STORES, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
 import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
+import { OTHER_SCRIPT } from "../validate";
+import { printable } from "../forms/printable";
 import { FURNITURE } from "../forms/furniture";
-import { smokes } from "../forms/sectors";
+import { unaccent } from "../forms/world";
+import { simp } from "../zhFold";
+import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, alcoholMaker, careFold, sectorNeeds, smokes } from "../forms/sectors";
 import { tradesOf, type TradeKey } from "../forms/trades";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
@@ -51,11 +55,11 @@ export type Prefilled = {
 export const FROM_SIGNUP: Bi = B("From your signup", "来自您的注册信息");
 export const FROM_SIGNER: Bi = B("You write it on the signed copy", "您在签字件上手写");
 const HAND = "By hand";
-const CJK = /[㐀-鿿豈-﫿]/;
 
 /* --------------------------------------------------------------- the kind of business */
 
-type Kind = { key: string; activity: string; sells: string; naics?: [string, string]; irs: string; food: boolean; prepares: boolean; tobacco?: boolean };
+/** store: a shop that sells food to take home, a food kind on a shop's plan (a grocery, a butcher, a candy store) */
+type Kind = { key: string; activity: string; sells: string; naics?: [string, string]; irs: string; food: boolean; prepares: boolean; tobacco?: boolean; store?: boolean };
 /** What it is, in the words an official form wants (in English, whatever language the line was typed in). */
 const KINDS: [RegExp, Kind][] = [
   // furniture first: a "coffee table" or "bar stool" brand isn't a food business (src/forms/furniture.ts)
@@ -65,15 +69,32 @@ const KINDS: [RegExp, Kind][] = [
   // truck went on the forms as a retail store and a taco truck as a full-service restaurant. First of the food rows, so
   // a coffee cart, an ice cream truck or a shaved ice truck is one too (until 2026-12-09 each was a snack bar, 722515)
   [MOBILE, { key: "mobile", activity: "Mobile food service", sells: "Prepared meals and snacks", naics: ["722330", "Mobile Food Services"], irs: "Accommodation & food service", food: true, prepares: true }],
-  [/milk ?tea|bubble tea|boba|tea (shop|house|bar)|奶茶|茶饮|珍珠|茶/i, { key: "tea", activity: "Milk tea shop", sells: "Milk tea and other tea drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
-  [/coffee|caf[eé]|espresso|咖啡/i, { key: "coffee", activity: "Coffee shop", sells: "Coffee and espresso drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  // and the tea houses and cafés named in the other languages Placetta speaks (WORLD_TEAS, WORLD_CAFES, src/forms/registry.ts).
+  // A 喫茶店 is a coffee shop, and a 茶餐厅 a Hong Kong diner and a 茶楼, an 早茶 or a 茶点 place a dim sum restaurant
+  // (the restaurant row): until 2026-12-10 the first two and the last two went on the forms
+  // as a milk tea shop, and a tea room, a teahouse or an afternoon tea as a retail store with no NAICS code
+  [new RegExp(`milk ?tea|bubble tea|boba|tea ?(?:shop|store|house|bar|room|garden|parlou?r|salon)s?|(?:afternoon|high) tea|奶茶|茶饮|珍珠|(?<![喫吃早])茶(?![餐楼樓点點])|${WORLD_TEAS}`, "i"), { key: "tea", activity: "Milk tea shop", sells: "Milk tea and other tea drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  [new RegExp(`coffee|caf[eé]|espresso|咖啡|${WORLD_CAFES}`, "i"), { key: "coffee", activity: "Coffee shop", sells: "Coffee and espresso drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
   // a juice, kava or mocktail bar pours no alcohol: NAICS 722515, "Snack and Nonalcoholic Beverage Bars" (until 2026-12-09
   // a kava bar or a sober bar went on the forms as a drinking place selling alcoholic drinks)
   [new RegExp(String.raw`\b(?:${SOFT_BAR})\s+bars?\b`, "i"), { key: "drinks", activity: "Nonalcoholic beverage bar", sells: "Nonalcoholic drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
   // with the bakeries BAKES names: a pie shop, a panadería, a pastelería, a boulangerie (src/forms/registry.ts)
   [new RegExp(`bakery|bake|bread|pastr|(?<!pan)cake|烘焙|面包|蛋糕|${BAKES.source}`, "i"), { key: "bakery", activity: "Bakery", sells: "Baked goods", naics: ["311811", "Retail Bakeries"], irs: "Accommodation & food service", food: true, prepares: true }],
   // and the snacks NAICS 722515 names ("cookies, or popcorn"; its index: bagel, doughnut and pretzel shops) and SWEETS
-  [new RegExp(`dessert|ice cream|gelato|frozen yogurt|juice|cookies?|bagels?|donuts?|doughnuts?|pretzels?|cr[eê]pes?|churros?|甜品|冰淇淋|果汁|${SWEETS.source}`, "i"), { key: "dessert", activity: "Dessert shop", sells: "Desserts and drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  [new RegExp(`dessert|ice cream|dairy bars?|gelato|frozen yogurt|juice|cookies?|bagels?|donuts?|doughnuts?|pretzels?|cr[eê]pes?|churros?|甜品|冰淇淋|果汁|糖水|豆花|冰室|刨冰|双皮奶|龟苓膏|${SWEETS.source}`, "i"), { key: "dessert", activity: "Dessert shop", sells: "Desserts and drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  // a meal prep company cooks meals ahead to sell or deliver (MEAL_PREP, src/forms/registry.ts): food service on the
+  // IRS's line 16, with no NAICS code until the owner says which fits, since more than one may: a full-service
+  // restaurant (722511) serves guests who are seated, a caterer (722320) serves events, and a plant that packs
+  // perishable prepared meals for resale is 311991. A meal kit company packs what a meal needs and sells it as a
+  // retailer does. Until 2026-12-10 the first went on the forms as a retail store
+  // a caterer cooks for others' events (CATERING, src/forms/registry.ts): NAICS 722320, "establishments primarily
+  // engaged in providing single event-based food services" (banquet halls with catering staff are included). Until
+  // 2026-12-10 a catering company went on the forms as a full-service restaurant (722511), and a caterer or a wedding
+  // caterer as a retail store with no NAICS code. A restaurant, a café or a bakery that also caters stays one.
+  [new RegExp(String.raw`^(?![\s\S]*(?:restaurant|bistro|diner|eatery|pizzeria|taquer[ií]a|steak ?house|餐[厅廳馆館]|饭店|飯店|식당|레스토랑|レストラン|食堂))[\s\S]*(?:${CATERING})`, "i"),
+    { key: "caterer", activity: "Catering service", sells: "Catered meals", naics: ["722320", "Caterers"], irs: "Accommodation & food service", food: true, prepares: true }],
+  [new RegExp(MEAL_KITS, "i"), { key: "mealkit", activity: "Meal kit service", sells: "Meal kits", irs: "Retail", food: true, prepares: true }],
+  [new RegExp(MEAL_PREP, "i"), { key: "mealprep", activity: "Meal preparation service", sells: "Prepared meals", irs: "Accommodation & food service", food: true, prepares: true }],
   [/hot ?pot|火锅/i, { key: "restaurant", activity: "Hot pot restaurant", sells: "Hot pot meals", naics: ["722511", "Full-Service Restaurants"], irs: "Accommodation & food service", food: true, prepares: true }],
   // the meals a place says it serves (MEALS, the first screen's Restaurant chip): until Dec 9 a taco shop, a taqueria or a
   // steakhouse went on the forms as a retail store with no NAICS code
@@ -82,9 +103,23 @@ const KINDS: [RegExp, Kind][] = [
   [DRINKS, { key: "bar", activity: "Bar", sells: "Alcoholic drinks", naics: ["722410", "Drinking Places (Alcoholic Beverages)"], irs: "Accommodation & food service", food: true, prepares: true }],
   // a market, not "marketing", a "marketplace" or "market research" (until 2026-12-09 a marketing agency went on Texas's,
   // New York's, Illinois's and Florida's registrations with a supermarket's NAICS code, 445110, selling "Groceries")
-  [/grocery|supermarket|minimarket|(?<!\bflea )\bmarkets?\b(?!\s+research)|超市|生鲜/i, { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, prepares: false }],
+  [new RegExp(`grocery|groceries|supermarket|minimarket|超市|生鲜|${GROCERY_STORES}`, "i"), { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, store: true, prepares: false }],
+  // a store for one kind of food, by the NAICS code the 2022 manual gives it (445230 to 445298, 445131), and a tortillería,
+  // which makes what it sells (311830); until 2026-12-10 each went on the forms as a retail store with no code
+  [new RegExp(MEAT_STORES, "i"), { key: "meat", activity: "Meat market", sells: "Meat", naics: ["445240", "Meat Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(FISH_STORES, "i"), { key: "fish", activity: "Fish market", sells: "Fish and seafood", naics: ["445250", "Fish and Seafood Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(PRODUCE_STORES, "i"), { key: "produce", activity: "Produce market", sells: "Fruits and vegetables", naics: ["445230", "Fruit and Vegetable Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(CANDY_STORES, "i"), { key: "candy", activity: "Candy store", sells: "Candy and chocolate", naics: ["445292", "Confectionery and Nut Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(SPECIALTY_STORES, "i"), { key: "specialtyfood", activity: "Specialty food store", sells: "Specialty foods", naics: ["445298", "All Other Specialty Food Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(CONVENIENCE_STORES, "i"), { key: "convenience", activity: "Convenience store", sells: "Groceries and snacks", naics: ["445131", "Convenience Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(TORTILLA_STORES, "i"), { key: "tortilla", activity: "Tortillería", sells: "Tortillas", naics: ["311830", "Tortilla Manufacturing"], irs: "Manufacturing", food: true, store: true, prepares: true }],
+  // a store that sells beer, wine or spirits to take home (LIQUOR_STORES): NAICS 445320. After the food stores, so a
+  // grocery or a convenience store that also sells beer stays one; until 2026-12-10 a liquor store went on the forms as a
+  // retail store with no code. A non-alcoholic or alcohol-free one sells none, as sellsAlcohol reads it (src/plan/preview.ts)
+  [new RegExp(`^(?![\\s\\S]*(?:\\b(?:no|without|non-?)\\s*(?:alcohol|beer|wine|liquor)|alcohol-free))[\\s\\S]*(?:${LIQUOR_STORES})`, "i"), { key: "liquor", activity: "Liquor store", sells: "Beer, wine and spirits", naics: ["445320", "Beer, Wine, and Liquor Retailers"], irs: "Retail", food: false, prepares: false }],
+  [new RegExp(MARKET_WORDS, "i"), { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, store: true, prepares: false }],
   [/warehouse|3pl|fulfil|仓库|物流/i, { key: "warehouse", activity: "Warehouse", sells: "Warehousing and storage", naics: ["493110", "General Warehousing and Storage"], irs: "Transportation & warehousing", food: false, prepares: false }],
-  [/import|e-?commerce|online|amazon|进口|电商|跨境/i, { key: "seller", activity: "Online seller", sells: "Consumer goods", irs: "Retail", food: false, prepares: false }],
+  [/import|e-?commerce|online|amazon|进口|进出口|电商|跨境/i, { key: "seller", activity: "Online seller", sells: "Consumer goods", irs: "Retail", food: false, prepares: false }],
 ];
 /** The same table, for the fields that suggest a kind of business and its NAICS code as it's typed (src/suggestions.ts). */
 export const BUSINESS_KINDS: readonly (readonly [RegExp, Kind])[] = KINDS;
@@ -94,7 +129,37 @@ const RETAIL: Kind = { key: "retail", activity: "Retail store", sells: "Retail g
 // the IRS's line 16, with no NAICS code until the owner says what it makes (until 2026-12-09 a cookie factory went on the
 // forms as a snack bar, NAICS 722515, and a noodle factory as a full-service restaurant)
 const FOOD_PLANT_KIND: Kind = { key: "foodplant", activity: "Food manufacturing", sells: "Packaged food", irs: "Manufacturing", food: true, prepares: true };
+// a factory that makes no food (sectorNeeds' manufactures, on the plan's industrial path): Manufacturing on the IRS's line
+// 16, with a NAICS code only where the line says which industry (a machine shop, a sawmill: 87 FR 69060, the 2022 titles,
+// https://govinfo.gov/content/pkg/FR-2022-11-17/pdf/2022-25013.pdf, read 2026-12-10). Until 2026-12-10 a "Clothing
+// factory", a Möbelfabrik or a 服装工厂 went on the forms as a retail store (line 16: Retail), and a "Furniture factory"
+// as a furniture store (NAICS 449110)
+const PLANT_NAICS: [RegExp, string, string][] = [[/\bmachine shops?\b/i, "332710", "Machine Shops"], [/\bsaw ?mills?\b/i, "321113", "Sawmills"]];
+const plantKind = (what: string, listed: Kind | undefined): Kind => {
+  const furniture = listed?.key === "furniture", n = PLANT_NAICS.find(([re]) => re.test(what));
+  return { key: "plant", activity: furniture ? "Furniture manufacturing" : "Manufacturing", sells: furniture ? "Furniture" : "Manufactured goods",
+    ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), irs: "Manufacturing", food: false, prepares: false };
+};
 const FOOD_WHOLESALE_KIND: Kind = { key: "foodwholesale", activity: "Food wholesale", sells: "Food sold to stores and restaurants", irs: "Wholesale-other", food: true, prepares: false };
+// a maker of alcohol (alcoholMaker, src/forms/sectors.ts): Manufacturing on the IRS's line 16, with the NAICS code of what
+// it makes by its 2022 title (https://www.census.gov/naics/reference_files_tools/2022_NAICS_Manual.pdf, read 2026-12-10:
+// 312120 Breweries, 312130 Wineries, 312140 Distilleries; the index puts "Cider, alcoholic, manufacturing" under 312130,
+// and TTB regulates mead as wine), and no code where the words don't say what it makes (酿酒厂). A maker that names a
+// bar, a taproom, a tasting room or a restaurant keeps that kind ("Brewery and taproom", a brewpub). Until 2026-12-10 a
+// brewery, a winery or a distillery went on the SS-4 as a retail store, and a cidery or a meadery as a bar
+const MAKER_KINDS: Record<"brews" | "makesWine" | "distills", Kind> = {
+  brews: { key: "brewery", activity: "Brewery", sells: "Beer", naics: ["312120", "Breweries"], irs: "Manufacturing", food: false, prepares: false },
+  makesWine: { key: "winery", activity: "Winery", sells: "Wine", naics: ["312130", "Wineries"], irs: "Manufacturing", food: false, prepares: false },
+  distills: { key: "distillery", activity: "Distillery", sells: "Distilled spirits", naics: ["312140", "Distilleries"], irs: "Manufacturing", food: false, prepares: false },
+};
+const ALCOHOL_MAKER_KIND: Kind = { key: "alcoholmaker", activity: "Alcoholic beverage manufacturing", sells: "Alcoholic beverages", irs: "Manufacturing", food: false, prepares: false };
+const POURS_HERE = /\b(?:brew ?pubs?|tap ?rooms?|tap ?houses?|tasting rooms?|bars?|pubs?|gastropubs?|taverns?|beer (?:gardens?|halls?)|biergartens?|restaurants?|eatery|kitchens?|bistros?|grills?|caf[eé]s?|lounges?)\b|酒吧|酒馆|餐厅|饭店|餐馆|居酒屋|ブルーパブ|레스토랑|(?<![가-힣])펍(?![가-힣])/;
+const makerKind = (what: string): Kind | undefined => {
+  const m = alcoholMaker(what);
+  if (!m.makesAlcohol || POURS_HERE.test(careFold(what))) return undefined;
+  const which = (["brews", "makesWine", "distills"] as const).filter(x => m[x]);
+  return which.length === 1 ? MAKER_KINDS[which[0]] : ALCOHOL_MAKER_KIND;
+};
 // a shop that sells tobacco or vapes (smokes, src/forms/sectors.ts): NAICS 459991 (until 2026-12-09 a smoke shop or a
 // vape shop went on the forms as a retail store with no code); a lounge or bar that serves them, and a 烟酒店 that sells
 // liquor too, keep their own kind
@@ -149,6 +214,45 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
   employmentAgency: w => /staffing|\btemp(?:orary)?\b|劳务派遣/i.test(w)
     ? { activity: "Staffing agency", sells: "Temporary staffing", irs: "Other: Staffing services", naics: [[/./, "561320", "Temporary Help Services"]] }
     : { activity: "Employment agency", sells: "Job placement", irs: "Other: Employment placement", naics: [[/./, "561311", "Employment Placement Agencies"]] },
+  // (Dec 10) licensed services that went on as a retail store: a lender is a financial transaction, as an insurance
+  // agency is ("Finance & insurance"); property managed for others is Real estate; a tow is transport; an ambulance is
+  // health care; the rest check Other with the service beside it. No NAICS code yet, until each is read from SBA's
+  // table.
+  pestControl: { activity: "Pest control", sells: "Pest control services", irs: "Other: Pest control services" },
+  locksmith: { activity: "Locksmith", sells: "Locksmith services", irs: "Other: Locksmith services" },
+  alarm: { activity: "Security systems installation", sells: "Alarm and security systems", irs: "Other: Security systems services" },
+  propertyManager: { activity: "Property management", sells: "Property management", irs: "Real estate" },
+  homeInspector: { activity: "Home inspection", sells: "Home inspections", irs: "Other: Home inspection" },
+  insurance: { activity: "Insurance agency", sells: "Insurance sales", irs: "Finance & insurance", naics: [[/./, "524210", "Insurance Agencies and Brokerages"]] },
+  lending: w => /mortgage|房贷|按揭/i.test(w)
+    ? { activity: /broker|经纪/i.test(w) ? "Mortgage brokerage" : "Mortgage lending", sells: "Mortgage loans", irs: "Finance & insurance" }
+    : { activity: /broker|中介|经纪/i.test(w) ? "Loan brokerage" : "Lending", sells: "Loans", irs: "Finance & insurance" },
+  collection: { activity: "Collection agency", sells: "Debt collection", irs: "Other: Debt collection" },
+  drivingSchool: w => /\btruck(?:s|ing)?\b|\bcdl\b|卡车|貨車|货车/i.test(w) ? { activity: "Truck driving school", sells: "Commercial driver training", irs: "Other: Educational services" }
+    : { activity: "Driving school", sells: "Driving lessons", irs: "Other: Educational services" },
+  towing: { activity: "Towing", sells: "Towing and roadside assistance", irs: "Transportation & warehousing" },
+  mold: { activity: "Mold remediation", sells: "Mold assessment and remediation", irs: "Other: Mold remediation" },
+  abatement: { activity: "Asbestos and lead abatement", sells: "Asbestos and lead abatement", irs: "Other: Abatement services" },
+  ambulance: { activity: "Ambulance service", sells: "Ambulance transport", irs: "Health care & social assistance" },
+  // (Dec 10, the second hunt) a tax preparer keeps an accounting firm's line and its codes; an appraiser is Real estate
+  // ("related real estate services (for example, appraisal services)", the SS-4's instructions, read 2026-12-10); an
+  // optician and a hearing aid dispenser sell goods and stay Retail; a well driller, an elevator or a sprinkler
+  // contractor is a special trade contractor (Construction); the rest check Other with the service beside it.
+  taxPreparer: w => ({ activity: "Tax preparation", sells: "Tax preparation services",
+    irs: /\baccount|\bcpas?\b|\bbookkeep|会计/i.test(w) ? "Other: Accounting services" : "Other: Tax preparation services", naics: [
+      [/\bcpas?\b|certified public accountant|注册会计师/i, "541211", "Offices of Certified Public Accountants"], [/\btax (?:prep|returns?)|报税/i, "541213", "Tax Preparation Services"]] }),
+  bailBonds: { activity: "Bail bonds", sells: "Bail bonds", irs: "Other: Bail bonds" },
+  auctioneer: { activity: "Auctioneer", sells: "Auction services", irs: "Other: Auction services" },
+  appraiser: { activity: "Real estate appraisal", sells: "Real estate appraisals", irs: "Real estate" },
+  surveyor: { activity: "Land surveying", sells: "Land surveying", irs: "Other: Surveying services" },
+  optician: { activity: "Optician", sells: "Eyeglasses and contact lenses", irs: "Retail" },
+  hearingAid: { activity: "Hearing aid dispenser", sells: "Hearing aids and fittings", irs: "Retail" },
+  notary: { activity: "Notary services", sells: "Notarizations", irs: "Other: Notary services" },
+  wellDriller: { activity: "Water well drilling", sells: "Water well drilling", irs: "Construction" },
+  septic: { activity: "Septic services", sells: "Septic system installation and pumping", irs: "Other: Septic services" },
+  elevator: { activity: "Elevator contractor", sells: "Elevator installation and repair", irs: "Construction" },
+  fireProtection: w => /sprinkler|suppression|消防工程/i.test(w) ? { activity: "Fire sprinkler contractor", sells: "Fire sprinkler installation", irs: "Construction" }
+    : { activity: "Fire protection services", sells: "Fire extinguisher and fire protection services", irs: "Other: Fire protection services" },
 };
 // a firm that sells a service (until 2026-12-09 each went on as a retail store selling "Retail goods": a law firm's and an
 // insurance agency's SS-4 said Retail on line 16, 83 of 84 such lines):
@@ -160,7 +264,14 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
 //   2026-12-09): an "accounting firm" may be CPAs' or bookkeepers', a "marketing agency" an advertising agency or
 //   marketing consultants, a "photography studio" portraits or products, so none of them gets one until the owner says.
 // Read on what the business is (ownWords: "Restaurant consulting" is consulting), only where it names no goods it sells.
-type ServiceKind = { key: string; activity: string; sells: string; irs: string; naics?: [RegExp, string, string][] };
+// (a barber shop or a hair, nail or beauty salon is read in every language Placetta speaks, on careFold, and not when it
+// is a school, a supplier or a chair for one, NOT_CARE (src/forms/sectors.ts): until 2026-12-10 a Peluquería, a Friseur,
+// a Парикмахерская, a Nagelstudio, a ネイルサロン or a 네일샵 was a retail shop on its forms, and a Barbería had no NAICS code)
+type ServiceKind = { key: string; activity: string; sells: string; irs: string; naics?: [RegExp, string, string][]; care?: true | "raw" };
+const AUTO_KIND_WORDS = new RegExp(`${AUTO_WORDS.source}|\\b(?:auto|car) detailing\\b`, "i");
+/** Body, paint and collision work, on careFold's line: a body shop, a carrosserie, a Karosseriewerkstatt, a 板金塗装. */
+const AUTO_BODY = /\b(?:auto|car|truck|vehicle)(?:motive)? body\b|\bbody (?:shop|work|repair)s?\b|\bcollision\b|\bpaint (?:and|&) body\b|hojalateria|chapa y pintura|carroceria|enderezado|funilaria|lanternagem|carrosser|carrozzer|karosserie|schadeherstel|bil(?:plat|skade)|peltikorjaamo|automaalaamo|blachar|кузовн|kaporta|φανοποιει|سمكر|صافکاری|板金|钣金|판금/;
+const SALON_KIND: ServiceKind = { key: "salon", activity: "Beauty salon", sells: "Hair and beauty services", irs: "Other: Beauty salon", naics: [[/./, "812112", "Beauty Salons"]] };
 const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [/\binsurance (?:agenc\w*|agents?|brokers?|brokerage|services)\b|保险(?:代理|经纪)/i, { key: "insurance", activity: "Insurance agency", sells: "Insurance sales", irs: "Finance & insurance", naics: [[/./, "524210", "Insurance Agencies and Brokerages"]] }],
   [/\bfinancial (?:advis[eo]rs?|advisory|planners?|planning)\b|\bwealth (?:management|advis\w*)\b|\binvestment (?:advis\w*|management)\b|理财顾问/i, { key: "finance", activity: "Financial planning", sells: "Financial planning and investment advice", irs: "Finance & insurance", naics: [[/./, "523940", "Portfolio Management and Investment Advice"]] }],
@@ -184,17 +295,25 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
     [/\b(?:carpet|upholstery) cleaning/i, "561740", "Carpet and Upholstery Cleaning Services"], [/\b(?:house|home|office|commercial|residential|window|maid) cleaning|\bjanitorial|\bmaid services?|保洁/i, "561720", "Janitorial Services"]] }],
   [/\blaundromats?\b|\bcoin(?:-operated)? laundr\w*|\bself-service laundr\w*|自助洗衣店?/i, { key: "laundromat", activity: "Laundromat", sells: "Self-service laundry", irs: "Other: Laundromat", naics: [[/./, "812310", "Coin-Operated Laundries and Drycleaners"]] }],
   [/\bdry ?clean\w*|\blaundry (?:service|pickup|delivery)s?\b|干洗|洗衣店/i, { key: "drycleaning", activity: "Dry cleaner", sells: "Dry cleaning and laundry", irs: "Other: Dry cleaning and laundry", naics: [[/./, "812320", "Drycleaning and Laundry Services (except Coin-Operated)"]] }],
-  [/\bnail (?:salon|spa|studio|bar|parlou?r)s?\b|美甲/i, { key: "nails", activity: "Nail salon", sells: "Nail care", irs: "Other: Nail salon", naics: [[/./, "812113", "Nail Salons"]] }],
-  [/\bbarber(?: ?shop)?s?\b|理发店/i, { key: "barber", activity: "Barber shop", sells: "Haircuts", irs: "Other: Barber shop", naics: [[/./, "812111", "Barber Shops"]] }],
+  [NAIL_WORDS, { key: "nails", activity: "Nail salon", sells: "Nail care", irs: "Other: Nail salon", naics: [[/./, "812113", "Nail Salons"]], care: true }],
+  [BARBER_WORDS, { key: "barber", activity: "Barber shop", sells: "Haircuts", irs: "Other: Barber shop", naics: [[/./, "812111", "Barber Shops"]], care: true }],
   [/\bday spas?\b/i, { key: "spa", activity: "Day spa", sells: "Spa and personal care services", irs: "Other: Day spa" }],
-  [/\b(?:hair|beauty) (?:salon|studio|parlou?r)s?\b|\bhair stylists?\b|美发|美容院/i, { key: "salon", activity: "Beauty salon", sells: "Hair and beauty services", irs: "Other: Beauty salon", naics: [[/./, "812112", "Beauty Salons"]] }],
-  [/\bpet (?:grooming|groomers?|sitting|sitters?|boarding|care|daycare|hotel)\b|\bdog (?:grooming|groomers?|walk\w*|sitting|sitters?|boarding|daycare|training|trainers?)\b|\bgroomers?\b|宠物美容|宠物寄养/i, { key: "petcare", activity: "Pet care", sells: "Pet care", irs: "Other: Pet care", naics: [[/./, "812910", "Pet Care (except Veterinary) Services"]] }],
+  [BEAUTY_WORDS, { ...SALON_KIND, care: true }], [BARE_SALON, { ...SALON_KIND, care: "raw" }],
+  [/\bpet (?:grooming|groomers?|sitting|sitters?|boarding|care|daycare|hotel)\b|\bdog (?:grooming|groomers?|walk\w*|sitting|sitters?|boarding|daycare|training|trainers?)\b|\bgroomers?\b|\b(?:dog|pet|cat|boarding) kennels?\b|宠物美容|宠物寄养|狗舍/i, { key: "petcare", activity: "Pet care", sells: "Pet care", irs: "Other: Pet care", naics: [[/./, "812910", "Pet Care (except Veterinary) Services"]] }],
   [/\bgyms?\b|\bfitness (?:center|centre|studio|club|gym|classes|training)s?\b|\bhealth clubs?\b|\bpersonal trainers?\b|\b(?:yoga|pilates|spin|cycling|barre|boxing|crossfit) (?:studio|gym|box)s?\b|健身/i, { key: "fitness", activity: "Fitness center", sells: "Fitness classes and training", irs: "Other: Fitness and training", naics: [[/\bgyms?\b|\bfitness (?:center|centre|club|gym)|\bhealth club|健身房/i, "713940", "Fitness and Recreational Sports Centers"]] }],
   [/\btutor\w*|\b(?:test|exam) prep\w*|\blanguage (?:school|lessons|classes)\b|\bdriving school\b|\bmusic (?:lessons|school|studio)\b|\bmartial arts\b|\bdance (?:school|studio|classes)\b|\bcoding (?:school|bootcamp)\b|补习|家教|辅导|培训/i, { key: "education", activity: "Tutoring and lessons", sells: "Instruction and tutoring", irs: "Other: Educational services" }],
   [/\b(?:computer|laptop|phone|iphone|cell ?phone|electronics?|tv) repair\b|手机维修|电脑维修/i, { key: "electronicsRepair", activity: "Electronics repair", sells: "Electronics repair", irs: "Other: Electronics repair", naics: [[/./, "811210", "Electronic and Precision Equipment Repair and Maintenance"]] }],
   [/\bappliance repair\b|家电维修/i, { key: "applianceRepair", activity: "Appliance repair", sells: "Appliance repair", irs: "Other: Appliance repair", naics: [[/./, "811412", "Appliance Repair and Maintenance"]] }],
   [/\bshoe repair\b|\bcobblers?\b|修鞋/i, { key: "shoeRepair", activity: "Shoe repair", sells: "Shoe and leather repair", irs: "Other: Shoe repair", naics: [[/./, "811430", "Footwear and Leather Goods Repair"]] }],
-  [/\b(?:auto|car|truck) (?:repair|body|mechanics?)\b|\bmechanics?\b|\bauto(?:motive)? service\b|\b(?:auto|car) detailing\b|汽修|汽车维修/i, { key: "autoRepair", activity: "Auto repair", sells: "Automotive repair", irs: "Other: Automotive repair" }],
+  // a repair shop in any language (AUTO_WORDS, read on careFold's line): until 2026-12-10 a Taller mecánico, an
+  // Autowerkstatt, an Автосервис, a 카센터 and an auto body shop were shops with no code
+  // and a body shop is coded for body work; a repair shop's line doesn't say general or specialized repair, so no code
+  [AUTO_KIND_WORDS, { key: "autoRepair", activity: "Auto repair", sells: "Automotive repair", irs: "Other: Automotive repair", care: true, naics: [
+    [AUTO_BODY, "811121", "Automotive Body, Paint, and Interior Repair and Maintenance"]] }],
+  // (Dec 10) yard, pool and tree work: until then a retail store on the SS-4
+  [/\blandscap\w*|\blawn (?:care|mowing|services?)\b|园林绿化|草坪(?:护理|养护)/i, { key: "landscaping", activity: "Landscaping", sells: "Landscaping services", irs: "Other: Landscaping services" }],
+  [/\b(?:swimming )?pool (?:services?|cleaning|maintenance|care|repair)\b|泳池(?:清洁|维护)/i, { key: "pool", activity: "Pool service", sells: "Pool cleaning and maintenance", irs: "Other: Pool services" }],
+  [/\btree (?:services?|removal|trimming|care|surgeons?|cutting)\b|\barborists?\b|树木修剪/i, { key: "tree", activity: "Tree service", sells: "Tree trimming and removal", irs: "Other: Tree services" }],
   [/\bcar ?wash(?:es)?\b|洗车/i, { key: "carWash", activity: "Car wash", sells: "Car washing", irs: "Other: Car wash" }],
   [/\bevent (?:planning|planners?|management)\b|\b(?:wedding|party) planners?\b|\bdj (?:services|company)\b|婚庆|活动策划/i, { key: "events", activity: "Event planning", sells: "Event planning", irs: "Other: Event planning" }],
   [/\bmarket(?:ing)? research\b|市场调研|市场调查/i, { key: "research", activity: "Market research", sells: "Market research", irs: "Other: Market research" }],
@@ -212,16 +331,20 @@ const SERVICE_ALL = SERVICE_KINDS.map(([re, k]) => [new RegExp(re.source, re.fla
  *  whom it serves ("Marketing agency for law firms"). */
 function serviceKind(what: string): Kind | null {
   if (NAMES_GOODS.test(ownWords(what))) return null;
-  const cut = what.replace(/\s+(?:for|serving|helping)\s[\s\S]*$/i, ""), w = SERVICE_KINDS.some(([re]) => re.test(cut)) ? cut : what;
+  const reads = (s: string) => { const f = careFold(s), care = !NOT_CARE.test(f); return (x: ServiceKind) => !x.care ? s : !care ? null : x.care === "raw" ? s : f; };
+  const cut = what.replace(/\s+(?:for|serving|helping)\s[\s\S]*$/i, ""), inCut = reads(cut);
+  const w = SERVICE_KINDS.some(([re, x]) => { const s = inCut(x); return s !== null && re.test(s); }) ? cut : what, inW = reads(w);
   let k: ServiceKind | undefined, end = -1;
   for (const [re, x] of SERVICE_ALL) {
+    const s = inW(x);
+    if (s === null) continue;
     re.lastIndex = 0;
     let e = -1;
-    for (let m = re.exec(w); m; m = re.exec(w)) { e = m.index + m[0].length; if (!m[0]) re.lastIndex++; }
+    for (let m = re.exec(s); m; m = re.exec(s)) { e = m.index + m[0].length; if (!m[0]) re.lastIndex++; }
     if (e > end) { end = e; k = x; }
   }
   if (!k || k.key !== "software" && NAMES_SOFTWARE.test(ownWords(what))) return null;
-  const n = k.naics?.find(([re]) => re.test(w));
+  const t = k.care && k.care !== "raw" ? careFold(w) : w, n = k.naics?.find(([re]) => re.test(t));
   return { key: k.key, activity: k.activity, sells: k.sells, irs: k.irs, ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), food: false, prepares: false };
 }
 /** The kind for a line that reads as one licensed trade, and no other. */
@@ -232,7 +355,9 @@ function tradeKind(what: string): Kind | null {
   const n = k.naics?.find(([re]) => re.test(what));
   return { key: ts[0], activity: k.activity, sells: k.sells, irs: k.irs, ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), food: false, prepares: false };
 }
-const SERVED_HERE = /\b(?:lounges?|bars?|clubs?|caf[eé]s?|bistros?|parlou?rs?)\b|吧|馆|会所|烟酒/i;
+// (and a hookah lounge named in another language, a Кальянная, a Nargile salonu, a Narguilería, a シーシャバー, a 물담배 바,
+// a Shishabar, a Ναργιλέ μπαρ, a Сигарный клуб; and a tekel bayi, which sells liquor too, as a 烟酒店 does)
+const SERVED_HERE = /\b(?:lounges?|bars?|clubs?|caf[eé]s?|bistros?|parlou?rs?)\b|吧|馆|館|会所|烟酒|(?<![가-힣])바(?![가-힣])|\bqu[aá]n\b|\bshisha ?(?:bars?|lounges?)\b|кальянн|(?<![а-яё])клуб|(?<![α-ωάέήίόύώ])μπαρ|\bnargile (?:salonu|kafe)|\bnarguiler[ií]as?\b|\bcachimber[ií]as?\b|シーシャ(?:バー|カフェ|ラウンジ)|हुक्का (?:बार|लाउंज)|قلیان ?سرا|\btekel\b/i;
 /** How much of a line the kind is read from. A business line is a few words; one of 200,000 Chinese characters took a
  *  second to read through every pattern below once the patterns had run on other lines (CI, 2026-12-09: 1,006 ms, and
  *  main went red). What a person wrote past this many characters is not what kind of business it is. */
@@ -251,25 +376,41 @@ export function kindOf(line: string): Kind {
   // a service firm is the service it sells, not the clients it names ("Restaurant consulting", "Furniture store consulting":
   // ownWords), and a service takes the place of a plain shop or an online seller as a trade does ("Online tutoring")
   // (and where it is no service, as written: a "Furniture app" still sells furniture)
-  const svc = serviceKind(what), on = (t: string) => KINDS.find(([re, x]) => re.test(t) && (food || !x.food || x.key === "grocery") && !(product && MEAL_KEYS.has(x.key)))?.[1];
+  // and in Traditional as in Simplified (simp): until 2026-12-10 a 火鍋店, 餃子館 or 酒樓 went on the SS-4 as Retail, while
+  // its Simplified twin was a restaurant
+  // each kind's words are tried once on each distinct form of the line (a Simplified line is its own unaccented and
+  // Simplified form), and only for a kind the line can be: late in a long process V8 reads Chinese text with its slower
+  // regexp interpreter, and three tries of every kind took a 2,000-character line to 117 ms in CI (LESSONS 2026-12-10
+  // "a long Chinese line took 117 ms to read late in the test run")
+  const svc = serviceKind(what), on = (t: string) => { const forms = [...new Set([t, unaccent(t), simp(t)])];
+    return KINDS.find(([re, x]) => (food || !x.food || x.store) && !(product && MEAL_KEYS.has(x.key))
+      && forms.some(f => re.test(f)))?.[1]; };
   const listed = on(ownWords(what)) ?? (svc ? undefined : on(what));
-  const k0 = trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
-    : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL;
+  // a factory takes the place of the store its goods would sell in ("Furniture factory" makes furniture, it sells none to
+  // the people who use it), on the plan's own path
+  const plant = !food && segmentOf(what) === "warehouse" && sectorNeeds(what).manufactures;
+  const k0 = makerKind(what) ?? (trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
+    : plant ? plantKind(what, listed) : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL);
   const k = sm.tobacco ? { ...k0, tobacco: true } : k0;
-  // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise
-  const own = what.trim().replace(/\s+/g, " ");
-  return own && !CJK.test(own) && own.length <= 80 ? { ...k, activity: own.charAt(0).toUpperCase() + own.slice(1) } : k;
+  // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise, for
+  // Chinese and for any other script that isn't the Latin alphabet (until 2026-12-10 "케이터링", "Кафе" or "مطعم" went
+  // onto the SS-4's line 10 and the state's activity line as typed). Their own words in letters the form prints: until
+  // 2026-12-10 "Phở restaurant" went onto the SS-4 as "Ph restaurant" and kept it from being ready
+  // (src/forms/printable.ts)
+  const own = OTHER_SCRIPT.test(what) ? undefined : printable(what.trim().replace(/\s+/g, " "));
+  return own && own.length <= 80 ? { ...k, activity: own.charAt(0).toUpperCase() + own.slice(1) } : k;
 }
 
 /* --------------------------------------------------------------- the address */
 
 /** "136-20 Roosevelt Ave, Flushing, NY 11354", "136-20 Roosevelt Ave" or "136-20 Roosevelt Ave, Flushing" read against
- *  the one line's "Flushing, NY". An address written in Chinese characters isn't read: US forms take it in English. */
+ *  the one line's "Flushing, NY". An address written in Chinese characters or another script that isn't the Latin
+ *  alphabet isn't read: US forms take it in English. */
 export function parseAddress(text: string | undefined, where: string): Addr | null {
   const [wCity = "", wState = ""] = where.split(",").map(s => s.trim());
   const base: Addr = { city: wCity, state: stateCode(wState) || wState.toUpperCase() };
   const t = (text ?? "").trim().replace(/\s+/g, " ").replace(/,\s*(usa|us|united states)$/i, "");
-  if (!t || CJK.test(t)) return null;
+  if (!t || OTHER_SCRIPT.test(t)) return null;
   const parts = t.split(",").map(s => s.trim()).filter(Boolean);
   let zip: string | undefined, state: string | undefined, city: string | undefined;
   // the last part: "NY 11354", "New York 11354", "NY" or "11354"
@@ -406,13 +547,18 @@ function line(f: FormField, c: Ctx): Answer {
     const o = want && f.options.find(x => want.test(x));
     return o ? { v: o } : null;
   }
+  if (/business type|type of food establishment|establishment type|^service type$|food service license type/.test(l) && f.options) {
+    // a food store's own box where the form has one: Dallas's "Grocery", Austin's "Supermarket" and "Convenience Store".
+    // Read before the food types: a list of boxes takes one of its own, never what the place sells (Dallas's "Type of
+    // Food Establishment" read as food types until 2026-12-10, and its box stayed empty for a restaurant too); and a
+    // caterer's own box, Florida's "Caterer" food service license and the "Caterer" service type on Austin's Food
+    // Enterprise Plan Review (left empty until 2026-12-10)
+    const o = f.options.find(x => (c.kind.food && /^food facility$/i.test(x)) || (c.kind.key === "bakery" && /^bakery$/i.test(x)) || (c.kind.key === "restaurant" && /^restaurant$/i.test(x)) || (c.kind.key === "caterer" && /^caterers?$/i.test(x)) || (c.kind.key === "grocery" && /^(grocery|supermarket)$/i.test(x)) || (c.kind.key === "convenience" && /^convenience store$/i.test(x)));
+    return o ? { v: o } : null;
+  }
   if (/food types|types? of food/.test(l)) return c.kind.food ? { v: c.kind.sells } : null;
   if (/principal line of merchandise|products (to be )?sold|products\/services|what you sell/.test(l)) return { v: c.kind.sells };
   if (/business activities|brief business description|type of business|intended use|usage of the building|proposed use/.test(l)) return { v: c.kind.activity };
-  if (/business type|type of food establishment|establishment type/.test(l) && f.options) {
-    const o = f.options.find(x => (c.kind.food && /^food facility$/i.test(x)) || (c.kind.key === "bakery" && /^bakery$/i.test(x)) || (c.kind.key === "restaurant" && /^restaurant$/i.test(x)) || (c.kind.key === "grocery" && /^grocery$/i.test(x)));
-    return o ? { v: o } : null;
-  }
   // the kind of company, from the legal name's own ending (LLC, Inc.)
   if (/type of entity|entity type|ownership type|type of ownership|org(anization)? type|type of company|^legal entity$|taxpayer type/.test(l)) {
     if (!c.llc && !c.corp) return null;
@@ -455,14 +601,19 @@ export function prefill(apps: Application[], s: Signup): Prefilled {
       if (!def) continue;
       const ans = form.id === "irs-ss4" ? ss4(fl.id, ctx, has) : line(def, ctx);
       if (!ans || isBlank(ans.v)) continue;
-      // a line with printed choices takes one of them; a US agency's form takes English letters
+      // a line with printed choices takes one of them; a US agency's form takes English letters (no Chinese
+      // characters and, since 2026-12-10, no other script that isn't the Latin alphabet: src/validate.ts OTHER_SCRIPT)
       // (or "N/A" when the line doesn't apply: nothing is ticked on the agency's form)
       // (or, where the choices end in Other, "Other: " and what it is: the SS-4's line 16 writes it beside the box)
       if (def.options && !ans.na && !def.options.some(o => o.toLowerCase() === ans.v.toLowerCase()) && !(def.options.includes("Other") && /^Other: \S/.test(ans.v))) continue;
-      if (isUs(form) && CJK.test(ans.v)) continue;
+      // and in letters its PDF prints: "Nguyễn Văn An" goes on as "Nguyen Van An", the way US records write it (until
+      // 2026-12-10 the fill left ễ and ă out, and the read-back kept the application from being ready:
+      // src/forms/printable.ts)
+      const v = !isUs(form) ? ans.v : OTHER_SCRIPT.test(ans.v) ? undefined : printable(ans.v);
+      if (v === undefined) continue;
       // never an SSN, ITIN or EIN, whatever the line
       if (SECRET_LINE.test(def.label.en) || einLine(def.label.en)) continue;
-      fl.value = ans.v; fl.from = FROM_SIGNUP;
+      fl.value = v; fl.from = FROM_SIGNUP;
       filled++;
     }
     return { ...a, fields };

@@ -1414,7 +1414,7 @@ export async function updateFiling(id: string, patch: Partial<Pick<Filing, "stat
   if (error) throw fromPg(error);
 }
 /* Outcome pricing (migration 20261105091200): why the agency rejected a filing, as the team marked it, and the owner's
-   one-tap dispute. Placetta's fault: nothing is charged and anything paid is refunded; any other reason: the license
+   one-tap dispute. Placetta's fault: nothing is charged, anything paid is refunded and the team pays back an agency fee it cost; any other reason: the license
    price is charged when the reason is marked (src/pricing.ts REJECTION_REASONS). */
 export type Rejection = { reason: RejectionReason | null; fault: "placetta" | "not_placetta" | null; note: string | null; marked_at: string | null;
   dispute: { note: string | null; created_at: string; resolved_at: string | null } | null };

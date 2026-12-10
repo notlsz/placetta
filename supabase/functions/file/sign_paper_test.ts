@@ -189,10 +189,10 @@ Deno.test("Telnyx: delivered and failed settle a fax; queued, prepared and diali
 Deno.test("owner packets: each says in a word why it stays the owner's, the card leads with the plain reason in both languages", () => {
   assertEquals(destinationProblems(), []);
   const owners = Object.entries(DEST).filter(([, d]) => d.owner);
-  assertEquals(owners.length, 26, "31 before: California ABC's application and its four uploads now go on ABC's own site");
+  assertEquals(owners.length, 27, "31 before: California ABC's application and its four uploads now go on ABC's own site; Montgomery County's manager card came in on 2026-12-10");
   for (const [id] of owners) assert(!!OWNER_KIND[id], id);
   const count = (k: string) => owners.filter(([id]) => OWNER_KIND[id] === k).length;
-  assertEquals([count("exam"), count("id"), count("notary"), count("office"), count("payment")], [16, 2, 1, 6, 1]);
+  assertEquals([count("exam"), count("id"), count("notary"), count("office"), count("payment")], [16, 3, 1, 6, 1]);
   for (const s of Object.values(OWNER_KIND_SAID)) assert(!DASHES.test(s.en) && !DASHES.test(s.zh) && s.zh.length > 8);
   const p = ownerPacket(filing({ official: "nyc-fpc", form: b("Food Protection Certificate") }), DEST["nyc-fpc"]);
   assert(p.en.includes(OWNER_KIND_SAID.exam.en) && p.zh.includes(OWNER_KIND_SAID.exam.zh) && p.lines.some((l) => l.startsWith("It's a course and an exam")));

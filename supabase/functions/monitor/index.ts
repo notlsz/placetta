@@ -31,10 +31,11 @@ import { HOOK_KINDS, hookData, hookDigest, hookPlan, postHook, type HookKind, ty
 import { dbJobs, pollBatches } from "../_shared/batch.ts";
 import { deadlineRules } from "../_shared/business_rules.ts";
 // @deno-types="../_shared/opening.d.ts"
-import { appealFor, daysLeft, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, noticeKey, reminderNo, toldBefore, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
+import { appealFor, daysLeft, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, noticeKey, reminderNo, toldBefore, toldOf, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
 import { cityOf, cityRecords, type CityRecord } from "../../../src/opendata.ts";
 import { workspaceToday } from "../../../src/localDay.ts";
 import { renewalInHand } from "../../../src/renewal.ts";
+import { renewalStage } from "../../../src/renewalNews.ts";
 import { weekDone, weekDoneUpdate, type WeekAudit } from "../../../src/weekDone.ts";
 import { wsDailyLimit } from "../_shared/ai_gate.ts";
 import { weeklyGovernance } from "./governance.ts";
@@ -117,7 +118,14 @@ const early = (date: string): Bi => {
 const lapsedInHand = (date: string): Bi => ({ en: `It expired ${date}, and its renewal is already filed. Until the agency decides, check with it whether you may carry on.`,
   zh: `已于 ${date} 过期，续办申请已提交。在机构作出决定之前，请先向其确认是否可以继续经营。` });
 
-export function deadlineUpdates(ws: string, list: unknown, today: string, apps?: unknown): Update[] {
+/** A renewal's date notice once Odelia has it: what it waits on, never "ask Placetta to start" what she already did. */
+const underWay = (apps: unknown, approvals: unknown, app: string | null | undefined, date: string): Bi | null => {
+  const s = renewalStage(apps, approvals, app, date);
+  if (s.stage === "waiting") return { en: `Expires ${date}. Odelia filled in the renewal, and it waits for your approval.${s.why ? ` Why it's yours: ${s.why.en}` : ""}`, zh: `${date} 到期。Odelia 已填好续办申请，等待您批准。${s.why ? `需要您批准的原因：${s.why.zh}` : ""}` };
+  return s.stage === "preparing" ? { en: `Expires ${date}. Odelia is preparing the renewal and puts it up for your approval when it's ready.`, zh: `${date} 到期。Odelia 正在准备续办，备好后请您批准。` } : null;
+};
+
+export function deadlineUpdates(ws: string, list: unknown, today: string, apps?: unknown, approvals?: unknown): Update[] {
   const out: Update[] = [];
   for (const raw of Array.isArray(list) ? list : []) {
     const d = raw as Deadline;
@@ -132,7 +140,7 @@ export function deadlineUpdates(ws: string, list: unknown, today: string, apps?:
       const b = n >= 0 ? bucket(n, RENEWAL_ALERTS) : undefined;
       if (b !== undefined) out.push({ workspace_id: ws, kind: "renewal", app_id: d.app ?? null, dedupe: `renewal:${d.id}:${d.date}:${b}`,
         title: { en: `${title.en}: ${when(n, "expires", "到期").en}`, zh: `${title.zh}：${when(n, "expires", "到期").zh}` },
-        body: b === 90 ? early(d.date) : { en: `Expires ${d.date}. Ask Placetta to start the renewal.`, zh: `${d.date} 到期。可以让快哉开始续办。` } });
+        body: underWay(apps, approvals, d.app, d.date) ?? (b === 90 ? early(d.date) : { en: `Expires ${d.date}. Ask Placetta to start the renewal.`, zh: `${d.date} 到期。可以让快哉开始续办。` }) });
     } else if (n >= 0) {
       const b = bucket(n, [0, 1, 3, 7, 14]);
       if (b !== undefined) out.push({ workspace_id: ws, kind: "deadline", app_id: d.app ?? null, dedupe: `deadline:${d.id}:${d.date}:${b}`,
@@ -156,7 +164,7 @@ const storePermitApp = (apps: unknown, s: StoreRow, permit: string): string | un
 };
 
 /** Every open store's permits: a renewal update at 90, 60, 30, 14, 7 and 1 days out, and when one has lapsed. */
-export function storeUpdates(ws: string, stores: unknown, today: string, apps?: unknown): Update[] {
+export function storeUpdates(ws: string, stores: unknown, today: string, apps?: unknown, approvals?: unknown): Update[] {
   const out: Update[] = [];
   for (const raw of Array.isArray(stores) ? stores : []) {
     const s = raw as StoreRow;
@@ -170,7 +178,7 @@ export function storeUpdates(ws: string, stores: unknown, today: string, apps?: 
       const b = n >= 0 ? bucket(n, RENEWAL_ALERTS) : undefined;
       if (b !== undefined) out.push({ workspace_id: ws, kind: "renewal", dedupe: `permit:${s.id}:${name.en}:${p.expires}:${b}`,
         title: { en: `${store.en}: ${name.en} ${when(n, "expires", "到期").en}`, zh: `${store.zh}：${name.zh}${when(n, "expires", "到期").zh}` },
-        body: b === 90 ? early(p.expires) : { en: `Expires ${p.expires}. Placetta can start the renewal now.`, zh: `${p.expires} 到期。快哉现在就可以开始续办。` } });
+        body: underWay(apps, approvals, storePermitApp(apps, s, name.en), p.expires) ?? (b === 90 ? early(p.expires) : { en: `Expires ${p.expires}. Placetta can start the renewal now.`, zh: `${p.expires} 到期。快哉现在就可以开始续办。` }) });
       else if (n < 0 && n >= -30) out.push({ workspace_id: ws, kind: "renewal", dedupe: `lapsed:${s.id}:${name.en}:${p.expires}`,
         title: { en: `Lapsed: ${store.en}, ${name.en}`, zh: `已过期：${store.zh}，${name.zh}` },
         body: hand ? lapsedInHand(p.expires) : { en: `It expired ${p.expires}. Operating without it risks a fine or a closure.`, zh: `已于 ${p.expires} 过期。无证经营可能被罚款或停业。` } });
@@ -196,7 +204,7 @@ const inDaysText = (n: number) => (n === 0 ? "today" : n === 1 ? "tomorrow" : `i
  * Every permit that should have a renewal job today: renewal reminders (Deadlines) and each store's permits, expiring
  * within RENEW_AHEAD days or lapsed within LAPSED_DAYS. One per permit: the soonest expiry still in play, and a lapsed
  * one only if no later expiry is on record (a later one means it was renewed). Within 60 days the job is normal, within
- * 30 urgent, and past its date lapsed, each worded for that. Urgent and lapsed ones also leave the owner an Update.
+ * 30 urgent, and past its date lapsed, each worded for that. Only a lapsed one leaves the owner an Update at the start.
  */
 export function renewalJobs(ws: string, state: unknown, today: string): RenewalJob[] {
   const st = (state && typeof state === "object" ? state : {}) as { deadlines?: unknown; stores?: unknown; apps?: unknown };
@@ -242,14 +250,12 @@ export function renewalJobs(ws: string, state: unknown, today: string): RenewalJ
     const title: Bi = urgency === "normal" ? { en: `Renewal started: ${w.en}`, zh: `已开始续办：${w.zh}` }
       : urgency === "urgent" ? { en: `Urgent renewal started: ${w.en}`, zh: `已开始紧急续办：${w.zh}` }
       : { en: `Lapsed permit, renewal started: ${w.en}`, zh: `许可已过期，已开始续办：${w.zh}` };
-    const soon = when(n, "expires", "到期");
-    const update: Update | null = urgency === "normal" ? null : { workspace_id: ws, kind: "renewal", app_id: pick.app, dedupe: `renewal-job:${permit}:${D}`,
-      ...(urgency === "urgent"
-        ? { title: { en: `Urgent: ${w.en} ${soon.en}`, zh: `紧急：${w.zh}${soon.zh}` },
-            body: { en: `It expires ${D}. Odelia started the renewal and puts it up for your approval as soon as it's ready. Approve it soon so it doesn't lapse.`, zh: `${D} 到期。Odelia 已开始续办，准备好后会立即请您批准。请尽快批准，以免过期。` } }
-        : { title: { en: `Lapsed: ${w.en}. Odelia started the renewal`, zh: `已过期：${w.zh}。Odelia 已开始续办` },
-            body: { en: `It expired ${D}. If the law requires this permit for what you do, stop that activity until it's renewed, and file the renewal or reinstatement now. Check with the agency for what applies to you. If you already renewed it, add the new permit in Documents.`,
-              zh: `已于 ${D} 过期。如果法律要求持有这项许可才能从事相关经营，请在续办完成前暂停该项经营，并立即提交续办或恢复申请。具体要求请向主管机构确认。如果您已经续办，请把新的许可证添加到“文件”中。` } }) };
+    // only a lapsed one says so when the job starts: the owner may have to stop. An urgent one is told when the run ends
+    // and it's known whether anything waits for them, and why (agent-run finish, src/renewalNews.ts)
+    const update: Update | null = urgency !== "lapsed" ? null : { workspace_id: ws, kind: "renewal", app_id: pick.app, dedupe: `renewal-job:${permit}:${D}`,
+      title: { en: `Lapsed: ${w.en}. Odelia started the renewal`, zh: `已过期：${w.zh}。Odelia 已开始续办` },
+      body: { en: `It expired ${D}. If the law requires this permit for what you do, stop that activity until it's renewed, and file the renewal or reinstatement now. Check with the agency for what applies to you. If you already renewed it, add the new permit in Documents.`,
+        zh: `已于 ${D} 过期。如果法律要求持有这项许可才能从事相关经营，请在续办完成前暂停该项经营，并立即提交续办或恢复申请。具体要求请向主管机构确认。如果您已经续办，请把新的许可证添加到“文件”中。` } };
     out.push({ permit, expires: D, days: n, urgency, app_id: pick.app, what: w, title, prompt, update });
   }
   return out;
@@ -697,7 +703,7 @@ Deno.serve(async (req) => {
       // days to a deadline count from the stores' own date, not UTC's (src/localDay.ts)
       const local = workspaceToday((w.state as { stores?: unknown } | null)?.stores, started);
       const insp = inspectionWork(w.id, w.state, local);
-      byWs.set(w.id, [...deadlineUpdates(w.id, st.deadlines, local, (w.state as { apps?: unknown } | null)?.apps), ...storeUpdates(w.id, (w.state as { stores?: unknown } | null)?.stores, local, (w.state as { apps?: unknown } | null)?.apps), ...insp.updates]);
+      byWs.set(w.id, [...deadlineUpdates(w.id, st.deadlines, local, (w.state as { apps?: unknown } | null)?.apps, (w.state as { approvals?: unknown } | null)?.approvals), ...storeUpdates(w.id, (w.state as { stores?: unknown } | null)?.stores, local, (w.state as { apps?: unknown } | null)?.apps, (w.state as { approvals?: unknown } | null)?.approvals), ...insp.updates]);
       inspectionTasks.push(...insp.tasks);
       states.set(w.id, (w.state ?? null) as { deadlines?: unknown; stores?: unknown } | null);
       all.push({ id: w.id, state: { apps: (w.state as { apps?: unknown } | null)?.apps } });
@@ -752,11 +758,14 @@ Deno.serve(async (req) => {
   const laterMoves = new Map<string, Move[]>();
   let initiativeSent = 0;
   // the day the first notice for a set of things went (src/notice.ts): its own row in updates
-  const noticed = async (ws: string, key: string, titles: string[] = []): Promise<{ first: string | null; reminded: number }> => {
+  const noticed = async (ws: string, key: string, titles: string[] = [], keys: string[] = []): Promise<{ first: string | null; reminded: number; news?: string[]; mixed?: boolean }> => {
     const { data } = await admin.from("updates").select("dedupe, created_at").eq("workspace_id", ws).like("dedupe", `${key}%`).limit(40);
     const rows = (data ?? []) as { dedupe: string; created_at: string }[];
     const first = rows.find((r) => r.dedupe === key)?.created_at ?? null, written = Math.max(0, ...rows.map((r) => Number(/:r(\d+)$/.exec(r.dedupe)?.[1] ?? 0)));
-    if (first || !titles.length) return { first, reminded: written };
+    // what each notice named: the mornings', and a run's that ended with a card waiting (agent-run finish)
+    const { data: named } = keys.length ? await admin.from("updates").select("body, created_at").eq("workspace_id", ws).or("dedupe.like.needs:%,dedupe.like.run:%").order("created_at", { ascending: false }).limit(300) : { data: [] };
+    const told = toldOf((named ?? []) as { body?: unknown; created_at: string }[], keys, today, { first, reminded: written });
+    if (told.first || told.news || !titles.length) return told;
     // the changeover: the old notices went every morning, keyed by the day. A workspace they already told about exactly
     // these things is not told again as new; its reminders carry on from the day it first heard.
     const { data: old } = await admin.from("updates").select("body, created_at").eq("workspace_id", ws).or("dedupe.like.approvals:%,dedupe.like.morning:%").order("created_at", { ascending: true }).limit(200);
@@ -818,7 +827,7 @@ Deno.serve(async (req) => {
       const w = normalizeState(names.get(ws) ?? "", st as Record<string, unknown>) as { approvals?: { id: string; title: Bi; auto?: unknown }[] };
       const needs = (w.approvals ?? []).filter((x) => !x.auto).map((x) => ({ key: "a:" + x.id, title: x.title }));
       if (!needs.length) continue;
-      const told = await noticed(ws, `needs:${noticeKey(needs.map((x) => x.key))}`, needs.map((x) => x.title.en));
+      const told = await noticed(ws, `needs:${noticeKey(needs.map((x) => x.key))}`, needs.map((x) => x.title.en), needs.map((x) => x.key));
       const u = standingNotice(needs, [], today, told);
       if (u) list.push({ workspace_id: ws, kind: "agent", dedupe: u.dedupe, title: u.title, body: u.body });
     } catch (e) { console.error("needs notice", ws, String(e).slice(0, 120)); }
@@ -1207,7 +1216,7 @@ Deno.serve(async (req) => {
       release: async (ws, key, expires) => { await admin.from("routine_runs").delete().eq("workspace_id", ws).eq("routine_id", key).eq("day", expires); },
       started: async (ws, key, expires, run) => { await admin.from("routine_runs").update({ run_id: run }).eq("workspace_id", ws).eq("routine_id", key).eq("day", expires); },
       start,
-      // urgent and lapsed: the owner's Update, once per permit and expiry
+      // lapsed: the owner's Update, once per permit and expiry
       update: async (u) => { const { error } = await admin.from("updates").upsert({ ...u, app_id: u.app_id ?? null, body: u.body ?? null }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true }); if (error) console.error("renewal update", u.workspace_id, error.code); },
     };
     for (const [ws, st] of states) {

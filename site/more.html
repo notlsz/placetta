@@ -1,3 +1,4 @@
+<!doctype html>
 <html lang="en" class="hv">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,19 +21,21 @@
 <meta name="twitter:title" content="More about Placetta: case studies, coverage and plans">
 <meta name="twitter:description" content="Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.">
 <meta name="twitter:image" content="https://www.placetta.com/media/og-home.png">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","alternateName":"快哉","legalName":"Placetta Inc.","url":"https://www.placetta.com/","logo":{"@type":"ImageObject","url":"https://www.placetta.com/icon-512.png","width":512,"height":512},"image":"https://www.placetta.com/icon-512.png","description":"Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current.","email":"support@placetta.com","foundingDate":"2016","address":[{"@type":"PostalAddress","streetAddress":"1881 Page Mill Rd","addressLocality":"Palo Alto","addressRegion":"CA","postalCode":"94304","addressCountry":"US"},{"@type":"PostalAddress","streetAddress":"9 W 57th St, Fl 48","addressLocality":"New York","addressRegion":"NY","postalCode":"10019","addressCountry":"US"}],"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@placetta.com","availableLanguage":["English","Chinese"]}],"knowsLanguage":["en","zh-CN"]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.placetta.com/more.html#page","url":"https://www.placetta.com/more.html","name":"More about Placetta: case studies, coverage and plans","description":"Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/#website"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"about":{"@id":"https://www.placetta.com/#organization"},"datePublished":"2026-10-29","dateModified":"2026-12-09"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.placetta.com/more.html#page","url":"https://www.placetta.com/more.html","name":"More about Placetta: case studies, coverage and plans","description":"Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/#website"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"about":{"@id":"https://www.placetta.com/#organization"},"datePublished":"2026-10-29","dateModified":"2026-12-10"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Placetta","item":"https://www.placetta.com/"},{"@type":"ListItem","position":2,"name":"More about Placetta","item":"https://www.placetta.com/more.html"}]}</script>
 <!-- /seo:head -->
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=f4278a8fb3">
+<link rel="stylesheet" href="/landing.css?v=77fae89b91">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
-.edge-h{font-family:var(--serif);font-weight:300;font-size:clamp(32px,4.2vw,52px);line-height:1.08;letter-spacing:-.02em;color:var(--ink);max-width:22ch;margin:0;text-wrap:balance}
+.edge-h{font-family:var(--serif);font-weight:300;font-size:clamp(32px,4.2vw,52px);line-height:1.08;letter-spacing:-.02em;color:var(--ink);max-width:12.39em;margin:0;text-wrap:balance}
+@media (min-width:1024px){.edge-h{max-width:12.79em}}
 .edge-p{margin:18px 0 0;font-size:18px;line-height:1.55;color:var(--ink2);max-width:58ch}
 .edge-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px}
 .edge-row b{display:block;font-family:var(--serif);font-weight:300;font-size:clamp(44px,5vw,64px);line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
@@ -47,7 +50,12 @@ body .edge + .vdemo{margin-top:56px!important}
 .vis-in{max-width:1280px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px))}
 @media (max-width:760px){.vis-in{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
 .vis-k{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gs);margin:0 0 20px}
-.vis-h{font-family:var(--serif);font-weight:300;font-size:clamp(36px,5.2vw,64px);line-height:1.04;letter-spacing:-.02em;margin:0;max-width:16ch;text-wrap:balance;color:#fff}
+/* widths in em, not ch: a ch is the width of "0" in the first font that has loaded, so while Newsreader was on its way the
+   heading was narrower, broke differently and moved the page 0.012 when it arrived (docs/LESSONS.md, 2026-12-10). The
+   em values are Newsreader's own 16ch and 22ch at these sizes (its "0" is 0.566em at 36px, 0.581em at 52, 0.593em at 64) */
+.vis-h{font-family:var(--serif);font-weight:300;font-size:clamp(36px,5.2vw,64px);line-height:1.04;letter-spacing:-.02em;margin:0;max-width:9.06em;text-wrap:balance;color:#fff}
+@media (min-width:600px){.vis-h{max-width:9.25em}}
+@media (min-width:1024px){.vis-h{max-width:9.48em}}
 .vis-p{font-size:18px;line-height:1.6;color:rgba(255,255,255,.78);max-width:62ch;margin:28px 0 0}
 .vis-ill{margin:56px 0 0;text-align:center;font-size:12.5px;color:rgba(255,255,255,.45)}
 .vis-src{margin:6px 0 0;text-align:center;font-size:12.5px}.vis-src a{color:rgba(255,255,255,.5);text-decoration:none}.vis-src a:hover{color:#fff}
@@ -149,7 +157,7 @@ body .edge + .vdemo{margin-top:56px!important}
       <a href="/faq" data-sec="faq" data-i18n="nav.faq">FAQ</a>
     </nav>
     <div class="right">
-      <div class="lgt" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+      <div class="lgt" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" lang="zh-Hans">简</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" data-script="hant" lang="zh-Hant">繁</button></div>
       <a href="/app/" class="login" data-track="nav_login" data-i18n="nav.login">Log in</a>
       <button type="button" class="btn b-white" data-open="nav" data-i18n="cta.plan">Get my plan</button>
       <button type="button" class="mnb" id="mnBtn" aria-expanded="false" aria-controls="mSheet" aria-label="Menu" data-i18n-aria="menu.open"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="mn1" d="M3 7h14"/><path class="mn2" d="M3 13h14"/></svg></button>
@@ -164,7 +172,7 @@ body .edge + .vdemo{margin-top:56px!important}
       <a href="/guides/" data-i18n="foot.guides">License guides</a>
       <a href="/app/" data-track="menu_login" data-i18n="nav.login">Log in</a>
     </nav>
-    <div class="lgt mslang" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+    <div class="lgt mslang" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" lang="zh-Hans">简体中文</button><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" data-script="hant" lang="zh-Hant">繁體中文</button></div>
     <button type="button" class="btn b-ink" data-open="menu" data-i18n="cta.plan">Get my plan</button>
   </div>
 </div>
@@ -845,7 +853,7 @@ body .edge + .vdemo{margin-top:56px!important}
       <p data-i18n="foot.disc2">Placetta is a private company, not a government agency. Product screens and example plans use sample data. Customer results describe their own openings; your timeline depends on your city, your build-out and each agency.</p>
       <p data-i18n="lp99.co">Placetta Inc., 1881 Page Mill Rd, Palo Alto, CA 94304, United States. New York office: 9 W 57th St, Fl 48, New York, NY 10019.</p>
     </div>
-    <div class="fbase"><p class="fmade"><svg class="ffr" viewBox="0 0 19 7.5" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0h19v7.5H0z"/><path fill="#B22234" d="M0 0h19v.58H0zM0 1.15h19v.58H0zM0 2.3h19v.58H0zM0 3.46h19v.58H0zM0 4.61h19v.58H0zM0 5.77h19v.58H0zM0 6.92h19v.58H0z"/><path fill="#3C3B6E" d="M0 0h7.6v4.04H0z"/></svg><span data-i18n="foot.made">Designed in USA</span></p><div class="flocale" data-locale-picker></div></div>
+    <div class="fbase"><p class="fmade"><svg class="ffr" viewBox="0 0 19 7.5" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0h19v7.5H0z"/><path fill="#B22234" d="M0 0h19v.58H0zM0 1.15h19v.58H0zM0 2.3h19v.58H0zM0 3.46h19v.58H0zM0 4.61h19v.58H0zM0 5.77h19v.58H0zM0 6.92h19v.58H0z"/><path fill="#3C3B6E" d="M0 0h7.6v4.04H0z"/></svg><span data-i18n="foot.made">Designed in USA</span></p><p class="fcp" data-i18n="foot.cp">Placetta © 2016–2026</p><div class="flocale" data-locale-picker></div></div>
   </div>
   <div class="fwm" aria-hidden="true"><p data-i18n="brand">Placetta</p></div>
 </footer>
@@ -911,5 +919,5 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=2681def25e"></script>
-<script defer src="/crew.js?v=5f42cf16d6"></script>
+<script defer src="/landing.js?v=e0d788ac0e"></script>
+<script defer src="/crew.js?v=0c8230288f"></script>

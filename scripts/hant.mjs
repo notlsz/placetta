@@ -87,3 +87,33 @@ export async function buildGuides() {
 
 // run directly (not when bundled into the guides build, which imports the helpers above)
 if (/[\\/]hant\.mjs$/.test(process.argv[1] ?? "") && import.meta.url === pathToFileURL(process.argv[1]).href) await buildGuides();
+
+/* The 简 / 繁 switch written into the page, the same markup site/hant.js would make a moment after the page drew: the
+   header no longer widens by a button once it's on screen (a layout shift of about 0.0001 on every page; docs/LESSONS.md,
+   2026-12-10). hant.js finds the pair already there (partner()) and only wires it. Idempotent: a switch already marked
+   data-hant-done is left as it is. */
+const ZH_BUTTON = /<button((?:(?!data-script|data-hant-done)[^>])*?)\sdata-lang="zh"((?:(?!data-script|data-hant-done)[^>])*)>(中文|简体中文|簡體中文)<\/button>/g;
+export function hantSwitches(html) {
+  return html.replace(ZH_BUTTON, (m, a1, a2, label, at) => {
+    const attrs = `${a1} data-lang="zh"${a2}`;
+    const back = html.slice(Math.max(0, at - 600), at);
+    const opens = [...back.matchAll(/<(div|span|ul|nav|li)\b[^>]*>/g)];
+    const box = opens.length ? opens[opens.length - 1][0] : "";
+    const long = label.length > 2 || /role="(menuitem|option)"/.test(attrs) || /mslang|role="(menu|listbox)"/.test(box);
+    const b = `<button${attrs} data-hant-done="1" data-no-hant="" lang="zh-Hans">${long ? "简体中文" : "简"}</button>`;
+    const tAttrs = attrs.replace(/\sid="[^"]*"/, "").replace(/aria-pressed="true"/, 'aria-pressed="false"');
+    const t = `<button${tAttrs} data-hant-done="1" data-no-hant="" data-script="hant" lang="zh-Hant">${long ? "繁體中文" : "繁"}</button>`;
+    // in a list item: a list item of its own after it
+    const li = /<li\b[^>]*>\s*$/.exec(back);
+    if (li && /^\s*<\/li>/.test(html.slice(at + m.length))) return `${b}</li>${li[0].trim()}${t}`;
+    // after a "/" between EN and 中文: the same "/" again, then 繁; with no "/" before it (or one already after it), 繁 alone
+    const after = html.slice(at + m.length);
+    const sepAfter = /^<span\b[^>]*>[^<]*\/[^<]*<\/span>/.test(after);
+    const sepBefore = /(<span\b[^>]*>[^<]*\/[^<]*<\/span>)$/.exec(back);
+    return sepAfter || !sepBefore ? b + t : b + sepBefore[1] + t;
+  });
+}
+/** The page as it was before hantSwitches, for the hash that dates a page: writing the switch isn't a change of content. */
+export function hantUnswitch(html) {
+  return html.replace(/<button([^>]*?) data-hant-done="1" data-no-hant="" lang="zh-Hans">(?:简|简体中文)<\/button>(?:<\/li><li\b[^>]*>|<span\b[^>]*>[^<]*\/[^<]*<\/span>)?<button[^>]*data-script="hant"[^>]*>(?:繁|繁體中文)<\/button>/g, (m, a) => `<button${a}>中文</button>`);
+}

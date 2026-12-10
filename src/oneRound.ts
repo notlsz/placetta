@@ -31,18 +31,43 @@ export const THEN_SAY = {
 
 const WELDABLE = new Set(["prepare_application", "fill_fields", "request_filing_approval"]);
 
+/* The same weld for a question and a place (2026-12-09, the founder: "As soon as user sends or finishes odelia is
+   already done or almost within 1 seconds"). In production, "Copy one of our stores to new places. Ask me which store
+   and where." took 7.5 s and "change password" 9.3 s: a model round to call ask_owner or show_in_app, then a second
+   one, about 2 s, to write the one sentence above the fields or the page. Whatever that second round could say, the
+   first one already knew: ask_owner's result is only "shown", show_in_app's only where it went. So each takes
+   then_say, and a round made only of them (or of them and filings put up for approval) ends on those words. A result
+   with anything the words couldn't know (a note, nothing shown) and the model writes the reply, as before. */
+export const ASK_THEN_SAY = {
+  type: "string",
+  description: "The words to show above the fields, ending your turn: first what you found or did, if anything, by name (what expired and on what day, what is due, what is ready), then one sentence saying how many answers you need and what they unlock, in the person's language. Don't list the questions again. When every call in this round is ask_owner, show_in_app or a filing put up for approval, the run ends on these words with no further model call.",
+};
+export const SHOW_THEN_SAY = {
+  type: "string",
+  description: "The words to end on once they're there: one or two plain sentences, in the person's language, saying where you took them and what they do there themselves (\"Here's Password in Settings, Security: type the new one there.\"). When every call in this round is show_in_app, ask_owner or a filing put up for approval, the run ends on these words with no further model call.",
+};
+/** Tools whose whole result the words written with the call already know. */
+const SAYS_ITSELF = new Set(["ask_owner", "show_in_app"]);
+
 /** The words a round may end on: each call's then_say, in order, but only when every call in the round is a filing's
- *  last step, carried then_say, and came back with its approval requested. Otherwise null, and the run goes on. */
+ *  last step that came back with its approval requested, a question shown (ask_owner) or a place shown (show_in_app),
+ *  and carried then_say. Otherwise null, and the run goes on. */
 export function weldedReply(calls: { name: string; input: Record<string, unknown>; content: unknown; error: boolean }[]): string | null {
   if (!calls.length) return null;
   const said: string[] = [];
   for (const c of calls) {
     const words = typeof c.input.then_say === "string" ? c.input.then_say.trim() : "";
-    if (!WELDABLE.has(c.name) || !words || c.error) return null;
+    if (!(WELDABLE.has(c.name) || SAYS_ITSELF.has(c.name)) || !words || c.error) return null;
     let out: unknown = c.content;
     if (typeof out === "string") { try { out = JSON.parse(out); } catch { return null; } }
     if (!out || typeof out !== "object" || Array.isArray(out)) return null;
     const o = out as Record<string, unknown>;
+    if (SAYS_ITSELF.has(c.name)) {
+      // shown, and nothing else in the result (a note only the result knows, like "only in an account")
+      if (!(Number(o.shown) > 0 || (c.name === "show_in_app" && typeof o.shown === "string" && o.shown)) || o.note && c.name === "show_in_app" || o.error) return null;
+      if (!said.includes(words)) said.push(words);
+      continue;
+    }
     // up, and nothing in the result the person should hear that words written before it couldn't know (a line the check
     // corrected, a warning worth mentioning)
     const up = (x: unknown) => {

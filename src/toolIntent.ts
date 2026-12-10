@@ -7,7 +7,7 @@
 
 import type { Tool } from "./live";
 
-export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending" | "customers";
+export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending" | "customers" | "app" | "appeals" | "visas";
 export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegExp }> = {
   stores: {
     tools: ["add_store", "update_store", "remove_store", "replicate_store", "split_job", "plan_markets", "connected_locations", "company_profile",
@@ -32,7 +32,8 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     words: /\b(e-?mails?|inbox|mail|gmail|outlook|calendar|meetings?|appointments?)\b|邮件|邮箱|日历|会议|预约/i,
   },
   routines: {
-    tools: ["schedule_routine", "cancel_routine", "change_setting", "skill_read", "skill_save", "study_tutorial", "network_lessons", "search_past_chats"],
+    // skill_read is core (2026-12-10): the instructions tell her to read a fitting playbook before any job
+    tools: ["schedule_routine", "cancel_routine", "change_setting", "skill_save", "study_tutorial", "network_lessons", "search_past_chats"],
     about: "recurring routines, settings, saved playbooks, learning a job from a tutorial, a video or a screen recording, other businesses' lessons, past conversations",
     words: /\b(every (day|week|month|morning|monday|year)|daily|weekly|monthly|routines?|recurring|remind\w*|schedul\w*|settings?|autonomy|playbooks?|skills?|lessons?|other businesses|last time|past (chats?|conversations?)|we (talked|discussed)|tutorials?|videos?|youtube|youtu\.be|screen recordings?|walkthroughs?|learn (this|how|it)|teach (you|odelia))\b|每天|每周|每月|定期|提醒|设置|流程|经验|上次|之前|聊过|教程|视频|录屏|学会/i,
   },
@@ -46,6 +47,24 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     tools: ["find_customers", "save_leads", "update_lead"],
     about: "find customers for the business: who meets its buyer first, the leads saved, and which became sales",
     words: /\b(leads?|customers?|clients?|prospects?|buyers?|sales|sell(ing)? (more|to)|more (business|orders)|referr\w*|partners?|outreach|wholesale accounts?|grow(th|ing)? (the|my|our) business)\b|线索|客户|客源|获客|拓客|销售|买家|订单|转介绍|合作伙伴/i,
+  },
+  /* Three more groups (2026-12-10, the founder: "cut the instructions ... by half without breaking anything"): the largest
+     core tools that most requests never touch. Each is still named in load_tools and in the instructions, loads when the
+     request's words are about it or a tool's result names it, and runs when called by name. */
+  app: {
+    tools: ["show_in_app"],
+    about: "take the person to a place in the Placetta app and point at it: any page, tab or setting (password, billing and invoices, the team, notifications, language, dark mode, connecting an app), or where something is",
+    words: /\b(where (do|can|is|are|did)|how (do|can) (i|we)|settings?|passwords?|log ?(in|out)|sign ?(in|out)|invoices?|billing|subscription|upgrade|invite|teammates?|dark mode|theme|notifications?|connect\w*|integrations?|profile|account|show me|take me|go to|which (page|tab|screen)|in the app|turn (on|off)|enable|disable|change my|update my|add my|my (email|phone|card|login|plan)|payment method|receipts?|export|download|delete my|cancel my|sign up|two[- ]step|2fa)\b|在哪|哪里|怎么|如何|设置|密码|登录|退出|账单|发票|订阅|邀请|团队|通知|语言|深色/i,
+  },
+  appeals: {
+    tools: ["appeal_options", "appeal_case"],
+    about: "an agency's denial, rejection, violation or fine: the ways to appeal it, their deadlines, and building the appeal",
+    words: /\b(appeal\w*|denied|denial|den(y|ies)|reject\w*|refus\w*|turned (it |us |me )?down|sent (it )?back|returned|hearings?|reconsider\w*|overturn\w*|contest\w*|disput\w*|violations?|citations?|fine[ds]?|penalt\w+|revok\w*|suspend\w*)\b|申诉|上诉|驳回|拒绝|被拒|退回|听证|复议|罚款|处罚|吊销|暂停/i,
+  },
+  visas: {
+    tools: ["visa_options"],
+    about: "visas and work permits: hiring or sponsoring someone from abroad, a route by name, a business trip or travel",
+    words: /\b(visas?|work permits?|sponsor\w*|h-?1b|l-?1[ab]?|e-?[123]|o-?1|tn|green cards?|immigra\w*|from (abroad|overseas)|(abroad|overseas|foreign) (hire|worker|employee|staff|chef|manager)\w*|business trips?|travel\w*|esta|expat\w*|relocat\w*|transfer (a|an|my|our) )\b|签证|工签|工作许可|出差|外派|移民|外籍/i,
   },
 };
 const IN_GROUP = new Map<string, Group>(Object.entries(GROUPS).flatMap(([g, x]) => x.tools.map(t => [t, g as Group] as const)));
@@ -67,7 +86,8 @@ export function groupsFor(text: string, o: { files?: number; child?: boolean; ap
   // Placetta's own groups offered from the start, in a fixed order, so the tool list (the first thing the prompt cache
   // reads) is the same run after run; then the ones this request's words, files or store add
   const out = new Set<string>(o.own ?? []);
-  for (const [g, x] of Object.entries(GROUPS)) if (x.words.test(text)) out.add(g);
+  // its words, or one of its tools by name (the server's own prompts name the tool to use: "record it with appeal_case")
+  for (const [g, x] of Object.entries(GROUPS)) if (x.words.test(text) || x.tools.some(t => text.includes(t))) out.add(g);
   if (o.files) out.add("documents");
   if (o.child) { out.add("stores"); out.add("inspections"); }
   const asked = wordsOf(text);
@@ -83,8 +103,9 @@ export type Loader = {
   offered(): Tool[];
   /** Every tool the run may use (runTool looks them up here, so a call by name works whether or not it was offered). */
   all: Tool[];
-  /** A tool was called: its group is offered from now on. */
-  used(name: string): void;
+  /** A tool was called: its group is offered from now on, and so is the group of any tool its result names ("then
+   *  fill_document"): a result that tells her to use a tool makes it available (2026-12-10). */
+  used(name: string, result?: string): void;
   /** The groups loaded so far, kept on the run's state so a resumed chunk offers the same tools. */
   loaded(): string[];
 };
@@ -124,7 +145,11 @@ export function toolLoader(all: Tool[], start: string[], wrap: (t: Tool) => Tool
       // the groups still to load, named in load_tools' own description, so the model knows what it can ask for
       return [...core, ...extra, { ...load, description: `${load.description} Groups: ${rest.map(describe).join("; ")}.` }];
     },
-    used(name) { const g = groupOf(name); if (g && groups.has(g)) loaded.add(g); },
+    used(name, result) {
+      const g = groupOf(name); if (g && groups.has(g)) loaded.add(g);
+      // load_tools' own result lists every tool left: it names them, it doesn't send her to them
+      if (result && name !== LOAD_TOOLS) for (const [gr, list] of groups) if (!loaded.has(gr) && list.some(t => new RegExp(`\\b${t.name}\\b`).test(result))) loaded.add(gr);
+    },
     loaded: () => [...loaded],
   };
 }

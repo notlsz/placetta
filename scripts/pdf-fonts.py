@@ -16,7 +16,7 @@ import json, os, re
 from fontTools.ttLib import TTFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "fonts")
-css = open(os.path.join(ROOT, "fonts.css"), encoding="utf8").read()
+css = open(os.path.join(ROOT, "fonts.css"), encoding="utf8").read() + open(os.path.join(ROOT, "fonts-zh.css"), encoding="utf8").read()
 out = os.path.join(ROOT, "pdf")
 os.makedirs(out, exist_ok=True)
 index = []

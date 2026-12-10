@@ -28,6 +28,8 @@ export type Services = {
   split?(o: { parent: string; children: { job: string; store: string; title: Bi; prompt: string }[] }): Promise<{ started: string[]; queued: string[] }>;
   /** An agency's PDF by its file name, for filling it on the server (src/forms/fill.ts); null to use the bundle's own. */
   formPdf?(file: string): Promise<Uint8Array | null>;
+  /** An agency's own PDF of an official form by its link (src/live.ts get_official_form); government hosts only. */
+  officialPdf?(url: string): Promise<Uint8Array | null>;
   /** Team review: the workspace's comments, for read_comments (src/live.ts AgentComment). */
   comments?(item?: { kind: "app" | "doc" | "job"; id: string }): Promise<{ id: string; item: { kind: "app" | "doc" | "job"; id: string }; by: string; hq: boolean; text: string; at: string; resolved: boolean }[]>;
   /** A Placetta specialist (src/escalate.ts, ask_specialist): opens a review for the team; when they answer by. */
@@ -78,6 +80,8 @@ export declare function runRounds(o: {
   classify?: (text: string) => Promise<boolean>;
   /** Agent memory (src/odeliaMemory/context.ts RunMemory). */
   memory?: RunMemory;
+  /** How tools are offered (src/serverRun.ts): by intent unless "stable" (every own group every time); false, all. */
+  toolLoading?: boolean | "intent" | "stable";
 }): Promise<{ reply: Reply } | { paused: RunState } | { waiting: RunState; reply?: Reply }>;
 
 // Agent memory (src/odeliaMemory/)
@@ -210,3 +214,11 @@ export declare function instantLane(text: string, o?: { home?: string; today?: s
 /** New hires with nobody asking (src/staffRoster.ts): the lists the weekly team read may fill, and the read onto them. */
 export declare function teamLists(w: Workspace): string[];
 export declare function teamOnto(w: Workspace, read: { source: string; people: { id: string; name: string; email?: string; jobs?: string[] }[]; books?: { name: string; email?: string; hired?: string }[] }): { ws: Workspace; changes: { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };
+/** What the owner hears when a renewal she started by herself ends, and which of a run's cards still wait (src/renewalNews.ts). */
+export declare function renewalNews(w: Workspace, key: string, expires: string, today: string, o: { title: Bi; said: Bi; cards?: string[] }): { stage: "waiting" | "filed" | "preparing" | "none"; title: Bi; body: Bi };
+export declare function renewalStuck(title: Bi, expires: string, tries: number): { title: Bi; body: Bi } | null;
+export declare function renewalTries(title: Bi, expires: string): { titles: string[]; since: string };
+export declare function announced(up: string[], sent: { emails: number; mailed: boolean; texted: number }): string[];
+export declare function stillWaiting(w: Workspace | undefined, ids: string[] | undefined): string[];
+export declare function jobCarries(jobs: unknown, run: string): boolean;
+export declare const RENEWAL_TRIES: number;

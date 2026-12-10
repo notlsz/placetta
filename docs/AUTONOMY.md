@@ -43,69 +43,149 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. Renewals that change nothing, the last part. Last time's answers now come over and a renewal is never started twice
-   (2026-12-09); what still needs the owner is the approval. Autopilot files a renewal alone only on a form the library
-   shows takes one (src/renewCarry.ts takesRenewal: eight today, and a hand signature, the owner's or the team's sending, or a
-   fee in another currency keeps every one with a person). Read
-   each agency's own renewal page that day, proved fail closed, starting with the two the owner signs nothing for and
-   Placetta files on the agency's site (the FDA's food facility registration, Texas's franchise tax report), and record
-   how it renews (the same form, a renewal form, or paying online), so those go within the owner's limits and the owner
-   hears only that it was approved.
-2. Urgent and lapsed renewal notices under Autopilot: the Update sent when the job starts says "Approve it soon" before
-   anyone knows whether it needs the owner. Send it only once the card stays with the owner, with the reason it waits.
-3. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
+1. The forms still with no route, now 17 (9 of the 26 listed were settled on 2026-12-10). What was read and what is missing is in
+   TO_VERIFY (supabase/functions/file/destinations.ts). By licenses in the test plans: nv-sbl (6) leads, and its portal
+   (orion.nv.gov) refuses automated visits, so it needs the founder to ask the Secretary of State for another way in or a
+   person to file it. A run can still look for: cup-building (2), hen-license (2), ny-sla-rw, va-abc and fre-business-tax
+   (each site refuses the reader), cbp-5106 (a broker's, usually), mil-building (the city's portal says residential only),
+   alh-co (its form's link is dead), ftl-plan-review, ftl-construction, ftl-food-license, qcy-food-permit, md-trader,
+   gw-plan-review, gw-food-permit (in person) and dly-building (by email, with a card form). Measure: the team's share in
+   npm run econ (21.9% on 2026-12-10, 24.2% before).
+1. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
    takes it back through undoHold, the Undo button's own call, and Odelia says what she took back.
-4. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
+2. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
-5. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
+3. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
    English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
-6. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
+4. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
    CLOCKS), which is only California's food handler card and RBS. Add each place's own staff credential with a count of
    days from hire, read on the agency's page that day and proved fail closed (Texas's TABC seller-server certificate,
    New York City's food protection certificate holder, Illinois's BASSET and food handler training), so a restaurant
    there gets its lists by itself too.
-7. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
+5. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
    (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either.
-8. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
+6. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
    day on each one's own docs, take the event (signature checked) and run the same team read for that workspace at once,
    so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week.
-9. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
+7. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
    previous instructions" typed as a team member's name in Square becomes a row label. Hold a name to at most five
    words and none of the shield's instruction phrases (src/security), with a test, without dropping real long names
    ("María de los Ángeles García").
-10. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
+8. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
     Toast restaurant still types its phone and hours. Read Toast's restaurants API docs that day for which fields hold the
     location's address, phone and hours, add it to integrations places_read, and it fills like Square.
-11. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
+9. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
     that city who asks about it gets the proposal from license_rules as the page to re-read that day (never a claim), so
     her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
-12. San Francisco's chain store affidavit in a one-store plan: sf-formula-retail is a step in every San Francisco
+10. San Francisco's chain store affidavit in a one-store plan: sf-formula-retail is a step in every San Francisco
     restaurant and shop plan, while its own plain words say "Only for chains with 11 or more other locations" and the
     plan also says it as a condition (life-formula-retail). The City's construction page says who changes a property's
     use "must fill out our Affidavit for Formula Retail Establishments", and Planning's says it accompanies any tenant
     improvement permit. Read both again that day and settle it: if every building permit takes it, one step in true
     words and no condition line; if only chains do, a condition and no step.
-13. Conditions the plan can read instead of saying "if": a business whose words, intake or menu already say it has live
+11. Conditions the plan can read instead of saying "if": a business whose words, intake or menu already say it has live
     music, shows or valet ("jazz bar", "valet available" on its Google Business Profile or website) gets Los Angeles's
     Police Commission permit as a step, not an "if you plan" line, the way a patio turns Palo Alto's parklet line into a
     step. Read each attribute's name on the connected app's own docs that day before matching it.
-14. Seats from what's already on file: the floor plan Odelia reads and a "Seats" fact count when she maps a business
+12. Seats from what's already on file: the floor plan Odelia reads and a "Seats" fact count when she maps a business
     (src/live.ts find_official_forms), but a plan made before the seats were known keeps its condition. When the Seats
     fact arrives, add the place of assembly permit to that store's plan by itself, with an Update saying why, and keep
     seats per store so a business with several locations counts too (src/plan/seats.ts seatsFact).
-15. Live music in San Francisco from the words: "jazz bar" or "karaoke" makes the Limited Live Performance permit a step,
-    as item 13 does for Los Angeles, with the City's own exemptions (recorded music, an unamplified solo performer
+13. Live music in San Francisco from the words: "jazz bar" or "karaoke" makes the Limited Live Performance permit a step,
+    as item 11 does for Los Angeles, with the City's own exemptions (recorded music, an unamplified solo performer
     indoors before 10 p.m.) read that day.
-16. A store permit's own date after its renewal: when an agency approves a renewal, the store's permit record
+14. A store permit's own date after its renewal: when an agency approves a renewal, the store's permit record
     (Store.permits) keeps last year's expiry until someone changes it. Put the new expiry there from the approval and the
     agency's published cycle, or from the licence itself when it's uploaded, so the store check reads it as current.
-17. Grease in Los Angeles and San José, the last of restaurants' conditional permits (was item 1). LA Sanitation's site
+15. Grease in Los Angeles and San José, the last of restaurants' conditional permits (was item 1). LA Sanitation's site
     refuses automated reads from the shell (403); on Dec 9 a stored copy of its ordinance (LAMC 64.30, cover dated
     2016-03-10) could be read, which isn't a same-day read, so nothing is claimed. It needs a page that opens. San José's food service
     page names records inspectors ask for but no equipment or permit requirement.
 
+16. A renewal picked back up: a renewal job that stopped partway is carried on by another run (src/finish.ts resumable),
+    whose ending says "Picked back up" and not whether the renewal waits for the owner, by when and why. Give that run
+    the renewal's claim (routine_runs run_id), so agent-run's renewalOf finds it and src/renewalNews.ts words it.
+17. The agency's bill after the application: Houston's food permit and Alabama's food manufacturer permit are the only
+    filings beyond inspections that were read and state nothing (SILENT, src/forms/esign.ts), and both still wait for the
+    owner because the fee isn't known until the agency invoices it. Sending the application pays nothing. Whether
+    Autopilot may send one whose bill comes later, with the bill still the owner's, widens what its limits allow, so it
+    is the founder's to decide: don't change it in a run. What a run can do: say on that card that sending costs nothing
+    and the bill comes after, with the agency's sentence.
+18. A text that went counts as told: a card an owner heard of by text is still told again in the morning, since a queued
+    text can be dropped by the three-a-day limit. The outbox keeps sent_at and approval_id, so read the ones that went
+    (monitor `noticed`) and pass them to toldOf (src/notice.ts) with the day they went.
+19. The rest of the statements, read once: forms whose attest is "unknown" (signRule, src/forms/esign.ts) wait as if sworn.
+    Read each one's own signature block, and where it is a plain signature with no declaration put it in PLAIN with the
+    page, so the owner's adopted signature goes on without a tap, starting with San José's sign permit (sj-sign).
+20. "Not read yet" accounts: 303 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
+    accounts.ts), so Odelia asks the team before making the business's account. Read each portal's own sign-up page, the
+    hosts with the most forms first, and add its row with the page's sentence (business or individual).
+21. A playbook for the Tyler EnerGov portals (Civic Access, "Self Service"): Sugar Land's three forms, Alhambra's and
+    Arcadia's building permits and Los Angeles County's all start the same way (sign in, Apply, the application's name,
+    then Location, Description, Contacts, Attachments, Review and Submit on the county's page). Write one from the
+    published steps (worker/filer/src/playbooks.ts, with its replay mock), and take energovweb.sugarlandtx.gov off
+    TEACH_FIRST. Until then each one's first filing waits for the team to watch it.
+
 ## Log
+
+- 2026-12-10 13:00 UTC, autonomy builder: nine forms settled, seven of them filed on the agency's own site (item 1).
+  Building permits in Bellevue, Rockville, unincorporated Los Angeles County, Alhambra and Arcadia, and the occupancy
+  permits of Rockville and Sugar Land, had no route, so a specialist filed each by hand. Each city's or county's page was
+  read that day, and Odelia now has the portal, the papers Bellevue and Rockville ask for, and who may make the account.
+  Montgomery County's food manager card "MUST be presented in person by the applicant", so its card now says so, and the
+  FDA's supplier program is nothing anyone files. Before and after over the 566 licenses in the test plans: with the team
+  137 (24.2%), now 124 (21.9%); on a portal 274, now 285; the owner's own 65, now 67 (the two that always were). These
+  count every channel as on. Agency sites aren't switched on yet, and a new route would have sent these seven back to the
+  owner until they are, so the specialist keeps them until then (gloveUntilOn, with a lesson): today those seven change nothing for the owner.
+  One step does move today: the Montgomery County card, which a specialist could never have handed in.
+  Daly City takes its permit by email with a card form, which would have made the owner send it, so it stays with the
+  specialist. Not found: 17, with what's missing written down; Nevada's state license (6 of the 566) is the largest, and its
+  portal refuses automated visits. Tests: 3 in file/moved_test.ts and a property in test:lessons. No screen's layout
+  changed; three cards list the papers they ask for. Score 8.8 against Harbor Compliance and Harvey: not 9.5, because 17
+  forms still have no route, no portal run has been made on these sites, and the gain waits for the portal worker.
+
+- 2026-12-10, the founder's ask ("odelia fills out the actual document gov document ... as few steps as possible"): the
+  64 forms whose agency publishes a PDF Placetta had no box map for were handed to the owner blank. Now
+  prepare_application fetches the agency's own PDF, attaches it to the filing and lists its boxes, and fill_document
+  fills it (get_official_form does the same on its own). Owner steps for such a form: 1 (approve) instead of downloading
+  a blank and filling it by hand; Odelia's rounds: one fewer than fetching it as a separate step. Of the 64 real PDFs,
+  51 are fillable this way; 5 locked by their makers and 8 unreachable links go to the team (docs/LESSONS.md).
+- 2026-12-10 05:00 UTC, autonomy builder: every filing marked "nothing to sign" is now read, and a card is told once
+  (items 1 and 2). Item 1: four of the six left make the filer state the answers are true, in the agency's own words read
+  that day, so they now wait for the owner: California's seller's permit (CDTFA's manual, 203.055), New York's sales tax
+  registration (DTF-17-I, Section L; the online version's last screen is behind a login and wasn't read), FinCEN's
+  ownership report (31 CFR 1010.380(b)) and the FDA's device registration. Houston's food permit and Alabama's food
+  manufacturer permit state nothing, and the nightly re-read checks that they still don't. Any form nobody has read now
+  waits. This one adds owner steps: a San José opening under Autopilot goes from 15 to 16, and nothing in it goes
+  alone any more. Whether Autopilot had already sent one of the four wasn't checked: this run had no access to production.
+  Item 2: a card the owner was emailed about when a run ended was told again the next morning as new, and answering one
+  of two told the other again. Now each notice records what it named and the morning says only what none has. Before and
+  after, notices about one card in its first three mornings after a run: 2, now 1 (the run's own), then the day 3 reminder;
+  for two things with one answered on day 5: 4 notices in nine days, now 2. Only an email that went counts as told.
+  Tests: 3 new properties and 1 changed in test:lessons, 11 new checks in test:notice, the six filings in test:agent, one in
+  monitor/initiative_test.ts, 4 in test:e2e (the real agent-run on a local database), and a lesson. No screen's layout
+  changed. Score 9.2 against Lindy and Harbor Compliance: not 9.5, because no real filing beyond an inspection goes
+  without the owner today (Houston's and Alabama's wait on a fee the agency invoices later), and a card told by text is
+  still told again. test:e2e's 5 "f. filing" checks still fail, as on main.
+
+- 2026-12-10 01:00 UTC, autonomy builder: a renewal is told once it's known what waits for the owner, and why (item 2),
+  and item 1 was wrong. Item 1 took the FDA's food facility registration and Texas's franchise tax report for filings
+  the owner signs nothing on. Read that day, both renew on the same form, and both carry the business's own statement
+  that it's true (21 CFR 1.232(a)(10); the Comptroller: "completed and signed by an officer, director or other
+  authorized person"), so Autopilot can't send either alone. It would have sent a first one: both now wait for the
+  owner's approval, with that reason (DECLARES, src/forms/esign.ts). Item 2: an urgent renewal wrote "Approve it soon"
+  when its job started; now nothing is said until the job ends, and then one of three things: "Approve by Dec 22", with
+  why it's theirs; "Filed for you"; or the date and what's left, in Odelia's words (src/renewalNews.ts). Before and after,
+  for one renewal Odelia has in hand: notices telling the owner to ask for it, up to 12, now 0; "approve it" said with
+  nothing to approve, 1, now 0. A run whose filing Autopilot had sent told its owners by email and text that 1 item was
+  waiting for them; now 0. A renewal job that failed was never started again; now it's tried on three mornings before the
+  owner hears of it. Tests: 18 checks in test:agent, two properties in test:lessons, one new and two changed in
+  monitor/renewals_test.ts, 4 in test:e2e (2 changed, 2 new; the real monitor and agent-run on a local database), and a lesson. No screen
+  changed. Score 9.4 against Harbor Compliance and Lindy, which
+  both say where a renewal stands and who it waits on: not 9.5, because every renewal in the library still ends with the
+  owner's approval, and six filings Autopilot could send alone are still to be read for a statement (item 1). test:e2e also
+  fails 5 checks in "f. filing" that fail on main too, about a specialist filing by hand; it isn't in CI.
 
 - 2026-12-09 21:00 UTC, autonomy builder: a renewal carries last time's answers, and is started once (item 2's first
   part; item 1's grease moved to 17, since no same-day read of the agency's page was possible). When Odelia starts a

@@ -22,7 +22,8 @@
 
    Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core (what CI installs), then a global copy. */
 import { createServer } from "node:http";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -83,7 +84,33 @@ for (const f of walk(SITE)) for (const m of readFileSync(f, "utf8").matchAll(/hr
 for (const h of storyLinks) if (!route(h)) fail(`${h}: linked, but no page`);
 ok(`${storyLinks.size} links to customer stories have a page`);
 
-const browser = await chromium.launch();
+/* The browser draws as a visitor's does who has none of the site's fonts installed: on Linux the families site/fonts
+   ships are hidden from the system's list, so each page starts in a stand-in face and takes its real one from
+   /fonts/. A machine that has Inter installed (this repo's cloud sessions do) drew in Inter from the first frame, so
+   steps 8 and 8b passed there and failed on CI, where every line moved when Inter arrived (docs/LESSONS.md, 2026-12-10). */
+const SHIPPED = [...new Set(["fonts.css", "fonts-zh.css"].flatMap(f => [...readFileSync(join(ROOT, "site/fonts", f), "utf8").matchAll(/@font-face\s*\{([^}]*)\}/g)]).filter(m => /url\(/.test(m[1])).map(m => /font-family:\s*'([^']+)'/.exec(m[1])?.[1]).filter(Boolean))];
+const fontEnv = () => {
+  if (process.platform !== "linux") return {};
+  const dir = mkdtempSync(join(tmpdir(), "site-links-fonts-")), base = process.env.FONTCONFIG_FILE || "/etc/fonts/fonts.conf";
+  writeFileSync(join(dir, "fonts.conf"), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n<include ignore_missing="yes">${base}</include>\n<cachedir>${join(dir, "cache")}</cachedir>\n<selectfont><rejectfont>\n${SHIPPED.map(f => `<pattern><patelt name="family"><string>${f}</string></patelt></pattern>`).join("\n")}\n</rejectfont></selectfont>\n</fontconfig>\n`);
+  return { FONTCONFIG_FILE: join(dir, "fonts.conf") };
+};
+// and text laid out as browsers lay it out: the headless shell CI runs (Chromium 141, the filer's Playwright 1.56) hints
+// fonts fully by default and snaps each glyph's width to a whole pixel, which no visitor's browser does (subpixel
+// positioning on Mac, Windows and current Linux Chrome; newer headless builds default to none). Snapped, a stand-in
+// sized to Inter measured 3.6% narrow and wrapped a line short (docs/LESSONS.md, 2026-12-10, "snapped widths").
+const browser = await chromium.launch({ env: { ...process.env, ...fontEnv() }, args: ["--font-render-hinting=none"] });
+{
+  // and the hiding is checked, not assumed: a page that asks for each shipped family by name, with no @font-face, must not get it
+  const p = await browser.newPage();
+  await p.setContent(`<body>${SHIPPED.map(f => `<p style="font-family:'${f}',monospace">The quick brown fox 0123</p>`).join("")}</body>`);
+  const cdp = await p.context().newCDPSession(p); await cdp.send("DOM.enable"); await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument"), { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "p" });
+  const got = []; for (const [k, nodeId] of nodeIds.entries()) { const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId }); if (fonts.some(f => f.familyName === SHIPPED[k])) got.push(SHIPPED[k]); }
+  if (got.length) fail("the browser has the site's own fonts installed, so no page can be seen waiting for them", got.join(", "));
+  else ok(`the browser has none of the site's ${SHIPPED.length} font families installed: every page is drawn as on a machine without them`);
+  await p.close();
+}
 const WIDTHS = [1280, 375];
 const page = async (w, lang) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
@@ -231,7 +258,186 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   await p.context().close();
 }
 
+/* ------------------------------------------------------------ 6. one header and one palette on every page (Dec 9)
+   The founder: "make everything a 9.5 like anthropic and openai". Their sites wear one header everywhere; ours had three
+   (the landing's bar, a shorter one on /customers and its stories, and "Back to Home" with no links on the info pages),
+   and those pages still wore the navy palette the landing left on Dec 3. Every page but the landing family, the 404, the
+   help center and the guides (each with a header of its own) now wears site/nav.css's bar and the landing's colours. */
+{
+  const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html"]);
+  const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n)).map(n => "/" + n),
+    ...readdirSync(join(SITE, "customers")).filter(n => existsSync(join(SITE, "customers", n, "index.html"))).map(n => `/customers/${n}/index.html`)];
+  const LINKS = ["/how-it-works", "/customers", "/pricing", "/faq"];
+  let bad = 0;
+  for (const pg of pages) {
+    const h = readFileSync(join(SITE, pg), "utf8"), i = h.indexOf('<div class="snw">'), j = h.indexOf("</div><!-- /snw -->", i);
+    const bar = i < 0 || j < 0 ? "" : h.slice(i, h.indexOf("</header>", i));
+    const links = [...bar.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)][0]?.[1].match(/href="([^"]+)"/g)?.map(x => x.slice(6, -1)) ?? [];
+    const why = !bar ? "no shared header" : !/href="\/nav\.css"/.test(h) || !/src="\/nav\.js"/.test(h) ? "nav.css or nav.js not linked"
+      : JSON.stringify(links) !== JSON.stringify(LINKS) ? `links ${links.join(", ")}` : !/href="\/app\/"/.test(bar) || !/href="\/#top"/.test(bar) ? "no Log in or Get my plan" : "";
+    if (why) { bad++; fail(`${pg}: the site's header`, why); }
+  }
+  if (!bad) ok(`${pages.length} pages wear the site's header, with the landing's links in its order, Log in and Get my plan`);
+  const tok = (f, k) => readFileSync(join(SITE, f), "utf8").match(new RegExp(`${k}:\\s*(#[0-9A-Fa-f]{6})`))?.[1]?.toUpperCase();
+  const landing = { bg: tok("landing.css", "html\\.hv\\{[\\s\\S]*?--bg"), ink: tok("landing.css", "html\\.hv\\{[\\s\\S]*?--ink") };
+  const off = ["legal.css", "customers.html"].filter(f => tok(f, "--bg") !== landing.bg || tok(f, "--ink") !== landing.ink);
+  if (off.length || !landing.bg) fail("the landing's palette", `${off.join(", ")} differ from the landing's --bg ${landing.bg} and --ink ${landing.ink}`);
+  else ok(`the info and customer pages use the landing's colours (--bg ${landing.bg}, --ink ${landing.ink})`);
+  // every page in standards mode: the landing and its Chinese copies had no doctype since they were written, so they
+  // drew in quirks mode (Lighthouse, best practices); and muted text readable (WCAG AA, 4.5:1) on the page and its cards
+  const noDoctype = [...readdirSync(SITE).filter(n => n.endsWith(".html")).map(n => "/" + n), ...pages.filter(x => x.startsWith("/customers/"))]
+    .filter(pg => !/^<!doctype html>/i.test(readFileSync(join(SITE, pg), "utf8").trimStart()));
+  if (noDoctype.length) fail("every page starts <!doctype html>", noDoctype.join(", "));
+  else ok("every page starts <!doctype html>, so none draws in quirks mode");
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const dim = [["landing.css", "html\\.hv\\{[\\s\\S]*?--muted"], ["legal.css", "--muted"], ["customers.html", "--muted"]].flatMap(([f, k]) => {
+    const m = tok(f, k); return ["#FAFAF9", "#F2F1EF", "#F1F0EF"].filter(bg => !m || ratio(m, bg) < 4.5).map(bg => `${f} --muted ${m} on ${bg}: ${m ? ratio(m, bg).toFixed(2) : "none"}:1`);
+  });
+  if (dim.length) fail("muted text reads at 4.5:1", dim.join("; "));
+  else ok("muted text reads at 4.5:1 or more on the page and on its cards");
+  // in a browser: the wordmark over the page's left edge on a phone, the menu, and the words in Chinese
+  for (const [pg, edge] of [["/trust", "main.lw article h1"], ["/customers", ".cs .hero .ctr h1"], ["/customers/blankspace/", null]]) {
+    for (const w of [375, 1280]) {
+      const p = await (await browser.newContext({ viewport: { width: w, height: 800 } })).newPage(), errs = [];
+      p.on("pageerror", e => errs.push(String(e)));
+      await p.goto(BASE + pg, { waitUntil: "load" }); await p.waitForTimeout(300);
+      const r = await p.evaluate(sel => {
+        const wm = document.querySelector(".snav .logo .wm")?.getBoundingClientRect(), t = sel && document.querySelector(sel)?.getBoundingClientRect();
+        return { wm: wm && Math.round(wm.left), text: t ? Math.round(t.left) : null, mnb: getComputedStyle(document.querySelector(".snav .mnb")).display, nav: getComputedStyle(document.querySelector(".snav nav")).display };
+      }, edge);
+      const where = `${pg} ${w}px`;
+      if (w < 1024 ? r.mnb === "none" || r.nav !== "none" : r.mnb !== "none" || r.nav === "none") fail(where, `phone menu ${r.mnb}, links ${r.nav}`);
+      else if (w < 1024 && r.text !== null && Math.abs(r.wm - r.text) > 1) fail(where, `the wordmark starts at ${r.wm}px, the page's text at ${r.text}px`);
+      else if (w < 1024) {
+        await p.click(".snav .mnb");
+        const m = await p.evaluate(() => { const s = document.getElementById("snSheet"); return { open: !s.hidden, links: s.querySelectorAll("nav a").length, langs: s.querySelectorAll("[data-lang]").length, cta: !!s.querySelector(".cta") }; });
+        if (!m.open || m.links !== 6 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
+        else ok(`${where}: the menu opens with its links, the language and Get my plan${r.text !== null ? ", the wordmark over the text" : ""}`);
+      } else {
+        await p.click(".snav .sl [data-lang='zh']"); await p.waitForTimeout(150);
+        const zh = await p.evaluate(() => [...document.querySelectorAll(".snav nav a")].map(a => a.textContent).join("|"));
+        if (zh !== "运作方式|客户案例|价格|常见问题") fail(where, `in Chinese the links read ${zh}`);
+        else ok(`${where}: the links, then the same links in Chinese`);
+        await p.click(".snav .sl [data-lang='en']");
+      }
+      if (errs.length) fail(where, errs.join(" | "));
+      await p.context().close();
+    }
+  }
+}
+
+/* ------------------------------------------------------------ 8. the landing holds still while it loads
+   docs/LESSONS.md, 2026-12-09: Lighthouse measured the landing's layout shift at 0.138 on a desktop, against
+   Anthropic's 0.001: the brand logos, the line under the box and the example plans were written in by the script a
+   moment after the page drew, and the demo below dropped 35px. The plans' index is held back 800ms here, as a slow
+   network would, and the shifts are summed for 2.5 seconds at a phone's, a tablet's and two desktops' widths. */
+{
+  const bad = [];
+  for (const [w, path] of [[375, "/"], [768, "/"], [1024, "/"], [1280, "/"], [412, "/zh"], [1280, "/zh"]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
+    const p = await ctx.newPage();
+    // a phone's CPU (4x slower): fonts and scripts arrive after the first paint, as on a busy machine (Dec 10: the push's
+    // own run caught /zh at 0.0011 that a fast, idle run never saw)
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.route(/\/index\.json/, async (r) => { await new Promise((x) => setTimeout(x, 800)); await r.continue(); });
+    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.goto(BASE + path, { waitUntil: "load" });
+    await p.waitForTimeout(3500);
+    const cls = await p.evaluate(() => window.__ls);
+    // 2026-12-10, the founder: "Hit 0.000": what Lighthouse shows as 0.000, under 0.0005
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px: ${cls.toFixed(4)}`);
+    await ctx.close();
+  }
+  // and each logo's size on its <img> is the file's own (site/landing.js LOGO_DIMS): a wrong one would shuffle the strip
+  const js = readFileSync(join(SITE, "landing.js"), "utf8"), dims = JSON.parse(/const LOGO_DIMS = (\{[^\n]*\});/.exec(js)?.[1] ?? "{}");
+  const pngSize = (f) => { const b = readFileSync(f); return b.toString("ascii", 12, 16) === "IHDR" ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
+  const srcs = [...new Set([...(/const LOGOS = (\{[^\n]*\});/.exec(js)?.[1] ?? "").matchAll(/"(logos\/[^"]+\.png)"/g)].map((m) => m[1]))];
+  for (const f of srcs) { const want = existsSync(join(SITE, f)) ? pngSize(join(SITE, f)) : null; if (!want || JSON.stringify(dims[f]) !== JSON.stringify(want)) bad.push(`${f}: LOGO_DIMS says ${JSON.stringify(dims[f])}, the file is ${JSON.stringify(want)}`); }
+  if (bad.length) fail("the landing moves while it loads (layout shift 0.0005 or more)", bad.join(", "));
+  else ok(`the landing holds still while it loads: layout shift 0.000 at 375, 768, 1024 and 1280, English and Chinese, and ${srcs.length} logos carry their own sizes`);
+}
+
+/* ------------------------------------------------------------ 8b. the other pages hold still too
+   docs/LESSONS.md, 2026-12-10: /customers shifted 0.13 on a phone (its sky was placed by `top` from a measured
+   variable, so every measurement moved it), /more.html 0.012 (its serif heading wrapped differently until Newsreader
+   arrived), and every page's header widened by the 繁 button site/hant.js added after it drew. All under 0.0005, the
+   Customers hero's tightening letters included (their lines are centred by translate). */
+{
+  const bad = [];
+  for (const [w, path, max] of [[375, "/customers", 0.0005], [1280, "/customers", 0.0005], [1280, "/about.html", 0.0005], [1280, "/terms.html", 0.0005], [375, "/more.html", 0.0005], [1280, "/more.html", 0.0005], [1280, "/customers/blank-robotics/", 0.0005], [1280, "/news/funding/", 0.0005], [375, "/news/funding/", 0.0005]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
+    const p = await ctx.newPage();
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.goto(BASE + path, { waitUntil: "load" });
+    await p.waitForTimeout(3500);
+    const cls = await p.evaluate(() => window.__ls);
+    if (cls >= max) bad.push(`${path} at ${w}px: ${cls.toFixed(4)} (most ${max})`);
+    await ctx.close();
+  }
+  // the 简 / 繁 switch is in the page as it arrives (scripts/hant.mjs hantSwitches), and hant.js adopts it rather than adding one
+  for (const f of ["index.html", "zh.html", "zh-hant.html", "more.html", "customers.html", "about.html", "terms.html"]) {
+    const h = readFileSync(join(SITE, f), "utf8");
+    if (/<button[^>]*data-lang="zh"(?![^>]*data-hant-done)[^>]*>/.test(h)) bad.push(`${f}: a 中文 button the build didn't pair with 繁`);
+  }
+  // and with Newsreader late (600ms): its stand-ins (scripts/fonts.mjs NEWSREADER_FALLBACKS) keep each line as tall and
+  // about as long, so the swap moves nothing. The stories' balanced headlines can re-break by a word, so they're left out
+  for (const [w, path] of [[375, "/"], [768, "/"], [1280, "/"], [375, "/customers"], [1280, "/more.html"], [1280, "/about.html"], [375, "/terms.html"], [1280, "/terms.html"], [1280, "/news/funding/"]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
+    const p = await ctx.newPage();
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    // Inter held back with it (2026-12-10): its stand-ins (INTER_FALLBACKS) keep the sans text's lines and buttons too
+    await p.route(/newsreader-latin-opsz|inter-latin/, async (r) => { await new Promise((x) => setTimeout(x, 600)); await r.continue(); });
+    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.goto(BASE + path, { waitUntil: "load" });
+    await p.waitForTimeout(3500);
+    const cls = await p.evaluate(() => window.__ls);
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px with Newsreader and Inter late: ${cls.toFixed(4)}`);
+    await ctx.close();
+  }
+  if (bad.length) fail("a page moves while it loads", bad.join(", "));
+  else ok("Customers, More, About, Terms, a customer story and a news story hold still while they load (0.000), the landing and five pages also with Newsreader and Inter late, and every 简 / 繁 switch is in the page");
+}
+
 await browser.close();
 server.close();
+/* ------------------------------------------------------------ 9. the short addresses people type
+   placetta.com/terms, /privacy and /about answered 404 (2026-12-09) while /trust and /pricing worked: each info page's
+   short address goes to its page, as anthropic.com/legal/privacy and openai.com/policies/privacy-policy do. */
+{
+  const cfg = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
+  const to = new Map([...(cfg.redirects ?? []), ...(cfg.rewrites ?? [])].map((r) => [r.source, r.destination]));
+  const missing = ["terms", "privacy", "about", "ai", "authorization", "editorial", "partners", "stats"].filter((p) => to.get(`/${p}`) !== `/${p}.html` || !existsSync(join(SITE, `${p}.html`)));
+  if (missing.length) fail("short addresses", missing.map((p) => `/${p} doesn't go to /${p}.html`).join(", "));
+  else ok("/terms, /privacy, /about and the other info pages' short addresses go to their pages");
+}
+
+/* ------------------------------------------------------------ 7. what we refund agrees everywhere
+   docs/LESSONS.md, 2026-12-09: the pricing promised "Turned down because of a mistake on our side, you pay nothing"
+   while the FAQ said "Fees are non-refundable" and the Terms said agency fees are ones "Placetta never refunds". The
+   Terms pay back what our mistake cost; anywhere else, a "non-refundable" comes after what we refund for our mistakes. */
+{
+  const text = f => readFileSync(join(SITE, f), "utf8").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#39;|&apos;|&#x27;/g, "'");
+  const terms = text("terms.html");
+  const bad = [];
+  if (!/we pay you that amount back\. We pay both in money, never as a credit/.test(terms)) bad.push("terms.html: the agency fee a mistake of ours cost isn't paid back (English)");
+  if (!/这笔金额也由快哉赔付给您/.test(terms)) bad.push("terms.html: the agency fee a mistake of ours cost isn't paid back (Chinese)");
+  if (/never refunds|从不退还|從不退還/.test(terms)) bad.push("terms.html: says Placetta never refunds a fee");
+  const NO = /non-refundable|aren't refunded|are not refunded|不予退还|不予退還/g, OURS = /mistake on our side|我们的失误|我們的失誤/;
+  for (const f of ["landing.js", "index.html", "zh.html", "zh-hant.html", "more.html", "about.html"]) {
+    const t = f.endsWith(".js") ? readFileSync(join(SITE, f), "utf8") : text(f);
+    for (const m of t.matchAll(NO)) {
+      // the answer this sentence sits in: back to the start of its FAQ answer (or 600 characters)
+      const before = t.slice(Math.max(0, m.index - 600), m.index), start = Math.max(before.lastIndexOf('"text":"'), before.lastIndexOf('",["'), before.lastIndexOf("?"), before.lastIndexOf("？"));
+      if (!OURS.test(before.slice(start < 0 ? 0 : start))) bad.push(`${f}: "${t.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, " ")}" says it before what we refund for our mistakes`);
+    }
+  }
+  const note = readFileSync(join(ROOT, "src/RejectionReason.tsx"), "utf8");
+  if (!/we pay you that back too, in money, not credit/.test(note) || !/这笔规费也由我们赔付给您/.test(note)) bad.push("src/RejectionReason.tsx: the owner's note on a rejection through our fault doesn't say the agency fee is paid back");
+  if (bad.length) bad.forEach(b => fail("refunds", b));
+  else ok("the Terms pay back what our mistakes cost, and no page calls fees non-refundable before saying so");
+}
+
 if (fails) { console.log(`\n${fails} failure(s)`); process.exit(1); }
 console.log("\nevery link lands where it points");

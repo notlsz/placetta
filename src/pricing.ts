@@ -132,7 +132,8 @@ export const SIMPLE = {
   /* Outcome pricing, the founder's decision of 2026-10-28, after Sierra and Decagon (pay per resolution), as he
      corrected it the same day. Approving the filing saves the owner's card with Stripe and charges nothing. Then:
        approved by the agency (with its confirmation or the license)   charged
-       rejected through Placetta's fault                               not charged; anything paid for it is refunded
+       rejected through Placetta's fault                               not charged; anything paid for it is refunded, and
+                                                                       the team pays back an agency fee it cost (Terms 2026-12-09)
        rejected, not Placetta's fault (REJECTION_REASONS)              charged, when the team marks the reason
      Off session and once only: one charge per filing, its id the idempotency key, so an approval and a rejection can
      never both charge. The owner sees the reason and can dispute it with one tap. Before 2026-10-28 a new license was
@@ -201,7 +202,7 @@ export function licenseTierOf(name: string, renewal = false): LicenseTier {
 export const chargedOnApproval = (t: QuoteTier): t is "license" | "complex" => t === "license" || t === "complex";
 
 /** Why an agency rejected a filing, as the Placetta team marks it (filings.rejection_reason). Placetta's fault: nothing
- *  is charged and anything paid is refunded. Not Placetta's fault: the license price is charged when it's marked. */
+ *  is charged, anything paid is refunded and the team pays back an agency fee the mistake cost. Not Placetta's fault: the license price is charged when it's marked. */
 export type RejectionReason = "placetta_wrong_value" | "placetta_wrong_form" | "placetta_missed_document" | "ineligible" | "zoning" | "owner_info" | "owner_withdrew";
 export const REJECTION_REASONS: { id: RejectionReason; ours: boolean; label: { en: string; zh: string } }[] = [
   { id: "placetta_wrong_value", ours: true, label: { en: "A wrong value in the filing, our mistake", zh: "申报中的数值有误，是我们的失误" } },
