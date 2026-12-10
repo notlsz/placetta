@@ -51,6 +51,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- The header arrives in pieces (2026-12-10, found by the fixing task; it failed CI on 42670673d, once in the runs since the
+  check was added, and can again): the site's header is 27,000 bytes on every page, because both wordmarks' paths are written out
+  inside its logo, and the links to its right (the language switch, Log in, Get my plan) are its last 950 bytes. On
+  the legal pages, About, Trust and the rest they sit at bytes 31,700 to 32,650, where the browser's first read of the
+  page ends (32,768 bytes with the response's headers). On a busy machine a frame is drawn between the two reads: the
+  right side of the header is drawn empty (10px wide), then with one button, then whole, and each step moves it.
+  Measured with `test:site-links` step 8b's own browser, six copies at once: /terms.html at 1280px read 0.0016, 0.0014
+  and 0.0005 in 3 of 72 loads and 0.000 in the rest; alone, 0.000 in 150 loads. A visitor on a slow connection whose
+  stylesheets are cached sees the same. The fix is the header's size, not the check: keep each wordmark's path once,
+  in a `<symbol>` placed right after `</header>`, and have the logo `<use>` it, so the whole header is about 1,500
+  bytes near the top of the first read and its box never waits for the paths. It touches the header on every page
+  (the landing, the legal pages, the stories, the news and the 6,760 guides' shell), so it needs the pages compared
+  to the pixel at 375, 768 and 1280 and `npm run seo:all`; the 14:48 UTC run found the cause two hours in and did
+  not start a change to every page unattended that late. Until then a red `app` job whose only line is "a page moves
+  while it loads" with a value of 0.0005 to 0.0016 is this, and `rerun-failed-jobs` clears it.
 - Pages that still move while they load (2026-12-10): measured in a browser with none of the site's fonts installed,
   the guide pages shift 0.008 to 0.02 at 1280px and 0.003 on a phone (their panels and counts are written in by
   script, and scripts/guides.css lists no stand-ins for Inter: adding them changes every guide page's stylesheet, so
@@ -261,6 +276,25 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-10, the fixing task (16:48 UTC): CI on main was red on 191dbd724 (the server's deploy waits for it), on a
+  test that push never touched: `agent-run/lease_test.ts`, "exactly one of two racing instances gets the run". The
+  cause was in the lease: a claim made in the millisecond its ticket was made drew the ticket's own random digits one
+  time in a thousand, put back the value it found, and the second claim on the same ticket matched too. Fixed
+  (42670673d): `stampAfter()` gives a claim, a renewal and a hand-over a value that is never the one it replaces; a
+  test with `Math.random` pinned fails on the code as it was; lesson "the same stamp" and its row added. CI on that
+  commit passed `functions` and went red on `app`, on one line the change cannot reach: /terms.html at 1280px moved
+  0.0016 while loading. Cause found and not fixed this run: the 27,000-byte header arrives across the browser's first
+  two reads of the page (first item under "Open work", with the measurements and the fix); the check was left as it
+  is and the failed job re-run. "Nightly flow walk failing" is still open from the walk of 22:45 UTC on 2ff7810f5
+  (`test:abroad`, fixed at 67744d9; here the abroad walk passes 38 of 38 in a real browser); GitHub has not started a
+  walk since (18 h). No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans,
+  baseline met, nothing removed). 3 of 12 schedules late: the heartbeat 14 h, the watch 9.8 h and the log export
+  9.9 h (the watch's two checks ran here; the heartbeat's cannot, see "Waiting on the founder"). Every suite of the
+  walk passed (sectors, agent at 3,430, lessons at 611 properties, home, smart, edges, invariants, jurisdictions,
+  accuracy, registry; 856 deno tests, the build, the leak check). The proof re-read: 2,505 sources, 2,373 found with
+  curl today, 46 by WebFetch and 14 in a browser on their listed days, 72 not readable today and carried on their
+  last-seen day, one behind a not-found page (Texas's stormwater page, still); none lost, none set back, 12
+  sentences' days moved forward. Not widened: today's widening was the first run's (Nevada's renewal rule).
 - 2026-12-10, the fixing task (12:48 UTC): "Nightly flow walk failing" is still open from the walk of 22:45 UTC on
   2ff7810f5 (`test:abroad`, fixed at 67744d9); GitHub has not started a walk since (14 h), and here on main the
   abroad walk passes 38 of 38 in a real browser, so the next walk closes it. No watch issue open; CI on main green
