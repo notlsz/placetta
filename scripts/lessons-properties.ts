@@ -2793,6 +2793,14 @@ forEvery("documents: an employer registration is about staff, the employer ident
      ["Law firm", "Atlanta, GA", "ga-tax"], ["Law firm", "Salt Lake City, UT", "ut-tax"], ["Law firm", "Louisville, KY", "ky-10a100"], ["Law firm", "Charlotte, NC", "nc-dor-br"],
      ["Law firm", "Philadelphia, PA", "pa-tax"], ["Law firm", "Charleston, WV", "wv-tax"], ["Law firm", "Little Rock, AR", "ar-dfa-tax"]],
     ([w, c, id]) => solo(w, c, false).includes(id) || `${w} in ${c}: no ${id}: ${solo(w, c, false).join(" ")}`);
+  // 2026-12-10: Denver's tax step told a firm to register for the Occupational Privilege Tax only "With staff working in
+  // Denver", but every business with activity there owes at least $4 a month, for each owner and partner too (Tax
+  // Guide Topic 61; LESSONS 2026-12-10 "a Denver firm with no staff was told the city's head tax was only for employers").
+  forEvery("Denver: every firm, with or without staff, keeps the city's tax step, and the step says every business registers for the OPT, owners included",
+    ["Law firm", "Management consulting", "Tutoring center", "Bookstore", "Coffee shop"].flatMap(w => [false, true].map(e => [w, e] as const)),
+    ([w, e]) => { const f = FORMS.find(x => x.id === "den-tax")!, r = solo(w, "Denver, CO", e);
+      return (r.includes("den-tax") && /every business working in Denver, even one with no staff, registers for the Business OPT/.test(f.how.en) && /each owner, partner/.test(f.how.en)
+        && /即使没有员工/.test(f.how.zh) && !/With staff/.test(f.how.en)) || `${w} in Denver (staff ${e}): ${r.includes("den-tax") ? f.how.en : "no den-tax"}`; });
   // 2026-12-10: Maryland's trader's license, which is for "selling goods" (Bus. Reg. § 17-101(h)), went to every law firm,
   // consultant and tutor in Baltimore, Rockville and Annapolis (LESSONS 2026-12-10 "a law firm in Maryland was told to
   // get a trader's license").

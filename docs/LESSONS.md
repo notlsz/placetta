@@ -8198,6 +8198,25 @@ on the registration) or its list wasn't read.
 **Rules.**
 - A registration that opens two accounts is needed when either account is; leave it out only when neither is.
 
+## 2026-12-10: a Denver firm with no staff was told the city's head tax was only for employers
+
+**What happened.** Denver's tax step (den-tax, src/forms/local-us.ts) said "With staff working in Denver, also register
+for the Occupational Privilege Tax", and its plain line spoke only of sales tax. A law firm, a consultant or a tutor
+working alone in Denver read a step about retail sales and an employer's tax, neither of them its own, and could skip
+the one registration it does owe.
+
+**Why.** The text was written for a shop with staff. Denver's Tax Guide Topic 61 says a business "is liable for a
+minimum of $4.00 per month for each month in which that entity has any activity in Denver", gives the example of a
+company with "no taxable employees in the City" that "is still required to pay the $4.00 per month Business OPT", and
+says "The $500 earnings test does not apply to owners or partners since they are not employees."
+
+**The fix.** den-tax's text says both taxes are registered in the eBiz Tax Center: the sales tax license for retail
+sales, and the Business OPT for every business working in Denver, even with no staff, at $4 a month for each owner,
+partner and employee earning $500 or more a month there. The step stays in every Denver plan.
+
+**Rules.**
+- A step's text speaks to every plan it is in: when a solo service firm keeps a step, its words must say why.
+
 ## 2026-12-10: a law firm in Maryland was told to get a trader's license
 
 **What happened.** Every law firm, consultant, accountant, realtor, translator and tutor in Baltimore, Rockville and

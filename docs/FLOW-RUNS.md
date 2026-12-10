@@ -340,6 +340,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: Denver's tax step says every business registers for the OPT, not only an employer
+
+den-tax said to register for the Occupational Privilege Tax "With staff working in Denver". Denver's Tax Guide Topic 61:
+a business owes "a minimum of $4.00 per month" for any month with activity in Denver, with or without employees, and
+for each owner and partner. The step's text now says so in English and Chinese; which plans hold it is unchanged.
+
 ### 2026-12-10: a service firm with no staff in eight states, and every service firm in Maryland, sheds a registration it doesn't need
 
 Alabama, Colorado, Florida, Illinois, Massachusetts, Maryland, Mississippi and South Carolina open the sales tax and the
