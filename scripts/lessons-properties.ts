@@ -4941,6 +4941,44 @@ forEvery("documents: an employer registration is about staff, the employer ident
   });
 }
 
+// 2026-12-10 (bug hunt): a firm named for its trade after a name of its own was read by none of the trade readers, so
+// 1,092 of 1,288 such lines started no account ("Smith Electric in Houston, TX", "Lone Star Dental", "Garcia & Sons
+// Insurance", "Bay Area Staffing", "Golden Gate Yoga") and 112 more went on the SS-4 as a shop with no licence step
+// ("Smith Electric LLC", "Smith Construction Co", "Smith Security Inc"), while "Electrician" and "Dental office" each
+// started with their licence. The insurance, staffing and law firms among them got California's seller's permit too.
+{
+  const TWINS: [string, string][] = [["Electric", "Electrician"], ["Electrical", "Electrical contractor"], ["Construction", "Construction company"],
+    ["Concrete", "Concrete contractor"], ["Flooring", "Flooring contractor"], ["Drywall", "Drywall contractor"], ["Heating & Air", "HVAC contractor"],
+    ["Heating and Air", "HVAC contractor"], ["Air Conditioning", "HVAC contractor"], ["Mechanical", "Mechanical contractor"], ["Paving", "Paving contractor"],
+    ["Remodeling", "Remodeling company"], ["Solar", "Solar contractor"], ["Dental", "Dental office"], ["Dentistry", "Dentist"], ["Orthodontics", "Orthodontics PLLC"],
+    ["Chiropractic", "Chiropractor"], ["Pediatrics", "Pediatric clinic"], ["Optometry", "Optometry clinic"], ["Dermatology", "Dermatology clinic"],
+    ["Physical Therapy", "Physical therapy clinic"], ["Acupuncture", "Acupuncturist"], ["Insurance", "Insurance agency"], ["Insurance Agency", "Insurance agency"],
+    ["Security", "Security company"], ["Staffing", "Staffing agency"], ["Hardware", "Hardware store"], ["Events", "Event planner"], ["Jewelers", "Jewelry store"],
+    ["Trucking", "Trucking company"], ["Logistics", "Logistics company"], ["Tires", "Tire shop"], ["Yoga", "Yoga studio"], ["Dance", "Dance studio"],
+    ["Martial Arts", "Martial arts studio"], ["Law Group", "Law firm"], ["Accounting", "Accounting firm"], ["Signs", "Sign shop"], ["Glass", "Glass shop"],
+    ["Cabinets", "Cabinet shop"], ["Garage Doors", "Garage door installer"], ["Electric LLC", "Electrician"], ["Dental, PLLC", "Dental office"],
+    ["Construction Co", "Construction company"], ["Insurance Group", "Insurance agency"], ["Security Inc", "Security company"]];
+  const NAMED: [string, string, string][] = TWINS.flatMap(([word, twin]) => ["Smith", "Garcia & Sons", "Lone Star"]
+    .flatMap(n => ["Houston, TX", "Sacramento, CA"].map(at => [`${n} ${word}`, twin, at] as [string, string, string])));
+  const salesTax = (w: string, at: string) => previewPlan(w, at).apps.some(a => /^(?:tx-ap201|ca-cdtfa)$/.test(a.official ?? ""));
+  forEvery("named firms: a firm named for its trade after a name of its own (Smith Electric, Lone Star Dental, Garcia & Sons Insurance, Smith Law Group, Lone Star Yoga) starts an account and plans as its twin (Electrician, Dental office, Insurance agency, Law firm, Yoga studio) does: the same kind, licensed trades and sales tax permit", NAMED, ([w, twin, at]) => {
+    const wrong = [!readStart(`${w} in ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`,
+      salesTax(w, at) !== salesTax(twin, at) && `sales tax permit ${salesTax(w, at)}, its twin's ${salesTax(twin, at)}`].filter(Boolean);
+    return !wrong.length || `${w} in ${at}: ${wrong.join("; ")}`;
+  });
+  // the trade words that name another thing, and a business the firm could serve before them, stay as they read
+  const NOT_NAMED = ["Restaurant insurance", "Hotel security", "Health insurance", "Life insurance", "Car insurance", "Social security", "Social Security office",
+    "Cyber security", "Home security", "Food security", "Smith Electric Supply", "Smith Electric Supply Co", "Construction supply store", "Dental supply company",
+    "Electric bike shop", "Staffing software", "Upcoming events", "Local events", "Warning signs", "Street signs", "Broken glass", "Sea glass", "Flat tires",
+    "School dance", "Free yoga", "Chair yoga"];
+  forEvery("named firms: a trade word after a business a firm could serve or a word that makes it another thing (Hotel security, Health insurance, Social security, Smith Electric Supply, Upcoming events, Warning signs, Free yoga) reads no trade, no class or event kind and no service-only firm", NOT_NAMED, w => {
+    const k = kindOf(w).key, wrong = [tradesOf(w).length && `trades ${tradesOf(w).join("+")}`, ["fitness", "education", "events"].includes(k) && `kind ${k}`,
+      servicesOnly(w) && "services only"].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

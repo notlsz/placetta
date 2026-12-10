@@ -2,10 +2,10 @@
 // federal licences are data in tradeData.ts, kept apart so Odelia's server copy carries them packed (LESSONS
 // 2026-12-09 "the seven bug-hunt fixes put Odelia's server function over its size line").
 import { TRADES, type TradeKey } from "./tradeData";
-import { clientsFirst, servedOut } from "./served";
+import { clientsFirst, servedOut, startsWithClient } from "./served";
 import { ANIMAL_MEDICINE, PEOPLE_TRADES, servesAnimals } from "./animals";
 import { simp } from "../zhFold";
-export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tradeData";
+export { TRADE_KEYS, TRADES, TRADE_FORMS, firmNamed, type Trade, type TradeKey } from "./tradeData";
 
 /** A maker, a brand, a supplier, a wholesaler, a school, a software firm or a marketing agency for a trade is not the trade. */
 const NOT_TRADE = /(?<!\b(?:nursery|after|driving|cdl) |\b(?:pre|after)-)\bschools?\b|\b(?:manufactur\w*|factor(?:y|ies)|makers?|brands?|suppl(?:y|ies)|equipment|kits?|box(?:es)?|subscriptions?|wholesal\w*|distribut\w*|importers?|exporters?|apps?|software|saas|platform|marketing|advertising|seo|photograph\w*|videograph\w*|recruit\w* for|consult\w* for|repairs? for|cleaning for|janitorial|accounting for|insurance for|law firm for|staffing for|school of|academy|academies|courses?|classes|training (?:center|school|program|academy)|bootcamp|podcast|magazine|blog|youtube|tiktok)\b|工厂|批发|经销|软件|培训/i;
@@ -53,7 +53,11 @@ export function tradesOf(what: string): TradeKey[] {
   if (NOT_TRADE.test(raw) || NOT_TRADE.test(fr) || NOT_TRADE_ABROAD.test(fr) || NOT_TRADE_ABROAD.test(lr)) return [];
   // the trade a firm serves isn't its own: "Pharmacy consulting", "Hotel cleaning service" (servedOut)
   const w = servedOut(raw), f = fold(w), lower = strip(w);
-  const names = (t: (typeof TRADES)[number]) => t.re.test(w) || t.re.test(f) || !!ABROAD[t.key]?.test(f) || !!ABROAD[t.key]?.test(lower);
+  // and a firm named for its trade after a name of its own, read on the whole line, where servedOut takes the name for
+  // a client ("Smith Insurance", "Bay Area Staffing"); never after a business it could serve ("Restaurant
+  // construction", "Hotel security": served.ts CLIENT), whose words stay as they read
+  const byNames = namedTrades(raw), byName = (t: (typeof TRADES)[number]) => byNames.includes(t.key);
+  const names = (t: (typeof TRADES)[number]) => t.re.test(w) || t.re.test(f) || !!ABROAD[t.key]?.test(f) || !!ABROAD[t.key]?.test(lower) || byName(t);
   // a trade's own not reads the whole line, the words servedOut took off included: "Jewelry appraisal" is no real estate
   // appraiser, "Payroll tax services" no tax preparer, though "jewelry" and "payroll" name whom a firm serves
   // (but not the business a trade names first as its client: the "store" in "Liquor store plumber" names no plumbing
@@ -73,6 +77,13 @@ export function tradesOf(what: string): TradeKey[] {
   const own = keys.includes("vet") ? keys.filter(k => k !== "clinic") : keys;
   return own.includes("realEstate") ? own.filter(k => k !== "propertyManager")
     : own.includes("propertyManager") ? own.filter(k => k !== "lodging") : own;
+}
+
+/** The trades a firm's own name ends in ("Smith Insurance", "Bay Area Staffing", "Lone Star Dental, PLLC"), read on the
+ *  whole line; none after a business the firm could serve ("Restaurant construction", "Hotel security"). */
+export function namedTrades(what: string): TradeKey[] {
+  const raw = (what || "").trim(), fr = fold(raw);
+  return !raw || startsWithClient(raw) ? [] : TRADES.filter(t => !!t.named && (t.named.test(raw) || t.named.test(fr))).map(t => t.key);
 }
 
 /** The needs a line's trades set: one each (src/forms/registry.ts Needs). */

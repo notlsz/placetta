@@ -490,6 +490,19 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: firms named for their trade after a name of their own
+
+Run for 46 trade and service words after 7 names ("Smith Electric", "Lone Star Dental", "Garcia & Sons Insurance",
+"Bay Area Staffing", "Golden Gate Yoga", "ABC Law Group") in Houston, Sacramento, Chicago and Brooklyn (1,288 lines),
+each against its plain twin ("Electrician", "Dental office") for the account, the kind, the licence and the sales tax
+permit, and for 97 words after 5 names in 3 places (1,455 lines). 1,092 of the 1,288 started no account and 112 took a
+shop's kind with no licence step; now 1,288 plan as their twin, 26 lines whose trade word names another thing ("Hotel
+security", "Social security", "Smith Electric Supply", "Upcoming events") read as before, and of the 7,080 probe lines
+only "Kavanagh Insurance" moved (it now starts, in all 40 places). In the wider run 690 of 1,455 started none; now 225
+do. Not fixed: a name before Auto, Motors, Pools, Fence, Tire, Transmission, Music, Media, Solutions, Technologies,
+Trading, Supply, Wholesale, Learning or Windows; a trucking firm gets a sales tax permit and no USDOT step, as
+"Trucking company" does; "Restaurant construction" is a restaurant on the SS-4, as before.
+
 ### 2026-12-10: food words inside other words and place names
 
 Run for 81 businesses that serve no food, named for their town or district (Sacramento, Kitchener, Hell's Kitchen,

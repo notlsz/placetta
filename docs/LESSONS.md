@@ -8786,6 +8786,48 @@ names alone).
   names Placetta knows, before it ships.
 - A business's name is not what it sells: a word in the name of its town or district is read as the place.
 
+## 2026-12-10: "Smith Electric in Houston, TX" started no account
+
+**What happened.** A firm named for its trade after a name of its own was read as no business, or as a shop. The bug
+hunt ran 46 trade and service words after 7 names ("Smith", "Bay Area", "Lone Star", "Garcia & Sons", "Golden Gate",
+"Nguyen", "ABC") in Houston, Sacramento, Chicago and Brooklyn, 1,288 lines, each against its plain twin ("Smith
+Electric" against "Electrician", "Lone Star Dental" against "Dental office"). 1,092 started no account: "Smith
+Electric", "Lone Star Dental", "Garcia & Sons Insurance", "Bay Area Staffing", "Golden Gate Yoga", "Smith Law Group".
+112 more went on the SS-4 as a shop with no licence step: "Smith Electric LLC", "Smith Construction Co", "Smith Security
+Inc", "Smith Remodeling". Only 84 planned as their twin did. "Smith Insurance", "Smith Staffing" and "Smith Law Group"
+would also have taken California's seller's permit, which an insurance agency, a staffing agency and a law firm don't.
+
+**Why.** Each trade was read by its own name ("electrician", "dentist", "insurance agency", "staffing agency"), not by
+the shorter word a firm's name ends in ("Electric", "Dental", "Insurance", "Staffing"). The words that make a line a
+business after a name (`MORE_HEAD`) held only a few kinds. And `servedOut` took the name before "Insurance" or
+"Staffing" for a client, as it rightly does in "Restaurant insurance".
+
+**The fix.** A trade can carry `named`: its word as the end of a firm's own name, after a name and before a legal form
+or "Group" (`src/forms/tradeData.ts` firmNamed), for contractors, security firms, clinics, staffing and insurance
+agencies. `tradesOf` reads it on the whole line (`namedTrades`), never after a business the firm could serve
+("Restaurant construction", "Hotel security": `startsWithClient`), and never for a word that names another thing
+("Social security", "Health insurance", "Smith Electric Supply"). `MORE_HEAD` reads hardware, events, jewelers,
+trucking, logistics, freight, tires, yoga, dance, martial arts, law group, accounting, signs, glass, cabinets and
+garage doors after a name, and `NOT_A_BUSINESS` keeps "Upcoming events", "Warning signs", "Broken glass" and "Flat
+tires" out. The service kinds read "Smith Yoga", "Smith Dance" and "Smith Events" as a fitness studio, lessons and an
+event planner. `servicesOnly` reads a firm named for insurance or staffing, and a law group. Measured: 1,288 of 1,288
+plan as their twin, the 26 lines that name another thing read as before, and of the 7,080 probe lines only the 40
+"Kavanagh Insurance" lines moved: each now starts as an insurance agency.
+
+**Not fixed.** A name before Auto, Motors, Pools, Fence, Tire, Transmission, Music, Media, Solutions, Technologies,
+Trading, Supply, Wholesale, Learning or Windows still starts no account (225 of 1,455 lines in a wider run), since each
+word alone could be many trades. A trucking firm is planned as a shop, with a sales tax permit and no USDOT number step,
+as "Trucking company" is. "Restaurant construction" goes on the SS-4 as a restaurant, as it did before.
+
+**The guard.** `test:lessons` "named firms: a firm named for its trade after a name of its own ..." (276 lines: 46
+words after 3 names in Houston and Sacramento, 258 failing on the code as it was) and "named firms: a trade word after
+a business a firm could serve or a word that makes it another thing ..." (26 lines).
+
+**Rules.**
+- A trade is read by the word a firm's name ends in, not only by the trade's own name: every trade's words are run as
+  "<Name> <word>" against the plain twin before they ship, for the account, the kind, the licence and the sales tax.
+- A firm's own name before its trade word is no client; a business it could serve before that word still is.
+
 ## 2026-12-10: "Immigration lawyer in Chicago, IL" started no account
 
 **What happened.** A one-person practice is named by its profession and its field: "Math tutor", "Spanish translator",
