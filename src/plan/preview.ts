@@ -12,7 +12,7 @@ import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, FISH_STORES,
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
-import { sectorNeeds } from "../forms/sectors";
+import { sectorNeeds, alcoholMaker, notAMaker } from "../forms/sectors";
 import { TRADES } from "../forms/trades";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
 import { FOOD_PERMITTER, MUNICIPAL_BUILDING, proofCurrent, whoToAsk, type Src } from "./ask";
@@ -228,6 +228,9 @@ const FL_HR = B("Florida DBPR, Division of Hotels and Restaurants", "佛罗里�
 export const GENERIC_SOURCES = [SRC_DOL, SRC_SBA, SRC_CA_PLAN, SRC_CA_LOCAL, SRC_LAC_BUILDING, SRC_TX_MFV, SRC_FL_MOBILE, SRC_FL_EVENT];
 // the state's own pages on food made in a home kitchen (read Dec 9): Texas DSHS's cottage food page, and CDPH's, which
 // sends each cottage food operation to its local environmental health department
+// TTB's list of the applications Permits Online takes for a new business, by kind: "Brewery - Brewpub", "Bonded Winery –
+// Full Operations", "Distilled Spirits Plant" (read 2026-12-10)
+const SRC_TTB_PRODUCERS = { label: "ttb.gov", url: "https://www.ttb.gov/online-services/ponl/ponl-help/preview-applications-for-new-permits-registrations-and-notices" };
 const SRC_TX_COTTAGE = { label: "dshs.texas.gov", url: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/texas-cottage-food-production" };
 /** A home business's own permit, where the city's page names one (read 2026-12-09). Each takes the place of the
  *  commercial space's occupancy, use or zoning step the plan leaves out for a business run from home (HOME_LEFT_OUT). */
@@ -308,7 +311,9 @@ const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-fr
  *  still pours. */
 const DRINKWARE = /\b(?:wine|beer|cocktail|bar|whiske?y|liquor|spirits?|sake|taproom|saloon|pub|brewery)\s+(?:racks?|glass(?:es|ware)?|stemware|shakers?|stools?|cabinets?|carts?|furniture|tables?|signs?|openers?|fridges?|chillers?|decanters?|aerators?|labels?|accessories|tours?)\b|\b(?:wine|beer|cider|mead)[- ]?(?:making|brewing) (?:kits?|suppl(?:y|ies)|equipment)\b|\b(?:cocktail|bar|taproom|saloon|pub|brewery) (?:suppl(?:y|ies)|equipment|tools)\b|\bhome ?brew(?:ing)? (?:suppl(?:y|ies)|shops?|stores?|equipment|kits?)\b/gi;
 // a firm that serves a bar or a brewery pours nothing itself: "Bar accounting", "Brewery law firm" (ownWords)
-export const sellsAlcohol = (what: string) => { const t = ownWords(what).replace(DRINKWARE, " "); return ALCOHOL.test(t) && !NO_ALCOHOL.test(t); };
+// and a kombucha, root beer or coffee brewery brews no alcohol (notAMaker, src/forms/sectors.ts): until 2026-12-10 each got
+// Texas's alcohol permit and TTB's dealer registration
+export const sellsAlcohol = (what: string) => { const t = notAMaker(ownWords(what).replace(DRINKWARE, " ").toLowerCase()); return ALCOHOL.test(t) && !NO_ALCOHOL.test(t); };
 /** What it is says it sells food or drink from a vehicle or cart: "food truck", "taco truck", "coffee cart", "餐车". Until
  *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building; and
  *  the meals a truck is named for (EATS, src/forms/registry.ts): a burrito, birria or halal truck or cart got no food step. */
@@ -610,7 +615,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // sells a professional service and no goods: no seller's permit for goods, and no product steps (SERVICES_ONLY)
   const services = !food && !mobile && servicesOnly(what);
   const employees = o.employees ?? true, buildout = o.buildout ?? !(mobile || stall || fromHome);
-  const alcohol = o.alcohol ?? sellsAlcohol(what);
+  // a maker of alcohol sells what it makes (alcoholMaker): until 2026-12-10 a distillery or a winery sold none on its plan
+  const maker = alcoholMaker(what);
+  const alcohol = o.alcohol ?? (sellsAlcohol(what) || !!maker.makesAlcohol);
   // a furniture brand: wood goods, upholstered furniture and clothing storage units, read from what it is (src/forms/furniture.ts)
   // the company: none yet, it's formed here; one formed in another state or abroad registers here instead
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
@@ -796,13 +803,28 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
           : B("Food made in your own home kitchen and sold falls under your state's home food rules (a cottage food law, where it has one): they list what you may make and how you may sell it, and whether you register, need a permit or neither. Odelia confirms them for your address, and whether your city asks for a home occupation permit.", "在自家厨房制作并出售的食品适用州的家庭食品规定（如有，即家庭厨房食品法）：规定列明可制作的食品和销售方式，以及须登记、须取得许可还是均不需要。Odelia 会按您的地址核实，并确认所在城市是否要求居家经营许可。"),
       }, today) });
     }
-    if (alcohol && !forms.some(f => f.needs?.alcohol && f.level !== "federal")) {
+    // a maker of alcohol (alcoholMaker) holds its state's licence for a maker, which no bar's, restaurant's or store's
+    // licence in the library is (MAKERS_LEFT_OUT), and a city's own alcohol step (Los Angeles's conditional use permit)
+    // doesn't take its place: until 2026-12-10 a distillery in Austin had no state alcohol step at all
+    const makes = !!needs.makesAlcohol;
+    // and a state's training for the staff who pour (ca-abc-rbs, which needs employees) licenses no one, so a brewery in
+    // Los Angeles or San Francisco keeps its maker's row beside it
+    if (alcohol && !forms.some(f => f.needs?.alcohol && f.level !== "federal" && (!makes || f.level === "state" && !f.needs.employees))) {
       const ag = (code && ALCOHOL_AGENCY[code]) ?? [`the ${stEn} alcoholic beverage control agency`, `${stZh}酒类管理机构`];
       rows.push({ order: 71, f: null, a: generic({
-        id: "alcohol", level: "state", name: B(`${stEn} alcohol license`, `${stZh}酒类执照`), ask: B(ag[0], ag[1]), agency: B(ag[0].replace(/^the /, ""), ag[1]), source: SRC_SBA,
-        plain: B("Selling beer, wine or spirits takes a license, often from both the state and the city or county. Odelia confirms the agency and the license type for your place.", "销售啤酒、葡萄酒或烈酒须取得执照，通常须同时取得州和市或县的批准。Odelia 会核实您所在地的机构和执照类型。"),
+        id: "alcohol", level: "state", name: makes ? B(`${stEn} alcohol manufacturer's license`, `${stZh}酒类生产执照`) : B(`${stEn} alcohol license`, `${stZh}酒类执照`),
+        ask: B(ag[0], ag[1]), agency: B(ag[0].replace(/^the /, ""), ag[1]), source: SRC_SBA,
+        plain: makes ? B("Making beer, wine or spirits takes the state's license for a maker (a brewery, winery or distillery license, or a brewpub's own), which is not a bar's or a store's. Many states let a maker pour or sell what it makes where it makes it, and some need a separate retail license for that. Odelia confirms the license type for your place.", "酿造啤酒、葡萄酒或烈酒须取得州政府为生产者颁发的执照（啤酒厂、葡萄酒厂或蒸馏酒厂执照，或自酿酒吧的专门执照），与酒吧或商店的执照不同。许多州允许生产者在生产地供应或销售自产酒类，有些州则须另办零售执照。Odelia 会核实您适用的执照类型。") : B("Selling beer, wine or spirits takes a license, often from both the state and the city or county. Odelia confirms the agency and the license type for your place.", "销售啤酒、葡萄酒或烈酒须取得执照，通常须同时取得州和市或县的批准。Odelia 会核实您所在地的机构和执照类型。"),
       }, today) });
     }
+    // a maker whose words don't say what it makes (酿酒厂, 酒厂, "liquor producer"): TTB's approval is one of three, by
+    // what it makes, so the row names all three and abstains (the three, each with TTB's own sentence, are in
+    // src/forms/us-gaps.ts)
+    if (makes && !needs.brews && !needs.makesWine && !needs.distills) rows.push({ order: 33, f: null, a: generic({
+      id: "ttb-producer", level: "federal", name: B("TTB approval to make alcohol: a Brewer's Notice, a bonded winery or a distilled spirits plant", "TTB 酒类生产批准：啤酒厂通知、保税葡萄酒厂或蒸馏酒厂"),
+      ask: B("the Alcohol and Tobacco Tax and Trade Bureau (TTB)", "美国酒类与烟草税务贸易局（TTB）"), agency: B("Alcohol and Tobacco Tax and Trade Bureau (TTB)", "美国酒类与烟草税务贸易局（TTB）"), source: SRC_TTB_PRODUCERS,
+      plain: B("Before making beer, wine or spirits for sale, a producer gets TTB's approval for what it makes, through Permits Online: a Brewer's Notice for beer or sake, a bonded winery for wine, cider or mead, a distilled spirits plant for spirits. TTB charges no fee for it. Odelia confirms which one from what you make.", "在生产销售用的啤酒、葡萄酒或烈酒之前，生产者须通过 Permits Online 就所产酒类取得 TTB 的批准：啤酒或清酒为啤酒厂通知，葡萄酒、苹果酒或蜂蜜酒为保税葡萄酒厂，烈酒为蒸馏酒厂。TTB 不收取费用。Odelia 会根据您生产的酒类核实应办哪一项。"),
+    }, today) });
     // a store that sells cigarettes, other tobacco or vapes: most states license each location (src/forms/sectors.ts names
     // Texas, California, New York, Illinois, Florida and Washington from their own pages); elsewhere the row names who to
     // ask rather than leave the main licence out (Dec 9: a smoke shop or a vape shop got no tobacco licence anywhere)

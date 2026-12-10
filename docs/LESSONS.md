@@ -8582,6 +8582,39 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Distillery in Brooklyn, NY" got no alcohol step at all
+
+**What happened.** The bug hunt went on to businesses that make alcohol: 23 words for a brewery, a winery, a cidery, a
+meadery or a distillery (English, Spanish, German, Italian) and 18 in Chinese, in 10 cities, 392 lines. All 392 were
+wrong. 60 started no account ("Craft spirits producer", "Microcervecería", "Brauerei"); a distillery or a winery got no
+alcohol step at all; a brewery got only TTB's dealer registration, which is a store's and a bar's, and in Texas a bar's
+TABC permit, in New York a restaurant's wine licence and a community board notice; none got TTB's approval to make what
+it makes, and 322 went on the SS-4 as a store or a bar. A kombucha or root beer brewery got TABC's permit and the dealer
+registration.
+
+**Why.** The plan read alcohol only as something sold (sellsAlcohol: beer, wine, a bar, a liquor store), and the library
+held a seller's licences only. A maker was a seller with a word the alcohol test happened to match ("brewery" holds no
+"beer"; "distillery" and "winery" hold nothing it reads), and a "Kombucha brewery" matched "brewery".
+
+**The fix.** alcoholMaker (src/forms/sectors.ts) reads what a business makes: beer (sake too: 27 CFR 25.11), wine (cider
+and mead too, as TTB regulates them), spirits, or alcohol it doesn't name (酿酒厂), and NOT_A_MAKER reads out kombucha,
+root beer, lavender or soy sauce, a firm that serves makers and a district named for them. A maker gets TTB's own
+approval for what it makes (ttb-brewer, ttb-winery, ttb-dsp, src/forms/us-gaps.ts, each quoted from TTB's page and read
+on 2026-12-10, no federal fee; or a row that asks TTB when the words don't say which), the state's maker's licence row
+in place of a bar's, restaurant's or store's (MAKERS_LEFT_OUT, src/forms/registry.ts), and no dealer registration,
+because TTB's dealer page says the producer's application "will automatically register you as a dealer at that
+location". Its SS-4 kind is Manufacturing with 312120, 312130 or 312140 (a brewpub, a taproom, a tasting room or a
+restaurant keeps its kind), and its words start an account. Measured: of the 392 lines, 0 are wrong; of 15 non-makers
+(kombucha, lavender oil, brewery equipment, a winery consultant, 酱油酿造厂), 3 got an alcohol step before and none now.
+
+**Rules.**
+- A licence the library holds for one side of a trade (selling) is checked against the other side (making, importing):
+  "needs alcohol" isn't one thing, and a maker gets a maker's approval, not a seller's licence that doesn't cover it.
+- A step that makes another step unnecessary says so on the agency's own page; quote that page and drop the other step,
+  rather than leaving both.
+- A word that names a trade is checked against what it is made of: "Kombucha brewery" and "Lavender distillery" make no
+  alcohol.
+
 ## 2026-12-10: "在纽约开一家宵夜店" got a liquor licence
 
 **What happened.** The bug hunt went on to a second batch of Chinese food words: 115 dishes and eating places (小笼包, 肉夹馍,

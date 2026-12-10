@@ -57,6 +57,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   wood?: boolean; upholstered?: boolean; clothingStorage?: boolean;
   bedding?: boolean; cleaning?: boolean; antimicrobial?: boolean; meat?: boolean; canned?: boolean;   // what it makes, imports or sells (src/forms/states/products.ts)
   salon?: boolean; autoRepair?: boolean; devices?: boolean; manufactures?: boolean; office?: boolean;   // the landing page's sectors (src/forms/sectors.ts)
+  makesAlcohol?: boolean; brews?: boolean; makesWine?: boolean; distills?: boolean;   // makes alcohol for sale (a brewery, a winery, a cidery, a distillery, a 酿酒厂: alcoholMaker, src/forms/sectors.ts): TTB's producer approval for what it makes (src/forms/us-gaps.ts), which also registers it as a dealer, and the state's licence for a maker in place of a bar's or a store's (MAKERS_LEFT_OUT)
   tobacco?: boolean; vapes?: boolean;   // sells cigarettes, cigars or other tobacco (a smoke shop, a cigar lounge, a hookah lounge), or e-cigarettes and vapor products (a vape shop): the state's tobacco or vapor retailer licence (src/forms/sectors.ts)
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
@@ -927,6 +928,15 @@ for (const f of FORMS) if (UNTAXED_BY_SERVICE[f.id]) f.unless = [...new Set([...
 export const SOLO_STATES = new Set(["AL", "CO", "FL", "IL", "MA", "MD", "MS", "SC"]);
 export const SOLO_LEFT_OUT = new Set(["al-tax", "co-tax", "fl-dor", "il-tax", "ma-tax", "md-cra", "ms-dor-tax", "sc-dor-retail"]);
 for (const f of FORMS) if (SOLO_LEFT_OUT.has(f.id)) f.unless = [...new Set([...(f.unless ?? []), "soloUntaxed" as const])];
+/** The licences and notices for selling alcohol at retail, which a maker's plan leaves out (alcoholMaker,
+ *  src/forms/sectors.ts): a bar's, a restaurant's or a store's state licence, and New York's community board notice,
+ *  which "an on-premises license applicant" gives. Its state licenses it as a maker (the plan's own row names the agency
+ *  and says a separate retail licence may be needed to pour or sell there), and TTB's dealer registration comes with
+ *  its producer approval: TTB's dealer page says the brewer's notice or the winery's or plant's application "will
+ *  automatically register you as a dealer at that location" (read 2026-12-10). Until 2026-12-10 a New York sake brewery
+ *  was told to apply for a restaurant wine licence, and a brewery anywhere to register as a dealer on its own. */
+export const MAKERS_LEFT_OUT = new Set(["ttb-dealer", "nyc-cb-notice", "ny-sla-rw", "ca-abc", "ga-alcohol", "tx-tabc", "va-abc", "wa-lcb", "nj-abc", "ma-alcohol", "pa-plcb", "fl-abt", "ut-alcohol"]);
+for (const f of FORMS) if (MAKERS_LEFT_OUT.has(f.id)) f.unless = [...new Set([...(f.unless ?? []), "makesAlcohol" as const])];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
 {

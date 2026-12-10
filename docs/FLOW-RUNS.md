@@ -416,6 +416,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: makers of alcohol
+
+Run for businesses that make alcohol: 23 words for a brewery, a winery, a cidery, a meadery or a distillery (English,
+Spanish, German, Italian) and 18 in Chinese, in 10 cities (392 lines), read for the account, TTB's step, the state's
+step, the seller's licences and the SS-4's kind; 15 non-makers (kombucha, root beer, lavender oil, brewery equipment, a
+winery consultant, 酱油酿造厂); and 6 sellers as controls. All 392 were wrong: 60 started no account, none got TTB's approval
+to make what it makes, 143 got a bar's, restaurant's or store's licence or the dealer registration, 322 were a store or
+a bar on the SS-4; 3 non-makers got an alcohol step. Now a maker gets TTB's Brewer's Notice, bonded winery or distilled
+spirits plant (quoted from TTB's pages, read with WebFetch: the shell can't reach ttb.gov), the state's maker's licence
+row and a Manufacturing kind with its NAICS code. Measured: 0 of 392 wrong, 0 of 15 non-makers pour, controls as before.
+Not fixed: the three TTB approvals have no filing route yet (team only in docs/FILING_COVERAGE.md); a brewery's first
+screen chip is Restaurant, so a brewery with no taproom still gets the city's food steps, and "Brewery equipment
+supplier" or "Brewery District apartments" a food licence; "Mezcalería" (a mezcal bar) starts no account.
+
 ### 2026-12-10: Chinese dishes, a second batch
 
 Run for 115 more Chinese food words (dishes, cuisines, sweets, bakeries: 小笼包, 肉夹馍, 牛肉面, 日料, 自助餐, 宵夜, 酸菜鱼, 蛋挞, 鸡蛋仔) in

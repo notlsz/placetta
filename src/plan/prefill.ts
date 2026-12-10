@@ -22,7 +22,7 @@ import { preflight } from "../smart";
 import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
 import { simp } from "../zhFold";
-import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, careFold, sectorNeeds, smokes } from "../forms/sectors";
+import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, alcoholMaker, careFold, sectorNeeds, smokes } from "../forms/sectors";
 import { tradesOf, type TradeKey } from "../forms/trades";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
@@ -127,6 +127,25 @@ const plantKind = (what: string, listed: Kind | undefined): Kind => {
     ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), irs: "Manufacturing", food: false, prepares: false };
 };
 const FOOD_WHOLESALE_KIND: Kind = { key: "foodwholesale", activity: "Food wholesale", sells: "Food sold to stores and restaurants", irs: "Wholesale-other", food: true, prepares: false };
+// a maker of alcohol (alcoholMaker, src/forms/sectors.ts): Manufacturing on the IRS's line 16, with the NAICS code of what
+// it makes by its 2022 title (https://www.census.gov/naics/reference_files_tools/2022_NAICS_Manual.pdf, read 2026-12-10:
+// 312120 Breweries, 312130 Wineries, 312140 Distilleries; the index puts "Cider, alcoholic, manufacturing" under 312130,
+// and TTB regulates mead as wine), and no code where the words don't say what it makes (酿酒厂). A maker that names a
+// bar, a taproom, a tasting room or a restaurant keeps that kind ("Brewery and taproom", a brewpub). Until 2026-12-10 a
+// brewery, a winery or a distillery went on the SS-4 as a retail store, and a cidery or a meadery as a bar
+const MAKER_KINDS: Record<"brews" | "makesWine" | "distills", Kind> = {
+  brews: { key: "brewery", activity: "Brewery", sells: "Beer", naics: ["312120", "Breweries"], irs: "Manufacturing", food: false, prepares: false },
+  makesWine: { key: "winery", activity: "Winery", sells: "Wine", naics: ["312130", "Wineries"], irs: "Manufacturing", food: false, prepares: false },
+  distills: { key: "distillery", activity: "Distillery", sells: "Distilled spirits", naics: ["312140", "Distilleries"], irs: "Manufacturing", food: false, prepares: false },
+};
+const ALCOHOL_MAKER_KIND: Kind = { key: "alcoholmaker", activity: "Alcoholic beverage manufacturing", sells: "Alcoholic beverages", irs: "Manufacturing", food: false, prepares: false };
+const POURS_HERE = /\b(?:brew ?pubs?|tap ?rooms?|tap ?houses?|tasting rooms?|bars?|pubs?|gastropubs?|taverns?|beer (?:gardens?|halls?)|biergartens?|restaurants?|eatery|kitchens?|bistros?|grills?|caf[eé]s?|lounges?)\b|酒吧|酒馆|餐厅|饭店|餐馆|居酒屋|ブルーパブ|레스토랑|(?<![가-힣])펍(?![가-힣])/;
+const makerKind = (what: string): Kind | undefined => {
+  const m = alcoholMaker(what);
+  if (!m.makesAlcohol || POURS_HERE.test(careFold(what))) return undefined;
+  const which = (["brews", "makesWine", "distills"] as const).filter(x => m[x]);
+  return which.length === 1 ? MAKER_KINDS[which[0]] : ALCOHOL_MAKER_KIND;
+};
 // a shop that sells tobacco or vapes (smokes, src/forms/sectors.ts): NAICS 459991 (until 2026-12-09 a smoke shop or a
 // vape shop went on the forms as a retail store with no code); a lounge or bar that serves them, and a 烟酒店 that sells
 // liquor too, keep their own kind
@@ -350,8 +369,8 @@ export function kindOf(line: string): Kind {
   // a factory takes the place of the store its goods would sell in ("Furniture factory" makes furniture, it sells none to
   // the people who use it), on the plan's own path
   const plant = !food && segmentOf(what) === "warehouse" && sectorNeeds(what).manufactures;
-  const k0 = trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND : plant ? plantKind(what, listed)
-    : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL;
+  const k0 = makerKind(what) ?? (trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
+    : plant ? plantKind(what, listed) : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL);
   const k = sm.tobacco ? { ...k0, tobacco: true } : k0;
   // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise
   const own = what.trim().replace(/\s+/g, " ");

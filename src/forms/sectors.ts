@@ -239,11 +239,58 @@ export function smokes(what: string): { tobacco: boolean; vapes: boolean } {
   return { tobacco: TOBACCO.test(noVapes) || TOBACCO_ABROAD.test(noVapes), vapes: VAPES.test(t) || VAPES_ABROAD.test(t) };
 }
 
+/** A maker of alcohol, by what it makes, read on careFold: TTB's producer approval is a Brewer's Notice for beer, a bonded
+ *  winery for wine, a distilled spirits plant for spirits (src/forms/us-gaps.ts). Beer includes saké (27 CFR 25.11:
+ *  "other similar fermented beverages (including saké and similar products)"), so a sake brewery, a 酒蔵 or a 清酒厂
+ *  brews; cider and mead are wine (TTB's cider FAQ: "you must first establish winery premises"; its mead fact sheet:
+ *  "mead is regulated as wine and must be made at a qualified wine premises"), so a cidery and a meadery make wine. A
+ *  maker whose words don't say which (酿酒厂, 酒厂, 양조장, "liquor producer") makes alcohol all the same. Until
+ *  2026-12-10 a distillery or a winery got no alcohol step at all and a brewery only a store's dealer registration. */
+const BREWS = new RegExp([
+  String.raw`(?:\b|micro|nano)brewer(?:y|ies)\b|\bbrew ?pubs?\b|\bbrewing (?:co\b|company|companies|works|project)|\bbeer (?:makers?|producers?)\b`,
+  String.raw`|\bsake (?:makers?|producers?|kura)\b|\bmicro-?cervecer(?:ia|ias)\b|\bcervecer(?:ia|ias) artesanal(?:es)?\b|\bmicrobrasseries?\b|\bbrauerei(?:en)?\b|\bbirrifici?o?\b`,
+  String.raw`|\bbrouwerij(?:en)?\b|\bbryggeri(?:er|et)?\b|\bpanimo\w*|\bbrowar\w*|\bcervejaria artesanal\b|\bmicrocervejarias?\b`,
+  String.raw`|啤酒[厂廠坊]|精[酿釀](?:啤酒)?(?:[厂廠坊]|工坊)|清酒[厂廠坊]|酒蔵|蔵元|ビール(?:工房|醸造所|工場)|ブル[ワュ]ワリー|地ビール|브루어리|맥주 ?양조장`,
+].join(""));
+const MAKES_WINE = new RegExp([
+  String.raw`\bwiner(?:y|ies)\b|\bwine ?makers?\b|\bwinemaking\b(?! (?:kits?|suppl\w*|equipment|classes?|courses?|lessons?))|\bvintners?\b|\bcider(?:y|ies)\b|\bmeader(?:y|ies)\b`,
+  String.raw`|\b(?:hard cider|mead|fruit wine) (?:makers?|producers?|compan(?:y|ies))\b|\bvinicolas?\b|\bweingut\w*|\bweinguter\b|\bwinzer\w*|\bkellerei(?:en)?\b|\bdomaine viticole\b`,
+  String.raw`|\bazienda vinicola\b|\bcidrer(?:ie|ia)s?\b|\bwijnmakerij(?:en)?\b`,
+  String.raw`|葡萄酒[厂廠庄莊坊]|酒[庄莊]|果酒[厂廠坊]|苹果酒[厂廠坊]|蜂蜜酒[厂廠坊]|ワイナリー|와이너리`,
+].join(""));
+const DISTILLS = new RegExp([
+  String.raw`\bdistiller(?:y|ies|s)\b|\bdistilling (?:co\b|company|companies|works)|\b(?:craft )?spirits (?:makers?|producers?|manufactur\w*)\b|\bmoonshine (?:makers?|producers?)\b`,
+  String.raw`|\bdestiler(?:ia|ias)\b|\bdistilleri[ae]\b|\bdestilarias?\b|\bbrennerei(?:en)?\b|\bdestillerie(?:n)?\b|\bdestilleri(?:er|et)?\b`,
+  String.raw`|白酒[厂廠坊]|蒸[馏餾](?:酒)?[厂廠]|烧酒[厂廠坊]|燒酒[厂廠坊]|威士忌(?:酒)?[厂廠]|金酒[厂廠]|朗姆酒[厂廠]|伏特加(?:酒)?[厂廠]|蒸留所|焼酎(?:蔵|工場)|증류소`,
+].join(""));
+const MAKES_ALCOHOL = /\b(?:liquor|alcohol|alcoholic beverages?|beverage alcohol) (?:makers?|producers?|manufactur\w*)\b|[酿釀]酒(?:[厂廠坊]|作坊|工坊|公司)|酒[厂廠]|[黄黃]酒[厂廠坊]|米酒[厂廠坊]|양조장/;
+/** Words that name a maker without being one: what it makes is no alcohol (kombucha, root beer, coffee, distilled water,
+ *  lavender oil, soy sauce), it serves a maker (its equipment, supplies, tours, insurance), or it is a place named for
+ *  one (Toronto's Distillery District, Columbus's Brewery District, brewery lofts). Read out before the maker words. */
+const NOT_A_MAKER = new RegExp([
+  String.raw`\b(?:kombucha|root beer|ginger beer|birch beer|coffee|cold[- ]?brew|tea|soda|sodas|kvass|non-?alcoholic|alcohol-free|zero-proof|na|n\/a|0\.0%?) (?:micro|nano)?(?:brewer(?:y|ies)|brewing(?: co(?:mpany)?)?|brew ?pubs?)\b`,
+  String.raw`|\b(?:water|essential oils?|oils?|lavender|rose ?water|perfumes?|herbal|aromatics?|botanical oils?) distiller(?:y|ies)\b`,
+  String.raw`|\b(?:brewer(?:y|ies)|winer(?:y|ies)|distiller(?:y|ies)|cider(?:y|ies)|meader(?:y|ies)) (?:and (?:winery|brewery|distillery) )?(?:equipment|suppl(?:y|ies)|tools|tours?|consult\w*|services?|design|construction|software|cleaning|parts|tanks?|kits?|merch\w*|apparel|insurance|marketing|accounting|bookkeeping|law|district|row|lofts?|apartments?|blocks?|village|arts? district)\b`,
+  String.raw`|\b(?:home ?brew\w*|beer|wine|cider|mead)[- ]?(?:making|brewing) (?:kits?|suppl(?:y|ies)|equipment|shops?|stores?|classes?)\b`,
+  String.raw`|[酱醬]油|醋|味噌|醤油|酢`,
+].join(""), "g");
+/** What alcohol the words say a business makes: `brews`, `makesWine`, `distills`, and `makesAlcohol` with any of them or
+ *  when they don't say which. A firm that serves a maker ("Brewery law firm", servedOut) makes nothing itself. */
+export function alcoholMaker(what: string): Pick<Needs, "makesAlcohol" | "brews" | "makesWine" | "distills"> {
+  const t = careFold(servedOut(what || "")).replace(NOT_A_MAKER, " ");
+  const brews = BREWS.test(t), wine = MAKES_WINE.test(t), distills = DISTILLS.test(t);
+  if (!brews && !wine && !distills && !MAKES_ALCOHOL.test(t)) return {};
+  return { makesAlcohol: true, ...(brews ? { brews: true } : {}), ...(wine ? { makesWine: true } : {}), ...(distills ? { distills: true } : {}) };
+}
+/** A maker's words with what makes it no maker read out, for sellsAlcohol (src/plan/preview.ts): a kombucha or root beer
+ *  brewery pours no alcohol (until 2026-12-10 each got Texas's alcohol permit and TTB's dealer registration). */
+export const notAMaker = (text: string): string => text.replace(NOT_A_MAKER, " ");
+
 /** The sector needs the words of a business name: a nail salon is `salon`, an auto body shop `autoRepair`, a medical
     device importer `devices`, a factory `manufactures`, a tech office or game studio `office`. */
-export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices" | "tobacco" | "vapes" | TradeKey> {
+export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices" | "tobacco" | "vapes" | "makesAlcohol" | "brews" | "makesWine" | "distills" | TradeKey> {
   // the sector a firm serves isn't its own: "Nail salon consulting", "Auto repair shop accounting" (servedOut)
   const w = servedOut(what || ""), sm = smokes(w);
-  return { ...tradeNeeds(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(moneyShop(w) ? { moneyServices: true } : {}),
+  return { ...tradeNeeds(w), ...alcoholMaker(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(moneyShop(w) ? { moneyServices: true } : {}),
     ...(((MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w))) || factorySite(w)) && !FACTORY_STORE.test(careFold(w)) && !autoShop(w) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !careSalon(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

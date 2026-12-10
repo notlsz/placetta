@@ -16,7 +16,7 @@ import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/gua
 import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
-import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, formById, placesOf, segmentOf } from "../src/forms/registry";
+import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, MAKERS_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, formById, placesOf, segmentOf } from "../src/forms/registry";
 import { atHome, dealsInFood, eventStall, imports, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
 import { servedOut } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
@@ -2295,12 +2295,16 @@ forEvery("documents: an employer registration is about staff, the employer ident
     const code = kindOf(w).naics?.[0] ?? "";
     return (mobileFood(w) && segmentOf(w) === "restaurant" && code === "722330") || `${w}: ${mobileFood(w) ? "a vehicle" : "a building"}, ${segmentOf(w)}, NAICS ${code || "none"}`;
   });
-  // and a saloon, a taproom or a cidery sold no alcohol on the plan
-  forEvery("food words: a saloon, a taproom, a biergarten, a cidery or a meadery is a drinking place that sells alcohol; a hair saloon is neither", [
-    ["Saloon", true], ["Taproom", true], ["Tap room", true], ["Brewpub", true], ["Beer garden", true], ["Biergarten", true], ["Beer hall", true], ["Cider house", true], ["Cidery", true],
-    ["Meadery", true], ["Wine tasting room", true], ["Cocktail lounge", true], ["Hair saloon", false], ["Nail saloon", false], ["Taproom furniture maker", false]] as const, ([w, yes]) => {
+  // and a saloon, a taproom or a cidery sold no alcohol on the plan. A cidery and a meadery are where cider and mead are
+  // made ("a place where cider is made", Merriam-Webster; "a dedicated winery which is a producer of mead"), so since
+  // 2026-12-10 their SS-4 code is the wineries' (312130: the NAICS index puts "Cider, alcoholic, manufacturing" there)
+  // and they still sell alcohol (makers of alcohol, below)
+  forEvery("food words: a saloon, a taproom, a biergarten, a cidery or a meadery sells alcohol (a drinking place, or a maker with the wineries' code); a hair saloon is neither", [
+    ["Saloon", "722410"], ["Taproom", "722410"], ["Tap room", "722410"], ["Brewpub", "722410"], ["Beer garden", "722410"], ["Biergarten", "722410"], ["Beer hall", "722410"],
+    ["Cider house", "722410"], ["Cidery", "312130"], ["Meadery", "312130"], ["Wine tasting room", "722410"], ["Cocktail lounge", "722410"], ["Hair saloon", ""], ["Nail saloon", ""],
+    ["Taproom furniture maker", ""]] as const, ([w, want]) => {
     const seg = segmentOf(w), drinks = sellsAlcohol(w), code = kindOf(w).naics?.[0] ?? "";
-    return (yes ? seg === "restaurant" && drinks && code === "722410" && !!readStart(lineOf(w)) : seg !== "restaurant" && !drinks) ||
+    return (want ? seg === "restaurant" && drinks && code === want && !!readStart(lineOf(w)) : seg !== "restaurant" && !drinks) ||
       `${w}: ${seg}, ${drinks ? "sells alcohol" : "sells no alcohol"}, NAICS ${code || "none"}`;
   });
   // A wine rack, wine glass, cocktail shaker or homebrew supply store got a state alcohol license and an alcohol dealer
@@ -2477,6 +2481,54 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Makers of alcohol (bug hunt 2026-12-10, LESSONS ""Distillery in Brooklyn, NY" got no alcohol step at all"): a
+// distillery or a winery got no alcohol step, a brewery only a store's dealer registration (in Texas a bar's permit, in
+// New York a restaurant's wine licence and a community board notice), a kombucha or root beer brewery a liquor licence,
+// a maker's SS-4 said Retail, and "Craft spirits producer" or "Microcervecería" started no account.
+{
+  const MAKERS: [string, "brewer" | "winery" | "dsp" | "producer"][] = [["Brewery", "brewer"], ["Microbrewery", "brewer"], ["Nanobrewery", "brewer"],
+    ["Craft brewery", "brewer"], ["Brewing company", "brewer"], ["Sake brewery", "brewer"], ["Brewpub", "brewer"], ["Microcervecería", "brewer"],
+    ["Cervecería artesanal", "brewer"], ["Brauerei", "brewer"], ["Birrificio", "brewer"], ["Winery", "winery"], ["Urban winery", "winery"], ["Cidery", "winery"],
+    ["Meadery", "winery"], ["Hard cider company", "winery"], ["Weingut", "winery"], ["Distillery", "dsp"], ["Craft distillery", "dsp"], ["Distilling company", "dsp"],
+    ["Craft spirits producer", "dsp"], ["Destilería", "dsp"], ["Liquor producer", "producer"]];
+  const ZH_MAKERS: [string, "brewer" | "winery" | "dsp" | "producer"][] = [["啤酒厂", "brewer"], ["啤酒廠", "brewer"], ["精酿啤酒厂", "brewer"], ["精釀啤酒廠", "brewer"],
+    ["清酒厂", "brewer"], ["葡萄酒厂", "winery"], ["葡萄酒庄", "winery"], ["酒庄", "winery"], ["酒莊", "winery"], ["苹果酒厂", "winery"], ["白酒厂", "dsp"],
+    ["威士忌酒厂", "dsp"], ["蒸馏酒厂", "dsp"], ["蒸餾酒廠", "dsp"], ["酿酒厂", "producer"], ["釀酒廠", "producer"], ["黄酒厂", "producer"], ["米酒厂", "producer"]];
+  const CITIES: [string, string, string][] = [["Denver, CO", "", ""], ["Austin, TX", "奥斯汀", "奧斯汀"], ["Brooklyn, NY", "纽约", "紐約"], ["Los Angeles, CA", "洛杉矶", "洛杉磯"],
+    ["San Francisco, CA", "旧金山", "舊金山"], ["Seattle, WA", "西雅图", "西雅圖"], ["Atlanta, GA", "亚特兰大", "亞特蘭大"], ["Philadelphia, PA", "费城", "費城"],
+    ["Miami, FL", "迈阿密", "邁阿密"], ["Boston, MA", "波士顿", "波士頓"]];
+  const lines: [string, string][] = [...MAKERS.flatMap(([w, k]) => CITIES.map(([c]) => [`${w} in ${c}`, k] as [string, string])),
+    ...ZH_MAKERS.flatMap(([w, k]) => CITIES.filter(([, z]) => z).map(([, z, t]) => (/[廠莊釀餾]/.test(w) ? [`在${t}開一家${w}`, k] : [`在${z}开一家${w}`, k]) as [string, string]))];
+  const LEFT = new Set([...MAKERS_LEFT_OUT].map(i => "pv-" + i)), POURS_AT = /sla|abc|tabc|lcb|plcb|abt|ut-alcohol|ga-alcohol|ma-alcohol|ttb|cb-notice|liquor|alcohol/;
+  const plan = (s: { what: string; where: string }) => previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps;
+  forEvery("makers of alcohol: a brewery (sake too), a winery (cider and mead too) or a distillery, in any of 10 cities and English, Spanish, German, Italian or Chinese, gets TTB's approval for what it makes, never a bar's, restaurant's or store's licence or the dealer registration its approval already makes",
+    lines, ([l, k]) => { const s = readStart(l); if (!s) return `${l}: no account`;
+      const ids = plan(s).map(a => a.id), want = k === "producer" ? "pv-g-ttb-producer" : `pv-ttb-${k}`, left = ids.filter(i => LEFT.has(i));
+      return (ids.includes(want) && !left.length) || `${l}: ${ids.includes(want) ? "" : `no ${want} `}${left.join(" ")}`; });
+  forEvery("makers of alcohol: the state's step is a maker's licence (\"alcohol manufacturer's license\"), even beside a city's permit to sell (Los Angeles) or the state's training for pourers (California's RBS)",
+    lines, ([l]) => { const s = readStart(l); if (!s) return `${l}: no account`;
+      const g = plan(s).find(a => a.id === "pv-g-alcohol"); return (!!g && /manufacturer's license/.test(g.name.en) && /酒类生产执照/.test(g.name.zh)) || `${l}: ${g ? g.name.en : "no state row"}`; });
+  forEvery("makers of alcohol: the SS-4 says Manufacturing with the maker's own NAICS code (312120 breweries, 312130 wineries with cider and mead, 312140 distilleries; none where the words don't say which), unless the words name a bar, taproom, tasting room or restaurant",
+    [["Brewery", "312120"], ["Microbrewery", "312120"], ["Sake brewery", "312120"], ["Brauerei", "312120"], ["啤酒厂", "312120"], ["精釀啤酒廠", "312120"], ["Winery", "312130"],
+      ["Cidery", "312130"], ["Meadery", "312130"], ["葡萄酒庄", "312130"], ["Distillery", "312140"], ["Craft distillery", "312140"], ["白酒厂", "312140"], ["酿酒厂", ""],
+      ["Brewery and distillery", ""], ["Liquor producer", ""], ["Brewpub", "bar"], ["Brewery and taproom", "bar"], ["Winery and tasting room", "bar"],
+      ["Distillery and cocktail bar", "bar"], ["Brewery with a restaurant", "restaurant"], ["精酿酒吧", "bar"]] as const, ([w, want]) => {
+      const k = kindOf(w); return (/^\d*$/.test(want) ? k.irs === "Manufacturing" && (k.naics?.[0] ?? "") === want : k.key === want) || `${w}: ${k.key} ${k.irs} ${k.naics?.[0] ?? ""}`; });
+  forEvery("makers of alcohol: a brew or a still that makes no alcohol, or a business that serves makers or is named for a district of them, pours nothing and needs nothing from TTB",
+    ["Kombucha brewery in Austin, TX", "Root beer brewery in Austin, TX", "Coffee brewing company in Denver, CO", "Non-alcoholic brewery in Denver, CO", "Lavender distillery in Seattle, WA",
+      "Essential oil distillery in Austin, TX", "Brewery equipment supplier in Denver, CO", "Brewery law firm in Denver, CO", "Winery consulting in Napa, CA",
+      "Brewery District apartments in Columbus, OH", "Brewing supply store in Denver, CO", "Home brewing supply store in Austin, TX", "Vineyard in Napa, CA",
+      "在纽约开一家酱油酿造厂", "在纽约开一家醋厂"], l => { const s = readStart(l); if (!s) return true;
+      const ids = plan(s).map(a => a.id).filter(i => POURS_AT.test(i)); return !ids.length || `${l}: ${ids.join(" ")}`; });
+  forEvery("makers of alcohol: a bar, a restaurant that pours, a liquor store and a 精酿酒吧 keep the seller's licence and the dealer registration",
+    [["Wine bar in Austin, TX", "pv-tx-tabc"], ["Restaurant serving beer and wine in Brooklyn, NY", "pv-ny-sla-rw"], ["Wine bar in Los Angeles, CA", "pv-ca-abc"],
+      ["Liquor store in Austin, TX", "pv-ttb-dealer"], ["在纽约开一家精酿酒吧", "pv-ny-sla-rw"], ["Craft beer bar in Seattle, WA", "pv-wa-lcb"]] as const, ([l, want]) => {
+      const s = readStart(l); if (!s) return `${l}: no account`; const ids = plan(s).map(a => a.id);
+      return (ids.includes(want) && ids.includes("pv-ttb-dealer") && !ids.some(i => /ttb-(?:brewer|winery|dsp)|ttb-producer/.test(i))) || `${l}: ${ids.filter(i => POURS_AT.test(i)).join(" ")}`; });
+  forEvery("makers of alcohol: each TTB approval quotes TTB's own page, read on 2026-12-10 and in the proof checks",
+    ["ttb-brewer", "ttb-winery", "ttb-dsp"], id => { const f = formById(id); const p = f?.proof;
+      return (!!p && f!.agency.en.includes("TTB") && f!.fee === 0 && (PROOF_CHECKS as Record<string, string>)[`${p.read}\n${p.quote}`] === "2026-12-10") || `${id}: ${p ? p.read : "no proof"}`; });
+}
 // Chinese dishes (bug hunt 2026-12-10, LESSONS ""在纽约开一家宵夜店" got a liquor licence"): a shop named for a dish
 // (小笼包店, 肉夹馍店, 日料店, 牛排馆, 蛋挞店) got no food permit, a dish alone (开一家牛肉面, 开一家自助餐) started no
 // account, a 宵夜店 was a nightclub with a liquor licence, a 酸菜鱼店 or 烤鱼店 a fish market, a 菜市场 a store with no
