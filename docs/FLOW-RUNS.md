@@ -368,6 +368,161 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a liquor store in any language sells alcohol, with its own code on the forms
+
+Run for 82 ways to name a store that sells beer, wine or spirits to take home (NAICS 445320's title, package stores,
+bottle shops, off-licences, whiskey and sake shops, and the word in Spanish, Portuguese, French, Italian, German, Dutch,
+the Nordic languages, Finnish, Turkish, Russian, Vietnamese, Malay, Indonesian, Arabic, Hindi, Bengali, Thai, Japanese,
+Chinese and Korean) in Houston and Los Angeles: 13 sold alcohol on the plan and 69 got no alcohol step at all; none went
+on the forms as a liquor store, each as a retail store with no code; and 104 of their 164 first lines ("X in Houston,
+TX", "X, Houston, TX") started no account. A 居酒屋 and a 이자카야 poured nothing where "Izakaya" did. The alcohol test read
+the drink's name in English, the kind list had no liquor store, the first line took "store" and "shop" in English and
+Chinese only, and the Chinese fold lacked 專. Now one list (`LIQUOR_STORES`) names liquor stores for the alcohol test, the
+kind list (NAICS 445320, "Beer, Wine, and Liquor Retailers", read after the food stores so a grocery or a convenience
+store that sells beer keeps its kind) and the first line. Measured: 82 of 82 sell alcohol with the state's alcohol row
+and TTB's dealer registration in Houston and California's ABC license in Los Angeles, with no food step and NAICS 445320
+on the forms (13 sold alcohol before, none had the code); 164 of 164 first lines start an account (60 before); the 32
+controls (a wine rack, wine glass, baby bottle or packaging store, a liquor license consultant, a wine tour, a
+non-alcoholic wine shop, 酒店, 酒精消毒液, a kombucha shop, a root beer stand) sell no alcohol, as before. Of the 744 kinds
+at 12 cities (17,856 plans), no plan changes and 3 ("Liquor store", "liquor store", "wine shop") gain NAICS 445320 on the
+forms; of the 6,241 generated lines, 10 change (beer, liquor, sake, whiskey and wine shops and stores gain the code, and
+"Whiskey shop" and "Whiskey store" now sell alcohol); of 26,784 first lines, none change. Tested: the 18 suites,
+`test:lessons` (four new properties; 141 of their 206 cases fail before the fix), the prevention cases (22) and the
+jurisdiction sweep (483 places, 5,313 plans). Noted, not fixed: New Jersey's ABC row for a liquor store names a
+consumption license; a Texas liquor store gets "we'll confirm" for its permit, as the library holds no off-premise
+permit; "Drink coaster shop" and "Drink shop" get Houston's food dealer's permit; a Чайная, a Молочный магазин and other
+dairy stores (Lechería, Crémerie, Latteria, Molkerei, 乳品店) read as no food place.
+
+### 2026-12-10: wine bars, pubs and a nightclub in any language are planned as drinking places
+
+Run for 88 ways to name a drinking place (plurals, pubs, nightclubs, NAICS 722410's own title, and the word in Spanish,
+Portuguese, French, Italian, German, Dutch, the Nordic languages, Finnish, Turkish, Malay, Indonesian, Vietnamese,
+Russian, Arabic, Hindi, Bengali, Thai, Japanese, Chinese and Korean) in Houston: only "Bar de copas" got Texas's TABC
+permit and Houston's food dealer's permit. The other 87 went on the forms as a shop, 62 with no alcohol step at all and 23
+with "we'll confirm"; and "Nightclub in Houston, TX" (in any of 9 cities and 4 ways of writing the first line) started no
+account. The plural the readers did take sold alcohol for gold, silver, steel, pull-up, lemon, monkey, roll and tow bars.
+The 12-09 bar fix had been written from English "X bar" names in the singular; the food place test read only "bar", the
+alcohol test and kind list "bars" too, and none read "nightclub", "pub" in the plural or any other language's word. Now one
+list (`DRINKING_PLACES`) names them for every reader, and goods sold as "bars" are read out. Measured: 88 of 88 get the
+TABC permit and the food dealer's permit (1 before); the 55 controls (granola, gold and pull-up bars, juice, salad and
+nail bars, a golf club, a nightclub promoter, 网吧, バーベキュー, 펍지 대회, पब्लिक स्कूल) pour nothing, where 8 poured before. Of
+the 744 kinds at 12 cities (17,856 plans), 96 change: "Nightclub" now gets the state's alcohol permit, the TTB dealer
+registration and the food permits as "Bar" does, and the three "Snack and nonalcoholic beverage bars" lines are a food
+place that pours nothing, as "Juice bar" is. Of 26,784 first lines, the 36 "Nightclub" lines change, each now starting an
+account; of 6,241 lines (a food, drink or good with bar, shop, store and 24 other place words, and the lines in the
+repo that name a bar), only those 3 snack-bar lines change. Tested: the 18 suites, `test:lessons`
+(two new properties; 95 of their 143 cases fail before the fix), the prevention cases (22) and the jurisdiction sweep (483
+places, 5,313 plans). Noted, not fixed: "Bars and restaurants consulting" still gets the general alcohol row (it did
+before); "포차" is planned as a restaurant that pours alcohol, not as a bar.
+
+### 2026-12-10: a grocery, a butcher or a convenience store gets the food permit its city or county issues
+
+Run for a restaurant and a grocery store at the 82 US places the plans cover: in 16, the restaurant got a named food
+permit and the grocery only the generic row ("We'll confirm with the Houston or Harris County health department") or
+none. Of the 744 kinds of business at 12 cities (17,856 plans), 20 kinds of food store (a grocery, a 超市, a butcher, a
+cheese, candy, chocolate, spice or popcorn shop, a convenience store, a hot sauce brand among them) got the generic row in
+Houston, San Antonio, Fort Worth, Dallas, Austin, Los Angeles, Arcadia, Irvine, San Diego and Phoenix, and no plan review
+where they built out. Dallas's food permit application left its "Type of Food Establishment" box empty for every kind.
+Each of those permits and plan reviews (Houston's Food Dealer's Permit and plan review, San Antonio's, Fort Worth's,
+Dallas's and Austin's food permits, Austin's pre-opening inspection and plan review, and Los Angeles, Orange, San Diego
+and Maricopa counties' health permits and plan checks) was entered for restaurants only; each agency's own page says a
+food store needs it too (quoted in docs/LESSONS.md). Now each goes to a store that sells food. Measured: 400 of the
+17,856 plans change, all of them those 20 kinds at those 10 cities, each swapping the generic row for the named permit,
+and the named plan review where it builds out; nothing else changes. The grocery gap is 5 of 82 places, down from 16:
+Atlanta and Portland are right (Georgia's and Oregon's agriculture departments license food stores, and the plan has
+that row), and Minneapolis, South Dakota and Vermont still give a grocery the generic row (Minneapolis licenses a
+grocery under its own license, which the library doesn't hold). Dallas's box says Grocery for a grocery and Restaurant
+for a restaurant, Austin's Supermarket and Convenience Store. The guides: the retail store guide in 13 cities said "The
+same filings apply to grocery stores", which left out the health permit; now each of those 13 (Los Angeles, Houston,
+Dallas, Austin, San Antonio, San Diego, Irvine, Fort Worth, Arcadia, Alhambra, Torrance, Glendale, San Gabriel) has its
+own grocery store guide, in English and Chinese. Tested: the 18 suites, `test:lessons` (three new
+properties; 104 of their 155 cases fail before the fix, the 50 controls hold before and after), the prevention cases
+(22) and the jurisdiction sweep (483 places, 5,313 plans). Noted, not fixed: Dallas's plan review is still for
+restaurants only (its page reviews "food service establishments", and the row asks for a menu); "Popcorn machine
+rental" and "Next on the market step" read as food places and now get the named permit where they had the generic one;
+plural "bars" ("Wine bars", "Sports bars") read as retail.
+
+### 2026-12-10: a 喫茶店 is a coffee shop, a tea leaf store a food store, and a tea towel shop no food place
+
+Run for 56 lines named for tea or coffee, in 11 languages, at eight US cities. A 喫茶店 and a 茶餐厅 went on the forms
+as a milk tea shop, and a tea room, a teahouse or a çay bahçesi as a retail store with no NAICS code (0 of 13 had
+their kind; the Turkish two had no food permit). Of 31 stores that sell tea leaves or coffee beans, 21 were planned as
+a café, with Houston's restaurant steps, and 10 got no food permit (168 of 248 plans had one). Tea towels, tea lights,
+tea tree oil soap, a tea set store, a coffee mug printer, a coffee grinder store, a tea ceremony class, 茶道教室, 咖啡杯定制
+and three café racer motorcycle shops had a food permit in 96 of 96 plans. Now the form's tea row reads 喫茶 as coffee and 茶餐
+as a meal, a tea or coffee goods store is a specialty food store (`TEA_COFFEE_STORES`, 445298) read as a store unless
+it also pours, and goods and classes named for tea or coffee are not food places. Measured: 13 of 13 places have their
+kind and 104 of 104 plans a food permit; 31 of 31 stores are specialty food stores, planned in Houston as a cheese shop
+is, with 248 of 248 plans holding a food permit; the 12 goods lines have none in 96 plans. 22 controls (a tea shop, a
+café named Cafe Racer, "Coffee bean store and café", "Coffee Cup Cafe" among them) stay food places. The 744 kinds of
+business at six US cities (4,464 plans) plan as before but two: a tea room now has its tea kind, and a tea kettle store
+loses the food permit it had. The 26,784 first lines read as before. Tested: the 18 suites, `test:lessons` (three new
+properties; 58 of their 78 lines fail before the fix), the prevention cases (22) and the jurisdiction sweep (483
+places, 5,313 plans). Noted, not fixed: a grocery or a cheese shop in Houston gets the generic food permit row
+("We'll confirm with the Houston or Harris County health department") where a restaurant gets Houston's Food Dealer's
+Permit; "Kombucha tea brewer" reads as a restaurant with no kind; 茶庄园 (a tea estate) and 茶行业协会 (a tea trade
+association) read as tea shops.
+
+### 2026-12-10: a store that sells food, named in any language Placetta speaks, gets the food permit and its own kind
+
+Run for 91 stores that sell food to take home (butchers, fishmongers, produce stands, candy and chocolate shops, cheese
+and spice shops, corner stores, groceries, tortillerías), named in 25 of the languages Placetta speaks, at eight US
+cities: 232 of 728 plans had a food permit, 6 of the 91 went on the forms with a food kind and a NAICS code, and 6
+showed a food chip. Now one list per kind of food store (src/forms/registry.ts) feeds the permit, the kind and the
+chip. Measured: 728 of 728 plans have a food permit, and 91 of 91 have their kind (445240 meat, 445250 fish, 445230
+produce, 445292 candy, 445298 other specialty food, 445131 convenience, 445110 grocery, 311830 tortillas) and the
+Grocery chip. A butcher block maker, a meat smoker store, a cheese grater store, a chocolate Labrador breeder and a
+Spice Girls tribute band lose the food permit they had; a stock market newsletter is no longer a supermarket on the
+forms. The 744 kinds of business at six US cities (4,464 plans) plan exactly as before; seven of them (butcher,
+candy, cheese, chocolate, spice and convenience stores) now go on the forms with their kind and code and show the
+Grocery chip instead of Retail. Tested: the 18 suites, `test:lessons` (two new properties; 88 of the 91 stores fail
+before the fix; the grocery stall control now asks for a convenience store), the prevention cases (22) and the
+jurisdiction sweep (483 places, 5,313 plans).
+
+### 2026-12-10: a consultant, software maker or equipment seller for food places gets no food steps in any language
+
+Run for 46 businesses that only work for food places (consulting, software, marketing, equipment, cleaning,
+accounting, interior design), named in 11 of the languages Placetta speaks, at Houston: 16 got a restaurant's health
+permit, plan review and food handler steps ("Consulente per ristoranti", "Equipos para panadería", "Restaurantsoftware",
+"Konsultan restoran", "Tư vấn nhà hàng", 飲食店コンサルティング, 식당 컨설팅 and nine more). Now the words that say a business
+isn't a food place are read in those languages too (`WORLD_NOT_FOOD`, src/forms/registry.ts), and the first screen's
+Grocery chip reads "market" as a whole word, so a marketing agency or a market research firm no longer shows it
+(src/plan/line.ts). Measured: 0 of the 46 read as food; nine food places whose words look like those (a restaurant
+named Tú Vân, a yogurt shop, a team's bar, a robot café) stay food, and a sữa chua shop, which wasn't, now is; the 128
+food words of the entry below still read as food. The 744 kinds of business at six US cities (4,464 plans) and at nine
+places four ways (26,784 lines) are identical except "Marketing agency", which loses the Grocery chip. Tested: the 18
+suites, `test:lessons` (four new properties; three fail before the fix), the prevention cases (22) and the jurisdiction
+sweep (483 places, 5,313 plans).
+
+### 2026-12-10: a first line in another language starts an account where it says
+
+Run for 48 first lines written in 16 of the languages Placetta speaks, and 52 more beside them: 16 of the 48 read,
+because a place was read only after the English "in" or "at" or by a box city's name ("Panadería en Houston, TX" read,
+"Panadería en Pasadena, TX" didn't), and countries only by their English and Chinese names ("Madrid, España" was no
+place). Now the word for "in" in those languages marks the place and ends the business, a city before its country or
+after a comma reads with no such word, and a country reads in those languages or its own (src/plan/line.ts,
+`countryInOtherWords` in src/geo/allCountries.ts). Measured: 47 of the 48 read and 45 of 46 places are right ("Kafe
+İstanbul'da", with the place as a Turkish suffix, still doesn't). 744 kinds of business at nine places, four ways each
+(26,784 lines), read exactly as before except "X, Jaipur" and "X, Tokyo", which now read as "X in Jaipur" does.
+Tested: the 18 suites, `test:lessons` (two new properties, 38 lines that all fail before and 15 controls), the
+prevention cases (22) and the jurisdiction sweep (483 places, 5,313 plans).
+
+### 2026-12-10: a food place named in any language Placetta speaks gets the food steps, its kind and its chip
+
+Run for 128 food places named in 25 of the languages Placetta speaks (restaurants, cafés, tea houses, bakeries, sweet
+shops, bars), at Houston, Newark and Jakarta: 17 read as food, 2 went on the forms with a food kind, 4 showed the
+first screen's food chip, and 57 of 384 plans had a food step. A padaria, a nhà hàng, a restoran, a ravintola, a
+ресторан, a مطعم, a パン屋 and an English "bake shop" got no health permit or food handler step. Now one list per kind
+of food place (src/forms/registry.ts) feeds the plan, the form's kind and the chip, which read the line with accents
+off too. Measured: 128 of 128 read as food, with a food kind, a chip and a food step in 384 of 384 plans; bakeries go
+on the forms as 311811, cafés, tea houses and sweet shops as 722515, eateries as 722511, bars as 722410 and sell
+alcohol. 30 lines that only share a word (a warung pulsa, a кафедра, a barbershop, a firing range) are unchanged, and
+the 744 kinds of business at six US cities (4,464 plans) are identical. Tested: the 18 suites, `test:lessons` (392
+properties, two new; 83 of the 84 words fail before the fix), the prevention cases (22) and the jurisdiction sweep
+(483 places, 5,313 plans). Noted, not fixed: a carnicería and a tortillería still go on the forms as a retail store,
+喫茶店 as a tea house, and "Consulente per ristoranti" and "Equipos para panadería" read as food (fixed in the entry
+above; this line first named "Consultoría para restaurantes", which was never run and doesn't).
+
 ### 2026-12-10: a capital abroad named alone is planned in its country: "Reykjavik", "Ulaanbaatar" and "Bamako" aren't the US
 
 Run for the capitals and big cities of every country the reader knows by name, without the country: 117 of the 215
