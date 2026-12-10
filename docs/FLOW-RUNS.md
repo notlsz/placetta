@@ -51,6 +51,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
+  runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
+  preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
 - Pages that still move while they load (2026-12-10): measured in a browser with none of the site's fonts installed,
   the guide pages shift 0.008 to 0.02 at 1280px and 0.003 on a phone (their panels and counts are written in by
   script, and scripts/guides.css lists no stand-ins for Inter: adding them changes every guide page's stylesheet, so

@@ -28,8 +28,8 @@ export function clock(ms: number, lang: "en" | "zh"): string {
 /** "Sending in 9:58" and its Chinese. */
 export const sendingIn = (ms: number): Bi => B(`Sending in ${clock(ms, "en")}`, `${clock(ms, "zh")}后发送`);
 
-/** A send this tab is holding: the approvals it covers, when it goes, and what sends it. */
-export type Hold = { key: string; ids: string[]; app?: string; title: Bi; until: number; go: () => void };
+/** A send this tab is holding: the approvals it covers, when it was approved, when it goes, and what sends it. */
+export type Hold = { key: string; ids: string[]; app?: string; title: Bi; until: number; at: number; go: () => void };
 
 const holds = new Map<string, Hold>();
 const timers = new Map<string, number>();
@@ -44,9 +44,9 @@ export function startHold(h: { ids: string[]; app?: string; title: Bi; minutes?:
   const key = h.ids.join(",");
   if (h.ids.every(id => released.has(id))) { h.ids.forEach(id => released.delete(id)); return false; }
   if (holds.has(key) || h.ids.some(id => holdOf(id))) return true;
-  const until = Date.now() + (h.minutes ?? HOLD_MINUTES) * 60_000;
-  holds.set(key, { key, ids: h.ids, app: h.app, title: h.title, until, go: h.go });
-  timers.set(key, window.setTimeout(() => sendHeld(key), until - Date.now()));
+  const at = Date.now(), until = at + (h.minutes ?? HOLD_MINUTES) * 60_000;
+  holds.set(key, { key, ids: h.ids, app: h.app, title: h.title, until, at, go: h.go });
+  timers.set(key, window.setTimeout(() => sendHeld(key), until - at));
   changed();
   return true;
 }
@@ -72,6 +72,9 @@ export function undoHold(key: string): boolean {
 
 /** The hold covering this approval, if any. */
 export const holdOf = (id: string) => snapshot.find(h => h.ids.includes(id));
+
+/** Every hold in this tab, right now. */
+export const holdsNow = () => snapshot;
 
 /** Every hold in this tab, live. */
 export function useHolds(): Hold[] {

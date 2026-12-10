@@ -16,8 +16,9 @@ import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
 import { AgentPanel } from "./AgentPanel";
 import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
-import { HOLD_MINUTES, holdOf, startHold } from "./hold";
+import { HOLD_MINUTES, holdOf, holdsNow, startHold, undoHold } from "./hold";
 import { saidApprove, voicePick, type Said } from "./voiceApprove";
+import { saidUndo, undoAloud, undoApplies, type HeldSend, type SaidUndo, type Took, type VoiceBatch } from "./voiceUndo";
 import { finishWork, stampFilings } from "./finish";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Sending, type Signed, type Tab, type View } from "./ctx";
@@ -822,6 +823,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     const q = text.trim(); if (!q) return;
     // "Approve", "批准" said aloud: read back, then the same approve() as the button (src/voiceApprove.ts)
     if (voice) { const v = saidApprove(q); if (v) { voiceRef.current(v, q); return; } }
+    // "Undo", "don't send it", "撤销" said aloud while a send waits out its window: taken back, as the Undo button does
+    // (src/voiceUndo.ts); with nothing to take back it's an ordinary message
+    if (voice) { const u = saidUndo(q); if (u && undoRef.current(u, q)) return; }
     // "Connect my Gmail": the connection page with that app found, where connecting is a deliberate tap, not a model's call
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
@@ -862,6 +866,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     run({ text: q }, q, voice);
   }, [run, say, lang, cloud, plan, pushTurn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const voiceRef = useRef<(v: Said, shown: string) => void>(() => undefined);
+  const undoRef = useRef<(u: SaidUndo, shown: string) => boolean>(() => false);
+  const takeBackRef = useRef<(id: string, how: "stop" | "undo", quiet?: boolean) => Promise<Took>>(() => Promise.resolve("failed"));
+  const batchRef = useRef<VoiceBatch | null>(null);   // the last approvals given aloud, for "undo" (src/voiceUndo.ts)
   askRef.current = ask;   // an @mention of Odelia in a comment (Team review)
 
   /* A job started while another runs: it works on the server on its own and shows in the chat and in Work as it goes. */
@@ -1327,14 +1334,59 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     tts.speak(p.readback[lang], speakTag(lang));
     if ("open" in p) { go("overview"); setModal(p.open); return; }
     if (!("go" in p)) return;
-    const ids = p.go;
+    const items = p.go.map(id => wsRef.current.approvals.find(a => a.id === id)).filter((a): a is Approval => !!a);
+    const batch: VoiceBatch = { items: items.map(a => ({ id: a.id, app: a.app, title: a.title })), stop: false, given: [], now: null, over: false };
+    batchRef.current = batch;
     void (async () => {
-      // the readback first: a run that starts stops what's being read aloud
-      const t0 = Date.now();
+      // the readback first: a run that starts stops what's being read aloud. Talking over it opens the mic, which is
+      // often a "stop", so nothing is approved until they've been heard (src/voiceUndo.ts).
+      const t0 = Date.now(), hearing = () => !!document.querySelector(".voice:not(.talk)");
       await new Promise(res => setTimeout(res, 400));
-      while (speakingRef.current && Date.now() - t0 < 20000) await new Promise(res => setTimeout(res, 200));
-      for (const id of ids) if (wsRef.current.approvals.some(a => a.id === id)) await approve(id);
+      while (!batch.stop && ((speakingRef.current && Date.now() - t0 < 20000) || (hearing() && Date.now() - t0 < 90000))) await new Promise(res => setTimeout(res, 200));
+      for (const { id } of batch.items) {
+        if (batch.stop) break;
+        if (!wsRef.current.approvals.some(a => a.id === id)) continue;
+        batch.given.push(id);
+        batch.now = Promise.resolve(approve(id));
+        await batch.now;
+      }
+      batch.over = true;
     })();
+  };
+  /* Undo by voice (src/voiceUndo.ts): what this tab holds goes through undoHold, what the server holds through the file
+     function's undo, as the Undo button does; one whose window just closed is stopped the way the Stop button does it. */
+  undoRef.current = (u, shown) => {
+    const inTab = (): HeldSend[] => holdsNow().map(h => ({ key: h.key, where: "tab", title: h.title, about: h.app ? [...h.ids, h.app] : h.ids, at: h.at }));
+    const onServer = (fs: api.Filing[], also?: Set<string>): HeldSend[] => fs.filter(f => f.agent_state === "held" || (also?.has(f.id) && f.status !== "canceled"))
+      .map(f => ({ key: f.id, where: "server", title: f.title, about: [f.app_id], at: Date.parse(f.approved_at) }));
+    const before = onServer(filingsRef.current);
+    const batch = batchRef.current;
+    if (!undoApplies(u, [...inTab(), ...before], batch)) return false;
+    tts.stop();
+    setToast(null);   // "Sending in 10 minutes" isn't true any more
+    void undoAloud(u, batch, {
+      held: async () => {
+        if (!cloud) return inTab();
+        // one approved a second ago may not be on this screen yet, and one shown as held may have just gone
+        const fresh = await api.listFilings(cloud.wsId).catch(() => filingsRef.current);
+        filingsRef.current = fresh; setFilings(fresh);
+        return [...inTab(), ...onServer(fresh, new Set(before.map(h => h.key)))];
+      },
+      undo: async h => {
+        if (h.where === "tab") {
+          if (!undoHold(h.key)) return "gone";
+          setWs(audit("you", B("Undid the send before anything left", "在发出前撤销了发送"), h.title));
+          return "back";
+        }
+        if (!owner) return "owner";
+        const r = await takeBackRef.current(h.key, "undo", true);
+        return r === "gone" ? takeBackRef.current(h.key, "stop", true) : r;
+      },
+    }).then(said => {
+      pushTurn(shown, { text: [said] });
+      tts.speak(said[lang], speakTag(lang));
+    });
+    return true;
   };
 
   /* ---- Owner controls (src/autonomy.ts, src/commands.ts) ---- */
@@ -1489,8 +1541,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     };
     const fail = (e: unknown) => { const x = e as api.ApiError; say((lang === "zh" && x?.message_zh) || x?.message || String(e)); };
     /** Stop or Undo a filing before anything left: it comes back to you, exactly as it was before you approved it. */
-    const takeBack = async (id: string, how: "stop" | "undo") => {
-      const f = filings.find(x => x.id === id);
+    const takeBack = async (id: string, how: "stop" | "undo", quiet = false): Promise<Took> => {
+      const f = filingsRef.current.find(x => x.id === id);
       try {
         await (how === "undo" ? api.undoFiling : api.stopFiling)(cloud.wsId, id);
         if (f) setWs(x => {
@@ -1499,9 +1551,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           return back ? { ...w2, approvals: [back, ...w2.approvals.filter(a => a.id !== back.id)], closed: w2.closed.filter(a => a.id !== back.id) } : w2;
         });
         await refresh();
-        say(how === "undo" ? (lang === "zh" ? "已撤销，没有发出任何内容。" : "Undone. Nothing was sent.") : (lang === "zh" ? "已停止，没有任何内容发给机构。" : "Stopped. Nothing reached the agency."));
-      } catch (e) { fail(e); }
+        if (!quiet) say(how === "undo" ? (lang === "zh" ? "已撤销，没有发出任何内容。" : "Undone. Nothing was sent.") : (lang === "zh" ? "已停止，没有任何内容发给机构。" : "Stopped. Nothing reached the agency."));
+        return "back";
+      } catch (e) { if (!quiet) fail(e); return (e as api.ApiError)?.code === "too_late" ? "gone" : "failed"; }
     };
+    takeBackRef.current = takeBack;
     return {
       email: cloud.me.email, staff: cloud.me.staff, staffEmail: cloud.me.staff_email, twoStep: cloud.me.two_step, role: cloud.role, owner, admin, viewer,
       wsId: cloud.wsId, plan, billing, filings, integrations, logins, workspaces: cloud.workspaces, hq: cloud.hq, termsHold,

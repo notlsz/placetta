@@ -648,6 +648,13 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
         save();
         return view();
       }
+      // the undo window (the file function's undo): only while it's held, then it's the Stop button's
+      if (body.action === "undo") {
+        if (f.agent_state !== "held" || f.submit_clicked_at) return fnErr("too_late", "The time to undo is over: it's on its way. Use Stop until it reaches the agency.", 409);
+        Object.assign(f, { status: "canceled", agent_state: "failed", send_after: null, agent_log: [...(f.agent_log as unknown[] ?? []), { at: now(), en: "You undid it before it was sent. Nothing left Placetta.", zh: "您在发送前撤销了，没有任何内容发出。", kind: "undone" }] });
+        save();
+        return view();
+      }
       // Take control (the file function's take_control): the example pauses where it is, the browser is the person's
       // (there is no live browser in the preview, so only Hand back shows), and Hand back plays the rest from there
       type Step = { at: string; wait?: number } & Record<string, unknown>;
