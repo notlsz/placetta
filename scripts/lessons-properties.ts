@@ -73,7 +73,7 @@ import { kindOf, prefill } from "../src/plan/prefill";
 import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
-import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
+import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -309,6 +309,15 @@ await forAll("link: a used or expired link is reported, never taken as a sign-in
 });
 await forAll("link: an address with no link in it is left exactly as it is", r => ({ search: pick(r, ["", "?" + extra(r), "?type=invite", "?token_hash=", "?code=" + tok(r)]).replace(/^\?$/, ""), hash: pick(r, ["", "#permits", "#access_token=" + tok(r), "#type=recovery"]) }), ({ search, hash }) => planLink(search, hash).do === "none" || show(planLink(search, hash)));
 forEvery("link: a type we don't redeem is never sent to verifyOtp", ["sms", "phone_change", "<script>", "INVITE", ""], t => planLink(`?token_hash=abc123&type=${encodeURIComponent(t)}`, "").do === "none" || "it would be redeemed");
+// 2026-12-10: someone invited who already had a workspace of their own landed in that one, not the one they joined
+const uuid = (r: R) => Array.from({ length: 32 }, () => pick(r, "0123456789abcdef".split(""))).join("").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+await forAll("link: after an invite's link is redeemed, the workspace it names is the one that opens", r => ({ th: tok(r), ws: uuid(r), last: pick(r, ["", uuid(r)]), type: pick(r, ["invite", "magiclink"]), x: extra(r) }), ({ th, ws, last, type, x }) => {
+  const search = "?" + [`token_hash=${th}`, `type=${type}`, `ws=${ws}`, x].filter(Boolean).join("&"), p = planLink(search, "");
+  if (p.do !== "verify") return show(p);
+  const after = withoutLink("/app/", search, "", p.strip), q = after.includes("?") ? after.slice(after.indexOf("?")) : "";
+  return landingWorkspace(q, last) === ws || `opened ${landingWorkspace(q, last)} from ${after}`;
+});
+forEvery("link: with no workspace named (or a malformed one), the last one opened here opens", ["", "?ws=", "?ws=not-a-workspace", "?ws=%3Cscript%3E", "?lang=zh"], s => landingWorkspace(s, "11111111-2222-3333-4444-555555555555") === "11111111-2222-3333-4444-555555555555" || "it took the address's");
 
 // 2026-11-02: Odelia's replies read like a log (three or more "Thing: status" lines are a list; a sentence is not)
 const THINGS = ["Seller's permit", "Health permit", "Sign permit", "Fire inspection", "EIN", "Business tax certificate", "卫生许可", "招牌许可证"], STATES = ["approved", "needs your floor plan", "waits on the building permit", "Odelia is preparing it", "with the agency", "已批准", "需要您的平面图", "等待建筑许可"];
