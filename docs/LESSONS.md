@@ -9013,3 +9013,21 @@ Arabic text.
 
 **Rule.** Merge only when every check on the pull request has passed, the app job included; if main moves meanwhile,
 rebase and wait again. A check that reads text the server fills in waits for it, never for a fixed time.
+
+## 2026-12-10: a guide's headings kept "an auto repair shop" in English, and a long paragraph was never in the catalog
+
+**What happened.** The live check in Arabic showed guide headings and questions half translated ("…لفتح an auto
+repair shop في إيرفين"), "10 agencies" in English inside an Arabic sentence, and About's pricing paragraph in English.
+
+**Why.** A template's slots were filled from an exact lookup only, so a slot holding "10 agencies" (itself a template)
+or an English article stayed English; the catalog dropped any text over 600 characters (About's pricing paragraph is
+705); answers put together from lowercase pieces weren't read; and a paragraph was split at its first ": " before its
+sentences.
+
+**The guards.** A slot's value is translated the way any text is, and a bare "a", "an" or "the" is left out; the
+catalog keeps text up to 1,500 characters and reads lowercase answer pieces; a paragraph is split into sentences
+first. `scripts/i18n-live-check.mjs` measures each language on the live pages (share of English translated, wrong
+script, sideways, direction) and lists what's left.
+
+**Rule.** The live check lists the English left on each page; a line left is read and its cause fixed, never averaged
+away into a percentage.
