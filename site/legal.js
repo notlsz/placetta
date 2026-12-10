@@ -17,8 +17,8 @@ const PH = {
   site:    ["[Website address]", "【网站地址】"]
 };
 const UI = {
-  en: {back: "Back to Home", brand: "Placetta", home: "Home", privacy: "Privacy Policy", terms: "Terms of Service", authorization: "Filing Authorization", ai: "How Placetta's AI works", trust: "Trust and security", copy: "© 2026 Placetta"},
-  zh: {back: "返回首页", brand: "快哉", home: "首页", privacy: "隐私政策", terms: "服务条款", authorization: "申报授权书", ai: "快哉的 AI 如何工作", trust: "信任与安全", copy: "© 2026 快哉"}
+  en: {back: "Back to Home", brand: "Placetta", home: "Home", privacy: "Privacy Policy", terms: "Terms of Service", authorization: "Filing Authorization", ai: "How Placetta's AI works", trust: "Trust and security", copy: "Placetta © 2016–2026"},
+  zh: {back: "返回首页", brand: "快哉", home: "首页", privacy: "隐私政策", terms: "服务条款", authorization: "申报授权书", ai: "快哉的 AI 如何工作", trust: "信任与安全", copy: "快哉 © 2016–2026"}
 };
 
 let lang = "en";

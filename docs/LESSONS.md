@@ -9032,8 +9032,58 @@ under 0.03 at every width from 375 to 1440, English and Chinese.
 **Rules.**
 - Anything a script puts into the first screen keeps its place before it arrives: a height in CSS, or the content in
   the HTML.
-- `npm run test:site-links` step 8 sums the layout shift at 375, 1024 and 1280 (and /zh at 1280) with the plans' index
-  held back, and fails over 0.05.
+- `npm run test:site-links` step 8 sums the layout shift at 375, 768, 1024 and 1280 (and /zh at 412 and 1280) with the
+  plans' index held back, and fails at 0.0005 or more (Lighthouse's 0.001).
+
+**2026-12-10, to 0.000** (the founder: "Hit 0.000 asap"). Reserving heights left 0.018 on a desktop: the logos, which
+had no size until each file arrived, and the sample plan's card, whose eight rows the script wrote in. Now each logo's
+<img> carries its file's width and height (LOGO_DIMS, checked against the files), the build writes the card's rows,
+steps, question and count and the line under the box into the page as the script draws them (scripts/seo/build.mjs
+demoFill), a status label keeps one width as the plan plays, and the headline's fonts are preloaded from 768px.
+Measured: 0.00000 at every width from 320 to 1920, English, Simplified and Traditional. Rule: what a script writes into
+the first screen is written into the HTML by the build, in the same words; a reserved height is the fallback.
+
+## 2026-12-10: the Customers page shifted 0.13 while it loaded, because its sky was placed by `top`
+
+**What happened.** After the landing reached 0.000, the other pages were measured the same way: /customers 0.132 on a
+phone and 0.098 on a desktop, /more.html 0.012 and 0.0075, a customer story 0.0024, /about.html 0.0004, and every page
+with a header about 0.0001. The founder then asked for 0.0000.
+
+**Why.** Five things moved layout after the first paint:
+- The Customers hero's sky panel sat at `top: var(--seam)`, a value its script measures once the name is drawn. Every
+  measurement moved the panel's layout box, and a moved layout box is a layout shift even while a transform animates it.
+- The band's height came from a `--top` the script measured and rounded, against a CSS fallback 12px off on a desktop.
+- The hero's lines tighten their tracking and thicken as they arrive, by design. Each line was centred in a row as
+  wide as its text, so every frame moved the line's left edge.
+- Serif headings (/more.html, the stories, /about.html) and the Chinese headline (/zh, /zh-hant) wrapped or sat
+  differently in the fallback face until their own font arrived. Noto Serif SC comes in about 100 slices by character,
+  so the browser finds the ones the headline needs only after it has both the CSS and the text.
+- site/hant.js added the 繁 button next to 中文 after the page drew, widening the header by 15px.
+
+**The fix.** The sky is placed with `translate` (the same percentages: its box is the panel's height). `--top`'s
+fallback is the arithmetic the header and padding make, and the script writes the unrounded value, so it matches. Each
+hero line spans the lockup and is centred by `translate: -50%` from the row's middle, so its letters move and its box
+doesn't. Newsreader is preloaded on /customers, /more.html, the info pages, every story and the landing at every width (its headline moved 3px on a phone when the face came late); the build reads which Noto
+Serif SC slices the Chinese headline's characters fall in and preloads those, for each script. The build writes the
+简 / 繁 switch into every page in the markup hant.js would make (scripts/hant.mjs `hantSwitches`), and hant.js wires
+what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.00000 on every page and width checked.
+
+**Rules.**
+- A position a script measures and sets, or an animation of a line's width, moves pixels (`translate`, `transform`),
+  never layout (`top`, `left`, `margin`, a width, a centred line's box).
+- A CSS fallback for a measured value is the same arithmetic, not a guess; the script then writes what CSS has.
+- Any face a first-screen heading uses is preloaded, slices included.
+- What a script adds to the first screen is written into the HTML by the build, in the same markup.
+- `npm run test:site-links` step 8b holds /customers, /more.html, /about.html, /terms.html and a story under 0.0005 and
+  checks every page's 中文 button is already paired with 繁.
+- Preload the face the page actually draws with, read from the browser (CSS.getPlatformFontsForNode), not the one a
+  rule seems to ask for: the Chinese headline asks for 500 but draws with the 400 face, so the first preloads fetched
+  files nothing used and /zh still moved 0.0011 in the push's own run.
+- A row whose height must not change sits in a column (flex), not a line: a line box takes the page font's ascent, so
+  the demo's status labels grew a pixel when Noto Sans SC arrived and moved every row under them.
+- step 8 and 8b run with the CPU throttled 4x, so late fonts show up on every run, not only on a busy machine.
+- Don't run browser measurements while `scripts/push.sh` is checking: the shared CPU slows fonts, and the push's own
+  layout-shift step failed on the Chinese landing while this was being measured.
 
 ## 2026-12-10: a language filled in only after its first visitor, and three ways the code writes English were unread
 

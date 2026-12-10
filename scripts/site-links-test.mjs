@@ -307,19 +307,55 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
    network would, and the shifts are summed for 2.5 seconds at a phone's, a tablet's and two desktops' widths. */
 {
   const bad = [];
-  for (const [w, path] of [[375, "/"], [1024, "/"], [1280, "/"], [1280, "/zh"]]) {
+  for (const [w, path] of [[375, "/"], [768, "/"], [1024, "/"], [1280, "/"], [412, "/zh"], [1280, "/zh"]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
     const p = await ctx.newPage();
+    // a phone's CPU (4x slower): fonts and scripts arrive after the first paint, as on a busy machine (Dec 10: the push's
+    // own run caught /zh at 0.0011 that a fast, idle run never saw)
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await p.route(/\/index\.json/, async (r) => { await new Promise((x) => setTimeout(x, 800)); await r.continue(); });
     await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
     await p.goto(BASE + path, { waitUntil: "load" });
-    await p.waitForTimeout(2500);
+    await p.waitForTimeout(3500);
     const cls = await p.evaluate(() => window.__ls);
-    if (cls > 0.05) bad.push(`${path} at ${w}px: ${cls.toFixed(3)}`);
+    // 2026-12-10, the founder: "Hit 0.000": what Lighthouse shows as 0.000, under 0.0005
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px: ${cls.toFixed(4)}`);
     await ctx.close();
   }
-  if (bad.length) fail("the landing moves while it loads (layout shift over 0.05)", bad.join(", "));
-  else ok("the landing holds still while it loads: layout shift under 0.05 at 375, 1024 and 1280, English and Chinese");
+  // and each logo's size on its <img> is the file's own (site/landing.js LOGO_DIMS): a wrong one would shuffle the strip
+  const js = readFileSync(join(SITE, "landing.js"), "utf8"), dims = JSON.parse(/const LOGO_DIMS = (\{[^\n]*\});/.exec(js)?.[1] ?? "{}");
+  const pngSize = (f) => { const b = readFileSync(f); return b.toString("ascii", 12, 16) === "IHDR" ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
+  const srcs = [...new Set([...(/const LOGOS = (\{[^\n]*\});/.exec(js)?.[1] ?? "").matchAll(/"(logos\/[^"]+\.png)"/g)].map((m) => m[1]))];
+  for (const f of srcs) { const want = existsSync(join(SITE, f)) ? pngSize(join(SITE, f)) : null; if (!want || JSON.stringify(dims[f]) !== JSON.stringify(want)) bad.push(`${f}: LOGO_DIMS says ${JSON.stringify(dims[f])}, the file is ${JSON.stringify(want)}`); }
+  if (bad.length) fail("the landing moves while it loads (layout shift 0.0005 or more)", bad.join(", "));
+  else ok(`the landing holds still while it loads: layout shift 0.000 at 375, 768, 1024 and 1280, English and Chinese, and ${srcs.length} logos carry their own sizes`);
+}
+
+/* ------------------------------------------------------------ 8b. the other pages hold still too
+   docs/LESSONS.md, 2026-12-10: /customers shifted 0.13 on a phone (its sky was placed by `top` from a measured
+   variable, so every measurement moved it), /more.html 0.012 (its serif heading wrapped differently until Newsreader
+   arrived), and every page's header widened by the 繁 button site/hant.js added after it drew. All under 0.0005, the
+   Customers hero's tightening letters included (their lines are centred by translate). */
+{
+  const bad = [];
+  for (const [w, path, max] of [[375, "/customers", 0.0005], [1280, "/customers", 0.0005], [1280, "/about.html", 0.0005], [1280, "/terms.html", 0.0005], [375, "/more.html", 0.0005], [1280, "/more.html", 0.0005], [1280, "/customers/blank-robotics/", 0.0005]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
+    const p = await ctx.newPage();
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.goto(BASE + path, { waitUntil: "load" });
+    await p.waitForTimeout(3500);
+    const cls = await p.evaluate(() => window.__ls);
+    if (cls >= max) bad.push(`${path} at ${w}px: ${cls.toFixed(4)} (most ${max})`);
+    await ctx.close();
+  }
+  // the 简 / 繁 switch is in the page as it arrives (scripts/hant.mjs hantSwitches), and hant.js adopts it rather than adding one
+  for (const f of ["index.html", "zh.html", "zh-hant.html", "more.html", "customers.html", "about.html", "terms.html"]) {
+    const h = readFileSync(join(SITE, f), "utf8");
+    if (/<button[^>]*data-lang="zh"(?![^>]*data-hant-done)[^>]*>/.test(h)) bad.push(`${f}: a 中文 button the build didn't pair with 繁`);
+  }
+  if (bad.length) fail("a page moves while it loads", bad.join(", "));
+  else ok("Customers, More, About, Terms and a customer story hold still while they load (0.000), and every 简 / 繁 switch is in the page");
 }
 
 await browser.close();

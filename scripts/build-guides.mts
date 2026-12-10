@@ -288,7 +288,7 @@ ${convert(l, o.ctx ?? {})}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
   <p>${l === "zh" ? "快哉为进入新市场的企业办理执照、许可和登记，并保持有效。" : "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current."}</p>
   <nav><a href="/">${UI.home[l]}</a><a href="${base(l)}/">${UI.guides[l]}</a><a href="/about.html">${l === "zh" ? "关于快哉" : "About Placetta"}</a><a href="/help/">${l === "zh" ? "帮助中心" : "Help Center"}</a><a href="/privacy.html">${UI.privacy[l]}</a><a href="/terms.html">${UI.terms[l]}</a></nav>
-  <small>© 2026 Placetta</small>
+  <small>Placetta © 2016–2026</small>
 </div></footer>
 </body>
 </html>

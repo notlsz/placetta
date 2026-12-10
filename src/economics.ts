@@ -153,3 +153,110 @@ export function aiCostAlert(costUsd: number, revenueUsd: number): boolean {
 export type TeamKind = keyof typeof ASSUME.teamMinutes;
 /** True when a filing's team minutes are past its budget by the guardrail's factor. */
 export const teamOverBudget = (minutes: number, kind: TeamKind) => minutes > ASSUME.teamMinutes[kind] * GUARDRAIL.teamOverBudgetFactor;
+
+/* ------------------------------------------------------------------ the floor per license (founder, 2026-12-10) */
+
+/* "Use first principles cut the cost per license end to end down by 10,000x. Calculate the fundamentals." The founder's
+   ledger baseline is $73 a license (migration 20261207090000_overhead_ledger.sql, the conservative count), so 10,000x is
+   $0.0073. This is the arithmetic, part by part, from what each part physically is: minutes of a person, tokens of a
+   model, seconds of a machine, a sheet of paper, a share of a fixed bill, a payment rail. Docs: docs/UNIT-ECONOMICS.md,
+   "First principles: the floor per license". Read 2026-12-09 or 2026-12-10 where marked; production numbers are from
+   agent_runs over 30 days (51 runs), read-only. */
+
+/** What one license costs to deliver, part by part. Collecting the price (the payment rail) is kept apart: it scales
+ *  with the price, not with the work, so no change to the work moves it. */
+export type LicenseInputs = {
+  /** a person's minutes on this license (filling, checking, sending, chasing) */
+  teamMinutes: number;
+  /** a person's minutes on the form itself, once (the two-key review of its first filings, a re-check when it
+   *  changes), and how many licenses that form carries a year: the review is spread over them */
+  formReviewMinutes: number; licensesPerFormYear: number;
+  /** model runs on this license and what one costs (tokens times the model's price) */
+  modelRuns: number; runUsd: number;
+  /** how it reaches the agency */
+  route: "team" | "browser" | "direct" | "email" | "fax" | "mail";
+  /** licenses Placetta delivers a month: the fixed platform bill is spread over them */
+  licensesPerMonth: number;
+};
+
+/** A model run's cost from its tokens, at $ a million: input, cache write (5 minutes), cache read, output. */
+export function runUsd(t: { write: number; read: number; out: number; fresh?: number }, p: { in: number; out: number }): number {
+  return ((t.fresh ?? 0) * p.in + t.write * p.in * 1.25 + t.read * p.in * 0.1 + t.out * p.out) / 1e6;
+}
+/** Production, 30 days to 2026-12-09: a run writes about 52K tokens to the cache (the instructions and tools, cold
+ *  because runs are rarely five minutes apart), reads 133K, writes 1,771 out. Sonnet 5.5 at $2 / $10: $0.13 a run,
+ *  measured $0.125 on average and $0.169 on a filing run. The cache write is about 80% of it. */
+export const PROD_RUN = { write: 52_000, read: 133_000, out: 1_771 };
+export const MODEL_PRICE = { sonnet: { in: 2, out: 10 }, haiku: { in: 0.1, out: 0.5 } } as const;
+
+/** The seconds and cents of each route, beyond any person's minutes. */
+const ROUTE_USD = {
+  team: 0,
+  // the filer's browser, 10 minutes at Browserbase's $0.10 an hour, plus its 30 model steps (scripts/econ/measure.ts)
+  browser: (10 / 60) * 0.10 + 30 * 0.0041,
+  // the same portal answered by its own requests, recorded once from the browser run: about 5 seconds of an edge function
+  direct: 0.00002,
+  // one message on Resend Pro ($20 for 50,000)
+  email: 20 / 50_000,
+  // four pages at Telnyx's $0.007
+  fax: 4 * 0.007,
+  // Lob, black and white first class letter, print and postage, Developer plan (read 2026-12-09)
+  mail: 1.066,
+} as const;
+
+/** Compute per license that isn't a model: about 100 edge-function calls ($2 a million) and the rows it leaves. */
+const COMPUTE_USD = 100 * (2 / 1e6) + 0.00005;
+
+/** The delivery cost of one license, part by part, and the total. Payment is apart (collectUsd). */
+export function licenseCost(i: LicenseInputs) {
+  const team = (i.teamMinutes / 60) * ASSUME.teamHourUsd;
+  const review = (i.formReviewMinutes / Math.max(1, i.licensesPerFormYear) / 60) * ASSUME.teamHourUsd;
+  const ai = i.modelRuns * i.runUsd;
+  const route = ROUTE_USD[i.route];
+  const fixed = fixedMonthUsd() / Math.max(1, i.licensesPerMonth);
+  const parts = { team, review, ai, route, fixed, compute: COMPUTE_USD };
+  const total = Object.values(parts).reduce((a, b) => a + b, 0);
+  return { parts, total };
+}
+
+/** What collecting a price costs: a card on its own, an ACH debit on its own, or a share of the store's monthly ACH
+ *  invoice (Stripe Invoicing 0.4%, one ACH debit capped at $5 shared by everything on it). */
+export function collectUsd(priceUsd: number, how: "card" | "ach" | "invoice_ach", invoiceUsd = 1_000): number {
+  if (how === "card") return priceUsd * VENDOR.stripeCardPct.usd + VENDOR.stripeCardFixed.usd;
+  if (how === "ach") return Math.min(priceUsd * VENDOR.stripeAchPct.usd, VENDOR.stripeAchCap.usd);
+  const share = priceUsd / Math.max(priceUsd, invoiceUsd);
+  return priceUsd * 0.004 + Math.min(invoiceUsd * VENDOR.stripeAchPct.usd, VENDOR.stripeAchCap.usd) * share;
+}
+
+/** The founder's baseline and his 10,000x mark. */
+export const LICENSE_BASELINE_USD = 73;
+export const LICENSE_10000X_USD = LICENSE_BASELINE_USD / 10_000;
+
+/** The ladder from today to the floor, one lever at a time; each step keeps every step before it. */
+export function licenseLadder() {
+  const sonnet = runUsd(PROD_RUN, MODEL_PRICE.sonnet);
+  const haikuWarm = runUsd({ write: 0, read: PROD_RUN.write + PROD_RUN.read, out: PROD_RUN.out }, MODEL_PRICE.haiku);
+  const today: LicenseInputs = {
+    // the route mix measured over 580 licenses: 55% to the team at 45 minutes, the rest about 5 (docs/UNIT-ECONOMICS.md)
+    teamMinutes: 31.3, formReviewMinutes: 100, licensesPerFormYear: 10, modelRuns: 2, runUsd: sonnet,
+    route: "browser", licensesPerMonth: 100,
+  };
+  const steps: { lever: string; inputs: LicenseInputs }[] = [{ lever: "today (estimate, 100 licenses a month)", inputs: today }];
+  const add = (lever: string, change: Partial<LicenseInputs>) =>
+    steps.push({ lever, inputs: { ...steps[steps.length - 1].inputs, ...change } });
+  add("no person on a routine license: a form that has passed its two-key review goes out on its own", { teamMinutes: 0 });
+  add("the portal answered by its own requests, recorded once from the browser run, not a browser each time", { route: "direct" });
+  add("the playbook fills and checks in code; a model only for what it has never seen (1 run in 10), on Haiku with the cache warm", { modelRuns: 0.1, runUsd: haikuWarm });
+  add("volume: 100,000 licenses a month spread the $172 platform bill", { licensesPerMonth: 100_000 });
+  add("a form's review once, 10 minutes after the grader, over 1,500 licenses a form a year", { formReviewMinutes: 10, licensesPerFormYear: 1_500 });
+  return steps.map((s) => ({ lever: s.lever, inputs: s.inputs, ...licenseCost(s.inputs) }));
+}
+
+/** The licenses a form must carry a year for the ladder's last step to reach $0.0073 (the review is the last part
+ *  that isn't a fraction of a cent): everything else at the floor, the review's minutes spread thinner. */
+export function formVolumeFor10000x(): number {
+  const last = licenseLadder().at(-1)!;
+  const rest = last.total - last.parts.review;
+  const room = LICENSE_10000X_USD - rest;
+  return room <= 0 ? Infinity : Math.ceil((last.inputs.formReviewMinutes / 60) * ASSUME.teamHourUsd / room);
+}
