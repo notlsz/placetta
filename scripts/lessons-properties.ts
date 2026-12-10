@@ -1119,6 +1119,17 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           ["Panama, PA", "PA"], ["Malta, MT", "MT"], ["Macau, MO", "MAC"], ["Tbilisi, Georgia", "GE"], ["Batumi, Georgia", "GE"], ["Panama City, Panama", "PA"], ["Kingston, Jamaica", "JM"],
           ["Dublin, Ireland", "IE"], ["Mexico City, Mexico", "MX"], ["Perth, WA, Australia", "AU"], ["work visa in Mexico", "MX"]] as [string, string][],
         ([p, want]) => { const got = countryOf(p); return got === want || `${p}: read as ${got}, it is ${want}`; });
+      // Dec 10 (bug hunt): a street or a shop's own name before the town was read as the country it names, so "1660 India St,
+      // San Diego, CA 92101" was India and "Hong Kong Supermarket, ..., Houston, TX 77036" Hong Kong, and Home hid the US
+      // filings from them. In an address that ends in a US state, the town and the state decide.
+      forEvery("world: a street or a name before a US town and state doesn't move the address abroad; a province before a country's code still does",
+        [["1660 India St, San Diego, CA 92101", "US"], ["Canada Dr, Houston, TX", "US"], ["Seoul Garden, 1234 Western Ave, Los Angeles, CA 90020", "US"],
+          ["Hong Kong Supermarket, 6400 Bellaire Blvd, Houston, TX 77036", "US"], ["Macau Street, Los Angeles, California", "US"], ["Singapore Ave, Cleveland, OH", "US"],
+          ["Hong Kong Kitchen, Houston, TX", "US"], ["1 Main St, Toronto, Ohio", "US"],
+          ["Toronto, ON, CA", "CA"], ["Toronto, Ontario, CA", "CA"], ["Calgary, Alberta, CA", "CA"], ["Vancouver, BC, CA", "CA"], ["Mumbai, MH, IN", "IN"], ["Bengaluru, KA, IN", "IN"],
+          ["Berlin, BE, DE", "DE"], ["Calle 10 #43, Medellín, Antioquia, CO", "CO"], ["Rustaveli Ave, Tbilisi, Georgia", "GE"], ["Shenzhen, Guangdong, CN", "CN"],
+          ["Gangnam, Seoul, KR", "KR"], ["Calle 50, Panama City, Panama", "PA"], ["100 King St W, Toronto, ON M5X 1A9, Canada", "CA"]] as [string, string][],
+        ([p, want]) => { const got = countryOf(p); return got === want || `${p}: read as ${got}, it is ${want}`; });
       // Dec 3 (late): checking the research job against real government sites. What she reads has to be savable: a host under a
       // government's own namespace counts; an agent's, a law firm's or an encyclopedia's never does.
       forEvery("world: a government's own namespace counts as the agency's site, anywhere; a visa service, a law firm and a wiki never do",

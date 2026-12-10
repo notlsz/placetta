@@ -8606,3 +8606,21 @@ home with `countryOf`), and a trademark owner there was told a US attorney must 
 **Rule.** A US state written last (its code or name, with or without a ZIP) places the town before it in the US, unless
 it is that country's own code or name ("Panama, PA", "Macau, MO", "Tbilisi, Georgia"). Where a reader can't tell, the
 caller says both ways and lets the owner say which, never the cheaper one.
+
+### 2026-12-10: a US store on India St, or named Hong Kong Supermarket, was read as abroad and lost the US filings on Home
+
+**What happened.** 67744d92f hid Home's EIN, ITIN, trademark and patent starts from a business whose every place is
+abroad (`usBusiness`, src/start.ts), and asks `countryOf` (src/visas/index.ts) where each place is. `countryOf` reads a
+country or a foreign city anywhere in the text, so a street or a shop's own name before the town decided:
+"1660 India St, San Diego, CA 92101" was India, "Canada Dr, Houston, TX" Canada, "Hong Kong Supermarket, 6400 Bellaire
+Blvd, Houston, TX 77036" Hong Kong, "Seoul Garden, 1234 Western Ave, Los Angeles, CA 90020" Korea, "Singapore Ave,
+Cleveland, OH" Singapore and "Macau Street, Los Angeles, California" Macau. Each lost the four US starts on Home, and
+the trademark rule told its owner a US attorney must file.
+
+**Mistake.** The same as 197366b5's, turned round: an address read by a part other than the one that places it. There,
+the code was read with only the part right before it; here, the parts before the town outvoted the town and state.
+
+**Rule.** In an address of three parts or more that ends in a US state, the town and the state decide; a street or a name
+before them never does. A state code that is also a country's code ("CA", "IN", "DE", "PA", "CO") counts only with its
+ZIP, Georgia only with its ZIP, and a town that is a two-letter code or a place abroad by itself keeps the country
+("Toronto, Ontario, CA", "Vancouver, BC, CA", "Mumbai, MH, IN", "Calle 10, Medellín, Antioquia, CO").

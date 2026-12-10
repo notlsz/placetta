@@ -42,6 +42,12 @@ export function countryOf(place: string): string | undefined {
   // were read as Lebanon, the Netherlands, Panama and Mexico, so a business there got that country's visa routes and a
   // trademark owner there was told a US attorney must file for them
   if (usTownNamedForCountry(t)) return "US";
+  // "1660 India St, San Diego, CA 92101", "Hong Kong Supermarket, 6400 Bellaire Blvd, Houston, TX 77036" and "Singapore
+  // Ave, Cleveland, OH" are US stores: until 2026-12-10 the street or the shop's own name was read as India, Hong Kong
+  // and Singapore, and Home hid the EIN, ITIN, trademark and patent starts. In an address that ends in a US state, the
+  // town and the state decide; a street or a name before them doesn't
+  const tail = usAddressTail(t);
+  if (tail !== null) return tail;
   // "a work visa for New Mexico" asked about the US state, and was answered with Mexico's routes (2026-12-09): a name
   // that holds a country's and is somewhere else is no country's name here, as in the place reader
   const bare = t.replace(HOLDS_A_COUNTRY, " ");
@@ -66,6 +72,28 @@ const STATE_CODE_OR_NAME = new RegExp(`^(?:(${US_STATES.map(([c]) => c).join("|"
 /** A place whose last part is a US state (its code or its name, with or without a ZIP) and whose town, the part before
  *  it, names a country: a US town named for that country. "Batumi, Georgia" names no country before the state, so it stays abroad;
  *  "Panama, PA" and "Malta, MT" with no ZIP name the country by its own code, so they stay that country. */
+/** The country of an address of three parts or more that ends in a US state, read from its town and state alone, or
+ *  null when the rule doesn't apply. A state code that is also a country's code ("CA", "IN", "DE", "PA") counts only with
+ *  its ZIP, and Georgia only with its ZIP: "Toronto, Ontario, CA", "Mumbai, MH, IN" and "Medellín, Antioquia, CO" keep
+ *  their country. The town is never a two-letter code ("Vancouver, BC, CA"), and without a ZIP it must read as no place
+ *  abroad by itself ("Calgary, Alberta, CA"). */
+function usAddressTail(t: string): string | undefined | null {
+  const parts = t.replace(/[,\s]*\b(u\.?s\.?a?\.?|united states(?: of america)?)\s*$/i, "").split(",").map(x => x.trim()).filter(Boolean);
+  if (parts.length < 3) return null;
+  const lastPart = parts[parts.length - 1], town = parts[parts.length - 2];
+  const last = STATE_CODE_OR_NAME.exec(lastPart);
+  if (!last || /^[A-Za-z]{2}\.?$/.test(town)) return null;
+  const zip = !!last[3];
+  if (!zip) {
+    if (last[1] && [...MORE_COUNTRIES, ...WORLD_COUNTRIES].some(c => c.code === last[1].toUpperCase())) return null;
+    if (last[2] && /^georgia$/i.test(last[2])) return null;
+    const alone = countryOf(town);
+    if (alone && alone !== "US") return null;
+  }
+  const r = countryOf(`${town}, ${lastPart}`);
+  return r === undefined ? "US" : r;
+}
+
 function usTownNamedForCountry(t: string): boolean {
   const s = t.replace(/[,\s]*\b(u\.?s\.?a?\.?|united states(?: of america)?)\s*$/i, "").trim();
   let parts = s.split(",").map(x => x.trim()).filter(Boolean);
