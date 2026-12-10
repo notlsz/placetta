@@ -339,6 +339,13 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   const zhOpen = files.filter(f => f.endsWith(".html") && /<html[^>]*\slang="zh/.test(read(f)) && read(f).includes('href="/fonts/fonts.css"'));
   const zhMissing = zhOpen.filter(f => !read(f).includes('href="/fonts/fonts-zh.css"'));
   check(`${zhOpen.length} pages that open in Chinese link /fonts/fonts-zh.css`, zhOpen.length > 0 && !zhMissing.length, zhMissing.slice(0, 10).join(", "));
+  // 2026-12-10: every stack that names Inter lists Inter's stand-ins right after it (scripts/fonts.mjs INTER_FALLBACKS), so
+  // a machine with no Inter of its own draws the first frame at Inter's widths and nothing moves when Inter arrives
+  const sheets = files.filter(f => /^site\//.test(f) && !/^site\/(guides|app|fonts)\//.test(f) && /\.(html|css)$/.test(f));
+  const bare = sheets.filter(f => /(?:"Inter"|--sans:\s*Inter),(?!\s*"Inter Roboto","Inter Arial","Inter DejaVu",)/.test(read(f)));
+  const stacked = sheets.filter(f => read(f).includes('"Inter Roboto","Inter Arial","Inter DejaVu",'));
+  check(`${stacked.length} pages and stylesheets list Inter's stand-ins right after Inter, and none names Inter without them`, stacked.length >= 30 && !bare.length, bare.slice(0, 10).join(", "));
+  check("fonts.css has each of Inter's stand-ins at four weights, sized and with its ascent and descent", ["Inter Roboto", "Inter Arial", "Inter DejaVu"].every(n => (latin.match(new RegExp(`font-family: '${n}';[^}]*local\\([^}]*size-adjust:[^}]*ascent-override:[^}]*descent-override:`, "g")) ?? []).length === 4));
 });
 
 // The page's own plan (2026-12-03): the hero box answers on the page from site/guides/plan/. The landing pages carry

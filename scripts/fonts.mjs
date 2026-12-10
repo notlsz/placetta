@@ -74,7 +74,7 @@ export function build(root = "node_modules") {
     faces.sort((a, b) => first.get(a.subset) - first.get(b.subset));
     (f.zh ? zh : css).push(...faces.map(x => x.text));
   }
-  css.push(...fallbackFaces());
+  css.push(...fallbackFaces(), ...interFallbackFaces());
   return { css: css.join("\n") + "\n", zhCss: zh.join("\n") + "\n", files, licenses };
 }
 
@@ -108,6 +108,30 @@ function fallbackFaces() {
     const k = NEWSREADER_OVER_TIMES[w][i] * f.vsTimes;
     return `/* ${f.name} ${style} ${w}: Newsreader's stand-in while it loads */\n@font-face {\n  font-family: '${f.name}';\n  font-style: ${style};\n  font-weight: ${range};\n  font-display: swap;\n  src: ${f[style].map((n) => `local('${n}')`).join(", ")};\n  unicode-range: ${LATIN};\n  size-adjust: ${pct(k)};\n  ascent-override: ${pct(0.735 / k)};\n  descent-override: ${pct(0.265 / k)};\n  line-gap-override: 0%;\n}`;
   })));
+}
+
+/* Inter's stand-ins while it loads (docs/LESSONS.md, 2026-12-10, "every page moved when Inter arrived"). A device with
+   no San Francisco and no Inter of its own (Windows, Android, Linux) drew every page's text in its system sans and
+   again when Inter arrived: buttons narrowed by 17px, paragraphs rewrapped, the demo on a phone rose 25px (0.017).
+   A preload would hold it still too, but on a slow phone it races the stylesheet (first paint 0.4s later, measured), and
+   on an Apple device it fetches a font the page never draws. So, as for Newsreader: a local sans scaled to Inter's
+   width, with Inter's ascent and descent (0.96875 and 0.2412 of the em), listed right after "Inter" in every stack.
+   Widths measured in Chromium against Inter at 400, 500, 600 and 700 on the landing's own first-screen words: Roboto
+   (Android, ChromeOS; from @fontsource/roboto's files), Liberation Sans (Arial's metrics: Windows and most Linux) and
+   DejaVu Sans. A stand-in has a regular and a bold face, so 400 and 500 scale the regular and 600 and 700 the bold. */
+export const INTER_FALLBACKS = [
+  { name: "Inter Roboto", regular: ["Roboto", "Roboto-Regular"], bold: ["Roboto Bold", "Roboto-Bold"], over: { 400: 1.0731, 500: 1.0827, 600: 1.073, 700: 1.0823 } },
+  { name: "Inter Arial", regular: ["Arial", "ArialMT", "Liberation Sans", "LiberationSans"], bold: ["Arial Bold", "Arial-BoldMT", "Liberation Sans Bold", "LiberationSans-Bold"], over: { 400: 1.0664, 500: 1.0759, 600: 1.0113, 700: 1.0201 } },
+  { name: "Inter DejaVu", regular: ["DejaVu Sans", "DejaVuSans"], bold: ["DejaVu Sans Bold", "DejaVuSans-Bold"], over: { 400: 0.9391, 500: 0.9475, 600: 0.8441, 700: 0.8514 } },
+];
+/** What a stack lists right after "Inter". */
+export const INTER_STACK = INTER_FALLBACKS.map((f) => `"${f.name}"`).join(",");
+const INTER_BANDS = [[400, "100 449", "regular"], [500, "450 549", "regular"], [600, "550 649", "bold"], [700, "650 900", "bold"]];
+function interFallbackFaces() {
+  return INTER_FALLBACKS.flatMap((f) => INTER_BANDS.map(([w, range, face]) => {
+    const k = f.over[w];
+    return `/* ${f.name} ${w}: Inter's stand-in while it loads */\n@font-face {\n  font-family: '${f.name}';\n  font-style: normal;\n  font-weight: ${range};\n  font-display: swap;\n  src: ${f[face].map((n) => `local('${n}')`).join(", ")};\n  unicode-range: ${LATIN};\n  size-adjust: ${pct(k)};\n  ascent-override: ${pct(0.96875 / k)};\n  descent-override: ${pct(0.2412 / k)};\n  line-gap-override: 0%;\n}`;
+  }));
 }
 
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");

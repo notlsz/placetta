@@ -402,3 +402,159 @@
   descent-override: 32.84%;
   line-gap-override: 0%;
 }
+/* Inter Roboto 400: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter Roboto';
+  font-style: normal;
+  font-weight: 100 449;
+  font-display: swap;
+  src: local('Roboto'), local('Roboto-Regular');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 107.31%;
+  ascent-override: 90.28%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+/* Inter Roboto 500: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter Roboto';
+  font-style: normal;
+  font-weight: 450 549;
+  font-display: swap;
+  src: local('Roboto'), local('Roboto-Regular');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 108.27%;
+  ascent-override: 89.48%;
+  descent-override: 22.28%;
+  line-gap-override: 0%;
+}
+/* Inter Roboto 600: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter Roboto';
+  font-style: normal;
+  font-weight: 550 649;
+  font-display: swap;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 107.30%;
+  ascent-override: 90.28%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+/* Inter Roboto 700: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter Roboto';
+  font-style: normal;
+  font-weight: 650 900;
+  font-display: swap;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 108.23%;
+  ascent-override: 89.51%;
+  descent-override: 22.29%;
+  line-gap-override: 0%;
+}
+/* Inter Arial 400: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter Arial';
+  font-style: normal;
+  font-weight: 100 449;
+  font-display: swap;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 106.64%;
+  ascent-override: 90.84%;
+  descent-override: 22.62%;
+  line-gap-override: 0%;
+}
+/* Inter Arial 500: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter Arial';
+  font-style: normal;
+  font-weight: 450 549;
+  font-display: swap;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 107.59%;
+  ascent-override: 90.04%;
+  descent-override: 22.42%;
+  line-gap-override: 0%;
+}
+/* Inter Arial 600: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter Arial';
+  font-style: normal;
+  font-weight: 550 649;
+  font-display: swap;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 101.13%;
+  ascent-override: 95.79%;
+  descent-override: 23.85%;
+  line-gap-override: 0%;
+}
+/* Inter Arial 700: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter Arial';
+  font-style: normal;
+  font-weight: 650 900;
+  font-display: swap;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 102.01%;
+  ascent-override: 94.97%;
+  descent-override: 23.64%;
+  line-gap-override: 0%;
+}
+/* Inter DejaVu 400: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter DejaVu';
+  font-style: normal;
+  font-weight: 100 449;
+  font-display: swap;
+  src: local('DejaVu Sans'), local('DejaVuSans');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 93.91%;
+  ascent-override: 103.16%;
+  descent-override: 25.68%;
+  line-gap-override: 0%;
+}
+/* Inter DejaVu 500: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter DejaVu';
+  font-style: normal;
+  font-weight: 450 549;
+  font-display: swap;
+  src: local('DejaVu Sans'), local('DejaVuSans');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 94.75%;
+  ascent-override: 102.24%;
+  descent-override: 25.46%;
+  line-gap-override: 0%;
+}
+/* Inter DejaVu 600: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter DejaVu';
+  font-style: normal;
+  font-weight: 550 649;
+  font-display: swap;
+  src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 84.41%;
+  ascent-override: 114.77%;
+  descent-override: 28.57%;
+  line-gap-override: 0%;
+}
+/* Inter DejaVu 700: Inter's stand-in while it loads */
+@font-face {
+  font-family: 'Inter DejaVu';
+  font-style: normal;
+  font-weight: 650 900;
+  font-display: swap;
+  src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold');
+  unicode-range: U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  size-adjust: 85.14%;
+  ascent-override: 113.78%;
+  descent-override: 28.33%;
+  line-gap-override: 0%;
+}

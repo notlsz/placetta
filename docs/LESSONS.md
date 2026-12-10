@@ -9214,3 +9214,49 @@ search before the push found it.
 
 **Rule.** Deleting or changing copy means every language it is in: search for the translated line too (the page's own
 Chinese section, the generator, the language catalogs) and read the page in each language before pushing.
+
+## 2026-12-10: every page moved when Inter arrived, and the layout shift check passed wherever Inter was installed
+
+**What happened.** fbc22bb40 held the landing's layout shift to 0.000 (`npm run test:site-links`, steps 8 and 8b). It
+passed before the push and failed in CI, the same numbers on three runs: the landing 0.0171 at 375px and 0.0048 at
+768px, /terms.html 0.0025, /about.html 0.0011. Main stayed red through eight more pushes and over three hours, and the
+server's deploy, which waits for a green CI, waited with it. The fixing task found it on its next run.
+
+**Why.** The pages' sans is `-apple-system, ..., "Inter", ...`. A machine with no San Francisco and no Inter of its own
+(Windows, Android, Linux, CI's runner) drew the first frame in its system sans and again when /fonts/ delivered Inter:
+buttons narrowed by 17px, paragraphs rewrapped, and the demo card on a phone rose 25px. The cloud sessions that write
+this repo have Inter installed as a system font, so there the first frame was already Inter and nothing moved, in any
+run, throttled or not. Newsreader had been given stand-ins that morning for the same reason; the sans had nothing.
+
+**The fix.** Inter's stand-ins, as Newsreader's (`scripts/fonts.mjs`, `INTER_FALLBACKS`): Roboto, Arial (Liberation
+Sans) and DejaVu Sans, each scaled to Inter's width at 400, 500, 600 and 700 (measured in Chromium on the landing's
+first-screen words) and given Inter's ascent and descent, in /fonts/fonts.css, and listed right after "Inter" in every
+stack on the website (36 pages and stylesheets). No bytes are fetched for them, and once Inter is in, every page is the
+same to the pixel as before (compared at 375, 768 and 1280 on seven pages); no word, colour or size changed on the
+landing or the legal pages. With Inter and Newsreader held back 600ms on a 4x-slow CPU, with Arial's metrics and with
+DejaVu alone: 0.0000 to 0.0003 on the landing at 375, 768, 1024 and 1280, /zh, Customers, About, Terms, More, Help,
+Trust, Privacy and the news pages.
+
+**Tried first and dropped: a preload.** Preloading Inter on every page also gave 0.000, and was simpler. On a slow 4G
+phone it put the first paint 0.4s later (the font raced the stylesheet, which e143985bf had just cleared), and on an
+Apple device it fetched 48 KB the page never draws. Measured before it was pushed.
+
+**The guards.**
+- `test:site-links` hides the families site/fonts ships from the browser's system list on Linux (a fontconfig file
+  that rejects them), and first checks that the browser really has none of them. With it, the old pages fail on the
+  session's own machine with CI's numbers; before it, they passed there.
+- Step 8b holds Inter back with Newsreader, on the landing at three widths, Customers, More, About, Terms at two and a
+  news page.
+- `test:seo`: every stack that names Inter lists its stand-ins right after it, and fonts.css has each at four weights.
+
+**Rules.**
+- A check of how a page loads runs in a browser that has none of the page's own fonts on the machine already. Say what
+  the test machine has that a visitor's doesn't, and take it away.
+- A check that passes here and fails in CI with the same numbers twice is not flaky: find what differs between the two
+  machines before the next push, and don't push on top of a red main.
+- A fix for a page that moves is measured for what it costs the first paint before it is chosen.
+
+**Still open** (docs/FLOW-RUNS.md, open work): the guide pages move 0.008 to 0.02 at 1280px (their panels are written
+in by script, and scripts/guides.css has no stand-ins yet), a customer story 0.0005 to 0.0009 at 1280px with its fonts
+late (its balanced headline re-breaks by a word), and /pricing reads 0.59 at 375px as the landing scrolls itself to its
+pricing section, which may be the scroll and not a shift a person sees.
