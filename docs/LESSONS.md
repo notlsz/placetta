@@ -8413,3 +8413,27 @@ patent entry's words matched "design patent" too.
 - A rule about what Odelia may say goes into the data every path reads, not only into her instructions: the instant
   lane, the quick replies and the MCP tool never see them.
 - A new kind of entry is read through every path that shows it (instant answer, tool, job) before it ships.
+
+## 2026-12-09: the website wore three headers and two palettes, six days after the landing changed
+
+**What happened.** The founder: "Make everything a 9.5 like anthropic and openai." Side by side with their sites, ours
+had three headers: the landing's bar; a shorter one on /customers and the six stories, in another order, without FAQ
+or Log in, and no menu at all on a phone; and on the nine info pages (trust, about, terms, privacy, the AI page,
+authorization, editorial, partners, stats) "Back to Home" with a centred logo and no links. Those pages also kept the
+navy palette the landing left on Dec 3 ("forget the blue color"), and the info pages set their titles in a sans the
+rest of the site doesn't use.
+
+**Why.** The landing's restyle (land13, Dec 3) was scoped to the landing's own stylesheet, and the pages that share its
+look were never named in it. Each page family keeps its own header, so nothing made them meet; no test compared them.
+
+**The fix.**
+- One header for every page but the landing family, the 404, the help center and the guides (each has its own, as
+  Anthropic's and OpenAI's help and docs do): site/nav.css and site/nav.js, the landing's own bar past its hero. The
+  info pages get it from terms.html's shell (npm run legal, then npm run seo), the stories from /customers'.
+- The info and customer pages take the landing's warm palette: the same tokens, the navy written out by hand made
+  the landing's ink, every cool grey the warm grey of the same lightness. A story's tint and a slide's colours stay.
+- The info pages' titles are set in the landing's serif.
+
+**Rules.**
+- A restyle of one page names every page that shares its look, and changes them in the same commit.
+- One header, one palette: `npm run test:site-links` step 6 holds every page to them.

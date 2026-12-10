@@ -262,6 +262,8 @@ const STORY_PATHS = [];
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
+<link rel="stylesheet" href="/nav.css">
+<script src="/nav.js" defer></script>
 <style>${I.css}${p.css}</style>
 </head>
 ${p.bodyHtml}

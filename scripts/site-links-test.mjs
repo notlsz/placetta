@@ -231,6 +231,62 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   await p.context().close();
 }
 
+/* ------------------------------------------------------------ 6. one header and one palette on every page (Dec 9)
+   The founder: "make everything a 9.5 like anthropic and openai". Their sites wear one header everywhere; ours had three
+   (the landing's bar, a shorter one on /customers and its stories, and "Back to Home" with no links on the info pages),
+   and those pages still wore the navy palette the landing left on Dec 3. Every page but the landing family, the 404, the
+   help center and the guides (each with a header of its own) now wears site/nav.css's bar and the landing's colours. */
+{
+  const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html"]);
+  const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n)).map(n => "/" + n),
+    ...readdirSync(join(SITE, "customers")).filter(n => existsSync(join(SITE, "customers", n, "index.html"))).map(n => `/customers/${n}/index.html`)];
+  const LINKS = ["/how-it-works", "/customers", "/pricing", "/faq"];
+  let bad = 0;
+  for (const pg of pages) {
+    const h = readFileSync(join(SITE, pg), "utf8"), i = h.indexOf('<div class="snw">'), j = h.indexOf("</div><!-- /snw -->", i);
+    const bar = i < 0 || j < 0 ? "" : h.slice(i, h.indexOf("</header>", i));
+    const links = [...bar.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)][0]?.[1].match(/href="([^"]+)"/g)?.map(x => x.slice(6, -1)) ?? [];
+    const why = !bar ? "no shared header" : !/href="\/nav\.css"/.test(h) || !/src="\/nav\.js"/.test(h) ? "nav.css or nav.js not linked"
+      : JSON.stringify(links) !== JSON.stringify(LINKS) ? `links ${links.join(", ")}` : !/href="\/app\/"/.test(bar) || !/href="\/#top"/.test(bar) ? "no Log in or Get my plan" : "";
+    if (why) { bad++; fail(`${pg}: the site's header`, why); }
+  }
+  if (!bad) ok(`${pages.length} pages wear the site's header, with the landing's links in its order, Log in and Get my plan`);
+  const tok = (f, k) => readFileSync(join(SITE, f), "utf8").match(new RegExp(`${k}:\\s*(#[0-9A-Fa-f]{6})`))?.[1]?.toUpperCase();
+  const landing = { bg: tok("landing.css", "html\\.hv\\{[\\s\\S]*?--bg"), ink: tok("landing.css", "html\\.hv\\{[\\s\\S]*?--ink") };
+  const off = ["legal.css", "customers.html"].filter(f => tok(f, "--bg") !== landing.bg || tok(f, "--ink") !== landing.ink);
+  if (off.length || !landing.bg) fail("the landing's palette", `${off.join(", ")} differ from the landing's --bg ${landing.bg} and --ink ${landing.ink}`);
+  else ok(`the info and customer pages use the landing's colours (--bg ${landing.bg}, --ink ${landing.ink})`);
+  // in a browser: the wordmark over the page's left edge on a phone, the menu, and the words in Chinese
+  for (const [pg, edge] of [["/trust", "main.lw article h1"], ["/customers", ".cs .hero .ctr h1"], ["/customers/blankspace/", null]]) {
+    for (const w of [375, 1280]) {
+      const p = await (await browser.newContext({ viewport: { width: w, height: 800 } })).newPage(), errs = [];
+      p.on("pageerror", e => errs.push(String(e)));
+      await p.goto(BASE + pg, { waitUntil: "load" }); await p.waitForTimeout(300);
+      const r = await p.evaluate(sel => {
+        const wm = document.querySelector(".snav .logo .wm")?.getBoundingClientRect(), t = sel && document.querySelector(sel)?.getBoundingClientRect();
+        return { wm: wm && Math.round(wm.left), text: t ? Math.round(t.left) : null, mnb: getComputedStyle(document.querySelector(".snav .mnb")).display, nav: getComputedStyle(document.querySelector(".snav nav")).display };
+      }, edge);
+      const where = `${pg} ${w}px`;
+      if (w < 1024 ? r.mnb === "none" || r.nav !== "none" : r.mnb !== "none" || r.nav === "none") fail(where, `phone menu ${r.mnb}, links ${r.nav}`);
+      else if (w < 1024 && r.text !== null && Math.abs(r.wm - r.text) > 1) fail(where, `the wordmark starts at ${r.wm}px, the page's text at ${r.text}px`);
+      else if (w < 1024) {
+        await p.click(".snav .mnb");
+        const m = await p.evaluate(() => { const s = document.getElementById("snSheet"); return { open: !s.hidden, links: s.querySelectorAll("nav a").length, langs: s.querySelectorAll("[data-lang]").length, cta: !!s.querySelector(".cta") }; });
+        if (!m.open || m.links !== 6 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
+        else ok(`${where}: the menu opens with its links, the language and Get my plan${r.text !== null ? ", the wordmark over the text" : ""}`);
+      } else {
+        await p.click(".snav .sl [data-lang='zh']"); await p.waitForTimeout(150);
+        const zh = await p.evaluate(() => [...document.querySelectorAll(".snav nav a")].map(a => a.textContent).join("|"));
+        if (zh !== "运作方式|客户案例|价格|常见问题") fail(where, `in Chinese the links read ${zh}`);
+        else ok(`${where}: the links, then the same links in Chinese`);
+        await p.click(".snav .sl [data-lang='en']");
+      }
+      if (errs.length) fail(where, errs.join(" | "));
+      await p.context().close();
+    }
+  }
+}
+
 await browser.close();
 server.close();
 if (fails) { console.log(`\n${fails} failure(s)`); process.exit(1); }

@@ -1,9 +1,9 @@
 /* Shared styles for Placetta's legal pages (terms, privacy, authorization, ai) and the trust page. Single light look, matching the landing page. */
 :root{
   color-scheme:light;
-  --bg:#F4F5F7; --card:#EDEFF3; --line:#E5E8EE;
-  --ink:#0F1B33; --ink2:#4A5368; --muted:#8C93A1;
-  --gs:#7399C6; --gs-ink:#3B5F8E; --gs-ll:#EEF3F9;
+  --bg:#FAFAF9; --card:#F2F1EF; --line:#E4E2DD;
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982;
+  --gs:#706D66; --gs-ink:#33312C; --gs-ll:#E9E7E3;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","PingFang SC","Noto Sans SC",system-ui,sans-serif;
   --zh:"PingFang SC","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;
 }
@@ -18,15 +18,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .lw{max-width:760px;margin:0 auto;padding-inline:16px}
 @media (min-width:640px){.lw{padding-inline:24px}}
+/* the site's header (site/nav.css): on phones and tablets its wordmark sits over the text's left edge */
+@media (max-width:1023px){body .snw{--np:24px}}
+@media (max-width:639px){body .snw{--np:16px}}
 
 /* top bar */
-.lh{position:sticky;top:0;z-index:5;background:rgba(244,245,247,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .lh .lw{display:flex;align-items:center;gap:16px;height:60px;max-width:1040px}
 .back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);text-decoration:none;padding:6px 10px 6px 6px;margin-left:-6px;border-radius:8px;white-space:nowrap}
 .back{min-width:0}.back span{overflow:hidden;text-overflow:ellipsis}.brand,.lt{flex:none}
 .back:hover{background:var(--card);color:var(--ink)}
 .brand{display:flex;align-items:center;gap:9px;margin:0 auto;font-size:17px;font-weight:500;letter-spacing:-.2px;text-decoration:none}
-.brand{color:#192F47}
+.brand{color:#0F0E0D}
 .lt{display:flex;align-items:center;gap:2px;font-size:13px;color:var(--muted)}
 .lt button{border:0;background:none;padding:6px 6px;border-radius:6px;color:var(--muted)}
 .lt button[aria-pressed="true"]{color:var(--ink);font-weight:500}
@@ -41,8 +43,11 @@ html[lang^="zh"] .wm .wm-zh{display:block}
 /* document */
 article{padding:56px 0 72px}
 @media (min-width:1024px){article{padding:80px 0 96px}}
-h1{margin:0;font-weight:400;font-size:36px;line-height:1.15;letter-spacing:-.8px}
-@media (min-width:1024px){h1{font-size:44px;letter-spacing:-1.1px}}
+/* the title in the landing's serif (land13's headings and About's tagline: Newsreader, light), as Anthropic and OpenAI
+   set every page's title in their display face */
+h1{margin:0;font-family:"Newsreader","Iowan Old Style",Georgia,"Noto Serif SC","Songti SC",serif;font-weight:300;font-size:40px;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+@media (min-width:1024px){h1{font-size:52px}}
+html[lang^="zh"] h1{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-weight:400;letter-spacing:0;line-height:1.25}
 .upd{margin:12px 0 0;font-size:14px;color:var(--muted)}
 .lead{margin:28px 0 0;font-size:18px;line-height:1.55;color:var(--ink)}
 h2{margin:52px 0 0;font-weight:500;font-size:22px;line-height:1.25;letter-spacing:-.35px}
@@ -116,7 +121,7 @@ table.subs{width:100%;margin-top:12px;border-collapse:collapse;font-size:14px;li
 .lf .cp{margin-left:auto}
 /* the company (about.html, Dec 4): the tagline, the mission and the manifesto lead the page, the page's own title
    steps back to a label above them */
-article:has(> .co) > h1{font-size:15px;font-weight:500;line-height:1.4;letter-spacing:.02em;color:var(--muted)}
+article:has(> .co) > h1{font-family:var(--sans);font-size:15px;font-weight:500;line-height:1.4;letter-spacing:.02em;color:var(--muted)}
 .co{margin:20px 0 0}
 .co-tag{margin:0;font-family:"Newsreader","Iowan Old Style",Georgia,"Noto Serif SC","Songti SC",serif;font-weight:300;font-size:46px;line-height:1.06;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
 @media (min-width:1024px){.co-tag{font-size:68px}}
