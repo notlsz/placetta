@@ -73,7 +73,9 @@ const readPlaybook = (p: string) => readPlaybookFile(p, "utf8");
 import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
-import { kindOf, prefill } from "../src/plan/prefill";
+import { kindOf, parseAddress, prefill } from "../src/plan/prefill";
+import { latin as latinLine } from "../src/validate";
+import { newRound, notEnglish } from "../src/corrections";
 import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
@@ -2483,6 +2485,41 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Other scripts on US forms (bug hunt 2026-12-10, LESSONS ""케이터링 in Los Angeles" went onto the SS-4 in Korean"): a
+// business named in Korean, Japanese kana, Cyrillic, Arabic, Thai or an Indian script went onto the SS-4's line 10 and
+// the state's and city's activity lines as typed, and the check before approval let it through; only Chinese
+// characters were caught.
+{
+  const WORDS = ["레스토랑", "카페", "빵집", "치킨집", "도시락 가게", "김밥 가게", "케이터링", "출장뷔페", "レストラン", "カフェ", "ケータリング", "Ресторан", "Кафе",
+    "Пекарня", "Бар", "مطعم", "مقهى", "مخبز", "ร้านอาหาร", "ร้านกาแฟ", "रेस्टोरेंट", "बेकरी", "ढाबा", "বেকারি", "உணவகம்", "ምግብ ቤት"];
+  const CITIES = ["Los Angeles, CA", "Houston, TX", "Brooklyn, NY", "Chicago, IL", "Seattle, WA", "Miami, FL", "Austin, TX", "Denver, CO", "Boston, MA", "Phoenix, AZ"];
+  // a letter of a script that isn't the Latin alphabet, written out here rather than taken from the code under test
+  const OTHER = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
+  const filled = (l: string) => { const s = readStart(l)!; return prefill(previewPlan(s.what, s.where, undefined, { entity: "Sunrise Group LLC", today: "2026-12-10" }).apps,
+    { what: s.what, where: s.where, legal: "Sunrise Group LLC", owner: "Ana Lopez", today: "2026-12-10" }).apps; };
+  const l10 = (l: string) => filled(l).find(a => a.official === "irs-ss4")?.fields.find(f => f.id === "l10")?.value ?? "";
+  forEvery("other scripts: a business named in Korean, Japanese, Russian, Arabic, Thai, Hindi, Bengali, Tamil or Amharic, in any of 10 US cities, starts an account, puts no letter of another script on any US agency's form, and the SS-4's line 10 names it in English",
+    WORDS.flatMap(w => CITIES.map(c => `${w} in ${c}`)), l => { if (!readStart(l)) return `${l}: no account`;
+      const bad = filled(l).flatMap(a => a.fields.filter(f => f.value && OTHER.test(String(f.value))).map(f => `${a.official}.${f.id}=${f.value}`)), ten = l10(l);
+      return (!bad.length && !!ten && !OTHER.test(ten)) || `${l}: ${bad.join(" ")} line 10 "${ten}"`; });
+  forEvery("other scripts: a line in English or another language written in Latin letters keeps its own words on the SS-4's line 10",
+    [["Hot pot and skewers restaurant in Houston, TX", "Hot pot and skewers restaurant"], ["Panadería in Houston, TX", "Panadería"], ["Café au lait shop in Boston, MA", "Café au lait shop"],
+      ["Nhà hàng in Houston, TX", "Nhà hàng"], ["Bäckerei in Chicago, IL", "Bäckerei"]] as const, ([l, want]) => { const got = l10(l); return got === want || `${l}: "${got}"`; });
+  forEvery("other scripts: the check before approval refuses a line on a US form with Chinese, Korean, Japanese, Cyrillic, Arabic, Thai, Hindi, Greek or Hebrew letters in it, even in parentheses, and takes English, accented Latin letters, digits and punctuation",
+    [["Moonleaf Tea LLC", true], ["Panadería La Esperanza LLC", true], ["Zoë & Søren's Café, Inc.", true], ["136-20 Roosevelt Ave, Suite 2B, Flushing, NY 11354", true],
+      ["Sunrise Group LLC — “Sunrise”", true], ["月叶茶饮有限公司", false], ["Moonleaf Tea LLC (月叶)", false], ["케이터링 LLC", false], ["Sunrise (서울) LLC", false],
+      ["カフェ LLC", false], ["Кафе LLC", false], ["مطعم LLC", false], ["ร้านอาหาร LLC", false], ["रेस्टोरेंट LLC", false], ["Ταβέρνα LLC", false], ["מאפייה LLC", false]] as const,
+    ([v, ok]) => (latinLine(v) === null) === ok || `${v}: ${ok ? "refused" : "taken"}`);
+  forEvery("other scripts: an address written in Korean, Russian, Arabic or Chinese isn't read for a US form, and one in English letters is",
+    [["서울 강남구 테헤란로 152", false], ["ул. Тверская, 7, Москва", false], ["شارع الملك فهد، الرياض", false], ["纽约法拉盛缅街 136 号", false],
+      ["136-20 Roosevelt Ave, Flushing, NY 11354", true], ["3500 W 6th St, Los Angeles, CA 90020", true]] as const,
+    ([t, ok]) => (!!parseAddress(t, "Los Angeles, CA")) === ok || `${t}: ${ok ? "not read" : "read"}`);
+  forEvery("other scripts: a plan review response in Korean, Japanese, Russian, Arabic or Thai is flagged for English before the letter goes to the agency, as one in Chinese is, and one in English or Spanish isn't",
+    [["已提供规格书", true], ["사양서를 제출했습니다", true], ["仕様書を追加しました", true], ["Спецификация добавлена", true], ["تمت إضافة المواصفات", true], ["เพิ่มข้อมูลแล้ว", true],
+      ["Hand sink added at the bar, dimensioned.", false], ["Se agregó el lavamanos en la barra.", false]] as const,
+    ([resp, flagged]) => { const r = newRound("plancheck", "1. Show the hand sink on A-2", "2026-12-10")!; r.items[0].response = resp;
+      return (notEnglish(r).length === 1) === flagged || `${resp}: ${flagged ? "not flagged" : "flagged"}`; });
+}
 // Caterers (bug hunt 2026-12-10, LESSONS ""Caterer in Austin, TX" started no account"): a caterer, a catering company
 // or a servicio de banquetes started no account or got no food permit, a catering company went on the forms as a
 // full-service restaurant and a caterer as a store with no NAICS code, and Florida's and Austin's caterer boxes stayed

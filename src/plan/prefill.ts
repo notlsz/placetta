@@ -19,6 +19,7 @@ import { BAKES, CANDY_STORES, CATERING, CONVENIENCE_STORES, FISH_STORES, GROCERY
 import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
+import { OTHER_SCRIPT } from "../validate";
 import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
 import { simp } from "../zhFold";
@@ -53,7 +54,6 @@ export type Prefilled = {
 export const FROM_SIGNUP: Bi = B("From your signup", "来自您的注册信息");
 export const FROM_SIGNER: Bi = B("You write it on the signed copy", "您在签字件上手写");
 const HAND = "By hand";
-const CJK = /[㐀-鿿豈-﫿]/;
 
 /* --------------------------------------------------------------- the kind of business */
 
@@ -385,20 +385,23 @@ export function kindOf(line: string): Kind {
   const k0 = makerKind(what) ?? (trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
     : plant ? plantKind(what, listed) : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL);
   const k = sm.tobacco ? { ...k0, tobacco: true } : k0;
-  // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise
+  // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise, for
+  // Chinese and for any other script that isn't the Latin alphabet (until 2026-12-10 "케이터링", "Кафе" or "مطعم" went
+  // onto the SS-4's line 10 and the state's activity line as typed)
   const own = what.trim().replace(/\s+/g, " ");
-  return own && !CJK.test(own) && own.length <= 80 ? { ...k, activity: own.charAt(0).toUpperCase() + own.slice(1) } : k;
+  return own && !OTHER_SCRIPT.test(own) && own.length <= 80 ? { ...k, activity: own.charAt(0).toUpperCase() + own.slice(1) } : k;
 }
 
 /* --------------------------------------------------------------- the address */
 
 /** "136-20 Roosevelt Ave, Flushing, NY 11354", "136-20 Roosevelt Ave" or "136-20 Roosevelt Ave, Flushing" read against
- *  the one line's "Flushing, NY". An address written in Chinese characters isn't read: US forms take it in English. */
+ *  the one line's "Flushing, NY". An address written in Chinese characters or another script that isn't the Latin
+ *  alphabet isn't read: US forms take it in English. */
 export function parseAddress(text: string | undefined, where: string): Addr | null {
   const [wCity = "", wState = ""] = where.split(",").map(s => s.trim());
   const base: Addr = { city: wCity, state: stateCode(wState) || wState.toUpperCase() };
   const t = (text ?? "").trim().replace(/\s+/g, " ").replace(/,\s*(usa|us|united states)$/i, "");
-  if (!t || CJK.test(t)) return null;
+  if (!t || OTHER_SCRIPT.test(t)) return null;
   const parts = t.split(",").map(s => s.trim()).filter(Boolean);
   let zip: string | undefined, state: string | undefined, city: string | undefined;
   // the last part: "NY 11354", "New York 11354", "NY" or "11354"
@@ -589,11 +592,12 @@ export function prefill(apps: Application[], s: Signup): Prefilled {
       if (!def) continue;
       const ans = form.id === "irs-ss4" ? ss4(fl.id, ctx, has) : line(def, ctx);
       if (!ans || isBlank(ans.v)) continue;
-      // a line with printed choices takes one of them; a US agency's form takes English letters
+      // a line with printed choices takes one of them; a US agency's form takes English letters (no Chinese
+      // characters and, since 2026-12-10, no other script that isn't the Latin alphabet: src/validate.ts OTHER_SCRIPT)
       // (or "N/A" when the line doesn't apply: nothing is ticked on the agency's form)
       // (or, where the choices end in Other, "Other: " and what it is: the SS-4's line 16 writes it beside the box)
       if (def.options && !ans.na && !def.options.some(o => o.toLowerCase() === ans.v.toLowerCase()) && !(def.options.includes("Other") && /^Other: \S/.test(ans.v))) continue;
-      if (isUs(form) && CJK.test(ans.v)) continue;
+      if (isUs(form) && OTHER_SCRIPT.test(ans.v)) continue;
       // never an SSN, ITIN or EIN, whatever the line
       if (SECRET_LINE.test(def.label.en) || einLine(def.label.en)) continue;
       fl.value = ans.v; fl.from = FROM_SIGNUP;

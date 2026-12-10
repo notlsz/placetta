@@ -416,6 +416,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: words in other scripts on US forms
+
+Run for 26 words for a restaurant, a café, a bakery, a bar or a caterer in Korean, Japanese kana, Russian, Arabic, Thai,
+Hindi, Bengali, Tamil and Amharic, in 10 US cities (260 lines), read for the account, every US form's values and the
+SS-4's line 10; 16 sample lines for the check before approval, 6 addresses, 8 plan review responses, and 5 lines in Latin
+letters as controls. All 260 put the word as typed on a US form (line 10, and the activity lines of Houston, New York,
+Illinois and Washington), 9 of 16 sample lines were taken, 3 of 6 addresses read and 4 of 8 responses not flagged.
+Now any letter that isn't Latin is kept off a US form (OTHER_SCRIPT, src/validate.ts), and a line in another script
+names its kind in English. Measured: 0 of 260, 0 of 16, 0 of 6, 0 of 8; the 5 controls as before; abroad only Dubai's
+activity for "مطعم" changed, to "Restaurant". This fixes the caterers run's open item on 케이터링. Not fixed: a business
+named in Greek or Hebrew (Ταβέρνα, מאפייה) starts no account; Latin letters outside Latin-1 (ł, ő, ă) are taken by the
+check before approval but may not print on an agency's PDF, which the read-back catches only after filling.
+
 ### 2026-12-10: caterers
 
 Run for caterers: 25 ways of saying it (English, Spanish, Portuguese, French, German, Korean, Japanese) in 10 cities

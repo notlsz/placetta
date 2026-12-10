@@ -122,7 +122,7 @@ function Round({ a, r, zh, set, onNext }: { a: Application; r: CorrectionRound; 
           </li>
         ))}
       </ol>
-      {cn.length > 0 && !r.sent && <p className="cr-note">{zh ? `第 ${cn.map(i => i.n).join("、")} 条的回复是中文。回复函交给机构用英文，可以让 Odelia 翻译。` : `Comment${cn.length === 1 ? "" : "s"} ${cn.map(i => i.n).join(", ")} ${cn.length === 1 ? "has a" : "have"} response${cn.length === 1 ? "" : "s"} in Chinese. The letter goes to the agency in English; Odelia can translate.`}</p>}
+      {cn.length > 0 && !r.sent && <p className="cr-note">{zh ? `第 ${cn.map(i => i.n).join("、")} 条的回复不是英文。回复函交给机构用英文，可以让 Odelia 翻译。` : `Comment${cn.length === 1 ? "" : "s"} ${cn.map(i => i.n).join(", ")} ${cn.length === 1 ? "has a" : "have"} response${cn.length === 1 ? "" : "s"} not in English. The letter goes to the agency in English; Odelia can translate.`}</p>}
       <div className="cr-act">
         {!r.sent && <button type="button" className="pill primary sm" disabled={busy} onClick={() => ask(explainPrompt(r, zh ? a.name.zh : a.name.en, zh ? a.agency.zh : a.agency.en, lang))}>{zh ? "用中文解释并起草回复" : "Explain and draft the responses"}<i><I.spark /></i></button>}
         {!r.sent && designer && <button type="button" className="pill quiet sm" disabled={busy} onClick={() => ask(designer)}>{zh ? "发给建筑师" : "Send drawing items to the architect"}</button>}

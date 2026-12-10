@@ -8582,6 +8582,41 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "케이터링 in Los Angeles" went onto the SS-4 in Korean
+
+**What happened.** The caterers run left one item open: 케이터링 went onto the SS-4's line 10 as typed. The bug hunt then
+ran 26 words for a restaurant, a café, a bakery, a bar or a caterer in Korean, Japanese kana, Russian, Arabic, Thai,
+Hindi, Bengali, Tamil and Amharic, in 10 US cities: 260 lines. All 260 started an account, and all 260 put the word as
+typed on a US agency's form: the SS-4's line 10 (the principal activity) and the city's and state's activity lines
+(Houston's certificate of occupancy, New York's DTF-17, Illinois's business registration, Washington's business
+licence). The check before approval took such a line: 9 of 16 sample lines in Korean, kana, Cyrillic, Arabic, Thai,
+Devanagari, Greek or Hebrew, or with Korean in parentheses, were taken. An address in Korean, Russian or Arabic was read for a US form (3 of
+6). And a plan review response in Korean, Russian, Arabic or Thai was not flagged for English before the response
+letter went to the agency (4 of 8).
+
+**Why.** Each place that keeps a line out of a US form unless it is in English letters tested for Chinese characters
+alone, with its own copy of the same range: the kind's own words (kindOf), the address reader (parseAddress), the US
+guard in prefill, the check before approval (latin, src/validate.ts), the fill tool's warning (src/live.ts) and the
+plan review flag (notEnglish, src/corrections.ts). The rule is that a US form prints English letters, but it was written
+as "no Chinese", the language the product started in.
+
+**The fix.** One test, OTHER_SCRIPT in src/validate.ts: any letter outside Unicode's Latin, Common and Inherited
+scripts. All six use it, and the messages name the other scripts. A line in another script now gets the kind's English
+words on line 10 ("Restaurant", "Coffee shop", "Bakery", "Catering service"); a line in Latin letters keeps its own
+(Panadería, Nhà hàng, Bäckerei); and the plan review note says a response is "not in English". Measured: 0 of 260
+lines put another script on a US form, down from 260, and every one names its kind in English; 0 of 16 sample lines
+and 0 of 6 addresses are misjudged (9 and 3 before); 0 of 8 responses (4 before); the five Latin lines are unchanged.
+Abroad, one value changed: Dubai's licence activity for "مطعم in Dubai" is now "Restaurant", as for "Restaurant in
+Dubai", which is what Kind says its activity is (in English, whatever language the line was typed in).
+
+**The guard.** `test:lessons` "other scripts: ..." (five properties: the 260 lines, the five Latin lines, the 16
+sample lines, the six addresses and the eight responses).
+
+**Rules.**
+- A rule about what a form can take is written as that rule (English letters), not as the one language that broke it
+  first, and tested with every script.
+- A test that several places share is one export, not a copy in each place.
+
 ## 2026-12-10: "Caterer in Austin, TX" started no account
 
 **What happened.** The bug hunt went on to caterers, 25 ways of saying it (caterer, catering company, wedding, kosher,
