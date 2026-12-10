@@ -383,6 +383,29 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a city written with its province abroad starts an account there, and its plan holds the province's steps
+
+Run for 2,976 first lines "X in Toronto, ON" (744 kinds, four ways each): 2,971 read as no place, where the same lines in
+Paris, France read for all but 782. "Toronto, ON, Canada" read as a city named "ON", "Ottawa, Ontario, Canada" as one
+named "Ontario", and "Restaurant at 12 Main St, Ottawa, ON, Canada" as one named "Canada". A restaurant in Ottawa, ON
+had four steps (Canada's three and the generic food permit), none of Ontario's; one in Laval, QC none of Quebec's; one in
+Burnaby, BC none of British Columbia's; a café in "Newcastle, NSW" had seven US steps, the IRS's SS-4 among them, and one
+in "Perth, WA, Australia" nine of Washington's. Now a province or state written as a part of its own beside the city
+names its country (`farPlace`, src/plan/line.ts) and stays in the place sign-up keeps, the plan takes the province's code
+wherever the place names it (`worldPlaces`, `provinceOf` in src/geo/allCountries.ts), and a code a US state shares is
+the region's only before its own country's name. Measured: of the 2,976 Toronto lines 782 read as no place, as many as
+in Paris and Lima (780 in Houston); a restaurant in Ottawa, ON gets six steps (Ontario's food handler and WSIB added),
+in Laval, QC seven (Quebec's enterprise registration, QST, CNESST and MAPAQ's permit), in Burnaby, BC British Columbia's
+PST and WorkSafeBC; the café in Newcastle, NSW and in Perth, WA, Australia gets Australia's four steps and no US one.
+"Bakery in Ottawa, IL", "Perth, WA", "Seattle, WA, USA" and 11 more US towns of the same names keep their place, and a
+province's name alone starts nothing. Of the 744 kinds at 12 cities (17,856 plans) none changes, nor any of the 744
+kinds' codes or the 6,241 generated lines; of the 26,784 first lines 2,973 change: 2,972 in Toronto, ON, which now
+start there, and "Bar in Hong Kong, Lima, Peru", now in Lima (it read as "Bar In Hong Kong, Peru"). Tested: the 18
+suites, `test:lessons` (seven new properties, 403 cases, 372 failing before the fix), the prevention cases (22) and the
+jurisdiction sweep. Noted, not fixed: a city's province in Chinese before it (安大略省渥太华) brings no code; "Geelong,
+Victoria" isn't read (Victoria alone is a Canadian city's name too); "Markham, ON" reads as Toronto; the other provinces
+and states have no steps of their own in the registry, so their plan is the country's.
+
 ### 2026-12-10: a factory is a manufacturer on its forms, and a machine shop, a sawmill or a 服装厂 takes the plant's path
 
 Run for 81 factories and plants (26 named in other languages, 16 in English and Chinese with "factory", "manufacturer"

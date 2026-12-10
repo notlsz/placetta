@@ -11,7 +11,7 @@ import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_S
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
-import { cityAlias, cityAliasAt, cityAliasIn, countryInOtherWords, countryNamed, isCountryName } from "../geo/allCountries";
+import { cityAlias, cityAliasAt, cityAliasIn, countryInOtherWords, countryNamed, isCountryName, provinceOf, regionOf } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
 export const STATES: [string, string][] = [["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"], ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"], ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"], ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"], ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"], ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"], ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"], ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"], ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"]];
@@ -163,7 +163,8 @@ const titled = (x: string) => x.replace(/(^|[\s-])(\p{L})/gu, (_m, a: string, b:
 export function farPlace(v: string): Far | null {
   const four = abroadPlace(v);
   if (four) return { city: four.city, state: four.state, name: four.name };
-  const s = (v ?? "").trim().replace(/[.。]+$/, "");
+  // a province's postal code after it is the address's, not a name: "Ottawa, ON K1P 1J1", "Geelong, VIC 3220"
+  const s = (v ?? "").trim().replace(/[.。]+$/, "").replace(/(,\s*)([A-Za-z]{2,3})\.?\s+(?:[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d|\d{4})$/, (m, c: string, r: string) => regionOf(r) ? c + r : m);
   if (!s || s.length > 90) return null;
   const parts = s.split(/[,，]/).map(x => x.trim()).filter(Boolean);
   if (!parts.length || parts.length > 3) return null;
@@ -197,9 +198,17 @@ export function farPlace(v: string): Far | null {
   const same = (a: string, b: string) => unaccent(a).toLowerCase() === unaccent(b).toLowerCase();
   const countryPart = parts.find(isCountryName), aliasPart = parts.find(x => !!cityAlias(x));
   const knownPart = p.city ? parts.find(x => same(x, p.city!.en) || p.city!.aliases.some(a => same(a, x))) : undefined;
-  if (countryPart || aliasPart) {
-    const other = parts.find(x => x !== countryPart && !isCountryName(x));
-    return { city: p.city?.en ?? (aliasPart ? cityAlias(aliasPart)! : other ? titled(other) : k.en), state, name: p.city?.zh ?? k.zh };
+  // or a province or state of that country, as a part of its own beside the city ("Toronto, ON", "Ottawa, Ontario",
+  // "Laval, QC, Canada", "Newcastle, NSW"), which no US address ends in. It stays in the place, so the plan holds the
+  // province's steps. Until 2026-12-10 none of these started an account but a city the reader knew alone (Calgary,
+  // Mississauga), and "Toronto, ON, Canada" read as a city named "ON".
+  const regionPart = parts.length > 1 ? parts.find(x => regionOf(x)?.code === k.code || (!!countryPart && !!provinceOf(x, k.code)?.startsWith(`${k.code}-`))) : undefined;
+  if (countryPart || aliasPart || regionPart) {
+    // the city is the last part before them: "Westboro, Ottawa, ON" is in Ottawa
+    const other = [...parts].reverse().find(x => x !== countryPart && x !== regionPart && !isCountryName(x));
+    if (regionPart && !other && !p.city && !aliasPart) return /^[a-z]{2,3}\.?$/i.test(regionPart) ? null : { city: titled(regionPart), state, name: k.zh };
+    const region = regionPart ? (/^[a-z]{2,3}\.?$/i.test(regionPart) ? regionPart.replace(/\.$/, "").toUpperCase() : titled(regionPart)) + ", " : "";
+    return { city: p.city?.en ?? (aliasPart ? cityAlias(aliasPart)! : other ? titled(other) : k.en), state: region + state, name: p.city?.zh ?? k.zh };
   }
   if (p.city && knownPart && (BARE_CITY_OK.has(k.code) || bareCity(knownPart) === p.city.en)) return { city: p.city.en, state, name: p.city.zh };
   // a neighbourhood and its city, each a name the registry gives that city ("Kreuzberg, Berlin", "Soho, London", "Ikeja,
@@ -218,12 +227,19 @@ export function farIn(t: string): Far | null {
   const zh = /(?:在|位于|位於)\s*([^开開，,。]{1,14}?)\s*(?:开|開|经营|經營|[，,]|$)/.exec(t) ?? /^([^开開，,。在]{1,14}?)(?:开|開)/.exec(t) ?? /[，,]\s*([^，,。]{1,14})$/.exec(t);
   if (zh && CJK.test(zh[1])) tries.push(zh[1]);
   const en = /\b(?:in|at|near)\s+([^?!]+?)\s*$/i.exec(t);
-  if (en) { tries.push(en[1]); const ps = en[1].split(","); if (ps.length > 2) tries.push(ps.slice(-2).join(","), ps.slice(-1)[0]); }
+  if (en) {
+    tries.push(en[1]); const ps = en[1].split(",");
+    // a street before the city, its province and the country ("at 12 Main St, Ottawa, ON, Canada"): the last three
+    if (ps.length > 3 && provinceBefore(ps[ps.length - 2], ps[ps.length - 1])) tries.push(ps.slice(-3).join(","));
+    if (ps.length > 2) tries.push(ps.slice(-2).join(","), ps.slice(-1)[0]);
+  }
   // in another language, with no "in" before the place: a city the country knows before the country the line ends in
   // ("Mgahawa Nairobi, Kenya"), or a city it knows after the last comma ("Coffee shop, Jaipur"); until 2026-12-10 neither
   // read. A country alone after a comma isn't read as where the business is ("Pet grooming, Jersey", "Deli, Jordan").
   if (!en && !CJK.test(t)) {
     const ps = t.split(",").map(x => x.trim()).filter(Boolean), last = ps[ps.length - 1] ?? "";
+    // with its province between ("Coffee shop, Toronto, ON, Canada"), the city, the province and the country
+    if (ps.length > 2 && (isCountryName(last) || countryInOtherWords(last)) && provinceBefore(ps[ps.length - 2], last)) tries.push(ps.slice(-3).join(", "));
     if (ps.length > 1 && (isCountryName(last) || countryInOtherWords(last))) {
       const ws = ps[ps.length - 2].split(/\s+/);
       for (let n = 1; n < Math.min(4, ws.length); n++) { const w = ws.slice(-n).join(" "), x = `${w}, ${last}`; if (farPlace(x) && (worldPlaces(x).city || cityAlias(w))) { tries.push(x); break; } }
@@ -266,9 +282,14 @@ const STATE_WORD = String.raw`[A-Za-z .'\u02bb\u2018\u2019]+?`;
  *  address, a town and its state's two capitals with no comma ("in Alhambra CA 91801"). Until 2026-12-09 a ZIP after
  *  the state ("Bakery in Alhambra, CA 91801") left the line with no place, unless the city was one the box suggests. */
 export function statedPlace(t: string): string { return stated(t)?.said ?? ""; }
+/** A part of an address is a province or state of the country the address ends in: "ON", "Ontario", and beside
+ *  "Australia" "WA" too. */
+const provinceBefore = (part: string, country: string) => !!regionOf(part) || !!provinceOf(part, (countryNamed(country) ?? countryInOtherWords(country))?.code);
 const STATED = [new RegExp(String.raw`\b(?:in|at)\s+([A-Za-z .'-]+,\s*${STATE_WORD})${ZIP_AT_END}`, "i"), new RegExp(String.raw`,\s*([A-Za-z .'-]+,\s*${STATE_WORD})${ZIP_AT_END}`)];
 function stated(t: string): { said: string; city: string; state: string } | null {
-  for (const re of STATED) { const m = re.exec(t), p = m && parsePlace(m[1]); if (p) return { said: m![1].trim(), ...p }; }
+  // an address's last two parts aren't its place when the first of them is a province abroad: "Ottawa, Ontario, Canada"
+  // is in Ottawa (until 2026-12-10 it read as a city named Ontario), and is read whole below
+  for (const re of STATED) { const m = re.exec(t), p = m && parsePlace(m[1]); if (p && !(re === STATED[1] && !/^[A-Z]{2}$/.test(p.state) && provinceBefore(m![1].split(",")[0], m![1].split(",").slice(1).join(",")))) return { said: m![1].trim(), ...p }; }
   const bare = /\b(?:in|at)\s+([A-Za-z .'-]+?),?\s+([A-Z]{2})\s+\d{5}(?:-\d{4})?[\s?!.]*$/.exec(t);
   if (bare && STATES.some(([c]) => c === bare[2])) return { said: `${bare[1].trim()}, ${bare[2]}`, city: bare[1].trim(), state: bare[2] };
   // after the word for "in" or "at" in another language Placetta speaks: "Panadería en Pasadena, TX", "Taquería en Santa
@@ -308,7 +329,8 @@ function otherAt(t: string, reads: (rest: string) => boolean): { at: number; res
  *  Austin, TX" and "Brooklyn Heights, NY" do; "Portland, ME" doesn't (another state), and nor does a town of its own the
  *  town list knows ("Miami Beach, FL", src/forms/usplace.ts). */
 function wraps(a: { city: string; state: string }, listed: string): boolean {
-  const [its, st] = listed.toLowerCase().split(/,\s*/);
+  // the state is all after the city's part: "Ottawa, ON, Canada" is in "ON, Canada"
+  const [its, ...rest] = listed.toLowerCase().split(/,\s*/), st = rest.join(", ");
   if (a.state.toLowerCase() !== st) return false;
   const city = a.city.toLowerCase().replace(/\s+/g, " ");
   if (city === its) return true;
@@ -431,7 +453,10 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
     // the city and state wherever they are ("Flushing NY milk tea shop"); a state's two letters only in capitals, so
     // "in", "or" and "me" stay words
     const st = STATES.find(([c]) => c === place.state);
+    // (and a province abroad as the line wrote it: "Coffee shop, Toronto, ON" is a "Coffee shop", in "ON, Canada")
+    const region = /,/.test(place.state) ? place.state.split(/,\s*/)[0] : "";
     what = what.replace(new RegExp(`\\b${esc(place.city)}\\b`, "ig"), " ").replace(new RegExp(`\\b${esc(place.state)}\\b`, "g"), " ");
+    if (region) what = what.replace(new RegExp(`\\b${esc(region)}\\b`, "g"), " ");
     if (st) what = what.replace(new RegExp(`\\b${esc(st[1])}\\b`, "ig"), " ");
   }
   if (lang === "zh") {

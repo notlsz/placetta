@@ -8582,6 +8582,46 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Bakery in Toronto, ON" started no account, and a restaurant in Ottawa, Laval or Burnaby got none of its province's steps
+
+**What happened.** Canadians write the province's code after the city. A first line "Bakery in Toronto, ON", "Café à
+Montréal, QC" or "Milk tea shop in Richmond, BC" started no account: of 2,976 first lines "X in Toronto, ON" (744 kinds,
+four ways each), 2,971 read as no place, where "X in Paris, France" read for all but 782. "Toronto, ON, Canada" read as a
+city named "ON", and "Ottawa, Ontario, Canada" as one named "Ontario". The plan for a place a sign-up never reached was
+wrong too: a restaurant in Ottawa, Mississauga or Hamilton got none of Ontario's steps (the food handler, WSIB), one in
+Laval or Gatineau none of Quebec's (the enterprise registration every business there makes, the QST, CNESST, MAPAQ's
+food permit), one in Burnaby, Surrey or Victoria none of British Columbia's (the PST, WorkSafeBC); and a café in
+"Newcastle, NSW" or "Geelong, VIC" was planned in the United States, with the IRS's EIN form and a US food permit, and
+one in "Perth, WA, Australia" in Washington State, with nine of its steps.
+
+**Why.** Sign-up read a place abroad only by the country's name or a city it knew alone, and a province's code is
+neither; the bare city stays unread on purpose, since a US town shares it (Ottawa, Illinois; London, Kentucky). The plan
+engine read the code as Canada since 2026-12-09, but took a province's own code only from a city the registry lists
+(Toronto, Vancouver, Montréal), so every other town in the province was a town in Canada and nowhere in it. Australia's
+states were read by their names only, so "NSW" and "VIC" named no country, and a code a US state shares ("WA") was
+Washington's even with "Australia" after it.
+
+**The fix.** A province or state abroad written as a part of its own beside the city ("Toronto, ON", "Ottawa, Ontario",
+"Laval, QC, Canada", "Newcastle, NSW", "Geelong, VIC 3220", "Ottawa, ON K1P 1J1") names the country as its name does
+(`farPlace`, src/plan/line.ts), and stays in the place sign-up keeps ("Ottawa, ON, Canada"), so the plan holds it. The
+plan engine adds the province's code wherever the place names it (`worldPlaces`, `provinceOf` in
+src/geo/allCountries.ts, which gives each region the registry's code), for the provinces the registry holds steps for.
+An address's last two parts are not its place when the first of them is a province ("Ottawa, Ontario, Canada" is in
+Ottawa; "at 12 Main St, Ottawa, ON, Canada" was in a city named Canada), and the city is the last part before the
+province ("Westboro, Ottawa, ON"). A code that a US state or another country shares (WA, SA, NT, ACT, NL, PE) is the
+region's only before its own country's name ("Perth, WA, Australia", "St. John's, NL, Canada"; `provinceOf`'s second
+argument), and then no US state's steps come with it.
+
+**Rules.**
+- A place is read the way the people who live there write it: in Canada and Australia the province or state goes after
+  the city, as a code more often than a name. Try every place the registry holds with its region's code, its name and
+  its postal code before calling a country read.
+- Where a reader keeps a place for the plan, it keeps every part the plan reads: "Ottawa, Canada" loses Ontario's
+  steps that "Ottawa, ON, Canada" has.
+- A region's code is read only as a part of its own. Where a US state or another country has it too (WA, SA, NT,
+  ACT, NL, PE), only before its own country's name. A bare city a US town shares stays unread: keep those, and "Seattle,
+  WA, USA", in the controls.
+
 ## 2026-12-10: a factory's EIN form said Retail, a furniture factory was a furniture store, and a "Machine shop" or a 服装厂 was no plant
 
 **What happened.** The plan took a factory's path (air and stormwater permits), but its forms called it a store. Line 16

@@ -135,21 +135,42 @@ const CITY_ALIASES: Record<string, string> = { tbilisi: "Tbilisi", batumi: "Batu
 /** First-level regions people write in place of the country: they place a text in the country and are not its name
  *  (isCountryName stays false for them). Dec 5, the jurisdiction sweep: "London, Ontario" was read as England and
  *  "Hamilton, ON" as a US address, and "Newcastle, New South Wales" took England's "wales". Victoria is left out: it is
- *  also a city in British Columbia and the Seychelles. */
-const REGIONS: Record<string, string[]> = {
-  CA: ["ontario", "quebec", "british columbia", "alberta", "manitoba", "saskatchewan", "nova scotia", "new brunswick", "newfoundland", "newfoundland and labrador", "prince edward island", "yukon", "northwest territories", "nunavut",
-    "安大略", "魁北克", "不列颠哥伦比亚", "卑诗", "阿尔伯塔", "曼尼托巴", "萨斯喀彻温", "新斯科舍", "新不伦瑞克", "纽芬兰", "爱德华王子岛", "育空", "努纳武特"],
-  AU: ["new south wales", "queensland", "tasmania", "western australia", "south australia", "northern territory", "australian capital territory", "新南威尔士", "昆士兰", "塔斯马尼亚"],
-};
+ *  also a city in British Columbia and the Seychelles. Each carries the code the registry gives it ("CA-ON", "AU-NSW":
+ *  src/forms/world.ts), for its own steps. */
+const REGION_LIST: [code: string, names: string[]][] = [
+  ["CA-ON", ["ontario", "安大略"]], ["CA-QC", ["quebec", "魁北克"]], ["CA-BC", ["british columbia", "不列颠哥伦比亚", "卑诗"]], ["CA-AB", ["alberta", "阿尔伯塔"]],
+  ["CA-MB", ["manitoba", "曼尼托巴"]], ["CA-SK", ["saskatchewan", "萨斯喀彻温"]], ["CA-NS", ["nova scotia", "新斯科舍"]], ["CA-NB", ["new brunswick", "新不伦瑞克"]],
+  ["CA-NL", ["newfoundland", "newfoundland and labrador", "纽芬兰"]], ["CA-PE", ["prince edward island", "爱德华王子岛"]], ["CA-YT", ["yukon", "育空"]],
+  ["CA-NT", ["northwest territories"]], ["CA-NU", ["nunavut", "努纳武特"]],
+  ["AU-NSW", ["new south wales", "新南威尔士"]], ["AU-QLD", ["queensland", "昆士兰"]], ["AU-TAS", ["tasmania", "塔斯马尼亚"]], ["AU-WA", ["western australia"]],
+  ["AU-SA", ["south australia"]], ["AU-NT", ["northern territory"]], ["AU-ACT", ["australian capital territory"]],
+];
+const REGIONS: Record<string, string[]> = {};
+for (const [code, names] of REGION_LIST) (REGIONS[code.slice(0, 2)] ??= []).push(...names);
 /** A Canadian province's postal code, as the last part of an address ("Hamilton, ON", "Victoria, BC V8W 1P6"). NL, PE
  *  and NT are left out: they are also the Netherlands', Peru's and Australia's Northern Territory's. */
 const PROVINCE_CODE = /^(on|bc|qc|ab|mb|sk|ns|nb|yt|nu)\.?(\s+[a-z]\d[a-z]\s?\d[a-z]\d)?$/i;
-/** The country a part of an address is a region of, by its name or (Canada's) postal code: "Ontario", "BC", 昆士兰. */
+/** An Australian state's own short name, as the last part of an address, with its postcode or without ("Newcastle,
+ *  NSW", "Geelong, VIC 3220"). WA, SA, NT and ACT are left out: they are also Washington's, South Africa's or Saudi
+ *  Arabia's, the Northwest Territories' and a word. */
+const STATE_CODE_AU = /^(nsw|qld|vic|tas)\.?(\s+\d{4})?$/i;
+/** The codes left out above, read only where the address names its country: "Perth, WA, Australia", "Darwin, NT,
+ *  Australia", "St. John's, NL, Canada", "Charlottetown, PE, Canada". */
+const NAMED_CODE: Record<string, RegExp> = { AU: /^(wa|sa|nt|act)\.?(\s+\d{4})?$/i, CA: /^(nl|pe|nt)\.?(\s+[a-z]\d[a-z]\s?\d[a-z]\d)?$/i };
+/** The region a part of an address names, by the code the registry gives it: "Ontario", "ON" and "ON K1P 1J1" are
+ *  "CA-ON", "NSW" and 新南威尔士 "AU-NSW". With the country the address names ("AU", "CA"), its other codes too ("WA" is
+ *  "AU-WA" beside "Australia"). undefined for any other part. */
+export function provinceOf(part: string, country?: string): string | undefined {
+  const t = plain(part ?? "").trim(), ca = PROVINCE_CODE.exec(t)?.[1], au = STATE_CODE_AU.exec(t)?.[1], more = country ? NAMED_CODE[country]?.exec(t)?.[1] : undefined;
+  if (ca) return `CA-${ca.toUpperCase()}`;
+  if (au) return `AU-${au.toUpperCase()}`;
+  if (more) return `${country}-${more.toUpperCase()}`;
+  return REGION_LIST.find(([, names]) => names.includes(t))?.[0];
+}
+/** The country a part of an address is a region of, by its name or its postal code: "Ontario", "BC", "NSW", 昆士兰. */
 export function regionOf(part: string): AnyCountry | undefined {
-  const t = plain(part ?? "").trim();
-  if (PROVINCE_CODE.test(t)) return anyCountry("CA");
-  const code = Object.keys(REGIONS).find(k => REGIONS[k].includes(t));
-  return code ? anyCountry(code) : undefined;
+  const code = provinceOf(part);
+  return code ? anyCountry(code.slice(0, 2)) : undefined;
 }
 /** The city a name stands for when it is one of a country's city names here ("Tbilisi", 台北); undefined otherwise. */
 export const cityAlias = (name: string): string | undefined => CITY_ALIASES[plain(name ?? "").trim()];

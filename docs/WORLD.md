@@ -99,6 +99,16 @@ a change, are in the library but not in every plan. Everything else is the secon
   city, never alone and never beside a US state; a name two countries share, a name of four letters or fewer and the
   French "Maurice" are left out. Verified: 38 lines in 16 languages (`test:lessons`), and 744 kinds of business at
   nine places, four ways each, read as before but for "X, Jaipur" and "X, Tokyo", which now read as "X in Jaipur" does.
+- `src/geo/allCountries.ts` `provinceOf`, with `worldPlaces` and `farPlace`: a province or state of Canada or
+  Australia written as a part of its own beside the city ("Toronto, ON", "Ottawa, Ontario", "Laval, QC, Canada",
+  "Newcastle, NSW", "Ottawa, ON K1P 1J1", "Geelong, VIC 3220") names the country and starts an account there, and the
+  plan holds the province's code (CA-ON, CA-QC, CA-BC, AU-NSW, AU-VIC) for its own steps wherever the place names it,
+  not only for a listed city. Codes a US state or another country shares (WA, SA, NT, ACT, NL, PE) are read only
+  before the country's name ("Perth, WA, Australia"). A province's name alone ("Ontario") and a city a US town shares
+  without its province ("Burnaby", "London") still start nothing. Verified: 75 places in three provinces and two states and
+  seven with a shared code, three ways each as a first line, and 14 US towns and addresses of the same names
+  (`test:lessons`). Not
+  verified: the other provinces' and states' own steps (none is in the registry; the plan holds the country's).
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
   which nothing is confirmed.
 - `src/visas/index.ts` `openCase`, `src/licenses/research.ts` `licenseResearchCase`: the job for a country or a

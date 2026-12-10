@@ -2371,6 +2371,57 @@ forEvery("documents: an employer registration is about staff, the employer ident
     x => { const w = worldPlaces(x); return ((!w.country || w.country.code === "US") && !w.city?.country?.match(/^(GB|FR|AU|CA|IE|ES)$/)) || `${x}: ${w.country?.code} ${w.city?.en}`; });
 }
 
+// A province or state abroad written beside its city (bug hunt 2026-12-10, LESSONS "Bakery in Toronto, ON started no
+// account, and a restaurant in Ottawa, Laval or Burnaby got none of its province's steps"): sign-up read "City, ON" only
+// for a city it knew alone (Calgary, Mississauga), so 2,971 of 2,976 first lines "... in Toronto, ON" started no account
+// and "Toronto, ON, Canada" read as a city named "ON"; and the plan took a province's code only from a listed city, so
+// Ottawa, Laval or Burnaby got none of Ontario's, Quebec's or British Columbia's steps, and "Newcastle, NSW" was planned
+// in the United States.
+{
+  const ON = ["Ottawa", "Mississauga", "Hamilton", "London", "Kingston", "Brampton", "Waterloo", "Windsor", "Barrie", "Sudbury", "Toronto"];
+  const BC = ["Burnaby", "Surrey", "Victoria", "Kelowna", "Richmond", "Coquitlam", "Abbotsford", "Nanaimo", "Vancouver"];
+  const QC = ["Laval", "Quebec City", "Gatineau", "Longueuil", "Sherbrooke", "Trois-Rivières", "Montréal"];
+  const NSW = ["Newcastle", "Wollongong", "Parramatta", "Penrith"], VIC = ["Geelong", "Ballarat", "Bendigo"];
+  const same = (a: string, b: string) => unaccent(a).toLowerCase() === unaccent(b).toLowerCase();
+  const PLACES: [city: string, place: string, country: string, region: string][] = [
+    ...ON.flatMap(c => [[c, `${c}, ON`, "CA", "CA-ON"], [c, `${c}, Ontario`, "CA", "CA-ON"], [c, `${c}, ON, Canada`, "CA", "CA-ON"]] as [string, string, string, string][]),
+    ...BC.flatMap(c => [[c, `${c}, BC`, "CA", "CA-BC"], [c, `${c}, British Columbia`, "CA", "CA-BC"]] as [string, string, string, string][]),
+    ...QC.flatMap(c => [[c, `${c}, QC`, "CA", "CA-QC"], [c, `${c}, Québec`, "CA", "CA-QC"]] as [string, string, string, string][]),
+    ...NSW.map(c => [c, `${c}, NSW`, "AU", "AU-NSW"] as [string, string, string, string]), ...VIC.map(c => [c, `${c}, VIC`, "AU", "AU-VIC"] as [string, string, string, string]),
+    ["Ottawa", "Ottawa, ON K1P 1J1", "CA", "CA-ON"], ["Victoria", "Victoria, BC V8W 1P6", "CA", "CA-BC"], ["Geelong", "Geelong, VIC 3220", "AU", "AU-VIC"],
+  ];
+  forEvery("provinces: a city written with its province or state abroad is in that country, and the plan holds the province's code",
+    PLACES, ([, x, k, r]) => { const w = worldPlaces(x), codes = placesOf(x); return (w.country?.code === k && codes.includes(k) && codes.includes(r) && !codes.includes("US")) || `${x}: ${w.country?.code ?? "-"} ${codes.join(",")}`; });
+  forEvery("provinces: a first line naming such a place starts an account in that city, and its plan holds the province",
+    PLACES.flatMap(([c, x, , r]) => [`Bakery in ${x}`, `Opening a nail salon in ${x}`, `Restaurant at 12 Main St, ${x}`].map(t => [t, c, r] as const)),
+    ([t, c, r]) => { const s = readStart(t); return (!!s && same(s.city, c) && placesOf(s.where).includes(r)) || `${t}: ${s ? s.where : "no account"}`; });
+  // the province's own steps, from src/forms/intl.ts and finish.ts: Ontario's food handler and WSIB, Quebec's enterprise
+  // registration and MAPAQ, British Columbia's PST and WorkSafeBC
+  const OWN: Record<string, string[]> = { "CA-ON": ["pv-ca-on-food-handler", "pv-ca-on-wsib"], "CA-QC": ["pv-ca-qc-req", "pv-ca-qc-mapaq"], "CA-BC": ["pv-ca-bc-pst", "pv-ca-bc-worksafe"] };
+  forEvery("provinces: a restaurant there gets its province's own steps",
+    PLACES.filter(([, , , r]) => OWN[r]), ([, x, , r]) => { const h = previewPlan("Restaurant", x).apps.map(a => a.id); return OWN[r].every(i => h.includes(i)) || `${x}: ${h.join(" ")}`; });
+  forEvery("provinces: an address that ends in its province reads the city before it, never the province or a word before the city",
+    [["Bakery in Ottawa, Ontario, Canada", "Ottawa"], ["Coffee shop, Toronto, ON, Canada", "Toronto"], ["Coffee shop, Toronto, ON", "Toronto"], ["Restaurant at 200 Rideau St, Ottawa, ON", "Ottawa"],
+      ["Westboro, Ottawa, ON", "Ottawa"], ["Bar in Hong Kong, Lima, Peru", "Lima"], ["Milk tea shop in Richmond, BC", "Richmond"], ["Laval, QC, Canada", "Laval"]] as const,
+    ([t, c]) => { const s = readStart(t), p = readPart(t); return ((s ? same(s.city, c) : true) && !!p.where && p.where.startsWith(`${c},`)) || `${t}: start ${s?.where ?? "-"}, part ${p.where ?? "-"}`; });
+  forEvery("provinces: the business keeps its own name, a province's or country's word in it included",
+    [["Canada Goose outlet, Toronto, ON", "Canada Goose outlet"], ["Ontario Bakery, Ottawa, ON", "Ontario Bakery"], ["Coffee shop, Toronto, ON", "Coffee shop"], ["Café à Montréal, QC", "Café"], ["Panadería en Toronto, ON", "Panadería"]] as const,
+    ([t, what]) => readStart(t)?.what === what || `${t}: ${readStart(t)?.what ?? "no account"}`);
+  // a region's code that is also a US state's or another country's (WA, NT, SA, ACT, NL, PE) is read only before the
+  // country's name: "Perth, WA, Australia" was planned in Washington, with its nine US steps
+  const NAMED: [city: string, place: string, country: string][] = [["Perth", "Perth, WA, Australia", "AU"], ["Darwin", "Darwin, NT, Australia", "AU"], ["Adelaide", "Adelaide, SA, Australia", "AU"],
+    ["Canberra", "Canberra, ACT, Australia", "AU"], ["St. John's", "St. John's, NL, Canada", "CA"], ["Charlottetown", "Charlottetown, PE, Canada", "CA"], ["Yellowknife", "Yellowknife, NT, Canada", "CA"]];
+  forEvery("provinces: a region's code a US state or another country shares, before its own country's name, is in that country: no US state's code or step, and a first line there starts in that city",
+    NAMED, ([c, x, k]) => { const w = worldPlaces(x), codes = placesOf(x), s = readStart(`Bakery in ${x}`), h = previewPlan("Cafe", x).apps.map(a => a.id);
+      return (w.country?.code === k && codes.includes(k) && !codes.some(z => z !== k && US_STATE_CODES.has(z)) && !h.includes("pv-irs-ss4") && !!s && same(s.city, c) && s.where.startsWith(`${c}, `)) || `${x}: ${w.country?.code ?? "-"} ${codes.join(",")}, start ${s?.where ?? "-"}, ${h.join(" ")}`; });
+  forEvery("provinces: a US town of the same name, with its state, is still that town, and a province's name alone starts nothing",
+    [["Bakery in Ontario, CA", "Ontario, CA"], ["Bakery in Richmond, VA", "Richmond, VA"], ["Bakery in London, KY", "London, KY"], ["Bakery in Perth, WA", "Perth, WA"], ["Bakery in Victoria, TX", "Victoria, TX"],
+      ["Bakery in Windsor, CT", "Windsor, CT"], ["Bakery in Waterloo, IA", "Waterloo, IA"], ["Bakery in Kingston, NY", "Kingston, NY"], ["Bakery in Hamilton, OH", "Hamilton, OH"], ["Bakery in Vancouver, WA", "Vancouver, WA"],
+      ["Bakery in Ottawa, IL", "Ottawa, IL"], ["Bakery in Halifax, VA", "Halifax, VA"], ["Bakery in Seattle, WA, USA", "Seattle, WA"], ["Restaurant at 12 Main St, Seattle, WA, USA", "Seattle, WA"],
+      ["Bakery in Ontario", null], ["Bakery in Burnaby", null]] as const,
+    ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
+}
+
 // A US state written out was read only as the last part after a comma, and not always then (LESSONS 2026-12-09 "Columbus,
 // Georgia was given Columbus, Ohio's steps"): "a shop in Kentucky" and 30 more states got none of the state's steps,
 // "Columbus, Georgia" took Ohio's and "Calle Colorado 12, Mexico City" Colorado's. Every state is read the same however
