@@ -13,7 +13,7 @@ import { formById, placesOf, segmentOf } from "./forms/registry";
 import type { Application, Approval, Deadline, Field, Status, Store, Workspace } from "./model";
 import type { AgencyStat, FormStat } from "./plan";
 import { calendarDays, expediteOptions, hostOf, timingOf, type Timing } from "./forms/expedite";
-import { BY_HAND, carriesIdentifier, emailsIn, governmentAddress, SECRET_NOTE, secretNumber } from "./guard";
+import { BY_HAND, carriesIdentifier, emailsIn, governmentAddress, keptOut, SECRET_NOTE } from "./guard";
 import { ein as einCheck, latin as latinCheck, premises as premisesCheck, PREMISES_LINE } from "./validate";
 
 /* ------------------------------------------------------------------ preflight */
@@ -176,7 +176,7 @@ export function preflight(w: Workspace, a: Approval, today: string): Preflight {
     if (isBlank(v)) continue;   // empty lines are filingBlockers' job, shown above the checks
     if (/^(n\/?a|none|not applicable|无|不适用)$/i.test(v.trim())) continue;   // a real answer: there isn't one
     // a Social Security number or ITIN, on any line or in a message: Placetta never keeps or sends one (src/guard.ts)
-    if (secretNumber(f.label.en, v)) { add(err(f.label, SECRET_NOTE), f.id, "secret"); continue; }
+    if (keptOut(f.label.en, v)) { add(err(f.label, SECRET_NOTE), f.id, "secret"); continue; }
     // "By hand" answers a line the signer writes on the signed copy (SS-4 line 7b, as Odelia is told to fill it). The
     // format check used to read it as a malformed SSN and refuse every such filing.
     if (BY_HAND.test(v.trim())) continue;

@@ -11,7 +11,7 @@
    No library: one seeded generator (mulberry32), so a run is the same on every machine. */
 import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
 import { safeRadius } from "../src/canvasSafe";
-import { redact, redactValue, scrub, secretNumber } from "../src/guard";
+import { keptOut, redact, redactValue, scrub, secretNumber } from "../src/guard";
 import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/guards.ts";
 import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
@@ -5398,6 +5398,11 @@ forEvery("documents: an employer registration is about staff, the employer ident
     LOOK_ALIKES, w => { const t = tradesOf(w).includes("contractor"), got = ids(w, "Houston, TX").includes("pv-g-trade-contractor");
       return !(t || got) || `${w}: ${[t && "contractor trade", got && "contractor step"].filter(Boolean).join(", ")}`; });
 }
+
+// 2026-12-10 10:40 (bug hunt): a driver's license, passport or ID number was kept out only by Odelia's instructions
+await forAll("check: a driver's license, passport or ID number is refused however a form names or prints its box", r => [pick(r, ["Driver's License No.", "DL #", "Drivers Lic. Number", "OwnerDL1", "DL_No", "OwnerDriversLicense", "Driving licence number", "Operator's License No.", "Passport No.", "OwnerPassportNo", "Passport number", "Government-issued photo ID number", "State ID card number", "Alien Registration Number", "USCIS number", "Matrícula consular", "Número de pasaporte", "Licencia de conducir", "Numéro de passeport", "Permis de conduire", "Reisepassnummer", "Führerschein-Nr.", "身份证号码", "身份證號碼", "护照号码", "護照號碼", "驾驶证号", "駕照號碼", "パスポート番号", "運転免許証番号", "여권번호", "운전면허번호", "주민등록번호", "HKID", "Owner name, driver's license number, address"]), pick(r, ["D", "E", "A", "X", ""]) + digits(r, int(r, 7, 9))] as const, ([l, v]) => keptOut(l, v) || `${v} written into "${l}"`);
+await forAll("check: an ID line's own date, state, choice or 'By hand' is written, and a business's own license number too", r => [pick(r, ["Driver's License No.", "Passport expiration date", "Driver's license state", "Passport issue date", "Liquor License No.", "Business License No.", "State ID", "License number", "Seller's permit", "Handle", "Download code", "HDL cholesterol", "Number of passport holders"]), pick(r, ["By hand", "Yes", "CA", `20${digits(r, 2)}-0${int(r, 1, 9)}-1${int(r, 0, 9)}`, `0${int(r, 1, 9)}/1${int(r, 0, 9)}/20${digits(r, 2)}`])] as const, ([l, v]) => !keptOut(l, v) || `${v} on "${l}" read as an ID number`);
+await forAll("check: on a line that asks for an ID number with other details, the ZIP+4 and phone are not the number", r => ["Owner name, driver's license number, address, phone", `Mei Chen, by hand, ${int(r, 1, 999)} Main St, San Jose CA ${digits(r, 5)}-${digits(r, 4)}, (408) ${digits(r, 3).replace(/^[01]/, "5")}-${digits(r, 4)}`] as const, ([l, v]) => !keptOut(l, v) || `${v} read as an ID number`);
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));

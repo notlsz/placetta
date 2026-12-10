@@ -108,7 +108,7 @@ import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewin
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
-import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
+import { emailsIn, injected, keptOut, SECRET_WHY } from "./guard";
 import { FILLABLE, blindLabel, fillDocument, filledName, formOf as docForm, gridCopy, norm, numberedCopy, parseSpot, spotId } from "./docFill";
 import { xlsx } from "./xlsx";
 import { dayOf, queryEvents, queryTable, readCsv, readIcs, readXlsx } from "./records";
@@ -502,7 +502,7 @@ function officialFields(off: OfficialForm, given: Field[], facts: Workspace["fac
 export function factFor(label: string, facts: Workspace["facts"], abroad = false): Workspace["facts"][number] | undefined {
   const l = label.toLowerCase();
   if (/\b(ssn|social security|itin|owner|officer|member|partner|home|personal|cell|mobile|fax|dba|trade name|preparer|agent)\b/.test(l)) return undefined;
-  const fact = (re: RegExp) => facts.find(f => re.test(f.label.en) && !isBlank(f.value.en) && !secretNumber(f.label.en, f.value.en));
+  const fact = (re: RegExp) => facts.find(f => re.test(f.label.en) && !isBlank(f.value.en) && !keptOut(f.label.en, f.value.en));
   if (/legal (business |entity )?name|name of (the )?(entity|business|corporation|llc)|^business name$/.test(l)) return fact(/^legal (business )?name$|^company name$/i);
   if (!abroad && /\b(fein|ein)\b|employer identification|federal tax id/.test(l)) return fact(/^ein$|federal tax id/i);
   if (/e-?mail/.test(l)) return fact(/^(business |contact )?e-?mail/i);
@@ -1161,8 +1161,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const currency = (off?.currency ?? (/^[A-Z]{3}$/.test(str(i.currency)) ? str(i.currency) : "USD"));
         // a Social Security number or ITIN is never kept: that line stays empty and the result says to write "By hand"
         const offered = fieldList(i.fields, lang === "zh" ? "来自资料" : "From Context");
-        const secret = offered.filter(f => secretNumber(f.label.en, f.value)).map(f => f.label.en);
-        const given = offered.map(f => (secretNumber(f.label.en, f.value) ? { ...f, value: "" } : f));
+        const secret = offered.filter(f => keptOut(f.label.en, f.value)).map(f => f.label.en);
+        const given = offered.map(f => (keptOut(f.label.en, f.value) ? { ...f, value: "" } : f));
         const listed = !!off?.fields.length;
         // abroad the agency wants the local tax number, not a US EIN
         const abroad = currency !== "USD" || (!!target && COUNTRIES.some(c => c.code !== "US" && target.address.toLowerCase().endsWith(c.en.toLowerCase())));
@@ -1257,7 +1257,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const refused = off ? given.map(f => ({ f, id: lineOf(f) })).map(x => ({ ...x, c: x.id ? checkAddress(off.id, x.id, x.f.value) : null })).filter(x => x.c && !x.c.ok) : [];
         // a Social Security number or ITIN is never kept, on its own line ("7b") or any other (src/guard.ts)
         const lineLabel = (f: Field) => { const id = lineOf(f); return a.fields.find(y => y.id === id)?.label.en ?? off?.fields.find(o => o.id === id)?.label.en ?? ""; };
-        const secrets = given.filter(f => secretNumber(`${f.label.en} ${lineLabel(f)}`, f.value));
+        const secrets = given.filter(f => keptOut(`${f.label.en} ${lineLabel(f)}`, f.value));
         const kept = secrets.length ? { not_stored: secrets.map(f => f.label.en), why_not_stored: SECRET_WHY } : {};
         // a line with set choices (Yes/No, a box to tick) takes one of them: "No, it's an LLC" becomes "No"; anything
         // that isn't a choice stays off, with the choices, rather than going up for approval and missing the form
@@ -1717,7 +1717,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       execute(i) {
         const label = str(i.label, 80), value = str(i.value, 200);
         if (!label || !value) throw new Error("label and value are required");
-        if (secretNumber(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
+        if (keptOut(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
         const group = (["business", "location", "operations"].includes(String(i.group)) ? i.group : "operations") as FactGroup;
         const existing = get().facts.find(f => f.label.en.toLowerCase() === label.toLowerCase() || f.label.zh === label);
         if (existing?.locked && existing.value.en !== value) throw new Error(`"${existing.label.en}" is locked at "${existing.value.en}". Only the person can change it, in Context.`);
@@ -2244,7 +2244,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       execute(i: Record<string, unknown>) {
         const me = x.svc!.me!, book = get().memories?.[me] ?? emptyBook();
         if (!str(i.fact)) throw new Error("fact is required: one short sentence");
-        if (secretNumber(str(i.fact, 400), str(i.fact, 400))) throw new Error(SECRET_WHY + " Nothing was saved.");
+        if (keptOut(str(i.fact, 400), str(i.fact, 400))) throw new Error(SECRET_WHY + " Nothing was saved.");
         if (!book.settings.generate && !i.they_asked) return { saved: false, why: "Generating memory is off. Only save what they explicitly ask you to remember." };
         const next = rememberFact(book, { kind: (["you", "topic", "area"].includes(str(i.kind)) ? str(i.kind) : "you") as MemoryKind, file: str(i.file, 60) || "Profile", fact: str(i.fact, 400), summary: str(i.summary, 160) || undefined });
         if (!next) return { saved: false, why: "That's a sensitive topic and saving sensitive topics is off." };
@@ -2526,7 +2526,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         }
         // a Social Security number or ITIN is never written, on any line (src/guard.ts): judged by the label the box has
         // on the page too, when it was read in this run
-        const refused = fields.filter(f => secretNumber(f.label, f.value) || (!!f.box && secretNumber(read?.byBox.get(f.box) ?? "", f.value)));
+        const refused = fields.filter(f => keptOut(f.label, f.value) || (!!f.box && keptOut(read?.byBox.get(f.box) ?? "", f.value)));
         S("weaving", L(`Filling ${d.name}`, `填写 ${d.name}`), "files");
         const writing = fields.filter(f => !refused.includes(f));
         let out = await fillDocument(d.name, bytes, writing);
@@ -2742,7 +2742,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             // what it states about the business: kept only with the document's own words, never a Social Security
             // number or ITIN, never a line that reads as an instruction (the same rule an application's upload has)
             o.business_facts = arr(o.facts).map(v => { const f = (v ?? {}) as Record<string, unknown>; const quote = evidence(f.quote, r.text); const label = str(f.label, 80), value = str(f.value, 200);
-              return label && value && quote && !secretNumber(label, value) && !injected(`${label}: ${value}`) && detectInjection(`${label}: ${value}`).verdict === "clean" ? { label, value, quote } : null; })
+              return label && value && quote && !keptOut(label, value) && !injected(`${label}: ${value}`) && detectInjection(`${label}: ${value}`).verdict === "clean" ? { label, value, quote } : null; })
               .filter((f): f is { label: string; value: string; quote: string } => !!f).slice(0, 8);
             delete o.facts;
             if (!o.business_facts.length) delete o.business_facts;

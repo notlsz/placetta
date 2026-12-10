@@ -11467,3 +11467,29 @@ line that asks no SSN are not one" (ASSN, Assn., Session, Association, Social me
 **Rule.** A check that keeps a secret off a form reads the line the way forms write it: inside a box's name (capitals
 inside camel case and after digits or underscores), abbreviated with or without dots, and in the languages forms come
 in. Probe it with the labels of the forms the new path reaches, not the labels of the test's form.
+## 2026-12-10: a driver's license, passport or ID number was kept off forms only by Odelia's instructions
+
+**What happened.** Found by the bug hunt while checking get_official_form (14ed2b2e1), which promised that "a Social
+Security or ID number box stays for the signer". Odelia's instructions say never to ask for a driver's license or
+passport number and to answer such a line "By hand", but the code check (`secretNumber`, src/guard.ts) reads SSNs and
+ITINs only. So "D1234567" in a box named "Driver's License No.", "DL #" or "OwnerDL1", a passport number on "Passport
+No." or "Número de pasaporte", a 身份证号码, 護照號碼, 운전면허번호 or 주민등록번호, went into the agency's own PDF
+(fill_document), into Context (remember, memory_save), into a document's facts (review_documents) and into the filing,
+and the check before approval let it through. The server's own check (supabase/functions/file/logic.ts `secretOn`)
+reads "passport" but only with SSN-shaped digits.
+
+**Why.** A promise made in the prompt and in a commit message, with the code guarding only part of it. The same root as
+the morning's SSN find: a guard written for the numbers and words it was first written for.
+
+**The fix.** `idDocNumber` (src/guard.ts) reads a driver's license, passport, national, state or alien ID line the way
+forms write it (inside a box's name, abbreviated, in Spanish, French, German, Portuguese, Italian, Chinese, Japanese and
+Korean), and `keptOut` (an SSN, ITIN or ID number) replaces `secretNumber` at every place that writes, keeps or files a
+value. A line's own date, state, choice or "By hand", a business's own license number, and a phone, email or ZIP+4 on a
+line that asks for an ID number among other details stay written. The messages now name these numbers too.
+
+**The guard.** `test:lessons`: "a driver's license, passport or ID number is refused however a form names or prints its
+box", "an ID line's own date, state, choice or 'By hand' is written, and a business's own license number too", and "on a
+line that asks for an ID number with other details, the ZIP+4 and phone are not the number".
+
+**Rule.** What the prompt promises never to keep, a plain check refuses too. When a commit or prompt says a kind of number
+"stays for the signer", find the check that holds it and probe it with that kind of number.

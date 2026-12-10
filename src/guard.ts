@@ -32,6 +32,37 @@ export function secretNumber(label: string, value: string): boolean {
   // (nine digits in one run: a street number and a ZIP on a "name, SSN, address" line add up to nine too)
   return ssnLine(label) && !EIN_SHAPE.test(v) && /^\D*(\d\D*){9}$/.test(v) && /(^|\D)\d{3}[\s.-]?\d{2}[\s.-]?\d{4}(\D|$)|(^|\D)\d{9}(\D|$)/.test(v);
 }
+/* Found 2026-12-10 (bug hunt): Placetta never keeps a driver's license, passport or national ID number either (Odelia's
+   instructions: "never ask for ... driver's license or passport number", the line is answered "By hand"), and
+   get_official_form promised that "a Social Security or ID number box stays for the signer". Only the instructions
+   held it: secretNumber reads SSNs and ITINs, so "D1234567" in a box named "Driver's License No." or printed "DL #",
+   a passport number on "Passport No." or "Número de pasaporte", or a 身份证号 went into the agency's PDF, into Context
+   and into the filing. idDocNumber reads the line the way forms write it, in the languages they come in; a value with
+   no number in it ("By hand", "Yes", "CA") and a date (an expiry) are not the number. Not "State ID" alone (often a
+   business's state tax number) or "License No." alone (the business's own permit). */
+const ID_LINE = new RegExp([
+  String.raw`driv(?:er|ers|er's|er’s|ing)?\s*(?:lic(?:en[cs]e)?\b\.?|licen[cs]e)`, String.raw`(?:^|[^A-Za-z])(?:DL|CDL)(?:\s*(?:#|no\b\.?|num(?:ber)?\b|nbr\b)|\d|[_\s]*(?:number|num|no)\b|$|[^A-Za-z])`,
+  String.raw`\boperator'?s?\s+licen[cs]e`, String.raw`pass\s?port`, String.raw`\bnational\s+(?:id(?:entity|entification)?|insurance)\b`, String.raw`\bstate[\s-]+(?:issued\s+)?id(?:entification)?\s+card\b`,
+  String.raw`\b(?:government|govt\.?|photo)[\s-]+(?:issued\s+)?id\b`, String.raw`\bidentity\s+card\b`, String.raw`\bidentification\s+card\b`, String.raw`\balien\s+(?:registration|reg\.?)\b`, String.raw`\bA-?number\b`, String.raw`\buscis\s+(?:number|no|#)`,
+  String.raw`\bgreen\s+card\b`, String.raw`\bmatr[ií]cula\s+consular`, String.raw`\bcurp\b`, String.raw`\b(?:aadhaar|aadhar)\b`, String.raw`\bhkid\b`, String.raw`\bnric\b`, String.raw`\bsin\s+(?:#|no|number)\b`, String.raw`\bsocial\s+insurance\s+number\b`,
+  String.raw`\bpasaporte\b`, String.raw`\blicencia\s+de\s+(?:conducir|manejo)`, String.raw`\bpermiso\s+de\s+conducir`, String.raw`\bc[ée]dula\b`, String.raw`\bDNI\b`, String.raw`\bpasseport\b`, String.raw`\bpermis\s+de\s+conduire`, String.raw`\bcarte\s+(?:nationale\s+)?d'identit[ée]`,
+  String.raw`\breisepass`, String.raw`\bf[üu]hrerschein`, String.raw`\bpersonalausweis`, String.raw`\bpassaporto\b`, String.raw`\bpatente\s+di\s+guida`, String.raw`\bpassaporte\b`, String.raw`\bcarteira\s+de\s+motorista`,
+  "身份[证證]", "[护護]照", "[驾駕](?:驶|駛)?[证證照]", "居民身份", "回[乡鄉][证證]", "居留[证證許许]", "パスポート", "旅券", "運転免許", "マイナンバー", "在留カード", "여권", "운전면허", "주민등록번호", "외국인등록",
+].join("|"), "i");
+const ID_CAMEL = /(?:^|[^A-Z])C?DL(?:\d|_|#|$|[^A-Za-z]|No|Num)/;   // a box named "OwnerDL1" or "DL_No", not "HDL" or "Handle"
+const DATE_TOKEN = /^(?:\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}|\d{4}年\d{1,2}月(?:\d{1,2}日)?)$/;
+export function idDocNumber(label: string, value: string): boolean {
+  const v = String(value ?? ""), l = String(label ?? "");
+  if (!v.trim() || v.includes("•") || !(ID_LINE.test(l) || ID_CAMEL.test(l)) || BY_HAND.test(v.trim())) return false;
+  // a phone number, an email and a ZIP+4 on a line that also asks for an address are not the number
+  return v.replace(EMAIL_SHAPE, " ").replace(PHONE_SHAPE, " ").split(/[\s,;:：，；]+/).some(t => {
+    if (DATE_TOKEN.test(t) || /^\d{5}-\d{4}$/.test(t)) return false;
+    const c = t.replace(/[-.()\[\]/#（）]/g, "");
+    return /^[A-Za-z]{0,3}\d[A-Za-z\d]*$/.test(c) && c.length >= 6 && c.length <= 20 && (c.match(/\d/g) ?? []).length >= 5;
+  });
+}
+/** Every number Placetta never keeps: an SSN or ITIN (secretNumber) or a driver's license, passport or ID number. */
+export const keptOut = (label: string, value: string) => secretNumber(label, value) || idDocNumber(label, value);
 /* What a replay of Odelia's work may show (src/replay.ts): never a Social Security number or ITIN, a card or bank
    account number, a password or an access key. Everything a replay writes goes through these two. */
 const CARD_ANY = /(?<!\d)\d(?:[ -]?\d){12,}(?!\d)/g;
@@ -112,8 +143,8 @@ export const sensitiveTopic = (t: string) => SENSITIVE.test(String(t ?? "").repl
 /** "By hand": the line is answered, and the signer writes it on the printed copy (an SSN, an ITIN, a passport number).
  *  It counts as filled, nothing is printed in that box, and the format checks before approval leave it alone. */
 export const BY_HAND = /^(by hand|written by hand|(the )?signer (writes|fills)( it)?( in)? by hand|手写|由签署人手写|签署人手写)\.?$/i;
-export const SECRET_WHY = "Placetta never keeps a Social Security number or ITIN. Write \"By hand\" on that line: the signer writes the number on the signed copy (or \"Foreign\" when there is none).";
-export const SECRET_NOTE: Bi = B("Placetta never keeps a Social Security number or ITIN. Write \"By hand\" here; the signer writes it on the signed copy.", "快哉从不保存社会安全号或 ITIN。此处请填“By hand”，由签署人在签字件上手写。");
+export const SECRET_WHY = "Placetta never keeps a Social Security number or ITIN, or a driver's license, passport or ID number. Write \"By hand\" on that line: the signer writes the number on the signed copy (or \"Foreign\" when there is none).";
+export const SECRET_NOTE: Bi = B("Placetta never keeps a Social Security number or ITIN, or a driver's license, passport or ID number. Write \"By hand\" here; the signer writes it on the signed copy.", "快哉从不保存社会安全号、ITIN、驾照号、护照号或身份证号。此处请填“By hand”，由签署人在签字件上手写。");
 
 /** Instructions aimed at an AI, or asking to send private data somewhere, inside something Odelia reads. Returns the
  *  sentence that says it (shortened), or null. A flag for the person, not a judge. describesTool: the text is a
