@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { acceptable, readAnswer, translateRequest, UI_LANGS } from "./ui_i18n.ts";
+import { acceptable, batchesOf, readAnswer, translateRequest, UI_LANGS } from "./ui_i18n.ts";
 
 Deno.test("ui_i18n: 32 languages, none of them English or Chinese", () => {
   assertEquals(Object.keys(UI_LANGS).length, 32);
@@ -47,4 +47,13 @@ Deno.test("ui_i18n: a translation is in the language's own script (57 Arabic one
 Deno.test("ui_i18n: the request says to write place names in the language, never in Chinese characters", () => {
   const { system } = translateRequest("ar", [["k", "Wuhan"]]);
   assertEquals(system.includes("never in Chinese characters"), true);
+});
+Deno.test("ui_i18n: a batch is held to a length of English, tighter for a language in its own script", () => {
+  const long: [string, string][] = Array.from({ length: 20 }, (_, i) => [`k${i}`, "x".repeat(400)]);
+  const short: [string, string][] = Array.from({ length: 130 }, (_, i) => [`s${i}`, "Save"]);
+  assertEquals(batchesOf("am", long).every(b => b.reduce((n, [, e]) => n + e.length, 0) <= 2500), true);
+  assertEquals(batchesOf("es-419", long).every(b => b.reduce((n, [, e]) => n + e.length, 0) <= 6000), true);
+  assertEquals(batchesOf("am", short).map(b => b.length), [60, 60, 10]);
+  assertEquals(batchesOf("am", [["a", "y".repeat(5000)]]).length, 1);
+  assertEquals(batchesOf("am", [...long, ...short]).flat().length, 150);
 });

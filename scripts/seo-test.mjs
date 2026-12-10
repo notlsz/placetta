@@ -195,7 +195,7 @@ group("landing page readable without JavaScript", () => {
   check("FAQ is in the HTML", (faq.match(/class="fq/g) ?? []).length >= 5);
   check("description meta says what Placetta is", /^Placetta (gets|is)/.test(metaOf(h, "name", "description") ?? ""));
   check("crawlable links to the content", ["/guides/", "/about.html", "/help/"].every(p => b.includes(`href="${p}"`)) && (b.match(/href="\/guides\/[^"]+"/g) ?? []).length >= 10);
-  check("hero poster preloaded", h.includes('rel="preload" as="image" href="/media/hero-poster.jpg"'));
+  check("hero poster preloaded", h.includes('rel="preload" as="image" href="/media/hero-poster.webp"'));
   check("social card image exists", existsSync("site/media/og-home.png") && existsSync("site/guides/og.png"));
   // the page's script is its own file since land9 (site/landing.js), shared by /, /zh and /more.html
   check("the page links its script and stylesheet with a version", /src="\/landing\.js\?v=[0-9a-f]{10}"/.test(h) && /href="\/landing\.css\?v=[0-9a-f]{10}"/.test(h));
@@ -325,7 +325,8 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   check("vercel.json CSP: font-src and style-src allow no Google host", csp.length >= 2 && csp.every(v => !GOOGLE.test(v) && /font-src 'self'/.test(v)), csp.join(" | "));
   try { execFileSync("node", ["scripts/fonts.mjs", "--check"], { stdio: "pipe" }); check("site/fonts is what npm run fonts writes", true); }
   catch (e) { check("site/fonts is what npm run fonts writes", false, String(e.stderr || e.message)); }
-  const css = read("site/fonts/fonts.css");
+  // the Latin faces and the Chinese ones (fonts-zh.css, linked where a page opens in Chinese and added by hant.js)
+  const latin = read("site/fonts/fonts.css"), css = latin + read("site/fonts/fonts-zh.css");
   const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => m[1]);
   check("every font in fonts.css exists", urls.length > 0 && urls.every(u => existsSync(`site/fonts/${u}`)), urls.filter(u => !existsSync(`site/fonts/${u}`)).slice(0, 5));
   check("every face swaps and has a unicode-range", (css.match(/@font-face/g) ?? []).length === (css.match(/font-display: swap/g) ?? []).length && (css.match(/@font-face/g) ?? []).length === (css.match(/unicode-range:/g) ?? []).length);
@@ -333,6 +334,18 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   const html = files.filter(f => f.endsWith(".html") && /font-family:[^;"]*(Inter|Noto|Newsreader|Plex)/.test(read(f)));
   const unlinked = [...html, "index.html"].filter(f => !read(f).includes('href="/fonts/fonts.css"'));
   check(`${html.length} pages that use the fonts link /fonts/fonts.css`, !unlinked.length, unlinked.slice(0, 10).join(", "));
+  // an English page blocks on the Latin faces only; a page that opens in Chinese links the Chinese sheet too
+  check("fonts.css holds no Chinese face (they're in fonts-zh.css), so an English page's blocking sheet stays small", !/Noto (Sans|Serif) SC/.test(latin.replace(/font-family:\s*'Newsreader[^']*'/g, "")) && latin.length < 40_000, latin.length);
+  const zhOpen = files.filter(f => f.endsWith(".html") && /<html[^>]*\slang="zh/.test(read(f)) && read(f).includes('href="/fonts/fonts.css"'));
+  const zhMissing = zhOpen.filter(f => !read(f).includes('href="/fonts/fonts-zh.css"'));
+  check(`${zhOpen.length} pages that open in Chinese link /fonts/fonts-zh.css`, zhOpen.length > 0 && !zhMissing.length, zhMissing.slice(0, 10).join(", "));
+  // 2026-12-10: every stack that names Inter lists Inter's stand-ins right after it (scripts/fonts.mjs INTER_FALLBACKS), so
+  // a machine with no Inter of its own draws the first frame at Inter's widths and nothing moves when Inter arrives
+  const sheets = files.filter(f => /^site\//.test(f) && !/^site\/(guides|app|fonts)\//.test(f) && /\.(html|css)$/.test(f));
+  const bare = sheets.filter(f => /(?:"Inter"|--sans:\s*Inter),(?!\s*"Inter Roboto","Inter Arial","Inter DejaVu",)/.test(read(f)));
+  const stacked = sheets.filter(f => read(f).includes('"Inter Roboto","Inter Arial","Inter DejaVu",'));
+  check(`${stacked.length} pages and stylesheets list Inter's stand-ins right after Inter, and none names Inter without them`, stacked.length >= 30 && !bare.length, bare.slice(0, 10).join(", "));
+  check("fonts.css has each of Inter's stand-ins at four weights, sized and with its ascent and descent", ["Inter Roboto", "Inter Arial", "Inter DejaVu"].every(n => (latin.match(new RegExp(`font-family: '${n}';[^}]*local\\([^}]*size-adjust:[^}]*ascent-override:[^}]*descent-override:`, "g")) ?? []).length === 4));
 });
 
 // The page's own plan (2026-12-03): the hero box answers on the page from site/guides/plan/. The landing pages carry

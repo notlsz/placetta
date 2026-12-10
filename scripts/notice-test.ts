@@ -3,7 +3,8 @@
 
    The case this exists for (the founder's Updates page, Dec 4): two approvals waited 22 days and made 44 notices, two a
    morning, plus a Monday "all clear" beside them. Told once and reminded on days 3 and 10, that is 3. */
-import { foldUpdates, isStanding, noticeKey, reminderNo, standingNotice, toldBefore, REMIND_AFTER, REMIND_EVERY, type Foldable } from "../src/notice";
+import { announced } from "../src/renewalNews";
+import { foldUpdates, isStanding, noticeKey, reminderNo, standingNotice, toldBefore, toldKeys, toldOf, REMIND_AFTER, REMIND_EVERY, type Foldable } from "../src/notice";
 import { same } from "../src/model";
 import { dayGroup } from "../src/time";
 
@@ -67,6 +68,46 @@ eq([REMIND_AFTER, REMIND_EVERY], [[3, 10, 24], 30], "the schedule itself");
   ok(c.dedupe === "started:2026-11-15" && !/need/.test(c.title.en), "already told, she started something: only that, not the ask again");
   const d2 = standingNotice([irvine], mv, "2026-11-19", { first: "2026-11-14", reminded: 1 })!;
   ok(d2.dedupe === "started:2026-11-19", "reminded already, she started something: only that");
+}
+
+/* ---- one card, told once: a run of hers ends with a card waiting and the owner gets that run's email; the next morning
+        doesn't tell it again as new. The monitor every morning, reading back the rows the database keeps. ---- */
+{
+  type Row = { dedupe: string; created_at: string; title: string; body: { en: string; keys?: string[] } };
+  const mornings = (o: { start: string; days: number; runs: Record<number, string[]>; needs: (d: number) => typeof irvine[] }) => {
+    const rows: Row[] = [];
+    for (let d = 0; d <= o.days; d++) {
+      const today = day(o.start, d), needs = o.needs(d);
+      if (needs.length) {
+        const base = `needs:${noticeKey(needs.map(x => x.key))}`, own = rows.filter(r => r.dedupe.startsWith(base));
+        const exact = { first: own.find(r => r.dedupe === base)?.created_at ?? null, reminded: Math.max(0, ...own.map(r => Number(/:r(\d+)$/.exec(r.dedupe)?.[1] ?? 0))) };
+        const u = standingNotice(needs, [], today, toldOf(rows, needs.map(x => x.key), today, exact));
+        if (u && !rows.some(r => r.dedupe === u.dedupe)) rows.push({ dedupe: u.dedupe, created_at: today + "T13:00:00Z", title: u.title.en, body: u.body });
+      }
+      if (o.runs[d]) rows.push({ dedupe: `run:${d}`, created_at: today + "T18:00:00Z", title: "Placetta finished", body: { en: "Ready", keys: o.runs[d] } });
+    }
+    return rows;
+  };
+  const said = (rows: Row[]) => rows.filter(r => !r.dedupe.startsWith("run:")).map(r => [r.created_at.slice(0, 10), r.title]);
+  const one = mornings({ start: "2026-12-01", days: 12, runs: { 0: [irvine.key] }, needs: d => (d >= 1 ? [irvine] : []) });
+  eq(said(one), [["2026-12-04", "Still waiting on you: 1 thing, 3 days now"], ["2026-12-11", "Still waiting on you: 1 thing, 10 days now"]], "a card the run's own email told: nothing the next morning, reminders on days 3 and 10 from that email");
+  const unsent = mornings({ start: "2026-12-01", days: 2, runs: { 0: [] }, needs: d => (d >= 1 ? [irvine] : []) });
+  eq(said(unsent), [["2026-12-02", "1 thing needs you"]], "a run whose email never went told nobody, so the morning does");
+  const two = mornings({ start: "2026-12-01", days: 4, runs: {}, needs: d => (d >= 2 ? [irvine, oc] : [irvine]) });
+  eq(said(two), [["2026-12-01", "1 thing needs you"], ["2026-12-03", "1 new thing needs you"], ["2026-12-04", "Still waiting on you: 2 things, the oldest for 3 days"]], "a second thing: only it is news, and the reminder keeps the first one's day");
+  const news = two.find(r => /new thing/.test(r.title))!;
+  ok(/OC Environmental Health/.test(news.body.en) && !/City of Irvine/.test(news.body.en) && /1 more you already know about is still waiting\./.test(news.body.en) && /Nothing is filed, paid, signed or sent/.test(news.body.en), "it names the new one and counts the other", news.body.en);
+  eq(news.body.keys, [oc.key], "and records only what it named");
+  const answered = mornings({ start: "2026-12-01", days: 9, runs: {}, needs: d => (d >= 5 ? [oc] : [irvine, oc]) });
+  eq(said(answered).map(x => x[0]), ["2026-12-01", "2026-12-04"], "one of two answered: the other isn't told again as new, nor reminded again the next day");
+  // a notice from before the keys were recorded is found by its own row, as it was
+  eq(toldOf([{ created_at: "2026-12-01T13:00:00Z", body: same("x") }], [irvine.key], "2026-12-03", { first: "2026-12-01T13:00:00Z", reminded: 0 }), { first: "2026-12-01T13:00:00Z", reminded: 0 }, "rows with no keys: the set's own first notice still counts");
+  eq(toldOf([], [irvine.key], "2026-12-03"), { first: null, reminded: 0 }, "no rows: new");
+  eq([toldKeys([{ created_at: "2025-12-01T13:00:00Z", body: { keys: [irvine.key] } }], "2026-12-03").size, toldKeys([{ created_at: "2026-11-02T13:00:00Z", body: { keys: [irvine.key, 7, null] } }, { created_at: "2026-11-02T13:00:00Z", body: null }], "2026-12-03").size], [0, 1], "told a year ago is news again; a reminder's longest wait isn't");
+  // what a run may count as told: only what went out, to every owner
+  const up = ["a", "b"], sent = { emails: 1, mailed: true, texted: 0 };
+  eq(announced(up, sent), ["a:a", "a:b"], "emailed: every card in it");
+  eq([announced(up, { ...sent, mailed: false }), announced(up, { ...sent, texted: 1 }), announced(up, { emails: 0, mailed: false, texted: 0 })], [[], [], []], "an email that didn't go, an owner reached by text (a queued text can still be dropped), nobody reached: nothing counts as told");
 }
 
 /* ---- the changeover: someone the old daily notices already told is not told again as new ---- */

@@ -1,4 +1,5 @@
 import { B, type Bi } from "./bi.ts";
+import { OTHER_SCRIPT } from "./validate.ts";
 
 /* Plan review corrections: the agency's comments, one by one, to a resubmittal.
 
@@ -123,8 +124,10 @@ export function newRound(app: string, raw: string, today: string, earlier: Corre
 }
 
 export const progress = (r: CorrectionRound) => ({ done: r.items.filter(i => i.done).length, of: r.items.length });
-/** Responses written in Chinese: the letter goes to the agency in English, so these need Odelia's English first. */
-export const notEnglish = (r: CorrectionRound) => r.items.filter(i => /[㐀-鿿]/.test(i.response));
+/** Responses written in Chinese, or in another script that isn't the Latin alphabet (Korean, Japanese, Cyrillic,
+ *  Arabic, Thai: src/validate.ts OTHER_SCRIPT, since 2026-12-10): the letter goes to the agency in English, so these
+ *  need Odelia's English first. */
+export const notEnglish = (r: CorrectionRound) => r.items.filter(i => OTHER_SCRIPT.test(i.response));
 /** What's left, by who has it. */
 export function waitingOn(r: CorrectionRound): Record<CorrectionWho, number> {
   const out: Record<CorrectionWho, number> = { designer: 0, owner: 0, odelia: 0 };

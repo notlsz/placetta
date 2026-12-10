@@ -7,7 +7,8 @@
 // URL and the day it was read. An entry whose official page refused every automated read (a Cloudflare wall, a 403) has
 // no proof: it is listed as UNVERIFIED in docs/COVERAGE.md, its plan row abstains and names the office, and no fee is
 // stated. Workers' compensation is bought from an insurer (or a state fund), so its method is "insurer".
-import type { OfficialForm, Segment } from "./registry";
+import type { Needs, OfficialForm, Segment } from "./registry";
+import { B } from "../bi";
 import { E } from "./euEntry";
 
 type T = readonly [string, string];
@@ -24,6 +25,14 @@ const wc = (where: string, agency: T, url: string, quote?: string, extra: Partia
     plain: ["Insurance that covers staff hurt at work, which the state requires of employers.", "为工作中受伤的员工提供保障的保险，州法律要求雇主购买。"],
     ...(quote ? { proof: [url, quote] as const } : {}) });
 
+/** A maker of alcohol's TTB approval: filed through Permits Online, no federal fee, its proof read on 2026-12-10. */
+const ttbMaker = (id: string, needs: Needs, form: string, title: T, how: T, url: string, quote: string, plain: T): OfficialForm => ({
+  id, form, title: B(title[0], title[1]), agency: B("Alcohol and Tobacco Tax and Trade Bureau (TTB)", "美国酒类与烟草税务贸易局（TTB）"), level: "federal", where: "US", segments: ALL,
+  needs, method: "online", order: 33, how: B(how[0], how[1]), url, info: url, fee: 0,
+  feeNote: B("TTB: \u201cThere is no fee at the federal level to apply for or maintain approval\u201d.", "TTB：联邦层面申请或维持批准均不收费。"), checked: "page", fields: [],
+  plain: B(plain[0], plain[1]), proof: { quote, checked: "2026-12-10", read: url },
+});
+
 export const US_GAPS: OfficialForm[] = [
   /* ------------------------------------------------------------------ federal */
   E({ id: "ttb-importer", where: "US", level: "federal", segs: IMPORTERS, needs: { imports: true, alcohol: true }, method: "online", order: 33, cur: "USD",
@@ -33,6 +42,27 @@ export const US_GAPS: OfficialForm[] = [
     url: "https://www.ttb.gov/import-export/itd/importing-bottled-alcohol-beverages-into-the-united-states",
     plain: ["The federal permit to import alcohol, needed before your first shipment of wine, beer or spirits.", "进口酒类的联邦许可，首批葡萄酒、啤酒或烈酒到港前必须取得。"],
     proof: ["https://www.ttb.gov/import-export/itd/importing-bottled-alcohol-beverages-into-the-united-states", "into the United States must apply for a Federal Basic Importer’s Permit"] }),
+  // A maker of alcohol's federal approval, by what it makes (alcoholMaker, src/forms/sectors.ts), each quoted from TTB's
+  // own page for it (read 2026-12-10). TTB's three pages say the same of the fee: "There is no fee at the federal level to
+  // apply for or maintain approval". Its approval also registers the maker as a dealer: TTB's dealer page says that
+  // application or notice "will automatically register you as a dealer at that location", so ttb-dealer leaves a
+  // maker's plan (MAKERS_LEFT_OUT, src/forms/registry.ts). Until 2026-12-10 a brewery got only the dealer registration
+  // and a winery or a distillery nothing from TTB.
+  ttbMaker("ttb-brewer", { brews: true }, "Brewer's Notice (TTB F 5130.10), filed through Permits Online",
+    ["Brewer's Notice: TTB's approval to brew beer for sale", "啤酒厂通知（Brewer's Notice）：TTB 对酿造销售用啤酒的批准"],
+    ["A brewery or a brewpub, a sake brewery included (TTB counts sake as beer), qualifies with TTB before it brews beer for sale: the Brewer's Notice, filed through Permits Online. Its approval also registers the brewery as an alcohol dealer, so no separate dealer form is filed.", "啤酒厂或自酿酒吧（包括清酒酿造厂，TTB 将清酒视为啤酒）须在酿造销售用啤酒之前向 TTB 取得资格：通过 Permits Online 提交啤酒厂通知（Brewer's Notice）。获批后即同时登记为酒类经销商，无需另交经销商登记表。"],
+    "https://www.ttb.gov/regulated-commodities/beverage-alcohol/beer/ttb-beer-brewers-notice", "you must first qualify with TTB by submitting a Brewer's Notice application",
+    ["The federal approval a brewery needs before it brews beer to sell.", "啤酒厂在酿造销售用啤酒之前须取得的联邦批准。"]),
+  ttbMaker("ttb-winery", { makesWine: true }, "Bonded winery application, filed through Permits Online",
+    ["Bonded winery: TTB's approval to make wine, cider or mead", "保税葡萄酒厂：TTB 对生产葡萄酒、苹果酒或蜂蜜酒的批准"],
+    ["A winery, a cidery or a meadery (TTB regulates cider and mead as wine) applies to TTB and waits for its approval before it makes wine for sale: the bonded winery application, filed through Permits Online. Its approval also registers the winery as an alcohol dealer, so no separate dealer form is filed.", "葡萄酒厂、苹果酒厂或蜂蜜酒厂（TTB 将苹果酒和蜂蜜酒作为葡萄酒管理）须向 TTB 申请，并在获批后才能生产销售用的葡萄酒：通过 Permits Online 提交保税葡萄酒厂申请。获批后即同时登记为酒类经销商，无需另交经销商登记表。"],
+    "https://www.ttb.gov/regulated-commodities/beverage-alcohol/wine/permits", "Winery, bonded wine cellar and/or taxpaid wine bottling house operations may not begin until approval is given.",
+    ["The federal approval a winery, cidery or meadery needs before it makes wine to sell.", "葡萄酒厂、苹果酒厂或蜂蜜酒厂在生产销售用酒之前须取得的联邦批准。"]),
+  ttbMaker("ttb-dsp", { distills: true }, "Distilled spirits plant registration and permit (Distilled Spirits Plant application in Permits Online)",
+    ["Distilled spirits plant: TTB's registration and permit to make spirits", "蒸馏酒厂：TTB 对生产烈酒的注册与许可"],
+    ["A distillery registers its plant with TTB and gets its permit to operate before it makes spirits for sale: the Distilled Spirits Plant application, filed through Permits Online. Its approval also registers the distillery as an alcohol dealer, so no separate dealer form is filed.", "蒸馏酒厂须在生产销售用烈酒之前向 TTB 注册酒厂并取得经营许可：通过 Permits Online 提交蒸馏酒厂（Distilled Spirits Plant）申请。获批后即同时登记为酒类经销商，无需另交经销商登记表。"],
+    "https://www.ttb.gov/regulated-commodities/beverage-alcohol/distilled-spirits/permits", "you must first qualify with TTB by applying for a permit to operate",
+    ["The federal registration and permit a distillery needs before it makes spirits to sell.", "蒸馏酒厂在生产销售用烈酒之前须取得的联邦注册与许可。"]),
   E({ id: "fda-fsvp", where: "US", level: "federal", segs: IMPORTERS, needs: { imports: true, food: true }, method: "none", order: 48, cur: "USD", fee: 0,
     form: "Foreign Supplier Verification Program (21 CFR part 1, subpart L)", title: ["Foreign supplier verification (FSVP) and the importer's DUNS number at entry", "外国供应商验证计划（FSVP）及入境报关时的进口商 DUNS 编号"],
     agency: ["U.S. Food and Drug Administration", "美国食品药品监督管理局（FDA）"],

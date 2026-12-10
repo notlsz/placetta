@@ -12,7 +12,7 @@ import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, FISH_STORES,
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
-import { sectorNeeds } from "../forms/sectors";
+import { sectorNeeds, alcoholMaker, notAMaker } from "../forms/sectors";
 import { TRADES } from "../forms/trades";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
 import { FOOD_PERMITTER, MUNICIPAL_BUILDING, proofCurrent, whoToAsk, type Src } from "./ask";
@@ -228,6 +228,9 @@ const FL_HR = B("Florida DBPR, Division of Hotels and Restaurants", "佛罗里�
 export const GENERIC_SOURCES = [SRC_DOL, SRC_SBA, SRC_CA_PLAN, SRC_CA_LOCAL, SRC_LAC_BUILDING, SRC_TX_MFV, SRC_FL_MOBILE, SRC_FL_EVENT];
 // the state's own pages on food made in a home kitchen (read Dec 9): Texas DSHS's cottage food page, and CDPH's, which
 // sends each cottage food operation to its local environmental health department
+// TTB's list of the applications Permits Online takes for a new business, by kind: "Brewery - Brewpub", "Bonded Winery –
+// Full Operations", "Distilled Spirits Plant" (read 2026-12-10)
+const SRC_TTB_PRODUCERS = { label: "ttb.gov", url: "https://www.ttb.gov/online-services/ponl/ponl-help/preview-applications-for-new-permits-registrations-and-notices" };
 const SRC_TX_COTTAGE = { label: "dshs.texas.gov", url: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/texas-cottage-food-production" };
 /** A home business's own permit, where the city's page names one (read 2026-12-09). Each takes the place of the
  *  commercial space's occupancy, use or zoning step the plan leaves out for a business run from home (HOME_LEFT_OUT). */
@@ -304,11 +307,15 @@ const ALCOHOL = new RegExp(`${ALCOHOL_WORDS.source}|${POURS.source}|${LIQUOR_STO
 const NO_ALCOHOL = /\b(no|without|non-?)\s*(alcohol|beer|wine|liquor)|alcohol-free|不(卖|售)酒|无酒精/i;
 /** Goods for drinking, and the furniture and tours a drinking word names, which sell no alcohol: a wine rack, wine glass,
  *  cocktail shaker or homebrew supply store, "taproom furniture", a wine tour (until 2026-12-09 each got a state alcohol
- *  license and an alcohol dealer registration). Read out before the alcohol words, so a wine bar that also sells glasses
+ *  license and an alcohol dealer registration), a pub or bar crawl, whose bars pour, and a brewery's, winery's or
+ *  distillery's packaging or machines (until 2026-12-10 a "Pub crawl company in Austin, TX" and a "Brewery packaging
+ *  company" got the state's alcohol permit). Read out before the alcohol words, so a wine bar that also sells glasses
  *  still pours. */
-const DRINKWARE = /\b(?:wine|beer|cocktail|bar|whiske?y|liquor|spirits?|sake|taproom|saloon|pub|brewery)\s+(?:racks?|glass(?:es|ware)?|stemware|shakers?|stools?|cabinets?|carts?|furniture|tables?|signs?|openers?|fridges?|chillers?|decanters?|aerators?|labels?|accessories|tours?)\b|\b(?:wine|beer|cider|mead)[- ]?(?:making|brewing) (?:kits?|suppl(?:y|ies)|equipment)\b|\b(?:cocktail|bar|taproom|saloon|pub|brewery) (?:suppl(?:y|ies)|equipment|tools)\b|\bhome ?brew(?:ing)? (?:suppl(?:y|ies)|shops?|stores?|equipment|kits?)\b/gi;
+const DRINKWARE = /\b(?:wine|beer|cocktail|bar|whiske?y|liquor|spirits?|sake|taproom|saloon|pub|brewery|brewing|winery|winemaking|distillery|distilling)\s+(?:packaging|containers?|equipment|machines?|machinery|racks?|glass(?:es|ware)?|stemware|shakers?|stools?|cabinets?|carts?|furniture|tables?|signs?|openers?|fridges?|chillers?|decanters?|aerators?|labels?|accessories|tours?|crawls?)\b|\b(?:wine|beer|cider|mead)[- ]?(?:making|brewing) (?:kits?|suppl(?:y|ies)|equipment)\b|\b(?:cocktail|bar|taproom|saloon|pub|brewery) (?:suppl(?:y|ies)|equipment|tools)\b|\bhome ?brew(?:ing)? (?:suppl(?:y|ies)|shops?|stores?|equipment|kits?)\b/gi;
 // a firm that serves a bar or a brewery pours nothing itself: "Bar accounting", "Brewery law firm" (ownWords)
-export const sellsAlcohol = (what: string) => { const t = ownWords(what).replace(DRINKWARE, " "); return ALCOHOL.test(t) && !NO_ALCOHOL.test(t); };
+// and a kombucha, root beer or coffee brewery brews no alcohol (notAMaker, src/forms/sectors.ts): until 2026-12-10 each got
+// Texas's alcohol permit and TTB's dealer registration
+export const sellsAlcohol = (what: string) => { const t = notAMaker(ownWords(what).replace(DRINKWARE, " ").toLowerCase()); return ALCOHOL.test(t) && !NO_ALCOHOL.test(t); };
 /** What it is says it sells food or drink from a vehicle or cart: "food truck", "taco truck", "coffee cart", "餐车". Until
  *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building; and
  *  the meals a truck is named for (EATS, src/forms/registry.ts): a burrito, birria or halal truck or cart got no food step. */
@@ -328,7 +335,33 @@ const STALL_MOD = "(?:(?:the|a|local|our|weekend|weekly|sunday|saturday|communit
 const STALL = new RegExp(`\\b(?:stalls?|stands?|booths?|kiosks?) (?:at|in|on) ${STALL_MOD}(?:[a-z]+ )?(?:${STALL_AT}|markets|events)\\b|\\b(?:vendors?|traders?|stallholders?|vending|trading) (?:at|in|on) ${STALL_MOD}(?:[a-z]+ )?${STALL_AT}\\b|\\b${STALL_AT} (?:[a-z]+ ){0,2}(?:stalls?|stands?|booths?|vendors?|traders?|stallholders?|pitch(?:es)?)\\b|\\b(?:market|pop-?up|bazaar) (?:stalls?|stands?|booths?|vendors?|traders?|stallholders?|pitch(?:es)?)\\b|\\bevent (?:stalls?|booths?)\\b|(?:市集|夜市|集市|庙会|展会|农夫市集|农贸市场|跳蚤市场|快闪)的?摊|摆摊`, "i");
 // "kettle corn at fairs and festivals", "tamales at the farmers market": the events themselves, where no shop is named
 const STALL_EVENTS = new RegExp(`\\b(?:at|in) ${STALL_MOD}(?:farmers?['’]? ?markets?|flea markets?|swap ?meets?|night markets?|(?:craft|street|county|state|art|christmas|holiday) fairs?|fairs|festivals)\\b`, "i");
-export const eventStall = (what: string) => { const w = ownWords(simp(what)); return STALL.test(w) || (STALL_EVENTS.test(w) && !STOREFRONT.test(w)); };
+// The same stall written in the other languages people write here (2026-12-10 bug hunt: a "Puesto de tamales en el
+// mercado de agricultores", a "Marktstand mit Crêpes", a 屋台 or a 노점 in Austin was still planned as a restaurant). A
+// stall noun and a market or event word together, or a word that is itself a market stall (tianguis, Marktstand, 屋台).
+const STALL_NOUN_ABROAD = String.raw`puestos?|casetas?|kioscos?|stands?|[eé]tals?|[eé]choppes?|st[aä]nde?|verkaufsst[aä]nde?|bancarell\p{L}*|barracas?|bancas?|quầy|sạp|tezgah\p{L}*|vendedor(?:es|as?)?|marchands?|h[aä]ndler\p{L}*|venditor[ei]|ambulante`;
+const STALL_AT_ABROAD = String.raw`mercados? (?:de agricultores|de productores|campesinos?|de pulgas|de las pulgas|navide[ñn]os?|nocturnos?|de artesan[ií]as?|del agricultor)|mercadillos?|tianguis|ferias?|march[eé]s?(?: (?:fermiers?|de producteurs|aux puces|de no[eë]l|nocturnes?))?|foires?|f[eê]tes?|(?:wochen|bauern|floh|weihnachts|jahr|nacht|kunsthandwerker)m[aä]rkte?n?|volksfest\p{L}*|mercat(?:o|i|ino|ini)|sagr[ae]|fier[ae]|feiras?(?: livres?)?|chợ(?: [dđ]êm)?|pazar\p{L}*|festivale?s?|festiv(?:al|als)`;
+const STALL_SELF_ABROAD = String.raw`tianguis|mercadillos?|marktst[aä]nde?|marktst[aä]nden|bancarell\p{L}*|flohmarkt\p{L}*|bauernmarkt\p{L}*|wochenmarkt\p{L}*|barracas? de feira`;
+const STALL_CJK_ABROAD = "屋台|露店|マルシェ|ファーマーズマーケット|フリーマーケット|フリマ|朝市|夜市|노점|노점상|장터|플리마켓|파머스 ?마켓|야시장|농산물 ?시장[^。]*(?:부스|노점|가판)";
+const L0S = String.raw`(?<![\p{L}\p{N}])`, L1S = String.raw`(?![\p{L}\p{N}])`;
+const STALL_ABROAD = new RegExp(`${L0S}(?:${STALL_SELF_ABROAD})${L1S}|${STALL_CJK_ABROAD}`, "iu");
+const STALL_NOUN_ABROAD_RE = new RegExp(`${L0S}(?:${STALL_NOUN_ABROAD})${L1S}`, "iu"), STALL_AT_ABROAD_RE = new RegExp(`${L0S}(?:${STALL_AT_ABROAD})${L1S}`, "iu");
+/** A place of its own named beside the stall: "Bakery that also sells at the farmers market", "Bakery and cafe with a
+ *  booth at the farmers market", "Coffee roastery selling at farmers markets", "Brewery pouring at festivals", "Panadería
+ *  que también vende en el tianguis". Until this bug hunt (2026-12-10) each was planned as a stall alone, so a bakery or
+ *  a café with a shop lost its food permit, its certificate of occupancy, its building, plan review and sign steps. A
+ *  word that only says what the stall is ("Bakery stall", "puesto de panadería", "パン屋の屋台", "bakery goods") is no
+ *  place of its own. */
+const PREMISES = /\b(?:bakery|bakeries|roaster(?:y|ies)|roasting (?:house|company)|breweries|brewery|brewpub|winery|wineries|distiller(?:y|ies)|taprooms?|tasting rooms?|creamer(?:y|ies)|factory|factories|taqueria|pizzeria|gelateria|patisserie|p[aâ]tisserie|creperie|cr[eê]perie|delicatessen|deli|butcher(?: shop)?|chocolate shop|tea ?house|tea room|coffeehouse|food hall)\b/i;
+const PREMISES_ABROAD = /(?<![\p{L}\p{N}])(?:panader[ií]as?|pasteler[ií]as?|cafeter[ií]as?|caf[eé]s?|restaurantes?|restaurants?|tiendas?|local(?:es)? comercial(?:es)?|taquer[ií]as?|tostador(?:a|es)|cervecer[ií]as?|boulangeries?|p[aâ]tisseries?|boutiques?|magasins?|b[aä]ckerei\p{L}*|konditorei\p{L}*|caf[eé]s?|gesch[aä]ft\p{L}*|laden|r[oö]sterei\p{L}*|brauerei\p{L}*|panetteri[ae]|pasticceri[ae]|ristorant[ei]|negozi[oi]?|torrefazion[ei]|padarias?|confeitarias?|lojas?|torrefa[çc][aã]o|ti[eệ]m(?: b[aá]nh)?|nh[aà] h[aà]ng|qu[aá]n|f[ıi]r[ıi]n|lokanta|d[uü]kkan)(?![\p{L}\p{N}])|パン屋|ベーカリー|カフェ|喫茶店|レストラン|店舗|焙煎所|醸造所|ブルワリー|빵집|베이커리|카페|식당|가게|매장|양조장|로스터리/iu;
+const PREMISES_ABROAD_WORDS = String.raw`panader[ií]as?|pasteler[ií]as?|cafeter[ií]as?|caf[eé]s?|restaurantes?|restaurants?|tiendas?|taquer[ií]as?|cervecer[ií]as?|boulangeries?|p[aâ]tisseries?|boutiques?|magasins?|b[aä]ckerei\p{L}*|konditorei\p{L}*|gesch[aä]ft\p{L}*|laden|r[oö]sterei\p{L}*|brauerei\p{L}*|panetteri[ae]|pasticceri[ae]|ristorant[ei]|negozi[oi]?|torrefazion[ei]|padarias?|confeitarias?|lojas?|f[ıi]r[ıi]n|lokanta|d[uü]kkan`;
+// what only names the stall: "bakery stall", "coffee shop booth", "puesto de panadería", "Bäckerei-Stand", "パン屋の屋台",
+// "bakery goods" (the stall's wares)
+const STALL_OF = /\b(?:bakery|roastery|brewery|winery|distillery|creamery|taqueria|pizzeria|gelateria|creperie|crêperie|deli|tea ?house|coffee ?house|restaurant|cafe|café|diner|bistro|eatery|grill|coffee shop|tea shop|shop|store)(?:['’]s)?[ -]+(?:pop-?up |market |farmers?['’]? ?market |night market )?(?:stalls?|stands?|booths?|kiosks?|vendors?|tents?|tables?|goods|items|products|treats)\b/gi;
+const STALL_OF_ABROAD = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${STALL_NOUN_ABROAD})(?: (?:de|du|de la|des|di|della|da|do|von|der|c[uủ]a))? (?:\p{L}+ ){0,2}(?:${PREMISES_ABROAD_WORDS})(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:${PREMISES_ABROAD_WORDS})-?(?:stand|st[aä]nde)(?![\p{L}\p{N}])|(?:パン屋|ベーカリー|カフェ|喫茶店|レストラン)の?(?:屋台|露店)|(?:빵집|베이커리|카페|식당) ?(?:부스|노점)`, "giu");
+const ownPremises = (w: string) => { const rest = w.replace(STALL_OF, " ").replace(/\b(?:farmers?['’]? ?markets?|flea markets?|night markets?|swap ?meets?)\b/gi, " "); const abroad = rest.replace(STALL_OF_ABROAD, " ");
+  return STOREFRONT.test(rest) || PREMISES.test(rest) || PREMISES_ABROAD.test(abroad); };
+export const eventStall = (what: string) => { const w = ownWords(simp(what));
+  return (STALL.test(w) || STALL_EVENTS.test(w) || STALL_ABROAD.test(w) || (STALL_NOUN_ABROAD_RE.test(w) && STALL_AT_ABROAD_RE.test(w))) && !ownPremises(w); };
 /** What it is says it is run from the owner's own home: "home bakery", "cottage food", "cakes from my home", "home-based
  *  consulting", "graphic designer working from home", "家庭烘焙", "私房蛋糕", "在家办公". Until Dec 9 a home baker in Houston
  *  was told to get a buildout permit and a certificate of occupancy, and so was a freelancer working from home. A
@@ -346,8 +379,13 @@ export const atHome = (what: string) => { const w = simp(what); return AT_HOME.t
  *  a recruiter, an insurance or real estate agency, a financial adviser, a translator or a tutor ("律师事务所", "会计事务所",
  *  "代账", "咨询公司", "猎头"). Until Dec 9 each was planned as a shop: California's seller's permit, which CDTFA issues to
  *  those who "sell or lease tangible personal property", Prop 65 product warnings, and the EU's product safety operator.
- *  A business that names goods besides ("consulting and equipment sales", "tutoring and books") still sells goods. */
-const SERVICES_ONLY = /\b(?:law (?:firm|office|practice)s?|attorneys?(?: at law)?|lawyers?|legal services|accounting(?: (?:firm|practice|services|office)s?)?|accountants?|cpa(?: firm)?|bookkeep(?:ing|ers?)|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|(?:management |business |strategy |hr |it )?consult(?:ing|ancy|ancies|ants?)\b|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm)|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|real estate (?:agency|agents?|brokerage|brokers?|office)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?\b)|律师事务所|律所|会计事务所|会计师事务所|代账|代理记账|咨询公司|咨询服务|管理咨询|猎头|保险代理|房产中介|地产中介|翻译公司|补习|家教/i;
+ *  A business that names goods besides ("consulting and equipment sales", "tutoring and books") still sells goods.
+ *  A firm named for the law before its legal form is a law firm too (LAW_NAMED). */
+const SERVICES_ONLY = /\b(?:law (?:firm|office|practice)s?|attorneys?(?: at law)?|lawyers?|legal services|accounting(?: (?:firm|practice|services|office)s?)?|accountants?|cpa(?: firm)?|bookkeep(?:ing|ers?)|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|(?:management |business |strategy |hr |it )?consult(?:ing|ancy|ancies|ants?)\b|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm)|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|real estate (?:agency|agents?|brokerage|brokers?|office)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?\b)|律师事务所|律所|会计事务所|会计师事务所|代账|代理记账|咨询公司|咨询服务|管理咨询|猎头|保险代理|房产中介|地产中介|翻译公司|补习|家教|培训|辅导班|人力资源|劳务派遣|人才中介|职业介绍/i;
+/** A firm named for the law before its legal form: "Smith Law PLLC", "Injury Law LLC", "Elder Law Group, P.C.". Until
+ *  2026-12-10 such a line started no account (src/plan/line.ts, LEGAL_FORM), and once its legal form started one it was
+ *  planned as a shop, with the sales tax permit a "Law firm" doesn't get. "Mother-in-law LLC" isn't one. */
+const LAW_NAMED = /\b(?<!-)(?:law|legal)(?: (?:group|offices?|partners|associates))?,? (?:pllc|p\.l\.l\.c\b|llp|l\.l\.p\b|llc|l\.l\.c\b|p\.?c\b|p\.?a\b|inc\b|ltd\b)/i;
 const SELLS_GOODS = /\b(?:\w*(?<!work|photo)shops?|\w*stores?|retail\w*|boutiques?|sells?|selling|sales|products?|goods|suppl(?:y|ies)|brands?|makers?|kits?|boxe?s?|equipment|merchandise|(?:text|note|work|e|story|comic|cook|picture)?books?|software|apps?|e-?commerce|online store|import\w*|wholesal\w*|distribut\w*|manufactur\w*|food|restaurants?|cafe|bakery)\b|商店|门店|零售|销售|产品|商品|批发|进口|餐|店|卖|售/i;
 // what it sells keeps the clients named before the service: a "Restaurant consulting" firm may sell a kitchen's
 // equipment, so it keeps a shop's steps (LESSONS 2026-12-09 "a law firm was told to get a seller's permit": a service
@@ -360,7 +398,32 @@ const LAW_ACCOUNTS = /\b(?:law|legal|attorneys?|lawyers?|accounting|accountants?
  *  "sales tax: a long line is read in under a second" failed CI at 1,018 ms on 200,000 Chinese characters. */
 const LINE_READS = 2000;
 const lineHead = (what: string) => what.length > LINE_READS ? what.slice(0, LINE_READS) : what;
-export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(LAW_ACCOUNTS.test(own) ? own : clientsOut(w)); };
+// The same firms in the other languages people write here (2026-12-10 bug hunt: a "Bufete de abogados" in Houston, a
+// 律師事務所 in Flushing, a "Cabinet d'avocats", an Anwaltskanzlei, a 法律事務所 or a 법률사무소 got the state's sales tax
+// permit, and in California a seller's permit, because these lists were English and Simplified Chinese only). Letters
+// on either side are any script's (\p{L}), so a word inside a longer word isn't read.
+const L0 = String.raw`(?<![\p{L}\p{N}])`, L1 = String.raw`(?![\p{L}\p{N}])`;
+const ABROAD = (words: string, cjk: string) => new RegExp(`${L0}(?:${words})${L1}|${cjk}`, "iu");
+const LAW_ABROAD = String.raw`abogad[oa]s?|bufetes?(?: de abogados)?|despachos? (?:de abogados|jur[ií]dicos?)|asesor[ií]a jur[ií]dica|servicios (?:legales|jur[ií]dicos)|avocats?|avocates?|cabinet d'avocats?|(?:rechts)?anw[aä]lt(?:e|in|innen|s|skanzlei|sb[uü]ro)?|anwaltskanzlei|rechtsanwaltskanzlei|kanzlei|studio legale|avvocat[oaie]|advocacia|advogad[oa]s?|escrit[oó]rio de advocacia|lu[aậ]t s[uư]|v[aă]n ph[oò]ng lu[aậ]t|c[oô]ng ty lu[aậ]t|hukuk b[uü]rosu|avukat(?:l[ıi]k)?(?: b[uü]rosu)?|адвокат\p{L}*|юридическ\p{L}*|юрист\p{L}*`;
+const LAW_CJK = "律师|法律事务所|弁护士|律师行|법률사무소|법무법인|변호사";
+const ACCOUNTS_ABROAD = String.raw`contador(?:es|as?)?(?: p[uú]blicos?)?|contadur[ií]a|despachos? contables?|asesor[ií]a contable|contabilidad|expert-comptables?|experts?-comptables?|cabinet comptable|comptables?|wirtschaftspr[uü]f\p{L}*|commercialist[ai]|ragionier[ei]|studio (?:commerciale|contabile)|contabilidade|escrit[oó]rio de contabilidade|contadores?|k[eế] to[aá]n|muhasebe(?:ci)?|mali m[uü]şavir(?:lik)?`;
+const ACCOUNTS_CJK = "会计|税理士|회계사|회계법인|회계사무소|세무사|세무회계";
+const CONSULT_ABROAD = String.raw`consultor[ií]as?|consultor(?:es|as?)?|asesor[ií]as? (?:de gesti[oó]n|empresariales?|de negocios|estrat[eé]gicas?)|conseil(?: en (?:gestion|strat[eé]gie|management))?|cabinet de conseil|consultants?|unternehmensberat\p{L}*|managementberat\p{L}*|steuerberat\p{L}*|consulenz[ae]|consulent[ei]|consultoria|t[uư] v[aấ]n|dan[ıi]şmanl[ıi]k|консалтинг\p{L}*`;
+const FIN_ABROAD = String.raw`asesor(?:es|a)? financier[oa]s?|conseillers? financiers?|finanzberat\p{L}*|consulent[ei] finanziari[oe]?|consultor(?:es|a)? financeir[oa]s?`;
+const UNTAXED_WORDS_ABROAD = String.raw`${CONSULT_ABROAD}|agencias? inmobiliarias?|inmobiliarias?|agentes? inmobiliarios?|bienes ra[ií]ces|corredor(?:es|a)? de bienes ra[ií]ces|agences? immobili[eè]res?|agents? immobiliers?|immobilienmakler\p{L}*|maklerb[uü]ro|agenzi[ae] immobiliar[ei]|imobili[aá]rias?|corretor(?:es|a)? de im[oó]veis|b[aấ]t [dđ][oộ]ng s[aả]n|emlak(?: ofisi)?|недвижимост\p{L}*|${FIN_ABROAD}|traducci[oó]n(?:es)?|traductor(?:es|as?)?|int[eé]rpretes?|traduction|traduct(?:eur|rice)s?|interpr[eè]tes?|[uü]bersetz\p{L}*|dolmetsch\p{L}*|traduzion[ei]|tradu[çc][aã]o|tradutor(?:es|as?)?|d[iị]ch thu[aậ]t|[cç]eviri|перевод\p{L}*|tutor[ií]as?|clases particulares|profesor(?:es|a)? particular(?:es)?|cours particuliers|soutien scolaire|nachhilfe\p{L}*|ripetizioni|aulas particulares|refor[çc]o escolar|gia s[uư]|[oö]zel ders`;
+const UNTAXED_CJK = "律师|法律事务所|弁护士|律师行|会计事务所|会计师|会计士|税理士|翻訳|通訳|家庭教师|学习塾|进学塾|个别指导|コンサルティング|経営コンサル|不动産仲介|不动産会社|不动産屋|법률사무소|법무법인|변호사|회계사|회계법인|세무사|번역|통역|과외|컨설팅|공인중개사|부동산";
+const TAXED_ABROAD = String.raw`inform[aá]tic\p{L}*|informatique|software|logiciels?|datos|donn[eé]es|daten|dati|dados|ciberseguridad|cybers[eé]curit[eé]|seguridad|s[eé]curit[eé]|sicherheit\p{L}*|sicurezza|seguran[çc]a|seguros?|assurances?|versicherung\p{L}*|assicurazion[ei]|n[oó]minas?|paie|lohn\p{L}*|buchhalt\p{L}*|buchf[uü]hrung|tenedur[ií]a|limpieza|nettoyage|reinigung\p{L}*|pulizi[ae]|limpeza|dise[ñn]o|design|conception|gestaltung|impresi[oó]n|imprenta|druckerei|tipograf[ií]a|fotograf\p{L}*|photograph\p{L}*|reclutamiento|recrutement|personalvermittlung|zeitarbeit|selecci[oó]n de personal|web|redes|r[eé]seaux|netzwerk\p{L}*|reparaci[oó]n|r[eé]paration|reparatur\p{L}*|mantenimiento|maintenance|wartung|b[aả]o hi[eể]m|ph[aầ]n m[eề]m|yaz[ıi]l[ıi]m|sigorta|программ\p{L}*`;
+const TAXED_CJK = "システム|ソフト|データ|セキュリティ|保险|保険|记帐|給与计算|清掃|デザイン|印刷|写真|소프트웨어|데이터|보안|보험|기장|청소|디자인|인쇄|사진|급여";
+const SELLS_ABROAD = String.raw`tiendas?|librer[ií]as?|librair\p{L}*|buchhandlung\p{L}*|livrarias?|papeler[ií]as?|farmacias?|ventas?|vend[eo]\p{L}*|vendita|vente|productos?|produits?|produkte?|prodotti|produtos?|mercanc[ií]as?|magasins?|laden|gesch[aä]ft|negozio|negozi|lojas?|comercio|cửa hàng|b[aá]n h[aà]ng|ma[gğ]aza|sat[ıi][şs]|магазин\p{L}*|продаж\p{L}*`;
+const SELLS_CJK = "販売|贩卖|판매|매장|상점|쇼핑몰";
+const SERVICES_ONLY_ABROAD = ABROAD(`${LAW_ABROAD}|${ACCOUNTS_ABROAD}|${UNTAXED_WORDS_ABROAD}`, UNTAXED_CJK);
+const UNTAXED_ABROAD = SERVICES_ONLY_ABROAD;
+const TAXED_ABROAD_RE = ABROAD(TAXED_ABROAD, TAXED_CJK), SELLS_GOODS_ABROAD = ABROAD(SELLS_ABROAD, SELLS_CJK);
+const LAW_ACCOUNTS_ABROAD = ABROAD(`${LAW_ABROAD}|${ACCOUNTS_ABROAD}`, `${LAW_CJK}|${ACCOUNTS_CJK}`);
+const ACCOUNTS_ONLY_ABROAD = ABROAD(ACCOUNTS_ABROAD, ACCOUNTS_CJK);
+const lawAccounts = (w: string) => LAW_ACCOUNTS.test(w) || LAW_ACCOUNTS_ABROAD.test(w);
+const sellsGoods = (w: string) => SELLS_GOODS.test(w) || SELLS_GOODS_ABROAD.test(w);
+export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && (SERVICES_ONLY.test(w) || LAW_NAMED.test(w) || SERVICES_ONLY_ABROAD.test(w)) && !sellsGoods(lawAccounts(own) ? own : clientsOut(w)); };
 /** A service Texas and New York don't tax: neither state taxes legal, consulting, real estate, financial planning,
  *  translation or tutoring work (Texas Pub. 96-259 lists the services it taxes, and Pub. 94-127 calls consulting and
  *  tax returns nontaxable; New York's TB-ST-175: "Sales of services are generally exempt ... unless they are
@@ -368,7 +431,7 @@ export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), 
  *  (TB-ST-175 names it) but may in Texas, which taxes accounts payable, billing and payroll work. A line that names a
  *  service either state taxes beside it (IT, data, security, insurance, payroll, cleaning, design, staffing) keeps it;
  *  a law firm or an accountant is read without the clients it names ("Insurance law firm", "Auto repair shop accounting"). */
-const UNTAXED = /\b(?:law (?:firm|office|practice|group)s?|attorneys?(?: at law)?|lawyers?|legal services|(?:management |business |strategy |hr |human resources )?consult(?:ing|ancy|ancies|ants?)|real estate (?:agency|agencies|agents?|brokerage|brokers?|offices?)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?|tax (?:preparation|preparers?|prep|advis[eo]rs?)|accounting(?: (?:firm|practice|office)s?)?|accountants?|cpas?(?: firm)?)\b|律师事务所|律所|会计事务所|会计师事务所|咨询公司|管理咨询|房产中介|地产中介|翻译公司|补习|家教/i;
+const UNTAXED = /\b(?:law (?:firm|office|practice|group)s?|attorneys?(?: at law)?|lawyers?|legal services|(?:management |business |strategy |hr |human resources )?consult(?:ing|ancy|ancies|ants?)|real estate (?:agency|agencies|agents?|brokerage|brokers?|offices?)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?|tax (?:preparation|preparers?|prep|advis[eo]rs?)|accounting(?: (?:firm|practice|office)s?)?|accountants?|cpas?(?: firm)?)\b|律师事务所|律所|会计事务所|会计师事务所|咨询公司|管理咨询|房产中介|地产中介|翻译公司|补习|家教|培训|辅导班/i;
 const TAXED = /\b(?:it|i\.t\.|tech\w*|computers?|software|data|cyber\w*|security|network\w*|cloud|information|insurance|payroll|bookkeep\w*|billing|credit|collections?|debt|telecom\w*|telephone|answering|clean\w*|janitorial|landscap\w*|pest|repairs?|maintenance|parking|storage|interior|decorat\w*|design\w*|staffing|recruit\w*|headhunt\w*|temp\w*|investigat\w*|detective|amusement|entertainment|events?|hotels?|print\w*|photo\w*|video\w*|web\w*|hosting|massage|tattoo\w*|groom\w*|alarms?|lawns?|pools?|towing|moving|laundry|shipping|couriers?|delivery|spas?)\b|代账|记账|保险|猎头|派遣|软件|数据|信息|安保|保洁|装修|设计|印刷|摄影/i;
 /** Connecticut and Iowa tax some of these services by name, so there the service decides. Connecticut's DRS lists
  *  "Business analysis, management, management consulting, and public relations services" and "Lobbying or consulting
@@ -378,7 +441,10 @@ const TAXED = /\b(?:it|i\.t\.|tech\w*|computers?|software|data|cyber\w*|security
  *  specified by Iowa law" (revenue.iowa.gov), and Iowa Code 423.2(6) names "Investment counseling" and none of the rest:
  *  a financial advisor keeps Iowa's permit, the others get none. */
 const CT_TAXED = /\bconsult|\btax (?:preparation|preparers?|prep|advis)|\bfinancial|\baccount|\bcpas?\b|咨询|会计/i, IA_TAXED = /\bfinancial/i;
-export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { what = lineHead(what); const own = ownWords(simp(what)), w = LAW_ACCOUNTS.test(own) ? own : simp(what); return !UNTAXED.test(w) || TAXED.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) ? {} : { untaxedIA: true }) } as const; };
+// The same in the other languages read above: consulting, accounting or tax advice, and financial advice, keep Connecticut's
+// permit; financial advice keeps Iowa's.
+const CT_TAXED_ABROAD = ABROAD(`${CONSULT_ABROAD}|${ACCOUNTS_ABROAD}|${FIN_ABROAD}`, `${ACCOUNTS_CJK}|コンサルティング|経営コンサル|컨설팅`), IA_TAXED_ABROAD = ABROAD(FIN_ABROAD, "(?!)");
+export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { what = lineHead(what); const own = ownWords(simp(what)), w = lawAccounts(own) ? own : simp(what); return !(UNTAXED.test(w) || LAW_NAMED.test(w) || UNTAXED_ABROAD.test(w)) || TAXED.test(w) || TAXED_ABROAD_RE.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) || ACCOUNTS_ONLY_ABROAD.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) || CT_TAXED_ABROAD.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) || IA_TAXED_ABROAD.test(w) ? {} : { untaxedIA: true }) } as const; };
 /** A business that sells only a service (servicesOnly): what its state doesn't tax (untaxedNeeds), and, when it hires no
  *  one, that the one registration some states open for sales tax and withholding together covers nothing it does
  *  (soloUntaxed, SOLO_LEFT_OUT in src/forms/registry.ts). */
@@ -387,8 +453,9 @@ export const serviceNeeds = (what: string, employees: boolean) => { const u = un
 const VEHICLE_STEP = /\b(?:mobile|street|trucks?|carts?|vans?|vehicles?|pitch(?:es)?|hawk\w*|vend\w*|market stalls?)\b|流动|摊|餐车|小贩/i;
 /** What it is says it bakes bread, cakes or pastry for sale. */
 export const bakes = (what: string) => /\bbaker(y|ies)\b|\bbak(es?|ing)\b|\bbread\b|\bpastr(y|ies)\b|\bcakes?\b|\bpatisserie\b|烘焙|面包|蛋糕|饼店|西饼|糕点/i.test(what);
-/** What it is says it imports what it sells. */
-export const imports = (what: string) => /\bimport(s|er|ers|ing)?\b|进口|跨境/i.test(ownWords(what));
+/** What it is says it imports what it sells, in Simplified or Traditional (進口, 進出口): until 2026-12-10 a 进出口公司 was
+ *  read as importing nothing, and got a shop's building steps where an "Import export company" got CBP's. */
+export const imports = (what: string) => /\bimport(s|er|ers|ing)?\b|进口|进出口|跨境/i.test(simp(ownWords(what)));
 /** What it is says it puts tables outside: "café with a terrace", "outdoor seating", "露台". */
 export const terrace = (what: string) => /\bterrace\b|\bterrasse\b|outdoor (seating|tables)|sidewalk (cafe|café|seating|tables)|pavement (cafe|café|tables)|patio|露台|外摆/i.test(what);
 
@@ -550,7 +617,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // sells a professional service and no goods: no seller's permit for goods, and no product steps (SERVICES_ONLY)
   const services = !food && !mobile && servicesOnly(what);
   const employees = o.employees ?? true, buildout = o.buildout ?? !(mobile || stall || fromHome);
-  const alcohol = o.alcohol ?? sellsAlcohol(what);
+  // a maker of alcohol sells what it makes (alcoholMaker): until 2026-12-10 a distillery or a winery sold none on its plan
+  const maker = alcoholMaker(what);
+  const alcohol = o.alcohol ?? (sellsAlcohol(what) || !!maker.makesAlcohol);
   // a furniture brand: wood goods, upholstered furniture and clothing storage units, read from what it is (src/forms/furniture.ts)
   // the company: none yet, it's formed here; one formed in another state or abroad registers here instead
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
@@ -736,13 +805,28 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
           : B("Food made in your own home kitchen and sold falls under your state's home food rules (a cottage food law, where it has one): they list what you may make and how you may sell it, and whether you register, need a permit or neither. Odelia confirms them for your address, and whether your city asks for a home occupation permit.", "在自家厨房制作并出售的食品适用州的家庭食品规定（如有，即家庭厨房食品法）：规定列明可制作的食品和销售方式，以及须登记、须取得许可还是均不需要。Odelia 会按您的地址核实，并确认所在城市是否要求居家经营许可。"),
       }, today) });
     }
-    if (alcohol && !forms.some(f => f.needs?.alcohol && f.level !== "federal")) {
+    // a maker of alcohol (alcoholMaker) holds its state's licence for a maker, which no bar's, restaurant's or store's
+    // licence in the library is (MAKERS_LEFT_OUT), and a city's own alcohol step (Los Angeles's conditional use permit)
+    // doesn't take its place: until 2026-12-10 a distillery in Austin had no state alcohol step at all
+    const makes = !!needs.makesAlcohol;
+    // and a state's training for the staff who pour (ca-abc-rbs, which needs employees) licenses no one, so a brewery in
+    // Los Angeles or San Francisco keeps its maker's row beside it
+    if (alcohol && !forms.some(f => f.needs?.alcohol && f.level !== "federal" && (!makes || f.level === "state" && !f.needs.employees))) {
       const ag = (code && ALCOHOL_AGENCY[code]) ?? [`the ${stEn} alcoholic beverage control agency`, `${stZh}酒类管理机构`];
       rows.push({ order: 71, f: null, a: generic({
-        id: "alcohol", level: "state", name: B(`${stEn} alcohol license`, `${stZh}酒类执照`), ask: B(ag[0], ag[1]), agency: B(ag[0].replace(/^the /, ""), ag[1]), source: SRC_SBA,
-        plain: B("Selling beer, wine or spirits takes a license, often from both the state and the city or county. Odelia confirms the agency and the license type for your place.", "销售啤酒、葡萄酒或烈酒须取得执照，通常须同时取得州和市或县的批准。Odelia 会核实您所在地的机构和执照类型。"),
+        id: "alcohol", level: "state", name: makes ? B(`${stEn} alcohol manufacturer's license`, `${stZh}酒类生产执照`) : B(`${stEn} alcohol license`, `${stZh}酒类执照`),
+        ask: B(ag[0], ag[1]), agency: B(ag[0].replace(/^the /, ""), ag[1]), source: SRC_SBA,
+        plain: makes ? B("Making beer, wine or spirits takes the state's license for a maker (a brewery, winery or distillery license, or a brewpub's own), which is not a bar's or a store's. Many states let a maker pour or sell what it makes where it makes it, and some need a separate retail license for that. Odelia confirms the license type for your place.", "酿造啤酒、葡萄酒或烈酒须取得州政府为生产者颁发的执照（啤酒厂、葡萄酒厂或蒸馏酒厂执照，或自酿酒吧的专门执照），与酒吧或商店的执照不同。许多州允许生产者在生产地供应或销售自产酒类，有些州则须另办零售执照。Odelia 会核实您适用的执照类型。") : B("Selling beer, wine or spirits takes a license, often from both the state and the city or county. Odelia confirms the agency and the license type for your place.", "销售啤酒、葡萄酒或烈酒须取得执照，通常须同时取得州和市或县的批准。Odelia 会核实您所在地的机构和执照类型。"),
       }, today) });
     }
+    // a maker whose words don't say what it makes (酿酒厂, 酒厂, "liquor producer"): TTB's approval is one of three, by
+    // what it makes, so the row names all three and abstains (the three, each with TTB's own sentence, are in
+    // src/forms/us-gaps.ts)
+    if (makes && !needs.brews && !needs.makesWine && !needs.distills) rows.push({ order: 33, f: null, a: generic({
+      id: "ttb-producer", level: "federal", name: B("TTB approval to make alcohol: a Brewer's Notice, a bonded winery or a distilled spirits plant", "TTB 酒类生产批准：啤酒厂通知、保税葡萄酒厂或蒸馏酒厂"),
+      ask: B("the Alcohol and Tobacco Tax and Trade Bureau (TTB)", "美国酒类与烟草税务贸易局（TTB）"), agency: B("Alcohol and Tobacco Tax and Trade Bureau (TTB)", "美国酒类与烟草税务贸易局（TTB）"), source: SRC_TTB_PRODUCERS,
+      plain: B("Before making beer, wine or spirits for sale, a producer gets TTB's approval for what it makes, through Permits Online: a Brewer's Notice for beer or sake, a bonded winery for wine, cider or mead, a distilled spirits plant for spirits. TTB charges no fee for it. Odelia confirms which one from what you make.", "在生产销售用的啤酒、葡萄酒或烈酒之前，生产者须通过 Permits Online 就所产酒类取得 TTB 的批准：啤酒或清酒为啤酒厂通知，葡萄酒、苹果酒或蜂蜜酒为保税葡萄酒厂，烈酒为蒸馏酒厂。TTB 不收取费用。Odelia 会根据您生产的酒类核实应办哪一项。"),
+    }, today) });
     // a store that sells cigarettes, other tobacco or vapes: most states license each location (src/forms/sectors.ts names
     // Texas, California, New York, Illinois, Florida and Washington from their own pages); elsewhere the row names who to
     // ask rather than leave the main licence out (Dec 9: a smoke shop or a vape shop got no tobacco licence anywhere)
@@ -928,7 +1012,8 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     } else {
       const k = worldPlaces(where).country, kn = { en: k?.en ?? country, zh: k?.zh ?? country };
       for (const t of trades) {
-        if (covers(["federal", "state", "county", "city"], t.key)) continue;
+        // a trade few countries license (a locksmith, a tow company) gets no row abroad
+        if (!t.abroad || covers(["federal", "state", "county", "city"], t.key)) continue;
         const who = B(t.abroad.en.replace("{c}", kn.en), t.abroad.zh.replace("{c}", kn.zh));
         rows.push({ order: 72, f: null, a: generic({ id: `trade-${t.key}`, level: "federal", name: B(cap(t.licence.en), t.licence.zh),
           ask: who, agency: who, source: NONE, feeNote: NOT_HELD, currency: info.currency,
