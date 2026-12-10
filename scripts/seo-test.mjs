@@ -387,6 +387,20 @@ group("the landing keeps its video hero, brand marquee and partners section", ()
   }
 });
 
+// The crew's screen-reader names match the bots in its row, all year and at Christmas, in English and Chinese
+// (docs/LESSONS.md, 2026-12-10, "a merge took the nutcracker"): a bot a merge drops fails here instead of vanishing.
+group("The crew row", () => {
+  const h = read("site/index.html"), js = read("site/crew.js");
+  const start = h.indexOf('<ul class="cr-row"'), row = h.slice(start, h.indexOf("</ul>", start));
+  const lis = [...row.matchAll(/<li class="([^"]*)"/g)].map((m) => m[1].split(/\s+/));
+  const shown = [lis.filter((c) => !c.includes("cr-x")).length, lis.filter((c) => !c.includes("cr-nx")).length];
+  const en = /en:\s*\["([^"]+)",\s*"([^"]+)"\]/.exec(js), zh = /zh:\s*\["([^"]+)",\s*"([^"]+)"\]/.exec(js);
+  const count = (s, colon, sep) => s.split(colon)[1].split(sep).length + 1; // the bots named, and Odelia
+  const names = en && zh ? [0, 1].map((k) => [count(en[k + 1], ": ", /, | and /), count(zh[k + 1], "：", /、|和/)]) : null;
+  check(`its screen-reader names count ${shown[0]} bots all year and ${shown[1]} at Christmas, in English and Chinese, as the row shows`,
+    !!names && [0, 1].every((k) => names[k][0] === shown[k] && names[k][1] === shown[k]), JSON.stringify({ shown, names }));
+});
+
 // Harvey's page, Abridge's hero and proof (2026-12-03, land13). The founder's rules for it: the video stays in the
 // hero, the ink is Harvey's near-black (a royal blue pass was tried and dropped the same hour), and nothing on the
 // page draws a horizontal rule. The layer is
