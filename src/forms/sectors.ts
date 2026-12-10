@@ -140,8 +140,22 @@ export const FACTORY_WORDS = new RegExp([
  *  or 厂家直销. Until 2026-12-10 "Nike factory store" and "Factory outlet" in Los Angeles got South Coast AQMD's permit to
  *  operate, an air permit for the machines that make things. */
 export const FACTORY_STORE = /\bfactory (?:outlets?|stores?|shops?|direct|prices?|seconds|surplus)\b|\boutlets? (?:de|d['’]) ?(?:fabrica|usine)\b|\b(?:tiendas?|outlets?|precios?|ventas?|venta directa|saldos|lojas?|precos?) de fabrica\b|\b(?:directo|direto) de fabrica\b|\ba precio de fabrica\b|fabrikverkauf\w*|fabrieksverkoop|fabriekswinkel\w*|\bmagasins? d['’]usine\b|\bprix d['’]usine\b|\bspacci[oi] (?:aziendal[ei]|di fabbrica)\b|\bprezzi di fabbrica\b|\bfabrika sat\S*|\bfabrika (?:fiyat|outlet|magaza)\S*|(?:магазин|аутлет)\S* фабрик|фабричн\S* магазин|工厂(?:店|直销|直营)|厂家直销|アウトレット|팩토리 ?아울렛/i;
+/** A plant named for what it does, in English and Chinese (read folded): a machine shop, a metal fabrication shop, an iron
+ *  or art foundry, a sawmill, a textile or lumber mill, an assembly, printing, chemical, plastics, cement, concrete,
+ *  asphalt, glass or bottling plant, a 服装厂, 家具厂, 鞋厂, 印刷厂, 塑料厂, 五金厂, 电子厂 or 玩具厂 (and 廠). A machine shop that
+ *  sells sewing, espresso or slot machines is a store, a Foundry alone a church, a bar or a coworking space as often as a
+ *  plant, a paper mill a stationery store's name, a Cotton Mill Antiques or Sawmill Lofts an old mill's new use, a 修理厂
+ *  a repair shop (autoShop). Until 2026-12-10 none of these took a
+ *  factory's path: a "Machine shop", a "Sawmill" or a 服装厂 in Los Angeles got no air or stormwater filing. */
+export const PLANT_WORDS = new RegExp([
+  String.raw`(?<!\b(?:sewing|espresso|coffee|slot|vending|pinball|arcade|gaming|game|washing|laundry|time|ice|tattoo|claw|gumball|karaoke|fog|bubble|popcorn|candy|lottery|fax|copy|copier|massage|exercise|gym|fitness) )\bmachine shops?\b(?! (?:suppl\w*|tools?|equipment|furniture|software|consult\w*))`,
+  String.raw`|\bmetal (?:fabricat\w*|stamping|works)\b|\b(?:steel|metal|sheet metal|aluminum|aluminium) fabricators?\b|\bfabrication (?:plants?|shops?|facility|facilities)\b`,
+  String.raw`|\b(?:iron|steel|metal|brass|bronze|aluminum|aluminium|casting|art|bell|type) foundr(?:y|ies)\b|(?:\bsaw ?|\b(?:textile|steel|lumber|woolen|woollen|cotton|knitting|rolling|planing) )mills?\b(?! (?:stores?|outlets?|shops?|ends|antiques?|lofts?|apartments?|markets?|marketplace|mall|galler(?:y|ies)|square|village|studios?|creek|road|lane|park))`,
+  String.raw`|\b(?:assembly|printing|chemical|plastics?|cement|concrete|asphalt|glass|bottling) plants?\b`,
+  String.raw`|(?:服装|制衣|成衣|家具|家私|家俬|鞋|制鞋|纺织|紡織|针织|針織|毛织|毛織|印染|印刷|塑料|塑胶|塑膠|五金|电子|機械|机械|玩具|包装|紙箱|纸箱|纸品|紙品|箱包|皮革|皮具|模具|灯具|燈具|陶瓷|玻璃|木器|铸造|鑄造|注塑|化工|钢铁|鋼鐵|钢材|鋼材|铝材|鋁材|水泥|电器|電器|服饰|服飾)厂`,
+].join(""), "i");
 /** A factory named in any language Placetta speaks, and not a store that sells what one made. */
-export const factorySite = (what: string): boolean => { const f = careFold(what); return FACTORY_WORDS.test(f) && !FACTORY_STORE.test(f) && !autoShop(what); };
+export const factorySite = (what: string): boolean => { const f = careFold(what); return (FACTORY_WORDS.test(f) || PLANT_WORDS.test(f)) && !FACTORY_STORE.test(f) && !autoShop(what); };
 const OFFICE = /\b(office|startup|software|saas|tech(nology)? (company|office|startup)|game studio|gaming studio|video games?|r ?& ?d center|ai (company|lab))\b|科技公司|初创公司|初创企业|人工智能|软件|游戏工作室|办公室|研发中心/i;
 /** Sends money, changes currency or cashes cheques: a remittance shop, a money transfer service, a currency exchange. */
 export const MONEY = /\bmoney (transfer|transmi(t|tt?er|ssion)|services?|exchange|changer|remittance)s?\b|\bremittance\b|\bcurrency exchange\b|\bforeign exchange (bureau|office|shop)\b|\bbureau de change\b|\bche(ck|que) cashing\b|汇款|匯款|货币兑换|貨幣兌換|找换|找換|兑换店|兌換店|金钱服务|金錢服務/i;

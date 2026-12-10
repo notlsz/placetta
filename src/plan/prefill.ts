@@ -21,7 +21,7 @@ import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
-import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, careFold, smokes } from "../forms/sectors";
+import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, careFold, sectorNeeds, smokes } from "../forms/sectors";
 import { tradesOf, type TradeKey } from "../forms/trades";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
@@ -113,6 +113,17 @@ const RETAIL: Kind = { key: "retail", activity: "Retail store", sells: "Retail g
 // the IRS's line 16, with no NAICS code until the owner says what it makes (until 2026-12-09 a cookie factory went on the
 // forms as a snack bar, NAICS 722515, and a noodle factory as a full-service restaurant)
 const FOOD_PLANT_KIND: Kind = { key: "foodplant", activity: "Food manufacturing", sells: "Packaged food", irs: "Manufacturing", food: true, prepares: true };
+// a factory that makes no food (sectorNeeds' manufactures, on the plan's industrial path): Manufacturing on the IRS's line
+// 16, with a NAICS code only where the line says which industry (a machine shop, a sawmill: 87 FR 69060, the 2022 titles,
+// https://govinfo.gov/content/pkg/FR-2022-11-17/pdf/2022-25013.pdf, read 2026-12-10). Until 2026-12-10 a "Clothing
+// factory", a Möbelfabrik or a 服装工厂 went on the forms as a retail store (line 16: Retail), and a "Furniture factory"
+// as a furniture store (NAICS 449110)
+const PLANT_NAICS: [RegExp, string, string][] = [[/\bmachine shops?\b/i, "332710", "Machine Shops"], [/\bsaw ?mills?\b/i, "321113", "Sawmills"]];
+const plantKind = (what: string, listed: Kind | undefined): Kind => {
+  const furniture = listed?.key === "furniture", n = PLANT_NAICS.find(([re]) => re.test(what));
+  return { key: "plant", activity: furniture ? "Furniture manufacturing" : "Manufacturing", sells: furniture ? "Furniture" : "Manufactured goods",
+    ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), irs: "Manufacturing", food: false, prepares: false };
+};
 const FOOD_WHOLESALE_KIND: Kind = { key: "foodwholesale", activity: "Food wholesale", sells: "Food sold to stores and restaurants", irs: "Wholesale-other", food: true, prepares: false };
 // a shop that sells tobacco or vapes (smokes, src/forms/sectors.ts): NAICS 459991 (until 2026-12-09 a smoke shop or a
 // vape shop went on the forms as a retail store with no code); a lounge or bar that serves them, and a 烟酒店 that sells
@@ -289,7 +300,10 @@ export function kindOf(line: string): Kind {
   // (and where it is no service, as written: a "Furniture app" still sells furniture)
   const svc = serviceKind(what), on = (t: string) => KINDS.find(([re, x]) => (re.test(t) || re.test(unaccent(t))) && (food || !x.food || x.store) && !(product && MEAL_KEYS.has(x.key)))?.[1];
   const listed = on(ownWords(what)) ?? (svc ? undefined : on(what));
-  const k0 = trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
+  // a factory takes the place of the store its goods would sell in ("Furniture factory" makes furniture, it sells none to
+  // the people who use it), on the plan's own path
+  const plant = !food && segmentOf(what) === "warehouse" && sectorNeeds(what).manufactures;
+  const k0 = trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND : plant ? plantKind(what, listed)
     : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL;
   const k = sm.tobacco ? { ...k0, tobacco: true } : k0;
   // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise

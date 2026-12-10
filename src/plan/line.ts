@@ -9,7 +9,7 @@ import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
 import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
-import { SMOKE_WORDS, autoShop, careSalon, factorySite, moneyShop } from "../forms/sectors";
+import { SMOKE_WORDS, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
 import { cityAlias, cityAliasAt, cityAliasIn, countryInOtherWords, countryNamed, isCountryName } from "../geo/allCountries";
 
@@ -458,8 +458,9 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // until 2026-12-10 "Nagelstudio in Houston, TX", "Парикмахерская in Houston, TX" or "타투샵 in Houston, TX" started none;
   // nor did an auto repair shop: "Autowerkstatt in Los Angeles, CA", "Автосервис in Brooklyn, NY", "카센터 in Miami, FL";
   // nor a business that sends money or changes it, in English too: "Money transfer service in Los Angeles, CA", "Casa de
-  // cambio in Houston, TX", "Денежные переводы in Brooklyn, NY"; nor a factory: "Fábrica de muebles", "Möbelfabrik", "공장")
-  if (!sell && !BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !tradesOf(what).some(k => k === "massage" || k === "tattoo")) return null;
+  // cambio in Houston, TX", "Денежные переводы in Brooklyn, NY"; nor a factory: "Fábrica de muebles", "Möbelfabrik", "공장",
+  // "Plastics manufacturer", "Sawmill")
+  if (!sell && !BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !tradesOf(what).some(k => k === "massage" || k === "tattoo")) return null;
   if (ASKING.test(what) || what.split(" ").length > 6 || what.length > 60) {
     // "Can you help with my restaurant in Houston": the kind, in the chips' words, keeping what the long line said that
     // changes the plan (Dec 6: "Restaurant with a bar serving beer, wine and cocktails in Los Angeles" was read as a

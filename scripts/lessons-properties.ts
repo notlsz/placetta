@@ -2856,6 +2856,49 @@ forEvery("documents: an employer registration is about staff, the employer ident
     NOT, w => (segmentOf(w) !== "warehouse" && !ids(w).includes("pv-scaqmd-permit-lac")) || read(w));
 }
 
+// 2026-12-10 (bug hunt): a factory went on its forms as a store. Line 16 of the IRS's SS-4 said Retail for a "Clothing
+// factory", a Möbelfabrik, a 服装工厂 or a "Plastics manufacturer", and a "Furniture factory" or a 家具工廠 was a furniture
+// store (NAICS 449110), though the plan took the plant's path. And a plant named for what it does, a "Machine shop", a
+// "Sawmill", a "Textile mill", a "Printing plant" or a 服装厂, 鞋厂 or 五金厂, took no plant's path at all, nor did six in
+// ten of their first lines start an account. Now a factory is a manufacturer on its forms (kindOf, src/plan/prefill.ts),
+// with a code only where the line says which, and the plant words in English and Chinese are in PLANT_WORDS
+// (src/forms/sectors.ts), read by the plan, its path and the first line
+{
+  const OTHER = [
+    "Fábrica de muebles", "Fábrica de ropa", "Maquiladora", "Fábrica de móveis", "Usine textile", "Fabbrica di scarpe", "Möbelfabrik", "Meubelfabriek", "Fabryka mebli", "Швейная фабрика",
+    "Завод пластмасс", "Mobilya fabrikası", "Εργοστάσιο επίπλων", "مصنع ملابس", "کارخانه مبلمان", "מפעל רהיטים", "कपड़ा कारखाना", "Nhà máy may mặc", "โรงงานเสื้อผ้า", "Pabrik garmen",
+    "Kiwanda cha samani", "家具工場", "縫製工場", "가구 공장", "家具工廠", "服裝工廠"];
+  const ENGLISH = ["Clothing factory", "Garment factory", "Furniture factory", "Toy factory", "Factory", "Gym equipment factory", "Plastics manufacturer", "Candle manufacturer",
+    "Soap manufacturing", "Apparel manufacturing", "Contract manufacturer", "Manufacturing plant", "Production facility", "服装工厂", "家具工厂", "电子工厂"];
+  const PLANTS = ["Machine shop", "CNC machine shop", "Precision machine shop", "Metal fabrication shop", "Metal fabrication plant", "Steel fabricator", "Metal stamping", "Iron foundry",
+    "Bronze foundry", "Art foundry", "Sawmill", "Saw mill", "Textile mill", "Lumber mill", "Woolen mill", "Assembly plant", "Printing plant", "Chemical plant", "Plastics plant",
+    "Concrete plant", "Asphalt plant", "Glass plant", "Bottling plant", "服装厂", "制衣厂", "家具厂", "鞋厂", "纺织厂", "印刷厂", "塑料厂", "五金厂", "电子厂", "玩具厂", "包装厂", "模具厂",
+    "服裝廠", "家具廠", "紡織廠", "印刷廠"];
+  const NOT = ["Sewing machine shop", "Espresso machine shop", "Slot machine shop", "Vending machine shop", "Tattoo machine shop", "Machine shop supply", "Foundry Church", "The Foundry",
+    "Sawmill Lofts", "Paper Mill Playhouse", "The Paper Mill", "Woolen mill store", "Cotton Mill Antiques", "Textile Mill Apartments", "Print shop", "Copy and print center",
+    "Concrete contractor", "Asphalt paving company", "Bottle shop", "Assembly hall", "Chemical supply store", "Plastic surgery clinic", "Plant nursery", "Lumber yard", "Welding supply store",
+    "修理厂", "汽修厂", "维修厂", "修车厂", "厂家直销", "厂房出租", "服装店", "鞋店", "印刷店", "五金店", "电子产品店", "玩具店", "服装批发", "家具城"];
+  const FOOD = ["Sawmill Grill", "Sawmill Tavern", "Pizza Factory", "The Cheesecake Factory", "Kilang Café"];
+  const l16 = (w: string) => prefill(previewPlan(w, "Houston, TX", undefined, { entity: "Sunrise Group LLC", today: "2026-12-10" }).apps,
+    { what: w, where: "Houston, TX", legal: "Sunrise Group LLC", owner: "Ana Lopez", today: "2026-12-10" }).apps.find(a => a.official === "irs-ss4")?.fields.find(f => f.id === "l16")?.value;
+  const ids = (w: string, at = "Los Angeles, CA") => previewPlan(w, at, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const CODE: Record<string, [string, string]> = { "Machine shop": ["332710", "Machine Shops"], "CNC machine shop": ["332710", "Machine Shops"], "Precision machine shop": ["332710", "Machine Shops"],
+    "Sawmill": ["321113", "Sawmills"], "Saw mill": ["321113", "Sawmills"] };
+  forEvery("factory forms: a factory named in any language Placetta speaks, in English and Chinese too, or a plant named for what it does says Manufacturing on line 16 of the IRS's SS-4",
+    [...OTHER, ...ENGLISH, ...PLANTS], w => { const k = kindOf(w), v = l16(w); return (k.key === "plant" && k.irs === "Manufacturing" && v === "Manufacturing") || `${w}: ${k.key}, line 16 "${v}"`; });
+  // 87 FR 69060 (Nov 17, 2022), the 2022 NAICS titles
+  forEvery("factory forms: a machine shop is NAICS 332710 (Machine Shops) and a sawmill 321113 (Sawmills); any other factory gets no code, and no store's (a furniture factory was 449110, Furniture Retailers)",
+    [...OTHER, ...ENGLISH, ...PLANTS], w => { const n = kindOf(w).naics, want = CODE[w]; return (want ? n?.[0] === want[0] && n?.[1] === want[1] : !n) || `${w}: NAICS ${n?.join(" ") ?? "none"}`; });
+  forEvery("factory forms: a machine shop, a metal fabrication shop, a foundry, a sawmill, a textile or lumber mill, an assembly, printing, chemical, concrete or bottling plant and a 服装厂, 鞋厂 or 五金厂 take the plant's path and get South Coast AQMD's permit to operate and California's industrial stormwater permit in Los Angeles",
+    PLANTS, w => (segmentOf(w) === "warehouse" && ids(w).includes("pv-scaqmd-permit-lac") && ids(w).includes("pv-ca-igp")) || `${w}: ${segmentOf(w)}, ${ids(w).filter(id => /aqmd|igp/.test(id)).join(",") || "no plant filings"}`);
+  forEvery("factory forms: those factories and plants, then \"in Los Angeles, CA\", start an account there under the name as written",
+    [...ENGLISH, ...PLANTS], w => { const r = readStart(`${w} in Los Angeles, CA`); return (r?.city === "Los Angeles" && r?.state === "CA" && r.what === w) || `${w}: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("factory forms: a sewing, espresso or slot machine shop, a machine shop supply, a Foundry church, an old mill's lofts or antiques, a print shop, a paving contractor, a 修理厂 or 汽修厂, a 厂家直销 or a 服装店 takes no plant's path, gets no air permit and is no manufacturer on its forms",
+    NOT, w => (segmentOf(w) !== "warehouse" && !ids(w).includes("pv-scaqmd-permit-lac") && kindOf(w).key !== "plant") || `${w}: ${segmentOf(w)}, ${kindOf(w).key}`);
+  forEvery("factory forms: a restaurant or bar named for a sawmill or a factory stays a food place on its forms, with no plant filings",
+    FOOD, w => (segmentOf(w) === "restaurant" && kindOf(w).key !== "plant" && kindOf(w).food && !ids(w).includes("pv-scaqmd-permit-lac")) || `${w}: ${segmentOf(w)}, ${kindOf(w).key}`);
+}
+
 // 2026-12-10 (bug hunt): a business that sends money, changes currency or cashes cheques got FinCEN's money services
 // business registration and the state's money transmitter licence (New York's DFS licence, Hong Kong's money service
 // operator licence, another country's regulator) by its English and Chinese names only. An Envíos de dinero, a Casa de
@@ -3442,7 +3485,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
       return !bad.length || `${w} in ${c}: ` + bad.map(x => `${x.form} ${x.id} "${x.value}"`).join(", "); });
   forEvery("services: a line that names goods it sells, makes or ships, or an app named for a service, keeps the kind it had (a store, an importer, a factory, an app)",
     [["Cleaning supplies store", "retail"], ["Nail salon and beauty supply store", "retail"], ["Bookstore and tutoring center", "retail"], ["Barber chair importer", "seller"],
-     ["Gym equipment factory", "retail"], ["Hair product distributor", "retail"], ["Barber app", "retail"], ["Gym booking app", "retail"], ["Furniture app", "furniture"],
+     ["Gym equipment factory", "plant"], ["Hair product distributor", "retail"], ["Barber app", "retail"], ["Gym booking app", "retail"], ["Furniture app", "furniture"],
      ["Pet supply store", "retail"], ["Fitness apparel brand", "retail"], ["Photo printing store", "retail"], ["Car wash supplies", "retail"], ["Wedding dress boutique", "retail"],
      ["Accounting software", "retail"], ["Dental cleaning", "retail"], ["Teeth cleaning service", "retail"], ["Grocery store", "grocery"], ["Farmers market stall", "grocery"], ["Flea market booth", "retail"]] as const,
     ([w, key]) => kindOf(w).key === key || `${w}: ${kindOf(w).key}`);

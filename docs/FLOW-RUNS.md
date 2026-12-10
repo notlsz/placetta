@@ -383,6 +383,32 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a factory is a manufacturer on its forms, and a machine shop, a sawmill or a 服装厂 takes the plant's path
+
+Run for 81 factories and plants (26 named in other languages, 16 in English and Chinese with "factory", "manufacturer"
+or 工厂, 39 named for what they do: a machine shop, a metal fabrication shop, a foundry, a sawmill, a mill, an assembly,
+printing, chemical, concrete, asphalt, glass or bottling plant, a 服装厂, 鞋厂, 纺织厂, 印刷厂 or 五金厂), in Houston and Los
+Angeles: all 81 said Retail on line 16 of the IRS's SS-4, the furniture factories went on as furniture stores (NAICS
+449110), the 39 named for what they do took no plant's path (no AQMD permit, no industrial stormwater permit in Los
+Angeles), and 26 of 55 first lines started no account. Now the forms' kind follows the plan's path (`plantKind`, in
+`kindOf`): a factory that makes no food is Manufacturing on line 16, with NAICS 332710 for a machine shop and 321113 for a
+sawmill and no code for the rest; `PLANT_WORDS` holds the plants named for what they do in English and Chinese, and the
+first line reads any line the plan reads as a manufacturer. Measured: 81 of 81 say Manufacturing, none is coded as a
+store, the 39 take the plant's path, 55 of 55 first lines start an account; the 39 controls (sewing, espresso, slot,
+vending and tattoo machine shops, a machine shop supply, Foundry Church, The Foundry, Sawmill Lofts, The Paper Mill, a
+woolen mill store, Cotton Mill Antiques, a print shop, paving and concrete contractors, a 修理厂, 汽修厂, 维修厂 or 修车厂, a
+厂家直销, a 厂房出租, a 服装店) and five restaurants and bars named for a sawmill or a factory keep their path and kind. Of the
+744 kinds at 12 cities (17,856 plans) none changes; of the 744 kinds' codes one changes ("The foreign manufacturer's
+device listing and US agent", already on the plant's path, is now a manufacturer on its forms); of the 6,241 generated
+lines 154 change, each an "X factory" already on the plant's path whose forms now say Manufacturing; of the 26,784 first
+lines 33 change, all "Packaged snack manufacturer": 30 now start an account at eight places (none did), and three in
+Toronto, ON, a place no first line reads yet, keep their words as the name, as every other kind's do there. Tested: the
+18 suites, `test:lessons` (six new properties and one case in an old one; 158 of their 301 cases fail before the fix),
+the prevention cases (22) and the jurisdiction sweep. Noted, not fixed: an English line that names a meal or a pastime
+and "factory" ("Breakfast factory", "Crab factory", "Comedy factory") takes the plant's path, as it did; a "Furniture
+manufacturer" stays a furniture store on its forms (the plan reads it as a brand that may contract its production); a
+Foundry alone and a paper mill take no plant's path.
+
 ### 2026-12-10: a factory in any language takes the plant's path and its first line starts an account, and a factory outlet is a store
 
 Run for 78 names of a factory in the languages Placetta speaks, in Los Angeles, Houston and Atlanta: 76 got none of the

@@ -8582,6 +8582,37 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: a factory's EIN form said Retail, a furniture factory was a furniture store, and a "Machine shop" or a 服装厂 was no plant
+
+**What happened.** The plan took a factory's path (air and stormwater permits), but its forms called it a store. Line 16
+of the IRS's SS-4, the business's principal activity, said Retail for a "Clothing factory", a "Plastics manufacturer", a
+Fábrica de ropa, a Möbelfabrik, a Швейная фабрика or a 服装工厂, and a "Furniture factory", a 家具工場 or a 家具工廠 went
+on as a furniture store, NAICS 449110 (Furniture Retailers): all 81 factories and plants tried, in English, Chinese
+and the other languages Placetta speaks, said Retail. And a plant named for what it does took no plant's path at all: a "Machine shop", a "Metal fabrication shop", an
+"Iron foundry", a "Sawmill", a "Textile mill", a "Printing plant", a "Concrete plant", a 服装厂, a 鞋厂 or a 五金厂 in Los
+Angeles got neither South Coast AQMD's permit to operate nor California's industrial stormwater permit (39 of 39), and
+26 of 55 first lines ("Plastics manufacturer in Los Angeles, CA", "Sawmill in Los Angeles, CA") started no account.
+
+**Why.** The form's kind (`kindOf`, src/plan/prefill.ts) was read from a table of stores, and a factory's words matched
+none, so it fell to a retail store; a furniture factory matched the furniture store's row. The plan's own reading of the
+same line (`segmentOf`, `sectorNeeds`) was never asked. The plant words were "factory", "manufacturer" and 工厂, and a
+Chinese factory is most often named by what it makes and 厂 alone (服装厂, 鞋厂), an English one by its trade (a machine
+shop, a sawmill, a foundry).
+
+**The fix.** A factory that makes no food is a manufacturer on its forms whenever the plan takes the plant's path for it
+(`plantKind`): line 16 says Manufacturing, with a NAICS code only where the line says which industry (a machine shop is
+332710, a sawmill 321113, as 87 FR 69060 titles them). `PLANT_WORDS` (src/forms/sectors.ts) holds the plants named for
+what they do, in English and Chinese, read by the plan, its path and the first line, which also reads any line the plan
+reads as a manufacturer.
+
+**Rules.**
+- What a form says a business is comes from the plan's reading of it, not from a second table: when the plan takes a
+  path (a plant's, a food plant's, a trade's), the forms' kind is that path's kind.
+- A plant's trade word is also a shop's, a church's or an old mill's new name: a sewing, espresso or slot machine shop
+  sells machines, a machine shop supply sells tools, a Foundry alone is a church or a bar as often as a plant, a Cotton
+  Mill Antiques or Sawmill Lofts lives in an old mill, a 修理厂 repairs cars. Read the trade word with what it makes, and
+  keep these in the controls.
+
 ## 2026-12-10: a Fábrica de muebles, a Möbelfabrik or a 가구 공장 got no air or stormwater permit, and a "Factory outlet" got both
 
 **What happened.** A factory takes the plant's path: South Coast AQMD's permit to operate and California's industrial
