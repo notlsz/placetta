@@ -11447,3 +11447,23 @@ and short capitalised strings. A site script that wrote its words the app's way 
 included. A new way of writing a pair needs its reader in the catalog and a line in `test:locale` that names one string
 written that way. A slotted line that is mostly slots ("{0} for {1} {2}") stays out, since in the browser it would match
 unrelated sentences.
+## 2026-12-10: an agency's own form could take a bare SSN in a box named "OwnerSSN1" or printed "Soc. Sec. No."
+
+**What happened.** Found by the bug hunt the hour after get_official_form shipped (14ed2b2e1). It hands fill_document
+the agencies' own PDFs (51 of 64 fillable, most of them state tax and employer registrations that ask each owner's
+SSN), and promises the SSN box stays for the signer. The guard (`secretNumber`, src/guard.ts) refuses a dashed SSN on
+any line, but a bare nine digits only on a line it reads as asking for one, and it read that line as "SSN", "Social
+Security", "ITIN" or "taxpayer identification number" between word breaks, in English and Simplified Chinese. A box
+named "OwnerSSN1", "SSN1", "Owner1_SSN" or "ITIN1", or printed "Soc. Sec. No.", "SS#", "S.S.N.", "Social Sec. #",
+"SocSecNo", "Individual Taxpayer Identification No.", "Número de Seguro Social" or 社會安全號碼, took the number.
+
+**Why.** The words were written for Placetta's own form maps, whose labels Placetta writes; the new tool fills labels
+each agency writes. The same mistake as the other 2026-12-09 and 12-10 finds: a word list that guards something, read
+in the words it was written for.
+
+**The guard.** `test:lessons`: "a bare SSN is refused however a form names or prints its box" and "nine digits on a
+line that asks no SSN are not one" (ASSN, Assn., Session, Association, Social media, Second, FEIN stay written).
+
+**Rule.** A check that keeps a secret off a form reads the line the way forms write it: inside a box's name (capitals
+inside camel case and after digits or underscores), abbreviated with or without dots, and in the languages forms come
+in. Probe it with the labels of the forms the new path reaches, not the labels of the test's form.

@@ -13,7 +13,16 @@ import { instruction } from "../supabase/functions/_shared/injection.ts";
 /** "123-45-6789" or "123 45 6789" anywhere; a bare 9-digit number only on a line that asks for an SSN or ITIN (a bare
  *  9-digit EIN or state file number is fine on other lines). Masked numbers ("•••-••-6789") are not the number. */
 const SSN_SHAPE = /(^|[^\d-])\d{3}([- ])\d{2}\2\d{4}(?![\d-])/;
-const SSN_LINE = /\b(ssn|social security|itin|taxpayer identification number)\b|社会安全号|社安号/i;
+/* Found 2026-12-10 (bug hunt): get_official_form hands fill_document the agencies' own PDFs, whose boxes are named and
+   printed the way each agency writes them, and the line was read only as "SSN", "Social Security", "ITIN" or "taxpayer
+   identification number" in English and Simplified Chinese, between word breaks. So a bare SSN went into a box named
+   "OwnerSSN1", "SSN1" or "ITIN1", or printed "Soc. Sec. No.", "SS#", "S.S.N.", "SocSecNo", "Individual Taxpayer
+   Identification No.", "Número de Seguro Social" or 社會安全號碼. The capital SSN and ITIN are read inside a box's name
+   too (not inside "ASSN" or "POSITINO"); the words in any spacing and in Spanish, French and Traditional Chinese. */
+const SSN_LINE_ANY_CASE = /\b(ssn|social security|itin)\b/i;
+const SSN_LINE = /(^|[^A-Z])(SSN|ITIN)([^A-Z]|$)|(^|[^A-Za-z])ssn([^a-z]|$)|\bS\.?\s?S\.?\s?(N\b\.?|#|No\b\.?|Number)/;
+const SSN_WORDS = /soc(ial)?[\s._-]*sec(?!t|o|r|ond)|taxpayer[\s._-]*identification[\s._-]*(number|no\b|#)|seguro[\s._-]*social|s[ée]curit[ée][\s._-]*sociale|identificaci[óo]n[\s._-]*personal[\s._-]*del[\s._-]*contribuyente|社会安全号|社安号|社會安全號|社安號|社會保障號|社会保障号/i;
+const ssnLine = (label: string) => SSN_LINE_ANY_CASE.test(label) || SSN_LINE.test(label) || SSN_WORDS.test(label);
 const EIN_SHAPE = /^\s*\d{2}-\d{7}\s*$/;
 export function secretNumber(label: string, value: string): boolean {
   const v = String(value ?? "");
@@ -21,7 +30,7 @@ export function secretNumber(label: string, value: string): boolean {
   if (SSN_SHAPE.test(v)) return true;
   // a line that takes an SSN, ITIN or EIN: an EIN written 12-3456789 is fine; any other 9 digits may be an SSN
   // (nine digits in one run: a street number and a ZIP on a "name, SSN, address" line add up to nine too)
-  return SSN_LINE.test(label) && !EIN_SHAPE.test(v) && /^\D*(\d\D*){9}$/.test(v) && /(^|\D)\d{3}[\s.-]?\d{2}[\s.-]?\d{4}(\D|$)|(^|\D)\d{9}(\D|$)/.test(v);
+  return ssnLine(label) && !EIN_SHAPE.test(v) && /^\D*(\d\D*){9}$/.test(v) && /(^|\D)\d{3}[\s.-]?\d{2}[\s.-]?\d{4}(\D|$)|(^|\D)\d{9}(\D|$)/.test(v);
 }
 /* What a replay of Odelia's work may show (src/replay.ts): never a Social Security number or ITIN, a card or bank
    account number, a password or an access key. Everything a replay writes goes through these two. */
