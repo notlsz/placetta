@@ -172,7 +172,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "dal-food-permit", form: "Food Establishment Permit Application (CCS-FRM-424)", title: B("Food establishment permit", "食品经营场所许可证"),
-    agency: B("City of Dallas Code Compliance, Consumer Health", "达拉斯市法规执行局消费者健康处"), level: "city", where: "DAL", segments: [R], needs: { food: true }, method: "in_person", order: 76,
+    agency: B("City of Dallas Code Compliance, Consumer Health", "达拉斯市法规执行局消费者健康处"), level: "city", where: "DAL", segments: [R, T], needs: { food: true }, method: "in_person", order: 76,
     how: B("File CCS-FRM-424 with photo ID, the Texas sales tax permit and the fee, then book the health inspection. A registered food manager must be on site.", "携 CCS-FRM-424 表、带照片身份证件、德州销售税许可证和费用办理，然后预约卫生检查。现场须有一名注册食品经理。"),
     url: "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx",
     pdf: "https://dallascityhall.com/departments/codecompliance/legacy-website/ApplyforaPermit/Documents/CCS-FRM-424%20Food%20Establishment%20Applcation.pdf",
@@ -218,7 +218,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "aus-food-plan-review", form: "Food Enterprise Plan Review Application", title: B("Food establishment plan review", "食品经营场所图纸审查"),
-    agency: B("City of Austin Development Services, with Austin Public Health", "奥斯汀市开发服务局（会同奥斯汀公共卫生局）"), level: "city", where: "AUS", segments: [R], needs: { food: true, buildout: true }, method: "online", order: 66,
+    agency: B("City of Austin Development Services, with Austin Public Health", "奥斯汀市开发服务局（会同奥斯汀公共卫生局）"), level: "city", where: "AUS", segments: [R, T], needs: { food: true, buildout: true }, method: "online", order: 66,
     how: B("For new construction or a remodel: inside the City of Austin, apply online through Development Services; in unincorporated Travis County, through Austin Public Health's My Health Department portal.", "新建或改建适用：奥斯汀市内通过开发服务局在线申请；特拉维斯县非建制区通过奥斯汀公共卫生局 My Health Department 门户申请。"),
     url: "https://www.austintexas.gov/health/programs/fixed-food-establishments", info: "https://www.austintexas.gov/health/programs/fixed-food-establishments",
     pdf: "https://austin.widen.net/content/dwggogoqte/original/10125PR.pdf?download=true",
@@ -269,7 +269,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "aus-food-preopening", form: "Pre-Opening Inspection Application", title: B("Pre-opening health inspection", "开业前卫生检查"),
-    agency: B("Austin Public Health, Environmental Health Services", "奥斯汀公共卫生局环境卫生服务处"), level: "city", where: "AUS", segments: [R], needs: { food: true }, method: "portal", order: 74,
+    agency: B("Austin Public Health, Environmental Health Services", "奥斯汀公共卫生局环境卫生服务处"), level: "city", where: "AUS", segments: [R, T], needs: { food: true }, method: "portal", order: 74,
     how: B("Part of the fixed food establishment program (restaurants, convenience stores, food manufacturers). Apply on the My Health Department portal (Retail and Wholesale Food Applications, Pre-Opening Inspection), in person at 1520 Rutherford Ln, or by mail. Needed for a new place, a remodel or a change of owner; the place must pass before the permit is issued.", "属于固定食品场所项目（餐厅、便利店、食品生产商）。通过 My Health Department 门户（零售与批发食品申请 → 开业前检查）申请，或到 Rutherford Ln 1520 号现场办理，或邮寄。新场所、改建或变更业主时需要；通过后才会发放许可证。"),
     url: "https://www.austintexas.gov/health/programs/fixed-food-establishments", info: "https://www.austintexas.gov/health/programs/fixed-food-establishments",
     pdf: "https://austin.widen.net/content/lzcrvwjzpn/original/Food-Pre-Opening-Revise.pdf?download=true",
@@ -277,7 +277,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "aus-food-permit", form: "Food Enterprise Operational Permit Application", title: B("Food enterprise permit (fixed food establishment)", "食品企业许可证（固定食品场所）"),
-    agency: B("Austin Public Health, Environmental Health Services", "奥斯汀公共卫生局环境卫生服务处"), level: "city", where: "AUS", segments: [R], needs: { food: true }, method: "portal", order: 76,
+    agency: B("Austin Public Health, Environmental Health Services", "奥斯汀公共卫生局环境卫生服务处"), level: "city", where: "AUS", segments: [R, T], needs: { food: true }, method: "portal", order: 76,
     how: B("Issued after the pre-opening inspection passes. Apply on the My Health Department portal (Food Enterprise, Operational Permit Application) or in person at 1520 Rutherford Ln; the form says mailed applications are not accepted. A certified food manager must be on site whenever the place is open.", "开业前检查通过后发放。通过 My Health Department 门户（食品企业 → 营业许可申请）或到 Rutherford Ln 1520 号现场申请；表格注明不接受邮寄申请。营业期间须始终有一名注册食品经理在场。"),
     url: "https://www.austintexas.gov/health/programs/fixed-food-establishments", info: "https://www.austintexas.gov/health/permit-fee-schedule",
     fee: null, feeNote: B("$309 to $927 a year in the City of Austin, by risk level and annual food sales.", "奥斯汀市内每年 309 至 927 美元，按风险等级和年食品销售额计算。"),
@@ -335,7 +335,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "sat-food", form: "Food Establishment License", title: B("Food establishment license", "食品经营场所执照"),
-    agency: B("San Antonio Metropolitan Health District (Metro Health)", "圣安东尼奥大都会卫生区（Metro Health）"), level: "city", where: "SAT", segments: [R], needs: { food: true }, method: "in_person", order: 76,
+    agency: B("San Antonio Metropolitan Health District (Metro Health)", "圣安东尼奥大都会卫生区（Metro Health）"), level: "city", where: "SAT", segments: [R, T], needs: { food: true }, method: "in_person", order: 76,
     how: B("Once the space is zoned for the use and the Certificate of Occupancy requirements are complete, buy the license at the Development and Business Services Center, 1901 S. Alamo.", "场所分区允许该用途且完成占用证要求后，到南阿拉莫街 1901 号开发与商业服务中心购买执照。"),
     url: "https://www.sanantonio.gov/Health/FoodLicensing/FAQs", info: "https://www.sanantonio.gov/Health/FoodLicensing",
     fee: null, checked: "page", fields: [],
@@ -379,7 +379,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "sdc-plan-check", form: "Food facility plan check", title: B("Food facility plan check", "食品设施图纸审查"),
-    agency: B("County of San Diego Department of Environmental Health and Quality", "圣地亚哥县环境卫生与质量局"), level: "county", where: "SDG", segments: [R], needs: { food: true, buildout: true }, method: "in_person", order: 60,
+    agency: B("County of San Diego Department of Environmental Health and Quality", "圣地亚哥县环境卫生与质量局"), level: "county", where: "SDG", segments: [R, T], needs: { food: true, buildout: true }, method: "in_person", order: 60,
     how: B("Submit at least three sets of plans with the application and fee to a DEHQ office; plans are approved before the building permit is issued.", "向县环境卫生与质量局（DEHQ）办公室提交至少三套图纸及申请表和费用；图纸须在签发建筑许可前获批。"),
     url: "https://www.sandiegocounty.gov/content/sdc/deh/fhd/food/food_faq.html", info: "https://www.sandiegocounty.gov/content/dam/sdc/deh/fhd/food/pdf/publications_plancheckreference.pdf",
     fee: null, feeNote: B("Based on the size of the establishment.", "按场所面积计算。"),
@@ -388,7 +388,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "sdc-health-permit", form: "Public Health Permit (retail food facility)", title: B("Public health permit (food facility)", "公共卫生许可证（食品设施）"),
-    agency: B("County of San Diego Department of Environmental Health and Quality", "圣地亚哥县环境卫生与质量局"), level: "county", where: "SDG", segments: [R], needs: { food: true }, method: "in_person", order: 76,
+    agency: B("County of San Diego Department of Environmental Health and Quality", "圣地亚哥县环境卫生与质量局"), level: "county", where: "SDG", segments: [R, T], needs: { food: true }, method: "in_person", order: 76,
     how: B("Required by law for every retail food facility in San Diego County.", "依法要求，圣地亚哥县所有零售食品设施都须取得。"),
     url: "https://www.sandiegocounty.gov/content/sdc/deh/fhd/food/food_faq.html", info: "https://www.sandiegocounty.gov/content/dam/sdc/deh/fhd/food/pdf/publications_newbusiness664.pdf",
     fee: null, feeNote: B("Based on the size and type of the business.", "按业务规模和类型计算。"), checked: "page", fields: [],
@@ -407,7 +407,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "oc-plan-check", form: "Food facility plan check", title: B("Food facility plan check", "食品设施图纸审查"),
-    agency: B("Orange County Health Care Agency, Environmental Health", "橙县卫生保健局环境卫生处"), level: "county", where: "IRV", segments: [R], needs: { food: true, buildout: true }, method: "online", order: 60,
+    agency: B("Orange County Health Care Agency, Environmental Health", "橙县卫生保健局环境卫生处"), level: "county", where: "IRV", segments: [R, T], needs: { food: true, buildout: true }, method: "online", order: 60,
     how: B("Submit the plan check online with three sets of plans and specifications before construction; the fee is set at conditional approval.", "施工前在线提交图纸审查申请及三套图纸和规格说明；费用在有条件批准时核定。"),
     url: "https://www.ochealthinfo.com/services-programs/environmental-health/plan-check", info: "https://www.ochealthinfo.com/services-programs/environmental-health/plan-check",
     fee: null, takes: B("The initial plan review usually takes 20 working days.", "首次图纸审查通常需要 20 个工作日。"), takesSource: SRC12("https://ochealthinfo.com/about-hca/public-health-services/environmental-health-division/food/food-facility-health-permit"),
@@ -415,7 +415,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "oc-health-permit", form: "Food Facility Health Permit application", title: B("Food facility health permit", "食品设施卫生许可证"),
-    agency: B("Orange County Health Care Agency, Environmental Health", "橙县卫生保健局环境卫生处"), level: "county", where: "IRV", segments: [R], needs: { food: true }, method: "pdf_mail", order: 76,
+    agency: B("Orange County Health Care Agency, Environmental Health", "橙县卫生保健局环境卫生处"), level: "county", where: "IRV", segments: [R, T], needs: { food: true }, method: "pdf_mail", order: 76,
     how: B("Every food facility that stores, prepares, packages, serves or vends food needs a valid health permit; book inspections 5 working days ahead.", "储存、加工、包装、供应或售卖食品的设施都须持有有效卫生许可证；检查须提前 5 个工作日预约。"),
     url: "https://ochealthinfo.com/sites/healthcare/files/2023-04/Food%20Health%20Permit%20Application%20W.pdf", info: "https://ochealthinfo.com/about-hca/public-health-services/environmental-health-division/food/food-facility-health-permit",
     fee: null, renews: B("Every year, by the date printed on the permit.", "每年续期，日期以许可证所印为准。"),
@@ -479,14 +479,14 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "ftw-plan-review", form: "Food establishment plan review", title: B("Food establishment plan review", "食品经营场所图纸审查"),
-    agency: B("City of Fort Worth Consumer Health", "沃斯堡市消费者健康处"), level: "city", where: "FTW", segments: [R], needs: { food: true, buildout: true }, method: "in_person", order: 60,
+    agency: B("City of Fort Worth Consumer Health", "沃斯堡市消费者健康处"), level: "city", where: "FTW", segments: [R, T], needs: { food: true, buildout: true }, method: "in_person", order: 60,
     how: B("Needed before a food establishment is built, extensively remodeled or converted; fees are paid before the review starts.", "食品经营场所新建、大规模改建或改造前须先审查图纸；须先缴费才开始审查。"),
     url: "https://www.fortworthtexas.gov/departments/environmental-services/consumer-health/plan-review", info: "https://www.fortworthtexas.gov/departments/environmental-services/consumer-health/plan-review",
     fee: null, feeNote: B("$175 to $525, by square footage, per the city's fee schedule.", "按面积计算，175 至 525 美元（依市收费表）。"), checked: "page", fields: [],
   },
   {
     id: "ftw-food-permit", form: "Food establishment permit", title: B("Food establishment permit", "食品经营场所许可证"),
-    agency: B("City of Fort Worth Consumer Health", "沃斯堡市消费者健康处"), level: "city", where: "FTW", segments: [R], needs: { food: true }, method: "in_person", order: 76,
+    agency: B("City of Fort Worth Consumer Health", "沃斯堡市消费者健康处"), level: "city", where: "FTW", segments: [R, T], needs: { food: true }, method: "in_person", order: 76,
     how: B("Issued by Consumer Health after the Certificate of Occupancy and a permit inspection, before any food preparation starts.", "取得占用证并通过许可检查后，由消费者健康处在开始食品加工前签发。"),
     url: "https://www.fortworthtexas.gov/departments/environmental-services/consumer-health/plan-review", info: "https://www.fortworthtexas.gov/files/assets/public/v/2/environmental-services/health/documents/fw-food-ordinance-chpt-16.pdf",
     fee: null, feeNote: B("Three tiers from $258 to $773 in the city's fee schedule.", "依市收费表分三档，258 至 773 美元。"),
@@ -534,14 +534,14 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "mc-plan-review", form: "Plan Review Application (food establishment)", title: B("Food establishment plan review", "食品经营场所图纸审查"),
-    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R], needs: { food: true, buildout: true }, method: "online", order: 60,
+    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R, T], needs: { food: true, buildout: true }, method: "online", order: 60,
     how: B("Apply in the county Permit Center with the supporting documents before construction starts; the county advises applying 6 to 8 weeks ahead.", "开工前在县许可中心提交申请及证明文件；县政府建议提前 6 至 8 周申请。"),
     url: "https://maricopacountyaz-energovweb.tylerhost.net/apps/selfservice#/home", info: "https://www.maricopa.gov/3973/PermanentFixed-Businesses",
     fee: null, feeNote: B("$728 or $885 for eating and drinking places by seating, $919 for other food establishments.", "餐饮场所按座位数为 728 或 885 美元，其他食品场所为 919 美元。"), checked: "page", fields: [],
   },
   {
     id: "mc-food-permit", form: "Food Establishment Permit", title: B("Food establishment permit", "食品经营场所许可证"),
-    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R], needs: { food: true }, method: "online", order: 76,
+    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R, T], needs: { food: true }, method: "online", order: 76,
     how: B("Apply in the county Permit Center; after the final inspection, pay the annual permit fee to receive the permit and open.", "在县许可中心申请；最终检查后缴纳年度许可费即可领证开业。"),
     url: "https://maricopacountyaz-energovweb.tylerhost.net/apps/selfservice#/home", info: "https://www.maricopa.gov/4996/New-Application-Guidance",
     fee: null, feeNote: B("$373 to $411 a year depending on the class.", "按类别每年 373 至 411 美元。"),

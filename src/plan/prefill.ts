@@ -15,11 +15,12 @@ import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
 import { countyOf, stateCode } from "../counties";
 import { addressProblems } from "../forms/addressCheck";
-import { BAKES, SOFT_BAR, SWEETS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
+import { BAKES, CANDY_STORES, CONVENIENCE_STORES, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, PRODUCE_STORES, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
 import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { FURNITURE } from "../forms/furniture";
+import { unaccent } from "../forms/world";
 import { smokes } from "../forms/sectors";
 import { tradesOf, type TradeKey } from "../forms/trades";
 import { DRINKS, MEALS } from "./line";
@@ -55,7 +56,8 @@ const CJK = /[㐀-鿿豈-﫿]/;
 
 /* --------------------------------------------------------------- the kind of business */
 
-type Kind = { key: string; activity: string; sells: string; naics?: [string, string]; irs: string; food: boolean; prepares: boolean; tobacco?: boolean };
+/** store: a shop that sells food to take home, a food kind on a shop's plan (a grocery, a butcher, a candy store) */
+type Kind = { key: string; activity: string; sells: string; naics?: [string, string]; irs: string; food: boolean; prepares: boolean; tobacco?: boolean; store?: boolean };
 /** What it is, in the words an official form wants (in English, whatever language the line was typed in). */
 const KINDS: [RegExp, Kind][] = [
   // furniture first: a "coffee table" or "bar stool" brand isn't a food business (src/forms/furniture.ts)
@@ -65,8 +67,11 @@ const KINDS: [RegExp, Kind][] = [
   // truck went on the forms as a retail store and a taco truck as a full-service restaurant. First of the food rows, so
   // a coffee cart, an ice cream truck or a shaved ice truck is one too (until 2026-12-09 each was a snack bar, 722515)
   [MOBILE, { key: "mobile", activity: "Mobile food service", sells: "Prepared meals and snacks", naics: ["722330", "Mobile Food Services"], irs: "Accommodation & food service", food: true, prepares: true }],
-  [/milk ?tea|bubble tea|boba|tea (shop|house|bar)|奶茶|茶饮|珍珠|茶/i, { key: "tea", activity: "Milk tea shop", sells: "Milk tea and other tea drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
-  [/coffee|caf[eé]|espresso|咖啡/i, { key: "coffee", activity: "Coffee shop", sells: "Coffee and espresso drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  // and the tea houses and cafés named in the other languages Placetta speaks (WORLD_TEAS, WORLD_CAFES, src/forms/registry.ts).
+  // A 喫茶店 is a coffee shop and a 茶餐厅 a Hong Kong diner (the restaurant row): until 2026-12-10 both went on the forms
+  // as a milk tea shop, and a tea room, a teahouse or an afternoon tea as a retail store with no NAICS code
+  [new RegExp(`milk ?tea|bubble tea|boba|tea ?(?:shop|store|house|bar|room|garden|parlou?r|salon)s?|(?:afternoon|high) tea|奶茶|茶饮|珍珠|(?<![喫吃])茶(?!餐)|${WORLD_TEAS}`, "i"), { key: "tea", activity: "Milk tea shop", sells: "Milk tea and other tea drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  [new RegExp(`coffee|caf[eé]|espresso|咖啡|${WORLD_CAFES}`, "i"), { key: "coffee", activity: "Coffee shop", sells: "Coffee and espresso drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
   // a juice, kava or mocktail bar pours no alcohol: NAICS 722515, "Snack and Nonalcoholic Beverage Bars" (until 2026-12-09
   // a kava bar or a sober bar went on the forms as a drinking place selling alcoholic drinks)
   [new RegExp(String.raw`\b(?:${SOFT_BAR})\s+bars?\b`, "i"), { key: "drinks", activity: "Nonalcoholic beverage bar", sells: "Nonalcoholic drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
@@ -82,7 +87,21 @@ const KINDS: [RegExp, Kind][] = [
   [DRINKS, { key: "bar", activity: "Bar", sells: "Alcoholic drinks", naics: ["722410", "Drinking Places (Alcoholic Beverages)"], irs: "Accommodation & food service", food: true, prepares: true }],
   // a market, not "marketing", a "marketplace" or "market research" (until 2026-12-09 a marketing agency went on Texas's,
   // New York's, Illinois's and Florida's registrations with a supermarket's NAICS code, 445110, selling "Groceries")
-  [/grocery|supermarket|minimarket|(?<!\bflea )\bmarkets?\b(?!\s+research)|超市|生鲜/i, { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, prepares: false }],
+  [new RegExp(`grocery|groceries|supermarket|minimarket|超市|生鲜|${GROCERY_STORES}`, "i"), { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, store: true, prepares: false }],
+  // a store for one kind of food, by the NAICS code the 2022 manual gives it (445230 to 445298, 445131), and a tortillería,
+  // which makes what it sells (311830); until 2026-12-10 each went on the forms as a retail store with no code
+  [new RegExp(MEAT_STORES, "i"), { key: "meat", activity: "Meat market", sells: "Meat", naics: ["445240", "Meat Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(FISH_STORES, "i"), { key: "fish", activity: "Fish market", sells: "Fish and seafood", naics: ["445250", "Fish and Seafood Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(PRODUCE_STORES, "i"), { key: "produce", activity: "Produce market", sells: "Fruits and vegetables", naics: ["445230", "Fruit and Vegetable Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(CANDY_STORES, "i"), { key: "candy", activity: "Candy store", sells: "Candy and chocolate", naics: ["445292", "Confectionery and Nut Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(SPECIALTY_STORES, "i"), { key: "specialtyfood", activity: "Specialty food store", sells: "Specialty foods", naics: ["445298", "All Other Specialty Food Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(CONVENIENCE_STORES, "i"), { key: "convenience", activity: "Convenience store", sells: "Groceries and snacks", naics: ["445131", "Convenience Retailers"], irs: "Retail", food: true, store: true, prepares: false }],
+  [new RegExp(TORTILLA_STORES, "i"), { key: "tortilla", activity: "Tortillería", sells: "Tortillas", naics: ["311830", "Tortilla Manufacturing"], irs: "Manufacturing", food: true, store: true, prepares: true }],
+  // a store that sells beer, wine or spirits to take home (LIQUOR_STORES): NAICS 445320. After the food stores, so a
+  // grocery or a convenience store that also sells beer stays one; until 2026-12-10 a liquor store went on the forms as a
+  // retail store with no code. A non-alcoholic or alcohol-free one sells none, as sellsAlcohol reads it (src/plan/preview.ts)
+  [new RegExp(`^(?![\\s\\S]*(?:\\b(?:no|without|non-?)\\s*(?:alcohol|beer|wine|liquor)|alcohol-free))[\\s\\S]*(?:${LIQUOR_STORES})`, "i"), { key: "liquor", activity: "Liquor store", sells: "Beer, wine and spirits", naics: ["445320", "Beer, Wine, and Liquor Retailers"], irs: "Retail", food: false, prepares: false }],
+  [new RegExp(MARKET_WORDS, "i"), { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, store: true, prepares: false }],
   [/warehouse|3pl|fulfil|仓库|物流/i, { key: "warehouse", activity: "Warehouse", sells: "Warehousing and storage", naics: ["493110", "General Warehousing and Storage"], irs: "Transportation & warehousing", food: false, prepares: false }],
   [/import|e-?commerce|online|amazon|进口|电商|跨境/i, { key: "seller", activity: "Online seller", sells: "Consumer goods", irs: "Retail", food: false, prepares: false }],
 ];
@@ -251,7 +270,7 @@ export function kindOf(line: string): Kind {
   // a service firm is the service it sells, not the clients it names ("Restaurant consulting", "Furniture store consulting":
   // ownWords), and a service takes the place of a plain shop or an online seller as a trade does ("Online tutoring")
   // (and where it is no service, as written: a "Furniture app" still sells furniture)
-  const svc = serviceKind(what), on = (t: string) => KINDS.find(([re, x]) => re.test(t) && (food || !x.food || x.key === "grocery") && !(product && MEAL_KEYS.has(x.key)))?.[1];
+  const svc = serviceKind(what), on = (t: string) => KINDS.find(([re, x]) => (re.test(t) || re.test(unaccent(t))) && (food || !x.food || x.store) && !(product && MEAL_KEYS.has(x.key)))?.[1];
   const listed = on(ownWords(what)) ?? (svc ? undefined : on(what));
   const k0 = trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
     : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL;
@@ -406,13 +425,16 @@ function line(f: FormField, c: Ctx): Answer {
     const o = want && f.options.find(x => want.test(x));
     return o ? { v: o } : null;
   }
+  if (/business type|type of food establishment|establishment type/.test(l) && f.options) {
+    // a food store's own box where the form has one: Dallas's "Grocery", Austin's "Supermarket" and "Convenience Store".
+    // Read before the food types: a list of boxes takes one of its own, never what the place sells (Dallas's "Type of
+    // Food Establishment" read as food types until 2026-12-10, and its box stayed empty for a restaurant too)
+    const o = f.options.find(x => (c.kind.food && /^food facility$/i.test(x)) || (c.kind.key === "bakery" && /^bakery$/i.test(x)) || (c.kind.key === "restaurant" && /^restaurant$/i.test(x)) || (c.kind.key === "grocery" && /^(grocery|supermarket)$/i.test(x)) || (c.kind.key === "convenience" && /^convenience store$/i.test(x)));
+    return o ? { v: o } : null;
+  }
   if (/food types|types? of food/.test(l)) return c.kind.food ? { v: c.kind.sells } : null;
   if (/principal line of merchandise|products (to be )?sold|products\/services|what you sell/.test(l)) return { v: c.kind.sells };
   if (/business activities|brief business description|type of business|intended use|usage of the building|proposed use/.test(l)) return { v: c.kind.activity };
-  if (/business type|type of food establishment|establishment type/.test(l) && f.options) {
-    const o = f.options.find(x => (c.kind.food && /^food facility$/i.test(x)) || (c.kind.key === "bakery" && /^bakery$/i.test(x)) || (c.kind.key === "restaurant" && /^restaurant$/i.test(x)) || (c.kind.key === "grocery" && /^grocery$/i.test(x)));
-    return o ? { v: o } : null;
-  }
   // the kind of company, from the legal name's own ending (LLC, Inc.)
   if (/type of entity|entity type|ownership type|type of ownership|org(anization)? type|type of company|^legal entity$|taxpayer type/.test(l)) {
     if (!c.llc && !c.corp) return null;
