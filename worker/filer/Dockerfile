@@ -3,6 +3,7 @@ FROM mcr.microsoft.com/playwright:v1.56.0-noble
 WORKDIR /app
 # Every file outside worker/filer the worker's code imports (test/docker.test.ts checks this list against the imports)
 COPY src/renewal.ts src/renewal.ts
+COPY src/fieldMask.ts src/fieldMask.ts
 COPY supabase/functions/_shared/agent_inbox.ts supabase/functions/_shared/agent_inbox.ts
 COPY supabase/functions/_shared/ai_cost.ts supabase/functions/_shared/ai_cost.ts
 COPY supabase/functions/_shared/cache_rates.ts supabase/functions/_shared/cache_rates.ts

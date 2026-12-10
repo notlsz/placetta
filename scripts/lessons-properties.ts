@@ -786,6 +786,15 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       ...["Do you have employees working in California?", "Is the business located in a city?", "Employees in the US", "Opening in (month)", "Sign in name", "Business type", "Started in (MM/YYYY)", "Operates in more than one county?", "Food handler cards in hand"].map(l => [l, "Yes", "Yes"] as const),
       ...["SSN", "Social Security Number", "EIN", "FEIN", "ITIN", "Tax ID", "Bank account number", "Routing number", "Card number", "License number"].map(l => [l, "12-3456789", "•••6789"] as const),
     ], ([label, value, want]) => masked(label, value) === want || `${label}: ${masked(label, value)}`);
+    // Dec 10 (bug hunt): the card's secret labels were English only, so an agency form's own label ("Soc. Sec. No.",
+    // "SS#", "Passport No.", "DL#", "Acct #") or one in another language (社會安全號碼, "Número de cuenta", 여권 번호) showed
+    // the whole number; the worker's log (worker/filer test "the live log hides only what a secret line holds") reads
+    // the same test.
+    forEvery("filing card: an identifying number's line in any language or agency's wording shows only its last four", [
+      "Soc. Sec. No.", "SS#", "S.S.N.", "OwnerSSN1", "Passport number", "Passport No.", "Driver's License No.", "Drivers licence number", "DL#", "Acct #", "IBAN", "ID number", "Taxpayer Identification Number", "Employer Identification Number",
+      "Número de Seguro Social", "Número de cuenta", "Número de ruta", "Pasaporte", "Licencia de conducir", "Numéro de passeport", "Numéro de compte", "Reisepassnummer", "Kontonummer", "Führerscheinnummer", "Số tài khoản", "Số hộ chiếu",
+      "社會安全號碼", "社会安全号码", "身份证号码", "身分證字號", "护照号码", "護照號碼", "驾照号码", "銀行帳戶號碼", "银行账号", "卡号", "주민등록번호", "여권 번호", "계좌번호", "パスポート番号", "口座番号", "Номер паспорта",
+    ], l => masked(l, "E12345678") === "•••5678" || `${l}: ${masked(l, "E12345678")}`);
     // Dec 5: Los Angeles County's health permit went from "Every year." to "Every year by June 30." with the county's
     // sentence, and its Chinese line ("每年 6 月 30 日前。") read as no date at all: only the English form of a yearly
     // date was known. A yearly date reads the same in both languages, for every day of the year.

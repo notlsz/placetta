@@ -11577,3 +11577,15 @@ goes back to the specialist"; `file/logic_test.ts` and `file/moved_test.ts` hold
 
 **Rule.** When a new step gives a filing to the team, add its log kind wherever a filing's owner is decided later
 (`handBackDue`, `rerouteDue`, `reroute`, `lostRuns`), and test the next sweep, not only the first step.
+## 2026-12-10: the live log kept a fixed bug's old copy: "Yes" stored as "••••", passport numbers stored whole
+
+**What happened.** On Dec 5 the filing card stopped reading "in" as "EIN" (`src/fieldMask.ts`). The portal worker writes
+the log the card reads, with its own copy of the same words (`worker/filer/src/run.ts` `shown`), and that copy kept "e?in":
+every answer under a question with "in" in it ("Do you have employees working in California?") was stored as "••••", and
+the card can't undo a value stored masked. Both copies were English only, so a passport, driver's license or ID number,
+an agency's own "Soc. Sec. No.", "SS#" or "Acct #", and any label in another language (社會安全號碼, "Número de cuenta",
+여권 번호) were stored and shown whole.
+
+**Rules.** A test of what's secret lives in one place and every writer imports it: the worker's log reads
+`secretLabel` from `src/fieldMask.ts`. When a fix lands in one copy of a pattern, grep for the other copies (here
+`SECRET =`) before calling it fixed. A secret-label list covers the agencies' wordings and every language the forms use.

@@ -10,6 +10,7 @@ on:
     paths:
       - worker/filer/**
       - src/renewal.ts
+      - src/fieldMask.ts
       - supabase/functions/_shared/agent_inbox.ts
       - supabase/functions/_shared/ai_cost.ts
       - supabase/functions/_shared/asks.ts
