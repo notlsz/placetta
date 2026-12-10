@@ -90,7 +90,12 @@
     try { for (var i = localStorage.length - 1; i >= 0; i--) { var key = localStorage.key(i); if (key && key.indexOf("placetta-i18n:") === 0 && key !== DKEY(lang)) localStorage.removeItem(key); } } catch (e) { /* storage off */ }
     put(DKEY(lang), JSON.stringify({ t: dict }));
     paint(document.body);
+    told();
   }
+  // a page that draws words of its own from data (the Customers hero) draws them again when translations arrive or the
+  // language changes: "placetta:translated", once per burst
+  var toldAt = 0;
+  function told() { clearTimeout(toldAt); toldAt = setTimeout(function () { document.dispatchEvent(new CustomEvent("placetta:translated", { detail: { lang: lang } })); }, 120); }
   var asking = null, waitMs = 250, failures = 0;
   function ask() {
     if (asking || !missing.size || !lang) return;
@@ -131,6 +136,10 @@
     return null;
   }
 
+  /** Every English date inside a text, as the language writes it ("Updated {0} {1}, {2}" filled is still one date). */
+  var DATE_IN = /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.? (\d{1,2})(, (\d{4}))?\b|\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})\b/g;
+  var datesInside = function (t) { return t.replace(DATE_IN, function (m) { return dateIn(m) || m; }); };
+
   /** A text in the picked language, or null: its words found in the catalog and translated. A slot's value (a number, a
    *  date, a name) stays as it is, unless it's itself a catalog phrase ("Approved"), which is translated too. */
   function translate(s) {
@@ -149,12 +158,119 @@
       if (!dict[t.k]) { want(t.k); break; }
       var vals = {};
       t.order.forEach(function (slot, j) { vals[slot] = m[j + 1]; });
-      out = dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var ek = exact.get(norm(v)); return ek && dict[ek] ? dict[ek] : (dateIn(norm(v)) || v); });
+      out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var ek = exact.get(norm(v)); return ek && dict[ek] ? dict[ek] : (dateIn(norm(v)) || v); }));
       break;
     }
     cache.set(n, out);
     return out;
   }
+
+  /* ------------------------------ right to left ------------------------------ */
+  /* Arabic mirrors the whole page, the way it reads: every stylesheet on it (linked or inline, and any added later, as
+     the app's are) is mirrored by RTLCSS (vendor/rtlcss.js, loaded only then): left and right, margins, padding,
+     corners, shadows and transforms. The page stays hidden for that moment so it never shows half mirrored, and
+     English left on screen (a name, a file) keeps its own direction, so its punctuation stays where it was written. */
+  var mirrored = [], rtlOn = false, rtlLib = null, headWatch = null, ltrMarked = [];
+  var MIRROR_LIB = window.PLACETTA_RTLCSS || "/vendor/rtlcss.js";
+  function loadRtlLib() {
+    if (window.PlacettaRtlcss) return Promise.resolve();
+    return rtlLib || (rtlLib = new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = MIRROR_LIB; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }));
+  }
+  /** A stylesheet's addresses made absolute, so the mirrored copy (inline, on the page) still finds its fonts and images. */
+  function absolute(css, base) {
+    return css.replace(/url\(\s*(['"]?)(?!data:|https?:|blob:|#|\/\/)([^'")]+)\1\s*\)/g, function (all, q, u) { try { return "url(" + q + new URL(u, base).href + q + ")"; } catch (e) { return all; } })
+      .replace(/@import\s+(['"])(?!https?:|\/\/)([^'"]+)\1/g, function (all, q, u) { try { return "@import " + q + new URL(u, base).href + q; } catch (e) { return all; } });
+  }
+  var sheetCache = {};
+  function mirrorSheet(node) {
+    if (!rtlOn || node.__plRtl || node.hasAttribute("data-pl-rtl") || node.hasAttribute("data-no-rtl")) return Promise.resolve();
+    var isLink = node.tagName === "LINK";
+    if (isLink && (!/stylesheet/i.test(node.rel || "") || !node.href)) return Promise.resolve();
+    if (isLink && new URL(node.href, location.href).origin !== location.origin) return Promise.resolve();
+    node.__plRtl = true;
+    var text = isLink
+      ? (sheetCache[node.href] ? Promise.resolve(sheetCache[node.href]) : fetch(node.href, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { return (sheetCache[node.href] = t); }))
+      : Promise.resolve(node.textContent || "");
+    return text.then(function (css) {
+      if (!rtlOn || !css || !node.isConnected) { node.__plRtl = false; return; }
+      var out;
+      try { out = window.PlacettaRtlcss(isLink ? absolute(css, node.href) : css); } catch (e) { node.__plRtl = false; return; }
+      var st = document.createElement("style");
+      st.setAttribute("data-pl-rtl", "");
+      if (node.media && node.media !== "not all") st.media = node.media;
+      st.textContent = out;
+      node.parentNode.insertBefore(st, node.nextSibling);
+      var had = node.getAttribute("media");
+      node.setAttribute("media", "not all");      // the original stays in its place, switched off
+      mirrored.push([node, st, had]);
+    }).catch(function () { node.__plRtl = false; });
+  }
+  function mirrorAll() {
+    var all = document.querySelectorAll('link[rel~="stylesheet"], style');
+    var jobs = [];
+    for (var i = 0; i < all.length; i++) jobs.push(mirrorSheet(all[i]));
+    return Promise.all(jobs);
+  }
+  function rtlStart() {
+    if (rtlOn) return;
+    rtlOn = true;
+    root.classList.add("pl-rtl-wait");
+    var shown = function () { root.classList.remove("pl-rtl-wait"); };
+    setTimeout(shown, 2500);                       // never left hidden
+    loadRtlLib().then(mirrorAll).then(shown, shown);
+    headWatch = new MutationObserver(function (list) {
+      if (!window.PlacettaRtlcss) return;
+      list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && (n.tagName === "STYLE" || n.tagName === "LINK")) mirrorSheet(n); }); });
+    });
+    headWatch.observe(document.documentElement, { childList: true, subtree: true });
+  }
+  function rtlStop() {
+    if (!rtlOn) return;
+    rtlOn = false;
+    if (headWatch) { headWatch.disconnect(); headWatch = null; }
+    mirrored.forEach(function (x) { x[1].remove(); if (x[2] == null) x[0].removeAttribute("media"); else x[0].setAttribute("media", x[2]); x[0].__plRtl = false; });
+    mirrored = [];
+    ltrMarked.forEach(function (el) { if (el.getAttribute("dir") === "auto") el.removeAttribute("dir"); });
+    ltrMarked = [];
+    root.classList.remove("pl-rtl-wait");
+  }
+  /* English left on a right-to-left page: its element reads in its own direction (a name, "Good afternoon, Mei."). Only
+     an element whose words are all Latin and whose children are words, so no layout is turned around. */
+  var INLINE = { B: 1, I: 1, EM: 1, STRONG: 1, SPAN: 1, A: 1, SMALL: 1, CODE: 1, BR: 1, SUP: 1, SUB: 1, MARK: 1, U: 1, ABBR: 1, TIME: 1 };
+  var RTL_CHARS = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
+  function keepLtr(node) {
+    var el = node.parentElement;
+    if (!el || el.hasAttribute("dir") || el === document.body) return;
+    for (var i = 0; i < el.children.length; i++) if (!INLINE[el.children[i].tagName]) return;
+    var t = el.textContent || "";
+    if (!/[A-Za-z]{2}/.test(t) || RTL_CHARS.test(t)) return;
+    el.setAttribute("dir", "auto"); ltrMarked.push(el);
+  }
+
+  /* the picker's look, here so it's the same on every page that shows it (the landing's footer, every other page's) */
+  var BASE_CSS = [
+    "html.pl-rtl-wait body{opacity:0!important}",
+    ".pl-locale{position:relative;font-family:inherit}",
+    ".pl-locale-btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 16px;border:0;border-radius:999px;background:var(--card,#EDEFF3);color:var(--ink,#0F1B33);font:inherit;font-size:15px;line-height:1;cursor:pointer;transition:background .15s}",
+    ".pl-locale-btn:hover{filter:brightness(.97)}",
+    ".pl-locale-btn:focus-visible{outline:2px solid var(--ink,#0F1B33);outline-offset:2px}",
+    ".pl-locale-btn svg{flex:none;color:var(--ink2,#5B6378)}",
+    ".pl-locale-n{font-weight:500}.pl-locale-r{color:var(--muted,#9AA1AE)}.pl-locale-r:empty{display:none}",
+    ".pl-locale-pop{position:fixed;z-index:1000;width:320px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px;border-radius:18px;background:#fff;color:#0F1B33;box-shadow:0 1px 2px rgba(15,27,51,.06),0 16px 48px rgba(15,27,51,.16);text-align:start}",
+    ".pl-locale-q{display:block;box-sizing:border-box;width:100%;height:40px;margin:0 0 6px;padding:0 14px;border:0;border-radius:12px;background:#F4F5F7;color:#0F1B33;font:inherit;font-size:14.5px;outline:none}",
+    ".pl-locale-q:focus{box-shadow:0 0 0 2px rgba(15,27,51,.2)}",
+    ".pl-locale-list{position:relative;list-style:none;margin:0;padding:0;max-height:min(340px,52vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}",
+    ".pl-locale-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:6px 12px;border-radius:10px;cursor:pointer}",
+    ".pl-locale-list li.hi,.pl-locale-list li:hover{background:#F4F5F7}",
+    ".pl-locale-list li[aria-selected=true]{font-weight:500}.pl-locale-list li svg{flex:none}",
+    ".pl-locale-ln{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0;font-size:14.5px;line-height:1.35}",
+    ".pl-locale-ln b{font-weight:inherit}.pl-locale-ln span{color:#5B6378}.pl-locale-ln small{flex-basis:100%;font-size:12.5px;color:#9AA1AE}",
+    ".pl-locale-none{padding:12px;color:#5B6378;font-size:14px}",
+    /* a page without its own place for it: the foot of its footer, on the right, at the footer's own width */
+    ".pl-locale-foot{display:flex;justify-content:flex-end;box-sizing:border-box;width:100%;margin:0 auto;padding:20px 24px 28px}",
+    "@media (max-width:720px){.pl-locale-foot{justify-content:flex-start;padding:16px 20px 24px}}",
+  ].join("\n");
+  (function () { var st = document.createElement("style"); st.setAttribute("data-pl-rtl", ""); st.setAttribute("data-pl-locale", ""); st.textContent = BASE_CSS; (document.head || root).appendChild(st); })();
 
   /* ---------------------------- the screen ---------------------------- */
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1, KBD: 1, SAMP: 1, SELECT: 0 };
@@ -172,7 +288,7 @@
     if (was !== undefined && was === now) return;                     // ours, still on screen
     if (!/[A-Za-z]{2}/.test(now)) return;
     var out = translate(now);
-    if (out == null) return;
+    if (out == null) { if (rtlOn) keepLtr(node); return; }
     var lead = now.match(/^\s*/)[0], trail = now.match(/\s*$/)[0], text = lead + out + trail;
     if (text === now) return;
     texts.push([node, now, text]); mine.set(node, text); node.data = text;
@@ -188,13 +304,22 @@
       attrs.push([el, a, v, out]); had[a] = out; mine.set(el, had); el.setAttribute(a, out);
     }
   }
+  // a box people type in: its placeholder, title and label are Placetta's words; what's typed in it never is
+  var FIELD = { INPUT: 1, TEXTAREA: 1, SELECT: 1 };
+  var fieldOk = function (el) { return FIELD[el.tagName] && !(el.parentElement && skipped(el.parentElement)) && el.getAttribute("translate") !== "no"; };
   function paint(scope) {
     if (!lang || !exact || !scope) return;
     if (scope.nodeType === 3) { if (!skipped(scope.parentElement)) paintText(scope); return; }
-    if (scope.nodeType !== 1 || skipped(scope)) return;
+    if (scope.nodeType !== 1) return;
+    if (FIELD[scope.tagName]) { if (fieldOk(scope)) paintAttrs(scope); return; }
+    if (skipped(scope)) return;
     if (scope.hasAttribute) paintAttrs(scope);
     var w = document.createTreeWalker(scope, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-      acceptNode: function (n) { if (n.nodeType === 1 && skipped(n)) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; },
+      acceptNode: function (n) {
+        if (n.nodeType === 1 && FIELD[n.tagName]) { if (fieldOk(n)) paintAttrs(n); return NodeFilter.FILTER_REJECT; }
+        if (n.nodeType === 1 && skipped(n)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      },
     });
     for (var n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) paintText(n); else paintAttrs(n); }
   }
@@ -226,13 +351,15 @@
   function start(c) {
     lang = c; missing = new Set(); asked = new Set();
     root.lang = c; root.dir = RTL[c] ? "rtl" : "ltr";
+    if (RTL[c]) rtlStart(); else rtlStop();
     htmlWatch.observe(root, { attributes: true, attributeFilter: ["lang", "dir"] });
     root.classList.add("pl-translated");
-    return loadCatalog().then(function () { return loadDict(c); }).then(function () { if (lang === c) { paint(document.body); watch(); } }).catch(function (e) { console.warn("Placetta: translations unavailable", e); });
+    return loadCatalog().then(function () { return loadDict(c); }).then(function () { if (lang === c) { paint(document.body); watch(); told(); } }).catch(function (e) { console.warn("Placetta: translations unavailable", e); });
   }
   function stop() {
-    lang = null; unwatch(); htmlWatch.disconnect(); restore();
+    lang = null; unwatch(); htmlWatch.disconnect(); restore(); rtlStop();
     root.dir = "ltr"; root.classList.remove("pl-translated");
+    told();
   }
 
   /** Picks a language: the page's own English or Chinese, or one of the 32 translated here. Says so to the page
@@ -363,6 +490,11 @@
     var c = current();
     if (ours(c)) start(c);
     var els = document.querySelectorAll("[data-locale-picker]");
+    // a page with no place of its own for the picker (About, Help, the guides, the legal pages): the foot of its footer
+    if (!els.length && !document.querySelector("[data-no-locale-picker]")) {
+      var foot = document.querySelector("body > footer, footer.site, footer");
+      if (foot && !foot.closest("#root")) { var d = document.createElement("div"); d.className = "pl-locale-foot"; var m = document.createElement("div"); m.setAttribute("data-locale-picker", ""); d.appendChild(m); foot.appendChild(d); els = [m]; }
+    }
     for (var i = 0; i < els.length; i++) mount(els[i]);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
