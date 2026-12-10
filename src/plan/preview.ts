@@ -8,7 +8,7 @@ import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/w
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
-import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, PRODUCE_STORES, SOLO_STATES, SPECIALTY_STORES, TORTILLA_STORES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
+import { BAR_NOT_PLACE, BAR_NO_DRINK, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, PRODUCE_STORES, SOLO_STATES, SPECIALTY_STORES, TORTILLA_STORES, UNTAXED_STATES, POURS, SERVICE_BAR, SOFT_BAR, clientsOut, foodTrade, onlyNamesFood, ownWords, formsEntity as formsEntityFor, formsFor, placeInfo, placesOf, segmentOf, selfStep, type OfficialForm, type Segment, type Where } from "../forms/registry";
 import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
@@ -298,7 +298,7 @@ function rolesAll(f: OfficialForm | null, a: Application): Role[] {
 // src/forms/registry.ts) or a bar stool doesn't. A drink word is read with the word beside it (until 2026-12-09 "For
 // Goodness Sake Bakery", "Kindred Spirits Bookstore", a cocktail dress boutique and a root beer float shop each got a
 // state alcohol license)
-const ALCOHOL_WORDS = new RegExp(String.raw`\b(wine|liquor|alcohol(ic)?|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar|izakayas?)\b|(?<!\b(?:root|ginger|birch)\s)\bbeers?\b|(?<!\b(?:kindred|free|high|good|kind|bright|lifted|holy|team|school|wild|restless|twin|gentle|brave|creative|lost|sister|old|ancestral|happy|young|youthful|nature|forest|mountain|ocean)\s)\bspirits\b|(?<!\b(?:shrimp|prawn|fruit|seafood|crab|lobster)\s)\bcocktails?\b(?!\s+(?:dress(?:es)?|attire|wear|gowns?|rings?|napkins?|sauce|shrimp|wieners?|weiners?|sausages?|hats?|fascinators?|jewel(?:le)?ry))|(?<!\bfor\s(?:[\w'’]+\s)?)\bsake\b|(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbar\b(?!\s+(?:${BAR_NOT_PLACE}))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒`, "i");
+const ALCOHOL_WORDS = new RegExp(String.raw`\b(wine|liquor|alcohol(ic)?|soju|brewery|brewpub|pub|tavern|wine bar|cocktail bar|sports bar|izakayas?)\b|(?<!\b(?:root|ginger|birch)\s)\bbeers?\b|(?<!\b(?:kindred|free|high|good|kind|bright|lifted|holy|team|school|wild|restless|twin|gentle|brave|creative|lost|sister|old|ancestral|happy|young|youthful|nature|forest|mountain|ocean)\s)\bspirits\b|(?<!\b(?:shrimp|prawn|fruit|seafood|crab|lobster)\s)\bcocktails?\b(?!\s+(?:dress(?:es)?|attire|wear|gowns?|rings?|napkins?|sauce|shrimp|wieners?|weiners?|sausages?|hats?|fascinators?|jewel(?:le)?ry))|(?<!\bfor\s(?:[\w'’]+\s)?)\bsake\b|(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbar\b(?!\s+(?:${BAR_NOT_PLACE}|${BAR_NO_DRINK}))|啤酒|葡萄酒|白酒|洋酒|酒吧|酒水|卖酒`, "i");
 // and the drinking places the plan's food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a cidery, and
 // a plural "bars" that isn't gold, steel, pull-up or granola bars (until 2026-12-10 each of those sold alcohol here); and
 // the stores that sell it to take home (LIQUOR_STORES): until 2026-12-10 a package store, a bottle shop, a licorería, a
@@ -315,7 +315,11 @@ const DRINKWARE = /\b(?:wine|beer|cocktail|bar|whiske?y|liquor|spirits?|sake|tap
 // a firm that serves a bar or a brewery pours nothing itself: "Bar accounting", "Brewery law firm" (ownWords)
 // and a kombucha, root beer or coffee brewery brews no alcohol (notAMaker, src/forms/sectors.ts): until 2026-12-10 each got
 // Texas's alcohol permit and TTB's dealer registration
-export const sellsAlcohol = (what: string) => { const t = notAMaker(ownWords(what).replace(DRINKWARE, " ").toLowerCase()); return ALCOHOL.test(t) && !NO_ALCOHOL.test(t); };
+// the drinking places named in other languages (POURS) are written with accents off, as the food test reads them: until
+// 2026-12-10 a Hungarian söröző poured nothing here, though the food test read it as a bar
+export const sellsAlcohol = (what: string) => {
+  const t = notAMaker(ownWords(what).replace(DRINKWARE, " ").toLowerCase());
+  return (ALCOHOL.test(t) || POURS.test(unaccent(t))) && !NO_ALCOHOL.test(t); };
 /** What it is says it sells food or drink from a vehicle or cart: "food truck", "taco truck", "coffee cart", "餐车". Until
  *  Dec 9 only "food" and four kinds of truck counted, so a coffee cart or a hot dog cart was planned as a building; and
  *  the meals a truck is named for (EATS, src/forms/registry.ts): a burrito, birria or halal truck or cart got no food step. */

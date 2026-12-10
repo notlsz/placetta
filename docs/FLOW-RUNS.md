@@ -427,6 +427,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: food words in more languages
+
+Run for 64 words for a bakery, a café, a restaurant, an ice cream shop or a bar in the languages of 17 countries
+Placetta reads but doesn't speak (Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian,
+Croatian, Slovenian, Bulgarian, the Baltics, Persian, Urdu), each in a city of its own country and in Chicago (128
+lines), read for the account, the kind, Chicago's food steps and alcohol, with 9 lookalike businesses as controls. 116
+of 128 started no account or were read as the wrong kind, 57 of 64 in Chicago got no food step, and 7 of 12 alcohol
+answers were wrong. Now the five other-language food lists start with those countries' words, and the alcohol test
+reads them with accents off. Measured: 0, 0 and 0; the controls are unchanged. This fixes the printable-letters run's
+open item on Polish, Romanian and Czech food words. Not fixed: grocery and butcher words (Sklep spożywczy, Potraviny,
+Řeznictví, Măcelărie) start no account; a line in Latin letters that isn't English keeps its own words on line 10.
+
 ### 2026-12-10: letters a US form can't print
 
 Run for 14 lines for a restaurant, a café or a bakery in Vietnamese, Turkish, Hungarian and Polish words in 10 US cities

@@ -2552,6 +2552,45 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Zoë & Søren's Café, Inc.", ""], ["Straße Grill LLC", ""], ["Sunrise Group LLC — “Sunrise”", ""]] as const,
     ([v, letter]) => { const p = latinLine(v); return (letter ? !!p && p.level === "error" && p.note.en.includes(letter) : p === null) || `${v}: ${p ? p.note.en : "taken"}`; });
 }
+// Food words in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Piekarnia in Chicago,
+// IL" started no account"): a bakery, café, restaurant, ice cream shop or bar named in Polish, Czech, Slovak, Hungarian,
+// Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian, Baltic, Persian or Urdu words started no
+// account, in its own country or in Chicago, and a Polish milk bar was a bar that sold alcohol.
+{
+  const W: [string, string, string][] = [
+    ["Piekarnia", "bakery", "Warsaw, Poland"], ["Cukiernia", "bakery", "Kraków, Poland"], ["Restauracja", "restaurant", "Warsaw, Poland"], ["Kawiarnia", "coffee", "Warsaw, Poland"],
+    ["Pierogarnia", "restaurant", "Kraków, Poland"], ["Lodziarnia", "dessert", "Gdańsk, Poland"], ["Bar mleczny", "restaurant", "Warsaw, Poland"], ["Piwiarnia", "bar", "Wrocław, Poland"],
+    ["Pekárna", "bakery", "Prague, Czechia"], ["Cukrárna", "bakery", "Brno, Czechia"], ["Restaurace", "restaurant", "Prague, Czechia"], ["Kavárna", "coffee", "Prague, Czechia"],
+    ["Hospoda", "bar", "Prague, Czechia"], ["Pivnice", "bar", "Prague, Czechia"], ["Pekáreň", "bakery", "Bratislava, Slovakia"], ["Reštaurácia", "restaurant", "Bratislava, Slovakia"],
+    ["Kaviareň", "coffee", "Bratislava, Slovakia"], ["Cukráreň", "bakery", "Bratislava, Slovakia"], ["Pékség", "bakery", "Budapest, Hungary"], ["Cukrászda", "bakery", "Budapest, Hungary"],
+    ["Étterem", "restaurant", "Budapest, Hungary"], ["Kávézó", "coffee", "Budapest, Hungary"], ["Söröző", "bar", "Budapest, Hungary"], ["Kocsma", "bar", "Budapest, Hungary"],
+    ["Brutărie", "bakery", "Bucharest, Romania"], ["Cofetărie", "bakery", "Bucharest, Romania"], ["Cafenea", "coffee", "Bucharest, Romania"], ["Patiserie", "bakery", "Cluj-Napoca, Romania"],
+    ["Εστιατόριο", "restaurant", "Athens, Greece"], ["Ταβέρνα", "restaurant", "Athens, Greece"], ["Φούρνος", "bakery", "Athens, Greece"], ["Καφετέρια", "coffee", "Athens, Greece"],
+    ["Ζαχαροπλαστείο", "bakery", "Thessaloniki, Greece"], ["מסעדה", "restaurant", "Tel Aviv, Israel"], ["מאפייה", "bakery", "Tel Aviv, Israel"], ["בית קפה", "coffee", "Jerusalem, Israel"],
+    ["Кав'ярня", "coffee", "Kyiv, Ukraine"], ["Пекарня", "bakery", "Kyiv, Ukraine"], ["Ресторан", "restaurant", "Kyiv, Ukraine"], ["Кондитерська", "bakery", "Lviv, Ukraine"],
+    ["Pekara", "bakery", "Belgrade, Serbia"], ["Kafić", "coffee", "Belgrade, Serbia"], ["Kafana", "restaurant", "Belgrade, Serbia"], ["Restoran", "restaurant", "Zagreb, Croatia"],
+    ["Slastičarna", "bakery", "Zagreb, Croatia"], ["Pekarna", "bakery", "Ljubljana, Slovenia"], ["Kavarna", "coffee", "Ljubljana, Slovenia"], ["Gostilna", "restaurant", "Ljubljana, Slovenia"],
+    ["Пекарна", "bakery", "Sofia, Bulgaria"], ["Ресторант", "restaurant", "Sofia, Bulgaria"], ["Сладкарница", "bakery", "Sofia, Bulgaria"], ["Kepykla", "bakery", "Vilnius, Lithuania"],
+    ["Kavinė", "coffee", "Vilnius, Lithuania"], ["Restoranas", "restaurant", "Vilnius, Lithuania"], ["Maiznīca", "bakery", "Riga, Latvia"], ["Kafejnīca", "coffee", "Riga, Latvia"],
+    ["Restorāns", "restaurant", "Riga, Latvia"], ["Pagariäri", "bakery", "Tallinn, Estonia"], ["Kohvik", "coffee", "Tallinn, Estonia"], ["رستوران", "restaurant", "Tehran, Iran"],
+    ["نانوایی", "bakery", "Tehran, Iran"], ["کافه", "coffee", "Tehran, Iran"], ["ریسٹورنٹ", "restaurant", "Lahore, Pakistan"], ["بیکری", "bakery", "Karachi, Pakistan"]];
+  const lines = W.flatMap(([w, key, where]) => [[`${w} in ${where}`, key], [`${w} in Chicago, IL`, key]] as const);
+  forEvery("local food words: a bakery, café, restaurant, ice cream shop or bar named in Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian, Baltic, Persian or Urdu, in its own country or in Chicago, starts an account read as that kind",
+    lines, ([l, key]) => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what).key; return k === key || `${l}: ${k}`; });
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  const shop = new Set(ids("Clothing store in Chicago, IL")), food = new Set(ids("Restaurant in Chicago, IL").filter(i => !shop.has(i)));
+  forEvery("local food words: each of them in Chicago gets the city's food steps, as a restaurant there does",
+    W.map(([w]) => `${w} in Chicago, IL`), l => !readStart(l) ? `${l}: no account` : ids(l).some(i => food.has(i)) || `${l}: no food step`);
+  forEvery("local food words: a business whose name only shares letters with them (a law office named Pekar, an insurer named Kavanagh, a chamber of commerce, a farm, equipment or microwave repair, a firm on features, a law firm named Korts, a mechanic) is no food place and gets no food step",
+    ["Pekar Law Office in Cleveland, OH", "Kavanagh Insurance in Boston, MA", "Hospodářská komora in Chicago, IL", "Zemědělské hospodářství in Chicago, IL",
+      "Restaurace equipment repair in Chicago, IL", "Φούρνος μικροκυμάτων repair in Chicago, IL", "מאפיינים consulting in Chicago, IL", "Korts law firm in Chicago, IL",
+      "Μηχανικός in Chicago, IL"], l => { const w = l.replace(/ in [^,]+, [A-Z]{2}$/, ""), k = kindOf(w), s = readStart(l), got = s ? ids(l).filter(i => food.has(i)) : [];
+      return (!k.food && !got.length) || `${l}: ${k.key} ${got.join(" ")}`; });
+  forEvery("local food words: a Polish milk bar, a café, a bakery, a kafana or a taverna sells no alcohol, and a hospoda, pivnice, piwiarnia, söröző, kocsma or פאב does",
+    [["Bar mleczny", false], ["Kawiarnia", false], ["Piekarnia", false], ["Kafana", false], ["Ταβέρνα", false], ["Pekárna", false],
+      ["Hospoda", true], ["Pivnice", true], ["Piwiarnia", true], ["Söröző", true], ["Kocsma", true], ["פאב", true]] as const,
+    ([w, yes]) => sellsAlcohol(w) === yes || `${w}: ${yes ? "no alcohol" : "alcohol"}`);
+}
 // Caterers (bug hunt 2026-12-10, LESSONS ""Caterer in Austin, TX" started no account"): a caterer, a catering company
 // or a servicio de banquetes started no account or got no food permit, a catering company went on the forms as a
 // full-service restaurant and a caterer as a store with no NAICS code, and Florida's and Austin's caterer boxes stayed

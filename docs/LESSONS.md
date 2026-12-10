@@ -8582,6 +8582,35 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Piekarnia in Chicago, IL" started no account
+
+**What happened.** The printable-letters run left one item open: Polish, Romanian and Czech food words started no
+account. The bug hunt ran 64 words for a bakery, a café, a restaurant, an ice cream shop or a bar in the languages of 17
+countries Placetta reads but doesn't speak (Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian,
+Serbian, Croatian, Slovenian, Bulgarian, Lithuanian, Latvian, Estonian, Persian, Urdu), each in a city of its own
+country and in Chicago, where a Polish bakery is named in Polish: 128 lines. 116 started no account or were read as the
+wrong kind ("Bar mleczny", a Polish milk bar, was a bar), and 57 of the 64 in Chicago got no food step. The alcohol test
+was wrong on 7 of 12 words: a milk bar sold alcohol, and a hospoda, pivnice, piwiarnia, söröző, kocsma or פאב sold none.
+
+**Why.** The food test's other-language lists (WORLD_BAKES, WORLD_CAFES, WORLD_EATS, WORLD_SWEETS, WORLD_POURS) were
+written for the 35 languages Placetta speaks, and the places it reads speak more. The alcohol test read "bar" before
+any word as a drinking place, and it read the other-language drinking places with their accents on, though they are
+written with accents off, so once a söröző was in the list it was a bar to the food test and poured nothing.
+
+**The fix.** Each list now starts with those countries' words, written with accents off and held to their endings where
+a stem names something else too (pekar- is a surname, מאפיין a feature, φούρνος μικροκυμάτων a microwave oven).
+BAR_NO_DRINK names what follows "bar" in an eating place that pours nothing (bar mleczny), and the alcohol test reads
+POURS with accents off. Measured: 0 of 128 lines start no account or read as the wrong kind (116 before), 0 of 64 in
+Chicago miss the food steps (57), 0 of 12 alcohol answers are wrong (7); 9 businesses that only share letters (a Pekar
+law office, Kavanagh Insurance, a Hospodářská komora, a Korts law firm, a Μηχανικός) stay no food place.
+
+**The guard.** `test:lessons` "local food words: ..." (four properties: the 128 lines, Chicago's food steps, the
+lookalikes and alcohol).
+
+**Rules.**
+- A word list for a food test covers the languages of the places it reads, not only the languages the app speaks.
+- A list written with accents off is read with accents off by every test that uses it.
+
 ## 2026-12-10: "Phở restaurant in Houston" went onto the SS-4 as "Ph restaurant"
 
 **What happened.** The other-scripts run left one item open: Latin letters outside Latin-1 (ở, ł, ı, ă, ő) were taken

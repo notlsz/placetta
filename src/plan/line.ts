@@ -7,7 +7,7 @@
 import { eitherScript, simp, simpPlace } from "../zhFold";
 import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
-import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
+import { BAR_NOT_PLACE, BAR_NO_DRINK, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
@@ -120,7 +120,7 @@ export function abroadIn(t: string): (typeof ABROAD)[number] | null {
 // a counter called a bar for what it serves or does (a juice, taco or blowout bar) is no drinking place on a form, nor a
 // bar exam or a bar stool (src/forms/registry.ts). A plural "bars" is read with POURS, which leaves out gold, pull-up and
 // granola bars (GOODS_BAR): until 2026-12-10 "Gold bars" and "Lemon bars" were a drinking place on the forms
-const BAR_WORDS = new RegExp(String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbar\b(?!\s+(?:${BAR_NOT_PLACE}))|\bpubs?\b|\btaverns?\b|酒吧`, "i");
+const BAR_WORDS = new RegExp(String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbar\b(?!\s+(?:${BAR_NOT_PLACE}|${BAR_NO_DRINK}))|\bpubs?\b|\btaverns?\b|酒吧`, "i");
 /** And the drinking places the plan's own food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a biergarten. */
 export const DRINKS = new RegExp(`${BAR_WORDS.source}|${POURS.source}`, "i");
 /** What a place that serves meals says it serves (the form prefill's restaurant reads it too, src/plan/prefill.ts): until
