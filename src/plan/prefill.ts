@@ -233,7 +233,12 @@ function tradeKind(what: string): Kind | null {
   return { key: ts[0], activity: k.activity, sells: k.sells, irs: k.irs, ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), food: false, prepares: false };
 }
 const SERVED_HERE = /\b(?:lounges?|bars?|clubs?|caf[eé]s?|bistros?|parlou?rs?)\b|吧|馆|会所|烟酒/i;
-export function kindOf(what: string): Kind {
+/** How much of a line the kind is read from. A business line is a few words; one of 200,000 Chinese characters took a
+ *  second to read through every pattern below once the patterns had run on other lines (CI, 2026-12-09: 1,006 ms, and
+ *  main went red). What a person wrote past this many characters is not what kind of business it is. */
+const KIND_READS = 2000;
+export function kindOf(line: string): Kind {
+  const what = line.length > KIND_READS ? line.slice(0, KIND_READS) : line;
   // a food kind only for a place the plan reads as food: "restaurant consulting" and "grill cleaning service" aren't
   // restaurants on a form (until Dec 9 each was, with the restaurants' NAICS code); a grocery is food and a shop both
   // and a sauce, a seasoning or a spice is a product, not a meal: a "BBQ sauce brand", "taco seasoning" or 火锅底料 isn't a

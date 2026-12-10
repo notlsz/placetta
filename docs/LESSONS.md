@@ -7995,6 +7995,29 @@ under the six teas (it now takes its row, centered), and Activity's fourth filte
 
 **Rule.** Adding to a row of items is a layout change: run `fit-check --align` at 375, 768 and 1280 before it ships.
 
+## 2026-12-09: one form row in registry.ts put Odelia's server function 171 bytes over its line, and main stayed red for three hours
+
+**What happened.** "Licenses, permits, trademarks, patents, EIN and ITIN, each started from Home" added the
+provisional patent application as a row in `src/forms/registry.ts`. CI's functions job measured agent-run at
+4,823,621 bytes, 171 over its 4.6 MB line, and failed. The push stayed on main; every deploy after it was skipped,
+this run's fix for the public language catalog among them, until the fixing task read the failed job.
+
+**Why.** `registry.ts` is built as code, so a row there goes into the server copy at full length with its Chinese
+escaped. The rule that a new table starts in a file that packs was written twice the same day, and its only check was
+the size test, which needs deno and so ran only in CI, after the push. And a red CI on main was left: the push was
+not watched to its end.
+
+**The fix.** The row moved, unchanged, to `src/forms/more-us.ts`, which packs: 2,986 bytes less. Another change the
+same evening packed Europe's form table, and together agent-run is 43 KB under its line. registry.ts's 59 rows can
+move the same way when the room is needed (open work in docs/FLOW-RUNS.md).
+
+**The guard.** `test:lessons` "size: no new form is written in registry.ts, which is built as code; a new row goes in
+a file that packs" counts the rows there; the count only falls.
+
+**Rules.**
+- A new form is never written in `src/forms/registry.ts`.
+- Whoever pushes to main watches that commit's CI to its end, and fixes or reverts on red; a red main blocks every
+  deploy behind it, a security fix included.
 ## 2026-12-09: "Toronto, ON, CA" was planned in California, "Berlin, BE, DE" in Delaware and "Mumbai, IN" in Indiana
 
 **What happened.** 197366b5 taught the place reader that "Toronto, CA" is Canada: a city abroad named right before its
@@ -8034,6 +8057,26 @@ settle it.
 - The states left out of a fix are checked against what the plans give, state by state, not named from memory:
   test:lessons now names every state whose sales tax step a law firm still gets, with its reason, and fails when a
   state gives one and isn't named, or is named and no longer gives one.
+## 2026-12-09: a 200,000-character Chinese line took a second to read, and main went red on its own new property
+
+**What happened.** "services: a long line is read in under a second" (`test:lessons`, new that evening) failed CI on
+main at 1,006 ms for `"律师"` written 100,000 times, after passing its pull request. The fixing task's machine gave
+998 to 1,027 ms, every time. Deploys behind it were skipped.
+
+**Why.** `kindOf` runs a line through some hundreds of patterns (the food words, the trades, every kind), each over the
+whole line. Alone the call takes 0.18 s. Inside the suite, after those patterns have run on thousands of Latin lines,
+their first pass over two-byte text is five times slower (profiled: `readFoodTrade` 292 ms, `servesFood` 267 ms, the
+kinds 209 ms; the second call 388 ms). The time grew with the line, so the property's second was a matter of which
+machine ran it.
+
+**The fix.** `kindOf` reads a line's first 2,000 characters (`KIND_READS`, src/plan/prefill.ts): what kind of business
+it is is in its first words. The same call now takes a few milliseconds whatever the length.
+
+**The guard.** `test:lessons` "services: a long line is read from its first 2,000 characters, in a tenth of the
+property's second, and is the kind its first words say", beside the property that failed, which is unchanged.
+
+**Rule.** A reader of what a person typed bounds how much it reads; a time limit on an unbounded reader measures the
+machine. A property with a clock is run several times, on the slowest machine there is, before it is pushed.
 ## 2026-12-09: the six's first night: "EIN" on a Macau shop's Home, and the sample walk without /locale.js
 
 **What happened.** The nightly flow walk at 2ff7810f5 failed twice over. `test:abroad` found "EIN" on Home for all 38
