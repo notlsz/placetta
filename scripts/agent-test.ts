@@ -4741,6 +4741,15 @@ console.log("\n# The instant lane: the library's own answer, with no model call 
       "how many languages: counted from the list Settings offers, every one named", langs?.text.en.slice(0, 60));
     ok(/^Yes: Spanish/.test(instantLane("do you speak spanish?")?.text.en ?? "") && instantLane("do you speak klingon?") === null && instantLane("translate this into french") === null,
       "a language on the list: yes, at once; one that isn't, or a job, goes to the model");
+    // bug hunt, 2026-12-10: a question about the business's own languages, or with no language in it, is not hers to list
+    const theirs = ["What language should my menu be in?", "What language is the permit application in?", "Which languages does the health department accept?",
+      "Which languages must my signs be in?", "What languages do my staff need for food handler training?", "Do you understand me?", "Do you understand?",
+      "Can you speak up?", "Can you reply in 2 days?", "菜单需要用什么语言？", "执照申请表支持哪些语言？", "员工培训要用什么语言"];
+    const listed = theirs.filter(q => instantLane(q) !== null);
+    ok(listed.length === 0, "a language question about the menu, the signs, a form, an agency or the staff, or one with no language in it, goes to the model", listed);
+    const hers = ["How many languages do you speak?", "Which languages are available?", "What languages do you support?", "Do you understand Chinese?", "Can you understand Arabic?", "你支持哪些语言？", "你会说粤语吗"];
+    const missed = hers.filter(q => instantLane(q)?.kind !== "about");
+    ok(missed.length === 0, "a language question put to her is still answered at once", missed);
   }
   // and it is fast: the whole lane in a few milliseconds, against 9.4 s to first words in production (Nov 2026)
   const t0 = performance.now(); for (let k = 0; k < 50; k++) instantLane("Do I need a seller's permit in California?"); const each = (performance.now() - t0) / 50;

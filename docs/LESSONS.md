@@ -8682,3 +8682,23 @@ temporary food step either.
   keeps its building steps.
 - A reader added for one kind of business is written for every language the app takes a business line in, in the
   same change.
+## 2026-12-10: "What language should my menu be in?" was answered with Odelia's own 35 languages
+
+**What happened.** Bug hunt, the night of 8fca1306b. The instant answer to "how many languages does Odelia offer?" took
+any question with "what language" or "which languages" in it, and any "do you understand / speak / reply in", as a
+question about her. "What language should my menu be in?", "Which languages does the health department accept?",
+"What language is the permit application in?", "What languages do my staff need for food handler training?",
+"菜单需要用什么语言？", "执照申请表支持哪些语言？", "Do you understand me?" and "Can you reply in 2 days?" each got her
+list of 35 at once, with no model, instead of an answer about the business.
+
+**Why.** The lane was written from the one production question it was for, and read the words that question has, not
+who it was put to. Owners ask about languages for their own signs, menus, forms and staff as often as about hers.
+
+**The fix.** Her list answers only a question put to her (you, Odelia, the app) or about what is available, that names
+no thing of the business's or an agency's (a menu, a sign, a form, a permit, a department, the staff, a test), and that
+speaks of languages or names one. Anything else goes to the model.
+
+**Rules.**
+- An instant answer that skips the model reads who the question is about, not only its words; before it ships, ask it
+  the same words about the owner's own things and check that it stays silent.
+- `npm run test:agent` checks twelve such questions in English and Chinese, and seven put to her that still answer.
