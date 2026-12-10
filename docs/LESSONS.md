@@ -10900,3 +10900,38 @@ installation", "Face Painting", "Top Guns", "Chess Pawn" and "Toy Cars", which r
   name it takes ("Smith Painting"), each checked against its twin in a state that licenses it.
 - A word that also names a sport, a game, an art or a product ("fencing", "tile", "painting", "guns", "pawn") is read
   as the trade only where the words around it leave no other reading, and those other readings are kept as tests.
+
+## 2026-12-10: the second nutcracker failed too: drawn in another style than the crew's
+
+**What happened.** The redrawn nutcracker (royal blue coat, red shako, gold epaulettes and frog closures, belt and
+buckle, boots, a toothy grin) was compared with its neighbours at the row's size and at 300px, and sent as a preview,
+and the founder still found it ugly.
+
+**Why.** The comparison checked size and polish, not grammar. Every member of the crew is one bold shape, a head or a
+thing (a bun, a cup, a cloud, a cookie), wearing a big face and two or three accessories, in soft colours with the
+Santa hats' cream trim. The nutcracker was a full-length figure of a dozen small parts in saturated colours: a drawing
+from another set, however well it was finished.
+
+**The guards.** None in code (taste). The nutcracker is now a head in the crew's grammar: a soft face, a tall royal
+blue shako with a gold band, a red pompom and a gold badge, cream sideburns and mustache in the hats' trim, the crew's
+eyes, cheeks and smile, on a rounded blue jacket with gold epaulettes and a red collar.
+
+**Rule.** Before drawing a new member of a set, name the set's grammar (what one shape carries the character, how many
+accessories, which palette, which trims) and draw within it; judge the result by whether it could have been drawn by
+whoever drew the rest, before judging its details.
+
+## 2026-12-10: a merge took the nutcracker
+
+**What happened.** The nutcracker went out at 03:01 and was gone from the landing by the next deploy: a push four
+minutes later (fdf724e0d, about fonts) met a conflict in `site/index.html` and kept its own copy of the crew row. The
+peach bun came back with it, and the row's screen-reader label went on naming a nutcracker that wasn't there. No check
+noticed, and the founder saw it gone eight hours later.
+
+**Why.** A conflict was resolved by taking one side of a file whole, and nothing compared the row with its label.
+
+**The guards.** `test:seo` "The crew row": the names in crew.js's labels, in English and Chinese, all year and at
+Christmas, count the bots the row shows; with the nutcracker taken out it fails.
+
+**Rule.** Resolve a conflict hunk by hunk, never by taking one side of a file whole; after a rebase, diff the result
+against both parents for lines that vanished. When content has a description elsewhere (a label, a list, a count),
+check one against the other.
