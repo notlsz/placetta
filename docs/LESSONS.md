@@ -8457,3 +8457,26 @@ locally: the landing, /zh, /trust, /about, /customers and the stories at 100 for
 **Rules.**
 - A colour for text is held to 4.5:1 against every surface it sits on, when it is chosen.
 - Every page starts `<!doctype html>`: `npm run test:site-links` step 6 checks both.
+
+## 2026-12-09: the site promised "you pay nothing" for our mistakes while its FAQ said fees are non-refundable
+
+**What happened.** The founder: "your site promises 'mistake on our side = you pay nothing' but also says fees are
+non-refundable. those clash." The pricing on the landing, /pricing and every plan card said "Turned down because of a
+mistake on our side, you pay nothing." The FAQ's "Can I get a refund?" answered "Fees are non-refundable, except where
+the law requires a refund or under a guarantee bought before October 2026", and the Terms said agency fees are ones
+"Placetta never refunds", so a mistake of ours could still cost the owner the agency's fee. A renewal fee was earned on
+submission even when our mistake got it rejected.
+
+**Why.** The promise was added to the pricing copy (2026-10-28, outcome pricing) and the Terms' outcome section, but the
+FAQ answer and the Terms' agency-fee sentence were older and never re-read against it. Nothing compared what the pricing
+promises with what the FAQ and the Terms say.
+
+**The fix.** Terms of 2026-12-09 (docs/LEGAL-CHANGES.md): a rejection because of Placetta's fault costs the owner
+nothing, a renewal included; Placetta refunds its own fee and pays back the agency's fee when the agency keeps it or
+charges it again, in money, never as a credit; the caps don't reduce it. The FAQ leads with that, in English and
+Chinese; the owner's note on a rejected filing and the team's controls say the same.
+
+**Rules.**
+- A promise about money is written once, in the Terms, and every page that repeats it is read against the Terms before
+  it ships. A "non-refundable" anywhere on the site comes after what we do refund for our mistakes, in the same answer.
+- `npm run test:site-links` step 7 checks the pages, the FAQ, the Terms and the owner's note.

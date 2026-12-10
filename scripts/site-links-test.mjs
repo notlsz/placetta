@@ -302,5 +302,31 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
 
 await browser.close();
 server.close();
+/* ------------------------------------------------------------ 7. what we refund agrees everywhere
+   docs/LESSONS.md, 2026-12-09: the pricing promised "Turned down because of a mistake on our side, you pay nothing"
+   while the FAQ said "Fees are non-refundable" and the Terms said agency fees are ones "Placetta never refunds". The
+   Terms pay back what our mistake cost; anywhere else, a "non-refundable" comes after what we refund for our mistakes. */
+{
+  const text = f => readFileSync(join(SITE, f), "utf8").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#39;|&apos;|&#x27;/g, "'");
+  const terms = text("terms.html");
+  const bad = [];
+  if (!/we pay you that amount back\. We pay both in money, never as a credit/.test(terms)) bad.push("terms.html: the agency fee a mistake of ours cost isn't paid back (English)");
+  if (!/这笔金额也由快哉赔付给您/.test(terms)) bad.push("terms.html: the agency fee a mistake of ours cost isn't paid back (Chinese)");
+  if (/never refunds|从不退还|從不退還/.test(terms)) bad.push("terms.html: says Placetta never refunds a fee");
+  const NO = /non-refundable|aren't refunded|are not refunded|不予退还|不予退還/g, OURS = /mistake on our side|我们的失误|我們的失誤/;
+  for (const f of ["landing.js", "index.html", "zh.html", "zh-hant.html", "more.html", "about.html"]) {
+    const t = f.endsWith(".js") ? readFileSync(join(SITE, f), "utf8") : text(f);
+    for (const m of t.matchAll(NO)) {
+      // the answer this sentence sits in: back to the start of its FAQ answer (or 600 characters)
+      const before = t.slice(Math.max(0, m.index - 600), m.index), start = Math.max(before.lastIndexOf('"text":"'), before.lastIndexOf('",["'), before.lastIndexOf("?"), before.lastIndexOf("？"));
+      if (!OURS.test(before.slice(start < 0 ? 0 : start))) bad.push(`${f}: "${t.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, " ")}" says it before what we refund for our mistakes`);
+    }
+  }
+  const note = readFileSync(join(ROOT, "src/RejectionReason.tsx"), "utf8");
+  if (!/we pay you that back too, in money, not credit/.test(note) || !/这笔规费也由我们赔付给您/.test(note)) bad.push("src/RejectionReason.tsx: the owner's note on a rejection through our fault doesn't say the agency fee is paid back");
+  if (bad.length) bad.forEach(b => fail("refunds", b));
+  else ok("the Terms pay back what our mistakes cost, and no page calls fees non-refundable before saying so");
+}
+
 if (fails) { console.log(`\n${fails} failure(s)`); process.exit(1); }
 console.log("\nevery link lands where it points");
