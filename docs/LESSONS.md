@@ -8582,6 +8582,34 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Sklep spożywczy in Chicago, IL" started no account
+
+**What happened.** The food words run left grocery and butcher words open: a Sklep spożywczy, Potraviny, Řeznictví or
+Măcelărie started no account. The bug hunt ran 61 words for a grocery, a butcher, a fishmonger, a greengrocer, a corner
+store or a liquor store in the languages of the same 17 countries, each in a city of its own country and in Chicago: 122
+lines. All 122 started no account, so none of the 61 in Chicago got a food step, and 5 liquor stores (a sklep
+monopolowy, a vinotéka, an italbolt, a κάβα, an alkoholipood) sold no alcohol.
+
+**Why.** The six store lists (GROCERY_STORES, MEAT_STORES, FISH_STORES, PRODUCE_STORES, CONVENIENCE_STORES,
+LIQUOR_STORES) were written for the languages Placetta speaks, and the food words fix covered only places that cook or
+pour.
+
+**The fix.** Each list starts with those countries' words. The first draft read too much: гастроном- also read
+gastronomic tours, a bare alimentară a food safety firm, a bare Hentes a dentist named Hentes, and a вносител на
+хранителни стоки (a food importer) as stores; each is now held to its endings or its neighbours. Greek words take the
+accent on either letter (παντοπωλείο). Measured: 0 of 122 lines start no account (122 before); each of the 61 in Chicago
+gets the steps its English name gets there, a sklep mięsny a butcher shop's and a κάβα a liquor store's (61 got none
+before); 0 of 9 alcohol answers are wrong (5); 11 businesses that only share letters stay no store. In the 7,080-line
+probe (197 business words in 40 cities), only the 160 lines with these words moved.
+
+**The guard.** `test:lessons` "local food stores: ..." (four properties: the 122 lines, the English name's steps in
+Chicago, the lookalikes and alcohol).
+
+**Rules.**
+- A new word that is also the start of another word (гастроном-, alimentar-) is held to its endings, and a business
+  named with the other word goes in the guard.
+- A new word is checked against the plan its English name gets, not only against its kind.
+
 ## 2026-12-10: "Piekarnia in Chicago, IL" started no account
 
 **What happened.** The printable-letters run left one item open: Polish, Romanian and Czech food words started no

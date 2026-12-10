@@ -427,6 +427,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: food stores in more languages
+
+Run for 61 words for a grocery, a butcher, a fishmonger, a greengrocer, a corner store or a liquor store in the
+languages of the same 17 countries, each in a city of its own country and in Chicago (122 lines), read for the account,
+the kind, the steps the English name gets in Chicago and alcohol, with 11 lookalike businesses as controls. All 122
+started no account, none of the 61 in Chicago got a food step, and 5 of 9 alcohol answers were wrong. Now the six store
+lists start with those countries' words, held to their endings where a stem names something else too (гастроном-,
+alimentar-, Hentes). Measured: 0, 0 and 0; the controls are unchanged, and only the 160 lines with these words moved in
+the 7,080-line probe. This fixes the food words run's open item on grocery and butcher words. Not fixed: a line in Latin
+letters that isn't English keeps its own words on line 10.
+
 ### 2026-12-10: food words in more languages
 
 Run for 64 words for a bakery, a café, a restaurant, an ice cream shop or a bar in the languages of 17 countries

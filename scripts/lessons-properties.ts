@@ -2552,6 +2552,48 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Zoë & Søren's Café, Inc.", ""], ["Straße Grill LLC", ""], ["Sunrise Group LLC — “Sunrise”", ""]] as const,
     ([v, letter]) => { const p = latinLine(v); return (letter ? !!p && p.level === "error" && p.note.en.includes(letter) : p === null) || `${v}: ${p ? p.note.en : "taken"}`; });
 }
+// Food stores in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Sklep spożywczy in
+// Chicago, IL" started no account"): a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in
+// Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian,
+// Baltic, Persian or Urdu words started no account, in its own country or in Chicago, and a sklep monopolowy sold no
+// alcohol.
+{
+  const W: [string, string, string][] = [
+    ["Sklep spożywczy", "grocery", "Warsaw, Poland"], ["Delikatesy", "grocery", "Kraków, Poland"], ["Potraviny", "grocery", "Prague, Czechia"], ["Smíšené zboží", "grocery", "Brno, Czechia"],
+    ["Élelmiszerbolt", "grocery", "Budapest, Hungary"], ["Magazin alimentar", "grocery", "Bucharest, Romania"], ["Băcănie", "grocery", "Cluj-Napoca, Romania"],
+    ["Παντοπωλείο", "grocery", "Athens, Greece"], ["מכולת", "grocery", "Tel Aviv, Israel"], ["Продуктовий магазин", "grocery", "Kyiv, Ukraine"], ["Samoposluga", "grocery", "Belgrade, Serbia"],
+    ["Хранителен магазин", "grocery", "Sofia, Bulgaria"], ["Maisto prekių parduotuvė", "grocery", "Vilnius, Lithuania"], ["Pārtikas veikals", "grocery", "Riga, Latvia"],
+    ["Toidupood", "grocery", "Tallinn, Estonia"], ["سوپرمارکت", "grocery", "Tehran, Iran"], ["بقالی", "grocery", "Tehran, Iran"], ["کریانہ اسٹور", "grocery", "Lahore, Pakistan"],
+    ["Sklep mięsny", "meat", "Warsaw, Poland"], ["Masarnia", "meat", "Kraków, Poland"], ["Řeznictví", "meat", "Prague, Czechia"], ["Mäsiarstvo", "meat", "Bratislava, Slovakia"],
+    ["Hentesüzlet", "meat", "Budapest, Hungary"], ["Măcelărie", "meat", "Bucharest, Romania"], ["Κρεοπωλείο", "meat", "Athens, Greece"], ["אטליז", "meat", "Jerusalem, Israel"],
+    ["М'ясна лавка", "meat", "Kyiv, Ukraine"], ["Mesara", "meat", "Belgrade, Serbia"], ["Mesnica", "meat", "Zagreb, Croatia"], ["Месарница", "meat", "Sofia, Bulgaria"],
+    ["Mėsinė", "meat", "Vilnius, Lithuania"], ["Lihapood", "meat", "Tallinn, Estonia"], ["قصابی", "meat", "Tehran, Iran"], ["گوشت کی دکان", "meat", "Lahore, Pakistan"],
+    ["Sklep rybny", "fish", "Gdańsk, Poland"], ["Rybárna", "fish", "Prague, Czechia"], ["Halbolt", "fish", "Budapest, Hungary"], ["Pescărie", "fish", "Bucharest, Romania"],
+    ["Ιχθυοπωλείο", "fish", "Athens, Greece"], ["Ribarnica", "fish", "Zagreb, Croatia"], ["Рибарница", "fish", "Sofia, Bulgaria"], ["Kalapood", "fish", "Tallinn, Estonia"],
+    ["ماهی فروشی", "fish", "Tehran, Iran"], ["Warzywniak", "produce", "Warsaw, Poland"], ["Ovoce a zelenina", "produce", "Prague, Czechia"], ["Zöldséges", "produce", "Budapest, Hungary"],
+    ["Aprozar", "produce", "Bucharest, Romania"], ["Μανάβικο", "produce", "Athens, Greece"], ["ירקנייה", "produce", "Haifa, Israel"], ["Piljara", "produce", "Belgrade, Serbia"],
+    ["Плод и зеленчук", "produce", "Sofia, Bulgaria"], ["میوه فروشی", "produce", "Tehran, Iran"], ["Večerka", "convenience", "Prague, Czechia"], ["Éjjel-nappali", "convenience", "Budapest, Hungary"],
+    ["Ψιλικατζίδικο", "convenience", "Athens, Greece"], ["פיצוצייה", "convenience", "Tel Aviv, Israel"], ["Sklep monopolowy", "liquor", "Warsaw, Poland"], ["Vinotéka", "liquor", "Prague, Czechia"],
+    ["Italbolt", "liquor", "Budapest, Hungary"], ["Κάβα", "liquor", "Athens, Greece"], ["Alkoholipood", "liquor", "Tallinn, Estonia"]];
+  const lines = W.flatMap(([w, key, where]) => [[`${w} in ${where}`, key], [`${w} in Chicago, IL`, key]] as const);
+  forEvery("local food stores: a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Bulgarian, Baltic, Persian or Urdu, in its own country or in Chicago, starts an account read as that kind",
+    lines, ([l, key]) => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what).key; return k === key || `${l}: ${k}`; });
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  const twin: Record<string, string> = { grocery: "Grocery store", meat: "Butcher shop", fish: "Fish market", produce: "Produce store",
+    convenience: "Convenience store", liquor: "Liquor store" };
+  forEvery("local food stores: each of them in Chicago gets the steps its English name gets there (a sklep mięsny a butcher shop's, a κάβα a liquor store's)",
+    W.map(([w, key]) => [`${w} in Chicago, IL`, `${twin[key]} in Chicago, IL`] as const),
+    ([l, en]) => { if (!readStart(l)) return `${l}: no account`; const a = ids(l).join(" "), b = ids(en).join(" ");
+      return a === b || `${l}: ${a} | ${en}: ${b}`; });
+  forEvery("local food stores: a business whose name only shares letters with them (a Hentes law office, a Mesar building firm, a food chamber, a food software firm, a Mesarović consultancy, a Kava café, gastronomic tours, food safety advice, a food importer) is no food store",
+    ["Hentes Law Office in Chicago, IL", "Mesar Construction in Chicago, IL", "Potravinářská komora in Prague, Czechia", "Potraviny software company in Chicago, IL",
+      "Kava bar in Chicago, IL", "Aprozar consulting in Chicago, IL", "Mesarović Consulting in Chicago, IL", "Pescaria fishing tours in Chicago, IL",
+      "Гастрономічні тури in Kyiv, Ukraine", "Consultanță siguranță alimentară in Bucharest, Romania", "Вносител на хранителни стоки in Sofia, Bulgaria"],
+    l => { const s = readStart(l); const k = s ? kindOf(s.what).key : "none"; return !["grocery", "meat", "fish", "produce", "convenience", "liquor"].includes(k) || `${l}: ${k}`; });
+  forEvery("local food stores: a sklep monopolowy, a vinotéka, an italbolt, a κάβα or an alkoholipood sells alcohol, and a grocery, a butcher or a greengrocer named in those languages doesn't",
+    [["Sklep monopolowy", true], ["Vinotéka", true], ["Italbolt", true], ["Κάβα", true], ["Alkoholipood", true], ["Sklep spożywczy", false], ["Řeznictví", false], ["Warzywniak", false], ["Potraviny", false]] as const,
+    ([w, yes]) => sellsAlcohol(w) === yes || `${w}: ${yes ? "no alcohol" : "alcohol"}`);
+}
 // Food words in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Piekarnia in Chicago,
 // IL" started no account"): a bakery, café, restaurant, ice cream shop or bar named in Polish, Czech, Slovak, Hungarian,
 // Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian, Baltic, Persian or Urdu words started no
