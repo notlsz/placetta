@@ -2705,6 +2705,46 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const bad = previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).filter(i => /^pv-(?:chi-(?:license|plan-review|sanitation)|g-alcohol|g-mobile-food|ttb-|dea-|g-trade-(?:pharmacy|childCare|careHome|lodging|clinic))/.test(i));
       return (!bad.length && !["restaurant", "bar", "liquor", "pharmacy", "childCare", "careHome", "lodging", "mobile", "bakery", "brewery", "fitness", "coffee"].includes(k)) || `${l}: ${k} ${bad.join(" ")}`; });
 }
+// A trade named before its clients in another language (bug hunt 2026-12-10, LESSONS ""Fontanero para restaurantes
+// en Madrid" needed food hygiene"): in 1,452 lines (Spanish, French, Italian, Portuguese and German, 13 cities), 556 of
+// the 762 whose trade starts an account alone took their clients' kind or steps and 54 more started none, while 415 of
+// the 508 whose trade starts none alone took a client's step (a restaurant's food registration, a bar's drink licence,
+// a pharmacy's licence), though "Plumber for restaurants" read as a plumber.
+{
+  const read = (l: string) => { const s = readStart(l); return s && { kind: kindOf(s.what).key, ids: previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(",") }; };
+  const LANGS: [string, string[], string[], string[], string][] = [
+    ["para", ["en Madrid, España", "en Ciudad de México, CDMX"], ["Fontanero", "Electricista", "Constructora", "Empresa de mudanzas", "Empresa de seguridad"],
+      ["restaurantes", "bares", "farmacias", "guarderías", "hoteles", "panaderías", "residencias de ancianos", "gimnasios"], "oficinas"],
+    ["pour", ["à Paris, France", "à Montréal, QC"], ["Plombier", "Plomberie", "Électricien", "Entreprise de déménagement", "Société de sécurité"],
+      ["restaurants", "bars", "pharmacies", "crèches", "hôtels", "boulangeries", "maisons de retraite", "salles de sport"], "bureaux"],
+    ["per", ["a Roma, Italia"], ["Idraulico", "Elettricista", "Impresa edile", "Traslochi", "Istituto di vigilanza"],
+      ["ristoranti", "bar", "farmacie", "asili nido", "alberghi", "panetterie", "case di riposo", "palestre"], "uffici"],
+    ["para", ["em Lisboa, Portugal", "em São Paulo, SP"], ["Encanador", "Eletricista", "Empreiteira", "Empresa de mudanças", "Segurança privada"],
+      ["restaurantes", "bares", "farmácias", "creches", "hotéis", "padarias", "lares de idosos", "academias"], "escritórios"],
+    ["für", ["in Berlin, Deutschland", "in Wien, Österreich"], ["Klempner", "Elektriker", "Umzugsfirma", "Sicherheitsdienst"],
+      ["Restaurants", "Bars", "Apotheken", "Kitas", "Hotels", "Bäckereien", "Pflegeheime", "Fitnessstudios"], "Büros"],
+  ];
+  forEvery("trades named before their clients in another language: a plumber, electrician, builder, mover or security firm named before para, pour, per or für and a restaurant, bar, pharmacy, daycare, hotel, bakery, nursing home or gym gets the steps and the kind the trade alone gets in Madrid, Mexico City, Paris, Montréal, Rome, Lisbon, São Paulo, Berlin and Vienna",
+    LANGS.flatMap(([f, places, trades, clients]) => places.flatMap(p => trades.flatMap(t => clients.map(c => [`${t} ${f} ${c} ${p}`, `${t} ${p}`] as const)))),
+    ([l, alone]) => { const r = read(l), b = read(alone); if (!b) return `${alone}: no account`; if (!r) return `${l}: no account`;
+      return (r.ids === b.ids && r.kind === b.kind) || `${l}: ${r.kind} ${r.ids} | ${b.kind} ${b.ids}`; });
+  forEvery("trades named before their clients in another language: a supplier, installer, locksmith, roofer or heating firm whose own word starts no account alone still starts one, with the kind and steps it gets serving offices, not its clients' (a Proveedor para restaurantes, a Fournisseur pour bars, a Lieferant für Apotheken)",
+    ([["para", "en Madrid, España", ["Proveedor", "Instalador", "Cerrajero"], "oficinas"], ["pour", "à Paris, France", ["Fournisseur", "Installateur", "Serrurier", "Chauffagiste"], "bureaux"],
+      ["per", "a Roma, Italia", ["Fornitore", "Installatore", "Fabbro"], "uffici"], ["para", "em Lisboa, Portugal", ["Fornecedor", "Instalador", "Serralheiro", "Canalizador"], "escritórios"],
+      ["für", "in Berlin, Deutschland", ["Lieferant", "Installateur", "Schlüsseldienst", "Dachdecker", "Sanitärbetrieb"], "Büros"]] as const)
+      .flatMap(([f, p, trades, offices]) => trades.flatMap(t => LANGS.find(x => x[0] === f && x[1][0].endsWith(p.split(" ").slice(1).join(" ")))![3].slice(0, 4)
+        .map(c => [`${t} ${f} ${c} ${p}`, `${t} ${f} ${offices} ${p}`] as const))),
+    ([l, twin]) => { const r = read(l), b = read(twin); if (!r) return `${l}: no account`; return (r.ids === b?.ids && r.kind === b?.kind) || `${l}: ${r.kind} ${r.ids} | ${twin}: ${b?.kind} ${b?.ids}`; });
+  forEvery("trades named before their clients in another language: a business named before a word for \"for\" stays that business (a restaurant for events, a bar for students, a bakery for coeliacs, a pizzeria for families, a café for students)",
+    [["Restaurante para eventos en Madrid, España", "restaurant"], ["Panadería para celíacos en Madrid, España", "bakery"], ["Bar pour étudiants à Paris, France", "bar"],
+      ["Restaurant für Familien in Berlin, Deutschland", "restaurant"], ["Pizzeria per famiglie a Roma, Italia", "restaurant"], ["Cafetería para estudiantes en Madrid, España", "coffee"]] as const,
+    ([l, kind]) => { const r = read(l); return r?.kind === kind || `${l}: ${r ? r.kind : "no account"}`; });
+  forEvery("trades named before their clients in another language: the goods a supplier names after de, des or von stay in what it is, and two trades joined stay as written (a wine supplier for restaurants, a beer distributor for bars)",
+    [["Proveedor de vinos para restaurantes", "vinos"], ["Fournisseur de vins pour restaurants", "vins"], ["Distribuidor de cerveza para bares", "cerveza"],
+      ["Fornitore di vini per ristoranti", "vini"], ["Fornecedor de bebidas para bares", "bebidas"], ["Lieferant von Wein für Restaurants", "Wein"],
+      ["Fontanero y electricista para restaurantes", "electricista"]] as const,
+    ([w, goods]) => servedOut(w).includes(goods) || `"${w}" read as "${servedOut(w)}"`);
+}
 // A profession named with its field (bug hunt 2026-12-10, LESSONS ""Immigration lawyer in Chicago, IL" started no
 // account"): "Math tutor", "Spanish translator", "Medical interpreter", "Tax accountant", "Immigration lawyer" and
 // "Estate planning attorney" started none (44 of 52 lines at four places), though "Tutoring", "Translation services",

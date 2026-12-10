@@ -46,6 +46,12 @@ const COMPOUND = /^(\p{L}{3,}?)(beratung|buchhaltung|reinigung|schulung|versiche
 /** The languages that name the service first and its clients after a word for "for" or "of": "Consultoría para
  *  restaurantes", "Limpieza de hoteles", "Nettoyage d'hôtels", "Consulenza per ristoranti", "Beratung für Apotheken". */
 const AFTER = /^((?:consultor[ií]a|consultores|asesor[ií]a|asesores|contabilidad|contadores|limpieza|formaci[oó]n|capacitaci[oó]n|seguros|abogados?|marketing|publicidad|fotograf[ií]a|conseil|cabinet (?:de conseil|comptable|d'avocats)|comptabilit[eé]|expert-comptable|nettoyage|formation|assurances?|avocats?|publicit[eé]|consulenza|consulenti|contabilit[aà]|pulizi[ae]|formazione|assicurazioni|avvocat[oi]|studio legale|consultoria|contabilidade|limpeza|forma[cç][aã]o|advogados?|beratung|buchhaltung|reinigung|schulung(?:en)?|versicherung(?:en)?|werbung)(?:\s+[\p{L}-]+)?)\s+(?:para|de|del|de la|de los|de las|pour|des|du|d'|en|per|dei|delle|degli|da|dos|das|em|f[uü]r|von)\s*\S.*$/iu;
+/** A trade or a supplier in the languages that name it first and its clients after a word for "for": "Fontanero para
+ *  restaurantes", "Plombier pour bars", "Klempner für Apotheken", "Elettricista per hotel", "Cerrajero para bares".
+ *  Only after a word for "for": "de", "des" and "von" can name its goods ("Proveedor de vinos"). A distributor stays
+ *  out, as it can carry the drink its clients pour. */
+const TRADE_ABROAD = String.raw`(?:constructoras?|contratistas?|plomer(?:o|os|a|as|[ií]a)|fontaner(?:o|os|a|as|[ií]a)|electricistas?|alba[ñn]il(?:es)?|plombiers?|plomberie|[ée]lectriciens?|chauffagistes?|couvreurs?|ma[çc]ons?|klempner\p{L}*|elektriker\p{L}*|elektroinstallat\p{L}*|sanit[äa]r\p{L}*|installateur(?:e|en|s)?|dachdecker\p{L}*|bauunternehm\p{L}*|idraulic[oi]|elettricist[ai]|impres[ae] edil[ei]|encanador(?:es)?|canalizador(?:es)?|eletricistas?|empreiteir[oa]s?|cerrajer(?:o|os|a|as|[ií]a)|serruriers?|serrurerie|schl[üu]sseldienst\p{L}*|schlosser\p{L}*|fabbr[oi]|chaveir[oa]s?|serralheir[oa]s?|mudanzas?|d[ée]m[ée]nage(?:ment|ments|urs?)|umzug\p{L}*|traslochi|mudan[çc]as|seguridad|vigilantes?|s[ée]curit[ée]|gardiennage|sicherheitsdienst\p{L}*|wachdienst\p{L}*|vigilanza|sicurezza|seguran[çc]a|proveedor(?:es)?|fournisseurs?|lieferant(?:en)?|fornitor[ei]|fornecedor(?:es)?|instalador(?:es)?|installat(?:eurs?|or[ei])|pintor(?:es)?|peintres?|maler(?:betrieb)?|pittor[ei]|carpinter(?:o|os|[ií]a)|menuisiers?|tischler\p{L}*|falegnam[ei]|mec[áa]nicos?|m[ée]caniciens?|mechaniker|meccanic[oi])`;
+const FOR_ABROAD = new RegExp(String.raw`^((?:.*?\s)?${TRADE_ABROAD}(?:\s+[\p{L}-]+)?)\s+(?:para|pour|per|f(?:ü|ue?)r)\s+\S.*$`, "iu");
 /** Words that join two businesses, so that both are the firm's own. */
 const JOIN = /\b(?:and|with|plus|also|or|as well as|und|et|avec|mit|con|y)\b|[&+\/,;|]|和|及|与|兼|并|、|，|；/i;
 
@@ -75,5 +81,16 @@ export function servedOut(what: string): string {
   const c = m ? null : clientsFirst(core);
   if (c) return c + rest;
   const a = AFTER.exec(w);
-  return a ? a[1] : what;
+  if (a) return a[1];
+  // and a trade there: until 2026-12-10 a "Fontanero para restaurantes" in Madrid needed the EU's food hygiene
+  // registration, a "Plombier pour bars" in Paris a licence to sell drink and a "Klempner für Apotheken" a pharmacy
+  // licence (33 of 34 such lines), though "Plumber for restaurants" read as a plumber
+  return tradeFirst(w) ?? what;
+}
+
+/** A trade or a supplier named in Spanish, French, Italian, Portuguese or German before its clients, after a word for
+ *  "for": "Fontanero" in "Fontanero para restaurantes", "Plombier" in "Plombier pour bars"; null for any other line. */
+export function tradeFirst(line: string): string | null {
+  const t = FOR_ABROAD.exec((line || "").trim().replace(/\s+/g, " "));
+  return t && !JOIN.test(t[1]) ? t[1] : null;
 }

@@ -8674,6 +8674,38 @@ kind).
   dogs" after it and "Dog" before it, and the guard holds both.
 - A licence for the care of people is read with whom the business cares for, not from the word for the care alone.
 
+## 2026-12-10: "Fontanero para restaurantes en Madrid" needed food hygiene
+
+**What happened.** The trades fixes read whom a trade serves after "for" and before the trade, in English. Spanish,
+French, Italian, Portuguese and German name it after their own word for "for": "Fontanero para restaurantes",
+"Plombier pour bars", "Idraulico per farmacie", "Encanador para padarias", "Klempner für Apotheken". The bug hunt ran
+trades, movers, security firms, installers and suppliers in those five languages (121 trades at 13 places: Madrid,
+Mexico City, Barcelona, Paris, Lyon, Montréal, Rome, Milan, Lisbon, São Paulo, Berlin, Munich, Vienna) before 12 kinds
+of client: 1,452 lines, each compared with the trade alone. Of the 816 whose trade starts an account alone, 610
+differed: 296 went on as their client (a restaurant, a bar, a café, a bakery, a grocery) with its food registration,
+hygiene training or alcohol licence, 260 as a shop with their client's pharmacy, daycare, hotel or care home licence,
+and 54 started none. Of the 508 whose trade starts none alone but whose line started one, 415 took a client's step.
+
+**Why.** servedOut cut the clients after a word for "for" in other languages only for services in its list (AFTER:
+consulting, accounting, cleaning, insurance), which holds no trades or suppliers, so the clients were read as the
+firm's own business. The service kind cut clients only after the English words (SERVES), so an "Installateur pour
+salons de coiffure" was a hair salon even once its clients were cut.
+
+**The fix.** servedOut reads a trade, a mover, a security firm, an installer or a supplier named in those languages
+(TRADE_ABROAD) before "para", "pour", "per" or "für" as the business (tradeFirst), and the service kind cuts where
+servedOut cut. Only after a word for "for": "de", "des" and "von" can name the goods ("Proveedor de vinos"), and a
+distributor stays out, as it can carry the drink its clients pour. Such a line starts an account even where the trade's
+word alone starts none ("Proveedor para restaurantes"), with the steps it gets serving offices. "Plomberie" is a
+contractor's word too. Left as they were: a business named before the word ("Restaurante para eventos", "Bar pour
+étudiants"), two trades joined ("Fontanero y electricista para restaurantes", as in English) and clients after "de"
+("Plomero de restaurantes"). Measured: 852 of the 852 now get the trade's own steps and kind, and the 600 whose trade
+starts none alone start with no client's step; none of the 7,080 probe lines moved.
+
+**The guard.** `test:lessons` "trades named before their clients in another language: ..." (four properties: 344 lines
+with 24 trades before 8 clients at 9 places take the trade's steps and kind; 76 suppliers, installers, locksmiths,
+roofers and heating firms whose word alone starts none take the steps they get serving offices; six businesses named
+before the word stay that business; and seven goods after "de" or "von", and two trades joined, stay in what is read).
+
 ## 2026-12-10: "Restaurant plumber in Chicago, IL" needed a food licence
 
 **What happened.** The trades fix read whom a trade serves after "for" ("Plumber for restaurants"), but a line can name

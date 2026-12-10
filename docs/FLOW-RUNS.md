@@ -490,6 +490,21 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: trades named before their clients in other languages
+
+Run for trades, movers, security firms, installers and suppliers in Spanish, French, Italian, Portuguese and German (121
+trades at 13 places, from Madrid and Mexico City to Montréal, São Paulo and Vienna) before "para", "pour", "per" or
+"für" and 12 kinds of client (1,452 lines), each compared with the trade alone for the account, the kind and the steps.
+Of the 816 whose trade starts an account alone, 610 differed: 296 took a food or drink place's kind and steps, 260 a
+shop's kind with their client's licence, and 54 started none; of the 508 whose trade starts none alone, 415 took a
+client's step. Now servedOut reads the trade first there (tradeFirst) and the service kind cuts with it. Measured: 852
+of 852 get the trade's own steps and kind, the 600 whose trade starts none alone start with no client's step, and none
+of the 7,080 probe lines moved. Not fixed: clients after "de" ("Plomero de restaurantes"); two trades joined
+("Fontanero y electricista para restaurantes", "Plumber and electrician for restaurants"); a locksmith, roofer, heating
+firm, installer or supplier named alone in these languages ("Cerrajero", "Dachdecker", "Chauffagiste") starts none;
+a food supplier ("Fornitore alimentare", "Proveedor de alimentos") reads as a shop; and a business for animals in these
+languages ("Guardería para perros", "Hotel para perros", "Farmacia para mascotas") still takes the licence for people.
+
 ### 2026-12-10: trades named after their clients
 
 Run for 67 trades and services after 16 kinds of client ("Restaurant plumber", "Bar POS installer", "Pharmacy

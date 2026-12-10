@@ -336,7 +336,11 @@ const SERVICE_ALL = SERVICE_KINDS.map(([re, k]) => [new RegExp(re.source, re.fla
 function serviceKind(what: string): Kind | null {
   if (NAMES_GOODS.test(ownWords(what))) return null;
   const reads = (s: string) => { const f = careFold(s), care = !NOT_CARE.test(f); return (x: ServiceKind) => !x.care ? s : !care ? null : x.care === "raw" ? s : f; };
-  const cut = what.replace(new RegExp(String.raw`\s+${SERVES}\s[\s\S]*$`, "i"), ""), inCut = reads(cut);
+  const cut0 = what.replace(new RegExp(String.raw`\s+${SERVES}\s[\s\S]*$`, "i"), ""), head = servedOut(what).trim();
+  // (in the languages that name the clients after their own word for "for", servedOut cuts them: until 2026-12-10 an
+  // "Installateur pour salons de coiffure" and a "Consultoría para peluquerías" were hair salons)
+  const cut = cut0 === what && head !== what.trim() && what.trim().toLowerCase().startsWith(`${head.toLowerCase()} `) ? head : cut0,
+    inCut = reads(cut);
   // (and the clients after "for" are never the service, where the words before it name one: "Podcast for gyms" sells no
   // fitness classes, servedOut)
   const forOut = cut !== what && cut.trim().toLowerCase().endsWith(servedOut(what).trim().toLowerCase());

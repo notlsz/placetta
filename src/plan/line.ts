@@ -11,7 +11,7 @@ import { BAR_NOT_PLACE, BAR_NO_DRINK, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
-import { SERVES, servedOut } from "../forms/served";
+import { SERVES, servedOut, tradeFirst } from "../forms/served";
 import { animalBusiness } from "../forms/animals";
 import { anyCountry, cityAlias, cityAliasAt, cityAliasIn, cityWhole, cityZh, countryInOtherWords, countryNamed, countryZhNames, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
 
@@ -683,8 +683,11 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // "Animal shelter", "Kennel for dogs" and "Taxi for pets" started none, src/forms/animals.ts)
   // (or a firm whose own words name one before whom it serves: until 2026-12-10 "Tax preparer for small businesses" and
   // "Electrical contractor that serves homeowners" started none, though "Tax preparer" and "Electrical contractor" did)
+  // (or a trade or a supplier named before its clients in another language: "Proveedor para restaurantes" started an
+  // account while its clients read as its kind, and must still once they don't)
   const own = servedOut(what).trim();
-  if (!sell && !namesBusiness(what) && !(own !== what && namesBusiness(own)) && !clientsNamed(what).some(namesBusiness) && !animalBusiness(what)) return null;
+  if (!sell && !namesBusiness(what) && !(own !== what && namesBusiness(own)) && !clientsNamed(what).some(namesBusiness) && !animalBusiness(what)
+    && !tradeFirst(what)) return null;
   // (a firm that says whom it serves takes more words to say it: until 2026-12-10 "Real estate broker that serves
   // liquor stores" read as a sentence, so as its clients' kind, and took a liquor licence; "... serves food trucks"
   // started none)
