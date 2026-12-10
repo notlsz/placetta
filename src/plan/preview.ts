@@ -352,7 +352,12 @@ const SELLS_GOODS = /\b(?:\w*(?<!work|photo)shops?|\w*stores?|retail\w*|boutique
 // or an accountant sells none, whoever it serves ("Gun shop accounting", "Restaurant law firm", 餐厅会计事务所: until
 // Dec 9 each was told to get a seller's or a sales tax permit), so its clients are left out first.
 const LAW_ACCOUNTS = /\b(?:law|legal|attorneys?|lawyers?|accounting|accountants?|cpas?|tax)\b|会计|律师|律所/i;
-export const servicesOnly = (what: string) => { const w = simp(what), own = ownWords(w); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(LAW_ACCOUNTS.test(own) ? own : clientsOut(w)); };
+/** How much of a line the sales tax readers below read, as kindOf does (KIND_READS, src/plan/prefill.ts): what a person
+ *  wrote past this many characters isn't what the business sells. Until 2026-12-10 they read the whole line, and
+ *  "sales tax: a long line is read in under a second" failed CI at 1,018 ms on 200,000 Chinese characters. */
+const LINE_READS = 2000;
+const lineHead = (what: string) => what.length > LINE_READS ? what.slice(0, LINE_READS) : what;
+export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(LAW_ACCOUNTS.test(own) ? own : clientsOut(w)); };
 /** A service Texas and New York don't tax: neither state taxes legal, consulting, real estate, financial planning,
  *  translation or tutoring work (Texas Pub. 96-259 lists the services it taxes, and Pub. 94-127 calls consulting and
  *  tax returns nontaxable; New York's TB-ST-175: "Sales of services are generally exempt ... unless they are
@@ -370,7 +375,7 @@ const TAXED = /\b(?:it|i\.t\.|tech\w*|computers?|software|data|cyber\w*|security
  *  specified by Iowa law" (revenue.iowa.gov), and Iowa Code 423.2(6) names "Investment counseling" and none of the rest:
  *  a financial advisor keeps Iowa's permit, the others get none. */
 const CT_TAXED = /\bconsult|\btax (?:preparation|preparers?|prep|advis)|\bfinancial|\baccount|\bcpas?\b|咨询|会计/i, IA_TAXED = /\bfinancial/i;
-export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { const own = ownWords(simp(what)), w = LAW_ACCOUNTS.test(own) ? own : simp(what); return !UNTAXED.test(w) || TAXED.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) ? {} : { untaxedIA: true }) } as const; };
+export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { what = lineHead(what); const own = ownWords(simp(what)), w = LAW_ACCOUNTS.test(own) ? own : simp(what); return !UNTAXED.test(w) || TAXED.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) ? {} : { untaxedIA: true }) } as const; };
 /** A business that sells only a service (servicesOnly): what its state doesn't tax (untaxedNeeds), and, when it hires no
  *  one, that the one registration some states open for sales tax and withholding together covers nothing it does
  *  (soloUntaxed, SOLO_LEFT_OUT in src/forms/registry.ts). */

@@ -8480,6 +8480,25 @@ French word that starts with Ş or É is bounded without `\b`, which sees no wor
   accents off).
 - Never begin a pattern with `\b` before a letter outside a to z.
 
+## 2026-12-10: the sales tax readers read a 200,000-character line whole, a day after the kind reader stopped doing so
+
+**What happened.** "sales tax: a long line is read in under a second" (`test:lessons`) failed CI on the food kinds pull
+request at 1,018 ms for `"律师"` written 100,000 times. Alone, `untaxedNeeds` and `servicesOnly` take 15 to 75 ms on
+that line; inside the suite they took a second, as `kindOf` had the night before.
+
+**Why.** The 2026-12-09 lesson bounded `kindOf` to a line's first 2,000 characters and wrote the rule ("a reader of what a
+person typed bounds how much it reads"), but checked only the reader that failed. `untaxedNeeds` and `servicesOnly` still
+ran the whole line through the food, trade and service patterns, and each pull request that adds patterns (the food
+words in many languages, the food kinds) adds to the time of their first pass over two-byte text.
+
+**The fix.** Both read the line's first 2,000 characters (`LINE_READS`, src/plan/preview.ts), as `kindOf` does.
+
+**The guard.** `test:lessons` "sales tax: a long line is read from its first 2,000 characters, in a tenth of the
+property's second, and is untaxed or not as its first words say" (six lines, English and Chinese; 4 of 6 failed before),
+beside the property that failed, which is unchanged.
+
+**Rule.** When a lesson's rule names a kind of code ("a reader of what a person typed"), every reader of that kind is
+checked the same day, not only the one that failed.
 ## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
 
 **What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,
