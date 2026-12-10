@@ -11,7 +11,7 @@ import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_S
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
-import { cityAlias, cityAliasAt, cityAliasIn, cityZh, countryInOtherWords, countryNamed, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
+import { anyCountry, cityAlias, cityAliasAt, cityAliasIn, cityWhole, cityZh, countryInOtherWords, countryNamed, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
 export const STATES: [string, string][] = [["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"], ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"], ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"], ["IN", "Indiana"], ["IA", "Iowa"], ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"], ["ME", "Maine"], ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"], ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"], ["NV", "Nevada"], ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"], ["NY", "New York"], ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"], ["OK", "Oklahoma"], ["OR", "Oregon"], ["PA", "Pennsylvania"], ["RI", "Rhode Island"], ["SC", "South Carolina"], ["SD", "South Dakota"], ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"], ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"]];
@@ -65,6 +65,11 @@ const ZH_VERB = "新开|新開|开设(?![计計备備施])|開設(?![计計备�
  *  開咗間, 开个, 经营一家). A 家 that starts the business's own name stays with it: 家具店, 家居店, 家电行, 家政公司,
  *  家常菜馆 (until 2026-12-10 开家具店 named the business 具店). */
 const ZH_OPEN = `(?:${ZH_VERB})(?:了|咗|着|著)?(?:一?(?:家(?!具|居|电|電|政|纺|紡|私|俬|常)|间|間|个|個))?`;
+/** Words that begin with 开 or 開 and aren't the word for opening, kept in the business's name: a place (开罗, 开普敦, 开封,
+ *  开曼群岛), a pistachio (开心果), a development zone (开发区), open-plan (开放式), a locksmith (开锁). Until 2026-12-10
+ *  the name lost each 开: 在纽约开开心果专卖店 was named 心果专卖店, and 在开封开奶茶店 封奶茶店. 开罗马 is still opening a
+ *  Roman one. */
+const ZH_OPEN_WORD = "[开開](?:罗(?!马)|羅(?!馬)|普敦|封|曼群岛|曼群島|心果|发区|發區|放式|锁|鎖)";
 /** Ends in a US state ("Shanghai, WV" is a town in West Virginia). Macau's own code is MO and no town in Missouri carries
  *  its name, so "Macau, MO" is Macau. */
 const usTail = (v: string, a: (typeof ABROAD)[number]) => {
@@ -192,6 +197,9 @@ export function farPlace(v: string): Far | null {
   if (own && !parts.some(x => STATES.some(([c, n]) => c === x.toUpperCase() || n.toLowerCase() === x.toLowerCase()))) return farPlace([...parts.slice(0, -1), own.en].join(", "));
   // (a country's or a province's name in Latin letters as a part of its own isn't counted: "北温哥华, British Columbia, Canada")
   if (cjk && parts.filter(x => !isCountryName(x) && !provinceOf(x)).join("").replace(/\s/g, "").length > 14) return null;
+  // a city abroad whose Chinese name is read only as the whole place: 札幌, 汉堡市, 日本京都 (cityWhole)
+  const whole = cjk && parts.length === 1 ? cityWhole(s) : undefined, wk = whole ? anyCountry(whole.code) : undefined;
+  if (whole && wk) return { city: whole.en, state: wk.en, name: `${wk.zh}${whole.said}` };
   const p = worldPlaces(s), k = p.country;
   if (!k || k.code === "US") return null;
   const state = k.code === "CN" ? "China" : k.code === "HK" ? "Hong Kong SAR" : k.code === "MAC" ? "Macau SAR" : k.en;
@@ -210,9 +218,12 @@ export function farPlace(v: string): Far | null {
     // (Brasília) doesn't lose 巴西 (Brazil) and leave 利亚
     // (what is left beside such a name is then a business word, not another city: 日本大阪烧 is a dish)
     const alias = p.city ? undefined : cityAliasAt(s), own = !!alias && !/[a-z]/.test(alias[0]) && !new RegExp(`^(?:${k.names.source})$`, "i").test(alias[0]);
-    let rest = (own ? s.split(alias![0]).join("") : s).replace(new RegExp(k.names.source, "gi"), "");
+    // (the city's own names first: 墨西哥城 holds 墨西哥, and until 2026-12-10 was read as Mexico and a city named 城, so
+    // 在墨西哥城开餐厅 started no account)
+    let rest = own ? s.split(alias![0]).join("") : s;
+    for (const a of [...(p.city?.aliases ?? [])].sort((x, y) => y.length - x.length)) if (/[^\x00-\x7f]/.test(a)) rest = rest.split(a).join("");
+    rest = rest.replace(new RegExp(k.names.source, "gi"), "");
     if (region) rest = rest.split(region.said).join("");
-    for (const a of p.city?.aliases ?? []) if (/[^\x00-\x7f]/.test(a)) rest = rest.split(a).join("");
     rest = rest.replace(/[\s,，]/g, "");
     // the province alone is where it is, as "Ontario, Canada" is (until 2026-12-10, a city named 安大略省); but 安大略 alone,
     // without 省, is also Ontario, California's name, so it is asked about, as "Bakery in Ontario" is
@@ -247,6 +258,19 @@ export function farPlace(v: string): Far | null {
   if (p.city && parts.length > 1 && parts.every(names)) return { city: p.city.en, state, name: p.city.zh };
   return null;
 }
+/** The places to try in a Chinese line that holds 开 or 開 inside its place: what follows 在 (or the line's start, when it
+ *  starts with 开) up to each later 开, longest first, where it holds a 开 of its own ("开罗" in 在开罗开奶茶店, "南非开普敦"). */
+function openSpans(t: string): string[] {
+  const starts = [...t.matchAll(/(?:在|位于|位於)\s*/g)].map(m => m.index! + m[0].length);
+  if (/^[开開]/.test(t)) starts.unshift(0);
+  const out: string[] = [];
+  for (const from of starts) {
+    const span = t.slice(from).split(/[，,。]/)[0];
+    const ends = [...span.matchAll(/[开開]/g)].map(m => m.index!).filter(i => i > 0 && i <= 14).reverse();
+    for (const i of ends) { const x = span.slice(0, i).trim(); if (/[开開]/.test(x) && CJK.test(x) && !out.includes(x)) out.push(x); }
+  }
+  return out;
+}
 /** The place abroad a whole line says the business is in: what follows "in", "at" or "near", or the last parts of an
  *  address; in Chinese, what stands between 在 and 开, before 开 at the start, or after the last comma. A name that is
  *  only part of what the business is ("Thai restaurant", "Japan-style curry", 韩国料理) is not where it is. */
@@ -254,6 +278,10 @@ export function farIn(t: string): Far | null {
   const four = abroadIn(t);
   if (four) return { city: four.city, state: four.state, name: four.name };
   const tries: string[] = [];
+  // a place whose name holds 开 or 開 (开罗, 开普敦, 开曼群岛, 南非开普敦) is read through it, the longest that reads first:
+  // that 开 is the name's, not the word for opening. Until 2026-12-10 在开罗开奶茶店 read no place, and 在南非开普敦开奶茶店 was
+  // in South Africa with a business named 普敦奶茶店
+  tries.push(...openSpans(t));
   const zh = new RegExp(`(?:在|位于|位於)\\s*([^开開，,。]{1,14}?)\\s*(?:${ZH_VERB}|[，,]|$)`).exec(t) ?? new RegExp(`^([^开開，,。在]{1,14}?)(?:${ZH_VERB})`).exec(t) ?? /[，,]\s*([^，,。]{1,14})$/.exec(t);
   if (zh && CJK.test(zh[1])) tries.push(zh[1]);
   const en = /\b(?:in|at|near)\s+([^?!]+?)\s*$/i.exec(t);
@@ -528,8 +556,8 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
     if (zh) what = what.replace(new RegExp(`(?:${zh[0].source})州?`, "g"), " ");
     // without the word for opening it, as the line said it: 开了一家, 開咗間, 经营, 新开, 开设 (until 2026-12-10 the account
     // was named 杭州了一家奶茶店, 纽约经营酒吧 or 台北設一間奶茶店)
-    what = what.replace(ZH_REGION, " ").replace(/^[\s,，、]+/, "").replace(ZH_LEAD, "").replace(/^\s+/, "").replace(new RegExp(`^${ZH_OPEN}`), "").replace(/^的/, "")
-      .replace(new RegExp(`${ZH_OPEN}(?=\\S)`, "g"), "").replace(/的(?=\S)/, "");
+    what = what.replace(ZH_REGION, " ").replace(/^[\s,，、]+/, "").replace(ZH_LEAD, "").replace(/^\s+/, "").replace(new RegExp(`^(?!${ZH_OPEN_WORD})${ZH_OPEN}`), "").replace(/^的/, "")
+      .replace(new RegExp(`(?!${ZH_OPEN_WORD})${ZH_OPEN}(?=\\S)`, "g"), "").replace(/的(?=\S)/, "");
   }
   what = what.replace(/[,，、:：;；()（）]+/g, " ").replace(/\s+/g, " ").trim();
   // and the English words around a name in Chinese or Japanese, the place after "in" or "at" and "Opening a" before the

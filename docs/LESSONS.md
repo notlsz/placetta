@@ -8582,6 +8582,38 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: 在札幌开奶茶店 started no account, and 在开罗开奶茶店 named the business 罗奶茶店
+
+**What happened.** A first line in Chinese names the business and the city it opens in. Of 133 cities abroad written in
+Chinese and tried as 在{city}开奶茶店, 59 started no account: 札幌, 京都, 神户, 广岛, 济州, 台中, 台南, 汉堡, 南特, 墨西哥城,
+惠灵顿, 基督城, 霍巴特, 黄金海岸, 哈瓦那, 贝洛奥里藏特 and 43 more, where 东京 and 大阪 started one. A city whose name holds
+开 was cut there: 在开罗开奶茶店 read no place and named the business 罗奶茶店, 在南非开普敦开奶茶店 was South Africa with a
+普敦奶茶店, and 在中国开封开奶茶店 named it 封奶茶店. The business's own 开 went too: 在纽约开开心果专卖店 was a 心果专卖店, 开锁店
+a 锁店 and 开放式厨房餐厅 a 放式厨房餐厅. 墨西哥城 was read as Mexico and a city named 城, so it started none.
+
+**Why.** A place written in Chinese was read from the cities with their own guides and from the countries' names, and a
+city abroad that no list held, with no country before it, was no place, so no account. Many of those names are words
+as well (汉堡 a burger, 札幌 a beer, 神户 a beef, 惠灵顿 a steak, and 京都 sits in 北京都), so they could not join the
+lists of city names, which are read inside any line. The place reader took the words between 在 and the first 开, and
+the name reader took the first 开 it met for the word for opening.
+
+**The fix.** 49 cities in 22 countries, 76 names in Simplified and Traditional (`WHOLE_ZH`, src/geo/allCountries.ts),
+are read only as the whole place: alone, with 市, or after their own country (`cityWhole`). 在汉堡开奶茶店 is Hamburg and
+在纽约开汉堡店 is still a burger shop in New York. Names two places share (奥克兰, 珀斯, 圣彼得堡, 敖德萨, 哈利法克斯, 维多利亚,
+泗水, 万隆) are left out, so the line still asks where. The place reader also tries the words up to each later 开
+(`openSpans`, src/plan/line.ts), and 开罗, 开普敦, 开封, 开曼群岛, 开心果, 开发区, 开放式 and 开锁 keep their 开 in the business's
+name (`ZH_OPEN_WORD`); 开罗马 is still opening a Roman one. A city's own Chinese names are read out of a place before
+the countries' are, so 墨西哥城 is Mexico City. 125 of the 133 cities now start an account there (73 before); the 7
+shared names ask where, and 奥克兰 is still Oakland.
+
+**Rules.**
+- A city's name that is also a word is read only as the whole place a line gives, never inside other words: a list read
+  inside any line holds no name a menu or a sentence can hold.
+- A reader that cuts at a character checks the names that begin with it: a place's name and a business's name keep
+  their 开.
+- A place in Chinese is tried in every form a first line takes (在X开, 我在X开了一家, X开), after its country, with 市, and
+  with the names two places share, before it ships.
+
 ## 2026-12-10: 海鲜店 in New York got a food store's licence, and "Seafood market" a restaurant's
 
 **What happened.** The same business said in Chinese and in English should get the same steps. A probe said 120 kinds

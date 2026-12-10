@@ -383,6 +383,24 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a city abroad named in Chinese starts an account there, and a name that holds 开 keeps it
+
+Run for 133 cities abroad written in Chinese, each as 在{city}开奶茶店, then 52 of them in two more forms (我在X开了一家奶茶店,
+X开奶茶店), after their country, with 市 and in Latin letters, 22 lines where a city's name is a word (汉堡店, 神户牛肉,
+惠灵顿牛排, 札幌啤酒, 北京都有), 7 names two places share, 20 lines with 开 in a place or a business's name, and the 5,544, 26,784
+and 918 lines of the Chinese, English and provinces probes. 59 of the 133 started no account (札幌, 京都, 汉堡, 墨西哥城,
+惠灵顿, 霍巴特, 黄金海岸, 贝洛奥里藏特), because a city abroad no list held was no place. 在开罗开奶茶店 read no place and named
+the business 罗奶茶店, 在南非开普敦开奶茶店 named it 普敦奶茶店, 在中国开封开奶茶店 封奶茶店, and 在纽约开开心果专卖店 a 心果专卖店. Now 49
+cities in 22 countries are read when they are the whole place, alone, with 市 or after their own country (`WHOLE_ZH`,
+`cityWhole`, src/geo/allCountries.ts), so a burger shop (汉堡店) in New York is still one; the place reader tries the words
+up to each later 开 (`openSpans`, src/plan/line.ts), and 开罗, 开普敦, 开封, 开曼群岛, 开心果, 开发区, 开放式 and 开锁 keep their
+开 (`ZH_OPEN_WORD`); 墨西哥城 is Mexico City. Measured: 125 of the 133 start an account in their city (73 before), the
+three probes are unchanged (0 lines moved), the opening words still name 8,584 businesses as said and none wrongly, and
+`test:lessons` holds seven new properties (216 cases; 183 fail before). Not fixed: 奥克兰 (Auckland or Oakland) is still
+Oakland, and 珀斯, 圣彼得堡, 敖德萨, 哈利法克斯, 维多利亚, 泗水 and 万隆 ask where, as two places share each name. A Chinese city
+name typed alone into the place box (札幌, 汉堡) still plans as the United States, 在北海道札幌 reads no place, cities in China
+the lists don't hold (洛阳) read no place, and 注册 (在开曼群岛注册公司) isn't read as a word for opening.
+
 ### 2026-12-10: the same business said in Chinese and in English gets the same steps
 
 Run for 120 kinds said both ways (在{city}开{kind} and "{Kind} in {city}") at 纽约, 洛杉矶, 休斯顿 and 多伦多, comparing the plan's

@@ -2477,6 +2477,44 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// Cities abroad named in Chinese (bug hunt 2026-12-10, LESSONS "在札幌开奶茶店 started no account, and 在开罗开奶茶店 named
+// the business 罗奶茶店"): a city whose Chinese name the lists didn't hold read no place (札幌, 惠灵顿, 汉堡, 墨西哥城), and a
+// place whose name begins with 开 lost it to the word for opening (开罗, 开普敦, 开曼群岛), as did 开心果 and 开锁 in a name.
+{
+  const CITY: [string, string][] = [["札幌", "JP"], ["神户", "JP"], ["广岛", "JP"], ["仙台", "JP"], ["那霸", "JP"], ["奈良", "JP"], ["京都", "JP"], ["济州", "KR"], ["水原", "KR"], ["台南", "TW"], ["基隆", "TW"], ["嘉义", "TW"], ["花莲", "TW"], ["台中", "TW"], ["登巴萨", "ID"], ["新山", "MY"], ["达沃", "PH"], ["浦那", "IN"], ["开罗", "EG"], ["开普敦", "ZA"], ["里尔", "FR"], ["南特", "FR"], ["汉堡", "DE"], ["萨拉戈萨", "ES"], ["弗罗茨瓦夫", "PL"], ["波兹南", "PL"], ["新西伯利亚", "RU"], ["叶卡捷琳堡", "RU"], ["哈尔科夫", "UA"], ["利沃夫", "UA"], ["墨西哥城", "MX"], ["巴兰基亚", "CO"], ["贝洛奥里藏特", "BR"], ["累西腓", "BR"], ["阿雷格里港", "BR"], ["库里蒂巴", "BR"], ["福塔莱萨", "BR"], ["马瑙斯", "BR"], ["哈瓦那", "CU"], ["霍巴特", "AU"], ["黄金海岸", "AU"], ["达尔文", "AU"], ["惠灵顿", "NZ"], ["基督城", "NZ"], ["皇后镇", "NZ"], ["埃尔比勒", "IQ"], ["巴士拉", "IQ"], ["卡诺", "NG"], ["利马索尔", "CY"], ["阿达纳", "TR"], ["加济安泰普", "TR"], ["奎松城", "PH"]];
+  forEvery("Chinese city names: a city abroad named in Chinese starts an account in its country, said 在X开, 我在X开了一家 or X开",
+    CITY.flatMap(([c, cc]) => [`在${c}开奶茶店`, `我在${c}开了一家奶茶店`, `${c}开奶茶店`].map(t => [t, cc] as const)),
+    ([t, cc]) => { const s = readStart(t); return (!!s && s.what === "奶茶店" && countryOf(s.where) === cc) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}, want ${cc}`; });
+  forEvery("Chinese city names: after its own country's name, with 市, or in Latin letters, the city keeps its name in both languages",
+    [["在日本札幌开奶茶店", "Sapporo, Japan", "日本札幌"], ["在札幌市开奶茶店", "Sapporo, Japan", "日本札幌"], ["在新西兰惠灵顿开奶茶店", "Wellington, New Zealand", "新西兰惠灵顿"],
+      ["在德国汉堡开奶茶店", "Hamburg, Germany", "汉堡"], ["在南非开普敦开奶茶店", "Cape Town, South Africa", "南非开普敦"], ["在埃及开罗开奶茶店", "Cairo, Egypt", "开罗"],
+      ["在澳大利亚霍巴特开奶茶店", "Hobart, Australia", "澳大利亚霍巴特"], ["在巴西累西腓开奶茶店", "Recife, Brazil", "巴西累西腓"], ["在日本京都开奶茶店", "Kyoto, Japan", "日本京都"],
+      ["Milk tea shop in Sapporo, Japan", "Sapporo, Japan", "日本札幌"], ["Milk tea shop in Wellington, New Zealand", "Wellington, New Zealand", "新西兰惠灵顿"]] as const,
+    ([t, where, zh]) => { const s = readStart(t); return (!!s && s.where === where && s.whereZh === zh) || `${t}: ${s ? `${s.where} (${s.whereZh})` : "no account"}`; });
+  forEvery("Chinese city names: a name that is also a word names no place inside a line (汉堡店, 神户牛肉, 惠灵顿牛排, 江南特色)",
+    [["在纽约开汉堡店", "汉堡店", "New York, NY"], ["在纽约开神户牛肉餐厅", "神户牛肉餐厅", "New York, NY"], ["在旧金山开哈瓦那雪茄店", "哈瓦那雪茄店", "San Francisco, CA"],
+      ["在纽约开惠灵顿牛排馆", "惠灵顿牛排馆", "New York, NY"], ["在洛杉矶开京都茶室", "京都茶室", "Los Angeles, CA"], ["在纽约开台南小吃店", "台南小吃店", "New York, NY"],
+      ["在纽约开札幌拉面店", "札幌拉面店", "New York, NY"], ["在休斯顿开阿达纳烤肉店", "阿达纳烤肉店", "Houston, TX"], ["在纽约开江南特色小吃店", "江南特色小吃店", "New York, NY"]] as const,
+    ([t, k, where]) => { const s = readStart(t); return (!!s && s.what === k && s.where === where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  forEvery("Chinese city names: those words name no country in a text (北京都有, 污水原料, 卡诺拉油, 札幌啤酒)",
+    [["汉堡店", "DE"], ["北京都有", "JP"], ["平台中", "TW"], ["江南特色", "FR"], ["污水原料", "KR"], ["卡诺拉油", "NG"], ["神户牛肉", "JP"], ["札幌啤酒", "JP"], ["惠灵顿牛排", "NZ"],
+      ["哈瓦那雪茄", "CU"], ["阿达纳烤肉", "TR"], ["黄金海岸线", "AU"], ["达尔文进化论", "AU"]] as const,
+    ([t, cc]) => countryNamed(t)?.code !== cc || `${t}: read as ${cc}`);
+  forEvery("Chinese city names: a name two places share starts no account, and is asked about (珀斯, 圣彼得堡, 敖德萨, 哈利法克斯)",
+    ["珀斯", "圣彼得堡", "敖德萨", "哈利法克斯", "维多利亚", "泗水", "万隆"].map(c => `在${c}开奶茶店`),
+    t => { const s = readStart(t); return !s || `${t}: ${s.what} in ${s.where}`; });
+  forEvery("Chinese city names: a place whose name holds 开 is read through it, and the business is named without the place (开罗, 开普敦, 开曼群岛)",
+    [["在开罗开奶茶店", "奶茶店", "Cairo, Egypt"], ["我们正在开罗开奶茶店", "奶茶店", "Cairo, Egypt"], ["我在开罗开了一家奶茶店", "奶茶店", "Cairo, Egypt"],
+      ["在开普敦开了一家奶茶店", "奶茶店", "Cape Town, South Africa"], ["在南非开普敦开奶茶店", "奶茶店", "Cape Town, South Africa"], ["开普敦开奶茶店", "奶茶店", "Cape Town, South Africa"],
+      ["在开曼群岛开公司", "公司", "Cayman Islands, Cayman Islands"]] as const,
+    ([t, k, where]) => { const s = readStart(t); return (!!s && s.what === k && s.where === where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  forEvery("Chinese city names: a word that begins with 开 stays in the business's name (开心果, 开锁, 开放式, 开封), and 开 before a name is still opening it",
+    [["在纽约开开心果专卖店", "开心果专卖店"], ["在纽约开锁店", "开锁店"], ["在纽约开开锁店", "开锁店"], ["在日本开设开放式厨房餐厅", "开放式厨房餐厅"], ["在中国开封开奶茶店", "开封奶茶店"],
+      ["在加拿大开开心果店", "开心果店"], ["开罗的奶茶店", "开罗奶茶店"], ["在开封开奶茶店", "开封奶茶店"], ["在开发区开奶茶店", "开发区奶茶店"],
+      ["在纽约开罗马披萨店", "罗马披萨店"], ["在纽约开发廊", "发廊"], ["在洛杉矶开曼谷餐厅", "曼谷餐厅"], ["在纽约开心理诊所", "心理诊所"]] as const,
+    ([t, k]) => readPart(t).what === k || `${t}: ${readPart(t).what ?? "nothing"}`);
+}
+
 // The same business said in Chinese and in English (bug hunt 2026-12-10, LESSONS "海鲜店 in New York got a store's
 // licence and "Seafood market" a restaurant's"): of 120 kinds said both ways at 纽约, 洛杉矶, 休斯顿 and 多伦多, 17 got
 // different steps. The "food" read anywhere in a line made a seafood market, a health food store and a food co-op a

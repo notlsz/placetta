@@ -119,11 +119,21 @@ a change, are in the library but not in every plan. Everything else is the secon
   阿德莱德 are city names in Chinese only. In China a province's name before a city the lists know (浙江省杭州, 甘肃兰州,
   内蒙古呼和浩特) is passed over (`CN_PROVINCE`, src/plan/line.ts), as 市 is. The place before the word for opening
   the business is read whichever word it is (`ZH_VERB`: 开, 新开, 开设, 开办, 创办, 经营 and their traditional forms, with
-  了, 咗 or 着 and a measure word after it; 8,436 of 8,932 such first lines name the business as said, none wrongly). Verified: 5,544 Chinese first lines at 77 places (2,040 more start, 60 of
-  安大略 alone ask) and the 26,784 English ones (none moved), and 102 cases in `test:lessons`. Not verified: other
-  cities written in Chinese that no list holds (霍巴特, 哈利法克斯) still start under their Chinese name, and with no
-  province before them they are still read as the United States; a UK nation before its city (威尔士加的夫) and a
-  province before a Chinese city no list holds read no place.
+  了, 咗 or 着 and a measure word after it; 8,436 of 8,932 such first lines name the business as said, none wrongly).
+  Verified: 5,544 Chinese first lines at 77 places (2,040 more start, 60 of 安大略 alone ask) and the 26,784 English ones
+  (none moved), and 102 cases in `test:lessons`. Not verified: a UK nation before its city (威尔士加的夫) and a province
+  before a Chinese city no list holds read no place.
+- `src/geo/allCountries.ts` `WHOLE_ZH` and `cityWhole`, with `farPlace` and `openSpans` (src/plan/line.ts): 49 cities
+  abroad in 22 countries whose Chinese names are also words or sit inside words (札幌, 京都, 汉堡, 台中, 南特, 惠灵顿,
+  黄金海岸, 76 names in Simplified and Traditional) are read only as the whole place a line gives: alone, with 市, or after
+  their own country (日本札幌). Inside a line they name no place and no country (在纽约开汉堡店, 北京都有). A place whose name
+  holds 开 (开罗, 开普敦, 开曼群岛, 开封) is read through it, and 墨西哥城 is Mexico City, not Mexico and a city named 城.
+  Verified: 125 of 133 cities abroad written in Chinese start an account there as 在X开奶茶店 (59 started none before), 52
+  of them in three forms, and 216 cases in `test:lessons`; the 5,544 Chinese, 26,784 English and 918 province lines are
+  unchanged. Not verified: the cities' own steps (the plan holds the country's). Names two places share (珀斯,
+  圣彼得堡, 敖德萨, 哈利法克斯, 维多利亚, 泗水, 万隆) start no account and ask where; 奥克兰 (Auckland and Oakland) is still
+  read as Oakland, and a Chinese city name typed alone into the place box (札幌, 霍巴特) is still planned as the United
+  States.
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
   which nothing is confirmed.
 - `src/visas/index.ts` `openCase`, `src/licenses/research.ts` `licenseResearchCase`: the job for a country or a

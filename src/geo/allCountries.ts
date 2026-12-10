@@ -177,7 +177,38 @@ export function regionOf(part: string): AnyCountry | undefined {
 }
 /** A city's Chinese name here, by its country and its English name ("CA", "Calgary": 卡尔加里); undefined where it has none. */
 export const cityZh = (country: string, en: string): string | undefined =>
-  Object.entries(ABROAD_CITIES[country] ?? {}).find(([n, c]) => c === en && /[^\x00-\x7f]/.test(n))?.[0];
+  Object.entries(ABROAD_CITIES[country] ?? {}).find(([n, c]) => c === en && /[^\x00-\x7f]/.test(n))?.[0] ?? Object.entries(WHOLE_ZH[country] ?? {}).find(([, c]) => c === en)?.[0];
+/** Chinese names of cities abroad read only as the whole place a line gives, never inside other words, so they name no
+ *  country inside a line: 京都 sits in 北京都, 台中 in 平台中, 南特 in 江南特色, 水原 in 污水原料 and 卡诺 in 卡诺拉油, and 汉堡
+ *  is a burger, 札幌 a beer, 神户 a beef, 惠灵顿 a steak, 哈瓦那 a cigar, 阿达纳 a kebab, 黄金海岸 and 达尔文 a coast and a man.
+ *  Until 2026-12-10 none of these started an account (在札幌开奶茶店), while 东京 and 大阪 did. Names two places share are
+ *  left to ask: 奥克兰 (Auckland and Oakland), 珀斯 (Perth in Australia and in Scotland), 圣彼得堡 (and Florida's), 敖德萨
+ *  (and Texas's), 哈利法克斯 (and England's), 维多利亚, and 泗水 and 万隆 (and towns in China). */
+const WHOLE_ZH: Record<string, Record<string, string>> = {
+  JP: { "札幌": "Sapporo", "神户": "Kobe", "神戶": "Kobe", "广岛": "Hiroshima", "廣島": "Hiroshima", "仙台": "Sendai", "那霸": "Naha", "奈良": "Nara", "京都": "Kyoto" },
+  KR: { "济州": "Jeju", "濟州": "Jeju", "水原": "Suwon" },
+  TW: { "台中": "Taichung", "臺中": "Taichung", "台南": "Tainan", "臺南": "Tainan", "基隆": "Keelung", "嘉义": "Chiayi", "嘉義": "Chiayi", "花莲": "Hualien", "花蓮": "Hualien" },
+  ID: { "登巴萨": "Denpasar", "登巴薩": "Denpasar" }, MY: { "新山": "Johor Bahru" }, PH: { "达沃": "Davao", "達沃": "Davao", "奎松城": "Quezon City", "奎松": "Quezon City" },
+  IN: { "浦那": "Pune" }, FR: { "里尔": "Lille", "里爾": "Lille", "南特": "Nantes" }, DE: { "汉堡": "Hamburg", "漢堡": "Hamburg" }, ES: { "萨拉戈萨": "Zaragoza", "薩拉戈薩": "Zaragoza" },
+  PL: { "弗罗茨瓦夫": "Wrocław", "波兹南": "Poznań", "波茲南": "Poznań" }, RU: { "新西伯利亚": "Novosibirsk", "叶卡捷琳堡": "Yekaterinburg", "葉卡捷琳堡": "Yekaterinburg" },
+  UA: { "哈尔科夫": "Kharkiv", "哈爾科夫": "Kharkiv", "利沃夫": "Lviv" }, CO: { "巴兰基亚": "Barranquilla", "巴蘭基亞": "Barranquilla" },
+  BR: { "贝洛奥里藏特": "Belo Horizonte", "累西腓": "Recife", "阿雷格里港": "Porto Alegre", "愉港": "Porto Alegre", "库里蒂巴": "Curitiba", "库里提巴": "Curitiba", "福塔莱萨": "Fortaleza", "福塔雷萨": "Fortaleza", "马瑙斯": "Manaus", "瑪瑙斯": "Manaus" },
+  CU: { "哈瓦那": "Havana" }, AU: { "霍巴特": "Hobart", "荷伯特": "Hobart", "黄金海岸": "Gold Coast", "黃金海岸": "Gold Coast", "达尔文": "Darwin", "達爾文": "Darwin" },
+  NZ: { "惠灵顿": "Wellington", "威灵顿": "Wellington", "威靈頓": "Wellington", "基督城": "Christchurch", "皇后镇": "Queenstown", "皇后鎮": "Queenstown" },
+  IQ: { "埃尔比勒": "Erbil", "巴士拉": "Basra" }, NG: { "卡诺": "Kano" }, CY: { "利马索尔": "Limassol" }, TR: { "阿达纳": "Adana", "加济安泰普": "Gaziantep" },
+};
+/** The city abroad a place written in Chinese is, where the whole place is one of the names above, alone, with 市 after
+ *  it, or after its own country's name (札幌, 札幌市, 日本札幌): its country's code, its English name and its name as
+ *  written. undefined for any other place, and for one after another country's name (日本汉堡). */
+export function cityWhole(place: string): { code: string; en: string; said: string } | undefined {
+  const all = (place ?? "").replace(/\s+/g, ""), city = /市$/.test(all), t = city ? all.slice(0, -1) : all;
+  for (const [code, names] of Object.entries(WHOLE_ZH)) for (const [n, en] of Object.entries(names)) {
+    if (!t.endsWith(n)) continue;
+    const before = t.slice(0, -n.length);
+    if (!before || (isCountryName(before) && countryNamed(before)?.code === code)) return { code, en, said: city ? `${n}市` : n };
+  }
+  return undefined;
+}
 /** A province's or state's Chinese name here, by its English name ("Ontario": 安大略省, "Queensland": 昆士兰州). */
 export const regionZh = (en: string): string | undefined => {
   const r = REGION_LIST.find(([, names]) => names.includes(plain(en ?? "").trim())), zh = r?.[1].find(n => /[^\x00-\x7f]/.test(n));
