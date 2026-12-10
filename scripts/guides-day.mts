@@ -15,12 +15,14 @@ const SEEN_DAY = /\u0001(en|zh)\|(\d{4})\|(\d\d)\|(\d\d)\u0001/g;
 // The footer's copyright line ("Placetta © 2016–2026", the founder, 2026-12-10) is not what a page says: it hashes as the
 // line it replaced ("© 2026 Placetta"), so changing it, now or in a new year, re-dates no page.
 const COPYRIGHT = /<small>(?:Placetta|快哉) © \d{4}(?:–\d{4})?<\/small>|<small>© \d{4} (?:Placetta|快哉)<\/small>/g;
+// the Chinese fonts' own sheet (scripts/fonts.mjs, 2026-12-10) is where the faces are, not what the page says
+const ZH_FONTS = /\n?<link rel="stylesheet" href="\/fonts\/fonts-zh\.css">/g;
 export const datedPage = (html: string, today: string, prev: { h: string; d: string } | undefined) => {
   const masked = html.split(today).join("\u0000ISO").split(fmtDay(today, "en")).join("\u0000EN").split(fmtDay(today, "zh")).join("\u0000ZH");
   // the Traditional twin's alternates and the link to it (scripts/hant.mjs, 2026-12-07) say where another script of the
   // page lives, not what it says, so they don't re-date it; the link to it hashes as the old ?script=hant link did
   const unaddressed = masked.replace(/<link rel="alternate" hreflang="zh-(?:Hant|HK|TW|MO)"[^>]*>\n?/g, "").replace(/<a class="lang" href="\/guides\/zh-hant(\/[^"]*)" hreflang="zh-Hant"/g, '<a class="lang" href="/guides/zh$1?script=hant" hreflang="zh-Hant"');
-  const h = createHash("sha256").update(unaddressed.replace(COPYRIGHT, "<small>© 2026 Placetta</small>").replace(SEEN_DAY, (_, l) => (l === "zh" ? "\u0000ZH" : "\u0000EN"))).digest("hex").slice(0, 16), d = prev && prev.h === h ? prev.d : today;
+  const h = createHash("sha256").update(unaddressed.replace(ZH_FONTS, "").replace(COPYRIGHT, "<small>© 2026 Placetta</small>").replace(SEEN_DAY, (_, l) => (l === "zh" ? "\u0000ZH" : "\u0000EN"))).digest("hex").slice(0, 16), d = prev && prev.h === h ? prev.d : today;
   const out = masked.split("\u0000ISO").join(d).split("\u0000EN").join(fmtDay(d, "en")).split("\u0000ZH").join(fmtDay(d, "zh")).replace(SEEN_DAY, (_, l, y, m, dd) => fmtDay(`${y}-${m}-${dd}`, l as L));
   return { h, d, out };
 };

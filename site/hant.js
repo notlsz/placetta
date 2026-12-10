@@ -189,6 +189,16 @@
     }
   }
 
+  /* the Chinese faces are in their own sheet (scripts/fonts.mjs, 2026-12-10): an English page doesn't block on 480 KB
+     of them; the moment it shows another language (Chinese here, or one of site/locale.js's), the sheet is added */
+  function zhFonts() {
+    if (/^en/i.test(root.lang || "en") || document.querySelector('link[href^="/fonts/fonts-zh.css"]')) return;
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/fonts/fonts-zh.css";
+    (document.head || root).appendChild(l);
+  }
+  zhFonts();
+  new MutationObserver(zhFonts).observe(root, { attributes: true, attributeFilter: ["lang"] });
+
   window.PlacettaHant = { on: read, set: function (on) { write(on); apply(); }, apply: apply, load: load, after: after };
   // the page switches language by changing <html lang>; follow it (and add switches drawn later, like the app's)
   new MutationObserver(function () { apply(); }).observe(root, { attributes: true, attributeFilter: ["lang"] });

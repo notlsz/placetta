@@ -8896,6 +8896,28 @@ what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.
 - Don't run browser measurements while `scripts/push.sh` is checking: the shared CPU slows fonts, and the push's own
   layout-shift step failed on the Chinese landing while this was being measured.
 
+## 2026-12-10: on a phone the landing drew at 3.4 seconds, because five things raced its stylesheet
+
+**What happened.** Lighthouse on a phone scored the live landing 75 to 80 (LCP 4.4 to 5.6s, FCP 2.0s). Recorded on a
+slow 4G phone (1.6 Mbps, 150ms, CPU 4x): landing.css, which blocks the first paint, took from 0.4s to 3.1s to arrive.
+
+**Why.** Everything the head asked for shared the line: the hero film (467 KB, `autoplay preload="auto"`), both
+Newsreader faces (280 KB, preloaded at every width that morning to stop a 3px jump), the 118 KB JPEG poster, and a
+500 KB font sheet that blocks rendering though 96% of it is Chinese faces an English page never uses.
+
+**The fix.** The film loads when landing.js starts it (`preload="none"`, no `autoplay`; it still plays on its own, and
+the poster shows first); the poster is WebP (68 KB); Newsreader is preloaded from 768px only, since its stand-ins keep
+the phone's lines still without it; the Chinese faces moved to /fonts/fonts-zh.css, linked by the pages that open in
+Chinese and added by site/hant.js when a page turns to another language, so an English page blocks on 17 KB. Measured
+on the same slow phone: first paint 2.6s to 1.9s, largest paint 3.1s to 1.9s.
+
+**Rules.**
+- What blocks the first paint, or is the largest thing in it, gets the line to itself: no preload, film or image that
+  the first screen doesn't need starts before it.
+- A preload is a cost on every visit: preload only what the first screen draws at that width.
+- `npm run test:seo` keeps fonts.css under 40 KB with no Chinese face, and checks every page that opens in Chinese
+  links fonts-zh.css.
+
 ## 2026-12-10: a language filled in only after its first visitor, and three ways the code writes English were unread
 
 **What happened.** With Arabic fixed, a guide still had about five English lines and About its opening sentence; and

@@ -188,14 +188,15 @@ function offers() {
   return o;
 }
 /* The serif headings of /more.html and the customer stories wrap differently in the fallback face, so the text under
-   them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded there, on the info pages, and
-   on the landing at every width (its headline moved 3px on a phone when Newsreader arrived late). */
+   them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded there and on the info pages.
+   The landing preloads its two faces from 768px only: on a phone their 280 KB took the bandwidth landing.css needed
+   (first paint at 3.5s on a slow 4G), and Newsreader's stand-ins (scripts/fonts.mjs) keep its lines still without them. */
 const SERIF_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>`;
 /* The Chinese headline's own font files, preloaded: Noto Serif SC comes in about 100 slices by character
    (site/fonts/fonts.css unicode-range), so the browser finds the ones the headline needs only after it has the CSS and
    the text; on a busy phone the headline drew in Songti first and moved 10px when its face arrived. The build reads which
    slices the headline's characters fall in, for each script (docs/LESSONS.md, 2026-12-10). */
-const FACES = [...readFileSync("site/fonts/fonts.css", "utf8").matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]).map(b => ({
+const FACES = [...(readFileSync("site/fonts/fonts.css", "utf8") + readFileSync("site/fonts/fonts-zh.css", "utf8")).matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]).map(b => ({
   fam: /font-family:\s*'([^']+)'/.exec(b)?.[1], w: +(/font-weight:\s*(\d+)/.exec(b)?.[1] ?? 0), st: /font-style:\s*(\w+)/.exec(b)?.[1], src: /url\(([^)]+)\)/.exec(b)?.[1],
   ranges: (/unicode-range:\s*([^;]+)/.exec(b)?.[1] ?? "").split(",").map(r => r.trim().replace(/^U\+/i, "")).filter(Boolean).map(r => { const [a, c] = r.split("-"); return [parseInt(a, 16), parseInt(c ?? a, 16)]; }) }));
 // what the first screen draws in Chinese, and in which face: the headline in Noto Serif SC 400 (its <em> asks for 300,
@@ -207,7 +208,7 @@ const cjkPreload = (parts) => {
   return [...files].sort().map(f => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}" crossorigin>`).join("\n");
 };
 const H1_ZH = (html) => /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
-const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin>`).join("\n");
+const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
@@ -222,7 +223,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
     // the headline's fonts, on tablets and wider: in the fallback serif the headline took an extra line at 1280px and the demo
     // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">` }), "</title>");
   landing = versioned(landing.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.en)}</title>`));
   // crawlable links to the content for anything that doesn't run the page's script (people with it see the page as before)
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
@@ -250,7 +251,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
   const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${cjkPreload(HERO_ZH(page))}\n${HREFLANG}` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${cjkPreload(HERO_ZH(page))}\n${HREFLANG}` }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.zh)}</title>`));
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
   const zlinks = [["/guides/zh/", "开店许可指南"], ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, "").replace("/guides/", "/guides/zh/"), `${c.city} 开店许可指南`]), ["/help/", "帮助中心"], ["/trust", "信任中心"], ["/about.html", "关于快哉"], ["/stats.html", "实测结果"]];
@@ -698,7 +699,10 @@ put(DATES_FILE, JSON.stringify(Object.fromEntries(Object.entries({ ...NEXT }).so
    site/hant.js used to add the 繁 button after the page drew, widening the header (docs/LESSONS.md, 2026-12-10). The
    build writes it, in the same markup; hant.js wires what it finds. The guides have their own switch (links). */
 for (const f of readdirSync("site", { recursive: true }).map(String).filter(f => f.endsWith(".html") && !f.startsWith("guides/")).map(f => "site/" + f)) {
-  const cur = out.has(f) ? out.get(f) : readFileSync(f, "utf8"), next = hantSwitches(cur);
+  const cur = out.has(f) ? out.get(f) : readFileSync(f, "utf8");
+  let next = hantSwitches(cur);
+  // a page that opens in Chinese links the Chinese faces' sheet next to the Latin one (scripts/fonts.mjs, 2026-12-10)
+  if (/<html[^>]*\slang="zh/.test(next) && !next.includes('href="/fonts/fonts-zh.css"')) next = next.replace('<link rel="stylesheet" href="/fonts/fonts.css">', '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/fonts/fonts-zh.css">');
   if (next !== cur) put(f, next);
 }
 

@@ -20,8 +20,8 @@ import { join } from "node:path";
 export const FAMILIES = [
   { name: "Inter", pkg: "@fontsource-variable/inter", css: ["index.css"], from: "Inter Variable" },                 // 400 to 600, one variable file
   { name: "Newsreader", pkg: "@fontsource-variable/newsreader", css: ["opsz.css", "opsz-italic.css"], from: "Newsreader Variable" }, // opsz 6 to 72, 300 to 500, roman and italic
-  { name: "Noto Sans SC", pkg: "@fontsource/noto-sans-sc", css: ["400.css", "500.css", "600.css"] },
-  { name: "Noto Serif SC", pkg: "@fontsource/noto-serif-sc", css: ["400.css", "500.css"] },
+  { name: "Noto Sans SC", pkg: "@fontsource/noto-sans-sc", css: ["400.css", "500.css", "600.css"], zh: true },
+  { name: "Noto Serif SC", pkg: "@fontsource/noto-serif-sc", css: ["400.css", "500.css"], zh: true },
   { name: "IBM Plex Mono", pkg: "@fontsource/ibm-plex-mono", css: ["400.css", "500.css"] },
 ];
 /** A face is kept when its subset is latin, latin-ext, or one of the numbered Chinese chunks ([0] to [119]). */
@@ -32,7 +32,12 @@ const CHECK = process.argv.includes("--check");
 
 export function build(root = "node_modules") {
   const files = new Map(); // file name -> source path
-  const css = [`/* Self-hosted fonts (npm run fonts, from the @fontsource packages). Licenses: /fonts/LICENSES/. */`];
+  const css = [`/* Self-hosted fonts (npm run fonts, from the @fontsource packages). Licenses: /fonts/LICENSES/. The Chinese faces
+   are in /fonts/fonts-zh.css. */`];
+  // the Chinese faces, about 96% of the faces: their own sheet, linked by the pages that open in Chinese and added by
+  // site/hant.js when a page turns to another language, so an English page's render-blocking sheet is 17 KB, not 500
+  // (docs/LESSONS.md, 2026-12-10)
+  const zh = [`/* Self-hosted Chinese fonts (npm run fonts): Noto Sans SC and Noto Serif SC in about 100 chunks each by character. */`];
   const licenses = new Map();
   for (const f of FAMILIES) {
     const faces = []; // { subset, text }, put in order below
@@ -67,10 +72,10 @@ export function build(root = "node_modules") {
     // a browser picks.
     const first = new Map(); faces.forEach((x, i) => { if (!first.has(x.subset)) first.set(x.subset, i); });
     faces.sort((a, b) => first.get(a.subset) - first.get(b.subset));
-    css.push(...faces.map(x => x.text));
+    (f.zh ? zh : css).push(...faces.map(x => x.text));
   }
   css.push(...fallbackFaces());
-  return { css: css.join("\n") + "\n", files, licenses };
+  return { css: css.join("\n") + "\n", zhCss: zh.join("\n") + "\n", files, licenses };
 }
 
 /* Newsreader's stand-ins while it loads (docs/LESSONS.md, 2026-12-10). With font-display: swap a heading first draws in
@@ -108,8 +113,8 @@ function fallbackFaces() {
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { css, files, licenses } = build();
-  const want = new Map([[join(OUT, "fonts.css"), Buffer.from(css)]]);
+  const { css, zhCss, files, licenses } = build();
+  const want = new Map([[join(OUT, "fonts.css"), Buffer.from(css)], [join(OUT, "fonts-zh.css"), Buffer.from(zhCss)]]);
   for (const [file, src] of files) want.set(join(FILES, file), readFileSync(src));
   for (const [name, text] of licenses) want.set(join(LIC, `${slug(name)}.txt`), Buffer.from(text));
   const have = dir => (existsSync(dir) ? readdirSync(dir).map(f => join(dir, f)) : []);
@@ -126,6 +131,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const f of stale) rmSync(f);
     for (const f of changed) writeFileSync(f, want.get(f));
     const bytes = [...files.keys()].reduce((n, f) => n + want.get(join(FILES, f)).length, 0);
-    console.log(`fonts: ${FAMILIES.length} families, ${files.size} woff2 files (${(bytes / 1048576).toFixed(1)} MB), fonts.css ${(css.length / 1024).toFixed(0)} KB, ${changed.length} written, ${stale.length} removed`);
+    console.log(`fonts: ${FAMILIES.length} families, ${files.size} woff2 files (${(bytes / 1048576).toFixed(1)} MB), fonts.css ${(css.length / 1024).toFixed(0)} KB, fonts-zh.css ${(zhCss.length / 1024).toFixed(0)} KB, ${changed.length} written, ${stale.length} removed`);
   }
 }
