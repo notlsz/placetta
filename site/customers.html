@@ -26,7 +26,7 @@
 :root{
   color-scheme:light;
   --bg:#FAFAF9; --card:#F2F1EF; --line:#E4E2DD; --white:#FFFFFF; --chip:#F2F1EF;
-  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982; --faint:#B5B2AB;
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#6D6B65; --faint:#B5B2AB;
   --navy:#0F0E0D; --navy2:#0F0E0D; --sky:#E4E2DD;
   --gs:#706D66; --gs-d:#33312C; --gs-ink:#33312C; --gs-l:#E4E2DD; --gs-ll:#E9E7E3;
   --glass:rgba(15,14,13,.22); --glass2:rgba(15,14,13,.38); --soft:rgba(15,14,13,.05);
@@ -307,7 +307,7 @@ html[lang^="zh"] .sg .card h3{font-family:var(--zhserif);font-weight:500;letter-
 @media (max-width:1023px){.br{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:767px){.br{grid-template-columns:repeat(2,minmax(0,1fr))}.br li{height:84px;padding:0 12px}.br img{height:calc(var(--h) * .62)}.br em{font-size:13px}.br .txt{font-size:18px}}
 /* working with, working alongside: each name in the wall's ink, the body under it, every name in a row on one line */
-.si{list-style:none;margin:40px 0 0;padding:8px 28px;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,14,13,.04),0 18px 48px rgba(15,14,13,.05)}.si li{display:grid;grid-template-columns:1.1fr 1fr 1.3fr 1.6fr;gap:24px;align-items:baseline;padding:22px 0}.si li+li{border-top:1px solid rgba(15,14,13,.06)}.si b{display:block;font-size:18px;font-weight:600;color:#0F0E0D}.si small{display:block;margin-top:4px;font-size:14px;color:#716C62}.si span{font-size:15px;line-height:1.5;color:#4D4A43}.si .pay{font-weight:600;color:#0F0E0D}.si .sst{position:relative;display:block;min-height:44px;padding-left:60px}.si .sti{position:absolute;left:0;top:50%;width:44px;height:44px;margin-top:-22px}@media (min-width:768px) and (max-width:1023px){.si .sst{padding:56px 0 0;min-height:0}.si .sti{top:0;margin-top:0}}.sih{margin:56px 0 0;font-size:22px;font-weight:600;color:#0F0E0D}.sih+.si{margin-top:20px}.sin{margin:16px 0 0;text-align:center;font-size:13px;color:#908B80}@media (max-width:767px){.si{padding:4px 20px}.si li{grid-template-columns:1fr;gap:6px;padding:18px 0}}
+.si{list-style:none;margin:40px 0 0;padding:8px 28px;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,14,13,.04),0 18px 48px rgba(15,14,13,.05)}.si li{display:grid;grid-template-columns:1.1fr 1fr 1.3fr 1.6fr;gap:24px;align-items:baseline;padding:22px 0}.si li+li{border-top:1px solid rgba(15,14,13,.06)}.si b{display:block;font-size:18px;font-weight:600;color:#0F0E0D}.si small{display:block;margin-top:4px;font-size:14px;color:#716C62}.si span{font-size:15px;line-height:1.5;color:#4D4A43}.si .pay{font-weight:600;color:#0F0E0D}.si .sst{position:relative;display:block;min-height:44px;padding-left:60px}.si .sti{position:absolute;left:0;top:50%;width:44px;height:44px;margin-top:-22px}@media (min-width:768px) and (max-width:1023px){.si .sst{padding:56px 0 0;min-height:0}.si .sti{top:0;margin-top:0}}.sih{margin:56px 0 0;font-size:22px;font-weight:600;color:#0F0E0D}.sih+.si{margin-top:20px}.sin{margin:16px 0 0;text-align:center;font-size:13px;color:var(--muted)}@media (max-width:767px){.si{padding:4px 20px}.si li{grid-template-columns:1fr;gap:6px;padding:18px 0}}
 .gv{list-style:none;margin:40px 0 0;padding:12px;display:flex;flex-wrap:wrap;justify-content:center;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,14,13,.04),0 18px 48px rgba(15,14,13,.05)}
 .gv li{flex:0 0 20%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:30px 20px;text-align:center}
 .gv.w4 li{flex-basis:25%}
@@ -354,7 +354,7 @@ html[lang^="zh"] .coc-h{font-family:var(--zhserif);font-weight:500;letter-spacin
 html[lang^="zh"] .coc-h .cl{font-synthesis:none}
 html[lang^="zh"] .coc-p{word-break:keep-all;max-width:30em}
 @media (max-width:567px){.coc{padding:88px 0}.coc-cta{flex-direction:column;align-self:stretch;gap:10px}.coc-cta .btn{width:100%}}
-@media (max-width:1023px){.fq,.sg{grid-template-columns:repeat(2,minmax(0,1fr))}.fq .card:nth-child(3){display:none}.bt{grid-template-columns:minmax(0,1fr)}.bt .ph{aspect-ratio:16/10}}
+@media (max-width:1023px){.fq,.sg,.nw{grid-template-columns:repeat(2,minmax(0,1fr))}.nw>a:last-child:nth-child(odd){grid-column:1/-1}.fq .card:nth-child(3){display:none}.bt{grid-template-columns:minmax(0,1fr)}.bt .ph{aspect-ratio:16/10}}
 @media (max-width:767px){
   .stats,.imp,.fq,.sg,.nw{grid-template-columns:minmax(0,1fr)}
   .stats{gap:28px}.fq .card:nth-child(3){display:flex}

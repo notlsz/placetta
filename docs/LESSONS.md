@@ -8437,3 +8437,23 @@ look were never named in it. Each page family keeps its own header, so nothing m
 **Rules.**
 - A restyle of one page names every page that shares its look, and changes them in the same commit.
 - One header, one palette: `npm run test:site-links` step 6 holds every page to them.
+
+## 2026-12-09: the landing drew in quirks mode since it was written, and its muted text read at 3.3:1
+
+**What happened.** Scored with Lighthouse beside anthropic.com and openai.com, the landing's accessibility was 92
+(Anthropic's 100). Its muted grey (#8C8982) read at 3.3:1 on the page and 3.1:1 on its cards, under WCAG AA's 4.5:1,
+on every eyebrow, note and footer line; the info and customer pages shared it. The crew row was a list marked
+role="img", so its bots were list items outside any list. And site/index.html, /zh and /zh-hant had no doctype, so
+browsers drew the landing in quirks mode: every check and screenshot since it was written measured quirks layout.
+
+**Why.** Nothing checked contrast, roles or the doctype; the fit check reads layout, not semantics or colour.
+
+**The fix.** Muted is #6D6B65 in the landing's light scopes, the info pages, /customers and the header: 5.1:1 on the
+page, at least 4.5:1 on every card (the dark scopes keep #8C8982, 5.5:1 on #0F0E0D). The crew row is a labelled list.
+The landing starts `<!doctype html>`: rendered both ways, the fit and alignment checks found the same 11 and 10
+things (none new), and the only shift is about 2px more in each requirement row of the hero's demo. Lighthouse,
+locally: the landing, /zh, /trust, /about, /customers and the stories at 100 for accessibility and SEO.
+
+**Rules.**
+- A colour for text is held to 4.5:1 against every surface it sits on, when it is chosen.
+- Every page starts `<!doctype html>`: `npm run test:site-links` step 6 checks both.

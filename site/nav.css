@@ -27,7 +27,7 @@ html[lang^="zh"] .snav .wm .wm-zh{display:block}
 .snav .cta:hover{background:#2B2926}
 /* the language switch: the page's own (legal.js reads .lt, the customer pages .lang), drawn like the landing's */
 .snav .sl{display:flex;align-items:center;flex:none;gap:0;white-space:nowrap;font-size:13px;line-height:16px;color:#0F0E0D}
-.snav .sl button{border:0;background:none;margin:0;padding:6px 5px;border-radius:6px;font:inherit;font-size:13px;font-weight:400;color:#8C8982;cursor:pointer}
+.snav .sl button{border:0;background:none;margin:0;padding:6px 5px;border-radius:6px;font:inherit;font-size:13px;font-weight:400;color:#6D6B65;cursor:pointer}
 .snav .sl button[aria-pressed="true"]{color:#0F0E0D}
 .snav .sl span{padding:0;color:#B5B2AB}
 /* phones: the landing's menu */

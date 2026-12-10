@@ -256,6 +256,19 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   const off = ["legal.css", "customers.html"].filter(f => tok(f, "--bg") !== landing.bg || tok(f, "--ink") !== landing.ink);
   if (off.length || !landing.bg) fail("the landing's palette", `${off.join(", ")} differ from the landing's --bg ${landing.bg} and --ink ${landing.ink}`);
   else ok(`the info and customer pages use the landing's colours (--bg ${landing.bg}, --ink ${landing.ink})`);
+  // every page in standards mode: the landing and its Chinese copies had no doctype since they were written, so they
+  // drew in quirks mode (Lighthouse, best practices); and muted text readable (WCAG AA, 4.5:1) on the page and its cards
+  const noDoctype = [...readdirSync(SITE).filter(n => n.endsWith(".html")).map(n => "/" + n), ...pages.filter(x => x.startsWith("/customers/"))]
+    .filter(pg => !/^<!doctype html>/i.test(readFileSync(join(SITE, pg), "utf8").trimStart()));
+  if (noDoctype.length) fail("every page starts <!doctype html>", noDoctype.join(", "));
+  else ok("every page starts <!doctype html>, so none draws in quirks mode");
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const dim = [["landing.css", "html\\.hv\\{[\\s\\S]*?--muted"], ["legal.css", "--muted"], ["customers.html", "--muted"]].flatMap(([f, k]) => {
+    const m = tok(f, k); return ["#FAFAF9", "#F2F1EF", "#F1F0EF"].filter(bg => !m || ratio(m, bg) < 4.5).map(bg => `${f} --muted ${m} on ${bg}: ${m ? ratio(m, bg).toFixed(2) : "none"}:1`);
+  });
+  if (dim.length) fail("muted text reads at 4.5:1", dim.join("; "));
+  else ok("muted text reads at 4.5:1 or more on the page and on its cards");
   // in a browser: the wordmark over the page's left edge on a phone, the menu, and the words in Chinese
   for (const [pg, edge] of [["/trust", "main.lw article h1"], ["/customers", ".cs .hero .ctr h1"], ["/customers/blankspace/", null]]) {
     for (const w of [375, 1280]) {

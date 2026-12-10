@@ -4440,7 +4440,7 @@ html body .hero.l10 .starter:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,
 html.hv{
   --hv-dark:#0F0E0D; --hv-dark-d:#2B2926;
   --bg:#FAFAF9; --card:#F2F1EF; --line:#E4E2DD; --chip:#F2F1EF; --offbg:#F2F1EF;
-  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982; --faint:#B5B2AB;
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#6D6B65; --faint:#B5B2AB; /* muted reads 5.1:1 on the page and at least 4.5:1 on every card (2026-12-09; was #8C8982, 3.3:1) */
   --navy:#0F0E0D; --navy2:#0F0E0D; --sky:#E4E2DD;
   --gs:#706D66; --gs-d:#33312C; --gs-ink:#33312C; --gs-l:#E4E2DD; --gs-ll:#E9E7E3;
   --soft:rgba(15,14,13,.05); --bd:rgba(15,14,13,.08);
@@ -4775,7 +4775,7 @@ html.hv body .sp-win{background:#fff!important;border:0!important;border-radius:
 html.hv body #how.sps .sp-note{margin-top:20px!important;color:var(--muted)!important}
 /* the bands that land13 set dark are the page's own white; the close stands on the tint */
 html.hv body #commitments,html.hv body #partners,html.hv body .ctas,html.hv body footer,html.hv body .lrow{
-  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982; --faint:#B5B2AB; --line:#E4E2DD; --card:#F2F1EF; --chip:#F2F1EF;
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#6D6B65; --faint:#B5B2AB; --line:#E4E2DD; --card:#F2F1EF; --chip:#F2F1EF;
   --soft:rgba(15,14,13,.05); --gs:#706D66; --gs-ink:#33312C; --gs-d:#33312C; --bd:rgba(15,14,13,.08);
   background:var(--bg)!important;color:var(--ink)!important}
 html.hv body .ctas.ctas.ctas{background:var(--card)!important}

@@ -2,7 +2,7 @@
 :root{
   color-scheme:light;
   --bg:#FAFAF9; --card:#F2F1EF; --line:#E4E2DD;
-  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982;
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#6D6B65;
   --gs:#706D66; --gs-ink:#33312C; --gs-ll:#E9E7E3;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","PingFang SC","Noto Sans SC",system-ui,sans-serif;
   --zh:"PingFang SC","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;
