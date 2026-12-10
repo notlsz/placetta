@@ -328,7 +328,33 @@ const STALL_MOD = "(?:(?:the|a|local|our|weekend|weekly|sunday|saturday|communit
 const STALL = new RegExp(`\\b(?:stalls?|stands?|booths?|kiosks?) (?:at|in|on) ${STALL_MOD}(?:[a-z]+ )?(?:${STALL_AT}|markets|events)\\b|\\b(?:vendors?|traders?|stallholders?|vending|trading) (?:at|in|on) ${STALL_MOD}(?:[a-z]+ )?${STALL_AT}\\b|\\b${STALL_AT} (?:[a-z]+ ){0,2}(?:stalls?|stands?|booths?|vendors?|traders?|stallholders?|pitch(?:es)?)\\b|\\b(?:market|pop-?up|bazaar) (?:stalls?|stands?|booths?|vendors?|traders?|stallholders?|pitch(?:es)?)\\b|\\bevent (?:stalls?|booths?)\\b|(?:市集|夜市|集市|庙会|展会|农夫市集|农贸市场|跳蚤市场|快闪)的?摊|摆摊`, "i");
 // "kettle corn at fairs and festivals", "tamales at the farmers market": the events themselves, where no shop is named
 const STALL_EVENTS = new RegExp(`\\b(?:at|in) ${STALL_MOD}(?:farmers?['’]? ?markets?|flea markets?|swap ?meets?|night markets?|(?:craft|street|county|state|art|christmas|holiday) fairs?|fairs|festivals)\\b`, "i");
-export const eventStall = (what: string) => { const w = ownWords(simp(what)); return STALL.test(w) || (STALL_EVENTS.test(w) && !STOREFRONT.test(w)); };
+// The same stall written in the other languages people write here (2026-12-10 bug hunt: a "Puesto de tamales en el
+// mercado de agricultores", a "Marktstand mit Crêpes", a 屋台 or a 노점 in Austin was still planned as a restaurant). A
+// stall noun and a market or event word together, or a word that is itself a market stall (tianguis, Marktstand, 屋台).
+const STALL_NOUN_ABROAD = String.raw`puestos?|casetas?|kioscos?|stands?|[eé]tals?|[eé]choppes?|st[aä]nde?|verkaufsst[aä]nde?|bancarell\p{L}*|barracas?|bancas?|quầy|sạp|tezgah\p{L}*|vendedor(?:es|as?)?|marchands?|h[aä]ndler\p{L}*|venditor[ei]|ambulante`;
+const STALL_AT_ABROAD = String.raw`mercados? (?:de agricultores|de productores|campesinos?|de pulgas|de las pulgas|navide[ñn]os?|nocturnos?|de artesan[ií]as?|del agricultor)|mercadillos?|tianguis|ferias?|march[eé]s?(?: (?:fermiers?|de producteurs|aux puces|de no[eë]l|nocturnes?))?|foires?|f[eê]tes?|(?:wochen|bauern|floh|weihnachts|jahr|nacht|kunsthandwerker)m[aä]rkte?n?|volksfest\p{L}*|mercat(?:o|i|ino|ini)|sagr[ae]|fier[ae]|feiras?(?: livres?)?|chợ(?: [dđ]êm)?|pazar\p{L}*|festivale?s?|festiv(?:al|als)`;
+const STALL_SELF_ABROAD = String.raw`tianguis|mercadillos?|marktst[aä]nde?|marktst[aä]nden|bancarell\p{L}*|flohmarkt\p{L}*|bauernmarkt\p{L}*|wochenmarkt\p{L}*|barracas? de feira`;
+const STALL_CJK_ABROAD = "屋台|露店|マルシェ|ファーマーズマーケット|フリーマーケット|フリマ|朝市|夜市|노점|노점상|장터|플리마켓|파머스 ?마켓|야시장|농산물 ?시장[^。]*(?:부스|노점|가판)";
+const L0S = String.raw`(?<![\p{L}\p{N}])`, L1S = String.raw`(?![\p{L}\p{N}])`;
+const STALL_ABROAD = new RegExp(`${L0S}(?:${STALL_SELF_ABROAD})${L1S}|${STALL_CJK_ABROAD}`, "iu");
+const STALL_NOUN_ABROAD_RE = new RegExp(`${L0S}(?:${STALL_NOUN_ABROAD})${L1S}`, "iu"), STALL_AT_ABROAD_RE = new RegExp(`${L0S}(?:${STALL_AT_ABROAD})${L1S}`, "iu");
+/** A place of its own named beside the stall: "Bakery that also sells at the farmers market", "Bakery and cafe with a
+ *  booth at the farmers market", "Coffee roastery selling at farmers markets", "Brewery pouring at festivals", "Panadería
+ *  que también vende en el tianguis". Until this bug hunt (2026-12-10) each was planned as a stall alone, so a bakery or
+ *  a café with a shop lost its food permit, its certificate of occupancy, its building, plan review and sign steps. A
+ *  word that only says what the stall is ("Bakery stall", "puesto de panadería", "パン屋の屋台", "bakery goods") is no
+ *  place of its own. */
+const PREMISES = /\b(?:bakery|bakeries|roaster(?:y|ies)|roasting (?:house|company)|breweries|brewery|brewpub|winery|wineries|distiller(?:y|ies)|taprooms?|tasting rooms?|creamer(?:y|ies)|factory|factories|taqueria|pizzeria|gelateria|patisserie|p[aâ]tisserie|creperie|cr[eê]perie|delicatessen|deli|butcher(?: shop)?|chocolate shop|tea ?house|tea room|coffeehouse|food hall)\b/i;
+const PREMISES_ABROAD = /(?<![\p{L}\p{N}])(?:panader[ií]as?|pasteler[ií]as?|cafeter[ií]as?|caf[eé]s?|restaurantes?|restaurants?|tiendas?|local(?:es)? comercial(?:es)?|taquer[ií]as?|tostador(?:a|es)|cervecer[ií]as?|boulangeries?|p[aâ]tisseries?|boutiques?|magasins?|b[aä]ckerei\p{L}*|konditorei\p{L}*|caf[eé]s?|gesch[aä]ft\p{L}*|laden|r[oö]sterei\p{L}*|brauerei\p{L}*|panetteri[ae]|pasticceri[ae]|ristorant[ei]|negozi[oi]?|torrefazion[ei]|padarias?|confeitarias?|lojas?|torrefa[çc][aã]o|ti[eệ]m(?: b[aá]nh)?|nh[aà] h[aà]ng|qu[aá]n|f[ıi]r[ıi]n|lokanta|d[uü]kkan)(?![\p{L}\p{N}])|パン屋|ベーカリー|カフェ|喫茶店|レストラン|店舗|焙煎所|醸造所|ブルワリー|빵집|베이커리|카페|식당|가게|매장|양조장|로스터리/iu;
+const PREMISES_ABROAD_WORDS = String.raw`panader[ií]as?|pasteler[ií]as?|cafeter[ií]as?|caf[eé]s?|restaurantes?|restaurants?|tiendas?|taquer[ií]as?|cervecer[ií]as?|boulangeries?|p[aâ]tisseries?|boutiques?|magasins?|b[aä]ckerei\p{L}*|konditorei\p{L}*|gesch[aä]ft\p{L}*|laden|r[oö]sterei\p{L}*|brauerei\p{L}*|panetteri[ae]|pasticceri[ae]|ristorant[ei]|negozi[oi]?|torrefazion[ei]|padarias?|confeitarias?|lojas?|f[ıi]r[ıi]n|lokanta|d[uü]kkan`;
+// what only names the stall: "bakery stall", "coffee shop booth", "puesto de panadería", "Bäckerei-Stand", "パン屋の屋台",
+// "bakery goods" (the stall's wares)
+const STALL_OF = /\b(?:bakery|roastery|brewery|winery|distillery|creamery|taqueria|pizzeria|gelateria|creperie|crêperie|deli|tea ?house|coffee ?house|restaurant|cafe|café|diner|bistro|eatery|grill|coffee shop|tea shop|shop|store)(?:['’]s)?[ -]+(?:pop-?up |market |farmers?['’]? ?market |night market )?(?:stalls?|stands?|booths?|kiosks?|vendors?|tents?|tables?|goods|items|products|treats)\b/gi;
+const STALL_OF_ABROAD = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${STALL_NOUN_ABROAD})(?: (?:de|du|de la|des|di|della|da|do|von|der|c[uủ]a))? (?:\p{L}+ ){0,2}(?:${PREMISES_ABROAD_WORDS})(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:${PREMISES_ABROAD_WORDS})-?(?:stand|st[aä]nde)(?![\p{L}\p{N}])|(?:パン屋|ベーカリー|カフェ|喫茶店|レストラン)の?(?:屋台|露店)|(?:빵집|베이커리|카페|식당) ?(?:부스|노점)`, "giu");
+const ownPremises = (w: string) => { const rest = w.replace(STALL_OF, " ").replace(/\b(?:farmers?['’]? ?markets?|flea markets?|night markets?|swap ?meets?)\b/gi, " "); const abroad = rest.replace(STALL_OF_ABROAD, " ");
+  return STOREFRONT.test(rest) || PREMISES.test(rest) || PREMISES_ABROAD.test(abroad); };
+export const eventStall = (what: string) => { const w = ownWords(simp(what));
+  return (STALL.test(w) || STALL_EVENTS.test(w) || STALL_ABROAD.test(w) || (STALL_NOUN_ABROAD_RE.test(w) && STALL_AT_ABROAD_RE.test(w))) && !ownPremises(w); };
 /** What it is says it is run from the owner's own home: "home bakery", "cottage food", "cakes from my home", "home-based
  *  consulting", "graphic designer working from home", "家庭烘焙", "私房蛋糕", "在家办公". Until Dec 9 a home baker in Houston
  *  was told to get a buildout permit and a certificate of occupancy, and so was a freelancer working from home. A
@@ -360,7 +386,32 @@ const LAW_ACCOUNTS = /\b(?:law|legal|attorneys?|lawyers?|accounting|accountants?
  *  "sales tax: a long line is read in under a second" failed CI at 1,018 ms on 200,000 Chinese characters. */
 const LINE_READS = 2000;
 const lineHead = (what: string) => what.length > LINE_READS ? what.slice(0, LINE_READS) : what;
-export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && SERVICES_ONLY.test(w) && !SELLS_GOODS.test(LAW_ACCOUNTS.test(own) ? own : clientsOut(w)); };
+// The same firms in the other languages people write here (2026-12-10 bug hunt: a "Bufete de abogados" in Houston, a
+// 律師事務所 in Flushing, a "Cabinet d'avocats", an Anwaltskanzlei, a 法律事務所 or a 법률사무소 got the state's sales tax
+// permit, and in California a seller's permit, because these lists were English and Simplified Chinese only). Letters
+// on either side are any script's (\p{L}), so a word inside a longer word isn't read.
+const L0 = String.raw`(?<![\p{L}\p{N}])`, L1 = String.raw`(?![\p{L}\p{N}])`;
+const ABROAD = (words: string, cjk: string) => new RegExp(`${L0}(?:${words})${L1}|${cjk}`, "iu");
+const LAW_ABROAD = String.raw`abogad[oa]s?|bufetes?(?: de abogados)?|despachos? (?:de abogados|jur[ií]dicos?)|asesor[ií]a jur[ií]dica|servicios (?:legales|jur[ií]dicos)|avocats?|avocates?|cabinet d'avocats?|(?:rechts)?anw[aä]lt(?:e|in|innen|s|skanzlei|sb[uü]ro)?|anwaltskanzlei|rechtsanwaltskanzlei|kanzlei|studio legale|avvocat[oaie]|advocacia|advogad[oa]s?|escrit[oó]rio de advocacia|lu[aậ]t s[uư]|v[aă]n ph[oò]ng lu[aậ]t|c[oô]ng ty lu[aậ]t|hukuk b[uü]rosu|avukat(?:l[ıi]k)?(?: b[uü]rosu)?|адвокат\p{L}*|юридическ\p{L}*|юрист\p{L}*`;
+const LAW_CJK = "律师|法律事务所|弁护士|律师行|법률사무소|법무법인|변호사";
+const ACCOUNTS_ABROAD = String.raw`contador(?:es|as?)?(?: p[uú]blicos?)?|contadur[ií]a|despachos? contables?|asesor[ií]a contable|contabilidad|expert-comptables?|experts?-comptables?|cabinet comptable|comptables?|wirtschaftspr[uü]f\p{L}*|commercialist[ai]|ragionier[ei]|studio (?:commerciale|contabile)|contabilidade|escrit[oó]rio de contabilidade|contadores?|k[eế] to[aá]n|muhasebe(?:ci)?|mali m[uü]şavir(?:lik)?`;
+const ACCOUNTS_CJK = "会计|税理士|회계사|회계법인|회계사무소|세무사|세무회계";
+const CONSULT_ABROAD = String.raw`consultor[ií]as?|consultor(?:es|as?)?|asesor[ií]as? (?:de gesti[oó]n|empresariales?|de negocios|estrat[eé]gicas?)|conseil(?: en (?:gestion|strat[eé]gie|management))?|cabinet de conseil|consultants?|unternehmensberat\p{L}*|managementberat\p{L}*|steuerberat\p{L}*|consulenz[ae]|consulent[ei]|consultoria|t[uư] v[aấ]n|dan[ıi]şmanl[ıi]k|консалтинг\p{L}*`;
+const FIN_ABROAD = String.raw`asesor(?:es|a)? financier[oa]s?|conseillers? financiers?|finanzberat\p{L}*|consulent[ei] finanziari[oe]?|consultor(?:es|a)? financeir[oa]s?`;
+const UNTAXED_WORDS_ABROAD = String.raw`${CONSULT_ABROAD}|agencias? inmobiliarias?|inmobiliarias?|agentes? inmobiliarios?|bienes ra[ií]ces|corredor(?:es|a)? de bienes ra[ií]ces|agences? immobili[eè]res?|agents? immobiliers?|immobilienmakler\p{L}*|maklerb[uü]ro|agenzi[ae] immobiliar[ei]|imobili[aá]rias?|corretor(?:es|a)? de im[oó]veis|b[aấ]t [dđ][oộ]ng s[aả]n|emlak(?: ofisi)?|недвижимост\p{L}*|${FIN_ABROAD}|traducci[oó]n(?:es)?|traductor(?:es|as?)?|int[eé]rpretes?|traduction|traduct(?:eur|rice)s?|interpr[eè]tes?|[uü]bersetz\p{L}*|dolmetsch\p{L}*|traduzion[ei]|tradu[çc][aã]o|tradutor(?:es|as?)?|d[iị]ch thu[aậ]t|[cç]eviri|перевод\p{L}*|tutor[ií]as?|clases particulares|profesor(?:es|a)? particular(?:es)?|cours particuliers|soutien scolaire|nachhilfe\p{L}*|ripetizioni|aulas particulares|refor[çc]o escolar|gia s[uư]|[oö]zel ders`;
+const UNTAXED_CJK = "律师|法律事务所|弁护士|律师行|会计事务所|会计师|会计士|税理士|翻訳|通訳|家庭教师|学习塾|进学塾|个别指导|コンサルティング|経営コンサル|不动産仲介|不动産会社|不动産屋|법률사무소|법무법인|변호사|회계사|회계법인|세무사|번역|통역|과외|컨설팅|공인중개사|부동산";
+const TAXED_ABROAD = String.raw`inform[aá]tic\p{L}*|informatique|software|logiciels?|datos|donn[eé]es|daten|dati|dados|ciberseguridad|cybers[eé]curit[eé]|seguridad|s[eé]curit[eé]|sicherheit\p{L}*|sicurezza|seguran[çc]a|seguros?|assurances?|versicherung\p{L}*|assicurazion[ei]|n[oó]minas?|paie|lohn\p{L}*|buchhalt\p{L}*|buchf[uü]hrung|tenedur[ií]a|limpieza|nettoyage|reinigung\p{L}*|pulizi[ae]|limpeza|dise[ñn]o|design|conception|gestaltung|impresi[oó]n|imprenta|druckerei|tipograf[ií]a|fotograf\p{L}*|photograph\p{L}*|reclutamiento|recrutement|personalvermittlung|zeitarbeit|selecci[oó]n de personal|web|redes|r[eé]seaux|netzwerk\p{L}*|reparaci[oó]n|r[eé]paration|reparatur\p{L}*|mantenimiento|maintenance|wartung|b[aả]o hi[eể]m|ph[aầ]n m[eề]m|yaz[ıi]l[ıi]m|sigorta|программ\p{L}*`;
+const TAXED_CJK = "システム|ソフト|データ|セキュリティ|保险|保険|记帐|給与计算|清掃|デザイン|印刷|写真|소프트웨어|데이터|보안|보험|기장|청소|디자인|인쇄|사진|급여";
+const SELLS_ABROAD = String.raw`tiendas?|librer[ií]as?|librair\p{L}*|buchhandlung\p{L}*|livrarias?|papeler[ií]as?|farmacias?|ventas?|vend[eo]\p{L}*|vendita|vente|productos?|produits?|produkte?|prodotti|produtos?|mercanc[ií]as?|magasins?|laden|gesch[aä]ft|negozio|negozi|lojas?|comercio|cửa hàng|b[aá]n h[aà]ng|ma[gğ]aza|sat[ıi][şs]|магазин\p{L}*|продаж\p{L}*`;
+const SELLS_CJK = "販売|贩卖|판매|매장|상점|쇼핑몰";
+const SERVICES_ONLY_ABROAD = ABROAD(`${LAW_ABROAD}|${ACCOUNTS_ABROAD}|${UNTAXED_WORDS_ABROAD}`, UNTAXED_CJK);
+const UNTAXED_ABROAD = SERVICES_ONLY_ABROAD;
+const TAXED_ABROAD_RE = ABROAD(TAXED_ABROAD, TAXED_CJK), SELLS_GOODS_ABROAD = ABROAD(SELLS_ABROAD, SELLS_CJK);
+const LAW_ACCOUNTS_ABROAD = ABROAD(`${LAW_ABROAD}|${ACCOUNTS_ABROAD}`, `${LAW_CJK}|${ACCOUNTS_CJK}`);
+const ACCOUNTS_ONLY_ABROAD = ABROAD(ACCOUNTS_ABROAD, ACCOUNTS_CJK);
+const lawAccounts = (w: string) => LAW_ACCOUNTS.test(w) || LAW_ACCOUNTS_ABROAD.test(w);
+const sellsGoods = (w: string) => SELLS_GOODS.test(w) || SELLS_GOODS_ABROAD.test(w);
+export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && (SERVICES_ONLY.test(w) || SERVICES_ONLY_ABROAD.test(w)) && !sellsGoods(lawAccounts(own) ? own : clientsOut(w)); };
 /** A service Texas and New York don't tax: neither state taxes legal, consulting, real estate, financial planning,
  *  translation or tutoring work (Texas Pub. 96-259 lists the services it taxes, and Pub. 94-127 calls consulting and
  *  tax returns nontaxable; New York's TB-ST-175: "Sales of services are generally exempt ... unless they are
@@ -378,7 +429,10 @@ const TAXED = /\b(?:it|i\.t\.|tech\w*|computers?|software|data|cyber\w*|security
  *  specified by Iowa law" (revenue.iowa.gov), and Iowa Code 423.2(6) names "Investment counseling" and none of the rest:
  *  a financial advisor keeps Iowa's permit, the others get none. */
 const CT_TAXED = /\bconsult|\btax (?:preparation|preparers?|prep|advis)|\bfinancial|\baccount|\bcpas?\b|咨询|会计/i, IA_TAXED = /\bfinancial/i;
-export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { what = lineHead(what); const own = ownWords(simp(what)), w = LAW_ACCOUNTS.test(own) ? own : simp(what); return !UNTAXED.test(w) || TAXED.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) ? {} : { untaxedIA: true }) } as const; };
+// The same in the other languages read above: consulting, accounting or tax advice, and financial advice, keep Connecticut's
+// permit; financial advice keeps Iowa's.
+const CT_TAXED_ABROAD = ABROAD(`${CONSULT_ABROAD}|${ACCOUNTS_ABROAD}|${FIN_ABROAD}`, `${ACCOUNTS_CJK}|コンサルティング|経営コンサル|컨설팅`), IA_TAXED_ABROAD = ABROAD(FIN_ABROAD, "(?!)");
+export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { what = lineHead(what); const own = ownWords(simp(what)), w = lawAccounts(own) ? own : simp(what); return !(UNTAXED.test(w) || UNTAXED_ABROAD.test(w)) || TAXED.test(w) || TAXED_ABROAD_RE.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) || ACCOUNTS_ONLY_ABROAD.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) || CT_TAXED_ABROAD.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) || IA_TAXED_ABROAD.test(w) ? {} : { untaxedIA: true }) } as const; };
 /** A business that sells only a service (servicesOnly): what its state doesn't tax (untaxedNeeds), and, when it hires no
  *  one, that the one registration some states open for sales tax and withholding together covers nothing it does
  *  (soloUntaxed, SOLO_LEFT_OUT in src/forms/registry.ts). */

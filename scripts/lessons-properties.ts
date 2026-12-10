@@ -1127,6 +1127,28 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const iso = (x?: string) => (x === "MAC" ? "MO" : x);
         const a = iso(countryNamed(n)?.code), b = iso(countryOf(n));
         return (a === iso(code) && b === iso(code)) || `${n}: the place reader says ${a}, the visa library ${b}, it is ${code}`; });
+      // Dec 9 (bug hunt): the visa reader took a US town named for a country, its state after it, as that country, so a
+      // business in "Holland, MI 49423" got the Netherlands' visa routes and a trademark owner in "Lebanon, PA 17042" was
+      // told a US attorney must file for them. The state after the town wins; the country's own code or name doesn't.
+      forEvery("world: a US town named for a country, its state written after it, is in the US; a country's own code or name after it is the country",
+        [["100 Main St, Mexico, MO 65265", "US"], ["Mexico, Maine", "US"], ["1 Elm St, Lebanon, PA 17042", "US"], ["Lebanon, TN 37087", "US"], ["Canada, KY", "US"], ["10 Main St, China, ME 04358", "US"],
+          ["Peru, IN 46970", "US"], ["Poland, OH 44514", "US"], ["Jordan, MN 55352", "US"], ["Cuba, NY 14727", "US"], ["Norway, ME 04268", "US"], ["Denmark, WI 54208", "US"], ["Panama City, FL 32401", "US"],
+          ["Panama City Beach, FL", "US"], ["Brazil, IN 47834", "US"], ["Holland, MI 49423", "US"], ["Holland MI 49423", "US"], ["China Grove, NC 28023", "US"], ["Jamaica, New York 11432", "US"],
+          ["England, AR 72046", "US"], ["Lebanon, PA 17042, USA", "US"],
+          ["Panama, PA", "PA"], ["Malta, MT", "MT"], ["Macau, MO", "MAC"], ["Tbilisi, Georgia", "GE"], ["Batumi, Georgia", "GE"], ["Panama City, Panama", "PA"], ["Kingston, Jamaica", "JM"],
+          ["Dublin, Ireland", "IE"], ["Mexico City, Mexico", "MX"], ["Perth, WA, Australia", "AU"], ["work visa in Mexico", "MX"]] as [string, string][],
+        ([p, want]) => { const got = countryOf(p); return got === want || `${p}: read as ${got}, it is ${want}`; });
+      // Dec 10 (bug hunt): a street or a shop's own name before the town was read as the country it names, so "1660 India St,
+      // San Diego, CA 92101" was India and "Hong Kong Supermarket, ..., Houston, TX 77036" Hong Kong, and Home hid the US
+      // filings from them. In an address that ends in a US state, the town and the state decide.
+      forEvery("world: a street or a name before a US town and state doesn't move the address abroad; a province before a country's code still does",
+        [["1660 India St, San Diego, CA 92101", "US"], ["Canada Dr, Houston, TX", "US"], ["Seoul Garden, 1234 Western Ave, Los Angeles, CA 90020", "US"],
+          ["Hong Kong Supermarket, 6400 Bellaire Blvd, Houston, TX 77036", "US"], ["Macau Street, Los Angeles, California", "US"], ["Singapore Ave, Cleveland, OH", "US"],
+          ["Hong Kong Kitchen, Houston, TX", "US"], ["1 Main St, Toronto, Ohio", "US"],
+          ["Toronto, ON, CA", "CA"], ["Toronto, Ontario, CA", "CA"], ["Calgary, Alberta, CA", "CA"], ["Vancouver, BC, CA", "CA"], ["Mumbai, MH, IN", "IN"], ["Bengaluru, KA, IN", "IN"],
+          ["Berlin, BE, DE", "DE"], ["Calle 10 #43, Medellín, Antioquia, CO", "CO"], ["Rustaveli Ave, Tbilisi, Georgia", "GE"], ["Shenzhen, Guangdong, CN", "CN"],
+          ["Gangnam, Seoul, KR", "KR"], ["Calle 50, Panama City, Panama", "PA"], ["100 King St W, Toronto, ON M5X 1A9, Canada", "CA"]] as [string, string][],
+        ([p, want]) => { const got = countryOf(p); return got === want || `${p}: read as ${got}, it is ${want}`; });
       // Dec 3 (late): checking the research job against real government sites. What she reads has to be savable: a host under a
       // government's own namespace counts; an agent's, a law firm's or an encyclopedia's never does.
       forEvery("world: a government's own namespace counts as the agency's site, anywhere; a visa service, a law firm and a wiki never do",
@@ -1825,6 +1847,28 @@ forEvery("documents: an employer registration is about staff, the employer ident
         return ok || `${what} in ${where}: ${/truck|cart/.test(what) ? "no meals tax license" : `plan review asks ${review?.agency?.en ?? "no one"}`}`;
       });
   }
+  // 2026-12-10 (bug hunt): a bakery, café, roastery or brewery with a place of its own that also sells at a market was
+  // planned as a stall alone ("Bakery that also sells at the farmers market" lost Austin's food permit, occupancy,
+  // building, plan review and sign steps), and a stall written in another language was planned as a restaurant
+  // (LESSONS 2026-12-10 "a bakery that also sells at the farmers market lost its food permit").
+  forEvery("event stall: a place of its own named beside the market keeps its building; a stall named for its wares or its kind is still a stall", [
+    ...["Bakery that also sells at the farmers market", "Bakery and cafe with a booth at the farmers market", "Coffee roastery selling at farmers markets", "Brewery pouring at festivals",
+      "Restaurant with a stand at the county fair", "Winery with a booth at craft fairs", "Creamery selling at the Saturday market stall", "Panadería que también vende en el tianguis",
+      "Bäckerei mit Stand auf dem Wochenmarkt", "Café con puesto en el mercado de agricultores", "咖啡店在夜市摆摊", "パン屋 マルシェにも出店"].map(w => [w, false] as const),
+    ...["Bakery stall at the farmers market", "Cafe stall at the night market", "Farmers market stand selling bakery goods", "Coffee shop booth at street fairs", "Puesto de panadería en el mercadillo",
+      "パン屋の屋台", "Tea stall at the farmers market"].map(w => [w, true] as const),
+  ], ([w, yes]) => eventStall(w) === yes || `"${w}" read as ${yes ? "a building" : "a market stall"}`);
+  forEvery("event stall: a stall written in Spanish, French, German, Italian, Portuguese, Vietnamese, Japanese or Korean is one; a market word alone is not", [
+    ...["Puesto de tamales en el mercado de agricultores", "Tamales en el tianguis", "Puesto en el mercadillo", "Marktstand mit Crêpes", "Stand de crêpes au marché", "Étal au marché fermier",
+      "Bancarella di zucchero filato", "Banca de pastel na feira", "Barraca na feira livre", "Chợ đêm quầy bánh mì", "ファーマーズマーケットの屋台", "屋台のたこ焼き", "농산물 시장 노점", "야시장 떡볶이"].map(w => [w, true] as const),
+    ...["Feria de bodas planner", "Mercado Latino grocery", "Marché Franprix", "Restaurante", "Stand mixer store", "Puesto de trabajo agency", "Pazarlama ajansı", "Festival planning agency"].map(w => [w, false] as const),
+  ], ([w, yes]) => eventStall(w) === yes || `"${w}" read as ${yes ? "a building" : "a market stall"}`);
+  forEvery("event stall: in Austin a bakery that also sells at the market keeps the food permit and certificate of occupancy; a Spanish or German market stall gets the temporary food step and neither",
+    [["Bakery that also sells at the farmers market", false], ["Bakery and cafe with a booth at the farmers market", false], ["Brewery pouring at festivals", false],
+     ["Puesto de tamales en el mercado de agricultores", true], ["Marktstand mit Crêpes", true], ["Stand de crêpes au marché", true]] as const, ([w, stall]) => {
+      const r = previewPlan(w, "Austin, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.official ?? a.id), built = r.includes("aus-co") && r.includes("aus-food-permit");
+      return (stall ? !built && r.includes("pv-g-temporary-food") : built) || `${w} in Austin: ${r.filter(x => /aus-|temporary/.test(x)).join(" ")}`;
+    });
   // Austin's pre-opening inspection is its fixed food establishment program's: a truck, a cart and a home baker don't get it
   forEvery("food truck: Austin's pre-opening inspection, a fixed food establishment's, is in a restaurant's plan and in no truck's, cart's, stall's or home baker's",
     ["Restaurant", "Food truck selling tacos", "Coffee cart", "Tea stall at the farmers market", "Home bakery"], what => {
@@ -3442,6 +3486,14 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, c, sales, emp]) => { const r = rows(w, c); return (!r.includes(sales) && !r.includes(`pv-g-${c.slice(-2).toLowerCase()}-tax`) && r.includes(emp)) || `${w} in ${c}: ${r.join(" ")}`; });
   forEvery("sales tax: in Connecticut and Iowa a service the state taxes by name, or a line that sells goods, keeps the permit",
     BY.flatMap(([c, sales, , ws]) => ws.map(w => [w, c, sales] as const)), ([w, c, sales]) => rows(w, c).includes(sales) || `${w} in ${c}: no ${sales}`);
+  // 2026-12-10 (shipping the 01:40 and 02:40 bug hunt patches together): the other languages' words read the same way
+  // in Connecticut and Iowa (CT_TAXED_ABROAD, IA_TAXED_ABROAD), or a "Consultoría" in Hartford would lose its permit.
+  forEvery("sales tax: in Connecticut and Iowa the same services in other languages follow the same rule",
+    [["Consultoría de gestión", "Hartford, CT", true], ["Unternehmensberatung", "Hartford, CT", true], ["Despacho contable", "Hartford, CT", true], ["會計師事務所", "Hartford, CT", true],
+     ["Asesor financiero", "Hartford, CT", true], ["Bufete de abogados", "Hartford, CT", false], ["Agencia inmobiliaria", "Hartford, CT", false], ["補習班", "Hartford, CT", false],
+     ["Asesor financiero", "Des Moines, IA", true], ["Finanzberater", "Des Moines, IA", true], ["Consultoría de gestión", "Des Moines, IA", false], ["Despacho contable", "Des Moines, IA", false],
+     ["Bufete de abogados", "Des Moines, IA", false]] as const,
+    ([w, c, keeps]) => { const id = c.endsWith("CT") ? "ct-drs-sales" : "ia-sales"; return rows(w, c).includes(id) === keeps || `${w} in ${c}: ${keeps ? "no" : "still gets"} ${id}`; });
   // 2026-12-10: where one registration opens both the sales tax and the withholding account, a law firm, a consultant
   // or a tutor that hires no one was told to get it, though it opens neither account that firm needs (SOLO_LEFT_OUT;
   // LESSONS 2026-12-10 "a law firm with no staff was told to get a sales tax registration").
@@ -3473,6 +3525,38 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["Baltimore, MD", "Rockville, MD", "Annapolis, MD"].flatMap(c => [...["Law firm", "Management consulting", "Accounting firm", "Tutoring center", "Translation agency", "律师事务所", "Real estate agency"].flatMap(w => [false, true].map(e => [w, c, e, false] as const)),
       ...["Bookstore", "Clothing boutique", "Law firm and bookstore", "Hair salon"].flatMap(w => [false, true].map(e => [w, c, e, true] as const))]),
     ([w, c, e, keep]) => solo(w, c, e).includes("md-trader") === keep || `${w} in ${c} (staff ${e}): trader's license ${keep ? "missing" : "given"}`);
+}
+
+// 2026-12-10 (bug hunt): the same firms written in another language or in Traditional Chinese still got the permit:
+// a "Bufete de abogados" in Houston, a 律師事務所 or 會計師事務所 in Flushing, an Anwaltskanzlei in Detroit, a "Despacho
+// de abogados" in Los Angeles (a seller's permit), because SERVICES_ONLY and UNTAXED were English and Simplified only,
+// and the Traditional fold had no 師, 會 or 計 (LESSONS 2026-12-10 "a Bufete de abogados in Houston was told to get a
+// sales tax permit").
+{
+  const rows = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.official ?? a.id);
+  const TAX = new RegExp(`^(?:tx-ap201|ny-dtf-17|ca-cdtfa|pv-g-(?:tx|ny|ca|${[...UNTAXED_STATES].join("|").toLowerCase()})-tax|${[...UNTAXED_LEFT_OUT].join("|")})$`);
+  const LAW = ["律師事務所", "律師", "Bufete de abogados", "Despacho de abogados", "Abogados de inmigración", "Cabinet d'avocats", "Anwaltskanzlei", "Rechtsanwalt", "Studio legale",
+    "Escritório de advocacia", "法律事務所", "弁護士事務所", "법률사무소", "Văn phòng luật", "Hukuk bürosu", "Юридическая фирма", "Consultoría de gestión", "Unternehmensberatung",
+    "Agencia inmobiliaria", "Agence immobilière", "Immobilienmakler", "不動産仲介", "부동산 중개", "Agencia de traducción", "Traductora", "翻譯公司", "翻訳会社", "Clases particulares",
+    "Nachhilfe", "補習班", "学習塾", "과외", "Asesor financiero", "諮詢公司"];
+  const CITIES = ["Houston, TX", "Brooklyn, NY", "Flushing, NY", "Detroit, MI", "Columbus, OH", "Los Angeles, CA"];
+  forEvery("sales tax: the same untaxed firms written in Spanish, French, German, Italian, Portuguese, Japanese, Korean, Vietnamese, Turkish, Russian or Traditional Chinese get no sales tax permit",
+    LAW.flatMap(w => CITIES.map(c => [w, c] as const)), ([w, c]) => { const bad = rows(w, c).filter(x => TAX.test(x)); return !bad.length || `${w} in ${c}: ${bad.join(" ")}`; });
+  forEvery("sales tax: an accounting office in those languages gets none in New York or Michigan, and keeps Texas's",
+    ["會計師事務所", "會計師", "Despacho contable", "Contador público", "Expert-comptable", "Commercialista", "Contabilidade", "会計事務所", "税理士事務所", "회계사무소"].flatMap(w =>
+      ["Houston, TX", "Flushing, NY", "Detroit, MI"].map(c => [w, c] as const)), ([w, c]) => { const r = rows(w, c);
+      return (c.endsWith("TX") ? r.includes("tx-ap201") : !r.some(x => TAX.test(x))) || `${w} in ${c}: ${r.filter(x => TAX.test(x)).join(" ") || "no permit"}`; });
+  forEvery("sales tax: in those languages a service Texas may tax, or a line that names goods, keeps the permit",
+    ["Consultoría informática", "Consultor de seguridad", "Asesoría contable y nóminas", "Agencia de seguros", "Limpieza de oficinas", "Diseño web", "Abogados y tienda de regalos",
+     "Software de contabilidad", "Conseil en informatique", "IT-Beratung", "IT 컨설팅", "システム開発コンサルティング", "會計軟件", "Tienda de ropa", "Librería y clases particulares"].flatMap(w =>
+      ["Houston, TX", "Brooklyn, NY"].map(c => [w, c] as const)), ([w, c]) => rows(w, c).includes(c.endsWith("TX") ? "tx-ap201" : "ny-dtf-17") || `${w} in ${c}: no sales tax permit`);
+  forEvery("sales tax: the server's copy reads them the same (untaxedNeeds), and a word inside a longer word isn't read",
+    [["Bufete de abogados", { untaxed: true, untaxedCT: true, untaxedIA: true }], ["律師事務所", { untaxed: true, untaxedCT: true, untaxedIA: true }], ["會計師事務所", { untaxedNY: true, untaxedIA: true }],
+     ["Despacho contable", { untaxedNY: true, untaxedIA: true }], ["Consultoría informática", {}], ["Consultoría de gestión", { untaxed: true, untaxedIA: true }], ["Asesor financiero", { untaxed: true }],
+     ["Anwaltskanzlei", { untaxed: true, untaxedCT: true, untaxedIA: true }], ["Abogadolandia toys", {}], ["Ventas de avocados", {}], ["弁護士事務所", { untaxed: true, untaxedCT: true, untaxedIA: true }]] as const,
+    ([w, want]) => JSON.stringify(untaxedNeeds(w)) === JSON.stringify(want) || `${w}: ${JSON.stringify(untaxedNeeds(w))}`);
+  forEvery("sales tax: the folded characters leave the trades readers as they were (a 彫り師 is still a tattoo artist)",
+    ["彫り師", "タトゥー彫り師の店"], w => tradesOf(w).includes("tattoo") || `${w}: ${tradesOf(w).join(",") || "no trade"}`);
 }
 
 // 2026-12-09: the license report put a permit in the store whose city its agency names, read by the map's gazetteer:
