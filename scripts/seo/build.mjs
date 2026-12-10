@@ -431,7 +431,6 @@ const COMPANY = {
 <p>A new city can mean months of forms you can't read.</p>
 <p>Odelia reads them. Fills them. Files them when you say yes.</p>
 <p>From one wagyu restaurant to 27 warehouses across America.</p>
-<p>Our mistake costs you nothing.</p>
 <p>Nine in ten companies on Earth count as small.<sup><a href="#co-1" id="co-1-ref">1</a></sup> We're opening the world to every one of them.</p>
 <p class="co-sign">Placetta. The world, one yes away.</p>
 </div>

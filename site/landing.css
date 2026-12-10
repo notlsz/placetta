@@ -4049,8 +4049,8 @@ html[lang^="zh"] .pt97c h3{font-family:var(--zhserif);font-weight:500;font-size:
 .cr-eyes{transform-box:fill-box;transform-origin:center;animation:cr-blink 6.2s ease-in-out calc(var(--d) * 2.3) infinite}
 @keyframes cr-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes cr-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
-/* the holidays (site/crew.js, Dec 1 to Jan 6): Odelia's maroon hat, a store's Odelia in a green one, a reindeer and a
-   gingerbread man, in place of the lychee, the latte and the mangosteen. Off season, or with no script, none of it shows. */
+/* the holidays (site/crew.js, Dec 1 to Jan 6): Odelia's maroon hat, a store's Odelia in a green one, a reindeer, a
+   gingerbread man and a nutcracker, in place of the lychee, the latte, the mangosteen and the peach bun. Off season, or with no script, none of it shows. */
 .cr-x,.cr-hat{display:none}
 .cr-xmas .cr-x{display:block}
 .cr-xmas .cr-hat{display:inline}
