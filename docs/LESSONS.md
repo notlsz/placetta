@@ -8010,3 +8010,19 @@ The sample, Find licenses and the plan all go by this reader, so each got the US
   (the listed cities and src/geo/allCountries.ts's big cities no US town shares a name with), or that country's own
   province code right before it, makes the place that country, not the US state with the same code.
 - Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
+
+## 2026-12-10: a timing test read Odelia's new first line as the model's first word (caught before any push)
+
+**What happened.** Every message that is work now shows one line the moment it is sent (src/firstLine.ts), before
+any model call. test:agent's speed check times when the model's first word reaches the draft, and it took the first
+draft of any kind as that word. With the line in front, both of its runs showed words at 3 ms, so the check that
+streaming beats waiting failed, though nothing about streaming had changed.
+
+**Why.** "First word" meant two things: the first words the owner sees, and the model's first word. The check was
+written when they were the same.
+
+**Rules.**
+- A check that times a first word says whose word it times. The model's streaming is timed with the first line off
+  (instant: false); the first line is timed on its own, and must show before the model's first word with the same
+  answer at the end.
+- The first line says what Odelia is starting. It never says a filing, payment, booking or message is done.

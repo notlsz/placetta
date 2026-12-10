@@ -13,6 +13,9 @@ import { groupOf, groupsFor, toolLoader } from "./toolIntent";
 import { instantAnswer } from "./plan/instant";
 import { instantLane } from "./instantLane";
 import { typedStart } from "./start";
+import { onlyRule, ruleCard, ruleReply, saidRule } from "./saidRules";
+import { firstLine } from "./firstLine";
+import { addApproval } from "./core";
 import { chainApproval, weldedReply } from "./oneRound";
 import { daysFromNow } from "./time";
 import { addSpan, modelSpan, type Span } from "./trace";
@@ -579,6 +582,35 @@ async function roundsLoop(o: {
         return { reply: { text: [said], approvals: [] } };
       }
     }
+  }
+  /* A Never rule said in chat (src/saidRules.ts, 2026-12-10): a card the owner taps, never a rule by itself. Only the
+     owner's own message, on a channel that is only theirs (the app, their verified number, their voice): a team chat or
+     an email can carry someone else's words. A run adds the card; keepOwnerControls still stops it adding the rule. When
+     the message was nothing but the rule, the run ends on the card with no model call. */
+  if (st.rounds === 0 && o.instant !== false && !cmd && !o.child && !st.waiting && mainRole !== "watch" && st.request && (!o.channel || o.channel === "app" || o.channel === "sms" || o.channel === "voice")) {
+    const said = saidRule(st.request, o.ws());
+    if (said) {
+      const t0 = Date.now(), at = since(t0), id = "rule-" + runKey;
+      apply(addApproval(ruleCard(said, id)));
+      made.approvals.push(id);
+      step({ state: "composing", label: B("Put your rule on a card for you to confirm", "已把您的规则放到卡片上，请确认") });
+      addSpan(st.trace ??= [], { k: "tool", n: "said_rule", at, ms: Date.now() - t0, r: 0 });
+      if (onlyRule(st.request, said)) {
+        const reply = ruleReply(said);
+        st.text = o.lang === "zh" ? reply.zh : reply.en;
+        st.instant = true;
+        st.messages.push({ role: "assistant", content: st.text });
+        o.draft?.(st.text);
+        link();
+        return { reply: { text: [reply], approvals: [id] } };
+      }
+    }
+  }
+  /* The first line (src/firstLine.ts): work shows what she's starting before the first model call, on every device
+     that follows the run. Only in the app: a text or a call has its own first word (odelia-sms, odelia-voice). */
+  if (st.rounds === 0 && o.instant !== false && !cmd && !o.child && !st.waiting && mainRole !== "watch" && st.request && (!o.channel || o.channel === "app")) {
+    const line = firstLine(st.request, o.ws(), { files: o.files?.size ?? 0 });
+    if (line) o.draft?.(o.lang === "zh" ? line.zh : line.en);
   }
   const mode = ctl.mode;
   const childJob = o.child ? (o.ws().jobs ?? []).find(j => j.id === o.child!.job) : undefined;

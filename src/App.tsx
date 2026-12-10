@@ -82,7 +82,8 @@ import { Plans } from "./cloud/Plans";
 import { Queue, QueueLocked } from "./cloud/Ops";
 import { PartnerPage, usePartnerMe } from "./Partner";
 /* Owner controls: Plan first, Ask me first, Always allow, business rules and Undo (src/autonomy.ts, src/rewind.ts) */
-import { approvePlan, autoOk, markSecond, secondStep, workPrompt } from "./autonomy";
+import { addRule, approvePlan, autoOk, markSecond, secondStep, workPrompt } from "./autonomy";
+import { firstLine } from "./firstLine";
 import { autopilotOn } from "./autopilot";
 import { addUndo, recorder, undoTitle } from "./rewind";
 import { withDemoPlan } from "./demoPlan";
@@ -723,6 +724,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         const w0 = wsRef.current, home = ((w0.stores ?? []).find(x => x.stage === "opening") ?? w0.stores?.[0])?.address;
         const hit = instantLane(req.text, { home, ws: w0, today: daysFromNow(0) });
         if (hit) onEvent({ type: "draft", text: hit.text[lang] });
+        // work gets its first line at once too (src/firstLine.ts): what she's starting, before any model call; the
+        // model's words replace it as they come
+        else { const line = firstLine(req.text, w0); if (line) onEvent({ type: "draft", text: line[lang] }); }
       }
       // In an account the agent works on the server, so it carries on if the app is closed.
       const id = resumeId ?? (cloud && !api.PREVIEW && "text" in req && m ? await api.startRun(cloud.wsId, { prompt: req.text, history: history.current.slice(-12), lang, deep }) : null);
@@ -1195,6 +1199,14 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       setWs(x => audit("you", B("Opened new locations like a store", "按现有门店开设新门店"), a.title, same(c.targets.map(t => t.place).join("; ")))(dropApproval(a.id)(openLocations(x, c.source, c.targets, today))));
       if (cloud) void api.recordReplication(cloud.wsId, c.source, c.targets.map(t => t.place)).catch(() => {});
       say(lang === "zh" ? "新门店已开设。请在“门店”中一次性填写各店的地址、面积和开业日期。在每项申请获批之前，什么都不会提交。" : "The new locations are open in Stores. Add each one's address, square footage and opening date there in one form. Nothing is filed until each filing is approved.");
+      return;
+    }
+    /* A Never rule the owner said in chat (src/saidRules.ts): their tap makes it, and only an owner's (src/autonomy.ts) */
+    if (a.kind === "change" && a.change?.op === "add_rule") {
+      if (!ownerOk()) return;
+      const c = a.change;
+      setWs(x => audit("you", B("Confirmed a change", "确认更改"), a.title)(dropApproval(id)(addRule({ kind: "deny", action: c.action, target: c.target }, cloud?.me.email)(x))));
+      say(lang === "zh" ? "规则已添加。可在“设置 > 规则”中删除。" : "Rule added. Remove it any time in Settings, Rules.");
       return;
     }
     if (a.kind === "change" && a.change) {
