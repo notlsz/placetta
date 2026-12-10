@@ -3774,7 +3774,10 @@ body .tq97lb .tq97l,body .tq97lb .tq97l[src$=".svg"]{margin:0!important}
 .sp-row.pre{opacity:0;transform:translateY(6px)}
 .sp-rn b{display:block;font-size:14.5px;font-weight:500;line-height:1.35;color:var(--ink)}
 .sp-rn small,.sp-rs small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink2)}
-.sp-rs{text-align:right;white-space:nowrap}
+/* a column, not a line: a line box takes its height from the page font's ascent, which changed by a pixel when Noto
+   Sans SC arrived and moved every row under it (0.0002 on /zh; docs/LESSONS.md, 2026-12-10) */
+.sp-rs{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.sp-rs > .sp-sx{height:22.4px}
 .sp-rs small{font-variant-numeric:tabular-nums}
 .sp-sx{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1.5;color:var(--ink2)}
 /* one width whatever the status says, so a row's label doesn't move as the plan plays (layout shift, 2026-12-10) */

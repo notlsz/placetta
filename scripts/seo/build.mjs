@@ -198,9 +198,12 @@ const SERIF_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fo
 const FACES = [...readFileSync("site/fonts/fonts.css", "utf8").matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]).map(b => ({
   fam: /font-family:\s*'([^']+)'/.exec(b)?.[1], w: +(/font-weight:\s*(\d+)/.exec(b)?.[1] ?? 0), st: /font-style:\s*(\w+)/.exec(b)?.[1], src: /url\(([^)]+)\)/.exec(b)?.[1],
   ranges: (/unicode-range:\s*([^;]+)/.exec(b)?.[1] ?? "").split(",").map(r => r.trim().replace(/^U\+/i, "")).filter(Boolean).map(r => { const [a, c] = r.split("-"); return [parseInt(a, 16), parseInt(c ?? a, 16)]; }) }));
-const cjkPreload = (text, fam = "Noto Serif SC", w = 500) => {
+// what the first screen draws in Chinese, and in which face: the headline in Noto Serif SC 400 (its <em> asks for 300,
+// which falls to the 400 face; measured with CSS.getPlatformFontsForNode, Dec 10), the line under it in Noto Sans SC 400
+const HERO_ZH = (html) => [[H1_ZH(html), "Noto Serif SC", 400], [/<p class="hsubm"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "", "Noto Sans SC", 400]];
+const cjkPreload = (parts) => {
   const files = new Set();
-  for (const ch of strip(text)) { const cp = ch.codePointAt(0); if (cp < 0x2e80) continue; for (const f of FACES) if (f.fam === fam && f.w === w && f.st === "normal" && f.ranges.some(([a, b]) => cp >= a && cp <= b)) files.add(f.src); }
+  for (const [text, fam, w] of parts) for (const ch of strip(text)) { const cp = ch.codePointAt(0); if (cp < 0x2e80) continue; for (const f of FACES) if (f.fam === fam && f.w === w && f.st === "normal" && f.ranges.some(([a, b]) => cp >= a && cp <= b)) files.add(f.src); }
   return [...files].sort().map(f => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}" crossorigin>`).join("\n");
 };
 const H1_ZH = (html) => /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
@@ -247,7 +250,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
   const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${cjkPreload(H1_ZH(page))}\n${HREFLANG}` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${cjkPreload(HERO_ZH(page))}\n${HREFLANG}` }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.zh)}</title>`));
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
   const zlinks = [["/guides/zh/", "开店许可指南"], ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, "").replace("/guides/", "/guides/zh/"), `${c.city} 开店许可指南`]), ["/help/", "帮助中心"], ["/trust", "信任中心"], ["/about.html", "关于快哉"], ["/stats.html", "实测结果"]];
@@ -257,7 +260,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   {
     // the Traditional headline's characters fall in other slices than the Simplified one's: its own preloads
     let hant = hantPage(hantUnswitch(page), { zhPath: "/zh", origin: ORIGIN });
-    hant = hant.replace(/(<link rel="preload" as="font" type="font\/woff2" href="\/fonts\/files\/noto-serif-sc-[^"]+" crossorigin>\n?)+/, cjkPreload(H1_ZH(hant)) + "\n");
+    hant = hant.replace(/(<link rel="preload" as="font" type="font\/woff2" href="\/fonts\/files\/noto-(?:sans|serif)-sc-[^"]+" crossorigin>\n?)+/, cjkPreload(HERO_ZH(hant)) + "\n");
     put("site/zh-hant.html", hant);
   }
 }

@@ -310,10 +310,13 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   for (const [w, path] of [[375, "/"], [768, "/"], [1024, "/"], [1280, "/"], [412, "/zh"], [1280, "/zh"]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
     const p = await ctx.newPage();
+    // a phone's CPU (4x slower): fonts and scripts arrive after the first paint, as on a busy machine (Dec 10: the push's
+    // own run caught /zh at 0.0011 that a fast, idle run never saw)
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await p.route(/\/index\.json/, async (r) => { await new Promise((x) => setTimeout(x, 800)); await r.continue(); });
     await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
     await p.goto(BASE + path, { waitUntil: "load" });
-    await p.waitForTimeout(2500);
+    await p.waitForTimeout(3500);
     const cls = await p.evaluate(() => window.__ls);
     // 2026-12-10, the founder: "Hit 0.000": what Lighthouse shows as 0.000, under 0.0005
     if (cls >= 0.0005) bad.push(`${path} at ${w}px: ${cls.toFixed(4)}`);
@@ -338,9 +341,10 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   for (const [w, path, max] of [[375, "/customers", 0.0005], [1280, "/customers", 0.0005], [1280, "/about.html", 0.0005], [1280, "/terms.html", 0.0005], [375, "/more.html", 0.0005], [1280, "/more.html", 0.0005], [1280, "/customers/blank-robotics/", 0.0005]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
     const p = await ctx.newPage();
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
     await p.goto(BASE + path, { waitUntil: "load" });
-    await p.waitForTimeout(3000);
+    await p.waitForTimeout(3500);
     const cls = await p.evaluate(() => window.__ls);
     if (cls >= max) bad.push(`${path} at ${w}px: ${cls.toFixed(4)} (most ${max})`);
     await ctx.close();

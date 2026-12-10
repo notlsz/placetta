@@ -8877,6 +8877,12 @@ what it finds (`partner()`); page dates ignore it (`hantUnswitch`). Measured: 0.
 - What a script adds to the first screen is written into the HTML by the build, in the same markup.
 - `npm run test:site-links` step 8b holds /customers, /more.html, /about.html, /terms.html and a story under 0.0005 and
   checks every page's 中文 button is already paired with 繁.
+- Preload the face the page actually draws with, read from the browser (CSS.getPlatformFontsForNode), not the one a
+  rule seems to ask for: the Chinese headline asks for 500 but draws with the 400 face, so the first preloads fetched
+  files nothing used and /zh still moved 0.0011 in the push's own run.
+- A row whose height must not change sits in a column (flex), not a line: a line box takes the page font's ascent, so
+  the demo's status labels grew a pixel when Noto Sans SC arrived and moved every row under them.
+- step 8 and 8b run with the CPU throttled 4x, so late fonts show up on every run, not only on a busy machine.
 - Don't run browser measurements while `scripts/push.sh` is checking: the shared CPU slows fonts, and the push's own
   layout-shift step failed on the Chinese landing while this was being measured.
 
