@@ -286,6 +286,14 @@ def norm(s):
     return s.strip().lower()
 
 
+def states(text, lacks):
+    """The words of `lacks` (a pattern) found on the page, or None: a page with a wall or nothing on it says nothing."""
+    if not lacks or text is None or walled(text):
+        return None
+    m = re.search(lacks, norm(text), re.I)
+    return m.group(0) if m else None
+
+
 def merged(log, before, partial):
     """A read of a few proofs (fewer than half the log: a run checking the ones it just added) keeps every other entry
     the log already holds, so the checks file written from it still lets the app claim them. A full read (npm run
@@ -337,6 +345,12 @@ def main():
             if got:
                 cache[url] = got; text, status = got
         entry = {"id": p["id"], "read": url, "quote": p["quote"], "checked": today}
+        # a page recorded for what it doesn't ask (esign.ts SILENT): the day it starts asking, the record no longer holds
+        added = states(text, p.get("lacks"))
+        if added:
+            entry.update(method="curl", found=False, note=f"the page now says \"{added}\"")
+            bad.append(p["id"]); log.append(entry)
+            continue
         if text is not None and norm(p["quote"]) in norm(text):
             n = norm(text); k = n.index(norm(p["quote"]))
             entry.update(method="curl", found=True, sha256=hashlib.sha256(n.encode()).hexdigest()[:16], context=n[max(0, k - 80):k + len(norm(p["quote"])) + 80])

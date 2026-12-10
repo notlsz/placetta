@@ -1377,6 +1377,19 @@ try {
     const quiet = () => rpc("phone_prefs", { p_quiet_start: hhmm(now - 60), p_quiet_end: hhmm(now + 60) }, owner.jwt);
     check("phone_prefs sets quiet hours away from now", (await daytime()).status === 200);
 
+    // an owner who takes no texts is emailed about the card, and the Update keeps which card that was, so the next
+    // morning doesn't tell it as new (src/notice.ts toldOf)
+    check("texts off for now", (await rpc("phone_prefs", { p_texts: false }, owner.jwt)).status === 200);
+    mark = recorded.length;
+    const r0 = await call("agent-run", { action: "start", workspace_id: ws, prompt: "Get the food service permit ready today." }, { jwt: owner.jwt });
+    await sql`update public.agent_runs set seen_at = now() - interval '10 minutes' where id = ${r0.data?.id}`;
+    await settle();
+    const [u0] = await sql`select body from public.updates where workspace_id = ${ws} and dedupe = ${"run:" + r0.data?.id}`;
+    check("the run's email tells the owner of the card, and its Update records which", emails(mark).some((m) => m.body.to.includes(owner.email)) && JSON.stringify(u0?.body?.keys) === '["a:ap-app-dohmh"]', { u0, mails: emails(mark).map((m) => m.body.to) });
+    // the minute's model calls are let go, as below: this run isn't the one the limit is about
+    await sql`delete from public.ai_events where workspace_id = ${ws} and kind = 'call' and at > now() - interval '2 minutes'`;
+    check("texts back on", (await rpc("phone_prefs", { p_texts: true }, owner.jwt)).status === 200);
+
     // a run nobody watched ends with an approval: an Update, an email, and a text in the outbox
     mark = recorded.length;
     const r = await call("agent-run", { action: "start", workspace_id: ws, prompt: "Get the food service permit ready to file." }, { jwt: owner.jwt });
@@ -1384,6 +1397,7 @@ try {
     await settle();
     const [upd] = await sql`select title from public.updates where workspace_id = ${ws} and dedupe = ${"run:" + r.data?.id}`;
     check("an unwatched run becomes an Update", !!upd, upd);
+    check("a card told by text isn't recorded as told: a queued text can still be dropped", !(await sql`select body from public.updates where workspace_id = ${ws} and dedupe = ${"run:" + r.data?.id}`)[0]?.body?.keys);
     const mails = emails(mark);
     // one channel per update (_shared/deliver.ts): the owner takes texts, so the approval goes by text and not also by email
     check("and no email to the owner, who hears by text instead (never both)", !mails.some((m) => m.body.to.includes(owner.email)), mails.map((m) => m.body));

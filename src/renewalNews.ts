@@ -24,6 +24,13 @@ export function stillWaiting(w: { approvals?: unknown } | undefined, ids: string
   return [...new Set(ids)].filter(id => up.has(id));
 }
 
+/** The waiting cards every owner was emailed about when a run ended, as the morning's keys ("a:<approval>",
+ *  src/initiative.ts). Empty when the email didn't go, or when any owner is reached by text: a text is queued, and the
+ *  three-a-day limit may still drop it. An ask told twice is better than one never told. */
+export function announced(up: string[], sent: { emails: number; mailed: boolean; texted: number }): string[] {
+  return sent.emails && sent.mailed && !sent.texted ? up.map(id => `a:${id}`) : [];
+}
+
 export type RenewalStage = { stage: "waiting"; card: string; why?: Bi } | { stage: "filed" | "preparing" | "none" };
 /** Where the renewal of the licence `app` stands for the expiry `expires`. `cards`: the run's own cards, for a permit
  *  that has no application on file to be the renewal of. */
