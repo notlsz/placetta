@@ -8582,6 +8582,155 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Liquor store podcast in Chicago, IL" needed a liquor licence
+
+**What happened.** A firm that serves a kind of business and names it before its service took that business's steps. The
+bug hunt ran 24 kinds of client (restaurants, bars, breweries, liquor stores, groceries, food trucks, pharmacies,
+daycares, salons, gyms, hotels, funeral homes, nursing homes, pawn shops and more) before 36 services (a podcast, a
+newsletter, a website, a directory, an association, a business or real estate broker, an investment fund, a permit
+expediter, pest control, a grease trap service, a sign maker, a loyalty program, consulting, accounting, a staffing
+agency, software and more) in Chicago, and compared each with "Small business <service>": 864 lines. 432 took 974 steps
+from their clients (a food permit's three Chicago steps 166 times, the state's alcohol licence 107, the TTB's dealer
+registration 53, a DEA registration and a pharmacy, daycare, clinic, funeral, tattoo, care home or pawn licence 23 times
+each). 138 more went on the SS-4 as their clients' kind (a "Grocery staffing agency" as a grocery), and 18 started no
+account.
+
+**Why.** servedOut (src/forms/served.ts), which takes a service firm's clients out of its line, knew consulting,
+accounting, legal, insurance, marketing, cleaning and a few dozen other services, but no media, trade bodies, brokers,
+funds, expediters, pest control or suppliers. Where it did cut the clients, the kind still read them: kindOf fell back
+to the whole line when no service kind matched ("Liquor store podcast" was a liquor store), serviceKind took the service
+named last even inside the clients' words ("Gym podcast" was a gym), pest control's own exclusion read "shop" anywhere
+in the line, and the first screen asked the trades whether a line named a business after the trades stopped reading the
+clients, so "Funeral home podcast" named none.
+
+**The fix.** servedOut knows those services. A kind or a service kind counts only where its words reach into the
+service's own ("Pool cleaning", "IT consulting", "Web design studio", "Coin laundry" keep theirs; "Gym podcast"
+doesn't), an app still sells what it names ("Grocery app"), pest control is excluded only by a shop that sells for
+pests, and the first screen reads the clients' words as a business too. The first draft cut too much: inspections,
+writers, a bare laundry and firearm magazines cut a home inspector's, a termite inspector's, a bail bond writer's, a
+laundromat's and a gun dealer's own trade; those words are out or held to their neighbours. Measured on the 864 lines: 0
+take their clients' steps (432), 2 keep their clients' kind, both apps (138), 0 start no account (18).
+
+**After "for".** The same firms name their clients after the service just as often: "Consulting for breweries",
+"Staffing agency for nursing homes", "Podcast that serves gyms". Run with 17 kinds of client after the 36 services,
+joined by "for", "serving", "helping", "that serves" or "who serves" (3,060 lines), 1,943 took 3,916 of their clients'
+steps, 258 more their kind, and 197 started no account. servedOut cut clients only before a service; the kind's own
+copy of the joining words had no "that serves"; the first screen looked for a business only before the service; and a
+line of seven words or more was read as a sentence, by its clients' kind, so "Real estate broker that serves liquor
+stores" took a liquor licence. Now one list of joining words (SERVES) serves servedOut, the kind and the first screen,
+the clients after it are never the firm's kind, an app for a kind of store sells none of its goods, and a firm that
+names its clients may take eight words. Measured: 0 of the 3,060 lines differ from "Small business <service>".
+
+**The guard.** `test:lessons` "service firms: ..." (seven properties: the clients' steps and kind on 576 of the lines,
+a trade that runs into its service, laundries, pest control for a shop, the clients after the service on 612 lines with
+all five joining words, and a business that says whom it serves keeping its own kind).
+
+**Rules.**
+- A word that cuts a line in two is checked on lines where the two halves name one thing ("Home inspection"), and those
+  go in the guard.
+- A reader that falls back to the whole line falls back only to words that reach the part it kept.
+- A list of words that two readers both need lives in one place and is imported (SERVES); a copy drifts.
+
+## 2026-12-10: "Daycare for dogs in Chicago, IL" needed a child care licence
+
+**What happened.** The service firms run left one item open: a pet business named "for dogs" took its human twin's
+trade. The bug hunt ran 53 services that a business for people offers too (a daycare, a hotel, a boarding kennel, a
+nursing home, hospice, home care, massage, a spa, a salon, a gym, a school, training, a dentist, a clinic, a hospital,
+physical therapy, rehab, acupuncture, a chiropractor, a sitter, a walker, a taxi, an ambulance, a funeral home, a
+cemetery, a crematory, a photographer, a camp, a shelter, insurance and more) for dogs, cats, pets, puppies and horses,
+named both ways ("Daycare for dogs", "Dog daycare"), in Chicago: 530 lines. 176 took a licence for the care of people (a
+hotel's 31, a funeral director's 30, a care home's 30, a clinic's 27, a massage therapist's 20, home health's 20, a
+child care centre's 18), 37 more went on the SS-4 as a business for people (a salon, a gym, a child care centre), and
+203 started no account ("Pet hospital", "Animal shelter", "Kennel for dogs", "Taxi for pets").
+
+**Why.** The trades read their own words wherever they stood: "daycare" was a child care centre's, "hotel" a hotel's,
+"nursing home" a care home's, "dentist" a clinic's, and nothing said whom the business cared for. The kind followed the
+trades and the service kinds the same way, and the first screen knew a business by its kind's words, which an animal's
+hospital, shelter, kennel or taxi didn't have. Only "pet" before a few words ("Pet grooming", "Pet sitting") reached pet
+care.
+
+**The fix.** One reader (src/forms/animals.ts) says whether a line's business serves animals: the animals after "for",
+"serving" or "that serves" as the last of the words, or first in the firm's own words; not people named for them ("Hotel
+for dog lovers"), people beside them ("Spa for pets and people", "Hotel for horses and riders"), a place for people that
+lets them in ("Pet friendly hotel"), lessons for riders ("Horse riding school") or therapy with animals for people ("Pet
+therapy"). Such a business takes none of the licences for the care of people; its hospital, clinic, dentist, physical
+therapy, rehab, acupuncture, chiropractor or hospice is a vet's (the trade, and NAICS 541940 on the SS-4); its cemetery,
+crematory or funeral home is a pet cemetery (812220); the rest is pet care (812910); and the first screen starts its
+account. The first draft read "Pet grooming podcast" as pet care (now the firm's own words decide), then lost "Training
+for dogs" (now "for" is read on the whole line), and read "Cat training" as a shop (servedOut takes "Cat" as its
+clients; a line that names only animals before the service serves them). Measured on the 530 lines: 0 take a licence for
+the care of people (176), 0 go on the SS-4 as a business for people (37), and 10 start no account (203), all pet
+insurance, as "Insurance" alone starts none ("Pet insurance agency" starts one as an insurance agency). 19 businesses
+for people that name animals keep their trade and kind, 77 such lines read as before, and none of the 7,080 probe lines
+moved.
+
+**The guard.** `test:lessons` "animal care: ..." (four properties: 510 of the lines start an account and take no licence
+for the care of people, and go on the SS-4 as pet care, a vet or a pet photographer; the 90 hospitals, clinics, dentists
+and other care only a vet gives are a vet's; and 19 businesses for people that name animals keep their own trade and
+kind).
+
+**Rules.**
+- A word for a service that people and animals both get ("daycare", "hotel", "dentist", "hospice") is checked with "for
+  dogs" after it and "Dog" before it, and the guard holds both.
+- A licence for the care of people is read with whom the business cares for, not from the word for the care alone.
+
+## 2026-12-10: "Sklep spożywczy in Chicago, IL" started no account
+
+**What happened.** The food words run left grocery and butcher words open: a Sklep spożywczy, Potraviny, Řeznictví or
+Măcelărie started no account. The bug hunt ran 61 words for a grocery, a butcher, a fishmonger, a greengrocer, a corner
+store or a liquor store in the languages of the same 17 countries, each in a city of its own country and in Chicago: 122
+lines. All 122 started no account, so none of the 61 in Chicago got a food step, and 5 liquor stores (a sklep
+monopolowy, a vinotéka, an italbolt, a κάβα, an alkoholipood) sold no alcohol.
+
+**Why.** The six store lists (GROCERY_STORES, MEAT_STORES, FISH_STORES, PRODUCE_STORES, CONVENIENCE_STORES,
+LIQUOR_STORES) were written for the languages Placetta speaks, and the food words fix covered only places that cook or
+pour.
+
+**The fix.** Each list starts with those countries' words. The first draft read too much: гастроном- also read
+gastronomic tours, a bare alimentară a food safety firm, a bare Hentes a dentist named Hentes, and a вносител на
+хранителни стоки (a food importer) as stores; each is now held to its endings or its neighbours. Greek words take the
+accent on either letter (παντοπωλείο). Measured: 0 of 122 lines start no account (122 before); each of the 61 in Chicago
+gets the steps its English name gets there, a sklep mięsny a butcher shop's and a κάβα a liquor store's (61 got none
+before); 0 of 9 alcohol answers are wrong (5); 11 businesses that only share letters stay no store. In the 7,080-line
+probe (197 business words in 40 cities), only the 160 lines with these words moved.
+
+**The guard.** `test:lessons` "local food stores: ..." (four properties: the 122 lines, the English name's steps in
+Chicago, the lookalikes and alcohol).
+
+**Rules.**
+- A new word that is also the start of another word (гастроном-, alimentar-) is held to its endings, and a business
+  named with the other word goes in the guard.
+- A new word is checked against the plan its English name gets, not only against its kind.
+
+## 2026-12-10: "Piekarnia in Chicago, IL" started no account
+
+**What happened.** The printable-letters run left one item open: Polish, Romanian and Czech food words started no
+account. The bug hunt ran 64 words for a bakery, a café, a restaurant, an ice cream shop or a bar in the languages of 17
+countries Placetta reads but doesn't speak (Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian,
+Serbian, Croatian, Slovenian, Bulgarian, Lithuanian, Latvian, Estonian, Persian, Urdu), each in a city of its own
+country and in Chicago, where a Polish bakery is named in Polish: 128 lines. 116 started no account or were read as the
+wrong kind ("Bar mleczny", a Polish milk bar, was a bar), and 57 of the 64 in Chicago got no food step. The alcohol test
+was wrong on 7 of 12 words: a milk bar sold alcohol, and a hospoda, pivnice, piwiarnia, söröző, kocsma or פאב sold none.
+
+**Why.** The food test's other-language lists (WORLD_BAKES, WORLD_CAFES, WORLD_EATS, WORLD_SWEETS, WORLD_POURS) were
+written for the 35 languages Placetta speaks, and the places it reads speak more. The alcohol test read "bar" before
+any word as a drinking place, and it read the other-language drinking places with their accents on, though they are
+written with accents off, so once a söröző was in the list it was a bar to the food test and poured nothing.
+
+**The fix.** Each list now starts with those countries' words, written with accents off and held to their endings where
+a stem names something else too (pekar- is a surname, מאפיין a feature, φούρνος μικροκυμάτων a microwave oven).
+BAR_NO_DRINK names what follows "bar" in an eating place that pours nothing (bar mleczny), and the alcohol test reads
+POURS with accents off. Measured: 0 of 128 lines start no account or read as the wrong kind (116 before), 0 of 64 in
+Chicago miss the food steps (57), 0 of 12 alcohol answers are wrong (7); 9 businesses that only share letters (a Pekar
+law office, Kavanagh Insurance, a Hospodářská komora, a Korts law firm, a Μηχανικός) stay no food place.
+
+**The guard.** `test:lessons` "local food words: ..." (four properties: the 128 lines, Chicago's food steps, the
+lookalikes and alcohol).
+
+**Rules.**
+- A word list for a food test covers the languages of the places it reads, not only the languages the app speaks.
+- A list written with accents off is read with accents off by every test that uses it.
+
 ## 2026-12-10: "Phở restaurant in Houston" went onto the SS-4 as "Ph restaurant"
 
 **What happened.** The other-scripts run left one item open: Latin letters outside Latin-1 (ở, ł, ı, ă, ő) were taken

@@ -430,6 +430,66 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: service firms that name their clients
+
+Run for firms that serve a kind of business and name it before their service: 24 kinds of client (restaurants, bars,
+breweries, wineries, liquor stores, groceries, food trucks, pharmacies, daycares, salons, gyms, hotels, clinics, funeral
+homes, nursing homes, pawn shops and more) before 36 services (media, trade bodies, brokers, funds, expediters, pest
+control, grease traps, linen, signs, uniforms, loyalty programs, consulting, accounting, staffing, law, marketing,
+cleaning, software, apps) in Chicago (864 lines), each compared with "Small business <service>" for its steps and its
+kind. 432 took 974 of their clients' steps (food, alcohol, TTB, DEA and seven licensed trades), 138 more took their
+clients' kind on the SS-4 and 18 started no account. Now servedOut knows those services, a kind counts only where its
+words reach the service's own, pest control for a shop is pest control, and the first screen reads the clients as a
+business. Measured: 0, 2 (both apps, which sell what they name) and 0; 11 trades whose words run into the service (home,
+termite, mold, elevator and septic inspection, bail bonds, real estate, firearms) and laundromats keep theirs, and none
+of the 7,080 probe lines moved. Then the clients after the service: 17 kinds of client after the 36 services, joined by
+"for", "serving", "helping", "that serves" or "who serves" (3,060 lines): 1,943 took 3,916 of their clients' steps, 258
+their kind and 197 started no account; now 0 of them differ, and 14 of 32 longer lines that name their clients read
+better ("Pest control service for restaurants and food trucks" took a restaurant's food steps). Not fixed: "Coffee
+podcast" and "Podcast" alone start no account; "Delivery service for restaurants", "Equipment for restaurants" and
+"Brewery serving restaurants" are read as restaurants; a pet business named "for dogs" takes its human twin's trade
+("Daycare for dogs" a child care licence, "Hotel for dogs" lodging, "Nursing home for dogs" a care home's).
+
+### 2026-12-10: businesses that care for animals
+
+Run for 53 services that a business for people offers too (daycare, hotel, boarding, kennel, nursing home, hospice, home
+care, massage, spa, salon, gym, school, training, dentist, clinic, hospital, physical therapy, rehab, acupuncture,
+chiropractor, sitter, walker, taxi, ambulance, funeral home, cemetery, crematory, photographer, camp, shelter, insurance
+and more) for dogs, cats, pets, puppies and horses, named both ways ("Daycare for dogs", "Dog daycare"), in Chicago (530
+lines), read for the account, the trades, the kind and the steps. 176 took a licence for the care of people (a hotel's,
+a funeral director's, a care home's, a clinic's, a massage therapist's, home health's, a child care centre's), 37 more
+went on the SS-4 as a business for people, and 203 started no account. Now one reader says whether a business serves
+animals; such a business takes none of the people's licences, its medical care is a vet's (541940), its cemetery or
+crematory a pet cemetery (812220) and the rest pet care (812910), and its account starts. Measured: 0, 0 and 10 (all pet
+insurance, as "Insurance" alone starts none); 19 businesses for people that name animals (a pet friendly hotel, a hotel
+for dog lovers, a cat cafe, a horse riding school, a daycare for kids and dogs) keep their trade and kind, 77 such lines
+read as before, and none of the 7,080 probe lines moved. This fixes the service firms run's open item on pet businesses.
+Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
+"Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
+
+### 2026-12-10: food stores in more languages
+
+Run for 61 words for a grocery, a butcher, a fishmonger, a greengrocer, a corner store or a liquor store in the
+languages of the same 17 countries, each in a city of its own country and in Chicago (122 lines), read for the account,
+the kind, the steps the English name gets in Chicago and alcohol, with 11 lookalike businesses as controls. All 122
+started no account, none of the 61 in Chicago got a food step, and 5 of 9 alcohol answers were wrong. Now the six store
+lists start with those countries' words, held to their endings where a stem names something else too (гастроном-,
+alimentar-, Hentes). Measured: 0, 0 and 0; the controls are unchanged, and only the 160 lines with these words moved in
+the 7,080-line probe. This fixes the food words run's open item on grocery and butcher words. Not fixed: a line in Latin
+letters that isn't English keeps its own words on line 10.
+
+### 2026-12-10: food words in more languages
+
+Run for 64 words for a bakery, a café, a restaurant, an ice cream shop or a bar in the languages of 17 countries
+Placetta reads but doesn't speak (Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian,
+Croatian, Slovenian, Bulgarian, the Baltics, Persian, Urdu), each in a city of its own country and in Chicago (128
+lines), read for the account, the kind, Chicago's food steps and alcohol, with 9 lookalike businesses as controls. 116
+of 128 started no account or were read as the wrong kind, 57 of 64 in Chicago got no food step, and 7 of 12 alcohol
+answers were wrong. Now the five other-language food lists start with those countries' words, and the alcohol test
+reads them with accents off. Measured: 0, 0 and 0; the controls are unchanged. This fixes the printable-letters run's
+open item on Polish, Romanian and Czech food words. Not fixed: grocery and butcher words (Sklep spożywczy, Potraviny,
+Řeznictví, Măcelărie) start no account; a line in Latin letters that isn't English keeps its own words on line 10.
+
 ### 2026-12-10: letters a US form can't print
 
 Run for 14 lines for a restaurant, a café or a bakery in Vietnamese, Turkish, Hungarian and Polish words in 10 US cities

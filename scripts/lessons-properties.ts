@@ -2552,6 +2552,165 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Zoë & Søren's Café, Inc.", ""], ["Straße Grill LLC", ""], ["Sunrise Group LLC — “Sunrise”", ""]] as const,
     ([v, letter]) => { const p = latinLine(v); return (letter ? !!p && p.level === "error" && p.note.en.includes(letter) : p === null) || `${v}: ${p ? p.note.en : "taken"}`; });
 }
+// A firm that serves a business, named before its service (bug hunt 2026-12-10, LESSONS ""Liquor store podcast in
+// Chicago, IL" needed a liquor licence"): a podcast, newsletter, website, directory, association, broker, fund, pest
+// control or sign maker for restaurants, bars, groceries, pharmacies, salons or funeral homes took its clients' food,
+// alcohol or trade steps (432 of 864 lines in Chicago, 974 steps), or their kind on the EIN form (138), or started no
+// account (18), where "Small business <service>" took none of them. The firm's own trade is kept where its words run
+// into the service ("Home inspection", "Termite inspection", "Bail bond writer", "Coin laundry").
+{
+  const clients = ["Restaurant", "Coffee shop", "Grocery", "Bar", "Brewery", "Liquor store", "Food truck", "Pharmacy", "Daycare", "Hair salon", "Gym",
+    "Pet grooming", "Auto repair", "Funeral home", "Nursing home", "Pawn shop"];
+  const services = ["podcast", "newsletter", "magazine", "YouTube channel", "TikTok account", "Instagram page", "website", "review site", "radio show", "guide",
+    "directory", "association", "trade association", "business broker", "real estate broker", "real estate agent", "investment fund", "private equity firm",
+    "insurance broker", "permit expediter", "pest control", "exterminator", "grease trap service", "linen service", "signage company", "sign maker",
+    "uniform supplier", "loyalty program", "consulting", "accounting", "staffing agency", "law firm", "marketing agency", "cleaning service", "software", "app"];
+  const read = (l: string) => { const s = readStart(l); return s && { kind: kindOf(s.what).key, ids: previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ") }; };
+  const twins = new Map(services.map(t => [t, read(`Small business ${t} in Chicago, IL`)]));
+  const lines = services.flatMap(t => clients.map(c => [`${c} ${t} in Chicago, IL`, t] as const));
+  forEvery("service firms: a firm that names its clients before its service (a liquor store podcast, a pharmacy directory, a funeral home newsletter, a grocery staffing agency) gets the steps a small business's podcast, directory, newsletter or staffing agency gets in Chicago",
+    lines, ([l, t]) => { const r = read(l), b = twins.get(t); if (!r) return `${l}: no account`; return r.ids === b?.ids || `${l}: ${r.ids} | ${b?.ids}`; });
+  // an app sells what it names, as a shop does ("Grocery app", "Furniture app"): its kind stays its goods'
+  forEvery("service firms: and its kind on the EIN form, never its clients' (a liquor store, a grocery, a salon, a gym)",
+    lines.filter(([, t]) => t !== "app"), ([l, t]) => { const r = read(l), k = twins.get(t)?.kind; return r?.kind === k || `${l}: ${r?.kind} | ${k}`; });
+  forEvery("service firms: a firm whose own trade runs into its service keeps that trade (home, termite, mold, elevator or septic inspection, a bail bond writer, a real estate broker, a firearm magazine seller)",
+    [["Home inspection", "homeInspector"], ["Home inspector", "homeInspector"], ["Home inspection service", "homeInspector"], ["Termite inspection", "pestControl"],
+      ["Mold inspection", "mold"], ["Elevator inspection", "elevator"], ["Septic inspection", "septic"], ["Bail bond writer", "bailBonds"],
+      ["Real estate broker", "realEstate"], ["Commercial real estate broker", "realEstate"], ["Firearm magazines", "firearms"]] as const,
+    ([w, trade]) => { const s = readStart(`${w} in Chicago, IL`); if (!s) return `${w}: no account`; const t = tradesOf(s.what);
+      return t.includes(trade) || `${w}: ${t.join(",") || "no trade"}`; });
+  forEvery("service firms: a coin or self-service laundry is a laundromat, and a hotel's laundry service is no hotel",
+    [["Coin laundry", "laundromat"], ["Self-service laundry", "laundromat"], ["Hotel laundry service", "!lodging"]] as const,
+    ([w, want]) => { const k = kindOf(w).key; return (want.startsWith("!") ? k !== want.slice(1) : k === want) || `${w}: ${k}`; });
+  forEvery("service firms: pest control for a shop is pest control, and a shop that sells for pests is none",
+    [["Coffee shop pest control", true], ["Pest control for coffee shops", true], ["Barber shop exterminator", true], ["Pest control supply store", false], ["Pest control shop", false]] as const,
+    ([w, yes]) => tradesOf(w).includes("pestControl") === yes || `${w}: ${tradesOf(w).join(",") || "no trade"}`);
+  // and whom it serves after it, after "for", "serving", "helping", "that serves" or "who serves": until 2026-12-10,
+  // 2,398 of 3,060 such lines in Chicago took their clients' steps or kind, or started no account ("Consulting for
+  // breweries" took a brewer's permit, "Real estate broker that serves liquor stores" a liquor licence)
+  const plural = ["restaurants", "coffee shops", "bars", "breweries", "liquor stores", "grocery stores", "food trucks", "pharmacies", "daycares", "hair salons",
+    "gyms", "funeral homes", "nursing homes", "hotels", "pawn shops", "dental clinics", "cannabis dispensaries"];
+  const joins = ["for", "serving", "helping", "that serves", "who serves"];
+  forEvery("service firms: a firm that names its clients after its service (consulting for breweries, a staffing agency for nursing homes, a podcast that serves gyms, a real estate broker that serves liquor stores) gets the steps and the kind a small business's consulting, staffing agency, podcast or real estate broker gets in Chicago",
+    services.flatMap((t, i) => plural.map((c, j) => [`${t[0].toUpperCase()}${t.slice(1)} ${joins[(i + j) % joins.length]} ${c} in Chicago, IL`, t] as const)),
+    ([l, t]) => { const r = read(l), b = twins.get(t); if (!r) return `${l}: no account`; return (r.ids === b?.ids && r.kind === b?.kind) || `${l}: ${r.kind} ${r.ids} | ${b?.kind} ${b?.ids}`; });
+  forEvery("service firms: a business that says whom it serves keeps its own kind (a coffee shop for students, a bakery serving restaurants, a daycare for infants, a liquor store for wholesale buyers)",
+    [["Coffee shop for students", "coffee"], ["Restaurant for kids", "restaurant"], ["Catering for weddings", "caterer"], ["Food truck for events", "mobile"],
+      ["Bakery serving restaurants", "bakery"], ["Daycare for infants", "childCare"], ["Nursing home for veterans", "careHome"], ["Pharmacy that serves seniors", "pharmacy"],
+      ["Liquor store for wholesale buyers", "liquor"], ["Bar that serves food", "bar"], ["Hotel that serves breakfast", "lodging"], ["Gym for women", "fitness"]] as const,
+    ([w, kind]) => { const r = read(`${w} in Chicago, IL`); return r?.kind === kind || `${w}: ${r ? r.kind : "no account"}`; });
+}
+// A business that cares for animals (bug hunt 2026-12-10, LESSONS ""Daycare for dogs in Chicago, IL" needed a child
+// care licence"): named with the words a business that cares for people uses, either way round ("Daycare for dogs",
+// "Dog massage", "Pet hospice"), 176 of 530 such lines in Chicago took a people's licence (a child care centre's, a
+// hotel's, a care home's, home health's, a massage therapist's, a clinic's, a funeral director's), 37 more went on the
+// SS-4 as a people's business (a salon, a gym, a child care centre), and 203 started no account ("Pet hospital").
+{
+  const people = ["childCare", "careHome", "homeCare", "lodging", "massage", "clinic", "funeral", "ambulance"];
+  const services = ["daycare", "day care", "hotel", "motel", "resort", "boarding", "kennel", "nursing home", "assisted living", "hospice", "home care", "massage",
+    "massage therapy", "spa", "salon", "barber", "grooming", "gym", "fitness center", "school", "training", "trainer", "dentist", "dental clinic", "clinic",
+    "hospital", "physical therapy", "rehab", "acupuncture", "chiropractor", "sitting", "sitter", "walker", "walking service", "taxi", "ambulance",
+    "funeral home", "cemetery", "crematory", "cremation service", "photographer", "camp", "daycare center", "bed and breakfast", "hostel", "shelter",
+    "rescue", "psychologist", "nanny", "babysitter", "retirement home"];
+  const animals = [["dogs", "Dog"], ["cats", "Cat"], ["pets", "Pet"], ["puppies", "Puppy"], ["horses", "Horse"]] as const;
+  const named = (s: string) => animals.flatMap(([pl, sg]) => [`${s[0].toUpperCase()}${s.slice(1)} for ${pl}`, `${sg} ${s}`]);
+  const lines = services.flatMap(named);
+  forEvery("animal care: a daycare, hotel, hospice, massage, clinic or funeral home for dogs, cats, pets, puppies or horses, named either way (\"Daycare for dogs\", \"Dog massage\"), starts an account and takes none of the licences for the care of people",
+    lines, w => { if (!readStart(`${w} in Chicago, IL`)) return `${w}: no account`; const t = tradesOf(w).filter(k => people.includes(k)); return !t.length || `${w}: ${t.join(",")}`; });
+  forEvery("animal care: and goes on the EIN form as pet care, a vet or a pet photographer, never as a child care centre, a hotel, a salon, a gym or a clinic",
+    lines, w => { const k = kindOf(w).key; return ["petcare", "vet", "photo"].includes(k) || `${w}: ${k}`; });
+  forEvery("animal care: an animal's hospital, clinic, dentist, physical therapy, rehab, acupuncture, chiropractor or hospice is a vet's",
+    ["hospital", "clinic", "dentist", "dental clinic", "physical therapy", "rehab", "acupuncture", "chiropractor", "hospice"].flatMap(named),
+    w => (tradesOf(w).includes("vet") && kindOf(w).key === "vet") || `${w}: ${tradesOf(w).join(",") || "no trade"} ${kindOf(w).key}`);
+  forEvery("animal care: a business for people that names animals keeps its own trade and kind (a pet friendly hotel, a hotel for dog lovers or for horses and riders, a cat cafe, a horse riding school, a daycare for kids and dogs, a pet grooming podcast, a pet pharmacy)",
+    [["Pet friendly hotel", "lodging"], ["Hotel for dog lovers", "lodging"], ["Hotel for dogs and their owners", "lodging"], ["Hotel for horses and riders", "lodging"],
+      ["Cat cafe", ""], ["Cafe for cat lovers", ""], ["Horse riding school", ""], ["Hot dog stand", ""], ["Daycare for kids", "childCare"],
+      ["Daycare for kids and dogs", "childCare"], ["Pet grooming podcast", ""], ["Podcast for dogs", ""], ["Spa for pets and people", ""],
+      ["Massage for athletes", "massage"], ["Assisted living for seniors", "careHome"], ["Funeral home", "funeral"], ["Crematory", "funeral"],
+      ["Pet pharmacy", "pharmacy"], ["Pharmacy for pets", "pharmacy"]] as const,
+    ([w, trade]) => { const t = tradesOf(w), k = kindOf(w).key; return ((!trade || t.includes(trade)) && k !== "petcare") || `${w}: ${t.join(",") || "no trade"} ${k}`; });
+}
+// Food stores in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Sklep spożywczy in
+// Chicago, IL" started no account"): a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in
+// Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian,
+// Baltic, Persian or Urdu words started no account, in its own country or in Chicago, and a sklep monopolowy sold no
+// alcohol.
+{
+  const W: [string, string, string][] = [
+    ["Sklep spożywczy", "grocery", "Warsaw, Poland"], ["Delikatesy", "grocery", "Kraków, Poland"], ["Potraviny", "grocery", "Prague, Czechia"], ["Smíšené zboží", "grocery", "Brno, Czechia"],
+    ["Élelmiszerbolt", "grocery", "Budapest, Hungary"], ["Magazin alimentar", "grocery", "Bucharest, Romania"], ["Băcănie", "grocery", "Cluj-Napoca, Romania"],
+    ["Παντοπωλείο", "grocery", "Athens, Greece"], ["מכולת", "grocery", "Tel Aviv, Israel"], ["Продуктовий магазин", "grocery", "Kyiv, Ukraine"], ["Samoposluga", "grocery", "Belgrade, Serbia"],
+    ["Хранителен магазин", "grocery", "Sofia, Bulgaria"], ["Maisto prekių parduotuvė", "grocery", "Vilnius, Lithuania"], ["Pārtikas veikals", "grocery", "Riga, Latvia"],
+    ["Toidupood", "grocery", "Tallinn, Estonia"], ["سوپرمارکت", "grocery", "Tehran, Iran"], ["بقالی", "grocery", "Tehran, Iran"], ["کریانہ اسٹور", "grocery", "Lahore, Pakistan"],
+    ["Sklep mięsny", "meat", "Warsaw, Poland"], ["Masarnia", "meat", "Kraków, Poland"], ["Řeznictví", "meat", "Prague, Czechia"], ["Mäsiarstvo", "meat", "Bratislava, Slovakia"],
+    ["Hentesüzlet", "meat", "Budapest, Hungary"], ["Măcelărie", "meat", "Bucharest, Romania"], ["Κρεοπωλείο", "meat", "Athens, Greece"], ["אטליז", "meat", "Jerusalem, Israel"],
+    ["М'ясна лавка", "meat", "Kyiv, Ukraine"], ["Mesara", "meat", "Belgrade, Serbia"], ["Mesnica", "meat", "Zagreb, Croatia"], ["Месарница", "meat", "Sofia, Bulgaria"],
+    ["Mėsinė", "meat", "Vilnius, Lithuania"], ["Lihapood", "meat", "Tallinn, Estonia"], ["قصابی", "meat", "Tehran, Iran"], ["گوشت کی دکان", "meat", "Lahore, Pakistan"],
+    ["Sklep rybny", "fish", "Gdańsk, Poland"], ["Rybárna", "fish", "Prague, Czechia"], ["Halbolt", "fish", "Budapest, Hungary"], ["Pescărie", "fish", "Bucharest, Romania"],
+    ["Ιχθυοπωλείο", "fish", "Athens, Greece"], ["Ribarnica", "fish", "Zagreb, Croatia"], ["Рибарница", "fish", "Sofia, Bulgaria"], ["Kalapood", "fish", "Tallinn, Estonia"],
+    ["ماهی فروشی", "fish", "Tehran, Iran"], ["Warzywniak", "produce", "Warsaw, Poland"], ["Ovoce a zelenina", "produce", "Prague, Czechia"], ["Zöldséges", "produce", "Budapest, Hungary"],
+    ["Aprozar", "produce", "Bucharest, Romania"], ["Μανάβικο", "produce", "Athens, Greece"], ["ירקנייה", "produce", "Haifa, Israel"], ["Piljara", "produce", "Belgrade, Serbia"],
+    ["Плод и зеленчук", "produce", "Sofia, Bulgaria"], ["میوه فروشی", "produce", "Tehran, Iran"], ["Večerka", "convenience", "Prague, Czechia"], ["Éjjel-nappali", "convenience", "Budapest, Hungary"],
+    ["Ψιλικατζίδικο", "convenience", "Athens, Greece"], ["פיצוצייה", "convenience", "Tel Aviv, Israel"], ["Sklep monopolowy", "liquor", "Warsaw, Poland"], ["Vinotéka", "liquor", "Prague, Czechia"],
+    ["Italbolt", "liquor", "Budapest, Hungary"], ["Κάβα", "liquor", "Athens, Greece"], ["Alkoholipood", "liquor", "Tallinn, Estonia"]];
+  const lines = W.flatMap(([w, key, where]) => [[`${w} in ${where}`, key], [`${w} in Chicago, IL`, key]] as const);
+  forEvery("local food stores: a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Bulgarian, Baltic, Persian or Urdu, in its own country or in Chicago, starts an account read as that kind",
+    lines, ([l, key]) => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what).key; return k === key || `${l}: ${k}`; });
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  const twin: Record<string, string> = { grocery: "Grocery store", meat: "Butcher shop", fish: "Fish market", produce: "Produce store",
+    convenience: "Convenience store", liquor: "Liquor store" };
+  forEvery("local food stores: each of them in Chicago gets the steps its English name gets there (a sklep mięsny a butcher shop's, a κάβα a liquor store's)",
+    W.map(([w, key]) => [`${w} in Chicago, IL`, `${twin[key]} in Chicago, IL`] as const),
+    ([l, en]) => { if (!readStart(l)) return `${l}: no account`; const a = ids(l).join(" "), b = ids(en).join(" ");
+      return a === b || `${l}: ${a} | ${en}: ${b}`; });
+  forEvery("local food stores: a business whose name only shares letters with them (a Hentes law office, a Mesar building firm, a food chamber, a food software firm, a Mesarović consultancy, a Kava café, gastronomic tours, food safety advice, a food importer) is no food store",
+    ["Hentes Law Office in Chicago, IL", "Mesar Construction in Chicago, IL", "Potravinářská komora in Prague, Czechia", "Potraviny software company in Chicago, IL",
+      "Kava bar in Chicago, IL", "Aprozar consulting in Chicago, IL", "Mesarović Consulting in Chicago, IL", "Pescaria fishing tours in Chicago, IL",
+      "Гастрономічні тури in Kyiv, Ukraine", "Consultanță siguranță alimentară in Bucharest, Romania", "Вносител на хранителни стоки in Sofia, Bulgaria"],
+    l => { const s = readStart(l); const k = s ? kindOf(s.what).key : "none"; return !["grocery", "meat", "fish", "produce", "convenience", "liquor"].includes(k) || `${l}: ${k}`; });
+  forEvery("local food stores: a sklep monopolowy, a vinotéka, an italbolt, a κάβα or an alkoholipood sells alcohol, and a grocery, a butcher or a greengrocer named in those languages doesn't",
+    [["Sklep monopolowy", true], ["Vinotéka", true], ["Italbolt", true], ["Κάβα", true], ["Alkoholipood", true], ["Sklep spożywczy", false], ["Řeznictví", false], ["Warzywniak", false], ["Potraviny", false]] as const,
+    ([w, yes]) => sellsAlcohol(w) === yes || `${w}: ${yes ? "no alcohol" : "alcohol"}`);
+}
+// Food words in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Piekarnia in Chicago,
+// IL" started no account"): a bakery, café, restaurant, ice cream shop or bar named in Polish, Czech, Slovak, Hungarian,
+// Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian, Baltic, Persian or Urdu words started no
+// account, in its own country or in Chicago, and a Polish milk bar was a bar that sold alcohol.
+{
+  const W: [string, string, string][] = [
+    ["Piekarnia", "bakery", "Warsaw, Poland"], ["Cukiernia", "bakery", "Kraków, Poland"], ["Restauracja", "restaurant", "Warsaw, Poland"], ["Kawiarnia", "coffee", "Warsaw, Poland"],
+    ["Pierogarnia", "restaurant", "Kraków, Poland"], ["Lodziarnia", "dessert", "Gdańsk, Poland"], ["Bar mleczny", "restaurant", "Warsaw, Poland"], ["Piwiarnia", "bar", "Wrocław, Poland"],
+    ["Pekárna", "bakery", "Prague, Czechia"], ["Cukrárna", "bakery", "Brno, Czechia"], ["Restaurace", "restaurant", "Prague, Czechia"], ["Kavárna", "coffee", "Prague, Czechia"],
+    ["Hospoda", "bar", "Prague, Czechia"], ["Pivnice", "bar", "Prague, Czechia"], ["Pekáreň", "bakery", "Bratislava, Slovakia"], ["Reštaurácia", "restaurant", "Bratislava, Slovakia"],
+    ["Kaviareň", "coffee", "Bratislava, Slovakia"], ["Cukráreň", "bakery", "Bratislava, Slovakia"], ["Pékség", "bakery", "Budapest, Hungary"], ["Cukrászda", "bakery", "Budapest, Hungary"],
+    ["Étterem", "restaurant", "Budapest, Hungary"], ["Kávézó", "coffee", "Budapest, Hungary"], ["Söröző", "bar", "Budapest, Hungary"], ["Kocsma", "bar", "Budapest, Hungary"],
+    ["Brutărie", "bakery", "Bucharest, Romania"], ["Cofetărie", "bakery", "Bucharest, Romania"], ["Cafenea", "coffee", "Bucharest, Romania"], ["Patiserie", "bakery", "Cluj-Napoca, Romania"],
+    ["Εστιατόριο", "restaurant", "Athens, Greece"], ["Ταβέρνα", "restaurant", "Athens, Greece"], ["Φούρνος", "bakery", "Athens, Greece"], ["Καφετέρια", "coffee", "Athens, Greece"],
+    ["Ζαχαροπλαστείο", "bakery", "Thessaloniki, Greece"], ["מסעדה", "restaurant", "Tel Aviv, Israel"], ["מאפייה", "bakery", "Tel Aviv, Israel"], ["בית קפה", "coffee", "Jerusalem, Israel"],
+    ["Кав'ярня", "coffee", "Kyiv, Ukraine"], ["Пекарня", "bakery", "Kyiv, Ukraine"], ["Ресторан", "restaurant", "Kyiv, Ukraine"], ["Кондитерська", "bakery", "Lviv, Ukraine"],
+    ["Pekara", "bakery", "Belgrade, Serbia"], ["Kafić", "coffee", "Belgrade, Serbia"], ["Kafana", "restaurant", "Belgrade, Serbia"], ["Restoran", "restaurant", "Zagreb, Croatia"],
+    ["Slastičarna", "bakery", "Zagreb, Croatia"], ["Pekarna", "bakery", "Ljubljana, Slovenia"], ["Kavarna", "coffee", "Ljubljana, Slovenia"], ["Gostilna", "restaurant", "Ljubljana, Slovenia"],
+    ["Пекарна", "bakery", "Sofia, Bulgaria"], ["Ресторант", "restaurant", "Sofia, Bulgaria"], ["Сладкарница", "bakery", "Sofia, Bulgaria"], ["Kepykla", "bakery", "Vilnius, Lithuania"],
+    ["Kavinė", "coffee", "Vilnius, Lithuania"], ["Restoranas", "restaurant", "Vilnius, Lithuania"], ["Maiznīca", "bakery", "Riga, Latvia"], ["Kafejnīca", "coffee", "Riga, Latvia"],
+    ["Restorāns", "restaurant", "Riga, Latvia"], ["Pagariäri", "bakery", "Tallinn, Estonia"], ["Kohvik", "coffee", "Tallinn, Estonia"], ["رستوران", "restaurant", "Tehran, Iran"],
+    ["نانوایی", "bakery", "Tehran, Iran"], ["کافه", "coffee", "Tehran, Iran"], ["ریسٹورنٹ", "restaurant", "Lahore, Pakistan"], ["بیکری", "bakery", "Karachi, Pakistan"]];
+  const lines = W.flatMap(([w, key, where]) => [[`${w} in ${where}`, key], [`${w} in Chicago, IL`, key]] as const);
+  forEvery("local food words: a bakery, café, restaurant, ice cream shop or bar named in Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian, Baltic, Persian or Urdu, in its own country or in Chicago, starts an account read as that kind",
+    lines, ([l, key]) => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what).key; return k === key || `${l}: ${k}`; });
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  const shop = new Set(ids("Clothing store in Chicago, IL")), food = new Set(ids("Restaurant in Chicago, IL").filter(i => !shop.has(i)));
+  forEvery("local food words: each of them in Chicago gets the city's food steps, as a restaurant there does",
+    W.map(([w]) => `${w} in Chicago, IL`), l => !readStart(l) ? `${l}: no account` : ids(l).some(i => food.has(i)) || `${l}: no food step`);
+  forEvery("local food words: a business whose name only shares letters with them (a law office named Pekar, an insurer named Kavanagh, a chamber of commerce, a farm, equipment or microwave repair, a firm on features, a law firm named Korts, a mechanic) is no food place and gets no food step",
+    ["Pekar Law Office in Cleveland, OH", "Kavanagh Insurance in Boston, MA", "Hospodářská komora in Chicago, IL", "Zemědělské hospodářství in Chicago, IL",
+      "Restaurace equipment repair in Chicago, IL", "Φούρνος μικροκυμάτων repair in Chicago, IL", "מאפיינים consulting in Chicago, IL", "Korts law firm in Chicago, IL",
+      "Μηχανικός in Chicago, IL"], l => { const w = l.replace(/ in [^,]+, [A-Z]{2}$/, ""), k = kindOf(w), s = readStart(l), got = s ? ids(l).filter(i => food.has(i)) : [];
+      return (!k.food && !got.length) || `${l}: ${k.key} ${got.join(" ")}`; });
+  forEvery("local food words: a Polish milk bar, a café, a bakery, a kafana or a taverna sells no alcohol, and a hospoda, pivnice, piwiarnia, söröző, kocsma or פאב does",
+    [["Bar mleczny", false], ["Kawiarnia", false], ["Piekarnia", false], ["Kafana", false], ["Ταβέρνα", false], ["Pekárna", false],
+      ["Hospoda", true], ["Pivnice", true], ["Piwiarnia", true], ["Söröző", true], ["Kocsma", true], ["פאב", true]] as const,
+    ([w, yes]) => sellsAlcohol(w) === yes || `${w}: ${yes ? "no alcohol" : "alcohol"}`);
+}
 // Caterers (bug hunt 2026-12-10, LESSONS ""Caterer in Austin, TX" started no account"): a caterer, a catering company
 // or a servicio de banquetes started no account or got no food permit, a catering company went on the forms as a
 // full-service restaurant and a caterer as a store with no NAICS code, and Florida's and Austin's caterer boxes stayed

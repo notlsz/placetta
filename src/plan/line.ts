@@ -7,10 +7,12 @@
 import { eitherScript, simp, simpPlace } from "../zhFold";
 import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
-import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
+import { BAR_NOT_PLACE, BAR_NO_DRINK, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
+import { SERVES, servedOut } from "../forms/served";
+import { animalBusiness } from "../forms/animals";
 import { anyCountry, cityAlias, cityAliasAt, cityAliasIn, cityWhole, cityZh, countryInOtherWords, countryNamed, countryZhNames, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
@@ -120,7 +122,7 @@ export function abroadIn(t: string): (typeof ABROAD)[number] | null {
 // a counter called a bar for what it serves or does (a juice, taco or blowout bar) is no drinking place on a form, nor a
 // bar exam or a bar stool (src/forms/registry.ts). A plural "bars" is read with POURS, which leaves out gold, pull-up and
 // granola bars (GOODS_BAR): until 2026-12-10 "Gold bars" and "Lemon bars" were a drinking place on the forms
-const BAR_WORDS = new RegExp(String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbar\b(?!\s+(?:${BAR_NOT_PLACE}))|\bpubs?\b|\btaverns?\b|酒吧`, "i");
+const BAR_WORDS = new RegExp(String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbar\b(?!\s+(?:${BAR_NOT_PLACE}|${BAR_NO_DRINK}))|\bpubs?\b|\btaverns?\b|酒吧`, "i");
 /** And the drinking places the plan's own food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a biergarten. */
 export const DRINKS = new RegExp(`${BAR_WORDS.source}|${POURS.source}`, "i");
 /** What a place that serves meals says it serves (the form prefill's restaurant reads it too, src/plan/prefill.ts): until
@@ -593,6 +595,25 @@ function tidy(text: string): string | null {
   return t.replace(/[\s?!.。！？~]+$/u, "").replace(LEAD, "").trim() || null;
 }
 
+/** Whether words name a business: a word for a place of business, a trade, a kind of firm, a legal form ("Florist",
+ *  "Law firm", "Acme LLC", "Autowerkstatt", 加油站). */
+const namesBusiness = (what: string): boolean => !!what && !(!BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo"));
+/** The clients a service firm's line names beside its service: before it ("Funeral home" in "Funeral home podcast") or
+ *  after "for" ("breweries" in "Trade association for breweries"); none when it names none. A firm that serves a
+ *  business is a business too: until 2026-12-10, once the trades read past the clients (servedOut), "Funeral home
+ *  podcast", "Nursing home newsletter" and "Auto repair software" in Chicago started none, while "Restaurant podcast"
+ *  started an account. */
+const clientsNamed = (what: string): string[] => {
+  const service = servedOut(what).trim();
+  if (service === what.trim()) return [];
+  const at = what.toLowerCase().indexOf(service.toLowerCase());
+  if (at < 0) return [];
+  // after the service, they come after "for" and in the plural ("Podcast for cannabis dispensaries")
+  const after = what.slice(at + service.length).replace(new RegExp(String.raw`^\s*${SERVES}\s+`, "i"), "")
+    .replace(/ies\b/gi, "y").replace(/(?<=[a-z]{3}[^s])s\b/gi, "");
+  return [what.slice(0, at), after].map(x => x.trim()).filter(Boolean);
+};
+
 /** The business in a line, in their words when those read as one: everything but the place, the lead-in ("I'm
  *  opening a") and the article. null when what's left doesn't name a business. */
 function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: string } | null, sell: string, said?: string): string | null {
@@ -650,8 +671,14 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // nor a business that sends money or changes it, in English too: "Money transfer service in Los Angeles, CA", "Casa de
   // cambio in Houston, TX", "Денежные переводы in Brooklyn, NY"; nor a factory: "Fábrica de muebles", "Möbelfabrik", "공장",
   // "Plastics manufacturer", "Sawmill"; nor a maker of alcohol: "Craft spirits producer", "Microcervecería", "Brauerei")
-  if (!sell && !BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo")) return null;
-  if (ASKING.test(what) || what.split(" ").length > 6 || what.length > 60) {
+  // (or a business that cares for animals, named as one that cares for people is: until 2026-12-10 "Pet hospital",
+  // "Animal shelter", "Kennel for dogs" and "Taxi for pets" started none, src/forms/animals.ts)
+  if (!sell && !namesBusiness(what) && !clientsNamed(what).some(namesBusiness) && !animalBusiness(what)) return null;
+  // (a firm that says whom it serves takes more words to say it: until 2026-12-10 "Real estate broker that serves
+  // liquor stores" read as a sentence, so as its clients' kind, and took a liquor licence; "... serves food trucks"
+  // started none)
+  const words = what.split(" ").length;
+  if (ASKING.test(what) || words > (words > 6 && clientsNamed(what).length ? 8 : 6) || what.length > 60) {
     // "Can you help with my restaurant in Houston": the kind, in the chips' words, keeping what the long line said that
     // changes the plan (Dec 6: "Restaurant with a bar serving beer, wine and cocktails in Los Angeles" was read as a
     // plain restaurant and lost its liquor licence): a franchise, alcohol, seats outside
