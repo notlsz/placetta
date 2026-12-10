@@ -159,6 +159,7 @@ function offers() {
   const entry = strip(FAQ[0][1][0]).match(/\$(\d[\d,]*) one-time per market/); if (entry) add("Entry plan", price("$" + entry[1]), "one-time per market", strip(FAQ.find(f => /entry plan/i.test(f[0][0]))?.[1][0] ?? ""));
   return o;
 }
+const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:1024px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
@@ -171,7 +172,9 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
     hasOfferCatalog: { "@type": "OfferCatalog", name: "Placetta plans", itemListElement: offers() } };
   const page = webPageLd({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } });
   landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">` }), "</title>");
+    // the headline's fonts, on wide screens: in the fallback serif the headline took an extra line at 1280px and the demo
+    // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
+    extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">` }), "</title>");
   landing = versioned(landing.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.en)}</title>`));
   // crawlable links to the content for anything that doesn't run the page's script (people with it see the page as before)
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
