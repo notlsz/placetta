@@ -8582,6 +8582,40 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: a Taller mecánico, an Autowerkstatt or an Автосервис got no repair registration, and a repair school got one
+
+**What happened.** An auto repair shop gets its state's repair registration: California's Automotive Repair Dealer
+registration (Bureau of Automotive Repair), New York's repair shop registration (DMV, form VS-1) and Florida's motor
+vehicle repair shop registration (FDACS). It got it only when its name was in English or Simplified Chinese. In Los
+Angeles, 67 of 75 repair shops named in the languages Placetta speaks ("Taller mecánico", "Oficina mecânica", "Garage
+automobile", "Autowerkstatt", "Autofficina", "Bilverkstad", "Warsztat samochodowy", "Автосервис", "Oto tamir", "ورشة
+سيارات", "Tiệm sửa xe", "อู่ซ่อมรถ", "Bengkel mobil", "自動車整備工場", "카센터", "修車廠") got none, and the same in Brooklyn
+and Miami; 70 went on the forms as a retail store; 61 of their first lines ("X in Los Angeles, CA") started no account,
+nor did "Curry Auto Repair" in English, at nine places; and a body shop had no code for body work. An "Auto repair
+school", a "Mechanic school", an "Auto body supply" and "The Body Shop franchise" (a cosmetics chain) got the
+registration, and "Mechanics Bank" was a repair shop on its forms.
+
+**Why.** The repair words were one English pattern with three Chinese words, written before Placetta spoke 35 languages,
+and the forms' kind read a second, shorter English list. Neither looked for a school or a supplier, and the first line
+took only words for a shop or a place ("shop", "taller", "oficina"), so "Auto Repair" and "Autowerkstatt" weren't one.
+
+**The fix.** `AUTO_WORDS` (src/forms/sectors.ts) holds the repair words of every language Placetta speaks, read on
+`careFold`, and `autoShop` reads them, with a school, supplier or wholesaler for repair shops none (`NOT_CARE`, which now
+knows a Großhandel, a groothandel, an ingrosso, an atacado, a toptan, a hurtownia and an engros); the forms' kind reads the
+same words and codes body, paint and collision work as 811121 (`SERVICE_KINDS`, src/plan/prefill.ts), and a repair shop
+that doesn't say which repair it does still gets no code; the first line reads them (src/plan/line.ts).
+
+**Rules.**
+- A workshop word names every trade's workshop: a taller, a Werkstatt, an oficina, a garage, a bengkel, a korjaamo or a
+  συνεργείο is as often a pottery, bicycle, sewing or cleaning one. Read it only with the word for the car beside it
+  (taller mecánico, Autowerkstatt, bengkel mobil, συνεργείο αυτοκινήτων), and keep the controls in the same languages.
+- `careFold` folds Japanese kanji too (自動車 becomes 自动车, 車検 车検): a pattern read on the folded line is written in the
+  folded form, and each word is tried through the fold before it goes in.
+- A few words differ only in capitals: СТО is a service station and сто a hundred. Read such a word on the line as
+  written, not on the folded line.
+- "No code where the line doesn't say which" holds in every language: a body shop says which repair it does (811121), a
+  repair shop doesn't (811111 or 811114), so it gets none.
+
 ## 2026-12-10: a Peluquería, a Nagelstudio or a Парикмахерская got no salon licence, and a shoe salon got one
 
 **What happened.** A barber shop or a hair, nail or beauty salon got its state board's establishment licence (Texas's

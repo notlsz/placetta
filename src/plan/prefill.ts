@@ -21,7 +21,7 @@ import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
-import { BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, careFold, smokes } from "../forms/sectors";
+import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, careFold, smokes } from "../forms/sectors";
 import { tradesOf, type TradeKey } from "../forms/trades";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
@@ -183,6 +183,9 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
 // is a school, a supplier or a chair for one, NOT_CARE (src/forms/sectors.ts): until 2026-12-10 a Peluquería, a Friseur,
 // a Парикмахерская, a Nagelstudio, a ネイルサロン or a 네일샵 was a retail shop on its forms, and a Barbería had no NAICS code)
 type ServiceKind = { key: string; activity: string; sells: string; irs: string; naics?: [RegExp, string, string][]; care?: true | "raw" };
+const AUTO_KIND_WORDS = new RegExp(`${AUTO_WORDS.source}|\\b(?:auto|car) detailing\\b`, "i");
+/** Body, paint and collision work, on careFold's line: a body shop, a carrosserie, a Karosseriewerkstatt, a 板金塗装. */
+const AUTO_BODY = /\b(?:auto|car|truck|vehicle)(?:motive)? body\b|\bbody (?:shop|work|repair)s?\b|\bcollision\b|\bpaint (?:and|&) body\b|hojalateria|chapa y pintura|carroceria|enderezado|funilaria|lanternagem|carrosser|carrozzer|karosserie|schadeherstel|bil(?:plat|skade)|peltikorjaamo|automaalaamo|blachar|кузовн|kaporta|φανοποιει|سمكر|صافکاری|板金|钣金|판금/;
 const SALON_KIND: ServiceKind = { key: "salon", activity: "Beauty salon", sells: "Hair and beauty services", irs: "Other: Beauty salon", naics: [[/./, "812112", "Beauty Salons"]] };
 const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [/\binsurance (?:agenc\w*|agents?|brokers?|brokerage|services)\b|保险(?:代理|经纪)/i, { key: "insurance", activity: "Insurance agency", sells: "Insurance sales", irs: "Finance & insurance", naics: [[/./, "524210", "Insurance Agencies and Brokerages"]] }],
@@ -217,7 +220,11 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [/\b(?:computer|laptop|phone|iphone|cell ?phone|electronics?|tv) repair\b|手机维修|电脑维修/i, { key: "electronicsRepair", activity: "Electronics repair", sells: "Electronics repair", irs: "Other: Electronics repair", naics: [[/./, "811210", "Electronic and Precision Equipment Repair and Maintenance"]] }],
   [/\bappliance repair\b|家电维修/i, { key: "applianceRepair", activity: "Appliance repair", sells: "Appliance repair", irs: "Other: Appliance repair", naics: [[/./, "811412", "Appliance Repair and Maintenance"]] }],
   [/\bshoe repair\b|\bcobblers?\b|修鞋/i, { key: "shoeRepair", activity: "Shoe repair", sells: "Shoe and leather repair", irs: "Other: Shoe repair", naics: [[/./, "811430", "Footwear and Leather Goods Repair"]] }],
-  [/\b(?:auto|car|truck) (?:repair|body|mechanics?)\b|\bmechanics?\b|\bauto(?:motive)? service\b|\b(?:auto|car) detailing\b|汽修|汽车维修/i, { key: "autoRepair", activity: "Auto repair", sells: "Automotive repair", irs: "Other: Automotive repair" }],
+  // a repair shop in any language (AUTO_WORDS, read on careFold's line): until 2026-12-10 a Taller mecánico, an
+  // Autowerkstatt, an Автосервис, a 카센터 and an auto body shop were shops with no code
+  // and a body shop is coded for body work; a repair shop's line doesn't say general or specialized repair, so no code
+  [AUTO_KIND_WORDS, { key: "autoRepair", activity: "Auto repair", sells: "Automotive repair", irs: "Other: Automotive repair", care: true, naics: [
+    [AUTO_BODY, "811121", "Automotive Body, Paint, and Interior Repair and Maintenance"]] }],
   [/\bcar ?wash(?:es)?\b|洗车/i, { key: "carWash", activity: "Car wash", sells: "Car washing", irs: "Other: Car wash" }],
   [/\bevent (?:planning|planners?|management)\b|\b(?:wedding|party) planners?\b|\bdj (?:services|company)\b|婚庆|活动策划/i, { key: "events", activity: "Event planning", sells: "Event planning", irs: "Other: Event planning" }],
   [/\bmarket(?:ing)? research\b|市场调研|市场调查/i, { key: "research", activity: "Market research", sells: "Market research", irs: "Other: Market research" }],
@@ -248,7 +255,7 @@ function serviceKind(what: string): Kind | null {
     if (e > end) { end = e; k = x; }
   }
   if (!k || k.key !== "software" && NAMES_SOFTWARE.test(ownWords(what))) return null;
-  const n = k.naics?.find(([re]) => re.test(w));
+  const t = k.care && k.care !== "raw" ? careFold(w) : w, n = k.naics?.find(([re]) => re.test(t));
   return { key: k.key, activity: k.activity, sells: k.sells, irs: k.irs, ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), food: false, prepares: false };
 }
 /** The kind for a line that reads as one licensed trade, and no other. */

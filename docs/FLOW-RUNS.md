@@ -383,6 +383,29 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: an auto repair shop in any language gets its state's repair registration, and a repair school none
+
+Run for 75 names of an auto repair or body shop in the languages Placetta speaks, in Los Angeles, Brooklyn and Miami: 67
+got no repair registration (California's Automotive Repair Dealer registration, New York's VS-1 repair shop registration,
+Florida's FDACS registration), 70 went on the forms as a retail store, 61 of their first lines ("X in Los Angeles, CA")
+started no account, and the 11 body shops had no body work code; of 67 controls, an "Auto repair school", a "Mechanic
+school", an "Auto body supply" and The Body Shop got the registration, and Mechanics Bank was a repair shop on its forms.
+Now `AUTO_WORDS` holds the repair words of every language Placetta speaks, read on `careFold` (`autoShop`, with a school,
+supplier or wholesaler none), the forms' kind reads the same words and codes body work as 811121, and the first line
+reads them. Measured: 75 of 75 get the registration in Los Angeles, Brooklyn and Miami and are a repair shop on the forms,
+the 11 body shops are 811121 and the other 64 get no code (the line doesn't say general or specialized repair), 75 of 75
+first lines start an account under the name as written, and the 67 controls (a taller de cerámica, de costura and de
+bicicletas, a Fahrradwerkstatt and a Holzwerkstatt, a garage sale, door or bar, a parking garage and a Tiefgarage, a
+bicycle, phone, sewing or washing machine repair in five languages, schools, suppliers and wholesalers, parts stores,
+dealers, car washes, car rental, The Body Shop and Mechanics Bank) get no registration and are no repair shop. Of the
+744 kinds at 12 cities (17,856 plans) none changes, nor do the 744 kinds' codes or the 6,241 generated lines; of the 26,784
+first lines, 33 change, all "Curry Auto Repair": 30 of its 36 lines at nine places now start an account (none did), and
+none goes from read to unread (the six that don't are Toronto's four and a street address in Jaipur or Tokyo, which no
+business line starts, an "Auto repair shop" or a "Nail salon" included). Tested: the 18 suites, `test:lessons` (five new properties and two new cases; 216 of their 369 cases fail
+before the fix), the prevention cases (22) and the jurisdiction sweep. Noted, not fixed: an "Auto repair school" is a
+retail store on its forms, not a school (611519), as a barber school is; and a repair shop in Texas, where Placetta lists no
+state repair registration, gets only the kind.
+
 ### 2026-12-10: a barber, salon, massage or tattoo business in any language gets its licence, and a shoe salon none
 
 Run for 42 names of a barber shop, 34 of a nail salon, 55 of a hair or beauty salon, 24 of a massage parlour and 21 of a

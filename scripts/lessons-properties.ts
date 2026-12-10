@@ -2776,6 +2776,52 @@ forEvery("documents: an employer registration is about staff, the employer ident
     CTL, w => { const got = ids(w); return (!sellsAlcohol(w) && !got.includes("pv-tx-tabc") && !got.includes("pv-g-alcohol") && kindOf(w)?.key !== "bar") || read(w); });
 }
 
+// 2026-12-10 (bug hunt): an auto repair shop got the state's repair registration (California's Bureau of Automotive
+// Repair, New York's DMV, Florida's FDACS) by its English and Simplified Chinese names only. A Taller mecánico, an
+// Oficina mecânica, a Garage automobile, an Autowerkstatt, an Autofficina, a Bilverkstad, a Warsztat samochodowy, an
+// Автосервис, an Oto tamir, a ورشة سيارات, a Tiệm sửa xe, an อู่ซ่อมรถ, a Bengkel mobil, a 自動車整備工場, a 카센터 or a
+// 修車廠 got none (67 of these 75), 70 were a retail store on the forms, 61 started no account from the first line (nor
+// did "Curry Auto Repair" in English), and a body shop had no body work code; an "Auto repair school", a "Mechanic
+// school", an "Auto body supply" and The Body Shop (a cosmetics chain) got the registration, and Mechanics Bank was a
+// repair shop on the forms. Now the repair words of every language Placetta speaks are in AUTO_WORDS, read on
+// careFold's line, a school, a supplier or a wholesaler is none (NOT_CARE, both src/forms/sectors.ts), the forms read the
+// same words and code body work apart (SERVICE_KINDS, src/plan/prefill.ts), and the first line reads them
+// (src/plan/line.ts)
+{
+  const AUTO = [
+    "Auto repair shop", "Auto body shop", "Collision center", "Car mechanic", "Auto mechanic shop", "Taller mecánico", "Taller de autos", "Taller automotriz", "Taller de hojalatería y pintura", "Taller de chapa y pintura",
+    "Reparación de autos", "Mecánica automotriz", "Oficina mecânica", "Funilaria e pintura", "Oficina de carros", "Garage automobile", "Garage auto", "Carrosserie automobile", "Réparation automobile", "Mécanique auto",
+    "Autowerkstatt", "Kfz-Werkstatt", "Karosseriewerkstatt", "Autoreparatur", "Officina meccanica", "Autofficina", "Carrozzeria", "Riparazione auto", "Autogarage", "Garagebedrijf",
+    "Autoreparatie", "Bilverkstad", "Bilverksted", "Autoværksted", "Autokorjaamo", "Warsztat samochodowy", "Mechanik samochodowy", "Автосервис", "Автомастерская", "Ремонт автомобилей",
+    "Кузовной ремонт", "Автосервіс", "Oto tamir", "Oto servis", "Oto kaporta", "Araba tamircisi", "Συνεργείο αυτοκινήτων", "ورشة سيارات", "ورشة تصليح سيارات", "صيانة سيارات",
+    "تعمیرگاه خودرو", "कार रिपेयर", "ऑटो गैराज", "মোটর গ্যারেজ", "ગેરેજ", "கார் பழுது பார்க்கும் கடை", "Gara ô tô", "Tiệm sửa xe", "Sửa chữa ô tô", "อู่ซ่อมรถ",
+    "ซ่อมรถยนต์", "Bengkel mobil", "Bengkel kereta", "Talyer", "Gereji ya magari", "自動車整備工場", "自動車修理", "板金塗装", "카센터", "자동차 정비소",
+    "자동차 공업사", "修車廠", "汽車維修", "汽车修理厂", "汽修店"];
+  const BODY = [
+    "Auto body shop", "Collision center", "Taller de hojalatería y pintura", "Taller de chapa y pintura", "Funilaria e pintura", "Carrosserie automobile", "Karosseriewerkstatt", "Carrozzeria", "Кузовной ремонт", "Oto kaporta",
+    "板金塗装"];
+  const NOT = [
+    "Taller de cerámica", "Taller de costura", "Taller de bicicletas", "Garage sale", "Garage door repair", "Parking garage", "Garage Bar", "The Garage restaurant", "Fahrradwerkstatt", "Holzwerkstatt",
+    "Officina del gusto", "Oficina de abogados", "Auto parts store", "Car dealership", "Concesionario de autos", "Car wash", "Lavado de autos", "Autowaschanlage", "Auto repair school", "Escuela de mecánica automotriz",
+    "Auto body supply", "Car rental", "The Body Shop franchise", "Mecánica de suelos", "Autoteile Großhandel", "Mechanic school", "Bike repair shop", "Bengkel las", "Korjaamo kenkä", "Phone repair shop",
+    "Auto repair software", "Сто рублей магазин", "汽车用品店", "汽车美容学校", "Garaje", "Tiefgarage", "Garage", "Taller de arte", "Taller literario", "Oficina de turismo",
+    "Atelier de couture", "Werkstatt für Menschen mit Behinderung", "Sửa xe đạp", "Sửa điện thoại", "ซ่อมรถจักรยาน", "อู่รถเมล์", "Bengkel motor", "自転車修理", "자전거 정비소", "Ремонт швейных машинок",
+    "Ремонт машинок", "Ремонт стиральных машин", "تاسیسات مکانیکی", "Mechanics Bank", "Quantum mechanics tutoring", "Car insurance agency", "Auto loans", "Truck driving school", "Motorcycle dealership", "Sua casa imóveis",
+    "Oto müzik", "Bil og båd", "Autolack Großhandel", "Karosseriebau Schule", "Taller mecánico escuela", "Car audio store", "Tire shop"];
+  const ids = (w: string, at = "Los Angeles, CA") => previewPlan(w, at, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string, at = "Los Angeles, CA") => `${w} in ${at}: kind ${kindOf(w).key} ${kindOf(w).naics?.[0] ?? ""}, ${ids(w, at).filter(id => /bar-ard|repair/.test(id)).join(",") || "no repair registration"}`;
+  forEvery("auto repair everywhere: a repair shop named in any language Placetta speaks gets California's Automotive Repair Dealer registration in Los Angeles and is an auto repair shop on the forms",
+    AUTO, w => (ids(w).includes("pv-ca-bar-ard") && kindOf(w).key === "autoRepair") || read(w));
+  forEvery("auto repair everywhere: a body shop or collision center named in any language is coded for body, paint and interior repair (NAICS 811121), and a repair shop that doesn't say which repair it does gets no code",
+    AUTO, w => (kindOf(w).naics?.[0] ?? "") === (BODY.includes(w) ? "811121" : "") || read(w));
+  forEvery("auto repair everywhere: the same shops get New York's repair shop registration in Brooklyn and Florida's in Miami",
+    AUTO, w => (ids(w, "Brooklyn, NY").includes("pv-ny-dmv-repair") && ids(w, "Miami, FL").includes("pv-fl-fdacs-repair")) || `${read(w, "Brooklyn, NY")}; ${read(w, "Miami, FL")}`);
+  forEvery("auto repair everywhere: a repair shop named in any language Placetta speaks, then \"in Los Angeles, CA\", starts an account there under the name as written",
+    AUTO, w => { const r = readStart(`${w} in Los Angeles, CA`); return (r?.city === "Los Angeles" && r?.state === "CA" && r.what === w) || `${w} in Los Angeles, CA: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("auto repair everywhere: a workshop of another trade (a taller de cerámica, a Fahrradwerkstatt, a bicycle or sewing machine repair), a garage sale or a parking garage, a school, a supplier, a wholesaler, a parts store, a dealer, a car wash, The Body Shop and Mechanics Bank get no repair registration and are no repair shop on the forms",
+    NOT, w => (!ids(w).includes("pv-ca-bar-ard") && kindOf(w).key !== "autoRepair") || read(w));
+}
+
 // 2026-12-10 (bug hunt): a barber shop, a hair, nail or beauty salon got the state board's establishment licence in
 // English and Chinese only. A Peluquería, a Friseursalon, a Парикмахерская, a Kuaför, a صالون تجميل, a ब्यूटी पार्लर, a
 // Nagelstudio, a ネイルサロン, a 네일샵, a Barbearia or a Berber dükkanı got none and was a retail store on its forms; a
@@ -3246,7 +3292,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "541810": "Advertising Agencies", "541820": "Public Relations Agencies", "541921": "Photography Studios, Portrait", "541922": "Commercial Photography",
     "541930": "Translation and Interpretation Services", "524210": "Insurance Agencies and Brokerages", "523940": "Portfolio Management and Investment Advice",
     "561720": "Janitorial Services", "561740": "Carpet and Upholstery Cleaning Services", "512110": "Motion Picture and Video Production", "713940": "Fitness and Recreational Sports Centers",
-    "811210": "Electronic and Precision Equipment Repair and Maintenance", "811412": "Appliance Repair and Maintenance", "811430": "Footwear and Leather Goods Repair",
+    "811121": "Automotive Body, Paint, and Interior Repair and Maintenance", "811210": "Electronic and Precision Equipment Repair and Maintenance", "811412": "Appliance Repair and Maintenance", "811430": "Footwear and Leather Goods Repair",
     "812111": "Barber Shops", "812112": "Beauty Salons", "812113": "Nail Salons", "812310": "Coin-Operated Laundries and Drycleaners",
     "812320": "Drycleaning and Laundry Services (except Coin-Operated)", "812910": "Pet Care (except Veterinary) Services" };
   forEvery("services: a service firm gets its industry's NAICS code, with its 2022 title, only where the line says which",
@@ -3255,7 +3301,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
      ["HR consulting", "541612"], ["Marketing consulting", "541613"], ["Advertising agency", "541810"], ["PR firm", "541820"], ["Wedding photographer", "541921"], ["Portrait studio", "541921"],
      ["Product photography", "541922"], ["Translation agency", "541930"], ["翻译公司", "541930"], ["Insurance agency", "524210"], ["Financial advisor", "523940"], ["House cleaning", "561720"],
      ["Janitorial services", "561720"], ["Carpet cleaning", "561740"], ["Video production company", "512110"], ["Gym", "713940"], ["健身房", "713940"], ["Computer repair", "811210"],
-     ["Appliance repair", "811412"], ["Shoe repair", "811430"], ["Barber shop", "812111"], ["Hair salon", "812112"], ["Nail salon", "812113"], ["美甲店", "812113"], ["Laundromat", "812310"],
+     ["Appliance repair", "811412"], ["Shoe repair", "811430"], ["Auto body shop", "811121"], ["Carrosserie", "811121"], ["Barber shop", "812111"], ["Hair salon", "812112"], ["Nail salon", "812113"], ["美甲店", "812113"], ["Laundromat", "812310"],
      ["自助洗衣店", "812310"], ["Dry cleaner", "812320"], ["洗衣店", "812320"], ["Pet grooming", "812910"], ["Dog daycare", "812910"],
      ["Accounting firm", ""], ["会计师事务所", ""], ["Marketing agency", ""], ["Photography studio", ""], ["IT consulting", ""], ["Software company", ""], ["Cleaning service", ""],
      ["Pool cleaning service", ""], ["Tutoring center", ""], ["Auto repair shop", ""], ["Car wash", ""], ["Day spa", ""], ["咨询公司", ""], ["Restaurant consulting", ""], ["Personal trainer", ""]] as const,

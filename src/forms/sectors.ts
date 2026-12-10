@@ -63,7 +63,7 @@ export const BARE_SALON = /(?<!\b(?:shoe|bridal|wedding|gown|dress|prom|furnitur
 /** A school, a course, a supplier, a maker or a chair for barbers and salons is not one: a "Barber school", "Beauty
  *  school", "Barber supply", "Nail salon equipment", "Escuela de peluquería", a Friseurschule, Курсы маникюра or ネイル教室
  *  holds no establishment licence. */
-export const NOT_CARE = /\b(?:academ(?:y|ies)|colleges?|institutes? of|training|courses?|classes|supply|supplies|equipment|chairs?|furniture|products?|wholesal\w*|distribut\w*|manufactur\w*|apps?|software|brands?|escuelas?|academias?|escolas?|ecoles?|scuola|akademie|cursos?|formations?|suministros?|fornitur\w*|bedarf|grossistes?|mayoristas?|kurs\w*|okul\w*|sekolah|pelatihan|paaralan|shule|opleiding\w*|truong day|khoa hoc|dao tao)\b|(?:schools?|schulen?|skoler?|skola|koulu)\b|школ|учебн|(?<![а-яё])(?:курс|академи|обучени)|مدرسة|معهد|أكاديمية|دورة|دورات|(?<![\u0900-\u0d7f])(?:स्कूल|अकादमी|प्रशिक्षण|कोर्स)|โรงเรียน|หลักสูตร|学校|学院|培训|用品|供应|批发|スクール|専門学校|教室|講座|학원|아카데미|교육|용품/i;
+export const NOT_CARE = /\b(?:academ(?:y|ies)|colleges?|institutes? of|training|courses?|classes|supply|supplies|equipment|chairs?|furniture|products?|wholesal\w*|grosshandel\w*|groothandel\w*|ingrosso|atacad\w*|toptan\w*|hurtowni\w*|engros\w*|grosir|distribut\w*|manufactur\w*|apps?|software|brands?|escuelas?|academias?|escolas?|ecoles?|scuola|akademie|cursos?|formations?|suministros?|fornitur\w*|bedarf|grossistes?|mayoristas?|kurs\w*|okul\w*|sekolah|pelatihan|paaralan|shule|opleiding\w*|truong day|khoa hoc|dao tao)\b|(?:schools?|schulen?|skoler?|skola|koulu)\b|школ|учебн|(?<![а-яё])(?:курс|академи|обучени)|مدرسة|معهد|أكاديمية|دورة|دورات|(?<![\u0900-\u0d7f])(?:स्कूल|अकादमी|प्रशिक्षण|कोर्स)|โรงเรียน|หลักสูตร|学校|学院|培训|用品|供应|批发|スクール|専門学校|教室|講座|학원|아카데미|교육|용품/i;
 /** A barber shop, a hair, nail or beauty salon, in any language Placetta speaks: the state board's establishment licence
  *  (`salon`, src/forms/sectorForms.ts). */
 export const careSalon = (what: string): boolean => {
@@ -71,7 +71,46 @@ export const careSalon = (what: string): boolean => {
   if (NOT_CARE.test(f)) return false;
   return BARBER_WORDS.test(f) || NAIL_WORDS.test(f) || BEAUTY_WORDS.test(f) || BARE_SALON.test((what || "").toLowerCase());
 };
-const AUTO = /\bauto(motive)? (repair|service|body)\b|\bcar repair\b|\bbody shop\b|\bmechanic\b|\bcollision\b|汽修|修车|汽车维修/i;
+/** A shop paid to repair, service or paint other people's cars, in any language Placetta speaks: the state's repair
+ *  dealer or shop registration (`autoRepair`, src/forms/sectorForms.ts). Read on careFold's line, so a Kfz-Werkstätte,
+ *  a Réparation automobile, a 修車廠 and a 自動車整備工場 read as kfz-werkstatte, reparation automobile, 修车厂 and
+ *  自动车整备工场. Until 2026-12-10 the words were English and Simplified Chinese only, so a Taller mecánico in Los
+ *  Angeles, a Tiệm sửa xe in San Jose, an Автосервис in Brooklyn or a 카센터 in Miami got no repair registration. A
+ *  workshop of another trade is not one: a taller de cerámica, a Fahrradwerkstatt, a garage sale, a parking garage, The
+ *  Body Shop (a cosmetics chain). */
+export const AUTO_WORDS = new RegExp([
+  // English
+  String.raw`\b(?:auto|car|truck|vehicle)(?:motive)? (?:repair|body|mechanics?)\b|\bautomotive (?:repair|service|body)\b|\bauto service\b|(?<!\bthe )\bbody shops?\b|\bmechanic\b|\bcollision\b`,
+  // Spanish and Portuguese
+  String.raw`|\btaller(?:es)? (?:mecanicos?|automotri(?:z|ces)|de (?:autos|coches|carros|automoviles|vehiculos|mecanica|hojalateria|chapa|carroceria|enderezado|reparacion de (?:autos|coches|carros|automoviles|vehiculos)))\b|\breparacion(?:es)? de (?:autos|coches|carros|automoviles|vehiculos)\b|\bmecanica (?:automotriz|automotora|de (?:autos|coches|carros|automoviles))\b|\bmecanicos? (?:automotri(?:z|ces)|de (?:autos|coches|carros))\b|\bhojalateria y pintura\b|\bchapa y pintura\b|\bservicio automotriz\b`,
+  String.raw`|\boficinas? (?:mecanicas?|automotivas?|de (?:carros|automoveis|veiculos|funilaria|lanternagem))\b|\bfunilaria\w*|\blanternagem\b|\bmecanica (?:automotiva|de automoveis)\b|\breparacao (?:automovel|auto|de automoveis)\b`,
+  // French, Italian, German and Dutch
+  String.raw`|\bgarages? (?:automobiles?|autos?|mecaniques?)\b|\bgaragistes?\b|\bcarrosser(?:ie|ies|ier|iers)\b|\breparations? (?:automobiles?|autos?|de voitures?)\b|\bmecanique (?:automobiles?|autos?)\b`,
+  String.raw`|\b(?:auto)?officin[ae] (?:meccanic[ah]e?|auto)\b|\bautofficin[ae]\b|\bcarrozzeri[ae]\b|\bcarrozzier[ei]\b|\briparazion[ei] auto\w*|\bmeccanico auto\b|\belettrauto\b`,
+  String.raw`|\b(?:auto|kfz|pkw|lkw)[- ]?(?:werkstatt|werkstatten|werkstaette\w*|reparatur\w*|meisterbetrieb\w*|technik)\b|\bkarosserie(?:bau|werkstatt|betrieb|fachbetrieb|- und lack\w*)?\b|\bauto ?garage\w*|\bgaragebedrijf\w*|\bauto(?:reparatie|werkplaats|schadeherstel)\w*|\bschadeherstel\w*|\bcarrosseriebedrijf\w*`,
+  // the Nordic languages, Finnish, Polish
+  String.raw`|\b(?:bil|auto)(?:verkstad|verksted|vaerksted|reparation|reparasjon|mekaniker|plat|lack|skade)\w*|\bauto(?:korjaamo|huolto|maalaamo)\w*|\bpeltikorjaamo\w*`,
+  String.raw`|\bwarsztat\w* samochodow\w*|\bmechani(?:k|ka) samochodow\w*|\bserwis\w* samochodow\w*|\bnaprawa samochodow\b|\bautoserwis\w*|\bblachar(?:nia|stwo)\w*`,
+  // Russian and Ukrainian, Turkish, Greek
+  String.raw`|(?<![а-яёіїє])(?:автосерв[иі]с|автомастерск|авторемонт|автомеханик|автосто|кузовн\S* (?:ремонт|цех)|ремонт (?:авто|машин(?:а|ы|у|ам|ами)?(?![а-яё]))|техобслуживани\S* (?:авто|машин(?:а|ы|у|ам|ами)?(?![а-яё]))|станци\S* техническ\S* обслуживани)`,
+  String.raw`|\boto (?:tamir|servis|kaporta|bakim|sanayi|elektrik|boya)\w*|\boto ?tamir\w*|\b(?:araba|arac) (?:tamir|servis|bakim)\w*|\bkaporta\w*|συνεργει\S* (?:αυτοκινητ|οχηματ)|φανοποιει|επισκευ\S* αυτοκινητ`,
+  // Arabic and Persian, the languages of India
+  String.raw`|ورش[ةه] (?:ال)?(?:سيارات|تصليح|اصلاح|إصلاح|صيان[ةه])|(?:تصليح|اصلاح|إصلاح|صيان[ةه]) (?:ال)?سيارات|ميكانيك(?:ي)? (?:ال)?سيارات|سمكر[ةه]|تعمیرگاه (?:خودرو|ماشین|اتومبیل)|تعمیر (?:خودرو|ماشین|اتومبیل)|مکانیکی (?:خودرو|ماشین|اتومبیل)|صافکاری`,
+  String.raw`|${IN}(?:गैराज|गेराज|गॅरेज|कार रिपेयर|ऑटो रिपेयर|मोटर मैकेनिक|গ্যারেজ|গ্যারাজ|ગેરેજ|கேரேஜ்|கார் பழுது|గ్యారేజ్|గ్యారేజీ|ಗ್ಯಾರೇಜ್|ഗാരേജ്)`,
+  // Vietnamese, Thai, Indonesian and Malay, Filipino, Swahili, Amharic
+  String.raw`|\bgara(?:ge)? (?:o ?to|oto|xe)\b|\b(?:tiem )?sua (?:chua )?(?:xe(?! dap| dien)|o ?to|oto)\b|\bxuong (?:sua chua )?(?:o ?to|oto)\b|อู่ซ่อมรถ|อู่สีรถ|ซ่อมรถยนต์|ศูนย์บริการรถยนต์|ซ่อมรถ(?!จักรยาน)`,
+  String.raw`|\bbengkel (?:mobil|kereta|otomotif|kenderaan)\b|\b(?:servis|mekanik) (?:mobil|kereta)\b|\btalyer\b|\bgereji\b|\bkarakana ya magari\b|\bfundi (?:wa )?magari\b|\bmatengenezo ya magari\b|ጋራዥ|ጋራጅ|የመኪና ጥገና`,
+  // Japanese, Korean, Chinese
+  String.raw`|自动车(?:整备|修理|板金)|整备工场|板金塗装|车検|카센터|자동차 ?(?:정비|수리|공업사|판금)|(?<!자전거 ?)정비소|정비공장|汽修|修车|汽车(?:维修|修理|保养|钣金)|钣金喷漆`,
+].join(""), "i");
+/** A school, supplier or software firm for repair shops is not one (NOT_CARE): an "Auto repair school", "Auto body
+ *  supply", "Escuela de mecánica automotriz". The same Cyrillic СТО (a service station) is read in capitals, since in
+ *  lower case it is сто, a hundred. */
+const STO = /(?<![А-ЯЁІЇЄа-яёіїє])СТО(?![А-ЯЁІЇЄа-яёіїє])/;
+export const autoShop = (what: string): boolean => {
+  const f = careFold(what);
+  return !NOT_CARE.test(f) && (AUTO_WORDS.test(f) || STO.test(what || ""));
+};
 const DEVICES = /\bmedical (device|equipment|supplies)\b|\bdevices? (importer|distributor)\b|医疗器械|医疗设备/i;
 const MANUFACTURES = /\bmanufactur(er|ers|ing)\b|\bfactory\b|\bproduction facility\b|工厂|制造|生产基地/i;
 /** A plant, not a brand: "furniture manufacturer" is often a brand that contracts its production, a "furniture factory"
@@ -135,6 +174,6 @@ export function smokes(what: string): { tobacco: boolean; vapes: boolean } {
 export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices" | "tobacco" | "vapes" | TradeKey> {
   // the sector a firm serves isn't its own: "Nail salon consulting", "Auto repair shop accounting" (servedOut)
   const w = servedOut(what || ""), sm = smokes(w);
-  return { ...tradeNeeds(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(AUTO.test(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
+  return { ...tradeNeeds(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(MONEY.test(w) ? { moneyServices: true } : {}),
     ...(MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w)) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !careSalon(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }
