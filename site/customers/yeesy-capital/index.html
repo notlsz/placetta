@@ -22,6 +22,7 @@
 <meta name="twitter:title" content="Customer story: Yeesy Capital | Placetta">
 <meta name="twitter:description" content="Yeesy Capital runs fulfillment warehouses for Chinese sellers on US marketplaces and is putting $240 million into 27 sites in six states. Placetta listed…">
 <meta name="twitter:image" content="https://www.placetta.com/media/og-home.png">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","@id":"https://www.placetta.com/customers/yeesy-capital/#article","headline":"Yeesy Capital plans 27 US warehouses across six states","description":"Yeesy Capital runs fulfillment warehouses for Chinese sellers on US marketplaces and is putting $240 million into 27 sites in six states. Placetta listed…","url":"https://www.placetta.com/customers/yeesy-capital/","mainEntityOfPage":"https://www.placetta.com/customers/yeesy-capital/","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/customers#page"},"about":{"@type":"Organization","name":"Yeesy Capital"},"author":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/","logo":{"@type":"ImageObject","url":"https://www.placetta.com/icon-512.png"}},"datePublished":"2026-12-09","dateModified":"2026-12-10","image":"https://www.placetta.com/media/og-home.png","articleSection":"Customer stories"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Placetta","item":"https://www.placetta.com/"},{"@type":"ListItem","position":2,"name":"Customer stories","item":"https://www.placetta.com/customers"},{"@type":"ListItem","position":3,"name":"Yeesy Capital","item":"https://www.placetta.com/customers/yeesy-capital/"}]}</script>
 <!-- /seo:head -->
@@ -159,16 +160,16 @@ html[lang^="zh"] .h2{font-family:var(--zhserif);font-weight:500;letter-spacing:0
    sky meets the photo. /count-on.js moves it all; without it (reduced motion) this is the finished panel. */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero{padding:clamp(16px,2.4vw,28px) 0 0}
-.hero h1{margin:0 0 14px;font-family:var(--sans);font-size:15px;font-weight:500;color:var(--ink2)}
-.band{--bh:max(540px,min(calc(100vh - var(--top,134px)),860px));position:relative;overflow:hidden;height:var(--bh);background:#141413;isolation:isolate}
-@supports (height:100svh){.band{--bh:max(540px,min(calc(100svh - var(--top,134px)),860px))}}
+.hero h1{margin:0 0 14px;font-family:var(--sans);font-size:15px;line-height:16px;font-weight:500;color:var(--ink2)}
+.band{--bh:max(540px,min(calc(100vh - var(--top,calc(94px + clamp(16px,2.4vw,28px)))),860px));position:relative;overflow:hidden;height:var(--bh);background:#141413;isolation:isolate}
+@supports (height:100svh){.band{--bh:max(540px,min(calc(100svh - var(--top,calc(94px + clamp(16px,2.4vw,28px)))),860px))}}
 .band::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;opacity:.32;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .panel{position:absolute;inset:0;overflow:hidden;will-change:transform}
 .panel + .panel{transform:translateY(100%)}
 .sh{position:absolute;left:0;right:0;top:0;height:100%;overflow:hidden}
 .pho{z-index:1}
 .pho::after{content:"";position:absolute;inset:0;background:rgba(20,18,16,.22)}
-.sk{z-index:3;top:calc(var(--seam,58%) + var(--sd,0px));will-change:transform}
+.sk{z-index:3;top:0;translate:0 calc(var(--seam,58%) + var(--sd,0px));will-change:transform}
 /* the sky's edge: a hairline, as the paper strip on theirs */
 .sk::before{content:"";position:absolute;left:0;right:0;top:0;z-index:4;height:1px;background:rgba(255,255,255,.26);pointer-events:none}
 .sk .fill{position:absolute;left:0;right:0;top:calc(-1 * var(--cross,48px) - 16px);bottom:var(--seam,58%)}

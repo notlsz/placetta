@@ -187,6 +187,9 @@ function offers() {
   const entry = strip(FAQ[0][1][0]).match(/\$(\d[\d,]*) one-time per market/); if (entry) add("Entry plan", price("$" + entry[1]), "one-time per market", strip(FAQ.find(f => /entry plan/i.test(f[0][0]))?.[1][0] ?? ""));
   return o;
 }
+/* The serif headings of /more.html and the customer stories wrap differently in the fallback face, so the text under
+   them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded on every width there. */
+const SERIF_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>`;
 const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
@@ -257,7 +260,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   page = page.slice(0, ms) + "\n" + hwrap + "\n" + main + "\n" + page.slice(me);
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
-  page = block(page, "head", head({ path: "/more.html", title, desc, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
+  page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`));
   put(MORE, page);
 }
@@ -305,7 +308,7 @@ ${p.bodyHtml}
     const art = { "@context": "https://schema.org", "@type": "Article", "@id": ORIGIN + p.path + "#article", headline: p.headline, description: p.desc, url: ORIGIN + p.path, mainEntityOfPage: ORIGIN + p.path, inLanguage: "en",
       isPartOf: { "@id": ORIGIN + "/customers#page" }, about: { "@type": "Organization", name: p.name[0] }, author: PUB, publisher: { ...PUB, logo: { "@type": "ImageObject", url: ORIGIN + "/icon-512.png" } },
       datePublished: d.p, dateModified: d.d, image: OG_IMAGE, articleSection: "Customer stories" };
-    html = block(html, "head", head({ path: p.path, title: p.title, desc: p.desc, type: "article", ld: [art, crumbsLd([["Placetta", "/"], ["Customer stories", "/customers"], [p.name[0], p.path]])] }), "</title>");
+    html = block(html, "head", head({ path: p.path, title: p.title, desc: p.desc, type: "article", extra: SERIF_PRELOAD, ld: [art, crumbsLd([["Placetta", "/"], ["Customer stories", "/customers"], [p.name[0], p.path]])] }), "</title>");
     put("site" + p.path + "index.html", html);
     STORY_PATHS.push(p.path);
   }

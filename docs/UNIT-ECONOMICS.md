@@ -39,6 +39,55 @@ from production data, because there is none yet: every margin is an estimate (es
   Gemini 3 always thinks, billed as output, which a vendor reporting it apart from `completion_tokens` would have left
   unpriced; it is now counted however it's reported.
 
+## First principles: the floor per license (added 2026-12-10)
+
+The founder: "Use first principles cut the cost per license end to end down by 10,000x. Calculate the fundamentals.
+That way we have more pricing and advantages on the pricing." His ledger baseline is $73 a license (the conservative
+count in `overhead_report()`), so 10,000x is **$0.0073**. A license is made of five physical things: a person's
+minutes, a model's tokens, a machine's seconds, a route to the agency (a browser session, a message, a sheet of paper)
+and a share of the fixed platform bill. Collecting the price is a sixth, kept apart: it scales with the price, not the
+work. `licenseLadder()` in `src/economics.ts` computes each step; `scripts/econ-test.ts` pins it.
+
+What each part costs at its floor, from vendor prices and production (agent_runs, 30 days to 2026-12-09, 51 runs):
+
+| Part | Today (est.) | What it physically is | Floor |
+|---|---:|---|---:|
+| A person on the license | $31.30 | 31 minutes on average at $60 an hour (55% of licenses go to the team at 45 minutes) | $0: no person on a form that has passed its review |
+| A person on the form | $10.00 | the two-key review of a form's first 10 filings, 100 minutes, spread over 10 | $0.0067: 10 minutes after the grader, over 1,500 licenses a form a year |
+| Model | $0.35 | two Sonnet 5.5 runs; a run writes 52K tokens to the cache cold (80% of its cost), reads 133K, writes 1,771 out: $0.17 a run, measured $0.169 | $0.0003: the playbook fills and checks in code, a model in 1 run of 10, Haiku 5.5 ($0.10 / $0.50, 20x cheaper) with the cache warm |
+| Route to the agency | $0.14 | the filer's browser, 10 minutes at $0.10 an hour, plus 30 model steps | $0.00002: the portal's own requests, recorded once, about 5 seconds of an edge function; email $0.0004; fax $0.028; paper $1.066 (Lob, print and first class postage) |
+| Fixed platform bill | $1.72 | $172 a month (Supabase, Vercel, Render, Resend, the fax number, Browserbase) over 100 licenses | $0.0017 over 100,000 a month |
+| Machine time | $0.0003 | about 100 edge-function calls ($2 a million) and the rows they leave | $0.0003 |
+| **Delivery, total** | **$43.51** | | **$0.0089**, 8,200x |
+| Collecting $149 (apart) | $4.62 by card | Stripe 2.9% + $0.30 | $1.19 by ACH (0.8%, capped at $5); $0.74 as a share of a $5,000 monthly ACH invoice (Invoicing 0.4%) |
+
+The ladder, each step keeping the ones before it: today $43.51; no person on a routine license $12.21; the portal's
+own requests instead of a browser $12.07; a model only for the unseen, on Haiku $11.72; 100,000 licenses a month
+$10.00; a form's review at 10 minutes over 1,500 licenses a year **$0.0089**. Ten thousand times ($0.0073) needs about
+**2,000 licenses a form a year** (`formVolumeFor10000x()`), true of the big forms (a city's business license, a
+state's seller's permit) and never of the long tail.
+
+What this says, plainly:
+
+- **People are 95% of the cost and the whole road to 10,000x.** Model, machine and route together are under 2% today.
+  Making Odelia's model work cheaper first would save cents on a $43 license; taking the person off saves $31.
+- **The floor holds only on the routine path**: a form Odelia has filed cleanly before, sent electronically, for an
+  owner who approves in one tap. Paper an agency insists on is $1.07 a letter at its floor; a liquor license with a
+  hearing is hours of a person and stays at $999. The agency's own fee is the owner's and passes through.
+- **Collecting is a share of the price, not of the work.** No change to the work moves it; the rail does: a $149
+  charge costs $4.62 by card and $0.74 on a monthly ACH invoice.
+- **Built today**: playbooks that fill and check a filing in code (`src/filingPlaybooks`), the two-key review of a
+  form's first 10 filings, the filer's replay of recorded steps without the model, prompt caching, the per-filing
+  ledger that will measure all of this. **Not built**: answering a portal by its own requests without a browser, a
+  Haiku route for filing runs, the grader replacing most of a form's review, ACH on invoices (a Stripe setting the
+  founder turns on). Nothing here is measured on a real filing yet: production has none.
+
+What it means for pricing (options for the founder; no price changes here): at $149 a routine license leaves about 99.5%
+of its price once the person is off it (collected on an ACH invoice), against expediters' $2,000 to $7,500 an opening. That room can buy routine
+licenses at a lower price than the team-led ones, every renewal Odelia sends included in the plan, or simply a price a
+company with people in the loop can't follow. A license that needs a person costs about $30 an hour of it, so it keeps
+its price.
+
 ## Team minutes, apart from the $50
 
 Team time isn't AI or running cost, so it's shown apart. On a store that pays for its licenses, the fees pay for it:

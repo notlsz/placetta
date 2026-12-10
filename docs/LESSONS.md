@@ -8844,6 +8844,29 @@ demoFill), a status label keeps one width as the plan plays, and the headline's 
 Measured: 0.00000 at every width from 320 to 1920, English, Simplified and Traditional. Rule: what a script writes into
 the first screen is written into the HTML by the build, in the same words; a reserved height is the fallback.
 
+## 2026-12-10: the Customers page shifted 0.13 while it loaded, because its sky was placed by `top`
+
+**What happened.** After the landing reached 0.000, the other pages were measured the same way: /customers 0.132 on a
+phone and 0.098 on a desktop, /more.html 0.012 and 0.0075, a customer story 0.0024.
+
+**Why.** The Customers hero's sky panel sat at `top: var(--seam)`, a value its script measures once the name is drawn;
+every measurement moved the panel's layout box, and a moved layout box is a layout shift even while a transform is
+animating it out of view. The band's height came from a `--top` the script measured and rounded, against a CSS
+fallback of 134px that was 12px off on a desktop. On /more.html and the stories the serif heading wrapped
+differently in the fallback face until Newsreader arrived.
+
+**The fix.** The sky is placed with `translate` (same percentages: its box is the panel's height), so a new seam moves
+pixels, not layout. `--top`'s fallback is the formula the header and hero padding make (94px plus the padding's clamp,
+with the hero label's line height fixed at 16px), and the script writes the unrounded value, so it matches. Newsreader
+is preloaded on /customers, /more.html and every story. Measured: /customers 0.0003 to 0.0007, /more.html and the
+stories 0.000.
+
+**Rules.**
+- A position a script measures and sets is a `translate` or `transform`, never `top`, `left`, `margin` or a height.
+- A CSS fallback for a measured value is the same arithmetic, not a guess; the script then writes what CSS already has.
+- `npm run test:site-links` step 8b holds /customers under 0.003 (its hero tightens the name's tracking and weight by
+  design, which moves centred letters a few pixels) and /more.html and a story under 0.0005.
+
 ## 2026-12-10: a language filled in only after its first visitor, and three ways the code writes English were unread
 
 **What happened.** With Arabic fixed, a guide still had about five English lines and About its opening sentence; and

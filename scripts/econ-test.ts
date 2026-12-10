@@ -1,7 +1,7 @@
 /* The margin guardrails agree between the app and the database (src/economics.ts and migration
    20261025090000_margin_guard.sql), and the $50 store ceiling holds. Run from scripts/agent-test.ts. */
 import { readFileSync } from "node:fs";
-import { aiCostAlert, ASSUME, GUARDRAIL, MAX_COST_PER_STORE_MONTH_USD, runningCostPerStoreMonth, SOFT_COST_PER_STORE_MONTH_USD, storeAiBudget, stripeFee, teamOverBudget } from "../src/economics";
+import { aiCostAlert, ASSUME, collectUsd, formVolumeFor10000x, LICENSE_10000X_USD, licenseLadder, MODEL_PRICE, PROD_RUN, runUsd, GUARDRAIL, MAX_COST_PER_STORE_MONTH_USD, runningCostPerStoreMonth, SOFT_COST_PER_STORE_MONTH_USD, storeAiBudget, stripeFee, teamOverBudget } from "../src/economics";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 type Eq = (a: unknown, b: unknown, m: string) => void;
@@ -21,4 +21,15 @@ export function econTests(ok: Ok, eq: Eq) {
   ok(teamOverBudget(68, "team") && !teamOverBudget(67, "team") && !teamOverBudget(449, "complex") && teamOverBudget(451, "complex"), "team time alerts past 1.5x the budget");
   eq([stripeFee(299), stripeFee(1788, "subscription_card"), stripeFee(1788, "subscription_ach")], [8.97, 64.67, 17.52], "Stripe: a $299 card charge, a yearly plan by card and by ACH");
   ok((sql.match(/FOUNDER TO CONFIRM/g) ?? []).length >= 5, "every guardrail number in the database is marked for the founder");
+
+  // The floor per license (docs/UNIT-ECONOMICS.md, "First principles"): the arithmetic, and that it stays honest.
+  const ladder = licenseLadder();
+  ok(Math.abs(runUsd(PROD_RUN, MODEL_PRICE.sonnet) - 0.169) < 0.01, "a filing run from production's tokens prices at about the $0.169 measured", runUsd(PROD_RUN, MODEL_PRICE.sonnet));
+  ok(ladder.every((s, i) => i === 0 || s.total < ladder[i - 1].total), "every lever on the ladder lowers the cost per license", ladder.map((s) => s.total));
+  ok(ladder[0].total > 30 && ladder[0].total < 73, "today's estimate sits under the founder's $73 conservative baseline and above $30", ladder[0].total);
+  ok(ladder[1].total < ladder[0].total / 3, "taking the person off a routine license is the biggest single lever", [ladder[0].total, ladder[1].total]);
+  const floor = ladder.at(-1)!;
+  ok(floor.total < 0.01 && floor.total > LICENSE_10000X_USD, "the floor is under a cent, and short of 10,000x until a form carries enough licenses", floor.total);
+  ok(formVolumeFor10000x() > 1_500 && formVolumeFor10000x() < 2_500, "10,000x ($0.0073) needs about 2,000 licenses a form a year", formVolumeFor10000x());
+  eq([+collectUsd(149, "card").toFixed(2), +collectUsd(149, "ach").toFixed(2), +collectUsd(149, "invoice_ach", 5_000).toFixed(2)], [4.62, 1.19, 0.74], "collecting $149: by card, by ACH, as a share of a $5,000 monthly ACH invoice");
 }
