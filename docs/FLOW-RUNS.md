@@ -268,6 +268,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-10, the fixing task (20:48 UTC): "Nightly flow walk failing" is still open from the walk of 22:45 UTC on
+  2ff7810f5 (`test:abroad`, fixed at 67744d9); GitHub's next walk is due about 22:45 UTC, and here on main the abroad
+  walk passes 38 of 38 in a real browser, so that walk closes it. No watch issue open; CI on main green (b6c3776b2,
+  both deploys done); the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met, nothing
+  removed). 3 of 12 schedules late: the watch and the log export 13.8 h each, the heartbeat 2.9 h (the watch's two
+  checks ran here; the heartbeat's cannot, see "Waiting on the founder"). Every suite of the walk passed (sectors,
+  agent at 3,559, lessons at 629 properties, home, smart, edges, invariants, jurisdictions, accuracy, registry; 856
+  deno tests, the build, the leak check). The proof re-read: 2,505 sources, 2,379 found with curl today, 46 by
+  WebFetch and 12 in a browser on their listed days, 68 not readable today and carried on their last-seen day, one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back, 3 sentences' days moved
+  forward, and Mississippi's two health department pages, read in a browser until now, answered curl. Nothing to
+  fix. Not widened: today's widening was the first run's (Nevada's renewal rule).
 - 2026-12-10, the fixing task (16:48 UTC): CI on main was red on 191dbd724 (the server's deploy waits for it), on a
   test that push never touched: `agent-run/lease_test.ts`, "exactly one of two racing instances gets the run". The
   cause was in the lease: a claim made in the millisecond its ticket was made drew the ticket's own random digits one
