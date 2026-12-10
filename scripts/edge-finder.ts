@@ -519,7 +519,8 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
       !render.includes(`- ${f}`) && "render.yaml's buildFilter",
       !paths.some((g) => glob(g).test(f)) && ".github/workflows/deploy-filer.yml's paths",
     ].filter(Boolean);
-    if (missing.length) add("filer-image", L, "error", f, `the portal worker imports it, and ${missing.join(", ")} ${missing.length > 1 ? "leave" : "leaves"} it out: the container crashes on start`,
+    const harm = docker.includes(`COPY ${f} ${f}`) ? "a change to it alone doesn't rebuild the worker" : "the container crashes on start";
+    if (missing.length) add("filer-image", L, "error", f, `the portal worker imports it, and ${missing.join(", ")} ${missing.length > 1 ? "leave" : "leaves"} it out: ${harm}`,
       `add ${f} to ${missing.join(" and ")}`);
   }
   console.log(`filer-image: ${seen.size} files the worker imports read, ${outside.size} outside worker/`);

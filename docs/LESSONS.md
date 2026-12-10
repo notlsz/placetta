@@ -10829,6 +10829,10 @@ are `scripts/eval/agency-letters.json`), four in `_shared/carry_run_test.ts`, tw
 3. Before a tool's prompt says "with the files attached", the tool has to take files.
 4. A reader of people's letters is scored on letters it has not been tuned on, and what it can't place goes to Odelia to
    read before it goes to the owner.
+5. A new file that a shared server file imports may also be imported by the filer worker, whose image copies each one by
+   name. This change's first push failed CI on it (`worker/filer/test/docker.test.ts` named `asks.ts`), and the deploy
+   waited until the Dockerfile and render.yaml listed it. Run the worker's `test/docker.test.ts` whenever a shared file
+   gains an import.
 ## 2026-12-10: a helper exported from a packed table failed the server build (caught before it shipped)
 
 **What happened.** PR 245's second commit (4ba5a841ef) passed every local suite and failed CI's functions and tenancy
@@ -11012,12 +11016,14 @@ packages. A session that runs the suites in CLAUDE.md locally (`test:lessons`, `
 it, and a push straight to main meets it only after the push. A new file reached through an old one changes nothing a
 reviewer of the worker's own folder would see.
 
-**The fix.** `asks.ts` is copied by the Dockerfile and listed in render.yaml's buildFilter and the deploy workflow's
-paths.
+**The fix.** 794b7d1d0a, from the session that made the change, copies `asks.ts` in the Dockerfile and lists it in
+render.yaml's buildFilter. The deploy workflow's paths still missed it, so a change to `asks.ts` alone would not have
+rebuilt the worker; they list it now.
 
 **The guard.** `npm run test:edges` detector `filer-image`: it walks every import the worker reaches, with no
 packages, and fails on any file outside `worker/` that the Dockerfile doesn't copy, render.yaml's buildFilter doesn't
-list or the deploy workflow's paths don't match. On main before the fix it reported `asks.ts` missing from all three.
+list or the deploy workflow's paths don't match. On a52c4e1186 it reports `asks.ts` missing from all three; on
+794b7d1d0a, from the deploy paths.
 
 **Rules.**
 - A file that a file the worker imports starts to import joins the worker's image in the same commit: the Dockerfile,

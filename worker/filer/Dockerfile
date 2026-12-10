@@ -5,9 +5,9 @@ WORKDIR /app
 COPY src/renewal.ts src/renewal.ts
 COPY supabase/functions/_shared/agent_inbox.ts supabase/functions/_shared/agent_inbox.ts
 COPY supabase/functions/_shared/ai_cost.ts supabase/functions/_shared/ai_cost.ts
-COPY supabase/functions/_shared/asks.ts supabase/functions/_shared/asks.ts
 COPY supabase/functions/_shared/cache_rates.ts supabase/functions/_shared/cache_rates.ts
 COPY supabase/functions/_shared/carry.ts supabase/functions/_shared/carry.ts
+COPY supabase/functions/_shared/asks.ts supabase/functions/_shared/asks.ts
 COPY supabase/functions/_shared/injection.ts supabase/functions/_shared/injection.ts
 COPY supabase/functions/_shared/zdr.ts supabase/functions/_shared/zdr.ts
 COPY supabase/functions/file/accounts.ts supabase/functions/file/accounts.ts
