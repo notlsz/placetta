@@ -147,7 +147,8 @@ item in a row on one axis, one focus per screen).
   and 1280: the sample (test:crash) and an account in the preview build with two held filings, in English and Chinese.
   The too-late and not-an-owner answers are held by tests only, and no held filing on the live server was used.
   Main was red when this run began (the run lease's one-in-a-thousand draw); the fixing task's fix landed first, so this
-  run's own was dropped. Item 1 (forms with no route) was passed over: the 13:00 run read those sites
+  run's own was dropped. Its CI then failed on a website header painted half read; that is fixed here (site/nav.css, with
+  its lesson), since it kept the deploys waiting. Item 1 (forms with no route) was passed over: the 13:00 run read those sites
   four hours earlier and what's missing hasn't changed, so it needs the founder's answer on Nevada's portal or a site that
   opens. Score 9.3 against Alexa's and Siri's spoken cancel: not 9.5, because a send can't be taken back by its name yet
   (item 22).

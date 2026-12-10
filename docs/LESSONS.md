@@ -10543,7 +10543,8 @@ noise: find the draw before running it again, and pin the randomness in a test s
 **What happened.** CI went red on 42670673d, a server change, with "a page moves while it loads: /terms.html at 1280px:
 0.0016". The commit touched nothing on the website and the same step had passed an hour earlier. The deploys waited.
 
-**Why.** On a slow CPU the browser can paint in the middle of reading a page. When that fell inside the header, the corner
+**Why.** The header is 27,000 bytes (its wordmarks' paths), so it reaches the browser across its first two reads, and a slow
+CPU can paint between them. When that fell inside the header, the corner
 held only "EN"; the rest of the language switch, Log in and Get my plan came a moment later and pushed it left (10px wide,
 then 263). Loading /terms.html 60 times at 4 to 20 times slower gave it 3 times, each with CI's number, 0.00164.
 
