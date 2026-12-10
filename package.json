@@ -56,6 +56,7 @@
     "test:asks": "esbuild scripts/ask-parse-test.ts --bundle --platform=node --format=esm --outfile=.ask-parse-test.mjs --log-level=error && node .ask-parse-test.mjs; s=$?; rm -f .ask-parse-test.mjs; exit $s",
     "test:bot": "esbuild scripts/bot-crash-test.ts --bundle --platform=node --format=esm --outfile=.bot-crash-test.mjs --external:bot-avatars --log-level=error && node .bot-crash-test.mjs; s=$?; rm -f .bot-crash-test.mjs; exit $s",
     "test:locale": "node scripts/locale-test.mjs",
+    "test:locale-parts": "node scripts/locale-parts-test.mjs",
     "test:crash": "node scripts/crash-smoke.mjs",
     "test:site-links": "node scripts/site-links-test.mjs",
     "test:count-on": "node scripts/count-on-test.mjs",

@@ -63,7 +63,10 @@
       var fixed = pieces.join("").replace(/[^A-Za-z]/g, "");
       if (fixed.length < 3) continue;                     // "{0} {1}": nothing to know it by
       var chunk = pieces.slice().sort(function (a, b) { return b.length - a.length; })[0];
-      slotted.push({ k: k, chunk: chunk, order: order, re: new RegExp("^" + pieces.map(esc).join("(.+?)") + "$") });
+      // the slots that stand right before another slot: the only place an article can be a slot of its own
+      // ("open {0} {1} in {2}" filled "open an auto repair shop in Irvine"); "Grade {0} on {1}." holds a letter, not one
+      var lead = {}; t.replace(/\{(\d+)\} \{\d+\}/g, function (_, d) { lead[d] = 1; return _; });
+      slotted.push({ k: k, chunk: chunk, order: order, lead: lead, re: new RegExp("^" + pieces.map(esc).join("(.+?)") + "$") });
     }
     // the most specific pattern first: longer fixed words win over a shorter one that also matches
     slotted.sort(function (a, b) { return b.chunk.length - a.chunk.length; });
@@ -148,18 +151,35 @@
   // the catalog keys this page has shown (scripts/i18n-warm.mjs reads them, to translate a page before anyone asks)
   var used = new Set();
   function byParts(n) {
-    var parts = null, glue = " ";
-    // sentences first (a paragraph whose second sentence is "Name: detail"), then "Name: detail"
-    var ss = n.split(/(?<=[.!?])\s+(?=[A-Z“"])/), c = n.indexOf(": ");
-    if (ss.length > 1 && ss.length <= 16) parts = ss;
-    else if (c > 2 && c < n.length - 3) { parts = [n.slice(0, c), n.slice(c + 2)]; glue = ": "; }
-    if (!parts) return null;
-    var outs = [], all = true;
-    for (var i = 0; i < parts.length; i++) { var o = /[A-Za-z]{2}/.test(parts[i]) ? translate(parts[i]) : parts[i]; if (o == null) all = false; outs.push(o); }
-    if (!all) return null;
-    // Japanese, Thai and the like put no space between sentences
-    if (glue === " " && /^(ja|th)/.test(lang || "")) glue = "";
-    return outs.join(glue);
+    // sentences first (a paragraph whose second sentence is "Name: detail"), then "Name: detail", then every period
+    // that a capital follows (a sentence that ends "Schedule A."): the first way whose every part is in the catalog.
+    // A period after "U.S.", "e.g." or "St." ends no sentence, so "Agency: U.S. Food and Drug Administration" is read
+    // as a name and its detail, and a way that fails gives way to the next instead of leaving the line in English.
+    var c = n.indexOf(": "), ways = [[sentences(n, true), " "], [c > 2 && c < n.length - 3 ? [n.slice(0, c), n.slice(c + 2)] : [n], ": "], [sentences(n, false), " "]];
+    for (var w = 0; w < ways.length; w++) {
+      var parts = ways[w][0], glue = ways[w][1];
+      if (parts.length < 2 || parts.length > 16) continue;
+      var outs = [], all = true;
+      for (var i = 0; i < parts.length && all; i++) { var o = /[A-Za-z]{2}/.test(parts[i]) ? translate(parts[i]) : parts[i]; if (o == null) all = false; outs.push(o); }
+      if (!all) continue;
+      // Japanese, Thai and the like put no space between sentences
+      if (glue === " " && /^(ja|th)/.test(lang || "")) glue = "";
+      return outs.join(glue);
+    }
+    return null;
+  }
+  // a text cut at each sentence's end: a ".", "!" or "?" with a space and a capital or an opening quote after it. No
+  // lookbehind (Safari before 16.4 can't read one, and the whole file would fail there); with smart, a period that ends
+  // an abbreviation ("U.S.", "e.g.", "St.", "Inc.") is passed over.
+  var ABBR = /(^|[\s(“"])((?:[A-Za-z]\.){1,3}|e\.g\.|i\.e\.|etc\.|vs\.|approx\.|Nos?\.|St\.|Ste\.|Mt\.|Ft\.|Dr\.|Mr\.|Mrs\.|Ms\.|Jr\.|Sr\.|Inc\.|Co\.|Corp\.|Ltd\.|Dept\.|Ave\.|Blvd\.|Rd\.|Gov\.|Sec\.|Art\.|Ch\.)$/;
+  function sentences(n, smart) {
+    var out = [], from = 0, re = /[.!?]\s+(?=[A-Z“"])/g, m;
+    while ((m = re.exec(n))) {
+      if (smart && n.charAt(m.index) === "." && ABBR.test(n.slice(from, m.index + 1))) continue;
+      out.push(n.slice(from, m.index + 1)); from = re.lastIndex;
+    }
+    out.push(n.slice(from));
+    return out;
   }
   function translate(s) {
     var n = norm(s);
@@ -180,7 +200,7 @@
       t.order.forEach(function (slot, j) { vals[slot] = m[j + 1]; });
       // a slot's value is translated as any text is ("10 agencies", "auto repair shop"); an English article on its own
       // ("an" before "auto repair shop") is left out, as most languages have none
-      out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var nv = norm(v); if (/^(a|an|the)$/i.test(nv)) return ""; var tv = nv.length < n.length && /[A-Za-z]{2}/.test(nv) ? translate(nv) : null; return tv != null ? tv : (dateIn(nv) || v); })).replace(/ {2,}/g, " ").replace(/^ | $/g, "");
+      out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var nv = norm(v); if (t.lead[d] && /^(a|an|the)$/i.test(nv)) return ""; var tv = nv.length < n.length && /[A-Za-z]{2}/.test(nv) ? translate(nv) : null; return tv != null ? tv : (dateIn(nv) || v); })).replace(/ {2,}/g, " ").replace(/^ | $/g, "");
       break;
     }
     // a quotation as the page sets it (a customer's words in “ ”): the words inside, in the page's own marks

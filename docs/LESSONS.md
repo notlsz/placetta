@@ -11409,3 +11409,25 @@ two have to speak the same languages.
 **Rule.** When a list of names starts selling something regulated, read the words before each short name as well as
 after, and keep one list of the words that say "none of it" (NO_ALCOHOL_WORDS, src/forms/registry.ts) shared by every
 test that reads the list (sellsAlcohol and the liquor kind). Test the near misses in the same languages as the names.
+## 2026-12-10: a paragraph cut at every period lost "U.S." from an agency's name, and "Grade A" lost its A
+
+**What happened.** The bug hunt read 7e662bc61 (slot values translated, paragraphs cut into sentences first) against
+the catalog. In any of the 32 translated languages, "Agency: U.S. Food and Drug Administration" came out with "U.S."
+cut off the agency's name and left in front of it, and "Who files: U.S. Customs and Border Protection (19 CFR part
+113)" or "Issued by: Directorate of Defense Trade Controls, U.S. Department of State" stayed in English, where the line
+before the push was translated whole. A New York store's "Grade A on Dec 3, 2026." lost its grade ("Grade on 3 dic
+2026."), the best grade the health department gives, and a form's "if signing for a company" lost its "a".
+
+**Why.** A paragraph was cut at every ".", "!" or "?" that a capital follows, so "U.S. Food" was two sentences; the cut
+was taken whenever it gave two pieces and never gave way to "Name: detail" when a piece wasn't in the catalog. And a
+slot that held "a", "an" or "the" was left out wherever it stood, though an article is a slot of its own only right
+before another slot ("open {0} {1} in {2}"); "Grade {0} on {1}." holds a letter.
+
+**The guards.** A period after an abbreviation ("U.S.", "e.g.", "St.", "Inc.") ends no sentence; the ways to cut a line
+(sentences, then "Name: detail", then every period) are each tried and the first whose every part is in the catalog is
+taken; an article is left out only in a slot that stands right before another slot. The cut is written without a regex
+lookbehind, which Safari before 16.4 can't read (the whole file fails there). `npm run test:locale-parts` checks these
+lines in Node and that 6,000 lines put together from catalog pieces translate wherever they did before.
+
+**Rule.** A text cut into pieces tries each way of cutting and keeps the one that works, never the first that cuts; a
+word dropped from a slot is dropped only where the template's shape says it is that word's own slot.
