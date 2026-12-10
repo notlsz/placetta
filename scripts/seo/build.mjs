@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
-import { cutDecl, helpData, landingData } from "./extract.mjs";
+import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 
@@ -133,10 +133,38 @@ function provenForms(log) { return new Set(log.filter(r => r.found !== false && 
   });
 }
 const en = k => T.en[k];
+/* The sample plan's card, as the page's script draws it before the plan moves (renderApp, then paintApp at vt = -INTRO:
+   every license queued but the last, which is blocked, none approved, Odelia's steps waiting). In the markup, the card
+   has its whole height from the first paint, so the reply box at its foot no longer drops when the script runs
+   (LESSONS 2026-12-10: the landing's layout shift, 0.018 on a desktop to 0.000). The script then draws the same. */
+const { PLAN, W0 } = landingDemo(landingJs);
+function demoFill(html, i, get) {
+  const esc1 = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const wk = w => { const a = new Date(W0 + (w[0] - 1) * 6048e5), b = new Date(W0 + (w[1] * 7 - 1) * 864e5);
+    if (i) return `${a.getUTCMonth() + 1}月${a.getUTCDate()}日至${b.getUTCMonth() !== a.getUTCMonth() ? (b.getUTCMonth() + 1) + "月" : ""}${b.getUTCDate()}日`;
+    const m = d => d.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+    return `${m(a)} ${a.getUTCDate()} to ${b.getUTCMonth() !== a.getUTCMonth() ? m(b) + " " : ""}${b.getUTCDate()}`; };
+  const st = r => (r.blk ? "b" : "q");
+  const rows = PLAN.map((r, k) => `<div class="sp-row" id="ar${k}"><div class="sp-rn"><b>${r.n[i]}</b><small>${r.a[i]}</small></div><div class="sp-rs"><span class="sp-sx ${st(r)}" id="ap${k}" data-s="${st(r)}">${get("st." + st(r))}</span><small>${wk(r.w)}</small></div></div>`).join("");
+  const steps = `<ol>${[1, 2, 3, 4].map(n => `<li data-n="${n}" class="q"><i></i><span>${get("vs." + n)}</span></li>`).join("")}</ol><div class="sp-pk"><span class="sp-pf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span class="sp-pt"><b>${get("itl.f1")}</b><small>${get("itl.m1")}</small></span><span class="sp-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>${get("f2.ok")}</span></span></div>`;
+  html = html.replace('<div class="sp-win" id="spCard">', '<div class="sp-win asked go" id="spCard">')
+    .replace(/<span id="appAsk">[^<]*<\/span>/, `<span id="appAsk">${esc1(get("app.ask"))}</span>`)
+    .replace(/<em id="appCount">[^<]*<\/em>/, `<em id="appCount">${i ? `${get("app.done")} 0/8` : `0 of 8 ${get("app.done")}`}</em>`);
+  // the line under the box (renderHeroTrust): the forms count from the proof band's own attributes, then the approval
+  // line; phones show only the second, so both are written, as the script writes them
+  const pf = /<div class="pfrow" id="pfRow"[^>]*>/.exec(html)?.[0] ?? "", forms = +(/data-forms="(\d+)"/.exec(pf)?.[1] ?? 0), read = /data-read="([^"]*)"/.exec(pf)?.[1] ?? "";
+  const day = read ? (x => (i ? `${x.getUTCMonth() + 1} 月 ${x.getUTCDate()} 日` : x.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })))(new Date(read + "T12:00:00Z")) : "";
+  const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+  const items = [forms && [get("htr.forms").replace("{n}", forms.toLocaleString("en-US")).replace("{d}", day), null], [get("htr.appr"), "/trust"]].filter(Boolean);
+  html = html.replace(/(<ul class="htr" id="hTrust"[^>]*>)[\s\S]*?(<\/ul>)/, (_, open, close) => open + items.map(([x, href]) => `<li>${ck}${href ? `<a href="${href}">${esc1(x)}</a>` : `<span>${esc1(x)}</span>`}</li>`).join("") + close);
+  html = fillDiv(html, '<div class="sp-rows" id="appRows">', rows);
+  return fillDiv(html, '<div class="sp-steps" id="vSteps">', steps);
+}
 {
   const bodyAt = landing.indexOf("<main>");
   // the English copy the script sets, in the markup
   landing = fillCopy(landing, bodyAt, landing.indexOf("<script", bodyAt), en);
+  landing = demoFill(landing, 0, en);
   // the FAQ, as renderFaq() draws it with the first question open
   const faqHtml = FAQ.map((f, k) => `<div class="fq ${k === 0 ? "on" : ""}"><button type="button" data-f="${k}" aria-expanded="${k === 0}"><span class="fqt">${f[0][0]}</span><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></button><div class="tg"><div><p>${f[1][0]}</p></div></div></div>`).join("");
   // the price cards (on /more.html since land9; here only if the page has them again)
@@ -159,7 +187,7 @@ function offers() {
   const entry = strip(FAQ[0][1][0]).match(/\$(\d[\d,]*) one-time per market/); if (entry) add("Entry plan", price("$" + entry[1]), "one-time per market", strip(FAQ.find(f => /entry plan/i.test(f[0][0]))?.[1][0] ?? ""));
   return o;
 }
-const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:1024px)">`).join("\n");
+const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
@@ -172,7 +200,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
     hasOfferCatalog: { "@type": "OfferCatalog", name: "Placetta plans", itemListElement: offers() } };
   const page = webPageLd({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } });
   landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
-    // the headline's fonts, on wide screens: in the fallback serif the headline took an extra line at 1280px and the demo
+    // the headline's fonts, on tablets and wider: in the fallback serif the headline took an extra line at 1280px and the demo
     // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
     extra: `<link rel="preload" as="image" href="/media/hero-poster.jpg" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">` }), "</title>");
   landing = versioned(landing.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.en)}</title>`));
@@ -193,6 +221,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   let page = landing.replace(/<html lang="[^"]*"/, '<html lang="zh-CN"');
   const bodyAt = page.indexOf("<main>");
   page = fillCopy(page, bodyAt, page.indexOf("<script", bodyAt), zh);
+  page = demoFill(page, 1, zh);
   page = fillDiv(page, '<div class="plans" id="tiers">', tiersHtml(1, zh("price.risk")));
   const faqHtml = FAQ.map((f, k) => `<div class="fq ${k === 0 ? "on" : ""}"><button type="button" data-f="${k}" aria-expanded="${k === 0}"><span class="fqt">${f[0][1]}</span><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></button><div class="tg"><div><p>${f[1][1]}</p></div></div></div>`).join("");
   const fs = page.indexOf('<div class="faq" id="faqList">') + '<div class="faq" id="faqList">'.length;

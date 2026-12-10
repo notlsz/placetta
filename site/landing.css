@@ -3777,6 +3777,8 @@ body .tq97lb .tq97l,body .tq97lb .tq97l[src$=".svg"]{margin:0!important}
 .sp-rs{text-align:right;white-space:nowrap}
 .sp-rs small{font-variant-numeric:tabular-nums}
 .sp-sx{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1.5;color:var(--ink2)}
+/* one width whatever the status says, so a row's label doesn't move as the plan plays (layout shift, 2026-12-10) */
+.sp-rs .sp-sx{min-width:84px;justify-content:flex-end}
 .sp-sx.r{color:var(--ink)}
 .sp-sx.d{color:#2F7A4C}
 .sp-sx.d::before{content:"";width:12px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F7A4C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -4359,7 +4361,7 @@ html body .hero.l10 .starter:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,
 /* the example plans arrive from plan/index.json about a second after the page: their row holds its place meanwhile,
    so nothing below it moves (Lighthouse desktop measured CLS 0.138 from this one row, 2026-12-09) */
 .hx.hx-wait{visibility:hidden;min-height:32px}
-@media (max-width:767px){.hx.hx-wait{min-height:60px}}
+@media (max-width:767px){html body .hero .hx.hx-wait{min-height:60px!important}}
 /* the brand logos are put in the row by the script: the row is their height before they arrive, so the demo below
    doesn't drop 35px a moment after the page draws (CLS 0.134 at 1350px, 2026-12-09) */
 #mqt{min-height:32px}
@@ -4920,6 +4922,7 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Songti SC","STSong",serif
 .fbase{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:18px;padding-inline:8px}
 @media (min-width:1024px){.fbase{padding-inline:0}}
 .fbase .fmade{margin:0!important}
+.fbase .fcp{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
 .flocale{margin-left:auto}
 @media (max-width:720px){
   .fbase{flex-direction:column;align-items:flex-start;margin-top:14px}

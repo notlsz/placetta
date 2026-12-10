@@ -8833,8 +8833,16 @@ under 0.03 at every width from 375 to 1440, English and Chinese.
 **Rules.**
 - Anything a script puts into the first screen keeps its place before it arrives: a height in CSS, or the content in
   the HTML.
-- `npm run test:site-links` step 8 sums the layout shift at 375, 1024 and 1280 (and /zh at 1280) with the plans' index
-  held back, and fails over 0.05.
+- `npm run test:site-links` step 8 sums the layout shift at 375, 768, 1024 and 1280 (and /zh at 412 and 1280) with the
+  plans' index held back, and fails at 0.0005 or more (Lighthouse's 0.001).
+
+**2026-12-10, to 0.000** (the founder: "Hit 0.000 asap"). Reserving heights left 0.018 on a desktop: the logos, which
+had no size until each file arrived, and the sample plan's card, whose eight rows the script wrote in. Now each logo's
+<img> carries its file's width and height (LOGO_DIMS, checked against the files), the build writes the card's rows,
+steps, question and count and the line under the box into the page as the script draws them (scripts/seo/build.mjs
+demoFill), a status label keeps one width as the plan plays, and the headline's fonts are preloaded from 768px.
+Measured: 0.00000 at every width from 320 to 1920, English, Simplified and Traditional. Rule: what a script writes into
+the first screen is written into the HTML by the build, in the same words; a reserved height is the fallback.
 
 ## 2026-12-10: a language filled in only after its first visitor, and three ways the code writes English were unread
 
