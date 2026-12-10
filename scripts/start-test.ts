@@ -7,7 +7,7 @@ import { isBlank } from "../src/core";
 import { BY_HAND } from "../src/guard";
 import { formById, formsFor } from "../src/forms/registry";
 import { I129_BY_HAND, I129_ID } from "../src/forms/visa";
-import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, TM_ATTORNEY, TM_OWNER, typedStart, usBusiness, visaChoices, visaForm } from "../src/start";
+import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, TM_ATTORNEY, TM_EITHER, TM_OWNER, typedStart, usBusiness, visaChoices, visaForm } from "../src/start";
 import { majorIn } from "../src/licenses";
 import { MAJOR } from "../src/licenses/major";
 import { coreFields } from "../src/live";
@@ -108,6 +108,13 @@ console.log("\nTrademark");
   abroad.facts.push({ id: "f-addr-cn", group: "business", label: { en: "Mailing address", zh: "邮寄地址" }, value: { en: "88 Century Avenue, Pudong, Shanghai, China", zh: "中国上海市浦东新区世纪大道 88 号" } } as never);
   const ra = startTrademark(abroad, { mark: "Moonleaf", kind: "words", goods: "Tea" })!, aa = ra.ws.apps.find(a => a.id === ra.app)!;
   ok(aa.next === TM_ATTORNEY && aa.specialist === TM_ATTORNEY && /attorney/.test(aa.next.en) && /律师/.test(aa.next.zh), "an owner based in China: a US attorney files it, the owner's own or one the team introduces", [aa.next?.en, val(ra.ws, ra.app, "core-address")?.value]);
+  // a US town named for a country is in the US, and an address read as no country isn't taken for the US (bug hunt, Dec 9)
+  const at = (address: string) => { const x = ws(); x.stores = []; x.facts = x.facts.filter(f => !/address|storefront|location/i.test(f.label.en)); x.facts.push({ id: "f-addr", group: "business", label: { en: "Mailing address", zh: "邮寄地址" }, value: { en: address, zh: address } } as never); const r = startTrademark(x, { mark: "Moonleaf", kind: "words", goods: "Tea" })!; return r.ws.apps.find(a => a.id === r.app)!; };
+  for (const a of ["12 River Ave, Holland, MI 49423", "1 Elm St, Lebanon, PA 17042", "100 Main St, Mexico, MO 65265", "8 Harbor Dr, Panama City, FL 32401"]) ok(at(a).next === TM_OWNER && !at(a).specialist, `${a}: an owner based in the US files it themselves`, at(a).next?.en);
+  const kr = at("서울특별시 강남구 테헤란로 152");
+  ok(kr.next === TM_EITHER && !kr.specialist, "an address read as no country says who files either way, never that the owner files it", kr.next?.en);
+  const pk = startPatent((() => { const x = ws(); x.stores = []; x.facts = x.facts.filter(f => !/address|storefront|location/i.test(f.label.en)); x.facts.push({ id: "f-addr", group: "business", label: { en: "Mailing address", zh: "邮寄地址" }, value: { en: "152 Teheran-ro, Gangnam-gu, Seoul 06236", zh: "152 Teheran-ro, Gangnam-gu, Seoul 06236" } } as never); return x; })(), { title: "Tea press", entity: "small" }, TODAY)!;
+  ok(val(pk.ws, pk.app, "corr_country")?.value !== "United States", "a Seoul address isn't written as the United States on the patent cover sheet", val(pk.ws, pk.app, "corr_country"));
   ok(startTrademark(ws(), { mark: "  ", kind: "words", goods: "x" }) === null, "no mark, nothing started");
   const logo = startTrademark(ws(), { mark: "Moonleaf", kind: "logo", goods: "" })!;
   ok(logo.ws.apps.find(a => a.id === logo.app)!.checklist.some(c => /logo/i.test(c.label.en)), "a logo mark asks for the image");
@@ -240,6 +247,8 @@ console.log("\nEIN, ITIN and patents from Home (the founder, 2026-12-09: all six
   const none = ws(); none.facts = none.facts.filter(x => !/address|storefront|location/i.test(x.label.en)); none.stores = [];
   ok(usBusiness(ws()) && usBusiness(none) && usBusiness(at("澳門新馬路 1 號", "100 N First St, San Jose, CA 95113")), "a business with a place in the US, or no place on record, is offered them");
   ok(!usBusiness(at("澳門新馬路 1 號")) && !usBusiness(at("深圳市南山区科技园")) && !usBusiness(at("Reykjavik, Iceland")) && !usBusiness(at("Shanghai, China", "Wuhan, China")), "a business whose every place is abroad isn't: Macau, Shenzhen, Reykjavik, Shanghai and Wuhan");
+  // a US store whose street or own name names a country is still in the US (bug hunt, 2026-12-10)
+  ok(usBusiness(at("1660 India St, San Diego, CA 92101")) && usBusiness(at("Hong Kong Supermarket, 6400 Bellaire Blvd, Houston, TX 77036")) && usBusiness(at("Singapore Ave, Cleveland, OH")), "a US store on India St or named Hong Kong Supermarket is offered them");
   // and a question about patents finds the rule; one about the Patent and Trademark Office's trademarks doesn't
   ok(majorIn("how do I file a patent for my invention").some(m => m.id === "us-patent") && majorIn("如何申请专利").some(m => m.id === "us-patent"), "a patent question finds who may file and what it costs");
   ok(!majorIn("register our name with the US Patent and Trademark Office").some(m => m.id === "us-patent") && !majorIn("美国专利商标局注册商标").some(m => m.id === "us-patent"), "a trademark question naming the Patent and Trademark Office isn't read as a patent");

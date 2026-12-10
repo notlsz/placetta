@@ -8956,6 +8956,150 @@ translate them into all 32 languages before anyone visits.
 
 **Rule.** A language is ready when its pages are translated before the first visitor, measured live in several
 languages and scripts, not only the one that was reported.
+### 2026-12-09: a US town named for a country was read as that country, and a trademark owner whose address read as no country was told to file it themselves
+
+**What happened.** The bug hunt took 2ff7810f5's new trademark rule (an owner based abroad must be represented by a US
+attorney, 37 CFR 2.11) and asked where its "abroad" comes from. `countryOf` (src/visas/index.ts) reads a country's name
+before it asks whether a US state follows, so "Holland, MI 49423", "1 Elm St, Lebanon, PA 17042", "100 Main St, Mexico,
+MO 65265", "Panama City, FL 32401", "China Grove, NC 28023", "Jamaica, New York 11432" and 15 more were the Netherlands,
+Lebanon, Mexico, Panama, China and Jamaica: a business there got that country's visa routes (the visa start reads its
+home with `countryOf`), and a trademark owner there was told a US attorney must file for them. The other way round,
+`startTrademark` and the patent cover sheet took an address read as no country for the US (`?? "US"`), so an owner at
+"서울특별시 강남구 테헤란로 152" was told to file in their own USPTO account, and its cover sheet said "United States".
+
+**Mistake.** A place read by the first name in it, and a reader's "don't know" taken as the answer the caller hoped for.
+
+**Rule.** A US state written last (its code or name, with or without a ZIP) places the town before it in the US, unless
+it is that country's own code or name ("Panama, PA", "Macau, MO", "Tbilisi, Georgia"). Where a reader can't tell, the
+caller says both ways and lets the owner say which, never the cheaper one.
+
+### 2026-12-10: a US store on India St, or named Hong Kong Supermarket, was read as abroad and lost the US filings on Home
+
+**What happened.** 67744d92f hid Home's EIN, ITIN, trademark and patent starts from a business whose every place is
+abroad (`usBusiness`, src/start.ts), and asks `countryOf` (src/visas/index.ts) where each place is. `countryOf` reads a
+country or a foreign city anywhere in the text, so a street or a shop's own name before the town decided:
+"1660 India St, San Diego, CA 92101" was India, "Canada Dr, Houston, TX" Canada, "Hong Kong Supermarket, 6400 Bellaire
+Blvd, Houston, TX 77036" Hong Kong, "Seoul Garden, 1234 Western Ave, Los Angeles, CA 90020" Korea, "Singapore Ave,
+Cleveland, OH" Singapore and "Macau Street, Los Angeles, California" Macau. Each lost the four US starts on Home, and
+the trademark rule told its owner a US attorney must file.
+
+**Mistake.** The same as 197366b5's, turned round: an address read by a part other than the one that places it. There,
+the code was read with only the part right before it; here, the parts before the town outvoted the town and state.
+
+**Rule.** In an address of three parts or more that ends in a US state, the town and the state decide; a street or a name
+before them never does. A state code that is also a country's code ("CA", "IN", "DE", "PA", "CO") counts only with its
+ZIP, Georgia only with its ZIP, and a town that is a two-letter code or a place abroad by itself keeps the country
+("Toronto, Ontario, CA", "Vancouver, BC, CA", "Mumbai, MH, IN", "Calle 10, Medellín, Antioquia, CO").
+## 2026-12-10: a Bufete de abogados in Houston was told to get a sales tax permit (bug hunt)
+
+**What happened.** The two sales tax fixes of 2026-12-09 ("a law firm in Texas was told to get a sales tax permit", "a
+law firm in Michigan or Ohio ...") read a service-only firm in English and Simplified Chinese only. A "Bufete de
+abogados" or "Despacho contable" in Houston, a 律師事務所 or 會計師事務所 in Flushing, an Anwaltskanzlei in Detroit, a
+"Cabinet d'avocats", a 法律事務所, 弁護士事務所 or 법률사무소, a "Consultoría de gestión", an "Agencia inmobiliaria", a
+translator, a tutor (clases particulares, Nachhilfe, 補習班, 学習塾, 과외) still got Texas's AP-201, New York's DTF-17,
+the 13 states' registrations and, in California, the seller's permit: 34 lines in six cities failed, every one. Even
+Traditional Chinese, which the fold is there for, failed: zhFold had no 師, 會, 計, 譯, 補, 習, 獵, 頭 or 賬, so 律師事務所
+read as 律師事务所 and matched nothing. A bare 律师 matched nothing in Simplified either.
+
+**Why.** The same mistake as the food, trades, seats and renewal word lists the same day: a word list that decides a
+plan, written in the two languages its author pictured. And the fold's own note says "a character missing here only
+means its word isn't recognised yet", so a new Simplified word in a list needs its Traditional characters added to the
+fold in the same change.
+
+**The fix.** `src/plan/preview.ts`: SERVICES_ONLY_ABROAD, TAXED_ABROAD, SELLS_GOODS_ABROAD and LAW_ACCOUNTS_ABROAD (law,
+accounting, management consulting, real estate agents, translation, tutoring and financial advice in Spanish, French,
+German, Italian, Portuguese, Japanese, Korean, Vietnamese, Turkish and Russian, with any script's letters as the word's
+edges), read beside the English lists by `servicesOnly` and `untaxedNeeds` (so Odelia's server copy reads the same). An
+accounting office abroad is `untaxedNY`, as in English. A service a state may tax (informática, seguridad, seguros,
+nóminas, limpieza, diseño, IT, システム, 보험 ...) or a line naming goods (tienda, venta, librería, 販売, 판매 ...) keeps
+the permit. `src/zhFold.ts` folds 師會計譯補習獵頭賬; `src/forms/trades.ts` reads 彫り[師师] so the tattoo trade's
+Japanese word still matches after the fold.
+
+**Rules.**
+- A word list that removes a step is read in every language the app takes a business line in, in the same change.
+- A Simplified word added to a list that reads folded text has every one of its Traditional characters in zhFold, and
+  a list that holds a Japanese word with one of the folded characters holds both forms.
+## 2026-12-10: a bakery that also sells at the farmers market lost its food permit (bug hunt)
+
+**What happened.** The stall push of 2026-12-10 (`eventStall`, "a tea stall at a farmers market was planned as a
+restaurant") read any line that named a market or a fair as a stall and nothing more. "Bakery that also sells at the
+farmers market", "Bakery and cafe with a booth at the farmers market", "Coffee roastery selling at farmers markets" and
+"Brewery pouring at festivals" were planned as a stall in Austin: no food permit, certificate of occupancy, building
+permit, plan review, pre-opening inspection or sign permit, only a temporary food step, though each has a shop or a
+plant of its own. And the stall itself was read in English and Chinese only: a "Puesto de tamales en el mercado de
+agricultores", "Tamales en el tianguis", a "Marktstand mit Crêpes", a "Stand de crêpes au marché", a "Chợ đêm quầy bánh
+mì", a 屋台 or a 노점 in Austin was still planned as a restaurant.
+
+**Why.** Two mistakes already in this file: a word read alone, without the words beside it (the food words of
+2026-12-09: a market named beside a bakery doesn't make the bakery a stall), and a word list that changes a plan
+written in the two languages its author pictured (the trades, seats, renewal and sales tax lists the same week).
+
+**The fix.** `src/plan/preview.ts`: `eventStall` is false when the line names a place of its own beside the stall
+(a shop, café or restaurant as before, and now a bakery, roastery, brewery, winery, distillery, creamery, taqueria,
+pizzeria, deli or tea house, and their words in Spanish, French, German, Italian, Portuguese, Turkish, Japanese and
+Korean), unless that word only says what the stall is or sells ("Bakery stall", "bakery goods", "puesto de panadería",
+"パン屋の屋台"). A stall noun beside a market or event word in those languages, or a word that is itself a market stall
+(tianguis, mercadillo, Marktstand, bancarella, 屋台, 露店, 노점, 야시장), reads as a stall. Not changed here: a
+ファーマーズマーケットの屋台, a 노점 or a "Banca de pastel na feira" names no food the food reader knows, so it gets no
+temporary food step either.
+
+**Rules.**
+- A word that moves a business out of premises is read with the rest of the line: a place of its own named beside it
+  keeps its building steps.
+- A reader added for one kind of business is written for every language the app takes a business line in, in the
+  same change.
+## 2026-12-10: "What language should my menu be in?" was answered with Odelia's own 35 languages
+
+**What happened.** Bug hunt, the night of 8fca1306b. The instant answer to "how many languages does Odelia offer?" took
+any question with "what language" or "which languages" in it, and any "do you understand / speak / reply in", as a
+question about her. "What language should my menu be in?", "Which languages does the health department accept?",
+"What language is the permit application in?", "What languages do my staff need for food handler training?",
+"菜单需要用什么语言？", "执照申请表支持哪些语言？", "Do you understand me?" and "Can you reply in 2 days?" each got her
+list of 35 at once, with no model, instead of an answer about the business.
+
+**Why.** The lane was written from the one production question it was for, and read the words that question has, not
+who it was put to. Owners ask about languages for their own signs, menus, forms and staff as often as about hers.
+
+**The fix.** Her list answers only a question put to her (you, Odelia, the app) or about what is available, that names
+no thing of the business's or an agency's (a menu, a sign, a form, a permit, a department, the staff, a test), and that
+speaks of languages or names one. Anything else goes to the model.
+
+**Rules.**
+- An instant answer that skips the model reads who the question is about, not only its words; before it ships, ask it
+  the same words about the owner's own things and check that it stays silent.
+- `npm run test:agent` checks twelve such questions in English and Chinese, and seven put to her that still answer.
+
+## 2026-12-10: a renewal's failed tries were counted over every year and only in one wording
+
+**What broke.** The fix above gives a failed renewal run's claim back and tells the owner after three tries. The
+count of tries (agent-run `renewalFailed`) took every failed watch run whose English title matched, at any time. The
+title, "Renewal started: Sign permit", is the same every year, so a permit whose renewal failed twice last year was
+given up on at this year's first failure: no retry, and "Not renewed yet" the same morning. And the title changes as the
+date nears ("Renewal started", then "Urgent renewal started", then "Lapsed permit, renewal started"), so a renewal that
+turned urgent started counting again. Found by the bug hunt, not in production.
+
+**The fix.** `renewalTries` (src/renewalNews.ts) gives the job's three wordings and the moment this expiry's window
+opened (60 days before it, as the monitor starts one); the count reads only those.
+
+**Rules.**
+- A count of tries belongs to one round. Key it on what names the round (the expiry), never on a label that repeats
+  every round, or last round's records decide this one.
+- Where a label changes as the round goes on, count every wording of it.
+
+## 2026-12-10: a new fold for 會 turned a 夜總會 into a retail store
+
+**What broke.** Shipping the 01:40 bug hunt patch, its new Traditional folds (師, 會, 計) met main's nightclub words,
+written the same hour as both 夜总会 and 夜總會. The fold turned 夜總會 into 夜總会, half folded, which neither spelling
+matches, so a nightclub was planned as retail with no alcohol or food step. Two patches, each tested on its own base,
+broke only together. Caught by `test:lessons` before shipping, not in production. The merge also first put the new
+characters after main's new `.replace(/\s/g, "")`, inside its second string, where they folded nothing.
+
+**The fix.** 總 folds to 总 too (src/zhFold.ts), so the whole word folds to the spelling the list already has.
+
+**Rules.**
+- A fold character changes every word list that holds it. Before adding one, search src for it: a list that spells a
+  word in Traditional needs every character of that word folded, or none.
+- Patches written on different bases are tested again together, after the merge, before anything ships.
 
 ## 2026-12-10: main went red because a pull request was merged before its slowest check finished
 
