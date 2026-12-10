@@ -10,13 +10,13 @@ A form can have more than one channel. Team only means Placetta has no route it 
 
 | Channel | Before (2026-10-17) | Now |
 |---|---:|---:|
-| Team only | 231 | 427 |
+| Team only | 231 | 419 |
 | Email | 5 | 40 |
 | Fax | 4 | 28 |
 | Certified mail | 13 | 104 |
-| Agency portal | 16 | 371 |
-| Owner packet | 0 | 26 |
-| Any route Placetta sends on | 683 | 461 |
+| Agency portal | 16 | 378 |
+| Owner packet | 0 | 27 |
+| Any route Placetta sends on | 683 | 468 |
 
 ## How each form would go on its first try
 
@@ -24,28 +24,28 @@ With every channel switched on, a saved login for each portal and a connected ma
 
 | Route | Before (2026-10-17) | Before sign once (2026-10-28) | Now |
 |---|---:|---:|---:|
-| On the agency's portal | 16 | 158 | 371 |
+| On the agency's portal | 16 | 158 | 378 |
 | By email | 1 | 1 | 4 |
 | By fax | 0 | 0 | 0 |
 | By certified mail | 0 | 0 | 1 |
-| Owner packet: the owner sends it | 0 | 31 | 26 |
+| Owner packet: the owner sends it | 0 | 31 | 27 |
 | Signed by hand, then Placetta faxes it | 3 | 6 | 10 |
 | Signed by hand, then Placetta emails it | 0 | 0 | 24 |
 | Signed by hand, mailed back in Placetta's return envelope | 0 | 0 | 47 |
 | Signed by hand and sent by the owner | 6 | 25 | 1 |
-| The Placetta team | 233 | 336 | 430 |
+| The Placetta team | 233 | 336 | 422 |
 
-Of the 430 forms with the team, 18 are insurance the owner buys from an insurer (workers' compensation), which the plan keeps as the owner's step: nothing is filed, so 412 are forms the team files.
+Of the 422 forms with the team, 18 are insurance the owner buys from an insurer (workers' compensation), which the plan keeps as the owner's step: nothing is filed, so 404 are forms the team files.
 
 ## Portal logins
 
-Of the 371 forms filed on an agency portal, who makes the account when the business has none saved (`supabase/functions/file/accounts.ts`). Odelia makes a business account under the business's agent authority, with its inbox at Placetta, and saves the login (`worker/filer/src/account.ts`).
+Of the 378 forms filed on an agency portal, who makes the account when the business has none saved (`supabase/functions/file/accounts.ts`). Odelia makes a business account under the business's agent authority, with its inbox at Placetta, and saves the login (`worker/filer/src/account.ts`).
 
 | Account | Forms |
 |---|---:|
 | None needed: the portal files without one | 13 |
-| Odelia makes it: the agency's page says you make your own | 26 |
-| Odelia makes it: the platform's public sign-up (the team confirms on the first run) | 27 |
+| Odelia makes it: the agency's page says you make your own | 30 |
+| Odelia makes it: the platform's public sign-up (the team confirms on the first run) | 30 |
 | The owner's own identity (ID.me, Login.gov): stays with the owner | 2 |
 | Not read yet: the Placetta team is asked | 303 |
 
@@ -236,6 +236,9 @@ Of the 371 forms filed on an agency portal, who makes the account when the busin
 | Cupertino | City of Cupertino business license (`cup-license`) | portal: cupertino.hdlgov.com | On the agency's portal | typed | on the portal | [page](https://cupertino.gov/i-want-to/apply-for/business-license-application) (2026-10-18) |
 | San Gabriel | City of San Gabriel business license (`sgb-license`) | email: Financeinfo@sgch.org | Signed by hand, then Placetta emails it | by hand | billed after | [page](https://sangabrielcity.com/DocumentCenter/View/19742/City-Business-License-Guidelines-and-Fees-2023) (2026-10-18) |
 | Unincorporated Los Angeles County | Los Angeles County business license (unincorporated areas) (`lac-business-license`) | portal: losangelescountyca-energovweb.tylerhost.net | On the agency's portal | typed | not stated | [page](https://ttc.lacounty.gov/business-license-requirements-2/) (2026-10-18) |
+| Montgomery County, MD | Certified food service manager (`moco-cfsm`) | owner packet | Owner packet: the owner sends it | by hand | sent with it | [page](https://www.montgomerycountymd.gov/department-health-human-services/about-us/licensure-regulatory-services/environmental-health-unit/food-service-facility-license) (2026-12-10) |
+| Rockville | Building permit for the build-out (`rock-building`) | portal: mgoconnect.org | On the agency's portal | typed | on the portal | [page](https://www.rockvillemd.gov/services/apply-for-a-building-or-trade-permit/) (2026-12-10) |
+| Rockville | Commercial occupancy permit (`rock-occupancy`) | portal: mgoconnect.org | On the agency's portal | typed | on the portal | [page](https://www.rockvillemd.gov/services/apply-for-a-building-or-trade-permit/) (2026-12-10) |
 | Georgia | Unemployment insurance tax account (DOL-1N) (`ga-dol`) | fax, mail: +14042323285, Georgia Department of Labor, Atlanta | Signed by hand, then Placetta faxes it | by hand | no fee | [page](https://dol.georgia.gov/faqs-employers/employers-faqs-unemployment-insurance) (2026-10-24) |
 | Georgia | Georgia state alcohol license, with the local license (`ga-alcohol`) | portal: gtc.dor.ga.gov | On the agency's portal | typed | not stated | [page](https://dor.georgia.gov/alcohol/apply-license-sell-alcohol) (2026-10-24) |
 | Duluth, GA | Business zoning and use certificate (`dul-zoning`) | portal: app.govwell.com | On the agency's portal | typed | not stated | [page](https://www.duluthga.net/services/city_clerk/new_business_applications/index.php) (2026-10-24) |
@@ -243,13 +246,18 @@ Of the 371 forms filed on an agency portal, who makes the account when the busin
 | Texas | Texas alcohol permit (beer and wine: BG) (`tx-tabc`) | portal: tabcaims.elicense365.com | On the agency's portal | by hand | on the portal | [page](https://www.tabc.texas.gov/services/tabc-licenses-permits/new-tabc-licenses-permits/) (2026-10-24) |
 | Sugar Land | Food establishment plan review (`sl-plan-review`) | portal: energovweb.sugarlandtx.gov | On the agency's portal | typed | billed after | [page](https://www.sugarlandtx.gov/DocumentCenter/View/26923/Pre-Opening-New-Construction-Remodel-and-Change-of-Ownership-Requirements) (2026-10-24) |
 | Sugar Land | Food permit (`sl-food-permit`) | portal: energovweb.sugarlandtx.gov | On the agency's portal | typed | billed after | [page](https://www.sugarlandtx.gov/DocumentCenter/View/26923/Pre-Opening-New-Construction-Remodel-and-Change-of-Ownership-Requirements) (2026-10-24) |
+| Sugar Land | Certificate of Occupancy (`sl-co`) | portal: energovweb.sugarlandtx.gov | On the agency's portal | typed | on the portal | [page](https://www.sugarlandtx.gov/DocumentCenter/View/26923/Pre-Opening-New-Construction-Remodel-and-Change-of-Ownership-Requirements) (2026-12-10) |
 | Washington | Beer and/or wine restaurant license (`wa-lcb`) | portal: secure.dor.wa.gov | On the agency's portal | typed | on the portal | [page](https://lcb.wa.gov/licensing/apply-liquor-license) (2026-10-24) |
 | Milpitas | City of Milpitas business license (`mil-license`) | portal: milpitas.hdlgov.com | On the agency's portal | typed | billed after | [page](https://www.milpitas.gov/243/Apply) (2026-10-24) |
 | Daly City | Daly City business license tax certificate (`dly-license`) | portal: dalycity.hdlgov.com | On the agency's portal | typed | not stated | [page](https://dalycity.org/438/Business-License-Requirements-Applicatio) (2026-10-24) |
 | Arcadia | City of Arcadia business license (`arc-license`) | portal: arcadia.hdlgov.com | On the agency's portal | typed | not stated | [page](https://www.arcadiaca.gov/government/development_services/business_license/index.php) (2026-10-24) |
+| Arcadia | Building permit for the build-out (`arc-building`) | portal: arcadiaca-energovpub.tylerhost.net | On the agency's portal | typed | on the portal | [page](https://www.arcadiaca.gov/government/development_services/building_services/plan_check_information.php) (2026-12-10) |
 | Alhambra | City of Alhambra business license (`alh-license`) | portal: secure.alhambraca.gov | On the agency's portal | typed | not stated | [page](https://secure.alhambraca.gov/BusinessLicenseApplication/) (2026-10-24) |
+| Alhambra | Building permit for the build-out (`alh-building`) | portal: alhambraca-energovpub.tylerhost.net | On the agency's portal | typed | on the portal | [page](https://www.alhambraca.gov/DocumentCenter/View/5053/STEPS-TO-PLAN-CHECK-PERMITS-AND-INSPECTIONS) (2026-12-10) |
 | Torrance | City of Torrance business license (`tor-license`) | portal: aca-prod.accela.com | On the agency's portal | typed | not stated | [page](https://www.torranceca.gov/Business/Business-License) (2026-10-24) |
+| Unincorporated Los Angeles County | Building permit for the build-out (unincorporated Los Angeles County) (`lacpw-building`) | portal: epicla.lacounty.gov | On the agency's portal | typed | on the portal | [page](https://permits.lacounty.gov/permits/building-and-safety/) (2026-12-10) |
 | Bellevue | City of Bellevue business license (`bel-license`) | portal: www.filelocal-wa.gov | On the agency's portal | typed | on the portal | [page](https://bellevuewa.gov/city-government/departments/finance/business-taxes/business-licenses) (2026-10-24) |
+| Bellevue | Building permit for the tenant improvement (`bel-building`) | portal: mybuildingpermit.com | On the agency's portal | typed | on the portal | [page](https://bellevuewa.gov/city-government/departments/development/permits/commercial-building-permits/tenant-improvement-permit) (2026-12-10) |
 | Quincy | Quincy business license (`qcy-license`) | portal: quincyma.viewpointcloud.com | On the agency's portal | typed | not stated | [page](https://www.quincyma.gov/departments/city_clerk/index.php) (2026-10-24) |
 | Washington, DC | LLC formation (Articles of Organization) (`dc-formation`) | portal: corponline.dlcp.dc.gov | On the agency's portal | typed | on the portal | [page](https://dlcp.dc.gov/service/domestic-limited-liability-company) (2026-10-24) |
 | Federal | Federal basic importer's permit for wine, beer or spirits (`ttb-importer`) | portal: www.ttbonline.gov | On the agency's portal | typed | no fee | [page](https://www.ttb.gov/import-export/itd/importing-bottled-alcohol-beverages-into-the-united-states) (2026-10-24) |
@@ -556,7 +564,7 @@ Of the 371 forms filed on an agency portal, who makes the account when the busin
 | New York City | Place of Assembly Certificate of Operation (`nyc-paco`) | Not researched yet. |  |
 | New York City | Building permit for the build-out (DOB alteration) (`nyc-dob-alt`) | "Most kitchen and bathroom renovations require an ALT2 permit application, which must be filed by a PE or RA": the design professional files it. | [page](https://www.nyc.gov/site/buildings/property-or-business-owner/renovating-kitchens-bathrooms.page) (2026-10-18) |
 | New York City | Community board notice for the liquor license (`nyc-cb-notice`) | The notice goes to the community board for the address 30 days before the SLA filing, but the SLA's page doesn't say how it is delivered, and each board has its own address. | [page](https://sla.ny.gov/community-board-faqs) (2026-10-18) |
-| New York City | Restaurant wine license (beer and wine) (`ny-sla-rw`) | Not researched yet. |  |
+| New York City | Restaurant wine license (beer and wine) (`ny-sla-rw`) | Waiting for verification: sla.ny.gov refused an automated read (403), so where the application goes wasn't confirmed. | [page](https://sla.ny.gov/restaurant-license-quick-reference-0) |
 | California | Packaging producer registration (EPR) (`ca-sb54`) | Registration is with Circular Action Alliance, the producer organization, not a government agency. | [page](https://calrecycle.ca.gov/packaging/packaging-epr/) (2026-10-17) |
 | California | Proposition 65 warning labels (`ca-prop65`) | Nothing is filed: businesses give a "clear and reasonable" warning. | [page](https://www.p65warnings.ca.gov/business-resources/frequently-asked-questions-businesses) (2026-10-18) |
 | Los Angeles County | Food facility plan check (`lac-plan-check`) | Two steps: an email asking for a SharePoint upload link, then the plans go to that link, and review waits for the invoiced fee. | [page](https://admin.publichealth.lacounty.gov/eh/i-want-to/submit-electronic-plan.htm) (2026-10-13) |
@@ -623,14 +631,10 @@ Of the 371 forms filed on an agency portal, who makes the account when the busin
 | Montgomery County, MD | Food service plan review (`moco-plan-review`) | Health and Human Services reviews the plans before any building permit issues; they go in with the building permit to the permitting office for the address (the county's Department of Permitting Services, or the City of Rockville's or Gaithersburg's), filed by the design professional. | [page](https://montgomerycountymd.gov/HHS/Resources/Files/L%26R/Guidance%20-%20DHHS%20Plan%20Review%20via%20DPS%2010_2024.pdf) (2026-10-18) |
 | San Mateo County | Food facility plan check (`smc-plan-check`) | San Mateo County's plan check page didn't load past its navigation for us, so the plan submission route (MyEHS or paper) wasn't confirmed. | [page](https://www.smchealth.org/food-facility-plan-check-process) (2026-10-18) |
 | Glendale | Glendale business registration certificate (`gln-brc`) | Applied for in the city's GlendalePermits portal, whose address the city's page doesn't print. | [page](https://www.glendaleca.gov/government/departments/community-development/licenses-permits-and-applications/license-and-permit-applications/business-registration-certificate) (2026-10-18) |
-| Maryland | Trader's license (`md-trader`) | Not researched yet. |  |
-| Montgomery County, MD | Certified food service manager (`moco-cfsm`) | Not researched yet. |  |
-| Rockville | Building permit for the build-out (`rock-building`) | Not researched yet. |  |
-| Rockville | Commercial occupancy permit (`rock-occupancy`) | Not researched yet. |  |
-| Gwinnett County | Food service plan review (`gw-plan-review`) | Not researched yet. |  |
-| Gwinnett County | Food service permit (`gw-food-permit`) | Not researched yet. |  |
-| Sugar Land | Certificate of Occupancy (`sl-co`) | Not researched yet. |  |
-| Virginia | Virginia ABC retail license (on-premises wine and beer) (`va-abc`) | Not researched yet. |  |
+| Maryland | Trader's license (`md-trader`) | Waiting for verification: The Comptroller sends applicants to the Clerk of the Circuit Court; the courts' own page (mdcourts.gov) refused an automated read (403), so no online or mailing route was confirmed. | [page](https://www.marylandcomptroller.gov/businesses/new-business/business-licenses.html) |
+| Gwinnett County | Food service plan review (`gw-plan-review`) | Waiting for verification: The June 2026 packet is handed to "an application intake inspector" in person (none in Gwinnett on Wednesdays) with the plan review fee; it names no email, fax or mailing route. | [page](https://www.gnrhealth.com/wp-content/uploads/2026/06/Food-Service-Application-Packet-Rev.-2026.06.12.pdf) |
+| Gwinnett County | Food service permit (`gw-food-permit`) | Waiting for verification: The same packet as the plan review, handed in at the same meeting. | [page](https://www.gnrhealth.com/wp-content/uploads/2026/06/Food-Service-Application-Packet-Rev.-2026.06.12.pdf) |
+| Virginia | Virginia ABC retail license (on-premises wine and beer) (`va-abc`) | Waiting for verification: abc.virginia.gov refused an automated read (403), so the online application's address wasn't confirmed. | [page](https://www.abc.virginia.gov/licenses) |
 | New Jersey | Retail alcohol license from the municipality (`nj-abc`) | Not researched yet. |  |
 | New Jersey | Food establishment plan review (`nj-plan-review`) | Not researched yet. |  |
 | Massachusetts | Alcohol license from the local licensing authority (section 12) (`ma-alcohol`) | Not researched yet. |  |
@@ -641,24 +645,20 @@ Of the 371 forms filed on an agency portal, who makes the account when the busin
 | Utah | Utah restaurant alcohol license (`ut-alcohol`) | Not researched yet. |  |
 | Salt Lake County | Food service permit (`slco-food-permit`) | Not researched yet. |  |
 | Fremont | City of Fremont business tax registration (`fre-business-tax`) | Waiting for verification: fremont.gov refused an automated read (403), so the online application's address wasn't confirmed. | [page](https://fremont.gov/government/departments/finance/revenue/business-tax/apply-for-a-business-tax-account) |
-| Cupertino | Building permit for the tenant improvement (`cup-building`) | Not researched yet. |  |
-| Milpitas | Building permit for the tenant improvement (`mil-building`) | Not researched yet. |  |
-| Daly City | Building permit for the tenant improvement (`dly-building`) | Not researched yet. |  |
+| Cupertino | Building permit for the tenant improvement (`cup-building`) | Waiting for verification: cupertino.gov refused an automated read (403), so the permit portal's address wasn't confirmed. | [page](https://www.cupertino.gov/Your-City/Departments/Community-Development/Building/Permits) |
+| Milpitas | Building permit for the tenant improvement (`mil-building`) | Waiting for verification: The checklist says to submit drawings "electronically through the online submittal system" and doesn't name it; the city's Online Permits page (trakit.ci.milpitas.ca.gov) says it is for single family or duplex residential properties. Ask BuildingPermitCenter@milpitas.gov which site takes a tenant improvement. | [page](https://www.milpitas.gov/DocumentCenter/View/165/Tenant-Improvement-PDF) |
+| Daly City | Building permit for the tenant improvement (`dly-building`) | Waiting for verification: "To submit an application for new permits and plan check, email the Building Division the following" (buildingdivision@dalycity.org): the Building Permit Application, a Credit Card Authorization and the plans. The form is signed under penalty of perjury and the card form goes with it, so as a destination it would hand the sending to the owner; a specialist sends it. | [page](https://www.dalycity.org/266/Permits-Involving-Plans) |
 | California | Alcohol server training (RBS certification) (`ca-abc-rbs`) | Not researched yet. |  |
 | PAL | City of Palo Alto Business Registry certificate (`pal-registry`) | Not researched yet. |  |
 | PAL | Building permit for the tenant improvement (`pal-building`) | Not researched yet. |  |
 | PAL | Certificate of use and occupancy (`pal-occupancy`) | Not researched yet. |  |
 | PAL | Parklet permit (Parklet Encroachment Permit) (`pal-parklet`) | Not researched yet. |  |
-| Arcadia | Building permit for the build-out (`arc-building`) | Not researched yet. |  |
-| Alhambra | Certificate of Occupancy (occupancy permit) (`alh-co`) | Not researched yet. |  |
-| Alhambra | Building permit for the build-out (`alh-building`) | Not researched yet. |  |
-| Unincorporated Los Angeles County | Building permit for the build-out (unincorporated Los Angeles County) (`lacpw-building`) | Not researched yet. |  |
-| Fort Lee | Fort Lee retail food establishment license (`ftl-food-license`) | Not researched yet. |  |
-| Fort Lee | Food establishment plan review (`ftl-plan-review`) | Not researched yet. |  |
-| Fort Lee | Construction permit for the build-out (`ftl-construction`) | Not researched yet. |  |
+| Alhambra | Certificate of Occupancy (occupancy permit) (`alh-co`) | Waiting for verification: "Forms must be mailed or brought to City Hall, Development Services Department, 111 South First Street, Alhambra CA 91801", but the page's link to the Occupancy Permit form returns "not found". | [page](https://secure.alhambraca.gov/BusinessLicenseApplication/) |
+| Fort Lee | Fort Lee retail food establishment license (`ftl-food-license`) | Waiting for verification: The form's letterhead gives 309 Main Street, Fort Lee, NJ 07024, a fax and health@fortleenj.org, but nothing says which of them takes the application; the fee goes by check. | [page](https://www.fortleenj.org/DocumentCenter/View/7131/Document_240228_155014) |
+| Fort Lee | Food establishment plan review (`ftl-plan-review`) | Waiting for verification: The license form asks a new establishment to "submit intended menu and professionally designed floor plans" for the Health Department's review, and doesn't say how they are sent. | [page](https://www.fortleenj.org/DocumentCenter/View/7131/Document_240228_155014) |
+| Fort Lee | Construction permit for the build-out (`ftl-construction`) | Waiting for verification: The borough's departments page names the Building Department and no way to send it an application; its own page wasn't found. | [page](https://www.fortleenj.org/101/Departments) |
 | Henderson | City of Henderson business license (`hen-license`) | Waiting for verification: cityofhenderson.com refused an automated read (403), so the online application's address wasn't confirmed. | [page](https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license) |
-| Bellevue | Building permit for the tenant improvement (`bel-building`) | Not researched yet. |  |
-| Quincy | Quincy food establishment permit (`qcy-food-permit`) | Not researched yet. |  |
+| Quincy | Quincy food establishment permit (`qcy-food-permit`) | Waiting for verification: The Health Department's page lists mobile and temporary food applications only, no fixed food establishment application. | [page](https://www.quincyma.gov/departments/health/health_department_forms___fees/index.php) |
 | Irvine | Building permit for the tenant improvement (`irv-building`) | Plans go in through the IrvineReady! portal, whose address the city's page doesn't print, and are signed by the licensed architect, engineer, contractor or interior designer who prepared them. | [page](https://cityofirvine.gov/node/69516) (2026-10-24) |
 | Chicago | Building permit for the interior alteration (`chi-building`) | "Only an Illinois-licensed architect or engineer or City-licensed expediter can apply for a plan-based building permit"; the Express Permit Program is for nonstructural work up to 2,000 square feet (500 in an assembly space such as a restaurant dining room). | [page](https://www.chicago.gov/city/en/sites/guide-to-building-permits/home/apply.html) (2026-10-24) |
 | Atlanta | Building permit for the build-out (`atl-building`) | Not researched yet. |  |
@@ -666,7 +666,7 @@ Of the 371 forms filed on an agency portal, who makes the account when the busin
 | Jersey City | Construction permit for the build-out (`jc-construction`) | Not researched yet. |  |
 | Arlington | Commercial building permit (`arl-building`) | Not researched yet. |  |
 | Miami | Certificate of Occupancy or Completion after the build-out (`mia-co`) | Not researched yet. |  |
-| Nevada | Nevada state business license (`nv-sbl`) | Not researched yet. |  |
+| Nevada | Nevada state business license (`nv-sbl`) | Waiting for verification: The Department of Taxation's "Get a Business License Online" link (tax.nv.gov/silverflume) and nvsilverflume.gov both lead to orion.nv.gov/portal/public/, which refuses automated visits (403), as nvsos.gov does. The worker would be turned away too, so a person files it there. | [page](https://tax.nv.gov/faqs/register-a-business/) |
 | Maricopa County | Certified food protection manager (`mc-cfpm`) | Not researched yet. |  |
 | Federal | Lacey Act plant and plant product declaration (PPQ Form 505) (`aphis-ppq505`) | Not researched yet. |  |
 | Federal | TSCA Title VI import certification for composite wood (`epa-tsca-import`) | Not researched yet. |  |
@@ -678,7 +678,7 @@ Of the 371 forms filed on an agency portal, who makes the account when the busin
 | Colorado | Colorado packaging producer responsibility (EPR): join before selling, unless exempt (`co-epr`) | Not researched yet. |  |
 | California | California importer's license for upholstered furniture (`ca-bhgs-importer`) | Not researched yet. |  |
 | California | California retail furniture dealer's license (`ca-bhgs-retail`) | Not researched yet. |  |
-| Federal | Foreign supplier verification (FSVP) and the importer's DUNS number at entry (`fda-fsvp`) | Not researched yet. |  |
+| Federal | Foreign supplier verification (FSVP) and the importer's DUNS number at entry (`fda-fsvp`) | Nothing is filed to open it: "Importers are required to develop, maintain and follow an FSVP for each food brought into the United States", and the FDA inspects those records. | [page](https://www.fda.gov/food/food-safety-modernization-act-fsma/fsma-final-rule-foreign-supplier-verification-programs-fsvp-importers-food-humans-and-animals) (2026-12-10) |
 | California | Workers' compensation insurance (`ca-workers-comp`) | Not researched yet. |  |
 | Texas | Workers' compensation, or the yearly non-subscriber notice (`tx-workers-comp`) | Not researched yet. |  |
 | Florida | Workers' compensation insurance (`fl-workers-comp`) | Not researched yet. |  |
