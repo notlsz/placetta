@@ -2496,6 +2496,10 @@ forEvery("documents: an employer registration is about staff, the employer ident
     [["在杭州开家具店", "家具店"], ["在杭州开家居店", "家居店"], ["在杭州开家电行", "家电行"], ["在杭州开一家家常菜馆", "家常菜馆"], ["在杭州经营一家家具店", "家具店"], ["开家具店，杭州", "家具店"],
       ["我想在纽约开家具店", "家具店"]] as const,
     ([t, k]) => readStart(t)?.what === k || `${t}: ${readStart(t)?.what ?? "no account"}`);
+  forEvery("Chinese opening words: a 设 or 办 that begins the business's own word stays after 开 (设计工作室, 办公用品店)",
+    [["在纽约开设计工作室", "设计工作室"], ["在纽约开設計工作室", "設計工作室"], ["在纽约开办公用品店", "办公用品店"], ["在纽约开设备租赁店", "设备租赁店"], ["在纽约开设了一家设计工作室", "设计工作室"],
+      ["在纽约开办一家办公用品店", "办公用品店"]] as const,
+    ([t, k]) => readStart(t)?.what === k || `${t}: ${readStart(t)?.what ?? "no account"}`);
   forEvery("Chinese opening words: lines that read before read as before",
     [["上海菜馆，纽约法拉盛", "上海菜馆", "Flushing, NY"], ["港式茶餐厅，纽约法拉盛", "港式茶餐厅", "Flushing, NY"], ["在澳門開奶茶店", "奶茶店", "Macau, Macau SAR"], ["我想在加州尔湾开火锅店", "火锅店", "Irvine, CA"],
       ["奶茶店，纽约法拉盛", "奶茶店", "Flushing, NY"], ["我在杭州开的奶茶店", "奶茶店", "Hangzhou, China"], ["在纽约法拉盛开奶茶店", "奶茶店", "Flushing, NY"], ["香港开茶餐厅", "茶餐厅", "Hong Kong, Hong Kong SAR"]] as const,

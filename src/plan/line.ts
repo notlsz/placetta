@@ -58,7 +58,9 @@ const ABROAD_PLACES = new Set(ABROAD.map(a => `${a.city}, ${a.state}`));
  *  开设, 开办, 创办, 创立, 经营, 运营 (and their traditional forms). Until 2026-12-10 only 开 and 開 were read, so a line
  *  with 新开, 开设 or 创办 read no place abroad and started no account (在杭州新开了一家奶茶店), and one with 经营 kept it
  *  in the business's name (纽约经营奶茶店). */
-const ZH_VERB = "新开|新開|开设|開設|开办|開辦|创办|創辦|创立|創立|经营|經營|运营|營運|开|開";
+// (开设 and 开办 only where 设 and 办 don't begin the business's own word: 开设计工作室 opens a 设计工作室, a design studio,
+// and 开办公用品店 a 办公用品店, an office supply store)
+const ZH_VERB = "新开|新開|开设(?![计計备備施])|開設(?![计計备備施])|开办(?!公)|開辦(?!公)|创办|創辦|创立|創立|经营|經營|运营|營運|开|開";
 /** That word with what may follow it before the business: 了, 咗 or 着, then a measure word with or without 一 (开了一家,
  *  開咗間, 开个, 经营一家). A 家 that starts the business's own name stays with it: 家具店, 家居店, 家电行, 家政公司,
  *  家常菜馆 (until 2026-12-10 开家具店 named the business 具店). */

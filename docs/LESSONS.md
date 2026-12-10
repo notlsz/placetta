@@ -8603,8 +8603,10 @@ of those businesses' names.
 **The fix.** One list of the words for opening or running a business (`ZH_VERB`, src/plan/line.ts: 开, 新开, 开设, 开办,
 创办, 创立, 经营, 运营, in simplified and traditional) and one pattern for what may follow (`ZH_OPEN`: 了, 咗, 着 or 著,
 then a measure word with or without 一), shared by the readers of the place (`farIn`, `abroadIn`) and of the business
-(`businessOf`). A 家 followed by 具, 居, 电, 政, 纺, 私 or 常 begins the business's name and stays. The lead-in is read in
-traditional characters too (我們, 準備, 計劃), and a city whose state has its name (纽约州纽约) leaves no 州 behind. Of the
+(`businessOf`). A 家 followed by 具, 居, 电, 政, 纺, 私 or 常 begins the business's name and stays, and so do 设计, 设备,
+设施 and 办公 after 开 (开设计工作室 opens a design studio, not a 计工作室; the fix's first version read 开设 there, found
+by a probe of 120 kinds before it shipped). The lead-in is read in traditional characters too (我們, 準備, 計劃), and
+a city whose state has its name (纽约州纽约) leaves no 州 behind. Of the
 8,932 lines, 8,436 now name the business as said and none wrongly; the 496 that start none name a place or a business
 no list holds (安大略 alone, 加州安大略, 威尔士加的夫, 家政公司), as before. No place, plan, English line or provinces line
 moved.
@@ -8612,7 +8614,7 @@ moved.
 **Rules.**
 - A word read in Chinese is read with what grammar adds to it (了, 咗, 着, a measure word) and with the other words
   people use for it, in simplified, traditional and Cantonese, from one list every reader shares.
-- A character taken out of a name as grammar is kept where it begins a word of its own: 家 in 家具店.
+- A character taken out of a name as grammar is kept where it begins a word of its own: 家 in 家具店, 设 in 设计工作室.
 
 ## 2026-12-10: 在安大略省多伦多开奶茶店 and 在浙江省杭州开奶茶店 started no account, and a café in 昆士兰州布里斯班 was planned in Lanzhou, China
 
