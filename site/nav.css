@@ -1,0 +1,52 @@
+/* The site's header on every page but the landing (site/nav.js; the founder, 2026-12-09: "make everything a 9.5 like
+   anthropic and openai"). Anthropic's and OpenAI's sites wear one header on every page; Placetta's info pages had a
+   "Back to Home" bar with no way on, and the customer pages a shorter nav in another order. This is the landing's own
+   bar past its hero (site/landing.css, "land13": html.hv #hdr.light): the page's warm off-white under a blur, the
+   wordmark, the links beside it, then the language, Log in and Get my plan, and on phones the same menu. It sits in
+   the page's flow and sticks at the top while you read, so nothing on the page starts under it. */
+.snw{position:sticky;top:0;z-index:50;background:rgba(250,250,249,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);--np:40px}
+@media (max-width:1023px){.snw{--np:32px}}
+@media (max-width:767px){.snw{--np:20px}}
+.snav{box-sizing:border-box;display:flex;align-items:center;gap:36px;max-width:1280px;margin:0 auto;padding:14px max(var(--np),env(safe-area-inset-right,0px)) 14px max(var(--np),env(safe-area-inset-left,0px));padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.snav a{text-decoration:none}
+.snav .logo{display:flex;align-items:center;min-height:36px;color:#0F0E0D;line-height:1}
+.snav .wm{display:inline-flex;align-items:center}
+.snav .wm svg{display:block;width:auto;height:24.3px;fill:currentColor}
+.snav .wm .wm-zh{display:none}
+html[lang^="zh"] .snav .wm .wm-en{display:none}
+html[lang^="zh"] .snav .wm .wm-zh{display:block}
+.snav nav{display:none;gap:28px;align-items:center;margin-right:auto}
+@media (min-width:1024px){.snav nav{display:flex}}
+.snav nav a{font-size:14px;line-height:16px;font-weight:500;letter-spacing:-.28px;color:#0F0E0D}
+.snav nav a:hover{opacity:.72}
+.snav nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.snav .right{display:flex;align-items:center;gap:6px;margin-left:auto}
+.snav .login{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:6px;font-size:14px;line-height:16px;font-weight:500;letter-spacing:-.28px;color:#0F0E0D}
+.snav .login:hover{background:rgba(15,14,13,.05)}
+.snav .cta{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:6px;background:#0F0E0D;color:#fff;font-size:14px;line-height:16px;font-weight:500;letter-spacing:-.28px;white-space:nowrap}
+.snav .cta:hover{background:#2B2926}
+/* the language switch: the page's own (legal.js reads .lt, the customer pages .lang), drawn like the landing's */
+.snav .sl{display:flex;align-items:center;flex:none;gap:0;white-space:nowrap;font-size:13px;line-height:16px;color:#0F0E0D}
+.snav .sl button{border:0;background:none;margin:0;padding:6px 5px;border-radius:6px;font:inherit;font-size:13px;font-weight:400;color:#6D6B65;cursor:pointer}
+.snav .sl button[aria-pressed="true"]{color:#0F0E0D}
+.snav .sl span{padding:0;color:#B5B2AB}
+/* phones: the landing's menu */
+.snav .mnb,.snw .msheet{display:none}
+@media (max-width:1023px){
+  .snav{gap:12px;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px}
+  .snav .sl,.snav .login{display:none}
+  .snav .mnb{display:grid;place-items:center;width:44px;height:44px;flex:none;margin-right:-10px;border:0;border-radius:10px;background:none;color:#0F0E0D;cursor:pointer}
+  .snav .mnb svg{overflow:visible}
+  .snav .mnb path{transition:transform .25s;transform-box:view-box;transform-origin:10px 10px}
+  .snav .mnb[aria-expanded="true"] .mn1{transform:rotate(45deg) translateY(3px)}
+  .snav .mnb[aria-expanded="true"] .mn2{transform:rotate(-45deg) translateY(-3px)}
+  .snw .msheet:not([hidden]){box-sizing:border-box;display:flex;flex-direction:column;gap:16px;padding:4px max(var(--np),env(safe-area-inset-right,0px)) 20px max(var(--np),env(safe-area-inset-left,0px))}
+  .snw .msheet nav{display:flex;flex-direction:column}
+  .snw .msheet nav a{display:flex;align-items:center;min-height:48px;font-size:18px;letter-spacing:-.2px;color:#0F0E0D;text-decoration:none}
+  .snw .msheet .sl{display:flex;gap:8px;color:#0F0E0D}
+  .snw .msheet .sl span{display:none}
+  .snw .msheet .sl button{flex:1;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:6px;font-size:15px;background:#F2F1EF;color:#56534D;cursor:pointer}
+  .snw .msheet .sl button[aria-pressed="true"]{background:#0F0E0D;color:#fff}
+  .snw .msheet>.cta{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:6px;background:#0F0E0D;color:#fff;font-size:16px;font-weight:500;text-decoration:none}
+}
+@media (max-width:359px){.snav .cta{padding:0 10px;font-size:13px}}

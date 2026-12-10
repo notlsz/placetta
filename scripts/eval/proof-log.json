@@ -24568,5 +24568,135 @@
   "method": "webfetch",
   "found": true,
   "note": "curl got 000; read with WebFetch on 2026-12-09"
+ },
+ {
+  "id": "major:us-patent-nonprovisional",
+  "read": "https://www.uspto.gov/patents/basics/apply/provisional-application",
+  "quote": "must file a corresponding nonprovisional application for patent (nonprovisional application) during the 12-month pendency period of the provisional application",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "9108e283bbc3c3eb",
+  "context": "cannot be extended. therefore, an applicant who files a provisional application must file a corresponding nonprovisional application for patent (nonprovisional application) during the 12-month pendency period of the provisional application in order to benefit from the earlier filing of the provisional application. how"
+ },
+ {
+  "id": "major:us-patent-nonprovisional:more1",
+  "read": "https://www.uspto.gov/patents/basics/apply/utility-patent",
+  "quote": "must include a specification, including a description and a claim or claims; drawings, when necessary; an oath or declaration",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "1bad0381754305d1",
+  "context": "riod to submit the missing item(s). a nonprovisional utility patent application must include a specification, including a description and a claim or claims; drawings, when necessary; an oath or declaration; and the prescribed filing, search, and examination fees. patent center accepts"
+ },
+ {
+  "id": "major:us-patent-nonprovisional:more2",
+  "read": "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule",
+  "quote": "Basic filing fee - Utility (paper filing also requires non-electronic filing fee under 1.16(t)) 350.00 140.00 70.00",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "4cea989dcc77cd98",
+  "context": " cfr § description fee small entity fee micro entity fee 1011/2011/3011 1.16(a) basic filing fee - utility (paper filing also requires non-electronic filing fee under 1.16(t)) 350.00 140.00 70.00 4011† 1.16(a) basic filing fee - utility (electronic filing for small entities)"
+ },
+ {
+  "id": "major:us-patent-nonprovisional:more3",
+  "read": "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule",
+  "quote": "Basic filing fee - Utility (electronic filing for small entities) n/a 70.00 n/a",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "4cea989dcc77cd98",
+  "context": "ires non-electronic filing fee under 1.16(t)) 350.00 140.00 70.00 4011† 1.16(a) basic filing fee - utility (electronic filing for small entities) n/a 70.00 n/a 1012/2012/3012 1.16(b) basic filing fee - design 300.00 120.00 60.00 1017/2017/"
+ },
+ {
+  "id": "major:us-patent-nonprovisional:more4",
+  "read": "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule",
+  "quote": "Utility search fee 770.00 308.00 154.00",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "4cea989dcc77cd98",
+  "context": " cfr § description fee small entity fee micro entity fee 1111/2111/3111 1.16(k) utility search fee 770.00 308.00 154.00 1112/2112/3112 1.16(l) design search fee or design cpa search fee 300.00 120.00"
+ },
+ {
+  "id": "major:us-patent-nonprovisional:more5",
+  "read": "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule",
+  "quote": "Utility examination fee 880.00 352.00 176.00",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "4cea989dcc77cd98",
+  "context": " cfr § description fee small entity fee micro entity fee 1311/2311/3311 1.16(o) utility examination fee 880.00 352.00 176.00 1312/2312/3312 1.16(p) design examination fee or design cpa examination fee 700"
+ },
+ {
+  "id": "major:us-patent-nonprovisional:more6",
+  "read": "https://www.uspto.gov/patents/basics/apply/utility-patent",
+  "quote": "The current non-DOCX surcharge is $430, which is reduced to $172 for small entity applicants and $86 for micro entity applicants.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "1bad0381754305d1",
+  "context": "cation must all be filed in docx format in order to avoid a non-docx surcharge. the current non-docx surcharge is $430, which is reduced to $172 for small entity applicants and $86 for micro entity applicants. as set forth at 37 cfr § 1.16(u), this additional fee will be required where th"
+ },
+ {
+  "id": "major:us-design-patent",
+  "read": "https://www.uspto.gov/patents/basics/apply/design-patent",
+  "quote": "The patent law provides for the granting of design patents to whomever invents any new, original and ornamental design for an article of manufacture.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "16c13bf93efbc1fc",
+  "context": "ications and grants patents on inventions when applicants are entitled to them. the patent law provides for the granting of design patents to whomever invents any new, original and ornamental design for an article of manufacture. the laws and rules governing and pertaining to design patents are linked throug"
+ },
+ {
+  "id": "major:us-design-patent:more1",
+  "read": "https://www.uspto.gov/patents/basics/apply/design-patent",
+  "quote": "A design patent application must only include a single claim",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "16c13bf93efbc1fc",
+  "context": "ere used to graphically distinguish the article from the surface ornamentation. a design patent application must only include a single claim ( 37 cfr § 1.153). designs that are independent and distinct must be filed in s"
+ },
+ {
+  "id": "major:us-design-patent:more2",
+  "read": "https://www.uspto.gov/patents/basics/apply/provisional-application",
+  "quote": "Provisional applications for patent may not be filed for design inventions.",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "9108e283bbc3c3eb",
+  "context": "convert the provisional application into a nonprovisional application is filed. provisional applications for patent may not be filed for design inventions. provisional applications are not examined on their merits. provisional applicat"
+ },
+ {
+  "id": "major:us-design-patent:more3",
+  "read": "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule",
+  "quote": "Basic filing fee - Design 300.00 120.00 60.00",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "4cea989dcc77cd98",
+  "context": "ity (electronic filing for small entities) n/a 70.00 n/a 1012/2012/3012 1.16(b) basic filing fee - design 300.00 120.00 60.00 1017/2017/3017 1.16(b) basic filing fee - design cpa 300.00 120.00 60.00 1013/2"
+ },
+ {
+  "id": "major:us-design-patent:more4",
+  "read": "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule",
+  "quote": "Design search fee or Design CPA search fee 300.00 120.00 60.00",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "4cea989dcc77cd98",
+  "context": "111/3111 1.16(k) utility search fee 770.00 308.00 154.00 1112/2112/3112 1.16(l) design search fee or design cpa search fee 300.00 120.00 60.00 1113/2113/3113 1.16(m) plant search fee 485.00 194.00 97.00 1114/2114/3114 1.16"
+ },
+ {
+  "id": "major:us-design-patent:more5",
+  "read": "https://www.uspto.gov/learning-and-resources/fees-and-payment/uspto-fee-schedule",
+  "quote": "Design examination fee or Design CPA examination fee 700.00 280.00 140.00",
+  "checked": "2026-12-09",
+  "method": "curl",
+  "found": true,
+  "sha256": "4cea989dcc77cd98",
+  "context": "311 1.16(o) utility examination fee 880.00 352.00 176.00 1312/2312/3312 1.16(p) design examination fee or design cpa examination fee 700.00 280.00 140.00 1313/2313/3313 1.16(q) plant examination fee 725.00 290.00 145.00 1314/2314/331"
  }
 ]

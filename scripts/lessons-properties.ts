@@ -93,7 +93,7 @@ import { proofCurrent } from "../src/plan/ask";
 import { ASSEMBLY_AT, seatsSaid } from "../src/plan/seats";
 import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { __plansForRecording } from "../src/agent";
-import { MAJOR, MAJOR_SOURCES, majorAnswer } from "../src/licenses";
+import { MAJOR, MAJOR_SOURCES, licenseSteps, majorAnswer } from "../src/licenses";
 import { MAJOR_PLACE } from "../src/licenses/major";
 import { isStat, statRun, statTone } from "../src/statusList";
 
@@ -677,6 +677,20 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const a = majorAnswer(`How do I register a trademark${whereOf(m)}?`, { today }), z = majorAnswer(`注册商标${whereOf(m)}`, { today }), c = majorAnswer(`How do I register a company${whereOf(m)}?`, { today });
       return (!!a && a.license.id === m.id && a.sources.every(s => countryOfQuote.get(s.quote) === m.country) && !/company (registration|incorporation)/i.test(a.text.en.split("\n")[0])
         && !!z && z.license.id === m.id && (!c || !c.license.id.endsWith("-trademark"))) || m.id; });
+    // 2026-12-09: a patent question was answered "I prepare the application from your business facts" (the library's line
+    // for every licence) and given the job "Prepare the application", and a design patent question got the provisional,
+    // which a design can't use. A patent's answer and its job say the inventor or a registered practitioner writes and
+    // files it (35 U.S.C. 33); a design question gets the design entry.
+    forEvery("patents: no answer or job says Odelia prepares a patent application, and a design never gets the provisional",
+      ["How do I file a patent for my tea cup?", "Do I need a patent?", "Can you file a patent for us?", "Do I need a nonprovisional patent application?", "我想申请专利", "我想給我的茶杯申請專利",
+       "Can you file a design patent for our bottle?", "外观设计专利怎么申请", "外觀設計專利要多少錢"], q => {
+        const a = majorAnswer(q, { today });
+        if (!a) return `${q}: no answer`;
+        const design = /design|外观|外觀/i.test(q), jobs = [a.license, ...MAJOR.filter(m => m.id.includes("patent"))].map(licenseSteps);
+        const prepares = /\bI prepare the application\b|prepares? (?:the|your|a) patent application|Placetta (?:prepares|files)/i.test(a.text.en) || /根据您的企业资料准备申请/.test(a.text.zh)
+          || jobs.some(j => j.steps.some(x => /^Prepare the application/.test(x)));
+        return (!prepares && /I don't (?:draw, )?write or file patent applications/.test(a.text.en) && /我不(?:绘制、不)?撰写/.test(a.text.zh)
+          && (!design || (a.license.id === "us-design-patent" && !/provisional application: it needs no formal claims/.test(a.text.en)))) || `${q}: ${a.license.id}`; });
     forEvery("major license: New Mexico is a US state, Mexico is a country not held", ["Do I need a money transmitter license"], q =>
       (majorAnswer(`${q} in New Mexico?`, { today })?.license.country === "US" && majorAnswer(`${q} in Mexico?`, { today }) === null) || q);
     // Dec 2: Zhejiang's portals could not be read from anywhere; a Hangzhou question got the national rules as if they
