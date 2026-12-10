@@ -2470,6 +2470,38 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("food plants abroad: a furniture factory, an auto parts or clothing wholesaler and a dog biscuit plant handle no food", NOT_FOOD, w => (!dealsInFood(w, segmentOf(w)) && !kindOf(w).food) || `${w}: ${segmentOf(w)}, ${kindOf(w).activity}`);
 }
 
+// 2026-12-10 (bug hunt): the food test read English, Chinese, Spanish, French, Italian, German and a few Japanese and
+// Korean words. A padaria in Newark, a nhà hàng in Houston, a restoran in Jakarta, a ravintola, a ресторан, a مطعم, a ढाबा,
+// a ร้านอาหาร, a パン屋 or a 커피숍 got no food step (17 of 128 such words were food places, 57 of 384 plans had a food
+// step), and an English "bake shop" or "bakehouse" none either. A pâtisserie, a taquería, a ristorante, a Bäckerei, a
+// 레스토랑 or a カフェ got the steps but went on its forms as a retail store (2 of 128 had a food kind), with no chip.
+{
+  const WORDS: [string, string][] = [
+    ["Bake shop", "bakery"], ["Bakehouse", "bakery"], ["Pâtisserie", "bakery"], ["Taquería", "restaurant"], ["Pizzería", "restaurant"], ["Heladería", "dessert"],
+    ["Ristorante italiano", "restaurant"], ["Bäckerei", "bakery"], ["레스토랑", "restaurant"], ["빵집", "bakery"], ["카페", "coffee"], ["レストラン", "restaurant"], ["カフェ", "coffee"],
+    ["Padaria", "bakery"], ["Lanchonete", "restaurant"], ["Pizzaria", "restaurant"], ["Churrascaria", "restaurant"], ["Sorveteria", "dessert"], ["Boteco", "bar"],
+    ["Lonchería", "restaurant"], ["Marisquería", "restaurant"], ["Juguería", "dessert"], ["Repostería", "bakery"], ["Traiteur", "restaurant"], ["Salon de thé", "tea"],
+    ["Panetteria", "bakery"], ["Pasticceria", "bakery"], ["Rosticceria", "restaurant"], ["Konditorei", "bakery"], ["Imbiss", "restaurant"], ["Gaststätte", "restaurant"],
+    ["Kneipe", "bar"], ["Eisdiele", "dessert"], ["Kaffeehaus", "coffee"], ["Bakkerij", "bakery"], ["Snackbar", "restaurant"], ["IJssalon", "dessert"], ["Kroeg", "bar"],
+    ["Restaurang", "restaurant"], ["Bageri", "bakery"], ["Kafé", "coffee"], ["Gatekjøkken", "restaurant"], ["Ravintola", "restaurant"], ["Kahvila", "coffee"], ["Leipomo", "bakery"],
+    ["Restoran", "restaurant"], ["Lokanta", "restaurant"], ["Fırın", "bakery"], ["Kebapçı", "restaurant"], ["Meyhane", "bar"], ["Çay ocağı", "tea"],
+    ["Rumah makan", "restaurant"], ["Warung makan", "restaurant"], ["Kedai kopi", "coffee"], ["Toko roti", "bakery"], ["Karinderya", "restaurant"], ["Panaderya", "bakery"],
+    ["Nhà hàng", "restaurant"], ["Quán ăn", "restaurant"], ["Quán cà phê", "coffee"], ["Tiệm bánh", "bakery"], ["Trà sữa", "tea"], ["Quán nhậu", "bar"],
+    ["Mgahawa", "restaurant"], ["Gidan abinci", "restaurant"], ["ምግብ ቤት", "restaurant"], ["Ресторан", "restaurant"], ["Кафе", "coffee"], ["Пекарня", "bakery"], ["Бар", "bar"],
+    ["مطعم", "restaurant"], ["مقهى", "coffee"], ["مخبز", "bakery"], ["रेस्टोरेंट", "restaurant"], ["ढाबा", "restaurant"], ["বেকারি", "bakery"], ["உணவகம்", "restaurant"],
+    ["ร้านอาหาร", "restaurant"], ["ร้านกาแฟ", "coffee"], ["パン屋", "bakery"], ["焼肉店", "restaurant"], ["커피숍", "coffee"], ["제과점", "bakery"], ["술집", "bar"]];
+  // what only shares a word with them: a grocery stall, a phone credit stall, a university department, a barbershop
+  const NOT_FOOD = ["Toko kelontong", "Warung pulsa", "Warung kelontong", "Kedai runcit", "Кафедра физики", "Барбершоп", "Firing range", "Bakery equipment repair", "Bar exam prep"];
+  const foodStep = (w: string) => previewPlan(w, "Houston, TX").apps.some(a => { const f = FORMS.find(x => x.id === a.official); return !!f && f.level !== "federal" && f.segments.includes("restaurant") && !f.segments.includes("retail"); });
+  forEvery("food words: a restaurant, café, tea house, bakery, sweet shop or bar named in any language Placetta speaks gets Houston's food steps, its own kind on the forms and the first screen's food chip", WORDS, ([w, key]) => {
+    const k = kindOf(w), wrong = [segmentOf(w) !== "restaurant" && segmentOf(w), k.key !== key && `kind ${k.key}`, !k.naics && "no NAICS code", !readLine(w).sell && "no chip", !foodStep(w) && "no food step in Houston",
+      (key === "bar") !== sellsAlcohol(w) && `alcohol ${sellsAlcohol(w)}`].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  forEvery("food words: a grocery stall, a phone credit stall, a university department, a barbershop or a firing range is no food place in any language", NOT_FOOD, w =>
+    (segmentOf(w) !== "restaurant" && !kindOf(w).food && !sellsAlcohol(w)) || `${w}: ${segmentOf(w)}, ${kindOf(w).key}, alcohol ${sellsAlcohol(w)}`);
+}
+
 // 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432
 // such plans across 18 cities). Texas, California, New York, Illinois, Florida and Washington now name theirs, read from
 // each state's own page; every other state gets a row that says who to ask. A maker, a wholesaler, a school or a

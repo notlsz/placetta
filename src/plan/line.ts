@@ -7,7 +7,7 @@
 import { simp } from "../zhFold";
 import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
-import { BAR_NOT_PLACE, DISH_BAR, EATS, POURS, SERVICE_BAR, SOFT_BAR, SWEETS, segmentOf } from "../forms/registry";
+import { BAR_NOT_PLACE, DISH_BAR, EATS, POURS, SERVICE_BAR, SOFT_BAR, SWEETS, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { cityAlias, cityAliasAt, cityAliasIn, countryNamed, isCountryName } from "../geo/allCountries";
 
@@ -109,7 +109,8 @@ export const KINDS: [RegExp, string][] = [
   [/packaged food|food (import|brand|distribut)|snack (import|brand)|import(s|ing|er|ers)? (food|snacks)|预包装|食品进口|进口食品|零食进口/i, "Packaged food importer"],
   // a store for a cook's or a bartender's tools sells them: "BBQ grill shop", "pizza oven store", "bar supply store" (until Dec 9 a restaurant)
   [/kitchen ?wares?|cookware|\b(kitchen|restaurant) (supply|supplies|equipment)\b|\b(grills?|smokers?|ovens?|kettles?|griddles?) (stores?|shops?|supply|supplies|dealers?|showrooms?|retailers?|outlets?)\b|pizza ovens?|tea ?kettles?|\bbar ?(supply|supplies|equipment|tools|ware)\b|厨具|厨房用品/i, "Retail"],
-  [/milk ?tea|bubble tea|boba|tea ?(shop|house|room)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆/i, "Milk tea"], [/coffee|caf[eé]|咖啡/i, "Coffee"],
+  // and the tea houses and cafés named in the other languages Placetta speaks (WORLD_TEAS, WORLD_CAFES, src/forms/registry.ts)
+  [new RegExp(`milk ?tea|bubble tea|boba|tea ?(shop|house|room)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆|${WORLD_TEAS}`, "i"), "Milk tea"], [new RegExp(`coffee|caf[eé]|咖啡|${WORLD_CAFES}`, "i"), "Coffee"],
   // and the sweets a frozen yogurt shop, a paletería, a pie shop or a creamery is named for (SWEETS, src/forms/registry.ts)
   [new RegExp(`bakery|bake|dessert|(?<!pan)cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋|${SWEETS.source}`, "i"), "Bakery and desserts"],
   [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [/grocery|supermarket|market|超市|生鲜/i, "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
@@ -284,7 +285,9 @@ export function readLine(line: string): { place: string; sell: string; open: boo
   // a food chip only for a place the plan reads as food (segmentOf): "restaurant consulting", "nail bar", "coffee table
   // store" and "pizza delivery app developer" name a food word in another trade (until Dec 9 some got the Restaurant chip)
   const food = segmentOf(line) === "restaurant";
-  const sell = KINDS.find(([re, k]) => re.test(simp(line)) && (food || !FOOD_CHIPS.has(k)))?.[1] ?? "";
+  // read with accents off too, as the plan reads it (segmentOf): until 2026-12-10 a "Taquería" or a "Pizzería" got no chip
+  const words = simp(line), flat = unaccent(words);
+  const sell = KINDS.find(([re, k]) => (re.test(words) || re.test(flat)) && (food || !FOOD_CHIPS.has(k)))?.[1] ?? "";
   return { place, sell, open: /already open|we'?re open|已开业|已经开业|已营业/i.test(line), ...(said ? { said } : {}), ...(placeZh ? { placeZh } : {}) };
 }
 

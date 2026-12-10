@@ -346,6 +346,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a food place named in any language Placetta speaks gets the food steps, its kind and its chip
+
+Run for 128 food places named in 25 of the languages Placetta speaks (restaurants, cafés, tea houses, bakeries, sweet
+shops, bars), at Houston, Newark and Jakarta: 17 read as food, 2 went on the forms with a food kind, 4 showed the
+first screen's food chip, and 57 of 384 plans had a food step. A padaria, a nhà hàng, a restoran, a ravintola, a
+ресторан, a مطعم, a パン屋 and an English "bake shop" got no health permit or food handler step. Now one list per kind
+of food place (src/forms/registry.ts) feeds the plan, the form's kind and the chip, which read the line with accents
+off too. Measured: 128 of 128 read as food, with a food kind, a chip and a food step in 384 of 384 plans; bakeries go
+on the forms as 311811, cafés, tea houses and sweet shops as 722515, eateries as 722511, bars as 722410 and sell
+alcohol. 30 lines that only share a word (a warung pulsa, a кафедра, a barbershop, a firing range) are unchanged, and
+the 744 kinds of business at six US cities (4,464 plans) are identical. Tested: the 18 suites, `test:lessons` (392
+properties, two new; 83 of the 84 words fail before the fix), the prevention cases (22) and the jurisdiction sweep
+(483 places, 5,313 plans). Noted, not fixed: a carnicería and a tortillería still go on the forms as a retail store,
+喫茶店 as a tea house, and "Consultoría para restaurantes" reads as food (the not-a-food-place words are English only).
+
 ### 2026-12-10: a capital abroad named alone is planned in its country: "Reykjavik", "Ulaanbaatar" and "Bamako" aren't the US
 
 Run for the capitals and big cities of every country the reader knows by name, without the country: 117 of the 215

@@ -8368,6 +8368,33 @@ countries, a city it reads alone or the capital that waits and why.
   country is added, its capital and biggest cities come with it.
 - A Chinese city name that holds its country's name plus a suffix (危地马拉城) is left out: the reader strips the
   country and keeps the suffix (城) as the city.
+## 2026-12-10: a padaria, a nhà hàng, a restoran and a パン屋 got no food step, and an English "bake shop" none either
+
+**What happened.** Placetta speaks 35 languages, and the food test read about eight of them. A padaria in Newark, a
+nhà hàng in Houston, a restoran in Jakarta, a ravintola, a ресторан, a مطعم, a ढाबा, a ร้านอาหาร, a パン屋 or a 커피숍
+got no health permit, plan review or food handler step: of 128 food places named in 25 languages, 17 read as food, and
+57 of 384 plans (Houston, Newark, Jakarta) had a food step. An English "bake shop" or "bakehouse" had none either. A
+pâtisserie, a taquería, a ristorante, a Bäckerei, a 레스토랑 or a カフェ got the steps but went on its forms as a retail
+store with no NAICS code (2 of 128 had a food kind), and the first screen showed no food chip (4 of 128).
+
+**Why.** Each food fix added the words of the language someone had just tried, in one place. The plan reads accents
+off (`segmentOf`), but the form's kind (`kindOf`) and the first screen's chip (`readLine`) read the line as typed, so a
+word written with its accent matched one reader and not the others; and the cafés and tea houses had words for the
+kind but none for the plan.
+
+**The fix.** One list per kind of food place, in the languages Placetta speaks (`WORLD_BAKES`, `WORLD_SWEETS`,
+`WORLD_CAFES`, `WORLD_TEAS`, `WORLD_EATS`, `WORLD_POURS`, src/forms/registry.ts), feeds the plan, the form's kind and
+the chip alike, and the kind and the chip read the line with its accents off too. Words that are also something else
+stay out or are guarded: a warung kelontong is a grocery stall, a кафедра a university department, "fonda" a name,
+そば also "near", パン part of フライパン; Turkish and Russian words end where the word ends, not at `\b`, which those
+scripts don't have.
+
+**Rules.**
+- A word for a kind of business goes in one list that every reader of that kind uses (the plan, the form's kind, the
+  first screen), never into one reader alone.
+- Every reader of a business line reads it with accents off as well as as typed.
+- A food word in another language is checked against what else it means in that language before it goes in.
+
 ## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
 
 **What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,
