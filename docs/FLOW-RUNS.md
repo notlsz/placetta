@@ -196,6 +196,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Renewal rules that can't be dated from the approval (San José's business tax, Irvine's business license, a Texas
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
+- Odelia's server function has 43 KB left under its 4.6 MB line (2026-12-09, after the patent row moved out of
+  `src/forms/registry.ts` and Europe's table packed). Move registry.ts's remaining 59 rows, a block a run, to data files that pack (import only
+  ../bi, on MUST_PACK in scripts/build-agent.mjs), measuring agent-run with `node scripts/function-size.mjs deno`
+  each time; `test:lessons` holds the count from rising.
 - What the server says in the 32 other languages (2026-12-09): the catalog no longer reads the server-only modules
   (docs/LESSONS.md), so the 147 fixed lines Odelia's server sends (an approval's wording, a playbook's note, a run's
   status) are shown in English there. Translate them on the server, where they are written, before they are sent,
@@ -261,7 +265,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   of them from the filing playbooks: what Odelia says and shows, none of her instructions, no tool, model or secret.
   CI had passed because its build doesn't write the catalog. The catalog now leaves those modules out and
   `test:leak` builds and checks it itself (a third lesson). Those 147 lines stay in English in the 32 other
+  languages until the server translates what it says itself (open work). Then CI: main had been red since 22:21
+  UTC, before this run's pushes, on the functions job (agent-run 171 bytes over its deploy line, from the provisional
+  patent row written in registry.ts), so nothing had deployed, the catalog fix included. The row moved to
+  src/forms/more-us.ts, which packs (with Europe's table packed by another push, 43 KB under the line now), with a
+  property that counts registry.ts's rows (a fourth lesson). Last, main went red again at 00:20 UTC on a
+  property new that evening, "services: a long line is read in under a second": 1,006 ms in CI for 200,000 Chinese
+  characters (0.18 s alone; each pattern's first pass over such text is slow late in a long process). The kind is now
+  read from a line's first 2,000 characters, with a property for the time and the answer (a fifth lesson). No widening:
+  the first run did today's.
   languages until the server translates what it says itself (open work). No widening: the first run did today's.
+- 2026-12-09, night: the walk failed at 2ff7810f5, the six starts on Home (licenses, permits, trademarks, patents, EIN
+  and ITIN). `test:abroad`: 38 of 38 sign-ups abroad showed "EIN" on Home, the new start offered to every business; the
+  trademark, patent, EIN and ITIN starts now go only to a business with a place in the US (`usBusiness`, src/start.ts),
+  and the walk passes 38 of 38. `test:qa:sample`: /locale.js answered 404 on every Chinese flow, since the 35 languages
+  load it on every page and the walk's sample server didn't serve it; it now serves locale.js and i18n/ as
+  vite.config.ts does, and the Home and Settings flows have 0 findings (the "Never rule" step that failed once at 390 in
+  Chinese passed on the re-walk). docs/LESSONS.md, 2026-12-09, "the six's first night".
 - 2026-12-09, round 3 of the founder's UX pass (afternoon, ET): Odelia checked end to end. `test:bot` (25,069 checks),
   `test:turn`, `test:agent` (3,299), `test:crash` (every screen, the holidays too) and `test:lessons` passed; production
   answered all 2,819 requests of the last 24 hours with 1xx or 2xx, and the functions logged only pdf-lib's XFA notice

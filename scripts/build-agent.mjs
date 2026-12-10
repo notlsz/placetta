@@ -115,7 +115,10 @@ async function packTs(path) {
     loader: "js", resolveDir: path.replace(/[^/\\]+$/, ""),
   };
 }
-const build = (o) => esbuild({ ...o, plugins: [...(o.plugins ?? []), packedJson, tsData] });
+// Written as UTF-8, not escaped: esbuild's default writes every character outside ASCII as \uXXXX, six bytes for a Chinese
+// character UTF-8 writes in three. Deno reads its source as UTF-8, and Supabase counts bytes (Dec 9: agent-run stood 172
+// bytes over its 4.6 MB line with 86,486 such escapes in agent.js, about 260 KB of it).
+const build = (o) => esbuild({ charset: "utf8", ...o, plugins: [...(o.plugins ?? []), packedJson, tsData] });
 // Odelia's server copy doesn't carry them: agent-run fetches them from the site (/app/forms/irs-fss4.pdf and
 // cbp-5106.pdf, copies in public/forms) like every other agency PDF, which keeps the function under Supabase's 5 MB.
 const fetchedPdf = {

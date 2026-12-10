@@ -7995,6 +7995,29 @@ under the six teas (it now takes its row, centered), and Activity's fourth filte
 
 **Rule.** Adding to a row of items is a layout change: run `fit-check --align` at 375, 768 and 1280 before it ships.
 
+## 2026-12-09: one form row in registry.ts put Odelia's server function 171 bytes over its line, and main stayed red for three hours
+
+**What happened.** "Licenses, permits, trademarks, patents, EIN and ITIN, each started from Home" added the
+provisional patent application as a row in `src/forms/registry.ts`. CI's functions job measured agent-run at
+4,823,621 bytes, 171 over its 4.6 MB line, and failed. The push stayed on main; every deploy after it was skipped,
+this run's fix for the public language catalog among them, until the fixing task read the failed job.
+
+**Why.** `registry.ts` is built as code, so a row there goes into the server copy at full length with its Chinese
+escaped. The rule that a new table starts in a file that packs was written twice the same day, and its only check was
+the size test, which needs deno and so ran only in CI, after the push. And a red CI on main was left: the push was
+not watched to its end.
+
+**The fix.** The row moved, unchanged, to `src/forms/more-us.ts`, which packs: 2,986 bytes less. Another change the
+same evening packed Europe's form table, and together agent-run is 43 KB under its line. registry.ts's 59 rows can
+move the same way when the room is needed (open work in docs/FLOW-RUNS.md).
+
+**The guard.** `test:lessons` "size: no new form is written in registry.ts, which is built as code; a new row goes in
+a file that packs" counts the rows there; the count only falls.
+
+**Rules.**
+- A new form is never written in `src/forms/registry.ts`.
+- Whoever pushes to main watches that commit's CI to its end, and fixes or reverts on red; a red main blocks every
+  deploy behind it, a security fix included.
 ## 2026-12-09: "Toronto, ON, CA" was planned in California, "Berlin, BE, DE" in Delaware and "Mumbai, IN" in Indiana
 
 **What happened.** 197366b5 taught the place reader that "Toronto, CA" is Canada: a city abroad named right before its
@@ -8026,3 +8049,75 @@ written when they were the same.
   (instant: false); the first line is timed on its own, and must show before the model's first word with the same
   answer at the end.
 - The first line says what Odelia is starting. It never says a filing, payment, booking or message is done.
+## 2026-12-09: a 200,000-character Chinese line took a second to read, and main went red on its own new property
+
+**What happened.** "services: a long line is read in under a second" (`test:lessons`, new that evening) failed CI on
+main at 1,006 ms for `"律师"` written 100,000 times, after passing its pull request. The fixing task's machine gave
+998 to 1,027 ms, every time. Deploys behind it were skipped.
+
+**Why.** `kindOf` runs a line through some hundreds of patterns (the food words, the trades, every kind), each over the
+whole line. Alone the call takes 0.18 s. Inside the suite, after those patterns have run on thousands of Latin lines,
+their first pass over two-byte text is five times slower (profiled: `readFoodTrade` 292 ms, `servesFood` 267 ms, the
+kinds 209 ms; the second call 388 ms). The time grew with the line, so the property's second was a matter of which
+machine ran it.
+
+**The fix.** `kindOf` reads a line's first 2,000 characters (`KIND_READS`, src/plan/prefill.ts): what kind of business
+it is is in its first words. The same call now takes a few milliseconds whatever the length.
+
+**The guard.** `test:lessons` "services: a long line is read from its first 2,000 characters, in a tenth of the
+property's second, and is the kind its first words say", beside the property that failed, which is unchanged.
+
+**Rule.** A reader of what a person typed bounds how much it reads; a time limit on an unbounded reader measures the
+machine. A property with a clock is run several times, on the slowest machine there is, before it is pushed.
+## 2026-12-09: the six's first night: "EIN" on a Macau shop's Home, and the sample walk without /locale.js
+
+**What happened.** The nightly flow walk at 2ff7810f5 failed twice over. `test:abroad` found "EIN" on Home for all 38
+sign-ups abroad (Macau, Shenzhen, Shanghai, Wuhan, Reykjavik, Seoul): the new EIN start, offered to every business, with
+the trademark, patent and ITIN starts beside it, all four US filings. And `test:qa:sample` counted a 404 for /locale.js
+on every Chinese flow: the 35 languages (05943d382) load /locale.js on every page, and the walk's sample server (round
+3's `--serve-sample`) linked only the fonts, hant.js and vendor/.
+
+**Why.** Neither walk is in `npm run test:ci-local`: they run at night, so the push's 62 suites passed. The starts were
+built and checked on the sample, a US tea shop; no Home abroad was opened. The sample server listed by hand what
+production serves beside the app, and the list went stale the day another change added a file to it.
+
+**The guards.** `usBusiness` (src/start.ts): the trademark, patent, EIN and ITIN starts are offered only to a business
+with a place in the US, or with none on record; `npm run test:start` "a business whose every place is abroad isn't:
+Macau, Shenzhen, Reykjavik, Shanghai and Wuhan"; `npm run test:abroad`, 38 of 38. The walk's sample server links
+locale.js and i18n/ as vite.config.ts serves them; the sample walk's Home and Settings flows have 0 findings.
+
+**Rules.**
+- A change to Home, Licenses or anything every workspace shows runs `npm run test:abroad` before the push: it isn't in
+  CI.
+- A start, a step or a line that is one country's filing is offered by that country's rule, never to everyone.
+
+## 2026-12-09: the six put agent-run 172 bytes over its line, the day's fourth time, and push.sh still didn't measure it
+
+**What happened.** 2ff7810f5 (licenses, permits, trademarks, patents, EIN and ITIN, each started from Home) passed
+push.sh's 62 suites and failed CI's functions job: `scripts/function-size.mjs` measured agent-run at 4.60 MB, 172 bytes
+over its 4.6 MB line. Main stayed red through the next push, until another session packed Europe's forms (bb6a4d3f6)
+and brought agent-run 40 KB under. The deploy itself went through (Supabase refuses at 5 MB).
+
+**Why.** Three lessons the same day said to measure agent-run (`npm run build:agent`, `node scripts/function-size.mjs`)
+before a push that adds what Odelia's server reads. I measured 4.59 MB before rebasing onto main's 35 languages, not after:
+push.sh rebases, and what lands on main is the rebased tree. Nothing in push.sh measured it, because CI's functions job
+has no `npm run test:*` step, and those steps are all `test:ci-local` read. Under it, the server copy wrote every
+character outside ASCII as `\uXXXX`: 86,486 of them in agent.js, about 260 KB, six bytes for each Chinese character
+UTF-8 writes in three.
+
+**The fix.**
+- `scripts/build-agent.mjs` writes the five server bundles as UTF-8 (esbuild's `charset: "utf8"`). The code is the same:
+  with every escape decoded, the old and new agent.js are identical, character for character. On main with Europe's
+  forms packed, agent-run is 4.56 MB escaped and 4.33 MB as UTF-8: 284 KB of room instead of 40. Chat-events, mcp,
+  monitor and odelia-mail are each 0.15 to 0.17 MB smaller. The 845 function tests pass and every function type-checks.
+- `npm run test:ci-local`, which push.sh runs, now runs CI's functions job before the suites: build:agent,
+  function-size, deno check on every function, deno test. Where deno isn't installed it says it skipped them. On the
+  tree that failed it fails on agent-run's line; with the fix it passes in 41 seconds.
+- The first push of this fix failed on two timing checks (test:human's 270-second token, and test:lessons' "a long line
+  is read in under a second"): the machine had come back from a restart with 2 CPUs, and four suites at once put its
+  load at 9.8. Both passed alone. `test:ci-local` now runs as many suites at once as there are CPUs, up to four.
+
+**Rules.**
+- A check CI runs that `test:ci-local` doesn't is a gap to close in ci-local, not a rule to remember: three written
+  rules didn't stop the fourth time.
+- Measure the tree that will be pushed, after the rebase, not the one before it.
