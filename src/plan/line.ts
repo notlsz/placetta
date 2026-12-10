@@ -113,7 +113,7 @@ export const KINDS: [RegExp, string][] = [
   [new RegExp(`milk ?tea|bubble tea|boba|tea ?(shop|house|room)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆|${WORLD_TEAS}`, "i"), "Milk tea"], [new RegExp(`coffee|caf[eé]|咖啡|${WORLD_CAFES}`, "i"), "Coffee"],
   // and the sweets a frozen yogurt shop, a paletería, a pie shop or a creamery is named for (SWEETS, src/forms/registry.ts)
   [new RegExp(`bakery|bake|dessert|(?<!pan)cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋|${SWEETS.source}`, "i"), "Bakery and desserts"],
-  [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [/grocery|supermarket|market|超市|生鲜/i, "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
+  [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [/grocery|groceries|supermarket|(?<!\b(?:flea|stock|art|antique|craft|swap|black|capital|job|housing|financial|crypto) )\b(?:mini|hyper)?markets?\b(?! (?:research|analysis|analytics|data|maker|making|cap)\b)|超市|生鲜/i, "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
   [/warehouse|3pl|fulfil|仓库|物流/i, "Warehouse or 3PL"], [/retail|boutique|store|shop|零售|门店|商店/i, "Retail"]];
 
 /** The chips for a place that serves food: given only where the plan reads the line as one (readLine). */

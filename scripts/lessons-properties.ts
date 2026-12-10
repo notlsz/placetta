@@ -2540,6 +2540,42 @@ forEvery("documents: an employer registration is about staff, the employer ident
     (segmentOf(w) !== "restaurant" && !kindOf(w).food && !sellsAlcohol(w)) || `${w}: ${segmentOf(w)}, ${kindOf(w).key}, alcohol ${sellsAlcohol(w)}`);
 }
 
+// 2026-12-10 (bug hunt): the test for a business that only works for food places (a consultant, a software maker, an
+// equipment seller, a cleaner, a bookkeeper) read English, Chinese and a few Spanish and French words. A "Consulente per
+// ristoranti", "Equipos para panadería", "Restaurantsoftware", "Konsultan restoran", "Tư vấn nhà hàng", 飲食店コンサルティング
+// or 식당 컨설팅 got a restaurant's health permit, plan review and food handler steps in Houston (16 of 46 such lines). The
+// first screen's Grocery chip read "market" inside any word, so a marketing agency and a market research firm showed it.
+{
+  const SERVES_FOOD = [
+    "Consultoría para restaurantes", "Consultoria para restaurantes", "Consultoria de restaurantes", "Consultoria para padarias",
+    "Asesoría gastronómica", "Conseil en restauration", "Conseil pour restaurants", "Consulente per ristoranti", "Restaurantberatung",
+    "Gastronomieberatung", "Beratung für Cafés", "Software para restaurantes", "Software de gestión para restaurantes", "Logiciel pour restaurants",
+    "Marketing para restaurantes", "Marketing digital para cafeterías", "Agencia de marketing para restaurantes",
+    "Fotografía de comida para restaurantes", "Contabilidad para restaurantes", "Limpieza de restaurantes", "Limpieza de cocinas industriales",
+    "Reparación de equipos de panadería", "Equipos para panadería", "Maquinaria para panaderías", "Venta de equipo para restaurantes",
+    "Diseño de interiores para cafeterías", "Nettoyage de restaurants", "Entretien de cuisines professionnelles", "Reinigung für Restaurants",
+    "Bäckereimaschinen", "Restaurantsoftware", "Konsultan restoran", "Jasa konsultan kafe", "Tư vấn nhà hàng", "Phần mềm quản lý nhà hàng",
+    "飲食店コンサルティング", "レストラン向けソフトウェア", "飲食店専門の会計事務所", "식당 컨설팅", "음식점 마케팅 대행", "餐厅咨询", "餐饮管理软件", "餐廳顧問", "Restaurant consulting", "Restaurant software",
+    "Bakery equipment repair"];
+  // food places whose words look like those: a restaurant named for its owner Tú Vân, a yogurt shop (sữa chua), a team's
+  // bar, a robot café, a 수리취떡 rice cake shop
+  const STILL_FOOD = ["Quán ăn Tú Vân", "Phở Tú Vân", "Tú Vân Restaurant", "Tiệm sữa chua", "Quán sữa chua", "Bar del equipo", "机器人餐厅", "機器人咖啡", "수리취떡집"];
+  const GROCERY = ["Supermarket", "Minimarket", "Mini market", "Hypermarket", "Farmers market stall", "Fish market", "Grocery store", "超市"];
+  const NOT_GROCERY = ["Marketing agency", "Digital marketing agency", "Restaurant marketing agency", "Marketing firm in Houston", "Market research firm", "Flea market booth",
+    "Stock market newsletter", "Online marketplace", "Art market booth"];
+  const foodStep = (w: string) => previewPlan(w, "Houston, TX").apps.some(a => { const f = FORMS.find(x => x.id === a.official); return !!f && f.level !== "federal" && f.segments.includes("restaurant") && !f.segments.includes("retail"); });
+  const foodChip = (w: string) => ["Restaurant", "Coffee", "Milk tea", "Bakery and desserts"].includes(readLine(w).sell);
+  forEvery("food words: a consultant, software maker, equipment seller, cleaner or bookkeeper for food places, named in any language Placetta speaks, gets no food steps, no food kind and no food chip", SERVES_FOOD, w => {
+    const wrong = [segmentOf(w) === "restaurant" && "restaurant segment", kindOf(w).food && `kind ${kindOf(w).key}`, foodChip(w) && `chip ${readLine(w).sell}`, foodStep(w) && "a food step in Houston"].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  forEvery("food words: a restaurant named Tú Vân, a yogurt shop, a team's bar, a robot café and a rice cake shop stay food places with food steps", STILL_FOOD, w =>
+    (segmentOf(w) === "restaurant" && foodStep(w)) || `${w}: ${segmentOf(w)}, food step ${foodStep(w)}`);
+  forEvery("first screen: a grocery, a supermarket or a food market shows the Grocery chip", GROCERY, w => readLine(w).sell === "Grocery" || `${w}: ${readLine(w).sell || "no chip"}`);
+  forEvery("first screen: a marketing agency, a market research firm, a flea or art market booth, a stock market newsletter or an online marketplace shows no Grocery chip", NOT_GROCERY, w =>
+    readLine(w).sell !== "Grocery" || `${w}: Grocery`);
+}
+
 // 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432
 // such plans across 18 cities). Texas, California, New York, Illinois, Florida and Washington now name theirs, read from
 // each state's own page; every other state gets a row that says who to ask. A maker, a wholesaler, a school or a

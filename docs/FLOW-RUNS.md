@@ -346,6 +346,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a consultant, software maker or equipment seller for food places gets no food steps in any language
+
+Run for 46 businesses that only work for food places (consulting, software, marketing, equipment, cleaning,
+accounting, interior design), named in 11 of the languages Placetta speaks, at Houston: 16 got a restaurant's health
+permit, plan review and food handler steps ("Consulente per ristoranti", "Equipos para panadería", "Restaurantsoftware",
+"Konsultan restoran", "Tư vấn nhà hàng", 飲食店コンサルティング, 식당 컨설팅 and nine more). Now the words that say a business
+isn't a food place are read in those languages too (`WORLD_NOT_FOOD`, src/forms/registry.ts), and the first screen's
+Grocery chip reads "market" as a whole word, so a marketing agency or a market research firm no longer shows it
+(src/plan/line.ts). Measured: 0 of the 46 read as food; nine food places whose words look like those (a restaurant
+named Tú Vân, a yogurt shop, a team's bar, a robot café) stay food, and a sữa chua shop, which wasn't, now is; the 128
+food words of the entry below still read as food. The 744 kinds of business at six US cities (4,464 plans) and at nine
+places four ways (26,784 lines) are identical except "Marketing agency", which loses the Grocery chip. Tested: the 18
+suites, `test:lessons` (four new properties; three fail before the fix), the prevention cases (22) and the jurisdiction
+sweep (483 places, 5,313 plans).
+
 ### 2026-12-10: a first line in another language starts an account where it says
 
 Run for 48 first lines written in 16 of the languages Placetta speaks, and 52 more beside them: 16 of the 48 read,
@@ -372,7 +387,8 @@ alcohol. 30 lines that only share a word (a warung pulsa, a кафедра, a ba
 the 744 kinds of business at six US cities (4,464 plans) are identical. Tested: the 18 suites, `test:lessons` (392
 properties, two new; 83 of the 84 words fail before the fix), the prevention cases (22) and the jurisdiction sweep
 (483 places, 5,313 plans). Noted, not fixed: a carnicería and a tortillería still go on the forms as a retail store,
-喫茶店 as a tea house, and "Consultoría para restaurantes" reads as food (the not-a-food-place words are English only).
+喫茶店 as a tea house, and "Consulente per ristoranti" and "Equipos para panadería" read as food (fixed in the entry
+above; this line first named "Consultoría para restaurantes", which was never run and doesn't).
 
 ### 2026-12-10: a capital abroad named alone is planned in its country: "Reykjavik", "Ulaanbaatar" and "Bamako" aren't the US
 

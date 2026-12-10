@@ -8421,6 +8421,35 @@ scripts don't have.
 - Every reader of a business line reads it with accents off as well as as typed.
 - A food word in another language is checked against what else it means in that language before it goes in.
 
+## 2026-12-10: a "Consulente per ristoranti", "Equipos para panadería" and 식당 컨설팅 got a restaurant's health permit
+
+**What happened.** A business that only works for food places (a consultant, a software maker, an equipment seller, a
+cleaner, a bookkeeper, an interior designer) should get no food steps. Of 46 such lines in 11 languages, 16 got a
+restaurant's health permit, plan review and food handler steps in Houston: "Consulente per ristoranti", "Equipos para
+panadería", "Venta de equipo para restaurantes", "Restaurantsoftware", "Konsultan restoran", "Tư vấn nhà hàng",
+飲食店コンサルティング, レストラン向けソフトウェア, 식당 컨설팅, 음식점 마케팅 대행 and six more. Four of them read as food only since
+the food words in 25 languages (the entry above) made "restoran" and "nhà hàng" food, and four more got a restaurant's
+kind and chip from it; the words for "this business isn't one" were English, Chinese and a few Spanish and French. Separately, the first screen showed the
+Grocery chip for "Marketing agency", "Market research firm" and "Flea market booth", because its pattern read "market"
+inside any word. The entry above also said "Consultoría para restaurantes" read as food; it didn't, and nobody had run it.
+
+**Why.** Adding food words in a language widens what reads as food in that language, and the list that takes things
+back out (`NOT_FOOD_PLACE`) wasn't widened with it. The chip's patterns are plain substrings, written for the words
+someone had tried.
+
+**The fix.** `WORLD_NOT_FOOD` (src/forms/registry.ts) names consulting, accounting, cleaning, maintenance, repair,
+equipment, software, marketing, interior design and training in the languages Placetta speaks, and `NOT_FOOD_PLACE`
+includes it. Words that are also something else are guarded: "Tú Vân" is a name as well as tư vấn (consulting) when
+accents are off, sửa chữa (repair) is sữa chua (yogurt), アプリ starts アプリコット, 機器人 is a robot, 수리취떡 a rice cake,
+and "equipo" is also a team. A yogurt shop (sữa chua) is now a sweet shop. The Grocery chip reads "market" as a whole
+word, not after flea, stock, art or similar, and not before research or analysis (src/plan/line.ts).
+
+**Rules.**
+- When a list of words widens what a business reads as, the list that narrows it is widened in the same languages, in
+  the same change, and both are measured on lines from each side.
+- A chip or kind pattern matches whole words, never a substring of another word.
+- A "noted, not fixed" line names a line that was run, with what it read as.
+
 ## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
 
 **What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,
