@@ -36,7 +36,9 @@ for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", 
   "How much do the permits cost to open {0} {1} in {2}?", "Sources checked {0}",
   // the forms' ["English", "中文"] pairs, an HTML template's own words, and an English sentence that names 快哉
   "California Department of Industrial Relations, Division of Workers' Compensation", "5 days or less when filed online; 10 days or more on the PDF forms",
-  "How we source and check these guides", "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Its Chinese name is 快哉. It works in English and Chinese."])
+  "How we source and check these guides",
+  // a line the site re-dates every day is kept with its date and count as slots, so its key doesn't change each morning
+  "{0} official forms, re-read on the agencies' pages {1}", "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Its Chinese name is 快哉. It works in English and Chinese."])
   ok(texts.has(t), `the catalog has "${t}"`);
 ok(JSON.stringify(templatesOf('${n} answer${n === 1 ? "" : "s"} needed from you', "`")) === JSON.stringify(["{0} answer needed from you", "{0} answers needed from you"]), "a plural becomes one template per form");
 ok(JSON.stringify(templatesOf("Renews ${day(x, \"en\")}", "`")) === JSON.stringify(["Renews {0}"]), "a value becomes a numbered slot");
@@ -157,6 +159,10 @@ const overlaps = p => p.evaluate(() => {
   const parts = ["Statement of Information (California LLC): Does not expire.", "Does not expire. Often issued the same day."];
   await p.evaluate(ps => ps.forEach(x => PlacettaLocale.translate(x)), parts); await p.waitForTimeout(1500);
   const joined = await p.evaluate(ps => ps.map(x => PlacettaLocale.translate(x)), parts);
+  const loose = ["Coffee shops in Oakland", "Nov 23 to Dec 6", "Dec 21 to Feb 7"];
+  for (let i = 0; i < 2; i++) { await p.evaluate(xs => xs.forEach(x => PlacettaLocale.translate(x)), loose); await p.waitForTimeout(1500); }
+  const lo = await p.evaluate(xs => xs.map(x => PlacettaLocale.translate(x)), loose);
+  ok(/\[es-419\] Coffee shops/.test(lo[0] || "") && /\[es-419\]/.test(lo[0]) && lo[1] && !/Nov|Dec/.test(lo[1]) && lo[2] && !/Dec|Feb/.test(lo[2]), "a short template (\"{0} in {1}\") is used when its slots are known, and a date range is written as the language writes one", lo);
   const slot = "Licenses and permits to open an auto repair shop in Irvine";
   await p.evaluate(x => PlacettaLocale.translate(x), slot); await p.waitForTimeout(1500);
   await p.evaluate(x => PlacettaLocale.translate(x), slot); await p.waitForTimeout(1500);
@@ -225,6 +231,11 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
     ok(st.lang === code && st.dir === (code === "ar" ? "rtl" : "ltr") && !st.sideways, `${path} in ${code} at ${w}: the page's language and direction, nothing sideways`, st);
     ok(v.marked > 3 && v.marked / (v.marked + v.english) > 0.6, `${path} in ${code}: translated (${v.marked} of ${v.marked + v.english})`, v);
     if (code === "ar") ok(ov.n <= 2, `${path} in Arabic at ${w}: no text drawn over other text (${ov.n})`, ov);
+    if (code === "ar" && w === 375 && path === "about.html") {
+      // a word far longer than its English, in a table cell (German's "Schankerlaubnis"): it breaks, nothing scrolls
+      const wide = await p.evaluate(() => { const td = document.querySelector("td"); if (!td) return null; td.textContent = "Schankerlaubnisbaupläneprüfungsverfahrensordnung " + td.textContent; return document.documentElement.scrollWidth > innerWidth + 1; });
+      ok(wide === false, "a translated table's long word breaks instead of pushing the page sideways", wide);
+    }
     // arrows point the way the line reads: an arrow icon is turned, a text arrow in translated words is turned
     if (code === "ar") {
       const ar = await p.evaluate(() => { const s = [...document.querySelectorAll("svg")].filter(x => x.querySelector('path[d="M15 18l-6-6 6-6"],path[d="M5 12h14M13 6l6 6-6 6"],path[d="M4 10h11m-4-4 4 4-4 4"]')); return { n: s.length, turned: s.filter(x => getComputedStyle(x).scale === "-1 1").length, text: window.PlacettaLocale && PlacettaLocale.translate("Start here →") }; });

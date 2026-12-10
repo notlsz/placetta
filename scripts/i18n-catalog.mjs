@@ -156,6 +156,21 @@ export function stringsIn(src, tsx) {
 }
 
 /** The website's English: its dictionary's values (split at tags, named slots numbered) and its pages' words. */
+/** A page's words that change by the day, as slots: a date ("Dec 10", "Nov 16 to 29", "December 9, 2026") and a
+ *  count written with a comma ("1,394"). The site is re-dated every day and re-counted as forms are read, and a key
+ *  for "re-read on the agencies' pages Dec 10" would be new each morning, unknown to the server until its next deploy
+ *  (2026-12-10). The page fills the slots back in, a date as the language writes it. */
+const MON = "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?";
+const DAY_RX = new RegExp(`\\b${MON} \\d{1,2}(?!\\d)(?:, \\d{4})?(?: to \\d{1,2}\\b)?|\\b\\d{1,3}(?:,\\d{3})+\\b`, "g");
+export function slotDays(t) {
+  if (/\{\d+\}/.test(t) || !DAY_RX.test(t)) return t;
+  DAY_RX.lastIndex = 0;
+  let n = 0;
+  const out = t.replace(DAY_RX, (m) => { const to = / to (\d{1,2})$/.exec(m); return to ? `{${n++}} to {${n++}}` : `{${n++}}`; });
+  // a template that is all slots ("{0} to {1}") would match any line; it needs words of its own to be found by
+  return (out.replace(/\{\d+\}/g, "").match(/[A-Za-z]/g) || []).length >= 10 ? out : t;
+}
+
 export function siteStrings(js, html) {
   const found = [];
   // a page's own scripts carry its words too (the Customers page's dictionary, its stats, its stories): read like a .js
@@ -177,7 +192,7 @@ export function siteStrings(js, html) {
     if (words.length > 1 && !words.some(w => /[一-鿿]/.test(w))) found.push(words.join(" "));
   }
   const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->/g, " ");
-  for (const m of body.matchAll(/>([^<>]+)</g)) found.push(m[1].replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"'));
+  for (const m of body.matchAll(/>([^<>]+)</g)) found.push(slotDays(m[1]).replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"'));
   for (const m of body.matchAll(/\b(?:aria-label|placeholder|title|alt)="([^"]+)"/g)) found.push(m[1]);
   return found;
 }

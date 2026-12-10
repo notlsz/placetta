@@ -9117,3 +9117,35 @@ search before the push found it.
 
 **Rule.** Deleting or changing copy means every language it is in: search for the translated line too (the page's own
 Chinese section, the generator, the language catalogs) and read the page in each language before pushing.
+## 2026-12-10: the site re-dates itself every morning, so its dated lines were new keys the server didn't have yet
+
+**What happened.** Warming all 32 languages left the same 18 keys in every one: "1,394 official forms, re-read on the
+agencies' pages Dec 10", "Nov 16 to 29" and the like. The server refused them as unknown.
+
+**Why.** The site's catalog is rebuilt on every site deploy and the server's only on a functions deploy; a line with
+today's date in it is a new key each morning, so for most of every day the server's catalog didn't have it, and the
+line stayed English in every language.
+
+**The guards.** The catalog keeps a page's dates and comma counts as slots ("{0} official forms, re-read on the
+agencies' pages {1}"), when enough words remain to find the line by; the page fills them back in, a date as the
+language writes it.
+
+**Rule.** A catalog key never carries a value that changes on its own: a date, a count, a price that's re-read.
+
+## 2026-12-10: the live check in 10 languages found "Coffee shops in Oakland", date ranges and a German table left over
+
+**What happened.** `i18n-live-check.mjs` passed 98 of 120 page views. A form guide's related links ("Coffee shops in
+Oakland"), the home page's date ranges ("Nov 23 to Dec 6") and a form's lowercased name inside a sentence stayed
+English in every language; About scrolled sideways at 375 in German and Russian; and the check itself split
+"confían" at its accent and counted "an" as English.
+
+**Why.** A template with almost no words of its own ("{0} in {1}") was skipped, rightly, as too loose to match by; a
+date range was kept as a whole phrase whose dates the model left in English; a slot's value was looked up only as
+written, not capitalized; and a pricing table's German compounds couldn't break.
+
+**The guards.** A short template is used when every slot is known (a phrase, a date or a name, at least one not a
+name); a date range is written with `Intl.DateTimeFormat.formatRange` in the page's language; a lowercased slot is
+looked up capitalized; on a translated page a table cell breaks and hyphenates a long word. The live check reads words
+as the language writes them.
+
+**Rule.** A check that measures language reads words by Unicode letters, never by ASCII.
