@@ -10859,3 +10859,57 @@ installation", "Face Painting", "Top Guns", "Chess Pawn" and "Toy Cars", which r
   name it takes ("Smith Painting"), each checked against its twin in a state that licenses it.
 - A word that also names a sport, a game, an art or a product ("fencing", "tile", "painting", "guns", "pawn") is read
   as the trade only where the words around it leave no other reading, and those other readings are kept as tests.
+
+## 2026-12-10: "Smith Insurance" planned no insurance agency licence, though its trade was read
+
+**What happened.** The firm-name fix two rounds before (PR 245) said every "Smith Insurance" and "Smith Staffing" now
+planned as its twin. Its property compared the firm's kind, licensed trades and sales tax permit with the twin's, not
+the steps of its plan, and the plan had no insurance agency or staffing agency licence for either: the trade was read,
+then dropped. The same run over more words found firms named for their trade after a name of their own that read as a
+shop or started no account: "Smith Nails" (no salon establishment licence), "Smith Liquors", "Smith Wine & Spirits" and
+"Smith Beer & Wine" (no alcohol permit, no federal dealer's registration; the last two started no account), "Smith
+Brewing" (no federal brewer's notice), "Smith Automotive", "Smith Muffler" and "Smith Transmission" (no California auto
+repair dealer step), "Smith Drug" (no pharmacy licence, no DEA registration), "Smith Travel", "Smith Mortgage", "Smith
+Lending" and "Smith Real Estate" (no licence, and the last with a sales tax permit; "Smith Realty" had its licence and a
+sales tax permit too), "Smith Welding" (no contractor's licence) and "Smith Law" (a shop on the SS-4, with Texas's and
+California's sales tax permit). "Smith CPA", "Smith Pilates", "Smith CrossFit", "Smith Lawn Care", "Smith Tree Care",
+"Smith Janitorial", "Smith Courier", "Smith Limo", "Smith Taxi", "Smith Tours", "Smith Apparel" and four more started no
+account. 342 of 351 such lines (39 words after 3 names in Houston, Sacramento and Chicago) planned unlike their twin.
+
+**Why.** `sectorNeeds` (src/forms/sectors.ts) asked for a trade's steps on servedOut's line, and servedOut cuts a
+firm's name down to its head noun when the head is a service it sells to others: "Smith Insurance" became "Insurance",
+which names no firm. `tradesOf` reads the whole line and handles servedOut itself, so the trade list and the plan
+disagreed. The other firms had no reader for their name: the kind readers (nails, liquor stores, brewers, auto repair,
+legal) matched "Nail salon" or "Law firm" but not a name before "Nails" or "Law"; pharmacy, travel, lending and real
+estate had no `named` words; the line reader (src/plan/line.ts) took none of the 16 service words above as a business,
+and its liquor store words were tested without the place, so "Wine & Spirits in Houston, TX" failed their end anchor.
+
+**The fix.** `sectorNeeds` reads a trade's steps on the whole line. `src/forms/tradeData.ts` adds `named` words for
+pharmacy (drug, drugs, drug mart; not war on, street, wonder, designer or generic drugs), real estate (real estate,
+realty, realtors; not after in, buy, invest, flip, learn or study), travel (travel, travels, tours and travel; not time,
+space or safe travels) and lending (mortgage, lending, loans, home loans; not my, pay off, student or library), and
+welding to the contractor's (not learn or underwater welding). `src/forms/sectors.ts` reads nails after a name (not
+rusty, roofing, box or nine inch nails), brewing (not coffee, tea, kombucha or home brewing) and automotive, muffler,
+transmission and brakes (not power, data or disease transmission). `LIQUOR_STORES` (src/forms/registry.ts) reads a
+name before liquors, wine and spirits, or beer and wine (not chocolate, mother or malt liquor). `LAW_FIRM_NAMED`
+(src/forms/trades.ts) is one law word for the legal kind, its NAICS code and the untaxed services (not martial,
+Murphy's, common or brother in law). Real estate joins insurance and staffing as named services with no sales tax
+permit. The line reader takes law, CPA, CrossFit, Pilates, barre, couriers, limos, taxis, transport, tours, apparel,
+appliances, lumber, feed and supply, lawn care, tree care and janitorial as businesses, and reads liquor store words
+without the place.
+
+**The guard.** `test:lessons` "named firms: a firm named for its trade after a name of its own (Smith Nails, ...)
+starts an account and plans every step as its twin ..." (351 lines; the full sorted list of steps, not only the trades;
+it fails on the code before on its first line, "Smith Nails in Houston, TX", which lacked Texas's cosmetology
+establishment licence), "named firms: the same words naming another thing (Rusty Nails, Chocolate Liquor, Coffee
+Brewing, Power Transmission, War on Drugs, Time Travel, Student Loans, Invest in Real Estate, Martial Law, Learn
+Welding) read no firm's kind and no licensed trade" (32 lines) and "named firms: a law, public transport, a staff
+accountant or a band's tours starts no account" (9 lines).
+
+**Rules.**
+- A twin property compares what the person gets: the plan's full list of steps, not one reader's answer. A trade read
+  and then dropped passes a check of the trade list.
+- Every reader of a line reads the same line. A reader that cuts the line (servedOut) is used only where it was built
+  for, and the cut line is never passed to another reader.
+- A word read on a line with its place ("in Houston, TX") is tested with the place there, or the place is taken off
+  first; an end anchor (`$`) written for the bare name fails on the whole line.

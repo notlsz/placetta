@@ -11,6 +11,9 @@ export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tr
  *  Events"): the trade's words, then its legal form or "Group" or not, at the end of the line (FIRM_NAMED in
  *  tradeData.ts). */
 export const firmNamed = (words: string) => FIRM_NAMED.replace("{words}", () => words);
+/** A law firm named for the law after a name of its own ("Smith Law", "Garcia Family Law", "Smith Law PLLC"), and not a
+ *  law that names no firm ("Martial law", "Murphy's law", "Brother in law"): the words for firmNamed. */
+export const LAW_FIRM_NAMED = String.raw`(?<!\b(?:martial|case|common|natural|murphy'?s|moore'?s|newton'?s|sod'?s|parkinson'?s|sharia|canon|in|by|the|of|and|&)\s)law`;
 
 /** A maker, a brand, a supplier, a wholesaler, a school, a software firm or a marketing agency for a trade is not the trade. */
 const NOT_TRADE = /(?<!\b(?:nursery|after|driving|cdl) |\b(?:pre|after)-)\bschools?\b|\b(?:manufactur\w*|factor(?:y|ies)|makers?|brands?|suppl(?:y|ies)|equipment|kits?|box(?:es)?|subscriptions?|wholesal\w*|distribut\w*|importers?|exporters?|apps?|software|saas|platform|marketing|advertising|seo|photograph\w*|videograph\w*|recruit\w* for|consult\w* for|repairs? for|cleaning for|janitorial|accounting for|insurance for|law firm for|staffing for|school of|academy|academies|courses?|classes|training (?:center|school|program|academy)|bootcamp|podcast|magazine|blog|youtube|tiktok)\b|工厂|批发|经销|软件|培训/i;

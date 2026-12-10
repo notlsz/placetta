@@ -13,7 +13,7 @@ import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
 import { sectorNeeds, alcoholMaker, notAMaker } from "../forms/sectors";
-import { TRADES, namedTrades } from "../forms/trades";
+import { LAW_FIRM_NAMED, TRADES, firmNamed, namedTrades } from "../forms/trades";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
 import { FOOD_PERMITTER, MUNICIPAL_BUILDING, proofCurrent, whoToAsk, type Src } from "./ask";
 import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace } from "../model";
@@ -389,8 +389,10 @@ export const atHome = (what: string) => { const w = simp(what); return AT_HOME.t
 const SERVICES_ONLY = /\b(?:law (?:firm|office|practice|group)s?|attorneys?(?: at law)?|lawyers?|legal services|accounting(?: (?:firm|practice|services|office)s?)?|accountants?|cpa(?: firm)?|bookkeep(?:ing|ers?)|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|(?:management |business |strategy |hr |it )?consult(?:ing|ancy|ancies|ants?)\b|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm)|headhunt\w*|insurance (?:agency|agents?|brokers?|brokerage)|real estate (?:agency|agents?|brokerage|brokers?|office)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?\b)|律师事务所|律所|会计事务所|会计师事务所|代账|代理记账|咨询公司|咨询服务|管理咨询|猎头|保险代理|房产中介|地产中介|翻译公司|补习|家教|培训|辅导班|人力资源|劳务派遣|人才中介|职业介绍/i;
 /** A firm named for the law before its legal form: "Smith Law PLLC", "Injury Law LLC", "Elder Law Group, P.C.". Until
  *  2026-12-10 such a line started no account (src/plan/line.ts, LEGAL_FORM), and once its legal form started one it was
- *  planned as a shop, with the sales tax permit a "Law firm" doesn't get. "Mother-in-law LLC" isn't one. */
-const LAW_NAMED = /\b(?<!-)(?:law|legal)(?: (?:group|offices?|partners|associates))?,? (?:pllc|p\.l\.l\.c\b|llp|l\.l\.p\b|llc|l\.l\.c\b|p\.?c\b|p\.?a\b|inc\b|ltd\b)/i;
+ *  planned as a shop, with the sales tax permit a "Law firm" doesn't get. "Mother-in-law LLC" isn't one. And a firm
+ *  named for the law after a name of its own, "Smith Law" or "Garcia Family Law" (LAW_FIRM_NAMED, src/forms/trades.ts):
+ *  until 2026-12-10 the same. */
+const LAW_NAMED = new RegExp(String.raw`\b(?<!-)(?:law|legal)(?: (?:group|offices?|partners|associates))?,? (?:pllc|p\.l\.l\.c\b|llp|l\.l\.p\b|llc|l\.l\.c\b|p\.?c\b|p\.?a\b|inc\b|ltd\b)|${firmNamed(LAW_FIRM_NAMED)}`, "i");
 const SELLS_GOODS = /\b(?:\w*(?<!work|photo)shops?|\w*stores?|retail\w*|boutiques?|sells?|selling|sales|products?|goods|suppl(?:y|ies)|brands?|makers?|kits?|boxe?s?|equipment|merchandise|(?:text|note|work|e|story|comic|cook|picture)?books?|software|apps?|e-?commerce|online store|import\w*|wholesal\w*|distribut\w*|manufactur\w*|food|restaurants?|cafe|bakery)\b|商店|门店|零售|销售|产品|商品|批发|进口|餐|店|卖|售/i;
 // what it sells keeps the clients named before the service: a "Restaurant consulting" firm may sell a kitchen's
 // equipment, so it keeps a shop's steps (LESSONS 2026-12-09 "a law firm was told to get a seller's permit": a service
@@ -430,8 +432,9 @@ const lawAccounts = (w: string) => LAW_ACCOUNTS.test(w) || LAW_ACCOUNTS_ABROAD.t
 const sellsGoods = (w: string) => SELLS_GOODS.test(w) || SELLS_GOODS_ABROAD.test(w);
 /** A firm named for the agency it is ("Smith Insurance", "Bay Area Staffing", "Garcia Insurance Group") sells that
  *  service as the agency does: until 2026-12-10 each was planned as a shop, with California's seller's permit, which
- *  "Insurance agency" and "Staffing agency" don't get. */
-const NAMED_SERVICES = new Set(["insurance", "employmentAgency"]);
+ *  "Insurance agency" and "Staffing agency" don't get; and so does a brokerage named for its trade ("Smith Realty",
+ *  "Smith Real Estate"), which until 2026-12-10 got the seller's permit "Real estate brokerage" doesn't. */
+const NAMED_SERVICES = new Set(["insurance", "employmentAgency", "realEstate"]);
 const namedService = (w: string) => namedTrades(w).some(k => NAMED_SERVICES.has(k));
 /** An insurance or staffing agency sells no goods either, whoever it serves ("Restaurant insurance", "Bar staffing"),
  *  as a law firm or an accountant doesn't (LAW_ACCOUNTS), so its clients are left out first. */
@@ -444,7 +447,7 @@ export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), 
  *  (TB-ST-175 names it) but may in Texas, which taxes accounts payable, billing and payroll work. A line that names a
  *  service either state taxes beside it (IT, data, security, insurance, payroll, cleaning, design, staffing) keeps it;
  *  a law firm or an accountant is read without the clients it names ("Insurance law firm", "Auto repair shop accounting"). */
-const UNTAXED = /\b(?:law (?:firm|office|practice|group)s?|attorneys?(?: at law)?|lawyers?|legal services|(?:management |business |strategy |hr |human resources )?consult(?:ing|ancy|ancies|ants?)|real estate (?:agency|agencies|agents?|brokerage|brokers?|offices?)|realtors?|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?|tax (?:preparation|preparers?|prep|advis[eo]rs?)|accounting(?: (?:firm|practice|office)s?)?|accountants?|cpas?(?: firm)?)\b|律师事务所|律所|会计事务所|会计师事务所|咨询公司|管理咨询|房产中介|地产中介|翻译公司|补习|家教|培训|辅导班/i;
+const UNTAXED = /\b(?:law (?:firm|office|practice|group)s?|attorneys?(?: at law)?|lawyers?|legal services|(?:management |business |strategy |hr |human resources )?consult(?:ing|ancy|ancies|ants?)|real estate (?:agency|agencies|agents?|brokerage|brokers?|offices?)|realtors?|realty|(?<=\S\s)real ?estate(?=\s*$)|financial (?:advis[eo]rs?|planners?|planning)|translation (?:agency|services|company|office)|translators?|interpret(?:ers?|ing services)|tutor(?:s|ing)?|tax (?:preparation|preparers?|prep|advis[eo]rs?)|accounting(?: (?:firm|practice|office)s?)?|accountants?|cpas?(?: firm)?)\b|律师事务所|律所|会计事务所|会计师事务所|咨询公司|管理咨询|房产中介|地产中介|翻译公司|补习|家教|培训|辅导班/i;
 const TAXED = /\b(?:it|i\.t\.|tech\w*|computers?|software|data|cyber\w*|security|network\w*|cloud|information|insurance|payroll|bookkeep\w*|billing|credit|collections?|debt|telecom\w*|telephone|answering|clean\w*|janitorial|landscap\w*|pest|repairs?|maintenance|parking|storage|interior|decorat\w*|design\w*|staffing|recruit\w*|headhunt\w*|temp\w*|investigat\w*|detective|amusement|entertainment|events?|hotels?|print\w*|photo\w*|video\w*|web\w*|hosting|massage|tattoo\w*|groom\w*|alarms?|lawns?|pools?|towing|moving|laundry|shipping|couriers?|delivery|spas?)\b|代账|记账|保险|猎头|派遣|软件|数据|信息|安保|保洁|装修|设计|印刷|摄影/i;
 /** Connecticut and Iowa tax some of these services by name, so there the service decides. Connecticut's DRS lists
  *  "Business analysis, management, management consulting, and public relations services" and "Lobbying or consulting

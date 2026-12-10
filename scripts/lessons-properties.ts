@@ -5031,6 +5031,51 @@ forEvery("documents: an employer registration is about staff, the employer ident
     w => !tradesOf(w).length || `${w}: trades ${tradesOf(w).join("+")}`);
 }
 
+// 2026-12-10 (bug hunt): the named-firm fix before this (PR 245) compared a firm's licensed trades with its twin's but
+// not its plan, and the plan read the trade on servedOut's line: "Smith Insurance" was "Insurance" there, so its plan
+// held no insurance agency licence though tradesOf had one. And more firms named for their trade after a name of their
+// own read as a shop or started no account: "Smith Nails" (no salon licence), "Smith Liquors" (no alcohol permit),
+// "Smith Brewing", "Smith Automotive", "Smith Drug", "Smith Travel", "Smith Mortgage", "Smith Real Estate" (with a
+// sales tax permit), "Smith Welding", "Smith Law" (a shop with Texas's and California's sales tax permit), "Smith
+// CPA", "Smith Pilates", "Smith Lawn Care". 342 of 351 such lines planned unlike their twin.
+{
+  const appsOf = (w: string, at: string) => previewPlan(w, at).apps.map(a => a.official ?? a.id).sort().join(",");
+  const TWINS: [string, string][] = [["Nails", "Nail salon"], ["Liquors", "Liquor store"], ["Liquor", "Liquor store"], ["Wine & Spirits", "Liquor store"],
+    ["Beer & Wine", "Liquor store"], ["Brewing", "Brewing Company"], ["Automotive", "Auto repair shop"], ["Transmission", "Auto repair shop"],
+    ["Transmissions", "Auto repair shop"], ["Muffler", "Auto repair shop"], ["Tire & Auto", "Auto repair shop"], ["Drug", "Pharmacy"], ["Drug Mart", "Pharmacy"],
+    ["Travel", "Travel agency"], ["Tours & Travel", "Travel agency"], ["Mortgage", "Mortgage broker"], ["Lending", "Mortgage broker"], ["Home Loans", "Mortgage broker"],
+    ["Real Estate", "Real estate brokerage"], ["Realty", "Real estate brokerage"], ["Insurance", "Insurance agency"], ["Staffing", "Staffing agency"],
+    ["Welding", "Welding contractor"], ["Law", "Law firm"], ["Family Law", "Law firm"], ["CPA", "CPA firm"], ["Lawn Care", "Lawn care service"],
+    ["Tree Care", "Tree service"], ["Pilates", "Pilates studio"], ["CrossFit", "CrossFit gym"], ["Janitorial", "Janitorial services"], ["Courier", "Courier service"],
+    ["Lumber", "Lumber yard"], ["Limo", "Limousine service"], ["Taxi", "Taxi company"], ["Tours", "Tour company"], ["Appliance", "Appliance store"],
+    ["Feed & Supply", "Feed store"], ["Apparel", "Clothing store"]];
+  const NAMED: [string, string, string][] = TWINS.flatMap(([word, twin]) => ["Smith", "Garcia & Sons", "Lone Star"].flatMap(n =>
+    ["Houston, TX", "Sacramento, CA", "Chicago, IL"].map(at => [`${n} ${word}`, twin === "Brewing Company" ? `${n} Brewing Company` : twin, at] as [string, string, string])));
+  forEvery("named firms: a firm named for its trade after a name of its own (Smith Nails, Smith Liquors, Smith Brewing, Smith Automotive, Smith Drug, Smith Travel, Smith Mortgage, Smith Real Estate, Smith Insurance, Smith Welding, Smith Law, Smith CPA, Smith Pilates) starts an account and plans every step as its twin (Nail salon, Liquor store, Auto repair shop, Pharmacy, Travel agency, Mortgage broker, Real estate brokerage, Insurance agency, Law firm) does", NAMED, ([w, twin, at]) => {
+    const wrong = [!readStart(`${w} in ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`];
+    const A = appsOf(w, at).split(","), B = appsOf(twin, at).split(",");
+    if (A.join() !== B.join()) wrong.push(`steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`);
+    return !wrong.filter(Boolean).length || `${w} in ${at}: ${wrong.filter(Boolean).join("; ")}`;
+  });
+  // the same words naming another thing stay as they read: a nail, a liqueur, coffee, a signal, drugs as a cause,
+  // a journey, a person's own loan or property, a body of law, a course
+  const NOT_FIRMS = ["Rusty Nails", "Nine Inch Nails", "Tough as Nails", "Box Nails", "Chocolate Liquor", "Mother Liquor", "Malt Liquor", "Coffee Brewing",
+    "Smith Coffee Brewing", "Kombucha Brewing", "Home Brewing", "Power Transmission", "Smith Data Transmission", "Disease Transmission", "War on Drugs",
+    "Street Drugs", "Wonder Drug", "Time Travel", "Space Travel", "Safe Travels", "Pay Off My Mortgage", "Student Loans", "Library Lending",
+    "Invest in Real Estate", "Learn Real Estate", "Study Real Estate", "Martial Law", "Murphy's Law", "Brother in law", "Common Law", "Learn Welding",
+    "Underwater Welding"];
+  const FIRM_KINDS = new Set(["nails", "liquor", "brewery", "autoRepair", "pharmacy", "travelAgency", "lending", "realEstate", "legal"]);
+  forEvery("named firms: the same words naming another thing (Rusty Nails, Chocolate Liquor, Coffee Brewing, Power Transmission, War on Drugs, Time Travel, Student Loans, Invest in Real Estate, Martial Law, Learn Welding) read no firm's kind and no licensed trade", NOT_FIRMS, w => {
+    const k = kindOf(w).key, t = tradesOf(w), wrong = [FIRM_KINDS.has(k) && `kind ${k}`, t.length && `trades ${t.join("+")}`].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  const NO_START = ["Martial Law", "Murphy's Law", "Brother in law", "Common Law", "Public transportation", "Mass transportation", "Staff CPA", "Concert tours",
+    "Virtual tours"];
+  forEvery("named firms: a law, public transport, a staff accountant or a band's tours starts no account in Houston, TX", NO_START,
+    w => { const r = readStart(`${w} in Houston, TX`); return !r || `${w} in Houston, TX: starts an account as "${r.what}"`; });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

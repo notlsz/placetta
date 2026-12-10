@@ -5,7 +5,7 @@
 import type { Needs } from "./registry";
 import { FURNITURE } from "./furniture";
 import { simp } from "../zhFold";
-import { tradeNeeds, type TradeKey } from "./trades";
+import { firmNamed, tradeNeeds, type TradeKey } from "./trades";
 import { servedOut } from "./served";
 export { SECTOR_FORMS, NY_AEB_APPLY, WA_FEES, FDA_DEVICE, FDA_DEVICE_WHO } from "./sectorForms";
 
@@ -40,6 +40,9 @@ export const NAIL_WORDS = new RegExp([
   String.raw`|\bnagel(?:studio|salon|salong|design)\w*|\bnegle(?:salong?|studio|design)\b|\bkynsi\w*|маникюр|педикюр|ногтев|(?<![а-яё])нейл|\btirnak\w*|أظافر|اظافر|مانيكير|مناكير`,
   String.raw`|${IN}(?:नेल|নেইল|নেল|નેઇલ|નેલ|நெயில்|నెయిల్|ನೇಲ್|ನೈಲ್|നെയിൽ)${OUT}(?: ?(?:सैलून|सलून|स्टूडियो|पार्लर|সেলুন|পার্লার|સલૂન|સ્ટુડિયો|சலூன்|ஸ்டுடியோ|సెలూన్|స్టూడియో|ಸಲೂನ್|ಸ್ಟುಡಿಯೋ|സലൂൺ|സ്റ്റുഡിയോ))?`,
   String.raw`|ทำเล็บ|ร้านเล็บ|ต่อเล็บ|เพ้นท์เล็บ|สปาเล็บ|\btiem nail\b|\blam mong\b|\bmong tay\b|\bsalon kuku\b|\bmeni[kc]ur\w*|\bsaluni ya kucha\b|ጥፍር|ネイル|(?<![가-힣])네일|美甲`,
+  // and a salon named for its nails after a name of its own ("Lucky Nails", "Smith Nails"), and not the nails a
+  // hardware store, a roofer or a band sells or names: until 2026-12-10 "Smith Nails" got no establishment licence
+  "|" + firmNamed(String.raw`(?<!\b(?:rusty|tough as|hard as|bed of|coffin|roofing|finishing|framing|common|box|masonry|concrete|drywall|horseshoe|tenpenny|penny|steel|iron|copper|brass|galvanized|stainless|cut|wire|brad|panel|siding|deck|decking|screws (?:&|and)|press[- ]on|fake|toe|inch|hammer (?:&|and))\s)nails`),
 ].join(""), "i");
 /** A hair or beauty salon, in every language Placetta speaks (read on careFold): a peluquería, a salón de belleza, a
  *  cabeleireiro, a salon de coiffure, an institut de beauté, a parrucchiere, a Friseur, a kapper, a frisør, a kampaamo,
@@ -85,6 +88,11 @@ export const careSalon = (what: string): boolean => {
 export const AUTO_WORDS = new RegExp([
   // English
   String.raw`\b(?:auto|car|truck|vehicle)(?:motive)? (?:repair|body|mechanics?)\b|\bautomotive (?:repair|service|body)\b|\bauto service\b|(?<!\bthe )\bbody shops?\b|\bmechanic\b|\bcollision\b`,
+  // a shop for one part of the car ("Transmission repair", "Brake shop", "Muffler shop"), and a shop named for its
+  // work after a name of its own ("Smith Automotive", "Smith Transmission", "Smith Tire & Auto"): until 2026-12-10
+  // none of them got California's repair dealer registration, which each needs to repair cars for pay
+  String.raw`|\b(?:transmission|brakes?|mufflers?|exhaust|radiator|wheel alignment|alignment|smog) (?:repair|shops?|service|specialists?|centers?)\b`,
+  "|" + firmNamed(String.raw`automotive|auto ?(?:care|clinic|works|tech)|(?<!\b(?:power|electric|electrical|data|signal|radio|disease|wireless|fiber|fibre|heat|sound)\s)transmissions?|mufflers?|brakes? (?:&|and) (?:mufflers?|alignment|tires?)|mufflers? (?:&|and) brakes?|tires? (?:&|and) (?:auto(?:motive)?|brakes?|service)`),
   // Spanish and Portuguese
   String.raw`|\btaller(?:es)? (?:mecanicos?|automotri(?:z|ces)|de (?:autos|coches|carros|automoviles|vehiculos|mecanica|hojalateria|chapa|carroceria|enderezado|reparacion de (?:autos|coches|carros|automoviles|vehiculos)))\b|\breparacion(?:es)? de (?:autos|coches|carros|automoviles|vehiculos)\b|\bmecanica (?:automotriz|automotora|de (?:autos|coches|carros|automoviles))\b|\bmecanicos? (?:automotri(?:z|ces)|de (?:autos|coches|carros))\b|\bhojalateria y pintura\b|\bchapa y pintura\b|\bservicio automotriz\b`,
   String.raw`|\boficinas? (?:mecanicas?|automotivas?|de (?:carros|automoveis|veiculos|funilaria|lanternagem))\b|\bfunilaria\w*|\blanternagem\b|\bmecanica (?:automotiva|de automoveis)\b|\breparacao (?:automovel|auto|de automoveis)\b`,
@@ -251,6 +259,9 @@ const BREWS = new RegExp([
   String.raw`|\bsake (?:makers?|producers?|kura)\b|\bmicro-?cervecer(?:ia|ias)\b|\bcervecer(?:ia|ias) artesanal(?:es)?\b|\bmicrobrasseries?\b|\bbrauerei(?:en)?\b|\bbirrifici?o?\b`,
   String.raw`|\bbrouwerij(?:en)?\b|\bbryggeri(?:er|et)?\b|\bpanimo\w*|\bbrowar\w*|\bcervejaria artesanal\b|\bmicrocervejarias?\b`,
   String.raw`|啤酒[厂廠坊]|精[酿釀](?:啤酒)?(?:[厂廠坊]|工坊)|清酒[厂廠坊]|酒蔵|蔵元|ビール(?:工房|醸造所|工場)|ブル[ワュ]ワリー|地ビール|브루어리|맥주 ?양조장`,
+  // and a brewery named for its brewing after a name of its own ("Smith Brewing", as "Sierra Nevada Brewing" is), and
+  // not coffee's, tea's or a home brewer's: until 2026-12-10 "Smith Brewing" got no Brewer's Notice and started no account
+  "|" + firmNamed(String.raw`(?<!\b(?:coffee|tea|kombucha|cold|home|kava|chai|espresso|matcha|java|beans?|soda|root beer|ginger beer)\s)brewing`),
 ].join(""));
 const MAKES_WINE = new RegExp([
   String.raw`\bwiner(?:y|ies)\b|\bwine ?makers?\b|\bwinemaking\b(?! (?:kits?|suppl\w*|equipment|classes?|courses?|lessons?))|\bvintners?\b|\bcider(?:y|ies)\b|\bmeader(?:y|ies)\b`,
@@ -290,7 +301,9 @@ export const notAMaker = (text: string): string => text.replace(NOT_A_MAKER, " "
     device importer `devices`, a factory `manufactures`, a tech office or game studio `office`. */
 export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | "devices" | "manufactures" | "office" | "moneyServices" | "tobacco" | "vapes" | "makesAlcohol" | "brews" | "makesWine" | "distills" | TradeKey> {
   // the sector a firm serves isn't its own: "Nail salon consulting", "Auto repair shop accounting" (servedOut)
+  // (a trade's own words are read on the whole line, which tradesOf reads through servedOut itself: on servedOut's
+  // line "Smith Insurance" was "Insurance", and until 2026-12-10 its plan held no insurance agency licence)
   const w = servedOut(what || ""), sm = smokes(w);
-  return { ...tradeNeeds(w), ...alcoholMaker(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(moneyShop(w) ? { moneyServices: true } : {}),
+  return { ...tradeNeeds(what || ""), ...alcoholMaker(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(moneyShop(w) ? { moneyServices: true } : {}),
     ...(((MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w))) || factorySite(w)) && !FACTORY_STORE.test(careFold(w)) && !autoShop(w) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !careSalon(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

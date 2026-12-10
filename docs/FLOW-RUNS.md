@@ -490,6 +490,22 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: more firms named for their trade, checked step by step
+
+Run for 39 trade words after 3 names in Houston, Sacramento and Chicago (351 lines), each against its twin ("Smith
+Nails" and "Nail salon", "Smith Drug" and "Pharmacy", "Smith Law" and "Law firm", "Smith Insurance" and "Insurance
+agency"), comparing the account, the kind, the licensed trades and the full sorted list of the plan's steps, and for 170
+words after 2 names in 2 places (680 lines). 342 of the 351 differed from their twin; now none does. The 9 that matched
+before were "Garcia & Sons Insurance" and "Garcia & Sons Staffing" in the three places and the three Realty lines in
+Chicago; PR 245's run said every "Smith Insurance" planned as its twin, but it compared the trade list, not the steps,
+and the plan had dropped the insurance agency licence. In the wide run 148 of 680 started no account; now 40 do (Ammo,
+Cellars, Flowers, Homes, Meats, Music, Seafood, Spirits, Tea and Vision, which name a shop as often as something else),
+and every line that moved (132) is one of 33 words, each with its own steps. 32 lines whose words name another thing
+("Rusty Nails", "Chocolate Liquor", "Coffee Brewing", "Power Transmission", "War on Drugs", "Time Travel", "Student
+Loans", "Martial Law", "Learn Welding") read no firm's kind or trade, and of the 7,080 probe lines only "Kavanagh
+Insurance" moved: it now has its insurance agency licence in all 40 places. Not fixed: a trucking firm's USDOT step;
+whether an ammunition store needs a federal firearms licence; "Fencing company".
+
 ### 2026-12-10: specialty contractors, and firms named for a licensed trade
 
 Run for 25 "<trade> contractor" lines and 17 installer, company and painter lines in Sacramento against "General

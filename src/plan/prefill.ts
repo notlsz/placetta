@@ -27,7 +27,7 @@ import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
 import { simp } from "../zhFold";
 import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, alcoholMaker, careFold, sectorNeeds, smokes } from "../forms/sectors";
-import { firmNamed, tradesOf, type TradeKey } from "../forms/trades";
+import { LAW_FIRM_NAMED, firmNamed, tradesOf, type TradeKey } from "../forms/trades";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
 import { daysFromNow, money } from "../time";
@@ -281,7 +281,8 @@ const orNamed = (re: RegExp, words: string) => new RegExp(`${re.source}|${firmNa
 const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [/\binsurance (?:agenc\w*|agents?|brokers?|brokerage|services)\b|保险(?:代理|经纪)/i, { key: "insurance", activity: "Insurance agency", sells: "Insurance sales", irs: "Finance & insurance", naics: [[/./, "524210", "Insurance Agencies and Brokerages"]] }],
   [/\bfinancial (?:advis[eo]rs?|advisory|planners?|planning)\b|\bwealth (?:management|advis\w*)\b|\binvestment (?:advis\w*|management)\b|理财顾问/i, { key: "finance", activity: "Financial planning", sells: "Financial planning and investment advice", irs: "Finance & insurance", naics: [[/./, "523940", "Portfolio Management and Investment Advice"]] }],
-  [/\blaw (?:firm|office|practice|group)s?\b|\blawyers?\b|\battorneys?\b|\blegal (?:services|counsel)\b|律师|律所|法律服务/i, { key: "legal", activity: "Law firm", sells: "Legal services", irs: "Other: Legal services", naics: [[/\blaw (?:firm|office|practice|group)|\blawyer|\battorney|律师|律所/i, "541110", "Offices of Lawyers"]] }],
+  // ("Smith Law", "Garcia Family Law": until 2026-12-10 a shop on the SS-4, with Texas's and California's sales tax permit)
+  [orNamed(/\blaw (?:firm|office|practice|group)s?\b|\blawyers?\b|\battorneys?\b|\blegal (?:services|counsel)\b|律师|律所|法律服务/i, LAW_FIRM_NAMED), { key: "legal", activity: "Law firm", sells: "Legal services", irs: "Other: Legal services", naics: [[new RegExp(`\\blaw (?:firm|office|practice|group)|\\blawyer|\\battorney|律师|律所|${firmNamed(LAW_FIRM_NAMED)}`, "i"), "541110", "Offices of Lawyers"]] }],
   [/\baccount(?:ing|ants?|ancy)\b|\bcpas?\b|\bbookkeep\w*|\btax (?:prep\w*|preparers?|returns?|services|advis[eo]rs?)\b|\bpayroll (?:services?|company|firm)\b|会计|审计|代账|记账|财税/i, { key: "accounting", activity: "Accounting firm", sells: "Accounting services", irs: "Other: Accounting services", naics: [
     [/\bcpas?\b|certified public accountant|注册会计师/i, "541211", "Offices of Certified Public Accountants"], [/\btax (?:prep|returns?)/i, "541213", "Tax Preparation Services"],
     [/\bpayroll/i, "541214", "Payroll Services"], [/\bbookkeep|代账|记账/i, "541219", "Other Accounting Services"]] }],
