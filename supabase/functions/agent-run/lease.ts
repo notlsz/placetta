@@ -8,6 +8,13 @@
 
 /** A heartbeat value nobody else will write: now, with random microseconds (Postgres keeps six digits). */
 export const stamp = (at = Date.now()) => new Date(at).toISOString().replace(/Z$/, String(Math.floor(Math.random() * 1000)).padStart(3, "0") + "Z");
+/** A stamp that differs from the value it replaces. Two stamps made in the same millisecond share their random digits
+ *  once in a thousand, and a claim whose new value equals the ticket leaves the ticket good: a racing duplicate took
+ *  the run too (main's CI, 2026-12-10). On a match the last digit moves on by one. */
+export const stampOver = (old: string | null | undefined, at = Date.now()) => {
+  const s = stamp(at);
+  return s !== old ? s : s.slice(0, -4) + String((Number(s.slice(-4, -1)) + 1) % 1000).padStart(3, "0") + "Z";
+};
 
 export type LeasedRun = { status: string; attempts: number; heartbeat_at: string };
 /** The runs table as the lease uses it, so tests can stand in for the database. */
@@ -88,7 +95,7 @@ export async function claim<R extends LeasedRun>(table: RunsTable<R>, runId: str
   const run = await table.read(runId);
   if (!run || run.status !== "running") return null;
   if (!ticket && !(Date.parse(run.heartbeat_at) < now - staleMs)) return null;
-  const mine = stamp(now);
+  const mine = stampOver(ticket ?? run.heartbeat_at, now);
   const n = await table.update(runId, { attempts: run.attempts + 1, heartbeat_at: mine },
     ticket ? { heartbeat_at: ticket, status: "running" } : { heartbeat_at: run.heartbeat_at, heartbeat_before: new Date(now - staleMs).toISOString(), status: "running" });
   if (!n) return null;

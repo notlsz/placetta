@@ -8582,6 +8582,28 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: a race test failed main's CI once in a thousand runs, and the deploy was skipped
+
+**What happened.** PRs 201 to 234 went to main in one push at 15:55 UTC with every check green on their head. On main,
+CI's functions job failed one test, `agent-run/lease_test.ts` "a new run is taken once": both of two racing claims took
+the run. CI failed, so Deploy site and Deploy server functions were skipped and the live site stayed on the commit
+before. The push touched nothing under `supabase/functions/`.
+
+**Why.** A claim writes a new stamp in place of the ticket, on condition that the ticket is still there. A stamp is the
+time to the millisecond and three random digits, and the test makes the ticket and both claims in the same millisecond,
+so once in a thousand a claim's new stamp equals the ticket: the ticket is still there for the second claim, and it
+takes the run too. Measured over 200,000 races: 203 let both instances in. In production the ticket is made before the
+run starts, so the same millisecond is rare, but a duplicated start in it would run twice.
+
+**The fix.** `stampOver` makes a stamp that differs from the value it replaces (on a match its last digit moves on by
+one), and a claim uses it. Measured: 0 of 200,000 races let both in. A new test makes the two stamps match on purpose
+(Math.random held still) and fails before the fix.
+
+**Rules.**
+- A value that stands for "this holder, now" differs from the value it replaces by construction, not by chance.
+- A test that fails on main with nothing it covers changed is run many times and counted before anything is reverted;
+  here 200,000 runs found the race.
+
 ## 2026-12-10: "Sklep spożywczy in Chicago, IL" started no account
 
 **What happened.** The food words run left grocery and butcher words open: a Sklep spożywczy, Potraviny, Řeznictví or

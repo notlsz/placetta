@@ -2,7 +2,7 @@
 // The run lease and the workspace save, against an in-memory table that applies each conditional update atomically,
 // the way Postgres does.
 import { deepStrictEqual as assertEquals, ok as assert, rejects } from "node:assert";
-import { claim, type LeasedRun, type RunsTable, saveOnto, stamp } from "./lease.ts";
+import { claim, type LeasedRun, type RunsTable, saveOnto, stamp, stampOver } from "./lease.ts";
 
 type Row = LeasedRun & { id: string; [k: string]: unknown };
 const STALE = 180_000;
@@ -43,6 +43,23 @@ Deno.test("a new run is taken once: a duplicated start or continue with the same
   assertEquals(db.get("r1")!.attempts, 1);
   assertEquals(await claim(t, "r1", ticket, STALE), null, "a late duplicate gets nothing");
   assertEquals(await claim(t, "r1", null, STALE), null, "nor does the watchdog while the holder is alive");
+});
+
+Deno.test("a claim's new stamp is never the ticket, even made in the same millisecond with the same random digits", async () => {
+  const random = Math.random;
+  Math.random = () => 0.5;
+  try {
+    const now = Date.now(), ticket = stamp(now);
+    const { t, db } = table([fresh({ heartbeat_at: ticket })]);
+    const [a, b] = await Promise.all([claim(t, "r1", ticket, STALE, now), claim(t, "r1", ticket, STALE, now)]);
+    assert(!!a !== !!b, "exactly one of two racing instances gets the run");
+    assertEquals(db.get("r1")!.attempts, 1);
+    assert(db.get("r1")!.heartbeat_at !== ticket, "the ticket is spent");
+    Math.random = () => 0.9995;   // the digits 999 move on to 000
+    assertEquals(stampOver("2026-12-10T15:56:52.354999Z", Date.parse("2026-12-10T15:56:52.354Z")), "2026-12-10T15:56:52.354000Z");
+  } finally {
+    Math.random = random;
+  }
 });
 
 Deno.test("the watchdog takes only a quiet run, and only one watchdog does", async () => {
