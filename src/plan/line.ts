@@ -91,8 +91,9 @@ export function abroadIn(t: string): (typeof ABROAD)[number] | null {
 
 /** A place that pours drinks: a bar, a pub, a tavern (not a "candy bar", a "bar stool" or the "bar exam"). */
 // a counter called a bar for what it serves or does (a juice, taco or blowout bar) is no drinking place on a form, nor a
-// bar exam or a bar stool (src/forms/registry.ts)
-const BAR_WORDS = new RegExp(String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbars?\b(?!\s+(?:${BAR_NOT_PLACE}))|\bpubs?\b|\btaverns?\b|酒吧`, "i");
+// bar exam or a bar stool (src/forms/registry.ts). A plural "bars" is read with POURS, which leaves out gold, pull-up and
+// granola bars (GOODS_BAR): until 2026-12-10 "Gold bars" and "Lemon bars" were a drinking place on the forms
+const BAR_WORDS = new RegExp(String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbar\b(?!\s+(?:${BAR_NOT_PLACE}))|\bpubs?\b|\btaverns?\b|酒吧`, "i");
 /** And the drinking places the plan's own food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a biergarten. */
 export const DRINKS = new RegExp(`${BAR_WORDS.source}|${POURS.source}`, "i");
 /** What a place that serves meals says it serves (the form prefill's restaurant reads it too, src/plan/prefill.ts): until

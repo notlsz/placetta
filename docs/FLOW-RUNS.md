@@ -368,6 +368,27 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: wine bars, pubs and a nightclub in any language are planned as drinking places
+
+Run for 88 ways to name a drinking place (plurals, pubs, nightclubs, NAICS 722410's own title, and the word in Spanish,
+Portuguese, French, Italian, German, Dutch, the Nordic languages, Finnish, Turkish, Malay, Indonesian, Vietnamese,
+Russian, Arabic, Hindi, Bengali, Thai, Japanese, Chinese and Korean) in Houston: only "Bar de copas" got Texas's TABC
+permit and Houston's food dealer's permit. The other 87 went on the forms as a shop, 62 with no alcohol step at all and 23
+with "we'll confirm"; and "Nightclub in Houston, TX" (in any of 9 cities and 4 ways of writing the first line) started no
+account. The plural the readers did take sold alcohol for gold, silver, steel, pull-up, lemon, monkey, roll and tow bars.
+The 12-09 bar fix had been written from English "X bar" names in the singular; the food place test read only "bar", the
+alcohol test and kind list "bars" too, and none read "nightclub", "pub" in the plural or any other language's word. Now one
+list (`DRINKING_PLACES`) names them for every reader, and goods sold as "bars" are read out. Measured: 88 of 88 get the
+TABC permit and the food dealer's permit (1 before); the 55 controls (granola, gold and pull-up bars, juice, salad and
+nail bars, a golf club, a nightclub promoter, 网吧, バーベキュー, 펍지 대회, पब्लिक स्कूल) pour nothing, where 8 poured before. Of
+the 744 kinds at 12 cities (17,856 plans), 96 change: "Nightclub" now gets the state's alcohol permit, the TTB dealer
+registration and the food permits as "Bar" does, and the three "Snack and nonalcoholic beverage bars" lines are a food
+place that pours nothing, as "Juice bar" is. Of 26,784 first lines, the 36 "Nightclub" lines change, each now starting an
+account; of 6,241 lines with a bar in them, only those 3 snack-bar lines change. Tested: the 18 suites, `test:lessons`
+(two new properties; 95 of their 143 cases fail before the fix), the prevention cases (22) and the jurisdiction sweep (483
+places, 5,313 plans). Noted, not fixed: "Bars and restaurants consulting" still gets the general alcohol row (it did
+before); "포차" is planned as a restaurant that pours alcohol, not as a bar.
+
 ### 2026-12-10: a grocery, a butcher or a convenience store gets the food permit its city or county issues
 
 Run for a restaurant and a grocery store at the 82 US places the plans cover: in 16, the restaurant got a named food

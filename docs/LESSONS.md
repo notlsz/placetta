@@ -8555,6 +8555,33 @@ gets none). A form's list of establishment types is read before the food types l
 - A permit row's segments say who the agency's own page says needs it, read when the row is written, not who the
   library was first built for.
 - A line with a list of boxes takes one of its boxes or none, never a value that can't be one of them.
+
+## 2026-12-10: a wine bar was a shop in its plural, and a nightclub in any language poured nothing
+
+**What happened.** "Wine bar" got Texas's TABC permit and Houston's food dealer's permit, but 87 of 88 other ways to
+name a drinking place got neither: "Wine bars", "Sports bars", "Pubs", "Nightclub", "Drinking places (alcoholic
+beverages)", "Bares", "Discoteca", "Boîte de nuit", "Nachtclub", "Gece kulübü", "Ночной клуб", "ملهى ليلي", "नाइट क्लब",
+"ナイトクラブ", "夜店", "清吧", "나이트클럽", "포차". Each went on the forms as a shop; 62 got no alcohol step at all and 23 only
+"we'll confirm". The plural the readers did take sold alcohol for "Gold bars", "Steel bars", "Pull-up bars", "Lemon
+bars", "Monkey bars", "Roll bars" and "Tow bars".
+
+**Why.** The bar fix of 12-09 was written from a list of English "X bar" names, in the singular, and tried on nothing
+else. Two readers (the alcohol test and the kind list) took "bars" as well as "bar", one (the food place test) only
+"bar", so a plural was a shop that might pour; and the word every agency uses for the place (NAICS 722410: "bars,
+taverns, nightclubs, or drinking places") was in none of them, in English or any other language. Nothing read out the
+goods that are sold as "bars".
+
+**The fix.** One list in the registry (`DRINKING_PLACES`) names drinking places in the plural, as nightclubs, pubs and
+drinking places, and in every language Placetta speaks; every reader takes it from there, and a plural "bars" after gold,
+steel, pull-up, granola, lemon and other goods (`GOODS_BAR`) is none. A "snack and nonalcoholic beverage bars" line is now
+a food place that pours nothing, as "Juice bar" was.
+
+**Rules.**
+- A word read for a kind of place is read in the plural and in every language Placetta speaks, from one list that every
+  reader shares, with the goods that share its name read out.
+- A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
+  ships.
+
 ## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
 
 **What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,

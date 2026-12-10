@@ -2727,6 +2727,36 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, c, id, field, want]) => { const got = box(w, c, id, field); return got === want || `${w} @ ${c}: ${id} ${field} "${got ?? ""}"`; });
 }
 
+// 2026-12-10 (bug hunt): a drinking place was read from the singular "bar" in English, so 87 of these 88 lines went on
+// the forms as a shop: "Wine bars", "Pubs", "Nightclub", "Drinking places (alcoholic beverages)" (NAICS 722410's own
+// title), "Bares", "Discoteca", "Boîte de nuit", "Nachtclub", "Ночной клуб", "ملهى ليلي", "ナイトクラブ", "夜店", "나이트클럽"
+// and "포차" got no food permit in Houston, and 62 of them no alcohol step at all (23 only "we'll confirm"). And the plural
+// "bars" the readers did take sold alcohol for gold, steel, pull-up, lemon, monkey, roll and tow bars. Drinking places are
+// now read in the plural and in every language Placetta speaks, from one list (DRINKING_PLACES in src/forms/registry.ts),
+// with the goods that share the word read out (GOODS_BAR)
+{
+  const POS = [
+    "Wine bars", "Sports bars", "Bars", "Dive bars", "Tapas bars", "Hookah bars", "Karaoke bars", "Piano bars", "Rooftop bars", "Hotel bars", "Beach bars", "Gin bars",
+    "Whiskey bars", "Beer bars", "Sake bars", "Champagne bars", "Cigar bars", "Bars and grills", "Pubs", "Irish pubs", "Pubs and bars", "Bars and nightclubs",
+    "Gay bars", "Neighborhood bars", "Drinking places (alcoholic beverages)", "Drinking place", "Nightclub", "Night club", "Nightclubs", "Nightclub and lounge", "Bares",
+    "Bares de tapas", "Bar de copas", "Discoteca", "Discotecas", "Boîte de nuit", "Discothèque", "Bars à vin", "Nachtclub", "Diskothek", "Weinbar", "Cocktailbar",
+    "Wijnbar", "Nattklubb", "Natklub", "Vinbar", "Yökerho", "Pubi", "Gece kulübü", "Barlar", "Kelab malam", "Klub malam", "Diskotek", "Hộp đêm", "Vũ trường",
+    "Ночной клуб", "Бары", "ملهى ليلي", "حانة", "नाइट क्लब", "पब", "ไนท์คลับ", "ผับ", "บาร์", "ナイトクラブ", "バー", "ショットバー", "ワインバー", "カクテルバー", "夜店", "夜总会", "夜總會", "清吧",
+    "酒馆", "小酒馆", "酒館", "迪厅", "나이트클럽", "와인바", "칵테일바", "펍", "주점", "포차", "Boate", "Danceteria", "Birreria", "Locale notturno", "পানশালা"];
+  const CTL = [
+    "Candy bars", "Granola bars", "Protein bars", "Chocolate bars", "Gold bars", "Silver bars", "Steel bars", "Pull-up bars", "Towel bars", "Grab bars", "Light bars",
+    "Sound bars", "Lemon bars", "Soap bars", "Bar exams", "Nail bars", "Brow bars", "Blow dry bars", "Oxygen bars", "Bar stools", "Monkey bars", "Roll bars", "Tow bars",
+    "Juice bars", "Salad bars", "Golf club", "Book club", "Country club", "Fan club", "Lounge chairs", "Night shift cleaning", "Disco ball rental", "Bar code scanners",
+    "Barbershops", "サーバー保守", "ハンバーガー", "バーバー", "バーベキュー", "网吧", "书吧", "水吧", "酒店", "酒行", "골프 클럽", "북클럽", "펍지 대회", "บาร์บีคิว", "บาร์เบอร์", "पब्लिक स्कूल",
+    "Public relations", "Publishing house", "Pubic hair waxing", "Nightclub promoter", "Nightclub DJ services", "Bar consulting"];
+  const ids = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string) => `${w}: ${segmentOf(w)}, kind ${kindOf(w)?.key ?? "none"}, ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, ${ids(w).filter(id => /alcohol|tabc|food/.test(id)).join(",") || "no alcohol or food step"}`;
+  forEvery("bars: a plural bar or pub, a nightclub and a drinking place in any language Placetta speaks is a food place that pours alcohol, with Texas's TABC permit and Houston's food dealer's permit on its plan",
+    POS, w => { const got = ids(w); return (segmentOf(w) === "restaurant" && /^(bar|restaurant)$/.test(kindOf(w)?.key ?? "") && got.includes("pv-tx-tabc") && got.includes("pv-hou-food-dealer")) || read(w); });
+  forEvery("bars: gold, steel, pull-up, lemon or granola bars, a juice or nail bar, a golf club, a nightclub promoter, 网吧 and バーベキュー pour no alcohol and are no drinking place",
+    CTL, w => { const got = ids(w); return (!sellsAlcohol(w) && !got.includes("pv-tx-tabc") && !got.includes("pv-g-alcohol") && kindOf(w)?.key !== "bar") || read(w); });
+}
+
 // 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432
 // such plans across 18 cities). Texas, California, New York, Illinois, Florida and Washington now name theirs, read from
 // each state's own page; every other state gets a row that says who to ask. A maker, a wholesaler, a school or a

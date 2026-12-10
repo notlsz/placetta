@@ -1097,12 +1097,30 @@ export const EATS = new RegExp(`${EATS_NAMED.source}|${WORLD_EATS}`, "i");
  *  pours no alcohol (b018788bd gave each a state alcohol license and a bar's code on the forms), and a massage or spa
  *  "saloon" is no bar. And the drinking places named in Spanish and German: a cervecería, a taberna, a Weinstube. */
 const POURS_NAMED = /(?<!\b(?:hair|nail|beauty|barber|tattoo|pet|dog|grooming|massage|spa|shoe|shoeshine|tanning|lash|brow|wax|waxing|piercing)\s)\bsaloons?\b|\bspeakeas(?:y|ies)\b|(?<!\b(?:chocolate|cacao|cocoa|olive oil|oils?|vinegars?|teas?|matcha|coffee|espresso|cold brew|kombucha|sodas?|root beer|ginger beer|water|juice|cheeses?|honey|maple|hot sauce|sauces?|spices?|salsa|jerky|perfume|fragrance|candles?)\s)\b(?:tap ?rooms?|tasting rooms?)\b|\bbrew ?pubs?\b|\bbeer (?:gardens?|halls?)\b|biergartens?|\bcider ?houses?\b|\bcider(?:y|ies)\b|\bmeader(?:y|ies)\b|\bcocktail (?:lounges?|bars?)\b|\bcervecer[ií]as?\b|\bsidrer[ií]as?\b|\btabernas?\b|\bvinotecas?\b|\benotecas?\b|\bweinstuben?\b|\bbierstuben?\b|\bbrauh[aä]us(?:er)?\b/i;
-export const POURS = new RegExp(`${POURS_NAMED.source}|${WORLD_POURS}`, "i");
+/** Things sold or fitted as "bars", which pour nothing: gold or steel bars, pull-up, tow or grab bars, a menu or status
+ *  bar, and the packaged bars a store sells (granola, protein, candy, lemon). Read before a plural "bars" only: "Gold Bar"
+ *  or "Lemon Bar" alone may be a bar's own name. */
+export const GOODS_BAR = String.raw`gold|silver|platinum|bullion|steel|iron|metal|alumin(?:um|ium)|copper|brass|titanium|rebar|tow|roll|sway|torsion|pull[- ]?ups?|chin[- ]?ups?|monkey|parallel|weight|safety|scroll|status|progress|nav(?:igation)?|menu|task|led|lemon|granola|protein|energy|cereal|candy|chocolate|snacks?|nuts?|fruit|oat(?:meal)?|dates?|jerky|popcorn`;
+/** A plural "bars" that pours drinks ("Wine bars", "Dive bars", "Bars and nightclubs"), not one named for a soft drink, a
+ *  dish, a service or goods (SOFT_BAR, DISH_BAR, SERVICE_BAR, GOODS_BAR), nor "bars of soap". */
+const BARS = String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR}|${GOODS_BAR})\s)\bbars\b(?!\s+(?:(?:${BAR_NOT_PLACE})|of\b))`;
+/** The drinking places a plural, a nightclub or another language names. NAICS 722410, Drinking Places (Alcoholic
+ *  Beverages), "comprises establishments known as bars, taverns, nightclubs, or drinking places primarily engaged in
+ *  preparing and serving alcoholic beverages for immediate consumption". Until 2026-12-10 the food test read "bar" and
+ *  "pub" in the singular only and named no nightclub, so "Wine bars", "Pubs", NAICS's own "Drinking places (alcoholic
+ *  beverages)", a nightclub in any language, a Weinbar, a バー, a 清吧, a 酒馆, a 夜店 or a 와인바 was planned as a retail
+ *  store, with no liquor license and no food permit. A firm that promotes, plays at, guards, lights or furnishes a
+ *  nightclub is none. */
+const DRINKING_PLACES = String.raw`${BARS}|\bpubs\b(?!\s+crawls?)|\bdrinking (?:places?|establishments?)\b|\bjuke joints?\b|\bhonky[- ]?tonks?\b|\bnight ?clubs?\b(?!\s+(?:promot\w*|djs?|disc jockeys?|security|bouncers?|lighting|sound|furniture|design\w*|equipment|suppl\w*|photograph\w*|cleaning|insurance|marketing|consult\w*|staffing|software|apps?|tickets?|ticketing|guides?|tours?|reviews?|directory|listings?|magazines?|wear|apparel|dress(?:es)?|outfits?|fashion|clothing|shoes|music|mix(?:es)?|radio|games?)\b)|\bdiscoth[eè]ques?\b|\bbares\b|\bdiscotec(?:as?|he)\b|\bboates?\b|\bdanceterias?\b|\bcasas? noturnas?\b|\bbirrer[ií](?:as?|e)\b|\blocal[ei] notturn[oi]\b|\bbo[iî]tes? de nuit\b|\bnachtclubs?\b|\bdiskothek(?:en)?\b|\b(?:wein|wijn|vin|cocktail|bier|whiske?y|sport|tapas|hotel|strand|karaoke|piano)bar(?:s|en|er)?\b|\bnattklubb(?:ar|en|er)?\b|\bnatklub(?:ber|ben)?\b|\bpubar\b|\bv(?:æ|ae)rtshus(?:e|et)?\b|\by[öo]kerho(?:t)?\b|\bpubi(?:t)?\b|\bbaarit\b|\bgece kul[uü](?:b[uü]|pleri)(?![a-zıçşğöü])|\bbarlar(?:[ıi])?(?![a-zıçşğöü])|\b(?:kelab|klub) malam\b|\bdiskotek\b|\bh[oộ]p [đd][eê]m\b|\bv[uũ] tr[uư][oơờ]ng\b|ночн(?:о[йи]|ые|ого|ых) клуб(?:ы|а|ов)?|(?<![а-яё])(?:бары|пабы)(?![а-яё])|ملهى ليلي|ملاهي ليلية|حانة|حانات|नाइट ?क्लब|पब(?![\u0900-\u097F])|পানশালা|নাইট ?ক্লাব|ไนท์คลับ|ผับ|บาร์(?!บี|เบอร์|โค้ด)|ナイトクラブ|(?<![ァ-ヶー])バー(?![ァ-ヶー])|(?:ワイン|ショット|カクテル|スポーツ|ダイニング|ビア|ビール|ウイスキー|ウィスキー|ジャズ|ダーツ|オーセンティック|ホテル|カラオケ|シガー|ミュージック)バー(?![ァ-ヶー])|夜店|夜总会|夜總會|清吧|酒馆|酒館|酒廊|迪厅|迪廳|慢摇吧|慢搖吧|啤酒屋|나이트 ?클럽|(?:와인|칵테일|위스키|스포츠|재즈|루프탑) ?바(?![가-힣])|펍(?![가-힣])|주점(?![가-힣])|(?:실내)?포차(?![가-힣])|포장마차|መጠጥ ቤት`;
+export const POURS = new RegExp(`${POURS_NAMED.source}|${DRINKING_PLACES}|${WORLD_POURS}`, "i");
+/** A plural "bars" that serves food or soft drinks, counted as a food place as the singular is: "Espresso bars", "Raw
+ *  bars", "Salad bars" (not gold, granola or nail bars). */
+const COUNTER_BARS = new RegExp(String.raw`(?<!\b(?:${SERVICE_BAR}|${GOODS_BAR})\s)\bbars\b(?!\s+(?:(?:${BAR_NOT_PLACE})|of\b))`);
 /** Whether these words (lowercase, accents off) name a place that makes, serves or sells food or drink. */
 /** The cafés and tea houses named in the other languages Placetta speaks (WORLD_CAFES, WORLD_TEAS). */
 const WORLD_DRINKS = new RegExp(`${WORLD_CAFES}|${WORLD_TEAS}`, "i");
 const TEA_COFFEE_STORE = new RegExp(TEA_COFFEE_STORES, "i"), TEA_COFFEE_STORES_ALL = new RegExp(TEA_COFFEE_STORES, "gi");
-const servesFood = (t: string) => FOOD_PLACE.test(t) || SWEETS.test(t) || EATS.test(t) || POURS.test(t) || WORLD_DRINKS.test(t);
+const servesFood = (t: string) => FOOD_PLACE.test(t) || SWEETS.test(t) || EATS.test(t) || POURS.test(t) || WORLD_DRINKS.test(t) || COUNTER_BARS.test(t);
 
 /** A business whose words name food but which doesn't make, serve or sell it: software, an agency, a consultant, a
  *  photographer, a tutor, a cleaner, a repair or remodeling trade, a salon "bar", the bar exam, food for pets. Until
