@@ -48,17 +48,19 @@
   /* ------------------------------ the catalog ------------------------------ */
   var norm = function (s) { return String(s).replace(/\s+/g, " ").trim(); };
   var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
-  var exact = null, slotted = null, catalogLoading = null;
+  var exact = null, slotted = null, loose = [], catalogLoading = null;
   /** The catalog as two indexes: a template with no slot by its words, and the slotted ones as patterns, each with its
    *  longest fixed piece so a text that doesn't hold it is passed over without a pattern being tried. */
   function index(c) {
-    exact = new Map(); slotted = [];
+    exact = new Map(); slotted = []; loose = [];
     for (var i = 0; i < c.s.length; i++) {
       var k = c.s[i][0], t = c.s[i][1];
       if (!/\{\d+\}/.test(t)) { exact.set(t, k); continue; }
       var pieces = t.split(/\{\d+\}/), order = (t.match(/\{(\d+)\}/g) || []).map(function (x) { return +x.slice(1, -1); });
       var fixed = pieces.join("").replace(/[^A-Za-z]/g, "");
-      if (fixed.length < 3) continue;                     // "{0} {1}": nothing to know it by
+      // "{0} {1}": nothing to know it by. "{0} in {1}", "{0} to {1}": too little to know it by alone, used only when
+      // every slot is itself known (a phrase of the catalog, a date or a name: "Coffee shops in Oakland")
+      if (fixed.length < 3) { if (fixed.length && order.length === 2) loose.push({ k: k, order: order, re: new RegExp("^" + pieces.map(esc).join("(.+?)") + "$") }); continue; }
       var chunk = pieces.slice().sort(function (a, b) { return b.length - a.length; })[0];
       slotted.push({ k: k, chunk: chunk, order: order, re: new RegExp("^" + pieces.map(esc).join("(.+?)") + "$") });
     }
@@ -129,6 +131,12 @@
     if ((m = /^([A-Z][a-z]{2,8}\.?) (\d{1,2}), (\d{4})$/.exec(n)) && mon(m[1]) >= 0) return fmt({ year: "numeric", month: m[1].length > 4 ? "long" : "short", day: "numeric" }, new Date(+m[3], mon(m[1]), +m[2], 12));
     // December 2026
     if ((m = /^([A-Z][a-z]{2,8}) (\d{4})$/.exec(n)) && mon(m[1]) >= 0) return fmt({ year: "numeric", month: m[1].length > 4 ? "long" : "short" }, new Date(+m[2], mon(m[1]), 1, 12));
+    // a range: Nov 23 to Dec 6, Nov 16 to 29, Dec 21 to Feb 7 (into the next year), as the language writes a range
+    if ((m = /^([A-Z][a-z]{2,8})\.? (\d{1,2}) (?:to|–|-) (?:([A-Z][a-z]{2,8})\.? )?(\d{1,2})$/.exec(n)) && mon(m[1]) >= 0 && (!m[3] || mon(m[3]) >= 0)) {
+      var a = new Date(2026, mon(m[1]), +m[2], 12), e = new Date(2026, m[3] ? mon(m[3]) : mon(m[1]), +m[4], 12);
+      if (e < a) e.setFullYear(2027);
+      try { return new Intl.DateTimeFormat(lang, { month: "short", day: "numeric" }).formatRange(a, e); } catch (x) { /* an older browser: as it is */ }
+    }
     // Dec 9 / December 9
     if ((m = /^([A-Z][a-z]{2,8}\.?) (\d{1,2})$/.exec(n)) && mon(m[1]) >= 0) return fmt({ month: m[1].length > 4 ? "long" : "short", day: "numeric" }, new Date(2026, mon(m[1]), +m[2], 12));
     // Sat / Saturday (4 Jan 2026 was a Sunday)
@@ -158,6 +166,21 @@
     if (glue === " " && /^(ja|th)/.test(lang || "")) glue = "";
     return outs.join(glue);
   }
+  // a phrase the catalog has (as written, or capitalized: a form's name inside a sentence is lowercased), or a date
+  var cap1 = function (v) { return v.charAt(0).toUpperCase() + v.slice(1); };
+  function knows(v) { return !!(exact.get(v) || (/^[a-z]/.test(v) && exact.get(cap1(v))) || dateIn(v)); }
+  // a template's slots filled in: each value translated as any text is ("10 agencies", "auto repair shop"), a
+  // lowercased one looked up capitalized and written lowercased again where the language has capitals, and an English
+  // article on its own ("an" before "auto repair shop") left out, as most languages have none
+  function fill(tpl, vals, n) {
+    return datesInside(tpl.replace(/\{(\d+)\}/g, function (_, d) {
+      var v = vals[+d]; if (v == null) return "";
+      var nv = norm(v); if (/^(a|an|the)$/i.test(nv)) return "";
+      var tv = nv.length < n.length && /[A-Za-z]{2}/.test(nv) ? translate(nv) : null;
+      if (tv == null && /^[a-z]/.test(nv) && nv.length < n.length) { tv = translate(cap1(nv)); if (tv != null && tv.charAt(0) !== tv.charAt(0).toLowerCase() && tv.charAt(1) === tv.charAt(1).toLowerCase()) tv = tv.charAt(0).toLowerCase() + tv.slice(1); }
+      return tv != null ? tv : (dateIn(nv) || v);
+    })).replace(/ {2,}/g, " ").replace(/^ | $/g, "");
+  }
   function translate(s) {
     var n = norm(s);
     if (!n || !exact || !/[A-Za-z]{2}/.test(n)) return null;
@@ -166,18 +189,32 @@
     var out = dateIn(n), k = out ? null : exact.get(n);
     if (out) { /* a date: written as the language writes it */ }
     else if (k) { used.add(k); if (dict[k]) out = dict[k]; else want(k); }
-    else for (var i = 0; i < slotted.length; i++) {
+    var matched = false;
+    if (!out && !k) for (var i = 0; i < slotted.length; i++) {
       var t = slotted[i];
       if (n.indexOf(t.chunk) < 0) continue;
       var m = t.re.exec(n);
       if (!m) continue;
+      matched = true;
       used.add(t.k);
       if (!dict[t.k]) { want(t.k); break; }
       var vals = {};
       t.order.forEach(function (slot, j) { vals[slot] = m[j + 1]; });
       // a slot's value is translated as any text is ("10 agencies", "auto repair shop"); an English article on its own
       // ("an" before "auto repair shop") is left out, as most languages have none
-      out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var nv = norm(v); if (/^(a|an|the)$/i.test(nv)) return ""; var tv = nv.length < n.length && /[A-Za-z]{2}/.test(nv) ? translate(nv) : null; return tv != null ? tv : (dateIn(nv) || v); })).replace(/ {2,}/g, " ").replace(/^ | $/g, "");
+      out = fill(dict[t.k], vals, n);
+      break;
+    }
+    // the short templates ("{0} in {1}", "{0} to {1}"), only when every slot is known: a phrase of the catalog, a date,
+    // or a name, and one at least isn't a name ("Coffee shops in Oakland", "Nov 23 to Dec 6")
+    if (out == null && !k && !matched) for (var j = 0; j < loose.length; j++) {
+      var lt = loose[j], lm = lt.re.exec(n);
+      if (!lm) continue;
+      var lv = {}, known = 0, fine = true;
+      lt.order.forEach(function (slot, x) { var v = norm(lm[x + 1]); lv[slot] = v; if (knows(v)) known++; else if (!/^[A-Z][\w.'’-]*( [A-Z][\w.'’-]*){0,3}$/.test(v)) fine = false; });
+      if (!fine || !known) continue;
+      used.add(lt.k);
+      if (dict[lt.k]) out = fill(dict[lt.k], lv, n); else want(lt.k);
       break;
     }
     // a quotation as the page sets it (a customer's words in “ ”): the words inside, in the page's own marks
@@ -279,6 +316,10 @@
   var ARROWS = ["M15 18l-6-6 6-6", "M9 18l6-6-6-6", "M9 5l7 7-7 7", "M15 5l-7 7 7 7", "M4 10h11m-4-4 4 4-4 4", "M5 12h14M13 6l6 6-6 6",
     "M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3", "M4 9h10.5a5.5 5.5 0 0 1 0 11H11"];
   var BASE_CSS = [
+    // a translated page's words can be longer than the English the layout was drawn for ("Schankerlaubnis",
+    // "Baupläne-Prüfung"): a table cell breaks and hyphenates them, and any other word too long for its line breaks
+    'html[lang]:not([lang^="en"]):not([lang^="zh"]) body{overflow-wrap:break-word}',
+    'html[lang]:not([lang^="en"]):not([lang^="zh"]) :is(td,th){overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}',
     "html[dir=rtl] svg:has(" + ARROWS.map(function (d) { return 'path[d="' + d + '"]'; }).join(",") + "){scale:-1 1}",
     "html.pl-rtl-wait body{opacity:0!important}",
     ".pl-locale{position:relative;font-family:inherit}",

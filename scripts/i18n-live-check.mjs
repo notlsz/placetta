@@ -49,7 +49,8 @@ for (const lang of LANGS) for (const path of PAGES) for (const w of [375, 1280])
     for (let n; (n = w.nextNode());) {
       const el = n.parentElement; if (!el || !el.offsetParent || el.closest("script,style,code,pre,textarea,[translate=no],.notranslate,.pl-locale")) continue;
       const t = n.data.replace(/\s+/g, " ").trim();
-      const words = t.toLowerCase().match(/[a-z’']+/g) || [];
+      // words as the language writes them ("confían" is one word, not "conf" and "an")
+      const words = t.toLowerCase().match(/[\p{L}’']+/gu) || [];
       if (words.length < 3 && !/[^\x00-\x7F]/.test(t)) continue;
       if (words.length >= 3 && words.filter(x => SMALL.has(x)).length / words.length >= 0.25) { english++; left.push(t.slice(0, 90)); }
       else known++;

@@ -159,6 +159,10 @@ const overlaps = p => p.evaluate(() => {
   const parts = ["Statement of Information (California LLC): Does not expire.", "Does not expire. Often issued the same day."];
   await p.evaluate(ps => ps.forEach(x => PlacettaLocale.translate(x)), parts); await p.waitForTimeout(1500);
   const joined = await p.evaluate(ps => ps.map(x => PlacettaLocale.translate(x)), parts);
+  const loose = ["Coffee shops in Oakland", "Nov 23 to Dec 6", "Dec 21 to Feb 7"];
+  for (let i = 0; i < 2; i++) { await p.evaluate(xs => xs.forEach(x => PlacettaLocale.translate(x)), loose); await p.waitForTimeout(1500); }
+  const lo = await p.evaluate(xs => xs.map(x => PlacettaLocale.translate(x)), loose);
+  ok(/\[es-419\] Coffee shops/.test(lo[0] || "") && /\[es-419\]/.test(lo[0]) && lo[1] && !/Nov|Dec/.test(lo[1]) && lo[2] && !/Dec|Feb/.test(lo[2]), "a short template (\"{0} in {1}\") is used when its slots are known, and a date range is written as the language writes one", lo);
   const slot = "Licenses and permits to open an auto repair shop in Irvine";
   await p.evaluate(x => PlacettaLocale.translate(x), slot); await p.waitForTimeout(1500);
   await p.evaluate(x => PlacettaLocale.translate(x), slot); await p.waitForTimeout(1500);
@@ -227,6 +231,11 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
     ok(st.lang === code && st.dir === (code === "ar" ? "rtl" : "ltr") && !st.sideways, `${path} in ${code} at ${w}: the page's language and direction, nothing sideways`, st);
     ok(v.marked > 3 && v.marked / (v.marked + v.english) > 0.6, `${path} in ${code}: translated (${v.marked} of ${v.marked + v.english})`, v);
     if (code === "ar") ok(ov.n <= 2, `${path} in Arabic at ${w}: no text drawn over other text (${ov.n})`, ov);
+    if (code === "ar" && w === 375 && path === "about.html") {
+      // a word far longer than its English, in a table cell (German's "Schankerlaubnis"): it breaks, nothing scrolls
+      const wide = await p.evaluate(() => { const td = document.querySelector("td"); if (!td) return null; td.textContent = "Schankerlaubnisbaupläneprüfungsverfahrensordnung " + td.textContent; return document.documentElement.scrollWidth > innerWidth + 1; });
+      ok(wide === false, "a translated table's long word breaks instead of pushing the page sideways", wide);
+    }
     // arrows point the way the line reads: an arrow icon is turned, a text arrow in translated words is turned
     if (code === "ar") {
       const ar = await p.evaluate(() => { const s = [...document.querySelectorAll("svg")].filter(x => x.querySelector('path[d="M15 18l-6-6 6-6"],path[d="M5 12h14M13 6l6 6-6 6"],path[d="M4 10h11m-4-4 4 4-4 4"]')); return { n: s.length, turned: s.filter(x => getComputedStyle(x).scale === "-1 1").length, text: window.PlacettaLocale && PlacettaLocale.translate("Start here →") }; });

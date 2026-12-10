@@ -9131,3 +9131,21 @@ agencies' pages {1}"), when enough words remain to find the line by; the page fi
 language writes it.
 
 **Rule.** A catalog key never carries a value that changes on its own: a date, a count, a price that's re-read.
+
+## 2026-12-10: the live check in 10 languages found "Coffee shops in Oakland", date ranges and a German table left over
+
+**What happened.** `i18n-live-check.mjs` passed 98 of 120 page views. A form guide's related links ("Coffee shops in
+Oakland"), the home page's date ranges ("Nov 23 to Dec 6") and a form's lowercased name inside a sentence stayed
+English in every language; About scrolled sideways at 375 in German and Russian; and the check itself split
+"confían" at its accent and counted "an" as English.
+
+**Why.** A template with almost no words of its own ("{0} in {1}") was skipped, rightly, as too loose to match by; a
+date range was kept as a whole phrase whose dates the model left in English; a slot's value was looked up only as
+written, not capitalized; and a pricing table's German compounds couldn't break.
+
+**The guards.** A short template is used when every slot is known (a phrase, a date or a name, at least one not a
+name); a date range is written with `Intl.DateTimeFormat.formatRange` in the page's language; a lowercased slot is
+looked up capitalized; on a translated page a table cell breaks and hyphenates a long word. The live check reads words
+as the language writes them.
+
+**Rule.** A check that measures language reads words by Unicode letters, never by ASCII.
