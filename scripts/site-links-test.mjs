@@ -324,6 +324,17 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
 
 await browser.close();
 server.close();
+/* ------------------------------------------------------------ 9. the short addresses people type
+   placetta.com/terms, /privacy and /about answered 404 (2026-12-09) while /trust and /pricing worked: each info page's
+   short address goes to its page, as anthropic.com/legal/privacy and openai.com/policies/privacy-policy do. */
+{
+  const cfg = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
+  const to = new Map([...(cfg.redirects ?? []), ...(cfg.rewrites ?? [])].map((r) => [r.source, r.destination]));
+  const missing = ["terms", "privacy", "about", "ai", "authorization", "editorial", "partners", "stats"].filter((p) => to.get(`/${p}`) !== `/${p}.html` || !existsSync(join(SITE, `${p}.html`)));
+  if (missing.length) fail("short addresses", missing.map((p) => `/${p} doesn't go to /${p}.html`).join(", "));
+  else ok("/terms, /privacy, /about and the other info pages' short addresses go to their pages");
+}
+
 /* ------------------------------------------------------------ 7. what we refund agrees everywhere
    docs/LESSONS.md, 2026-12-09: the pricing promised "Turned down because of a mistake on our side, you pay nothing"
    while the FAQ said "Fees are non-refundable" and the Terms said agency fees are ones "Placetta never refunds". The

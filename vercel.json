@@ -130,6 +130,46 @@
   ],
   "redirects": [
     {
+      "source": "/terms",
+      "destination": "/terms.html",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html",
+      "permanent": true
+    },
+    {
+      "source": "/ai",
+      "destination": "/ai.html",
+      "permanent": true
+    },
+    {
+      "source": "/authorization",
+      "destination": "/authorization.html",
+      "permanent": true
+    },
+    {
+      "source": "/editorial",
+      "destination": "/editorial.html",
+      "permanent": true
+    },
+    {
+      "source": "/partners",
+      "destination": "/partners.html",
+      "permanent": true
+    },
+    {
+      "source": "/stats",
+      "destination": "/stats.html",
+      "permanent": true
+    },
+    {
       "source": "/next.html",
       "destination": "/",
       "permanent": false
