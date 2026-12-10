@@ -368,6 +368,35 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a tobacco shop, hookah lounge or vape shop in any language gets its Texas permit
+
+Run for 39 names of a tobacco or cigar shop, 28 of a hookah lounge, bar or café and 15 of a vape shop, in the languages
+Placetta speaks beyond the nine its tobacco words already held, in Houston: none got Texas's tobacco or vapor retailer
+permit, and none was a tobacco shop on the forms (each a retail store with no code); 65 of their 91 first lines ("X in
+Houston, TX", with nine names from the languages already held) started no account; a Zigarrenfabrik got the retailer
+permit and a tekel bayi only the liquor step. Of 40 first lines naming a business in Chinese or Japanese in English ("X in
+Houston, TX", "Opening a X in Houston, TX", "We're opening a X in Houston, TX", "Hi! We're starting a X at 12 Elm St,
+Houston, TX"), none started an account under the name as written ("奶茶店 in", "Opening a 面包店", "餐厅"). Now
+`TOBACCO_ABROAD`, `E_CIG_ABROAD` and `VAPES_ABROAD` hold the tobacco, hookah and e-cigarette words of Russian, Ukrainian,
+Turkish, Arabic, Persian, the Indian languages, Vietnamese, Thai, Malay and Indonesian, Polish, Dutch, the Nordic
+languages, Finnish, Greek, Swahili and Amharic, `NOT_RETAIL_ABROAD` their factory and wholesale words, `smokes` keeps a
+Cyrillic letter's mark, the first line reads them (`SMOKE_WORDS`), a hookah lounge named abroad keeps its own kind
+(`SERVED_HERE`), and the first line takes the English place and opener off a name in Chinese or Japanese. Measured: 39 of
+39 tobacco shops get the tobacco retailer permit as a tobacco shop (459991); 28 of 28 hookah lounges the tobacco retailer
+permit, keeping their kind; 15 of 15 vape shops the vapor retailer permit as 459991; 91 of 91 first lines start an account
+under the name as written; 40 of 40 Chinese and Japanese names in English lines; a tekel bayi and a 烟酒店 are liquor
+stores (445320) with the tobacco retailer permit; and the 20 controls (a sigara böreği, a τσιγαριστό, La Cigarra, a
+chichería and a chicha morada stand, a tiệm thuốc bắc and a nhà thuốc, tobacco factories and wholesalers in six
+languages, a shishamo sushi bar, two clay studios, a чайная and a кафе) get no tobacco or vapor permit. Of the 744 kinds
+at 12 cities (17,856 plans), the 744 kinds' codes and the 6,241 generated lines, none change; of the 26,784 first lines,
+1,080 change and none goes from read to unread: 852 lines naming a business in Chinese now start an account under the
+name as written (not "串串店 in", "Opening a 串串店" or the chip's word "餐厅"), 192 read parts drop " in Toronto ON" or
+" at 12 Elm St", and 36 "Hookah lounge" lines now carry the Retail chip, as a smoke shop's do. Tested: the 18 suites, `test:lessons` (seven new properties; 189 of
+their 235 cases fail before the fix), the prevention cases (22) and the jurisdiction sweep. Noted, not fixed: "Trafika"
+(Czech) and a bare "Шиша" stay unread; a "Hookah bar", "Cigar bar" or "Кальян-бар" is read as a bar that pours, with
+Texas's TABC permit, as it was in English; and "Hi! We're starting a Bakery at 12 Elm St, Jaipur" still names the
+business "Bakery at 12 Elm St Jaipur" when no place is read.
+
 ### 2026-12-10: a tea house and a dairy store in any language get their food permit
 
 Run for 29 names of a tea house, tea room or tea stall and 42 of a dairy store, in English and the other languages

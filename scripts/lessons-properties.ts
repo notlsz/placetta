@@ -2757,6 +2757,55 @@ forEvery("documents: an employer registration is about staff, the employer ident
     CTL, w => { const got = ids(w); return (!sellsAlcohol(w) && !got.includes("pv-tx-tabc") && !got.includes("pv-g-alcohol") && kindOf(w)?.key !== "bar") || read(w); });
 }
 
+// 2026-12-10 (bug hunt): a tobacco shop got the state's tobacco retailer licence in English, Chinese and seven other
+// languages, and a hookah lounge only by its English, Chinese and Korean names. A Табачный магазин, a Tütün dükkanı, an
+// محل تبغ, a तंबाकू की दुकान, a Tiệm thuốc lá, a Toko rokok, a Sklep tytoniowy, a Sigarenwinkel, a Tobaksaffär or a
+// Καπνοπωλείο got none (39 of these 39), and was a retail store with no code; a Кальянная, a Nargile salonu, a Bar à
+// chicha, a Narguilería, a シーシャバー, an مقهى شيشة or a हुक्का बार none either (28 of 28); a Магазин электронных
+// сигарет or a Sklep z e-papierosami no vapor licence (15 of 15). Even a Tabaquería or a タバコ屋 named in the first line
+// started no account (65 of 91), and a name in Chinese or Japanese in an English line kept the words around it ("奶茶店
+// in", "Opening a 面包店", "串串店 at 12 Elm St"). A Zigarrenfabrik (a cigar factory) got the retailer licence. Now the
+// tobacco, hookah and e-cigarette words of every language Placetta speaks are in TOBACCO_ABROAD and E_CIG_ABROAD
+// (src/forms/sectors.ts), read with a Cyrillic letter's mark kept (smokes), the first line reads them (SMOKE_WORDS,
+// src/plan/line.ts), and a hookah lounge keeps its own kind as in English (SERVED_HERE, src/plan/prefill.ts)
+{
+  const SHOPS = [
+    "Табачный магазин", "Табачная лавка", "Магазин табака", "Магазин сигар", "Тютюновий магазин", "Tütün dükkanı", "Tütüncü", "محل تبغ", "محل سجائر", "محل دخان",
+    "तंबाकू की दुकान", "सिगरेट की दुकान", "সিগারেটের দোকান", "புகையிலை கடை", "Cửa hàng thuốc lá", "Tiệm thuốc lá", "Tiệm xì gà", "ร้านขายบุหรี่", "ร้านยาสูบ", "Toko tembakau",
+    "Toko rokok", "Kedai rokok", "Toko cerutu", "Sklep tytoniowy", "Sklep z papierosami", "Sklep z cygarami", "Sigarenwinkel", "Sigarenzaak", "Tobaksaffär", "Tobakshandel",
+    "Tobaksforretning", "Tobakksbutikk", "Tupakkakauppa", "Καπνοπωλείο", "Duka la sigara", "Duka la tumbaku", "የሲጋራ ሱቅ", "Snusbutik", "Cigarrbutik"];
+  const HOOKAH = [
+    "Кальянная", "Кальян-бар", "Кальянный бар", "Nargile salonu", "Nargile kafe", "Nargileh lounge", "Bar à chicha", "Chicha lounge", "Narguilería", "Narguileria",
+    "Cachimbería", "Shishabar", "Wasserpfeifen-Lounge", "Waterpijpcafé", "シーシャバー", "シーシャカフェ", "مقهى شيشة", "مقهى أرجيلة", "مقهى نرجيلة", "قلیان سرا", "हुक्का बार",
+    "हुक्का लाउंज", "บาร์ชิชา", "Hukka bar", "Arghileh lounge", "Ναργιλέ μπαρ", "물담배 바", "Quán shisha"];
+  const VAPE = [
+    "Магазин электронных сигарет", "Вейп шоп", "Вейп-шоп", "Вэйп шоп", "Elektronik sigara dükkanı", "Cửa hàng thuốc lá điện tử", "ร้านบุหรี่ไฟฟ้า", "Toko rokok elektrik", "Sklep z e-papierosami",
+    "E-sigarettenwinkel", "E-cigarettbutik", "Sähkötupakkakauppa", "Κατάστημα ηλεκτρονικού τσιγάρου", "ई-सिगरेट की दुकान", "متجر سجائر إلكترونية"];
+  const OLD = ["Tabaquería", "Estanco", "Bureau de tabac", "Tabakladen", "Tabaccheria", "Tabacaria", "タバコ屋", "담배 가게", "煙草店"];
+  const CJK = ["奶茶店", "火锅店", "面包店", "中餐馆", "咖啡店", "烟酒店", "ラーメン屋", "居酒屋", "寿司屋", "煙草店"];
+  const NOT = [
+    "Sigara böreği", "Sigara böreği dükkanı", "Τσιγαριστό", "La Cigarra", "Chichería", "Chicha morada stand", "Tiệm thuốc bắc", "Nhà thuốc", "Табачная фабрика",
+    "Оптовая продажа табака", "Tütün fabrikası", "Toptan sigara", "Fabryka papierosów", "Sigarenfabriek", "Zigarrenfabrik", "Shishamo sushi", "Argila studio", "Argile atelier",
+    "Чайная", "Кафе"];
+  const TOB = "pv-tx-cpa-tobacco-retailer", ECIG = "pv-tx-cpa-ecig-retailer";
+  const ids = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const read = (w: string) => `${w}: kind ${kindOf(w).key} ${kindOf(w).naics?.[0] ?? ""}, ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, ${ids(w).filter(id => /tobacco|ecig|food|tabc|alcohol/.test(id)).join(",") || "no tobacco, vapor, food or alcohol step"}`;
+  forEvery("tobacco everywhere: a tobacco or cigar shop named in any language Placetta speaks gets Texas's tobacco retailer permit and no vapor permit, and is a tobacco shop on the forms (NAICS 459991) that sells no food or alcohol",
+    SHOPS, w => { const h = ids(w), k = kindOf(w); return (h.includes(TOB) && !h.includes(ECIG) && k.key === "tobacco" && k.naics?.[0] === "459991" && !sellsAlcohol(w) && !h.some(id => /food/.test(id))) || read(w); });
+  forEvery("tobacco everywhere: a hookah lounge, bar or café named in any language Placetta speaks gets Texas's tobacco retailer permit and no vapor permit, and keeps its own kind (it serves), as a \"Hookah lounge\" does",
+    HOOKAH, w => { const h = ids(w); return (h.includes(TOB) && !h.includes(ECIG) && kindOf(w).key !== "tobacco") || read(w); });
+  forEvery("tobacco everywhere: an e-cigarette or vape shop named in any language Placetta speaks gets Texas's vapor retailer permit and no tobacco permit, and is NAICS 459991 on the forms",
+    VAPE, w => { const h = ids(w); return (h.includes(ECIG) && !h.includes(TOB) && kindOf(w).key === "tobacco") || read(w); });
+  forEvery("tobacco everywhere: a tobacco, hookah or vape seller named in any language Placetta speaks, then \"in Houston, TX\", starts an account there under the name as written",
+    [...SHOPS, ...HOOKAH, ...VAPE, ...OLD], w => { const r = readStart(`${w} in Houston, TX`); return (r?.city === "Houston" && r?.state === "TX" && r.what === w) || `${w} in Houston, TX: ${r ? `${r.what} in ${r.city}, ${r.state}` : "not read"}`; });
+  forEvery("first line: a business named in Chinese or Japanese in an English line (\"X in Houston, TX\", \"Opening a X in Houston, TX\", \"We're opening a X in Houston, TX\", \"Hi! We're starting a X at 12 Elm St, Houston, TX\") starts an account under the name as written, not with \"in\", \"Opening a\" or the street in it",
+    CJK.flatMap(w => [[w, `${w} in Houston, TX`], [w, `Opening a ${w} in Houston, TX`], [w, `We're opening a ${w} in Houston, TX`], [w, `Hi! We're starting a ${w} at 12 Elm St, Houston, TX`]]), ([w, line]) => { const r = readStart(line); return (r?.city === "Houston" && r.what === w) || `${line}: ${r ? `"${r.what}"` : "not read"}`; });
+  forEvery("tobacco everywhere: a sigara böreği (a pastry), a τσιγαριστό (a sauté), a La Cigarra, a chichería or chicha stand (a corn drink), a thuốc bắc or nhà thuốc (herbs, a pharmacy), a tobacco factory or wholesaler in six languages, a shishamo sushi bar and a clay studio get no tobacco or vapor permit",
+    NOT, w => !ids(w).some(id => /tobacco|ecig/.test(id)) || read(w));
+  forEvery("tobacco everywhere: a tekel bayi and a 烟酒店 sell liquor and tobacco: a liquor store on the forms (NAICS 445320) with Texas's tobacco retailer permit",
+    ["Tekel bayi", "烟酒店"], w => (kindOf(w).key === "liquor" && sellsAlcohol(w) && ids(w).includes(TOB)) || read(w));
+}
+
 // 2026-12-10 (bug hunt): a tea house was a food place in English, Chinese and six other languages, and a dairy store in
 // none. A Чайная, a Tetería, a "Salón de té", a Teehaus, a "Kedai teh", a चाय की दुकान, a ร้านน้ำชา or a 찻집 got no food
 // permit (28 of these 29), and a "Dairy store", a "Milk shop", a lechería, a crémerie, a latteria, a Milchladen, a

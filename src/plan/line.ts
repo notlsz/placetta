@@ -9,6 +9,7 @@ import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
 import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
+import { SMOKE_WORDS } from "../forms/sectors";
 import { cityAlias, cityAliasAt, cityAliasIn, countryInOtherWords, countryNamed, isCountryName } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
@@ -117,7 +118,9 @@ export const KINDS: [RegExp, string][] = [
   [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [new RegExp(`grocery|groceries|supermarket|超市|生鲜|${GROCERY_STORES}|${MEAT_STORES}|${FISH_STORES}|${PRODUCE_STORES}|${CANDY_STORES}|${SPECIALTY_STORES}|${CONVENIENCE_STORES}|${TORTILLA_STORES}|${MARKET_WORDS}`, "i"), "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
   // and a liquor store named in another language (LIQUOR_STORES, src/forms/registry.ts): until 2026-12-10 "Licorería en
   // Houston, TX", "Slijterij in Houston, TX" or "주류 판매점 in Houston, TX" started no account
-  [/warehouse|3pl|fulfil|仓库|物流/i, "Warehouse or 3PL"], [new RegExp(`retail|boutique|store|shop|零售|门店|商店|${LIQUOR_STORES}`, "i"), "Retail"]];
+  // and a tobacco or vape shop or a hookah lounge named in any language (SMOKE_WORDS, src/forms/sectors.ts): until
+  // 2026-12-10 "Tabaquería in Houston, TX", "Табачный магазин in Houston, TX" or "Кальянная in Houston, TX" started none
+  [/warehouse|3pl|fulfil|仓库|物流/i, "Warehouse or 3PL"], [new RegExp(`retail|boutique|store|shop|零售|门店|商店|${LIQUOR_STORES}`, "i"), "Retail"], [SMOKE_WORDS(), "Retail"]];
 
 /** The chips for a place that serves food: given only where the plan reads the line as one (readLine). */
 const FOOD_CHIPS = new Set(["Restaurant", "Coffee", "Milk tea", "Bakery and desserts"]);
@@ -438,6 +441,10 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
       .replace(/(开一家|开一个|开个|开家|开|開一家|開一間|開一個|開個|開家|開)(?=\S)/g, "").replace(/的(?=\S)/, "");
   }
   what = what.replace(/[,，、:：;；()（）]+/g, " ").replace(/\s+/g, " ").trim();
+  // and the English words around a name in Chinese or Japanese, the place after "in" or "at" and "Opening a" before the
+  // name: until 2026-12-10 "奶茶店 in Houston, TX" started an account named "奶茶店 in", "Opening a 面包店 in Houston, TX"
+  // one named "Opening a 面包店", and "Hi! We're starting a 串串店 at 12 Elm St, Jaipur" one named "串串店 at 12 Elm St"
+  if (lang === "zh") what = what.replace(/\s+(?:in|at|near|around)(?:\s+[A-Za-z0-9][^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]*)?$/iu, "").replace(OPENING, "").replace(OTHER_OPENING, "").replace(/^(a|an|my|our|the)\s+/i, "").trim();
   if (lang === "en") {
     what = what.replace(OPENING, "").replace(OTHER_OPENING, "").replace(/^(a|an|my|our|the)\s+/i, "");
     const lead = NEW.exec(what)?.[0];

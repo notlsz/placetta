@@ -35,21 +35,36 @@ const E_CIG = /\be-?cig(?:arette)?s?\b|\belectronic cigarettes?\b|电子烟|雾�
  *  distributor or wholesaler licence), not the store's. */
 const NOT_RETAIL = /\b(?:makers?|manufactur\w*|factor(?:y|ies)|plants?|farms?|growers?|distribut\w*|wholesal\w*|importers?|exporters?|brands?|repairs?|schools?|class(?:es)?|lessons|academ(?:y|ies)|tours?|apps?|software|consult\w*|marketing|agenc(?:y|ies)|photograph\w*|packaging|labels?|testing|labs?|laborator(?:y|ies)|law|lawyers?|attorneys?)\b|工厂|厂|批发|经销|分销|进口|出口|品牌|维修|培训|学校/i;
 /** E-cigarettes in Spanish, Portuguese, French, Italian, German, Japanese and Korean: a vape, never a cigarette. */
-const E_CIG_ABROAD = /\bcigarr(?:illo|o)s? electronicos?\b|\bcigarettes? electroniques?\b|\bsigarett[ae] elettronic[ah]e\b|\bcigarros? eletronicos?\b|\be-?zigarette?n?\b|\be-?zigis?\b|電子タバコ|电子タバコ|전자 ?담배/g;
-const VAPES_ABROAD = new RegExp(E_CIG_ABROAD.source + String.raw`|\bvapeo\b|\bvapers?\b|\bvapot\w*|\bdampfer ?(?:shops?|laden)\b|ベイプ|베이프`);
+const E_CIG_ABROAD = /\bcigarr(?:illo|o)s? electronicos?\b|\bcigarettes? electroniques?\b|\bsigarett[ae] elettronic[ah]e\b|\bcigarros? eletronicos?\b|\be-?zigarette?n?\b|\be-?zigis?\b|電子タバコ|电子タバコ|전자 ?담배|(?<![а-яёіє])электронн\S* сигарет\S*|\belektronik sigara\w*|(?:سجائر|سيجار[ةه]?|سيجارات) (?:ال)?[إا]لكتروني[ةه]?|\bthuoc la (?:đ|d)ien tu\b|บุหรี่ไฟฟ้า|\brokok elektrik\b|\be-?papieros\w*|\be-?sigaret\w*|\be-?cigarett?\w*|\be-?sigarett\w*|\bsahkotupak\w*|ηλεκτρονικ\S* τσιγαρ\S*|ई-? ?सिगरेट|इलेक्ट्रॉनिक सिगरेट/g;
+const VAPES_ABROAD = new RegExp(E_CIG_ABROAD.source + String.raw`|\bvapeo\b|\bvapers?\b|\bvapot\w*|\bdampfer ?(?:shops?|laden)\b|ベイプ|베이프|(?<![а-яёіє])в[еэ][йи]п`);
 /** Tobacco in the same languages: a tabaquería or estanco, a bureau de tabac, a Tabakladen, a tabaccheria, a tabacaria,
- *  a タバコ屋, a 담배 가게. Folded first, so 煙草 reads as 烟草 (TOBACCO). */
-const TOBACCO_ABROAD = /\btabaquerias?\b|\bestancos?\b|\btabacos?\b|\bcigarr(?:os|erias?)\b|\bbureaux? de tabac\b|\btabacs?\b|\btabak\w*|\bzigarr\w*|\bzigarette?n?\b|\btabacch\w*|\btabaccai\b|\btabacarias?\b|\bcharutarias?\b|たばこ|タバコ|葉巻|담배/;
+ *  a タバコ屋, a 담배 가게. Folded first, so 煙草 reads as 烟草 (TOBACCO), and a й is an и (табачныи). And in the other
+ *  languages Placetta speaks, with a hookah by its names there (until 2026-12-10 a Табачный магазин, a Tütün dükkanı, an
+ *  محل تبغ, a तंबाकू की दुकान, a Tiệm thuốc lá, a Toko rokok, a Sklep tytoniowy, a Sigarenwinkel, a Tobaksaffär, a
+ *  Καπνοπωλείο, a Кальянная, a Nargile salonu, a Narguilería, a シーシャバー or a tekel bayi got no retailer licence): not a sigara
+ *  böreği (a pastry), a La Cigarra (a cicada), a τσιγαριστό (a sauté), a Peruvian chicha or chichería (a corn drink) or a thuốc bắc (herbs). */
+const TOBACCO_ABROAD = new RegExp([
+  String.raw`\btabaquerias?\b|\bestancos?\b|\btabacos?\b|\bcigarr(?:os|erias?)\b|\bbureaux? de tabac\b|\btabacs?\b|\btabak\w*|\bzigarr\w*|\bzigarette?n?\b|\btabacch\w*|\btabaccai\b|\btabacarias?\b|\bcharutarias?\b|たばこ|タバコ|葉巻|담배`,
+  // a hookah: nargile, narguilé, narguilería, cachimba, a French bar à chicha, a Wasserpfeife, a waterpijp, a シーシャ
+  String.raw`\bnarg(?:h|u)?il\w*|\bcachimb\w*|\b(?:bars?|salons?) a chicha\b|\bchicha lounges?\b|\blounge chicha\b|\bshisha(?!mo)\w*|\bhukkah?\b|\barg(?:h|u)ileh\b|\bwasserpfeif\w*|\bwaterpijp\w*|\bvesipiip\w*|シーシャ|시샤`,
+  // Russian and Ukrainian, Turkish and Swahili, Polish, Dutch, the Nordic languages, Finnish, Greek
+  String.raw`(?<![а-яёіє])(?:табак|табачн|тютюн|сигар|папирос|кальян|махорк)|\btutun\w*|\btumbaku\b|\btyton\w*|\bpapieros\w*|\bcygar\w*|\bfajk[ai] wodn\w*|\bsigar(?!a bor)\w*|\btobak\w*|\bcigarr(?!as?\b)\w*|\bcigaret\w*|\bsnus\w*|\btupak\w*|\bsikari\w*|καπνοπωλ|τσιγαρ(?!ιστ|ιζ|ισμ)|ναργιλ`,
+  // Arabic and Persian, the languages of India, Vietnamese, Thai, Indonesian and Malay, Amharic
+  String.raw`تبغ|سجائر|سيجار|شيش[ةه]|[أاإ]رجيل[ةه]|نرجيل[ةه]|[أا]ركيل[ةه]|محل(?:ات)? (?:ال)?دخان|قلیان|قليان|تنباکو|تنباكو|سیگار|तंबाकू|तम्बाकू|तंबाखू|तम्बाखू|सिगरेट|सिगार|हुक्का|তামাক|সিগারেট|হুক্কা|તમાકુ|સિગારેટ|હુક્કા|புகையிலை|சிகரெட்|ஹுக்கா|పొగాకు|సిగరెట్|హుక్కా|ತಂಬಾಕು|ಸಿಗರೇಟ್|ಹುಕ್ಕಾ|പുകയില|സിഗരറ്റ്|ഹുക്ക|\bthuoc lao?\b|\bxi ga\b|บุหรี่|ยาสูบ|บารากู่|ชิชา|ซิการ์|\btembakau\b|\brokok\b|\bcerutu\b|\bsyisya\b|ሲጋራ|ትምባሆ|\btekel\b`,
+].join("|"));
+/** All of them, for the first line's chips (src/plan/line.ts): a tobacco or vape shop named in any language. */
+export const SMOKE_WORDS = (): RegExp => new RegExp(`${TOBACCO.source}|${VAPES.source}|${TOBACCO_ABROAD.source}|${VAPES_ABROAD.source}`, "i");
 /** NOT_RETAIL in the same languages: a fábrica, a Großhandel, a 工場, a 도매. */
-const NOT_RETAIL_ABROAD = /\b(?:fabric(?:a|as|ante|antes)|fabrique|usines?|fabrik\w*|hersteller\w*|gro(?:ss|ß)handel\w*|mayoristas?|grossistes?|ingrosso|atacad\w*|distribuidor\w*|distributeurs?|escuelas?|ecoles?|schulen?)\b|工場|工场|卸売|卸卖|공장|도매/;
+const NOT_RETAIL_ABROAD = /\b(?:fabric(?:a|as|ante|antes)|fabrique|usines?|fabrik\w*|hersteller\w*|gro(?:ss|ß)handel\w*|mayoristas?|grossistes?|ingrosso|atacad\w*|distribuidor\w*|distributeurs?|escuelas?|ecoles?|schulen?|fabrika\w*|toptan\w*|fabryk\w*|hurtowni\w*|fabriek\w*|groothandel\w*|grossist\w*|engros\w*|tehdas\w*|pabrik\w*|grosir\w*|nha may|ban buon|ban si)\b|\Bfabri(?:k|ek)\w*|工場|工场|卸売|卸卖|공장|도매|(?<![а-яёіє])(?:фабрик|завод|оптов|дистриб|производ)|مصنع|مصانع|بالجملة|कारखाना|फैक्ट्री|थोक|โรงงาน|ขายส่ง|εργοστασ|χονδρ/;
 /** What a business says it sells to smokers of tobacco and vapes: a smoke shop both, a vape shop vapes, a cigar lounge
  *  tobacco; a maker, a wholesaler or a service neither (NOT_RETAIL). */
 export function smokes(what: string): { tobacco: boolean; vapes: boolean } {
   // read with accents off and Traditional Chinese folded to Simplified (煙草 is 烟草, 電子煙 电子烟): until 2026-12-09
   // a 煙草店 or 電子煙店 in Hong Kong, a tabaquería, a bureau de tabac, a Tabakladen, a タバコ屋 and a 전자담배 매장 got no
   // retailer licence, and a "boutique de cigarette électronique" was read as a cigarette shop; and a firm that serves a
-  // smoke shop sells nothing to smokers itself (servedOut)
-  const t = simp(servedOut(what || "").toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").replace(NOT_SMOKES, " ");
+  // smoke shop sells nothing to smokers itself (servedOut); a Cyrillic letter keeps its mark, as in foldMarks
+  // (src/forms/registry.ts), so the й of "табачный" and "вейп" stays a й
+  const t = simp(servedOut(what || "").toLowerCase()).normalize("NFD").replace(/(?<![\u0400-\u04ff])[\u0300-\u036f]+/g, "").normalize("NFC").replace(/ё/g, "е").replace(/ї/g, "і").replace(NOT_SMOKES, " ");
   if (NOT_RETAIL.test(t) || NOT_RETAIL_ABROAD.test(t)) return { tobacco: false, vapes: false };
   const noVapes = t.replace(E_CIG, " ").replace(E_CIG_ABROAD, " ");
   return { tobacco: TOBACCO.test(noVapes) || TOBACCO_ABROAD.test(noVapes), vapes: VAPES.test(t) || VAPES_ABROAD.test(t) };

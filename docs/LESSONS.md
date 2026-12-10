@@ -8582,6 +8582,40 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: a tobacco shop or hookah lounge in Russian, Turkish, Arabic, Hindi or Vietnamese got no tobacco permit
+
+**What happened.** A tobacco shop got the state's tobacco retailer permit only when its name was in English, Chinese or
+one of seven other languages (Spanish, French, German, Italian, Portuguese, Japanese, Korean). In Houston, 39 of 39 other
+names ("Табачный магазин", "Tütün dükkanı", "محل تبغ", "तंबाकू की दुकान", "Tiệm thuốc lá", "Toko rokok", "Sklep
+tytoniowy", "Sigarenwinkel", "Tobaksaffär", "Καπνοπωλείο") got no permit and went on the forms as a retail store with no
+code; 28 of 28 hookah lounges named abroad ("Кальянная", "Nargile salonu", "Bar à chicha", "Narguilería", "シーシャバー",
+"مقهى شيشة", "हुक्का बार") and 15 of 15 vape shops ("Магазин электронных сигарет", "Вейп шоп", "Sklep z e-papierosami")
+got none either. 65 of their 91 first lines ("X in Houston, TX") started no account, even a Tabaquería's or a タバコ屋's,
+and a name in Chinese or Japanese in an English line kept the words around it: "奶茶店 in Houston, TX" started an account
+named "奶茶店 in", "Opening a 面包店 in Houston, TX" one named "Opening a 面包店", and "Hi! We're starting a 串串店 at 12 Elm
+St, Houston, TX" one named "餐厅". A Zigarrenfabrik (a cigar factory) got the retailer permit, and a tekel bayi (which
+sells liquor and tobacco) only the liquor step.
+
+**Why.** The tobacco words were added a few languages at a time, each from the one name the bug of the day used, so the
+other languages, the hookah words and the e-cigarette words were never listed. The tobacco test took the marks off
+every letter, so the й of "табачный" and "вейп" became и and a Russian word written with it could never match. The first
+line knew a tobacco shop only by the English chips. And the first line read a name in Chinese as Chinese throughout, so
+the English "in", "at 12 Elm St" and "Opening a" around it were never taken off.
+
+**The fix.** `TOBACCO_ABROAD`, `E_CIG_ABROAD` and `VAPES_ABROAD` (src/forms/sectors.ts) hold the tobacco, hookah and
+e-cigarette words of every language Placetta speaks, with the factory and wholesale words in `NOT_RETAIL_ABROAD`; `smokes`
+keeps a Cyrillic letter's mark, as `foldMarks` does; the first line reads all of them (`SMOKE_WORDS`, src/plan/line.ts);
+a hookah lounge, bar or café named abroad keeps its own kind, as a "Hookah lounge" does (`SERVED_HERE`,
+src/plan/prefill.ts); and the first line takes the English place and opener off a name in Chinese or Japanese.
+
+**Rules.**
+- A word list that decides a permit lists the word in every language Placetta speaks the day it is written, not the
+  languages of the bug that prompted it; a list that grew one language at a time is read again against all of them.
+- A word that names a product is tried with what it also names: a sigara böreği is a pastry, a chicha a corn drink, a
+  thuốc bắc an herb, shishamo a fish, and a factory or wholesaler of the product is no retailer of it.
+- A line in two scripts is read in both: the words in English around a name in Chinese are taken off as they would be
+  around a name in English.
+
 ## 2026-12-10: a tea house in Russian, Spanish or Korean, and a dairy store in any language, got no food permit
 
 **What happened.** A tea house was a food place only by the few names the world list held. 28 of 29 other ways to name

@@ -251,7 +251,9 @@ function tradeKind(what: string): Kind | null {
   const n = k.naics?.find(([re]) => re.test(what));
   return { key: ts[0], activity: k.activity, sells: k.sells, irs: k.irs, ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), food: false, prepares: false };
 }
-const SERVED_HERE = /\b(?:lounges?|bars?|clubs?|caf[eé]s?|bistros?|parlou?rs?)\b|吧|馆|会所|烟酒/i;
+// (and a hookah lounge named in another language, a Кальянная, a Nargile salonu, a Narguilería, a シーシャバー, a 물담배 바,
+// a Shishabar, a Ναργιλέ μπαρ, a Сигарный клуб; and a tekel bayi, which sells liquor too, as a 烟酒店 does)
+const SERVED_HERE = /\b(?:lounges?|bars?|clubs?|caf[eé]s?|bistros?|parlou?rs?)\b|吧|馆|館|会所|烟酒|(?<![가-힣])바(?![가-힣])|\bqu[aá]n\b|\bshisha ?(?:bars?|lounges?)\b|кальянн|(?<![а-яё])клуб|(?<![α-ωάέήίόύώ])μπαρ|\bnargile (?:salonu|kafe)|\bnarguiler[ií]as?\b|\bcachimber[ií]as?\b|シーシャ(?:バー|カフェ|ラウンジ)|हुक्का (?:बार|लाउंज)|قلیان ?سرا|\btekel\b/i;
 /** How much of a line the kind is read from. A business line is a few words; one of 200,000 Chinese characters took a
  *  second to read through every pattern below once the patterns had run on other lines (CI, 2026-12-09: 1,006 ms, and
  *  main went red). What a person wrote past this many characters is not what kind of business it is. */
