@@ -2520,6 +2520,38 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([resp, flagged]) => { const r = newRound("plancheck", "1. Show the hand sink on A-2", "2026-12-10")!; r.items[0].response = resp;
       return (notEnglish(r).length === 1) === flagged || `${resp}: ${flagged ? "not flagged" : "flagged"}`; });
 }
+// Letters a US form can't print (bug hunt 2026-12-10, LESSONS ""Phở restaurant in Houston" went onto the SS-4 as "Ph
+// restaurant""): Vietnamese, Polish, Turkish, Romanian, Czech and Hungarian letters outside Latin-1 went onto the SS-4
+// and the state's and city's lines as typed; the fill leaves them out, and the read-back kept the application from
+// being ready to file. The check before approval said nothing about them.
+{
+  const WORDS = ["Phở restaurant", "Phở", "Bánh mì shop", "Cà phê sữa đá", "Nhà hàng Việt", "Quán ăn", "Tiệm bánh", "Tiệm phở", "Đà Nẵng kitchen", "Kebapçı",
+    "Fırın", "Lokanta İstanbul", "Kőbánya bakery", "Café Łazienki"];
+  const CITIES = ["Houston, TX", "Los Angeles, CA", "San Jose, CA", "Chicago, IL", "Brooklyn, NY", "Seattle, WA", "Boston, MA", "Austin, TX", "Miami, FL", "Phoenix, AZ"];
+  // what an agency's PDF prints (Latin-1, curly quotes and dashes), written out here rather than taken from the code
+  const UNPRINT = /[^\t\n\r\x20-\x7E\xA0-\xFF‘’“”–—]/;
+  const filled = (l: string, legal = "Sunrise Group LLC", owner = "Ana Lopez") => { const s = readStart(l)!; return prefill(previewPlan(s.what, s.where, undefined,
+    { entity: legal, today: "2026-12-10" }).apps, { what: s.what, where: s.where, legal, owner, today: "2026-12-10" }).apps; };
+  const ss4 = (l: string, id: string, legal?: string, owner?: string) => filled(l, legal, owner).find(a => a.official === "irs-ss4")?.fields.find(f => f.id === id)?.value ?? "";
+  forEvery("printable letters: a business named in Vietnamese, Turkish, Hungarian or Polish words, in any of 10 US cities, starts an account and puts nothing a US agency's form can't print on it",
+    WORDS.flatMap(w => CITIES.map(c => `${w} in ${c}`)), l => { if (!readStart(l)) return `${l}: no account`;
+      const bad = filled(l).filter(a => a.official).flatMap(a => a.fields.filter(f => f.value && UNPRINT.test(String(f.value))).map(f => `${a.official}.${f.id}=${f.value}`));
+      return !bad.length || `${l}: ${bad.join(" ")}`; });
+  forEvery("printable letters: the SS-4's line 10 keeps their own words, without the marks it can't print, and a line it prints keeps every accent",
+    [["Phở restaurant in Houston, TX", "Pho restaurant"], ["Nhà hàng Việt in Houston, TX", "Nha hang Viet"], ["Fırın in Chicago, IL", "Firin"], ["Kőbánya bakery in Chicago, IL", "Kobanya bakery"],
+      ["Café Łazienki in Chicago, IL", "Cafe Lazienki"], ["Bánh mì shop in San Jose, CA", "Bánh mì shop"], ["Panadería in Houston, TX", "Panadería"],
+      ["Café au lait shop in Boston, MA", "Café au lait shop"]] as const, ([l, want]) => { const got = ss4(l, "l10"); return got === want || `${l}: "${got}"`; });
+  forEvery("printable letters: the business's and the owner's names go on the SS-4 the way US records write them when the form can't print a letter, and as typed when it can",
+    [["Phở Hòa LLC", "Nguyễn Văn An", "Pho Hoa LLC", "Nguyen Van An"], ["Łódź Bakery LLC", "Łukasz Wójcik", "Lodz Bakery LLC", "Lukasz Wojcik"],
+      ["Fırın Ekmek LLC", "Ayşe Yılmaz", "Firin Ekmek LLC", "Ayse Yilmaz"], ["Panadería La Esperanza LLC", "José Peña", "Panadería La Esperanza LLC", "José Peña"],
+      ["Zoë & Søren's Café, Inc.", "Zoë Müller", "Zoë & Søren's Café, Inc.", "Zoë Müller"]] as const,
+    ([legal, owner, l1, l7a]) => { const a = ss4("Restaurant in Houston, TX", "l1", legal, owner), b = ss4("Restaurant in Houston, TX", "l7a", legal, owner);
+      return (a === l1 && b === l7a) || `${legal} / ${owner}: "${a}" / "${b}"`; });
+  forEvery("printable letters: the check before approval refuses a line on a US form with ở, ł, ı, ă or ő in it, names the letter, and takes é, ñ, ü, ø, ß and curly quotes",
+    [["Phở Hòa LLC", "ở"], ["Łódź Bakery LLC", "Ł"], ["Fırın Ekmek LLC", "ı"], ["Brutăria Ana LLC", "ă"], ["Kőbánya Bakery LLC", "ő"], ["Panadería La Esperanza LLC", ""],
+      ["Zoë & Søren's Café, Inc.", ""], ["Straße Grill LLC", ""], ["Sunrise Group LLC — “Sunrise”", ""]] as const,
+    ([v, letter]) => { const p = latinLine(v); return (letter ? !!p && p.level === "error" && p.note.en.includes(letter) : p === null) || `${v}: ${p ? p.note.en : "taken"}`; });
+}
 // Caterers (bug hunt 2026-12-10, LESSONS ""Caterer in Austin, TX" started no account"): a caterer, a catering company
 // or a servicio de banquetes started no account or got no food permit, a catering company went on the forms as a
 // full-service restaurant and a caterer as a store with no NAICS code, and Florida's and Austin's caterer boxes stayed

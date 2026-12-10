@@ -20,6 +20,7 @@ import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { OTHER_SCRIPT } from "../validate";
+import { printable } from "../forms/printable";
 import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
 import { simp } from "../zhFold";
@@ -393,9 +394,11 @@ export function kindOf(line: string): Kind {
   const k = sm.tobacco ? { ...k0, tobacco: true } : k0;
   // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise, for
   // Chinese and for any other script that isn't the Latin alphabet (until 2026-12-10 "케이터링", "Кафе" or "مطعم" went
-  // onto the SS-4's line 10 and the state's activity line as typed)
-  const own = what.trim().replace(/\s+/g, " ");
-  return own && !OTHER_SCRIPT.test(own) && own.length <= 80 ? { ...k, activity: own.charAt(0).toUpperCase() + own.slice(1) } : k;
+  // onto the SS-4's line 10 and the state's activity line as typed). Their own words in letters the form prints: until
+  // 2026-12-10 "Phở restaurant" went onto the SS-4 as "Ph restaurant" and kept it from being ready
+  // (src/forms/printable.ts)
+  const own = OTHER_SCRIPT.test(what) ? undefined : printable(what.trim().replace(/\s+/g, " "));
+  return own && own.length <= 80 ? { ...k, activity: own.charAt(0).toUpperCase() + own.slice(1) } : k;
 }
 
 /* --------------------------------------------------------------- the address */
@@ -603,10 +606,14 @@ export function prefill(apps: Application[], s: Signup): Prefilled {
       // (or "N/A" when the line doesn't apply: nothing is ticked on the agency's form)
       // (or, where the choices end in Other, "Other: " and what it is: the SS-4's line 16 writes it beside the box)
       if (def.options && !ans.na && !def.options.some(o => o.toLowerCase() === ans.v.toLowerCase()) && !(def.options.includes("Other") && /^Other: \S/.test(ans.v))) continue;
-      if (isUs(form) && OTHER_SCRIPT.test(ans.v)) continue;
+      // and in letters its PDF prints: "Nguyễn Văn An" goes on as "Nguyen Van An", the way US records write it (until
+      // 2026-12-10 the fill left ễ and ă out, and the read-back kept the application from being ready:
+      // src/forms/printable.ts)
+      const v = !isUs(form) ? ans.v : OTHER_SCRIPT.test(ans.v) ? undefined : printable(ans.v);
+      if (v === undefined) continue;
       // never an SSN, ITIN or EIN, whatever the line
       if (SECRET_LINE.test(def.label.en) || einLine(def.label.en)) continue;
-      fl.value = ans.v; fl.from = FROM_SIGNUP;
+      fl.value = v; fl.from = FROM_SIGNUP;
       filled++;
     }
     return { ...a, fields };

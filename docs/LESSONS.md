@@ -8582,6 +8582,39 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Phở restaurant in Houston" went onto the SS-4 as "Ph restaurant"
+
+**What happened.** The other-scripts run left one item open: Latin letters outside Latin-1 (ở, ł, ı, ă, ő) were taken
+for a US form. The bug hunt ran 14 lines for a restaurant, a café or a bakery in Vietnamese, Turkish, Hungarian and
+Polish words (Phở, Cà phê sữa đá, Tiệm bánh, Đà Nẵng kitchen, Kebapçı, Fırın, Kőbánya bakery, Café Łazienki) in 10 US
+cities: 140 lines. All 140 started an account, and 130 put a letter the agency's PDF can't print on a US form: the
+SS-4's line 10 and the activity lines of Houston, Illinois, New York, Washington and Boston. The fill leaves such a
+letter out of the box, so line 10 would have read "Ph restaurant", and the read-back then keeps the application from
+being ready to file ("It has characters the agency's form can't print"). A business or owner named "Phở Hòa LLC" and
+"Nguyễn Văn An" went onto lines 1 and 7a the same way (3 of 5 name pairs). The check before approval took all five such
+names (5 of 9 sample lines misjudged), so the owner first heard of it at approval.
+
+**Why.** Two rules about the same thing disagreed. The guard on what goes onto a US form asked only whether a letter is
+Latin (OTHER_SCRIPT), while the read-back asks whether the PDF's standard fonts can draw it (Latin-1). Every Latin
+letter outside Latin-1 passed the first and failed the second, after the work was done.
+
+**The fix.** One printable test, src/forms/printable.ts: UNPRINTABLE (moved from the read-back, which now imports it)
+and printable(), which writes a line the way US records write it when the form can't print one of its letters: every
+letter in that line loses its marks ("Phở restaurant" is "Pho restaurant", "Nguyễn Văn An" is "Nguyen Van An", "Łódź
+Bakery LLC" is "Lodz Bakery LLC"); a line it prints stays as typed (Panadería, José Peña, Zoë & Søren's Café). The
+kind's own words, and every value prefill puts on a US form, go through it; the check before approval names the letter
+and the line without it; the fill tool warns Odelia as it does for another script. Measured: 0 of 140 lines put a letter
+the form can't print on a US form (130 before), 0 of 8 line 10 values (5), 0 of 5 name pairs (3) and 0 of 9 sample lines
+(5) are wrong; the lines a form prints are unchanged.
+
+**The guard.** `test:lessons` "printable letters: ..." (four properties: the 140 lines, line 10, the names and the
+check before approval).
+
+**Rules.**
+- Two checks of the same thing use one definition; a check that runs after the work (the read-back) is the one the
+  checks before it must match.
+- A name a form can't print is written the way the agency's records write it, never with letters left out.
+
 ## 2026-12-10: "케이터링 in Los Angeles" went onto the SS-4 in Korean
 
 **What happened.** The caterers run left one item open: 케이터링 went onto the SS-4's line 10 as typed. The bug hunt then

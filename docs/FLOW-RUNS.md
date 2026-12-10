@@ -427,6 +427,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: letters a US form can't print
+
+Run for 14 lines for a restaurant, a café or a bakery in Vietnamese, Turkish, Hungarian and Polish words in 10 US cities
+(140 lines), read for the account and every US form's values against what an agency's PDF prints; line 10 for 8 lines,
+the SS-4's lines 1 and 7a for 5 name pairs, and 9 sample lines for the check before approval. 130 of 140 put a letter
+the PDF can't print on a US form (the SS-4's line 10, and Houston's, Illinois's, New York's, Washington's and Boston's
+activity lines), which the fill leaves out and the read-back then refuses; 3 of 5 name pairs went on as typed; 5 of 9
+sample lines were misjudged. Now a value on a US form is written the way US records write it when the form can't print
+one of its letters (src/forms/printable.ts), and the check before approval names the letter. Measured: 0 of 140, 0 of 8,
+0 of 5, 0 of 9. This fixes the other-scripts run's open item on Latin letters outside Latin-1. Not fixed: Polish,
+Romanian and Czech food words (Pierogarnia, Cukiernia, Brutărie, Cofetărie, Hospůdka) start no account; a line in Latin
+letters that isn't English (Nha hang Viet, Panadería) keeps its own words on line 10, not the kind's English.
+
 ### 2026-12-10: words in other scripts on US forms
 
 Run for 26 words for a restaurant, a café, a bakery, a bar or a caterer in Korean, Japanese kana, Russian, Arabic, Thai,
