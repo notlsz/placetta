@@ -324,6 +324,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a law firm, a consultant or a tutor in Idaho or Wyoming gets no sales tax registration
+
+Idaho (IDAPA 35.01.02.011: the tax "does not apply to the sale of services except as stated in statute or rule") and
+Wyoming (the Department of Revenue's Sales Tax 101 lists accountants, attorneys, consultants and teachers among the
+"Professional services" it doesn't tax) join the states where those firms get no sales tax step. 744 lines in Boise,
+Idaho Falls, Cheyenne and Casper: 11 service lines change in each, and only Idaho's seller's permit or Wyoming's sales
+and use tax license leaves (Idaho's employer registration and Wyoming's Workforce Services registration stay);
+Oklahoma City and Phoenix are unchanged. Oklahoma stays: its rules have lawyers and accountants collect sales tax on
+photocopying and fax.
+
 ### 2026-12-10: a law firm, a consultant or a tutor in Arizona or Vermont gets no sales tax registration
 
 Arizona ("Arizona generally does not tax professional services", azdor.gov) and Vermont (its tax applies to "retail

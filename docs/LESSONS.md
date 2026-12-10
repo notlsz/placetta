@@ -8086,3 +8086,23 @@ UTF-8 writes in three.
 - A check CI runs that `test:ci-local` doesn't is a gap to close in ci-local, not a rule to remember: three written
   rules didn't stop the fourth time.
 - Measure the tree that will be pushed, after the rebase, not the one before it.
+
+## 2026-12-10: a law firm in Idaho or Wyoming was still told to get a sales tax license
+
+**What happened.** The same day's Arizona and Vermont fix kept Idaho and Wyoming as they were, "their pages don't
+settle it", so a law firm, a consultant, an accountant, a realtor or a tutor in Boise, Idaho Falls, Cheyenne or Casper
+was still told to get Idaho's seller's permit or Wyoming's sales and use tax license. 11 of 744 test lines in each city.
+
+**Why.** One general page was read for each state and, when it didn't name the services, the state was kept. Idaho's
+rule (IDAPA 35.01.02.011: the tax "does not apply to the sale of services except as stated in statute or rule", with
+an attorney's will as its example) and the list of taxable services on tax.idaho.gov settle it; so does the Wyoming
+Department of Revenue's own Sales Tax 101 (June 2023), which lists "Professional services (accountants, tax preparers,
+engineers, doctors, attorneys, lawyers, consultants, teachers" as not taxable. Neither was read before keeping them.
+
+**The fix.** Idaho and Wyoming join UNTAXED_STATES, and id-ibr and wy-sales-tax join UNTAXED_LEFT_OUT, with both
+sources quoted there; their employer steps (id-ibr-employer, wy-dws) stay. Oklahoma stays, now for a reason its rules
+give: lawyers and accountants collect sales tax on photocopying and fax (OAC 710:65-19-1 and -192).
+
+**Rules.**
+- A state is kept only for a reason its own rule or revenue department gives. "The page doesn't settle it" sends you
+  to the rule and the department's guidance, and is never written as the reason.

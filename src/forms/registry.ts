@@ -913,18 +913,22 @@ for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("home"
  *  professional services", azdor.gov, and its employer registration is a step of its own, az-jt1) and Vermont ("Vermont
  *  sales tax applies to retail sales of tangible personal property" and enumerated charges: utilities, telecom, rentals,
  *  admissions, printing; 32 V.S.A. § 9771 as Legislative Counsel sets it out, and myVTax opens each tax as its own
- *  account). Left as they were: the states whose one registration also opens the withholding or unemployment account
- *  (Illinois's REG-1, South Carolina's Retail License, Florida's, Georgia's, Massachusetts's ...), which a firm with
- *  staff still files, Connecticut and Iowa, which tax management consulting and investment counseling, New Jersey and
- *  DC, Idaho ("Sales and use taxes apply to the sale of goods and services, unless an exemption applies"), and Oklahoma
- *  and Wyoming, whose pages don't settle it. */
-export const UNTAXED_STATES = new Set(["AZ", "IN", "KS", "ME", "MI", "MN", "MO", "NE", "NV", "ND", "OH", "RI", "TN", "VT", "WI"]);
+ *  account), Idaho (IDAPA 35.01.02.011: the tax "does not apply to the sale of services except as stated in statute or
+ *  rule", its example an attorney's will; tax.idaho.gov lists the taxable services: admissions, facility use, lodging,
+ *  making or customizing goods, printing, prepared food, rentals) and Wyoming (its Department of Revenue's Sales Tax
+ *  101, June 2023, lists "Professional services (accountants, tax preparers, engineers, doctors, attorneys, lawyers,
+ *  consultants, teachers" as not taxable); Idaho's and Wyoming's employer registrations are steps of their own. Left as
+ *  they were: the states whose one registration also opens the withholding or unemployment account (Illinois's REG-1,
+ *  South Carolina's Retail License, Florida's, Georgia's, Massachusetts's ...), which a firm with staff still files,
+ *  Connecticut and Iowa, which tax management consulting and investment counseling, New Jersey and DC, and Oklahoma,
+ *  whose rules have lawyers and accountants collect sales tax on photocopying and fax (OAC 710:65-19-1, -192). */
+export const UNTAXED_STATES = new Set(["AZ", "ID", "IN", "KS", "ME", "MI", "MN", "MO", "NE", "NV", "ND", "OH", "RI", "TN", "VT", "WI", "WY"]);
 /** Those states' sales tax registrations, left out of an untaxed service's plan, and no generic row stands in for
  *  them (src/plan/preview.ts). Each registers sales tax alone: the state's withholding account is a step of its own
- *  (Arizona's, Indiana's, Kansas's, Michigan's, Minnesota's, Vermont's, Wisconsin's ...). test:lessons checks that this is every sales tax registration a
+ *  (Arizona's, Idaho's, Indiana's, Kansas's, Michigan's, Minnesota's, Vermont's, Wisconsin's ...). test:lessons checks that this is every sales tax registration a
  *  retail plan in those states gets. */
-export const UNTAXED_LEFT_OUT = new Set(["az-tpt", "in-sales", "ks-kdor-sales", "me-mrs-sales", "mi-sales", "mn-tax", "mo-sales", "ne-dor-sales", "nv-tax", "nd-tax-sales",
-  "oh-vendor", "oh-vendor-state", "ri-tax-permit", "tn-dor-sales", "vt-tax-sales", "wi-seller"]);
+export const UNTAXED_LEFT_OUT = new Set(["az-tpt", "id-ibr", "in-sales", "ks-kdor-sales", "me-mrs-sales", "mi-sales", "mn-tax", "mo-sales", "ne-dor-sales", "nv-tax", "nd-tax-sales",
+  "oh-vendor", "oh-vendor-state", "ri-tax-permit", "tn-dor-sales", "vt-tax-sales", "wi-seller", "wy-sales-tax"]);
 for (const f of FORMS) if (UNTAXED_LEFT_OUT.has(f.id)) f.unless = [...new Set([...(f.unless ?? []), "untaxed" as const, "untaxedNY" as const])];
 // Edison's plan review fee is in the township code (ecode360), which refuses automated reads; the requirement itself is
 // New Jersey's food code, read on nj.gov. Edison's retail food license is linked to the township's own application.
