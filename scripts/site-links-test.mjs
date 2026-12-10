@@ -328,6 +328,27 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   else ok(`the landing holds still while it loads: layout shift 0.000 at 375, 768, 1024 and 1280, English and Chinese, and ${srcs.length} logos carry their own sizes`);
 }
 
+/* ------------------------------------------------------------ 8b. the other pages hold still too
+   docs/LESSONS.md, 2026-12-10: /customers shifted 0.13 on a phone (its sky was placed by `top` from a measured
+   variable, so every measurement moved it), /more.html 0.012 (its serif heading wrapped differently until Newsreader
+   arrived). The Customers hero's designed motion tightens the name's tracking and weight, which moves its centred
+   letters by a few pixels: that page is held under 0.003, the rest under 0.0005. */
+{
+  const bad = [];
+  for (const [w, path, max] of [[375, "/customers", 0.003], [1280, "/customers", 0.003], [375, "/more.html", 0.0005], [1280, "/more.html", 0.0005], [1280, "/customers/blank-robotics/", 0.0005]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
+    const p = await ctx.newPage();
+    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.goto(BASE + path, { waitUntil: "load" });
+    await p.waitForTimeout(3000);
+    const cls = await p.evaluate(() => window.__ls);
+    if (cls >= max) bad.push(`${path} at ${w}px: ${cls.toFixed(4)} (most ${max})`);
+    await ctx.close();
+  }
+  if (bad.length) fail("a page moves while it loads", bad.join(", "));
+  else ok("Customers, More and a customer story hold still while they load (Customers under 0.003 with its motion, the others 0.000)");
+}
+
 await browser.close();
 server.close();
 /* ------------------------------------------------------------ 9. the short addresses people type

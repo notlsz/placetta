@@ -165,6 +165,10 @@ What moves it:
   when a form keeps needing hands.
 - SCA and refused cards delay revenue, they don't lose it: Stripe retries and the owner's pay link settles it.
 
+The floor per license, from first principles (2026-12-10): $43.51 today (est.), $0.0089 on the routine path at scale,
+with collecting the price apart ($4.62 by card, $0.74 on an ACH invoice). The parts, the ladder and what it means for
+pricing are in `docs/UNIT-ECONOMICS.md`, "First principles: the floor per license".
+
 **Blended target: about 80% (est.).** A book of single stores and small operators sits above it; complex licenses and
 chains that open many stores at once sit below. Watch two things: a complex license that keeps needing more than about
 8 team hours (it drops below 50%), and a 10+ chain that opens more than a quarter of its stores in a year (below 70%).
