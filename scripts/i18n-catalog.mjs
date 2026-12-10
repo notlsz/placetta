@@ -186,12 +186,25 @@ const walk = (d) => readdirSync(d).flatMap(n => { const p = join(d, n); return s
  *  file under src/ was, and 407 lines of them were published for six hours (docs/LESSONS.md). */
 export const SERVER_ONLY_PATH = /^src\/(live|harness|serverRun|held|localAgent|nextPath)\.ts$|^src\/(filingPlaybooks|server|prompt)\//;
 
+/** The English a data file shows: every "en" value (a record written { en, zh }). */
+function jsonEnglish(text) {
+  const out = [];
+  const visit = (v) => { if (Array.isArray(v)) v.forEach(visit); else if (v && typeof v === "object") { if (typeof v.en === "string" && typeof v.zh === "string") out.push(...templatesOf(v.en, '"')); for (const k in v) visit(v[k]); } };
+  try { visit(JSON.parse(text)); } catch { /* not data */ }
+  return out;
+}
+
 export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
   const all = [];
   for (const f of walk(join(root, "src"))) {
-    if (!/\.tsx?$/.test(f) || /\.(test|spec)\.tsx?$|\.generated\.ts$|\/forms\/|\/site\/|\.d\.ts$/.test(f)) continue;
-    if (!serverToo && SERVER_ONLY_PATH.test(f.slice(root.length + 1).replace(/\\/g, "/"))) continue;
-    all.push(...stringsIn(readFileSync(f, "utf8"), f.endsWith(".tsx")));
+    const rel = f.slice(root.length + 1).replace(/\\/g, "/");
+    if (!serverToo && SERVER_ONLY_PATH.test(rel)) continue;
+    // the filings' own words (names, agencies, renewals, how long they take): what every guide page and the app's plan
+    // show. B(en, zh) and L(en, zh) in the code, and the "en" of each record in its data files
+    if (rel.startsWith("src/forms/") && f.endsWith(".json")) { all.push(...jsonEnglish(readFileSync(f, "utf8"))); continue; }
+    if (!/\.tsx?$/.test(f) || /\.(test|spec)\.tsx?$|\.generated\.ts$|\/site\/|\.d\.ts$/.test(f)) continue;
+    const src = readFileSync(f, "utf8");
+    all.push(...stringsIn(rel.startsWith("src/forms/") ? src.replace(/\bL\(\s*(?=["'`])/g, "B(") : src, f.endsWith(".tsx")));
   }
   // every page of the website (the guides' own pages are written from their builders, read below)
   for (const f of walk(join(root, "site"))) {

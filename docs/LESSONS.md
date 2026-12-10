@@ -8309,12 +8309,15 @@ sentence is in the generic sources that `npm run proof:read` re-reads (WebFetch'
 **What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,
 "Back" arrows still pointed left, and About scrolled sideways by 8 pixels on a phone. The local suite was green.
 
-**Why.** Three gaps. The local test fills every key with a stand-in, so it can't see the server refusing keys: the
+**Why.** Four gaps. The catalog left out `src/forms/`, where every filing's name, agency, renewal and processing time
+lives, so a business guide stayed about two thirds English in every language. The local test fills every key with a
+stand-in, so it can't see the server refusing keys: the
 server's catalog was a deploy behind the site's (a `workflow_run` deploy is labelled with main's newest commit but
 checks out the commit whose CI finished, here the one before the merge). RTLCSS mirrors stylesheets, not SVG drawings
 or text arrows. And page types were checked only at 1280 wide.
 
-**The guards.** `site/locale.js` turns arrow icons by their drawing (`scale:-1 1`) and → ← in translated words on a
+**The guards.** The catalog reads `src/forms/` (its `B()` and `L()` pairs and the `en` of its data files): 19,041
+templates, 427 KB compressed. `site/locale.js` turns arrow icons by their drawing (`scale:-1 1`) and → ← in translated words on a
 right-to-left page; `site/legal.css` lets the back label shorten before the header spills. `test:locale` checks each
 page type in Arabic at 1280 and 375, and that its arrow icons are turned.
 

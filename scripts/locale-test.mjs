@@ -29,7 +29,9 @@ ok(translated.length === 32 && translated.every(c => serverLangs.includes(c)) &&
 /* ------------------------------ the catalog ------------------------------ */
 const cat = buildCatalog(ROOT), texts = new Set(cat.s.map(x => x[1]));
 ok(cat.n > 5000, `the catalog holds the screens' English (${cat.n} templates)`);
-for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", "License report", "Choose a language", "Search languages", "{0} of {1} approved", "Not tied to a location", "Settings", "Get my plan", "Ask Odelia about permits and licenses"])
+for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", "License report", "Choose a language", "Search languages", "{0} of {1} approved", "Not tied to a location", "Settings", "Get my plan", "Ask Odelia about permits and licenses",
+  // the filings' own words, which every guide page shows (src/forms: names, agencies, renewals, times)
+  "Statement of Information (California LLC)", "California Franchise Tax Board", "Does not expire.", "Often issued the same day."])
   ok(texts.has(t), `the catalog has "${t}"`);
 ok(JSON.stringify(templatesOf('${n} answer${n === 1 ? "" : "s"} needed from you', "`")) === JSON.stringify(["{0} answer needed from you", "{0} answers needed from you"]), "a plural becomes one template per form");
 ok(JSON.stringify(templatesOf("Renews ${day(x, \"en\")}", "`")) === JSON.stringify(["Renews {0}"]), "a value becomes a numbered slot");
