@@ -51,21 +51,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
-- The header arrives in pieces (2026-12-10, found by the fixing task; it failed CI on 42670673d, once in the runs since the
-  check was added, and can again): the site's header is 27,000 bytes on every page, because both wordmarks' paths are written out
-  inside its logo, and the links to its right (the language switch, Log in, Get my plan) are its last 950 bytes. On
-  the legal pages, About, Trust and the rest they sit at bytes 31,700 to 32,650, where the browser's first read of the
-  page ends (32,768 bytes with the response's headers). On a busy machine a frame is drawn between the two reads: the
-  right side of the header is drawn empty (10px wide), then with one button, then whole, and each step moves it.
-  Measured with `test:site-links` step 8b's own browser, six copies at once: /terms.html at 1280px read 0.0016, 0.0014
-  and 0.0005 in 3 of 72 loads and 0.000 in the rest; alone, 0.000 in 150 loads. A visitor on a slow connection whose
-  stylesheets are cached sees the same. The fix is the header's size, not the check: keep each wordmark's path once,
-  in a `<symbol>` placed right after `</header>`, and have the logo `<use>` it, so the whole header is about 1,500
-  bytes near the top of the first read and its box never waits for the paths. It touches the header on every page
-  (the landing, the legal pages, the stories, the news and the 6,760 guides' shell), so it needs the pages compared
-  to the pixel at 375, 768 and 1280 and `npm run seo:all`; the 14:48 UTC run found the cause two hours in and did
-  not start a change to every page unattended that late. Until then a red `app` job whose only line is "a page moves
-  while it loads" with a value of 0.0005 to 0.0016 is this, and `rerun-failed-jobs` clears it.
+- Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
+  runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
+  preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
+- The header's size (2026-12-10): it is 27,000 bytes on every page (both wordmarks' paths written out), so it arrives across
+  the browser's first two reads. What that moved is fixed: the corner is drawn once its last button is in (`site/nav.css`,
+  docs/LESSONS.md "half a header"), so the check can't fail on it. Still worth doing for the first paint: keep each
+  wordmark's path once, in a `<symbol>` after `</header>` that the logo `<use>`s, about 1,500 bytes of header.
 - Pages that still move while they load (2026-12-10): measured in a browser with none of the site's fonts installed,
   the guide pages shift 0.008 to 0.02 at 1280px and 0.003 on a phone (their panels and counts are written in by
   script, and scripts/guides.css lists no stand-ins for Inter: adding them changes every guide page's stylesheet, so

@@ -51,8 +51,6 @@ item in a row on one axis, one focus per screen).
    alh-co (its form's link is dead), ftl-plan-review, ftl-construction, ftl-food-license, qcy-food-permit, md-trader,
    gw-plan-review, gw-food-permit (in person) and dly-building (by email, with a card form). Measure: the team's share in
    npm run econ (21.9% on 2026-12-10, 24.2% before).
-1. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
-   takes it back through undoHold, the Undo button's own call, and Odelia says what she took back.
 2. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
    owner's one-tap approval, instead of an Update asking the owner to find it.
 3. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
@@ -126,8 +124,34 @@ item in a row on one axis, one focus per screen).
     then Location, Description, Contacts, Attachments, Review and Submit on the county's page). Write one from the
     published steps (worker/filer/src/playbooks.ts, with its replay mock), and take energovweb.sugarlandtx.gov off
     TEACH_FIRST. Until then each one's first filing waits for the team to watch it.
+22. Take back one by its name: "undo the seller's permit" or "撤销销售许可证" said aloud while several sends are held goes
+    to Odelia as a message, and no tool of hers undoes a held send. Match the words to the names of what is held
+    (src/voiceUndo.ts, HeldSend titles): one match is taken back, two or none are named and asked about.
+23. "Stop" aloud while Odelia works: with nothing just approved aloud it waits its turn behind the job it was meant to
+    stop (src/App.tsx ask, queued). Said aloud as the whole utterance during a run, it presses the Stop button's own
+    call and she says where the work stands.
+24. Undo by text: an owner who approved from the link in a text can't answer "undo" or "撤销" to take it back. Read
+    odelia-sms for how a reply finds its owner, and let the same words reach the file function's undo within the window,
+    for an owner's own number only.
 
 ## Log
+
+- 2026-12-10 17:00 UTC, autonomy builder: undo by voice (src/voiceUndo.ts). "Undo", "take it back", "don't send it", "撤销",
+  "别发" or "唔好發" said aloud takes the latest held send back, with everything approved aloud alongside it; "undo all" or
+  "全部撤销" takes all of them; a plain "stop", "wait" or "等等" counts only for what was just approved aloud. It goes through
+  the Undo button's own calls (undoHold here, the file function's undo in an account, owners only), one whose window has
+  just closed goes to the Stop button's call, and Odelia says it is back only once it is, then names what is still set to
+  go. Talking over her readback now holds the approval until she has heard you; before, opening the mic ended the
+  readback and the approval went ahead. Nothing in it can approve or send. Before and after, to take back a send
+  approved aloud: 2 steps on the screen (find the card or Updates, tap Undo), now 0. Checked in the browser at 375, 768
+  and 1280: the sample (test:crash) and an account in the preview build with two held filings, in English and Chinese.
+  The too-late and not-an-owner answers are held by tests only, and no held filing on the live server was used.
+  Main was red when this run began (the run lease's one-in-a-thousand draw); the fixing task's fix landed first, so this
+  run's own was dropped. Its CI then failed on a website header painted half read; that is fixed here (site/nav.css, with
+  its lesson), since it kept the deploys waiting. Item 1 (forms with no route) was passed over: the 13:00 run read those sites
+  four hours earlier and what's missing hasn't changed, so it needs the founder's answer on Nevada's portal or a site that
+  opens. Score 9.3 against Alexa's and Siri's spoken cancel: not 9.5, because a send can't be taken back by its name yet
+  (item 22).
 
 - 2026-12-10 13:00 UTC, autonomy builder: nine forms settled, seven of them filed on the agency's own site (item 1).
   Building permits in Bellevue, Rockville, unincorporated Los Angeles County, Alhambra and Arcadia, and the occupancy

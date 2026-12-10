@@ -85,11 +85,11 @@ export type CloudCtx = {
   kitUndo(filingId: string): Promise<void>;
   cancelFiling(filingId: string): Promise<void>;
   /** Stop a filing that's on its way, before anything reaches the agency; it comes back to you to approve again. */
-  stopFiling(filingId: string): Promise<void>;
+  stopFiling(filingId: string): Promise<unknown>;
   /** Ask for Odelia's browser while she files; she hands it over at her next step (Hand back is resumeFiling). */
   takeControl(filingId: string): Promise<void>;
   /** Undo a filing during its undo window (it's held, nothing has left); it comes back to you to approve again. */
-  undoFiling(filingId: string): Promise<void>;
+  undoFiling(filingId: string): Promise<unknown>;
   /** End a filing's undo window early: it goes now. */
   sendFilingNow(filingId: string): Promise<void>;
   /** Ask a person on the Placetta team (src/AskPerson.tsx); true once the team has it. */

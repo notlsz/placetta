@@ -381,6 +381,18 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     const h = readFileSync(join(SITE, f), "utf8");
     if (/<button[^>]*data-lang="zh"(?![^>]*data-hant-done)[^>]*>/.test(h)) bad.push(`${f}: a 中文 button the build didn't pair with 繁`);
   }
+  // a page painted while its header is half read (one load in 20 on a slow CPU): the corner isn't drawn until its last
+  // button is in, so nothing in it moves (docs/LESSONS.md, 2026-12-10, "half a header"); whole, it's there on every page
+  {
+    const p = await (await browser.newContext({ viewport: { width: 1280, height: 940 } })).newPage(), seen = () => p.evaluate(() => { const r = document.querySelector(".snav .right"); return r ? getComputedStyle(r).visibility : "none"; });
+    const wears = walk(SITE).filter(f => readFileSync(f, "utf8").includes('class="snav"')), path = f => f.slice(SITE.length);
+    for (const f of wears) { await p.goto(BASE + path(f), { waitUntil: "domcontentloaded" }); const v = await seen(); if (v !== "visible") bad.push(`${path(f)}: the header's Log in and Get my plan are ${v}`); }
+    const whole = readFileSync(join(SITE, "terms.html"), "utf8"), cut = whole.indexOf('<a class="login"');
+    await p.route("**/terms.html", r => r.fulfill({ contentType: "text/html", body: whole.slice(0, cut) }));
+    await p.goto(BASE + "/terms.html", { waitUntil: "domcontentloaded" });
+    const v = cut > 0 ? await seen() : "not found"; if (v !== "hidden") bad.push(`half a header is drawn before the rest of it is read (${v})`);
+    await p.context().close();
+  }
   // and with Newsreader late (600ms): its stand-ins (scripts/fonts.mjs NEWSREADER_FALLBACKS) keep each line as tall and
   // about as long, so the swap moves nothing. The stories' balanced headlines can re-break by a word, so they're left out
   for (const [w, path] of [[375, "/"], [768, "/"], [1280, "/"], [375, "/customers"], [1280, "/more.html"], [1280, "/about.html"], [375, "/terms.html"], [1280, "/terms.html"], [1280, "/news/funding/"]]) {

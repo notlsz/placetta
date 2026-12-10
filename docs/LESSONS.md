@@ -10605,3 +10605,25 @@ code as it was.
 **Rules.** A compare-and-swap must change the value it compares, or it swapped nothing: when the new value is drawn
 at random, draw it against the old one. A test that fails once and passes on a re-run is a small probability, not
 noise: find the draw before running it again, and pin the randomness in a test so the rare case runs every time.
+
+## 2026-12-10: half a header: the top right corner was painted before it was read, and CI failed one run in many
+
+**What happened.** CI went red on 42670673d, a server change, with "a page moves while it loads: /terms.html at 1280px:
+0.0016". The commit touched nothing on the website and the same step had passed an hour earlier. The deploys waited.
+
+**Why.** The header is 27,000 bytes (its wordmarks' paths), so it reaches the browser across its first two reads, and a slow
+CPU can paint between them. When that fell inside the header, the corner
+held only "EN"; the rest of the language switch, Log in and Get my plan came a moment later and pushed it left (10px wide,
+then 263). Loading /terms.html 60 times at 4 to 20 times slower gave it 3 times, each with CI's number, 0.00164.
+
+**The fix.** `site/nav.css`: `.snav .right` is not drawn until its last button is in it. Nothing hidden counts as moving,
+and the finished header is the same. After it: 100 loads of /terms.html and 60 of /about.html, none moved.
+
+**The guards.** `test:site-links` step 8b serves a page cut off inside its header and checks the corner isn't drawn, and that
+it is drawn on every page that wears the header. The first fails every time without the rule, not one run in 20.
+
+**Rules.**
+- A layout check that fails now and then is measured over many loads at several CPU speeds, with the element that moved
+  named (`sources` on the layout-shift entry), before anyone runs it again.
+- When a timing decides whether a check sees a fault, add a check that sets the timing.
+- A box on the right edge that grows as its contents are read moves what is already in it. Draw it once it is whole.

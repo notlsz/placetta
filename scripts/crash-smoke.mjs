@@ -359,6 +359,25 @@ async function voiceApproval(viewport) {
   const held = await page.waitForFunction(() => /Filing in \d+ minutes|Sending in|You can undo it/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false);
   if (process.env.VOICE_SHOTS) await page.screenshot({ path: `${process.env.VOICE_SHOTS}/voice-approve-${viewport.width}.png` });
   if (!held) problems.push(`"approve all" said aloud didn't approve into the undo window (${(await text()).slice(-300).replace(/\s+/g, " ")}; waiting before: ${waiting0})`);
+  // taken back aloud (src/voiceUndo.ts): the countdown is gone, nothing went, and she says so; the approvals are back
+  if (held) {
+    // each send's countdown on this page, as "Sending in 9:58"
+    const counting = () => last(() => (document.body.innerText.match(/Sending in \d/g) ?? []).length);
+const back1 = () => last(() => /Taken back:/.test(document.body.innerText));
+    await page.waitForTimeout(1500);
+    const n0 = await counting();
+    if (!(await say("undo"))) { await mic.close(); return problems; }
+    const back = await page.waitForFunction(() => /Taken back: [^]*Nothing was sent\./.test(document.body.innerText), null, { timeout: 8000 }).then(() => true, () => false);
+    if (!back) problems.push(`"undo" said aloud in the undo window took nothing back (${(await text()).slice(-300).replace(/\s+/g, " ")})`);
+    if (process.env.VOICE_SHOTS) await page.screenshot({ path: `${process.env.VOICE_SHOTS}/voice-undo-${viewport.width}.png` });
+    await page.waitForTimeout(600);
+    if (n0 && (await counting()) >= n0) problems.push(`after "undo" ${await counting()} sends are still counting down, ${n0} before`);
+    if (/Sending in \d+ minutes|Filing in \d+ minutes/.test(await text())) problems.push(`"Sending in 10 minutes" still shows after it was taken back`);
+    // and "stop" while nothing is held is an ordinary message, never a second undo (the dock now shows its answer)
+    if (!(await say("stop"))) { await mic.close(); return problems; }
+    await page.waitForTimeout(1200);
+    if (await back1()) problems.push(`"stop" with nothing approved aloud took something back`);
+  }
   await mic.close();
   return problems;
 }
