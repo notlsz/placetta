@@ -11534,3 +11534,26 @@ as a check that wasn't clean, the same as a take-over, and `reviewDue` does the 
 **Rule.** When a count of successes decides that a check can stop, a success is the outcome the check protects (the
 agency kept it), never only that our own step finished (the team approved it). Read the outcome into the count, and
 treat an outcome that says the step missed something as a failure.
+## 2026-12-10: the server's last check before a filing leaves had drifted from the app's guard
+
+**What happened.** Found by the bug hunt. `secretOn` (supabase/functions/file/logic.ts) is the check every filing passes
+before it goes to the agency, and its comment says it is the same rule as the app's `secretNumber` (src/guard.ts). It
+wasn't: it read a line as asking for an SSN only as "SSN", "ITIN", "Social Security" or "passport" between word breaks,
+in English and Simplified Chinese, and only from the field's English label. It lacked even the app's "taxpayer
+identification number" and 社安号. So a bare SSN on "Soc. Sec. No.", "SS#", "S.S.N.", a box named "OwnerSSN1",
+"Individual Taxpayer Identification No.", "Número de Seguro Social", "N° de sécurité sociale" or 社會安全號碼 would have
+gone out; and a passport, driver's license or ID number ("C03005988", "D1234567", an 18-digit 身份证号码) went out
+unless it happened to have an SSN's shape. An empty SSN box under those labels was reported "missing", holding a filing
+whose box was rightly left for the signer.
+
+**Why.** Two copies of one guard. The app's was widened as new labels reached it; the server's, the one that matters
+last, was never looked at again. Same mistake as the 2026-12-09 and 12-10 word-list finds: a guard read in the words it
+was first written for.
+
+**The guards.** `test:lessons`: "filing check: a bare SSN never leaves, however the box is named or printed", "a
+passport, driver's license or ID number never leaves, whatever its shape" and "a line that asks no SSN or ID number
+keeps its number, and a document's dates, state and class are not its number"; file/logic_test.ts has the same cases.
+
+**Rule.** When a guard exists in the app and on the server, change both or share one; a comment saying "same rule as"
+is a claim to test, so the server's copy is probed with the app's cases. The last check reads every label a field
+carries (English, Chinese, the box's id), not only the English one.

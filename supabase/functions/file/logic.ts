@@ -272,9 +272,31 @@ export const SECRET_NUMBER = /\b\d{3}-?\d{2}-?\d{4}\b|\b9\d{2}-?[78]\d-?\d{4}\b/
  *  the app's src/guard.ts secretNumber. */
 export function secretOn(label: string, v: string): boolean {
   if (/\b\d{3}-\d{2}-\d{4}\b|\b\d{3} \d{2} \d{4}\b/.test(v)) return true;
-  return SECRET_LABEL.test(label) && SECRET_NUMBER.test(v);
+  if (ssnLine(label) && SECRET_NUMBER.test(v)) return true;
+  return ID_LINE.test(label) && ID_VALUE.test(v.replace(DATE_SHAPE, " "));
 }
-const SECRET_LABEL = /\b(ssn|itin|social security|passport)\b|社会安全号|护照号/i;
+/* Found 2026-12-10 (bug hunt): this is the last check before a filing leaves for the agency, and it had drifted from the
+   app's: it read a line as asking for an SSN only as "SSN", "ITIN", "Social Security" or "passport" between word breaks,
+   in English and Simplified Chinese (not even the app's "taxpayer identification number" or 社安号). So a bare SSN on
+   "Soc. Sec. No.", "SS#", "S.S.N.", "OwnerSSN1", "Individual Taxpayer Identification No.", "Número de Seguro Social",
+   "N° de sécurité sociale" or 社會安全號碼 went out, and a passport, driver's license or ID number went out unless it
+   happened to have an SSN's shape. The line is now read as src/guard.ts reads it (inside a box's name, abbreviated, and
+   in Spanish, French and Traditional Chinese), from the field's English and Chinese labels and its box id, and a
+   passport, driver's license or national ID line refuses any number of that kind. */
+const SSN_LINE_ANY_CASE = /\b(ssn|social security|itin)\b/i;
+const SSN_LINE = /(^|[^A-Z])(SSN|ITIN)([^A-Z]|$)|(^|[^A-Za-z])ssn([^a-z]|$)|\bS\.?\s?S\.?\s?(N\b\.?|#|No\b\.?|Number)/;
+const SSN_WORDS = /soc(ial)?[\s._-]*sec(?!t|o|r|ond)|taxpayer[\s._-]*identification[\s._-]*(number|no\b|#)|seguro[\s._-]*social|s[ée]curit[ée][\s._-]*sociale|identificaci[óo]n[\s._-]*personal[\s._-]*del[\s._-]*contribuyente|社会安全号|社安号|社會安全號|社安號|社會保障號|社会保障号/i;
+const ssnLine = (label: string) => SSN_LINE_ANY_CASE.test(label) || SSN_LINE.test(label) || SSN_WORDS.test(label);
+/** A line that asks for a passport, driver's license or national ID number (not a business, liquor or contractor's
+ *  license): in English, Spanish, French, German and Chinese, and as a box's name ("DLNumber", "PassportNo"). */
+const ID_LINE = /passport|pasaporte|passeport|reisepass|driver'?s?[\s._-]*licen[cs]e|driving[\s._-]*licen[cs]e|licencia[\s._-]*de[\s._-]*(conducir|manejo)|permis[\s._-]*de[\s._-]*conduire|f[üu]hrerschein|(^|[^A-Za-z])DL[\s._#-]*(No\b|Num|#|$)|national[\s._-]*id(entity)?[\s._-]*(card|number|no\b|#)|state[\s._-]*id[\s._-]*(card|number|no\b|#)|(government|photo)[\s._-]*id[\s._-]*(number|no\b|#)|c[ée]dula|身份[证證]|[护護]照|[驾駕][驶駛]?[执執]?照/i;
+/** A number of that kind: five or more letters and digits in a run, at least one of them a digit ("D1234567",
+ *  "C03005988", "110101199003071234"). "By hand", "Foreign", "N/A", a state ("CA"), a class ("C") and a year hold none. */
+const ID_VALUE = /(?<![A-Z0-9])(?=[A-Z0-9-]*\d)[A-Z0-9][A-Z0-9-]{4,}/i;
+/** A date on such a line (when the document expires or was issued) is not its number. */
+const DATE_SHAPE = /\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b|\b\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}\b|\b\d{1,2}[-/]\d{4}\b/g;
+/** A field's English and Chinese labels and its box id, read together as the line it is. */
+const lineOf = (x: { id?: string; label: { en: string; zh?: string } }) => [x.label.en, x.label.zh ?? "", x.id ?? ""].join(" \n ");
 
 /** The owner applies from outside the US: SS-4 line 7b says "Foreign", or the business has no US address. */
 export function isForeign(p: Payload): boolean {
@@ -345,9 +367,10 @@ export function check(f: Filing, d: Dest | undefined, ctx: { docPaths: Set<strin
   const p = f.payload;
   for (const x of p.fields ?? []) {
     const v = (x.value ?? "").trim();
-    if (secretOn(x.label.en, v)) {
-      out.push({ kind: "secret", en: `${x.label.en} has an SSN or ITIN. Placetta never sends one; that line is filled on the agency's own site or by hand.`, zh: `${x.label.zh}含有 SSN 或 ITIN。快哉从不发送这类号码，请在机构网站上或手写填写。` });
-    } else if (!v && !SECRET_LABEL.test(x.label.en)) {
+    const line = lineOf(x);
+    if (secretOn(line, v)) {
+      out.push({ kind: "secret", en: `${x.label.en} has an SSN, ITIN or ID number. Placetta never sends one; that line is filled on the agency's own site or by hand.`, zh: `${x.label.zh}含有 SSN、ITIN 或证件号码。快哉从不发送这类号码，请在机构网站上或手写填写。` });
+    } else if (!v && !ssnLine(line) && !ID_LINE.test(line)) {
       out.push({ kind: "missing", en: `${x.label.en} is empty`, zh: `${x.label.zh}未填写` });
     }
   }

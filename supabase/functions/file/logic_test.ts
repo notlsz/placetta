@@ -725,6 +725,17 @@ Deno.test("an SSN is an SSN wherever it's written as one; a bare 9-digit file nu
   assert(!secretOn("Cover: UBI number, if you already have one", "604123456"));
 });
 
+// Bug hunt, 2026-12-10: the filing check had drifted from the app's guard (src/guard.ts secretNumber)
+Deno.test("a bare SSN on a box named or printed the agency's way, or a passport, license or ID number, never leaves", () => {
+  for (const l of ["Soc. Sec. No.", "SS#", "S.S.N.", "OwnerSSN1", "Individual Taxpayer Identification No.", "Número de Seguro Social", "社會安全號碼"]) assert(secretOn(l, "512345678"), l);
+  for (const [l, v] of [["Passport number", "C03005988"], ["Driver's License No.", "D1234567"], ["身份证号码", "110101199003071234"], ["護照號碼", "300012345"]]) assert(secretOn(l, v), l);
+  for (const [l, v] of [["Business license number", "BL-2024-55512"], ["Driver's license expiration date", "2027-05-01"], ["Driver's license state", "CA"], ["Association Number", "123456789"]]) assert(!secretOn(l, v), l);
+  const f = filing({ fields: [{ id: "OwnerSSN1", label: { en: "Owner", zh: "业主" }, value: "512345678" }, { id: "x", label: { en: "Owner", zh: "社會安全號碼" }, value: "" }] });
+  const out = check(f, undefined, { docPaths: new Set() });
+  assert(out.some((p) => p.kind === "secret"), "a box named OwnerSSN1");
+  assert(!out.some((p) => p.kind === "missing" && p.en.startsWith("Owner is empty")), "an empty SSN box is left for the signer");
+});
+
 // The founder, Dec 10: cut the overhead per license "without breaking anything". A form's filings wait for Placetta's
 // check for its first FILER_TWO_KEY self-filings, or until the team's last three checks of it passed as they were.
 Deno.test("Placetta's check ends after three clean checks in a row, and a take-over keeps the form in it", () => {
