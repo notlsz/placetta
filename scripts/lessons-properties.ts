@@ -2704,25 +2704,29 @@ forEvery("documents: an employer registration is about staff, the employer ident
      ["Consulting kits", "Los Angeles, CA", "ca-cdtfa"]] as const, ([w, c, id]) => { const r = rows(w, c);
       return (id ? r.includes(id) : !r.some(x => /^(?:ca-cdtfa|pv-g-ca-tax)$/.test(x))) || `${w} in ${c}: ${r.filter(x => /tax|cdtfa|bls/.test(x)).join(" ") || "no registration"}`; });
   forEvery("sales tax: what is untaxed is read the same in the server's copy (untaxedNeeds), only for a line that sells nothing but the service",
-    [["Law firm", { untaxed: true }], ["Accounting firm", { untaxedNY: true }], ["IT consulting", {}], ["Law firm and bookkeeping", {}], ["Consulting and janitorial services", {}],
-     ["会计师事务所", { untaxedNY: true }], ["律师事务所", { untaxed: true }], ["Insurance law firm", { untaxed: true }], ["Real estate agency", { untaxed: true }], ["Security consulting", {}]] as const,
+    [["Law firm", { untaxed: true, untaxedCT: true, untaxedIA: true }], ["Accounting firm", { untaxedNY: true, untaxedIA: true }], ["IT consulting", {}], ["Law firm and bookkeeping", {}], ["Consulting and janitorial services", {}],
+     ["会计师事务所", { untaxedNY: true, untaxedIA: true }], ["律师事务所", { untaxed: true, untaxedCT: true, untaxedIA: true }], ["Insurance law firm", { untaxed: true, untaxedCT: true, untaxedIA: true }],
+     ["Real estate agency", { untaxed: true, untaxedCT: true, untaxedIA: true }], ["Security consulting", {}], ["Management consulting", { untaxed: true, untaxedIA: true }],
+     ["咨询公司", { untaxed: true, untaxedIA: true }], ["Tax preparation", { untaxed: true, untaxedIA: true }], ["Financial advisor", { untaxed: true }], ["Tutoring center", { untaxed: true, untaxedCT: true, untaxedIA: true }]] as const,
     ([w, want]) => JSON.stringify(untaxedNeeds(w)) === JSON.stringify(want) || `${w}: ${JSON.stringify(untaxedNeeds(w))}`);
   forEvery("sales tax: a long line is read in under a second",
     ["a".repeat(200000), "law firm ".repeat(20000), "consult".repeat(40000), "律师".repeat(100000), "tutor ".repeat(40000) + "and data"],
     w => { const t0 = performance.now(); untaxedNeeds(w); servicesOnly(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
 }
 
-// The same firms in the 13 states of UNTAXED_STATES were told to get the state's sales tax registration, which each
+// The same firms in the states of UNTAXED_STATES were told to get the state's sales tax registration, which each
 // issues only to those who sell goods or a service it taxes (LESSONS 2026-12-09 "a law firm in Michigan or Ohio was told
-// to get a sales tax license"; each state's own page is quoted at UNTAXED_STATES, src/forms/registry.ts).
+// to get a sales tax license", and 2026-12-10 for Arizona, Vermont, Idaho and Wyoming; each state's own page is quoted at
+// UNTAXED_STATES, src/forms/registry.ts).
 {
   const rows = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
   const CITIES = ["Indianapolis, IN", "Fort Wayne, IN", "Wichita, KS", "Topeka, KS", "Portland, ME", "Bangor, ME", "Detroit, MI", "Grand Rapids, MI", "Minneapolis, MN", "St. Paul, MN",
     "Kansas City, MO", "St. Louis, MO", "Omaha, NE", "Lincoln, NE", "Las Vegas, NV", "Reno, NV", "Fargo, ND", "Bismarck, ND", "Columbus, OH", "Cleveland, OH", "Cincinnati, OH",
-    "Providence, RI", "Warwick, RI", "Nashville, TN", "Memphis, TN", "Milwaukee, WI", "Madison, WI"];
+    "Providence, RI", "Warwick, RI", "Nashville, TN", "Memphis, TN", "Milwaukee, WI", "Madison, WI", "Phoenix, AZ", "Tucson, AZ", "Mesa, AZ", "Burlington, VT", "Montpelier, VT",
+    "Boise, ID", "Idaho Falls, ID", "Cheyenne, WY", "Casper, WY"];
   const SALES = new RegExp(`^(?:${[...UNTAXED_LEFT_OUT].join("|")}|pv-g-(?:${[...UNTAXED_STATES].join("|").toLowerCase()})-tax)$`);
-  const salesTitle = (id: string) => { const f = FORMS.find(g => g.id === id); return !!f && f.level === "state" && /sales (?:and use )?tax|seller'?s permit|vendor'?s licen[cs]e|retail (?:sales )?(?:permit|licen[cs]e)|retail merchant/i.test(f.title.en); };
-  forEvery("sales tax: the 13 states of UNTAXED_STATES are every place in CITIES, and UNTAXED_LEFT_OUT is every sales tax registration a bookstore there gets",
+  const salesTitle = (id: string) => { const f = FORMS.find(g => g.id === id); return !!f && f.level === "state" && /sales (?:and use )?tax|seller'?s permit|vendor'?s licen[cs]e|retail (?:sales )?(?:permit|licen[cs]e)|retail merchant|transaction privilege/i.test(f.title.en); };
+  forEvery("sales tax: the states of UNTAXED_STATES are every place in CITIES, and UNTAXED_LEFT_OUT is every sales tax registration a bookstore there gets",
     CITIES, c => { const r = rows("Bookstore", c), st = c.slice(-2), own = r.filter(x => SALES.test(x) || salesTitle(x));
       return (UNTAXED_STATES.has(st) && own.length > 0 && own.every(x => SALES.test(x))) || `${c}: ${own.join(" ") || "no sales tax registration"}${UNTAXED_STATES.has(st) ? "" : ", not in UNTAXED_STATES"}`; });
   forEvery("sales tax: a law firm, a consultant, an accountant, a realtor, a translator or a tutor there gets no sales tax registration, and no row stands in for it",
@@ -2731,12 +2735,48 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, c]) => { const bad = rows(w, c).filter(x => SALES.test(x)); return !bad.length || `${w} in ${c}: ${bad.join(" ")}`; });
   forEvery("sales tax: there, a service that may be taxed, or a line that names goods, keeps it; and a firm with staff keeps the state's withholding step",
     ["IT consulting", "Bookkeeping services", "Payroll services", "Staffing agency", "Janitorial services", "Law firm and bookkeeping", "Tutoring supply", "Bookstore"].flatMap(w =>
-      ["Indianapolis, IN", "Detroit, MI", "Columbus, OH", "Milwaukee, WI", "Las Vegas, NV", "Providence, RI"].map(c => [w, c] as const)),
+      ["Indianapolis, IN", "Detroit, MI", "Columbus, OH", "Milwaukee, WI", "Las Vegas, NV", "Providence, RI", "Phoenix, AZ", "Burlington, VT", "Boise, ID", "Cheyenne, WY"].map(c => [w, c] as const)),
     ([w, c]) => rows(w, c).some(x => SALES.test(x)) || `${w} in ${c}: no sales tax registration`);
   forEvery("sales tax: a law firm with staff there keeps the state's own withholding or employer account",
     [["Indianapolis, IN", "in-withholding"], ["Wichita, KS", "ks-kdor-withholding"], ["Detroit, MI", "mi-withholding"], ["Minneapolis, MN", "mn-withholding"], ["Omaha, NE", "ne-dor-withholding"],
-     ["Fargo, ND", "nd-tax-withholding"], ["Columbus, OH", "oh-withholding"], ["Providence, RI", "ri-tax-employer"], ["Milwaukee, WI", "wi-withholding"]] as const,
+     ["Fargo, ND", "nd-tax-withholding"], ["Columbus, OH", "oh-withholding"], ["Providence, RI", "ri-tax-employer"], ["Milwaukee, WI", "wi-withholding"],
+     ["Phoenix, AZ", "az-jt1"], ["Tucson, AZ", "az-jt1"], ["Burlington, VT", "vt-tax-withholding"], ["Montpelier, VT", "vt-tax-withholding"],
+     ["Boise, ID", "id-ibr-employer"], ["Idaho Falls, ID", "id-ibr-employer"], ["Cheyenne, WY", "wy-dws"], ["Casper, WY", "wy-dws"]] as const,
     ([c, id]) => rows("Law firm", c).includes(id) || `Law firm in ${c}: no ${id}`);
+  // 2026-12-10: the Dec 9 fix left Vermont out with no reason written, and Arizona for a reason its plan doesn't have
+  // (its sales tax license and its employer registration are two steps). Every state whose sales tax registration a
+  // law firm still gets is named here with its reason, and every state named still gives one, so a state can't drop
+  // out of the fix unseen (LESSONS 2026-12-10 "a law firm in Arizona or Vermont was told to get a sales tax license").
+  const ONE_REGISTRATION = "one registration that also opens the withholding account, with no employer step of its own";
+  const KEPT: Record<string, string> = Object.fromEntries([
+    ...["AL", "AR", "CO", "FL", "GA", "IL", "KY", "LA", "MD", "MA", "MS", "NC", "PA", "SC", "UT", "WV"].map(st => [st, ONE_REGISTRATION]),
+    ["SD", "taxes most services"],
+    ["OK", "its rules have lawyers and accountants collect sales tax on photocopying and fax"]]);
+  const STATES = ["Birmingham, AL", "Anchorage, AK", "Phoenix, AZ", "Little Rock, AR", "Los Angeles, CA", "Denver, CO", "Hartford, CT", "Wilmington, DE", "Miami, FL",
+    "Atlanta, GA", "Honolulu, HI", "Boise, ID", "Chicago, IL", "Indianapolis, IN", "Des Moines, IA", "Wichita, KS", "Louisville, KY", "New Orleans, LA", "Portland, ME",
+    "Baltimore, MD", "Boston, MA", "Detroit, MI", "Minneapolis, MN", "Jackson, MS", "Kansas City, MO", "Billings, MT", "Omaha, NE", "Las Vegas, NV", "Manchester, NH",
+    "Newark, NJ", "Albuquerque, NM", "Brooklyn, NY", "Charlotte, NC", "Fargo, ND", "Columbus, OH", "Oklahoma City, OK", "Portland, OR", "Philadelphia, PA",
+    "Providence, RI", "Charleston, SC", "Sioux Falls, SD", "Nashville, TN", "Houston, TX", "Salt Lake City, UT", "Burlington, VT", "Richmond, VA", "Seattle, WA",
+    "Charleston, WV", "Milwaukee, WI", "Cheyenne, WY", "Washington, DC"];
+  forEvery("sales tax: every state whose sales tax registration a law firm still gets is named with its reason, every state named still gives one, and none is also in UNTAXED_STATES",
+    STATES, c => { const st = c.slice(-2), own = rows("Law firm", c).filter(x => salesTitle(x) || SALES.test(x));
+      if (UNTAXED_STATES.has(st) && st in KEPT) return `${st} is in UNTAXED_STATES and named as kept`;
+      return (own.length > 0) === (st in KEPT) || (own.length ? `Law firm in ${c}: ${own.join(" ")}, and ${st} is not named with a reason` : `${st} is named as kept (${KEPT[st]}), but a law firm in ${c} gets no sales tax registration`); });
+  // 2026-12-10: Connecticut and Iowa were kept whole because each taxes one of these services by name (management
+  // consulting; investment counseling), so a law firm or a tutor there was told to get the permit too. The service
+  // decides there (untaxedNeeds, UNTAXED_BY_SERVICE; LESSONS 2026-12-10 "a law firm in Connecticut or Iowa was told to
+  // get a sales tax permit").
+  const BY = [["Hartford, CT", "ct-drs-sales", "ct-drs-withholding", ["Management consulting", "Business consulting", "咨询公司", "Tax preparation", "Accounting firm", "CPA firm", "Financial advisor", "Bookstore"]],
+    ["New Haven, CT", "ct-drs-sales", "ct-drs-withholding", ["Management consulting", "Accounting firm", "Financial advisor", "Bookstore"]],
+    ["Des Moines, IA", "ia-sales", "ia-withholding", ["Financial advisor", "Financial planning", "Bookstore", "IT consulting"]],
+    ["Cedar Rapids, IA", "ia-sales", "ia-withholding", ["Financial advisor", "Bookstore"]]] as const;
+  const FREE: Record<string, string[]> = { CT: ["Law firm", "Divorce attorney", "Real estate agency", "Realtor", "Translation agency", "Tutoring center", "律师事务所", "补习班"],
+    IA: ["Law firm", "Management consulting", "咨询公司", "Accounting firm", "CPA firm", "Tax preparation", "Real estate agency", "Translation agency", "Tutoring center", "律师事务所", "会计师事务所"] };
+  forEvery("sales tax: in Connecticut and Iowa a service the state doesn't tax gets no sales tax permit and no row in its place, and keeps the employer step",
+    BY.flatMap(([c, sales, emp]) => FREE[c.slice(-2)].map(w => [w, c, sales, emp] as const)),
+    ([w, c, sales, emp]) => { const r = rows(w, c); return (!r.includes(sales) && !r.includes(`pv-g-${c.slice(-2).toLowerCase()}-tax`) && r.includes(emp)) || `${w} in ${c}: ${r.join(" ")}`; });
+  forEvery("sales tax: in Connecticut and Iowa a service the state taxes by name, or a line that sells goods, keeps the permit",
+    BY.flatMap(([c, sales, , ws]) => ws.map(w => [w, c, sales] as const)), ([w, c, sales]) => rows(w, c).includes(sales) || `${w} in ${c}: no ${sales}`);
 }
 
 // 2026-12-09: the license report put a permit in the store whose city its agency names, read by the map's gazetteer:

@@ -8034,6 +8034,29 @@ The sample, Find licenses and the plan all go by this reader, so each got the US
   province code right before it, makes the place that country, not the US state with the same code.
 - Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
 
+## 2026-12-10: a law firm in Arizona or Vermont was told to get a sales tax license
+
+**What happened.** The Dec 9 fix ("a law firm in Michigan or Ohio was told to get a sales tax license") still left a
+law firm, a consultant, an accountant, a realtor, a translator or a tutor in Arizona and Vermont with the state's
+sales tax step: Arizona's transaction privilege tax license and Vermont's sales and use tax account. 11 of 744 test
+lines, in every Arizona and Vermont city.
+
+**Why.** Two states were left out of the fix for the wrong reason or none. Arizona was listed with the states whose one
+registration also opens the withholding account, from the form's name (the Joint Tax Application), but Arizona's plan
+already has its employer registration as a step of its own, so the sales tax license alone could leave. Vermont was
+never named at all, though the rule written that day says a state is left out only with its reason beside the list.
+The list was written from memory of which states combine their registrations, not from the plans.
+
+**The fix.** Arizona and Vermont join UNTAXED_STATES, and their sales tax steps join UNTAXED_LEFT_OUT
+(src/forms/registry.ts), with each state's page quoted there: azdor.gov, "Arizona generally does not tax professional
+services"; Vermont's tax applies to "retail sales of tangible personal property" and the charges the statute names.
+Their employer steps stay. Idaho and Oklahoma, whose steps are also separate, stay as they were: their pages don't
+settle it.
+
+**Rules.**
+- The states left out of a fix are checked against what the plans give, state by state, not named from memory:
+  test:lessons now names every state whose sales tax step a law firm still gets, with its reason, and fails when a
+  state gives one and isn't named, or is named and no longer gives one.
 ## 2026-12-09: a 200,000-character Chinese line took a second to read, and main went red on its own new property
 
 **What happened.** "services: a long line is read in under a second" (`test:lessons`, new that evening) failed CI on
@@ -8106,6 +8129,46 @@ UTF-8 writes in three.
 - A check CI runs that `test:ci-local` doesn't is a gap to close in ci-local, not a rule to remember: three written
   rules didn't stop the fourth time.
 - Measure the tree that will be pushed, after the rebase, not the one before it.
+
+## 2026-12-10: a law firm in Idaho or Wyoming was still told to get a sales tax license
+
+**What happened.** The same day's Arizona and Vermont fix kept Idaho and Wyoming as they were, "their pages don't
+settle it", so a law firm, a consultant, an accountant, a realtor or a tutor in Boise, Idaho Falls, Cheyenne or Casper
+was still told to get Idaho's seller's permit or Wyoming's sales and use tax license. 11 of 744 test lines in each city.
+
+**Why.** One general page was read for each state and, when it didn't name the services, the state was kept. Idaho's
+rule (IDAPA 35.01.02.011: the tax "does not apply to the sale of services except as stated in statute or rule", with
+an attorney's will as its example) and the list of taxable services on tax.idaho.gov settle it; so does the Wyoming
+Department of Revenue's own Sales Tax 101 (June 2023), which lists "Professional services (accountants, tax preparers,
+engineers, doctors, attorneys, lawyers, consultants, teachers" as not taxable. Neither was read before keeping them.
+
+**The fix.** Idaho and Wyoming join UNTAXED_STATES, and id-ibr and wy-sales-tax join UNTAXED_LEFT_OUT, with both
+sources quoted there; their employer steps (id-ibr-employer, wy-dws) stay. Oklahoma stays, now for a reason its rules
+give: lawyers and accountants collect sales tax on photocopying and fax (OAC 710:65-19-1 and -192).
+
+**Rules.**
+- A state is kept only for a reason its own rule or revenue department gives. "The page doesn't settle it" sends you
+  to the rule and the department's guidance, and is never written as the reason.
+
+## 2026-12-10: a law firm in Connecticut or Iowa was told to get a sales tax permit
+
+**What happened.** A law firm, a realtor, a translator or a tutor in Hartford, New Haven or Stamford was told to get
+Connecticut's sales and use tax permit, and the same firms plus a consultant, an accountant or a tax preparer in Des
+Moines or Cedar Rapids Iowa's sales tax permit. 7 of 744 test lines in each Connecticut city, 11 in each Iowa city.
+
+**Why.** Both states were kept whole because each taxes one of these services by name: Connecticut "Business analysis,
+management, management consulting" and "Lobbying or consulting services", Iowa "Investment counseling" (Iowa Code
+423.2(6)). One taxed service kept the permit for every service in the state, though neither taxes legal, real estate,
+translation or tutoring work, and Iowa taxes services "only when specified by Iowa law".
+
+**The fix.** The service decides in those two states: untaxedNeeds (src/plan/preview.ts) also says whether
+Connecticut and Iowa tax it, and ct-drs-sales and ia-sales leave the plan when they don't (UNTAXED_BY_SERVICE,
+src/forms/registry.ts). A consultant, an accountant, a tax preparer or a financial advisor keeps Connecticut's permit
+(tax preparation was taxed by SN 91(17), and its word on investment advice is archived), a financial advisor Iowa's;
+the withholding steps stay.
+
+**Rules.**
+- A state that taxes one of a group of services is split by service, not kept whole for all of them.
 
 ## 2026-12-09: Arabic flipped the words but not the page, and most pages never changed language at all
 
