@@ -153,6 +153,7 @@
     "esbuild": "^0.28.2",
     "oxlint": "^1.81.0",
     "pdfjs-dist": "^6.3.289",
+    "rtlcss": "^4.3.0",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
     "vite-plugin-singlefile": "^2.3.3"
