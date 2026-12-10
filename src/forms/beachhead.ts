@@ -37,8 +37,10 @@ const f = (o: Omit<OfficialForm, "checked" | "fields"> & { proof: Proof }): Offi
 
 export const BEACHHEAD: OfficialForm[] = [
   /* ------------------------------------------------ Maryland ------------------------------------------------ */
+  // A firm that sells only a service is no trader: "'Trader' means a person who operates a room or other place of business
+  // for selling goods" and goods are "tangible personal property" (Md. Code, Bus. Reg. § 17-101(c), (h), read Dec 10).
   f({ id: "md-trader", form: "Trader's License", title: B("Trader's license", "商贩执照（Trader's License）"),
-    agency: B("Clerk of the Circuit Court (your county)", "所在县巡回法院书记官"), level: "county", where: "MD", segments: [T, S], method: "in_person", order: 56,
+    agency: B("Clerk of the Circuit Court (your county)", "所在县巡回法院书记官"), level: "county", where: "MD", segments: [T, S], unless: ["services"], method: "in_person", order: 56,
     how: B("Anyone who sells goods in Maryland, other than a grower or manufacturer, gets this from the county's Circuit Court clerk before selling, after opening a sales tax account and registering the entity with SDAT.", "除种植者或制造商外，在马里兰州销售商品者须在销售前向所在县巡回法院书记官申领，申领前须已开立销售税账户并在 SDAT 登记实体。"),
     url: "https://www.marylandcomptroller.gov/businesses/new-business/business-licenses.html", info: "https://www.marylandcomptroller.gov/businesses/new-business/business-licenses.html",
     fee: null, feeNote: B("Set by the inventory value; the clerk bills it.", "按存货价值核定，由书记官开具账单。"), renews: B("Every year, by May 1.", "每年 5 月 1 日前。"),
