@@ -18,7 +18,7 @@ import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, MAKERS_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, formById, placesOf, segmentOf } from "../src/forms/registry";
 import { atHome, dealsInFood, eventStall, imports, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
-import { servedOut } from "../src/forms/served";
+import { servedOut, tradeFirst } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
 import { firmTwin } from "../src/forms/twins";
 import ROUTES from "../src/forms/filingRoutes.json";
@@ -2771,6 +2771,28 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Fornitore di vini per ristoranti", "vini"], ["Fornecedor de bebidas para bares", "bebidas"], ["Lieferant von Wein für Restaurants", "Wein"],
       ["Fontanero y electricista para restaurantes", "electricista"]] as const,
     ([w, goods]) => servedOut(w).includes(goods) || `"${w}" read as "${servedOut(w)}"`);
+}
+// A trade asked for for one's own business is no trade (bug hunt 2026-12-10, LESSONS ""Plombier pour mon bar à Paris"
+// read as a plumber"): tradeFirst read "Je cherche un plombier pour mon restaurant", "Elettricista per il mio ristorante"
+// and "Busco proveedor para mi restaurante" as a plumber, an electrician and a supplier, so the restaurant or bar lost
+// its own kind and steps.
+{
+  const sellOf = (l: string) => readStart(l)?.sell ?? "";
+  const OWN: [string, string, string[], [string, string][]][] = [
+    ["para", "en Madrid, España", ["Fontanero", "Busco fontanero", "Necesito un electricista", "Contratar electricista", "Proveedor", "Empresa de seguridad"],
+      [["mi restaurante", "Restaurante"], ["mi bar", "Bar"], ["nuestra panadería", "Panadería"]]],
+    ["pour", "à Paris, France", ["Plombier", "Je cherche un plombier", "Recherche électricien", "Fournisseur", "Société de sécurité"],
+      [["mon restaurant", "Restaurant"], ["mon bar", "Bar"], ["notre café", "Café"]]],
+    ["per", "a Roma, Italia", ["Idraulico", "Cerco un idraulico", "Elettricista", "Fornitore"], [["il mio ristorante", "Ristorante"], ["il mio bar", "Bar"]]],
+    ["para", "em Lisboa, Portugal", ["Encanador", "Preciso de um encanador", "Eletricista", "Fornecedor"], [["o meu restaurante", "Restaurante"], ["meu bar", "Bar"]]],
+    ["für", "in Berlin, Deutschland", ["Klempner", "Ich suche einen Elektriker", "Suche Klempner", "Lieferant"], [["mein Restaurant", "Restaurant"], ["meine Bar", "Bar"], ["unser Café", "Café"]]],
+  ];
+  forEvery("a trade asked for for one's own business: a plumber, electrician, supplier or security firm named before para, pour, per or für and \"my\" or \"our\" restaurant, bar, bakery or café, or sought with busco, je cherche, cerco, preciso or suche, is no trade: the line keeps the kind of the business it names",
+    OWN.flatMap(([f, p, trades, mine]) => trades.flatMap(t => mine.map(([m, alone]) => [`${t} ${f} ${m} ${p}`, `${alone} ${p}`] as const))),
+    ([l, alone]) => { const k = sellOf(l), b = sellOf(alone); return (!!b && k === b && tradeFirst(l.replace(/\s(?:en|à|a|em|in)\s.*$/u, "")) === null) || `${l}: "${k}", tradeFirst "${tradeFirst(l)}" | ${alone}: "${b}"`; });
+  forEvery("a trade asked for for one's own business: a trade named before its clients with no \"my\" and no word for seeking stays the trade",
+    ["Fontanero para restaurantes", "Plombier pour bars", "Elettricista per ristoranti", "Encanador para restaurantes", "Klempner für Apotheken", "Proveedor para restaurantes"],
+    l => !!tradeFirst(l) || `${l}: no trade`);
 }
 // A profession named with its field (bug hunt 2026-12-10, LESSONS ""Immigration lawyer in Chicago, IL" started no
 // account"): "Math tutor", "Spanish translator", "Medical interpreter", "Tax accountant", "Immigration lawyer" and

@@ -8706,6 +8706,33 @@ with 24 trades before 8 clients at 9 places take the trade's steps and kind; 76 
 roofers and heating firms whose word alone starts none take the steps they get serving offices; six businesses named
 before the word stay that business; and seven goods after "de" or "von", and two trades joined, stay in what is read).
 
+## 2026-12-10: "Plombier pour mon bar à Paris" read as a plumber
+
+**What happened.** The push that read a trade named before its clients in Spanish, French, Italian, Portuguese and German
+(b6c3776b2, tradeFirst) read any such line as the trade, including one where the clients are the writer's own and the
+trade is what they want: "Je cherche un plombier pour mon restaurant à Paris", "Elettricista per il mio ristorante a
+Roma", "Fornecedor para o meu restaurante em Lisboa", "Busco fontanero para mi restaurante en Madrid", "Ich suche einen
+Elektriker für mein Café in Berlin". Before it each read as the restaurant, bar or café; after it each started an
+account as a plumber, electrician or supplier with no kind, and the restaurant lost its own steps. In English, "Hire a
+plumber" and "Looking for a plumber" already read as a search (SEEKING, ASKING_FOR), and only in English.
+
+**Why.** A rule that reads whom a firm serves was written from lines a firm would write ("Plombier pour bars"), and
+never tried on lines an owner would write about their own business, which use the same words with "my" or "our" and a
+verb for looking or needing. The seed, 98a745adf's "Hire a plumber" read as a search, was the same mistake caught in
+English alone.
+
+**The fix.** servedOut cuts no clients named with "my" or "our" in any of the six languages (OWN_CLIENTS: my, our, mi,
+nuestro, mon, notre, mein, unser, il mio, nostro, o meu, nosso and their forms), and tradeFirst reads no line that
+starts with a word for looking or needing (SEEKS_ABROAD: busco, necesito, contratar, je cherche, recherche, ich suche,
+brauche, cerco, ho bisogno, preciso, procuro). Those lines read as they did before b6c3776b2. "Plumber for my restaurant"
+in English now reads as the restaurant too.
+
+**The rule.** A reader that takes a firm's clients off its line is tried on the owner's own lines too: "for my", "pour
+mon", "para mi", and a word for looking or needing, in every language the reader covers.
+
+**The guard.** `test:lessons` "a trade asked for for one's own business: ..." (61 lines in five languages; each fails on
+b6c3776b2) and "... a trade named before its clients with no "my" and no word for seeking stays the trade" (6).
+
 ## 2026-12-10: "Restaurant plumber in Chicago, IL" needed a food licence
 
 **What happened.** The trades fix read whom a trade serves after "for" ("Plumber for restaurants"), but a line can name

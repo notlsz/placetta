@@ -55,6 +55,17 @@ const AFTER = /^((?:consultor[ií]a|consultores|asesor[ií]a|asesores|contabilid
  *  out, as it can carry the drink its clients pour. */
 const TRADE_ABROAD = String.raw`(?:constructoras?|contratistas?|plomer(?:o|os|a|as|[ií]a)|fontaner(?:o|os|a|as|[ií]a)|electricistas?|alba[ñn]il(?:es)?|plombiers?|plomberie|[ée]lectriciens?|chauffagistes?|couvreurs?|ma[çc]ons?|klempner\p{L}*|elektriker\p{L}*|elektroinstallat\p{L}*|sanit[äa]r\p{L}*|installateur(?:e|en|s)?|dachdecker\p{L}*|bauunternehm\p{L}*|idraulic[oi]|elettricist[ai]|impres[ae] edil[ei]|encanador(?:es)?|canalizador(?:es)?|eletricistas?|empreiteir[oa]s?|cerrajer(?:o|os|a|as|[ií]a)|serruriers?|serrurerie|schl[üu]sseldienst\p{L}*|schlosser\p{L}*|fabbr[oi]|chaveir[oa]s?|serralheir[oa]s?|mudanzas?|d[ée]m[ée]nage(?:ment|ments|urs?)|umzug\p{L}*|traslochi|mudan[çc]as|seguridad|vigilantes?|s[ée]curit[ée]|gardiennage|sicherheitsdienst\p{L}*|wachdienst\p{L}*|vigilanza|sicurezza|seguran[çc]a|proveedor(?:es)?|fournisseurs?|lieferant(?:en)?|fornitor[ei]|fornecedor(?:es)?|instalador(?:es)?|installat(?:eurs?|or[ei])|pintor(?:es)?|peintres?|maler(?:betrieb)?|pittor[ei]|carpinter(?:o|os|[ií]a)|menuisiers?|tischler\p{L}*|falegnam[ei]|mec[áa]nicos?|m[ée]caniciens?|mechaniker|meccanic[oi])`;
 const FOR_ABROAD = new RegExp(String.raw`^((?:.*?\s)?${TRADE_ABROAD}(?:\s+[\p{L}-]+)?)\s+(?:para|pour|per|f(?:ü|ue?)r)\s+\S.*$`, "iu");
+/** Clients named with "my" or "our", in any of these languages, are the writer's own business, not a firm's clients:
+ *  "Plombier pour mon bar", "Elettricista per il mio ristorante", "Fornecedor para o meu restaurante" and "Plumber for
+ *  my restaurant" ask for a trade for a bar or a restaurant. Until 2026-12-10 the first three, read as a plumber, an
+ *  electrician and a supplier (tradeFirst), lost the bar's and the restaurant's own steps. */
+const MINE = String.raw`(?:my|our|mi|mis|nuestr[oa]s?|mon|ma|mes|notre|nos|mein(?:e|en|em|er|es)?|unser(?:e|en|em|er|es)?|(?:(?:il|la|i|le|lo|gli)\s+)?(?:mio|mia|miei|mie|nostr[oaie])|(?:(?:o|a|os|as)\s+)?(?:meu|minha|meus|minhas|noss[oa]s?))`;
+const OWN_CLIENTS = new RegExp(String.raw`(?:^|\s)(?:${SERVES}|para|pour|per|f(?:ü|ue?)r|de|del|des|du|dei|delle|degli|da|dos|das|em|von)\s+${MINE}(?=\s|$)`, "iu");
+/** A line that asks for a trade rather than names one, in the languages tradeFirst reads: "Busco fontanero para ...",
+ *  "Je cherche un plombier pour ...", "Ich suche einen Elektriker für ...", "Cerco un idraulico per ...", "Preciso de um
+ *  encanador para ...", "Contratar electricista para ..." (the English ones are SEEKING and ASKING_FOR, src/plan/line.ts). */
+const SEEKS_ABROAD = /^(?:(?:yo|je|j'|nous|ich|wir|io|eu|n[oó]s)\s*)?(?:busc(?:o|amos|ando)|necesit(?:o|amos|ando)|contrat(?:ar|o|amos|ando)|quiero|queremos|cherch(?:e|ons|ant)|recherch(?:e|ons|ant)|ai besoin|avons besoin|besoin|such(?:e|en)|brauch(?:e|en)|cerc(?:o|hiamo|asi)|ho bisogno|abbiamo bisogno|serve|prec(?:iso|isamos|isa-se)|procur(?:o|amos|a-se)|contrata-se|se busca|se necesita|on cherche)(?=\s|$)/iu;
+
 /** Words that join two businesses, so that both are the firm's own. */
 const JOIN = /\b(?:and|with|plus|also|or|as well as|und|et|avec|mit|con|y)\b|[&+\/,;|]|和|及|与|兼|并|、|，|；/i;
 
@@ -70,6 +81,8 @@ export function clientsFirst(line: string): string | null {
 export function servedOut(what: string): string {
   const w = (what || "").trim().replace(/\s+/g, " ");
   if (w.length > 120 || /[?？]/.test(w)) return what;
+  // clients that are the writer's own ("pour mon bar", "for my restaurant") name the business itself
+  if (OWN_CLIENTS.test(w)) return what;
   // where it is, after the business ("in Houston, TX", ", Miami"), stays as it is
   const at = w.search(/\s(?:in|at|near)\s|[,，(（]/i), core = at > 0 ? w.slice(0, at) : w, rest = at > 0 ? w.slice(at) : "";
   // and whom it serves after it: until 2026-12-10 "Consulting for breweries" needed a brewer's permit and a "Staffing
@@ -94,6 +107,8 @@ export function servedOut(what: string): string {
 /** A trade or a supplier named in Spanish, French, Italian, Portuguese or German before its clients, after a word for
  *  "for": "Fontanero" in "Fontanero para restaurantes", "Plombier" in "Plombier pour bars"; null for any other line. */
 export function tradeFirst(line: string): string | null {
-  const t = FOR_ABROAD.exec((line || "").trim().replace(/\s+/g, " "));
+  const l = (line || "").trim().replace(/\s+/g, " ");
+  if (OWN_CLIENTS.test(l) || SEEKS_ABROAD.test(l)) return null;
+  const t = FOR_ABROAD.exec(l);
   return t && !JOIN.test(t[1]) ? t[1] : null;
 }
