@@ -75,7 +75,10 @@ async function page(width = 1280, height = 900) {
     if (req.method() === "GET") return route.fulfill({ json: { lang: new URL(req.url()).searchParams.get("lang"), t: {} } });
     const body = JSON.parse(req.postData() || "{}");
     p.asked += body.keys.length;
-    const t = Object.fromEntries(body.keys.filter(k => SRC.has(k)).map(k => [k, `[${body.lang}] ${SRC.get(k)}`]));
+    // Arabic as Arabic letters of the same length (a layout check needs the real script and a real length); the others
+    // marked "[code] English"
+    const A = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي", arabic = src => src.replace(/\{\d+\}|[A-Za-z]/g, c => c.length > 1 ? c : A[(c.toLowerCase().charCodeAt(0) - 97) % A.length]);
+    const t = Object.fromEntries(body.keys.filter(k => SRC.has(k)).map(k => [k, body.lang === "ar" ? arabic(SRC.get(k)) : `[${body.lang}] ${SRC.get(k)}`]));
     return route.fulfill({ json: { lang: body.lang, t } });
   });
   return p;
@@ -86,14 +89,34 @@ const visible = p => p.evaluate(() => {
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) {
     const t = n.data.trim(), el = n.parentElement;
-    if (!t || !/[A-Za-z]{3}/.test(t) || !el || el.closest("script,style,noscript,.pl-locale,svg,code,pre,textarea")) continue;
+    if (!t || !/[A-Za-z\u0600-\u06FF]{3}/.test(t) || !el || el.closest("script,style,noscript,.pl-locale,svg,code,pre,textarea")) continue;
+    // an address, an email, a key: the same in every language
+    if (/^[\w.+-]+@[\w.-]+\.?$|^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?\.?$|^(Ctrl|Cmd|⌘)\s?\w$/.test(t)) continue;
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
     if (!r.width || !r.height || cs.visibility === "hidden" || cs.display === "none") continue;
-    if (/^\[[\w-]+\] /.test(t)) out.marked++; else { out.english++; if (out.samples.length < 30) out.samples.push(t.slice(0, 60)); }
+    if (/^\[[\w-]+\] /.test(t) || /[\u0600-\u06FF]{3}/.test(t)) out.marked++; else { out.english++; if (out.samples.length < 30) out.samples.push(t.slice(0, 60)); }
   }
   return out;
 });
 const settle = p => p.waitForTimeout(900);
+/** Pieces of text drawn over each other: visible elements with their own words whose boxes cover each other by more
+ *  than a third of the smaller one (one inside the other doesn't count). */
+const overlaps = p => p.evaluate(() => {
+  const els = [...document.querySelectorAll("body *")].filter(e => {
+    if (e.closest(".pl-locale,script,style,svg,[aria-hidden=true]")) return false;
+    if (![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim().length > 1)) return false;
+    const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && cs.visibility !== "hidden" && +cs.opacity > 0.05;
+  }).slice(0, 400);
+  const box = els.map(e => e.getBoundingClientRect());
+  let n = 0; const ex = [];
+  for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+    if (els[i].contains(els[j]) || els[j].contains(els[i])) continue;
+    const a = box[i], b = box[j], w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w > 0 && h > 0 && w * h > 0.34 * Math.min(a.width * a.height, b.width * b.height)) { n++; if (ex.length < 4) ex.push([els[i].textContent.trim().slice(0, 30), els[j].textContent.trim().slice(0, 30)]); }
+  }
+  return { n, ex };
+});
 
 // 1. the website: the picker at the foot, bottom right
 {
@@ -101,6 +124,7 @@ const settle = p => p.waitForTimeout(900);
   await p.goto(BASE + "/index.html");
   await p.waitForSelector(".pl-locale-btn");
   const hero = await p.locator("h1").first().innerText();
+  const baseOverlaps = await overlaps(p), baseLogo = await p.evaluate(() => document.querySelector("header a, nav a").getBoundingClientRect().left);
   const box = await p.evaluate(() => { const b = document.querySelector(".pl-locale-btn").getBoundingClientRect(), l = document.querySelector(".flinks").getBoundingClientRect(), m = document.querySelector(".fbase .fmade").getBoundingClientRect(); return { right: Math.round(l.right - b.right), mid: Math.round((b.top + b.bottom) / 2 - (m.top + m.bottom) / 2), last: document.documentElement.scrollHeight - (b.bottom + scrollY) }; });
   ok(Math.abs(box.right) <= 1 && Math.abs(box.mid) <= 1, "the website's picker sits bottom right, flush with the footer's links, on one line with the small print", box);
   ok((await p.locator(".pl-locale-btn").innerText()).replace(/\s+/g, " ").trim() === "English United States", "it says English, United States");
@@ -128,7 +152,12 @@ const settle = p => p.waitForTimeout(900);
   ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "after a reload it's still Spanish");
   // Arabic: right to left
   await p.locator(".pl-locale-btn").click(); await p.locator(".pl-locale-q").fill("arab"); await p.keyboard.press("Enter"); await settle(p);
-  ok(await p.evaluate(() => document.documentElement.dir) === "rtl" && (await p.locator("h1").first().innerText()).startsWith("[ar]"), "Arabic reads right to left");
+  ok(await p.evaluate(() => document.documentElement.dir) === "rtl" && /[\u0600-\u06FF]/.test(await p.locator("h1").first().innerText()), "Arabic reads right to left");
+  ok(await p.evaluate(() => document.querySelectorAll("style[data-pl-rtl]").length > 1 && [...document.querySelectorAll('link[rel~=stylesheet]')].filter(l => new URL(l.href).origin === location.origin).every(l => l.media === "not all")), "every stylesheet is mirrored, the originals switched off");
+  const logoAr = await p.evaluate(() => { const r = document.querySelector("header a, nav a").getBoundingClientRect(); return { l: r.left, r: innerWidth - r.right }; });
+  ok(logoAr.r < logoAr.l, "the logo moves to the right, as an Arabic page reads", logoAr);
+  const ovAr = await overlaps(p);
+  ok(ovAr.n <= baseOverlaps.n + 1, `no text drawn over other text that English doesn't have (${ovAr.n}, English ${baseOverlaps.n})`, ovAr);
   ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), "and nothing scrolls sideways");
   // the header's 中文 wins
   await p.locator("header [data-lang=zh], nav [data-lang=zh]").first().click(); await settle(p);
@@ -140,6 +169,8 @@ const settle = p => p.waitForTimeout(900);
   ok(await p.locator("h1").first().innerText() === hero, "English: the page exactly as it was", { hero, now: await p.locator("h1").first().innerText() });
   const back = await visible(p);
   ok(back.marked === 0, "nothing translated is left on screen", back);
+  ok(await p.evaluate(() => document.documentElement.dir === "ltr" && document.querySelectorAll("style[data-pl-rtl]:not([data-pl-locale])").length === 0 && [...document.querySelectorAll('link[rel~=stylesheet]')].every(l => l.media !== "not all")), "after Arabic, the page's own stylesheets are back, none mirrored");
+  ok(Math.abs(await p.evaluate(() => document.querySelector("header a, nav a").getBoundingClientRect().left) - baseLogo) < 1, "and the logo is exactly where it was");
   // 繁
   await p.locator(".pl-locale-btn").click(); await p.locator(".pl-locale-q").fill("繁"); await p.keyboard.press("Enter"); await p.waitForTimeout(2500);
   ok(await p.evaluate(() => /^zh/.test(document.documentElement.lang) && localStorage.getItem("placetta-zh-script") === "hant"), "繁體中文 picks the page's Chinese in Traditional characters");
@@ -158,7 +189,25 @@ const settle = p => p.waitForTimeout(900);
   await p.context().close();
 }
 
-// 3. the app: the language carried from the website, Settings > Language, and every view after it
+// 3. every page: the website's other pages and a guide load the translator and show the picker at their foot
+for (const path of ["about.html", "help/index.html", "customers.html", "privacy.html", "guides/irvine/index.html"]) {
+  if (!existsSync(join(dir, path)) && !existsSync(join(ROOT, "site", path))) { console.log(`skip ${path} (not built here)`); continue; }
+  for (const code of ["ja-JP", "ar"]) {
+    const p = await page(1280, 900);
+    await p.goto(BASE + "/index.html"); await p.evaluate(c => { localStorage.setItem("placetta-speak", c); localStorage.setItem("placetta-lang", "en"); }, code);
+    await p.goto(BASE + "/" + path); await p.waitForTimeout(1600);
+    const v = await visible(p), ov = await overlaps(p);
+    const st = await p.evaluate(() => ({ picker: !!document.querySelector(".pl-locale-btn"), lang: document.documentElement.lang, dir: document.documentElement.dir, sideways: document.documentElement.scrollWidth > innerWidth + 1 }));
+    ok(st.picker, `${path}: the language picker is on the page`);
+    ok(st.lang === code && st.dir === (code === "ar" ? "rtl" : "ltr") && !st.sideways, `${path} in ${code}: the page's language and direction, nothing sideways`, st);
+    ok(v.marked > 3 && v.marked / (v.marked + v.english) > 0.6, `${path} in ${code}: translated (${v.marked} of ${v.marked + v.english})`, v);
+    if (code === "ar") ok(ov.n <= 2, `${path} in Arabic: no text drawn over other text (${ov.n})`, ov);
+    ok(!p.errors.length, `${path} in ${code}: no error`, p.errors);
+    await p.context().close();
+  }
+}
+
+// 4. the app: the language carried from the website, Settings > Language, and every view after it
 {
   const p = await page();
   await p.goto(BASE + "/index.html"); await p.waitForSelector(".pl-locale-btn");
@@ -174,6 +223,12 @@ const settle = p => p.waitForTimeout(900);
     ok(v.marked > 5 && v.marked / (v.marked + v.english) > 0.7, `${path}: what React draws next is translated too (${v.marked} of ${v.marked + v.english})`, v);
     if (process.env.LOCALE_SHOW) console.log("     left in English:", JSON.stringify(v.samples));
   }
+  // Arabic in the app: mirrored, nothing drawn over anything
+  await p.evaluate(() => window.PlacettaLocale.set("ar")); await p.waitForTimeout(1800);
+  const appAr = await p.evaluate(() => ({ dir: document.documentElement.dir, mirrored: document.querySelectorAll("style[data-pl-rtl]").length }));
+  ok(appAr.dir === "rtl" && appAr.mirrored > 1, "Arabic in the app: right to left, its stylesheets mirrored", appAr);
+  const appOv = await overlaps(p);
+  ok(appOv.n <= 3, `Arabic in the app: no text drawn over other text (${appOv.n})`, appOv);
   // Settings > Language: Español (España)
   await p.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/[^/]*$/, "/") + "settings"); dispatchEvent(new PopStateEvent("popstate")); }); await settle(p);
   const change = p.locator("#set-language button.sg-link").first();
