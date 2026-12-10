@@ -1731,6 +1731,32 @@ forEvery("documents: an employer registration is about staff, the employer ident
         return (fl ? claimedBy(st) && !local : !st && !!local) || `${what} in ${where}: ${st ? `state row${claimedBy(st) ? "" : " (not claimed)"}` : "no state row"}, ${local ? "a local health row" : "no local health row"}`;
       });
   }
+  // A truck or a market stall was told to ask "the Wichita health department", 2026-12-10, in 17 states whose food places
+  // the state itself permits (the plan's own food permit is a state agency's): its row now asks that agency, as the food
+  // place's plan review already did, except in a city the permit's own text gives its own program (Anchorage). And New
+  // Hampshire's meals and rentals tax license, a tax license, was read as the food permit: a restaurant's plan review
+  // asked the Department of Revenue Administration, and a truck lost the meals tax license.
+  {
+    const STATE_FOOD: [string, RegExp][] = [["Wilmington, DE", /^Delaware Division of Public Health/], ["Honolulu, HI", /^Hawaii Department of Health/], ["Des Moines, IA", /^Iowa Department of Inspections/],
+      ["Wichita, KS", /^Kansas Department of Agriculture/], ["Billings, MT", /^Montana Department of Public Health/], ["Manchester, NH", /^New Hampshire Department of Health and Human Services/],
+      ["Oklahoma City, OK", /^Oklahoma State Department of Health/], ["Providence, RI", /^Rhode Island Department of Health/], ["Sioux Falls, SD", /^South Dakota Department of Health/],
+      ["Burlington, VT", /^Vermont Department of Health/], ["Cheyenne, WY", /^Wyoming Department of Agriculture/], ["Columbia, SC", /^South Carolina Department of Agriculture/],
+      ["New Orleans, LA", /^Louisiana Department of Health/], ["Jackson, MS", /^Mississippi State Department of Health/], ["Little Rock, AR", /^Arkansas Department of Health/],
+      ["Portland, ME", /^Maine Center for Disease Control/], ["Anchorage, AK", /^the Anchorage health department/], ["Atlanta, GA", /^Fulton County Board of Health/]];
+    forEvery("food truck and stall: where the state permits food places itself, a truck's and a food stall's permit row asks that state agency, never a city or county health department; Anchorage, which runs its own program, and a county-run place keep the local office",
+      STATE_FOOD.flatMap(([where, agency], i) => [["Taco truck", where, agency], [["Tea stall at the farmers market", "Food booth at the festival"][i % 2], where, agency]] as const),
+      ([what, where, agency]) => {
+        const a = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.find(x => x.id === (/truck/.test(what) ? "pv-g-mobile-food" : "pv-g-temporary-food"));
+        return (!!a && agency.test(a.agency?.en ?? "") && /confirm with/.test(a.name.en)) || `${what} in ${where}: ${a ? `asks ${a.agency?.en}` : "no permit row"}`;
+      });
+    forEvery("New Hampshire's meals and rentals tax license is a tax license, not the food permit: a restaurant's plan review asks the Food Protection Section, and a truck keeps the meals tax license",
+      [["Restaurant", "Manchester, NH"], ["Bakery cafe", "Concord, NH"], ["Taco truck", "Manchester, NH"], ["Coffee cart", "Nashua, NH"]] as const,
+      ([what, where]) => {
+        const apps = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps, review = apps.find(x => x.id === "pv-g-plan-review");
+        const ok = /truck|cart/.test(what) ? apps.some(x => x.id === "pv-nh-dra-meals") : !!review && /Food Protection Section/.test(review.agency?.en ?? "");
+        return ok || `${what} in ${where}: ${/truck|cart/.test(what) ? "no meals tax license" : `plan review asks ${review?.agency?.en ?? "no one"}`}`;
+      });
+  }
   // Austin's pre-opening inspection is its fixed food establishment program's: a truck, a cart and a home baker don't get it
   forEvery("food truck: Austin's pre-opening inspection, a fixed food establishment's, is in a restaurant's plan and in no truck's, cart's, stall's or home baker's",
     ["Restaurant", "Food truck selling tacos", "Coffee cart", "Tea stall at the farmers market", "Home bakery"], what => {

@@ -8325,3 +8325,22 @@ food places themselves.
 - A row that replaces a restaurant's food license keeps the agency the plan knew issued it, unless that agency's own
   page says another office decides.
 
+## 2026-12-10: a truck in Kansas was told to ask "the Wichita health department", and a tax license was a food permit
+
+**What happened.** In 17 states whose food places the state itself permits, a food truck's or a market stall's row
+said to confirm with "the <city> health department", an office that may not exist there. In New Hampshire, every food
+place's plan review said to confirm with the Department of Revenue Administration.
+
+**Why.** On Dec 5 the plan review row learned to ask the state's own food agency where the plan's food permit is a state
+agency's ("the Dover health department"). The truck and stall rows, written later, copied the old local default and
+not that lesson. And the test for "the permit that lets a food place open" read any license only restaurants file as
+the food permit, so New Hampshire's meals and rentals tax license won over the state's food establishment license.
+
+**The fix.** The truck and stall rows ask the same state agency the plan review does, unless that permit's own text
+says the city runs its own program (Anchorage). A license named for a tax is not a food permit.
+
+**Rules.**
+- When a lesson changes which office one row asks, every row that replaces it for another kind of the same business
+  (a truck, a stall, a home kitchen) asks the same way; search for the old default before closing the fix.
+- A license only restaurants need is not the food permit when its name says what it is for: a tax, liquor, a sign.
+
