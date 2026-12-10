@@ -9,6 +9,11 @@
    The app (src/i18n/hant.ts) does the same, from the same file. */
 (function () {
   "use strict";
+  // the other 32 languages and the language picker (site/locale.js) come with this file, so every page that switches
+  // between English and Chinese (every page of the site, the guides, the app) has all 35
+  if (!window.PlacettaLocale && !document.querySelector('script[src*="/locale.js"]')) {
+    var lj = document.createElement("script"); lj.src = "/locale.js"; lj.defer = true; (document.head || document.documentElement).appendChild(lj);
+  }
   if (window.PlacettaHant) return;
   function after(s) {
     return s.replace(/([0-9\uFF10-\uFF19一二三四五六七八九十百千万萬两兩几幾数數半多今明昨前每那这這当當整聊些个個第期拜]\s*)天后(?![宫宮站庙廟诞誕娘古])/g, "$1天後")

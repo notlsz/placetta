@@ -61,10 +61,33 @@ function strAt(src, i) {
 
 const unescape = (s) => s.replace(/\\n/g, " ").replace(/\\t/g, " ").replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\(.)/g, "$1");
 
-/** A template literal's body as templates: each ${x} a slot, a short plural ternary as each of its forms. */
-export function templatesOf(body, quote) {
-  if (quote !== "`") return [unescape(body)];
-  // the parts: text, and each ${…} with its expression
+/** The top-level choices of an expression whose every branch is written text: `a ? "x" : b ? "y" : "z"`, or
+ *  `biz ? `, ${biz}` : ""` (a branch may be a template itself). null when any branch is code. */
+function choices(expr) {
+  let e = expr.trim();
+  while (e.startsWith("(") && e.endsWith(")") && closes(e)) e = e.slice(1, -1).trim();
+  const lit = strAt(e, 0);
+  if (lit && lit.end === e.length) return [lit];
+  // the first ? at the top level, and the : that answers it
+  let depth = 0, q = -1, c = -1, open = 0;
+  for (let i = 0; i < e.length; i++) {
+    const s = strAt(e, i);
+    if (s) { i = s.end - 1; continue; }
+    const ch = e[i];
+    if ("([{".includes(ch)) depth++; else if (")]}".includes(ch)) depth--;
+    else if (depth === 0 && ch === "?" && e[i + 1] !== "." && e[i + 1] !== "?") { if (q < 0) q = i; else open++; }
+    else if (depth === 0 && ch === ":" && q >= 0) { if (open) open--; else { c = i; break; } }
+  }
+  if (q < 0 || c < 0) return null;
+  const yes = choices(e.slice(q + 1, c)), no = choices(e.slice(c + 1));
+  return yes && no ? [...yes, ...no] : null;
+}
+function closes(e) { let d = 0; for (let i = 0; i < e.length; i++) { const s = strAt(e, i); if (s) { i = s.end - 1; continue; } if (e[i] === "(") d++; else if (e[i] === ")") { d--; if (d === 0 && i < e.length - 1) return false; } } return true; }
+
+const SLOT = "\u0001";
+/** A template's body as every text it can show, each ${x} that is code a slot (SLOT), each choice between written texts
+ *  expanded into its branches. At most 16 forms. */
+function forms(body) {
   const parts = [];
   let i = 0, text = "";
   while (i < body.length) {
@@ -72,8 +95,8 @@ export function templatesOf(body, quote) {
     if (body[i] === "$" && body[i + 1] === "{") {
       let j = i + 2, depth = 1;
       while (j < body.length && depth) {
-        const s = strAt(body, j);
-        if (s) { j = s.end; continue; }
+        const st = strAt(body, j);
+        if (st) { j = st.end; continue; }
         if (body[j] === "{") depth++; else if (body[j] === "}") depth--;
         j++;
       }
@@ -84,17 +107,25 @@ export function templatesOf(body, quote) {
     text += body[i++];
   }
   parts.push({ text });
-  // a plural: n === 1 ? "" : "s", or a short choice between two words that stay in the sentence
   let out = [""];
-  let slot = 0;
   for (const p of parts) {
     if (p.text !== undefined) { out = out.map(o => o + unescape(p.text)); continue; }
-    const m = /^[^?]*\?\s*(["'])([^"'`]{0,6})\1\s*:\s*(["'])([^"'`]{0,6})\3$/.exec(p.expr);
-    if (m) { out = out.flatMap(o => [o + m[2], o + m[4]]); continue; }
-    out = out.map(o => o + `{${slot}}`);
-    slot++;
+    const opts = choices(p.expr);
+    if (opts && out.length * opts.length <= 16) {
+      const texts = opts.flatMap(o => (o.q === "`" ? forms(o.body) : [unescape(o.body)]));
+      out = out.flatMap(o => texts.map(x => o + x));
+      continue;
+    }
+    out = out.map(o => o + SLOT);
   }
-  return [...new Set(out)];
+  return out;
+}
+
+/** A template literal's body as templates: each ${x} a numbered slot, {0} {1}, in order; each choice between written
+ *  texts (a plural, "Good morning" or "Good evening", ", {name}" or nothing) one template per form. */
+export function templatesOf(body, quote) {
+  if (quote !== "`") return [unescape(body)];
+  return [...new Set(forms(body).map(v => { let n = 0; return v.replace(/\u0001/g, () => `{${n++}}`); }))];
 }
 
 /** Every English string a source file shows. */
@@ -104,7 +135,7 @@ export function stringsIn(src, tsx) {
   // B("en", "zh") and B(`en ${x}`, …): the first argument
   for (const m of src.matchAll(/\bB\(\s*/g)) take(m.index + m[0].length);
   // zh ? "中文" : "English", lang === "zh" ? … : …: the English branch
-  for (const m of src.matchAll(/\b(?:zh|isZh|lang === "zh"|lang==="zh"|appLang === "zh")\s*\?\s*/g)) {
+  for (const m of src.matchAll(/(?:\b(?:zh|isZh|ZH)|\b[\w.]+\s*===\s*["']zh["'])\s*\?\s*/g)) {
     const a = strAt(src, m.index + m[0].length);
     if (!a) continue;
     const rest = /^\s*:\s*/.exec(src.slice(a.end));
@@ -123,6 +154,8 @@ export function stringsIn(src, tsx) {
 /** The website's English: its dictionary's values (split at tags, named slots numbered) and its pages' words. */
 export function siteStrings(js, html) {
   const found = [];
+  // a page's own scripts carry its words too (the Customers page's dictionary, its stats, its stories): read like a .js
+  js = js + "\n" + [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
   for (const m of js.matchAll(/"([\w.-]+)"\s*:\s*"((?:\\.|[^"\\])*)"/g)) {
     const v = unescape(m[2]);
     if (/[一-鿿]/.test(v)) continue;
@@ -133,6 +166,12 @@ export function siteStrings(js, html) {
   // any string that starts with a capital and reads as words
   for (const m of js.matchAll(/"((?:\\.|[^"\\])*)"\s*,\s*"(?:\\.|[^"\\])*[一-鿿]/g)) found.push(unescape(m[1]));
   for (const m of js.matchAll(/"([A-Z][A-Za-z’'&,.\- ]{2,80})"/g)) if (/^[A-Z][a-z]/.test(m[1]) && !/^[A-Z][a-z]+[A-Z]/.test(m[1])) found.push(m[1]);
+  // a phrase written as its words, one row each (the Customers hero: l:[["3,000,000+","couples","depend","on"], …],
+  // tl:["depends","on"]): the phrase whole, as the page asks for it
+  for (const m of js.matchAll(/\b(?:l:\[|tl:)\[((?:"[^"]*"\s*,?\s*)+)\]/g)) {
+    const words = [...m[1].matchAll(/"([^"]*)"/g)].map(x => x[1]);
+    if (words.length > 1 && !words.some(w => /[一-鿿]/.test(w))) found.push(words.join(" "));
+  }
   const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->/g, " ");
   for (const m of body.matchAll(/>([^<>]+)</g)) found.push(m[1].replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"'));
   for (const m of body.matchAll(/\b(?:aria-label|placeholder|title|alt)="([^"]+)"/g)) found.push(m[1]);
@@ -154,11 +193,20 @@ export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
     if (!serverToo && SERVER_ONLY_PATH.test(f.slice(root.length + 1).replace(/\\/g, "/"))) continue;
     all.push(...stringsIn(readFileSync(f, "utf8"), f.endsWith(".tsx")));
   }
-  for (const page of ["index.html", "more.html", "about.html", "customers.html", "ai.html", "partners.html"]) {
-    let html = ""; try { html = readFileSync(join(root, "site", page), "utf8"); } catch { continue; }
-    all.push(...siteStrings("", html));
+  // every page of the website (the guides' own pages are written from their builders, read below)
+  for (const f of walk(join(root, "site"))) {
+    if (!f.endsWith(".html") || /\/site\/(guides|app|vendor|i18n|email)\//.test(f)) continue;
+    all.push(...siteStrings("", readFileSync(f, "utf8")));
   }
-  for (const js of ["landing.js", "legal.js", "crew.js"]) { try { all.push(...siteStrings(readFileSync(join(root, "site", js), "utf8"), "")); } catch { /* not every page */ } }
+  for (const f of readdirSync(join(root, "site"))) {
+    if (!/\.js$/.test(f) || /^(locale|hant|beam|stores-check|whale)\.js$/.test(f)) continue;
+    try { all.push(...siteStrings(readFileSync(join(root, "site", f), "utf8"), "")); } catch { /* not readable */ }
+  }
+  // the guides: their builders' words (a guide's sentences are templates there: "{0} needs a health permit")
+  for (const f of ["scripts/build-guides.mts", "scripts/guides-answers.mts", "scripts/guides-day.mts", "scripts/guides.js"]) {
+    let src = ""; try { src = readFileSync(join(root, f), "utf8"); } catch { continue; }
+    all.push(...stringsIn(src, false), ...siteStrings(src, ""));
+  }
   const seen = new Map();
   for (const raw of all) {
     const t = norm(raw);

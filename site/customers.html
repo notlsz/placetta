@@ -637,10 +637,25 @@ function $(id){ return document.getElementById(id); }
 // it counts on). A row the other copy owns is .off, so both copies lay out alike and the name meets itself at the seam.
 var hero = null, coc = null, started = false;
 var PLAIN = ("GestureEvent" in window) || matchMedia("(hover: none) and (pointer: coarse)").matches;
+/* In one of the 32 languages beyond English and Chinese (site/locale.js), a row's words are its phrase translated whole
+   ("3,000,000+ couples depend on"), laid over as many rows as the English had: by words where the language spaces them,
+   in even pieces where it doesn't (Japanese, Thai). Until the translation is in, the English. */
+function localRows(words){
+  var P = window.PlacettaLocale, tr = P && P.active && P.active() ? P.translate(words.join(" ")) : null;
+  if (!tr) return null;
+  var n = words.length, w = tr.split(/\s+/).filter(Boolean), out = [];
+  if (w.length >= n) { var per = Math.ceil(w.length / n); for (var a = 0; a < w.length; a += per) out.push(w.slice(a, a + per).join(" ")); return out; }
+  if (w.length > 1) return w;
+  var ch = Array.from(tr), size = Math.ceil(ch.length / n);
+  for (var b = 0; b < ch.length; b += size) out.push(ch.slice(b, b + size).join(""));
+  return out;
+}
 function rowsHTML(s, side){
   var i = L(), tail = i ? [t("counts")] : (s.tl || ["counts", "on"]);
+  var lead = (!i && localRows(s.l[0])) || s.l[i];
+  if (!i) tail = localRows(tail) || tail;
   var R = function(kind, html, off){ return '<div class="row r-' + kind + (off ? ' off' : '') + '"><span class="ln">' + html + '<i class="bl"></i></span></div>'; };
-  return s.l[i].map(function(x){ return R("lead", esc(x), side === "b"); }).join("") + R("name", esc(s.nm[i]), false) +
+  return lead.map(function(x){ return R("lead", esc(x), side === "b"); }).join("") + R("name", esc(s.nm[i]), false) +
     tail.map(function(x){ return R("tail", esc(x), side === "a"); }).join("") +
     '<div class="row r-tail r-logo' + (side === "a" ? ' off' : '') + '"><span class="ln"><span class="lg">' + WM[lang] + '</span></span></div>';
 }
@@ -649,7 +664,9 @@ function panelHTML(s){
   return '<div class="panel" aria-hidden="true"><div class="sh pho">' + pic(s.ph, s.pp) + '</div><div class="lock la">' + rowsHTML(s, "a") + '</div>' +
     '<div class="sh sk"><div class="fill">' + pic(s.sky, s.sp) + '</div></div><div class="lock lb">' + rowsHTML(s, "b") + '</div></div>';
 }
-function srLine(s){ var i = L(), me = i ? "快哉" : "Placetta"; return i ? s.l[1].join("") + s.nm[1] + "。" + s.nm[1] + t("counts") + me + "。" : s.l[0].join(" ") + " " + s.nm[0] + ". " + s.nm[0] + " " + (s.tl || ["counts", "on"]).join(" ") + " " + me + "."; }
+function srLine(s){ var i = L(), me = i ? "快哉" : "Placetta", P = window.PlacettaLocale;
+  if (!i && P && P.active && P.active()) { var a = P.translate(s.l[0].join(" ")), b = P.translate((s.tl || ["counts", "on"]).join(" ")); if (a && b) return a + " " + s.nm[0] + ". " + s.nm[0] + " " + b + " " + me + "."; }
+  return i ? s.l[1].join("") + s.nm[1] + "。" + s.nm[1] + t("counts") + me + "。" : s.l[0].join(" ") + " " + s.nm[0] + ". " + s.nm[0] + " " + (s.tl || ["counts", "on"]).join(" ") + " " + me + "."; }
 function showPanel(i, phase){
   var hud = document.querySelector("#band .hud");
   k = i;
@@ -680,6 +697,8 @@ function fit(){
   document.documentElement.style.setProperty("--top", Math.round(band.getBoundingClientRect().top + (window.scrollY || 0)) + "px");
 }
 addEventListener("resize", fit);
+// a language beyond English and Chinese (site/locale.js): the hero's rows and its screen-reader lines drawn again in it
+document.addEventListener("placetta:translated", function(){ if ($("band") && L() === 0) renderHero(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 addEventListener("load", fit);
 function go(i){ if (hero) hero.go(i); }
