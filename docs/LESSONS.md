@@ -8018,3 +8018,18 @@ a file that packs" counts the rows there; the count only falls.
 - A new form is never written in `src/forms/registry.ts`.
 - Whoever pushes to main watches that commit's CI to its end, and fixes or reverts on red; a red main blocks every
   deploy behind it, a security fix included.
+## 2026-12-09: "Toronto, ON, CA" was planned in California, "Berlin, BE, DE" in Delaware and "Mumbai, IN" in Indiana
+
+**What happened.** 197366b5 taught the place reader that "Toronto, CA" is Canada: a city abroad named right before its
+country's two-letter code. It looked only at the part right before the code, so the usual way to write an address in
+Canada, the city, its province's code, then the country's ("Toronto, ON, CA", "Montréal, QC, CA", "Kingston, ON, CA"),
+still read as California, and so did "Berlin, BE, DE" as Delaware and "Mumbai, IN" or "Bengaluru, KA, IN" as Indiana.
+The sample, Find licenses and the plan all go by this reader, so each got the US federal steps and a state's.
+
+**Why.** The fix was checked with the one shape its author pictured, the city right before the code.
+
+**Rules.**
+- A country's code at the end of a place is read with every part before it: a city of that country anywhere there
+  (the listed cities and src/geo/allCountries.ts's big cities no US town shares a name with), or that country's own
+  province code right before it, makes the place that country, not the US state with the same code.
+- Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
