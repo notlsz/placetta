@@ -132,8 +132,10 @@ a change, are in the library but not in every plan. Everything else is the secon
   of them in three forms, and 216 cases in `test:lessons`; the 5,544 Chinese, 26,784 English and 918 province lines are
   unchanged. Not verified: the cities' own steps (the plan holds the country's). Names two places share (珀斯,
   圣彼得堡, 敖德萨, 哈利法克斯, 维多利亚, 泗水, 万隆) start no account and ask where; 奥克兰 (Auckland and Oakland) is still
-  read as Oakland, and a Chinese city name typed alone into the place box (札幌, 霍巴特) is still planned as the United
-  States.
+  read as Oakland (given on its own, as Auckland). Given on its own, with 市 or after its country, as Odelia passes a
+  place to the license lookup and the visa answers (`worldPlaces`, src/forms/world.ts), each of the 49 is read as its
+  English name in its country ("Sapporo, Japan"): 385 of 399 such places read their country (290 before; 利马索尔 was
+  Lima, Peru), and the 14 left are the shared names.
 - `src/plan/preview.ts`: the unclaimed steps for a country not held. `src/smart.ts`: no opening date from a plan in
   which nothing is confirmed.
 - `src/visas/index.ts` `openCase`, `src/licenses/research.ts` `licenseResearchCase`: the job for a country or a

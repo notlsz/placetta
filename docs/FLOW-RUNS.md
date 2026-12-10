@@ -383,6 +383,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a city abroad named in Chinese is that city when it is given on its own
+
+Run for the 133 cities of the run below, each given on its own, with 市 and after its country (399 places), read by
+the place reader (`worldPlaces`), the plan's places (`placesOf`) and the country reader (`countryOf`), as Odelia's
+license lookup and visa answers read them. 107 read no country, so the plan was the United States' (札幌, 汉堡, 霍巴特,
+惠灵顿, each alone and with 市), and 利马索尔 was Lima, Peru (利马 inside it); after the country (日本札幌) they read.
+Now `worldPlaces` (src/forms/world.ts) reads a whole city first (`cityWhole`), as "Sapporo, Japan". Measured: 385 of
+the 399 read their own country (290 before); the 14 left are the 7 names two places share, which read no country;
+`test:lessons` holds two new properties (168 cases; 95 fail before). Not fixed: 奥克兰 given on its own is Auckland,
+and in a first line Oakland.
+
 ### 2026-12-10: a city abroad named in Chinese starts an account there, and a name that holds 开 keeps it
 
 Run for 133 cities abroad written in Chinese, each as 在{city}开奶茶店, then 52 of them in two more forms (我在X开了一家奶茶店,

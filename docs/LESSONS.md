@@ -8582,6 +8582,26 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: 札幌 given on its own was planned as the United States, and 利马索尔 as Lima, Peru
+
+**What happened.** The fix the same day ("在札幌开奶茶店 started no account") read 49 cities abroad in a Chinese first
+line, but not a place given on its own, as Odelia passes one to the license lookup ("Find licenses") and to the visa
+answers. Of the 52 cities in three forms (札幌, 札幌市, 日本札幌), 95 read no country, so the license lookup gave the
+United States' steps (the IRS's EIN, a plan review) and the visa answers no country at all. 利马索尔 (Limassol, Cyprus)
+was Lima, Peru, by the 利马 inside it.
+
+**Why.** The fix went into the first-line reader (`farPlace`), which hands the plan an English place ("Sapporo,
+Japan") that the place reader already knew, and its property checked that English place. The place reader every
+other screen calls (`worldPlaces`, and `placesOf` and `countryOf` through it) never saw the Chinese name.
+
+**The fix.** `worldPlaces` (src/forms/world.ts) reads a whole city first (`cityWhole`): 札幌, 札幌市 and 日本札幌 are
+read as "Sapporo, Japan", and 汉堡 as Hamburg, Germany, with its own steps. Only the whole place counts, so 汉堡店,
+纽约汉堡 and 北京都 are still no city abroad. The names two places share still read no country.
+
+**Rules.**
+- A fix to how a place is read goes into the reader every screen calls, and its property gives the place the way each
+  screen does: in a first line, and on its own.
+
 ## 2026-12-10: 在札幌开奶茶店 started no account, and 在开罗开奶茶店 named the business 罗奶茶店
 
 **What happened.** A first line in Chinese names the business and the city it opens in. Of 133 cities abroad written in

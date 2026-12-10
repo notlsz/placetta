@@ -2513,6 +2513,15 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["在加拿大开开心果店", "开心果店"], ["开罗的奶茶店", "开罗奶茶店"], ["在开封开奶茶店", "开封奶茶店"], ["在开发区开奶茶店", "开发区奶茶店"],
       ["在纽约开罗马披萨店", "罗马披萨店"], ["在纽约开发廊", "发廊"], ["在洛杉矶开曼谷餐厅", "曼谷餐厅"], ["在纽约开心理诊所", "心理诊所"]] as const,
     ([t, k]) => readPart(t).what === k || `${t}: ${readPart(t).what ?? "nothing"}`);
+  // typed into the place box (bug hunt 2026-12-10, LESSONS "札幌 typed into the place box was planned as the United
+  // States"): a city the first line reads is the same city on its own, with 市, or after its country
+  forEvery("Chinese city names: typed alone into the place box, with 市 or after its country, the city is in its own country and gets no US steps",
+    CITY.flatMap(([c, cc]) => [c, `${c}市`, `${anyCountry(cc)?.zh ?? ""}${c}`].map(p => [p, cc] as const)),
+    ([p, cc]) => { const w = worldPlaces(p), at = placesOf(p), co = countryOf(p); return (w.country?.code === cc && !at.includes("US") && co === cc) || `${p}: ${w.country?.code ?? "no country"}, ${at.join("+")}, ${co ?? "none"}; want ${cc}`; });
+  forEvery("Chinese city names: a place box that holds a city's name inside other words isn't that city (汉堡店, 北京都, 平台中, 江南特色)",
+    [["汉堡店", "DE"], ["北京都", "JP"], ["平台中", "TW"], ["江南特色", "FR"], ["污水原料", "KR"], ["卡诺拉油", "NG"], ["札幌啤酒", "JP"], ["神户牛肉", "JP"],
+      ["惠灵顿牛排", "NZ"], ["哈瓦那雪茄", "CU"], ["纽约汉堡", "DE"], ["Hamburg, NY", "DE"]] as const,
+    ([p, cc]) => { const w = worldPlaces(p); return w.country?.code !== cc || `${p}: read as ${w.country?.code} ${w.city?.en ?? ""}`; });
 }
 
 // The same business said in Chinese and in English (bug hunt 2026-12-10, LESSONS "海鲜店 in New York got a store's

@@ -10,7 +10,7 @@ import { MEXICO_FORMS } from "./mexico";
    "known": the agent re-reads the agency's page before filing, and for any city not listed it researches the city's
    own requirements live and saves what it learns as a skill. */
 
-import { ABROAD_CITIES, allCountries, cityAlias, countryNamed, isCountryName, provinceOf, regionOf, regionWritten } from "../geo/allCountries";
+import { ABROAD_CITIES, allCountries, anyCountry, cityAlias, cityWhole, countryNamed, isCountryName, provinceOf, regionOf, regionWritten } from "../geo/allCountries";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
 /** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
     pages built from the filings verified for it (national, state and any local ones the library holds) without that
@@ -915,6 +915,11 @@ export function worldPlaces(place: string): Place {
   // a place's name inside a business's name isn't where it is ("China Garden, Los Angeles": businessNamesOut above), and
   // "Hollywood, LA" is Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
   const where = businessNamesOut(unaccent(losAngelesSaid(place)));
+  // a city abroad whose Chinese name is read only as the whole place (src/geo/allCountries.ts, cityWhole), typed alone,
+  // with 市 or after its country, is that city in its country. Until 2026-12-10 札幌, 汉堡 and 霍巴特 typed into the place
+  // box were planned as the United States, and 利马索尔 (Limassol, Cyprus) as Lima, Peru (利马 inside it)
+  const whole = /[^\x00-\x7f]/.test(where) ? cityWhole(where.trim()) : undefined, wk = whole ? anyCountry(whole.code) : undefined;
+  if (whole && wk) return worldPlaces(`${whole.en}, ${wk.en}`);
   // a US territory is in the US and in no state, so no listed city or state of the same name is the place. Until
   // 2026-12-09 "Charlotte Amalie, USVI" was planned as Charlotte, North Carolina, and "Florida, Puerto Rico" (a town
   // there) in Florida. The registry holds nothing for a territory yet: the federal steps alone.
