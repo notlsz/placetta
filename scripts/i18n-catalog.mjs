@@ -34,7 +34,9 @@ export function shown(s) {
   if (/^[a-z0-9]+([-_.:/][a-z0-9]+)+$/i.test(t)) return false;          // a-class, some.key, a/path
   if (/^[a-z][a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*$/.test(t)) return false;     // camelCase
   if (/^(true|false|null|undefined|none|auto|inherit|px|em|rem|vh|vw)$/.test(t)) return false;   // CSS and JS words, written lower case ("Auto" is a label)
-  if (/[{}<>=]|=>|\(\)|;\s*$|^\s*[;:]/.test(t.replace(/\{\d+\}/g, ""))) return false; // code (a ";" inside a sentence is punctuation)
+  // code (a ";" inside a sentence is punctuation, and so is one that ends a piece of a sentence a link cuts:
+  // "… in English and Chinese. Every filing links to the agency's own page; ")
+  if (/[{}<>=]|=>|\(\)|^\s*[;:]/.test(t.replace(/\{\d+\}/g, "")) || (/;\s*$/.test(t) && !/[A-Za-z]+ [A-Za-z]+ [A-Za-z]+/.test(t))) return false;
   if (t.length > 600) return false;
   return true;
 }
@@ -194,6 +196,20 @@ function jsonEnglish(text) {
   return out;
 }
 
+/** The English sentences a page builder writes as plain template strings (a guide's questions and answers: "How much
+ *  do the permits cost to open ${an(biz)} ${biz} in ${city}?" is "How much do the permits cost to open {0} {1} in
+ *  {2}?"): every string that starts with a capital and reads as at least three words. */
+export function sentencesIn(src) {
+  const out = [];
+  for (let i = src.indexOf("`"); i >= 0; ) {
+    const s = strAt(src, i);
+    if (!s) { i = src.indexOf("`", i + 1); continue; }
+    for (const t of templatesOf(s.body, "`")) if (/^[A-Z][a-z’']*( [A-Za-z{][^ ]*){2,}/.test(t.trim()) && !/[一-鿿]/.test(t)) out.push(t);
+    i = src.indexOf("`", s.end ?? i + 1);
+  }
+  return out;
+}
+
 export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
   const all = [];
   for (const f of walk(join(root, "src"))) {
@@ -218,7 +234,7 @@ export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
   // the guides: their builders' words (a guide's sentences are templates there: "{0} needs a health permit")
   for (const f of ["scripts/build-guides.mts", "scripts/guides-answers.mts", "scripts/guides-day.mts", "scripts/guides.js"]) {
     let src = ""; try { src = readFileSync(join(root, f), "utf8"); } catch { continue; }
-    all.push(...stringsIn(src, false), ...siteStrings(src, ""));
+    all.push(...stringsIn(src, false), ...siteStrings(src, ""), ...sentencesIn(src));
   }
   const seen = new Map();
   for (const raw of all) {

@@ -8376,12 +8376,14 @@ countries, a city it reads alone or the capital that waits and why.
 **Why.** Four gaps. The catalog left out `src/forms/`, where every filing's name, agency, renewal and processing time
 lives, so a business guide stayed about two thirds English in every language. The local test fills every key with a
 stand-in, so it can't see the server refusing keys: the
+**Why.** Three gaps. The local test fills every key with a stand-in, so it can't see the server refusing keys: the
 server's catalog was a deploy behind the site's (a `workflow_run` deploy is labelled with main's newest commit but
 checks out the commit whose CI finished, here the one before the merge). RTLCSS mirrors stylesheets, not SVG drawings
 or text arrows. And page types were checked only at 1280 wide.
 
 **The guards.** The catalog reads `src/forms/` (its `B()` and `L()` pairs and the `en` of its data files): 19,041
 templates, 427 KB compressed. `site/locale.js` turns arrow icons by their drawing (`scale:-1 1`) and → ← in translated words on a
+**The guards.** `site/locale.js` turns arrow icons by their drawing (`scale:-1 1`) and → ← in translated words on a
 right-to-left page; `site/legal.css` lets the back label shorten before the header spills. `test:locale` checks each
 page type in Arabic at 1280 and 375, and that its arrow icons are turned.
 
@@ -8502,3 +8504,23 @@ and a round made only of them (or of filings put up) ends on those words.
   are read from agent_runs each time the speed is worked on.
 - A tool whose whole result the model already knows ends its round on words written with the call.
 - `npm run test:agent` checks each case, and that a job, a value or nothing named still goes to the model.
+
+## 2026-12-10: 57 Arabic translations were Chinese, and quotes, sentences cut by links and guide questions stayed English
+
+**What happened.** Measuring the live Arabic pages after the catalog fix: Customers' screen-reader lines read in
+Chinese ("超过17,000名学生依赖 Stanford"), Chinese place names and grant names were stored as Arabic in Chinese
+characters (57 of 993), customer quotes stayed English, About's paragraph stayed English, and a guide's questions did.
+
+**Why.** Nothing checked that a translation is in the language asked for: the prompt names 快哉, a batch held Wuhan and
+Hubei, and the model answered in Chinese. The page reads a quote with its “ ” marks, the catalog has it without. The
+catalog's code filter dropped any text ending in ";", which is how a sentence a link cuts ends. And a guide's questions
+are plain English template strings in its builder, which the catalog didn't read.
+
+**The guards.** `acceptable(src, out, lang)` refuses Chinese characters the English didn't have (Japanese aside) and,
+for a language with its own script, an answer with none of it unless it's the source kept as a name; the prompt says
+to write place names in the language. A migration deletes the stored rows in the wrong script so they're asked again.
+`locale.js` translates a quotation inside its own marks; the catalog keeps a sentence piece ending in ";" and reads a
+builder's English sentence templates (`sentencesIn`).
+
+**Rule.** A model's translation is checked for the language and script asked for, not only its placeholders; a
+language release is measured on the live pages until what's left in English is names.

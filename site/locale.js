@@ -161,6 +161,8 @@
       out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var ek = exact.get(norm(v)); return ek && dict[ek] ? dict[ek] : (dateIn(norm(v)) || v); }));
       break;
     }
+    // a quotation as the page sets it (a customer's words in “ ”): the words inside, in the page's own marks
+    if (out == null) { var q = /^([“"«「‘])([\s\S]+?)([”"»」’])$/.exec(n); if (q) { var inner = translate(q[2]); if (inner != null) out = q[1] + inner + q[3]; } }
     cache.set(n, out);
     return out;
   }
