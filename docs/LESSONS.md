@@ -8010,3 +8010,27 @@ The sample, Find licenses and the plan all go by this reader, so each got the US
   (the listed cities and src/geo/allCountries.ts's big cities no US town shares a name with), or that country's own
   province code right before it, makes the place that country, not the US state with the same code.
 - Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
+
+## 2026-12-10: a law firm in Arizona or Vermont was told to get a sales tax license
+
+**What happened.** The Dec 9 fix ("a law firm in Michigan or Ohio was told to get a sales tax license") still left a
+law firm, a consultant, an accountant, a realtor, a translator or a tutor in Arizona and Vermont with the state's
+sales tax step: Arizona's transaction privilege tax license and Vermont's sales and use tax account. 11 of 744 test
+lines, in every Arizona and Vermont city.
+
+**Why.** Two states were left out of the fix for the wrong reason or none. Arizona was listed with the states whose one
+registration also opens the withholding account, from the form's name (the Joint Tax Application), but Arizona's plan
+already has its employer registration as a step of its own, so the sales tax license alone could leave. Vermont was
+never named at all, though the rule written that day says a state is left out only with its reason beside the list.
+The list was written from memory of which states combine their registrations, not from the plans.
+
+**The fix.** Arizona and Vermont join UNTAXED_STATES, and their sales tax steps join UNTAXED_LEFT_OUT
+(src/forms/registry.ts), with each state's page quoted there: azdor.gov, "Arizona generally does not tax professional
+services"; Vermont's tax applies to "retail sales of tangible personal property" and the charges the statute names.
+Their employer steps stay. Idaho and Oklahoma, whose steps are also separate, stay as they were: their pages don't
+settle it.
+
+**Rules.**
+- The states left out of a fix are checked against what the plans give, state by state, not named from memory:
+  test:lessons now names every state whose sales tax step a law firm still gets, with its reason, and fails when a
+  state gives one and isn't named, or is named and no longer gives one.

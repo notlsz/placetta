@@ -317,6 +317,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a law firm, a consultant or a tutor in Arizona or Vermont gets no sales tax registration
+
+Arizona ("Arizona generally does not tax professional services", azdor.gov) and Vermont (its tax applies to "retail
+sales of tangible personal property" and the charges 32 V.S.A. § 9771 names) join the states where a firm that sells
+only legal, consulting, accounting, real estate, financial planning, translation, tutoring or tax return work gets no
+sales tax step. 744 lines in Phoenix, Tucson, Mesa, Burlington and Montpelier: 11 service lines change in each, and
+only the state's sales tax step leaves (Arizona's employer registration and Vermont's withholding account stay);
+Chicago, Houston and Denver are unchanged. Not yet: Idaho and Oklahoma, whose pages don't settle it, and Denver's own
+sales tax license, which also carries the city's occupational privilege tax for a firm with staff.
+
 ### 2026-12-09: a law firm, a consultant or a tutor in 13 more states gets no sales tax registration
 
 Indiana, Kansas, Maine, Michigan, Minnesota, Missouri, Nebraska, Nevada, North Dakota, Ohio, Rhode Island, Tennessee
