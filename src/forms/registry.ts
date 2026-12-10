@@ -842,6 +842,9 @@ for (const f of FORMS) if (COUNTY_OF_FORM[f.id]) f.where = COUNTY_OF_FORM[f.id];
 export const FIXED_PREMISES = new Set([
   // the United States: the certificate of occupancy or use for the space, and approvals tied to a fixed place
   "nyc-co", "nyc-paco", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co", "pal-occupancy", "rock-occupancy", "phx-co",
+  // Austin's pre-opening inspection is its fixed food establishment program's ("restaurants, convenience stores,
+  // manufacturers"); a truck holds the state's Mobile Food Vending Permit, a booth the event's temporary food permit
+  "aus-food-preopening",
   "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup",
   // Europe: a permit for the premises, a building permit or change of use, a planning permit for the use
   "nl-exploitatie", "nl-brand", "gb-business-rates", "ie-dub-planning", "ie-ork-planning", "de-muc-bau", "de-ham-bau", "at-vie-betriebsanlage", "at-grz-betriebsanlage",
@@ -862,7 +865,7 @@ for (const f of FORMS) if (FIXED_PREMISES.has(f.id) && !f.unless?.includes("mobi
  *  each country's own rules, so nothing there changes yet (docs/FLOW-RUNS.md, open work). test:lessons checks that this
  *  is every US step of FIXED_PREMISES. */
 export const HOME_LEFT_OUT = new Set(["nyc-co", "nyc-paco", "hou-co", "dal-co", "aus-co", "sat-co", "ftw-co", "pla-co", "sl-co", "bos-co", "dc-co", "jc-co", "sdg-co", "alh-co",
-  "pal-occupancy", "rock-occupancy", "phx-co", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
+  "pal-occupancy", "rock-occupancy", "phx-co", "aus-food-preopening", "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup"]);
 for (const f of FORMS) if (HOME_LEFT_OUT.has(f.id) && !f.unless?.includes("home")) f.unless = [...(f.unless ?? []), "home"];
 /** The states that issue their sales tax registration only to those who sell goods or a service they tax, and tax none
  *  of the services untaxedNeeds reads (legal, consulting, real estate, financial planning, translation, tutoring, tax

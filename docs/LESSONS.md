@@ -8255,3 +8255,28 @@ placeholder, title and label translated; their values never.
 
 **Rule.** A language change is checked on every page type, in one left-to-right and one right-to-left language, by
 measuring the layout (overlaps no more than English, logo on the reading side, clean restore), not by reading text.
+
+## 2026-12-10: a tea stall at a farmers market was planned as a restaurant
+
+**What happened.** "Tea stall at the farmers market" in Los Angeles was told to get the county's plan check, a building
+permit and a fixed food facility's health permit; in Austin, a certificate of occupancy, a building permit, a plan
+review, a pre-opening inspection, a food enterprise permit and a sign permit. So was a kettle corn stall, a pop-up booth
+at street fairs and a craft fair vendor, in every US city read. A stall has no building: it stands on the market's or
+the event's ground for the event's days.
+
+**Why.** Only a truck or a cart (`mobileFood`) counted as having no premises. Nothing read a stall, stand or booth at a
+market or an event, so the plan took the words for a tea shop. Austin's pre-opening inspection also stayed in a truck's
+and a home baker's plan: it is the fixed food establishment program's, and only the steps in `FIXED_PREMISES` left.
+
+**The fix.** `eventStall` (src/plan/preview.ts) reads a stall, stand, booth or vendor at a farmers market, flea market,
+swap meet, night market, fair or festival, in English and Chinese, and not a food court stall, a bare "tea stand", a
+shop at the market or a tent rental for events. In the US it plans like a truck (no build-out, sign or `FIXED_PREMISES`
+step), and its food step is a temporary food facility row naming the health office, after California's HSC 113930 and
+Austin's temporary food page. A home baker selling at the market keeps the home food row. aus-food-preopening is in
+`FIXED_PREMISES` and `HOME_LEFT_OUT`, with its own text naming the fixed food establishment program.
+
+**Rules.**
+- A business with no building of its own is not only a vehicle: read every way a business trades from someone else's
+  ground (a stall, a booth, a pitch) before planning it as premises.
+- A step from a program for fixed places (its page says so) is a fixed premises step, even when its title only says
+  "inspection".

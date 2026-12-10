@@ -17,7 +17,7 @@ import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, placesOf, segmentOf } from "../src/forms/registry";
-import { atHome, dealsInFood, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
+import { atHome, dealsInFood, eventStall, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
 import { servedOut } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
 import ROUTES from "../src/forms/filingRoutes.json";
@@ -1672,6 +1672,37 @@ forEvery("documents: an employer registration is about staff, the employer ident
     const bad = [...t.rows.filter(x => FIXED_PREMISES.has(x) || BUILT.test(x)), ...t.also.filter(x => LIFE.has(x))];
     return (!bad.length && keep.length > 0) || `${truck} in ${where}: ${bad.join(" ") || "-"}; a restaurant there keeps ${keep.join(" ") || "none"}`;
   });
+
+  // A tea stall at a farmers market was planned as a restaurant, 2026-12-10: its plan listed Los Angeles's plan check,
+  // building permit and health permit, and Austin's certificate of occupancy, building permit, plan review, pre-opening
+  // inspection and sign permit, because only a truck or a cart counted as having no premises. A stall, stand or booth at
+  // a market or an event in the US has none of them and gets the event's temporary food step; a tea shop keeps them.
+  forEvery("event stall: a stall, stand or booth at a market or an event is one; a food court stall, a coffee shop at the market, a bare tea stand or a tent rental is not", [
+    ...["Tea stall at the farmers market", "Farmers market tea stall", "Farmers market stand selling tea", "Market stall selling kettle corn", "Kettle corn at fairs and festivals", "Pop-up booth at street fairs",
+      "Craft fair vendor selling candles", "Booth at craft fairs selling jewelry", "Sunday market tamale stand", "Christmas market mulled cider stall", "Honey sold at farmers markets", "Vendor at the flea market",
+      "Swap meet booth", "Night market dumpling stall", "夜市摊位卖奶茶", "农夫市集摊位", "周末摆摊卖手工饰品", "夜市攤位"].map(w => [w, true] as const),
+    ...["Tea stand", "Food court stall", "Coffee shop at the farmers market", "Market Street coffee stand", "Festival Foods grocery", "Party tent rental for events", "Stand mixer store",
+      "Vanity Fair boutique", "Bakery", "Hot sauce sold at markets", "Supermarket", "Marketing agency", "Fairfax tea shop", "美食广场摊位"].map(w => [w, false] as const),
+  ], ([w, yes]) => eventStall(w) === yes || `"${w}" read as ${yes ? "a building" : "a market stall"}`);
+  {
+    const BUILT = /(?:^|-)(?:building|buildout|occupancy|plan-review|plan-check|co|cu|sign|ladbs|preopening)$|health-permit|food-permit|food-license|food-dealer|-fse$|(?<!temporary)-food$/
+    const rowIds = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.official ?? a.id);
+    const STALLS = ["Tea stall at the farmers market", "Kettle corn at fairs and festivals", "Night market dumpling stall", "Farmers market stand selling lemonade"];
+    forEvery("event stall: a US market stall's plan has the temporary food step and no building, occupancy, plan check, sign or fixed food permit step; a tea shop at the same place keeps them",
+      ["New York, NY", "Los Angeles, CA", "San Francisco, CA", "Houston, TX", "Dallas, TX", "Austin, TX", "Chicago, IL", "Boston, MA", "Washington, DC", "Miami, FL", "Denver, CO", "Phoenix, AZ", "Seattle, WA", "Portland, OR", "Atlanta, GA"]
+        .map((where, i) => [STALLS[i % STALLS.length], where] as const),
+      ([what, where]) => {
+        const s = rowIds(what, where), shop = rowIds("Tea shop", where), bad = s.filter(x => FIXED_PREMISES.has(x) || BUILT.test(x));
+        return (!bad.length && s.includes("pv-g-temporary-food") && shop.some(x => FIXED_PREMISES.has(x) || BUILT.test(x)) && !shop.includes("pv-g-temporary-food"))
+          || `${what} in ${where}: ${bad.join(" ") || (s.includes("pv-g-temporary-food") ? "a tea shop there keeps none" : "no temporary food step")}`;
+      });
+  }
+  // Austin's pre-opening inspection is its fixed food establishment program's: a truck, a cart and a home baker don't get it
+  forEvery("food truck: Austin's pre-opening inspection, a fixed food establishment's, is in a restaurant's plan and in no truck's, cart's, stall's or home baker's",
+    ["Restaurant", "Food truck selling tacos", "Coffee cart", "Tea stall at the farmers market", "Home bakery"], what => {
+      const has = previewPlan(what, "Austin, TX", undefined, { today: "2026-12-10" }).apps.some(a => (a.official ?? a.id) === "aus-food-preopening");
+      return has === (what === "Restaurant") || `${what} in Austin: ${has ? "gets" : "lacks"} the pre-opening inspection`;
+    });
 
   // A cake shop was planned as a gift shop and a marketing agency got a health permit (LESSONS 2026-12-09 "a cake shop
   // got no food permit and a marketing agency got a health permit"): what a business makes or serves decides, not a

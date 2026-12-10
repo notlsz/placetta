@@ -270,7 +270,7 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "aus-food-preopening", form: "Pre-Opening Inspection Application", title: B("Pre-opening health inspection", "开业前卫生检查"),
     agency: B("Austin Public Health, Environmental Health Services", "奥斯汀公共卫生局环境卫生服务处"), level: "city", where: "AUS", segments: [R], needs: { food: true }, method: "portal", order: 74,
-    how: B("Apply on the My Health Department portal (Retail and Wholesale Food Applications, Pre-Opening Inspection), in person at 1520 Rutherford Ln, or by mail. Needed for a new place, a remodel or a change of owner; the place must pass before the permit is issued.", "通过 My Health Department 门户（零售与批发食品申请 → 开业前检查）申请，或到 Rutherford Ln 1520 号现场办理，或邮寄。新场所、改建或变更业主时需要；通过后才会发放许可证。"),
+    how: B("Part of the fixed food establishment program (restaurants, convenience stores, food manufacturers). Apply on the My Health Department portal (Retail and Wholesale Food Applications, Pre-Opening Inspection), in person at 1520 Rutherford Ln, or by mail. Needed for a new place, a remodel or a change of owner; the place must pass before the permit is issued.", "属于固定食品场所项目（餐厅、便利店、食品生产商）。通过 My Health Department 门户（零售与批发食品申请 → 开业前检查）申请，或到 Rutherford Ln 1520 号现场办理，或邮寄。新场所、改建或变更业主时需要；通过后才会发放许可证。"),
     url: "https://www.austintexas.gov/health/programs/fixed-food-establishments", info: "https://www.austintexas.gov/health/programs/fixed-food-establishments",
     pdf: "https://austin.widen.net/content/lzcrvwjzpn/original/Food-Pre-Opening-Revise.pdf?download=true",
     fee: 178, feeNote: B("$178 in the City of Austin. A re-inspection is $134.", "奥斯汀市内 178 美元，复检 134 美元。"), checked: "page", fields: [],
