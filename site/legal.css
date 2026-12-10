@@ -23,6 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lh{position:sticky;top:0;z-index:5;background:rgba(244,245,247,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .lh .lw{display:flex;align-items:center;gap:16px;height:60px;max-width:1040px}
 .back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);text-decoration:none;padding:6px 10px 6px 6px;margin-left:-6px;border-radius:8px;white-space:nowrap}
+.back{min-width:0}.back span{overflow:hidden;text-overflow:ellipsis}.brand,.lt{flex:none}
 .back:hover{background:var(--card);color:var(--ink)}
 .brand{display:flex;align-items:center;gap:9px;margin:0 auto;font-size:17px;font-weight:500;letter-spacing:-.2px;text-decoration:none}
 .brand{color:#192F47}
