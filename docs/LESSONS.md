@@ -11029,3 +11029,46 @@ list or the deploy workflow's paths don't match. On a52c4e1186 it reports `asks.
 - A file that a file the worker imports starts to import joins the worker's image in the same commit: the Dockerfile,
   render.yaml's buildFilter and deploy-filer.yml's paths.
 - Run `npm run test:edges` before every push that touches `supabase/functions/_shared/` or `supabase/functions/file/`.
+
+## 2026-12-10: "Électricité Dupont" and "Contabilidade Silva" planned unlike "Electrician" and "Accounting firm"
+
+**What happened.** After the Spanish fix, a bug hunt planned 68 French firm names with "Dupont" or "Tremblay et Fils"
+after them in New Orleans, Montréal and Paris (408 lines), and 63 Portuguese ones with "Silva" or "Oliveira e Filhos"
+after them in Newark, Orlando and Framingham (378 lines), each next to its English twin. 270 French and 234 Portuguese
+lines planned unlike their twin, and 264 and 231 of them started no account at all: "Électricité Dupont", "Assurances
+Dupont", "Avocats Dupont", "Nettoyage à sec Dupont", "Encanamento Silva", "Advocacia Silva", "Contabilidade Silva",
+"Guincho Silva", "Chaveiro Silva". Their kind read as a shop and their licensed trades as none, so "Électricité Dupont"
+got no contractor's licence step and "Assurances Dupont" no insurance agency licence, and "Auto-école Dupont" started an
+account but planned no driving school licence.
+
+**Why.** The readers knew some French and Portuguese trade nouns ("Plomberie", "Boulangerie", "Padaria" planned as
+their twins) but not the name most firms give themselves for their work, which in both languages comes first
+("Électricité", "Assurances", "Contabilidade", "Guincho"), and the line reader (namesBusiness, src/plan/line.ts) saw no
+business in a trade word followed by a family name. The Spanish fix had added its words to each reader's own list.
+
+**The fix.** One table (src/forms/twins.ts) holds the words a French or Portuguese firm's name starts with, accents
+folded, and the English twin it plans as. `firmTwin` returns the twin when a name follows those words (one to five
+capitalized words, joined by et, e, de, da, do and the like, before a place), and no word of the name makes the line
+another business ("Door", "Supply", "Software", "informatique", "Sociale", "Bar", "Brewery", "Podcast") or names a
+licensed trade of its own (the trades' own words, src/forms/tradeData.ts: "Construction Movers", "Taxi Realty"). The
+line reader, the kind (kindOf, src/plan/prefill.ts), the trades (tradesOf, src/forms/trades.ts) and the plan
+(previewPlan, src/plan/preview.ts) each read the twin in the line's place. Words that name another thing as
+often stay out ("Crédit", "Pintura", "Buffet", "Bebidas", and "Garage", a bar, gym or band in English), and
+"Pressing" is no dry cleaner before "Matters".
+
+**The guard.** `test:lessons` "French and Portuguese names: a firm named for its trade before a name of its own
+(Électricité Dupont, Assurances Tremblay et Fils, ...) starts an account and plans every step as its English twin ..."
+(750 lines; the full sorted list of steps; on the code before, 258 of 396 French and 210 of 354 Portuguese lines fail)
+and "French and Portuguese names: the same words naming another thing (Sécurité informatique, Sécurité Sociale, Garage
+Door Pros, ...), or a trade word alone, is read as no firm's twin" (56 lines; "Garage Bar" failed a first draft).
+
+**Rules.**
+- A language whose firms name their work first gets a row for each such name in one table that every reader reads,
+  not a word in each reader's own list.
+- A trade word followed by a name is a firm; followed by more words about what it is ("informatique", "Supply",
+  "Magazine") or by another business ("Bar", "Movers") it names something else, and the readers that know that
+  business read it.
+- A table that fills a gap never overrides a reading: 1,504 English names that start with a word French shares with
+  English ("Construction Barbershop", "Renovation Motorsports") are checked against the code before, and none that
+  read as a business of its own changes.
+- A word that names another thing as often as the trade stays out of the table until a line can tell them apart.

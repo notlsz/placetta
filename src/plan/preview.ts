@@ -5,6 +5,7 @@
 // against the agency's current source when the plan starts (src/live.ts), keeping the ids.
 // Pure functions: Root.tsx writes the result into the new workspace; the tests call it directly.
 import { businessNamesOut, unaccent, usTerritory, worldPlaces } from "../forms/world";
+import { firmTwin } from "../forms/twins";
 import { simp } from "../zhFold";
 import { B, same, type Bi } from "../bi";
 import { YOURS } from "../core";
@@ -621,6 +622,9 @@ const CORP_WORDS = /\b(c|s)[- ]?corp(oration)?\b|\bcorporation\b|\bincorporated\
 export function previewPlan(what: string, where: string, opening?: string, o: PreviewOptions = {}): PreviewPlan {
   // what it is, read in Simplified (src/zhFold.ts): a 火鍋店 is a 火锅店. Only for matching; nothing here shows these words.
   what = simp(what);
+  // and a firm named for its trade first, in French or Portuguese, as its English twin ("Assurances Dupont" is an
+  // "Insurance agency"): only for matching too
+  what = firmTwin(what) ?? what;
   const today = o.today ?? daysFromNow(0);
   const segment = segmentOf(what);
   // what it is, without the clients a service firm names: "Furniture store consulting" sells no furniture (ownWords)

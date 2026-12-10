@@ -3,6 +3,7 @@
 // 2026-12-09 "the seven bug-hunt fixes put Odelia's server function over its size line").
 import { FIRM_NAMED, TRADES, type TradeKey } from "./tradeData";
 import { clientsFirst, servedOut, startsWithClient } from "./served";
+import { firmTwin } from "./twins";
 import { ANIMAL_MEDICINE, PEOPLE_TRADES, servesAnimals } from "./animals";
 import { simp } from "../zhFold";
 export { TRADE_KEYS, TRADES, TRADE_FORMS, type Trade, type TradeKey } from "./tradeData";
@@ -64,6 +65,9 @@ const fold = (w: string) => simp(w.toLowerCase()).normalize("NFD").replace(/[\u0
 export function tradesOf(what: string): TradeKey[] {
   const raw = (what || "").trim();
   if (!raw) return [];
+  // a firm named for its trade first, in French or Portuguese, has its English twin's trades ("Remorquage Dupont")
+  const twin = firmTwin(raw);
+  if (twin) return tradesOf(twin);
   // the raw line keeps its Japanese kanji (職業紹介, 動物病院); the folded one reads Traditional and accents
   const strip = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
   const fr = fold(raw), lr = strip(raw);

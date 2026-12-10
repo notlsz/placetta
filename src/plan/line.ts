@@ -12,6 +12,7 @@ import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
 import { SERVES, servedOut, tradeFirst } from "../forms/served";
+import { firmTwin } from "../forms/twins";
 import { animalBusiness } from "../forms/animals";
 import { anyCountry, cityAlias, cityAliasAt, cityAliasIn, cityWhole, cityZh, countryInOtherWords, countryNamed, countryZhNames, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
 
@@ -630,7 +631,8 @@ function tidy(text: string): string | null {
 // (and a liquor store named for what it sells after a name of its own, which the chips read only on the line without
 // its place: until 2026-12-10 "Smith Wine & Spirits in Houston, TX" and "Smith Beer & Wine" started none)
 const LIQUOR_STORE = new RegExp(LIQUOR_STORES, "i");
-const namesBusiness = (what: string): boolean => !!what && !(!BUSINESS.test(simp(what)) && !LIQUOR_STORE.test(what) && !OTHER_BUSINESS.test(unaccent(what)) && !FIRST_ES.test(unaccent(what).trim()) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !(TRADE_FIRST_ES.test(unaccent(what).trim()) && tradesOf(what).length > 0) && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo"));
+// (and a firm named for its trade before a name of its own, in French or Portuguese: "Électricité Dupont", firmTwin)
+const namesBusiness = (what: string): boolean => !!what && (!!firmTwin(what) || !(!BUSINESS.test(simp(what)) && !LIQUOR_STORE.test(what) && !OTHER_BUSINESS.test(unaccent(what)) && !FIRST_ES.test(unaccent(what).trim()) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !(TRADE_FIRST_ES.test(unaccent(what).trim()) && tradesOf(what).length > 0) && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo")));
 /** The clients a service firm's line names beside its service: before it ("Funeral home" in "Funeral home podcast") or
  *  after "for" ("breweries" in "Trade association for breweries"); none when it names none. A firm that serves a
  *  business is a business too: until 2026-12-10, once the trades read past the clients (servedOut), "Funeral home

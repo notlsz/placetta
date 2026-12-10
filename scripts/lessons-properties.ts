@@ -20,6 +20,7 @@ import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, MAKERS_LEFT_OUT, UNTAXED_LEFT_OUT
 import { atHome, dealsInFood, eventStall, imports, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
 import { servedOut } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
+import { firmTwin } from "../src/forms/twins";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
@@ -5145,6 +5146,73 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "Transportes públicos", "Contadores de agua García", "Necesito abogados", "Limpieza", "Transportes"];
   forEvery("Spanish names: some tortillas, a book loan, a crane, a machine shop's work, a sales tax, cleaning products, public transport, water meters, a need for lawyers, or cleaning or transport alone starts no account in Houston, TX", NO_START,
     w => { const r = readStart(`${w} en Houston, TX`); return !r || `${w} en Houston, TX: starts an account as "${r.what}"`; });
+}
+
+// 2026-12-10: "Électricité Dupont", "Assurances Tremblay et Fils", "Encanamentos Silva" and "Advocacia Oliveira e
+// Filhos" started no account, and a French or Portuguese firm named for its trade got none of its twin's steps: 270 of
+// 408 French and 234 of 378 Portuguese such lines planned unlike their twin. Now one table reads each as its English
+// twin (src/forms/twins.ts). Crédit, Pintura, Buffet, Bebidas and Garage (a bar or gym in English) name other
+// things as often, so they stay out of both.
+{
+  const appsOf = (w: string, at: string) => previewPlan(w, at).apps.map(a => a.official ?? a.id).sort().join(",");
+  const FR: [string, string][] = [
+    ["Plomberie", "Plumber"], ["Électricité", "Electrician"], ["Électricien", "Electrician"], ["Construction", "Construction company"],
+    ["Rénovation", "Remodeling company"], ["Peinture", "Painting contractor"], ["Toiture", "Roofing contractor"], ["Couverture", "Roofing contractor"],
+    ["Menuiserie", "Carpentry contractor"], ["Maçonnerie", "Masonry contractor"], ["Chauffage et Climatisation", "HVAC contractor"],
+    ["Climatisation", "HVAC contractor"], ["Assurances", "Insurance agency"], ["Cabinet d'assurances", "Insurance agency"], ["Avocats", "Law firm"],
+    ["Cabinet d'avocats", "Law firm"], ["Comptabilité", "Accounting firm"], ["Cabinet comptable", "Accounting firm"], ["Expert-comptable", "Accounting firm"],
+    ["Coiffure", "Hair salon"], ["Salon de coiffure", "Hair salon"], ["Onglerie", "Nail salon"], ["Institut de beauté", "Beauty salon"],
+    ["Esthétique", "Beauty salon"], ["Barbier", "Barbershop"], ["Mécanique automobile", "Auto repair shop"],
+    ["Carrosserie", "Auto body shop"], ["Remorquage", "Towing company"], ["Dépannage auto", "Towing company"], ["Boulangerie", "Bakery"],
+    ["Pâtisserie", "Bakery"], ["Boucherie", "Butcher shop"], ["Traiteur", "Caterer"], ["Épicerie", "Grocery store"], ["Fromagerie", "Cheese shop"],
+    ["Pharmacie", "Pharmacy"], ["Optique", "Optician"], ["Opticien", "Optician"], ["Nettoyage", "Cleaning company"], ["Entretien ménager", "Cleaning company"],
+    ["Pressing", "Dry cleaner"], ["Nettoyage à sec", "Dry cleaner"], ["Laverie", "Laundromat"], ["Blanchisserie", "Laundromat"],
+    ["Paysagiste", "Landscaping company"], ["Aménagement paysager", "Landscaping company"], ["Déménagement", "Moving company"],
+    ["Déménagements", "Moving company"], ["Taxi", "Taxi company"], ["Agence de voyages", "Travel agency"], ["Voyages", "Travel agency"],
+    ["Immobilier", "Real estate agency"], ["Agence immobilière", "Real estate agency"], ["Vins et Spiritueux", "Liquor store"], ["Cave à vins", "Wine shop"],
+    ["Fleuriste", "Florist"], ["Bijouterie", "Jewelry store"], ["Quincaillerie", "Hardware store"], ["Librairie", "Bookstore"], ["Prêts", "Lending company"],
+    ["Serrurerie", "Locksmith"], ["Sécurité", "Security company"], ["Tatouage", "Tattoo shop"], ["Toilettage", "Pet grooming"], ["Garderie", "Daycare"],
+    ["Auto-école", "Driving school"]];
+  const PT: [string, string][] = [
+    ["Encanamento", "Plumber"], ["Hidráulica", "Plumber"], ["Elétrica", "Electrician"], ["Eletricista", "Electrician"], ["Construções", "Construction company"],
+    ["Construtora", "Construction company"], ["Reformas", "Remodeling company"], ["Telhados", "Roofing contractor"], ["Carpintaria", "Carpentry contractor"],
+    ["Marcenaria", "Carpentry contractor"], ["Ar Condicionado", "HVAC contractor"], ["Seguros", "Insurance agency"], ["Corretora de Seguros", "Insurance agency"],
+    ["Advocacia", "Law firm"], ["Advogados", "Law firm"], ["Escritório de Advocacia", "Law firm"], ["Contabilidade", "Accounting firm"],
+    ["Escritório de Contabilidade", "Accounting firm"], ["Salão de Beleza", "Beauty salon"], ["Cabeleireiro", "Hair salon"], ["Unhas", "Nail salon"],
+    ["Manicure", "Nail salon"], ["Estética", "Beauty salon"], ["Barbearia", "Barbershop"], ["Mecânica", "Auto repair shop"], ["Auto Mecânica", "Auto repair shop"],
+    ["Funilaria", "Auto body shop"], ["Guincho", "Towing company"], ["Reboque", "Towing company"], ["Padaria", "Bakery"], ["Confeitaria", "Bakery"],
+    ["Açougue", "Butcher shop"], ["Mercado", "Grocery store"], ["Mercearia", "Grocery store"], ["Farmácia", "Pharmacy"], ["Ótica", "Optician"],
+    ["Óptica", "Optician"], ["Limpeza", "Cleaning company"], ["Lavanderia", "Laundromat"], ["Tinturaria", "Dry cleaner"], ["Jardinagem", "Landscaping company"],
+    ["Paisagismo", "Landscaping company"], ["Mudanças", "Moving company"], ["Transportes", "Trucking company"], ["Agência de Viagens", "Travel agency"],
+    ["Viagens", "Travel agency"], ["Imobiliária", "Real estate agency"], ["Adega", "Wine shop"], ["Floricultura", "Florist"], ["Joalheria", "Jewelry store"],
+    ["Ferragens", "Hardware store"], ["Livraria", "Bookstore"], ["Empréstimos", "Lending company"], ["Chaveiro", "Locksmith"], ["Segurança", "Security company"],
+    ["Tatuagem", "Tattoo shop"], ["Pet Shop", "Pet store"], ["Creche", "Daycare"], ["Autoescola", "Driving school"]];
+  const twinApps = new Map<string, string>(), twinOf = (t: string, at: string) => twinApps.get(`${t}|${at}`) ?? (twinApps.set(`${t}|${at}`, appsOf(t, at)), twinApps.get(`${t}|${at}`)!);
+  const named = (rows: [string, string][], names: string[], places: string[], prep: string) => rows.flatMap(([word, twin]) =>
+    names.flatMap(n => places.map(at => [`${word} ${n}`, twin, at, prep] as [string, string, string, string])));
+  const NAMED = [...named(FR, ["Dupont", "Tremblay et Fils"], ["New Orleans, LA", "Montréal, QC", "Paris, France"], "à"),
+    ...named(PT, ["Silva", "Oliveira e Filhos"], ["Newark, NJ", "Orlando, FL", "Framingham, MA"], "em")];
+  forEvery("French and Portuguese names: a firm named for its trade before a name of its own (Électricité Dupont, Assurances Tremblay et Fils, Cabinet d'avocats Dupont, Nettoyage à sec Dupont, Encanamento Silva, Advocacia Oliveira e Filhos, Contabilidade Silva, Guincho Silva, Chaveiro Silva) starts an account and plans every step as its English twin (Electrician, Insurance agency, Law firm, Dry cleaner, Plumber, Accounting firm, Towing company, Locksmith) in New Orleans, Montréal, Paris, Newark, Orlando and Framingham", NAMED, ([w, twin, at, prep]) => {
+    const wrong = [!readStart(`${w} ${prep} ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`];
+    const A = appsOf(w, at).split(","), B = twinOf(twin, at).split(",");
+    if (A.join() !== B.join()) wrong.push(`steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`);
+    return !wrong.filter(Boolean).length || `${w} ${prep} ${at}: ${wrong.filter(Boolean).join("; ")}`;
+  });
+  // the same words naming another thing are no firm: computer or social security, a garage door or band, a supply
+  // store, software, a magazine, oil paint, cosmetic dentistry, IT repair, fibre optics, dried flowers, ready-to-wear,
+  // workplace safety, paint or drinks as a brand, a boat trailer, a driving school, or a trade word alone
+  const NOT_FIRMS = ["Sécurité informatique", "Sécurité Informatique Dupont", "Sécurité Sociale", "Garage Door Pros", "Garage Doors Smith",
+    "Garage Sale Finds", "Garage Gym Supply", "Garage Band", "Construction Supply Co", "Construction Equipment Rentals",
+    "Construction Management Software", "Construction Staffing Agency", "Construction Magazine", "Assurance qualité", "Crédit Agricole",
+    "Crédit Dupont", "Peinture à l'huile", "Peinture Supplies", "Esthétique Dentaire Dupont", "Esthétique automobile", "Dépannage informatique",
+    "Dépannage Informatique Dupont", "Optique Fibre Supply", "Immobilier Magazine", "Pressing Matters", "Renovation Supply Store",
+    "Renovation Hardware", "Fleurs séchées", "Prêt-à-porter Dupont", "Segurança do Trabalho", "Pintura Silva", "Pinturas Comex", "Buffet Silva",
+    "Bebidas Silva", "Reboque de barcos", "Ótica Fibra Supply", "Taxi Driver Training School", "Garage", "Taxi", "Voyages", "Seguros", "Limpeza",
+    "Garage Bar", "Garage Gym", "Garage Kitchen", "Construction Brewing Co", "Renovation Brewery", "Taxi Studio", "Pressing Records",
+    "Construction Movers", "Construction Moving", "Renovation Motorsports", "Construction Barbershop", "Voyages Tattoo", "Taxi Realty", "Construction Podcast"];
+  forEvery("French and Portuguese names: the same words naming another thing (Sécurité informatique, Sécurité Sociale, Garage Door Pros, Garage Band, Construction Supply Co, Crédit Agricole, Peinture à l'huile, Esthétique Dentaire Dupont, Dépannage informatique, Pressing Matters, Renovation Hardware, Segurança do Trabalho, Pintura Silva, Reboque de barcos, Taxi Driver Training School, Garage Bar, Renovation Brewery, Construction Movers, Construction Barbershop), or a trade word alone, is read as no firm's twin", NOT_FIRMS,
+    w => { const t = firmTwin(w); return !t || `${w}: read as its twin ${t}`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

@@ -490,6 +490,24 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: French and Portuguese firm names, trade first
+
+Run for 68 French firm names with "Dupont" or "Tremblay et Fils" after them in New Orleans, Montréal and Paris (408
+lines) and 63 Portuguese ones with "Silva" or "Oliveira e Filhos" after them in Newark, Orlando and Framingham (378
+lines), each against its English twin ("Électricité Dupont" and "Electrician", "Assurances Dupont" and "Insurance
+agency", "Contabilidade Silva" and "Accounting firm", "Guincho Silva" and "Towing company"), comparing the account, the
+kind, the licensed trades and the full sorted list of the plan's steps. 270 French and 234 Portuguese lines differed,
+264 and 231 of them with no account; now 12 French differ, all "Crédit" or "Garage", and 24 Portuguese, all "Pintura",
+"Pinturas", "Buffet" or "Bebidas", words left out because they name a bank, a bar or gym in English, paint, a sideboard
+or drinks as often. 49 look-alikes in Houston and Montréal (98 lines: "Sécurité informatique", "Garage Door Pros",
+"Crédit Agricole", "Pressing Matters", "Renovation Hardware", "Segurança do Trabalho") read as before. Of 1,504 English
+names that start with "Construction", "Renovation", "Pressing", "Taxi", "Voyages" or "Couverture" (in Houston and
+Montréal), a first draft turned "Construction Barbershop", "Construction Moving" and "Renovation Motorsports" into
+contractors and "Garage Bar" into a repair shop; now none that read as a business of its own changes, and 212 lines that
+read as a bare shop now plan as the twin ("Construction Group", "Renovation Partners", "Pressing Cleaners"). None of the
+7,080 probe lines, the 680 lines of English firm names or the 432 Spanish ones moved. Not fixed: the five left-out
+words; Italian and German firm names.
+
 ### 2026-12-10: Spanish firm names, trade first
 
 Run for 72 Spanish firm names with "García" or "López Hermanos" after them in Houston, Los Angeles and Chicago (432

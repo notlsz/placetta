@@ -28,6 +28,7 @@ import { unaccent } from "../forms/world";
 import { simp } from "../zhFold";
 import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, UNAS, alcoholMaker, careFold, sectorNeeds, smokes } from "../forms/sectors";
 import { LAW_FIRM_NAMED, firmNamed, tradesOf, type TradeKey } from "../forms/trades";
+import { firmTwin } from "../forms/twins";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
 import { daysFromNow, money } from "../time";
@@ -401,6 +402,9 @@ const SERVED_HERE = /\b(?:lounges?|bars?|clubs?|caf[eé]s?|bistros?|parlou?rs?)\
  *  main went red). What a person wrote past this many characters is not what kind of business it is. */
 const KIND_READS = 2000;
 export function kindOf(line: string): Kind {
+  // a firm named for its trade first, in French or Portuguese, is its English twin's kind ("Comptabilité Dupont")
+  const twin = firmTwin(line);
+  if (twin) return kindOf(twin);
   const what = line.length > KIND_READS ? line.slice(0, KIND_READS) : line;
   // a food kind only for a place the plan reads as food: "restaurant consulting" and "grill cleaning service" aren't
   // restaurants on a form (until Dec 9 each was, with the restaurants' NAICS code); a grocery is food and a shop both
