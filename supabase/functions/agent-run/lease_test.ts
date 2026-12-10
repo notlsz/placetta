@@ -2,7 +2,7 @@
 // The run lease and the workspace save, against an in-memory table that applies each conditional update atomically,
 // the way Postgres does.
 import { deepStrictEqual as assertEquals, ok as assert, rejects } from "node:assert";
-import { claim, type LeasedRun, type RunsTable, saveOnto, stamp, stampOver } from "./lease.ts";
+import { claim, type LeasedRun, type RunsTable, saveOnto, stamp, stampAfter } from "./lease.ts";
 
 type Row = LeasedRun & { id: string; [k: string]: unknown };
 const STALE = 180_000;
@@ -45,21 +45,36 @@ Deno.test("a new run is taken once: a duplicated start or continue with the same
   assertEquals(await claim(t, "r1", null, STALE), null, "nor does the watchdog while the holder is alive");
 });
 
-Deno.test("a claim's new stamp is never the ticket, even made in the same millisecond with the same random digits", async () => {
-  const random = Math.random;
-  Math.random = () => 0.5;
+// docs/LESSONS.md, 2026-12-10, "the same stamp": Math.random pinned, so every stamp of one millisecond is the same
+// string, the one-in-a-thousand draw that let both of two racing instances take a run in CI.
+Deno.test("a claim or a renewal never puts back the value it found, even when the random part repeats", async () => {
+  const real = Math.random;
+  Math.random = () => 0.999;
   try {
-    const now = Date.now(), ticket = stamp(now);
+    const now = 1_700_000_000_000;
+    assertEquals(stamp(now), stamp(now), "pinned: two stamps of one millisecond are equal");
+    assert(stampAfter(stamp(now), now) !== stamp(now) && /\.\d{6}Z$/.test(stampAfter(stamp(now), now)), "a different stamp of the same shape");
+    for (const r of [0, 0.5, 0.9995]) { Math.random = () => r; assert(stampAfter(stamp(now), now) !== stamp(now), `differs at ${r}`); }
+    Math.random = () => 0.999;
+    // a new run claimed twice in the millisecond its ticket was made
+    const ticket = stamp(now);
     const { t, db } = table([fresh({ heartbeat_at: ticket })]);
     const [a, b] = await Promise.all([claim(t, "r1", ticket, STALE, now), claim(t, "r1", ticket, STALE, now)]);
-    assert(!!a !== !!b, "exactly one of two racing instances gets the run");
+    assert(!!a !== !!b, "one of the two gets the run");
     assertEquals(db.get("r1")!.attempts, 1);
-    assert(db.get("r1")!.heartbeat_at !== ticket, "the ticket is spent");
-    Math.random = () => 0.9995;   // the digits 999 move on to 000
-    assertEquals(stampOver("2026-12-10T15:56:52.354999Z", Date.parse("2026-12-10T15:56:52.354Z")), "2026-12-10T15:56:52.354000Z");
-  } finally {
-    Math.random = random;
-  }
+    assertEquals(await claim(t, "r1", ticket, STALE, now), null, "the used ticket opens nothing");
+    // a hand-over in one millisecond: the instance that left can't write on the ticket it left
+    const first = (a ?? b)!;
+    const before = db.get("r1")!.heartbeat_at;
+    assert(await first.lease.write({ steps: [1] }));
+    assert(db.get("r1")!.heartbeat_at !== before, "a renewal changes the value");
+    const next = (await first.lease.release({}))!;
+    const second = (await claim(t, "r1", next, STALE, now))!;
+    assert(second && db.get("r1")!.heartbeat_at !== next, "the next instance's value isn't the ticket");
+    assertEquals(await claim(t, "r1", next, STALE, now), null, "a retried continue finds it taken");
+    assert(await second.lease.write({ steps: [2] }));
+    assertEquals(db.get("r1")!.steps, [2]);
+  } finally { Math.random = real; }
 });
 
 Deno.test("the watchdog takes only a quiet run, and only one watchdog does", async () => {
