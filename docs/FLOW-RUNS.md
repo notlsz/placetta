@@ -383,6 +383,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a Chinese first line names the business as said, whatever word it uses for opening it
+
+Run for 8,932 Chinese first lines at 77 places (12 kinds said 9 ways: 新开了一家, 开设了一家, 创办了一家, 开办一家,
+我們在…經營一家, 開咗間, 开一间, 开了个, 开着一家; and 家具店, 家居店, 家电行, 家政公司 after 开 and 我想…开一家), the 5,544 of
+the provinces probe and the 26,784 English ones. The sign-up reader read only 开 or 開 followed by 一家, so "在杭州开了一家药店"
+started an account named 杭州了一家药店 and "我们在纽约经营酒吧" one named 纽约经营酒吧 (1,752 of the 5,544), and of the
+8,932, 1,732 started no account (新开, 创办, 开设, 开办 read no place) and 6,981 named it wrongly; 219 named it right. Now one
+list of the words for opening a business (`ZH_VERB`, src/plan/line.ts) and what may follow it (`ZH_OPEN`) serves the
+place readers (`farIn`, `abroadIn`) and the business reader (`businessOf`); a 家 that begins 家具, 家居, 家电, 家政 or 家常
+stays; 我們 and 準備 lead in as 我们 and 准备 do; 纽约州纽约 leaves no 州. Measured: 8,436 of the 8,932 name the business
+as said, none wrongly; the 496 that start none are 安大略 alone, 加州安大略, 威尔士加的夫 and 家政公司, which started none
+before. Of the 5,544, 1,896 changed: 1,752 with 了一家 or 经营 taken out, 72 with 州 taken out (two of them, 药店 and
+洗衣店，纽约州纽约, now start an account in New York, NY that started none) and 72 unread lines' leftover words; no
+place moved. The English and provinces probes did not move. `test:lessons` holds four new properties (379 cases; 349 fail
+before). Not fixed: 开心果专卖店 still reads 开 as opening (心果专卖店), and 家政公司 is no business the reader knows.
+
 ### 2026-12-10: a city written after its province in Chinese starts an account there, in China too, and 昆士兰州 is never Lanzhou
 
 Run for 5,544 Chinese first lines (12 kinds, 6 ways of saying it, 77 places in Canada, Australia, the US, China and

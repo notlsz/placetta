@@ -8582,6 +8582,38 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: 在杭州开了一家药店 started an account named 杭州了一家药店, and 在杭州新开了一家奶茶店 started none
+
+**What happened.** People say they opened a business in Chinese in many ways: 开了一家, 开了个, 开一间, 新开了一家,
+开设了一家, 创办了一家, 开办一家, 经营, and in Cantonese 開咗間. The sign-up reader knew only 开 or 開 with 一家, 一間 or
+家 right after it. "在杭州开了一家药店" started an account named 杭州了一家药店, "我们在纽约经营酒吧" one named 纽约经营酒吧:
+of the 5,544 Chinese first lines the provinces probe reads, 1,752 named the account this way. Of 8,932 first lines at
+77 places (12 kinds said 9 such ways, and 家具店, 家居店, 家电行 and 家政公司 said 2 ways), 1,732 started no account at all (新开, 创办, 开设 and 开办 read no
+place abroad: 杭州新 is no place) and 6,981 named it wrongly ("设了一家咖啡店", "們在 經營一家咖啡店" for 我們在台北, "具店"
+for 开家具店, "州 奶茶店" for 纽约州纽约); 219 named it right. Where an account started, its plan was the place's and the
+kind's, but the account was called by the words the person used to say they opened it.
+
+**Why.** The reader was written from the two or three ways the first tests said it: 开 or 開, then 一家. Chinese adds a
+mark of time to the verb (了, 咗, 着), a measure word for the business (家, 间, 個) with or without 一, and has other
+verbs for opening and running one (开设, 开办, 创办, 经营). Each reader that found the place stopped at 开 or 開 alone, so
+a line with any other verb ran the place on to the end of the line. And 家, the measure word, is also the first
+character of 家具 (furniture), 家电 (appliances), 家政 (housekeeping) and 家常 (home cooking), so taking 家 out took it out
+of those businesses' names.
+
+**The fix.** One list of the words for opening or running a business (`ZH_VERB`, src/plan/line.ts: 开, 新开, 开设, 开办,
+创办, 创立, 经营, 运营, in simplified and traditional) and one pattern for what may follow (`ZH_OPEN`: 了, 咗, 着 or 著,
+then a measure word with or without 一), shared by the readers of the place (`farIn`, `abroadIn`) and of the business
+(`businessOf`). A 家 followed by 具, 居, 电, 政, 纺, 私 or 常 begins the business's name and stays. The lead-in is read in
+traditional characters too (我們, 準備, 計劃), and a city whose state has its name (纽约州纽约) leaves no 州 behind. Of the
+8,932 lines, 8,436 now name the business as said and none wrongly; the 496 that start none name a place or a business
+no list holds (安大略 alone, 加州安大略, 威尔士加的夫, 家政公司), as before. No place, plan, English line or provinces line
+moved.
+
+**Rules.**
+- A word read in Chinese is read with what grammar adds to it (了, 咗, 着, a measure word) and with the other words
+  people use for it, in simplified, traditional and Cantonese, from one list every reader shares.
+- A character taken out of a name as grammar is kept where it begins a word of its own: 家 in 家具店.
+
 ## 2026-12-10: 在安大略省多伦多开奶茶店 and 在浙江省杭州开奶茶店 started no account, and a café in 昆士兰州布里斯班 was planned in Lanzhou, China
 
 **What happened.** In Chinese an address runs from the largest place down, so the province comes before the city with

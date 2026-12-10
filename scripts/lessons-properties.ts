@@ -2477,6 +2477,31 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// The words for opening a business in Chinese (bug hunt 2026-12-10, LESSONS "在杭州开了一家奶茶店 started an account named
+// 杭州了一家奶茶店"): only 开 and 開 with a few measure words were read, so 开了一家, 开了个, 开一间, 開咗間 and 开着 stayed in
+// the business's name, 经营, 开设 and 开办 did too, 新开 and 创办 read no place abroad and started no account, 我們 kept
+// 們在, 家具店 lost its 家, and 纽约州纽约 left 州 in the name.
+{
+  const AT = ["杭州", "纽约", "台北", "香港", "加州尔湾", "浙江省杭州", "安大略省多伦多", "纽约州纽约"];
+  const SAID = ["新开了一家", "开设了一家", "创办了一家", "开办一家", "開咗間", "开一间", "开了个", "开着一家", "开了一家", "开了家", "经营", "经营一家", "開了一間", "開設一間", "开"];
+  forEvery("Chinese opening words: a first line names the business without the word for opening it, in the place 在X开 reads",
+    AT.flatMap(x => SAID.flatMap(v => ["奶茶店", "咖啡店", "餐厅"].map(k => [x, v, k] as const))),
+    ([x, v, k]) => { const t = `在${x}${v}${k}`, s = readStart(t), plain = readStart(`在${x}开${k}`);
+      return (!!s && !!plain && s.what === k && s.where === plain.where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"} (在${x}开${k}: ${plain?.where ?? "none"})`; });
+  forEvery("Chinese opening words: the lead-in in traditional characters is read as in simplified (我們, 準備)",
+    [["我們在台北經營一家咖啡店", "咖啡店", "Taipei, Taiwan"], ["我們準備在香港開一間茶餐廳", "茶餐廳", "Hong Kong, Hong Kong SAR"], ["我們在澳門開咗間奶茶店", "奶茶店", "Macau, Macau SAR"],
+      ["我们准备在香港开一间茶餐厅", "茶餐厅", "Hong Kong, Hong Kong SAR"]] as const,
+    ([t, k, where]) => { const s = readStart(t); return (!!s && s.what === k && s.where === where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+  forEvery("Chinese opening words: a 家 that begins the business's own name stays with it (家具店, 家居店, 家电行, 家常菜馆)",
+    [["在杭州开家具店", "家具店"], ["在杭州开家居店", "家居店"], ["在杭州开家电行", "家电行"], ["在杭州开一家家常菜馆", "家常菜馆"], ["在杭州经营一家家具店", "家具店"], ["开家具店，杭州", "家具店"],
+      ["我想在纽约开家具店", "家具店"]] as const,
+    ([t, k]) => readStart(t)?.what === k || `${t}: ${readStart(t)?.what ?? "no account"}`);
+  forEvery("Chinese opening words: lines that read before read as before",
+    [["上海菜馆，纽约法拉盛", "上海菜馆", "Flushing, NY"], ["港式茶餐厅，纽约法拉盛", "港式茶餐厅", "Flushing, NY"], ["在澳門開奶茶店", "奶茶店", "Macau, Macau SAR"], ["我想在加州尔湾开火锅店", "火锅店", "Irvine, CA"],
+      ["奶茶店，纽约法拉盛", "奶茶店", "Flushing, NY"], ["我在杭州开的奶茶店", "奶茶店", "Hangzhou, China"], ["在纽约法拉盛开奶茶店", "奶茶店", "Flushing, NY"], ["香港开茶餐厅", "茶餐厅", "Hong Kong, Hong Kong SAR"]] as const,
+    ([t, k, where]) => { const s = readStart(t); return (!!s && s.what === k && s.where === where) || `${t}: ${s ? `${s.what} in ${s.where}` : "no account"}`; });
+}
+
 // A US state written out was read only as the last part after a comma, and not always then (LESSONS 2026-12-09 "Columbus,
 // Georgia was given Columbus, Ohio's steps"): "a shop in Kentucky" and 30 more states got none of the state's steps,
 // "Columbus, Georgia" took Ohio's and "Calle Colorado 12, Mexico City" Colorado's. Every state is read the same however

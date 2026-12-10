@@ -54,6 +54,15 @@ export const ABROAD: { en: string; zh: string; city: string; state: string; name
   { en: "shanghai", zh: "上海", city: "Shanghai", state: "China", name: "上海" },
 ];
 const ABROAD_PLACES = new Set(ABROAD.map(a => `${a.city}, ${a.state}`));
+/** The words for opening or running a business that stand between the place and the business in Chinese: 开, 開, 新开,
+ *  开设, 开办, 创办, 创立, 经营, 运营 (and their traditional forms). Until 2026-12-10 only 开 and 開 were read, so a line
+ *  with 新开, 开设 or 创办 read no place abroad and started no account (在杭州新开了一家奶茶店), and one with 经营 kept it
+ *  in the business's name (纽约经营奶茶店). */
+const ZH_VERB = "新开|新開|开设|開設|开办|開辦|创办|創辦|创立|創立|经营|經營|运营|營運|开|開";
+/** That word with what may follow it before the business: 了, 咗 or 着, then a measure word with or without 一 (开了一家,
+ *  開咗間, 开个, 经营一家). A 家 that starts the business's own name stays with it: 家具店, 家居店, 家电行, 家政公司,
+ *  家常菜馆 (until 2026-12-10 开家具店 named the business 具店). */
+const ZH_OPEN = `(?:${ZH_VERB})(?:了|咗|着|著)?(?:一?(?:家(?!具|居|电|電|政|纺|紡|私|俬|常)|间|間|个|個))?`;
 /** Ends in a US state ("Shanghai, WV" is a town in West Virginia). Macau's own code is MO and no town in Missouri carries
  *  its name, so "Macau, MO" is Macau. */
 const usTail = (v: string, a: (typeof ABROAD)[number]) => {
@@ -85,7 +94,7 @@ export function abroadPlace(v: string): (typeof ABROAD)[number] | null {
  *  in Chinese after 在, or first and followed by 开 or a comma. "Hong Kong style cafe" and "上海菜馆" name a cuisine. */
 export function abroadIn(t: string): (typeof ABROAD)[number] | null {
   for (const a of ABROAD) {
-    if (new RegExp(`(?:在|位于|位於)\\s*(?:中国|中國)?(?:${a.zh})|^(?:中国|中國)?(?:${a.zh})(?:市)?\\s*(?=开|開|[,，]|$)|[,，]\\s*(?:中国|中國)?(?:${a.zh})(?:市)?\\s*$`).test(t)) return a;
+    if (new RegExp(`(?:在|位于|位於)\\s*(?:中国|中國)?(?:${a.zh})|^(?:中国|中國)?(?:${a.zh})(?:市)?\\s*(?=${ZH_VERB}|[,，]|$)|[,，]\\s*(?:中国|中國)?(?:${a.zh})(?:市)?\\s*$`).test(t)) return a;
     if (new RegExp(`(?:\\b(?:in|at|near)\\s+(?:[A-Za-z'-]+,\\s*)?|,\\s*|^)(?:${a.en})\\b(?!\\s*[- ]?style)(?=\\s*(?:SAR\\b)?\\s*(?:,|$|\\.|\\s+(?:china|sar)\\b))`, "i").test(t) && !usTail(t, a)) return a;
   }
   return null;
@@ -243,7 +252,7 @@ export function farIn(t: string): Far | null {
   const four = abroadIn(t);
   if (four) return { city: four.city, state: four.state, name: four.name };
   const tries: string[] = [];
-  const zh = /(?:在|位于|位於)\s*([^开開，,。]{1,14}?)\s*(?:开|開|经营|經營|[，,]|$)/.exec(t) ?? /^([^开開，,。在]{1,14}?)(?:开|開)/.exec(t) ?? /[，,]\s*([^，,。]{1,14})$/.exec(t);
+  const zh = new RegExp(`(?:在|位于|位於)\\s*([^开開，,。]{1,14}?)\\s*(?:${ZH_VERB}|[，,]|$)`).exec(t) ?? new RegExp(`^([^开開，,。在]{1,14}?)(?:${ZH_VERB})`).exec(t) ?? /[，,]\s*([^，,。]{1,14})$/.exec(t);
   if (zh && CJK.test(zh[1])) tries.push(zh[1]);
   const en = /\b(?:in|at|near)\s+([^?!]+?)\s*$/i.exec(t);
   if (en) {
@@ -428,7 +437,8 @@ const OPENING = /^((i'?m|i am|we'?re|we are|i'?ll be|we'?ll be|i want to|we want
  *  abrir uma", "Voglio aprire un", "Tôi muốn mở một", "Saya ingin membuka". Only with the verb, so "Una Pizza" keeps its
  *  name. */
 const OTHER_OPENING = /^(?:(?:quiero|queremos|voy a|vamos a|planeo|planeamos|je veux|nous voulons|je vais|nous allons|quero|vou|vamos|voglio|vogliamo|tôi muốn|chúng tôi muốn|saya ingin|saya mau|kami ingin|kami mau)\s+)?(?:abrir|abriendo|ouvrir|aprire|mở|membuka|buka)\s+(?:(?:un|una|uno|um|uma|une|mi|mon|ma|minha|meu|il|la|el|lo|một|sebuah)\s+)?/i;
-const ZH_LEAD = /^(我们?|本人)?(想要?|要|准备|打算|计划|正在|将要?|会)?(在)?/;
+// and in traditional characters (我們在台北, until 2026-12-10 the business was named 們在 經營一家咖啡店)
+const ZH_LEAD = /^(我[们們]?|本人)?(想要?|要|准备|準備|打算|计划|計劃|正在|将要?|將要?|会|會)?(在)?/;
 /** Chinese region words that sit next to a city: 纽约, 加州, 德州, 美国. */
 const ZH_REGION = /美国|纽约州?|加利福尼亚州?|加州|得克萨斯州?|德州|华盛顿州|伊利诺伊州|马萨诸塞州|麻省|宾夕法尼亚州|宾州|佐治亚州|佛罗里达州|佛州|内华达州|亚利桑那州|科罗拉多州|俄勒冈州|新泽西州?|明尼苏达州|密歇根州|俄亥俄州|夏威夷州?/g;
 
@@ -481,9 +491,12 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   if (lang === "zh") {
     // the city the line is in, not one a cuisine is named for: 上海 leaves "上海菜馆，纽约法拉盛" only when the shop is in Shanghai
     const zh = ZH_CITIES.find(([re, en]) => re.test(what) && (!ABROAD_PLACES.has(en) || (!!place && en === `${place.city}, ${place.state}`)));
-    if (zh) what = what.replace(new RegExp(zh[0].source, "g"), " ");
-    what = what.replace(ZH_REGION, " ").replace(/^[\s,，、]+/, "").replace(ZH_LEAD, "").replace(/^(开一家|开一个|开个|开家|开|開一家|開一間|開一個|開個|開家|開)/, "").replace(/^的/, "")
-      .replace(/(开一家|开一个|开个|开家|开|開一家|開一間|開一個|開個|開家|開)(?=\S)/g, "").replace(/的(?=\S)/, "");
+    // with 州 after it where the city's name is its state's too: 纽约州纽约 (until 2026-12-10 the business was named 州 奶茶店)
+    if (zh) what = what.replace(new RegExp(`(?:${zh[0].source})州?`, "g"), " ");
+    // without the word for opening it, as the line said it: 开了一家, 開咗間, 经营, 新开, 开设 (until 2026-12-10 the account
+    // was named 杭州了一家奶茶店, 纽约经营酒吧 or 台北設一間奶茶店)
+    what = what.replace(ZH_REGION, " ").replace(/^[\s,，、]+/, "").replace(ZH_LEAD, "").replace(/^\s+/, "").replace(new RegExp(`^${ZH_OPEN}`), "").replace(/^的/, "")
+      .replace(new RegExp(`${ZH_OPEN}(?=\\S)`, "g"), "").replace(/的(?=\S)/, "");
   }
   what = what.replace(/[,，、:：;；()（）]+/g, " ").replace(/\s+/g, " ").trim();
   // and the English words around a name in Chinese or Japanese, the place after "in" or "at" and "Opening a" before the

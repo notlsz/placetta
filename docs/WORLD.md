@@ -117,7 +117,9 @@ a change, are in the library but not in every plan. Everything else is the secon
   to the plan, and stays in the place sign-up keeps ("Toronto, Ontario, Canada"). The province alone with 省 or 州 starts
   there; 安大略 alone, which is also Ontario, California's name, asks where. 渥太华, 万锦, 本拿比, 密西沙加, 埃德蒙顿, 布里斯班 and
   阿德莱德 are city names in Chinese only. In China a province's name before a city the lists know (浙江省杭州, 甘肃兰州,
-  内蒙古呼和浩特) is passed over (`CN_PROVINCE`, src/plan/line.ts), as 市 is. Verified: 5,544 Chinese first lines at 77 places (2,040 more start, 60 of
+  内蒙古呼和浩特) is passed over (`CN_PROVINCE`, src/plan/line.ts), as 市 is. The place before the word for opening
+  the business is read whichever word it is (`ZH_VERB`: 开, 新开, 开设, 开办, 创办, 经营 and their traditional forms, with
+  了, 咗 or 着 and a measure word after it; 8,436 of 8,932 such first lines name the business as said, none wrongly). Verified: 5,544 Chinese first lines at 77 places (2,040 more start, 60 of
   安大略 alone ask) and the 26,784 English ones (none moved), and 102 cases in `test:lessons`. Not verified: other
   cities written in Chinese that no list holds (霍巴特, 哈利法克斯) still start under their Chinese name, and with no
   province before them they are still read as the United States; a UK nation before its city (威尔士加的夫) and a
