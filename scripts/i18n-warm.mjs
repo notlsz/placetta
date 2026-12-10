@@ -73,13 +73,15 @@ const warm = async (lang) => {
   let missing = [...keys].filter(k => !have.has(k));
   const before = missing.length;
   // a key the model couldn't translate acceptably comes back missing: two more tries, then it's left for a visitor
-  for (let round = 0; round < 3 && missing.length; round++) {
-    const done = new Set();
-    for (let i = 0; i < missing.length; i += 240) (await post(lang, missing.slice(i, i + 240))).forEach(k => done.add(k));
+  // each round asks in smaller calls: a call of 240 keys runs several model batches side by side, and some of a
+  // language in its own script's long paragraphs come back missing; 20 at a time they don't
+  for (let round = 0; round < 4 && missing.length; round++) {
+    const done = new Set(), size = [240, 60, 20, 10][round];
+    for (let i = 0; i < missing.length; i += size) (await post(lang, missing.slice(i, i + size))).forEach(k => done.add(k));
     made += done.size;
     missing = missing.filter(k => !done.has(k));
   }
-  console.log(`${lang}: had ${keys.size - before}, translated ${before - missing.length}, ${missing.length} left`);
+  console.log(`${lang}: had ${keys.size - before}, translated ${before - missing.length}, ${missing.length} left${missing.length ? ": " + missing.slice(0, 3).join(" ") : ""}`);
   return missing.length;
 };
 const queue = [...LANGS], left = {};

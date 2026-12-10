@@ -36,7 +36,9 @@ for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", 
   "How much do the permits cost to open {0} {1} in {2}?", "Sources checked {0}",
   // the forms' ["English", "中文"] pairs, an HTML template's own words, and an English sentence that names 快哉
   "California Department of Industrial Relations, Division of Workers' Compensation", "5 days or less when filed online; 10 days or more on the PDF forms",
-  "How we source and check these guides", "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Its Chinese name is 快哉. It works in English and Chinese."])
+  "How we source and check these guides",
+  // a line the site re-dates every day is kept with its date and count as slots, so its key doesn't change each morning
+  "{0} official forms, re-read on the agencies' pages {1}", "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Its Chinese name is 快哉. It works in English and Chinese."])
   ok(texts.has(t), `the catalog has "${t}"`);
 ok(JSON.stringify(templatesOf('${n} answer${n === 1 ? "" : "s"} needed from you', "`")) === JSON.stringify(["{0} answer needed from you", "{0} answers needed from you"]), "a plural becomes one template per form");
 ok(JSON.stringify(templatesOf("Renews ${day(x, \"en\")}", "`")) === JSON.stringify(["Renews {0}"]), "a value becomes a numbered slot");

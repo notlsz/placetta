@@ -9117,3 +9117,17 @@ search before the push found it.
 
 **Rule.** Deleting or changing copy means every language it is in: search for the translated line too (the page's own
 Chinese section, the generator, the language catalogs) and read the page in each language before pushing.
+## 2026-12-10: the site re-dates itself every morning, so its dated lines were new keys the server didn't have yet
+
+**What happened.** Warming all 32 languages left the same 18 keys in every one: "1,394 official forms, re-read on the
+agencies' pages Dec 10", "Nov 16 to 29" and the like. The server refused them as unknown.
+
+**Why.** The site's catalog is rebuilt on every site deploy and the server's only on a functions deploy; a line with
+today's date in it is a new key each morning, so for most of every day the server's catalog didn't have it, and the
+line stayed English in every language.
+
+**The guards.** The catalog keeps a page's dates and comma counts as slots ("{0} official forms, re-read on the
+agencies' pages {1}"), when enough words remain to find the line by; the page fills them back in, a date as the
+language writes it.
+
+**Rule.** A catalog key never carries a value that changes on its own: a date, a count, a price that's re-read.
