@@ -33,7 +33,7 @@ export type InitIO = {
   claimPrep(ws: string, key: string, date: string): Promise<boolean>;
   /** What this workspace was already told about exactly these things: the day of the first notice (null: never) and
    *  the last reminder written. key is "needs:<the things' key>". */
-  noticed?(ws: string, key: string, titles?: string[]): Promise<{ first: string | null; reminded: number }>;
+  noticed?(ws: string, key: string, titles?: string[], keys?: string[]): Promise<{ first: string | null; reminded: number; news?: string[]; mixed?: boolean }>;
 };
 export type InitResult = { update: Update | null; sent: number; later: Move[]; holds: Update[] };
 
@@ -87,9 +87,9 @@ export async function initiative(ws: string, name: string, state: unknown, today
   }
   // One notice about what waits on the owner, keyed by the things and not the day (src/notice.ts): told once, then
   // reminded on days 3, 10 and 24. It was two notices every morning, each keyed by the date.
-  let told: { first: string | null; reminded: number } = { first: null, reminded: 0 }, tap = 0;
+  let told: { first: string | null; reminded: number; news?: string[]; mixed?: boolean } = { first: null, reminded: 0 }, tap = 0;
   if (m.needs.length) {
-    try { told = (await io.noticed?.(ws, `needs:${noticeKey(m.needs.map((x) => x.key))}`, m.needs.map((x) => x.title.en))) ?? told; } catch { /* told stays empty: the notice's own key still keeps it to one */ }
+    try { told = (await io.noticed?.(ws, `needs:${noticeKey(m.needs.map((x) => x.key))}`, m.needs.map((x) => x.title.en), m.needs.map((x) => x.key))) ?? told; } catch { /* told stays empty: the notice's own key still keeps it to one */ }
     try { const ids = new Set(oneTap(w, today, { account: true, filings: o.monthly !== false }).ids); tap = m.needs.filter((x) => ids.has(x.key.replace(/^a:/, ""))).length; } catch { tap = 0; }
   }
   const u = standingNotice(m.needs, started, today, { ...told, oneTap: tap });

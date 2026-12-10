@@ -45,7 +45,7 @@ import { autopilotCheck, revokeGrant } from "../src/autopilot";
 import { putAgent, revokeAgent } from "../src/agentPacket";
 import { sjSigned } from "./agent-authority-test";
 import { autofileAll } from "../src/autopilotFile";
-import { card as apCard, grant as apGrant, seller as apSeller, ws as apWs } from "./autopilot-test";
+import { card as apCard, grant as apGrant, food as apSeller, ws as apWs } from "./autopilot-test";
 import { chaseMail, contactsOf, morning, type Chase } from "../src/initiative";
 import { attachReply, fromAsked, replyPrompt } from "../supabase/functions/_shared/chase";
 import { addApproval, normalizeState } from "../src/core";
