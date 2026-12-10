@@ -77,7 +77,7 @@ export const COUNTRIES: Country[] = [
   // one: a shop in Macau was planned with Missouri's sales tax license until then.
   { code: "MAC", en: "Macau", zh: "中国澳门", currency: "MOP", names: MACAU },
   { code: "AU", en: "Australia", zh: "澳大利亚", currency: "AUD", names: /\baustralia\b|澳大利亚|澳洲/i },
-  { code: "NZ", en: "New Zealand", zh: "新西兰", currency: "NZD", names: /new zealand|新西兰/i },
+  { code: "NZ", en: "New Zealand", zh: "新西兰", currency: "NZD", names: /new zealand|新西兰|纽西兰/i },
   { code: "JP", en: "Japan", zh: "日本", currency: "JPY", names: /\bjapan\b|日本/i },
   { code: "MX", en: "Mexico", zh: "墨西哥", currency: "MXN", names: /(?<!new )\bmexico\b|(?<!新)墨西哥|\bcdmx\b|quintana roo|nuevo leon|\bjalisco\b/i },
 ];

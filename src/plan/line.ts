@@ -4,7 +4,7 @@
 // iMessage, WhatsApp or WeChat (supabase/functions/_shared/start.js, bundled from src/server/start-entry.ts).
 // Pure functions and lists; the tests call them directly. A place abroad is read with the plan engine's own reader of
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
-import { simp } from "../zhFold";
+import { eitherScript, simp } from "../zhFold";
 import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
 import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
@@ -34,14 +34,17 @@ export const CITIES = ["San Antonio, TX", "Fort Worth, TX", "New York, NY", "Flu
   "San Francisco, CA", "San Jose, CA", "Oakland, CA", "Cupertino, CA", "Fremont, CA", "Los Angeles, CA", "Arcadia, CA", "Irvine, CA", "San Gabriel, CA", "San Diego, CA",
   "Las Vegas, NV", "Phoenix, AZ", "Denver, CO", "Minneapolis, MN", "Detroit, MI", "Columbus, OH", "Honolulu, HI"];
 
-/** Cities as Chinese speakers write them: the words, the city and state, and how the plan names it in Chinese. */
-export const ZH_CITIES: [RegExp, string, string][] = [[/法拉盛/, "Flushing, NY", "纽约法拉盛"], [/布鲁克林/, "Brooklyn, NY", "纽约布鲁克林"], [/曼哈顿/, "Manhattan, NY", "纽约曼哈顿"], [/皇后区/, "Queens, NY", "纽约皇后区"], [/纽约/, "New York, NY", "纽约"],
-  [/圣何塞|圣荷西/, "San Jose, CA", "加州圣何塞"], [/旧金山|三藩市/, "San Francisco, CA", "旧金山"], [/洛杉矶/, "Los Angeles, CA", "洛杉矶"], [/尔湾/, "Irvine, CA", "加州尔湾"], [/圣地亚哥/, "San Diego, CA", "圣地亚哥"], [/阿卡迪亚/, "Arcadia, CA", "加州阿卡迪亚"],
-  [/圣盖博/, "San Gabriel, CA", "加州圣盖博"], [/库比蒂诺/, "Cupertino, CA", "加州库比蒂诺"], [/弗里蒙特|佛利蒙/, "Fremont, CA", "加州弗里蒙特"], [/奥克兰/, "Oakland, CA", "加州奥克兰"], [/休斯顿/, "Houston, TX", "休斯顿"], [/达拉斯/, "Dallas, TX", "达拉斯"], [/奥斯汀/, "Austin, TX", "奥斯汀"],
+/** Cities as Chinese speakers write them: the words, the city and state, and how the plan names it in Chinese. The
+ *  words are written in Simplified and read in Traditional too (eitherScript), with Taiwan's names where they differ:
+ *  休士頓 is Houston and 聖地牙哥 San Diego. Until 2026-12-10 a city written in Traditional (洛杉磯, 紐約, 舊金山, 西雅圖)
+ *  was read as no place, and 26 of the 32 started no account. */
+export const ZH_CITIES: [RegExp, string, string][] = ([[/法拉盛/, "Flushing, NY", "纽约法拉盛"], [/布鲁克林/, "Brooklyn, NY", "纽约布鲁克林"], [/曼哈顿/, "Manhattan, NY", "纽约曼哈顿"], [/皇后区/, "Queens, NY", "纽约皇后区"], [/纽约/, "New York, NY", "纽约"],
+  [/圣何塞|圣荷西/, "San Jose, CA", "加州圣何塞"], [/旧金山|三藩市/, "San Francisco, CA", "旧金山"], [/洛杉矶/, "Los Angeles, CA", "洛杉矶"], [/尔湾/, "Irvine, CA", "加州尔湾"], [/圣地亚哥|圣地牙哥/, "San Diego, CA", "圣地亚哥"], [/阿卡迪亚/, "Arcadia, CA", "加州阿卡迪亚"],
+  [/圣盖博/, "San Gabriel, CA", "加州圣盖博"], [/库比蒂诺/, "Cupertino, CA", "加州库比蒂诺"], [/弗里蒙特|佛利蒙/, "Fremont, CA", "加州弗里蒙特"], [/奥克兰/, "Oakland, CA", "加州奥克兰"], [/休斯顿|休士顿/, "Houston, TX", "休斯顿"], [/达拉斯/, "Dallas, TX", "达拉斯"], [/奥斯汀/, "Austin, TX", "奥斯汀"],
   [/圣安东尼奥/, "San Antonio, TX", "圣安东尼奥"], [/沃斯堡/, "Fort Worth, TX", "沃斯堡"], [/西雅图/, "Seattle, WA", "西雅图"], [/波士顿/, "Boston, MA", "波士顿"], [/芝加哥/, "Chicago, IL", "芝加哥"], [/凤凰城/, "Phoenix, AZ", "凤凰城"], [/拉斯维加斯/, "Las Vegas, NV", "拉斯维加斯"],
   [/费城/, "Philadelphia, PA", "费城"], [/亚特兰大/, "Atlanta, GA", "亚特兰大"], [/迈阿密/, "Miami, FL", "迈阿密"], [/波特兰/, "Portland, OR", "波特兰"], [/丹佛/, "Denver, CO", "丹佛"],
   // the places abroad (ABROAD, below), last: a US city named in the same line wins
-  [/香港|九龙|九龍/, "Hong Kong, Hong Kong SAR", "香港"], [/澳门|澳門/, "Macau, Macau SAR", "澳门"], [/深圳/, "Shenzhen, China", "深圳"], [/上海/, "Shanghai, China", "上海"]];
+  [/香港|九龙|九龍/, "Hong Kong, Hong Kong SAR", "香港"], [/澳门|澳門/, "Macau, Macau SAR", "澳门"], [/深圳/, "Shenzhen, China", "深圳"], [/上海/, "Shanghai, China", "上海"]] as [RegExp, string, string][]).map(([re, en, zh]): [RegExp, string, string] => [eitherScript(re), en, zh]);
 
 /** Places outside the United States that sign-up reads on their own, with no state: the four the nightly walk holds
  *  an account in (docs/FLOW-RUNS.md). Until 2026-12-03 a place had to end in a US state, so "Hong Kong" and "上海" were
@@ -408,7 +411,24 @@ export function readLine(line: string): { place: string; sell: string; open: boo
   // and "Hollywood, LA" is in Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
   const t = businessNamesOut(losAngelesSaid(line)), low = t.toLowerCase();
   // a place abroad is read last and only where the line says the business is there (abroadIn): 上海菜馆 is a cuisine
-  let place = ZH_CITIES.find(([re, en]) => !ABROAD_PLACES.has(en) && re.test(t))?.[1] ?? "";
+  const zhCity = ZH_CITIES.find(([re, en]) => !ABROAD_PLACES.has(en) && re.test(t));
+  let place = zhCity?.[1] ?? "";
+  // a city's name two countries share, with the other country before it, is that country's city: 新西兰奥克兰 is Auckland
+  // and 智利圣地亚哥 Santiago (until 2026-12-10 Oakland and San Diego); 奥克兰 alone stays Oakland
+  let far0: Far | null = null;
+  if (zhCity) {
+    // read in Simplified too, with what it read taken back to the line as typed (simp keeps each character's place)
+    const st = simp(t), far = farIn(t) ?? farIn(st), m = zhCity[0].exec(t)?.[0];
+    const at = far?.said ? st.indexOf(simp(far.said)) : -1, said = far?.said && at >= 0 ? t.slice(at, at + far.said.length) : far?.said;
+    if (far && said && m && simp(said).endsWith(simp(m)) && simp(said) !== simp(m)) { place = ""; far0 = { ...far, said }; }
+    // with no 在 or verb to read the place by (新西兰奥克兰奶茶店, 智利圣地亚哥餐厅): a country written right before the
+    // city's name, and that country's own city of that name (日本洛杉矶 is no city, so 日本洛杉矶拉面店 stays in Los Angeles)
+    const mi = m ? t.indexOf(m) : -1;
+    for (let k = 2; !far0 && m && mi >= k && k <= 8; k++) {
+      const before = t.slice(mi - k, mi), c = countryNamed(simp(before)), f = c ? farPlace(simp(before + m)) : null;
+      if (c && f && f.state === c.en && !CJK.test(f.city) && simp(before) === simp(before).match(c.names)?.[0]) { place = ""; far0 = { ...f, said: before + m }; }
+    }
+  }
   // the place the line names itself, with its state or country, wins over a listed city whose name only appears in it:
   // "Portland, ME" is in Maine and "Columbus, GA" in Georgia (until 2026-12-09 they started in Oregon and Ohio), and a
   // town of its own whose name holds a listed city's is that town ("Manhattan Beach, CA", "Miami Beach, FL", "North
@@ -420,7 +440,7 @@ export function readLine(line: string): { place: string; sell: string; open: boo
   }
   // a place abroad, last: "Shanghai noodle shop in Dayton, OH" and "港式茶餐厅，纽约法拉盛" are in the United States
   let said: string | undefined, placeZh: string | undefined;
-  if (!place) { const far = farIn(t); if (far) { place = `${far.city}, ${far.state}`; said = far.said; placeZh = far.name; } }
+  if (!place) { const far = far0 ?? farIn(t); if (far) { place = `${far.city}, ${far.state}`; said = far.said; placeZh = far.name; } }
   // a food chip only for a place the plan reads as food (segmentOf): "restaurant consulting", "nail bar", "coffee table
   // store" and "pizza delivery app developer" name a food word in another trade (until Dec 9 some got the Restaurant chip)
   const food = segmentOf(line) === "restaurant";
@@ -525,8 +545,9 @@ const OPENING = /^((i'?m|i am|we'?re|we are|i'?ll be|we'?ll be|i want to|we want
 const OTHER_OPENING = /^(?:(?:quiero|queremos|voy a|vamos a|planeo|planeamos|je veux|nous voulons|je vais|nous allons|quero|vou|vamos|voglio|vogliamo|tôi muốn|chúng tôi muốn|saya ingin|saya mau|kami ingin|kami mau)\s+)?(?:abrir|abriendo|ouvrir|aprire|mở|membuka|buka)\s+(?:(?:un|una|uno|um|uma|une|mi|mon|ma|minha|meu|il|la|el|lo|một|sebuah)\s+)?/i;
 // and in traditional characters (我們在台北, until 2026-12-10 the business was named 們在 經營一家咖啡店)
 const ZH_LEAD = /^(我[们們]?|本人)?(想要?|要|准备|準備|打算|计划|計劃|正在|将要?|將要?|会|會)?(在)?/;
-/** Chinese region words that sit next to a city: 纽约, 加州, 德州, 美国. */
-const ZH_REGION = /美国|纽约州?|加利福尼亚州?|加州|得克萨斯州?|德州|华盛顿州|伊利诺伊州|马萨诸塞州|麻省|宾夕法尼亚州|宾州|佐治亚州|佛罗里达州|佛州|内华达州|亚利桑那州|科罗拉多州|俄勒冈州|新泽西州?|明尼苏达州|密歇根州|俄亥俄州|夏威夷州?/g;
+/** Chinese region words that sit next to a city: 纽约, 加州, 德州, 美国, in either script (美國, 紐約州) and with Taiwan's
+ *  names for the states that differ (紐澤西州, 密西根州, 奧勒岡州, 伊利諾州, 喬治亞州), and 麻州 beside 麻省. */
+const ZH_REGION = eitherScript(/美国|纽约州?|加利福尼亚州?|加州|得克萨斯州?|德州|华盛顿州|伊利诺伊州|马萨诸塞州|麻省|宾夕法尼亚州|宾州|佐治亚州|佛罗里达州|佛州|内华达州|亚利桑那州|科罗拉多州|俄勒冈州|新泽西州?|明尼苏达州|密歇根州|俄亥俄州|夏威夷州?|纽泽西州?|密西根州|奥勒冈州|伊利诺州|乔治亚州|麻州/g);
 
 /** "New" before the business is the adjective ("a new bakery" is a Bakery), but not where it starts a place or a name:
  *  "New York style deli", "New Orleans po'boy shop", "New Mexican restaurant", "New Age bookstore" (until 2026-12-09 each

@@ -383,6 +383,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: US cities written in Traditional Chinese
+
+Run for sign-up lines in Traditional Chinese: 42 ways to write 32 US cities (with Taiwan's names) in 4 ways to say it;
+1,680 Traditional twins of Simplified lines (35 ways to name a city, 12 businesses, 4 ways to say it), each whole plan
+compared; 15 lines with a state or country before the city; 183 lines naming 61 places in both scripts, most of them
+abroad, among them a city's name two countries share (奥克兰, 圣地亚哥) with and without a country before it; and the Chinese,
+English and provinces probes. 140 of the 168 city lines and 1,392 of the 1,680 twins started no account; 新西兰奥克兰 was
+Oakland and 智利圣地亚哥 San Diego. Now the city list and the region words read both scripts on the line as typed
+(`eitherScript`, src/zhFold.ts), with Taiwan's names for Houston, San Diego and five states, and a country written right
+before a shared city's name makes it that country's city (src/plan/line.ts). Measured: all 168 start, all 1,680 twins
+start the same account with the same plan as the Simplified line, and no Simplified line changed. Not fixed: cities
+abroad written in Traditional (臺北, 多倫多, 倫敦), and a country before a US city that has no city of that name (日本洛杉矶拉面店).
+
 ### 2026-12-10: a second run of services the state licenses
 
 Run for the services the entry below left without a row: 33 ways to name a tax preparer, a bail bond agency, an

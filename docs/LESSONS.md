@@ -8582,6 +8582,39 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "在洛杉磯開設奶茶店" started no account
+
+**What happened.** The bug hunt read sign-up lines written in Traditional Chinese. 26 of the 32 US cities Placetta reads
+in Chinese, written in Traditional (洛杉磯, 紐約, 舊金山, 西雅圖, 波士頓), were no place, so 140 of 168 lines naming them started no
+account. Of 1,680 Traditional twins of Simplified lines (35 ways to name a city, 12 businesses, 4 ways to say it), 1,392
+started no account and 263 started the same account with the same plan. Taiwan's names for Houston and San Diego (休士頓,
+聖地牙哥) were read in neither script; Taiwan's names for states (紐澤西州, 密西根州, 奧勒岡州, 伊利諾州, 喬治亞州) and 麻州 stayed in the
+business's name; and the fold that reads Traditional as Simplified had no 臘, so a 燒臘店 got none of the food steps a 烧腊店
+gets. A city's name two countries share was the US city with the country left in the business's name: 新西兰奥克兰奶茶店 was a
+"新西兰 奶茶店" in Oakland and 在智利圣地亚哥开餐厅 was in San Diego.
+
+**Why.** The Chinese city list (`ZH_CITIES`, src/plan/line.ts) and the region words beside it (`ZH_REGION`) were written
+in Simplified and tested on the line as typed. The line is not folded to Simplified first because what the pattern finds
+is cut out of the person's own words to leave the business's name. And a listed city was read before any place abroad,
+so a country written before it was never looked at.
+
+**The fix.** `eitherScript` (src/zhFold.ts) widens a pattern written in Simplified so that each of its characters reads
+in Traditional too, still on the line as typed; the city list and the region words use it. Houston and San Diego take
+Taiwan's names, the region words take Taiwan's names for states and 麻州, and the fold gains 29 characters
+(東亞蘭內岡鳳華圖聖奧爾舊澤蓋磯約紐羅蘇薩諸諾達邁頓馬魯喬臘). A listed city with a country written right before it that has a city of that name is
+that country's city, with 在 or without (新西兰奥克兰, 紐西蘭奧克蘭, 智利圣地亚哥); 奥克兰 alone or after 加州 stays Oakland, and 日本洛杉矶 (no such
+city in Japan) changes nothing. New Zealand is read as 纽西兰 too (src/forms/world.ts). Measured: all 1,680 Traditional
+twins start the same account with the same plan as their Simplified line (263 before) and none starts no account
+(1,392); all 168 Traditional city lines start (28); no Simplified line of the 1,680 changed. Not covered yet: cities
+abroad written in Traditional (臺北, 多倫多, 溫哥華, 倫敦, 雪梨, 首爾) mostly start no account; a country before a US city that has no
+city of that name (日本洛杉矶拉面店, 意大利纽约披萨店) starts none; 英国波士顿 and 哥斯达黎加圣何塞 keep the country's name as the city's.
+
+**Rules.**
+- A place's name read from a line in Chinese is read in both scripts, on the line as typed, so what was read can still
+  be cut from the person's words.
+- A city's name two countries share belongs to the country written right before it; with no country there it stays the
+  city the list names.
+
 ## 2026-12-10: "Tax preparer in Austin, TX" started no account
 
 **What happened.** The bug hunt went on through the trades the entry below left uncovered. A tax preparer, a bail bond

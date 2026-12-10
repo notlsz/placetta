@@ -2477,6 +2477,41 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([t, where]) => (readStart(t)?.where ?? null) === where || `${t}: ${readStart(t)?.where ?? "no account"}`);
 }
 
+// US cities written in Traditional Chinese (bug hunt 2026-12-10, LESSONS ""在洛杉磯開設奶茶店" started no account"): the
+// cities a Chinese line names were read in Simplified only, so 26 of 32 written in Traditional (洛杉磯, 紐約, 休士頓, 舊金山)
+// started no account, 1,392 of 1,680 Traditional twins of Simplified lines; and 新西兰奥克兰 was Oakland, 智利圣地亚哥 San Diego.
+{
+  const TC: [string, string][] = [["洛杉磯", "Los Angeles, CA"], ["紐約", "New York, NY"], ["休斯頓", "Houston, TX"], ["休士頓", "Houston, TX"], ["舊金山", "San Francisco, CA"],
+    ["三藩市", "San Francisco, CA"], ["聖荷西", "San Jose, CA"], ["聖何塞", "San Jose, CA"], ["聖地牙哥", "San Diego, CA"], ["聖地亞哥", "San Diego, CA"], ["爾灣", "Irvine, CA"],
+    ["西雅圖", "Seattle, WA"], ["波士頓", "Boston, MA"], ["鳳凰城", "Phoenix, AZ"], ["拉斯維加斯", "Las Vegas, NV"], ["費城", "Philadelphia, PA"], ["亞特蘭大", "Atlanta, GA"],
+    ["邁阿密", "Miami, FL"], ["波特蘭", "Portland, OR"], ["達拉斯", "Dallas, TX"], ["奧斯汀", "Austin, TX"], ["聖安東尼奧", "San Antonio, TX"], ["奧克蘭", "Oakland, CA"],
+    ["聖蓋博", "San Gabriel, CA"], ["庫比蒂諾", "Cupertino, CA"], ["佛利蒙", "Fremont, CA"], ["布魯克林", "Brooklyn, NY"], ["曼哈頓", "Manhattan, NY"], ["皇后區", "Queens, NY"],
+    ["紐約法拉盛", "Flushing, NY"], ["芝加哥", "Chicago, IL"], ["丹佛", "Denver, CO"]];
+  forEvery("Traditional cities: a US city written in Traditional starts an account there, with Taiwan's names too (在洛杉磯開設奶茶店, 休士頓奶茶店, 在聖地牙哥開一家餐廳)",
+    TC.flatMap(([c, p]) => ["在{c}開設奶茶店", "{c}奶茶店", "我想在{c}開一間咖啡店"].map(v => [v.replace("{c}", c), p] as const)), ([l, p]) => {
+      const s = readStart(l); return (!!s && s.where === p) || `${l}: ${s ? s.where : "no account"}`; });
+  const TW: Record<string, string> = { 矶: "磯", 约: "約", 顿: "頓", 纽: "紐", 图: "圖", 圣: "聖", 迈: "邁", 达: "達", 尔: "爾", 凤: "鳳", 兰: "蘭", 亚: "亞", 奥: "奧",
+    旧: "舊", 区: "區", 费: "費", 维: "維", 开: "開", 设: "設", 罗: "羅", 烧: "燒", 腊: "臘", 会: "會", 计: "計", 师: "師", 务: "務", 鲁: "魯", 库: "庫", 盖: "蓋" };
+  const tw = (x: string) => [...x].map(c => TW[c] ?? c).join("");
+  forEvery("Traditional cities: a line in Traditional starts the same account with the same plan as its Simplified twin (在洛杉磯開設燒臘店 has 在洛杉矶开设烧腊店's food steps)",
+    ["洛杉矶", "纽约", "休斯顿", "旧金山", "圣地亚哥", "西雅图", "波士顿", "亚特兰大", "迈阿密", "拉斯维加斯", "奥克兰", "布鲁克林", "纽约法拉盛", "美国加州洛杉矶", "德州休斯顿"]
+      .flatMap(c => ["奶茶店", "烧腊店", "会计师事务所"].map(b => `在${c}开设${b}`)), zs => {
+      const row = (l: string) => { const s = readStart(l); return s ? `${s.where} | ${previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ")}` : "no account"; };
+      const a = row(zs), b = row(tw(zs)); return (a !== "no account" && a === b) || `${zs}: ${a.slice(0, 60)} / ${tw(zs)}: ${b.slice(0, 60)}`; });
+  forEvery("Traditional cities: the state or country before a city is no part of the business's name, in either script and Taiwan's names (在麻州波士頓開餐廳 is 餐廳)", [
+    ["在美國加州洛杉磯開奶茶店", "奶茶店"], ["在麻州波士頓開餐廳", "餐廳"], ["在麻州波士顿开餐厅", "餐厅"], ["在伊利諾州芝加哥開餐廳", "餐廳"], ["在伊利诺州芝加哥开餐厅", "餐厅"],
+    ["在喬治亞州亞特蘭大開奶茶店", "奶茶店"], ["在乔治亚州亚特兰大开奶茶店", "奶茶店"], ["在奧勒岡州波特蘭開咖啡店", "咖啡店"], ["在奥勒冈州波特兰开咖啡店", "咖啡店"],
+    ["在德州休士頓開餐廳", "餐廳"], ["在紐約州紐約開奶茶店", "奶茶店"], ["在華盛頓州西雅圖開咖啡店", "咖啡店"], ["在佛州邁阿密開餐廳", "餐廳"], ["在美國紐約開奶茶店", "奶茶店"]],
+    ([l, w]) => { const s = readStart(l); return (!!s && s.what === w) || `${l}: ${s ? s.what : "no account"}`; });
+  forEvery("Traditional cities: a country written before a city's name two countries share is that country's city, and the name alone stays the US city (新西兰奥克兰奶茶店 is Auckland)", [
+    ["新西兰奥克兰奶茶店", "Auckland, New Zealand"], ["紐西蘭奧克蘭奶茶店", "Auckland, New Zealand"], ["在新西兰奥克兰开奶茶店", "Auckland, New Zealand"],
+    ["在紐西蘭奧克蘭開奶茶店", "Auckland, New Zealand"], ["在纽西兰奥克兰开奶茶店", "Auckland, New Zealand"], ["智利圣地亚哥餐厅", "Santiago, Chile"],
+    ["在智利圣地亚哥开餐厅", "Santiago, Chile"], ["智利聖地亞哥餐廳", "Santiago, Chile"], ["奥克兰奶茶店", "Oakland, CA"], ["奧克蘭奶茶店", "Oakland, CA"],
+    ["加州奥克兰奶茶店", "Oakland, CA"], ["美国加州奥克兰奶茶店", "Oakland, CA"], ["在圣地亚哥开餐厅", "San Diego, CA"], ["加州圣地亚哥餐厅", "San Diego, CA"]],
+    ([l, p]) => { const s = readStart(l); return (!!s && s.where === p) || `${l}: ${s ? s.where : "no account"}`; });
+  forEvery("Traditional cities: a country before a US city's name that is no city there leaves the line where it was (日本洛杉矶拉面店 is not in Japan)",
+    ["日本洛杉矶拉面店", "泰国纽约餐厅", "韩国洛杉矶炸鸡店", "法国巴黎面包店在洛杉矶"], l => { const s = readStart(l); return !s || /, (CA|NY)$/.test(s.where) || `${l}: ${s.where}`; });
+}
 // Services the state licenses, the second hunt (2026-12-10, LESSONS ""Tax preparer in Austin, TX" started no
 // account"): a tax preparer, a bail bond agency, an auctioneer, a real estate appraiser, a land surveyor, an optician,
 // a hearing aid dispenser, a notary, a well driller, a septic service, an elevator and a fire protection contractor
