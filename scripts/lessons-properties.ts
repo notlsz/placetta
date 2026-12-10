@@ -2961,6 +2961,14 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ([w, c, sales, emp]) => { const r = rows(w, c); return (!r.includes(sales) && !r.includes(`pv-g-${c.slice(-2).toLowerCase()}-tax`) && r.includes(emp)) || `${w} in ${c}: ${r.join(" ")}`; });
   forEvery("sales tax: in Connecticut and Iowa a service the state taxes by name, or a line that sells goods, keeps the permit",
     BY.flatMap(([c, sales, , ws]) => ws.map(w => [w, c, sales] as const)), ([w, c, sales]) => rows(w, c).includes(sales) || `${w} in ${c}: no ${sales}`);
+  // 2026-12-10 (shipping the 01:40 and 02:40 bug hunt patches together): the other languages' words read the same way
+  // in Connecticut and Iowa (CT_TAXED_ABROAD, IA_TAXED_ABROAD), or a "Consultoría" in Hartford would lose its permit.
+  forEvery("sales tax: in Connecticut and Iowa the same services in other languages follow the same rule",
+    [["Consultoría de gestión", "Hartford, CT", true], ["Unternehmensberatung", "Hartford, CT", true], ["Despacho contable", "Hartford, CT", true], ["會計師事務所", "Hartford, CT", true],
+     ["Asesor financiero", "Hartford, CT", true], ["Bufete de abogados", "Hartford, CT", false], ["Agencia inmobiliaria", "Hartford, CT", false], ["補習班", "Hartford, CT", false],
+     ["Asesor financiero", "Des Moines, IA", true], ["Finanzberater", "Des Moines, IA", true], ["Consultoría de gestión", "Des Moines, IA", false], ["Despacho contable", "Des Moines, IA", false],
+     ["Bufete de abogados", "Des Moines, IA", false]] as const,
+    ([w, c, keeps]) => { const id = c.endsWith("CT") ? "ct-drs-sales" : "ia-sales"; return rows(w, c).includes(id) === keeps || `${w} in ${c}: ${keeps ? "no" : "still gets"} ${id}`; });
   // 2026-12-10: where one registration opens both the sales tax and the withholding account, a law firm, a consultant
   // or a tutor that hires no one was told to get it, though it opens neither account that firm needs (SOLO_LEFT_OUT;
   // LESSONS 2026-12-10 "a law firm with no staff was told to get a sales tax registration").
@@ -3018,8 +3026,9 @@ forEvery("documents: an employer registration is about staff, the employer ident
      "Software de contabilidad", "Conseil en informatique", "IT-Beratung", "IT 컨설팅", "システム開発コンサルティング", "會計軟件", "Tienda de ropa", "Librería y clases particulares"].flatMap(w =>
       ["Houston, TX", "Brooklyn, NY"].map(c => [w, c] as const)), ([w, c]) => rows(w, c).includes(c.endsWith("TX") ? "tx-ap201" : "ny-dtf-17") || `${w} in ${c}: no sales tax permit`);
   forEvery("sales tax: the server's copy reads them the same (untaxedNeeds), and a word inside a longer word isn't read",
-    [["Bufete de abogados", { untaxed: true }], ["律師事務所", { untaxed: true }], ["會計師事務所", { untaxedNY: true }], ["Despacho contable", { untaxedNY: true }], ["Consultoría informática", {}],
-     ["Anwaltskanzlei", { untaxed: true }], ["Abogadolandia toys", {}], ["Ventas de avocados", {}], ["弁護士事務所", { untaxed: true }]] as const,
+    [["Bufete de abogados", { untaxed: true, untaxedCT: true, untaxedIA: true }], ["律師事務所", { untaxed: true, untaxedCT: true, untaxedIA: true }], ["會計師事務所", { untaxedNY: true, untaxedIA: true }],
+     ["Despacho contable", { untaxedNY: true, untaxedIA: true }], ["Consultoría informática", {}], ["Consultoría de gestión", { untaxed: true, untaxedIA: true }], ["Asesor financiero", { untaxed: true }],
+     ["Anwaltskanzlei", { untaxed: true, untaxedCT: true, untaxedIA: true }], ["Abogadolandia toys", {}], ["Ventas de avocados", {}], ["弁護士事務所", { untaxed: true, untaxedCT: true, untaxedIA: true }]] as const,
     ([w, want]) => JSON.stringify(untaxedNeeds(w)) === JSON.stringify(want) || `${w}: ${JSON.stringify(untaxedNeeds(w))}`);
   forEvery("sales tax: the folded characters leave the trades readers as they were (a 彫り師 is still a tattoo artist)",
     ["彫り師", "タトゥー彫り師の店"], w => tradesOf(w).includes("tattoo") || `${w}: ${tradesOf(w).join(",") || "no trade"}`);
