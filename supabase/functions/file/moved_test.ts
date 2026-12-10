@@ -5,7 +5,7 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { DEST, destFor, destinationProblems, stateOf, TEAM_ONLY, TO_VERIFY } from "./destinations.ts";
 import { accountOf } from "./accounts.ts";
-import { canFaxSignedFor, check, envFrom, fallback, type Filing, gloveUntilOn, pick, whiteGlove } from "./logic.ts";
+import { canFaxSignedFor, check, envFrom, fallback, type Filing, gloveUntilOn, handBackDue, pick, rerouteToGlove, whiteGlove } from "./logic.ts";
 
 const WS = "11111111-1111-1111-1111-111111111111";
 const b = (s: string) => ({ en: s, zh: s });
@@ -171,4 +171,18 @@ Deno.test("a form whose route couldn't be copied stays with the specialist; one 
   assertEquals(pick(filing({ official: "moco-cfsm" }), DEST["moco-cfsm"], ENV, facts), "owner");
   assert(/presented in person by the applicant/.test(DEST["moco-cfsm"].owner!.why));
   assert(/Nothing is filed/.test(TEAM_ONLY["fda-fsvp"].why));
+});
+
+Deno.test("the agency's site failing on a newly routed form sends it back to the specialist, and the sweep leaves a specialist's filing alone", () => {
+  for (const id of Object.keys(ROUTED)) {
+    const d = DEST[id];
+    const route = fallback(filing({ official: id }, { fee_estimate: 300 }), d, ENV, facts);
+    assert(rerouteToGlove(d, route, 0), `${id}: the site failed and fallback gave ${route}: a specialist, not the owner's packet`);
+  }
+  assert(!rerouteToGlove(DEST["tx-205"], "team", 0), "a form that always had its route keeps its own hand-back");
+  assert(!rerouteToGlove(DEST["bel-building"], "email", 0), "another way Odelia sends on still goes");
+  const now = Date.parse("2026-12-10T15:00:00Z");
+  for (const kind of ["white_glove", "as_agent", "take_over"]) {
+    assertEquals(handBackDue(filing({ official: "bel-building" }, { channel: "team", agent_state: "handoff", agent_log: [{ en: "", zh: "", kind }] }), now), null, kind);
+  }
 });

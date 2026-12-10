@@ -62,6 +62,12 @@ export function whiteGlove(f: Filing, d: Dest | undefined): boolean {
 export const gloveUntilOn = (d: Pick<Dest, "gloveUntilOn"> | undefined, env: Pick<Env, "portalWorker" | "channels">, inScope: boolean): boolean =>
   !!d?.gloveUntilOn && !(inScope && env.portalWorker && env.channels.includes("portal"));
 
+/** The agency's site failed on a form whose portal was read only lately (Dest.gloveUntilOn), and no other way Odelia sends
+ *  on fits (fallback gave "team", "owner" can't be: these routes have no owner step, or the other way's checks failed):
+ *  a specialist files it, as before the route was found. Without this, reroute gave the owner the packet. */
+export const rerouteToGlove = (d: Pick<Dest, "gloveUntilOn" | "owner"> | undefined, route: string, problems: number): boolean =>
+  !!d?.gloveUntilOn && !d.owner && (route === "team" || problems > 0);
+
 /** The name the filing forms or registers: the business's legal name line (coreFields' "core-legal-name"), else the
  *  form's own line for the entity's name ("Name of the limited liability company"), never an agent's or a person's. */
 const ENTITY_NAME = /^(?:[^:]{1,40}: )?(?:legal (?:business )?name|(?:entity|company|corporation|llc|limited liability company|(?:limited )?partnership|nonprofit(?: corporation)?)(?:'s)? name|name of (?:the )?(?:entity|company|corporation|limited liability company|(?:limited )?partnership|nonprofit corporation))\b/i;
@@ -633,6 +639,11 @@ export function rerouteLead(f: Pick<Filing, "agent_log">): { lead: Bi; sends(sai
   return { lead: { en: `${c.en}.`, zh: `${c.zh}。` }, sends: (said) => ({ en: `${c.en}, so Placetta sends it ${said.en} instead.`, zh: `${c.zh}，快哉改为${said.zh}提交。` }) };
 }
 
+/** The last step of a filing the Placetta team files by hand: the team took it over, a specialist has it (white glove,
+    index.ts toWhiteGlove) or the team sends it as the business's agent (toTeamAsAgent). The sweep leaves these alone: it
+    read the white glove and agent steps as any other hand-back and gave the owner the packet (docs/LESSONS.md, 2026-12-10). */
+export const TEAM_HAS = new Set(["take_over", "white_glove", "as_agent"]);
+
 /** Hand-backs after which something may already have reached the agency: the business checks before anything else. */
 export const MAYBE_SENT = new Set(["maybe_submitted"]);
 
@@ -644,13 +655,13 @@ export const REVIEW_HOURS = 24;
     during Placetta's check, which keeps the channel it would send on): reroute (the agency's site failed: try another way), check (something may have reached the
     agency: the business checks first), review_late (Placetta's check took longer than REVIEW_HOURS), yours (any other
     hand-back: the business gets the packet), or null (leave it: Placetta's check is still within its window, or the
-    Placetta team took it over by hand). */
+    Placetta team has it by hand: taken over, a specialist's white glove, or sent as the business's agent). */
 export type HandBack = "reroute" | "check" | "review_late" | "yours";
 export function handBackDue(f: Pick<Filing, "channel" | "agent_state" | "submit_clicked_at" | "status" | "agent_log">, nowMs: number): HandBack | null {
   if (f.agent_state !== "handoff") return null;
   if (["canceled", "submitted", "accepted", "rejected"].includes(f.status)) return null;
   const last = f.agent_log[f.agent_log.length - 1];
-  if (!last || last.kind === "take_over") return null;
+  if (!last || TEAM_HAS.has(last.kind)) return null;
   // Placetta's check keeps the channel it would send on (email, fax, mail, or the agency's site)
   if (last.kind === "review_wait" || last.kind === "review_page") {
     if (f.submit_clicked_at) return null;

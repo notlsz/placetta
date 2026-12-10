@@ -493,6 +493,11 @@ Deno.test("the sweep: reroute a failed site, check first when it may have gone, 
   assertEquals(h([{ kind: "retry" }]), "yours");
   // the Placetta team took it over by hand: theirs
   assertEquals(h([{ kind: "take_over" }]), null);
+  // a specialist's white glove and the team's send as the business's agent are theirs too, never the owner's packet
+  // (they were "yours" from 2026-12-04: the next sweep handed every white glove filing back to the owner)
+  assertEquals(h([{ kind: "white_glove" }]), null);
+  assertEquals(h([{ kind: "as_agent" }]), null);
+  assertEquals(h([{ kind: "handoff", ref: [...PORTAL_FAILED][0] }, { kind: "white_glove" }]), null);
   // Placetta's check keeps its channel and waits REVIEW_HOURS
   const fresh = new Date(now - 3600e3).toISOString(), late = new Date(now - REVIEW_HOURS * 3600e3).toISOString();
   assertEquals(h([{ kind: "review_wait", at: fresh }], { channel: "email" }), null);

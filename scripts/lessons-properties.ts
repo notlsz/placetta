@@ -25,7 +25,7 @@ import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
-import { gloveUntilOn } from "../supabase/functions/file/logic";
+import { gloveUntilOn, handBackDue, rerouteToGlove, TEAM_HAS } from "../supabase/functions/file/logic";
 import FILING_ROUTES from "../src/forms/filingRoutes.json";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
 import { KNOWN_TOWNS, LOUISIANA_TOO, US_STATE_CODES, US_STATE_NAMES, countyFor, losAngelesNames } from "../src/forms/usplace";
@@ -5410,6 +5410,22 @@ await forAll("check: on a line that asks for an ID number with other details, th
 await forAll("filing check: a bare SSN never leaves, however the box is named or printed", r => [pick(r, ["Soc. Sec. No.", "Soc Sec #", "SS#", "S.S.N.", "S.S. No.", "OwnerSSN1", "Owner1_SSN", "ITIN1", "SocSecNo", "Individual Taxpayer Identification No.", "Taxpayer identification number", "Número de Seguro Social", "N° de sécurité sociale", "社會安全號碼", "社安號", "社安号", "Owner \n 社會安全號碼", "Owner \n  \n ownerSSN"]), digits(r, 9).replace(/^[09]/, "5")] as const, ([l, v]) => secretOn(l, v) || `${v} on "${l}" went to the agency`);
 await forAll("filing check: a passport, driver's license or ID number never leaves, whatever its shape", r => [pick(r, ["Passport number", "Passport No.", "Passport or Travel Document Number", "Driver's License No.", "Driver License Number", "Driver's License # & State", "DL #", "DLNumber", "State ID number", "National ID number", "Licencia de conducir", "Número de pasaporte", "Führerschein-Nr.", "身份证号码", "身份證號碼", "护照号码", "護照號碼", "驾照号码", "駕駛執照號碼"]), `${pick(r, ["", "D", "X", "C0", "A", "S53"])}${digits(r, int(r, 6, 12))}${pick(r, ["", " CA", " NY"])}`] as const, ([l, v]) => secretOn(l, v) || `${v} on "${l}" went to the agency`);
 forEvery("filing check: a line that asks no SSN or ID number keeps its number, and a document's dates, state and class are not its number", [["Line 7c: Home state registration or file number", "802123456"], ["Cover: UBI number, if you already have one", "604123456"], ["Business license number", "BL-2024-55512"], ["Liquor license number", "47-123456"], ["Contractor's license", "CSLB 1012345"], ["HOA ASSN dues", "123456789"], ["Association Number", "123456789"], ["Session ID", "123456789"], ["Second location", "123456789"], ["FEIN", "123456789"], ["Mission Street", "123456789"], ["Handle No.", "123456789"], ["Driver's license expiration date", "2027-05-01"], ["Driver's license expires", "05/2027"], ["Passport issue date (YYYY-MM-DD)", "2019-03-14"], ["Date Passport or Travel Document Expires (mm/dd/yyyy)", "03/14/2029"], ["Driver's license state", "CA"], ["Driver's license class", "C"], ["Passport country", "China"], ["Passport", "By hand"], ["Surname, as in the passport", "Chen"], ["Does each person in this petition have a valid passport?", "Yes"]] as [string, string][], ([l, v]) => !secretOn(l, v) || `${v} on "${l}" refused`);
+
+// 2026-12-10 (bug hunt): a form the team files by hand stays theirs in every later step: the sweep leaves a white glove,
+// an agent's send or a take-over alone at any age, and a newly routed form whose site failed goes back to the specialist.
+{
+  const now = Date.parse("2026-12-10T15:00:00Z");
+  const ages = [0, 3600e3, 25 * 3600e3, 30 * 86400e3];
+  forEvery("the sweep never hands a filing the team has by hand to the owner", [...TEAM_HAS].flatMap(kind => ages.map(age => [kind, age] as const)), ([kind, age]) => {
+    const f = { channel: "team", agent_state: "handoff", submit_clicked_at: null, status: "approved",
+      agent_log: [{ en: "", zh: "", kind, at: new Date(now - age).toISOString() }] } as unknown as Parameters<typeof handBackDue>[0];
+    const got = handBackDue(f, now);
+    return got === null || `${kind} at ${age / 3600e3}h: ${got}`;
+  });
+  const glove = Object.entries(DEST).filter(([, d]) => d.gloveUntilOn);
+  forEvery("a newly routed form whose site failed goes back to the specialist", glove.flatMap(([id, d]) => [["team", 0], ["email", 1], ["fax", 1], ["mail", 1]].map(([r, n]) => [id, d, r as string, n as number] as const)),
+    ([id, d, r, n]) => rerouteToGlove(d, r, n) || `${id}: fallback ${r} with ${n} problems went to the owner`);
+}
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));

@@ -11557,3 +11557,23 @@ keeps its number, and a document's dates, state and class are not its number"; f
 **Rule.** When a guard exists in the app and on the server, change both or share one; a comment saying "same rule as"
 is a claim to test, so the server's copy is probed with the app's cases. The last check reads every label a field
 carries (English, Chinese, the box's id), not only the English one.
+## 2026-12-10: the sweep handed every specialist's filing back to the owner (bug hunt)
+
+**What happened.** Since 2026-12-04, a form with no route Odelia may use goes to a Placetta specialist (`toWhiteGlove`):
+agent state "handoff", channel "team", last step "white_glove", and the owner is told "a specialist files it". The sweep
+(`handBacks`) reads every "handoff" filing with channel "team" and asks `handBackDue` what to do; it knew only the
+team's "take_over" as the team's own, so "white_glove" (and "as_agent", the team sending as the business's agent) fell to
+"yours": on the next sweep the specialist's task was closed and the owner got the packet ("Odelia couldn't finish sending
+this one herself"). The same day, the seven newly routed building and occupancy permits (`Dest.gloveUntilOn`) were kept
+with the specialist at the start only: when their portal failed, `reroute` found no other way and gave the owner the packet.
+
+**The cause.** A rule that keeps a form with the specialist was written at one entry point (`start`), and every later step
+that routes a filing (the sweep, the reroute after a failed site) kept its own older picture of who owns it.
+
+**The guards that now prevent it.** `TEAM_HAS` in `supabase/functions/file/logic.ts`: the sweep leaves a take-over, a white
+glove and an agent's send alone. `rerouteToGlove`: a newly routed form whose site failed goes back to the specialist.
+`test:lessons` "the sweep never hands a filing the team has by hand to the owner" and "a newly routed form whose site failed
+goes back to the specialist"; `file/logic_test.ts` and `file/moved_test.ts` hold both.
+
+**Rule.** When a new step gives a filing to the team, add its log kind wherever a filing's owner is decided later
+(`handBackDue`, `rerouteDue`, `reroute`, `lostRuns`), and test the next sweep, not only the first step.
