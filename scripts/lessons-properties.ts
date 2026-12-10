@@ -4170,6 +4170,28 @@ forEvery("documents: an employer registration is about staff, the employer ident
     NOT, w => (!ids(w).includes("pv-fincen-msb") && !sectorNeeds(w).moneyServices) || read(w));
 }
 
+// 2026-12-10 (bug hunt): an importer or distributor of medical devices got FDA's device establishment registration only
+// when its words were "medical device", "medical equipment", "medical supplies", "devices importer" or 医疗器械 or 医疗设备
+// as written: an "Importer of medical devices", a "Medical supply company", a 醫療器材進口商 or 醫療器械進口 (Traditional
+// Chinese), an "Importador de dispositivos médicos", Medizinprodukte, 医療機器, 의료기기 or thiết bị y tế got none, and seven
+// of them started no account from the first line. Now DEVICE_WORDS holds the words of every language Placetta speaks, read
+// on careFold's line, each beside its word for medical (src/forms/sectors.ts), and the first line reads them
+{
+  const DEV = ["Importer of medical devices", "Medical supply company", "Durable medical equipment supplier", "Importador de dispositivos médicos", "Distribuidora de equipos médicos", "Insumos médicos",
+    "Importadora de equipamentos médicos", "Importateur de dispositifs médicaux", "Matériel médical", "Dispositivi medici", "Medizinprodukte Großhandel", "Medizintechnik Vertrieb", "Medische hulpmiddelen",
+    "Hurtownia sprzętu medycznego", "Импорт медицинских изделий", "Медицинское оборудование", "Медичне обладнання", "Tıbbi cihaz ithalatı", "Ιατρικά μηχανήματα", "أجهزة طبية", "تجهیزات پزشکی", "ציוד רפואי",
+    "चिकित्सा उपकरण आयात", "Nhập khẩu thiết bị y tế", "เครื่องมือแพทย์", "Distributor alat kesehatan", "Peralatan perubatan", "Kagamitang medikal", "Vifaa vya matibabu", "醫療器材進口商", "醫療器械進口",
+    "医療機器の輸入販売", "의료기기 수입", "의료 장비 유통"];
+  const NOT = ["Tıbbi bitki dükkanı", "Dispositivos de seguridad", "Equipos de sonido", "Medizinstudium Nachhilfe", "Y tế cộng đồng", "Медицинский центр", "Centro médico", "Ιατρείο", "Bakery"];
+  const has = (w: string) => previewPlan(w, "Miami, FL", undefined, { today: "2026-12-10" }).apps.some(a => a.id === "pv-fda-device-reg");
+  forEvery("medical devices everywhere: an importer or distributor of medical devices named in any language Placetta speaks gets FDA's device establishment registration in Miami",
+    DEV, w => has(w) || `${w} in Miami, FL: no device registration`);
+  forEvery("medical devices everywhere: the same, then \"in Miami, FL\", starts an account there under the name as written",
+    DEV, w => { const r = readStart(`${w} in Miami, FL`); return (r?.city === "Miami" && r.what === w) || `${w} in Miami, FL: ${r ? `${r.what} in ${r.city}` : "not read"}`; });
+  forEvery("medical devices everywhere: a herb shop, a safety or sound device, a medical school, a health centre or a clinic is no device importer",
+    NOT, w => (!has(w) && !sectorNeeds(w).devices) || `${w}: device registration`);
+}
+
 // 2026-12-10 (bug hunt): an auto repair shop got the state's repair registration (California's Bureau of Automotive
 // Repair, New York's DMV, Florida's FDACS) by its English and Simplified Chinese names only. A Taller mecánico, an
 // Oficina mecânica, a Garage automobile, an Autowerkstatt, an Autofficina, a Bilverkstad, a Warsztat samochodowy, an

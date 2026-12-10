@@ -130,7 +130,29 @@ export const autoShop = (what: string): boolean => {
   const f = careFold(what);
   return !NOT_CARE.test(f) && (AUTO_WORDS.test(f) || STO.test(what || ""));
 };
-const DEVICES = /\bmedical (device|equipment|supplies)\b|\bdevices? (importer|distributor)\b|医疗器械|医疗设备/i;
+const DEVICES = /\bmedical (devices?|equipment|suppl(?:y|ies))\b|\bdevices? (importer|distributor)s?\b|\bdurable medical equipment\b|医疗器械|医疗设备/i;
+/** Medical devices, equipment or supplies, in the other languages Placetta speaks (read on careFold, so 醫療器材 reads
+ *  医疗器材 and 医療機器 reads 医疗机器): dispositivos médicos, equipos or insumos médicos, equipamentos médicos or
+ *  hospitalares, dispositifs médicaux, matériel médical, dispositivi medici, Medizinprodukte or Medizintechnik, medische
+ *  hulpmiddelen, wyroby or sprzęt medyczny, медицинские изделия or медицинское оборудование, медичні вироби, tıbbi cihaz,
+ *  ιατρικά μηχανήματα, أجهزة طبية, تجهیزات پزشکی, ציוד רפואי, चिकित्सा उपकरण, thiết bị y tế, เครื่องมือแพทย์, alat
+ *  kesehatan, peralatan perubatan, kagamitang medikal, vifaa vya matibabu, 医療機器, 의료기기. Each needs its word for medical
+ *  beside it: a tıbbi bitki is a herb, a dispositivo de seguridad a safety device, a y tế alone any health business.
+ *  Until 2026-12-10 only English and Simplified Chinese, read unfolded: an "Importer of medical devices", a
+ *  "Medical supply company", a 醫療器材進口商 or an "Importador de dispositivos médicos" got no FDA registration. */
+export const DEVICE_WORDS = new RegExp([
+  String.raw`\b(?:dispositivos?|equipos?|equipamientos?|insumos|suministros|instrumental|aparatos?) (?:medicos|medico-quirurgicos|hospitalarios)\b|\bequipamentos? (?:medicos|hospitalares|medico-hospitalares)\b|\bprodutos? (?:medicos|medico-hospitalares)\b|\bmateria(?:l|is) (?:medico|hospitalar)\b`,
+  String.raw`|\bdispositifs? medicaux\b|\bmateriel medical\b|\bequipements? medicaux\b|\bdispositivi medici\b|\bapparecchiature (?:medicali|elettromedicali)\b|\bforniture (?:medicali|ospedaliere)\b`,
+  String.raw`|\bmedizinprodukt\w*|\bmedizintechnik\w*|\bmedische (?:hulpmiddelen|apparatuur)\b|\bwyrob\w* medyczn\w*|\bsprzet\w* medyczn\w*`,
+  String.raw`|медицинск\S* (?:издели|оборудовани|техник|приборы)|медичн\S* (?:вироб|обладнан|технік)|\btibbi (?:cihaz|malzeme|ekipman|urun)\w*|ιατρικ\S* (?:μηχανηματ|συσκευ|εξοπλισμ|προιον|αναλωσιμ)`,
+  String.raw`|(?:أجهزة|اجهزة|معدات|مستلزمات) طبية|تجهیزات پزشکی|لوازم پزشکی|ציוד רפואי|${IN}(?:चिकित्सा उपकरण|मेडिकल उपकरण|चिकित्सीय उपकरण)`,
+  String.raw`|\b(?:trang )?thiet bi y te\b|\bvat tu y te\b|เครื่องมือแพทย์|อุปกรณ์การแพทย์|\balat(?:-alat)? kesehatan\b|\bperalatan (?:medis|perubatan)\b|\bperanti perubatan\b|\bkagamitang? medikal\b|\bvifaa vya (?:matibabu|hospitali)\b`,
+  String.raw`|医疗(?:器械|器材|设备|机器|器具|用品)|医材|의료 ?(?:기기|장비|기구|용품)`,
+].join(""), "i");
+/** Imports, distributes or sells medical devices, named in any language Placetta speaks. */
+// what the words name may be a thing for that trade rather than the trade: a "Medical supply PC" is a computer
+const DEVICE_THING = /\b(?:pcs?|computers?|laptops?|software|apps?|blogs?|websites?|calculators?|magazines?|journals?|podcasts?)\s*$/i;
+export const deviceTrade = (what: string): boolean => !DEVICE_THING.test(what || "") && (DEVICES.test(what || "") || DEVICE_WORDS.test(careFold(what)));
 const MANUFACTURES = /\bmanufactur(er|ers|ing)\b|\bfactory\b|\bproduction facility\b|工厂|制造|生产基地/i;
 /** A plant, not a brand: "furniture manufacturer" is often a brand that contracts its production, a "furniture factory"
     has spray booths and a finishing line (until Dec 8 it got none of a factory's air or stormwater filings). */
@@ -311,6 +333,6 @@ export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | 
   // (a trade's own words are read on the whole line, which tradesOf reads through servedOut itself: on servedOut's
   // line "Smith Insurance" was "Insurance", and until 2026-12-10 its plan held no insurance agency licence)
   const w = servedOut(what || ""), sm = smokes(w);
-  return { ...tradeNeeds(what || ""), ...alcoholMaker(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(DEVICES.test(w) ? { devices: true } : {}), ...(moneyShop(w) ? { moneyServices: true } : {}),
+  return { ...tradeNeeds(what || ""), ...alcoholMaker(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(deviceTrade(w) ? { devices: true } : {}), ...(moneyShop(w) ? { moneyServices: true } : {}),
     ...(((MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w))) || factorySite(w)) && !FACTORY_STORE.test(careFold(w)) && !autoShop(w) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !careSalon(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

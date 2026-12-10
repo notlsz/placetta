@@ -11619,3 +11619,26 @@ an agency's own "Soc. Sec. No.", "SS#" or "Acct #", and any label in another lan
 **Rules.** A test of what's secret lives in one place and every writer imports it: the worker's log reads
 `secretLabel` from `src/fieldMask.ts`. When a fix lands in one copy of a pattern, grep for the other copies (here
 `SECRET =`) before calling it fixed. A secret-label list covers the agencies' wordings and every language the forms use.
+## 2026-12-10: an "Importer of medical devices" or a 醫療器材進口商 got no FDA device registration (bug hunt)
+
+**What happened.** An importer or distributor of medical devices gets FDA's device establishment registration
+(`pv-fda-device-reg`). It got it only when its words were "medical device", "medical equipment", "medical supplies",
+"devices importer" or 医疗器械 or 医疗设备, exactly so: an "Importer of medical devices" (the plural ran into the word
+boundary), a "Medical supply company", a 醫療器材進口商 or 醫療器械進口 (Traditional Chinese), an "Importador de
+dispositivos médicos", a Medizinprodukte Großhandel, a 医療機器の輸入販売, a 의료기기 수입 or a Nhập khẩu thiết bị y tế
+got none, in Miami as anywhere. Seven of 34 such names started no account from the first line either.
+
+**Why.** `DEVICES` (src/forms/sectors.ts) was one English pattern with two Simplified Chinese words, read on the line as
+written, from before Placetta spoke 35 languages; the money, salon, repair and factory words had been widened the same
+day and this list had not.
+
+**The fix.** `DEVICE_WORDS` holds the words of every language Placetta speaks, read on `careFold` (so Traditional and
+Japanese forms fold to the same characters), each beside its word for medical; `deviceTrade` reads both, `sectorNeeds`
+and the first line (src/plan/line.ts) use it. A thing named for the trade ("Medical supply PC", a blog, an app) is none.
+
+**Rules.**
+- When one sector's word list is widened to every language, widen its neighbours in the same file the same day: a list
+  left in English and Simplified Chinese is the one a Traditional Chinese or Spanish owner meets.
+- Read an English noun in both numbers: `\bmedical device\b` never matches "medical devices".
+- A device or supply word needs its word for medical: a tıbbi bitki is a herb, a dispositivo de seguridad a safety
+  device, y tế alone any health business.

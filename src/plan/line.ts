@@ -9,7 +9,7 @@ import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
 import { BAR_NOT_PLACE, BAR_NO_DRINK, BURGER_WORDS, CANDY_STORES, SANDWICH, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
-import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
+import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, deviceTrade, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
 import { SERVES, servedOut, tradeFirst } from "../forms/served";
 import { firmTwin } from "../forms/twins";
@@ -632,7 +632,7 @@ function tidy(text: string): string | null {
 // its place: until 2026-12-10 "Smith Wine & Spirits in Houston, TX" and "Smith Beer & Wine" started none)
 const LIQUOR_STORE = new RegExp(LIQUOR_STORES, "i");
 // (and a firm named for its trade before a name of its own, in French or Portuguese: "Électricité Dupont", firmTwin)
-const namesBusiness = (what: string): boolean => !!what && (!!firmTwin(what) || !(!BUSINESS.test(simp(what)) && !LIQUOR_STORE.test(what) && !OTHER_BUSINESS.test(unaccent(what)) && !FIRST_ES.test(unaccent(what).trim()) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !(TRADE_FIRST_ES.test(unaccent(what).trim()) && tradesOf(what).length > 0) && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo")));
+const namesBusiness = (what: string): boolean => !!what && (!!firmTwin(what) || !(!BUSINESS.test(simp(what)) && !LIQUOR_STORE.test(what) && !OTHER_BUSINESS.test(unaccent(what)) && !FIRST_ES.test(unaccent(what).trim()) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !(TRADE_FIRST_ES.test(unaccent(what).trim()) && tradesOf(what).length > 0) && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !deviceTrade(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo")));
 /** The clients a service firm's line names beside its service: before it ("Funeral home" in "Funeral home podcast") or
  *  after "for" ("breweries" in "Trade association for breweries"); none when it names none. A firm that serves a
  *  business is a business too: until 2026-12-10, once the trades read past the clients (servedOut), "Funeral home
@@ -705,7 +705,8 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // nor did an auto repair shop: "Autowerkstatt in Los Angeles, CA", "Автосервис in Brooklyn, NY", "카센터 in Miami, FL";
   // nor a business that sends money or changes it, in English too: "Money transfer service in Los Angeles, CA", "Casa de
   // cambio in Houston, TX", "Денежные переводы in Brooklyn, NY"; nor a factory: "Fábrica de muebles", "Möbelfabrik", "공장",
-  // "Plastics manufacturer", "Sawmill"; nor a maker of alcohol: "Craft spirits producer", "Microcervecería", "Brauerei")
+  // "Plastics manufacturer", "Sawmill"; nor a maker of alcohol: "Craft spirits producer", "Microcervecería", "Brauerei";
+  // nor a medical device trade: "Medizinprodukte Großhandel", "의료기기 수입", "Nhập khẩu thiết bị y tế")
   // (or a business that cares for animals, named as one that cares for people is: until 2026-12-10 "Pet hospital",
   // "Animal shelter", "Kennel for dogs" and "Taxi for pets" started none, src/forms/animals.ts)
   // (or a firm whose own words name one before whom it serves: until 2026-12-10 "Tax preparer for small businesses" and
