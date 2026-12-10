@@ -14,8 +14,8 @@
    same data /more.html shows; the kinds of step and their marks are the landing page's copy (T). A case whose PROOF flag
    is off (site/landing.js: the company hasn't given its written OK to be named) gets no page: /more.html shows it
    unnamed, and a page at the company's own address would name it. No quote and no result is claimed here: none is on
-   file for these six. A story about a company tied to Placetta says so under its lead (note): Blankspace is the
-   founder's own furniture company, as the landing page's PROOF rules ask of a quote from one.
+   file for these six. A story can carry a note under its lead (note), for a tie a quote from the company would have
+   to disclose; none carries one now.
 
    Called by scripts/seo/build.mjs, which adds the head, the dates and the sitemap entries and checks the files with
    --check (npm run test:seo). The page's language switch, the footer and the styles are /customers' own, read from
@@ -67,8 +67,7 @@ export const STORIES = [
   { id: "s-blankspace", slug: "blankspace", k: 5, logo: "/logos/ink/blankspace.svg",
     cover: { bg: "#F1ECE1", line: "rgba(255,255,255,.85)", lh: 64, lhm: 36, th: 26 },
     h1: ["Blankspace maps the path from a custom order to a California home", "Blankspace 理清|从定制订单到|加州家庭的|每一步"],
-    ind: ["Custom furniture", "定制家具"], mk: ["California", "加州"],
-    note: ["Blankspace is the furniture company of Placetta's founder.", "Blankspace 是快哉创始人自己的家具公司。"] },
+    ind: ["Custom furniture", "定制家具"], mk: ["California", "加州"] },
 ];
 export const storyPath = s => `/customers/${s.slug}/`;
 /** How many related stories a story shows: a full row of four on a desktop, two rows of two on a tablet. */
