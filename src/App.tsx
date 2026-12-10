@@ -49,6 +49,8 @@ import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./
 import { connectAsk, openIntegrations, Settings } from "./Settings";
 import { showPlace } from "./showPlace";
 import { navAsk, placeName, plainZh } from "./appPlaces";
+import { firstAsk } from "./storeAsk";
+import { WHATS_NEW } from "./termsNew";
 import { Stores } from "./Stores";
 import { WorkPage } from "./Work";
 import { ReplayDrawer } from "./Watch";
@@ -527,6 +529,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     spend: async (action, body) => { const r = await api.spend<never>(cloud.wsId, action, body); void api.spendGet(cloud.wsId).then(sp => { if (sp) setPurchases(sp.purchases); }); return r; },
     saveFile: async (file, appId) => { const row = await api.uploadDoc(cloud.wsId, file, appId); paths.current.set(file.name, row.path); void refreshRef.current(); return { path: row.path }; },
     readFile: path => api.downloadDoc(path),
+    // the agency's own PDF of an official form (get_official_form), through the forms function: browsers can't fetch .gov
+    officialPdf: async url => new Uint8Array(await (await api.officialForm(url)).arrayBuffer()),
     // connected apps' own MCP servers (src/mcp.ts); none in the preview
     mcpTools: async () => (api.PREVIEW ? [] : (await api.integration<{ tools: McpTool[] }>(cloud.wsId, "mcp_tools")).tools),
     me: cloud.me.id,
@@ -842,13 +846,21 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         : (zh ? "已准备续期，沿用上次的答案。请核对后批准。" : "Renewal prepared with last time's answers. Check what changed, then approve."));
       return;
     }
+    // A store tool whose job starts with a question: the question, at once, and her answers go to Odelia with the job
+    // (src/storeAsk.ts firstAsk). Only in an account, where the chat's history goes with the next run.
+    const first = cloud && modelRef.current && !busyRef.current ? firstAsk(q, wsRef.current.stores ?? [], lang === "zh") : null;
+    if (first) {
+      pushTurn(q, { text: [first.say], asks: first.asks });
+      history.current.push({ role: "user", content: q }, { role: "assistant", content: lang === "zh" ? first.say.zh : first.say.en });
+      return;
+    }
     if (busyRef.current) {
       // In an account she starts it now, beside the job she's on (up to three at once); otherwise it waits its turn.
       if (cloud && !api.PREVIEW && modelRef.current) { void alongsideRef.current(q); return; }
       setQueued(l => [...l, { id: String(nid()), text: q }]); say(lang === "zh" ? "已排队，当前任务完成后开始。" : "Queued. Odelia starts it when she finishes the current job."); return;
     }
     run({ text: q }, q, voice);
-  }, [run, say, lang, cloud, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [run, say, lang, cloud, plan, pushTurn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const voiceRef = useRef<(v: Said, shown: string) => void>(() => undefined);
   askRef.current = ask;   // an @mention of Odelia in a comment (Team review)
 
@@ -1815,6 +1827,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
             <section className="terms-band" role="region" aria-label={b(B("Updated Terms", "条款更新"))}>
               <div>
                 <b>{terms?.version ? b(B("We've updated our Terms. Review and accept to keep filing.", "我们更新了条款。请审阅并接受，以便继续申报。")) : b(B("Review and accept our Terms to start filing.", "请审阅并接受我们的条款，以便开始申报。"))}</b>
+                {terms?.version && terms.current === WHATS_NEW.version && <p className="tb-new">{b(WHATS_NEW)}</p>}
                 <p>{b(B("Review the ", "请审阅"))}<button type="button" className="lnk" onClick={() => setLegal("terms")}>{b(B("Terms of Service", "《服务条款》"))}</button>{b(B(" and ", "和"))}<button type="button" className="lnk" onClick={() => setLegal("privacy")}>{b(B("Privacy Policy", "隐私政策"))}</button>{b(B(
                   ". Clicking Accept means you agree to them for your business, including individual arbitration of disputes (you can opt out within 30 days). Until then you can read everything, but not approve filings or messages.",
                   "。点击“接受”即表示您代表企业同意这些条款，包括以个别仲裁方式解决争议（可在 30 天内选择退出）。接受之前，您仍可查看所有内容，但不能批准申报或消息。"))}</p>

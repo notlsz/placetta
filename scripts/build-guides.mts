@@ -187,6 +187,8 @@ const BRAND = (priv.match(/<span class="wm">[\s\S]*?<\/svg><\/span>/) ?? [""])[0
 const FAVICON = (priv.match(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/g) ?? []).join("\n");
 // self-hosted (npm run fonts): no request to Google Fonts, so no third party sees each visit
 const FONTS = "/fonts/fonts.css";
+// the Chinese faces, for the pages in Chinese (an English guide gets them from site/hant.js if it turns Chinese)
+const FONTS_ZH = "/fonts/fonts-zh.css";
 const UI = {
   home: B("Home", "首页"), guides: B("Guides", "指南"), cities: B("Cities", "城市"), answers: B("Answers", "问答"), forms: B("Official forms", "官方表格"),
   plan: B("Get my plan", "获取我的方案"), privacy: B("Privacy Policy", "隐私政策"), terms: B("Terms and Conditions", "服务条款"),
@@ -258,7 +260,7 @@ ${hantAlternates(ORIGIN + hantPath(l === "zh" ? o.path : o.alt))}
 <meta name="twitter:description" content="${esc(o.desc)}">
 <meta name="twitter:image" content="${ORIGIN}/guides/og.png">
 ${FAVICON}
-<link rel="stylesheet" href="${FONTS}">
+<link rel="stylesheet" href="${FONTS}">${l === "zh" ? `\n<link rel="stylesheet" href="${FONTS_ZH}">` : ""}
 <link rel="stylesheet" href="/guides/guides.css">
 ${[crumbs, ...o.ld].map(ldTag).join("\n")}
 <script src="/guides/guides.js" defer></script>
@@ -288,7 +290,7 @@ ${convert(l, o.ctx ?? {})}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
   <p>${l === "zh" ? "快哉为进入新市场的企业办理执照、许可和登记，并保持有效。" : "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current."}</p>
   <nav><a href="/">${UI.home[l]}</a><a href="${base(l)}/">${UI.guides[l]}</a><a href="/about.html">${l === "zh" ? "关于快哉" : "About Placetta"}</a><a href="/help/">${l === "zh" ? "帮助中心" : "Help Center"}</a><a href="/privacy.html">${UI.privacy[l]}</a><a href="/terms.html">${UI.terms[l]}</a></nav>
-  <small>© 2026 Placetta</small>
+  <small>Placetta © 2016–2026</small>
 </div></footer>
 </body>
 </html>
@@ -992,9 +994,12 @@ writeFileSync("site/guides/plan/index.json", JSON.stringify({ d: TODAY,
   ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) }));
 
 const indexed = (g: Guide) => !dupGuide.has(g);
+// dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed
+// wrote a new date here, and push.sh's unpinned build and CI's pinned one disagreed on the file (2026-12-09)
+const LAST_CHANGE = Object.values(NEXT_DATES).map(x => x.d).sort().pop() ?? TODAY;
 writeFileSync("site/llms-full.txt", `# Placetta license guides (full text)
 
-Updated ${TODAY}. Source: ${ORIGIN}/guides/. Publisher: Placetta (${ORIGIN}/about.html). Sourcing policy: ${ORIGIN}/editorial.html. General information, not legal advice; check each agency's page before filing.
+Updated ${LAST_CHANGE}. Source: ${ORIGIN}/guides/. Publisher: Placetta (${ORIGIN}/about.html). Sourcing policy: ${ORIGIN}/editorial.html. General information, not legal advice; check each agency's page before filing.
 
 ## Answers
 ${ANSWERS.map(a => {

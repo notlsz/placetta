@@ -29,13 +29,17 @@ export const norm = (s) => String(s).replace(/\s+/g, " ").trim();
 export function shown(s) {
   const t = norm(s.replace(/\{\d+\}/g, " "));
   if (!/[A-Za-z].*[A-Za-z]/.test(t)) return false;
-  if (/[一-鿿]/.test(s)) return false;                                 // Chinese: its own dictionary
+  // Chinese: its own dictionary. An English sentence that only names something in Chinese ("Its Chinese name is 快哉")
+  // is English
+  if (/[一-鿿]/.test(s) && (s.match(/[一-鿿]/g).length * 4 > (s.match(/[A-Za-z]/g) || []).length)) return false;
   if (/^(https?:|mailto:|\/|#|\.|data:)/i.test(t) || /^[\w.-]+@[\w.-]+$/.test(t)) return false;
   if (/^[a-z0-9]+([-_.:/][a-z0-9]+)+$/i.test(t)) return false;          // a-class, some.key, a/path
   if (/^[a-z][a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*$/.test(t)) return false;     // camelCase
   if (/^(true|false|null|undefined|none|auto|inherit|px|em|rem|vh|vw)$/.test(t)) return false;   // CSS and JS words, written lower case ("Auto" is a label)
-  if (/[{}<>=]|=>|\(\)|;\s*$|^\s*[;:]/.test(t.replace(/\{\d+\}/g, ""))) return false; // code (a ";" inside a sentence is punctuation)
-  if (t.length > 600) return false;
+  // code (a ";" inside a sentence is punctuation, and so is one that ends a piece of a sentence a link cuts:
+  // "… in English and Chinese. Every filing links to the agency's own page; ")
+  if (/[{}<>=]|=>|\(\)|^\s*[;:]/.test(t.replace(/\{\d+\}/g, "")) || (/;\s*$/.test(t) && !/[A-Za-z]+ [A-Za-z]+ [A-Za-z]+/.test(t))) return false;
+  if (t.length > 1500) return false;
   return true;
 }
 
@@ -186,12 +190,47 @@ const walk = (d) => readdirSync(d).flatMap(n => { const p = join(d, n); return s
  *  file under src/ was, and 407 lines of them were published for six hours (docs/LESSONS.md). */
 export const SERVER_ONLY_PATH = /^src\/(live|harness|serverRun|held|localAgent|nextPath)\.ts$|^src\/(filingPlaybooks|server|prompt)\//;
 
+/** The English a data file shows: every "en" value (a record written { en, zh }). */
+function jsonEnglish(text) {
+  const out = [];
+  const visit = (v) => { if (Array.isArray(v)) v.forEach(visit); else if (v && typeof v === "object") { if (typeof v.en === "string" && typeof v.zh === "string") out.push(...templatesOf(v.en, '"')); for (const k in v) visit(v[k]); } };
+  try { visit(JSON.parse(text)); } catch { /* not data */ }
+  return out;
+}
+
+/** The English sentences a page builder writes as plain template strings (a guide's questions and answers: "How much
+ *  do the permits cost to open ${an(biz)} ${biz} in ${city}?" is "How much do the permits cost to open {0} {1} in
+ *  {2}?"): every string that starts with a capital and reads as at least three words. */
+export function sentencesIn(src) {
+  const out = [];
+  for (let i = src.indexOf("`"); i >= 0; ) {
+    const s = strAt(src, i);
+    if (!s) { i = src.indexOf("`", i + 1); continue; }
+    for (const t of templatesOf(s.body, "`")) {
+      // a sentence, or the piece of one an answer is put together from ("the fixed government fees add up to about {0}")
+      if ((/^[A-Z][a-z’']*( [A-Za-z{][^ ]*){2,}/.test(t.trim()) || /^[a-z][a-z’']+( [a-z{][^ ]*){3,}/.test(t.trim())) && !/[一-鿿]/.test(t)) out.push(t);
+      // an HTML template's own words, between its tags: <a href="/editorial.html">How we source and check these guides</a>
+      if (/<\w/.test(t)) for (const m of t.matchAll(/>([^<>]*[A-Za-z]{2}[^<>]*)</g)) if (/[A-Za-z]+ [A-Za-z]+/.test(m[1])) out.push(m[1]);
+    }
+    i = src.indexOf("`", s.end ?? i + 1);
+  }
+  return out;
+}
+
 export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
   const all = [];
   for (const f of walk(join(root, "src"))) {
-    if (!/\.tsx?$/.test(f) || /\.(test|spec)\.tsx?$|\.generated\.ts$|\/forms\/|\/site\/|\.d\.ts$/.test(f)) continue;
-    if (!serverToo && SERVER_ONLY_PATH.test(f.slice(root.length + 1).replace(/\\/g, "/"))) continue;
-    all.push(...stringsIn(readFileSync(f, "utf8"), f.endsWith(".tsx")));
+    const rel = f.slice(root.length + 1).replace(/\\/g, "/");
+    if (!serverToo && SERVER_ONLY_PATH.test(rel)) continue;
+    // the filings' own words (names, agencies, renewals, how long they take): what every guide page and the app's plan
+    // show. B(en, zh) and L(en, zh) in the code, and the "en" of each record in its data files
+    if (rel.startsWith("src/forms/") && f.endsWith(".json")) { all.push(...jsonEnglish(readFileSync(f, "utf8"))); continue; }
+    if (!/\.tsx?$/.test(f) || /\.(test|spec)\.tsx?$|\.generated\.ts$|\/site\/|\.d\.ts$/.test(f)) continue;
+    const src = readFileSync(f, "utf8");
+    all.push(...stringsIn(rel.startsWith("src/forms/") ? src.replace(/\bL\(\s*(?=["'`])/g, "B(") : src, f.endsWith(".tsx")));
+    // the forms' data writes most of its words as an English and Chinese pair: ["Bought from an insurer …", "在首位…"],
+    // WC_AGENCY("California Department of …", "加州…")
+    if (rel.startsWith("src/forms/")) for (const m of src.matchAll(/"((?:\\.|[^"\\\n])*[A-Za-z](?:\\.|[^"\\\n])*)"\s*,\s*"(?:\\.|[^"\\\n])*[一-鿿]/g)) all.push(unescape(m[1]));
   }
   // every page of the website (the guides' own pages are written from their builders, read below)
   for (const f of walk(join(root, "site"))) {
@@ -205,7 +244,7 @@ export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
   // the guides: their builders' words (a guide's sentences are templates there: "{0} needs a health permit")
   for (const f of ["scripts/build-guides.mts", "scripts/guides-answers.mts", "scripts/guides-day.mts", "scripts/guides.js"]) {
     let src = ""; try { src = readFileSync(join(root, f), "utf8"); } catch { continue; }
-    all.push(...stringsIn(src, false), ...siteStrings(src, ""));
+    all.push(...stringsIn(src, false), ...siteStrings(src, ""), ...sentencesIn(src));
   }
   const seen = new Map();
   for (const raw of all) {

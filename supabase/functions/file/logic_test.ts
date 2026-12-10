@@ -1,7 +1,7 @@
 // deno test supabase/functions/file/logic_test.ts
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { DEST, destinationProblems, staleDestinations, TO_VERIFY, type Dest } from "./destinations.ts";
-import {
+import { reviewDue, TWO_KEY_CLEAN,
   afterHold, asAgent, entityName, nameOnPaper, whiteGlove, WHITE_GLOVE, whiteGloveDue, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
   fallback, handBackDue, handoffPacket, holds, isForeign, killSwitchOn, selfFileScope, workerOn, workerState, mailOutcome, mailTo, OWNER_REF, ownerPacket, pick, PORTAL_FAILED, refusalOf, REVIEW_HOURS, rerouteDue,
   sentByYou, signedCopy, teachRefusal, teamApproved, waysToSend, whyYours, YOURS_REF, checkCents, checkPayee, lobCheckBody, captchaPlan, pastRejectionProblems, riskRows, secretOn,
@@ -723,4 +723,19 @@ Deno.test("an SSN is an SSN wherever it's written as one; a bare 9-digit file nu
   assert(secretOn("Owner's SSN", "123456789"));
   assert(!secretOn("Line 7c: Home state registration or file number", "802123456"));
   assert(!secretOn("Cover: UBI number, if you already have one", "604123456"));
+});
+
+// The founder, Dec 10: cut the overhead per license "without breaking anything". A form's filings wait for Placetta's
+// check for its first FILER_TWO_KEY self-filings, or until the team's last three checks of it passed as they were.
+Deno.test("Placetta's check ends after three clean checks in a row, and a take-over keeps the form in it", () => {
+  const ok = { agent_log: [{ en: "", zh: "", kind: "two_key_ok" }] }, took = { agent_log: [{ en: "", zh: "", kind: "two_key_ok" }, { en: "", zh: "", kind: "take_over" }] };
+  const other = { agent_log: [{ en: "", zh: "", kind: "submit" }] };
+  assertEquals(TWO_KEY_CLEAN, 3);
+  assertEquals(reviewDue(0, 10, []), true, "a new form waits");
+  assertEquals(reviewDue(2, 10, [ok, ok]), true, "two clean checks aren't enough");
+  assertEquals(reviewDue(3, 10, [ok, other, ok, ok]), false, "three clean checks graduate it; filings that weren't checked don't count either way");
+  assertEquals(reviewDue(3, 10, [ok, ok, took]), true, "a take-over among the last three keeps it in the check");
+  assertEquals(reviewDue(4, 10, [ok, ok, ok, took]), false, "three clean checks after a take-over graduate it");
+  assertEquals(reviewDue(10, 10, [took]), false, "the cap still ends it");
+  assertEquals(reviewDue(0, 0, []), false, "a cap of 0 means no check");
 });

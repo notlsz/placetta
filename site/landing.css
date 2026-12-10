@@ -9,10 +9,10 @@
   --gs:#7399C6; --gs-d:#4D73A3; --gs-ink:#3B5F8E; --gs-l:#DCE6F2; --gs-ll:#EEF3F9;
   --glass:rgba(15,27,51,.22); --glass2:rgba(15,27,51,.38); --soft:rgba(15,27,51,.05);
   --ok:#3F9A62; --okbg:rgba(63,154,98,.1); --no:#D0574A; --warn:#C68A2E;
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro","SF Pro Display","SF Pro Text","Inter","PingFang SC","Noto Sans SC",system-ui,sans-serif;
-  --zh:"PingFang SC","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro","SF Pro Display","SF Pro Text","Inter","Inter Roboto","Inter Arial","Inter DejaVu","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  --zh:"PingFang SC","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Inter","Inter Roboto","Inter Arial","Inter DejaVu",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --serif:"Newsreader","Iowan Old Style","Georgia","Noto Serif SC","Songti SC",serif;
+  --serif:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style","Georgia","Noto Serif SC","Songti SC",serif;
   --zhserif:"Noto Serif SC","Songti SC","STSong",serif;
 }
 *{box-sizing:border-box}
@@ -2693,7 +2693,8 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
   .xpmore::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translate(-1px,-2px);transition:transform .2s}
   .xpmore[aria-expanded="true"]::after{transform:rotate(225deg) translate(-1px,-1px)}
   /* footer links: two even columns of 44px rows */
-  .flinks{display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
+  /* the second column as wide as its widest link: support@placetta.com ran 9px past an even half at 375 (fit check) */
+  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
   .flinks .col>*{min-height:44px;display:inline-flex;align-items:center}
   .flinks .pair,.flinks .col{display:contents}
   .flinks a,.flinks button{min-height:44px;display:inline-flex;align-items:center}
@@ -3773,9 +3774,14 @@ body .tq97lb .tq97l,body .tq97lb .tq97l[src$=".svg"]{margin:0!important}
 .sp-row.pre{opacity:0;transform:translateY(6px)}
 .sp-rn b{display:block;font-size:14.5px;font-weight:500;line-height:1.35;color:var(--ink)}
 .sp-rn small,.sp-rs small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink2)}
-.sp-rs{text-align:right;white-space:nowrap}
+/* a column, not a line: a line box takes its height from the page font's ascent, which changed by a pixel when Noto
+   Sans SC arrived and moved every row under it (0.0002 on /zh; docs/LESSONS.md, 2026-12-10) */
+.sp-rs{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.sp-rs > .sp-sx{height:22.4px}
 .sp-rs small{font-variant-numeric:tabular-nums}
 .sp-sx{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1.5;color:var(--ink2)}
+/* one width whatever the status says, so a row's label doesn't move as the plan plays (layout shift, 2026-12-10) */
+.sp-rs .sp-sx{min-width:84px;justify-content:flex-end}
 .sp-sx.r{color:var(--ink)}
 .sp-sx.d{color:#2F7A4C}
 .sp-sx.d::before{content:"";width:12px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F7A4C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -4043,8 +4049,8 @@ html[lang^="zh"] .pt97c h3{font-family:var(--zhserif);font-weight:500;font-size:
 .cr-eyes{transform-box:fill-box;transform-origin:center;animation:cr-blink 6.2s ease-in-out calc(var(--d) * 2.3) infinite}
 @keyframes cr-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes cr-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
-/* the holidays (site/crew.js, Dec 1 to Jan 6): Odelia's maroon hat, a store's Odelia in a green one, a reindeer and a
-   gingerbread man, in place of the lychee, the latte and the mangosteen. Off season, or with no script, none of it shows. */
+/* the holidays (site/crew.js, Dec 1 to Jan 6): Odelia's maroon hat, a store's Odelia in a green one, a reindeer, a
+   gingerbread man and a nutcracker, in place of the lychee, the latte, the mangosteen and the peach bun. Off season, or with no script, none of it shows. */
 .cr-x,.cr-hat{display:none}
 .cr-xmas .cr-x{display:block}
 .cr-xmas .cr-hat{display:inline}
@@ -4355,6 +4361,19 @@ html body .hero.l10 .starter:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,
 /* 2 ready plans under the box: one tap instead of typing (Grok Bot's "start with a Bot that knows the job", moved to
    the first screen). Filled by landing.js from the same list as the cards further down. */
 .hx{display:flex;align-items:center;gap:8px;margin:0;min-width:0;font-size:14px;line-height:20px;color:rgba(255,255,255,.78)}
+/* the example plans arrive from plan/index.json about a second after the page: their row holds its place meanwhile,
+   so nothing below it moves (Lighthouse desktop measured CLS 0.138 from this one row, 2026-12-09) */
+.hx.hx-wait{visibility:hidden;min-height:32px}
+@media (max-width:767px){html body .hero .hx.hx-wait{min-height:60px!important}}
+/* the brand logos are put in the row by the script: the row is their height before they arrive, so the demo below
+   doesn't drop 35px a moment after the page draws (CLS 0.134 at 1350px, 2026-12-09) */
+#mqt{min-height:32px}
+@media (min-width:768px){#mqt{min-height:40px}}
+@media (min-width:1024px){#mqt{min-height:42px}}
+/* and the line under the box ("Nothing filed or paid without your approval"), which the script writes in: one line's
+   height while it's empty */
+html body .hero .htr:empty{min-height:20px}
+@media (max-width:1023px){html body .hero .htr:empty{min-height:19px}}
 .hx[hidden]{display:none!important}
 .hx>span:first-child{flex:none;white-space:nowrap}
 .hx-r{display:flex;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -4440,7 +4459,7 @@ html body .hero.l10 .starter:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,
 html.hv{
   --hv-dark:#0F0E0D; --hv-dark-d:#2B2926;
   --bg:#FAFAF9; --card:#F2F1EF; --line:#E4E2DD; --chip:#F2F1EF; --offbg:#F2F1EF;
-  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982; --faint:#B5B2AB;
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#6D6B65; --faint:#B5B2AB; /* muted reads 5.1:1 on the page and at least 4.5:1 on every card (2026-12-09; was #8C8982, 3.3:1) */
   --navy:#0F0E0D; --navy2:#0F0E0D; --sky:#E4E2DD;
   --gs:#706D66; --gs-d:#33312C; --gs-ink:#33312C; --gs-l:#E4E2DD; --gs-ll:#E9E7E3;
   --soft:rgba(15,14,13,.05); --bd:rgba(15,14,13,.08);
@@ -4775,7 +4794,7 @@ html.hv body .sp-win{background:#fff!important;border:0!important;border-radius:
 html.hv body #how.sps .sp-note{margin-top:20px!important;color:var(--muted)!important}
 /* the bands that land13 set dark are the page's own white; the close stands on the tint */
 html.hv body #commitments,html.hv body #partners,html.hv body .ctas,html.hv body footer,html.hv body .lrow{
-  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982; --faint:#B5B2AB; --line:#E4E2DD; --card:#F2F1EF; --chip:#F2F1EF;
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#6D6B65; --faint:#B5B2AB; --line:#E4E2DD; --card:#F2F1EF; --chip:#F2F1EF;
   --soft:rgba(15,14,13,.05); --gs:#706D66; --gs-ink:#33312C; --gs-d:#33312C; --bd:rgba(15,14,13,.08);
   background:var(--bg)!important;color:var(--ink)!important}
 html.hv body .ctas.ctas.ctas{background:var(--card)!important}
@@ -4906,6 +4925,7 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Songti SC","STSong",serif
 .fbase{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:18px;padding-inline:8px}
 @media (min-width:1024px){.fbase{padding-inline:0}}
 .fbase .fmade{margin:0!important}
+.fbase .fcp{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
 .flocale{margin-left:auto}
 @media (max-width:720px){
   .fbase{flex-direction:column;align-items:flex-start;margin-top:14px}

@@ -24,11 +24,11 @@ Each market is read at a sample storefront address for a new milk tea shop with 
 | 12. Houston | 13 | 13 | 6 | 9 | 0 |
 | 13. Glendale | 13 | 11 | 5 | 7 | 2 |
 | 14. San Gabriel | 13 | 11 | 5 | 8 | 2 |
-| 15. Rockville | 9 | 9 | 3 | 4 | 0 |
+| 15. Rockville | 9 | 9 | 3 | 7 | 0 |
 | San José | 15 | 15 | 3 | 12 | 0 |
 | Paradise (unincorporated Clark County: the Las Vegas Strip) | 13 | 11 | 4 | 7 | 2 |
 | Spring Valley (unincorporated Clark County) | 13 | 11 | 4 | 7 | 2 |
-| Rowland Heights (unincorporated Los Angeles County) | 13 | 12 | 5 | 8 | 1 |
+| Rowland Heights (unincorporated Los Angeles County) | 13 | 12 | 5 | 9 | 1 |
 | Tysons (Fairfax County) | 11 | 10 | 2 | 8 | 1 |
 | Tampa | 10 | 9 | 4 | 8 | 1 |
 | Phoenix | 9 | 9 | 3 | 5 | 0 |
@@ -360,11 +360,11 @@ Read at 1066 Rockville Pike, Rockville, MD 20852. Jurisdictions: US, MD, ROC, MO
 | LLC formation (Articles of Organization) | `md-llc` Articles of Organization (Revised August 2024) · [PDF](https://dat.maryland.gov/sdat%20forms/artorgan.pdf) · portal egov.maryland.gov | yes | portal (egov.maryland.gov) (an agency fee keeps email, fax and mail with the team) |  |
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Maryland sales and use tax, withholding and unemployment insurance registration | `md-cra` Form CRA, Combined Registration Application · [PDF](https://www.marylandtaxes.gov/forms/current_forms/cra.pdf) · portal interactive.marylandtaxes.gov | yes | portal (interactive.marylandtaxes.gov), fax, mail |  |
-| Certified food service manager | `moco-cfsm` Certified Food Service Manager (Montgomery County Code 15-8) | no | Placetta team: not researched | Online only (www.montgomerycountymd.gov): Placetta prepares the answers summary for the agency's site. |
+| Certified food service manager | `moco-cfsm` Certified Food Service Manager (Montgomery County Code 15-8) | no | Owner packet: "Application and Certified Food Manager Certification print-out MUST be presented in person by the applicant": it's the manager's own photo card. | The owner (or the person certified) does it: "Application and Certified Food Manager Certification print-out MUST be presented in person by the applicant": it's the manager's own photo card. |
 | Food service plan review | `moco-plan-review` HHS food service plan review (submitted with the building permit) | no | Placetta team: Health and Human Services reviews the plans before any building permit issues; they go in with the building permit to the permitting office for the address (the county's Department of Permitting Services, or the City of Rockville's or Gaithersburg's), filed by the design professional. | Online only (montgomerycountymd.gov): Placetta prepares the answers summary for the agency's site. |
 | Workers' compensation insurance | `md-workers-comp` Workers' compensation policy | no | Placetta team: not researched | Nothing to fill: Bought from an insurer licensed in the state (or the state fund) before the first employee starts; the insurer reports the policy to the state. |
-| Commercial occupancy permit | `rock-occupancy` Commercial Occupancy Permit Application | no | Placetta team: not researched | Online only (www.rockvillemd.gov): Placetta prepares the answers summary for the agency's site. |
-| Building permit for the build-out | `rock-building` Building and trade permits (MGO Connect) | no | Placetta team: not researched | Online only (www.rockvillemd.gov): Placetta prepares the answers summary for the agency's site. |
+| Commercial occupancy permit | `rock-occupancy` Commercial Occupancy Permit Application · portal mgoconnect.org | no | portal (mgoconnect.org) | Online only (mgoconnect.org): Placetta prepares the answers summary for the agency's site. |
+| Building permit for the build-out | `rock-building` Building and trade permits (MGO Connect) · portal mgoconnect.org | no | portal (mgoconnect.org) | Online only (mgoconnect.org): Placetta prepares the answers summary for the agency's site. |
 | Montgomery County food service facility license | `moco-food-license` Food Service Facility License Application (April 2026) · [PDF](https://assets.montgomerycountymd.gov/files/2026-04/Food%20Service%20Facility%20License%20App_April2026.pdf) · portal www.civicgov4.com | yes | portal (www.civicgov4.com), fax, mail |  |
 
 ## San José
@@ -445,7 +445,7 @@ Read at 18414 Colima Rd, Rowland Heights, CA 91748. Jurisdictions: US, CA, LAC, 
 | Los Angeles County business license (unincorporated areas) | `lac-business-license` County of Los Angeles Business License (EnerGov) · portal losangelescountyca-energovweb.tylerhost.net | no | portal (losangelescountyca-energovweb.tylerhost.net) | Online only (losangelescountyca-energovweb.tylerhost.net): Placetta prepares the answers summary for the agency's site. |
 | Registration Form for Commercial Employers | `ca-edd-de1` DE 1 · [PDF](https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1.pdf) · portal eddservices.edd.ca.gov | yes | portal (eddservices.edd.ca.gov), fax, mail |  |
 | Workers' compensation insurance | `ca-workers-comp` Workers' compensation policy | no | Placetta team: not researched | Nothing to fill: Bought from an insurer licensed in the state (or the state fund) before the first employee starts; the insurer reports the policy to the state. |
-| Building permit for the build-out (unincorporated Los Angeles County) | `lacpw-building` Building permit (EPIC-LA) | no | Placetta team: not researched | Online only (epicla.lacounty.gov): Placetta prepares the answers summary for the agency's site. |
+| Building permit for the build-out (unincorporated Los Angeles County) | `lacpw-building` Building permit (EPIC-LA) · portal epicla.lacounty.gov | no | portal (epicla.lacounty.gov) | Online only (epicla.lacounty.gov): Placetta prepares the answers summary for the agency's site. |
 | Certificate of occupancy (or final sign-off) once the work passes inspection: We'll confirm with Los Angeles County building department | none | no | Placetta team: no official form to route yet | The planner lists "Certificate of occupancy (or final sign-off) once the work passes inspection: We'll confirm with Los Angeles County building department" with no official form in the registry for this place yet. |
 | Public health permit (food facility) | `lac-health-permit` Public Health Permit/License Application · [PDF](http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf) | yes | Placetta team: The plan checker hands over the application at the final inspection and takes it back there. |  |
 
