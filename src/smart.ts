@@ -5,6 +5,7 @@
 //                  thing holding it up; the monitor texts about it, check_progress reports it, the store cards show it
 //   suggestions:   the next asks from the workspace's own state, not a fixed list
 // Pure functions: the app, the agent's tools, the monitor and the tests all call them; nothing here talks to a server.
+import { cardFiles } from "./sendFiles";
 import { B, type Bi } from "./bi";
 import { fmtDay } from "./time";
 import { filingBlockers, isBlank } from "./core";
@@ -235,6 +236,11 @@ export function preflight(w: Workspace, a: Approval, today: string): Preflight {
   }
   if (a.kind === "send") {
     checked++;
+    if (a.files?.length) {
+      checked++;
+      const { gone } = cardFiles(a, w);
+      if (gone) add(err(B("Attachments", "附件"), B(gone === 1 ? "A file it sends is no longer in Documents. Ask Odelia to draft it again." : `${gone} files it sends are no longer in Documents. Ask Odelia to draft it again.`, `要发送的 ${gone} 个文件已不在“文件”中。请让 Odelia 重新起草。`)));
+    }
     const body = fields.map(f => f.value).join("\n");
     // an email needs an address; a text goes to the people named, from the numbers on file
     const text = fields.some(f => /^from/i.test(f.label.en) && /\(?\d{3}\)?[\s.-]*[\d•]{3}[\s.-]*\d{4}/.test(f.value)) && !fields.some(f => /^subject/i.test(f.label.en));

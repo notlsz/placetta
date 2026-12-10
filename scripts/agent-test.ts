@@ -3373,6 +3373,19 @@ async function ownerControls() {
   ] });
   const solo = s.w.approvals.find(x => x.kind === "send" && x.data?.find(f => f.id === "to")?.value === "kevin@contractor.com")!, both = s.w.approvals.find(x => x.kind === "send" && /arch@/.test(x.data?.find(f => f.id === "to")?.value ?? ""))!;
   ok(solo?.auto && autoOk(solo, s.w) && !both?.auto && !autoOk(both, s.w), "Always allow messages to Kevin: an email only to him goes out under the rule; one that also goes to someone else asks");
+  // Dec 10: a reply to an agency carries the files it asked for, and nothing with a file on it goes without a look
+  const filesWs = { ...allowSend, docs: [{ id: "doc-l1", name: "Lease.pdf", kind: "pdf" as const, size: 9000, by: "you" as const, at: "2026-10-01T00:00:00Z", tag: same("Uploaded"), path: "ws/l1/Lease.pdf" }, { id: "doc-b", name: "Plans.pdf", kind: "pdf" as const, size: 16 * 1024 * 1024, by: "you" as const, at: "2026-10-01T00:00:00Z", tag: same("Uploaded"), path: "ws/b/Plans.pdf" }] };
+  const at = await agent({ ws: filesWs, svc, prompt: "Send Kevin the lease", script: [
+    () => ask(["draft_message", { to: "kevin@contractor.com", subject: "Re: HP-1", message: "The lease is attached.", attach: ["Lease.pdf"] }], ["draft_message", { to: "kevin@contractor.com", message: "Here", attach: ["Missing.pdf"] }],
+      ["draft_message", { to: "kevin@contractor.com", message: "Here", attach: ["Plans.pdf"] }], ["draft_message", { to: "Kevin, (408) 555-0101", message: "Here", attach: ["Lease.pdf"] }]),
+    () => say("It waits for your approval."),
+  ] });
+  const withFile = at.w.approvals.find(x => x.files?.length)!, dms = callNamed(at, "draft_message");
+  ok(withFile && withFile.files![0] === "doc-l1" && withFile.does.some(d => d.en === "Attach Lease.pdf") && withFile.data!.find(f => f.id === "subject")?.value === "Re: HP-1", "draft_message puts the file on the card by name, with the subject line", withFile);
+  ok(!withFile.auto && !autoOk({ ...withFile, auto: { rule: "x", label: same("x") } }, at.w) && /waits for an owner's approval/.test(dms[0].out), "a message with a file waits for the owner even under an Always allow rule");
+  ok(!oneTap(at.w, "2026-12-10", { account: true, filings: true }).ids.includes(withFile.id), "and is never part of approving everything at once");
+  ok(!dms[1].ok && /No document "Missing.pdf"/.test(dms[1].out) && !dms[2].ok && /15 MB/.test(dms[2].out) && !dms[3].ok && /Files go by email/.test(dms[3].out), "a file that isn't there, files too big for a message, or a text can't carry one: said when it's drafted", dms.map(d => d.out));
+  ok(preflight(at.w, withFile, "2026-12-10").errors.length === 0 && preflight({ ...at.w, docs: [] }, withFile, "2026-12-10").errors.some(e => /no longer in Documents/.test(e.note.en)), "a card whose file was deleted can't be approved");
   ok(/approved without another tap/.test(callNamed(s, "send_email")[0].out) && /undo window/.test(callNamed(s, "send_email")[0].out) && s.w.audit.some(x => x.action.en === "Used your rule"),
     "the model is told (approved without another tap, then the undo window like any send), and the use is audited");
   const sr = await agent({ ws: allowSend, svc, channel: "email", sender: "mei@luckyleaf.com", prompt: "Email Kevin for the plans", script: [() => ask(["send_email", { to: "kevin@contractor.com", subject: "Plans", body: "Please send." }]), () => say("It's waiting for your approval in the app.")] });

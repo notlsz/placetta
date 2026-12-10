@@ -37,3 +37,5 @@ export { instantLane } from "../instantLane";
 export { teamLists, teamOnto } from "../staffRoster";
 // What the owner hears when a renewal she started by herself ends (src/renewalNews.ts), and which of a run's cards still wait
 export { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting, RENEWAL_TRIES } from "../renewalNews";
+// Every stored file laid over the saved state, as the app shows Documents (src/storedDocs.ts)
+export { storedDocs, STORED_COLS, withStored, type StoredRow } from "../storedDocs";

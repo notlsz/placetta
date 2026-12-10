@@ -12,6 +12,7 @@ import { holdMinutes } from "../file/logic.ts";
 import { lineForForm } from "../_shared/agency_phones.ts";
 import { mailBody, mailOutReady, sendMail } from "../_shared/mail.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
+import { stageKey } from "./stage.ts";
 // @deno-types="../_shared/opening.d.ts"
 import { appealFor, deadlineFor, publishedDays, TIERS } from "../_shared/opening.js";
 import { readNews, type StatusRead } from "../_shared/carry.ts";
@@ -55,6 +56,16 @@ export function carryIO(admin: SupabaseClient, start: Start): CarryIO {
     async teamTask(filingId, ws, title, dedupe) {
       const { error } = await admin.from("team_tasks").upsert({ kind: "check_agency", filing_id: filingId, workspace_id: ws, title: title.slice(0, 500), dedupe: dedupe.slice(0, 300) }, { onConflict: "dedupe", ignoreDuplicates: true });
       if (error) console.error("carry team task", error.code);
+    },
+    async docs(ws) {
+      const { data, error } = await admin.from("documents").select("id, app_id, name, path, source, kind, created_at").eq("workspace_id", ws).order("created_at", { ascending: false }).limit(500);
+      if (error) { console.error("carry docs", error.code); return []; }
+      return (data ?? []) as Awaited<ReturnType<CarryIO["docs"]>>;
+    },
+    async quietStage(f, status, day, title, body) {
+      // the key stage.ts gives this stage's Update: already there when the status moves, so nobody is texted about it
+      const { error } = await admin.from("updates").upsert({ workspace_id: f.workspace_id, kind: "filing", app_id: f.app_id, dedupe: stageKey(f.id, status, day), title, body }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
+      if (error) console.error("carry stage", error.code);
     },
     async setStatus(f, status) {
       const { data, error } = await admin.from("filings").update({ status }).eq("id", f.id).in("status", ["submitted", "needs_info", "in_progress"]).select("id");

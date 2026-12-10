@@ -58,6 +58,8 @@ import { standing } from "../src/feed";
 import { todos } from "../src/doNext";
 import { ideas } from "../src/ideas.ts";
 import { SAMPLE, type Workspace } from "../src/model";
+import { type StoredRow, withStored } from "../src/storedDocs";
+import { answerAsks } from "../supabase/functions/_shared/asks.ts";
 import { verified } from "../supabase/functions/stripe-webhook/logic.ts";
 import { stampName } from "../src/Approved.tsx";
 import { masked } from "../src/fieldMask";
@@ -723,6 +725,16 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const p = f.renewsProof!, c = renewalCycle(f.renews?.en), zh = renewalCycle(f.renews?.zh);
       return (!!f.renews?.en && !!f.renews.zh && agencyUrlOk(p.read) && /^https:\/\//.test(p.read) && p.quote.trim().split(/\s+/).length < 25 && /^\d{4}-\d{2}-\d{2}$/.test(p.checked)
         && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
+    // Dec 10: a file in the documents table but not in the saved state was invisible to Odelia's server runs, so she asked for it
+    await forAll("stored files: every row is in Documents once, the state's own copy wins, and nothing else changes", r => { const n = int(r, 0, 12); return { rows: Array.from({ length: n }, (_, i) => i), listed: Array.from({ length: n }, (_, i) => i).filter(() => r() < 0.4), own: int(r, 0, 3) }; }, ({ rows, listed, own }) => {
+      const row = (i: number): StoredRow => ({ id: `r${i}`, app_id: null, filing_id: null, name: `f${i}.pdf`, path: `w/${i}`, size: 1, source: "customer", created_at: "2026-12-01" });
+      const doc = (id: string, path?: string) => ({ id, name: id, kind: "pdf" as const, size: 1, by: "you" as const, at: "2026-12-01", tag: { en: "", zh: "" }, ...(path ? { path } : {}) });
+      const w = { docs: [...listed.map(i => doc(`d${i}`, `w/${i}`)), ...Array.from({ length: own }, (_, i) => doc(`own${i}`))], x: 1 }, got = withStored(w, rows.map(row));
+      const paths = got.docs.map(d => d.path).filter(Boolean);
+      return (paths.length === rows.length && new Set(paths).size === rows.length && listed.every(i => got.docs.some(d => d.id === `d${i}`)) && got.docs.length === rows.length + own && withStored(got, rows.map(row)) === got) || JSON.stringify(got.docs); });
+    // Dec 10: "EIN" matched "Reinspection.pdf" and "IRS" matched "First invoice.pdf": a short word inside a longer one
+    forEvery("agency asks: a paper's short name never matches inside a longer word", ["Reinspection.pdf", "First invoice.pdf", "Coin laundry.pdf", "Release form.pdf", "Neighborhood letter.pdf", "Design.pdf", "Business plan.pdf", "Codeine.pdf"].flatMap(name => ["a copy of the IRS letter with your EIN", "the COI", "the lease", "the hood report", "the sign plan", "a floor plan", "the menu"].map(ask => ({ name, ask }))), ({ name, ask }) =>
+      answerAsks([ask], { business: "b", facts: [], fields: [], docs: [{ id: "d", name, path: "w/d" }] }).answers.length === 0 || `${ask}: ${name}`);
     // Dec 10: "nothing to sign" was read as "nothing declared", and a filing that states its answers are true passed Autopilot
     forEvery("declares: a filing with no signature line that states it's true waits for the owner, and its sentences are current at their source", Object.entries(DECLARES), ([id, d]) =>
       (!!formById(id) && signPath(id) === "tap" && [d.says, ...(d.renews ? [d.renews] : [])].every(p => agencyUrlOk(p.read) && p.quote.trim().split(/\s+/).length < 25 && !!proofCurrent(p, today))) || id);

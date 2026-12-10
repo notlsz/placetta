@@ -122,6 +122,7 @@ export type Approval = {
   agency?: Bi;
   does: Bi[];               // exactly what Placetta will do, in order
   data?: Field[];           // for messages; filings show the application's own fields
+  files?: string[];         // send: the stored files that go with the message, by document id (src/sendFiles.ts)
   action: Bi;
   url?: string;             // pay: the agency's payment link
   fee?: number;             // pay: the amount the agency asks for

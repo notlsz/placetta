@@ -10792,6 +10792,43 @@ it is drawn on every page that wears the header. The first fails every time with
 - When a timing decides whether a check sees a fault, add a check that sets the timing.
 - A box on the right edge that grows as its contents are read moves what is already in it. Draw it once it is whole.
 
+## 2026-12-10: she asked for the lease she already had
+
+**What happened.** Found by reading the code, before an owner reported it. When an agency asked for a paper, Odelia
+looked for it in the workspace's saved state. A file an owner adds on the Documents page, a licence the mailbox sweep
+found and what an agency sent are rows in the `documents` table and never in that state: the app lays them over it when
+it shows Documents (`withServer`), and nothing on the server did. So the owner saw the lease in Documents while Odelia,
+answering the agency or working in the background, asked for it, and a file added on the Documents page with "Odelia is
+reading it" under it couldn't be opened by the run that was told to.
+
+Three more mistakes sat behind it. The letter was read too loosely: "Please provide the following:" and "respond within
+30 days" counted as papers to find, so almost every letter ended in a question. The file was matched on letters inside
+longer words: "EIN" fits "Reinspection.pdf", "IRS" fits "First invoice.pdf", "lease" fits "Release form.pdf", and under the
+agent authorization that file would have gone to the agency. And the drafted reply said "attached" though draft_message
+had no way to attach anything. On top, the owner was texted "Action needed" the moment the agency asked, with Odelia
+already answering.
+
+Over 120 letters written in the styles clerks use (nobody's real mail; 40 of them kept unseen until the reader was done):
+of the 74 that ask only for what is on file, 56 were asked of the owner, now 4; wrong files or lines 50, now 0; answers
+that left part of the letter out 26, now 0.
+
+**The guards that now prevent it.** `src/storedDocs.ts` is the one place stored files are laid over the state, used by
+the app, by every server run (`agent-run` `storedOf`) and by the answers to agencies (`CarryIO.docs`). `_shared/asks.ts`
+reads the letter and matches whole words only; a file that fits but needs a look (a "signed" lease, two that fit, a scan
+known only by its checklist line) is drafted for the owner's tap and never sent on its own; a part of the letter code can't
+place sends the letter to Odelia to read, not to the owner. `draft_message` takes `attach`, the card shows the files, and a
+message with files never goes out under an Always allow rule or Hands-off. Tests: `_shared/asks_test.ts` (the 120 letters
+are `scripts/eval/agency-letters.json`), four in `_shared/carry_run_test.ts`, two properties in `test:lessons`, six checks in
+`test:agent`, and three in `test:e2e` b4 (the first fails with the table left out).
+
+**Rules.**
+
+1. What the app shows as the business's is laid together in one function that the server uses too. When a screen merges
+   a table over the saved state, look for the server code that reads only the state.
+2. A short name (EIN, COI, IRS, CO) is matched between word edges, with the near-misses in the test.
+3. Before a tool's prompt says "with the files attached", the tool has to take files.
+4. A reader of people's letters is scored on letters it has not been tuned on, and what it can't place goes to Odelia to
+   read before it goes to the owner.
 ## 2026-12-10: a helper exported from a packed table failed the server build (caught before it shipped)
 
 **What happened.** PR 245's second commit (4ba5a841ef) passed every local suite and failed CI's functions and tenancy

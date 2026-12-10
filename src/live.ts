@@ -112,6 +112,7 @@ import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
 import { FILLABLE, blindLabel, fillDocument, filledName, formOf as docForm, gridCopy, norm, numberedCopy, parseSpot, spotId } from "./docFill";
 import { xlsx } from "./xlsx";
 import { dayOf, queryEvents, queryTable, readCsv, readIcs, readXlsx } from "./records";
+import { pickFiles } from "./sendFiles";
 import { attachFor, basisLine, hingeSay, openingLine, openingPath, preflight } from "./smart";
 import { latin } from "./validate";
 import { autoFixes, withFixes } from "./risk";
@@ -1487,9 +1488,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       name: "draft_message",
       description: "Draft a text or email to someone (staff, landlord, contractor) for the person to approve. You never send it yourself. Staff with a language set (staff_languages in the workspace: English, Chinese or Spanish) get the message in that language: write it in their language yourself (the tool doesn't translate, and refuses a message in another language), keeping names, dates, amounts and links as they are.",
       inputSchema: { type: "object", properties: { to: { type: "string" }, message: { type: "string" }, title: { type: "string", description: "Short summary, e.g. 'Ask the landlord for a consent letter'" },
+        subject: { type: "string", description: "For an email: its subject line. A reply to an agency keeps theirs ('Re: ...') with the application number" },
+        attach: { type: "array", items: { type: "string" }, maxItems: 5, description: "Files from Documents to send with it, by exact name (find_documents): the lease an agency asked for, the plans a contractor needs. The owner sees each on the card before approving" },
         lead_id: { type: "string", description: "When the message is the first note or a follow-up to a saved lead: its id. The lead then shows as a draft waiting for approval, and as contacted once the owner approves." } }, required: ["to", "message"] },
       execute(i) {
-        const asked = str(i.to, 160), message = str(i.message, 1200);
+        const asked = str(i.to, 160), message = str(i.message, 4000);
         if (!asked || !message) throw new Error("to and message are required");
         const lead = str(i.lead_id) ? (get().leads ?? []).find(l => l.id === str(i.lead_id)) : undefined;
         if (str(i.lead_id) && !lead) throw new Error(`No lead with id "${str(i.lead_id)}". Use an id from leads in the workspace, or save_leads first.`);
@@ -1519,16 +1522,21 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // staff get it in the language they read (src/staff.ts): English, Chinese or Spanish
         const spoken = staffLanguageCheck(get(), to, message);
         if (spoken.error) throw new Error(spoken.error);
+        const picked = pickFiles(get().docs, arr(i.attach).map(v => str(v, 200)));
+        if ("error" in picked) throw new Error(picked.error);
+        const files = picked.files;
+        if (files.length && !emailsIn(to).length) throw new Error("Files go by email. Give the email address in to, or leave attach out.");
         const id = freshId(get(), "ap-msg");
         S("composing", L(`Drafting a message to ${to}`, `起草发给 ${to} 的消息`));
         apply(w => audit("agent", L("Drafted message", "起草消息"), same(to))(addApproval({
           id, kind: "send", title: same(str(i.title, 120) || (lang === "zh" ? `发消息给 ${to}` : `Message to ${to}`)), action: B("Approve & send", "批准并发送"),
-          does: [L("Send the message below once you approve", "您批准后发送下方消息"), ...(spoken.does ? [spoken.does] : []), ...flagLine()],
-          data: [{ id: "to", label: L("To", "收件人"), value: to }, { id: "msg", label: L("Message", "内容"), value: body }],
+          ...(files.length ? { files: files.map(d => d.id) } : {}),
+          does: [L("Send the message below once you approve", "您批准后发送下方消息"), ...(files.length ? [L(`Attach ${files.map(d => d.name).join(", ")}`, `附上 ${files.map(d => d.name).join("、")}`)] : []), ...(spoken.does ? [spoken.does] : []), ...flagLine()],
+          data: [{ id: "to", label: L("To", "收件人"), value: to }, ...(str(i.subject) ? [{ id: "subject", label: L("Subject", "主题"), value: str(i.subject, 200).replace(/[\r\n]+/g, " ") }] : []), { id: "msg", label: L("Message", "内容"), value: body }],
         })(w)));
         if (lead) { const r = moveLead(get(), lead.id, { stage: leadStageOf(lead, get()) === "found" ? "drafted" : undefined, approval: id }, nowIso()); if ("ws" in r) apply(() => r.ws); }
         made.approvals.push(id); mark();
-        return { approval_id: id, ...(lead ? { lead: lead.id, note: "It waits for the owner's approval. The lead counts as contacted once they approve.",
+        return { approval_id: id, ...(files.length ? { attached: files.map(d => d.name) } : {}), ...(lead ? { lead: lead.id, note: "It waits for the owner's approval. The lead counts as contacted once they approve.",
           ...(lawful.length ? { added_for_the_law: `Added to the draft: ${lawful.map(k => ({ sender: "the business's name", address: "its postal address", stop: "a line to stop hearing from you" })[k]).join(", ")}. A commercial email needs them (CAN-SPAM; CASL and PECR the same).` } : {}) } : {}), ...(known ? { to, from_memory: `They told you about ${known.name} before; the draft is addressed to what they gave.` } : {}) };
       },
     },
