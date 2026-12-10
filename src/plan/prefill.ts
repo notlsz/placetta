@@ -67,8 +67,10 @@ const KINDS: [RegExp, Kind][] = [
   // truck went on the forms as a retail store and a taco truck as a full-service restaurant. First of the food rows, so
   // a coffee cart, an ice cream truck or a shaved ice truck is one too (until 2026-12-09 each was a snack bar, 722515)
   [MOBILE, { key: "mobile", activity: "Mobile food service", sells: "Prepared meals and snacks", naics: ["722330", "Mobile Food Services"], irs: "Accommodation & food service", food: true, prepares: true }],
-  // and the tea houses and cafés named in the other languages Placetta speaks (WORLD_TEAS, WORLD_CAFES, src/forms/registry.ts)
-  [new RegExp(`milk ?tea|bubble tea|boba|tea (shop|house|bar)|奶茶|茶饮|珍珠|茶|${WORLD_TEAS}`, "i"), { key: "tea", activity: "Milk tea shop", sells: "Milk tea and other tea drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
+  // and the tea houses and cafés named in the other languages Placetta speaks (WORLD_TEAS, WORLD_CAFES, src/forms/registry.ts).
+  // A 喫茶店 is a coffee shop and a 茶餐厅 a Hong Kong diner (the restaurant row): until 2026-12-10 both went on the forms
+  // as a milk tea shop, and a tea room, a teahouse or an afternoon tea as a retail store with no NAICS code
+  [new RegExp(`milk ?tea|bubble tea|boba|tea ?(?:shop|store|house|bar|room|garden|parlou?r|salon)s?|(?:afternoon|high) tea|奶茶|茶饮|珍珠|(?<![喫吃])茶(?!餐)|${WORLD_TEAS}`, "i"), { key: "tea", activity: "Milk tea shop", sells: "Milk tea and other tea drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
   [new RegExp(`coffee|caf[eé]|espresso|咖啡|${WORLD_CAFES}`, "i"), { key: "coffee", activity: "Coffee shop", sells: "Coffee and espresso drinks", naics: ["722515", "Snack and Nonalcoholic Beverage Bars"], irs: "Accommodation & food service", food: true, prepares: true }],
   // a juice, kava or mocktail bar pours no alcohol: NAICS 722515, "Snack and Nonalcoholic Beverage Bars" (until 2026-12-09
   // a kava bar or a sober bar went on the forms as a drinking place selling alcoholic drinks)

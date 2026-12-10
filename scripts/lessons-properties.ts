@@ -2634,6 +2634,48 @@ forEvery("documents: an employer registration is about staff, the employer ident
   });
 }
 
+// 2026-12-10 (bug hunt): tea and coffee words. A 喫茶店 (a coffee shop) and a 茶餐厅 (a Hong Kong diner) went on the forms
+// as a milk tea shop, and a tea room, a teahouse, an afternoon tea or a Turkish çay bahçesi as a retail store with no
+// NAICS code. A store that sells tea leaves or coffee beans to take home got a restaurant's plan review in Houston, or no
+// food permit at all (a Teeladen, a "Tienda de té"): 0 of 44 such lines were planned right. Tea towels, tea lights, a
+// tea set store, a coffee mug printer, a tea ceremony class and a café racer garage got a restaurant's food steps.
+{
+  const SERVES: [string, string][] = [
+    ["喫茶店", "coffee"], ["純喫茶", "coffee"], ["吃茶店", "coffee"], ["喫茶 ルノアール", "coffee"], ["茶餐厅", "restaurant"], ["茶餐廳", "restaurant"],
+    ["港式茶餐厅", "restaurant"], ["Tea room", "tea"], ["Tea garden", "tea"], ["Tea parlor", "tea"], ["Tea salon", "tea"],
+    ["Çay bahçesi", "tea"], ["Çay evi", "tea"]];
+  const LEAF = [
+    "Loose leaf tea shop", "Loose leaf tea store", "Tea store", "Tea merchant", "Specialty tea store", "Coffee bean shop",
+    "Coffee bean store", "Coffee beans store", "Whole bean coffee store", "Coffee and tea store", "Teeladen", "Teehandel",
+    "Teegeschäft", "Tienda de té", "Tienda de café en grano", "Boutique de thé", "Loja de chá", "Negozio di tè", "Theewinkel",
+    "茶叶店", "茶葉店", "茶叶专卖店", "茶庄", "茶莊", "茶行", "咖啡豆店", "コーヒー豆専門店", "珈琲豆屋", "日本茶専門店", "茶葉専門店", "원두 판매점"];
+  const NOT_TEA = [
+    "Tea towel shop", "Tea light candle maker", "Tea tree oil soap", "Tea set store", "Coffee mug printing", "Coffee grinder store",
+    "Tea ceremony classes", "茶道教室", "Cafe racer motorcycle shop", "Café racer garage", "Cafe racer parts store", "咖啡杯定制"];
+  const STILL: [string, string][] = [
+    ["Tea shop", "tea"], ["Coffee shop", "coffee"], ["Cafe Racer Coffee", "coffee"], ["Cafe racer", "coffee"], ["Afternoon tea sets", "tea"],
+    ["Coffee shop and coffee mugs", "coffee"], ["Tea store and tea bar", "tea"], ["Coffee bean store and café", "coffee"],
+    ["Milk tea store", "tea"], ["Bubble tea store", "tea"], ["奶茶店", "tea"], ["茶馆", "tea"], ["咖啡店", "coffee"], ["カフェ", "coffee"],
+    ["Teestube", "tea"], ["Salon de thé", "tea"], ["Tea house", "tea"], ["Cat cafe", "coffee"], ["Tienda de café", "coffee"],
+    ["Coffee roaster", "coffee"], ["Teahouse", "tea"], ["Boba tea shop", "tea"]];
+  const houston = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  const permit = (w: string) => houston(w).some(id => /food/.test(id));
+  forEvery("tea and coffee: a 喫茶店, a 茶餐厅, a tea room, a teahouse or a çay bahçesi is the café, diner or tea house it is, with Houston's food permit, and so is a tea shop, a café named Cafe Racer or a bean store with an espresso bar", [...SERVES, ...STILL], ([w, key]) => {
+    const k = kindOf(w), wrong = [segmentOf(w) !== "restaurant" && `read as ${segmentOf(w)}`, k.key !== key && `kind ${k.key}`, !permit(w) && "no food permit in Houston"].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  forEvery("tea and coffee: a store that sells tea leaves or coffee beans, named in any language Placetta speaks, is a specialty food store, planned in Houston as a cheese shop is (its food permit, no restaurant steps), with the Grocery chip", LEAF, w => {
+    const k = kindOf(w), wrong = [segmentOf(w) !== "retail" && `read as ${segmentOf(w)}`, k.key !== "specialtyfood" && `kind ${k.key}`, k.naics?.[0] !== "445298" && `NAICS ${k.naics?.[0] ?? "none"}`,
+      !permit(w) && "no food permit in Houston", houston(w).join() !== houston("Cheese shop").join() && "not planned as a cheese shop in Houston", readLine(w).sell !== "Grocery" && `chip ${readLine(w).sell || "none"}`].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  forEvery("tea and coffee: tea towels, tea lights, tea tree oil soap, a tea set store, a coffee mug printer, a tea ceremony class or a café racer garage gets no food kind, no food permit and no food chip", NOT_TEA, w => {
+    const wrong = [segmentOf(w) === "restaurant" && "read as a restaurant", kindOf(w).food && `kind ${kindOf(w).key}`, permit(w) && "a food permit in Houston",
+      ["Coffee", "Milk tea", "Restaurant", "Grocery", "Bakery and desserts"].includes(readLine(w).sell) && `chip ${readLine(w).sell}`].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+}
+
 // 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432
 // such plans across 18 cities). Texas, California, New York, Illinois, Florida and Washington now name theirs, read from
 // each state's own page; every other state gets a row that says who to ask. A maker, a wholesaler, a school or a

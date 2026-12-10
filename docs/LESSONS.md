@@ -8480,6 +8480,34 @@ French word that starts with Ş or É is bounded without `\b`, which sees no wor
   accents off).
 - Never begin a pattern with `\b` before a letter outside a to z.
 
+## 2026-12-10: a 喫茶店 was a milk tea shop, a tea leaf store got a restaurant's steps, and tea towels a food permit
+
+**What happened.** A 喫茶店 (a Japanese coffee shop) and a 茶餐厅 (a Hong Kong diner) went on the forms as a "Milk tea
+shop", and a tea room, a tea garden, a teahouse, an afternoon tea or a Turkish çay bahçesi as a "Retail store" with no
+NAICS code (0 of 13 such places had their kind). A store that sells tea leaves or coffee beans to take home ("Loose
+leaf tea shop", "Coffee bean store", 茶叶店, 咖啡豆店) was planned as a café, with a restaurant's food manager and plan
+review in Houston (21 of 31), or got no food permit at all (a Teeladen, a "Tienda de té", a コーヒー豆専門店: 10 of
+31). And "Tea towel shop", "Tea light candle maker", "Tea tree oil soap", "Coffee mug printing", "Tea ceremony
+classes", 茶道教室 and "Café racer garage" each got a restaurant's food steps in all eight cities measured (96 of 96
+plans), as did a tea kettle store's food permit in the 744 kinds.
+
+**Why.** The form's tea row read 茶 anywhere, so the 茶 in 喫茶 and in 茶餐 won over the café and restaurant rows after
+it, and it named only a tea shop, house or bar. The food test reads "tea", "coffee" and "café" as whole words, with no
+list of what is only named for tea or coffee (a towel, a mug, a motorcycle) and no notion of a store that sells the
+leaves or the beans without pouring them.
+
+**The fix.** The tea row skips the 茶 of 喫茶, 吃茶 and 茶餐 and names a tea room, garden, parlor, salon, store and an
+afternoon or high tea (src/plan/prefill.ts); çay bahçesi and çay evi join the tea houses, 吃茶 the cafés. Goods and
+classes named for tea or coffee, and a café racer followed by a motorcycle word, are not food places (`NOT_FOOD_PLACE`),
+unless a café's words follow them ("Coffee Cup Cafe"). A store that sells tea leaves or coffee beans, in the languages
+Placetta speaks (`TEA_COFFEE_STORES`, src/forms/registry.ts), is a specialty food store, NAICS 445298, read as a store
+and not a café unless the rest of its words serve ("Tea store and tea bar").
+
+**Rules.**
+- A one-character word (茶, 餐, 食) is read with the words it sits in: 喫茶 is coffee, 茶餐 a meal, 茶几 a table.
+- A store that sells a drink's leaves or beans is a food store, not a place that pours the drink.
+- A goods word that names a food ("coffee mug", "tea towel") is a guard only when no café word follows it.
+
 ## 2026-12-09: Arabic passed every local check and was still mostly English live, with arrows pointing back
 
 **What happened.** After the right-to-left release, the live Help, Customers and guide pages showed 5 to 32% Arabic,

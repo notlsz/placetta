@@ -346,6 +346,27 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-10: a 喫茶店 is a coffee shop, a tea leaf store a food store, and a tea towel shop no food place
+
+Run for 56 lines named for tea or coffee, in 11 languages, at eight US cities. A 喫茶店 and a 茶餐厅 went on the forms
+as a milk tea shop, and a tea room, a teahouse or a çay bahçesi as a retail store with no NAICS code (0 of 13 had
+their kind; the Turkish two had no food permit). Of 31 stores that sell tea leaves or coffee beans, 21 were planned as
+a café, with Houston's restaurant steps, and 10 got no food permit (168 of 248 plans had one). Tea towels, tea lights,
+tea tree oil soap, a tea set store, a coffee mug printer, a coffee grinder store, a tea ceremony class, 茶道教室, 咖啡杯定制
+and three café racer motorcycle shops had a food permit in 96 of 96 plans. Now the form's tea row reads 喫茶 as coffee and 茶餐
+as a meal, a tea or coffee goods store is a specialty food store (`TEA_COFFEE_STORES`, 445298) read as a store unless
+it also pours, and goods and classes named for tea or coffee are not food places. Measured: 13 of 13 places have their
+kind and 104 of 104 plans a food permit; 31 of 31 stores are specialty food stores, planned in Houston as a cheese shop
+is, with 248 of 248 plans holding a food permit; the 12 goods lines have none in 96 plans. 22 controls (a tea shop, a
+café named Cafe Racer, "Coffee bean store and café", "Coffee Cup Cafe" among them) stay food places. The 744 kinds of
+business at six US cities (4,464 plans) plan as before but two: a tea room now has its tea kind, and a tea kettle store
+loses the food permit it had. The 26,784 first lines read as before. Tested: the 18 suites, `test:lessons` (three new
+properties; 58 of their 78 lines fail before the fix), the prevention cases (22) and the jurisdiction sweep (483
+places, 5,313 plans). Noted, not fixed: a grocery or a cheese shop in Houston gets the generic food permit row
+("We'll confirm with the Houston or Harris County health department") where a restaurant gets Houston's Food Dealer's
+Permit; "Kombucha tea brewer" reads as a restaurant with no kind; 茶庄园 (a tea estate) and 茶行业协会 (a tea trade
+association) read as tea shops.
+
 ### 2026-12-10: a store that sells food, named in any language Placetta speaks, gets the food permit and its own kind
 
 Run for 91 stores that sell food to take home (butchers, fishmongers, produce stands, candy and chocolate shops, cheese

@@ -110,7 +110,7 @@ export const KINDS: [RegExp, string][] = [
   // a store for a cook's or a bartender's tools sells them: "BBQ grill shop", "pizza oven store", "bar supply store" (until Dec 9 a restaurant)
   [/kitchen ?wares?|cookware|\b(kitchen|restaurant) (supply|supplies|equipment)\b|\b(grills?|smokers?|ovens?|kettles?|griddles?) (stores?|shops?|supply|supplies|dealers?|showrooms?|retailers?|outlets?)\b|pizza ovens?|tea ?kettles?|\bbar ?(supply|supplies|equipment|tools|ware)\b|厨具|厨房用品/i, "Retail"],
   // and the tea houses and cafés named in the other languages Placetta speaks (WORLD_TEAS, WORLD_CAFES, src/forms/registry.ts)
-  [new RegExp(`milk ?tea|bubble tea|boba|tea ?(shop|house|room)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆|${WORLD_TEAS}`, "i"), "Milk tea"], [new RegExp(`coffee|caf[eé]|咖啡|${WORLD_CAFES}`, "i"), "Coffee"],
+  [new RegExp(`milk ?tea|bubble tea|boba|tea ?(shop|store|house|room|garden|parlou?r|salon)|teahouse|tearoom|奶茶|茶饮|珍珠|茶馆|茶室|${WORLD_TEAS}`, "i"), "Milk tea"], [new RegExp(`coffee|caf[eé]|咖啡|${WORLD_CAFES}`, "i"), "Coffee"],
   // and the sweets a frozen yogurt shop, a paletería, a pie shop or a creamery is named for (SWEETS, src/forms/registry.ts)
   [new RegExp(`bakery|bake|dessert|(?<!pan)cake|pastr(y|ies)|patisserie|donut|doughnut|bagel|cookie|crepe|creperie|ice cream|gelato|churro|烘焙|甜品|面包|蛋糕|甜甜圈|冰淇淋|${SWEETS.source}`, "i"), "Bakery and desserts"],
   [new RegExp(`${MEALS.source}|${DRINKS.source}|brewery|breweries`, "i"), "Restaurant"], [new RegExp(`grocery|groceries|supermarket|超市|生鲜|${GROCERY_STORES}|${MEAT_STORES}|${FISH_STORES}|${PRODUCE_STORES}|${CANDY_STORES}|${SPECIALTY_STORES}|${CONVENIENCE_STORES}|${TORTILLA_STORES}|${MARKET_WORDS}`, "i"), "Grocery"], [/import|e-?commerce|online|amazon|进口|电商|跨境/i, "Importer or online seller"],
