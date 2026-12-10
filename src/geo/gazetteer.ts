@@ -32,7 +32,7 @@ type Data = { v: number; sources: string[]; regions: Record<string, string>; cit
 /** A name as places are compared: accents off, the letters that don't decompose folded, "St." and "Saint" alike. */
 export const placeKey = (s: string): string => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l")
   .replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").replace(/[’‘`]/g, "'").toLowerCase().replace(/[.]/g, " ").replace(/\s+/g, " ").trim()
-  .replace(/^(st|ste|saint|sainte|san|santa)\s+/, (m, w: string) => (w === "st" ? "saint" : w === "ste" ? "sainte" : w) + " ")
+  .replace(/^(st|ste|saint|sainte|san|santa)\s+/, (_m, w: string) => (w === "st" ? "saint" : w === "ste" ? "sainte" : w) + " ")
   .replace(/^(mt|mount)\s+/, "mount ").replace(/^(ft|fort)\s+/, "fort ").normalize("NFC");
 
 let DB: { places: Map<string, GazPlace[]>; regions: Map<string, GazRegion[]>; byCountry: Map<string, GazRegion[]>; counties: Map<string, string[]>; sources: string[] } | null = null;
