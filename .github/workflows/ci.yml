@@ -142,6 +142,10 @@ jobs:
       # the Markdown copy of every page and the Atom and RSS feeds made after the build (scripts/agent-ready.mjs)
       - name: Agent-readable copies and feeds
         run: node --test scripts/agent-ready.test.mjs
+      # the build ships the website's stylesheets and scripts without their comments and spacing (scripts/minify-site.mjs):
+      # every rule and every global name kept, the words a page shows untouched, a file that won't parse left as written
+      - name: What the minify step keeps
+        run: npm run test:minify
       - name: Production build
         run: npx vite build
       # what anyone can read with F12: none of Odelia's instructions, tool definitions or playbooks, no model id, no

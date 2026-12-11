@@ -427,8 +427,23 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     if (cls >= 0.0005) bad.push(`${path} at ${w}px${late ? " with every font late" : ""}: ${cls.toFixed(4)}`);
     await ctx.close();
   }
+  // the guides index: on a desktop its region tabs sit on the first screen, and they were hidden until the script ran
+  // (78px, 0.0077 on the live page, 2026-12-10); on a phone its sponsor logos had no width, and on a slow connection the
+  // strip grew a line when they arrived (0.006). Both widths, also with the logos 500ms late
+  if (existsSync(join(SITE, "guides/index.html"))) for (const late of [0, 500]) for (const [w, path] of [[375, "/guides/"], [1280, "/guides/"], [1280, "/guides/zh/"]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
+    const p = await ctx.newPage();
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    if (late) await p.route(/\/guides\/sponsors\//, async (r) => { await new Promise((x) => setTimeout(x, late)); await r.continue(); });
+    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.goto(BASE + path, { waitUntil: "load" });
+    await p.waitForTimeout(2500);
+    const cls = await p.evaluate(() => window.__ls);
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px${late ? " with its sponsor logos late" : ""}: ${cls.toFixed(4)}`);
+    await ctx.close();
+  }
   if (bad.length) fail("a page moves while it loads", bad.join(", "));
-  else ok("Customers, More, About, Terms, a customer story and a news story hold still while they load (0.000), the landing and five pages also with Newsreader and Inter late, /zh and /zh-hant also with every font late, and every 简 / 繁 switch is in the page");
+  else ok("Customers, More, About, Terms, a customer story and a news story hold still while they load (0.000), the landing and five pages also with Newsreader and Inter late, /zh and /zh-hant also with every font late, the guides index also with its logos late, and every 简 / 繁 switch is in the page");
 }
 
 /* ------------------------------------------------------------ 8c. a page published in Traditional says what its Simplified twin says, once
