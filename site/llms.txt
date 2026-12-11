@@ -151,6 +151,10 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [Do I need a business license to open in Seattle?](https://www.placetta.com/guides/answers/seattle-business-license.html)
 - [How do I register for sales tax in Florida?](https://www.placetta.com/guides/answers/florida-sales-tax-registration.html)
 - [Do I need a business tax receipt in Miami?](https://www.placetta.com/guides/answers/miami-business-tax-receipt.html)
+- [How much does a restaurant beer and wine license cost in New York City?](https://www.placetta.com/guides/answers/how-much-does-a-liquor-license-cost-in-new-york.html)
+- [How much does a beer and wine license cost for a restaurant in Washington State?](https://www.placetta.com/guides/answers/washington-restaurant-liquor-license-cost.html)
+- [Which alcohol permit does a restaurant need in Texas?](https://www.placetta.com/guides/answers/texas-restaurant-alcohol-permit.html)
+- [Food handler card or food manager certificate: which does a California restaurant need?](https://www.placetta.com/guides/answers/food-handler-vs-food-manager-california.html)
 
 ## Cities
 - [New York City, United States](https://www.placetta.com/guides/new-york-city/)
