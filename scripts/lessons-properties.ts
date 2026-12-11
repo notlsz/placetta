@@ -5349,6 +5349,36 @@ forEvery("documents: an employer registration is about staff, the employer ident
       return !(t.length || got.length) || `${w}: ${[...t, ...got].join(", ")}`; });
 }
 
+// 2026-12-11 "Fencing company": a fencing or paving company, a garage door repairer, a handyman, a stonemason or
+// bricklayer, a foundation or roof repairer and a pool, shed or ADU builder were planned as shops, with no contractor's
+// licence step, and went on the SS-4 as Retail. Each now gets the contractor's step and line 16's Construction; a
+// fencing club, a garage sale, a handyman app or marketplace, a pool hall, a chimney sweep and a product brand are none.
+{
+  const BUILDERS = ["Fencing", "Fencing company", "Fence builder", "Fence and deck company", "Paving company", "Asphalt company", "Garage door company",
+    "Garage door repair", "Garage door services", "Handyman service", "Handyman business", "Handyman", "Foundation repair", "Foundation repair company",
+    "Stone mason", "Stonemason", "Brick mason", "Bricklayer", "Chimney repair", "Floor refinishing", "Pool builder", "Pergola builder", "Shed builder",
+    "ADU builder", "Land clearing", "Dirt work", "Tiling company", "Roof repair", "Fence repair", "Driveway repair", "Patio builder",
+    "Smith Handyman Services"];
+  const PLACES = ["Houston, TX", "New York, NY", "Chicago, IL", "Los Angeles, CA", "Miami, FL", "Seattle, WA"];
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-11" }).apps.map(a => a.id);
+  forEvery("builders: a fencing or paving company, a garage door repairer, a handyman, a stonemason, a foundation or roof repairer and a pool, shed or ADU builder starts an account, gets the contractor's licence step, and goes on the SS-4 as Construction (Fencing company, Garage door repair, Handyman, Stonemason, ADU builder)",
+    BUILDERS.flatMap(w => PLACES.map(at => [w, at] as const)), ([w, at]) => {
+      const got = ids(w, at), wrong = [!readStart(`${w} in ${at}`) && "no account", tradesOf(w).join("+") !== "contractor" && `trades ${tradesOf(w).join("+") || "none"}`,
+        !got.includes("pv-g-trade-contractor") && "no licence step", kindOf(w).irs !== "Construction" && `SS-4 ${kindOf(w).irs}`];
+      return !wrong.filter(Boolean).length || `${w} in ${at}: ${wrong.filter(Boolean).join("; ")}`;
+    });
+  const LOOK_ALIKES = ["Fencing club", "Fencing academy", "Fencing school", "Fencing lessons", "Fencing equipment company", "Garage door parts store",
+    "Garage sale", "Parking garage", "Garage band", "Handyman tools store", "Handyman app", "Handyman school", "Handyman magazine", "Handyman marketplace",
+    "Handyman platform", "Pool hall", "Pool supply store", "Pool table repair", "Pool cleaning service", "Chimney sweep", "Smith Foundation",
+    "Foundation makeup brand", "Phone repair", "Patio furniture store", "Patio restaurant", "Brick oven pizza", "Brick and mortar store",
+    "Mason jar company", "Dirt bike shop", "Shed store", "Shed kits", "Roof top bar", "Rooftop bar", "Skateboard deck company", "Deck of cards company",
+    "Paving stones supplier", "Asphalt plant", "Roof repair supply store", "Concrete repair products", "Concrete products company",
+    "Glass blowing studio", "Garages for rent", "Garage builder kits store", "Driveway sealer store"];
+  forEvery("builders: a fencing club, a garage sale, a handyman app, school or marketplace, a pool hall, a chimney sweep, a brick oven pizzeria and a concrete products maker are no contractor (Fencing club, Handyman app, Pool table repair, Concrete repair products)",
+    LOOK_ALIKES, w => { const t = tradesOf(w).includes("contractor"), got = ids(w, "Houston, TX").includes("pv-g-trade-contractor");
+      return !(t || got) || `${w}: ${[t && "contractor trade", got && "contractor step"].filter(Boolean).join(", ")}`; });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

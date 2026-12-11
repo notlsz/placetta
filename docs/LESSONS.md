@@ -11221,3 +11221,40 @@ tow truck, truck stop, ... is no carrier and no vehicle for hire" (54 lines).
   "a shop" is what a line falls back to, not an answer.
 - A trade's word read as a firm's name ("Dog Taxi") still takes in the words before it: a trade for people's care or
   carriage never goes to a business for animals.
+
+## 2026-12-11: "Fencing company", "Paving company", "Garage door repair" and "Handyman" got no contractor's licence step
+
+**What happened.** A sweep of 130 common small businesses on the plan Odelia gives in Houston and Los Angeles found 32
+ways to name a building trade that read as a shop: "Fencing" and "Fencing company", "Fence builder", "Paving company",
+"Asphalt company", "Garage door company", "Garage door repair", "Handyman" and "Handyman service", "Foundation repair",
+"Stonemason", "Bricklayer", "Chimney repair", "Floor refinishing", "Roof repair", "Pool builder", "Shed builder", "ADU
+builder", "Land clearing" and others. In six US cities none of their 192 cases got the contractor's licence step, 42
+started no account, and all 32 went on the SS-4 as Retail, though "Fence company", "Asphalt paving" and "Garage door
+installer" already got the step.
+
+**Why.** The contractor trade (src/forms/tradeData.ts) pairs each specialty with the endings someone thought of for it:
+"fence" took "company" but "fencing" took only "contractor"; "asphalt paving" took "company" but "paving" alone did not;
+"garage door" took "installer" but not "company" or "repair"; a repairer, a builder of one thing and a handyman had no
+form at all. Nothing checked each specialty with each ending.
+
+**The fix.** The contractor trade now reads fencing, paving, asphalt, garage door, foundation repair, floor refinishing,
+land clearing, tiling and handyman before company, services, business or firm; a garage door, foundation, chimney, roof,
+driveway, fence, stucco, masonry, concrete, drywall, siding or gutter repairer; a fence, pool, patio, pergola, shed,
+ADU, gazebo, sunroom, porch, garage or retaining wall builder; a stonemason, brick mason, bricklayer or handyman; and
+"Fencing" said alone, which the service words property already counts as fence work. A product, a kit, a marketplace or
+a platform is no contractor, so "Concrete repair products", "Shed kits" and "Handyman marketplace" stay as they were.
+Left as they were: "Glass company", "Tile company", "Countertop company", "Cabinet company", "Deck company" and "Patio
+company", which also name a shop or a maker; "Chimney sweep", which cleans and builds nothing; and "Welding shop" and
+"Auto glass shop".
+
+**The guard.** `test:lessons` "builders: a fencing or paving company, a garage door repairer, a handyman, a stonemason,
+a foundation or roof repairer and a pool, shed or ADU builder starts an account, gets the contractor's licence step, and
+goes on the SS-4 as Construction" (192 lines; all fail on the code before) and "builders: a fencing club, a garage sale,
+a handyman app, school or marketplace, a pool hall, a chimney sweep, a brick oven pizzeria and a concrete products maker
+are no contractor" (44 lines).
+
+**Rules.**
+- A trade read from a list of words and a list of endings is tested with every word before every common ending (company,
+  services, business, builder, repair) and said alone, since the gap is whichever pair nobody wrote.
+- A sweep of common businesses through the plan is the test for a missing trade: a line that plans as a shop with no
+  step for its trade is a gap until a source shows that trade needs no licence.

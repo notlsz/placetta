@@ -465,6 +465,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-11: fencing, paving, garage door and handyman businesses
+
+Run for 130 common small businesses through the plan in Houston and Los Angeles, then for the 32 ways of naming a
+building trade that read as a shop ("Fencing", "Fencing company", "Fence builder", "Paving company", "Asphalt company",
+"Garage door repair", "Handyman", "Handyman service", "Foundation repair", "Stonemason", "Bricklayer", "Chimney repair",
+"Floor refinishing", "Roof repair", "Pool builder", "Shed builder", "ADU builder", "Land clearing") in Houston, New
+York, Chicago, Los Angeles, Miami and Seattle (192 lines): none got the contractor's licence step, 42 started no
+account, and all 32 went on the SS-4 as Retail. Now all 192 start an account with the contractor's step and go on the
+SS-4 as Construction. 44 look-alikes plan as before ("Fencing club", "Fencing lessons", "Garage sale", "Handyman app",
+"Handyman marketplace", "Pool hall", "Pool table repair", "Chimney sweep", "Brick oven pizza", "Mason jar company",
+"Shed kits", "Concrete repair products", 176 lines). The 7,080 probe lines read exactly as before; the edge finder found
+0 errors, 17 of 17 files pack, and test:lessons holds 657 properties, 0 failed, in UTC, New York and Shanghai. Not
+fixed: "Glass company", "Tile company", "Countertop company", "Cabinet company", "Deck company" and "Patio company"
+still plan as shops, since each also names a store or a maker; and of the same 130 businesses, a secondhand or precious
+metals dealer, a gold buyer, a scrap metal recycler, a cannabis dispensary, a tanning salon, a summer camp, a kennel, a
+cosmetology school, a medical transportation company and an optometrist get no step for their trade either.
+
 ### 2026-12-11: trucking companies, freight brokers, taxis and limousines
 
 Run for 34 ways of naming a trucking firm, a freight broker or a taxi, limousine, shuttle or charter bus company
