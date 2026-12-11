@@ -284,6 +284,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-11, the fixing task (16:48 UTC): nothing stopped. CI on main was green on its newest commit (269579188) and
+  both deploys ran. "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec); GitHub's
+  next walk closes it. No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans,
+  baseline met). 1 of 12 schedules late: the heartbeat 7.7 h (the watch and the log export started on their hour).
+  Every suite passed: sectors, agent (3,662), lessons (695 properties), home, smart, edges, invariants, jurisdictions,
+  registry, accuracy, leads (224). The proof re-read: 2,506 sources, 2,375 found with curl today, 46 by WebFetch and
+  12 in a browser on their listed days, 73 not readable today and carried on their last-seen day (none newly; 7 read
+  again: Berlin's food hygiene certificate page, Germany's trade notice section, Kenya's business registry, Burkina
+  Faso's four short-stay visa lines, last seen 2026-12-08), one behind a not-found page (Texas's stormwater page,
+  still); none lost, none set back. Another session's Illinois food handler row (24ff20cca) landed during the run
+  and was merged under the readings. Nothing fixed, nothing widened: the 04:48 run widened today.
 - 2026-12-11, the fixing task (12:48 UTC): CI on main was red on its newest commit (609b56118, `test:locale`,
   "about.html in ar: translated (0 of 68)"; the deploys after it were skipped). Cause: the walk of the website's other
   pages counted a page 1,600 ms after it opened, whether or not it had asked the server for a word yet; the morning's
