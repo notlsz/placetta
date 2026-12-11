@@ -11768,3 +11768,21 @@ own, and a part of the place is looked at" (fails on the code before). The 120 l
 **Rules.**
 - An answer matched by kind is checked for whose it is and what part it covers before it goes out unseen.
 - What goes to an agency in the business's name with no one looking is held to the narrowest reading of the ask.
+## 2026-12-10: "Burger Builders" got a contractor's licence step
+
+**What happened.** The push that reads a firm named for its trade after a name of its own (3b6240d16: "Smith
+Electric", "Lone Star Dental") read any word before the trade's word as the owner's name. A food or drink place's
+own name ends in those words too: "Burger Builders", "Pizza Builders", "Taco Truck Electric", "Boba Electric",
+"Sushi Solar" and "Tea House Security" in Houston or Sacramento planned as restaurants and tea shops, and also
+carried a contractor's or security company's licence step they never need. Before that push they carried none.
+
+**Why.** The property that came with the push checked owners' names (Smith, Garcia & Sons, Lone Star) and a few
+words that name another thing, never a name that says what a place serves.
+
+**The guards.** `npm run test:lessons` "named firms: a food or drink place named with a trade's word after what it
+serves" (16 names in two cities, each against its plain twin "Burger restaurant", "Boba tea shop": the same kind and
+the same licence steps) and "a contractor named for the kitchen or bath it works on ... keep their trade".
+
+**Rule.** When a pattern reads "anything, then a keyword" as one kind of business, try the other kinds' own words in
+the "anything" slot: what a place sells or serves names it before a trade's word does. Clients a firm serves
+(a bar, a café, a bakery) are read elsewhere (startsWithClient), so keep the two lists apart.

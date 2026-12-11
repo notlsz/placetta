@@ -5118,6 +5118,25 @@ forEvery("documents: an employer registration is about staff, the employer ident
       servicesOnly(w) && "services only"].filter(Boolean);
     return !wrong.length || `${w}: ${wrong.join("; ")}`;
   });
+  // 2026-12-10 (bug hunt): the same words end a food or drink place's own name. "Burger Builders", "Pizza Builders",
+  // "Taco Truck Electric", "Boba Electric", "Sushi Solar", "Tea House Security" read as a contractor or a security firm,
+  // so a restaurant's or tea shop's plan carried a contractor's or security licence step it never needs. Each plans as
+  // its plain twin ("Burger restaurant", "Boba tea shop"): the same kind and no trade. A kitchen or bath stays a room.
+  const FOOD_NAMED: [string, string][] = [["Burger Builders", "Burger restaurant"], ["Pizza Builders", "Pizza restaurant"],
+    ["Pizza Builders LLC", "Pizza restaurant"], ["Taco Builders", "Taco restaurant"], ["Burrito Builders", "Burrito restaurant"],
+    ["Sandwich Builders", "Sandwich shop"], ["Salad Builders", "Salad restaurant"], ["Burger Joint Builders", "Burger restaurant"],
+    ["Ramen Electric", "Ramen restaurant"], ["Taco Truck Electric", "Taco truck"], ["Boba Electric", "Boba tea shop"], ["Sushi Solar", "Sushi restaurant"],
+    ["Pizza Solar", "Pizza restaurant"], ["Tea House Security", "Tea house"], ["Coffee Electric", "Coffee shop"]];
+  forEvery("named firms: a food or drink place named with a trade's word after what it serves (Burger Builders, Boba Electric, Sushi Solar, Tea House Security) plans as its twin (Burger restaurant, Boba tea shop) with no trade", FOOD_NAMED.flatMap(([w, twin]) => ["Houston, TX", "Sacramento, CA"].map(at => [w, twin, at] as const)), ([w, twin, at]) => {
+    const steps = (x: string) => previewPlan(x, at).apps.filter(a => /^pv-g-trade-/.test(a.id ?? "")).map(a => a.id).join("+");
+    const wrong = [tradesOf(w).length && `trades ${tradesOf(w).join("+")}`, kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      steps(w) !== steps(twin) && `licence steps ${steps(w) || "none"}, its twin's ${steps(twin) || "none"}`].filter(Boolean);
+    return !wrong.length || `${w} in ${at}: ${wrong.join("; ")}`;
+  });
+  const STILL_TRADE: [string, string][] = [["Smith Kitchen Remodeling", "contractor"], ["Smith Kitchen & Bath Remodeling", "contractor"], ["Smith Electric", "contractor"],
+    ["Lone Star Dental", "clinic"], ["Garcia & Sons Insurance", "insurance"], ["Smith Electric LLC", "contractor"]];
+  forEvery("named firms: a contractor named for the kitchen or bath it works on (Smith Kitchen Remodeling) and a firm named after its owner keep their trade", STILL_TRADE, ([w, k]) =>
+    tradesOf(w).includes(k as never) || `${w}: trades ${tradesOf(w).join("+") || "none"}`);
 }
 
 // 2026-12-10 (bug hunt): a specialty contractor named by its own trade was read as a shop: 22 of 25 "<trade>

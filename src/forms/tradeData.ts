@@ -53,12 +53,18 @@ export type Trade = {
 const T = (key: TradeKey, re: RegExp, o: { not?: RegExp; named?: RegExp; licence: [string, string]; us: [string, string]; abroad?: [string, string]; every?: boolean; plain: [string, string] }): Trade =>
   ({ key, re, ...(o.not ? { not: o.not } : {}), ...(o.named ? { named: o.named } : {}), licence: B(...o.licence), us: B(...o.us), ...(o.abroad ? { abroad: B(...o.abroad) } : {}), ...(o.every ? { every: true } : {}), plain: B(...o.plain) });
 
+/** What a food or drink place is named for, before a trade's word that ends its name: "Burger Builders", "Pizza
+ *  Builders", "Taco Builders", "Boba Electric", "Sushi Solar" are restaurants and tea shops, not contractors. Until
+ *  2026-12-10 each got a contractor's licence step in its plan (FIRM_NAMED, the same day). A kitchen or a bath is the
+ *  room a contractor works on, so "Smith Kitchen Remodeling" stays one; and a café, bakery, bar, pub or coffee shop
+ *  first is a client the firm serves ("Bar electrical", startsWithClient in served.ts), so they aren't listed here. */
+const FOOD_BEFORE = String.raw`(?<!\b(?:burgers?|hamburgers?|pizzas?|pizzeria|tacos?|taqueria|burritos?|sushi|ramen|pho|noodles?|dumplings?|sandwich(?:es)?|subs|hoagies?|bagels?|donuts?|doughnuts?|waffles?|pancakes?|crepes?|salads?|smoothies?|juices?|boba|bubble tea|milk tea|tea|teas|coffee|espresso|bbq|barbecue|grill|wings?|chicken|hot ?dogs?|poke|ice cream|gelato|froyo|yogurt|cupcakes?|cookies?|cakes?|pies?|bake|deli|diner|bistro|cantina|steaks?|steakhouse|seafood|crab|lobster|curry|kebabs?|kabobs?|gyros?|falafel|shawarma|pretzels?|churros?|empanadas?|arepas?|tamales?|pupusas?|kombucha|brew|brews|brewing|tap|taps|taproom|grille|eats|kitchen (?:&|and) bar)(?: (?:house|shack|room|truck|joint|spot|stand|kitchen))?\s)`;
 /** A firm named for its trade after a name of its own, with its legal form or "Group" after it or not: "Smith
  *  Electric", "Lone Star Dental", "Garcia Insurance", "Bay Area Staffing", "Smith Electric LLC", "Smith Dental Group".
  *  Until 2026-12-10 none was read as its trade: "Smith Electric in Houston, TX" started no account, and "Smith
  *  Construction Co" went on the SS-4 as a store, with no contractor's licence step. Written as text with {words} for
  *  the trade's words, since this file is packed as data for the server (firmNamed in trades.ts builds on it too). */
-export const FIRM_NAMED = String.raw`(?<=\S\s)(?:{words})(?:,?\s+(?:llc|l\.l\.c\.?|inc\.?|co\.?|corp\.?|company|ltd\.?|pllc|p\.?l\.?l\.?c\.?|p\.?c\.?|p\.?a\.?|group|(?:&|and) associates|associates))?\.?$`;
+export const FIRM_NAMED = String.raw`(?<=\S\s)${FOOD_BEFORE}(?:{words})(?:,?\s+(?:llc|l\.l\.c\.?|inc\.?|co\.?|corp\.?|company|ltd\.?|pllc|p\.?l\.?l\.?c\.?|p\.?c\.?|p\.?a\.?|group|(?:&|and) associates|associates))?\.?$`;
 const firmRe = (words: string) => new RegExp(FIRM_NAMED.replace("{words}", () => words), "i");
 
 export const TRADES: Trade[] = [
