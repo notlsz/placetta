@@ -439,12 +439,16 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
 if (existsSync(join(SITE, "guides/plan/index.hant.json"))) {
   const { toHant } = await import("./hant.mjs");
   const bad = [];
-  const texts = () => { const out = [], skip = "[data-no-hant],.pl-locale"; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  // what is skipped: the script switch and the language picker (each names languages in their own script), and the
+  // demo's moving parts, which are at a different moment on any two loads (CI read "已批准 7/8" on one page and
+  // "已批准 6/8" on the other and failed, 2026-12-10): each row's status and the count. Pages are opened with reduced
+  // motion, where the demo stands still, and numbers are compared as "#".
+  const texts = () => { const out = [], skip = "[data-no-hant],.pl-locale,.sp-sx,#appCount"; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) { if (/SCRIPT|STYLE|NOSCRIPT/.test(n.parentNode.nodeName)) continue; if (/[一-鿿]/.test(n.nodeValue) && !n.parentElement.closest(skip)) out.push(n.nodeValue.trim()); }
     for (const el of document.querySelectorAll("[placeholder],[title],[aria-label],[alt],[data-tip]")) for (const a of ["placeholder", "title", "aria-label", "alt", "data-tip"]) { const v = el.getAttribute(a); if (v && /[一-鿿]/.test(v) && !el.closest(skip)) out.push(`@${a} ${v}`); }
     return out; };
   const open = async (path, w) => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } }), p = await ctx.newPage(), seen = { dict: 0 };
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 }, reducedMotion: "reduce" }), p = await ctx.newPage(), seen = { dict: 0 };
     p.on("request", r => { if (/opencc/.test(r.url())) seen.dict++; });
     await p.route("**/api/**", r => r.abort());
     await p.goto(BASE + path, { waitUntil: "load" });
@@ -456,7 +460,7 @@ if (existsSync(join(SITE, "guides/plan/index.hant.json"))) {
     const h = await p.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < h; y += 700) { await p.mouse.wheel(0, 700); await p.waitForTimeout(120); }
     await p.waitForTimeout(800);
-    const out = { t: await p.evaluate(texts), title: await p.title(), lang: await p.evaluate(() => document.documentElement.lang), dict: seen.dict };
+    const out = { t: (await p.evaluate(texts)).map(t => t.replace(/\d+/g, "#")), title: await p.title(), lang: await p.evaluate(() => document.documentElement.lang), dict: seen.dict };
     await ctx.close(); return out;
   };
   for (const w of [375, 1280]) {

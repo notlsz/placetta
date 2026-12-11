@@ -11267,6 +11267,10 @@ loaded and been scrolled; 在纽约市开餐厅 typed on /zh-hant opens New York
 - A page published in a language reads scripts and data published in that language. A page that rewrites itself in
   another language and converts back shows the reader both.
 - To learn what a page depends on, block the dependency and read the page.
+- A check that compares two loads of a page leaves out what moves on it. The first version of step 8c passed twice
+  and then failed the push: the demo's count read "已批准 7/8" on one page and "6/8" on the other. It opens pages with
+  reduced motion, skips the demo's status chips and count, and compares numbers as "#"; run six and ten times slower,
+  it read the same 418 pieces on both pages each time.
 
 ## 2026-12-10: ten photos and a 488 KB logo ahead of the first screen (Customers, Lighthouse 67)
 
