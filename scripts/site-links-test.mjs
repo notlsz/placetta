@@ -88,7 +88,7 @@ ok(`${storyLinks.size} links to customer stories have a page`);
    ships are hidden from the system's list, so each page starts in a stand-in face and takes its real one from
    /fonts/. A machine that has Inter installed (this repo's cloud sessions do) drew in Inter from the first frame, so
    steps 8 and 8b passed there and failed on CI, where every line moved when Inter arrived (docs/LESSONS.md, 2026-12-10). */
-const SHIPPED = [...new Set(["fonts.css", "fonts-zh.css"].flatMap(f => [...readFileSync(join(ROOT, "site/fonts", f), "utf8").matchAll(/@font-face\s*\{([^}]*)\}/g)]).filter(m => /url\(/.test(m[1])).map(m => /font-family:\s*'([^']+)'/.exec(m[1])?.[1]).filter(Boolean))];
+const SHIPPED = [...new Set(["fonts.css", "fonts-zh.css", "fonts-zh-web.css"].flatMap(f => [...readFileSync(join(ROOT, "site/fonts", f), "utf8").matchAll(/@font-face\s*\{([^}]*)\}/g)]).filter(m => /url\(/.test(m[1])).map(m => /font-family:\s*'([^']+)'/.exec(m[1])?.[1]).filter(Boolean))];
 // and the device twins the Chinese faces name first (scripts/fonts.mjs LOCAL): Noto Sans and Serif CJK, which this repo's
 // cloud sessions have and CI doesn't. Hidden, a Chinese page here draws as it does there: the sans in WenQuanYi under
 // Noto's metrics, the serif from /fonts/ (docs/LESSONS.md, 2026-12-10, "/zh waited for 2 MB of fonts")

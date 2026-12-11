@@ -198,12 +198,35 @@
     }
   }
 
-  /* the Chinese faces are in their own sheet (scripts/fonts.mjs, 2026-12-10): an English page doesn't block on 480 KB
-     of them; the moment it shows another language (Chinese here, or one of site/locale.js's), the sheet is added */
+  /* the Chinese faces are in their own sheet (scripts/fonts.mjs, 2026-12-10): an English page doesn't block on them;
+     the moment it shows another language (Chinese here, or one of site/locale.js's), the sheet is added.
+     That sheet, /fonts/fonts-zh.css, is five faces that name the device's own fonts and nothing to download. The 496
+     downloadable slices are /fonts/fonts-zh-web.css (760 KB of rules), fetched only when one of the five finds no font
+     on this device: asked for by name, a face with nothing behind it fails, and that is the signal. It goes before
+     the small sheet, so the device's faces and the headline's own font stay the family's last and are the ones drawn. */
+  var ZH = '/fonts/fonts-zh.css', WEB = '/fonts/fonts-zh-web.css';
+  var FACES = ['400 16px "Noto Sans SC"', '500 16px "Noto Sans SC"', '600 16px "Noto Sans SC"', '400 16px "Noto Serif SC"', '500 16px "Noto Serif SC"'];
+  var sheet = function (href) { return document.querySelector('link[href^="' + href + '"]'); };
+  var asked = false;
+  function webFonts() {
+    if (sheet(WEB)) return;
+    var l = document.createElement("link"), ref = sheet(ZH); l.rel = "stylesheet"; l.href = WEB;
+    if (ref && ref.parentNode) ref.parentNode.insertBefore(l, ref); else (document.head || root).appendChild(l);
+  }
+  function deviceFonts() {
+    if (asked) return; asked = true;
+    if (!document.fonts || !document.fonts.load || typeof Promise === "undefined") return webFonts();
+    // 的, the commonest character: every Chinese font has it
+    Promise.all(FACES.map(function (f) { return document.fonts.load(f, "\u7684"); })).then(function (got) {
+      for (var i = 0; i < got.length; i++) if (!got[i] || !got[i].length) return webFonts();
+    }, webFonts);
+  }
   function zhFonts() {
-    if (/^en/i.test(root.lang || "en") || document.querySelector('link[href^="/fonts/fonts-zh.css"]')) return;
-    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/fonts/fonts-zh.css";
-    (document.head || root).appendChild(l);
+    if (/^en/i.test(root.lang || "en")) return;
+    var l = sheet(ZH);
+    if (!l) { l = document.createElement("link"); l.rel = "stylesheet"; l.href = ZH; (document.head || root).appendChild(l); }
+    if (sheet(WEB) || asked) return;
+    if (l.sheet) deviceFonts(); else if (l.addEventListener) { l.addEventListener("load", deviceFonts); l.addEventListener("error", webFonts); } else webFonts();
   }
   zhFonts();
   new MutationObserver(zhFonts).observe(root, { attributes: true, attributeFilter: ["lang"] });

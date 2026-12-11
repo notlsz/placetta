@@ -11,7 +11,7 @@ let fails = 0;
 const check = (name, ok, detail = "") => { if (ok) console.log(`ok   ${name}`); else { fails++; console.log(`FAIL ${name}${detail ? ": " + String(detail).slice(0, 300) : ""}`); } };
 const dir = mkdtempSync(join(tmpdir(), "minify-test-"));
 const SCRIPTS = ["landing.js", "landing.hant.js", "crew.js", "count-on.js", "hant.js", "locale.js", "nav.js", "legal.js", "stats.js", "ref.js"];
-const SHEETS = ["landing.css", "nav.css", "legal.css", "fonts/fonts.css", "fonts/fonts-zh.css"];
+const SHEETS = ["landing.css", "nav.css", "legal.css", "fonts/fonts.css", "fonts/fonts-zh.css", "fonts/fonts-zh-web.css"];
 const PAGES = ["customers.html", "index.html", "zh-hant.html", "help/index.html"];
 for (const f of [...SCRIPTS, ...SHEETS, ...PAGES]) { mkdirSync(join(dir, f, ".."), { recursive: true }); cpSync(join("site", f), join(dir, f)); }
 // folders the step must leave alone, a script that doesn't parse, and one already minified
@@ -28,7 +28,7 @@ for (const f of SHEETS) check(`${f}: no comments left, and smaller`, !/\/\*/.tes
 // every rule is still there: the same number of declaration blocks and of font faces
 const blocks = s => (s.replace(/\/\*[\s\S]*?\*\//g, "").match(/\{/g) || []).length;
 check("landing.css keeps every rule", blocks(out("landing.css")) === blocks(src("landing.css")), `${blocks(src("landing.css"))} blocks to ${blocks(out("landing.css"))}`);
-check("fonts-zh.css keeps every font face and the rule that holds Traditional pages to one form", (out("fonts/fonts-zh.css").match(/@font-face/g) || []).length === (src("fonts/fonts-zh.css").match(/@font-face/g) || []).length && /:lang\(zh-Hant\)\{font-feature-settings:"locl" 0\s?!important;?\}/.test(out("fonts/fonts-zh.css")) && /local\("?PingFangSC-Regular"?\)/.test(out("fonts/fonts-zh.css")));
+check("fonts-zh.css and fonts-zh-web.css keep every font face, and the rule that holds Traditional pages to one form", ["fonts/fonts-zh.css", "fonts/fonts-zh-web.css"].every(f => (out(f).match(/@font-face/g) || []).length === (src(f).match(/@font-face/g) || []).length) && (out("fonts/fonts-zh-web.css").match(/@font-face/g) || []).length > 400 && /:lang\(zh-Hant\)\{font-feature-settings:"locl" 0\s?!important;?\}/.test(out("fonts/fonts-zh.css")) && /local\("?PingFangSC-Regular"?\)/.test(out("fonts/fonts-zh.css")));
 for (const f of SCRIPTS) {
   const a = src(f), b = out(f);
   let parses = true; try { new Script(b); } catch { parses = false; }

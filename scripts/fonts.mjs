@@ -58,11 +58,18 @@ const LOCAL = {
     on its faces so a device font standing in for it sets the same line. For the family's own files they change nothing. */
 export const METRICS = { "Noto Sans SC": ["116%", "28.8%"], "Noto Serif SC": ["115.1%", "28.6%"] };
 const metrics = (rule, family) => rule.replace(/\s*\}\s*$/, `\n  ascent-override: ${METRICS[family][0]};\n  descent-override: ${METRICS[family][1]};\n  line-gap-override: 0%;\n}`);
+/** The names a weight takes from the device: its own, and for a Medium the device lacks, its Regular's. */
+const localNames = (family, w) => { const by = LOCAL[family]; if (!by?.[w]) throw new Error(`${family} ${w}: no local names (scripts/fonts.mjs LOCAL)`); return w === 500 ? [...by[500], ...by[400]] : by[w]; };
+/* The device's own font as a face of the family, one per weight, with no file behind it (docs/LESSONS.md, 2026-12-10,
+   "37 KB of font rules ahead of the first screen"). These five faces are all a Chinese page needs before it draws,
+   on a device that has the fonts: fonts-zh.css is them, the serif's stand-in, the headline font and the rule for
+   Traditional pages, 3 KB where it was 760. The 496 downloadable slices are fonts-zh-web.css, which site/hant.js adds
+   only when one of these faces finds no font on the device, and adds before this sheet, so these stay the family's
+   last faces and are the ones drawn where they load. */
+const localOnly = (family, w) => metrics(`/* ${family} ${w}: the device's own */\n@font-face {\n  font-family: '${family}';\n  font-style: normal;\n  font-display: swap;\n  font-weight: ${w};\n  src: ${localNames(family, w).map(n => `local('${n}')`).join(", ")};\n}`, family);
 function localFirst(rule, family) {
-  const w = +(/font-weight:\s*(\d+)/.exec(rule)?.[1] ?? 0), by = LOCAL[family];
-  if (!by?.[w]) throw new Error(`${family} ${w}: no local names (scripts/fonts.mjs LOCAL)`);
   // a Medium the device lacks takes its Regular; heavier weights download instead
-  const names = w === 500 ? [...by[500], ...by[400]] : by[w];
+  const names = localNames(family, +(/font-weight:\s*(\d+)/.exec(rule)?.[1] ?? 0));
   return metrics(rule.replace(/src:\s*url\(/, `src: ${names.map(n => `local('${n}')`).join(", ")}, url(`), family);
 }
 
@@ -101,7 +108,8 @@ export function build(root = "node_modules") {
   // the Chinese faces, about 96% of the faces: their own sheet, linked by the pages that open in Chinese and added by
   // site/hant.js when a page turns to another language, so an English page's render-blocking sheet is 17 KB, not 500
   // (docs/LESSONS.md, 2026-12-10)
-  const zh = [`/* Self-hosted Chinese fonts (npm run fonts): Noto Sans SC and Noto Serif SC in about 100 chunks each by character. */`, HANT_FORMS];
+  const zh = [`/* Chinese fonts (npm run fonts): the device's own Noto Sans SC and Noto Serif SC, or their twins, one face per weight. The downloadable chunks are in /fonts/fonts-zh-web.css, which site/hant.js adds when the device has none. */`, HANT_FORMS];
+  const zhWeb = [`/* Self-hosted Chinese fonts (npm run fonts): Noto Sans SC and Noto Serif SC in about 100 chunks each by character, for a device without them. */`];
   const licenses = new Map();
   for (const f of FAMILIES) {
     const faces = []; // { subset, text }, put in order below
@@ -137,12 +145,13 @@ export function build(root = "node_modules") {
     // a browser picks.
     const first = new Map(); faces.forEach((x, i) => { if (!first.has(x.subset)) first.set(x.subset, i); });
     faces.sort((a, b) => first.get(a.subset) - first.get(b.subset));
-    (f.zh ? zh : css).push(...faces.map(x => x.text));
+    (f.zh ? zhWeb : css).push(...faces.map(x => x.text));
+    if (f.zh) zh.push(...f.css.map(c => localOnly(f.name, +c.replace(".css", ""))));
   }
   css.push(...fallbackFaces(), ...interFallbackFaces());
   zh.push(serifStandIn());
   const hero = heroFace(); if (hero) zh.push(hero.text);
-  return { css: css.join("\n") + "\n", zhCss: zh.join("\n") + "\n", files, licenses };
+  return { css: css.join("\n") + "\n", zhCss: zh.join("\n") + "\n", zhWebCss: zhWeb.join("\n") + "\n", files, licenses };
 }
 
 /* Newsreader's stand-ins while it loads (docs/LESSONS.md, 2026-12-10). With font-display: swap a heading first draws in
@@ -204,8 +213,8 @@ function interFallbackFaces() {
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { css, zhCss, files, licenses } = build();
-  const want = new Map([[join(OUT, "fonts.css"), Buffer.from(css)], [join(OUT, "fonts-zh.css"), Buffer.from(zhCss)]]);
+  const { css, zhCss, zhWebCss, files, licenses } = build();
+  const want = new Map([[join(OUT, "fonts.css"), Buffer.from(css)], [join(OUT, "fonts-zh.css"), Buffer.from(zhCss)], [join(OUT, "fonts-zh-web.css"), Buffer.from(zhWebCss)]]);
   for (const [file, src] of files) want.set(join(FILES, file), readFileSync(src));
   for (const [name, text] of licenses) want.set(join(LIC, `${slug(name)}.txt`), Buffer.from(text));
   const have = dir => (existsSync(dir) ? readdirSync(dir).map(f => join(dir, f)) : []);
@@ -222,6 +231,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const f of stale) rmSync(f);
     for (const f of changed) writeFileSync(f, want.get(f));
     const bytes = [...files.keys()].reduce((n, f) => n + want.get(join(FILES, f)).length, 0);
-    console.log(`fonts: ${FAMILIES.length} families, ${files.size} woff2 files (${(bytes / 1048576).toFixed(1)} MB), fonts.css ${(css.length / 1024).toFixed(0)} KB, fonts-zh.css ${(zhCss.length / 1024).toFixed(0)} KB, ${changed.length} written, ${stale.length} removed`);
+    console.log(`fonts: ${FAMILIES.length} families, ${files.size} woff2 files (${(bytes / 1048576).toFixed(1)} MB), fonts.css ${(css.length / 1024).toFixed(0)} KB, fonts-zh.css ${(zhCss.length / 1024).toFixed(1)} KB, fonts-zh-web.css ${(zhWebCss.length / 1024).toFixed(0)} KB, ${changed.length} written, ${stale.length} removed`);
   }
 }
