@@ -12314,3 +12314,20 @@ and a sentence in English, Chinese or Spanish is no row, no line and no list sta
 **Rule.** A field another app lets anyone type (a name, a job title, a location) that becomes a label, a row or a line
 in Odelia's context is checked by the injection detector and held to the shape of what it names, not only to its
 alphabet.
+## 2026-12-11: "The Plumbers Arms" took a contractor's licence step
+
+**What happened.** A pub, bar, café or burger place named for a trade got that trade's licence step: "The Plumbers
+Arms", "Bricklayers Arms pub", "Electricians Bar", "Locksmith Tavern", "Handyman Burger", "Trucking Café", "Gold
+Buyers Bar". The trades read a trade's word anywhere in the line, and the 2026-12-11 pushes for contractors (handyman,
+stonemason, bricklayer, builders), carriers and gold buyers widened the words. The 2026-12-10 guard (FOOD_BEFORE)
+covered only a food word before the trade's word ("Burger Builders"), not after it.
+
+**Mistake.** A word that names a trade can be only a name, and the head noun at the end of a line says what the place
+is. A guard written for one word order doesn't cover the other.
+
+**Rules.**
+- A line that ends in a place to eat or drink (bar, pub, tavern, "Arms", café, coffee, diner, burger, pizza, brewery)
+  takes no trade's licence for the words before it (`EATS_LAST` in src/forms/trades.ts), unless the line names the
+  trade's clients ("Plumbing for bars", "Electrician who helps restaurants"), the place is run with the trade
+  ("Pharmacy & café"), or the trade is a hotel's or a gun range's own.
+- When a trade gains new words, test them as a name before an eating word and after one.

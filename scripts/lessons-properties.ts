@@ -5693,6 +5693,27 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   });
 }
 
+// 2026-12-11 "The Plumbers Arms": a pub, bar, café or burger place named for a trade got that trade's licence step
+// ("Bricklayers Arms pub", "Handyman Burger", "Trucking Café", "Gold Buyers Bar", "Locksmith Tavern"); a trade's firm
+// that serves bars, a bar's own security firm and a pharmacy with a café keep their trade.
+{
+  const PLACES = ["Houston, TX", "Los Angeles, CA", "New York, NY", "Chicago, IL"];
+  const EATERIES = ["The Plumbers Arms", "The Plumbers Arms pub", "Bricklayers Arms pub", "Bricklayers Tavern", "The Stonemason Pub", "Stonemason Brewing",
+    "Electricians Bar", "Roofers Pub", "Roofing Bar", "Locksmith Tavern", "The Locksmith Pub", "Handyman Burger", "Handyman's Pub", "Handyman Coffee",
+    "The Handyman Bar", "Trucking Café", "Trucking Pizza", "Freight Lines Cafe", "Gold Buyers Bar", "Gold Buyer coffee", "Patio Builders Bar",
+    "Fence Builders Café", "Shed Builders Coffee", "Garage Builders Pizza"];
+  forEvery("a pub, bar, café or burger place named for a trade takes none of its licence steps (The Plumbers Arms, Handyman Burger, Trucking Café)",
+    EATERIES.flatMap(w => PLACES.map(at => [w, at] as const)), ([w, at]) => {
+      const got = previewPlan(w, at, undefined, { today: "2026-12-11" }).apps.map(a => a.id).filter(i => i.startsWith("pv-g-trade-"));
+      return (!tradesOf(w).length && !got.length) || `${w} in ${at}: trades ${tradesOf(w).join("+")} steps ${got.join(",")}`;
+    });
+  forEvery("a trade's firm that names a bar or café as its client or beside its own trade keeps its trade (Plumbing for bars, Bar security, Pharmacy & café)",
+    [["Plumbing for bars", "contractor"], ["Electrician for restaurants", "contractor"], ["Restaurant plumber", "contractor"], ["Bar plumbing", "contractor"],
+      ["Coffee shop electrician", "contractor"], ["Bar security", "security"], ["Pub security company", "security"], ["Restaurant insurance", "insurance"],
+      ["Pharmacy & café", "pharmacy"], ["Smith Trucking", "motorCarrier"], ["Taxi company", "forHire"], ["Antique store", "secondhand"], ["Handyman", "contractor"]] as const,
+    ([w, k]) => tradesOf(w).includes(k) || `${w}: trades ${tradesOf(w).join("+") || "none"}`);
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
