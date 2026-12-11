@@ -284,6 +284,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-11, the fixing task (08:48 UTC): CI on main was red at the start (80a5386ec, `test:count-on`, "375 zh: the
+  seam is on the name's baseline: 350.203125 vs 348") and had been for six pushes; this run traced it to the same
+  cause the 04:48 run's session was already fixing (the Customers hero measured before the Chinese serif's slices
+  arrived on a device with no Chinese font) and dropped its own copy of the fix when d90146645 landed first. CI on
+  d90146645 is green and both deploys ran, so the six held commits are live. "Nightly flow walk failing" is still open
+  from the walk of 00:41 UTC on 8303a51fe (fixed at 80a5386ec); GitHub's next walk closes it. No watch issue open; the
+  sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met). 2 of 12 schedules late: the
+  watch 8.8 h, the log export 8.9 h (the watch's two checks ran here). Every suite passed on main: sectors, agent
+  (3,616), lessons (693 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, leads, 872
+  deno tests, the type check. The proof re-read: 2,506 sources, 2,368 found with curl today, 46 by WebFetch and 12 in
+  a browser on their listed days, 80 not readable today and carried on their last-seen day (14 newly: Florida's
+  FDACS pages, Poland's five, Germany's EORI page, Louisiana's pesticide page, Wyoming's workforce page, New
+  Zealand's adviser page; 7 read again: Berlin's accident insurance page, last seen 2026-12-03, Oregon's two,
+  Zapopan's two, Vermont's two), one behind a not-found page (Texas's stormwater page, still); none lost, none set
+  back. Nothing widened: the 04:48 run widened today.
 - 2026-12-11, the fixing task, after its push (08:50 UTC): CI failed on 80a5386ec at `test:count-on`, "375 zh: the seam
   is on the name's baseline: 350.203125 vs 348", as it had on every run that reached that step since 05:13 UTC (five
   other pushes; the deploys held). Cause: since the Chinese fonts were split in two (afb5edf62) the Customers hero
