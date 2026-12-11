@@ -5542,6 +5542,40 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     ([id, d, r, n]) => rerouteToGlove(d, r, n) || `${id}: fallback ${r} with ${n} problems went to the owner`);
 }
 
+// 2026-12-11 (bug hunt): 70d38a77d read a Spanish trade word at the start of a line as the firm's trade, and on a café,
+// a taquería or a bar named with one ("Techos Bar & Grill", "Viajes Café", "Seguros Tacos", "Préstamos Café", "Impuestos
+// Bar") it added a contractor's, travel agency's, insurance agent's, lender's or tax preparer's licence step. And a
+// Mexican eatery named for what it serves first ("Mariscos Jalisco", "Cocina Mexicana Lupita", "Fonda Doña María",
+// "Carnitas Uruapan", "Pollos Asados García") started no account and got no food permit, where its twin got both.
+{
+  const appsOf = (w: string, at: string) => previewPlan(w, at).apps.map(a => a.official ?? a.id).sort().join(",");
+  const CAFES: [string, string][] = [["Techos Bar & Grill", "Bar & Grill"], ["Viajes Café", "Café"], ["Seguros Tacos", "Tacos"],
+    ["Préstamos Café", "Café"], ["Impuestos Bar", "Bar"], ["Óptica Burger", "Burger"], ["Construcciones Taquería", "Taquería"],
+    ["Cercas Panadería", "Panadería"], ["Soldadura Café", "Café"], ["Electricidad Bar", "Bar"], ["Pintores Pizzería", "Pizzería"],
+    ["Techos Restaurante", "Restaurante"]];
+  const cafeCases = CAFES.flatMap(([w, twin]) => ["Houston, TX", "Los Angeles, CA", "Chicago, IL"].map(at => [w, twin, at] as [string, string, string]));
+  forEvery("Spanish names: a café, taquería, bar or bakery named with a Spanish trade word first (Techos Bar & Grill, Viajes Café, Seguros Tacos, Préstamos Café, Impuestos Bar) reads no licensed trade and plans as the place it is in Houston, Los Angeles and Chicago", cafeCases, ([w, twin, at]) => {
+    const t = tradesOf(w), A = appsOf(w, at).split(","), B = appsOf(twin, at).split(",");
+    const wrong = [t.length && `trades ${t.join("+")}`, A.join() !== B.join() && `steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`].filter(Boolean);
+    return !wrong.length || `${w} en ${at}: ${wrong.join("; ")}`;
+  });
+  const FIRMS = ["Seguros García", "Seguros para restaurantes García", "Remodelaciones Cocinas y Baños García", "Carpintería Cocinas Integrales García", "Techos García", "Viajes García", "Electricidad García"];
+  forEvery("Spanish names: a firm named for its trade first keeps its trade though the line names a kitchen it builds or the restaurants it serves (Seguros para restaurantes García, Remodelaciones Cocinas y Baños García)", FIRMS,
+    w => tradesOf(w).length > 0 || `${w}: no trade`);
+  const EATERIES: [string, string][] = [["Mariscos Jalisco", "Seafood restaurant"], ["Mariscos El Pariente", "Seafood restaurant"], ["Cocina Mexicana Lupita", "Mexican restaurant"],
+    ["Fonda Doña María", "Mexican restaurant"], ["Carnitas Uruapan", "Mexican restaurant"], ["Pollos Asados García", "Chicken restaurant"], ["Cocina García", "Restaurant"]];
+  const eatCases = EATERIES.flatMap(([w, twin]) => ["Houston, TX", "Los Angeles, CA", "Chicago, IL"].map(at => [w, twin, at] as [string, string, string]));
+  forEvery("Spanish names: a Mexican eatery named for what it serves first (Mariscos Jalisco, Cocina Mexicana Lupita, Fonda Doña María, Carnitas Uruapan, Pollos Asados García) starts an account and plans every step as its English twin in Houston, Los Angeles and Chicago", eatCases, ([w, twin, at]) => {
+    const A = appsOf(w, at).split(","), B = appsOf(twin, at).split(",");
+    const wrong = [!readStart(`${w} en ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      A.join() !== B.join() && `steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`].filter(Boolean);
+    return !wrong.length || `${w} en ${at}: ${wrong.join("; ")}`;
+  });
+  const NOT_EATERIES = ["Distribuidora de mariscos", "Mariscos congelados al mayoreo", "Cocina integral García", "Cocina y Baños García", "Cocinas Integrales López"];
+  forEvery("Spanish names: a seafood wholesaler, or a kitchen a firm builds (Distribuidora de mariscos, Mariscos congelados al mayoreo, Cocina integral García, Cocina y Baños García), is no restaurant", NOT_EATERIES,
+    w => kindOf(w).key !== "restaurant" || `${w}: kind restaurant`);
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

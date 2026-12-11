@@ -11786,3 +11786,24 @@ the same licence steps) and "a contractor named for the kitchen or bath it works
 **Rule.** When a pattern reads "anything, then a keyword" as one kind of business, try the other kinds' own words in
 the "anything" slot: what a place sells or serves names it before a trade's word does. Clients a firm serves
 (a bar, a café, a bakery) are read elsewhere (startsWithClient), so keep the two lists apart.
+## 2026-12-11: a Spanish trade word read first named a café's own name, and a Mexican eatery named first started nothing
+
+**What happened.** 70d38a77d read a Spanish trade word at the start of a line as the firm's trade ("Seguros García",
+"Techos López"). On a place to eat named with one, it added a licence step the place doesn't need: "Techos Bar & Grill"
+a contractor's, "Viajes Café" a travel agency's, "Seguros Tacos" an insurance agent's, "Préstamos Café" a lender's,
+"Impuestos Bar" a tax preparer's. And the same reading, done for firms, was never done for eateries: "Mariscos Jalisco",
+"Mariscos El Pariente", "Cocina Mexicana Lupita", "Fonda Doña María", "Carnitas Uruapan" and "Pollos Asados García"
+started no account and got no food permit, where "Seafood restaurant" and "Taquería García" got both.
+
+**Why.** The same mistake as the 2026-12-10 "Burger Builders" fix, in another language: a word read at a fixed place on
+the line (here its start) was taken as what the business is, without reading the rest of the line for a stronger
+signal. And a reader widened for one family of names (firms) left its twin family (eateries) behind.
+
+**The guards.** `test:lessons` "Spanish names: a café, taquería, bar or bakery named with a Spanish trade word first",
+"a firm named for its trade first keeps its trade", "a Mexican eatery named for what it serves first" and "a seafood
+wholesaler, or a kitchen a firm builds, is no restaurant". In code: EATS in `src/forms/trades.ts` (a line that names a
+place to eat or drink reads the Spanish first-word trades one space in), ES_EATS_FIRST in `src/forms/registry.ts`.
+
+**Rule.** When a word is read by its place on the line (first, last), check the rest of the line for what the place
+plainly is before taking the word as the business; and when a reader learns a new shape of name for one family of
+businesses, try the same shape on the families beside it.

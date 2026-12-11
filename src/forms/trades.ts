@@ -66,6 +66,14 @@ const ABROAD: Partial<Record<TradeKey, RegExp>> = {
 /** A line read for matching: lower case, accents off, Traditional Chinese folded to Simplified. Never shown. */
 const fold = (w: string) => simp(w.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
 
+/** A place to eat or drink named on the line, in English and Spanish with accents off ("Techos Bar & Grill", "Viajes
+ *  Café", "Seguros Tacos", "Grúas Mariscos", "Concreto Cocina"), and not the eateries a firm works for ("Seguros para
+ *  restaurantes", "Remodelaciones de restaurantes") or a kitchen it builds ("Remodelaciones Cocinas y Baños", "Cocinas
+ *  integrales", "Kitchen & Bath"). Until 2026-12-11 a Spanish trade word at the start of such a line (70d38a77d) gave the
+ *  café a contractor's, travel agency's, insurance agent's, lender's or tax preparer's licence step, and "Concreto
+ *  Cocina" or "Grúas Mariscos" lost every food permit. */
+const EATS = /(?<!\b(?:para|de|del|de los|de las|for|to|a|y equipo de|equipo para)\s)\b(?:restaurant(?:e|es)?s?|cafes?|cafeterias?|coffee|taquerias?|tacos|mariscos|antojitos|pupuserias?|panaderias?|pastelerias?|paleterias?|neverias?|heladerias?|birrierias?|pizzerias?|pizzas?|burgers?|hamburguesas|grill|bar|bares|cantinas?|bistros?|food trucks?|bakery|bakeries|loncherias?|fondas?|comedor|tortas|tamales|raspados|jugos|juguerias?|cevicherias?|churros|sushi|bbq|barbacoa|carnitas|diner|deli|eatery|cocina(?! (?:y banos?|integral(?:es)?))|kitchen(?! (?:&|and|y) bath| cabinets?| remodel))\b/;
+
 /** The licensed trades a business line names, in any of the languages above (ABROAD) and in Traditional Chinese. */
 export function tradesOf(what: string): TradeKey[] {
   const raw = (what || "").trim();
@@ -83,7 +91,10 @@ export function tradesOf(what: string): TradeKey[] {
   // a client ("Smith Insurance", "Bay Area Staffing"), or after the business it serves where servedOut reads the line
   // so ("Restaurant electrical", "Hotel security"; not "Restaurant construction", the client's own work: namedTrades)
   const byNames = namedTrades(raw), byName = (t: (typeof TRADES)[number]) => byNames.includes(t.key);
-  const names = (t: (typeof TRADES)[number]) => t.re.test(w) || t.re.test(f) || !!ABROAD[t.key]?.test(f) || !!ABROAD[t.key]?.test(lower) || byName(t);
+  // the Spanish trade words read at the start of the line ("Seguros García", "Techos López") name a café's or a taquería's
+  // own name when the line names a place to eat or drink (EATS): read them there one space in, where ^ no longer holds
+  const eats = EATS.test(lower), af = eats ? ` ${f}` : f, al = eats ? ` ${lower}` : lower;
+  const names = (t: (typeof TRADES)[number]) => t.re.test(w) || t.re.test(f) || !!ABROAD[t.key]?.test(af) || !!ABROAD[t.key]?.test(al) || byName(t);
   // a trade's own not reads the whole line, the words servedOut took off included: "Jewelry appraisal" is no real estate
   // appraiser, "Payroll tax services" no tax preparer, though "jewelry" and "payroll" name whom a firm serves
   // (but not the business a trade names first as its client: the "store" in "Liquor store plumber" names no plumbing
