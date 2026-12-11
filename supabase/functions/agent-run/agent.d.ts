@@ -215,6 +215,9 @@ export declare function fromWatch(workspaceId: string, runId: string, said: stri
 /** The instant lane (src/instantLane.ts): the library's own answer to a lookup question, or the workspace's own
  *  standing ("what's left", "when do we open") when ws is given, or null for the model. */
 export declare function instantLane(text: string, o?: { home?: string; today?: string; files?: number; ws?: unknown }): { text: { en: string; zh: string }; sources: unknown[]; forms: string[]; kind: "about" | "lookup" | "status" } | null;
+/** A seller's fill-in-the-blank template (src/sellerTemplates.ts): the reply to a request for one or to a filled copy,
+ *  written in code, or null for the model. */
+export declare function templateLane(text: string, facts?: unknown[], today?: string): { text: { en: string; zh: string }; texts: { en: string; zh: string }[]; sources: unknown[] } | null;
 /** New hires with nobody asking (src/staffRoster.ts): the lists the weekly team read may fill, and the read onto them. */
 export declare function teamLists(w: Workspace): string[];
 export declare function teamOnto(w: Workspace, read: { source: string; people: { id: string; name: string; email?: string; jobs?: string[] }[]; books?: { name: string; email?: string; hired?: string }[] }): { ws: Workspace; changes: { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };

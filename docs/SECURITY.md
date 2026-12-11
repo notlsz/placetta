@@ -14,7 +14,7 @@ bug bounty in [BUG-BOUNTY.md](BUG-BOUNTY.md). A change to `src/security/`, `supa
 Server-only modules hold Odelia's instructions, her tool definitions, the filing playbooks and the server's run loop:
 
 - `src/live.ts` (the system prompt `rules()`, `makeTools()`), `src/harness.ts`, `src/serverRun.ts`, `src/held.ts`, `src/nextPath.ts`
-- `src/filingPlaybooks/`, `src/server/`, `src/localAgent.ts`
+- `src/filingPlaybooks/`, `src/sellerTemplates.ts`, `src/server/`, `src/localAgent.ts`
 - everything in `supabase/functions/` except the shared parsers listed in `vite.config.ts`
 
 They are bundled into the server (`npm run build:agent` → `agent-run`, the monitor, the MCP server). The app may import

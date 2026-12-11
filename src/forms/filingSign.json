@@ -172,6 +172,7 @@
 "id-np-form": {"s":"typed","f":"esign","p":"portal","site":"sosbiz.idaho.gov","src":"https://sos.idaho.gov/business-forms/","chk":"2026-12-04"},
 "id-pc-form": {"s":"typed","f":"esign","p":"portal","site":"sosbiz.idaho.gov","src":"https://sos.idaho.gov/business-forms/","chk":"2026-12-04"},
 "id-pesticide-reg": {"s":"typed","f":"esign","p":"portal","site":"pestreg.isda.idaho.gov","src":"https://pestreg.isda.idaho.gov/Start/Faq","chk":"2026-10-28"},
+"il-food-handler": {"s":"none","f":"none","p":"in_person","owner":true,"src":"https://dph.illinois.gov/topics-services/food-safety/food-handler-training/food-handler-faq.html","chk":"2026-12-11"},
 "il-ides": {"s":"typed","f":"esign","p":"none","site":"mytax.illinois.gov","src":"https://ides.illinois.gov/employer-resources/tax-employer-information.html","chk":"2026-10-18"},
 "il-idph-food": {"s":"wet","f":"wet","p":"with_filing","src":"https://dph.illinois.gov/topics-services/food-safety/manufactured-food.html","chk":"2026-10-28"},
 "il-tax": {"s":"typed","f":"esign","p":"none","site":"mytax.illinois.gov","open":true,"src":"https://tax.illinois.gov/businesses/registration.html","chk":"2026-10-18"},
