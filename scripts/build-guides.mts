@@ -19,7 +19,7 @@ import { B } from "../src/bi.ts";
 import { ANSWERS } from "./guides-answers.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, websiteLd } from "./seo/config.mjs";
-import { hantAlternates, hantPath } from "./hant.mjs";
+import { hantAlternates, hantData, hantPath } from "./hant.mjs";
 
 // The day the pages are written for. `npm run guides` uses today, and that is the run to commit (it re-dates the pages
 // that changed in scripts/guides-dates.json). The deploy and CI build the pages too (site/guides isn't committed), and
@@ -983,15 +983,20 @@ for (const p of placesUsed) {
   const gs = guides.filter(g => g.place === p), table: OfficialForm[] = [];
   const at = (f: OfficialForm) => { let i = table.indexOf(f); if (i < 0) i = table.push(f) - 1; return i; };
   const kinds = Object.fromEntries(gs.map(g => [g.biz.slug, { a: [guideAnswer(g, "en"), guideAnswer(g, "zh")], f: g.forms.map(at), k: agencyNames(g.forms, "en").length, c: planCost(g.forms, "en"), u: [guidePath(g, "en"), guidePath(g, "zh")] }]));
-  writeFileSync(`site/guides/plan/${p.slug}.json`, JSON.stringify({ n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial,
-    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh")]), g: kinds }));
+  const planJson = JSON.stringify({ n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial,
+    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh")]), g: kinds });
+  writeFileSync(`site/guides/plan/${p.slug}.json`, planJson);
+  // the same file for /zh-hant, which converts nothing while it loads (site/hant.js; docs/LESSONS.md, 2026-12-10)
+  writeFileSync(`site/guides/plan/${p.slug}.hant.json`, hantData(planJson));
 }
 // ready plans the landing page offers by name: the first of each pair that exists
 const PLAN_READY: [string, string][] = [["los-angeles", "milk-tea-shop"], ["new-york-city", "restaurant"], ["houston", "hot-pot-restaurant"], ["san-francisco", "tech-office"], ["los-angeles", "furniture-showroom"], ["new-york-city", "nail-salon"], ["houston", "warehouse-3pl"], ["seattle", "coffee-shop"]];
-writeFileSync("site/guides/plan/index.json", JSON.stringify({ d: TODAY,
+const planIndex = JSON.stringify({ d: TODAY,
   cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh]),
   kinds: BUSINESSES.map(b => [b.slug, b.name.en, b.name.zh, b.sector]),
-  ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) }));
+  ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) });
+writeFileSync("site/guides/plan/index.json", planIndex);
+writeFileSync("site/guides/plan/index.hant.json", hantData(planIndex));
 
 const indexed = (g: Guide) => !dupGuide.has(g);
 // dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed

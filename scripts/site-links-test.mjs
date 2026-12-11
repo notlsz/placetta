@@ -40,7 +40,7 @@ const ok = what => console.log(`ok   ${what}`);
 
 /* ------------------------------------------------------------ site/, served as vercel.json routes it */
 const cfg = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain", ".xml": "application/xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".woff2": "font/woff2", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain", ".xml": "application/xml" };
 const fileAt = p => { const f = join(SITE, p); if (!f.startsWith(SITE)) return null; if (existsSync(f) && statSync(f).isFile()) return f; const i = join(f, "index.html"); return existsSync(i) ? i : null; };
 const patternOf = src => new RegExp("^" + src.replace(/\//g, "\\/").replace(/:([a-zA-Z]+)(\([^)]*\))?([+*])?/g, (m, n, rx, q) => rx ? rx : q === "+" ? "(.+)" : q === "*" ? "(.*)" : "([^/]+)") + "\\/?$");
 /** The file a path is served from: the file itself, its folder's index.html, or a rewrite's destination. */
@@ -89,10 +89,14 @@ ok(`${storyLinks.size} links to customer stories have a page`);
    /fonts/. A machine that has Inter installed (this repo's cloud sessions do) drew in Inter from the first frame, so
    steps 8 and 8b passed there and failed on CI, where every line moved when Inter arrived (docs/LESSONS.md, 2026-12-10). */
 const SHIPPED = [...new Set(["fonts.css", "fonts-zh.css"].flatMap(f => [...readFileSync(join(ROOT, "site/fonts", f), "utf8").matchAll(/@font-face\s*\{([^}]*)\}/g)]).filter(m => /url\(/.test(m[1])).map(m => /font-family:\s*'([^']+)'/.exec(m[1])?.[1]).filter(Boolean))];
+// and the device twins the Chinese faces name first (scripts/fonts.mjs LOCAL): Noto Sans and Serif CJK, which this repo's
+// cloud sessions have and CI doesn't. Hidden, a Chinese page here draws as it does there: the sans in WenQuanYi under
+// Noto's metrics, the serif from /fonts/ (docs/LESSONS.md, 2026-12-10, "/zh waited for 2 MB of fonts")
+const TWINS = ["Sans", "Serif", "Sans Mono"].flatMap(k => ["SC", "TC", "HK", "JP", "KR"].map(r => `Noto ${k} CJK ${r}`));
 const fontEnv = () => {
   if (process.platform !== "linux") return {};
   const dir = mkdtempSync(join(tmpdir(), "site-links-fonts-")), base = process.env.FONTCONFIG_FILE || "/etc/fonts/fonts.conf";
-  writeFileSync(join(dir, "fonts.conf"), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n<include ignore_missing="yes">${base}</include>\n<cachedir>${join(dir, "cache")}</cachedir>\n<selectfont><rejectfont>\n${SHIPPED.map(f => `<pattern><patelt name="family"><string>${f}</string></patelt></pattern>`).join("\n")}\n</rejectfont></selectfont>\n</fontconfig>\n`);
+  writeFileSync(join(dir, "fonts.conf"), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n<include ignore_missing="yes">${base}</include>\n<cachedir>${join(dir, "cache")}</cachedir>\n<selectfont><rejectfont>\n${[...SHIPPED, ...TWINS].map(f => `<pattern><patelt name="family"><string>${f}</string></patelt></pattern>`).join("\n")}\n</rejectfont></selectfont>\n</fontconfig>\n`);
   return { FONTCONFIG_FILE: join(dir, "fonts.conf") };
 };
 // and text laid out as browsers lay it out: the headless shell CI runs (Chromium 141, the filer's Playwright 1.56) hints
@@ -408,8 +412,91 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     if (cls >= 0.0005) bad.push(`${path} at ${w}px with Newsreader and Inter late: ${cls.toFixed(4)}`);
     await ctx.close();
   }
+  // the Chinese landings, as they load and with every font file 600ms late: the sans is the device's own under Noto's
+  // metrics, and the headline's line is set by its stand-in until its 4 KB font arrives (scripts/fonts.mjs
+  // SERIF_STAND_IN; both hold a space, which is what makes a face the one a line is set by)
+  for (const late of [0, 600]) for (const [w, path] of [[375, "/zh"], [768, "/zh"], [1280, "/zh"], [375, "/zh-hant"], [1280, "/zh-hant"]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
+    const p = await ctx.newPage();
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    if (late) await p.route(/\.woff2/, async (r) => { await new Promise((x) => setTimeout(x, late)); await r.continue(); });
+    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.goto(BASE + path, { waitUntil: "load" });
+    await p.waitForTimeout(3500);
+    const cls = await p.evaluate(() => window.__ls);
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px${late ? " with every font late" : ""}: ${cls.toFixed(4)}`);
+    await ctx.close();
+  }
   if (bad.length) fail("a page moves while it loads", bad.join(", "));
-  else ok("Customers, More, About, Terms, a customer story and a news story hold still while they load (0.000), the landing and five pages also with Newsreader and Inter late, and every 简 / 繁 switch is in the page");
+  else ok("Customers, More, About, Terms, a customer story and a news story hold still while they load (0.000), the landing and five pages also with Newsreader and Inter late, /zh and /zh-hant also with every font late, and every 简 / 繁 switch is in the page");
+}
+
+/* ------------------------------------------------------------ 8c. a page published in Traditional says what its Simplified twin says, once
+   docs/LESSONS.md, 2026-12-10: /zh-hant arrived in Traditional, its script wrote its Simplified words over it, and
+   hant.js fetched a 1 MB dictionary to convert them back; on the Traditional guides, which had no Simplified left, that
+   second conversion turned 佛羅里達州 into 佛羅裡達州 a moment after the page drew. A pinned page converts nothing now: its
+   scripts and data are Traditional (landing.hant.js, crew.hant.js, guides.hant.js, plan/*.hant.json). */
+if (existsSync(join(SITE, "guides/plan/index.hant.json"))) {
+  const { toHant } = await import("./hant.mjs");
+  const bad = [];
+  // what is skipped: the script switch and the language picker (each names languages in their own script), and the
+  // demo's moving parts, which are at a different moment on any two loads (CI read "已批准 7/8" on one page and
+  // "已批准 6/8" on the other and failed, 2026-12-10): each row's status and the count. Pages are opened with reduced
+  // motion, where the demo stands still, and numbers are compared as "#".
+  const texts = () => { const out = [], skip = "[data-no-hant],.pl-locale,.sp-sx,#appCount"; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { if (/SCRIPT|STYLE|NOSCRIPT/.test(n.parentNode.nodeName)) continue; if (/[一-鿿]/.test(n.nodeValue) && !n.parentElement.closest(skip)) out.push(n.nodeValue.trim()); }
+    for (const el of document.querySelectorAll("[placeholder],[title],[aria-label],[alt],[data-tip]")) for (const a of ["placeholder", "title", "aria-label", "alt", "data-tip"]) { const v = el.getAttribute(a); if (v && /[一-鿿]/.test(v) && !el.closest(skip)) out.push(`@${a} ${v}`); }
+    return out; };
+  const open = async (path, w) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 }, reducedMotion: "reduce" }), p = await ctx.newPage(), seen = { dict: 0 };
+    p.on("request", r => { if (/opencc/.test(r.url())) seen.dict++; });
+    await p.route("**/api/**", r => r.abort());
+    await p.goto(BASE + path, { waitUntil: "load" });
+    return { ctx, p, seen };
+  };
+  const whole = async (path, w) => {
+    const { ctx, p, seen } = await open(path, w);
+    await p.waitForTimeout(800);
+    const h = await p.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < h; y += 700) { await p.mouse.wheel(0, 700); await p.waitForTimeout(120); }
+    await p.waitForTimeout(800);
+    const out = { t: (await p.evaluate(texts)).map(t => t.replace(/\d+/g, "#")), title: await p.title(), lang: await p.evaluate(() => document.documentElement.lang), dict: seen.dict };
+    await ctx.close(); return out;
+  };
+  for (const w of [375, 1280]) {
+    const zh = await whole("/zh", w), hant = await whole("/zh-hant", w), want = new Set(zh.t.map(toHant)), have = new Set(hant.t);
+    const extra = hant.t.filter(t => !want.has(t)), missing = [...want].filter(t => !have.has(t));
+    if (zh.t.length < 300) bad.push(`/zh at ${w}px: only ${zh.t.length} pieces of Chinese text read`);
+    if (extra.length || missing.length) bad.push(`/zh-hant at ${w}px differs from /zh converted once: ${[...extra.slice(0, 3).map(t => `has "${t.slice(0, 40)}"`), ...missing.slice(0, 3).map(t => `lacks "${t.slice(0, 40)}"`)].join("; ")}`);
+    if (hant.dict) bad.push(`/zh-hant at ${w}px fetched the dictionary while it loaded`);
+    if (hant.lang !== "zh-Hant" || hant.title !== toHant(zh.title)) bad.push(`/zh-hant at ${w}px: lang ${hant.lang}, title "${hant.title}"`);
+  }
+  // a Traditional guide stays as it was served: nothing on it is converted again
+  if (existsSync(join(SITE, "guides/zh-hant/miami/restaurant.html"))) {
+    const { ctx, p, seen } = await open("/guides/zh-hant/miami/restaurant.html", 375);
+    await p.mouse.wheel(0, 900); await p.waitForTimeout(1500);
+    const n = await p.evaluate(() => { const t = document.body.textContent; return { right: (t.match(/佛羅里達/g) || []).length, wrong: (t.match(/佛羅裡達|鄰裡/g) || []).length }; });
+    const served = (readFileSync(join(SITE, "guides/zh-hant/miami/restaurant.html"), "utf8").replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "").match(/佛羅里達/g) || []).length;
+    if (n.wrong || n.right < 10 || seen.dict) bad.push(`the Traditional Miami guide: 佛羅里達 ${n.right} times on screen (${served} in the file), 佛羅裡達 or 鄰裡 ${n.wrong}, dictionary fetched ${seen.dict}`);
+    await ctx.close();
+  } else bad.push("no Traditional guides to read (npm run guides:build)");
+  // and a city typed in Simplified on the Traditional page still opens its plan: the dictionary comes when the box is entered
+  {
+    const { ctx, p, seen } = await open("/zh-hant", 1280);
+    await p.locator("#st-hero").click();
+    await p.waitForFunction(() => !!window.OpenCC, null, { timeout: 15000 }).catch(() => {});
+    await p.locator("#st-hero").fill("在纽约市开餐厅");
+    await p.locator("#st-hero").press("Enter");
+    const shown = await p.waitForFunction(() => { const a = document.getElementById("mnApp"); return a && !a.hidden && document.getElementById("mnTitle").textContent; }, null, { timeout: 8000 }).then(h => h.jsonValue()).catch(() => "");
+    const body = await p.evaluate(() => document.getElementById("mnBody")?.textContent ?? "");
+    if (!seen.dict) bad.push("/zh-hant: entering the city box didn't fetch the dictionary");
+    // the reader's own words are shown back as typed; everything the page says around them is Traditional
+    const said = (shown + body).split("在纽约市开餐厅").join(""), simp = said.match(/[开门厅许证业办请续营册记录执费规纽约]/g);
+    if (!/紐約州/.test(said) || simp) bad.push(`/zh-hant: 在纽约市开餐厅 typed in Simplified opened "${String(shown).slice(0, 40)}"${simp ? `, with ${simp.join("")} in Simplified` : ""}`);
+    await ctx.close();
+  }
+  if (bad.length) fail("a page published in Traditional", bad.join(", "));
+  else ok("/zh-hant says what /zh says, converted once, with no dictionary while it loads; a Traditional guide keeps 佛羅里達; a city typed in Simplified still opens its plan");
 }
 
 await browser.close();

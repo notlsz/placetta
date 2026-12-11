@@ -5,7 +5,8 @@
    简), and while the page is in Chinese with 繁 chosen it converts every text node and label, including whatever the page
    draws later (a MutationObserver). It never touches what people type (inputs, text areas, editable text).
    The choice is kept in localStorage "placetta-zh-script" ("hant" or "hans"); the language itself stays "zh", so every
-   page's own Chinese logic is unchanged. The dictionary (vendor/opencc-cn2t.js, about 1 MB) loads only when it's needed.
+   page's own Chinese logic is unchanged. The dictionary (vendor/opencc-cn2t.js, about 1 MB) loads only when it's needed:
+   when the reader chose 繁 on a Simplified page. A page published in Traditional never converts itself (see apply()).
    The app (src/i18n/hant.ts) does the same, from the same file. */
 (function () {
   "use strict";
@@ -115,8 +116,16 @@
     // the page sets lang="zh-CN"; with 繁 on it reads zh-Hant, so screen readers, fonts and search read it right
     if (read() && isZh() && root.lang !== "zh-Hant") root.lang = "zh-Hant";
   }
+  var warn = function (e) { console.warn(e && e.message); };
+  /* A page published in Traditional (PINNED) converts nothing: the page, its scripts and the data it reads are
+     Traditional already (scripts/hant.mjs hantPage, hantScript, hantData). Until 2026-12-10 it fetched the dictionary
+     (370 KB on the wire) and converted the whole page a second time. A second pass is not harmless: the dictionary
+     reads 里 as the Simplified of 裡, so 佛羅里達州 (Florida) became 佛羅裡達州 and 鄰里 became 鄰裡 on every Traditional
+     guide a moment after it drew (docs/LESSONS.md, 2026-12-10). Convert once, where the text is known to be
+     Simplified: here, only on a Simplified page whose reader chose 繁. A pinned page that reads typed Chinese asks
+     for the dictionary itself (load(), then to(); the landing's city box). */
   function apply() {
-    if (read() && isZh()) { langAttr(); load().then(start, function (e) { console.warn(e && e.message); }); }
+    if (read() && isZh()) { langAttr(); if (!PINNED) load().then(start, warn); }
     else stop();
     mark();
   }
@@ -199,7 +208,8 @@
   zhFonts();
   new MutationObserver(zhFonts).observe(root, { attributes: true, attributeFilter: ["lang"] });
 
-  window.PlacettaHant = { on: read, set: function (on) { write(on); apply(); }, apply: apply, load: load, after: after };
+  // to(): a string in Traditional once the dictionary is here, unchanged before (the landing reads typed city names with it)
+  window.PlacettaHant = { on: read, set: function (on) { write(on); apply(); }, apply: apply, load: load, after: after, to: function (s) { return conv ? conv(s) : s; } };
   // the page switches language by changing <html lang>; follow it (and add switches drawn later, like the app's)
   new MutationObserver(function () { apply(); }).observe(root, { attributes: true, attributeFilter: ["lang"] });
   var ready = function () {

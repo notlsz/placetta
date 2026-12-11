@@ -30,6 +30,70 @@ const KEEP = subset => subset === "latin" || subset === "latin-ext" || /^\[\d+\]
 const OUT = "site/fonts", FILES = join(OUT, "files"), LIC = join(OUT, "LICENSES");
 const CHECK = process.argv.includes("--check");
 
+/* A Chinese face is taken from the device when the device has one (docs/LESSONS.md, 2026-12-10). Noto Sans SC and
+   Noto Serif SC are the web builds of Noto Sans CJK SC and Noto Serif CJK SC (Adobe's Source Han Sans and Serif), which
+   Android, most Linux desktops and newer Windows machines already carry: the same design, so nothing changes. /zh on
+   a phone downloaded 60 font files (2 MB) and re-laid the page out as each arrived (10.7 seconds of layout on a slow
+   phone, Lighthouse 27); /zh-hant 182 files (5.6 MB). local() names come first in each face's src, by weight; a device
+   without them downloads the chunk as before.
+   The sans also takes the system's own Chinese sans, as nearly every Chinese site does: PingFang SC on Apple devices,
+   Microsoft YaHei on Windows, WenQuanYi or Droid Sans Fallback on a Linux without Noto. Their Chinese characters are
+   one em wide like Noto's, and each face carries Noto's own ascent and descent (METRICS), so a line is the same height
+   whichever font draws it. The serif takes only its own design (Noto or Source Han): a heading in Songti or SimSun next
+   to a headline in Noto Serif would be two typefaces.
+   A missing Medium takes the device's Regular (a shade lighter, not a download); a missing SemiBold or Bold downloads,
+   so bold stays bold. */
+const LOCAL = {
+  "Noto Sans SC": {
+    400: ["Noto Sans CJK SC Regular", "NotoSansCJKsc-Regular", "Noto Sans CJK SC", "Noto Sans SC Regular", "NotoSansSC-Regular", "Source Han Sans SC Regular", "SourceHanSansSC-Regular", "Source Han Sans CN Regular", "SourceHanSansCN-Regular", "PingFang SC Regular", "PingFangSC-Regular", "Microsoft YaHei", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei", "Droid Sans Fallback"],
+    500: ["Noto Sans CJK SC Medium", "NotoSansCJKsc-Medium", "Noto Sans SC Medium", "NotoSansSC-Medium", "Source Han Sans SC Medium", "SourceHanSansSC-Medium", "Source Han Sans CN Medium", "SourceHanSansCN-Medium", "PingFang SC Medium", "PingFangSC-Medium"],
+    600: ["Noto Sans SC SemiBold", "NotoSansSC-SemiBold", "Noto Sans CJK SC Bold", "NotoSansCJKsc-Bold", "Source Han Sans SC Bold", "SourceHanSansSC-Bold", "Source Han Sans CN Bold", "SourceHanSansCN-Bold", "PingFang SC Semibold", "PingFangSC-Semibold", "Microsoft YaHei Bold", "MicrosoftYaHei-Bold"],
+  },
+  "Noto Serif SC": {
+    400: ["Noto Serif CJK SC Regular", "NotoSerifCJKsc-Regular", "Noto Serif CJK SC", "Noto Serif SC Regular", "NotoSerifSC-Regular", "Source Han Serif SC Regular", "SourceHanSerifSC-Regular", "Source Han Serif CN Regular", "SourceHanSerifCN-Regular"],
+    500: ["Noto Serif CJK SC Medium", "NotoSerifCJKsc-Medium", "Noto Serif SC Medium", "NotoSerifSC-Medium", "Source Han Serif SC Medium", "SourceHanSerifSC-Medium", "Source Han Serif CN Medium", "SourceHanSerifCN-Medium"],
+  },
+};
+/** Each family's own line metrics (hhea ascender and descender over 1000 units per em, read from the files), written
+    on its faces so a device font standing in for it sets the same line. For the family's own files they change nothing. */
+export const METRICS = { "Noto Sans SC": ["116%", "28.8%"], "Noto Serif SC": ["115.1%", "28.6%"] };
+const metrics = (rule, family) => rule.replace(/\s*\}\s*$/, `\n  ascent-override: ${METRICS[family][0]};\n  descent-override: ${METRICS[family][1]};\n  line-gap-override: 0%;\n}`);
+function localFirst(rule, family) {
+  const w = +(/font-weight:\s*(\d+)/.exec(rule)?.[1] ?? 0), by = LOCAL[family];
+  if (!by?.[w]) throw new Error(`${family} ${w}: no local names (scripts/fonts.mjs LOCAL)`);
+  // a Medium the device lacks takes its Regular; heavier weights download instead
+  const names = w === 500 ? [...by[500], ...by[400]] : by[w];
+  return metrics(rule.replace(/src:\s*url\(/, `src: ${names.map(n => `local('${n}')`).join(", ")}, url(`), family);
+}
+
+/* Noto Serif SC's stand-in while it loads, on a device without it (docs/LESSONS.md, 2026-12-10). The landing's stacks
+   name it right after "Noto Serif SC": the device's own Chinese face, given Noto Serif's ascent and descent, so the
+   headline sits on the same line before and after its font arrives. Held back 600 ms on a machine with no Noto, the
+   headline moved 5 to 10px without it (0.001 of layout shift) and nothing with it. Chinese characters and the space:
+   a line is set by the first face in the stack that holds a space, so a stand-in without one sets no line. */
+export const SERIF_STAND_IN = "Noto Serif SC Songti";
+const serifStandIn = () => metrics(`/* ${SERIF_STAND_IN}: Noto Serif SC's stand-in while it loads */\n@font-face {\n  font-family: '${SERIF_STAND_IN}';\n  font-display: swap;\n  src: ${["Songti SC", "STSongti-SC-Regular", "STSong", "SimSun", "PingFang SC Regular", "PingFangSC-Regular", "Microsoft YaHei", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei", "Droid Sans Fallback"].map(n => `local('${n}')`).join(", ")};\n  unicode-range: U+20, U+2E80-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;\n}`, "Noto Serif SC");
+
+/* A Traditional page keeps the forms it has always been drawn in. The web fonts are Noto's SC builds: one form per
+   character, punctuation low and to the left. The device's Noto Sans CJK holds every region's forms and picks by the
+   page's language, so on a zh-Hant page it centred every full stop and comma, next to a headline (the web font) that
+   didn't (seen in a screenshot of /zh-hant, 2026-12-10). The regional forms are a font feature, locl; it is switched
+   off there, on every element and over any other rule: the font shorthand, which nearly every rule here uses, sets
+   the features back to normal, so a value inherited from the root never arrived. Fonts with no such feature
+   (PingFang, YaHei, the web fonts) are unchanged by it. */
+const HANT_FORMS = `:lang(zh-Hant) { font-feature-settings: "locl" 0 !important; }`;
+
+/* The Chinese landing headline's own glyphs in one small file (scripts/hero-font.py; docs/LESSONS.md, 2026-12-10). It is
+   the family's last face, so a browser draws those characters from it (the last matching face wins), and /zh and
+   /zh-hant preload it alone. No local() names: a preloaded file a device font replaced would be a wasted download. */
+const HERO = "site/fonts/hero/hero.json";
+export function heroFace() {
+  if (!existsSync(HERO)) return null;
+  const h = JSON.parse(readFileSync(HERO, "utf8"));
+  const range = [...h.chars].map(c => c.codePointAt(0)).sort((a, b) => a - b).map(c => "U+" + c.toString(16)).join(", ");
+  return { ...h, text: metrics(`/* ${h.family} ${h.weight}: the Chinese landing headline (${h.chars}) */\n@font-face {\n  font-family: '${h.family}';\n  font-style: normal;\n  font-display: swap;\n  font-weight: ${h.weight};\n  src: url(${h.file}) format('woff2');\n  unicode-range: ${range};\n}`, h.family) };
+}
+
 export function build(root = "node_modules") {
   const files = new Map(); // file name -> source path
   const css = [`/* Self-hosted fonts (npm run fonts, from the @fontsource packages). Licenses: /fonts/LICENSES/. The Chinese faces
@@ -37,7 +101,7 @@ export function build(root = "node_modules") {
   // the Chinese faces, about 96% of the faces: their own sheet, linked by the pages that open in Chinese and added by
   // site/hant.js when a page turns to another language, so an English page's render-blocking sheet is 17 KB, not 500
   // (docs/LESSONS.md, 2026-12-10)
-  const zh = [`/* Self-hosted Chinese fonts (npm run fonts): Noto Sans SC and Noto Serif SC in about 100 chunks each by character. */`];
+  const zh = [`/* Self-hosted Chinese fonts (npm run fonts): Noto Sans SC and Noto Serif SC in about 100 chunks each by character. */`, HANT_FORMS];
   const licenses = new Map();
   for (const f of FAMILIES) {
     const faces = []; // { subset, text }, put in order below
@@ -59,6 +123,7 @@ export function build(root = "node_modules") {
           .replace(/,\s*url\(\.\/files\/[^)]+\.woff\) format\('woff'\)/g, "")
           .replace(/url\(\.\/files\/([^)]+\.woff2)\)/g, (_x, file) => { files.set(file, join(dir, "files", file)); return `url(files/${file})`; });
         if (f.from) rule = rule.replace(`font-family: '${f.from}'`, `font-family: '${f.name}'`);
+        if (f.zh) rule = localFirst(rule, f.name);
         if (!rule.includes(`font-family: '${f.name}'`)) throw new Error(`${f.pkg}/${sheet}: "${label}" isn't ${f.name}`);
         if (!/font-display:\s*swap/.test(rule)) throw new Error(`${f.pkg}/${sheet}: "${label}" has no font-display: swap`);
         if (!/unicode-range:/.test(rule)) throw new Error(`${f.pkg}/${sheet}: "${label}" has no unicode-range`);
@@ -75,6 +140,8 @@ export function build(root = "node_modules") {
     (f.zh ? zh : css).push(...faces.map(x => x.text));
   }
   css.push(...fallbackFaces(), ...interFallbackFaces());
+  zh.push(serifStandIn());
+  const hero = heroFace(); if (hero) zh.push(hero.text);
   return { css: css.join("\n") + "\n", zhCss: zh.join("\n") + "\n", files, licenses };
 }
 

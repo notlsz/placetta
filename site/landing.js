@@ -468,10 +468,15 @@ function track(event, data){ window.dataLayer.push(Object.assign({event, lang, t
 function applyStatic(){
   if (PG_MORE) document.title = t("more.title");
   else document.title = lang === "zh" ? "快哉：品牌出海开店，执照、许可和登记一次办好" : "Placetta: licenses, permits and registrations to open in a new market";
-  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-  document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  // Only what differs is written (2026-12-10). The page arrives with its own language's words already in it, so
+  // writing all of them again was a few hundred DOM changes for nothing on every load, and on /zh-hant, whose <html>
+  // says zh-Hant, setting zh-CN and having hant.js set it back restyled the whole page twice.
+  const root = document.documentElement, zhTag = root.getAttribute("data-zh-script") === "hant" ? "zh-Hant" : "zh-CN";
+  const tag = lang === "zh" ? (/^zh/i.test(root.lang) ? root.lang : zhTag) : "en";
+  if (root.lang !== tag) root.lang = tag;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v = t(el.dataset.i18n); if (el.innerHTML !== v) el.innerHTML = v; });
   applyPh();
-  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { const v = t(el.dataset.i18nAria); if (el.getAttribute("aria-label") !== v) el.setAttribute("aria-label", v); });
   document.querySelectorAll(".lgt [data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   const lCur = document.getElementById("lCur"); if (lCur) lCur.textContent = lang === "zh" ? "中文" : "EN";
   document.querySelectorAll("a[data-legal]").forEach(a => { a.href = a.dataset.legal + "?lang=" + lang; });
@@ -2495,18 +2500,26 @@ const MN_KINDS = ["restaurant", "milk-tea-shop", "coffee-shop", "retail-store", 
 const MN_CITIES = ["los-angeles", "new-york-city", "san-francisco", "houston", "seattle", "chicago"];
 const MN_IND = {food: "fb", retail: "retail", beauty: "health", health: "health"};   // the steps' own industry values, so a request reads the same either way
 let mnIdx = null, mnIdxP = null, M = null;
+// On a page published in Traditional (/zh-hant) this script's own Chinese is Traditional (scripts/hant.mjs hantScript:
+// site/landing.hant.js), and so are the plan files it reads (.hant.json). What a reader types is read in Traditional
+// too, so a Simplified 纽约 still finds 紐約: the dictionary is fetched when the reader first steps into a text box.
+const HANT_PAGE = document.documentElement.getAttribute("data-zh-script") === "hant";
+const typedZh = s => (HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to ? window.PlacettaHant.to(String(s || "")) : s);
+const MN_JSON = HANT_PAGE ? ".hant.json" : ".json";
+if (HANT_PAGE) { const need = e => { if (!(e.target && e.target.matches && e.target.matches("input,textarea"))) return; document.removeEventListener("focusin", need);
+  const H = window.PlacettaHant; if (H && H.load) H.load().catch(() => {}); }; document.addEventListener("focusin", need); }
 const mnFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.,，。、]/g, " ").replace(/\s+/g, " ").trim();
 const mnRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const mnCjk = s => /[^\x00-\x7f]/.test(s);
-function mnIndex(){ return mnIdxP || (mnIdxP = fetch("/guides/plan/index.json").then(r => r.ok ? r.json() : null).then(j => (mnIdx = j && j.cities && j.kinds ? j : null)).catch(() => null)); }
+function mnIndex(){ return mnIdxP || (mnIdxP = fetch("/guides/plan/index" + MN_JSON).then(r => r.ok ? r.json() : null).then(j => (mnIdx = j && j.cities && j.kinds ? j : null)).catch(() => null)); }
 function mnCity(text){
-  const f = mnFold(text); let best = null, len = 0;
+  const f = mnFold(typedZh(text)); let best = null, len = 0;
   for (const c of mnIdx.cities) for (const raw of [c[1], c[2]].concat(c[3])) { const n = mnFold(raw);
     if (n.length > len && (mnCjk(n) ? f.includes(n) : new RegExp("(^|[^a-z0-9])" + mnRx(n) + "($|[^a-z0-9])").test(f))) { best = c; len = n.length; } }
   return best;
 }
 function mnKind(text){
-  const f = mnFold(text); let best = null, len = 0;
+  const f = mnFold(typedZh(text)); let best = null, len = 0;
   const tryIt = (slug, raw) => { const w = mnFold(raw); if (w.length > len && (mnCjk(w) ? f.includes(w) : new RegExp("(^|[^a-z0-9])" + mnRx(w)).test(f))) { best = slug; len = w.length; } };
   for (const k of mnIdx.kinds) { tryIt(k[0], k[1]); tryIt(k[0], k[2]); (MN_SYN[k[0]] || []).forEach(w => tryIt(k[0], w)); }
   return best;
@@ -2521,7 +2534,7 @@ async function mnOpen(text, src, preset){
   const c = preset ? idx.cities.find(x => x[0] === preset[0]) : mnCity(text), k = preset ? preset[1] : mnKind(text);
   if (!c && !k) return false;
   let data = null;
-  if (c) { data = await fetch("/guides/plan/" + c[0] + ".json").then(r => r.ok ? r.json() : null).catch(() => null); if (!data || !data.g) return false; }
+  if (c) { data = await fetch("/guides/plan/" + c[0] + MN_JSON).then(r => r.ok ? r.json() : null).catch(() => null); if (!data || !data.g) return false; }
   M = {text: String(text || "").slice(0, 200), src, city: c || null, data, kind: c && k && data.g[k] ? k : null, want: k || null, sent: false, err: false, val: "",
     contact: (lang === "zh") ? "wechat" : "email"};
   mnShow(); return true;
@@ -2705,10 +2718,14 @@ const CITY_PRICES = {"New York City":{"n":7,"c":1,"usd":2042},"Los Angeles":{"n"
     "chicago il": "Chicago", "芝加哥": "Chicago", "seattle wa": "Seattle", "西雅图": "Seattle", "华盛顿州西雅图": "Seattle", "boston ma": "Boston", "波士顿": "Boston", "miami fl": "Miami", "迈阿密": "Miami",
     "dallas tx": "Dallas", "达拉斯": "Dallas", "austin tx": "Austin", "奥斯汀": "Austin", "dc": "Washington, DC", "washington dc": "Washington, DC", "washington d c": "Washington, DC", "华盛顿特区": "Washington, DC",
     "atlanta ga": "Atlanta", "亚特兰大": "Atlanta", "philadelphia pa": "Philadelphia", "费城": "Philadelphia", "irvine ca": "Irvine", "尔湾": "Irvine", "phoenix az": "Phoenix", "凤凰城": "Phoenix",
-    "jersey city nj": "Jersey City", "泽西市": "Jersey City", "cupertino ca": "Cupertino", "库比蒂诺": "Cupertino", "milpitas ca": "Milpitas", "米尔皮塔斯": "Milpitas", "daly city ca": "Daly City", "戴利城": "Daly City"};
+    "jersey city nj": "Jersey City", "泽西市": "Jersey City", "cupertino ca": "Cupertino", "库比蒂诺": "Cupertino", "milpitas ca": "Milpitas", "米尔皮塔斯": "Milpitas", "daly city ca": "Daly City", "戴利城": "Daly City",
+    // the same names in Traditional characters, where they differ (a reader of /zh-hant types 紐約)
+    "紐約": "New York City", "紐約市": "New York City", "洛杉磯": "Los Angeles", "加州洛杉磯": "Los Angeles", "舊金山": "San Francisco", "聖何塞": "San Jose", "加州聖何塞": "San Jose", "休斯頓": "Houston", "得州休斯頓": "Houston",
+    "西雅圖": "Seattle", "華盛頓州西雅圖": "Seattle", "波士頓": "Boston", "邁阿密": "Miami", "達拉斯": "Dallas", "奧斯汀": "Austin", "華盛頓特區": "Washington, DC", "亞特蘭大": "Atlanta", "費城": "Philadelphia",
+    "爾灣": "Irvine", "鳳凰城": "Phoenix", "澤西市": "Jersey City", "庫比蒂諾": "Cupertino", "米爾皮塔斯": "Milpitas"};
   const BYKEY = {}; Object.keys(CITY_PRICES).forEach(c => { BYKEY[fold(c)] = c; });
   function cityOf(typed){
-    const f = fold(typed); if (!f) return null;
+    const f = fold(typedZh(typed)); if (!f) return null;
     const hit = BYKEY[f] || ALIAS[f] || BYKEY[f.replace(/ (ca|tx|ny|wa|il|ma|fl|ga|pa|az|nj|dc)$/, "")] || ALIAS[f.replace(/ (ca|tx|ny|wa|il|ma|fl|ga|pa|az|nj|dc)$/, "")];
     return hit && CITY_PRICES[hit] ? hit : null;
   }
@@ -3007,7 +3024,7 @@ track("page_view", {});
   const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.,，]/g, " ").replace(/\s+/g, " ").trim();
   const keysOf = c => [c[0], c[1], ...c[5]].map(fold);
   function score(q, c){
-    const f = fold(q); if (!f) return 1;
+    const f = fold(typedZh(q)); if (!f) return 1;
     const ks = keysOf(c), st = [fold(c[2]), c[3], ABBR[c[2]] || ""];
     if (fold(c[0]).startsWith(f) || c[1].startsWith(f)) return 5;
     if (ks.some(k => k.startsWith(f))) return 4;
@@ -3022,7 +3039,7 @@ track("page_view", {});
   const zh = () => (document.documentElement.lang || "").startsWith("zh");
   const nameOf = c => zh() ? c[1] : c[0];
   const subOf = c => zh() ? c[3] : c[2];
-  const bold = (label, q) => { const f = q.trim(); if (!f) return esc(label); const i = label.toLowerCase().indexOf(f.toLowerCase());
+  const bold = (label, q) => { const f = typedZh(q).trim(); if (!f) return esc(label); const i = label.toLowerCase().indexOf(f.toLowerCase());
     return i < 0 ? esc(label) : esc(label.slice(0, i)) + "<b>" + esc(label.slice(i, i + f.length)) + "</b>" + esc(label.slice(i + f.length)); };
 
   // The hero line under the box ("A restaurant in San Jose needs 11 licenses") lived with the price comparison, which

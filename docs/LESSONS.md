@@ -11258,3 +11258,120 @@ are no contractor" (44 lines).
   services, business, builder, repair) and said alone, since the gap is whichever pair nobody wrote.
 - A sweep of common businesses through the plan is the test for a missing trade: a line that plans as a shop with no
   step for its trade is a gap until a source shows that trade needs no licence.
+## 2026-12-10: /zh waited for 2 MB of Chinese fonts on a phone (Lighthouse 27)
+
+**What happened.** The founder asked for every page at 9.5. Measured on a phone, the live English landing scored 92 and
+the Simplified one 27: 61 font files (2 MB), 11.8 seconds to the largest paint, 10.7 seconds of layout. /zh-hant scored
+39 with 183 font files (5.7 MB).
+
+**Why.** Noto Sans SC and Noto Serif SC come in about 100 slices by character per weight, and a page that uses most
+common characters at three weights asks for dozens of them. Each arrival re-laid the whole page out. The fix for the
+headline moving (same day) had put ten of the slices, 340 KB, ahead of everything else as preloads. And the devices
+that read Chinese already have a Chinese sans: the downloads replaced a font the reader had with a near twin.
+
+**The fix.** `scripts/fonts.mjs`: each Chinese face names the device's own font before its file (`LOCAL`): Noto Sans CJK
+and Source Han where installed, PingFang SC on Apple devices, Microsoft YaHei on Windows, WenQuanYi on a Linux with
+neither; the serif takes only its own design (Noto or Source Han), so a heading is never Songti next to a Noto
+headline. Each face carries its family's ascent and descent (`METRICS`), so a line is the same height whichever font
+draws it. The headline's 16 characters, for both scripts, are one 4 KB font (`scripts/hero-font.py`,
+`site/fonts/hero/`), the family's last face, and the only Chinese font /zh and /zh-hant preload
+(`scripts/seo/build.mjs`). Measured on a phone, served with a real network's delay: /zh 72 with the ten preloads, 92
+without them.
+
+Without the preloads the headline moved 5px when its font came late on a machine with no Noto (0.001). The cause was
+not the headline's characters. A browser sets a line by the first face in the stack that holds a space. The
+headline's stack starts with Noto Serif SC, whose space sat in a 53 KB slice, so the page fetched that slice for its
+space alone and, until it came, set the line by the system's serif. The headline font now holds the space, and so
+does its stand-in (`SERIF_STAND_IN`, the device's Chinese face under Noto Serif's metrics, named next in
+`site/landing.css`). With every font file held back 600 ms on a machine with no Noto: 0.0000 at 375, 768 and 1280.
+
+**The guard.** `test:seo`: every Chinese face names a device font before its file; the sans has PingFang and YaHei at
+each weight they come in; the serif names no other design; every face has its family's metrics; the headline font is
+the sheet's last face, under 12 KB, and holds every character of both headlines and a space; the stand-in holds a
+space and is named right after Noto Serif SC in every stack of `landing.css`; /zh and /zh-hant preload the headline
+font and no other. `test:site-links` step 8b: /zh and /zh-hant at three widths, as they load and with every font
+600 ms late, in a browser that has no Noto CJK of its own (the test hides it, as CI's machines lack it).
+
+**Rules.**
+- Before a page downloads a font, ask whether the reader's device already has that font or its twin. For Chinese it
+  does. Name it first with `local()`, with the web font's metrics on the face, and nothing moves.
+- A preload is paid for before the first screen. Preload the few glyphs the first screen draws, cut into a file of
+  their own, never the slices they happen to sit in.
+- A device font is not the web font's twin in every language. Noto Sans CJK holds each region's forms and picks by
+  the page's language: on a zh-Hant page it centred every full stop and comma beside a headline that didn't. Seen
+  only in a side-by-side screenshot; no test measured it. Regional forms are switched off there
+  (`:lang(zh-Hant) { font-feature-settings: "locl" 0 !important }` in fonts-zh.css; on every element, because the
+  font shorthand resets an inherited value). Compare a device font with the web font it replaces in each language
+  the page is published in, as pictures.
+- A file served as unchanging for a year never changes under its name. `vercel.json` cached everything under
+  /fonts/ that way, the two stylesheets included, so a reader who had a sheet kept its faces whatever was deployed.
+  Now the font files are cached for a year (the headline font is named by its content) and the sheets for ten
+  minutes, refreshed in the background.
+- The face a line is set by is the first in the stack that holds a space. A font cut down to a headline's glyphs, and
+  any stand-in for it, carries the space too, or another face sets the line and the text moves when that one changes.
+- A score measured on localhost flatters and misleads at once: a font arrives before the first paint there, which no
+  network does, so the tool counts it as blocking. Serve the page with a delay (60 ms and 3 MB/s matched the live
+  score of the English landing, 92) before comparing two versions.
+
+## 2026-12-10: a Traditional page converted twice: 佛羅里達 became 佛羅裡達
+
+**What happened.** Found while making /zh-hant faster. With the dictionary blocked, /zh-hant showed 372 of its 432 pieces
+of text in Simplified: the page is published in Traditional, and its own script then wrote the Simplified words over
+them. `site/hant.js` fetched the dictionary (1 MB, 370 KB on the wire) and converted them back. On the Traditional
+guides, which have no such script, the same pass ran over text that was already Traditional, and on the live Miami
+restaurant guide 34 of 42 佛羅里達 read 佛羅裡達 seven seconds after it loaded; 鄰里 read 鄰裡.
+
+**Why.** The Simplified to Traditional dictionary is not safe to run twice. 里 is both a Traditional character (a mile, a
+neighbourhood) and the Simplified of 裡 (inside). Run once on 佛罗里达 the phrase is known and 里 is kept; run again on
+佛羅里達 the phrase is not in a Simplified dictionary, and 里 is read as Simplified. `hant.js` treated a page marked
+`data-zh-script="hant"` as one to keep converting, when it is the one page that must never be.
+
+**The fix.** A page published in Traditional converts nothing (`site/hant.js` `apply()`). What it reads is Traditional
+already: `scripts/hant.mjs` `hantScript` writes `site/landing.hant.js`, `site/crew.hant.js` and
+`site/guides/guides.hant.js`, and `hantData` writes `site/guides/plan/*.hant.json` with links to the Traditional
+guides; `hantPage` and `scripts/seo/build.mjs` point the pages at them. The landing reads what is typed in the page's
+script (`typedZh`), fetching the dictionary only when a reader steps into a text box, so 纽约 typed on /zh-hant still
+finds 紐約; the typed-city table holds both scripts' names. `site/landing.js` writes only the words that differ from
+what the page arrived with, and no longer sets `lang="zh-CN"` on a zh-Hant page for hant.js to set back.
+`site/locale.js` says 繁體中文 on a Traditional page. /zh-hant on a phone: 39 to 91.
+
+**The guards.** `test:site-links` step 8c: every piece of Chinese text on /zh-hant is one on /zh converted once, and the
+reverse, at 375 and 1280, with no dictionary fetched; the Traditional Miami guide still says 佛羅里達 after it has
+loaded and been scrolled; 在纽约市开餐厅 typed on /zh-hant opens New York's plan in Traditional. `test:seo`: the
+`.hant.js` files are their sources converted, the plan files have their twins, the Traditional guide loads
+`guides.hant.js`, `hant.js` never converts a pinned page, and the dictionary run twice on 佛罗里达州 is shown to break it.
+
+**Rules.**
+- A conversion that is not safe to repeat runs once, where the text is known to be in the source script. Mark what
+  has been converted and never feed it back.
+- A page published in a language reads scripts and data published in that language. A page that rewrites itself in
+  another language and converts back shows the reader both.
+- To learn what a page depends on, block the dependency and read the page.
+- A check that compares two loads of a page leaves out what moves on it. The first version of step 8c passed twice
+  and then failed the push: the demo's count read "已批准 7/8" on one page and "6/8" on the other. It opens pages with
+  reduced motion, skips the demo's status chips and count, and compares numbers as "#"; run six and ten times slower,
+  it read the same 418 pieces on both pages each time.
+
+## 2026-12-10: ten photos and a 488 KB logo ahead of the first screen (Customers, Lighthouse 67)
+
+**What happened.** The same measurement: /customers scored 67 on a phone, 11.6 seconds to its largest paint, 167 images
+and 4.7 MB.
+
+**Why.** The hero draws five panels, one on screen, and wrote all five into the page at once: ten photos of about
+190 KB each, fetched at the highest priority because they sit in the first screen's box. One logo, drawn 44px tall,
+was 488 KB: the agency's whole header picture inside an SVG, cropped and inked by a filter in the browser.
+
+**The fix.** `site/customers.html`: only the panel on screen carries its two photos; the other eight and the large
+portrait far down the page are set at the load event (`latePics`). The ten photos are also AVIF (498 KB together,
+from 1.9 MB; they are soft, grainy backdrops), chosen by `image-set()` with the JPEG behind it, and the first two are
+preloaded. `site/logos/brands/jingan.svg` is cropped and inked once, in the file: 18 KB, the same picture to within 3
+levels of 255 on every pixel. On a phone: 67 to 82 to 88 over two runs, largest paint 11.6 s to 3.5 s.
+
+**The guard.** `test:seo`: each hero photo has its AVIF and they are a third of the JPEGs; only the panel on screen
+gets its photos before load; the first panel's two are preloaded; no logo file is over 150 KB.
+
+**Rules.**
+- What is not on the first screen does not load with it. A carousel, a wipe or a tab set asks for its first panel
+  only, and the rest after the page has loaded.
+- A file is checked for what it weighs against how large it is drawn. Work a browser would repeat on every visit
+  (a crop, a filter) is done once in the file.

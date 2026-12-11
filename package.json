@@ -19,6 +19,7 @@
     "seo:all": "npm run guides && node scripts/seo/build.mjs",
     "seo:og": "node scripts/seo/og.mjs",
     "fonts": "node scripts/fonts.mjs",
+    "fonts:hero": "python3 scripts/hero-font.py && node scripts/fonts.mjs && node scripts/seo/build.mjs",
     "test:seo": "node --max-old-space-size=6144 scripts/seo-test.mjs",
     "legal": "node scripts/build-legal.mts",
     "beam": "esbuild src/site/beam.tsx --bundle --minify --format=iife --jsx=automatic --target=es2020 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=site/beam.js --log-level=warning",
