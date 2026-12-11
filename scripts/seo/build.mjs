@@ -188,7 +188,9 @@ function offers() {
   return o;
 }
 /* The serif headings of /more.html and the customer stories wrap differently in the fallback face, so the text under
-   them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded there and on the info pages.
+   them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded there and on every info page
+   (the legal and trust pages were left out until Dec 11: "How Placetta's AI works" took two lines in the stand-in and
+   one in Newsreader at 412px, and the page moved 44px, 0.036).
    The landing preloads its two faces from 768px only: on a phone their 280 KB took the bandwidth landing.css needed
    (first paint at 3.5s on a slow 4G), and Newsreader's stand-ins (scripts/fonts.mjs) keep its lines still without them. */
 const SERIF_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>`;
@@ -400,7 +402,7 @@ for (const [file, path, name] of SIMPLE) {
   let html = read(file);
   const title = (html.match(/<title>([^<]*)<\/title>/) ?? [, name])[1], desc = (html.match(/<meta name="description" content="([^"]*)"/) ?? [, ""])[1];
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title, desc: desc.replace(/&amp;/g, "&").replace(/&quot;/g, '"'), ld: [webPageLd({ path, title, desc, d }), crumbsLd([["Placetta", "/"], [name, path]])] }).replace(/<meta name="description"[^>]*>\n/, ""), "</title>");
+  html = block(html, "head", head({ path, title, desc: desc.replace(/&amp;/g, "&").replace(/&quot;/g, '"'), extra: SERIF_PRELOAD, ld: [webPageLd({ path, title, desc, d }), crumbsLd([["Placetta", "/"], [name, path]])] }).replace(/<meta name="description"[^>]*>\n/, ""), "</title>");
   put(file, html);
 }
 

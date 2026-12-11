@@ -439,6 +439,11 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("only the panel on screen asks for its photos while the page loads; the rest wait for the load event", c.includes("(picsIn || n === k ? 'style=\"' + bgCSS(src) : 'data-bg=\"' + src + '\" style=\"')") && /window\.addEventListener\("load", function\(\)\{ setTimeout\(latePics, 0\); \}\)/.test(c) && c.includes("SLIDES.map(panelHTML)"));
     const first = /var SLIDES = \[\s*\{[^\n]*?ph:"([^"]+)\.jpg"[^\n]*?sky:"([^"]+)\.jpg"/.exec(c);
     check("the Customers page preloads the first panel's two photos, as AVIF", !!first && [first[1], first[2]].every(u => c.includes(`<link rel="preload" as="image" href="${u}.avif" type="image/avif" fetchpriority="high">`)));
+    // a page whose title is set in the serif by legal.css preloads the serif: its stand-in is as wide on average, not
+    // word for word, and "How Placetta's AI works" took two lines in it and one in Newsreader at 412px (0.036, Dec 11)
+    { const serif = readdirSync("site").filter(f => f.endsWith(".html") && /href="\/?legal\.css"/.test(read("site/" + f)));
+      const bare = serif.filter(f => !read("site/" + f).includes('<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>'));
+      check(`the ${serif.length} pages that set their title in the serif preload it`, serif.length >= 9 && !bare.length, bare.join(", ")); }
     const walkAll = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walkAll(p) : [p]; });
     const heavy = walkAll("site/logos").filter(f => statSync(f).size > 150_000);
     check("no logo file is over 150 KB (one was 488 KB: a whole photo in an SVG, drawn 44px tall)", !heavy.length, heavy.join(", "));

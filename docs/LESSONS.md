@@ -12104,3 +12104,30 @@ beside them, where the clock had failed.
   `npm run test:lessons` before it is pushed, and uses nothing of a page without checking it is there.
 - A limit in milliseconds is measured by the processor time the process used, least of three, never by one reading
   of the clock. Limits of a second or more may stay on the clock.
+
+## 2026-12-11: "How Placetta's AI works" moved 44px on a 412px phone (0.036)
+
+**What happened.** After three batches every measured page held still but one: `/ai.html` on a phone, 0.036 in three
+live runs of three. Its title took two lines when first drawn and one when Newsreader arrived, and the page moved up
+a line.
+
+**Why.** Two things. The legal and trust pages (Trust, AI, Privacy, Terms, Authorization) were written by a loop in
+`scripts/seo/build.mjs` that left out the serif's preload the other info pages have, though the note above the
+preload said "and on the info pages". And a stand-in is as wide as Newsreader on average, not word for word: at
+40px it set these titles 1.8% to 4.5% wider, and this one is 371px in Newsreader in a 380px column.
+
+**The fix.** The loop passes `SERIF_PRELOAD` like the others. Measured on a phone: 0.036 in three live runs before,
+0.000 in three local runs after; the page's score 100 to 98, since the font now arrives before the first paint and
+counts toward it.
+
+Tried first and dropped: a smaller title on phones (38px) only moved the widths where a title flips, from 412 and
+414px to 384 to 393px on this page, and added one on Stats.
+
+**The guard.** `test:seo` "the N pages that set their title in the serif preload it" (every page that links
+`legal.css`).
+
+**Rules.**
+- When a remedy is applied "to the info pages", list the pages from the files (here: every page that links
+  `legal.css`) and check each; pages built by another loop are the ones missed.
+- Changing a size doesn't cure a title that fits by 2%: it moves the width where it flips. Measure every page at
+  every common phone width (360 to 430) before and after.
