@@ -8932,6 +8932,7 @@ supplier stay the firm's).
 - A list of words that marks where a firm's clients begin is checked with every kind of firm before it, not only the
   services it was written for: trades, makers and suppliers too.
 - A test that reads part of a line (its last four words) reads the firm's own words as well.
+
 ## 2026-12-10: "Guardería para perros" needed a child care licence
 
 **What happened.** The animal care push (6e107bc) read whom a business cares for from English words only ("for dogs",
@@ -11479,6 +11480,7 @@ the browser as written; one modern regex in it undid that.
 **The rules.** A script under site/ is read by every browser that opens the site: use no syntax newer than what its
 oldest neighbours use, and above all nothing that fails at parse time (a lookbehind, a `v` flag), since one such line
 takes the whole file down. The app's own bundle may use them; the website's files may not.
+
 ## 2026-12-10: a mail and package store got a liquor license
 
 **What happened.** 1211d8305 made a list of liquor stores (LIQUOR_STORES) so a "Package store", a "Bottle shop" or a
@@ -11495,6 +11497,7 @@ two have to speak the same languages.
 **Rule.** When a list of names starts selling something regulated, read the words before each short name as well as
 after, and keep one list of the words that say "none of it" (NO_ALCOHOL_WORDS, src/forms/registry.ts) shared by every
 test that reads the list (sellsAlcohol and the liquor kind). Test the near misses in the same languages as the names.
+
 ## 2026-12-10: a paragraph cut at every period lost "U.S." from an agency's name, and "Grade A" lost its A
 
 **What happened.** The bug hunt read 7e662bc61 (slot values translated, paragraphs cut into sentences first) against
@@ -11517,6 +11520,7 @@ lines in Node and that 6,000 lines put together from catalog pieces translate wh
 
 **Rule.** A text cut into pieces tries each way of cutting and keeps the one that works, never the first that cuts; a
 word dropped from a slot is dropped only where the template's shape says it is that word's own slot.
+
 ## 2026-12-10: the holiday crew's name and the landing's re-read note were never in the catalog
 
 **What happened.** From December 1 the landing's crew row tells screen readers "Odelia in a maroon Christmas hat among
@@ -11533,6 +11537,7 @@ and short capitalised strings. A site script that wrote its words the app's way 
 included. A new way of writing a pair needs its reader in the catalog and a line in `test:locale` that names one string
 written that way. A slotted line that is mostly slots ("{0} for {1} {2}") stays out, since in the browser it would match
 unrelated sentences.
+
 ## 2026-12-10: an agency's own form could take a bare SSN in a box named "OwnerSSN1" or printed "Soc. Sec. No."
 
 **What happened.** Found by the bug hunt the hour after get_official_form shipped (14ed2b2e1). It hands fill_document
@@ -11553,6 +11558,7 @@ line that asks no SSN are not one" (ASSN, Assn., Session, Association, Social me
 **Rule.** A check that keeps a secret off a form reads the line the way forms write it: inside a box's name (capitals
 inside camel case and after digits or underscores), abbreviated with or without dots, and in the languages forms come
 in. Probe it with the labels of the forms the new path reaches, not the labels of the test's form.
+
 ## 2026-12-10: a driver's license, passport or ID number was kept off forms only by Odelia's instructions
 
 **What happened.** Found by the bug hunt while checking get_official_form (14ed2b2e1), which promised that "a Social
@@ -11600,6 +11606,7 @@ group from the first call, as before the push. English and Chinese requests stay
 **Rule.** A switch that decides from a request's words what Placetta offers or does is checked in Traditional Chinese
 and in the other languages Odelia answers in before it ships. When its words can't cover them, the unknown language gets
 the behaviour that was safe before the switch, not the narrowest one.
+
 ## 2026-12-10: a filing the agency returned counted as a clean check, and could end Placetta's check of its form
 
 **What happened.** On Dec 10 a form's filings began to leave Placetta's check (the two-key period) after the team's
@@ -11620,6 +11627,7 @@ as a check that wasn't clean, the same as a take-over, and `reviewDue` does the 
 **Rule.** When a count of successes decides that a check can stop, a success is the outcome the check protects (the
 agency kept it), never only that our own step finished (the team approved it). Read the outcome into the count, and
 treat an outcome that says the step missed something as a failure.
+
 ## 2026-12-10: the server's last check before a filing leaves had drifted from the app's guard
 
 **What happened.** Found by the bug hunt. `secretOn` (supabase/functions/file/logic.ts) is the check every filing passes
@@ -11643,6 +11651,7 @@ keeps its number, and a document's dates, state and class are not its number"; f
 **Rule.** When a guard exists in the app and on the server, change both or share one; a comment saying "same rule as"
 is a claim to test, so the server's copy is probed with the app's cases. The last check reads every label a field
 carries (English, Chinese, the box's id), not only the English one.
+
 ## 2026-12-10: the sweep handed every specialist's filing back to the owner (bug hunt)
 
 **What happened.** Since 2026-12-04, a form with no route Odelia may use goes to a Placetta specialist (`toWhiteGlove`):
@@ -11663,6 +11672,7 @@ goes back to the specialist"; `file/logic_test.ts` and `file/moved_test.ts` hold
 
 **Rule.** When a new step gives a filing to the team, add its log kind wherever a filing's owner is decided later
 (`handBackDue`, `rerouteDue`, `reroute`, `lostRuns`), and test the next sweep, not only the first step.
+
 ## 2026-12-10: the live log kept a fixed bug's old copy: "Yes" stored as "••••", passport numbers stored whole
 
 **What happened.** On Dec 5 the filing card stopped reading "in" as "EIN" (`src/fieldMask.ts`). The portal worker writes
@@ -11675,6 +11685,7 @@ an agency's own "Soc. Sec. No.", "SS#" or "Acct #", and any label in another lan
 **Rules.** A test of what's secret lives in one place and every writer imports it: the worker's log reads
 `secretLabel` from `src/fieldMask.ts`. When a fix lands in one copy of a pattern, grep for the other copies (here
 `SECRET =`) before calling it fixed. A secret-label list covers the agencies' wordings and every language the forms use.
+
 ## 2026-12-10: an "Importer of medical devices" or a 醫療器材進口商 got no FDA device registration (bug hunt)
 
 **What happened.** An importer or distributor of medical devices gets FDA's device establishment registration
@@ -11698,6 +11709,7 @@ and the first line (src/plan/line.ts) use it. A thing named for the trade ("Medi
 - Read an English noun in both numbers: `\bmedical device\b` never matches "medical devices".
 - A device or supply word needs its word for medical: a tıbbi bitki is a herb, a dispositivo de seguridad a safety
   device, y tế alone any health business.
+
 ## 2026-12-10: undo said twice: "undo, undo" went to Odelia while the send counted down
 
 **What happened.** Undo by voice (608106379) took a held send back for "undo", "don't send it" or 撤销 said once.
@@ -11715,6 +11727,7 @@ as it was).
 
 **Rules.** What is said under pressure is said twice. A command read from speech or typing in a hurry must read the
 same when repeated, and must be read part by part, with every part agreeing, when it comes in pieces.
+
 ## 2026-12-10: sign-in codes in 14 more languages reached Odelia
 
 **What happened.** The mail filter that keeps one-time codes from Odelia (`supabase/functions/_shared/mail_secrets.ts`)
@@ -11739,6 +11752,7 @@ tax, permit, licence and file numbers in the same languages stay as written.
 
 Noted, not fixed: free wording with no code word ("el código para entrar es 482913", "код из СМС 482913", "kod SMS:
 482913") still passes.
+
 ## 2026-12-10: the landlord's phone number was answered with the business's own
 
 **What happened.** The bug hunt read a52c4e1, which answers an agency's letter from what the workspace holds and, with a
@@ -11768,6 +11782,7 @@ own, and a part of the place is looked at" (fails on the code before). The 120 l
 **Rules.**
 - An answer matched by kind is checked for whose it is and what part it covers before it goes out unseen.
 - What goes to an agency in the business's name with no one looking is held to the narrowest reading of the ask.
+
 ## 2026-12-10: "Burger Builders" got a contractor's licence step
 
 **What happened.** The push that reads a firm named for its trade after a name of its own (3b6240d16: "Smith
@@ -11786,6 +11801,7 @@ the same licence steps) and "a contractor named for the kitchen or bath it works
 **Rule.** When a pattern reads "anything, then a keyword" as one kind of business, try the other kinds' own words in
 the "anything" slot: what a place sells or serves names it before a trade's word does. Clients a firm serves
 (a bar, a café, a bakery) are read elsewhere (startsWithClient), so keep the two lists apart.
+
 ## 2026-12-11: a Spanish trade word read first named a café's own name, and a Mexican eatery named first started nothing
 
 **What happened.** 70d38a77d read a Spanish trade word at the start of a line as the firm's trade ("Seguros García",
@@ -11807,3 +11823,28 @@ place to eat or drink reads the Spanish first-word trades one space in), ES_EATS
 **Rule.** When a word is read by its place on the line (first, last), check the rest of the line for what the place
 plainly is before taking the word as the business; and when a reader learns a new shape of name for one family of
 businesses, try the same shape on the families beside it.
+
+## 2026-12-11: main's CI went red when the landing's heading came in the first answer, not the last
+
+**What happened.** After b91e95ee9 (the landing writes only the words that differ), main's app job failed on "the
+page's visible text is translated (140 of 215 pieces)", and main's site and server deploys stopped. The page asks the
+stand-in server for 240 words at a time, 250 ms apart. The test waited for the translated heading and then counted, and
+the heading now comes in the first answer: it counted after one answer of two (240 words asked; the last green run
+counted after 430). Every word still arrived; the count came first. On the next pull request, two more counts read at a
+fixed 900 or 1,600 ms (Customers in Arabic, Settings > Language > Español) failed the same way.
+
+**Why.** The heading was standing in for "the translation has landed", and one change to the page made it a worse
+stand-in. The 2026-12-10 rule ("a check that reads text the server fills in waits for it") was kept for one element,
+not for the page.
+
+**The guards.** `test:locale` counts the stand-in server's answers in flight and waits until none has been in flight or
+answered for 700 ms (at most 15 s) before any count (quiet, and settle, which every step uses). Every threshold is as
+it was.
+
+**The bug hunt's lookbehind check (same day).** Its first version read every `site/*.js`, and CI builds two bundles of
+the app's code into site/ before the test (beam.js, stores-check.js), so it would have failed on code the rule doesn't
+cover. It reads the website's own scripts; the two bundles follow the app's rule. Open: stores-check.js carries the
+app's lookbehinds, so the stores check page fails on Safari before 16.4.
+
+**Rule.** Wait for the end of the work, not for its first sign: when a page fills itself in parts, a test waits until
+the parts stop coming. A check written for one tree is run where CI runs it, with what CI builds there.

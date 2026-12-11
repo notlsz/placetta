@@ -55,9 +55,12 @@ ok(keys.size === cat.s.length, "every template has its own key");
 /* ------------------------------ the browser ------------------------------ */
 // docs/LESSONS.md, 2026-12-10: the website's scripts are read by every browser that opens the site, the old ones too. A
 // regex lookbehind ((?<= or (?<!) is a SyntaxError before Safari 16.4, and one in site/locale.js took the 35-language
-// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not.
+// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not. The two
+// bundles the build writes into site/ (npm run beam, npm run site:check) are the app's code, built in CI before this
+// runs and never committed: they follow the app's rule, so they're not read here (LESSONS.md, 2026-12-11).
 {
-  const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js")).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
+  const BUILT = new Set(["beam.js", "stores-check.js"]);
+  const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js") && !BUILT.has(f)).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
   ok(!bad.length, "no website script uses a regex lookbehind (older Safari can't parse it)", bad);
 }
 if (process.argv.includes("--no-browser")) { console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
@@ -89,17 +92,19 @@ async function page(width = 1280, height = 900) {
   p.errors = [];
   p.on("pageerror", e => p.errors.push(String(e)));
   p.asked = 0;
+  // the translations asked for and not yet answered, and when the last one was answered (quiet, below)
+  p.pending = 0; p.lastAt = Date.now();
   // the server, answering as the real one does: kept translations on GET, new ones on POST, catalog keys only
   await p.route("**/i18n-api**", async route => {
     const req = route.request();
     if (req.method() === "GET") return route.fulfill({ json: { lang: new URL(req.url()).searchParams.get("lang"), t: {} } });
     const body = JSON.parse(req.postData() || "{}");
-    p.asked += body.keys.length;
+    p.asked += body.keys.length; p.pending++;
     // Arabic as Arabic letters of the same length (a layout check needs the real script and a real length); the others
     // marked "[code] English"
     const A = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي", arabic = src => src.replace(/\{\d+\}|[A-Za-z]/g, c => c.length > 1 ? c : A[(c.toLowerCase().charCodeAt(0) - 97) % A.length]);
     const t = Object.fromEntries(body.keys.filter(k => SRC.has(k)).map(k => [k, body.lang === "ar" ? arabic(SRC.get(k)) : `[${body.lang}] ${SRC.get(k)}`]));
-    return route.fulfill({ json: { lang: body.lang, t } });
+    await route.fulfill({ json: { lang: body.lang, t } }).finally(() => { p.pending--; p.lastAt = Date.now(); });
   });
   return p;
 }
@@ -118,7 +123,11 @@ const visible = p => p.evaluate(() => {
   }
   return out;
 });
-const settle = p => p.waitForTimeout(900);
+/** Until the page has stopped asking for translations: none in flight and none answered for 700 ms (site/locale.js asks
+ *  for the next 240 words 250 ms after an answer), at most 15 s. A translated heading isn't a translated page: the
+ *  heading comes in the first answer and the rest of the page in the next (LESSONS.md, 2026-12-11). */
+const quiet = async p => { const end = Date.now() + 15000; while (Date.now() < end && (p.pending || Date.now() - p.lastAt < 700)) await p.waitForTimeout(100); };
+const settle = p => p.waitForTimeout(900).then(() => quiet(p));
 /** Pieces of text drawn over each other: visible elements with their own words whose boxes cover each other by more
  *  than a third of the smaller one (one inside the other doesn't count). */
 const overlaps = p => p.evaluate(() => {
@@ -159,6 +168,7 @@ const overlaps = p => p.evaluate(() => {
   ok(await p.evaluate(() => document.documentElement.lang) === "es-419", "Enter picks the first: <html lang> is es-419");
   await p.waitForFunction(() => ((document.querySelector("h1") || {}).innerText || "").startsWith("[es-419]"), null, { timeout: 10000 }).catch(() => {});
   ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "the hero is translated", await p.locator("h1").first().innerText());
+  await quiet(p);
   const v = await visible(p);
   ok(v.marked > 40 && v.marked / (v.marked + v.english) > 0.85, `the page's visible text is translated (${v.marked} of ${v.marked + v.english} pieces)`, v);
   ok(p.asked > 0 && p.asked <= 2000, `it asked the server only for catalog templates (${p.asked})`);
@@ -231,7 +241,7 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
   for (const [code, w] of [["ja-JP", 1280], ["ar", 1280], ["ar", 375]]) {
     const p = await page(w, 900);
     await p.goto(BASE + "/index.html"); await p.evaluate(c => { localStorage.setItem("placetta-speak", c); localStorage.setItem("placetta-lang", "en"); }, code);
-    await p.goto(BASE + "/" + path); await p.waitForTimeout(1600);
+    await p.goto(BASE + "/" + path); await p.waitForTimeout(1600); await quiet(p);
     const v = await visible(p), ov = await overlaps(p);
     const st = await p.evaluate(() => ({ picker: !!document.querySelector(".pl-locale-btn"), lang: document.documentElement.lang, dir: document.documentElement.dir, sideways: document.documentElement.scrollWidth > innerWidth + 1 }));
     ok(st.picker, `${path}: the language picker is on the page`);
