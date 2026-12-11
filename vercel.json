@@ -363,6 +363,15 @@
       ]
     },
     {
+      "source": "/fonts/fonts-zh-web.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/fonts/fonts-zh.css",
       "headers": [
         {

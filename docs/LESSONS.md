@@ -12020,3 +12020,37 @@ that each of the three names starts with its button's words.
 - A state is shown by colour, weight or a mark, never by fading text.
 - A control's accessible name starts with the words on it. A list, a table or a tab set holds only what its kind
   may hold, in every layout the page takes.
+
+## 2026-12-10: 37 KB of font rules ahead of the first screen on every Chinese page
+
+**What happened.** After the Chinese pages stopped downloading fonts, /zh on a phone was still behind the English
+landing: first paint 2.1 to 2.6 s against 1.7 s, 79 to 82 against 96.
+
+**Why.** The page still waited for `fonts-zh.css` before drawing: 496 `@font-face` rules, 760 KB to read, 37 KB on
+the wire at Vercel's compression. On a device that has a Chinese font, which is nearly every device that reads
+Chinese, all of it describes files that are never fetched.
+
+**The fix.** `scripts/fonts.mjs` writes two sheets. `fonts-zh.css`, the one a Chinese page waits for, is 5 KB: one
+face per weight that names the device's own fonts and has no file, the serif's stand-in, the headline's font and the
+rule for Traditional pages. `fonts-zh-web.css` is the 496 downloadable slices. `site/hant.js` asks for each of the
+five faces by name (`document.fonts.load`); a face with nothing behind it fails, and only then is the slices' sheet
+added, before the small one, so the device's faces and the headline font stay the family's last and are the ones
+drawn. Measured in a browser: with the fonts on the device, no second sheet and 3 font files; with none (the fonts
+hidden, as on CI), the second sheet and 34 files; layout shift 0.0000 both ways, also with every font 600 ms late.
+Locally on a phone /zh 91 to 93, level with the English page (94). The app, which waits for nothing on its first
+screen, links both sheets.
+
+Tried first, and what it showed: a later face of a family is drawn in place of an earlier one for the same
+character, but the browser still fetched the earlier one's file. So the slices keep their own device names too, and
+the second sheet stays off the page until it is needed.
+
+**The guard.** `test:seo`: the sheet a Chinese page waits for is under 8 KB, five device faces and one file (the
+headline's); `hant.js` adds the slices only on a failed face and before the small sheet; no page links the slices
+itself but the app, which links them first. `test:site-links` step 8b measures /zh and /zh-hant with the device's
+fonts hidden, where the second sheet is fetched.
+
+**Rules.**
+- A stylesheet a page waits for holds what the first screen needs on the common device. What only an uncommon
+  device needs is found out by asking (here, whether a face loads) and fetched then.
+- Before building on how a browser picks between two faces, try it in the browser: which is drawn, and which is
+  fetched, are two questions.

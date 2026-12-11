@@ -328,10 +328,12 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   try { execFileSync("node", ["scripts/fonts.mjs", "--check"], { stdio: "pipe" }); check("site/fonts is what npm run fonts writes", true); }
   catch (e) { check("site/fonts is what npm run fonts writes", false, String(e.stderr || e.message)); }
   // the Latin faces and the Chinese ones (fonts-zh.css, linked where a page opens in Chinese and added by hant.js)
-  const latin = read("site/fonts/fonts.css"), css = latin + read("site/fonts/fonts-zh.css");
+  const latin = read("site/fonts/fonts.css"), css = latin + read("site/fonts/fonts-zh.css") + read("site/fonts/fonts-zh-web.css");
   const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => m[1]);
   check("every font in fonts.css exists", urls.length > 0 && urls.every(u => existsSync(`site/fonts/${u}`)), urls.filter(u => !existsSync(`site/fonts/${u}`)).slice(0, 5));
-  check("every face swaps and has a unicode-range", (css.match(/@font-face/g) ?? []).length === (css.match(/font-display: swap/g) ?? []).length && (css.match(/@font-face/g) ?? []).length === (css.match(/unicode-range:/g) ?? []).length);
+  // (the five faces that are the device's own Chinese fonts have no file and no range: they draw whatever the family is asked for)
+  const blocks = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]);
+  check("every face swaps, and every face with a file has a unicode-range", blocks.length > 500 && blocks.every(b => /font-display: swap/.test(b)) && blocks.filter(b => /url\(/.test(b)).every(b => /unicode-range:/.test(b)) && blocks.filter(b => !/unicode-range:/.test(b)).length === 5);
   for (const fam of ["Inter", "Noto Sans SC", "Newsreader", "Noto Serif SC", "IBM Plex Mono"]) check(`fonts.css has ${fam}, and its license is in /fonts/LICENSES/`, css.includes(`font-family: '${fam}'`) && existsSync(`site/fonts/LICENSES/${fam.toLowerCase().replace(/ /g, "-")}.txt`));
   const html = files.filter(f => f.endsWith(".html") && /font-family:[^;"]*(Inter|Noto|Newsreader|Plex)/.test(read(f)));
   const unlinked = [...html, "index.html"].filter(f => !read(f).includes('href="/fonts/fonts.css"'));
@@ -351,8 +353,14 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   // 2026-12-10: Chinese fonts come from the device first, and the Chinese landing preloads one 4 KB font, not ten slices
   // (docs/LESSONS.md, "/zh waited for 2 MB of fonts")
   {
-    const zhCss = read("site/fonts/fonts-zh.css"), faces = [...zhCss.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]);
-    const slices = faces.filter(b => /url\(files\//.test(b));
+    // fonts-zh.css: what a Chinese page needs before it draws (the device's fonts, one face per weight, the serif's
+    // stand-in, the headline font). fonts-zh-web.css: the downloadable slices, added by hant.js when the device has none.
+    const zhCss = read("site/fonts/fonts-zh.css"), webCss = read("site/fonts/fonts-zh-web.css"), own = [...zhCss.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]);
+    const slices = [...webCss.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]), faces = [...slices, ...own];
+    check("the sheet a Chinese page waits for is under 8 KB: five faces of the device's own fonts, no file but the headline's", zhCss.length < 8000 && own.length === 7 && own.filter(b => /url\(/.test(b)).length === 1 && ["Noto Sans SC';[^}]*font-weight: 400", "Noto Sans SC';[^}]*font-weight: 500", "Noto Sans SC';[^}]*font-weight: 600", "Noto Serif SC';[^}]*font-weight: 400", "Noto Serif SC';[^}]*font-weight: 500"].every(x => own.filter(b => new RegExp(`font-family: '${x};\\s*src: local\\(`).test(b) && !/unicode-range|url\(/.test(b)).length === 1), `${zhCss.length} bytes, ${own.length} faces`);
+    const hj = read("site/hant.js");
+    check("hant.js adds the downloadable slices only when a device face finds no font, and before the small sheet", hj.includes("document.fonts.load(f, \"\\u7684\")") && hj.includes("ref.parentNode.insertBefore(l, ref)") && /\.then\(function \(got\) \{[\s\S]{0,160}webFonts\(\);?\s*\}, webFonts\)/.test(hj) && !/<link[^>]*fonts-zh-web\.css/.test(read("site/zh.html") + read("site/zh-hant.html")));
+    check("the app, which waits for nothing on its first screen, links the slices before the device faces", /fonts-zh-web\.css" \/>\s*<link rel="stylesheet" href="\/fonts\/fonts-zh\.css"/.test(read("index.html")));
     check(`each of the ${slices.length} Chinese faces names the device's own font before its file`, slices.length > 400 && slices.every(b => /src:\s*local\('[^']+'\)[^;]*,\s*url\(files\//.test(b)), slices.find(b => !/src:\s*local\(/.test(b))?.slice(0, 120));
     const sans = slices.filter(b => b.includes("'Noto Sans SC'")), w = n => sans.filter(b => new RegExp(`font-weight:\\s*${n}\\b`).test(b));
     check("the Chinese sans takes PingFang SC on Apple devices and Microsoft YaHei on Windows, at each weight they have", w(400).every(b => b.includes("local('PingFangSC-Regular')") && b.includes("local('Microsoft YaHei')")) && w(500).every(b => b.includes("local('PingFangSC-Medium')")) && w(600).every(b => b.includes("local('PingFangSC-Semibold')") && b.includes("local('Microsoft YaHei Bold')")));
@@ -363,13 +371,13 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("the Chinese serif's stand-in is a device font under Noto Serif's metrics, and holds a space (the face a line is set by is the first that does)", /local\('Songti SC'\)/.test(standIn) && /local\('WenQuanYi Zen Hei'\)/.test(standIn) && /unicode-range:\s*U\+20,\s*U\+2E80-9FFF/.test(standIn) && !/url\(/.test(standIn));
     const stacks = [...read("site/landing.css").matchAll(/"Noto Serif SC",([^;}]*)/g)].map(m => m[1]);
     check("every stack in landing.css that names Noto Serif SC names its stand-in next", stacks.length >= 3 && stacks.every(x => x.startsWith('"Noto Serif SC Songti",')), stacks.filter(x => !x.startsWith('"Noto Serif SC Songti",')).join(" | "));
-    const hero = JSON.parse(read("site/fonts/hero/hero.json")), last = faces[faces.length - 1];
+    const hero = JSON.parse(read("site/fonts/hero/hero.json")), last = own[own.length - 1];
     check("the headline font holds a space, so the headline's line is set by it and not by a slice fetched for its space", hero.chars.startsWith(" ") && /unicode-range:\s*U\+20,/.test(last));
     check("the headline font is the Chinese sheet's last face (the last matching face draws a character), with no device name", last.includes(`url(${hero.file})`) && !/local\(/.test(last) && existsSync(`site/fonts/${hero.file}`) && statSync(`site/fonts/${hero.file}`).size < 12_000);
     // /fonts/files/ and /fonts/hero/ are cached for a year, so a file there never changes under its name; the two
     // sheets were cached for a year too, and a reader who had one kept yesterday's faces (found 2026-12-10)
     const cache = Object.fromEntries(JSON.parse(read("vercel.json")).headers.filter(h => h.source.startsWith("/fonts/")).map(h => [h.source, h.headers.find(x => x.key === "Cache-Control")?.value ?? ""]));
-    check("the font sheets are not cached for a year (their faces change); the font files are", !cache["/fonts/(.*)"] && ["/fonts/fonts.css", "/fonts/fonts-zh.css"].every(u => cache[u] && !/immutable|max-age=\d{5,}/.test(cache[u])) && ["/fonts/files/(.*)", "/fonts/hero/(.*)"].every(u => /immutable/.test(cache[u] ?? "")), JSON.stringify(cache));
+    check("the font sheets are not cached for a year (their faces change); the font files are", !cache["/fonts/(.*)"] && ["/fonts/fonts.css", "/fonts/fonts-zh.css", "/fonts/fonts-zh-web.css"].every(u => cache[u] && !/immutable|max-age=\d{5,}/.test(cache[u])) && ["/fonts/files/(.*)", "/fonts/hero/(.*)"].every(u => /immutable/.test(cache[u] ?? "")), JSON.stringify(cache));
     check("the headline font is named by its content, so a new headline is a new file", new RegExp(`^hero/noto-serif-sc-hero-400\\.${createHash("sha256").update(readFileSync(`site/fonts/${hero.file}`)).digest("hex").slice(0, 10)}\\.woff2$`).test(hero.file) && readdirSync("site/fonts/hero").filter(f => f.endsWith(".woff2")).length === 1, hero.file);
     const inRange = new Set((/unicode-range:\s*([^;]+)/.exec(last)?.[1] ?? "").split(",").map(r => parseInt(r.trim().slice(2), 16)));
     for (const f of ["site/zh.html", "site/zh-hant.html"]) {
@@ -414,6 +422,14 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("the guides' stacks name Inter's stand-ins right after Inter, and their figures are one width per digit in columns of one width", !/"Inter",(?!"Inter Roboto","Inter Arial","Inter DejaVu",)/.test(gcss) && (gcss.match(/"Inter","Inter Roboto","Inter Arial","Inter DejaVu",/g) || []).length >= 2 && /\.stats dd\{[^}]*font-variant-numeric:tabular-nums\}/.test(gcss) && /\.stats div\{[^}]*min-width:92px\}/.test(gcss));
     const logos = [...hub.matchAll(/<img src="\/guides\/sponsors\/[^"]+"[^>]*>/g)].map(m => m[0]);
     check("every sponsor logo says its width and its height", logos.length >= 3 && logos.every(t => /\swidth="\d+"/.test(t) && /\sheight="20"/.test(t)), logos.filter(t => !/\swidth="\d+"/.test(t)).join(" "));
+  }
+  {
+    const more = read("site/more.html"), poster = /<video[^>]*id="wvV"[^>]*poster="([^"]+)"/.exec(more)?.[1] ?? "";
+    check("More: the demo's poster is a WebP under 40 KB (it was a 129 KB PNG), and the first story's picture is asked for before the second's", /\.webp$/.test(poster) && existsSync("site/" + poster) && statSync("site/" + poster).size < 40_000 && /<img src="\/img\/stories\/wind\.webp"[^>]*fetchpriority="high"/.test(more) && /<img src="\/img\/stories\/open-night\.webp"[^>]*fetchpriority="low"/.test(more), poster);
+  }
+  {
+    const more = read("site/more.html"), poster = /<video[^>]*id="wvV"[^>]*poster="([^"]+)"/.exec(more)?.[1] ?? "";
+    check("More: the demo's poster is a WebP under 40 KB (it was a 129 KB PNG), and the first story's picture is asked for before the second's", /\.webp$/.test(poster) && existsSync("site/" + poster) && statSync("site/" + poster).size < 40_000 && /<img src="\/img\/stories\/wind\.webp"[^>]*fetchpriority="high"/.test(more) && /<img src="\/img\/stories\/open-night\.webp"[^>]*fetchpriority="low"/.test(more), poster);
   }
   // 2026-12-10: the Customers page asked for ten 190 KB photos and a 488 KB logo before its first screen
   // (docs/LESSONS.md, "ten photos ahead of the first screen")
