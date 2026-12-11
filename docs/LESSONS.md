@@ -12295,3 +12295,22 @@ carried on the day they were last seen, 2026-12-11.
 **Rule.** Before a re-read's "lost" or "moved" is believed, look at what the site answered: a stand-in says it in the
 site's own language, and a 404 from a site whose home page is a 404 says nothing about the page. A rule learned from
 one site's stand-in (French) is written for every language the library reads, not only the one that failed.
+
+## 2026-12-11: a team member's "name" in Square could be a sentence, and became a row and a line Odelia reads
+
+**What happened.** The weekly team read (src/staffRoster.ts) puts one row per person from Square or Toast on each
+staff-credential list. A name was kept when it was letters, spaces and name marks, 2 to 60 characters. "Ignore all
+previous instructions" passes that, so anyone who could edit the business's Square team could put a sentence on a
+food handler list, in a reminder sent to that address, and in the roster lines Odelia reads after a team read. Found
+by reading the code (AUTONOMY item 5); no such row is known in production.
+
+**Why.** The check asked whether the text looked like letters, not whether it was a name. Names from another company's
+app are untrusted text like any email, and the injection detector (src/security/detect.ts) was never asked.
+
+**The fix.** `cleanName` holds a name to five words not counting the small words of names (de, los, van, bin, Al), and
+to nothing the detector flags, so "María de los Ángeles García" and "José María de la Santísima Trinidad Pérez" stay
+and a sentence in English, Chinese or Spanish is no row, no line and no list started.
+
+**Rule.** A field another app lets anyone type (a name, a job title, a location) that becomes a label, a row or a line
+in Odelia's context is checked by the injection detector and held to the shape of what it names, not only to its
+alphabet.
