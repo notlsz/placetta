@@ -146,6 +146,10 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [Does a single-member LLC with no employees need an EIN?](https://www.placetta.com/guides/answers/does-a-single-member-llc-need-an-ein.html)
 - [Do restaurant workers in California need a food handler card?](https://www.placetta.com/guides/answers/california-food-handler-card.html)
 - [Can a foreigner form an LLC in Texas?](https://www.placetta.com/guides/answers/can-a-foreigner-form-a-texas-llc.html)
+- [How much does a restaurant beer and wine license cost in New York City?](https://www.placetta.com/guides/answers/how-much-does-a-liquor-license-cost-in-new-york.html)
+- [How much does a beer and wine license cost for a restaurant in Washington State?](https://www.placetta.com/guides/answers/washington-restaurant-liquor-license-cost.html)
+- [Which alcohol permit does a restaurant need in Texas?](https://www.placetta.com/guides/answers/texas-restaurant-alcohol-permit.html)
+- [Food handler card or food manager certificate: which does a California restaurant need?](https://www.placetta.com/guides/answers/food-handler-vs-food-manager-california.html)
 
 ## Cities
 - [New York City, United States](https://www.placetta.com/guides/new-york-city/)
