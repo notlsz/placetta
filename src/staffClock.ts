@@ -30,12 +30,15 @@ export const CLOCKS: Clock[] = [
     url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=113948", checked: "2026-10-24", what: B("food handler card", "食品处理员卡"), es: "tarjeta de manipulador de alimentos" },
   { id: "ca-abc-rbs", quote: "Alcohol servers and managers have 60 days from their date of employment to complete their RBS certification.",
     url: "https://www.abc.ca.gov/education/rbs/frequently-asked-questions", checked: "2026-12-06", what: B("RBS alcohol server certification", "RBS 酒类服务认证"), es: "certificación RBS para servir alcohol" },
+  // Texas Food Establishment Rules §228.31, quoted on DSHS's own FAQ (read 2026-12-11; the library's proof, src/forms/proof.ts)
+  { id: "tx-food-handler", quote: "all food employees shall successfully complete an accredited food handler training course, within 30 days of employment.",
+    url: "https://www.dshs.texas.gov/food-handlers/faq.aspx", checked: "2026-12-11", what: B("food handler certificate", "食品从业人员证书"), es: "certificado de manipulador de alimentos" },
 ];
 
 /** Days the employee has, read from the clock's own sentence; null when the sentence doesn't state a count from hire. */
 export function clockDays(id: string | undefined): number | null {
   const c = CLOCKS.find(x => x.id === id);
-  const m = c?.quote.match(/\b(\d{1,3}) (?:calendar )?days (?:after the date of hire|of hire|from (?:their|the) date of (?:employment|hire))\b/i);
+  const m = c?.quote.match(/\b(\d{1,3}) (?:calendar )?days (?:after the date of hire|of (?:hire|employment)|from (?:their|the) date of (?:employment|hire))\b/i);
   return m ? Number(m[1]) : null;
 }
 export const clockOf = (id: string | undefined) => CLOCKS.find(x => x.id === id);
