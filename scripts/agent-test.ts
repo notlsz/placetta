@@ -3679,7 +3679,7 @@ async function speed() {
 
   // 2. the server's loop (runRounds, as agent-run runs it) through the real router (callModel) and the draft it saves:
   // two lookups in one round, then the answer
-  const server = async (fast: boolean) => {
+  const server = async (fast: boolean, lineFirst = false) => {
     let n = 0;
     const vendor = slowVendor(() => (n++ === 0 ? ask(["network_lessons", { city: "Flushing", region: "NY" }], ["network_lessons", { agency: "NYC Department of Health" }]) : say(answer)));
     const env = (k: string) => ({ ANTHROPIC_API_KEY: "a" } as Record<string, string>)[k];
@@ -3695,14 +3695,17 @@ async function speed() {
     // before: lookups ran one at a time (take them out of READ_ONLY for the old behaviour)
     if (!fast) READ_ONLY.delete("network_lessons");
     try {
-      let w = workspace(), first = 0, last = "";
+      let w = workspace(), first = 0, last = "", firstDraft = "";
       const t0 = performance.now();
-      const out = await runRounds({ state: startState([], "What do other businesses know about Flushing?"), ws: () => w, apply: p => { w = p(w); }, step: () => {}, draft: t => { if (t && !first) first = performance.now() - t0; last = t; },
-        send, lang: "en", deep: false, account: true, svc: slow, signal: new AbortController().signal, until: Date.now() + 60_000, research: false });
-      return { first: Math.round(first), done: Math.round(performance.now() - t0), text: "reply" in out ? (out.reply.text[0] as { en: string }).en : "", last };
+      const out = await runRounds({ state: startState([], "What do other businesses know about Flushing?"), ws: () => w, apply: p => { w = p(w); }, step: () => {}, draft: t => { if (t && !first) { first = performance.now() - t0; firstDraft = t; } last = t; },
+        send, lang: "en", deep: false, account: true, svc: slow, signal: new AbortController().signal, until: Date.now() + 60_000, research: false,
+        // the model's own first word is what's timed here; the first line before it (src/firstLine.ts) is timed below
+        ...(lineFirst ? {} : { instant: false }) });
+      return { first: Math.round(first), done: Math.round(performance.now() - t0), text: "reply" in out ? (out.reply.text[0] as { en: string }).en : "", last, firstDraft };
     } finally { READ_ONLY.add("network_lessons"); }
   };
-  const s0 = await server(false), s1 = await server(true);
+  const s0 = await server(false), s1 = await server(true), s2 = await server(true, true);
+  ok(s2.first < 50 && s2.firstDraft === "Looking that up now." && s2.text === answer, `server: with the first line, words show at ${s2.first} ms, before the model's first word at ${s1.first} ms, and the answer is the same`);
   ok(s0.text === answer && s1.text === answer && s1.last === answer, "the server's run ends with the same answer, and its last draft is the whole answer");
   ok(s1.first < s0.first - LOOKUP * 0.8 - GAP * 20, `server: the draft shows the first word at ${s1.first} ms instead of ${s0.first} ms`);
   SPEED.server = { before: s0.first, after: s1.first };

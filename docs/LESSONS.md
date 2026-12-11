@@ -8281,6 +8281,21 @@ Austin's temporary food page. A home baker selling at the market keeps the home 
 - A step from a program for fixed places (its page says so) is a fixed premises step, even when its title only says
   "inspection".
 
+## 2026-12-10: a timing test read Odelia's new first line as the model's first word (caught before any push)
+
+**What happened.** Every message that is work now shows one line the moment it is sent (src/firstLine.ts), before
+any model call. test:agent's speed check times when the model's first word reaches the draft, and it took the first
+draft of any kind as that word. With the line in front, both of its runs showed words at 3 ms, so the check that
+streaming beats waiting failed, though nothing about streaming had changed.
+
+**Why.** "First word" meant two things: the first words the owner sees, and the model's first word. The check was
+written when they were the same.
+
+**Rules.**
+- A check that times a first word says whose word it times. The model's streaming is timed with the first line off
+  (instant: false); the first line is timed on its own, and must show before the model's first word with the same
+  answer at the end.
+- The first line says what Odelia is starting. It never says a filing, payment, booking or message is done.
 ## 2026-12-10: a Texas food truck was sent to its city's health department after the state took over
 
 **What happened.** A taco truck, a coffee cart or a 餐车 anywhere in Texas got a row telling it to ask its city's or

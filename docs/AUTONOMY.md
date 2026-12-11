@@ -315,6 +315,15 @@ item in a row on one axis, one focus per screen).
   owner's approval, and six filings Autopilot could send alone are still to be read for a statement (item 1). test:e2e also
   fails 5 checks in "f. filing" that fail on main too, about a specialist filing by hand; it isn't in CI.
 
+- 2026-12-10, Duet parity work: two of the gaps found against Claude Duet. A first line for every message that is
+  work, shown the moment it is sent and before any model call (src/firstLine.ts, in the app and on the server's draft):
+  over the 46 live-evaluation prompts, 0 showed words before the model before and 46 do now, each line made in under
+  6 ms. It says what Odelia is starting, never that anything is done; time to finish is unchanged. And a Never said in
+  chat ("never email my landlord", "不要改我的截止日期") becomes a rule card on the app, a text or a call, which only an
+  owner's tap turns into a rule (src/saidRules.ts); a message that is only the rule ends there with no model call. A
+  condition ("without asking", "unless", "先问") is not a Never and makes no card. Tests: test:first-line (65 checks),
+  one check in test:agent, a lesson.
+
 - 2026-12-09 21:00 UTC, autonomy builder: a renewal carries last time's answers, and is started once (item 2's first
   part; item 1's grease moved to 17, since no same-day read of the agency's page was possible). When Odelia starts a
   renewal 60 days out, every lasting answer the agency approved last time comes over, with the documents that still hold

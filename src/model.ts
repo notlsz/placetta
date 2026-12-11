@@ -165,6 +165,9 @@ export type Change =
   /* Owner controls (src/autonomy.ts): changes held under Ask me first, run once an owner approves; a plan written under
      Plan first, which an owner approves before Odelia starts it. */
   | { op: "held"; calls: HeldCall[] }
+  /** A Never rule the owner said in chat (src/saidRules.ts): their tap in the app adds it (src/autonomy.ts addRule).
+   *  said: their sentence, shown on the card. */
+  | { op: "add_rule"; kind: "deny"; action: import("./autonomy").ActionKind; target?: string; said: string }
   | { op: "plan"; job: string }
   /** Replicate a store (src/replicate.ts): open a new location like `source` in each place, on one approval. */
   | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string }[] }
