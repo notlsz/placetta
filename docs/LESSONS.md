@@ -12314,3 +12314,26 @@ and a sentence in English, Chinese or Spanish is no row, no line and no list sta
 **Rule.** A field another app lets anyone type (a name, a job title, a location) that becomes a label, a row or a line
 in Odelia's context is checked by the injection detector and held to the shape of what it names, not only to its
 alphabet.
+
+## 2026-12-11: the landing scored 91 or 97 on the same bytes, by whether its script ran before the first frame
+
+**What happened.** Three phone Lighthouse runs of the live home page read 91, 91, 97, and /zh 90, 89, 89, with nothing
+changed between runs. Comparing the runs: when `landing.js` (150 KB) began to run at or before the first frame reached
+the screen, largest paint was about 3.2 s; when it began after, about 2.2 s. The two `defer` scripts ran as soon as
+the page was parsed, which on a slow phone is the same moment the first screen is ready to draw.
+
+**Why.** `defer` orders a script after parsing, not after painting. The first screen needs none of that script (the
+hero is in the HTML and the stylesheet), so 150 KB of work stood between a finished first screen and the screen.
+
+**The fix.** `site/late.js` (1 KB) starts the two scripts, in order, after the first paint and the fonts, at the first
+tap or key, when the tab is hidden, or at 2.5 s, whichever comes first; the pages name them with
+`<link rel="preload" as="script" data-late>` so they download early and wait. A script started this way can run after
+`DOMContentLoaded` and `load` are over, so `landing.js` no longer hangs anything on those events directly:
+`whenParsed` and `whenLoaded` run the work at once when the event has passed, and after the last late script when it
+hasn't. Clean section paths (/faq, /pricing), section links (/more.html#plans) and repeat visits were checked at 375,
+768 and 1280: every one scrolls where it did before.
+
+**Rule.** A script the first screen doesn't need starts after the first paint, not at `defer`. Any script that can
+start late never adds a listener for `DOMContentLoaded` or the window's `load` directly: it asks whether the event is
+already over. One score is not a reading: a page is measured three times, and two different answers on the same bytes
+is a finding to explain, not noise to average.
