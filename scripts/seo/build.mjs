@@ -95,7 +95,7 @@ const { T, FAQ, TIERS } = landingData(landingJs);
 /** The page's own script and stylesheet, each linked with a version from its content, so a deploy never pairs a page with
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
-const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/src="\/landing\.js(\?v=[0-9a-f]+)?"/, `src="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/src="\/crew\.js(\?v=[0-9a-f]+)?"/, `src="/crew.js?v=${assetV(CREW_JS)}"`);
+const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";
@@ -261,9 +261,10 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
     for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"]]) {
       const js = hantScript(read(src));
       put(`site/${name}.hant.js`, js);
-      const at = new RegExp(`src="/${name}\\.js(\\?v=[0-9a-f]+)?"`);
-      if (!at.test(hant)) throw new Error(`zh-hant: no <script src="/${name}.js"> to point at ${name}.hant.js`);
-      hant = hant.replace(at, `src="/${name}.hant.js?v=${createHash("sha256").update(js).digest("hex").slice(0, 10)}"`);
+      // the page names its script on a preload it runs after the first paint (site/late.js), or on a <script>
+      const at = new RegExp(`(src|href)="/${name}\\.js(\\?v=[0-9a-f]+)?"`);
+      if (!at.test(hant)) throw new Error(`zh-hant: nothing names /${name}.js to point at ${name}.hant.js`);
+      hant = hant.replace(at, (_, a) => `${a}="/${name}.hant.js?v=${createHash("sha256").update(js).digest("hex").slice(0, 10)}"`);
     }
     put("site/zh-hant.html", hant);
   }

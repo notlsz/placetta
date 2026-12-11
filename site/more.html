@@ -919,5 +919,6 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=4294bf4e8b"></script>
-<script defer src="/crew.js?v=0c8230288f"></script>
+<link rel="preload" as="script" href="/landing.js?v=77ced6aedb" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/crew.js?v=0c8230288f" fetchpriority="low" data-late>
+<script defer src="/late.js"></script>

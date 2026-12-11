@@ -703,5 +703,6 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.hant.js?v=9032176c81"></script>
-<script defer src="/crew.hant.js?v=1b14c59857"></script>
+<link rel="preload" as="script" href="/landing.hant.js?v=ff7bdf0f1b" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/crew.hant.js?v=1b14c59857" fetchpriority="low" data-late>
+<script defer src="/late.js"></script>
