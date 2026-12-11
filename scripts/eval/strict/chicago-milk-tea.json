@@ -55,6 +55,20 @@
       "agencyMatch": "public health"
     },
     {
+      "key": "il-food-handler",
+      "name": "Food handler training for staff",
+      "agency": "Illinois Department of Public Health",
+      "level": "state",
+      "required": true,
+      "verified": true,
+      "fee": null,
+      "source": "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html",
+      "quote": "Generally, employees should receive training within 30 days of hire and may be required to renew their training every three years.",
+      "read": "2026-12-11",
+      "match": "\\bil-food-handler\\b|food handler",
+      "agencyMatch": "illinois department of public health|IDPH"
+    },
+    {
       "key": "il-ides",
       "name": "Unemployment insurance employer registration",
       "agency": "Illinois Department of Employment Security",

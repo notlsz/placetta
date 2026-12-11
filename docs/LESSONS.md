@@ -12133,3 +12133,165 @@ Tried first and dropped: a smaller title on phones (38px) only moved the widths 
   `legal.css`) and check each; pages built by another loop are the ones missed.
 - Changing a size doesn't cure a title that fits by 2%: it moves the width where it flips. Measure every page at
   every common phone width (360 to 430) before and after.
+## 2026-12-11: the nightly walk failed and its issue named no failing line
+
+**What happened.** The walk of 00:41 UTC failed on 8303a51fe and wrote nine stage headings under "The lines that
+failed", and nothing else. Two things had gone, and the issue showed neither. `test:qa:sample` had 2 findings (the
+"Add" button of the Never rule sheet wasn't found at 390, in English and in Chinese; the same step had failed once on
+2026-12-09 and passed on the re-walk). And `test:lessons` stopped in the middle of a word, "a food wholesaler or
+distributor in Japa", with no verdict: it had passed, but a failure that night would have read the same.
+
+**Why.**
+- `scripts/lessons-properties.ts` printed its lists and its verdict and then called `process.exit()`. On Linux a pipe
+  takes Node's output in the background, and `process.exit()` drops what the pipe has not taken. The suite's output
+  had grown to 107,445 bytes; a pipe holds 65,536; the walk reads each stage through `| tail -60`, and GitHub's step
+  log is a pipe too. Measured here: 65,536 bytes arrived, and the BROKEN list and the verdict are the last lines the
+  suite prints. Eight other stages ended the same way and were only smaller.
+- The issue's body kept lines that begin FAIL or hold "failed". The QA walk's lines begin `FIND`, and no line named
+  the stage whose exit code had failed the run.
+- The run kept nothing: `qa-out/` (each finding with its screenshot) went with the runner, and the walk's picker
+  helper swallowed its own errors, so "couldn't find Add" was all there was. Five re-walks here (one at a time, six
+  at a time under three busy loops, and with the browser's processor slowed six and eight times) found nothing, and
+  a sheet opened right after a mode change stayed open for five seconds in six tries. The cause is not found.
+
+**The fix.** `scripts/exit-when-written.mjs`: the exit code is set at once and the process leaves when both streams
+have handed over their last byte; every stage of the walk and the sweep ends with it. The walk writes
+`STAGE failed: npm run <stage>` under the stage that stopped, the issue keeps `FIND` lines and the findings count, and
+a failed walk uploads `walk.log`, `qa-out/` and `abroad-out/` for 14 days. A step the QA walk can't find now says
+what was open instead ("; open: Add a Never rule, What") and what the picker before it did.
+
+**The guard.** `test:lessons`, "walk log": every stage named in flows-nightly.yml, and the sweep, has no
+`process.exit()` in its last lines; and 400,000 bytes with a verdict, read by a pipe that starts 0.2 s late, all
+arrive with the exit code.
+
+**Rules.**
+- A script whose last lines are its verdict ends with `exitWhenWritten(code)` or `process.exitCode`, never
+  `process.exit()`. The exit code says that it failed; the last lines say why, and they are the ones a pipe loses.
+- A report of a failure names the stage that failed and shows that stage's own failing lines. When a new stage
+  joins a walk, read its failing output and check the report's filter keeps it.
+- A property about a proof says "seen on this day or since", never "seen on this day". The same run found one that
+  pinned TTB's three sentences to 2026-12-10: the re-read reached ttb.gov with curl for the first time, moved their
+  days to 2026-12-11 as it should, and the property failed on a log that had only got better.
+- Generated files are made after their last input has changed. The same run built the guides while the proof
+  re-read was still running, committed `site/llms-full.txt` with yesterday's read days on 859 lines, and
+  `scripts/push.sh` refused the push when CI's own check rebuilt it. Run `npm run seo:all` last, after the re-read.
+- A check that fails one night in five keeps its evidence: the screenshot, what was on the screen, and every error
+  its helpers caught. A failure that passes on the re-walk is not closed until its cause is written down.
+
+## 2026-12-11: the seam sat 2px above the name on the Chinese Customers page, and main was red for five pushes
+
+**What happened.** From 05:13 UTC every CI run on main that reached `test:count-on` failed on one line: "375 zh: the
+seam is on the name's baseline: 350.203125 vs 348". Five sessions pushed on top of it, the deploys were held, and the
+flow run's own push (80a5386ec) was the sixth. A reader in Chinese on a phone with no Chinese font saw the same thing:
+the sky's edge two pixels above the line the name stands on.
+
+**Why.** The Chinese fonts had just been split in two (afb5edf62): a small sheet of faces that name the device's own
+fonts, and the downloadable slices in a second sheet that `site/hant.js` adds only after asking the device and
+finding none. `site/count-on.js` waited for the small sheet and then called `document.fonts.load()` with no text,
+which fetches the slice that holds a space and resolves. So the hero measured its seam on a stand-in, the slice
+holding the name arrived 30 to 200 ms later and moved the baseline, and nothing re-measured, because no size had
+changed. Every session's machine has Noto CJK installed: there the device answers, no slice is asked for, and the
+test passed. CI's runner has no Chinese font and landed in the window on every run.
+
+**The fix.** The hero asks for the name's face with the name's own characters; where that finds nothing it waits for
+the slices' sheet and asks again (inside the 4 s limit it already had); and every face that finishes loading later
+measures the seam again (`loadingdone`).
+
+**The guard.** `test:count-on`, part 4: a browser with every Chinese font on the machine hidden (fontconfig), the
+slices' sheet and each font file held back 0, 60, 120 and 200 ms, at 375 in Chinese: the seam is on the baseline, and
+the page did ask for the slices (so the fonts really were hidden). On the old code the three late cases fail with
+CI's own numbers.
+
+**Rules.**
+- `document.fonts.load()` is called with the text that will be drawn. With none it answers for a space.
+- A measurement taken from text is taken again when a face finishes loading, not only when a box changes size.
+- A browser test that depends on fonts hides the machine's own, so it sees what a device without them sees. A test
+  that passes here and fails on CI is read on CI's terms before anyone pushes on top of it: five pushes went onto a
+  red main, each green on its own machine.
+## 2026-12-11: a server-only file reached the browser through a file both sides import
+
+**What happened.** The seller templates (`src/sellerTemplates.ts`) were first called from `src/instantLane.ts`. The
+app's build stopped: "Server-only code in the browser build", because the templates import the playbooks' filler
+(`src/filingPlaybooks/fill.ts`) and the instant lane is imported by the app (`src/App.tsx`) to draw its draft. Caught
+by `npm run test:crash` before anything was pushed; `test:agent` and `tsc -b` had both passed.
+
+**Why.** The import was added by looking at what the file calls, not at who imports the file. `instantLane.ts` reads
+like server code and runs on the server, and it also ships to the browser.
+
+**The fix.** The lane is called from `src/serverRun.ts`, which never ships, and `src/sellerTemplates.ts` is on the
+build's server-only list (`vite.config.ts` SERVER_ONLY, `docs/SECURITY.md`), so the templates can't ship by another
+road either.
+
+**The guard.** The build's own check (the `placetta-server-only` plugin), run by `npm run test:crash` and the deploy.
+
+**Rules.**
+- Before a file gains an import of Odelia's instructions, tools, playbooks or templates, list who imports that file
+  (`grep -rn "from \"./<name>\"" src`): if the app does, the call belongs in `src/serverRun.ts` or `src/live.ts`.
+- A new file that holds how Odelia does a job goes on SERVER_ONLY in the commit that adds it.
+- A change to `src/live.ts`, `src/serverRun.ts` or anything they import runs `npm run test:crash` as well as
+  `test:agent`: only the build sees what ships.
+
+## 2026-12-11: Settings > Español was counted before the page had asked for a word
+
+**What happened.** GitHub's check of dcbb48a92 (the seller templates) failed one line of `test:locale`, "Settings >
+Language > Español (España): the whole app follows", and the site and server deploys were skipped. The same commit had
+passed it twice on the push's own machine, and nothing in the commit touches the language picker.
+
+**Why.** This morning's guard waits 900 ms and then until the stand-in server is quiet. On a slow runner the page
+hadn't sent its first question 900 ms after the click, so "quiet" was true at once and the count came before any
+answer. The guard covered an answer in flight, not a question not yet asked.
+
+**The fix.** `asked()` in `scripts/locale-test.mjs`: after the click, wait until a question is on its way (at most
+8 s), then settle and count. The threshold is as it was.
+
+**Rule.** "Nothing in flight" is not "done" until something has been in flight: a wait for a change the page must
+ask a server for starts by waiting for the first request.
+
+## 2026-12-11: about.html in Arabic was counted before the page had asked for a word, and main went red a third time
+
+**What happened.** GitHub's check of 609b56118 (the commit that fixed Settings > Español, above) failed another line
+of `test:locale`: "about.html in ar: translated (0 of 68)", every sample in English. The deploys were skipped. The
+same line had failed on cdb6b3164 that morning and passed on the next push; the 375 pass of the same page, seconds
+later in the same run, read 63 of 63.
+
+**Why.** The morning's fix gave one place the right wait and left its twin as it was. The walk of the website's other
+pages waited 1,600 ms after the page opened and then until the stand-in server was quiet. A page in another language
+first fetches the catalog (1.7 MB), then asks the server for words; on a slow runner the catalog took longer than
+1,600 ms, nothing had been asked, "quiet" was true at once, and the page was counted in English. The page itself was
+right: it shows its English until the words arrive, then the words. Held back by hand, the catalog 2,500 ms late gives
+the old wait CI's own line, "0 of 68".
+
+**The fix.** `scripts/locale-test.mjs`: the walk of the other pages and the app's first screen now use `asked()` (wait
+for the first question, at most 8 s, then settle). A new pass opens about.html in Arabic with the catalog held 2.5 s
+("about.html in ar, its catalog 2500 ms late: translated"): it fails on the old wait with "0 of 68" and passes on the
+new one.
+
+**Rule.** When a wait is found wrong in one place, search the file for every other place that waits the same way and
+fix them in the same commit: a flaky check fixed line by line costs a red main per line. And a timing fix is proven by
+making the machine slow on purpose (hold the file back), not by a pass on a fast one.
+
+## 2026-12-11: Poland's maintenance page was read as "the sentence is gone", and Louisiana's whole site as two moved pages
+
+**What happened.** The 12:48 UTC re-read of the licence library's sources (2,506 sentences) came back with one
+sentence lost and two pages "moved". Poland's company registration row (`pl-biznes`, Biznes.gov.pl) had lost its KRS
+sentence, so its plan row would have stopped claiming the step. Louisiana's retail food and food warehouse pages
+(`la-ldh-retail`, `la-ldh-warehouse`) answered HTTP 404 and were listed to be found at a new address. None of the
+three had changed. Biznes.gov.pl was answering every address with 200 and its maintenance page ("Prace serwisowe:
+Strona Biznes.gov.pl jest czasowo niedostępna"), and ldh.la.gov was answering every address, its home page included,
+with "HTTP Error 404. The requested resource is not found." Caught before the commit: the lost sentence by reading
+the page the reader had fetched, the two pages by the "moved pages" property.
+
+**Why.** The reader knew a site's stand-in page by English and French words only (2026-12-09, French customs'
+"Portail de secours"), and the Polish page was 1,830 characters, over the 1,500 that count as empty. And it judged a
+404 by the page alone: it never asked whether the site was answering at all.
+
+**The fix.** `scripts/eval/proof-read.py`: `WALL` knows a maintenance page in Polish, German, Spanish, Portuguese,
+Italian, French, Dutch, Japanese, Chinese, Korean and Turkish, on a short page only; `whole_site()` asks the site's
+home page when a page answers 404 or 410, and when that isn't answering either the sentence is carried as "the whole
+site answered HTTP 404, its home page too," which is not a moved page. A page gone from a site whose home page
+answers is still moved (Texas's stormwater page is). The three entries are recorded as the fixed reader writes them:
+carried on the day they were last seen, 2026-12-11.
+
+**Rule.** Before a re-read's "lost" or "moved" is believed, look at what the site answered: a stand-in says it in the
+site's own language, and a 404 from a site whose home page is a 404 says nothing about the page. A rule learned from
+one site's stand-in (French) is written for every language the library reads, not only the one that failed.

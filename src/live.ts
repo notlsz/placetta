@@ -148,6 +148,7 @@ import { alsoText, heading } from "./plan/also";
 import { entryPacket, packetForModel } from "./plan/packet";
 import { compareTable, coveredCities, daysSay, feesSay, openDoes, parseTargets, replicate, replicationForModel } from "./replicate";
 import { PLAYBOOKS, playbookById } from "./filingPlaybooks";
+import { SELLER_TEMPLATES, fillTemplate, templateById } from "./sellerTemplates";
 import { proofCurrent } from "./plan/ask";
 import { addUsed, citedPages, sourceLinks, sourcesLine, type Used, usedBy } from "./sources";
 import { STAFF_LANGS, staffLanguageCheck, staffLanguages } from "./staff";
@@ -214,7 +215,7 @@ export const API_MODELS = [{ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5"
 /** Tools that only look things up. When the model asks for several in one round, they run at the same time; anything
  *  that changes the workspace runs on its own, in the order the model asked, so a lookup after a change sees it. */
 export const READ_ONLY = new Set(["find_documents", "read_records", "store_checks", "where_we_stand", "read_calendar", "find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
-  "inspection_guide", "appeal_options", "visa_options", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_bank", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
+  "inspection_guide", "appeal_options", "visa_options", "seller_template", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_bank", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
 /** Every tool the model asked for in one round, results in its order: a run of lookups together, everything else one by one. */
 export const runAll = <R>(uses: Block[], one: (u: Block) => Promise<R>): Promise<R[]> => runAllWith(READ_ONLY, uses, one);
 /** The Messages API tool loop with Odelia's lookups side by side (src/agentCore.ts). */
@@ -354,6 +355,7 @@ Rules:
 - Never invent the person's facts. If something is missing, leave the field empty (never "TBD", "unknown" or a placeholder, which count as empty) and ask for it at the end; in a drafted document use [brackets].
 - Never invent a license or permit name, form number, agency, fee, processing time, rule or date. Take them from find_official_forms${research ? " or an official page you read and cite" : ""}; anything you couldn't confirm there, call an estimate to confirm with the agency, or leave out.
 - High-cost or regulated licences (a money transmitter, FDA, DEA, firearms, alcohol, tobacco, defense trade) and any licence in Hong Kong, Macau or mainland China (a business licence in Shanghai, a restaurant in Shenzhen, a liquor licence in Hong Kong): read license_rules first and answer only from what it returns, with its sources. Any other licence, anywhere: call license_rules too, because it returns the licences you researched before (its saved research) so you don't research them twice. Where it says a licence or place isn't covered and nothing was saved, say it isn't verified yet and research the agency's own pages (when research is on); once you've read the agency's sentence, skill_save it as kind license with its place, agency and sources. Never name a licence, agency, fee or timeline for these from memory. To get one, start a job per licence with set_plan from its case steps; you prepare and track, the owner approves, and the owner or a local agent submits it.
+- A US online seller's paper (a Children's Product Certificate, an FCC Supplier's Declaration of Conformity, a U.S. agent designation, or the facts for a trademark, a design patent or a copyright filing): call seller_template, which fills, checks and writes it in code; ask for its open blanks in one message, and give its document back word for word. Never write one from memory.
 - Visas (hiring someone from abroad, sponsoring, a work permit, a route by name; or a business trip or travel, with purpose visit): read visa_options first and answer only from what it returns, with its sources. Where it says a country isn't covered, say its routes aren't verified in the library yet${research ? ", then look them up right away with web_search and web_fetch on that government's own pages (never a law firm's summary), quote the sentence and link it, say you read it today, and run the case as a job from the steps the tool returns; if no official page can be read, say so and name the authority to ask" : ", and name that country's immigration authority as the one to ask"}. Never state a route, fee, quota or processing time from memory. You prepare the documents and track the steps, and nothing is filed until the person approves. You are not a lawyer: when the choice turns on the person's own case, say so, and pass on who may advise on immigration there when the tool names it.
 - A question about this business's own permits, stores, dates or what's waiting ("What permits do I still need for San Jose?", "When do we open?", "What's left?", "还需要哪些许可") is answered from the workspace first: check_progress, its applications, stores and deadlines. Never answer it from find_official_forms alone, and never say you're not sure about permits the workspace already holds.
 - A question about a requirement ("Do I need a seller's permit?", "When does the business tax renew?") is answered from find_official_forms${research ? " or an official page you read" : ""}: say what the agency states, name the agency and give its official link. When neither confirms the answer, say you're not sure and who to ask: the agency that decides it and its official site. Never fill the gap with a guess.
@@ -2789,6 +2791,30 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (!r) return { form: off.form, covered: false, note: "Placetta hasn't confirmed this form's address rules with three sources yet. Use the company's own address in the country it is applying in; for a registered or statutory agent, a street address in that state. Ask the agency when unsure." };
         return { form: off.form, state: formState(id), read: r.read, lines: Object.entries(r.fields).map(([field, f]) => ({ field, label: off.fields.find(x => x.id === field)?.label.en ?? field, rule: f.rule, accepts: f.what.en, po_box: f.poBox, if_the_business_has_none: f.ifNone.en,
           sources: f.confirmations.map(c => ({ url: c.url, says: c.quote, kind: c.kind })) })) };
+      },
+    },
+    {
+      name: "seller_template",
+      description: `A fill-in-the-blank template for a US online seller's document, filled, checked and written in code: ${SELLER_TEMPLATES.map(t => `${t.id} (${t.name.en})`).join(", ")}. One call returns the lines the business profile already answers, the blanks still open, what would get it sent back, and the finished document once every blank is in. Ask the person for every open blank in one message, then call it again with their answers. It changes nothing and files nothing. For a trademark or a design patent it returns the facts sheet the attorney or the registered practitioner starts from: never write the application, the goods and services or the claim yourself.`,
+      inputSchema: { type: "object", properties: {
+        template: { type: "string", enum: SELLER_TEMPLATES.map(t => t.id) },
+        answers: { type: "array", description: "The person's answers, each by the blank's number or its label as this tool gave it", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" } }, required: ["label", "value"] } },
+      }, required: ["template"] },
+      execute(i) {
+        const t = templateById(str(i.template));
+        if (!t) throw new Error(`template must be one of ${SELLER_TEMPLATES.map(x => x.id).join(", ")}`);
+        if (t.kind === "playbook") return { template: t.id, name: t.name.en, use_instead: "follow_playbook", playbook: t.playbook, why: t.signer.en };
+        const answers = arr(i.answers).map(a => a as Record<string, unknown>).map(a => ({ label: str(a.label, 200), value: str(a.value, 1000) })).filter(a => a.label && a.value);
+        const f = fillTemplate(t, get().facts, answers, daysFromNow(0));
+        const stops = f.problems.filter(p => p.stop), notes = f.problems.filter(p => !p.stop);
+        return { template: t.id, name: t.name.en, kind: t.kind, who_signs_and_sends: t.signer.en,
+          filled: f.lines.filter(l => l.value).map(l => ({ n: l.n, label: l.label.en, value: l.value, from: l.from })),
+          ...(f.missing.length ? { ask_once: f.missing.map(m => ({ n: m.n, label: m.label.en, ...(m.source === "report" ? { where: "on the lab's test report" } : {}) })), do_next: "Ask the person for every one of these in one short message. When they answer, call seller_template again with all the answers, by these numbers." } : {}),
+          ...(stops.length ? { fix_first: stops.map(p => ({ ...(p.n ? { n: p.n } : {}), problem: p.note.en })) } : {}),
+          ...(notes.length ? { notes: notes.map(p => p.note.en) } : {}),
+          ...(f.document ? { document: f.document, show: "Give the person the document exactly as written here, in English: the agencies require English. Change no word of it." } : {}),
+          fixed_words: t.fixed.map(x => ({ label: x.label, text: x.text })),
+          sources: t.sources.map(s => ({ url: s.url, ...(s.says ? { says: s.says } : {}) })) };
       },
     },
     {

@@ -17,6 +17,7 @@ import { groupOf, groupsFor } from "../src/toolIntent";
 import { BUILTIN } from "../src/skills";
 import { ideas } from "../src/ideas.ts";
 import { MAX_TOOLS } from "../supabase/functions/agent-run/limits";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 let fails = 0, n = 0;
 const ok = (cond: unknown, m: string, extra?: unknown) => { n++; if (cond) console.log("ok  ", m); else { console.error("FAIL", m, extra === undefined ? "" : JSON.stringify(extra).slice(0, 700)); fails++; } };
@@ -332,4 +333,4 @@ await (async () => {
 })();
 
 console.log(fails ? `\n${fails} of ${n} failed` : `\nall ${n} passed`);
-process.exit(fails ? 1 : 0);
+exitWhenWritten(fails ? 1 : 0);
