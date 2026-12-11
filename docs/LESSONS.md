@@ -12331,3 +12331,25 @@ is. A guard written for one word order doesn't cover the other.
   trade's clients ("Plumbing for bars", "Electrician who helps restaurants"), the place is run with the trade
   ("Pharmacy & café"), or the trade is a hotel's or a gun range's own.
 - When a trade gains new words, test them as a name before an eating word and after one.
+## 2026-12-11: a "Mesero", a 服務員 and a "Gerente" were left off California's RBS list, and an "Owner/Chef" off Texas's food handler list (bug hunt)
+
+**What happened.** The crew read from Square or Toast becomes one row per person on each staff-credential list
+(`src/staffRoster.ts` `needsCredential`). The RBS list takes those whose job title says they serve or manage; the
+food handler list takes everyone but titles that never handle food. Both lists of words were English and Simplified
+Chinese only, so a server titled "Mesero", "Cantinero", "Camarero", "Gerente", 服務員, 調酒師, 經理, 領班, "Serveur",
+"Kellnerin", 바텐더, 店長, "Phục vụ", or "GM", "Asst. Mgr", "Bar Mgr" got no RBS row and no reminder before their 60
+days ran out. And a title was read as not food by one word alone: "Owner/Chef", "Chef-Owner", "Owner & Cook",
+"Driver / Cook", "Kitchen admin" left an owner or driver who cooks off the food handler list, which now runs in Texas
+and Illinois too (0d7919678, 24ff20cca). "Chofer", "Contador", 會計 and 司機 went on it.
+
+**Why.** The 2026-12-06 fix ("job titles read in Chinese too") added the Simplified words and stopped there, and the
+word that takes someone off a list was read without the words beside it.
+
+**The fix.** `SERVES` reads Traditional Chinese, Spanish, French, German, Italian, Portuguese, Korean, Japanese,
+Vietnamese and Mgr/GM; `FOOD_JOB` keeps on the food handler list any title that names food work, whatever else it
+names; `NOT_FOOD` reads Traditional Chinese and Spanish. A cook, host, busser, dishwasher or barista is still never on
+the RBS list, and "Payroll prep" or a server admin is no food work.
+
+**Rule.** A crew's job titles are typed in the crew's own language: a word list that puts a person on (or takes them
+off) a credential list is written for every language the product serves, and a word that takes someone off is read
+together with the words beside it.
