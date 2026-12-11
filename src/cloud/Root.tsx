@@ -40,6 +40,7 @@ import { partnerMe } from "./partnersApi";
 import { Paywall, Verified } from "./Paywall";
 import { EarlyAccess } from "./EarlyAccess";
 import { captureMcpAuth, McpConsent, pendingMcpAuth } from "./McpConsent";
+import { landingWorkspace } from "./link";
 
 /* Signed-in Placetta: sign in with Google, Microsoft or an email code, then two-step sign-in if it's on.
    Invites to a teammate's workspace are accepted on sign-in. New businesses start with onboarding (and the filing
@@ -48,6 +49,10 @@ import { captureMcpAuth, McpConsent, pendingMcpAuth } from "./McpConsent";
 
 const readLang = (): Lang => { try { const v = localStorage.getItem("placetta-lang") ?? localStorage.getItem("placetta-agent-lang"); if (v === "en" || v === "zh") return v; } catch { /* blocked */ } return navigator.language?.toLowerCase().startsWith("zh") ? "zh" : "en"; };
 const lastWs = { get: () => { try { return localStorage.getItem("placetta-ws") ?? ""; } catch { return ""; } }, set: (v: string) => { try { localStorage.setItem("placetta-ws", v); } catch { /* blocked */ } } };
+/** The workspace to open next (src/cloud/link.ts landingWorkspace): the one a link names, else the last one opened here.
+ *  Read at each step before the workspace opens (setting a password, the age question, two-step), so an invited person
+ *  lands in the workspace they were invited to. */
+const wanted = () => { try { return landingWorkspace(location.search, lastWs.get()); } catch { return lastWs.get(); } };
 
 function Frame({ lang, setLang, children }: { lang: Lang; setLang: (l: Lang) => void; children: React.ReactNode }) {
   const [doc, setDoc] = useState<string | null>(null);
@@ -946,6 +951,10 @@ export function CloudRoot() {
       const mcpReq = pendingMcpAuth();
       if (mcpReq) { setPhase({ k: "mcp", email: me.email, req: mcpReq, rows: rows.filter(r => r.role === "owner" || r.role === "admin").map(r => ({ id: r.id, name: r.name })), start: row.id }); return; }
       if (joined) notice = lang === "zh" ? `已加入 ${joined} 个团队工作区。` : `You joined ${joined} team workspace${joined > 1 ? "s" : ""}.`;
+      // A link named a workspace this person isn't on (an invite that ran out or was withdrawn, or they were removed):
+      // say so, rather than opening another workspace with no word about the one they expected.
+      const named = landingWorkspace(location.search, "");
+      if (named && !joined && !rows.some(r => r.id === named) && !notice) notice = L(B("You're not on the workspace that link was for. If you were invited, the invite may have expired or been withdrawn: ask the person who invited you to send it again.", "您不在该链接对应的工作区中。如果您是受邀加入的，邀请可能已过期或被撤回，请让邀请人重新发送。"));
       lastWs.set(row.id);
       const params = new URLSearchParams(location.search);
       if (params.get("connect_finish")) {
@@ -1017,7 +1026,7 @@ export function CloudRoot() {
           const fresh = !!u?.created_at && Date.now() - Date.parse(u.created_at) < 30 * 60_000;
           if (u?.email && (r.kind === "session" || fresh)) { setPhase({ k: "verified", email: u.email, fresh, texted: !api.PREVIEW && !!pendingStart() }); return; }
         }
-        void open(new URLSearchParams(location.search).get("ws") || lastWs.get());
+        void open(wanted());
       });
     };
     void link.then(async r => {
@@ -1034,7 +1043,7 @@ export function CloudRoot() {
     });
     return () => sub.unsubscribe();
   }, [open, setPhase]);
-  const recovered = () => { recovering.current = false; booted.current = true; void open(lastWs.get()); };
+  const recovered = () => { recovering.current = false; booted.current = true; void open(wanted()); };
 
   // Sign in, sign up, reset, two-step and setup are always light; the workspace follows the person's appearance setting.
   const gate = phase.k !== "app" && phase.k !== "hq" && phase.k !== "partner";
@@ -1051,8 +1060,8 @@ export function CloudRoot() {
     <Frame lang={lang} setLang={setLang}>
       {phase.k === "loading" && <div className="gate-card"><div className="gate-bot"><GateBot busy /></div><p className="gate-sub">{L(B("Opening your workspace…", "正在打开工作区…"))}</p></div>}
       {phase.k === "signin" && <PlanFirst lang={lang}><SignIn lang={lang} start={start?.peek?.status === "ok" ? start.peek : null} note={linkNote} key={linkNote ? "note" : "plain"} /></PlanFirst>}
-      {phase.k === "claim" && <ClaimStart lang={lang} email={phase.email} token={phase.token} peek={phase.peek} onDone={(id, n) => { setStart(null); void open(id, n); }} onSkip={() => { clearStart(); setStart(null); void open(lastWs.get()); }} />}
-      {phase.k === "welcome" && <SetPassword lang={lang} invited onDone={() => void open(lastWs.get())} onCancel={() => void open(lastWs.get())} />}
+      {phase.k === "claim" && <ClaimStart lang={lang} email={phase.email} token={phase.token} peek={phase.peek} onDone={(id, n) => { setStart(null); void open(id, n); }} onSkip={() => { clearStart(); setStart(null); void open(wanted()); }} />}
+      {phase.k === "welcome" && <SetPassword lang={lang} invited onDone={() => void open(wanted())} onCancel={() => void open(wanted())} />}
       {phase.k === "recover" && <SetPassword lang={lang} onDone={recovered} onCancel={() => { recovering.current = false; void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "sso" && (
         <div className="gate-card">
@@ -1065,23 +1074,23 @@ export function CloudRoot() {
           <button type="button" className="lnk" onClick={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }}>{L(B("Sign out", "退出登录"))}</button>
         </div>
       )}
-      {phase.k === "age" && <AgeGate lang={lang} onDone={() => void open(lastWs.get())}
+      {phase.k === "age" && <AgeGate lang={lang} onDone={() => void open(wanted())}
         onRefused={() => { void api.signOut().catch(() => undefined).then(() => setPhase({ k: "age_refused" })); }}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "age_refused" && <AgeRefused lang={lang} onBack={() => setPhase({ k: "signin" })} />}
-      {phase.k === "twostep" && <TwoStepCode lang={lang} factorId={phase.factorId} onDone={() => void open(lastWs.get())} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
+      {phase.k === "twostep" && <TwoStepCode lang={lang} factorId={phase.factorId} onDone={() => void open(wanted())} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "mcp" && <McpConsent lang={lang} email={phase.email} req={phase.req} rows={phase.rows} start={phase.start} onDone={() => void open(phase.start)} />}
       {phase.k === "verified" && <Verified lang={lang} email={phase.email} fresh={phase.fresh} texted={phase.texted}
-        onGo={() => void open(new URLSearchParams(location.search).get("ws") || lastWs.get())}
+        onGo={() => void open(wanted())}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "pay" && <Paywall lang={lang} email={phase.email} row={phase.row} rows={phase.rows} pending={phase.pending}
         onPaid={() => void open(phase.row.id)} onSwitch={id => void open(id)}
         onHq={phase.hq.length ? () => setPhase({ k: "hq", email: phase.email, rows: phase.hq }) : undefined}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
-      {phase.k === "early" && <EarlyAccess lang={lang} email={phase.email} waitlisted={phase.waitlisted} onIn={() => void open(lastWs.get())}
+      {phase.k === "early" && <EarlyAccess lang={lang} email={phase.email} waitlisted={phase.waitlisted} onIn={() => void open(wanted())}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "onboard" && <Onboard lang={lang} email={phase.email} agreedAtSignup={!!phase.agreed} note={phase.note} onCreated={id => void open(id)} onCancel={phase.back !== undefined ? () => void open(phase.back!) : undefined} />}
-      {phase.k === "error" && <div className="gate-card"><h1>{L(B("Something went wrong.", "出了点问题。"))}</h1><p className="gate-sub">{phase.msg}</p><button type="button" className="sbtn ink" onClick={() => void open(lastWs.get())}>{L(B("Try again", "重试"))}</button></div>}
+      {phase.k === "error" && <div className="gate-card"><h1>{L(B("Something went wrong.", "出了点问题。"))}</h1><p className="gate-sub">{phase.msg}</p><button type="button" className="sbtn ink" onClick={() => void open(wanted())}>{L(B("Try again", "重试"))}</button></div>}
     </Frame>
   );
 }

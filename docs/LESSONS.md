@@ -10661,6 +10661,24 @@ characters after main's new `.replace(/\s/g, "")`, inside its second string, whe
   word in Traditional needs every character of that word folded, or none.
 - Patches written on different bases are tested again together, after the merge, before anything ships.
 
+## 2026-12-10: someone invited who already had a workspace landed in their own one
+
+**What happened.** Testing Settings, Team end to end (scripts/e2e/team.ts) found that a person who already had a
+workspace of their own, invited to another, opened the email's link and was joined, but the app opened their own
+workspace with one line saying they had joined another. They had to find the workspace they were invited to.
+
+**Why.** The invite link carried only the one-time token. After sign-in the app opens the workspace named in the
+address (?ws=) or the last one opened on that device, and the link named none. Separately, the test's stand-in for
+Supabase refused a second invite to an address invited before but never signed in, where Supabase sends it again as
+an invite; a test that differs from the service it stands in for hides what people really see.
+
+**The guards.** The invite and the resent invite name the workspace (`ws=`); the app reads it at every step before
+the workspace opens (setting a password, the age question, two-step), and when a link names a workspace the person
+isn't on, it says the invite may have expired or been withdrawn. The stand-in invites an unconfirmed address again,
+as GoTrue does.
+
+**Rule.** A link that brings someone in names where they are going. A stand-in for a service answers as the service
+does, checked against the service's own behavior, not what was easiest to write.
 ## 2026-12-10: main went red because a pull request was merged before its slowest check finished
 
 **What happened.** #199 was merged once CI's quick jobs passed, with the app job still running, to beat main moving

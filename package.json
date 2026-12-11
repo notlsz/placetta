@@ -100,6 +100,7 @@
     "test:e2e": "deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/run.ts",
     "scan:local": "bash scripts/scan/local.sh",
     "test:tenancy": "deno run -A --no-check --no-lock --node-modules-dir=none scripts/tenancy/run.ts",
+    "test:team": "deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/team.ts",
     "check:messaging": "deno run -A --no-lock --node-modules-dir=none scripts/check-messaging.ts",
     "test:dnc": "node --test scripts/dnc.test.mjs",
     "dnc": "node scripts/dnc.mjs",

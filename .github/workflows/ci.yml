@@ -288,6 +288,12 @@ jobs:
             PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
           fi
           PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/tenancy/run.ts
+      # Settings, Team end to end (scripts/e2e/team.ts): invite, the email and its link, signing in as the invited
+      # person, what each role may do, role changes and removal in the audit trail, and the edges
+      - name: Team test
+        run: |
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/team.ts
   # docs/soc2/policies/secure-development.md and vulnerability-management.md
   security:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
