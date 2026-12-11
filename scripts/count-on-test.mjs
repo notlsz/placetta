@@ -18,8 +18,11 @@
      4. with reduced motion: nothing hidden, nothing moved, no filter, and the wheel scrolls the page as usual.
    Exits 1 on any failure. Playwright as scripts/site-links-test.mjs finds it. */
 import { createServer } from "node:http";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
 const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = resolve(ROOT, opt("dir", "site")), BUILT = SITE !== join(ROOT, "site");
@@ -167,7 +170,38 @@ try {
   await ctx.close();
 } catch (e) { fail("reduced motion: the page could be read", e.message.split("\n")[0]); }
 
+/* 4. Chinese on a device with no Chinese font, its fonts a little late (docs/LESSONS.md, 2026-12-11, "the seam sat 2px
+      above the name"): the slices' sheet comes after site/hant.js has asked the device, and a face that arrived 30 to
+      200 ms later moved the name's baseline to 350.2 over a seam measured at 348. CI's runner has no Chinese font and
+      landed in that window on every run; a session's machine has Noto CJK and never asked for a slice. So this hides
+      every font the machine has for Chinese (fontconfig, Linux) and holds each font file back by a set time. */
+try {
+  let env = null;
+  if (process.platform === "linux") {
+    const fams = [...new Set(spawnSync("fc-list", [":lang=zh", "family"], { encoding: "utf8" }).stdout.split(/[\n,]/).map(x => x.trim()).filter(Boolean))];
+    const dir = mkdtempSync(join(tmpdir(), "count-on-fonts-"));
+    writeFileSync(join(dir, "fonts.conf"), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n<include ignore_missing="yes">${process.env.FONTCONFIG_FILE || "/etc/fonts/fonts.conf"}</include>\n<cachedir>${join(dir, "cache")}</cachedir>\n<selectfont><rejectfont>\n${fams.map(x => `<pattern><patelt name="family"><string>${x.replace(/[<&]/g, "")}</string></patelt></pattern>`).join("\n")}\n</rejectfont></selectfont>\n</fontconfig>\n`);
+    env = { ...process.env, FONTCONFIG_FILE: join(dir, "fonts.conf") };
+  }
+  const bare = await chromium.launch(env ? { env } : {});
+  for (const late of [0, 60, 120, 200]) {
+    const ctx = await bare.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1 });
+    const p = await ctx.newPage();
+    await p.addInitScript(() => { try { localStorage.setItem("placetta-lang", "zh"); } catch (e) { /* none */ } });
+    let slices = 0;
+    await p.route(/\/fonts\/(?:fonts-zh-web\.css|files\/|hero\/)/, async r => { if (/fonts-zh-web\.css/.test(r.request().url())) slices++; await new Promise(go => setTimeout(go, late)); await r.continue().catch(() => {}); });
+    await p.goto(BASE + "/customers", { waitUntil: "networkidle" });
+    await p.waitForFunction(() => document.getElementById("band")?.getAttribute("data-ready") === "1", null, { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const fin = await at(p, null);
+    check(Math.abs(fin.baseline - fin.seam) <= 1, `375 zh, no Chinese font on the device, fonts ${late} ms late: the seam is on the name's baseline`, `${fin.baseline} vs ${fin.seam}`);
+    if (late === 0 && env) check(slices > 0, "375 zh, no Chinese font on the device: the page asks for the slices' sheet (the fonts really are hidden)", `${slices} requests`);
+    await ctx.close();
+  }
+  await bare.close();
+} catch (e) { fail("no Chinese font on the device: the page could be read", e.message.split("\n")[0]); }
+
 await browser.close();
 server.close();
 console.log(fails ? `\ntest:count-on: ${fails} failed` : "\ntest:count-on: all passed");
-process.exit(fails ? 1 : 0);
+exitWhenWritten(fails ? 1 : 0);

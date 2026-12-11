@@ -35,6 +35,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -238,7 +239,9 @@ function makeWalker(page, combo, flowName) {
     async tap(target, { optional = false, within, wait = 350, what } = {}) {
       const l = w.find(target, within);
       if (!(await l.count())) {
-        if (!optional) await w.record("step", `couldn't find ${what ?? String(target)}`);
+        // say what was on the screen instead, and what the picker before it did: twice the nightly walk said only
+        // "couldn't find Add (Never rule)" at 390 and left nothing to find the cause with (docs/LESSONS.md, 2026-12-11)
+        if (!optional) await w.record("step", `couldn't find ${what ?? String(target)}${await openLayers(page)}${pickTrouble.get(page) ? `; the picker before it: ${pickTrouble.get(page)}` : ""}`);
         return false;
       }
       await l.scrollIntoViewIfNeeded().catch(() => {});
@@ -1211,12 +1214,23 @@ flow("odelia-playbooks-updates", ["sample", "preview"], async w => {
 
 /* A dropdown is Placetta's own picker since Dec 3 (src/Picker.tsx): a button that opens a listbox, with the native
    <select> kept hidden for the form. Choose the first option through what a person sees; a visible native one directly. */
+/** What a picker did when it didn't take a choice, by page: read by the next step that can't be found. */
+const pickTrouble = new WeakMap();
+/** The sheets, menus and lists on the screen, for a finding: "; open: Add a Never rule, What". */
+async function openLayers(page) {
+  const open = await page.evaluate(() => [...document.querySelectorAll("[role=dialog], [role=listbox], [role=menu]")].filter(e => e.getClientRects().length)
+    .map(e => e.getAttribute("aria-label") || String(e.className).split(" ")[0] || e.tagName.toLowerCase())).catch(() => []);
+  return `; open: ${open.length ? open.join(", ") : "no sheet, menu or list"}`;
+}
 async function pickFirst(p, scope, o = {}) {
+  pickTrouble.delete(p);
+  const why = (what, e) => pickTrouble.set(p, `${what}: ${String(e?.message ?? e).split("\n")[0]}`);
   const btns = await scope.locator("[aria-haspopup=listbox]").filter({ visible: true }).all();
   for (const b of o.all ? btns : btns.slice(0, 1)) {
-    await b.click().catch(() => {});
+    await b.click().catch(e => why("it didn't open", e));
     const opt = p.locator("[role=listbox] [role=option]:not([aria-disabled=true])").filter({ visible: true }).first();
-    if (await opt.count()) await opt.click().catch(() => {}); else await p.keyboard.press("Escape").catch(() => {});
+    if (await opt.count()) await opt.click().catch(e => why("its first choice didn't take the click", e));
+    else { why("it showed no choice", "Escape was pressed"); await p.keyboard.press("Escape").catch(() => {}); }
   }
   if (btns.length) return;
   for (const s of await scope.locator("select").filter({ visible: true }).all()) {
@@ -1736,4 +1750,4 @@ const byKind = {};
 for (const f of findings) byKind[f.kind] = (byKind[f.kind] ?? 0) + 1;
 writeFileSync(join(OUT, "findings.json"), JSON.stringify({ sample: SAMPLE, preview: PREVIEW, site: SITE, widths: WIDTHS, langs: LANGS, checkpoints, flows: Object.fromEntries(walked), byKind, findings }, null, 2));
 console.log(`\n${findings.length} finding${findings.length === 1 ? "" : "s"} over ${walked.size} flows and ${checkpoints} checked screens${findings.length ? ": " + Object.entries(byKind).map(([k, v]) => `${v} ${k}`).join(", ") : ""}. Findings: ${join(OUT, "findings.json")}`);
-process.exit(findings.length ? 1 : 0);
+exitWhenWritten(findings.length ? 1 : 0);

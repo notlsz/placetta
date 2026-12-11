@@ -12133,3 +12133,78 @@ Tried first and dropped: a smaller title on phones (38px) only moved the widths 
   `legal.css`) and check each; pages built by another loop are the ones missed.
 - Changing a size doesn't cure a title that fits by 2%: it moves the width where it flips. Measure every page at
   every common phone width (360 to 430) before and after.
+## 2026-12-11: the nightly walk failed and its issue named no failing line
+
+**What happened.** The walk of 00:41 UTC failed on 8303a51fe and wrote nine stage headings under "The lines that
+failed", and nothing else. Two things had gone, and the issue showed neither. `test:qa:sample` had 2 findings (the
+"Add" button of the Never rule sheet wasn't found at 390, in English and in Chinese; the same step had failed once on
+2026-12-09 and passed on the re-walk). And `test:lessons` stopped in the middle of a word, "a food wholesaler or
+distributor in Japa", with no verdict: it had passed, but a failure that night would have read the same.
+
+**Why.**
+- `scripts/lessons-properties.ts` printed its lists and its verdict and then called `process.exit()`. On Linux a pipe
+  takes Node's output in the background, and `process.exit()` drops what the pipe has not taken. The suite's output
+  had grown to 107,445 bytes; a pipe holds 65,536; the walk reads each stage through `| tail -60`, and GitHub's step
+  log is a pipe too. Measured here: 65,536 bytes arrived, and the BROKEN list and the verdict are the last lines the
+  suite prints. Eight other stages ended the same way and were only smaller.
+- The issue's body kept lines that begin FAIL or hold "failed". The QA walk's lines begin `FIND`, and no line named
+  the stage whose exit code had failed the run.
+- The run kept nothing: `qa-out/` (each finding with its screenshot) went with the runner, and the walk's picker
+  helper swallowed its own errors, so "couldn't find Add" was all there was. Five re-walks here (one at a time, six
+  at a time under three busy loops, and with the browser's processor slowed six and eight times) found nothing, and
+  a sheet opened right after a mode change stayed open for five seconds in six tries. The cause is not found.
+
+**The fix.** `scripts/exit-when-written.mjs`: the exit code is set at once and the process leaves when both streams
+have handed over their last byte; every stage of the walk and the sweep ends with it. The walk writes
+`STAGE failed: npm run <stage>` under the stage that stopped, the issue keeps `FIND` lines and the findings count, and
+a failed walk uploads `walk.log`, `qa-out/` and `abroad-out/` for 14 days. A step the QA walk can't find now says
+what was open instead ("; open: Add a Never rule, What") and what the picker before it did.
+
+**The guard.** `test:lessons`, "walk log": every stage named in flows-nightly.yml, and the sweep, has no
+`process.exit()` in its last lines; and 400,000 bytes with a verdict, read by a pipe that starts 0.2 s late, all
+arrive with the exit code.
+
+**Rules.**
+- A script whose last lines are its verdict ends with `exitWhenWritten(code)` or `process.exitCode`, never
+  `process.exit()`. The exit code says that it failed; the last lines say why, and they are the ones a pipe loses.
+- A report of a failure names the stage that failed and shows that stage's own failing lines. When a new stage
+  joins a walk, read its failing output and check the report's filter keeps it.
+- A property about a proof says "seen on this day or since", never "seen on this day". The same run found one that
+  pinned TTB's three sentences to 2026-12-10: the re-read reached ttb.gov with curl for the first time, moved their
+  days to 2026-12-11 as it should, and the property failed on a log that had only got better.
+- Generated files are made after their last input has changed. The same run built the guides while the proof
+  re-read was still running, committed `site/llms-full.txt` with yesterday's read days on 859 lines, and
+  `scripts/push.sh` refused the push when CI's own check rebuilt it. Run `npm run seo:all` last, after the re-read.
+- A check that fails one night in five keeps its evidence: the screenshot, what was on the screen, and every error
+  its helpers caught. A failure that passes on the re-walk is not closed until its cause is written down.
+
+## 2026-12-11: the seam sat 2px above the name on the Chinese Customers page, and main was red for five pushes
+
+**What happened.** From 05:13 UTC every CI run on main that reached `test:count-on` failed on one line: "375 zh: the
+seam is on the name's baseline: 350.203125 vs 348". Five sessions pushed on top of it, the deploys were held, and the
+flow run's own push (80a5386ec) was the sixth. A reader in Chinese on a phone with no Chinese font saw the same thing:
+the sky's edge two pixels above the line the name stands on.
+
+**Why.** The Chinese fonts had just been split in two (afb5edf62): a small sheet of faces that name the device's own
+fonts, and the downloadable slices in a second sheet that `site/hant.js` adds only after asking the device and
+finding none. `site/count-on.js` waited for the small sheet and then called `document.fonts.load()` with no text,
+which fetches the slice that holds a space and resolves. So the hero measured its seam on a stand-in, the slice
+holding the name arrived 30 to 200 ms later and moved the baseline, and nothing re-measured, because no size had
+changed. Every session's machine has Noto CJK installed: there the device answers, no slice is asked for, and the
+test passed. CI's runner has no Chinese font and landed in the window on every run.
+
+**The fix.** The hero asks for the name's face with the name's own characters; where that finds nothing it waits for
+the slices' sheet and asks again (inside the 4 s limit it already had); and every face that finishes loading later
+measures the seam again (`loadingdone`).
+
+**The guard.** `test:count-on`, part 4: a browser with every Chinese font on the machine hidden (fontconfig), the
+slices' sheet and each font file held back 0, 60, 120 and 200 ms, at 375 in Chinese: the seam is on the baseline, and
+the page did ask for the slices (so the fonts really were hidden). On the old code the three late cases fail with
+CI's own numbers.
+
+**Rules.**
+- `document.fonts.load()` is called with the text that will be drawn. With none it answers for a space.
+- A measurement taken from text is taken again when a face finishes loading, not only when a box changes size.
+- A browser test that depends on fonts hides the machine's own, so it sees what a device without them sees. A test
+  that passes here and fails on CI is read on CI's terms before anyone pushes on top of it: five pushes went onto a
+  red main, each green on its own machine.
