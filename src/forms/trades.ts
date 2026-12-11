@@ -60,6 +60,12 @@ const ABROAD: Partial<Record<TradeKey, RegExp>> = {
   // (transportes escolares, turísticos) and a mover (fletes y mudanzas) aren't
   motorCarrier: /^(?:transportes(?! (?:publicos|escolares|turisticos|de pasajeros|de personal))|fletes(?! y mudanzas))\s+\S|\btransportes? de (?:carga|mercancias)\b|\btransport(?:eur)?s? routiers?\b|\bautotrasport\w*|\btrasporto merci\b|\bfuhrunternehm\w*|\blkw[- ]transport\w*|運送会社|トラック運送|화물운송|운송회사/,
   forHire: /\b(?:servicios? de|empresa de|compania de|linea de|sitio de|cooperativa de|servico de|compagnies? de|societes? de|entreprises? de) taxis?\b|\b(?:servicios? de|renta de|alquiler de) limusinas?\b|\btaxiunternehm\w*|\btaxibetrieb\w*|\btaxizentrale\b|\bnoleggio con conducente\b|タクシー会社|ハイヤー|택시회사/,
+  // and a secondhand or gold buyer, and a scrap metal dealer or wrecking yard (2026-12-11): a Goldankauf, compro oro,
+  // brocante, dépôt-vente, An- und Verkauf, 古物商 or リサイクルショップ (Japan's secondhand shops need the police's 古物商
+  // permit), and a chatarrería, deshuesadero, yonke, desguace, ferrailleur, Schrotthandel, rottamaio, ferro-velho,
+  // スクラップ or 고물상
+  secondhand: /\b(?:compro (?:oro|ouro)|compra(?:mos)? (?:oro|ouro)|compraventa de (?:oro|joyas|articulos usados)|tiendas? de segunda mano|goldankauf\w*|edelmetallankauf\w*|gebrauchtwaren(?:handel|handler|laden|geschaft)\w*|an- und verkauf|achat (?:d'|de l')or|rachat d'or|brocante(?:s|urs?)?|depots?-ventes?|antiquaires?|mercatino dell'usato|negozio dell'usato|lojas? de usados)\b|古物商|リサイクルショップ|[買买]取(?:専門|专门)?店|金[買买]取|중고(?:품|매장|가게|상점)|금 ?매입/,
+  scrapMetal: /\b(?:chatarrer(?:ia|ias|o|os)|deshuesaderos?|yonkes?|desguaces?|ferrailleurs?|casses? auto(?:mobiles?)?|recuperation de metaux|schrott(?:handel|handler|platz|hof|ankauf|verwertung)\w*|autoverwertung\w*|rottamai?[oa]?|autodemolizion[ei]|ferros?-velhos?|sucateiros?)\b|スクラップ(?:業|買取|ヤード)?|金属くず|解体屋|고물상|폐차장|고철/,
   employmentAgency: /\b(?:agencias? de (?:empleo|colocacion|trabajo|emprego)|agences? (?:d'emploi|de placement|d'interim)|personalvermittlung\w*|arbeitsvermittlung\w*|zeitarbeit\w*|agenzi[ae] (?:per il lavoro|interinal[ei]))\b|人材紹介|人材派遣|職業紹介|직업소개소|인력사무소/,
 };
 

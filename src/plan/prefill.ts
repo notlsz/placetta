@@ -266,6 +266,19 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
     ? { activity: "Limousine and charter service", sells: "Chartered passenger transportation", irs: "Transportation & warehousing" }
     : /shuttle|接送/i.test(w) ? { activity: "Shuttle service", sells: "Passenger shuttle", irs: "Transportation & warehousing" }
     : { activity: "Taxi service", sells: "Taxi rides", irs: "Transportation & warehousing" },
+  // (2026-12-11) a secondhand dealer resells goods (Retail); a scrap metal dealer or salvage yard sells what it buys
+  // to mills and other buyers, line 16's Wholesale-other (until then each went on as a retail store selling "Retail
+  // goods")
+  secondhand: w => /\b(?:gold|silver|jewel|diamond|precious)|黄金|金银|首饰/i.test(w)
+    ? { activity: "Gold and jewelry buyer", sells: "Used gold and jewelry", irs: "Retail" }
+    : /\b(?:electronics|phones?|smart ?phones?|iphones?|laptops?|computers?|tablets?|buy ?backs?)\b|手机|电子/i.test(w)
+    ? { activity: "Used electronics dealer", sells: "Used electronics", irs: "Retail" }
+    : /\bantique|古董|古玩/i.test(w) ? { activity: "Antique dealer", sells: "Antiques", irs: "Retail" }
+    : /\bconsign|寄卖|寄售/i.test(w) ? { activity: "Consignment shop", sells: "Consigned used goods", irs: "Retail" }
+    : { activity: "Secondhand dealer", sells: "Used merchandise", irs: "Retail" },
+  scrapMetal: w => /\b(?:auto|car|vehicle|truck|junk cars?)\b|拆车|报废/i.test(w) && !/\bscrap metal|metals? recycl/i.test(w)
+    ? { activity: "Auto salvage", sells: "Used auto parts and scrap vehicles", irs: "Wholesale-other" }
+    : { activity: "Scrap metal recycling", sells: "Scrap metal", irs: "Wholesale-other" },
 };
 // a firm that sells a service (until 2026-12-09 each went on as a retail store selling "Retail goods": a law firm's and an
 // insurance agency's SS-4 said Retail on line 16, 83 of 84 such lines):

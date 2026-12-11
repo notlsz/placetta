@@ -33,7 +33,7 @@ export const TRADE_KEYS = ["pharmacy", "firearms", "pawn", "carDealer", "childCa
   "security", "homeCare", "careHome", "vet", "clinic", "lodging", "travelAgency", "employmentAgency",
   "pestControl", "locksmith", "alarm", "propertyManager", "homeInspector", "insurance", "lending", "collection", "drivingSchool", "towing", "mold", "abatement",
   "ambulance", "taxPreparer", "bailBonds", "auctioneer", "appraiser", "surveyor", "optician", "hearingAid", "notary", "wellDriller", "septic",
-  "elevator", "fireProtection", "motorCarrier", "forHire"] as const;
+  "elevator", "fireProtection", "motorCarrier", "forHire", "secondhand", "scrapMetal"] as const;
 export type TradeKey = typeof TRADE_KEYS[number];
 
 export type Trade = {
@@ -91,7 +91,7 @@ export const TRADES: Trade[] = [
     plain: ["Most states, or their cities and counties, license a pawnshop and set its loan rates and record-keeping; one that sells guns also needs ATF's federal firearms licence for pawnbrokers. Odelia confirms which apply at your address.",
       "多数州或其市县要求当铺取得执照，并规定利率和记录要求；出售枪支的当铺还须取得 ATF 的典当商联邦枪支执照。Odelia 会核实您地址适用的要求。"] }),
   T("carDealer", /\b(?:used |new |pre-?owned )?(?:car|auto|automobile|vehicle|motorcycle|motor ?bike|rv|truck|boat) (?:dealers?(?:hips?)?|lots?|sales)\b|\b(?:car|auto|vehicle) dealerships?\b|\bdealerships?\b|二手车|车行|汽车销售|4S店/i, {
-    named: firmRe(String.raw`(?<!\b(?:electric|small|marine|outboard|ac|dc|stepper|servo|induction|brushless|boat)\s)motors|motor ?cars|motor company|auto (?:group|mall)|automotive group|car sales|powersports|motorsports|(?<!\b(?:toy|slot|rc|model|matchbox|hot|bumper|race|racing|used car parts)\s)cars`),
+    named: firmRe(String.raw`(?<!\b(?:electric|small|marine|outboard|ac|dc|stepper|servo|induction|brushless|boat)\s)motors|motor ?cars|motor company|auto (?:group|mall)|automotive group|car sales|powersports|motorsports|(?<!\b(?:toy|slot|rc|model|matchbox|hot|bumper|race|racing|used car parts|junk|scrap)\s)cars`),
     not: /\b(?:parts?|wash|rental|repair|detailing|insurance|loans?|finance|software|marketing|wrap|audio|stereo|tint)\b.*\bdealers?|自行车|单车|电动车|修车行/i,
     licence: ["motor vehicle dealer license", "机动车经销商执照"], us: ["the {st} agency that licenses vehicle dealers (often the motor vehicle department)", "{st}负责车辆经销商执照的机构（通常为车管部门）"],
     abroad: ["{c}'s authority for vehicle dealers", "{c}的车辆经销主管机构"], every: true,
@@ -381,6 +381,32 @@ export const TRADES: Trade[] = [
     abroad: ["{c}'s authority for taxis and vehicles for hire, or your city's", "{c}或所在城市的出租车及营运车辆主管机构"],
     plain: ["Many cities license taxis and other vehicles for hire, often with each driver and car (New York City's TLC licenses each base, driver and vehicle), and some states do instead (California's Public Utilities Commission permits charter carriers, a limousine among them); a vehicle that carries more than 8 passengers, driver included, across state lines for pay also needs a USDOT number and operating authority from FMCSA. Odelia confirms which apply at your address.",
       "许多城市要求出租车及其他营运车辆持证，往往每名司机和每辆车也须持证（纽约市出租车及豪华轿车委员会 TLC 为每个车行基地、司机和车辆发证），也有州由州政府发证（加州公用事业委员会为包车承运商发证，豪华轿车即在其列）；跨州有偿载客、核载超过 8 人（含司机）的车辆还须向 FMCSA 取得 USDOT 编号和经营许可。Odelia 会核实当地的要求。"] }),
+  // (2026-12-11) a business that buys used goods, gold or jewelry from the public to resell, and one that buys scrap
+  // metal or wrecked vehicles: until then "Gold buyer", "Scrap yard" and "Junkyard" started no account, and "Secondhand
+  // store", "Antique store" and "Metal recycling company" were planned as plain shops, with no step for the licence or
+  // registration. Read 2026-12-11: California's secondhand dealer licence comes from the local police or sheriff after
+  // a DOJ check (oag.ca.gov/secondhand), and a coin dealer isn't one (B&P 21626); Florida's Department of Revenue
+  // registers secondhand dealers and secondary metals recyclers (Fla. Stat. 538.09, 538.25); New York City licenses a
+  // Secondhand Dealer General, though not for clothing or books (nyc.gov DCWP); Texas registers crafted precious metal
+  // dealers with the OCCC (coins and bars excepted) and metal recycling entities with DPS; TxDMV licenses a salvage
+  // dealer past five salvage vehicles a year, and California's DMV a dismantler. A coin, bullion or thrift store, used
+  // clothing or books, and a pawnshop (its own trade) aren't read as either.
+  T("secondhand", /\bsecond[- ]?hand (?:dealers?|goods(?: (?:dealers?|stores?|shops?|business(?:es)?))?|stores?|shops?|business(?:es)?)\b|\bused (?:goods|merchandise) (?:dealers?|stores?|shops?|business(?:es)?)\b|\bused (?:electronics|(?:cell ?)?phones?|smart ?phones?|iphones?|laptops?|computers?|tablets?) (?:stores?|shops?|dealers?|buyers?|business(?:es)?|resellers?)\b|\b(?:phone|cell ?phone|electronics|device) buy ?backs?(?: (?:stores?|shops?|business(?:es)?|kiosks?|services?))?\b|\bconsignment (?:shops?|stores?|boutiques?|business(?:es)?|galler(?:y|ies))\b|\bresale (?:shops?|stores?|boutiques?)\b|\bantiques? (?:stores?|shops?|dealers?|malls?|business(?:es)?|galler(?:y|ies)|emporiums?)\b|\bantiques? (?:&|and) collectibles\b|\b(?:gold|silver|jewel(?:le)?ry|diamonds?|scrap gold|precious metals?)(?: (?:&|and) (?:gold|silver|jewel(?:le)?ry|diamonds?))? buy(?:ers?|ing)(?: (?:business(?:es)?|stores?|shops?|services?|compan(?:y|ies)))?\b|\bwe buy (?:gold|silver|jewel(?:le)?ry|diamonds?|(?:cell ?)?phones?|electronics|used goods)\b|\bcash (?:for|4) (?:gold|silver|jewel(?:le)?ry|diamonds?|(?:cell ?)?phones?|electronics)\b|二手(?:店|商店|货店|物品店|奢侈品店|手机店|电子产品店|商品店)|旧货(?:店|商店|市场|行|商)|(?:[黄黃]金|金[银銀]|首饰|奢侈品)回收|回收(?:[黄黃]金|金[银銀]|首饰)|古董店|古玩店|寄卖(?:店|行)|寄售店/i, {
+    named: firmRe(String.raw`antiques|consignments?|resale|gold buyers?`),
+    not: /\bpawn|\b(?:software|apps?|platforms?|marketplaces?|websites?|online|e-?commerce|insurance|consult\w*|guides?|shows?|fairs?|clothing|apparel|fashion|kids'?|children'?s|baby|books?|bookstores?|coins?|bullion|cars?|autos?|vehicles?|motorcycles?|boats?|appraisals?|appraisers?)\b|当铺|典当|软件|服装|童装|书店|汽车/i,
+    licence: ["secondhand dealer license or registration, if one is required", "二手商品经营执照或登记（如需）"],
+    us: ["the {st} agency that licenses or registers secondhand dealers, where the state does, or your city or county police", "{st}负责二手商品经营执照或登记的机构（如该州要求），或所在市县的警察部门"],
+    abroad: ["{c}'s licensing authority for secondhand dealers (often the police or the city)", "{c}的二手商品经营发证机关（通常为警察部门或市政府）"],
+    plain: ["Many states, or their cities and counties, license or register a business that buys or takes in used goods to resell, and many have it record what it buys for the police: California's secondhand dealer license comes from the local police or sheriff after a Department of Justice check, Florida registers secondhand dealers with its Department of Revenue, New York City licenses them, and Texas registers dealers who buy gold or silver jewelry with its Office of Consumer Credit Commissioner. Charities, and in some places stores that sell only used clothing or books, are exempt. Odelia confirms which apply at your address.",
+      "许多州或其市县要求收购或寄售二手物品再出售的商家取得执照或办理登记，并常要求其为警方记录每笔收购：加州的二手商品经营执照由当地警察局或县警长在司法部背景审查后签发，佛罗里达州由税务局为二手商品经营者登记，纽约市为其发证，得克萨斯州由消费信贷专员办公室（OCCC）为收购金银首饰的商家登记。慈善机构，以及部分地区只卖二手服装或书籍的商店，可获豁免。Odelia 会核实您地址适用的要求。"] }),
+  T("scrapMetal", /\bscrap(?: metals?| iron| copper| steel)? (?:yards?|dealers?|buyers?|recycl\w*|processors?|business(?:es)?|compan(?:y|ies)|collectors?|merchants?|traders?)\b|\bscrap ?yards?\b|\bjunk ?yards?\b|\bjunk (?:dealers?|car buyers?|cars? (?:buyers?|removal)|vehicle buyers?)\b|\b(?:auto(?:mobile)?|car|vehicle|truck) salvage(?: (?:yards?|lots?|dealers?|business(?:es)?|compan(?:y|ies)))?\b|\bsalvage (?:yards?|lots?|dealers?)\b|\bauto(?:mobile|motive)? (?:wreckers|wrecking(?: yards?)?|dismantl\w*|recycl(?:ers?|ing))\b|\b(?:car|vehicle) (?:dismantl\w*|wreckers|wrecking yards?|recyclers?)\b|\bmetals? recycl(?:ers?|ing(?: (?:compan(?:y|ies)|business(?:es)?|centers?|centres?|facilit(?:y|ies)|yards?|plants?|services?))?)\b|\b(?:copper|aluminum|aluminium|brass|catalytic converters?) (?:buyers?|buying|recycl\w*)\b|\bwe buy (?:junk|scrap)(?: cars?| metal)?\b|\bcash (?:for|4) junk cars\b|[废廢]品(?:回收|收购)(?:站|公司|店)?|[废廢]旧(?:金[属屬]|物[资資])(?:回收)?|[废廢][铁鐵]回收|[废廢][钢鋼]回收|拆车(?:厂|场)|报[废廢](?:车|汽车)回收/i, {
+    named: firmRe(String.raw`scrap(?: metals?| iron)?|iron (?:&|and) metals?|metals? recycling|recycling (?:&|and) salvage|salvage|junk cars|junk (?:&|and) salvage|auto (?:salvage|wreckers|wrecking|dismantlers?)`),
+    not: /\b(?:dogs?|bbq|grill|bar|burgers?|cafes?|pizza|band|brewing|brewery|gym|fitness|golf|derby|games?|toys?|art|artists?|sculptures?|jewel(?:le)?ry|crafts?|insurance|software|apps?|consult\w*|marine|ship|maritime|diving|divers?)\b|保险|软件/i,
+    licence: ["scrap metal dealer license or registration, if one is required", "废旧金属回收执照或登记（如需）"],
+    us: ["the {st} agency that registers metal recyclers, where the state does, or your city or county", "{st}负责金属回收登记的机构（如该州要求），或所在市县"],
+    abroad: ["{c}'s licensing authority for scrap metal dealers (often the city or the police)", "{c}的废旧金属回收发证机关（通常为市政府或警察部门）"],
+    plain: ["Many states register a business that buys scrap metal, and have it record each seller and what it bought: Texas registers metal recycling entities with its Department of Public Safety, and Florida registers secondary metals recyclers with its Department of Revenue; some cities and counties license junk dealers too. A yard that buys or takes apart wrecked vehicles also needs the state's salvage dealer or dismantler license (Texas's from TxDMV past five salvage vehicles a year, California's from the DMV). Odelia confirms which apply at your address.",
+      "许多州要求收购废旧金属的商家办理登记，并记录每位卖家及所购物品：得克萨斯州由公共安全部（DPS）为金属回收商登记，佛罗里达州由税务局为二级金属回收商登记；部分市县还要求废品收购商持证。收购或拆解事故车辆的场站还须取得州政府的报废车辆经销商或拆解商执照（得克萨斯州每年超过五辆报废车辆须向 TxDMV 申领，加州向车管局 DMV 申领）。Odelia 会核实您地址适用的要求。"] }),
 ];
 
 /* ------------------------------------------------ the federal licences, quoted from the agency's own page ------------------------------------------------ */

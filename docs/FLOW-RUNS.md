@@ -465,6 +465,24 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-11: gold buyers, secondhand and antique stores, scrap yards and junkyards
+
+Run for 50 ways of naming a business that buys used goods, gold or scrap ("Gold buyer", "We buy gold", "Jewelry buyer",
+"Secondhand store", "Consignment shop", "Antique store", "Used cell phone store", "Phone buyback store", "Scrap yard",
+"Junkyard", "Salvage yard", "Auto dismantler", "Metal recycling company", "Copper buyer", "Catalytic converter buyer",
+"Junk car buyer") in Houston, Los Angeles, Miami, New York, Chicago and Phoenix (300 lines): none got a step for its
+licence or registration, 174 started no account, and the 42 scrap dealers that started went on the SS-4 as Retail. Now
+all 300 start an account with the secondhand or scrap metal step, and scrap dealers go on the SS-4 as Wholesale-other.
+The same trades in other languages (Compro oro, Goldankauf, Brocante, 古物商, 金買取, 二手店, 黃金回收店, Chatarrería,
+Deshuesadero, Schrotthandel, 고물상, 廢品回收站): 0 of 35 got the step and 29 started no account; now 35 of 35. Abroad
+(London, Toronto, Sydney, Tokyo, Paris, Berlin): 0 of 36, now 36. 62 look-alikes in six cities plan as before (372
+lines: "Thrift store", "Coin shop", "Bullion dealer", "Pawn shop", "Junk removal company", "Marine salvage company",
+"Wrecker service", "Scrapbook store", "Junkyard Dog BBQ"), except "Scrap metal recycling software", which now starts an
+account as a shop, as "Pawn shop software" and "Trucking software" already do. The 7,080 probe lines read exactly as
+before. Not fixed: a firm that makes software for a licensed trade ("Pharmacy software", "Towing software") starts an
+account as a retail store and goes on the SS-4 as Retail; a thrift, vintage clothing, used book or used furniture store
+gets no secondhand step, since the places read exempt charities, clothing or books.
+
 ### 2026-12-11: fencing, paving, garage door and handyman businesses
 
 Run for 130 common small businesses through the plan in Houston and Los Angeles, then for the 32 ways of naming a

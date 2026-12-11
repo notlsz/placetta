@@ -5576,6 +5576,53 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     w => kindOf(w).key !== "restaurant" || `${w}: kind restaurant`);
 }
 
+// 2026-12-11 "Gold buyer": a gold or jewelry buyer, a secondhand, consignment or antique store and a used phone dealer,
+// and a scrap yard, junkyard, metal recycler or auto salvage yard, got no step for the licence or registration: "Gold
+// buyer" and "Scrap yard" started no account, the rest were planned as shops. Each now gets its trade's step, a scrap
+// dealer goes on the SS-4 as Wholesale-other, and a thrift, coin or bullion store, a pawnshop, a junk removal firm, a
+// marine salvage firm and a scrapbook store read as before.
+{
+  const SECONDHAND = ["Secondhand store", "Second-hand shop", "Used goods store", "Consignment shop", "Resale shop", "Antique store",
+    "Antiques dealer", "Antique mall", "Gold buyer", "We buy gold", "Cash for gold store", "Gold and silver buyer", "Jewelry buyer", "Diamond buyer",
+    "Used cell phone store", "Phone buyback store", "Used electronics store", "Used laptop store", "Secondhand dealer", "Smith Antiques",
+    "Bay Area Gold Buyers"];
+  const SCRAP = ["Scrap metal recycler", "Scrap metal dealer", "Scrap yard", "Scrapyard", "Junkyard", "Salvage yard", "Auto salvage yard",
+    "Metal recycling company", "Metal recycler", "Copper buyer", "Catalytic converter buyer", "Auto wreckers", "Auto dismantler", "Car dismantler",
+    "Auto recycling", "Junk car buyer", "We buy junk cars", "Junk dealer", "Smith Iron & Metal", "Smith Scrap Metal", "Lone Star Auto Salvage",
+    "Smith Junk Cars"];
+  const PLACES = ["Houston, TX", "Los Angeles, CA", "Miami, FL", "New York, NY", "Chicago, IL", "Phoenix, AZ"];
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-11" }).apps.map(a => a.id);
+  const LINES = [...SECONDHAND.map(w => [w, "secondhand", "Retail"] as const), ...SCRAP.map(w => [w, "scrapMetal", "Wholesale-other"] as const)];
+  forEvery("used goods: a gold buyer, a secondhand, consignment or antique store and a used phone dealer, and a scrap yard, junkyard, metal recycler or auto salvage yard, starts an account, gets its trade's licence step and its SS-4 line (Gold buyer, Scrap yard, Junkyard)",
+    LINES.flatMap(([w, k, irs]) => PLACES.map(at => [w, k, irs, at] as const)), ([w, k, irs, at]) => {
+      const got = ids(w, at), wrong = [!readStart(`${w} in ${at}`) && "no account", tradesOf(w).join("+") !== k && `trades ${tradesOf(w).join("+") || "none"}`,
+        !got.includes(`pv-g-trade-${k}`) && "no licence step", kindOf(w).irs !== irs && `SS-4 ${kindOf(w).irs}`];
+      return !wrong.filter(Boolean).length || `${w} in ${at}: ${wrong.filter(Boolean).join("; ")}`;
+    });
+  forEvery("used goods: the same trades said in another language or another country (Compro oro, Goldankauf, 古物商, 二手店, 黃金回收店, Chatarrería, Deshuesadero, Schrotthandel, 고물상, 廢品回收站)",
+    [["Compro oro in Madrid, Spain", "secondhand"], ["Goldankauf Müller in Berlin, Germany", "secondhand"], ["An- und Verkauf in Berlin, Germany", "secondhand"],
+      ["Brocante Dupont in Paris, France", "secondhand"], ["Compro ouro in São Paulo, Brazil", "secondhand"], ["古物商 in Tokyo, Japan", "secondhand"],
+      ["金買取 in Tokyo, Japan", "secondhand"], ["リサイクルショップ in Osaka, Japan", "secondhand"], ["중고매장 in Seoul, South Korea", "secondhand"],
+      ["在东京开一家二手店", "secondhand"], ["在香港開一家黃金回收店", "secondhand"], ["Gold buyer in London, UK", "secondhand"],
+      ["Chatarrería in Madrid, Spain", "scrapMetal"], ["Deshuesadero in Mexico City, Mexico", "scrapMetal"], ["Yonke in Monterrey, Mexico", "scrapMetal"],
+      ["Ferrailleur in Paris, France", "scrapMetal"], ["Schrotthandel Schmidt in Berlin, Germany", "scrapMetal"], ["Autodemolizione in Milan, Italy", "scrapMetal"],
+      ["Ferro-velho in São Paulo, Brazil", "scrapMetal"], ["고물상 in Seoul, South Korea", "scrapMetal"], ["在紐約開一家廢品回收站", "scrapMetal"],
+      ["在洛杉矶开一家拆车厂", "scrapMetal"], ["Scrap yard in Toronto, ON", "scrapMetal"]] as const, ([line, k]) => {
+      const st = readStart(line), got = st ? ids(st.what, st.where) : [];
+      return (!!st && tradesOf(st.what).includes(k) && got.includes(`pv-g-trade-${k}`)) || `${line}: ${!st ? "no account" : `trades ${tradesOf(st.what).join("+") || "none"}, steps ${got.filter(x => /trade-/.test(x)).join(",") || "none"}`}`;
+    });
+  const LOOK_ALIKES = ["Thrift store", "Vintage clothing store", "Used furniture store", "Used book store", "Coin shop", "Coin dealer", "Bullion dealer",
+    "Precious metals dealer", "Recycling center", "Pawn shop", "Gold jewelry store", "Jewelry store", "Scrapbook store", "Scrapbooking supplies",
+    "Junk removal company", "Junk hauling service", "Marine salvage company", "Junkyard Dog BBQ", "Scrap metal art studio", "Antique car restoration",
+    "Antique furniture restoration", "Consignment clothing store", "Kids consignment store", "Online consignment store", "Secondhand marketplace app",
+    "Used car dealer", "Gold mine", "Phone repair shop", "Electronics store", "Antique appraisal service", "Metal fabrication shop", "Steel supplier",
+    "Antique show organizer", "Tow company", "Auto wrecker service", "Wrecker service", "Scrap metal recycling equipment", "Paper recycling company",
+    "Plastic recycling plant", "Used tire shop", "Goodwill store", "Silver Diner", "Golden Corral restaurant"];
+  forEvery("used goods: a thrift, coin or bullion store, used clothing or books, a pawnshop, a junk removal or marine salvage firm, a tow truck, a scrapbook store and a BBQ named Junkyard Dog are neither trade (Thrift store, Coin shop, Junk removal company, Wrecker service)",
+    LOOK_ALIKES, w => { const t = tradesOf(w).filter(k => k === "secondhand" || k === "scrapMetal"), got = ids(w, "Houston, TX").filter(x => /trade-(?:secondhand|scrapMetal)$/.test(x));
+      return !(t.length || got.length) || `${w}: ${[...t, ...got].join(", ")}`; });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

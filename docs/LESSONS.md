@@ -11848,3 +11848,37 @@ app's lookbehinds, so the stores check page fails on Safari before 16.4.
 
 **Rule.** Wait for the end of the work, not for its first sign: when a page fills itself in parts, a test waits until
 the parts stop coming. A check written for one tree is run where CI runs it, with what CI builds there.
+
+## 2026-12-11: "Gold buyer", "Scrap yard" and "Junkyard" started no account, and no used goods dealer got a licence step
+
+**What happened.** A sweep of 50 ways to name a business that buys used goods or scrap, on the plan Odelia gives in six
+US cities, found that none got a step for its licence or registration. "Gold buyer", "We buy gold", "Jewelry buyer",
+"Scrap yard", "Junkyard", "Salvage yard", "Auto dismantler" and "Copper buyer" started no account (174 of 300 cases);
+"Secondhand store", "Consignment shop", "Antique store", "Used cell phone store", "Metal recycling company" and "Junk
+dealer" were planned as plain shops, and every scrap dealer went on the SS-4 as Retail. The same held in other languages
+(Compro oro, Goldankauf, 古物商, Chatarrería, Schrotthandel, 고물상, 废品回收站: 0 of 35 steps, 29 no account) and abroad.
+
+**Why.** The licensed trades (src/forms/tradeData.ts) had a pawnshop but no secondhand dealer and no scrap metal dealer,
+though both are licensed or registered in many places: California's secondhand dealer licence comes from the local
+police or sheriff after a DOJ check, Florida's Department of Revenue registers secondhand dealers and secondary metals
+recyclers, New York City licenses a Secondhand Dealer General, Texas registers crafted precious metal dealers with the
+OCCC and metal recycling entities with DPS, and TxDMV and California's DMV license salvage dealers and dismantlers.
+
+**The fix.** Two trades, secondhand and scrapMetal, read these businesses in English, Chinese (Simplified and
+Traditional), Spanish, Portuguese, French, Italian, German, Japanese and Korean, name the state agency or the city's
+police, and put a scrap dealer or salvage yard on the SS-4 as Wholesale-other. Left as they were, since each is
+exempt in the places read: a coin, bullion or precious metals dealer (California and Texas), a thrift store (charities),
+a used clothing or book store (New York City), and a pawnshop, its own trade. "We buy junk cars" is no car dealer.
+
+**The guard.** `test:lessons` "used goods: a gold buyer, a secondhand, consignment or antique store and a used phone
+dealer, and a scrap yard, junkyard, metal recycler or auto salvage yard, starts an account, gets its trade's licence
+step and its SS-4 line" (258 cases; all fail on the code before), "used goods: the same trades said in another language
+or another country" (23 lines) and "used goods: a thrift, coin or bullion store, used clothing or books, a pawnshop, a
+junk removal or marine salvage firm, a tow truck, a scrapbook store and a BBQ named Junkyard Dog are neither trade"
+(43).
+
+**Rules.**
+- A Traditional character the fold doesn't know (廢, 鋼, 鐵, 銀, 黃) is written beside its Simplified one in a trade's own
+  words, since the trade is read on the folded line: "在紐約開一家廢品回收站" started no account while 废品回收站 did.
+- A Japanese word with a character that folds (買取 to 买取) is written with both, since the plan reads the folded line:
+  "金買取" read as a secondhand dealer and still got no step until it was.
