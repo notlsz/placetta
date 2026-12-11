@@ -11861,8 +11861,10 @@ it was.
 
 **The bug hunt's lookbehind check (same day).** Its first version read every `site/*.js`, and CI builds two bundles of
 the app's code into site/ before the test (beam.js, stores-check.js), so it would have failed on code the rule doesn't
-cover. It reads the website's own scripts; the two bundles follow the app's rule. Open: stores-check.js carries the
-app's lookbehinds, so the stores check page fails on Safari before 16.4.
+cover. It reads the website's own scripts; the two bundles follow the app's rule. stores-check.js carries the app's
+lookbehinds (about 140), but no page loads it since the landing went back to its Oct 15 version, so no visitor gets it.
+`test:locale` now fails when a page loads a built bundle whose app code holds a lookbehind (beam.js holds none), so the
+store check can't go back on a page until those are rewritten.
 
 **Rule.** Wait for the end of the work, not for its first sign: when a page fills itself in parts, a test waits until
 the parts stop coming. A check written for one tree is run where CI runs it, with what CI builds there.

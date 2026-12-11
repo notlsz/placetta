@@ -5,7 +5,7 @@
    comes back as "[<code>] <the English>", placeholders kept, the way the real function answers with a translation. So
    what's checked is everything but the model: the picker, what gets translated and what doesn't, the language carried
    from the website into the app, Arabic right to left, Chinese and 繁 taking over, and English put back exactly. */
-import { readFileSync, mkdtempSync, mkdirSync, symlinkSync, readdirSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, symlinkSync, readdirSync, existsSync, statSync, rmSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
@@ -62,6 +62,30 @@ ok(keys.size === cat.s.length, "every template has its own key");
   const BUILT = new Set(["beam.js", "stores-check.js"]);
   const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js") && !BUILT.has(f)).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
   ok(!bad.length, "no website script uses a regex lookbehind (older Safari can't parse it)", bad);
+  // a bundle a page loads is read by the same old browsers, so the app code it's built from may hold none either:
+  // stores-check.js carries ~140 of the app's lookbehinds and no page loads it now (the landing went back to Oct 15's);
+  // putting it back on a page fails here until those are rewritten (LESSONS.md, 2026-12-11)
+  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts" };
+  const pages = readdirSync(join(ROOT, "site")).filter(f => /\.(html|js)$/.test(f) && !BUILT.has(f)).map(f => readFileSync(join(ROOT, "site", f), "utf8")).join("\n");
+  const graph = start => {
+    const seen = new Set(), todo = [join(ROOT, start)];
+    while (todo.length) {
+      const f = todo.pop();
+      if (seen.has(f)) continue;
+      seen.add(f);
+      for (const m of readFileSync(f, "utf8").matchAll(/(?:from\s*|import\s*\(?\s*)["'](\.[^"'?]+)["']/g)) {
+        const base = join(f, "..", m[1]);
+        const hit = ["", ".ts", ".tsx", ".js", ".mjs", "/index.ts", "/index.tsx"].map(x => base + x).find(x => existsSync(x) && statSync(x).isFile() && /\.[mc]?[jt]sx?$/.test(x));
+        if (hit) todo.push(hit);
+      }
+    }
+    return [...seen];
+  };
+  for (const [name, src] of Object.entries(SRC)) {
+    if (!new RegExp(`["'/]${name.replace(".", "\\.")}["']`).test(pages)) continue;
+    const lb = graph(src).filter(f => /\(\?<[=!]/.test(readFileSync(f, "utf8"))).map(f => f.slice(ROOT.length + 1));
+    ok(!lb.length, `${name}, which a page loads, is built from code with no regex lookbehind`, lb);
+  }
 }
 if (process.argv.includes("--no-browser")) { console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
