@@ -12177,3 +12177,34 @@ arrive with the exit code.
   `scripts/push.sh` refused the push when CI's own check rebuilt it. Run `npm run seo:all` last, after the re-read.
 - A check that fails one night in five keeps its evidence: the screenshot, what was on the screen, and every error
   its helpers caught. A failure that passes on the re-walk is not closed until its cause is written down.
+
+## 2026-12-11: the seam sat 2px above the name on the Chinese Customers page, and main was red for five pushes
+
+**What happened.** From 05:13 UTC every CI run on main that reached `test:count-on` failed on one line: "375 zh: the
+seam is on the name's baseline: 350.203125 vs 348". Five sessions pushed on top of it, the deploys were held, and the
+flow run's own push (80a5386ec) was the sixth. A reader in Chinese on a phone with no Chinese font saw the same thing:
+the sky's edge two pixels above the line the name stands on.
+
+**Why.** The Chinese fonts had just been split in two (afb5edf62): a small sheet of faces that name the device's own
+fonts, and the downloadable slices in a second sheet that `site/hant.js` adds only after asking the device and
+finding none. `site/count-on.js` waited for the small sheet and then called `document.fonts.load()` with no text,
+which fetches the slice that holds a space and resolves. So the hero measured its seam on a stand-in, the slice
+holding the name arrived 30 to 200 ms later and moved the baseline, and nothing re-measured, because no size had
+changed. Every session's machine has Noto CJK installed: there the device answers, no slice is asked for, and the
+test passed. CI's runner has no Chinese font and landed in the window on every run.
+
+**The fix.** The hero asks for the name's face with the name's own characters; where that finds nothing it waits for
+the slices' sheet and asks again (inside the 4 s limit it already had); and every face that finishes loading later
+measures the seam again (`loadingdone`).
+
+**The guard.** `test:count-on`, part 4: a browser with every Chinese font on the machine hidden (fontconfig), the
+slices' sheet and each font file held back 0, 60, 120 and 200 ms, at 375 in Chinese: the seam is on the baseline, and
+the page did ask for the slices (so the fonts really were hidden). On the old code the three late cases fail with
+CI's own numbers.
+
+**Rules.**
+- `document.fonts.load()` is called with the text that will be drawn. With none it answers for a space.
+- A measurement taken from text is taken again when a face finishes loading, not only when a box changes size.
+- A browser test that depends on fonts hides the machine's own, so it sees what a device without them sees. A test
+  that passes here and fails on CI is read on CI's terms before anyone pushes on top of it: five pushes went onto a
+  red main, each green on its own machine.

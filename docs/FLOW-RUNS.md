@@ -132,6 +132,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   specialist by hand, never to the portal (`namesOnPaper` on the rows, logic.ts `nameOnPaper`). Still open: each
   form's mail address, read from its own PDF, so the specialist's paper filing becomes a route Odelia sends herself.
 
+- `test:locale` fails some runs on CI (2026-12-11): "about.html in ar: translated (0 of 68)" on cdb6b3164 and
+  "Settings > Language > Español (España): the whole app follows" on 56015490b, each passing on the next push with
+  nothing of its own changed. Both read a page before its translation has arrived; find what the test waits for and
+  what the page does when the catalog is late, on CI's runner (its browser is the filer's Playwright, its fonts none).
 - The Never rule sheet at 390 (2026-12-11): twice the nightly walk could not find the sheet's "Add" button at 390
   (2026-12-09 in Chinese, 2026-12-11 in English and Chinese), and passed on every re-walk. Pressing Escape before the
   step gives the same line with no sheet open, so the likeliest reading is that the sheet had closed: on a phone the
@@ -280,6 +284,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-11, the fixing task, after its push (08:50 UTC): CI failed on 80a5386ec at `test:count-on`, "375 zh: the seam
+  is on the name's baseline: 350.203125 vs 348", as it had on every run that reached that step since 05:13 UTC (five
+  other pushes; the deploys held). Cause: since the Chinese fonts were split in two (afb5edf62) the Customers hero
+  measured its seam before the slice holding the name arrived, on any device with no Chinese font; CI has none, the
+  sessions' machines do. Fixed in `site/count-on.js` (the name's face is asked for with the name's characters, the
+  slices' sheet is waited for, a face that loads late measures again), with `test:count-on` part 4, which hides the
+  machine's fonts and holds the files back: it fails on the old code with CI's numbers. docs/LESSONS.md, 2026-12-11,
+  "the seam sat 2px above the name". Seen on the way and not fixed: `test:locale` failed on two of the other pushes
+  ("about.html in ar: translated (0 of 68)" on cdb6b3164, "Settings > Language > Español (España): the whole app
+  follows" on 56015490b) and passed on 80a5386ec; it is under "Open work".
 - 2026-12-11, the fixing task (04:48 UTC): "Nightly flow walk failing" was open again: the walk of 00:41 UTC on
   8303a51fe failed and its comment listed nine stage headings and no failing line. Read from the run's log:
   `test:qa:sample` had 2 findings (the Never rule sheet's "Add" button not found at 390, English and Chinese; the step
