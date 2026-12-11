@@ -11143,3 +11143,38 @@ naming another thing (Ottica Fibre, Costruzioni Meccaniche Rossi, Coperture Assi
   optional. Every row's own word, as people write it, is a line of the property, so a wrong ending fails it.
 - In a language that capitalizes nouns, a capital letter doesn't make a word a name: list the words that make what
   follows a field, a shop or an event, and put each look-alike in the property.
+
+## 2026-12-10: "Mortgage broker" got California's seller's permit and Texas's sales tax permit
+
+**What happened.** A bug hunt planned 16 ways of naming a mortgage broker or lender ("Mortgage broker", "Mortgage
+lender", "Mortgage loan originator", "Smith Mortgage", "Garcia Home Loans", 房贷经纪, 按揭公司) in Houston, New York,
+Los Angeles, Columbus and Phoenix (80 lines). All 80 got a seller's or sales tax permit: California's seller's permit,
+Texas's AP-201, New York's DTF-17, Ohio's vendor's license or Arizona's TPT license. A mortgage broker sells no goods,
+and none of those states taxes making or brokering a loan; a financial advisor in the same places got none.
+
+**Why.** A mortgage broker is read as a lender, the lending trade with its licence step, but the lists of services that
+sell no goods (SERVICES_ONLY) and that Texas and New York don't tax (UNTAXED, both in src/plan/preview.ts) named
+financial advisors, insurance agencies and real estate brokers and no lender, so the plan fell back to a shop's.
+
+**The fix.** A mortgage broker, lender, banker, loan originator, office or company, a firm named for its mortgages or
+loans ("Smith Lending"), and one named for them first in Spanish ("Préstamos García", "Hipotecas López") sells only a
+service: Texas, New York and the states of UNTAXED_STATES give it no sales tax permit, and California no seller's
+permit. Texas Pub. 96-259 lists the 16 services Texas taxes and none is brokering or making a loan; New York's "Do I
+Need to Register for Sales Tax?": "Sales of services are generally exempt from New York sales tax unless they are
+specifically taxable" (both read Dec 10). Connecticut's and Iowa's lists weren't read for loans, so it keeps their
+permits, as before. Left as they were: payday, title and other loan shops, and travel agencies, since a travel agency
+that sells hotel rooms may have to register in New York, which wasn't checked. The first draft read mortgage words only;
+the named-firm and Spanish-names properties then failed on "Smith Lending" and "Préstamos García", which they hold to
+"Mortgage broker"'s plan, and the fix took them in.
+
+**The guard.** `test:lessons` "mortgage lenders: a mortgage broker, lender or firm named for its mortgages or loans
+sells only a service, keeps its lender's licence step, and gets no seller's or sales tax permit in California, Texas,
+New York, Ohio, Arizona, Minnesota or Wisconsin" (200 lines; all 200 fail on the code before) and "mortgage lenders: a
+line that names a service Texas taxes, software or goods beside a mortgage keeps Texas's sales tax permit" (4 lines).
+
+**Rules.**
+- A licensed trade that sells no goods (a lender, a broker, an agency) is a service: when a trade row is added, plan
+  its own words in California and Texas, and give it a seller's or sales tax permit only where a state page says the
+  state taxes that service.
+- A trade is read in more than one way (its words, a firm named for it, its Spanish name first, a twin): a fix to how
+  one way plans is a fix to all of them, and the twin properties say which.

@@ -14,7 +14,7 @@ import { losAngelesSaid, usPlace } from "../forms/usplace";
 import { FURNITURE_KINDS, SECTOR_KINDS, kindFactsAt, kindsOf, type KindFact, type StoreKind } from "../forms/kinds";
 import { FURNITURE, furnitureNeeds } from "../forms/furniture";
 import { sectorNeeds, alcoholMaker, notAMaker } from "../forms/sectors";
-import { LAW_FIRM_NAMED, TRADES, firmNamed, namedTrades } from "../forms/trades";
+import { LAW_FIRM_NAMED, TRADES, firmNamed, namedTrades, tradesOf } from "../forms/trades";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
 import { FOOD_PERMITTER, MUNICIPAL_BUILDING, proofCurrent, whoToAsk, type Src } from "./ask";
 import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace } from "../model";
@@ -440,6 +440,17 @@ const sellsGoods = (w: string) => SELLS_GOODS.test(w) || SELLS_GOODS_ABROAD.test
  *  "Smith Real Estate"), which until 2026-12-10 got the seller's permit "Real estate brokerage" doesn't. */
 const NAMED_SERVICES = new Set(["insurance", "employmentAgency", "realEstate"]);
 const namedService = (w: string) => namedTrades(w).some(k => NAMED_SERVICES.has(k));
+/** A mortgage broker or lender sells no goods and makes a loan, a service no state of UNTAXED_STATES, nor Texas or New
+ *  York, taxes: Texas Pub. 96-259 lists the 16 services Texas taxes, and none is brokering or making a loan (read Dec
+ *  10); New York's "Do I Need to Register for Sales Tax?": "Sales of services are generally exempt ... unless they are
+ *  specifically taxable". Until 2026-12-10 "Mortgage broker" was planned as a shop, with California's seller's permit
+ *  and the sales tax permit of Texas, New York, Ohio and Arizona. Connecticut's and Iowa's lists weren't read for it,
+ *  so it keeps theirs. A firm named for its loans ("Smith Mortgage", "Garcia Home Loans", "Smith Lending") or, in
+ *  Spanish, for them first ("Préstamos García", "Hipotecas López") is the same lender. */
+const MORTGAGE = new RegExp(String.raw`\bmortgage (?:brokers?|brokerages?|lenders?|lending|compan(?:y|ies)|loan originators?|`
+  + String.raw`bankers?|banking|offices?)\b|房贷经纪|按揭经纪|按揭公司`, "i");
+const mortgage = (w: string) => MORTGAGE.test(w) || namedTrades(w).includes("lending")
+  || (/^(?:pr[eé]stamos|pr[eé]stamistas?|hipotecas)\b/i.test(w.trim()) && tradesOf(w).includes("lending"));
 /** An insurance agency named in Spanish, "Seguros García" or "Agencia de Seguros López": until 2026-12-10 it got
  *  California's seller's permit, which "Insurance agency" doesn't. Texas taxes insurance services, so it keeps Texas's
  *  (TAXED_ABROAD). "Seguros" names the agency only first: "Viajes Seguros" is a travel agency. */
@@ -447,7 +458,7 @@ const INSURANCE_ABROAD = ABROAD(String.raw`^seguros|agencias? de seguros|asegura
 /** An insurance or staffing agency sells no goods either, whoever it serves ("Restaurant insurance", "Bar staffing"),
  *  as a law firm or an accountant doesn't (LAW_ACCOUNTS), so its clients are left out first. */
 const AGENCY_ONLY = /^(?:insurance|staffing)(?: (?:agency|agencies|agents?|brokers?|brokerage|services?|solutions|group))?$/i;
-export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && (SERVICES_ONLY.test(w) || LAW_NAMED.test(w) || SERVICES_ONLY_ABROAD.test(w) || INSURANCE_ABROAD.test(w) || namedService(w)) && !sellsGoods(lawAccounts(own) || AGENCY_ONLY.test(own.trim()) ? own : clientsOut(w)); };
+export const servicesOnly = (what: string) => { const w = simp(lineHead(what)), own = ownWords(w); return segmentOf(w) === "retail" && (SERVICES_ONLY.test(w) || LAW_NAMED.test(w) || SERVICES_ONLY_ABROAD.test(w) || INSURANCE_ABROAD.test(w) || namedService(w) || mortgage(w)) && !sellsGoods(lawAccounts(own) || AGENCY_ONLY.test(own.trim()) ? own : clientsOut(w)); };
 /** A service Texas and New York don't tax: neither state taxes legal, consulting, real estate, financial planning,
  *  translation or tutoring work (Texas Pub. 96-259 lists the services it taxes, and Pub. 94-127 calls consulting and
  *  tax returns nontaxable; New York's TB-ST-175: "Sales of services are generally exempt ... unless they are
@@ -468,7 +479,7 @@ const CT_TAXED = /\bconsult|\btax (?:preparation|preparers?|prep|advis)|\bfinanc
 // The same in the other languages read above: consulting, accounting or tax advice, and financial advice, keep Connecticut's
 // permit; financial advice keeps Iowa's.
 const CT_TAXED_ABROAD = ABROAD(`${CONSULT_ABROAD}|${ACCOUNTS_ABROAD}|${FIN_ABROAD}|${TAX_PREP_ABROAD}`, `${ACCOUNTS_CJK}|コンサルティング|経営コンサル|컨설팅`), IA_TAXED_ABROAD = ABROAD(FIN_ABROAD, "(?!)");
-export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { what = lineHead(what); const own = ownWords(simp(what)), w = lawAccounts(own) ? own : simp(what); return !(UNTAXED.test(w) || LAW_NAMED.test(w) || UNTAXED_ABROAD.test(w)) || TAXED.test(w) || TAXED_ABROAD_RE.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) || ACCOUNTS_ONLY_ABROAD.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) || CT_TAXED_ABROAD.test(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) || IA_TAXED_ABROAD.test(w) ? {} : { untaxedIA: true }) } as const; };
+export const untaxedNeeds = (what: string): { untaxed?: true; untaxedNY?: true; untaxedCT?: true; untaxedIA?: true } => { what = lineHead(what); const own = ownWords(simp(what)), w = lawAccounts(own) ? own : simp(what); return !(UNTAXED.test(w) || LAW_NAMED.test(w) || UNTAXED_ABROAD.test(w) || mortgage(w)) || TAXED.test(w) || TAXED_ABROAD_RE.test(w) ? {} : { ...(/\baccount|\bcpas?\b|会计/i.test(w) || ACCOUNTS_ONLY_ABROAD.test(w) ? { untaxedNY: true } : { untaxed: true }), ...(CT_TAXED.test(w) || CT_TAXED_ABROAD.test(w) || mortgage(w) ? {} : { untaxedCT: true }), ...(IA_TAXED.test(w) || IA_TAXED_ABROAD.test(w) || mortgage(w) ? {} : { untaxedIA: true }) } as const; };
 /** A business that sells only a service (servicesOnly): what its state doesn't tax (untaxedNeeds), and, when it hires no
  *  one, that the one registration some states open for sales tax and withholding together covers nothing it does
  *  (soloUntaxed, SOLO_LEFT_OUT in src/forms/registry.ts). */

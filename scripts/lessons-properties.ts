@@ -5280,6 +5280,30 @@ forEvery("documents: an employer registration is about staff, the employer ident
     w => { const t = firmTwin(w); return !t || `${w}: read as its twin ${t}`; });
 }
 
+// 2026-12-10 "Mortgage broker": a mortgage broker or lender was planned as a shop, with California's seller's permit
+// and the sales tax permits of Texas, New York, Ohio, Arizona, Minnesota and Wisconsin, though it sells no goods and
+// none of them taxes making or brokering a loan (Texas Pub. 96-259's 16 services; New York: "Sales of services are
+// generally exempt"). It sells only a service, keeps its lender's licence step, and gets none of those permits; a line
+// that also names a service Texas taxes, software or goods keeps Texas's.
+{
+  const LENDERS = ["Mortgage broker", "Mortgage brokers", "Mortgage brokerage", "Mortgage lender", "Mortgage lending",
+    "Mortgage company", "Mortgage loan originator", "Mortgage banker", "Mortgage office", "Smith Mortgage", "Smith Mortgage LLC",
+    "Garcia Home Loans", "Bay Area Mortgage Brokers", "Independent mortgage broker", "房贷经纪", "按揭公司", "Smith Lending", "Smith Loans",
+    "Préstamos García", "Hipotecas López"];
+  const PLACES = ["Houston, TX", "Austin, TX", "New York, NY", "Buffalo, NY", "Los Angeles, CA", "San Diego, CA", "Columbus, OH",
+    "Phoenix, AZ", "Minneapolis, MN", "Milwaukee, WI"];
+  const SALES_TAX = /^pv-(?:ca-cdtfa|tx-ap201|ny-dtf-17|oh-vendor(?:-state)?|az-tpt|mn-tax|wi-seller|[a-z]{2}-tax)$/;
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  forEvery("mortgage lenders: a mortgage broker, lender or firm named for its mortgages or loans sells only a service, keeps its lender's licence step, and gets no seller's or sales tax permit in California, Texas, New York, Ohio, Arizona, Minnesota or Wisconsin",
+    LENDERS.flatMap(w => PLACES.map(at => [w, at] as const)), ([w, at]) => {
+      const got = ids(w, at), tax = got.filter(x => SALES_TAX.test(x)), wrong = [!servicesOnly(w) && "read as a shop", !got.includes("pv-g-trade-lending") && "no lender's licence step", tax.length && tax.join(" ")];
+      return !wrong.filter(Boolean).length || `${w} in ${at}: ${wrong.filter(Boolean).join("; ")}`;
+    });
+  forEvery("mortgage lenders: a line that names a service Texas taxes, software or goods beside a mortgage keeps Texas's sales tax permit",
+    ["Mortgage broker and insurance agency", "Mortgage software company", "Pawn shop", "Bakery to pay the mortgage"],
+    w => ids(w, "Houston, TX").includes("pv-tx-ap201") || `${w}: no Texas sales tax permit`);
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

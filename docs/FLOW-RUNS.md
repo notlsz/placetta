@@ -490,6 +490,25 @@ read as before, and none of the 7,080 probe lines moved. This fixes the service 
 Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
 "Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
 
+### 2026-12-10: Mortgage brokers and lenders, sales tax
+
+Run for 20 ways of naming a mortgage broker or lender ("Mortgage broker", "Mortgage loan originator", "Smith Mortgage",
+"Garcia Home Loans", "Smith Lending", "Préstamos García", 房贷经纪) in Houston, Austin, New York, Buffalo, Los Angeles, San
+Diego, Columbus, Phoenix, Minneapolis and Milwaukee (200 lines): every one got California's seller's permit or the
+state's sales tax permit, though a lender sells no goods and none of those states taxes a loan (Texas Pub. 96-259; New
+York's "Sales of services are generally exempt"). Now none does, and each keeps its lender's licence step. Hartford, Des
+Moines and Miami keep their permits, as a financial advisor does there (Connecticut's and Iowa's lists weren't read for
+loans). 18 look-alikes in eight cities (144 lines: "Mortgage software company", "Mortgage broker and insurance agency",
+"Pawn shop", "Bakery to pay the mortgage") plan as before. Of the 680 English firm names, "Smith Mortgage" and "Lone
+Star Mortgage" lost the two permits in Houston and Sacramento and took the sign permit "Mortgage broker" gets in
+Houston; the 7,080 probe lines, the Italian, German, French, Portuguese and Spanish twins, their look-alikes and the
+1,504 English look-alikes didn't change. test:lessons holds 651 properties, 0 failed, 107,840 cases, in UTC, New York
+and Shanghai.
+Not fixed: payday, title and other loan shops still get the permits; a travel agency does too, since one that sells
+hotel rooms may have to register in New York (not checked); "Mortgage and title insurance" reads as a shop with no
+trade; "Loan officer" gets no lender's licence step; a taxi, limousine, chauffeur or rideshare business gets no
+vehicle-for-hire licence step, and a trucking company no USDOT number.
+
 ### 2026-12-10: Italian and German firm names, trade first
 
 Run for 54 Italian firm names with "Rossi" or "Bianchi e Figli" after them in Brooklyn, Providence and Milano (324
