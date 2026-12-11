@@ -169,6 +169,7 @@ export const PLAIN: Record<string, Bi> = {
   /* Illinois and Chicago */
   "il-tax": B("Lets you charge sales tax in Illinois. Register before your first sale; online takes a day or two.", "让您可以在伊利诺伊州收取销售税。首笔销售前登记，在线一两天即可。"),
   "il-ides": B("Registers you as an employer with the state, within 30 days of starting.", "开业后 30 天内向州政府登记为雇主。"),
+  "il-food-handler": B("A short food safety course for every staff member who handles food, generally within 30 days of starting. The state issues no card.", "每位接触食品的员工一般在入职 30 天内完成的食品安全短课。州政府不发证。"),
   "chi-sanitation": B("Chicago's own food safety certificate. Someone holding it has to be on site whenever you are open.", "芝加哥自己的食品安全证书。营业时间内必须有持证人在店。"),
   "chi-plan-review": B("The city's health inspectors review your kitchen plans as part of the building permit.", "市卫生检查员在建筑许可中一并审查厨房图纸。"),
   "chi-license": B("Chicago's license for any place that serves or sells food. Issued after a health inspection, renewed every 2 years.", "芝加哥供应或销售食品场所的执照。卫生检查通过后发放，每 2 年续期。"),

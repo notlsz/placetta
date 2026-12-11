@@ -17,7 +17,7 @@ Each market is read at a sample storefront address for a new milk tea shop with 
 | 5. San Diego | 13 | 12 | 3 | 8 | 1 |
 | 6. Philadelphia | 10 | 10 | 2 | 7 | 0 |
 | 7. San Francisco | 14 | 14 | 5 | 10 | 0 |
-| 8. Chicago | 9 | 9 | 3 | 5 | 0 |
+| 8. Chicago | 10 | 10 | 3 | 6 | 0 |
 | 9. San Mateo | 13 | 11 | 4 | 9 | 2 |
 | 10. Cupertino | 12 | 12 | 3 | 10 | 0 |
 | 11. Irvine | 12 | 12 | 5 | 9 | 0 |
@@ -39,7 +39,7 @@ Each market is read at a sample storefront address for a new milk tea shop with 
 | Massachusetts | 7 | 7 | 1 | 6 | 0 |
 | Texas | 8 | 8 | 3 | 7 | 0 |
 | Washington | 4 | 4 | 2 | 4 | 0 |
-| Illinois | 5 | 5 | 3 | 3 | 0 |
+| Illinois | 6 | 6 | 3 | 4 | 0 |
 | Pennsylvania | 4 | 4 | 1 | 3 | 0 |
 | New Jersey | 4 | 4 | 2 | 3 | 0 |
 | Maryland | 4 | 4 | 2 | 3 | 0 |
@@ -227,6 +227,7 @@ Read at 2172 S Archer Ave, Chicago, IL 60616. Jurisdictions: US, IL, CHI.
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Illinois business registration (sales tax) | `il-tax` Form REG-1 (MyTax Illinois) · [PDF](https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/reg/documents/reg-1.pdf) · portal mytax.illinois.gov | yes | portal (mytax.illinois.gov) |  |
 | Chicago food service sanitation certificate | `chi-sanitation` City of Chicago Food Service Sanitation Certificate | no | Owner packet: "To obtain a CDPH Foodservice Sanitation Manager Certificate you must attend and pass an approved course", or apply for reciprocity with a valid ANSI-accredited food protection manager certificate: the person being certified does it. | The owner (or the person certified) does it: "To obtain a CDPH Foodservice Sanitation Manager Certificate you must attend and pass an approved course", or apply for reciprocity with a valid ANSI-accredited food protection manager certificate: the person being certified does it. |
+| Food handler training for staff | `il-food-handler` ANSI-accredited food handler training (each food employee) | no | Owner packet: Each food handler takes ANSI-accredited training themselves, and "The state does not issue food handler certifications." | The owner (or the person certified) does it: Each food handler takes ANSI-accredited training themselves, and "The state does not issue food handler certifications." |
 | Building permit for the interior alteration | `chi-building` Building permit (Express Permit Program or standard plan review) | no | Placetta team: "Only an Illinois-licensed architect or engineer or City-licensed expediter can apply for a plan-based building permit"; the Express Permit Program is for nonstructural work up to 2,000 square feet (500 in an assembly space such as a restaurant dining room). | Online only (chicago.gov): Placetta prepares the answers summary for the agency's site. |
 | Unemployment insurance employer registration | `il-ides` Report to Determine Liability (REG-UI-1) or MyTax Illinois · [PDF](https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/REG-UI-1.pdf) · portal mytax.illinois.gov | yes | portal (mytax.illinois.gov) |  |
 | Food establishment plan review | `chi-plan-review` Food establishment plan review (with the building permit) | no | Placetta team: Reviewed as part of the building permit by a city sanitarian; Public Health isn't on E-Plan. | Filed in person; Reviewed as part of the building permit by a city sanitarian; Public Health isn't on E-Plan. |
@@ -613,6 +614,7 @@ Read at 2172 S Archer Ave, Chicago, IL 60616. Jurisdictions: US, IL.
 | LLC formation | `il-sos` Articles of Organization (Form LLC-5.5) · [PDF](https://www.ilsos.gov/publications/pdf_publications/llc55.pdf) | yes | Placetta team: ilsos.gov refuses automated reads, so the online filing's address couldn't be confirmed on the Secretary's own page. |  |
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Illinois business registration (sales tax) | `il-tax` Form REG-1 (MyTax Illinois) · [PDF](https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/reg/documents/reg-1.pdf) · portal mytax.illinois.gov | yes | portal (mytax.illinois.gov) |  |
+| Food handler training for staff | `il-food-handler` ANSI-accredited food handler training (each food employee) | no | Owner packet: Each food handler takes ANSI-accredited training themselves, and "The state does not issue food handler certifications." | The owner (or the person certified) does it: Each food handler takes ANSI-accredited training themselves, and "The state does not issue food handler certifications." |
 | Unemployment insurance employer registration | `il-ides` Report to Determine Liability (REG-UI-1) or MyTax Illinois · [PDF](https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/REG-UI-1.pdf) · portal mytax.illinois.gov | yes | portal (mytax.illinois.gov) |  |
 | Workers' compensation insurance | `il-workers-comp` Workers' compensation policy | no | Placetta team: not researched | Nothing to fill: Bought from an insurer licensed in the state (or the state fund) before the first employee starts; the insurer reports the policy to the state. |
 

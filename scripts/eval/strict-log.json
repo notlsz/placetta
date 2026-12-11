@@ -2325,5 +2325,15 @@
   "found": true,
   "sha256": "c2a25891fcb54d81",
   "context": "in return, are prevented from suing employers over those injuries. as a result, california employers are required by law to have workers' compensation insurance, even if they have only one employee. and, if your employees get hurt or sick because of work, you are required to pa"
+ },
+ {
+  "id": "chicago-milk-tea:il-food-handler",
+  "read": "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html",
+  "quote": "Generally, employees should receive training within 30 days of hire and may be required to renew their training every three years.",
+  "checked": "2026-12-11",
+  "method": "curl",
+  "found": true,
+  "sha256": "c2af8ff9cfa0a967",
+  "context": "ood employees or handlers based on the type of food establishment they work in. generally, employees should receive training within 30 days of hire and may be required to renew their training every three years. food establishments should maintain copies of their food employees' training re"
  }
 ]

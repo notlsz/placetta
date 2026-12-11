@@ -33,6 +33,9 @@ export const CLOCKS: Clock[] = [
   // Texas Food Establishment Rules §228.31, quoted on DSHS's own FAQ (read 2026-12-11; the library's proof, src/forms/proof.ts)
   { id: "tx-food-handler", quote: "all food employees shall successfully complete an accredited food handler training course, within 30 days of employment.",
     url: "https://www.dshs.texas.gov/food-handlers/faq.aspx", checked: "2026-12-11", what: B("food handler certificate", "食品从业人员证书"), es: "certificado de manipulador de alimentos" },
+  // Illinois's Food Handling Regulation Enforcement Act, as IDPH's own page words it (read 2026-12-11; the library's proof)
+  { id: "il-food-handler", quote: "Generally, employees should receive training within 30 days of hire and may be required to renew their training every three years.",
+    url: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html", checked: "2026-12-11", what: B("food handler training", "食品从业人员培训"), es: "capacitación de manipulador de alimentos" },
 ];
 
 /** Days the employee has, read from the clock's own sentence; null when the sentence doesn't state a count from hire. */
