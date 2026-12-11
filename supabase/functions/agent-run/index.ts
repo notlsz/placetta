@@ -76,7 +76,7 @@ import { loadMemory, saveRun, type RunMemory } from "./agent.js";
 import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
-import { instantLane } from "./agent.js";
+import { instantLane, templateLane } from "./agent.js";
 import { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
 import { STORED_COLS, type StoredRow, withStored } from "./agent.js";
@@ -947,7 +947,8 @@ export async function work(runId: string, token: string | null, ticket: string |
     const location = cur.meta?.city ? { city: cur.meta.city, region: cur.meta.region } : undefined;
     // memory: read alongside the work on a fresh run (a resumed one reads it when it ends), so it adds no wait
     // (not for a lookup the instant lane answers, src/instantLane.ts: that run makes no model call at all)
-    const lookup = !state.rounds && !run.parent_run && run.kind === "task" && !!instantLane(run.prompt ?? "", { home: homeOf(cur), ws: cur });
+    // (nor for a seller's template, src/sellerTemplates.ts: filled and written in code, the same way)
+    const lookup = !state.rounds && !run.parent_run && run.kind === "task" && (!!instantLane(run.prompt ?? "", { home: homeOf(cur), ws: cur }) || !!templateLane(run.prompt ?? "", (cur as { facts?: unknown[] }).facts ?? []));
     if (lookup) state.recalled = true;
     const recalling = !state.rounds && !state.recalled ? recallFor(run, cur, who) : null;
     const memory = await memP;

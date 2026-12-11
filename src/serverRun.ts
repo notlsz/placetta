@@ -12,6 +12,7 @@ import { withLearned } from "./prompt/learned";
 import { groupOf, groupsFor, toolLoader } from "./toolIntent";
 import { instantAnswer } from "./plan/instant";
 import { instantLane } from "./instantLane";
+import { templateLane } from "./sellerTemplates";
 import { typedStart } from "./start";
 import { chainApproval, weldedReply } from "./oneRound";
 import { daysFromNow } from "./time";
@@ -185,7 +186,7 @@ export function familyReport(w: Workspace, parents: string[], res: ChildResult[]
 /** Plain SMS only reads and drafts: these tools, and no other. */
 const PLAIN_SMS_MAY = new Set([
   "find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "show_in_app", "city_records", "check_progress",
-  "address_rules", "inspection_guide", "appeal_options", "visa_options", "license_rules", "search_email", "read_email", "find_files", "get_income", "review_documents", "read_calendar",
+  "address_rules", "inspection_guide", "appeal_options", "visa_options", "seller_template", "license_rules", "search_email", "read_email", "find_files", "get_income", "review_documents", "read_calendar",
   "draft_message", "send_email", "draft_document",
   // pulls up a document, and fills the owner's own form as a new copy in Documents; nothing is sent (src/docFill.ts)
   "find_documents", "fill_document", "draft_sheet", "read_records",
@@ -541,10 +542,18 @@ async function roundsLoop(o: {
   if (st.rounds === 0 && o.instant !== false && !cmd && !o.child && !st.waiting && mainRole !== "watch" && st.request) {
     const w0 = o.ws();
     const home = ((w0.stores ?? []).find(x => x.stage === "opening") ?? w0.stores?.[0])?.address;
-    const hit = instantLane(st.request, { home, files: o.files?.size ?? 0, ws: w0, today: daysFromNow(0) });
+    let hit = instantLane(st.request, { home, files: o.files?.size ?? 0, ws: w0, today: daysFromNow(0) });
+    // A seller's fill-in-the-blank template (src/sellerTemplates.ts): a request for one, or a filled copy sent back, is
+    // filled, checked and written in code. Server only (the templates never ship to the browser, docs/SECURITY.md), so
+    // the app shows no draft first; anything the lane can't read line for line is the model's.
+    let template = false;
+    if (!hit && !(o.files?.size ?? 0)) {
+      try { const t = templateLane(st.request, w0.facts ?? [], daysFromNow(0)); if (t) { hit = { kind: "lookup", text: t.text, texts: t.texts, sources: t.sources, forms: [] }; template = true; } } catch { /* the model takes it */ }
+    }
     if (hit) {
       const t0 = Date.now(), at = since(t0);
-      if (hit.sources.length) step({ state: "composing", label: B("Answered from the agency's own page", "根据机构官方页面作答") });
+      if (template) step({ state: "composing", label: B("Filled in the template", "填写模板") });
+      else if (hit.sources.length) step({ state: "composing", label: B("Answered from the agency's own page", "根据机构官方页面作答") });
       else if (hit.kind === "status") step({ state: "composing", label: B("Read from your permits and stores", "读取自您的许可和门店") });
       st.text = o.lang === "zh" ? hit.text.zh : hit.text.en;
       st.instant = true;

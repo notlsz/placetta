@@ -33,6 +33,7 @@ export { GRADER_SAMPLE_RATE } from "../economics";
 // Law watch (src/lawWatch.ts): the weekly check's finding as a candidate for the team's queue, never straight to owners
 export { fromWatch } from "../lawWatch";
 export { instantLane } from "../instantLane";
+export { templateLane } from "../sellerTemplates";
 // New hires with nobody asking (src/staffRoster.ts): the weekly read of the team onto the staff-credential lists, for "team"
 export { teamLists, teamOnto } from "../staffRoster";
 // What the owner hears when a renewal she started by herself ends (src/renewalNews.ts), and which of a run's cards still wait

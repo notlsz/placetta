@@ -91,7 +91,7 @@ const pdfjsAssets = (): Plugin => ({
  *  what a browser loads. Listed in docs/SECURITY.md; a new server-only module goes here too. */
 export const SERVER_ONLY = [
   /\/src\/live\.ts$/, /\/src\/harness\.ts$/, /\/src\/serverRun\.ts$/, /\/src\/held\.ts$/, /\/src\/localAgent\.ts$/, /\/src\/nextPath\.ts$/,
-  /\/src\/filingPlaybooks\//, /\/src\/server\//, /\/src\/prompt\//, /\/supabase\/functions\//,
+  /\/src\/filingPlaybooks\//, /\/src\/sellerTemplates\.ts$/, /\/src\/server\//, /\/src\/prompt\//, /\/supabase\/functions\//,
 ];
 /** Fails the build when the app's module graph reaches a server-only module (unless this is a local agent build). A
  *  type-only import is fine: TypeScript erases it, so it never reaches the graph. */

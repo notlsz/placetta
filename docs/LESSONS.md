@@ -12208,3 +12208,25 @@ CI's own numbers.
 - A browser test that depends on fonts hides the machine's own, so it sees what a device without them sees. A test
   that passes here and fails on CI is read on CI's terms before anyone pushes on top of it: five pushes went onto a
   red main, each green on its own machine.
+## 2026-12-11: a server-only file reached the browser through a file both sides import
+
+**What happened.** The seller templates (`src/sellerTemplates.ts`) were first called from `src/instantLane.ts`. The
+app's build stopped: "Server-only code in the browser build", because the templates import the playbooks' filler
+(`src/filingPlaybooks/fill.ts`) and the instant lane is imported by the app (`src/App.tsx`) to draw its draft. Caught
+by `npm run test:crash` before anything was pushed; `test:agent` and `tsc -b` had both passed.
+
+**Why.** The import was added by looking at what the file calls, not at who imports the file. `instantLane.ts` reads
+like server code and runs on the server, and it also ships to the browser.
+
+**The fix.** The lane is called from `src/serverRun.ts`, which never ships, and `src/sellerTemplates.ts` is on the
+build's server-only list (`vite.config.ts` SERVER_ONLY, `docs/SECURITY.md`), so the templates can't ship by another
+road either.
+
+**The guard.** The build's own check (the `placetta-server-only` plugin), run by `npm run test:crash` and the deploy.
+
+**Rules.**
+- Before a file gains an import of Odelia's instructions, tools, playbooks or templates, list who imports that file
+  (`grep -rn "from \"./<name>\"" src`): if the app does, the call belongs in `src/serverRun.ts` or `src/live.ts`.
+- A new file that holds how Odelia does a job goes on SERVER_ONLY in the commit that adds it.
+- A change to `src/live.ts`, `src/serverRun.ts` or anything they import runs `npm run test:crash` as well as
+  `test:agent`: only the build sees what ships.
