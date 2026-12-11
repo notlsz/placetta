@@ -11900,3 +11900,25 @@ junk removal or marine salvage firm, a tow truck, a scrapbook store and a BBQ na
   words, since the trade is read on the folded line: "在紐約開一家廢品回收站" started no account while 废品回收站 did.
 - A Japanese word with a character that folds (買取 to 买取) is written with both, since the plan reads the folded line:
   "金買取" read as a secondhand dealer and still got no step until it was.
+
+## 2026-12-11: a line of two catalog pieces was asked for one piece per answer, so its second piece read as English
+
+**What happened.** On the bug hunt bundle (PR #255), CI's `test:locale` failed "a line put together from two of the
+catalog's ("Name: detail", two sentences) is translated part by part": "Does not expire. Often issued the same day."
+still read as null 1.5 seconds after it was first shown, though both sentences are in the catalog.
+
+**Why.** The 07:40 patch (byParts tries sentences, then "Name: detail", then every period) stopped looking up a way's
+parts at the first one not yet translated (`i < parts.length && all`). Looking a part up is what asks the server for
+it, so a line of two missing pieces asked for the first, waited for its answer, and only then asked for the second.
+The patch's own test (`test:locale-parts`) filled the whole dictionary first, so nothing was ever missing there.
+
+**The fix.** Every part of a way is looked up, as before the 07:40 patch; a way still counts only when every part is
+translated, and the ways and the abbreviations it added stay.
+
+**The guard.** `test:locale-parts` "a line of two pieces not yet translated asks for both pieces at once" (fails on the
+code before: one of the two keys asked).
+
+**Rules.**
+- Looking a key up asks for it. A loop that stops at the first missing key asks for one key per answer; look every key
+  up, then decide.
+- A translation test that fills the whole dictionary first can't see what is asked for when; test the empty case too.

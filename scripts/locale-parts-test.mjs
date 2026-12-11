@@ -44,6 +44,22 @@ for (const [label, name] of [["Agency", "U.S. Food and Drug Administration"], ["
   ok(got === `[es] ${label}: [es] ${name}`, `"${label}: ${name}" is a name and its detail, "U.S." kept in the name`, got);
 }
 
+// a line put together from two pieces, neither yet in the language's dictionary: one look asks for both, so the line is
+// whole after the first answer (the 0740 change looked only as far as the first missing piece, so the second was asked
+// for one answer later and main's test:locale read "Does not expire. Often issued the same day." as null)
+{
+  const pieces = ["Does not expire.", "Often issued the same day."];
+  if (pieces.every(has)) {
+    const keys = pieces.map(t => C.s.find(([, x]) => x === t)[0]);
+    const a = SRC.indexOf("/* ------------------------------ the catalog"), b = SRC.indexOf("/* ------------------------------ right to left");
+    const body = SRC.slice(a, b) + `\n;index(C); lang = ""; for (var i = 0; i < C.s.length; i++) if (SKIP.indexOf(C.s[i][0]) < 0) dict[C.s[i][0]] = "[es] " + C.s[i][1]; return { tr: function (s) { return translate(s); }, missing: missing };`;
+    const stub = function () { return { observe() {}, disconnect() {} }; };
+    const page = new Function("C", "SKIP", "MutationObserver", "get", "put", "document", "root", "API", "CATALOG", "fetch", body)(C, keys, stub, () => null, () => {}, {}, {}, "", "", () => Promise.reject(new Error("offline")));
+    const got = page.tr(pieces.join(" "));
+    ok(got == null && keys.every(k => page.missing.has(k)), "a line of two pieces not yet translated asks for both pieces at once", [got, keys.filter(k => !page.missing.has(k)).length]);
+  }
+}
+
 // every line the way 7e662bc61 put together still translates (it may now translate more, never less)
 const before = load(SRC.replace(/function byParts\(n\) \{[\s\S]*?\n  \}\n(  \/\/[^\n]*\n)*  var ABBR[^\n]*\n  function sentences\(n, smart\) \{[\s\S]*?\n  \}\n/, `function byParts(n) {
     var parts = null, glue = " ";

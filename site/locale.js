@@ -159,8 +159,10 @@
     for (var w = 0; w < ways.length; w++) {
       var parts = ways[w][0], glue = ways[w][1];
       if (parts.length < 2 || parts.length > 16) continue;
+      // every part is looked up, not only those before the first missing one: each missing part is asked for now, so
+      // the line is whole after one answer instead of one part per answer (docs/LESSONS.md, 2026-12-11)
       var outs = [], all = true;
-      for (var i = 0; i < parts.length && all; i++) { var o = /[A-Za-z]{2}/.test(parts[i]) ? translate(parts[i]) : parts[i]; if (o == null) all = false; outs.push(o); }
+      for (var i = 0; i < parts.length; i++) { var o = /[A-Za-z]{2}/.test(parts[i]) ? translate(parts[i]) : parts[i]; if (o == null) all = false; outs.push(o); }
       if (!all) continue;
       // Japanese, Thai and the like put no space between sentences
       if (glue === " " && /^(ja|th)/.test(lang || "")) glue = "";
