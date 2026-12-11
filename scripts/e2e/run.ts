@@ -1048,6 +1048,31 @@ try {
     check("strangers, auto-replies and a redelivered message get nothing; a bad webhook password is refused", forged.status === 401 && !notes.some((m: { To: string }) => m.To === "someone@else.example")
       && (await sql`select count(*)::int n from public.odelia_messages where channel = 'email' and user_id is null and body <> ''`)[0].n === 0, forged);
 
+    // an agency asks for the lease: the owner put it in Documents long ago, where only the documents table has it. Odelia
+    // drafts the reply with the file on it, and the owner isn't told to act on anything but the card.
+    const tAsk = (await sql`select now() as t`)[0].t;
+    const leasePath = `${ws}/${crypto.randomUUID()}/lease.pdf`;
+    await fetch(`${GATEWAY}/storage/v1/object/documents/${leasePath}`, { method: "POST", headers: { Authorization: `Bearer ${SERVICE_KEY}`, "content-type": "application/pdf" }, body: "%PDF-1.4 lease" });
+    const [leaseRow] = await sql`insert into public.documents (workspace_id, name, path, size, mime, source) values (${ws}, 'Lease 88 Grand Ave.pdf', ${leasePath}, 14, 'application/pdf', 'customer') returning id`;
+    const [asked] = await sql`insert into public.filings (workspace_id, app_id, title, agency, payload, status, requirements_checked, channel, agent_state, confirmation_number, portal_url, submitted_at)
+      values (${ws}, 'app-sign', ${sql.json({ en: "Sign permit", zh: "招牌许可" })}, ${sql.json({ en: "City planning", zh: "市规划局" })}, ${sql.json({ official: "e2e-none" })}, 'submitted', true, 'email', 'done', 'SP-778812', 'https://goldenox.example/permits', now() - interval '20 days') returning id`;
+    scripts.push({ name: "agency-asks-lease", match: (p) => /asked about the/.test(p) && /Lease 88 Grand Ave\.pdf/.test(p), turns: [
+      { tool: "draft_message", input: { to: "clerk@goldenox.example", subject: "Re: SP-778812", message: "Hello, the lease you asked for is attached.", title: "Send City planning the lease", attach: ["Lease 88 Grand Ave.pdf"] } },
+      { text: "The lease is on the reply to City planning. Approve it and it goes." },
+    ] });
+    await pmPost(await mail("agency1", "clerk@goldenox.example", "SP-778812: request for information", "Hello,\n\nPlease provide a copy of the lease.\n\nThank you"));
+    await settle();
+    const [st] = await sql`select state from public.workspaces where id = ${ws}`;
+    const reply = (st.state.approvals as { kind: string; files?: string[]; data?: { id: string; value: string }[] }[]).find((a) => a.kind === "send" && a.data?.some((d) => d.value === "clerk@goldenox.example"));
+    check("an agency's ask is answered with a paper only the documents table lists: the reply waits with the file on it", reply?.files?.length === 1 && reply.files[0] === `doc-${leaseRow.id}`, reply ?? (st.state.approvals as unknown[]).length);
+    check("the stored files are read, never copied into the saved state", !(st.state.docs as { path?: string }[]).some((d) => d.path === leasePath));
+    const asks = await sql`select dedupe, title from public.updates where workspace_id = ${ws} and (dedupe like ${"filing:" + asked.id + ":needs_info:%"} or dedupe like ${"carry-ask:" + asked.id + "%"})`;
+    check("the owner isn't asked for it, nor told to act: the stage says the agency asked and Odelia has it", asks.length === 1 && /asked for more/.test(asks[0].title.en) && (await sql`select status from public.filings where id = ${asked.id}`)[0].status === "needs_info", asks);
+    // the card was told to the owner once, which counts towards the day's three texts: put back for the scenarios after
+    await sql`delete from public.odelia_outbox where user_id = ${owner.id} and created_at >= ${tAsk}`;
+    await sql`update public.workspaces set state = jsonb_set(state, '{approvals}', coalesce((select jsonb_agg(a) from jsonb_array_elements(state->'approvals') a where a->'files' is null), '[]'::jsonb)) where id = ${ws}`;
+    await sql`delete from public.filings where id = ${asked.id}`;
+
     // the free way in: Resend's signed webhook, the mail read from its API, the reply sent through Resend
     for (const k of ["POSTMARK_INBOUND_AUTH", "POSTMARK_SERVER_TOKEN"]) Deno.env.delete(k);
     const RS_SECRET = "whsec_" + btoa("e2e-resend-webhook-secret-012345");

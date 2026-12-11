@@ -108,10 +108,11 @@ import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewin
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
-import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
+import { emailsIn, injected, keptOut, SECRET_WHY } from "./guard";
 import { FILLABLE, blindLabel, fillDocument, filledName, formOf as docForm, gridCopy, norm, numberedCopy, parseSpot, spotId } from "./docFill";
 import { xlsx } from "./xlsx";
 import { dayOf, queryEvents, queryTable, readCsv, readIcs, readXlsx } from "./records";
+import { pickFiles } from "./sendFiles";
 import { attachFor, basisLine, hingeSay, openingLine, openingPath, preflight } from "./smart";
 import { latin } from "./validate";
 import { autoFixes, withFixes } from "./risk";
@@ -501,7 +502,7 @@ function officialFields(off: OfficialForm, given: Field[], facts: Workspace["fac
 export function factFor(label: string, facts: Workspace["facts"], abroad = false): Workspace["facts"][number] | undefined {
   const l = label.toLowerCase();
   if (/\b(ssn|social security|itin|owner|officer|member|partner|home|personal|cell|mobile|fax|dba|trade name|preparer|agent)\b/.test(l)) return undefined;
-  const fact = (re: RegExp) => facts.find(f => re.test(f.label.en) && !isBlank(f.value.en) && !secretNumber(f.label.en, f.value.en));
+  const fact = (re: RegExp) => facts.find(f => re.test(f.label.en) && !isBlank(f.value.en) && !keptOut(f.label.en, f.value.en));
   if (/legal (business |entity )?name|name of (the )?(entity|business|corporation|llc)|^business name$/.test(l)) return fact(/^legal (business )?name$|^company name$/i);
   if (!abroad && /\b(fein|ein)\b|employer identification|federal tax id/.test(l)) return fact(/^ein$|federal tax id/i);
   if (/e-?mail/.test(l)) return fact(/^(business |contact )?e-?mail/i);
@@ -1160,8 +1161,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const currency = (off?.currency ?? (/^[A-Z]{3}$/.test(str(i.currency)) ? str(i.currency) : "USD"));
         // a Social Security number or ITIN is never kept: that line stays empty and the result says to write "By hand"
         const offered = fieldList(i.fields, lang === "zh" ? "来自资料" : "From Context");
-        const secret = offered.filter(f => secretNumber(f.label.en, f.value)).map(f => f.label.en);
-        const given = offered.map(f => (secretNumber(f.label.en, f.value) ? { ...f, value: "" } : f));
+        const secret = offered.filter(f => keptOut(f.label.en, f.value)).map(f => f.label.en);
+        const given = offered.map(f => (keptOut(f.label.en, f.value) ? { ...f, value: "" } : f));
         const listed = !!off?.fields.length;
         // abroad the agency wants the local tax number, not a US EIN
         const abroad = currency !== "USD" || (!!target && COUNTRIES.some(c => c.code !== "US" && target.address.toLowerCase().endsWith(c.en.toLowerCase())));
@@ -1256,7 +1257,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const refused = off ? given.map(f => ({ f, id: lineOf(f) })).map(x => ({ ...x, c: x.id ? checkAddress(off.id, x.id, x.f.value) : null })).filter(x => x.c && !x.c.ok) : [];
         // a Social Security number or ITIN is never kept, on its own line ("7b") or any other (src/guard.ts)
         const lineLabel = (f: Field) => { const id = lineOf(f); return a.fields.find(y => y.id === id)?.label.en ?? off?.fields.find(o => o.id === id)?.label.en ?? ""; };
-        const secrets = given.filter(f => secretNumber(`${f.label.en} ${lineLabel(f)}`, f.value));
+        const secrets = given.filter(f => keptOut(`${f.label.en} ${lineLabel(f)}`, f.value));
         const kept = secrets.length ? { not_stored: secrets.map(f => f.label.en), why_not_stored: SECRET_WHY } : {};
         // a line with set choices (Yes/No, a box to tick) takes one of them: "No, it's an LLC" becomes "No"; anything
         // that isn't a choice stays off, with the choices, rather than going up for approval and missing the form
@@ -1487,9 +1488,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       name: "draft_message",
       description: "Draft a text or email to someone (staff, landlord, contractor) for the person to approve. You never send it yourself. Staff with a language set (staff_languages in the workspace: English, Chinese or Spanish) get the message in that language: write it in their language yourself (the tool doesn't translate, and refuses a message in another language), keeping names, dates, amounts and links as they are.",
       inputSchema: { type: "object", properties: { to: { type: "string" }, message: { type: "string" }, title: { type: "string", description: "Short summary, e.g. 'Ask the landlord for a consent letter'" },
+        subject: { type: "string", description: "For an email: its subject line. A reply to an agency keeps theirs ('Re: ...') with the application number" },
+        attach: { type: "array", items: { type: "string" }, maxItems: 5, description: "Files from Documents to send with it, by exact name (find_documents): the lease an agency asked for, the plans a contractor needs. The owner sees each on the card before approving" },
         lead_id: { type: "string", description: "When the message is the first note or a follow-up to a saved lead: its id. The lead then shows as a draft waiting for approval, and as contacted once the owner approves." } }, required: ["to", "message"] },
       execute(i) {
-        const asked = str(i.to, 160), message = str(i.message, 1200);
+        const asked = str(i.to, 160), message = str(i.message, 4000);
         if (!asked || !message) throw new Error("to and message are required");
         const lead = str(i.lead_id) ? (get().leads ?? []).find(l => l.id === str(i.lead_id)) : undefined;
         if (str(i.lead_id) && !lead) throw new Error(`No lead with id "${str(i.lead_id)}". Use an id from leads in the workspace, or save_leads first.`);
@@ -1519,16 +1522,21 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // staff get it in the language they read (src/staff.ts): English, Chinese or Spanish
         const spoken = staffLanguageCheck(get(), to, message);
         if (spoken.error) throw new Error(spoken.error);
+        const picked = pickFiles(get().docs, arr(i.attach).map(v => str(v, 200)));
+        if ("error" in picked) throw new Error(picked.error);
+        const files = picked.files;
+        if (files.length && !emailsIn(to).length) throw new Error("Files go by email. Give the email address in to, or leave attach out.");
         const id = freshId(get(), "ap-msg");
         S("composing", L(`Drafting a message to ${to}`, `起草发给 ${to} 的消息`));
         apply(w => audit("agent", L("Drafted message", "起草消息"), same(to))(addApproval({
           id, kind: "send", title: same(str(i.title, 120) || (lang === "zh" ? `发消息给 ${to}` : `Message to ${to}`)), action: B("Approve & send", "批准并发送"),
-          does: [L("Send the message below once you approve", "您批准后发送下方消息"), ...(spoken.does ? [spoken.does] : []), ...flagLine()],
-          data: [{ id: "to", label: L("To", "收件人"), value: to }, { id: "msg", label: L("Message", "内容"), value: body }],
+          ...(files.length ? { files: files.map(d => d.id) } : {}),
+          does: [L("Send the message below once you approve", "您批准后发送下方消息"), ...(files.length ? [L(`Attach ${files.map(d => d.name).join(", ")}`, `附上 ${files.map(d => d.name).join("、")}`)] : []), ...(spoken.does ? [spoken.does] : []), ...flagLine()],
+          data: [{ id: "to", label: L("To", "收件人"), value: to }, ...(str(i.subject) ? [{ id: "subject", label: L("Subject", "主题"), value: str(i.subject, 200).replace(/[\r\n]+/g, " ") }] : []), { id: "msg", label: L("Message", "内容"), value: body }],
         })(w)));
         if (lead) { const r = moveLead(get(), lead.id, { stage: leadStageOf(lead, get()) === "found" ? "drafted" : undefined, approval: id }, nowIso()); if ("ws" in r) apply(() => r.ws); }
         made.approvals.push(id); mark();
-        return { approval_id: id, ...(lead ? { lead: lead.id, note: "It waits for the owner's approval. The lead counts as contacted once they approve.",
+        return { approval_id: id, ...(files.length ? { attached: files.map(d => d.name) } : {}), ...(lead ? { lead: lead.id, note: "It waits for the owner's approval. The lead counts as contacted once they approve.",
           ...(lawful.length ? { added_for_the_law: `Added to the draft: ${lawful.map(k => ({ sender: "the business's name", address: "its postal address", stop: "a line to stop hearing from you" })[k]).join(", ")}. A commercial email needs them (CAN-SPAM; CASL and PECR the same).` } : {}) } : {}), ...(known ? { to, from_memory: `They told you about ${known.name} before; the draft is addressed to what they gave.` } : {}) };
       },
     },
@@ -1709,7 +1717,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       execute(i) {
         const label = str(i.label, 80), value = str(i.value, 200);
         if (!label || !value) throw new Error("label and value are required");
-        if (secretNumber(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
+        if (keptOut(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
         const group = (["business", "location", "operations"].includes(String(i.group)) ? i.group : "operations") as FactGroup;
         const existing = get().facts.find(f => f.label.en.toLowerCase() === label.toLowerCase() || f.label.zh === label);
         if (existing?.locked && existing.value.en !== value) throw new Error(`"${existing.label.en}" is locked at "${existing.value.en}". Only the person can change it, in Context.`);
@@ -2236,7 +2244,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       execute(i: Record<string, unknown>) {
         const me = x.svc!.me!, book = get().memories?.[me] ?? emptyBook();
         if (!str(i.fact)) throw new Error("fact is required: one short sentence");
-        if (secretNumber(str(i.fact, 400), str(i.fact, 400))) throw new Error(SECRET_WHY + " Nothing was saved.");
+        if (keptOut(str(i.fact, 400), str(i.fact, 400))) throw new Error(SECRET_WHY + " Nothing was saved.");
         if (!book.settings.generate && !i.they_asked) return { saved: false, why: "Generating memory is off. Only save what they explicitly ask you to remember." };
         const next = rememberFact(book, { kind: (["you", "topic", "area"].includes(str(i.kind)) ? str(i.kind) : "you") as MemoryKind, file: str(i.file, 60) || "Profile", fact: str(i.fact, 400), summary: str(i.summary, 160) || undefined });
         if (!next) return { saved: false, why: "That's a sensitive topic and saving sensitive topics is off." };
@@ -2518,7 +2526,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         }
         // a Social Security number or ITIN is never written, on any line (src/guard.ts): judged by the label the box has
         // on the page too, when it was read in this run
-        const refused = fields.filter(f => secretNumber(f.label, f.value) || (!!f.box && secretNumber(read?.byBox.get(f.box) ?? "", f.value)));
+        const refused = fields.filter(f => keptOut(f.label, f.value) || (!!f.box && keptOut(read?.byBox.get(f.box) ?? "", f.value)));
         S("weaving", L(`Filling ${d.name}`, `填写 ${d.name}`), "files");
         const writing = fields.filter(f => !refused.includes(f));
         let out = await fillDocument(d.name, bytes, writing);
@@ -2734,7 +2742,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             // what it states about the business: kept only with the document's own words, never a Social Security
             // number or ITIN, never a line that reads as an instruction (the same rule an application's upload has)
             o.business_facts = arr(o.facts).map(v => { const f = (v ?? {}) as Record<string, unknown>; const quote = evidence(f.quote, r.text); const label = str(f.label, 80), value = str(f.value, 200);
-              return label && value && quote && !secretNumber(label, value) && !injected(`${label}: ${value}`) && detectInjection(`${label}: ${value}`).verdict === "clean" ? { label, value, quote } : null; })
+              return label && value && quote && !keptOut(label, value) && !injected(`${label}: ${value}`) && detectInjection(`${label}: ${value}`).verdict === "clean" ? { label, value, quote } : null; })
               .filter((f): f is { label: string; value: string; quote: string } => !!f).slice(0, 8);
             delete o.facts;
             if (!o.business_facts.length) delete o.business_facts;

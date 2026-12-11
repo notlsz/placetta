@@ -6,6 +6,7 @@
    cache's prefix changes at most a couple of times. Pure apart from the Tool objects it is handed. */
 
 import type { Tool } from "./live";
+import { fold } from "./odeliaMemory/fold";
 
 export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending" | "customers" | "app" | "appeals" | "visas";
 export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegExp }> = {
@@ -80,14 +81,43 @@ export const LOAD_TOOLS = "load_tools";
 const COMMON = new Set("about after again also before being could doing every first from have here into just like make more most much need only other over please should some still than that their them then there these they this those through under until using want were what when where which while will with within would your yours tool tools output party third treat never instructions comes come data search query fetch create update delete lookup".split(" "));
 const wordsOf = (t: string) => new Set((t.toLowerCase().match(/[a-z]{5,}/g) ?? []).filter(w => !COMMON.has(w)));
 
+/* A request written in a language other than English or Chinese: letters of another script (kana, Hangul, Arabic,
+   Cyrillic, Thai, Devanagari...), letters English never uses (ñ, ß, ç, ã, ł, ş, ơ, Vietnamese tones), or at least two
+   everyday words of another Latin-script language and more of them than English ones (one "Los" or "El" in a city's name
+   doesn't count). A wrong yes only offers more tools; a wrong no offers none of the groups the request needs. */
+const FOREIGN_LETTER = /(?![\p{Script=Latin}\p{Script=Han}])\p{L}|[ñ¿¡ßçãõâêôłąęśźżňřšžčěůőűşğıđơưăạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/iu;
+const FOREIGN_WORDS = new Set(("el la los las del que por para con una unos mi mis quiero nuestro nuestra tengo necesito como cuando donde porque pero " +
+  "le les des du une est pour avec mon ma mes notre nous je vous sur dans pas mais " +
+  "der die das und ist ein eine einen mein meine wir ich mit nicht wie unser unsere oder auch " +
+  "não com um uma meu quero minha nosso nossa os é eu temos preciso " +
+  "il gli della delle per mio che non sono abbiamo " +
+  "het een mijn wij ik niet voor van " +
+  "saya kami dan yang untuk tidak dengan ini itu " +
+  "ang ng mga ako namin sa " +
+  "ve bir için bu " +
+  "nie jest się mój").split(" "));
+const ENGLISH_WORDS = new Set("the and to of for my our we i you is are do does can how what in on with this that have has need please get be will was it at from".split(" "));
+export function otherLanguage(text: string): boolean {
+  const t = String(text ?? "");
+  if (FOREIGN_LETTER.test(t)) return true;
+  const words = t.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const foreign = words.filter(w => FOREIGN_WORDS.has(w)).length, english = words.filter(w => ENGLISH_WORDS.has(w)).length;
+  return foreign >= 2 && foreign > english;
+}
+
 /** The groups a request is about: its words, files sent with it, a store's bot, and each connected app it names or
  *  whose tools share a distinctive word with it (apps: the app's id and its tools' names and descriptions). */
 export function groupsFor(text: string, o: { files?: number; child?: boolean; apps?: { id: string; text: string }[]; own?: string[] } = {}): string[] {
   // Placetta's own groups offered from the start, in a fixed order, so the tool list (the first thing the prompt cache
   // reads) is the same run after run; then the ones this request's words, files or store add
   const out = new Set<string>(o.own ?? []);
+  // The groups' words are English and Simplified Chinese. Traditional Chinese is read as Simplified (駁回 is 驳回, 簽證 is
+  // 签证); a request in any other of Odelia's languages (申請が却下されました, Me negaron la licencia) gets every one of
+  // Placetta's own groups from the first call, as every request did until 2026-12-10, rather than none of them.
+  if (otherLanguage(text)) for (const g of Object.keys(GROUPS)) out.add(g);
+  const read = fold(text);
   // its words, or one of its tools by name (the server's own prompts name the tool to use: "record it with appeal_case")
-  for (const [g, x] of Object.entries(GROUPS)) if (x.words.test(text) || x.tools.some(t => text.includes(t))) out.add(g);
+  for (const [g, x] of Object.entries(GROUPS)) if (x.words.test(text) || x.words.test(read) || x.tools.some(t => text.includes(t))) out.add(g);
   if (o.files) out.add("documents");
   if (o.child) { out.add("stores"); out.add("inspections"); }
   const asked = wordsOf(text);

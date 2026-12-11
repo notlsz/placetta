@@ -166,6 +166,20 @@ export function siteStrings(js, html) {
     // a value with markup is read as the text between its tags; {n} {d} {r} become {0} {1} {2}, in order
     for (const seg of v.split(/<[^>]+>/)) { let k = 0; const named = {}; found.push(seg.replace(/\{([a-z]\w*)\}/g, (_, n) => `{${named[n] ??= k++}}`)); }
   }
+  // { en: "…", zh: "…" } and en: ["…", "…"]: the English, as the app's code is read (stringsIn). The landing's re-read
+  // note and the holiday crew's name for screen readers (site/crew.js) are written so, and until 2026-12-10 neither was
+  // in the catalog, so every language but English and Chinese read them in English
+  for (const m of js.matchAll(/\ben\s*:\s*("(?:\\.|[^"\\\n])*"|\[(?:\s*"(?:\\.|[^"\\\n])*"\s*,?)+\s*\])/g))
+    // (not a street address, legal.js's "9 W 57th St, …": an address is never translated)
+    for (const q of m[1].matchAll(/"((?:\\.|[^"\\\n])*)"/g)) if (!/^\d/.test(q[1])) found.push(unescape(q[1]));
+  // L() ? "中文" : "English" (the landing's own test for Chinese): the English branch, as stringsIn reads zh ? … : …
+  for (const m of js.matchAll(/\bL\(\)\s*\?\s*/g)) {
+    const a = strAt(js, m.index + m[0].length);
+    const rest = a && /^\s*:\s*/.exec(js.slice(a.end));
+    const b = rest && strAt(js, a.end + rest[0].length);
+    // (a line that is mostly slots, "{0} for {1} {2}", is left out: in the browser it would match "Apply for a permit")
+    if (b) for (const t of templatesOf(b.body, b.q)) if (t.replace(/\{\d+\}/g, "").replace(/[^A-Za-z]/g, "").length >= 6) found.push(t);
+  }
   // ["English", "中文"] pairs (a sample plan's rows), and the site's lists of words people read ("Milk tea shops"):
   // any string that starts with a capital and reads as words
   for (const m of js.matchAll(/"((?:\\.|[^"\\])*)"\s*,\s*"(?:\\.|[^"\\])*[一-鿿]/g)) found.push(unescape(m[1]));

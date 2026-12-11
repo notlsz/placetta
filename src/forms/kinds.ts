@@ -33,7 +33,7 @@ export function kindsOf(what: string): StoreKind[] {
   if (/\b(tea|boba)\b|奶茶|茶饮|茶铺|茶店/.test(w)) out.push("tea");
   if (/\b(coffee|caf[eé]s?|espresso)\b|咖啡/.test(w)) out.push("coffee");
   if (/\b(bak(e|ery|eries|ing|ed)|bakehouse|pastr(y|ies)|patisserie)\b|面包|烘焙|糕点|西点|蛋糕/.test(w)) out.push("bakery");
-  if (!out.length && /restaurant|hot ?pot|noodle|dumpling|ramen|\bpho\b|malatang|bistro|diner|eatery|grill|bbq|barbecue|kitchen|sushi|dim sum|餐|饭店|火锅|麻辣烫|面馆|饺子/.test(w)) out.push("restaurant");
+  if (!out.length && /restaurant|hot ?pot|noodle|dumpling|\bramen|\bpho\b|malatang|bistro|\bdiner|eatery|grill|bbq|barbecue|kitchen(?!er|ware)|\bsushi(?!l)|dim sum|餐|饭店|火锅|麻辣烫|面馆|饺子/.test(w)) out.push("restaurant");
   return out;
 }
 

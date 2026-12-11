@@ -17,6 +17,7 @@ import { hantOn } from "./hant";
 import { hantNow, hantWithin, loadHantText } from "./hantText";
 import { VoiceLangPicker } from "./VoiceLang";
 import { saidApprove } from "./voiceApprove";
+import { saidUndo } from "./voiceUndo";
 import { PREVIEW, polishSpeech, transcribe, voiceEar } from "./cloud/api";
 import { checkEar, earSupported, hearOnDevice, useEar, warmEar } from "./ear";
 import { earModelFor, senseLang } from "./ear/models";
@@ -341,8 +342,9 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
   const send = () => {
     const q = draft.trim(); if (!q) return;
     // the names and terms they typed over what was heard are kept for next time (src/speech.ts learnWords)
-    // an approval said aloud and sent from the box ("approve", "批准") is still spoken: it goes as one (src/voiceApprove.ts)
-    if (dictated.current && saidApprove(q) && !slash.plan) { dictated.current = null; setDraft(""); ask(q, true); return; }
+    // an approval said aloud and sent from the box ("approve", "批准") is still spoken: it goes as one (src/voiceApprove.ts),
+    // and so does taking one back ("undo", "撤销", src/voiceUndo.ts)
+    if (dictated.current && (saidApprove(q) || saidUndo(q)) && !slash.plan) { dictated.current = null; setDraft(""); ask(q, true); return; }
     if (dictated.current) { learnWords(dictated.current, q); dictated.current = null; }
     setDraft(""); slash.send(q);
   };

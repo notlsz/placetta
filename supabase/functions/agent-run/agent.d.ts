@@ -48,6 +48,10 @@ export declare function stampFilings(w: Workspace, rows: FilingRow[]): Workspace
 /** Renewals for what the agencies approved, every open job against its proof, and the report on each job just done;
  *  the same workspace when nothing changed. */
 export declare function finishWork(w: Workspace, now?: string): Workspace;
+/** A row of the documents table, and the workspace with every stored file laid over its Documents (src/storedDocs.ts). */
+export type StoredRow = { id: string; app_id: string | null; filing_id: string | null; name: string; path: string; size: number; source: string; created_at: string; kind?: string | null };
+export declare const STORED_COLS: string;
+export declare function withStored(w: Workspace, rows: StoredRow[]): Workspace;
 export declare function stripState(w: Workspace): Record<string, unknown>;
 export declare function startState(history: Turn[], prompt: string): RunState;
 export declare function runRounds(o: {

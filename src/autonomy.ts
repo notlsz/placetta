@@ -583,6 +583,9 @@ export function withControls(tools: Tool[], c: ControlCtx): Tool[] {
           c.apply(w2 => audit("agent", B("Kept a message for your approval", "将消息留待您批准"), ap.title, B("This request read content with instructions aimed at an AI, so nothing it drafted goes out on its own.", "本次请求读到了针对 AI 的指令，因此它起草的内容不会自动发出。"))(w2));
           return { ...o, waits_for_owner: TAINT_WHY, note: `This message waits for an owner's approval: ${TAINT_WHY}. Say so in one short sentence.` };
         }
+        // the business's own papers never leave without a look: a message with files waits for a tap, whatever the rule
+        if (ap?.files?.length && (yes || handsOff(c.mode.mode)))
+          return { ...o, waits_for_owner: "it carries files from Documents", note: "This message carries the business's files, so it waits for an owner's approval. Say so in one short sentence." };
         if (yes && ap && ap.kind === "send" && !ap.fee) {
           c.apply(w2 => audit("agent", B("Used your rule", "使用了您的规则"), yes.label, ap.title)(usedRule(yes.id, now())({ ...w2, approvals: w2.approvals.map(a => (a.id === ap.id ? { ...a, auto: { rule: yes.id, label: yes.label } } : a)) })));
           return { ...o, goes_out_under_owner_rule: yes.label.en, note: `Under the owner's rule "${yes.label.en}" this message is approved without another tap as soon as an owner has Placetta open, then waits out the usual undo window before it's sent. Say so in one short sentence.` };
@@ -685,7 +688,7 @@ export function permissionOptions(a: Approval, w: Workspace): PermOption[] {
 /** Whether a card marked to go out under an Always allow rule still may: a message, no fee, and the rule still there
  *  and still covering everyone it goes to. */
 export function autoOk(a: Approval, w: Workspace, now = new Date().toISOString()): boolean {
-  if (!a.auto || a.kind !== "send" || a.fee || a.second) return false;
+  if (!a.auto || a.kind !== "send" || a.fee || a.second || a.files?.length) return false;
   if (a.auto.rule === HANDS_OFF) {
     // Hands-off: still on, still a routine email to known people, and no Never rule added meanwhile
     const to = (a.data ?? []).find(f => f.id === "to")?.value ?? "", message = (a.data ?? []).find(f => f.id === "msg")?.value ?? "";

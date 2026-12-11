@@ -1159,7 +1159,7 @@ const UPDATE_KIND: Record<string, { label: { en: string; zh: string }; Icon: () 
  *  agency, what she began this morning) is news with nothing to press; it keeps Open when it has a permit. */
 const forOwner = (u: import("./model").UpdateItem): boolean => {
   if (/^(started|weekdone|week|mailed|done|run|payment_ok|refund):/.test(u.key ?? "")) return false;
-  if (u.kind === "filing") return /^(Action needed|Returned by the agency)|^(需要您处理|被机构退回)/.test(u.title.en + "\n" + u.title.zh) || /needs_info|rejected|agency-asks|rfi|needs_you/.test(u.key ?? "");
+  if (u.kind === "filing") return /^(Action needed|Returned by the agency)|^(需要您处理|被机构退回)/.test(u.title.en + "\n" + u.title.zh) || /rejected|agency-asks|rfi|needs_you/.test(u.key ?? "");
   return true;
 };
 /** The one press on a row that needs the owner, said as what it does (it was "Handle it" on every row). */
