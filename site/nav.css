@@ -21,6 +21,9 @@ html[lang^="zh"] .snav .wm .wm-zh{display:block}
 .snav nav a:hover{opacity:.72}
 .snav nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .snav .right{display:flex;align-items:center;gap:6px;margin-left:auto}
+/* a slow phone or laptop can paint the header while its right side is half read ("EN" alone at the edge), and the rest then pushes
+   it left: the corner is drawn once its last button is in (docs/LESSONS.md, 2026-12-10, "half a header") */
+.snav .right:not(:has(> .mnb)){visibility:hidden}
 .snav .login{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:6px;font-size:14px;line-height:16px;font-weight:500;letter-spacing:-.28px;color:#0F0E0D}
 .snav .login:hover{background:rgba(15,14,13,.05)}
 .snav .cta{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:6px;background:#0F0E0D;color:#fff;font-size:14px;line-height:16px;font-weight:500;letter-spacing:-.28px;white-space:nowrap}

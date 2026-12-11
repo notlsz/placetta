@@ -5,6 +5,7 @@
 //                  thing holding it up; the monitor texts about it, check_progress reports it, the store cards show it
 //   suggestions:   the next asks from the workspace's own state, not a fixed list
 // Pure functions: the app, the agent's tools, the monitor and the tests all call them; nothing here talks to a server.
+import { cardFiles } from "./sendFiles";
 import { B, type Bi } from "./bi";
 import { fmtDay } from "./time";
 import { filingBlockers, isBlank } from "./core";
@@ -12,7 +13,7 @@ import { formById, placesOf, segmentOf } from "./forms/registry";
 import type { Application, Approval, Deadline, Field, Status, Store, Workspace } from "./model";
 import type { AgencyStat, FormStat } from "./plan";
 import { calendarDays, expediteOptions, hostOf, timingOf, type Timing } from "./forms/expedite";
-import { BY_HAND, carriesIdentifier, emailsIn, governmentAddress, SECRET_NOTE, secretNumber } from "./guard";
+import { BY_HAND, carriesIdentifier, emailsIn, governmentAddress, keptOut, SECRET_NOTE } from "./guard";
 import { ein as einCheck, latin as latinCheck, premises as premisesCheck, PREMISES_LINE } from "./validate";
 
 /* ------------------------------------------------------------------ preflight */
@@ -175,7 +176,7 @@ export function preflight(w: Workspace, a: Approval, today: string): Preflight {
     if (isBlank(v)) continue;   // empty lines are filingBlockers' job, shown above the checks
     if (/^(n\/?a|none|not applicable|无|不适用)$/i.test(v.trim())) continue;   // a real answer: there isn't one
     // a Social Security number or ITIN, on any line or in a message: Placetta never keeps or sends one (src/guard.ts)
-    if (secretNumber(f.label.en, v)) { add(err(f.label, SECRET_NOTE), f.id, "secret"); continue; }
+    if (keptOut(f.label.en, v)) { add(err(f.label, SECRET_NOTE), f.id, "secret"); continue; }
     // "By hand" answers a line the signer writes on the signed copy (SS-4 line 7b, as Odelia is told to fill it). The
     // format check used to read it as a malformed SSN and refuse every such filing.
     if (BY_HAND.test(v.trim())) continue;
@@ -235,6 +236,11 @@ export function preflight(w: Workspace, a: Approval, today: string): Preflight {
   }
   if (a.kind === "send") {
     checked++;
+    if (a.files?.length) {
+      checked++;
+      const { gone } = cardFiles(a, w);
+      if (gone) add(err(B("Attachments", "附件"), B(gone === 1 ? "A file it sends is no longer in Documents. Ask Odelia to draft it again." : `${gone} files it sends are no longer in Documents. Ask Odelia to draft it again.`, `要发送的 ${gone} 个文件已不在“文件”中。请让 Odelia 重新起草。`)));
+    }
     const body = fields.map(f => f.value).join("\n");
     // an email needs an address; a text goes to the people named, from the numbers on file
     const text = fields.some(f => /^from/i.test(f.label.en) && /\(?\d{3}\)?[\s.-]*[\d•]{3}[\s.-]*\d{4}/.test(f.value)) && !fields.some(f => /^subject/i.test(f.label.en));

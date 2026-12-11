@@ -212,6 +212,18 @@ test("shows each page with what was entered, sensitive numbers masked", async ()
   assert.equal(shown("Owner name", "Li Wei"), "Li Wei");
 });
 
+// 2026-12-10 (bug hunt): the log's own copy of the secret labels had "e?in", fixed on the filing card on Dec 5 but not
+// here, so "Yes" under any question with "in" in it was stored as "••••"; and it knew no passport, driver's license or
+// ID number and no other language, so those were stored whole.
+test("the live log hides only what a secret line holds, in every language the forms use", async () => {
+  const { shown } = await import("../src/run.ts");
+  for (const l of ["Do you have employees working in California?", "Is the business located in a city?", "Opening in (month)", "Sign in name", "Kitchen in use"])
+    assert.equal(shown(l, "Yes"), "Yes", l);
+  for (const l of ["Passport number", "Driver's License No.", "DL#", "Soc. Sec. No.", "SS#", "OwnerSSN1", "Acct #", "IBAN", "ID number", "Taxpayer Identification Number",
+    "Número de Seguro Social", "Número de cuenta", "Numéro de passeport", "Reisepassnummer", "社會安全號碼", "身份证号码", "护照号码", "銀行帳戶號碼", "주민등록번호", "パスポート番号", "Номер паспорта"])
+    assert.equal(shown(l, "E12345678"), "•••5678", l);
+});
+
 test("a stop before submit ends the run and nothing reaches the agency", async () => {
   const p = await portal(), store = new Mem(), m = new Scripted();
   store.stopAfter = 4;

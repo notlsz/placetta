@@ -286,7 +286,7 @@ section("uploads: any file a person picks, in any language, and why one can't be
   ok(a1.includes('"营业执照.pdf"') && /number and expiry/.test(a1) && /renewal reminder/.test(a1) && /business fact/.test(a1), "she is asked what it is, its number and expiry, a reminder, and the facts it states", a1);
   ok(a2.includes('"a.pdf", "b.png"') && /differs from what's on file/.test(a2) && /Don't guess/.test(a2) && a3.includes("“文件”") && /不要猜/.test(a3), "for Business facts she is asked for the facts that differ, with their words, and not to guess", [a2, a3]);
   const live = fs.readFileSync("src/live.ts", "utf8");
-  ok(/"facts": \[\{"label": string, "value": string, "quote": string\}\]/.test(live) && /o\.business_facts = arr\(o\.facts\)/.test(live) && /evidence\(f\.quote, r\.text\)/.test(live) && /secretNumber\(label, value\)/.test(live), "and review_documents gives her the facts a document states, each with its own words, never an identity number");
+  ok(/"facts": \[\{"label": string, "value": string, "quote": string\}\]/.test(live) && /o\.business_facts = arr\(o\.facts\)/.test(live) && /evidence\(f\.quote, r\.text\)/.test(live) && /keptOut\(label, value\)/.test(live), "and review_documents gives her the facts a document states, each with its own words, never an identity number");
 }
 
 section("documents: a file is renamed in any language, and only its name changes");

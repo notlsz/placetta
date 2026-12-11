@@ -16,7 +16,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
-import { hantAlternates, hantPage, hantSwitches, hantUnswitch } from "../hant.mjs";
+import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 
 const CHECK = process.argv.includes("--check");
@@ -188,26 +188,21 @@ function offers() {
   return o;
 }
 /* The serif headings of /more.html and the customer stories wrap differently in the fallback face, so the text under
-   them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded there and on the info pages.
+   them moved when Newsreader arrived (0.012 on a phone, 0.0075 on a desktop): preloaded there and on every info page
+   (the legal and trust pages were left out until Dec 11: "How Placetta's AI works" took two lines in the stand-in and
+   one in Newsreader at 412px, and the page moved 44px, 0.036).
    The landing preloads its two faces from 768px only: on a phone their 280 KB took the bandwidth landing.css needed
    (first paint at 3.5s on a slow 4G), and Newsreader's stand-ins (scripts/fonts.mjs) keep its lines still without them. */
 const SERIF_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>`;
-/* The Chinese headline's own font files, preloaded: Noto Serif SC comes in about 100 slices by character
-   (site/fonts/fonts.css unicode-range), so the browser finds the ones the headline needs only after it has the CSS and
-   the text; on a busy phone the headline drew in Songti first and moved 10px when its face arrived. The build reads which
-   slices the headline's characters fall in, for each script (docs/LESSONS.md, 2026-12-10). */
-const FACES = [...(readFileSync("site/fonts/fonts.css", "utf8") + readFileSync("site/fonts/fonts-zh.css", "utf8")).matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]).map(b => ({
-  fam: /font-family:\s*'([^']+)'/.exec(b)?.[1], w: +(/font-weight:\s*(\d+)/.exec(b)?.[1] ?? 0), st: /font-style:\s*(\w+)/.exec(b)?.[1], src: /url\(([^)]+)\)/.exec(b)?.[1],
-  ranges: (/unicode-range:\s*([^;]+)/.exec(b)?.[1] ?? "").split(",").map(r => r.trim().replace(/^U\+/i, "")).filter(Boolean).map(r => { const [a, c] = r.split("-"); return [parseInt(a, 16), parseInt(c ?? a, 16)]; }) }));
-// what the first screen draws in Chinese, and in which face: the headline in Noto Serif SC 400 (its <em> asks for 300,
-// which falls to the 400 face; measured with CSS.getPlatformFontsForNode, Dec 10), the line under it in Noto Sans SC 400
-const HERO_ZH = (html) => [[H1_ZH(html), "Noto Serif SC", 400], [/<p class="hsubm"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "", "Noto Sans SC", 400]];
-const cjkPreload = (parts) => {
-  const files = new Set();
-  for (const [text, fam, w] of parts) for (const ch of strip(text)) { const cp = ch.codePointAt(0); if (cp < 0x2e80) continue; for (const f of FACES) if (f.fam === fam && f.w === w && f.st === "normal" && f.ranges.some(([a, b]) => cp >= a && cp <= b)) files.add(f.src); }
-  return [...files].sort().map(f => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}" crossorigin>`).join("\n");
-};
-const H1_ZH = (html) => /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
+/* The Chinese headline's own font, preloaded. Noto Serif SC comes in about 100 slices by character
+   (site/fonts/fonts-zh.css unicode-range), and a headline's characters fall in five or six of them, so on a busy phone
+   it drew in Songti first and moved 10px when its face arrived (docs/LESSONS.md, 2026-12-10). Preloading those slices
+   (and the subtitle's) kept it still but put 340 KB of fonts ahead of the first screen: Lighthouse 72 on a phone, 92
+   without them. So the headline's glyphs, for both scripts, are one 4 KB file (scripts/hero-font.py), the family's last
+   face in fonts-zh.css, and it is the only Chinese font a page preloads; the subtitle's sans comes from the device
+   (scripts/fonts.mjs LOCAL; docs/LESSONS.md, 2026-12-10). */
+const HERO_FONT = JSON.parse(readFileSync("site/fonts/hero/hero.json", "utf8"));
+const HERO_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/${HERO_FONT.file}" crossorigin>`;
 const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
 const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
@@ -251,7 +246,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
   const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${cjkPreload(HERO_ZH(page))}\n${HREFLANG}` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${HERO_PRELOAD}\n${HREFLANG}` }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.zh)}</title>`));
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
   const zlinks = [["/guides/zh/", "开店许可指南"], ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, "").replace("/guides/", "/guides/zh/"), `${c.city} 开店许可指南`]), ["/help/", "帮助中心"], ["/trust", "信任中心"], ["/about.html", "关于快哉"], ["/stats.html", "实测结果"]];
@@ -259,9 +254,17 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   put(ZH, page);
   // the same page in Traditional characters, at /zh-hant, so search engines and assistants have one to show (scripts/hant.mjs)
   {
-    // the Traditional headline's characters fall in other slices than the Simplified one's: its own preloads
+    // the headline font holds both scripts' characters, so the Traditional page preloads the same file
+    // and its script is the landing's own with its Chinese in Traditional (scripts/hant.mjs hantScript), so the page
+    // doesn't write Simplified over itself and convert it back
     let hant = hantPage(hantUnswitch(page), { zhPath: "/zh", origin: ORIGIN });
-    hant = hant.replace(/(<link rel="preload" as="font" type="font\/woff2" href="\/fonts\/files\/noto-(?:sans|serif)-sc-[^"]+" crossorigin>\n?)+/, cjkPreload(HERO_ZH(hant)) + "\n");
+    for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"]]) {
+      const js = hantScript(read(src));
+      put(`site/${name}.hant.js`, js);
+      const at = new RegExp(`src="/${name}\\.js(\\?v=[0-9a-f]+)?"`);
+      if (!at.test(hant)) throw new Error(`zh-hant: no <script src="/${name}.js"> to point at ${name}.hant.js`);
+      hant = hant.replace(at, `src="/${name}.hant.js?v=${createHash("sha256").update(js).digest("hex").slice(0, 10)}"`);
+    }
     put("site/zh-hant.html", hant);
   }
 }
@@ -399,7 +402,7 @@ for (const [file, path, name] of SIMPLE) {
   let html = read(file);
   const title = (html.match(/<title>([^<]*)<\/title>/) ?? [, name])[1], desc = (html.match(/<meta name="description" content="([^"]*)"/) ?? [, ""])[1];
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title, desc: desc.replace(/&amp;/g, "&").replace(/&quot;/g, '"'), ld: [webPageLd({ path, title, desc, d }), crumbsLd([["Placetta", "/"], [name, path]])] }).replace(/<meta name="description"[^>]*>\n/, ""), "</title>");
+  html = block(html, "head", head({ path, title, desc: desc.replace(/&amp;/g, "&").replace(/&quot;/g, '"'), extra: SERIF_PRELOAD, ld: [webPageLd({ path, title, desc, d }), crumbsLd([["Placetta", "/"], [name, path]])] }).replace(/<meta name="description"[^>]*>\n/, ""), "</title>");
   put(file, html);
 }
 

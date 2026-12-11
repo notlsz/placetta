@@ -131,3 +131,51 @@ Deno.test("an agency's lookup, receipt and notice pages stay links, and a letter
   assertEquals(authLink("https://example.gov/verify-email/9f8e7d6c5b4a"), "signin");
   for (const b of ["می‌خواهیم مجوز شما را تمدید کنیم", "Family 👨‍👩‍👧 day", "𝟱𝟬% off the renewal fee", "رقم الترخيص ٤٥٦٧٨٩"]) assertEquals(maskMailSecrets(b), b);
 });
+
+Deno.test("a code in the other languages Placetta speaks is hidden, and its sign-in email withheld", () => {
+  // until 2026-12-10 each of these reached Odelia whole: the code words were read in nine languages only
+  for (const [s, b] of [
+    ["Mã xác minh của bạn", "Mã xác minh của bạn là 482913. Mã có hiệu lực trong 10 phút."],
+    ["รหัสยืนยันของคุณ", "รหัสยืนยันของคุณคือ 482913"],
+    ["رمز التحقق الخاص بك", "رمز التحقق الخاص بك هو 482913"],
+    ["Код підтвердження", "Ваш код підтвердження: 482913"],
+    ["Код подтверждения", "Ваш код подтверждения: 482913"],
+    ["Doğrulama kodunuz", "Doğrulama kodunuz: 482913"],
+    ["Kode verifikasi Anda", "Kode verifikasi Anda adalah 482913"],
+    ["आपका सत्यापन कोड", "आपका सत्यापन कोड 482913 है"],
+    ["Uw verificatiecode", "Uw verificatiecode is 482913"],
+    ["Ο κωδικός επαλήθευσης", "Ο κωδικός επαλήθευσής σας είναι 482913"],
+    ["קוד האימות שלך", "קוד האימות שלך הוא 482913"],
+    ["کد تأیید شما", "کد تأیید شما: 482913"],
+    ["Din verifieringskod", "Din verifieringskod är 482913"],
+    ["認証番号のお知らせ", "認証番号：482913"],
+    ["Hello", "Mã xác nhận của bạn: 482913"],
+    ["Hi", "Ваш одноразовый пароль: 482913"],
+  ]) {
+    const r = filterMailSecrets(s, b);
+    assert(r.auth, `${s}: ${b}`);
+    assert(!/482913/.test(r.subject + r.text), `${s}: ${b}`);
+  }
+  // the code beside "your code" in a letter about something else
+  for (const t of ["P.S. mã xác minh 482913", "另外 驗證代碼 482913", "Mã OTP của bạn là 482913", "Tu código es 482913", "Votre code est 482913", "Ihr Code lautet 482913", "Twój kod: 482913", "PS: your code is 482913"]) {
+    assert(!maskMailSecrets(t).includes("482913"), t);
+  }
+});
+
+Deno.test("an agency's numbers in those languages stay as written", () => {
+  for (const [s, b] of [
+    ["Giấy phép kinh doanh", "Mã số thuế của bạn là 0312345678. Hồ sơ đã được duyệt."],
+    ["Mã hồ sơ", "Mã hồ sơ của bạn là HS-2026-0012."],
+    ["ใบอนุญาต", "เลขที่ใบอนุญาตของคุณคือ 1234567"],
+    ["رخصة", "رقم الرخصة الخاص بك هو 482913"],
+    ["Vergunning", "Uw vergunningnummer is 2026-4482."],
+    ["Ruhsat", "Ruhsat numaranız: 482913"],
+    ["Izin usaha", "Nomor izin Anda adalah 9120004821"],
+    ["Your permit", "Your permit number is 2026-004812. Your code is 1003.2 of the building code."],
+    ["NAICS", "Your NAICS code is 722513."],
+    ["Licencia", "Su número de licencia es 482913."],
+  ]) {
+    const r = filterMailSecrets(s, b);
+    assert(!r.auth && r.text === b, `${s}: ${b}`);
+  }
+});

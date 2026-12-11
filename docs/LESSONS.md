@@ -8582,6 +8582,444 @@ a food place that pours nothing, as "Juice bar" was.
 - A fix written from a list of examples is tried on the plural, another language and the goods of the same name before it
   ships.
 
+## 2026-12-10: "Liquor store podcast in Chicago, IL" needed a liquor licence
+
+**What happened.** A firm that serves a kind of business and names it before its service took that business's steps. The
+bug hunt ran 24 kinds of client (restaurants, bars, breweries, liquor stores, groceries, food trucks, pharmacies,
+daycares, salons, gyms, hotels, funeral homes, nursing homes, pawn shops and more) before 36 services (a podcast, a
+newsletter, a website, a directory, an association, a business or real estate broker, an investment fund, a permit
+expediter, pest control, a grease trap service, a sign maker, a loyalty program, consulting, accounting, a staffing
+agency, software and more) in Chicago, and compared each with "Small business <service>": 864 lines. 432 took 974 steps
+from their clients (a food permit's three Chicago steps 166 times, the state's alcohol licence 107, the TTB's dealer
+registration 53, a DEA registration and a pharmacy, daycare, clinic, funeral, tattoo, care home or pawn licence 23 times
+each). 138 more went on the SS-4 as their clients' kind (a "Grocery staffing agency" as a grocery), and 18 started no
+account.
+
+**Why.** servedOut (src/forms/served.ts), which takes a service firm's clients out of its line, knew consulting,
+accounting, legal, insurance, marketing, cleaning and a few dozen other services, but no media, trade bodies, brokers,
+funds, expediters, pest control or suppliers. Where it did cut the clients, the kind still read them: kindOf fell back
+to the whole line when no service kind matched ("Liquor store podcast" was a liquor store), serviceKind took the service
+named last even inside the clients' words ("Gym podcast" was a gym), pest control's own exclusion read "shop" anywhere
+in the line, and the first screen asked the trades whether a line named a business after the trades stopped reading the
+clients, so "Funeral home podcast" named none.
+
+**The fix.** servedOut knows those services. A kind or a service kind counts only where its words reach into the
+service's own ("Pool cleaning", "IT consulting", "Web design studio", "Coin laundry" keep theirs; "Gym podcast"
+doesn't), an app still sells what it names ("Grocery app"), pest control is excluded only by a shop that sells for
+pests, and the first screen reads the clients' words as a business too. The first draft cut too much: inspections,
+writers, a bare laundry and firearm magazines cut a home inspector's, a termite inspector's, a bail bond writer's, a
+laundromat's and a gun dealer's own trade; those words are out or held to their neighbours. Measured on the 864 lines: 0
+take their clients' steps (432), 2 keep their clients' kind, both apps (138), 0 start no account (18).
+
+**After "for".** The same firms name their clients after the service just as often: "Consulting for breweries",
+"Staffing agency for nursing homes", "Podcast that serves gyms". Run with 17 kinds of client after the 36 services,
+joined by "for", "serving", "helping", "that serves" or "who serves" (3,060 lines), 1,943 took 3,916 of their clients'
+steps, 258 more their kind, and 197 started no account. servedOut cut clients only before a service; the kind's own
+copy of the joining words had no "that serves"; the first screen looked for a business only before the service; and a
+line of seven words or more was read as a sentence, by its clients' kind, so "Real estate broker that serves liquor
+stores" took a liquor licence. Now one list of joining words (SERVES) serves servedOut, the kind and the first screen,
+the clients after it are never the firm's kind, an app for a kind of store sells none of its goods, and a firm that
+names its clients may take eight words. Measured: 0 of the 3,060 lines differ from "Small business <service>".
+
+**The guard.** `test:lessons` "service firms: ..." (seven properties: the clients' steps and kind on 576 of the lines,
+a trade that runs into its service, laundries, pest control for a shop, the clients after the service on 612 lines with
+all five joining words, and a business that says whom it serves keeping its own kind).
+
+**Rules.**
+- A word that cuts a line in two is checked on lines where the two halves name one thing ("Home inspection"), and those
+  go in the guard.
+- A reader that falls back to the whole line falls back only to words that reach the part it kept.
+- A list of words that two readers both need lives in one place and is imported (SERVES); a copy drifts.
+
+## 2026-12-10: "Daycare for dogs in Chicago, IL" needed a child care licence
+
+**What happened.** The service firms run left one item open: a pet business named "for dogs" took its human twin's
+trade. The bug hunt ran 53 services that a business for people offers too (a daycare, a hotel, a boarding kennel, a
+nursing home, hospice, home care, massage, a spa, a salon, a gym, a school, training, a dentist, a clinic, a hospital,
+physical therapy, rehab, acupuncture, a chiropractor, a sitter, a walker, a taxi, an ambulance, a funeral home, a
+cemetery, a crematory, a photographer, a camp, a shelter, insurance and more) for dogs, cats, pets, puppies and horses,
+named both ways ("Daycare for dogs", "Dog daycare"), in Chicago: 530 lines. 176 took a licence for the care of people (a
+hotel's 31, a funeral director's 30, a care home's 30, a clinic's 27, a massage therapist's 20, home health's 20, a
+child care centre's 18), 37 more went on the SS-4 as a business for people (a salon, a gym, a child care centre), and
+203 started no account ("Pet hospital", "Animal shelter", "Kennel for dogs", "Taxi for pets").
+
+**Why.** The trades read their own words wherever they stood: "daycare" was a child care centre's, "hotel" a hotel's,
+"nursing home" a care home's, "dentist" a clinic's, and nothing said whom the business cared for. The kind followed the
+trades and the service kinds the same way, and the first screen knew a business by its kind's words, which an animal's
+hospital, shelter, kennel or taxi didn't have. Only "pet" before a few words ("Pet grooming", "Pet sitting") reached pet
+care.
+
+**The fix.** One reader (src/forms/animals.ts) says whether a line's business serves animals: the animals after "for",
+"serving" or "that serves" as the last of the words, or first in the firm's own words; not people named for them ("Hotel
+for dog lovers"), people beside them ("Spa for pets and people", "Hotel for horses and riders"), a place for people that
+lets them in ("Pet friendly hotel"), lessons for riders ("Horse riding school") or therapy with animals for people ("Pet
+therapy"). Such a business takes none of the licences for the care of people; its hospital, clinic, dentist, physical
+therapy, rehab, acupuncture, chiropractor or hospice is a vet's (the trade, and NAICS 541940 on the SS-4); its cemetery,
+crematory or funeral home is a pet cemetery (812220); the rest is pet care (812910); and the first screen starts its
+account. The first draft read "Pet grooming podcast" as pet care (now the firm's own words decide), then lost "Training
+for dogs" (now "for" is read on the whole line), and read "Cat training" as a shop (servedOut takes "Cat" as its
+clients; a line that names only animals before the service serves them). Measured on the 530 lines: 0 take a licence for
+the care of people (176), 0 go on the SS-4 as a business for people (37), and 10 start no account (203), all pet
+insurance, as "Insurance" alone starts none ("Pet insurance agency" starts one as an insurance agency). 19 businesses
+for people that name animals keep their trade and kind, 77 such lines read as before, and none of the 7,080 probe lines
+moved.
+
+**The guard.** `test:lessons` "animal care: ..." (four properties: 510 of the lines start an account and take no licence
+for the care of people, and go on the SS-4 as pet care, a vet or a pet photographer; the 90 hospitals, clinics, dentists
+and other care only a vet gives are a vet's; and 19 businesses for people that name animals keep their own trade and
+kind).
+
+**Rules.**
+- A word for a service that people and animals both get ("daycare", "hotel", "dentist", "hospice") is checked with "for
+  dogs" after it and "Dog" before it, and the guard holds both.
+- A licence for the care of people is read with whom the business cares for, not from the word for the care alone.
+
+## 2026-12-10: "Fontanero para restaurantes en Madrid" needed food hygiene
+
+**What happened.** The trades fixes read whom a trade serves after "for" and before the trade, in English. Spanish,
+French, Italian, Portuguese and German name it after their own word for "for": "Fontanero para restaurantes",
+"Plombier pour bars", "Idraulico per farmacie", "Encanador para padarias", "Klempner für Apotheken". The bug hunt ran
+trades, movers, security firms, installers and suppliers in those five languages (121 trades at 13 places: Madrid,
+Mexico City, Barcelona, Paris, Lyon, Montréal, Rome, Milan, Lisbon, São Paulo, Berlin, Munich, Vienna) before 12 kinds
+of client: 1,452 lines, each compared with the trade alone. Of the 816 whose trade starts an account alone, 610
+differed: 296 went on as their client (a restaurant, a bar, a café, a bakery, a grocery) with its food registration,
+hygiene training or alcohol licence, 260 as a shop with their client's pharmacy, daycare, hotel or care home licence,
+and 54 started none. Of the 508 whose trade starts none alone but whose line started one, 415 took a client's step.
+
+**Why.** servedOut cut the clients after a word for "for" in other languages only for services in its list (AFTER:
+consulting, accounting, cleaning, insurance), which holds no trades or suppliers, so the clients were read as the
+firm's own business. The service kind cut clients only after the English words (SERVES), so an "Installateur pour
+salons de coiffure" was a hair salon even once its clients were cut.
+
+**The fix.** servedOut reads a trade, a mover, a security firm, an installer or a supplier named in those languages
+(TRADE_ABROAD) before "para", "pour", "per" or "für" as the business (tradeFirst), and the service kind cuts where
+servedOut cut. Only after a word for "for": "de", "des" and "von" can name the goods ("Proveedor de vinos"), and a
+distributor stays out, as it can carry the drink its clients pour. Such a line starts an account even where the trade's
+word alone starts none ("Proveedor para restaurantes"), with the steps it gets serving offices. "Plomberie" is a
+contractor's word too. Left as they were: a business named before the word ("Restaurante para eventos", "Bar pour
+étudiants"), two trades joined ("Fontanero y electricista para restaurantes", as in English) and clients after "de"
+("Plomero de restaurantes"). Measured: 852 of the 852 now get the trade's own steps and kind, and the 600 whose trade
+starts none alone start with no client's step; none of the 7,080 probe lines moved.
+
+**The guard.** `test:lessons` "trades named before their clients in another language: ..." (four properties: 344 lines
+with 24 trades before 8 clients at 9 places take the trade's steps and kind; 76 suppliers, installers, locksmiths,
+roofers and heating firms whose word alone starts none take the steps they get serving offices; six businesses named
+before the word stay that business; and seven goods after "de" or "von", and two trades joined, stay in what is read).
+
+## 2026-12-10: "Plombier pour mon bar à Paris" read as a plumber
+
+**What happened.** The push that read a trade named before its clients in Spanish, French, Italian, Portuguese and German
+(b6c3776b2, tradeFirst) read any such line as the trade, including one where the clients are the writer's own and the
+trade is what they want: "Je cherche un plombier pour mon restaurant à Paris", "Elettricista per il mio ristorante a
+Roma", "Fornecedor para o meu restaurante em Lisboa", "Busco fontanero para mi restaurante en Madrid", "Ich suche einen
+Elektriker für mein Café in Berlin". Before it each read as the restaurant, bar or café; after it each started an
+account as a plumber, electrician or supplier with no kind, and the restaurant lost its own steps. In English, "Hire a
+plumber" and "Looking for a plumber" already read as a search (SEEKING, ASKING_FOR), and only in English.
+
+**Why.** A rule that reads whom a firm serves was written from lines a firm would write ("Plombier pour bars"), and
+never tried on lines an owner would write about their own business, which use the same words with "my" or "our" and a
+verb for looking or needing. The seed, 98a745adf's "Hire a plumber" read as a search, was the same mistake caught in
+English alone.
+
+**The fix.** servedOut cuts no clients named with "my" or "our" in any of the six languages (OWN_CLIENTS: my, our, mi,
+nuestro, mon, notre, mein, unser, il mio, nostro, o meu, nosso and their forms), and tradeFirst reads no line that
+starts with a word for looking or needing (SEEKS_ABROAD: busco, necesito, contratar, je cherche, recherche, ich suche,
+brauche, cerco, ho bisogno, preciso, procuro). Those lines read as they did before b6c3776b2. "Plumber for my restaurant"
+in English now reads as the restaurant too.
+
+**The rule.** A reader that takes a firm's clients off its line is tried on the owner's own lines too: "for my", "pour
+mon", "para mi", and a word for looking or needing, in every language the reader covers.
+
+**The guard.** `test:lessons` "a trade asked for for one's own business: ..." (61 lines in five languages; each fails on
+b6c3776b2) and "... a trade named before its clients with no "my" and no word for seeking stays the trade" (6).
+
+## 2026-12-10: "Restaurant plumber in Chicago, IL" needed a food licence
+
+**What happened.** The trades fix read whom a trade serves after "for" ("Plumber for restaurants"), but a line can name
+its clients first: "Restaurant plumber", "Bar POS installer", "Pharmacy electrical contractor", "Brewery locksmith",
+"Nursing home security company". The bug hunt ran 67 trades and services after 16 kinds of client (a restaurant, a bar,
+a liquor store, a pharmacy, a daycare, a nursing home, a hotel, a bakery, a coffee shop, a brewery, a food truck, a
+grocery store, a salon, a dental or medical office, a gym) in Chicago: 1,072 lines, each compared with the trade alone.
+Of the 800 whose trade starts an account alone, 351 differed: 335 went on the SS-4 as their client (a restaurant, a
+bar, a pharmacy), and 322 took their clients' licensed steps (Chicago's food licence, plan review and sanitation, the
+state's alcohol licence and the TTB's dealer registration, a DEA registration, a pharmacy, daycare, care home, hotel or
+clinic licence). A "Liquor store plumber", a "Coffee shop electrician" and a "Nursing home security company" read as no
+trade at all.
+
+**Why.** servedOut cut clients named first only before a service in its list (HEAD: consulting, accounting, a podcast),
+which holds no trades or suppliers, so the client's words were read as the firm's. And a trade's own "not" read the
+whole line: the "store" in "Liquor store plumber" read as a plumbing supply store, the "home" in "Nursing home security
+company" as home security systems.
+
+**The fix.** servedOut reads a trade or a supplier (TRADE: a plumber, an electrician, a locksmith, a roofer, a mover, an
+installer, a mechanic, a designer, a supplier, a security company) after one of the businesses whose licence it could
+take (CLIENT), only at the start of the line, and the work such a firm does (construction, maintenance, repair, an
+installation) only with a word for a firm after it ("Restaurant construction company") or the thing it works on
+("Restaurant equipment repair", "Bar HVAC repair"). A trade's "not" reads the trade's words alone there. Left as they
+were: a job title ("Pharmacy technician", "Restaurant inspector"), a business that names its own work, goods or
+deliveries ("Restaurant catering", "Restaurant construction", "Pharmacy delivery service", "Brewery distributor",
+"Bakery manufacturer", "Food truck vendor") and a line that joins two businesses ("Restaurant and bar plumber").
+Measured: of the 800, 784 now get the trade's own steps and kind (449 did); the other 16 are delivery services, left as
+the business they name; none of the 7,080 probe lines moved.
+
+**The guard.** `test:lessons` "trades named after their clients: ..." (four properties: 448 lines with 28 trades after
+16 clients take the trade's steps and kind, 335 failing before; seven lines whose client names a store, a shop or a home
+read as the trade; 16 lines whose words before a trade, or whose own work, stay the business's; and 14 builders,
+mechanics, DJs, suppliers and repairs of a client's equipment take none of its steps).
+
+**Rules.**
+- A fix that reads a firm's clients after "for" is tried with the clients named first, as people write them more often.
+- A check that reads a whole line to rule a trade out ("store", "home") is tried with the words of the clients that
+  line names.
+
+## 2026-12-10: "Sacramento Plumbing" needed a food permit
+
+**What happened.** The food readers matched a food word anywhere, inside other words and inside place names. The bug
+hunt ran 133 lines: 81 businesses that serve no food, each named for its town or holding a food word inside another
+word, and 52 food places as controls. 68 of the 81 read as restaurants and took a food permit step, and a maker FDA's
+food facility registration: "Sacramento Plumbing" and "Ferramenta" (ramen), "Kitchener Dental" and "Hell's Kitchen
+Plumbing" (kitchen), "Oyster Bay Dental" (oyster), "Augsburger Malerbetrieb", "Hamburger Spedition" and
+"Bürgerenergie" (burger), "Sandwich panel supplier", "Sushil Dental Clinic", "McAfee reseller", "Pizzazz Events" and
+"Tavernier Dive Shop". "Diamond Bar Plumbing" and "Bar Harbor Gift Shop" sold alcohol too. A word scan of the repo's
+own text found the same in "faturamento", "encerramento", "meramente" and "framenote".
+
+**Why.** The words were written for food places ("ramen", "sushi", "burger", "kitchen", "cafe", "tavern") with no
+edge of a word on one side, so that "Tonkotsuramen" or "Cheeseburger" would read. That reads them inside other words
+too, and a town's or a district's own name was read as what the business sells.
+
+**The fix.** The food words in `segmentOf` (FOOD_PLACE), the first screen's Restaurant chip (MEAL_WORDS) and the
+kind's restaurant fallback start or end at the edge of a word, or carry what may not follow them ("kitchen" not
+"Kitchener" or "kitchenware", "sushi" not "Sushil", "pizza" not "Pizzazz", "cafe" not "McAfee", "tavern" not
+"Tavernier"). A burger is its own word, the food it's made of ("Cheeseburger"), or a word for its place after it
+("Burgerladen"); a "Hamburger" is food except before a German firm's word; a German Bürger is a citizen. A sandwich
+panel is no sandwich. A business named for Hell's Kitchen, Oyster Bay, Diamond Bar or Bar Harbor with words of its own
+after it is read without the place's name (`placeNamesOut`), for food and for alcohol; the name alone stays what it
+says. Measured: 2 of the 81 still read as food, both in Sandwich, MA (below), all 52 food controls read as before (50
+food, and "Diners and drive-ins" and "Internetcafé" none, as before), and none of the 7,080 probe lines moved. Of the
+698 words in the repo's text that read as food, 13 no longer do, and none newly does.
+
+**Not fixed.** A town named for a food: Sandwich, MA ("Sandwich Plumbing"), Tea, SD and Coffeeville, MS. Kitchen
+fitters named "X Kitchens" stay restaurants, as "Kitchens" alone can be one. Many of the 81 now start no account at all,
+which is a separate gap (a name and a trade word: "Sacramento Electric", "Smith Dental", "Ferramenta", "Spedition",
+"Malerbetrieb"); they started none on the base either when read without the food word.
+
+**The guard.** `test:lessons` "food words: a shop named for a town or holding a food word inside another word ..." (79
+lines with their places, 68 failing before) and "food words: a ramen, sushi, pizza, burger, sandwich, boba or dessert
+place, one named for a town ... stay food places" (55 lines, with "Hamburger Hamlet", "Hamburger Mary's" and the place
+names alone).
+
+**Rules.**
+- A word list that reads a word inside other words is run over every word in the repo's own text, and over the place
+  names Placetta knows, before it ships.
+- A business's name is not what it sells: a word in the name of its town or district is read as the place.
+
+## 2026-12-10: "Smith Electric in Houston, TX" started no account
+
+**What happened.** A firm named for its trade after a name of its own was read as no business, or as a shop. The bug
+hunt ran 46 trade and service words after 7 names ("Smith", "Bay Area", "Lone Star", "Garcia & Sons", "Golden Gate",
+"Nguyen", "ABC") in Houston, Sacramento, Chicago and Brooklyn, 1,288 lines, each against its plain twin ("Smith
+Electric" against "Electrician", "Lone Star Dental" against "Dental office"). 1,092 started no account: "Smith
+Electric", "Lone Star Dental", "Garcia & Sons Insurance", "Bay Area Staffing", "Golden Gate Yoga", "Smith Law Group".
+112 more went on the SS-4 as a shop with no licence step: "Smith Electric LLC", "Smith Construction Co", "Smith Security
+Inc", "Smith Remodeling". Only 84 planned as their twin did. "Smith Insurance", "Smith Staffing" and "Smith Law Group"
+would also have taken California's seller's permit, which an insurance agency, a staffing agency and a law firm don't.
+The same words after the business a firm serves fared no better: of 338 lines in Sacramento ("Restaurant electrical",
+"Hotel security", "Bar staffing", "Hair salon cleaning", "Restaurant insurance"), 149 went on the SS-4 as a shop or
+their client with no licence step, 6 ("Hospital electrical") started no account, and "Restaurant insurance" took the
+seller's permit.
+
+**Why.** Each trade was read by its own name ("electrician", "dentist", "insurance agency", "staffing agency"), not by
+the shorter word a firm's name ends in ("Electric", "Dental", "Insurance", "Staffing"). The words that make a line a
+business after a name (`MORE_HEAD`) held only a few kinds. And `servedOut` took the name before "Insurance" or
+"Staffing" for a client, as it rightly does in "Restaurant insurance", and then read "insurance" alone as no trade.
+
+**The fix.** A trade can carry `named`: its word as the end of a firm's own name, after a name and before a legal form
+or "Group" (`src/forms/tradeData.ts` firmNamed), for contractors, security firms, clinics, staffing and insurance
+agencies. `tradesOf` reads it on the whole line (`namedTrades`), and after a business the firm serves only where
+`servedOut` reads the line as that service for those clients ("Restaurant electrical", "Hotel security"), not where
+the words can be the client's own work ("Restaurant construction"), and never for a word that names another thing
+("Social security", "Health insurance", "Smith Electric Supply"). `MORE_HEAD` reads hardware, events, jewelers,
+trucking, logistics, freight, tires, yoga, dance, martial arts, law group, accounting, signs, glass, cabinets and
+garage doors after a name, and `NOT_A_BUSINESS` keeps "Upcoming events", "Warning signs", "Broken glass" and "Flat
+tires" out. The service kinds read "Smith Yoga", "Smith Dance" and "Smith Events" as a fitness studio, lessons and an
+event planner, and "Smith Cleaning" or "Restaurant cleaning" as a cleaning service. `servicesOnly` reads a firm named
+for insurance or staffing, and a law group, and leaves an insurance or staffing agency's clients out, as a law firm's
+are. Measured: 1,288 of 1,288 plan as their twin; of the 338 client lines 328 do, and the other 10 are "Nursing home
+insurance" (read as home insurance) and 9 consulting lines that keep a shop's steps by design; the 26 lines that name
+another thing read as before; and of the 7,080 probe lines only the 40 "Kavanagh Insurance" lines moved: each now
+starts as an insurance agency.
+
+**Not fixed.** A name before Auto, Motors, Pools, Fence, Tire, Transmission, Music, Media, Solutions, Technologies,
+Trading, Supply, Wholesale, Learning or Windows still starts no account (225 of 1,455 lines in a wider run), since each
+word alone could be many trades. A trucking firm is planned as a shop, with a sales tax permit and no USDOT number step,
+as "Trucking company" is. "Restaurant construction" goes on the SS-4 as a restaurant, as it did before.
+
+**The guard.** `test:lessons` "named firms: a firm named for its trade after a name of its own ..." (276 lines: 46
+words after 3 names in Houston and Sacramento, 258 failing on the code as it was), "named firms: a trade's word after
+the business it serves ..." (60 lines, 59 failing before) and "named firms: a business's own work ... or a trade word
+that names another thing ..." (26 lines).
+
+**Rules.**
+- A trade is read by the word a firm's name ends in, not only by the trade's own name: every trade's words are run as
+  "<Name> <word>" against the plain twin before they ship, for the account, the kind, the licence and the sales tax.
+- A firm's own name before its trade word is no client. Where a line names a firm's clients before its service, every
+  reader that follows (trade, kind, sales tax) reads the service's words, as `servedOut` does.
+
+## 2026-12-10: "Immigration lawyer in Chicago, IL" started no account
+
+**What happened.** A one-person practice is named by its profession and its field: "Math tutor", "Spanish translator",
+"Medical interpreter", "Dog groomer", "Tax accountant", "Immigration lawyer", "Estate planning attorney". Of 68 such
+lines (17 at four places), 60 started no account, though "Tutoring", "Translation services", "Accounting firm" and "Law
+firm" did, and so did "Wedding photographer", "Marriage therapist" and "Freelance translator". And the other way, "Hire
+a plumber", "Hire an electrician" and "Find the best estate planning attorney" started accounts named for the search.
+
+**Why.** A profession counts as a business after the word that says which (`MORE_HEAD`, src/plan/line.ts), and alone it
+is a job: the list held photographers, therapists, designers, trainers, planners and consultants, but no tutor,
+translator, interpreter, groomer, accountant, lawyer or attorney. The reader of a search knew "Looking for" and "Find
+me", not "Find a", "Hire a" or "Recommend a".
+
+**The fix.** Those seven count after the word that says which, as a photographer does; alone, and in a job title ("Staff
+accountant", "District attorney", "In-house lawyer", "Peer tutor"), each is a job and starts none. "Find a", "Hire a"
+and "Recommend a" (with "an", "the", "some" or "good"), with the article in lower case, read as a search; a name that
+starts so writes its "A" as a name does, and keeps its account ("Hire A Pro cleaning service"). Measured: all 68 start
+an account named as said, with the steps and the kind of the firm they name; none of 23 job titles starts one; none of 8
+searches does (3 did); and none of the 7,080 probe lines moved. A name written with a lower-case "a" ("Hire a Hubby
+handyman service") now reads as a search, and gets Odelia's one question.
+
+**The guard.** `test:lessons` "professions named with their field: ..." (four properties: 68 lines take their firm's
+steps and kind, 60 failing before; 23 job titles start none; 8 searches start none, 3 failing before; and three names
+that start "Hire A", "Find A" and "Recommend A" keep their accounts).
+
+**Rules.**
+- A word list that reads a business by its last word is tried on the people who run one, as well as on the firm: the
+  profession, said with its field, alone and as a job title.
+- A word that makes a line a business makes a search for one a business too: each new word is tried after "Find a",
+  "Hire a" and "Recommend a".
+
+## 2026-12-10: "Plumber for restaurants in Chicago, IL" needed a food permit
+
+**What happened.** The service firms fix read whom a firm serves after "for" only where the firm was a service servedOut
+knew (consulting, a podcast, a staffing agency). The bug hunt ran 45 trades, makers and suppliers (a plumber, an
+electrician, a locksmith, a notary, a roofer, an HVAC contractor, a security guard company, a travel agent, a
+photographer, a lawyer, a tutor and more) before 15 kinds of client (restaurants, bars, liquor stores, pharmacies,
+daycares, nursing homes, hotels, small businesses, homeowners, landlords, immigrants, seniors, students, weddings,
+churches), joined by "for", "serving", "that serves" or "who helps", in Chicago: 2,700 lines, each compared with the
+trade alone. Of the 1,920 whose trade starts an account alone, 664 took their clients' steps (Chicago's food licence,
+plan review and sanitation 180 times each, the state's alcohol licence and the TTB's dealer registration 192, a DEA
+registration and a pharmacy, daycare, care home or hotel licence about 96 each) and 538 started no account ("Tax
+preparer for small businesses"). Of 364 that started one though the trade alone doesn't (a photographer, a lawyer, an
+architect for restaurants), 172 took their clients' steps. A brewery, winery or distillery that serves restaurants or
+bars went on the SS-4 as a restaurant or a bar.
+
+**Why.** servedOut cut the clients after "for" only behind a service in its list (HEAD), which holds no trades, makers
+or suppliers, so the whole line was read and the clients' words were the firm's: its kind ("Plumber for restaurants" was
+a restaurant), the food test, alcohol and the trades. The first screen looked for a trade only in a line's last four
+words, which here held the clients ("contractor that serves homeowners"). And a maker's kind read a bar or a restaurant
+anywhere in the line as the place it pours.
+
+**The fix.** servedOut reads a trade, a maker or a supplier (FIRM) before "for" and the words like it, and only there:
+before a trade, a word is the trade's ("Master plumber", "Home inspector"). The first screen reads the firm's own words
+too, and a maker's kind comes from its own words. Measured: of the 1,920, 0 differ from the trade alone (1,202 did); of
+the 364, 0 take their clients' steps (172); seven makers that serve restaurants or bars get the kind and steps they get
+alone; and none of the 7,080 probe lines moved.
+
+**The guard.** `test:lessons` "trades that name their clients: ..." (six properties: 224 lines with a licensed client
+take the trade's steps and kind; 256 with other clients start an account; 91 lines whose trade starts none alone take
+none of their clients' steps or kind; seven makers; eight suppliers; and eight lines whose words before a trade or a
+supplier stay the firm's).
+
+**Rules.**
+- A list of words that marks where a firm's clients begin is checked with every kind of firm before it, not only the
+  services it was written for: trades, makers and suppliers too.
+- A test that reads part of a line (its last four words) reads the firm's own words as well.
+
+## 2026-12-10: "Guardería para perros" needed a child care licence
+
+**What happened.** The animal care push (6e107bc) read whom a business cares for from English words only ("for dogs",
+"Pet", "Cat"). The 18:40 bug hunt ran the same businesses as owners write them in other languages, in Chicago:
+"Guardería para perros", "Guardería canina", "Crèche pour chiens", "Creche para cães" and 강아지 유치원 still took a
+child care centre's licence; "Hotel para gatos", "Hotel para perros", "Hôtel pour chats", "Albergo per cani", "Hotel
+dla psów", 宠物酒店, 寵物旅館, ペットホテル and 애견호텔 a hotel's; "Peluquería canina" went on the SS-4 as a beauty salon;
+and "Hundepension", "Katzenhotel", "Hundetagesstätte", 狗狗日托, 宠物美容, 宠物寄养, ペットサロン, 애견미용, "Asilo per
+cani", "Гостиница для собак", "Ветклиника", "Khách sạn thú cưng" and "Phòng khám thú y" started no account.
+
+**Why.** The same mistake as the earlier word-list bugs this week: a reader written and measured in English, with the
+other languages the product reads left to the old trade words, which say what the service is and not whom it serves.
+
+**The fix.** src/forms/animals.ts reads the animals in Spanish, French, German (and its compounds, "Hundepension",
+"Tierheim"), Italian, Portuguese, Polish, Russian, Vietnamese, Chinese, Japanese and Korean, after "para", "pour",
+"für", "per", "dla", "для" or "cho", as an adjective ("canina", "félin", "veterinaria") or as the pet words of the
+CJK languages (宠物, 寵物, 狗狗, ペット, 애견, 반려동물, 강아지), not 热狗 (hot dog), 熊猫 (panda), 犬山 (Inuyama) or 猫空
+(Maokong); and a line that names people beside them ("y sus dueños", "per famiglie"), lets pets in (宠物友好, 애견동반,
+ペット可) or is a cafe or bar keeps its own trade. The care, medicine and resting place words gained the same languages.
+No lookbehind: the file ships to the app (Safari before 16.4). ペットクリニック stays no trade, as the trades-abroad check
+holds it.
+
+**The guard.** `test:lessons` "animal care in other languages: ..." (two properties: 31 lines in 11 languages start an
+account, take no licence for people and go on the SS-4 as pet care or a vet; 14 places for people that name pets keep
+their trade).
+
+**Rules.**
+- A reader that decides whom a business serves is written for every language the plan reads, not only the one its first
+  bug came in; its guard names lines in each.
+
+## 2026-12-10: "Sklep spożywczy in Chicago, IL" started no account
+
+**What happened.** The food words run left grocery and butcher words open: a Sklep spożywczy, Potraviny, Řeznictví or
+Măcelărie started no account. The bug hunt ran 61 words for a grocery, a butcher, a fishmonger, a greengrocer, a corner
+store or a liquor store in the languages of the same 17 countries, each in a city of its own country and in Chicago: 122
+lines. All 122 started no account, so none of the 61 in Chicago got a food step, and 5 liquor stores (a sklep
+monopolowy, a vinotéka, an italbolt, a κάβα, an alkoholipood) sold no alcohol.
+
+**Why.** The six store lists (GROCERY_STORES, MEAT_STORES, FISH_STORES, PRODUCE_STORES, CONVENIENCE_STORES,
+LIQUOR_STORES) were written for the languages Placetta speaks, and the food words fix covered only places that cook or
+pour.
+
+**The fix.** Each list starts with those countries' words. The first draft read too much: гастроном- also read
+gastronomic tours, a bare alimentară a food safety firm, a bare Hentes a dentist named Hentes, and a вносител на
+хранителни стоки (a food importer) as stores; each is now held to its endings or its neighbours. Greek words take the
+accent on either letter (παντοπωλείο). Measured: 0 of 122 lines start no account (122 before); each of the 61 in Chicago
+gets the steps its English name gets there, a sklep mięsny a butcher shop's and a κάβα a liquor store's (61 got none
+before); 0 of 9 alcohol answers are wrong (5); 11 businesses that only share letters stay no store. In the 7,080-line
+probe (197 business words in 40 cities), only the 160 lines with these words moved.
+
+**The guard.** `test:lessons` "local food stores: ..." (four properties: the 122 lines, the English name's steps in
+Chicago, the lookalikes and alcohol).
+
+**Rules.**
+- A new word that is also the start of another word (гастроном-, alimentar-) is held to its endings, and a business
+  named with the other word goes in the guard.
+- A new word is checked against the plan its English name gets, not only against its kind.
+
+## 2026-12-10: "Piekarnia in Chicago, IL" started no account
+
+**What happened.** The printable-letters run left one item open: Polish, Romanian and Czech food words started no
+account. The bug hunt ran 64 words for a bakery, a café, a restaurant, an ice cream shop or a bar in the languages of 17
+countries Placetta reads but doesn't speak (Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian,
+Serbian, Croatian, Slovenian, Bulgarian, Lithuanian, Latvian, Estonian, Persian, Urdu), each in a city of its own
+country and in Chicago, where a Polish bakery is named in Polish: 128 lines. 116 started no account or were read as the
+wrong kind ("Bar mleczny", a Polish milk bar, was a bar), and 57 of the 64 in Chicago got no food step. The alcohol test
+was wrong on 7 of 12 words: a milk bar sold alcohol, and a hospoda, pivnice, piwiarnia, söröző, kocsma or פאב sold none.
+
+**Why.** The food test's other-language lists (WORLD_BAKES, WORLD_CAFES, WORLD_EATS, WORLD_SWEETS, WORLD_POURS) were
+written for the 35 languages Placetta speaks, and the places it reads speak more. The alcohol test read "bar" before
+any word as a drinking place, and it read the other-language drinking places with their accents on, though they are
+written with accents off, so once a söröző was in the list it was a bar to the food test and poured nothing.
+
+**The fix.** Each list now starts with those countries' words, written with accents off and held to their endings where
+a stem names something else too (pekar- is a surname, מאפיין a feature, φούρνος μικροκυμάτων a microwave oven).
+BAR_NO_DRINK names what follows "bar" in an eating place that pours nothing (bar mleczny), and the alcohol test reads
+POURS with accents off. Measured: 0 of 128 lines start no account or read as the wrong kind (116 before), 0 of 64 in
+Chicago miss the food steps (57), 0 of 12 alcohol answers are wrong (7); 9 businesses that only share letters (a Pekar
+law office, Kavanagh Insurance, a Hospodářská komora, a Korts law firm, a Μηχανικός) stay no food place.
+
+**The guard.** `test:lessons` "local food words: ..." (four properties: the 128 lines, Chicago's food steps, the
+lookalikes and alcohol).
+
+**Rules.**
+- A word list for a food test covers the languages of the places it reads, not only the languages the app speaks.
+- A list written with accents off is read with accents off by every test that uses it.
+
 ## 2026-12-10: "Phở restaurant in Houston" went onto the SS-4 as "Ph restaurant"
 
 **What happened.** The other-scripts run left one item open: Latin letters outside Latin-1 (ở, ł, ı, ă, ő) were taken
@@ -8614,6 +9052,36 @@ check before approval).
 - Two checks of the same thing use one definition; a check that runs after the work (the read-back) is the one the
   checks before it must match.
 - A name a form can't print is written the way the agency's records write it, never with letters left out.
+
+## 2026-12-10: the check before approval took "１３６－２０ Roosevelt Ave", "Tea™ LLC" and "🍔", and the read-back refused them
+
+**What happened.** The bug hunt checked the "Phở" push (191dbd724) against what else a US form can't print. Its check
+before approval and the fill tool's warning named only letters and marks, so every other character the PDF can't draw
+passed them: a Chinese keyboard's full-width digits and punctuation ("１３６－２０ Roosevelt Ave，Flushing，NY １１３５４",
+its 　 space), a phone's … and narrow or zero-width spaces, a non-breaking hyphen, ™ and №, an emoji, € or ★. The fill
+left them out ("１３６－２０ Roosevelt Ave" went into the box as " Roosevelt Ave"), and the read-back then kept the
+application from being ready, the very order the push meant to end. The read-back also refused "Café" typed as "e" and a
+separate accent mark (a Mac, a pasted file name), which the form prints; prefill left a line blank for "Joe's Tea™ LLC";
+and the address reader read a full-width address as no street and no ZIP. 10 of 10 typed lines, 5 of 5 unprintable
+symbols and 3 of 3 addresses failed on main.
+
+**Why.** The push made one definition of what a form prints, then filtered the check before approval down to letters,
+so the two checks of the same thing still disagreed on everything that isn't a letter; and the fill and the read-back
+looked at the characters as typed, not as the keyboard meant them.
+
+**The fix.** src/forms/printable.ts asPrinted(): composed form (NFC), full-width ASCII to half-width (， ； ： with a
+space after), 、 and 。, … as "...", odd spaces as a space, zero-width characters dropped, other hyphens and quotes
+straightened, ™ and ℠ dropped and № as "No.". UNPRINTABLE, printable(), the fill (fill.ts, boxes.ts), the plain-text
+summary and the address reader all go through it, and the check before approval names any character the form still
+can't print (an emoji, €, ★), not only letters.
+
+**The guard.** `test:lessons` "printable keyboard: ..." (three properties: what a keyboard types, the characters no
+form prints, and a full-width address).
+
+**Rules.**
+- A filter added to a shared check ("letters only") makes it a second definition again: the check before the work
+  refuses exactly what the check after it refuses.
+- Read what a person typed the way they meant it (full-width digits are digits) before deciding it can't be used.
 
 ## 2026-12-10: "케이터링 in Los Angeles" went onto the SS-4 in Korean
 
@@ -10193,6 +10661,24 @@ characters after main's new `.replace(/\s/g, "")`, inside its second string, whe
   word in Traditional needs every character of that word folded, or none.
 - Patches written on different bases are tested again together, after the merge, before anything ships.
 
+## 2026-12-10: someone invited who already had a workspace landed in their own one
+
+**What happened.** Testing Settings, Team end to end (scripts/e2e/team.ts) found that a person who already had a
+workspace of their own, invited to another, opened the email's link and was joined, but the app opened their own
+workspace with one line saying they had joined another. They had to find the workspace they were invited to.
+
+**Why.** The invite link carried only the one-time token. After sign-in the app opens the workspace named in the
+address (?ws=) or the last one opened on that device, and the link named none. Separately, the test's stand-in for
+Supabase refused a second invite to an address invited before but never signed in, where Supabase sends it again as
+an invite; a test that differs from the service it stands in for hides what people really see.
+
+**The guards.** The invite and the resent invite name the workspace (`ws=`); the app reads it at every step before
+the workspace opens (setting a password, the age question, two-step), and when a link names a workspace the person
+isn't on, it says the invite may have expired or been withdrawn. The stand-in invites an unconfirmed address again,
+as GoTrue does.
+
+**Rule.** A link that brings someone in names where they are going. A stand-in for a service answers as the service
+does, checked against the service's own behavior, not what was easiest to write.
 ## 2026-12-10: main went red because a pull request was merged before its slowest check finished
 
 **What happened.** #199 was merged once CI's quick jobs passed, with the app job still running, to beat main moving
@@ -10365,3 +10851,1285 @@ with the owner signing and sending, on a form a specialist files today, isn't a 
 **Rules.** When a form moves from "no route" to a route, diff `src/forms/filingRoutes.json` and read each line as the owner
 would: "specialist" may become "portal", "email", "fax" or "mail"; it may become "owner" or "ownerSigns" only when the agency
 itself says the applicant must bring it. Give the new entry `gloveUntilOn` while its channel isn't switched on.
+
+## 2026-12-10: the same stamp: two instances could both take one run, one time in a thousand
+
+**What happened.** CI went red on 191dbd724, a change to how names are written on US forms, on a test that change
+never touched: `agent-run/lease_test.ts`, "a new run is taken once", "exactly one of two racing instances gets the
+run". Both had it. The server's deploy waits for a green CI, so that push's server change waited too.
+
+**The cause.** A run's lease is its `heartbeat_at`: a claim succeeds only while the run still carries the ticket, and
+puts its own stamp there. A stamp is the millisecond plus three random digits. A claim made in the millisecond the
+ticket was made drew the ticket's own digits one time in a thousand, and then its update put back the value it found:
+the row hadn't changed, and the second instance's claim on the same ticket matched as well. Two instances working one
+run is what the lease exists to stop (two answers, two filings started). A renewal had the same gap: a write that
+left the held value in place let the instance that held it before write once more. In production a ticket and its
+claim are rarely in one millisecond, which is why it showed in a test first, as a failure nobody could reproduce.
+
+**The guards.** `stampAfter(prev)` (`supabase/functions/agent-run/lease.ts`): the stamp for a claim, a renewal or a
+hand-over is never the value it replaces. `lease_test.ts`, "a claim or a renewal never puts back the value it found,
+even when the random part repeats", pins `Math.random` so every stamp of a millisecond is equal, and fails on the
+code as it was.
+
+**Rules.** A compare-and-swap must change the value it compares, or it swapped nothing: when the new value is drawn
+at random, draw it against the old one. A test that fails once and passes on a re-run is a small probability, not
+noise: find the draw before running it again, and pin the randomness in a test so the rare case runs every time.
+
+## 2026-12-10: half a header: the top right corner was painted before it was read, and CI failed one run in many
+
+**What happened.** CI went red on 42670673d, a server change, with "a page moves while it loads: /terms.html at 1280px:
+0.0016". The commit touched nothing on the website and the same step had passed an hour earlier. The deploys waited.
+
+**Why.** The header is 27,000 bytes (its wordmarks' paths), so it reaches the browser across its first two reads, and a slow
+CPU can paint between them. When that fell inside the header, the corner
+held only "EN"; the rest of the language switch, Log in and Get my plan came a moment later and pushed it left (10px wide,
+then 263). Loading /terms.html 60 times at 4 to 20 times slower gave it 3 times, each with CI's number, 0.00164.
+
+**The fix.** `site/nav.css`: `.snav .right` is not drawn until its last button is in it. Nothing hidden counts as moving,
+and the finished header is the same. After it: 100 loads of /terms.html and 60 of /about.html, none moved.
+
+**The guards.** `test:site-links` step 8b serves a page cut off inside its header and checks the corner isn't drawn, and that
+it is drawn on every page that wears the header. The first fails every time without the rule, not one run in 20.
+
+**Rules.**
+- A layout check that fails now and then is measured over many loads at several CPU speeds, with the element that moved
+  named (`sources` on the layout-shift entry), before anyone runs it again.
+- When a timing decides whether a check sees a fault, add a check that sets the timing.
+- A box on the right edge that grows as its contents are read moves what is already in it. Draw it once it is whole.
+
+## 2026-12-10: she asked for the lease she already had
+
+**What happened.** Found by reading the code, before an owner reported it. When an agency asked for a paper, Odelia
+looked for it in the workspace's saved state. A file an owner adds on the Documents page, a licence the mailbox sweep
+found and what an agency sent are rows in the `documents` table and never in that state: the app lays them over it when
+it shows Documents (`withServer`), and nothing on the server did. So the owner saw the lease in Documents while Odelia,
+answering the agency or working in the background, asked for it, and a file added on the Documents page with "Odelia is
+reading it" under it couldn't be opened by the run that was told to.
+
+Three more mistakes sat behind it. The letter was read too loosely: "Please provide the following:" and "respond within
+30 days" counted as papers to find, so almost every letter ended in a question. The file was matched on letters inside
+longer words: "EIN" fits "Reinspection.pdf", "IRS" fits "First invoice.pdf", "lease" fits "Release form.pdf", and under the
+agent authorization that file would have gone to the agency. And the drafted reply said "attached" though draft_message
+had no way to attach anything. On top, the owner was texted "Action needed" the moment the agency asked, with Odelia
+already answering.
+
+Over 120 letters written in the styles clerks use (nobody's real mail; 40 of them kept unseen until the reader was done):
+of the 74 that ask only for what is on file, 56 were asked of the owner, now 4; wrong files or lines 50, now 0; answers
+that left part of the letter out 26, now 0.
+
+**The guards that now prevent it.** `src/storedDocs.ts` is the one place stored files are laid over the state, used by
+the app, by every server run (`agent-run` `storedOf`) and by the answers to agencies (`CarryIO.docs`). `_shared/asks.ts`
+reads the letter and matches whole words only; a file that fits but needs a look (a "signed" lease, two that fit, a scan
+known only by its checklist line) is drafted for the owner's tap and never sent on its own; a part of the letter code can't
+place sends the letter to Odelia to read, not to the owner. `draft_message` takes `attach`, the card shows the files, and a
+message with files never goes out under an Always allow rule or Hands-off. Tests: `_shared/asks_test.ts` (the 120 letters
+are `scripts/eval/agency-letters.json`), four in `_shared/carry_run_test.ts`, two properties in `test:lessons`, six checks in
+`test:agent`, and three in `test:e2e` b4 (the first fails with the table left out).
+
+**Rules.**
+
+1. What the app shows as the business's is laid together in one function that the server uses too. When a screen merges
+   a table over the saved state, look for the server code that reads only the state.
+2. A short name (EIN, COI, IRS, CO) is matched between word edges, with the near-misses in the test.
+3. Before a tool's prompt says "with the files attached", the tool has to take files.
+4. A reader of people's letters is scored on letters it has not been tuned on, and what it can't place goes to Odelia to
+   read before it goes to the owner.
+5. A new file that a shared server file imports may also be imported by the filer worker, whose image copies each one by
+   name. This change's first push failed CI on it (`worker/filer/test/docker.test.ts` named `asks.ts`), and the deploy
+   waited until the Dockerfile and render.yaml listed it. Run the worker's `test/docker.test.ts` whenever a shared file
+   gains an import.
+## 2026-12-10: a helper exported from a packed table failed the server build (caught before it shipped)
+
+**What happened.** PR 245's second commit (4ba5a841ef) passed every local suite and failed CI's functions and tenancy
+jobs at `npm run build:agent`: "src/forms/tradeData.ts (firmNamed is function): built as code, not packed". Nothing
+was merged or deployed.
+
+**Why.** The commit's first half put `firmNamed`, the text of the pattern for a firm named for its trade, in
+`src/forms/tradeData.ts` beside the rows that use it, and exported it for `src/plan/prefill.ts`. tradeData.ts is on the
+build's MUST_PACK list: everything it exports must be plain data, and a function is not. The rule was already written
+(2026-12-09, "the seven bug-hunt fixes put Odelia's server function over its size line": "check the new file against
+the packer's test"), and I didn't run it, since esbuild isn't installed here and the build can't run.
+
+**The fix.** tradeData.ts exports the pattern as text, `FIRM_NAMED`, with `{words}` where the trade's words go, and
+builds its rows' patterns with a helper it doesn't export; `firmNamed` moved to `src/forms/trades.ts`, which is code.
+Every pattern is the same, character for character, and `npm run build:agent` packs tradeData.ts again.
+
+**Rules.** Where the build can't run, the packer's test is run another way before every push that touches a file on
+MUST_PACK: import each listed file and check what it exports as the build does (plain data or a pattern without g or
+y, nothing shared, no function). A helper a table needs stays unexported; code that other files share goes beside the
+readers.
+
+## 2026-12-10: "Painting contractor in Sacramento, CA" got no contractor's licence step
+
+**What happened.** A specialty contractor named by its own trade was planned as a shop. Of 25 "<trade> contractor" lines
+in Sacramento, 22 took a store's kind with no contractor's licence step: painting, tile, fence, masonry, window,
+glazing, cabinet, carpentry, demolition, excavation, grading, asphalt, gutter, stucco, plastering, waterproofing, sheet
+metal, welding, irrigation, earthwork, lathing and steel. So did every "Tile installer", "Window installer", "Fence
+installer", "Gutter installer", "Cabinet installer", "Countertop installer" and "Garage door installer", "Fence
+company", "Painting company", "Demolition company", "Welding services" and "House painter", while "Plumbing contractor"
+and "Swimming pool contractor" got the step. The next round of firm names after the first (PR 245) found the same in
+names: "Smith Guns", "Smith Pawn", "Smith Moving", "Smith Alarm", "Smith Septic", "Smith Motors", "Smith Motorsports",
+"Smith Fence", "Smith Pools", "Smith Asphalt" and "Smith Tile" started no account, and "Smith Painting" and "Smith
+Garage Doors" were shops, with none of the gun dealer's, pawnbroker's, mover's, alarm contractor's, septic, vehicle
+dealer's or contractor's steps their twins get ("Gun shop", "Pawn shop", "Moving company", "Car dealership", "Painting
+contractor").
+
+**Why.** The contractor trade read 22 trades before "contractor" and a few fixed phrases ("plumbing company",
+"construction company", "tile work"); a trade before "installer", "installation", "company" or "services", most
+specialty trades before "contractor", and "house painter" were in no reader. The firm-name words (`named`) covered 18
+contractor words and none of the other trades' words.
+
+**The fix.** `src/forms/tradeData.ts`: the contractor trade reads 55 more trades before "contractor", "contracting" or
+"subcontractor", 24 before "installer" or "installation", 26 activity words before "company", "services", "business" or
+"firm" (not "fencing", which is also a sport), and a house, commercial, residential, interior or exterior painter. Its
+`named` words add painting (not after oil, watercolour, face, body, art, spray or car), fence, pools (not tide or car),
+asphalt, sealcoating, drywall, stucco, plastering, waterproofing, gutters, tile, demolition, carpentry, earth moving,
+irrigation, windows and doors, and garage doors. The gun, pawn, mover, alarm, septic and vehicle dealer trades get
+`named` words of their own: guns and armory (not top, big, toy, water or nail guns), pawn (not chess, queen's or
+king's), moving and moving and storage (not keep, earth or fast moving), alarm (not smoke, car or clock), septic, and
+motors, motorsports, powersports, auto group and cars (not electric motors or toy cars).
+
+**Not fixed.** "Fencing company" and "Smith Fencing" (a fence builder or a fencing club); a name before Glass, Carpet,
+Doors, Granite or Countertops, which are as often shops; "Smith Nails", "Smith Liquors", "Smith Brewing", "Smith Lawn
+Care", "Smith Auto", "Smith Transmission" and "Smith Tires", which a kind reads, not a trade; and a trucking firm,
+which gets no USDOT step under any name.
+
+**The guard.** `test:lessons` "specialty contractors: a contractor named by its trade ..." (42 lines, all failing
+on the code before), "named firms: a firm named for a licensed trade after a name of its own ..." (252 lines: 28
+words after 3 names in Houston, Sacramento and Chicago; 234 failing before), and "specialty contractors: a trade's
+word that names another thing ..." (27 lines such as "Independent contractor", "Paint store", "Steel company", "Art
+installation", "Face Painting", "Top Guns", "Chess Pawn" and "Toy Cars", which read no licensed trade before or after).
+
+**Rules.**
+- A trade is read in every way a firm says it: "<trade> contractor", "<trade> installer", "<trade> company" and the
+  name it takes ("Smith Painting"), each checked against its twin in a state that licenses it.
+- A word that also names a sport, a game, an art or a product ("fencing", "tile", "painting", "guns", "pawn") is read
+  as the trade only where the words around it leave no other reading, and those other readings are kept as tests.
+
+## 2026-12-10: "Smith Insurance" planned no insurance agency licence, though its trade was read
+
+**What happened.** The firm-name fix two rounds before (PR 245) said every "Smith Insurance" and "Smith Staffing" now
+planned as its twin. Its property compared the firm's kind, licensed trades and sales tax permit with the twin's, not
+the steps of its plan, and the plan had no insurance agency or staffing agency licence for either: the trade was read,
+then dropped. The same run over more words found firms named for their trade after a name of their own that read as a
+shop or started no account: "Smith Nails" (no salon establishment licence), "Smith Liquors", "Smith Wine & Spirits" and
+"Smith Beer & Wine" (no alcohol permit, no federal dealer's registration; the last two started no account), "Smith
+Brewing" (no federal brewer's notice), "Smith Automotive", "Smith Muffler" and "Smith Transmission" (no California auto
+repair dealer step), "Smith Drug" (no pharmacy licence, no DEA registration), "Smith Travel", "Smith Mortgage", "Smith
+Lending" and "Smith Real Estate" (no licence, and the last with a sales tax permit; "Smith Realty" had its licence and a
+sales tax permit too), "Smith Welding" (no contractor's licence) and "Smith Law" (a shop on the SS-4, with Texas's and
+California's sales tax permit). "Smith CPA", "Smith Pilates", "Smith CrossFit", "Smith Lawn Care", "Smith Tree Care",
+"Smith Janitorial", "Smith Courier", "Smith Limo", "Smith Taxi", "Smith Tours", "Smith Apparel" and four more started no
+account. 342 of 351 such lines (39 words after 3 names in Houston, Sacramento and Chicago) planned unlike their twin.
+
+**Why.** `sectorNeeds` (src/forms/sectors.ts) asked for a trade's steps on servedOut's line, and servedOut cuts a
+firm's name down to its head noun when the head is a service it sells to others: "Smith Insurance" became "Insurance",
+which names no firm. `tradesOf` reads the whole line and handles servedOut itself, so the trade list and the plan
+disagreed. The other firms had no reader for their name: the kind readers (nails, liquor stores, brewers, auto repair,
+legal) matched "Nail salon" or "Law firm" but not a name before "Nails" or "Law"; pharmacy, travel, lending and real
+estate had no `named` words; the line reader (src/plan/line.ts) took none of the 16 service words above as a business,
+and its liquor store words were tested without the place, so "Wine & Spirits in Houston, TX" failed their end anchor.
+
+**The fix.** `sectorNeeds` reads a trade's steps on the whole line. `src/forms/tradeData.ts` adds `named` words for
+pharmacy (drug, drugs, drug mart; not war on, street, wonder, designer or generic drugs), real estate (real estate,
+realty, realtors; not after in, buy, invest, flip, learn or study), travel (travel, travels, tours and travel; not time,
+space or safe travels) and lending (mortgage, lending, loans, home loans; not my, pay off, student or library), and
+welding to the contractor's (not learn or underwater welding). `src/forms/sectors.ts` reads nails after a name (not
+rusty, roofing, box or nine inch nails), brewing (not coffee, tea, kombucha or home brewing) and automotive, muffler,
+transmission and brakes (not power, data or disease transmission). `LIQUOR_STORES` (src/forms/registry.ts) reads a
+name before liquors, wine and spirits, or beer and wine (not chocolate, mother or malt liquor). `LAW_FIRM_NAMED`
+(src/forms/trades.ts) is one law word for the legal kind, its NAICS code and the untaxed services (not martial,
+Murphy's, common or brother in law). Real estate joins insurance and staffing as named services with no sales tax
+permit. The line reader takes law, CPA, CrossFit, Pilates, barre, couriers, limos, taxis, transport, tours, apparel,
+appliances, lumber, feed and supply, lawn care, tree care and janitorial as businesses, and reads liquor store words
+without the place.
+
+**The guard.** `test:lessons` "named firms: a firm named for its trade after a name of its own (Smith Nails, ...)
+starts an account and plans every step as its twin ..." (351 lines; the full sorted list of steps, not only the trades;
+it fails on the code before on its first line, "Smith Nails in Houston, TX", which lacked Texas's cosmetology
+establishment licence), "named firms: the same words naming another thing (Rusty Nails, Chocolate Liquor, Coffee
+Brewing, Power Transmission, War on Drugs, Time Travel, Student Loans, Invest in Real Estate, Martial Law, Learn
+Welding) read no firm's kind and no licensed trade" (32 lines) and "named firms: a law, public transport, a staff
+accountant or a band's tours starts no account" (9 lines).
+
+**Rules.**
+- A twin property compares what the person gets: the plan's full list of steps, not one reader's answer. A trade read
+  and then dropped passes a check of the trade list.
+- Every reader of a line reads the same line. A reader that cuts the line (servedOut) is used only where it was built
+  for, and the cut line is never passed to another reader.
+- A word read on a line with its place ("in Houston, TX") is tested with the place there, or the place is taken off
+  first; an end anchor (`$`) written for the bare name fails on the whole line.
+
+## 2026-12-10: "Seguros García" and "Abogados García" planned unlike "Insurance agency" and "Law firm"
+
+**What happened.** A bug hunt planned 72 Spanish firm names next to their English twins, in Houston, Los Angeles and
+Chicago, each with a name after the trade ("Electricidad García", "Seguros López Hermanos"): 264 of 432 lines planned
+unlike their twin. 41 of the 72 names started no account at all, among them "Electricidad García", "Seguros García",
+"Abogados García", "Contadores García", "Uñas García", "Vinos y Licores García", "Mecánica García", "Limpieza García",
+"Transportes García" and "Ferretería García". Of those that started one, "Agencia de Seguros García" got no insurance
+licence step and "Lavandería García" went on the SS-4 as a shop. The plans differed too: "Seguros García" in Los Angeles
+had California's seller's permit, which "Insurance agency" doesn't get, "Servicios de Impuestos García" Texas's and
+California's sales tax permits, "Uñas García" no cosmetology establishment licence and "Vinos y Licores García" no
+alcohol permit.
+
+**Why.** The trades' Spanish words (src/forms/trades.ts, ABROAD) had the trade's own noun ("electricista", "agencia de
+viajes") but not the firm's name for its work, which in Spanish comes first and names the trade by what it does
+("Electricidad", "Seguros", "Viajes", "Grúas"). The kind readers had the same gap ("Uñas" is careFold's "unas", Spanish
+for "some", so the nail words read "uñas" only after "salón de"), and the line reader (src/plan/line.ts) read a trade's
+words on the line's last four words, where a long Spanish name ("Calefacción y Aire López Hermanos") puts the name, and
+its Spanish shop nouns stopped at tienda, taller and lavandería.
+
+**The fix.** ABROAD reads, at the start of the line, the contractor's words (electricidad, construcciones,
+remodelaciones, pintores, techos, cercas, concreto, soldadura, carpintería, aire acondicionado) and "servicios de
+pintura" and the like anywhere, and new rows for insurance (seguros first, agencia de seguros, aseguranza; not "Viajes
+Seguros"), lending (préstamos, hipotecas; not a loan of books or tools), towing (grúas; not industrial or tower cranes),
+opticians (óptica; not industrial optics) and tax preparers (servicios or preparación de impuestos; not "impuestos sobre
+ventas"), and "Viajes" first for travel. `UNAS` (src/forms/sectors.ts) reads "Uñas" first with its tilde, a salon and a
+nail kind; "Estética" first is a beauty salon (not dental, médica, automotriz or canina); "Mecánica" or "Mecánico" first
+is a repair shop (not industrial or de precisión); `LIQUOR_STORES` reads "Licores" or "Vinos y Licores" first. The
+service kinds (src/plan/prefill.ts) read abogados, bufete, contadores, contabilidad, limpieza, jardinería, lavandería
+and tintorería, and the sales tax readers (src/plan/preview.ts) read Spanish tax preparers as untaxed and "Seguros"
+first as an agency that sells no goods in California. The line reader takes ferretería, joyería, zapatería, florería,
+papelería, mueblería, tintorería, llantera and three more as shops, a Spanish service firm first with a name after it
+(`FIRST_ES`), and a Spanish trade first on the whole line (`TRADE_FIRST_ES`).
+
+**The guard.** `test:lessons` "Spanish names: a firm named for its trade before a name of its own (Electricidad García,
+...) starts an account and plans every step as its English twin ..." (426 lines; the full sorted list of steps; it fails
+on the code before), "Spanish names: the same words naming another thing (Unas tortillas, Préstamos de libros, Grúas
+industriales, ...) read no firm's kind and no licensed trade" (32 lines) and "Spanish names: some tortillas, a book
+loan, a crane, ... starts no account" (11 lines).
+
+**Rules.**
+- A trade's words in another language include the name a firm gives itself there, not only the trade's noun. In
+  Spanish that name comes first and names the work ("Seguros", "Grúas"), so it is read at the start of the line.
+- A word that folding turns into another word ("uñas" into "unas", "some") is read on the line as written.
+- A reader that looks at a line's last words misses a name that comes first; a language that puts the trade first is
+  read from the start too.
+## 2026-12-10: main's filer check went red: the worker reached a new file its image didn't copy
+
+**What happened.** Commit a52c4e1186 ("An agency that asks for a paper Odelia holds is answered with it") moved the
+code that reads an agency's asks into a new file, `supabase/functions/_shared/asks.ts`, and `carry.ts` now exports
+from it. The portal worker imports `carry.ts`, so it reached `asks.ts` too, but the worker's image
+(`worker/filer/Dockerfile`), Render's rebuild list (`render.yaml`'s buildFilter) and the deploy workflow's paths
+(`.github/workflows/deploy-filer.yml`) named only the files they named before. The commit went to main, and main's
+filer check failed: "Dockerfile copies supabase/functions/_shared/asks.ts (the worker imports it; without it the
+container crashes on start)". An image built from that commit would have crashed on start. Every pull request opened
+on main after it failed the same check, whatever it changed.
+
+**Why.** The filer's test that walks the worker's imports runs only in the filer CI job, which needs the worker's own
+packages. A session that runs the suites in CLAUDE.md locally (`test:lessons`, `test:edges`, the deno tests) never runs
+it, and a push straight to main meets it only after the push. A new file reached through an old one changes nothing a
+reviewer of the worker's own folder would see.
+
+**The fix.** 794b7d1d0a, from the session that made the change, copies `asks.ts` in the Dockerfile and lists it in
+render.yaml's buildFilter. The deploy workflow's paths still missed it, so a change to `asks.ts` alone would not have
+rebuilt the worker; they list it now.
+
+**The guard.** `npm run test:edges` detector `filer-image`: it walks every import the worker reaches, with no
+packages, and fails on any file outside `worker/` that the Dockerfile doesn't copy, render.yaml's buildFilter doesn't
+list or the deploy workflow's paths don't match. On a52c4e1186 it reports `asks.ts` missing from all three; on
+794b7d1d0a, from the deploy paths.
+
+**Rules.**
+- A file that a file the worker imports starts to import joins the worker's image in the same commit: the Dockerfile,
+  render.yaml's buildFilter and deploy-filer.yml's paths.
+- Run `npm run test:edges` before every push that touches `supabase/functions/_shared/` or `supabase/functions/file/`.
+
+## 2026-12-10: the second nutcracker failed too: drawn in another style than the crew's
+
+**What happened.** The redrawn nutcracker (royal blue coat, red shako, gold epaulettes and frog closures, belt and
+buckle, boots, a toothy grin) was compared with its neighbours at the row's size and at 300px, and sent as a preview,
+and the founder still found it ugly.
+
+**Why.** The comparison checked size and polish, not grammar. Every member of the crew is one bold shape, a head or a
+thing (a bun, a cup, a cloud, a cookie), wearing a big face and two or three accessories, in soft colours with the
+Santa hats' cream trim. The nutcracker was a full-length figure of a dozen small parts in saturated colours: a drawing
+from another set, however well it was finished.
+
+**The guards.** None in code (taste). The nutcracker is now a head in the crew's grammar: a soft face, a tall royal
+blue shako with a gold band, a red pompom and a gold badge, cream sideburns and mustache in the hats' trim, the crew's
+eyes, cheeks and smile, on a rounded blue jacket with gold epaulettes and a red collar.
+
+**Rule.** Before drawing a new member of a set, name the set's grammar (what one shape carries the character, how many
+accessories, which palette, which trims) and draw within it; judge the result by whether it could have been drawn by
+whoever drew the rest, before judging its details.
+
+## 2026-12-10: a merge took the nutcracker
+
+**What happened.** The nutcracker went out at 03:01 and was gone from the landing by the next deploy: a push four
+minutes later (fdf724e0d, about fonts) met a conflict in `site/index.html` and kept its own copy of the crew row. The
+peach bun came back with it, and the row's screen-reader label went on naming a nutcracker that wasn't there. No check
+noticed, and the founder saw it gone eight hours later.
+
+**Why.** A conflict was resolved by taking one side of a file whole, and nothing compared the row with its label.
+
+**The guards.** `test:seo` "The crew row": the names in crew.js's labels, in English and Chinese, all year and at
+Christmas, count the bots the row shows; with the nutcracker taken out it fails.
+
+**Rule.** Resolve a conflict hunk by hunk, never by taking one side of a file whole; after a rebase, diff the result
+against both parents for lines that vanished. When content has a description elsewhere (a label, a list, a count),
+check one against the other.
+
+## 2026-12-10: "Électricité Dupont" and "Contabilidade Silva" planned unlike "Electrician" and "Accounting firm"
+
+**What happened.** After the Spanish fix, a bug hunt planned 68 French firm names with "Dupont" or "Tremblay et Fils"
+after them in New Orleans, Montréal and Paris (408 lines), and 63 Portuguese ones with "Silva" or "Oliveira e Filhos"
+after them in Newark, Orlando and Framingham (378 lines), each next to its English twin. 270 French and 234 Portuguese
+lines planned unlike their twin, and 264 and 231 of them started no account at all: "Électricité Dupont", "Assurances
+Dupont", "Avocats Dupont", "Nettoyage à sec Dupont", "Encanamento Silva", "Advocacia Silva", "Contabilidade Silva",
+"Guincho Silva", "Chaveiro Silva". Their kind read as a shop and their licensed trades as none, so "Électricité Dupont"
+got no contractor's licence step and "Assurances Dupont" no insurance agency licence, and "Auto-école Dupont" started an
+account but planned no driving school licence.
+
+**Why.** The readers knew some French and Portuguese trade nouns ("Plomberie", "Boulangerie", "Padaria" planned as
+their twins) but not the name most firms give themselves for their work, which in both languages comes first
+("Électricité", "Assurances", "Contabilidade", "Guincho"), and the line reader (namesBusiness, src/plan/line.ts) saw no
+business in a trade word followed by a family name. The Spanish fix had added its words to each reader's own list.
+
+**The fix.** One table (src/forms/twins.ts) holds the words a French or Portuguese firm's name starts with, accents
+folded, and the English twin it plans as. `firmTwin` returns the twin when a name follows those words (one to five
+capitalized words, joined by et, e, de, da, do and the like, before a place), and no word of the name makes the line
+another business ("Door", "Supply", "Software", "informatique", "Sociale", "Bar", "Brewery", "Podcast", "Cleaners",
+"Lighting") or names a licensed trade of its own (the trades' own words, src/forms/tradeData.ts: "Construction Movers",
+"Taxi Realty"). The line reader, the kind (kindOf, src/plan/prefill.ts), the trades (tradesOf, src/forms/trades.ts) and
+the plan (previewPlan, src/plan/preview.ts) each read the twin in the line's place. Words that name another thing as
+often stay out ("Crédit", "Pintura", "Buffet", "Bebidas", and "Garage", a bar, gym or band in English), and "Pressing"
+is no dry cleaner before "Matters".
+
+**The guard.** `test:lessons` "French and Portuguese names: a firm named for its trade before a name of its own
+(Électricité Dupont, Assurances Tremblay et Fils, ...) starts an account and plans every step as its English twin ..."
+(750 lines; the full sorted list of steps; on the code before, 258 of 396 French and 210 of 354 Portuguese lines fail)
+and "French and Portuguese names: the same words naming another thing (Sécurité informatique, Sécurité Sociale, Garage
+Door Pros, ...), or a trade word alone, is read as no firm's twin" (58 lines; "Garage Bar" failed a first draft).
+
+**Rules.**
+- A language whose firms name their work first gets a row for each such name in one table that every reader reads,
+  not a word in each reader's own list.
+- A trade word followed by a name is a firm; followed by more words about what it is ("informatique", "Supply",
+  "Magazine") or by another business ("Bar", "Movers") it names something else, and the readers that know that
+  business read it.
+- A table that fills a gap never overrides a reading: 1,504 English names that start with a word French shares with
+  English ("Construction Barbershop", "Renovation Motorsports") are checked against the code before, and none that read
+  as a business of its own changes. Where it fills a gap, the twin has to be what the name says: "Construction Cleaners"
+  clean up after builders and "Renovation Lighting" sells lamps, so neither is a contractor.
+- A word that names another thing as often as the trade stays out of the table until a line can tell them apart.
+
+## 2026-12-10: "Elektro Müller" and "Studio Legale Rossi" planned unlike "Electrician" and "Law firm"
+
+**What happened.** After the French and Portuguese fix, a bug hunt planned 54 Italian firm names with "Rossi" or
+"Bianchi e Figli" after them in Brooklyn, Providence and Milano (324 lines), and 57 German ones with "Müller" or
+"Schmidt & Söhne" after them in Milwaukee, Berlin and München (342 lines), each next to its English twin. 207 Italian
+and 240 German lines planned unlike their twin, and 189 and 240 of them started no account: "Idraulica Rossi", "Impresa
+Edile Bianchi e Figli", "Commercialista Rossi", "Soccorso Stradale Rossi", "Elektro Müller", "Dachdeckerei Müller",
+"Steuerberatung Müller", "Schlüsseldienst Müller". "Studio Legale Rossi" started one but planned as a shop.
+
+**Why.** The table that reads a firm named for its trade first (src/forms/twins.ts) had French and Portuguese rows only,
+and its place cut knew "à", "em" and "en" but not Italian "a" or German "bei", so "Idraulica Rossi a Brooklyn" read "a
+Brooklyn" as part of the name.
+
+**The fix.** Italian and German rows in the same table, "a" and "bei" in the place cut, "und" among the words that join
+a name, and the words that make what follows a field or a shop rather than a name: German capitalizes every noun, so
+"Elektro Großhandel" (a wholesaler), "Bau Maschinen" (machines), "Optik Komponenten" (parts) and "Elektro Musik
+Festival" looked like names, and Italian firms capitalize their other words too ("Costruzioni Meccaniche" builds
+machines, "Coperture Assicurative" is insurance cover, "Ottica Fibre" is fibre optics). Left out: "Enoteca" (a wine bar
+as often as a shop), "Fabbro" (a smith), "Installateur" (a plumber or an electrician), "Kosmetik" (a shop or a salon)
+and "Reinigung" (a dry cleaner or a cleaning company). Two draft rows were wrong: "renovierungen?" makes only the last
+"n" optional, so it read "Renovierungen" but not "Renovierung", and "industriali?" missed "Industriale"; the twin run
+showed both before anything shipped.
+
+**The guard.** `test:lessons` "Italian and German names: a firm named for its trade before a name of its own (Idraulica
+Rossi, Studio Legale Bianchi e Figli, ...) starts an account and plans every step as its English twin ..." (636 lines;
+on the code before, 195 of 312 Italian and 222 of 324 German lines fail) and "Italian and German names: the same words
+naming another thing (Ottica Fibre, Costruzioni Meccaniche Rossi, Coperture Assicurative, Elektro Großhandel Müller,
+...), or a trade word alone, is read as no firm's twin" (41 lines).
+
+**Rules.**
+- An optional ending is a group: "renovierung(?:en)?", never "renovierungen?", which makes only its last letter
+  optional. Every row's own word, as people write it, is a line of the property, so a wrong ending fails it.
+- In a language that capitalizes nouns, a capital letter doesn't make a word a name: list the words that make what
+  follows a field, a shop or an event, and put each look-alike in the property.
+
+## 2026-12-10: "Mortgage broker" got California's seller's permit and Texas's sales tax permit
+
+**What happened.** A bug hunt planned 16 ways of naming a mortgage broker or lender ("Mortgage broker", "Mortgage
+lender", "Mortgage loan originator", "Smith Mortgage", "Garcia Home Loans", 房贷经纪, 按揭公司) in Houston, New York,
+Los Angeles, Columbus and Phoenix (80 lines). All 80 got a seller's or sales tax permit: California's seller's permit,
+Texas's AP-201, New York's DTF-17, Ohio's vendor's license or Arizona's TPT license. A mortgage broker sells no goods,
+and none of those states taxes making or brokering a loan; a financial advisor in the same places got none.
+
+**Why.** A mortgage broker is read as a lender, the lending trade with its licence step, but the lists of services that
+sell no goods (SERVICES_ONLY) and that Texas and New York don't tax (UNTAXED, both in src/plan/preview.ts) named
+financial advisors, insurance agencies and real estate brokers and no lender, so the plan fell back to a shop's.
+
+**The fix.** A mortgage broker, lender, banker, loan originator, office or company, a firm named for its mortgages or
+loans ("Smith Lending"), and one named for them first in Spanish ("Préstamos García", "Hipotecas López") sells only a
+service: Texas, New York and the states of UNTAXED_STATES give it no sales tax permit, and California no seller's
+permit. Texas Pub. 96-259 lists the 16 services Texas taxes and none is brokering or making a loan; New York's "Do I
+Need to Register for Sales Tax?": "Sales of services are generally exempt from New York sales tax unless they are
+specifically taxable" (both read Dec 10). Connecticut's and Iowa's lists weren't read for loans, so it keeps their
+permits, as before. Left as they were: payday, title and other loan shops, and travel agencies, since a travel agency
+that sells hotel rooms may have to register in New York, which wasn't checked. The first draft read mortgage words only;
+the named-firm and Spanish-names properties then failed on "Smith Lending" and "Préstamos García", which they hold to
+"Mortgage broker"'s plan, and the fix took them in.
+
+**The guard.** `test:lessons` "mortgage lenders: a mortgage broker, lender or firm named for its mortgages or loans
+sells only a service, keeps its lender's licence step, and gets no seller's or sales tax permit in California, Texas,
+New York, Ohio, Arizona, Minnesota or Wisconsin" (200 lines; all 200 fail on the code before) and "mortgage lenders: a
+line that names a service Texas taxes, software or goods beside a mortgage keeps Texas's sales tax permit" (4 lines).
+
+**Rules.**
+- A licensed trade that sells no goods (a lender, a broker, an agency) is a service: when a trade row is added, plan
+  its own words in California and Texas, and give it a seller's or sales tax permit only where a state page says the
+  state taxes that service.
+- A trade is read in more than one way (its words, a firm named for it, its Spanish name first, a twin): a fix to how
+  one way plans is a fix to all of them, and the twin properties say which.
+
+## 2026-12-11: "Trucking company" and "Taxi company" got no licence step and went on the SS-4 as Retail
+
+**What happened.** A bug hunt planned 34 ways of naming a trucking firm, a freight broker or a taxi, limousine, shuttle
+or charter bus company ("Trucking company", "Hotshot trucking", "Freight broker", "Smith Trucking", "Taxi company",
+"Limo service", "Black car service", "Airport shuttle service") in Houston, New York, Chicago, Los Angeles, Miami and
+Seattle (204 lines). None got a step for the carrier's registration or the vehicle-for-hire licence, though FMCSA
+requires a USDOT number of a truck of 10,001 pounds or more that hauls cargo across state lines, and New York City's TLC
+licenses each base, driver and car. All 34 went on the SS-4 as Retail, and "Freight carrier" and "Motor carrier" started
+no account. 貨運公司, 出租車公司, "Transportes García" and "Taxi Dupont" were the same.
+
+**Why.** The trades list (src/forms/tradeData.ts) had movers, tow companies and ambulances, and no carrier or vehicle
+for hire, so each line was read as no trade and its kind fell back to a shop's.
+
+**The fix.** Two trades: motorCarrier (trucking, freight carriers and brokers, motor carriers) and forHire (taxis,
+limousines, chauffeured and black car services, party buses, shuttles, charter buses), each with its words in English
+and Chinese, a firm named for it ("Smith Trucking", "Lone Star Freight", "Smith Limo LLC"), and its words in Spanish,
+Portuguese, French, Italian, German, Japanese and Korean ("Transportes García", "Fletes López", "Servicio de taxis",
+"Taxiunternehmen", 運送会社, 택시회사). The licence step names the state agency and FMCSA, or the city, and its plain text cites
+FMCSA's "Do I Need a USDOT Number?" and "Get Operating Authority", New York City's TLC and California's Public Utilities
+Commission (read 2026-12-11). On the SS-4 each is Transportation & warehousing, as a tow is. A food truck, a tow truck,
+a truck stop or wash, a truck driving school, trucking software, insurance or dispatch, a water or air taxi, a taxi app
+or museum, a limousine dealer and a delivery driver are none. The first draft read "Dog taxi" as a taxi firm named
+"Dog"; the animal care property failed on it, and a taxi or limousine is now a trade for people, which a business for
+animals never takes (PEOPLE_TRADES in src/forms/animals.ts). Left as they were: a rideshare driver (New York City's TLC
+licenses each driver; who licenses one elsewhere wasn't read), "Livery service" (a horse's livery in Britain), a box
+truck business (NOT_TRADE reads "box" as a meal box), and the seller's and sales tax permits a carrier still gets in
+California and Texas, as a mover and a tow company do, since whether those states tax carrying goods or people wasn't
+read.
+
+**The guard.** `test:lessons` "carriers for hire: a trucking firm, freight broker, taxi, limousine, shuttle or charter
+bus company starts an account, gets its trade's licence step, and goes on the SS-4 as Transportation & warehousing" (204
+lines; all 204 fail on the code before), "carriers for hire: named in Chinese, Simplified or Traditional, Spanish,
+Portuguese, French or German, each is its trade" (17 lines; all fail before), "carriers for hire: abroad each gets a row
+for the country's road transport or taxi authority" (16 lines; all fail before) and "carriers for hire: a food truck,
+tow truck, truck stop, ... is no carrier and no vehicle for hire" (54 lines).
+
+**Rules.**
+- A business that carries goods or people for pay is licensed (a carrier federally and often by its state, a taxi by
+  its city): before a plan says a business needs nothing for its trade, check that the trades list has that trade, since
+  "a shop" is what a line falls back to, not an answer.
+- A trade's word read as a firm's name ("Dog Taxi") still takes in the words before it: a trade for people's care or
+  carriage never goes to a business for animals.
+
+## 2026-12-11: "Fencing company", "Paving company", "Garage door repair" and "Handyman" got no contractor's licence step
+
+**What happened.** A sweep of 130 common small businesses on the plan Odelia gives in Houston and Los Angeles found 32
+ways to name a building trade that read as a shop: "Fencing" and "Fencing company", "Fence builder", "Paving company",
+"Asphalt company", "Garage door company", "Garage door repair", "Handyman" and "Handyman service", "Foundation repair",
+"Stonemason", "Bricklayer", "Chimney repair", "Floor refinishing", "Roof repair", "Pool builder", "Shed builder", "ADU
+builder", "Land clearing" and others. In six US cities none of their 192 cases got the contractor's licence step, 42
+started no account, and all 32 went on the SS-4 as Retail, though "Fence company", "Asphalt paving" and "Garage door
+installer" already got the step.
+
+**Why.** The contractor trade (src/forms/tradeData.ts) pairs each specialty with the endings someone thought of for it:
+"fence" took "company" but "fencing" took only "contractor"; "asphalt paving" took "company" but "paving" alone did not;
+"garage door" took "installer" but not "company" or "repair"; a repairer, a builder of one thing and a handyman had no
+form at all. Nothing checked each specialty with each ending.
+
+**The fix.** The contractor trade now reads fencing, paving, asphalt, garage door, foundation repair, floor refinishing,
+land clearing, tiling and handyman before company, services, business or firm; a garage door, foundation, chimney, roof,
+driveway, fence, stucco, masonry, concrete, drywall, siding or gutter repairer; a fence, pool, patio, pergola, shed,
+ADU, gazebo, sunroom, porch, garage or retaining wall builder; a stonemason, brick mason, bricklayer or handyman; and
+"Fencing" said alone, which the service words property already counts as fence work. A product, a kit, a marketplace or
+a platform is no contractor, so "Concrete repair products", "Shed kits" and "Handyman marketplace" stay as they were.
+Left as they were: "Glass company", "Tile company", "Countertop company", "Cabinet company", "Deck company" and "Patio
+company", which also name a shop or a maker; "Chimney sweep", which cleans and builds nothing; and "Welding shop" and
+"Auto glass shop".
+
+**The guard.** `test:lessons` "builders: a fencing or paving company, a garage door repairer, a handyman, a stonemason,
+a foundation or roof repairer and a pool, shed or ADU builder starts an account, gets the contractor's licence step, and
+goes on the SS-4 as Construction" (192 lines; all fail on the code before) and "builders: a fencing club, a garage sale,
+a handyman app, school or marketplace, a pool hall, a chimney sweep, a brick oven pizzeria and a concrete products maker
+are no contractor" (44 lines).
+
+**Rules.**
+- A trade read from a list of words and a list of endings is tested with every word before every common ending (company,
+  services, business, builder, repair) and said alone, since the gap is whichever pair nobody wrote.
+- A sweep of common businesses through the plan is the test for a missing trade: a line that plans as a shop with no
+  step for its trade is a gap until a source shows that trade needs no licence.
+## 2026-12-10: /zh waited for 2 MB of Chinese fonts on a phone (Lighthouse 27)
+
+**What happened.** The founder asked for every page at 9.5. Measured on a phone, the live English landing scored 92 and
+the Simplified one 27: 61 font files (2 MB), 11.8 seconds to the largest paint, 10.7 seconds of layout. /zh-hant scored
+39 with 183 font files (5.7 MB).
+
+**Why.** Noto Sans SC and Noto Serif SC come in about 100 slices by character per weight, and a page that uses most
+common characters at three weights asks for dozens of them. Each arrival re-laid the whole page out. The fix for the
+headline moving (same day) had put ten of the slices, 340 KB, ahead of everything else as preloads. And the devices
+that read Chinese already have a Chinese sans: the downloads replaced a font the reader had with a near twin.
+
+**The fix.** `scripts/fonts.mjs`: each Chinese face names the device's own font before its file (`LOCAL`): Noto Sans CJK
+and Source Han where installed, PingFang SC on Apple devices, Microsoft YaHei on Windows, WenQuanYi on a Linux with
+neither; the serif takes only its own design (Noto or Source Han), so a heading is never Songti next to a Noto
+headline. Each face carries its family's ascent and descent (`METRICS`), so a line is the same height whichever font
+draws it. The headline's 16 characters, for both scripts, are one 4 KB font (`scripts/hero-font.py`,
+`site/fonts/hero/`), the family's last face, and the only Chinese font /zh and /zh-hant preload
+(`scripts/seo/build.mjs`). Measured on a phone, served with a real network's delay: /zh 72 with the ten preloads, 92
+without them.
+
+Without the preloads the headline moved 5px when its font came late on a machine with no Noto (0.001). The cause was
+not the headline's characters. A browser sets a line by the first face in the stack that holds a space. The
+headline's stack starts with Noto Serif SC, whose space sat in a 53 KB slice, so the page fetched that slice for its
+space alone and, until it came, set the line by the system's serif. The headline font now holds the space, and so
+does its stand-in (`SERIF_STAND_IN`, the device's Chinese face under Noto Serif's metrics, named next in
+`site/landing.css`). With every font file held back 600 ms on a machine with no Noto: 0.0000 at 375, 768 and 1280.
+
+**The guard.** `test:seo`: every Chinese face names a device font before its file; the sans has PingFang and YaHei at
+each weight they come in; the serif names no other design; every face has its family's metrics; the headline font is
+the sheet's last face, under 12 KB, and holds every character of both headlines and a space; the stand-in holds a
+space and is named right after Noto Serif SC in every stack of `landing.css`; /zh and /zh-hant preload the headline
+font and no other. `test:site-links` step 8b: /zh and /zh-hant at three widths, as they load and with every font
+600 ms late, in a browser that has no Noto CJK of its own (the test hides it, as CI's machines lack it).
+
+**Rules.**
+- Before a page downloads a font, ask whether the reader's device already has that font or its twin. For Chinese it
+  does. Name it first with `local()`, with the web font's metrics on the face, and nothing moves.
+- A preload is paid for before the first screen. Preload the few glyphs the first screen draws, cut into a file of
+  their own, never the slices they happen to sit in.
+- A device font is not the web font's twin in every language. Noto Sans CJK holds each region's forms and picks by
+  the page's language: on a zh-Hant page it centred every full stop and comma beside a headline that didn't. Seen
+  only in a side-by-side screenshot; no test measured it. Regional forms are switched off there
+  (`:lang(zh-Hant) { font-feature-settings: "locl" 0 !important }` in fonts-zh.css; on every element, because the
+  font shorthand resets an inherited value). Compare a device font with the web font it replaces in each language
+  the page is published in, as pictures.
+- A file served as unchanging for a year never changes under its name. `vercel.json` cached everything under
+  /fonts/ that way, the two stylesheets included, so a reader who had a sheet kept its faces whatever was deployed.
+  Now the font files are cached for a year (the headline font is named by its content) and the sheets for ten
+  minutes, refreshed in the background.
+- The face a line is set by is the first in the stack that holds a space. A font cut down to a headline's glyphs, and
+  any stand-in for it, carries the space too, or another face sets the line and the text moves when that one changes.
+- A score measured on localhost flatters and misleads at once: a font arrives before the first paint there, which no
+  network does, so the tool counts it as blocking. Serve the page with a delay (60 ms and 3 MB/s matched the live
+  score of the English landing, 92) before comparing two versions.
+
+## 2026-12-10: a Traditional page converted twice: 佛羅里達 became 佛羅裡達
+
+**What happened.** Found while making /zh-hant faster. With the dictionary blocked, /zh-hant showed 372 of its 432 pieces
+of text in Simplified: the page is published in Traditional, and its own script then wrote the Simplified words over
+them. `site/hant.js` fetched the dictionary (1 MB, 370 KB on the wire) and converted them back. On the Traditional
+guides, which have no such script, the same pass ran over text that was already Traditional, and on the live Miami
+restaurant guide 34 of 42 佛羅里達 read 佛羅裡達 seven seconds after it loaded; 鄰里 read 鄰裡.
+
+**Why.** The Simplified to Traditional dictionary is not safe to run twice. 里 is both a Traditional character (a mile, a
+neighbourhood) and the Simplified of 裡 (inside). Run once on 佛罗里达 the phrase is known and 里 is kept; run again on
+佛羅里達 the phrase is not in a Simplified dictionary, and 里 is read as Simplified. `hant.js` treated a page marked
+`data-zh-script="hant"` as one to keep converting, when it is the one page that must never be.
+
+**The fix.** A page published in Traditional converts nothing (`site/hant.js` `apply()`). What it reads is Traditional
+already: `scripts/hant.mjs` `hantScript` writes `site/landing.hant.js`, `site/crew.hant.js` and
+`site/guides/guides.hant.js`, and `hantData` writes `site/guides/plan/*.hant.json` with links to the Traditional
+guides; `hantPage` and `scripts/seo/build.mjs` point the pages at them. The landing reads what is typed in the page's
+script (`typedZh`), fetching the dictionary only when a reader steps into a text box, so 纽约 typed on /zh-hant still
+finds 紐約; the typed-city table holds both scripts' names. `site/landing.js` writes only the words that differ from
+what the page arrived with, and no longer sets `lang="zh-CN"` on a zh-Hant page for hant.js to set back.
+`site/locale.js` says 繁體中文 on a Traditional page. /zh-hant on a phone: 39 to 91.
+
+**The guards.** `test:site-links` step 8c: every piece of Chinese text on /zh-hant is one on /zh converted once, and the
+reverse, at 375 and 1280, with no dictionary fetched; the Traditional Miami guide still says 佛羅里達 after it has
+loaded and been scrolled; 在纽约市开餐厅 typed on /zh-hant opens New York's plan in Traditional. `test:seo`: the
+`.hant.js` files are their sources converted, the plan files have their twins, the Traditional guide loads
+`guides.hant.js`, `hant.js` never converts a pinned page, and the dictionary run twice on 佛罗里达州 is shown to break it.
+
+**Rules.**
+- A conversion that is not safe to repeat runs once, where the text is known to be in the source script. Mark what
+  has been converted and never feed it back.
+- A page published in a language reads scripts and data published in that language. A page that rewrites itself in
+  another language and converts back shows the reader both.
+- To learn what a page depends on, block the dependency and read the page.
+- A check that compares two loads of a page leaves out what moves on it. The first version of step 8c passed twice
+  and then failed the push: the demo's count read "已批准 7/8" on one page and "6/8" on the other. It opens pages with
+  reduced motion, skips the demo's status chips and count, and compares numbers as "#"; run six and ten times slower,
+  it read the same 418 pieces on both pages each time.
+
+## 2026-12-10: ten photos and a 488 KB logo ahead of the first screen (Customers, Lighthouse 67)
+
+**What happened.** The same measurement: /customers scored 67 on a phone, 11.6 seconds to its largest paint, 167 images
+and 4.7 MB.
+
+**Why.** The hero draws five panels, one on screen, and wrote all five into the page at once: ten photos of about
+190 KB each, fetched at the highest priority because they sit in the first screen's box. One logo, drawn 44px tall,
+was 488 KB: the agency's whole header picture inside an SVG, cropped and inked by a filter in the browser.
+
+**The fix.** `site/customers.html`: only the panel on screen carries its two photos; the other eight and the large
+portrait far down the page are set at the load event (`latePics`). The ten photos are also AVIF (498 KB together,
+from 1.9 MB; they are soft, grainy backdrops), chosen by `image-set()` with the JPEG behind it, and the first two are
+preloaded. `site/logos/brands/jingan.svg` is cropped and inked once, in the file: 18 KB, the same picture to within 3
+levels of 255 on every pixel. On a phone: 67 to 82 to 88 over two runs, largest paint 11.6 s to 3.5 s.
+
+**The guard.** `test:seo`: each hero photo has its AVIF and they are a third of the JPEGs; only the panel on screen
+gets its photos before load; the first panel's two are preloaded; no logo file is over 150 KB.
+
+**Rules.**
+- What is not on the first screen does not load with it. A carousel, a wipe or a tab set asks for its first panel
+  only, and the rest after the page has loaded.
+- A file is checked for what it weighs against how large it is drawn. Work a browser would repeat on every visit
+  (a crop, a filter) is done once in the file.
+
+## 2026-12-10: one regex took the 35-language picker off the website on iOS 15
+
+**What happened.** Translating a line sentence by sentence (7ad30cf67) split it with a regex lookbehind,
+`/(?<=[.!?])\s+(?=[A-Z“"])/`. Safari before 16.4 (every iPhone on iOS 15, and iOS 16.0 to 16.3) can't parse a
+lookbehind, and the error is thrown when the file is read, not when the line runs: all of site/locale.js failed there,
+so the footer picker, every translation and the app's 32 languages (src/locale.ts loads the same file) were gone for
+those visitors, with nothing in our tests or on a current browser to show it.
+
+**The cause.** site/locale.js is written for old browsers (ES5, `var`, no build step), and the website's scripts go to
+the browser as written; one modern regex in it undid that.
+
+**The guards.** The split is a replace with a marker and a split, with the same result on every line tried.
+`test:locale` fails when any website script (site/*.js) holds `(?<=` or `(?<!`.
+
+**The rules.** A script under site/ is read by every browser that opens the site: use no syntax newer than what its
+oldest neighbours use, and above all nothing that fails at parse time (a lookbehind, a `v` flag), since one such line
+takes the whole file down. The app's own bundle may use them; the website's files may not.
+
+## 2026-12-10: a mail and package store got a liquor license
+
+**What happened.** 1211d8305 made a list of liquor stores (LIQUOR_STORES) so a "Package store", a "Bottle shop" or a
+"Beer shop" sells alcohol. It read those words without the ones before them, and the test for a store that sells no
+alcohol read only English "no", "without", "non-" and "alcohol-free". So a "Mail and package store", a "UPS package
+store", a "Root beer shop", a "Perfume bottle shop", a "Vintage bottle shop", a "Zero-proof bottle shop", a "Sober bottle
+shop", a "Tienda de vinos sin alcohol", an "alkoholfreie Weinhandlung", a ノンアルコール ワインショップ or a 무알코올 와인샵
+got Texas's alcohol permit and TTB's dealer registration, and went on the forms as a liquor store (NAICS 445320).
+
+**Why.** A word that names a drink store in one trade ("package store" in Texas, "bottle shop" in Australia) names
+something else beside another word, and a list that widens what sells alcohol widens the no-alcohol test's reach too: the
+two have to speak the same languages.
+
+**Rule.** When a list of names starts selling something regulated, read the words before each short name as well as
+after, and keep one list of the words that say "none of it" (NO_ALCOHOL_WORDS, src/forms/registry.ts) shared by every
+test that reads the list (sellsAlcohol and the liquor kind). Test the near misses in the same languages as the names.
+
+## 2026-12-10: a paragraph cut at every period lost "U.S." from an agency's name, and "Grade A" lost its A
+
+**What happened.** The bug hunt read 7e662bc61 (slot values translated, paragraphs cut into sentences first) against
+the catalog. In any of the 32 translated languages, "Agency: U.S. Food and Drug Administration" came out with "U.S."
+cut off the agency's name and left in front of it, and "Who files: U.S. Customs and Border Protection (19 CFR part
+113)" or "Issued by: Directorate of Defense Trade Controls, U.S. Department of State" stayed in English, where the line
+before the push was translated whole. A New York store's "Grade A on Dec 3, 2026." lost its grade ("Grade on 3 dic
+2026."), the best grade the health department gives, and a form's "if signing for a company" lost its "a".
+
+**Why.** A paragraph was cut at every ".", "!" or "?" that a capital follows, so "U.S. Food" was two sentences; the cut
+was taken whenever it gave two pieces and never gave way to "Name: detail" when a piece wasn't in the catalog. And a
+slot that held "a", "an" or "the" was left out wherever it stood, though an article is a slot of its own only right
+before another slot ("open {0} {1} in {2}"); "Grade {0} on {1}." holds a letter.
+
+**The guards.** A period after an abbreviation ("U.S.", "e.g.", "St.", "Inc.") ends no sentence; the ways to cut a line
+(sentences, then "Name: detail", then every period) are each tried and the first whose every part is in the catalog is
+taken; an article is left out only in a slot that stands right before another slot. The cut is written without a regex
+lookbehind, which Safari before 16.4 can't read (the whole file fails there). `npm run test:locale-parts` checks these
+lines in Node and that 6,000 lines put together from catalog pieces translate wherever they did before.
+
+**Rule.** A text cut into pieces tries each way of cutting and keeps the one that works, never the first that cuts; a
+word dropped from a slot is dropped only where the template's shape says it is that word's own slot.
+
+## 2026-12-10: the holiday crew's name and the landing's re-read note were never in the catalog
+
+**What happened.** From December 1 the landing's crew row tells screen readers "Odelia in a maroon Christmas hat among
+her store bots: …, a nutcracker, …" (`site/crew.js`), and the proof row says "Dallas raised its sign permit fee from
+$281 to $296. We corrected it the same day." and "Read at the source {date}" (`site/landing.js`). None of the three was
+in `/i18n/catalog.json`, so in the 32 translated languages they stayed English.
+
+**Why.** `scripts/i18n-catalog.mjs` reads the app's code (`stringsIn`) for `{ en: "…", zh: "…" }` and for the English
+branch of `zh ? … : …`, but read the site's scripts (`siteStrings`) only for dictionary keys, `["English", "中文"]` pairs
+and short capitalised strings. A site script that wrote its words the app's way (`en: "…"`, `en: ["…", "…"]`,
+`L() ? "中文" : "English"`) was never read; the crew's off-season name was caught only because the HTML repeats it.
+
+**Rule.** Every shape the code uses to pair English with Chinese is read wherever it appears, the site's scripts
+included. A new way of writing a pair needs its reader in the catalog and a line in `test:locale` that names one string
+written that way. A slotted line that is mostly slots ("{0} for {1} {2}") stays out, since in the browser it would match
+unrelated sentences.
+
+## 2026-12-10: an agency's own form could take a bare SSN in a box named "OwnerSSN1" or printed "Soc. Sec. No."
+
+**What happened.** Found by the bug hunt the hour after get_official_form shipped (14ed2b2e1). It hands fill_document
+the agencies' own PDFs (51 of 64 fillable, most of them state tax and employer registrations that ask each owner's
+SSN), and promises the SSN box stays for the signer. The guard (`secretNumber`, src/guard.ts) refuses a dashed SSN on
+any line, but a bare nine digits only on a line it reads as asking for one, and it read that line as "SSN", "Social
+Security", "ITIN" or "taxpayer identification number" between word breaks, in English and Simplified Chinese. A box
+named "OwnerSSN1", "SSN1", "Owner1_SSN" or "ITIN1", or printed "Soc. Sec. No.", "SS#", "S.S.N.", "Social Sec. #",
+"SocSecNo", "Individual Taxpayer Identification No.", "Número de Seguro Social" or 社會安全號碼, took the number.
+
+**Why.** The words were written for Placetta's own form maps, whose labels Placetta writes; the new tool fills labels
+each agency writes. The same mistake as the other 2026-12-09 and 12-10 finds: a word list that guards something, read
+in the words it was written for.
+
+**The guard.** `test:lessons`: "a bare SSN is refused however a form names or prints its box" and "nine digits on a
+line that asks no SSN are not one" (ASSN, Assn., Session, Association, Social media, Second, FEIN stay written).
+
+**Rule.** A check that keeps a secret off a form reads the line the way forms write it: inside a box's name (capitals
+inside camel case and after digits or underscores), abbreviated with or without dots, and in the languages forms come
+in. Probe it with the labels of the forms the new path reaches, not the labels of the test's form.
+
+## 2026-12-10: a driver's license, passport or ID number was kept off forms only by Odelia's instructions
+
+**What happened.** Found by the bug hunt while checking get_official_form (14ed2b2e1), which promised that "a Social
+Security or ID number box stays for the signer". Odelia's instructions say never to ask for a driver's license or
+passport number and to answer such a line "By hand", but the code check (`secretNumber`, src/guard.ts) reads SSNs and
+ITINs only. So "D1234567" in a box named "Driver's License No.", "DL #" or "OwnerDL1", a passport number on "Passport
+No." or "Número de pasaporte", a 身份证号码, 護照號碼, 운전면허번호 or 주민등록번호, went into the agency's own PDF
+(fill_document), into Context (remember, memory_save), into a document's facts (review_documents) and into the filing,
+and the check before approval let it through. The server's own check (supabase/functions/file/logic.ts `secretOn`)
+reads "passport" but only with SSN-shaped digits.
+
+**Why.** A promise made in the prompt and in a commit message, with the code guarding only part of it. The same root as
+the morning's SSN find: a guard written for the numbers and words it was first written for.
+
+**The fix.** `idDocNumber` (src/guard.ts) reads a driver's license, passport, national, state or alien ID line the way
+forms write it (inside a box's name, abbreviated, in Spanish, French, German, Portuguese, Italian, Chinese, Japanese and
+Korean), and `keptOut` (an SSN, ITIN or ID number) replaces `secretNumber` at every place that writes, keeps or files a
+value. A line's own date, state, choice or "By hand", a business's own license number, and a phone, email or ZIP+4 on a
+line that asks for an ID number among other details stay written. The messages now name these numbers too.
+
+**The guard.** `test:lessons`: "a driver's license, passport or ID number is refused however a form names or prints its
+box", "an ID line's own date, state, choice or 'By hand' is written, and a business's own license number too", and "on a
+line that asks for an ID number with other details, the ZIP+4 and phone are not the number".
+
+**Rule.** What the prompt promises never to keep, a plain check refuses too. When a commit or prompt says a kind of number
+"stays for the signer", find the check that holds it and probe it with that kind of number.
+
+## 2026-12-10: tools by intent went back on, and their words read English and Simplified Chinese only
+
+4216435fc made the core tools the default again and loaded the other groups (stores, inspections, documents, mail,
+routines, spending, customers, and the new app guide, appeals and visas) when the request's words were about them. Until
+that push every one of Placetta's own groups went with every request, so a request in any language had them. The words
+are English and Simplified Chinese, so 12 of 14 probes got none of the group they needed from the first call: 我們的許可證
+申請被駁回了 and 市政府開了罰款 no appeals tools (駁, 罰 are Traditional), 我要申請簽證 no visas, 幫我加一家門店 no store
+tools, 衛生檢查 no inspection tools, 我上傳了租約 no document tools, and "Me negaron la licencia", "Die Stadt hat unsere
+Genehmigung abgelehnt", 申請が却下されました, 허가가 거부되었습니다, "visto" in Portuguese and a Vietnamese store none either.
+Odelia could still ask with load_tools, a step and a guess the English request never needs.
+
+**Fix.** `groupsFor` reads the request with Traditional Chinese folded to Simplified (src/odeliaMemory/fold.ts) as well
+as as written, and a request in another language (`otherLanguage`: letters of another script, letters English never
+uses, or two or more everyday words of another Latin-script language outnumbering English ones) is offered every own
+group from the first call, as before the push. English and Chinese requests stay lean ("open a store in Los Angeles",
+"a café in San José" included).
+
+**Rule.** A switch that decides from a request's words what Placetta offers or does is checked in Traditional Chinese
+and in the other languages Odelia answers in before it ships. When its words can't cover them, the unknown language gets
+the behaviour that was safe before the switch, not the narrowest one.
+
+## 2026-12-10: a filing the agency returned counted as a clean check, and could end Placetta's check of its form
+
+**What happened.** On Dec 10 a form's filings began to leave Placetta's check (the two-key period) after the team's
+last three checks of that form passed as they were (`20261210120000_two_key_graduates.sql`, `filer_review_due`; its
+twin `reviewDue` in `supabase/functions/file/logic.ts`). A check counted as clean when the team approved the filing with
+no take-over, whatever the agency did next. A form whose three approved filings included one the agency rejected, or
+asked more about (`needs_info`), left the check, and its next filings went out with no person looking.
+
+**Why.** "Clean" was read from Placetta's own log alone (`two_key_ok`, `take_over`), the record of the round as the
+team saw it, and never from the outcome the check was there to predict: the agency keeping the filing. The same
+mistake as the renewal "in hand" fix (a record from the wrong round taken for this one): a count built from what was
+recorded, not from what happened.
+
+**The guards.** `20261210130000_two_key_clean_means_kept.sql` counts a filing the agency rejected or asked more about
+as a check that wasn't clean, the same as a take-over, and `reviewDue` does the same with the filing's status.
+`supabase/tests/review_due.sql` (two new cases fail on the Dec 10 function) and `file/logic_test.ts`.
+
+**Rule.** When a count of successes decides that a check can stop, a success is the outcome the check protects (the
+agency kept it), never only that our own step finished (the team approved it). Read the outcome into the count, and
+treat an outcome that says the step missed something as a failure.
+
+## 2026-12-10: the server's last check before a filing leaves had drifted from the app's guard
+
+**What happened.** Found by the bug hunt. `secretOn` (supabase/functions/file/logic.ts) is the check every filing passes
+before it goes to the agency, and its comment says it is the same rule as the app's `secretNumber` (src/guard.ts). It
+wasn't: it read a line as asking for an SSN only as "SSN", "ITIN", "Social Security" or "passport" between word breaks,
+in English and Simplified Chinese, and only from the field's English label. It lacked even the app's "taxpayer
+identification number" and 社安号. So a bare SSN on "Soc. Sec. No.", "SS#", "S.S.N.", a box named "OwnerSSN1",
+"Individual Taxpayer Identification No.", "Número de Seguro Social", "N° de sécurité sociale" or 社會安全號碼 would have
+gone out; and a passport, driver's license or ID number ("C03005988", "D1234567", an 18-digit 身份证号码) went out
+unless it happened to have an SSN's shape. An empty SSN box under those labels was reported "missing", holding a filing
+whose box was rightly left for the signer.
+
+**Why.** Two copies of one guard. The app's was widened as new labels reached it; the server's, the one that matters
+last, was never looked at again. Same mistake as the 2026-12-09 and 12-10 word-list finds: a guard read in the words it
+was first written for.
+
+**The guards.** `test:lessons`: "filing check: a bare SSN never leaves, however the box is named or printed", "a
+passport, driver's license or ID number never leaves, whatever its shape" and "a line that asks no SSN or ID number
+keeps its number, and a document's dates, state and class are not its number"; file/logic_test.ts has the same cases.
+
+**Rule.** When a guard exists in the app and on the server, change both or share one; a comment saying "same rule as"
+is a claim to test, so the server's copy is probed with the app's cases. The last check reads every label a field
+carries (English, Chinese, the box's id), not only the English one.
+
+## 2026-12-10: the sweep handed every specialist's filing back to the owner (bug hunt)
+
+**What happened.** Since 2026-12-04, a form with no route Odelia may use goes to a Placetta specialist (`toWhiteGlove`):
+agent state "handoff", channel "team", last step "white_glove", and the owner is told "a specialist files it". The sweep
+(`handBacks`) reads every "handoff" filing with channel "team" and asks `handBackDue` what to do; it knew only the
+team's "take_over" as the team's own, so "white_glove" (and "as_agent", the team sending as the business's agent) fell to
+"yours": on the next sweep the specialist's task was closed and the owner got the packet ("Odelia couldn't finish sending
+this one herself"). The same day, the seven newly routed building and occupancy permits (`Dest.gloveUntilOn`) were kept
+with the specialist at the start only: when their portal failed, `reroute` found no other way and gave the owner the packet.
+
+**The cause.** A rule that keeps a form with the specialist was written at one entry point (`start`), and every later step
+that routes a filing (the sweep, the reroute after a failed site) kept its own older picture of who owns it.
+
+**The guards that now prevent it.** `TEAM_HAS` in `supabase/functions/file/logic.ts`: the sweep leaves a take-over, a white
+glove and an agent's send alone. `rerouteToGlove`: a newly routed form whose site failed goes back to the specialist.
+`test:lessons` "the sweep never hands a filing the team has by hand to the owner" and "a newly routed form whose site failed
+goes back to the specialist"; `file/logic_test.ts` and `file/moved_test.ts` hold both.
+
+**Rule.** When a new step gives a filing to the team, add its log kind wherever a filing's owner is decided later
+(`handBackDue`, `rerouteDue`, `reroute`, `lostRuns`), and test the next sweep, not only the first step.
+
+## 2026-12-10: the live log kept a fixed bug's old copy: "Yes" stored as "••••", passport numbers stored whole
+
+**What happened.** On Dec 5 the filing card stopped reading "in" as "EIN" (`src/fieldMask.ts`). The portal worker writes
+the log the card reads, with its own copy of the same words (`worker/filer/src/run.ts` `shown`), and that copy kept "e?in":
+every answer under a question with "in" in it ("Do you have employees working in California?") was stored as "••••", and
+the card can't undo a value stored masked. Both copies were English only, so a passport, driver's license or ID number,
+an agency's own "Soc. Sec. No.", "SS#" or "Acct #", and any label in another language (社會安全號碼, "Número de cuenta",
+여권 번호) were stored and shown whole.
+
+**Rules.** A test of what's secret lives in one place and every writer imports it: the worker's log reads
+`secretLabel` from `src/fieldMask.ts`. When a fix lands in one copy of a pattern, grep for the other copies (here
+`SECRET =`) before calling it fixed. A secret-label list covers the agencies' wordings and every language the forms use.
+
+## 2026-12-10: an "Importer of medical devices" or a 醫療器材進口商 got no FDA device registration (bug hunt)
+
+**What happened.** An importer or distributor of medical devices gets FDA's device establishment registration
+(`pv-fda-device-reg`). It got it only when its words were "medical device", "medical equipment", "medical supplies",
+"devices importer" or 医疗器械 or 医疗设备, exactly so: an "Importer of medical devices" (the plural ran into the word
+boundary), a "Medical supply company", a 醫療器材進口商 or 醫療器械進口 (Traditional Chinese), an "Importador de
+dispositivos médicos", a Medizinprodukte Großhandel, a 医療機器の輸入販売, a 의료기기 수입 or a Nhập khẩu thiết bị y tế
+got none, in Miami as anywhere. Seven of 34 such names started no account from the first line either.
+
+**Why.** `DEVICES` (src/forms/sectors.ts) was one English pattern with two Simplified Chinese words, read on the line as
+written, from before Placetta spoke 35 languages; the money, salon, repair and factory words had been widened the same
+day and this list had not.
+
+**The fix.** `DEVICE_WORDS` holds the words of every language Placetta speaks, read on `careFold` (so Traditional and
+Japanese forms fold to the same characters), each beside its word for medical; `deviceTrade` reads both, `sectorNeeds`
+and the first line (src/plan/line.ts) use it. A thing named for the trade ("Medical supply PC", a blog, an app) is none.
+
+**Rules.**
+- When one sector's word list is widened to every language, widen its neighbours in the same file the same day: a list
+  left in English and Simplified Chinese is the one a Traditional Chinese or Spanish owner meets.
+- Read an English noun in both numbers: `\bmedical device\b` never matches "medical devices".
+- A device or supply word needs its word for medical: a tıbbi bitki is a herb, a dispositivo de seguridad a safety
+  device, y tế alone any health business.
+
+## 2026-12-10: undo said twice: "undo, undo" went to Odelia while the send counted down
+
+**What happened.** Undo by voice (608106379) took a held send back for "undo", "don't send it" or 撤销 said once.
+Said the way people say it in a hurry, twice, it didn't: "undo undo", "Undo. Undo.", "Cancel, cancel!", "Don't send!
+Don't send!", "Stop, undo!", 撤销撤销, 撤销，撤销, 别发别发 and 撤回撤回 each went to Odelia as an ordinary message,
+and the send went on counting down. "stop stop" and 停停 were undos, because their soft list spelled the repeat out.
+
+**Why.** The matcher read the whole utterance against one pattern each. A repeat was handled where someone had
+written it into a pattern (the soft "stop"), and nowhere else.
+
+**Fixed.** `saidUndo` (src/voiceUndo.ts) reads the same words said up to four times as once, and an utterance in two
+to four parts as an undo only when every part is one on its own, so "don't stop, undo", "undo, don't undo" and
+"approve, undo" stay messages. Checked in scripts/voice-undo-test.ts (run from test:agent; 21 checks fail on the code
+as it was).
+
+**Rules.** What is said under pressure is said twice. A command read from speech or typing in a hurry must read the
+same when repeated, and must be read part by part, with every part agreeing, when it comes in pieces.
+
+## 2026-12-10: sign-in codes in 14 more languages reached Odelia
+
+**What happened.** The mail filter that keeps one-time codes from Odelia (`supabase/functions/_shared/mail_secrets.ts`)
+read its code words in English, Chinese, Spanish, French, German, Japanese, Korean, Portuguese, Italian, Polish and
+Russian. Placetta speaks 35 languages. "Mã xác minh của bạn là 482913", "รหัสยืนยันของคุณคือ 482913", "رمز التحقق الخاص بك هو
+482913", "Ваш код підтвердження: 482913", "Doğrulama kodunuz: 482913", "Kode verifikasi Anda adalah 482913", "आपका सत्यापन
+कोड 482913 है", "Uw verificatiecode is 482913", "Ο κωδικός επαλήθευσής σας είναι 482913", "קוד האימות שלך הוא 482913", "کد
+تأیید شما: 482913", "Din verifieringskod är 482913" and "認証番号：482913" reached her whole, and none of those mails was
+withheld. A bare "Your code is 482913" (and "Tu código es", "Votre code est", "Ihr Code lautet") was not hidden either,
+though the sign-in subject check already named "your code is". A Russian or Polish code subject wasn't withheld. Found by
+the bug hunt, from the 2026-12-07 fixes that taught the filter "every language it claims".
+
+**The fix.** `CODE_WORD_ABROAD` adds the code words of those languages to the code reader and to the sign-in email check;
+"is" and "your" in each (là, của bạn, คือ, ของคุณ, هو, الخاص بك, adalah, Anda, είναι, σας, הוא, שלך, شما, är, er) may stand
+between the word and the code; "your code" in six languages is a code word. Confirmation words (bevestigingscode,
+bekräftelsekod) are left out, as English "confirmation" is: they name a filing's receipt as often as a code. An agency's
+tax, permit, licence and file numbers in the same languages stay as written.
+
+**Rules.**
+- A filter that guards a secret reads it in every language the product speaks, not the ones its author pictured.
+- When one list (the sign-in subjects) knows a phrase, the list that acts on it (the code reader) has to know it too.
+
+Noted, not fixed: free wording with no code word ("el código para entrar es 482913", "код из СМС 482913", "kod SMS:
+482913") still passes.
+
+## 2026-12-10: the landlord's phone number was answered with the business's own
+
+**What happened.** The bug hunt read a52c4e1, which answers an agency's letter from what the workspace holds and, with a
+live agent packet, sends that answer as the business's agent with no one looking. A fact was matched on its kind alone:
+"Please provide the property owner's phone number", "Phone number of your general contractor", "Landlord's contact
+number" and "Emergency contact phone number" were each answered with the business's own phone, and "The contractor's
+certificate of insurance", "Certificate of insurance from your general contractor" and "Copy of the landlord's
+insurance" with the business's own certificate. None was marked for a look, so each could go to the agency on its own.
+"Number of outdoor seats", "Square footage of the kitchen", "Hours of operation for the outdoor patio" and "Number of
+employees per shift" were answered with the whole place's figure, also unseen.
+
+**The mistake.** The same as one store's lease answering for another's: the right kind of answer about the wrong
+subject. The reader asked what kind of thing was wanted and never whose, or which part.
+
+**The fix.** `supabase/functions/_shared/asks.ts`: an ask that names another party (a landlord, a property owner or
+manager, a contractor, an architect, an engineer, a previous tenant, a vendor, a supplier, a hauler, a broker, a
+registered agent, an emergency contact) is never answered by a fact whose label doesn't name that party; it is asked
+of the owner. A paper of a kind the business holds as its own (insurance, workers' comp, its licences and permits, its
+formation papers, its EIN letter, food certificates) asked for as another party's ("the contractor's", "from your
+contractor") goes as a draft the owner looks at. A fact asked of a part of the place or the staff (patio, kitchen, prep
+area, per shift, alcohol hours, a cell number) is answered for a look, never sent alone.
+
+**The guard.** `deno test` `_shared/asks_test.ts` "another party's number or paper is never answered with the business's
+own, and a part of the place is looked at" (fails on the code before). The 120 letters still score 0 wrong, 0 dropped,
+4 asked of the owner and 37 answered alone.
+
+**Rules.**
+- An answer matched by kind is checked for whose it is and what part it covers before it goes out unseen.
+- What goes to an agency in the business's name with no one looking is held to the narrowest reading of the ask.
+
+## 2026-12-10: "Burger Builders" got a contractor's licence step
+
+**What happened.** The push that reads a firm named for its trade after a name of its own (3b6240d16: "Smith
+Electric", "Lone Star Dental") read any word before the trade's word as the owner's name. A food or drink place's
+own name ends in those words too: "Burger Builders", "Pizza Builders", "Taco Truck Electric", "Boba Electric",
+"Sushi Solar" and "Tea House Security" in Houston or Sacramento planned as restaurants and tea shops, and also
+carried a contractor's or security company's licence step they never need. Before that push they carried none.
+
+**Why.** The property that came with the push checked owners' names (Smith, Garcia & Sons, Lone Star) and a few
+words that name another thing, never a name that says what a place serves.
+
+**The guards.** `npm run test:lessons` "named firms: a food or drink place named with a trade's word after what it
+serves" (16 names in two cities, each against its plain twin "Burger restaurant", "Boba tea shop": the same kind and
+the same licence steps) and "a contractor named for the kitchen or bath it works on ... keep their trade".
+
+**Rule.** When a pattern reads "anything, then a keyword" as one kind of business, try the other kinds' own words in
+the "anything" slot: what a place sells or serves names it before a trade's word does. Clients a firm serves
+(a bar, a café, a bakery) are read elsewhere (startsWithClient), so keep the two lists apart.
+
+## 2026-12-11: a Spanish trade word read first named a café's own name, and a Mexican eatery named first started nothing
+
+**What happened.** 70d38a77d read a Spanish trade word at the start of a line as the firm's trade ("Seguros García",
+"Techos López"). On a place to eat named with one, it added a licence step the place doesn't need: "Techos Bar & Grill"
+a contractor's, "Viajes Café" a travel agency's, "Seguros Tacos" an insurance agent's, "Préstamos Café" a lender's,
+"Impuestos Bar" a tax preparer's. And the same reading, done for firms, was never done for eateries: "Mariscos Jalisco",
+"Mariscos El Pariente", "Cocina Mexicana Lupita", "Fonda Doña María", "Carnitas Uruapan" and "Pollos Asados García"
+started no account and got no food permit, where "Seafood restaurant" and "Taquería García" got both.
+
+**Why.** The same mistake as the 2026-12-10 "Burger Builders" fix, in another language: a word read at a fixed place on
+the line (here its start) was taken as what the business is, without reading the rest of the line for a stronger
+signal. And a reader widened for one family of names (firms) left its twin family (eateries) behind.
+
+**The guards.** `test:lessons` "Spanish names: a café, taquería, bar or bakery named with a Spanish trade word first",
+"a firm named for its trade first keeps its trade", "a Mexican eatery named for what it serves first" and "a seafood
+wholesaler, or a kitchen a firm builds, is no restaurant". In code: EATS in `src/forms/trades.ts` (a line that names a
+place to eat or drink reads the Spanish first-word trades one space in), ES_EATS_FIRST in `src/forms/registry.ts`.
+
+**Rule.** When a word is read by its place on the line (first, last), check the rest of the line for what the place
+plainly is before taking the word as the business; and when a reader learns a new shape of name for one family of
+businesses, try the same shape on the families beside it.
+
+## 2026-12-11: main's CI went red when the landing's heading came in the first answer, not the last
+
+**What happened.** After b91e95ee9 (the landing writes only the words that differ), main's app job failed on "the
+page's visible text is translated (140 of 215 pieces)", and main's site and server deploys stopped. The page asks the
+stand-in server for 240 words at a time, 250 ms apart. The test waited for the translated heading and then counted, and
+the heading now comes in the first answer: it counted after one answer of two (240 words asked; the last green run
+counted after 430). Every word still arrived; the count came first. On the next pull request, two more counts read at a
+fixed 900 or 1,600 ms (Customers in Arabic, Settings > Language > Español) failed the same way.
+
+**Why.** The heading was standing in for "the translation has landed", and one change to the page made it a worse
+stand-in. The 2026-12-10 rule ("a check that reads text the server fills in waits for it") was kept for one element,
+not for the page.
+
+**The guards.** `test:locale` counts the stand-in server's answers in flight and waits until none has been in flight or
+answered for 700 ms (at most 15 s) before any count (quiet, and settle, which every step uses). Every threshold is as
+it was.
+
+**The bug hunt's lookbehind check (same day).** Its first version read every `site/*.js`, and CI builds two bundles of
+the app's code into site/ before the test (beam.js, stores-check.js), so it would have failed on code the rule doesn't
+cover. It reads the website's own scripts; the two bundles follow the app's rule. stores-check.js carries the app's
+lookbehinds (about 140), but no page loads it since the landing went back to its Oct 15 version, so no visitor gets it.
+`test:locale` now fails when a page loads a built bundle whose app code holds a lookbehind (beam.js holds none), so the
+store check can't go back on a page until those are rewritten.
+
+**Rule.** Wait for the end of the work, not for its first sign: when a page fills itself in parts, a test waits until
+the parts stop coming. A check written for one tree is run where CI runs it, with what CI builds there.
+
+## 2026-12-11: "Gold buyer", "Scrap yard" and "Junkyard" started no account, and no used goods dealer got a licence step
+
+**What happened.** A sweep of 50 ways to name a business that buys used goods or scrap, on the plan Odelia gives in six
+US cities, found that none got a step for its licence or registration. "Gold buyer", "We buy gold", "Jewelry buyer",
+"Scrap yard", "Junkyard", "Salvage yard", "Auto dismantler" and "Copper buyer" started no account (174 of 300 cases);
+"Secondhand store", "Consignment shop", "Antique store", "Used cell phone store", "Metal recycling company" and "Junk
+dealer" were planned as plain shops, and every scrap dealer went on the SS-4 as Retail. The same held in other languages
+(Compro oro, Goldankauf, 古物商, Chatarrería, Schrotthandel, 고물상, 废品回收站: 0 of 35 steps, 29 no account) and abroad.
+
+**Why.** The licensed trades (src/forms/tradeData.ts) had a pawnshop but no secondhand dealer and no scrap metal dealer,
+though both are licensed or registered in many places: California's secondhand dealer licence comes from the local
+police or sheriff after a DOJ check, Florida's Department of Revenue registers secondhand dealers and secondary metals
+recyclers, New York City licenses a Secondhand Dealer General, Texas registers crafted precious metal dealers with the
+OCCC and metal recycling entities with DPS, and TxDMV and California's DMV license salvage dealers and dismantlers.
+
+**The fix.** Two trades, secondhand and scrapMetal, read these businesses in English, Chinese (Simplified and
+Traditional), Spanish, Portuguese, French, Italian, German, Japanese and Korean, name the state agency or the city's
+police, and put a scrap dealer or salvage yard on the SS-4 as Wholesale-other. Left as they were, since each is
+exempt in the places read: a coin, bullion or precious metals dealer (California and Texas), a thrift store (charities),
+a used clothing or book store (New York City), and a pawnshop, its own trade. "We buy junk cars" is no car dealer.
+
+**The guard.** `test:lessons` "used goods: a gold buyer, a secondhand, consignment or antique store and a used phone
+dealer, and a scrap yard, junkyard, metal recycler or auto salvage yard, starts an account, gets its trade's licence
+step and its SS-4 line" (258 cases; all fail on the code before), "used goods: the same trades said in another language
+or another country" (23 lines) and "used goods: a thrift, coin or bullion store, used clothing or books, a pawnshop, a
+junk removal or marine salvage firm, a tow truck, a scrapbook store and a BBQ named Junkyard Dog are neither trade"
+(43).
+
+**Rules.**
+- A Traditional character the fold doesn't know (廢, 鋼, 鐵, 銀, 黃) is written beside its Simplified one in a trade's own
+  words, since the trade is read on the folded line: "在紐約開一家廢品回收站" started no account while 废品回收站 did.
+- A Japanese word with a character that folds (買取 to 买取) is written with both, since the plan reads the folded line:
+  "金買取" read as a secondhand dealer and still got no step until it was.
+
+## 2026-12-11: a line of two catalog pieces was asked for one piece per answer, so its second piece read as English
+
+**What happened.** On the bug hunt bundle (PR #255), CI's `test:locale` failed "a line put together from two of the
+catalog's ("Name: detail", two sentences) is translated part by part": "Does not expire. Often issued the same day."
+still read as null 1.5 seconds after it was first shown, though both sentences are in the catalog.
+
+**Why.** The 07:40 patch (byParts tries sentences, then "Name: detail", then every period) stopped looking up a way's
+parts at the first one not yet translated (`i < parts.length && all`). Looking a part up is what asks the server for
+it, so a line of two missing pieces asked for the first, waited for its answer, and only then asked for the second.
+The patch's own test (`test:locale-parts`) filled the whole dictionary first, so nothing was ever missing there.
+
+**The fix.** Every part of a way is looked up, as before the 07:40 patch; a way still counts only when every part is
+translated, and the ways and the abbreviations it added stay.
+
+**The guard.** `test:locale-parts` "a line of two pieces not yet translated asks for both pieces at once" (fails on the
+code before: one of the two keys asked).
+
+**Rules.**
+- Looking a key up asks for it. A loop that stops at the first missing key asks for one key per answer; look every key
+  up, then decide.
+- A translation test that fills the whole dictionary first can't see what is asked for when; test the empty case too.
+
+## 2026-12-10: a quarter of the stylesheet was notes: the build shipped site/ as written
+
+**What happened.** After the fonts were fixed, the largest item Lighthouse listed on the landing was unused bytes:
+74 KB of a 100 KB stylesheet, 49 KB of a 158 KB script. A phone waits for the stylesheet before it draws anything.
+
+**Why.** `site/` is written to be read, with its reasons beside the code: `landing.css` is 433 KB with 49 KB of
+comments, `landing.js` 490 KB. The build copied `site/` into `dist/` unchanged, and Vercel compresses on the fly at a
+low setting (97 KB for `landing.css`, which a patient compressor makes 75).
+
+**The fix.** `scripts/minify-site.mjs`, run by `vite.config.ts` on `dist/` after `site/` is copied in: every `.css`,
+`.js` and inline `<style>` of the website loses its comments and spacing, and nothing else. `landing.css` 97 KB to
+75 KB on the wire, `landing.js` 169 KB to 146 KB, `hant.js`, `locale.js` and `count-on.js` about 40% each. Two things
+were tried and refused. Shortening names: esbuild renamed 124 of `landing.js`'s 125 top-level functions, which are
+globals other scripts call. Shortening stylesheet syntax: it joined 28 pairs of neighbouring rules into one rule
+with two selectors, and a browser that can't read one selector of a list drops the whole rule. `site/` is unchanged,
+so every check that reads it reads what it read before. On a phone, locally: / 92 to 95, /zh 91 to 92.
+
+**The guard.** `npm run test:minify` (in CI before the build): every stylesheet keeps every rule and every font
+face and has no comment; every script parses and keeps every top-level function name and every run of Chinese text;
+a page changes only inside `<style>`; a script that doesn't parse ships as written with a warning; `app/`, `vendor/`
+and `*.min.js` are left alone; the options that rename or join are off. `test:site-links` and `test:count-on` were run
+against the built `dist/`.
+
+**Rules.**
+- What is written for the next reader and what is sent to a phone are two files. Comments are free in the first
+  only if a step removes them from the second.
+- The check that counts is the one CI runs. `tsc --noEmit -p .` passed and `tsc -b`, which also reads the build's
+  own config, failed the push on the new module's missing types. Run the command in `ci.yml`, not a near one.
+- A minifier is given the narrowest job that gets the bytes: here, comments and spacing. Each further setting is
+  tried on the real files and its output counted (rules, names) before it is switched on.
+
+## 2026-12-10: the guides index held still on a phone and moved 78px on a desktop
+
+**What happened.** The live guides index, measured at 1280px: layout shift 0.0077, the one page of the site over
+0.0005. On a phone it was 0.000, which is where it had been measured. Served with a network's delay, the phone
+moved too: 0.006.
+
+**Why.** Three causes. The region tabs were hidden until the page's script ran (`body:not(.tabbed) .tabs`), and on a
+desktop they sit on the first screen, so their arrival pushed the city list down 78px. The three sponsor logos
+carried a height and no width: on a narrow screen the strip was one line until they loaded and two after. And on a
+machine without Inter (found when the index joined the layout check, whose browser hides the site's fonts): the
+guides' stacks named Inter without its stand-ins, the one stylesheet the stand-ins' check left out, and the four
+figures under the headline were each as wide as their digits, which differ between Inter and any stand-in (0.012).
+
+**The fix.** `scripts/guides.css` and `scripts/build-guides.mts`: the page arrives with its tabs shown and its first
+region open (the other regions are hidden by CSS until the script takes over, and a `<noscript>` rule shows them all
+with scripts off); each sponsor logo's width is read from its own viewBox and written on its `<img>`; the stacks
+name Inter's stand-ins after Inter; the figures are set at one width per digit, in columns as wide as the widest.
+`scripts/guides-day.mts` leaves both out of a guide's hash, so no guide is re-dated by them.
+`content-visibility:auto` on the index's sections was tried for its 970 ms of layout and dropped: it saved nothing
+measurable.
+
+**Not fixed.** At 768px, on a machine without Inter, each city's row of business links wraps to three lines in the
+stand-in and two in Inter, and the cities at the foot of the first screen move (0.014). A stand-in matches a font's
+average width, not every word's. The ways out are to preload Inter on the index or to set the guides in the device's
+own sans, as they already are on Apple devices; neither is done.
+
+**The guards.** `test:site-links` step 8: the index at 375 and 1280, in English and Chinese, as it loads and with its
+logos 500 ms late, in a browser without the site's fonts. `test:seo`: the tabs aren't hidden before the script, the
+`<noscript>` rule is in the page, every sponsor logo says its width and height, and the guides' stacks name Inter's
+stand-ins.
+
+**Rules.**
+- A page is measured at each width it is designed for and on a slow connection. What is below the first screen on a
+  phone is on it on a desktop, and a file that arrives at once on a fast line arrives after the first paint on a slow
+  one.
+- What a script will show is in the page as it arrives, in the state the script will leave it; the script adds
+  behaviour, not boxes.
+- Every `<img>` says its width and its height.
+
+## 2026-12-10: faint text and wrong names: five pages under 100 for accessibility
+
+**What happened.** Lighthouse's accessibility score: /more.html 90, /help/ 94, the guides 96 and 97, the news pages
+96, and one item on every page of the site.
+
+**Why.** Each page had a "muted" grey chosen by eye: 3.1:1 on the guides, 3.2:1 in the Help Center, 2.4:1 on the news
+pages, where 4.5:1 is the least a small line of text needs. /more.html dimmed a step not yet reached by fading its
+whole row to 55%. Three buttons had a name that left out the words on them (the language button on every page, the
+demo's play button, the Help Center's menu). Two structures said one thing and held another: a `<dl>` with
+`<small>` and `<button>` among its terms, and a tab list that, on a narrow screen, held its own panel.
+
+**The fix.** The greys: `--muted` #6B6660 on the guides, `--ink3` at 58% in the Help Center, `--muted` #656D7C on the
+news pages and as the language button's fallback, and five colours on /more.html. A step not yet reached is quieter
+by its colour. Each button's name starts with what it shows. The cost list's notes and button are `<dd>`s, drawn as
+before. On a narrow screen the agencies are a group of disclosures (`aria-expanded`), side by side they are tabs.
+All five pages now score 100.
+
+**The guard.** `test:seo` computes each grey's contrast on its backgrounds and fails under 4.5; checks the step rule
+has no `opacity`; that each `<dl>` row holds only `<dt>` and `<dd>`; that the agencies' roles follow the layout; and
+that each of the three names starts with its button's words.
+
+**Rules.**
+- A text colour is chosen with its contrast worked out on every background it sits on, and the number is written
+  beside the token. Below 4.5:1 it is decoration, not text.
+- A state is shown by colour, weight or a mark, never by fading text.
+- A control's accessible name starts with the words on it. A list, a table or a tab set holds only what its kind
+  may hold, in every layout the page takes.
+
+## 2026-12-11: ten screens Odelia couldn't take anyone to
+
+**What happened.** "Where are my leads", "turn off auto-renew", "what does headquarters see" and "點樣取消自動續費"
+found no place in the app (src/appPlaces.ts), so each went to the model, which could only name a place near it. Leads,
+Ideas, the Partners page and seven Settings sections (headquarters sharing, partner sharing, skills, contract and
+renewal, modules, filings past the plan, SCIM) had been added since the places were written. Words like 潜在客户 and 模块
+also failed once typed in Traditional characters, because plainZh only knows the characters it was given.
+
+**Why.** The places were a list written once, by hand, and the test checked only that each place pointed at a screen
+that exists, never the other way round. Nothing asked for each place in Cantonese or in Traditional characters.
+
+**The fix.** A place for each of the ten. Each place now carries how someone asks for it in English, Mandarin and
+Cantonese (`say`, required by its type), and the character table reads back every character the places match on.
+
+**The guard.** `test:agent` reads the pages from src/ctx.ts, their tabs from src/route.ts and the sections Settings
+shows, and fails when one has no place (the team's own queue is the one named exception). Every place is asked for six
+ways (English, Mandarin, Cantonese, and the Mandarin and Cantonese in Taiwan's and Hong Kong's characters through the
+dictionary the 繁 button uses) and must land on itself, and every Chinese character the places match on must read
+back from both Traditional forms.
+
+**Rules.**
+- A list that describes the app is checked against the app, in both directions: what it names exists, and what exists
+  is named.
+- A screen ships with its place: the words people use for it in English, Mandarin and Cantonese.
+## 2026-12-10: 37 KB of font rules ahead of the first screen on every Chinese page
+
+**What happened.** After the Chinese pages stopped downloading fonts, /zh on a phone was still behind the English
+landing: first paint 2.1 to 2.6 s against 1.7 s, 79 to 82 against 96.
+
+**Why.** The page still waited for `fonts-zh.css` before drawing: 496 `@font-face` rules, 760 KB to read, 37 KB on
+the wire at Vercel's compression. On a device that has a Chinese font, which is nearly every device that reads
+Chinese, all of it describes files that are never fetched.
+
+**The fix.** `scripts/fonts.mjs` writes two sheets. `fonts-zh.css`, the one a Chinese page waits for, is 5 KB: one
+face per weight that names the device's own fonts and has no file, the serif's stand-in, the headline's font and the
+rule for Traditional pages. `fonts-zh-web.css` is the 496 downloadable slices. `site/hant.js` asks for each of the
+five faces by name (`document.fonts.load`); a face with nothing behind it fails, and only then is the slices' sheet
+added, before the small one, so the device's faces and the headline font stay the family's last and are the ones
+drawn. Measured in a browser: with the fonts on the device, no second sheet and 3 font files; with none (the fonts
+hidden, as on CI), the second sheet and 34 files; layout shift 0.0000 both ways, also with every font 600 ms late.
+Locally on a phone /zh 91 to 93, level with the English page (94). The app, which waits for nothing on its first
+screen, links both sheets.
+
+Tried first, and what it showed: a later face of a family is drawn in place of an earlier one for the same
+character, but the browser still fetched the earlier one's file. So the slices keep their own device names too, and
+the second sheet stays off the page until it is needed.
+
+**The guard.** `test:seo`: the sheet a Chinese page waits for is under 8 KB, five device faces and one file (the
+headline's); `hant.js` adds the slices only on a failed face and before the small sheet; no page links the slices
+itself but the app, which links them first. `test:site-links` step 8b measures /zh and /zh-hant with the device's
+fonts hidden, where the second sheet is fetched.
+
+**Rules.**
+- A stylesheet a page waits for holds what the first screen needs on the common device. What only an uncommon
+  device needs is found out by asking (here, whether a face loads) and fetched then.
+- Before building on how a browser picks between two faces, try it in the browser: which is drawn, and which is
+  fetched, are two questions.
+
+## 2026-12-10: a 100 ms limit timed by the clock, and a script changed without its property
+
+**What happened.** The push of the two font sheets failed `test:lessons` twice. First on "script: 繁 reaches every
+word on screen": `site/hant.js` now listens for the small sheet's load, and the property runs it on a stub page
+(`scripts/hant-dom.mjs`) whose elements have no `addEventListener`, so the script threw. Then, with that fixed, on
+"services: a long line is read from its first 2,000 characters, in a tenth of the property's second": 116 ms while
+three other suites ran on a 2-CPU machine, 30 ms alone. The same kind of check had failed on Dec 9 and Dec 10.
+
+**Why.** The first: `test:seo`, `test:site-links`, `test:locale` and `test:minify` were run on the change, and
+`test:lessons`, which is the one suite that runs `hant.js` outside a browser, was not. The second: the property
+timed one call by the clock, and the clock counts the time other programs held the processor.
+
+**The fix.** `hant.js` calls `addEventListener` only where the element has it, and otherwise adds the slices at
+once. The two 100 ms properties use `cost()` (`scripts/lessons-properties.ts`): the least of three runs, by the
+processor time this process used (`process.cpuUsage`). A reader that takes a second on a long line still fails, on
+any machine.
+
+**The guard.** `test:lessons` under load: all three time zones held with twice as many busy loops as CPUs running
+beside them, where the clock had failed.
+
+**Rules.**
+- A script under `site/` that a property runs outside a browser (grep its file name in `scripts/`) is run through
+  `npm run test:lessons` before it is pushed, and uses nothing of a page without checking it is there.
+- A limit in milliseconds is measured by the processor time the process used, least of three, never by one reading
+  of the clock. Limits of a second or more may stay on the clock.
+
+## 2026-12-11: "How Placetta's AI works" moved 44px on a 412px phone (0.036)
+
+**What happened.** After three batches every measured page held still but one: `/ai.html` on a phone, 0.036 in three
+live runs of three. Its title took two lines when first drawn and one when Newsreader arrived, and the page moved up
+a line.
+
+**Why.** Two things. The legal and trust pages (Trust, AI, Privacy, Terms, Authorization) were written by a loop in
+`scripts/seo/build.mjs` that left out the serif's preload the other info pages have, though the note above the
+preload said "and on the info pages". And a stand-in is as wide as Newsreader on average, not word for word: at
+40px it set these titles 1.8% to 4.5% wider, and this one is 371px in Newsreader in a 380px column.
+
+**The fix.** The loop passes `SERIF_PRELOAD` like the others. Measured on a phone: 0.036 in three live runs before,
+0.000 in three local runs after; the page's score 100 to 98, since the font now arrives before the first paint and
+counts toward it.
+
+Tried first and dropped: a smaller title on phones (38px) only moved the widths where a title flips, from 412 and
+414px to 384 to 393px on this page, and added one on Stats.
+
+**The guard.** `test:seo` "the N pages that set their title in the serif preload it" (every page that links
+`legal.css`).
+
+**Rules.**
+- When a remedy is applied "to the info pages", list the pages from the files (here: every page that links
+  `legal.css`) and check each; pages built by another loop are the ones missed.
+- Changing a size doesn't cure a title that fits by 2%: it moves the width where it flips. Measure every page at
+  every common phone width (360 to 430) before and after.

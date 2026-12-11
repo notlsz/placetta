@@ -7,10 +7,13 @@
 import { eitherScript, simp, simpPlace } from "../zhFold";
 import { seatsSaid } from "./seats";
 import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
-import { BAR_NOT_PLACE, CANDY_STORES, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
+import { BAR_NOT_PLACE, BAR_NO_DRINK, BURGER_WORDS, CANDY_STORES, SANDWICH, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
-import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
+import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, deviceTrade, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
+import { SERVES, servedOut, tradeFirst } from "../forms/served";
+import { firmTwin } from "../forms/twins";
+import { animalBusiness } from "../forms/animals";
 import { anyCountry, cityAlias, cityAliasAt, cityAliasIn, cityWhole, cityZh, countryInOtherWords, countryNamed, countryZhNames, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
@@ -120,13 +123,13 @@ export function abroadIn(t: string): (typeof ABROAD)[number] | null {
 // a counter called a bar for what it serves or does (a juice, taco or blowout bar) is no drinking place on a form, nor a
 // bar exam or a bar stool (src/forms/registry.ts). A plural "bars" is read with POURS, which leaves out gold, pull-up and
 // granola bars (GOODS_BAR): until 2026-12-10 "Gold bars" and "Lemon bars" were a drinking place on the forms
-const BAR_WORDS = new RegExp(String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbar\b(?!\s+(?:${BAR_NOT_PLACE}))|\bpubs?\b|\btaverns?\b|酒吧`, "i");
+const BAR_WORDS = new RegExp(String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR})\s)\bbar\b(?!\s+(?:${BAR_NOT_PLACE}|${BAR_NO_DRINK}))|\bpubs?\b|\btaverns?\b|酒吧`, "i");
 /** And the drinking places the plan's own food test reads (POURS, src/forms/registry.ts): a saloon, a taproom, a biergarten. */
 export const DRINKS = new RegExp(`${BAR_WORDS.source}|${POURS.source}`, "i");
 /** What a place that serves meals says it serves (the form prefill's restaurant reads it too, src/plan/prefill.ts): until
  *  Dec 9 a pizza, taco, ramen or sandwich "shop" was a retail store here, and a pizzeria, taqueria, steakhouse or grill
  *  named no kind at all. */
-const MEAL_WORDS = /restaurant|hot ?pot|noodle|dumpling|bbq|barbecue|kitchen|pizza|pizzeria|\btacos?\b|taqueria|sushi|ramen|\bpho\b|banh mi|sandwich|\bdeli\b|burger|\bgrill\b|\bbar (?:and|&) grille\b|steakhouse|gastropub|\bdiner\b|bistro|trattoria|osteria|izakaya|eatery|cafeteria|canteen|catering|\bpoke\b|\bacai\b|kebab|shawarma|falafel|\bgyros?\b|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (shop|joint|spot|stop|bar|place|house)\b|(fried|hot|rotisserie) chicken|chicken (wings?|shop|joint|spot|place|restaurant|house)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|tamales?|\barepas?\b|\boysters?\b|dim sum|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|biryani|tandoori|\bsoups?\b|(?:juice|smoothie)s? (?:bars?|shops?|stands?|places?|spots?|cafes?|kiosks?|trucks?|carts?)\b|food hall|餐厅|火锅|面馆|饭店|饺子|烧烤|餐馆|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|寿司|拉面|烤鸭|烧腊|料理|小吃|菜馆|饭馆|酒楼|快餐|食堂|串串|麻辣烫|卤味|粥|酒家|茶楼|排档|[云雲]吞|馄饨|车仔面|盐酥鸡|饭堂|烧味|便当|[凉涼]皮|煎饼|牛杂|鸡排|烤肉|点心|包子|面店|面铺|面档/i;
+const MEAL_WORDS = new RegExp(String.raw`restaurant|hot ?pot|noodle|dumpling|bbq|barbecue|kitchen(?!er|ware)|pizza(?!zz)|pizzeria|\btacos?\b|taqueria|\bsushi(?!l)|\bramen|\bpho\b|banh mi|${SANDWICH}|\bdeli\b|${BURGER_WORDS}|\bgrill\b|\bbar (?:and|&) grille\b|steakhouse|gastropub|\bdiner\b|bistro|trattoria|osteria|izakaya|eatery|cafeteria|canteen|catering|\bpoke\b|\bacai\b|kebab|shawarma|falafel|\bgyros?\b|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (shop|joint|spot|stop|bar|place|house)\b|(fried|hot|rotisserie) chicken|chicken (wings?|shop|joint|spot|place|restaurant|house)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|tamales?|\barepas?\b|\boysters?\b|dim sum|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|biryani|tandoori|\bsoups?\b|(?:juice|smoothie)s? (?:bars?|shops?|stands?|places?|spots?|cafes?|kiosks?|trucks?|carts?)\b|food hall|餐厅|火锅|面馆|饭店|饺子|烧烤|餐馆|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|寿司|拉面|烤鸭|烧腊|料理|小吃|菜馆|饭馆|酒楼|快餐|食堂|串串|麻辣烫|卤味|粥|酒家|茶楼|排档|[云雲]吞|馄饨|车仔面|盐酥鸡|饭堂|烧味|便当|[凉涼]皮|煎饼|牛杂|鸡排|烤肉|点心|包子|面店|面铺|面档`, "i");
 /** And the meals and eating places the plan's own food test reads (EATS, src/forms/registry.ts): a burrito shop, a crab shack, a taproom. */
 export const MEALS = new RegExp(`${MEAL_WORDS.source}|${EATS.source}`, "i");
 /** The kinds of business the chips stand for, from the words people use for them. */
@@ -500,8 +503,20 @@ const CJK = /[㐀-鿿]/;
 /** Words that name a place of business, for kinds the chips don't cover ("nail salon", "pet grooming", "药店"). */
 const BUSINESS = /\b(shop|store|salon|spa|studio|restaurant|bar|pub|lounge|cafe|bistro|diner|deli|eatery|kitchen|bakery|market|mart|grocery|pharmacy|clinic|gym|fitness|daycare|laundromat|laundry|car ?wash|barber(shop)?|grooming|boutique|outlet|truck|stand|kiosk|cart|warehouse|franchise|tea house|teahouse|massage|nails?|beauty|tattoo|hotel|motel|dispensary|liquor|winery|brewery|distillery|factory|showroom|gallery|school|academy|tutoring|office|agency|business|company|brand|location|branch)s?\b|\bcafés?(?![a-z0-9_])|[店馆铺厅坊院所室吧摊行厂园屋]$/i;
 /** The same in the other languages Placetta speaks, read with accents off: a tienda, a loja, a magasin, a negozio, a
- *  Laden, a winkel, a toko, a tiệm, a kedai, a duka ("Tienda de ropa en Buenos Aires", "Salón de belleza en El Paso"). */
-const OTHER_BUSINESS = /\b(tienda|loja|magasin|negozio|laden|geschaft|winkel|butik|kauppa|liike|toko|tiem|cua hang|kedai|warung|tindahan|dukkan|magaza|duka|salon|salao|peluqueria|barberia|cabeleireir[oa]|coiffeur|coiffure|parrucchier[ea]|friseur|kapsalon|taller|oficina|atelier|clinica|clinique|farmacia|pharmacie|apotheke|escuela|escola|ecole|scuola|academia|academie|estudio|agencia|agence|empresa|entreprise|negocio|mercado|marche|supermercado|lavanderia|gimnasio|ginasio|palestra|hotel|pousada|hostal|pension|bodega)s?\b/i;
+ *  Laden, a winkel, a toko, a tiệm, a kedai, a duka ("Tienda de ropa en Buenos Aires", "Salón de belleza en El Paso"),
+ *  and a Spanish shop named for its goods (a ferretería, joyería, zapatería, florería, papelería, mueblería, llantera:
+ *  until 2026-12-10 "Ferretería García" started no account). */
+const OTHER_BUSINESS = /\b(tienda|loja|magasin|negozio|laden|geschaft|winkel|butik|kauppa|liike|toko|tiem|cua hang|kedai|warung|tindahan|dukkan|magaza|duka|salon|salao|peluqueria|barberia|cabeleireir[oa]|coiffeur|coiffure|parrucchier[ea]|friseur|kapsalon|taller|oficina|atelier|clinica|clinique|farmacia|pharmacie|apotheke|escuela|escola|ecole|scuola|academia|academie|estudio|agencia|agence|empresa|entreprise|negocio|mercado|marche|supermercado|lavanderia|gimnasio|ginasio|palestra|hotel|pousada|hostal|pension|bodega|joyeria|ferreteria|zapateria|floreria|floristeria|papeleria|muebleria|tintoreria|llantera|refaccionaria|vidrieria|tapiceria)s?\b/i;
+/** A Spanish firm named for its service before a name of its own, read with accents off at the start of the line:
+ *  "Abogados García", "Contadores López", "Limpieza Hernández", "Transportes Ruiz". Until 2026-12-10 none started an
+ *  account, where "Law firm", "Accounting firm", "Cleaning company" and "Trucking company" each start one. A word that
+ *  is first an activity needs a name after it, as "Cleaning" alone starts nothing; public transport and water meters
+ *  (contadores de agua) are none. */
+const FIRST_ES = /^(?:bufetes?|despachos? (?:de abogados|juridicos?|contables?)|servicios? de (?:limpieza|contabilidad|jardineria))\b|^(?:abogad[oa]s?|contador(?:es|as)(?! de (?:agua|luz|gas|electricidad))|contabilidad|limpieza(?! (?:dental|facial|de cutis|de dientes))|jardineria|transportes(?! publicos)|fletes)\s+\S/i;
+/** And one named for its licensed trade first ("Seguros García", "Calefacción y Aire López Hermanos", "Servicios de
+ *  Impuestos López Hermanos"), which the trade's own words read at the start of the line (src/forms/trades.ts, ABROAD),
+ *  where the trades of a longer line are read on its last words only. */
+const TRADE_FIRST_ES = /^(?:electricidad|construcciones|remodelaciones|pintores|techos|techados|cercas|concretos?|soldaduras?|carpinteria|aire acondicionado|calefaccion y aire|aire y calefaccion|servicios? de|agencias? de seguros|seguros|viajes|prestamos|hipotecas|gruas|opticas?|impuestos)\b/i;
 /** More words for a business, read at the end of what a first line names (bug hunt 2026-12-10: until then 630 of 1,212
  *  English first lines for 202 kinds of business started no account, "Law firm in Houston, TX", "Gas station in
  *  Brooklyn, NY", "Florist in Los Angeles, CA", "General contractor", "Funeral home", "Bed and breakfast"; and in Chinese
@@ -514,14 +529,29 @@ const MORE_HEAD = "firms?|golf|stables?|practices?|services?|cent(?:er|re)s?|con
   // planning", "Pressure washing", "Graphic design", "Software development", "Candle making", "Property management",
   // "Dog training"
   + "|bartending|planning|washing|mowing|plowing|trimming|pruning|removal|staging|painting|training|instruction|lessons?|prep|prepping|chefs?|writing|design"
-  + "|development|making|building|remediation|restoration|abatement|mitigation|preparation|management|marketing|consulting|boarding|reselling";
+  + "|development|making|building|remediation|restoration|abatement|mitigation|preparation|management|marketing|consulting|boarding|reselling"
+  // and a profession whose practice is a firm of one, named with the word that says which, as a photographer or a
+  // therapist is: "Math tutor", "Spanish translator", "Medical interpreter", "Dog groomer", "Tax accountant",
+  // "Immigration lawyer" (until 2026-12-10 each started none, though "Tutoring", "Translation services" and "Law firm"
+  // did). Alone ("Lawyer", "Tutor") each is a job, as "Photographer" is
+  + "|tutors?|translators?|interpreters?|groomers?|accountants?|lawyers?|attorneys?"
+  // and a firm named for what it does after a name of its own: "Smith Hardware", "Bay Area Events", "Lone Star
+  // Trucking", "Garcia Law Group" (until 2026-12-10 each started none; a firm named for a licensed trade, "Smith
+  // Electric" or "Lone Star Dental", is read by its trade: src/forms/tradeData.ts named)
+  + "|hardware|events|jewel(?:l)?ers|trucking|logistics|freight|tires|yoga|dance|martial arts|karate|taekwondo|law group|law offices?"
+  + "|accounting|signs|glass|cabinets|garage doors"
+  // (and "Smith Law", "Smith CPA", "Smith Pilates", "Smith Courier", "Smith Limo", "Smith Tours", "Smith Apparel",
+  // "Smith Lumber", "Smith Feed & Supply": until 2026-12-10 each started none, though "Law firm", "CPA firm", "Pilates
+  // studio", "Courier service" and "Lumber yard" did)
+  + "|law|cpas?|crossfit|pilates|barre|couriers?|limos?|limousines?|taxis?|cabs|transport(?:ation)?|tours|apparel"
+  + "|appliances?|lumber|feed (?:&|and) (?:supply|seed|tack)";
 const MORE_ONE = "florists?|tailors?|seamstress(?:es)?|locksmiths?|handym[ae]n|inns?|hostels?|guest ?houses?|bed and breakfasts?|b ?& ?b|airbnbs?|kennels?|catter(?:y|ies)|nurser(?:y|ies)|farms?|ranch(?:es)?|vineyards?|orchards?|arcades?|cemeter(?:y|ies)|cremator(?:y|ies|iums?)|nonprofits?|non-profits?|alterations|notar(?:y|ies)|dealerships?|brokerages?|bootcamps?|dojos?|taprooms?|brewpubs?|cider(?:y|ies)|mead(?:ery|eries)|(?:escape|rage|tasting|karaoke|party|banquet) rooms?|(?:funeral|nursing|group|care|retirement|boarding|rest) homes?|(?:food|blood|milk|diaper|clothing|seed) banks?"
   // and alone, or with the one word that says which: "Dog walking", "Pet sitting", "Bookkeeping", "Tailoring", "IT
   // support", "Pest control", "Electrical work", "Makeup artist", "Vending machines", "Airbnb hosting" (until
   // 2026-12-10 each started none)
   + "|(?:dog|pet) walk(?:ing|ers?)|(?:pet|house|cat|dog|baby|plant) ?sitt(?:ing|ers?)|babysitt(?:ing|ers?)|nann(?:ying|ies)|bookkeep(?:ing|ers?)|copywrit(?:ing|ers?)"
   + "|ghostwrit(?:ing|ers?)|videography|photography|tailoring|embroidery|upholstery|woodworking|metalworking|locksmithing|beekeeping|farming|drop ?shipping"
-  + "|drywall|fencing|landscaping|catering|(?:it|i\\.t\\.|tech|computer|network) support|virtual assistants?|(?:pest|termite|mosquito|rodent|weed|wildlife|erosion"
+  + "|drywall|fencing|landscaping|lawn care|lawn (?:&|and) landscap(?:e|ing)|tree care|janitorial|catering|(?:it|i\\.t\\.|tech|computer|network) support|virtual assistants?|(?:pest|termite|mosquito|rodent|weed|wildlife|erosion"
   + "|odor|bed ?bug|insect) control|(?:electrical|concrete|masonry|tile|stone|metal|iron|sheet metal|body|plaster|stucco|foundation|demolition|excavation"
   + "|carpentry|framing|trim|duct|welding) work|(?:makeup|make-up|nail|hair|lash|brow|henna|balloon) artist(?:s|ry)?|vending (?:machines?|routes?)|cottage foods?"
   + "|(?:airbnb|vrbo|short[- ]term rental) host(?:s|ing)?|djs?";
@@ -537,7 +567,7 @@ const LEGAL_FORM = /(?:^|\s)(?!(?:a|an|the|my|our|your|his|her|their|this|that|s
 const LEGAL_PC = /(?:^|\s)(?:law|legal|dental|dentistry|medical|medicine|accounting|cpas?|engineering|architects?|architecture|psychology|counseling|therapy|chiropractic|orthodontics|pediatrics|dermatology|surgery|podiatry|optometry|veterinary|associates|partners|group|offices?)\s+p\.?c\.?$/i;
 /** What those words name that is no business of one's own: "Customer service in Houston, TX", "Church service", "City
  *  center", "Police station", "State park", "Vacant lot", "Book club", "Choir practice", "Vacuum cleaner". */
-const NOT_A_BUSINESS = /\b(?:(?:customer|church|room|public|military|civil|secret|memorial|worship|religious|national|jury|community) service|(?:city|town|downtown|civic|visitor) cent(?:er|re)|(?:police|fire|train|bus|subway|metro|polling|ranger|space) station|(?:national|state|city|county|public) park|(?:vacant|empty) lot|(?:book|fan) club|(?:price|mountain|age) range|(?:back|dark) alley|(?:choir|band|team|soccer|football|basketball|baseball|hockey|tennis) practice|(?:vacuum|glass|oven|toilet|all[- ]purpose) cleaners?|family planning|(?:hand|brain|money|white|green) ?washing|(?:weight|strength|potty|toilet|sleep|crate|leash|military|basic|job|cross|interval|circuit|brain|memory|endurance|sensitivity|diversity) training|(?:life|history|valuable|hard|important) lessons?|(?:executive|head|sous|line|celebrity|master) chefs?|(?:creative|hand|cursive|letter) writing|(?:business|child|personal|professional|economic|community|workforce|leadership|career|self) development|(?:decision|money|merry|love|policy|rule|law|peace|trouble|noise) making|(?:team|muscle|body|community|nation|world|relationship|brand|character|confidence|skill|bridge|consensus|coalition|capacity) building|(?:time|anger|stress|weight|self|pain|classroom|change) management|(?:snow|skate|body) ?boarding|(?:disaster|emergency|hurricane) preparation)$/i;
+const NOT_A_BUSINESS = /\b(?:(?:upcoming|local|free|fun|weekend|current|future|past|recent|nearby) events|(?:warning|street|road|stop|exit|zodiac|vital) signs|(?:broken|wine|drinking|magnifying|looking|sea|beach) glass|(?:flat|spare|bald) tires|(?:school|prom|first|slow|wedding) dance|(?:free|chair) yoga|(?:customer|church|room|public|military|civil|secret|memorial|worship|religious|national|jury|community) service|(?:city|town|downtown|civic|visitor) cent(?:er|re)|(?:police|fire|train|bus|subway|metro|polling|ranger|space) station|(?:national|state|city|county|public) park|(?:vacant|empty) lot|(?:book|fan) club|(?:price|mountain|age) range|(?:back|dark) alley|(?:choir|band|team|soccer|football|basketball|baseball|hockey|tennis) practice|(?:vacuum|glass|oven|toilet|all[- ]purpose) cleaners?|family planning|(?:hand|brain|money|white|green) ?washing|(?:weight|strength|potty|toilet|sleep|crate|leash|military|basic|job|cross|interval|circuit|brain|memory|endurance|sensitivity|diversity) training|(?:life|history|valuable|hard|important) lessons?|(?:executive|head|sous|line|celebrity|master) chefs?|(?:staff|senior|junior|chief|associate|assistant|district|city|county|state|general|managing|in-house|corporate|government|court-appointed|head|lead|peer) (?:accountants?|cpas?|lawyers?|attorneys?|tutors?|interpreters?|translators?|groomers?)|(?:martial|case|common|natural|murphy'?s|moore'?s|newton'?s|sod'?s|parkinson'?s|sharia|canon|in|by) law|(?:public|mass) transport(?:ation)?|(?:factory|campus|college|world|concert|band|virtual|open house) tours|(?:creative|hand|cursive|letter) writing|(?:business|child|personal|professional|economic|community|workforce|leadership|career|self) development|(?:decision|money|merry|love|policy|rule|law|peace|trouble|noise) making|(?:team|muscle|body|community|nation|world|relationship|brand|character|confidence|skill|bridge|consensus|coalition|capacity) building|(?:time|anger|stress|weight|self|pain|classroom|change) management|(?:snow|skate|body) ?boarding|(?:disaster|emergency|hurricane) preparation)$/i;
 /** The same in Chinese, after the name in simplified characters (with the traditional ones the fold leaves): a 公司, a
  *  集团, a 中心 (with what it is before it, and not 市中心), a 机构, a 旅行社, a 健身房, a 画廊, a 驾校, a 补习班, a 餐车,
  *  a 酒庄, a 农场, a 停车场, a 加油站, a 中介, a 代理 (with what it sells before it), a 民宿. */
@@ -546,6 +576,9 @@ const ZH_MORE_BUSINESS = /(?:公司|集[团團]|[^市城镇\s]中心|机[构構]
  *  Houston, TX", "Car repair near me", "I work at a law firm in Houston, TX" (until 2026-12-10 the first started an
  *  account named "Looking for a coffee shop"). */
 const SEEKING = /^(?:(?:i'?m|i am|we'?re|we are)\s+)?(?:looking for|searching for|search for|find(?:ing)? me|where (?:is|are|can i find))\b|\bnear me\b|^(?:i|we)\s+(?:work|worked|am working)\s+(?:at|for)\b|^我?(?:在找|找一?[家个間间]|想找)|附近(?:的|有)/i;
+/** And one asking for one, with "a" in lower case: "Find an immigration lawyer", "Hire a plumber" (until 2026-12-10 the
+ *  second started a contractor's account). A name that starts so writes its "A" as a name does ("Hire A Pro"). */
+const ASKING_FOR = /^(?:[Ff]ind|[Hh]ire|[Rr]ecommend)(?: me)? (?:a|an|the|some|good)\s/;
 /** The words that end what a line names, where the word for a business stands: the last four, or the last run of
  *  Chinese. A trade named before an address or a place no list holds names no business ("Chiropractor at 12 Elm St
  *  Jaipur", 药店 安大略): read whole, each would be named for the address. */
@@ -593,10 +626,33 @@ function tidy(text: string): string | null {
   return t.replace(/[\s?!.。！？~]+$/u, "").replace(LEAD, "").trim() || null;
 }
 
+/** Whether words name a business: a word for a place of business, a trade, a kind of firm, a legal form ("Florist",
+ *  "Law firm", "Acme LLC", "Autowerkstatt", 加油站). */
+// (and a liquor store named for what it sells after a name of its own, which the chips read only on the line without
+// its place: until 2026-12-10 "Smith Wine & Spirits in Houston, TX" and "Smith Beer & Wine" started none)
+const LIQUOR_STORE = new RegExp(LIQUOR_STORES, "i");
+// (and a firm named for its trade before a name of its own, in French or Portuguese: "Électricité Dupont", firmTwin)
+const namesBusiness = (what: string): boolean => !!what && (!!firmTwin(what) || !(!BUSINESS.test(simp(what)) && !LIQUOR_STORE.test(what) && !OTHER_BUSINESS.test(unaccent(what)) && !FIRST_ES.test(unaccent(what).trim()) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !(TRADE_FIRST_ES.test(unaccent(what).trim()) && tradesOf(what).length > 0) && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !deviceTrade(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo")));
+/** The clients a service firm's line names beside its service: before it ("Funeral home" in "Funeral home podcast") or
+ *  after "for" ("breweries" in "Trade association for breweries"); none when it names none. A firm that serves a
+ *  business is a business too: until 2026-12-10, once the trades read past the clients (servedOut), "Funeral home
+ *  podcast", "Nursing home newsletter" and "Auto repair software" in Chicago started none, while "Restaurant podcast"
+ *  started an account. */
+const clientsNamed = (what: string): string[] => {
+  const service = servedOut(what).trim();
+  if (service === what.trim()) return [];
+  const at = what.toLowerCase().indexOf(service.toLowerCase());
+  if (at < 0) return [];
+  // after the service, they come after "for" and in the plural ("Podcast for cannabis dispensaries")
+  const after = what.slice(at + service.length).replace(new RegExp(String.raw`^\s*${SERVES}\s+`, "i"), "")
+    .replace(/ies\b/gi, "y").replace(/(?<=[a-z]{3}[^s])s\b/gi, "");
+  return [what.slice(0, at), after].map(x => x.trim()).filter(Boolean);
+};
+
 /** The business in a line, in their words when those read as one: everything but the place, the lead-in ("I'm
  *  opening a") and the article. null when what's left doesn't name a business. */
 function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: string } | null, sell: string, said?: string): string | null {
-  if (SEEKING.test(t.trim())) return null;
+  if (SEEKING.test(t.trim()) || ASKING_FOR.test(t.trim())) return null;
   let what = lang === "en" && place ? t.replace(/\s+(in|at|near|around)\s+.*$/i, "") : t;
   // the word for "in" in another language goes with the place: "Panadería en Pasadena, TX" is a "Panadería", not a
   // "Panadería en Pasadena" (until 2026-12-10 the line read no place) or a "Panadería en" (with a city the box suggests)
@@ -649,9 +705,22 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
   // nor did an auto repair shop: "Autowerkstatt in Los Angeles, CA", "Автосервис in Brooklyn, NY", "카센터 in Miami, FL";
   // nor a business that sends money or changes it, in English too: "Money transfer service in Los Angeles, CA", "Casa de
   // cambio in Houston, TX", "Денежные переводы in Brooklyn, NY"; nor a factory: "Fábrica de muebles", "Möbelfabrik", "공장",
-  // "Plastics manufacturer", "Sawmill"; nor a maker of alcohol: "Craft spirits producer", "Microcervecería", "Brauerei")
-  if (!sell && !BUSINESS.test(simp(what)) && !OTHER_BUSINESS.test(unaccent(what)) && !((MORE_BUSINESS.test(what) && !NOT_A_BUSINESS.test(what)) || ((LEGAL_FORM.test(what) || LEGAL_PC.test(what)) && !NOT_A_BUSINESS.test(what)) || ZH_MORE_BUSINESS.test(simp(what))) && tradesOf(lastWords(what)).length === 0 && !careSalon(what) && !autoShop(what) && !moneyShop(what) && !factorySite(what) && !sectorNeeds(what).manufactures && !alcoholMaker(what).makesAlcohol && !tradesOf(what).some(k => k === "massage" || k === "tattoo")) return null;
-  if (ASKING.test(what) || what.split(" ").length > 6 || what.length > 60) {
+  // "Plastics manufacturer", "Sawmill"; nor a maker of alcohol: "Craft spirits producer", "Microcervecería", "Brauerei";
+  // nor a medical device trade: "Medizinprodukte Großhandel", "의료기기 수입", "Nhập khẩu thiết bị y tế")
+  // (or a business that cares for animals, named as one that cares for people is: until 2026-12-10 "Pet hospital",
+  // "Animal shelter", "Kennel for dogs" and "Taxi for pets" started none, src/forms/animals.ts)
+  // (or a firm whose own words name one before whom it serves: until 2026-12-10 "Tax preparer for small businesses" and
+  // "Electrical contractor that serves homeowners" started none, though "Tax preparer" and "Electrical contractor" did)
+  // (or a trade or a supplier named before its clients in another language: "Proveedor para restaurantes" started an
+  // account while its clients read as its kind, and must still once they don't)
+  const own = servedOut(what).trim();
+  if (!sell && !namesBusiness(what) && !(own !== what && namesBusiness(own)) && !clientsNamed(what).some(namesBusiness) && !animalBusiness(what)
+    && !tradeFirst(what)) return null;
+  // (a firm that says whom it serves takes more words to say it: until 2026-12-10 "Real estate broker that serves
+  // liquor stores" read as a sentence, so as its clients' kind, and took a liquor licence; "... serves food trucks"
+  // started none)
+  const words = what.split(" ").length;
+  if (ASKING.test(what) || words > (words > 6 && clientsNamed(what).length ? 8 : 6) || what.length > 60) {
     // "Can you help with my restaurant in Houston": the kind, in the chips' words, keeping what the long line said that
     // changes the plan (Dec 6: "Restaurant with a bar serving beer, wine and cocktails in Los Angeles" was read as a
     // plain restaurant and lost its liquor licence): a franchise, alcohol, seats outside

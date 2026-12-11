@@ -49,7 +49,7 @@ const OR_EPR = "https://www.oregon.gov/deq/recycling/Documents/RMAProducerObliga
 const CO_EPR = "https://cdphe.colorado.gov/hm/epr-program";
 
 /** Furniture, in the words a brand uses: "Upholstered furniture brand", "Furniture showroom", "dressers", "家具". */
-export const FURNITURE = /\bbunk ?beds?\b|\bcribs?\b|\bfurniture\b|\bsofas?\b|\bcouch(es)?\b|\bsectionals?\b|\brecliners?\b|\bloveseats?\b|\bupholster(y|ed)\b|\bdressers?\b|\barmoires?\b|\bwardrobes?\b|chests? of drawers|\bcase[- ]?goods\b|\bcasegoods\b|\b(coffee|dining|side|end|console) tables?\b|\bnightstands?\b|\bbed ?frames?\b|\bbar ?stools?\b|\bsideboards?\b|\bcredenzas?\b|\bbookcases?\b|家具|沙发|衣柜|斗柜/i;
+export const FURNITURE = /\bbunk ?beds?\b|\bmuebler[ií]as?\b|\bcribs?\b|\bfurniture\b|\bsofas?\b|\bcouch(es)?\b|\bsectionals?\b|\brecliners?\b|\bloveseats?\b|\bupholster(y|ed)\b|\bdressers?\b|\barmoires?\b|\bwardrobes?\b|chests? of drawers|\bcase[- ]?goods\b|\bcasegoods\b|\b(coffee|dining|side|end|console) tables?\b|\bnightstands?\b|\bbed ?frames?\b|\bbar ?stools?\b|\bsideboards?\b|\bcredenzas?\b|\bbookcases?\b|家具|沙发|衣柜|斗柜/i;
 const UPHOLSTERED = /\bupholster(y|ed)\b|\bsofas?\b|\bcouch(es)?\b|\bsectionals?\b|\brecliners?\b|\bloveseats?\b|\barmchairs?\b|沙发|软体/i;
 /** Only wood case goods named, nothing upholstered: a dresser brand doesn't sell upholstered furniture. */
 const CASE_ONLY = /\bdressers?\b|\barmoires?\b|\bwardrobes?\b|chests? of drawers|\bcase[- ]?goods\b|\bcasegoods\b|\bcabinets?\b|\bbookcases?\b|\bdesks?\b|\btables?\b|\bnightstands?\b|\bbed ?frames?\b|\bstools?\b|\bsideboards?\b|\bcredenzas?\b|衣柜|斗柜/i;

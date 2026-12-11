@@ -1,3 +1,4 @@
+import { asPrinted } from "./printable";
 import type { Application } from "../model";
 import { BY_HAND } from "../guard";
 import { formById } from "./registry";
@@ -7,7 +8,7 @@ import { formById } from "./registry";
    It's titled for what it is, "Answers for <agency>'s online application", and laid out as a plain list: no boxes, no
    rules, nothing that could pass for the agency's own form. English, as the agency's site asks. */
 
-const latin = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
+const latin = (s: string) => asPrinted(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
 const printable = (s: string) => latin(s).replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
 
 /** The answers page, as PDF bytes. today: the date it was prepared (YYYY-MM-DD). */
