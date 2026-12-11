@@ -19,7 +19,7 @@ import { B } from "../src/bi.ts";
 import { ANSWERS } from "./guides-answers.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, websiteLd } from "./seo/config.mjs";
-import { hantAlternates, hantPath } from "./hant.mjs";
+import { hantAlternates, hantData, hantPath } from "./hant.mjs";
 
 // The day the pages are written for. `npm run guides` uses today, and that is the run to commit (it re-dates the pages
 // that changed in scripts/guides-dates.json). The deploy and CI build the pages too (site/guides isn't committed), and
@@ -220,8 +220,12 @@ const SPONSORS: { name: string; url: string | null; logo?: string }[] = [
 ];
 const LOGOS = SPONSORS.flatMap(sp => ["svg", "png"].flatMap(ext => { try { return [{ name: sp.name, file: `${slug(sp.name)}.${ext}`, bytes: readFileSync(`scripts/sponsors/${slug(sp.name)}.${ext}`) }]; } catch { return []; } }));
 const sponsorLogo = (s: (typeof SPONSORS)[number]) => { const x = LOGOS.find(y => y.name === s.name); return x ? `/guides/sponsors/${x.file}` : undefined; };
+/* A logo's width at the 20px it is drawn tall, from its own viewBox, written on its <img>: with the height alone the
+   strip was one line until the logos arrived and two after, on a phone on a slow connection, and the page under it
+   moved (layout shift 0.006, 2026-12-10). */
+const sponsorWidth = (s: (typeof SPONSORS)[number]) => { const x = LOGOS.find(y => y.name === s.name), m = x && /\.svg$/.test(x.file) ? /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(x.bytes.toString("utf8")) : null; return m ? Math.round(20 * +m[1] / +m[2]) : undefined; };
 const sponsors = (l: L) => `<aside class="sponsors" aria-label="${l === "zh" ? "赞助方" : "Sponsors"}"><span>${l === "zh" ? "赞助方" : "Sponsored by"}</span>${SPONSORS.map(sp => {
-  const logo = sp.logo ?? sponsorLogo(sp), inner = logo ? `<img src="${logo}" alt="${esc(sp.name)}" height="20">` : `<b>${esc(sp.name)}</b>`;
+  const logo = sp.logo ?? sponsorLogo(sp), w = sp.logo ? undefined : sponsorWidth(sp), inner = logo ? `<img src="${logo}" alt="${esc(sp.name)}"${w ? ` width="${w}"` : ""} height="20">` : `<b>${esc(sp.name)}</b>`;
   return sp.url ? `<a href="${sp.url}" rel="sponsored noopener" target="_blank" data-track="sponsor_${slug(sp.name)}">${inner}</a>` : `<span class="sp">${inner}</span>`;
 }).join("")}</aside>`;
 
@@ -930,7 +934,7 @@ ${sourcing(l)}
 <form class="find" role="search"><label class="sr" for="q">${l === "zh" ? "搜索城市、表格或问题" : "Search cities, forms or questions"}</label><input id="q" type="search" autocomplete="off" placeholder="${l === "zh" ? "搜索城市、表格或问题，例如 上海 或 SS-4" : "Search a city, form or question, e.g. Dubai or SS-4"}"><p class="count" id="count" aria-live="polite"></p></form>
 <dl class="stats"><div><dt>${l === "zh" ? "城市" : "Cities"}</dt><dd>${placesUsed.length}</dd></div><div><dt>${l === "zh" ? "指南" : "Guides"}</dt><dd>${nGuides}</dd></div><div><dt>${l === "zh" ? "官方表格" : "Official forms"}</dt><dd>${FORMS.length}</dd></div><div><dt>${l === "zh" ? "语言" : "Languages"}</dt><dd>2</dd></div></dl>${sponsors(l)}</header>
 <section class="wrap block" id="cities"><h2 class="sec">${l === "zh" ? "品牌正在扩张的城市" : "Where brands are expanding"}</h2>
-<div class="tabs" role="tablist" aria-label="${l === "zh" ? "地区" : "Region"}">${REGIONS.map((r, i) => `<button type="button" role="tab" id="t-${r.id}" aria-controls="r-${r.id}" aria-selected="${i === 0}">${esc(r.name[l])}<span>${placesUsed.filter(p => REGION(p.country) === r.id).length}</span></button>`).join("")}</div>
+<div class="tabs" role="tablist" aria-label="${l === "zh" ? "地区" : "Region"}">${REGIONS.map((r, i) => `<button type="button" role="tab" id="t-${r.id}" aria-controls="r-${r.id}" aria-selected="${i === 0}">${esc(r.name[l])}<span>${placesUsed.filter(p => REGION(p.country) === r.id).length}</span></button>`).join("")}</div><noscript><style>.tabs{display:none!important}.panel~.panel{display:block!important}</style></noscript>
 ${regionPanels}</section>
 <section class="wrap block" id="by-business"><h2 class="sec">${l === "zh" ? "按行业" : "By sector"}</h2>
 ${SECTORS.map(sc => ({ sc, hs: bizHubs.filter(x => x.b.sector === sc.id) })).filter(x => x.hs.length).map(({ sc, hs }) => `<div class="sector" id="sector-${sc.id}"><h3>${esc(sc.name[l])}</h3><ul class="qgrid">${hs.map(x => `<li><a href="${bizPath(x.b, l)}">${esc(x.b.plural[l])}</a></li>`).join("")}</ul></div>`).join("\n")}</section>
@@ -983,15 +987,20 @@ for (const p of placesUsed) {
   const gs = guides.filter(g => g.place === p), table: OfficialForm[] = [];
   const at = (f: OfficialForm) => { let i = table.indexOf(f); if (i < 0) i = table.push(f) - 1; return i; };
   const kinds = Object.fromEntries(gs.map(g => [g.biz.slug, { a: [guideAnswer(g, "en"), guideAnswer(g, "zh")], f: g.forms.map(at), k: agencyNames(g.forms, "en").length, c: planCost(g.forms, "en"), u: [guidePath(g, "en"), guidePath(g, "zh")] }]));
-  writeFileSync(`site/guides/plan/${p.slug}.json`, JSON.stringify({ n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial,
-    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh")]), g: kinds }));
+  const planJson = JSON.stringify({ n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial,
+    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh")]), g: kinds });
+  writeFileSync(`site/guides/plan/${p.slug}.json`, planJson);
+  // the same file for /zh-hant, which converts nothing while it loads (site/hant.js; docs/LESSONS.md, 2026-12-10)
+  writeFileSync(`site/guides/plan/${p.slug}.hant.json`, hantData(planJson));
 }
 // ready plans the landing page offers by name: the first of each pair that exists
 const PLAN_READY: [string, string][] = [["los-angeles", "milk-tea-shop"], ["new-york-city", "restaurant"], ["houston", "hot-pot-restaurant"], ["san-francisco", "tech-office"], ["los-angeles", "furniture-showroom"], ["new-york-city", "nail-salon"], ["houston", "warehouse-3pl"], ["seattle", "coffee-shop"]];
-writeFileSync("site/guides/plan/index.json", JSON.stringify({ d: TODAY,
+const planIndex = JSON.stringify({ d: TODAY,
   cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh]),
   kinds: BUSINESSES.map(b => [b.slug, b.name.en, b.name.zh, b.sector]),
-  ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) }));
+  ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) });
+writeFileSync("site/guides/plan/index.json", planIndex);
+writeFileSync("site/guides/plan/index.hant.json", hantData(planIndex));
 
 const indexed = (g: Guide) => !dupGuide.has(g);
 // dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed
