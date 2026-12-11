@@ -132,14 +132,26 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   specialist by hand, never to the portal (`namesOnPaper` on the rows, logic.ts `nameOnPaper`). Still open: each
   form's mail address, read from its own PDF, so the specialist's paper filing becomes a route Odelia sends herself.
 
+- The Never rule sheet at 390 (2026-12-11): twice the nightly walk could not find the sheet's "Add" button at 390
+  (2026-12-09 in Chinese, 2026-12-11 in English and Chinese), and passed on every re-walk. Pressing Escape before the
+  step gives the same line with no sheet open, so the likeliest reading is that the sheet had closed: on a phone the
+  "Never" field opens a sheet of its own (`.pk-sheet`, src/Picker.tsx), any Escape that no picker takes closes the
+  side sheet (src/ui.tsx `Sheet`), and the walk's picker helper presses Escape when it sees no choice. Not shown: five
+  re-walks (alone, six at a time under load, the browser's processor slowed six and eight times) found a choice every
+  time. The next failure carries its picture and says what was open (the walk's upload, `openLayers`); read those
+  first. One thing seen on the way, harmless so far: on a phone a picker with more than eight choices draws its
+  desktop search field for one render on first open, so its button is taken out and put back and loses focus.
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license. The walk prints the list for its seventeen
   accounts; across the whole library 79 licences of kinds that usually renew carry no rule (2026-12-10: health permits
   in San Francisco, San Mateo, Alameda and San Diego counties and San Antonio; business licences and tax certificates
-  in Las Vegas, Clark County, Henderson, Bellevue, Tampa, Miami, San Diego, Cupertino, Milpitas and Alhambra; the
-  states' alcohol licences), one a run. San José's fire protection system permit is a construction permit for the
+  in Las Vegas, Clark County, Henderson, Tampa, Miami, San Diego, Cupertino, Milpitas and Alhambra; the
+  states' alcohol licences), one a run. Read on 2026-12-11 and found to state no term: Tampa's business tax pages
+  (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Miami's and
+  Henderson's licence pages answer curl with 403: read them with WebFetch. San José's fire protection system permit is a construction permit for the
   build-out, not a licence that renews: off this list. Done: Nevada's state business license (2026-12-10, NRS
-  76.130(1): yearly, by the last day of the anniversary month, or with the annual list); California retail furniture dealer's license
+  76.130(1): yearly, by the last day of the anniversary month, or with the annual list); Bellevue's business licence
+  (2026-12-11: it does not expire, the city's own sentence on `renewsProof`); California retail furniture dealer's license
   (2026-12-03, every two years, `renewsProof` on the form); Los Angeles County's public health permit (2026-12-05:
   "Every year by June 30", the county's own sentence on `renewsProof`, read with WebFetch because the host gives curl
   no connection); Orange County's food facility health permit (2026-12-06: yearly, on the county's payment page, "pay
@@ -268,6 +280,30 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-11, the fixing task (04:48 UTC): "Nightly flow walk failing" was open again: the walk of 00:41 UTC on
+  8303a51fe failed and its comment listed nine stage headings and no failing line. Read from the run's log:
+  `test:qa:sample` had 2 findings (the Never rule sheet's "Add" button not found at 390, English and Chinese; the step
+  that failed once on 2026-12-09), and `test:lessons` was cut off mid-word with no verdict. The second has its cause:
+  the suite called `process.exit()` after printing 107,445 bytes, a pipe holds 65,536, and the walk and GitHub's step
+  log both read through a pipe, so the BROKEN list and the verdict never arrived (it had passed). Fixed:
+  `scripts/exit-when-written.mjs` ends every stage of the walk and the sweep once its output is written; the walk
+  names the stage that stopped, its issue keeps `FIND` lines, and a failed walk uploads `walk.log`, `qa-out/` and
+  `abroad-out/`; a step the QA walk can't find says what was open and what the picker before it did. The first has no
+  cause yet: on main the whole QA walk passes (0 findings, 17 flows, 1,622 screens) and five re-walks of the step under
+  load found nothing; it is under "Open work" with what was tried. docs/LESSONS.md, 2026-12-11, "the nightly walk
+  failed and its issue named no failing line"; 2 properties "walk log:". No watch issue open; CI on main green
+  (bd5757a7a); the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met). 3 of 12
+  schedules late: the heartbeat 10.9 h, the watch 4.3 h, the log export 4.4 h (the watch's two checks ran here).
+  Every suite passed: sectors, agent, lessons (693 properties), home, smart, edges, invariants, jurisdictions,
+  registry, accuracy, leads, abroad 38 of 38, 872 deno tests, the build, the leak check. The proof re-read: 2,506
+  sources, 2,375 found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 73 not readable today
+  and carried on their last-seen day (8 newly: Berlin's trade office, Oregon's workers' compensation and LLC pages,
+  Kenya's registry, New Zealand's GST, Zapopan's two, Louisiana's unemployment page; 3 read again), one behind a
+  not-found page (Texas's stormwater page, still); none lost, none set back, and TTB's three pages answered curl for
+  the first time (a property that pinned their day to 2026-12-10 failed on it and now reads "or since"). Widened by one renewal rule: Bellevue's
+  business licence, "Bellevue business licenses do not expire and do not need to be renewed annually." (the city's own
+  page, found by curl), so no renewal date is put on it. Tampa's four business tax pages state no term; Miami's and
+  Henderson's refuse curl (403) and were not read.
 - 2026-12-10, the fixing task (20:48 UTC): "Nightly flow walk failing" is still open from the walk of 22:45 UTC on
   2ff7810f5 (`test:abroad`, fixed at 67744d9); GitHub's next walk is due about 22:45 UTC, and here on main the abroad
   walk passes 38 of 38 in a real browser, so that walk closes it. No watch issue open; CI on main green (b6c3776b2,

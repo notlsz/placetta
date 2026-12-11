@@ -109,6 +109,7 @@ import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, licenseSteps, majorAnswer } from "../src/licenses";
 import { MAJOR_PLACE } from "../src/licenses/major";
 import { isStat, statRun, statTone } from "../src/statusList";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
 type R = () => number;
@@ -3128,9 +3129,11 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Liquor store in Austin, TX", "pv-ttb-dealer"], ["在纽约开一家精酿酒吧", "pv-ny-sla-rw"], ["Craft beer bar in Seattle, WA", "pv-wa-lcb"]] as const, ([l, want]) => {
       const s = readStart(l); if (!s) return `${l}: no account`; const ids = plan(s).map(a => a.id);
       return (ids.includes(want) && ids.includes("pv-ttb-dealer") && !ids.some(i => /ttb-(?:brewer|winery|dsp)|ttb-producer/.test(i))) || `${l}: ${ids.filter(i => POURS_AT.test(i)).join(" ")}`; });
-  forEvery("makers of alcohol: each TTB approval quotes TTB's own page, read on 2026-12-10 and in the proof checks",
+  // "seen on or after the day it was first read", not that day alone: on 2026-12-11 curl reached ttb.gov, the re-read
+  // moved the three days forward as it should, and a property that pinned 2026-12-10 failed on a healthier log
+  forEvery("makers of alcohol: each TTB approval quotes TTB's own page, in the proof checks as seen on 2026-12-10 or since",
     ["ttb-brewer", "ttb-winery", "ttb-dsp"], id => { const f = formById(id); const p = f?.proof;
-      return (!!p && f!.agency.en.includes("TTB") && f!.fee === 0 && (PROOF_CHECKS as Record<string, string>)[`${p.read}\n${p.quote}`] === "2026-12-10") || `${id}: ${p ? p.read : "no proof"}`; });
+      return (!!p && f!.agency.en.includes("TTB") && f!.fee === 0 && ((PROOF_CHECKS as Record<string, string>)[`${p.read}\n${p.quote}`] ?? "") >= "2026-12-10") || `${id}: ${p ? p.read : "no proof"}`; });
 }
 // Chinese dishes (bug hunt 2026-12-10, LESSONS ""在纽约开一家宵夜店" got a liquor licence"): a shop named for a dish
 // (小笼包店, 肉夹馍店, 日料店, 牛排馆, 蛋挞店) got no food permit, a dish alone (开一家牛肉面, 开一家自助餐) started no
@@ -5640,8 +5643,29 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
       return !(t.length || got.length) || `${w}: ${[...t, ...got].join(", ")}`; });
 }
 
+/* 2026-12-11: the walk's log lost a suite's verdict down a pipe. A stage the nightly walk or the watch reads through a
+   pipe ends with exitWhenWritten (scripts/exit-when-written.mjs) or sets an exit code; none calls process.exit() after
+   its last line. And the helper itself: 400,000 bytes and a verdict, read by a pipe that starts late, all arrive. */
+{
+  const wf = readFileSync(".github/workflows/flows-nightly.yml", "utf8");
+  const stages = (wf.match(/for t in ([^;]+); do/)?.[1] ?? "").trim().split(/\s+/).filter(Boolean);
+  const pkg = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
+  const files = [...new Set([...stages.map(t => pkg[t]?.match(/scripts\/[\w./-]+\.(?:ts|mjs)/)?.[0] ?? `no script for ${t}`), "scripts/jurisdiction-sweep.ts"])];
+  forEvery("walk log: every stage the nightly walk and the watch read through a pipe ends with exitWhenWritten or an exit code, never process.exit() after its last line (test:lessons, test:qa:sample, the sweep)",
+    stages.length >= 9 ? files : ["the walk's list of stages wasn't read from flows-nightly.yml"], file => {
+      let src: string; try { src = readFileSync(file, "utf8"); } catch { return `${file}: not read`; }
+      const end = src.split("\n").filter(l => l.trim()).slice(-6).join("\n");
+      return !/process\.exit\(/.test(end) || `${file} ends with process.exit(): what it printed last is lost down a pipe`;
+    });
+  forEvery("walk log: 400,000 bytes and a verdict printed before exitWhenWritten all arrive down a pipe that reads late, with the exit code (0, 1, 3)", [0, 1, 3], code => {
+    const prog = `import { exitWhenWritten } from "./scripts/exit-when-written.mjs"; for (let i = 0; i < 4000; i++) console.log("x".repeat(99)); console.log("VERDICT"); exitWhenWritten(${code});`;
+    const run = spawnSync("bash", ["-c", `set -o pipefail; node --input-type=module -e '${prog}' | (sleep 0.2; wc -c)`], { encoding: "utf8" });
+    return (run.status === code && Number(run.stdout.trim()) === 400008) || `exit ${run.status}, ${run.stdout.trim()} of 400008 bytes arrived`;
+  });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
 console.log(`\ntest:lessons: ${passed} properties held, ${failed} failed, ${cases.toLocaleString("en-US")} cases, clock ${Intl.DateTimeFormat().resolvedOptions().timeZone}`);
-process.exit(failed ? 1 : 0);
+exitWhenWritten(failed ? 1 : 0);
