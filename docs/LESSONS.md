@@ -12230,3 +12230,19 @@ road either.
 - A new file that holds how Odelia does a job goes on SERVER_ONLY in the commit that adds it.
 - A change to `src/live.ts`, `src/serverRun.ts` or anything they import runs `npm run test:crash` as well as
   `test:agent`: only the build sees what ships.
+
+## 2026-12-11: Settings > Español was counted before the page had asked for a word
+
+**What happened.** GitHub's check of dcbb48a92 (the seller templates) failed one line of `test:locale`, "Settings >
+Language > Español (España): the whole app follows", and the site and server deploys were skipped. The same commit had
+passed it twice on the push's own machine, and nothing in the commit touches the language picker.
+
+**Why.** This morning's guard waits 900 ms and then until the stand-in server is quiet. On a slow runner the page
+hadn't sent its first question 900 ms after the click, so "quiet" was true at once and the count came before any
+answer. The guard covered an answer in flight, not a question not yet asked.
+
+**The fix.** `asked()` in `scripts/locale-test.mjs`: after the click, wait until a question is on its way (at most
+8 s), then settle and count. The threshold is as it was.
+
+**Rule.** "Nothing in flight" is not "done" until something has been in flight: a wait for a change the page must
+ask a server for starts by waiting for the first request.

@@ -152,6 +152,10 @@ const visible = p => p.evaluate(() => {
  *  heading comes in the first answer and the rest of the page in the next (LESSONS.md, 2026-12-11). */
 const quiet = async p => { const end = Date.now() + 15000; while (Date.now() < end && (p.pending || Date.now() - p.lastAt < 700)) await p.waitForTimeout(100); };
 const settle = p => p.waitForTimeout(900).then(() => quiet(p));
+/** After a change of language that must ask the server: wait for the first question to be on its way (at most 8 s),
+ *  then settle. settle alone reads "quiet" when the page hasn't asked yet, which a slow machine does 900 ms after the
+ *  click: GitHub's runner counted Settings > Español before its first answer (dcbb48a92, 2026-12-11). */
+const asked = async (p, since) => { const end = since + 8000; while (Date.now() < end && !p.pending && p.lastAt < since) await p.waitForTimeout(100); await settle(p); };
 /** Pieces of text drawn over each other: visible elements with their own words whose boxes cover each other by more
  *  than a third of the smaller one (one inside the other doesn't count). */
 const overlaps = p => p.evaluate(() => {
@@ -309,7 +313,8 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
   const change = p.locator("#set-language button.sg-link").first();
   ok(await change.count() > 0, "Settings has its Language row");
   if (await change.count()) {
-    await change.click(); await p.locator(".langpick input").fill("españa"); await p.locator(".langpick [role=option]").first().click(); await settle(p);
+    const t0 = Date.now();
+    await change.click(); await p.locator(".langpick input").fill("españa"); await p.locator(".langpick [role=option]").first().click(); await asked(p, t0);
     ok(await p.evaluate(() => document.documentElement.lang) === "es-ES" && (await visible(p)).marked > 10, "Settings > Language > Español (España): the whole app follows");
     // 中文 from Settings
     await p.locator("#set-language button.sg-link").first().click(); await p.locator(".langpick input").fill("简体"); await p.locator(".langpick [role=option]").first().click(); await settle(p);
