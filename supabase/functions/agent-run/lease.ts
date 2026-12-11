@@ -9,6 +9,16 @@
 /** A heartbeat value nobody else will write: now, with random microseconds (Postgres keeps six digits). */
 export const stamp = (at = Date.now()) => new Date(at).toISOString().replace(/Z$/, String(Math.floor(Math.random() * 1000)).padStart(3, "0") + "Z");
 
+/** A stamp that differs from the value it replaces. Two stamps made in the same millisecond are the same string one
+ *  time in a thousand, and a write that puts back the value it found changes nothing: the ticket a claim just used
+ *  would still open the run for the next instance bringing it (docs/LESSONS.md, 2026-12-10, "the same stamp"). */
+export function stampAfter(prev: string | null | undefined, at = Date.now()): string {
+  const s = stamp(at);
+  if (s !== prev) return s;
+  const micros = (Number(s.slice(-4, -1)) + 1) % 1000;
+  return s.slice(0, -4) + String(micros).padStart(3, "0") + "Z";
+}
+
 export type LeasedRun = { status: string; attempts: number; heartbeat_at: string };
 /** The runs table as the lease uses it, so tests can stand in for the database. */
 export type RunsTable<R extends LeasedRun> = {
@@ -28,31 +38,32 @@ export type Lease = {
 
 export function leaseOn<R extends LeasedRun>(table: RunsTable<R>, id: string, held: string): Lease {
   let lost = false, released = false, chain: Promise<unknown> = Promise.resolve();
-  // One write at a time, each conditional on the value the one before left.
-  const write = (fields: Record<string, unknown>, o: { running?: boolean } = {}, next = stamp()) => {
+  // One write at a time, each conditional on the value the one before left. Resolves to the value it left, or null.
+  const put = (fields: Record<string, unknown>, o: { running?: boolean } = {}) => {
     const p = chain.then(async () => {
       // After a release nothing more is written: a late renewal would replace the ticket the next instance brings.
-      if (lost || released) return false;
+      if (lost || released) return null;
+      // Never the value held now: a write that leaves the value it found lets whoever held it before write again.
+      const next = stampAfter(held);
       const n = await table.update(id, { ...fields, heartbeat_at: next }, { heartbeat_at: held, ...(o.running ? { status: "running" } : {}) });
-      if (n === null) return false;   // no answer from the database: the lease may well still be ours
-      if (n > 0) { held = next; return true; }
+      if (n === null) return null;   // no answer from the database: the lease may well still be ours
+      if (n > 0) { held = next; return next; }
       // Nothing matched. Without a status condition that can only mean someone else holds the run now; with one, the
       // run may just have been stopped, and either way this instance is done with it.
       lost = true;
-      return false;
+      return null;
     });
     chain = p.catch(() => undefined);
     return p;
   };
   return {
     get lost() { return lost; },
-    write: (fields, o) => write(fields, o),
+    write: async (fields, o) => (await put(fields, o)) !== null,
     async release(fields) {
-      const ticket = stamp();
-      const p = write(fields, {}, ticket);
+      const p = put(fields);
       // Queued writes after this one are dropped; it's the last.
       chain = chain.then(() => { released = true; });
-      return (await p) ? ticket : null;
+      return await p;
     },
   };
 }
@@ -88,7 +99,8 @@ export async function claim<R extends LeasedRun>(table: RunsTable<R>, runId: str
   const run = await table.read(runId);
   if (!run || run.status !== "running") return null;
   if (!ticket && !(Date.parse(run.heartbeat_at) < now - staleMs)) return null;
-  const mine = stamp(now);
+  // Never the value it replaces: with the ticket's own value put back, the same ticket would open the run again.
+  const mine = stampAfter(ticket ?? run.heartbeat_at, now);
   const n = await table.update(runId, { attempts: run.attempts + 1, heartbeat_at: mine },
     ticket ? { heartbeat_at: ticket, status: "running" } : { heartbeat_at: run.heartbeat_at, heartbeat_before: new Date(now - staleMs).toISOString(), status: "running" });
   if (!n) return null;

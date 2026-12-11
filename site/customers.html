@@ -18,6 +18,8 @@
 <meta name="twitter:description" content="How brands open on time with Placetta: Starbucks, Stanford, Yale, VowAPI, Yeesy Capital, Qiaomu Foods, Wakimasu and more, in their own words.">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>
+<link rel="preload" as="image" href="/media/customers-street.avif" type="image/avif" fetchpriority="high">
+<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
 <script type="application/ld+json">
@@ -501,7 +503,7 @@ html[lang^="zh"] .sg .card h3,html[lang^="zh"] .sg .card blockquote{font-family:
 </div></section>
 
 <section class="coc" id="count-on" aria-labelledby="cocH">
-  <div class="coc-ph" aria-hidden="true"><div class="coc-dr" data-drift data-bleed><div class="pic" style="background-image:url('/media/customers-sky.jpg')"></div></div></div>
+  <div class="coc-ph" aria-hidden="true"><div class="coc-dr" data-drift data-bleed><div class="pic" style="background-image:url('/media/customers-sky.jpg');background-image:image-set(url('/media/customers-sky.avif') type('image/avif'),url('/media/customers-sky.jpg') type('image/jpeg'))"></div></div></div>
   <div class="ctr coc-in">
     <h2 class="coc-h" id="cocH"><span class="cl" data-line data-t="coc.a">Count on</span> <svg class="coc-mk" data-mark viewBox="43 51 478 407" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M43 51L252 51L252 213.15A82.5 82.5 0 0 0 258.16 368.98L243.12 423.21A145.5 145.5 0 0 1 198 164.2L198 107L103 107L103 458L43 458ZM521 51L312 51L312 213.15A82.5 82.5 0 0 1 305.84 368.98L320.88 423.21A145.5 145.5 0 0 0 366 164.2L366 107L461 107L461 458L521 458Z"/></svg> <span class="cl" data-line data-still data-t="coc.b">Placetta</span></h2>
     <p class="coc-p" data-sub data-t="end.p">Hear it from the teams who open on time. Then see what your next market needs.</p>
@@ -667,8 +669,17 @@ function rowsHTML(s, side){
     tail.map(function(x){ return R("tail", esc(x), side === "a"); }).join("") +
     '<div class="row r-tail r-logo' + (side === "a" ? ' off' : '') + '"><span class="ln"><span class="lg">' + WM[lang] + '</span></span></div>';
 }
-function panelHTML(s){
-  var pic = function(src, pos){ return '<div class="drift" data-bleed><div class="pic" style="background-image:url(' + src + ');background-position:' + pos + '"></div></div>'; };
+/* Only the panel on screen asks for its two photos while the page loads; the other four panels' eight (1.5 MB) wait
+   for the page's load event (latePics), and so does the large portrait far down the page. All ten were fetched at
+   once, ahead of the first screen: on a phone the page's largest paint was 11.6 s and it scored 67 (2026-12-10). A
+   panel turned to before its photo arrives shows its own colour, as it did on a slow connection. */
+var picsIn = false;
+/* each photo as AVIF where the browser reads it (a third of the JPEG: they are soft, grainy backdrops), the JPEG otherwise */
+function bgCSS(src){ return "background-image:url(" + src + ");background-image:image-set(url(" + src.replace(/\.jpg$/, ".avif") + ") type('image/avif'),url(" + src + ") type('image/jpeg'));"; }
+function latePics(){ picsIn = true; [].forEach.call(document.querySelectorAll("[data-bg]"), function(p){ var u = p.getAttribute("data-bg"); p.style.cssText += ";" + (/^\/media\/customers-[a-z]+\.jpg$/.test(u) ? bgCSS(u) : "background-image:url('" + u + "')"); p.removeAttribute("data-bg"); }); }
+if (document.readyState === "complete") picsIn = true; else window.addEventListener("load", function(){ setTimeout(latePics, 0); });
+function panelHTML(s, n){
+  var pic = function(src, pos){ return '<div class="drift" data-bleed><div class="pic" ' + (picsIn || n === k ? 'style="' + bgCSS(src) : 'data-bg="' + src + '" style="') + 'background-position:' + pos + '"></div></div>'; };
   return '<div class="panel" aria-hidden="true"><div class="sh pho">' + pic(s.ph, s.pp) + '</div><div class="lock la">' + rowsHTML(s, "a") + '</div>' +
     '<div class="sh sk"><div class="fill">' + pic(s.sky, s.sp) + '</div></div><div class="lock lb">' + rowsHTML(s, "b") + '</div></div>';
 }
@@ -764,7 +775,7 @@ function renderBody(){
   $("fq").innerHTML = ["stefan", "vowapi", "jean"].map(function(q){ return quoteCard(q); }).join("");
   $("imp").innerHTML = IMP.map(function(m){ return '<div><b>' + m[0].replace("months", i ? "个月" : "months").replace("weeks", i ? "周" : "weeks") + '</b><span>' + esc(m[1 + i]) + '</span><small>' + esc(m[3 + i]) + '</small></div>'; }).join("");
   var r = Q.richard;
-  $("bt").innerHTML = '<div class="ph" role="img" aria-label="' + esc(r.n) + '" style="background-image:url(' + "'" + r.big + "'" + ')"></div><div><img class="blg" src="' + r.logo + '" alt="Starbucks"><blockquote>“' + esc(r.q[i]) + '”</blockquote><figcaption><b>' + esc(r.n) + '</b><small>' + esc(r.rl[i]) + '</small></figcaption></div>';
+  $("bt").innerHTML = '<div class="ph" role="img" aria-label="' + esc(r.n) + '" ' + (picsIn ? 'style="background-image:url(' + "'" + r.big + "'" + ')"' : 'data-bg="' + r.big + '"') + '></div><div><img class="blg" src="' + r.logo + '" alt="Starbucks"><blockquote>“' + esc(r.q[i]) + '”</blockquote><figcaption><b>' + esc(r.n) + '</b><small>' + esc(r.rl[i]) + '</small></figcaption></div>';
   $("tabs").innerHTML = CAT.map(function(c){ return '<button type="button" data-c="' + c[0] + '" aria-pressed="' + (c[0] === cat) + '">' + esc(c[0] === "all" ? t("all") : c[1 + i]) + '</button>'; }).join("");
   var list = STORIES.filter(function(s){ return cat === "all" || s.c === cat; });
   $("cnt").textContent = t("n").replace("{n}", list.length);

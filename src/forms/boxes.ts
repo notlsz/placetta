@@ -1,6 +1,7 @@
 /* Where each answer goes on an agency's own PDF. One file per form in ./maps/<form id>.json, written by reading the
    form's fillable boxes (their names, tooltips and the printed words beside them) and checked by filling a test copy
    and looking at every page. Pure data plus a pure writer, so the app, the tests and the checks share one code path. */
+import { asPrinted } from "./printable";
 
 /** How one answer is written into one box. */
 export type Box =
@@ -195,7 +196,7 @@ function pick1(v: string, p: Pick): string {
 
 const matches = (v: string, re?: string) => !re || new RegExp(re, "i").test(v.trim());
 /** PDF text boxes take Latin-1: drop what the standard fonts can't draw. */
-const latin = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "");
+const latin = (s: string) => asPrinted(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "");
 
 /** Writes the answers into the boxes. Returns the field ids that went somewhere, so callers can tell what stayed blank. */
 export function writeAnswers(map: FormMap, values: Record<string, string>, w: Writer): Set<string> {

@@ -53,10 +53,13 @@ export const latin: Validator = (v) => {
   if (OTHER_SCRIPT.test(v)) return { level: "error", note: B("A US agency's form takes English letters only: write this line in English (a name exactly as it's registered with the state), with no Chinese characters or letters of another script (Korean, Japanese, Cyrillic, Arabic, Thai), not even in parentheses.", "美国机构的表格只接受英文字母：请用英文填写这一行（名称须与州登记的英文名称一致），不要包含任何中文或其他文字（韩文、日文、西里尔字母、阿拉伯文、泰文），括号里也不行。") };
   // a Latin letter the form can't print (Vietnamese ở, Polish ł, Turkish ı): the fill leaves it out, so "Phở Hòa LLC"
   // would print as "Ph Hòa LLC" (until 2026-12-10 this was said first when the read-back refused it)
-  const odd = unprintableIn(v).filter(c => /\p{L}|\p{M}/u.test(c));
+  // and, since the bug hunt of 2026-12-10, any other character it can't print once what a keyboard types is written the
+  // form's way (src/forms/printable.ts asPrinted): an emoji, €, a symbol. Full-width digits, …, odd spaces and a
+  // separate accent mark print, so they pass; the check named none of these, and the read-back refused them all
+  const odd = unprintableIn(v).filter(c => !/[\t\n\r]/.test(c));
   if (!odd.length) return null;
   const fix = printable(v), list = odd.join(" ");
-  return { level: "error", note: B(`A US agency's form can't print ${list}: write this line without those marks, exactly as it's registered with the state${fix ? ` ("${fix}")` : ""}.`, `美国机构的表格无法打印 ${list}：请去掉这些附加符号，按州登记的写法填写${fix ? `（"${fix}"）` : ""}。`) };
+  return { level: "error", note: B(`A US agency's form can't print ${list}: write this line without ${odd.length === 1 ? "it" : "them"}, exactly as it's registered with the state${fix ? ` ("${fix}")` : ""}.`, `美国机构的表格无法打印 ${list}：请去掉这些字符或附加符号，按州登记的写法填写${fix ? `（"${fix}"）` : ""}。`) };
 };
 
 export const date: Validator = (v) => {
