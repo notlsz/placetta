@@ -55,6 +55,11 @@ const ABROAD: Partial<Record<TradeKey, RegExp>> = {
   towing: /^gruas\b(?! (?:industriales|torre|de construccion|para))|\bservicios? de gruas?\b|\bgruas y arrastres?\b/,
   optician: /^opticas?\b(?! (?:industrial|de precision|cuantica|fisica))/,
   taxPreparer: /\b(?:servicios? de impuestos|preparacion de impuestos|preparadores? de impuestos|declaraciones de impuestos)\b|^impuestos\b(?! (?:sobre|a la|al|de ventas?|a las ventas))/,
+  // and a carrier or a taxi firm (2026-12-11): "Transportes García" and "Fletes López" are trucking firms, as
+  // "Transportes Silva" is in Portuguese, though public transport (transportes públicos), a school or tour bus
+  // (transportes escolares, turísticos) and a mover (fletes y mudanzas) aren't
+  motorCarrier: /^(?:transportes(?! (?:publicos|escolares|turisticos|de pasajeros|de personal))|fletes(?! y mudanzas))\s+\S|\btransportes? de (?:carga|mercancias)\b|\btransport(?:eur)?s? routiers?\b|\bautotrasport\w*|\btrasporto merci\b|\bfuhrunternehm\w*|\blkw[- ]transport\w*|運送会社|トラック運送|화물운송|운송회사/,
+  forHire: /\b(?:servicios? de|empresa de|compania de|linea de|sitio de|cooperativa de|servico de|compagnies? de|societes? de|entreprises? de) taxis?\b|\b(?:servicios? de|renta de|alquiler de) limusinas?\b|\btaxiunternehm\w*|\btaxibetrieb\w*|\btaxizentrale\b|\bnoleggio con conducente\b|タクシー会社|ハイヤー|택시회사/,
   employmentAgency: /\b(?:agencias? de (?:empleo|colocacion|trabajo|emprego)|agences? (?:d'emploi|de placement|d'interim)|personalvermittlung\w*|arbeitsvermittlung\w*|zeitarbeit\w*|agenzi[ae] (?:per il lavoro|interinal[ei]))\b|人材紹介|人材派遣|職業紹介|직업소개소|인력사무소/,
 };
 

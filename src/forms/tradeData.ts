@@ -33,7 +33,7 @@ export const TRADE_KEYS = ["pharmacy", "firearms", "pawn", "carDealer", "childCa
   "security", "homeCare", "careHome", "vet", "clinic", "lodging", "travelAgency", "employmentAgency",
   "pestControl", "locksmith", "alarm", "propertyManager", "homeInspector", "insurance", "lending", "collection", "drivingSchool", "towing", "mold", "abatement",
   "ambulance", "taxPreparer", "bailBonds", "auctioneer", "appraiser", "surveyor", "optician", "hearingAid", "notary", "wellDriller", "septic",
-  "elevator", "fireProtection"] as const;
+  "elevator", "fireProtection", "motorCarrier", "forHire"] as const;
 export type TradeKey = typeof TRADE_KEYS[number];
 
 export type Trade = {
@@ -349,6 +349,30 @@ export const TRADES: Trade[] = [
     us: ["the {st} agency that licenses fire sprinkler and extinguisher contractors, where the state does (often the fire marshal)", "{st}消防喷淋及灭火器承包商发证机构（如该州要求，通常为消防局）"],
     plain: ["Many states license fire sprinkler and fire extinguisher contractors through the fire marshal, and the local fire department permits and inspects each system. Odelia confirms what applies at your address.",
       "许多州通过消防局为消防喷淋及灭火器承包商发证，当地消防部门还会审批并检查每套系统。Odelia 会核实当地的要求。"] }),
+  // (2026-12-11) a trucking firm or freight broker, and a taxi, limousine, shuttle or charter bus service: until then
+  // each was planned as a shop with no step for the carrier's registration or the vehicle-for-hire licence. FMCSA, "Do
+  // I Need a USDOT Number?" and "Get Operating Authority" (read 2026-12-11): a USDOT number for a vehicle of 10,001
+  // pounds or more that hauls cargo, or one that carries more than 8 passengers for pay, in interstate commerce, and
+  // authority too to carry goods owned by others or arrange their transport, or passengers for a fee. A truck stop, a
+  // truck wash, a food truck, a tow truck, a water taxi or a taxi app is none (each trade's not, and NOT_TRADE in
+  // trades.ts).
+  T("motorCarrier", /\btrucking(?: (?:compan(?:y|ies)|business(?:es)?|services?|firms?|operations?|outfits?))?\b|\b(?:dump|box|semi|freight|cargo|tractor[- ]trailer|18[- ]wheeler) trucks? (?:business|compan(?:y|ies)|services?|operators?)\b|\bfreight (?:carriers?|hauling|haulers?|brokers?|brokerages?|lines|trucking|transport(?:ation)? (?:compan(?:y|ies)|services?))\b|\bmotor (?:freight )?carriers?\b|\btruck(?:ing)? brokers?\b|\bcargo (?:hauling|haulers?)\b|货运(?:公司|服务|车队)|(?:卡车|货车|货物)运输|运输车队/i, {
+    named: firmRe(String.raw`trucking|freight(?: lines?)?`),
+    not: /\b(?:insurance|parts|repairs?|wash(?:es)?|stops?|rentals?|dealers?|dealerships?|sales|museums?|toys?|games?|consult\w*|accounting|bookkeeping|dispatch\w*|permits? services?|compliance|factoring|load ?boards?|training|courses?|classes|coaching|mentor\w*)\b|保险|软件|驾校|培训/i,
+    licence: ["motor carrier or freight broker registration, if one is required", "汽车运输或货运经纪登记（如需）"],
+    us: ["the {st} agency that registers motor carriers, where the state does, and FMCSA",
+      "{st}负责汽车运输登记的机构（如该州要求），以及联邦汽车运输安全管理局（FMCSA）"],
+    abroad: ["{c}'s road transport authority", "{c}的道路运输主管机构"],
+    plain: ["A truck of 10,001 pounds or more that hauls cargo across state lines needs a USDOT number from FMCSA, and a carrier that hauls goods it doesn't own across state lines, or a broker that arranges such loads, also needs FMCSA's operating authority; some states require a USDOT number for trucks that stay in the state too. Odelia confirms which apply to your trucks and loads.",
+      "车辆总重 10,001 磅及以上、跨州运货的卡车，须向联邦汽车运输安全管理局（FMCSA）取得 USDOT 编号；跨州运输他人货物的承运商，或为此类货物安排运输的经纪商，还须取得 FMCSA 的经营许可；部分州对只在州内行驶的卡车也要求 USDOT 编号。Odelia 会核实您的车辆和货物适用哪些要求。"] }),
+  T("forHire", /\b(?:taxi(?:cab)?s?|cabs?) (?:compan(?:y|ies)|services?|business(?:es)?|fleets?|operators?|dispatch)\b|\btaxicabs?\b|\blimo(?:usine)?s? (?:compan(?:y|ies)|services?|business(?:es)?|rentals?|fleets?|operators?|hire)\b|\bchauffeur(?:ed)? (?:compan(?:y|ies)|services?|business)\b|\bblack car (?:services?|compan(?:y|ies))\b|\bparty bus(?:es)? (?:compan(?:y|ies)|services?|rentals?|business)\b|\b(?:airport )?shuttle (?:compan(?:y|ies)|services?|business)\b|\bcharter bus(?:es)? (?:compan(?:y|ies)|services?|business|rentals?)\b|\b(?:motor ?coach|bus) charter (?:compan(?:y|ies)|services?)\b|\bfor[- ]hire vehicles?\b|出租车(?:公司|服务)|的士公司|豪华[轿轎]车(?:服务|公司|租赁)|包车(?:服务|公司)|机场接送(?:服务|公司)/i, {
+    named: firmRe(String.raw`taxis?|limos?|limousines?(?: services?)?|black car(?: service)?`),
+    not: /\b(?:water|boats?|ferr(?:y|ies)|air|space|helicopters?|seaplanes?|insurance|software|apps?|dealers?|dealerships?|sales|museums?|tint\w*|repairs?|parts|detailing|wash(?:es)?|toys?|models?|builders?|conversions?|delivery|food|couriers?|meals?)\b|保险|软件|经销/i,
+    licence: ["vehicle-for-hire license, if one is required", "营运车辆许可（如需）"],
+    us: ["the {st} agency that licenses vehicles for hire, where the state does, or your city", "{st}营运车辆发证机构（如该州要求），或所在城市"],
+    abroad: ["{c}'s authority for taxis and vehicles for hire, or your city's", "{c}或所在城市的出租车及营运车辆主管机构"],
+    plain: ["Many cities license taxis and other vehicles for hire, often with each driver and car (New York City's TLC licenses each base, driver and vehicle), and some states do instead (California's Public Utilities Commission permits charter carriers, a limousine among them); a vehicle that carries more than 8 passengers, driver included, across state lines for pay also needs a USDOT number and operating authority from FMCSA. Odelia confirms which apply at your address.",
+      "许多城市要求出租车及其他营运车辆持证，往往每名司机和每辆车也须持证（纽约市出租车及豪华轿车委员会 TLC 为每个车行基地、司机和车辆发证），也有州由州政府发证（加州公用事业委员会为包车承运商发证，豪华轿车即在其列）；跨州有偿载客、核载超过 8 人（含司机）的车辆还须向 FMCSA 取得 USDOT 编号和经营许可。Odelia 会核实当地的要求。"] }),
 ];
 
 /* ------------------------------------------------ the federal licences, quoted from the agency's own page ------------------------------------------------ */

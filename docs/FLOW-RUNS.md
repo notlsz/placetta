@@ -465,6 +465,30 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
 
+### 2026-12-11: trucking companies, freight brokers, taxis and limousines
+
+Run for 34 ways of naming a trucking firm, a freight broker or a taxi, limousine, shuttle or charter bus company
+("Trucking company", "Hotshot trucking", "Freight broker", "Smith Trucking", "Lone Star Freight", "Taxi company", "Limo
+service", "Black car service", "Airport shuttle service", "Smith Limo LLC") in Houston, New York, Chicago, Los Angeles,
+Miami and Seattle (204 lines): none got a step for the carrier's registration or the vehicle-for-hire licence, all 34
+went on the SS-4 as Retail, and "Freight carrier" and "Motor carrier" started no account (12 lines). Now all 204 start
+an account with the trade's licence step (the state agency and FMCSA for a carrier, the state or the city for a vehicle
+for hire, with FMCSA's USDOT number and operating authority, New York City's TLC and California's Public Utilities
+Commission in its plain text) and go on the SS-4 as Transportation & warehousing. 17 names in Chinese, Spanish,
+Portuguese, French and German (貨運公司, 出租車公司, 豪華轎車服務, "Transportes García", "Fletes López", "Taxi Dupont",
+"Taxiunternehmen Schmidt") went from no trade to theirs, and abroad a trucking firm, a freight broker, a taxi and a
+limousine service in Toronto, London, Paris and Sydney each get a row for the country's road transport or taxi authority
+(16 lines, none before). 54 look-alikes plan as before ("Food truck", "Tow truck company", "Truck stop", "Truck driving
+school", "Trucking software", "Water taxi", "Taxi app", "Taxi Museum", "Limousine dealer", "Uber Eats driver",
+"Transportes públicos", "Transportes escolares García", "Fletes y mudanzas García", and "Dog taxi", a pet care
+business). Of the 7,080 probe lines only the 40 "Trucking company" lines changed, each by its kind and the new step;
+every other suite ran as on main. test:lessons holds 655 properties, 0 failed, in UTC, New York and Shanghai.
+Not fixed: a rideshare driver gets no vehicle-for-hire step (New York City's TLC licenses each driver; who licenses one
+elsewhere wasn't read); "Box truck business" stays a shop (NOT_TRADE reads "box"); a carrier still gets California's
+seller's permit and Texas's sales tax permit, as a mover and a tow company do (whether those states tax carrying goods
+or people wasn't read); FMCSA's USDOT number is named in the state row and its plain text, not as a federal step of its
+own with its fee.
+
 ### 2026-12-10: service firms that name their clients
 
 Run for firms that serve a kind of business and name it before their service: 24 kinds of client (restaurants, bars,

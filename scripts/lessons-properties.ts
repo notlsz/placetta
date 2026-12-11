@@ -5304,6 +5304,51 @@ forEvery("documents: an employer registration is about staff, the employer ident
     w => ids(w, "Houston, TX").includes("pv-tx-ap201") || `${w}: no Texas sales tax permit`);
 }
 
+// 2026-12-11 "Trucking company": a trucking firm, a freight broker, a taxi, limousine, shuttle or charter bus company
+// was planned as a shop, with no step for FMCSA's USDOT number and operating authority, a state's carrier registration
+// or a city's vehicle-for-hire licence, and went on the SS-4 as Retail. Each now gets its trade's licence step and line
+// 16's Transportation & warehousing; a food truck, a tow truck, a truck stop or wash, a truck driving school, trucking
+// software or insurance, a water or air taxi, a taxi app or museum, a limousine dealer and a delivery driver are none.
+{
+  const CARRIERS = ["Trucking company", "Trucking business", "Trucking services", "Long-haul trucking", "Hotshot trucking", "Hot shot trucking business",
+    "Flatbed trucking company", "Dump truck business", "Freight carrier", "Freight hauling company", "Motor carrier", "Owner-operator trucking",
+    "Freight broker", "Freight brokerage", "Truck broker", "Smith Trucking", "Smith Trucking LLC", "Lone Star Freight", "Trucking LLC"];
+  const FOR_HIRE = ["Taxi company", "Taxi service", "Taxicab company", "Cab company", "Limousine service", "Limo service", "Limo rental",
+    "Chauffeur service", "Black car service", "Party bus company", "Airport shuttle service", "Charter bus company", "Smith Limousine", "Smith Taxi",
+    "Smith Limo LLC"];
+  const PLACES = ["Houston, TX", "New York, NY", "Chicago, IL", "Los Angeles, CA", "Miami, FL", "Seattle, WA"];
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-11" }).apps.map(a => a.id);
+  const LINES = [...CARRIERS.map(w => [w, "motorCarrier"] as const), ...FOR_HIRE.map(w => [w, "forHire"] as const)];
+  forEvery("carriers for hire: a trucking firm, freight broker, taxi, limousine, shuttle or charter bus company starts an account, gets its trade's licence step, and goes on the SS-4 as Transportation & warehousing (Trucking company, Freight broker, Smith Trucking, Taxi company, Limo service, Black car service)",
+    LINES.flatMap(([w, k]) => PLACES.map(at => [w, k, at] as const)), ([w, k, at]) => {
+      const s = readStart(`${w} in ${at}`), got = ids(w, at), kind = kindOf(w);
+      const wrong = [!s && "no account", tradesOf(w).join("+") !== k && `trades ${tradesOf(w).join("+") || "none"}`, !got.includes(`pv-g-trade-${k}`) && "no licence step",
+        kind.irs !== "Transportation & warehousing" && `SS-4 ${kind.irs}`];
+      return !wrong.filter(Boolean).length || `${w} in ${at}: ${wrong.filter(Boolean).join("; ")}`;
+    });
+  forEvery("carriers for hire: named in Chinese, Simplified or Traditional, Spanish, Portuguese, French or German, each is its trade (货运公司, 貨運公司, 出租車公司, 豪華轎車服務, Transportes García, Fletes López, Transportes Silva, Taxi Dupont, Taxi Müller)",
+    [["货运公司", "motorCarrier"], ["貨運公司", "motorCarrier"], ["卡车运输公司", "motorCarrier"], ["卡車運輸公司", "motorCarrier"], ["出租车公司", "forHire"],
+      ["出租車公司", "forHire"], ["豪华轿车服务", "forHire"], ["豪華轎車服務", "forHire"], ["机场接送服务", "forHire"], ["Transportes García", "motorCarrier"],
+      ["Fletes López", "motorCarrier"], ["Transporte de carga López", "motorCarrier"], ["Transportes Silva", "motorCarrier"], ["Servicio de taxis García", "forHire"],
+      ["Taxi Dupont", "forHire"], ["Taxi Müller", "forHire"], ["Taxiunternehmen Schmidt", "forHire"]] as const,
+    ([w, k]) => tradesOf(w).join("+") === k || `${w}: trades ${tradesOf(w).join("+") || "none"}`);
+  forEvery("carriers for hire: abroad each gets a row for the country's road transport or taxi authority (Trucking company in Toronto, Taxi company in London, Limo service in Paris)",
+    [["Trucking company", "motorCarrier"], ["Freight broker", "motorCarrier"], ["Taxi company", "forHire"], ["Limo service", "forHire"]].flatMap(([w, k]) =>
+      ["Toronto, ON, Canada", "London, UK", "Paris, France", "Sydney, Australia"].map(at => [w, k, at] as const)),
+    ([w, k, at]) => ids(w, at).includes(`pv-g-trade-${k}`) || `${w} in ${at}: no row for the trade`);
+  const LOOK_ALIKES = ["Food truck", "Taco truck", "Ice cream truck", "Coffee truck business", "Truck stop", "Truck wash", "Truck repair shop",
+    "Truck parts store", "Truck rental", "Used truck dealer", "Tow truck company", "Truck driving school", "Trucking school", "Trucking software",
+    "Trucking insurance agency", "Trucking dispatch service", "Freight broker training", "Freight forwarding software", "Freight elevator repair",
+    "Junk hauling", "Moving company", "Monster truck show", "Toy truck store", "Fire truck museum", "Taxi Museum", "Taxi app", "Taxi software",
+    "Water taxi", "Water taxi service", "Air taxi", "Air taxi company", "Taxidermy shop", "Cabinet company", "Limousine dealer", "Limo tint shop",
+    "Limousine insurance", "Shuttle bus manufacturer", "Space shuttle model shop", "Rideshare insurance", "Uber Eats driver", "Delivery driver",
+    "Party supply store", "Napa Cab wine bar", "Car service and repair", "Bus stop cafe", "Taxi Driver Training School", "Taxi Realty", "Taxi Studio",
+    "Transportes públicos", "Transportes escolares García", "Transportes", "Fletes y mudanzas García", "出租车软件", "豪华轿车经销商"];
+  forEvery("carriers for hire: a food truck, tow truck, truck stop, truck driving school, trucking software or insurance, a mover, a water or air taxi, a taxi app or museum, a limousine dealer or a delivery driver is no carrier and no vehicle for hire (Food truck, Tow truck company, Water taxi, Taxi app, Uber Eats driver, Transportes públicos)",
+    LOOK_ALIKES, w => { const t = tradesOf(w).filter(k => k === "motorCarrier" || k === "forHire"), got = ids(w, "Houston, TX").filter(x => /trade-(?:motorCarrier|forHire)$/.test(x));
+      return !(t.length || got.length) || `${w}: ${[...t, ...got].join(", ")}`; });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

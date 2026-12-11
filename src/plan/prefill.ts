@@ -256,6 +256,16 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
   elevator: { activity: "Elevator contractor", sells: "Elevator installation and repair", irs: "Construction" },
   fireProtection: w => /sprinkler|suppression|消防工程/i.test(w) ? { activity: "Fire sprinkler contractor", sells: "Fire sprinkler installation", irs: "Construction" }
     : { activity: "Fire protection services", sells: "Fire extinguisher and fire protection services", irs: "Other: Fire protection services" },
+  // (2026-12-11) a trucking firm, a freight broker and a taxi, limousine or shuttle service move goods or people for
+  // pay: line 16's Transportation & warehousing, as a tow is (until then each went on as a retail store). No NAICS
+  // code yet, until each is read from SBA's table.
+  motorCarrier: w => /\bbroker(?:s|age|ages)?\b|经纪/i.test(w)
+    ? { activity: "Freight brokerage", sells: "Freight transportation arrangement", irs: "Transportation & warehousing" }
+    : { activity: "Trucking", sells: "Freight trucking", irs: "Transportation & warehousing" },
+  forHire: w => /\blimo|chauffeur|black car|party bus|charter|limusina|豪华轿车|豪華轎車|包车|包車|ハイヤー/i.test(w)
+    ? { activity: "Limousine and charter service", sells: "Chartered passenger transportation", irs: "Transportation & warehousing" }
+    : /shuttle|接送/i.test(w) ? { activity: "Shuttle service", sells: "Passenger shuttle", irs: "Transportation & warehousing" }
+    : { activity: "Taxi service", sells: "Taxi rides", irs: "Transportation & warehousing" },
 };
 // a firm that sells a service (until 2026-12-09 each went on as a retail store selling "Retail goods": a law firm's and an
 // insurance agency's SS-4 said Retail on line 16, 83 of 84 such lines):

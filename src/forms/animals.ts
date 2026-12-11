@@ -37,8 +37,9 @@ export const ANIMAL_CARE = /\b(?:day ?cares?|hotels?|motels?|resorts?|inns?|host
 export const ANIMAL_REST = /\b(?:funeral (?:homes?|services?|parlou?rs?)|cemeter(?:y|ies)|cremat(?:ory|oriums?|ion)|burial)\b/i;
 
 /** The trades whose licence is for the care of people: a child care centre, a care home, home health and hospice, a
- *  hotel, a massage therapist, a clinic, a funeral director, an ambulance. */
-export const PEOPLE_TRADES = new Set(["childCare", "careHome", "homeCare", "lodging", "massage", "clinic", "funeral", "ambulance"]);
+ *  hotel, a massage therapist, a clinic, a funeral director, an ambulance, and a taxi or limousine, which carries
+ *  people (a "Dog taxi" or "Pet limo" takes no vehicle-for-hire licence). */
+export const PEOPLE_TRADES = new Set(["childCare", "careHome", "homeCare", "lodging", "massage", "clinic", "funeral", "ambulance", "forHire"]);
 
 /** Whether a line names a business that cares for animals: "Pet hospital", "Kennel for dogs", "Taxi for pets". */
 export const animalBusiness = (what: string): boolean =>

@@ -11178,3 +11178,46 @@ line that names a service Texas taxes, software or goods beside a mortgage keeps
   state taxes that service.
 - A trade is read in more than one way (its words, a firm named for it, its Spanish name first, a twin): a fix to how
   one way plans is a fix to all of them, and the twin properties say which.
+
+## 2026-12-11: "Trucking company" and "Taxi company" got no licence step and went on the SS-4 as Retail
+
+**What happened.** A bug hunt planned 34 ways of naming a trucking firm, a freight broker or a taxi, limousine, shuttle
+or charter bus company ("Trucking company", "Hotshot trucking", "Freight broker", "Smith Trucking", "Taxi company",
+"Limo service", "Black car service", "Airport shuttle service") in Houston, New York, Chicago, Los Angeles, Miami and
+Seattle (204 lines). None got a step for the carrier's registration or the vehicle-for-hire licence, though FMCSA
+requires a USDOT number of a truck of 10,001 pounds or more that hauls cargo across state lines, and New York City's TLC
+licenses each base, driver and car. All 34 went on the SS-4 as Retail, and "Freight carrier" and "Motor carrier" started
+no account. 貨運公司, 出租車公司, "Transportes García" and "Taxi Dupont" were the same.
+
+**Why.** The trades list (src/forms/tradeData.ts) had movers, tow companies and ambulances, and no carrier or vehicle
+for hire, so each line was read as no trade and its kind fell back to a shop's.
+
+**The fix.** Two trades: motorCarrier (trucking, freight carriers and brokers, motor carriers) and forHire (taxis,
+limousines, chauffeured and black car services, party buses, shuttles, charter buses), each with its words in English
+and Chinese, a firm named for it ("Smith Trucking", "Lone Star Freight", "Smith Limo LLC"), and its words in Spanish,
+Portuguese, French, Italian, German, Japanese and Korean ("Transportes García", "Fletes López", "Servicio de taxis",
+"Taxiunternehmen", 運送会社, 택시회사). The licence step names the state agency and FMCSA, or the city, and its plain text cites
+FMCSA's "Do I Need a USDOT Number?" and "Get Operating Authority", New York City's TLC and California's Public Utilities
+Commission (read 2026-12-11). On the SS-4 each is Transportation & warehousing, as a tow is. A food truck, a tow truck,
+a truck stop or wash, a truck driving school, trucking software, insurance or dispatch, a water or air taxi, a taxi app
+or museum, a limousine dealer and a delivery driver are none. The first draft read "Dog taxi" as a taxi firm named
+"Dog"; the animal care property failed on it, and a taxi or limousine is now a trade for people, which a business for
+animals never takes (PEOPLE_TRADES in src/forms/animals.ts). Left as they were: a rideshare driver (New York City's TLC
+licenses each driver; who licenses one elsewhere wasn't read), "Livery service" (a horse's livery in Britain), a box
+truck business (NOT_TRADE reads "box" as a meal box), and the seller's and sales tax permits a carrier still gets in
+California and Texas, as a mover and a tow company do, since whether those states tax carrying goods or people wasn't
+read.
+
+**The guard.** `test:lessons` "carriers for hire: a trucking firm, freight broker, taxi, limousine, shuttle or charter
+bus company starts an account, gets its trade's licence step, and goes on the SS-4 as Transportation & warehousing" (204
+lines; all 204 fail on the code before), "carriers for hire: named in Chinese, Simplified or Traditional, Spanish,
+Portuguese, French or German, each is its trade" (17 lines; all fail before), "carriers for hire: abroad each gets a row
+for the country's road transport or taxi authority" (16 lines; all fail before) and "carriers for hire: a food truck,
+tow truck, truck stop, ... is no carrier and no vehicle for hire" (54 lines).
+
+**Rules.**
+- A business that carries goods or people for pay is licensed (a carrier federally and often by its state, a taxi by
+  its city): before a plan says a business needs nothing for its trade, check that the trades list has that trade, since
+  "a shop" is what a line falls back to, not an answer.
+- A trade's word read as a firm's name ("Dog Taxi") still takes in the words before it: a trade for people's care or
+  carriage never goes to a business for animals.
