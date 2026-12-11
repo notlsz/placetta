@@ -110,9 +110,12 @@ for (let i = 0; i < 50; i++) { try { if ((await fetch(BASE + "/index.html")).ok)
 const SRC = new Map(cat.s);
 const exe = process.env.CHROMIUM_PATH || (!process.env.CI && existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : "");
 const browser = await chromium.launch(exe ? { executablePath: exe } : {});
-async function page(width = 1280, height = 900) {
+async function page(width = 1280, height = 900, late = 0) {
   const ctx = await browser.newContext({ viewport: { width, height } });
   const p = await ctx.newPage();
+  // a slow machine, made on purpose: the catalog arrives `late` ms after it's asked for, so the page's first question
+  // to the server leaves later than any fixed wait (LESSONS.md, 2026-12-11, "about.html in Arabic was counted")
+  if (late) await p.route("**/i18n/catalog.json", async route => { await new Promise(r => setTimeout(r, late)); await route.continue(); });
   p.errors = [];
   p.on("pageerror", e => p.errors.push(String(e)));
   p.asked = 0;
@@ -266,15 +269,18 @@ const overlaps = p => p.evaluate(() => {
 // 3. every page: the website's other pages and a guide load the translator and show the picker at their foot
 for (const path of ["about.html", "help/index.html", "customers.html", "privacy.html", "guides/irvine/index.html"]) {
   if (!existsSync(join(dir, path)) && !existsSync(join(ROOT, "site", path))) { console.log(`skip ${path} (not built here)`); continue; }
-  for (const [code, w] of [["ja-JP", 1280], ["ar", 1280], ["ar", 375]]) {
-    const p = await page(w, 900);
+  // the last pass is the first page again with its catalog held 2.5 s: a wait that counts time, not the page's first
+  // question, reads it as "0 of 68" there, as GitHub's runner did twice (cdb6b3164, 609b56118)
+  for (const [code, w, late] of [["ja-JP", 1280], ["ar", 1280], ["ar", 375], ...(path === "about.html" ? [["ar", 1280, 2500]] : [])]) {
+    const p = await page(w, 900, late);
     await p.goto(BASE + "/index.html"); await p.evaluate(c => { localStorage.setItem("placetta-speak", c); localStorage.setItem("placetta-lang", "en"); }, code);
-    await p.goto(BASE + "/" + path); await p.waitForTimeout(1600); await quiet(p);
+    const t0 = Date.now();
+    await p.goto(BASE + "/" + path); await asked(p, t0);
     const v = await visible(p), ov = await overlaps(p);
     const st = await p.evaluate(() => ({ picker: !!document.querySelector(".pl-locale-btn"), lang: document.documentElement.lang, dir: document.documentElement.dir, sideways: document.documentElement.scrollWidth > innerWidth + 1 }));
     ok(st.picker, `${path}: the language picker is on the page`);
     ok(st.lang === code && st.dir === (code === "ar" ? "rtl" : "ltr") && !st.sideways, `${path} in ${code} at ${w}: the page's language and direction, nothing sideways`, st);
-    ok(v.marked > 3 && v.marked / (v.marked + v.english) > 0.6, `${path} in ${code}: translated (${v.marked} of ${v.marked + v.english})`, v);
+    ok(v.marked > 3 && v.marked / (v.marked + v.english) > 0.6, `${path} in ${code}${late ? `, its catalog ${late} ms late` : ""}: translated (${v.marked} of ${v.marked + v.english})`, v);
     if (code === "ar") ok(ov.n <= 2, `${path} in Arabic at ${w}: no text drawn over other text (${ov.n})`, ov);
     // arrows point the way the line reads: an arrow icon is turned, a text arrow in translated words is turned
     if (code === "ar") {
@@ -291,7 +297,8 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
   const p = await page();
   await p.goto(BASE + "/index.html"); await p.waitForSelector(".pl-locale-btn");
   await p.evaluate(() => window.PlacettaLocale.set("de-DE"));
-  await p.goto(BASE + "/app/"); await p.waitForSelector("#root > *"); await settle(p);
+  const t1 = Date.now();
+  await p.goto(BASE + "/app/"); await p.waitForSelector("#root > *"); await asked(p, t1);
   ok(await p.evaluate(() => document.documentElement.lang) === "de-DE", "the website's choice carries into the app");
   let v = await visible(p);
   ok(v.marked > 15 && v.marked / (v.marked + v.english) > 0.8, `the app's first screen is translated (${v.marked} of ${v.marked + v.english})`, v);

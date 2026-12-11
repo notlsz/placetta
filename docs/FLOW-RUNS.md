@@ -132,10 +132,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   specialist by hand, never to the portal (`namesOnPaper` on the rows, logic.ts `nameOnPaper`). Still open: each
   form's mail address, read from its own PDF, so the specialist's paper filing becomes a route Odelia sends herself.
 
-- `test:locale` fails some runs on CI (2026-12-11): "about.html in ar: translated (0 of 68)" on cdb6b3164 and
-  "Settings > Language > Español (España): the whole app follows" on 56015490b, each passing on the next push with
-  nothing of its own changed. Both read a page before its translation has arrived; find what the test waits for and
-  what the page does when the catalog is late, on CI's runner (its browser is the filer's Playwright, its fonts none).
+- `test:locale` failing some runs on CI (done 2026-12-11): "about.html in ar: translated (0 of 68)" (cdb6b3164,
+  609b56118) and "Settings > Language > Español (España): the whole app follows" (56015490b, dcbb48a92) both counted a
+  page before it had asked the server for a word. Every such wait in `scripts/locale-test.mjs` now starts at the first
+  question (`asked()`), and a pass with the catalog held 2.5 s proves it (docs/LESSONS.md, 2026-12-11, twice).
 - The Never rule sheet at 390 (2026-12-11): twice the nightly walk could not find the sheet's "Add" button at 390
   (2026-12-09 in Chinese, 2026-12-11 in English and Chinese), and passed on every re-walk. Pressing Escape before the
   step gives the same line with no sheet open, so the likeliest reading is that the sheet had closed: on a phone the
@@ -284,6 +284,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-11, the fixing task (12:48 UTC): CI on main was red on its newest commit (609b56118, `test:locale`,
+  "about.html in ar: translated (0 of 68)"; the deploys after it were skipped). Cause: the walk of the website's other
+  pages counted a page 1,600 ms after it opened, whether or not it had asked the server for a word yet; the morning's
+  fix for Settings > Español had given one place the right wait and left this one. Fixed in
+  `scripts/locale-test.mjs` (that walk and the app's first screen wait for the first question), with a pass that holds
+  the catalog back 2.5 s: the old wait reads CI's own "0 of 68" there. docs/LESSONS.md, 2026-12-11, "about.html in
+  Arabic was counted". "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec);
+  GitHub's next walk closes it. No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313
+  plans, baseline met). 3 of 12 schedules late: the heartbeat 3.7 h, the watch 12.3 h, the log export 12.4 h (the
+  watch's two checks ran here). Every suite passed: sectors, agent (3,654), lessons (693 properties), home, smart,
+  edges, invariants, jurisdictions, registry, accuracy, leads, locale (154), 872 deno tests, the type check, the build,
+  the leak check. Nothing widened: the 04:48 run widened today.
 - 2026-12-11, the fixing task (08:48 UTC): CI on main was red at the start (80a5386ec, `test:count-on`, "375 zh: the
   seam is on the name's baseline: 350.203125 vs 348") and had been for six pushes; this run traced it to the same
   cause the 04:48 run's session was already fixing (the Customers hero measured before the Chinese serif's slices

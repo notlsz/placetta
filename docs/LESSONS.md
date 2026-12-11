@@ -12246,3 +12246,26 @@ answer. The guard covered an answer in flight, not a question not yet asked.
 
 **Rule.** "Nothing in flight" is not "done" until something has been in flight: a wait for a change the page must
 ask a server for starts by waiting for the first request.
+
+## 2026-12-11: about.html in Arabic was counted before the page had asked for a word, and main went red a third time
+
+**What happened.** GitHub's check of 609b56118 (the commit that fixed Settings > Español, above) failed another line
+of `test:locale`: "about.html in ar: translated (0 of 68)", every sample in English. The deploys were skipped. The
+same line had failed on cdb6b3164 that morning and passed on the next push; the 375 pass of the same page, seconds
+later in the same run, read 63 of 63.
+
+**Why.** The morning's fix gave one place the right wait and left its twin as it was. The walk of the website's other
+pages waited 1,600 ms after the page opened and then until the stand-in server was quiet. A page in another language
+first fetches the catalog (1.7 MB), then asks the server for words; on a slow runner the catalog took longer than
+1,600 ms, nothing had been asked, "quiet" was true at once, and the page was counted in English. The page itself was
+right: it shows its English until the words arrive, then the words. Held back by hand, the catalog 2,500 ms late gives
+the old wait CI's own line, "0 of 68".
+
+**The fix.** `scripts/locale-test.mjs`: the walk of the other pages and the app's first screen now use `asked()` (wait
+for the first question, at most 8 s, then settle). A new pass opens about.html in Arabic with the catalog held 2.5 s
+("about.html in ar, its catalog 2500 ms late: translated"): it fails on the old wait with "0 of 68" and passes on the
+new one.
+
+**Rule.** When a wait is found wrong in one place, search the file for every other place that waits the same way and
+fix them in the same commit: a flaky check fixed line by line costs a red main per line. And a timing fix is proven by
+making the machine slow on purpose (hold the file back), not by a pass on a fast one.
