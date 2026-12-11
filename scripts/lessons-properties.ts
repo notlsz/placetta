@@ -136,6 +136,14 @@ async function forAll<T>(name: string, gen: (r: R, i: number) => T, check: (x: T
   passed++; searched.push(`${name} (${n} cases)`);
 }
 /** PROVED: every member of a finite domain. */
+// What a call costs this process, in ms: the least of three runs, by the processor time the process used and not by the
+// clock. The clock also counts the time other suites held the processor: "a long line … in a tenth of the property's
+// second" read 116 ms with the machine busy and 30 alone (LESSONS 2026-12-10, "a 100 ms limit timed by the clock").
+function cost<R>(run: () => R): { out: R; ms: number } {
+  let out!: R, ms = Infinity;
+  for (let i = 0; i < 3; i++) { const c0 = process.cpuUsage(); out = run(); const c = process.cpuUsage(c0); ms = Math.min(ms, (c.user + c.system) / 1000); }
+  return { out, ms };
+}
 function forEvery<T>(name: string, all: readonly T[], check: (x: T) => true | string) {
   let bad = 0;
   for (const x of all) {
@@ -4816,7 +4824,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // a line that says its kind and then goes on is the kind it says.
   forEvery("services: a long line is read from its first 2,000 characters, in a tenth of the property's second, and is the kind its first words say",
     [["律师事务所", "律师".repeat(100000)], ["Law firm", " and more".repeat(30000)], ["Hair salon", " 理发".repeat(60000)], ["Grocery store", "x".repeat(200000)], ["会计师事务所", "，上海".repeat(60000)]] as const,
-    ([head, tail]) => { const t0 = performance.now(), k = kindOf(head + tail), ms = performance.now() - t0;
+    ([head, tail]) => { const { out: k, ms } = cost(() => kindOf(head + tail));
       return (k.key === kindOf(head).key && ms < 100) || `${head}…: read as ${k.key}, ${head} alone is ${kindOf(head).key}; ${Math.round(ms)} ms`; });
 }
 
@@ -4858,7 +4866,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // before: the two readers read the whole line. They read its first 2,000 characters now, as kindOf does
   forEvery("sales tax: a long line is read from its first 2,000 characters, in a tenth of the property's second, and is untaxed or not as its first words say",
     [["律师事务所", "律师".repeat(100000)], ["Law firm", " and more".repeat(30000)], ["Tutoring center", " 家教".repeat(60000)], ["IT consulting", " x".repeat(100000)], ["会计师事务所", "，上海".repeat(60000)], ["Grocery store", " and deli".repeat(25000)]] as const,
-    ([first, tail]) => { const t0 = performance.now(), u = JSON.stringify(untaxedNeeds(first + tail)), s = servicesOnly(first + tail), ms = performance.now() - t0;
+    ([first, tail]) => { const { out: [u, s], ms } = cost(() => [JSON.stringify(untaxedNeeds(first + tail)), servicesOnly(first + tail)] as const);
       return (u === JSON.stringify(untaxedNeeds(first)) && s === servicesOnly(first) && ms < 100) || `${first}…: ${u} ${s}, ${first} alone ${JSON.stringify(untaxedNeeds(first))} ${servicesOnly(first)}; ${Math.round(ms)} ms`; });
 }
 

@@ -12054,3 +12054,29 @@ fonts hidden, where the second sheet is fetched.
   device needs is found out by asking (here, whether a face loads) and fetched then.
 - Before building on how a browser picks between two faces, try it in the browser: which is drawn, and which is
   fetched, are two questions.
+
+## 2026-12-10: a 100 ms limit timed by the clock, and a script changed without its property
+
+**What happened.** The push of the two font sheets failed `test:lessons` twice. First on "script: 繁 reaches every
+word on screen": `site/hant.js` now listens for the small sheet's load, and the property runs it on a stub page
+(`scripts/hant-dom.mjs`) whose elements have no `addEventListener`, so the script threw. Then, with that fixed, on
+"services: a long line is read from its first 2,000 characters, in a tenth of the property's second": 116 ms while
+three other suites ran on a 2-CPU machine, 30 ms alone. The same kind of check had failed on Dec 9 and Dec 10.
+
+**Why.** The first: `test:seo`, `test:site-links`, `test:locale` and `test:minify` were run on the change, and
+`test:lessons`, which is the one suite that runs `hant.js` outside a browser, was not. The second: the property
+timed one call by the clock, and the clock counts the time other programs held the processor.
+
+**The fix.** `hant.js` calls `addEventListener` only where the element has it, and otherwise adds the slices at
+once. The two 100 ms properties use `cost()` (`scripts/lessons-properties.ts`): the least of three runs, by the
+processor time this process used (`process.cpuUsage`). A reader that takes a second on a long line still fails, on
+any machine.
+
+**The guard.** `test:lessons` under load: all three time zones held with twice as many busy loops as CPUs running
+beside them, where the clock had failed.
+
+**Rules.**
+- A script under `site/` that a property runs outside a browser (grep its file name in `scripts/`) is run through
+  `npm run test:lessons` before it is pushed, and uses nothing of a page without checking it is there.
+- A limit in milliseconds is measured by the processor time the process used, least of three, never by one reading
+  of the clock. Limits of a second or more may stay on the clock.
