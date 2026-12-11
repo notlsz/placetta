@@ -295,7 +295,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   plans, baseline met). 3 of 12 schedules late: the heartbeat 3.7 h, the watch 12.3 h, the log export 12.4 h (the
   watch's two checks ran here). Every suite passed: sectors, agent (3,654), lessons (693 properties), home, smart,
   edges, invariants, jurisdictions, registry, accuracy, leads, locale (154), 872 deno tests, the type check, the build,
-  the leak check. Nothing widened: the 04:48 run widened today.
+  the leak check. Pushed as 8f4dbc4bd; CI and both deploys are green on it. The proof re-read: 2,506 sources, 2,369
+  found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 79 not readable today and carried on
+  their last-seen day (10 newly: Berlin's accident insurance page, Louisiana's two food pages, Germany's Schengen visit
+  page, Taiwan's six visa pages; 11 read again: Berlin's three, last seen 2026-12-03 to 12-10, Florida's FDACS pages,
+  Germany's EORI page, Louisiana's pesticide page, New Zealand's adviser page), one behind a not-found page (Texas's
+  stormwater page, still); none lost, none set back. The re-read first called Poland's KRS sentence gone and
+  Louisiana's two pages moved: Biznes.gov.pl was serving its maintenance page with a 200, and ldh.la.gov a 404 at
+  every address, its home page too. Fixed in `scripts/eval/proof-read.py` (a stand-in page in the site's own
+  language; a 404 is a moved page only while the site's home page answers), with three properties;
+  docs/LESSONS.md, 2026-12-11, "Poland's maintenance page". Nothing widened: the 04:48 run widened today.
 - 2026-12-11, the fixing task (08:48 UTC): CI on main was red at the start (80a5386ec, `test:count-on`, "375 zh: the
   seam is on the name's baseline: 350.203125 vs 348") and had been for six pushes; this run traced it to the same
   cause the 04:48 run's session was already fixing (the Customers hero measured before the Chinese serif's slices

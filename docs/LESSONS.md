@@ -12269,3 +12269,29 @@ new one.
 **Rule.** When a wait is found wrong in one place, search the file for every other place that waits the same way and
 fix them in the same commit: a flaky check fixed line by line costs a red main per line. And a timing fix is proven by
 making the machine slow on purpose (hold the file back), not by a pass on a fast one.
+
+## 2026-12-11: Poland's maintenance page was read as "the sentence is gone", and Louisiana's whole site as two moved pages
+
+**What happened.** The 12:48 UTC re-read of the licence library's sources (2,506 sentences) came back with one
+sentence lost and two pages "moved". Poland's company registration row (`pl-biznes`, Biznes.gov.pl) had lost its KRS
+sentence, so its plan row would have stopped claiming the step. Louisiana's retail food and food warehouse pages
+(`la-ldh-retail`, `la-ldh-warehouse`) answered HTTP 404 and were listed to be found at a new address. None of the
+three had changed. Biznes.gov.pl was answering every address with 200 and its maintenance page ("Prace serwisowe:
+Strona Biznes.gov.pl jest czasowo niedostępna"), and ldh.la.gov was answering every address, its home page included,
+with "HTTP Error 404. The requested resource is not found." Caught before the commit: the lost sentence by reading
+the page the reader had fetched, the two pages by the "moved pages" property.
+
+**Why.** The reader knew a site's stand-in page by English and French words only (2026-12-09, French customs'
+"Portail de secours"), and the Polish page was 1,830 characters, over the 1,500 that count as empty. And it judged a
+404 by the page alone: it never asked whether the site was answering at all.
+
+**The fix.** `scripts/eval/proof-read.py`: `WALL` knows a maintenance page in Polish, German, Spanish, Portuguese,
+Italian, French, Dutch, Japanese, Chinese, Korean and Turkish, on a short page only; `whole_site()` asks the site's
+home page when a page answers 404 or 410, and when that isn't answering either the sentence is carried as "the whole
+site answered HTTP 404, its home page too," which is not a moved page. A page gone from a site whose home page
+answers is still moved (Texas's stormwater page is). The three entries are recorded as the fixed reader writes them:
+carried on the day they were last seen, 2026-12-11.
+
+**Rule.** Before a re-read's "lost" or "moved" is believed, look at what the site answered: a stand-in says it in the
+site's own language, and a 404 from a site whose home page is a 404 says nothing about the page. A rule learned from
+one site's stand-in (French) is written for every language the library reads, not only the one that failed.

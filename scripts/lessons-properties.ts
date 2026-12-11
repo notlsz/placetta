@@ -473,12 +473,41 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ["an English sentence still needs its own words", "norm", JSON.stringify(["The permit is valid for two years.", "The permit is valid for three years."]), false],
     ["a site's stand-in page while it is down is not a reading", "walled", JSON.stringify("Portail de secours | Portail de secours de la Direction Générale des Douanes et Droits Indirects " + filler), true],
     ["a real page of that length is a reading", "walled", JSON.stringify("Le numéro EORI " + filler), false],
+    // 2026-12-11: Poland's Biznes.gov.pl answered 200 with its maintenance page, in Polish, and its KRS sentence was
+    // called gone: a site's stand-in says so in the site's own language
+    ["Poland's maintenance page is not a reading", "walled", JSON.stringify("Prace serwisowe | Biznes.gov.pl Prace serwisowe Strona Biznes.gov.pl jest czasowo niedostępna. Przepraszamy za niedogodności i prosimy o cierpliwość. " + "Portal Biznes.gov.pl powstał w ramach projektu Konto przedsiębiorcy, usługi online dla firm w jednym miejscu. ".repeat(15)), true],
+    ["a real Polish page of that length is a reading", "walled", JSON.stringify("Musisz uzyskać wpis do rejestru przedsiębiorców w Krajowym Rejestrze Sądowym (KRS). " + "Rejestracja spółki odbywa się przez portal S24 lub system PRS. ".repeat(28)), false],
+    ["a German, a Spanish and a Japanese stand-in are not readings", "walled", JSON.stringify("Wartungsarbeiten: Diese Seite ist vorübergehend nicht erreichbar. " + "Wir bitten um Ihr Verständnis und sind in Kürze wieder für Sie da. ".repeat(25)), true],
+    ["nor a Spanish one", "walled", JSON.stringify("Sitio en mantenimiento. " + "Disculpe las molestias, volveremos en breve con todos los servicios. ".repeat(25)), true],
+    ["nor a Japanese one", "walled", JSON.stringify("ただいまメンテナンス中です。" + "ご不便をおかけして申し訳ございません。しばらくしてからもう一度アクセスしてください。".repeat(40)), true],
   ];
   const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([(m.norm(a[0]) in m.norm(a[1])) if f=='norm' else bool(m.walled(a)) for f,a in d]))"],
     { input: JSON.stringify(cases.map(c => [c[1], JSON.parse(c[2])])), encoding: "utf8" });
   const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
   forEvery("re-read: a Chinese sentence a tag splits is found, and a site's stand-in page while it is down keeps the last reading", cases.map((c, i) => [c[0], c[3], got[i]] as const),
     ([name, want, out]) => out === want || `${name}: ${out === undefined ? "no output " + py.stderr.slice(0, 200) : out}`);
+}
+
+// 2026-12-11 (the fixing task's re-read): Louisiana's health department answered "HTTP Error 404" at every address, its
+// home page included, and two of its pages were listed as moved, to be found at a new address that didn't exist. A page
+// that answers 404 is moved only while its site's home page still answers (scripts/eval/proof-read.py whole_site).
+{
+  const cases: [string, string, string, Record<string, string>, boolean][] = [
+    ["a page and its home page both 404: the site is down, nothing moved", "https://ldh.example.gov/page/619", "404", { "https://ldh.example.gov/": "404" }, true],
+    ["a home page that refuses (403) or errors (503) is the same", "https://a.example.gov/x.pdf", "410", { "https://a.example.gov/": "503" }, true],
+    ["a page gone from a site whose home page answers has moved", "https://www.tceq.example.gov/permitting/stormwater/industrial", "404", { "https://www.tceq.example.gov/": "200" }, false],
+    ["a timeout or a wall on the page is not asked of the home page", "https://b.example.gov/x", "000", { "https://b.example.gov/": "404" }, false],
+    ["a home page is not checked against itself", "https://c.example.gov/", "404", { "https://c.example.gov/": "404" }, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nout=[]\nfor url,status,roots in d:\n    m.SITES.clear(); out.append([bool(m.whole_site(url,status,lambda u,ua:(None,roots.get(u,'000')))), m.unread_note.__name__])\nprint(json.dumps(out))"],
+    { input: JSON.stringify(cases.map(c => [c[1], c[2], c[3]])), encoding: "utf8" });
+  const got: [boolean, string][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page that answers not found is moved only while its site's home page still answers", cases.map((c, i) => [c[0], c[4], got[i]?.[0]] as const),
+    ([name, want, out]) => out === want || `${name}: ${out === undefined ? "no output " + py.stderr.slice(0, 200) : out}`);
+  // and the committed log says so: no page is listed as moved whose note names its whole site
+  const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; note?: string }[];
+  forEvery("re-read: a whole site answering not found is carried on its last-seen day, in those words", log.filter(e => /^the whole site answered/.test(e.note ?? "")),
+    e => /^the whole site answered HTTP 4\d\d, its home page too, on \d{4}-\d\d-\d\d; last seen \d{4}-\d\d-\d\d$/.test(e.note ?? "") || `${e.id}: ${e.note}`);
 }
 
 // 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
