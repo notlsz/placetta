@@ -155,7 +155,7 @@ html[lang^="zh"] .tsr strong{letter-spacing:0}
 .tr{display:flex;gap:16px;align-items:center;padding:16px;border-bottom:1px solid var(--line)}
 .tr:last-child{border-bottom:0}
 .tr>*{flex:1;min-width:0}
-.th{padding:12px 16px;font-size:12px;font-weight:590;color:rgba(15,27,51,.5)}
+.th{padding:12px 16px;font-size:12px;font-weight:590;color:rgba(15,27,51,.68)}
 /* ---------- difference + before/after ---------- */
 .drow{display:flex;flex-direction:column;gap:32px}
 @media (min-width:1024px){.drow{gap:40px}}
@@ -1208,7 +1208,7 @@ html[lang^="zh"] .ctas .ctah{letter-spacing:0;line-height:1.2}
 .ox .tr,.tr.ox{display:flex;gap:16px;align-items:center;padding:16px;border-bottom:1px solid var(--line)}
 .ox .tr:last-child,.tr.ox:last-child{border-bottom:0}
 .ox .tr>*,.tr.ox>*{flex:1;min-width:0}
-.ox .th,.th.ox{padding:12px 16px;font-size:12px;font-weight:590;color:rgba(15,27,51,.5)}
+.ox .th,.th.ox{padding:12px 16px;font-size:12px;font-weight:590;color:rgba(15,27,51,.68)}
 .ox .nr,.nr.ox{height:0;padding:0 16px;overflow:hidden;border-bottom:0;transition:height .5s cubic-bezier(.22,1,.36,1)}
 .ox .nr.open,.nr.open.ox{height:50px;border-bottom:1px solid var(--line)}
 .ox .nr>*,.nr.ox>*{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px) scale(.95);transition:opacity .4s ease-out .15s,transform .4s ease-out .15s}
@@ -1457,10 +1457,10 @@ html[lang^="zh"] .xpc li{letter-spacing:0}
 .aglist{display:flex;flex-direction:column}
 .agb{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;border:0;background:none;padding:10px 0;font:inherit;text-align:left;color:var(--muted);cursor:pointer;transition:color .3s}
 .agb span{font-size:18px;line-height:1.2}
-.agb small{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;transition:color .3s}
+.agb small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;transition:color .3s}
 .agb:hover{color:var(--ink2)}
-.agb[aria-selected="true"]{color:var(--ink)}
-.agb[aria-selected="true"] small{color:var(--ink2)}
+.agb:is([aria-selected="true"],[aria-expanded="true"]){color:var(--ink)}
+.agb:is([aria-selected="true"],[aria-expanded="true"]) small{color:var(--ink2)}
 .agb:focus-visible{outline:2px solid var(--gs);outline-offset:2px;border-radius:4px}
 .agright{min-width:0}
 .agcard{display:flex;flex-direction:column;gap:12px;border-radius:16px;background:var(--card);padding:10px}
@@ -1904,11 +1904,11 @@ html[lang^="zh"] .inpm li.inpmh{letter-spacing:.02em}
 #cn .dth{display:flex;align-items:center;gap:8px;padding-bottom:8px}
 #cn .dav{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#F5F5F5;color:#1a1816;font-size:10px;font-weight:600}
 #cn .dth b{flex:1;font-size:12px;font-weight:510;color:#1a1816}
-#cn .dth small{font-size:11px;color:#9D9D9C}
+#cn .dth small{font-size:11px;color:#737373}
 #cn .dtr{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #F3F3F3;font-size:11.5px;line-height:1.3;color:#1a1816}
 #cn .dtr>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cn .dtr svg{flex:none}
-#cn .dtr em{flex:none;font-style:normal;font-size:10.5px;color:#9D9D9C}
+#cn .dtr em{flex:none;font-style:normal;font-size:10.5px;color:#737373}
 #cn .dtr em.s-b{color:#B8483B}
 #cn .dspin{animation:dspin 1.6s linear infinite}
 @keyframes dspin{to{transform:rotate(360deg)}}
@@ -1943,10 +1943,14 @@ html[lang^="zh"] .inpm li.inpmh{letter-spacing:.02em}
 @media (min-width:1024px){.ptl{width:340px;flex:none;padding:24px 0}}
 .ptsub{font-size:15px;line-height:1.5;color:var(--ink2)}
 .ptsteps{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
-.ptsteps li{display:flex;flex-direction:column;gap:3px;padding:14px 0 14px 16px;border-left:2px solid var(--line);transition:border-color .4s,opacity .4s;opacity:.55}
-.ptsteps li.on{border-left-color:var(--ink);opacity:1}
-.ptsteps b{font-size:15px;font-weight:500;color:var(--ink)}
-.ptsteps span{font-size:13.5px;line-height:1.45;color:var(--ink2)}
+/* a step not yet reached is quieter by its colour, not by fading the whole row: at 55% its words read 4.2:1 and 2.6:1
+   (Lighthouse, 2026-12-10); in the muted colour they read 5.1:1 */
+.ptsteps li{display:flex;flex-direction:column;gap:3px;padding:14px 0 14px 16px;border-left:2px solid var(--line);transition:border-color .4s}
+.ptsteps li.on{border-left-color:var(--ink)}
+.ptsteps b{font-size:15px;font-weight:500;color:var(--muted);transition:color .4s}
+.ptsteps span{font-size:13.5px;line-height:1.45;color:var(--muted);transition:color .4s}
+.ptsteps li.on b{color:var(--ink)}
+.ptsteps li.on span{color:var(--ink2)}
 .ptpanel{position:relative;flex:1;min-width:0;max-width:852px;min-height:420px;border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px 56px;overflow:hidden}
 .ptwin{position:relative;width:min(520px,100%);background:#fff;border:1px solid #EBEBEB;border-radius:14px;overflow:hidden}
 .ptbar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #F0F0F0;background:#FAFAFA}
@@ -2117,7 +2121,7 @@ body #agencies .agk-f .agt{color:rgba(255,255,255,.85)!important}
 #agencies .agk-p{background:#EAF1F8}
 #agencies .agk-m{background:#fff;box-shadow:inset 0 0 0 1px #DCE6F0}
 #agencies .agk-f .agh b,#agencies .agk-f small{color:var(--ink)}
-#agencies .agk-f span{color:rgba(15,27,51,.62)}
+#agencies .agk-f span{color:rgba(15,27,51,.7)}
 body #agencies .agi .agk-f .agt,body #agencies .agk-f .agt{color:#1F3F6B!important}
 #agencies .agkey .agt-f::after{background:#D5E3F2;box-shadow:inset 0 0 0 1px #B9CDE4}
 #agencies .agkey .agt-p::after{background:#EAF1F8;box-shadow:inset 0 0 0 1px #D3E0EE}
@@ -2608,7 +2612,7 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
   #invR.fold95:not(.open95)>:nth-child(n+7){display:none}
 }
 @media (min-width:768px){#pricing .prlist+.more95,#pmCalc+.more95,#invR+.more95{display:none}}
-@media (max-width:1023px){#agTabs.fold95:not(.open95)>.agb:nth-of-type(n+5):not([aria-selected="true"]){display:none}}
+@media (max-width:1023px){#agTabs.fold95:not(.open95)>.agb:nth-of-type(n+5):not([aria-selected="true"],[aria-expanded="true"]){display:none}}
 @media (min-width:1024px){#agTabs+.more95{display:none}}
 #pricing .prlist+.more95{margin-top:4px}
 #pmCalc+.more95{justify-self:start}
@@ -2938,6 +2942,11 @@ html[lang^="zh"] .c96big{font-family:var(--zhserif);font-weight:500;font-size:56
 .c96bd dt{font-size:15px;line-height:1.35;color:var(--ink)}
 .c96bd dd{margin:0;font-size:18px;font-weight:500;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .c96bd small{grid-column:1/-1;font-size:13px;line-height:1.45;color:var(--ink2)}
+/* each row's note, its button and its two boxes are <dd>s (2026-12-10): a <dl> group holds only <dt> and <dd>, and a
+   screen reader lost the list's shape at the <small> and the <button>. They draw as they did. */
+.c96bd dd.c96n{grid-column:1/-1;font-size:13px;line-height:1.45;font-weight:400;text-align:left;color:var(--ink2);white-space:normal;font-variant-numeric:normal}
+.c96bd dd.c96act{grid-column:1/-1;font-size:inherit;font-weight:400;text-align:left;white-space:normal}
+.c96bd dd.c96sl{margin-top:12px;font-size:inherit;font-weight:400;text-align:left;white-space:normal}
 .c96bd .net{border-top:1.5px solid var(--ink)}
 .c96bd .net dt{font-weight:600}
 .c96bd .net dd{font-size:22px;font-weight:600}

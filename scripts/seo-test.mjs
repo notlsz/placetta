@@ -380,6 +380,41 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
       check(`${f} preloads the headline font and no other`, pre.length === 1 && pre[0] === `/fonts/${hero.file}`, pre.join(", "));
     }
   }
+  // 2026-12-10: text a reader with weak sight can read, and names that say what a control shows (docs/LESSONS.md,
+  // "faint text and wrong names")
+  {
+    const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), over = (fg, a, bg) => fg.map((v, i) => Math.round(v * a + bg[i] * (1 - a)));
+    const lum = c => { const v = c.map(x => x / 255).map(x => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const gm = /--muted:(#[0-9A-Fa-f]{6});/.exec(read("scripts/guides.css"))?.[1] ?? "#ffffff";
+    check("the guides' muted text reads at least 4.5:1 on the paper, on white and on the tab strip", ["#F5F5F4", "#FFFFFF", "#ECEBE8", "#EDEFF3"].every(bg => ratio(hex(gm), hex(bg)) >= 4.5), gm);
+    const ink3 = +(/--ink3:rgba\(5,10,20,(\.\d+)\)/.exec(read("site/help/index.html"))?.[1] ?? 0);
+    check("the Help Center's faint text reads at least 4.5:1 on its page and its cards", [[251, 251, 250], [255, 255, 255]].every(bg => ratio(over([5, 10, 20], ink3, bg), bg) >= 4.5), ink3);
+    const news = readdirSync("site/news").map(d => `site/news/${d}/index.html`).filter(f => existsSync(f));
+    check(`the ${news.length} news pages' muted text reads at least 4.5:1 on their page`, news.length >= 7 && news.every(f => ratio(hex(/--muted:(#[0-9A-Fa-f]{6});/.exec(read(f))?.[1] ?? "#ffffff"), hex("#F4F5F7")) >= 4.5));
+    const lj = read("site/locale.js"), fb = /\.pl-locale-r\{color:var\(--muted,(#[0-9A-Fa-f]{6})\)\}/.exec(lj)?.[1] ?? "#ffffff";
+    check("the language button's region reads at least 4.5:1 on its pill where a page sets no muted colour", ratio(hex(fb), hex("#EDEFF3")) >= 4.5, fb);
+    check("the language button's name starts with what it shows", lj.includes('"Language: ") + p[0] + (p[1] ? " " + p[1] : "")') && lj.includes('<span class="pl-locale-n"></span> <span class="pl-locale-r"></span>'));
+    const css = read("site/landing.css"), js = read("site/landing.js"), more = read("site/more.html");
+    check("More: a step not yet reached is quieter by colour, never by fading the row", !/\.ptsteps li\{[^}]*opacity/.test(css) && /\.ptsteps b\{[^}]*color:var\(--muted\)/.test(css) && /\.ptsteps li\.on b\{color:var\(--ink\)\}/.test(css));
+    check("More: the table's header, the dashboard's small print, a region's count and the dark section's label read 4.5:1", /\.th\{[^}]*color:rgba\(15,27,51,\.68\)\}/.test(css) && /#cn \.dth small\{font-size:11px;color:#737373\}/.test(css) && /\.agb small\{font-size:13px;color:var\(--muted\);/.test(css) && /\.vis-k\{[^}]*color:#8C8982;/.test(more) && ratio(hex("#8C8982"), hex("#0F0E0D")) >= 4.5 && ratio(hex("#737373"), hex("#FFFFFF")) >= 4.5);
+    const dl = /<dl class="c96bd">([\s\S]*?)<\/dl>/.exec(more)?.[1] ?? "", kids = [...dl.matchAll(/<div[^>]*>([\s\S]*?)<\/div>/g)].map(m => m[1].replace(/<(dt|dd)\b[^>]*>[\s\S]*?<\/\1>/g, "").trim());
+    check("More: each row of the cost list holds only terms and their values (<dt>, <dd>)", kids.length >= 4 && kids.every(k => k === ""), kids.filter(Boolean).join(" | ").slice(0, 200));
+    check("More: the agencies are tabs side by side and a group of disclosures when the card sits inside the list", js.includes('tabsEl.setAttribute("role", wide ? "tablist" : "group")') && js.includes('b.setAttribute("aria-expanded", String(on))') && css.includes('.agb:is([aria-selected="true"],[aria-expanded="true"]){color:var(--ink)}'));
+    const T = k => [...js.matchAll(new RegExp(`"${k.replace(".", "\\.")}":"([^"]*)"`, "g"))].map(m => m[1]);
+    check("More: the demo's play button is named by what it shows, in both languages", T("watch.len").length === 2 && T("watch.len").every((v, i) => T("watch.play")[i]?.startsWith(v)), T("watch.play").join(" | "));
+    const help = read("site/help/index.html");
+    check("Help: the menu button's name starts with the section it shows", /function menuName\(\)\{ const sec = \$\("mbarSec"\)\.textContent\.trim\(\); \$\("menuBtn"\)\.setAttribute\("aria-label", \(sec \? sec \+ ", " : ""\) \+ u\("menu"\)\); \}/.test(help) && (help.match(/menuName\(\);/g) || []).length >= 3);
+  }
+  // 2026-12-10: the guides index held still on a phone and moved 78px on a desktop (docs/LESSONS.md, "tabs that arrive
+  // with the script")
+  {
+    const gcss = read("scripts/guides.css"), hub = read("site/guides/index.html");
+    check("the guides index arrives with its tabs shown and its first region open; a <noscript> rule shows every region with scripts off", !/body:not\(\.tabbed\) \.tabs\{display:none\}/.test(gcss) && gcss.includes("body:not(.tabbed) .panel~.panel{display:none}") && hub.includes("<noscript><style>.tabs{display:none!important}.panel~.panel{display:block!important}</style></noscript>") && read("site/guides/guides.css") === gcss);
+    check("the guides' stacks name Inter's stand-ins right after Inter, and their figures are one width per digit in columns of one width", !/"Inter",(?!"Inter Roboto","Inter Arial","Inter DejaVu",)/.test(gcss) && (gcss.match(/"Inter","Inter Roboto","Inter Arial","Inter DejaVu",/g) || []).length >= 2 && /\.stats dd\{[^}]*font-variant-numeric:tabular-nums\}/.test(gcss) && /\.stats div\{[^}]*min-width:92px\}/.test(gcss));
+    const logos = [...hub.matchAll(/<img src="\/guides\/sponsors\/[^"]+"[^>]*>/g)].map(m => m[0]);
+    check("every sponsor logo says its width and its height", logos.length >= 3 && logos.every(t => /\swidth="\d+"/.test(t) && /\sheight="20"/.test(t)), logos.filter(t => !/\swidth="\d+"/.test(t)).join(" "));
+  }
   // 2026-12-10: the Customers page asked for ten 190 KB photos and a 488 KB logo before its first screen
   // (docs/LESSONS.md, "ten photos ahead of the first screen")
   {

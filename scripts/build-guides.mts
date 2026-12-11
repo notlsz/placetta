@@ -220,8 +220,12 @@ const SPONSORS: { name: string; url: string | null; logo?: string }[] = [
 ];
 const LOGOS = SPONSORS.flatMap(sp => ["svg", "png"].flatMap(ext => { try { return [{ name: sp.name, file: `${slug(sp.name)}.${ext}`, bytes: readFileSync(`scripts/sponsors/${slug(sp.name)}.${ext}`) }]; } catch { return []; } }));
 const sponsorLogo = (s: (typeof SPONSORS)[number]) => { const x = LOGOS.find(y => y.name === s.name); return x ? `/guides/sponsors/${x.file}` : undefined; };
+/* A logo's width at the 20px it is drawn tall, from its own viewBox, written on its <img>: with the height alone the
+   strip was one line until the logos arrived and two after, on a phone on a slow connection, and the page under it
+   moved (layout shift 0.006, 2026-12-10). */
+const sponsorWidth = (s: (typeof SPONSORS)[number]) => { const x = LOGOS.find(y => y.name === s.name), m = x && /\.svg$/.test(x.file) ? /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(x.bytes.toString("utf8")) : null; return m ? Math.round(20 * +m[1] / +m[2]) : undefined; };
 const sponsors = (l: L) => `<aside class="sponsors" aria-label="${l === "zh" ? "赞助方" : "Sponsors"}"><span>${l === "zh" ? "赞助方" : "Sponsored by"}</span>${SPONSORS.map(sp => {
-  const logo = sp.logo ?? sponsorLogo(sp), inner = logo ? `<img src="${logo}" alt="${esc(sp.name)}" height="20">` : `<b>${esc(sp.name)}</b>`;
+  const logo = sp.logo ?? sponsorLogo(sp), w = sp.logo ? undefined : sponsorWidth(sp), inner = logo ? `<img src="${logo}" alt="${esc(sp.name)}"${w ? ` width="${w}"` : ""} height="20">` : `<b>${esc(sp.name)}</b>`;
   return sp.url ? `<a href="${sp.url}" rel="sponsored noopener" target="_blank" data-track="sponsor_${slug(sp.name)}">${inner}</a>` : `<span class="sp">${inner}</span>`;
 }).join("")}</aside>`;
 
@@ -930,7 +934,7 @@ ${sourcing(l)}
 <form class="find" role="search"><label class="sr" for="q">${l === "zh" ? "搜索城市、表格或问题" : "Search cities, forms or questions"}</label><input id="q" type="search" autocomplete="off" placeholder="${l === "zh" ? "搜索城市、表格或问题，例如 上海 或 SS-4" : "Search a city, form or question, e.g. Dubai or SS-4"}"><p class="count" id="count" aria-live="polite"></p></form>
 <dl class="stats"><div><dt>${l === "zh" ? "城市" : "Cities"}</dt><dd>${placesUsed.length}</dd></div><div><dt>${l === "zh" ? "指南" : "Guides"}</dt><dd>${nGuides}</dd></div><div><dt>${l === "zh" ? "官方表格" : "Official forms"}</dt><dd>${FORMS.length}</dd></div><div><dt>${l === "zh" ? "语言" : "Languages"}</dt><dd>2</dd></div></dl>${sponsors(l)}</header>
 <section class="wrap block" id="cities"><h2 class="sec">${l === "zh" ? "品牌正在扩张的城市" : "Where brands are expanding"}</h2>
-<div class="tabs" role="tablist" aria-label="${l === "zh" ? "地区" : "Region"}">${REGIONS.map((r, i) => `<button type="button" role="tab" id="t-${r.id}" aria-controls="r-${r.id}" aria-selected="${i === 0}">${esc(r.name[l])}<span>${placesUsed.filter(p => REGION(p.country) === r.id).length}</span></button>`).join("")}</div>
+<div class="tabs" role="tablist" aria-label="${l === "zh" ? "地区" : "Region"}">${REGIONS.map((r, i) => `<button type="button" role="tab" id="t-${r.id}" aria-controls="r-${r.id}" aria-selected="${i === 0}">${esc(r.name[l])}<span>${placesUsed.filter(p => REGION(p.country) === r.id).length}</span></button>`).join("")}</div><noscript><style>.tabs{display:none!important}.panel~.panel{display:block!important}</style></noscript>
 ${regionPanels}</section>
 <section class="wrap block" id="by-business"><h2 class="sec">${l === "zh" ? "按行业" : "By sector"}</h2>
 ${SECTORS.map(sc => ({ sc, hs: bizHubs.filter(x => x.b.sector === sc.id) })).filter(x => x.hs.length).map(({ sc, hs }) => `<div class="sector" id="sector-${sc.id}"><h3>${esc(sc.name[l])}</h3><ul class="qgrid">${hs.map(x => `<li><a href="${bizPath(x.b, l)}">${esc(x.b.plural[l])}</a></li>`).join("")}</ul></div>`).join("\n")}</section>

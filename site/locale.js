@@ -289,7 +289,7 @@
     ".pl-locale-btn:hover{filter:brightness(.97)}",
     ".pl-locale-btn:focus-visible{outline:2px solid var(--ink,#0F1B33);outline-offset:2px}",
     ".pl-locale-btn svg{flex:none;color:var(--ink2,#5B6378)}",
-    ".pl-locale-n{font-weight:500}.pl-locale-r{color:var(--muted,#9AA1AE)}.pl-locale-r:empty{display:none}",
+    ".pl-locale-n{font-weight:500}.pl-locale-r{color:var(--muted,#656D7C)}.pl-locale-r:empty{display:none}",
     ".pl-locale-pop{position:fixed;z-index:1000;width:320px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px;border-radius:18px;background:#fff;color:#0F1B33;box-shadow:0 1px 2px rgba(15,27,51,.06),0 16px 48px rgba(15,27,51,.16);text-align:start}",
     ".pl-locale-q{display:block;box-sizing:border-box;width:100%;height:40px;margin:0 0 6px;padding:0 14px;border:0;border-radius:12px;background:#F4F5F7;color:#0F1B33;font:inherit;font-size:14.5px;outline:none}",
     ".pl-locale-q:focus{box-shadow:0 0 0 2px rgba(15,27,51,.2)}",

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { minifySite } from "./scripts/minify-site.mjs";
 import { defineConfig, type Plugin } from "vite";
 import type { Plugin as PostcssPlugin } from "postcss";
 import react from "@vitejs/plugin-react";
@@ -10,7 +11,7 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 const website = (): Plugin => ({
   name: "placetta-website",
   apply: "build",
-  closeBundle() { if (existsSync("site")) { cpSync("site", "dist", { recursive: true }); externalizeScripts("dist"); noGoogleFonts("dist"); } },
+  closeBundle() { if (existsSync("site")) { cpSync("site", "dist", { recursive: true }); externalizeScripts("dist"); noGoogleFonts("dist"); minifySite("dist"); } },
 });
 
 /** The website's CSP allows scripts from the site itself only (no 'unsafe-inline', vercel.json), so every inline

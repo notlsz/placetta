@@ -11295,3 +11295,101 @@ gets its photos before load; the first panel's two are preloaded; no logo file i
   only, and the rest after the page has loaded.
 - A file is checked for what it weighs against how large it is drawn. Work a browser would repeat on every visit
   (a crop, a filter) is done once in the file.
+
+## 2026-12-10: a quarter of the stylesheet was notes: the build shipped site/ as written
+
+**What happened.** After the fonts were fixed, the largest item Lighthouse listed on the landing was unused bytes:
+74 KB of a 100 KB stylesheet, 49 KB of a 158 KB script. A phone waits for the stylesheet before it draws anything.
+
+**Why.** `site/` is written to be read, with its reasons beside the code: `landing.css` is 433 KB with 49 KB of
+comments, `landing.js` 490 KB. The build copied `site/` into `dist/` unchanged, and Vercel compresses on the fly at a
+low setting (97 KB for `landing.css`, which a patient compressor makes 75).
+
+**The fix.** `scripts/minify-site.mjs`, run by `vite.config.ts` on `dist/` after `site/` is copied in: every `.css`,
+`.js` and inline `<style>` of the website loses its comments and spacing, and nothing else. `landing.css` 97 KB to
+75 KB on the wire, `landing.js` 169 KB to 146 KB, `hant.js`, `locale.js` and `count-on.js` about 40% each. Two things
+were tried and refused. Shortening names: esbuild renamed 124 of `landing.js`'s 125 top-level functions, which are
+globals other scripts call. Shortening stylesheet syntax: it joined 28 pairs of neighbouring rules into one rule
+with two selectors, and a browser that can't read one selector of a list drops the whole rule. `site/` is unchanged,
+so every check that reads it reads what it read before. On a phone, locally: / 92 to 95, /zh 91 to 92.
+
+**The guard.** `npm run test:minify` (in CI before the build): every stylesheet keeps every rule and every font
+face and has no comment; every script parses and keeps every top-level function name and every run of Chinese text;
+a page changes only inside `<style>`; a script that doesn't parse ships as written with a warning; `app/`, `vendor/`
+and `*.min.js` are left alone; the options that rename or join are off. `test:site-links` and `test:count-on` were run
+against the built `dist/`.
+
+**Rules.**
+- What is written for the next reader and what is sent to a phone are two files. Comments are free in the first
+  only if a step removes them from the second.
+- The check that counts is the one CI runs. `tsc --noEmit -p .` passed and `tsc -b`, which also reads the build's
+  own config, failed the push on the new module's missing types. Run the command in `ci.yml`, not a near one.
+- A minifier is given the narrowest job that gets the bytes: here, comments and spacing. Each further setting is
+  tried on the real files and its output counted (rules, names) before it is switched on.
+
+## 2026-12-10: the guides index held still on a phone and moved 78px on a desktop
+
+**What happened.** The live guides index, measured at 1280px: layout shift 0.0077, the one page of the site over
+0.0005. On a phone it was 0.000, which is where it had been measured. Served with a network's delay, the phone
+moved too: 0.006.
+
+**Why.** Three causes. The region tabs were hidden until the page's script ran (`body:not(.tabbed) .tabs`), and on a
+desktop they sit on the first screen, so their arrival pushed the city list down 78px. The three sponsor logos
+carried a height and no width: on a narrow screen the strip was one line until they loaded and two after. And on a
+machine without Inter (found when the index joined the layout check, whose browser hides the site's fonts): the
+guides' stacks named Inter without its stand-ins, the one stylesheet the stand-ins' check left out, and the four
+figures under the headline were each as wide as their digits, which differ between Inter and any stand-in (0.012).
+
+**The fix.** `scripts/guides.css` and `scripts/build-guides.mts`: the page arrives with its tabs shown and its first
+region open (the other regions are hidden by CSS until the script takes over, and a `<noscript>` rule shows them all
+with scripts off); each sponsor logo's width is read from its own viewBox and written on its `<img>`; the stacks
+name Inter's stand-ins after Inter; the figures are set at one width per digit, in columns as wide as the widest.
+`scripts/guides-day.mts` leaves both out of a guide's hash, so no guide is re-dated by them.
+`content-visibility:auto` on the index's sections was tried for its 970 ms of layout and dropped: it saved nothing
+measurable.
+
+**Not fixed.** At 768px, on a machine without Inter, each city's row of business links wraps to three lines in the
+stand-in and two in Inter, and the cities at the foot of the first screen move (0.014). A stand-in matches a font's
+average width, not every word's. The ways out are to preload Inter on the index or to set the guides in the device's
+own sans, as they already are on Apple devices; neither is done.
+
+**The guards.** `test:site-links` step 8: the index at 375 and 1280, in English and Chinese, as it loads and with its
+logos 500 ms late, in a browser without the site's fonts. `test:seo`: the tabs aren't hidden before the script, the
+`<noscript>` rule is in the page, every sponsor logo says its width and height, and the guides' stacks name Inter's
+stand-ins.
+
+**Rules.**
+- A page is measured at each width it is designed for and on a slow connection. What is below the first screen on a
+  phone is on it on a desktop, and a file that arrives at once on a fast line arrives after the first paint on a slow
+  one.
+- What a script will show is in the page as it arrives, in the state the script will leave it; the script adds
+  behaviour, not boxes.
+- Every `<img>` says its width and its height.
+
+## 2026-12-10: faint text and wrong names: five pages under 100 for accessibility
+
+**What happened.** Lighthouse's accessibility score: /more.html 90, /help/ 94, the guides 96 and 97, the news pages
+96, and one item on every page of the site.
+
+**Why.** Each page had a "muted" grey chosen by eye: 3.1:1 on the guides, 3.2:1 in the Help Center, 2.4:1 on the news
+pages, where 4.5:1 is the least a small line of text needs. /more.html dimmed a step not yet reached by fading its
+whole row to 55%. Three buttons had a name that left out the words on them (the language button on every page, the
+demo's play button, the Help Center's menu). Two structures said one thing and held another: a `<dl>` with
+`<small>` and `<button>` among its terms, and a tab list that, on a narrow screen, held its own panel.
+
+**The fix.** The greys: `--muted` #6B6660 on the guides, `--ink3` at 58% in the Help Center, `--muted` #656D7C on the
+news pages and as the language button's fallback, and five colours on /more.html. A step not yet reached is quieter
+by its colour. Each button's name starts with what it shows. The cost list's notes and button are `<dd>`s, drawn as
+before. On a narrow screen the agencies are a group of disclosures (`aria-expanded`), side by side they are tabs.
+All five pages now score 100.
+
+**The guard.** `test:seo` computes each grey's contrast on its backgrounds and fails under 4.5; checks the step rule
+has no `opacity`; that each `<dl>` row holds only `<dt>` and `<dd>`; that the agencies' roles follow the layout; and
+that each of the three names starts with its button's words.
+
+**Rules.**
+- A text colour is chosen with its contrast worked out on every background it sits on, and the number is written
+  beside the token. Below 4.5:1 it is decoration, not text.
+- A state is shown by colour, weight or a mark, never by fading text.
+- A control's accessible name starts with the words on it. A list, a table or a tab set holds only what its kind
+  may hold, in every layout the page takes.
