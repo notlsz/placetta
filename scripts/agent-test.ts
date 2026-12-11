@@ -4526,6 +4526,43 @@ console.log("\n# Odelia takes the person to a place in the app (src/appPlaces.ts
   ok(PLACES.every(p => views.has(p.view)), "every place is on a page the app has", PLACES.filter(p => !views.has(p.view)).map(p => p.id));
   ok(PLACES.filter(p => p.view === "settings" && p.sub).every(p => SETTINGS_SECTIONS.includes(p.sub!)), "every Settings place is a section Settings shows", PLACES.filter(p => p.view === "settings" && p.sub && !SETTINGS_SECTIONS.includes(p.sub)).map(p => p.id));
   ok(new Set(PLACES.map(p => p.id)).size === PLACES.length, "no two places share an id");
+  // every screen has a place (2026-12-11: Leads, Ideas, Partners and seven Settings sections had none, so "where are my
+  // leads" or "turn off auto-renew" went to the model, or to the wrong place). Read from the code, so a new page, tab or
+  // Settings section with no place fails here: the views (src/ctx.ts), their tabs (src/route.ts TABS; a page's first tab
+  // is the page itself) and every section Settings shows.
+  {
+    const { readFileSync } = await import("node:fs");
+    const viewSrc = /export type View = ([^;]+);/.exec(readFileSync("src/ctx.ts", "utf8"))?.[1] ?? "";
+    const allViews = [...viewSrc.matchAll(/"(\w+)"/g)].map(m => m[1]);
+    ok(allViews.length >= 10 && allViews.every(v => views.has(v)), "the pages, read from src/ctx.ts", allViews);
+    const tabsSrc = /export const TABS[^=]*=\s*\{([\s\S]*?)\};/.exec(readFileSync("src/route.ts", "utf8"))?.[1] ?? "";
+    const tabs = [...tabsSrc.matchAll(/(\w+):\s*\[([^\]]*)\]/g)].flatMap(m => [...m[2].matchAll(/"(\w+)"/g)].map((t, i) => ({ view: m[1], sub: i === 0 ? undefined : t[1] })));
+    // not a place anyone is taken to: the Placetta team's own filing queue, shown only to staff
+    const NOT_A_PLACE: Record<string, string> = { queue: "the team's filing queue, staff only" };
+    const screens = [...allViews.filter(v => !NOT_A_PLACE[v]).map(v => ({ view: v, sub: undefined as string | undefined })), ...tabs, ...SETTINGS_SECTIONS.map(s => ({ view: "settings", sub: s as string | undefined }))];
+    const none = screens.filter(s => !PLACES.some(p => p.view === s.view && p.sub === s.sub)).map(s => s.sub ? `${s.view}/${s.sub}` : s.view);
+    ok(tabs.length >= 9 && screens.length > 40 && none.length === 0, "every page, tab and Settings section has a place Odelia can take someone to", none);
+    // and each is asked for in four ways: English, Mandarin, Cantonese, and the Mandarin in Traditional characters as
+    // Taiwan and Hong Kong write them (the dictionary the 繁 button uses)
+    const { runInNewContext } = await import("node:vm");
+    const g: { OpenCC?: { Converter: (o: { from: string; to: string }) => (s: string) => string } } = {};
+    runInNewContext(readFileSync("site/vendor/opencc-cn2t.js", "utf8"), { globalThis: g, self: g });
+    const tw = g.OpenCC!.Converter({ from: "cn", to: "tw" }), hk = g.OpenCC!.Converter({ from: "cn", to: "hk" });
+    const missed: string[] = [];
+    for (const p of PLACES) {
+      const asks: [string, string][] = [["en", p.say.en], ["zh", p.say.zh], ["yue", p.say.yue], ["zh-TW", tw(p.say.zh)], ["zh-HK", hk(p.say.zh)], ["yue-TW", tw(p.say.yue)]];
+      for (const [lang, said] of asks) { const got = findPlace(said)?.id; if (got !== p.id) missed.push(`${p.id} ${lang} "${said}" went to ${got ?? "nothing"}`); }
+      if (!/[a-z]/i.test(p.say.en) || !/[㐀-鿿]/.test(p.say.zh) || !/[㐀-鿿]/.test(p.say.yue)) missed.push(`${p.id}: an ask is missing its language`);
+    }
+    ok(missed.length === 0, `every place is found when asked for in English, Mandarin, Cantonese and Traditional (${PLACES.length * 6} asks)`, missed);
+    // every character in the places' Chinese words is read back from both Traditional forms, so a word added later that
+    // plainZh can't reach fails here, not on a Taiwan or Hong Kong owner
+    const { plainZh } = await import("../src/appPlaces");
+    const chars = [...new Set(PLACES.flatMap(p => [...p.words.source].filter(c => /[㐀-鿿]/.test(c))))];
+    const unread = chars.filter(c => plainZh(tw(c)) !== c || plainZh(hk(c)) !== c).map(c => `${c} (${tw(c)}, ${hk(c)})`);
+    ok(chars.length > 100 && unread.length === 0, `every Chinese character the places match on is read back from Traditional (${chars.length})`, unread);
+    ok(PLACES.every(p => /[㐀-鿿]/.test(p.words.source)), "every place has Chinese words to match", PLACES.filter(p => !/[㐀-鿿]/.test(p.words.source)).map(p => p.id));
+  }
   // the words people use, said vaguely or in Chinese, land on the place that does it
   const cases: [string, string][] = [
     ["I want to change my password", "settings.password"], ["how do I reset my login password", "settings.password"], ["我想改密码", "settings.password"],

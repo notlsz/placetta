@@ -12020,3 +12020,28 @@ that each of the three names starts with its button's words.
 - A state is shown by colour, weight or a mark, never by fading text.
 - A control's accessible name starts with the words on it. A list, a table or a tab set holds only what its kind
   may hold, in every layout the page takes.
+
+## 2026-12-11: ten screens Odelia couldn't take anyone to
+
+**What happened.** "Where are my leads", "turn off auto-renew", "what does headquarters see" and "點樣取消自動續費"
+found no place in the app (src/appPlaces.ts), so each went to the model, which could only name a place near it. Leads,
+Ideas, the Partners page and seven Settings sections (headquarters sharing, partner sharing, skills, contract and
+renewal, modules, filings past the plan, SCIM) had been added since the places were written. Words like 潜在客户 and 模块
+also failed once typed in Traditional characters, because plainZh only knows the characters it was given.
+
+**Why.** The places were a list written once, by hand, and the test checked only that each place pointed at a screen
+that exists, never the other way round. Nothing asked for each place in Cantonese or in Traditional characters.
+
+**The fix.** A place for each of the ten. Each place now carries how someone asks for it in English, Mandarin and
+Cantonese (`say`, required by its type), and the character table reads back every character the places match on.
+
+**The guard.** `test:agent` reads the pages from src/ctx.ts, their tabs from src/route.ts and the sections Settings
+shows, and fails when one has no place (the team's own queue is the one named exception). Every place is asked for six
+ways (English, Mandarin, Cantonese, and the Mandarin and Cantonese in Taiwan's and Hong Kong's characters through the
+dictionary the 繁 button uses) and must land on itself, and every Chinese character the places match on must read
+back from both Traditional forms.
+
+**Rules.**
+- A list that describes the app is checked against the app, in both directions: what it names exists, and what exists
+  is named.
+- A screen ships with its place: the words people use for it in English, Mandarin and Cantonese.
