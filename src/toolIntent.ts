@@ -8,7 +8,7 @@
 import type { Tool } from "./live";
 import { fold } from "./odeliaMemory/fold";
 
-export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending" | "customers" | "app" | "appeals" | "visas";
+export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending" | "customers" | "app" | "appeals" | "visas" | "sellers";
 export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegExp }> = {
   stores: {
     tools: ["add_store", "update_store", "remove_store", "replicate_store", "split_job", "plan_markets", "connected_locations", "company_profile",
@@ -61,6 +61,12 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     tools: ["appeal_options", "appeal_case"],
     about: "an agency's denial, rejection, violation or fine: the ways to appeal it, their deadlines, and building the appeal",
     words: /\b(appeal\w*|denied|denial|den(y|ies)|reject\w*|refus\w*|turned (it |us |me )?down|sent (it )?back|returned|hearings?|reconsider\w*|overturn\w*|contest\w*|disput\w*|violations?|citations?|fine[ds]?|penalt\w+|revok\w*|suspend\w*)\b|申诉|上诉|驳回|拒绝|被拒|退回|听证|复议|罚款|处罚|吊销|暂停/i,
+  },
+  // the documents an online seller needs for the United States, as fill-in-the-blank templates (src/sellerTemplates.ts)
+  sellers: {
+    tools: ["seller_template"],
+    about: "a US online seller's documents as fill-in-the-blank templates: a Children's Product Certificate, an FCC declaration, a U.S. agent designation, the facts sheet for a trademark, design patent or copyright filing",
+    words: /\b(cpc|children'?s product certificate|sdoc|declaration of conformity|fcc|u\.?s\.? agent|authorized representative|trademarks?|declaration of use|section 8|design patents?|copyrights?|templates?|fill-?in|amazon sellers?)\b|儿童产品|兒童產品|符合性声明|符合性聲明|美代|美国代理|美國代理|授权代表|授權代表|商标|商標|外观|外觀|专利|專利|版权|版權|模板|範本|亚马逊|亞馬遜/i,
   },
   visas: {
     tools: ["visa_options"],

@@ -27,6 +27,7 @@ import { readStart } from "../src/plan/line";
 import { worldPlaces } from "../src/forms/world";
 import { setCheck } from "../src/core";
 import type { Workspace } from "../src/model";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const ACCOUNTS = [
   { sector: "E-commerce", what: "Online store selling toys and lingerie", city: "Los Angeles", state: "CA", zip: "90012" },
@@ -141,4 +142,5 @@ for (const c of ACCOUNTS) {
 }
 console.log("\nsector                     plan  who takes each licence                                        to the decision  on Deadlines\n" + rows.join("\n"));
 console.log(`\nNo renewal rule on the form (${norule.size}): one-time registrations and permits, or a rule not read yet:\n  ` + [...norule].sort().join("\n  "));
-if (fails) { console.error(`\n${fails} failed`); process.exit(1); } else console.log("\nall passed");
+if (fails) console.error(`\n${fails} failed`); else console.log("\nall passed");
+exitWhenWritten(fails ? 1 : 0);

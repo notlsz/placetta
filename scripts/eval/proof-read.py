@@ -216,7 +216,13 @@ def text_of(url, ua=UA):
 WALL = re.compile(r"verifying your browser|radware|perfdrive|access denied|request rejected|attention required|just a moment|are you a robot|captcha|enable javascript|incident id|"
                   # a site answering 200 with its stand-in while it is down: French customs' "Portail de secours" stood where
                   # the EORI page is on 2026-12-09 and was read as "the sentence is gone"
-                  r"portail de secours|temporarily unavailable|(?:under|down for|en cours de) maintenance", re.I)
+                  r"portail de secours|temporarily unavailable|(?:under|down for|en cours de) maintenance|"
+                  # the same stand-in in the site's own language: Poland's Biznes.gov.pl answered 200 with "Prace serwisowe:
+                  # Strona Biznes.gov.pl jest czasowo niedostępna" on 2026-12-11 and its KRS sentence was called gone
+                  r"prace serwisowe|czasowo niedost\u0119pn|przerwa techniczna|wartungsarbeiten|vor\u00fcbergehend nicht (?:verf\u00fcgbar|erreichbar)|"
+                  r"temporairement indisponible|(?:en|em|in) (?:mantenimiento|manuten\u00e7\u00e3o|manutenzione)|temporalmente (?:no disponible|fuera de servicio)|"
+                  r"temporariamente indispon\u00edvel|temporaneamente non disponibile|tijdelijk niet beschikbaar|"
+                  r"\u30e1\u30f3\u30c6\u30ca\u30f3\u30b9\u4e2d|\u7cfb\u7edf\u7ef4\u62a4|\u7cfb\u7d71\u7dad\u8b77|\u7f51\u7ad9\u7ef4\u62a4|\uc810\uac80 ?\uc911|bak\u0131m \u00e7al\u0131\u015fmas\u0131", re.I)
 
 
 # a site's own "not found" page, answered with 200: "404 Error", "Page not found", "The page you're looking for may have
@@ -248,6 +254,29 @@ def walled(text):
     rules stopped claiming over a wall; on 2026-12-03 a not-found page was read the same way (36 sentences)."""
     t = re.sub(r"\s+", " ", text or "").strip()
     return len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t))) or (len(t) < 3000 and bool(GATE.search(t))) or not_found(text)
+
+
+SITES = {}
+
+
+def whole_site(url, status, fetch=None):
+    """True when a page answered 404 or 410 and its site's home page did too: the site is down or refusing this reader,
+    which says nothing about where the page is. Louisiana's health department answered "HTTP Error 404. The requested
+    resource is not found." at every address, its home page included, on 2026-12-11, and two of its pages were listed
+    as moved. A page gone from a site whose home page still answers is a moved page, as before."""
+    m = re.match(r"(https?://[^/]+)(/.*)?$", url)
+    if not (status or "").startswith(("404", "410")) or not m or (m.group(2) or "/") == "/":
+        return False
+    root = m.group(1) + "/"
+    if root not in SITES:
+        SITES[root] = not any(((fetch or text_of)(root, ua)[1] or "").startswith("200") for ua in (UA, "curl/8.5.0"))
+    return SITES[root]
+
+
+def unread_note(url, status, text, today, seen):
+    """Why a page wasn't read today, for a sentence carried on the day it was last seen."""
+    why = (f"the whole site answered HTTP {status[:3]}, its home page too," if whole_site(url, status) else "HTTP " + status) if text is None else NOT_FOUND_NOTE if not_found(text) else "a bot wall or an empty page"
+    return f"{why} on {today}; last seen {seen}"
 
 
 def read_again(fetch, quote, tries=4, wait=5):
@@ -363,7 +392,7 @@ def main():
             # a page listed as read by WebFetch or in a browser that curl has since read itself: the later day curl saw
             # the sentence stands (until 2026-12-05 a day curl couldn't read it set the row back to the listed day,
             # weeks older, and the claim aged from there)
-            entry.update(checked=was["checked"], method="curl", found=True, note=f"{'HTTP ' + status if text is None else NOT_FOUND_NOTE if not_found(text) else 'a bot wall or an empty page'} on {today}; last seen {was['checked']}")
+            entry.update(checked=was["checked"], method="curl", found=True, note=unread_note(url, status, text, today, was["checked"]))
         elif url in BROWSER_SEEN:
             on = BROWSER_SEEN[url]
             entry.update(checked=on, method="browser", found=True, note=listed_note(status, text, today, on, "read in a browser"))
@@ -375,7 +404,7 @@ def main():
             # the page couldn't be read today (a bot wall, a timeout): that is not evidence the sentence is gone, so the
             # day it was last seen stands, and the claim ages out MAX_PROOF_AGE days after it unless a read finds it again
             prev = before[(url, p["quote"])]
-            entry.update(checked=prev["checked"], method=prev["method"], found=True, note=f"{'HTTP ' + status if text is None else NOT_FOUND_NOTE if not_found(text) else 'a bot wall or an empty page'} on {today}; last seen {prev['checked']}")
+            entry.update(checked=prev["checked"], method=prev["method"], found=True, note=unread_note(url, status, text, today, prev["checked"]))
         else:
             entry.update(method="curl", found=False, note=f"HTTP {status}" if text is None else "sentence not on the fetched page")
             bad.append(p["id"])

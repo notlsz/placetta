@@ -49,6 +49,8 @@ export function usedBy(tool: string, input: Record<string, unknown>, out: unknow
       return [...formOf(input.official_form_id), ...list(o.lines).flatMap(l => list(obj(l).sources).map(x => obj(x).url).filter(isUrl).map(u => page(u)))];
     case "appeal_options":
       return list(o.sources).map(x => obj(x).url).filter(isUrl).map(u => page(u));
+    case "seller_template":
+      return list(o.sources).map(x => obj(x).url).filter(isUrl).map(u => page(u as string));
     case "visa_options":
       return [...list(o.routes).map(x => obj(x).source), obj(o.who_may_advise).source].filter(isUrl).map(u => page(u as string));
     case "license_rules":

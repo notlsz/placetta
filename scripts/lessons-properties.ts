@@ -109,6 +109,7 @@ import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, licenseSteps, majorAnswer } from "../src/licenses";
 import { MAJOR_PLACE } from "../src/licenses/major";
 import { isStat, statRun, statTone } from "../src/statusList";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
 type R = () => number;
@@ -472,12 +473,41 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ["an English sentence still needs its own words", "norm", JSON.stringify(["The permit is valid for two years.", "The permit is valid for three years."]), false],
     ["a site's stand-in page while it is down is not a reading", "walled", JSON.stringify("Portail de secours | Portail de secours de la Direction Générale des Douanes et Droits Indirects " + filler), true],
     ["a real page of that length is a reading", "walled", JSON.stringify("Le numéro EORI " + filler), false],
+    // 2026-12-11: Poland's Biznes.gov.pl answered 200 with its maintenance page, in Polish, and its KRS sentence was
+    // called gone: a site's stand-in says so in the site's own language
+    ["Poland's maintenance page is not a reading", "walled", JSON.stringify("Prace serwisowe | Biznes.gov.pl Prace serwisowe Strona Biznes.gov.pl jest czasowo niedostępna. Przepraszamy za niedogodności i prosimy o cierpliwość. " + "Portal Biznes.gov.pl powstał w ramach projektu Konto przedsiębiorcy, usługi online dla firm w jednym miejscu. ".repeat(15)), true],
+    ["a real Polish page of that length is a reading", "walled", JSON.stringify("Musisz uzyskać wpis do rejestru przedsiębiorców w Krajowym Rejestrze Sądowym (KRS). " + "Rejestracja spółki odbywa się przez portal S24 lub system PRS. ".repeat(28)), false],
+    ["a German, a Spanish and a Japanese stand-in are not readings", "walled", JSON.stringify("Wartungsarbeiten: Diese Seite ist vorübergehend nicht erreichbar. " + "Wir bitten um Ihr Verständnis und sind in Kürze wieder für Sie da. ".repeat(25)), true],
+    ["nor a Spanish one", "walled", JSON.stringify("Sitio en mantenimiento. " + "Disculpe las molestias, volveremos en breve con todos los servicios. ".repeat(25)), true],
+    ["nor a Japanese one", "walled", JSON.stringify("ただいまメンテナンス中です。" + "ご不便をおかけして申し訳ございません。しばらくしてからもう一度アクセスしてください。".repeat(40)), true],
   ];
   const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([(m.norm(a[0]) in m.norm(a[1])) if f=='norm' else bool(m.walled(a)) for f,a in d]))"],
     { input: JSON.stringify(cases.map(c => [c[1], JSON.parse(c[2])])), encoding: "utf8" });
   const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
   forEvery("re-read: a Chinese sentence a tag splits is found, and a site's stand-in page while it is down keeps the last reading", cases.map((c, i) => [c[0], c[3], got[i]] as const),
     ([name, want, out]) => out === want || `${name}: ${out === undefined ? "no output " + py.stderr.slice(0, 200) : out}`);
+}
+
+// 2026-12-11 (the fixing task's re-read): Louisiana's health department answered "HTTP Error 404" at every address, its
+// home page included, and two of its pages were listed as moved, to be found at a new address that didn't exist. A page
+// that answers 404 is moved only while its site's home page still answers (scripts/eval/proof-read.py whole_site).
+{
+  const cases: [string, string, string, Record<string, string>, boolean][] = [
+    ["a page and its home page both 404: the site is down, nothing moved", "https://ldh.example.gov/page/619", "404", { "https://ldh.example.gov/": "404" }, true],
+    ["a home page that refuses (403) or errors (503) is the same", "https://a.example.gov/x.pdf", "410", { "https://a.example.gov/": "503" }, true],
+    ["a page gone from a site whose home page answers has moved", "https://www.tceq.example.gov/permitting/stormwater/industrial", "404", { "https://www.tceq.example.gov/": "200" }, false],
+    ["a timeout or a wall on the page is not asked of the home page", "https://b.example.gov/x", "000", { "https://b.example.gov/": "404" }, false],
+    ["a home page is not checked against itself", "https://c.example.gov/", "404", { "https://c.example.gov/": "404" }, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nout=[]\nfor url,status,roots in d:\n    m.SITES.clear(); out.append([bool(m.whole_site(url,status,lambda u,ua:(None,roots.get(u,'000')))), m.unread_note.__name__])\nprint(json.dumps(out))"],
+    { input: JSON.stringify(cases.map(c => [c[1], c[2], c[3]])), encoding: "utf8" });
+  const got: [boolean, string][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page that answers not found is moved only while its site's home page still answers", cases.map((c, i) => [c[0], c[4], got[i]?.[0]] as const),
+    ([name, want, out]) => out === want || `${name}: ${out === undefined ? "no output " + py.stderr.slice(0, 200) : out}`);
+  // and the committed log says so: no page is listed as moved whose note names its whole site
+  const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; note?: string }[];
+  forEvery("re-read: a whole site answering not found is carried on its last-seen day, in those words", log.filter(e => /^the whole site answered/.test(e.note ?? "")),
+    e => /^the whole site answered HTTP 4\d\d, its home page too, on \d{4}-\d\d-\d\d; last seen \d{4}-\d\d-\d\d$/.test(e.note ?? "") || `${e.id}: ${e.note}`);
 }
 
 // 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
@@ -3128,9 +3158,11 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Liquor store in Austin, TX", "pv-ttb-dealer"], ["在纽约开一家精酿酒吧", "pv-ny-sla-rw"], ["Craft beer bar in Seattle, WA", "pv-wa-lcb"]] as const, ([l, want]) => {
       const s = readStart(l); if (!s) return `${l}: no account`; const ids = plan(s).map(a => a.id);
       return (ids.includes(want) && ids.includes("pv-ttb-dealer") && !ids.some(i => /ttb-(?:brewer|winery|dsp)|ttb-producer/.test(i))) || `${l}: ${ids.filter(i => POURS_AT.test(i)).join(" ")}`; });
-  forEvery("makers of alcohol: each TTB approval quotes TTB's own page, read on 2026-12-10 and in the proof checks",
+  // "seen on or after the day it was first read", not that day alone: on 2026-12-11 curl reached ttb.gov, the re-read
+  // moved the three days forward as it should, and a property that pinned 2026-12-10 failed on a healthier log
+  forEvery("makers of alcohol: each TTB approval quotes TTB's own page, in the proof checks as seen on 2026-12-10 or since",
     ["ttb-brewer", "ttb-winery", "ttb-dsp"], id => { const f = formById(id); const p = f?.proof;
-      return (!!p && f!.agency.en.includes("TTB") && f!.fee === 0 && (PROOF_CHECKS as Record<string, string>)[`${p.read}\n${p.quote}`] === "2026-12-10") || `${id}: ${p ? p.read : "no proof"}`; });
+      return (!!p && f!.agency.en.includes("TTB") && f!.fee === 0 && ((PROOF_CHECKS as Record<string, string>)[`${p.read}\n${p.quote}`] ?? "") >= "2026-12-10") || `${id}: ${p ? p.read : "no proof"}`; });
 }
 // Chinese dishes (bug hunt 2026-12-10, LESSONS ""在纽约开一家宵夜店" got a liquor licence"): a shop named for a dish
 // (小笼包店, 肉夹馍店, 日料店, 牛排馆, 蛋挞店) got no food permit, a dish alone (开一家牛肉面, 开一家自助餐) started no
@@ -5640,8 +5672,29 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
       return !(t.length || got.length) || `${w}: ${[...t, ...got].join(", ")}`; });
 }
 
+/* 2026-12-11: the walk's log lost a suite's verdict down a pipe. A stage the nightly walk or the watch reads through a
+   pipe ends with exitWhenWritten (scripts/exit-when-written.mjs) or sets an exit code; none calls process.exit() after
+   its last line. And the helper itself: 400,000 bytes and a verdict, read by a pipe that starts late, all arrive. */
+{
+  const wf = readFileSync(".github/workflows/flows-nightly.yml", "utf8");
+  const stages = (wf.match(/for t in ([^;]+); do/)?.[1] ?? "").trim().split(/\s+/).filter(Boolean);
+  const pkg = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
+  const files = [...new Set([...stages.map(t => pkg[t]?.match(/scripts\/[\w./-]+\.(?:ts|mjs)/)?.[0] ?? `no script for ${t}`), "scripts/jurisdiction-sweep.ts"])];
+  forEvery("walk log: every stage the nightly walk and the watch read through a pipe ends with exitWhenWritten or an exit code, never process.exit() after its last line (test:lessons, test:qa:sample, the sweep)",
+    stages.length >= 9 ? files : ["the walk's list of stages wasn't read from flows-nightly.yml"], file => {
+      let src: string; try { src = readFileSync(file, "utf8"); } catch { return `${file}: not read`; }
+      const end = src.split("\n").filter(l => l.trim()).slice(-6).join("\n");
+      return !/process\.exit\(/.test(end) || `${file} ends with process.exit(): what it printed last is lost down a pipe`;
+    });
+  forEvery("walk log: 400,000 bytes and a verdict printed before exitWhenWritten all arrive down a pipe that reads late, with the exit code (0, 1, 3)", [0, 1, 3], code => {
+    const prog = `import { exitWhenWritten } from "./scripts/exit-when-written.mjs"; for (let i = 0; i < 4000; i++) console.log("x".repeat(99)); console.log("VERDICT"); exitWhenWritten(${code});`;
+    const run = spawnSync("bash", ["-c", `set -o pipefail; node --input-type=module -e '${prog}' | (sleep 0.2; wc -c)`], { encoding: "utf8" });
+    return (run.status === code && Number(run.stdout.trim()) === 400008) || `exit ${run.status}, ${run.stdout.trim()} of 400008 bytes arrived`;
+  });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
 console.log(`\ntest:lessons: ${passed} properties held, ${failed} failed, ${cases.toLocaleString("en-US")} cases, clock ${Intl.DateTimeFormat().resolvedOptions().timeZone}`);
-process.exit(failed ? 1 : 0);
+exitWhenWritten(failed ? 1 : 0);
