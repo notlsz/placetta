@@ -39,6 +39,9 @@
   /** The picked language, else the page's: Chinese when the page is in Chinese, English otherwise. */
   function current() {
     var c = get(KEY);
+    // a page published in Traditional Chinese (/zh-hant, /guides/zh-hant/…) is in 繁體中文 whatever Chinese was picked
+    // before: its picker said 简体中文 until site/hant.js rewrote the label (2026-12-10)
+    if (root.getAttribute("data-zh-script") === "hant" && /^zh/i.test(root.lang || "") && (!byCode(c) || /^zh/.test(c))) return "zh-TW";
     if (byCode(c)) return c;
     return /^zh/i.test(get("placetta-lang") || root.lang || "") ? (get("placetta-zh-script") === "hant" ? "zh-TW" : "zh-CN") : "en-US";
   }
@@ -60,7 +63,10 @@
       var fixed = pieces.join("").replace(/[^A-Za-z]/g, "");
       if (fixed.length < 3) continue;                     // "{0} {1}": nothing to know it by
       var chunk = pieces.slice().sort(function (a, b) { return b.length - a.length; })[0];
-      slotted.push({ k: k, chunk: chunk, order: order, re: new RegExp("^" + pieces.map(esc).join("(.+?)") + "$") });
+      // the slots that stand right before another slot: the only place an article can be a slot of its own
+      // ("open {0} {1} in {2}" filled "open an auto repair shop in Irvine"); "Grade {0} on {1}." holds a letter, not one
+      var lead = {}; t.replace(/\{(\d+)\} \{\d+\}/g, function (_, d) { lead[d] = 1; return _; });
+      slotted.push({ k: k, chunk: chunk, order: order, lead: lead, re: new RegExp("^" + pieces.map(esc).join("(.+?)") + "$") });
     }
     // the most specific pattern first: longer fixed words win over a shorter one that also matches
     slotted.sort(function (a, b) { return b.chunk.length - a.chunk.length; });
@@ -145,18 +151,37 @@
   // the catalog keys this page has shown (scripts/i18n-warm.mjs reads them, to translate a page before anyone asks)
   var used = new Set();
   function byParts(n) {
-    var parts = null, glue = " ";
-    // sentences first (a paragraph whose second sentence is "Name: detail"), then "Name: detail"
-    var ss = n.split(/(?<=[.!?])\s+(?=[A-Z“"])/), c = n.indexOf(": ");
-    if (ss.length > 1 && ss.length <= 16) parts = ss;
-    else if (c > 2 && c < n.length - 3) { parts = [n.slice(0, c), n.slice(c + 2)]; glue = ": "; }
-    if (!parts) return null;
-    var outs = [], all = true;
-    for (var i = 0; i < parts.length; i++) { var o = /[A-Za-z]{2}/.test(parts[i]) ? translate(parts[i]) : parts[i]; if (o == null) all = false; outs.push(o); }
-    if (!all) return null;
-    // Japanese, Thai and the like put no space between sentences
-    if (glue === " " && /^(ja|th)/.test(lang || "")) glue = "";
-    return outs.join(glue);
+    // sentences first (a paragraph whose second sentence is "Name: detail"), then "Name: detail", then every period
+    // that a capital follows (a sentence that ends "Schedule A."): the first way whose every part is in the catalog.
+    // A period after "U.S.", "e.g." or "St." ends no sentence, so "Agency: U.S. Food and Drug Administration" is read
+    // as a name and its detail, and a way that fails gives way to the next instead of leaving the line in English.
+    var c = n.indexOf(": "), ways = [[sentences(n, true), " "], [c > 2 && c < n.length - 3 ? [n.slice(0, c), n.slice(c + 2)] : [n], ": "], [sentences(n, false), " "]];
+    for (var w = 0; w < ways.length; w++) {
+      var parts = ways[w][0], glue = ways[w][1];
+      if (parts.length < 2 || parts.length > 16) continue;
+      // every part is looked up, not only those before the first missing one: each missing part is asked for now, so
+      // the line is whole after one answer instead of one part per answer (docs/LESSONS.md, 2026-12-11)
+      var outs = [], all = true;
+      for (var i = 0; i < parts.length; i++) { var o = /[A-Za-z]{2}/.test(parts[i]) ? translate(parts[i]) : parts[i]; if (o == null) all = false; outs.push(o); }
+      if (!all) continue;
+      // Japanese, Thai and the like put no space between sentences
+      if (glue === " " && /^(ja|th)/.test(lang || "")) glue = "";
+      return outs.join(glue);
+    }
+    return null;
+  }
+  // a text cut at each sentence's end: a ".", "!" or "?" with a space and a capital or an opening quote after it. No
+  // lookbehind (Safari before 16.4 can't read one, and the whole file would fail there); with smart, a period that ends
+  // an abbreviation ("U.S.", "e.g.", "St.", "Inc.") is passed over.
+  var ABBR = /(^|[\s(“"])((?:[A-Za-z]\.){1,3}|e\.g\.|i\.e\.|etc\.|vs\.|approx\.|Nos?\.|St\.|Ste\.|Mt\.|Ft\.|Dr\.|Mr\.|Mrs\.|Ms\.|Jr\.|Sr\.|Inc\.|Co\.|Corp\.|Ltd\.|Dept\.|Ave\.|Blvd\.|Rd\.|Gov\.|Sec\.|Art\.|Ch\.)$/;
+  function sentences(n, smart) {
+    var out = [], from = 0, re = /[.!?]\s+(?=[A-Z“"])/g, m;
+    while ((m = re.exec(n))) {
+      if (smart && n.charAt(m.index) === "." && ABBR.test(n.slice(from, m.index + 1))) continue;
+      out.push(n.slice(from, m.index + 1)); from = re.lastIndex;
+    }
+    out.push(n.slice(from));
+    return out;
   }
   function translate(s) {
     var n = norm(s);
@@ -177,7 +202,7 @@
       t.order.forEach(function (slot, j) { vals[slot] = m[j + 1]; });
       // a slot's value is translated as any text is ("10 agencies", "auto repair shop"); an English article on its own
       // ("an" before "auto repair shop") is left out, as most languages have none
-      out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var nv = norm(v); if (/^(a|an|the)$/i.test(nv)) return ""; var tv = nv.length < n.length && /[A-Za-z]{2}/.test(nv) ? translate(nv) : null; return tv != null ? tv : (dateIn(nv) || v); })).replace(/ {2,}/g, " ").replace(/^ | $/g, "");
+      out = datesInside(dict[t.k].replace(/\{(\d+)\}/g, function (_, d) { var v = vals[+d]; if (v == null) return ""; var nv = norm(v); if (t.lead[d] && /^(a|an|the)$/i.test(nv)) return ""; var tv = nv.length < n.length && /[A-Za-z]{2}/.test(nv) ? translate(nv) : null; return tv != null ? tv : (dateIn(nv) || v); })).replace(/ {2,}/g, " ").replace(/^ | $/g, "");
       break;
     }
     // a quotation as the page sets it (a customer's words in “ ”): the words inside, in the page's own marks
@@ -286,7 +311,7 @@
     ".pl-locale-btn:hover{filter:brightness(.97)}",
     ".pl-locale-btn:focus-visible{outline:2px solid var(--ink,#0F1B33);outline-offset:2px}",
     ".pl-locale-btn svg{flex:none;color:var(--ink2,#5B6378)}",
-    ".pl-locale-n{font-weight:500}.pl-locale-r{color:var(--muted,#9AA1AE)}.pl-locale-r:empty{display:none}",
+    ".pl-locale-n{font-weight:500}.pl-locale-r{color:var(--muted,#656D7C)}.pl-locale-r:empty{display:none}",
     ".pl-locale-pop{position:fixed;z-index:1000;width:320px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px;border-radius:18px;background:#fff;color:#0F1B33;box-shadow:0 1px 2px rgba(15,27,51,.06),0 16px 48px rgba(15,27,51,.16);text-align:start}",
     ".pl-locale-q{display:block;box-sizing:border-box;width:100%;height:40px;margin:0 0 6px;padding:0 14px;border:0;border-radius:12px;background:#F4F5F7;color:#0F1B33;font:inherit;font-size:14.5px;outline:none}",
     ".pl-locale-q:focus{box-shadow:0 0 0 2px rgba(15,27,51,.2)}",
@@ -435,19 +460,24 @@
     el.__plLocale = true;
     el.classList.add("pl-locale");
     el.setAttribute("translate", "no");
-    el.innerHTML = '<button type="button" class="pl-locale-btn" aria-haspopup="listbox" aria-expanded="false">' + GLOBE + '<span class="pl-locale-n"></span><span class="pl-locale-r"></span></button>' +
+    el.innerHTML = '<button type="button" class="pl-locale-btn" aria-haspopup="listbox" aria-expanded="false">' + GLOBE + '<span class="pl-locale-n"></span> <span class="pl-locale-r"></span></button>' +
       '<div class="pl-locale-pop" hidden><input type="search" class="pl-locale-q" autocomplete="off" spellcheck="false"><ul role="listbox" class="pl-locale-list"></ul></div>';
     var btn = el.querySelector(".pl-locale-btn"), pop = el.querySelector(".pl-locale-pop"), q = el.querySelector(".pl-locale-q"), list = el.querySelector(".pl-locale-list");
     var hi = 0, shown = LANGS;
     var zhUi = function () { return /^zh/.test(current()); };
+    // its own Chinese in the page's script: a page published in Traditional (data-zh-script="hant") converts nothing
+    // while it loads (site/hant.js), so these three labels are written in Traditional there
+    var tw = function () { return current() === "zh-TW" || root.getAttribute("data-zh-script") === "hant"; };
     function update() {
       var l = byCode(current()) || byCode("en-US"), p = parts(l);
       el.querySelector(".pl-locale-n").textContent = p[0];
       el.querySelector(".pl-locale-r").textContent = p[1];
-      btn.setAttribute("aria-label", (zhUi() ? "语言：" : "Language: ") + l.native);
-      q.placeholder = zhUi() ? "搜索语言" : "Search languages";
+      // the name starts with what the button shows ("English United States"), so someone who says what they see
+      // to voice control names it (WCAG 2.5.3; Lighthouse flagged "Language: English (United States)" on every page)
+      btn.setAttribute("aria-label", (zhUi() ? (tw() ? "語言：" : "语言：") : "Language: ") + p[0] + (p[1] ? " " + p[1] : ""));
+      q.placeholder = zhUi() ? (tw() ? "搜索語言" : "搜索语言") : "Search languages";
       q.setAttribute("aria-label", q.placeholder);
-      list.setAttribute("aria-label", zhUi() ? "语言" : "Languages");
+      list.setAttribute("aria-label", zhUi() ? (tw() ? "語言" : "语言") : "Languages");
     }
     function draw() {
       var term = q.value.trim().toLowerCase(), cur = current();
@@ -457,7 +487,7 @@
         var p = parts(l);
         return '<li role="option" id="pl-l-' + h(l.code) + '" data-code="' + h(l.code) + '" aria-selected="' + (l.code === cur) + '"' + (i === hi ? ' class="hi"' : "") + ' lang="' + h(l.code) + '" dir="auto">' +
           '<span class="pl-locale-ln"><b>' + h(p[0]) + "</b>" + (p[1] ? "<span>" + h(p[1]) + "</span>" : "") + (l.native !== l.en ? '<small lang="en">' + h(l.en) + "</small>" : "") + "</span>" + (l.code === cur ? CHECK : "") + "</li>";
-      }).join("") || '<li class="pl-locale-none" role="presentation">' + (zhUi() ? "没有匹配的语言" : "No language matches") + "</li>";
+      }).join("") || '<li class="pl-locale-none" role="presentation">' + (zhUi() ? (tw() ? "沒有匹配的語言" : "没有匹配的语言") : "No language matches") + "</li>";
       var on = list.querySelector(".hi");
       if (!on) return;
       q.setAttribute("aria-activedescendant", on.id);

@@ -108,10 +108,11 @@ import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewin
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
-import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
+import { emailsIn, injected, keptOut, SECRET_WHY } from "./guard";
 import { FILLABLE, blindLabel, fillDocument, filledName, formOf as docForm, gridCopy, norm, numberedCopy, parseSpot, spotId } from "./docFill";
 import { xlsx } from "./xlsx";
 import { dayOf, queryEvents, queryTable, readCsv, readIcs, readXlsx } from "./records";
+import { pickFiles } from "./sendFiles";
 import { attachFor, basisLine, hingeSay, openingLine, openingPath, preflight } from "./smart";
 import { latin } from "./validate";
 import { autoFixes, withFixes } from "./risk";
@@ -147,6 +148,7 @@ import { alsoText, heading } from "./plan/also";
 import { entryPacket, packetForModel } from "./plan/packet";
 import { compareTable, coveredCities, daysSay, feesSay, openDoes, parseTargets, replicate, replicationForModel } from "./replicate";
 import { PLAYBOOKS, playbookById } from "./filingPlaybooks";
+import { SELLER_TEMPLATES, fillTemplate, templateById } from "./sellerTemplates";
 import { proofCurrent } from "./plan/ask";
 import { addUsed, citedPages, sourceLinks, sourcesLine, type Used, usedBy } from "./sources";
 import { STAFF_LANGS, staffLanguageCheck, staffLanguages } from "./staff";
@@ -213,7 +215,7 @@ export const API_MODELS = [{ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5"
 /** Tools that only look things up. When the model asks for several in one round, they run at the same time; anything
  *  that changes the workspace runs on its own, in the order the model asked, so a lookup after a change sees it. */
 export const READ_ONLY = new Set(["find_documents", "read_records", "store_checks", "where_we_stand", "read_calendar", "find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
-  "inspection_guide", "appeal_options", "visa_options", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_bank", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
+  "inspection_guide", "appeal_options", "visa_options", "seller_template", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_bank", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
 /** Every tool the model asked for in one round, results in its order: a run of lookups together, everything else one by one. */
 export const runAll = <R>(uses: Block[], one: (u: Block) => Promise<R>): Promise<R[]> => runAllWith(READ_ONLY, uses, one);
 /** The Messages API tool loop with Odelia's lookups side by side (src/agentCore.ts). */
@@ -353,6 +355,7 @@ Rules:
 - Never invent the person's facts. If something is missing, leave the field empty (never "TBD", "unknown" or a placeholder, which count as empty) and ask for it at the end; in a drafted document use [brackets].
 - Never invent a license or permit name, form number, agency, fee, processing time, rule or date. Take them from find_official_forms${research ? " or an official page you read and cite" : ""}; anything you couldn't confirm there, call an estimate to confirm with the agency, or leave out.
 - High-cost or regulated licences (a money transmitter, FDA, DEA, firearms, alcohol, tobacco, defense trade) and any licence in Hong Kong, Macau or mainland China (a business licence in Shanghai, a restaurant in Shenzhen, a liquor licence in Hong Kong): read license_rules first and answer only from what it returns, with its sources. Any other licence, anywhere: call license_rules too, because it returns the licences you researched before (its saved research) so you don't research them twice. Where it says a licence or place isn't covered and nothing was saved, say it isn't verified yet and research the agency's own pages (when research is on); once you've read the agency's sentence, skill_save it as kind license with its place, agency and sources. Never name a licence, agency, fee or timeline for these from memory. To get one, start a job per licence with set_plan from its case steps; you prepare and track, the owner approves, and the owner or a local agent submits it.
+- A US online seller's paper (a Children's Product Certificate, an FCC Supplier's Declaration of Conformity, a U.S. agent designation, or the facts for a trademark, a design patent or a copyright filing): call seller_template, which fills, checks and writes it in code; ask for its open blanks in one message, and give its document back word for word. Never write one from memory.
 - Visas (hiring someone from abroad, sponsoring, a work permit, a route by name; or a business trip or travel, with purpose visit): read visa_options first and answer only from what it returns, with its sources. Where it says a country isn't covered, say its routes aren't verified in the library yet${research ? ", then look them up right away with web_search and web_fetch on that government's own pages (never a law firm's summary), quote the sentence and link it, say you read it today, and run the case as a job from the steps the tool returns; if no official page can be read, say so and name the authority to ask" : ", and name that country's immigration authority as the one to ask"}. Never state a route, fee, quota or processing time from memory. You prepare the documents and track the steps, and nothing is filed until the person approves. You are not a lawyer: when the choice turns on the person's own case, say so, and pass on who may advise on immigration there when the tool names it.
 - A question about this business's own permits, stores, dates or what's waiting ("What permits do I still need for San Jose?", "When do we open?", "What's left?", "还需要哪些许可") is answered from the workspace first: check_progress, its applications, stores and deadlines. Never answer it from find_official_forms alone, and never say you're not sure about permits the workspace already holds.
 - A question about a requirement ("Do I need a seller's permit?", "When does the business tax renew?") is answered from find_official_forms${research ? " or an official page you read" : ""}: say what the agency states, name the agency and give its official link. When neither confirms the answer, say you're not sure and who to ask: the agency that decides it and its official site. Never fill the gap with a guess.
@@ -501,7 +504,7 @@ function officialFields(off: OfficialForm, given: Field[], facts: Workspace["fac
 export function factFor(label: string, facts: Workspace["facts"], abroad = false): Workspace["facts"][number] | undefined {
   const l = label.toLowerCase();
   if (/\b(ssn|social security|itin|owner|officer|member|partner|home|personal|cell|mobile|fax|dba|trade name|preparer|agent)\b/.test(l)) return undefined;
-  const fact = (re: RegExp) => facts.find(f => re.test(f.label.en) && !isBlank(f.value.en) && !secretNumber(f.label.en, f.value.en));
+  const fact = (re: RegExp) => facts.find(f => re.test(f.label.en) && !isBlank(f.value.en) && !keptOut(f.label.en, f.value.en));
   if (/legal (business |entity )?name|name of (the )?(entity|business|corporation|llc)|^business name$/.test(l)) return fact(/^legal (business )?name$|^company name$/i);
   if (!abroad && /\b(fein|ein)\b|employer identification|federal tax id/.test(l)) return fact(/^ein$|federal tax id/i);
   if (/e-?mail/.test(l)) return fact(/^(business |contact )?e-?mail/i);
@@ -1160,8 +1163,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const currency = (off?.currency ?? (/^[A-Z]{3}$/.test(str(i.currency)) ? str(i.currency) : "USD"));
         // a Social Security number or ITIN is never kept: that line stays empty and the result says to write "By hand"
         const offered = fieldList(i.fields, lang === "zh" ? "来自资料" : "From Context");
-        const secret = offered.filter(f => secretNumber(f.label.en, f.value)).map(f => f.label.en);
-        const given = offered.map(f => (secretNumber(f.label.en, f.value) ? { ...f, value: "" } : f));
+        const secret = offered.filter(f => keptOut(f.label.en, f.value)).map(f => f.label.en);
+        const given = offered.map(f => (keptOut(f.label.en, f.value) ? { ...f, value: "" } : f));
         const listed = !!off?.fields.length;
         // abroad the agency wants the local tax number, not a US EIN
         const abroad = currency !== "USD" || (!!target && COUNTRIES.some(c => c.code !== "US" && target.address.toLowerCase().endsWith(c.en.toLowerCase())));
@@ -1256,7 +1259,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const refused = off ? given.map(f => ({ f, id: lineOf(f) })).map(x => ({ ...x, c: x.id ? checkAddress(off.id, x.id, x.f.value) : null })).filter(x => x.c && !x.c.ok) : [];
         // a Social Security number or ITIN is never kept, on its own line ("7b") or any other (src/guard.ts)
         const lineLabel = (f: Field) => { const id = lineOf(f); return a.fields.find(y => y.id === id)?.label.en ?? off?.fields.find(o => o.id === id)?.label.en ?? ""; };
-        const secrets = given.filter(f => secretNumber(`${f.label.en} ${lineLabel(f)}`, f.value));
+        const secrets = given.filter(f => keptOut(`${f.label.en} ${lineLabel(f)}`, f.value));
         const kept = secrets.length ? { not_stored: secrets.map(f => f.label.en), why_not_stored: SECRET_WHY } : {};
         // a line with set choices (Yes/No, a box to tick) takes one of them: "No, it's an LLC" becomes "No"; anything
         // that isn't a choice stays off, with the choices, rather than going up for approval and missing the form
@@ -1487,9 +1490,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       name: "draft_message",
       description: "Draft a text or email to someone (staff, landlord, contractor) for the person to approve. You never send it yourself. Staff with a language set (staff_languages in the workspace: English, Chinese or Spanish) get the message in that language: write it in their language yourself (the tool doesn't translate, and refuses a message in another language), keeping names, dates, amounts and links as they are.",
       inputSchema: { type: "object", properties: { to: { type: "string" }, message: { type: "string" }, title: { type: "string", description: "Short summary, e.g. 'Ask the landlord for a consent letter'" },
+        subject: { type: "string", description: "For an email: its subject line. A reply to an agency keeps theirs ('Re: ...') with the application number" },
+        attach: { type: "array", items: { type: "string" }, maxItems: 5, description: "Files from Documents to send with it, by exact name (find_documents): the lease an agency asked for, the plans a contractor needs. The owner sees each on the card before approving" },
         lead_id: { type: "string", description: "When the message is the first note or a follow-up to a saved lead: its id. The lead then shows as a draft waiting for approval, and as contacted once the owner approves." } }, required: ["to", "message"] },
       execute(i) {
-        const asked = str(i.to, 160), message = str(i.message, 1200);
+        const asked = str(i.to, 160), message = str(i.message, 4000);
         if (!asked || !message) throw new Error("to and message are required");
         const lead = str(i.lead_id) ? (get().leads ?? []).find(l => l.id === str(i.lead_id)) : undefined;
         if (str(i.lead_id) && !lead) throw new Error(`No lead with id "${str(i.lead_id)}". Use an id from leads in the workspace, or save_leads first.`);
@@ -1519,16 +1524,21 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // staff get it in the language they read (src/staff.ts): English, Chinese or Spanish
         const spoken = staffLanguageCheck(get(), to, message);
         if (spoken.error) throw new Error(spoken.error);
+        const picked = pickFiles(get().docs, arr(i.attach).map(v => str(v, 200)));
+        if ("error" in picked) throw new Error(picked.error);
+        const files = picked.files;
+        if (files.length && !emailsIn(to).length) throw new Error("Files go by email. Give the email address in to, or leave attach out.");
         const id = freshId(get(), "ap-msg");
         S("composing", L(`Drafting a message to ${to}`, `起草发给 ${to} 的消息`));
         apply(w => audit("agent", L("Drafted message", "起草消息"), same(to))(addApproval({
           id, kind: "send", title: same(str(i.title, 120) || (lang === "zh" ? `发消息给 ${to}` : `Message to ${to}`)), action: B("Approve & send", "批准并发送"),
-          does: [L("Send the message below once you approve", "您批准后发送下方消息"), ...(spoken.does ? [spoken.does] : []), ...flagLine()],
-          data: [{ id: "to", label: L("To", "收件人"), value: to }, { id: "msg", label: L("Message", "内容"), value: body }],
+          ...(files.length ? { files: files.map(d => d.id) } : {}),
+          does: [L("Send the message below once you approve", "您批准后发送下方消息"), ...(files.length ? [L(`Attach ${files.map(d => d.name).join(", ")}`, `附上 ${files.map(d => d.name).join("、")}`)] : []), ...(spoken.does ? [spoken.does] : []), ...flagLine()],
+          data: [{ id: "to", label: L("To", "收件人"), value: to }, ...(str(i.subject) ? [{ id: "subject", label: L("Subject", "主题"), value: str(i.subject, 200).replace(/[\r\n]+/g, " ") }] : []), { id: "msg", label: L("Message", "内容"), value: body }],
         })(w)));
         if (lead) { const r = moveLead(get(), lead.id, { stage: leadStageOf(lead, get()) === "found" ? "drafted" : undefined, approval: id }, nowIso()); if ("ws" in r) apply(() => r.ws); }
         made.approvals.push(id); mark();
-        return { approval_id: id, ...(lead ? { lead: lead.id, note: "It waits for the owner's approval. The lead counts as contacted once they approve.",
+        return { approval_id: id, ...(files.length ? { attached: files.map(d => d.name) } : {}), ...(lead ? { lead: lead.id, note: "It waits for the owner's approval. The lead counts as contacted once they approve.",
           ...(lawful.length ? { added_for_the_law: `Added to the draft: ${lawful.map(k => ({ sender: "the business's name", address: "its postal address", stop: "a line to stop hearing from you" })[k]).join(", ")}. A commercial email needs them (CAN-SPAM; CASL and PECR the same).` } : {}) } : {}), ...(known ? { to, from_memory: `They told you about ${known.name} before; the draft is addressed to what they gave.` } : {}) };
       },
     },
@@ -1709,7 +1719,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       execute(i) {
         const label = str(i.label, 80), value = str(i.value, 200);
         if (!label || !value) throw new Error("label and value are required");
-        if (secretNumber(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
+        if (keptOut(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
         const group = (["business", "location", "operations"].includes(String(i.group)) ? i.group : "operations") as FactGroup;
         const existing = get().facts.find(f => f.label.en.toLowerCase() === label.toLowerCase() || f.label.zh === label);
         if (existing?.locked && existing.value.en !== value) throw new Error(`"${existing.label.en}" is locked at "${existing.value.en}". Only the person can change it, in Context.`);
@@ -2236,7 +2246,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       execute(i: Record<string, unknown>) {
         const me = x.svc!.me!, book = get().memories?.[me] ?? emptyBook();
         if (!str(i.fact)) throw new Error("fact is required: one short sentence");
-        if (secretNumber(str(i.fact, 400), str(i.fact, 400))) throw new Error(SECRET_WHY + " Nothing was saved.");
+        if (keptOut(str(i.fact, 400), str(i.fact, 400))) throw new Error(SECRET_WHY + " Nothing was saved.");
         if (!book.settings.generate && !i.they_asked) return { saved: false, why: "Generating memory is off. Only save what they explicitly ask you to remember." };
         const next = rememberFact(book, { kind: (["you", "topic", "area"].includes(str(i.kind)) ? str(i.kind) : "you") as MemoryKind, file: str(i.file, 60) || "Profile", fact: str(i.fact, 400), summary: str(i.summary, 160) || undefined });
         if (!next) return { saved: false, why: "That's a sensitive topic and saving sensitive topics is off." };
@@ -2518,7 +2528,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         }
         // a Social Security number or ITIN is never written, on any line (src/guard.ts): judged by the label the box has
         // on the page too, when it was read in this run
-        const refused = fields.filter(f => secretNumber(f.label, f.value) || (!!f.box && secretNumber(read?.byBox.get(f.box) ?? "", f.value)));
+        const refused = fields.filter(f => keptOut(f.label, f.value) || (!!f.box && keptOut(read?.byBox.get(f.box) ?? "", f.value)));
         S("weaving", L(`Filling ${d.name}`, `填写 ${d.name}`), "files");
         const writing = fields.filter(f => !refused.includes(f));
         let out = await fillDocument(d.name, bytes, writing);
@@ -2734,7 +2744,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             // what it states about the business: kept only with the document's own words, never a Social Security
             // number or ITIN, never a line that reads as an instruction (the same rule an application's upload has)
             o.business_facts = arr(o.facts).map(v => { const f = (v ?? {}) as Record<string, unknown>; const quote = evidence(f.quote, r.text); const label = str(f.label, 80), value = str(f.value, 200);
-              return label && value && quote && !secretNumber(label, value) && !injected(`${label}: ${value}`) && detectInjection(`${label}: ${value}`).verdict === "clean" ? { label, value, quote } : null; })
+              return label && value && quote && !keptOut(label, value) && !injected(`${label}: ${value}`) && detectInjection(`${label}: ${value}`).verdict === "clean" ? { label, value, quote } : null; })
               .filter((f): f is { label: string; value: string; quote: string } => !!f).slice(0, 8);
             delete o.facts;
             if (!o.business_facts.length) delete o.business_facts;
@@ -2781,6 +2791,30 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (!r) return { form: off.form, covered: false, note: "Placetta hasn't confirmed this form's address rules with three sources yet. Use the company's own address in the country it is applying in; for a registered or statutory agent, a street address in that state. Ask the agency when unsure." };
         return { form: off.form, state: formState(id), read: r.read, lines: Object.entries(r.fields).map(([field, f]) => ({ field, label: off.fields.find(x => x.id === field)?.label.en ?? field, rule: f.rule, accepts: f.what.en, po_box: f.poBox, if_the_business_has_none: f.ifNone.en,
           sources: f.confirmations.map(c => ({ url: c.url, says: c.quote, kind: c.kind })) })) };
+      },
+    },
+    {
+      name: "seller_template",
+      description: `A fill-in-the-blank template for a US online seller's document, filled, checked and written in code: ${SELLER_TEMPLATES.map(t => `${t.id} (${t.name.en})`).join(", ")}. One call returns the lines the business profile already answers, the blanks still open, what would get it sent back, and the finished document once every blank is in. Ask the person for every open blank in one message, then call it again with their answers. It changes nothing and files nothing. For a trademark or a design patent it returns the facts sheet the attorney or the registered practitioner starts from: never write the application, the goods and services or the claim yourself.`,
+      inputSchema: { type: "object", properties: {
+        template: { type: "string", enum: SELLER_TEMPLATES.map(t => t.id) },
+        answers: { type: "array", description: "The person's answers, each by the blank's number or its label as this tool gave it", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" } }, required: ["label", "value"] } },
+      }, required: ["template"] },
+      execute(i) {
+        const t = templateById(str(i.template));
+        if (!t) throw new Error(`template must be one of ${SELLER_TEMPLATES.map(x => x.id).join(", ")}`);
+        if (t.kind === "playbook") return { template: t.id, name: t.name.en, use_instead: "follow_playbook", playbook: t.playbook, why: t.signer.en };
+        const answers = arr(i.answers).map(a => a as Record<string, unknown>).map(a => ({ label: str(a.label, 200), value: str(a.value, 1000) })).filter(a => a.label && a.value);
+        const f = fillTemplate(t, get().facts, answers, daysFromNow(0));
+        const stops = f.problems.filter(p => p.stop), notes = f.problems.filter(p => !p.stop);
+        return { template: t.id, name: t.name.en, kind: t.kind, who_signs_and_sends: t.signer.en,
+          filled: f.lines.filter(l => l.value).map(l => ({ n: l.n, label: l.label.en, value: l.value, from: l.from })),
+          ...(f.missing.length ? { ask_once: f.missing.map(m => ({ n: m.n, label: m.label.en, ...(m.source === "report" ? { where: "on the lab's test report" } : {}) })), do_next: "Ask the person for every one of these in one short message. When they answer, call seller_template again with all the answers, by these numbers." } : {}),
+          ...(stops.length ? { fix_first: stops.map(p => ({ ...(p.n ? { n: p.n } : {}), problem: p.note.en })) } : {}),
+          ...(notes.length ? { notes: notes.map(p => p.note.en) } : {}),
+          ...(f.document ? { document: f.document, show: "Give the person the document exactly as written here, in English: the agencies require English. Change no word of it." } : {}),
+          fixed_words: t.fixed.map(x => ({ label: x.label, text: x.text })),
+          sources: t.sources.map(s => ({ url: s.url, ...(s.says ? { says: s.says } : {}) })) };
       },
     },
     {

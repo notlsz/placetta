@@ -76,9 +76,10 @@ import { loadMemory, saveRun, type RunMemory } from "./agent.js";
 import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
-import { instantLane, preloadGazetteer } from "./agent.js";
+import { instantLane, preloadGazetteer, templateLane } from "./agent.js";
 import { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
+import { STORED_COLS, type StoredRow, withStored } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
 import { storageName } from "../../../src/storageKey.ts";
@@ -295,6 +296,12 @@ async function senderOf(run: Run): Promise<string | undefined> {
 }
 
 /** What a run and "settle" read of the filings: status, proof (confirmation, receipt, the decision) and how it went. */
+/** The files this workspace has stored, newest first; none when they can't be read (the run goes on with the state's). */
+async function storedOf(ws: string): Promise<StoredRow[]> {
+  const { data, error } = await admin.from("documents").select(STORED_COLS).eq("workspace_id", ws).order("created_at", { ascending: false }).limit(500);
+  if (error) { console.error("stored docs", ws, error.code); return []; }
+  return (data ?? []) as unknown as StoredRow[];
+}
 const FILING_COLS = "app_id, status, confirmation_number, receipt_path, submitted_at, decided_at, updated_at, note, payment_url, customer_paid_at, agent_state, channel, agent_log";
 
 /** settle: the filings' record onto the workspace, every job against its proof, renewals for what the agencies approved,
@@ -804,6 +811,7 @@ export async function work(runId: string, token: string | null, ticket: string |
   const who0P = actorOf(admin as never, run);
   const svcP = servicesFor(ws, run, token);
   const memP = memoryFor(run);
+  const docsP = storedOf(ws);
   for (const p of [who0P, svcP, memP] as Promise<unknown>[]) p.catch(() => undefined);   // met below; never unhandled if the run ends first
   const fresh = !run.state?.rounds && !(Array.isArray(run.steps) && run.steps.length);
   let firstP: Promise<unknown> = Promise.resolve();
@@ -817,7 +825,10 @@ export async function work(runId: string, token: string | null, ticket: string |
   const { data: row } = await rowP;
   await firstP;   // it lands before any later write of the steps, which always carries it
   if (!row) { await lease.write({ status: "failed", error: "The workspace is gone." }, { running: true }); await afterRun(run); return; }
-  let cur: Workspace = normalizeState(row.name, row.state ?? {});
+  // Documents as the person sees it: every stored file, not only those the saved state lists (src/storedDocs.ts). Laid
+  // over what this run reads; only its own changes are saved, so nothing is copied into the state.
+  let stored = await docsP;
+  let cur: Workspace = withStored(normalizeState(row.name, row.state ?? {}), stored);
   const pending: Patch[] = [];
   const steps: Step[] = Array.isArray(run.steps) ? [...run.steps] : [];
   let draft: string | null = null, flushT: ReturnType<typeof setTimeout> | undefined, flushing: PromiseLike<unknown> = Promise.resolve();
@@ -866,7 +877,7 @@ export async function work(runId: string, token: string | null, ticket: string |
     // The audit trail only for changes that were saved.
     const audit = w.audit.filter((a) => a.actor === "agent" || a.actor === "you").map((a) => ({ workspace_id: ws, client_id: a.id, actor: a.actor, actor_id: run.created_by, action: a.action, object: a.object, detail: a.detail ?? null }));
     if (audit.length) await admin.from("audit_log").upsert(audit, { onConflict: "workspace_id,client_id", ignoreDuplicates: true });
-    cur = { ...w, audit: cur.audit };   // and this job now sees what the others did
+    cur = withStored({ ...w, audit: cur.audit }, stored);   // and this job now sees what the others did
   }).catch((e) => { saveError = e as Error; console.error("commit", runId, String(e).slice(0, 160)); }));
   /** Saves what's pending, and stops the run if it couldn't be saved. */
   const save = async () => { await commit(); if (saveError) throw saveError; };
@@ -874,7 +885,8 @@ export async function work(runId: string, token: string | null, ticket: string |
   const sync = async () => {
     await save();
     const { data: fresh } = await admin.from("workspaces").select("name, state").eq("id", ws).maybeSingle();
-    if (fresh) cur = { ...normalizeState(fresh.name ?? row.name, fresh.state ?? {}), audit: cur.audit };
+    stored = await storedOf(ws);
+    if (fresh) cur = withStored({ ...normalizeState(fresh.name ?? row.name, fresh.state ?? {}), audit: cur.audit }, stored);
   };
 
   // Stop when the person says so, or when another instance has the run; renew the lease through long model calls.
@@ -935,7 +947,8 @@ export async function work(runId: string, token: string | null, ticket: string |
     const location = cur.meta?.city ? { city: cur.meta.city, region: cur.meta.region } : undefined;
     // memory: read alongside the work on a fresh run (a resumed one reads it when it ends), so it adds no wait
     // (not for a lookup the instant lane answers, src/instantLane.ts: that run makes no model call at all)
-    const lookup = !state.rounds && !run.parent_run && run.kind === "task" && !!instantLane(run.prompt ?? "", { home: homeOf(cur), ws: cur });
+    // (nor for a seller's template, src/sellerTemplates.ts: filled and written in code, the same way)
+    const lookup = !state.rounds && !run.parent_run && run.kind === "task" && (!!instantLane(run.prompt ?? "", { home: homeOf(cur), ws: cur }) || !!templateLane(run.prompt ?? "", (cur as { facts?: unknown[] }).facts ?? []));
     if (lookup) state.recalled = true;
     const recalling = !state.rounds && !state.recalled ? recallFor(run, cur, who) : null;
     const memory = await memP;

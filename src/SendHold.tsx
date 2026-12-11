@@ -10,7 +10,7 @@ import { I } from "./ui";
    in Updates. Nothing here blocks: when the time is up it goes, and Send now ends the wait early. */
 
 /** The countdown and its two actions. Without onUndo (a member looking at an owner's filing) it only counts. */
-export function HoldBar({ until, onUndo, onSendNow, compact }: { until: string | number; onUndo?: () => Promise<void> | void; onSendNow?: () => void; compact?: boolean }) {
+export function HoldBar({ until, onUndo, onSendNow, compact }: { until: string | number; onUndo?: () => Promise<unknown> | void; onSendNow?: () => void; compact?: boolean }) {
   const { b, lang } = useApp();
   const now = useTick(true);
   const [going, setGoing] = useState(false);

@@ -1,3 +1,4 @@
+import { asPrinted } from "./printable";
 import { addressProblems } from "./addressCheck";
 import type { Field } from "../model";
 import { formById } from "./registry";
@@ -173,7 +174,8 @@ function runFill(formId: string, values: Record<string, string>, s: Sink): void 
   const form = formById(formId);
   if (form?.fill) {
     // the PDF's boxes take Latin-1: curly quotes and dashes become straight ones, anything else it can't print is left out
-    const latin = (v: string) => v.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
+    // (and what a keyboard types that it prints another way first: full-width digits, …, odd spaces: src/forms/printable.ts)
+    const latin = (v: string) => asPrinted(v).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
     FILL[form.fill](values, { text: (n, v) => { s.text(n, latin(v)); }, check: n => { s.check(n); } });
     return;
   }

@@ -39,7 +39,7 @@ import {
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
 import { sendEmail as sendSystemEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
-import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, whiteGlove, whiteGloveDue, whiteGloveLine,
+import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, rerouteToGlove, whiteGlove, whiteGloveDue, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
@@ -192,7 +192,7 @@ async function toTeamAsAgent(f: Filing) {
 /** White glove (logic.ts whiteGlove): no route Odelia may use on her own, so a Placetta specialist files it by hand. It
     goes on the team's queue (a "handoff" task, the detail marked white_glove) and the owner is told who has it; nothing
     comes back to them unless the agency needs their signature or its fee. */
-async function toWhiteGlove(f: Filing) {
+async function toWhiteGlove(f: Filing, expect: Record<string, unknown> = {}) {
   const t = f.title.en || f.payload.official || "a filing";
   // when a specialist starts (whiteGloveDue: within the business hour, or 10am the next business morning); the queue
   // counts down to it, and the monitor reminds the team 30 minutes before and tells everyone at the time
@@ -200,7 +200,7 @@ async function toWhiteGlove(f: Filing) {
   await teamTask(f, "handoff", t.slice(0, 200), { white_glove: true, official: f.payload.official ?? null, due_at: dueAt });
   const line = whiteGloveLine(dueAt);
   return view(await step(f, log(line.en, line.zh, "white_glove"),
-    { channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null }));
+    { ...expect, channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null }));
 }
 
 async function needsYou(f: Filing, en: string, zh: string, handoff_url: string | null = null, kind = "needs_you") {
@@ -1248,6 +1248,12 @@ async function reroute(f: Filing) {
   const problems = route === "team" ? [] : check(f, d, { docPaths: await docPaths(f) }, route);
   // why the agency's site isn't used: it failed, or the worker didn't wake in time (logic.ts rerouteLead)
   const { lead, sends } = rerouteLead(f);
+  // a form a specialist filed until its portal was read (Dest.gloveUntilOn): with the site failed and no other way Odelia
+  // sends on, the specialist files it again, never the owner (logic.ts rerouteToGlove)
+  if (rerouteToGlove(d, route, problems.length)) {
+    await closeHandoffTasks(f);
+    return await toWhiteGlove(f, was);
+  }
   if (route === "team" || problems.length) {
     const why = route === "team" ? whyYours(f, d ? { ...d, portal: undefined } : d, e, await facts(f, d)) : { en: `It can't go another way yet: ${problems.map((p) => p.en).join(". ")}.`, zh: `暂时无法改用其他方式：${problems.map((p) => p.zh).join("；")}。` };
     await closeHandoffTasks(f);

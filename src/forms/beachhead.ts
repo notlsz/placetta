@@ -313,6 +313,8 @@ export const BEACHHEAD: OfficialForm[] = [
     agency: B("City of Bellevue Finance, Tax Division", "贝尔维尤市财政局税务处"), level: "city", where: "BEL", segments: ALL, method: "online", order: 55,
     how: B("Needed once Bellevue gross receipts reach $4,000 a year (or for a regulated activity), after the Washington business license; apply through FileLocal. It doesn't expire, but tax returns are due on the assigned schedule.", "在贝尔维尤年营业额达 4,000 美元（或从事受监管活动）时须办理，须先取得华盛顿州营业执照；通过 FileLocal 申请。执照不过期，但须按指定频率申报税款。"),
     url: "https://www.filelocal-wa.gov/Default_FileLocal.aspx", info: BEL, fee: 119, feeNote: B("$119 registration fee for licenses obtained in 2026.", "2026 年办理的执照登记费 119 美元。"),
+    // the city's own sentence (read 2026-12-11): no renewal date is ever put on this licence
+    renews: B("Does not expire.", "永久有效，无需续期。"), renewsProof: { quote: "Bellevue business licenses do not expire and do not need to be renewed annually.", read: BEL, checked: "2026-12-11" },
     after: [{ form: "wa-bls", label: B("Washington business license for all locations", "所有门店的华盛顿州营业执照") }],
     proof: P("A business must have a Washington State Business License for all locations before applying for a Bellevue business license.", BEL) }),
   f({ id: "bel-building", form: "Building permit (Development Services)", title: B("Building permit for the tenant improvement", "租户装修建筑许可证"),

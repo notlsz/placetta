@@ -240,6 +240,156 @@
       "source": "/guides/zh/forms/sf-reg.html",
       "destination": "/guides/zh/forms/sf-business-registration.html",
       "permanent": true
+    },
+    {
+      "source": "/guides/forms/at-usp.html",
+      "destination": "/guides/forms/at-gewerbe.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/at-usp.html",
+      "destination": "/guides/zh/forms/at-gewerbe.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/be-kbo.html",
+      "destination": "/guides/forms/be-bce.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/be-kbo.html",
+      "destination": "/guides/zh/forms/be-bce.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/ch-easygov.html",
+      "destination": "/guides/forms/ch-hr.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/ch-easygov.html",
+      "destination": "/guides/zh/forms/ch-hr.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/de-elster.html",
+      "destination": "/guides/forms/de-steuer.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/de-elster.html",
+      "destination": "/guides/zh/forms/de-steuer.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/de-handelsregister.html",
+      "destination": "/guides/forms/de-gmbh.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/de-handelsregister.html",
+      "destination": "/guides/zh/forms/de-gmbh.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/es-circe.html",
+      "destination": "/guides/forms/es-sl.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/es-circe.html",
+      "destination": "/guides/zh/forms/es-sl.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/es-mad-licencia.html",
+      "destination": "/guides/forms/es-mad-dr.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/es-mad-licencia.html",
+      "destination": "/guides/zh/forms/es-mad-dr.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/fr-food.html",
+      "destination": "/guides/forms/fr-ddpp.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/fr-food.html",
+      "destination": "/guides/zh/forms/fr-ddpp.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/fr-tax.html",
+      "destination": "/guides/forms/fr-tva.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/fr-tax.html",
+      "destination": "/guides/zh/forms/fr-tva.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/hk-llb-liquor-licence.html",
+      "destination": "/guides/forms/hk-llb-liquor.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/hk-llb-liquor-licence.html",
+      "destination": "/guides/zh/forms/hk-llb-liquor.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/it-comunica.html",
+      "destination": "/guides/forms/it-registro.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/it-comunica.html",
+      "destination": "/guides/zh/forms/it-registro.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/it-scia-mil.html",
+      "destination": "/guides/forms/it-scia.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/it-scia-mil.html",
+      "destination": "/guides/zh/forms/it-scia.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/it-scia-rom.html",
+      "destination": "/guides/forms/it-scia.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/it-scia-rom.html",
+      "destination": "/guides/zh/forms/it-scia.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/nl-ams-horeca.html",
+      "destination": "/guides/forms/nl-exploitatie.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/nl-ams-horeca.html",
+      "destination": "/guides/zh/forms/nl-exploitatie.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/nl-tax.html",
+      "destination": "/guides/forms/nl-btw.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/nl-tax.html",
+      "destination": "/guides/zh/forms/nl-btw.html",
+      "permanent": true
     }
   ],
   "headers": [
@@ -327,11 +477,56 @@
       ]
     },
     {
-      "source": "/fonts/(.*)",
+      "source": "/fonts/files/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/hero/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/pdf/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/fonts.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/fonts-zh-web.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/fonts-zh.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600, stale-while-revalidate=604800"
         }
       ]
     }

@@ -11,25 +11,26 @@
    No library: one seeded generator (mulberry32), so a run is the same on every machine. */
 import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
 import { safeRadius } from "../src/canvasSafe";
-import { redact, redactValue, scrub, secretNumber } from "../src/guard";
+import { keptOut, redact, redactValue, scrub, secretNumber } from "../src/guard";
 import { approvedEin, einShaped, inertScriptLink } from "../worker/filer/src/guards.ts";
 import { instantLane } from "../src/instantLane";
 import { groundedAnswer } from "../src/answer";
 import { fixLessons } from "../src/selfLearn";
 import { FIXED_PREMISES, FORMS, HOME_LEFT_OUT, MAKERS_LEFT_OUT, UNTAXED_LEFT_OUT, UNTAXED_STATES, formById, placesOf, segmentOf } from "../src/forms/registry";
 import { atHome, dealsInFood, eventStall, imports, mobileFood, previewPlan, sellsAlcohol, servicesOnly, stateOf, untaxedNeeds } from "../src/plan/preview";
-import { servedOut } from "../src/forms/served";
+import { servedOut, tradeFirst } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
+import { firmTwin } from "../src/forms/twins";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
 import { DEST } from "../supabase/functions/file/destinations";
-import { gloveUntilOn } from "../supabase/functions/file/logic";
+import { gloveUntilOn, handBackDue, rerouteToGlove, TEAM_HAS } from "../supabase/functions/file/logic";
 import FILING_ROUTES from "../src/forms/filingRoutes.json";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
 import { KNOWN_TOWNS, LOUISIANA_TOO, US_STATE_CODES, US_STATE_NAMES, countyFor, losAngelesNames } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
-import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route } from "../supabase/functions/file/logic";
+import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route, secretOn } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
 import { cycleOf, renewalCycle, nextRenewal, renewalInHand, reportOf, NEVER_RENEWS } from "../src/renewal";
 import { carryDocs, carryForward, oneTime } from "../src/renewCarry";
@@ -58,6 +59,8 @@ import { standing } from "../src/feed";
 import { todos } from "../src/doNext";
 import { ideas } from "../src/ideas.ts";
 import { SAMPLE, type Workspace } from "../src/model";
+import { type StoredRow, withStored } from "../src/storedDocs";
+import { answerAsks } from "../supabase/functions/_shared/asks.ts";
 import { verified } from "../supabase/functions/stripe-webhook/logic.ts";
 import { stampName } from "../src/Approved.tsx";
 import { masked } from "../src/fieldMask";
@@ -75,11 +78,13 @@ import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { kindOf, parseAddress, prefill } from "../src/plan/prefill";
 import { latin as latinLine } from "../src/validate";
+import { printable, UNPRINTABLE } from "../src/forms/printable";
+import { writeAnswers, type FormMap, type Writer } from "../src/forms/boxes";
 import { newRound, notEnglish } from "../src/corrections";
 import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
-import { planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
+import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -104,6 +109,7 @@ import { __plansForRecording } from "../src/agent";
 import { MAJOR, MAJOR_SOURCES, licenseSteps, majorAnswer } from "../src/licenses";
 import { MAJOR_PLACE } from "../src/licenses/major";
 import { isStat, statRun, statTone } from "../src/statusList";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
 type R = () => number;
@@ -131,6 +137,14 @@ async function forAll<T>(name: string, gen: (r: R, i: number) => T, check: (x: T
   passed++; searched.push(`${name} (${n} cases)`);
 }
 /** PROVED: every member of a finite domain. */
+// What a call costs this process, in ms: the least of three runs, by the processor time the process used and not by the
+// clock. The clock also counts the time other suites held the processor: "a long line … in a tenth of the property's
+// second" read 116 ms with the machine busy and 30 alone (LESSONS 2026-12-10, "a 100 ms limit timed by the clock").
+function cost<R>(run: () => R): { out: R; ms: number } {
+  let out!: R, ms = Infinity;
+  for (let i = 0; i < 3; i++) { const c0 = process.cpuUsage(); out = run(); const c = process.cpuUsage(c0); ms = Math.min(ms, (c.user + c.system) / 1000); }
+  return { out, ms };
+}
 function forEvery<T>(name: string, all: readonly T[], check: (x: T) => true | string) {
   let bad = 0;
   for (const x of all) {
@@ -172,6 +186,9 @@ await forAll("filer: a script link that runs anything is never a button", r => `
 await forAll("check: a street number and a ZIP are never read as an SSN", r => `${pick(r, ["Wei Chen", "Li Na", "A. Gómez"])}, ${pick(r, ["owner", "member", "CEO"])}, SSN by hand, ${digits(r, 4).replace(/^0/, "1")} ${pick(r, ["Main", "Elm", "Story", "Mission"])} ${pick(r, ["St", "Rd", "Ave"])}, ${pick(r, ["San Jose CA", "Albany NY", "Austin TX"])} ${digits(r, 5)}`, v => !secretNumber("Name, title, SSN or ITIN, home address", v) || `${v} read as an SSN`);
 await forAll("check: a written SSN is caught on any line", r => [pick(r, ["Phone", "Name", "Notes", "Owner SSN", "Address"]), `${words(r, int(r, 0, 3))} ${ssn(r)} ${words(r, int(r, 0, 2))}`.trim()] as const, ([l, v]) => secretNumber(l, v) || `${v} on "${l}" was let through`);
 await forAll("check: an EIN on a line that also takes an SSN is not a secret", r => `${digits(r, 2)}-${digits(r, 7)}`, v => !secretNumber("SSN, ITIN or EIN", v) || `${v} read as an SSN`);
+// 2026-12-10 (bug hunt): the agencies' own PDFs (get_official_form) name and print the SSN box their own way
+await forAll("check: a bare SSN is refused however a form names or prints its box", r => [pick(r, ["OwnerSSN1", "SSN1", "Owner1_SSN", "ITIN1", "Soc. Sec. No.", "Soc Sec #", "SS#", "S.S. No.", "S.S.N.", "Social Sec. #", "SocialSecurityNumber", "SocSecNo", "Individual Taxpayer Identification No.", "Número de Seguro Social", "Numero de Seguro Social", "N° de sécurité sociale", "社會安全號碼", "社會保障號碼", "社安號"]), digits(r, 9).replace(/^[09]/, "5")] as const, ([l, v]) => secretNumber(l, v) || `${v} written into "${l}"`);
+await forAll("check: nine digits on a line that asks no SSN are not one", r => [pick(r, ["HOA ASSN dues", "Assn. number", "Association Number", "Session ID", "Social media handle", "Second location", "Sales tax ID", "FEIN", "Federal Employer ID", "Social sector code", "Mission Street", "State file number", "Business Registration No.", "SS Bank account"]), digits(r, 9)] as const, ([l, v]) => !secretNumber(l, v) || `${v} on "${l}" read as an SSN`);
 
 // 2026-10: probe run 7 (an agency account number reached Odelia as "[hidden]"; real card and bank numbers must still hide)
 await forAll("redact: a real card number never survives, however it is grouped", r => { const d = card(r); return [d, `${words(r, int(r, 0, 4))} ${grouped(r, d)} ${words(r, int(r, 0, 4))}`.trim()] as const; }, ([d, t]) => { const out = redact(t).replace(/\D/g, ""); return !out.includes(d) || `card ${d} still in: ${redact(t)}`; }, N * 2);
@@ -315,6 +332,15 @@ await forAll("link: a used or expired link is reported, never taken as a sign-in
 });
 await forAll("link: an address with no link in it is left exactly as it is", r => ({ search: pick(r, ["", "?" + extra(r), "?type=invite", "?token_hash=", "?code=" + tok(r)]).replace(/^\?$/, ""), hash: pick(r, ["", "#permits", "#access_token=" + tok(r), "#type=recovery"]) }), ({ search, hash }) => planLink(search, hash).do === "none" || show(planLink(search, hash)));
 forEvery("link: a type we don't redeem is never sent to verifyOtp", ["sms", "phone_change", "<script>", "INVITE", ""], t => planLink(`?token_hash=abc123&type=${encodeURIComponent(t)}`, "").do === "none" || "it would be redeemed");
+// 2026-12-10: someone invited who already had a workspace of their own landed in that one, not the one they joined
+const uuid = (r: R) => Array.from({ length: 32 }, () => pick(r, "0123456789abcdef".split(""))).join("").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+await forAll("link: after an invite's link is redeemed, the workspace it names is the one that opens", r => ({ th: tok(r), ws: uuid(r), last: pick(r, ["", uuid(r)]), type: pick(r, ["invite", "magiclink"]), x: extra(r) }), ({ th, ws, last, type, x }) => {
+  const search = "?" + [`token_hash=${th}`, `type=${type}`, `ws=${ws}`, x].filter(Boolean).join("&"), p = planLink(search, "");
+  if (p.do !== "verify") return show(p);
+  const after = withoutLink("/app/", search, "", p.strip), q = after.includes("?") ? after.slice(after.indexOf("?")) : "";
+  return landingWorkspace(q, last) === ws || `opened ${landingWorkspace(q, last)} from ${after}`;
+});
+forEvery("link: with no workspace named (or a malformed one), the last one opened here opens", ["", "?ws=", "?ws=not-a-workspace", "?ws=%3Cscript%3E", "?lang=zh"], s => landingWorkspace(s, "11111111-2222-3333-4444-555555555555") === "11111111-2222-3333-4444-555555555555" || "it took the address's");
 
 // 2026-11-02: Odelia's replies read like a log (three or more "Thing: status" lines are a list; a sentence is not)
 const THINGS = ["Seller's permit", "Health permit", "Sign permit", "Fire inspection", "EIN", "Business tax certificate", "卫生许可", "招牌许可证"], STATES = ["approved", "needs your floor plan", "waits on the building permit", "Odelia is preparing it", "with the agency", "已批准", "需要您的平面图", "等待建筑许可"];
@@ -723,6 +749,16 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       const p = f.renewsProof!, c = renewalCycle(f.renews?.en), zh = renewalCycle(f.renews?.zh);
       return (!!f.renews?.en && !!f.renews.zh && agencyUrlOk(p.read) && /^https:\/\//.test(p.read) && p.quote.trim().split(/\s+/).length < 25 && /^\d{4}-\d{2}-\d{2}$/.test(p.checked)
         && !!proofCurrent(p, today) && JSON.stringify(c) === JSON.stringify(zh)) || `${f.id}: its renewal sentence isn't current at ${p.read}, or the two languages give different cycles`; });
+    // Dec 10: a file in the documents table but not in the saved state was invisible to Odelia's server runs, so she asked for it
+    await forAll("stored files: every row is in Documents once, the state's own copy wins, and nothing else changes", r => { const n = int(r, 0, 12); return { rows: Array.from({ length: n }, (_, i) => i), listed: Array.from({ length: n }, (_, i) => i).filter(() => r() < 0.4), own: int(r, 0, 3) }; }, ({ rows, listed, own }) => {
+      const row = (i: number): StoredRow => ({ id: `r${i}`, app_id: null, filing_id: null, name: `f${i}.pdf`, path: `w/${i}`, size: 1, source: "customer", created_at: "2026-12-01" });
+      const doc = (id: string, path?: string) => ({ id, name: id, kind: "pdf" as const, size: 1, by: "you" as const, at: "2026-12-01", tag: { en: "", zh: "" }, ...(path ? { path } : {}) });
+      const w = { docs: [...listed.map(i => doc(`d${i}`, `w/${i}`)), ...Array.from({ length: own }, (_, i) => doc(`own${i}`))], x: 1 }, got = withStored(w, rows.map(row));
+      const paths = got.docs.map(d => d.path).filter(Boolean);
+      return (paths.length === rows.length && new Set(paths).size === rows.length && listed.every(i => got.docs.some(d => d.id === `d${i}`)) && got.docs.length === rows.length + own && withStored(got, rows.map(row)) === got) || JSON.stringify(got.docs); });
+    // Dec 10: "EIN" matched "Reinspection.pdf" and "IRS" matched "First invoice.pdf": a short word inside a longer one
+    forEvery("agency asks: a paper's short name never matches inside a longer word", ["Reinspection.pdf", "First invoice.pdf", "Coin laundry.pdf", "Release form.pdf", "Neighborhood letter.pdf", "Design.pdf", "Business plan.pdf", "Codeine.pdf"].flatMap(name => ["a copy of the IRS letter with your EIN", "the COI", "the lease", "the hood report", "the sign plan", "a floor plan", "the menu"].map(ask => ({ name, ask }))), ({ name, ask }) =>
+      answerAsks([ask], { business: "b", facts: [], fields: [], docs: [{ id: "d", name, path: "w/d" }] }).answers.length === 0 || `${ask}: ${name}`);
     // Dec 10: "nothing to sign" was read as "nothing declared", and a filing that states its answers are true passed Autopilot
     forEvery("declares: a filing with no signature line that states it's true waits for the owner, and its sentences are current at their source", Object.entries(DECLARES), ([id, d]) =>
       (!!formById(id) && signPath(id) === "tap" && [d.says, ...(d.renews ? [d.renews] : [])].every(p => agencyUrlOk(p.read) && p.quote.trim().split(/\s+/).length < 25 && !!proofCurrent(p, today))) || id);
@@ -770,6 +806,15 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       ...["Do you have employees working in California?", "Is the business located in a city?", "Employees in the US", "Opening in (month)", "Sign in name", "Business type", "Started in (MM/YYYY)", "Operates in more than one county?", "Food handler cards in hand"].map(l => [l, "Yes", "Yes"] as const),
       ...["SSN", "Social Security Number", "EIN", "FEIN", "ITIN", "Tax ID", "Bank account number", "Routing number", "Card number", "License number"].map(l => [l, "12-3456789", "•••6789"] as const),
     ], ([label, value, want]) => masked(label, value) === want || `${label}: ${masked(label, value)}`);
+    // Dec 10 (bug hunt): the card's secret labels were English only, so an agency form's own label ("Soc. Sec. No.",
+    // "SS#", "Passport No.", "DL#", "Acct #") or one in another language (社會安全號碼, "Número de cuenta", 여권 번호) showed
+    // the whole number; the worker's log (worker/filer test "the live log hides only what a secret line holds") reads
+    // the same test.
+    forEvery("filing card: an identifying number's line in any language or agency's wording shows only its last four", [
+      "Soc. Sec. No.", "SS#", "S.S.N.", "OwnerSSN1", "Passport number", "Passport No.", "Driver's License No.", "Drivers licence number", "DL#", "Acct #", "IBAN", "ID number", "Taxpayer Identification Number", "Employer Identification Number",
+      "Número de Seguro Social", "Número de cuenta", "Número de ruta", "Pasaporte", "Licencia de conducir", "Numéro de passeport", "Numéro de compte", "Reisepassnummer", "Kontonummer", "Führerscheinnummer", "Số tài khoản", "Số hộ chiếu",
+      "社會安全號碼", "社会安全号码", "身份证号码", "身分證字號", "护照号码", "護照號碼", "驾照号码", "銀行帳戶號碼", "银行账号", "卡号", "주민등록번호", "여권 번호", "계좌번호", "パスポート番号", "口座番号", "Номер паспорта",
+    ], l => masked(l, "E12345678") === "•••5678" || `${l}: ${masked(l, "E12345678")}`);
     // Dec 5: Los Angeles County's health permit went from "Every year." to "Every year by June 30." with the county's
     // sentence, and its Chinese line ("每年 6 月 30 日前。") read as no date at all: only the English form of a yearly
     // date was known. A yearly date reads the same in both languages, for every day of the year.
@@ -2552,6 +2597,372 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Zoë & Søren's Café, Inc.", ""], ["Straße Grill LLC", ""], ["Sunrise Group LLC — “Sunrise”", ""]] as const,
     ([v, letter]) => { const p = latinLine(v); return (letter ? !!p && p.level === "error" && p.note.en.includes(letter) : p === null) || `${v}: ${p ? p.note.en : "taken"}`; });
 }
+// A firm that serves a business, named before its service (bug hunt 2026-12-10, LESSONS ""Liquor store podcast in
+// Chicago, IL" needed a liquor licence"): a podcast, newsletter, website, directory, association, broker, fund, pest
+// control or sign maker for restaurants, bars, groceries, pharmacies, salons or funeral homes took its clients' food,
+// alcohol or trade steps (432 of 864 lines in Chicago, 974 steps), or their kind on the EIN form (138), or started no
+// account (18), where "Small business <service>" took none of them. The firm's own trade is kept where its words run
+// into the service ("Home inspection", "Termite inspection", "Bail bond writer", "Coin laundry").
+{
+  const clients = ["Restaurant", "Coffee shop", "Grocery", "Bar", "Brewery", "Liquor store", "Food truck", "Pharmacy", "Daycare", "Hair salon", "Gym",
+    "Pet grooming", "Auto repair", "Funeral home", "Nursing home", "Pawn shop"];
+  const services = ["podcast", "newsletter", "magazine", "YouTube channel", "TikTok account", "Instagram page", "website", "review site", "radio show", "guide",
+    "directory", "association", "trade association", "business broker", "real estate broker", "real estate agent", "investment fund", "private equity firm",
+    "insurance broker", "permit expediter", "pest control", "exterminator", "grease trap service", "linen service", "signage company", "sign maker",
+    "uniform supplier", "loyalty program", "consulting", "accounting", "staffing agency", "law firm", "marketing agency", "cleaning service", "software", "app"];
+  const read = (l: string) => { const s = readStart(l); return s && { kind: kindOf(s.what).key, ids: previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ") }; };
+  const twins = new Map(services.map(t => [t, read(`Small business ${t} in Chicago, IL`)]));
+  const lines = services.flatMap(t => clients.map(c => [`${c} ${t} in Chicago, IL`, t] as const));
+  forEvery("service firms: a firm that names its clients before its service (a liquor store podcast, a pharmacy directory, a funeral home newsletter, a grocery staffing agency) gets the steps a small business's podcast, directory, newsletter or staffing agency gets in Chicago",
+    lines, ([l, t]) => { const r = read(l), b = twins.get(t); if (!r) return `${l}: no account`; return r.ids === b?.ids || `${l}: ${r.ids} | ${b?.ids}`; });
+  // an app sells what it names, as a shop does ("Grocery app", "Furniture app"): its kind stays its goods'
+  forEvery("service firms: and its kind on the EIN form, never its clients' (a liquor store, a grocery, a salon, a gym)",
+    lines.filter(([, t]) => t !== "app"), ([l, t]) => { const r = read(l), k = twins.get(t)?.kind; return r?.kind === k || `${l}: ${r?.kind} | ${k}`; });
+  forEvery("service firms: a firm whose own trade runs into its service keeps that trade (home, termite, mold, elevator or septic inspection, a bail bond writer, a real estate broker, a firearm magazine seller)",
+    [["Home inspection", "homeInspector"], ["Home inspector", "homeInspector"], ["Home inspection service", "homeInspector"], ["Termite inspection", "pestControl"],
+      ["Mold inspection", "mold"], ["Elevator inspection", "elevator"], ["Septic inspection", "septic"], ["Bail bond writer", "bailBonds"],
+      ["Real estate broker", "realEstate"], ["Commercial real estate broker", "realEstate"], ["Firearm magazines", "firearms"]] as const,
+    ([w, trade]) => { const s = readStart(`${w} in Chicago, IL`); if (!s) return `${w}: no account`; const t = tradesOf(s.what);
+      return t.includes(trade) || `${w}: ${t.join(",") || "no trade"}`; });
+  forEvery("service firms: a coin or self-service laundry is a laundromat, and a hotel's laundry service is no hotel",
+    [["Coin laundry", "laundromat"], ["Self-service laundry", "laundromat"], ["Hotel laundry service", "!lodging"]] as const,
+    ([w, want]) => { const k = kindOf(w).key; return (want.startsWith("!") ? k !== want.slice(1) : k === want) || `${w}: ${k}`; });
+  forEvery("service firms: pest control for a shop is pest control, and a shop that sells for pests is none",
+    [["Coffee shop pest control", true], ["Pest control for coffee shops", true], ["Barber shop exterminator", true], ["Pest control supply store", false], ["Pest control shop", false]] as const,
+    ([w, yes]) => tradesOf(w).includes("pestControl") === yes || `${w}: ${tradesOf(w).join(",") || "no trade"}`);
+  // and whom it serves after it, after "for", "serving", "helping", "that serves" or "who serves": until 2026-12-10,
+  // 2,398 of 3,060 such lines in Chicago took their clients' steps or kind, or started no account ("Consulting for
+  // breweries" took a brewer's permit, "Real estate broker that serves liquor stores" a liquor licence)
+  const plural = ["restaurants", "coffee shops", "bars", "breweries", "liquor stores", "grocery stores", "food trucks", "pharmacies", "daycares", "hair salons",
+    "gyms", "funeral homes", "nursing homes", "hotels", "pawn shops", "dental clinics", "cannabis dispensaries"];
+  const joins = ["for", "serving", "helping", "that serves", "who serves"];
+  forEvery("service firms: a firm that names its clients after its service (consulting for breweries, a staffing agency for nursing homes, a podcast that serves gyms, a real estate broker that serves liquor stores) gets the steps and the kind a small business's consulting, staffing agency, podcast or real estate broker gets in Chicago",
+    services.flatMap((t, i) => plural.map((c, j) => [`${t[0].toUpperCase()}${t.slice(1)} ${joins[(i + j) % joins.length]} ${c} in Chicago, IL`, t] as const)),
+    ([l, t]) => { const r = read(l), b = twins.get(t); if (!r) return `${l}: no account`; return (r.ids === b?.ids && r.kind === b?.kind) || `${l}: ${r.kind} ${r.ids} | ${b?.kind} ${b?.ids}`; });
+  forEvery("service firms: a business that says whom it serves keeps its own kind (a coffee shop for students, a bakery serving restaurants, a daycare for infants, a liquor store for wholesale buyers)",
+    [["Coffee shop for students", "coffee"], ["Restaurant for kids", "restaurant"], ["Catering for weddings", "caterer"], ["Food truck for events", "mobile"],
+      ["Bakery serving restaurants", "bakery"], ["Daycare for infants", "childCare"], ["Nursing home for veterans", "careHome"], ["Pharmacy that serves seniors", "pharmacy"],
+      ["Liquor store for wholesale buyers", "liquor"], ["Bar that serves food", "bar"], ["Hotel that serves breakfast", "lodging"], ["Gym for women", "fitness"]] as const,
+    ([w, kind]) => { const r = read(`${w} in Chicago, IL`); return r?.kind === kind || `${w}: ${r ? r.kind : "no account"}`; });
+}
+// A business that cares for animals (bug hunt 2026-12-10, LESSONS ""Daycare for dogs in Chicago, IL" needed a child
+// care licence"): named with the words a business that cares for people uses, either way round ("Daycare for dogs",
+// "Dog massage", "Pet hospice"), 176 of 530 such lines in Chicago took a people's licence (a child care centre's, a
+// hotel's, a care home's, home health's, a massage therapist's, a clinic's, a funeral director's), 37 more went on the
+// SS-4 as a people's business (a salon, a gym, a child care centre), and 203 started no account ("Pet hospital").
+{
+  const people = ["childCare", "careHome", "homeCare", "lodging", "massage", "clinic", "funeral", "ambulance"];
+  const services = ["daycare", "day care", "hotel", "motel", "resort", "boarding", "kennel", "nursing home", "assisted living", "hospice", "home care", "massage",
+    "massage therapy", "spa", "salon", "barber", "grooming", "gym", "fitness center", "school", "training", "trainer", "dentist", "dental clinic", "clinic",
+    "hospital", "physical therapy", "rehab", "acupuncture", "chiropractor", "sitting", "sitter", "walker", "walking service", "taxi", "ambulance",
+    "funeral home", "cemetery", "crematory", "cremation service", "photographer", "camp", "daycare center", "bed and breakfast", "hostel", "shelter",
+    "rescue", "psychologist", "nanny", "babysitter", "retirement home"];
+  const animals = [["dogs", "Dog"], ["cats", "Cat"], ["pets", "Pet"], ["puppies", "Puppy"], ["horses", "Horse"]] as const;
+  const named = (s: string) => animals.flatMap(([pl, sg]) => [`${s[0].toUpperCase()}${s.slice(1)} for ${pl}`, `${sg} ${s}`]);
+  const lines = services.flatMap(named);
+  forEvery("animal care: a daycare, hotel, hospice, massage, clinic or funeral home for dogs, cats, pets, puppies or horses, named either way (\"Daycare for dogs\", \"Dog massage\"), starts an account and takes none of the licences for the care of people",
+    lines, w => { if (!readStart(`${w} in Chicago, IL`)) return `${w}: no account`; const t = tradesOf(w).filter(k => people.includes(k)); return !t.length || `${w}: ${t.join(",")}`; });
+  forEvery("animal care: and goes on the EIN form as pet care, a vet or a pet photographer, never as a child care centre, a hotel, a salon, a gym or a clinic",
+    lines, w => { const k = kindOf(w).key; return ["petcare", "vet", "photo"].includes(k) || `${w}: ${k}`; });
+  forEvery("animal care: an animal's hospital, clinic, dentist, physical therapy, rehab, acupuncture, chiropractor or hospice is a vet's",
+    ["hospital", "clinic", "dentist", "dental clinic", "physical therapy", "rehab", "acupuncture", "chiropractor", "hospice"].flatMap(named),
+    w => (tradesOf(w).includes("vet") && kindOf(w).key === "vet") || `${w}: ${tradesOf(w).join(",") || "no trade"} ${kindOf(w).key}`);
+  forEvery("animal care: a business for people that names animals keeps its own trade and kind (a pet friendly hotel, a hotel for dog lovers or for horses and riders, a cat cafe, a horse riding school, a daycare for kids and dogs, a pet grooming podcast, a pet pharmacy)",
+    [["Pet friendly hotel", "lodging"], ["Hotel for dog lovers", "lodging"], ["Hotel for dogs and their owners", "lodging"], ["Hotel for horses and riders", "lodging"],
+      ["Cat cafe", ""], ["Cafe for cat lovers", ""], ["Horse riding school", ""], ["Hot dog stand", ""], ["Daycare for kids", "childCare"],
+      ["Daycare for kids and dogs", "childCare"], ["Pet grooming podcast", ""], ["Podcast for dogs", ""], ["Spa for pets and people", ""],
+      ["Massage for athletes", "massage"], ["Assisted living for seniors", "careHome"], ["Funeral home", "funeral"], ["Crematory", "funeral"],
+      ["Pet pharmacy", "pharmacy"], ["Pharmacy for pets", "pharmacy"]] as const,
+    ([w, trade]) => { const t = tradesOf(w), k = kindOf(w).key; return ((!trade || t.includes(trade)) && k !== "petcare") || `${w}: ${t.join(",") || "no trade"} ${k}`; });
+}
+// A trade, a maker or a supplier that names whom it serves after it (bug hunt 2026-12-10, LESSONS ""Plumber for
+// restaurants in Chicago, IL" needed a food permit"): 32 trades that start an account alone, before 15 kinds of client
+// joined by "for", "serving", "that serves" or "who helps" (1,920 lines in Chicago): 664 took their clients' steps (a
+// restaurant's food permit, a bar's liquor licence, a pharmacy's DEA registration) and 538 started no account.
+{
+  const read = (l: string) => { const s = readStart(l); return s && { kind: kindOf(s.what).key, ids: previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(",") }; };
+  const trades = ["plumber", "plumbing company", "electrician", "electrical contractor", "locksmith", "notary", "notary public", "tax preparer", "bookkeeper",
+    "land surveyor", "appraiser", "real estate agent", "insurance agent", "general contractor", "roofer", "HVAC contractor", "exterminator", "handyman", "moving company",
+    "security guard company", "private investigator", "interior designer", "personal trainer", "janitorial service", "IT support", "web designer", "graphic designer",
+    "DJ", "event planner", "home inspector", "mortgage broker", "travel agent"];
+  const licensed = ["restaurants", "bars", "liquor stores", "pharmacies", "daycares", "nursing homes", "hotels"];
+  const people = ["small businesses", "homeowners", "landlords", "immigrants", "seniors", "students", "weddings", "churches"];
+  const joins = ["for", "serving", "that serves", "who helps"];
+  const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+  const alone = new Map(trades.map(t => [t, read(`${cap(t)} in Chicago, IL`)]));
+  forEvery("trades that name their clients: a plumber, notary, roofer, security guard company or travel agent for, serving, that serves or who helps restaurants, bars, liquor stores, pharmacies, daycares, nursing homes or hotels gets the steps and the kind the trade alone gets in Chicago",
+    trades.flatMap((t, i) => licensed.map((c, j) => [`${cap(t)} ${joins[(i + j) % joins.length]} ${c} in Chicago, IL`, t] as const)),
+    ([l, t]) => { const r = read(l), b = alone.get(t); if (!r) return `${l}: no account`; return (r.ids === b?.ids && r.kind === b?.kind) || `${l}: ${r.kind} ${r.ids} | ${b?.kind} ${b?.ids}`; });
+  forEvery("trades that name their clients: and one that serves small businesses, homeowners, landlords, immigrants, seniors, students, weddings or churches starts an account, as the trade alone does (\"Tax preparer for small businesses\", \"Electrical contractor that serves homeowners\")",
+    trades.flatMap((t, i) => people.map((c, j) => `${cap(t)} ${joins[(i + j) % joins.length]} ${c} in Chicago, IL`)), l => !!readStart(l) || `${l}: no account`);
+  const CLIENT_STEPS = /^pv-(?:chi-(?:license|plan-review|sanitation)|g-alcohol|ttb-|dea-|g-trade-(?:pharmacy|childCare|careHome|lodging))/;
+  forEvery("trades that name their clients: a photographer, lawyer, accountant, architect, painter, tutor or courier for restaurants, bars, pharmacies, daycares, nursing homes or hotels takes none of their steps and not their kind",
+    ["photographer", "lawyer", "attorney", "accountant", "CPA", "architect", "engineer", "landscaper", "painter", "tutor", "translator", "courier", "videographer"]
+      .flatMap((t, i) => licensed.map((c, j) => `${cap(t)} ${joins[(i + j) % joins.length]} ${c} in Chicago, IL`)),
+    l => { const s = readStart(l); if (!s) return true; const k = kindOf(s.what).key, bad = previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).filter(i => CLIENT_STEPS.test(i));
+      return (!bad.length && !["restaurant", "bar", "liquor", "pharmacy", "childCare", "careHome", "lodging"].includes(k)) || `${l}: ${k} ${bad.join(" ")}`; });
+  forEvery("trades that name their clients: a brewery, winery, distillery, cidery or meadery that serves restaurants or bars gets the kind and the steps it gets alone",
+    [["Brewery serving restaurants", "Brewery"], ["Brewery for bars", "Brewery"], ["Brewing company that serves bars", "Brewing company"], ["Winery serving restaurants", "Winery"],
+      ["Distillery serving bars", "Distillery"], ["Cidery serving bars", "Cidery"], ["Meadery for restaurants", "Meadery"]] as const,
+    ([l, twin]) => { const r = read(`${l} in Chicago, IL`), b = read(`${twin} in Chicago, IL`); if (!r) return `${l}: no account`;
+      return (r.kind === b?.kind && r.ids === b?.ids) || `${l}: ${r.kind} ${r.ids} | ${twin}: ${b?.kind} ${b?.ids}`; });
+  forEvery("trades that name their clients: a supplier, printer or contractor for restaurants or bars is no food place and sells no alcohol (\"Equipment for restaurants\", \"Supplies for bars\")",
+    ["Equipment for restaurants", "Supplies for bars", "Printing for restaurants", "Contractor for restaurants", "Contractors serving restaurants", "Delivery service for restaurants",
+      "Security for bars", "Architect for restaurants"],
+    l => { const r = read(`${l} in Chicago, IL`); if (!r) return `${l}: no account`;
+      return (!["restaurant", "bar", "liquor"].includes(r.kind) && !/pv-chi-sanitation|pv-g-alcohol|pv-ttb-/.test(r.ids)) || `${l}: ${r.kind} ${r.ids}`; });
+  forEvery("trades that name their clients: words before the trade stay the trade's, and a business named before a supplier stays that business (a master plumber, a home inspector, a pharmacy delivery service, a beer distributor, a home care agency, a brewery and taproom)",
+    [["Master plumber for restaurants", "contractor"], ["Home inspector for landlords", "homeInspector"], ["Pharmacy delivery for seniors", "pharmacy"], ["Home care agency for seniors", "homeCare"],
+      ["Brewery and taproom", "bar"], ["Brewery with restaurant", "restaurant"], ["Catering for weddings", "caterer"], ["Locksmith for car dealers", "locksmith"]] as const,
+    ([w, kind]) => { const r = read(`${w} in Chicago, IL`); return r?.kind === kind || `${w}: ${r ? r.kind : "no account"}`; });
+}
+// A trade named after the business it serves (bug hunt 2026-12-10, LESSONS ""Restaurant plumber in Chicago, IL" needed
+// a food licence"): 16 kinds of client before 67 trades and services (1,072 lines in Chicago): of the 800 whose trade
+// starts an account alone, 335 took their client's kind and 322 their clients' steps (a restaurant's food licence, a
+// bar's liquor licence, a pharmacy's DEA registration), though the same trade after "for" read as the trade.
+{
+  const read = (l: string) => { const s = readStart(l); return s && { kind: kindOf(s.what).key, ids: previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(",") }; };
+  const clients = ["Restaurant", "Bar", "Liquor store", "Pharmacy", "Daycare", "Nursing home", "Hotel", "Bakery", "Coffee shop", "Brewery", "Food truck",
+    "Grocery store", "Salon", "Dental office", "Medical office", "Gym"];
+  const trades = ["plumber", "plumbing", "electrician", "electrical contractor", "locksmith", "HVAC contractor", "HVAC repair", "roofer", "general contractor",
+    "construction company", "POS installer", "equipment installer", "equipment repair", "equipment rental", "equipment supplier", "mechanic", "security company",
+    "security guards", "movers", "moving company", "waste hauler", "web designer", "interior designer", "furniture supplier", "packaging supplier",
+    "wholesale supplier", "food distributor", "inspection service"];
+  const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+  const alone = new Map(trades.map(t => [t, read(`${cap(t)} in Chicago, IL`)]));
+  forEvery("trades named after their clients: a plumber, electrician, locksmith, roofer, POS installer, mover, security company, supplier or HVAC repair named after a restaurant, bar, liquor store, pharmacy, daycare, nursing home, hotel, bakery, coffee shop, brewery, food truck, grocery store, salon, dental or medical office or gym gets the steps and the kind the trade alone gets in Chicago",
+    trades.flatMap(t => clients.map(c => [`${c} ${t} in Chicago, IL`, t] as const)),
+    ([l, t]) => { const r = read(l), b = alone.get(t); if (!r) return `${l}: no account`; return (r.ids === b?.ids && r.kind === b?.kind) || `${l}: ${r.kind} ${r.ids} | ${b?.kind} ${b?.ids}`; });
+  forEvery("trades named after their clients: the store, shop or home a client's name holds hides no trade (a liquor store plumber is a contractor, a nursing home security company a security company, a coffee shop mover a mover)",
+    [["Liquor store plumber", "contractor"], ["Coffee shop electrician", "contractor"], ["Grocery store roofer", "contractor"], ["Nursing home security company", "security"],
+      ["Coffee shop movers", "mover"], ["Liquor store locksmith", "locksmith"], ["Grocery store HVAC contractor", "contractor"]] as const,
+    ([w, trade]) => tradesOf(w).includes(trade) || `${w}: ${tradesOf(w).join(",") || "no trade"}`);
+  forEvery("trades named after their clients: a word before a trade that names no licensed client stays the trade's, and a business that names its own work, goods or deliveries stays that business (a master plumber, a home inspector, an auto mechanic, a beer distributor, a restaurant that caters or delivers, a pharmacy delivery service, a food truck vendor, a brewpub, a liquor store plumbing supply)",
+    [["Master plumber", "contractor"], ["Home inspector", "homeInspector"], ["Commercial electrician", "contractor"], ["Auto mechanic", "autoRepair"],
+      ["Brewery distributor", "brewery"], ["Bakery manufacturer", "foodplant"], ["Restaurant catering", "restaurant"], ["Restaurant delivery", "restaurant"],
+      ["Restaurant delivery service", "restaurant"], ["Pharmacy delivery service", "pharmacy"], ["Food truck vendor", "mobile"], ["Restaurant construction", "restaurant"],
+      ["Restaurant brewery", "restaurant"], ["Bakery cafe", "coffee"], ["Restaurant and bar plumber", "restaurant"], ["Liquor store plumbing supply", "retail"]] as const,
+    ([w, kind]) => { const r = read(`${w} in Chicago, IL`); return r?.kind === kind || `${w}: ${r ? r.kind : "no account"}`; });
+  forEvery("trades named after their clients: a builder, mechanic, DJ, supplier, flooring firm or repair of a client's equipment takes none of the client's steps (a food truck builder, a bar mitzvah DJ, a bakery supply, a gym flooring firm, a coffee shop espresso machine repair)",
+    ["Food truck builder", "Food truck mechanic", "Bar mitzvah DJ", "Bar DJ", "Bakery supply", "Brewery supply", "Gym flooring", "Coffee shop espresso machine repair",
+      "Restaurant equipment repair", "Bar POS installer", "Pharmacy courier", "Hotel landscaping", "Restaurant refrigeration", "Brewery locksmith"],
+    l => { const s = readStart(`${l} in Chicago, IL`); if (!s) return true; const k = kindOf(s.what).key;
+      const bad = previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).filter(i => /^pv-(?:chi-(?:license|plan-review|sanitation)|g-alcohol|g-mobile-food|ttb-|dea-|g-trade-(?:pharmacy|childCare|careHome|lodging|clinic))/.test(i));
+      return (!bad.length && !["restaurant", "bar", "liquor", "pharmacy", "childCare", "careHome", "lodging", "mobile", "bakery", "brewery", "fitness", "coffee"].includes(k)) || `${l}: ${k} ${bad.join(" ")}`; });
+}
+// A trade named before its clients in another language (bug hunt 2026-12-10, LESSONS ""Fontanero para restaurantes
+// en Madrid" needed food hygiene"): in 1,452 lines (Spanish, French, Italian, Portuguese and German, 13 cities), 556 of
+// the 762 whose trade starts an account alone took their clients' kind or steps and 54 more started none, while 415 of
+// the 508 whose trade starts none alone took a client's step (a restaurant's food registration, a bar's drink licence,
+// a pharmacy's licence), though "Plumber for restaurants" read as a plumber.
+{
+  const read = (l: string) => { const s = readStart(l); return s && { kind: kindOf(s.what).key, ids: previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(",") }; };
+  const LANGS: [string, string[], string[], string[], string][] = [
+    ["para", ["en Madrid, España", "en Ciudad de México, CDMX"], ["Fontanero", "Electricista", "Constructora", "Empresa de mudanzas", "Empresa de seguridad"],
+      ["restaurantes", "bares", "farmacias", "guarderías", "hoteles", "panaderías", "residencias de ancianos", "gimnasios"], "oficinas"],
+    ["pour", ["à Paris, France", "à Montréal, QC"], ["Plombier", "Plomberie", "Électricien", "Entreprise de déménagement", "Société de sécurité"],
+      ["restaurants", "bars", "pharmacies", "crèches", "hôtels", "boulangeries", "maisons de retraite", "salles de sport"], "bureaux"],
+    ["per", ["a Roma, Italia"], ["Idraulico", "Elettricista", "Impresa edile", "Traslochi", "Istituto di vigilanza"],
+      ["ristoranti", "bar", "farmacie", "asili nido", "alberghi", "panetterie", "case di riposo", "palestre"], "uffici"],
+    ["para", ["em Lisboa, Portugal", "em São Paulo, SP"], ["Encanador", "Eletricista", "Empreiteira", "Empresa de mudanças", "Segurança privada"],
+      ["restaurantes", "bares", "farmácias", "creches", "hotéis", "padarias", "lares de idosos", "academias"], "escritórios"],
+    ["für", ["in Berlin, Deutschland", "in Wien, Österreich"], ["Klempner", "Elektriker", "Umzugsfirma", "Sicherheitsdienst"],
+      ["Restaurants", "Bars", "Apotheken", "Kitas", "Hotels", "Bäckereien", "Pflegeheime", "Fitnessstudios"], "Büros"],
+  ];
+  forEvery("trades named before their clients in another language: a plumber, electrician, builder, mover or security firm named before para, pour, per or für and a restaurant, bar, pharmacy, daycare, hotel, bakery, nursing home or gym gets the steps and the kind the trade alone gets in Madrid, Mexico City, Paris, Montréal, Rome, Lisbon, São Paulo, Berlin and Vienna",
+    LANGS.flatMap(([f, places, trades, clients]) => places.flatMap(p => trades.flatMap(t => clients.map(c => [`${t} ${f} ${c} ${p}`, `${t} ${p}`] as const)))),
+    ([l, alone]) => { const r = read(l), b = read(alone); if (!b) return `${alone}: no account`; if (!r) return `${l}: no account`;
+      return (r.ids === b.ids && r.kind === b.kind) || `${l}: ${r.kind} ${r.ids} | ${b.kind} ${b.ids}`; });
+  forEvery("trades named before their clients in another language: a supplier, installer, locksmith, roofer or heating firm whose own word starts no account alone still starts one, with the kind and steps it gets serving offices, not its clients' (a Proveedor para restaurantes, a Fournisseur pour bars, a Lieferant für Apotheken)",
+    ([["para", "en Madrid, España", ["Proveedor", "Instalador", "Cerrajero"], "oficinas"], ["pour", "à Paris, France", ["Fournisseur", "Installateur", "Serrurier", "Chauffagiste"], "bureaux"],
+      ["per", "a Roma, Italia", ["Fornitore", "Installatore", "Fabbro"], "uffici"], ["para", "em Lisboa, Portugal", ["Fornecedor", "Instalador", "Serralheiro", "Canalizador"], "escritórios"],
+      ["für", "in Berlin, Deutschland", ["Lieferant", "Installateur", "Schlüsseldienst", "Dachdecker", "Sanitärbetrieb"], "Büros"]] as const)
+      .flatMap(([f, p, trades, offices]) => trades.flatMap(t => LANGS.find(x => x[0] === f && x[1][0].endsWith(p.split(" ").slice(1).join(" ")))![3].slice(0, 4)
+        .map(c => [`${t} ${f} ${c} ${p}`, `${t} ${f} ${offices} ${p}`] as const))),
+    ([l, twin]) => { const r = read(l), b = read(twin); if (!r) return `${l}: no account`; return (r.ids === b?.ids && r.kind === b?.kind) || `${l}: ${r.kind} ${r.ids} | ${twin}: ${b?.kind} ${b?.ids}`; });
+  forEvery("trades named before their clients in another language: a business named before a word for \"for\" stays that business (a restaurant for events, a bar for students, a bakery for coeliacs, a pizzeria for families, a café for students)",
+    [["Restaurante para eventos en Madrid, España", "restaurant"], ["Panadería para celíacos en Madrid, España", "bakery"], ["Bar pour étudiants à Paris, France", "bar"],
+      ["Restaurant für Familien in Berlin, Deutschland", "restaurant"], ["Pizzeria per famiglie a Roma, Italia", "restaurant"], ["Cafetería para estudiantes en Madrid, España", "coffee"]] as const,
+    ([l, kind]) => { const r = read(l); return r?.kind === kind || `${l}: ${r ? r.kind : "no account"}`; });
+  forEvery("trades named before their clients in another language: the goods a supplier names after de, des or von stay in what it is, and two trades joined stay as written (a wine supplier for restaurants, a beer distributor for bars)",
+    [["Proveedor de vinos para restaurantes", "vinos"], ["Fournisseur de vins pour restaurants", "vins"], ["Distribuidor de cerveza para bares", "cerveza"],
+      ["Fornitore di vini per ristoranti", "vini"], ["Fornecedor de bebidas para bares", "bebidas"], ["Lieferant von Wein für Restaurants", "Wein"],
+      ["Fontanero y electricista para restaurantes", "electricista"]] as const,
+    ([w, goods]) => servedOut(w).includes(goods) || `"${w}" read as "${servedOut(w)}"`);
+}
+// A trade asked for for one's own business is no trade (bug hunt 2026-12-10, LESSONS ""Plombier pour mon bar à Paris"
+// read as a plumber"): tradeFirst read "Je cherche un plombier pour mon restaurant", "Elettricista per il mio ristorante"
+// and "Busco proveedor para mi restaurante" as a plumber, an electrician and a supplier, so the restaurant or bar lost
+// its own kind and steps.
+{
+  const sellOf = (l: string) => readStart(l)?.sell ?? "";
+  const OWN: [string, string, string[], [string, string][]][] = [
+    ["para", "en Madrid, España", ["Fontanero", "Busco fontanero", "Necesito un electricista", "Contratar electricista", "Proveedor", "Empresa de seguridad"],
+      [["mi restaurante", "Restaurante"], ["mi bar", "Bar"], ["nuestra panadería", "Panadería"]]],
+    ["pour", "à Paris, France", ["Plombier", "Je cherche un plombier", "Recherche électricien", "Fournisseur", "Société de sécurité"],
+      [["mon restaurant", "Restaurant"], ["mon bar", "Bar"], ["notre café", "Café"]]],
+    ["per", "a Roma, Italia", ["Idraulico", "Cerco un idraulico", "Elettricista", "Fornitore"], [["il mio ristorante", "Ristorante"], ["il mio bar", "Bar"]]],
+    ["para", "em Lisboa, Portugal", ["Encanador", "Preciso de um encanador", "Eletricista", "Fornecedor"], [["o meu restaurante", "Restaurante"], ["meu bar", "Bar"]]],
+    ["für", "in Berlin, Deutschland", ["Klempner", "Ich suche einen Elektriker", "Suche Klempner", "Lieferant"], [["mein Restaurant", "Restaurant"], ["meine Bar", "Bar"], ["unser Café", "Café"]]],
+  ];
+  forEvery("a trade asked for for one's own business: a plumber, electrician, supplier or security firm named before para, pour, per or für and \"my\" or \"our\" restaurant, bar, bakery or café, or sought with busco, je cherche, cerco, preciso or suche, is no trade: the line keeps the kind of the business it names",
+    OWN.flatMap(([f, p, trades, mine]) => trades.flatMap(t => mine.map(([m, alone]) => [`${t} ${f} ${m} ${p}`, `${alone} ${p}`] as const))),
+    ([l, alone]) => { const k = sellOf(l), b = sellOf(alone); return (!!b && k === b && tradeFirst(l.replace(/\s(?:en|à|a|em|in)\s.*$/u, "")) === null) || `${l}: "${k}", tradeFirst "${tradeFirst(l)}" | ${alone}: "${b}"`; });
+  forEvery("a trade asked for for one's own business: a trade named before its clients with no \"my\" and no word for seeking stays the trade",
+    ["Fontanero para restaurantes", "Plombier pour bars", "Elettricista per ristoranti", "Encanador para restaurantes", "Klempner für Apotheken", "Proveedor para restaurantes"],
+    l => !!tradeFirst(l) || `${l}: no trade`);
+}
+// A profession named with its field (bug hunt 2026-12-10, LESSONS ""Immigration lawyer in Chicago, IL" started no
+// account"): "Math tutor", "Spanish translator", "Medical interpreter", "Tax accountant", "Immigration lawyer" and
+// "Estate planning attorney" started none (44 of 52 lines at four places), though "Tutoring", "Translation services",
+// "Accounting firm" and "Law firm" did, as "Wedding photographer" and "Marriage therapist" do.
+{
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.id).sort().join(" ");
+  const AT = ["Chicago, IL", "Austin, TX", "Brooklyn, NY", "Los Angeles, CA"];
+  const FIRM: [string, string][] = [["Math tutor", "Tutoring"], ["SAT tutor", "Tutoring"], ["Private tutor", "Tutoring"], ["Reading tutors", "Tutoring"],
+    ["Spanish translator", "Translation services"], ["Medical interpreter", "Translation services"], ["Sign language interpreter", "Translation services"],
+    ["Certified translator", "Translation services"], ["Dog groomer", "Pet grooming"], ["Mobile groomer", "Pet grooming"], ["Tax accountant", "Accounting firm"],
+    ["Forensic accountant", "Accounting firm"], ["Immigration lawyer", "Law firm"], ["Divorce lawyer", "Law firm"], ["Estate planning attorney", "Law firm"],
+    ["Personal injury attorney", "Law firm"], ["Bankruptcy attorneys", "Law firm"]];
+  forEvery("professions named with their field: a tutor, translator, interpreter, groomer, accountant, lawyer or attorney named with its field starts an account there, named as said, with the steps and the kind of its firm (Math tutor as Tutoring, Immigration lawyer as a Law firm)",
+    FIRM.flatMap(([a, b]) => AT.map(p => [a, b, p] as const)),
+    ([a, b, p]) => { const s = readStart(`${a} in ${p}`); if (!s || s.what !== a || s.where !== p) return `${a} in ${p}: ${s ? `${s.what} in ${s.where}` : "no account"}`;
+      const x = ids(a, p), y = ids(b, p); return (x === y && kindOf(a).key === kindOf(b).key) || `${a} / ${b} in ${p}: ${kindOf(a).key} ${x} | ${kindOf(b).key} ${y}`; });
+  forEvery("professions named with their field: the profession alone, or a job title in one, is a job and starts none (Lawyer, Tutor, Staff accountant, District attorney, In-house lawyer)",
+    ["Lawyer", "Attorney", "Accountant", "Tutor", "Translator", "Interpreter", "Groomer", "Staff accountant", "Senior accountant", "Junior accountant", "Chief accountant",
+      "District attorney", "City attorney", "Associate attorney", "Assistant attorney", "Managing attorney", "In-house lawyer", "Corporate lawyer", "Government lawyer",
+      "Head tutor", "Lead groomer", "Peer tutor", "Court-appointed attorney"].map(k => `${k} in Chicago, IL`),
+    t => { const s = readStart(t); return !s || `${t}: ${s.what} in ${s.where}`; });
+  forEvery("professions named with their field: someone finding, hiring or asking for one is looking, not opening (Find an immigration lawyer, Hire a plumber)",
+    ["Find an immigration lawyer", "Find a good math tutor", "Hire a tax accountant", "Hire a plumber", "Hire an electrician", "Recommend a divorce lawyer",
+      "Recommend me a dog groomer", "Find the best estate planning attorney"].map(k => `${k} in Chicago, IL`),
+    t => { const s = readStart(t); return !s || `${t}: ${s.what} in ${s.where}`; });
+  forEvery("professions named with their field: a business whose name starts so writes its A as a name does, and keeps its account (Hire A Pro cleaning service)",
+    ["Hire A Pro cleaning service", "Find A Way tutoring", "Recommend A Friend staffing agency"],
+    k => { const s = readStart(`${k} in Chicago, IL`); return s?.what === k || `${k}: ${s ? s.what : "no account"}`; });
+}
+// Animal care in the other languages owners write in (bug hunt 2026-12-10 18:40, LESSONS ""Guardería para perros"
+// needed a child care licence"): 6e107bc read only English animal words, so the same businesses in Spanish, French,
+// German, Italian, Portuguese, Polish, Russian, Vietnamese, Chinese, Japanese and Korean still took a people's licence
+// or kind, or started no account.
+{
+  const people = ["childCare", "careHome", "homeCare", "lodging", "massage", "clinic", "funeral", "ambulance"];
+  forEvery("animal care in other languages: a daycare, hotel, salon or clinic for pets, in any language Placetta reads, starts an account, takes no people's licence and goes on the EIN form as pet care or a vet",
+    ["Guardería para perros", "Guardería canina", "Hotel para gatos", "Hotel para perros", "Peluquería canina", "Spa para perros", "Hundepension",
+      "Hundetagesstätte", "Katzenhotel", "Pension pour chiens", "Hôtel pour chats", "Crèche pour chiens", "Albergo per cani", "Asilo per cani",
+      "Hotel para cães", "Creche para cães", "Hotel dla psów", "Гостиница для собак", "Ветклиника", "Khách sạn thú cưng", "Phòng khám thú y",
+      "宠物酒店", "寵物旅館", "狗狗日托", "宠物美容", "宠物寄养", "ペットホテル", "ペットサロン", "애견호텔", "애견미용", "강아지 유치원"],
+    w => { if (!readStart(`${w} in Chicago, IL`)) return `${w}: no account`; const t = tradesOf(w).filter(k => people.includes(k)), k = kindOf(w).key;
+      return (!t.length && ["petcare", "vet"].includes(k)) || `${w}: ${t.join(",") || "no people's trade"} ${k}`; });
+  forEvery("animal care in other languages: a place for people that names pets keeps its own trade (a hotel for dogs and their owners, a pet friendly hotel, a panda or Inuyama hotel, a hot dog stand, a cat cafe)",
+    [["Hotel para perros y sus dueños", "lodging"], ["Hotel que admite perros", "lodging"], ["Hotel para amantes de los gatos", "lodging"],
+      ["Hotel per famiglie con cani", "lodging"], ["宠物友好酒店", "lodging"], ["애견동반 호텔", "lodging"], ["熊猫酒店", "lodging"], ["犬山ホテル", "lodging"],
+      ["猫空民宿", "lodging"], ["Hotel Gato Negro", "lodging"], ["Guardería infantil", "childCare"], ["热狗店", ""], ["猫カフェ", ""], ["Bar para perros", ""]] as const,
+    ([w, trade]) => { const t = tradesOf(w), k = kindOf(w).key; return ((!trade || t.includes(trade)) && k !== "petcare") || `${w}: ${t.join(",") || "no trade"} ${k}`; });
+}
+// Food stores in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Sklep spożywczy in
+// Chicago, IL" started no account"): a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in
+// Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian,
+// Baltic, Persian or Urdu words started no account, in its own country or in Chicago, and a sklep monopolowy sold no
+// alcohol.
+{
+  const W: [string, string, string][] = [
+    ["Sklep spożywczy", "grocery", "Warsaw, Poland"], ["Delikatesy", "grocery", "Kraków, Poland"], ["Potraviny", "grocery", "Prague, Czechia"], ["Smíšené zboží", "grocery", "Brno, Czechia"],
+    ["Élelmiszerbolt", "grocery", "Budapest, Hungary"], ["Magazin alimentar", "grocery", "Bucharest, Romania"], ["Băcănie", "grocery", "Cluj-Napoca, Romania"],
+    ["Παντοπωλείο", "grocery", "Athens, Greece"], ["מכולת", "grocery", "Tel Aviv, Israel"], ["Продуктовий магазин", "grocery", "Kyiv, Ukraine"], ["Samoposluga", "grocery", "Belgrade, Serbia"],
+    ["Хранителен магазин", "grocery", "Sofia, Bulgaria"], ["Maisto prekių parduotuvė", "grocery", "Vilnius, Lithuania"], ["Pārtikas veikals", "grocery", "Riga, Latvia"],
+    ["Toidupood", "grocery", "Tallinn, Estonia"], ["سوپرمارکت", "grocery", "Tehran, Iran"], ["بقالی", "grocery", "Tehran, Iran"], ["کریانہ اسٹور", "grocery", "Lahore, Pakistan"],
+    ["Sklep mięsny", "meat", "Warsaw, Poland"], ["Masarnia", "meat", "Kraków, Poland"], ["Řeznictví", "meat", "Prague, Czechia"], ["Mäsiarstvo", "meat", "Bratislava, Slovakia"],
+    ["Hentesüzlet", "meat", "Budapest, Hungary"], ["Măcelărie", "meat", "Bucharest, Romania"], ["Κρεοπωλείο", "meat", "Athens, Greece"], ["אטליז", "meat", "Jerusalem, Israel"],
+    ["М'ясна лавка", "meat", "Kyiv, Ukraine"], ["Mesara", "meat", "Belgrade, Serbia"], ["Mesnica", "meat", "Zagreb, Croatia"], ["Месарница", "meat", "Sofia, Bulgaria"],
+    ["Mėsinė", "meat", "Vilnius, Lithuania"], ["Lihapood", "meat", "Tallinn, Estonia"], ["قصابی", "meat", "Tehran, Iran"], ["گوشت کی دکان", "meat", "Lahore, Pakistan"],
+    ["Sklep rybny", "fish", "Gdańsk, Poland"], ["Rybárna", "fish", "Prague, Czechia"], ["Halbolt", "fish", "Budapest, Hungary"], ["Pescărie", "fish", "Bucharest, Romania"],
+    ["Ιχθυοπωλείο", "fish", "Athens, Greece"], ["Ribarnica", "fish", "Zagreb, Croatia"], ["Рибарница", "fish", "Sofia, Bulgaria"], ["Kalapood", "fish", "Tallinn, Estonia"],
+    ["ماهی فروشی", "fish", "Tehran, Iran"], ["Warzywniak", "produce", "Warsaw, Poland"], ["Ovoce a zelenina", "produce", "Prague, Czechia"], ["Zöldséges", "produce", "Budapest, Hungary"],
+    ["Aprozar", "produce", "Bucharest, Romania"], ["Μανάβικο", "produce", "Athens, Greece"], ["ירקנייה", "produce", "Haifa, Israel"], ["Piljara", "produce", "Belgrade, Serbia"],
+    ["Плод и зеленчук", "produce", "Sofia, Bulgaria"], ["میوه فروشی", "produce", "Tehran, Iran"], ["Večerka", "convenience", "Prague, Czechia"], ["Éjjel-nappali", "convenience", "Budapest, Hungary"],
+    ["Ψιλικατζίδικο", "convenience", "Athens, Greece"], ["פיצוצייה", "convenience", "Tel Aviv, Israel"], ["Sklep monopolowy", "liquor", "Warsaw, Poland"], ["Vinotéka", "liquor", "Prague, Czechia"],
+    ["Italbolt", "liquor", "Budapest, Hungary"], ["Κάβα", "liquor", "Athens, Greece"], ["Alkoholipood", "liquor", "Tallinn, Estonia"]];
+  const lines = W.flatMap(([w, key, where]) => [[`${w} in ${where}`, key], [`${w} in Chicago, IL`, key]] as const);
+  forEvery("local food stores: a grocery, butcher, fishmonger, greengrocer, corner store or liquor store named in Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Bulgarian, Baltic, Persian or Urdu, in its own country or in Chicago, starts an account read as that kind",
+    lines, ([l, key]) => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what).key; return k === key || `${l}: ${k}`; });
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  const twin: Record<string, string> = { grocery: "Grocery store", meat: "Butcher shop", fish: "Fish market", produce: "Produce store",
+    convenience: "Convenience store", liquor: "Liquor store" };
+  forEvery("local food stores: each of them in Chicago gets the steps its English name gets there (a sklep mięsny a butcher shop's, a κάβα a liquor store's)",
+    W.map(([w, key]) => [`${w} in Chicago, IL`, `${twin[key]} in Chicago, IL`] as const),
+    ([l, en]) => { if (!readStart(l)) return `${l}: no account`; const a = ids(l).join(" "), b = ids(en).join(" ");
+      return a === b || `${l}: ${a} | ${en}: ${b}`; });
+  forEvery("local food stores: a business whose name only shares letters with them (a Hentes law office, a Mesar building firm, a food chamber, a food software firm, a Mesarović consultancy, a Kava café, gastronomic tours, food safety advice, a food importer) is no food store",
+    ["Hentes Law Office in Chicago, IL", "Mesar Construction in Chicago, IL", "Potravinářská komora in Prague, Czechia", "Potraviny software company in Chicago, IL",
+      "Kava bar in Chicago, IL", "Aprozar consulting in Chicago, IL", "Mesarović Consulting in Chicago, IL", "Pescaria fishing tours in Chicago, IL",
+      "Гастрономічні тури in Kyiv, Ukraine", "Consultanță siguranță alimentară in Bucharest, Romania", "Вносител на хранителни стоки in Sofia, Bulgaria"],
+    l => { const s = readStart(l); const k = s ? kindOf(s.what).key : "none"; return !["grocery", "meat", "fish", "produce", "convenience", "liquor"].includes(k) || `${l}: ${k}`; });
+  forEvery("local food stores: a sklep monopolowy, a vinotéka, an italbolt, a κάβα or an alkoholipood sells alcohol, and a grocery, a butcher or a greengrocer named in those languages doesn't",
+    [["Sklep monopolowy", true], ["Vinotéka", true], ["Italbolt", true], ["Κάβα", true], ["Alkoholipood", true], ["Sklep spożywczy", false], ["Řeznictví", false], ["Warzywniak", false], ["Potraviny", false]] as const,
+    ([w, yes]) => sellsAlcohol(w) === yes || `${w}: ${yes ? "no alcohol" : "alcohol"}`);
+}
+// Food words in the languages of the countries Placetta reads (bug hunt 2026-12-10, LESSONS ""Piekarnia in Chicago,
+// IL" started no account"): a bakery, café, restaurant, ice cream shop or bar named in Polish, Czech, Slovak, Hungarian,
+// Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian, Baltic, Persian or Urdu words started no
+// account, in its own country or in Chicago, and a Polish milk bar was a bar that sold alcohol.
+{
+  const W: [string, string, string][] = [
+    ["Piekarnia", "bakery", "Warsaw, Poland"], ["Cukiernia", "bakery", "Kraków, Poland"], ["Restauracja", "restaurant", "Warsaw, Poland"], ["Kawiarnia", "coffee", "Warsaw, Poland"],
+    ["Pierogarnia", "restaurant", "Kraków, Poland"], ["Lodziarnia", "dessert", "Gdańsk, Poland"], ["Bar mleczny", "restaurant", "Warsaw, Poland"], ["Piwiarnia", "bar", "Wrocław, Poland"],
+    ["Pekárna", "bakery", "Prague, Czechia"], ["Cukrárna", "bakery", "Brno, Czechia"], ["Restaurace", "restaurant", "Prague, Czechia"], ["Kavárna", "coffee", "Prague, Czechia"],
+    ["Hospoda", "bar", "Prague, Czechia"], ["Pivnice", "bar", "Prague, Czechia"], ["Pekáreň", "bakery", "Bratislava, Slovakia"], ["Reštaurácia", "restaurant", "Bratislava, Slovakia"],
+    ["Kaviareň", "coffee", "Bratislava, Slovakia"], ["Cukráreň", "bakery", "Bratislava, Slovakia"], ["Pékség", "bakery", "Budapest, Hungary"], ["Cukrászda", "bakery", "Budapest, Hungary"],
+    ["Étterem", "restaurant", "Budapest, Hungary"], ["Kávézó", "coffee", "Budapest, Hungary"], ["Söröző", "bar", "Budapest, Hungary"], ["Kocsma", "bar", "Budapest, Hungary"],
+    ["Brutărie", "bakery", "Bucharest, Romania"], ["Cofetărie", "bakery", "Bucharest, Romania"], ["Cafenea", "coffee", "Bucharest, Romania"], ["Patiserie", "bakery", "Cluj-Napoca, Romania"],
+    ["Εστιατόριο", "restaurant", "Athens, Greece"], ["Ταβέρνα", "restaurant", "Athens, Greece"], ["Φούρνος", "bakery", "Athens, Greece"], ["Καφετέρια", "coffee", "Athens, Greece"],
+    ["Ζαχαροπλαστείο", "bakery", "Thessaloniki, Greece"], ["מסעדה", "restaurant", "Tel Aviv, Israel"], ["מאפייה", "bakery", "Tel Aviv, Israel"], ["בית קפה", "coffee", "Jerusalem, Israel"],
+    ["Кав'ярня", "coffee", "Kyiv, Ukraine"], ["Пекарня", "bakery", "Kyiv, Ukraine"], ["Ресторан", "restaurant", "Kyiv, Ukraine"], ["Кондитерська", "bakery", "Lviv, Ukraine"],
+    ["Pekara", "bakery", "Belgrade, Serbia"], ["Kafić", "coffee", "Belgrade, Serbia"], ["Kafana", "restaurant", "Belgrade, Serbia"], ["Restoran", "restaurant", "Zagreb, Croatia"],
+    ["Slastičarna", "bakery", "Zagreb, Croatia"], ["Pekarna", "bakery", "Ljubljana, Slovenia"], ["Kavarna", "coffee", "Ljubljana, Slovenia"], ["Gostilna", "restaurant", "Ljubljana, Slovenia"],
+    ["Пекарна", "bakery", "Sofia, Bulgaria"], ["Ресторант", "restaurant", "Sofia, Bulgaria"], ["Сладкарница", "bakery", "Sofia, Bulgaria"], ["Kepykla", "bakery", "Vilnius, Lithuania"],
+    ["Kavinė", "coffee", "Vilnius, Lithuania"], ["Restoranas", "restaurant", "Vilnius, Lithuania"], ["Maiznīca", "bakery", "Riga, Latvia"], ["Kafejnīca", "coffee", "Riga, Latvia"],
+    ["Restorāns", "restaurant", "Riga, Latvia"], ["Pagariäri", "bakery", "Tallinn, Estonia"], ["Kohvik", "coffee", "Tallinn, Estonia"], ["رستوران", "restaurant", "Tehran, Iran"],
+    ["نانوایی", "bakery", "Tehran, Iran"], ["کافه", "coffee", "Tehran, Iran"], ["ریسٹورنٹ", "restaurant", "Lahore, Pakistan"], ["بیکری", "bakery", "Karachi, Pakistan"]];
+  const lines = W.flatMap(([w, key, where]) => [[`${w} in ${where}`, key], [`${w} in Chicago, IL`, key]] as const);
+  forEvery("local food words: a bakery, café, restaurant, ice cream shop or bar named in Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian, Croatian, Slovenian, Bulgarian, Baltic, Persian or Urdu, in its own country or in Chicago, starts an account read as that kind",
+    lines, ([l, key]) => { const s = readStart(l); if (!s) return `${l}: no account`; const k = kindOf(s.what).key; return k === key || `${l}: ${k}`; });
+  const ids = (l: string) => { const s = readStart(l)!; return previewPlan(s.what, s.where, undefined, { today: "2026-12-10" }).apps.map(a => a.id); };
+  const shop = new Set(ids("Clothing store in Chicago, IL")), food = new Set(ids("Restaurant in Chicago, IL").filter(i => !shop.has(i)));
+  forEvery("local food words: each of them in Chicago gets the city's food steps, as a restaurant there does",
+    W.map(([w]) => `${w} in Chicago, IL`), l => !readStart(l) ? `${l}: no account` : ids(l).some(i => food.has(i)) || `${l}: no food step`);
+  forEvery("local food words: a business whose name only shares letters with them (a law office named Pekar, an insurer named Kavanagh, a chamber of commerce, a farm, equipment or microwave repair, a firm on features, a law firm named Korts, a mechanic) is no food place and gets no food step",
+    ["Pekar Law Office in Cleveland, OH", "Kavanagh Insurance in Boston, MA", "Hospodářská komora in Chicago, IL", "Zemědělské hospodářství in Chicago, IL",
+      "Restaurace equipment repair in Chicago, IL", "Φούρνος μικροκυμάτων repair in Chicago, IL", "מאפיינים consulting in Chicago, IL", "Korts law firm in Chicago, IL",
+      "Μηχανικός in Chicago, IL"], l => { const w = l.replace(/ in [^,]+, [A-Z]{2}$/, ""), k = kindOf(w), s = readStart(l), got = s ? ids(l).filter(i => food.has(i)) : [];
+      return (!k.food && !got.length) || `${l}: ${k.key} ${got.join(" ")}`; });
+  forEvery("local food words: a Polish milk bar, a café, a bakery, a kafana or a taverna sells no alcohol, and a hospoda, pivnice, piwiarnia, söröző, kocsma or פאב does",
+    [["Bar mleczny", false], ["Kawiarnia", false], ["Piekarnia", false], ["Kafana", false], ["Ταβέρνα", false], ["Pekárna", false],
+      ["Hospoda", true], ["Pivnice", true], ["Piwiarnia", true], ["Söröző", true], ["Kocsma", true], ["פאב", true]] as const,
+    ([w, yes]) => sellsAlcohol(w) === yes || `${w}: ${yes ? "no alcohol" : "alcohol"}`);
+}
+// What a keyboard types (bug hunt 2026-12-10 16:40, LESSONS "the check before approval took "１３６－２０ Roosevelt Ave",
+// "Tea™ LLC" and "🍔", and the read-back refused them"): the printable test asked about letters only, so a Chinese
+// keyboard's full-width digits and punctuation, …, ™, odd spaces, an emoji or € passed the check before approval, the
+// fill left them out and the read-back refused the application; a separate accent mark ("e" and ◌́) was refused by the
+// read-back though the form prints "é".
+{
+  const SINK = (out: string[]): Writer => ({ text: (_n, v) => { out.push(v); return true; }, check: () => true, radio: () => true, choice: () => true });
+  const MAP = { form: "t", rev: "t", pdf: "t", checked: "2026-12-10", boxes: { a: [{ text: "A" }] } } as unknown as FormMap;
+  const wrote = (v: string) => { const out: string[] = []; writeAnswers(MAP, { a: v }, SINK(out)); return out[0] ?? ""; };
+  forEvery("printable keyboard: what a Chinese keyboard or a phone types goes onto a US form the way the form prints it, is taken by the check before approval and the read-back, and the fill writes every digit",
+    [["１３６－２０ Roosevelt Ave", "136-20 Roosevelt Ave"], ["136-20 Roosevelt Ave，Flushing，NY １１３５４", "136-20 Roosevelt Ave, Flushing, NY 11354"],
+      ["Suite\u3000200", "Suite 200"], ["Open 7 days…", "Open 7 days..."], ["Tea\u200Bshop LLC", "Teashop LLC"], ["Joe’s Tea™ LLC", "Joe’s Tea LLC"],
+      ["136\u201120 Roosevelt Ave", "136-20 Roosevelt Ave"], ["Unit №5", "Unit No. 5"], ["Cafe\u0301 Ole\u0301 LLC", "Café Olé LLC"], ["(７１８) ５５５－０１２３", "(718) 555-0123"]] as const,
+    ([v, want]) => { const p = latinLine(v), got = printable(v), w = wrote(v);
+      return (p === null && !UNPRINTABLE.test(v) && got === want && w.replace(/'/g, "’") === want.replace(/'/g, "’")) || `${JSON.stringify(v)}: check ${p ? "refused" : "took"}, read-back ${UNPRINTABLE.test(v) ? "refused" : "took"}, printable "${got}", fill "${w}"`; });
+  forEvery("printable keyboard: the check before approval refuses and names a character a US form can't print at all, an emoji, €, or a symbol, as the read-back does",
+    [["Bobby 🍔 LLC", "🍔"], ["Fees €50", "€"], ["Star ★ Bakery LLC", "★"], ["Moon ☾ Tea LLC", "☾"], ["Arrow → Cafe", "→"]] as const,
+    ([v, ch]) => { const p = latinLine(v); return (!!p && p.level === "error" && p.note.en.includes(ch) && UNPRINTABLE.test(v) && printable(v) === undefined) || `${v}: ${p ? p.note.en : "taken"}`; });
+  forEvery("printable keyboard: an address a Chinese keyboard typed is read for a US form, street and ZIP included",
+    ["１３６－２０ Roosevelt Ave，Flushing，NY １１３５４", "136-20 Roosevelt Ave，Flushing，NY 11354", "136\u201120 Roosevelt Ave, Flushing, NY 11354"],
+    a => { const r = parseAddress(a, "Flushing, NY"); return (r?.street === "136-20 Roosevelt Ave" && r.zip === "11354") || `${a}: ${JSON.stringify(r)}`; });
+}
 // Caterers (bug hunt 2026-12-10, LESSONS ""Caterer in Austin, TX" started no account"): a caterer, a catering company
 // or a servicio de banquetes started no account or got no food permit, a catering company went on the forms as a
 // full-service restaurant and a caterer as a store with no NAICS code, and Florida's and Austin's caterer boxes stayed
@@ -2718,9 +3129,11 @@ forEvery("documents: an employer registration is about staff, the employer ident
       ["Liquor store in Austin, TX", "pv-ttb-dealer"], ["在纽约开一家精酿酒吧", "pv-ny-sla-rw"], ["Craft beer bar in Seattle, WA", "pv-wa-lcb"]] as const, ([l, want]) => {
       const s = readStart(l); if (!s) return `${l}: no account`; const ids = plan(s).map(a => a.id);
       return (ids.includes(want) && ids.includes("pv-ttb-dealer") && !ids.some(i => /ttb-(?:brewer|winery|dsp)|ttb-producer/.test(i))) || `${l}: ${ids.filter(i => POURS_AT.test(i)).join(" ")}`; });
-  forEvery("makers of alcohol: each TTB approval quotes TTB's own page, read on 2026-12-10 and in the proof checks",
+  // "seen on or after the day it was first read", not that day alone: on 2026-12-11 curl reached ttb.gov, the re-read
+  // moved the three days forward as it should, and a property that pinned 2026-12-10 failed on a healthier log
+  forEvery("makers of alcohol: each TTB approval quotes TTB's own page, in the proof checks as seen on 2026-12-10 or since",
     ["ttb-brewer", "ttb-winery", "ttb-dsp"], id => { const f = formById(id); const p = f?.proof;
-      return (!!p && f!.agency.en.includes("TTB") && f!.fee === 0 && (PROOF_CHECKS as Record<string, string>)[`${p.read}\n${p.quote}`] === "2026-12-10") || `${id}: ${p ? p.read : "no proof"}`; });
+      return (!!p && f!.agency.en.includes("TTB") && f!.fee === 0 && ((PROOF_CHECKS as Record<string, string>)[`${p.read}\n${p.quote}`] ?? "") >= "2026-12-10") || `${id}: ${p ? p.read : "no proof"}`; });
 }
 // Chinese dishes (bug hunt 2026-12-10, LESSONS ""在纽约开一家宵夜店" got a liquor licence"): a shop named for a dish
 // (小笼包店, 肉夹馍店, 日料店, 牛排馆, 蛋挞店) got no food permit, a dish alone (开一家牛肉面, 开一家自助餐) started no
@@ -3818,6 +4231,28 @@ forEvery("documents: an employer registration is about staff, the employer ident
     NOT, w => (!ids(w).includes("pv-fincen-msb") && !sectorNeeds(w).moneyServices) || read(w));
 }
 
+// 2026-12-10 (bug hunt): an importer or distributor of medical devices got FDA's device establishment registration only
+// when its words were "medical device", "medical equipment", "medical supplies", "devices importer" or 医疗器械 or 医疗设备
+// as written: an "Importer of medical devices", a "Medical supply company", a 醫療器材進口商 or 醫療器械進口 (Traditional
+// Chinese), an "Importador de dispositivos médicos", Medizinprodukte, 医療機器, 의료기기 or thiết bị y tế got none, and seven
+// of them started no account from the first line. Now DEVICE_WORDS holds the words of every language Placetta speaks, read
+// on careFold's line, each beside its word for medical (src/forms/sectors.ts), and the first line reads them
+{
+  const DEV = ["Importer of medical devices", "Medical supply company", "Durable medical equipment supplier", "Importador de dispositivos médicos", "Distribuidora de equipos médicos", "Insumos médicos",
+    "Importadora de equipamentos médicos", "Importateur de dispositifs médicaux", "Matériel médical", "Dispositivi medici", "Medizinprodukte Großhandel", "Medizintechnik Vertrieb", "Medische hulpmiddelen",
+    "Hurtownia sprzętu medycznego", "Импорт медицинских изделий", "Медицинское оборудование", "Медичне обладнання", "Tıbbi cihaz ithalatı", "Ιατρικά μηχανήματα", "أجهزة طبية", "تجهیزات پزشکی", "ציוד רפואי",
+    "चिकित्सा उपकरण आयात", "Nhập khẩu thiết bị y tế", "เครื่องมือแพทย์", "Distributor alat kesehatan", "Peralatan perubatan", "Kagamitang medikal", "Vifaa vya matibabu", "醫療器材進口商", "醫療器械進口",
+    "医療機器の輸入販売", "의료기기 수입", "의료 장비 유통"];
+  const NOT = ["Tıbbi bitki dükkanı", "Dispositivos de seguridad", "Equipos de sonido", "Medizinstudium Nachhilfe", "Y tế cộng đồng", "Медицинский центр", "Centro médico", "Ιατρείο", "Bakery"];
+  const has = (w: string) => previewPlan(w, "Miami, FL", undefined, { today: "2026-12-10" }).apps.some(a => a.id === "pv-fda-device-reg");
+  forEvery("medical devices everywhere: an importer or distributor of medical devices named in any language Placetta speaks gets FDA's device establishment registration in Miami",
+    DEV, w => has(w) || `${w} in Miami, FL: no device registration`);
+  forEvery("medical devices everywhere: the same, then \"in Miami, FL\", starts an account there under the name as written",
+    DEV, w => { const r = readStart(`${w} in Miami, FL`); return (r?.city === "Miami" && r.what === w) || `${w} in Miami, FL: ${r ? `${r.what} in ${r.city}` : "not read"}`; });
+  forEvery("medical devices everywhere: a herb shop, a safety or sound device, a medical school, a health centre or a clinic is no device importer",
+    NOT, w => (!has(w) && !sectorNeeds(w).devices) || `${w}: device registration`);
+}
+
 // 2026-12-10 (bug hunt): an auto repair shop got the state's repair registration (California's Bureau of Automotive
 // Repair, New York's DMV, Florida's FDACS) by its English and Simplified Chinese names only. A Taller mecánico, an
 // Oficina mecânica, a Garage automobile, an Autowerkstatt, an Autofficina, a Bilverkstad, a Warsztat samochodowy, an
@@ -4053,6 +4488,23 @@ forEvery("documents: an employer registration is about staff, the employer ident
   forEvery("liquor stores: a bar, a soju bar, an izakaya, a 居酒屋 and a 이자카야 pour alcohol and are no liquor store; a grocery and a convenience store keep their kind",
     [["Bar", "bar"], ["Wine bar", "bar"], ["Soju bar", "bar"], ["술집", "bar"], ["와인바", "bar"], ["Izakaya", ""], ["居酒屋", ""], ["이자카야", ""], ["Grocery store", "grocery"], ["Convenience store", "convenience"]] as const,
     ([w, k]) => (k === "grocery" || k === "convenience" ? kindOf(w)?.key === k : sellsAlcohol(w) && ids(w).includes("pv-tx-tabc") && kindOf(w)?.key !== "liquor" && (!k || kindOf(w)?.key === k)) || read(w));
+}
+
+// 2026-12-10 (bug hunt 06:40): 1211d8305's liquor store list read "package store", "bottle shop" and "beer shop" without
+// the words before them, and its no-alcohol test knew only English: a mail and package store, a root or ginger beer shop,
+// a perfume, antique or vintage bottle shop, a zero-proof or sober bottle shop and a non-alcoholic wine shop named in
+// Spanish, German, Japanese, Korean or Traditional Chinese got a state alcohol license and went on the forms as a liquor
+// store (LESSONS 2026-12-10 "a mail and package store got a liquor license")
+{
+  const NOT = ["Mail and package store", "Shipping and package store", "Pack and ship package store", "UPS package store", "Postal and package store", "Root beer shop",
+    "Ginger beer store", "Perfume bottle shop", "Antique bottle shop", "Vintage bottle shop", "Zero-proof bottle shop", "Zero proof liquor store", "Sober bottle shop",
+    "Alcohol free wine shop", "Dealcoholized wine shop", "Tienda de vinos sin alcohol", "alkoholfreie Weinhandlung", "ノンアルコール ワインショップ", "無酒精葡萄酒專賣", "무알코올 와인샵"];
+  const YES = ["Package store", "Package liquor store", "Bottle shop", "Beer store", "Wine shop", "Root beer and wine store", "Sober Sam's Liquor store"];
+  const alc = (w: string) => previewPlan(w, "Houston, TX", undefined, { today: "2026-12-10" }).apps.map(a => a.id).filter(id => /alcohol|tabc|ttb/.test(id));
+  forEvery("liquor stores: a mail and package store, a root beer shop, a perfume or antique bottle shop and a zero-proof or non-alcoholic wine shop in any language sell no alcohol and are no liquor store",
+    NOT, w => (!sellsAlcohol(w) && kindOf(w)?.key !== "liquor" && alc(w).length === 0) || `${w}: ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, kind ${kindOf(w)?.key ?? "none"}, ${alc(w).join(",") || "no alcohol step"}`);
+  forEvery("liquor stores: a package store, a bottle shop and a liquor store with \"sober\" in its name still sell alcohol",
+    YES, w => (sellsAlcohol(w) && kindOf(w)?.key === "liquor" && alc(w).length > 0) || `${w}: ${sellsAlcohol(w) ? "sells alcohol" : "sells none"}, kind ${kindOf(w)?.key ?? "none"}`);
 }
 
 // 2026-12-09: a smoke shop, a vape shop or a cigar lounge got no tobacco or vapor retailer licence in any state (0 of 432
@@ -4375,7 +4827,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // a line that says its kind and then goes on is the kind it says.
   forEvery("services: a long line is read from its first 2,000 characters, in a tenth of the property's second, and is the kind its first words say",
     [["律师事务所", "律师".repeat(100000)], ["Law firm", " and more".repeat(30000)], ["Hair salon", " 理发".repeat(60000)], ["Grocery store", "x".repeat(200000)], ["会计师事务所", "，上海".repeat(60000)]] as const,
-    ([head, tail]) => { const t0 = performance.now(), k = kindOf(head + tail), ms = performance.now() - t0;
+    ([head, tail]) => { const { out: k, ms } = cost(() => kindOf(head + tail));
       return (k.key === kindOf(head).key && ms < 100) || `${head}…: read as ${k.key}, ${head} alone is ${kindOf(head).key}; ${Math.round(ms)} ms`; });
 }
 
@@ -4417,7 +4869,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // before: the two readers read the whole line. They read its first 2,000 characters now, as kindOf does
   forEvery("sales tax: a long line is read from its first 2,000 characters, in a tenth of the property's second, and is untaxed or not as its first words say",
     [["律师事务所", "律师".repeat(100000)], ["Law firm", " and more".repeat(30000)], ["Tutoring center", " 家教".repeat(60000)], ["IT consulting", " x".repeat(100000)], ["会计师事务所", "，上海".repeat(60000)], ["Grocery store", " and deli".repeat(25000)]] as const,
-    ([first, tail]) => { const t0 = performance.now(), u = JSON.stringify(untaxedNeeds(first + tail)), s = servicesOnly(first + tail), ms = performance.now() - t0;
+    ([first, tail]) => { const { out: [u, s], ms } = cost(() => [JSON.stringify(untaxedNeeds(first + tail)), servicesOnly(first + tail)] as const);
       return (u === JSON.stringify(untaxedNeeds(first)) && s === servicesOnly(first) && ms < 100) || `${first}…: ${u} ${s}, ${first} alone ${JSON.stringify(untaxedNeeds(first))} ${servicesOnly(first)}; ${Math.round(ms)} ms`; });
 }
 
@@ -4593,8 +5045,627 @@ forEvery("documents: an employer registration is about staff, the employer ident
   });
 }
 
+// 2026-12-10 (bug hunt): the food readers matched a food word inside other words and place names, so 68 of 81 shops
+// that serve no food read as restaurants: "Sacramento Plumbing" (ramen), "Kitchener Dental" and "Hell's Kitchen
+// Plumbing" (kitchen), "Oyster Bay Dental", "Ferramenta" (ramen), "Augsburger Malerbetrieb" and "Bürgerenergie"
+// (burger), "Sandwich panel supplier", "Sushil Dental Clinic", "McAfee reseller", and "Diamond Bar Plumbing" and
+// "Bar Harbor Gift Shop" sold alcohol too. Each got a food permit step, and a maker FDA's food facility registration.
+{
+  const FOOD_CHIP = new Set(["Restaurant", "Coffee", "Milk tea", "Bakery and desserts"]);
+  const NOT_FOOD: [string, string][] = [
+    ...["Sacramento Plumbing", "Sacramento Plumbing Co", "Sacramento Electric", "Sacramento Dental", "Sacramento hardware store", "Sacramento Roofing", "Sacramento Auto Repair",
+      "Sacramento Law Firm", "West Sacramento Movers", "Sacramento Cleaning Services", "Sacramento Hair Salon", "Sacramento Pet Grooming"].map(w => [w, "Sacramento, CA"] as [string, string]),
+    ...["Kitchener Plumbing", "Kitchener Electric", "Kitchener Dental"].flatMap(w => [[w, "Kitchener, ON"], [w, "Toronto, ON"]] as [string, string][]),
+    ...["Hell's Kitchen Plumbing", "Hells Kitchen Dental", "Hell's Kitchen Laundromat", "Hell's Kitchen Hair Salon"].map(w => [w, "New York, NY"] as [string, string]),
+    ["Oyster Bay Plumbing", "Oyster Bay, NY"], ["Oyster Bay Dental", "Oyster Bay, NY"], ["Oyster Bay Hardware", "Oyster Bay, NY"],
+    ["Diamond Bar Plumbing", "Diamond Bar, CA"], ["Diamond Bar Dental", "Diamond Bar, CA"], ["Diamond Bar Nail Salon", "Diamond Bar, CA"],
+    ["Bar Harbor Plumbing", "Bar Harbor, ME"], ["Bar Harbor Gift Shop", "Bar Harbor, ME"], ["Tavernier Plumbing", "Tavernier, FL"], ["Tavernier Dive Shop", "Tavernier, FL"],
+    ...["Sandwich panel supplier", "Sandwich panel manufacturer", "Sandwich panel installer", "Bobath therapy clinic", "Pizzazz Hair Salon", "Pizzazz Events", "McAfee reseller",
+      "Grille guard installer", "Grille repair shop", "Dinero Express money transfer"].map(w => [w, "Houston, TX"] as [string, string]),
+    ["Sushil Dental Clinic", "Edison, NJ"], ["Sushila Beauty Parlour", "Edison, NJ"],
+    ...["Ferramenta", "Ferramenta Rossi", "Negozio di ferramenta", "Addestramento cani", "Tesseramento sportivo"].flatMap(w => [[w, "Rome, Italy"], [w, "Milan, Italy"]] as [string, string][]),
+    ...["Loja de ferramentas", "Ferramentaria", "Encerramento de empresas", "Serviço de faturamento"].flatMap(w => [[w, "São Paulo, Brazil"], [w, "Lisbon, Portugal"]] as [string, string][]),
+    ["Service de desserte aéroport", "Paris, France"], ["Grillagiste", "Paris, France"], ["Pose de grillage", "Paris, France"],
+    ...["Hamburger Spedition", "Hamburger Malerbetrieb", "Hamburger Elektro GmbH", "Bürgerenergie Genossenschaft", "Bürgerbüro Service", "Bürger Service GmbH"].map(w => [w, "Hamburg, Germany"] as [string, string]),
+    ["Augsburger Malerbetrieb", "Augsburg, Germany"], ["Augsburger Elektro", "Augsburg, Germany"], ["Salzburger Reisebüro", "Salzburg, Austria"], ["Freiburger Umzüge", "Freiburg, Germany"],
+    ["Burgerzaken advies", "Amsterdam, Netherlands"], ["Pittsburgher Plumbing", "Pittsburgh, PA"], ["Gaithersburger Electric", "Gaithersburg, MD"], ["Casa de cambio Dinero Rápido", "Mexico City, Mexico"]];
+  forEvery("food words: a shop named for a town or holding a food word inside another word (Sacramento, Kitchener, Hell's Kitchen, Oyster Bay, Diamond Bar, Ferramenta, Augsburger, Bürger, a sandwich panel) is no food place, sells no alcohol and gets no food chip", NOT_FOOD, ([w, at]) => {
+    const line = `${w} in ${at}`, chip = readLine(line).sell;
+    const wrong = [segmentOf(w) === "restaurant" && "food", segmentOf(line) === "restaurant" && "food with its place", FOOD_CHIP.has(chip) && `chip ${chip}`, sellsAlcohol(w) && "alcohol", kindOf(w).food && `kind ${kindOf(w).key}`].filter(Boolean);
+    return !wrong.length || `${line}: ${wrong.join("; ")}`;
+  });
+  const FOOD: [string, string][] = [
+    ...["Ramen shop", "Ramen bar", "Sushi bar", "Sushi restaurant", "Pizza place", "Pizzeria", "Burger joint", "Hamburger stand", "Hamburger restaurant", "Hamburgers and fries",
+      "Hamburger Hamlet", "Hamburger Mary's", "Hamburger Heaven", "Cheeseburger restaurant", "Smashburger restaurant", "Veggie burger truck", "Boba shop", "Boba tea shop",
+      "Sandwich shop", "Sandwich bar", "Dessert shop", "Desserts café", "Soul food kitchen", "Grill house", "Bar and grille", "Diner", "Hot pot restaurant", "Korean BBQ",
+      "BBQ joint", "Tavern", "Bistro", "Oyster Bay", "Diamond Bar", "Hell's Kitchen", "Bar Harbor"].map(w => [w, "Houston, TX"] as [string, string]),
+    ["Sacramento Pizza", "Sacramento, CA"], ["Sacramento Burger Bar", "Sacramento, CA"], ["Hell's Kitchen Bar & Grill", "New York, NY"], ["Hell's Kitchen Diner", "New York, NY"],
+    ["Oyster Bay Seafood", "Oyster Bay, NY"], ["Oyster bar", "Oyster Bay, NY"], ["Diamond Bar Sushi", "Diamond Bar, CA"], ["Kitchener Ramen House", "Kitchener, ON"],
+    ["Burgerladen", "Hamburg, Germany"], ["Burgerbude", "Hamburg, Germany"], ["Burger Restaurant", "Hamburg, Germany"], ["Eiscafé", "Berlin, Germany"], ["Eetcafé", "Amsterdam, Netherlands"],
+    ["Hamburgueria", "São Paulo, Brazil"], ["Hamburgueria artesanal", "São Paulo, Brazil"], ["Pizzaria", "São Paulo, Brazil"], ["Sandwichería", "Buenos Aires, Argentina"],
+    ["Pizzeria Ferramenta", "Rome, Italy"], ["Ramen-ya", "Tokyo, Japan"], ["Grill", "Paris, France"]];
+  forEvery("food words: a ramen, sushi, pizza, burger, sandwich, boba or dessert place, one named for a town (Sacramento Pizza, Diamond Bar Sushi) and a place's name alone (Oyster Bay, Hell's Kitchen) stay food places", FOOD, ([w, at]) => {
+    const line = `${w} in ${at}`;
+    return (segmentOf(w) === "restaurant" && segmentOf(line) === "restaurant") || `${line}: ${segmentOf(w)}, with its place ${segmentOf(line)}`;
+  });
+}
+
+// 2026-12-10 (bug hunt): a firm named for its trade after a name of its own was read by none of the trade readers, so
+// 1,092 of 1,288 such lines started no account ("Smith Electric in Houston, TX", "Lone Star Dental", "Garcia & Sons
+// Insurance", "Bay Area Staffing", "Golden Gate Yoga") and 112 more went on the SS-4 as a shop with no licence step
+// ("Smith Electric LLC", "Smith Construction Co", "Smith Security Inc"), while "Electrician" and "Dental office" each
+// started with their licence. The insurance, staffing and law firms among them got California's seller's permit too.
+{
+  const TWINS: [string, string][] = [["Electric", "Electrician"], ["Electrical", "Electrical contractor"], ["Construction", "Construction company"],
+    ["Concrete", "Concrete contractor"], ["Flooring", "Flooring contractor"], ["Drywall", "Drywall contractor"], ["Heating & Air", "HVAC contractor"],
+    ["Heating and Air", "HVAC contractor"], ["Air Conditioning", "HVAC contractor"], ["Mechanical", "Mechanical contractor"], ["Paving", "Paving contractor"],
+    ["Remodeling", "Remodeling company"], ["Solar", "Solar contractor"], ["Dental", "Dental office"], ["Dentistry", "Dentist"], ["Orthodontics", "Orthodontics PLLC"],
+    ["Chiropractic", "Chiropractor"], ["Pediatrics", "Pediatric clinic"], ["Optometry", "Optometry clinic"], ["Dermatology", "Dermatology clinic"],
+    ["Physical Therapy", "Physical therapy clinic"], ["Acupuncture", "Acupuncturist"], ["Insurance", "Insurance agency"], ["Insurance Agency", "Insurance agency"],
+    ["Security", "Security company"], ["Staffing", "Staffing agency"], ["Hardware", "Hardware store"], ["Events", "Event planner"], ["Jewelers", "Jewelry store"],
+    ["Trucking", "Trucking company"], ["Logistics", "Logistics company"], ["Tires", "Tire shop"], ["Yoga", "Yoga studio"], ["Dance", "Dance studio"],
+    ["Martial Arts", "Martial arts studio"], ["Law Group", "Law firm"], ["Accounting", "Accounting firm"], ["Signs", "Sign shop"], ["Glass", "Glass shop"],
+    ["Cabinets", "Cabinet shop"], ["Garage Doors", "Garage door installer"], ["Electric LLC", "Electrician"], ["Dental, PLLC", "Dental office"],
+    ["Construction Co", "Construction company"], ["Insurance Group", "Insurance agency"], ["Security Inc", "Security company"]];
+  const NAMED: [string, string, string][] = TWINS.flatMap(([word, twin]) => ["Smith", "Garcia & Sons", "Lone Star"]
+    .flatMap(n => ["Houston, TX", "Sacramento, CA"].map(at => [`${n} ${word}`, twin, at] as [string, string, string])));
+  const salesTax = (w: string, at: string) => previewPlan(w, at).apps.some(a => /^(?:tx-ap201|ca-cdtfa)$/.test(a.official ?? ""));
+  forEvery("named firms: a firm named for its trade after a name of its own (Smith Electric, Lone Star Dental, Garcia & Sons Insurance, Smith Law Group, Lone Star Yoga) starts an account and plans as its twin (Electrician, Dental office, Insurance agency, Law firm, Yoga studio) does: the same kind, licensed trades and sales tax permit", NAMED, ([w, twin, at]) => {
+    const wrong = [!readStart(`${w} in ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`,
+      salesTax(w, at) !== salesTax(twin, at) && `sales tax permit ${salesTax(w, at)}, its twin's ${salesTax(twin, at)}`].filter(Boolean);
+    return !wrong.length || `${w} in ${at}: ${wrong.join("; ")}`;
+  });
+  // and after a business the firm serves (served.ts CLIENT) the trade's word names the firm as it does after a name:
+  // until 2026-12-10 "Restaurant electrical", "Hotel security", "Bar staffing" and "Hair salon cleaning" were each a
+  // shop with no licence step, and "Restaurant insurance" took California's seller's permit
+  const FOR_CLIENTS: [string, string][] = ["Restaurant", "Bar", "Hotel", "Pharmacy", "Hair salon", "Dental office", "Gym", "Hospital", "Coffee shop", "Grocery store"]
+    .flatMap(c => [["electrical", "Electrical contractor"], ["flooring", "Flooring contractor"], ["security", "Security company"], ["insurance", "Insurance agency"],
+      ["staffing", "Staffing agency"], ["cleaning", "Cleaning company"]].map(([n, twin]) => [`${c} ${n}`, twin] as [string, string]));
+  forEvery("named firms: a trade's word after the business it serves (Restaurant electrical, Hotel security, Restaurant insurance, Bar staffing, Hair salon cleaning) starts an account in Sacramento, CA and plans as its twin (Electrical contractor, Security company, Insurance agency, Staffing agency, Cleaning company) does", FOR_CLIENTS, ([w, twin]) => {
+    const at = "Sacramento, CA", wrong = [!readStart(`${w} in ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`,
+      salesTax(w, at) !== salesTax(twin, at) && `sales tax permit ${salesTax(w, at)}, its twin's ${salesTax(twin, at)}`].filter(Boolean);
+    return !wrong.length || `${w} in ${at}: ${wrong.join("; ")}`;
+  });
+  // the trade words that name another thing, and the client's own work ("Restaurant construction"), stay as they read
+  const NOT_NAMED = ["Restaurant construction", "Restaurant remodeling", "Health insurance", "Life insurance", "Car insurance", "Social security", "Social Security office",
+    "Cyber security", "Home security", "Food security", "Smith Electric Supply", "Smith Electric Supply Co", "Construction supply store", "Dental supply company",
+    "Electric bike shop", "Staffing software", "Upcoming events", "Local events", "Warning signs", "Street signs", "Broken glass", "Sea glass", "Flat tires",
+    "School dance", "Free yoga", "Chair yoga"];
+  forEvery("named firms: a business's own work (Restaurant construction, Restaurant remodeling) or a trade word that names another thing (Health insurance, Social security, Smith Electric Supply, Upcoming events, Warning signs, Free yoga) reads no trade, no class or event kind and no service-only firm", NOT_NAMED, w => {
+    const k = kindOf(w).key, wrong = [tradesOf(w).length && `trades ${tradesOf(w).join("+")}`, ["fitness", "education", "events"].includes(k) && `kind ${k}`,
+      servicesOnly(w) && "services only"].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  // 2026-12-10 (bug hunt): the same words end a food or drink place's own name. "Burger Builders", "Pizza Builders",
+  // "Taco Truck Electric", "Boba Electric", "Sushi Solar", "Tea House Security" read as a contractor or a security firm,
+  // so a restaurant's or tea shop's plan carried a contractor's or security licence step it never needs. Each plans as
+  // its plain twin ("Burger restaurant", "Boba tea shop"): the same kind and no trade. A kitchen or bath stays a room.
+  const FOOD_NAMED: [string, string][] = [["Burger Builders", "Burger restaurant"], ["Pizza Builders", "Pizza restaurant"],
+    ["Pizza Builders LLC", "Pizza restaurant"], ["Taco Builders", "Taco restaurant"], ["Burrito Builders", "Burrito restaurant"],
+    ["Sandwich Builders", "Sandwich shop"], ["Salad Builders", "Salad restaurant"], ["Burger Joint Builders", "Burger restaurant"],
+    ["Ramen Electric", "Ramen restaurant"], ["Taco Truck Electric", "Taco truck"], ["Boba Electric", "Boba tea shop"], ["Sushi Solar", "Sushi restaurant"],
+    ["Pizza Solar", "Pizza restaurant"], ["Tea House Security", "Tea house"], ["Coffee Electric", "Coffee shop"]];
+  forEvery("named firms: a food or drink place named with a trade's word after what it serves (Burger Builders, Boba Electric, Sushi Solar, Tea House Security) plans as its twin (Burger restaurant, Boba tea shop) with no trade", FOOD_NAMED.flatMap(([w, twin]) => ["Houston, TX", "Sacramento, CA"].map(at => [w, twin, at] as const)), ([w, twin, at]) => {
+    const steps = (x: string) => previewPlan(x, at).apps.filter(a => /^pv-g-trade-/.test(a.id ?? "")).map(a => a.id).join("+");
+    const wrong = [tradesOf(w).length && `trades ${tradesOf(w).join("+")}`, kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      steps(w) !== steps(twin) && `licence steps ${steps(w) || "none"}, its twin's ${steps(twin) || "none"}`].filter(Boolean);
+    return !wrong.length || `${w} in ${at}: ${wrong.join("; ")}`;
+  });
+  const STILL_TRADE: [string, string][] = [["Smith Kitchen Remodeling", "contractor"], ["Smith Kitchen & Bath Remodeling", "contractor"], ["Smith Electric", "contractor"],
+    ["Lone Star Dental", "clinic"], ["Garcia & Sons Insurance", "insurance"], ["Smith Electric LLC", "contractor"]];
+  forEvery("named firms: a contractor named for the kitchen or bath it works on (Smith Kitchen Remodeling) and a firm named after its owner keep their trade", STILL_TRADE, ([w, k]) =>
+    tradesOf(w).includes(k as never) || `${w}: trades ${tradesOf(w).join("+") || "none"}`);
+}
+
+// 2026-12-10 (bug hunt): a specialty contractor named by its own trade was read as a shop: 22 of 25 "<trade>
+// contractor" lines in Sacramento ("Painting contractor", "Tile contractor", "Fence contractor", "Welding contractor")
+// and every "Tile installer", "Fence company" or "House painter" got no contractor's licence step, while "Plumbing
+// contractor" did. And a firm named for a licensed trade after a name of its own started no account ("Smith Guns",
+// "Smith Pawn", "Smith Moving", "Smith Alarm", "Smith Septic", "Smith Motors", "Smith Fence", "Smith Pools") or
+// planned as a shop ("Smith Painting"), with no gun dealer's, pawnbroker's, mover's or contractor's step.
+{
+  const salesTax = (w: string, at: string) => previewPlan(w, at).apps.some(a => /^(?:tx-ap201|ca-cdtfa)$/.test(a.official ?? ""));
+  const asTwin = (w: string, twin: string, at: string) => {
+    const wrong = [!readStart(`${w} in ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`,
+      salesTax(w, at) !== salesTax(twin, at) && `sales tax permit ${salesTax(w, at)}, its twin's ${salesTax(twin, at)}`].filter(Boolean);
+    return !wrong.length || `${w} in ${at}: ${wrong.join("; ")}`;
+  };
+  const SPECIALTY = ["Painting", "Tile", "Fence", "Masonry", "Window", "Glazing", "Cabinet", "Carpentry", "Demolition", "Excavation", "Grading", "Asphalt",
+    "Gutter", "Stucco", "Plastering", "Waterproofing", "Sheet metal", "Welding", "Irrigation", "Earthwork", "Lathing", "Steel", "Carpet", "Countertop",
+    "Garage door"].map(t => `${t} contractor`).concat(["Tile installer", "Window installer", "Fence installer", "Gutter installer", "Cabinet installer",
+    "Countertop installer", "Garage door installer", "Carpet installation", "Solar installer", "Fence company", "Painting company", "Demolition company",
+    "Welding services", "Excavation company", "House painter", "Commercial painters", "Painters and decorators"]);
+  forEvery("specialty contractors: a contractor named by its trade (Painting contractor, Tile installer, Fence company, House painter, Welding contractor) starts an account in Sacramento, CA and plans as a General contractor does: the contractor's kind, its licence step and sales tax permit", SPECIALTY,
+    w => asTwin(w, "General contractor", "Sacramento, CA"));
+  const TWINS: [string, string][] = [["Guns", "Gun shop"], ["Armory", "Gun shop"], ["Pawn", "Pawn shop"], ["Pawn & Jewelry", "Pawn shop"], ["Moving", "Moving company"],
+    ["Moving & Storage", "Moving company"], ["Alarm", "Alarm company"], ["Alarms", "Alarm company"], ["Septic", "Septic company"], ["Septic & Drain", "Septic company"],
+    ["Motors", "Car dealership"], ["Motorsports", "Motorcycle dealer"], ["Auto Group", "Car dealership"], ["Cars", "Car dealership"], ["Painting", "Painting contractor"],
+    ["Fence", "Fence contractor"], ["Pools", "Pool contractor"], ["Asphalt", "Paving contractor"], ["Tile", "Tile contractor"], ["Drywall", "Drywall contractor"],
+    ["Stucco", "Stucco contractor"], ["Gutters", "Gutter contractor"], ["Windows & Doors", "Window installer"], ["Earth Moving", "Excavation contractor"],
+    ["Demolition", "Demolition contractor"], ["Irrigation", "Irrigation contractor"], ["Waterproofing", "Waterproofing contractor"], ["Carpentry", "Carpentry contractor"]];
+  const NAMED: [string, string, string][] = TWINS.flatMap(([word, twin]) => ["Smith", "Garcia & Sons", "Lone Star"]
+    .flatMap(n => ["Houston, TX", "Sacramento, CA", "Chicago, IL"].map(at => [`${n} ${word}`, twin, at] as [string, string, string])));
+  forEvery("named firms: a firm named for a licensed trade after a name of its own (Smith Guns, Smith Pawn, Smith Moving, Smith Alarm, Smith Septic, Smith Motors, Smith Painting, Smith Fence) starts an account and plans as its twin (Gun shop, Pawn shop, Moving company, Alarm company, Septic company, Car dealership, Painting contractor) does", NAMED,
+    ([w, twin, at]) => asTwin(w, twin, at));
+  // a contractor's word that names another thing stays as it read: a store, a maker, a job, art, a game or a toy
+  const NOT_TRADE_LINES = ["Independent contractor", "Government contractor", "Defense contractor", "IT contractor", "Federal contractor", "Software contractor",
+    "Paint store", "Carpet store", "Glass company", "Steel company", "Door company", "Art installation", "Oil Painting", "Face Painting", "Smith Face Painting",
+    "Tide Pools", "Top Guns", "Smith Nail Guns", "Queen's Pawn", "Chess Pawn", "Keep Moving", "Smoke Alarm", "Car Alarm", "Smith Electric Motors", "Toy Cars",
+    "Window cleaning company", "Mahjong Tile"];
+  forEvery("specialty contractors: a trade's word that names another thing (Independent contractor, Paint store, Steel company, Art installation, Face Painting, Top Guns, Chess Pawn, Keep Moving, Smoke Alarm, Toy Cars) reads no licensed trade", NOT_TRADE_LINES,
+    w => !tradesOf(w).length || `${w}: trades ${tradesOf(w).join("+")}`);
+}
+
+// 2026-12-10 (bug hunt): the named-firm fix before this (PR 245) compared a firm's licensed trades with its twin's but
+// not its plan, and the plan read the trade on servedOut's line: "Smith Insurance" was "Insurance" there, so its plan
+// held no insurance agency licence though tradesOf had one. And more firms named for their trade after a name of their
+// own read as a shop or started no account: "Smith Nails" (no salon licence), "Smith Liquors" (no alcohol permit),
+// "Smith Brewing", "Smith Automotive", "Smith Drug", "Smith Travel", "Smith Mortgage", "Smith Real Estate" (with a
+// sales tax permit), "Smith Welding", "Smith Law" (a shop with Texas's and California's sales tax permit), "Smith
+// CPA", "Smith Pilates", "Smith Lawn Care". 342 of 351 such lines planned unlike their twin.
+{
+  const appsOf = (w: string, at: string) => previewPlan(w, at).apps.map(a => a.official ?? a.id).sort().join(",");
+  const TWINS: [string, string][] = [["Nails", "Nail salon"], ["Liquors", "Liquor store"], ["Liquor", "Liquor store"], ["Wine & Spirits", "Liquor store"],
+    ["Beer & Wine", "Liquor store"], ["Brewing", "Brewing Company"], ["Automotive", "Auto repair shop"], ["Transmission", "Auto repair shop"],
+    ["Transmissions", "Auto repair shop"], ["Muffler", "Auto repair shop"], ["Tire & Auto", "Auto repair shop"], ["Drug", "Pharmacy"], ["Drug Mart", "Pharmacy"],
+    ["Travel", "Travel agency"], ["Tours & Travel", "Travel agency"], ["Mortgage", "Mortgage broker"], ["Lending", "Mortgage broker"], ["Home Loans", "Mortgage broker"],
+    ["Real Estate", "Real estate brokerage"], ["Realty", "Real estate brokerage"], ["Insurance", "Insurance agency"], ["Staffing", "Staffing agency"],
+    ["Welding", "Welding contractor"], ["Law", "Law firm"], ["Family Law", "Law firm"], ["CPA", "CPA firm"], ["Lawn Care", "Lawn care service"],
+    ["Tree Care", "Tree service"], ["Pilates", "Pilates studio"], ["CrossFit", "CrossFit gym"], ["Janitorial", "Janitorial services"], ["Courier", "Courier service"],
+    ["Lumber", "Lumber yard"], ["Limo", "Limousine service"], ["Taxi", "Taxi company"], ["Tours", "Tour company"], ["Appliance", "Appliance store"],
+    ["Feed & Supply", "Feed store"], ["Apparel", "Clothing store"]];
+  const NAMED: [string, string, string][] = TWINS.flatMap(([word, twin]) => ["Smith", "Garcia & Sons", "Lone Star"].flatMap(n =>
+    ["Houston, TX", "Sacramento, CA", "Chicago, IL"].map(at => [`${n} ${word}`, twin === "Brewing Company" ? `${n} Brewing Company` : twin, at] as [string, string, string])));
+  forEvery("named firms: a firm named for its trade after a name of its own (Smith Nails, Smith Liquors, Smith Brewing, Smith Automotive, Smith Drug, Smith Travel, Smith Mortgage, Smith Real Estate, Smith Insurance, Smith Welding, Smith Law, Smith CPA, Smith Pilates) starts an account and plans every step as its twin (Nail salon, Liquor store, Auto repair shop, Pharmacy, Travel agency, Mortgage broker, Real estate brokerage, Insurance agency, Law firm) does", NAMED, ([w, twin, at]) => {
+    const wrong = [!readStart(`${w} in ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`];
+    const A = appsOf(w, at).split(","), B = appsOf(twin, at).split(",");
+    if (A.join() !== B.join()) wrong.push(`steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`);
+    return !wrong.filter(Boolean).length || `${w} in ${at}: ${wrong.filter(Boolean).join("; ")}`;
+  });
+  // the same words naming another thing stay as they read: a nail, a liqueur, coffee, a signal, drugs as a cause,
+  // a journey, a person's own loan or property, a body of law, a course
+  const NOT_FIRMS = ["Rusty Nails", "Nine Inch Nails", "Tough as Nails", "Box Nails", "Chocolate Liquor", "Mother Liquor", "Malt Liquor", "Coffee Brewing",
+    "Smith Coffee Brewing", "Kombucha Brewing", "Home Brewing", "Power Transmission", "Smith Data Transmission", "Disease Transmission", "War on Drugs",
+    "Street Drugs", "Wonder Drug", "Time Travel", "Space Travel", "Safe Travels", "Pay Off My Mortgage", "Student Loans", "Library Lending",
+    "Invest in Real Estate", "Learn Real Estate", "Study Real Estate", "Martial Law", "Murphy's Law", "Brother in law", "Common Law", "Learn Welding",
+    "Underwater Welding"];
+  const FIRM_KINDS = new Set(["nails", "liquor", "brewery", "autoRepair", "pharmacy", "travelAgency", "lending", "realEstate", "legal"]);
+  forEvery("named firms: the same words naming another thing (Rusty Nails, Chocolate Liquor, Coffee Brewing, Power Transmission, War on Drugs, Time Travel, Student Loans, Invest in Real Estate, Martial Law, Learn Welding) read no firm's kind and no licensed trade", NOT_FIRMS, w => {
+    const k = kindOf(w).key, t = tradesOf(w), wrong = [FIRM_KINDS.has(k) && `kind ${k}`, t.length && `trades ${t.join("+")}`].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  const NO_START = ["Martial Law", "Murphy's Law", "Brother in law", "Common Law", "Public transportation", "Mass transportation", "Staff CPA", "Concert tours",
+    "Virtual tours"];
+  forEvery("named firms: a law, public transport, a staff accountant or a band's tours starts no account in Houston, TX", NO_START,
+    w => { const r = readStart(`${w} in Houston, TX`); return !r || `${w} in Houston, TX: starts an account as "${r.what}"`; });
+}
+
+// 2026-12-10 (bug hunt): a Spanish firm named for its trade before a name of its own planned unlike its English twin:
+// "Electricidad García", "Seguros López", "Abogados García", "Contadores López", "Limpieza Hernández" and "Transportes
+// Ruiz" started no account, "Uñas García" got no establishment licence, "Vinos y Licores García" no alcohol permit,
+// "Mecánica García" no repair registration, "Préstamos", "Grúas", "Óptica" and "Viajes" firms no licence step, and
+// "Servicios de Impuestos García" Texas's and California's sales tax permit. 264 of 432 such lines planned unlike
+// their twin. (A Tortillería plans a food handler step a "Tortilla shop" doesn't: a gap of the twin's, left out here.)
+{
+  const appsOf = (w: string, at: string) => previewPlan(w, at).apps.map(a => a.official ?? a.id).sort().join(",");
+  const TWINS: [string, string][] = [
+    ["Plomería", "Plumber"], ["Electricidad", "Electrician"], ["Electricistas", "Electrician"], ["Construcciones", "Construction company"],
+    ["Constructora", "Construction company"], ["Remodelaciones", "Remodeling company"], ["Pintores", "Painting contractor"],
+    ["Techos", "Roofing contractor"], ["Techados", "Roofing contractor"], ["Aire Acondicionado", "HVAC contractor"],
+    ["Calefacción y Aire", "HVAC contractor"], ["Carpintería", "Carpentry contractor"], ["Concreto", "Concrete contractor"], ["Cercas", "Fence contractor"],
+    ["Soldadura", "Welding contractor"], ["Seguros", "Insurance agency"], ["Agencia de Seguros", "Insurance agency"],
+    ["Bienes Raíces", "Real estate brokerage"], ["Inmobiliaria", "Real estate brokerage"], ["Uñas", "Nail salon"], ["Salón de Uñas", "Nail salon"],
+    ["Licorería", "Liquor store"], ["Vinos y Licores", "Liquor store"], ["Farmacia", "Pharmacy"], ["Agencia de Viajes", "Travel agency"],
+    ["Viajes", "Travel agency"], ["Taller Mecánico", "Auto repair shop"], ["Mecánica", "Auto repair shop"], ["Llantera", "Tire shop"],
+    ["Hojalatería y Pintura", "Auto body shop"], ["Abogados", "Law firm"], ["Bufete", "Law firm"], ["Despacho de Abogados", "Law firm"],
+    ["Contadores", "Accounting firm"], ["Contabilidad", "Accounting firm"], ["Servicios de Impuestos", "Tax preparation service"],
+    ["Peluquería", "Hair salon"], ["Barbería", "Barber shop"], ["Estética", "Hair salon"], ["Salón de Belleza", "Beauty salon"], ["Panadería", "Bakery"],
+    ["Taquería", "Taqueria"], ["Pupusería", "Restaurant"], ["Paletería", "Ice cream shop"], ["Mudanzas", "Moving company"],
+    ["Jardinería", "Landscaping company"], ["Limpieza", "Cleaning company"], ["Servicios de Limpieza", "Cleaning company"], ["Lavandería", "Laundromat"],
+    ["Tintorería", "Dry cleaner"], ["Joyería", "Jewelry store"], ["Mueblería", "Furniture store"], ["Ferretería", "Hardware store"],
+    ["Zapatería", "Shoe store"], ["Florería", "Florist"], ["Floristería", "Florist"], ["Papelería", "Stationery store"], ["Guardería", "Daycare"],
+    ["Envíos de Dinero", "Money transmitter"], ["Casa de Cambio", "Currency exchange"], ["Préstamos", "Mortgage broker"], ["Grúas", "Towing company"],
+    ["Transportes", "Trucking company"], ["Fletes", "Trucking company"], ["Clínica Dental", "Dental office"], ["Dentista", "Dentist"],
+    ["Clínica Médica", "Medical clinic"], ["Veterinaria", "Veterinary clinic"], ["Óptica", "Optical store"], ["Funeraria", "Funeral home"],
+    ["Seguridad Privada", "Security company"]];
+  const twinApps = new Map<string, string>(), twinOf = (t: string, at: string) => twinApps.get(`${t}|${at}`) ?? (twinApps.set(`${t}|${at}`, appsOf(t, at)), twinApps.get(`${t}|${at}`)!);
+  const NAMED: [string, string, string][] = TWINS.flatMap(([word, twin]) => ["García", "López Hermanos"].flatMap(n =>
+    ["Houston, TX", "Los Angeles, CA", "Chicago, IL"].map(at => [`${word} ${n}`, twin, at] as [string, string, string])));
+  forEvery("Spanish names: a firm named for its trade before a name of its own (Electricidad García, Seguros López Hermanos, Abogados García, Contadores García, Uñas García, Vinos y Licores García, Mecánica García, Préstamos García, Grúas García, Óptica García, Servicios de Impuestos García, Limpieza García, Transportes García, Ferretería García) starts an account and plans every step as its English twin (Electrician, Insurance agency, Law firm, Accounting firm, Nail salon, Liquor store, Auto repair shop, Mortgage broker, Towing company, Optical store, Tax preparation service, Cleaning company, Trucking company, Hardware store) in Houston, Los Angeles and Chicago", NAMED, ([w, twin, at]) => {
+    const wrong = [!readStart(`${w} en ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`];
+    const A = appsOf(w, at).split(","), B = twinOf(twin, at).split(",");
+    if (A.join() !== B.join()) wrong.push(`steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`);
+    return !wrong.filter(Boolean).length || `${w} en ${at}: ${wrong.filter(Boolean).join("; ")}`;
+  });
+  // the same words naming another thing stay as they read: some tortillas, a library's loans, a crane, a dog groomer,
+  // cosmetic surgery, cleaning products, a machine shop, an optics lab, a sales tax, a liqueur maker, a garden store,
+  // a school or a course, software for lawyers or accountants
+  const NOT_FIRMS = ["Unas tortillas", "Unas tortillas García", "Préstamos de libros", "Préstamos de herramientas García", "Grúas industriales",
+    "Grúas torre García", "Grúas para construcción", "Estética canina", "Estética canina García", "Cirugía estética", "Productos de limpieza",
+    "Tienda de productos de limpieza", "Limpieza facial García", "Mecánica industrial García", "Mecánica de precisión", "Óptica industrial",
+    "Impuestos sobre ventas", "Licores artesanales García", "Tienda de jardinería", "Artículos de jardinería", "Cursos de jardinería",
+    "Libros de contabilidad", "Software de contabilidad", "Escuela de mecánica", "Curso de uñas", "Escuela de estética", "Marketing para abogados",
+    "Software para abogados", "Concreto premezclado García", "Transportes públicos", "Tienda de aire acondicionado", "Venta de aire acondicionado"];
+  const FIRM_KINDS = new Set(["nails", "salon", "liquor", "autoRepair", "legal", "accounting", "cleaning", "landscaping", "laundromat", "drycleaning",
+    "insurance", "lending", "towing", "optician", "taxPreparer", "travelAgency", "contractor"]);
+  forEvery("Spanish names: the same words naming another thing (Unas tortillas, Préstamos de libros, Grúas industriales, Estética canina, Cirugía estética, Productos de limpieza, Mecánica industrial, Óptica industrial, Impuestos sobre ventas, Tienda de jardinería, Libros de contabilidad, Marketing para abogados) read no firm's kind and no licensed trade", NOT_FIRMS, w => {
+    const k = kindOf(w).key, t = tradesOf(w), wrong = [FIRM_KINDS.has(k) && `kind ${k}`, t.length && `trades ${t.join("+")}`].filter(Boolean);
+    return !wrong.length || `${w}: ${wrong.join("; ")}`;
+  });
+  const NO_START = ["Unas tortillas", "Préstamos de libros", "Grúas industriales", "Mecánica de precisión", "Impuestos sobre ventas", "Productos de limpieza",
+    "Transportes públicos", "Contadores de agua García", "Necesito abogados", "Limpieza", "Transportes"];
+  forEvery("Spanish names: some tortillas, a book loan, a crane, a machine shop's work, a sales tax, cleaning products, public transport, water meters, a need for lawyers, or cleaning or transport alone starts no account in Houston, TX", NO_START,
+    w => { const r = readStart(`${w} en Houston, TX`); return !r || `${w} en Houston, TX: starts an account as "${r.what}"`; });
+}
+
+// 2026-12-10: "Électricité Dupont", "Assurances Tremblay et Fils", "Encanamentos Silva" and "Advocacia Oliveira e
+// Filhos" started no account, and a French or Portuguese firm named for its trade got none of its twin's steps: 270 of
+// 408 French and 234 of 378 Portuguese such lines planned unlike their twin. Now one table reads each as its English
+// twin (src/forms/twins.ts). Crédit, Pintura, Buffet, Bebidas and Garage (a bar or gym in English) name other
+// things as often, so they stay out of both.
+{
+  const appsOf = (w: string, at: string) => previewPlan(w, at).apps.map(a => a.official ?? a.id).sort().join(",");
+  const FR: [string, string][] = [
+    ["Plomberie", "Plumber"], ["Électricité", "Electrician"], ["Électricien", "Electrician"], ["Construction", "Construction company"],
+    ["Rénovation", "Remodeling company"], ["Peinture", "Painting contractor"], ["Toiture", "Roofing contractor"], ["Couverture", "Roofing contractor"],
+    ["Menuiserie", "Carpentry contractor"], ["Maçonnerie", "Masonry contractor"], ["Chauffage et Climatisation", "HVAC contractor"],
+    ["Climatisation", "HVAC contractor"], ["Assurances", "Insurance agency"], ["Cabinet d'assurances", "Insurance agency"], ["Avocats", "Law firm"],
+    ["Cabinet d'avocats", "Law firm"], ["Comptabilité", "Accounting firm"], ["Cabinet comptable", "Accounting firm"], ["Expert-comptable", "Accounting firm"],
+    ["Coiffure", "Hair salon"], ["Salon de coiffure", "Hair salon"], ["Onglerie", "Nail salon"], ["Institut de beauté", "Beauty salon"],
+    ["Esthétique", "Beauty salon"], ["Barbier", "Barbershop"], ["Mécanique automobile", "Auto repair shop"],
+    ["Carrosserie", "Auto body shop"], ["Remorquage", "Towing company"], ["Dépannage auto", "Towing company"], ["Boulangerie", "Bakery"],
+    ["Pâtisserie", "Bakery"], ["Boucherie", "Butcher shop"], ["Traiteur", "Caterer"], ["Épicerie", "Grocery store"], ["Fromagerie", "Cheese shop"],
+    ["Pharmacie", "Pharmacy"], ["Optique", "Optician"], ["Opticien", "Optician"], ["Nettoyage", "Cleaning company"], ["Entretien ménager", "Cleaning company"],
+    ["Pressing", "Dry cleaner"], ["Nettoyage à sec", "Dry cleaner"], ["Laverie", "Laundromat"], ["Blanchisserie", "Laundromat"],
+    ["Paysagiste", "Landscaping company"], ["Aménagement paysager", "Landscaping company"], ["Déménagement", "Moving company"],
+    ["Déménagements", "Moving company"], ["Taxi", "Taxi company"], ["Agence de voyages", "Travel agency"], ["Voyages", "Travel agency"],
+    ["Immobilier", "Real estate agency"], ["Agence immobilière", "Real estate agency"], ["Vins et Spiritueux", "Liquor store"], ["Cave à vins", "Wine shop"],
+    ["Fleuriste", "Florist"], ["Bijouterie", "Jewelry store"], ["Quincaillerie", "Hardware store"], ["Librairie", "Bookstore"], ["Prêts", "Lending company"],
+    ["Serrurerie", "Locksmith"], ["Sécurité", "Security company"], ["Tatouage", "Tattoo shop"], ["Toilettage", "Pet grooming"], ["Garderie", "Daycare"],
+    ["Auto-école", "Driving school"]];
+  const PT: [string, string][] = [
+    ["Encanamento", "Plumber"], ["Hidráulica", "Plumber"], ["Elétrica", "Electrician"], ["Eletricista", "Electrician"], ["Construções", "Construction company"],
+    ["Construtora", "Construction company"], ["Reformas", "Remodeling company"], ["Telhados", "Roofing contractor"], ["Carpintaria", "Carpentry contractor"],
+    ["Marcenaria", "Carpentry contractor"], ["Ar Condicionado", "HVAC contractor"], ["Seguros", "Insurance agency"], ["Corretora de Seguros", "Insurance agency"],
+    ["Advocacia", "Law firm"], ["Advogados", "Law firm"], ["Escritório de Advocacia", "Law firm"], ["Contabilidade", "Accounting firm"],
+    ["Escritório de Contabilidade", "Accounting firm"], ["Salão de Beleza", "Beauty salon"], ["Cabeleireiro", "Hair salon"], ["Unhas", "Nail salon"],
+    ["Manicure", "Nail salon"], ["Estética", "Beauty salon"], ["Barbearia", "Barbershop"], ["Mecânica", "Auto repair shop"], ["Auto Mecânica", "Auto repair shop"],
+    ["Funilaria", "Auto body shop"], ["Guincho", "Towing company"], ["Reboque", "Towing company"], ["Padaria", "Bakery"], ["Confeitaria", "Bakery"],
+    ["Açougue", "Butcher shop"], ["Mercado", "Grocery store"], ["Mercearia", "Grocery store"], ["Farmácia", "Pharmacy"], ["Ótica", "Optician"],
+    ["Óptica", "Optician"], ["Limpeza", "Cleaning company"], ["Lavanderia", "Laundromat"], ["Tinturaria", "Dry cleaner"], ["Jardinagem", "Landscaping company"],
+    ["Paisagismo", "Landscaping company"], ["Mudanças", "Moving company"], ["Transportes", "Trucking company"], ["Agência de Viagens", "Travel agency"],
+    ["Viagens", "Travel agency"], ["Imobiliária", "Real estate agency"], ["Adega", "Wine shop"], ["Floricultura", "Florist"], ["Joalheria", "Jewelry store"],
+    ["Ferragens", "Hardware store"], ["Livraria", "Bookstore"], ["Empréstimos", "Lending company"], ["Chaveiro", "Locksmith"], ["Segurança", "Security company"],
+    ["Tatuagem", "Tattoo shop"], ["Pet Shop", "Pet store"], ["Creche", "Daycare"], ["Autoescola", "Driving school"]];
+  const twinApps = new Map<string, string>(), twinOf = (t: string, at: string) => twinApps.get(`${t}|${at}`) ?? (twinApps.set(`${t}|${at}`, appsOf(t, at)), twinApps.get(`${t}|${at}`)!);
+  const named = (rows: [string, string][], names: string[], places: string[], prep: string) => rows.flatMap(([word, twin]) =>
+    names.flatMap(n => places.map(at => [`${word} ${n}`, twin, at, prep] as [string, string, string, string])));
+  const NAMED = [...named(FR, ["Dupont", "Tremblay et Fils"], ["New Orleans, LA", "Montréal, QC", "Paris, France"], "à"),
+    ...named(PT, ["Silva", "Oliveira e Filhos"], ["Newark, NJ", "Orlando, FL", "Framingham, MA"], "em")];
+  forEvery("French and Portuguese names: a firm named for its trade before a name of its own (Électricité Dupont, Assurances Tremblay et Fils, Cabinet d'avocats Dupont, Nettoyage à sec Dupont, Encanamento Silva, Advocacia Oliveira e Filhos, Contabilidade Silva, Guincho Silva, Chaveiro Silva) starts an account and plans every step as its English twin (Electrician, Insurance agency, Law firm, Dry cleaner, Plumber, Accounting firm, Towing company, Locksmith) in New Orleans, Montréal, Paris, Newark, Orlando and Framingham", NAMED, ([w, twin, at, prep]) => {
+    const wrong = [!readStart(`${w} ${prep} ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`];
+    const A = appsOf(w, at).split(","), B = twinOf(twin, at).split(",");
+    if (A.join() !== B.join()) wrong.push(`steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`);
+    return !wrong.filter(Boolean).length || `${w} ${prep} ${at}: ${wrong.filter(Boolean).join("; ")}`;
+  });
+  // the same words naming another thing are no firm: computer or social security, a garage door or band, a supply
+  // store, software, a magazine, oil paint, cosmetic dentistry, IT repair, fibre optics, dried flowers, ready-to-wear,
+  // workplace safety, paint or drinks as a brand, a boat trailer, a driving school, or a trade word alone
+  const NOT_FIRMS = ["Sécurité informatique", "Sécurité Informatique Dupont", "Sécurité Sociale", "Garage Door Pros", "Garage Doors Smith",
+    "Garage Sale Finds", "Garage Gym Supply", "Garage Band", "Construction Supply Co", "Construction Equipment Rentals",
+    "Construction Management Software", "Construction Staffing Agency", "Construction Magazine", "Assurance qualité", "Crédit Agricole",
+    "Crédit Dupont", "Peinture à l'huile", "Peinture Supplies", "Esthétique Dentaire Dupont", "Esthétique automobile", "Dépannage informatique",
+    "Dépannage Informatique Dupont", "Optique Fibre Supply", "Immobilier Magazine", "Pressing Matters", "Renovation Supply Store",
+    "Renovation Hardware", "Fleurs séchées", "Prêt-à-porter Dupont", "Segurança do Trabalho", "Pintura Silva", "Pinturas Comex", "Buffet Silva",
+    "Bebidas Silva", "Reboque de barcos", "Ótica Fibra Supply", "Taxi Driver Training School", "Garage", "Taxi", "Voyages", "Seguros", "Limpeza",
+    "Garage Bar", "Garage Gym", "Garage Kitchen", "Construction Brewing Co", "Renovation Brewery", "Taxi Studio", "Pressing Records",
+    "Construction Movers", "Construction Moving", "Renovation Motorsports", "Construction Barbershop", "Voyages Tattoo", "Taxi Realty", "Construction Podcast",
+    "Construction Cleaners", "Renovation Lighting"];
+  forEvery("French and Portuguese names: the same words naming another thing (Sécurité informatique, Sécurité Sociale, Garage Door Pros, Garage Band, Construction Supply Co, Crédit Agricole, Peinture à l'huile, Esthétique Dentaire Dupont, Dépannage informatique, Pressing Matters, Renovation Hardware, Segurança do Trabalho, Pintura Silva, Reboque de barcos, Taxi Driver Training School, Garage Bar, Renovation Brewery, Construction Movers, Construction Barbershop), or a trade word alone, is read as no firm's twin", NOT_FIRMS,
+    w => { const t = firmTwin(w); return !t || `${w}: read as its twin ${t}`; });
+}
+
+// 2026-12-10: "Idraulica Rossi", "Studio Legale Bianchi e Figli", "Elektro Müller" and "Steuerberatung Schmidt & Söhne"
+// started no account: 207 of 324 Italian and 240 of 342 German such lines planned unlike their English twin. The same
+// table now reads them. Enoteca (a wine bar as often), Fabbro (a smith), Installateur, Kosmetik and Reinigung (each
+// two trades) stay out. German capitalizes every noun, so "Elektro Großhandel" must not read as a name.
+{
+  const appsOf = (w: string, at: string) => previewPlan(w, at).apps.map(a => a.official ?? a.id).sort().join(",");
+  const IT: [string, string][] = [
+    ["Idraulica", "Plumber"], ["Idraulico", "Plumber"], ["Impianti Elettrici", "Electrician"], ["Elettricista", "Electrician"],
+    ["Impresa Edile", "Construction company"], ["Edilizia", "Construction company"], ["Costruzioni", "Construction company"],
+    ["Ristrutturazioni", "Remodeling company"], ["Imbianchino", "Painting contractor"], ["Tinteggiature", "Painting contractor"],
+    ["Coperture", "Roofing contractor"], ["Falegnameria", "Carpentry contractor"], ["Climatizzazione", "HVAC contractor"],
+    ["Assicurazioni", "Insurance agency"], ["Agenzia Assicurativa", "Insurance agency"], ["Studio Legale", "Law firm"], ["Avvocato", "Law firm"],
+    ["Studio Commercialista", "Accounting firm"], ["Commercialista", "Accounting firm"], ["Contabilità", "Accounting firm"],
+    ["Parrucchiere", "Hair salon"], ["Barbiere", "Barber shop"], ["Estetica", "Beauty salon"], ["Centro Estetico", "Beauty salon"],
+    ["Autofficina", "Auto repair shop"], ["Officina Meccanica", "Auto repair shop"], ["Carrozzeria", "Auto body shop"],
+    ["Soccorso Stradale", "Towing company"], ["Panetteria", "Bakery"], ["Pasticceria", "Bakery"], ["Macelleria", "Butcher shop"],
+    ["Pizzeria", "Pizzeria"], ["Gelateria", "Ice cream shop"], ["Farmacia", "Pharmacy"], ["Ottica", "Optician"],
+    ["Impresa di Pulizie", "Cleaning company"], ["Pulizie", "Cleaning company"], ["Lavanderia", "Laundromat"], ["Tintoria", "Dry cleaner"],
+    ["Giardinaggio", "Landscaping company"], ["Traslochi", "Moving company"], ["Agenzia Viaggi", "Travel agency"],
+    ["Agenzia Immobiliare", "Real estate agency"], ["Immobiliare", "Real estate agency"], ["Fioraio", "Florist"], ["Gioielleria", "Jewelry store"],
+    ["Ferramenta", "Hardware store"], ["Libreria", "Bookstore"], ["Vigilanza", "Security company"], ["Tatuaggi", "Tattoo parlor"],
+    ["Autoscuola", "Driving school"], ["Toelettatura", "Pet grooming"]];
+  const DE: [string, string][] = [
+    ["Sanitär", "Plumber"], ["Elektro", "Electrician"], ["Elektrotechnik", "Electrician"], ["Bauunternehmen", "Construction company"],
+    ["Bau", "Construction company"], ["Renovierung", "Remodeling company"], ["Malerbetrieb", "Painting contractor"],
+    ["Malermeister", "Painting contractor"], ["Dachdeckerei", "Roofing contractor"], ["Bedachungen", "Roofing contractor"],
+    ["Schreinerei", "Carpentry contractor"], ["Tischlerei", "Carpentry contractor"], ["Heizung und Sanitär", "HVAC contractor"],
+    ["Klimatechnik", "HVAC contractor"], ["Versicherungen", "Insurance agency"], ["Versicherungsbüro", "Insurance agency"],
+    ["Rechtsanwälte", "Law firm"], ["Anwaltskanzlei", "Law firm"], ["Kanzlei", "Law firm"], ["Steuerberatung", "Tax preparation service"],
+    ["Steuerbüro", "Tax preparation service"], ["Buchhaltung", "Accounting firm"], ["Friseur", "Hair salon"], ["Friseursalon", "Hair salon"],
+    ["Kosmetikstudio", "Beauty salon"], ["Nagelstudio", "Nail salon"], ["Kfz-Werkstatt", "Auto repair shop"], ["Autowerkstatt", "Auto repair shop"],
+    ["Karosseriebau", "Auto body shop"], ["Abschleppdienst", "Towing company"], ["Bäckerei", "Bakery"], ["Metzgerei", "Butcher shop"],
+    ["Konditorei", "Bakery"], ["Apotheke", "Pharmacy"], ["Optik", "Optician"], ["Augenoptik", "Optician"], ["Gebäudereinigung", "Cleaning company"],
+    ["Wäscherei", "Laundromat"], ["Gartenbau", "Landscaping company"], ["Garten- und Landschaftsbau", "Landscaping company"],
+    ["Umzüge", "Moving company"], ["Umzugsunternehmen", "Moving company"], ["Taxi", "Taxi company"], ["Reisebüro", "Travel agency"],
+    ["Immobilien", "Real estate agency"], ["Blumen", "Florist"], ["Juwelier", "Jewelry store"], ["Eisenwaren", "Hardware store"],
+    ["Buchhandlung", "Bookstore"], ["Schlüsseldienst", "Locksmith"], ["Sicherheitsdienst", "Security company"], ["Tattoostudio", "Tattoo parlor"],
+    ["Fahrschule", "Driving school"], ["Hundesalon", "Pet grooming"]];
+  const twinApps = new Map<string, string>(), twinOf = (t: string, at: string) => twinApps.get(`${t}|${at}`) ?? (twinApps.set(`${t}|${at}`, appsOf(t, at)), twinApps.get(`${t}|${at}`)!);
+  const named = (rows: [string, string][], names: string[], places: string[], prep: string) => rows.flatMap(([word, twin]) =>
+    names.flatMap(n => places.map(at => [`${word} ${n}`, twin, at, prep] as [string, string, string, string])));
+  const NAMED = [...named(IT, ["Rossi", "Bianchi e Figli"], ["Brooklyn, NY", "Providence, RI", "Milano, Italy"], "a"),
+    ...named(DE, ["Müller", "Schmidt & Söhne"], ["Milwaukee, WI", "Berlin, Germany", "München, Germany"], "in")];
+  forEvery("Italian and German names: a firm named for its trade before a name of its own (Idraulica Rossi, Studio Legale Bianchi e Figli, Commercialista Rossi, Soccorso Stradale Rossi, Elektro Müller, Steuerberatung Schmidt & Söhne, Dachdeckerei Müller, Schlüsseldienst Müller) starts an account and plans every step as its English twin (Plumber, Law firm, Accounting firm, Towing company, Electrician, Tax preparation service, Roofing contractor, Locksmith) in Brooklyn, Providence, Milano, Milwaukee, Berlin and München", NAMED, ([w, twin, at, prep]) => {
+    const wrong = [!readStart(`${w} ${prep} ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      tradesOf(w).join("+") !== tradesOf(twin).join("+") && `trades ${tradesOf(w).join("+") || "none"}, its twin's ${tradesOf(twin).join("+") || "none"}`];
+    const A = appsOf(w, at).split(","), B = twinOf(twin, at).split(",");
+    if (A.join() !== B.join()) wrong.push(`steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`);
+    return !wrong.filter(Boolean).length || `${w} ${prep} ${at}: ${wrong.filter(Boolean).join("; ")}`;
+  });
+  // the same words naming another thing are no firm: fibre or industrial optics, a magazine, a machine or ship builder,
+  // insurance cover, software, tools, a wholesaler, a store, music, e-bikes, appliances, a museum, or a trade word alone
+  const NOT_FIRMS = [
+    "Ottica Fibre", "Ottica Fibre Supply", "Ottica Industriale Rossi", "Immobiliare Magazine", "Costruzioni Meccaniche Rossi",
+    "Costruzioni Navali Bianchi", "Costruzioni Elettriche Rossi", "Coperture Assicurative", "Coperture Assicurative Rossi", "Libreria Software",
+    "Studio Legale Software", "Agenzia Viaggi Magazine", "Ferramentas Silva", "Elektro Großhandel", "Elektro Großhandel Müller",
+    "Elektro Fachmarkt Müller", "Elektro Musik Festival", "Elektro Party Berlin", "Elektro Fahrrad Müller", "Elektro Geräte Müller",
+    "Elektro Auto Müller", "Bau Fachmarkt", "Bau Maschinen Müller", "Bau Stoffe Müller", "Bau Museum", "Bau Verlag", "Optik Komponenten GmbH",
+    "Blumen Großhandel Müller", "Blumen Versand Müller", "Immobilien Zeitung", "Immobilien Portal", "Versicherungen Vergleich", "Kanzlei Software",
+    "Maler Akademie", "Taxi Museum", "Elektro", "Bau", "Kanzlei", "Pulizie", "Ottica", "Immobiliare"];
+  forEvery("Italian and German names: the same words naming another thing (Ottica Fibre, Costruzioni Meccaniche Rossi, Coperture Assicurative, Elektro Großhandel Müller, Elektro Fachmarkt Müller, Elektro Musik Festival, Bau Maschinen Müller, Optik Komponenten GmbH, Immobilien Zeitung, Versicherungen Vergleich), or a trade word alone, is read as no firm's twin", NOT_FIRMS,
+    w => { const t = firmTwin(w); return !t || `${w}: read as its twin ${t}`; });
+}
+
+// 2026-12-10 "Mortgage broker": a mortgage broker or lender was planned as a shop, with California's seller's permit
+// and the sales tax permits of Texas, New York, Ohio, Arizona, Minnesota and Wisconsin, though it sells no goods and
+// none of them taxes making or brokering a loan (Texas Pub. 96-259's 16 services; New York: "Sales of services are
+// generally exempt"). It sells only a service, keeps its lender's licence step, and gets none of those permits; a line
+// that also names a service Texas taxes, software or goods keeps Texas's.
+{
+  const LENDERS = ["Mortgage broker", "Mortgage brokers", "Mortgage brokerage", "Mortgage lender", "Mortgage lending",
+    "Mortgage company", "Mortgage loan originator", "Mortgage banker", "Mortgage office", "Smith Mortgage", "Smith Mortgage LLC",
+    "Garcia Home Loans", "Bay Area Mortgage Brokers", "Independent mortgage broker", "房贷经纪", "按揭公司", "Smith Lending", "Smith Loans",
+    "Préstamos García", "Hipotecas López"];
+  const PLACES = ["Houston, TX", "Austin, TX", "New York, NY", "Buffalo, NY", "Los Angeles, CA", "San Diego, CA", "Columbus, OH",
+    "Phoenix, AZ", "Minneapolis, MN", "Milwaukee, WI"];
+  const SALES_TAX = /^pv-(?:ca-cdtfa|tx-ap201|ny-dtf-17|oh-vendor(?:-state)?|az-tpt|mn-tax|wi-seller|[a-z]{2}-tax)$/;
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-10" }).apps.map(a => a.id);
+  forEvery("mortgage lenders: a mortgage broker, lender or firm named for its mortgages or loans sells only a service, keeps its lender's licence step, and gets no seller's or sales tax permit in California, Texas, New York, Ohio, Arizona, Minnesota or Wisconsin",
+    LENDERS.flatMap(w => PLACES.map(at => [w, at] as const)), ([w, at]) => {
+      const got = ids(w, at), tax = got.filter(x => SALES_TAX.test(x)), wrong = [!servicesOnly(w) && "read as a shop", !got.includes("pv-g-trade-lending") && "no lender's licence step", tax.length && tax.join(" ")];
+      return !wrong.filter(Boolean).length || `${w} in ${at}: ${wrong.filter(Boolean).join("; ")}`;
+    });
+  forEvery("mortgage lenders: a line that names a service Texas taxes, software or goods beside a mortgage keeps Texas's sales tax permit",
+    ["Mortgage broker and insurance agency", "Mortgage software company", "Pawn shop", "Bakery to pay the mortgage"],
+    w => ids(w, "Houston, TX").includes("pv-tx-ap201") || `${w}: no Texas sales tax permit`);
+}
+
+// 2026-12-11 "Trucking company": a trucking firm, a freight broker, a taxi, limousine, shuttle or charter bus company
+// was planned as a shop, with no step for FMCSA's USDOT number and operating authority, a state's carrier registration
+// or a city's vehicle-for-hire licence, and went on the SS-4 as Retail. Each now gets its trade's licence step and line
+// 16's Transportation & warehousing; a food truck, a tow truck, a truck stop or wash, a truck driving school, trucking
+// software or insurance, a water or air taxi, a taxi app or museum, a limousine dealer and a delivery driver are none.
+{
+  const CARRIERS = ["Trucking company", "Trucking business", "Trucking services", "Long-haul trucking", "Hotshot trucking", "Hot shot trucking business",
+    "Flatbed trucking company", "Dump truck business", "Freight carrier", "Freight hauling company", "Motor carrier", "Owner-operator trucking",
+    "Freight broker", "Freight brokerage", "Truck broker", "Smith Trucking", "Smith Trucking LLC", "Lone Star Freight", "Trucking LLC"];
+  const FOR_HIRE = ["Taxi company", "Taxi service", "Taxicab company", "Cab company", "Limousine service", "Limo service", "Limo rental",
+    "Chauffeur service", "Black car service", "Party bus company", "Airport shuttle service", "Charter bus company", "Smith Limousine", "Smith Taxi",
+    "Smith Limo LLC"];
+  const PLACES = ["Houston, TX", "New York, NY", "Chicago, IL", "Los Angeles, CA", "Miami, FL", "Seattle, WA"];
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-11" }).apps.map(a => a.id);
+  const LINES = [...CARRIERS.map(w => [w, "motorCarrier"] as const), ...FOR_HIRE.map(w => [w, "forHire"] as const)];
+  forEvery("carriers for hire: a trucking firm, freight broker, taxi, limousine, shuttle or charter bus company starts an account, gets its trade's licence step, and goes on the SS-4 as Transportation & warehousing (Trucking company, Freight broker, Smith Trucking, Taxi company, Limo service, Black car service)",
+    LINES.flatMap(([w, k]) => PLACES.map(at => [w, k, at] as const)), ([w, k, at]) => {
+      const s = readStart(`${w} in ${at}`), got = ids(w, at), kind = kindOf(w);
+      const wrong = [!s && "no account", tradesOf(w).join("+") !== k && `trades ${tradesOf(w).join("+") || "none"}`, !got.includes(`pv-g-trade-${k}`) && "no licence step",
+        kind.irs !== "Transportation & warehousing" && `SS-4 ${kind.irs}`];
+      return !wrong.filter(Boolean).length || `${w} in ${at}: ${wrong.filter(Boolean).join("; ")}`;
+    });
+  forEvery("carriers for hire: named in Chinese, Simplified or Traditional, Spanish, Portuguese, French or German, each is its trade (货运公司, 貨運公司, 出租車公司, 豪華轎車服務, Transportes García, Fletes López, Transportes Silva, Taxi Dupont, Taxi Müller)",
+    [["货运公司", "motorCarrier"], ["貨運公司", "motorCarrier"], ["卡车运输公司", "motorCarrier"], ["卡車運輸公司", "motorCarrier"], ["出租车公司", "forHire"],
+      ["出租車公司", "forHire"], ["豪华轿车服务", "forHire"], ["豪華轎車服務", "forHire"], ["机场接送服务", "forHire"], ["Transportes García", "motorCarrier"],
+      ["Fletes López", "motorCarrier"], ["Transporte de carga López", "motorCarrier"], ["Transportes Silva", "motorCarrier"], ["Servicio de taxis García", "forHire"],
+      ["Taxi Dupont", "forHire"], ["Taxi Müller", "forHire"], ["Taxiunternehmen Schmidt", "forHire"]] as const,
+    ([w, k]) => tradesOf(w).join("+") === k || `${w}: trades ${tradesOf(w).join("+") || "none"}`);
+  forEvery("carriers for hire: abroad each gets a row for the country's road transport or taxi authority (Trucking company in Toronto, Taxi company in London, Limo service in Paris)",
+    [["Trucking company", "motorCarrier"], ["Freight broker", "motorCarrier"], ["Taxi company", "forHire"], ["Limo service", "forHire"]].flatMap(([w, k]) =>
+      ["Toronto, ON, Canada", "London, UK", "Paris, France", "Sydney, Australia"].map(at => [w, k, at] as const)),
+    ([w, k, at]) => ids(w, at).includes(`pv-g-trade-${k}`) || `${w} in ${at}: no row for the trade`);
+  const LOOK_ALIKES = ["Food truck", "Taco truck", "Ice cream truck", "Coffee truck business", "Truck stop", "Truck wash", "Truck repair shop",
+    "Truck parts store", "Truck rental", "Used truck dealer", "Tow truck company", "Truck driving school", "Trucking school", "Trucking software",
+    "Trucking insurance agency", "Trucking dispatch service", "Freight broker training", "Freight forwarding software", "Freight elevator repair",
+    "Junk hauling", "Moving company", "Monster truck show", "Toy truck store", "Fire truck museum", "Taxi Museum", "Taxi app", "Taxi software",
+    "Water taxi", "Water taxi service", "Air taxi", "Air taxi company", "Taxidermy shop", "Cabinet company", "Limousine dealer", "Limo tint shop",
+    "Limousine insurance", "Shuttle bus manufacturer", "Space shuttle model shop", "Rideshare insurance", "Uber Eats driver", "Delivery driver",
+    "Party supply store", "Napa Cab wine bar", "Car service and repair", "Bus stop cafe", "Taxi Driver Training School", "Taxi Realty", "Taxi Studio",
+    "Transportes públicos", "Transportes escolares García", "Transportes", "Fletes y mudanzas García", "出租车软件", "豪华轿车经销商"];
+  forEvery("carriers for hire: a food truck, tow truck, truck stop, truck driving school, trucking software or insurance, a mover, a water or air taxi, a taxi app or museum, a limousine dealer or a delivery driver is no carrier and no vehicle for hire (Food truck, Tow truck company, Water taxi, Taxi app, Uber Eats driver, Transportes públicos)",
+    LOOK_ALIKES, w => { const t = tradesOf(w).filter(k => k === "motorCarrier" || k === "forHire"), got = ids(w, "Houston, TX").filter(x => /trade-(?:motorCarrier|forHire)$/.test(x));
+      return !(t.length || got.length) || `${w}: ${[...t, ...got].join(", ")}`; });
+}
+
+// 2026-12-11 "Fencing company": a fencing or paving company, a garage door repairer, a handyman, a stonemason or
+// bricklayer, a foundation or roof repairer and a pool, shed or ADU builder were planned as shops, with no contractor's
+// licence step, and went on the SS-4 as Retail. Each now gets the contractor's step and line 16's Construction; a
+// fencing club, a garage sale, a handyman app or marketplace, a pool hall, a chimney sweep and a product brand are none.
+{
+  const BUILDERS = ["Fencing", "Fencing company", "Fence builder", "Fence and deck company", "Paving company", "Asphalt company", "Garage door company",
+    "Garage door repair", "Garage door services", "Handyman service", "Handyman business", "Handyman", "Foundation repair", "Foundation repair company",
+    "Stone mason", "Stonemason", "Brick mason", "Bricklayer", "Chimney repair", "Floor refinishing", "Pool builder", "Pergola builder", "Shed builder",
+    "ADU builder", "Land clearing", "Dirt work", "Tiling company", "Roof repair", "Fence repair", "Driveway repair", "Patio builder",
+    "Smith Handyman Services"];
+  const PLACES = ["Houston, TX", "New York, NY", "Chicago, IL", "Los Angeles, CA", "Miami, FL", "Seattle, WA"];
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-11" }).apps.map(a => a.id);
+  forEvery("builders: a fencing or paving company, a garage door repairer, a handyman, a stonemason, a foundation or roof repairer and a pool, shed or ADU builder starts an account, gets the contractor's licence step, and goes on the SS-4 as Construction (Fencing company, Garage door repair, Handyman, Stonemason, ADU builder)",
+    BUILDERS.flatMap(w => PLACES.map(at => [w, at] as const)), ([w, at]) => {
+      const got = ids(w, at), wrong = [!readStart(`${w} in ${at}`) && "no account", tradesOf(w).join("+") !== "contractor" && `trades ${tradesOf(w).join("+") || "none"}`,
+        !got.includes("pv-g-trade-contractor") && "no licence step", kindOf(w).irs !== "Construction" && `SS-4 ${kindOf(w).irs}`];
+      return !wrong.filter(Boolean).length || `${w} in ${at}: ${wrong.filter(Boolean).join("; ")}`;
+    });
+  const LOOK_ALIKES = ["Fencing club", "Fencing academy", "Fencing school", "Fencing lessons", "Fencing equipment company", "Garage door parts store",
+    "Garage sale", "Parking garage", "Garage band", "Handyman tools store", "Handyman app", "Handyman school", "Handyman magazine", "Handyman marketplace",
+    "Handyman platform", "Pool hall", "Pool supply store", "Pool table repair", "Pool cleaning service", "Chimney sweep", "Smith Foundation",
+    "Foundation makeup brand", "Phone repair", "Patio furniture store", "Patio restaurant", "Brick oven pizza", "Brick and mortar store",
+    "Mason jar company", "Dirt bike shop", "Shed store", "Shed kits", "Roof top bar", "Rooftop bar", "Skateboard deck company", "Deck of cards company",
+    "Paving stones supplier", "Asphalt plant", "Roof repair supply store", "Concrete repair products", "Concrete products company",
+    "Glass blowing studio", "Garages for rent", "Garage builder kits store", "Driveway sealer store"];
+  forEvery("builders: a fencing club, a garage sale, a handyman app, school or marketplace, a pool hall, a chimney sweep, a brick oven pizzeria and a concrete products maker are no contractor (Fencing club, Handyman app, Pool table repair, Concrete repair products)",
+    LOOK_ALIKES, w => { const t = tradesOf(w).includes("contractor"), got = ids(w, "Houston, TX").includes("pv-g-trade-contractor");
+      return !(t || got) || `${w}: ${[t && "contractor trade", got && "contractor step"].filter(Boolean).join(", ")}`; });
+}
+
+// 2026-12-10 10:40 (bug hunt): a driver's license, passport or ID number was kept out only by Odelia's instructions
+await forAll("check: a driver's license, passport or ID number is refused however a form names or prints its box", r => [pick(r, ["Driver's License No.", "DL #", "Drivers Lic. Number", "OwnerDL1", "DL_No", "OwnerDriversLicense", "Driving licence number", "Operator's License No.", "Passport No.", "OwnerPassportNo", "Passport number", "Government-issued photo ID number", "State ID card number", "Alien Registration Number", "USCIS number", "Matrícula consular", "Número de pasaporte", "Licencia de conducir", "Numéro de passeport", "Permis de conduire", "Reisepassnummer", "Führerschein-Nr.", "身份证号码", "身份證號碼", "护照号码", "護照號碼", "驾驶证号", "駕照號碼", "パスポート番号", "運転免許証番号", "여권번호", "운전면허번호", "주민등록번호", "HKID", "Owner name, driver's license number, address"]), pick(r, ["D", "E", "A", "X", ""]) + digits(r, int(r, 7, 9))] as const, ([l, v]) => keptOut(l, v) || `${v} written into "${l}"`);
+await forAll("check: an ID line's own date, state, choice or 'By hand' is written, and a business's own license number too", r => [pick(r, ["Driver's License No.", "Passport expiration date", "Driver's license state", "Passport issue date", "Liquor License No.", "Business License No.", "State ID", "License number", "Seller's permit", "Handle", "Download code", "HDL cholesterol", "Number of passport holders"]), pick(r, ["By hand", "Yes", "CA", `20${digits(r, 2)}-0${int(r, 1, 9)}-1${int(r, 0, 9)}`, `0${int(r, 1, 9)}/1${int(r, 0, 9)}/20${digits(r, 2)}`])] as const, ([l, v]) => !keptOut(l, v) || `${v} on "${l}" read as an ID number`);
+await forAll("check: on a line that asks for an ID number with other details, the ZIP+4 and phone are not the number", r => ["Owner name, driver's license number, address, phone", `Mei Chen, by hand, ${int(r, 1, 999)} Main St, San Jose CA ${digits(r, 5)}-${digits(r, 4)}, (408) ${digits(r, 3).replace(/^[01]/, "5")}-${digits(r, 4)}`] as const, ([l, v]) => !keptOut(l, v) || `${v} read as an ID number`);
+
+// 2026-12-10 (bug hunt): the server's last check before a filing leaves (file/logic.ts secretOn) had drifted from the
+// app's guard: a bare SSN on a box labelled the agency's way, and a passport, driver's license or ID number of any
+// shape, went out to the agency
+await forAll("filing check: a bare SSN never leaves, however the box is named or printed", r => [pick(r, ["Soc. Sec. No.", "Soc Sec #", "SS#", "S.S.N.", "S.S. No.", "OwnerSSN1", "Owner1_SSN", "ITIN1", "SocSecNo", "Individual Taxpayer Identification No.", "Taxpayer identification number", "Número de Seguro Social", "N° de sécurité sociale", "社會安全號碼", "社安號", "社安号", "Owner \n 社會安全號碼", "Owner \n  \n ownerSSN"]), digits(r, 9).replace(/^[09]/, "5")] as const, ([l, v]) => secretOn(l, v) || `${v} on "${l}" went to the agency`);
+await forAll("filing check: a passport, driver's license or ID number never leaves, whatever its shape", r => [pick(r, ["Passport number", "Passport No.", "Passport or Travel Document Number", "Driver's License No.", "Driver License Number", "Driver's License # & State", "DL #", "DLNumber", "State ID number", "National ID number", "Licencia de conducir", "Número de pasaporte", "Führerschein-Nr.", "身份证号码", "身份證號碼", "护照号码", "護照號碼", "驾照号码", "駕駛執照號碼"]), `${pick(r, ["", "D", "X", "C0", "A", "S53"])}${digits(r, int(r, 6, 12))}${pick(r, ["", " CA", " NY"])}`] as const, ([l, v]) => secretOn(l, v) || `${v} on "${l}" went to the agency`);
+forEvery("filing check: a line that asks no SSN or ID number keeps its number, and a document's dates, state and class are not its number", [["Line 7c: Home state registration or file number", "802123456"], ["Cover: UBI number, if you already have one", "604123456"], ["Business license number", "BL-2024-55512"], ["Liquor license number", "47-123456"], ["Contractor's license", "CSLB 1012345"], ["HOA ASSN dues", "123456789"], ["Association Number", "123456789"], ["Session ID", "123456789"], ["Second location", "123456789"], ["FEIN", "123456789"], ["Mission Street", "123456789"], ["Handle No.", "123456789"], ["Driver's license expiration date", "2027-05-01"], ["Driver's license expires", "05/2027"], ["Passport issue date (YYYY-MM-DD)", "2019-03-14"], ["Date Passport or Travel Document Expires (mm/dd/yyyy)", "03/14/2029"], ["Driver's license state", "CA"], ["Driver's license class", "C"], ["Passport country", "China"], ["Passport", "By hand"], ["Surname, as in the passport", "Chen"], ["Does each person in this petition have a valid passport?", "Yes"]] as [string, string][], ([l, v]) => !secretOn(l, v) || `${v} on "${l}" refused`);
+
+// 2026-12-10 (bug hunt): a form the team files by hand stays theirs in every later step: the sweep leaves a white glove,
+// an agent's send or a take-over alone at any age, and a newly routed form whose site failed goes back to the specialist.
+{
+  const now = Date.parse("2026-12-10T15:00:00Z");
+  const ages = [0, 3600e3, 25 * 3600e3, 30 * 86400e3];
+  forEvery("the sweep never hands a filing the team has by hand to the owner", [...TEAM_HAS].flatMap(kind => ages.map(age => [kind, age] as const)), ([kind, age]) => {
+    const f = { channel: "team", agent_state: "handoff", submit_clicked_at: null, status: "approved",
+      agent_log: [{ en: "", zh: "", kind, at: new Date(now - age).toISOString() }] } as unknown as Parameters<typeof handBackDue>[0];
+    const got = handBackDue(f, now);
+    return got === null || `${kind} at ${age / 3600e3}h: ${got}`;
+  });
+  const glove = Object.entries(DEST).filter(([, d]) => d.gloveUntilOn);
+  forEvery("a newly routed form whose site failed goes back to the specialist", glove.flatMap(([id, d]) => [["team", 0], ["email", 1], ["fax", 1], ["mail", 1]].map(([r, n]) => [id, d, r as string, n as number] as const)),
+    ([id, d, r, n]) => rerouteToGlove(d, r, n) || `${id}: fallback ${r} with ${n} problems went to the owner`);
+}
+
+// 2026-12-11 (bug hunt): 70d38a77d read a Spanish trade word at the start of a line as the firm's trade, and on a café,
+// a taquería or a bar named with one ("Techos Bar & Grill", "Viajes Café", "Seguros Tacos", "Préstamos Café", "Impuestos
+// Bar") it added a contractor's, travel agency's, insurance agent's, lender's or tax preparer's licence step. And a
+// Mexican eatery named for what it serves first ("Mariscos Jalisco", "Cocina Mexicana Lupita", "Fonda Doña María",
+// "Carnitas Uruapan", "Pollos Asados García") started no account and got no food permit, where its twin got both.
+{
+  const appsOf = (w: string, at: string) => previewPlan(w, at).apps.map(a => a.official ?? a.id).sort().join(",");
+  const CAFES: [string, string][] = [["Techos Bar & Grill", "Bar & Grill"], ["Viajes Café", "Café"], ["Seguros Tacos", "Tacos"],
+    ["Préstamos Café", "Café"], ["Impuestos Bar", "Bar"], ["Óptica Burger", "Burger"], ["Construcciones Taquería", "Taquería"],
+    ["Cercas Panadería", "Panadería"], ["Soldadura Café", "Café"], ["Electricidad Bar", "Bar"], ["Pintores Pizzería", "Pizzería"],
+    ["Techos Restaurante", "Restaurante"]];
+  const cafeCases = CAFES.flatMap(([w, twin]) => ["Houston, TX", "Los Angeles, CA", "Chicago, IL"].map(at => [w, twin, at] as [string, string, string]));
+  forEvery("Spanish names: a café, taquería, bar or bakery named with a Spanish trade word first (Techos Bar & Grill, Viajes Café, Seguros Tacos, Préstamos Café, Impuestos Bar) reads no licensed trade and plans as the place it is in Houston, Los Angeles and Chicago", cafeCases, ([w, twin, at]) => {
+    const t = tradesOf(w), A = appsOf(w, at).split(","), B = appsOf(twin, at).split(",");
+    const wrong = [t.length && `trades ${t.join("+")}`, A.join() !== B.join() && `steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`].filter(Boolean);
+    return !wrong.length || `${w} en ${at}: ${wrong.join("; ")}`;
+  });
+  const FIRMS = ["Seguros García", "Seguros para restaurantes García", "Remodelaciones Cocinas y Baños García", "Carpintería Cocinas Integrales García", "Techos García", "Viajes García", "Electricidad García"];
+  forEvery("Spanish names: a firm named for its trade first keeps its trade though the line names a kitchen it builds or the restaurants it serves (Seguros para restaurantes García, Remodelaciones Cocinas y Baños García)", FIRMS,
+    w => tradesOf(w).length > 0 || `${w}: no trade`);
+  const EATERIES: [string, string][] = [["Mariscos Jalisco", "Seafood restaurant"], ["Mariscos El Pariente", "Seafood restaurant"], ["Cocina Mexicana Lupita", "Mexican restaurant"],
+    ["Fonda Doña María", "Mexican restaurant"], ["Carnitas Uruapan", "Mexican restaurant"], ["Pollos Asados García", "Chicken restaurant"], ["Cocina García", "Restaurant"]];
+  const eatCases = EATERIES.flatMap(([w, twin]) => ["Houston, TX", "Los Angeles, CA", "Chicago, IL"].map(at => [w, twin, at] as [string, string, string]));
+  forEvery("Spanish names: a Mexican eatery named for what it serves first (Mariscos Jalisco, Cocina Mexicana Lupita, Fonda Doña María, Carnitas Uruapan, Pollos Asados García) starts an account and plans every step as its English twin in Houston, Los Angeles and Chicago", eatCases, ([w, twin, at]) => {
+    const A = appsOf(w, at).split(","), B = appsOf(twin, at).split(",");
+    const wrong = [!readStart(`${w} en ${at}`) && "no account", kindOf(w).key !== kindOf(twin).key && `kind ${kindOf(w).key}, its twin's ${kindOf(twin).key}`,
+      A.join() !== B.join() && `steps +[${A.filter(x => !B.includes(x))}] -[${B.filter(x => !A.includes(x))}]`].filter(Boolean);
+    return !wrong.length || `${w} en ${at}: ${wrong.join("; ")}`;
+  });
+  const NOT_EATERIES = ["Distribuidora de mariscos", "Mariscos congelados al mayoreo", "Cocina integral García", "Cocina y Baños García", "Cocinas Integrales López"];
+  forEvery("Spanish names: a seafood wholesaler, or a kitchen a firm builds (Distribuidora de mariscos, Mariscos congelados al mayoreo, Cocina integral García, Cocina y Baños García), is no restaurant", NOT_EATERIES,
+    w => kindOf(w).key !== "restaurant" || `${w}: kind restaurant`);
+}
+
+// 2026-12-11 "Gold buyer": a gold or jewelry buyer, a secondhand, consignment or antique store and a used phone dealer,
+// and a scrap yard, junkyard, metal recycler or auto salvage yard, got no step for the licence or registration: "Gold
+// buyer" and "Scrap yard" started no account, the rest were planned as shops. Each now gets its trade's step, a scrap
+// dealer goes on the SS-4 as Wholesale-other, and a thrift, coin or bullion store, a pawnshop, a junk removal firm, a
+// marine salvage firm and a scrapbook store read as before.
+{
+  const SECONDHAND = ["Secondhand store", "Second-hand shop", "Used goods store", "Consignment shop", "Resale shop", "Antique store",
+    "Antiques dealer", "Antique mall", "Gold buyer", "We buy gold", "Cash for gold store", "Gold and silver buyer", "Jewelry buyer", "Diamond buyer",
+    "Used cell phone store", "Phone buyback store", "Used electronics store", "Used laptop store", "Secondhand dealer", "Smith Antiques",
+    "Bay Area Gold Buyers"];
+  const SCRAP = ["Scrap metal recycler", "Scrap metal dealer", "Scrap yard", "Scrapyard", "Junkyard", "Salvage yard", "Auto salvage yard",
+    "Metal recycling company", "Metal recycler", "Copper buyer", "Catalytic converter buyer", "Auto wreckers", "Auto dismantler", "Car dismantler",
+    "Auto recycling", "Junk car buyer", "We buy junk cars", "Junk dealer", "Smith Iron & Metal", "Smith Scrap Metal", "Lone Star Auto Salvage",
+    "Smith Junk Cars"];
+  const PLACES = ["Houston, TX", "Los Angeles, CA", "Miami, FL", "New York, NY", "Chicago, IL", "Phoenix, AZ"];
+  const ids = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-11" }).apps.map(a => a.id);
+  const LINES = [...SECONDHAND.map(w => [w, "secondhand", "Retail"] as const), ...SCRAP.map(w => [w, "scrapMetal", "Wholesale-other"] as const)];
+  forEvery("used goods: a gold buyer, a secondhand, consignment or antique store and a used phone dealer, and a scrap yard, junkyard, metal recycler or auto salvage yard, starts an account, gets its trade's licence step and its SS-4 line (Gold buyer, Scrap yard, Junkyard)",
+    LINES.flatMap(([w, k, irs]) => PLACES.map(at => [w, k, irs, at] as const)), ([w, k, irs, at]) => {
+      const got = ids(w, at), wrong = [!readStart(`${w} in ${at}`) && "no account", tradesOf(w).join("+") !== k && `trades ${tradesOf(w).join("+") || "none"}`,
+        !got.includes(`pv-g-trade-${k}`) && "no licence step", kindOf(w).irs !== irs && `SS-4 ${kindOf(w).irs}`];
+      return !wrong.filter(Boolean).length || `${w} in ${at}: ${wrong.filter(Boolean).join("; ")}`;
+    });
+  forEvery("used goods: the same trades said in another language or another country (Compro oro, Goldankauf, 古物商, 二手店, 黃金回收店, Chatarrería, Deshuesadero, Schrotthandel, 고물상, 廢品回收站)",
+    [["Compro oro in Madrid, Spain", "secondhand"], ["Goldankauf Müller in Berlin, Germany", "secondhand"], ["An- und Verkauf in Berlin, Germany", "secondhand"],
+      ["Brocante Dupont in Paris, France", "secondhand"], ["Compro ouro in São Paulo, Brazil", "secondhand"], ["古物商 in Tokyo, Japan", "secondhand"],
+      ["金買取 in Tokyo, Japan", "secondhand"], ["リサイクルショップ in Osaka, Japan", "secondhand"], ["중고매장 in Seoul, South Korea", "secondhand"],
+      ["在东京开一家二手店", "secondhand"], ["在香港開一家黃金回收店", "secondhand"], ["Gold buyer in London, UK", "secondhand"],
+      ["Chatarrería in Madrid, Spain", "scrapMetal"], ["Deshuesadero in Mexico City, Mexico", "scrapMetal"], ["Yonke in Monterrey, Mexico", "scrapMetal"],
+      ["Ferrailleur in Paris, France", "scrapMetal"], ["Schrotthandel Schmidt in Berlin, Germany", "scrapMetal"], ["Autodemolizione in Milan, Italy", "scrapMetal"],
+      ["Ferro-velho in São Paulo, Brazil", "scrapMetal"], ["고물상 in Seoul, South Korea", "scrapMetal"], ["在紐約開一家廢品回收站", "scrapMetal"],
+      ["在洛杉矶开一家拆车厂", "scrapMetal"], ["Scrap yard in Toronto, ON", "scrapMetal"]] as const, ([line, k]) => {
+      const st = readStart(line), got = st ? ids(st.what, st.where) : [];
+      return (!!st && tradesOf(st.what).includes(k) && got.includes(`pv-g-trade-${k}`)) || `${line}: ${!st ? "no account" : `trades ${tradesOf(st.what).join("+") || "none"}, steps ${got.filter(x => /trade-/.test(x)).join(",") || "none"}`}`;
+    });
+  const LOOK_ALIKES = ["Thrift store", "Vintage clothing store", "Used furniture store", "Used book store", "Coin shop", "Coin dealer", "Bullion dealer",
+    "Precious metals dealer", "Recycling center", "Pawn shop", "Gold jewelry store", "Jewelry store", "Scrapbook store", "Scrapbooking supplies",
+    "Junk removal company", "Junk hauling service", "Marine salvage company", "Junkyard Dog BBQ", "Scrap metal art studio", "Antique car restoration",
+    "Antique furniture restoration", "Consignment clothing store", "Kids consignment store", "Online consignment store", "Secondhand marketplace app",
+    "Used car dealer", "Gold mine", "Phone repair shop", "Electronics store", "Antique appraisal service", "Metal fabrication shop", "Steel supplier",
+    "Antique show organizer", "Tow company", "Auto wrecker service", "Wrecker service", "Scrap metal recycling equipment", "Paper recycling company",
+    "Plastic recycling plant", "Used tire shop", "Goodwill store", "Silver Diner", "Golden Corral restaurant"];
+  forEvery("used goods: a thrift, coin or bullion store, used clothing or books, a pawnshop, a junk removal or marine salvage firm, a tow truck, a scrapbook store and a BBQ named Junkyard Dog are neither trade (Thrift store, Coin shop, Junk removal company, Wrecker service)",
+    LOOK_ALIKES, w => { const t = tradesOf(w).filter(k => k === "secondhand" || k === "scrapMetal"), got = ids(w, "Houston, TX").filter(x => /trade-(?:secondhand|scrapMetal)$/.test(x));
+      return !(t.length || got.length) || `${w}: ${[...t, ...got].join(", ")}`; });
+}
+
+/* 2026-12-11: the walk's log lost a suite's verdict down a pipe. A stage the nightly walk or the watch reads through a
+   pipe ends with exitWhenWritten (scripts/exit-when-written.mjs) or sets an exit code; none calls process.exit() after
+   its last line. And the helper itself: 400,000 bytes and a verdict, read by a pipe that starts late, all arrive. */
+{
+  const wf = readFileSync(".github/workflows/flows-nightly.yml", "utf8");
+  const stages = (wf.match(/for t in ([^;]+); do/)?.[1] ?? "").trim().split(/\s+/).filter(Boolean);
+  const pkg = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
+  const files = [...new Set([...stages.map(t => pkg[t]?.match(/scripts\/[\w./-]+\.(?:ts|mjs)/)?.[0] ?? `no script for ${t}`), "scripts/jurisdiction-sweep.ts"])];
+  forEvery("walk log: every stage the nightly walk and the watch read through a pipe ends with exitWhenWritten or an exit code, never process.exit() after its last line (test:lessons, test:qa:sample, the sweep)",
+    stages.length >= 9 ? files : ["the walk's list of stages wasn't read from flows-nightly.yml"], file => {
+      let src: string; try { src = readFileSync(file, "utf8"); } catch { return `${file}: not read`; }
+      const end = src.split("\n").filter(l => l.trim()).slice(-6).join("\n");
+      return !/process\.exit\(/.test(end) || `${file} ends with process.exit(): what it printed last is lost down a pipe`;
+    });
+  forEvery("walk log: 400,000 bytes and a verdict printed before exitWhenWritten all arrive down a pipe that reads late, with the exit code (0, 1, 3)", [0, 1, 3], code => {
+    const prog = `import { exitWhenWritten } from "./scripts/exit-when-written.mjs"; for (let i = 0; i < 4000; i++) console.log("x".repeat(99)); console.log("VERDICT"); exitWhenWritten(${code});`;
+    const run = spawnSync("bash", ["-c", `set -o pipefail; node --input-type=module -e '${prog}' | (sleep 0.2; wc -c)`], { encoding: "utf8" });
+    return (run.status === code && Number(run.stdout.trim()) === 400008) || `exit ${run.status}, ${run.stdout.trim()} of 400008 bytes arrived`;
+  });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
 console.log(`\ntest:lessons: ${passed} properties held, ${failed} failed, ${cases.toLocaleString("en-US")} cases, clock ${Intl.DateTimeFormat().resolvedOptions().timeZone}`);
-process.exit(failed ? 1 : 0);
+exitWhenWritten(failed ? 1 : 0);

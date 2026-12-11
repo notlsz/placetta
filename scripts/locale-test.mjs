@@ -5,7 +5,7 @@
    comes back as "[<code>] <the English>", placeholders kept, the way the real function answers with a translation. So
    what's checked is everything but the model: the picker, what gets translated and what doesn't, the language carried
    from the website into the app, Arabic right to left, Chinese and 繁 taking over, and English put back exactly. */
-import { readFileSync, mkdtempSync, mkdirSync, symlinkSync, readdirSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, symlinkSync, readdirSync, existsSync, statSync, rmSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
@@ -38,6 +38,12 @@ for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", 
   "California Department of Industrial Relations, Division of Workers' Compensation", "5 days or less when filed online; 10 days or more on the PDF forms",
   "How we source and check these guides", "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Its Chinese name is 快哉. It works in English and Chinese."])
   ok(texts.has(t), `the catalog has "${t}"`);
+// a site script's { en: "…", zh: "…" } line and its en: ["…", "…"] list (the landing's re-read note, the holiday crew's
+// name for screen readers, site/crew.js) and its L() ? "中文" : "English" choice: read as the app's are, or the 32 languages show them in English (2026-12-10)
+for (const t of ["Dallas raised its sign permit fee from $281 to $296. We corrected it the same day.",
+  "Read at the source {0}", "Re-read {0}:",
+  "Odelia in a maroon Christmas hat among her store bots: a bao, a xiaolongbao, a milk tea, a quokka, a croissant, a red panda, a store's Odelia in a green Christmas hat, a reindeer with a red nose, a gingerbread man, a nutcracker, a panda, a highland cow, a little bucket bag, a longan, an egg tart, a bowl of matcha and the moon"])
+  ok(texts.has(t), `the catalog has a site script's en: line "${t.slice(0, 60)}…"`);
 ok(JSON.stringify(templatesOf('${n} answer${n === 1 ? "" : "s"} needed from you', "`")) === JSON.stringify(["{0} answer needed from you", "{0} answers needed from you"]), "a plural becomes one template per form");
 ok(JSON.stringify(templatesOf("Renews ${day(x, \"en\")}", "`")) === JSON.stringify(["Renews {0}"]), "a value becomes a numbered slot");
 ok(stringsIn('const a = zh ? "保存" : "Save"; B("Close", "关闭");', false).sort().join("|") === "Close|Save", "the English of a pair and of a zh ? : choice");
@@ -47,6 +53,40 @@ const keys = new Set(cat.s.map(x => x[0]));
 ok(keys.size === cat.s.length, "every template has its own key");
 
 /* ------------------------------ the browser ------------------------------ */
+// docs/LESSONS.md, 2026-12-10: the website's scripts are read by every browser that opens the site, the old ones too. A
+// regex lookbehind ((?<= or (?<!) is a SyntaxError before Safari 16.4, and one in site/locale.js took the 35-language
+// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not. The two
+// bundles the build writes into site/ (npm run beam, npm run site:check) are the app's code, built in CI before this
+// runs and never committed: they follow the app's rule, so they're not read here (LESSONS.md, 2026-12-11).
+{
+  const BUILT = new Set(["beam.js", "stores-check.js"]);
+  const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js") && !BUILT.has(f)).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
+  ok(!bad.length, "no website script uses a regex lookbehind (older Safari can't parse it)", bad);
+  // a bundle a page loads is read by the same old browsers, so the app code it's built from may hold none either:
+  // stores-check.js carries ~140 of the app's lookbehinds and no page loads it now (the landing went back to Oct 15's);
+  // putting it back on a page fails here until those are rewritten (LESSONS.md, 2026-12-11)
+  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts" };
+  const pages = readdirSync(join(ROOT, "site")).filter(f => /\.(html|js)$/.test(f) && !BUILT.has(f)).map(f => readFileSync(join(ROOT, "site", f), "utf8")).join("\n");
+  const graph = start => {
+    const seen = new Set(), todo = [join(ROOT, start)];
+    while (todo.length) {
+      const f = todo.pop();
+      if (seen.has(f)) continue;
+      seen.add(f);
+      for (const m of readFileSync(f, "utf8").matchAll(/(?:from\s*|import\s*\(?\s*)["'](\.[^"'?]+)["']/g)) {
+        const base = join(f, "..", m[1]);
+        const hit = ["", ".ts", ".tsx", ".js", ".mjs", "/index.ts", "/index.tsx"].map(x => base + x).find(x => existsSync(x) && statSync(x).isFile() && /\.[mc]?[jt]sx?$/.test(x));
+        if (hit) todo.push(hit);
+      }
+    }
+    return [...seen];
+  };
+  for (const [name, src] of Object.entries(SRC)) {
+    if (!new RegExp(`["'/]${name.replace(".", "\\.")}["']`).test(pages)) continue;
+    const lb = graph(src).filter(f => /\(\?<[=!]/.test(readFileSync(f, "utf8"))).map(f => f.slice(ROOT.length + 1));
+    ok(!lb.length, `${name}, which a page loads, is built from code with no regex lookbehind`, lb);
+  }
+}
 if (process.argv.includes("--no-browser")) { console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
   .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
@@ -76,17 +116,19 @@ async function page(width = 1280, height = 900) {
   p.errors = [];
   p.on("pageerror", e => p.errors.push(String(e)));
   p.asked = 0;
+  // the translations asked for and not yet answered, and when the last one was answered (quiet, below)
+  p.pending = 0; p.lastAt = Date.now();
   // the server, answering as the real one does: kept translations on GET, new ones on POST, catalog keys only
   await p.route("**/i18n-api**", async route => {
     const req = route.request();
     if (req.method() === "GET") return route.fulfill({ json: { lang: new URL(req.url()).searchParams.get("lang"), t: {} } });
     const body = JSON.parse(req.postData() || "{}");
-    p.asked += body.keys.length;
+    p.asked += body.keys.length; p.pending++;
     // Arabic as Arabic letters of the same length (a layout check needs the real script and a real length); the others
     // marked "[code] English"
     const A = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي", arabic = src => src.replace(/\{\d+\}|[A-Za-z]/g, c => c.length > 1 ? c : A[(c.toLowerCase().charCodeAt(0) - 97) % A.length]);
     const t = Object.fromEntries(body.keys.filter(k => SRC.has(k)).map(k => [k, body.lang === "ar" ? arabic(SRC.get(k)) : `[${body.lang}] ${SRC.get(k)}`]));
-    return route.fulfill({ json: { lang: body.lang, t } });
+    await route.fulfill({ json: { lang: body.lang, t } }).finally(() => { p.pending--; p.lastAt = Date.now(); });
   });
   return p;
 }
@@ -105,7 +147,11 @@ const visible = p => p.evaluate(() => {
   }
   return out;
 });
-const settle = p => p.waitForTimeout(900);
+/** Until the page has stopped asking for translations: none in flight and none answered for 700 ms (site/locale.js asks
+ *  for the next 240 words 250 ms after an answer), at most 15 s. A translated heading isn't a translated page: the
+ *  heading comes in the first answer and the rest of the page in the next (LESSONS.md, 2026-12-11). */
+const quiet = async p => { const end = Date.now() + 15000; while (Date.now() < end && (p.pending || Date.now() - p.lastAt < 700)) await p.waitForTimeout(100); };
+const settle = p => p.waitForTimeout(900).then(() => quiet(p));
 /** Pieces of text drawn over each other: visible elements with their own words whose boxes cover each other by more
  *  than a third of the smaller one (one inside the other doesn't count). */
 const overlaps = p => p.evaluate(() => {
@@ -146,6 +192,7 @@ const overlaps = p => p.evaluate(() => {
   ok(await p.evaluate(() => document.documentElement.lang) === "es-419", "Enter picks the first: <html lang> is es-419");
   await p.waitForFunction(() => ((document.querySelector("h1") || {}).innerText || "").startsWith("[es-419]"), null, { timeout: 10000 }).catch(() => {});
   ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "the hero is translated", await p.locator("h1").first().innerText());
+  await quiet(p);
   const v = await visible(p);
   ok(v.marked > 40 && v.marked / (v.marked + v.english) > 0.85, `the page's visible text is translated (${v.marked} of ${v.marked + v.english} pieces)`, v);
   ok(p.asked > 0 && p.asked <= 2000, `it asked the server only for catalog templates (${p.asked})`);
@@ -218,7 +265,7 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
   for (const [code, w] of [["ja-JP", 1280], ["ar", 1280], ["ar", 375]]) {
     const p = await page(w, 900);
     await p.goto(BASE + "/index.html"); await p.evaluate(c => { localStorage.setItem("placetta-speak", c); localStorage.setItem("placetta-lang", "en"); }, code);
-    await p.goto(BASE + "/" + path); await p.waitForTimeout(1600);
+    await p.goto(BASE + "/" + path); await p.waitForTimeout(1600); await quiet(p);
     const v = await visible(p), ov = await overlaps(p);
     const st = await p.evaluate(() => ({ picker: !!document.querySelector(".pl-locale-btn"), lang: document.documentElement.lang, dir: document.documentElement.dir, sideways: document.documentElement.scrollWidth > innerWidth + 1 }));
     ok(st.picker, `${path}: the language picker is on the page`);

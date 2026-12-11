@@ -493,6 +493,11 @@ Deno.test("the sweep: reroute a failed site, check first when it may have gone, 
   assertEquals(h([{ kind: "retry" }]), "yours");
   // the Placetta team took it over by hand: theirs
   assertEquals(h([{ kind: "take_over" }]), null);
+  // a specialist's white glove and the team's send as the business's agent are theirs too, never the owner's packet
+  // (they were "yours" from 2026-12-04: the next sweep handed every white glove filing back to the owner)
+  assertEquals(h([{ kind: "white_glove" }]), null);
+  assertEquals(h([{ kind: "as_agent" }]), null);
+  assertEquals(h([{ kind: "handoff", ref: [...PORTAL_FAILED][0] }, { kind: "white_glove" }]), null);
   // Placetta's check keeps its channel and waits REVIEW_HOURS
   const fresh = new Date(now - 3600e3).toISOString(), late = new Date(now - REVIEW_HOURS * 3600e3).toISOString();
   assertEquals(h([{ kind: "review_wait", at: fresh }], { channel: "email" }), null);
@@ -725,6 +730,17 @@ Deno.test("an SSN is an SSN wherever it's written as one; a bare 9-digit file nu
   assert(!secretOn("Cover: UBI number, if you already have one", "604123456"));
 });
 
+// Bug hunt, 2026-12-10: the filing check had drifted from the app's guard (src/guard.ts secretNumber)
+Deno.test("a bare SSN on a box named or printed the agency's way, or a passport, license or ID number, never leaves", () => {
+  for (const l of ["Soc. Sec. No.", "SS#", "S.S.N.", "OwnerSSN1", "Individual Taxpayer Identification No.", "Número de Seguro Social", "社會安全號碼"]) assert(secretOn(l, "512345678"), l);
+  for (const [l, v] of [["Passport number", "C03005988"], ["Driver's License No.", "D1234567"], ["身份证号码", "110101199003071234"], ["護照號碼", "300012345"]]) assert(secretOn(l, v), l);
+  for (const [l, v] of [["Business license number", "BL-2024-55512"], ["Driver's license expiration date", "2027-05-01"], ["Driver's license state", "CA"], ["Association Number", "123456789"]]) assert(!secretOn(l, v), l);
+  const f = filing({ fields: [{ id: "OwnerSSN1", label: { en: "Owner", zh: "业主" }, value: "512345678" }, { id: "x", label: { en: "Owner", zh: "社會安全號碼" }, value: "" }] });
+  const out = check(f, undefined, { docPaths: new Set() });
+  assert(out.some((p) => p.kind === "secret"), "a box named OwnerSSN1");
+  assert(!out.some((p) => p.kind === "missing" && p.en.startsWith("Owner is empty")), "an empty SSN box is left for the signer");
+});
+
 // The founder, Dec 10: cut the overhead per license "without breaking anything". A form's filings wait for Placetta's
 // check for its first FILER_TWO_KEY self-filings, or until the team's last three checks of it passed as they were.
 Deno.test("Placetta's check ends after three clean checks in a row, and a take-over keeps the form in it", () => {
@@ -738,4 +754,7 @@ Deno.test("Placetta's check ends after three clean checks in a row, and a take-o
   assertEquals(reviewDue(4, 10, [ok, ok, ok, took]), false, "three clean checks after a take-over graduate it");
   assertEquals(reviewDue(10, 10, [took]), false, "the cap still ends it");
   assertEquals(reviewDue(0, 0, []), false, "a cap of 0 means no check");
+  assertEquals(reviewDue(3, 10, [{ ...ok, status: "accepted" }, { ...ok, status: "submitted" }, { ...ok, status: "rejected" }]), true, "an approved filing the agency rejected isn't a clean check");
+  assertEquals(reviewDue(3, 10, [{ ...ok, status: "needs_info" }, ok, ok]), true, "nor one the agency asked more about");
+  assertEquals(reviewDue(4, 10, [{ ...ok, status: "accepted" }, ok, { ...ok, status: "submitted" }, { ...ok, status: "rejected" }]), false, "three kept checks after a returned one graduate it");
 });
