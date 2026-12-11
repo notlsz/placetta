@@ -132,10 +132,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   specialist by hand, never to the portal (`namesOnPaper` on the rows, logic.ts `nameOnPaper`). Still open: each
   form's mail address, read from its own PDF, so the specialist's paper filing becomes a route Odelia sends herself.
 
-- `test:locale` fails some runs on CI (2026-12-11): "about.html in ar: translated (0 of 68)" on cdb6b3164 and
-  "Settings > Language > Español (España): the whole app follows" on 56015490b, each passing on the next push with
-  nothing of its own changed. Both read a page before its translation has arrived; find what the test waits for and
-  what the page does when the catalog is late, on CI's runner (its browser is the filer's Playwright, its fonts none).
+- `test:locale` failing some runs on CI (done 2026-12-11): "about.html in ar: translated (0 of 68)" (cdb6b3164,
+  609b56118) and "Settings > Language > Español (España): the whole app follows" (56015490b, dcbb48a92) both counted a
+  page before it had asked the server for a word. Every such wait in `scripts/locale-test.mjs` now starts at the first
+  question (`asked()`), and a pass with the catalog held 2.5 s proves it (docs/LESSONS.md, 2026-12-11, twice).
 - The Never rule sheet at 390 (2026-12-11): twice the nightly walk could not find the sheet's "Add" button at 390
   (2026-12-09 in Chinese, 2026-12-11 in English and Chinese), and passed on every re-walk. Pressing Escape before the
   step gives the same line with no sheet open, so the likeliest reading is that the sheet had closed: on a phone the
@@ -284,6 +284,42 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-11, the fixing task (12:48 UTC): CI on main was red on its newest commit (609b56118, `test:locale`,
+  "about.html in ar: translated (0 of 68)"; the deploys after it were skipped). Cause: the walk of the website's other
+  pages counted a page 1,600 ms after it opened, whether or not it had asked the server for a word yet; the morning's
+  fix for Settings > Español had given one place the right wait and left this one. Fixed in
+  `scripts/locale-test.mjs` (that walk and the app's first screen wait for the first question), with a pass that holds
+  the catalog back 2.5 s: the old wait reads CI's own "0 of 68" there. docs/LESSONS.md, 2026-12-11, "about.html in
+  Arabic was counted". "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec);
+  GitHub's next walk closes it. No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313
+  plans, baseline met). 3 of 12 schedules late: the heartbeat 3.7 h, the watch 12.3 h, the log export 12.4 h (the
+  watch's two checks ran here). Every suite passed: sectors, agent (3,654), lessons (693 properties), home, smart,
+  edges, invariants, jurisdictions, registry, accuracy, leads, locale (154), 872 deno tests, the type check, the build,
+  the leak check. Pushed as 8f4dbc4bd; CI and both deploys are green on it. The proof re-read: 2,506 sources, 2,369
+  found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 79 not readable today and carried on
+  their last-seen day (10 newly: Berlin's accident insurance page, Louisiana's two food pages, Germany's Schengen visit
+  page, Taiwan's six visa pages; 11 read again: Berlin's three, last seen 2026-12-03 to 12-10, Florida's FDACS pages,
+  Germany's EORI page, Louisiana's pesticide page, New Zealand's adviser page), one behind a not-found page (Texas's
+  stormwater page, still); none lost, none set back. The re-read first called Poland's KRS sentence gone and
+  Louisiana's two pages moved: Biznes.gov.pl was serving its maintenance page with a 200, and ldh.la.gov a 404 at
+  every address, its home page too. Fixed in `scripts/eval/proof-read.py` (a stand-in page in the site's own
+  language; a 404 is a moved page only while the site's home page answers), with three properties;
+  docs/LESSONS.md, 2026-12-11, "Poland's maintenance page". Nothing widened: the 04:48 run widened today.
+- 2026-12-11, the fixing task (08:48 UTC): CI on main was red at the start (80a5386ec, `test:count-on`, "375 zh: the
+  seam is on the name's baseline: 350.203125 vs 348") and had been for six pushes; this run traced it to the same
+  cause the 04:48 run's session was already fixing (the Customers hero measured before the Chinese serif's slices
+  arrived on a device with no Chinese font) and dropped its own copy of the fix when d90146645 landed first. CI on
+  d90146645 is green and both deploys ran, so the six held commits are live. "Nightly flow walk failing" is still open
+  from the walk of 00:41 UTC on 8303a51fe (fixed at 80a5386ec); GitHub's next walk closes it. No watch issue open; the
+  sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met). 2 of 12 schedules late: the
+  watch 8.8 h, the log export 8.9 h (the watch's two checks ran here). Every suite passed on main: sectors, agent
+  (3,616), lessons (693 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, leads, 872
+  deno tests, the type check. The proof re-read: 2,506 sources, 2,368 found with curl today, 46 by WebFetch and 12 in
+  a browser on their listed days, 80 not readable today and carried on their last-seen day (14 newly: Florida's
+  FDACS pages, Poland's five, Germany's EORI page, Louisiana's pesticide page, Wyoming's workforce page, New
+  Zealand's adviser page; 7 read again: Berlin's accident insurance page, last seen 2026-12-03, Oregon's two,
+  Zapopan's two, Vermont's two), one behind a not-found page (Texas's stormwater page, still); none lost, none set
+  back. Nothing widened: the 04:48 run widened today.
 - 2026-12-11, the fixing task, after its push (08:50 UTC): CI failed on 80a5386ec at `test:count-on`, "375 zh: the seam
   is on the name's baseline: 350.203125 vs 348", as it had on every run that reached that step since 05:13 UTC (five
   other pushes; the deploys held). Cause: since the Chinese fonts were split in two (afb5edf62) the Customers hero

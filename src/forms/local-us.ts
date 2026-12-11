@@ -964,6 +964,14 @@ export const LOCAL_US: OfficialForm[] = [
     fee: null, feeNote: NO_FEE, checked: "page", fields: [],
   },
   {
+    // IDPH's food handler page and its FAQ (the Food Handling Regulation Enforcement Act, 410 ILCS 625), read 2026-12-11
+    id: "il-food-handler", form: "ANSI-accredited food handler training (each food employee)", title: B("Food handler training for staff", "员工食品从业人员培训"),
+    agency: B("Illinois Department of Public Health", "伊利诺伊州公共卫生局"), level: "state", where: "IL", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food handler (anyone working with unpackaged food, food equipment or food-contact surfaces) takes ANSI-accredited food handler training, generally within 30 days of hire. Certified food protection managers and unpaid volunteers are exempt. The state issues no card: keep each person's training record for the health inspector.", "凡接触未包装食品、食品设备或食品接触面的员工，一般须在入职 30 天内完成 ANSI 认证的食品从业人员培训。持有食品保护经理证书者和无偿志愿者可免。州政府不发证：请保存每人的培训记录，供卫生检查员查阅。"),
+    url: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html", info: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training/food-handler-faq.html",
+    fee: null, feeNote: B("Set by each accredited course; the employer isn't required to pay for it.", "由各认证课程定价；雇主无须承担费用。"), renews: B("ANSI certificates are good for 3 years.", "ANSI 证书有效期 3 年。"), checked: "page", fields: [],
+  },
+  {
     id: "chi-sanitation", form: "City of Chicago Food Service Sanitation Certificate", title: B("Chicago food service sanitation certificate", "芝加哥食品服务卫生证书"),
     agency: B("Chicago Department of Public Health, Food Protection Program", "芝加哥公共卫生局食品保护项目"), level: "city", where: "CHI", segments: [R, T], needs: { food: true }, method: "pdf_mail", order: 40,
     how: B("A person in charge holding this Public Health certificate must be on site whenever food that needs temperature control is prepared, held or served. Pass an approved course, or apply for reciprocity with a valid ANSI-accredited food protection manager certificate. A place selling only prepackaged food doesn't need one.", "制作、存放或供应需温度控制的食品时，现场须有一名持此公共卫生局证书的负责人。须通过认可课程，或凭有效的 ANSI 认证食品保护经理证书申请互认。仅销售预包装食品的场所无需此证。"),

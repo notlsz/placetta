@@ -42,6 +42,7 @@ export const OWNER_KIND: Record<string, OwnerKind> = {
   "tx-food-manager": "exam", "tx-food-handler": "exam", "fl-food-manager": "exam", "chi-sanitation": "exam", "ga-food-manager": "exam",
   "mn-cfpm": "exam", "oh-pic": "exam", "ca-food-manager": "exam", "nyc-fpc": "exam", "ma-food-manager": "exam", "ma-allergen": "exam",
   "va-food-manager": "exam", "wa-food-worker": "exam", "snhd-food-handler": "exam", "ca-food-handler": "exam", "snhd-cfsm": "exam",
+  "il-food-handler": "exam",
   "phl-food-safety": "id", "dc-food-manager": "id", "moco-cfsm": "id",
   "bos-cert": "notary",
   "ca-abc-217": "office", "ca-abc-258": "office", "ca-abc-247": "office", "ca-abc-243": "office", "ca-abc-256": "office", "ca-abc-244": "office",
@@ -476,6 +477,14 @@ export const DEST: Record<string, Dest> = {
     },
     signature: "none", payment: "in_person",
     checked: "2026-10-18", source: "https://www.dshs.texas.gov/retail-food-establishments/licensing-food-handler-training-programs",
+  },
+  "il-food-handler": {
+    owner: {
+      why: "Each food handler takes ANSI-accredited training themselves, and \"The state does not issue food handler certifications.\"",
+      url: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training/food-handler-faq.html",
+    },
+    signature: "none", payment: "in_person",
+    checked: "2026-12-11", source: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training/food-handler-faq.html",
   },
   "ca-edd-de1": {
     // Existing portal, plus the paper DE 1: "Mail your completed form to: Employment Development Department, Account

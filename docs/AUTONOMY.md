@@ -51,11 +51,15 @@ item in a row on one axis, one focus per screen).
    alh-co (its form's link is dead), ftl-plan-review, ftl-construction, ftl-food-license, qcy-food-permit, md-trader,
    gw-plan-review, gw-food-permit (in person) and dly-building (by email, with a card form). Measure: the team's share in
    npm run econ (21.9% on 2026-12-10, 24.2% before).
-2. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
-   CLOCKS), which is only California's food handler card and RBS. Add each place's own staff credential with a count of
-   days from hire, read on the agency's page that day and proved fail closed (Texas's TABC seller-server certificate,
-   New York City's food protection certificate holder, Illinois's BASSET and food handler training), so a restaurant
-   there gets its lists by itself too.
+2. Staff clocks beyond California, Texas and Illinois: the lists start themselves wherever the library has a clock
+   (src/staffClock.ts CLOCKS): California's food handler card and RBS, Texas's food handler certificate (2026-12-11) and
+   Illinois's food handler training (2026-12-11, il-food-handler). The library has no row yet for Texas's TABC
+   seller-server certificate (TABC's own page moved: /education/seller-server-training/ answered 404 on 2026-12-11; find
+   where it went, and read whether it is required before any clock) or Illinois's BASSET (ilga.gov's certificate chain
+   fails in the shell; read ILCC's own page instead): add each as a library row with its proof first, read on the
+   agency's page that day, then its clock. Then the next states by restaurants in the plans (Nevada's SNHD card has a
+   row; read whether SNHD counts days from hire). New York City's food protection certificate is one holder on site, not
+   a count from hire, so it gets no clock.
 3. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
    (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either.
@@ -151,6 +155,36 @@ item in a row on one axis, one focus per screen).
     it opens in an account (navAsk already knows the place).
 
 ## Log
+
+- 2026-12-11 17:00 UTC, autonomy builder: Illinois restaurants get their food handler list by themselves (item 2). The
+  library had no Illinois food handler row at all, so a Chicago restaurant's plan never named the training and no list
+  could start. Now it has one (il-food-handler, src/forms/local-us.ts), its proof read today with curl on IDPH's own
+  page: "Generally, employees should receive training within 30 days of hire and may be required to renew their
+  training every three years.", the FAQ's exemptions (certified food protection managers, unpaid volunteers) in its
+  words, an owner route of kind "exam" ("The state does not issue food handler certifications."), and a clock that reads
+  the 30 days from that same sentence. Reading the team of a food business in Illinois starts the list, puts each food
+  worker on it with their hire date, and Odelia reminds each one from 10 days before their day. Before and after: states
+  whose staff lists start themselves 2, now 3; a Chicago restaurant's lists started by themselves 0, now 1; Illinois
+  food plans that name the training 0, now every one (the sweep's 5634 plans claim it with a current quote). The gold
+  and strict Chicago cases now expect the row (test:accuracy 100%). Seven new tests, four fail without the change
+  (test:agent 3670 passed). Owner packets 27, now 28; the team's share unchanged (422 team only). No screen's layout
+  changed (the row's clock line is the one California's and Texas's rows show), so fit-check wasn't run. Item 1 was
+  passed over for the reason the 05:00 run gave. TABC's seller-server page answered 404 today, so Texas's alcohol row
+  waits (item 2 stays open). Score 9.1 against Lindy's and Gusto's onboarding reminders: one state more with its own
+  proof; the "Generally" in IDPH's sentence is kept in the row's words rather than read as a hard deadline.
+
+- 2026-12-11 13:00 UTC, autonomy builder: Texas restaurants get their food handler list by themselves (item 2). The
+  library already held Texas's rule with its proof (tx-food-handler, DSHS's FAQ quoting TFER §228.31: "all food
+  employees shall successfully complete an accredited food handler training course, within 30 days of employment.",
+  read again today with curl, found), but no clock, and the day count only read "days of hire" or "after the date of
+  hire", not "days of employment". Now it is a clock (src/staffClock.ts), so reading the team of a Texas food business
+  starts the list, puts each food worker on it with their hire date, and Odelia reminds each one from 10 days before
+  their day; the owner hears only of a late one. Before and after: places whose staff lists start themselves 1 state
+  (California), now 2; a Houston restaurant's lists started by themselves 0, now 1, with no list added and no due date
+  typed by the owner. Four new tests fail without the change (test:agent 3662 passed). No screen's layout changed (the
+  row's clock line is the one California's rows show), so fit-check wasn't run. Item 1 (forms with no route) was
+  passed over again, for the reason the 05:00 run gave. Score 9.0 against Lindy's and Gusto's onboarding reminders: one
+  state more, and Texas's alcohol and Illinois's rules still need library rows of their own first (item 2 stays open).
 
 - 2026-12-11 05:00 UTC, autonomy builder: every screen has a place Odelia can take someone to, in four ways of asking
   (item 2). Leads, Ideas, the Partners page and seven Settings sections (headquarters sharing, partner sharing, skills,

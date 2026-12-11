@@ -12208,3 +12208,90 @@ CI's own numbers.
 - A browser test that depends on fonts hides the machine's own, so it sees what a device without them sees. A test
   that passes here and fails on CI is read on CI's terms before anyone pushes on top of it: five pushes went onto a
   red main, each green on its own machine.
+## 2026-12-11: a server-only file reached the browser through a file both sides import
+
+**What happened.** The seller templates (`src/sellerTemplates.ts`) were first called from `src/instantLane.ts`. The
+app's build stopped: "Server-only code in the browser build", because the templates import the playbooks' filler
+(`src/filingPlaybooks/fill.ts`) and the instant lane is imported by the app (`src/App.tsx`) to draw its draft. Caught
+by `npm run test:crash` before anything was pushed; `test:agent` and `tsc -b` had both passed.
+
+**Why.** The import was added by looking at what the file calls, not at who imports the file. `instantLane.ts` reads
+like server code and runs on the server, and it also ships to the browser.
+
+**The fix.** The lane is called from `src/serverRun.ts`, which never ships, and `src/sellerTemplates.ts` is on the
+build's server-only list (`vite.config.ts` SERVER_ONLY, `docs/SECURITY.md`), so the templates can't ship by another
+road either.
+
+**The guard.** The build's own check (the `placetta-server-only` plugin), run by `npm run test:crash` and the deploy.
+
+**Rules.**
+- Before a file gains an import of Odelia's instructions, tools, playbooks or templates, list who imports that file
+  (`grep -rn "from \"./<name>\"" src`): if the app does, the call belongs in `src/serverRun.ts` or `src/live.ts`.
+- A new file that holds how Odelia does a job goes on SERVER_ONLY in the commit that adds it.
+- A change to `src/live.ts`, `src/serverRun.ts` or anything they import runs `npm run test:crash` as well as
+  `test:agent`: only the build sees what ships.
+
+## 2026-12-11: Settings > Español was counted before the page had asked for a word
+
+**What happened.** GitHub's check of dcbb48a92 (the seller templates) failed one line of `test:locale`, "Settings >
+Language > Español (España): the whole app follows", and the site and server deploys were skipped. The same commit had
+passed it twice on the push's own machine, and nothing in the commit touches the language picker.
+
+**Why.** This morning's guard waits 900 ms and then until the stand-in server is quiet. On a slow runner the page
+hadn't sent its first question 900 ms after the click, so "quiet" was true at once and the count came before any
+answer. The guard covered an answer in flight, not a question not yet asked.
+
+**The fix.** `asked()` in `scripts/locale-test.mjs`: after the click, wait until a question is on its way (at most
+8 s), then settle and count. The threshold is as it was.
+
+**Rule.** "Nothing in flight" is not "done" until something has been in flight: a wait for a change the page must
+ask a server for starts by waiting for the first request.
+
+## 2026-12-11: about.html in Arabic was counted before the page had asked for a word, and main went red a third time
+
+**What happened.** GitHub's check of 609b56118 (the commit that fixed Settings > Español, above) failed another line
+of `test:locale`: "about.html in ar: translated (0 of 68)", every sample in English. The deploys were skipped. The
+same line had failed on cdb6b3164 that morning and passed on the next push; the 375 pass of the same page, seconds
+later in the same run, read 63 of 63.
+
+**Why.** The morning's fix gave one place the right wait and left its twin as it was. The walk of the website's other
+pages waited 1,600 ms after the page opened and then until the stand-in server was quiet. A page in another language
+first fetches the catalog (1.7 MB), then asks the server for words; on a slow runner the catalog took longer than
+1,600 ms, nothing had been asked, "quiet" was true at once, and the page was counted in English. The page itself was
+right: it shows its English until the words arrive, then the words. Held back by hand, the catalog 2,500 ms late gives
+the old wait CI's own line, "0 of 68".
+
+**The fix.** `scripts/locale-test.mjs`: the walk of the other pages and the app's first screen now use `asked()` (wait
+for the first question, at most 8 s, then settle). A new pass opens about.html in Arabic with the catalog held 2.5 s
+("about.html in ar, its catalog 2500 ms late: translated"): it fails on the old wait with "0 of 68" and passes on the
+new one.
+
+**Rule.** When a wait is found wrong in one place, search the file for every other place that waits the same way and
+fix them in the same commit: a flaky check fixed line by line costs a red main per line. And a timing fix is proven by
+making the machine slow on purpose (hold the file back), not by a pass on a fast one.
+
+## 2026-12-11: Poland's maintenance page was read as "the sentence is gone", and Louisiana's whole site as two moved pages
+
+**What happened.** The 12:48 UTC re-read of the licence library's sources (2,506 sentences) came back with one
+sentence lost and two pages "moved". Poland's company registration row (`pl-biznes`, Biznes.gov.pl) had lost its KRS
+sentence, so its plan row would have stopped claiming the step. Louisiana's retail food and food warehouse pages
+(`la-ldh-retail`, `la-ldh-warehouse`) answered HTTP 404 and were listed to be found at a new address. None of the
+three had changed. Biznes.gov.pl was answering every address with 200 and its maintenance page ("Prace serwisowe:
+Strona Biznes.gov.pl jest czasowo niedostępna"), and ldh.la.gov was answering every address, its home page included,
+with "HTTP Error 404. The requested resource is not found." Caught before the commit: the lost sentence by reading
+the page the reader had fetched, the two pages by the "moved pages" property.
+
+**Why.** The reader knew a site's stand-in page by English and French words only (2026-12-09, French customs'
+"Portail de secours"), and the Polish page was 1,830 characters, over the 1,500 that count as empty. And it judged a
+404 by the page alone: it never asked whether the site was answering at all.
+
+**The fix.** `scripts/eval/proof-read.py`: `WALL` knows a maintenance page in Polish, German, Spanish, Portuguese,
+Italian, French, Dutch, Japanese, Chinese, Korean and Turkish, on a short page only; `whole_site()` asks the site's
+home page when a page answers 404 or 410, and when that isn't answering either the sentence is carried as "the whole
+site answered HTTP 404, its home page too," which is not a moved page. A page gone from a site whose home page
+answers is still moved (Texas's stormwater page is). The three entries are recorded as the fixed reader writes them:
+carried on the day they were last seen, 2026-12-11.
+
+**Rule.** Before a re-read's "lost" or "moved" is believed, look at what the site answered: a stand-in says it in the
+site's own language, and a 404 from a site whose home page is a 404 says nothing about the page. A rule learned from
+one site's stand-in (French) is written for every language the library reads, not only the one that failed.
