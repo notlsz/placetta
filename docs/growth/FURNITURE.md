@@ -66,4 +66,5 @@ bodies, and customs brokers who handle furniture entries. None is a partner yet.
   injury records and wood dust rules in a plant's plan.
 - 2026-12-09, round 3: air and stormwater permits for plants in Virginia, Pennsylvania, Ohio and Michigan, each quoted
   from the state's own page (`va-air-permit`, `va-isw`, `pa-plan-approval`, `pa-pag03`, `oh-ptio`, `oh-isw`, `mi-pti`,
-  `mi-isw`); the Blankspace case study, the founder's own company, disclosed as such.
+  `mi-isw`); the Blankspace case study. 2026-12-12: the founder says Blankspace is not his company; the customers card no longer
+  calls it his own, and nothing on the site may say it is.
