@@ -295,6 +295,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-12, the fixing task (16:48 UTC): nothing stopped. "Nightly flow walk failing" is still open from the walk
+  of 01:18 UTC (the picker, fixed at 5941a2449); GitHub has started no walk since (its next is due about 00:50 UTC)
+  and that one closes it. Not re-walked in a browser this run: nothing a flow is built from changed since the 12:48
+  re-walk passed. No watch issue open; the sweep and its coverage check held before and after the merge (483 places,
+  11 kinds, 5,313 plans, baseline met). CI was green on main at the start (db6c3ea3c). 3 of 13 schedules late: the
+  heartbeat 14.2 h, the watch 7.9 h, the log export 7.9 h; the watch's two checks ran here. The re-read: 2,511
+  sources, 2,386 found with curl today (Utah's food handler row among them, read by the session that added it), 46
+  by WebFetch and 12 in a browser on their listed days, 67 not readable today and carried on their last-seen day
+  (German, Swiss, Portuguese, Mexican and Saudi sites again), one behind a not-found page (Texas's stormwater page,
+  still); none lost, none set back. Every suite passed on the merged tree: sectors, agent (3,770), lessons (702
+  properties), home, smart, edges, invariants, jurisdictions, registry (1,469 entries), accuracy, crash, bot, 872
+  deno tests, the type check, the build, the leak check; the guides and the filing coverage changed nothing. One
+  commit from another session (Utah's food handler permit, fbede52) landed during the run and was merged under the
+  readings, the proof log entry by entry. Nothing widened: the 00:48 run widened today. Only the day's readings are
+  committed.
 - 2026-12-12, the fixing task (12:48 UTC): nothing stopped. "Nightly flow walk failing" is still open from the walk
   of 01:18 UTC (the picker, fixed at 5941a2449); GitHub has started no walk since, and its next one closes it.
   Re-walked here on Chromium 141, the one CI walks on: the QA sample, 0 findings over 17 flows and 1,622 screens, and
