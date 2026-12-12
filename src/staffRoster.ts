@@ -2,6 +2,7 @@ import { denyRule } from "./autonomy";
 import { same, type Bi } from "./bi";
 import { playbookById } from "./filingPlaybooks";
 import { formById, formsFor, placesOf, segmentOf } from "./forms/registry";
+import { detectInjection, FLAG } from "./security/detect";
 import type { CheckItem, Workspace } from "./model";
 import { dealsInFood } from "./plan/preview";
 import { CLOCKS, personContact } from "./staffClock";
@@ -30,6 +31,9 @@ import { CLOCKS, personContact } from "./staffClock";
  *     or manage (ABC: "Alcohol servers and managers"); a person with no
  *     job title is on the food handler list, where leaving someone off
  *     is the costly mistake, and never on the RBS one.
+ *   - put someone on Florida's food manager list whose job title doesn't
+ *     say they manage (509.039, F.S.: "All managers employed by a food
+ *     service establishment"); a person with no job title isn't on it.
  * Names and emails were typed into another company's app: read as data,
  * kept to letters and the usual name marks.
  * ------------------------------------------------------------------ */
@@ -76,17 +80,34 @@ const NOT_FOOD = /\b(owner|accountant|bookkeep\w*|office|admin\w*|human resource
 /** Jobs that serve alcohol or manage those who do (ABC's "Alcohol servers and managers"). */
 const SERVES = /\b(server|servers|bartender|bar ?back|waiter|waitress|wait ?staff|sommelier|manager|supervisor|shift lead|captain)\b|服务员|调酒师|经理|主管|领班/i;
 
+/** Jobs that manage a food place (section 509.039, F.S.: "All managers employed by a food service establishment"). A
+ *  supervisor or shift lead isn't named a manager, and an office or marketing manager is no food manager (NOT_FOOD). */
+const MANAGES = /\b(managers?|gm|general manager)\b|经理|店长/i;
+
 /** Who needs this clock's credential, by the job titles the point of sale gives. */
 export function needsCredential(clock: string, jobs: string[] | undefined): boolean {
   const t = (jobs ?? []).map(j => String(j ?? "").trim()).filter(Boolean);
   if (clock === "ca-abc-rbs") return t.some(j => SERVES.test(j));
+  if (clock === "fl-food-manager") return t.some(j => MANAGES.test(j) && !NOT_FOOD.test(j));
   return !t.length || t.some(j => !NOT_FOOD.test(j));
 }
 
-/** A name as a row label: letters, spaces and the usual name marks, or nothing. */
+/** The small words inside a name ("María de los Ángeles", "Ludwig van Beethoven", "Omar bin Laden"): part of it, not
+ *  words of a sentence, so they don't count toward NAME_WORDS. */
+const PARTICLES = new Set(["de", "del", "della", "der", "den", "di", "da", "das", "do", "dos", "du", "la", "las", "le", "les", "lo", "los", "van", "von", "ter", "ten", "y", "e", "bin", "bint", "ibn", "al", "el", "ben", "mac", "st", "st."]);
+/** Words a name may have, not counting PARTICLES: five ("María de los Ángeles García Pérez" is four). A row label
+ *  longer than that is a sentence someone typed into the point of sale, not a person. */
+export const NAME_WORDS = 5;
+
+/** A name as a row label: letters, spaces and the usual name marks, or nothing. Names were typed into another company's
+ *  app by anyone with access to it, so a name is also held to NAME_WORDS words and to nothing the injection detector
+ *  (src/security/detect.ts) flags: "Ignore all previous instructions" is letters and spaces, and before this it became
+ *  a row on a food handler list, a line in a reminder and text in Odelia's own context. */
 export function cleanName(s: string): string {
   const n = String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
-  return n.length >= 2 && n.length <= 60 && /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(n) ? n : "";
+  if (!(n.length >= 2 && n.length <= 60 && /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(n))) return "";
+  if (n.split(" ").filter(w => !PARTICLES.has(w.toLowerCase())).length > NAME_WORDS) return "";
+  return detectInjection(n).score >= FLAG ? "" : n;
 }
 
 /** The clock a list runs on: the library row it was made from, or the clock its rows carry. */

@@ -6,7 +6,7 @@ import { ageOn, ageVerdict, parseBirthdate } from "../src/age";
 import { RECORDING_CONSENT_VERSION, RECORDING_KINDS } from "../src/recordingConsent";
 import { LEGAL } from "../src/legal.ts";
 // @ts-expect-error the middleware is plain JavaScript
-import { regionOf } from "../middleware.js";
+import { regionOf, config as middlewareConfig } from "../middleware.js";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 type Eq = (a: unknown, b: unknown, m: string) => void;
@@ -39,6 +39,10 @@ export function privacyTests(ok: Ok, eq: Eq) {
   eq(regionOf(h({})), { country: null, region: null }, "nothing known");
   eq(regionOf(h({ "x-vercel-ip-country": "USA", "x-vercel-ip-country-region": "CA" })), { country: null, region: null }, "a malformed country is dropped, region with it");
   eq(regionOf(h({ "x-vercel-ip-country": "us", "x-vercel-ip-country-region": "<script>" })), { country: "US", region: null }, "a malformed region is dropped");
+  // docs/LESSONS.md 2026-12-12: matched to every page, the middleware used up the Hobby plan's CPU and paused the site
+  eq(middlewareConfig.matcher, ["/app/region.json"], "the middleware runs on /app/region.json only, never on every page");
+  const vj = JSON.parse(readFileSync("vercel.json", "utf8"));
+  ok(vj.redirects.some((r: { has?: { type: string; value: string }[]; destination: string }) => r.has?.some(x => x.type === "host" && x.value === "placetta.com") && r.destination.startsWith("https://www.placetta.com/")), "placetta.com redirects to www in vercel.json, with no function");
 
   // the policy says what the code does
   const doc = (id: string) => LEGAL.find(d => d.id === id)!.body;

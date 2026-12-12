@@ -152,7 +152,7 @@ export const PLAIN: Record<string, Bi> = {
 
   /* Washington, Seattle and King County */
   "wa-bls": B("Washington's one application for the state license and taxes. It also sets you up as an employer.", "华盛顿州的统一申请，办理州执照和税务登记，同时完成雇主登记。"),
-  "wa-food-worker": B("A short food safety test every food worker in Washington passes. $10 a card.", "华盛顿州每位食品从业人员都要通过的食品安全短测，每张卡 10 美元。"),
+  "wa-food-worker": B("A short food safety test every food worker in Washington passes within 14 days of starting. $10 a card.", "华盛顿州每位食品从业人员入职 14 天内都要通过的食品安全短测，每张卡 10 美元。"),
   "sea-business-license": B("Seattle's business license, online once you have the state's UBI number. $73 in the first year.", "西雅图的营业执照，取得州 UBI 号码后在线办理，首年 73 美元。"),
   "kc-plan-review": B("The county health department reviews your kitchen plans before you build. It can take 8 to 10 weeks right now.", "县卫生部门在施工前审查厨房图纸，目前可能需要 8 至 10 周。"),
   "sea-food": B("The permit that lets a food place open in Seattle and King County, after the plan review and the opening inspection.", "西雅图和金县餐饮场所开业必须的许可证，图纸审查和开业检查通过后发放。"),
@@ -242,6 +242,7 @@ export const PLAIN: Record<string, Bi> = {
   /* Oregon, Portland and Multnomah County */
   "or-payroll": B("Registers you as an employer with Oregon before the first paycheck. Oregon has no sales tax.", "首次发薪前向俄勒冈州登记为雇主。俄勒冈州没有销售税。"),
   "pdx-tax": B("Portland's business tax account, which also covers the county and Metro business taxes.", "波特兰的营业税账户，同时涵盖县和大都会区的营业税。"),
+  "or-food-handler": B("A food safety card every food service worker in Oregon gets within 30 days of starting. $10, good for 3 years.", "俄勒冈州每位餐饮服务员工在开始工作后 30 天内取得的食品安全卡。10 美元，有效期 3 年。"),
   "mult-plan-review": B("The county reviews your restaurant plans before you build, answering within 15 business days.", "县政府在施工前审查餐厅图纸，15 个工作日内答复。"),
   "mult-food-license": B("The license that lets a restaurant open in Portland, after the pre-opening inspection.", "波特兰餐厅开业必须的执照，开业前检查通过后发放。"),
 

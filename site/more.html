@@ -23,14 +23,18 @@
 <meta name="twitter:image" content="https://www.placetta.com/media/og-home.png">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","alternateName":"快哉","legalName":"Placetta Inc.","url":"https://www.placetta.com/","logo":{"@type":"ImageObject","url":"https://www.placetta.com/icon-512.png","width":512,"height":512},"image":"https://www.placetta.com/icon-512.png","description":"Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current.","email":"support@placetta.com","foundingDate":"2016","address":[{"@type":"PostalAddress","streetAddress":"1881 Page Mill Rd","addressLocality":"Palo Alto","addressRegion":"CA","postalCode":"94304","addressCountry":"US"},{"@type":"PostalAddress","streetAddress":"9 W 57th St, Fl 48","addressLocality":"New York","addressRegion":"NY","postalCode":"10019","addressCountry":"US"}],"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"support@placetta.com","availableLanguage":["English","Chinese"]}],"knowsLanguage":["en","zh-CN"],"sameAs":["https://www.producthunt.com/products/placetta","https://www.g2.com/products/placetta/reviews"]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.placetta.com/more.html#page","url":"https://www.placetta.com/more.html","name":"More about Placetta: case studies, coverage and plans","description":"Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/#website"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"about":{"@id":"https://www.placetta.com/#organization"},"datePublished":"2026-10-29","dateModified":"2026-12-11"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.placetta.com/more.html#page","url":"https://www.placetta.com/more.html","name":"More about Placetta: case studies, coverage and plans","description":"Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/#website"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"about":{"@id":"https://www.placetta.com/#organization"},"datePublished":"2026-10-29","dateModified":"2026-12-12"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Placetta","item":"https://www.placetta.com/"},{"@type":"ListItem","position":2,"name":"More about Placetta","item":"https://www.placetta.com/more.html"}]}</script>
 <!-- /seo:head -->
+<!-- nothing is drawn until the first screen has been read: a slow phone otherwise draws the page half-read, and the
+     hero's parts move as the rest arrives (docs/LESSONS.md, 2026-12-11). The page draws once #showEnd, the line after the
+     first screen, is reached; a browser that doesn't know rel="expect" draws as before. -->
+<link rel="expect" href="#showEnd" blocking="render">
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=58f25917ff">
+<link rel="stylesheet" href="/landing.css?v=c4e4c30999">
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -262,7 +266,7 @@ body .edge + .vdemo{margin-top:56px!important}
         <span class="show-n" aria-live="polite"><span id="showN">1</span> / 13</span>
       </div>
     </div>
-    <p class="vis-ill" data-i18n="vis.ill">Illustrative scenes. The permits are the real ones each project needs.</p>
+    <p class="vis-ill" id="showEnd" data-i18n="vis.ill">Illustrative scenes. The permits are the real ones each project needs.</p>
     <p class="vis-src"><a href="https://www.bea.gov/news/2026/new-foreign-direct-investment-united-states-2025" target="_blank" rel="noopener" data-i18n="vis.src">Source: U.S. Bureau of Economic Analysis, 2025.</a></p>
   </div>
 </section>
@@ -919,5 +923,6 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<script defer src="/landing.js?v=4294bf4e8b"></script>
-<script defer src="/crew.js?v=0c8230288f"></script>
+<link rel="preload" as="script" href="/landing.js?v=0becfc7583" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/crew.js?v=0c8230288f" fetchpriority="low" data-late>
+<script defer src="/late.js"></script>

@@ -5,6 +5,7 @@
    npm run test:agent */
 import { instantLane } from "../src/instantLane";
 import { SELLER_TEMPLATES, fillTemplate, templateById, templateCost, templateLane } from "../src/sellerTemplates";
+import { openingAsk, openingTurn, type ScriptCall } from "../src/openingScript";
 import { pairServerTools } from "../src/serverTools";
 import { entityNeed, homeStateOf } from "../src/entityHome";
 import { answerFits, prefillFromProfile } from "../src/filingPlaybooks/fill";
@@ -4966,6 +4967,80 @@ console.log("\n# The instant lane: the library's own answer, with no model call 
   // and it is fast: the whole lane in a few milliseconds, against 9.4 s to first words in production (Nov 2026)
   const t0 = performance.now(); for (let k = 0; k < 50; k++) instantLane("Do I need a seller's permit in California?"); const each = (performance.now() - t0) / 50;
   ok(each < 20, `one answer takes ${each.toFixed(2)} ms`);
+}
+
+/* The opening script (src/openingScript.ts; the founder, 2026-12-12: "10,000x more accurate, faster, low latency"):
+   Placetta's main job, written in code and run through the same tools as a model's, with no model call. The request
+   must be that job and nothing else; the script hands the run to the model the moment a tool answers anything it
+   doesn't expect. */
+console.log("\n# The opening script: the main job with no model call, and the model's the moment it isn't that job");
+{
+  const D = "2026-12-12";
+  const EN = "We're opening a milk tea shop at 136-20 Roosevelt Ave, Flushing, NY 11354, planned opening 2027-04-01. Add the store, map every license and permit it needs, prepare each one and add the key deadlines.";
+  const ZH = "我们要在法拉盛开一家奶茶店，地址是 136-20 Roosevelt Ave, Flushing, NY 11354，计划 2027 年 4 月 1 日开业。请添加门店，梳理所需的全部执照和许可，逐项准备申请，并添加关键截止日期。";
+  const a = openingAsk(EN, D)!, z = openingAsk(ZH, D)!;
+  eq([a?.biz, a?.street, a?.city, a?.state, a?.zip, a?.opening, a?.dates, a?.lang], ["milk tea shop", "136-20 Roosevelt Ave", "Flushing", "NY", "11354", "2027-04-01", true, "en"], "the job is read: the business, the street, the city, the state, the opening day");
+  eq([z?.biz, z?.cityZh, z?.city, z?.state, z?.opening, z?.dates, z?.lang], ["奶茶店", "法拉盛", "Flushing", "NY", "2027-04-01", true, "zh"], "... and in Chinese");
+  const yes = ["I'm opening a coffee shop at 668 N 44th St, Phoenix, AZ 85008. Add the store, map all the permits and prepare each one.",
+    "We are opening a bakery that bakes on site at 100 N First St, San Jose, CA 95113, opening on April 1, 2027. Please add the store, map every license it needs, prepare them all, add the dates.",
+    "Opening a ramen restaurant at 4250 Barranca Pkwy, Irvine, CA 92604. Add the store, map every license and permit it needs, then prepare each one.",
+    "We plan to open a dessert cafe at 1000 Brickell Ave, Miami, FL 33131, target opening date 1 May 2027. Add the store and prepare each one.",
+    "We're opening a dumpling restaurant at 2133 S China Pl, Chicago, IL 60616, planned opening 2027-04-01. Add the store, map every permit, prepare each one, set the deadlines and put whatever's complete up for my approval.",
+    "我们要在休斯顿开一家火锅店，地址是 9889 Bellaire Blvd, Houston, TX 77036，计划 2027 年 5 月 1 日开业。添加门店，梳理所有许可，逐项准备，设定截止日期，完整的提交审批。"];
+  ok(yes.every(q => !!openingAsk(q, D)) && openingAsk(yes[1], D)!.opening === "2027-04-01" && openingAsk(yes[3], D)!.opening === "2027-05-01" && openingAsk(yes[0], D)!.dates === false, `${yes.length} other ways of asking for the same job are read, with their dates`, yes.filter(q => !openingAsk(q, D)));
+  // everything else is the model's: a question, a condition, a second thing, a place the script can't place, an instruction it doesn't carry out
+  const no = [EN.replace("deadlines.", "deadlines?"), EN + " What will it cost?", EN.replace("Add the store", "If the lease is signed, add the store"), EN.replace("prepare each one", "don't prepare anything yet"),
+    EN.replace("milk tea shop", "restaurant and bar"), EN.replace("milk tea shop", "cafe with a patio"), EN.replace(", NY 11354", ""), EN.replace("NY 11354", "ZZ 11354"), EN.replace("2027-04-01", "2026-01-01"), EN.replace("2027-04-01", "February 30, 2027"),
+    EN.replace("add the key deadlines", "email my landlord"), EN.replace("Add the store, ", "").replace("prepare each one and ", ""), "We're opening a milk tea shop at 136-20 Roosevelt Ave, Flushing, NY 11354.", EN + " Also one at 100 N First St, San Jose, CA 95113.",
+    "We're opening a shop at 10 Downing St, London, UK. Add the store and prepare each one.", "What do I need to open a milk tea shop at 136-20 Roosevelt Ave, Flushing, NY 11354", EN.replace(". Add", ".\nAdd"), EN + " " + "Thanks. ".repeat(40),
+    ZH.replace("添加关键截止日期。", "添加关键截止日期？"), ZH.replace("逐项准备申请", "先不要准备申请"), ZH.replace("请添加门店，", "如果租约签了，请添加门店，"), "Add the store, map every license and permit it needs, prepare each one and add the key deadlines.", ""];
+  ok(no.every(q => openingAsk(q, D) === null), `${no.length} requests that are not exactly that job are left to the model`, no.filter(q => openingAsk(q, D) !== null));
+
+  // each turn is a function of the calls so far
+  const res = (name: string, input: Record<string, unknown>, out: Record<string, unknown>, error = false) => ({ name, input, out, error });
+  const forms = (n: number, over: Record<string, unknown> = {}) => Array.from({ length: n }, (_, k) => ({ official_form_id: `f${k}`, title: `Application for a very long official title of form number ${k} of the agency`, claim: true, ...over }));
+  const t1 = openingTurn(a, [])!;
+  eq(t1.content.map(b => b.type === "tool_use" ? [b.name, b.input] : 0), [["add_store", { name: "Flushing", address: "136-20 Roosevelt Ave, Flushing, NY 11354", city: "Flushing", state: "NY", planned_open: "2027-04-01" }], ["find_official_forms", { business: "milk tea shop", place: "Flushing, NY" }]], "first, the store and what the library says it needs, side by side");
+  const first = (f: Record<string, unknown>[], extra: Record<string, unknown> = {}) => [res("add_store", {}, { store_id: "s1" }), res("find_official_forms", {}, { country: "US", forms: f, ...extra })];
+  const t2 = openingTurn(a, first(forms(3)))!;
+  eq(t2.content.map(b => b.type === "tool_use" ? [b.name, b.input] : 0), [0, 1, 2].map(k => ["prepare_application", { official_form_id: `f${k}`, store_id: "s1" }]), "then every form, prepared for that store");
+  const handed: [string, ScriptCall[]][] = [
+    ["a tool error", [res("add_store", {}, {}, true)]], ["a store already at that address", [res("add_store", {}, { store_id: "s1", already_there: true }), res("find_official_forms", {}, { country: "US", forms: forms(2) })]],
+    ["a form no current quote claims", first([...forms(2), { official_form_id: "x", title: "X", claim: false }])], ["a local step the library abstains on", first(forms(2), { local_steps: [{ claim: false }] })],
+    ["a place outside the US", [res("add_store", {}, { store_id: "s1" }), res("find_official_forms", {}, { country: "GB", forms: forms(2) })]], ["no forms at all", first([])], ["a form already in the workspace", first(forms(2, { in_workspace: [{ application_id: "a" }] }))],
+    ["a form the owner turned down", first(forms(2, { owner_said_not_needed: [{}] }))], ["more forms than a script should take", first(forms(15))],
+    ["an application that was already there", [...first(forms(1)), res("prepare_application", { official_form_id: "f0" }, { application_id: "a0", already_in_workspace: true })]],
+    ["an approval the tool didn't put up", [...first(forms(1)), res("prepare_application", { official_form_id: "f0" }, { application_id: "a0", empty_fields: [], missing_documents: [] }), res("add_deadline", {}, { ok: true }), res("request_filing_approval", {}, { refused: "incomplete" })]],
+  ];
+  ok(handed.every(([, c]) => openingTurn(a, c) === null), `the model takes the run on ${handed.length} answers the script doesn't expect`, handed.filter(([, c]) => openingTurn(a, c) !== null).map(x => x[0]));
+  const prepared = [res("prepare_application", { official_form_id: "f0" }, { application_id: "a0", empty_fields: ["Seats"], missing_documents: [] }), res("prepare_application", { official_form_id: "f1" }, { application_id: "a1", empty_fields: [], missing_documents: [] }),
+    res("prepare_application", { official_form_id: "f2" }, { application_id: "a2", empty_fields: [], missing_documents: [], not_a_filing: "Workers' compensation is insurance" })];
+  const t3 = openingTurn(a, [...first(forms(3)), ...prepared])!;
+  eq(t3.content.map(b => b.type === "tool_use" ? [b.name, b.input.application_id ?? b.input.date] : 0), [["add_deadline", "2027-04-01"], ["request_filing_approval", "a1"]], "then the opening day, and only what is complete and is a filing goes up for approval");
+  const t4 = openingTurn(a, [...first(forms(3)), ...prepared, res("add_deadline", {}, { ok: true }), res("request_filing_approval", {}, { approval_id: "ap1" })])!;
+  const said = t4.content[0].type === "text" ? t4.content[0].text : "";
+  ok(t4.stop_reason === "end_turn" && /prepared 2 applications/.test(said) && /1 is complete and waiting for your approval/.test(said) && /1 still needs/.test(said) && /1 more item is not a filing/.test(said) && /2027-04-01, is in Dates/.test(said) && /Nothing is filed until you approve\.$/.test(said), "the reply counts what was prepared, what waits for a yes, what is left and what is not a filing", said);
+  const long = openingTurn(a, [...first(forms(14)), ...forms(14).map((f, k) => res("prepare_application", { official_form_id: f.official_form_id }, { application_id: `a${k}`, empty_fields: ["x"], missing_documents: [] })), res("add_deadline", {}, { ok: true })])!;
+  const longSaid = long.content[0].type === "text" ? long.content[0].text : "", wordsOf = (t: string) => t.trim().split(/\s+/).length;
+  ok(wordsOf(longSaid) <= 90 && Math.max(...longSaid.split(/(?<=[.!])\s+/).map(wordsOf)) <= 35 && !/[?—*]/.test(longSaid), `14 forms with long names still make a short reply (${wordsOf(longSaid)} words, no sentence over 35)`, longSaid);
+  const zhSaid = (() => { const t = openingTurn(z, [...first(forms(2)), ...prepared.slice(0, 2), res("add_deadline", {}, { ok: true }), res("request_filing_approval", {}, { approval_id: "ap1" })])!; return t.content[0].type === "text" ? t.content[0].text : ""; })();
+  ok(/已添加法拉盛门店/.test(zhSaid) && /1 项已填完整，正等您批准/.test(zhSaid) && /未经您批准不会提交。$/.test(zhSaid) && !/[A-Za-z]{4,}(?! for| of)/.test(zhSaid.replace(/Application for a very long official title of form number \d of the agency/g, "")), "... and in Chinese, with the city as the person wrote it", zhSaid);
+
+  // a whole run: the store, its applications on official forms and the opening day, with no model call
+  const whole = await agent({ prompt: EN, instant: true, ws: workspace({ stores: [], apps: [], deadlines: [] }), script: [] });
+  const made = whole.w.apps.filter(x => x.official), store = (whole.w.stores ?? [])[0];
+  ok(whole.bodies.length === 0 && "reply" in whole && !!store && /Roosevelt/.test(store.address) && made.length >= 4 && made.every(x => x.status !== "filing" && x.status !== "review" || !x.filed) && whole.w.deadlines.some(d => d.date === "2027-04-01")
+    && callNamed(whole, "prepare_application").length === made.length + whole.w.apps.filter(x => !x.official).length && whole.calls.every(c => c.ok) && whole.state.scripted! >= 3,
+    `a whole opening runs with no model call: the store, ${made.length} applications on official forms, the opening day in Dates, nothing filed`, { bodies: whole.bodies.length, apps: whole.w.apps.length, calls: whole.calls.map(c => `${c.name}:${c.ok}`) });
+  // ... and the same request again: the store is already there, so the script stops after its first calls and the model
+  // reads what they returned
+  const again = await agent({ prompt: EN, instant: true, ws: whole.w, script: [() => say("That store is already set up; its applications are in your workspace.")] });
+  const seen = JSON.stringify(again.bodies[0]?.messages ?? "");
+  ok(again.bodies.length === 1 && /already_there/.test(seen) && /find_official_forms/.test(seen) && again.state.script === undefined && (again.w.stores ?? []).length === 1 && again.w.apps.length === whole.w.apps.length,
+    "asked again, the script stops at the store that is already there and the model takes the run, with the script's calls and their answers in front of it", { bodies: again.bodies.length });
+  // with the lanes off (a test or an eval that measures the model), the model does the job as before
+  const off = await agent({ prompt: EN, ws: workspace({ stores: [], apps: [], deadlines: [] }), script: [() => say("Tell me more.")] });
+  ok(off.bodies.length === 1 && off.state.script === undefined, "with the lanes off the request goes to the model as before");
 }
 
 console.log("\n# Finding customers: the plan, the leads with their sources, a draft, the owner's yes, a sale");
