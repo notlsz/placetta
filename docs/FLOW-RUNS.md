@@ -295,6 +295,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-12, the fixing task (12:48 UTC): nothing stopped. "Nightly flow walk failing" is still open from the walk
+  of 01:18 UTC (the picker, fixed at 5941a2449); GitHub has started no walk since, and its next one closes it.
+  Re-walked here on Chromium 141, the one CI walks on: the QA sample, 0 findings over 17 flows and 1,622 screens, and
+  abroad, 38 of 38. No watch issue open; the sweep and its coverage check held before and after the merges (483
+  places, 11 kinds, 5,313 plans, baseline met). CI went red once on main while the run was under way (515345f38, the
+  language test's Spanish step, both deploys skipped); the session that pushed it fixed the test's wait at 093a72536,
+  where CI is green and both deploys ran. 3 of 13 schedules late: the heartbeat 10.2 h, the watch 3.9 h, the log
+  export 3.9 h; the watch's two checks ran here. The re-read: 2,509 sources, 2,379 found with curl today, 46 by
+  WebFetch and 12 in a browser on their listed days, 72 not readable today and carried on their last-seen day (the
+  proxy's tunnel closed again on German, Swiss, Italian, Mexican and Saudi sites), one behind a not-found page
+  (Texas's stormwater page, still); none lost, none set back. Every suite passed on the merged tree: sectors, agent,
+  lessons (702 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, crash, bot, 872 deno
+  tests, the type check, the build, the leak check; the guides and the filing coverage changed nothing. Four commits
+  from other sessions (the language test's wait, Maricopa County's food handler row and its market coverage) landed
+  during the run and were merged under it; the readings log was merged row by row, keeping Maricopa's own reading.
+  Nothing widened: the 00:48 run widened today. Only the day's readings are committed.
 - 2026-12-12, the fixing task (08:48 UTC): nothing stopped; the walk that failed last night passes on CI's own
   browser on today's main. "Nightly flow walk failing" is still open from the walk of 01:18 UTC (the picker, fixed at
   5941a2449); GitHub's next walk closes it. Re-walked here on Chromium 141, the one CI walks on: the QA sample, 0
