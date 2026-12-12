@@ -722,41 +722,92 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 addEventListener("load", fit);
 function go(i){ if (hero) hero.go(i); }
 function arm(){}
-function atTop(){ return (window.scrollY || 0) <= 2; }
 /* Scrolling at the very top of the page turns the hero's panels instead of moving the document (claude.com/customers):
    one push of the wheel or the trackpad is one panel (CountOn.gesture reads the stream of events as pushes); a push
    during a wipe or an arrival waits for the sentence to end; past the last panel the page scrolls on as usual, and up
-   at the top comes back. A swipe is one panel per touch, a key one per press. */
-var wg = null;
+   at the top comes back. A swipe is one panel per touch, a key one per press.
+
+   Never over a part of the hero the window hasn't shown (the founder, Dec 12: "allow the user to scroll to the middle
+   of it instead of being stuck"). The hero is never shorter than 540px, so in a short window (a laptop zoomed to 150%,
+   a phone on its side) its lower part starts below the fold, and a page that turned a panel on every push never moved
+   to show it: the name, "counts on Placetta" and the buttons could not be reached until the last panel let go. So a
+   push down is the page's until the hero's bottom edge is on screen, and turns a panel from there (held, below). The
+   page stops on that line by itself (a wheel doesn't stop on a pixel, and 90px past it the sentence's first lines
+   are off the top), and a push taken a little past it brings the page back to it. In a window the hero fits, that
+   line is the top of the page, as it always was. */
+function under(){ var b = $("band"); if (!b) return 0; return Math.max(0, Math.round(b.getBoundingClientRect().bottom + (window.scrollY || 0) - innerHeight)); }
+/* is a push this way the hero's? Up: at the top of the page. Down: where the hero's bottom edge has come on screen,
+   and for a little past it when the page had to scroll there (a wheel doesn't stop on a pixel), while the hero is
+   still most of the window. */
+function held(dir){
+  var y = window.scrollY || 0, u;
+  if (dir < 0) return y <= 2;
+  u = under();
+  return u <= 2 ? y <= 2 : y >= u - 2 && y <= u + .35 * innerHeight;
+}
+// the page goes to the line where the hero's bottom edge meets the window's
+function settle(smooth){ var u = under(); if (u > 2 && Math.abs((window.scrollY || 0) - u) > 2) scrollTo({top: u, behavior: smooth ? "smooth" : "instant"}); }
+var wg = null, wn = -1e9, wt = 0, wl = -1e9;
 addEventListener("wheel", function(e){
   if (!hero || RM || e.ctrlKey || e.defaultPrevented) return;
   var dy = e.deltaMode === 1 ? 16 * e.deltaY : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
   if (!dy || Math.abs(e.deltaX) > Math.abs(dy)) return;
-  if (!atTop()) { wg = null; return; }
-  var r = CountOn.gesture(wg, e.timeStamp, dy, e.deltaMode !== 0); wg = r.gesture;
-  if (r.flick) { if (hero.flick(r.flick) === "release") return; }
+  /* One notch of a mouse wheel is a push, whatever the zoom. A notch is 100px at 100% and 67px at 150%, under the 70px
+     a push is read at, so at 150% each notch was taken from the page and turned nothing: the hero sat on its first
+     panel and the page under it never moved (Dec 12, measured: five notches, five times nothing). A notch arrives
+     alone, a trackpad's swipe as a stream that starts small, so an event of 30px or more with none in the 180 ms before
+     it is read as a whole push. */
+  var lone = e.timeStamp - wl > 180 && Math.abs(dy) >= 30; wl = e.timeStamp;
+  if (!held(dy > 0 ? 1 : -1)) {
+    /* the page's own scroll. On the way down to that line with panels still to come, the push that would carry the
+       page past it stops on it: wt is where the page is heading (a mouse wheel's scroll is still gliding when the next
+       notch lands, so where it is now is not where it will stop) */
+    var y = window.scrollY || 0, u = dy > 0 && hero.can(1) ? under() : 0, recent = e.timeStamp - wn < 400, to = (recent && wt > y ? wt : y) + dy;
+    wg = null; wn = e.timeStamp;
+    if (u > 2 && y < u - 2 && to > u - 2) { e.preventDefault(); if (!(recent && wt === u)) settle(Math.abs(dy) >= 50); wt = u; }
+    else wt = to;
+    return;
+  }
+  // the scroll that brought the hero into place ends there: what is left of it (a trackpad's glide, the next notches of
+  // a wheel that was already turning, a quarter of a second apart) stops the page and turns nothing; a push after a
+  // pause turns the first panel
+  if (e.timeStamp - wn < 400) { wn = e.timeStamp; if (hero.can(dy > 0 ? 1 : -1)) e.preventDefault(); return; }
+  var r = CountOn.gesture(wg, e.timeStamp, dy, e.deltaMode !== 0 || lone); wg = r.gesture;
+  if (r.flick) { if (hero.flick(r.flick) === "release") return; if (r.flick > 0) settle(true); }
   else if (!hero.can(dy > 0 ? 1 : -1)) return;
   e.preventDefault();
 }, {passive: false});
 var tch = null;
-addEventListener("touchstart", function(e){ var p = e.touches[0]; tch = hero && !RM && atTop() && e.touches.length === 1 ? {x: p.clientX, y: p.clientY, done: false, native: false} : null; }, {passive: true});
+/* A finger, in the short window, above the line with panels still to come: it scrolls the page itself, as far as the
+   line and no further (from is where the page stood when it landed; a finger's own scroll can't be stopped under it,
+   and its glide would carry the page past the hero). The next swipe turns a panel. */
+addEventListener("touchstart", function(e){
+  var p = e.touches[0], y = window.scrollY || 0, u = hero && !RM && hero.can(1) ? under() : 0, above = u > 2 && y < u - 2;
+  tch = hero && !RM && e.touches.length === 1 && (above || held(1) || held(-1)) ? {x: p.clientX, y: p.clientY, done: false, native: false, from: above ? y : -1, to: u, pan: false} : null;
+}, {passive: true});
 addEventListener("touchmove", function(e){
   if (!tch || tch.native) return;
   if (e.touches.length !== 1) { tch.native = true; return; }
   var p = e.touches[0], dx = tch.x - p.clientX, dy = tch.y - p.clientY, dir = dy > 0 ? 1 : -1;
-  if (!tch.done && Math.abs(dy) > 4 && Math.abs(dy) >= Math.abs(dx) && !hero.can(dir)) { tch.native = true; return; }
+  if (tch.from >= 0 && (tch.pan || (Math.abs(dy) > 4 && Math.abs(dy) >= Math.abs(dx) && dir > 0))) {
+    tch.pan = true; if (e.cancelable) e.preventDefault();
+    scrollTo({top: Math.max(0, Math.min(tch.to, tch.from + dy)), behavior: "instant"});
+    return;
+  }
+  if (!tch.done && Math.abs(dy) > 4 && Math.abs(dy) >= Math.abs(dx) && (!held(dir) || !hero.can(dir))) { tch.native = true; return; }
   if (e.cancelable) e.preventDefault();
-  if (!tch.done && Math.abs(dy) >= 40 && Math.abs(dy) > Math.abs(dx)) { tch.done = true; hero.flick(dir); }
+  if (!tch.done && Math.abs(dy) >= 40 && Math.abs(dy) > Math.abs(dx)) { tch.done = true; hero.flick(dir); if (dir > 0) settle(true); }
 }, {passive: false});
 addEventListener("touchend", function(){ tch = null; }, {passive: true});
+addEventListener("touchcancel", function(){ tch = null; }, {passive: true});
 addEventListener("keydown", function(e){
-  if (!hero || RM || e.altKey || e.ctrlKey || e.metaKey || !atTop()) return;
+  if (!hero || RM || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.target && e.target.closest && e.target.closest("a,button,input,textarea,select,[contenteditable]") && e.key === " ") return;
   var dn = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey), up = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
   if (!dn && !up) return;
-  if (!hero.can(dn ? 1 : -1)) return;
+  if (!held(dn ? 1 : -1) || !hero.can(dn ? 1 : -1)) return;
   e.preventDefault();
-  if (!e.repeat) hero.flick(dn ? 1 : -1);
+  if (!e.repeat) { hero.flick(dn ? 1 : -1); if (dn) settle(true); }
 });
 function quoteCard(key, extra){
   var x = Q[key], i = L();

@@ -1,4 +1,5 @@
 {
+"abq-food-handler": {"s":"none","f":"none","p":"in_person","owner":true,"src":"https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf","chk":"2026-12-12"},
 "ak-business-license": {"s":"typed","f":"esign","p":"with_filing","site":"www.commerce.alaska.gov","src":"https://www.commerce.alaska.gov/web/Portals/5/pub/bus4181.pdf","chk":"2026-10-28"},
 "ak-esd-ui": {"s":"wet","f":"wet","p":"none","site":"my.alaska.gov","src":"https://www.labor.state.ak.us/estax/forms/AER.pdf","chk":"2026-10-28"},
 "al-adai-food": {"s":"wet","f":"wet","p":"with_filing","src":"https://agi.alabama.gov/foodsafety/wp-content/uploads/sites/8/2022/02/2026-2027-fs-application.pdf","chk":"2026-10-28"},

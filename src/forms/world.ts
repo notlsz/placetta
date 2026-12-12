@@ -290,7 +290,7 @@ export const CITIES: City[] = [
   // Hills is an Oregon place (usplace.ts), so only the North Carolina names match Raleigh.
   c("US-RALEIG", "US", "Raleigh", "罗利", ["raleigh, nc", "raleigh, north carolina", "raleigh nc", "北卡罗利", "罗利"], false, "NC"),
   ...([["Detroit", "底特律", "MI"], ["Charlotte", "夏洛特", "NC"], ["Nashville", "纳什维尔", "TN"], ["Salt Lake City", "盐湖城", "UT"],
-    ["Honolulu", "檀香山", "HI"]] as const)
+    ["Albuquerque", "阿尔伯克基", "NM"], ["Honolulu", "檀香山", "HI"]] as const)
     .map(([en, zh, st]) => c("US-" + en.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6), "US", en, zh, [en.toLowerCase(), zh], false, st)),
 ];
 

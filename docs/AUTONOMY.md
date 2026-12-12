@@ -64,7 +64,10 @@ item in a row on one axis, one focus per screen).
    day on which the person begins employment that includes food handler services", the permit within 30; the clock is the
    earlier, 2026-12-12 17:00 UTC run; restaurants only, since Utah's grocery stores answer to Agriculture and Food; the
    Legislature's section page loads its text by script, so the proof reads the dated version page,
-   C26B-7-S413_2023050320230503.html, and an amendment makes it abstain until re-read). Settled on 2026-12-12 (17:00 run):
+   C26B-7-S413_2023050320230503.html, and an amendment makes it abstain until re-read). Albuquerque's food handler card (the
+   City's 2026 Rules of the Food Service and Retail Ordinance, Part 16(B), effective 2026-11-13: "possess a Valid Food Handler
+   Card within thirty (30) days of employment in a Food Establishment", 2026-12-12 21:00 UTC run; restaurants and food
+   stores, the City's limits only: Los Ranchos de Albuquerque, Tijeras and the unincorporated county are not "US-ALBUQU"). Settled on 2026-12-12 (17:00 run):
    Pima County (Tucson) gets no clock, since its own pages only "highly recommend" food handler certification
    (pima.gov/content/news/food-handler-training) and require only a certified food protection manager. Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
    TABC's own FAQ (tabc.texas.gov/faqs/tabc-certification-faqs/) says "There is no requirement to be certified under
@@ -72,7 +75,7 @@ item in a row on one axis, one focus per screen).
    (southernnevadahealthdistrict.org/programs/food-handler-safety-program/) names no count from hire, so no clock there
    either. Left: Illinois's BASSET (ILCC's site no longer has a BASSET page and ilga.gov's certificate chain fails in the
    shell; needs a page that opens), then the next states by restaurants in the plans, each read for a count from hire
-   before any clock: Arizona's other counties beyond Maricopa and Pima, and New Mexico (Albuquerque, Bernalillo County) have rows to look for first; Florida's
+   before any clock: Arizona's other counties beyond Maricopa and Pima, and Bernalillo County's unincorporated places (the county's own food ordinance, outside Albuquerque's limits) have rows to look for first; Florida's
    employee training (DBPR) has no library row yet. Oregon's grocery and market staff (ODA's retail food rules) need
    their own read before any list for a Portland market.
 3. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
@@ -182,6 +185,23 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-12 21:00 UTC (Dec 12 afternoon, Eastern), autonomy builder: Albuquerque restaurants and food stores get their
+  food handler list by themselves (item 2). The library had no Albuquerque row and no Albuquerque place at all (an address
+  there read only as Bernalillo County), so a plan never named the card and no staff list could start. The City's 2026
+  Rules of the Food Service and Retail Ordinance (effective November 13, 2026, per the City's ordinance page), read today
+  with curl as a PDF, Part 16(B): employees who handle open food "possess a Valid Food Handler Card within thirty (30) days
+  of employment in a Food Establishment", unless a certified food protection manager or not handling TCS food. That
+  sentence is the row's proof (proof-log, proofChecks), its owner route (OWNER_KIND exam) and its clock. Albuquerque is
+  now a place of its own (US-ALBUQU, src/forms/world.ts), so the City's row reaches the City and not Los Ranchos de
+  Albuquerque, Tijeras or the unincorporated county. clockDays read a count as a figure or a word; it now reads "thirty
+  (30)" as well, and when the word and the figure disagree it gives no count (fail closed, src/staffClock.ts daysIn).
+  No price is claimed: the rules set none. Before and after: places whose staff lists start themselves 8, now 9; an
+  Albuquerque restaurant's list started by itself 0, now 1, and a worker hired Dec 1 is reminded from Dec 21 for Dec 31
+  with no owner step. Twenty new checks in scripts/initiative-test.ts (test:agent 3790 passed); owner packets 31, now 32;
+  the guides and sitemaps rebuilt (1470 form pages). No screen's layout changed, so fit-check wasn't run. Item 1 passed
+  over: its sites haven't changed and it waits on the founder. Score 9.2 against Gusto's and Lindy's onboarding
+  reminders: one more city end to end from its own rules to the reminder; Bernalillo County's unincorporated places and
+  Arizona's other counties are next, each read for its own count.
 - 2026-12-12 17:00 UTC (Dec 12 midday, Eastern), autonomy builder: Salt Lake City restaurants get their food handler
   list by themselves (item 2). The library had no Utah food handler row, so a Utah restaurant's plan never named the
   permit and no staff list could start. Utah Code 26B-7-413, read today with curl on the Legislature's own page, says a

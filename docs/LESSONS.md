@@ -12315,6 +12315,24 @@ and a sentence in English, Chinese or Spanish is no row, no line and no list sta
 in Odelia's context is checked by the injection detector and held to the shape of what it names, not only to its
 alphabet.
 
+## 2026-12-11: "The Plumbers Arms" took a contractor's licence step
+
+**What happened.** A pub, bar, café or burger place named for a trade got that trade's licence step: "The Plumbers
+Arms", "Bricklayers Arms pub", "Electricians Bar", "Locksmith Tavern", "Handyman Burger", "Trucking Café", "Gold
+Buyers Bar". The trades read a trade's word anywhere in the line, and the 2026-12-11 pushes for contractors (handyman,
+stonemason, bricklayer, builders), carriers and gold buyers widened the words. The 2026-12-10 guard (FOOD_BEFORE)
+covered only a food word before the trade's word ("Burger Builders"), not after it.
+
+**Mistake.** A word that names a trade can be only a name, and the head noun at the end of a line says what the place
+is. A guard written for one word order doesn't cover the other.
+
+**Rules.**
+- A line that ends in a place to eat or drink (bar, pub, tavern, "Arms", café, coffee, diner, burger, pizza, brewery)
+  takes no trade's licence for the words before it (`EATS_LAST` in src/forms/trades.ts), unless the line names the
+  trade's clients ("Plumbing for bars", "Electrician who helps restaurants"), the place is run with the trade
+  ("Pharmacy & café"), or the trade is a hotel's or a gun range's own.
+- When a trade gains new words, test them as a name before an eating word and after one.
+
 ## 2026-12-12: Spain's page answered in English, and its Spanish sentence was called gone
 
 **What happened.** The re-read of 00:48 UTC called one sentence lost: `es-ss`, the Seguridad Social's employer
@@ -12650,4 +12668,78 @@ rule was right and its test was not specific: "something has been in flight" has
 **Rule.** A wait names the event it is waiting for: the request for this language, the answer to this question. "Any
 request since" is satisfied by whatever else the page happens to ask. When a flaky line comes back after a fix, measure
 what the first fix's condition actually saw before writing the second.
+
+## 2026-12-11: a "Mesero", a 服務員 and a "Gerente" were left off California's RBS list, and an "Owner/Chef" off Texas's food handler list (bug hunt)
+
+**What happened.** The crew read from Square or Toast becomes one row per person on each staff-credential list
+(`src/staffRoster.ts` `needsCredential`). The RBS list takes those whose job title says they serve or manage; the
+food handler list takes everyone but titles that never handle food. Both lists of words were English and Simplified
+Chinese only, so a server titled "Mesero", "Cantinero", "Camarero", "Gerente", 服務員, 調酒師, 經理, 領班, "Serveur",
+"Kellnerin", 바텐더, 店長, "Phục vụ", or "GM", "Asst. Mgr", "Bar Mgr" got no RBS row and no reminder before their 60
+days ran out. And a title was read as not food by one word alone: "Owner/Chef", "Chef-Owner", "Owner & Cook",
+"Driver / Cook", "Kitchen admin" left an owner or driver who cooks off the food handler list, which now runs in Texas
+and Illinois too (0d7919678, 24ff20cca). "Chofer", "Contador", 會計 and 司機 went on it.
+
+**Why.** The 2026-12-06 fix ("job titles read in Chinese too") added the Simplified words and stopped there, and the
+word that takes someone off a list was read without the words beside it.
+
+**The fix.** `SERVES` reads Traditional Chinese, Spanish, French, German, Italian, Portuguese, Korean, Japanese,
+Vietnamese and Mgr/GM; `FOOD_JOB` keeps on the food handler list any title that names food work, whatever else it
+names; `NOT_FOOD` reads Traditional Chinese and Spanish. A cook, host, busser, dishwasher or barista is still never on
+the RBS list, and "Payroll prep" or a server admin is no food work.
+
+**Rule.** A crew's job titles are typed in the crew's own language: a word list that puts a person on (or takes them
+off) a credential list is written for every language the product serves, and a word that takes someone off is read
+together with the words beside it.
+
+## 2026-12-12: a Miami "Gerente", 經理 or "Store Mgr" was no food manager, so the Florida list never started (bug hunt)
+
+**What happened.** bbcd94e72 put Florida's food manager certification (509.039, F.S., 30 days from employment) on
+each manager's own clock, with the list made of the crew whose title says they manage (`MANAGES` in
+`src/staffRoster.ts`). `MANAGES` read "manager", "GM" and Simplified 经理 and 店长 only, so "Gerente", "Gerente
+General", "Encargada", 經理, 店長 (Traditional and Japanese), "Gérant", "Geschäftsführer", 매니저, 점장, マネージャー,
+"Quản lý", "Store Mgr", "Kitchen Mgr", "Asst. Mgr" and "AGM" got no row; when nobody else matched, a Miami restaurant
+got no food manager list at all and nobody was reminded. An "Owner/Manager" or "Owner & GM" was taken off by "owner"
+alone. And 办公室经理 (an office manager) went on it, since `NOT_FOOD` had no word for an office in Chinese.
+
+**Why.** The same mistake as the day before's roster lesson, one day later: a new word list written next to the one
+just fixed, in the two languages its author pictured, and a word that takes someone off read alone.
+
+**The fix.** `MANAGES` reads Spanish, Traditional Chinese, French, German, Korean, Japanese, Vietnamese, Mgr and AGM;
+`NOT_FOOD_MANAGER` reads a manager's title with the words for an owner set aside, so only an office, marketing,
+payroll or similar manager is no food manager; `NOT_FOOD` reads 办公室 and 辦公室.
+
+**Rule.** When one list of job titles has just been widened to the crew's languages, every new list beside it starts
+from that widened list, not from English and Simplified Chinese.
+## 2026-12-12: the Customers hero took every scroll: stuck in a short window, and a mouse at 150% turned nothing
+
+**What happened.** The founder sent a picture of /customers in a window about 1000 by 510 at a 1.5 pixel ratio: the
+hero on its last panel, its buttons off the bottom. "Allow the user to scroll to the middle of it instead of being
+stuck." Two faults, both measured on main:
+- The hero is never shorter than 540px and starts 118px down, so in a window 447 tall, 211px of it start below the
+  fold: the name, "counts on Placetta" and both buttons. At the top of the page every push turned a panel and the page
+  never moved (five pushes: scrollY 0, 0, 0, 0, 0), so that part could not be seen until the last panel let go.
+- At a 1.5 pixel ratio the page is handed 66.7px for one notch of a mouse wheel. A push is read at 70px. Each notch was
+  taken from the page and turned nothing: five notches, panel 0, scrollY 0. A mouse did nothing at all.
+
+**Why.** The hero's scroll rules were copied from claude.com/customers with their numbers (the lock at the top of the
+page, 70px for a push), and tested where they were written: 1280 by 800 and 375 by 812, pixel ratio 1, 120px a notch.
+A lock at the top of the page assumes the thing it locks is all on screen; a threshold in pixels assumes a zoom.
+Neither was tried in a window shorter than the hero or at any zoom but 100%. Their code reads the same on both counts
+(read Dec 12, not run); theirs has two panels and no bar above the hero, so it shows less.
+
+**The fix (site/customers.html, the wheel, touch and key handlers).**
+- A push down is the page's until the hero's bottom edge is on screen; the page stops on that line, and panels turn
+  from there. The scroll that arrives there turns nothing; the next push after a pause does. Up is always the page's
+  until the top. A finger scrolls the page itself as far as the line. In a window the hero fits, the line is the top
+  of the page, as before.
+- An event of 30px or more with none in the 180 ms before it is one notch of a mouse wheel, and is read as a whole
+  push at any zoom.
+
+**Rules.**
+- A page that takes the scroll never takes it over a part of itself the window hasn't shown. Whatever holds the
+  scroll is tested in a window shorter than what it holds, by wheel and by finger.
+- A threshold on an input's size (a wheel's delta, a swipe's length) is tested at 150% zoom with one mouse notch, the
+  smallest real push. Copying somebody's numbers copies their assumptions: test the copy where ours differ (our bar
+  above the hero, our five panels, our users' zoom).
 
