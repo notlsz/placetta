@@ -12711,3 +12711,35 @@ payroll or similar manager is no food manager; `NOT_FOOD` reads 办公室 and �
 
 **Rule.** When one list of job titles has just been widened to the crew's languages, every new list beside it starts
 from that widened list, not from English and Simplified Chinese.
+## 2026-12-12: the Customers hero took every scroll: stuck in a short window, and a mouse at 150% turned nothing
+
+**What happened.** The founder sent a picture of /customers in a window about 1000 by 510 at a 1.5 pixel ratio: the
+hero on its last panel, its buttons off the bottom. "Allow the user to scroll to the middle of it instead of being
+stuck." Two faults, both measured on main:
+- The hero is never shorter than 540px and starts 118px down, so in a window 447 tall, 211px of it start below the
+  fold: the name, "counts on Placetta" and both buttons. At the top of the page every push turned a panel and the page
+  never moved (five pushes: scrollY 0, 0, 0, 0, 0), so that part could not be seen until the last panel let go.
+- At a 1.5 pixel ratio the page is handed 66.7px for one notch of a mouse wheel. A push is read at 70px. Each notch was
+  taken from the page and turned nothing: five notches, panel 0, scrollY 0. A mouse did nothing at all.
+
+**Why.** The hero's scroll rules were copied from claude.com/customers with their numbers (the lock at the top of the
+page, 70px for a push), and tested where they were written: 1280 by 800 and 375 by 812, pixel ratio 1, 120px a notch.
+A lock at the top of the page assumes the thing it locks is all on screen; a threshold in pixels assumes a zoom.
+Neither was tried in a window shorter than the hero or at any zoom but 100%. Their code reads the same on both counts
+(read Dec 12, not run); theirs has two panels and no bar above the hero, so it shows less.
+
+**The fix (site/customers.html, the wheel, touch and key handlers).**
+- A push down is the page's until the hero's bottom edge is on screen; the page stops on that line, and panels turn
+  from there. The scroll that arrives there turns nothing; the next push after a pause does. Up is always the page's
+  until the top. A finger scrolls the page itself as far as the line. In a window the hero fits, the line is the top
+  of the page, as before.
+- An event of 30px or more with none in the 180 ms before it is one notch of a mouse wheel, and is read as a whole
+  push at any zoom.
+
+**Rules.**
+- A page that takes the scroll never takes it over a part of itself the window hasn't shown. Whatever holds the
+  scroll is tested in a window shorter than what it holds, by wheel and by finger.
+- A threshold on an input's size (a wheel's delta, a swipe's length) is tested at 150% zoom with one mouse notch, the
+  smallest real push. Copying somebody's numbers copies their assumptions: test the copy where ours differ (our bar
+  above the hero, our five panels, our users' zoom).
+
