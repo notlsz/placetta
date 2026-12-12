@@ -57,6 +57,16 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
   brand's own site comes first (docs/LESSONS.md, 2026-12-07).
 - 2026-12-03: revenue build-out (REVENUE.md 5.1). Money licences sourced: money transmitter (49 states plus DC), California priority general liquor ($19,840 application fee, 2026), Florida quota liquor (resale about $195k to $630k), New York SLA (up to 36 weeks). Visas: the employer or worker files and Odelia prepares; only representing someone else is reserved to attorneys (8 CFR 292.1), corrected the same day. Prices to test, not findings.
 - 2026-12-03: trademark (37 CFR 2.11: a business domiciled abroad must have a US-licensed attorney; USD 350 a class online) and company formation (SBA: with a state; Delaware needs a registered agent) added to the licence library. Other states' forms, fees and times are not verified.
+- 2026-11-23: weekly growth run (growth/2026-11-23). Five answers: Manhattan commercial rent tax
+  (https://nyc.gov/site/finance/business/business-commercial-rent-tax-crt.page), Los Angeles County restaurant health
+  permit (http://publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm), the City of Los Angeles
+  conditional use permit to serve alcohol (from la-alcohol-cup and ca-abc as the library holds them; replaced the
+  California liquor license timing answer on 2026-12-05, which the 11-09 run's answer already covers with both ABC figures), Houston Certificate of Occupancy
+  (https://www.houstonpermittingcenter.org/hpwcode1106), Houston business sign permit
+  (https://www.houstonpermittingcenter.org/hpwcode1112). Cities: Davis, CA (BINGXUE's first US store, a Shandong tea
+  brand) and Cincinnati (Zaxby's first Ohio restaurant, Liberty Township), both `guide: false`.
+  Learned: abc.ca.gov and calrecycle.ca.gov refuse automated reads (Cloudflare and WP Engine), so facts there can only
+  come from the library's last check; an SB 54 small producer answer waits for a person to open CalRecycle's page.
 - 2026-11-09: weekly growth run (growth/2026-11-09, PR #33). Four US answers: TTB alcohol dealer registration for
   restaurants (https://www.ttb.gov/index.php/nrc/retail-beverage-alcohol-dealers), Prop 65's 10-employee line with
   part-timers counted (https://www.p65warnings.ca.gov/businesses/frequently-asked-questions-businesses), New York workers'
