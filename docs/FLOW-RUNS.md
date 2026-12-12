@@ -301,9 +301,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   re-walk passed. No watch issue open; the sweep and its coverage check held before and after the merge (483 places,
   11 kinds, 5,313 plans, baseline met). CI was green on main at the start (db6c3ea3c). 3 of 13 schedules late: the
   heartbeat 14.2 h, the watch 7.9 h, the log export 7.9 h; the watch's two checks ran here. The re-read: 2,511
-  sources, 2,386 found with curl today (Utah's food handler row among them, read by the session that added it), 46
-  by WebFetch and 12 in a browser on their listed days, 67 not readable today and carried on their last-seen day
-  (German, Swiss, Portuguese, Mexican and Saudi sites again), one behind a not-found page (Texas's stormwater page,
+  sources, 2,399 found with curl today (this run's 2,385, and 14 the other session's readings carry for today,
+  Utah's food handler row among them), 46 by WebFetch and 12 in a browser on their listed days, 54 not read today by
+  either and carried on their last-seen day (67 refused this run: German, Swiss, Portuguese, Mexican and Saudi
+  sites again), one behind a not-found page (Texas's stormwater page,
   still); none lost, none set back. Every suite passed on the merged tree: sectors, agent (3,770), lessons (702
   properties), home, smart, edges, invariants, jurisdictions, registry (1,469 entries), accuracy, crash, bot, 872
   deno tests, the type check, the build, the leak check; the guides and the filing coverage changed nothing. One
