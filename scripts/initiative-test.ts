@@ -209,6 +209,7 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       eq(clockDays("ca-abc-rbs"), 60, "California RBS: 60 days from the date of employment");
       eq(clockDays("tx-food-handler"), 30, "Texas food handler certificate: 30 days of employment (TFER §228.31, on DSHS's FAQ)");
       eq(clockDays("il-food-handler"), 30, "Illinois food handler training: within 30 days of hire (IDPH's own page)");
+      eq(clockDays("wa-food-worker"), 14, "Washington food worker card: fourteen calendar days from the beginning of employment (WAC 246-217-015, in words)");
       eq(clockDays("nyc-fpc"), null, "a row with no clock gives no count");
       eq(staffDue({ hired: "2026-11-20", clock: "tx-food-handler", state: "missing" }, "2026-12-11")?.due, "2026-12-20", "a Texas hire on Nov 20 is due Dec 20");
       const row = (hired?: string, clock = "ca-food-handler") => ({ hired, clock, state: "missing" as const });
@@ -368,6 +369,15 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       const ilFilled = withRoster(bistro({ stores: [chicago], apps: [app("ilfh", { official: "il-food-handler", checklist: [] })] }), team, "Square").ws;
       ok(ilFilled.apps[0].checklist.length > 0 && ilFilled.apps[0].checklist.every(c => c.clock === "il-food-handler"), "its rows run on the Illinois clock", ilFilled.apps[0].checklist);
       eq(staffDue({ hired: "2026-12-01", clock: "il-food-handler", state: "missing" }, "2026-12-11")?.due, "2026-12-31", "a Chicago hire on Dec 1 is due Dec 31");
+      // Washington (2026-12-11): WAC 246-217-015 counts fourteen calendar days from the beginning of employment
+      const seattle = store({ address: "1207 S Jackson St, Seattle, WA 98144" });
+      eq(listsToStart(bistro({ goal: same("Run a restaurant in Seattle"), stores: [seattle] }), team), ["wa-food-worker"], "a Seattle restaurant: the Washington food worker card list starts by itself (before, nothing did)");
+      eq(listsToStart(bistro({ goal: same("Run a restaurant in Seattle"), stores: [seattle], declined: [{ official: "wa-food-worker", name: same("Food worker card"), at: "2026-11-01" }] }), team), [], "...and not once the owner said it doesn't apply");
+      eq(listsToStart(ws({ business: B("Lucky Leaf Gifts", "礼品"), goal: same("Sell gifts in Seattle"), stores: [seattle] }), team), [], "a Seattle gift shop gets no food worker list");
+      const waFilled = withRoster(bistro({ stores: [seattle], apps: [app("wafw", { official: "wa-food-worker", checklist: [] })] }), team, "Square").ws;
+      ok(waFilled.apps[0].checklist.length > 0 && waFilled.apps[0].checklist.every(c => c.clock === "wa-food-worker"), "its rows run on the Washington clock", waFilled.apps[0].checklist);
+      eq(staffDue({ hired: "2026-12-01", clock: "wa-food-worker", state: "missing" }, "2026-12-11")?.due, "2026-12-15", "a Seattle hire on Dec 1 is due Dec 15");
+      eq(staffDue({ hired: "2026-12-01", clock: "wa-food-worker", state: "missing" }, "2026-12-11")?.phase, "remind", "...so with 4 days left Odelia is already reminding them");
       // a food handler list Odelia started is the staff's own certificate (yours), and before this it was never filled or followed
       const mine = ws({ apps: [app("fh2", { official: "ca-food-handler", yours: "certificate", status: "todo", checklist: [] })] });
       const mineFilled = withRoster(mine, team, "Square").ws;

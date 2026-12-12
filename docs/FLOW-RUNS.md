@@ -147,13 +147,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   desktop search field for one render on first open, so its button is taken out and put back and loses focus.
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license. The walk prints the list for its seventeen
-  accounts; across the whole library 79 licences of kinds that usually renew carry no rule (2026-12-10: health permits
+  accounts; across the whole library 79 licences of kinds that usually renew carried no rule (2026-12-10: health permits
   in San Francisco, San Mateo, Alameda and San Diego counties and San Antonio; business licences and tax certificates
-  in Las Vegas, Clark County, Henderson, Tampa, Miami, San Diego, Cupertino, Milpitas and Alhambra; the
+  in Las Vegas, Clark County, Henderson, Tampa, Miami, Cupertino, Milpitas and Alhambra; the
   states' alcohol licences), one a run. Read on 2026-12-11 and found to state no term: Tampa's business tax pages
-  (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Miami's and
+  (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Read on 2026-12-12
+  and found to state no term: Milpitas's business licence pages (milpitas.gov/243/Apply and /251/Renew say only that
+  notices go out 45 days before the licence expires; try the municipal code), and San Diego County's food FAQ and
+  new-business booklet (publications_newbusiness664.pdf). Clark County's billing FAQ
+  (clarkcountynv.gov/.../business_license_billing___payments/faq) says the term depends on the licence's category
+  ("Gross fee licenses are renewable and payable every six months."; flat fee ones yearly), so `cc-business-license`
+  needs the category a business falls in before it gets a rule. Miami's and
   Henderson's licence pages answer curl with 403: read them with WebFetch. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Done: Nevada's state business license (2026-12-10, NRS
+  build-out, not a licence that renews: off this list. Done: the City of San Diego's Business Tax Certificate (2026-12-12:
+  yearly, on the Treasurer's rates page, "The annual fee for the Business Tax Certificate"; no page gives a day, so
+  Odelia asks for the one printed on the certificate); Nevada's state business license (2026-12-10, NRS
   76.130(1): yearly, by the last day of the anniversary month, or with the annual list); Bellevue's business licence
   (2026-12-11: it does not expire, the city's own sentence on `renewsProof`); California retail furniture dealer's license
   (2026-12-03, every two years, `renewsProof` on the form); Los Angeles County's public health permit (2026-12-05:
@@ -289,6 +297,28 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-12, the fixing task (00:48 UTC): the proof re-read called one sentence gone that was on its page, and the
+  reader is fixed. CI on main was green on its newest commit (cde82b7ac) and both deploys ran. "Nightly flow walk
+  failing" is still open from the walk of 2026-12-11 00:41 UTC (fixed at 80a5386ec); GitHub has not started a walk
+  since, and the next one closes it. No watch issue open; the sweep and its coverage check held before and after (483
+  places, 11 kinds, 5,313 plans, baseline met). 3 of 12 schedules late: the heartbeat 15.7 h, the watch 8 h, the log
+  export 8.2 h (neither hourly schedule has started since 16:48 UTC); the watch's two checks ran here. The one: Spain's
+  Seguridad Social answered its employer registration page in English to a reader who names no language, where it
+  answered in Spanish at 20:48, so `es-ss`'s Spanish sentence was "not on the fetched page". Cause: the reader sent no
+  language and the site chose. Fixed in `scripts/eval/proof-read.py` (a real page without the sentence is asked in its
+  country's own language, then in English, before the sentence is called gone; docs/LESSONS.md, 2026-12-12, with two
+  properties); `es-ss` was read again the same hour and found, so the row never stopped claiming. The re-read: 2,508
+  sources, 2,389 found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 61 not readable today
+  and carried on their last-seen day (one newly, Frankfurt's trade notice, the proxy's tunnel closing; four read again,
+  Burkina Faso's short-stay lines), one behind a not-found page (Texas's stormwater page, still); none lost, none set
+  back. Every suite passed before and after: sectors, agent (3,704 once merged), lessons (697 properties), home,
+  smart, edges, invariants, jurisdictions, registry, accuracy, leads (224), 872 deno tests, the type check, the build,
+  the leak check, seo (263). Seven commits from other sessions (the landing's late scripts, Washington's food worker
+  card) landed during the run and were merged under the readings, the two proof logs entry by entry. Widened by one renewal rule: the City of San Diego's Business Tax Certificate renews every year
+  (`sdg-business-tax`; the Treasurer's rates page, "The annual fee for the Business Tax Certificate is based on the
+  number of employees:", read 2026-12-11 local time). No page gives the day, so Odelia asks for the one printed on the
+  certificate. Read on the way and found to state no term: Milpitas's Apply and Renew pages, and San Diego County's
+  food FAQ and new-business booklet.
 - 2026-12-11, the fixing task (20:48 UTC): the proof re-read found two sentences gone, both true and both moved, and
   re-quoted them from the agency's own page the same hour. CI on main was green on its newest commit (9543f27ed) and
   both deploys ran. "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec); GitHub's

@@ -368,6 +368,11 @@ export const LOCAL_US: OfficialForm[] = [
     url: "https://pay.sandiego.gov/BTaxApp", info: "https://www.sandiego.gov/treasurer/taxesfees/btax/btaxhow",
     fee: null, feeNote: B("Set by the city; a per-employee Minimum Wage Enforcement Fee applies.", "由市政府核定，另按员工人数收取最低工资执法费。"),
     takes: B("Allow up to two weeks to receive the certificate.", "收到证书最长约两周。"), takesSource: SRC12("https://www.sandiego.gov/treasurer/taxesfees/btax/btaxhow"),
+    // the Treasurer's rates page says the certificate's fee is yearly (read 2026-12-11); the application's instructions
+    // speak of "the certificate expiration date" and no page gives the day, so no date is read from this line and
+    // Odelia asks for the one printed on the certificate
+    renews: B("Every year, by the date printed on the certificate.", "每年续期，日期以证书所印为准。"),
+    renewsProof: { quote: "The annual fee for the Business Tax Certificate is based on the number of employees:", read: "https://www.sandiego.gov/treasurer/taxesfees/btax/btaxfees", checked: "2026-12-11" },
     checked: "page", fields: [],
   },
   {
@@ -823,7 +828,7 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "wa-food-worker", form: "Washington State Food Worker Card", title: B("Food worker cards for staff", "员工食品从业人员卡"),
     agency: B("Washington State Department of Health, with local health departments", "华盛顿州卫生局（会同地方卫生部门）"), level: "state", where: "WA", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
-    how: B("Everyone who works with unpackaged food, food equipment or utensils takes the state training and exam, online only at foodworkercard.wa.gov or through a local health department. A new worker may start before getting the card, for up to 14 days, if the employer gives food safety training.", "凡接触未包装食品、食品设备或餐具的人员都须完成州培训和考试，在线考试仅限 foodworkercard.wa.gov，或通过地方卫生部门办理。若雇主提供食品安全培训，新员工可在取得卡前工作最多 14 天。"),
+    how: B("Everyone who works with unpackaged food, food equipment or utensils takes the state training and exam, online only at foodworkercard.wa.gov or through a local health department. Each new worker gets the card within 14 calendar days of starting; until they have it, the employer gives them food safety information or training before they handle food and keeps a record of it.", "凡接触未包装食品、食品设备或餐具的人员都须完成州培训和考试，在线考试仅限 foodworkercard.wa.gov，或通过地方卫生部门办理。每位新员工须在入职后 14 个日历日内取得此卡；取得前，雇主须在其接触食品前提供食品安全资料或培训，并留存记录。"),
     url: "https://www.foodworkercard.wa.gov", info: "https://doh.wa.gov/node/5754",
     fee: 10, feeNote: B("$10 a card.", "每张 10 美元。"), renews: B("The first card is valid 2 years; renewals 3 years, or 5 with extra food safety training.", "首张卡有效期 2 年；续期卡 3 年，完成额外食品安全培训可获 5 年。"), checked: "page", fields: [],
   },

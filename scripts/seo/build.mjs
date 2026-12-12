@@ -289,6 +289,10 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   // four fifths of the way down, and this page's first screen ends under its carousel: it waits for #showEnd instead
   if (!page.includes('<link rel="expect" href="#does" blocking="render">') || !main.includes(' id="showEnd"')) throw new Error("site/more.html: the rel=\"expect\" line or #showEnd, the part it waits for here, is missing");
   page = page.replace('<link rel="expect" href="#does" blocking="render">', '<link rel="expect" href="#showEnd" blocking="render">').replace("The page draws once #does, the section after the", "The page draws once #showEnd, the line after the");
+  // and it doesn't hold the serif back on a phone as the home pages do (<style id="serifLate">): this page preloads the
+  // serif at every width, because its heading breaks its lines differently without it (docs/LESSONS.md, 2026-12-10)
+  page = page.replace(/<!-- on a phone the serif[^]*?-->\n<style id="serifLate">[^\n]*\n<noscript>[^\n]*<\/noscript>\n/, "");
+  if (page.includes("serifLate")) throw new Error("site/more.html: the home page's serifLate style is still in its head");
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
