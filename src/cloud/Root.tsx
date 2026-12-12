@@ -54,6 +54,17 @@ const lastWs = { get: () => { try { return localStorage.getItem("placetta-ws") ?
  *  lands in the workspace they were invited to. */
 const wanted = () => { try { return landingWorkspace(location.search, lastWs.get()); } catch { return lastWs.get(); } };
 
+/** The one-time code from AWS Marketplace's fulfillment URL (#aws_link=...), taken out of the address as soon as this
+ *  module loads and kept in this tab until a workspace owner links it (sign-in may come first). */
+function awsLinkCode(): string | null {
+  const m = /^#aws_link=([A-Za-z0-9_-]{43})$/.exec(location.hash);
+  try {
+    if (m) { sessionStorage.setItem("placetta-aws-link", m[1]); history.replaceState(null, "", location.pathname + location.search); }
+    return sessionStorage.getItem("placetta-aws-link");
+  } catch { return m?.[1] ?? null; }
+}
+if (typeof location !== "undefined") awsLinkCode();
+
 function Frame({ lang, setLang, children }: { lang: Lang; setLang: (l: Lang) => void; children: React.ReactNode }) {
   const [doc, setDoc] = useState<string | null>(null);
   const d = LEGAL.find(x => x.id === doc);
@@ -975,6 +986,25 @@ export function CloudRoot() {
       if (params.get("billing") === "cancel" || params.get("billing") === "canceled") notice = lang === "zh" ? "已取消付款。" : "Checkout canceled.";
       // a brand's invite link (src/hqPlan.ts inviteLink): kept for Settings, Team, Headquarters, where an owner joins
       if (params.get("hq")) { try { sessionStorage.setItem("placetta-hq-invite", params.get("hq")!); } catch { /* storage off */ } notice = lang === "zh" ? "品牌邀请：在“设置 > 团队 > 总部”中点“加入品牌”。" : "A brand invited you: choose Join the brand in Settings, Team, Headquarters."; }
+      // AWS Marketplace: the fulfillment URL sends a buyer here with a one-time code in the fragment (kept across
+      // sign-in in sessionStorage, by awsLinkCode below). An owner links that AWS license to this workspace.
+      const awsCode = awsLinkCode();
+      if (awsCode) {
+        if (row.role === "owner") {
+          const r = await api.awsLink(row.id, awsCode);
+          try { sessionStorage.removeItem("placetta-aws-link"); } catch { /* storage off */ }
+          notice = r.ok
+            ? (lang === "zh" ? `已关联 AWS Marketplace 订阅：${r.stores ?? 0} 家门店的门店方案由 AWS 计费。` : `AWS Marketplace subscription linked: the store plan for ${r.stores ?? 0} ${r.stores === 1 ? "store is" : "stores are"} billed through AWS.`)
+            : r.code === "linked_elsewhere" ? (lang === "zh" ? "这个 AWS 订阅已关联到另一个工作区。" : "That AWS subscription is already linked to another workspace.")
+            : (lang === "zh" ? "AWS Marketplace 链接已过期。请在 AWS Marketplace 中再次点击“设置您的账户”。" : "That AWS Marketplace link has expired. Choose Set up your account in AWS Marketplace again.");
+        } else notice = lang === "zh" ? "只有工作区所有者可以关联 AWS Marketplace 订阅。" : "Only a workspace owner can link an AWS Marketplace subscription.";
+      }
+      if (/^#aws=/.test(location.hash)) {
+        notice = location.hash === "#aws=linked"
+          ? (lang === "zh" ? "这个 AWS Marketplace 订阅已关联。" : "This AWS Marketplace subscription is already linked.")
+          : (lang === "zh" ? "AWS Marketplace 未能完成设置，未收取任何费用。请在 AWS Marketplace 中重试，或联系 support@placetta.com。" : "AWS Marketplace couldn't finish setting up. Nothing was charged. Try again from AWS Marketplace, or write to support@placetta.com.");
+        history.replaceState(null, "", location.pathname + location.search);
+      }
       const backFromCheckout = params.get("billing") === "success";
       if ([...params.keys()].length) history.replaceState(null, "", location.pathname + location.hash);
       void api.rememberLang(lang);

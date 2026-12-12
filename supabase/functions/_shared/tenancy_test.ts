@@ -42,6 +42,9 @@ const PROOF: Record<string, RegExp[]> = {
   "partner-api": [/partner_api_auth/],
   "scim": [/scim_auth/],
   "stripe-webhook": [/handle\(req, \{/],
+  // AWS Marketplace: the owner's session for linking (the database checks they own the workspace), a shared key on the
+  // relayed license events, the monitor key on the sweep; the buyer's fulfillment token is resolved by AWS itself
+  "aws-marketplace": [/auth\.getUser\(jwt\)/, /sameKey\(req\.headers\.get\("x-placetta-aws-key"\)/, /monitor_key_ok/, /x-amzn-marketplace-token/],
   // public on purpose, with nothing of anyone's in it: Placetta's own screen text, by keys from its catalog only (a key
   // that isn't in it is dropped), a few calls a minute from one address
   "i18n": [/filter\(\(k\): k is string => typeof k === "string" && SOURCE\.has\(k\)\)/, /if \(busy\(ip\)\)/],
