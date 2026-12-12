@@ -58,6 +58,10 @@ export const CLOCKS: Clock[] = [
   // Restaurants only (the library row's segments), since the section binds food service establishments.
   { id: "ut-food-handler", quote: "completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services",
     url: "https://le.utah.gov/xcode/Title26B/Chapter7/C26B-7-S413_2023050320230503.html", checked: "2026-12-12", what: B("food handler permit", "食品处理员许可证"), es: "permiso de manipulador de alimentos" },
+  // The 2026 Rules of the Albuquerque Food Service and Retail Ordinance, Part 16(B) (effective 2026-11-13, read 2026-12-12;
+  // the library's proof). The count is written as a word and a figure, "thirty (30)": clockDays takes it only when both agree.
+  { id: "abq-food-handler", quote: "Valid Food Handler Card within thirty (30) days of employment in a Food",
+    url: "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf", checked: "2026-12-12", what: B("food handler card", "食品处理员卡"), es: "tarjeta de manipulador de alimentos" },
 ];
 
 /** Counts an agency writes out in words (Washington's rule says "fourteen calendar days"). */
@@ -66,9 +70,15 @@ const WORDS: Record<string, number> = { seven: 7, ten: 10, fourteen: 14, fifteen
 /** Days the employee has, read from the clock's own sentence; null when the sentence doesn't state a count from hire. */
 export function clockDays(id: string | undefined): number | null {
   const c = CLOCKS.find(x => x.id === id);
-  const m = c?.quote.match(new RegExp(`\\b(\\d{1,3}|${Object.keys(WORDS).join("|")}) (?:calendar )?days (?:after the date of hire|of (?:hire|employment)|from (?:their|the) date of (?:employment|hire)|from the beginning of employment|of beginning work|of performing any food employee activity|after the day on which the person begins employment)\\b`, "i"));
+  return c ? daysIn(c.quote) : null;
+}
+/** The count from hire an agency's sentence states, or null. */
+export function daysIn(quote: string): number | null {
+  const m = quote.match(new RegExp(`\\b(\\d{1,3}|${Object.keys(WORDS).join("|")})(?: \\((\\d{1,3})\\))? (?:calendar )?days (?:after the date of hire|of (?:hire|employment)|from (?:their|the) date of (?:employment|hire)|from the beginning of employment|of beginning work|of performing any food employee activity|after the day on which the person begins employment)\\b`, "i"));
   if (!m) return null;
-  return /^\d+$/.test(m[1]) ? Number(m[1]) : WORDS[m[1].toLowerCase()];
+  const n = /^\d+$/.test(m[1]) ? Number(m[1]) : WORDS[m[1].toLowerCase()];
+  // "thirty (30) days": the word and the figure must say the same, or the sentence gives no count (fail closed)
+  return m[2] !== undefined && Number(m[2]) !== n ? null : n;
 }
 export const clockOf = (id: string | undefined) => CLOCKS.find(x => x.id === id);
 

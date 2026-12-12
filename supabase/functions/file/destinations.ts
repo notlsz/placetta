@@ -42,7 +42,7 @@ export const OWNER_KIND: Record<string, OwnerKind> = {
   "tx-food-manager": "exam", "tx-food-handler": "exam", "fl-food-manager": "exam", "chi-sanitation": "exam", "ga-food-manager": "exam",
   "mn-cfpm": "exam", "oh-pic": "exam", "ca-food-manager": "exam", "nyc-fpc": "exam", "ma-food-manager": "exam", "ma-allergen": "exam",
   "va-food-manager": "exam", "wa-food-worker": "exam", "snhd-food-handler": "exam", "ca-food-handler": "exam", "snhd-cfsm": "exam",
-  "il-food-handler": "exam", "or-food-handler": "exam", "mc-food-handler": "exam", "ut-food-handler": "exam",
+  "il-food-handler": "exam", "or-food-handler": "exam", "mc-food-handler": "exam", "ut-food-handler": "exam", "abq-food-handler": "exam",
   "phl-food-safety": "id", "dc-food-manager": "id", "moco-cfsm": "id",
   "bos-cert": "notary",
   "ca-abc-217": "office", "ca-abc-258": "office", "ca-abc-247": "office", "ca-abc-243": "office", "ca-abc-256": "office", "ca-abc-244": "office",
@@ -1481,6 +1481,14 @@ export const DEST: Record<string, Dest> = {
     portal: "huiclaims3.hawaii.gov", portalUrl: "https://huiclaims3.hawaii.gov/",
     signature: "typed", payment: "none", onBehalf: "unstated",
     checked: "2026-10-18", source: "https://labor.hawaii.gov/ui/employer-registration/",
+  },
+  "abq-food-handler": {
+    owner: {
+      why: "Each food employee passes an approved food handler course's test themselves: the City's rules say they \"possess a Valid Food Handler Card within thirty (30) days of employment in a Food Establishment\".",
+      url: "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf",
+    },
+    signature: "none", payment: "in_person",
+    checked: "2026-12-12", source: "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf",
   },
   "ut-food-handler": {
     owner: {
