@@ -12434,3 +12434,30 @@ restaurant's list to start itself.
 **Rule.** A day count in the library is read from the rule's own sentence, not from a page that summarizes it; when a
 summary adds an "if", find the rule and see whether the "if" is there. A pattern that reads agency text is tested on
 the way each new agency writes it (words, not only digits) before a run says "this state has no count".
+## 2026-12-12: with the scripts late the home page still scored 89 or 96, by whether the serif beat the first paint
+
+**What happened.** After the late scripts went live, three phone runs of / read 89, 96 and one tool error, and /zh
+84, 97, 93. The fix of the day before had named the wrong cause for half of it. Reading each run's requests: in every
+slow run the serif (two files, 273 KB) finished a few milliseconds before the first paint (547 and 552ms against 562);
+in every fast run a few milliseconds after (464 and 472 against 461). On a phone the page doesn't preload the serif,
+so it is asked for at the first layout and arrives, on a fast line, in the same 50ms as the first frame. When it
+wins, the measurement counts 273 KB as standing before the first paint: 2.3 s against 1.5 s, and 3.0 s against 2.3 s
+for the largest paint.
+
+**Why.** The first reading (2026-12-11) compared runs by one thing, when the script ran, and stopped at the first
+difference that fit. Every request that ends near the first paint is a coin toss of the same kind, and the list of
+them was one command away.
+
+**The fix.** On a phone the home pages set their headings in the serif's stand-ins (the same ones the stylesheet
+names, which keep its line breaks) until `site/late.js` marks the page after the first paint (`html.fl`), and only
+then ask for the serif (`<style id="serifLate">` in the head). Wider screens preload it as before and are not held; a
+page without scripts asks at once; /more.html, which preloads the serif at every width, doesn't carry the hold.
+Measured on the local copy, three runs each: / 78, 78, 76 before and 92, 91, 92 after (first paint 3.0 s to 1.5 s,
+largest 4.5 s to 3.0 s), /zh 84, 85, 84 before and 91, 92, 92 after; the serif in 40 to 60ms before the first paint in
+every run before, 50 to 75ms after it in every run after; nothing moves (0.000) and both fit passes read as before.
+
+**Rule.** When the same bytes score two ways, list every request that ends within 100ms of the first paint, in a
+slow run and a fast one, before naming a cause: each is a race, and the cause is the one that changes sides. Anything
+the first screen can be drawn without (a script, a font with a stand-in) is asked for after the first paint on
+purpose, not left to arrive when it happens to.
+
