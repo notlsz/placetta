@@ -12506,3 +12506,23 @@ made it with a timer. A fixed delay is a race with the machine, whichever side i
 
 **Rule.** A test orders two things by holding one until the other has happened, never by a number of milliseconds.
 
+## 2026-12-11: Intuit's page renamed TikTok's card, and a figure ran into the next one on a phone
+
+**What happened.** Intuit's announcement was made from a copy of TikTok's. One replace of the title, meant for the
+head and the h1, also hit TikTok's own card under "More from Placetta", which then read "Placetta partners with
+Intuit…" and opened TikTok's page. It was caught before the push, by comparing every card with the page it opens. The
+same pass at 375 found "31,000+" running 10px past its column on all seven partner pages (32px, the floor of its
+size, is 108px wide in a 98px column), and the first draft's second figure, "Read only", ran into the "0" beside it.
+
+**Why.** A replace across a whole copied page changes every place the old words appear, and a news page also names
+its neighbours. The facts strip had been looked at on a desktop and a tablet only; nothing measured it at 375.
+
+**The fix.** The card was put back, and `npm run test:seo` now checks each of the 42 cards under "More from Placetta"
+against the h1 of the page it opens, in its language. On every partner page the figures shrink under 480px
+(`min(32px,7.2vw)`) and stack under 360px, and the hero's lockup shrinks under 360px (NVIDIA's ran 24px past its frame
+at 320). `scripts/fit-check.mjs --site` over the seven partner pages at 320, 375, 414, 768 and 1280: 0 findings.
+
+**Rule.** When a page is made from a copy, replace only inside the parts that belong to the page (head, h1, body),
+never across the file, then check every link card against the page it opens. A new news page gets
+`node scripts/fit-check.mjs --site <origin> --paths /news/<slug>/` before it ships, and a figure is a number or one
+short word, so it fits a third of a phone.
